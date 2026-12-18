@@ -1,4 +1,4 @@
-"""Territory statement routes: status, confirm, withdraw (D-76).
+"""Licence statement routes for territory-limited models: status, confirm, withdraw (D-76, D0099).
 
 Confirm and withdraw are accepted only from the app's own window on this computer: a call with an agent token,
 through ``/mcp`` or from another machine is refused, so no agent can tick the statement for the user.
@@ -15,7 +15,7 @@ from backend_service import licence_gate
 
 router = APIRouter()
 
-UI_ONLY_MESSAGE = "The territory statement can only be confirmed in the ChaosEngineAI window on this computer."
+UI_ONLY_MESSAGE = "A licence statement can only be confirmed in the ChaosEngineAI window on this computer."
 
 
 class LicenceGateConfirmRequest(BaseModel):

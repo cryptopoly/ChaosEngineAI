@@ -1481,7 +1481,7 @@ from backend_service.catalog.image_ideogram import IDEOGRAM_FAMILY  # noqa: E402
 
 IMAGE_MODEL_FAMILIES.append(IDEOGRAM_FAMILY)
 
-# D-76: territory-limited, hidden until the user confirms (and while licence_gate.H3_RELEASED is False).
+# D-76: territory-limited, hidden until the user confirms a licence statement (licence_gate, D0099).
 from backend_service.catalog.image_minimax_h3 import MINIMAX_H3_IMAGE_FAMILY  # noqa: E402
 
 IMAGE_MODEL_FAMILIES.append(MINIMAX_H3_IMAGE_FAMILY)

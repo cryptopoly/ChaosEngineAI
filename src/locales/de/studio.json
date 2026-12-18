@@ -3186,6 +3186,7 @@
     "screen": {
       "excluded": "Für die Nutzung in {territories} nicht lizenziert.",
       "noLookup": "ChaosEngineAI prüft nicht, wo du dich befindest. Dein Haken ist deine eigene Erklärung.",
+      "pickOne": "Bestätige die Erklärung, die auf dich zutrifft. Mit beiden akzeptierst du die Lizenz.",
       "confirm": "Bestätigen",
       "error": "Deine Bestätigung konnte nicht gespeichert werden: {message}"
     }

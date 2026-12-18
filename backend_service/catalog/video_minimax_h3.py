@@ -1,8 +1,9 @@
 """MiniMax H3 (video with stereo sound) through stable-diffusion.cpp: the catalog family (D-76, FU-166).
 
 Territory-limited: the row carries ``territoryGate`` and stays hidden from every list, and refused by every route,
-until the user confirms the territory statement (``backend_service/licence_gate.py``), and while
-``licence_gate.H3_RELEASED`` is False it is hidden whatever the user does.
+until the user confirms one of its licence statements, territory or written authorisation
+(``backend_service/licence_gate.py``); ``licence_gate.H3_RELEASED`` (on since 2026-12-18, D0099) can hide it whatever
+the user does.
 
 Files and sizes were read from the Hub file lists on 2026-11-14 (leejet/MiniMax-H3-GGUF at eee1dd2f,
 Comfy-Org/MiniMax-H3 at 54472221), and the flags from ``docs/minimax_h3.md`` at sd.cpp 3f8527a
@@ -72,7 +73,9 @@ MINIMAX_H3_FAMILY: dict[str, Any] = {
             "link": f"https://huggingface.co/{H3_GGUF_REPO}",
             "runtime": "stable-diffusion.cpp (MiniMax H3)",
             "styleTags": ["general", "audio", "gguf", "untested"],
-            "taskSupport": ["txt2video"],
+            # sd.cpp FL2VA: a start still (``--init-img``) and optionally an end still (``--end-img``), so Studio
+            # clips keep the cast's look (helpers.media_input.picture_input reads video_runtime.repos).
+            "taskSupport": ["txt2video", "img2video"],
             "territoryGate": H3_KEY,
             "licence": H3_LICENCE,
             # Only the files the run reads (35.5 GB), not the whole repo.

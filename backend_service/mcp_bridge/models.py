@@ -76,7 +76,7 @@ def _licence_hints(family: dict[str, Any], variant: dict[str, Any]) -> dict[str,
             "nonCommercial": "non-commercial" in text or "noncommercial" in text,
         }
     if variant.get("territoryGate"):
-        # Listed only after the user confirmed the territory statement (D-76); the agent must not offer it elsewhere.
+        # Listed only after the user confirmed a licence statement (D-76); the agent must not offer it elsewhere.
         hints["territoryRestricted"] = True
     return hints
 

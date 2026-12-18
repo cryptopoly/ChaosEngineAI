@@ -8,8 +8,9 @@
  * notice with OK only. Escape = Not now; focus stays inside the dialog and returns to the opener.
  *
  * ``territory`` (D-76): a model licensed only outside some territories. The screen lists the excluded
- * territories, links the full licence and needs a tick on the exact statement before Confirm is enabled.
- * The app does not check where the user is; the screen says so.
+ * territories, links the full licence and needs the user to pick one exact statement before Confirm is enabled:
+ * the territory statement, or (D0099) that they hold the licensor's written authorisation. Both accept the licence.
+ * ``onAccept`` gets the sentence picked. The app does not check where the user is; the screen says so.
  */
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,8 +21,10 @@ import type { ModelLicence } from "./LicenceChip";
 export interface TerritoryTerms {
   /** Where the licence does not apply, in one list ("European Union", "United Kingdom", ...). */
   excludedTerritories: string[];
-  /** The exact statement the user ticks; sent back to the backend unchanged. */
+  /** The exact territory statement; sent back to the backend unchanged when picked. */
   confirmSentence: string;
+  /** The exact written-authorisation statement, offered beside the territory one (D0099). */
+  authorisationSentence?: string;
   /** The current licence page, shown beside the pinned one (the acceptable use policy can change). */
   liveLicenceUrl?: string;
 }
@@ -30,7 +33,8 @@ export interface LicenceScreenProps {
   entry: { name: string };
   licence: ModelLicence;
   accepted: boolean;
-  onAccept: () => void;
+  /** With a territory statement, the exact sentence the user picked. */
+  onAccept: (sentence?: string) => void;
   onDismiss: () => void;
   onOpenHub: () => void;
   onOpenFull: () => void;
@@ -49,7 +53,10 @@ export function LicenceScreen({
   const descId = useId();
   const tickId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [ticked, setTicked] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
+  const statements = territory
+    ? [territory.confirmSentence, territory.authorisationSentence].filter((s): s is string => Boolean(s))
+    : [];
   const needsTerritory = Boolean(territory) && !accepted;
   const needsAccept = (licence.gated || Boolean(licence.acceptInApp)) && !accepted && !territory;
   const lines = licence.summaryLines ?? [];
@@ -104,10 +111,37 @@ export function LicenceScreen({
                   </button>
                 ) : null}
               </div>
-              <label className="licence-screen__tick" htmlFor={tickId}>
-                <input id={tickId} type="checkbox" checked={ticked} onChange={(event) => setTicked(event.target.checked)} />
-                <span>{territory.confirmSentence}</span>
-              </label>
+              {statements.length > 1 ? (
+                <fieldset className="licence-screen__statements">
+                  <legend>
+                    {t("territoryGate.screen.pickOne", {
+                      defaultValue: "Confirm the statement that is true for you. Both accept the licence.",
+                    })}
+                  </legend>
+                  {statements.map((sentence, index) => (
+                    <label key={sentence} className="licence-screen__tick" htmlFor={`${tickId}-${index}`}>
+                      <input
+                        id={`${tickId}-${index}`}
+                        type="radio"
+                        name={tickId}
+                        checked={picked === sentence}
+                        onChange={() => setPicked(sentence)}
+                      />
+                      <span>{sentence}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              ) : (
+                <label className="licence-screen__tick" htmlFor={tickId}>
+                  <input
+                    id={tickId}
+                    type="checkbox"
+                    checked={picked === territory.confirmSentence}
+                    onChange={(event) => setPicked(event.target.checked ? territory.confirmSentence : null)}
+                  />
+                  <span>{territory.confirmSentence}</span>
+                </label>
+              )}
               {error ? (
                 <p className="voice-error" role="alert">
                   {error}
@@ -143,7 +177,7 @@ export function LicenceScreen({
               <button type="button" className="secondary-button" onClick={onDismiss}>
                 {t("licence.screen.notNow", { defaultValue: "Not now" })}
               </button>
-              <button type="button" className="primary-button" disabled={!ticked} onClick={onAccept}>
+              <button type="button" className="primary-button" disabled={!picked} onClick={() => picked && onAccept(picked)}>
                 {t("territoryGate.screen.confirm", { defaultValue: "Confirm" })}
               </button>
             </>
@@ -152,7 +186,7 @@ export function LicenceScreen({
               <button type="button" className="secondary-button" onClick={onDismiss}>
                 {t("licence.screen.notNow", { defaultValue: "Not now" })}
               </button>
-              <button type="button" className="primary-button" onClick={onAccept}>
+              <button type="button" className="primary-button" onClick={() => onAccept()}>
                 {licence.gated
                   ? t("licence.screen.accepted", { defaultValue: "I have accepted" })
                   : t("licence.action.accept", { defaultValue: "Accept licence" })}

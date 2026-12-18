@@ -325,35 +325,104 @@ _H3_HUB_REPOS = {"minimax-h3": "MiniMax-H3", "minimax-h3-image": "MiniMax-H3-Ima
 
 
 def h3_notice_terms(h: Any, key: str = "minimax-h3") -> tuple[str, str, dict[str, Any]]:
-    """The H3 gate model (``minimax-h3``, or ``minimax-h3-image`` for MiniMax-H3-Image) carries the live licence link,
-    a tick sentence that accepts the licence and its Acceptable Use Policy, and the hosted-service notice (D-99). H3
-    stays unreleased (no row); the machine-generated tag on its outputs is ``tests/test_licence_gate.py``."""
+    """The H3 gate model (``minimax-h3``, or ``minimax-h3-image`` for MiniMax-H3-Image) is released (D0099, 2026-12-18)
+    and listed by the gate route with the live licence link, two statements that each accept the licence and its
+    Acceptable Use Policy (territory, or MiniMax's written authorisation), the "MiniMax H3" attribution and the
+    hosted-service notice. Nothing is confirmed here; the machine-generated tag on its outputs is
+    ``tests/test_licence_gate.py``."""
     code, status = _call(h, "GET", "/api/licence-gate")
     if code == 404:
         return "skip", "licence gate not present in this build", {}
     if code != 200 or not isinstance(status, dict):
         return "fail", f"/api/licence-gate HTTP {code}", {}
     model = next((m for m in status.get("models") or [] if m.get("key") == key), None)
-    note = ""
     if model is None:
-        # Unreleased (H3_RELEASED False): the route lists nothing, so read the terms it will send, in process.
-        _repo_root_on_path()
-        from backend_service import licence_gate
-
-        if licence_gate.is_released(key):
-            return "fail", "H3 is released but the gate route does not list it", {}
-        model = dict(licence_gate.TERRITORY_MODELS[key])
-        note = "H3 unreleased: the route lists nothing; checked the terms it will send (in process)"
+        return "fail", f"{key} is not listed by /api/licence-gate: the release switch is off", {}
     problems = []
     if not str(model.get("liveLicenceUrl") or "").startswith(f"https://huggingface.co/MiniMaxAI/{_H3_HUB_REPOS[key]}/blob/main/"):
         problems.append(f"liveLicenceUrl {model.get('liveLicenceUrl')!r}")
-    if "Acceptable Use Policy" not in str(model.get("confirmSentence")):
-        problems.append("the tick sentence does not accept the Acceptable Use Policy")
+    territory = str(model.get("confirmSentence") or "")
+    authorisation = str(model.get("authorisationSentence") or "")
+    for name, sentence in (("territory", territory), ("authorisation", authorisation)):
+        if "Acceptable Use Policy" not in sentence:
+            problems.append(f"the {name} statement does not accept the Acceptable Use Policy")
+    if not territory.startswith("I am not in the European Union"):
+        problems.append("the territory statement does not state the territories")
+    if "written authorisation from MiniMax" not in authorisation:
+        problems.append("the authorisation statement does not name MiniMax's written authorisation")
     if "hosted service" not in str(model.get("note")):
         problems.append("the note has no hosted-service notice")
+    attribution = "MiniMax-H3-Image" if key == "minimax-h3-image" else "MiniMax H3"
+    if not any(f'"{attribution}"' in line for line in model.get("summaryLines") or []):
+        problems.append(f"the summary does not ask for the \"{attribution}\" attribution")
     if problems:
         return "fail", "; ".join(problems), {}
-    return "pass", note, {"confirmed": model.get("confirmed")}
+    return "pass", "", {"confirmed": model.get("confirmed"), "statement": model.get("statement")}
+
+
+def h3_image_to_video(h: Any) -> tuple[str, str, dict[str, Any]]:
+    """MiniMax H3 takes a start still (sd.cpp ``--init-img``) and an end still (``--end-img``), so Studio clips keep the
+    cast's look, and a film shot asks for frames that cover it at 24 fps on the 17k+5 grid. Checked in process
+    against a recording fake ``sd``; no weights and no generation (the owner never runs H3)."""
+    _repo_root_on_path()
+    import json as _json
+    import os
+    import stat
+    import sys as _sys
+    import tempfile
+    from unittest import mock
+
+    from backend_service.catalog.video_minimax_h3 import H3_GGUF_REPO, H3_ID
+    from backend_service.helpers.generation_limits import shot_clip_frames
+    from backend_service.helpers.media_input import start_frame_support
+    from backend_service.helpers.video import _find_video_variant
+
+    row = _find_video_variant(H3_ID) or {}
+    problems = []
+    if start_frame_support(row) != (True, True) or "img2video" not in (row.get("taskSupport") or []):
+        problems.append(f"start/end stills not offered: {start_frame_support(row)}, {row.get('taskSupport')}")
+    frames = shot_clip_frames(H3_GGUF_REPO, 3.2, 30)
+    if frames != 90:
+        problems.append(f"a 3.2 s shot asks for {frames} frames, expected 90 (24 fps, 17k+5, rounded up)")
+    if os.name == "nt":
+        return ("fail", "; ".join(problems), {}) if problems else ("pass", "command line not checked on Windows", {})
+    from PIL import Image
+
+    from backend_service.sdcpp_video_runtime import SdCppVideoEngine
+    from backend_service.video_runtime import VideoGenerationConfig
+
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        record = folder / "args.json"
+        fake = folder / "sd"
+        fake.write_text(f"#!{_sys.executable}\nimport json, sys, pathlib\n"
+                        f"pathlib.Path({str(record)!r}).write_text(json.dumps(sys.argv[1:]))\n"
+                        "pathlib.Path(sys.argv[sys.argv.index('-o') + 1]).write_bytes(b'webm')\n", encoding="utf-8")
+        fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+        for name in ("start.png", "end.png"):
+            Image.new("RGB", (640, 640), (90, 90, 90)).save(folder / name)
+
+        def local(repo_id, filename, local_files_only=False, **_):
+            path = folder / Path(filename).name
+            path.write_bytes(b"")
+            return str(path)
+
+        config = VideoGenerationConfig(modelId=H3_ID, modelName="MiniMax H3", repo=H3_GGUF_REPO, prompt="e2e",
+                                       negativePrompt="", width=864, height=480, numFrames=frames, fps=24,
+                                       guidance=1.0, steps=8, seed=1, startImagePath=str(folder / "start.png"),
+                                       endImagePath=str(folder / "end.png"))
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_SDCPP_BIN": str(fake)}), \
+                mock.patch("huggingface_hub.hf_hub_download", local):
+            try:
+                SdCppVideoEngine().generate(config)
+            except Exception as exc:  # noqa: BLE001 - reported as the check's failure
+                return "fail", f"fake run failed: {exc}", {}
+        args = _json.loads(record.read_text())
+    if "--init-img" not in args or "--end-img" not in args:
+        problems.append("the command line has no --init-img / --end-img")
+    if args[args.index("--video-frames") + 1] != "90":
+        problems.append("the frame count changed on the way to sd")
+    return ("fail", "; ".join(problems), {}) if problems else ("pass", "", {"frames": frames})
 
 
 # ---------------------------------------------------------------------------

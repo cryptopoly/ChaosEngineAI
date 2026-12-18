@@ -1,4 +1,5 @@
-"""Territory gate (D-76, FU-166): MiniMax H3 is hidden and refused until the user confirms, and never before release.
+"""Territory gate (D-76, FU-166, D0099): MiniMax H3 is released, and hidden and refused until the user confirms one of
+its two licence statements (territory, or MiniMax's written authorisation).
 
 No weights are downloaded and nothing runs: downloads are refused before they start, and the sd.cpp command line
 is checked against a fake ``sd`` script that only records its arguments.
@@ -33,6 +34,7 @@ from backend_service.catalog.video_minimax_h3 import (
 H = {"Authorization": "Bearer app-token"}
 KEY = licence_gate.H3_KEY
 SENTENCE = licence_gate.TERRITORY_MODELS[KEY]["confirmSentence"]
+AUTH_SENTENCE = licence_gate.TERRITORY_MODELS[KEY]["authorisationSentence"]
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -75,9 +77,10 @@ class GateCase(unittest.TestCase):
 class ReleaseSwitchTests(GateCase):
     released = False
 
-    def test_the_committed_switch_is_off(self):
+    def test_the_committed_switch_is_on(self):
+        # D0099 (2026-12-18): released; each user is responsible for following the licence.
         source = (ROOT / "backend_service" / "licence_gate.py").read_text(encoding="utf-8")
-        self.assertRegex(source, r"(?m)^H3_RELEASED = False$")
+        self.assertRegex(source, r"(?m)^H3_RELEASED = True$")
 
     def test_unreleased_hides_everything_and_nothing_can_be_confirmed(self):
         self.assertEqual(licence_gate.status(), {"models": []})
@@ -199,6 +202,104 @@ class ConfirmTests(GateCase):
                                headers=H)
         self.assertEqual(response.status_code, 403)
         self.assertFalse(licence_gate.is_confirmed(KEY))
+
+
+class TwoStatementTests(GateCase):
+    """D0099: the user confirms either the territory statement or that they hold MiniMax's written authorisation."""
+
+    def audit(self):
+        return [json.loads(line) for line in (self.data / "licence-gate-audit.jsonl").read_text().splitlines()]
+
+    def test_released_by_default(self):
+        self.assertTrue(licence_gate.is_released(KEY))
+        self.assertTrue(licence_gate.is_released(licence_gate.H3_IMAGE_KEY))
+        self.assertEqual([m["key"] for m in licence_gate.status()["models"]], [KEY, licence_gate.H3_IMAGE_KEY])
+
+    def test_both_statements_accept_the_licence_and_its_policy(self):
+        for key in (KEY, licence_gate.H3_IMAGE_KEY):
+            model = licence_gate.TERRITORY_MODELS[key]
+            territory, authorisation = model["confirmSentence"], model["authorisationSentence"]
+            self.assertNotEqual(territory, authorisation)
+            self.assertTrue(territory.startswith("I am not in the European Union"))
+            self.assertTrue(authorisation.startswith("I have written authorisation from MiniMax"))
+            for sentence in (territory, authorisation):
+                self.assertIn("Acceptable Use Policy", sentence)
+                self.assertIn("Community License", sentence)
+                self.assertIn("I am responsible for following", sentence)
+            self.assertEqual(licence_gate.statements(key), {"territory": territory, "authorisation": authorisation})
+        status = self.client.get("/api/licence-gate", headers=H).json()
+        self.assertEqual(status["models"][0]["authorisationSentence"], AUTH_SENTENCE)
+        self.assertIsNone(status["models"][0]["statement"])
+
+    def test_the_authorisation_statement_unlocks_the_row_and_is_recorded(self):
+        status = self.confirm(sentence=AUTH_SENTENCE)
+        self.assertTrue(status["models"][0]["confirmed"])
+        self.assertEqual(status["models"][0]["statement"], "authorisation")
+        self.assertIn(H3_ID, self.video_payload_ids())
+        record = json.loads((self.data / "licence-gate.json").read_text(encoding="utf-8"))[KEY]
+        self.assertEqual(record["statement"], "authorisation")
+        self.assertEqual(record["sentence"], AUTH_SENTENCE)
+        self.assertEqual(self.audit()[-1]["statement"], "authorisation")
+        self.assertEqual(self.audit()[-1]["sentence"], AUTH_SENTENCE)
+        # Past the gate: the weights are not here, so the route says so (409), not 403.
+        response = self.client.post("/api/video/preload", json={"modelId": H3_ID}, headers=H)
+        self.assertEqual(response.status_code, 409, response.text)
+
+    def test_the_territory_statement_is_recorded_as_such(self):
+        self.assertEqual(self.confirm()["models"][0]["statement"], "territory")
+        record = json.loads((self.data / "licence-gate.json").read_text(encoding="utf-8"))[KEY]
+        self.assertEqual(record["statement"], "territory")
+        self.assertEqual(self.audit()[-1]["statement"], "territory")
+
+    def test_switching_statement_replaces_the_record_and_appends_to_the_audit(self):
+        self.confirm()
+        self.confirm(sentence=AUTH_SENTENCE)
+        self.assertEqual([e["statement"] for e in self.audit()], ["territory", "authorisation"])
+        self.assertEqual(licence_gate.record(KEY)["statement"], "authorisation")
+
+    def test_an_older_territory_record_without_a_statement_field_stays_valid(self):
+        (self.data / "licence-gate.json").write_text(
+            json.dumps({KEY: {"key": KEY, "confirmedAt": "2026-11-20T10:00:00+0000", "sentence": SENTENCE}}),
+            encoding="utf-8")
+        self.assertTrue(licence_gate.is_confirmed(KEY))
+        self.assertEqual(licence_gate.status()["models"][0]["statement"], "territory")
+        self.assertIn(H3_ID, self.video_payload_ids())
+
+    def test_a_changed_authorisation_sentence_needs_a_new_tick(self):
+        self.confirm(sentence=AUTH_SENTENCE)
+        changed = {**licence_gate.TERRITORY_MODELS[KEY], "authorisationSentence": "A new statement."}
+        with mock.patch.dict(licence_gate.TERRITORY_MODELS, {KEY: changed}):
+            self.assertFalse(licence_gate.is_confirmed(KEY))
+            self.assertNotIn(H3_ID, self.video_payload_ids())
+
+    def test_the_authorisation_statement_is_ui_only_too(self):
+        remote = TestClient(create_app(api_token="app-token"), client=("192.168.1.20", 5000))
+        response = remote.post("/api/licence-gate/confirm",
+                               json={"key": KEY, "confirmed": True, "sentence": AUTH_SENTENCE}, headers=H)
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(licence_gate.is_confirmed(KEY))
+
+    def test_the_summary_keeps_the_attribution_and_names_the_authorisation(self):
+        lines = licence_gate.TERRITORY_MODELS[KEY]["summaryLines"]
+        self.assertTrue(any('show "MiniMax H3" in its interface' in line for line in lines))
+        self.assertTrue(any("written authorisation" in line for line in lines))
+
+    def test_the_e2e_terms_check_passes_on_the_released_route(self):
+        scripts_dir = str(ROOT / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        from e2e_phases import rtx4090_pass
+
+        def fake_call(h, method, path, payload=None):
+            response = self.client.request(method, path, headers=H)
+            return response.status_code, response.json()
+
+        with mock.patch.object(rtx4090_pass, "_call", fake_call):
+            for key in (KEY, licence_gate.H3_IMAGE_KEY):
+                result = rtx4090_pass.h3_notice_terms(None, key)
+                self.assertEqual(result[0], "pass", result)
+            with mock.patch.object(licence_gate, "H3_RELEASED", False):
+                self.assertEqual(rtx4090_pass.h3_notice_terms(None)[0], "fail")
 
 
 class RefusalTests(GateCase):
@@ -345,6 +446,65 @@ class H3CommandLineTests(unittest.TestCase):
         self.assertEqual((video.width, video.height, video.frameCount, video.fps), (864, 480, 56, 24))
         self.assertEqual(video.bytes, b"webm")
 
+    def _config(self, **extra):
+        from backend_service.video_runtime import VideoGenerationConfig
+
+        return VideoGenerationConfig(
+            modelId=H3_ID, modelName="MiniMax H3", repo=H3_GGUF_REPO, prompt="the singer walks", negativePrompt="",
+            width=864, height=480, numFrames=56, fps=24, guidance=1.0, steps=8, seed=3, **extra,
+        )
+
+    def _still(self, name, size=(1000, 700)):
+        from PIL import Image
+
+        path = self.dir / name
+        Image.new("RGB", size, (200, 30, 30)).save(path)
+        return str(path)
+
+    def _run(self, config):
+        from backend_service.sdcpp_video_runtime import SdCppVideoEngine
+
+        seen = {}
+        real_run = SdCppVideoEngine._run_subprocess
+
+        def run(engine, *, args, config, output_path, env=None):
+            # The resized stills live in the run's temp folder: read their size before it is removed.
+            from PIL import Image
+
+            for flag in ("--init-img", "--end-img"):
+                if flag in args:
+                    with Image.open(args[args.index(flag) + 1]) as picture:
+                        seen[flag] = picture.size
+            return real_run(engine, args=args, config=config, output_path=output_path, env=env)
+
+        with mock.patch("huggingface_hub.hf_hub_download", self._fake_download), \
+                mock.patch("backend_service.sdcpp_video_runtime.platform.system", return_value="Darwin"), \
+                mock.patch.object(SdCppVideoEngine, "_run_subprocess", run):
+            SdCppVideoEngine().generate(config)
+        return json.loads(self.record.read_text()), seen
+
+    def test_a_start_still_is_i2va_at_the_clip_size(self):
+        args, seen = self._run(self._config(startImagePath=self._still("start.png")))
+        self.assertIn("--init-img", args)
+        self.assertNotIn("--end-img", args)
+        self.assertEqual(seen["--init-img"], (864, 480))
+        # The text-to-video command is unchanged around it.
+        self.assertEqual(args[args.index("-o") + 2:], ["--init-img", args[args.index("--init-img") + 1]])
+
+    def test_start_and_end_stills_are_fl2va(self):
+        args, seen = self._run(self._config(startImagePath=self._still("start.png"),
+                                            endImagePath=self._still("end.png", (480, 864))))
+        self.assertLess(args.index("--init-img"), args.index("--end-img"))
+        self.assertEqual(seen, {"--init-img": (864, 480), "--end-img": (864, 480)})
+
+    def test_an_end_still_alone_is_refused_before_sd_runs(self):
+        from backend_service.sdcpp_video_runtime import SdCppVideoEngine
+
+        with mock.patch("huggingface_hub.hf_hub_download", self._fake_download):
+            with self.assertRaisesRegex(RuntimeError, "needs a start frame"):
+                SdCppVideoEngine().generate(self._config(endImagePath=self._still("end.png")))
+        self.assertFalse(self.record.exists())
+
     def test_offload_only_off_macos(self):
         from backend_service.sdcpp_video_runtime import SdCppVideoEngine
         from backend_service.video_runtime import VideoGenerationConfig
@@ -382,11 +542,99 @@ class H3CommandLineTests(unittest.TestCase):
         self.assertEqual(h3_shape(864, 480, 22), (864, 480, 22))
         self.assertEqual(h3_shape(865, 481, 23), (896, 512, 39))
 
+    def test_h3_takes_a_start_and_an_end_still(self):
+        from backend_service.helpers.media_input import picture_input, start_frame_support
+        from backend_service.helpers.video import _find_video_variant
+
+        row = _find_video_variant(H3_ID)
+        self.assertIn("img2video", row["taskSupport"])
+        self.assertEqual(start_frame_support(row), (True, True))
+        self.assertEqual(picture_input(row, "video")["use"], "start")
+
+    def test_shot_frames_cover_the_shot_at_24_fps_on_the_17k5_grid(self):
+        from backend_service.helpers.generation_limits import shot_clip_frames
+
+        # Counted at 24 fps whatever the project rate, rounded up so the beat cut trims rather than falls short.
+        self.assertEqual(shot_clip_frames(H3_GGUF_REPO, 2.0, 30), 56)
+        self.assertEqual(shot_clip_frames(H3_GGUF_REPO, 2.0, 24), 56)
+        self.assertEqual(shot_clip_frames(H3_GGUF_REPO, 3.2, 24), 90)
+        self.assertEqual(shot_clip_frames(H3_GGUF_REPO, 0.1, 24), 5)
+        for seconds in (0.5, 1.0, 2.37, 4.0, 7.9, 10.0):
+            frames = shot_clip_frames(H3_GGUF_REPO, seconds, 24)
+            self.assertEqual((frames - 5) % 17, 0)
+            self.assertGreaterEqual(frames / 24, seconds)
+        # Past the 257-frame cap: the largest grid count under it (243 frames, about 10.1 s).
+        self.assertEqual(shot_clip_frames(H3_GGUF_REPO, 12.0, 24), 243)
+
     def test_the_manager_sends_h3_to_sdcpp(self):
         from backend_service.sdcpp_video_runtime import requires_sdcpp
 
         self.assertTrue(requires_sdcpp(H3_GGUF_REPO))
         self.assertFalse(requires_sdcpp("Wan-AI/Wan2.1-T2V-1.3B-Diffusers"))
+
+
+class StudioClipTests(unittest.TestCase):
+    """A Studio film shot on MiniMax H3 goes in from its still (and end still), and its frames cover the shot."""
+
+    def make(self, shot, still):
+        from types import SimpleNamespace
+
+        from backend_service.helpers.video import _find_video_variant
+        from backend_service.storyboard import generators
+        from backend_service.storyboard.models import Project
+
+        project = Project(id="0123456789abcdef", name="p", shots=[shot])
+        project.defaults.fps = 30
+        sent = {}
+
+        def locked(_request, body):
+            sent["body"] = body
+            return {"artifact": {"videoPath": "x.webm", "numFrames": body.numFrames, "fps": 24}}
+
+        with mock.patch.object(generators, "_variant", return_value=_find_video_variant(H3_ID)), \
+                mock.patch("backend_service.mcp_bridge.tools._recommended", return_value={}), \
+                mock.patch("backend_service.routes.video._generate_video_locked", side_effect=locked):
+            out = generators.studio_generators(SimpleNamespace(), "b1", self.folder)["make_clip"](shot, project, still)
+        return sent["body"], out
+
+    def setUp(self):
+        from tests.storyboard_fixtures import png
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name) / "proj"
+        (self.folder / "media" / "s1").mkdir(parents=True)
+        self.still = png(self.folder / "media" / "s1" / "still.png")
+        png(self.folder / "media" / "s1" / "end.png")
+
+    def test_a_shot_starts_from_its_still_and_ends_on_its_end_still(self):
+        from backend_service.storyboard.models import Shot
+
+        body, out = self.make(Shot(id="s1", seconds=3.2, motionPrompt="the singer turns", endImage="media/s1/end.png"),
+                              self.still)
+        self.assertEqual(body.modelId, H3_ID)
+        self.assertEqual(body.startImagePath, str(self.still))
+        self.assertTrue(body.endImagePath.endswith("end.png"))
+        # A 3.2 s beat cut at 24 fps on the 17k+5 grid: 90 frames (3.75 s), trimmed back by the timeline.
+        self.assertEqual(body.numFrames, 90)
+        self.assertGreaterEqual(out[1]["measuredSeconds"], 3.2)
+
+    @unittest.skipIf(os.name == "nt", "the E2E check reads the command line only off Windows")
+    def test_the_e2e_image_to_video_check_passes(self):
+        scripts_dir = str(ROOT / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        from e2e_phases import rtx4090_pass
+
+        with mock.patch("backend_service.storyboard.ffmpeg_bin.find_ffmpeg", return_value=("ffmpeg", "test")):
+            self.assertEqual(rtx4090_pass.h3_image_to_video(None)[0], "pass")
+
+    def test_a_text_shot_sends_no_still(self):
+        from backend_service.storyboard.models import Shot
+
+        body, _ = self.make(Shot(id="s1", seconds=2.0, motionPrompt="a city at night", startFrom="text"), self.still)
+        self.assertIsNone(body.startImagePath)
+        self.assertEqual(body.numFrames, 56)
 
 
 class CatalogRowTests(unittest.TestCase):

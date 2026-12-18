@@ -11912,6 +11912,21 @@ button.licence-chip:focus-visible {
   margin-top: 3px;
   flex: none;
 }
+/* D0099: two statements (territory, or written authorisation); the user picks one. */
+.licence-screen__statements {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.licence-screen__statements legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
 .territory-gate-notice {
   margin-top: 8px;
 }

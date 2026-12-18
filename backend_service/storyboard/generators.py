@@ -188,7 +188,7 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
                 fields["endImagePath"] = str(media.inside(folder, shot.endImage))
             elif shot.endImage:
                 raise RuntimeError(f"{variant.get('name') or 'This video model'} follows only a start image; "
-                                   "remove this shot's end frame or pick an LTX-2 model.")
+                                   "remove this shot's end frame or pick an LTX-2 model or MiniMax H3.")
         elif still is not None or shot.startFrom in ("generate", "previous-shot"):
             raise RuntimeError(_no_image_input(variant))  # never a silent text-to-video for a shot that asked for an image
         if shot.seed is not None:
@@ -245,7 +245,7 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
 
 def _no_image_input(variant: dict[str, Any]) -> str:
     return (f"{variant.get('name') or variant.get('id') or 'This video model'} cannot start a clip from an image, so it "
-            "would ignore this shot's still or the previous shot. Pick LTX-2.3, LTX-2.5, Wan 2.2 TI2V 5B or Kandinsky 6.0 Lite "
+            "would ignore this shot's still or the previous shot. Pick LTX-2.3, LTX-2.5, Wan 2.2 TI2V 5B, Kandinsky 6.0 Lite or MiniMax H3 "
             "(the models with acceptsImageInput) as the project's video model, or import a clip.")
 
 

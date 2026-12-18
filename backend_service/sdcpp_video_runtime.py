@@ -25,6 +25,7 @@ ROUTING
 
 from __future__ import annotations
 
+import math
 import os
 import platform
 import subprocess
@@ -82,6 +83,15 @@ def h3_shape(width: int, height: int, frames: int) -> tuple[int, int, int]:
 
     aligned_frames = max(5, 5 + -(-max(0, int(frames) - 5) // 17) * 17)
     return up(width, 32), up(height, 32), aligned_frames
+
+
+def h3_clip_frames(seconds: float, cap: int = 257) -> int:
+    """Frames that cover ``seconds`` of an H3 clip at 24 fps on the 17k+5 grid, so a shot cut to a beat is trimmed
+    back rather than short; past ``cap`` the largest grid count under it."""
+    _, _, frames = h3_shape(32, 32, max(5, math.ceil(seconds * _H3_FPS - 1e-6)))
+    while frames > cap:
+        frames -= 17
+    return frames
 
 
 def supported_repos() -> frozenset[str]:
@@ -304,10 +314,22 @@ class SdCppVideoEngine:
         found = find_ffmpeg(allow_path=True)
         if found is None:
             raise FfmpegMissing()
+        if config.endImagePath and not config.startImagePath:
+            raise RuntimeError(f"{config.modelName} needs a start frame to follow an end frame (sd.cpp FL2VA takes both).")
         seed = config.seed if config.seed is not None else int(time.time())
         aligned = replace(config, width=width, height=height, numFrames=frames, fps=_H3_FPS)
         with tempfile.TemporaryDirectory(prefix="chaosengine-sdcpp-h3-") as tmpdir:
             output_path = Path(tmpdir) / f"sdcpp-h3-{seed}.webm"
+            # The start (and end) still at the clip's aligned size, covered and centre-cropped as the other engines
+            # do, so sd.cpp neither stretches it nor sees a size other than the clip's.
+            frames_in: dict[str, str] = {}
+            for flag, source in (("--init-img", config.startImagePath), ("--end-img", config.endImagePath)):
+                if source:
+                    from backend_service.video_runtime.pipeline_helpers import load_start_image
+
+                    still = Path(tmpdir) / f"h3{flag.replace('-', '_')}.png"
+                    load_start_image(source, width, height).save(still, format="PNG")
+                    frames_in[flag] = str(still)
             args = self._build_h3_cli_args(
                 binary=binary,
                 config=aligned,
@@ -315,6 +337,7 @@ class SdCppVideoEngine:
                 output_path=output_path,
                 seed=seed,
                 offload=platform.system() != "Darwin",
+                images=frames_in,
             )
             output_bytes = self._run_subprocess(
                 args=args, config=aligned, output_path=output_path, env={**os.environ, "SD_FFMPEG_PATH": found[0]}
@@ -373,8 +396,12 @@ class SdCppVideoEngine:
         output_path: Path,
         seed: int,
         offload: bool,
+        images: dict[str, str] | None = None,
     ) -> list[str]:
-        """The text-to-audio-video command from docs/models/minimax_h3.md at sd.cpp 999f489 ("Legacy CLI"; unchanged since 3f8527a).
+        """The audio-video command from docs/models/minimax_h3.md at sd.cpp 999f489 ("Legacy CLI"; unchanged since 3f8527a).
+
+        Text to audio-video by default; ``images`` adds ``--init-img`` (a start still, I2VA) and ``--end-img`` (with a
+        start still, FL2VA), the doc's "First/last-frame conditioning" (also in the 682da3a build's ``--help``).
 
         Guidance is always 1 (the weights are CFG-distilled), so no negative prompt is passed. ``--offload-to-cpu``
         only off macOS (unified memory gains nothing from it). Width, height and frames arrive aligned.
@@ -398,6 +425,9 @@ class SdCppVideoEngine:
             "--video-frames", str(config.numFrames),
             "-o", str(output_path),
         ]
+        for flag in ("--init-img", "--end-img"):
+            if images and images.get(flag):
+                args.extend([flag, images[flag]])
         if offload:
             args.append("--offload-to-cpu")
         return args

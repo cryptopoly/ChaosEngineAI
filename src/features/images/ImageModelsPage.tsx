@@ -79,7 +79,7 @@ export interface ImageModelsPageProps {
   onRevealPath: (path: string) => void;
   /** Injectable for tests; defaults to the app's own dialog (``confirmDeleteInApp``). */
   confirmDelete?: ConfirmFn;
-  /** Reload the catalog after the territory statement is confirmed or withdrawn (D-76). */
+  /** Reload the catalog after a licence statement is confirmed or withdrawn (D-76). */
   onTerritoryGateChanged?: () => void;
 }
 

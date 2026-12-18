@@ -20,7 +20,7 @@ export type VideoModelTask = "txt2video" | "img2video" | "video2video";
 export interface VideoModelVariant {
   /** The licence of the weights (D0135); a territory-limited row (D-76) also shows once the user confirmed the statement. */
   licence?: import("../components/LicenceChip").ModelLicence;
-  /** Key of the territory statement the row needs (``minimax-h3``); hidden from the catalog until confirmed. */
+  /** Key of the licence statement the row needs (``minimax-h3``); hidden from the catalog until confirmed. */
   territoryGate?: string;
   /** True when the clip can start on a picture: LTX-2 (ltx-2-mlx) and Wan 2.2 TI2V-5B (diffusers). */
   acceptsImageInput?: boolean;

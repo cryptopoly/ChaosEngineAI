@@ -3186,6 +3186,7 @@
     "screen": {
       "excluded": "Sin licencia para usar en: {territories}.",
       "noLookup": "ChaosEngineAI no comprueba dónde estás. Tu marca es tu propia declaración.",
+      "pickOne": "Confirma la declaración que sea cierta en tu caso. Con las dos aceptas la licencia.",
       "confirm": "Confirmar",
       "error": "No se pudo guardar tu confirmación: {message}"
     }

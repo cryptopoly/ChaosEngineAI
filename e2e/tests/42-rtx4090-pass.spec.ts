@@ -12,7 +12,7 @@ import { ttsModels, voiceList } from "./voiceMocks";
 //     a progress bar with Cancel. Voice routes and the model download routes are mocked: nothing downloads.
 //   - Storyboard shot editor (D-103): the "Vocal for lip sync" field attaches a WAV through the real backend
 //     (set_vocal_clip), shows a player, and Remove vocal clears it. No model runs.
-// The MiniMax H3 tick, live licence link and hosted-service notice (D-99) are in 24-territory-gate.spec.ts.
+// The MiniMax H3 statements, live licence link and hosted-service notice (D-99, D0099) are in 24-territory-gate.spec.ts.
 
 const GB = 1024 ** 3;
 

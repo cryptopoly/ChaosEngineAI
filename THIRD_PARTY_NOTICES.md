@@ -72,17 +72,19 @@ redistrib JSON). Release CI does not build `sd`, so the CI bundles carry none.
 
 #### MiniMax H3 weights (user-downloaded, never bundled)
 
-The MiniMax H3 video row (hidden unless released and confirmed, D-76) runs on this
+The MiniMax H3 video row (listed once the user confirms a licence statement, D-76) runs on this
 binary with weights the user downloads from Hugging Face: `leejet/MiniMax-H3-GGUF`
 (the diffusion transformer and the Qwen3-VL-32B text encoder) and the two VAEs from
 `Comfy-Org/MiniMax-H3`. They are under the **MiniMax H3 Community License Agreement**
 (<https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/0919fb684102ef115126612f3fbb84d1027e7317/LICENSE>),
 which applies only outside the European Union, the United Kingdom, the Republic of
 Korea and the United States; its text encoder derives from Qwen3-VL-32B (Apache
-2.0). ChaosEngineAI ships none of these files and asks the user to confirm the
-territory statement before they are listed or downloaded.
+2.0). ChaosEngineAI ships none of these files. Before they are listed or downloaded,
+the user accepts the licence and its Acceptable Use Policy in the app and confirms
+either the territory statement or that they hold MiniMax's written authorisation;
+each user is responsible for following the licence.
 
-The MiniMax-H3-Image row (hidden the same way, under its own key) runs on this binary
+The MiniMax-H3-Image row (gated the same way, under its own key) runs on this binary
 with `unsloth/MiniMax-H3-Image-GGUF` (the pruned diffusion transformer), the image VAE
 from `Comfy-Org/MiniMax-H3-Image` and the same MiniMax H3 text encoder from
 `leejet/MiniMax-H3-GGUF`. The image weights are under the **MiniMax-H3-Image Community

@@ -3186,6 +3186,7 @@
     "screen": {
       "excluded": null,
       "noLookup": null,
+      "pickOne": null,
       "confirm": null,
       "error": null
     }

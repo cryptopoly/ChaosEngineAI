@@ -3186,6 +3186,7 @@
     "screen": {
       "excluded": "Not licensed for use in: {territories}.",
       "noLookup": "ChaosEngineAI does not check where you are. Your tick is your own statement.",
+      "pickOne": "Confirm the statement that is true for you. Both accept the licence.",
       "confirm": "Confirm",
       "error": "Could not save your confirmation: {message}"
     }

@@ -3186,6 +3186,7 @@
     "screen": {
       "excluded": "Sem licença para uso em: {territories}.",
       "noLookup": "O ChaosEngineAI não verifica onde você está. Sua marcação é sua própria declaração.",
+      "pickOne": "Confirme a declaração que é verdadeira para você. As duas aceitam a licença.",
       "confirm": "Confirmar",
       "error": "Não foi possível salvar sua confirmação: {message}"
     }

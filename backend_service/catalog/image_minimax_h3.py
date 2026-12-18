@@ -1,8 +1,9 @@
 """MiniMax-H3-Image (text-to-image) through stable-diffusion.cpp: the catalog family (D-76, B1373).
 
 Territory-limited like the H3 video row: the row carries ``territoryGate`` (``minimax-h3-image``, its own licence)
-and stays hidden from every list, and refused by every route, until the user confirms the territory statement
-(``backend_service/licence_gate.py``); while ``licence_gate.H3_RELEASED`` is False it is hidden whatever the user does.
+and stays hidden from every list, and refused by every route, until the user confirms one of its licence statements
+(``backend_service/licence_gate.py``); ``licence_gate.H3_RELEASED`` (on since 2026-12-18, D0099) can hide it whatever
+the user does.
 
 Files and sizes were read from the Hub file lists on 2026-12-02 (unsloth/MiniMax-H3-Image-GGUF at 0d25c73,
 Comfy-Org/MiniMax-H3-Image at a70325a, leejet/MiniMax-H3-GGUF at eee1dd2), and the flags from the "Legacy CLI"

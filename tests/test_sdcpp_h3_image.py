@@ -247,6 +247,21 @@ class GateTests(unittest.TestCase):
         response = self.client.post("/api/images/preload", json={"modelId": H3_IMAGE_ID}, headers=H)
         self.assertEqual(response.status_code, 409, response.text)
 
+    def test_the_authorisation_statement_unlocks_only_the_image_row(self):
+        sentence = licence_gate.TERRITORY_MODELS[KEY]["authorisationSentence"]
+        self.assertIn("MiniMax-H3-Image Community License and its Acceptable Use Policy", sentence)
+        self.assertIn("MiniMax H3 Community License for the text encoder", sentence)
+        response = self.client.post(
+            "/api/licence-gate/confirm", json={"key": KEY, "confirmed": True, "sentence": sentence}, headers=H,
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(licence_gate.record(KEY)["statement"], "authorisation")
+        self.assertIn(H3_IMAGE_ID, self.image_ids())
+        self.assertFalse(licence_gate.is_confirmed(licence_gate.H3_KEY))
+        # The video row's authorisation sentence does not confirm the image row.
+        other = licence_gate.TERRITORY_MODELS[licence_gate.H3_KEY]["authorisationSentence"]
+        self.assertEqual(licence_gate.statement_for(KEY, other), None)
+
     def test_the_shared_encoder_repo_keeps_the_video_key(self):
         self.assertEqual(licence_gate.key_for_repo(H3_GGUF_REPO), licence_gate.H3_KEY)
         self.assertEqual(licence_gate.key_for_repo(H3_IMAGE_GGUF_REPO), KEY)
@@ -271,6 +286,7 @@ class UnreleasedGateTests(GateTests):
     # The released-only cases do not apply while the switch is off.
     test_hidden_and_refused_until_confirmed = None
     test_the_video_tick_does_not_unlock_the_image_row = None
+    test_the_authorisation_statement_unlocks_only_the_image_row = None
 
 
 if __name__ == "__main__":

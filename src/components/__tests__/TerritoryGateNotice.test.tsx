@@ -50,6 +50,16 @@ describe("TerritoryGateNotice", () => {
     expect(html).not.toContain(">Review<");
   });
 
+  it("takes the authorisation sentence and the confirmed statement from the backend (D0099)", () => {
+    const confirmed = model({
+      authorisationSentence: "I have written authorisation from MiniMax.",
+      confirmed: true,
+      confirmedAt: "2026-12-18T10:00:00+0000",
+      statement: "authorisation",
+    });
+    expect(render([confirmed])).toContain(">Withdraw<");
+  });
+
   it("maps the model to a territory-limited licence for the screen and chip", () => {
     const licence = territoryLicence(model());
     expect(licence.territoryRestricted).toBe(true);

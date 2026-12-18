@@ -3186,6 +3186,7 @@
     "screen": {
       "excluded": "Licence non accordée pour une utilisation en : {territories}.",
       "noLookup": "ChaosEngineAI ne vérifie pas où vous vous trouvez. Votre case cochée vaut votre propre déclaration.",
+      "pickOne": "Confirmez la déclaration qui est vraie pour vous. Les deux valent acceptation de la licence.",
       "confirm": "Confirmer",
       "error": "Impossible d'enregistrer votre confirmation : {message}"
     }

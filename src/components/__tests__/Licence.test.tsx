@@ -160,6 +160,20 @@ describe("LicenceScreen with a territory statement (D-76)", () => {
     expect(without).not.toContain("Read the current licence on Hugging Face");
   });
 
+  it("offers the territory and written-authorisation statements as one choice, Confirm disabled until picked (D0099)", () => {
+    const authorisationSentence = "I have written authorisation from MiniMax that covers my use of MiniMax H3.";
+    const html = renderToStaticMarkup(
+      <LicenceScreen {...props} licence={makeLicence({ gated: false, territoryRestricted: true })} accepted={false}
+        territory={{ ...territory, authorisationSentence }} />,
+    );
+    expect(html).toContain("Confirm the statement that is true for you. Both accept the licence.");
+    expect(html.match(/type="radio"/g)).toHaveLength(2);
+    expect(html).not.toContain('type="checkbox"');
+    expect(html).toContain(territory.confirmSentence);
+    expect(html).toContain(authorisationSentence);
+    expect(html).toMatch(/<button type="button" class="primary-button" disabled="">Confirm<\/button>/);
+  });
+
   it("shows a save error and falls back to OK once confirmed", () => {
     const failed = renderToStaticMarkup(
       <LicenceScreen {...props} licence={makeLicence({ gated: false })} accepted={false} territory={territory} error="Could not save" />,

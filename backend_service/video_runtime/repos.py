@@ -95,8 +95,10 @@ IMAGE_TO_VIDEO_REGISTRY: dict[str, dict[str, Any]] = {
 def image_input_support(repo: str) -> tuple[bool, bool]:
     """``(takes a start image, takes an end image)`` for a video repo, on any engine this app drives."""
     from backend_service.ltx2_mlx_runtime import _is_ltx2_mlx_repo
+    from backend_service.sdcpp_video_runtime import requires_sdcpp
 
-    if _is_ltx2_mlx_repo(repo):
+    # MiniMax H3 on sd.cpp: ``--init-img`` alone (I2VA) or with ``--end-img`` (FL2VA). An end frame alone is refused.
+    if _is_ltx2_mlx_repo(repo) or requires_sdcpp(repo):
         return True, True
     entry = IMAGE_TO_VIDEO_REGISTRY.get(repo)
     return (True, bool(entry.get("endImage"))) if entry else (False, False)

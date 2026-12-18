@@ -339,7 +339,14 @@ def align_video_frames_up(repo: str, frames: int, cap: int = 257) -> int:
 def shot_clip_frames(repo: str, seconds: float, fps: int) -> int:
     """Frames to ask for a storyboard shot of ``seconds``: the smallest valid count that covers the whole shot
     (8 to 257), so the clip is never short and the timeline trims it back to exactly the shot's length.
-    Rounding down made a 4 s LTX shot at 24 fps 89 frames (3.708 s) instead of 97 trimmed to 96 (FU-210)."""
+    Rounding down made a 4 s LTX shot at 24 fps 89 frames (3.708 s) instead of 97 trimmed to 96 (FU-210).
+
+    MiniMax H3 always renders at 24 fps on a 17k+5 grid, so its frames are counted at 24 fps whatever the project's
+    rate, rounded up on that grid (at most 243 frames, about 10.1 s, under the same cap)."""
+    from backend_service.sdcpp_video_runtime import h3_clip_frames, requires_sdcpp
+
+    if requires_sdcpp(repo):
+        return h3_clip_frames(seconds)
     return align_video_frames_up(repo, max(8, min(257, math.ceil(seconds * fps - 1e-6))))
 
 

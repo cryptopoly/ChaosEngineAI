@@ -3186,6 +3186,7 @@
     "screen": {
       "excluded": "未获许可在以下地区使用：{territories}。",
       "noLookup": "ChaosEngineAI 不会检测你所在的位置。勾选即是你本人的声明。",
+      "pickOne": "请确认符合你情况的声明。两项声明都表示你接受该许可。",
       "confirm": "确认",
       "error": "无法保存你的确认：{message}"
     }

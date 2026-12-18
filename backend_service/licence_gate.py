@@ -2,15 +2,17 @@
 
 Some weights may only be used outside certain territories (MiniMax H3: not in the EU, the UK, the Republic of
 Korea or the USA, D-76). The app never guesses where the user is (no network lookup): the user ticks a sentence in
-the app's window and that tick is the record. Until then a gated row is hidden from every list and refused by every
-route that downloads, loads or runs it, for the app's UI and for agents alike. Only the UI route can confirm (an
-agent token, ``/mcp`` or another machine is refused), and no agent tool confirms.
+the app's window and that tick is the record. The user picks one of two statements, each of which also accepts the
+licence and its Acceptable Use Policy: the territory statement, or that they hold MiniMax's written authorisation
+(D0099, 2026-12-18). Until then a gated row is hidden from every list and refused by every route that downloads,
+loads or runs it, for the app's UI and for agents alike. Only the UI route can confirm (an agent token, ``/mcp`` or
+another machine is refused), and no agent tool confirms. Each user is responsible for following the licence.
 
 ``H3_RELEASED`` is the release switch: while it is False the rows stay hidden and nothing can be confirmed, whatever
-is on disk. It stays False until the owner has had the licence read (plan v0.10.0 task B).
+is on disk. It is on since 2026-12-18 (D0099).
 
-The record (key, time, app version, the exact sentence shown) lives in ``licence-gate.json`` beside
-``settings.json``; every confirm and withdraw is also appended to ``licence-gate-audit.jsonl`` there.
+The record (key, time, app version, the exact sentence shown, which statement) lives in ``licence-gate.json``
+beside ``settings.json``; every confirm and withdraw is also appended to ``licence-gate-audit.jsonl`` there.
 """
 
 from __future__ import annotations
@@ -21,8 +23,12 @@ import time
 from pathlib import Path
 from typing import Any, Iterable
 
-# The release switch (owner's call after a legal read). Flipping it is the only change needed to ship the rows.
-H3_RELEASED = False
+# The release switch (D0099: on since 2026-12-18; each user is responsible for following the licence).
+H3_RELEASED = True
+
+# The two statements a user may confirm, by id. Either one also accepts the licence and its Acceptable Use Policy.
+STATEMENT_TERRITORY = "territory"
+STATEMENT_AUTHORISATION = "authorisation"
 
 _LOCK = threading.Lock()
 
@@ -59,11 +65,18 @@ TERRITORY_MODELS: dict[str, dict[str, Any]] = {
             "You may not use the model or its videos to improve another AI model.",
             "Use must follow MiniMax's acceptable use policy (for example: no impersonation without consent, label "
             "machine-made content you publish, no military use).",
+            "MiniMax can give written authorisation beyond these terms. If you hold one, confirm that statement "
+            "instead of the territory statement.",
         ],
         "confirmSentence": (
             "I am not in the European Union, the United Kingdom, the Republic of Korea or the United States, and I "
             "will not use this model or what it makes there. I accept the MiniMax H3 Community License, including "
             "its Acceptable Use Policy, and I am responsible for following it."
+        ),
+        "authorisationSentence": (
+            "I have written authorisation from MiniMax that covers my use of MiniMax H3, and I will use this model "
+            "and what it makes only as that authorisation allows. I accept the MiniMax H3 Community License, "
+            "including its Acceptable Use Policy, and I am responsible for following it."
         ),
         "note": (
             H3_NOTICE + " It runs on the stable-diffusion.cpp runtime (sd), which release builds may not include. "
@@ -108,12 +121,20 @@ TERRITORY_MODELS[H3_IMAGE_KEY] = {
         "territory limits.",
         "Use must follow MiniMax's acceptable use policy (for example: no impersonation without consent, label "
         "machine-made content you publish, no military use).",
+        "MiniMax can give written authorisation beyond these terms. If you hold one, confirm that statement instead "
+        "of the territory statement.",
     ],
     "confirmSentence": (
         "I am not in the European Union, the United Kingdom, the Republic of Korea or the United States, and I "
         "will not use this model or what it makes there. I accept the MiniMax-H3-Image Community License and its "
         "Acceptable Use Policy, and the MiniMax H3 Community License for the text encoder it uses, and I am "
         "responsible for following them."
+    ),
+    "authorisationSentence": (
+        "I have written authorisation from MiniMax that covers my use of MiniMax-H3-Image and the MiniMax H3 text "
+        "encoder it uses, and I will use this model and what it makes only as that authorisation allows. I accept the "
+        "MiniMax-H3-Image Community License and its Acceptable Use Policy, and the MiniMax H3 Community License for "
+        "the text encoder it uses, and I am responsible for following them."
     ),
     "note": (
         H3_IMAGE_NOTICE + " It runs on the stable-diffusion.cpp runtime (sd), which release builds may not include. "
@@ -194,12 +215,24 @@ def record(key: str) -> dict[str, Any] | None:
     return entry if isinstance(entry, dict) else None
 
 
+def statements(key: str) -> dict[str, str]:
+    """The statements the screen offers for ``key``, by id: the territory statement and the written-authorisation one."""
+    model = TERRITORY_MODELS[key]
+    return {STATEMENT_TERRITORY: model["confirmSentence"], STATEMENT_AUTHORISATION: model["authorisationSentence"]}
+
+
+def statement_for(key: str, sentence: str | None) -> str | None:
+    """Which statement ``sentence`` is, word for word, or None (an older or changed sentence)."""
+    return next((sid for sid, text in statements(key).items() if text == sentence), None)
+
+
 def is_confirmed(key: str) -> bool:
-    """True only when the key is released and the user confirmed the sentence that is shown now."""
+    """True only when the key is released and the user confirmed one of the sentences shown now. A record made before
+    the authorisation statement existed (no ``statement`` field, the current territory sentence) still counts."""
     if key not in TERRITORY_MODELS or not is_released(key):
         return False
     entry = record(key)
-    return bool(entry and entry.get("sentence") == TERRITORY_MODELS[key]["confirmSentence"])
+    return bool(entry and statement_for(key, entry.get("sentence")))
 
 
 def refusal_message(key: str) -> str:
@@ -208,7 +241,7 @@ def refusal_message(key: str) -> str:
         return f"{model['name']} is not available in this version of ChaosEngineAI."
     page = "Image" if "image" in model.get("kinds", []) else "Video"
     return (
-        f"{model['name']} is limited by territory. Confirm the territory statement in ChaosEngineAI "
+        f"{model['name']} is limited by territory. Confirm one of its licence statements in ChaosEngineAI "
         f"({page} > Models > Models with territory limits > Review) before downloading or running it."
     )
 
@@ -220,18 +253,21 @@ def require(key: str) -> None:
 
 
 def confirm(key: str, *, sentence: str, app_version: str | None = None) -> dict[str, Any]:
-    """Store the user's statement. ``sentence`` must be the exact sentence the screen showed."""
+    """Store the user's statement. ``sentence`` must be one of the exact sentences the screen showed; the record and
+    the audit line say which one (``territory`` or ``authorisation``)."""
     model = TERRITORY_MODELS.get(key)
     if model is None:
         raise KeyError(key)
     if not is_released(key):
         raise LicenceGateError(key, refusal_message(key))
-    if sentence != model["confirmSentence"]:
+    statement = statement_for(key, sentence)
+    if statement is None:
         raise ValueError("The statement does not match the one this version shows. Reopen the screen and tick again.")
     entry = {
         "key": key,
         "confirmedAt": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "appVersion": app_version or "unknown",
+        "statement": statement,
         "sentence": sentence,
         "licenceUrl": model["licenceUrl"],
     }
@@ -239,7 +275,7 @@ def confirm(key: str, *, sentence: str, app_version: str | None = None) -> dict[
         data = _read()
         data[key] = entry
         _write(data)
-    _audit("confirm", key=key, appVersion=entry["appVersion"], sentence=sentence)
+    _audit("confirm", key=key, appVersion=entry["appVersion"], statement=statement, sentence=sentence)
     return entry
 
 
@@ -265,6 +301,7 @@ def status() -> dict[str, Any]:
             **model,
             "confirmed": entry is not None,
             "confirmedAt": entry.get("confirmedAt") if entry else None,
+            "statement": statement_for(key, entry.get("sentence")) if entry else None,
         })
     return {"models": models}
 

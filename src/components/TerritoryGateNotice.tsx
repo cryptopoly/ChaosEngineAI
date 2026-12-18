@@ -1,7 +1,7 @@
 /**
  * "Models with territory limits" (D-76): one collapsed notice on a Models page when a territory-limited model
- * exists for that kind. Review opens the licence screen with the territory tick; Confirm stores the user's
- * statement through the backend (the only place it counts) and the page reloads its catalog so the rows appear.
+ * exists for that kind. Review opens the licence screen with its two statements (territory, or MiniMax's written
+ * authorisation, D0099); Confirm stores the one the user picked through the backend (the only place it counts) and the page reloads its catalog so the rows appear.
  * Withdraw hides them again. Renders nothing while no such model is released.
  */
 import { useCallback, useEffect, useState } from "react";
@@ -79,10 +79,10 @@ export function TerritoryGateNotice({
 
   if (models.length === 0) return null;
 
-  async function confirm(model: TerritoryModel) {
+  async function confirm(model: TerritoryModel, sentence: string) {
     setError(null);
     try {
-      apply(await api.confirm(model.key, model.confirmSentence));
+      apply(await api.confirm(model.key, sentence));
       setReviewing(null);
       onChanged();
     } catch (err) {
@@ -149,10 +149,11 @@ export function TerritoryGateNotice({
           territory={{
             excludedTerritories: reviewing.excludedTerritories,
             confirmSentence: reviewing.confirmSentence,
+            authorisationSentence: reviewing.authorisationSentence,
             liveLicenceUrl: reviewing.liveLicenceUrl,
           }}
           error={error}
-          onAccept={() => void confirm(reviewing)}
+          onAccept={(sentence) => void confirm(reviewing, sentence ?? reviewing.confirmSentence)}
           onDismiss={() => setReviewing(null)}
           onOpenHub={() => onOpenExternalUrl(reviewing.licenceUrl)}
           onOpenFull={() => onOpenExternalUrl(reviewing.licenceUrl)}

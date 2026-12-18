@@ -1232,7 +1232,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
 ]
 
 
-# D-76: territory-limited, hidden until the user confirms (and while licence_gate.H3_RELEASED is False).
+# D-76: territory-limited, hidden until the user confirms a licence statement (licence_gate, D0099).
 VIDEO_MODEL_FAMILIES.append(MINIMAX_H3_FAMILY)
 
 

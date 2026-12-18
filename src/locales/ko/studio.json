@@ -3186,6 +3186,7 @@
     "screen": {
       "excluded": "다음 지역에서 사용할 라이선스가 없습니다: {territories}.",
       "noLookup": "ChaosEngineAI는 사용자의 위치를 확인하지 않습니다. 체크 표시는 사용자 본인의 확인입니다.",
+      "pickOne": "본인에게 해당하는 확인 문구를 선택하세요. 두 문구 모두 라이선스에 동의하는 것입니다.",
       "confirm": "확인",
       "error": "확인 내용을 저장할 수 없습니다: {message}"
     }

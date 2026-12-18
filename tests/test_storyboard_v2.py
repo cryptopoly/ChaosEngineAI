@@ -332,14 +332,24 @@ class OtioTests(Base):
 class LongRunTests(unittest.TestCase):
     def test_banner_text_is_passed_as_arguments_not_script(self):
         evil = 'x" & do shell script "touch /tmp/pwned'
-        with mock.patch.object(longrun.sys, "platform", "darwin"), \
-                mock.patch.object(longrun.shutil, "which", return_value="/usr/bin/osascript"), \
+        with mock.patch.object(longrun.sys, "platform", "linux"), \
+                mock.patch.object(longrun.shutil, "which", return_value="/usr/bin/notify-send"), \
                 mock.patch.object(longrun.subprocess, "run") as run:
             run.return_value.returncode = 0
             self.assertTrue(longrun.notify("Film", evil))
         argv = run.call_args[0][0]
         self.assertEqual(argv[-2:], ["Film", evil])
-        self.assertNotIn(evil, " ".join(argv[:-2]))
+        self.assertEqual(argv[-3], "--")
+
+    def test_no_script_editor_banner_on_macos(self):
+        # B1583: a banner posted with osascript opened Script Editor when clicked; the app bounces its Dock icon instead.
+        with mock.patch.object(longrun.sys, "platform", "darwin"), \
+                mock.patch.object(longrun.shutil, "which", return_value="/usr/bin/osascript"), \
+                mock.patch.object(longrun.subprocess, "run") as run, \
+                mock.patch.object(longrun.subprocess, "Popen") as popen:
+            self.assertFalse(longrun.notify("Your film is ready", "film.mp4"))
+        run.assert_not_called()
+        popen.assert_not_called()
 
     def test_keep_awake_never_raises_without_helpers(self):
         with mock.patch.object(longrun.shutil, "which", return_value=None):

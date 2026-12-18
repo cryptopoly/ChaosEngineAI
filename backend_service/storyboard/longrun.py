@@ -3,8 +3,12 @@
 Both are best effort and never raise: a missing helper program just means no keep-awake or no banner.
 The app shell has no notification plugin, so the backend uses what each system already has: ``caffeinate``
 (bound to this process, so it ends if the backend is killed) on macOS, ``SetThreadExecutionState`` on
-Windows, ``systemd-inhibit`` on Linux; ``osascript`` or ``notify-send`` for the banner. Every program is
-started as an argument list; the text of the banner is passed as arguments, never put into a script.
+Windows, ``systemd-inhibit`` on Linux; ``notify-send`` for the banner on Linux. Every program is started as an
+argument list; the text of the banner is passed as arguments, never put into a script.
+
+No banner on macOS (B1583): one posted with ``osascript`` belongs to Script Editor, so clicking it opened Script
+Editor, not the film. The desktop app itself asks for attention there instead (its Dock icon bounces when an export
+ends while it is in the background, ``src/utils/attention.ts``), and the Export step shows the film.
 """
 
 from __future__ import annotations
@@ -21,9 +25,6 @@ LONG_RENDER_SECONDS = 30.0  # a render shorter than this ends without a banner: 
 
 _ES_CONTINUOUS = 0x80000000
 _ES_SYSTEM_REQUIRED = 0x00000001
-
-_MAC_SCRIPT = ["on run argv", "display notification (item 2 of argv) with title (item 1 of argv)", "end run"]
-
 
 def _spawn(argv: list[str]) -> subprocess.Popen[bytes] | None:
     try:
@@ -61,14 +62,9 @@ def keep_awake(reason: str) -> Iterator[bool]:
 
 
 def notify(title: str, body: str) -> bool:
-    """Show a system banner. Returns whether a helper accepted it (it may still be hidden by Focus modes)."""
+    """Show a system banner (Linux only, see above). Returns whether a helper accepted it (it may still be hidden)."""
     title, body = title[:100], body[:200]
     try:
-        if sys.platform == "darwin" and shutil.which("osascript"):
-            argv = ["osascript"]
-            for line in _MAC_SCRIPT:
-                argv += ["-e", line]
-            return subprocess.run([*argv, title, body], stdin=subprocess.DEVNULL, capture_output=True, timeout=10).returncode == 0
         if sys.platform.startswith("linux") and shutil.which("notify-send"):
             return subprocess.run(["notify-send", "--app-name=ChaosEngineAI", "--", title, body],
                                   stdin=subprocess.DEVNULL, capture_output=True, timeout=10).returncode == 0

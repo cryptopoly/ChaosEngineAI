@@ -11,6 +11,7 @@ import {
   startStoryboardRender,
 } from "../../api";
 import type { StoryboardRenderJob } from "../../types";
+import { askAttention } from "../../utils/attention";
 import { isMissingVideoTools } from "../videotools/videoToolsLogic";
 
 export const RENDER_POLL_MS = 1000;
@@ -118,6 +119,8 @@ export function useStoryboardRender(
         adopt(status.render);
         if (status.render?.state === "running") timer = setTimeout(() => void tick(), RENDER_POLL_MS);
         else if (status.render?.state === "done" && !status.render.preview) staleRef.current?.();
+        // B1583: an export that ended while the app is in the background bounces its Dock icon once.
+        if (status.render && status.render.state !== "running" && !status.render.preview) void askAttention();
       } catch (err) {
         if (stopped) return;
         setError(message(err));

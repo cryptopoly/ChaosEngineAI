@@ -6,6 +6,7 @@
   "permissions": [
     "core:default",
     "core:webview:allow-set-webview-zoom",
+    "core:window:allow-request-user-attention",
     "dialog:allow-open",
     "dialog:allow-ask",
     "opener:default",

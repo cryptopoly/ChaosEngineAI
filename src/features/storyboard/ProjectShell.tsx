@@ -144,6 +144,23 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
     const model = chat?.chatModels?.find((m) => m.key === chat.preferredChatModel) ?? chat?.chatModels?.[0];
     if (model) void chat?.onLoadChatModel?.(model.key);
   };
+  // B1577: loading the writer adds the steps it writes (the cast) to Do the rest: read them at once, not 10 s later.
+  const loadedWriter = deps.chat?.loadedChatModel ?? null;
+  const refreshLead = lead.refresh;
+  const firstWriter = useRef(true);
+  useEffect(() => {
+    if (firstWriter.current) {
+      firstWriter.current = false;
+      return;
+    }
+    refreshLead();
+  }, [loadedWriter]); // eslint-disable-line react-hooks/exhaustive-deps -- only when the loaded model changes
+  // B1572: a Carry on the backend refused (no writer loaded) says why on the run's card, not only in the console.
+  const [carryRefused, setCarryRefused] = useState(false);
+  const carryOn = async () => {
+    lead.clearError();
+    setCarryRefused(!(await lead.doTheRest(restHours(lead.lead))));
+  };
   // A stopped run's card, hidden by the owner until the run changes.
   const runKey = lead.lead?.run ? `${lead.lead.run.runId}@${lead.lead.run.stoppedAt ?? ""}` : null;
   // A put-away card stays away for that run, across reloads; a new run or a new stop brings it back.
@@ -215,7 +232,8 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   const runCard = project && !editorProject && leadState.state !== "idle" && leadState.state !== "setup" && runKey !== dismissed ? (
     <div className="project-shell__run-card">
       <LeadStatusLine status={leadState} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
-        onStop={() => void lead.stop()} onCarryOn={() => void lead.doTheRest(restHours(lead.lead))}
+        onStop={() => void lead.stop()} onCarryOn={() => void carryOn()}
+        error={carryRefused ? lead.error : null} writerLoaded={Boolean(deps.chat?.loadedChatModel)}
         onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} onGet={() => deps.onOpenAppTab?.("chat-models")}
         onDismiss={() => {
           setDismissed(runKey);

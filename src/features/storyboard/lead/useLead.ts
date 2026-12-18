@@ -39,6 +39,8 @@ export interface UseLeadResult {
   doTheRest: (hours: number) => Promise<boolean>;
   stop: () => Promise<boolean>;
   clearError: () => void;
+  /** Read the lead again soon (B1577: the writer loaded, so Do the rest's steps change). */
+  refresh: () => void;
 }
 
 export function useLead(projectId: string, enabled: boolean, onProjectChanged?: () => void, api = defaultApi): UseLeadResult {
@@ -129,5 +131,6 @@ export function useLead(projectId: string, enabled: boolean, onProjectChanged?: 
     doTheRest: (hours) => act(() => api.startLead(projectId, "auto", hours, "rest")),
     stop: () => act(() => api.stopLead(projectId)),
     clearError: () => setError(null),
+    refresh: () => setKick((n) => n + 1),
   };
 }

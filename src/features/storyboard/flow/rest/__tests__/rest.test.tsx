@@ -53,7 +53,7 @@ function snap(over: Partial<LeadSnapshot> = {}): LeadSnapshot {
 
 function lead(s: LeadSnapshot | null, over: Partial<UseLeadResult> = {}): UseLeadResult {
   const ok = vi.fn(async () => true);
-  return { lead: s, messages: [], busy: false, error: null, doTheRest: ok, stop: ok, clearError: vi.fn(), ...over };
+  return { lead: s, messages: [], busy: false, error: null, doTheRest: ok, stop: ok, clearError: vi.fn(), refresh: vi.fn(), ...over };
 }
 
 const names = { style: "Style", cast: "Cast", shots: "Shots", pictures: "Pictures", clips: "Clips", timeline: "Timeline" };

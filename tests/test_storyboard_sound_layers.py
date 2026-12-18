@@ -608,6 +608,23 @@ class PlanTests(AmbienceCase):
         adapter._ambience_step(project, steps)["act"](None)  # the sound step, once the clips are done
         self.assertEqual(started, [project.id])
 
+    def test_no_ambience_is_planned_under_a_song_with_no_spoken_lines(self):
+        """B1575: rain and traffic were planned under a mastered rap song with no lines."""
+        from backend_service.storyboard.models import Song
+
+        project = self.film()
+        model = ({"id": "sa3", "name": "Sound", "maxSeconds": 120}, None)
+
+        def add_song(p, _f):
+            p.song = Song(path="media/song/a.wav", seconds=8.0)
+
+        project = self.store.mutate(project.id, None, add_song, "test_song", reversible=False)
+        film = film_state(project, self.folder(project))
+        steps = rest.plan(project, film, lambda: "no music model", None, lambda: None, lambda _p: model)
+        self.assertNotIn("ambience", steps["steps"][-1])
+        project = self.op(project, "set_lines", shotId=project.shots[0].id, lines=[{"speaker": "", "text": "Hello."}])
+        self.assertEqual(rest.ambience_wanted(project, lambda _p: model)[0], 2)  # lines are spoken: beds again
+
     def test_a_failed_job_stops_the_run_once(self):
         project = self.film()
         rest._AMBIENCE_STARTED[project.id] = "nope"

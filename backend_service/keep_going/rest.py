@@ -275,8 +275,13 @@ def _cached_sound_model(project: Any) -> tuple[Any, Any]:
 
 
 def ambience_wanted(project: Any, model_check: Callable[[Any], tuple[Any, Any]] | None = None) -> tuple[int, str | None]:
-    """(ambience beds the sound step makes, how: ``"model"`` or ``"clips"``); (0, None) for none."""
+    """(ambience beds the sound step makes, how: ``"model"`` or ``"clips"``); (0, None) for none. None for a film
+    driven by its song with no spoken lines (B1575): rain and traffic under a mastered song only muddy it. The
+    Timeline's own ambience button still makes them when asked."""
     from backend_service.storyboard.ambience import wanted
+
+    if project.song is not None and not any(shot.lines for shot in project.shots):
+        return 0, None
 
     return wanted(project, model_check or _cached_sound_model)
 

@@ -228,6 +228,48 @@ class WriterTests(StoreCase):
         self.assertTrue(all("lines" not in s for s in out["shots"]))  # nobody speaks over a song
         self.assertEqual(out["checks"], 0)
 
+    def test_a_music_video_slot_names_its_song_time_and_the_lyric_sung_there(self):
+        """B1568: the writer got only the order, so the lyric story ran out by 1:30 and was told again."""
+        p = self.cast(self.op(self.new(), "set_plan", brief="A music video for a rainy song"))
+        song = song_of(120).model_copy(update={"lyrics": ["Rain on the window", "Lights of the city"]})
+        p = p.model_copy(update={"song": song})
+        prompts: list[str] = []
+
+        def writer(prompt):
+            prompts.append(prompt)
+            return stub_writer([])(prompt)
+
+        planner_template.propose(fake_state(ScriptedRuntime(writer)), p, self.folder(p), p.plan.brief, None, "music-video")
+        listed = [line for prompt in prompts for line in prompt.splitlines() if line[:1].isdigit() and ". " in line]
+        self.assertTrue(listed[0].split(". ", 1)[1].count("in the song"))
+        self.assertIn("0:00 to 0:0", listed[0])
+        sung = [line for line in listed if 'sung: "Rain on the window"' in line]
+        self.assertTrue(sung)  # spread over the sung sections: the first line falls in the first verse
+        self.assertNotIn("intro", sung[0].split(". ", 1)[0])
+        self.assertTrue(any("no words sung" in line for line in listed))  # the intro has none
+        self.assertIn("follow the lyrics in time", prompts[0])
+
+    def test_song_words_read_timed_captions_and_the_songs_place_on_the_timeline(self):
+        from backend_service.storyboard import song_words
+        from backend_service.storyboard.models import Caption
+
+        p = self.op(self.new(), "set_plan", brief="A music video")
+        for _ in range(3):
+            p = self.op(p, "add_shot", title="Part", seconds=4.0)
+        clip = NS(start=2.0, trimIn=0.0)  # the song starts 2 s into the film
+        song = Song(path="media/song/a.wav", seconds=20.0, clipId="a1",
+                    sections=[SongSection(start=0, end=2, label="intro"), SongSection(start=2, end=20, label="verse")])
+        p = p.model_copy(update={"song": song, "captions": [Caption(id="c1", clipId="a1", start=2.5, end=5.0,
+                                                                     text="First line")]})
+        with mock.patch.object(type(p), "clip", lambda self, cid: clip if cid == "a1" else None):
+            places = song_words.for_shots(p)
+        ids = [s.id for s in sorted(p.shots, key=lambda s: s.order)]
+        self.assertEqual(set(places), set(ids[1:]) | {ids[0]})
+        self.assertTrue(places[ids[0]].startswith("0:00 to 0:02 in the song"))
+        self.assertIn('sung: "First line"', places[ids[1]])  # 2 to 6 s in the song
+        self.assertIn("no words sung", places[ids[2]])
+        self.assertEqual(song_words.sung([(0, 3, "x" * 200)], 0, 3)[0][-3:], "...")
+
     def test_risky_words_from_the_writer_are_left_for_the_checks(self):
         p = self.op(self.new(), "set_plan", brief="A trailer", filmSeconds=30)
         runtime = ScriptedRuntime(lambda prompt: {"shots": [

@@ -5,7 +5,8 @@ The writer (the loaded chat model, through ``planner.ask``) is sent a short numb
 ``CHUNK`` at a time, and writes only each shot's title, picture words, motion words, characters and lines. The app
 then puts its own facts back: the length, the size words at the start of "What we see" (so the shot list checks read
 the size), the cast of a slot that names who is seen (A and B are the first two characters of the cast), the speaker
-of a line the writer left without one (a cast speaker it named stays, heard off screen when not seen), and for a music video the out point that ends the clip on the song's beat. A slot the writer skipped is
+of a line the writer left without one (a cast speaker it named stays, heard off screen when not seen), and for a music video the out point that ends the clip on the song's beat. A music video's slots
+name their time in the song and the lyric lines sung there (``song_words``, B1568). A slot the writer skipped is
 asked for once more, then written from the template's own words. The reply has ``planner.propose``'s shape, so the
 Shots step lands it the same way (``apply_plan``).
 """
@@ -15,7 +16,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from backend_service.storyboard import planner, shot_templates
+from backend_service.storyboard import planner, shot_templates, song_words
 from backend_service.storyboard.models import Project
 from backend_service.storyboard.shot_checks import SIZE_WORDS, ShotFacts, check, resized, shot_size
 
@@ -66,7 +67,8 @@ def framed(still: str, size: str) -> str:
     return still if found[0] == size else resized(still, found[1:], size)
 
 
-def _slot_line(number: int, row: dict[str, Any], names: dict[str, Any], lines_anywhere: bool) -> str:
+def _slot_line(number: int, row: dict[str, Any], names: dict[str, Any], lines_anywhere: bool,
+               lyrics: list[tuple[float, float, str]] | None = None) -> str:
     who = _who_text(row["who"], names)
     bits = [f"{BEAT_TITLES.get(row['beat'], row['beat'])}: {SIZE_WORDS[row['size']]}", f"{row['seconds']:g} s"]
     if who:
@@ -77,16 +79,21 @@ def _slot_line(number: int, row: dict[str, Any], names: dict[str, Any], lines_an
         bits.append("no one speaks")
     if row["peak"]:
         bits.append("the music peaks")
+    if row.get("start") is not None:  # B1568: a shot cut to the song says where it is in the song and what is sung
+        start = float(row["start"])
+        end = start + float(row["seconds"])
+        bits.append(song_words.describe(start, end, None, song_words.sung(lyrics or [], start, end), bool(lyrics)))
     return f"{number}. {', '.join(bits)}. {row['purpose']}"
 
 
 def _ask_slots(state: Any, project: Project, folder: Path, head: str, rows: list[dict[str, Any]], first: int,
-               names: dict[str, Any], lines_anywhere: bool, written: list[dict[str, Any]]) -> tuple[list[Any], dict]:
+               names: dict[str, Any], lines_anywhere: bool, written: list[dict[str, Any]],
+               lyrics: list[tuple[float, float, str]] | None = None) -> tuple[list[Any], dict]:
     so_far = ""
     if written:
         so_far = "\nThe shots before these: " + "; ".join(
             f"{n}. {s.get('title') or 'untitled'}" for n, s in enumerate(written[-6:], first - min(6, len(written))))
-    listing = "\n".join(_slot_line(first + i, row, names, lines_anywhere) for i, row in enumerate(rows))
+    listing = "\n".join(_slot_line(first + i, row, names, lines_anywhere, lyrics) for i, row in enumerate(rows))
     words = ('"lines": [{"speaker": a cast name, "text": the words}] for a shot where someone speaks, else []'
              if any(r["speech"] for r in rows) or lines_anywhere else '"lines": []')
     prompt = (f"{head}{so_far}\n\nWrite shots {first} to {first + len(rows) - 1}, one entry for each, in this order. The "
@@ -148,17 +155,22 @@ def propose(state: Any, project: Project, folder: Path, brief: str, film_seconds
     lines_anywhere = template_id != "dialogue" and wants_voice(brief or project.plan.brief)
     head = (f"{planner.context(project, brief, film_seconds)}\n\n{template.words} {_cast_line(names, template_id)} "
             f"The film has {len(rows)} shots.")
+    lyrics = song_words.cues(project) if any(r.get("start") is not None for r in rows) else []
+    if lyrics:
+        head += (" Each shot is cut to the song and names its time in the song and the words sung there: picture "
+                 "what those words are about, so the pictures follow the lyrics in time. Never tell the lyrics' story "
+                 "ahead of the song, and never repeat an earlier shot's picture.")
     state.add_log("storyboard", "info", f"Plan for {project.name} from the {template_id} template: {len(rows)} shots, "
                                         f"{sum(r['seconds'] for r in rows):g} s")
     shots: list[dict[str, Any]] = []
     model: dict[str, Any] = {}
     for start in range(0, len(rows), CHUNK):
         part = rows[start:start + CHUNK]
-        raws, model = _ask_slots(state, project, folder, head, part, start + 1, names, lines_anywhere, shots)
+        raws, model = _ask_slots(state, project, folder, head, part, start + 1, names, lines_anywhere, shots, lyrics)
         missing = [i for i in range(len(part)) if i >= len(raws) or planner.clean_shot(raws[i]) is None]
         if missing:  # asked once more, for the slots it skipped
             again, _ = _ask_slots(state, project, folder, head, [part[i] for i in missing], start + missing[0] + 1,
-                                  names, lines_anywhere, shots)
+                                  names, lines_anywhere, shots, lyrics)
             raws = list(raws) + [None] * (len(part) - len(raws))
             for i, raw in zip(missing, again):
                 raws[i] = raw

@@ -968,17 +968,45 @@ class RestAdapter:
                     "fields {title, stillPrompt (what we see), motionPrompt (what moves, the camera, the sounds heard; "
                     f"never music), seconds}}.{length}{names}{_lines_hint(project)}")
         if film.no_prompt:
+            song = _song_slots(project, film.no_prompt)
+            if song:
+                return song
             return (f"Write the picture for shot {_numbers(film.no_prompt)}{film._ids(film.no_prompt)}: storyboard_shot "  # noqa: SLF001
                     f"edit with project_id {pid}, the shot_id and fields {{stillPrompt, motionPrompt}}, in the story "
                     "of the brief.")
         blank = [n for n, s in enumerate(sorted(project.shots, key=lambda s: s.order), start=1)
                  if s.startFrom == "generate" and not (s.stillPrompt or s.title).strip()]
+        song = _song_slots(project, blank) if blank else None
+        if song:
+            return song
         if blank:
             return (f"Write the picture for shot {_numbers(blank)}{film._ids(blank)}: storyboard_shot edit with "  # noqa: SLF001
                     f"project_id {pid} and fields {{stillPrompt, motionPrompt}}.")
         return (f"The shots run {film.seconds:.0f} s and the film is {round(target or 0)} s: make them add up within "
                 f"a second, with storyboard_shot edit fields.seconds (0.5 to 60 s, a clip is at most about 10 s) or "
                 f"storyboard_shot add for more of the story (project_id {pid}).{_line_floors(project)}{names}")
+
+
+SONG_SLOTS = 10  # shots of a film cut to its song asked for in one nudge, each with its song time and lyric (B1568)
+
+
+def _song_slots(project: Any, numbers: list[int]) -> str | None:
+    """For a film cut to its song: the first ``SONG_SLOTS`` shots to write, each with its time in the song and the
+    words sung under it (``song_words``), so the pictures follow the lyrics in time. None without a song."""
+    from backend_service.storyboard.song_words import for_shots
+
+    places = for_shots(project)
+    shots = sorted(project.shots, key=lambda s: s.order)
+    asked = [n for n in sorted(set(numbers)) if 0 < n <= len(shots) and shots[n - 1].id in places][:SONG_SLOTS]
+    if not asked:
+        return None
+    rows = "; ".join(f"shot {n} (shot_id {shots[n - 1].id}): {places[shots[n - 1].id]}" for n in asked)
+    left = len(set(numbers)) - len(asked)
+    more = f" The other {left} come next." if left > 0 else ""
+    return (f"Write the picture for these {len(asked)} shots: storyboard_shot edit with project_id {project.id}, the "
+            "shot_id and fields {stillPrompt, motionPrompt}. The film is cut to its song: picture what the words sung "
+            "under each shot are about, in the story of the brief, so the pictures follow the lyrics in time; never "
+            f"repeat an earlier shot's picture. {rows}.{more}")
 
 
 def _line_floors(project: Any) -> str:

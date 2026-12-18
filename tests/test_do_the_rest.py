@@ -372,6 +372,28 @@ class AdapterTests(RestCase):
         self.assertIn("60 s", view.next_step)
         self.assertIn(f"Elara = {cid}", view.next_step)
 
+    def test_shots_cut_to_a_song_are_asked_for_ten_at_a_time_with_their_song_time_and_lyric(self):
+        """B1568: the cut plan's 63 blank shots were asked for at once with no song time or lyric."""
+        from backend_service.storyboard.models import Song, SongSection
+
+        project = self.op(self.new(), "set_plan", brief="A music video about a raptor.")
+        project = self.op(project, "set_flow", styleSkipped=True, castSkipped=True)
+        project = self.op(project, "apply_plan", mode="replace", shots=[
+            {"title": f"verse {i}", "stillPrompt": "", "seconds": 3.0, "trimOut": 3.0} for i in range(12)])
+
+        def change(p, folder):
+            p.song = Song(path="media/song/a.wav", seconds=36.0, lyrics=["Coins in the rain", "Rocket to the moon"],
+                          sections=[SongSection(start=0, end=6, label="intro"), SongSection(start=6, end=36, label="verse")])
+
+        self.store.mutate(project.id, None, change, "test_song")
+        view = self.adapter().read(goal="", project_id=project.id)
+        self.assertIn("these 10 shots", view.next_step)
+        self.assertIn("shot 1 (shot_id", view.next_step)
+        self.assertIn("0:00 to 0:03 in the song, intro, no words sung", view.next_step)
+        self.assertIn('sung: "Coins in the rain"', view.next_step)
+        self.assertIn("The other 2 come next.", view.next_step)
+        self.assertNotIn("shot 11 (", view.next_step)
+
     def test_shots_length_step_names_the_floor_of_shots_with_lines(self):
         # Check 17 Dec (bug O): the lead cut a speaking shot to 4 s, the app lengthened it back to 5 s for its line,
         # and the same "the shots run 21 s" ask came back twice.

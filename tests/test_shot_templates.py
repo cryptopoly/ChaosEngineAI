@@ -249,6 +249,28 @@ class WriterTests(StoreCase):
         self.assertTrue(any("no words sung" in line for line in listed))  # the intro has none
         self.assertIn("follow the lyrics in time", prompts[0])
 
+    def test_a_story_slot_that_shows_no_one_leaves_the_lone_lead_out(self):
+        """B1570: a slot whose template names no one and whose words do not show the lead has the lead left out."""
+        p = self.op(self.new(), "set_plan", brief="A music video for a rainy song")
+        p = self.op(p, "add_characters", characters=[{"name": "Rex", "description": "a green velociraptor",
+                                                      "inEveryShot": True}])
+        rex = p.references.characters[0].id
+        p = p.model_copy(update={"song": song_of(120)})
+
+        def writer(prompt):
+            listed = [line for line in prompt.splitlines() if line[:1].isdigit() and ". " in line]
+            return {"shots": [{"title": "Shot", "stillPrompt": "The raptor dances in the rain" if "we see" in line
+                               else "A newspaper on a wet street", "motionPrompt": "Rain falls."} for line in listed]}
+
+        out = planner_template.propose(fake_state(ScriptedRuntime(writer)), p, self.folder(p), p.plan.brief, None,
+                                       "music-video")
+        rows = shot_templates.layout(p, "music-video", None)
+        for row, shot in zip(rows, out["shots"]):
+            if row["who"]:
+                self.assertNotIn(rex, shot.get("castOut", []))
+            else:
+                self.assertEqual(shot.get("castOut"), [rex], shot)
+
     def test_song_words_read_timed_captions_and_the_songs_place_on_the_timeline(self):
         from backend_service.storyboard import song_words
         from backend_service.storyboard.models import Caption

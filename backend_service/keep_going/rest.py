@@ -108,13 +108,33 @@ def _untied(project: Any) -> dict[str, list[str]]:
     return out
 
 
+def _unseen(project: Any) -> dict[str, list[str]]:
+    """Per shot id with no picture yet, the every-shot characters its words do not show (``cast.unseen``, B1570)."""
+    from backend_service.storyboard.cast import unseen
+    from backend_service.storyboard.stages import has_picture
+
+    out: dict[str, list[str]] = {}
+    for shot in project.shots:
+        if not has_picture(shot):
+            left = unseen(project, shot)
+            if left:
+                out[shot.id] = left
+    return out
+
+
+def _cast_to_tie(project: Any) -> bool:
+    return bool(_untied(project) or _unseen(project))
+
+
 def tie_cast(store: Any, project_id: str) -> None:
-    """Tick in each shot the cast characters its words name (one Undo), so its picture uses theirs."""
+    """Tick in each shot the cast characters its words name, and leave out of a shot not made yet the every-shot
+    characters its words do not show (B1570), in one Undo, so each picture has the cast its words say."""
 
     def change(p: Any, folder: Any) -> None:
-        untied = _untied(p)
+        untied, out = _untied(p), _unseen(p)
         for shot in p.shots:
             shot.referenceImages = [*shot.referenceImages, *untied.get(shot.id, [])]
+            shot.castOut = [*shot.castOut, *(i for i in out.get(shot.id, []) if i not in shot.castOut)]
 
     store.mutate(project_id, None, change, "tie_cast")
 
@@ -343,7 +363,7 @@ def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | Non
         states["cast"] = "todo" if _cast_left(project) else "done"
     else:
         states["cast"] = "todo" if cast_to_write(project, can_write) else "skipped"
-    states["shots"] = ("done" if _shots(project)["status"] == "done" and not film.no_prompt and not _untied(project)
+    states["shots"] = ("done" if _shots(project)["status"] == "done" and not film.no_prompt and not _cast_to_tie(project)
                        else "todo")
     states["pictures"] = "done" if project.shots and not _pictures_left(project) else "todo"
     # A shot's clip is counted as left only once the shot has its picture (``needs_clip``): while pictures are left,
@@ -788,7 +808,7 @@ class RestAdapter:
             own = self._reference_step(project, current)
             if own is not None:
                 return View(**base, **own)
-        if current == "shots" and _untied(project):
+        if current == "shots" and _cast_to_tie(project):
             return View(**base, act=lambda _req: tie_cast(self.store(), project.id))
         if current == "shots":  # a film with no shots and a template: the app lays it out, the writer fills it (B1492)
             from backend_service.keep_going.shot_list import template_due, write_template

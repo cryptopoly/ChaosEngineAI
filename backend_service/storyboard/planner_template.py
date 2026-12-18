@@ -123,6 +123,8 @@ def _shot(project: Project, row: dict[str, Any], raw: Any, names: dict[str, Any]
         cast, _unknown = planner.cast_fields(project, {"characters": [r.name for r in seen]})
     else:
         cast, _unknown = planner.cast_fields(project, raw)
+        if not row["who"]:  # B1570: a slot that names no one has the every-shot characters only when its words show them
+            cast = _no_one_named(project, shot, cast)
     lines = planner.line_fields(project, raw) if lines_ok else {}
     if lines and row["speech"] and len(row["who"]) == 1 and row["who"] in names:
         # The writer's speaker stands when it is a cast member, seen or not: a line from someone not in the picture
@@ -131,6 +133,17 @@ def _shot(project: Project, row: dict[str, Any], raw: Any, names: dict[str, Any]
         lines = {"lines": [line if line["speaker"] else {**line, "speaker": names[row["who"]].id}
                            for line in lines["lines"]]}
     return {**shot, **cast, **lines}
+
+
+def _no_one_named(project: Project, shot: dict[str, Any], cast: dict[str, Any]) -> dict[str, Any]:
+    from backend_service.storyboard.cast import implied
+
+    text = " ".join((shot["title"], shot["stillPrompt"], shot.get("motionPrompt") or ""))
+    refs = list(cast.get("referenceImages") or [])
+    out = list(cast.get("castOut") or [])
+    out += [r.id for r in project.references.characters
+            if r.inEveryShot and r.id not in refs and r.id not in out and not implied(project, r, text)]
+    return {**cast, "referenceImages": refs, "castOut": out} if out or cast else cast
 
 
 def facts(project: Project, shots: list[dict[str, Any]]) -> list[ShotFacts]:

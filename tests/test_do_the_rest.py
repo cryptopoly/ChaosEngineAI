@@ -394,6 +394,30 @@ class AdapterTests(RestCase):
         self.assertIn("The other 2 come next.", view.next_step)
         self.assertNotIn("shot 11 (", view.next_step)
 
+    def test_a_lone_lead_is_left_out_of_written_shots_whose_words_do_not_show_him(self):
+        """B1570: the lone CryptoRaptor (in every shot) was pasted onto the newspaper close-up and into the screens."""
+        project = self.op(self.new(), "set_plan", brief="A music video about a raptor.")
+        project, cid = self.ref(project, "character", "CryptoRaptor", "a green velociraptor rapper in a black cap")
+        project = self.op(project, "edit_reference", refId=cid, inEveryShot=True)
+        project = self.op(project, "set_flow", styleSkipped=True)
+        words = ["Close-up of a newspaper headline about coins", "The raptor raps on a rooftop at night",
+                 "Wide shot of a wall of trading screens", "CryptoRaptor walks through the rain", ""]
+        project = self.op(project, "apply_plan", mode="replace", shots=[
+            {"title": "Part", "stillPrompt": w, "seconds": 3.0} for w in words])
+        shots = sorted(project.shots, key=lambda s: s.order)
+        self.assertEqual(rest._unseen(project), {shots[0].id: [cid], shots[2].id: [cid]})
+        rest.tie_cast(self.store, project.id)
+        project = self.store.load(project.id)
+        out = {s.id: s.castOut for s in project.shots}
+        self.assertEqual([out[s.id] for s in shots], [[cid], [], [cid], [], []])
+        self.assertEqual(rest._unseen(project), {})
+
+        # He or she counts for the only character; a shot with a picture is never changed.
+        from backend_service.storyboard import cast
+
+        self.assertTrue(cast.implied(project, project.reference(cid), "He turns to the camera"))
+        self.assertFalse(cast.implied(project, project.reference(cid), "A bull and a bear fight"))
+
     def test_shots_length_step_names_the_floor_of_shots_with_lines(self):
         # Check 17 Dec (bug O): the lead cut a speaking shot to 4 s, the app lengthened it back to 5 s for its line,
         # and the same "the shots run 21 s" ask came back twice.
@@ -768,7 +792,10 @@ class ClipsNeedPicturesTests(RestCase):
     guard, pick = OrderTests.guard, OrderTests.pick
 
     def cast_film(self, shots=2):
-        project = self.op(self.new(shots=shots), "set_flow", styleSkipped=True)
+        project = self.op(self.new(), "set_flow", styleSkipped=True)
+        for index in range(shots):  # shots that show Iris, so she stays in them (B1570)
+            project = self.op(project, "add_shot", title=f"shot {index}", stillPrompt=f"Iris at the window {index}",
+                              motionPrompt="waves")
         project, iris = self.ref(project, "character", "Iris", "a woman in her seventies")
         project = self.op(project, "edit_reference", refId=iris, inEveryShot=True)
         return self.pick(project, iris), iris

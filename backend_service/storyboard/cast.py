@@ -13,6 +13,7 @@ takes reference pictures (``style.picture_slots``, the storyboard's capability c
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal
 
 from backend_service.storyboard.models import Project, Reference, Shot
@@ -29,6 +30,33 @@ def effective_references(project: Project, shot: Shot) -> list[str]:
         if ref.inEveryShot and ref.id not in ids and ref.id not in shot.castOut:
             ids.append(ref.id)
     return ids
+
+
+_PRONOUNS = re.compile(r"\b(?:he|she|him|her|his|hers|himself|herself)\b", re.I)
+
+
+def implied(project: Project, ref: Reference, text: str) -> bool:
+    """Whether a shot's words show ``ref`` (B1570): its name or a part of it, the kind word of a non-human ("the
+    raptor", ``kinds.character_words``), or, for the only character of the cast, he or she."""
+    from backend_service.storyboard.kinds import character_words
+
+    name = " ".join(ref.name.split())
+    words = [name, *(part for part in name.split() if len(part) >= 3), *character_words(ref.name, ref.description)]
+    for word in filter(None, words):
+        if re.search(rf"(?<!\w){re.escape(word)}(?:s|es)?(?!\w)", text, re.I):
+            return True
+    cast = [r for r in project.references.characters if not r.is_empty()]
+    return len(cast) == 1 and cast[0].id == ref.id and bool(_PRONOUNS.search(text))
+
+
+def unseen(project: Project, shot: Shot) -> list[str]:
+    """The every-shot characters a written shot neither ticks, leaves out nor shows in its words (``implied``): a lone
+    lead was pasted into the newspaper close-up and the wall of trading screens (B1570)."""
+    text = " ".join((shot.title, shot.stillPrompt, shot.motionPrompt))
+    if not shot.stillPrompt.strip():
+        return []
+    return [r.id for r in project.references.characters if r.inEveryShot and r.id not in shot.castOut
+            and r.id not in shot.referenceImages and not implied(project, r, text)]
 
 
 def shot_cast(project: Project, shot: Shot) -> list[Reference]:

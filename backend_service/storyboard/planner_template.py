@@ -95,7 +95,7 @@ def _ask_slots(state: Any, project: Project, folder: Path, head: str, rows: list
             f"{n}. {s.get('title') or 'untitled'}" for n, s in enumerate(written[-6:], first - min(6, len(written))))
     listing = "\n".join(_slot_line(first + i, row, names, lines_anywhere, lyrics) for i, row in enumerate(rows))
     words = ('"lines": [{"speaker": a cast name, "text": the words}] for a shot where someone speaks, else []'
-             if any(r["speech"] for r in rows) or lines_anywhere else '"lines": []')
+             if (any(r["speech"] for r in rows) and project.song is None) or lines_anywhere else '"lines": []')
     prompt = (f"{head}{so_far}\n\nWrite shots {first} to {first + len(rows) - 1}, one entry for each, in this order. The "
               "app sets each shot's length and framing: start its stillPrompt with the framing named, and keep to "
               f"what the shot is for.\n{listing}\n"
@@ -166,7 +166,8 @@ def propose(state: Any, project: Project, folder: Path, brief: str, film_seconds
     template = shot_templates.TEMPLATES[template_id]
     rows = shot_templates.layout(project, template_id, film_seconds, longest)
     names = people(project)
-    lines_anywhere = template_id != "dialogue" and wants_voice(brief or project.plan.brief)
+    # B1581: a film cut to its song takes no lines from the writer (the song sings the words)
+    lines_anywhere = template_id != "dialogue" and project.song is None and wants_voice(brief or project.plan.brief)
     head = (f"{planner.context(project, brief, film_seconds)}\n\n{template.words} {_cast_line(names, template_id)} "
             f"The film has {len(rows)} shots.")
     lyrics = song_words.cues(project) if any(r.get("start") is not None for r in rows) else []

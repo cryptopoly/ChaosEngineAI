@@ -94,7 +94,7 @@ STORYBOARD_TOOLS: list[dict[str, Any]] = [
                 "required": ["text"]},
                 "description": "add, edit: words said aloud in the shot, one or two short lines. speaker: a cast name, "
                 "empty for the narrator; a name not in the cast goes to the narrator. The app speaks each with its "
-                "speaker's own voice."},
+                "speaker's own voice. None in a film cut to its song: the song sings the words."},
             "order": {"type": "array", "items": {"type": "string"}, "maxItems": 500},
             "path": {"type": "string", "description": "upload: handle, or a file in the app's output folders (import, end_image, vocal)."},
         }, ["action", "project_id", "revision"]),
@@ -497,12 +497,27 @@ def _cast_speakers(project_id: str, fields: dict[str, Any]) -> dict[str, Any]:
                     "Give a line to a cast member by name, or leave the speaker empty for the Narrator."}
 
 
+def _song_lines(project_id: str, fields: dict[str, Any]) -> dict[str, Any]:
+    """B1581: a film cut to its song takes no spoken lines from an agent: the song sings the words, and a lyric copied
+    into ``lines`` was spoken over the song by a voice and stretched the beat cut. The lines are dropped, with a note;
+    the owner can still type a line on the Shots step."""
+    if not fields.get("lines"):
+        return {}
+    project = _run(lambda: _store().load(project_id))
+    if project.song is None:
+        return {}
+    fields.pop("lines")
+    return {"note": "The film is cut to its song and the song sings the words, so shots take no spoken lines here: "
+                    "the lines were left out. Write only what is seen."}
+
+
 def storyboard_shot(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     action = args["action"]
     fields = dict(args.get("fields") or {})
     if "lines" in args:  # B1489: also accepted as fields.lines
         fields["lines"] = list(args["lines"] or [])
-    note = _cast_speakers(str(args["project_id"]), fields) if action in ("add", "edit") else {}
+    note = (_song_lines(str(args["project_id"]), fields) or _cast_speakers(str(args["project_id"]), fields)
+            if action in ("add", "edit") else {})
     if action == "add":
         before = _run(lambda: _store().load(str(args["project_id"])))
         after = _op(args, "add_shot", fields)

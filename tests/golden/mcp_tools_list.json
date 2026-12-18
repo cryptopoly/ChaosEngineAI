@@ -743,7 +743,7 @@
           "type": "object"
         },
         "lines": {
-          "description": "add, edit: words said aloud in the shot, one or two short lines. speaker: a cast name, empty for the narrator; a name not in the cast goes to the narrator. The app speaks each with its speaker's own voice.",
+          "description": "add, edit: words said aloud in the shot, one or two short lines. speaker: a cast name, empty for the narrator; a name not in the cast goes to the narrator. The app speaks each with its speaker's own voice. None in a film cut to its song: the song sings the words.",
           "items": {
             "properties": {
               "speaker": {

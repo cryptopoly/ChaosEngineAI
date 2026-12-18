@@ -249,8 +249,11 @@ def lines_wanted(project: Any, can_speak: Callable[[], str | None] | None = None
     counted (bug N): the speech job leaves them unspoken and the Cast card says why, so the run goes on to the music
     instead of speaking them again. ``voices``: the voice list (default: the one read with the real ``can_speak``;
     none, so nothing is left out, when a test passes its own ``can_speak`` only)."""
+    from backend_service.storyboard.line_fit import song_driven
     from backend_service.storyboard.spoken import left, no_fit_lines
 
+    if song_driven(project):  # B1582: the song sings the words; a line there is spoken only when the owner asks
+        return 0, None
     count = len(left(project))
     if not count:
         return 0, None
@@ -276,11 +279,11 @@ def _cached_sound_model(project: Any) -> tuple[Any, Any]:
 
 def ambience_wanted(project: Any, model_check: Callable[[Any], tuple[Any, Any]] | None = None) -> tuple[int, str | None]:
     """(ambience beds the sound step makes, how: ``"model"`` or ``"clips"``); (0, None) for none. None for a film
-    driven by its song with no spoken lines (B1575): rain and traffic under a mastered song only muddy it. The
-    Timeline's own ambience button still makes them when asked."""
+    driven by its song (B1575, B1582: whatever lines its shots carry): rain and traffic under a mastered song only
+    muddy it. The Timeline's own ambience button still makes them when asked."""
     from backend_service.storyboard.ambience import wanted
 
-    if project.song is not None and not any(shot.lines for shot in project.shots):
+    if project.song is not None:
         return 0, None
 
     return wanted(project, model_check or _cached_sound_model)
@@ -1039,9 +1042,11 @@ def _line_floors(project: Any) -> str:
     picture, so a cut there undoes itself and the same ask comes back (check 17 Dec: shot 6 cut to 4 s, back to 5 s)."""
     import math
 
-    from backend_service.storyboard.line_fit import STEP, _open, needed
+    from backend_service.storyboard.line_fit import STEP, _open, needed, song_driven
     from backend_service.storyboard.shot_checks import MAX_SPEECH_SHOT_SECONDS
 
+    if song_driven(project):  # B1581: nothing is lengthened for its lines in a film cut to its song
+        return ""
     floors = []
     for number, shot in enumerate(sorted(project.shots, key=lambda s: s.order), start=1):
         want = needed(project, shot)
@@ -1057,7 +1062,7 @@ def _lines_hint(project: Any) -> str:
     """When the brief asks for speech (B1489): where the words go, so the app speaks them in each speaker's voice."""
     from backend_service.keep_going.project_state import wants_voice
 
-    if not wants_voice(project.plan.brief):
+    if project.song is not None or not wants_voice(project.plan.brief):  # B1581: the song sings the words
         return ""
     return (" Words said aloud go in lines [{speaker, text}] (speaker: a cast name, empty for the narrator), one "
             "or two short lines a shot, never in the motionPrompt. Put the speaker in the shot's characters: the clip "

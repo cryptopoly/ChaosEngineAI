@@ -12,6 +12,9 @@ Two pure moves, both read from the project only:
   lines (its clip already made, or past 8 s) keeps the speech job's note.
 
 This changes D0248's "no shot is stretched to fit its lines" default: overlapping lines were worse than a longer shot.
+
+A film cut to its song (B1581) is never lengthened here: its shots are cut to the song's beats and the song carries
+the words, so ``lengths`` gives nothing and a line typed by hand plays within its shot's own time.
 """
 
 from __future__ import annotations
@@ -61,10 +64,17 @@ def _open(shot: Any, remaking: Any = ()) -> bool:
     return take is None or not take.clip
 
 
+def song_driven(project: Any) -> bool:
+    """The film has a song attached (B1581): the song sings the words and its beats set the shots' lengths."""
+    return getattr(project, "song", None) is not None
+
+
 def lengths(project: Any, remaking: Any = ()) -> dict[str, float]:
     """``{shot id: new seconds}`` for the open shots whose lines need more time, up to the speech limit. ``remaking``:
-    ids of shots whose clip a batch is about to make again, which count as open."""
+    ids of shots whose clip a batch is about to make again, which count as open. Nothing for a film cut to its song."""
     out: dict[str, float] = {}
+    if song_driven(project):
+        return out
     for shot in project.shots:
         want = needed(project, shot)
         if want <= shot.seconds + 0.05 or not _open(shot, remaking):

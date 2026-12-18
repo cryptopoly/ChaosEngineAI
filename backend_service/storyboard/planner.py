@@ -230,9 +230,12 @@ def cast_fields(project: Project, raw: Any, keep: list[str] | None = None) -> tu
 
 def line_fields(project: Project, raw: Any) -> dict[str, Any]:
     """``{"lines": [{speaker, text}]}`` from the model's ``lines`` (B1489): a speaker the cast does not have becomes
-    the narrator (None), blank lines go, two lines a shot at most. {} when it wrote none."""
+    the narrator (None), blank lines go, two lines a shot at most. {} when it wrote none, and always in a film cut to
+    its song (B1581): the song sings the words, so a lyric the writer copies in is not a line to speak."""
     from backend_service.storyboard.cast_voices import resolve_speaker
 
+    if project.song is not None:
+        return {}
     items = raw.get("lines") if isinstance(raw, dict) else None
     out = []
     for item in _items(items)[:2]:
@@ -564,7 +567,7 @@ def propose(state: Any, project: Project, folder: Path, brief: str, film_seconds
               '"characters": [names]}], "note": "one sentence on the idea"}.')
     from backend_service.keep_going.project_state import wants_voice
 
-    if wants_voice(brief or project.plan.brief):
+    if project.song is None and wants_voice(brief or project.plan.brief):
         prompt += LINES_ASK
     reply, facts = ask(state, project, folder, prompt, propose_schema(low, high), max_tokens=_reply_tokens(high))
     shots: list[dict[str, Any]] = []

@@ -1020,7 +1020,7 @@
           "type": "string"
         },
         "lyrics": {
-          "description": "edit: one caption line each.",
+          "description": "attach, edit: one caption line each.",
           "items": {
             "maxLength": 200,
             "type": "string"

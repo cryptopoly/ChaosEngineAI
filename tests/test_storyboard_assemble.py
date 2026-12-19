@@ -109,6 +109,17 @@ class PureMathTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ffmpeg_bin.parse_probe("x.mp4: Invalid data found when processing input")
 
+    def test_probe_measures_a_file_with_no_stated_length(self):
+        exe = ffmpeg_bin.find_ffmpeg(allow_path=True)
+        if not exe:
+            self.skipTest("no ffmpeg")
+        with tempfile.TemporaryDirectory() as folder:
+            clip = Path(folder) / "clip.webm"
+            with clip.open("wb") as out:  # a pipe cannot be rewound, so no length is written in the header
+                subprocess.run([exe[0], "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=s=64x64:r=24:d=1",
+                                "-c:v", "libvpx-vp9", "-f", "webm", "-"], stdout=out, check=True)
+            self.assertAlmostEqual(ffmpeg_bin.probe(clip)["duration"], 1.0, places=1)
+
     def test_parse_loudnorm(self):
         text = '[Parsed_loudnorm_9 @ 0x1]\n{\n\t"input_i" : "-20.52",\n\t"input_tp" : "-inf"\n}\n'
         self.assertEqual(parse_loudnorm(text), {"input_i": "-20.52", "input_tp": "-inf"})

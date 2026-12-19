@@ -194,6 +194,20 @@ def parse_probe(stderr: str) -> dict[str, Any]:
     return info
 
 
+def with_duration(path: str | Path, stderr: str) -> str:
+    """``stderr`` with a measured length filled in when the file's header states none (a WebM written to a pipe)."""
+    if "Duration: N/A" not in stderr:
+        return stderr
+    from backend_service.storyboard.media import probe_seconds  # noqa: PLC0415 - media imports this module
+
+    seconds = probe_seconds(Path(path))
+    if not seconds:
+        return stderr
+    hours, rest = divmod(seconds, 3600)
+    minutes, rest = divmod(rest, 60)
+    return stderr.replace("Duration: N/A", f"Duration: {int(hours):02d}:{int(minutes):02d}:{rest:07.4f}", 1)
+
+
 def probe(path: str | Path) -> dict[str, Any]:
     """``{duration, has_audio, has_video, width, height, fps}`` for one local media file."""
     exe = ffmpeg_exe()
@@ -203,7 +217,7 @@ def probe(path: str | Path) -> dict[str, Any]:
     )
     # With no output file ffmpeg always exits non-zero; the summary on stderr is what we want.
     try:
-        return parse_probe(result.stderr)
+        return parse_probe(with_duration(path, result.stderr))
     except ValueError as exc:
         tail = result.stderr.strip().splitlines()[-1:] or ["no output"]
         raise ValueError(f"Could not read media file {Path(path).name}: {tail[0]}") from exc

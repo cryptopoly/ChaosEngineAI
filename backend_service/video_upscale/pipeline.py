@@ -185,12 +185,12 @@ def on_frame_grid(times: list[float], fps: str) -> bool | None:
 
 
 def _probe(exe: str, path: Path) -> tuple[SourceInfo, str]:
-    from backend_service.storyboard.ffmpeg_bin import parse_probe  # noqa: PLC0415
+    from backend_service.storyboard.ffmpeg_bin import parse_probe, with_duration  # noqa: PLC0415
 
     run = subprocess.run([exe, "-hide_banner", "-nostdin", "-protocol_whitelist", PROTOCOLS, "-i", str(path)],
                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     try:
-        info = parse_probe(run.stderr)
+        info = parse_probe(with_duration(path, run.stderr))
     except ValueError as exc:
         raise UpscaleError(f"Could not read {path.name} as a video.") from exc
     if not info["has_video"] or not info["width"] or not info["fps"]:

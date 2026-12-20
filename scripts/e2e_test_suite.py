@@ -42,7 +42,12 @@ from typing import Any
 
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_CLI = _REPO_ROOT / "scripts" / "chaosengine-cli"
+# B1526: the in-process checks import ``backend_service`` from this checkout. Put it first on the path before any of
+# them runs: an environment can also hold an installed copy in site-packages, which would otherwise win.
+while str(_REPO_ROOT) in sys.path:
+    sys.path.remove(str(_REPO_ROOT))
+sys.path.insert(0, str(_REPO_ROOT))
+_CLI =_REPO_ROOT / "scripts" / "chaosengine-cli"
 _DEFAULT_REPORT_DIR = Path.home() / ".chaosengine" / "test-results"
 _HOST = os.environ.get("CHAOSENGINE_HOST", "127.0.0.1")
 _PORT = int(os.environ.get("CHAOSENGINE_PORT", "8876"))

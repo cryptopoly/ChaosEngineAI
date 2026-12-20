@@ -2868,7 +2868,8 @@
       "downloading": "lI'lu'taH pagh QoQ yab.",
       "firstRun": "taghmeH QoQ yab yIwIv. De'wI'vamDaq yap {name} ({size}, {licence}).",
       "firstRunAction": "{name} yIlI'",
-      "installed": "wej QoQ yab jomlu'. lI'meH tu'lu'bogh yabvo' wa' yIwIv."
+      "installed": "wej QoQ yab jomlu'. lI'meH tu'lu'bogh yabvo' wa' yIwIv.",
+      "filmPick": null
     },
     "filter": {
       "commercialOnly": "mech chaw' tu'lu'",

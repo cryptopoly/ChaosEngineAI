@@ -259,7 +259,9 @@
     "collapsedHint": "motlh SoQ. jom nIDpu'DI' luj nuDmeH yIpoSmoH.",
     "finishedAt": "{time} rInta'",
     "waitingForOutput": null,
-    "currentStep": null
+    "currentStep": null,
+    "cancel": null,
+    "cancelling": null
   },
   "strategyCard": {
     "turboMissingTooltip": null,

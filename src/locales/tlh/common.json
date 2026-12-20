@@ -1187,7 +1187,10 @@
     "launchReset": null,
     "cancelButton": "yIqIl",
     "busyConfirm": "yIchu'; qaSjaj",
-    "previewNeedsModel": null
+    "previewNeedsModel": null,
+    "tensorfoldNotOffered": null,
+    "tensorfoldServes": null,
+    "tensorfoldServesNone": null
   },
   "modelPicker": {
     "weightFileTitle": "ngI' nav yIwIv: {name}",

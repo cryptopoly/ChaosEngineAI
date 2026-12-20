@@ -13,6 +13,7 @@ import { candidateKeys } from "../../components/runtimeSupport";
 import { ModelLaunchModal } from "../../components/ModelLaunchModal";
 import { moeCpuLayersForLoad } from "../../components/MoeOffloadField";
 import { Panel } from "../../components/Panel";
+import { CompareSlotFit } from "./CompareSlotFit";
 import { ReasoningPanel } from "../../components/ReasoningPanel";
 import { emptyPreview } from "../../defaults";
 import type { GenerationMetrics, LaunchPreferences, PreviewMetrics, StrategyInstallLog, SystemStats } from "../../types";
@@ -655,6 +656,7 @@ export function CompareView({
               {option?.quantization ? <span className="badge muted">{option.quantization}</span> : null}
               {option?.sizeGb ? <span className="badge muted">{sizeLabel(option.sizeGb)}</span> : null}
               {option?.contextWindow ? <span className="badge muted">{option.contextWindow}</span> : null}
+              <CompareSlotFit option={option} settings={slot.settings} totalMemoryGb={totalMemoryGb} gpuVramTotalGb={gpuVramTotalGb} />
             </div>
             <small className="muted-text">{summarizeLaunchSettings(slot.settings, { usesMtplx: modelUsesMtplx(option, slot.settings, mtplxSystemInfo), usesTensorfold: modelUsesTensorfold(option, slot.settings, tensorfold) })}</small>
           </div>

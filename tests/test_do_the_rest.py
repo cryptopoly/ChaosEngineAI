@@ -40,6 +40,13 @@ class RestCase(StoreCase):
         super().setUp()
         self.jobs: list = []
         self.started: list[str] = []
+        # B1556: the sound and speech checks read the models and voices installed on this computer; a run here
+        # finds none, whatever the machine has.
+        for name, value in (("_cached_sound_model", lambda project: (None, "No sound model is installed.")),
+                            ("_cached_no_speech", lambda: "No voice is ready.")):
+            patcher = mock.patch.object(rest, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def adapter(self, music=can_make):
         return RestAdapter(jobs=lambda pid: [j for j in self.jobs if j.projectId == pid],

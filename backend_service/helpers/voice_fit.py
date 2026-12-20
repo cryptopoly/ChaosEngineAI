@@ -23,15 +23,19 @@ def voice_fit(peak_gb: Any, measured_on: str | None, supported: bool, hardware: 
     if usable <= 0:
         return _unknown(hardware, "This machine's usable memory could not be read.")
     status = classify_share(peak, usable)
-    if status == "wont-fit" and peak <= usable:
+    # B1413: on an NVIDIA machine only a figure read from the card (measured on NVIDIA) is card memory; a figure
+    # measured as the worker's process memory is an estimate there, and the label says which it is.
+    card_figure = hardware.kind != "cuda" or "nvidia" in str(measured_on or "").lower()
+    if status == "wont-fit" and peak <= usable and card_figure:
         status = "tight"  # a measured peak did run on this kind of machine
     return {
         "status": status,
         "needGb": round(peak, 1),
         "usableGb": round(usable, 1),
         "headroomPct": round((usable - peak) / usable * 100),
-        "reason": f"Peak memory {peak:.1f} GB while speaking",
-        "basis": "measured",
+        "reason": (f"Peak memory {peak:.1f} GB while speaking" if card_figure
+                   else f"Peak memory about {peak:.1f} GB while speaking (process memory, not GPU memory)"),
+        "basis": "measured" if card_figure else "estimated",
     }
 
 

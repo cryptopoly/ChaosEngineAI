@@ -56,7 +56,8 @@
   flex: 1 1 16rem;
 }
 
-.llama-cuda-notice .link-button {
+.llama-cuda-notice .link-button,
+.model-launch-tensorfold-note .link-button {
   background: none;
   border: none;
   padding: 0;

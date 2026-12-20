@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Callable
 
 # Must match LLAMA_CPP_TAG in scripts/stage-runtime.mjs (a test checks).
-LLAMA_CPP_TAG = "b13171"
+LLAMA_CPP_TAG = "b13549"
 
 INSTALL_ROOT = Path.home() / ".chaosengine" / "bin" / "llama-cuda"
 _MARKER = "installed.json"
@@ -150,11 +150,11 @@ def asset_names(arch: str, cuda: str, tag: str = LLAMA_CPP_TAG, os_name: str | N
 # sha256 of the Windows archives of the pinned tag, from the release's published digests.
 # Other tags are looked up from the release at install time (see ``release_digests``).
 _PINNED_SHA256: dict[str, str] = {
-    "llama-b13171-bin-win-cuda-12.4-x64.zip": "eeb76673d161f9711eccc069628d922ed2e21447f9204908a8b51c48bf07207b",
+    "llama-b13549-bin-win-cuda-12.4-x64.zip": "beed47fb4fd5e3ed33f53905e8ec192765303f6ac2d5b6b4e04c650534996d4d",
     "cudart-llama-bin-win-cuda-12.4-x64.zip": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
-    "llama-b13171-bin-win-cuda-13.5-x64.zip": "a3dda258640781774c571ad944708a854f8058970c5a64494c8e9af7d13b106a",
+    "llama-b13549-bin-win-cuda-13.5-x64.zip": "9c0cfd483169b12f8aeaa8a42e334adeb7128b36cc4a16d6862ef774a82083e0",
     "cudart-llama-bin-win-cuda-13.5-x64.zip": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba",
-    "llama-b13171-bin-win-cuda-13.5-arm64.zip": "2a32965252bfd22afe5caebead355a2deebc70c95a600944c1f4e0689f295ca9",
+    "llama-b13549-bin-win-cuda-13.5-arm64.zip": "394bdcacd84cc670722fd577a066be12285cc71a2e72119aa9952ec42c8d4095",
     "cudart-llama-bin-win-cuda-13.5-arm64.zip": "f89e7b2457f627d052dd99f42205ddfd01964454809754cdc649cffc74320dca",
 }
 

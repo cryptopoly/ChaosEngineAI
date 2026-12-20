@@ -179,7 +179,12 @@ class NeedMatchesGateTests(unittest.TestCase):
             terms = render_need.music_terms(variant, lane="mlx", resident=resident)
             need = render_need.music_need_gb(variant, lane="mlx", resident=resident)
             self.check(need, lambda free: gate_music_generation(free, 0.0, **terms))
-        self.assertEqual(render_need.music_need_gb(variant, lane="mlx"), 23.0)
+        self.assertEqual(render_need.music_need_gb(variant, lane="mlx"), 22.9)
+        # B1412: a small model is asked for its own peak, not the 23 GB budget; a row without one keeps the budget.
+        small = {"name": "Small", "estimates": {"peakGb": 8.4, "idleGb": 6.7}}
+        self.assertEqual(render_need.music_need_gb(small, lane="mlx"), 8.4)
+        self.assertEqual(render_need.music_need_gb({"name": "Bare"}, lane="mlx"), 23.0)
+        self.assertEqual(render_need.music_terms({"name": "Bare", "estimates": {"peakGb": 5.0}}, lane="mlx")["idle_gb"], 5.0)
 
     def test_room_verdict(self):
         self.assertEqual(render_need.room_verdict(25, 18, 33), "chat-unloads")
@@ -237,7 +242,7 @@ class EvidenceFigureTests(unittest.TestCase):
         flux = _find_image_variant("black-forest-labs/flux-3-image-klein-mflux")
         self.assertEqual(round(render_need.image_need_gb(flux, 1024, 1024)), 22)
         ace = music_runtime.resolve_variant("ACE-Step/Ace-Step1.5")
-        self.assertEqual(render_need.music_need_gb(ace, lane="mlx"), 23.0)
+        self.assertEqual(render_need.music_need_gb(ace, lane="mlx"), 22.9)
 
     def test_the_project_estimate_prices_the_clip_at_the_size_it_is_made(self):
         from backend_service.helpers.video import _find_video_variant

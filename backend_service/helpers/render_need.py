@@ -105,8 +105,9 @@ def music_terms(variant: dict[str, Any], *, lane: str | None, resident: bool = F
     if sound:
         peak_gb, idle_gb = float(estimates.get("peakGb") or 6.0), float(estimates.get("idleGb") or 4.0)
     else:
-        peak_gb = max(MUSIC_GENERATION_GB, float(estimates.get("peakGb") or 0.0))
-        idle_gb = float(estimates.get("idleGb") or MUSIC_IDLE_GB)
+        # B1412: the row's own measured peak; the 23 GB budget only stands in for a row without one.
+        peak_gb = float(estimates.get("peakGb") or MUSIC_GENERATION_GB)
+        idle_gb = float(estimates.get("idleGb") or min(MUSIC_IDLE_GB, peak_gb))
     if lane == "cuda":
         # FU-139, FU-274: on an NVIDIA GPU the weights live in VRAM; the gate checks system RAM, so it uses the
         # worker's measured host-RAM figures, not the Mac's unified-memory peak.

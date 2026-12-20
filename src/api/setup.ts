@@ -581,6 +581,24 @@ export interface TensorfoldStatus {
   extras?: TensorfoldExtra[];
   /** False off Apple Silicon: the Mac engine cannot run there. */
   supported: boolean;
+  /** The native binary only: what its `capabilities --json` serves, joined to the app's rows (B0168). */
+  families?: TensorfoldFamilyReport[];
+}
+
+/** One family in the native binary's report (`_tensorfold_native.family_report`). */
+export interface TensorfoldFamilyReport {
+  modelType: string;
+  title: string;
+  /** The installed binary lists this type. */
+  servedHere: boolean;
+  /** The app has a row for it. */
+  curated: boolean;
+  /** The app offers checkpoints of it on this binary. */
+  offered: boolean;
+  repos: string[];
+  /** Served by the older Python install instead. */
+  legacy: boolean;
+  note: string;
 }
 
 export async function getTensorfoldStatus(): Promise<TensorfoldStatus> {

@@ -692,6 +692,7 @@ export type {
   MfluxStatus,
   TensorfoldJobState,
   TensorfoldStatus,
+  TensorfoldFamilyReport,
   SplashStatus,
   SplashJobState,
   TorchUpgradeAttempt,

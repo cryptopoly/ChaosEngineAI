@@ -16899,3 +16899,23 @@ select.music-library__select {
   text-align: center;
   border: 1px dashed rgba(255, 255, 255, 0.12);
 }
+
+/* B0177: the TensorFold binary's family list on its launch card. */
+.tensorfold-families {
+  margin-top: 6px;
+  font-size: 0.85rem;
+}
+.tensorfold-families summary {
+  cursor: pointer;
+  color: var(--muted-strong);
+}
+.tensorfold-families__list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+.tensorfold-families__note {
+  display: block;
+  color: var(--muted);
+}

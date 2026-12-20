@@ -199,7 +199,17 @@
     "exclusiveBody": "アプリ内のほかのエンジンではこのモデルを読み込めないため、常に TensorFold で実行されます。このチェックボックスはドラフトのオン / オフを切り替えます。",
     "contextCapped": "TensorFold は独自のキャッシュを持ちます。この Mac の GPU 上限は {limitGb} GB で、{weightsGb} GB のモデルと {marginGb} GB の余裕を引くと {budgetGb} GB が残りますが、ウィンドウをフルに使うには {needGb} GB 必要です。TensorFold が起動できるよう、ウィンドウを {maxContext} に制限しました。",
     "cacheNote": "TensorFold はここで約 {cacheGb} GB のキャッシュ（自身のキャッシュとドラフトモデルのキャッシュ）を使います。表示されている標準の見積もりより多くなります。",
-    "contextCappedVram": "ウィンドウをフルに使うと、TensorFold は約 {needGb} GB の GPU メモリを必要としますが、カードの空きは {freeGb} GB です。TensorFold が起動できるよう、ウィンドウを {maxContext} に制限しました。"
+    "contextCappedVram": "ウィンドウをフルに使うと、TensorFold は約 {needGb} GB の GPU メモリを必要としますが、カードの空きは {freeGb} GB です。TensorFold が起動できるよう、ウィンドウを {maxContext} に制限しました。",
+    "families": {
+      "title": "対応するモデルファミリー",
+      "offered": "{count, plural, other {提供中、チェックポイント #件}}",
+      "legacy": "以前の Python 版で動作",
+      "notOffered": "この TensorFold で動作、まだ提供していません",
+      "notServed": "この TensorFold では動作しません",
+      "failed": "ファミリー一覧を読み込めませんでした。",
+      "reading": "一覧を読み込み中…",
+      "none": "インストール済みの TensorFold はファミリーを報告していません。"
+    }
   },
   "strategyRole": {
     "memorySaverTitle": "KV キャッシュを圧縮し、長いコンテキストを少ないメモリに収めます。生成速度はネイティブより遅くなります。",

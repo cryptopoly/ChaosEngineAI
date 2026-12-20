@@ -199,7 +199,17 @@
     "exclusiveBody": "appDaq latlh jonta' chu'laHbe' yabvam, vaj reH TensorFoldDaq Qap; nungDaj neH chu' 'ej chu'Ha' leQ.",
     "contextCapped": null,
     "cacheNote": null,
-    "contextCappedVram": null
+    "contextCappedVram": null,
+    "families": {
+      "title": null,
+      "offered": null,
+      "legacy": null,
+      "notOffered": null,
+      "notServed": null,
+      "failed": null,
+      "reading": null,
+      "none": null
+    }
   },
   "strategyRole": {
     "memorySaverTitle": "KV cache machmoH vaj qawHaq puSDaq yap ghu' nI'. Native chenmoH law', chenmoH puS.",

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TensorfoldExtra, TensorfoldJobState } from "../api";
 import { InstallLogPanel } from "./InstallLogPanel";
+import { TensorfoldFamilies } from "./TensorfoldFamilies";
 import {
   canAddTensorfoldExtra,
   tensorfoldHasExtra,
@@ -192,6 +193,7 @@ export function TensorfoldLaunchControl({
                   })}
             </span>
           </div>
+          {available && native ? <TensorfoldFamilies /> : null}
           {available ? (
             <>
               {support.vision ? (

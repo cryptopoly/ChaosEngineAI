@@ -16,6 +16,7 @@ Extracted as part of the v0.8.0 Phase 1a-4 refactor.
 from __future__ import annotations
 
 import json
+import threading
 import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -28,6 +29,11 @@ from backend_service.helpers.documents import (
     _sanitize_filename,
 )
 
+
+# Workspace uploads run in worker threads, so two can overlap: each reads the registry file, changes its
+# workspace's document list and writes the whole file back. Held around that read-change-write so neither
+# upload (nor a delete) drops the other's change.
+_WORKSPACE_DOCS_LOCK = threading.Lock()
 
 if TYPE_CHECKING:
     from backend_service.state import ChaosEngineState
@@ -194,9 +200,7 @@ def upload_workspace_document(
     if ext not in DOC_ALLOWED_EXTENSIONS:
         raise HTTPException(status_code=400, detail=f"File type not supported: {ext}")
 
-    registry = WorkspaceRegistry(WORKSPACES_PATH, WORKSPACES_DIR)
-    workspace = registry.get(workspace_id)
-    if workspace is None:
+    if WorkspaceRegistry(WORKSPACES_PATH, WORKSPACES_DIR).get(workspace_id) is None:
         raise HTTPException(status_code=404, detail="Workspace not found")
 
     doc_id = f"doc-{uuid.uuid4().hex[:12]}"
@@ -233,16 +237,22 @@ def upload_workspace_document(
 
     # Persist on the workspace registry too so the doc list comes
     # back on subsequent /api/workspaces calls without reading the
-    # filesystem again.
-    existing_docs = list(workspace.get("documents") or [])
-    existing_docs.append(doc_meta)
-    registry.update(workspace_id, title=workspace["title"])
-    # The update() call doesn't currently support documents — read
-    # the entry back, mutate, save by writing the full payload.
-    # Workaround: write directly via the registry's internal map.
-    registry._workspaces[workspace_id]["documents"] = existing_docs
-    registry._workspaces[workspace_id]["updatedAt"] = state._time_label()
-    registry.save()
+    # filesystem again. Read after extraction, under the lock, so an
+    # upload that finished meanwhile is kept.
+    with _WORKSPACE_DOCS_LOCK:
+        registry = WorkspaceRegistry(WORKSPACES_PATH, WORKSPACES_DIR)
+        workspace = registry.get(workspace_id)
+        if workspace is None:
+            for f in workspace_dir.glob(f"{doc_id}*"):
+                f.unlink(missing_ok=True)
+            raise HTTPException(status_code=404, detail="Workspace not found")
+        existing_docs = list(workspace.get("documents") or [])
+        existing_docs.append(doc_meta)
+        # update() doesn't take documents, so write the entry through the
+        # registry's internal map and save the full payload.
+        registry._workspaces[workspace_id]["documents"] = existing_docs
+        registry._workspaces[workspace_id]["updatedAt"] = state._time_label()
+        registry.save()
     state.add_log(
         "chat",
         "info",
@@ -258,19 +268,20 @@ def delete_workspace_document(
     from backend_service.app import WORKSPACES_DIR, WORKSPACES_PATH
     from backend_service.helpers.workspaces import WorkspaceRegistry
 
-    registry = WorkspaceRegistry(WORKSPACES_PATH, WORKSPACES_DIR)
-    workspace = registry.get(workspace_id)
-    if workspace is None:
-        raise HTTPException(status_code=404, detail="Workspace not found")
+    with _WORKSPACE_DOCS_LOCK:
+        registry = WorkspaceRegistry(WORKSPACES_PATH, WORKSPACES_DIR)
+        workspace = registry.get(workspace_id)
+        if workspace is None:
+            raise HTTPException(status_code=404, detail="Workspace not found")
 
-    docs = list(workspace.get("documents") or [])
-    target = next((d for d in docs if d.get("id") == doc_id), None)
-    if not target:
-        raise HTTPException(status_code=404, detail="Document not found.")
-    remaining = [d for d in docs if d.get("id") != doc_id]
-    registry._workspaces[workspace_id]["documents"] = remaining
-    registry._workspaces[workspace_id]["updatedAt"] = state._time_label()
-    registry.save()
+        docs = list(workspace.get("documents") or [])
+        target = next((d for d in docs if d.get("id") == doc_id), None)
+        if not target:
+            raise HTTPException(status_code=404, detail="Document not found.")
+        remaining = [d for d in docs if d.get("id") != doc_id]
+        registry._workspaces[workspace_id]["documents"] = remaining
+        registry._workspaces[workspace_id]["updatedAt"] = state._time_label()
+        registry.save()
 
     workspace_dir = workspace_docs_dir(state, workspace_id)
     for f in workspace_dir.glob(f"{doc_id}*"):

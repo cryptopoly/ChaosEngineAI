@@ -1769,12 +1769,12 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
     },
     {
         "id": "kolibri-1",
-        "name": "Kolibri 1",
+        "name": "Bienenelfe",
         "provider": "Aleph Alpha",
         "headline": "Germany's sovereign open-weight reasoning MoE — German and English, Apache 2.0.",
-        "summary": "Oct 2026 Kolibri-1: 78B mixture-of-experts with 3.5B active per token, 24% German training data, 256K context.",
+        "summary": "Oct 2026 Bienenelfe (was Kolibri-1): 78B mixture-of-experts with 3.5B active per token, 24% German training data, 256K context.",
         "description": (
-            "Kolibri 1 is Aleph Alpha's October 2026 open-weight reasoning model: 78B parameters in 50 MoE "
+            "Bienenelfe (released as Kolibri 1, since renamed by Aleph Alpha) is Aleph Alpha's October 2026 open-weight reasoning model: 78B parameters in 50 MoE "
             "layers (384 experts, 6 routed plus 1 shared, about 3.5B active per token), a 4:1 mix of "
             "sliding-window and global attention, and a tokenizer tuned to German word structure. It handles "
             "German and English only. Reasoning effort (none, low, medium, high) is set per request and tool "
@@ -1791,7 +1791,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             {
                 "id": "velaia/Kolibri-1-MLX-4bit",
                 "licence": licences.APACHE_2_0,
-                "name": "Kolibri 1 MLX 4-bit",
+                "name": "Bienenelfe MLX 4-bit",
                 "repo": "velaia/Kolibri-1-MLX-4bit",
                 "link": "https://huggingface.co/velaia/Kolibri-1-MLX-4bit",
                 "paramsB": 78.1,
@@ -1814,7 +1814,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             {
                 "id": "velaia/Kolibri-1-MLX-3bit",
                 "licence": licences.APACHE_2_0,
-                "name": "Kolibri 1 MLX 3-bit",
+                "name": "Bienenelfe MLX 3-bit",
                 "repo": "velaia/Kolibri-1-MLX-3bit",
                 "link": "https://huggingface.co/velaia/Kolibri-1-MLX-3bit",
                 "paramsB": 78.1,
@@ -1836,7 +1836,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             {
                 "id": "velaia/Kolibri-1-MLX-2bit",
                 "licence": licences.APACHE_2_0,
-                "name": "Kolibri 1 MLX 2-bit",
+                "name": "Bienenelfe MLX 2-bit",
                 "repo": "velaia/Kolibri-1-MLX-2bit",
                 "link": "https://huggingface.co/velaia/Kolibri-1-MLX-2bit",
                 "paramsB": 78.1,
@@ -1854,7 +1854,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             {
                 "id": "bartowski/Kolibri-1-GGUF-q3km",
                 "licence": licences.APACHE_2_0,
-                "name": "Kolibri 1 GGUF Q3_K_M",
+                "name": "Bienenelfe GGUF Q3_K_M",
                 "repo": "bartowski/Kolibri-1-GGUF",
                 "link": "https://huggingface.co/bartowski/Kolibri-1-GGUF",
                 "paramsB": 78.0,
@@ -1864,7 +1864,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "ggufFile": "Kolibri-1-Q3_K_M.gguf",
                 "capabilities": ["reasoning", "tool-use", "multilingual"],
                 "note": (
-                    "llama.cpp build of Kolibri 1 (kolibri1 is in the bundled llama.cpp from b11786), so it "
+                    "llama.cpp build of Bienenelfe (kolibri1 is in the bundled llama.cpp from b11786), so it "
                     "also runs on Windows and Linux. The repo has quants from IQ1_S (17.6 GB) to Q8_0 (83 GB). "
                     "Apache 2.0."
                 ),
@@ -1875,7 +1875,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
             },
         ],
         "readme": [
-            "Kolibri 1 is Aleph Alpha's open-weight reasoning model for German and English: 78B total, 3.46B active per token, Apache 2.0.",
+            "Bienenelfe (formerly Kolibri 1) is Aleph Alpha's open-weight reasoning model for German and English: 78B total, 3.46B active per token, Apache 2.0.",
             "The Thinking control in the chat composer drives it: Off turns reasoning off, Low / Med / High set the effort in the chat template.",
             "mlx-lm has no kolibri1 architecture yet (ml-explore/mlx-lm#1945), so ChaosEngineAI carries the model code itself and these builds load on Apple Silicon today.",
             "No GGUF or CUDA build is offered yet: llama.cpp has no kolibri1 support, and vLLM needs Aleph Alpha's plugin plus about 78 GB of GPU memory.",

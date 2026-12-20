@@ -85,6 +85,34 @@ def cast_words(cast: list[Reference]) -> str:
     return f"Characters: {'; '.join(parts)}."[:MAX_CAST_CHARS]
 
 
+_LOOK_SPLIT = re.compile(r"[.,;:]")
+_LEAD_IN = r"(?:(?:who\s+)?(?:is\s+)?(?:wearing|dressed\s+in|in|with|has)\s+)?(?:(?:a|an|the|her|his|their)\s+)?"
+
+
+def strip_looks(prompt: str, cast: list[Reference]) -> str:
+    """``prompt`` without the phrases of the cast's looks it repeats (B1528): the app adds each look once in
+    ``cast_words``, so a writer's copy ("Mia, in a yellow raincoat, runs") is said twice and weighs too much. A phrase
+    of two words or more from a look, whole words and any case, goes with a lead-in ("wearing a", "in", "with");
+    the punctuation left behind is tidied. Names and one-word phrases stay."""
+    out = prompt
+    for ref in cast:
+        phrases = {" ".join(part.split()) for part in _LOOK_SPLIT.split(ref.description)}
+        for phrase in sorted((p for p in phrases if len(p.split()) >= 2), key=len, reverse=True):
+            body = r"\s+".join(re.escape(word) for word in phrase.split())
+            out = re.sub(rf"(?<!\w){_LEAD_IN}{body}(?!\w)", "\x00", out, flags=re.I)
+    if out == prompt:
+        return prompt
+    out = re.sub(r"\x00(?:\s*[,;:]?\s*\x00)+", "\x00", out)
+    out = re.sub(r"\s*,\s*\x00\s*,\s*", " ", out).replace("\x00", "")  # "Mia, <look>, runs": "Mia runs"
+    out = re.sub(r"\s+([,.;:])", r"\1", out)
+    out = re.sub(r"([,;:])(?:\s*[,;:])+", r"\1", out)
+    out = re.sub(r"[,;:]\s*\.", ".", out)
+    out = re.sub(r"\(\s*[,;:]?\s*\)", "", out)
+    out = re.sub(r"\(\s*[,;:]\s*", "(", out)
+    out = re.sub(r"\s*[,;:]\s*\)", ")", out)
+    return " ".join(out.split()).strip(" ,;:")
+
+
 NO_SLOTS_NOTE = "The still model takes no reference pictures, so {names} went in as words only."
 
 
@@ -104,7 +132,7 @@ def apply_to_still(project: Project, shot: Shot, paths: list[str], slots: int,
     paths = paths[:max(0, slots)]
     words = cast_words(cast)
     if words and words not in prompt:
-        prompt = f"{prompt.rstrip()} {words}".strip()
+        prompt = f"{strip_looks(prompt, cast).rstrip()} {words}".strip()
     if not cast:
         return paths, prompt, "none", ""
     with_pictures = [r for r in cast if r.images]

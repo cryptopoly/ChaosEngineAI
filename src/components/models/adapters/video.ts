@@ -20,7 +20,7 @@ import type { VideoModelFamily, VideoModelVariant } from "../../../types";
 import {
   compactModelSizeLabel,
   compactReleaseLabel,
-  formatReleaseLabel,
+  releaseDateText,
   imageOrVideoVariantPlatformGate,
   isVariantCompatibleWithHost,
   videoDeleteRepoForVariant,
@@ -156,7 +156,7 @@ export function videoVariantToEntry(variant: VideoModelVariant, ctx: VideoEntryC
       readVariantFit(variant),
     ),
     releaseSortKey: variant.releaseDate ?? variant.createdAt ?? variant.lastModified ?? "",
-    releaseLabel: compactReleaseLabel(formatReleaseLabel(variant.releaseLabel, variant.releaseDate ?? variant.createdAt)),
+    releaseLabel: releaseDateText(variant.releaseLabel, variant.releaseDate ?? variant.createdAt) ?? compactReleaseLabel(variant.releaseLabel),
     likes: variant.likes ?? null,
     downloads: variant.downloads ?? null,
     likesLabel: variant.likesLabel ?? null,

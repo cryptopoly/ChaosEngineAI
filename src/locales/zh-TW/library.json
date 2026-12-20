@@ -880,5 +880,11 @@
     "likes": "按讚",
     "downloadsAllTime": "總下載量",
     "downloads30": "近 30 天下載量"
+  },
+  "release": {
+    "updated": "更新於 {date}",
+    "updatedThisMonth": "本月更新",
+    "trackedLatest": "追蹤最新版",
+    "released": "發布於 {date}"
   }
 }

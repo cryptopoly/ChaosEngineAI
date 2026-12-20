@@ -880,5 +880,11 @@
     "likes": "いいね",
     "downloadsAllTime": "ダウンロード数（累計）",
     "downloads30": "ダウンロード数（過去30日）"
+  },
+  "release": {
+    "updated": "{date} 更新",
+    "updatedThisMonth": "今月更新",
+    "trackedLatest": "最新版を追跡",
+    "released": "{date} 公開"
   }
 }

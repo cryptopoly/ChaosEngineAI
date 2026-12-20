@@ -880,5 +880,11 @@
     "likes": "좋아요",
     "downloadsAllTime": "다운로드 수(전체)",
     "downloads30": "다운로드 수(최근 30일)"
+  },
+  "release": {
+    "updated": "{date} 업데이트",
+    "updatedThisMonth": "이번 달 업데이트",
+    "trackedLatest": "최신 버전 추적",
+    "released": "{date} 출시"
   }
 }

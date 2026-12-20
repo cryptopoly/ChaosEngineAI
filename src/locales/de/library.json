@@ -880,5 +880,11 @@
     "likes": "Likes",
     "downloadsAllTime": "Downloads insgesamt",
     "downloads30": "Downloads, letzte 30 Tage"
+  },
+  "release": {
+    "updated": "Aktualisiert {date}",
+    "updatedThisMonth": "Diesen Monat aktualisiert",
+    "trackedLatest": "Neueste Version verfolgt",
+    "released": "Veröffentlicht {date}"
   }
 }

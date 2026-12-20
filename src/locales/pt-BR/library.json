@@ -880,5 +880,11 @@
     "likes": "Curtidas",
     "downloadsAllTime": "Downloads, total",
     "downloads30": "Downloads, últimos 30 dias"
+  },
+  "release": {
+    "updated": "Atualizado {date}",
+    "updatedThisMonth": "Atualizado este mês",
+    "trackedLatest": "Acompanha a versão mais recente",
+    "released": "Lançado em {date}"
   }
 }

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useDialogFocus } from "../hooks/useDialogFocus";
 import { backdropDismiss } from "../utils/backdropDismiss";
 import { CapabilityStrip } from "../components/CapabilityStrip";
-import { downloadProgressLabel, findLibraryItemForVariant, number, sizeLabel } from "../utils";
+import { downloadProgressLabel, findLibraryItemForVariant, localizeUpdatedLabel, number, sizeLabel } from "../utils";
 import type { AppTabContext } from "./context";
 
 /** Model family details dialog opened from the Chat Models page. */
@@ -40,7 +40,7 @@ export function FamilyDetailModal({ ctx }: { ctx: AppTabContext }) {
                 <span key={f} className="badge muted">{f}</span>
               ))}
               {localCount > 0 ? <span className="badge success">{tCommon("discoverModal.downloadedCount", { count: localCount, defaultValue: "{count} downloaded" })}</span> : null}
-              <span className="badge muted">{family.updatedLabel}</span>
+              <span className="badge muted">{localizeUpdatedLabel(family.updatedLabel)}</span>
             </div>
             <p className="muted-text">{family.headline}</p>
           </div>

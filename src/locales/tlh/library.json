@@ -880,5 +880,11 @@
     "likes": null,
     "downloadsAllTime": null,
     "downloads30": null
+  },
+  "release": {
+    "updated": null,
+    "updatedThisMonth": null,
+    "trackedLatest": null,
+    "released": null
   }
 }

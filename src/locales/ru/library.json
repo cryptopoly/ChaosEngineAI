@@ -880,5 +880,11 @@
     "likes": "Лайки",
     "downloadsAllTime": "Загрузки за всё время",
     "downloads30": "Загрузки за последние 30 дней"
+  },
+  "release": {
+    "updated": "Обновлено: {date}",
+    "updatedThisMonth": "Обновлено в этом месяце",
+    "trackedLatest": "Отслеживается последняя версия",
+    "released": "Выпущено: {date}"
   }
 }

@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import type { ImageModelVariant, ImageRuntimeStatus, VideoModelVariant } from "../types";
 
 export function number(value: number, digits = 1) {
@@ -64,33 +65,82 @@ export function formatNumber(
 
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/** Year and month (0 to 11, or null for a year alone) from a raw date or an English catalogue label. */
+export function parseReleaseDate(primary?: string | null, secondary?: string | null): { year: number; month: number | null } | null {
+  const raw = (secondary ?? "").trim();
+  if (raw) {
+    const shortMatch = /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/.exec(raw);
+    if (shortMatch) {
+      const month = shortMatch[2] ? Number(shortMatch[2]) - 1 : null;
+      if (month === null || (month >= 0 && month <= 11)) return { year: Number(shortMatch[1]), month };
+    }
+    const parsed = new Date(raw);
+    if (!Number.isNaN(parsed.getTime())) return { year: parsed.getUTCFullYear(), month: parsed.getUTCMonth() };
+  }
+  // The catalogue's own English labels: "Released Nov 2026", "Nov 2026", "Released 2025".
+  const label = /^(?:Released\s+)?(?:([A-Z][a-z]{2})\s+)?(\d{4})$/.exec((primary ?? "").trim());
+  if (label) {
+    const month = label[1] ? MONTH_SHORT.indexOf(label[1]) : null;
+    if (month !== -1) return { year: Number(label[2]), month };
+  }
+  return null;
+}
+
+/** "Nov 2026" in the app's language ("nov. 2026", "2026年11月"); a year alone when the month is unknown. */
+export function releaseDateText(primary?: string | null, secondary?: string | null): string | null {
+  const date = parseReleaseDate(primary, secondary);
+  if (!date) return null;
+  if (date.month === null) return String(date.year);
+  const locale = i18next.language || "en";
+  try {
+    return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" }).format(
+      new Date(Date.UTC(date.year, date.month, 1)),
+    );
+  } catch {
+    return `${MONTH_SHORT[date.month]} ${date.year}`;
+  }
+}
+
 /**
  * Return a short "Released MMM YYYY" label from a curated ``YYYY-MM`` /
- * ``YYYY-MM-DD`` release date *or* a Hugging Face ISO ``createdAt`` value.
- *
- * Prefers an already-computed label from the backend (``releaseLabel``) so the
- * Python ``_format_release_label`` helper stays the source of truth. Falls
- * back to parsing the raw date in the browser when the backend label is
- * missing, which keeps older cached responses working.
+ * ``YYYY-MM-DD`` release date *or* a Hugging Face ISO ``createdAt`` value, in the app's language (B0252: the
+ * backend's English label used to show as is in every language). A backend label that is not a date is kept.
  */
 export function formatReleaseLabel(
   primary?: string | null,
   secondary?: string | null,
 ): string | null {
-  if (primary && primary.trim().length > 0) return primary;
-  const raw = (secondary ?? "").trim();
-  if (!raw) return null;
-  const shortMatch = /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/.exec(raw);
-  if (shortMatch) {
-    const year = Number(shortMatch[1]);
-    const monthIndex = shortMatch[2] ? Number(shortMatch[2]) - 1 : 0;
-    if (Number.isFinite(year) && monthIndex >= 0 && monthIndex <= 11) {
-      return `Released ${MONTH_SHORT[monthIndex]} ${year}`;
+  const date = releaseDateText(primary, secondary);
+  if (date) return i18next.t("library:release.released", { date, defaultValue: "Released {date}" });
+  return primary && primary.trim().length > 0 ? primary : null;
+}
+
+/**
+ * A catalogue family's English ``updatedLabel`` in the app's language where it has a known shape ("Released Nov
+ * 2026", "Updated Dec 2025", "Updated 3 weeks ago", "Tracked latest"); any other label is shown as it is.
+ */
+export function localizeUpdatedLabel(label?: string | null): string {
+  const text = (label ?? "").trim();
+  if (!text) return "";
+  const updated = /^Updated\s+(.+)$/.exec(text);
+  if (updated) {
+    const date = releaseDateText(updated[1]);
+    if (date) return i18next.t("library:release.updated", { date, defaultValue: "Updated {date}" });
+    const ago = /^(\d+)\s+(week|month)s?\s+ago$/.exec(updated[1]);
+    if (ago) {
+      const value = -Number(ago[1]);
+      try {
+        const relative = new Intl.RelativeTimeFormat(i18next.language || "en", { numeric: "auto" }).format(value, ago[2] as "week" | "month");
+        return i18next.t("library:release.updated", { date: relative, defaultValue: "Updated {date}" });
+      } catch {
+        return text;
+      }
     }
+    if (updated[1] === "this month") return i18next.t("library:release.updatedThisMonth", { defaultValue: "Updated this month" });
+    return text;
   }
-  const parsed = new Date(raw);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return `Released ${MONTH_SHORT[parsed.getUTCMonth()]} ${parsed.getUTCFullYear()}`;
+  if (text === "Tracked latest") return i18next.t("library:release.trackedLatest", { defaultValue: "Tracked latest" });
+  return formatReleaseLabel(text) ?? text;
 }
 
 export function compactReleaseLabel(value?: string | null) {

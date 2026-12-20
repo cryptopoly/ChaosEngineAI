@@ -12,7 +12,7 @@ import type { ImageModelFamily, ImageModelVariant, SystemStats } from "../../../
 import {
   compactModelSizeLabel,
   compactReleaseLabel,
-  formatReleaseLabel,
+  releaseDateText,
   imageDownloadRepo,
   imageDiscoverFamilyMatchesQuery,
   imageDiscoverMemoryEstimate,
@@ -110,7 +110,7 @@ export function imageVariantToEntry(variant: ImageModelVariant, ctx: ImageEntryC
       readVariantFit(variant),
     ),
     releaseSortKey: variant.releaseDate ?? variant.createdAt ?? variant.lastModified ?? "",
-    releaseLabel: compactReleaseLabel(formatReleaseLabel(variant.releaseLabel, variant.releaseDate ?? variant.createdAt)),
+    releaseLabel: releaseDateText(variant.releaseLabel, variant.releaseDate ?? variant.createdAt) ?? compactReleaseLabel(variant.releaseLabel),
     likes: variant.likes ?? null,
     downloads: variant.downloads ?? null,
     likesLabel: variant.likesLabel ?? null,

@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import i18next from "i18next";
+import { afterEach, describe, expect, it } from "vitest";
 
 import {
   formatImageAccessError,
@@ -7,7 +8,9 @@ import {
   formatReleaseLabel,
   imageRuntimeErrorStatus,
   isGatedImageAccessError,
+  localizeUpdatedLabel,
   number,
+  releaseDateText,
   signedDelta,
   sizeLabel,
 } from "../format";
@@ -166,5 +169,31 @@ describe("formatReleaseLabel()", () => {
     expect(formatReleaseLabel(null, null)).toBeNull();
     expect(formatReleaseLabel(null, "not-a-date")).toBeNull();
     expect(formatReleaseLabel("", "")).toBeNull();
+  });
+});
+
+describe("release and updated labels in the app's language (B0252)", () => {
+  afterEach(async () => {
+    await i18next.changeLanguage("en");
+  });
+
+  it("reads the backend's English label as a date", () => {
+    expect(releaseDateText("Released Nov 2026")).toBe("Nov 2026");
+    expect(releaseDateText("Released 2025")).toBe("2025");
+    expect(releaseDateText("sd.cpp · territory-limited")).toBeNull();
+  });
+
+  it("formats the month in another language instead of leaving English", async () => {
+    await i18next.changeLanguage("de");
+    // The month is written the German way ("Nov. 2026"); the word Released comes from the de bundle, which the
+    // tests do not load.
+    expect(formatReleaseLabel("Released Nov 2026")).toContain("Nov. 2026");
+    expect(releaseDateText(null, "2026-03")).toBe("März 2026");
+  });
+
+  it("localizes the catalogue's updated labels and keeps the rest", () => {
+    expect(localizeUpdatedLabel("Updated 3 weeks ago")).toBe("Updated 3 weeks ago");
+    expect(localizeUpdatedLabel("Released Oct 2025")).toBe("Released Oct 2025");
+    expect(localizeUpdatedLabel("Diffusers · NVIDIA")).toBe("Diffusers · NVIDIA");
   });
 });

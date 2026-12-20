@@ -713,7 +713,9 @@
       "checkedOk": "已安裝,檢查通過",
       "checkedOkAt": "已安裝,檢查通過({time})",
       "troubleshoot": "疑難排解",
-      "reinstallSmall": "重新安裝"
+      "reinstallSmall": "重新安裝",
+      "progressStep": null,
+      "progressLabel": null
     },
     "models": {
       "downloaded": "已下載",
@@ -1083,7 +1085,8 @@
       "summaryPitch": "音高 {n}",
       "summarySeed": "種子 {n}",
       "summaryRandomSeed": "隨機種子",
-      "summaryGuidance": "緊貼範例 {n}"
+      "summaryGuidance": "緊貼範例 {n}",
+      "noVoiceYet": null
     },
     "stop": "停止",
     "studio": {
@@ -1391,7 +1394,13 @@
       "studioSubtitle": "{lane}。一切都在這台電腦上執行；不會向網路傳送任何內容。",
       "allReady": "語音設定：這台電腦能做的一切都已就緒",
       "someMissing": "語音設定：部分項目仍需下載。開啟以安裝",
-      "readyChip": "語音設定就緒"
+      "readyChip": "語音設定就緒",
+      "partFor": {
+        "kokoro": null,
+        "chinese": null,
+        "speech-gpu": null,
+        "stt-gpu": null
+      }
     },
     "errorActions": {
       "install-voice-runtime": "安裝語音執行階段",

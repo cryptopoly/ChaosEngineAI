@@ -713,7 +713,9 @@
       "checkedOk": "Установлено, проверка пройдена",
       "checkedOkAt": "Установлено, проверка пройдена ({time})",
       "troubleshoot": "Устранение неполадок",
-      "reinstallSmall": "Переустановить"
+      "reinstallSmall": "Переустановить",
+      "progressStep": null,
+      "progressLabel": null
     },
     "models": {
       "downloaded": "Загружено",
@@ -1083,7 +1085,8 @@
       "summaryPitch": "Тон {n}",
       "summarySeed": "Сид {n}",
       "summaryRandomSeed": "Случайный сид",
-      "summaryGuidance": "Следование образцу {n}"
+      "summaryGuidance": "Следование образцу {n}",
+      "noVoiceYet": null
     },
     "stop": "Остановить",
     "studio": {
@@ -1391,7 +1394,13 @@
       "studioSubtitle": "{lane}. Всё работает на этом компьютере; ничего не отправляется в интернет.",
       "allReady": "Настройка голоса: всё, что умеет этот компьютер, готово",
       "someMissing": "Настройка голоса: для некоторых задач ещё нужна загрузка. Откройте, чтобы установить их",
-      "readyChip": "Голос настроен"
+      "readyChip": "Голос настроен",
+      "partFor": {
+        "kokoro": null,
+        "chinese": null,
+        "speech-gpu": null,
+        "stt-gpu": null
+      }
     },
     "errorActions": {
       "install-voice-runtime": "Установить среду выполнения голоса",

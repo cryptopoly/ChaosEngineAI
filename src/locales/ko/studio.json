@@ -713,7 +713,9 @@
       "checkedOk": "설치됨, 확인 완료",
       "checkedOkAt": "설치됨, 확인 완료 ({time})",
       "troubleshoot": "문제 해결",
-      "reinstallSmall": "다시 설치"
+      "reinstallSmall": "다시 설치",
+      "progressStep": null,
+      "progressLabel": null
     },
     "models": {
       "downloaded": "다운로드됨",
@@ -1083,7 +1085,8 @@
       "summaryPitch": "피치 {n}",
       "summarySeed": "시드 {n}",
       "summaryRandomSeed": "무작위 시드",
-      "summaryGuidance": "샘플 따르기 {n}"
+      "summaryGuidance": "샘플 따르기 {n}",
+      "noVoiceYet": null
     },
     "stop": "중지",
     "studio": {
@@ -1391,7 +1394,13 @@
       "studioSubtitle": "{lane}. 모든 것이 이 컴퓨터에서 실행되며 온라인으로 전송되는 것은 없습니다.",
       "allReady": "음성 설정: 이 컴퓨터에서 할 수 있는 모든 것이 준비되었습니다",
       "someMissing": "음성 설정: 일부 작업에 아직 다운로드가 필요합니다. 열어서 설치하세요",
-      "readyChip": "음성 설정 완료"
+      "readyChip": "음성 설정 완료",
+      "partFor": {
+        "kokoro": null,
+        "chinese": null,
+        "speech-gpu": null,
+        "stt-gpu": null
+      }
     },
     "errorActions": {
       "install-voice-runtime": "음성 런타임 설치",

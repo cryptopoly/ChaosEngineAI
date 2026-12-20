@@ -713,7 +713,9 @@
       "checkedOk": "Instalado, verificado",
       "checkedOkAt": "Instalado, verificado ({time})",
       "troubleshoot": "Solución de problemas",
-      "reinstallSmall": "Reinstalar"
+      "reinstallSmall": "Reinstalar",
+      "progressStep": null,
+      "progressLabel": null
     },
     "models": {
       "downloaded": "Descargado",
@@ -1083,7 +1085,8 @@
       "summaryPitch": "Tono {n}",
       "summarySeed": "Semilla {n}",
       "summaryRandomSeed": "Semilla aleatoria",
-      "summaryGuidance": "Seguir la muestra {n}"
+      "summaryGuidance": "Seguir la muestra {n}",
+      "noVoiceYet": null
     },
     "stop": "Detener",
     "studio": {
@@ -1391,7 +1394,13 @@
       "studioSubtitle": "{lane}. Todo se ejecuta en este equipo; no se envía nada en línea.",
       "allReady": "Configuración de voz: todo lo que este equipo puede hacer está listo",
       "someMissing": "Configuración de voz: algunas tareas aún necesitan una descarga. Abre para instalarlas",
-      "readyChip": "Voz lista"
+      "readyChip": "Voz lista",
+      "partFor": {
+        "kokoro": null,
+        "chinese": null,
+        "speech-gpu": null,
+        "stt-gpu": null
+      }
     },
     "errorActions": {
       "install-voice-runtime": "Instalar el entorno de voz",

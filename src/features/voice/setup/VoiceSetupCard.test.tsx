@@ -86,6 +86,23 @@ describe("Voice setup card", () => {
     expect(html).toContain("Natural voice model: Qwen3-TTS 1.7B CustomVoice (4.5 GB, downloads after the install)");
   });
 
+  it("says what each part is for, and shows the step and percent on an accessible bar (B0325)", () => {
+    const rt = runtime();
+    const html = wrap(<VoiceSetupCard runtime={rt} pack={pack(rt)} catalog={catalog} onRuntimeChanged={() => {}} />, rt);
+    expect(html).toContain("Fast voices for reading chat replies aloud and for calls.");
+    expect(html).toContain("for more accurate speech to text.");
+    const running = runtime({
+      install: { phase: "packages", phaseLabel: "Installing speech packages", phaseIndex: 2, phaseTotal: 5, percent: 41.6, message: "", error: null, log: [], running: true, extras: ["kokoro"] },
+    });
+    const busy = wrap(<VoiceSetupCard runtime={running} pack={pack(running)} catalog={catalog} onRuntimeChanged={() => {}} />, running);
+    expect(busy).toContain('role="progressbar"');
+    expect(busy).toContain('aria-valuenow="42"');
+    expect(busy).toContain("Installing speech packages (step 2 of 5) · 42%");
+    // After a reload during the first install, the ticks are the parts the job is adding, not the preset's.
+    expect(busy).toMatch(/<input type="checkbox" checked=""\/>Quick voices \(Kokoro/);
+    expect(busy).toMatch(/<input type="checkbox"\/>Natural voices, cloning and design on this GPU/);
+  });
+
   it("on a CPU-only PC: says why, offers Basic only", () => {
     const rt = runtime({ nvidiaGpu: false, extras: [{ id: "kokoro", label: "Kokoro", installed: false }] });
     const html = wrap(<VoiceSetupCard runtime={rt} pack={pack(rt)} catalog={catalog} onRuntimeChanged={() => {}} />, rt);

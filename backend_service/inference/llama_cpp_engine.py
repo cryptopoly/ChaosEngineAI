@@ -70,6 +70,7 @@ from backend_service.inference.base import (
     StreamChunk,
 )
 from backend_service.helpers.gpu import nvidia_shared_memory
+from backend_service.helpers.llama_cuda import LLAMA_CPP_TAG
 from cache_compression.native import native_llama_cache_type
 from backend_service.helpers.request_guards import friendly_llama_error, llama_error
 from backend_service.helpers.text_gguf import shared_table_for
@@ -223,6 +224,18 @@ def _friendly_llama_error(logs: str | None) -> str:
             f"llama.cpp does not recognise architecture '{arch}'. Your "
             f"llama.cpp build may be too old for this model. Update it "
             f"by installing a newer llama-server binary."
+        )
+    if "unknown pre-tokenizer" in lower:
+        # A model newer than the installed llama-server (Qwen 4 on a b13044 Homebrew build, B1424): say so
+        # plainly instead of the raw vocabulary log.
+        match = re.search(r"unknown pre-tokenizer type:\s*'([^']+)'", logs)
+        kind = f" ('{match.group(1)}')" if match else ""
+        build = re.search(r"\bbuild:\s*(\d+)", logs)
+        installed = f" The installed llama-server is build {build.group(1)}." if build else ""
+        return (
+            f"llama.cpp does not know this model's tokenizer{kind}: the llama-server in use is older than the "
+            f"model.{installed} ChaosEngineAI is tested with llama.cpp {LLAMA_CPP_TAG}. Update llama-server "
+            "(on a Mac: brew upgrade llama.cpp) and load the model again."
         )
     if "failed to allocate" in lower or "out of memory" in lower:
         return (

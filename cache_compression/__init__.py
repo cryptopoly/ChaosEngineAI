@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 import importlib
-import platform
 from threading import RLock
 from typing import Any
 
@@ -39,9 +38,6 @@ class CacheStrategy(ABC):
 
     def availability_reason(self) -> str | None:
         return None
-
-    def on_macos(self) -> bool:
-        return platform.system() == "Darwin"
 
     def supported_bit_range(self) -> tuple[int, int] | None:
         """Min/max quantisation bits, or ``None`` if the concept does not apply."""

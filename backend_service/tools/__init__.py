@@ -111,10 +111,6 @@ class ToolRegistry:
     def register(self, tool: BaseTool) -> None:
         self._tools[tool.name] = tool
 
-    def unregister(self, name: str) -> None:
-        self._tools.pop(name, None)
-        self._mcp_tool_names.discard(name)
-
     def get(self, name: str) -> BaseTool | None:
         return self._tools.get(name)
 

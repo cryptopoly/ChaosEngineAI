@@ -1067,11 +1067,6 @@ class RuntimeController:
             return Path(path).stem or model_ref
         return model_ref.split("/")[-1]
 
-    def _is_same_loaded_model(self, model_ref: str | None) -> bool:
-        if self.loaded_model is None or not model_ref:
-            return False
-        return model_ref in {self.loaded_model.ref, self.loaded_model.runtimeTarget}
-
     def warm_models(self) -> list[dict[str, Any]]:
         """Return info about all models in the warm pool (including active)."""
         result = []

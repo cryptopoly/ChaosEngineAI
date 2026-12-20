@@ -265,11 +265,5 @@ class HeavyJobQueue:
                     }
         return {"waiting": False, "position": 0, "agentAhead": False}
 
-    def agent_ahead(self) -> bool:
-        """True when an agent job runs or waits; the Studio then shows "waiting for an agent job"."""
-        with self._cond:
-            jobs = ([self._running] if self._running else []) + self._waiting
-            return any(t.source == "agent" for t in jobs)
-
 
 HEAVY_JOBS = HeavyJobQueue()

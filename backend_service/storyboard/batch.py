@@ -675,6 +675,8 @@ class Batch:
         if shot is None:
             return
         take = shot.take(self._takes.get(shot_id))
+        if take is None and shot_id in self._takes:  # B1512: discarded while its clip rendered, as in _start_image
+            raise StoreError("the picture this run made for the shot was discarded, so no clip was made from it")
         active = shot.active()
         render_pass = self._pass(shot_id)
         # A clip is always made from the active take's still, so it keeps that still's pass: a clip made after

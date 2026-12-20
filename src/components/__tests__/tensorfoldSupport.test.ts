@@ -10,6 +10,7 @@ import {
   tensorfoldLaunchInfoFor,
   tensorfoldMemoryShortfall,
   tensorfoldModelList,
+  tensorfoldNotOffered,
   type TensorfoldInfo,
 } from "../tensorfoldSupport";
 import {
@@ -291,5 +292,25 @@ describe("tensorfoldContextFit", () => {
     expect(tensorfoldContextFit({ ...base, weightsGb: 0, contextTokens: 262144 })).toBeNull();
     expect(tensorfoldContextFit({ ...base, cacheGbPerToken: 0, contextTokens: 262144 })).toBeNull();
     expect(tensorfoldContextFit({ ...base, totalMemoryGb: 0, contextTokens: 262144 })).toBeNull();
+  });
+});
+
+describe("tensorfoldNotOffered() (B1296)", () => {
+  const option = (key: string, canonicalRepo: string) => ({ key, modelRef: canonicalRepo, canonicalRepo });
+  const other = option("other", "mlx-community/Llama-3-8B-4bit");
+  const dense = option("dense", DENSE);
+  const library = [other, dense];
+
+  it("lists the downloaded models TensorFold runs when it does not run the selected one", () => {
+    expect(tensorfoldNotOffered(makeInfo(), other, library, true)).toEqual({ served: [dense] });
+    expect(tensorfoldNotOffered(makeInfo(), other, [other], true)).toEqual({ served: [] });
+  });
+
+  it("says nothing for a model it runs, when it is not installed, or off Apple Silicon without the native binary", () => {
+    expect(tensorfoldNotOffered(makeInfo(), dense, library, true)).toBeNull();
+    expect(tensorfoldNotOffered(makeInfo({ available: false }), other, library, true)).toBeNull();
+    expect(tensorfoldNotOffered(makeInfo(), other, library, false)).toBeNull();
+    expect(tensorfoldNotOffered(makeInfo({ engine: "native" }), other, library, false)).toEqual({ served: [dense] });
+    expect(tensorfoldNotOffered(undefined, other, library, true)).toBeNull();
   });
 });

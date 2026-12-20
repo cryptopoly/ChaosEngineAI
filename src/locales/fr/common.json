@@ -1187,7 +1187,10 @@
     "launchReset": "Rétablir les réglages de lancement par défaut de l'app",
     "cancelButton": "Annuler",
     "busyConfirm": "Charger quand même",
-    "previewNeedsModel": "Choisissez un modèle pour voir sa vitesse attendue, sa mémoire et s'il tient."
+    "previewNeedsModel": "Choisissez un modèle pour voir sa vitesse attendue, sa mémoire et s'il tient.",
+    "tensorfoldNotOffered": null,
+    "tensorfoldServes": null,
+    "tensorfoldServesNone": null
   },
   "modelPicker": {
     "weightFileTitle": "Sélectionner le fichier de poids : {name}",

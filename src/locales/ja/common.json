@@ -1187,7 +1187,10 @@
     "launchReset": "起動設定をアプリの既定値に戻す",
     "cancelButton": "キャンセル",
     "busyConfirm": "そのまま読み込む",
-    "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。"
+    "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。",
+    "tensorfoldNotOffered": null,
+    "tensorfoldServes": null,
+    "tensorfoldServesNone": null
   },
   "modelPicker": {
     "weightFileTitle": "重みファイルを選択:{name}",

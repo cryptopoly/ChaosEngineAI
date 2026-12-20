@@ -208,3 +208,19 @@ export function tensorfoldContextFit(input: {
   const maxContext = Math.max(TENSORFOLD_MIN_CONTEXT, Math.min(raw, contextTokens));
   return { needGb, budgetGb, limitGb, weightsGb, fits: false, maxContext };
 }
+
+/**
+ * When TensorFold is installed here but does not serve the selected model: the downloaded models it does serve, so the
+ * launch dialog can say why it is not offered and point to them (B1296). ``null`` when there is nothing to say.
+ */
+export function tensorfoldNotOffered<T extends { key: string; modelRef?: string | null; canonicalRepo?: string | null }>(
+  info: TensorfoldInfo | null | undefined,
+  selected: T | null,
+  downloaded: readonly T[],
+  isAppleSilicon: boolean,
+): { served: T[] } | null {
+  if (!info?.available || !selected || !(isAppleSilicon || info.engine === "native")) return null;
+  const serves = (option: T) => resolveTensorfoldSupport(info, [option.canonicalRepo, option.modelRef]) !== null;
+  if (serves(selected)) return null;
+  return { served: downloaded.filter((option) => option.key !== selected.key && serves(option)) };
+}

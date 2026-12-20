@@ -1187,7 +1187,10 @@
     "launchReset": "Reset launch settings to the app's defaults",
     "cancelButton": "Cancel",
     "busyConfirm": "Load anyway",
-    "previewNeedsModel": "Pick a model to see its expected speed, memory and fit."
+    "previewNeedsModel": "Pick a model to see its expected speed, memory and fit.",
+    "tensorfoldNotOffered": "TensorFold is not offered for {model}: it runs only the conversions it was tested with, matched by their exact repo.",
+    "tensorfoldServes": "Of your downloaded models it runs:",
+    "tensorfoldServesNone": "None of your downloaded models is one of them."
   },
   "modelPicker": {
     "weightFileTitle": "Select weight file: {name}",

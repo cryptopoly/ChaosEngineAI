@@ -16,7 +16,8 @@ import { LAUNCH_SETTING_KEYS, cacheLabel, contextLabel, launchDefaultsFor, launc
 import { getCacheFitStatus, usableCardGb } from "../utils/cache";
 import { backdropDismiss } from "../utils/backdropDismiss";
 import "./modelLaunchModal.css";
-import { tensorfoldLaunchInfoFor, type TensorfoldLaunchControls } from "./tensorfoldSupport";
+import { tensorfoldLaunchInfoFor, tensorfoldNotOffered, type TensorfoldLaunchControls } from "./tensorfoldSupport";
+import { TensorfoldNotOffered } from "./TensorfoldNotOffered";
 
 /**
  * Phase 2.11: typed capability badges for the picker. Mirrors the
@@ -200,6 +201,8 @@ export function ModelLaunchModal({
     selectedOption?.canonicalRepo,
     selectedOption?.modelRef,
   ]);
+
+  const tensorfoldMissing = tensorfoldNotOffered(tensorfold?.info, selectedOption, options, isAppleSilicon);
 
   const mtplxModelSupported = (() => {
     if (!mtplxSystemInfo?.supportedModels?.length) return false;
@@ -386,6 +389,13 @@ export function ModelLaunchModal({
               showPreview={selectedOption !== null}
               compact
             />
+            {tensorfoldMissing && selectedOption ? (
+              <TensorfoldNotOffered
+                modelName={selectedOption.label}
+                served={tensorfoldMissing.served}
+                onSelect={onSelectedKeyChange}
+              />
+            ) : null}
             {selectedOption === null ? (
               <p className="muted-text model-select-preview-hint">
                 {t("modelLaunchModal.previewNeedsModel", {

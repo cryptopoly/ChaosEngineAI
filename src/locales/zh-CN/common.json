@@ -1187,7 +1187,10 @@
     "launchReset": "将启动设置重置为应用默认值",
     "cancelButton": "取消",
     "busyConfirm": "仍然加载",
-    "previewNeedsModel": "选择一个模型，查看其预期速度、内存占用和适配情况。"
+    "previewNeedsModel": "选择一个模型，查看其预期速度、内存占用和适配情况。",
+    "tensorfoldNotOffered": null,
+    "tensorfoldServes": null,
+    "tensorfoldServesNone": null
   },
   "modelPicker": {
     "weightFileTitle": "选择权重文件：{name}",

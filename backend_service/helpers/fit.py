@@ -431,7 +431,10 @@ def _cuda_offload_need(variant: dict[str, Any], kind: str, need_gb: float) -> fl
     if engine not in {"", "diffusers"} or "diffusers" not in runtime or variant.get("ggufFile"):
         return None
     if kind == "image" and "flux" not in str(variant.get("repo") or "").lower():
-        return None
+        from backend_service.image_runtime.transformer_loaders import CUDA_OFFLOAD_REPOS
+
+        if str(variant.get("repo") or "") not in CUDA_OFFLOAD_REPOS:
+            return None
     return need_gb * CUDA_OFFLOAD_SHARE[kind] if kind in CUDA_OFFLOAD_SHARE else None
 
 

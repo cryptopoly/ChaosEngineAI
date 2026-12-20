@@ -52,6 +52,13 @@ class CudaOffloadFitTableTests(unittest.TestCase):
         self.assertEqual((fit["status"], fit["needGb"]), ("tight", 22.5))
         self.assertNotIn("model offload", fit["reason"])
 
+    def test_qwen_image_2_1_is_judged_with_model_offload(self):
+        # B0096: the runtime offloads it on a card that cannot hold its 36 GB, so the card holds about 55 % of it.
+        q21 = _row(IMAGE_MODEL_FAMILIES, "Qwen/Qwen-Image-2.1")
+        fit = variant_fit(dict(q21), "image", _card(24))
+        self.assertAlmostEqual(fit["needGb"], 36.0 * 0.55, delta=0.1)
+        self.assertIn("model offload", fit["reason"])
+
     def test_rows_the_runtime_keeps_whole_are_not_offloaded(self):
         sd = {"id": "x/sd35", "repo": "stabilityai/stable-diffusion-3.5-large", "runtime": "diffusers StableDiffusion3Pipeline",
               "sizeGb": 28.0}

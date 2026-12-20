@@ -630,8 +630,17 @@ class KeptMessageTests(Harness):
         self.assertEqual([m["text"] for m in client2.get(self.lead).json()["kept"]], ["Blue."])  # the screen is open again
         read = lambda: [m["text"] for s in state2.chat_sessions if s["id"] == self.sid  # noqa: E731
                         for m in s["messages"] if m["role"] == "user" and not m.get("keepGoing")]
-        self.wait_for(lambda: read() == ["Blue."])
+        # B1529: the second app's kept message goes out on threads of its own, which write the chat sessions into
+        # this test's folder: the sender (until "kept" is cleared and saved) and the turn it started. Wait for both,
+        # or the folder can be removed while one is still writing.
+        kept = lambda: any(s.get("kept") for s in state2.chat_sessions if s["id"] == self.sid)  # noqa: E731
+        self.wait_for(lambda: read() == ["Blue."] and not kept())
+        with state2._lock:  # noqa: SLF001 - the sender saves under this lock
+            pass
         keep_going.for_state(state2).stop(self.sid)
+        for thread in threading.enumerate():
+            if thread.name in (f"chat-turn-{self.sid}", f"keep-going-{self.sid}", f"keep-going-wait-{self.sid}"):
+                thread.join(10)
 
     def test_a_fresh_thread_takes_it_along_and_a_deleted_project_does_not_bring_it_back(self):
         self.ask_then_rest()

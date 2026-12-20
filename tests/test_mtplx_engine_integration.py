@@ -500,5 +500,18 @@ class MtplxEngineControllerFallbackTests(unittest.TestCase):
         self.assertIsInstance(engine, MLXWorkerEngine)
 
 
+
+class MtplxRequestTimeoutTests(unittest.TestCase):
+    def test_a_non_streamed_reply_waits_as_long_as_its_length_allows(self) -> None:
+        # B3 (review): the whole reply comes at once, so a fixed 120 s cut long replies off.
+        engine = MtplxEngine(_make_capabilities("python"))
+        engine.loaded_model = mock.Mock(ref="org/model")
+        engine.process = mock.Mock(**{"poll.return_value": None})
+        engine.port = 9100
+        response = {"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}], "usage": {}}
+        with mock.patch("backend_service.inference.mtplx_engine._http_json", return_value=response) as http:
+            engine.generate(prompt="hi", history=[], system_prompt=None, max_tokens=1000, temperature=0.0)
+        self.assertEqual(http.call_args.kwargs["timeout"], 560.0)
+
 if __name__ == "__main__":
     unittest.main()

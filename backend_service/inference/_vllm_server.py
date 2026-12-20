@@ -18,7 +18,11 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
-from backend_service.inference._constants import DEFAULT_LLAMA_TIMEOUT_SECONDS, STREAM_READ_TIMEOUT_SECONDS
+from backend_service.inference._constants import (
+    DEFAULT_LLAMA_TIMEOUT_SECONDS,
+    STREAM_READ_TIMEOUT_SECONDS,
+    non_stream_timeout_seconds,
+)
 from backend_service.inference._utils import (
     _http_json,
     _normalize_message_content,
@@ -254,7 +258,9 @@ class VllmServerEngine(BaseInferenceEngine):
         return urllib.request.urlopen(request, timeout=STREAM_READ_TIMEOUT_SECONDS)
 
     def _post_chat(self, payload: dict[str, Any]) -> dict[str, Any]:
-        return self._request_json("/v1/chat/completions", payload=payload, timeout=DEFAULT_LLAMA_TIMEOUT_SECONDS)
+        # The whole reply comes at once, so the wait grows with its length.
+        timeout = non_stream_timeout_seconds(payload.get("max_tokens"))
+        return self._request_json("/v1/chat/completions", payload=payload, timeout=timeout)
 
     # ------------------------------------------------------------------
     # Process

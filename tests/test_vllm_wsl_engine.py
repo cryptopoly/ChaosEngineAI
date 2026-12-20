@@ -557,6 +557,17 @@ class WslRequestTests(unittest.TestCase):
         self.assertNotIn("tool_choice", plain)
 
 
+    def test_a_non_streamed_reply_waits_as_long_as_its_length_allows(self):
+        # B3 (review): the whole reply comes at once, so a fixed 120 s cut long replies off.
+        engine = _loaded_engine()
+        response = {"choices": [{"message": {"content": "ok"}}], "usage": {}}
+        timeouts = []
+        for max_tokens in (64, 1000, 8000):
+            with patch(f"{_ENGINE}._http_json", return_value=response) as http:
+                engine.generate(prompt="hi", history=[], system_prompt=None, max_tokens=max_tokens, temperature=0.0)
+            timeouts.append(http.call_args.kwargs["timeout"])
+        self.assertEqual(timeouts, [120.0, 560.0, 1800.0])
+
 class ReasoningSplitTests(unittest.TestCase):
     def test_generate_drops_the_think_block_from_the_reply(self):
         engine = _loaded_engine()

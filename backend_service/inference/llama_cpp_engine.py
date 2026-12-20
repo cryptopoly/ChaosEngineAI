@@ -50,6 +50,7 @@ from backend_service.inference._constants import (
     DEFAULT_LLAMA_TIMEOUT_SECONDS,
     STREAM_READ_TIMEOUT_SECONDS,
     WORKSPACE_ROOT,
+    non_stream_timeout_seconds,
 )
 from backend_service.inference._tensorfold_wire import _TOOL_CALL_BLOCK, _structured_calls
 from backend_service.inference._utils import (
@@ -1280,9 +1281,7 @@ class LlamaCppEngine(BaseInferenceEngine):
             response = _http_json(
                 self._server_url("/v1/chat/completions"),
                 payload=payload,
-                # A non-streaming reply sends nothing until it is whole: wait for the longest reply the request
-                # allows (2 tok/s worst case), not a fixed 120 s (the same cut-off the MLX path had, FU-186).
-                timeout=min(max(DEFAULT_LLAMA_TIMEOUT_SECONDS, 60.0 + max(int(max_tokens or 0), 0) * 0.5), 1800.0),
+                timeout=non_stream_timeout_seconds(max_tokens),
                 headers=self._auth_headers(),
             )
         except urllib.error.HTTPError as exc:

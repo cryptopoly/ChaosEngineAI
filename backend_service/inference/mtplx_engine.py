@@ -37,6 +37,7 @@ from backend_service.inference._constants import (
     DEFAULT_LLAMA_TIMEOUT_SECONDS,
     STREAM_READ_TIMEOUT_SECONDS,
     WORKSPACE_ROOT,
+    non_stream_timeout_seconds,
 )
 from backend_service.inference._utils import (
     _append_runtime_note,
@@ -359,7 +360,8 @@ class MtplxEngine(BaseInferenceEngine):
             response = _http_json(
                 self._server_url("/v1/chat/completions"),
                 payload=payload,
-                timeout=DEFAULT_LLAMA_TIMEOUT_SECONDS,
+                # The whole reply comes at once, so the wait grows with its length.
+                timeout=non_stream_timeout_seconds(max_tokens),
             )
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")

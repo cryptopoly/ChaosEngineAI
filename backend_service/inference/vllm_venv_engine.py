@@ -27,7 +27,7 @@ from typing import Any
 from backend_service.catalog.capabilities import trusts_remote_code
 from backend_service import vllm_venv
 from backend_service.helpers.request_guards import RequestNotUsable
-from backend_service.inference._constants import DEFAULT_LLAMA_TIMEOUT_SECONDS, MLX_LOAD_TIMEOUT_SECONDS
+from backend_service.inference._constants import MLX_LOAD_TIMEOUT_SECONDS, non_stream_timeout_seconds
 from backend_service.inference._utils import _find_open_port, _now_label, _read_text_tail
 from backend_service.inference._vllm_server import (
     VllmServerEngine,
@@ -323,7 +323,7 @@ class VllmVenvEngine(VllmServerEngine):
 
     def _post_chat(self, payload: dict[str, Any]) -> dict[str, Any]:
         # The whole reply comes at once, so the wait grows with its length (as on the llama.cpp lane).
-        timeout = min(max(DEFAULT_LLAMA_TIMEOUT_SECONDS, 60.0 + payload["max_tokens"] * 0.5), 1800.0)
+        timeout = non_stream_timeout_seconds(payload["max_tokens"])
         try:
             return self._request_json("/v1/chat/completions", payload=payload, timeout=timeout)
         except urllib.error.HTTPError as exc:

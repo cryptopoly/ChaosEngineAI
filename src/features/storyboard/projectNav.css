@@ -101,7 +101,7 @@
   border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   background: var(--panel-alt);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, calc(0.55 * var(--shadow-k)));
   color: var(--text);
   text-align: left;
 }

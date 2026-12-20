@@ -4,12 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ChaosEngineAI</title>
+    <script>
+      // Colour theme (D0269), set before the first paint so the page never flashes the other theme.
+      // src/hooks/useTheme.ts keeps the choice under this key and owns the rest.
+      (function () {
+        var choice = "dark";
+        try {
+          choice = window.localStorage.getItem("chaosengine.theme.v1") || "dark";
+        } catch (error) {}
+        var light = choice === "light" ||
+          (choice === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.dataset.theme = light ? "light" : "dark";
+      })();
+    </script>
     <style>
       html, body, #root {
         height: 100%;
         margin: 0;
         background: #0f1215;
         color: #f4f6f8;
+      }
+
+      html[data-theme="light"], html[data-theme="light"] body, html[data-theme="light"] #root {
+        background: #f2f4f7;
+        color: #151b23;
       }
 
       body {

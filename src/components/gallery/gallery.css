@@ -39,7 +39,7 @@
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--accent);
-  color: #0b1017;
+  color: var(--on-accent-3);
   font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -223,7 +223,7 @@
 .gallery-card__play:hover > span,
 .gallery-card__play:focus-visible > span {
   background: var(--accent);
-  color: #0b1017;
+  color: var(--on-accent-3);
 }
 .gallery-card__play:focus-visible {
   outline: 2px solid var(--accent);

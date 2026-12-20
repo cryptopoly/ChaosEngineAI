@@ -90,11 +90,11 @@ function renderStructuredOutput(toolCall: ToolCallInfo): React.ReactNode {
   return (
     <pre
       style={{
-        background: "#0f1215",
+        background: "var(--app-bg)",
         borderRadius: 6,
         padding: 8,
         margin: 0,
-        color: "#c8d0da",
+        color: "var(--ink-soft)",
         whiteSpace: "pre-wrap",
         wordBreak: "break-word",
         maxHeight: 200,
@@ -162,9 +162,9 @@ export function ToolCallCard({ toolCall }: ToolCallCardProps) {
     <div
       style={{
         margin: "8px 0",
-        border: "1px solid #27303a",
+        border: "1px solid var(--border)",
         borderRadius: 8,
-        background: "#1a1f26",
+        background: "var(--card-alt)",
         overflow: "hidden",
       }}
     >
@@ -179,7 +179,7 @@ export function ToolCallCard({ toolCall }: ToolCallCardProps) {
           padding: "8px 12px",
           border: "none",
           background: "transparent",
-          color: "#c8d0da",
+          color: "var(--ink-soft)",
           cursor: "pointer",
           textAlign: "left",
           fontSize: 13,
@@ -193,8 +193,8 @@ export function ToolCallCard({ toolCall }: ToolCallCardProps) {
             width: 24,
             height: 24,
             borderRadius: 6,
-            background: "#2a3442",
-            color: "#8fb4ff",
+            background: "var(--chip-bg)",
+            color: "var(--accent)",
             fontSize: 10,
             fontWeight: 700,
             textTransform: "uppercase",
@@ -203,18 +203,18 @@ export function ToolCallCard({ toolCall }: ToolCallCardProps) {
         >
           {icon.slice(0, 4)}
         </span>
-        <span style={{ fontWeight: 600, color: "#8fb4ff" }}>{toolCall.name}</span>
-        <span style={{ color: "#7a8594", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        <span style={{ fontWeight: 600, color: "var(--accent)" }}>{toolCall.name}</span>
+        <span style={{ color: "var(--ink-dim)", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {argSummary}
         </span>
         <span
-          style={{ color: "#5a6574", fontSize: 11, flexShrink: 0 }}
+          style={{ color: "var(--ink-faint)", fontSize: 11, flexShrink: 0 }}
           title={isValidTime(toolCall.startedAt) ? formatFullTime(toolCall.startedAt, locale) : undefined}
           data-testid="tool-call-timing"
         >
           {timing}
         </span>
-        <span style={{ color: "#5a6574", fontSize: 14, flexShrink: 0 }}>
+        <span style={{ color: "var(--ink-faint)", fontSize: 14, flexShrink: 0 }}>
           {expanded ? "\u25B2" : "\u25BC"}
         </span>
       </button>
@@ -228,16 +228,16 @@ export function ToolCallCard({ toolCall }: ToolCallCardProps) {
       {expanded && (
         <div style={{ padding: "0 12px 12px", fontSize: 12 }}>
           <div style={{ marginBottom: 8 }}>
-            <div style={{ color: "#7a8594", marginBottom: 4, fontWeight: 600 }}>
+            <div style={{ color: "var(--ink-dim)", marginBottom: 4, fontWeight: 600 }}>
               {t("toolCall.input", { defaultValue: "Input" })}
             </div>
             <pre
               style={{
-                background: "#0f1215",
+                background: "var(--app-bg)",
                 borderRadius: 6,
                 padding: 8,
                 margin: 0,
-                color: "#c8d0da",
+                color: "var(--ink-soft)",
                 whiteSpace: "pre-wrap",
                 wordBreak: "break-word",
                 maxHeight: 120,
@@ -248,7 +248,7 @@ export function ToolCallCard({ toolCall }: ToolCallCardProps) {
             </pre>
           </div>
           <div>
-            <div style={{ color: "#7a8594", marginBottom: 4, fontWeight: 600 }}>
+            <div style={{ color: "var(--ink-dim)", marginBottom: 4, fontWeight: 600 }}>
               {t("toolCall.result", { defaultValue: "Result" })}
             </div>
             {renderStructuredOutput(toolCall)}

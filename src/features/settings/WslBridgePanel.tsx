@@ -175,7 +175,7 @@ export function WslBridgePanel({ backendOnline }: WslBridgePanelProps) {
         <header>
           <strong style={{ fontSize: "0.95rem" }}>{t("wslBridgePanel.title", { defaultValue: "WSL2 vLLM bridge" })}</strong>
         </header>
-        <p className="muted-text" style={{ color: "rgb(252, 165, 165)", fontSize: "0.82rem", margin: "4px 0 0" }}>
+        <p className="muted-text" style={{ color: "var(--red-2)", fontSize: "0.82rem", margin: "4px 0 0" }}>
           {t("wslBridgePanel.capsError", { error: capsError, defaultValue: "Could not read WSL state: {error}" })}
         </p>
       </section>
@@ -211,7 +211,7 @@ export function WslBridgePanel({ backendOnline }: WslBridgePanelProps) {
           className="badge subtle"
           style={{
             background: "rgba(80, 180, 100, 0.22)",
-            color: "#8fd99e",
+            color: "var(--green-2)",
             padding: "2px 8px",
             borderRadius: 10,
             fontSize: "0.72rem",
@@ -243,7 +243,7 @@ export function WslBridgePanel({ backendOnline }: WslBridgePanelProps) {
         <pre style={{
           margin: "4px 0",
           padding: "8px 10px",
-          background: "rgba(0, 0, 0, 0.35)",
+          background: "rgba(var(--shade-rgb), 0.35)",
           borderRadius: 6,
           fontSize: "0.8rem",
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",

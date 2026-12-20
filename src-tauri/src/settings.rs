@@ -32,6 +32,9 @@ pub struct SavedDesktopSettings {
     // sentinel `"system"` means "auto-detect at runtime via
     // tauri-plugin-os".
     pub locale: Option<String>,
+    // Colour theme (D0269): "system", "dark" or "light". Read at startup so the window is
+    // coloured before the page loads.
+    pub theme: Option<String>,
     // `auto_start_server` was previously read here to gate Python sidecar
     // bootstrap. The sidecar now always starts (it's required for /api/*),
     // and that toggle only controls the inference engine inside the backend.
@@ -98,6 +101,32 @@ pub fn saved_locale() -> Option<String> {
         return None;
     }
     Some(raw)
+}
+
+/// The window's theme for a saved `theme` setting. Only "light" and "system" change anything:
+/// a missing, unknown or "dark" value is the dark theme every install had before.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SavedTheme {
+    Dark,
+    Light,
+    System,
+}
+
+fn parse_theme(raw: Option<&str>) -> SavedTheme {
+    match raw.map(str::trim) {
+        Some("light") => SavedTheme::Light,
+        Some("system") => SavedTheme::System,
+        _ => SavedTheme::Dark,
+    }
+}
+
+/// Colour theme (D0269) from `settings.json`; dark when the file or the key is missing.
+pub fn saved_theme() -> SavedTheme {
+    let saved = settings_path()
+        .and_then(|path| fs::read_to_string(path).ok())
+        .and_then(|payload| serde_json::from_str::<SavedDesktopSettings>(&payload).ok())
+        .and_then(|settings| settings.theme);
+    parse_theme(saved.as_deref())
 }
 
 // Read the user-configured HuggingFace cache path from settings.json.
@@ -169,6 +198,15 @@ mod tests {
         let home = temp_home("default");
         assert_eq!(settings_path_in(&home), home.join(".chaosengine").join("settings.json"));
         let _ = fs::remove_dir_all(home);
+    }
+
+    #[test]
+    fn only_light_and_system_leave_the_dark_theme() {
+        assert_eq!(parse_theme(None), SavedTheme::Dark);
+        assert_eq!(parse_theme(Some("dark")), SavedTheme::Dark);
+        assert_eq!(parse_theme(Some("sepia")), SavedTheme::Dark);
+        assert_eq!(parse_theme(Some("light")), SavedTheme::Light);
+        assert_eq!(parse_theme(Some(" system ")), SavedTheme::System);
     }
 
     #[test]

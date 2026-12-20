@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { CAPABILITY_META } from "../constants";
 import { capabilityMeta } from "../utils";
 
@@ -29,7 +30,7 @@ export function CapabilityStrip({ capabilities, max = 5 }: CapabilityStripProps)
             title={meta.title}
             style={
               fullMeta
-                ? { borderColor: `${fullMeta.color}40`, color: fullMeta.color }
+                ? ({ borderColor: `${fullMeta.color}40`, color: fullMeta.color, "--cap-color": fullMeta.color } as CSSProperties)
                 : undefined
             }
           >

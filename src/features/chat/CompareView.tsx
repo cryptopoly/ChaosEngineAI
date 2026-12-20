@@ -771,7 +771,7 @@ export function CompareView({
           ) : null}
           <ReasoningPanel text={modelState.reasoning} streaming={!modelState.reasoningDone} />
           {modelState.error ? (
-            <p style={{ color: "#f87171" }}>{modelState.error}</p>
+            <p style={{ color: "var(--red-1)" }}>{modelState.error}</p>
           ) : modelState.text ? (
             <div className="markdown-content">
               <RichMarkdown>{modelState.text}</RichMarkdown>
@@ -792,10 +792,10 @@ export function CompareView({
         <button className="secondary-button" type="button" onClick={onBack} style={{ fontSize: 12 }}>
           {t("compareView.backToChat", { defaultValue: "Back to Chat" })}
         </button>
-        <h3 style={{ margin: 0, fontSize: 16, color: "#c8d0da" }}>
+        <h3 style={{ margin: 0, fontSize: 16, color: "var(--ink-soft)" }}>
           {t("compareView.title", { defaultValue: "Compare Models" })}
         </h3>
-        <small style={{ color: "#7a8594", fontSize: 11 }}>
+        <small style={{ color: "var(--ink-dim)", fontSize: 11 }}>
           {t("compareView.subtitle", {
             defaultValue:
               "Queue 2-4 models. Each slot loads exclusively, runs, and unloads before the next slot starts.",

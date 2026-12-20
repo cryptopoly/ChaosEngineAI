@@ -97,6 +97,7 @@ import {
   useSettings,
   useSidebarPrefs,
   useUiScale,
+  useThemeSync,
   useGpuStatus,
   useCudaTorchInstall,
   useDetailsWindowResize,
@@ -191,6 +192,9 @@ export default function App() {
     if (strongBorders === false) document.documentElement.dataset.strongBorders = "off";
     else delete document.documentElement.dataset.strongBorders;
   }, [strongBorders]);
+
+  // Colour theme (D0269): the page already carries the choice kept in this browser; the saved one is adopted here.
+  useThemeSync(ws.workspace.settings?.theme);
 
   // ── Settings / Server / Preview ────────────────────────────
   const imgState = useImageState(

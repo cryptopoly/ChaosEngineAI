@@ -11,7 +11,7 @@ export function BenchmarkGauge({ value, max, label, subtitle }: {
   const pct = Math.min(1, Math.max(0, value / max));
   const arcLength = circumference * 0.75; // 270° arc
   const dashOffset = arcLength * (1 - pct);
-  const color = pct > 0.5 ? "#8fcf9f" : pct > 0.25 ? "var(--accent)" : "#e4be75";
+  const color = pct > 0.5 ? "var(--success)" : pct > 0.25 ? "var(--accent)" : "var(--warning)";
 
   return (
     <div className="benchmark-gauge">
@@ -20,7 +20,7 @@ export function BenchmarkGauge({ value, max, label, subtitle }: {
           {/* Track */}
           <circle
             cx={size / 2} cy={size / 2} r={radius}
-            fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={strokeWidth}
+            fill="none" stroke="rgba(var(--tint-rgb), 0.06)" strokeWidth={strokeWidth}
             strokeDasharray={`${arcLength} ${circumference}`}
             strokeLinecap="round"
           />

@@ -25,7 +25,7 @@
 .flow-len__status strong.is-off { color: var(--warning); }
 .flow-len__spacer { flex: 1; }
 .flow-len__bar { position: relative; display: flex; height: 26px; border-radius: 8px; overflow: hidden; background: var(--panel-alt); border: 1px solid var(--border); }
-.flow-len__seg { display: flex; align-items: center; justify-content: center; font-size: 0.72rem; color: #0f1215; font-weight: 600; border-right: 1px solid var(--surface); overflow: hidden; white-space: nowrap; }
+.flow-len__seg { display: flex; align-items: center; justify-content: center; font-size: 0.72rem; color: var(--ink); font-weight: 600; border-right: 1px solid var(--surface); overflow: hidden; white-space: nowrap; }
 .flow-len__seg:nth-child(odd) { background: color-mix(in srgb, var(--accent-storyboard) 75%, var(--panel)); }
 .flow-len__seg:nth-child(even) { background: color-mix(in srgb, var(--accent-storyboard) 55%, var(--panel)); }
 .flow-len__seg.is-blank { background: color-mix(in srgb, var(--warning) 45%, var(--panel)); }

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useResolvedTheme } from "../hooks/useTheme";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
+import { oneDark, oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 interface CodeBlockProps {
   code: string;
@@ -10,8 +11,17 @@ interface CodeBlockProps {
 
 const COPY_RESET_MS = 1500;
 
+// The light palette with its comment grey darkened to reach 4.5:1 on the block's background.
+const lightSyntax = {
+  ...oneLight,
+  comment: { ...oneLight.comment, color: "#646c79" },
+  prolog: { ...oneLight.prolog, color: "#646c79" },
+  cdata: { ...oneLight.cdata, color: "#646c79" },
+};
+
 export function CodeBlock({ code, language }: CodeBlockProps) {
   const { t } = useTranslation("chat");
+  const light = useResolvedTheme() === "light";
   const [copied, setCopied] = useState(false);
   const lang = (language ?? "").toLowerCase().trim();
   const displayLang = lang || "text";
@@ -58,11 +68,11 @@ export function CodeBlock({ code, language }: CodeBlockProps) {
       </div>
       <SyntaxHighlighter
         language={lang || "text"}
-        style={oneDark}
+        style={light ? lightSyntax : oneDark}
         customStyle={{
           margin: 0,
           padding: "12px 14px",
-          background: "#0a0d11",
+          background: "var(--well-1)",
           fontSize: "0.82rem",
           lineHeight: 1.5,
           borderBottomLeftRadius: 8,

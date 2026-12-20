@@ -14,7 +14,7 @@ export function CitationBadge({ citations }: CitationBadgeProps) {
 
   return (
     <div style={{ margin: "6px 0 2px", display: "flex", flexWrap: "wrap", gap: 4, alignItems: "flex-start" }}>
-      <span style={{ color: "#5a6574", fontSize: 11, lineHeight: "22px" }}>{t("citations.sourcesLabel", { defaultValue: "Sources:" })}</span>
+      <span style={{ color: "var(--ink-faint)", fontSize: 11, lineHeight: "22px" }}>{t("citations.sourcesLabel", { defaultValue: "Sources:" })}</span>
       {citations.map((c, i) => (
         <span key={`${c.docId}-${c.chunkIndex}`} style={{ position: "relative" }}>
           <button
@@ -26,9 +26,9 @@ export function CitationBadge({ citations }: CitationBadgeProps) {
               gap: 4,
               padding: "2px 8px",
               borderRadius: 4,
-              border: "1px solid #27303a",
-              background: expandedIndex === i ? "#1e3a5f" : "#1a1f26",
-              color: "#8fb4ff",
+              border: "1px solid var(--border)",
+              background: expandedIndex === i ? "var(--info-bg)" : "var(--card-alt)",
+              color: "var(--accent)",
               cursor: "pointer",
               fontSize: 11,
               fontWeight: 600,
@@ -46,22 +46,22 @@ export function CitationBadge({ citations }: CitationBadgeProps) {
                 marginTop: 4,
                 padding: 10,
                 borderRadius: 8,
-                border: "1px solid #27303a",
-                background: "#15191e",
-                boxShadow: "0 4px 12px rgba(0,0,0,0.4)",
+                border: "1px solid var(--border)",
+                background: "var(--panel)",
+                boxShadow: "0 4px 12px rgba(0, 0, 0, calc(0.4 * var(--shadow-k)))",
                 width: 320,
                 maxHeight: 200,
                 overflow: "auto",
                 fontSize: 12,
-                color: "#c8d0da",
+                color: "var(--ink-soft)",
               }}
             >
-              <div style={{ fontWeight: 600, marginBottom: 4, color: "#8fb4ff" }}>
+              <div style={{ fontWeight: 600, marginBottom: 4, color: "var(--accent)" }}>
                 {c.docName} {c.page != null
                   ? t("citations.pageInfo", { page: c.page, defaultValue: `(page ${c.page})` })
                   : ""} - {t("citations.chunkLabel", { index: c.chunkIndex + 1, defaultValue: `Chunk ${c.chunkIndex + 1}` })}
               </div>
-              <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.5, color: "#9ea8b4" }}>
+              <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.5, color: "var(--muted)" }}>
                 {c.preview}
               </div>
             </div>

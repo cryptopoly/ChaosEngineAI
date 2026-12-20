@@ -77,7 +77,7 @@ export function VllmPanel({ backendOnline }: { backendOnline: boolean }) {
         </p>
       ) : null}
       {error ? (
-        <p className="muted-text" role="alert" style={{ color: "rgb(252, 165, 165)", margin: "6px 0 0", fontSize: "0.82rem" }}>
+        <p className="muted-text" role="alert" style={{ color: "var(--red-2)", margin: "6px 0 0", fontSize: "0.82rem" }}>
           {error}
         </p>
       ) : null}

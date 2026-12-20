@@ -80,6 +80,8 @@ export interface AppSettings {
   termsAcceptedAt?: string;
   /** Stronger borders on fields and buttons; missing reads as true. */
   strongControlBorders?: boolean;
+  /** Colour theme (D0269); missing reads as "dark". */
+  theme?: "system" | "dark" | "light";
 }
 
 export interface SettingsUpdateResponse {
@@ -100,6 +102,8 @@ export interface UpdateSettingsPayload {
   musicEmbedTag?: boolean;
   /** Stronger borders on fields and buttons (on by default). */
   strongControlBorders?: boolean;
+  /** Colour theme (D0269). */
+  theme?: "system" | "dark" | "light";
   /** First-run terms of use: the version the user accepted (the server stamps the time). */
   termsAcceptedVersion?: number;
   modelDirectories?: ModelDirectorySetting[];

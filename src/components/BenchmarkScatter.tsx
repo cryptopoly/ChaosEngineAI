@@ -26,11 +26,11 @@ export function BenchmarkScatter({ runs, selectedId, compareId, onSelect }: {
   const pointRadius = 7;
 
   const bitColor = (bits: number, strategy: string) => {
-    if (strategy === "native" || bits >= 16) return "#8fb4ff";
-    if (bits === 1) return "#f87171";
-    if (bits === 2) return "#fb923c";
-    if (bits === 3) return "#facc15";
-    return "#8fcf9f";
+    if (strategy === "native" || bits >= 16) return "var(--chart-blue)";
+    if (bits === 1) return "var(--chart-red)";
+    if (bits === 2) return "var(--chart-orange)";
+    if (bits === 3) return "var(--chart-yellow)";
+    return "var(--chart-green)";
   };
 
   const gridYTicks = [0, 0.25, 0.5, 0.75, 1.0];
@@ -87,7 +87,7 @@ export function BenchmarkScatter({ runs, selectedId, compareId, onSelect }: {
                 <circle cx={cx} cy={cy} r={r + 5} fill="none" stroke="var(--accent)" strokeWidth="2" />
               ) : null}
               {isCompare ? (
-                <circle cx={cx} cy={cy} r={r + 5} fill="none" stroke="#8fcf9f" strokeWidth="2" strokeDasharray="3 3" />
+                <circle cx={cx} cy={cy} r={r + 5} fill="none" stroke="var(--chart-green)" strokeWidth="2" strokeDasharray="3 3" />
               ) : null}
               <circle
                 cx={cx} cy={cy} r={r}
@@ -108,11 +108,11 @@ export function BenchmarkScatter({ runs, selectedId, compareId, onSelect }: {
         })}
       </svg>
       <div className="scatter-legend">
-        <span className="scatter-legend-item"><span className="scatter-dot" style={{ background: "#f87171" }} />{t("benchmarkScatter.legend1Bit", { defaultValue: "1-bit" })}</span>
-        <span className="scatter-legend-item"><span className="scatter-dot" style={{ background: "#fb923c" }} />{t("benchmarkScatter.legend2Bit", { defaultValue: "2-bit" })}</span>
-        <span className="scatter-legend-item"><span className="scatter-dot" style={{ background: "#facc15" }} />{t("benchmarkScatter.legend3Bit", { defaultValue: "3-bit" })}</span>
-        <span className="scatter-legend-item"><span className="scatter-dot" style={{ background: "#8fcf9f" }} />{t("benchmarkScatter.legend4Bit", { defaultValue: "4-bit" })}</span>
-        <span className="scatter-legend-item"><span className="scatter-dot" style={{ background: "#8fb4ff" }} />{t("benchmarkScatter.legendNativeF16", { defaultValue: "Native f16" })}</span>
+        <span className="scatter-legend-item"><span className="scatter-dot" style={{ background: "var(--chart-red)" }} />{t("benchmarkScatter.legend1Bit", { defaultValue: "1-bit" })}</span>
+        <span className="scatter-legend-item"><span className="scatter-dot" style={{ background: "var(--chart-orange)" }} />{t("benchmarkScatter.legend2Bit", { defaultValue: "2-bit" })}</span>
+        <span className="scatter-legend-item"><span className="scatter-dot" style={{ background: "var(--chart-yellow)" }} />{t("benchmarkScatter.legend3Bit", { defaultValue: "3-bit" })}</span>
+        <span className="scatter-legend-item"><span className="scatter-dot" style={{ background: "var(--chart-green)" }} />{t("benchmarkScatter.legend4Bit", { defaultValue: "4-bit" })}</span>
+        <span className="scatter-legend-item"><span className="scatter-dot" style={{ background: "var(--chart-blue)" }} />{t("benchmarkScatter.legendNativeF16", { defaultValue: "Native f16" })}</span>
       </div>
     </div>
   );

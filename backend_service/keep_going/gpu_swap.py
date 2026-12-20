@@ -9,7 +9,11 @@ the results. A model that will not load again stops the run with a reason; nothi
 
 The rule (``swap_decision``): Never, Always, or Auto. Auto swaps only when the render's estimated peak does not fit
 the memory free now but would fit with the chat model's share freed. Free memory is the GPU's on a CUDA card and
-the system's on unified memory (Apple Silicon, DGX Spark), where Auto rarely triggers.
+the system's on unified memory (Apple Silicon, DGX Spark), where Auto rarely triggers. On a CUDA card the system
+memory is checked too (B1303): a render that fits the card can still need more free RAM than is left beside a chat
+model that keeps weights there (experts in system RAM), so Auto swaps when the render's RAM need fits only with the
+chat model's files freed. A render's RAM need is taken as its peak, since its weights pass through system memory
+when they load.
 """
 
 from __future__ import annotations
@@ -38,8 +42,10 @@ class SwapChoice:
     why: str  # never | always | fits | unknown | too_big | swap
 
 
-def swap_decision(mode: str, *, job_gb: float | None, free_gb: float | None, chat_gb: float | None) -> SwapChoice:
-    """Whether to unload the chat model for a render. Pure, so every branch is unit-tested."""
+def swap_decision(mode: str, *, job_gb: float | None, free_gb: float | None, chat_gb: float | None,
+                  free_ram_gb: float | None = None, chat_ram_gb: float | None = None) -> SwapChoice:
+    """Whether to unload the chat model for a render. Pure, so every branch is unit-tested. ``free_ram_gb`` and
+    ``chat_ram_gb`` are given on a CUDA host only (on unified memory ``free_gb`` is the system's already)."""
     if mode == "never":
         return SwapChoice(False, "never")
     if mode == "always":
@@ -47,6 +53,9 @@ def swap_decision(mode: str, *, job_gb: float | None, free_gb: float | None, cha
     if job_gb is None or free_gb is None:
         return SwapChoice(False, "unknown")
     if job_gb + HEADROOM_GB <= free_gb:
+        if free_ram_gb is not None and job_gb + HEADROOM_GB > free_ram_gb and chat_ram_gb \
+                and job_gb + HEADROOM_GB <= free_ram_gb + chat_ram_gb:
+            return SwapChoice(True, "ram")  # fits the card, but not the system memory beside the chat model
         return SwapChoice(False, "fits")
     if chat_gb is not None and job_gb + HEADROOM_GB > free_gb + chat_gb:
         return SwapChoice(False, "too_big")  # it would not fit without the chat model either: the job's gate says so
@@ -155,6 +164,24 @@ class AppSwap:
             return available_memory_gb(memory.total, memory.available)
         except Exception:  # noqa: BLE001 - unknown memory: Auto does not swap
             return None
+
+    def free_ram_gb(self) -> float | None:
+        """Free system memory on a CUDA host (B1303), None elsewhere: on unified memory ``free_gb`` is it already."""
+        from backend_service.helpers.memory_gate import cuda_free_vram_gb
+
+        if cuda_free_vram_gb() is None:
+            return None
+        try:
+            import psutil
+
+            return psutil.virtual_memory().available / (1024 ** 3)
+        except Exception:  # noqa: BLE001 - unknown: the card's figure decides alone
+            return None
+
+    def chat_ram_gb(self) -> float | None:
+        """At most what unloading the chat model gives back to system memory: its files' size."""
+        loaded = self.state.runtime.loaded_model
+        return None if loaded is None else files_gb(getattr(loaded, "path", None))
 
     def gate_makes_room(self) -> bool:
         """The render's own memory gate unloads the chat model when it must (``helpers.chat_room``, hosts without

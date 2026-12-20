@@ -662,8 +662,10 @@ class KeepGoing:
         if already:  # one swap for the whole reply: the rest of its renders wait with the first
             keep, why = True, "with the first"
         else:
+            ram = getattr(self.swap, "free_ram_gb", None)  # B1303: a CUDA host's system memory too
             choice = swap_decision(mode, job_gb=self.swap.job_gb(name, args), free_gb=self.swap.free_gb(),
-                                   chat_gb=self.swap.chat_gb())
+                                   chat_gb=self.swap.chat_gb(), free_ram_gb=ram() if ram else None,
+                                   chat_ram_gb=self.swap.chat_ram_gb() if ram else None)
             keep, why = choice.swap, choice.why
         self.hooks.log("info", f"Keep going GPU swap for {name} in chat {session_id}: "
                                f"{'unload the chat model' if keep else 'no swap'} ({mode}, {why}).")

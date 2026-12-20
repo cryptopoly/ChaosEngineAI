@@ -335,6 +335,65 @@ class OutputTests(VariationCase):
         self.assertEqual(results[1].error, variations.SOURCE_GONE)
 
 
+class StyledMakers(Makers):
+    """Stills made with the project's style as words and the cast as words, as the studio's still maker reports."""
+
+    def make_still(self, shot, project):
+        path, info = super().make_still(shot, project)
+        return path, {"settings": {**info["settings"], "style": "words", "cast": "words", "castNote": "Ann"}}
+
+
+class StyledPickTests(VariationCase):
+    """B1512: a picked variation is not stale at once in a film with a style."""
+
+    def styled(self, p):
+        return self.op(p, "add_reference", kind="style", name="Shop", description="warm wood")
+
+    def pick(self, p, take_id):
+        return self.op(p, "pick_take", shotId=p.shots[0].id, takeId=take_id)
+
+    def test_a_picked_picture_made_with_the_style_stays_done(self):
+        p = self.made()  # its take used no style (the style came later), so it is not stale
+        p = self.styled(p)
+        self.assertEqual(p.shots[0].status, "done")
+        _, p = self.run_batch(p, StyledMakers(self.src), "more-stills", count=1)
+        p = self.pick(p, p.shots[0].takes[-1].id)
+        self.assertEqual(p.shots[0].status, "done")
+        p = self.op(p, "edit_reference", refId=p.references.styles[0].id, description="cold steel")
+        self.assertEqual(p.shots[0].status, "stale")  # it did use the style
+
+    def test_the_first_variation_of_a_shot_with_no_take_is_not_stale(self):
+        p = self.styled(self.new(shots=1))
+        _, p = self.run_batch(p, StyledMakers(self.src), "more-stills", count=2)
+        self.assertEqual((p.shots[0].activeTake, p.shots[0].status), (p.shots[0].takes[0].id, "done"))
+        p = self.pick(p, p.shots[0].takes[1].id)
+        self.assertEqual(p.shots[0].status, "done")
+
+    def test_a_picked_clip_keeps_the_style_and_cast_of_its_picture(self):
+        p = self.styled(self.new(shots=1))
+        _, p = self.run_batch(p, StyledMakers(self.src), "both")
+        source = p.shots[0].active()
+        _, p = self.run_batch(p, StyledMakers(self.src), "more-clips", count=1)
+        new = p.shots[0].takes[-1]
+        self.assertEqual({k: new.settings.get(k) for k in ("style", "cast", "castNote")},
+                         {k: source.settings.get(k) for k in ("style", "cast", "castNote")})
+        p = self.pick(p, new.id)
+        self.assertEqual(p.shots[0].status, "done")
+        p = self.op(p, "edit_reference", refId=p.references.styles[0].id, description="cold steel")
+        self.assertEqual(p.shots[0].status, "stale")
+
+    def test_clips_from_a_take_made_by_make_the_clip_again_keep_the_style(self):
+        p = self.styled(self.new(shots=1))
+        _, p = self.run_batch(p, StyledMakers(self.src), "both")
+        sid = p.shots[0].id
+        _, p = self.run_batch(p, StyledMakers(self.src), "redo-clip", shot_ids=[sid])
+        again = p.shots[0].active()
+        self.assertEqual((again.settings.get("style"), p.shots[0].status), ("words", "done"))
+        _, p = self.run_batch(p, StyledMakers(self.src), "more-clips", count=1, shot_ids=[sid], take_id=again.id)
+        p = self.pick(p, p.shots[0].takes[-1].id)
+        self.assertEqual((p.shots[0].takes[-1].settings.get("style"), p.shots[0].status), ("words", "done"))
+
+
 class SizeRuleTests(VariationCase):
     def _final_still_with_a_draft_size_clip(self):
         """The owner's case: a full-size still whose clip was made at the draft size; the take reads ``final``.

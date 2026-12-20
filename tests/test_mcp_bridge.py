@@ -418,3 +418,38 @@ class ToolRoutingDescriptionTests(unittest.TestCase):
 
         self.assertIn("A poster or any single picture is generate_image, never a film project", INSTRUCTIONS)
         self.assertIn("starts empty", INSTRUCTIONS)
+
+
+class MusicRefusalPathTests(unittest.TestCase):
+    """FU-534: the weight-copy refusal reaches an agent without local folders or drives."""
+
+    def test_the_copy_notice_loses_its_folders_for_an_agent(self):
+        from fastapi import HTTPException
+
+        from backend_service.mcp_bridge.jobs import _readable
+        from backend_service.mcp_bridge.music_tools import agent_safe_refusals
+
+        detail = {
+            "message": "Setting up the music model needs 2 weight file(s) copied into C:\\Users\\someone\\music\\checkpoints",
+            "needsCopy": True, "fileCount": 2, "totalBytes": 3 * 1024 ** 3,
+            "source": "D:\\hf-cache\\models--x", "target": "C:\\Users\\someone\\music\\checkpoints",
+            "sourceDrive": "D:", "targetDrive": "C:",
+        }
+        with self.assertRaises(RuntimeError) as caught:
+            with agent_safe_refusals():
+                raise HTTPException(status_code=409, detail=detail)
+        text = _readable(caught.exception)
+        self.assertIn("2 weight file(s)", text)
+        self.assertIn("3.0 GB", text)
+        for leak in ("someone", "hf-cache", "C:", "D:", "checkpoints"):
+            self.assertNotIn(leak, text)
+
+    def test_other_refusals_pass_through_unchanged(self):
+        from fastapi import HTTPException
+
+        from backend_service.mcp_bridge.music_tools import agent_safe_refusals
+
+        with self.assertRaises(HTTPException) as caught:
+            with agent_safe_refusals():
+                raise HTTPException(status_code=409, detail="The music pack is not installed.")
+        self.assertEqual(caught.exception.detail, "The music pack is not installed.")

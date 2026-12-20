@@ -336,3 +336,24 @@ class DFlash2PreferenceTests(unittest.TestCase):
     def test_mtp_head_still_used_without_a_drafter(self):
         args, _ = self._args(drafter=None, mtp=True)
         self.assertEqual(args[:2], ["--spec-type", "draft-mtp"])
+
+
+class SpecDraftFieldsTests(unittest.TestCase):
+    """B0441: the load reports the drafter type, draft length and sidecar file it started llama-server with."""
+
+    def test_drafter_type_length_and_file_come_from_the_command(self):
+        from backend_service.inference.llama_cpp_engine import _spec_draft_fields
+
+        command = ["llama-server", "-m", "/m/x.gguf", "--model-draft", "/m/MTP/mtp-x-Q8_0.gguf",
+                   "--spec-type", "draft-mtp", "--spec-draft-n-max", "2"]
+        self.assertEqual(_spec_draft_fields(command), {"type": "draft-mtp", "draftN": 2, "drafter": "mtp-x-Q8_0.gguf"})
+        self.assertEqual(_spec_draft_fields(["llama-server", "--spec-type", "ngram-mod"]),
+                         {"type": "ngram-mod", "draftN": None, "drafter": None})
+        self.assertIsNone(_spec_draft_fields(["llama-server", "-m", "x.gguf"]))
+
+    def test_the_field_reaches_the_load_payload(self):
+        info = LoadedModelInfo(ref="m", name="m", backend="llama.cpp", source="library", engine="llama.cpp",
+                               cacheStrategy="native", cacheBits=0, fp16Layers=0, fusedAttention=False,
+                               fitModelInMemory=True, contextTokens=4096, loadedAt="now",
+                               specDraft={"type": "draft-mtp", "draftN": 2, "drafter": None})
+        self.assertEqual(info.to_dict()["specDraft"]["draftN"], 2)

@@ -12,12 +12,36 @@ Covers:
 
 from __future__ import annotations
 
+import contextlib
 import os
 import subprocess
+import types
 import unittest
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
+
+
+@contextlib.contextmanager
+def _local_popen(module: str, **kwargs: Any):
+    """Stand in ``subprocess.Popen`` for ``module`` alone (B1535). Patching ``<module>.subprocess.Popen`` replaced the
+    real ``subprocess.Popen`` for every thread, so another thread's subprocess call in a full run took the fake
+    process and was counted here."""
+    popen = MagicMock(**kwargs)
+    local = types.SimpleNamespace(**vars(subprocess))
+    local.Popen = popen
+    with patch(f"{module}.subprocess", local):
+        yield popen
+
+
+def _this_thread(mock_set_step: MagicMock) -> MagicMock:
+    """``mock_set_step`` recording only the calls made on this thread (the run under test)."""
+    import threading
+
+    own = MagicMock()
+    me = threading.get_ident()
+    mock_set_step.side_effect = lambda *a, **k: own(*a, **k) if threading.get_ident() == me else None
+    return own
 
 # See ``test_sdcpp_image.py`` for the rationale — keep the expected
 # binary + output path string in sync with what ``str(Path(...))`` produces
@@ -277,12 +301,12 @@ class SdCppEngineGenerateTests(unittest.TestCase):
         )
         mock_proc.wait.return_value = 0
 
-        with patch(
-            "backend_service.sdcpp_video_runtime.subprocess.Popen",
+        with _local_popen("backend_service.sdcpp_video_runtime",
             return_value=mock_proc,
         ) as mock_popen, \
-             patch("backend_service.progress.VIDEO_PROGRESS.set_step") as mock_set_step, \
+             patch("backend_service.progress.VIDEO_PROGRESS.set_step") as patched_set_step, \
              patch("backend_service.progress.VIDEO_PROGRESS.is_cancelled", return_value=False):
+            mock_set_step = _this_thread(patched_set_step)
             data = engine._run_subprocess(
                 args=["/tmp/sd", "--steps", "4"],
                 config=config,
@@ -308,8 +332,7 @@ class SdCppEngineGenerateTests(unittest.TestCase):
         mock_proc = MagicMock()
         mock_proc.stdout = _FakeStdout()
         mock_proc.wait.return_value = 137  # OOM kill code
-        with patch(
-            "backend_service.sdcpp_video_runtime.subprocess.Popen",
+        with _local_popen("backend_service.sdcpp_video_runtime",
             return_value=mock_proc,
         ), \
              patch("backend_service.progress.VIDEO_PROGRESS.set_step"), \
@@ -335,8 +358,7 @@ class SdCppEngineGenerateTests(unittest.TestCase):
         mock_proc = MagicMock()
         mock_proc.stdout = _FakeStdout()
         mock_proc.wait.return_value = 0
-        with patch(
-            "backend_service.sdcpp_video_runtime.subprocess.Popen",
+        with _local_popen("backend_service.sdcpp_video_runtime",
             return_value=mock_proc,
         ), \
              patch("backend_service.progress.VIDEO_PROGRESS.set_step"), \
@@ -354,8 +376,7 @@ class SdCppEngineGenerateTests(unittest.TestCase):
         mock_proc = MagicMock()
         mock_proc.stdout = iter([])
         mock_proc.wait.return_value = 1
-        with patch(
-            "backend_service.sdcpp_video_runtime.subprocess.Popen",
+        with _local_popen("backend_service.sdcpp_video_runtime",
             return_value=mock_proc,
         ) as mock_popen, patch(
             "backend_service.progress.VIDEO_PROGRESS.is_cancelled", return_value=False
@@ -375,8 +396,7 @@ class SdCppEngineGenerateTests(unittest.TestCase):
         mock_proc = MagicMock()
         mock_proc.stdout = iter(["[INFO] step 1/4\n"])
         mock_proc.poll.return_value = None
-        with patch(
-            "backend_service.sdcpp_video_runtime.subprocess.Popen",
+        with _local_popen("backend_service.sdcpp_video_runtime",
             return_value=mock_proc,
         ), patch(
             "backend_service.progress.VIDEO_PROGRESS.set_step", side_effect=ValueError("boom")
@@ -402,8 +422,7 @@ class SdCppEngineGenerateTests(unittest.TestCase):
         mock_proc = MagicMock()
         mock_proc.stdout = _FakeStdout()
         mock_proc.wait.return_value = 0
-        with patch(
-            "backend_service.sdcpp_video_runtime.subprocess.Popen",
+        with _local_popen("backend_service.sdcpp_video_runtime",
             return_value=mock_proc,
         ), \
              patch("backend_service.progress.VIDEO_PROGRESS.set_step"), \
@@ -452,8 +471,7 @@ class SdCppEngineGenerateTests(unittest.TestCase):
         ), patch(
             "backend_service.sdcpp_video_runtime.SdCppVideoEngine._resolve_gguf_path",
             return_value="/tmp/wan.gguf",
-        ), patch(
-            "backend_service.sdcpp_video_runtime.subprocess.Popen",
+        ), _local_popen("backend_service.sdcpp_video_runtime",
             side_effect=_popen_factory,
         ), patch("backend_service.progress.VIDEO_PROGRESS.set_step"), \
              patch("backend_service.progress.VIDEO_PROGRESS.is_cancelled", return_value=False):

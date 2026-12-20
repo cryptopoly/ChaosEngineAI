@@ -89,6 +89,21 @@ describe("people the shots name who are not in the cast (review M1)", () => {
     expect(uncastNames(elf)).toEqual([{ name: "Elara", shotIds: ["s1", "s2"] }]);
   });
 
+  it("leaves out clause-start capitals, common nouns and sky bodies (B1578)", () => {
+    const song = film({
+      brief: "A music video for a song about a city at night.",
+      shots: [
+        { stillPrompt: "Lanterns sway in the dark, Red paper glowing. Steam rises from a red lantern." },
+        { stillPrompt: "Wet streets, Red paper torn, Steam from a grate, the rain falls." },
+        { stillPrompt: "A street at night, Rain on glass, a blue light of Police cars." },
+        { stillPrompt: "The window glows, Rain streaks, flashing Police lights, Paper in the gutter, wet paper." },
+        { stillPrompt: "A sky over Saturn and the Moon, the curve of Earth below." },
+        { stillPrompt: "Rings of Saturn, a pale Moon, the blue Earth turning." },
+      ],
+    });
+    expect(uncastNames(song)).toEqual([]);
+  });
+
   it("joins the names in the app's language", () => {
     expect(nameList(["Ada", "Felix"], "en")).toBe("Ada and Felix");
     expect(nameList(["Ada"], "en")).toBe("Ada");

@@ -1580,6 +1580,7 @@
     "aria": "Memory: {used} GB in use now, {weights} GB model weights, {cache} GB cache, out of {total} GB",
     "usedNow": "In use now {value} GB",
     "weights": "Model {value} GB",
+    "weightsWithRuntime": "Model and runtime {value} GB",
     "cache": "Cache {value} GB",
     "summary": "Needs {need} GB. {free} GB free now. {label} {limit} GB.",
     "limitMetal": "GPU limit",

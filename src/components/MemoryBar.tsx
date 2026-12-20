@@ -7,6 +7,8 @@ interface MemoryBarProps {
   /** Memory in use now, outside this launch. It includes a model that is loaded now, which loading replaces. */
   usedNowGb: number;
   weightsGb: number;
+  /** ``weightsGb`` includes the runtime share a loaded model holds beyond its files. */
+  withRuntime?: boolean;
   cacheGb: number;
   budget?: MemoryBudget | null;
   /** System RAM the launch holds besides the bar's pool (a mixture of experts' experts kept off the card). */
@@ -53,7 +55,7 @@ function inSystemRam(
  * cache at the chosen window, with a tick at the ceiling the engine must stay under. Three numbers sit under it, so
  * the bar never has to be decoded.
  */
-export function MemoryBar({ totalGb, usedNowGb, weightsGb, cacheGb, budget, hostGb, embeddingsGb, reclaimGb }: MemoryBarProps) {
+export function MemoryBar({ totalGb, usedNowGb, weightsGb, withRuntime, cacheGb, budget, hostGb, embeddingsGb, reclaimGb }: MemoryBarProps) {
   const { t } = useTranslation("common");
   if (!(totalGb > 0)) return null;
   const used = Math.max(0, Math.min(usedNowGb, totalGb));
@@ -82,7 +84,9 @@ export function MemoryBar({ totalGb, usedNowGb, weightsGb, cacheGb, budget, host
       </div>
       <div className="memory-bar__legend">
         <span><i className="memory-bar__dot memory-bar__seg--used" />{t("memoryBar.usedNow", { defaultValue: "In use now {value} GB", value: fmt(used) })}</span>
-        <span><i className="memory-bar__dot memory-bar__seg--weights" />{t("memoryBar.weights", { defaultValue: "Model {value} GB", value: fmt(weightsGb) })}</span>
+        <span><i className="memory-bar__dot memory-bar__seg--weights" />{withRuntime
+          ? t("memoryBar.weightsWithRuntime", { defaultValue: "Model and runtime {value} GB", value: fmt(weightsGb) })
+          : t("memoryBar.weights", { defaultValue: "Model {value} GB", value: fmt(weightsGb) })}</span>
         <span><i className="memory-bar__dot memory-bar__seg--cache" />{t("memoryBar.cache", { defaultValue: "Cache {value} GB", value: fmt(cacheGb) })}</span>
       </div>
       <p className="memory-bar__summary">

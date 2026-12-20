@@ -101,6 +101,10 @@ export interface CacheFitStatus {
  * ``backend_service/helpers/moe_offload.py``. */
 export const GPU_MARGIN_GB = 1.0;
 
+/** Memory a loaded chat model holds beyond its files (runtime buffers, compute graph), as a share of the weights:
+ * ``CHAT_RUNTIME_SHARE`` in ``backend_service/helpers/fit.py``, which the fit badge and the load check add. */
+export const CHAT_RUNTIME_SHARE = 0.1;
+
 /** What a load can use on the NVIDIA card now: free memory plus what a loaded chat model gives back, less
  * llama.cpp's margin. Null off a card or when the free memory is not known (the whole-card rule then applies). */
 export function usableCardGb(preview: {

@@ -169,6 +169,7 @@ export function isBatchPaused(batch: StoryboardBatchRecord | null | undefined): 
 export function followedBatch(
   batches: readonly StoryboardBatchRecord[],
   current: StoryboardBatchRecord | null,
+  shots?: readonly Pick<StoryboardShot, "id" | "takes">[],
 ): StoryboardBatchRecord | null {
   const same = current ? batches.find((b) => b.id === current.id) : undefined;
   if (same?.state === "running") return same;
@@ -179,8 +180,27 @@ export function followedBatch(
   const waiting = batches.find((b) => b.state === "queued");
   if (waiting) return waiting;
   const latest = batches[batches.length - 1] ?? null;
-  if (isBatchPaused(latest)) return latest;
-  return same ?? current;
+  const gone = (b: StoryboardBatchRecord | null | undefined) => !!b && !!shots && isBatchPaused(b) && variationSourcesGone(b, shots);
+  if (isBatchPaused(latest) && !gone(latest)) return latest;
+  const kept = same ?? current;
+  return gone(kept) ? null : kept;
+}
+
+/**
+ * A paused variations run with nothing left to make (B1505): every waiting step's shot is gone, or the picture it
+ * starts from (`fromTake`) was discarded. Resume would cancel those steps, so it is not offered as resumable.
+ */
+export function variationSourcesGone(batch: StoryboardBatchRecord, shots: readonly Pick<StoryboardShot, "id" | "takes">[]): boolean {
+  if (!isVariationBatch(batch)) return false;
+  return batch.results
+    .filter((r) => r.state === "queued")
+    .every((r) => {
+      const shot = shots.find((s) => s.id === r.shotId);
+      if (!shot) return true;
+      if (!r.fromTake) return false;
+      const source = shot.takes.find((t) => t.id === r.fromTake);
+      return !source?.still;
+    });
 }
 
 /** Live runs of the project other than the one followed: they wait their turn ("1 more run waiting"). */

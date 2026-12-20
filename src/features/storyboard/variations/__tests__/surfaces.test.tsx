@@ -11,9 +11,10 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 import i18n from "i18next";
 import { BatchBar, batchProgressText } from "../../BatchBar";
 import { MediaViewer, shotViewerItems, viewerFooterActions, type ViewerTakeActions } from "../../MediaViewer";
-import { batchProgress, followedBatch, liveShotStates, waitingBatchCount, waitingRuns } from "../../storyboardLogic";
+import { batchProgress, followedBatch, liveShotStates, variationSourcesGone, waitingBatchCount, waitingRuns } from "../../storyboardLogic";
 import { TakeCompare } from "../../TakeCompare";
 import { batch, fourTakes } from "./fixtures";
+import type { StoryboardShot } from "../../../../types";
 
 const noop = () => undefined;
 const t = i18n.getFixedT("en", "studio") as unknown as (key: string, options: Record<string, unknown>) => string;
@@ -128,5 +129,20 @@ describe("following the running run when another waits behind it", () => {
   it("leaves the shots' own status alone during a variations run", () => {
     expect(liveShotStates(making).size).toBe(0);
     expect(liveShotStates(batch("still", [{ state: "running" }])).get("s1")).toBe("running");
+  });
+});
+
+describe("a paused variations run whose source picture was discarded (B1505)", () => {
+  const shots = [{ id: "s1", takes: [{ id: "t1", still: "media/s1/t1/still.png" }] }] as unknown as StoryboardShot[];
+  const paused = (fromTake: string) =>
+    batch("more-clips", [{ state: "done", takeId: "t9" }, { state: "queued", fromTake }], { id: "bp", state: "paused" });
+
+  it("is not followed as resumable once every waiting step's picture is gone", () => {
+    expect(variationSourcesGone(paused("t1"), shots)).toBe(false);
+    expect(variationSourcesGone(paused("gone"), shots)).toBe(true);
+    expect(followedBatch([paused("t1")], null, shots)?.id).toBe("bp");
+    expect(followedBatch([paused("gone")], null, shots)).toBeNull();
+    expect(followedBatch([paused("gone")], paused("gone"), shots)).toBeNull();
+    expect(followedBatch([paused("gone")], null)?.id).toBe("bp"); // no shots given: as before
   });
 });

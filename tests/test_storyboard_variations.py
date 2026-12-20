@@ -474,6 +474,8 @@ class CancelPauseResumeTests(VariationCase):
         holder["batch"].start(p.revision)
         holder["batch"].run()
         p = self.op(self.store.load(p.id), "remove_takes", shotId=sid, takeIds=[first.id])
+        paused = next(b for b in p.batches if b.id == holder["batch"].id)
+        self.assertTrue(superseded(p, paused))  # B1505: not offered as resumable once its source picture is gone
         with self.assertRaises(StoreError) as caught:
             self.batch(p, Makers(self.src), "more-clips").resume(holder["batch"].id, p.revision)
         self.assertIn("Nothing left to resume", str(caught.exception))

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -35,27 +35,32 @@ function flattenChildren(children: ReactNode): string {
   return "";
 }
 
-export function RichMarkdown({ children }: RichMarkdownProps) {
+// Module-level so every render passes the same plugin lists and renderers to react-markdown.
+const REMARK_PLUGINS = [remarkGfm, remarkMath];
+const REHYPE_PLUGINS = [rehypeKatex];
+const COMPONENTS = {
+  code: ({ inline, className, children: codeChildren }: MarkdownCodeProps) => {
+    const language = extractLanguage(className);
+    const raw = flattenChildren(codeChildren);
+    // react-markdown reports `inline` for backtick spans; absence of newline is also a strong hint
+    const isInline = inline === true || (!language && !raw.includes("\n"));
+    if (isInline) {
+      return <code className={className}>{codeChildren}</code>;
+    }
+    return <CodeBlock code={raw} language={language} />;
+  },
+  // Avoid wrapping the CodeBlock in a default <pre> — CodeBlock owns its own container
+  pre: ({ children: preChildren }: { children?: ReactNode }) => <>{preChildren}</>,
+};
+
+/**
+ * Memoised on the text: a chat thread re-renders on every streamed token and on every workspace poll, and
+ * without this each message already on screen was parsed again (GFM, maths, KaTeX) each time.
+ */
+export const RichMarkdown = memo(function RichMarkdown({ children }: RichMarkdownProps) {
   return (
-    <Markdown
-      remarkPlugins={[remarkGfm, remarkMath]}
-      rehypePlugins={[rehypeKatex]}
-      components={{
-        code: ({ inline, className, children: codeChildren }: MarkdownCodeProps) => {
-          const language = extractLanguage(className);
-          const raw = flattenChildren(codeChildren);
-          // react-markdown reports `inline` for backtick spans; absence of newline is also a strong hint
-          const isInline = inline === true || (!language && !raw.includes("\n"));
-          if (isInline) {
-            return <code className={className}>{codeChildren}</code>;
-          }
-          return <CodeBlock code={raw} language={language} />;
-        },
-        // Avoid wrapping the CodeBlock in a default <pre> — CodeBlock owns its own container
-        pre: ({ children: preChildren }: { children?: ReactNode }) => <>{preChildren}</>,
-      }}
-    >
+    <Markdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS} components={COMPONENTS}>
       {children}
     </Markdown>
   );
-}
+});

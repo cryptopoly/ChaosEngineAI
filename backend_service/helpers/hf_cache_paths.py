@@ -14,6 +14,7 @@ imports keep working.
 from __future__ import annotations
 
 import os
+import time
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -208,27 +209,35 @@ def _incomplete_sizes(cache_dir: Path) -> tuple[int, int]:
     return every, sum(largest.values())
 
 
+PARTIAL_QUIET_SECONDS = 60.0
+
+
 def prune_stale_partials(cache_dir: Path) -> int:
     """Delete ``.incomplete`` files nothing can resume; return the bytes freed.
 
     Call it only while no download of this repo runs. A partial whose blob already finished is dead; of
     several partials for one blob only the largest is kept, because the resuming download takes the largest
-    (FU-275).
+    (FU-275). A partial written to in the last minute is left alone: another download may still hold it
+    open, and POSIX lets an open file be unlinked (FU-495).
     """
     groups: dict[str, list[tuple[int, Path]]] = {}
+    cutoff = time.time() - PARTIAL_QUIET_SECONDS
     try:
         for blob in (cache_dir / "blobs").glob("*.incomplete"):
             try:
-                groups.setdefault(blob.name.split(".", 1)[0], []).append((blob.stat().st_size, blob))
+                info = blob.stat()
             except OSError:
                 continue
+            groups.setdefault(blob.name.split(".", 1)[0], []).append((info.st_size, blob, info.st_mtime))
     except OSError:
         return 0
     freed = 0
     for key, parts in groups.items():
         parts.sort(key=lambda item: item[0], reverse=True)
         doomed = parts if os.path.lexists(cache_dir / "blobs" / key) else parts[1:]
-        for size, path in doomed:
+        for size, path, mtime in doomed:
+            if mtime > cutoff:
+                continue
             try:
                 path.unlink()
                 freed += size

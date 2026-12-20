@@ -40,6 +40,11 @@ function ItemFacts({ item, tier, price }: { item: StudioPlanItem; tier?: StudioT
   if (size) facts.push(size);
   if (typeof frames === "number") facts.push(t("studioChat.plan.frames", { count: frames, defaultValue: "{count} frames" }));
   if (typeof fps === "number") facts.push(t("studioChat.plan.fps", { fps, defaultValue: "{fps} fps" }));
+  if (typeof frames === "number" && typeof fps === "number" && fps > 0) {
+    // FU-240: the clip's length, from the frames and fps that will run.
+    const seconds = (frames / fps).toFixed(1);
+    facts.push(t("studioChat.plan.length", { seconds, defaultValue: "{seconds} s long" }));
+  }
   if (typeof steps === "number") facts.push(t("studioChat.plan.steps", { count: steps, defaultValue: "{count} steps" }));
   if (typeof item.variations === "number" && item.variations > 1) {
     facts.push(t("studioChat.plan.variations", { count: item.variations, defaultValue: "{count} takes" }));

@@ -121,6 +121,21 @@ class HistoryTokenWindowTests(unittest.TestCase):
         )
         self.assertEqual(budget, 512)
 
+    def test_tool_block_is_reserved(self):
+        # B0231: the tool block was covered by the flat 512 only; the Studio tools alone are ~5,000 tokens.
+        from backend_service.state._helpers import tool_block_tokens
+        from backend_service.tools import registry
+
+        plain = _history_token_budget(context_tokens=32768, max_tokens=4096, system_prompt=None, prompt=None)
+        with_tools = _history_token_budget(context_tokens=32768, max_tokens=4096, system_prompt=None, prompt=None,
+                                           tool_tokens=3000)
+        self.assertEqual(plain - with_tools, 3000)
+        everything = tool_block_tokens(None, None)
+        self.assertGreater(everything, 100)
+        one = registry.list_tools()[0].name
+        self.assertLess(tool_block_tokens(None, [one]), everything)
+        self.assertEqual(tool_block_tokens(None, []), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

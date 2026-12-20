@@ -58,6 +58,13 @@ describe("PerformancePreview memory bar", () => {
     expect(html).toContain("will not start as set");
   });
 
+  it("counts the runtime share the fit badge adds on a Mac", () => {
+    // B1416: 15 GB of weights + 1.5 GB runtime + 2 GB cache, as helpers/fit.py's CHAT_RUNTIME_SHARE counts it.
+    const html = withMemory({ optimizedCacheGb: 2 }, { actualDiskSizeGb: 15 });
+    expect(html).toContain("Model and runtime 16.5 GB");
+    expect(html).toContain("Needs 18.5 GB.");
+  });
+
   it("measures an NVIDIA host against the card, not system RAM", () => {
     const html = withMemory(
       { optimizedCacheGb: 3, memory: { kind: "vram", limitGb: 24, totalGb: 24, freeGb: 20 } },

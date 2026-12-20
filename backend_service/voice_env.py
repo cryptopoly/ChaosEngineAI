@@ -355,6 +355,24 @@ def tts_source() -> tuple[str, str]:
     return "kokoro-onnx", str(kokoro_onnx_dir())
 
 
+def tts_library_folders() -> dict[str, str]:
+    """{repo: snapshot folder} for the Kokoro MLX repo when it sits in a library folder the user added, else {}.
+
+    mlx-audio picks the model type from the repo id, so the worker still gets the id and is pointed at this folder
+    instead of downloading the repo again into the main cache (B1457).
+    """
+    if lane() != "mlx":
+        return {}
+    from backend_service.helpers.hf_cache_paths import (  # noqa: PLC0415
+        _hf_hub_cache_root, _hf_repo_cache_dir, _hf_repo_snapshot_dir,
+    )
+
+    if _hf_repo_cache_dir(KOKORO_MLX_REPO).parent == _hf_hub_cache_root():
+        return {}
+    snapshot = _hf_repo_snapshot_dir(KOKORO_MLX_REPO)
+    return {KOKORO_MLX_REPO: str(snapshot)} if snapshot is not None else {}
+
+
 def vad_model_path() -> Path | None:
     """The Silero VAD file in the Hugging Face cache, if downloaded."""
     from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir

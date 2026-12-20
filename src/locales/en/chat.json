@@ -501,6 +501,7 @@
       "deny": "Deny",
       "edit": "Edit by chat",
       "frames": "{count} frames",
+      "length": "{seconds} s long",
       "fps": "{fps} fps",
       "steps": "{count} steps",
       "variations": "{count} takes",

@@ -345,8 +345,10 @@ class StudioTool(BaseTool):
                  is_cancelled: Callable[[], bool] | None = None, revisions: TurnRevisions | None = None,
                  defer: Callable[[str, dict[str, Any]], StructuredToolOutput | None] | None = None,
                  watch: Any = None, tier: Any = "standard", guard: Any = None,
-                 waits: TurnWaits | None = None) -> None:
+                 waits: TurnWaits | None = None, thread: str | None = None) -> None:
         self._tool = tool
+        # The chat this tool runs for (B1496): its jobs carry it, and another chat's jobs are not this one's.
+        self._thread = thread
         self._waits = waits or TurnWaits()  # one per chat turn, shared by its tools
         # The project lead's rules (D0230, ``lead.guard.LeadGuard``): one project, the owner's format and models.
         self._guard = guard
@@ -472,7 +474,7 @@ class StudioTool(BaseTool):
             return None
 
     def execute_structured(self, **kwargs: Any) -> StructuredToolOutput:
-        from backend_service.mcp_bridge.jobs import CURRENT_OWNER, STORE, JobLimitError
+        from backend_service.mcp_bridge.jobs import CURRENT_OWNER, CURRENT_THREAD, STORE, JobLimitError
         from backend_service.mcp_bridge.scopes import required_scope
         from backend_service.mcp_bridge.tools import ToolError, make_context, validate
 
@@ -490,7 +492,7 @@ class StudioTool(BaseTool):
         scope = required_scope(self.name, args)
         if scope not in CHAT_SCOPES:
             return self._error(f"Chat cannot use {self.name} with these arguments. Ask the user to do it in the app.")
-        refused = _chat_input_problem(self.name, args) or _foreign_job_problem(self.name, args)
+        refused = _chat_input_problem(self.name, args) or _foreign_job_problem(self.name, args, self._thread)
         if refused:
             return self._error(refused)
         tier_notes: list[str] = []
@@ -512,6 +514,7 @@ class StudioTool(BaseTool):
         from backend_service.lead.guard import LEAD_PROJECT
 
         token = CURRENT_OWNER.set(CHAT_OWNER)
+        thread_token = CURRENT_THREAD.set(self._thread)
         lead_token = LEAD_PROJECT.set(self._guard.project_id if self._guard is not None else None)
         try:
             if needs_approval(self.name, args):
@@ -524,7 +527,7 @@ class StudioTool(BaseTool):
                     return already_running(self.name, already)
                 self._revisions.rebase(args)
             if self.name == "list_jobs":
-                payload = _own_jobs(args)
+                payload = _own_jobs(args, self._thread)
             else:
                 payload = self._handler(make_context(self._request), args)
             if self.name.startswith("storyboard_"):
@@ -536,6 +539,7 @@ class StudioTool(BaseTool):
             return self._error(f"{self.name} failed: {type(exc).__name__}: {exc}")
         finally:
             LEAD_PROJECT.reset(lead_token)
+            CURRENT_THREAD.reset(thread_token)
             CURRENT_OWNER.reset(token)
         if tier_notes and isinstance(payload, dict):
             payload = {**payload, "qualityNotes": tier_notes}
@@ -565,21 +569,30 @@ def _chat_input_problem(name: str, args: dict[str, Any]) -> str | None:
     return None
 
 
-def _foreign_job_problem(name: str, args: dict[str, Any]) -> str | None:
+def _is_own_job(job: Any, thread: str | None) -> bool:
+    """A Chat job of this chat. A job without a chat (made before jobs carried one) and a tool without one (a
+    render Keep going starts after the turn) are not told apart."""
+    if job.owner != CHAT_OWNER:
+        return False
+    job_thread = getattr(job, "thread", None)
+    return thread is None or job_thread is None or job_thread == thread
+
+
+def _foreign_job_problem(name: str, args: dict[str, Any], thread: str | None = None) -> str | None:
     if name not in _OWN_JOB_TOOLS:
         return None
     from backend_service.mcp_bridge.jobs import STORE
 
     job = STORE.get(str(args.get("job_id") or ""))
-    if job is None or job.owner != CHAT_OWNER:
+    if job is None or not _is_own_job(job, thread):
         return f"Unknown job '{args.get('job_id')}'. Chat only sees the jobs it started; call list_jobs."
     return None
 
 
-def _own_jobs(args: dict[str, Any]) -> dict[str, Any]:
+def _own_jobs(args: dict[str, Any], thread: str | None = None) -> dict[str, Any]:
     from backend_service.mcp_bridge.jobs import MAX_KEPT, STORE
 
-    jobs = [j for j in STORE.list(args.get("state"), MAX_KEPT) if j.owner == CHAT_OWNER]
+    jobs = [j for j in STORE.list(args.get("state"), MAX_KEPT) if _is_own_job(j, thread)]
     return {"jobs": [_job_row(j) for j in jobs[: int(args.get("limit", 20))]]}
 
 
@@ -598,12 +611,13 @@ def _job_row(job: Any) -> dict[str, Any]:
 def studio_tools(app_request: Any, is_cancelled: Callable[[], bool] | None = None,
                  defer: Callable[[str, dict[str, Any]], StructuredToolOutput | None] | None = None,
                  watch: Any = None, storyboard: bool = True, tier: str = "standard",
-                 guard: Any = None) -> list[StudioTool]:
+                 guard: Any = None, thread: str | None = None) -> list[StudioTool]:
     tools, handlers = _bridge()
     by_name = {t["name"]: t for t in tools}
     revisions = TurnRevisions()  # one per chat turn, shared by its storyboard tools
     waits = TurnWaits()
-    return [StudioTool(by_name[n], handlers[n], app_request, is_cancelled, revisions, defer, watch, tier, guard, waits)
+    return [StudioTool(by_name[n], handlers[n], app_request, is_cancelled, revisions, defer, watch, tier, guard, waits,
+                       thread)
             for n in STUDIO_TOOL_NAMES if n in by_name and n in handlers and (storyboard or not n.startswith("storyboard_"))]
 
 
@@ -611,13 +625,13 @@ def studio_registry(app_request: Any, base: ToolRegistry, available: list[str] |
                     is_cancelled: Callable[[], bool] | None = None,
                     defer: Callable[[str, dict[str, Any]], StructuredToolOutput | None] | None = None,
                     watch: Any = None, storyboard: bool = True, tier: str = "standard",
-                    guard: Any = None) -> ToolRegistry:
+                    guard: Any = None, thread: str | None = None) -> ToolRegistry:
     """The chat tools (``available`` of ``base``, all when None) plus the studio tools (without the Storyboard
     ones when ``storyboard`` is off)."""
     registry = ToolRegistry()
     for tool in base.list_tools():
         if available is None or tool.name in available:
             registry.register(tool)
-    for tool in studio_tools(app_request, is_cancelled, defer, watch, storyboard, tier, guard):
+    for tool in studio_tools(app_request, is_cancelled, defer, watch, storyboard, tier, guard, thread):
         registry.register(tool)
     return registry

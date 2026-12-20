@@ -60,6 +60,12 @@ def cache_label(*, cache_strategy: str, bits: int, fp16_layers: int) -> str:
 # ---------------------------------------------------------------------------
 
 
+# Engines that run their own KV cache whatever the launch settings ask (Splash serves a GGUF with speculative decoding
+# and takes no KV type): asking another KV type, FP16 layers or fused attention changes nothing there, so it is no
+# reason to load again (B1444). Their LoadedModelInfo reports native with 0 bits.
+_OWN_KV_ENGINES = frozenset({"splash"})
+
+
 def cache_profile_change_reasons(
     loaded_model: Any | None,
     *,
@@ -74,6 +80,8 @@ def cache_profile_change_reasons(
     changes: list[str] = []
     if loaded_model.cacheStrategy != cache_strategy:
         changes.append(f"cache strategy {loaded_model.cacheStrategy} -> {cache_strategy}")
+    if getattr(loaded_model, "engine", None) in _OWN_KV_ENGINES:
+        return changes
     if loaded_model.cacheBits != cache_bits:
         changes.append(f"cache bits {loaded_model.cacheBits} -> {cache_bits}")
     if loaded_model.fp16Layers != fp16_layers:

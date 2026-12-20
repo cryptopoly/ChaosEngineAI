@@ -195,6 +195,26 @@ class ScopeTests(unittest.TestCase):
         self.assertIn(mine.id, listed)
         self.assertNotIn(theirs.id, listed)
 
+    def test_job_tools_only_see_this_chats_jobs(self):
+        # B1496: a chat (or a film's lead) could cancel or wait on another chat's job.
+        from backend_service.mcp_bridge.jobs import STORE
+
+        chat_a = {t.name: t for t in studio_tools(APP, thread="chat-a")}
+        chat_b = {t.name: t for t in studio_tools(APP, thread="chat-b")}
+        with mock.patch.object(chat_a["generate_image"], "_handler",
+                               lambda ctx, args: {"jobId": STORE.submit("image", "a's job", lambda: ({}, [])).id}):
+            started = chat_a["generate_image"].execute_structured(prompt="x")
+        job = STORE.get(started.data["jobId"])
+        job.done.wait(5)
+        self.assertEqual(job.thread, "chat-a")
+        self.assertEqual(job.record()["thread"], "chat-a")
+        for name in ("job_status", "wait_for_job", "cancel_job"):
+            with self.subTest(name=name):
+                self.assertIn("Chat only sees the jobs it started", chat_b[name].execute_structured(job_id=job.id).text)
+        self.assertNotIn("Error", chat_a["job_status"].execute_structured(job_id=job.id).text)
+        self.assertNotIn(job.id, {j["jobId"] for j in chat_b["list_jobs"].execute_structured(limit=100).data["jobs"]})
+        self.assertIn(job.id, {j["jobId"] for j in chat_a["list_jobs"].execute_structured(limit=100).data["jobs"]})
+
     def test_placeholder_fallback_fails_the_job(self):
         from backend_service.mcp_bridge.tools import _refuse_placeholder
 

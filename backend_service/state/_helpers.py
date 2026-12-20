@@ -94,18 +94,32 @@ def _history_token_budget(
     max_tokens: int,
     system_prompt: str | None,
     prompt: str | None,
+    tool_tokens: int = 0,
 ) -> int:
     """Token budget left for *prior* history after reserving room for the
-    system prompt, the current user prompt, the generation, and chat-template
-    overhead. Floors at 512 so a single recent turn is always kept.
+    system prompt, the current user prompt, the generation, the tool block
+    (``tool_tokens``, see ``tool_block_tokens``) and chat-template overhead.
+    Floors at 512 so a single recent turn is always kept.
     """
     reserved = (
         _estimate_tokens(system_prompt or "")
         + _estimate_tokens(prompt or "")
         + int(max_tokens or 0)
-        + 512  # chat-template + role-tag + tool-schema overhead headroom
+        + int(tool_tokens or 0)
+        + 512  # chat-template + role-tag overhead headroom
     )
     return max(512, int(context_tokens or 0) - reserved)
+
+
+def tool_block_tokens(registry: Any, available: list[str] | None) -> int:
+    """Estimated tokens of the tools a turn offers (``registry``, else the default one; ``available`` as the agent
+    loop filters it). The 20 Studio tools are about 15,800 characters, far more than the 512 the budget kept for
+    the template (B0231), so a long chat overflowed the context on a tool turn."""
+    from backend_service.tools import registry as default_registry  # noqa: PLC0415
+
+    reg = registry or default_registry
+    schemas = [t.openai_schema() for t in reg.list_tools() if available is None or t.name in available]
+    return _estimate_tokens(json.dumps(schemas)) if schemas else 0
 
 
 def _with_refusal_notes(text: str, tool_calls: Any) -> str:

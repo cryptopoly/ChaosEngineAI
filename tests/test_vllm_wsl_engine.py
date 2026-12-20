@@ -540,6 +540,20 @@ def _delta(text):
     return {"choices": [{"delta": {"content": text}}]}
 
 
+class WslRequestTests(unittest.TestCase):
+    def test_a_streamed_request_asks_for_usage_and_tools_go_without_a_parser(self):
+        # B1456: streamed replies showed 0 tok/s, and tools went out under "auto", which vLLM refuses without a parser.
+        engine = _loaded_engine()
+        request = {"messages": [], "max_tokens": 10, "temperature": 0.0, "thinking_mode": None, "samplers": None,
+                   "json_schema": None}
+        payload = engine._chat_payload(stream=True, tools=[{"type": "function"}], **request)
+        self.assertEqual(payload["stream_options"], {"include_usage": True})
+        self.assertEqual(payload["tool_choice"], "none")
+        plain = engine._chat_payload(stream=False, tools=None, **request)
+        self.assertNotIn("stream_options", plain)
+        self.assertNotIn("tool_choice", plain)
+
+
 class ReasoningSplitTests(unittest.TestCase):
     def test_generate_drops_the_think_block_from_the_reply(self):
         engine = _loaded_engine()

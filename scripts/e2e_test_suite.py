@@ -727,6 +727,34 @@ def phase_0(cap: Capability) -> PhaseResult:
 
 
 # ---------------------------------------------------------------------------
+def _spec_draft_problem(ref: str, gguf_path: str, detail: dict[str, Any]) -> str | None:
+    """B0441: the drafter and draft length a GGUF load reports (``specDraft``) against the files on disk. A block
+    drafter (DFlash / DSpark) beside the model must be the one used, with a draft length of 15; the MTP head drafts
+    2 tokens on the repos that pin it (``get_mtp_draft_n``), else 2. None when they agree."""
+    from backend_service.helpers.text_gguf import (  # noqa: PLC0415
+        BLOCK_DRAFT_TYPES, model_gguf_in, resolve_pinned_drafter, resolve_spec_sidecar,
+    )
+    from backend_service.inference._mtp import get_mtp_draft_n  # noqa: PLC0415
+
+    spec = detail.get("specDraft")
+    if not isinstance(spec, dict):
+        return f"the load reports no specDraft (drafter and draft length): {spec!r}"
+    model = Path(gguf_path)
+    if model.is_dir():
+        model = model_gguf_in(model) or model
+    sidecar = resolve_pinned_drafter(ref, str(model)) or resolve_spec_sidecar(str(model))
+    if sidecar is not None and sidecar[0] in BLOCK_DRAFT_TYPES:
+        if spec.get("drafter") != Path(sidecar[1]).name or spec.get("draftN") != 15:
+            return f"expected block drafter {Path(sidecar[1]).name} with 15 drafted, got {spec}"
+    elif spec.get("type") == "draft-mtp":
+        expected = get_mtp_draft_n(ref) or 2
+        if spec.get("draftN") != expected:
+            return f"expected an MTP draft length of {expected}, got {spec}"
+        if sidecar is not None and spec.get("drafter") not in (None, Path(sidecar[1]).name):
+            return f"expected drafter {Path(sidecar[1]).name}, got {spec}"
+    return None
+
+
 # Phase 1 — Chat: MLX + GGUF + cache strategies + DFlash + MTPLX
 # ---------------------------------------------------------------------------
 
@@ -806,6 +834,8 @@ def _load_unload_prompt(ref: str, *, path: str | None = None, backend: str = "au
         "speculativeDecoding": bool(loaded.get("speculativeDecoding")),
         "treeBudget": loaded.get("treeBudget") or 0,
         "dflashDraftModel": loaded.get("dflashDraftModel"),
+        # llama.cpp: drafter type, draft length and sidecar file the server started with (B0441).
+        "specDraft": loaded.get("specDraft"),
         "visionEnabled": bool(loaded.get("visionEnabled")),
         "visionAvailable": bool(loaded.get("visionAvailable")),
         "cacheBits": loaded.get("cacheBits"),
@@ -1375,7 +1405,8 @@ def phase_1(cap: Capability) -> PhaseResult:
         low = note.lower()
         if "mtp" not in low or "active" not in low:
             return "fail", f"MTP-GGUF + spec loaded but note doesn't report MTP active: {note[:160]}", detail
-        return "pass", "", detail
+        problem = _spec_draft_problem(ref, gguf_path, detail)
+        return ("fail", problem, detail) if problem else ("pass", "", detail)
 
     # 1e3. llama.cpp speculative lane for a plain GGUF (FU-089). Net-new
     # check: with --spec on a non-MTP GGUF the engine must pick a drafter
@@ -1404,7 +1435,8 @@ def phase_1(cap: Capability) -> PhaseResult:
         low = (detail.get("runtimeNote") or "").lower()
         if "speculative decoding active" not in low:
             return "fail", f"spec requested but note reports no active lane: {low[:160]}", detail
-        return "pass", "", detail
+        problem = _spec_draft_problem(ref, gguf_path, detail)
+        return ("fail", problem, detail) if problem else ("pass", "", detail)
 
     # 1e4. Nemotron 3.5 Bolt with NVIDIA's DFlash drafter. The drafter lives in a
     # repo of its own (no ``dflash-`` file beside the model), so the engine pairs

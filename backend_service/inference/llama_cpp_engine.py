@@ -485,6 +485,24 @@ def _speculative_args(
     return [], f"{sidecar_note} {fallback}" if sidecar_note else fallback
 
 
+def _spec_draft_fields(command: list[str]) -> dict[str, Any] | None:
+    """What llama-server drafts with, read from its command line: type, draft length and drafter file (B0441)."""
+    def value(flag: str) -> str | None:
+        index = command.index(flag) if flag in command else -1
+        return str(command[index + 1]) if 0 <= index < len(command) - 1 else None
+
+    spec_type = value("--spec-type")
+    if spec_type is None:
+        return None
+    draft_n = value("--spec-draft-n-max")
+    drafter = value("--model-draft")
+    return {
+        "type": spec_type,
+        "draftN": int(draft_n) if draft_n and draft_n.isdigit() else None,
+        "drafter": Path(drafter).name if drafter else None,
+    }
+
+
 def _discrete_cuda_host() -> bool:
     try:
         from backend_service.helpers.hardware_class import host_hardware_class
@@ -1170,6 +1188,7 @@ class LlamaCppEngine(BaseInferenceEngine):
             # Drafter sidecar, baked-in MTP or ngram-mod: whatever
             # _speculative_args emitted is what the server is running.
             speculativeDecoding="--spec-type" in command,
+            specDraft=_spec_draft_fields(command),
             moeCpuLayers=self.applied_moe_cpu_layers,
             requestedMoeCpuLayers=moe_cpu_layers,
         )

@@ -121,6 +121,8 @@ def _peek_hf_model_type(
         from huggingface_hub import hf_hub_download  # type: ignore
     except ImportError:
         return None
+    from backend_service.helpers.hf_cache_paths import hub_cache_kwargs  # noqa: PLC0415
+
     env = dict(convert_env or os.environ)
     token = env.get("HF_TOKEN") or env.get("HUGGING_FACE_HUB_TOKEN")
     try:
@@ -128,10 +130,29 @@ def _peek_hf_model_type(
             repo_id=hf_path_arg,
             filename="config.json",
             token=token,
+            # A repo in a library folder the user added is read from there, not fetched into the main cache.
+            **hub_cache_kwargs(hf_path_arg, "config.json"),
         )
         return _read(Path(cfg_path))
     except Exception:
         return None
+
+
+def library_snapshot_for_repo(repo_id: str | None) -> str | None:
+    """The snapshot of ``repo_id`` in a library folder the user added (with its ``config.json``), else None.
+
+    The converter takes a repo id to mean "fetch it", which would download into the main cache a model the
+    library already lists from another folder (B1457). A repo in the main cache keeps going by id.
+    """
+    if not repo_id or "/" not in repo_id:
+        return None
+    from backend_service.helpers.hf_cache_paths import _hf_hub_cache_root, _hf_repo_cache_dir  # noqa: PLC0415
+
+    folder = _hf_repo_cache_dir(repo_id)
+    if folder.parent == _hf_hub_cache_root():
+        return None
+    resolved = _resolve_local_model_dir(str(folder))
+    return resolved if (Path(resolved) / "config.json").is_file() else None
 
 
 def _resolve_local_model_dir(path: str) -> str:

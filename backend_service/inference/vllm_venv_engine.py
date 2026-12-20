@@ -344,10 +344,4 @@ class VllmVenvEngine(VllmServerEngine):
                 "type": "json_schema",
                 "json_schema": {"name": "reply", "schema": request["json_schema"]},
             }
-        if payload.get("tools"):
-            # The template still shows the model its tools and the agent loop reads the call from the text; the
-            # default ("auto") is refused unless the server was started with a parser for this one family.
-            payload["tool_choice"] = "none"
-        if payload["stream"]:
-            payload["stream_options"] = {"include_usage": True}
         return payload

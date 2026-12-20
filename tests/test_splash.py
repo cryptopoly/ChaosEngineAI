@@ -288,3 +288,30 @@ def test_loaded_model_without_a_path_still_counts_its_weights(tmp_path):
     gguf.write_bytes(b"x" * 4096)
     info = SimpleNamespace(path=None, runtimeTarget=str(gguf))
     assert RuntimeController._model_resident_bytes(info) == 4096
+
+
+class SplashProfileTests(unittest.TestCase):
+    """B1444: a q8_0 / q4_0 KV ask with speculative decoding is kept for llama.cpp; Splash runs its own KV, so the
+    same ask on the next message must not count as a change and load Splash again."""
+
+    def _reasons(self, engine, cache_bits):
+        from backend_service.inference.base import LoadedModelInfo
+        from backend_service.state.metrics import runtime_profile_change_reasons, speculative_profile
+
+        loaded = LoadedModelInfo(
+            ref="m", name="m", backend="llama.cpp", source="library", engine=engine, cacheStrategy="native",
+            cacheBits=0, fp16Layers=0, fusedAttention=False, fitModelInMemory=True, contextTokens=8192,
+            loadedAt="now", speculativeDecoding=True,
+        )
+        strategy, bits, layers = speculative_profile(
+            speculative=True, cache_strategy="native", cache_bits=cache_bits, fp16_layers=0, backend="llama.cpp")
+        return runtime_profile_change_reasons(
+            loaded, cache_bits=bits, fp16_layers=layers, fused_attention=True, cache_strategy=strategy,
+            fit_model_in_memory=True, context_tokens=8192, speculative_decoding=True, tree_budget=0)
+
+    def test_a_kv_ask_does_not_reload_splash(self):
+        self.assertEqual(self._reasons("splash", 8), [])
+        self.assertEqual(self._reasons("splash", 4), [])
+
+    def test_llama_cpp_still_reloads_for_a_kv_change(self):
+        self.assertIn("cache bits 0 -> 8", self._reasons("llama.cpp", 8))

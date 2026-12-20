@@ -97,7 +97,11 @@ def _draft_config(draft_model: str) -> dict[str, Any] | None:
             return json.loads((local / "config.json").read_text(encoding="utf-8"))
         from huggingface_hub import hf_hub_download
 
-        return json.loads(Path(hf_hub_download(draft_model, "config.json")).read_text(encoding="utf-8"))
+        from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
+
+        # A drafter in a library folder the user added is read from there (B1457).
+        path = hf_hub_download(draft_model, "config.json", **hub_cache_kwargs(draft_model, "config.json"))
+        return json.loads(Path(path).read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001 - vLLM reports a missing drafter itself
         return None
 

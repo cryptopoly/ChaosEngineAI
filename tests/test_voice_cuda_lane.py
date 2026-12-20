@@ -334,6 +334,49 @@ class GpuWorkerTests(unittest.TestCase):
         self.assertIn("127.0.0.1", command)
         self.assertEqual(command[command.index("--port") + 1], "41234")
 
+    def test_the_orpheus_server_takes_a_per_start_key(self) -> None:
+        # B1369: without a key any local program or web page could use the Orpheus llama-server.
+        started: dict = {}
+
+        class _Proc:
+            def __init__(self, command, **kwargs):
+                started.update(command=command, env=kwargs.get("env") or {})
+
+            def poll(self):
+                return None
+
+        class _Reply:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+        sent: list = []
+
+        def _urlopen(request, timeout=None):
+            if not isinstance(request, str):
+                sent.append(request)
+                reply = mock.Mock()
+                reply.__enter__ = lambda s: s
+                reply.__exit__ = lambda s, *e: False
+                reply.read.return_value = b'{"tokens": [1]}'
+                return reply
+            return _Reply()
+
+        with mock.patch.object(wt.subprocess, "Popen", _Proc), mock.patch.object(wt.urllib.request, "urlopen", _urlopen):
+            port = wt._ensure_server("/bin/llama-server", "/m/o.gguf")
+            key = started["env"]["LLAMA_API_KEY"]
+            self.assertTrue(key)
+            self.assertNotIn(key, started["command"])
+            wt._post(port, "/tokenize", {"content": "x"})
+        try:
+            self.assertEqual(sent[0].get_header("Authorization"), f"Bearer {key}")
+        finally:
+            wt._server.update({"gguf": None, "process": None, "port": None, "key": None})
+
     def test_chatterbox_and_voxcpm_arguments(self) -> None:
         model = mock.Mock(sr=24_000)
         model.generate.return_value = [0.0, 0.1]

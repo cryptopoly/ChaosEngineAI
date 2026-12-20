@@ -48,6 +48,7 @@ from typing import Any
 
 from backend_service.inference._constants import (
     DEFAULT_LLAMA_TIMEOUT_SECONDS,
+    STREAM_READ_TIMEOUT_SECONDS,
     WORKSPACE_ROOT,
 )
 from backend_service.inference._tensorfold_wire import _TOOL_CALL_BLOCK, _structured_calls
@@ -81,7 +82,7 @@ from backend_service.reasoning_split import (
 
 
 # How long a streaming reply may go without a byte from llama-server (prompt processing included).
-_STREAM_READ_TIMEOUT_SECONDS = 1800.0
+_STREAM_READ_TIMEOUT_SECONDS = STREAM_READ_TIMEOUT_SECONDS
 _STREAM_TIMEOUT_MESSAGE = (
     "llama.cpp sent nothing for 30 minutes, so the reply was stopped. A very long prompt on a slow GPU or "
     "the CPU can take that long to read; try a shorter prompt or a smaller context."

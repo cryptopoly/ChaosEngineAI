@@ -38,8 +38,12 @@ async function main() {
   const platforms = {};
   const missing = [];
 
-  const macAsset = byName.get("ChaosEngineAI_aarch64.app.tar.gz");
-  const macSigAsset = byName.get("ChaosEngineAI_aarch64.app.tar.gz.sig");
+  // tauri-action 1.x puts the version in the macOS updater archive's name;
+  // releases built with 0.6 have the name without it.
+  const macAssetName = [`ChaosEngineAI_${version}_aarch64.app.tar.gz`, "ChaosEngineAI_aarch64.app.tar.gz"]
+    .find((name) => byName.has(name) && byName.has(`${name}.sig`));
+  const macAsset = macAssetName && byName.get(macAssetName);
+  const macSigAsset = macAssetName && byName.get(`${macAssetName}.sig`);
   if (macAsset && macSigAsset) {
     const signature = await downloadAssetText(macSigAsset.id);
     const url = `${downloadBase}/${encodeURIComponent(macAsset.name)}`;

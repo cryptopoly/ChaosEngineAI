@@ -51,6 +51,12 @@ function writeStoredTheme(choice: ThemeChoice) {
   }
 }
 
+let current: ThemeChoice = readStoredTheme();
+/** The theme on the page now (System resolved): what index.html set before the first paint. */
+let shown: ResolvedTheme =
+  typeof document !== "undefined" && document.documentElement.dataset.theme === "light" ? "light" : "dark";
+const listeners = new Set<() => void>();
+
 type SetWindowTheme = (choice: ThemeChoice, resolved: ResolvedTheme) => Promise<void>;
 
 /** The desktop window's title bar and the colour behind the page follow the theme. */
@@ -73,13 +79,15 @@ export function applyTheme(
 ): ResolvedTheme {
   const resolved = resolveTheme(choice, systemPrefersLight);
   root.dataset.theme = resolved;
+  if (root === document.documentElement && resolved !== shown) {
+    shown = resolved;
+    listeners.forEach((listener) => listener());
+  }
   // An older shell without the window permissions refuses; the page is themed all the same.
   if (native) void setWindowTheme(choice, resolved).catch(() => {});
   return resolved;
 }
 
-let current: ThemeChoice = readStoredTheme();
-const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
@@ -104,6 +112,11 @@ export function chooseTheme(choice: ThemeChoice): void {
 export function useThemeChoice(): [ThemeChoice, (choice: ThemeChoice) => void] {
   const choice = useSyncExternalStore(subscribe, () => current, () => DEFAULT_THEME);
   return [choice, chooseTheme];
+}
+
+/** The theme on the page now, for the few components that pick a palette in code (the code block's syntax colours). */
+export function useResolvedTheme(): ResolvedTheme {
+  return useSyncExternalStore(subscribe, () => shown, () => "dark");
 }
 
 /**
@@ -133,4 +146,5 @@ export function useThemeSync(saved: ThemeChoice | undefined): void {
 /** Test seam: forget the choice held in memory and read localStorage again. */
 export function resetThemeForTests(): void {
   current = readStoredTheme();
+  shown = document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }

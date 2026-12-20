@@ -70,7 +70,7 @@ export function LlamaCudaPanel({ backendOnline }: { backendOnline: boolean }) {
         <p className="muted-text" style={{ margin: "6px 0 0", fontSize: "0.82rem" }}>{job.message}</p>
       ) : null}
       {error || job?.error ? (
-        <p className="muted-text" style={{ color: "rgb(252, 165, 165)", margin: "6px 0 0", fontSize: "0.82rem" }}>
+        <p className="muted-text" style={{ color: "var(--red-2)", margin: "6px 0 0", fontSize: "0.82rem" }}>
           {error || job?.error}
         </p>
       ) : null}

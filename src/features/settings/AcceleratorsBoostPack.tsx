@@ -154,7 +154,7 @@ export function AcceleratorsBoostPack({ backendOnline, hostSystem }: Accelerator
       {capError ? (
         <p
           className="muted-text"
-          style={{ color: "rgb(252, 165, 165)", margin: "8px 0 0", fontSize: "0.82rem" }}
+          style={{ color: "var(--red-2)", margin: "8px 0 0", fontSize: "0.82rem" }}
         >
           {t("acceleratorsBoostPack.capError", { error: capError, defaultValue: "Could not read accelerator capabilities: {error}" })}
         </p>
@@ -168,7 +168,7 @@ export function AcceleratorsBoostPack({ backendOnline, hostSystem }: Accelerator
 
       <table className="accelerators-boost-pack-table" style={{ width: "100%", marginTop: 10, borderCollapse: "collapse" }}>
         <thead>
-          <tr style={{ borderBottom: "1px solid rgba(255, 255, 255, 0.06)", fontSize: "0.76rem", color: "var(--muted)" }}>
+          <tr style={{ borderBottom: "1px solid rgba(var(--tint-rgb), 0.06)", fontSize: "0.76rem", color: "var(--muted)" }}>
             <th style={{ padding: "6px 10px", textAlign: "left", fontWeight: 500 }}>{t("acceleratorsBoostPack.columns.accelerator", { defaultValue: "Accelerator" })}</th>
             <th style={{ padding: "6px 10px", textAlign: "left", fontWeight: 500 }}>{t("acceleratorsBoostPack.columns.size", { defaultValue: "Size" })}</th>
             <th style={{ padding: "6px 10px", textAlign: "left", fontWeight: 500 }}>{t("acceleratorsBoostPack.columns.platform", { defaultValue: "Platform" })}</th>

@@ -403,7 +403,7 @@ export function ChatComposer({
               className="secondary-button"
               type="button"
               onClick={onCancelGeneration}
-              style={{ background: "#7f1d1d", borderColor: "#dc2626", color: "#fca5a5" }}
+              style={{ background: "var(--stop-bg)", borderColor: "#dc2626", color: "var(--red-2)" }}
             >
               {t("composer.stop", { defaultValue: "Stop" })}
             </button>

@@ -8,7 +8,7 @@ export { useSettings } from "./useSettings";
 export { useServerLog } from "./useServerLog";
 export { useSidebarPrefs } from "./useSidebarPrefs";
 export { UI_SCALES, useUiScale, type UiScale } from "./useUiScale";
-export { THEME_CHOICES, useThemeChoice, useThemeSync, type ThemeChoice } from "./useTheme";
+export { THEME_CHOICES, useResolvedTheme, useThemeChoice, useThemeSync, type ThemeChoice } from "./useTheme";
 export { useGpuStatus } from "./useGpuStatus";
 export { useCudaTorchInstall } from "./useCudaTorchInstall";
 export { useFileActions } from "./useFileActions";

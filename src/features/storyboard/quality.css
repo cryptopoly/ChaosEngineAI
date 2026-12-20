@@ -4,7 +4,7 @@
   padding: 1px 7px;
   border-radius: 999px;
   background: var(--warning);
-  color: #1d1505;
+  color: var(--on-warning);
   font-size: 0.72rem;
   font-weight: 600;
   line-height: 1.4;

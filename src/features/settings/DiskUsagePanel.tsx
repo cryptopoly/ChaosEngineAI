@@ -76,7 +76,7 @@ function StorageTopSection({ backendOnline }: { backendOnline: boolean }) {
             ? t("diskUsage.rescan", { defaultValue: "Rescan" })
             : t("diskUsage.scan", { defaultValue: "Scan disk usage" })}
       </button>
-      {err ? <p className="muted-text" style={{ color: "#f87171", marginTop: 8 }}>{err}</p> : null}
+      {err ? <p className="muted-text" style={{ color: "var(--red-1)", marginTop: 8 }}>{err}</p> : null}
       {data ? (
         <div style={{ marginTop: 12 }}>
           <p className="muted-text">
@@ -230,7 +230,7 @@ function StorageRow({
       {open && loading ? (
         <div className="storage-top-row muted-text">{t("diskUsage.reading", { defaultValue: "Reading…" })}</div>
       ) : null}
-      {open && err ? <div className="storage-top-row" style={{ color: "#f87171" }}>{err}</div> : null}
+      {open && err ? <div className="storage-top-row" style={{ color: "var(--red-1)" }}>{err}</div> : null}
       {open && children?.map((child) => (
         <StorageRow key={child.path} entry={child} depth={depth + 1} onDeleted={onDeleted} />
       ))}

@@ -269,7 +269,7 @@ export function ModelStoragePanel({
       ) : null}
 
       {error ? (
-        <p className="muted-text" style={{ color: "rgb(252, 165, 165)" }}>{error}</p>
+        <p className="muted-text" style={{ color: "var(--red-2)" }}>{error}</p>
       ) : null}
 
       {snapshot ? (
@@ -332,7 +332,7 @@ export function ModelStoragePanel({
           </div>
 
           {savedMessage ? (
-            <p className="help-text" style={{ color: "rgb(134, 239, 172)" }}>{savedMessage}</p>
+            <p className="help-text" style={{ color: "var(--green-1)" }}>{savedMessage}</p>
           ) : null}
           {restartRequired ? (
             <div className="button-row" style={{ marginTop: 4 }}>
@@ -456,7 +456,7 @@ export function ModelStoragePanel({
                 </div>
               ) : null}
               {moveError && moveJob.error ? (
-                <p className="mono-text" style={{ color: "rgb(252, 165, 165)", fontSize: 12 }}>
+                <p className="mono-text" style={{ color: "var(--red-2)", fontSize: 12 }}>
                   {moveJob.error}
                 </p>
               ) : null}

@@ -129,7 +129,7 @@ export function DiagnosticsPanel({ backendOnline, hostSystem, cacheLabel, onRest
       />
 
       {error ? (
-        <p className="muted-text" style={{ color: "rgb(252, 165, 165)" }}>
+        <p className="muted-text" style={{ color: "var(--red-2)" }}>
           {t("panel.fetchError", { defaultValue: "Could not fetch diagnostics: {error}", error })}
         </p>
       ) : null}

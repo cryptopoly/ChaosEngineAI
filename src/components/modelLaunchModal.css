@@ -69,7 +69,7 @@
 
 .llama-cuda-notice-error {
   flex-basis: 100%;
-  color: rgb(252, 165, 165);
+  color: var(--red-2);
 }
 
 /* Compare's pick dialogs: one line on what loading will do, where a load dialog shows the busy-machine advice. */

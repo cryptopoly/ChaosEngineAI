@@ -4,6 +4,7 @@
  * Face columns, and its detail gains the size picker of that repository.
  */
 
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { useHubStatsItems } from "../../hooks/useHubStatsItems";
 import type { TFunction } from "i18next";
@@ -112,7 +113,7 @@ function CapabilityBadges({ capabilities, max, t }: { capabilities: string[]; ma
             key={capability}
             className="capability-icon"
             title={t(`onlineModels.capability.title.${capability}`, { defaultValue: meta?.title ?? capability })}
-            style={meta ? { borderColor: `${meta.color}40`, color: meta.color } : undefined}
+            style={meta ? ({ borderColor: `${meta.color}40`, color: meta.color, "--cap-color": meta.color } as CSSProperties) : undefined}
           >
             {t(`onlineModels.capability.short.${capability}`, { defaultValue: meta?.shortLabel ?? capability })}
           </span>

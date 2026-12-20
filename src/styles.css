@@ -83,7 +83,25 @@
   --mosaic-b: rgba(34, 42, 58, 0.82);
   --memory-used: #5b6672;
   --on-accent: #0f1215;
-  --on-accent-alt: #0f1317;
+  --on-accent-2: #0f1317;
+  --on-accent-3: #0b1017;
+  --on-warning: #1d1505;
+  /* Dark text on a pale colour fill (a fill mixed with the panel colour): dark in both themes. */
+  --ink: #0f1215;
+  --ink-soft: #c8d0da;
+  --ink-dim: #7a8594;
+  --ink-faint: #5a6574;
+  --card-alt: #1a1f26;
+  --chip-bg: #2a3442;
+  --info-bg: #1e3a5f;
+  --stop-bg: #7f1d1d;
+  --track-2: #0f1215;
+  /* Benchmark scatter series. */
+  --chart-blue: #8fb4ff;
+  --chart-red: #f87171;
+  --chart-orange: #fb923c;
+  --chart-yellow: #facc15;
+  --chart-green: #8fcf9f;
   /* Text and marks drawn over a picture, a clip or a dark scrim: light in both themes. */
   --on-media: #f4f6f8;
   --convert: #6dd28a;
@@ -168,7 +186,23 @@
   --mosaic-b: rgba(208, 217, 231, 0.82);
   --memory-used: #8792a0;
   --on-accent: #ffffff;
-  --on-accent-alt: #ffffff;
+  --on-accent-2: #ffffff;
+  --on-accent-3: #ffffff;
+  --on-warning: #ffffff;
+  --ink: #151b23;
+  --ink-soft: #394451;
+  --ink-dim: #5c6773;
+  --ink-faint: #66717e;
+  --card-alt: #f3f5f8;
+  --chip-bg: #e2e8f1;
+  --info-bg: #dbe7fb;
+  --stop-bg: #fbe3e3;
+  --track-2: #dfe4ea;
+  --chart-blue: #2460c8;
+  --chart-red: #cf3a3a;
+  --chart-orange: #d2660e;
+  --chart-yellow: #a37b00;
+  --chart-green: #1f8f4a;
   --convert: #1a7a3c;
   --terminal-text: #151b23;
   --code-comment: #5c6876;
@@ -7555,7 +7589,7 @@ input[type="checkbox"]:disabled {
 }
 .prompt-enhance-button:hover:not(:disabled) {
   background: var(--accent);
-  color: var(--on-accent-alt);
+  color: var(--on-accent-2);
 }
 .prompt-enhance-button:disabled {
   opacity: 0.4;
@@ -16362,7 +16396,7 @@ select.music-library__select {
 }
 .rough-cut__chip--draft {
   background: var(--warning);
-  color: #1d1505;
+  color: var(--on-warning);
   font-weight: 600;
 }
 .rough-cut__hold {
@@ -17099,4 +17133,61 @@ select.music-library__select {
 .tensorfold-families__note {
   display: block;
   color: var(--muted);
+}
+
+/* ── Light theme: the few rules a variable cannot carry (D0269) ───────────────────────── */
+
+/* Text and controls drawn over a picture, a clip or a black stage keep the dark theme's colours. */
+:root[data-theme="light"] :is(
+  .rough-cut__loading,
+  .editor-strip__thumb,
+  .editor-strip__length,
+  .flow-tile__label,
+  .gallery-card__play
+) {
+  --text: #f4f6f8;
+  --muted: #9ea8b4;
+  --muted-strong: #ccd4dd;
+  color: var(--text);
+}
+
+/* Menus and wells that were a dark slate. */
+:root[data-theme="light"] .html-challenge-history-menu {
+  background: var(--panel);
+}
+:root[data-theme="light"] :is(.html-challenge-layout-toggle, .video-gallery-autoplay-toggle) {
+  background: rgba(var(--tint-rgb), 0.04);
+}
+:root[data-theme="light"] :is(.html-challenge-empty-result, .html-challenge-stream) {
+  background: var(--well);
+}
+:root[data-theme="light"] .html-challenge-deleted {
+  background: rgba(var(--danger-rgb), 0.06);
+}
+:root[data-theme="light"] .locale-banner {
+  background: var(--panel-alt);
+  border-bottom-color: var(--border);
+  color: var(--text);
+}
+:root[data-theme="light"] .panic-banner__cancel {
+  background: rgba(var(--danger-rgb), 0.12);
+}
+:root[data-theme="light"] .panic-banner__cancel:hover {
+  background: rgba(var(--danger-rgb), 0.2);
+}
+
+/* Faint text that was white at a low alpha. */
+:root[data-theme="light"] .reasoning-panel__preview {
+  color: var(--muted);
+}
+
+/* Per-kind progress accents and series colours given as dark-theme literals. */
+:root[data-theme="light"] :is(.live-progress--image, .live-progress--benchmark, .live-progress--convert) {
+  --accent: #2460c8;
+}
+:root[data-theme="light"] .capability-icon {
+  color: color-mix(in srgb, var(--cap-color, currentColor) 48%, #10151c) !important;
+}
+:root[data-theme="light"] .models-chip.is-active {
+  color: color-mix(in srgb, var(--chip-color, var(--accent-strong)) 48%, #10151c);
 }

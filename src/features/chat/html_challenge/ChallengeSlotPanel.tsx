@@ -253,7 +253,7 @@ export function ChallengeSlotPanel({
           streaming={!state.reasoningDone}
         />
         {state.error ? (
-          <p style={{ color: "#f87171" }}>{state.error}</p>
+          <p style={{ color: "var(--red-1)" }}>{state.error}</p>
         ) : state.deleted ? (
           <div className="html-challenge-deleted">
             <strong>{t("htmlChallenge.slotPanel.fileDeleted", { defaultValue: "File deleted" })}</strong>

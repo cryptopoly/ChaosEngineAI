@@ -130,9 +130,9 @@ export function ChatComposerSettings({
                     : t("tools.enableTooltip", { defaultValue: "Enable agent tools" })
                 }
                 style={{
-                  background: enableTools ? "#1e3a5f" : undefined,
+                  background: enableTools ? "var(--info-bg)" : undefined,
                   borderColor: enableTools ? "#3b82f6" : undefined,
-                  color: enableTools ? "#8fb4ff" : undefined,
+                  color: enableTools ? "var(--accent)" : undefined,
                   fontSize: 12,
                   padding: "4px 10px",
                 }}

@@ -141,7 +141,7 @@
 .board-card.is-dragging {
   cursor: grabbing;
   transition: none;
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.45);
+  box-shadow: 0 10px 24px rgb(0 0 0 / calc(0.45 * var(--shadow-k)));
   z-index: 2;
 }
 .board-card.is-selected {

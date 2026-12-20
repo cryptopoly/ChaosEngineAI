@@ -78,10 +78,11 @@ test("new project: every resolution and frame rate is offered, and the dialog fi
   await expect(dialog.getByText(/Install a video model to see whether each size fits/)).toBeVisible();
   // Start from: the kind of project only. No choice writes shots; the shot list is picked on Overview (polish review M6).
   const start = dialog.getByRole("radiogroup", { name: "Start from" });
-  for (const name of ["Blank", "Music video", "Edit my own files", "Sample film"]) {
+  for (const name of ["Blank", "Music video", "Edit my own files"]) {
     await expect(start.getByRole("radio", { name: new RegExp(`^${name}`) })).toBeVisible();
   }
-  for (const name of ["Vertical social", "Short story", "Scene"]) await expect(start.getByRole("radio", { name: new RegExp(`^${name}`) })).toHaveCount(0);
+  // D0267: the sample film is hidden until there is a top-notch one.
+  for (const name of ["Sample film", "Vertical social", "Short story", "Scene"]) await expect(start.getByRole("radio", { name: new RegExp(`^${name}`) })).toHaveCount(0);
   await expect(dialog.getByText(/pick the shot list: Trailer, Dialogue scene, Music video, or free\./)).toBeVisible();
 
   // Aspect ratio changes the pixel sizes shown.

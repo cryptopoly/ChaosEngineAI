@@ -19,7 +19,7 @@ import { newProjectDefaults, type VideoFitSource } from "./formatLogic";
 import { downloadProjectBundle, formatBundleBytes } from "./projectFiles";
 import { markMusicVideo, type ProjectTabId } from "./projectRoute";
 import { LIST_SORTS, filterAndSort, groupVariants, isBundleName, readListSort, writeListSort, type ListSort } from "./projectShellLogic";
-import { templateById } from "./projectTemplates";
+import { SHOW_SAMPLE_PROJECT, templateById } from "./projectTemplates";
 import { useStoryboardProjects, type ProjectCardData } from "./useStoryboardProjects";
 
 export interface ProjectListTabProps {
@@ -332,7 +332,7 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
               <p className="muted-text">{t("projectList.dropHint", { defaultValue: "Or drop a .chaosfilm file here." })}</p>
             </div>
           ) : null}
-          {backendOnline && !loading && cards.length === 0 && !error ? (
+          {SHOW_SAMPLE_PROJECT && backendOnline && !loading && cards.length === 0 && !error ? (
             <SampleProjectCard onOpened={(id) => onOpenProject(id)} />
           ) : null}
           {cards.length > 0 && shown.length === 0 ? (

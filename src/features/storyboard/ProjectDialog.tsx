@@ -14,7 +14,7 @@ import { FilmModelAdvice } from "./FilmModelAdvice";
 import { audioChoices, useAudioModels } from "./flow/overview/audioModels";
 import type { ChatModelChoice } from "./PlanModelBar";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
-import { PROJECT_TEMPLATES, templateById, type ProjectTemplate } from "./projectTemplates";
+import { OFFERED_TEMPLATES, templateById, type ProjectTemplate } from "./projectTemplates";
 
 export interface ProjectDialogResult {
   name: string;
@@ -143,7 +143,7 @@ export function ProjectDialog({
               <div className="control-stack">
                 <span className="eyebrow">{t("templates.startFrom", { defaultValue: "Start from" })}</span>
                 <div className="preset-row" role="radiogroup" aria-label={t("templates.startFrom", { defaultValue: "Start from" })}>
-                  {PROJECT_TEMPLATES.map((item) => (
+                  {OFFERED_TEMPLATES.map((item) => (
                     <button
                       key={item.id}
                       type="button"

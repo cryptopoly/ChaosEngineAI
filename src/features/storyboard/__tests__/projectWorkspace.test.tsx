@@ -29,7 +29,7 @@ import { navItems, selectedNavItem } from "../guide/navLogic";
 import { ProjectSettingsPopover } from "../ProjectSettingsPopover";
 import { leaveMissingProject, shellState } from "../ProjectShell";
 import { ProjectShellHeader } from "../ProjectShellHeader";
-import { PROJECT_TEMPLATES, templateById } from "../projectTemplates";
+import { OFFERED_TEMPLATES, PROJECT_TEMPLATES, templateById } from "../projectTemplates";
 import { canPlaySample, groupVoices, voiceLabel } from "../voicePickerLogic";
 
 function memoryStorage(): Storage {
@@ -273,6 +273,10 @@ describe("new project templates", () => {
     expect(PROJECT_TEMPLATES.map((template) => template.id)).toEqual(["blank", "musicVideo", "editor", "sample"]);
     for (const template of PROJECT_TEMPLATES.filter((item) => !item.sample)) expect(template.shots).toEqual([]);
     expect(templateById("missing").id).toBe("blank");
+  });
+
+  it("hides the sample film for now (D0267)", () => {
+    expect(OFFERED_TEMPLATES.map((template) => template.id)).toEqual(["blank", "musicVideo", "editor"]);
   });
 });
 

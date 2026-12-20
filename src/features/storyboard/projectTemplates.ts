@@ -32,6 +32,9 @@ export interface ProjectTemplate {
   editor?: boolean;
 }
 
+/** D0267: the sample film is hidden until there is a top-notch one to show; its files stay for the tests. */
+export const SHOW_SAMPLE_PROJECT = false;
+
 export const PROJECT_TEMPLATES: ProjectTemplate[] = [
   { id: "blank", label: "Blank", aspect: "16:9", resolution: "720p", fps: 24, shots: [] },
   { id: "musicVideo", label: "Music video", aspect: "16:9", resolution: "720p", fps: 24, shots: [], musicVideo: true },
@@ -55,3 +58,6 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
 export function templateById(id: string): ProjectTemplate {
   return PROJECT_TEMPLATES.find((template) => template.id === id) ?? PROJECT_TEMPLATES[0];
 }
+
+/** The choices the New project dialog offers. */
+export const OFFERED_TEMPLATES = PROJECT_TEMPLATES.filter((template) => SHOW_SAMPLE_PROJECT || !template.sample);

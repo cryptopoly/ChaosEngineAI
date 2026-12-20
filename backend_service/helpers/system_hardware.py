@@ -51,23 +51,32 @@ def _resolve_app_version() -> str:
         return "0.0.0"
 
 
+# The chip and model of this Mac, read once: ``system_profiler`` takes a noticeable fraction of a second
+# and the workspace snapshot is built on every poll (every 5 s while the window is open).
+_APPLE_HARDWARE_PARTS: list[str] | None = None
+
+
 def _apple_hardware_summary(total_memory_gb: float) -> str | None:
+    global _APPLE_HARDWARE_PARTS
     if platform.system() != "Darwin":
         return None
-    payload = _safe_run(["system_profiler", "SPHardwareDataType", "-json"], timeout=2.5)
-    if not payload:
-        return None
-    try:
-        hardware = json.loads(payload)["SPHardwareDataType"][0]
-    except Exception:
-        return None
+    if _APPLE_HARDWARE_PARTS is None:
+        payload = _safe_run(["system_profiler", "SPHardwareDataType", "-json"], timeout=2.5)
+        if not payload:
+            return None
+        try:
+            hardware = json.loads(payload)["SPHardwareDataType"][0]
+        except Exception:
+            return None
 
-    chip = hardware.get("chip_type") or hardware.get("cpu_type")
-    model = hardware.get("machine_model") or hardware.get("machine_name")
-    parts = [part for part in [chip, model] if part]
-    if not parts:
-        return None
-    return f"{' / '.join(parts)} / {total_memory_gb:.0f} GB unified memory"
+        chip = hardware.get("chip_type") or hardware.get("cpu_type")
+        model = hardware.get("machine_model") or hardware.get("machine_name")
+        parts = [part for part in [chip, model] if part]
+        if not parts:
+            return None
+        # Kept only once it was read: a timed-out or failed read is tried again on the next snapshot.
+        _APPLE_HARDWARE_PARTS = parts
+    return f"{' / '.join(_APPLE_HARDWARE_PARTS)} / {total_memory_gb:.0f} GB unified memory"
 
 
 def _generic_hardware_summary(total_memory_gb: float) -> str:

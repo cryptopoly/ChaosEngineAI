@@ -59,4 +59,10 @@ describe("downloadRate", () => {
     expect(downloadRate([{ atMs: 0, downloadedGb: 1 }, { atMs: 5000, downloadedGb: 1.5 }], null)?.secondsLeft).toBeNull();
     expect(downloadRate([{ atMs: 0, downloadedGb: 1 }, { atMs: 5000, downloadedGb: 1 }], 10)).toBeNull();
   });
+
+  it("slows while the size stops changing and shows nothing once the last change is over 20 s old", () => {
+    const samples = [{ atMs: 0, downloadedGb: 1 }, { atMs: 10_000, downloadedGb: 2 }];
+    expect(downloadRate(samples, 11, 20_000)?.mbPerSecond).toBeCloseTo(51.2);
+    expect(downloadRate(samples, 11, 35_000)).toBeNull();
+  });
 });

@@ -96,18 +96,21 @@ export interface DownloadSample {
 }
 
 /**
- * Speed (MB/s) and seconds left from recent size readings: the change over the last 20 s, once at least 3 s of
- * readings are in. Null while too little is known, or when nothing moved (paused, stalled).
+ * Speed (MB/s) and seconds left from recent size readings: the change over the 20 s before `nowMs`, once at least
+ * 3 s of readings are in. Null while too little is known, or when nothing moved in the last 20 s (paused, stalled).
  */
 export function downloadRate(
   samples: DownloadSample[],
   totalGb: number | null,
+  nowMs?: number,
 ): { mbPerSecond: number; secondsLeft: number | null } | null {
   if (samples.length < 2) return null;
   const last = samples[samples.length - 1];
-  const window = samples.filter((sample) => last.atMs - sample.atMs <= 20_000);
+  const now = Math.max(nowMs ?? last.atMs, last.atMs);
+  if (now - last.atMs > 20_000) return null;
+  const window = samples.filter((sample) => now - sample.atMs <= 20_000);
   const first = window[0];
-  const seconds = (last.atMs - first.atMs) / 1000;
+  const seconds = (now - first.atMs) / 1000;
   const gb = last.downloadedGb - first.downloadedGb;
   if (seconds < 3 || gb <= 0) return null;
   const gbPerSecond = gb / seconds;

@@ -22,10 +22,10 @@ export function ModelDownloadProgress({ status }: { status: ResolvedModelStatus 
   const samples = useRef<DownloadSample[]>([]);
   const downloadedGb = status.download?.downloadedGb ?? 0;
   const lastSample = samples.current[samples.current.length - 1];
+  const atMs = Date.now();
   if (status.state !== "downloading") {
     samples.current = [];
   } else if (!lastSample || lastSample.downloadedGb !== downloadedGb) {
-    const atMs = Date.now();
     samples.current = [...samples.current.filter((sample) => atMs - sample.atMs <= 30_000), { atMs, downloadedGb }];
   }
   if (status.state !== "downloading" && status.state !== "paused") return null;
@@ -34,7 +34,7 @@ export function ModelDownloadProgress({ status }: { status: ResolvedModelStatus 
   const percent = downloadProgressPercent(download);
   const label = downloadProgressLabel(download ?? (paused ? { repo: "", state: "cancelled", progress: 0, downloadedGb: 0, totalGb: null, error: null } : null));
   const size = downloadSizeTooltip(download);
-  const rate = paused ? null : downloadRate(samples.current, knownDownloadTotalGb(download));
+  const rate = paused ? null : downloadRate(samples.current, knownDownloadTotalGb(download), atMs);
   const rateLine = rate
     ? rate.secondsLeft !== null
       ? t("download.speedLeft", {

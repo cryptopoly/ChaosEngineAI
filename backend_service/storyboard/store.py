@@ -571,10 +571,22 @@ class ProjectStore:
         entry = {"revision": project.revision, "op": op, "at": time.time(), "reversible": reversible, "before": old, "after": new,
                  **(extra or {})}
         atomic_write(history / f"{project.revision:08d}.json", json.dumps(entry, ensure_ascii=False).encode("utf-8"))
-        atomic_write(folder / PROJECT_FILE, _encode(project))
+        encoded = _encode(project)
+        atomic_write(folder / PROJECT_FILE, encoded)
         if project.revision % 50 == 0:
             self._prune_history(project, history)
+            self._free_takes(project, folder, encoded)
         return project
+
+    @staticmethod
+    def _free_takes(project: Project, folder: Path, encoded: bytes) -> None:
+        """B1510: free the files of discarded takes no Undo can reach any more (``take_files``); never fails a commit."""
+        from backend_service.storyboard.take_files import free_unreachable
+
+        try:
+            free_unreachable(project, folder, encoded.decode("utf-8"))
+        except Exception:  # noqa: BLE001 - freeing space is a tidy-up: the change itself is already saved
+            pass
 
     @staticmethod
     def _prune_history(project: Project, history: Path) -> None:

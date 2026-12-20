@@ -311,6 +311,18 @@ class ClipSpeech(_Model):
     tries: int = Field(1, ge=1, le=3)
 
 
+class ClipLook(_Model):
+    """What a chat model that sees pictures made of a finished clip (D0234, B1476, ``look_check``): eight frames of it
+    against the shot's words. ``ok`` false: it looks spoiled, ``fault`` says how in a few words. Advice only: a label on
+    the shot, and in the lead's Keep going run one remake by the app (``keep_going.look_remake``); never a deletion."""
+
+    ok: bool
+    score: int | None = Field(None, ge=0, le=10)
+    fault: Annotated[str, Field(max_length=300)] = ""
+    model: Annotated[str, Field(max_length=200)] = ""
+    frames: int = Field(0, ge=0, le=16)
+
+
 class Take(_Model):
     id: Id
     still: RelPath | None = None
@@ -324,6 +336,7 @@ class Take(_Model):
     renderPass: Literal["draft", "final"] = "final"  # a quick draft or a full take; takes saved before S6 are final
     sound: TakeSound | None = None  # the clip's own sound, measured (B1491); None: not measured yet
     speech: ClipSpeech | None = None  # the lines the clip says itself (D0260); None: none
+    look: ClipLook | None = None  # the picture check of its clip (D0234); None: not checked (no model that sees)
 
 
 class SpokenLine(_Model):

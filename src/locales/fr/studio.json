@@ -2255,7 +2255,7 @@
       "removeColour": "Retirer la couleur {colour}",
       "use": {
         "auto": "Automatique",
-        "autoBody": "En images de référence lorsque le modèle d'image fixe les accepte, sinon en mots dans la consigne.",
+        "autoBody": null,
         "off": "Désactivé",
         "offBody": "Garder le style ici mais ne pas toucher aux plans.",
         "words": "Toujours en mots",
@@ -4477,6 +4477,11 @@
       "silent": "Aucune parole n'a été entendue dans ce clip : il ne dit peut-être pas {n, plural, one {sa réplique} other {ses répliques}}.",
       "voice": "La faire lire par une voix",
       "remake": "Refaire le clip"
+    },
+    "clipLook": {
+      "fault": null,
+      "noReason": null,
+      "remake": null
     }
   },
   "colourFinish": {

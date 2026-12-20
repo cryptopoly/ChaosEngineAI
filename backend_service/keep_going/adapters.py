@@ -52,11 +52,14 @@ class StoryboardAdapter:
     name = "storyboard"
 
     def __init__(self, reader: Callable[[str | None], FilmState | None] | None = None,
-                 can_write: Callable[[], bool] | None = None, store: Any = None, shot_list: bool = False) -> None:
+                 can_write: Callable[[], bool] | None = None, store: Any = None, shot_list: bool = False,
+                 look_remake: bool = False) -> None:
         self.reader = reader
         # The shot list step (B1492, D0247): the template's shots for a film with none, then the checks once before
         # any picture, as "Do the rest for me" does. On for the app's own runs (``adapter_for`` with the app state).
         self.shot_list = shot_list
+        # D0234: a clip the picture check found wrong is remade once by the app (``look_remake``). Same runs.
+        self.look_remake = look_remake
         self.can_write = can_write
         self._store = store
 
@@ -78,6 +81,27 @@ class StoryboardAdapter:
             return None
         return before_pictures(self.store, project, self.can_write)
 
+    def _look_step(self, project_id: str | None) -> Callable[[Any], Any] | None:
+        if not self.look_remake or not project_id:
+            return None
+        from backend_service.keep_going import look_remake
+
+        try:
+            return look_remake.step(self.store, self.store().load(project_id))
+        except Exception:  # noqa: BLE001 - no remake step: the run goes on as before
+            return None
+
+    def busy(self, project_id: str | None) -> bool:
+        """A clip remake the app started for the picture check is still running (D0234): the next nudge waits."""
+        if not self.look_remake or not project_id:
+            return False
+        from backend_service.keep_going import look_remake
+
+        try:
+            return look_remake.busy(self.store().load(project_id))
+        except Exception:  # noqa: BLE001 - an unreadable project is not busy; the read says what is wrong
+            return False
+
     def read(self, *, goal: str, project_id: str | None, outcome: TurnOutcome | None, last_reply: str,
              jobs: list[Any] | None = None, since: float = 0.0) -> View:
         film = (self.reader or read_film_state)(project_id)
@@ -89,7 +113,7 @@ class StoryboardAdapter:
                         next_step="Create the storyboard project with storyboard_project create, then add the "
                                   "shots from the brief.",
                         complete=done, project_id=project_id)
-        step = self._shot_list_step(film.project_id)
+        step = self._shot_list_step(film.project_id) or self._look_step(film.project_id)
         if step is not None:
             return View(signature=film.snapshot(), project_id=film.project_id, act=step, extra={"film": film})
         # What the chat made since the run started: audio it made must be in the film, and a file the project
@@ -158,11 +182,11 @@ ADAPTERS: dict[str, Callable[[], Any]] = {"storyboard": StoryboardAdapter, "gene
 
 def adapter_for(name: str | None, state: Any = None) -> Any:
     """The adapter for a run; the app's state lets "Do the rest" see whether a chat model can write a cast, and the
-    lead's own run take the shot list step (B1492)."""
+    lead's own run take the shot list step (B1492) and the one remake after the picture check (D0234)."""
     if name == "rest":
         return _rest(state)
     if name in (None, "storyboard") and state is not None:
         from backend_service.keep_going.rest import chat_loaded
 
-        return StoryboardAdapter(can_write=chat_loaded(state), shot_list=True)
+        return StoryboardAdapter(can_write=chat_loaded(state), shot_list=True, look_remake=True)
     return ADAPTERS.get(name or "storyboard", StoryboardAdapter)()

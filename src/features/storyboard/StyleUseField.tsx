@@ -16,7 +16,7 @@ export function StyleUseField({ story, project }: { story: UseStoryboardResult; 
   const labels: Record<StoryboardStyleUse, { title: string; body: string }> = {
     auto: {
       title: t("board.style.use.auto", { defaultValue: "Automatic" }),
-      body: t("board.style.use.autoBody", { defaultValue: "As reference pictures when the still model takes them, otherwise as words in the prompt." }),
+      body: t("board.style.use.autoBody", { defaultValue: "As reference pictures when the still model takes them, until a cast member has a picture; otherwise as words in the prompt." }),
     },
     words: {
       title: t("board.style.use.words", { defaultValue: "Always as words" }),

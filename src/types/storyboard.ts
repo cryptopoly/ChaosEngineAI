@@ -174,6 +174,17 @@ export interface StoryboardTake {
   sound?: StoryboardTakeSound | null;
   /** D0260: the lines the clip was made to say itself, and what speech-to-text heard in it; absent: none. */
   speech?: StoryboardClipSpeech | null;
+  /** D0234: the picture check of its clip by a chat model that sees pictures; absent or null: not checked. */
+  look?: StoryboardClipLook | null;
+}
+
+/** D0234: `ok` false when the check found a fault (`fault` says it); advice only. */
+export interface StoryboardClipLook {
+  ok: boolean;
+  score: number | null;
+  fault: string;
+  model: string;
+  frames: number;
 }
 
 /** D0260: `ok` null when no speech-to-text could check it here; `spans` seconds into the clip where speech was heard. */

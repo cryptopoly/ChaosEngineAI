@@ -279,6 +279,19 @@ class StyleUseTests(StoreCase):
             full = style.apply_to_still(p, p.shots[0], self.folder(p), MFLUX, ["/a.png", "/b.png"], "x")
             self.assertEqual(full[2], "words")  # the cast fills every slot: words instead
 
+    def test_words_once_a_cast_member_has_a_picture(self):
+        # B1571: the style picture set the layout of many outdoor shots; the cast picture already carries the look.
+        p = self.styled()
+        p = self.op(p, "add_reference", kind="character", name="Mara", description="a tall woman")
+        with mock.patch("backend_service.image_runtime.mflux_engine.reference_image_limit", return_value=2):
+            self.assertEqual(style.apply_to_still(p, p.shots[0], self.folder(p), MFLUX, [], "x")[2], "pictures")
+            p = self.op(p, "edit_reference", refId=p.references.characters[0].id,
+                        image=str(two_tone(self.src / "c.png")))
+            paths, prompt, mode = style.apply_to_still(p, p.shots[0], self.folder(p), MFLUX, [], "a teapot")
+            self.assertEqual((paths, mode), ([], "words"))
+            self.assertIn("watercolour shop front", prompt)
+            self.assertEqual(style.style_mode(p, MFLUX), "words")  # the Plan step shows the same answer
+
     def test_words_setting_and_off(self):
         p = self.styled("words")
         with mock.patch("backend_service.image_runtime.mflux_engine.reference_image_limit", return_value=4):

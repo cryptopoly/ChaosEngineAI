@@ -2255,7 +2255,7 @@
       "removeColour": "删除颜色 {colour}",
       "use": {
         "auto": "自动",
-        "autoBody": "模型接受时作为参考图，否则作为提示词中的文字。",
+        "autoBody": null,
         "off": "关闭",
         "offBody": "在此保留风格，但不影响镜头。",
         "words": "始终以文字形式",
@@ -4477,6 +4477,11 @@
       "silent": "这个片段中没有听到说话声，所以可能没有说出它的台词（{n} 句）。",
       "voice": "改用语音朗读",
       "remake": "重新生成片段"
+    },
+    "clipLook": {
+      "fault": null,
+      "noReason": null,
+      "remake": null
     }
   },
   "colourFinish": {

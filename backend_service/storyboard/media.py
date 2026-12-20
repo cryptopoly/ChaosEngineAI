@@ -180,6 +180,27 @@ def stage(folder: Path, src: Path) -> Path:
     return dest
 
 
+def fit_picture(folder: Path, src: Path, width: int, height: int) -> Path | None:
+    """A copy of the picture ``src`` shrunk to ``width`` x ``height`` (cut to that shape from the centre), staged in
+    ``folder/cache/incoming``; None when it is not larger than that size or cannot be read. A picture model with a
+    smallest side of its own can make a still larger than the film (1328 x 768 for an 832 x 480 film, B1508). The
+    source is never changed: it may be the gallery's own file."""
+    from PIL import Image, ImageOps  # lazy: only for a made still
+
+    try:
+        with Image.open(src) as img:
+            if img.width < width or img.height < height or (img.width, img.height) == (width, height):
+                return None
+            small = ImageOps.fit(img, (width, height), Image.Resampling.LANCZOS)
+            incoming = folder / "cache" / "incoming"
+            incoming.mkdir(parents=True, exist_ok=True)
+            dest = incoming / f"{os.urandom(8).hex()}.png"
+            small.save(dest)
+            return dest
+    except (OSError, ValueError):
+        return None
+
+
 def adopt(folder: Path, staged: Path, rel_dest: str) -> Path:
     """Move a staged file to ``folder/rel_dest`` (a rename inside the project folder: quick)."""
     dest = _media_dest(folder, rel_dest)

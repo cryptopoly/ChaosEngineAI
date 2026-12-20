@@ -2255,7 +2255,7 @@
       "removeColour": "Remove colour {colour}",
       "use": {
         "auto": "Automatic",
-        "autoBody": "As reference pictures when the still model takes them, otherwise as words in the prompt.",
+        "autoBody": "As reference pictures when the still model takes them, until a cast member has a picture; otherwise as words in the prompt.",
         "off": "Off",
         "offBody": "Keep the style here but leave the shots alone.",
         "words": "Always as words",
@@ -4476,6 +4476,11 @@
       "unheard": "This clip may not say its {n, plural, one {line} other {lines}}. It was heard as: \"{heard}\"",
       "silent": "No speech was heard in this clip, so it may not say its {n, plural, one {line} other {lines}}.",
       "voice": "Speak it with a voice instead",
+      "remake": "Remake clip"
+    },
+    "clipLook": {
+      "fault": "The picture check thinks this clip has a fault: {fault}. It can be wrong, so look before you remake it.",
+      "noReason": "The picture check thinks this clip has a fault. It can be wrong, so look before you remake it.",
       "remake": "Remake clip"
     }
   },

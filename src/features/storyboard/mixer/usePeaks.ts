@@ -14,12 +14,6 @@ export function peaksKey(projectId: string, rel: string, version: string | null,
   return `${projectId}|${rel}|${version ?? ""}|${buckets}`;
 }
 
-/** Test hook: forget everything fetched so far. */
-export function clearPeaksCache(): void {
-  cache.clear();
-  inflight.clear();
-}
-
 export function loadPeaks(projectId: string, rel: string, version: string | null, buckets: number): Promise<StoryboardPeaks> {
   const key = peaksKey(projectId, rel, version, buckets);
   const known = cache.get(key);

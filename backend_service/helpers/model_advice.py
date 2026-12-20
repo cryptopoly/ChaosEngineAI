@@ -224,12 +224,6 @@ def annotate_keyed(rows: list[dict[str, Any]], kind: str) -> list[dict[str, Any]
     return rows
 
 
-def annotate_rows(rows: list[dict[str, Any]], kind: str) -> list[dict[str, Any]]:
-    """As ``annotate_advice`` for a flat list of rows (the upscalers)."""
-    annotate_advice([{"variants": rows}], kind)
-    return rows
-
-
 def picks_for_hardware(hardware: Any) -> dict[str, dict[str, Any]]:
     """Every job's picks on a given machine class, from the catalogue alone (nothing counted as installed):
     what a new install of that size would be told. Used by the tests and the evidence notes."""

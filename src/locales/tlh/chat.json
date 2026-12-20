@@ -48,16 +48,12 @@
     "enabledTooltip": "jan chu'lu'ta' (web nej, ngoq, mI' SImwI', nav laDwI')"
   },
   "newSession": "ja'chuq chu'",
-  "newSessionTitle": "ja'chuq pongbe'",
   "deleteSession": "ja'chuq yIQaw'",
-  "deleteSessionConfirm": "ja'chuqvam DaQaw''a'? choHHa'laHbe'lu'.",
   "renameSession": "ja'chuq pong yIchoH",
-  "exportSession": "ja'chuq yIngeH",
   "promptPlaceholder": "QIn yIngeH…",
   "promptPlaceholderImage": "mIllogh yIDel, pagh ja'chuqmeH mIllogh yIlan…",
   "stopGeneration": "chenmoH yImev",
   "regenerateResponse": "jang yIchenmoHqa'",
-  "branchHere": "naDev ja'chuq chu' yItagh",
   "copyMessage": "QIn yIqon",
   "copyAsMarkdown": "Markdown yIqon",
   "tokensUsed": "{count, plural, other {# token}}",
@@ -75,16 +71,8 @@
   },
   "attachments": {
     "image": "mIllogh yIchel",
-    "document": "ghItlh yIchel",
-    "code": "ngoq yIchel",
-    "removeAttachment": "nav yIteq",
     "imageTooLarge": "10MB rav mIllogh",
     "unsupported": null
-  },
-  "modelPicker": {
-    "label": "yab",
-    "noneSelected": "yab chu'lu'be'",
-    "loadModel": "yab yIchu'"
   },
   "header": {
     "expandChatList": "ja'chuq tetlh yIcha'",

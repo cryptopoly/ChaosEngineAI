@@ -121,11 +121,6 @@
     "stepOfTotal": "Étape {current} sur {total}",
     "estimatedRemaining": "Environ {seconds} s restantes"
   },
-  "advanced": {
-    "title": "Avancé",
-    "show": "Afficher les paramètres avancés",
-    "hide": "Masquer les paramètres avancés"
-  },
   "runtimeBanner": {
     "loadingModel": "Chargement du modèle en mémoire...",
     "cudaTorchInstalled": "torch CUDA installé.",
@@ -167,9 +162,6 @@
     },
     "actions": {
       "gallery": "Galerie"
-    },
-    "hero": {
-      "placeholder": "Sélectionnez un modèle d'image"
     },
     "badges": {
       "installed": "Installé",
@@ -259,20 +251,6 @@
     "recent": {
       "openGallery": "Ouvrir la galerie",
       "emptyHint": "Rien ici pour l'instant. Écrivez un prompt et cliquez sur Générer l'image ; chaque image est enregistrée dans la Galerie."
-    },
-    "aspectRatios": {
-      "square": {
-        "label": "Carré"
-      },
-      "portrait": {
-        "label": "Portrait"
-      },
-      "landscape": {
-        "label": "Paysage"
-      },
-      "wide": {
-        "label": "Large"
-      }
     },
     "quality": {
       "fast": {
@@ -387,7 +365,6 @@
     "memory": {
       "defaultFallback": "~{value} (par défaut — redémarrez le backend pour une détection réelle)"
     },
-    "subtitle": "Choisissez un modèle vidéo pour commencer",
     "actions": {
       "downloadModel": "Télécharger le modèle",
       "loadIntoMemory": "Charger en mémoire",
@@ -1496,7 +1473,6 @@
     "referenceHintMany": "Jusqu'à {max} images. Le modèle les modifie ou les redessine selon votre prompt pour conserver un sujet ou un style.",
     "strength": "Force",
     "startLabel": "Image de départ",
-    "startHint": "Le clip commence sur cette image.",
     "endLabel": "Image de fin (facultatif)",
     "endHint": "Le clip se termine sur cette image. Utilisée seule, elle fait évoluer le prompt vers cette image."
   },
@@ -1676,8 +1652,6 @@
       "copyFailed": "La copie dans votre dossier n'a pas pu être enregistrée : {reason}"
     },
     "options": {
-      "reference": "Audio de référence",
-      "referenceRights": "Vous êtes responsable des droits sur l'audio que vous fournissez.",
       "auto": "Auto",
       "bpm": "BPM",
       "key": "Tonalité",
@@ -2928,8 +2902,7 @@
       "pack": {
         "failedTitle": "Le pack sons n'a pas pu être installé.",
         "title": "Installer le pack sons",
-        "body": "Les effets sonores fonctionnent dans leur propre petit pack. Environ {size} Go, installé une seule fois.",
-        "install": "Installer le pack sons"
+        "body": "Les effets sonores fonctionnent dans leur propre petit pack. Environ {size} Go, installé une seule fois."
       }
     },
     "aceMusic": {

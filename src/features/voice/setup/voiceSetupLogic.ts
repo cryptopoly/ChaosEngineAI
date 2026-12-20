@@ -10,8 +10,6 @@ import { ADDON_GB, RUNTIME_BASE_GB } from "../runtimeSize";
 
 export type SetupTaskId = "quick" | "natural" | "clone" | "stt" | "calls";
 
-export const SETUP_TASKS: SetupTaskId[] = ["quick", "natural", "clone", "stt", "calls"];
-
 /** One missing piece: the runtime, its update, an add-on or a speech model. ``gb`` is null when no size is known. */
 export interface SetupPart {
   id: "runtime" | "update" | "kokoro" | "speech-gpu" | "stt-gpu" | "natural-model" | "clone-model";

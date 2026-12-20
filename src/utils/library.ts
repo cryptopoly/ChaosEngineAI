@@ -230,10 +230,6 @@ export function libraryVariantMatchScore(item: LibraryItem, variant: ModelVarian
   return score;
 }
 
-export function libraryItemMatchesVariant(item: LibraryItem, variant: ModelVariant): boolean {
-  return libraryVariantMatchScore(item, variant) >= 12;
-}
-
 export function findLibraryItemForVariant(library: LibraryItem[], variant: ModelVariant): LibraryItem | null {
   let best: { item: LibraryItem; score: number } | null = null;
   for (const item of library) {

@@ -64,11 +64,6 @@ class McpTool(BaseTool):
         """Phase 2.10: tag for the API surface + UI badging."""
         return f"mcp:{self._descriptor.server_id}"
 
-    @property
-    def remote_name(self) -> str:
-        """The tool name on the remote server (before _safe_name munging)."""
-        return self._descriptor.name
-
     def parameters_schema(self) -> dict[str, Any]:
         # MCP exposes JSON Schema directly under `inputSchema`. Pass
         # through verbatim so the model sees the upstream-published

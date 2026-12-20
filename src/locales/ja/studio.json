@@ -121,11 +121,6 @@
     "stepOfTotal": "ステップ {current} / {total}",
     "estimatedRemaining": "残り約 {seconds} 秒"
   },
-  "advanced": {
-    "title": "詳細",
-    "show": "詳細設定を表示",
-    "hide": "詳細設定を非表示"
-  },
   "runtimeBanner": {
     "loadingModel": "モデルをメモリに読み込み中...",
     "cudaTorchInstalled": "CUDA torch がインストール済みです。",
@@ -167,9 +162,6 @@
     },
     "actions": {
       "gallery": "ギャラリー"
-    },
-    "hero": {
-      "placeholder": "画像モデルを選択"
     },
     "badges": {
       "installed": "インストール済み",
@@ -259,20 +251,6 @@
     "recent": {
       "openGallery": "ギャラリーを開く",
       "emptyHint": "まだ何もありません。プロンプトを入力して画像を生成を押してください。すべての画像はギャラリーに保存されます。"
-    },
-    "aspectRatios": {
-      "square": {
-        "label": "正方形"
-      },
-      "portrait": {
-        "label": "縦長"
-      },
-      "landscape": {
-        "label": "横長"
-      },
-      "wide": {
-        "label": "ワイド"
-      }
     },
     "quality": {
       "fast": {
@@ -387,7 +365,6 @@
     "memory": {
       "defaultFallback": "~{value}(デフォルト — 実際の検出にはバックエンドを再起動してください)"
     },
-    "subtitle": "開始するには動画モデルを選択してください",
     "actions": {
       "downloadModel": "モデルをダウンロード",
       "loadIntoMemory": "メモリに読み込み",
@@ -1496,7 +1473,6 @@
     "referenceHintMany": "最大 {max} 枚。モデルがプロンプトに従ってこれらを編集または描き直し、被写体やスタイルを保ちます。",
     "strength": "強度",
     "startLabel": "開始画像",
-    "startHint": "クリップはこの画像から始まります。",
     "endLabel": "終了画像（任意）",
     "endHint": "クリップはこの画像で終わります。これだけを使うと、プロンプトはこの画像に向かって動きます。"
   },
@@ -1676,8 +1652,6 @@
       "copyFailed": "フォルダへのコピーを保存できませんでした: {reason}"
     },
     "options": {
-      "reference": "参照オーディオ",
-      "referenceRights": "提供する音声の権利については、あなた自身が責任を負います。",
       "auto": "自動",
       "bpm": "BPM",
       "key": "キー",
@@ -2928,8 +2902,7 @@
       "pack": {
         "failedTitle": "サウンドパックをインストールできませんでした。",
         "title": "サウンドパックをインストール",
-        "body": "効果音は専用の小さなパックで動作します。約 {size} GB で、インストールは1回だけです。",
-        "install": "サウンドパックをインストール"
+        "body": "効果音は専用の小さなパックで動作します。約 {size} GB で、インストールは1回だけです。"
       }
     },
     "aceMusic": {

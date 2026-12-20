@@ -47,50 +47,17 @@
     "deleteFromDisk": "polmeH Daqvo' yIQaw'"
   },
   "myModels": {
-    "subtitle": "{count} yab / {size} pollu' / {dirs} nav ghom",
-    "searchPlaceholder": "pong, He, Hap, quant, qoD pat joq yIchev...",
     "empty": "pagh yab tu'lu'. naDev yab Samlu'meH SeHlawDaq nav ghom tIchel.",
     "filter": {
       "all": "Hoch",
-      "allFormats": "Hoch Hap",
-      "allBackends": "Hoch qoD pat",
-      "allStrategies": "Hoch nab"
-    },
-    "capability": {
-      "title": {
-        "agents": "Duy Qu'mey",
-        "chat": "ja'chuq motlh",
-        "coding": "ngoq QaH",
-        "multilingual": "Hol law'",
-        "reasoning": "meq buS",
-        "thinking": "Qub / QIt meq",
-        "tool-use": "jan lo' / mIw rIt",
-        "video": "mIllogh vIH yaj",
-        "vision": "mIllogh yaj"
-      },
-      "short": {
-        "agents": "Duy",
-        "chat": "ja'chuq",
-        "coding": "ngoq",
-        "multilingual": "Hol",
-        "reasoning": "meq",
-        "thinking": "Qub",
-        "tool-use": "jan",
-        "video": "vIH",
-        "vision": "legh"
-      }
+      "allBackends": "Hoch qoD pat"
     },
     "strategy": {
-      "chip": "{label} ({count})",
-      "compatTooltip": "{label} lo'laHbogh yab tIcha' ({count})",
-      "dflashEmptyTooltip": "yab Hal le'vaD neH tu'lu' DFlash speculative-decode ghItlh nung: Qwen/Qwen3 (4B, 8B), Qwen/Qwen3-Coder (4B, 8B, 30B-A3B, Next), Qwen/Qwen3.5 (4B, 7B, 9B, 14B, 27B, 35B-A3B), Qwen/Qwen3.6-35B-A3B, meta-llama/Llama-3.1-8B-Instruct, gpt-oss (20B, 120B), moonshotai/Kimi-K2.5. motlh rurbe' yab qeqqa'lu'ta'bogh. DFlash Dachu'meH yab HaStavo' yab Hal yIlI'.",
-      "memorySaverLabel": "{label} · qawHaq pol",
-      "memorySaverTooltip": "{label} lo'laHbogh yab tIcha'. KV-cache qawHaq pol 'oH: RAM puSDaq yap ja'chuq nI', 'ach Native pIm, QIt chenmoH ({count})"
+      "dflashEmptyTooltip": "yab Hal le'vaD neH tu'lu' DFlash speculative-decode ghItlh nung: Qwen/Qwen3 (4B, 8B), Qwen/Qwen3-Coder (4B, 8B, 30B-A3B, Next), Qwen/Qwen3.5 (4B, 7B, 9B, 14B, 27B, 35B-A3B), Qwen/Qwen3.6-35B-A3B, meta-llama/Llama-3.1-8B-Instruct, gpt-oss (20B, 120B), moonshotai/Kimi-K2.5. motlh rurbe' yab qeqqa'lu'ta'bogh. DFlash Dachu'meH yab HaStavo' yab Hal yIlI'."
     },
     "column": {
       "model": "yab",
       "format": "Hap",
-      "quant": "quant",
       "backend": "qoD pat",
       "size": "tInghach",
       "ram": "RAM",
@@ -101,12 +68,8 @@
       "gpuMemory": null
     },
     "status": {
-      "downloading": "lI'lI'",
-      "paused": "yevlu'ta'",
-      "failed": "lujpu'",
       "incomplete": "naQbe'",
-      "incompleteReason": "naQbe' pagh ghor",
-      "installed": "jomlu'ta'"
+      "incompleteReason": "naQbe' pagh ghor"
     },
     "badge": {
       "activeDownload": "lI'taH",
@@ -117,29 +80,17 @@
       "compressed": "KV cache machmoHlu'DI' qawHaq lo' noHlu'"
     },
     "download": {
-      "failed": "lI' lujpu'.",
-      "failedShort": "lI' lujpu'",
       "paused": "lI' yevlu'ta'.",
       "inProgress": "lI'taH.",
       "downloadedDetail": "{size} lI'lu'ta'."
     },
     "action": {
-      "pauseDownload": "lI' yIyev",
-      "retryDownload": "lI' yInIDqa'",
-      "resumeDownload": "lI' yItaH",
-      "cancelDownload": "lI' yIqIl",
-      "deleteDownload": "lI'lu'ta'bogh yIQaw'",
-      "chatWithModel": "yab yIja'chuq",
-      "loadForServer": "jabwI'vaD yIchu'",
       "deleteModel": "yab yIQaw'",
       "unstarModel": "parHa' yIteq",
       "starModel": "yIparHa'"
     }
   },
   "onlineModels": {
-    "subtitle": "{count} yab qorDu' / {downloaded} naDev lI'lu'ta'",
-    "searchPlaceholder": "pong, nobwI', laH joq yInej...",
-    "variantCount": "{count, plural, other {# Seg}}",
     "filter": {
       "all": "Hoch",
       "allFormats": "Hoch Hap",
@@ -169,24 +120,6 @@
         "vision": "legh"
       }
     },
-    "section": {
-      "curatedAria": "yab qorDu' wIvlu'ta'"
-    },
-    "status": {
-      "countInstalled": "{count} jomlu'ta'",
-      "notInstalled": "jomlu'be'"
-    },
-    "column": {
-      "variant": "Seg",
-      "format": "Hap",
-      "backend": "qoD pat",
-      "params": "params",
-      "size": "tInghach",
-      "ram": "RAM",
-      "compressed": "machmoH",
-      "context": "ghu'",
-      "status": "Dotlh"
-    },
     "memory": {
       "comfortable": "{available} GB tu'lu'; yapbej",
       "tight": "{available} GB tu'lu'; tlhoS yapbe', yab Dachu'pa' latlh De'wI' Qu'mey tImev",
@@ -206,14 +139,6 @@
     "hub": {
       "visionTag": "legh"
     },
-    "searchError": {
-      "fallback": "Qav nej Qapta'bogh ngoD cha'lu'."
-    },
-    "empty": {
-      "capFilter": "\"{cap}\" chevwI' rurbogh yab tu'lu'be'.",
-      "search": "\"{query}\" rurbogh yab tu'lu'be'. latlh mu' yInej.",
-      "prompt": "yab DanejmeH yIghItlh."
-    },
     "accelFilter": {
       "memorySaverLabel": "{label} · qawHaq pol",
       "memorySaverTooltip": "{label} lo'laHbogh yab tIcha'. KV-cache qawHaq pol 'oH: RAM puSDaq yap ja'chuq nI', 'ach Native pIm, QIt chenmoH ({count})",
@@ -221,54 +146,10 @@
     }
   },
   "imageModels": {
-    "subtitle": {
-      "withLocal": "{total, plural, other {# yab}}vo' {rows}, naDev De' ghaj",
-      "none": "wej naDev mIllogh yab tu'lu'"
-    },
-    "empty": {
-      "noModels": "mIllogh nejvo' mIllogh yab yIlI', vaj yItagh.",
-      "noMatches": "chevwI' rurbogh mIllogh yab jomlu'ta' tu'lu'be'."
-    },
-    "action": {
-      "browseCatalog": "tetlh yIlegh",
-      "clearFilters": "chevwI' tIchImmoH",
-      "generate": "yIchenmoH",
-      "pauseDownload": "lI' yIyev",
-      "retryDownload": "lI' yInIDqa'",
-      "resumeDownload": "lI' yItaH",
-      "downloadModel": "yab yIlI'",
-      "cancelDownload": "lI' yIqIl",
-      "deleteModel": "yab yIQaw'",
-      "openModelCard": "yab nav yIpoSmoH"
-    },
-    "filter": {
-      "searchLabel": "nej",
-      "searchPlaceholder": "yab, nobwI', repo, Qu', tag joq yIchev...",
-      "taskLabel": "Qu'",
-      "statusLabel": "Dotlh",
-      "sortByLabel": "mIr",
-      "task": {
-        "all": "Hoch Qu'",
-        "txt2img": "ghItlhvo' mIllogh",
-        "img2img": "mIlloghvo' mIllogh",
-        "inpaint": "'ay' choH"
-      },
-      "status": {
-        "all": "Hoch Dotlh",
-        "installed": "jomlu'ta'",
-        "incomplete": "naQbe'",
-        "downloading": "lI'lI'",
-        "paused": "yevlu'ta'",
-        "failed": "lujpu'"
-      }
-    },
     "sort": {
       "name": "pong",
       "provider": "nobwI'",
       "tasks": "Qu'mey",
-      "newestReleased": "qen narghpu'",
-      "largestSize": "tInghach tInqu'",
-      "highestRamVram": "RAM/VRAM law'qu'",
       "status": "Dotlh",
       "direction": {
         "ascending": "Dung",
@@ -286,90 +167,19 @@
       "newestFirst": "chu'qu' wa'DIch",
       "oldestFirst": "ngo'qu' wa'DIch"
     },
-    "summary": {
-      "results": "{count, plural, other {# yab}} · {sortLabel}",
-      "searchChip": "nej: {query}",
-      "taskChip": "Qu': {value}",
-      "statusChip": "Dotlh: {value}"
-    },
-    "column": {
-      "model": "yab",
-      "provider": "nobwI'",
-      "tasks": "Qu'",
-      "size": "tInghach",
-      "ramVram": "RAM/VRAM",
-      "released": "nargh",
-      "status": "Dotlh"
-    },
-    "status": {
-      "installed": "jomlu'ta'",
-      "downloading": "lI'lI'",
-      "paused": "yevlu'ta'",
-      "failed": "lujpu'",
-      "downloadFailed": "lI' lujpu'",
-      "incomplete": "naQbe'"
-    },
-    "memory": {
-      "pending": "loStaH",
-      "pendingTitle": "yab ngI' tInghach Sovlu'pa' RAM/VRAM noHlaHbe'lu'."
-    },
-    "releaseUnknown": "Sovbe'lu'",
     "sharedRepoTitle": "lI'lu'ta'bogh rap lo' {repo} latlh Seg {count}. tlheghvam DaQaw'chugh navvetlh je Qaw'lu'.",
     "sharedRepo": "polmeH Daq rap · +{count}"
   },
   "videoModels": {
-    "subtitle": {
-      "withLocal": "{total, plural, other {# yab}}vo' {rows}, naDev De' ghaj",
-      "none": "wej naDev mIllogh vIH yab tu'lu'"
-    },
-    "empty": {
-      "noModels": "mIllogh vIH nejvo' mIllogh vIH yab yIlI', vaj yItagh.",
-      "noMatches": "chevwI' rurbogh mIllogh vIH yab jomlu'ta' tu'lu'be'."
-    },
     "action": {
-      "browseCatalog": "tetlh yIlegh",
-      "clearFilters": "chevwI' tIchImmoH",
-      "generate": "yIchenmoH",
-      "pauseDownload": "lI' yIyev",
-      "retryDownload": "lI' yInIDqa'",
-      "resumeDownload": "lI' yItaH",
-      "downloadModel": "yab yIlI'",
-      "cancelDownload": "lI' yIqIl",
-      "deleteModel": "yab yIQaw'",
-      "openModelCard": "yab nav yIpoSmoH",
       "deleteSharedGguf": "GGUF rap lI'lu'ta'bogh yIQaw'",
       "deleteSharedTextEncoder": "text encoder rap lI'lu'ta'bogh yIQaw'",
       "deleteSharedComponent": "'ay' rap lI'lu'ta'bogh yIQaw'"
-    },
-    "filter": {
-      "searchLabel": "nej",
-      "searchPlaceholder": "yab, nobwI', repo, Qu', tag joq yIchev...",
-      "taskLabel": "Qu'",
-      "statusLabel": "Dotlh",
-      "sortByLabel": "mIr",
-      "task": {
-        "all": "Hoch Qu'",
-        "txt2video": "ghItlhvo' mIllogh vIH",
-        "img2video": "mIlloghvo' mIllogh vIH",
-        "video2video": "mIllogh vIHvo' mIllogh vIH"
-      },
-      "status": {
-        "all": "Hoch Dotlh",
-        "loaded": "qawHaqDaq",
-        "installed": "jomlu'ta'",
-        "incomplete": "naQbe'",
-        "downloading": "lI'lI'",
-        "paused": "yevlu'ta'",
-        "failed": "lujpu'"
-      }
     },
     "sort": {
       "name": "pong",
       "provider": "nobwI'",
       "tasks": "Qu'mey",
-      "newestReleased": "qen narghpu'",
-      "largestSize": "tInghach tInqu'",
-      "highestRamVram": "RAM/VRAM law'qu'",
       "status": "Dotlh",
       "direction": {
         "ascending": "Dung",
@@ -387,35 +197,6 @@
       "newestFirst": "chu'qu' wa'DIch",
       "oldestFirst": "ngo'qu' wa'DIch"
     },
-    "summary": {
-      "results": "{count, plural, other {# yab}} · {sortLabel}",
-      "searchChip": "nej: {query}",
-      "taskChip": "Qu': {value}",
-      "statusChip": "Dotlh: {value}"
-    },
-    "column": {
-      "model": "yab",
-      "provider": "nobwI'",
-      "tasks": "Qu'",
-      "size": "tInghach",
-      "ramVram": "RAM/VRAM",
-      "released": "nargh",
-      "status": "Dotlh"
-    },
-    "status": {
-      "loaded": "qawHaqDaq chu'lu'ta'",
-      "installed": "jomlu'ta'",
-      "downloading": "lI'lI'",
-      "paused": "yevlu'ta'",
-      "failed": "lujpu'",
-      "downloadFailed": "lI' lujpu'",
-      "incomplete": "naQbe'"
-    },
-    "memory": {
-      "pending": "loStaH",
-      "pendingTitle": "yab ngI' tInghach Sovlu'pa' RAM/VRAM noHlaHbe'lu'."
-    },
-    "releaseUnknown": "Sovbe'lu'",
     "sharedRepo": "polmeH Daq rap · +{count}",
     "sharedRepoTitle": "lI'lu'ta'bogh rap lo' {repo} latlh Seg {count}. tlheghvam DaQaw'chugh navvetlh je Qaw'lu'."
   },
@@ -431,36 +212,20 @@
       "pending": "loStaH",
       "pendingTitle": "yab ngI' tInghach Sovlu'pa' RAM/VRAM noHlaHbe'lu'."
     },
-    "subtitle": "{total} yabvo' {filtered} / Hugging Face De' DaH",
     "hero": {
-      "heading": "naDev chenmoHmeH mIllogh yab yIlegh 'ej yIlI'.",
-      "body": "mIllogh vumpa'Daq Dalo'meH yab yIlI'. vumpa' 'echletDaq jonta' Dotlh tu'lu'.",
-      "installedModels": "yab jomlu'ta'",
       "openStudio": "vumpa' yIpoSmoH"
     },
     "filter": {
       "search": "nej",
       "searchPlaceholder": "FLUX, SDXL, nobwI', Qu', tag, chaw' joq yInej...",
       "task": "Qu'",
-      "access": "'el",
-      "status": "Dotlh",
-      "sortBy": "mIr",
-      "clear": "chevwI' tIchImmoH"
+      "access": "'el"
     },
     "task": {
       "all": "Hoch Qu'",
       "txt2img": "ghItlhvo' mIllogh",
       "img2img": "mIlloghvo' mIllogh",
       "inpaint": "'ay' choH"
-    },
-    "status": {
-      "any": "Hoch Dotlh",
-      "installed": "jomlu'ta'",
-      "notInstalled": "jomlu'be'",
-      "downloading": "lI'lI'",
-      "paused": "yevlu'ta'",
-      "failed": "lujpu'",
-      "incomplete": "naQbe'"
     },
     "sort": {
       "name": "pong",
@@ -472,16 +237,6 @@
       "likes": "parHa' law'qu'",
       "downloads": "lI' law'qu'",
       "status": "Dotlh"
-    },
-    "summary": {
-      "count": "{count, plural, other {# yab}} · {sortLabel}",
-      "searchBadge": "nej: {query}",
-      "taskBadge": "Qu': {task}",
-      "accessBadge": "'el: {access}",
-      "statusBadge": "Dotlh: {status}"
-    },
-    "empty": {
-      "body": "chevwI' nej mu' joq tItInmoH."
     },
     "column": {
       "model": "yab",
@@ -495,17 +250,9 @@
     "unknown": "Sovbe'lu'",
     "action": {
       "generate": "yIchenmoH",
-      "pauseDownload": "lI' yIyev",
-      "cancelDownload": "lI' yIqIl",
-      "resumeDownload": "lI' yItaH",
-      "deleteDownload": "lI'lu'ta'bogh yIQaw'",
-      "retryDownload": "lI' yInIDqa'",
-      "downloadModel": "yab yIlI'",
-      "deleteModel": "yab yIQaw'",
       "openHuggingFace": "Hugging FaceDaq yIpoSmoH",
       "huggingFace": "Hugging Face",
-      "settings": "SeHlaw",
-      "trackedOnly": "bejlu' neH, wej chu'laH"
+      "settings": "SeHlaw"
     },
     "trackedOnly": {
       "tooltip": "Hal bejlu'taH. qorDu'vamvaD wej vumpa' rarlu'. Sovlu'meH neH tetlhDaq 'oH; DalI'chugh vumpa' poSmoHbe'.",
@@ -522,32 +269,18 @@
       "pendingTitle": "yab ngI' tInghach Sovlu'pa' RAM/VRAM noHlaHbe'lu'."
     },
     "action": {
-      "cancelDownload": "lI' yIqIl",
-      "deleteModel": "yab yIQaw'",
-      "deleteDownload": "lI'lu'ta'bogh yIQaw'",
       "generate": "yIchenmoH",
       "installing": "jomlI'",
       "install": "yIjom",
-      "pauseDownload": "lI' yIyev",
-      "resumeDownload": "lI' yItaH",
-      "retryDownload": "lI' yInIDqa'",
-      "downloadModel": "yab yIlI'",
       "openModelCard": "yab nav yIpoSmoH"
     },
-    "subtitle": "{total} mIllogh vIH yabvo' {filtered} / Hugging Face De' DaH",
     "hero": {
-      "heading": "naDev chenmoHmeH mIllogh vIH yab yIlegh 'ej yIlI'.",
-      "body": "mIllogh vIH vumpa'Daq Dalo'meH yab yIlI'. vumpa' 'echletDaq jonta' Dotlh tu'lu'.",
-      "installedModels": "yab jomlu'ta'",
       "openStudio": "vumpa' yIpoSmoH"
     },
     "filter": {
       "search": "nej",
       "searchPlaceholder": "LTX, Wan, Mochi, nobwI', tag joq yInej...",
-      "task": "Qu'",
-      "status": "Dotlh",
-      "sortBy": "mIr",
-      "clear": "chevwI' tIchImmoH"
+      "task": "Qu'"
     },
     "task": {
       "all": "Hoch Qu'",
@@ -556,13 +289,6 @@
       "video2video": "mIllogh vIHvo' mIllogh vIH"
     },
     "status": {
-      "any": "Hoch Dotlh",
-      "installed": "jomlu'ta'",
-      "notInstalled": "jomlu'be'",
-      "downloading": "lI'lI'",
-      "paused": "yevlu'ta'",
-      "failed": "lujpu'",
-      "incomplete": "naQbe'",
       "installing": "jomlI'"
     },
     "sort": {
@@ -575,15 +301,6 @@
       "likes": "parHa' law'qu'",
       "downloads": "lI' law'qu'",
       "status": "Dotlh"
-    },
-    "summary": {
-      "count": "{count, plural, other {# yab}} · {sortLabel}",
-      "searchBadge": "nej: {query}",
-      "taskBadge": "Qu': {task}",
-      "statusBadge": "Dotlh: {status}"
-    },
-    "empty": {
-      "body": "chevwI' nej mu' joq tItInmoH."
     },
     "column": {
       "model": "yab",

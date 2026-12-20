@@ -45,10 +45,6 @@ export function canRemove(status: FfmpegStatus | null): boolean {
   return status?.source === "download" || status?.source === "custom";
 }
 
-export function jobRunning(job: FfmpegJob | null | undefined): boolean {
-  return !!job && job.running;
-}
-
 export function jobPercent(job: FfmpegJob | null | undefined): number {
   return job ? Math.max(0, Math.min(100, Math.round(job.percent))) : 0;
 }

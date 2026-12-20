@@ -1,15 +1,3 @@
-import type { KeyboardEvent } from "react";
-
-export function handleActionKeyDown(
-  event: KeyboardEvent<HTMLElement>,
-  action: () => void,
-) {
-  if (event.key === "Enter" || event.key === " ") {
-    event.preventDefault();
-    action();
-  }
-}
-
 /** The tab to move to for an arrow / Home / End key in a horizontal tab list (arrows wrap), or null for other keys. */
 export function tabKeyTarget(current: number, count: number, key: string): number | null {
   if (count <= 0) return null;

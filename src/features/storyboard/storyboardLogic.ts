@@ -246,11 +246,6 @@ export function batchProgress(batch: StoryboardBatchRecord): BatchProgress | nul
   return { ...progress, variation: true, variationNumber, variationTotal };
 }
 
-export function batchFailures(batch: StoryboardBatchRecord | null): { shotId: string; error: string | null }[] {
-  if (!batch) return [];
-  return batch.results.filter((r) => r.state === "failed").map((r) => ({ shotId: r.shotId, error: r.error }));
-}
-
 /** The active take has a still and no clip yet. Mirrors `still_only` in batch.py. */
 export function isStillOnly(shot: StoryboardShot): boolean {
   const take = activeTakeOf(shot);

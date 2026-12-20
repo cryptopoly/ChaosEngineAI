@@ -29,10 +29,6 @@ LTX2_DIFFUSERS_REPOS: dict[str, bool] = {
 KANDINSKY6_LITE_REPO = "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers"
 
 
-def is_ltx2_diffusers_repo(repo: str) -> bool:
-    return repo in LTX2_DIFFUSERS_REPOS
-
-
 def is_ltx2_distilled_repo(repo: str) -> bool:
     return LTX2_DIFFUSERS_REPOS.get(repo, False)
 

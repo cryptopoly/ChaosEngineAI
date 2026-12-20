@@ -140,7 +140,6 @@ The old FOLLOW_UPS.md now lives in the private hub, frozen.
 | DFlash / speculative decoding | `test_dflash.py` | `pytest tests/test_dflash.py -v` |
 | Inference / llama.cpp / binary routing | `test_inference.py` | `pytest tests/test_inference.py -v` |
 | Setup routes / install endpoints | `test_setup_routes.py` | `pytest tests/test_setup_routes.py -v` |
-| Backend services | `test_services.py` | `pytest tests/test_services.py -v` |
 | Backend API routes | `test_backend_service.py` | `pytest tests/test_backend_service.py -v` |
 | TensorFold engine (registry / routing / installer / engine vs stub server) | `test_tensorfold_*.py` | `pytest tests/test_tensorfold_registry.py tests/test_tensorfold_routing.py tests/test_tensorfold_setup.py tests/test_tensorfold_engine_integration.py -v` |
 | TensorFold 1.x native engine (platform keys, release assets, GPU gate, registry, serve command, safe unpack, installer, routing) | `test_tensorfold_native.py` | `pytest tests/test_tensorfold_native.py -v` |

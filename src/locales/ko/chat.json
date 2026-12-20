@@ -48,16 +48,12 @@
     "enabledTooltip": "도구 활성화됨 (웹 검색, 코드, 계산기, 파일 리더)"
   },
   "newSession": "새 세션",
-  "newSessionTitle": "제목 없는 채팅",
   "deleteSession": "세션 삭제",
-  "deleteSessionConfirm": "이 채팅을 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.",
   "renameSession": "세션 이름 변경",
-  "exportSession": "세션 내보내기",
   "promptPlaceholder": "메시지 보내기…",
   "promptPlaceholderImage": "이미지를 설명하거나 드롭하여 논의해 보세요…",
   "stopGeneration": "생성 중지",
   "regenerateResponse": "응답 재생성",
-  "branchHere": "여기서 분기",
   "copyMessage": "메시지 복사",
   "copyAsMarkdown": "Markdown으로 복사",
   "tokensUsed": "{count, plural, other {토큰 #개}}",
@@ -75,16 +71,8 @@
   },
   "attachments": {
     "image": "이미지 첨부",
-    "document": "문서 첨부",
-    "code": "코드 첨부",
-    "removeAttachment": "첨부 파일 제거",
     "imageTooLarge": "이미지는 10MB 미만이어야 합니다",
     "unsupported": "{name}은(는) 이 채팅에서 읽을 수 없는 파일입니다"
-  },
-  "modelPicker": {
-    "label": "모델",
-    "noneSelected": "로드된 모델 없음",
-    "loadModel": "모델 로드"
   },
   "header": {
     "expandChatList": "채팅 목록 펼치기",

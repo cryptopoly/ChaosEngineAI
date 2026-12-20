@@ -270,11 +270,6 @@ export function laneOfKind(kind: StoryboardAudioClip["kind"]): AudioLaneId {
   return "sfx";
 }
 
-/** The clip kind `add_audio` gets for a lane. */
-export function kindOfLane(lane: AudioLaneId): StoryboardAudioClip["kind"] {
-  return lane;
-}
-
 export interface ClipModel {
   id: string;
   laneId: LaneId;

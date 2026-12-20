@@ -48,16 +48,12 @@
     "enabledTooltip": "Herramientas activadas (búsqueda web, código, calculadora, lector de archivos)"
   },
   "newSession": "Nueva sesión",
-  "newSessionTitle": "Chat sin título",
   "deleteSession": "Eliminar sesión",
-  "deleteSessionConfirm": "¿Eliminar este chat? Esta acción no se puede deshacer.",
   "renameSession": "Renombrar sesión",
-  "exportSession": "Exportar sesión",
   "promptPlaceholder": "Enviar un mensaje…",
   "promptPlaceholderImage": "Describe una imagen o suelta una para conversar sobre ella…",
   "stopGeneration": "Detener generación",
   "regenerateResponse": "Regenerar respuesta",
-  "branchHere": "Ramificar desde aquí",
   "copyMessage": "Copiar mensaje",
   "copyAsMarkdown": "Copiar como Markdown",
   "tokensUsed": "{count, plural, one {# token} other {# tokens}}",
@@ -75,16 +71,8 @@
   },
   "attachments": {
     "image": "Adjuntar imagen",
-    "document": "Adjuntar documento",
-    "code": "Adjuntar código",
-    "removeAttachment": "Quitar adjunto",
     "imageTooLarge": "La imagen debe pesar menos de 10MB",
     "unsupported": "{name} no es un archivo que este chat pueda leer"
-  },
-  "modelPicker": {
-    "label": "Modelo",
-    "noneSelected": "Ningún modelo cargado",
-    "loadModel": "Cargar modelo"
   },
   "header": {
     "expandChatList": "Expandir la lista de chats",

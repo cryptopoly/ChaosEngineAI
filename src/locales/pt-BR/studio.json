@@ -121,11 +121,6 @@
     "stepOfTotal": "Passo {current} de {total}",
     "estimatedRemaining": "~{seconds} s restantes"
   },
-  "advanced": {
-    "title": "Avançado",
-    "show": "Mostrar configurações avançadas",
-    "hide": "Ocultar configurações avançadas"
-  },
   "runtimeBanner": {
     "loadingModel": "Carregando modelo na memória...",
     "cudaTorchInstalled": "CUDA torch instalado.",
@@ -167,9 +162,6 @@
     },
     "actions": {
       "gallery": "Galeria"
-    },
-    "hero": {
-      "placeholder": "Selecione um modelo de imagem"
     },
     "badges": {
       "installed": "Instalado",
@@ -259,20 +251,6 @@
     "recent": {
       "openGallery": "Abrir galeria",
       "emptyHint": "Nada aqui ainda. Escreva um prompt e pressione Gerar imagem; toda imagem é salva na Galeria."
-    },
-    "aspectRatios": {
-      "square": {
-        "label": "Quadrado"
-      },
-      "portrait": {
-        "label": "Retrato"
-      },
-      "landscape": {
-        "label": "Paisagem"
-      },
-      "wide": {
-        "label": "Panorâmico"
-      }
     },
     "quality": {
       "fast": {
@@ -387,7 +365,6 @@
     "memory": {
       "defaultFallback": "~{value} (padrão — reinicie o backend para detecção real)"
     },
-    "subtitle": "Escolha um modelo de vídeo para começar",
     "actions": {
       "downloadModel": "Baixar modelo",
       "loadIntoMemory": "Carregar na memória",
@@ -1496,7 +1473,6 @@
     "referenceHintMany": "Até {max} imagens. O modelo as edita ou redesenha de acordo com o seu prompt, para manter um assunto ou estilo.",
     "strength": "Intensidade",
     "startLabel": "Imagem inicial",
-    "startHint": "O clipe começa com esta imagem.",
     "endLabel": "Imagem final (opcional)",
     "endHint": "O clipe termina com esta imagem. Usada sozinha, o prompt se move em direção a ela."
   },
@@ -1676,8 +1652,6 @@
       "copyFailed": "Não foi possível salvar a cópia na sua pasta: {reason}"
     },
     "options": {
-      "reference": "Áudio de referência",
-      "referenceRights": "Você é responsável pelos direitos do áudio que fornecer.",
       "auto": "Auto",
       "bpm": "BPM",
       "key": "Tom",
@@ -2928,8 +2902,7 @@
       "pack": {
         "failedTitle": "Não foi possível instalar o pacote de sons.",
         "title": "Instalar o pacote de sons",
-        "body": "Os efeitos sonoros rodam em um pacote pequeno próprio. Cerca de {size} GB, instalado uma única vez.",
-        "install": "Instalar o pacote de sons"
+        "body": "Os efeitos sonoros rodam em um pacote pequeno próprio. Cerca de {size} GB, instalado uma única vez."
       }
     },
     "aceMusic": {

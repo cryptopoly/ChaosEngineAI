@@ -28,10 +28,6 @@ export const PROJECT_CACHE_MS = 60_000;
 
 let cache: { at: number; projects: SendProject[] } | null = null;
 
-export function clearSendProjectCache(): void {
-  cache = null;
-}
-
 /** Runs one planned step; each branch keeps the op name and its arguments matched. */
 function runPlannedStep(projectId: string, revision: number, step: PlannedStep) {
   switch (step.op) {

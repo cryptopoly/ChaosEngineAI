@@ -13,7 +13,7 @@ RuntimeController``) keep working without churn.
 
 from __future__ import annotations
 
-from functools import lru_cache, wraps
+from functools import lru_cache
 
 import json
 import os
@@ -159,15 +159,6 @@ def _cached_path_size_bytes(path: str) -> int:
     """Size of a loaded model's files. Cached: the runtime status (polled every
     few seconds) reports it, and a loaded model's files do not change."""
     return _model_weights_bytes(path)
-
-
-def _one_load_at_a_time(method):
-    @wraps(method)
-    def wrapper(self, *args, **kwargs):
-        with self._load_lock:
-            return method(self, *args, **kwargs)
-
-    return wrapper
 
 
 _MLX_PROBE_RETRIES = 2
@@ -1075,11 +1066,6 @@ class RuntimeController:
         if path:
             return Path(path).stem or model_ref
         return model_ref.split("/")[-1]
-
-    def _is_same_loaded_model(self, model_ref: str | None) -> bool:
-        if self.loaded_model is None or not model_ref:
-            return False
-        return model_ref in {self.loaded_model.ref, self.loaded_model.runtimeTarget}
 
     def warm_models(self) -> list[dict[str, Any]]:
         """Return info about all models in the warm pool (including active)."""

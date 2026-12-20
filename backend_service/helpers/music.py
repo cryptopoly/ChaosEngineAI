@@ -178,11 +178,3 @@ def music_model_payloads(hardware: Any = None) -> list[dict[str, Any]]:
     from backend_service.helpers.model_advice import annotate_advice
 
     return annotate_advice(annotate_fit(families, "music", hardware), "music", hardware.kind if hardware else None)
-
-
-def installed_music_variants(hardware: Any = None) -> list[dict[str, Any]]:
-    """Variants the engine can run now (weights and required packs on disk), with ``fit``."""
-    return [
-        v for f in music_model_payloads(hardware) for v in f["variants"]
-        if v["availableLocally"] and not v["missingRequires"]
-    ]

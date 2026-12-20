@@ -29,10 +29,6 @@ def _time_label() -> str:
     return time.strftime("%Y-%m-%d %H:%M:%S")
 
 
-def _relative_label() -> str:
-    return time.strftime("%H:%M")
-
-
 class LogManager:
     """Owns the two ring buffers + subscriber list."""
 

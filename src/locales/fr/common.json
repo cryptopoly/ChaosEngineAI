@@ -188,15 +188,6 @@
     "noSessions": "Pas encore de sessions",
     "noLogs": "Aucun journal disponible"
   },
-  "units": {
-    "tokensPerSec": "{value} tok/s",
-    "bytesGB": "{value} Go",
-    "bytesMB": "{value} Mo",
-    "bytesKB": "{value} Ko",
-    "seconds": "{value, plural, one {# seconde} other {# secondes}}",
-    "minutes": "{value, plural, one {# minute} other {# minutes}}",
-    "hours": "{value, plural, one {# heure} other {# heures}}"
-  },
   "localeBanner": {
     "ariaLabel": "Préférence de langue",
     "inUse": "L'application utilise la langue de votre système : {endonym}.",
@@ -1266,47 +1257,17 @@
   },
   "imageDiscover": {
     "sortLabel": {
-      "name": "nom",
-      "provider": "fournisseur",
-      "tasks": "tâches",
-      "size": "taille la plus grande en premier",
-      "ram": "RAM/VRAM la plus élevée en premier",
       "likes": "favoris en premier",
-      "downloads": "téléchargements en premier",
-      "status": "statut",
-      "release": "plus récent en premier"
-    },
-    "status": {
-      "installed": "Installé",
-      "downloading": "Téléchargement",
-      "paused": "En pause",
-      "failed": "Échec",
-      "failedDetail": "Échec du téléchargement",
-      "incomplete": "Incomplet",
-      "notInstalled": "Non installé"
+      "downloads": "téléchargements en premier"
     }
   },
   "videoDiscover": {
     "sortLabel": {
-      "name": "nom",
-      "provider": "fournisseur",
-      "tasks": "tâches",
-      "size": "taille la plus grande en premier",
-      "ram": "RAM/VRAM la plus élevée en premier",
       "likes": "favoris en premier",
-      "downloads": "téléchargements en premier",
-      "status": "statut",
-      "release": "plus récent en premier"
+      "downloads": "téléchargements en premier"
     },
     "status": {
-      "installed": "Installé",
-      "installing": "Installation en cours",
-      "downloading": "Téléchargement",
-      "paused": "En pause",
-      "failed": "Échec",
-      "failedDetail": "Échec du téléchargement",
-      "incomplete": "Incomplet",
-      "notInstalled": "Non installé"
+      "installing": "Installation en cours"
     }
   },
   "videoStudio": {
@@ -1469,37 +1430,6 @@
     "sharedDir": "Dossier de modèles partagé",
     "sharedHint": "Utilisé par Lier au dossier partagé, qui lie un GGUF dans <publisher>/<model>/ ici sans le copier. Gardez-le sur le même disque que vos modèles.",
     "saveSharedDir": "Enregistrer le dossier"
-  },
-  "videoPlaceholderTab": {
-    "engines": {
-      "ltxVideo": "Rapide et léger — conçu pour le matériel grand public. Bonne première cible.",
-      "wan22": "Excellente qualité texte-vers-vidéo. Fonctionne avec 24 Go+ de VRAM ou sur Apple Silicon avec mémoire unifiée.",
-      "hunyuanVideo": "Haute fidélité, clips plus longs. Nécessite du matériel de classe 40 Go+.",
-      "mochi1": "À poids ouverts, avec une qualité de mouvement compétitive. Licence Apache 2.0."
-    },
-    "models": {
-      "title": "Modèles vidéo installés",
-      "subtitle": "Modèles sur cette machine",
-      "body": "Aucun modèle vidéo détecté localement pour l'instant. Une fois le moteur vidéo livré, les poids téléchargés apparaîtront ici avec leur quantification, leur taille sur disque et leur cible d'exécution."
-    },
-    "discover": {
-      "title": "Découvrir les modèles vidéo",
-      "subtitle": "Parcourir et télécharger des générateurs vidéo",
-      "body": "Le catalogue ci-dessous présente les moteurs que nous prévoyons de prendre en charge en premier. Les boutons de téléchargement s'activeront dès que le runtime vidéo sera branché."
-    },
-    "studio": {
-      "title": "Studio vidéo",
-      "subtitle": "Inviter, générer et itérer",
-      "body": "Studio accueillera l'éditeur d'invite, les contrôles de format et de durée, le verrouillage de la graine et les aperçus image par image. Patience — aucun moteur n'est encore chargé."
-    },
-    "gallery": {
-      "title": "Galerie vidéo",
-      "subtitle": "Sorties enregistrées et filtres",
-      "body": "Les rendus terminés arriveront ici, avec des filtres par modèle, durée et résolution. Le réordonnancement par glisser-déposer et les favoris sont prévus à la feuille de route."
-    },
-    "comingSoon": "Bientôt disponible",
-    "roadmap": "La génération vidéo locale figure sur la feuille de route de ChaosEngineAI. Cet onglet est un espace réservé qui nous permet de livrer tôt le routage et l'enveloppe UX — le moteur d'inférence viendra s'y insérer.",
-    "planned": "Prévu"
   },
   "acceleratorCard": {
     "platform": {

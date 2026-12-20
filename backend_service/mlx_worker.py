@@ -38,7 +38,6 @@ from backend_service.mlx_worker_request import (
 )
 from backend_service.mlx_worker_multimodal import (
     decode_images_to_paths,
-    format_multimodal_prompt,
     generate_multimodal,
     stream_generate_multimodal,
     vlm_generate_kwargs,
@@ -229,15 +228,6 @@ class WorkerState:
     ) -> list[str]:
         return decode_images_to_paths(images_b64, temp_dir)
 
-    def _format_multimodal_prompt(
-        self,
-        request: dict[str, Any],
-        num_images: int,
-    ) -> str:
-        return format_multimodal_prompt(
-            self.processor, self.config, self.tokenizer, request, num_images
-        )
-
     def _vlm_generate_kwargs(self, request: dict[str, Any]) -> dict[str, Any]:
         return vlm_generate_kwargs(request)
 
@@ -260,7 +250,6 @@ class WorkerState:
             loaded_model_ref=self._loaded_model_ref,
             request=request,
         )
-
 
     def stream_generate(self, request: dict[str, Any]) -> None:
         return _generate.stream_generate(self, request)

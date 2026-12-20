@@ -92,10 +92,6 @@ export function resolveModelStatus(
   };
 }
 
-export function bucketForState(state: ModelInstallState): ModelStatusBucket {
-  return BUCKET_OF[state];
-}
-
 export function matchesAvailability(bucket: ModelStatusBucket, filter: ModelAvailabilityFilter): boolean {
   return filter === "all" || bucket === filter;
 }

@@ -121,11 +121,6 @@
     "stepOfTotal": "Step {current} of {total}",
     "estimatedRemaining": "~{seconds} s remaining"
   },
-  "advanced": {
-    "title": "Advanced",
-    "show": "Show advanced settings",
-    "hide": "Hide advanced settings"
-  },
   "runtimeBanner": {
     "loadingModel": "Loading model into memory...",
     "cudaTorchInstalled": "CUDA torch installed.",
@@ -167,9 +162,6 @@
     },
     "actions": {
       "gallery": "Gallery"
-    },
-    "hero": {
-      "placeholder": "Select an image model"
     },
     "badges": {
       "installed": "Installed",
@@ -259,20 +251,6 @@
     "recent": {
       "openGallery": "Open Gallery",
       "emptyHint": "Nothing here yet. Write a prompt and press Generate image; every image is saved to the Gallery."
-    },
-    "aspectRatios": {
-      "square": {
-        "label": "Square"
-      },
-      "portrait": {
-        "label": "Portrait"
-      },
-      "landscape": {
-        "label": "Landscape"
-      },
-      "wide": {
-        "label": "Wide"
-      }
     },
     "quality": {
       "fast": {
@@ -387,7 +365,6 @@
     "memory": {
       "defaultFallback": "~{value} (default — restart backend for real detection)"
     },
-    "subtitle": "Choose a video model to get started",
     "actions": {
       "downloadModel": "Download model",
       "loadIntoMemory": "Load into memory",
@@ -1496,7 +1473,6 @@
     "referenceHintMany": "Up to {max} images. The model edits or re-draws them from your prompt, to keep a subject or style.",
     "strength": "Strength",
     "startLabel": "Start image",
-    "startHint": "The clip begins on this image.",
     "endLabel": "End image (optional)",
     "endHint": "The clip ends on this image. Use it alone and the prompt moves toward this image."
   },
@@ -1676,8 +1652,6 @@
       "copyFailed": "The copy in your folder could not be saved: {reason}"
     },
     "options": {
-      "reference": "Reference audio",
-      "referenceRights": "You are responsible for rights in audio you supply.",
       "auto": "Auto",
       "bpm": "BPM",
       "key": "Key",
@@ -2928,8 +2902,7 @@
       "pack": {
         "failedTitle": "The sounds pack could not be installed.",
         "title": "Install the sounds pack",
-        "body": "Sound effects run in a small pack of their own. About {size} GB, installed once.",
-        "install": "Install the sounds pack"
+        "body": "Sound effects run in a small pack of their own. About {size} GB, installed once."
       }
     },
     "aceMusic": {

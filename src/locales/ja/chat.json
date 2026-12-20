@@ -48,16 +48,12 @@
     "enabledTooltip": "ツールが有効です(Web 検索、コード、計算機、ファイルリーダー)"
   },
   "newSession": "新規セッション",
-  "newSessionTitle": "無題のチャット",
   "deleteSession": "セッションを削除",
-  "deleteSessionConfirm": "このチャットを削除しますか?この操作は取り消せません。",
   "renameSession": "セッション名を変更",
-  "exportSession": "セッションをエクスポート",
   "promptPlaceholder": "メッセージを送信…",
   "promptPlaceholderImage": "画像を説明するか、ドロップして話し合いましょう…",
   "stopGeneration": "生成を停止",
   "regenerateResponse": "応答を再生成",
-  "branchHere": "このターンから分岐",
   "copyMessage": "メッセージをコピー",
   "copyAsMarkdown": "Markdown としてコピー",
   "tokensUsed": "{count, plural, other {# トークン}}",
@@ -75,16 +71,8 @@
   },
   "attachments": {
     "image": "画像を添付",
-    "document": "ドキュメントを添付",
-    "code": "コードを添付",
-    "removeAttachment": "添付を削除",
     "imageTooLarge": "画像は 10MB 以下にしてください",
     "unsupported": "{name} は、このチャットで読み取れないファイルです"
-  },
-  "modelPicker": {
-    "label": "モデル",
-    "noneSelected": "モデルが読み込まれていません",
-    "loadModel": "モデルを読み込む"
   },
   "header": {
     "expandChatList": "チャットリストを展開",

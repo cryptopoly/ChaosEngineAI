@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 export type ActionIconName =
   | "cancel"
@@ -238,37 +238,6 @@ export function ModelActionIcon({ name, className }: IconProps) {
         </Svg>
       );
   }
-}
-
-type IconActionButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  icon: ActionIconName;
-  label: string;
-  buttonStyle?: "primary" | "secondary";
-  danger?: boolean;
-};
-
-export function IconActionButton({
-  icon,
-  label,
-  buttonStyle = "secondary",
-  danger = false,
-  className = "",
-  title,
-  type = "button",
-  ...props
-}: IconActionButtonProps) {
-  return (
-    <button
-      {...props}
-      className={`${buttonStyle}-button icon-button action-icon-button${danger ? " danger-button" : ""}${className ? ` ${className}` : ""}`}
-      type={type}
-      title={title ?? label}
-      aria-label={label}
-    >
-      <ModelActionIcon name={icon} />
-      <span className="sr-only">{label}</span>
-    </button>
-  );
 }
 
 export function StatusIcon({

@@ -499,13 +499,6 @@ class ChaosEngineState:
     # The methods stay on the class so internal call sites that go through
     # ``self._cache_label(...)`` etc. don't need to be touched.
 
-    def _cache_strategy_label(self, bits: int, fp16_layers: int) -> str:
-        return _metrics.native_cache_strategy_label(bits, fp16_layers)
-
-    @staticmethod
-    def _native_cache_label() -> str:
-        return _metrics.native_cache_strategy_label(0, 0)
-
     def _cache_label(self, *, cache_strategy: str, bits: int, fp16_layers: int) -> str:
         return _metrics.cache_label(cache_strategy=cache_strategy, bits=bits, fp16_layers=fp16_layers)
 
@@ -828,17 +821,11 @@ class ChaosEngineState:
 
         return runtime_target or model_ref, resolved_backend
 
-    def _default_session_model(self) -> dict[str, Any]:
-        return _sessions.default_session_model(self)
-
     def _promote_session(self, session: dict[str, Any]) -> None:
         _sessions.promote_session(self, session)
 
     def _persist_sessions(self) -> None:
         _sessions.persist_sessions(self)
-
-    def _unique_session_title(self, base_title: str, *, exclude_session_id: str | None = None) -> str:
-        return _sessions.unique_session_title(self, base_title, exclude_session_id=exclude_session_id)
 
     def _auto_session_title(self, prompt: str | None, *, exclude_session_id: str | None = None) -> str:
         return _sessions.auto_session_title(self, prompt, exclude_session_id=exclude_session_id)
@@ -976,9 +963,6 @@ class ChaosEngineState:
     def delete_model_path(self, path: str) -> dict[str, Any]:
         return _lifecycle.delete_model_path(self, path)
 
-    def _session_docs_dir(self, session_id: str) -> Path:
-        return _docs.session_docs_dir(self, session_id)
-
     def list_documents(self, session_id: str) -> list[dict[str, Any]]:
         return _docs.list_session_documents(self, session_id)
 
@@ -989,9 +973,6 @@ class ChaosEngineState:
         return _docs.delete_session_document(self, session_id, doc_id)
 
     # -- Phase 3.7: workspace knowledge stack helpers --------------------
-
-    def _workspace_dir(self, workspace_id: str) -> Path:
-        return _docs.workspace_docs_dir(self, workspace_id)
 
     def upload_workspace_document(
         self,
@@ -1029,13 +1010,6 @@ class ChaosEngineState:
 
     def download_status(self) -> list[dict[str, Any]]:
         return _downloads.download_status(self)
-
-    @staticmethod
-    def _loaded_model_matches_repo_cache(loaded: Any, repo: str, repo_cache_dir: Path) -> bool:
-        return _downloads.loaded_model_matches_repo_cache(loaded, repo, repo_cache_dir)
-
-    def _unload_repo_from_runtimes(self, repo: str, repo_cache_dir: Path) -> None:
-        _downloads.unload_repo_from_runtimes(self, repo, repo_cache_dir)
 
     def request_cancel_chat(self, session_id: str) -> dict[str, Any]:
         """Mark a chat generation for cancellation.

@@ -38,12 +38,6 @@ export function voiceDisplayName(id: string): string {
   return state.voices?.find((voice) => voice.id === id)?.name ?? id;
 }
 
-/** For tests: forget the list read so far. */
-export function resetVoiceList() {
-  state = { voices: null, failed: false };
-  pending = null;
-}
-
 export interface VoiceList {
   voices: VoiceEntry[] | null;
   /** The list could not be read (the picker says so in plain words, with Retry). */

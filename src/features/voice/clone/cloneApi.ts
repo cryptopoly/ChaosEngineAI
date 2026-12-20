@@ -2,7 +2,7 @@ import type { ModelAdvicePick } from "../../../types";
 /** Voice cloning endpoints (``/api/voice/clone/*``). */
 
 import { apiFetch, fetchJson, postJson, readVoiceError } from "../../../api";
-import type { VoiceLibraryItem, VoiceModelRow } from "../../../types";
+import type { VoiceModelRow } from "../../../types";
 
 export interface CloneModel {
   /** The catalogue's recommendation, when this is the cloning pick on this computer. */
@@ -77,10 +77,6 @@ export async function deleteSpeechModel(key: string): Promise<{ freedGb: number 
   return await postJson("/api/voice/clone/models/delete", { key }, 120000);
 }
 
-export async function listClonedVoices(): Promise<ClonedVoice[]> {
-  return (await fetchJson<{ voices: ClonedVoice[] }>("/api/voice/clone/voices", 15000)).voices;
-}
-
 export async function createClonedVoice(fields: {
   speakerName: string;
   basis: "own" | "permission";
@@ -110,9 +106,4 @@ export async function createClonedVoice(fields: {
 export async function deleteClonedVoice(id: string): Promise<void> {
   const response = await apiFetch(`/api/voice/clone/voices/${id}`, { method: "DELETE" });
   if (!response.ok) throw await readVoiceError(response, `Deleting failed with status ${response.status}`);
-}
-
-export async function speakCloned(voiceId: string, text: string, model: string): Promise<VoiceLibraryItem> {
-  // Loading the model and speaking can take a few minutes the first time.
-  return await postJson<VoiceLibraryItem>("/api/voice/clone/speak", { voiceId, text, model }, 900000);
 }

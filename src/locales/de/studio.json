@@ -121,11 +121,6 @@
     "stepOfTotal": "Schritt {current} von {total}",
     "estimatedRemaining": "Noch ca. {seconds} s"
   },
-  "advanced": {
-    "title": "Erweitert",
-    "show": "Erweiterte Einstellungen anzeigen",
-    "hide": "Erweiterte Einstellungen ausblenden"
-  },
   "runtimeBanner": {
     "loadingModel": "Modell wird in den Speicher geladen...",
     "cudaTorchInstalled": "CUDA-torch installiert.",
@@ -167,9 +162,6 @@
     },
     "actions": {
       "gallery": "Galerie"
-    },
-    "hero": {
-      "placeholder": "Bildmodell auswählen"
     },
     "badges": {
       "installed": "Installiert",
@@ -259,20 +251,6 @@
     "recent": {
       "openGallery": "Galerie öffnen",
       "emptyHint": "Noch nichts hier. Schreibe einen Prompt und drücke Bild generieren; jedes Bild wird in der Galerie gespeichert."
-    },
-    "aspectRatios": {
-      "square": {
-        "label": "Quadrat"
-      },
-      "portrait": {
-        "label": "Hochformat"
-      },
-      "landscape": {
-        "label": "Querformat"
-      },
-      "wide": {
-        "label": "Breit"
-      }
     },
     "quality": {
       "fast": {
@@ -387,7 +365,6 @@
     "memory": {
       "defaultFallback": "~{value} (Standard — Backend für echte Erkennung neu starten)"
     },
-    "subtitle": "Wähle ein Videomodell, um zu beginnen",
     "actions": {
       "downloadModel": "Modell herunterladen",
       "loadIntoMemory": "In Speicher laden",
@@ -1496,7 +1473,6 @@
     "referenceHintMany": "Bis zu {max} Bilder. Das Modell bearbeitet oder zeichnet sie nach deinem Prompt neu, um ein Motiv oder einen Stil beizubehalten.",
     "strength": "Stärke",
     "startLabel": "Startbild",
-    "startHint": "Der Clip beginnt mit diesem Bild.",
     "endLabel": "Endbild (optional)",
     "endHint": "Der Clip endet mit diesem Bild. Allein verwendet, bewegt sich der Prompt auf dieses Bild zu."
   },
@@ -1676,8 +1652,6 @@
       "copyFailed": "Die Kopie in Ihrem Ordner konnte nicht gespeichert werden: {reason}"
     },
     "options": {
-      "reference": "Referenzaudio",
-      "referenceRights": "Du bist für die Rechte an Audio verantwortlich, das du bereitstellst.",
       "auto": "Auto",
       "bpm": "BPM",
       "key": "Tonart",
@@ -2928,8 +2902,7 @@
       "pack": {
         "failedTitle": "Das Sound-Paket konnte nicht installiert werden.",
         "title": "Sound-Paket installieren",
-        "body": "Soundeffekte laufen in einem eigenen kleinen Paket. Etwa {size} GB, wird einmal installiert.",
-        "install": "Sound-Paket installieren"
+        "body": "Soundeffekte laufen in einem eigenen kleinen Paket. Etwa {size} GB, wird einmal installiert."
       }
     },
     "aceMusic": {

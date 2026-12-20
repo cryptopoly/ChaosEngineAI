@@ -250,32 +250,6 @@ class GPUMonitor:
             "power_w": None,
         }
 
-    # ------------------------------------------------------------------
-    # Fallback
-    # ------------------------------------------------------------------
-
-    def _fallback_psutil(self) -> dict[str, Any]:
-        try:
-            import psutil
-            mem = psutil.virtual_memory()
-            return {
-                "gpu_name": "System RAM (no GPU detected)",
-                "vram_total_gb": round(mem.total / (1024 ** 3), 2),
-                "vram_used_gb": round(mem.used / (1024 ** 3), 2),
-                "utilization_pct": mem.percent,
-                "temperature_c": None,
-                "power_w": None,
-            }
-        except ImportError:
-            return {
-                "gpu_name": "Unknown (psutil not installed)",
-                "vram_total_gb": 0,
-                "vram_used_gb": 0,
-                "utilization_pct": None,
-                "temperature_c": None,
-                "power_w": None,
-            }
-
 
 # Convenience wrapper
 _monitor = GPUMonitor()

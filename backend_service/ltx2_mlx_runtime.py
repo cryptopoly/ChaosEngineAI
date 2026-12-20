@@ -550,13 +550,3 @@ class Ltx2MlxVideoEngine:
             raise WarmFallback("the worker wrote no video")
         worker.after_job(reply)
         return parser.timings(time.perf_counter() - started, warm=bool(reply.get("warm")))
-
-
-def status_payload() -> dict[str, Any]:
-    """Lightweight probe for the setup route."""
-    return {
-        "installed": is_installed(),
-        "version": read_version() if is_installed() else None,
-        "supported": _apple_silicon(),
-        "repos": sorted(SUPPORTED_REPOS),
-    }

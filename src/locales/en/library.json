@@ -47,50 +47,17 @@
     "deleteFromDisk": "Delete from disk"
   },
   "myModels": {
-    "subtitle": "{count} models / {size} on disk / {dirs} directories",
-    "searchPlaceholder": "Filter by name, path, format, quant, or backend...",
     "empty": "No models found. Add directories in Settings to scan for local models.",
     "filter": {
       "all": "All",
-      "allFormats": "All formats",
-      "allBackends": "All backends",
-      "allStrategies": "All strategies"
-    },
-    "capability": {
-      "title": {
-        "agents": "Agent workflows",
-        "chat": "General chat",
-        "coding": "Coding support",
-        "multilingual": "Multilingual support",
-        "reasoning": "Reasoning-focused",
-        "thinking": "Thinking / deliberate reasoning",
-        "tool-use": "Tool use / function calling",
-        "video": "Video understanding",
-        "vision": "Image / vision support"
-      },
-      "short": {
-        "agents": "Agents",
-        "chat": "Chat",
-        "coding": "Code",
-        "multilingual": "Multi",
-        "reasoning": "Reason",
-        "thinking": "Think",
-        "tool-use": "Tools",
-        "video": "Video",
-        "vision": "Vision"
-      }
+      "allBackends": "All backends"
     },
     "strategy": {
-      "chip": "{label} ({count})",
-      "compatTooltip": "Show models compatible with {label} ({count})",
-      "dflashEmptyTooltip": "DFlash speculative-decode drafts only exist for specific base models: Qwen/Qwen3 (4B, 8B), Qwen/Qwen3-Coder (4B, 8B, 30B-A3B, Next), Qwen/Qwen3.5 (4B, 7B, 9B, 14B, 27B, 35B-A3B), Qwen/Qwen3.6-35B-A3B, meta-llama/Llama-3.1-8B-Instruct, gpt-oss (20B, 120B), moonshotai/Kimi-K2.5. Fine-tunes typically don't match. Download a base model from the Models page to enable DFlash.",
-      "memorySaverLabel": "{label} · memory saver",
-      "memorySaverTooltip": "Show models that can use {label}, a KV-cache memory saver: long chats fit in less RAM, but generation is slower than Native ({count})"
+      "dflashEmptyTooltip": "DFlash speculative-decode drafts only exist for specific base models: Qwen/Qwen3 (4B, 8B), Qwen/Qwen3-Coder (4B, 8B, 30B-A3B, Next), Qwen/Qwen3.5 (4B, 7B, 9B, 14B, 27B, 35B-A3B), Qwen/Qwen3.6-35B-A3B, meta-llama/Llama-3.1-8B-Instruct, gpt-oss (20B, 120B), moonshotai/Kimi-K2.5. Fine-tunes typically don't match. Download a base model from the Models page to enable DFlash."
     },
     "column": {
       "model": "Model",
       "format": "Format",
-      "quant": "Quant",
       "backend": "Backend",
       "size": "Size",
       "ram": "RAM",
@@ -101,12 +68,8 @@
       "gpuMemory": "GPU memory"
     },
     "status": {
-      "downloading": "Downloading",
-      "paused": "Paused",
-      "failed": "Failed",
       "incomplete": "Incomplete",
-      "incompleteReason": "Incomplete or broken",
-      "installed": "Installed"
+      "incompleteReason": "Incomplete or broken"
     },
     "badge": {
       "activeDownload": "Active download",
@@ -117,29 +80,17 @@
       "compressed": "Rough resident memory with a compressed KV cache strategy"
     },
     "download": {
-      "failed": "Download failed.",
-      "failedShort": "Download failed",
       "paused": "Download paused.",
       "inProgress": "Download in progress.",
       "downloadedDetail": "{size} downloaded."
     },
     "action": {
-      "pauseDownload": "Pause download",
-      "retryDownload": "Retry download",
-      "resumeDownload": "Resume download",
-      "cancelDownload": "Cancel download",
-      "deleteDownload": "Delete download",
-      "chatWithModel": "Chat with model",
-      "loadForServer": "Load for server",
       "deleteModel": "Delete model",
       "unstarModel": "Remove from favourites",
       "starModel": "Mark as favourite"
     }
   },
   "onlineModels": {
-    "subtitle": "{count} model families / {downloaded} downloaded locally",
-    "searchPlaceholder": "Search by name, provider, or capability...",
-    "variantCount": "{count, plural, one {# variant} other {# variants}}",
     "filter": {
       "all": "All",
       "allFormats": "All formats",
@@ -169,24 +120,6 @@
         "vision": "Vision"
       }
     },
-    "section": {
-      "curatedAria": "Curated model families"
-    },
-    "status": {
-      "countInstalled": "{count} installed",
-      "notInstalled": "Not installed"
-    },
-    "column": {
-      "variant": "Variant",
-      "format": "Format",
-      "backend": "Backend",
-      "params": "Params",
-      "size": "Size",
-      "ram": "RAM",
-      "compressed": "Compressed",
-      "context": "Context",
-      "status": "Status"
-    },
     "memory": {
       "comfortable": "Fits comfortably in {available} GB available",
       "tight": "Fits but tight against {available} GB available — close other apps before loading",
@@ -206,14 +139,6 @@
     "hub": {
       "visionTag": "vision"
     },
-    "searchError": {
-      "fallback": "Showing the last successful Discover results."
-    },
-    "empty": {
-      "capFilter": "No models match the \"{cap}\" filter.",
-      "search": "No models match \"{query}\". Try a different search term.",
-      "prompt": "Type to search for models."
-    },
     "accelFilter": {
       "memorySaverLabel": "{label} · memory saver",
       "memorySaverTooltip": "Show models that can use {label}, a KV-cache memory saver: long chats fit in less RAM, but generation is slower than Native ({count})",
@@ -221,54 +146,10 @@
     }
   },
   "imageModels": {
-    "subtitle": {
-      "withLocal": "{rows} of {total, plural, one {# model} other {# models}} with local data",
-      "none": "No image models detected locally yet"
-    },
-    "empty": {
-      "noModels": "Download an image model from Image Discover to get started.",
-      "noMatches": "No installed image models match the current filters."
-    },
-    "action": {
-      "browseCatalog": "Browse Catalog",
-      "clearFilters": "Clear Filters",
-      "generate": "Generate",
-      "pauseDownload": "Pause download",
-      "retryDownload": "Retry download",
-      "resumeDownload": "Resume download",
-      "downloadModel": "Download model",
-      "cancelDownload": "Cancel download",
-      "deleteModel": "Delete model",
-      "openModelCard": "Open model card"
-    },
-    "filter": {
-      "searchLabel": "Search",
-      "searchPlaceholder": "Filter by model, provider, repo, task, or tag...",
-      "taskLabel": "Task",
-      "statusLabel": "Status",
-      "sortByLabel": "Sort by",
-      "task": {
-        "all": "All tasks",
-        "txt2img": "Text to image",
-        "img2img": "Image to image",
-        "inpaint": "Inpaint"
-      },
-      "status": {
-        "all": "Any status",
-        "installed": "Installed",
-        "incomplete": "Incomplete",
-        "downloading": "Downloading",
-        "paused": "Paused",
-        "failed": "Failed"
-      }
-    },
     "sort": {
       "name": "Name",
       "provider": "Provider",
       "tasks": "Tasks",
-      "newestReleased": "Newest released",
-      "largestSize": "Largest size",
-      "highestRamVram": "Highest RAM/VRAM",
       "status": "Status",
       "direction": {
         "ascending": "ascending",
@@ -286,90 +167,19 @@
       "newestFirst": "newest released first",
       "oldestFirst": "oldest released first"
     },
-    "summary": {
-      "results": "{count, plural, one {# model} other {# models}} · {sortLabel}",
-      "searchChip": "Search: {query}",
-      "taskChip": "Task: {value}",
-      "statusChip": "Status: {value}"
-    },
-    "column": {
-      "model": "Model",
-      "provider": "Provider",
-      "tasks": "Tasks",
-      "size": "Size",
-      "ramVram": "RAM/VRAM",
-      "released": "Released",
-      "status": "Status"
-    },
-    "status": {
-      "installed": "Installed",
-      "downloading": "Downloading",
-      "paused": "Paused",
-      "failed": "Failed",
-      "downloadFailed": "Download failed",
-      "incomplete": "Incomplete"
-    },
-    "memory": {
-      "pending": "pending",
-      "pendingTitle": "RAM/VRAM estimate pending until model weight size is known."
-    },
-    "releaseUnknown": "Unknown",
     "sharedRepoTitle": "Uses the same download as {count} other variant(s) of {repo}. Deleting this row removes those files too.",
     "sharedRepo": "shares storage · +{count}"
   },
   "videoModels": {
-    "subtitle": {
-      "withLocal": "{rows} of {total, plural, one {# model} other {# models}} with local data",
-      "none": "No video models detected locally yet"
-    },
-    "empty": {
-      "noModels": "Download a video model from Video Discover to get started.",
-      "noMatches": "No installed video models match the current filters."
-    },
     "action": {
-      "browseCatalog": "Browse Catalog",
-      "clearFilters": "Clear Filters",
-      "generate": "Generate",
-      "pauseDownload": "Pause download",
-      "retryDownload": "Retry download",
-      "resumeDownload": "Resume download",
-      "downloadModel": "Download model",
-      "cancelDownload": "Cancel download",
-      "deleteModel": "Delete model",
-      "openModelCard": "Open model card",
       "deleteSharedGguf": "Delete shared GGUF download",
       "deleteSharedTextEncoder": "Delete shared text encoder download",
       "deleteSharedComponent": "Delete shared component download"
-    },
-    "filter": {
-      "searchLabel": "Search",
-      "searchPlaceholder": "Filter by model, provider, repo, task, or tag...",
-      "taskLabel": "Task",
-      "statusLabel": "Status",
-      "sortByLabel": "Sort by",
-      "task": {
-        "all": "All tasks",
-        "txt2video": "Text to video",
-        "img2video": "Image to video",
-        "video2video": "Video to video"
-      },
-      "status": {
-        "all": "Any status",
-        "loaded": "In memory",
-        "installed": "Installed",
-        "incomplete": "Incomplete",
-        "downloading": "Downloading",
-        "paused": "Paused",
-        "failed": "Failed"
-      }
     },
     "sort": {
       "name": "Name",
       "provider": "Provider",
       "tasks": "Tasks",
-      "newestReleased": "Newest released",
-      "largestSize": "Largest size",
-      "highestRamVram": "Highest RAM/VRAM",
       "status": "Status",
       "direction": {
         "ascending": "ascending",
@@ -387,35 +197,6 @@
       "newestFirst": "newest released first",
       "oldestFirst": "oldest released first"
     },
-    "summary": {
-      "results": "{count, plural, one {# model} other {# models}} · {sortLabel}",
-      "searchChip": "Search: {query}",
-      "taskChip": "Task: {value}",
-      "statusChip": "Status: {value}"
-    },
-    "column": {
-      "model": "Model",
-      "provider": "Provider",
-      "tasks": "Tasks",
-      "size": "Size",
-      "ramVram": "RAM/VRAM",
-      "released": "Released",
-      "status": "Status"
-    },
-    "status": {
-      "loaded": "Loaded in memory",
-      "installed": "Installed",
-      "downloading": "Downloading",
-      "paused": "Paused",
-      "failed": "Failed",
-      "downloadFailed": "Download failed",
-      "incomplete": "Incomplete"
-    },
-    "memory": {
-      "pending": "pending",
-      "pendingTitle": "RAM/VRAM estimate pending until model weight size is known."
-    },
-    "releaseUnknown": "Unknown",
     "sharedRepo": "shares storage · +{count}",
     "sharedRepoTitle": "Uses the same download as {count} other variant(s) of {repo}. Deleting this row removes those files too."
   },
@@ -431,36 +212,20 @@
       "pending": "pending",
       "pendingTitle": "RAM/VRAM estimate pending until model weight size is known."
     },
-    "subtitle": "{filtered} of {total} models / live Hugging Face metadata",
     "hero": {
-      "heading": "Browse and download image models for local generation.",
-      "body": "Download any model to use it in Image Studio. Runtime status lives in the Studio tab.",
-      "installedModels": "Installed Models",
       "openStudio": "Open Studio"
     },
     "filter": {
       "search": "Search",
       "searchPlaceholder": "Search FLUX, SDXL, provider, task, tags, license...",
       "task": "Task",
-      "access": "Access",
-      "status": "Status",
-      "sortBy": "Sort by",
-      "clear": "Clear Filters"
+      "access": "Access"
     },
     "task": {
       "all": "All tasks",
       "txt2img": "Text to image",
       "img2img": "Image to image",
       "inpaint": "Inpaint"
-    },
-    "status": {
-      "any": "Any status",
-      "installed": "Installed",
-      "notInstalled": "Not installed",
-      "downloading": "Downloading",
-      "paused": "Paused",
-      "failed": "Failed",
-      "incomplete": "Incomplete"
     },
     "sort": {
       "name": "Name",
@@ -472,16 +237,6 @@
       "likes": "Most likes",
       "downloads": "Most downloads",
       "status": "Status"
-    },
-    "summary": {
-      "count": "{count, plural, one {# model} other {# models}} · {sortLabel}",
-      "searchBadge": "Search: {query}",
-      "taskBadge": "Task: {task}",
-      "accessBadge": "Access: {access}",
-      "statusBadge": "Status: {status}"
-    },
-    "empty": {
-      "body": "Try broadening the filters or search terms."
     },
     "column": {
       "model": "Model",
@@ -495,17 +250,9 @@
     "unknown": "Unknown",
     "action": {
       "generate": "Generate",
-      "pauseDownload": "Pause download",
-      "cancelDownload": "Cancel download",
-      "resumeDownload": "Resume download",
-      "deleteDownload": "Delete download",
-      "retryDownload": "Retry download",
-      "downloadModel": "Download model",
-      "deleteModel": "Delete model",
       "openHuggingFace": "Open on Hugging Face",
       "huggingFace": "Hugging Face",
-      "settings": "Settings",
-      "trackedOnly": "Tracked only — not yet launchable"
+      "settings": "Settings"
     },
     "trackedOnly": {
       "tooltip": "Watching upstream — Studio playback for this family isn't wired yet. Catalog entry is for awareness; download won't unlock Studio.",
@@ -522,32 +269,18 @@
       "pendingTitle": "RAM/VRAM estimate pending until model weight size is known."
     },
     "action": {
-      "cancelDownload": "Cancel download",
-      "deleteModel": "Delete model",
-      "deleteDownload": "Delete download",
       "generate": "Generate",
       "installing": "Installing",
       "install": "Install",
-      "pauseDownload": "Pause download",
-      "resumeDownload": "Resume download",
-      "retryDownload": "Retry download",
-      "downloadModel": "Download model",
       "openModelCard": "Open model card"
     },
-    "subtitle": "{filtered} of {total} video models / live Hugging Face metadata",
     "hero": {
-      "heading": "Browse and download video models for local generation.",
-      "body": "Download any model to use it in Video Studio. Runtime status lives in the Studio tab.",
-      "installedModels": "Installed Models",
       "openStudio": "Open Studio"
     },
     "filter": {
       "search": "Search",
       "searchPlaceholder": "Search LTX, Wan, Mochi, provider, tags...",
-      "task": "Task",
-      "status": "Status",
-      "sortBy": "Sort by",
-      "clear": "Clear Filters"
+      "task": "Task"
     },
     "task": {
       "all": "All tasks",
@@ -556,13 +289,6 @@
       "video2video": "Video to video"
     },
     "status": {
-      "any": "Any status",
-      "installed": "Installed",
-      "notInstalled": "Not installed",
-      "downloading": "Downloading",
-      "paused": "Paused",
-      "failed": "Failed",
-      "incomplete": "Incomplete",
       "installing": "Installing"
     },
     "sort": {
@@ -575,15 +301,6 @@
       "likes": "Most likes",
       "downloads": "Most downloads",
       "status": "Status"
-    },
-    "summary": {
-      "count": "{count, plural, one {# model} other {# models}} · {sortLabel}",
-      "searchBadge": "Search: {query}",
-      "taskBadge": "Task: {task}",
-      "statusBadge": "Status: {status}"
-    },
-    "empty": {
-      "body": "Try broadening the filters or search terms."
     },
     "column": {
       "model": "Model",

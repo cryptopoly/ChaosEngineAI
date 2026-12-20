@@ -476,7 +476,13 @@ def mmproj_for(model_gguf_path: str | None) -> str | None:
 
     if not candidates:
         return None
+    # Same preference as a download (``_best_mmproj``): an F32 beside an F16 is twice the memory for the same
+    # pictures (B1291). With none of those precisions on disk the largest is kept.
     candidates.sort(key=lambda f: f.stat().st_size, reverse=True)
+    for tag in _MMPROJ_PREFERENCE:
+        for entry in candidates:
+            if tag in re.split(r"[-.]", entry.name.lower()):
+                return str(entry)
     return str(candidates[0])
 
 

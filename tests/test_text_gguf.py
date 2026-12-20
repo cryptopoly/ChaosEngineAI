@@ -255,6 +255,19 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(Path(text_gguf.resolve_spec_sidecar(resolved)[1]).parent.name, revision)
         self.assertIsNone(text_gguf.pinned_revision(_QWEN_REPO))
 
+    def test_projector_follows_the_download_preference_not_size(self) -> None:
+        # B1291: a folder holding F32 and F16 projectors loaded the 2.3 GB F32.
+        snap = self.root / "models--unsloth--G-GGUF" / "snapshots" / "rev"
+        model = _write(snap / "G-Q4_K_M.gguf", 16)
+        _write(snap / "mmproj-F32.gguf", 8)
+        _write(snap / "mmproj-BF16.gguf", 4)
+        f16 = _write(snap / "mmproj-F16.gguf", 4)
+        self.assertEqual(text_gguf.mmproj_for(str(model)), str(f16))
+        f16.unlink()
+        self.assertTrue(text_gguf.mmproj_for(str(model)).endswith("mmproj-BF16.gguf"))
+        (snap / "mmproj-BF16.gguf").unlink()
+        self.assertTrue(text_gguf.mmproj_for(str(model)).endswith("mmproj-F32.gguf"))
+
     def test_pin_missing_on_disk_falls_back_to_largest(self) -> None:
         snap = self.root / "models--lmstudio-community--Qwen3.6-27B-GGUF" / "snapshots" / "rev"
         largest = _write(snap / "Qwen3.6-27B-Q8_0.gguf", 29)

@@ -293,7 +293,7 @@ from the backend's own Python as a separate process. Pinned versions, wheels onl
 
 | Package | Version | Licence |
 |---|---|---|
-| MediaPipe (Google, Face Landmarker) | 1.2.3 | Apache 2.0 |
+| MediaPipe (Google, Face Landmarker) | 1.5.0 | Apache 2.0 |
 | opencv-python-headless (OpenCV) | 5.1.0.95 | Apache 2.0 (bundled third-party notices in the wheel) |
 | absl-py | 2.5.1 | Apache 2.0 |
 | flatbuffers | 25.12.19 | Apache 2.0 |

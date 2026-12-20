@@ -5,7 +5,6 @@ export { useImageState } from "./useImageState";
 export { useVideoState } from "./useVideoState";
 export { useBenchmarks } from "./useBenchmarks";
 export { useSettings } from "./useSettings";
-export { useServerLog } from "./useServerLog";
 export { useSidebarPrefs } from "./useSidebarPrefs";
 export { UI_SCALES, useUiScale, type UiScale } from "./useUiScale";
 export { useGpuStatus } from "./useGpuStatus";

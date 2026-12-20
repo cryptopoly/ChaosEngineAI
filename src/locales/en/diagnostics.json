@@ -39,12 +39,6 @@
     "downloadSnapshot": "Download snapshot",
     "openLogFolder": "Open log folder"
   },
-  "logsTab": {
-    "title": "Logs",
-    "subtitle": "Searchable view over the sidecar, runtime, and server channels.",
-    "filterPlaceholder": "Filter logs",
-    "emptyFiltered": "No log lines match the current filter."
-  },
   "accelerators": {
     "title": "Accelerators",
     "subtitle": "Optional speed-ups for image, video and chat inference, and the Windows WSL bridge."

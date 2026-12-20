@@ -39,12 +39,6 @@
     "downloadSnapshot": "Télécharger l'instantané",
     "openLogFolder": "Ouvrir le dossier des journaux"
   },
-  "logsTab": {
-    "title": "Journaux",
-    "subtitle": "Vue recherchable sur les canaux sidecar, runtime et serveur.",
-    "filterPlaceholder": "Filtrer les journaux",
-    "emptyFiltered": "Aucune ligne de journal ne correspond au filtre actuel."
-  },
   "accelerators": {
     "title": "Accélérateurs",
     "subtitle": "Accélérations optionnelles pour l'inférence image, vidéo et chat, ainsi que le pont WSL de Windows."

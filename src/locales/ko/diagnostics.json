@@ -39,12 +39,6 @@
     "downloadSnapshot": "스냅샷 다운로드",
     "openLogFolder": "로그 폴더 열기"
   },
-  "logsTab": {
-    "title": "로그",
-    "subtitle": "사이드카, 런타임 및 서버 채널에 대한 검색 가능한 뷰.",
-    "filterPlaceholder": "로그 필터",
-    "emptyFiltered": "현재 필터와 일치하는 로그 줄이 없습니다."
-  },
   "accelerators": {
     "title": "가속기",
     "subtitle": "이미지, 비디오, 채팅 추론을 위한 선택적 가속 기능과 Windows WSL 브리지입니다."

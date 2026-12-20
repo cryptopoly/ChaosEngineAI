@@ -13,7 +13,6 @@ function row(over: Partial<Adapter> = {}): Adapter {
     base_model: "mlx-community/Qwen2.5-0.5B-Instruct-4bit",
     created: "2026-11-18 07:40",
     size_bytes: 3 * 1048576,
-    config: {},
     ...over,
   };
 }
@@ -31,6 +30,12 @@ describe("AdapterCard", () => {
     const html = renderToStaticMarkup(<AdapterCard adapter={row({ created: undefined, size_bytes: undefined as never })} />);
     expect(html).not.toContain("Created:");
     expect(html).toContain("Size: 0.0 MB");
+  });
+
+  it("uses theme colours, not fixed hex values, so the theme and the stronger-borders switch reach the card", () => {
+    const html = renderToStaticMarkup(<AdapterCard adapter={row()} />);
+    expect(html).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);
+    expect(html).toContain("var(--border)");
   });
 });
 

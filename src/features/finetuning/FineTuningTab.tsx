@@ -10,7 +10,6 @@ export interface Adapter {
   base_model: string;
   created?: string;
   size_bytes: number;
-  config: Record<string, unknown>;
 }
 
 interface FineTuningTabProps {
@@ -22,18 +21,18 @@ export function AdapterCard({ adapter }: { adapter: Adapter }) {
   return (
     <div
       style={{
-        border: "1px solid #27303a",
+        border: "1px solid var(--border)",
         borderRadius: 8,
         padding: 12,
-        background: "#1a1f26",
+        background: "var(--panel-alt)",
         overflowWrap: "anywhere",
       }}
     >
-      <div style={{ fontWeight: 600, color: "#c8d0da", marginBottom: 4 }}>{adapter.name}</div>
-      <div style={{ fontSize: 12, color: "#7a8594" }}>{t("fineTuning.adapterBase", { value: adapter.base_model, defaultValue: "Base: {value}" })}</div>
-      <div style={{ fontSize: 12, color: "#7a8594" }}>{t("fineTuning.adapterSize", { value: ((adapter.size_bytes ?? 0) / 1048576).toFixed(1), defaultValue: "Size: {value} MB" })}</div>
+      <div style={{ fontWeight: 600, color: "var(--muted-strong)", marginBottom: 4 }}>{adapter.name}</div>
+      <div style={{ fontSize: 12, color: "var(--muted)" }}>{t("fineTuning.adapterBase", { value: adapter.base_model, defaultValue: "Base: {value}" })}</div>
+      <div style={{ fontSize: 12, color: "var(--muted)" }}>{t("fineTuning.adapterSize", { value: ((adapter.size_bytes ?? 0) / 1048576).toFixed(1), defaultValue: "Size: {value} MB" })}</div>
       {adapter.created ? (
-        <div style={{ fontSize: 11, color: "#5a6574", marginTop: 4 }}>{t("fineTuning.adapterCreated", { value: adapter.created, defaultValue: "Created: {value}" })}</div>
+        <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>{t("fineTuning.adapterCreated", { value: adapter.created, defaultValue: "Created: {value}" })}</div>
       ) : null}
     </div>
   );
@@ -85,7 +84,7 @@ export function FineTuningTab({ backendOnline }: FineTuningTabProps) {
         ) : adapters.length === 0 ? (
           <div style={{ padding: 24, textAlign: "center" }}>
             <p className="muted-text" style={{ marginBottom: 8 }}>{t("fineTuning.noAdapters", { defaultValue: "No LoRA adapters found." })}</p>
-            <p style={{ color: "#5a6574", fontSize: 12 }}>
+            <p style={{ color: "var(--muted)", fontSize: 12 }}>
               {t("fineTuning.noAdaptersHint", { defaultValue: "Adapter folders (with adapter_config.json) inside your model folders are listed here." })}
             </p>
           </div>

@@ -63,7 +63,7 @@
     "benchmarks": "執行新的基準測試",
     "benchmarkHistory": "比較已儲存的執行",
     "conversion": "將模型轉換為 MLX 格式",
-    "fineTuning": "LoRA 介面卡與訓練",
+    "fineTuning": "磁碟上的 LoRA 介面卡",
     "logs": "執行階段事件",
     "settings": "外觀、資料夾、金鑰與系統檢查",
     "voiceStudio": "說話、選擇聲音與轉錄",

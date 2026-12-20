@@ -63,7 +63,7 @@
     "benchmarks": "运行新的基准测试",
     "benchmarkHistory": "对比已保存的运行",
     "conversion": "将模型转换为 MLX 格式",
-    "fineTuning": "LoRA 适配器和训练",
+    "fineTuning": "磁盘上的 LoRA 适配器",
     "logs": "运行时事件",
     "settings": "外观、文件夹、密钥和系统检查",
     "voiceStudio": "朗读、选择语音并转写",

@@ -63,7 +63,7 @@
     "benchmarks": "새 벤치마크 실행",
     "benchmarkHistory": "저장된 실행 비교",
     "conversion": "모델을 MLX 형식으로 변환",
-    "fineTuning": "LoRA 어댑터 및 학습",
+    "fineTuning": "디스크의 LoRA 어댑터",
     "logs": "런타임 이벤트",
     "settings": "화면 모양, 폴더, 키, 시스템 점검",
     "voiceStudio": "음성 말하기, 음성 선택, 음성 받아쓰기",

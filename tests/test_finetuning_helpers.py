@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -57,6 +58,47 @@ class AdapterMetaTests(unittest.TestCase):
         self._adapter("one", {"model": "a"})
         names = [row["name"] for row in list_adapters(self.root) if row["path"].startswith(str(self.root))]
         self.assertEqual(names, ["one"])
+
+    def test_rank_of_an_mlx_lm_adapter_and_no_config_or_absolute_paths(self) -> None:
+        config = {"model": "a", "data": "/Users/someone/private/train.jsonl", "lora_parameters": {"rank": 16}}
+        meta = _read_adapter_meta(self._adapter("ranked", config))
+        self.assertEqual(meta["lora_rank"], 16)
+        self.assertNotIn("config", meta)
+        self.assertNotIn("train.jsonl", json.dumps(meta))
+
+    def test_paths_under_home_come_back_with_a_tilde(self) -> None:
+        from unittest import mock
+
+        with mock.patch.object(Path, "home", return_value=self.root):
+            meta = _read_adapter_meta(self._adapter("homed", {"model": str(self.root / "Models" / "qwen")}))
+        self.assertEqual(meta["path"], "~/homed".replace("/", os.sep))
+        self.assertEqual(meta["base_model"], "~" + os.sep + os.path.join("Models", "qwen"))
+
+    def test_size_leaves_out_checkpoints(self) -> None:
+        folder = self._adapter("ckpt", {"model": "a"})
+        (folder / "0000100_adapters.safetensors").write_bytes(b"\0" * 100_000)
+        (folder / "checkpoint-5").mkdir()
+        (folder / "checkpoint-5" / "adapter_model.safetensors").write_bytes(b"\0" * 100_000)
+        self.assertLess(_read_adapter_meta(folder)["size_bytes"], 10_000)
+
+    def test_settings_model_folders_are_searched_and_the_scan_is_cached(self) -> None:
+        from backend_service.helpers import finetuning as helpers
+
+        helpers._scan_cache.clear()
+        self.addCleanup(helpers._scan_cache.clear)
+        data_dir = self.root / "data"
+        data_dir.mkdir()
+        models = self.root / "models"
+        models.mkdir()
+        (models / "found").mkdir()
+        (models / "found" / "adapter_config.json").write_text("{}", encoding="utf-8")
+        names = {row["name"] for row in list_adapters(data_dir, [models])}
+        self.assertIn("found", names)
+        (models / "later").mkdir()
+        (models / "later" / "adapter_config.json").write_text("{}", encoding="utf-8")
+        self.assertNotIn("later", {row["name"] for row in list_adapters(data_dir, [models])})
+        helpers._scan_cache.clear()
+        self.assertIn("later", {row["name"] for row in list_adapters(data_dir, [models])})
 
     def test_adapters_route_runs_off_the_event_loop(self) -> None:
         # The scan walks the whole model cache (seconds on a large one); a coroutine route would stall every request.

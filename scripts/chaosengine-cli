@@ -1936,9 +1936,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("settings-storage-get").set_defaults(func=cmd_settings_storage_get)
     sub.add_parser("workspaces-list").set_defaults(func=cmd_workspaces_list)
     sub.add_parser("tools-list").set_defaults(func=cmd_tools_list)
-    sub.add_parser("adapters-list").set_defaults(func=cmd_adapters_list)
+    sub.add_parser("adapters-list", help="List the LoRA adapter folders found on disk.").set_defaults(func=cmd_adapters_list)
     sub.add_parser("finetuning-status").set_defaults(func=cmd_finetuning_status)
-    s = sub.add_parser("finetuning-start"); s.add_argument("--body", default=None); s.add_argument("--file", default=None); s.add_argument("--timeout", type=float, default=60.0); s.set_defaults(func=cmd_finetuning_start)
+    s = sub.add_parser("finetuning-start", help="Not available in this version: training is not built, the backend answers 501."); s.add_argument("--body", default=None); s.add_argument("--file", default=None); s.add_argument("--timeout", type=float, default=60.0); s.set_defaults(func=cmd_finetuning_start)
     sub.add_parser("auth-session").set_defaults(func=cmd_auth_session)
 
     # -- HTML Challenges --

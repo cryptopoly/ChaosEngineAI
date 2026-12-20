@@ -63,7 +63,7 @@
     "benchmarks": "新しいベンチマークを実行",
     "benchmarkHistory": "保存された実行を比較",
     "conversion": "モデルを MLX 形式に変換",
-    "fineTuning": "LoRA アダプターとトレーニング",
+    "fineTuning": "ディスク上の LoRA アダプター",
     "logs": "ランタイムイベント",
     "settings": "外観、フォルダー、キー、システムチェック",
     "voiceStudio": "話す、声を選ぶ、文字起こしをする",

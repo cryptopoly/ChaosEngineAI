@@ -51,7 +51,8 @@ def get_adapters(request: Request) -> dict[str, Any]:
     """List available LoRA adapters found on disk.
 
     A plain ``def`` on purpose: the scan walks the whole model cache (4 s on a 270 GB cache), and FastAPI runs
-    a plain function in a worker thread, so the walk no longer stalls every other request.
+    a plain function in a worker thread, so the walk no longer stalls every other request. The model folders
+    in Settings are searched too, and the result is kept for a minute (``list_adapters``).
     """
     state = request.app.state.chaosengine
     data_dir = Path(state.settings.get("dataDirectory", "")).expanduser()
@@ -59,7 +60,12 @@ def get_adapters(request: Request) -> dict[str, Any]:
         # Fall back to home Models dir
         data_dir = Path.home() / "Models"
 
-    adapters = list_adapters(data_dir)
+    model_dirs = [
+        Path(str(entry.get("path") or "")).expanduser()
+        for entry in state.settings.get("modelDirectories") or []
+        if isinstance(entry, dict) and entry.get("enabled", True) and str(entry.get("path") or "").strip()
+    ]
+    adapters = list_adapters(data_dir, model_dirs)
     return {"adapters": adapters, "count": len(adapters)}
 
 

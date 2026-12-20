@@ -63,7 +63,7 @@
     "benchmarks": "Neuen Benchmark ausführen",
     "benchmarkHistory": "Gespeicherte Läufe vergleichen",
     "conversion": "Modelle in MLX-Format konvertieren",
-    "fineTuning": "LoRA-Adapter und Training",
+    "fineTuning": "LoRA-Adapter auf dem Datenträger",
     "logs": "Laufzeitereignisse",
     "settings": "Darstellung, Ordner, Schlüssel und Systemprüfungen",
     "voiceStudio": "Sprechen, Stimmen wählen und transkribieren",

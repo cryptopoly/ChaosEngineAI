@@ -2694,7 +2694,8 @@
       "shape": null,
       "shapeLine": null,
       "changeShape": null,
-      "reframeWarn": null
+      "reframeWarn": null,
+      "changed": null
     },
     "importAudio": "匯入音訊",
     "importAudioPath": "音訊檔案路徑",
@@ -3051,7 +3052,7 @@
     "pastePath": "改為貼上路徑",
     "pathLabel": "圖片路徑",
     "searchGallery": "搜尋圖片庫",
-    "shotTake": "鏡頭 {shot} · 版本 {take}",
+    "shotPicture": null,
     "source": {
       "file": "選擇檔案",
       "gallery": "圖片庫",

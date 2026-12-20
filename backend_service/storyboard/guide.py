@@ -56,6 +56,24 @@ def film_length(project: Project) -> dict[str, Any]:
             "asked": project.plan.filmSeconds, "leftOut": [s.id for s in project.shots if not shot_ready(s)]}
 
 
+def film_key(project: Project) -> str:
+    """A short fingerprint of what an export writes (B1548): the ready shots' places and lengths, the sound, the clip
+    and picture each shot uses, and the export settings. Prompts, plans and batches do not change it, so an export
+    is called out of date only when the film it wrote would come out different."""
+    import hashlib
+    import json
+
+    from backend_service.storyboard.timeline import compute_timeline
+
+    takes = {}
+    for shot in project.shots:
+        take = shot.active()
+        takes[shot.id] = dict(take.hashes) if take is not None else None
+    data = {"timeline": compute_timeline(project, ready_only=True).as_dict(), "takes": takes,
+            "export": project.export.model_dump(mode="json"), "name": project.name}
+    return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
+
+
 def build(project: Project, timeline: Any = None, folder: Path | None = None) -> dict[str, Any]:
     from backend_service.storyboard.coverage import coverage
     from backend_service.storyboard.line_fit import late
@@ -76,6 +94,8 @@ def build(project: Project, timeline: Any = None, folder: Path | None = None) ->
             # B1309: each shot's effective cast (ticked references, then the in-every-shot characters it keeps)
             "cast": {shot.id: effective_references(project, shot) for shot in project.shots},
             "length": film_length(project),
+            # B1548: compared with the key an export recorded, so Export says when the film changed since
+            "filmKey": film_key(project),
             # D0257: spoken lines that still run past their shot or past the film's end (Timeline and Export warn)
             "lines": late(project, timeline),
             # B1525 fix D: shots whose clip came from words alone while the film has a look (Export warns)

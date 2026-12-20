@@ -2694,7 +2694,8 @@
       "shape": null,
       "shapeLine": null,
       "changeShape": null,
-      "reframeWarn": null
+      "reframeWarn": null,
+      "changed": null
     },
     "importAudio": "wab yIqem",
     "importAudioPath": "wab nav He",
@@ -3051,7 +3052,7 @@
     "pastePath": "He yIlan",
     "pathLabel": "mIllogh He",
     "searchGallery": "mIllogh ghom yInej",
-    "shotTake": "'ay' {shot} · nID {take}",
+    "shotPicture": null,
     "source": {
       "file": "nav yIwIv",
       "gallery": "mIllogh ghom",

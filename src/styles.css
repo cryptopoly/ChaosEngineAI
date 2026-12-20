@@ -6405,7 +6405,8 @@ input[type="checkbox"]:disabled {
 
   .sidebar-panel {
     position: fixed;
-    top: var(--compact-bar-height);
+    /* Under the bar, and under the first-launch language banner when it shows above the bar (B0190). */
+    top: calc(var(--compact-bar-height) + var(--locale-banner-height, 0px));
     bottom: 0;
     left: 0;
     z-index: 90;

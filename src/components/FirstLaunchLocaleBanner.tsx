@@ -27,7 +27,7 @@
  * detected locale, or ``"en"``) so the detection does not fire again.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   changeLocale,
@@ -77,7 +77,25 @@ export function FirstLaunchLocaleBanner({
     setDetected(target);
   }, [persistedLocale]);
 
-  if (dismissed || detected === null) return null;
+  // B0190: the compact layout's nav drawer is fixed under the top bar; with the banner above the bar it must start
+  // below both, so the banner's height is published for it (`--locale-banner-height`, styles.css).
+  const bannerRef = useRef<HTMLDivElement | null>(null);
+  const shown = !dismissed && detected !== null;
+  useEffect(() => {
+    const el = bannerRef.current;
+    const root = typeof document === "undefined" ? null : document.documentElement;
+    if (!shown || !el || !root) return;
+    const publish = () => root.style.setProperty("--locale-banner-height", `${el.offsetHeight}px`);
+    publish();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(publish);
+    observer?.observe(el);
+    return () => {
+      observer?.disconnect();
+      root.style.removeProperty("--locale-banner-height");
+    };
+  }, [shown]);
+
+  if (!shown) return null;
 
   const targetMeta = SUPPORTED_META.find((entry) => entry.code === detected);
   const endonym = targetMeta?.endonym ?? detected;
@@ -110,6 +128,7 @@ export function FirstLaunchLocaleBanner({
 
   return (
     <div
+      ref={bannerRef}
       className="locale-banner"
       role="dialog"
       aria-live="polite"

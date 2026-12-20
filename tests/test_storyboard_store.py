@@ -471,6 +471,31 @@ class DepsAndBatchTests(StoreCase):
             p = self.op(p, "edit_shot", shotId=chained, startFrom="previous-shot")
         return p, ids
 
+    def test_a_clip_is_not_made_from_the_old_picture_when_the_runs_picture_was_discarded(self):
+        """B1507: the owner discards the picture a picture-and-clip run just made; its clip step must not fall back
+        to the older picture in use."""
+        p = self.new(shots=1)
+        sid = p.shots[0].id
+        _, p = self._batch(p, FakeGenerators(self.src))
+        old = p.shots[0].active()
+        p = self.op(p, "mark_redo", shotId=sid, redo=True)
+        store, case = self.store, self
+
+        class Discarding(FakeGenerators):
+            def unload(self, kind):
+                super().unload(kind)
+                q = store.load(p.id)
+                new = [t.id for t in q.shots[0].takes if t.id != old.id]
+                case.op(q, "remove_takes", shotId=sid, takeIds=new)
+
+        gens = Discarding(self.src)
+        batch, p = self._batch(p, gens)
+        self.assertEqual([c[0] for c in gens.calls if c[0] in ("still", "clip")], ["still"])
+        clip = next(r for r in batch.record().results if r.kind == "clip")
+        self.assertEqual(clip.state, "failed")
+        self.assertIn("discarded", clip.error or "")
+        self.assertEqual([t.id for t in p.shots[0].takes], [old.id])
+
     def test_batch_orders_by_kind_and_unloads_between(self):
         p, ids = self._film()
         gens = FakeGenerators(self.src)
@@ -941,3 +966,29 @@ class ReadWhileReplacedTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExportFilmKeyTests(StoreCase):
+    """B1548: an export keeps the film's key, length and shots, and the guide's key moves only when the film would."""
+
+    def test_the_key_moves_with_the_film_not_with_the_words(self):
+        from backend_service.storyboard.guide import film_key
+
+        p = self.new(shots=2)
+        sid = p.shots[0].id
+        p = self.op(p, "import_take", shotId=sid, clip=str(fake_mp4(self.src / "one.mp4")))
+        key = film_key(p)
+        p = self.op(p, "edit_shot", shotId=sid, stillPrompt="a new prompt")
+        self.assertEqual(film_key(p), key)
+        p = self.op(p, "import_take", shotId=sid, clip=str(fake_mp4(self.src / "two.mp4")))
+        self.assertNotEqual(film_key(p), key)
+
+    def test_a_finished_export_says_what_it_holds_and_keeps_it_across_a_restart(self):
+        from backend_service.storyboard.render_adapter import RenderJob
+
+        film = {"filmKey": "abc", "filmSeconds": 20.0, "shotCount": 5}
+        job = RenderJob("p", {"out_path": str(self.base / "film.mp4"), "work_dir": str(self.base), "film": film})
+        job.state = "done"
+        self.assertEqual({k: job.describe()[k] for k in film}, film)
+        again = RenderJob.from_manifest(job.manifest(), self.base, "p")
+        self.assertEqual({k: again.describe()[k] for k in film}, film)

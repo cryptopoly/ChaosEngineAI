@@ -2694,7 +2694,8 @@
       "shape": null,
       "shapeLine": null,
       "changeShape": null,
-      "reframeWarn": null
+      "reframeWarn": null,
+      "changed": null
     },
     "importAudio": "Audio importieren",
     "importAudioPath": "Pfad der Audiodatei",
@@ -3051,7 +3052,7 @@
     "pastePath": "Stattdessen einen Pfad einfügen",
     "pathLabel": "Bildpfad",
     "searchGallery": "Bildergalerie durchsuchen",
-    "shotTake": "Shot {shot} · Take {take}",
+    "shotPicture": null,
     "source": {
       "file": "Datei auswählen",
       "gallery": "Bildergalerie",

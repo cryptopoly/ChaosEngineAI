@@ -263,3 +263,33 @@ class AgentToolTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StripLooksTests(unittest.TestCase):
+    """B1528: the look words a writer repeats in a shot go before the app adds the cast's look once."""
+
+    def setUp(self):
+        from backend_service.storyboard.models import Reference
+
+        self.mia = Reference(id="c1", name="Mia", description="A woman in her thirties. Red hair in a braid, yellow raincoat, green rubber boots.")
+
+    def test_repeated_look_phrases_go_and_the_rest_stays(self):
+        cases = {
+            "Mia, in a yellow raincoat, runs to the bus at dusk.": "Mia runs to the bus at dusk.",
+            "Close on Mia (a woman in her thirties, red hair in a braid) as rain falls.": "Close on Mia as rain falls.",
+            "Mia wearing green rubber boots splashes through a puddle; wide shot.": "Mia splashes through a puddle; wide shot.",
+            "Mia, a woman in her thirties, red hair in a braid, yellow raincoat, stands alone.": "Mia stands alone.",
+            "A yellow taxi passes Mia.": "A yellow taxi passes Mia.",
+            "Mia waves.": "Mia waves.",
+        }
+        for prompt, expected in cases.items():
+            self.assertEqual(cast.strip_looks(prompt, [self.mia]), expected)
+
+    def test_apply_to_still_says_the_look_once(self):
+        from backend_service.storyboard.models import Project
+
+        project = Project.model_validate({"id": "0123456789abcdef", "name": "Rain", "references": {"characters": [self.mia.model_dump()]},
+                                          "shots": [{"id": "s1", "stillPrompt": "Mia, in a yellow raincoat, runs.", "referenceImages": ["c1"]}]})
+        _paths, prompt, _mode, _note = cast.apply_to_still(project, project.shots[0], [], 0, project.shots[0].stillPrompt)
+        self.assertEqual(prompt.lower().count("yellow raincoat"), 1)
+        self.assertTrue(prompt.startswith("Mia runs. Characters: Mia, A woman in her thirties."))

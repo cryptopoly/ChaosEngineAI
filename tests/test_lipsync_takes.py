@@ -154,3 +154,42 @@ class EstimateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StoryboardOtherTakesTests(unittest.TestCase):
+    """B0606: the lip-sync takes the score did not keep join the Studio shot as takes it does not use."""
+
+    def test_a_batch_clip_with_other_lip_sync_takes_adds_them_unused(self):
+        import tempfile
+        from pathlib import Path
+
+        from backend_service.storyboard.batch import Batch
+        from backend_service.storyboard.ops import run_op
+        from backend_service.storyboard.store import ProjectStore
+        from tests.storyboard_fixtures import FakeGenerators, fake_mp4
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "src").mkdir()
+            store = ProjectStore(base / "storyboards")
+            p = store.create("Song", None)
+            p = run_op(store, p.id, p.revision, "add_shot", {"title": "a", "stillPrompt": "a singer", "motionPrompt": "sings"})
+
+            class Singing(FakeGenerators):
+                def make_clip(self, shot, project, still):
+                    path, info = super().make_clip(shot, project, still)
+                    others = [{"path": str(fake_mp4(self.src / f"other-{n}.mp4")), "seed": 100 + n} for n in range(2)]
+                    others.append({"path": str(self.src / "missing.mp4"), "seed": 9})
+                    return path, {**info, "otherClips": others}
+
+            gens = Singing(base / "src")
+            batch = Batch(store, p.id, "both", gens.make_still, gens.make_clip, gens.unload, gens.last_frame)
+            batch.start(p.revision)
+            batch.run()
+            shot = store.load(p.id).shots[0]
+            self.assertEqual(len(shot.takes), 3)  # the kept take and two others; the missing file stays out
+            kept = shot.active()
+            others = [t for t in shot.takes if t.id != kept.id]
+            self.assertEqual([t.settings.get("clipSeed") for t in others], [100, 101])
+            self.assertTrue(all(t.still == kept.still and t.clip and t.clip != kept.clip for t in others))
+            self.assertTrue(all("clipSeconds" not in t.settings for t in others))

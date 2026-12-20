@@ -2694,7 +2694,8 @@
       "shape": "Shape",
       "shapeLine": "{shape} · {width} × {height} px, as set on Overview.",
       "changeShape": "Export in another shape",
-      "reframeWarn": "Another shape changes the whole film: the shots are reframed at export, not made again, so the edges of each picture are cut or padded."
+      "reframeWarn": "Another shape changes the whole film: the shots are reframed at export, not made again, so the edges of each picture are cut or padded.",
+      "changed": "The film changed since this export. Export again to include the changes."
     },
     "importAudio": "Import audio",
     "importAudioPath": "Path of the audio file",
@@ -3051,7 +3052,7 @@
     "pastePath": "Paste a path instead",
     "pathLabel": "Picture path",
     "searchGallery": "Search the Image gallery",
-    "shotTake": "Shot {shot} · take {take}",
+    "shotPicture": "Shot {shot} · picture {picture}",
     "source": {
       "file": "Choose file",
       "gallery": "Image gallery",

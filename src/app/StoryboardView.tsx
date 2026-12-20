@@ -17,11 +17,12 @@ import type { AppTabContext } from "./context";
  * stored route, so the entry reopens where the user left off; galleries and old tab ids write the route
  * before they move here. Only reachable when HOME_STUDIO_ENABLED is true.
  */
-function videoFitSource(ctx: AppTabContext): VideoFitSource {
+export function videoFitSource(ctx: AppTabContext): VideoFitSource {
   const status = ctx.videoState.videoRuntimeStatus;
   return {
     variants: ctx.videoState.installedVideoVariants,
-    device: status.device ?? null,
+    // Before a model loads ``device`` is null: the backend's expected device beats a guess from the browser (B1537).
+    device: status.device ?? status.expectedDevice ?? null,
     deviceMemoryGb: status.deviceMemoryGb ?? null,
     residentGb: ctx.workspace.runtime.residentModelGb ?? null,
   };

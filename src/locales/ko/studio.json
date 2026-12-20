@@ -2694,7 +2694,8 @@
       "shape": null,
       "shapeLine": null,
       "changeShape": null,
-      "reframeWarn": null
+      "reframeWarn": null,
+      "changed": null
     },
     "importAudio": "오디오 가져오기",
     "importAudioPath": "오디오 파일 경로",
@@ -3051,7 +3052,7 @@
     "pastePath": "대신 경로 붙여 넣기",
     "pathLabel": "사진 경로",
     "searchGallery": "이미지 갤러리 검색",
-    "shotTake": "컷 {shot} · 테이크 {take}",
+    "shotPicture": null,
     "source": {
       "file": "파일 선택",
       "gallery": "이미지 갤러리",

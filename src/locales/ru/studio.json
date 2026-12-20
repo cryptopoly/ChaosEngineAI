@@ -2694,7 +2694,8 @@
       "shape": null,
       "shapeLine": null,
       "changeShape": null,
-      "reframeWarn": null
+      "reframeWarn": null,
+      "changed": null
     },
     "importAudio": "Импортировать аудио",
     "importAudioPath": "Путь к аудиофайлу",
@@ -3051,7 +3052,7 @@
     "pastePath": "Вставить путь",
     "pathLabel": "Путь к картинке",
     "searchGallery": "Поиск в галерее изображений",
-    "shotTake": "Кадр {shot} · дубль {take}",
+    "shotPicture": null,
     "source": {
       "file": "Выбрать файл",
       "gallery": "Галерея изображений",

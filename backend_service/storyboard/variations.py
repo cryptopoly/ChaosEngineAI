@@ -101,6 +101,12 @@ def can_vary(shot: Shot, what: str) -> bool:
     return _why_not(shot, what) is None
 
 
+def still_varies(project: Project, shot: Shot, what: str, from_take: str | None) -> str | None:
+    """Why a waiting step of a paused run can no longer be made (B1506): the same rule a new run is planned by, read
+    again at resume, with the picture the step starts from. None when it still can."""
+    return skip_reason(project, shot, what, from_take if from_take and shot.take(from_take) is not None else None)
+
+
 def skip_reason(project: Project, shot: Shot, what: str, take_id: str | None = None) -> str | None:
     why = _why_not(shot, what, take_id)
     return why.format(n=number(project, shot)) if why else None
@@ -275,7 +281,8 @@ def store_output(batch: "Batch", p: Project, folder: Path, shot_id: str, kind: s
 
 def resume_steps(batch: "Batch", project: Project, record: Any) -> None:
     """Before a paused variation batch resumes: a waiting clip whose source take was discarded is cancelled with a
-    note, and the batch is refused when the steps left would pass the take limit."""
+    note, a step whose shot can no longer get that variation (``still_varies``) is skipped with the reason, and the
+    batch is refused when the steps left would pass the take limit."""
     from backend_service.storyboard.store import CANNOT_RESUME_NOTE
 
     left: dict[str, int] = {}
@@ -285,6 +292,10 @@ def resume_steps(batch: "Batch", project: Project, record: Any) -> None:
             continue
         if result.fromTake and shot.take(result.fromTake) is None:
             result.state, result.error = "cancelled", CANNOT_RESUME_NOTE
+            continue
+        why = still_varies(project, shot, batch.what, result.fromTake)
+        if why is not None:  # B1506: the shot changed while paused (now an upload, or starts from another shot)
+            result.state, result.error = "skipped", why
             continue
         left[shot.id] = left.get(shot.id, 0) + 1
     for shot_id, count in left.items():

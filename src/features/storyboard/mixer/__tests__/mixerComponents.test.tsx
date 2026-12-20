@@ -13,7 +13,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { ClipInspector, ShotInspector } from "../ClipInspector";
 import { CaptionsPanel } from "../CaptionsPanel";
-import { AiLabelNotice, ExportPanel, RenderProgress, type ExportPanelProps } from "../ExportPanel";
+import { AiLabelNotice, ExportPanel, filmChangedSince, RenderProgress, type ExportPanelProps } from "../ExportPanel";
 import { MixerTab } from "../MixerTab";
 import { Timeline } from "../Timeline";
 import { Transport } from "../Transport";
@@ -276,6 +276,20 @@ describe("AiLabelNotice and ExportPanel", () => {
     expect(html).toContain("film-stem-voice.wav");
     expect(html).toContain("film.srt");
     expect(html).toContain("Captions were not burned in.");
+  });
+
+  it("gives the file's own length and says when the film changed since it was written (B1548)", () => {
+    const done: StoryboardRenderJob = {
+      renderId: "r", projectId: "abc", preview: false, state: "done", progress: 1, message: "", file: "exports/film.mp4",
+      filmKey: "old", filmSeconds: 20, shotCount: 5,
+    };
+    const same = panel({ result: { job: done, bytes: 1000, changed: false } });
+    expect(same).toContain("00:20");
+    expect(same).not.toContain("The film changed since this export");
+    expect(panel({ result: { job: done, bytes: 1000, changed: true } })).toContain("The film changed since this export.");
+    expect(filmChangedSince(done, "new")).toBe(true);
+    expect(filmChangedSince(done, "old")).toBe(false);
+    expect(filmChangedSince({ filmKey: undefined }, "new")).toBe(false); // an export made before keys: no claim
   });
 
   it("cannot export an empty film or while a render runs", () => {

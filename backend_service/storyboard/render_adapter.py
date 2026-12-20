@@ -78,6 +78,7 @@ class RenderJob:
         self.warnings: list[str] = []
         self.extras: list[str] = []  # project-relative files written next to the film (captions, stems)
         self.shots: list[str] = []  # the per-shot intermediates this render uses
+        self.film: dict[str, Any] = dict(plan.get("film") or {})  # B1548: the film's key, length and shots then
         self.started_at = time.time()
         self.finished_at: float | None = None
         self.cancel_event = threading.Event()
@@ -103,6 +104,7 @@ class RenderJob:
         job.warnings = list(data.get("warnings", []))
         job.extras = list(data.get("extras", []))
         job.shots = list(data.get("shots", []))
+        job.film = dict(data.get("film") or {})
         job.started_at = float(data.get("startedAt", 0.0))
         job.finished_at = data.get("finishedAt")
         job.cancel_event = threading.Event()
@@ -126,6 +128,7 @@ class RenderJob:
             "warnings": self.warnings,
             "extras": self.extras,
             "error": self.error,
+            "film": self.film,
         }
 
     def save(self) -> None:
@@ -160,6 +163,7 @@ class RenderJob:
         }
         if self.state == "done":
             info["file"] = f"exports/{self.out_path.name}"
+            info.update(self.film)  # filmKey, filmSeconds, shotCount: what the file holds (B1548)
         if self.error:
             info["error"] = self.error
         if self.warnings:

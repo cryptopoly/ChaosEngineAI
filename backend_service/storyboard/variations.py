@@ -417,10 +417,11 @@ def remove_takes(p: Project, folder: Path, a: RemoveTakes) -> None:
 VARIATION_OPS = {"remove_takes": (RemoveTakes, remove_takes, True)}
 
 
-def replay_discard(data: dict[str, Any], entry: dict[str, Any], undo: bool) -> None:
+def replay_discard(data: dict[str, Any], entry: dict[str, Any], undo: bool, project: Project | None = None) -> None:
     """Undo or Redo of ``remove_takes``, after the store's own replay. That replay never drops a take (a batch may
     have added some since) and puts a take it brings back last. So a Redo takes the same takes out again, bar the
-    one now in use, and an Undo puts the takes back in the order they had."""
+    one now in use, and an Undo puts the takes back in the order they had. An Undo that would pass the take limit of
+    a shot that filled up since is refused with that shot's own sentence (B1512); ``project`` is the project now."""
     shots = ((entry.get("before") or {}).get("shots") or {}).get("items") or {}
     after = ((entry.get("after") or {}).get("shots") or {}).get("items") or {}
     for shot in data.get("shots", []):
@@ -431,6 +432,9 @@ def replay_discard(data: dict[str, Any], entry: dict[str, Any], undo: bool) -> N
         if undo:
             place = {take_id: index for index, take_id in enumerate(before)}
             shot["takes"] = sorted(shot.get("takes", []), key=lambda t: place.get(t["id"], len(before)))
+            now_shot = project.shot(shot["id"]) if project is not None else None
+            if now_shot is not None and len(shot["takes"]) > MAX_TAKES:
+                raise StoreError(limit_text(project, now_shot))  # type: ignore[arg-type]
             continue
         gone = set(before) - {t["id"] for t in now.get("takes", [])} - {shot.get("activeTake")}
         shot["takes"] = [t for t in shot.get("takes", []) if t["id"] not in gone]

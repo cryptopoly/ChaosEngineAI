@@ -710,6 +710,24 @@ class RemoveTakesTests(VariationCase):
         self.assertEqual([t.id for t in p.shots[0].takes], [*takes, newest])
 
 
+    def test_undo_of_a_discard_into_a_full_shot_is_refused_with_the_shots_own_sentence(self):
+        from backend_service.storyboard.models import new_id
+
+        p = self.made()
+        sid = p.shots[0].id
+        _, p = self.run_batch(p, Makers(self.src), "more-stills", count=2)
+        p = self.op(p, "remove_takes", shotId=sid, takeIds=[t.id for t in p.shots[0].takes[1:]])
+
+        def refill(project, folder):
+            shot = project.shot(sid)
+            shot.takes += [shot.takes[0].model_copy(update={"id": new_id("t")}) for _ in range(MAX_TAKES - 1)]
+
+        p = self.store.mutate(p.id, p.revision, refill, "test", reversible=False)
+        with self.assertRaises(StoreError) as caught:
+            self.store.undo(p.id, p.revision)
+        self.assertEqual(str(caught.exception), variations.limit_text(p, p.shots[0]))
+
+
 class TurnTests(VariationCase):
     def test_a_second_batch_of_the_project_waits_its_turn_as_a_whole(self):
         p = self.made(shots=2)

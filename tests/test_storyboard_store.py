@@ -1007,6 +1007,39 @@ class ExportFilmKeyTests(StoreCase):
         p = self.op(p, "import_take", shotId=sid, clip=str(fake_mp4(self.src / "two.mp4")))
         self.assertNotEqual(film_key(p), key)
 
+    def test_the_key_moves_with_the_sound_captions_logo_and_size(self):
+        from backend_service.storyboard.guide import film_key
+        from backend_service.storyboard.models import Project
+
+        base = {"id": "0123456789abcdef", "name": "Rain",
+                "audio": [{"id": "a1", "kind": "music", "source": {"path": "media/audio/song.wav"}, "start": 0.0}],
+                "captions": [{"id": "c1", "start": 0.0, "end": 1.0, "text": "Hello"}]}
+
+        def key(**over):
+            data = json.loads(json.dumps(base))
+            for path, value in over.items():
+                node = data
+                *head, last = path.split("__")
+                for part in head:
+                    node = node.setdefault(part, {}) if not part.isdigit() else node[int(part)]
+                node[last] = value
+            return film_key(Project.model_validate(data))
+
+        plain = key()
+        for change in ({"audio__0__gainDb": -6.0}, {"audio__0__fadeIn": 1.0}, {"audio__0__fadeOut": 1.0},
+                       {"audio__0__duck": True}, {"audio__0__loop": True},
+                       {"brand__logo": {"path": "media/brand/logo.png"}}, {"brand__logoCorner": "top-left"},
+                       {"defaults__exportPreset": "9:16"}, {"defaults__width": 1920}, {"defaults__height": 1080},
+                       {"defaults__fps": 30}):
+            self.assertNotEqual(key(**change), plain, change)
+        # captions count only when the export writes them
+        self.assertEqual(key(captions__0__text="Bye"), plain)
+        burned = key(export__captionsBurn=True)
+        self.assertNotEqual(key(export__captionsBurn=True, captions__0__text="Bye"), burned)
+        self.assertNotEqual(key(export__captionsBurn=True, brand__captions={"position": "top"}), burned)
+        srt = key(export__captionsSrt=True)
+        self.assertNotEqual(key(export__captionsSrt=True, captions__0__text="Bye"), srt)
+
     def test_a_finished_export_says_what_it_holds_and_keeps_it_across_a_restart(self):
         from backend_service.storyboard.render_adapter import RenderJob
 

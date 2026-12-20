@@ -57,8 +57,9 @@ def film_length(project: Project) -> dict[str, Any]:
 
 
 def film_key(project: Project) -> str:
-    """A short fingerprint of what an export writes (B1548): the ready shots' places and lengths, the sound, the clip
-    and picture each shot uses, and the export settings. Prompts, plans and batches do not change it, so an export
+    """A short fingerprint of what an export writes (B1548): the ready shots' places and lengths, the sound and its
+    levels and fades, the clip and picture each shot uses, the captions it writes, the logo, the film's size and
+    frame rate, and the export settings. Prompts, plans and batches do not change it, so an export
     is called out of date only when the film it wrote would come out different."""
     import hashlib
     import json
@@ -69,8 +70,18 @@ def film_key(project: Project) -> str:
     for shot in project.shots:
         take = shot.active()
         takes[shot.id] = dict(take.hashes) if take is not None else None
+    export = project.export
+    captions = export.captionsBurn or export.captionsSrt
     data = {"timeline": compute_timeline(project, ready_only=True).as_dict(), "takes": takes,
-            "export": project.export.model_dump(mode="json"), "name": project.name}
+            "export": export.model_dump(mode="json"), "name": project.name,
+            # the sound as mixed (status is left out: the timeline already drops a missing clip)
+            "audio": [a.model_dump(mode="json", exclude={"status"}) for a in project.audio],
+            "captions": [c.model_dump(mode="json") for c in project.captions] if captions else None,
+            "captionLook": project.brand.captions.model_dump(mode="json") if export.captionsBurn else None,
+            "logo": [project.brand.logo.model_dump(mode="json") if project.brand.logo else None,
+                     project.brand.logoCorner],
+            "size": project.defaults.model_dump(mode="json", include={"exportPreset", "resolution", "width",
+                                                                      "height", "fps"})}
     return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
 
 

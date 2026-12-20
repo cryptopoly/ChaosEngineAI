@@ -330,6 +330,12 @@ class NewTextFamiliesTests(unittest.TestCase):
             self.assertTrue(row["name"].startswith("Bienenelfe "), row["name"])
             self.assertIn("Kolibri-1", row["repo"])
 
+    def test_older_families_carry_their_release_month(self):
+        # B1441: undated rows sort last under "newest released first", below rows years newer.
+        for fid in ("qwen-3-5", "nemotron-3-nano", "qwen3-coder"):
+            for row in self.by_id[fid]["variants"]:
+                self.assertRegex(row.get("releaseDate") or "", r"^\d{4}-\d{2}$", row["id"])
+
 
 if __name__ == "__main__":
     unittest.main()

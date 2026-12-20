@@ -1323,6 +1323,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "262K",
                 "launchMode": "convert",
                 "backend": "mlx",
+                "releaseDate": "2026-02",
             },
             {
                 "id": "Qwen/Qwen3.5-9B",
@@ -1339,6 +1340,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "262K",
                 "launchMode": "convert",
                 "backend": "mlx",
+                "releaseDate": "2026-02",
             },
             {
                 "id": "mlx-community/Qwen3.5-9B-4bit",
@@ -1355,6 +1357,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "262K",
                 "launchMode": "direct",
                 "backend": "mlx",
+                "releaseDate": "2026-02",
             },
             {
                 "id": "lmstudio-community/Qwen3.5-9B-GGUF",
@@ -1372,6 +1375,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "262K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
+                "releaseDate": "2026-02",
             },
             {
                 "id": "Qwen/Qwen3.5-35B-A3B-FP8",
@@ -1388,6 +1392,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "262K",
                 "launchMode": "convert",
                 "backend": "mlx",
+                "releaseDate": "2026-02",
             },
         ],
         "readme": [
@@ -1428,6 +1433,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "128K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
+                "releaseDate": "2026-03",
             },
             {
                 "id": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
@@ -1444,6 +1450,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "128K",
                 "launchMode": "convert",
                 "backend": "mlx",
+                "releaseDate": "2026-03",
             },
             {
                 "id": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8",
@@ -1460,6 +1467,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "1M",
                 "launchMode": "convert",
                 "backend": "mlx",
+                "releaseDate": "2025-12",
             },
             {
                 "id": "lmstudio-community/NVIDIA-Nemotron-3-Nano-30B-A3B-GGUF",
@@ -1477,6 +1485,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "1M",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
+                "releaseDate": "2025-12",
             },
         ],
         "readme": [
@@ -2092,6 +2101,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "256K",
                 "launchMode": "convert",
                 "backend": "mlx",
+                "releaseDate": "2026-02",
             },
             {
                 "id": "Qwen/Qwen3-Coder-Next-FP8",
@@ -2108,6 +2118,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "contextWindow": "256K",
                 "launchMode": "convert",
                 "backend": "mlx",
+                "releaseDate": "2026-02",
             },
             # FU-041 (2026-05-10): community MLX 4-bit conversion of the
             # Qwen3-Next architecture (qwen3_next, sparse MoE w/ 512

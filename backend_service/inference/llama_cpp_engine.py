@@ -695,6 +695,36 @@ class LlamaCppEngine(BaseInferenceEngine):
         # stays out of process listings.
         self.api_key: str | None = None
         self._api_key_in_env = False
+        # Reasoning levels the running server's chat template accepts (B1338), read once per server from /props.
+        self._effort_levels_port: int | None = None
+        self._effort_levels: list[str] | None = None
+
+    def _supported_effort(self, effort: str | None) -> str | None:
+        """``effort`` moved to the nearest level the model's chat template accepts (B1338).
+
+        A template that rejects every level outside an explicit list (Ternary Bonsai 2.5 refuses ``high``) makes
+        llama-server answer with an error; the MLX path already maps the level the same way.
+        """
+        if not effort or self.port is None:
+            return effort
+        if self._effort_levels_port != self.port:
+            from backend_service.mlx_worker_prompt import template_effort_levels
+
+            levels = None
+            try:
+                props = _http_json(self._server_url("/props"), timeout=5.0, headers=self._auth_headers())
+                template = props.get("chat_template") if isinstance(props, dict) else None
+                if isinstance(template, str):
+                    levels = template_effort_levels(template)
+            except Exception:
+                levels = None
+            self._effort_levels_port = self.port
+            self._effort_levels = levels
+        if not self._effort_levels:
+            return effort
+        from backend_service.mlx_worker_prompt import nearest_effort_level
+
+        return nearest_effort_level(effort, self._effort_levels)
 
     def _server_url(self, path: str) -> str:
         if self.port is None:
@@ -733,6 +763,7 @@ class LlamaCppEngine(BaseInferenceEngine):
         self.process = None
         self.port = None
         self.api_key = None
+        self._effort_levels_port = None
         if self.log_handle is not None:
             try:
                 self.log_handle.close()
@@ -1272,7 +1303,7 @@ class LlamaCppEngine(BaseInferenceEngine):
         _apply_sampler_kwargs(
             payload,
             samplers=samplers,
-            reasoning_effort=reasoning_effort,
+            reasoning_effort=self._supported_effort(reasoning_effort),
             json_schema=json_schema,
             thinking_mode=thinking_mode,
         )
@@ -1363,7 +1394,7 @@ class LlamaCppEngine(BaseInferenceEngine):
         _apply_sampler_kwargs(
             payload,
             samplers=samplers,
-            reasoning_effort=reasoning_effort,
+            reasoning_effort=self._supported_effort(reasoning_effort),
             json_schema=json_schema,
             thinking_mode=thinking_mode,
         )

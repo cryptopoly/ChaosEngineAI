@@ -374,6 +374,15 @@ class MacReleaseVenvTests(unittest.TestCase):
             quoted = f'"{spec}"' if " " in spec else spec
             self.assertRegex(step, rf"(?<![\w-]){re.escape(quoted)}(?![\w-])", spec)
 
+    def test_every_optional_package_is_installed_on_each_platform_it_is_staged_for(self) -> None:
+        # FU-366: turboquant was staged "everywhere" while only the macOS venv installed it.
+        stage = (ROOT / "scripts" / "stage-runtime.mjs").read_text(encoding="utf-8")
+        block = re.search(r"const optionalPackages = \[(.*?)\];", stage, re.S).group(1)
+        entries = re.findall(r"\{\s*pipName: \"([^\"]+)\",\s*importName: \"[^\"]+\",?\s*(platforms: \[[^\]]*\])?", block)
+        self.assertTrue(entries)
+        for spec, platforms in entries:
+            self.assertEqual(platforms, 'platforms: ["darwin"]', spec)
+
 
 class SdCppWindowsStagingTests(unittest.TestCase):
     """A Windows CUDA sd.exe needs the CUDA runtime DLLs beside it in the bundle (2026-11-20)."""

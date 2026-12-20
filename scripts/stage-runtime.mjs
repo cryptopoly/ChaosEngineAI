@@ -385,7 +385,9 @@ function stageOptionalRuntimePackages(pythonBinary) {
       importName: "dflash_mlx",
       platforms: ["darwin"],
     },
-    { pipName: "turboquant", importName: "turboquant" },
+    // Mac only, like the release venvs: the Windows and Linux venvs never install it, and nothing in the app
+    // imports it there (TurboQuant on GGUF is the llama-server-turbo binary); it would bring torch along.
+    { pipName: "turboquant", importName: "turboquant", platforms: ["darwin"] },
     { pipName: "turboquant-mlx-full", importName: "turboquant_mlx", platforms: ["darwin"] },
   ];
 

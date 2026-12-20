@@ -47,6 +47,16 @@ folder for each binary it bundles, together with this file).
 > EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
 > MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 
+### Libraries compiled into llama-server and llama-server-turbo
+
+Both builds compile in two header libraries that llama.cpp vendors; their MIT notices ship in the runtime's
+`licenses/` folder as `cpp-httplib.txt` and `nlohmann-json.txt`.
+
+| Library | Repository | Version (llama.cpp `b13549`) | Licence | Copyright |
+|---------|-----------|------------------------------|---------|-----------|
+| cpp-httplib (the HTTP server) | <https://github.com/yhirose/cpp-httplib> | 0.71.0 | MIT | Copyright (c) 2017 yhirose |
+| JSON for Modern C++ (nlohmann/json) | <https://github.com/nlohmann/json> | 3.12.0 | MIT | Copyright (c) 2013-2025 Niels Lohmann |
+
 ### stable-diffusion.cpp
 
 - **Repository:** <https://github.com/leejet/stable-diffusion.cpp>
@@ -68,7 +78,9 @@ sit beside it into the installer. These are **NVIDIA proprietary, not permissive
 NVIDIA CUDA Toolkit End User License Agreement (<https://docs.nvidia.com/cuda/eula/>), which lists them as
 redistributable if shipped with the application, the EULA is kept with them and the licensee does not claim them as
 its own. The build can fetch them from NVIDIA's portable redistributable archives (sha256 checked against NVIDIA's
-redistrib JSON). Release CI does not build `sd`, so the CI bundles carry none.
+redistrib JSON). The build copies the EULA text from the toolkit beside `sd.exe` as `NVIDIA-CUDA-EULA.txt`, and
+`stage-runtime.mjs` stages it into the runtime's `licenses/` folder with the DLLs (a staged DLL without it is a
+manifest warning). Release CI does not build `sd`, so the CI bundles carry none.
 
 #### MiniMax H3 weights (user-downloaded, never bundled)
 

@@ -295,18 +295,40 @@ class BundledLicenceTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.source = (ROOT / "scripts" / "stage-runtime.mjs").read_text(encoding="utf-8")
 
-    def _binary_licences(self) -> dict[str, str]:
+    def _binary_licences(self) -> dict[str, list[str]]:
         match = re.search(r"const BUNDLED_BINARY_LICENSES = \{(.*?)\};", self.source, re.S)
         self.assertTrue(match, "stage-runtime.mjs lost its BUNDLED_BINARY_LICENSES map")
-        return dict(re.findall(r'"?([\w-]+)"?:\s*"([^"]+)"', match.group(1)))
+        return {key: re.findall(r'"([^"]+)"', texts)
+                for key, texts in re.findall(r'"?([\w-]+)"?:\s*\[([^\]]*)\]', match.group(1))}
 
     def test_every_staged_binary_has_a_licence_text_in_the_repo(self) -> None:
         licences = self._binary_licences()
         self.assertEqual(set(licences), {"llama-server", "llama-server-turbo", "sd"})
-        for text in licences.values():
-            body = (ROOT / "licenses" / text).read_text(encoding="utf-8")
-            self.assertIn("Permission is hereby granted, free of charge", body, text)
-            self.assertIn("Copyright (c)", body, text)
+        for texts in licences.values():
+            self.assertTrue(texts)
+            for text in texts:
+                body = (ROOT / "licenses" / text).read_text(encoding="utf-8")
+                self.assertIn("Permission is hereby granted, free of charge", body, text)
+                self.assertIn("Copyright (c)", body, text)
+
+    def test_llama_server_ships_the_notices_of_the_libraries_compiled_into_it(self) -> None:
+        # FU-365: cpp-httplib and nlohmann/json are MIT and built into llama-server; their notices go with it.
+        licences = self._binary_licences()
+        notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+        for binary in ("llama-server", "llama-server-turbo"):
+            self.assertIn("cpp-httplib.txt", licences[binary])
+            self.assertIn("nlohmann-json.txt", licences[binary])
+        self.assertIn("cpp-httplib", notices)
+        self.assertIn("nlohmann/json", notices)
+
+    def test_cuda_dlls_beside_sd_bring_the_nvidia_eula(self) -> None:
+        # FU-513: the CUDA EULA lets the DLLs ship only with its text kept beside them.
+        self.assertIn('const CUDA_EULA_FILE = "NVIDIA-CUDA-EULA.txt";', self.source)
+        block = self.source[self.source.index("const sdCudaDll"):self.source.index("no ${sdName} found")]
+        self.assertIn('copyFile(eula, path.join(stageRoot, "licenses", CUDA_EULA_FILE))', block)
+        self.assertIn("warnings.push(", block)
+        build = (ROOT / "scripts" / "build-sdcpp.ps1").read_text(encoding="utf-8")
+        self.assertIn('"NVIDIA-CUDA-EULA.txt"', build)
 
     def test_notices_and_licences_are_staged_after_the_binaries(self) -> None:
         match = re.search(r"const BUNDLED_NOTICE_FILES = \[(.*?)\];", self.source, re.S)

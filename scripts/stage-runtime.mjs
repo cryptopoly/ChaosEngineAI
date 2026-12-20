@@ -77,16 +77,18 @@ const LLAMA_CPP_TAG = process.env.CHAOSENGINE_LLAMA_CPP_TAG || "b13549";
 const NSIS_ARCHIVE_LIMIT_BYTES = 1.9 * 1024 ** 3;
 
 // Licence texts staged into the runtime's licenses/ folder (MIT asks that the notice ships with the
-// binary). Each bundled native binary maps to a text kept in the repo's licenses/ folder; the
+// binary). Each bundled native binary maps to the texts kept in the repo's licenses/ folder: its own,
+// then the libraries compiled into it (llama-server carries cpp-httplib and nlohmann/json); the
 // llama.cpp prebuilt's own LICENSE-* files (e.g. LLVM OpenMP for libomp) are copied beside them, and
 // THIRD_PARTY_NOTICES.md plus the app's LICENSE always go in.
 const LICENSES_SOURCE_DIR = "licenses";
 const BUNDLED_BINARY_LICENSES = {
-  "llama-server": "llama.cpp.txt",
-  "llama-server-turbo": "llama-cpp-turboquant.txt",
-  sd: "stable-diffusion.cpp.txt",
+  "llama-server": ["llama.cpp.txt", "cpp-httplib.txt", "nlohmann-json.txt"],
+  "llama-server-turbo": ["llama-cpp-turboquant.txt", "cpp-httplib.txt", "nlohmann-json.txt"],
+  sd: ["stable-diffusion.cpp.txt"],
 };
 const BUNDLED_NOTICE_FILES = ["THIRD_PARTY_NOTICES.md", "LICENSE"];
+const CUDA_EULA_FILE = "NVIDIA-CUDA-EULA.txt";
 
 main();
 
@@ -578,6 +580,16 @@ function stageLlamaBinaries() {
             `[stage-runtime] sd.exe staged from ${candidate}` +
               (staged.length ? ` with CUDA runtime ${staged.join(", ")}` : " (no CUDA runtime DLLs beside it: CPU build)"),
           );
+          // NVIDIA's EULA lets the DLLs ship only with its text kept beside them (FU-513): build-sdcpp.ps1
+          // copies it from the CUDA toolkit as NVIDIA-CUDA-EULA.txt next to sd.exe.
+          if (staged.length) {
+            const eula = path.join(path.dirname(candidate), CUDA_EULA_FILE);
+            if (fs.existsSync(eula)) {
+              copyFile(eula, path.join(stageRoot, "licenses", CUDA_EULA_FILE));
+            } else {
+              warnings.push(`CUDA runtime DLLs staged beside sd.exe without ${CUDA_EULA_FILE}; rebuild with scripts/build-sdcpp.ps1`);
+            }
+          }
         }
         break;
       }
@@ -600,9 +612,11 @@ function stageLicenseNotices() {
   for (const file of BUNDLED_NOTICE_FILES) {
     copyFile(path.join(workspaceRoot, file), path.join(licensesDest, file));
   }
-  for (const [binary, text] of Object.entries(BUNDLED_BINARY_LICENSES)) {
+  for (const [binary, texts] of Object.entries(BUNDLED_BINARY_LICENSES)) {
     if (fs.existsSync(path.join(binDest, binaryName(binary)))) {
-      copyFile(path.join(workspaceRoot, LICENSES_SOURCE_DIR, text), path.join(licensesDest, text));
+      for (const text of texts) {
+        copyFile(path.join(workspaceRoot, LICENSES_SOURCE_DIR, text), path.join(licensesDest, text));
+      }
     }
   }
   console.log(`[stage-runtime] licences -> ${fs.readdirSync(licensesDest).join(", ")}`);

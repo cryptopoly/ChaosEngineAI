@@ -261,6 +261,16 @@ def _chat_fit_numbers(
     if explicit is not None:
         return explicit + cache, f"Model {explicit:.1f} GB (catalog estimate) + {cache:.1f} GB cache at {label} context"
     runtime = weights * CHAT_RUNTIME_SHARE
+    if str(variant.get("backend") or "") == "vllm":
+        # vLLM takes its whole memory pool when it starts, sized from the weights, not what the reply uses (B1414).
+        from backend_service.inference._vllm_server import reserved_bytes
+
+        pool = reserved_bytes(int(weights * 1024 ** 3), int(cache * 1024 ** 3)) / 1024 ** 3
+        if pool > weights + runtime + cache:
+            return pool, (
+                f"vLLM reserves {pool:.1f} GB when it starts: weights {weights:.1f} GB x 1.3 plus "
+                f"{pool - weights * 1.3:.1f} GB for its cache pool"
+            )
     return (
         weights + runtime + cache,
         f"Weights {weights:.1f} GB + {runtime:.1f} GB runtime + {cache:.1f} GB cache at {label} context",

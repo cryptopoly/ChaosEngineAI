@@ -388,5 +388,34 @@ class RoutingTests(_Home):
         self.assertEqual(dflash.vllm_version(), vllm_venv.VLLM_VERSION)
 
 
+class VllmPoolEstimateTests(unittest.TestCase):
+    """B1414: vLLM reserves its pool (weights x 1.3 plus the KV allowance, at least 6 GiB) when it starts, so the chat
+    memory estimate for a vLLM row is at least that pool."""
+
+    def _fit(self, variant):
+        from backend_service.helpers.fit import variant_fit
+        from backend_service.helpers.hardware_class import hardware_class
+
+        pc = hardware_class({"platform": "Linux", "arch": "x86_64", "totalMemoryGb": 64.0, "gpuVramTotalGb": 80.0})
+        return variant_fit(variant, "chat", pc)
+
+    def test_a_vllm_row_needs_its_pool(self):
+        from backend_service.inference._vllm_server import reserved_bytes
+
+        row = {"id": "x/y", "repo": "x/y", "format": "Transformers", "backend": "vllm", "sizeGb": 30.0, "paramsB": 27.0}
+        fit = self._fit(row)
+        pool = reserved_bytes(int(30.0 * 1024 ** 3), 0) / 1024 ** 3
+        self.assertGreaterEqual(fit["needGb"], round(pool, 1) - 0.1)
+        self.assertIn("vLLM reserves", fit["reason"])
+        small = self._fit({**row, "sizeGb": 1.0, "paramsB": 0.6})
+        self.assertGreaterEqual(small["needGb"], 6.0)
+
+    def test_other_engines_keep_the_plain_estimate(self):
+        row = {"id": "x/y", "repo": "x/y", "format": "GGUF", "backend": "llama.cpp", "sizeGb": 30.0, "paramsB": 27.0}
+        fit = self._fit(row)
+        self.assertNotIn("vLLM", fit["reason"])
+        self.assertLess(fit["needGb"], 30.0 * 1.3)
+
+
 if __name__ == "__main__":
     unittest.main()

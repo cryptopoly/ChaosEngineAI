@@ -234,7 +234,7 @@ export function applySlotStreamEvent(
     next = {
       ...next,
       loading: false,
-      loadingMessage: "Generating...",
+      loadingMessage: i18next.t("chat:htmlChallenge.status.generating", { defaultValue: "Generating..." }),
       loadSeconds: event.loadSeconds ?? next.loadSeconds,
       metrics: mergeMetrics(next.metrics, event),
     };

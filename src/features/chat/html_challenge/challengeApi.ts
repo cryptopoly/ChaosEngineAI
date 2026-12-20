@@ -10,6 +10,7 @@ import { apiFetch } from "../../../api";
 import type { CompareTarget } from "../CompareView";
 import type {
   HtmlChallengeManifest,
+  HtmlChallengeStreamEvent,
   HtmlValidation,
 } from "../htmlChallengeHelpers";
 import { validationMessage } from "../htmlChallengeHelpers";
@@ -100,4 +101,34 @@ export async function patchSlotValidation(
     // Runtime preview validation is best-effort; the local card already shows it.
     return null;
   }
+}
+
+/** Reads a challenge's server-sent events, handing each to ``onEvent``; returns the challenge id the stream named. */
+export async function readChallengeStream(
+  response: Response,
+  onEvent: (event: HtmlChallengeStreamEvent) => void,
+): Promise<string> {
+  const reader = response.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let finalChallengeId = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) {
+      if (!line.startsWith("data: ")) continue;
+      try {
+        const event = JSON.parse(line.slice(6)) as HtmlChallengeStreamEvent;
+        if (event.challenge?.id) finalChallengeId = event.challenge.id;
+        onEvent(event);
+      } catch {
+        // Ignore malformed chunks.
+      }
+    }
+  }
+  return finalChallengeId;
 }

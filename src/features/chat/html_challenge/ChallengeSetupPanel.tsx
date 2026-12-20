@@ -44,6 +44,7 @@ interface ChallengeSetupPanelProps {
   onUsePromptInNewChallenge: () => void;
   onRevealPath: (path: string) => void;
   onOpenFilePath: (path: string) => void;
+  onBrowsePrompts: () => void;
 }
 
 export function ChallengeSetupPanel({
@@ -75,11 +76,20 @@ export function ChallengeSetupPanel({
   onUsePromptInNewChallenge,
   onRevealPath,
   onOpenFilePath,
+  onBrowsePrompts,
 }: ChallengeSetupPanelProps) {
   const { t } = useTranslation("chat");
   return (
     <section className="panel html-challenge-setup-panel html-challenge-setup-panel--compact">
       <div className="html-challenge-setup-actions">
+        <button
+          className="secondary-button"
+          type="button"
+          disabled={busy}
+          onClick={onBrowsePrompts}
+        >
+          {t("htmlChallenge.actions.browsePrompts", { defaultValue: "Prompt library" })}
+        </button>
         {challenges.length > 0 ? (
           <div className="html-challenge-history-row">
             <button

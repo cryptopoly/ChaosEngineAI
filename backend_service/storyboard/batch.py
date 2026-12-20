@@ -96,6 +96,19 @@ class BatchRefused(StoreError):
 
 TOO_MANY_RUNS = (f"This project already keeps {MAX_BATCHES} runs that are waiting or paused. "
                  "Resume or cancel some of them first.")
+ROOM_NOTE = (f"Cancelled to make room for a new run: a project keeps at most {MAX_BATCHES} runs, and this was the "
+             "oldest paused one.")
+
+
+def make_room(records: list[BatchRecord], count: int) -> None:
+    """Cancel the ``count`` oldest paused records (S5): only the newest paused run is offered to resume, so older
+    ones would pile up unseen until a new run is refused. Their waiting steps say why."""
+    now = time.time()
+    for record in [r for r in records if r.state == "paused" and r.id not in LIVE_BATCHES][:max(0, count)]:
+        record.state, record.finishedAt = "cancelled", now
+        for result in record.results:
+            if result.state in ("queued", "running"):
+                result.state, result.error = "cancelled", ROOM_NOTE
 
 
 REDO = ("redo-clip", "redo-still")
@@ -414,6 +427,9 @@ class Batch:
                                  state="queued" if batch_turn.busy(self.project_id) else "running",
                                  createdAt=time.time(), results=results)
             kept = keep_records(p.batches + [record], p)
+            if len(kept) > MAX_BATCHES:
+                make_room(kept, len(kept) - MAX_BATCHES)
+                kept = keep_records(kept, p)
             if len(kept) > MAX_BATCHES:
                 raise BatchRefused(TOO_MANY_RUNS)
             p.batches = kept

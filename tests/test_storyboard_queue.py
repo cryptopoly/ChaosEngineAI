@@ -109,6 +109,33 @@ class PauseTests(QueueCase):
         clip = next(r for r in done.batches[-1].results if r.shotId == sid and r.kind == "clip")
         self.assertEqual((clip.state, clip.error), ("cancelled", CANNOT_RESUME_NOTE))
 
+    def test_a_new_run_past_the_limit_cancels_the_oldest_paused_runs_instead_of_refusing(self):
+        from backend_service.storyboard.batch import ROOM_NOTE
+        from backend_service.storyboard.models import MAX_BATCHES, BatchRecord
+
+        project = self.new(shots=1)
+        sid = project.shots[0].id
+
+        def fill(p, folder):
+            p.batches = [BatchRecord.model_validate({
+                "id": f"b_old{n:05d}", "what": "still", "state": "paused", "createdAt": float(n), "pausedAt": float(n),
+                "results": [{"shotId": sid, "kind": "still", "state": "queued"}]}) for n in range(MAX_BATCHES)]
+
+        self.store.mutate(project.id, None, fill, "test paused runs", reversible=False)
+        project = self.store.load(project.id)
+        gens = FakeGenerators(self.src)
+        new = self.batch(project, gens, what="still")
+        new.start(project.revision)
+        new.run()
+        done = self.store.load(project.id)
+        self.assertLessEqual(len(done.batches), MAX_BATCHES)
+        self.assertEqual(done.batches[-1].id, new.id)
+        oldest = next((b for b in done.batches if b.id == "b_old00000"), None)
+        if oldest is not None:  # an ended record may be pruned; if kept, it says why it ended
+            self.assertEqual(oldest.state, "cancelled")
+            self.assertEqual(oldest.results[0].error, ROOM_NOTE)
+        self.assertTrue(any(b.id == f"b_old{MAX_BATCHES - 1:05d}" and b.state == "paused" for b in done.batches))
+
     def test_progress_after_a_resume_counts_the_whole_batch(self):
         project, first, _ = self.paused_after(shots=2, after=1)
         again = self.batch(project, FakeGenerators(self.src))
@@ -309,6 +336,10 @@ class KeepRecordsTests(QueueCase):
             project.batches = [self._paused(i, sid) for i in range(50)]
 
         p = self.store.mutate(p.id, p.revision, fill, "test", reversible=False)
+        # a paused record past the limit is cancelled to make room (S5); one held by a live run cannot be
+        held = {b.id for b in p.batches}
+        LIVE_BATCHES.update(held)
+        self.addCleanup(LIVE_BATCHES.difference_update, held)
         batch = self.batch(p, FakeGenerators(self.src), "still")
         with self.assertRaises(BatchRefused) as caught:
             batch.start(p.revision)

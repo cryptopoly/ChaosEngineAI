@@ -138,6 +138,32 @@ export const JOB_STARTING_TOOLS = new Set([
   "storyboard_captions",
 ]);
 
+const TOOL_KINDS: Record<string, string> = {
+  generate_image: "image",
+  generate_video: "video",
+  speak: "speech",
+  speak_cloned: "speech",
+  make_music: "music",
+  make_sound: "sound",
+  storyboard_render: "film",
+  storyboard_captions: "captions",
+};
+
+/** The kind word a job card is titled with (Image, Speech, ...) in place of the tool's name (`generate_image`). */
+export function toolKind(name: string): string | null {
+  if (TOOL_KINDS[name]) return TOOL_KINDS[name];
+  return name.startsWith("storyboard_") ? "storyboard" : null;
+}
+
+/** A tool name a person can read: its kind's word, or the name with spaces for a tool that has none. */
+export function toolTitle(t: (key: string, options: { defaultValue: string }) => string, name: string): string {
+  const kind = toolKind(name);
+  const plain = name.replace(/_/g, " ");
+  const fallback = plain.charAt(0).toUpperCase() + plain.slice(1);
+  if (!kind) return fallback;
+  return t(`studioChat.kind.${kind}`, { defaultValue: kind.charAt(0).toUpperCase() + kind.slice(1) });
+}
+
 /**
  * An old Studio thread in Chat (D0230): it has a plan card or a Studio tool call from before the tools moved to the
  * project lead. Returns the last project it worked on (null when it made no project), or null for a plain chat.

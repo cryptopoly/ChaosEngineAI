@@ -94,7 +94,7 @@ function ExpertFields({ item, fields, onChange, disabled }: {
         {EXPERT_FIELDS.filter((key) => key !== "fps" || item.tool === "generate_video").map((key) => (
           <label key={key}>
             <span>{labels[key]}</span>
-            <input type="number" inputMode="numeric" min={0} disabled={disabled} value={fields[key] ?? ""}
+            <input className="text-input" type="number" inputMode="numeric" min={0} disabled={disabled} value={fields[key] ?? ""}
               placeholder={t("studioChat.plan.expertDefault", { defaultValue: "as planned" })}
               onChange={(e) => set(key, e.target.value)} />
           </label>
@@ -102,7 +102,7 @@ function ExpertFields({ item, fields, onChange, disabled }: {
         {item.modelOptions && item.modelOptions.length > 1 ? (
           <label>
             <span>{t("studioChat.plan.expertModel", { defaultValue: "Model" })}</span>
-            <select disabled={disabled} value={fields.model ?? ""} onChange={(e) => set("model", e.target.value)}>
+            <select className="text-input" disabled={disabled} value={fields.model ?? ""} onChange={(e) => set("model", e.target.value)}>
               <option value="">{t("studioChat.plan.expertDefault", { defaultValue: "as planned" })}</option>
               {item.modelOptions.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select>

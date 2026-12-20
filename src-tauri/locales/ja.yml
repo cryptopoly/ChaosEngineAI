@@ -5,7 +5,7 @@ menu:
   window: "ウィンドウ"
   help: "ヘルプ"
   quit: "ChaosEngineAI を終了"
-  preferences: "環境設定…"
+  preferences: "設定…"
   about: "ChaosEngineAI について"
   checkForUpdates: "アップデートを確認…"
   reload: "再読み込み"

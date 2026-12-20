@@ -28,6 +28,7 @@ import {
   submitPlanDecision,
   upsertPlan,
   upsertToolCall,
+  toolTitle,
 } from "../studioChat";
 
 function plan(over: Partial<StudioPlan> = {}): StudioPlan {
@@ -385,5 +386,15 @@ describe("stream events", () => {
     expect(onStudioPlan.mock.calls[0][0].planId).toBe("plan-1");
     expect(onStudioPlanResolved.mock.calls[0][0].decisions).toEqual({ c1: "approve", c2: "deny" });
     expect(onToolCallResult.mock.calls[0][0]).toMatchObject({ id: "c1", renderAs: "studio", data: { jobId: "job-1" } });
+  });
+});
+
+describe("toolTitle", () => {
+  const t = ((_key: string, opts: { defaultValue: string }) => opts.defaultValue) as Parameters<typeof toolTitle>[0];
+  it("titles a job card by what it makes, not by the tool's name", () => {
+    expect(toolTitle(t, "generate_image")).toBe("Image");
+    expect(toolTitle(t, "speak")).toBe("Speech");
+    expect(toolTitle(t, "storyboard_batch")).toBe("Storyboard");
+    expect(toolTitle(t, "some_new_tool")).toBe("Some new tool");
   });
 });

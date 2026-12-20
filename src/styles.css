@@ -14961,6 +14961,11 @@ select.music-library__select {
   gap: 2px;
 }
 
+.studio-plan-card__expert-grid .text-input {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
 .studio-plan-card__quality-notes {
   flex: 1 1 100%;
   margin: 4px 0 0;

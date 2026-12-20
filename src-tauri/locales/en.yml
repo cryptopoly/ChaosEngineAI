@@ -17,7 +17,7 @@ menu:
   window: "Window"
   help: "Help"
   quit: "Quit ChaosEngineAI"
-  preferences: "Preferences…"
+  preferences: "Settings…"
   about: "About ChaosEngineAI"
   checkForUpdates: "Check for Updates…"
   reload: "Reload"

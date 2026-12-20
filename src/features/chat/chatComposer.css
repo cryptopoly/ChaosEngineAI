@@ -80,16 +80,22 @@
   overflow-y: auto;
 }
 
+/* The state badge stays beside the name: a long model name wraps inside its own space and Ready no longer drops
+   to a line of its own under it. */
 .composer-model__head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
 }
 
 .composer-model__head strong {
+  flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.composer-model__head > .badge {
+  flex: 0 0 auto;
 }
 
 .composer-model__note {

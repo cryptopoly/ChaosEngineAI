@@ -5,7 +5,7 @@ import type { StudioJob, ToolCallInfo } from "../../types";
 import { JobProgressLine } from "../../components/JobProgressLine";
 import { formatDuration, isValidTime, formatClock, formatFullTime } from "../../utils/chatTime";
 import { openProjectAt } from "../storyboard/projectRoute";
-import { isFinished, jobPercent, libraryTab, mediaKind, openAppTab, refusalReason, studioJobId } from "./studioChat";
+import { isFinished, jobPercent, libraryTab, mediaKind, openAppTab, refusalReason, studioJobId, toolTitle } from "./studioChat";
 
 const POLL_MS = 1500;
 
@@ -14,7 +14,7 @@ function DeclinedCard({ toolCall }: { toolCall: ToolCallInfo }) {
   const { t } = useTranslation("chat");
   return (
     <div className="studio-job-card studio-job-card--declined">
-      <span className="studio-job-card__tool">{toolCall.name}</span>
+      <span className="studio-job-card__tool" title={toolCall.name}>{toolTitle(t, toolCall.name)}</span>
       <span>{t("studioChat.job.declined", { defaultValue: "Declined. Nothing was made." })}</span>
     </div>
   );
@@ -29,7 +29,7 @@ function RefusedCard({ toolCall, reason }: { toolCall: ToolCallInfo; reason: str
   return (
     <div className="studio-job-card studio-job-card--refused" role="note">
       <div className="studio-job-card__head">
-        <span className="studio-job-card__tool">{toolCall.name}</span>
+        <span className="studio-job-card__tool" title={toolCall.name}>{toolTitle(t, toolCall.name)}</span>
         <span className="studio-job-card__state">{t("studioChat.job.notStarted", { defaultValue: "Not started" })}</span>
       </div>
       <p className="studio-job-card__error">{reason}</p>
@@ -119,7 +119,7 @@ export function StudioJobCard({ toolCall }: { toolCall: ToolCallInfo }) {
   return (
     <div className={`studio-job-card studio-job-card--${state}`} data-job-id={jobId}>
       <div className="studio-job-card__head">
-        <span className="studio-job-card__tool">{toolCall.name}</span>
+        <span className="studio-job-card__tool" title={toolCall.name}>{toolTitle(t, toolCall.name)}</span>
         <span className="studio-job-card__label">{job?.label ?? String(toolCall.data?.label ?? "")}</span>
         <span className="studio-job-card__state" role="status">{stateText}</span>
         {job && !isFinished(job) ? (
@@ -153,7 +153,7 @@ export function StudioJobCard({ toolCall }: { toolCall: ToolCallInfo }) {
       {error ? <p className="studio-job-card__error">{error}</p> : null}
       {state === "done" && mediaUrl ? (
         <div className="studio-job-card__media">
-          {kind === "image" ? <img src={mediaUrl} alt={job?.label ?? toolCall.name} /> : null}
+          {kind === "image" ? <img src={mediaUrl} alt={job?.label ?? toolTitle(t, toolCall.name)} /> : null}
           {kind === "audio" ? <audio controls src={mediaUrl} /> : null}
           {kind === "video" ? <video controls preload="metadata" src={mediaUrl} /> : null}
         </div>

@@ -60,6 +60,15 @@ class UpdaterManifestTests(unittest.TestCase):
         # A release without ARM assets must not list them as missing.
         self.assertIn("if (!assetName) continue;", source)
 
+    def test_mac_archive_is_read_under_the_tauri_action_1_name(self) -> None:
+        # B0121: tauri-action 1.x names it ChaosEngineAI_<version>_aarch64.app.tar.gz.
+        source = _read("scripts/generate-updater-manifest.mjs")
+        self.assertIn("`ChaosEngineAI_${version}_aarch64.app.tar.gz`", source)
+        workflow = _read(".github/workflows/release.yml")
+        self.assertIn("tauri-apps/tauri-action@v1.", workflow)
+        self.assertIn("uploadUpdaterJson: true", workflow)
+        self.assertNotIn("includeUpdaterJson", workflow)
+
 
 class LlamaBuildScriptTests(unittest.TestCase):
     def test_script_parses_and_picks_cuda_only_without_metal(self) -> None:

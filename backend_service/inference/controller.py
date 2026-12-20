@@ -1196,22 +1196,27 @@ class RuntimeController:
         ones as needed (see ``_make_room_keeping_active``), so for a load-time
         memory check their memory counts as available.
         """
-        total = 0
-        if self.loaded_model is not None:
-            total += self._held_bytes(self.engine, self.loaded_model)
-        for engine, info in self._warm_pool.values():
-            total += self._held_bytes(engine, info)
-        return self._at_most_in_use(total)
+        return self._at_most_in_use(sum(self._held_bytes(engine, info) for engine, info in self._resident_pairs()))
+
+    def _resident_pairs(self) -> list[tuple[Any, LoadedModelInfo]]:
+        """The active model and the warm ones, each engine once (B0229: an engine is never counted twice)."""
+        pairs = [(self.engine, self.loaded_model)] if self.loaded_model is not None else []
+        pairs += list(self._warm_pool.values())
+        seen: set[int] = set()
+        unique = []
+        for engine, info in pairs:
+            if id(engine) not in seen:
+                seen.add(id(engine))
+                unique.append((engine, info))
+        return unique
 
     def reclaimable_ram_bytes(self) -> int:
         """System memory the active and warm chat models hold that a new chat load takes back. A llama.cpp server
         that measured its card memory (``card_bytes``) keeps its weights on the card, so only its resident set
         counts; the file size would credit the RAM with a model that lives in VRAM. Others count as in
         ``reclaimable_model_bytes``."""
-        pairs = [(self.engine, self.loaded_model)] if self.loaded_model is not None else []
-        pairs += [(engine, info) for engine, info in self._warm_pool.values()]
         total = 0
-        for engine, info in pairs:
+        for engine, info in self._resident_pairs():
             on_card = isinstance(getattr(engine, "card_bytes", 0), int) and getattr(engine, "card_bytes", 0) > 0
             total += self._engine_resident_bytes(engine) if on_card else self._held_bytes(engine, info)
         return self._at_most_in_use(total)
@@ -2251,6 +2256,7 @@ class RuntimeController:
             # Memory held by the active and warm chat models, so the image and
             # video estimates can count it.
             "residentModelGb": round(self.reclaimable_model_bytes() / 1024 ** 3, 1),
+            "residentModelCount": len(self._resident_pairs()),
             "supportsGeneration": True,
             "serverReady": self.loaded_model is not None,
             "activeRequests": active_requests,

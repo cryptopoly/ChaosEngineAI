@@ -113,6 +113,23 @@ class McpBridgeTests(unittest.TestCase):
         self.assertIn("/tmp/x.png", text)
         self.assertIn("Rendered at 512x512", text)
 
+    def test_image_steps_fall_back_to_the_rows_own_default(self):
+        # B1333: Storyboard stills on FLUX 3 Klein ran the request's 24 steps when the row had no recommended settings.
+        access.set_enabled(True)
+        row = {"id": "black-forest-labs/FLUX.1-dev-hyper-sd-8step", "fit": "fits"}
+        seen = {}
+
+        def fake(request, body):
+            seen["body"] = body
+            return {"artifacts": [{"imagePath": "/tmp/i.png", "width": 1, "height": 1}]}
+
+        with mock.patch("backend_service.mcp_bridge.models.installed_models", return_value=[row]), \
+                mock.patch("backend_service.mcp_bridge.tools._recommended", return_value={}), \
+                mock.patch("backend_service.routes.images._generate_image_locked", side_effect=fake):
+            _, text = call(self.client, "generate_image", {"prompt": "x"}, self.auth())
+            call(self.client, "wait_for_job", {"job_id": _field(text, "jobId"), "timeout_seconds": 5}, self.auth())
+        self.assertEqual(seen["body"].steps, 8)
+
     def test_model_name_from_list_models_is_taken_for_its_id(self):
         # A chat model passed "LTX-2.5" (the name list_models shows) and the render was refused (review F).
         from backend_service.mcp_bridge.tools import _id_for_model_name

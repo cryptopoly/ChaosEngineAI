@@ -246,10 +246,11 @@ class NativeFpsTests(unittest.TestCase):
             {"id": "wan-2-2", "variants": [{"id": "w", "familyId": "wan-2-2"}]},
             {"id": "ltx-2", "variants": [{"id": "l", "familyId": "ltx-2"}]},
             {"id": "cogvideox", "variants": [{"id": "THUDM/CogVideoX1.5-5B", "familyId": "cogvideox"}]},
+            {"id": "wan-2-2", "variants": [{"id": "Wan-AI/Wan2.2-TI2V-5B-Diffusers", "familyId": "wan-2-2"}]},
         ]
         apply_video_size_limits(families)
         got = {f["variants"][0]["id"]: f["variants"][0].get("nativeFps") for f in families}
-        self.assertEqual(got, {"w": 16, "l": None, "THUDM/CogVideoX1.5-5B": 16})
+        self.assertEqual(got, {"w": 16, "l": None, "THUDM/CogVideoX1.5-5B": 16, "Wan-AI/Wan2.2-TI2V-5B-Diffusers": 24})
 
 
 if __name__ == "__main__":

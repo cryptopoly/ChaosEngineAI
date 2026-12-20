@@ -139,6 +139,14 @@ def mlx_video_runtime_status(request: Request) -> dict[str, Any]:
     return {"runtime": state.video_runtime.mlx_video_capabilities()}
 
 
+@router.get("/api/video/sdcpp-runtime")
+def sdcpp_runtime_status(request: Request) -> dict[str, Any]:
+    """The stable-diffusion.cpp ``sd`` binary (image and video GGUF lanes): whether it is staged and the back end it
+    was built with (``device``: ``mps``, ``cuda`` or ``cpu``, with ``deviceName`` for a CUDA build), B0436."""
+    state = request.app.state.chaosengine
+    return {"runtime": state.video_runtime.sdcpp_video_capabilities()}
+
+
 @router.get("/api/video/progress")
 def video_generation_progress() -> dict[str, Any]:
     """Live progress snapshot for the in-flight video generation.

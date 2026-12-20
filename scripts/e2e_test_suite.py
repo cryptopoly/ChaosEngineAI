@@ -2079,6 +2079,22 @@ def phase_4(cap: Capability) -> PhaseResult:
                 return "fail", f"{variant_id} missing or not routed to mflux", {}
         return "pass", "", {}
 
+    # B0096: the diffusers Qwen-Image-2.1 row (QwenImage21Pipeline) is listed off Apple Silicon, with no time
+    # estimate until it is run; the render itself is the generate check once the 33 GB snapshot is installed.
+    def _qwen21_diffusers_row():
+        import platform
+
+        if sys.platform == "darwin" and platform.machine() == "arm64":
+            return "skip", "the diffusers Qwen-Image-2.1 row is NVIDIA only; the Mac has the mflux rows", {}
+        rc, payload, err = _cli_json("image-catalog", timeout=15.0)
+        if rc != 0 or not isinstance(payload, dict):
+            return "fail", f"catalog fetch failed: {err[:160]}", {}
+        row = next((v for f in payload.get("families") or [] for v in f.get("variants") or []
+                    if v.get("id") == "Qwen/Qwen-Image-2.1"), None)
+        if row is None or row.get("engine") or "QwenImage21Pipeline" not in str(row.get("runtime")):
+            return "fail", f"Qwen-Image-2.1 diffusers row missing or mis-routed: {row and row.get('runtime')}", {}
+        return "pass", "", {"fit": (row.get("fit") or {}).get("status"), "installed": row.get("availableLocally")}
+
     # FU-096 (e): the FLUX.1 sd.cpp variants point at sd.cpp's own GGUF repos
     # (the city96 Q4_K_M names they used to carry do not exist on the Hub) and
     # download the GGUF only.
@@ -2114,6 +2130,24 @@ def phase_4(cap: Capability) -> PhaseResult:
         if rc != 0:
             return "fail", "image-runtime failed", {}
         return "pass", "", {"keys": sorted((payload or {}).keys())[:8] if isinstance(payload, dict) else None}
+
+    # B0436: the sd binary's back end as the route reports it (read from the binary): mps on a Mac, cuda for a CUDA
+    # build (with the card's name), cpu for a CPU-only build.
+    def _sdcpp_device():
+        code, body = _voice_http("GET", "/api/video/sdcpp-runtime", timeout=20.0)
+        if code != 200:
+            return "fail", f"sdcpp-runtime HTTP {code}", {}
+        runtime = json.loads(body.decode("utf-8")).get("runtime") or {}
+        device = runtime.get("device")
+        if not runtime.get("realGenerationAvailable"):
+            return "skip", "the sd binary is not staged here", {}
+        if sys.platform == "darwin":
+            ok = device == "mps"
+        else:
+            ok = device == "cpu" or (device == "cuda" and bool(runtime.get("deviceName")))
+        if not ok:
+            return "fail", f"unexpected sd device {device!r} (name {runtime.get('deviceName')!r})", {}
+        return "pass", "", {"device": device, "deviceName": runtime.get("deviceName")}
 
     def _generate():
         rc, lib, _ = _cli_json("image-library", timeout=15.0)
@@ -2289,7 +2323,10 @@ def phase_4(cap: Capability) -> PhaseResult:
         ("MiniMax-H3-Image released: live licence link, territory and authorisation statements with the AUP, attribution, hosted-service notice (D0099)", lambda: _rtx4090.h3_notice_terms(sys.modules[__name__], "minimax-h3-image")),
         ("CUDA estimates judge the card's own memory (FU-164)", _cuda_estimates),
         ("FLUX.1 sd.cpp variants pin real GGUF files (FU-096)", _flux_sdcpp_catalog),
-        ("library", _library), ("runtime", _runtime), ("generate", _generate),
+        ("Qwen-Image-2.1 diffusers row (B0096; NVIDIA, not yet rendered)", _qwen21_diffusers_row),
+        ("library", _library), ("runtime", _runtime),
+        ("sd.cpp device label read from the binary (B0436)", _sdcpp_device),
+        ("generate", _generate),
         ("memory returns after unload; a second generation is not refused", _memory_returns_after_unload),
         ("generate via mflux (FU-096)", _generate_mflux),
         ("generate via sd.cpp FLUX.1 (FU-096)", _generate_flux_sdcpp),

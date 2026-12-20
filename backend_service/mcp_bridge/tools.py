@@ -321,7 +321,8 @@ def generate_image(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     for key in ("width", "height", "seed"):
         if key in args:
             fields[key] = args[key]
-    steps = args.get("steps", settings.get("steps"))
+    # B1333: a row with no recommended settings on this computer still runs its own step count (Klein: 8, not 24).
+    steps = args.get("steps", settings.get("steps") or variant.get("defaultSteps"))
     if steps is not None:
         fields["steps"] = steps
     if settings.get("guidance") is not None:

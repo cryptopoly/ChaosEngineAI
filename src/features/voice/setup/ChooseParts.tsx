@@ -19,6 +19,18 @@ const PART_LABELS: Record<string, string> = {
   "stt-gpu": "More accurate speech to text on this GPU (about {size})",
 };
 
+// What each part is for, under its label (B0325).
+// i18n-extract: voice.setup.partFor.kokoro
+// i18n-extract: voice.setup.partFor.chinese
+// i18n-extract: voice.setup.partFor.speech-gpu
+// i18n-extract: voice.setup.partFor.stt-gpu
+const PART_PURPOSES: Record<string, string> = {
+  kokoro: "Fast voices for reading chat replies aloud and for calls. Speed is the only setting.",
+  chinese: "Adds Mandarin Chinese to the quick voices.",
+  "speech-gpu": "Runs the natural voice models on the NVIDIA GPU: more lifelike speech, cloning a voice and describing a new one.",
+  "stt-gpu": "Runs the larger dictation models on the NVIDIA GPU, for more accurate speech to text.",
+};
+
 /** The speech model the pre-install list can tick. */
 export interface ModelChoice {
   name: string;
@@ -55,6 +67,12 @@ export function ChooseParts({
           <label key={extra.id} className="checkbox-label">
             <input type="checkbox" checked={chosen(extra)} onChange={(e) => onToggle(extra, e.target.checked)} />
             {t(`voice.setup.part.${extra.id}`, { defaultValue: PART_LABELS[extra.id] ?? extra.label, size: addonSizeText(extra.id) })}
+            {PART_PURPOSES[extra.id] ? (
+              <small className="muted-text voice-setup__part-purpose">
+                {" "}
+                {t(`voice.setup.partFor.${extra.id}`, { defaultValue: PART_PURPOSES[extra.id] })}
+              </small>
+            ) : null}
           </label>
         ))}
         {model && onToggleModel ? (

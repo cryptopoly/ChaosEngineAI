@@ -713,7 +713,9 @@
       "checkedOk": "已安裝,檢查通過",
       "checkedOkAt": "已安裝,檢查通過({time})",
       "troubleshoot": "疑難排解",
-      "reinstallSmall": "重新安裝"
+      "reinstallSmall": "重新安裝",
+      "progressStep": null,
+      "progressLabel": null
     },
     "models": {
       "downloaded": "已下載",
@@ -891,6 +893,7 @@
       "kokoroMissing": "尚未安裝 Kokoro 快速語音。請在「語音設定 > 選擇元件」中勾選(約 330 MB)。",
       "openModels": "開啟語音模型",
       "macOnlyHidden": "適用於 Apple Silicon Mac 的語音模型共有 {count} 種語音未列出:它們無法在此電腦上執行。",
+      "openLanguage": null,
       "designMacOnly": "語音設計目前僅支援搭載 Apple 晶片的 Mac。",
       "backupNoteVoice": "如果所選語音無法朗讀（模型未下載或載入失敗），將改由備用語音 {name} 朗讀，並在對話中說明。",
       "backupNoteNone": "未設定備用語音：如果所選語音無法朗讀，朗讀和通話會顯示錯誤，而不會切換語音。",
@@ -1082,7 +1085,8 @@
       "summaryPitch": "音高 {n}",
       "summarySeed": "種子 {n}",
       "summaryRandomSeed": "隨機種子",
-      "summaryGuidance": "緊貼範例 {n}"
+      "summaryGuidance": "緊貼範例 {n}",
+      "noVoiceYet": null
     },
     "stop": "停止",
     "studio": {
@@ -1390,7 +1394,13 @@
       "studioSubtitle": "{lane}。一切都在這台電腦上執行；不會向網路傳送任何內容。",
       "allReady": "語音設定：這台電腦能做的一切都已就緒",
       "someMissing": "語音設定：部分項目仍需下載。開啟以安裝",
-      "readyChip": "語音設定就緒"
+      "readyChip": "語音設定就緒",
+      "partFor": {
+        "kokoro": null,
+        "chinese": null,
+        "speech-gpu": null,
+        "stt-gpu": null
+      }
     },
     "errorActions": {
       "install-voice-runtime": "安裝語音執行階段",
@@ -1407,6 +1417,7 @@
     }
   },
   "residentChatModelNote": "已載入的聊天模型佔用了其中約 {gb} GB 記憶體；卸載它即可釋放這部分記憶體。",
+  "residentChatModelsNote": null,
   "mediaStudioBoosters": {
     "title": "效能增強",
     "forModel": "適用於 {model}",
@@ -1808,6 +1819,7 @@
       "title": "需要複製音樂模型的檔案",
       "why": "此電腦不允許從已下載的模型檔案連結到音樂資料夾,因此必須複製 {count} 個檔案({size} GB)。這會額外佔用磁碟空間,且僅需進行一次。",
       "wayDeveloper": "開啟開發人員模式(Windows 設定、系統、開發人員專用),即可允許連結。",
+      "wayFileSystem": null,
       "waySameDrive": "或將模型快取與應用程式資料放在同一個磁碟機上({targetDrive})。",
       "button": "立即複製({size} GB,約 {minutes} 分鐘)",
       "resume": "重新複製({size} GB,約 {minutes} 分鐘)",

@@ -79,6 +79,9 @@ def video_terms(variant: dict[str, Any], width: int | None = None, height: int |
     measured = _measured_clip_terms(variant, width, height, frames, from_picture) if width and height else None
     if measured is not None:
         terms.update(measured, width=width, height=height, frames=frames)
+        if resident:
+            # B1497: the measured peaks include the model, which a warm worker already holds (counted as used).
+            terms["model_gb"] = None
     elif width and height:
         terms.update(width=width, height=height, frames=frames, reference_pixels=reference_pixels(variant),
                      reference_frames=reference_frames(variant), footprint_gb=footprint)
@@ -102,8 +105,9 @@ def music_terms(variant: dict[str, Any], *, lane: str | None, resident: bool = F
     if sound:
         peak_gb, idle_gb = float(estimates.get("peakGb") or 6.0), float(estimates.get("idleGb") or 4.0)
     else:
-        peak_gb = max(MUSIC_GENERATION_GB, float(estimates.get("peakGb") or 0.0))
-        idle_gb = float(estimates.get("idleGb") or MUSIC_IDLE_GB)
+        # B1412: the row's own measured peak; the 23 GB budget only stands in for a row without one.
+        peak_gb = float(estimates.get("peakGb") or MUSIC_GENERATION_GB)
+        idle_gb = float(estimates.get("idleGb") or min(MUSIC_IDLE_GB, peak_gb))
     if lane == "cuda":
         # FU-139, FU-274: on an NVIDIA GPU the weights live in VRAM; the gate checks system RAM, so it uses the
         # worker's measured host-RAM figures, not the Mac's unified-memory peak.

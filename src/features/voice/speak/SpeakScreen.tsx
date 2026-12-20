@@ -292,6 +292,15 @@ export function SpeakScreen({
           onChange={() => setPicking(true)}
         />
         <VoiceCanLine abilities={abilities} />
+        {catalog.loaded && !catalog.voices.some((v) => v.available && (v.kind === "builtin" || v.kind === "preset")) ? (
+          // B0325: Voice setup without the Kokoro quick voices and no natural voice model downloaded.
+          <p className="muted-text voice-speak__hint" role="status">
+            {t("voice.speak.noVoiceYet", {
+              defaultValue:
+                "No voice can speak yet: the quick voices were left out of Voice setup and no natural voice model is downloaded. Download a natural voice model, or tick Quick voices under Voice setup > Choose parts (about 330 MB).",
+            })}
+          </p>
+        ) : null}
         {installModel ? <InstallVoiceCard model={installModel} onDownload={() => void catalog.download(installModel.key)} /> : null}
 
         {designing && designChoices.length >= 2 ? (

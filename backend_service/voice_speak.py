@@ -49,6 +49,9 @@ from backend_service.voice_speak_audio import (  # noqa: F401
 
 MAX_CHARS = 20_000
 CHUNK_CHARS = 400
+# A ``[pause]`` marker in the text: this much silence, as the Speak screen adds between its parts (B0141).
+PAUSE_S = 1.2
+_PAUSE_RE = re.compile(r"\[pause\]", re.IGNORECASE)
 MIN_SPEED, MAX_SPEED = 0.5, 2.0
 MIN_PITCH, MAX_PITCH = -12.0, 12.0
 PRESET_PREFIX = "qwen3:"
@@ -549,6 +552,30 @@ def prepare_text(text: str, plan: Plan | None = None) -> tuple[list[str], list[s
     return sentences, [TAGS_SKIPPED] if skipped else []
 
 
+def prepare_with_pauses(text: str, plan: Plan | None = None) -> tuple[list[str], list[float], list[str]]:
+    """``prepare_text`` that honours ``[pause]`` markers: sentences, the silence after each but the last
+    (``PAUSE_S`` where a marker stood, else the usual short gap) and the notes."""
+    from backend_service.voice_speak_audio import SENTENCE_GAP_S  # noqa: PLC0415
+
+    sentences: list[str] = []
+    gaps: list[float] = []
+    notes: list[str] = []
+    pause_due = False
+    for index, segment in enumerate(_PAUSE_RE.split(text[:MAX_CHARS])):
+        if index > 0:
+            pause_due = True
+        part, part_notes = prepare_text(segment, plan)
+        for note in part_notes:
+            if note not in notes:
+                notes.append(note)
+        for sentence in part:
+            if sentences:
+                gaps.append(PAUSE_S if pause_due else SENTENCE_GAP_S)
+            pause_due = False
+            sentences.append(sentence)
+    return sentences, gaps, notes
+
+
 def _speak_chunk(plan: Plan, sentence: str, speed: float, seed: int | None,
                  extra: dict[str, Any] | None = None) -> tuple[bytes, float]:
     """WAV bytes and worker seconds for one sentence."""
@@ -582,7 +609,7 @@ def request_cancel() -> bool:
 
 def render(plan: Plan, text: str, *, speed: float = 1.0, pitch: float = 0.0, seed: int | None = None) -> Rendered:
     """Speak ``text`` with ``plan``: clean, chunk, synthesize, join, then speed and pitch."""
-    sentences, notes = prepare_text(text, plan)
+    sentences, gaps, notes = prepare_with_pauses(text, plan)
     if not sentences:
         raise ValueError("Nothing to speak after tidying the text.")
     CANCEL.clear()  # a Cancel that arrived before this job started belongs to an earlier one
@@ -609,7 +636,7 @@ def render(plan: Plan, text: str, *, speed: float = 1.0, pitch: float = 0.0, see
                 extra.update({"mode": "continue", "continueAudioPath": str(first), "continueText": sentence})
             wavs.append(wav)
             seconds += took
-    joined = lift_quiet(join_wavs(wavs))
+    joined = lift_quiet(join_wavs(wavs, gaps=gaps))
     final = process_audio(joined, 1.0 if plan.native_speed else speed, pitch)
     return Rendered(final, round(wav_info(final)[3], 2), round(seconds, 3), len(sentences), [*plan.notes, *notes])
 

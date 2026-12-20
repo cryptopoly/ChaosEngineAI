@@ -64,6 +64,19 @@ class ShouldUseModelCpuOffloadTests(unittest.TestCase):
         self.assertFalse(should_use_model_cpu_offload(DEV, "cuda", CARD_48, BF16_DEV_GB))
         self.assertFalse(should_use_model_cpu_offload(DEV, "cuda", CARD_80, BF16_DEV_GB))
 
+    def test_qwen_image_2_1_offloads_on_a_24_gb_card_and_loads_in_bf16(self):
+        # B0096: the diffusers row (33 GB of bf16 weights) takes FLUX's offload rule, and the model card's bf16.
+        from backend_service.image_runtime.transformer_loaders import offloads_on_cuda, preferred_torch_dtype
+
+        q21 = _variant("Qwen/Qwen-Image-2.1")
+        self.assertTrue(offloads_on_cuda(q21["repo"]))
+        self.assertTrue(should_use_model_cpu_offload(q21["repo"], "cuda", CARD_24, q21["fullGpuFootprintGb"]))
+        self.assertFalse(should_use_model_cpu_offload(q21["repo"], "cuda", CARD_80, q21["fullGpuFootprintGb"]))
+        self.assertFalse(should_use_model_cpu_offload(q21["repo"], "mps", CARD_24, q21["fullGpuFootprintGb"]))
+        torch = SimpleNamespace(bfloat16="bf16", float16="fp16", float32="fp32")
+        self.assertEqual(preferred_torch_dtype(torch, q21["repo"], "cuda"), "bf16")
+        self.assertEqual(preferred_torch_dtype(torch, "Qwen/Qwen-Image", "cuda"), "fp16")  # unchanged
+
     def test_non_flux_repos_and_non_cuda_devices_are_unaffected(self):
         for repo in ("stabilityai/stable-diffusion-xl-base-1.0", "Qwen/Qwen-Image"):
             for vram, footprint in ((None, None), (CARD_24, 60.0), (CARD_80, 10.0)):

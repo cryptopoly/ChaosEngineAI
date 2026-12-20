@@ -713,7 +713,9 @@
       "checkedOk": "jomlu'ta', 'ollu'ta' QaQ",
       "checkedOkAt": "jomlu'ta', 'ollu'ta' QaQ ({time})",
       "troubleshoot": "Qagh tI'ghach",
-      "reinstallSmall": "yIjomqa'"
+      "reinstallSmall": "yIjomqa'",
+      "progressStep": null,
+      "progressLabel": null
     },
     "models": {
       "downloaded": "lI'lu'ta'",
@@ -891,6 +893,7 @@
       "kokoroMissing": null,
       "openModels": null,
       "macOnlyHidden": null,
+      "openLanguage": null,
       "designMacOnly": null,
       "backupNoteVoice": null,
       "backupNoteNone": null,
@@ -1082,7 +1085,8 @@
       "summaryPitch": null,
       "summarySeed": null,
       "summaryRandomSeed": null,
-      "summaryGuidance": null
+      "summaryGuidance": null,
+      "noVoiceYet": null
     },
     "stop": "yImev",
     "studio": {
@@ -1390,7 +1394,13 @@
       "studioSubtitle": null,
       "allReady": null,
       "someMissing": null,
-      "readyChip": null
+      "readyChip": null,
+      "partFor": {
+        "kokoro": null,
+        "chinese": null,
+        "speech-gpu": null,
+        "stt-gpu": null
+      }
     },
     "errorActions": {
       "install-voice-runtime": null,
@@ -1407,6 +1417,7 @@
     }
   },
   "residentChatModelNote": "qawHaqvamvo' ~{gb} GB ghaj chu'lu'ta'bogh ja'chuq yab; chu'Ha'lu'chugh qawHaqvetlh chImchoH.",
+  "residentChatModelsNote": null,
   "mediaStudioBoosters": {
     "title": "Do DubwI'",
     "forModel": "{model}vaD",
@@ -1808,6 +1819,7 @@
       "title": null,
       "why": null,
       "wayDeveloper": null,
+      "wayFileSystem": null,
       "waySameDrive": null,
       "button": null,
       "resume": null,

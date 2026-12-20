@@ -35,6 +35,8 @@ Per row:
 from __future__ import annotations
 
 import os
+import re
+import sys
 from typing import Any
 
 # The cloning model the New voice form preselects, and the one a cloned voice uses when nothing names one. The one
@@ -412,6 +414,16 @@ _CAPABILITIES = ("speak", "style", "clone", "design", "expression", "tags", "pre
 # The CUDA lane's rows (Windows and Linux with an NVIDIA GPU, Phase 6): same shape, other weights and engines.
 from backend_service.catalog.voice_models_cuda import CUDA_VOICE_MODELS  # noqa: E402
 
+
+
+def gpu_row_name(name: str, platform: str = sys.platform) -> str:
+    """B0350: "(GPU)" tells a GPU row from its Mac twin only on a Mac; a PC hides the twins, so the backend's own
+    text (download steps, Speak notes, the needs line) names the row as the screens do."""
+    return name if platform == "darwin" else re.sub(r"\s*\(GPU\)$", "", name)
+
+
+for _row in CUDA_VOICE_MODELS:
+    _row["name"] = gpu_row_name(_row["name"])
 VOICE_MODELS.extend(CUDA_VOICE_MODELS)
 # The RTX 4090 session lists the unmeasured CUDA rows to measure them; nothing else does.
 _LIST_UNMEASURED_CUDA = os.environ.get("CHAOSENGINE_VOICE_UNMEASURED", "").strip() == "1"

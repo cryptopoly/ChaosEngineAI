@@ -414,6 +414,16 @@ def full_gpu_need_gb(footprint_gb: float) -> float:
     return footprint_gb * (1.0 + FULL_GPU_MARGIN_FRACTION) + FULL_GPU_MARGIN_GB
 
 
+# Non-FLUX diffusers pipelines too big for a 24 GB card in bf16 that load with model CPU offload there (B0096):
+# Qwen-Image-2.1 is a 7B transformer (about 14 GB) plus the Qwen3-VL-8B text encoder (about 17 GB).
+CUDA_OFFLOAD_REPOS: frozenset[str] = frozenset({"Qwen/Qwen-Image-2.1"})
+
+
+def offloads_on_cuda(repo: str) -> bool:
+    """True for a repo that takes model CPU offload on a card that cannot hold the whole pipeline."""
+    return _is_flux_repo(repo) or repo in CUDA_OFFLOAD_REPOS
+
+
 def should_use_model_cpu_offload(
     repo: str,
     device: str,
@@ -436,7 +446,7 @@ def should_use_model_cpu_offload(
     """
     if device != "cuda":
         return False
-    if not _is_flux_repo(repo):
+    if not offloads_on_cuda(repo):
         return False
     if not vram_total_gb or vram_total_gb <= 0 or not footprint_gb or footprint_gb <= 0:
         return True
@@ -508,7 +518,8 @@ def preferred_torch_dtype(
     when cached. CPU: fp32 for all repos.
     """
     if device == "cuda":
-        if _is_flux_repo(repo):
+        # Qwen-Image-2.1's model card loads it in bf16 (B0096).
+        if _is_flux_repo(repo) or repo in CUDA_OFFLOAD_REPOS:
             return torch.bfloat16
         return torch.float16
     if device == "mps":

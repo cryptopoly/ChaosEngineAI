@@ -349,6 +349,21 @@ class RenderTests(unittest.TestCase):
         self.assertEqual((out.chunks, out.seconds), (3, 1.5))
         self.assertAlmostEqual(out.duration_s, 0.2 * 3 + 0.15 * 2, places=2)
 
+    def test_a_pause_marker_becomes_silence_not_words(self) -> None:
+        # B0141: [pause] in text sent straight to the route (an agent, the API) is a 1.2 s silence, as on the screen.
+        sentences, gaps, notes = voice_speak.prepare_with_pauses("[pause] One. Two. [PAUSE] Three. [pause]")
+        self.assertEqual(sentences, ["One.", "Two.", "Three."])
+        self.assertEqual(gaps, [0.15, voice_speak.PAUSE_S])
+        self.assertEqual(notes, [])
+        worker = mock.Mock()
+        worker.request.return_value = {"wavB64": base64.b64encode(tone_wav(0.2)).decode(), "seconds": 0.5}
+        plan = voice_speak.Plan("preset", "qwen3:Ryan", "k", "Name", "mlx-audio", "/snap", {"mode": "preset", "speaker": "Ryan"})
+        with mock.patch("backend_service.voice_client.get_worker", return_value=worker), \
+             mock.patch.object(voice_speak, "process_audio", side_effect=lambda w, s, p: w):
+            out = voice_speak.render(plan, "One. Two. [pause] Three.")
+        self.assertNotIn("pause", " ".join(c.kwargs["text"] for c in worker.request.call_args_list))
+        self.assertAlmostEqual(out.duration_s, 0.2 * 3 + 0.15 + voice_speak.PAUSE_S, places=2)
+
     def test_kokoro_applies_speed_itself_and_only_pitch_is_post_processing(self) -> None:
         plan = voice_speak.build_plan("af_heart")
         calls = []

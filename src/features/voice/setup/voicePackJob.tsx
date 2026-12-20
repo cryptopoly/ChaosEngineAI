@@ -69,18 +69,33 @@ export interface VoicePackJob {
 export function InstallProgress({ pack }: { pack: Pick<VoicePackJob, "job" | "cancel"> }) {
   const { t } = useTranslation("studio");
   const { job } = pack;
+  const percent = Math.max(0, Math.min(100, Math.round(job.percent)));
   return (
     <div className="progress-row">
       <div className="progress-meta">
         <span>
-          {job.phaseLabel} ({job.phaseIndex}/{job.phaseTotal})
+          {t("voice.pack.progressStep", {
+            defaultValue: "{step} (step {index} of {total}) · {percent}%",
+            step: job.phaseLabel,
+            index: job.phaseIndex,
+            total: job.phaseTotal,
+            percent,
+          })}
         </span>
         <button type="button" className="secondary-button" onClick={pack.cancel}>
           {t("voice.pack.cancel", { defaultValue: "Cancel" })}
         </button>
       </div>
-      <div className="progress-track">
-        <div className="progress-fill" style={{ width: `${Math.max(4, job.percent)}%` }} />
+      <div
+        className="progress-track"
+        role="progressbar"
+        aria-label={t("voice.pack.progressLabel", { defaultValue: "Voice setup progress" })}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        aria-valuetext={job.phaseLabel ? `${job.phaseLabel}, ${percent}%` : `${percent}%`}
+      >
+        <div className="progress-fill" style={{ width: `${Math.max(4, percent)}%` }} />
       </div>
     </div>
   );

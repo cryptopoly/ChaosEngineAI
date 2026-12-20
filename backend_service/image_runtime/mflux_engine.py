@@ -210,6 +210,16 @@ def warm_worker_wanted() -> bool:
     )
 
 
+def warm_footprint_gb(variant: dict[str, Any]) -> float | None:
+    """B1468: the peak of a row measured in the warm worker (``warmFootprintMpsGb``) when its next picture would run
+    there (a worker is up, or one would start now); None when it would run as a one-off process."""
+    value = variant.get("warmFootprintMpsGb")
+    if not isinstance(value, (int, float)) or value <= 0 or str(variant.get("engine") or "") != "mflux":
+        return None
+    running = _WORKER is not None and _WORKER.running()
+    return float(value) if running or warm_worker_wanted() else None
+
+
 def release_warm_worker(reason: str = "unloaded") -> bool:
     """Stop the warm worker if it idles (never kills a running image)."""
     return _WORKER.stop_if_idle(reason) if _WORKER is not None else False

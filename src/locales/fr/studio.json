@@ -713,7 +713,9 @@
       "checkedOk": "Installé, vérifié",
       "checkedOkAt": "Installé, vérifié ({time})",
       "troubleshoot": "Dépannage",
-      "reinstallSmall": "Réinstaller"
+      "reinstallSmall": "Réinstaller",
+      "progressStep": null,
+      "progressLabel": null
     },
     "models": {
       "downloaded": "Téléchargé",
@@ -891,6 +893,7 @@
       "kokoroMissing": "Les voix rapides Kokoro ne sont pas installées. Cochez-les dans Configuration vocale > Choisir les éléments (environ 330 Mo).",
       "openModels": "Ouvrir les modèles de voix",
       "macOnlyHidden": "{count} voix des modèles de parole pour Mac Apple Silicon ne sont pas listées : elles ne fonctionnent pas sur ce PC.",
+      "openLanguage": null,
       "designMacOnly": "La création de voix ne fonctionne pour l'instant que sur les Mac Apple Silicon.",
       "backupNoteVoice": "Si une voix choisie ne peut pas parler (modèle non téléchargé ou échec du chargement), la voix de secours {name} lit à sa place et la discussion l'indique.",
       "backupNoteNone": "Aucune voix de secours n'est définie : si une voix choisie ne peut pas parler, la lecture à voix haute et les appels affichent une erreur au lieu de changer de voix.",
@@ -1082,7 +1085,8 @@
       "summaryPitch": "Hauteur tonale {n}",
       "summarySeed": "Graine {n}",
       "summaryRandomSeed": "Graine aléatoire",
-      "summaryGuidance": "Fidélité à l'échantillon {n}"
+      "summaryGuidance": "Fidélité à l'échantillon {n}",
+      "noVoiceYet": null
     },
     "stop": "Arrêter",
     "studio": {
@@ -1390,7 +1394,13 @@
       "studioSubtitle": "{lane}. Tout fonctionne sur cet ordinateur ; rien n'est envoyé en ligne.",
       "allReady": "Configuration vocale : tout ce que cet ordinateur peut faire est prêt",
       "someMissing": "Configuration vocale : certaines tâches nécessitent encore un téléchargement. Ouvrez pour les installer",
-      "readyChip": "Voix prête"
+      "readyChip": "Voix prête",
+      "partFor": {
+        "kokoro": null,
+        "chinese": null,
+        "speech-gpu": null,
+        "stt-gpu": null
+      }
     },
     "errorActions": {
       "install-voice-runtime": "Installer le runtime vocal",
@@ -1407,6 +1417,7 @@
     }
   },
   "residentChatModelNote": "Un modèle de chat chargé occupe environ {gb} Go de cette mémoire ; le décharger la libère.",
+  "residentChatModelsNote": null,
   "mediaStudioBoosters": {
     "title": "Boosters de performance",
     "forModel": "pour {model}",
@@ -1808,6 +1819,7 @@
       "title": "Les fichiers du modèle de musique doivent être copiés",
       "why": "Ce PC n'a pas autorisé de lien entre les fichiers du modèle téléchargés et le dossier de musique : {count} fichiers ({size} Go) doivent donc être copiés. Cela demande de l'espace disque supplémentaire et n'a lieu qu'une fois.",
       "wayDeveloper": "Activez le mode développeur (Paramètres Windows, Système, Pour les développeurs) pour autoriser les liens.",
+      "wayFileSystem": null,
       "waySameDrive": "Ou gardez le cache des modèles sur le même disque que les données de l'app ({targetDrive}).",
       "button": "Copier maintenant ({size} Go, environ {minutes} min)",
       "resume": "Copier à nouveau ({size} Go, environ {minutes} min)",

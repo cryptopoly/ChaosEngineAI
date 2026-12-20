@@ -1032,6 +1032,20 @@ class RuntimeControllerWarmPoolTests(unittest.TestCase):
             engines[0].card_bytes = 18 * gib
             self.assertEqual(controller.reclaimable_ram_bytes(), 2 * gib)
 
+    def test_an_engine_in_both_the_active_slot_and_the_warm_pool_counts_once(self):
+        # B0229: a 15 GB chat model read as "about 30 GB" in the Video Studio heads-up.
+        controller = self._controller()
+        engine = DummyEngine("A")
+        controller._select_engine = mock.Mock(return_value=engine)
+        self._load(controller, "model-a", context_tokens=8192)
+        controller._warm_pool["same"] = (controller.engine, controller.loaded_model)
+        gib = 1024 ** 3
+        with mock.patch.object(controller, "_engine_resident_bytes", return_value=15 * gib), \
+                mock.patch.object(controller, "_in_use_bytes", return_value=60 * gib):
+            self.assertEqual(controller.reclaimable_model_bytes(), 15 * gib)
+            self.assertEqual(controller.reclaimable_ram_bytes(), 15 * gib)
+            self.assertEqual(len(controller._resident_pairs()), 1)
+
     def test_reclaimable_memory_is_what_unloading_returns_never_more_than_in_use(self):
         # B-1: Qwen4 (33.6 GB GGUF) on llama.cpp on a 64 GB Mac held 21.8 GB resident; crediting the file size on top
         # of the free figure read 70.1 GB available. The measured set counts, and never more than memory in use.

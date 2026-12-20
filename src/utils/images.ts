@@ -401,7 +401,7 @@ function runtimeFootprintForDevice(opts: {
  */
 export function assessImageGenerationSafety(opts: Parameters<typeof assessImageGenerationSafetyForBudget>[0]): ImageGenerationSafety {
   const result = assessImageGenerationSafetyForBudget(opts);
-  const note = result.reason ? residentModelNote(opts.otherResidentGb) : null;
+  const note = result.reason ? residentModelNote(opts.otherResidentGb, opts.otherResidentCount) : null;
   return note ? { ...result, reason: `${result.reason} ${note}` } : result;
 }
 
@@ -421,6 +421,8 @@ function assessImageGenerationSafetyForBudget(opts: {
   engine?: string | null;
   /** GB already held by loaded chat models (runtime status ``residentModelGb``). */
   otherResidentGb?: number | null;
+  /** How many chat models hold it (``residentModelCount``), for the note's wording. */
+  otherResidentCount?: number | null;
 }): ImageGenerationSafety {
   const {
     width,

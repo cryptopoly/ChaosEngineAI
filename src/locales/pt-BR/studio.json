@@ -713,7 +713,9 @@
       "checkedOk": "Instalado, verificado",
       "checkedOkAt": "Instalado, verificado ({time})",
       "troubleshoot": "Solução de problemas",
-      "reinstallSmall": "Reinstalar"
+      "reinstallSmall": "Reinstalar",
+      "progressStep": null,
+      "progressLabel": null
     },
     "models": {
       "downloaded": "Baixado",
@@ -891,6 +893,7 @@
       "kokoroMissing": "As vozes rápidas Kokoro não estão instaladas. Marque-as em Configuração de voz > Escolher componentes (cerca de 330 MB).",
       "openModels": "Abrir Modelos de voz",
       "macOnlyHidden": "{count} vozes dos modelos de fala para Macs com Apple Silicon não são listadas: elas não funcionam neste PC.",
+      "openLanguage": null,
       "designMacOnly": "Por enquanto, criar uma voz só roda em Macs com Apple Silicon.",
       "backupNoteVoice": "Se a voz escolhida não puder falar (modelo não baixado ou falha ao carregar), a voz de backup {name} lê no lugar e o Chat avisa.",
       "backupNoteNone": "Nenhuma voz de backup definida: se a voz escolhida não puder falar, a leitura em voz alta e as chamadas mostram um erro em vez de trocar de voz.",
@@ -1082,7 +1085,8 @@
       "summaryPitch": "Tom {n}",
       "summarySeed": "Seed {n}",
       "summaryRandomSeed": "Seed aleatória",
-      "summaryGuidance": "Seguir a amostra {n}"
+      "summaryGuidance": "Seguir a amostra {n}",
+      "noVoiceYet": null
     },
     "stop": "Parar",
     "studio": {
@@ -1390,7 +1394,13 @@
       "studioSubtitle": "{lane}. Tudo roda neste computador; nada é enviado online.",
       "allReady": "Configuração de voz: tudo o que este computador pode fazer está pronto",
       "someMissing": "Configuração de voz: algumas tarefas ainda precisam de um download. Abra para instalá-las",
-      "readyChip": "Voz pronta"
+      "readyChip": "Voz pronta",
+      "partFor": {
+        "kokoro": null,
+        "chinese": null,
+        "speech-gpu": null,
+        "stt-gpu": null
+      }
     },
     "errorActions": {
       "install-voice-runtime": "Instalar o runtime de voz",
@@ -1407,6 +1417,7 @@
     }
   },
   "residentChatModelNote": "Um modelo de chat carregado ocupa cerca de {gb} GB dessa memória; descarregá-lo libera esse espaço.",
+  "residentChatModelsNote": null,
   "mediaStudioBoosters": {
     "title": "Aceleradores de desempenho",
     "forModel": "para {model}",
@@ -1808,6 +1819,7 @@
       "title": "Os arquivos do modelo de música precisam ser copiados",
       "why": "Este PC não permitiu um link dos arquivos do modelo baixado para a pasta de música, então {count} arquivos ({size} GB) precisam ser copiados. Isso usa espaço extra em disco e acontece uma vez.",
       "wayDeveloper": "Ative o Modo de Desenvolvedor (Configurações do Windows, Sistema, Para desenvolvedores) para permitir links.",
+      "wayFileSystem": null,
       "waySameDrive": "Ou mantenha o cache de modelos na mesma unidade dos dados do app ({targetDrive}).",
       "button": "Copiar agora ({size} GB, cerca de {minutes} min)",
       "resume": "Copiar de novo ({size} GB, cerca de {minutes} min)",

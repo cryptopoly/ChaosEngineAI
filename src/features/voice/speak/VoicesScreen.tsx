@@ -104,6 +104,7 @@ export function VoicesScreen({ catalog, speakVoiceId, onUseInSpeak, onDesign, on
   const [language, setLanguage] = useState("");
   const [adding, setAdding] = useState(false);
   const [showAllQuick, setShowAllQuick] = useState<Set<string>>(() => new Set());
+  const [openQuickLanguages, setOpenQuickLanguages] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<VoiceErrorView | null>(null);
 
   const callId = callVoiceOf(settings);
@@ -268,6 +269,28 @@ export function VoicesScreen({ catalog, speakVoiceId, onUseInSpeak, onDesign, on
           <>
             {orderedQuickLanguages.map((lang) => {
               const inLanguage = quick.filter((v) => quickLanguage(v) === lang);
+              // B0326: only the UI language's quick voices start open (and a language with a voice in use, or the one
+              // picked in the language select); the others are one line each until opened.
+              const languageOpen =
+                orderedQuickLanguages.length <= 1 ||
+                lang === orderedQuickLanguages[0] ||
+                Boolean(language) ||
+                openQuickLanguages.has(lang) ||
+                inLanguage.some((v) => inUse.has(v.id));
+              if (!languageOpen) {
+                return (
+                  <div key={lang} className="voice-voices__quick-language">
+                    <button
+                      type="button"
+                      className="link-button voice-voices__language-toggle"
+                      aria-expanded={false}
+                      onClick={() => setOpenQuickLanguages((previous) => new Set(previous).add(lang))}
+                    >
+                      {t("voice.voices.openLanguage", { defaultValue: "{language}: {count, plural, one {# voice} other {# voices}}", language: lang, count: inLanguage.length })}
+                    </button>
+                  </div>
+                );
+              }
               const short = quickShortlist(inLanguage);
               const open = showAllQuick.has(lang);
               const visible = open ? inLanguage : inLanguage.filter((v) => short.includes(v) || inUse.has(v.id));

@@ -713,7 +713,9 @@
       "checkedOk": "インストール済み、確認済み",
       "checkedOkAt": "インストール済み、確認済み（{time}）",
       "troubleshoot": "トラブルシューティング",
-      "reinstallSmall": "再インストール"
+      "reinstallSmall": "再インストール",
+      "progressStep": null,
+      "progressLabel": null
     },
     "models": {
       "downloaded": "ダウンロード済み",
@@ -891,6 +893,7 @@
       "kokoroMissing": "Kokoro のクイックボイスはインストールされていません。音声セットアップ > パーツを選ぶ でチェックを入れてください（約 330 MB）。",
       "openModels": "音声モデルを開く",
       "macOnlyHidden": "Apple Silicon Mac 向け音声モデルの音声 {count} 個は、この PC では動作しないため表示されません。",
+      "openLanguage": null,
       "designMacOnly": "ボイスデザインは今のところ Apple シリコンの Mac でのみ動作します。",
       "backupNoteVoice": "選択したボイスが読み上げできない場合（モデルが未ダウンロード、または読み込みに失敗した場合）は、バックアップボイスの {name} が代わりに読み上げ、チャットでその旨をお知らせします。",
       "backupNoteNone": "バックアップボイスが設定されていません。選択したボイスが読み上げできない場合、ボイスを切り替えず、読み上げと通話にエラーが表示されます。",
@@ -1082,7 +1085,8 @@
       "summaryPitch": "ピッチ {n}",
       "summarySeed": "シード {n}",
       "summaryRandomSeed": "ランダムシード",
-      "summaryGuidance": "サンプルに忠実 {n}"
+      "summaryGuidance": "サンプルに忠実 {n}",
+      "noVoiceYet": null
     },
     "stop": "停止",
     "studio": {
@@ -1390,7 +1394,13 @@
       "studioSubtitle": "{lane}。すべてこのコンピューター上で実行され、オンラインには何も送信されません。",
       "allReady": "音声セットアップ: このコンピューターでできることはすべて準備完了です",
       "someMissing": "音声セットアップ: ダウンロードが必要なタスクがまだあります。開いてインストールしてください",
-      "readyChip": "ボイス設定完了"
+      "readyChip": "ボイス設定完了",
+      "partFor": {
+        "kokoro": null,
+        "chinese": null,
+        "speech-gpu": null,
+        "stt-gpu": null
+      }
     },
     "errorActions": {
       "install-voice-runtime": "音声ランタイムをインストール",
@@ -1407,6 +1417,7 @@
     }
   },
   "residentChatModelNote": "読み込み済みのチャットモデルがこのメモリのうち約 {gb} GB を使用しています。アンロードするとその分が解放されます。",
+  "residentChatModelsNote": null,
   "mediaStudioBoosters": {
     "title": "パフォーマンス向上機能",
     "forModel": "{model} 向け",
@@ -1808,6 +1819,7 @@
       "title": "音楽モデルのファイルをコピーする必要があります",
       "why": "この PC では、ダウンロードしたモデルファイルから音楽フォルダーへのリンクが許可されなかったため、{count} 個のファイル ({size} GB) をコピーする必要があります。追加のディスク容量が必要ですが、実行は一度だけです。",
       "wayDeveloper": "開発者モード (Windows の設定 > システム > 開発者向け) をオンにして、リンクを許可してください。",
+      "wayFileSystem": null,
       "waySameDrive": "または、モデルキャッシュをアプリのデータと同じドライブ ({targetDrive}) に置いてください。",
       "button": "今すぐコピー ({size} GB、約 {minutes} 分)",
       "resume": "もう一度コピー ({size} GB、約 {minutes} 分)",

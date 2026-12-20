@@ -1139,6 +1139,9 @@ describe("assessVideoGenerationSafety() with a chat model loaded", () => {
     expect(alone.riskLevel).toBe("safe");
     expect(withChat.riskLevel).not.toBe("safe");
     expect(withChat.reason).toContain("chat model holds about 30 GB");
+    // B0229: a figure for an active and a warm model says there are two.
+    const withTwo = assessVideoGenerationSafety({ ...base, otherResidentGb: 30, otherResidentCount: 2 });
+    expect(withTwo.reason).toContain("2 loaded chat models hold about 30 GB");
   });
 
   it("does not run the attention heuristic for an engine that denoises at half size", () => {

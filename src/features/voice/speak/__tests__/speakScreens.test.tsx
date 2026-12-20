@@ -22,6 +22,12 @@ const models: VoiceModelRow[] = [
 const catalog: VoiceCatalog = { voices, models, modelsAvailable: true, cloneAllowed: true, loaded: true, error: null, refresh: async () => {}, download: async () => {} };
 
 describe("SpeakScreen", () => {
+  it("says no voice can speak yet when Kokoro was left out and no natural model is downloaded (B0325)", () => {
+    const none = { ...catalog, voices: voices.map((v) => (v.kind === "builtin" || v.kind === "preset" ? { ...v, available: false } : v)) };
+    expect(renderToStaticMarkup(<SpeakScreen catalog={none} voiceId="" onVoiceChange={() => {}} />)).toContain("No voice can speak yet");
+    expect(renderToStaticMarkup(<SpeakScreen catalog={catalog} voiceId="af_heart" onVoiceChange={() => {}} />)).not.toContain("No voice can speak yet");
+  });
+
   it("hides the style box and chips for a voice without style: one sentence and one button instead", () => {
     const html = renderToStaticMarkup(<SpeakScreen catalog={catalog} voiceId="af_heart" onVoiceChange={() => {}} />);
     expect(html).not.toContain("Tone, pace, accent, in your own words");

@@ -24,6 +24,7 @@ type ModelProps = Pick<
   | "imageQualityPreset"
   | "activeImageDownloads"
   | "residentChatModelGb"
+  | "residentChatModelCount"
   | "imageWidth"
   | "imageHeight"
   | "onImageWidthChange"
@@ -43,6 +44,7 @@ export function useImageStudioModel({
   imageQualityPreset,
   activeImageDownloads,
   residentChatModelGb,
+  residentChatModelCount,
   imageWidth,
   imageHeight,
   onImageWidthChange,
@@ -146,10 +148,12 @@ export function useImageStudioModel({
       ggufFile: selectedImageVariant?.ggufFile,
       engine: selectedImageVariant?.engine,
       otherResidentGb: residentChatModelGb,
+      otherResidentCount: residentChatModelCount,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       residentChatModelGb,
+      residentChatModelCount,
       imageRuntimeStatus.device,
       imageRuntimeStatus.expectedDevice,
       imageRuntimeStatus.deviceMemoryGb,

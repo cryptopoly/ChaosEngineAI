@@ -78,6 +78,7 @@ from backend_service.image_runtime.transformer_loaders import (
     cuda_total_vram_gb,
     detect_device,
     maybe_enable_fp8_layerwise,
+    offloads_on_cuda,
     preferred_execution_device,
     preferred_torch_dtype,
     should_use_model_cpu_offload,
@@ -751,7 +752,7 @@ class DiffusersTextToImageEngine:
             # FLUX on CUDA: offload unless the card clearly holds the whole
             # pipeline (total VRAM against the variant's full-GPU footprint).
             vram_total_gb: float | None = None
-            if device == "cuda" and full_gpu_footprint_gb and _is_flux_repo(repo):
+            if device == "cuda" and full_gpu_footprint_gb and offloads_on_cuda(repo):
                 vram_total_gb = cuda_total_vram_gb(torch)
             use_cpu_offload = self._should_use_model_cpu_offload(
                 repo, device,
@@ -859,7 +860,7 @@ class DiffusersTextToImageEngine:
                     pipeline_kwargs["transformer"] = quantized_transformer
                 if note:
                     IMAGE_PROGRESS.set_phase(PHASE_LOADING, message=note)
-            if "transformer" not in pipeline_kwargs and use_cpu_offload:
+            if "transformer" not in pipeline_kwargs and use_cpu_offload and _is_flux_repo(repo):
                 IMAGE_PROGRESS.set_phase(
                     PHASE_LOADING, message=f"Quantizing {repo} transformer to NF4",
                 )
@@ -1131,6 +1132,7 @@ class DiffusersTextToImageEngine:
 # Repos that have no released diffusers pipeline: when their own engine fails
 # there is nothing to fall back to, so the engine's own error is raised.
 _NO_DIFFUSERS_PIPELINE: frozenset[str] = frozenset({
+    # Has one since diffusers 0.42 (B0096), but 33 GB in bf16: an mflux failure on a Mac is raised, not retried there.
     "Qwen/Qwen-Image-2.1",
     "leejet/Qwen-Image-2.1-GGUF",
     "unsloth/Qwen-Image-2.1-Turbo-GGUF",

@@ -151,13 +151,15 @@ VIDEO_FAMILY_LIMITS: dict[str, SizeRow] = {
 # conversion at join (duplicated or dropped frames, not interpolation).
 VIDEO_NATIVE_FPS: dict[str, int] = {
     "wan-2-1": 16,  # Wan-Video README: 16 fps
-    "wan-2-2": 16,
+    "wan-2-2": 16,  # Wan 2.2 README: the A14B models at 16 fps (TI2V-5B overrides: 24 fps)
     "ltx-video": 24,  # HF card: 24 fps at 768x512
     "minimax-h3": 24,  # HF card: 24 FPS output; sd.cpp overrides any other rate
     "mochi-1": 30,  # HF card: 30 fps
     "cogvideox": 8,  # HF card: 8 fps (CogVideoX 1.5 overrides: 16 fps)
 }
-VIDEO_VARIANT_NATIVE_FPS: dict[str, int] = {"THUDM/CogVideoX1.5-5B": 16}
+# B0145: Wan 2.2 TI2V-5B makes 720p at 24 fps (Wan 2.2 README and model card). LTX-2 and Kandinsky 6.0 take the
+# rate as an input (the pipelines default to 24), so they state none and a project rate is never "converted".
+VIDEO_VARIANT_NATIVE_FPS: dict[str, int] = {"THUDM/CogVideoX1.5-5B": 16, "Wan-AI/Wan2.2-TI2V-5B-Diffusers": 24}
 
 VIDEO_VARIANT_LIMITS: dict[str, SizeRow] = {
     # CogVideoX 1.5 (HF card): text-to-video 1360x768; image-to-video: shorter edge 768, longer 768 to 1360.

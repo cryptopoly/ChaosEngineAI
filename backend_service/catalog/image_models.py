@@ -653,10 +653,44 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "releaseDate": "2026-10",
             },
             {
+                # B0096: Qwen-Image-2.1 through diffusers' QwenImage21Pipeline (released in diffusers 0.42; the repo's
+                # model_index.json names it, so AutoPipelineForText2Image opens it). NVIDIA only: the Mac has the
+                # mflux rows above. bf16 as on the model card (40 steps, no true CFG); on a 24 GB card the pipeline
+                # loads with model CPU offload (transformer_loaders.CUDA_OFFLOAD_REPOS). Not yet run: no time
+                # estimate, and the footprint is from the file sizes until a render on the RTX 4090.
+                "id": "Qwen/Qwen-Image-2.1",
+                "licence": licences.with_url(licences.QWEN_RESEARCH, "https://huggingface.co/Qwen/Qwen-Image-2.1"),
+                "familyId": "qwen-image",
+                "name": "Qwen-Image-2.1",
+                "provider": "Alibaba Qwen",
+                "repo": "Qwen/Qwen-Image-2.1",
+                "link": "https://huggingface.co/Qwen/Qwen-Image-2.1",
+                "runtime": "diffusers QwenImage21Pipeline",
+                "styleTags": ["photoreal", "typography", "detailed", "cuda", "untested"],
+                "taskSupport": ["txt2img"],
+                "cudaOnly": True,
+                "sizeGb": 33.1,
+                # transformer about 14 GB + Qwen3-VL-8B encoder about 17.5 GB + VAE 0.3 GB in bf16, plus about 4.5 GB
+                # of activations and buffers (the overhead measured on the FLUX Nunchaku row). Estimated, not run.
+                "runtimeFootprintGb": 36.0,
+                "fullGpuFootprintGb": 36.0,
+                "footprintBasis": "estimated",
+                "defaultSteps": 40,
+                "cfgOverride": 1.0,
+                "recommendedResolution": "1024x1024",
+                # No estimatedGenerationSeconds and no estimateRef: nothing was run, so the strip shows no time.
+                "note": (
+                    "NVIDIA GPUs. 7B Qwen-Image-2.1 in bf16 through diffusers, the settings of its model card (40 "
+                    "steps, no guidance). A 24 GB card runs it with CPU offload. 33 GB download. Not run in this app "
+                    "yet: memory is estimated from the file sizes and there is no time estimate. Qwen Research "
+                    "licence: non-commercial use only."
+                ),
+                "releaseDate": "2026-09",
+            },
+            {
                 # Qwen-Image-2.1 (Sep 2026): 7B DiT + Qwen3-VL-8B encoder, text-to-image
                 # and editing, native RGBA. Runs through stable-diffusion.cpp so it works
-                # on Apple Silicon, CUDA and CPU; the diffusers pipeline
-                # (QwenImage21Pipeline) is not in a released diffusers yet. The variant's
+                # on Apple Silicon, CUDA and CPU. The variant's
                 # repo is the GGUF repo: the 33 GB base snapshot is not needed.
                 "id": "leejet/Qwen-Image-2.1-GGUF-q4k",
                 "licence": licences.with_url(licences.QWEN_RESEARCH, "https://huggingface.co/Qwen/Qwen-Image-2.1"),
@@ -810,8 +844,11 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "fast", "general", "apple-silicon"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 15.0,
-                # Peak MLX memory measured on an M4 Max at 768x768 (mflux 0.24).
+                # Peak MLX memory measured on an M4 Max at 768x768 (mflux 0.24), as a one-off process.
                 "runtimeFootprintMpsGb": 8.0,
+                # B1468: the warm worker (text encoder kept loaded) held 18.5 GB at its peak in a Studio run
+                # (2026-12-14); cards and the gate use it when the next picture would run there.
+                "warmFootprintMpsGb": 18.5,
                 "defaultSteps": 4,
                 "cfgOverride": 1.0,
                 "recommendedResolution": "1024x1024",

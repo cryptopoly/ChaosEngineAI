@@ -404,6 +404,12 @@ def estimate_chat_tok_s(
 def _media_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[float, str, str] | None:
     """``(GB, reason, basis)`` for an image or video variant, or None without any size information."""
     variant_id = str(variant.get("id") or "")
+    if hardware.kind == "apple" and variant.get("warmFootprintMpsGb"):
+        from backend_service.image_runtime.mflux_engine import warm_footprint_gb
+
+        warm = warm_footprint_gb(variant)
+        if warm:
+            return warm, f"Peak memory {warm:.1f} GB (measured, with the model kept loaded between pictures)", "measured"
     for key in _MEDIA_FOOTPRINT_KEYS.get(hardware.kind, _MEDIA_FOOTPRINT_KEYS["cpu"]):
         value = _positive(variant.get(key))
         if value is None:
@@ -435,7 +441,10 @@ def _cuda_offload_need(variant: dict[str, Any], kind: str, need_gb: float) -> fl
     if engine not in {"", "diffusers"} or "diffusers" not in runtime or variant.get("ggufFile"):
         return None
     if kind == "image" and "flux" not in str(variant.get("repo") or "").lower():
-        return None
+        from backend_service.image_runtime.transformer_loaders import CUDA_OFFLOAD_REPOS
+
+        if str(variant.get("repo") or "") not in CUDA_OFFLOAD_REPOS:
+            return None
     return need_gb * CUDA_OFFLOAD_SHARE[kind] if kind in CUDA_OFFLOAD_SHARE else None
 
 

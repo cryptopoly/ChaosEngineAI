@@ -410,6 +410,24 @@ class VideoRuntimeRouteTests(unittest.TestCase):
         self.assertEqual(runtime["device"], "mps")
         self.assertIn("mlx-video", runtime["missingDependencies"])
 
+    def test_sdcpp_runtime_reports_the_binarys_device(self):
+        """B0436: `/api/video/sdcpp-runtime` returns the sd binary's back end and, for a CUDA build, the card's name."""
+        from pathlib import Path
+
+        with mock.patch("backend_service.sdcpp_video_runtime._resolve_sd_binary", return_value=Path("/x/sd")), \
+                mock.patch("backend_service.sdcpp_video_runtime.sd_binary_device", return_value="cuda"), \
+                mock.patch("backend_service.sdcpp_video_runtime.sd_device_name", return_value="NVIDIA GeForce RTX 4090"):
+            response = self.client.get("/api/video/sdcpp-runtime")
+        self.assertEqual(response.status_code, 200)
+        runtime = response.json()["runtime"]
+        self.assertEqual((runtime["activeEngine"], runtime["device"]), ("sd.cpp", "cuda"))
+        self.assertEqual(runtime["deviceName"], "NVIDIA GeForce RTX 4090")
+        self.assertTrue(runtime["realGenerationAvailable"])
+        with mock.patch("backend_service.sdcpp_video_runtime._resolve_sd_binary", return_value=None):
+            runtime = self.client.get("/api/video/sdcpp-runtime").json()["runtime"]
+        self.assertFalse(runtime["realGenerationAvailable"])
+        self.assertNotIn("deviceName", runtime)
+
     def test_library_is_empty_when_no_snapshots_are_installed(self):
         response = self.client.get("/api/video/library")
         self.assertEqual(response.status_code, 200)

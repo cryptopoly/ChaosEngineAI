@@ -713,7 +713,9 @@
       "checkedOk": "Installiert, geprüft",
       "checkedOkAt": "Installiert, geprüft ({time})",
       "troubleshoot": "Fehlerbehebung",
-      "reinstallSmall": "Neu installieren"
+      "reinstallSmall": "Neu installieren",
+      "progressStep": null,
+      "progressLabel": null
     },
     "models": {
       "downloaded": "Heruntergeladen",
@@ -891,6 +893,7 @@
       "kokoroMissing": "Die Kokoro-Schnellstimmen sind nicht installiert. Hake sie unter Stimm-Einrichtung > Teile wählen an (etwa 330 MB).",
       "openModels": "Voice-Modelle öffnen",
       "macOnlyHidden": "{count} Stimmen der Sprachmodelle für Apple-Silicon-Macs werden nicht aufgelistet: Sie laufen nicht auf diesem PC.",
+      "openLanguage": null,
       "designMacOnly": "Das Gestalten einer Stimme läuft vorerst auf Macs mit Apple Silicon.",
       "backupNoteVoice": "Kann eine gewählte Stimme nicht sprechen (Modell nicht heruntergeladen oder lässt sich nicht laden), liest stattdessen die Ersatzstimme {name} vor, und der Chat weist darauf hin.",
       "backupNoteNone": "Es ist keine Ersatzstimme festgelegt: Kann eine gewählte Stimme nicht sprechen, zeigen Vorlesen und Anrufe einen Fehler an, statt die Stimme zu wechseln.",
@@ -1082,7 +1085,8 @@
       "summaryPitch": "Tonhöhe {n}",
       "summarySeed": "Seed {n}",
       "summaryRandomSeed": "Zufälliger Seed",
-      "summaryGuidance": "Vorlage folgen {n}"
+      "summaryGuidance": "Vorlage folgen {n}",
+      "noVoiceYet": null
     },
     "stop": "Stoppen",
     "studio": {
@@ -1390,7 +1394,13 @@
       "studioSubtitle": "{lane}. Alles läuft auf diesem Computer; nichts wird online gesendet.",
       "allReady": "Stimm-Einrichtung: Alles, was dieser Computer kann, ist bereit",
       "someMissing": "Spracheinrichtung: Einige Aufgaben brauchen noch einen Download. Öffnen, um sie zu installieren",
-      "readyChip": "Sprach-Setup bereit"
+      "readyChip": "Sprach-Setup bereit",
+      "partFor": {
+        "kokoro": null,
+        "chinese": null,
+        "speech-gpu": null,
+        "stt-gpu": null
+      }
     },
     "errorActions": {
       "install-voice-runtime": "Stimm-Laufzeit installieren",
@@ -1407,6 +1417,7 @@
     }
   },
   "residentChatModelNote": "Ein geladenes Chat-Modell belegt etwa {gb} GB dieses Speichers; beim Entladen wird er freigegeben.",
+  "residentChatModelsNote": null,
   "mediaStudioBoosters": {
     "title": "Leistungsbooster",
     "forModel": "für {model}",
@@ -1808,6 +1819,7 @@
       "title": "Die Dateien des Musikmodells müssen kopiert werden",
       "why": "Dieser PC hat keine Verknüpfung von den heruntergeladenen Modelldateien zum Musikordner erlaubt, daher müssen {count} Dateien ({size} GB) kopiert werden. Das braucht zusätzlichen Speicherplatz und geschieht einmalig.",
       "wayDeveloper": "Aktiviere den Entwicklermodus (Windows-Einstellungen, System, Für Entwickler), damit Verknüpfungen erlaubt sind.",
+      "wayFileSystem": null,
       "waySameDrive": "Oder lege den Modell-Cache auf dasselbe Laufwerk wie die Daten der App ({targetDrive}).",
       "button": "Jetzt kopieren ({size} GB, etwa {minutes} Min.)",
       "resume": "Erneut kopieren ({size} GB, etwa {minutes} Min.)",

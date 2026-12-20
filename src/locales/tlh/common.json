@@ -906,7 +906,9 @@
     "memLabel": "{value} GB chIm",
     "memTitle": "jang rInDI' RAM lo'laH ({value} GB)",
     "thermalLabel": "Hat: {state}",
-    "thermalTitle": "De'wI' Hat Dotlh ({state}). Critical = tujmo' QIt vum."
+    "thermalTitle": "De'wI' Hat Dotlh ({state}). Critical = tujmo' QIt vum.",
+    "ctxLabel": null,
+    "ctxTitle": null
   },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch jomlu'ta'.",

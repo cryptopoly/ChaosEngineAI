@@ -906,7 +906,9 @@
     "memLabel": "{value} GB frei",
     "memTitle": "Verfügbarer RAM bei Rundenende ({value} GB)",
     "thermalLabel": "Thermal: {state}",
-    "thermalTitle": "Host-Thermalzustand ({state}). Kritisch bedeutet aktives Drosseln."
+    "thermalTitle": "Host-Thermalzustand ({state}). Kritisch bedeutet aktives Drosseln.",
+    "ctxLabel": "Kontext {value}%",
+    "ctxTitle": "{used} von {total} Kontext-Tokens nach dieser Antwort belegt"
   },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA-torch installiert.",

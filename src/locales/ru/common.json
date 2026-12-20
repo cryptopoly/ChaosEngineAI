@@ -906,7 +906,9 @@
     "memLabel": "{value} ГБ свободно",
     "memTitle": "Доступная RAM при завершении хода ({value} ГБ)",
     "thermalLabel": "Тепло: {state}",
-    "thermalTitle": "Тепловое состояние хоста ({state}). Critical означает активное троттлирование."
+    "thermalTitle": "Тепловое состояние хоста ({state}). Critical означает активное троттлирование.",
+    "ctxLabel": "Контекст {value}%",
+    "ctxTitle": "После этого ответа занято {used} из {total} токенов контекста"
   },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch установлен.",

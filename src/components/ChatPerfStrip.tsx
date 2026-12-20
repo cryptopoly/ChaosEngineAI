@@ -127,11 +127,36 @@ function buildPerfChips(
   return chips;
 }
 
+/**
+ * How full the context window was once this reply ended: prompt plus reply tokens against the window
+ * the model was loaded with. Null when either figure is missing.
+ */
+function buildContextChip(
+  metrics: Pick<GenerationMetrics, "promptTokens" | "completionTokens" | "contextTokens">,
+  t: TFunction | typeof defaultTranslator = defaultTranslator,
+): PerfChip | null {
+  const total = metrics.contextTokens ?? 0;
+  const used = (metrics.promptTokens ?? 0) + (metrics.completionTokens ?? 0);
+  if (!(total > 0) || !(used > 0)) return null;
+  const percent = Math.min(100, Math.round((used / total) * 100));
+  return {
+    key: "ctx",
+    label: t("chatPerfStrip.ctxLabel", { defaultValue: "Context {value}%", value: percent }),
+    title: t("chatPerfStrip.ctxTitle", {
+      defaultValue: "{used} of {total} context tokens in use after this reply",
+      used: used.toLocaleString(),
+      total: total.toLocaleString(),
+    }),
+    tone: percent >= 95 ? "alert" : percent >= 80 ? "warn" : "default",
+  };
+}
+
 export function ChatPerfStrip({ metrics }: ChatPerfStripProps) {
   const { t } = useTranslation("common");
   const telemetry = metrics.perfTelemetry;
-  if (!telemetry) return null;
-  const chips = buildPerfChips(telemetry, metrics.tokS ?? null, t);
+  const chips = telemetry ? buildPerfChips(telemetry, metrics.tokS ?? null, t) : [];
+  const context = buildContextChip(metrics, t);
+  if (context) chips.push(context);
   if (chips.length === 0) return null;
   return (
     <div
@@ -152,4 +177,4 @@ export function ChatPerfStrip({ metrics }: ChatPerfStripProps) {
 }
 
 // Exported for unit testing.
-export { buildPerfChips };
+export { buildContextChip, buildPerfChips };

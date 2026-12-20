@@ -906,7 +906,9 @@
     "memLabel": "可用 {value} GB",
     "memTitle": "回合完成时的可用内存 ({value} GB)",
     "thermalLabel": "热状态：{state}",
-    "thermalTitle": "主机热状态 ({state})。严重表示正在主动降频。"
+    "thermalTitle": "主机热状态 ({state})。严重表示正在主动降频。",
+    "ctxLabel": "上下文 {value}%",
+    "ctxTitle": "此回复后已使用 {used} / {total} 个上下文令牌"
   },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch 已安装。",

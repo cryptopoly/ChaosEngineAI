@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GenerationMetrics, PerfTelemetry } from "../../types";
-import { buildPerfChips } from "../ChatPerfStrip";
+import { buildContextChip, buildPerfChips } from "../ChatPerfStrip";
 
 function makeTelemetry(overrides: Partial<PerfTelemetry> = {}): PerfTelemetry {
   return { ...overrides };
@@ -80,5 +80,30 @@ describe("ChatPerfStrip integration shape", () => {
       perfTelemetry: { cpuPercent: 25, thermalState: "nominal" },
     };
     expect(metrics.perfTelemetry?.cpuPercent).toBe(25);
+  });
+});
+
+describe("buildContextChip", () => {
+  const usage = (promptTokens: number, completionTokens: number, contextTokens: number | null | undefined) =>
+    buildContextChip({ promptTokens, completionTokens, contextTokens });
+
+  it("shows prompt plus reply tokens against the loaded context window", () => {
+    const chip = usage(3000, 1096, 8192);
+    expect(chip?.label).toBe("Context 50%");
+    expect(chip?.title).toBe(`${(4096).toLocaleString()} of ${(8192).toLocaleString()} context tokens in use after this reply`);
+    expect(chip?.tone).toBe("default");
+  });
+
+  it("warns from 80 % and alerts from 95 %, never above 100 %", () => {
+    expect(usage(6000, 600, 8192)?.tone).toBe("warn");
+    expect(usage(7500, 400, 8192)?.tone).toBe("alert");
+    expect(usage(9000, 500, 8192)?.label).toBe("Context 100%");
+  });
+
+  it("is left out when the window or the token counts are unknown", () => {
+    expect(usage(100, 20, null)).toBeNull();
+    expect(usage(100, 20, undefined)).toBeNull();
+    expect(usage(100, 20, 0)).toBeNull();
+    expect(usage(0, 0, 8192)).toBeNull();
   });
 });

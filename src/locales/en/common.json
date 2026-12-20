@@ -906,7 +906,9 @@
     "memLabel": "{value} GB free",
     "memTitle": "Available RAM at turn finalisation ({value} GB)",
     "thermalLabel": "Thermal: {state}",
-    "thermalTitle": "Host thermal state ({state}). Critical means active throttling."
+    "thermalTitle": "Host thermal state ({state}). Critical means active throttling.",
+    "ctxLabel": "Context {value}%",
+    "ctxTitle": "{used} of {total} context tokens in use after this reply"
   },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch installed.",

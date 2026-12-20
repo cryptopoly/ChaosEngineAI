@@ -906,7 +906,9 @@
     "memLabel": "{value} Go libres",
     "memTitle": "RAM disponible à la fin du tour ({value} Go)",
     "thermalLabel": "Thermique : {state}",
-    "thermalTitle": "État thermique de l'hôte ({state}). Critique signifie limitation active."
+    "thermalTitle": "État thermique de l'hôte ({state}). Critique signifie limitation active.",
+    "ctxLabel": "Contexte {value} %",
+    "ctxTitle": "{used} jetons de contexte sur {total} utilisés après cette réponse"
   },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "torch CUDA installé.",

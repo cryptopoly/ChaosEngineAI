@@ -906,7 +906,9 @@
     "memLabel": "{value} GB 可用",
     "memTitle": "輪次結束時的可用 RAM ({value} GB)",
     "thermalLabel": "溫度狀態: {state}",
-    "thermalTitle": "主機溫度狀態 ({state})。臨界代表正在主動降頻。"
+    "thermalTitle": "主機溫度狀態 ({state})。臨界代表正在主動降頻。",
+    "ctxLabel": "上下文 {value}%",
+    "ctxTitle": "此回覆後已使用 {used} / {total} 個上下文權杖"
   },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "CUDA torch 已安裝。",

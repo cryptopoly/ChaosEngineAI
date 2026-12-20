@@ -906,7 +906,9 @@
     "memLabel": "{value} GB livres",
     "memTitle": "RAM disponível ao finalizar o turno ({value} GB)",
     "thermalLabel": "Térmico: {state}",
-    "thermalTitle": "Estado térmico do host ({state}). Crítico significa throttling ativo."
+    "thermalTitle": "Estado térmico do host ({state}). Crítico significa throttling ativo.",
+    "ctxLabel": "Contexto {value}%",
+    "ctxTitle": "{used} de {total} tokens de contexto em uso após esta resposta"
   },
   "videoStudioRuntimeBanner": {
     "cudaTorchInstalledHeading": "torch CUDA instalado.",

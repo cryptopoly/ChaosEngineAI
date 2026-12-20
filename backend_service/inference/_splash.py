@@ -22,10 +22,10 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-VERSION = "1.8.1"
+VERSION = "1.9.0"
 ARCHIVE = f"splash-{VERSION}-arm64-macos26.tar.gz"
 ARCHIVE_URL = f"https://github.com/incoai/splash/releases/download/{VERSION}/{ARCHIVE}"
-ARCHIVE_SHA256 = "a0870c23da7f04941a1ebccdbd3ac6bbe9a7baf2eb5b0d4a6f5f03a4393d08a9"
+ARCHIVE_SHA256 = "96a41123b4618e9023dbea8360a407200884be4b99f16c18652344a395a8bfe3"
 # The archive unpacks into one folder of this name.
 ARCHIVE_ROOT = f"splash-{VERSION}-arm64-macos26"
 

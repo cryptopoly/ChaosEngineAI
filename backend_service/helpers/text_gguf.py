@@ -32,6 +32,19 @@ def pinned_gguf_file(repo_id: str | None) -> str | None:
     return None
 
 
+def pinned_revision(repo_id: str | None) -> str | None:
+    """The Hub commit a text-catalog variant pins for ``repo_id``, if any (downloads fetch that commit)."""
+    if not repo_id:
+        return None
+    from backend_service.catalog.text_models import MODEL_FAMILIES  # noqa: PLC0415
+
+    for family in MODEL_FAMILIES:
+        for variant in family["variants"]:
+            if variant.get("repo") == repo_id and variant.get("revision"):
+                return str(variant["revision"])
+    return None
+
+
 def pinned_gguf_table(repo_id: str | None) -> str | None:
     """The ``ggufTable`` a text-catalog variant pins beside its ``ggufFile``, if any."""
     if not repo_id:
@@ -471,7 +484,12 @@ def model_gguf_in(directory: Path) -> Path | None:
     """The GGUF llama.cpp loads from ``directory``: the catalog pin when it is on disk, else the largest model file
     (its first shard when split). Projectors and spec-dec sidecars are never the model. The loader and every memory
     estimate use this, so an estimate sizes the file that loads, not the alphabetically first quant or an ``mtp-``
-    sidecar."""
+    sidecar. A Hugging Face repo folder that holds the catalog's pinned revision loads from that snapshot, so an
+    older snapshot beside it (an earlier download of the repo's head) never supplies the model or its sidecars."""
+    if directory.name.startswith("models--"):
+        revision = pinned_revision(repo_id_from_path(directory))
+        if revision and (directory / "snapshots" / revision).is_dir():
+            directory = directory / "snapshots" / revision
     try:
         files = [f for f in directory.rglob("*.gguf") if not is_aux_gguf(f.name)]
         if not files:

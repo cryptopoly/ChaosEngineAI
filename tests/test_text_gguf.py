@@ -239,6 +239,22 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(text_gguf.local_gguf_name("a/B-Q4.gguf_file"), "a/B-Q4.gguf")
         self.assertEqual(text_gguf.local_gguf_name("B-Q4.gguf"), "B-Q4.gguf")
 
+    def test_pinned_revision_snapshot_supplies_model_and_sidecar(self) -> None:
+        # B1540: the Qwen4 pack's mtp- sidecars were replaced on 7 Dec; an older snapshot of the head beside the
+        # pinned one must not supply the model or its drafter.
+        repo = "ggml-org/Qwen4-35B-A3B-GGUF"
+        revision = text_gguf.pinned_revision(repo)
+        self.assertEqual(revision, "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11")
+        folder = self.root / "models--ggml-org--Qwen4-35B-A3B-GGUF"
+        name = "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf"
+        for rev in ("0000000000000000000000000000000000000000", revision):
+            _write(folder / "snapshots" / rev / name, 10)
+            _write(folder / "snapshots" / rev / "mtp-Qwen4-35B-A3B-Q4_0.gguf", 1)
+        resolved = _resolve_gguf_path(str(folder), None)
+        self.assertEqual(Path(resolved).parent.name, revision)
+        self.assertEqual(Path(text_gguf.resolve_spec_sidecar(resolved)[1]).parent.name, revision)
+        self.assertIsNone(text_gguf.pinned_revision(_QWEN_REPO))
+
     def test_pin_missing_on_disk_falls_back_to_largest(self) -> None:
         snap = self.root / "models--lmstudio-community--Qwen3.6-27B-GGUF" / "snapshots" / "rev"
         largest = _write(snap / "Qwen3.6-27B-Q8_0.gguf", 29)
@@ -297,6 +313,12 @@ class DownloadTests(unittest.TestCase):
         spawn = self._start(_QWEN_REPO, files)
         self.assertEqual(spawn.call_args.kwargs["allow_patterns"][0], _QWEN_PIN)
         self.assertEqual(self.state._downloads[_QWEN_REPO]["totalGb"], 16.0)
+
+    def test_a_row_with_a_revision_downloads_that_commit(self) -> None:
+        spawn = self._start("ggml-org/Qwen4-35B-A3B-GGUF", [])
+        self.assertEqual(spawn.call_args.kwargs["revision"], "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11")
+        spawn = self._start(_QWEN_REPO, [{"path": _QWEN_PIN, "sizeBytes": 16 * 1024 ** 3}])
+        self.assertIsNone(spawn.call_args.kwargs["revision"])
 
     def test_unpinned_text_repo_downloads_in_full(self) -> None:
         spawn = self._start("nobody/unknown-GGUF", [])

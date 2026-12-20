@@ -335,6 +335,9 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "format": "GGUF",
                 "quantization": "Q4_K_M",
                 "ggufFile": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+                # The 7 Dec 2026 commit replaced the mtp- sidecars (the model and mmproj files are unchanged since
+                # 4 Dec); a download of the head from before then has the old sidecar.
+                "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
                 "measuredGpuGb": 22.3,  # VRAM above idle on the RTX 4090, 8,192 context, f16 KV, no drafter
                 "measuredGpuTokS": 132.0,
                 # The n-gram table, which stays in system RAM: other quants of the same model are judged without it.

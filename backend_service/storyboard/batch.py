@@ -62,8 +62,18 @@ _SETTING_KEYS = ("model", "seed", "steps", "width", "height", "frames", "fps", "
                  "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock", "stillRefs")
 _STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs")  # what a clip-only take keeps of the still
 KEEP_BATCHES = 20
+_OPEN_STATES = ("queued", "running", "paused")  # a record still waiting, making or resumable: never pruned
 BATCHES: dict[str, "Batch"] = {}
 _BATCHES_LOCK = threading.Lock()
+
+
+def keep_records(records: list[BatchRecord]) -> list[BatchRecord]:
+    """The newest ``KEEP_BATCHES`` records, in order, plus every open one however old: a run waiting its turn or
+    paused keeps its record when many runs end at once (B1504). Only ended records are dropped."""
+    room = max(0, KEEP_BATCHES - sum(r.state in _OPEN_STATES for r in records))
+    ended = [r for r in records if r.state not in _OPEN_STATES]
+    drop = {id(r) for r in ended[:max(0, len(ended) - room)]}
+    return [r for r in records if id(r) not in drop]
 
 
 class BatchRefused(StoreError):
@@ -361,7 +371,7 @@ class Batch:
             record = BatchRecord(id=self.id, what=self.what, force=self.force, draft=draft,  # type: ignore[arg-type]
                                  state="queued" if batch_turn.busy(self.project_id) else "running",
                                  createdAt=time.time(), results=results)
-            p.batches = (p.batches + [record])[-KEEP_BATCHES:]
+            p.batches = keep_records(p.batches + [record])
 
         if self.what in _CLIP_WHATS:
             self._image_refusal(self.store.load(self.project_id))  # look the model up before taking the lock

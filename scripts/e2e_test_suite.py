@@ -2857,6 +2857,11 @@ def phase_7(cap: Capability) -> PhaseResult:
 
         return check(sys.modules[__name__])
 
+    def _theme_setting():
+        from e2e_phases.theme_setting import check
+
+        return check(sys.modules[__name__])
+
     def _keep_going():
         from e2e_phases.keep_going import check
 
@@ -2900,6 +2905,7 @@ def phase_7(cap: Capability) -> PhaseResult:
     for name, fn in [("diagnostics-snapshot", _snapshot), ("diagnostics-log-tail", _log_tail),
                       ("no orphan workers", _no_orphans), ("runtime idle/loaded", _idle_state),
                       ("strongControlBorders round trip", _border_setting),
+                      ("theme round trip (light, system, dark; an unknown theme refused)", _theme_setting),
                       ("Project lead API behind Do the rest (hidden thread, ready check, start refused with no model, bounds, no run from a plain chat)", _keep_going),
                       ("Studio flow: shots extend, cast and lengths", _studio_flow_shots),
                       ("Studio flow: shot list checks (equal lengths, same size, long, text, fight, hand-over; fixes and Keep as is)",

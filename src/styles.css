@@ -150,7 +150,7 @@
   --panel: #ffffff;
   --panel-alt: #f3f5f8;
   --border: #d7dce3;
-  --border-control: #848e9b;
+  --border-control: #7a8491;
   --text: #151b23;
   --muted: #57616e;
   --muted-strong: #394451;
@@ -192,7 +192,7 @@
   --ink: #151b23;
   --ink-soft: #394451;
   --ink-dim: #5c6773;
-  --ink-faint: #66717e;
+  --ink-faint: #5d6875;
   --card-alt: #f3f5f8;
   --chip-bg: #e2e8f1;
   --info-bg: #dbe7fb;
@@ -215,7 +215,7 @@
   --red-5: #ad2424;
   --red-6: #ad2424;
   --red-7: #c02a2a;
-  --amber-1: #9a6200;
+  --amber-1: #8c5900;
   --amber-2: #855400;
   --amber-3: #7d5000;
   --amber-4: #7d5000;
@@ -239,7 +239,7 @@
   /* Names some older rules read with a dark fallback; the dark theme leaves them unset and takes the fallback. */
   --text-primary: var(--text);
   --text-secondary: var(--muted);
-  --text-tertiary: #64707d;
+  --text-tertiary: #5f6b78;
   --bg-primary: #ffffff;
   --bg-secondary: var(--surface);
   --muted-text: var(--muted);

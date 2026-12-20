@@ -16,7 +16,7 @@ export type ResolvedTheme = "dark" | "light";
 export const THEME_CHOICES: ThemeChoice[] = ["system", "dark", "light"];
 export const THEME_STORAGE_KEY = "chaosengine.theme.v1";
 const DEFAULT_THEME: ThemeChoice = "dark";
-/** The app background of each theme: `--app-bg` in styles.css, index.html and src-tauri/src/theme.rs. */
+/** The app background of each theme: `--app-bg` in styles.css, index.html and `apply_window_theme` in src-tauri/src/lib.rs. */
 export const THEME_BACKGROUND: Record<ResolvedTheme, string> = { dark: "#0f1215", light: "#f2f4f7" };
 
 export function parseTheme(raw: unknown): ThemeChoice {
@@ -63,7 +63,8 @@ type SetWindowTheme = (choice: ThemeChoice, resolved: ResolvedTheme) => Promise<
 async function tauriSetWindowTheme(choice: ThemeChoice, resolved: ResolvedTheme): Promise<void> {
   const { getCurrentWindow } = await import("@tauri-apps/api/window");
   const appWindow = getCurrentWindow();
-  await appWindow.setTheme(choice === "system" ? null : resolved);
+  // Dark leaves the title bar following the system, as it always did.
+  await appWindow.setTheme(choice === "light" ? "light" : null);
   await appWindow.setBackgroundColor(THEME_BACKGROUND[resolved]);
 }
 
@@ -79,7 +80,7 @@ export function applyTheme(
 ): ResolvedTheme {
   const resolved = resolveTheme(choice, systemPrefersLight);
   root.dataset.theme = resolved;
-  if (root === document.documentElement && resolved !== shown) {
+  if (typeof document !== "undefined" && root === document.documentElement && resolved !== shown) {
     shown = resolved;
     listeners.forEach((listener) => listener());
   }

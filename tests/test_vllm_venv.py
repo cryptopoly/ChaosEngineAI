@@ -252,6 +252,18 @@ class ServeCommandTests(_Home):
         command = self._command(speculative_config=config)
         self.assertEqual(json.loads(command[command.index("--speculative-config") + 1]), config)
 
+    def test_a_dflash_draft_with_auto_map_runs_no_remote_code(self):
+        # z-lab/Qwen3.5-27B-DFlash carries an ``auto_map``; vLLM 0.35 runs DFlashDraftModel from its own registry
+        # and gives the draft the target's trust setting, so neither the draft nor the target is trusted.
+        from backend_service.inference import _vllm_server
+
+        with mock.patch("backend_service.vllm_engine._dflash_num_speculative_tokens", return_value=15):
+            config, _note = _vllm_server.dflash_speculative_config(
+                vllm_version="0.35.0", canonical_repo="Qwen/Qwen3.5-27B", path=None, model_ref="Qwen/Qwen3.5-27B")
+        self.assertEqual(config, {"method": "dflash", "model": "z-lab/Qwen3.5-27B-DFlash",
+                                  "num_speculative_tokens": 15})
+        self.assertNotIn("--trust-remote-code", self._command(speculative_config=config))
+
     def test_the_kv_estimate_reads_the_models_config(self):
         folder = self.home / "model"
         folder.mkdir()

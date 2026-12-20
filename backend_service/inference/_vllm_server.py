@@ -147,6 +147,12 @@ def dflash_speculative_config(
     draft_model = get_draft_model(target, allow_dflash2=True)
     if not draft_model:
         return None, f"DFlash unavailable for '{target}': no compatible draft model is registered."
+    # No ``--trust-remote-code`` for the drafter (FU-532). vLLM 0.35.0 builds the draft's ModelConfig with the
+    # target's ``trust_remote_code`` (v1/worker/gpu/spec_decode/speculator_config.py), and runs the DFlash
+    # drafters natively: ``DFlashDraftModel`` and ``DFlash2DraftModel`` are in its own registry
+    # (model_executor/models/registry.py, _SPECULATIVE_DECODING_MODELS), whose class is used before any
+    # ``auto_map``; their ``model_type`` is ``qwen3``, which Transformers reads without remote code. So the
+    # ``auto_map`` some z-lab drafters carry (``dflash.DFlashDraftModel``) is never needed or run.
     config: dict[str, Any] = {"method": "dflash", "model": draft_model}
     draft_tokens = _dflash_num_speculative_tokens(draft_model)
     if draft_tokens:

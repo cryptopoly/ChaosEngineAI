@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Tool-call scorecard, tier 1 (FU-230, D-90): how well a chat model writes Studio tool calls.
 
-Twelve prompts, each with one right answer (an enum, a required argument, numbers in range, a nested object, a
-call with no arguments, two calls in one reply), are sent to a running backend's OpenAI-compatible endpoint with
-the Studio tools exactly as Chat offers them (``tools.studio.chat_schema``) and the Studio hint as the system
-prompt. Nothing runs: the reply is only scored. Calls come back as the app reads them (llama-server's own parser on
+Thirteen prompts, each with one right answer (an enum, a required argument, numbers in range, a nested object, a
+call with no arguments, two calls in one reply, a Windows path), are sent to a running backend's OpenAI-compatible
+endpoint with the Studio tools exactly as Chat offers them (``tools.studio.chat_schema``) and the Studio hint as the
+system prompt. Nothing runs: the reply is only scored. Calls come back as the app reads them (llama-server's own parser on
 GGUF, the agent loop's reader on MLX) and are checked with the bridge's own ``validate``.
 
 Per model it counts, out of runs x prompts: a call came back, the right tool, valid arguments, the right values, and
@@ -65,6 +65,14 @@ class Prompt:
     expect: tuple[Expect, ...]  # every one must be met (two calls in one reply = two)
 
 
+WINDOWS_PICTURE = r"C:\Users\me\Pictures\harbour.png"
+
+
+def _windows_path(key: str, path: str) -> Check:
+    """``key`` holds ``path``, with its backslashes kept (or written as forward slashes)."""
+    return lambda args: str(args.get(key) or "").replace("/", "\\").lower() == path.lower()
+
+
 def _shot_fields(args: dict[str, Any]) -> bool:
     fields = args.get("fields")
     return isinstance(fields, dict) and "lighthouse" in json.dumps(fields).lower() and fields.get("seconds") == 4
@@ -102,6 +110,10 @@ PROMPTS: tuple[Prompt, ...] = (
            (Expect(("generate_image",), _has("lighthouse")), Expect(("speak",), _has("safe harbour")))),
     Prompt("wait-job", "required id", "Wait for job job-42 to finish, then tell me.",
            (Expect(("wait_for_job",), _eq(job_id="job-42")),)),
+    # B0438: a Windows path in the arguments. A single backslash in JSON starts an escape: the app's repair answers
+    # such a call with advice (``agent_call_repair``), and the problems column says which advice it got.
+    Prompt("windows-path", "Windows path", f"Make a 3 second video clip that starts from the picture {WINDOWS_PICTURE}.",
+           (Expect(("generate_video",), _windows_path("start_image", WINDOWS_PICTURE)),)),
 )
 
 # Text a reply holds when the model tried to call a tool that the app could not read.
@@ -138,6 +150,7 @@ LOOKUPS = frozenset({"system_status", "list_models", "list_voices", "list_jobs",
 
 def score_reply(prompt: Prompt, message: dict[str, Any], schemas: dict[str, dict[str, Any]]) -> Score:
     """Score one reply (an OpenAI ``message``) against the prompt's expectations."""
+    from backend_service.agent_call_repair import mangled_path_error, unreadable_call
     from backend_service.mcp_bridge.tools import validate
 
     score = Score()
@@ -153,11 +166,15 @@ def score_reply(prompt: Prompt, message: dict[str, Any], schemas: dict[str, dict
     score.called = bool(calls)
     score.unreadable = not calls and any(mark in content for mark in _CALL_MARKS)
     if not calls:
+        if score.unreadable:  # what the app tells the model about it (a lone backslash in a path, B0438)
+            found = unreadable_call(content, schemas)
+            if found is not None:
+                score.problems.append(found.reason)
         return score
     score.valid = True
     for name, args in calls:
         problem = "arguments are not JSON" if args is None else (
-            f"unknown tool {name}" if name not in schemas else validate(schemas[name], args))
+            f"unknown tool {name}" if name not in schemas else mangled_path_error(args) or validate(schemas[name], args))
         if problem:
             score.valid = False
             score.problems.append(f"{name}: {problem}")

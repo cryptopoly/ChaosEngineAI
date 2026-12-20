@@ -37,6 +37,8 @@ RIGHT = {
     "music-flags": [("make_music", {"caption": "lo-fi beat", "instrumental": True, "seconds": 30, "bpm": 80})],
     "two-calls": [("generate_image", {"prompt": "a lighthouse at night"}), ("speak", {"text": "Safe harbour"})],
     "wait-job": [("wait_for_job", {"job_id": "job-42"})],
+    "windows-path": [("generate_video", {"prompt": "the harbour", "seconds": 3,
+                                         "start_image": "C:\\Users\\me\\Pictures\\harbour.png"})],
 }
 
 
@@ -51,8 +53,8 @@ class ScorecardTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tools, cls.schemas, cls.hint = sc.studio_tools()
 
-    def test_twelve_prompts_each_with_a_right_answer_that_scores_full(self):
-        self.assertEqual(len(sc.PROMPTS), 12)
+    def test_thirteen_prompts_each_with_a_right_answer_that_scores_full(self):
+        self.assertEqual(len(sc.PROMPTS), 13)
         self.assertEqual({p.id for p in sc.PROMPTS}, set(RIGHT))
         for prompt in sc.PROMPTS:
             score = sc.score_reply(prompt, message(RIGHT[prompt.id]), self.schemas)
@@ -117,6 +119,26 @@ class ScorecardTests(unittest.TestCase):
         self.assertTrue(score.unreadable)
         plain = sc.score_reply(prompt, {"role": "assistant", "content": "You have two video models."}, self.schemas)
         self.assertFalse(plain.unreadable)
+
+    def test_a_windows_path_with_forward_slashes_is_right_and_a_damaged_one_gets_the_apps_advice(self):
+        """B0438: the slips a model makes with a Windows path are scored with the advice the app gives it."""
+        prompt = next(p for p in sc.PROMPTS if p.id == "windows-path")
+
+        def video(start_image):
+            return message([("generate_video", {"prompt": "the harbour", "start_image": start_image})])
+
+        slashes = sc.score_reply(prompt, video("C:/Users/me/Pictures/harbour.png"), self.schemas)
+        self.assertTrue(slashes.right_values, slashes)
+        # Single backslashes read as JSON escapes: before "Pictures" a line break, before "harbour" a tab.
+        damaged = sc.score_reply(prompt, video("C:\\Users\\me\nPictures\tharbour.png"), self.schemas)
+        self.assertFalse(damaged.valid)
+        self.assertFalse(damaged.right_values)
+        self.assertIn("looks damaged", damaged.problems[0])
+        # A single backslash that starts no escape leaves the call unreadable: the reason is the backslash advice.
+        text = r'<tool_call>{"name": "generate_video", "arguments": {"prompt": "x", "start_image": "C:\Users\me"}}</tool_call>'
+        unreadable = sc.score_reply(prompt, {"role": "assistant", "content": text}, self.schemas)
+        self.assertTrue(unreadable.unreadable)
+        self.assertIn("backslash", unreadable.problems[0])
 
     def test_summary_reports_counts(self):
         rows = [{"model": "m", "prompt": "kind-video", "tests": "enum", "called": 1, "right_tool": 1, "valid": 1,

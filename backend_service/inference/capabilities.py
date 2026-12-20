@@ -59,7 +59,7 @@ _capability_lock = RLock()
 # MtplxEngine targets MTPLX 3.0.1 (the install script's floor). An older venv cannot
 # load the Qwen4 packs, and 3.0.0 has shader crashes on M1 to M4, so it is reported
 # as needing an update.
-MTPLX_MIN_VERSION: tuple[int, int, int] = (3, 0, 1)
+MTPLX_MIN_VERSION: tuple[int, int, int] = (3, 1, 0)
 
 
 def _parse_version(text: str) -> tuple[int, int, int] | None:

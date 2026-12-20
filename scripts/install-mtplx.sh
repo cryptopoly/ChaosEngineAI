@@ -23,11 +23,12 @@ unset PYTHONHOME PYTHONPATH PYTHONSTARTUP VIRTUAL_ENV \
 VENV_DIR="${HOME}/.chaosengine/mtplx-venv"
 BIN_DIR="${HOME}/.chaosengine/bin"
 VERSION_FILE="${BIN_DIR}/mtplx.version"
-# Floor: 3.0.1 is the release MtplxEngine targets (Metal engine, Qwen4 packs,
-# DFlash 2 block drafting, the M1 to M4 shader fixes of 3.0.1). The ceiling
+# Floor: 3.1.0 (4-client batching on Qwen4, faster warm restarts, vision packs
+# back; its quickstart flags checked against MtplxEngine on 2026-12-20). 3.0.1
+# brought the Metal engine, Qwen4 packs, DFlash 2 block drafting and M1 to M4 fixes. The ceiling
 # keeps a new major version out until its command line has been checked.
 # Must match MTPLX_MIN_VERSION in backend_service/inference/capabilities.py.
-MTPLX_PACKAGE="mtplx>=3.0.1,<4"
+MTPLX_PACKAGE="mtplx>=3.1.0,<4"
 
 # ---------------------------------------------------------------------------
 # Helpers

@@ -49,7 +49,7 @@ interface RuntimeControlsProps {
   turboUpdateAvailable?: boolean;
   /** MTPLX install state + model compatibility for the current selection. */
   mtplxInfo?: {
-    /** A venv from before MTPLX 3.0.1 exists: reinstall to update it. */
+    /** A venv from before MTPLX 3.1.0 exists: reinstall to update it. */
     outdated?: boolean;
     available: boolean;
     modelSupported: boolean;

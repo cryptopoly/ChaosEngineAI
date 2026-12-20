@@ -106,7 +106,7 @@ export interface SystemStats {
   };
   mtplx?: {
     available: boolean;
-    /** A venv from before MTPLX 3.0.1 exists: the Install button rebuilds it. */
+    /** A venv from before MTPLX 3.1.0 exists: the Install button rebuilds it. */
     outdated?: boolean;
     supportedModels: string[];
   };

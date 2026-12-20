@@ -1,4 +1,4 @@
-"""MTPLX detection: a pre-3.0.1 venv is "outdated", not available; MTP-weight probe on MLX library items."""
+"""MTPLX detection: a pre-3.1.0 venv is "outdated", not available; MTP-weight probe on MLX library items."""
 from __future__ import annotations
 
 import json
@@ -32,11 +32,11 @@ class MtplxVersionTests(unittest.TestCase):
         self.assertEqual(self._detect("0.3.5\n2026-05-14T11:30:22Z\n"), (False, True))
 
     def test_current_venv_is_available(self) -> None:
-        self.assertEqual(self._detect("3.0.1\n2026-12-14T00:00:00Z\n"), (True, False))
-        self.assertEqual(self._detect("3.1.0\n"), (True, False))
+        self.assertEqual(self._detect("3.1.0\n2026-12-20T00:00:00Z\n"), (True, False))
+        self.assertEqual(self._detect("3.2.0\n"), (True, False))
 
     def test_just_below_the_floor_is_outdated(self) -> None:
-        self.assertEqual(self._detect("3.0.0\n"), (False, True))
+        self.assertEqual(self._detect("3.0.1\n"), (False, True))
         self.assertEqual(self._detect("2.12.3\n"), (False, True))
 
     def test_missing_or_unparsable_version_file(self) -> None:

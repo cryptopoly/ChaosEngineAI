@@ -255,20 +255,31 @@ class SetupRouteTests(unittest.TestCase):
         mock_run.assert_not_called()
 
     def test_the_mlx_turboquant_package_is_skipped_off_macos(self):
-        """D0167: on Windows and Linux TurboQuant is the turbo binary alone; the MLX pip step does not run."""
+        """D0167: on Windows and Linux TurboQuant is the turbo binary alone; the MLX pip step does not run.
+
+        B1419: the platform and ``subprocess.run`` are stood in for the route's module only. Patching ``sys.platform``
+        and ``subprocess.run`` themselves changed them for every thread, so another thread's call was counted here."""
+        def route_module(platform, run):
+            from types import SimpleNamespace
+
+            fake_sys = SimpleNamespace(platform=platform, version_info=sys.version_info)
+            fake_subprocess = SimpleNamespace(run=run, TimeoutExpired=subprocess.TimeoutExpired)
+            return (mock.patch("backend_service.routes.setup.sys", fake_sys),
+                    mock.patch("backend_service.routes.setup.subprocess", fake_subprocess))
+
         for platform in ("win32", "linux"):
-            with mock.patch("backend_service.routes.setup.sys.platform", platform), \
-                    mock.patch("backend_service.routes.setup.subprocess.run") as mock_run:
+            mock_run = mock.Mock()
+            patch_sys, patch_subprocess = route_module(platform, mock_run)
+            with patch_sys, patch_subprocess:
                 resp = self.client.post("/api/setup/install-package", json={"package": "turboquant-mlx"})
             self.assertEqual(resp.status_code, 200, platform)
             self.assertTrue(resp.json()["ok"], platform)
             self.assertIn("Skipped", resp.json()["output"])
             mock_run.assert_not_called()
-        with tempfile.TemporaryDirectory() as tmp, \
-                mock.patch("backend_service.routes.setup.sys.platform", "darwin"), \
-                mock.patch("backend_service.routes.setup.subprocess.run") as mock_run, \
+        mock_run = mock.Mock(return_value=mock.Mock(returncode=0, stdout="OK", stderr=""))
+        patch_sys, patch_subprocess = route_module("darwin", mock_run)
+        with tempfile.TemporaryDirectory() as tmp, patch_sys, patch_subprocess, \
                 mock.patch("backend_service.routes.setup._extras_site_packages", return_value=Path(tmp)):
-            mock_run.return_value = mock.Mock(returncode=0, stdout="OK", stderr="")
             resp = self.client.post("/api/setup/install-package", json={"package": "turboquant-mlx"})
         self.assertEqual(resp.status_code, 200)
         mock_run.assert_called_once()

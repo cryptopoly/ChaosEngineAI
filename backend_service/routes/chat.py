@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request, UploadFile, File
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -164,7 +165,10 @@ def list_session_documents(request: Request, session_id: str) -> dict[str, Any]:
 async def upload_session_document(request: Request, session_id: str, file: UploadFile = File(...)) -> dict[str, Any]:
     state = request.app.state.chaosengine
     raw = await file.read()
-    return {"document": state.upload_document(session_id, file.filename or "document", raw)}
+    # Text extraction (a PDF can take seconds) and chunking run in a worker thread, not on the event loop,
+    # where they held up every other request, the health poll included.
+    document = await run_in_threadpool(state.upload_document, session_id, file.filename or "document", raw)
+    return {"document": document}
 
 
 @router.delete("/api/chat/sessions/{session_id}/documents/{doc_id}")

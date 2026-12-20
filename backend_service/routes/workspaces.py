@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request, UploadFile, File
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from backend_service.i18n import localized_detail
@@ -94,13 +95,14 @@ async def upload_workspace_document(
         )
     state = request.app.state.chaosengine
     raw = await file.read()
-    return {
-        "document": state.upload_workspace_document(
-            workspace_id=workspace_id,
-            filename=file.filename or "document",
-            data=raw,
-        )
-    }
+    # In a worker thread: text extraction and chunking would otherwise hold up the event loop.
+    document = await run_in_threadpool(
+        state.upload_workspace_document,
+        workspace_id=workspace_id,
+        filename=file.filename or "document",
+        data=raw,
+    )
+    return {"document": document}
 
 
 @router.delete("/{workspace_id}/documents/{doc_id}")

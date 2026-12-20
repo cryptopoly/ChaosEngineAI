@@ -690,6 +690,8 @@ export interface StoryboardGuide {
   noPicture?: string[];
   /** D0260: shots whose clip was heard not to say its lines, even after one remake. */
   unheard?: string[];
+  /** B1548: what an export of the film now would write, to compare with the key an export recorded. */
+  filmKey?: string;
 }
 
 /** `pastShot`: shots whose lines run on past the shot; `pastEnd`: lines that run past the film's end, cut off there. */
@@ -844,6 +846,10 @@ export interface StoryboardRenderJob {
   resumable?: boolean;
   shotsReady?: number;
   shotsTotal?: number;
+  /** A finished export: the film's key, length and ready shots when it was written (B1548). */
+  filmKey?: string;
+  filmSeconds?: number;
+  shotCount?: number;
 }
 
 /** Waveform peaks of one project file: 0 to 1 per bucket (empty when the file has no sound). */

@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { exportStoryboardOtio, fetchStoryboardFileSize } from "../../api";
 import { takeSongLinesOut } from "../../api/storyboard";
 import type { StoryboardExportPreset, StoryboardGuide, StoryboardProject, StoryboardTimeline } from "../../types";
-import { ExportPanel, type EditorExportState, type ExportResult } from "./mixer/ExportPanel";
+import { ExportPanel, filmChangedSince, type EditorExportState, type ExportResult } from "./mixer/ExportPanel";
 import {
   aiLabelPatch,
   canRender,
@@ -125,13 +125,17 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
 
   const rendering = isRenderRunning(render.job) || render.starting;
   const exportJob = render.job && !render.job.preview ? render.job : null;
+  const guide = useExportGuide(project.id, project.revision, givenGuide);
   const exportResult: ExportResult | null = render.exported
-    ? { job: render.exported, bytes: exportBytes?.id === render.exported.renderId ? exportBytes.bytes : null }
+    ? {
+        job: render.exported,
+        bytes: exportBytes?.id === render.exported.renderId ? exportBytes.bytes : null,
+        changed: filmChangedSince(render.exported, guide?.filmKey),
+      }
     : null;
   const rendered = readRenderedRevision(project.id);
   const film = exportSize(project.defaults, project.defaults.exportPreset);
   const scaled = upscaleSize(project.defaults.exportPreset, project.export.upscale, film);
-  const guide = useExportGuide(project.id, project.revision, givenGuide);
   const readiness = guide?.readiness ?? null;
   const method = upscaleMethodOf(project);
   const addonInstalled = useUpscaleAddon(project.export.upscale !== "none");

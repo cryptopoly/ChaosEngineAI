@@ -2682,7 +2682,8 @@
       "shape": null,
       "shapeLine": null,
       "changeShape": null,
-      "reframeWarn": null
+      "reframeWarn": null,
+      "changed": null
     },
     "importAudio": "Importer de l'audio",
     "importAudioPath": "Chemin du fichier audio",

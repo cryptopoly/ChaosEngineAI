@@ -2682,7 +2682,8 @@
       "shape": null,
       "shapeLine": null,
       "changeShape": null,
-      "reframeWarn": null
+      "reframeWarn": null,
+      "changed": null
     },
     "importAudio": "오디오 가져오기",
     "importAudioPath": "오디오 파일 경로",

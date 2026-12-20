@@ -966,3 +966,29 @@ class ReadWhileReplacedTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExportFilmKeyTests(StoreCase):
+    """B1548: an export keeps the film's key, length and shots, and the guide's key moves only when the film would."""
+
+    def test_the_key_moves_with_the_film_not_with_the_words(self):
+        from backend_service.storyboard.guide import film_key
+
+        p = self.new(shots=2)
+        sid = p.shots[0].id
+        p = self.op(p, "import_take", shotId=sid, clip=str(fake_mp4(self.src / "one.mp4")))
+        key = film_key(p)
+        p = self.op(p, "edit_shot", shotId=sid, stillPrompt="a new prompt")
+        self.assertEqual(film_key(p), key)
+        p = self.op(p, "import_take", shotId=sid, clip=str(fake_mp4(self.src / "two.mp4")))
+        self.assertNotEqual(film_key(p), key)
+
+    def test_a_finished_export_says_what_it_holds_and_keeps_it_across_a_restart(self):
+        from backend_service.storyboard.render_adapter import RenderJob
+
+        film = {"filmKey": "abc", "filmSeconds": 20.0, "shotCount": 5}
+        job = RenderJob("p", {"out_path": str(self.base / "film.mp4"), "work_dir": str(self.base), "film": film})
+        job.state = "done"
+        self.assertEqual({k: job.describe()[k] for k in film}, film)
+        again = RenderJob.from_manifest(job.manifest(), self.base, "p")
+        self.assertEqual({k: again.describe()[k] for k in film}, film)

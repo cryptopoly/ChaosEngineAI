@@ -165,13 +165,12 @@ class CacheProfileTests(unittest.TestCase):
 
 
 class TriAttentionCacheProfileTests(unittest.TestCase):
-    """FU-002: TriAttention MLX path through ``_apply_cache_profile``."""
+    """B0094: TriAttention has no MLX path; a request for it runs on the native cache."""
 
-    def test_triattention_no_model_falls_back_to_native(self):
+    def test_triattention_falls_back_to_native(self):
         from backend_service.mlx_worker import WorkerState
 
         worker = WorkerState()
-        worker.model = None
 
         note = worker._apply_cache_profile(
             cache_strategy="triattention",
@@ -181,97 +180,9 @@ class TriAttentionCacheProfileTests(unittest.TestCase):
         )
 
         self.assertEqual(worker.cache_strategy, "native")
-        self.assertIsNotNone(note)
-        self.assertIn("no model", note.lower())
+        self.assertEqual(worker.cache_bits, 0)
+        self.assertIn("does not run on MLX", note)
 
-    def test_triattention_unavailable_strategy_falls_back_to_native(self):
-        from types import SimpleNamespace
-        from unittest.mock import MagicMock, patch
-
-        import cache_compression
-        from backend_service.mlx_worker import WorkerState
-
-        worker = WorkerState()
-        worker.model = SimpleNamespace()  # truthy stand-in
-
-        fake_strategy = MagicMock()
-        fake_strategy.is_available.return_value = False
-        fake_registry = MagicMock()
-        fake_registry.get.return_value = fake_strategy
-
-        with patch.object(cache_compression, "registry", fake_registry):
-            note = worker._apply_cache_profile(
-                cache_strategy="triattention",
-                cache_bits=3,
-                fp16_layers=4,
-                fused_attention=False,
-            )
-
-        self.assertEqual(worker.cache_strategy, "native")
-        self.assertIsNotNone(note)
-        self.assertIn("not available", note.lower())
-
-    def test_triattention_happy_path_calls_apply_compressor(self):
-        from types import SimpleNamespace
-        from unittest.mock import MagicMock, patch
-
-        import cache_compression
-        from backend_service.mlx_worker import WorkerState
-
-        worker = WorkerState()
-        fake_model = SimpleNamespace()
-        worker.model = fake_model
-        worker.kv_budget = 1024
-
-        fake_strategy = MagicMock()
-        fake_strategy.is_available.return_value = True
-        fake_strategy.apply_mlx_compressor = MagicMock()
-        fake_registry = MagicMock()
-        fake_registry.get.return_value = fake_strategy
-
-        with patch.object(cache_compression, "registry", fake_registry):
-            note = worker._apply_cache_profile(
-                cache_strategy="triattention",
-                cache_bits=3,
-                fp16_layers=4,
-                fused_attention=False,
-            )
-
-        fake_strategy.apply_mlx_compressor.assert_called_once_with(
-            fake_model, kv_budget=1024
-        )
-        self.assertEqual(worker.cache_strategy, "triattention")
-        self.assertIsNotNone(note)
-        self.assertIn("kv_budget=1024", note)
-
-    def test_triattention_apply_raises_falls_back_to_native(self):
-        from types import SimpleNamespace
-        from unittest.mock import MagicMock, patch
-
-        import cache_compression
-        from backend_service.mlx_worker import WorkerState
-
-        worker = WorkerState()
-        worker.model = SimpleNamespace()
-
-        fake_strategy = MagicMock()
-        fake_strategy.is_available.return_value = True
-        fake_strategy.apply_mlx_compressor.side_effect = RuntimeError("kaboom")
-        fake_registry = MagicMock()
-        fake_registry.get.return_value = fake_strategy
-
-        with patch.object(cache_compression, "registry", fake_registry):
-            note = worker._apply_cache_profile(
-                cache_strategy="triattention",
-                cache_bits=3,
-                fp16_layers=4,
-                fused_attention=False,
-            )
-
-        self.assertEqual(worker.cache_strategy, "native")
-        self.assertIsNotNone(note)
-        self.assertIn("RuntimeError", note)
-        self.assertIn("kaboom", note)
 
 
 class _FakeTokenizer:

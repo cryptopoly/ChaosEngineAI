@@ -304,7 +304,6 @@ class TriAttentionVllmGuardTests(unittest.TestCase):
 
     def test_settings_say_unavailable_with_the_reason_on_new_vllm(self) -> None:
         with patch("cache_compression.triattention._module_available", return_value=True), \
-                patch("cache_compression.triattention._has_mlx_entrypoint", return_value=False), \
                 patch("cache_compression.triattention._installed_vllm_version", return_value="0.33.0"):
             tri = self._strategy()
             self.assertFalse(tri.is_available())
@@ -314,7 +313,6 @@ class TriAttentionVllmGuardTests(unittest.TestCase):
 
     def test_settings_on_supported_vllm_mention_the_stats_file(self) -> None:
         with patch("cache_compression.triattention._module_available", return_value=True), \
-                patch("cache_compression.triattention._has_mlx_entrypoint", return_value=False), \
                 patch("cache_compression.triattention._installed_vllm_version", return_value="0.18.1"):
             tri = self._strategy()
             self.assertTrue(tri.is_available())

@@ -101,10 +101,12 @@ class SpeakTests(_Base):
         self.assertEqual(self._plan_model(voice, "qwen3-tts-0.6b", both), "qwen3-tts-0.6b")
 
     def test_a_recorded_model_that_is_no_longer_downloaded_falls_back_to_the_default(self) -> None:
-        with mock.patch.object(voice_clone, "snapshot_dir", installed("voxcpm2")):
-            voice = self.create(model_key="voxcpm2")
-        self.assertEqual(self._plan_model(voice, "", installed("qwen3-tts-0.6b", "qwen3-tts-1.7b")),
+        with mock.patch.object(voice_clone, "snapshot_dir", installed("qwen3-tts-0.6b")):
+            voice = self.create(model_key="qwen3-tts-0.6b")
+        self.assertEqual(self._plan_model(voice, "", installed("qwen3-tts-1.7b", "voxcpm2")),
                          voice_models.DEFAULT_CLONE_MODEL)
+        # Without the default, the best-ranked downloaded model (B0154).
+        self.assertEqual(self._plan_model(voice, "", installed("chatterbox-mtl", "qwen3-tts-1.7b")), "qwen3-tts-1.7b")
 
     def test_the_voice_list_shows_each_voice_with_its_own_model(self) -> None:
         both = installed("qwen3-tts-0.6b", "voxcpm2")

@@ -13,11 +13,9 @@ load / cache-profile lifecycle:
   an already-loaded model.
 * ``apply_cache_profile`` — set cache_strategy/bits/fp16_layers/fused
   on the worker; instantiate the prompt cache or fall back to native
-  on failure. TriAttention path branches off via the next helper.
-* ``apply_triattention_mlx_compressor`` — apply the FU-002
-  ``apply_triattention_mlx`` compressor to the loaded model in-place.
+  on failure. TriAttention is not an MLX strategy (B0094): it falls back to native.
 
-All five take ``state: WorkerState`` as the first argument so the
+All four take ``state: WorkerState`` as the first argument so the
 class methods become 1-3 line wrappers.
 
 Extracted from ``backend_service/mlx_worker.py`` as part of the
@@ -56,10 +54,6 @@ def load_model(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
     requested_cache_bits = int(request.get("cacheBits", 0))
     requested_fp16_layers = int(request.get("fp16Layers", 0))
     requested_fused_attention = bool(request.get("fusedAttention", False))
-    # FU-002: kv_budget for the TriAttention MLX compressor. Ignored
-    # when cache_strategy != "triattention". Falls back to 2048 (the
-    # upstream default validated by scripts/spike_triattention_mlx.py).
-    state.kv_budget = max(64, int(request.get("kvBudget", 2048)))
     state.context_tokens = int(request.get("contextTokens", 8192))
     state.speculative_decoding = bool(request.get("speculativeDecoding", False))
     dflash_draft_model = request.get("dflashDraftModel")
@@ -328,13 +322,13 @@ def apply_cache_profile(
         state.fp16_layers = 0
         return None
 
-    # FU-002: TriAttention MLX path. Doesn't make a prompt_cache
-    # object — instead applies the compressor in-place to the loaded
-    # model so subsequent ``mlx_lm.generate`` calls run against the
-    # wrapped attention. Falls back to native on any failure (model
-    # missing, triattention unavailable, apply raises).
+    # B0094: TriAttention has no MLX path (mlx-lm's generation never called the
+    # upstream compressor), so a request for it runs on the native cache.
     if state.cache_strategy == "triattention":
-        return state._apply_triattention_mlx_compressor()
+        state.cache_strategy = "native"
+        state.cache_bits = 0
+        state.fp16_layers = 0
+        return "TriAttention does not run on MLX; using native cache."
 
     preview_cache, note = state._make_cache()
     if preview_cache is not None:
@@ -348,49 +342,3 @@ def apply_cache_profile(
         state.fp16_layers = 0
 
     return note
-
-
-def apply_triattention_mlx_compressor(state: WorkerState) -> str | None:
-    """Apply ``apply_triattention_mlx`` to the loaded model in-place.
-
-    Returns a runtimeNote describing what happened. On any failure
-    the worker falls back to the native cache so generation keeps
-    working without TriAttention.
-    """
-    if state.model is None:
-        state.cache_strategy = "native"
-        state.cache_bits = 0
-        state.fp16_layers = 0
-        return "TriAttention requested but no model is loaded; using native cache."
-    try:
-        from cache_compression import registry
-    except Exception as exc:
-        state.cache_strategy = "native"
-        return f"TriAttention failed to import strategy registry ({exc}); using native cache."
-    strategy = registry.get("triattention")
-    if strategy is None or not strategy.is_available():
-        state.cache_strategy = "native"
-        return (
-            "TriAttention is not available in this runtime "
-            "(install ``triattention`` + ``mlx_lm``); using native cache."
-        )
-    try:
-        apply_compressor = getattr(strategy, "apply_mlx_compressor", None)
-        if apply_compressor is None:
-            raise AttributeError("strategy.apply_mlx_compressor missing")
-        apply_compressor(state.model, kv_budget=state.kv_budget)
-    except Exception as exc:
-        state.cache_strategy = "native"
-        return (
-            f"TriAttention apply_mlx_compressor raised "
-            f"({type(exc).__name__}: {exc}); using native cache."
-        )
-    # ``apply_triattention_mlx`` only attaches the compressor to the model; the
-    # upstream MLX port expects the caller's decode loop to invoke it
-    # (``triattention_generate_step``), and mlx-lm's generation never does. A
-    # tiny-model smoke at both the old and current pins shows identical tokens
-    # and an uncompressed KV cache, so say so rather than imply compression.
-    return (
-        f"TriAttention compressor attached (kv_budget={state.kv_budget}), but MLX generation does not "
-        "invoke it yet: replies and KV cache are the same as native."
-    )

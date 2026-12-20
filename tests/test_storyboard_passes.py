@@ -109,6 +109,39 @@ class PassBatchTests(StoreCase):
         self.assertEqual({s.active().renderPass for s in p.shots}, {"draft"})
         self.assertEqual({s.status for s in p.shots}, {"done"})
 
+    def test_a_still_larger_than_asked_is_shrunk_to_that_size_and_records_it(self):
+        """B1508: a picture model with its own smallest side made 1328 x 768 for an 832 x 480 film."""
+        from PIL import Image
+
+        p = self.new(shots=1, width=832, height=480)
+        made = []
+
+        def make_still(shot, project):
+            path = self.src / f"big-{len(made)}.png"
+            Image.new("RGB", (1328, 768), (40, 90, 160)).save(path)
+            made.append(path)
+            return path, {"settings": {"model": "Big", "width": 1328, "height": 768}}
+
+        gens = FakeGenerators(self.src)
+        batch = Batch(self.store, p.id, "still", make_still, gens.make_clip, gens.unload, gens.last_frame)
+        batch.start(p.revision)
+        batch.run()
+        p = self.store.load(p.id)
+        take = p.shots[0].active()
+        folder = self.store.folder(p.id)
+        with Image.open(folder / take.still) as img:
+            self.assertEqual(img.size, (832, 480))
+        self.assertEqual((take.settings["stillWidth"], take.settings["stillHeight"]), (832, 480))
+        self.assertEqual((take.settings["width"], take.settings["height"]), (832, 480))
+        with Image.open(made[0]) as img:
+            self.assertEqual(img.size, (1328, 768))  # the gallery's own file is left as it was
+        self.assertEqual(list((folder / "cache" / "incoming").iterdir()), [])  # nothing left staged
+        # A still at or under the asked size is stored as made.
+        gens2 = RecordingGenerators(self.src)
+        _, p = self._run(p, gens2, what="redo-still")
+        with Image.open(folder / p.shots[0].active().still) as img:
+            self.assertEqual(img.size, (16, 16))
+
     def test_final_pass_redoes_only_kept_shots_with_the_quality_model_then_clips_from_the_final_still(self):
         p = self.new(shots=2)
         a, b = p.shots[0].id, p.shots[1].id

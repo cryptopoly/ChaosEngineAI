@@ -35,9 +35,9 @@ router = APIRouter()
 _INSTALLABLE_PIP_PACKAGES: dict[str, str] = {
     "turboquant": "turboquant",
     "turboquant-mlx": "turboquant-mlx-full",
-    # Not published on PyPI — install from git. Pairs with mlx_lm on macOS
-    # or vllm on Linux/CUDA (see the cache_compression.triattention adapter).
-    # Same commit as the pyproject ``[triattention]`` extras (FU-031) —
+    # Not published on PyPI — install from git. Pairs with vllm on Linux/CUDA
+    # (see the cache_compression.triattention adapter).
+    # Same commit as the pyproject ``[triattention]`` extra (FU-031) —
     # unpinned HEAD made in-app installs non-reproducible.
     "triattention": "triattention @ git+https://github.com/WeianMao/triattention.git@ee5e2f853489fa8139ec3ad75e4f1ef2e11e6ce8",
     # No ``"vllm"`` entry: its torch and huggingface-hub replaced the GPU
@@ -249,8 +249,8 @@ _COMPANION_PINS: dict[str, tuple[str, ...]] = {
 # so kvpress (``torch>=2.3``) pulled PyPI's CPU-only torch 2.15 (1.1 GB) and transformers 5.2 into the extras
 # folder, on top of the CUDA torch the GPU runtime keeps there and out of step with torchvision (found on the
 # RTX 4090, 2026-11-19). These packages use the torch, transformers and accelerate the app already has.
-# TriAttention lists an unpinned torch, triton, transformers and huggingface-hub (B1455); its MLX lane imports only
-# mlx and numpy and its vLLM lane what vLLM brings, so it needs none of them from pip either.
+# TriAttention lists an unpinned torch, triton, transformers and huggingface-hub (B1455); its vLLM lane uses what
+# vLLM brings, so it needs none of them from pip either.
 _NO_DEPS_PACKAGES = frozenset({"kvpress", "triattention"})
 
 

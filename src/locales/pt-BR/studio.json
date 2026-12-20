@@ -2255,7 +2255,7 @@
       "removeColour": "Remover a cor {colour}",
       "use": {
         "auto": "Automático",
-        "autoBody": "Como imagens de referência quando o modelo de imagem as aceita; caso contrário, como palavras no prompt.",
+        "autoBody": null,
         "off": "Desligado",
         "offBody": "Mantém o estilo aqui, mas deixa os planos como estão.",
         "words": "Sempre como palavras",
@@ -4477,6 +4477,11 @@
       "silent": "Nenhuma fala foi ouvida neste clipe, então talvez ele não diga {n, plural, one {sua fala} other {suas falas}}.",
       "voice": "Ler com uma voz",
       "remake": "Refazer o clipe"
+    },
+    "clipLook": {
+      "fault": null,
+      "noReason": null,
+      "remake": null
     }
   },
   "colourFinish": {

@@ -39,12 +39,6 @@
     "downloadSnapshot": "下載快照",
     "openLogFolder": "開啟記錄資料夾"
   },
-  "logsTab": {
-    "title": "記錄",
-    "subtitle": "對 sidecar、執行階段與伺服器通道的可搜尋檢視。",
-    "filterPlaceholder": "篩選記錄",
-    "emptyFiltered": "沒有記錄行符合目前的篩選條件。"
-  },
   "accelerators": {
     "title": "加速器",
     "subtitle": "影像、影片和聊天推論的選用加速元件，以及 Windows WSL 橋接。"

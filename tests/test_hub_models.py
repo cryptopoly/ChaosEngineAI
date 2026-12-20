@@ -244,6 +244,19 @@ class FitTests(unittest.TestCase):
         self.assertLess(with_row[0]["needGb"], 22)
         self.assertEqual(unknown[0]["status"], "wont-fit")
 
+    def test_a_measured_figure_carries_over_to_a_same_size_sibling_quant_only(self) -> None:
+        # B1446: Q4_K is the same bytes as the measured Q4_K_M row; Q4_K_S is a different size.
+        files = [
+            {"path": "Qwen4-35B-A3B-Q4_K.gguf", "sizeBytes": int(32.9e9)},
+            {"path": "Qwen4-35B-A3B-Q4_K_S.gguf", "sizeBytes": int(29e9)},
+        ]
+        quants, fits = self._fits("ggml-org/Qwen4-35B-A3B-GGUF", files, {"baseModel": "Qwen/Qwen4-35B-A3B"})
+        by_file = {quant["file"]: fit for quant, fit in zip(quants, fits)}
+        same = by_file["Qwen4-35B-A3B-Q4_K.gguf"]
+        self.assertEqual(same["basis"], "measured")
+        self.assertAlmostEqual(same["needGb"], 22.3, places=1)
+        self.assertNotEqual(by_file["Qwen4-35B-A3B-Q4_K_S.gguf"]["basis"], "measured")
+
 
 class _SelectionCase(unittest.TestCase):
     def setUp(self) -> None:

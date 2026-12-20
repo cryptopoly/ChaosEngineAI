@@ -26,7 +26,8 @@ Per row:
   author's value is shown, with its link).
 * ``family`` groups rows and picks the worker call; ``sampleRate`` is the output rate; ``chunkChars`` the longest
   piece of text sent in one worker request; ``minReferenceS`` the shortest voice sample the model clones from;
-  ``rank`` the per-family English quality rank (lower is better; None until the owner's listening check);
+  ``rank`` the cloning rank across the cloning rows (lower is better; from ``CLONE_RANKS``, None on a row that
+  cannot clone);
   ``builtinWatermark`` names a watermark the model adds itself (None on the MLX lane: mlx-audio adds none).
 * ``estimates``: measured speed and memory (``basis: "measured"``), filled by ``scripts/measure-voice-models.py``.
   A wave-2 row that has not been measured on this hardware stays out of the picker (``listed`` False).
@@ -41,10 +42,25 @@ from typing import Any
 
 # The cloning model the New voice form preselects, and the one a cloned voice uses when nothing names one. The one
 # place to change it; everything else follows from it (the rows' ``default`` flags below, the form's "Default" tag).
-# Chosen on the measured rows (Apple M4 Max): the 1.7B row is the catalog's "closer likeness" model and costs 3.6 s
-# per 10 s of speech against 3.2 s for the 0.6B, 6.5 GB peak against 4.3 GB; VoxCPM2 (5.2 s, 3.8 GB) and Chatterbox
-# (3.6 s, 3.7 GB; Turbo 2.1 s, English only) have no listening rank yet (D-70: owner's listening check).
-DEFAULT_CLONE_MODEL = "qwen3-tts-1.7b"
+# B0154 (2026-12-20, on public ratings, no listening test): VoxCPM2 gives the closest likeness in every comparison
+# that covers it and Qwen3-TTS (an independent five-model cloning benchmark, 87.8 against 81.8 overall, speaker
+# likeness 0.715 against 0.676; a cross-language study in French and Chinese; its makers' own tables), while
+# Qwen3-TTS makes slightly fewer word errors. VoxCPM2 speaks 30 languages, peaks at 3.8 GB against 6.5 GB on a Mac
+# (5.2 s per 10 s of speech against 3.6 s) and is quicker on an NVIDIA card (19.9 s against 24.1 s). Evidence:
+# ProjectHub research B0154-voice-research.
+DEFAULT_CLONE_MODEL = "voxcpm2"
+
+# Cloning rank per model (lower is better), the same for a row and its GPU twin ("-cuda"); B0154's order: VoxCPM2,
+# then Qwen3-TTS 1.7B and 0.6B (fewest failures in independent tests, likeness a step behind), then Chatterbox
+# Multilingual and Turbo (no independent rating of these versions; the first Chatterbox trails on the public
+# same-voice arena and had the most failures in an independent Spanish test).
+CLONE_RANKS: dict[str, int] = {
+    "voxcpm2": 1,
+    "qwen3-tts-1.7b": 2,
+    "qwen3-tts-0.6b": 3,
+    "chatterbox-mtl": 4,
+    "chatterbox-turbo": 5,
+}
 
 _QWEN_LICENCE: dict[str, Any] = {
     "id": "apache-2.0",
@@ -433,7 +449,7 @@ for _row in VOICE_MODELS:
         _row.setdefault(_name, _value)
     _row["capabilities"] = {name: bool(_row["capabilities"].get(name)) for name in _CAPABILITIES}
     _row.setdefault("chunkChars", 400)
-    _row.setdefault("rank", None)
+    _row.setdefault("rank", CLONE_RANKS.get(_row["key"].removesuffix("-cuda")) if _row["capabilities"]["clone"] else None)
     _row.setdefault("builtinWatermark", None)
     # The default and its GPU twin ("-cuda"); the cloning picker takes the one that runs here.
     _row["default"] = _row["key"] in (DEFAULT_CLONE_MODEL, f"{DEFAULT_CLONE_MODEL}-cuda")
@@ -445,10 +461,10 @@ for _row in VOICE_MODELS:
         or (_LIST_UNMEASURED_CUDA and "cuda" in _row["lanes"])
     )
 
-# Every model that can clone. The default (``DEFAULT_CLONE_MODEL``) comes first.
+# Every model that can clone. The default (``DEFAULT_CLONE_MODEL``) comes first, then the rest by ``rank``.
 CLONE_MODELS: list[dict[str, Any]] = sorted(
     (row for row in VOICE_MODELS if row["capabilities"]["clone"] and row["listed"]),
-    key=lambda row: not row["default"],
+    key=lambda row: (not row["default"], row["rank"] or 99),
 )
 
 # CustomVoice preset speakers: id, language code, language name for the model, gender, one-line feel.

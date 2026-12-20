@@ -101,7 +101,6 @@ MATRIX: list[MatrixCell] = [
     # MLX × strategies — every text strategy on the smallest model
     MatrixCell("native MLX (smoke)",            SMALL_MLX, "mlx",  "native",       0, "none"),
     MatrixCell("turboquant MLX 3-bit",          SMALL_MLX, "mlx",  "turboquant",   3, "none"),
-    MatrixCell("triattention MLX",              SMALL_MLX, "mlx",  "triattention", 3, "none"),
 
     # FU-030 legacy alias coercion — both must run as turboquant + report it
     MatrixCell("legacy id chaosengine -> turboquant", SMALL_MLX, "mlx", "chaosengine", 4, "none"),

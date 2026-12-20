@@ -23,6 +23,28 @@ def _base_name(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", leaf)
 
 
+# A catalogue row's size is rounded to 0.1 GB, so "the same size" is within this share of the file's bytes.
+_SAME_SIZE_SHARE = 0.01
+
+
+def _measured_sibling(rows: list[dict[str, Any]], size_bytes: int) -> float | None:
+    """The GPU memory measured for a catalogue row of the same repo whose file is the same size (B1446).
+
+    Q4_K and Q4_K_M of one model are the same bytes with the same layout, so one run covers both; a size that
+    differs is never judged by it.
+    """
+    if size_bytes <= 0:
+        return None
+    for row in rows:
+        measured = row.get("measuredGpuGb")
+        size_gb = row.get("sizeGb")
+        if not isinstance(measured, (int, float)) or measured <= 0 or not isinstance(size_gb, (int, float)) or size_gb <= 0:
+            continue
+        if abs(size_bytes - size_gb * _GB) <= size_gb * _GB * _SAME_SIZE_SHARE:
+            return float(measured)
+    return None
+
+
 def _catalog_variants() -> list[dict[str, Any]]:
     from backend_service.catalog.text_models import MODEL_FAMILIES
 
@@ -117,6 +139,9 @@ def quant_fits(
             kept = table or min(host, quant["bytes"] // 2)
             on_card = quant["bytes"] - kept if layout is None else quant["bytes"]
             variant = model.variant("GGUF", quant["label"], on_card, quant["file"])
+            measured = _measured_sibling(model.rows, quant["bytes"])
+            if measured is not None:
+                variant["measuredGpuGb"] = measured
             fit = variant_fit(variant, "chat", hardware, arch=arch, layout=layout)
         fits.append(fit)
     return fits

@@ -36,7 +36,7 @@ memory forces you to.
 |---|---|---|
 | The fastest generation, chat-history cache reuse, speculative decoding | **Native** | No compression work on the hot path, and it is the only strategy the MLX speculative-decoding engines (DFlash, DDTree, MTPLX) and TensorFold work with. |
 | A long context that will not fit in memory | **TurboQuant** (*memory saver*) | Stores the KV cache in 1–4 bits, about 4–5× smaller at 3-bit. You pay for it in generation speed. |
-| A vLLM server on Linux + CUDA with a fixed KV budget | **TriAttention** | Hooks into vLLM's scheduler. Not useful on Apple Silicon today (see below). |
+| A vLLM server on Linux + CUDA with a fixed KV budget | **TriAttention** | Hooks into vLLM's scheduler. Not available on Apple Silicon (see below). |
 
 The launch modal and the chat composer label TurboQuant a **memory saver** for
 this reason, and the filters on the **Models** page tag it the same way.
@@ -132,17 +132,9 @@ started from a Python environment that holds both packages:
 `pip install -e '.[desktop,triattention]'`. With the Setup vLLM the model loads
 with the native cache and the runtime note says so.
 
-**On Apple Silicon it does nothing yet.** The MLX worker can attach
-TriAttention's MLX compressor to the model (`apply_triattention_mlx`, with a
-`kvBudget` defaulting to 2048 tokens), but the upstream port expects the
-caller's decode loop to invoke it, and mlx-lm's generation loop never does.
-A smoke test against a tiny model at both the old and the current pin produced
-identical tokens and an uncompressed KV cache. The worker's runtime note says
-so ("compressor attached … but MLX generation does not invoke it yet"), and the
-launch modal hides the strategy on MLX. Wiring a TriAttention-aware generation
-step into the worker is the open work.
+**There is no Apple Silicon path.** Upstream's MLX port only attaches a compressor that mlx-lm's generation loop never calls, so it did nothing (B0094). The MLX lane no longer offers or installs it; a request for it there runs on the native cache.
 
-The `triattention` extras are pinned to an exact commit in `pyproject.toml`
+The `triattention` extra is pinned to an exact commit in `pyproject.toml`
 (mirrored in `backend_service/routes/setup/__init__.py`); the pre-build check
 fails if the two drift apart.
 

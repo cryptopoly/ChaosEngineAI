@@ -2255,7 +2255,7 @@
       "removeColour": "移除顏色 {colour}",
       "use": {
         "auto": "自動",
-        "autoBody": "靜態圖模型支援時以參考圖片使用,否則以提示詞文字使用。",
+        "autoBody": null,
         "off": "關閉",
         "offBody": "保留此處的風格設定,但不套用到鏡頭。",
         "words": "一律以文字使用",
@@ -4477,6 +4477,11 @@
       "silent": "這個片段中沒有聽到說話聲，所以可能沒有說出它的台詞（{n} 句）。",
       "voice": "改用語音朗讀",
       "remake": "重新產生片段"
+    },
+    "clipLook": {
+      "fault": null,
+      "noReason": null,
+      "remake": null
     }
   },
   "colourFinish": {

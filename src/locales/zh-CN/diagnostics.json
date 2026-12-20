@@ -39,12 +39,6 @@
     "downloadSnapshot": "下载快照",
     "openLogFolder": "打开日志文件夹"
   },
-  "logsTab": {
-    "title": "日志",
-    "subtitle": "对 sidecar、运行时和服务器通道的可搜索视图。",
-    "filterPlaceholder": "筛选日志",
-    "emptyFiltered": "没有日志行匹配当前筛选条件。"
-  },
   "accelerators": {
     "title": "加速器",
     "subtitle": "图像、视频和聊天推理的可选加速组件，以及 Windows WSL 桥接。"

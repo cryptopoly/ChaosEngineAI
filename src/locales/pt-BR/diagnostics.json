@@ -39,12 +39,6 @@
     "downloadSnapshot": "Baixar snapshot",
     "openLogFolder": "Abrir pasta de logs"
   },
-  "logsTab": {
-    "title": "Logs",
-    "subtitle": "Visualização pesquisável sobre canais sidecar, runtime e servidor.",
-    "filterPlaceholder": "Filtrar logs",
-    "emptyFiltered": "Nenhuma linha de log corresponde ao filtro atual."
-  },
   "accelerators": {
     "title": "Aceleradores",
     "subtitle": "Aceleradores opcionais para inferência de imagem, vídeo e chat, e a ponte do Windows com o WSL."

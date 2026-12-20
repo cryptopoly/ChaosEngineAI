@@ -92,7 +92,8 @@ class RankDataTests(unittest.TestCase):
             self.assertIs(ADVICE_JOBS[job].get("standIn"), False, job)
             for rank in ADVICE_JOBS[job]["ranks"]:
                 self.assertTrue(rank.get("thin"), rank["models"])
-                self.assertRegex(rank["reason"], r"No (independent )?ranking", rank["models"])
+                if job != "voice-clone":  # B0154: cloning is ordered on automatic scores, still no listening ranking
+                    self.assertRegex(rank["reason"], r"No (independent )?ranking", rank["models"])
         from backend_service.catalog.voice_models import DEFAULT_CLONE_MODEL
 
         self.assertEqual(ADVICE_JOBS["voice-clone"]["ranks"][0]["models"][0], DEFAULT_CLONE_MODEL)
@@ -266,8 +267,8 @@ class VoiceAdviceTests(unittest.TestCase):
         rows = [self.voice("qwen3-tts-custom-1.7b", "unknown"), self.voice("qwen3-tts-custom-0.6b"), self.voice("orpheus-3b")]
         self.assertEqual(self.marks(model_advice.annotate_keyed(rows, "voice"))["qwen3-tts-custom-0.6b"],
                          [("speech", "best", True)])
-        only = [self.voice("orpheus-3b"), self.voice("voxcpm2")]
-        self.assertEqual(self.marks(model_advice.annotate_keyed(only, "voice")), {"orpheus-3b": [], "voxcpm2": []})
+        only = [self.voice("orpheus-3b"), self.voice("chatterbox-turbo")]
+        self.assertEqual(self.marks(model_advice.annotate_keyed(only, "voice")), {"orpheus-3b": [], "chatterbox-turbo": []})
 
     def test_speech_to_text_follows_the_apps_defaults(self):
         def stt(key, **extra):

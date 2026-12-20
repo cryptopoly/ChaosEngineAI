@@ -427,8 +427,6 @@ def run_inference(
             "contextTokens": config["contextTokens"],
             "speculativeDecoding": config["speculativeDecoding"],
             "treeBudget": config["treeBudget"],
-            # FU-002: forward kvBudget so TriAttention MLX strategy
-            # picks up the configured budget at apply time.
             "kvBudget": config.get("kvBudget", 2048),
         }, timeout=300)
     except RuntimeError as exc:
@@ -658,9 +656,6 @@ def run_batch(port: int, batch_file: Path) -> None:
             "speculativeDecoding": test.get("speculativeDecoding", False),
             "treeBudget": test.get("treeBudget", 0),
             "thinkingMode": test.get("thinkingMode", "off"),
-            # FU-002: TriAttention MLX kv_budget. Backend defaults
-            # to 2048 server-side; only consulted when
-            # cacheStrategy == "triattention".
             "kvBudget": test.get("kvBudget", 2048),
             # Bug 1 / multimodal images: base64-encoded image blobs
             # forwarded to the chat /stream endpoint. Empty list →

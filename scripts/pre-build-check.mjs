@@ -348,8 +348,8 @@ console.log("[6/9] Upstream dependency check...");
     pass(`dflash-mlx pin sync (${pyprojectMatch[1].slice(0, 12)})`);
   }
 
-  // TriAttention pin sync. The ``[triattention]`` and ``[triattention-mlx]``
-  // extras and the Setup tab's in-app installer allowlist each carry the
+  // TriAttention pin sync. The ``[triattention]``
+  // extra and the Setup tab's in-app installer allowlist each carry the
   // upstream commit; a stale copy would install different code depending on
   // which path the user took.
   const triRe = /WeianMao\/triattention\.git@([a-f0-9]+)/g;

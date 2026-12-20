@@ -241,9 +241,11 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         return bool(tracker and tracker.request_cancel())
 
     from backend_service.storyboard.clip_lines import studio_hear
+    from backend_service.storyboard.look_check import studio_look
 
     return {"make_still": make_still, "make_clip": make_clip, "unload": unload,
             "hear_clip": studio_hear(batch_id, "Film clip: checking its spoken lines"),
+            "look_clip": studio_look(request),
             "last_frame": last_frame, "stop_running": stop_running, "clip_image_refusal": clip_image_refusal}
 
 

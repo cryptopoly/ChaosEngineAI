@@ -39,12 +39,6 @@
     "downloadSnapshot": "Descargar instantánea",
     "openLogFolder": "Abrir carpeta de registros"
   },
-  "logsTab": {
-    "title": "Registros",
-    "subtitle": "Vista buscable sobre los canales sidecar, runtime y servidor.",
-    "filterPlaceholder": "Filtrar registros",
-    "emptyFiltered": "Ninguna línea de registro coincide con el filtro actual."
-  },
   "accelerators": {
     "title": "Aceleradores",
     "subtitle": "Aceleraciones opcionales para la inferencia de imagen, video y chat, y el puente WSL de Windows."

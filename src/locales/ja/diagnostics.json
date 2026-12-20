@@ -39,12 +39,6 @@
     "downloadSnapshot": "スナップショットをダウンロード",
     "openLogFolder": "ログフォルダーを開く"
   },
-  "logsTab": {
-    "title": "ログ",
-    "subtitle": "サイドカー、ランタイム、サーバーチャネルを横断する検索可能なビュー。",
-    "filterPlaceholder": "ログを絞り込む",
-    "emptyFiltered": "現在のフィルターに一致するログ行はありません。"
-  },
   "accelerators": {
     "title": "アクセラレータ",
     "subtitle": "画像・動画・チャット推論向けのオプションの高速化機能と、Windows の WSL ブリッジ。"

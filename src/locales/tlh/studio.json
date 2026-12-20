@@ -4477,6 +4477,11 @@
       "silent": null,
       "voice": null,
       "remake": null
+    },
+    "clipLook": {
+      "fault": null,
+      "noReason": null,
+      "remake": null
     }
   },
   "colourFinish": {

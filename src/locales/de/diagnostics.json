@@ -39,12 +39,6 @@
     "downloadSnapshot": "Snapshot herunterladen",
     "openLogFolder": "Log-Ordner öffnen"
   },
-  "logsTab": {
-    "title": "Logs",
-    "subtitle": "Durchsuchbare Ansicht über Sidecar-, Laufzeit- und Server-Kanäle.",
-    "filterPlaceholder": "Logs filtern",
-    "emptyFiltered": "Keine Logzeilen entsprechen dem aktuellen Filter."
-  },
   "accelerators": {
     "title": "Beschleuniger",
     "subtitle": "Optionale Beschleunigungen für Bild-, Video- und Chat-Inferenz sowie die Windows-WSL-Brücke."

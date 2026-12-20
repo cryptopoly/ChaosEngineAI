@@ -39,12 +39,6 @@
     "downloadSnapshot": "pat mIllogh yIlI'",
     "openLogFolder": "QonoS nav ghom yIpoSmoH"
   },
-  "logsTab": {
-    "title": "QonoS",
-    "subtitle": "sidecar, jonta', jabwI' QonoS je; nejlaH.",
-    "filterPlaceholder": "QonoS yIchev",
-    "emptyFiltered": "chevwI'vamvaD QonoS tlhegh tu'lu'be'."
-  },
   "accelerators": {
     "title": "nommoHwI'",
     "subtitle": "mIllogh, mIllogh vIH, ja'chuq je nommoHmeH wIv, 'ej Windows WSL He."

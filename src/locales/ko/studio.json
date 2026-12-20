@@ -2868,7 +2868,8 @@
       "downloading": "다운로드 중인 음악 모델이 없습니다.",
       "firstRun": "시작하려면 음악 모델을 고르세요. {name}({size}, {licence})이(가) 이 컴퓨터에 맞습니다.",
       "firstRunAction": "{name} 다운로드",
-      "installed": "아직 설치된 음악 모델이 없습니다. 사용 가능한 모델에서 하나를 골라 다운로드하세요."
+      "installed": "아직 설치된 음악 모델이 없습니다. 사용 가능한 모델에서 하나를 골라 다운로드하세요.",
+      "filmPick": null
     },
     "filter": {
       "commercialOnly": "상업적 이용 가능",

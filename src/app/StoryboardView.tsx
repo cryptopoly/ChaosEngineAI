@@ -107,9 +107,10 @@ export function StoryboardView({ ctx }: { ctx: AppTabContext }) {
     dataDirectory: ctx.settings.settingsDraft.dataDirectory,
     chat: planChat(ctx),
     onOpenAppTab: (tab, search) => {
-      // The page says "Back to {film}" while it is the one the film opened; Chat Models opens on the model asked for.
+      // The page says "Back to {film}" while it is the one the film opened; Chat Models opens on the model asked for,
+      // Music Models puts the film's music pick first.
       const film = projectName(route.projectId);
-      setFilmReturn(film ? { tab, film } : null);
+      setFilmReturn(film ? { tab, film, ...(tab === "music-models" && search ? { pick: search } : {}) } : null);
       if (tab === "chat-models" && search) ctx.models.setSearchInput(search);
       void ctx.setActiveTab(tab);
     },

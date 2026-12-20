@@ -34,7 +34,8 @@ export interface MusicCardProps {
   /** The music in the film was placed by "Do the rest for me": its take is marked "Writer's pick". */
   writerPick?: boolean;
   /** Opens Music > Models, where a music model is got (m12). */
-  onOpenModels?: () => void;
+  /** Opens Music Models with the model the film needs, which that page offers first. */
+  onOpenModels?: (pick?: string) => void;
 }
 
 const PROGRESS_POLL_MS = 1500;
@@ -171,7 +172,7 @@ export function MusicCard({ projectId, revision, info, infoError, heldBy, disabl
                   : t("flow.timeline.music.noModel", { defaultValue: "No music model can run here. {reason}", reason: info.reason ?? "" })}
               </p>
               {onOpenModels ? (
-                <button type="button" className="secondary-button" onClick={onOpenModels}>
+                <button type="button" className="secondary-button" onClick={() => onOpenModels(info.needed?.id)}>
                   {t("flow.overview.models.openMusic", { defaultValue: "Open Music Models" })}
                 </button>
               ) : null}

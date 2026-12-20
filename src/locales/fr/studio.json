@@ -2868,7 +2868,8 @@
       "downloading": "Aucun modèle de musique n'est en cours de téléchargement.",
       "firstRun": "Choisissez un modèle de musique pour commencer. {name} ({size}, {licence}) convient à cette machine.",
       "firstRunAction": "Télécharger {name}",
-      "installed": "Aucun modèle de musique n'est encore installé. Choisissez-en un parmi les modèles disponibles pour le télécharger."
+      "installed": "Aucun modèle de musique n'est encore installé. Choisissez-en un parmi les modèles disponibles pour le télécharger.",
+      "filmPick": null
     },
     "filter": {
       "commercialOnly": "Usage commercial autorisé",

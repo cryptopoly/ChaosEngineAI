@@ -2868,7 +2868,8 @@
       "downloading": "No music model is downloading.",
       "firstRun": "Pick a music model to start. {name} ({size}, {licence}) fits this machine.",
       "firstRunAction": "Download {name}",
-      "installed": "No music models installed yet. Pick one from the available models to download it."
+      "installed": "No music models installed yet. Pick one from the available models to download it.",
+      "filmPick": "{film} makes its music with {name} ({size}, {licence})."
     },
     "filter": {
       "commercialOnly": "Commercial use ok",

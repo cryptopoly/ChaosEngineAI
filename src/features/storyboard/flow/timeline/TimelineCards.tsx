@@ -25,7 +25,8 @@ export interface TimelineCardsProps {
   project: StoryboardProject;
   ctx: MixerFlowContext;
   /** Opens Music > Models from the Music card when no music model can run. */
-  onOpenMusicModels?: () => void;
+  /** Opens Music Models; `pick` is the film's music model, which that page then offers first. */
+  onOpenMusicModels?: (pick?: string) => void;
   /** Opens Voice > Models from the Voice card when no voice is ready. */
   onOpenVoiceModels?: () => void;
   /** Opens the Shots step from the Voice card when lines run late. */
@@ -91,7 +92,8 @@ export function TimelineCards({ story, project, ctx, onOpenMusicModels, onOpenVo
       <SpokenLinesCard story={story} project={project} disabled={ctx.disabled || heldBy !== null}
         playheadS={ctx.playheadS} addDisabled={ctx.disabled} onAdd={() => ctx.openAdd("voice")} onOpenModels={onOpenVoiceModels}
         onOpenShots={onOpenShots} />
-      <SoundLayersCard story={story} project={project} disabled={ctx.disabled || heldBy !== null} onOpenModels={onOpenMusicModels} />
+      <SoundLayersCard story={story} project={project} disabled={ctx.disabled || heldBy !== null}
+        onOpenModels={onOpenMusicModels ? () => onOpenMusicModels() : undefined} />
       <EffectsCard
         projectId={project.id}
         revision={project.revision}
@@ -100,7 +102,7 @@ export function TimelineCards({ story, project, ctx, onOpenMusicModels, onOpenVo
         disabled={ctx.disabled}
         onChooseModel={(choice) => void story.op("edit_project", { defaults: { soundModel: choice } })}
         onChanged={changed}
-        onOpenModels={onOpenMusicModels}
+        onOpenModels={onOpenMusicModels ? () => onOpenMusicModels() : undefined}
       />
     </div>
   );

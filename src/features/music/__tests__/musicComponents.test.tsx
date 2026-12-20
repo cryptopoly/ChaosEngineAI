@@ -9,6 +9,7 @@ import type { UseMusicState } from "../../../hooks/useMusicState";
 import { INITIAL_GENERATION, classifyMusicError, defaultForm, generationReducer } from "../musicLogic";
 import { LibraryPlayer, MusicLibraryTab } from "../MusicLibraryTab";
 import { MusicModelsPage, platformsForHost } from "../MusicModelsPage";
+import { setFilmReturn } from "../../storyboard/filmReturn";
 import { MusicPackBanner } from "../MusicPackBanner";
 import { MusicStudioTab } from "../MusicStudioTab";
 import { MusicOptionsBody, expertSummary, optionsSummary } from "../MusicStudioOptions";
@@ -236,6 +237,28 @@ describe("MusicModelsPage", () => {
     expect(html).toContain("Install the music pack");
     expect(html).toContain("Pick a music model to start.");
     expect(html).toContain("Download ACE-Step 1.5 turbo");
+  });
+
+  it("puts the film's music pick first when a film opened the page (B1549)", () => {
+    const turbo = variant({ availableLocally: false });
+    const flash = variant({
+      id: "ace-music/v1-flash", repo: "ACE-Music/ACE-Music-V1-Flash", name: "ACE Music V1 Flash", availableLocally: false, sizeGb: 8,
+    });
+    const music = fakeMusic({
+      runtime: runtime({ installed: false }), families: [family([turbo, flash])], variants: [turbo, flash], selectedVariant: turbo,
+      installedVariants: [], hasInstalledModel: false,
+    });
+    setFilmReturn({ tab: "music-models", film: "Night Drive", pick: "ace-music/v1-flash" });
+    try {
+      const html = render(music);
+      expect(html).toContain("Night Drive makes its music with ACE Music V1 Flash");
+      expect(html).toContain("Download ACE Music V1 Flash");
+      expect(html).not.toContain("Download ACE-Step 1.5 turbo");
+    } finally {
+      setFilmReturn(null);
+    }
+    // Opened from anywhere else, the page's own pick.
+    expect(render(music)).toContain("Download ACE-Step 1.5 turbo");
   });
 });
 

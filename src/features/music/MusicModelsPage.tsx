@@ -37,6 +37,7 @@ import { MusicPackBanner } from "./MusicPackBanner";
 import { SoundPackNotice } from "./SoundPackNotice";
 import { isLicenceAccepted, rememberLicenceAccepted } from "./musicLicence";
 import { unsupportedBadge, unsupportedText } from "./musicUnsupported";
+import { useFilmReturn } from "../storyboard/filmReturn";
 
 export interface MusicModelsPageProps {
   music: UseMusicState;
@@ -53,6 +54,16 @@ export function platformsForHost(platforms: readonly string[], lane: string | nu
   const own = lane === "mlx" ? "apple-silicon" : lane === "cuda" ? "cuda" : null;
   if (!own) return [...platforms];
   return platforms.filter((platform) => platform === own || platform === "cpu");
+}
+
+/** The music model the film that opened this page picked, while it is not installed here. */
+export function filmMusicPick(
+  fromFilm: { tab: string; pick?: string } | null,
+  entries: readonly MusicModelEntry[],
+): MusicModelEntry | null {
+  if (fromFilm?.tab !== "music-models" || !fromFilm.pick) return null;
+  const entry = entries.find((row) => row.id === fromFilm.pick && row.source.kind !== "sound");
+  return entry && !entry.availableLocally ? entry : null;
 }
 
 export function musicSortOptions(t: (key: string, options?: Record<string, unknown>) => string): ModelSortOption<MusicModelEntry>[] {
@@ -105,6 +116,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
   const [acceptedTick, setAcceptedTick] = useState(0);
 
   const { runtime, families, downloads } = music;
+  const fromFilm = useFilmReturn();
   const unavailable = runtime?.unavailableReason ?? null;
   const unavailableText = unavailable ? unsupportedText(t as unknown as TFn, unavailable, runtime?.unavailableCode) : "";
   const entries = useMemo(
@@ -367,22 +379,42 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
   }
 
   const installedCount = entries.filter((entry) => entry.availableLocally && entry.source.kind !== "sound").length;
-  const recommended = music.selectedVariant;
+  // Opened from a film's Music card: the film's pick comes first, while it is not installed (B1549).
+  const filmPick = filmMusicPick(fromFilm, entries);
+  const recommended = filmPick?.source ?? music.selectedVariant;
+  const recommendedEntry = filmPick ?? entries.find((entry) => entry.id === recommended?.id) ?? null;
+  const recommendedLicence = recommendedEntry ? licenceOf(recommendedEntry) : null;
+  const recommendedNeedsLicence = Boolean(recommendedLicence?.gated || recommendedLicence?.acceptInApp)
+    && !isLicenceAccepted(recommended?.id ?? "", recommendedLicence?.id ?? "", acceptedTick);
+  const firstRunFacts = recommended
+    ? { name: recommended.name, size: `${recommended.sizeGb.toFixed(1)} GB`, licence: recommended.licence?.name ?? "" }
+    : null;
   const firstRun =
-    backendOnline && music.catalogLoaded && !unavailable && installedCount === 0 && recommended && !downloads[recommended.repo] ? (
+    backendOnline && music.catalogLoaded && !unavailable && (installedCount === 0 || filmPick) && recommended
+      && firstRunFacts && !downloads[recommended.repo] ? (
       <div className="callout quiet music-models__first-run">
         <p>
-          {t("musicModels.empty.firstRun", {
-            defaultValue: "Pick a music model to start. {name} ({size}, {licence}) fits this machine.",
-            name: recommended.name,
-            size: `${recommended.sizeGb.toFixed(1)} GB`,
-            licence: recommended.licence?.name ?? "",
-          })}
+          {filmPick && fromFilm
+            ? t("musicModels.empty.filmPick", {
+              defaultValue: "{film} makes its music with {name} ({size}, {licence}).",
+              film: fromFilm.film,
+              ...firstRunFacts,
+            })
+            : t("musicModels.empty.firstRun", {
+              defaultValue: "Pick a music model to start. {name} ({size}, {licence}) fits this machine.",
+              ...firstRunFacts,
+            })}
         </p>
         <div className="button-row">
-          <button type="button" className="primary-button" onClick={() => void music.startDownload(recommended.repo)}>
-            {t("musicModels.empty.firstRunAction", { defaultValue: "Download {name}", name: recommended.name })}
-          </button>
+          {recommendedNeedsLicence && recommendedEntry ? (
+            <button type="button" className="primary-button" onClick={() => setLicenceFor(recommendedEntry)}>
+              {t("licence.action.accept", { defaultValue: "Accept licence" })}
+            </button>
+          ) : (
+            <button type="button" className="primary-button" onClick={() => void music.startDownload(recommended.repo)}>
+              {t("musicModels.empty.firstRunAction", { defaultValue: "Download {name}", name: recommended.name })}
+            </button>
+          )}
         </div>
       </div>
     ) : null;

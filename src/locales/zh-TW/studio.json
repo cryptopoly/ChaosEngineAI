@@ -2868,7 +2868,8 @@
       "downloading": "沒有正在下載的音樂模型。",
       "firstRun": "選一個音樂模型開始。{name}（{size}，{licence}）適合這台電腦。",
       "firstRunAction": "下載 {name}",
-      "installed": "還沒有安裝音樂模型。請從可用模型中選一個下載。"
+      "installed": "還沒有安裝音樂模型。請從可用模型中選一個下載。",
+      "filmPick": null
     },
     "filter": {
       "commercialOnly": "可商用",

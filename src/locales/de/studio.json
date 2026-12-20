@@ -2868,7 +2868,8 @@
       "downloading": "Es wird kein Musikmodell heruntergeladen.",
       "firstRun": "Wähle ein Musikmodell, um zu starten. {name} ({size}, {licence}) passt zu diesem Rechner.",
       "firstRunAction": "{name} herunterladen",
-      "installed": "Noch keine Musikmodelle installiert. Wähle eines aus den verfügbaren Modellen, um es herunterzuladen."
+      "installed": "Noch keine Musikmodelle installiert. Wähle eines aus den verfügbaren Modellen, um es herunterzuladen.",
+      "filmPick": null
     },
     "filter": {
       "commercialOnly": "Kommerzielle Nutzung ok",

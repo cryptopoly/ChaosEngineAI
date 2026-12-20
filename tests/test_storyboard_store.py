@@ -471,6 +471,31 @@ class DepsAndBatchTests(StoreCase):
             p = self.op(p, "edit_shot", shotId=chained, startFrom="previous-shot")
         return p, ids
 
+    def test_a_clip_is_not_made_from_the_old_picture_when_the_runs_picture_was_discarded(self):
+        """B1507: the owner discards the picture a picture-and-clip run just made; its clip step must not fall back
+        to the older picture in use."""
+        p = self.new(shots=1)
+        sid = p.shots[0].id
+        _, p = self._batch(p, FakeGenerators(self.src))
+        old = p.shots[0].active()
+        p = self.op(p, "mark_redo", shotId=sid, redo=True)
+        store, case = self.store, self
+
+        class Discarding(FakeGenerators):
+            def unload(self, kind):
+                super().unload(kind)
+                q = store.load(p.id)
+                new = [t.id for t in q.shots[0].takes if t.id != old.id]
+                case.op(q, "remove_takes", shotId=sid, takeIds=new)
+
+        gens = Discarding(self.src)
+        batch, p = self._batch(p, gens)
+        self.assertEqual([c[0] for c in gens.calls if c[0] in ("still", "clip")], ["still"])
+        clip = next(r for r in batch.record().results if r.kind == "clip")
+        self.assertEqual(clip.state, "failed")
+        self.assertIn("discarded", clip.error or "")
+        self.assertEqual([t.id for t in p.shots[0].takes], [old.id])
+
     def test_batch_orders_by_kind_and_unloads_between(self):
         p, ids = self._film()
         gens = FakeGenerators(self.src)

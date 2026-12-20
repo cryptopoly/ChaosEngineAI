@@ -638,6 +638,10 @@ class Batch:
             if self.last_frame is None:
                 raise StoreError("no last-frame extractor is set up")
             return self.last_frame(media.inside(folder, take.clip))
+        if not self.variation and shot.id in self._takes and shot.take(self._takes[shot.id]) is None:
+            # B1507: the picture this run made for the shot was discarded before its clip: never fall back to the
+            # older picture in use, which the owner did not ask a clip of.
+            raise StoreError("the picture this run made for the shot was discarded, so no clip was made from it")
         take = variations.start_take(self, shot) if self.variation else shot.take(self._takes.get(shot.id)) or shot.active()
         if take is not None and take.still:
             return media.inside(folder, take.still)

@@ -42,6 +42,7 @@ from backend_service.state._helpers import (
     _build_sampler_overrides,
     _compose_chat_system_prompt,
     _history_token_budget,
+    tool_block_tokens,
 )
 
 
@@ -297,6 +298,7 @@ def generate(state: ChaosEngineState, request: GenerateRequest) -> dict[str, Any
                 max_tokens=request.maxTokens,
                 system_prompt=request.systemPrompt,
                 prompt=request.prompt,
+                tool_tokens=tool_block_tokens(None, request.availableTools) if request.enableTools else 0,
             ),
         )
         session["messages"].append({"role": "user", "text": request.prompt, "metrics": None, "createdAt": int(time.time() * 1000)})
@@ -621,8 +623,10 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
         _apply_canonical_hint(state, effective_canonical_repo)
 
         afresh = keep_going is not None and keep_going.get("afresh")
+        # Kept so the window can be cut again once the turn's tools and full system prompt are known (B0231).
+        history_messages = list(_owner_only(session["messages"]) if afresh else session["messages"])
         history = _build_history_with_reasoning(
-            _owner_only(session["messages"]) if afresh else session["messages"],
+            history_messages,
             # Don't replay prior <think> reasoning — upstream chat templates
             # (Qwen3 / DeepSeek-R1) strip it, and re-feeding it bloats the
             # prompt every turn. token_budget windows the oldest turns out so
@@ -789,6 +793,21 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
         if chat_registry is not None:
             enable_tools = True
             available_tools = None
+
+    if enable_tools:
+        # B0231: the tool block (about 15,800 characters for the Studio tools) and the lead's or skills' text in the
+        # system prompt take context too; the window above only knew the user's system prompt.
+        history = _build_history_with_reasoning(
+            history_messages,
+            preserve_reasoning=False,
+            token_budget=_history_token_budget(
+                context_tokens=desired_context_tokens,
+                max_tokens=request.maxTokens,
+                system_prompt=effective_system_prompt,
+                prompt=request.prompt,
+                tool_tokens=tool_block_tokens(chat_registry, available_tools),
+            ),
+        )
 
     # How this turn ended, for Keep going (FU-191): filled in by _sse_stream, read when the turn is over.
     turn_result: dict[str, Any] = {"error": None, "cancelled": False, "assistant": None, "prompt_tokens": 0,

@@ -166,12 +166,13 @@ class RecommendTests(unittest.TestCase):
         rows = [row(QWEN, seconds=300, engine="mflux"),
                 row(KLEIN_GGUF, seconds=5, engine="sdcpp", footprintMeasuredOn="cuda")]
         self.assertIsNone(model_advice.recommend("pictures", rows, hardware_kind="apple")["faster"])
-        self.assertEqual(model_advice.recommend("pictures", rows, hardware_kind="cuda")["faster"]["id"], KLEIN_GGUF)
+        # Nor the other way round: the mflux time is a Mac one, so a card has no time for the pick (B1486).
+        self.assertIsNone(model_advice.recommend("pictures", rows, hardware_kind="cuda")["faster"])
 
     def test_a_torch_pipelines_time_is_an_nvidia_time_and_does_not_count_on_a_mac(self):
         # FLUX.1 dev GGUF (a torch pipeline, 8 s on a card) was the "faster" pick on a 32 GB Mac on that figure.
         flux1 = "black-forest-labs/FLUX.1-dev-gguf-q6k"
-        rows = [row("leejet/Qwen-Image-2.1-GGUF-q4k", seconds=520, engine="sdcpp"),
+        rows = [row("leejet/Qwen-Image-2.1-GGUF-q4k", seconds=520, engine="sdcpp", estimatedGenerationSecondsCuda=21.0),
                 row(KLEIN_GGUF, seconds=5.5, engine="sdcpp", footprintMeasuredOn="cuda"),
                 row(flux1, seconds=8.4, runtime="Stub diffusion pipeline")]
         self.assertIsNone(model_advice.recommend("pictures", rows, hardware_kind="apple")["faster"])
@@ -179,6 +180,21 @@ class RecommendTests(unittest.TestCase):
         mac_32 = hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 32})
         faster = model_advice.picks_for_hardware(mac_32)["pictures"]["faster"]
         self.assertTrue(faster is None or CATALOGUE["image"][faster["id"]].get("engine") in ("mflux", "sdcpp"), faster)
+
+    def test_a_mac_time_does_not_count_on_an_nvidia_card(self):
+        # B1486: on a card the faster pick compared a Mac figure (520 s) with a card figure (5.5 s).
+        qwen = "leejet/Qwen-Image-2.1-GGUF-q4k"
+        rows = [row(qwen, seconds=520, engine="sdcpp"),
+                row(KLEIN_GGUF, seconds=5.5, engine="sdcpp", footprintMeasuredOn="cuda")]
+        picks = model_advice.recommend("pictures", rows, hardware_kind="cuda")
+        self.assertIsNone(picks["best"]["seconds"])
+        self.assertIsNone(picks["faster"])
+        mac_only = [row(QWEN, seconds=300, engine="mflux"), row(KLEIN, seconds=30, engine="mflux")]
+        self.assertIsNone(model_advice.recommend("pictures", mac_only, hardware_kind="cuda")["faster"])
+        rows[0]["estimatedGenerationSecondsCuda"] = 21.0  # a card figure of its own counts
+        picks = model_advice.recommend("pictures", rows, hardware_kind="cuda")
+        self.assertEqual(picks["best"]["seconds"], 21.0)
+        self.assertEqual(picks["faster"]["id"], KLEIN_GGUF)
 
     def test_a_better_ranked_model_that_is_only_tight_is_named_beside_the_pick(self):
         best = self.pick([row(QWEN, "tight"), row(KLEIN)])["best"]

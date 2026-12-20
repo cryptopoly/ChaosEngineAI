@@ -9002,6 +9002,14 @@ tr.accelerator-card-row.accelerator-card-incompatible {
   border-color: rgba(96, 165, 250, 0.45);
   background: rgba(96, 165, 250, 0.08);
 }
+.preset-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.preset-pill:disabled:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
 .preset-pill.active {
   border-color: rgba(96, 165, 250, 0.75);
   background: rgba(59, 130, 246, 0.18);

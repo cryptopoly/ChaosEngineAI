@@ -92,7 +92,6 @@ prefer the production-app path above.
 | Path | What's tested |
 |---|---|
 | [`tests/test_backend_service.py`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/tests/test_backend_service.py) | FastAPI route shape + FakeRuntime contracts. |
-| [`tests/test_services.py`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/tests/test_services.py) | Backend service helpers. |
 | [`tests/test_inference.py`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/tests/test_inference.py) | Engine routing, binary resolution, `_select_engine`. |
 | [`tests/test_setup_routes.py`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/tests/test_setup_routes.py) | Install endpoints + job pattern. |
 | [`tests/test_cache_strategies.py`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/tests/test_cache_strategies.py) | Cache strategy registry + flags. |

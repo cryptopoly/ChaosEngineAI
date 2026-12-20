@@ -18,8 +18,6 @@ import { MAX_PICTURES } from "./pickerLogic";
 
 /** Film lengths offered next to the brief, in seconds. */
 export const LENGTH_CHOICES = [15, 30, 45, 60, 90, 120, 180, 300] as const;
-/** Shot counts offered for a film with no length (`shotCountChoices` adds more for a long one). */
-export const SHOT_COUNT_CHOICES = [4, 5, 6, 7, 8] as const;
 /**
  * The most shots one proposal writes (mirrors PLAN_MAX_SHOTS in planner.py): 30 shots' prompts fit one reply of the
  * chat model, and 30 shots of 4 s (the shortest cap a film's size sets) is the longest Length offered, 2 minutes.
@@ -53,8 +51,6 @@ export function autoShotRange(target: number | null | undefined): { low: number;
 export function canFill(total: number, target: number | null | undefined): boolean {
   return Boolean(target) && total < (target as number) * FILL_RATIO;
 }
-/** Style references a project keeps (mirrors References.styles in models.py). */
-export const MAX_STYLES = 20;
 /** Colours kept per style (mirrors MAX_PALETTE in models.py). */
 export const MAX_PALETTE = 8;
 

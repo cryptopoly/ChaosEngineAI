@@ -100,7 +100,3 @@ export function downloadActionsFor(
       return [SPECS.download];
   }
 }
-
-export function downloadActionSpec(kind: DownloadActionKind): DownloadActionSpec {
-  return SPECS[kind];
-}

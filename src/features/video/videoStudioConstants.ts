@@ -51,26 +51,6 @@ export const QUALITY_PRESETS: Record<
   max: { label: "Max", sub: "50 steps", steps: 50 },
 };
 
-
-// Aspect-ratio presets. Concrete resolutions rather than "apply ratio to
-// current base" so clicking a pill has zero surprises. Values chosen to
-// be safe across LTX / Wan / HunyuanVideo — they're all divisible by 8
-// (diffusers requirement) and under the largest-tested resolutions the
-// families ship with.
-export type VideoAspectRatio = "1:1" | "4:3" | "16:9" | "9:16" | "21:9";
-
-export const ASPECT_RATIOS: Record<
-  VideoAspectRatio,
-  { width: number; height: number }
-> = {
-  "1:1": { width: 512, height: 512 },
-  "4:3": { width: 640, height: 480 },
-  "16:9": { width: 768, height: 432 },
-  "9:16": { width: 432, height: 768 },
-  "21:9": { width: 1024, height: 440 },
-};
-
-
 // Numeric input handling that tolerates transient empty states during editing.
 // The naive pattern ``onChange={e => setValue(Number(e.target.value) || fallback)}``
 // treats an empty string as ``0`` and snaps back to the fallback — which means

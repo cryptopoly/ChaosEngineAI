@@ -91,14 +91,6 @@ export interface StoryboardFill {
   short: boolean;
 }
 
-export interface StoryboardFilled {
-  shots: StoryboardPlannedShot[];
-  filled: StoryboardFill;
-  shotCap: number;
-  capReason: "memory" | "model";
-  maxShots: number;
-}
-
 /** What "Make the score" would make: the music model that can run now, or the one the film needs. */
 export interface StoryboardScoreStatus {
   wanted: boolean;
@@ -140,17 +132,6 @@ export async function proposeStoryboardPlan(
   if (body.filmSeconds) payload.filmSeconds = body.filmSeconds;
   if (body.shots) payload.shots = body.shots;
   return await request("POST", `${base(projectId)}/propose`, payload, PLAN_TIMEOUT_MS);
-}
-
-/** The proposed shots lengthened, then added to by the model, until they reach the asked length. */
-export async function fillStoryboardPlan(
-  projectId: string,
-  shots: StoryboardPlannedShot[],
-  filmSeconds: number | null,
-): Promise<StoryboardFilled> {
-  const payload: Record<string, unknown> = { shots };
-  if (filmSeconds) payload.filmSeconds = filmSeconds;
-  return await request("POST", `${base(projectId)}/fill`, payload, PLAN_TIMEOUT_MS);
 }
 
 export async function getStoryboardScore(projectId: string): Promise<StoryboardScoreStatus> {

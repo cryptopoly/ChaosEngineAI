@@ -47,21 +47,6 @@ export function videoDownloadStatusForVariant<T extends { state: string }>(
   return undefined;
 }
 
-export function sharedVideoDownloadStatusForVariant<T extends { state: string }>(
-  downloads: Record<string, T>,
-  variant: VideoModelVariant,
-): T | undefined {
-  const statuses = videoDownloadRepos(variant)
-    .map((repo) => downloads[repo])
-    .filter((status): status is T => Boolean(status));
-  return (
-    statuses.find((status) => status.state === "downloading")
-    ?? statuses.find((status) => status.state === "failed")
-    ?? statuses.find((status) => status.state === "cancelled")
-    ?? statuses.find((status) => status.state === "completed")
-  );
-}
-
 export function videoDeleteRepoForVariant<T extends { repo?: string | null }>(
   variant: VideoModelVariant,
   downloadState?: T,

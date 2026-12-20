@@ -49,20 +49,6 @@ export function formatBytes(bytes: number, locale?: string): string {
   return formatter("byte", bytes);
 }
 
-/**
- * FU-042 — locale-aware number formatter for everything that isn't a
- * byte / unit count (e.g. tokens/sec values, percentages, plain ints).
- * Honours the locale's decimal + thousands separators.
- */
-export function formatNumber(
-  value: number,
-  locale?: string,
-  options?: Intl.NumberFormatOptions,
-): string {
-  if (!Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat(locale ?? [], options).format(value);
-}
-
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Year and month (0 to 11, or null for a year alone) from a raw date or an English catalogue label. */

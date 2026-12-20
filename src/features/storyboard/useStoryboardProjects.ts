@@ -17,10 +17,6 @@ export const LIST_REFRESH_MS = 10_000;
 /** Cards already read this session, kept while the project is still at the revision the list reports. */
 const readCards = new Map<string, { revision: number; card: ProjectCardData }>();
 
-export function clearProjectCardCache(): void {
-  readCards.clear();
-}
-
 export interface ProjectCardData {
   id: string;
   name: string;

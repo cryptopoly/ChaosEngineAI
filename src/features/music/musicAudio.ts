@@ -59,7 +59,3 @@ export function computePeaks(id: string, blob: Blob, durationS: number): Promise
   chain = next.catch(() => undefined);
   return next;
 }
-
-export function forgetPeaks(id: string): void {
-  cache.delete(id);
-}

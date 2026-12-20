@@ -112,10 +112,6 @@ function cardPiece(which: CardWhich, text: string, start: number, seconds: numbe
   };
 }
 
-export function isCard(piece: CutPiece): boolean {
-  return piece.media.kind === "card";
-}
-
 /** How far a ducked sound drops under a voice line (about -12 dB, close to the export's compressor). */
 export const DUCK_GAIN = 0.25;
 

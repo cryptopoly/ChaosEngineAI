@@ -3,7 +3,7 @@
  * it made, counted per step with a link to that step, and the run's own notes (pictures made without the cast picture,
  * a shot that took several tries or failed, no music model). Also where a put-away card is remembered, per run.
  */
-import type { LeadNote, RestStepId } from "../../../api/storyboardLead";
+import type { RestStepId } from "../../../api/storyboardLead";
 import type { StoryboardProject } from "../../../types";
 
 export interface RunPicks {
@@ -31,11 +31,6 @@ export function writerPicksByStep(project: Pick<StoryboardProject, "flow" | "ref
   }
   count.timeline = (project.audio ?? []).filter((clip) => picks.has(clip.id)).length;
   return (Object.keys(count) as RestStepId[]).filter((step) => count[step] > 0).map((step) => ({ step, n: count[step] }));
-}
-
-/** The card shows notes once the run has stopped or finished, when there is anything to say. */
-export function hasRunNotes(picks: readonly RunPicks[], notes: readonly LeadNote[] | undefined): boolean {
-  return picks.length > 0 || Boolean(notes?.length);
 }
 
 const storeKey = (projectId: string) => `chaosengine.runCard.dismissed.${projectId}`;

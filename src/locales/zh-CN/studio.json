@@ -3038,7 +3038,7 @@
     "pastePath": "改为粘贴路径",
     "pathLabel": "图片路径",
     "searchGallery": "搜索图片库",
-    "shotTake": "镜头 {shot} · 版本 {take}",
+    "shotPicture": null,
     "source": {
       "file": "选择文件",
       "gallery": "图片库",

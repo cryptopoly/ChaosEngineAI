@@ -3038,7 +3038,7 @@
     "pastePath": "Paste a path instead",
     "pathLabel": "Picture path",
     "searchGallery": "Search the Image gallery",
-    "shotTake": "Shot {shot} · take {take}",
+    "shotPicture": "Shot {shot} · picture {picture}",
     "source": {
       "file": "Choose file",
       "gallery": "Image gallery",

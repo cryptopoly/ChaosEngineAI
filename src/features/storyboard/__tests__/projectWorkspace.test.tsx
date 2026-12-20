@@ -198,15 +198,15 @@ describe("picture picker sources", () => {
     expect(galleryChoices(gallery, "lighthouse", "p1").map((c) => c.path)).toEqual(["/out/a1.png"]);
   });
 
-  it("offers every shot still, the active take first, labelled by shot and take", () => {
+  it("offers every shot still, the active take first, labelled by shot and picture number (B1511)", () => {
     const project = {
       shots: [
         shot("s1", { takes: [take("t1", "media/shots/s1/t1/still.png"), take("t2", "media/shots/s1/t2/still.png")], activeTake: "t2" }),
         shot("s2", { takes: [take("t3", null)] }),
-        shot("s3", { takes: [take("t4", "media/shots/s3/t4/still.png")], activeTake: "t4" }),
+        shot("s3", { takes: [take("t4", "media/shots/s3/t4/still.png"), take("t5", "media/shots/s3/t4/still.png")], activeTake: "t4" }),
       ],
     };
-    expect(shotStillChoices(project).map((c) => [c.shotNumber, c.takeNumber, c.active])).toEqual([
+    expect(shotStillChoices(project).map((c) => [c.shotNumber, c.pictureNumber, c.active])).toEqual([
       [1, 2, true],
       [1, 1, false],
       [3, 1, true],
@@ -352,7 +352,7 @@ describe("shell states and the picker", () => {
     expect(html).toContain('role="dialog"');
     expect(html.match(/role="tab"/g)).toHaveLength(3);
     expect(html).toMatch(/aria-selected="true"[^>]*>From a shot/); // a project with stills opens on them
-    expect(html).toContain("Shot 1 · take 1");
+    expect(html).toContain("Shot 1 · picture 1");
     expect(html).toContain("Paste a path instead");
     const empty = { ...project, shots: [] } as unknown as StoryboardProject;
     const first = renderToStaticMarkup(<ReferenceImagePicker {...props} project={empty} />);

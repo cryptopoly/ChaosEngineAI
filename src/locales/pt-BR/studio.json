@@ -3038,7 +3038,7 @@
     "pastePath": "Colar um caminho em vez disso",
     "pathLabel": "Caminho da imagem",
     "searchGallery": "Buscar na galeria de imagens",
-    "shotTake": "Plano {shot} · versão {take}",
+    "shotPicture": null,
     "source": {
       "file": "Escolher arquivo",
       "gallery": "Galeria de imagens",

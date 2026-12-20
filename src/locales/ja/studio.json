@@ -3038,7 +3038,7 @@
     "pastePath": "代わりにパスを貼り付ける",
     "pathLabel": "画像のパス",
     "searchGallery": "画像ギャラリーを検索",
-    "shotTake": "ショット {shot} · テイク {take}",
+    "shotPicture": null,
     "source": {
       "file": "ファイルを選択",
       "gallery": "画像ギャラリー",

@@ -5,6 +5,7 @@
  */
 import type { ImageOutputArtifact, StoryboardProject, StoryboardReference } from "../../types";
 import { castOutOf } from "./castLock";
+import { takePlaces } from "./variations/variationsLogic";
 
 /** Pictures per character or place (front, side, detail...). Mirrors MAX_REF_IMAGES in models.py. */
 export const MAX_PICTURES = 4;
@@ -70,25 +71,30 @@ export interface ShotStillChoice {
   /** The project-relative still; the backend copies it into the cast folder. */
   path: string;
   shotNumber: number;
-  takeNumber: number;
+  /** The picture's number as the Variations panel numbers it ("Picture 2"). */
+  pictureNumber: number;
   active: boolean;
   takeId: string;
 }
 
-/** Every still of this project's takes, shot by shot, the active take of each shot first. */
+/** Every picture of this project's takes, once each, shot by shot, the active take's first. */
 export function shotStillChoices(project: Pick<StoryboardProject, "shots">, limit = PICKER_GRID_LIMIT): ShotStillChoice[] {
   const choices: ShotStillChoice[] = [];
   project.shots.forEach((shot, index) => {
-    const rows = shot.takes
-      .map((take, takeIndex) => ({ take, takeIndex }))
-      .filter(({ take }) => Boolean(take.still));
-    rows.sort((a, b) => Number(b.take.id === shot.activeTake) - Number(a.take.id === shot.activeTake));
-    for (const { take, takeIndex } of rows) {
+    const places = takePlaces(shot);
+    const rows = shot.takes.filter((take) => Boolean(take.still));
+    rows.sort((a, b) => Number(b.id === shot.activeTake) - Number(a.id === shot.activeTake));
+    const seen = new Set<number>();
+    for (const take of rows) {
+      // Takes that share one picture (its clips) show it once.
+      const picture = places.get(take.id)?.picture ?? 0;
+      if (seen.has(picture)) continue;
+      seen.add(picture);
       choices.push({
         key: `${shot.id}:${take.id}`,
         path: take.still as string,
         shotNumber: index + 1,
-        takeNumber: takeIndex + 1,
+        pictureNumber: picture,
         active: take.id === shot.activeTake,
         takeId: take.id,
       });

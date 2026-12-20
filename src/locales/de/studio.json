@@ -3038,7 +3038,7 @@
     "pastePath": "Stattdessen einen Pfad einfügen",
     "pathLabel": "Bildpfad",
     "searchGallery": "Bildergalerie durchsuchen",
-    "shotTake": "Shot {shot} · Take {take}",
+    "shotPicture": null,
     "source": {
       "file": "Datei auswählen",
       "gallery": "Bildergalerie",

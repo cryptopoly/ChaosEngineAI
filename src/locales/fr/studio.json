@@ -3038,7 +3038,7 @@
     "pastePath": "Coller un chemin à la place",
     "pathLabel": "Chemin de l'image",
     "searchGallery": "Rechercher dans la galerie d'images",
-    "shotTake": "Plan {shot} · prise {take}",
+    "shotPicture": null,
     "source": {
       "file": "Choisir un fichier",
       "gallery": "Galerie d'images",

@@ -3038,7 +3038,7 @@
     "pastePath": "Вставить путь",
     "pathLabel": "Путь к картинке",
     "searchGallery": "Поиск в галерее изображений",
-    "shotTake": "Кадр {shot} · дубль {take}",
+    "shotPicture": null,
     "source": {
       "file": "Выбрать файл",
       "gallery": "Галерея изображений",

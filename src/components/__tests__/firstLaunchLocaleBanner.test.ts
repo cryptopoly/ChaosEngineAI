@@ -45,3 +45,18 @@ describe("first-launch language banner wording (review L-1)", () => {
     await changeLocale("en");
   });
 });
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+declare function require(id: string): any;
+
+describe("the compact nav drawer and the banner (B0190)", () => {
+  it("starts the drawer below the banner's published height as well as the top bar", () => {
+    const { readFileSync } = require("node:fs") as { readFileSync: (p: URL, enc: string) => string };
+    const styles = readFileSync(new URL("../../styles.css", import.meta.url), "utf8");
+    const rule = /\.sidebar-panel \{\s*position: fixed;([^}]*)\}/.exec(styles)?.[1] ?? "";
+    expect(rule).toContain("top: calc(var(--compact-bar-height) + var(--locale-banner-height, 0px))");
+    const source = readFileSync(new URL("../FirstLaunchLocaleBanner.tsx", import.meta.url), "utf8");
+    expect(source).toContain('setProperty("--locale-banner-height"');
+    expect(source).toContain('removeProperty("--locale-banner-height")');
+  });
+});

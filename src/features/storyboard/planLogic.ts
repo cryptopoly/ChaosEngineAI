@@ -224,8 +224,8 @@ export const TYPICAL_SECONDS: Record<FilmKind, number> = { ad: 30, trailer: 60, 
 
 // Length and kind words in the shipping languages (S-N): a brief in German, Japanese or Russian gets the same
 // suggestion as one in English. Digits work in any language; number words are English plus "one"/"a" (and a few
-// tens) in the others, and Han numerals ("三十秒", "一分钟") in Chinese and Japanese. Not read: other number words
-// spelled out ("fünfundvierzig Sekunden", Korean "삼십 초"); digits work there.
+// tens) in the others, Han numerals ("三十秒", "一分钟") in Chinese and Japanese, German number words up to 99
+// ("fünfundvierzig Sekunden") and Korean Sino numerals before a unit ("삼십 초", "일 분") (B0190).
 const NUMBER_WORDS: Record<string, number> = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   fifteen: 15, twenty: 20, thirty: 30, forty: 40, "forty-five": 45, fifty: 50, sixty: 60, ninety: 90,
@@ -258,9 +258,36 @@ function hanNumber(text: string): number {
 }
 const MINUTE_RE = new RegExp(`^(?:${MINUTE_UNITS}|分钟|分鐘|分間|分|분)$`, "iu");
 
+const DE_ONES: Record<string, number> = { ein: 1, eins: 1, zwei: 2, drei: 3, vier: 4, "fünf": 5, sechs: 6, sieben: 7, acht: 8, neun: 9 };
+const DE_TEENS: Record<string, number> = {
+  zehn: 10, elf: 11, "zwölf": 12, dreizehn: 13, vierzehn: 14, "fünfzehn": 15, sechzehn: 16, siebzehn: 17, achtzehn: 18, neunzehn: 19,
+};
+const DE_TENS: Record<string, number> = {
+  zwanzig: 20, "dreißig": 30, vierzig: 40, "fünfzig": 50, sechzig: 60, siebzig: 70, achtzig: 80, neunzig: 90,
+};
+const DE_WORD = new RegExp(
+  `(?<![\\p{L}])(?:(?:(${Object.keys(DE_ONES).join("|")})und)?(${Object.keys(DE_TENS).join("|")})|(${Object.keys(DE_TEENS).join("|")}))(?![\\p{L}])`,
+  "giu",
+);
+const KO_DIGITS: Record<string, number> = { 일: 1, 이: 2, 삼: 3, 사: 4, 오: 5, 육: 6, 칠: 7, 팔: 8, 구: 9 };
+const KO_WORD = /(?<![\p{L}])([일이삼사오육칠팔구]?)(십?)([일이삼사오육칠팔구]?)(?=\s*(초|분))/gu;
+
+/** German number words up to 99 and Korean Sino numerals before a unit, written as digits ("fünfundvierzig" 45). */
+function spelledAsDigits(text: string): string {
+  const german = text.replace(DE_WORD, (word, ones: string | undefined, tens: string | undefined, teens: string | undefined) => {
+    if (teens) return String(DE_TEENS[teens.toLowerCase()]);
+    return String(DE_TENS[(tens as string).toLowerCase()] + (ones ? DE_ONES[ones.toLowerCase()] : 0));
+  });
+  return german.replace(KO_WORD, (word, tens: string, ten: string, ones: string, unit: string) => {
+    // A lone digit is read only as "일 분" (one minute): "이 분" is also "this person".
+    if (!ten) return tens === "일" && !ones && unit === "분" ? "1" : word;
+    return String((tens ? KO_DIGITS[tens] : 1) * 10 + (ones ? KO_DIGITS[ones] : 0));
+  });
+}
+
 /** The film length a brief states ("a 30 s ad", "a one-minute advert", "90 Sekunden", "30秒の広告"), in seconds, or null. */
 export function briefSeconds(brief: string): number | null {
-  const match = LENGTH_RE.exec(brief);
+  const match = LENGTH_RE.exec(spelledAsDigits(brief));
   if (!match) return null;
   if (match[4]) {
     const amount = hanNumber(match[4]);

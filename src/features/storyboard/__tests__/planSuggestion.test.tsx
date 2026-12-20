@@ -82,6 +82,16 @@ describe("length and kind words in the shipping languages (S-N)", () => {
     expect(briefSeconds("九十秒の予告編")).toBe(90);
     expect(briefSeconds("两分鐘")).toBe(120);
     expect(briefSeconds("一个故事")).toBeNull();
+    // German compounds and Korean Sino numerals (B0190).
+    expect(briefSeconds("ein Spot von fünfundvierzig Sekunden")).toBe(45);
+    expect(briefSeconds("Zwanzig Sekunden Hafen")).toBe(20);
+    expect(briefSeconds("fünfzehn Sekunden")).toBe(15);
+    expect(briefSeconds("anderthalb Stunden, dreiundzwanzig Minuten")).toBeNull(); // over ten minutes
+    expect(briefSeconds("삼십 초 광고")).toBe(30);
+    expect(briefSeconds("십오초 광고")).toBe(15);
+    expect(briefSeconds("구십 초")).toBe(90);
+    expect(briefSeconds("일 분짜리 예고편")).toBe(60);
+    expect(briefSeconds("이 분이 주인공이다")).toBeNull(); // "this person", not two minutes
   });
 
   it("still ignores numbers that are not a length", () => {

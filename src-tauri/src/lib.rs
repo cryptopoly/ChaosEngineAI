@@ -324,11 +324,6 @@ mod sidecar_thread_tests {
     }
 }
 
-/// Linux: WebKitGTK ships with media capture off and refuses any permission
-/// request nobody answers, so the voice microphone would never open. Turn
-/// media streams on and allow microphone / camera requests from our own page.
-/// macOS (wry grants WKWebView capture requests; TCC asks the user once) and
-/// Windows (WebView2 shows its own prompt) need nothing here.
 /// The window's own colours for the saved theme: its title bar, and the colour behind the page
 /// until the page has loaded (`--app-bg` in styles.css). Dark leaves the title bar following the
 /// system, as it always did.
@@ -346,6 +341,11 @@ fn apply_window_theme(window: &tauri::WebviewWindow, saved: settings::SavedTheme
     let _ = window.set_background_color(Some(tauri::window::Color(red, green, blue, 255)));
 }
 
+/// Linux: WebKitGTK ships with media capture off and refuses any permission
+/// request nobody answers, so the voice microphone would never open. Turn
+/// media streams on and allow microphone / camera requests from our own page.
+/// macOS (wry grants WKWebView capture requests; TCC asks the user once) and
+/// Windows (WebView2 shows its own prompt) need nothing here.
 #[cfg(target_os = "linux")]
 fn allow_microphone(app: &tauri::App) {
     use webkit2gtk::glib::prelude::*;

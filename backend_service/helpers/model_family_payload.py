@@ -78,16 +78,20 @@ def _variant_available_locally(variant: dict[str, Any], library: list[dict[str, 
 
 def measured_speed_lookup(state: Any) -> Callable[[dict[str, Any]], float | None]:
     """``measured_speed_for`` for ``_model_family_payloads``: this machine's median plain-decode tok/s."""
-    from backend_service.helpers.speed_history import measured_decode_tok_s
+    from backend_service.helpers.speed_history import decode_speed_by_model
+
+    # Built on the first ask and shared by every variant of this one payload: the history is read once,
+    # not once per catalogue variant on every workspace poll.
+    speeds: dict[str, float] | None = None
 
     def lookup(variant: dict[str, Any]) -> float | None:
-        return measured_decode_tok_s(
-            state.chat_sessions,
-            state.benchmark_runs,
-            model_path=None,
-            model_repo=str(variant.get("repo") or "") or None,
-            strategy="native",
-        )
+        nonlocal speeds
+        repo = str(variant.get("repo") or "")
+        if not repo:
+            return None
+        if speeds is None:
+            speeds = decode_speed_by_model(state.chat_sessions, state.benchmark_runs, strategy="native")
+        return speeds.get(repo)
 
     return lookup
 

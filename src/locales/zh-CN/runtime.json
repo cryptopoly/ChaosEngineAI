@@ -259,7 +259,9 @@
     "collapsedHint": "默认折叠。尝试安装后展开，可查看失败原因。",
     "finishedAt": "结束于 {time}",
     "waitingForOutput": "（等待输出）",
-    "currentStep": "当前：{step}"
+    "currentStep": "当前：{step}",
+    "cancel": null,
+    "cancelling": null
   },
   "strategyCard": {
     "turboMissingTooltip": "需要 llama-server-turbo 二进制文件,但尚未安装。",

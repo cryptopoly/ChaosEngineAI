@@ -259,7 +259,9 @@
     "collapsedHint": "Recolhido por padrão. Abra após uma tentativa de instalação para inspecionar falhas.",
     "finishedAt": "Concluído: {time}",
     "waitingForOutput": "(aguardando saída)",
-    "currentStep": "agora: {step}"
+    "currentStep": "agora: {step}",
+    "cancel": null,
+    "cancelling": null
   },
   "strategyCard": {
     "turboMissingTooltip": "Requer o binário llama-server-turbo, que não está instalado.",

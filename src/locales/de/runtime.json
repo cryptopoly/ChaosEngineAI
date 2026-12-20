@@ -259,7 +259,9 @@
     "collapsedHint": "Standardmäßig eingeklappt. Nach einem Installationsversuch öffnen, um Fehler zu untersuchen.",
     "finishedAt": "Beendet {time}",
     "waitingForOutput": "(warte auf Ausgabe)",
-    "currentStep": "jetzt: {step}"
+    "currentStep": "jetzt: {step}",
+    "cancel": null,
+    "cancelling": null
   },
   "strategyCard": {
     "turboMissingTooltip": "Benötigt die Binärdatei llama-server-turbo, die nicht installiert ist.",

@@ -259,7 +259,9 @@
     "collapsedHint": "Contraído por defecto. Ábrelo tras un intento de instalación para revisar los fallos.",
     "finishedAt": "Finalizado {time}",
     "waitingForOutput": "(esperando salida)",
-    "currentStep": "ahora: {step}"
+    "currentStep": "ahora: {step}",
+    "cancel": null,
+    "cancelling": null
   },
   "strategyCard": {
     "turboMissingTooltip": "Requiere el binario llama-server-turbo, que no está instalado.",

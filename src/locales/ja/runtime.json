@@ -259,7 +259,9 @@
     "collapsedHint": "デフォルトでは折りたたまれています。インストールを試みた後に開くと、失敗の内容を確認できます。",
     "finishedAt": "終了: {time}",
     "waitingForOutput": "(出力を待機中)",
-    "currentStep": "いま: {step}"
+    "currentStep": "いま: {step}",
+    "cancel": null,
+    "cancelling": null
   },
   "strategyCard": {
     "turboMissingTooltip": "llama-server-turbo バイナリが必要ですが、インストールされていません。",

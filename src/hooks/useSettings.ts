@@ -574,7 +574,10 @@ export function useSettings(
           );
           if (!turboResult.ok) {
             finishInstallLog(strategyId, "failed");
-            setError(`llama-server-turbo build failed: ${turboResult.output.slice(0, 300)}`);
+            // Cancel in the install terminal is the user's own stop, not an error to show.
+            if (turboResult.status !== "cancelled") {
+              setError(`llama-server-turbo build failed: ${turboResult.output.slice(0, 300)}`);
+            }
             return;
           }
         }

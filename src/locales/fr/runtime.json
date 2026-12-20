@@ -259,7 +259,9 @@
     "collapsedHint": "Replié par défaut. Ouvrez-le après une tentative d'installation pour examiner les échecs.",
     "finishedAt": "Terminé {time}",
     "waitingForOutput": "(en attente de sortie)",
-    "currentStep": "en cours : {step}"
+    "currentStep": "en cours : {step}",
+    "cancel": null,
+    "cancelling": null
   },
   "strategyCard": {
     "turboMissingTooltip": "Nécessite le binaire llama-server-turbo, qui n'est pas installé.",

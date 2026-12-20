@@ -55,3 +55,24 @@ describe("StrategyInstallTerminal", () => {
     expect(rule).toMatch(/contain:\s*inline-size/);
   });
 });
+
+describe("Cancel for a running llama-server-turbo build (B1442)", () => {
+  const step = (id: string, status: "running" | "success") => ({
+    id, label: "Build", command: "b", status, output: "",
+  });
+
+  it("offers Cancel while the turbo build runs", () => {
+    const markup = renderToStaticMarkup(
+      <StrategyInstallTerminal label="TurboQuant" log={log(step("llama-server-turbo", "running"))} />,
+    );
+    expect(markup).toContain(">Cancel</button>");
+  });
+
+  it("offers none for a pip step or a finished build", () => {
+    expect(renderToStaticMarkup(<StrategyInstallTerminal label="TurboQuant" log={log(step("pip", "running"))} />))
+      .not.toContain(">Cancel</button>");
+    expect(renderToStaticMarkup(
+      <StrategyInstallTerminal label="TurboQuant" log={{ ...log(step("llama-server-turbo", "success")), status: "success" }} />,
+    )).not.toContain(">Cancel</button>");
+  });
+});

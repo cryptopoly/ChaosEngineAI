@@ -259,7 +259,9 @@
     "collapsedHint": "預設為摺疊。嘗試安裝後展開，可查看失敗原因。",
     "finishedAt": "結束於 {time}",
     "waitingForOutput": "（等待輸出）",
-    "currentStep": "目前：{step}"
+    "currentStep": "目前：{step}",
+    "cancel": null,
+    "cancelling": null
   },
   "strategyCard": {
     "turboMissingTooltip": "需要 llama-server-turbo 執行檔，但尚未安裝。",

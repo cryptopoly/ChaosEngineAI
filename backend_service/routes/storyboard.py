@@ -201,6 +201,11 @@ def start_render(project_id: str, revision: int | None, preview: bool, notify: b
         raise store_module.RevisionConflict(project)
     plan = build_render_plan(project, preview, store.folder(project_id))
     from backend_service.storyboard import ffmpeg_bin
+    from backend_service.storyboard.guide import film_key, film_length
+
+    length = film_length(project)  # B1548: what this export writes, kept with it
+    plan["film"] = {"filmKey": film_key(project), "filmSeconds": length["made"],
+                    "shotCount": len(project.shots) - len(length["leftOut"])}
 
     ffmpeg_bin.ffmpeg_exe()  # FfmpegMissing now, so the app can offer the install before a job exists
     if plan.get("upscale_method") == "fast" and plan.get("upscale_to"):

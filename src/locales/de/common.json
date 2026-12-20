@@ -1196,7 +1196,10 @@
     "launchReset": "Starteinstellungen auf die Standards der App zurücksetzen",
     "cancelButton": "Abbrechen",
     "busyConfirm": "Trotzdem laden",
-    "previewNeedsModel": "Wähle ein Modell, um die erwartete Geschwindigkeit, den Speicherbedarf und die Passung zu sehen."
+    "previewNeedsModel": "Wähle ein Modell, um die erwartete Geschwindigkeit, den Speicherbedarf und die Passung zu sehen.",
+    "tensorfoldNotOffered": null,
+    "tensorfoldServes": null,
+    "tensorfoldServesNone": null
   },
   "modelPicker": {
     "weightFileTitle": "Gewichtsdatei auswählen: {name}",
@@ -1606,7 +1609,8 @@
     "inSystemRam": "Weitere {value} GB bleiben im Arbeitsspeicher.",
     "reclaim": "Frei enthält die {value} GB, die das geladene Chatmodell beim Laden dieses Modells freigibt.",
     "embeddingsInRam": "{value} GB Embeddings bleiben im System-RAM (llama.cpp hält diese immer auf der CPU).",
-    "expertsInRam": "{value} GB Experten warten im System-RAM."
+    "expertsInRam": "{value} GB Experten warten im System-RAM.",
+    "weightsWithRuntime": null
   },
   "updater": {
     "noUpdatesMessage": "Du verwendest die neueste Version von ChaosEngineAI.",

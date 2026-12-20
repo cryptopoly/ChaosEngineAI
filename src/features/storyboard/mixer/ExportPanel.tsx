@@ -105,6 +105,13 @@ function ResumeCard({ job, disabled, onResume }: { job: StoryboardRenderJob; dis
 export interface ExportResult {
   job: StoryboardRenderJob;
   bytes: number | null;
+  /** The film changed since this file was written (B1548): its key no longer matches the film's. */
+  changed?: boolean;
+}
+
+/** B1548: the film an export wrote differs from the film now (both keys known and not the same). */
+export function filmChangedSince(job: Pick<StoryboardRenderJob, "filmKey">, filmKey: string | null | undefined): boolean {
+  return Boolean(job.filmKey && filmKey && job.filmKey !== filmKey);
 }
 
 /** The state of the "for an editor" (.otio) export. */
@@ -260,9 +267,14 @@ export function ExportPanel(props: ExportPanelProps) {
             {t("mixer.export.done", {
               defaultValue: "Exported · {size} · {duration}",
               size: result.bytes != null ? formatBytes(result.bytes) : "…",
-              duration: formatTimecode(filmSeconds, false),
+              duration: formatTimecode(result.job.filmSeconds ?? filmSeconds, false),
             })}
           </p>
+          {result.changed ? (
+            <p className="muted-text export-panel__changed" data-film-changed="">
+              {t("mixer.export.changed", { defaultValue: "The film changed since this export. Export again to include the changes." })}
+            </p>
+          ) : null}
           <p className="muted-text export-panel__file" title={result.job.file}>{fileNameOf(result.job.file)}</p>
           <div className="export-panel__result-actions">
             <button type="button" className="secondary-button" onClick={() => props.onReveal(result.job.file as string)}>

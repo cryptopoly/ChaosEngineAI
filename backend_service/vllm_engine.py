@@ -23,6 +23,7 @@ from backend_service.inference import (
     GenerationResult,
     LoadedModelInfo,
 )
+from backend_service.catalog.capabilities import trusts_remote_code
 from backend_service.model_resolution import resolve_dflash_target_ref
 from backend_service.vllm_venv import shared_install
 
@@ -97,7 +98,11 @@ def _draft_config(draft_model: str) -> dict[str, Any] | None:
             return json.loads((local / "config.json").read_text(encoding="utf-8"))
         from huggingface_hub import hf_hub_download
 
-        return json.loads(Path(hf_hub_download(draft_model, "config.json")).read_text(encoding="utf-8"))
+        from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
+
+        # A drafter in a library folder the user added is read from there (B1457).
+        path = hf_hub_download(draft_model, "config.json", **hub_cache_kwargs(draft_model, "config.json"))
+        return json.loads(Path(path).read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001 - vLLM reports a missing drafter itself
         return None
 
@@ -259,7 +264,8 @@ class VLLMEngine(BaseInferenceEngine):
         llm_kwargs: dict[str, Any] = {
             "model": target,
             "max_model_len": context_tokens,
-            "trust_remote_code": True,
+            # Only catalog rows marked ``trustRemoteCode`` run the repo's own Python (FU-532).
+            "trust_remote_code": trusts_remote_code(model_ref, canonical_repo),
             # vLLM's server default (256 sequences) reserves one recurrent
             # state block per sequence on hybrid models (Qwen3.5/3.6/3.8
             # Gated DeltaNet); a 27B on a 24 GB card has about 30, so the

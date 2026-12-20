@@ -82,6 +82,9 @@
     "aboutTitle": "About fused attention",
     "body": "Fused attention uses optimized attention kernels when the selected backend supports them. It can improve throughput and reduce overhead, but some model/backend combinations may prefer the standard attention path for compatibility."
   },
+  "speculativeNote": {
+    "prose": "Speeds up code, reasoning and replies that repeat their input. On stories and other free prose it can be slower than without it."
+  },
   "dflash": {
     "tooltip": "DFlash speculative decoding: 3-5x faster generation with zero quality loss.",
     "label": "DFlash",
@@ -269,7 +272,9 @@
     "collapsedHint": "Collapsed by default. Open after an install attempt to inspect failures.",
     "finishedAt": "Finished {time}",
     "waitingForOutput": "(waiting for output)",
-    "currentStep": "now: {step}"
+    "currentStep": "now: {step}",
+    "cancel": "Cancel",
+    "cancelling": "Cancelling..."
   },
   "strategyCard": {
     "turboMissingTooltip": "Requires the llama-server-turbo binary, which is not installed.",

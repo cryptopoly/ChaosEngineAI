@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import { RichMarkdown } from "../../components/RichMarkdown";
 import { apiFetch, getCachePreview } from "../../api";
@@ -12,6 +13,7 @@ import { candidateKeys } from "../../components/runtimeSupport";
 import { ModelLaunchModal } from "../../components/ModelLaunchModal";
 import { moeCpuLayersForLoad } from "../../components/MoeOffloadField";
 import { Panel } from "../../components/Panel";
+import { CompareSlotFit } from "./CompareSlotFit";
 import { ReasoningPanel } from "../../components/ReasoningPanel";
 import { emptyPreview } from "../../defaults";
 import type { GenerationMetrics, LaunchPreferences, PreviewMetrics, StrategyInstallLog, SystemStats } from "../../types";
@@ -261,9 +263,11 @@ export function summarizeLaunchSettings(
   settings: LaunchPreferences,
   options?: { usesMtplx?: boolean; usesTensorfold?: boolean },
 ) {
+  const t = (key: string, defaultValue: string, value?: string | number, strategy?: string) =>
+    i18next.t(`chat:launchSummary.${key}`, { defaultValue, value, strategy });
   const cacheLabel = settings.cacheStrategy === "native"
-    ? "Native f16"
-    : `${settings.cacheStrategy} ${settings.cacheBits}-bit`;
+    ? t("nativeF16", "Native f16")
+    : t("strategyBits", "{strategy} {value}-bit", settings.cacheBits, settings.cacheStrategy);
   // Backend `_select_engine` routes MLX + speculativeDecoding + MTP heads +
   // mtplxAvailable to MtplxEngine regardless of UI label. The summary must
   // reflect what will actually run, so the caller computes ``usesMtplx``
@@ -274,17 +278,17 @@ export function summarizeLaunchSettings(
       : options?.usesMtplx
         ? "MTPLX"
         : settings.treeBudget > 0
-          ? `DDTree ${settings.treeBudget}`
-          : "Speculative"
+          ? t("ddtree", "DDTree {value}", settings.treeBudget)
+          : t("speculative", "Speculative")
     : null;
   return [
     cacheLabel,
-    `${formatTokenSetting(settings.contextTokens)} ctx`,
-    `${formatTokenSetting(settings.maxTokens)} max`,
-    `temp ${number(settings.temperature)}`,
-    settings.fusedAttention ? "Fused attention" : null,
+    t("ctx", "{value} ctx", formatTokenSetting(settings.contextTokens)),
+    t("max", "{value} max", formatTokenSetting(settings.maxTokens)),
+    t("temp", "temp {value}", number(settings.temperature)),
+    settings.fusedAttention ? t("fusedAttention", "Fused attention") : null,
     speculativeLabel,
-    settings.vision ? "Vision" : null,
+    settings.vision ? t("vision", "Vision") : null,
   ].filter(Boolean).join(" · ");
 }
 
@@ -652,6 +656,7 @@ export function CompareView({
               {option?.quantization ? <span className="badge muted">{option.quantization}</span> : null}
               {option?.sizeGb ? <span className="badge muted">{sizeLabel(option.sizeGb)}</span> : null}
               {option?.contextWindow ? <span className="badge muted">{option.contextWindow}</span> : null}
+              <CompareSlotFit option={option} settings={slot.settings} totalMemoryGb={totalMemoryGb} gpuVramTotalGb={gpuVramTotalGb} />
             </div>
             <small className="muted-text">{summarizeLaunchSettings(slot.settings, { usesMtplx: modelUsesMtplx(option, slot.settings, mtplxSystemInfo), usesTensorfold: modelUsesTensorfold(option, slot.settings, tensorfold) })}</small>
           </div>

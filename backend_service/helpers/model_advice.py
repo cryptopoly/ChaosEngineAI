@@ -35,9 +35,10 @@ def _installed(row: dict[str, Any]) -> bool:
 
 
 def _timed_off_nvidia(row: dict[str, Any]) -> bool:
-    """Whether the row's catalogue time was taken on a computer without an NVIDIA card: only the engines that run
-    natively there carry such a figure (mflux and the other MLX engines, and stable-diffusion.cpp rows not marked as
-    measured on a card). A torch pipeline's figure is an NVIDIA one, so it says nothing about a Mac."""
+    """Whether the row's catalogue time (``estimatedGenerationSeconds``) was taken on a computer without an NVIDIA
+    card: only the engines that run natively there carry such a figure (mflux and the other MLX engines, and
+    stable-diffusion.cpp rows not marked as measured on a card). A torch pipeline's figure is an NVIDIA one, so it
+    says nothing about a Mac; a Mac figure says nothing about a card, which has ``estimatedGenerationSecondsCuda``."""
     engine = str(row.get("engine") or "").lower()
     runtime = str(row.get("runtime") or "").lower()
     if engine == "mflux" or "mlx" in runtime:
@@ -58,6 +59,8 @@ def _seconds(row: dict[str, Any], hardware_kind: str | None) -> float | None:
             hardware_kind = host_hardware_class().kind
         if hardware_kind != "cuda" and not _timed_off_nvidia(row):
             return None  # the row's figure comes from an NVIDIA card: no time is known for this computer
+        if hardware_kind == "cuda" and not row.get("estimatedGenerationSecondsCuda") and _timed_off_nvidia(row):
+            return None  # the row's only figure was taken without an NVIDIA card: none is known for this one (B1486)
         value = catalog_seconds_for_host(row, hardware_kind)
     return float(value) if isinstance(value, (int, float)) and value > 0 else None
 

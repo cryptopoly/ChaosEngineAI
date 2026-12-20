@@ -35,7 +35,9 @@ MUSIC_DATA_DIR = Path(os.environ.get("CHAOSENGINE_MUSIC_DATA") or Path.home() / 
 ACE_REPO = "https://github.com/ace-step/ACE-Step-1.5"
 ACE_REF = "2e59c9d00d62c86ddb3d3b779203a20663f001f7"
 ENGINE_VERSION = ACE_REF[:7]
-ACE_ARCHIVE = f"{ACE_REPO}/archive/{ACE_REF}.zip"
+# pip checks the archive against this digest (``#sha256=``); recompute it with the commit on a bump (FU-531).
+ACE_ARCHIVE_SHA256 = "db384fc2f01dd2a4b25079198217b8075a86036d7113bc1ea15f8000c1dc778d"
+ACE_ARCHIVE = f"{ACE_REPO}/archive/{ACE_REF}.zip#sha256={ACE_ARCHIVE_SHA256}"
 REQUIREMENTS = Path(__file__).with_name("music_requirements.txt")
 # The uv.lock pins ``+cu128`` local versions for Windows and Linux x86_64; they live on this index only.
 CUDA_TORCH_INDEX = "https://download.pytorch.org/whl/cu128"
@@ -246,8 +248,14 @@ def copy_plan(pending: list[tuple[Path, Path]]) -> dict[str, Any]:
         "target": str(checkpoints_dir()),
         "sourceDrive": _drive(pending[0][0]) if pending else "",
         "targetDrive": _drive(checkpoints_dir()),
+        "developerModeHelps": _developer_mode_helps(),
     }
 
+
+def _developer_mode_helps() -> bool:
+    """B0494: only Windows asks for Developer Mode before a symlink; elsewhere both links fail only on a file system
+    without them (exFAT, FAT32) or across file systems."""
+    return sys.platform == "win32"
 
 def _copy_notice_path() -> Path:
     return checkpoints_dir() / ".copy-notice.json"
@@ -260,15 +268,18 @@ def _drive(path: Path) -> str:
 def _copy_notice_message(pending: list[tuple[Path, Path]]) -> str:
     total_gb = sum(real.stat().st_size for real, _ in pending) / 1024 ** 3
     cache_drive, music_drive = _drive(pending[0][0]), _drive(checkpoints_dir())
-    why = "Symbolic links need Developer Mode on Windows (Settings > System > For developers)"
+    windows = _developer_mode_helps()
+    why = ("Symbolic links need Developer Mode on Windows (Settings > System > For developers)" if windows
+           else "This file system does not allow links (an exFAT or FAT32 drive, for example)")
     if cache_drive and music_drive and cache_drive.lower() != music_drive.lower():
         why += (f", and a hard link only works on one drive: the model cache is on {cache_drive}, "
                 f"the music folder on {music_drive}")
+    way = ("Turn on Developer Mode, or keep the model cache on the same drive as the app's data" if windows
+           else "Keep the model cache on the same drive as the app's data, on a file system that allows links")
     return (
         f"Setting up the music model needs {len(pending)} weight file(s) copied into {checkpoints_dir()} "
-        f"({total_gb:.1f} GB more disk), because this PC did not allow a link to the downloaded files. {why}. "
-        "Turn on Developer Mode, or keep the model cache on the same drive as the app's data, to avoid the copy; "
-        "or copy them now."
+        f"({total_gb:.1f} GB more disk), because this {'PC' if windows else 'computer'} did not allow a link to "
+        f"the downloaded files. {why}. {way}, to avoid the copy; or copy them now."
     )
 
 

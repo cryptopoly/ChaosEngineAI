@@ -35,6 +35,7 @@ from typing import Any
 
 from backend_service.inference._constants import (
     DEFAULT_LLAMA_TIMEOUT_SECONDS,
+    STREAM_READ_TIMEOUT_SECONDS,
     WORKSPACE_ROOT,
 )
 from backend_service.inference._utils import (
@@ -437,7 +438,7 @@ class MtplxEngine(BaseInferenceEngine):
         headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
         try:
-            resp = urllib.request.urlopen(request, timeout=DEFAULT_LLAMA_TIMEOUT_SECONDS)
+            resp = urllib.request.urlopen(request, timeout=STREAM_READ_TIMEOUT_SECONDS)
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")
             raise RuntimeError(detail or str(exc)) from exc

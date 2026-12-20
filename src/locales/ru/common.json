@@ -1196,7 +1196,10 @@
     "launchReset": "Сбросить настройки запуска к значениям приложения по умолчанию",
     "cancelButton": "Отмена",
     "busyConfirm": "Всё равно загрузить",
-    "previewNeedsModel": "Выберите модель, чтобы увидеть ожидаемую скорость, расход памяти и пригодность."
+    "previewNeedsModel": "Выберите модель, чтобы увидеть ожидаемую скорость, расход памяти и пригодность.",
+    "tensorfoldNotOffered": null,
+    "tensorfoldServes": null,
+    "tensorfoldServesNone": null
   },
   "modelPicker": {
     "weightFileTitle": "Выбрать файл весов: {name}",
@@ -1606,7 +1609,8 @@
     "inSystemRam": "Ещё {value} ГБ остаётся в оперативной памяти.",
     "reclaim": "Свободное место включает {value} ГБ, которые освободит загруженная чат-модель при загрузке этой.",
     "embeddingsInRam": "{value} ГБ эмбеддингов остаются в системной RAM (llama.cpp всегда держит их на CPU).",
-    "expertsInRam": "{value} ГБ экспертов ждут в системной RAM."
+    "expertsInRam": "{value} ГБ экспертов ждут в системной RAM.",
+    "weightsWithRuntime": null
   },
   "updater": {
     "noUpdatesMessage": "У вас последняя версия ChaosEngineAI.",

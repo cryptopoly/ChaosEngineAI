@@ -146,7 +146,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     setGuide(payload.guide ?? null);
     // The running batch, else the next in turn, else one paused (by Pause or a restart) that can still carry on:
     // the bar shows it. A second run waits behind the first, so the newest is not always the one running.
-    setBatch((current) => followedBatch(payload.project.batches, current));
+    setBatch((current) => followedBatch(payload.project.batches, current, payload.project.shots));
   }, []);
 
   const reload = useCallback(async () => {

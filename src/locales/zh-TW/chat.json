@@ -528,7 +528,8 @@
       "shotClip": "片段:{time}",
       "unknownTime": "時間未知",
       "moreShots": "另外 {count} 個鏡頭",
-      "total": "總計"
+      "total": "總計",
+      "length": null
     },
     "job": {
       "declined": "已拒絕。未產生任何內容。",
@@ -627,5 +628,19 @@
       "asked_owner": "它有一個問題要問您。",
       "needs_owner": "有些事只有您能變更（{detail}）。"
     }
+  },
+  "launchSummary": {
+    "nativeF16": null,
+    "strategyBits": null,
+    "bits": null,
+    "ctx": null,
+    "max": null,
+    "temp": null,
+    "fusedAttention": null,
+    "speculative": null,
+    "speculativeLower": null,
+    "ddtree": null,
+    "vision": null,
+    "seed": null
   }
 }

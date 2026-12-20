@@ -174,6 +174,12 @@ def model_memory_gb(variant: dict[str, Any], *, apple_silicon: bool | None = Non
         return float(value) if isinstance(value, (int, float)) and value > 0 else None
 
     if apple_silicon:
+        if number("warmFootprintMpsGb"):
+            from backend_service.image_runtime.mflux_engine import warm_footprint_gb
+
+            warm = warm_footprint_gb(variant)  # B1468: the warm worker holds more than a one-off process
+            if warm:
+                return warm
         return number("runtimeFootprintMpsGb") or number("runtimeFootprintGb") or number("sizeGb")
     # A row whose files on disk are larger than what loads (Wan 2.2 TI2V-5B stores its transformer in fp32 and loads
     # it as bf16: 34 GB on disk, ~22 GB in memory) says so; the disk size would refuse a 64 GB PC with 30 GB free.

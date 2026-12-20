@@ -727,6 +727,34 @@ def phase_0(cap: Capability) -> PhaseResult:
 
 
 # ---------------------------------------------------------------------------
+def _spec_draft_problem(ref: str, gguf_path: str, detail: dict[str, Any]) -> str | None:
+    """B0441: the drafter and draft length a GGUF load reports (``specDraft``) against the files on disk. A block
+    drafter (DFlash / DSpark) beside the model must be the one used, with a draft length of 15; the MTP head drafts
+    2 tokens on the repos that pin it (``get_mtp_draft_n``), else 2. None when they agree."""
+    from backend_service.helpers.text_gguf import (  # noqa: PLC0415
+        BLOCK_DRAFT_TYPES, model_gguf_in, resolve_pinned_drafter, resolve_spec_sidecar,
+    )
+    from backend_service.inference._mtp import get_mtp_draft_n  # noqa: PLC0415
+
+    spec = detail.get("specDraft")
+    if not isinstance(spec, dict):
+        return f"the load reports no specDraft (drafter and draft length): {spec!r}"
+    model = Path(gguf_path)
+    if model.is_dir():
+        model = model_gguf_in(model) or model
+    sidecar = resolve_pinned_drafter(ref, str(model)) or resolve_spec_sidecar(str(model))
+    if sidecar is not None and sidecar[0] in BLOCK_DRAFT_TYPES:
+        if spec.get("drafter") != Path(sidecar[1]).name or spec.get("draftN") != 15:
+            return f"expected block drafter {Path(sidecar[1]).name} with 15 drafted, got {spec}"
+    elif spec.get("type") == "draft-mtp":
+        expected = get_mtp_draft_n(ref) or 2
+        if spec.get("draftN") != expected:
+            return f"expected an MTP draft length of {expected}, got {spec}"
+        if sidecar is not None and spec.get("drafter") not in (None, Path(sidecar[1]).name):
+            return f"expected drafter {Path(sidecar[1]).name}, got {spec}"
+    return None
+
+
 # Phase 1 — Chat: MLX + GGUF + cache strategies + DFlash + MTPLX
 # ---------------------------------------------------------------------------
 
@@ -806,6 +834,8 @@ def _load_unload_prompt(ref: str, *, path: str | None = None, backend: str = "au
         "speculativeDecoding": bool(loaded.get("speculativeDecoding")),
         "treeBudget": loaded.get("treeBudget") or 0,
         "dflashDraftModel": loaded.get("dflashDraftModel"),
+        # llama.cpp: drafter type, draft length and sidecar file the server started with (B0441).
+        "specDraft": loaded.get("specDraft"),
         "visionEnabled": bool(loaded.get("visionEnabled")),
         "visionAvailable": bool(loaded.get("visionAvailable")),
         "cacheBits": loaded.get("cacheBits"),
@@ -1375,7 +1405,8 @@ def phase_1(cap: Capability) -> PhaseResult:
         low = note.lower()
         if "mtp" not in low or "active" not in low:
             return "fail", f"MTP-GGUF + spec loaded but note doesn't report MTP active: {note[:160]}", detail
-        return "pass", "", detail
+        problem = _spec_draft_problem(ref, gguf_path, detail)
+        return ("fail", problem, detail) if problem else ("pass", "", detail)
 
     # 1e3. llama.cpp speculative lane for a plain GGUF (FU-089). Net-new
     # check: with --spec on a non-MTP GGUF the engine must pick a drafter
@@ -1404,7 +1435,8 @@ def phase_1(cap: Capability) -> PhaseResult:
         low = (detail.get("runtimeNote") or "").lower()
         if "speculative decoding active" not in low:
             return "fail", f"spec requested but note reports no active lane: {low[:160]}", detail
-        return "pass", "", detail
+        problem = _spec_draft_problem(ref, gguf_path, detail)
+        return ("fail", problem, detail) if problem else ("pass", "", detail)
 
     # 1e4. Nemotron 3.5 Bolt with NVIDIA's DFlash drafter. The drafter lives in a
     # repo of its own (no ``dflash-`` file beside the model), so the engine pairs
@@ -2047,6 +2079,22 @@ def phase_4(cap: Capability) -> PhaseResult:
                 return "fail", f"{variant_id} missing or not routed to mflux", {}
         return "pass", "", {}
 
+    # B0096: the diffusers Qwen-Image-2.1 row (QwenImage21Pipeline) is listed off Apple Silicon, with no time
+    # estimate until it is run; the render itself is the generate check once the 33 GB snapshot is installed.
+    def _qwen21_diffusers_row():
+        import platform
+
+        if sys.platform == "darwin" and platform.machine() == "arm64":
+            return "skip", "the diffusers Qwen-Image-2.1 row is NVIDIA only; the Mac has the mflux rows", {}
+        rc, payload, err = _cli_json("image-catalog", timeout=15.0)
+        if rc != 0 or not isinstance(payload, dict):
+            return "fail", f"catalog fetch failed: {err[:160]}", {}
+        row = next((v for f in payload.get("families") or [] for v in f.get("variants") or []
+                    if v.get("id") == "Qwen/Qwen-Image-2.1"), None)
+        if row is None or row.get("engine") or "QwenImage21Pipeline" not in str(row.get("runtime")):
+            return "fail", f"Qwen-Image-2.1 diffusers row missing or mis-routed: {row and row.get('runtime')}", {}
+        return "pass", "", {"fit": (row.get("fit") or {}).get("status"), "installed": row.get("availableLocally")}
+
     # FU-096 (e): the FLUX.1 sd.cpp variants point at sd.cpp's own GGUF repos
     # (the city96 Q4_K_M names they used to carry do not exist on the Hub) and
     # download the GGUF only.
@@ -2082,6 +2130,24 @@ def phase_4(cap: Capability) -> PhaseResult:
         if rc != 0:
             return "fail", "image-runtime failed", {}
         return "pass", "", {"keys": sorted((payload or {}).keys())[:8] if isinstance(payload, dict) else None}
+
+    # B0436: the sd binary's back end as the route reports it (read from the binary): mps on a Mac, cuda for a CUDA
+    # build (with the card's name), cpu for a CPU-only build.
+    def _sdcpp_device():
+        code, body = _voice_http("GET", "/api/video/sdcpp-runtime", timeout=20.0)
+        if code != 200:
+            return "fail", f"sdcpp-runtime HTTP {code}", {}
+        runtime = json.loads(body.decode("utf-8")).get("runtime") or {}
+        device = runtime.get("device")
+        if not runtime.get("realGenerationAvailable"):
+            return "skip", "the sd binary is not staged here", {}
+        if sys.platform == "darwin":
+            ok = device == "mps"
+        else:
+            ok = device == "cpu" or (device == "cuda" and bool(runtime.get("deviceName")))
+        if not ok:
+            return "fail", f"unexpected sd device {device!r} (name {runtime.get('deviceName')!r})", {}
+        return "pass", "", {"device": device, "deviceName": runtime.get("deviceName")}
 
     def _generate():
         rc, lib, _ = _cli_json("image-library", timeout=15.0)
@@ -2257,7 +2323,10 @@ def phase_4(cap: Capability) -> PhaseResult:
         ("MiniMax-H3-Image released: live licence link, territory and authorisation statements with the AUP, attribution, hosted-service notice (D0099)", lambda: _rtx4090.h3_notice_terms(sys.modules[__name__], "minimax-h3-image")),
         ("CUDA estimates judge the card's own memory (FU-164)", _cuda_estimates),
         ("FLUX.1 sd.cpp variants pin real GGUF files (FU-096)", _flux_sdcpp_catalog),
-        ("library", _library), ("runtime", _runtime), ("generate", _generate),
+        ("Qwen-Image-2.1 diffusers row (B0096; NVIDIA, not yet rendered)", _qwen21_diffusers_row),
+        ("library", _library), ("runtime", _runtime),
+        ("sd.cpp device label read from the binary (B0436)", _sdcpp_device),
+        ("generate", _generate),
         ("memory returns after unload; a second generation is not refused", _memory_returns_after_unload),
         ("generate via mflux (FU-096)", _generate_mflux),
         ("generate via sd.cpp FLUX.1 (FU-096)", _generate_flux_sdcpp),

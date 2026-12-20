@@ -44,11 +44,11 @@ export function VideoToolsRowView({ status, busy, percent, error, onInstall, onD
         {error ? <p className="error-text">{t("videoTools.failed", { defaultValue: "Video tools did not install: {error}", error })}</p> : null}
         {pin ? (
           <p className="muted-text">
-            <a href={pin.licenceUrl} target="_blank" rel="noreferrer">
+            <a className="video-tools-row__link" href={pin.licenceUrl} target="_blank" rel="noreferrer">
               {t("videoTools.row.licence", { defaultValue: "Licence" })}
             </a>
             {" / "}
-            <a href={pin.sourceUrl} target="_blank" rel="noreferrer">
+            <a className="video-tools-row__link" href={pin.sourceUrl} target="_blank" rel="noreferrer">
               {t("videoTools.row.source.link", { defaultValue: "Source" })}
             </a>
           </p>

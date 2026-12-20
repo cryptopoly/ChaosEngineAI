@@ -23,6 +23,7 @@ export type VideoStudioRun = ReturnType<typeof useVideoStudioRun>;
 export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudioModel) {
   const {
     residentChatModelGb,
+    residentChatModelCount,
     selectedVideoVariant,
     videoBusy,
     videoBusyLabel,
@@ -122,11 +123,13 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
         repo: selectedVideoVariant?.repo,
         useNf4: videoUseNf4 && !selectedVideoVariant?.ggufFile,
         otherResidentGb: residentChatModelGb,
+        otherResidentCount: residentChatModelCount,
         skipAttentionEstimate: fixedSampler,
       }),
     [
       fixedSampler,
       residentChatModelGb,
+      residentChatModelCount,
       selectedVideoRuntimeStatus.device,
       selectedVideoRuntimeStatus.expectedDevice,
       selectedVideoRuntimeStatus.deviceMemoryGb,

@@ -7,6 +7,7 @@ working venv, cancel and error paths are checked without pip or the network.
 from __future__ import annotations
 
 import json
+import sys
 import tempfile
 import time
 import unittest
@@ -229,7 +230,7 @@ class MirrorTests(_EnvBox):
             message = str(notice.exception)
             self.assertIn("1 weight file(s)", message)
             self.assertIn("0.0 GB", message)  # the 16 MB test file
-            self.assertIn("Developer Mode", message)
+            self.assertEqual("Developer Mode" in message, sys.platform == "win32")
             self.assertIn("copy them now", message)
             self.assertEqual(notice.exception.fields["fileCount"], 1)
             self.assertTrue(notice.exception.fields["needsCopy"])
@@ -247,6 +248,22 @@ class MirrorTests(_EnvBox):
             source = self._snapshot("rev-d", b"d")
             message = music_env._copy_notice_message([(source / "model.safetensors", Path("x"))])
         self.assertIn("the model cache is on E:, the music folder on C:", message)
+
+    def test_developer_mode_is_advised_on_windows_only(self) -> None:
+        """B0494: off Windows both links fail only on a file system without them, where Developer Mode is no help."""
+        source = self._snapshot("rev-f", b"f")
+        pending = [(source / "model.safetensors", Path("x"))]
+        with mock.patch.object(music_env.sys, "platform", "win32"):
+            windows = music_env._copy_notice_message(pending)
+            self.assertTrue(music_env.copy_plan(pending)["developerModeHelps"])
+        with mock.patch.object(music_env.sys, "platform", "darwin"):
+            mac = music_env._copy_notice_message(pending)
+            self.assertFalse(music_env.copy_plan(pending)["developerModeHelps"])
+        self.assertIn("Developer Mode", windows)
+        self.assertIn("this PC", windows)
+        self.assertNotIn("Developer Mode", mac)
+        self.assertIn("This file system does not allow links", mac)
+        self.assertIn("this computer", mac)
 
     def test_links_still_need_no_notice(self) -> None:
         source = self._snapshot("rev-e", b"e")
@@ -295,6 +312,9 @@ class InstallJobTests(_EnvBox):
         self.assertTrue(any("-r " + str(music_env.REQUIREMENTS) in c for c in joined))
         self.assertTrue(any("--no-deps --force-reinstall " + music_env.ACE_ARCHIVE in c for c in joined))
         self.assertIn(music_env.ACE_REF, music_env.ACE_ARCHIVE)
+        # FU-531: pip checks the archive against its pinned digest.
+        self.assertTrue(music_env.ACE_ARCHIVE.endswith(f".zip#sha256={music_env.ACE_ARCHIVE_SHA256}"))
+        self.assertRegex(music_env.ACE_ARCHIVE_SHA256, r"^[0-9a-f]{64}$")
         self.assertTrue(music_env.is_installed())
         for folder in ("checkpoints", "library", "tmp"):
             self.assertTrue((self.data / folder).is_dir())

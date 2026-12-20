@@ -41,6 +41,13 @@ describe("copy now panel states", () => {
     expect(markup).not.toContain("<progress");
   });
 
+  it("names Developer Mode only where it helps (B0494)", () => {
+    const mac = html({ info: { ...INFO, developerModeHelps: false } });
+    expect(mac).not.toContain("Developer Mode");
+    expect(mac).toContain("This file system does not allow links");
+    expect(html({ info: { ...INFO, developerModeHelps: true } })).toContain("Developer Mode");
+  });
+
   it("shows a progress bar with bytes, file and a cancel button while copying", () => {
     const markup = html({
       started: true,

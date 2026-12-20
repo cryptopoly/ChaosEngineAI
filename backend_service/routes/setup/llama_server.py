@@ -24,6 +24,8 @@ from typing import Any
 
 from fastapi import APIRouter
 
+from backend_service.helpers.llama_cuda import LLAMA_CPP_TAG
+
 router = APIRouter()
 
 
@@ -157,6 +159,10 @@ def llama_server_status() -> dict[str, Any]:
 
     version_line, build = _version_string(binary)
     supports_mtp = _supports_draft_mtp(binary)
+    pinned_build = int(LLAMA_CPP_TAG.lstrip("b"))
+    # Older than the tag the app is tested with: newer model families fail to load on it (Qwen 4 on b13044
+    # stopped at "unknown pre-tokenizer", B1424).
+    outdated = build is not None and int(build) < pinned_build
     message: str | None = None
     if not supports_mtp:
         message = (
@@ -164,12 +170,19 @@ def llama_server_status() -> dict[str, Any]:
             "PR #22673 (merged 2026-05-16). Upgrade to enable GGUF MTP speculative "
             "decoding for the MTP-bearing Qwen3.6 GGUFs."
         )
+    elif outdated:
+        message = (
+            f"Installed llama-server is build {build}, older than llama.cpp {LLAMA_CPP_TAG}, which "
+            "ChaosEngineAI is tested with. Newer models may not load on it; update it."
+        )
 
     return {
         "installed": True,
         "path": str(binary),
         "version": version_line,
         "build": build,
+        "pinnedBuild": pinned_build,
+        "outdated": outdated,
         "supportsDraftMtp": supports_mtp,
         "upgrade": _upgrade_command(),
         "message": message,

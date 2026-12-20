@@ -7,6 +7,8 @@ import { useSyncExternalStore } from "react";
 export interface FilmReturn {
   tab: string;
   film: string;
+  /** The model the film asked that page for (Music Models puts the film's music pick first, B1549). */
+  pick?: string;
 }
 
 let opened: FilmReturn | null = null;

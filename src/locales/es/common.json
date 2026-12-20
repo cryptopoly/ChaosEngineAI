@@ -1196,7 +1196,10 @@
     "launchReset": "Restablecer los ajustes de inicio a los valores por defecto de la app",
     "cancelButton": "Cancelar",
     "busyConfirm": "Cargar de todos modos",
-    "previewNeedsModel": "Elige un modelo para ver su velocidad prevista, su memoria y si cabe."
+    "previewNeedsModel": "Elige un modelo para ver su velocidad prevista, su memoria y si cabe.",
+    "tensorfoldNotOffered": null,
+    "tensorfoldServes": null,
+    "tensorfoldServesNone": null
   },
   "modelPicker": {
     "weightFileTitle": "Seleccionar archivo de pesos: {name}",
@@ -1606,7 +1609,8 @@
     "inSystemRam": "Otros {value} GB se quedan en la RAM del sistema.",
     "reclaim": "Libre incluye los {value} GB que libera el modelo de chat cargado al cargar este.",
     "embeddingsInRam": "{value} GB de embeddings se quedan en la RAM del sistema (llama.cpp siempre los mantiene en la CPU).",
-    "expertsInRam": "{value} GB de expertos esperan en la RAM del sistema."
+    "expertsInRam": "{value} GB de expertos esperan en la RAM del sistema.",
+    "weightsWithRuntime": null
   },
   "updater": {
     "noUpdatesMessage": "Tienes la última versión de ChaosEngineAI.",

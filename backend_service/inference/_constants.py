@@ -15,6 +15,10 @@ DEFAULT_MLX_TIMEOUT_SECONDS = 120.0
 # especially on a first-time pull from Hugging Face. Allow a generous ceiling.
 MLX_LOAD_TIMEOUT_SECONDS = 1800.0
 DEFAULT_LLAMA_TIMEOUT_SECONDS = 120.0
+# How long a streaming reply may go without a byte from a local server (prompt processing included): the
+# timeout applies to each socket read, and the first token only comes once the whole prompt is read, which
+# takes minutes for a long prompt on a slow card, so 120 s cut such streams off.
+STREAM_READ_TIMEOUT_SECONDS = 1800.0
 # Native-backend capabilities (mlx/llama-server/vLLM/accelerator presence)
 # only change when the user installs something — and every install path
 # (pip / system pkg / cuda-torch / convert / the /api/setup/refresh-

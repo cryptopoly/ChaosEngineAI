@@ -413,6 +413,8 @@ def cmd_load(args: argparse.Namespace) -> int:
         "visionEnabled": loaded.get("visionEnabled"),
         # A projector is beside the GGUF (the Vision launch setting would load it).
         "visionAvailable": loaded.get("visionAvailable"),
+        # llama.cpp: drafter type, draft length and sidecar file (B0441).
+        "specDraft": loaded.get("specDraft"),
     })
     return 0
 

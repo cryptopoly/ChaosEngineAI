@@ -224,7 +224,10 @@ class VllmWslEngineCommandTests(unittest.TestCase):
         self.assertIn("--port 8000", inner)
         self.assertIn("--max-model-len 8192", inner)
         self.assertIn("--host 127.0.0.1", inner)
-        self.assertIn("--trust-remote-code", inner)
+        # FU-532: the repo's own Python runs only for a catalog row marked ``trustRemoteCode``.
+        self.assertNotIn("--trust-remote-code", inner)
+        trusted = engine._build_wsl_command(model_arg="org/m", port=8000, max_model_len=8192, trust_remote_code=True)[4]
+        self.assertIn("--trust-remote-code --enforce-eager", trusted)
         # vLLM 0.21+ flashinfer JIT bypasses + eager mode (avoid CUDA
         # graph JIT). See engine source for the rationale.
         self.assertIn("VLLM_USE_FLASHINFER_SAMPLER=0", inner)
@@ -538,6 +541,20 @@ def _loaded_engine():
 
 def _delta(text):
     return {"choices": [{"delta": {"content": text}}]}
+
+
+class WslRequestTests(unittest.TestCase):
+    def test_a_streamed_request_asks_for_usage_and_tools_go_without_a_parser(self):
+        # B1456: streamed replies showed 0 tok/s, and tools went out under "auto", which vLLM refuses without a parser.
+        engine = _loaded_engine()
+        request = {"messages": [], "max_tokens": 10, "temperature": 0.0, "thinking_mode": None, "samplers": None,
+                   "json_schema": None}
+        payload = engine._chat_payload(stream=True, tools=[{"type": "function"}], **request)
+        self.assertEqual(payload["stream_options"], {"include_usage": True})
+        self.assertEqual(payload["tool_choice"], "none")
+        plain = engine._chat_payload(stream=False, tools=None, **request)
+        self.assertNotIn("stream_options", plain)
+        self.assertNotIn("tool_choice", plain)
 
 
 class ReasoningSplitTests(unittest.TestCase):

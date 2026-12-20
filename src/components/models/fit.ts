@@ -30,7 +30,7 @@ export interface Fit {
   headroomPct: number | null;
   /** One line that explains the number ("Weights 15.9 GB + 2.5 GB cache"). */
   reason: string;
-  /** ``measured`` only when the number comes from a run on this machine. */
+  /** ``measured`` when the number comes from a real run on this kind of computer (the catalogue's figures). */
   basis: FitBasis;
   /** Set by an area's adapter when ``unknown`` means "gated, no access yet", not "cannot run here". */
   accessBlocked?: boolean;

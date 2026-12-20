@@ -1196,7 +1196,10 @@
     "launchReset": "将启动设置重置为应用默认值",
     "cancelButton": "取消",
     "busyConfirm": "仍然加载",
-    "previewNeedsModel": "选择一个模型，查看其预期速度、内存占用和适配情况。"
+    "previewNeedsModel": "选择一个模型，查看其预期速度、内存占用和适配情况。",
+    "tensorfoldNotOffered": null,
+    "tensorfoldServes": null,
+    "tensorfoldServesNone": null
   },
   "modelPicker": {
     "weightFileTitle": "选择权重文件：{name}",
@@ -1606,7 +1609,8 @@
     "inSystemRam": "另有 {value} GB 留在系统内存中。",
     "reclaim": "可用空间包含加载此模型时，已加载的聊天模型释放的 {value} GB。",
     "embeddingsInRam": "{value} GB 的嵌入数据保留在系统内存中（llama.cpp 始终把它们放在 CPU 上）。",
-    "expertsInRam": "{value} GB 的专家数据在系统内存中等待。"
+    "expertsInRam": "{value} GB 的专家数据在系统内存中等待。",
+    "weightsWithRuntime": null
   },
   "updater": {
     "noUpdatesMessage": "你使用的已是 ChaosEngineAI 的最新版本。",

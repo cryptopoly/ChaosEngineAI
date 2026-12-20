@@ -528,7 +528,8 @@
       "shotClip": "片段：{time}",
       "unknownTime": "时间未知",
       "moreShots": "另外 {count} 个",
-      "total": "总计"
+      "total": "总计",
+      "length": null
     },
     "job": {
       "declined": "已拒绝。未生成任何内容。",
@@ -627,5 +628,19 @@
       "asked_owner": "它有一个问题要问你。",
       "needs_owner": "有些事只有你能更改（{detail}）。"
     }
+  },
+  "launchSummary": {
+    "nativeF16": null,
+    "strategyBits": null,
+    "bits": null,
+    "ctx": null,
+    "max": null,
+    "temp": null,
+    "fusedAttention": null,
+    "speculative": null,
+    "speculativeLower": null,
+    "ddtree": null,
+    "vision": null,
+    "seed": null
   }
 }

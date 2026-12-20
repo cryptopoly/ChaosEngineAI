@@ -28,6 +28,8 @@ FINISHED = ("done", "failed", "cancelled", "interrupted")
 _TRACKERS = {"image": IMAGE_PROGRESS, "video": VIDEO_PROGRESS, "music": MUSIC_PROGRESS}
 # The token that is making the current tool call; set by the protocol layer, read by ``submit``.
 CURRENT_OWNER: contextvars.ContextVar[str] = contextvars.ContextVar("agent_job_owner", default="app")
+# The chat a Chat tool call comes from (its session id), set by ``tools.studio``; None for every other caller.
+CURRENT_THREAD: contextvars.ContextVar[str | None] = contextvars.ContextVar("agent_job_thread", default=None)
 # A runner returns (output, notes).
 Runner = Callable[[], tuple[dict[str, Any], list[str]]]
 
@@ -48,8 +50,10 @@ def jobs_dir() -> Path | None:
 class Job:
     def __init__(self, job_id: str, kind: str, label: str, ticket: Any, cancel: Callable[[], bool] | None = None,
                  owner: str = "app", estimate_seconds: float | None = None,
-                 progress_fn: Callable[[], dict[str, Any]] | None = None) -> None:
+                 progress_fn: Callable[[], dict[str, Any]] | None = None, thread: str | None = None) -> None:
         self.id = job_id
+        # The chat that started it (B1496): another chat's tools neither see nor cancel it. None: not from a chat.
+        self.thread = thread
         # A job that knows its own steps (a storyboard batch) reports them here; see ``progress``.
         self.progress_fn = progress_fn
         self.cancel_fn = cancel  # set for a job that queues its own work (a storyboard batch or render)
@@ -117,7 +121,7 @@ class Job:
     def record(self) -> dict[str, Any]:
         return {
             "id": self.id, "kind": self.kind, "label": self.label, "state": self.state, "owner": self.owner,
-            "output": self.output, "error": self.error, "notes": self.notes,
+            "thread": self.thread, "output": self.output, "error": self.error, "notes": self.notes,
             "createdAt": self.created_at, "finishedAt": self.finished_at,
         }
 
@@ -154,7 +158,8 @@ class JobStore:
                     if time.time() - stamp > KEEP_SECONDS:
                         path.unlink(missing_ok=True)
                         continue
-                    job = Job(str(rec["id"]), str(rec["kind"]), str(rec["label"]), None, owner=str(rec.get("owner") or "app"))
+                    job = Job(str(rec["id"]), str(rec["kind"]), str(rec["label"]), None, owner=str(rec.get("owner") or "app"),
+                              thread=rec.get("thread"))
                     job.state, job.output, job.error = str(rec["state"]), rec.get("output"), rec.get("error")
                     job.notes = list(rec.get("notes") or [])
                     job.created_at, job.finished_at = float(rec["createdAt"]), rec.get("finishedAt")
@@ -211,7 +216,8 @@ class JobStore:
         self.check_capacity(owner)
         ticket = HEAVY_JOBS.enqueue(kind, "agent", label) if cancel is None else None
         with self._lock:
-            job = Job(f"job-{next(self._ids)}", kind, label, ticket, cancel, owner, estimate_seconds, progress)
+            job = Job(f"job-{next(self._ids)}", kind, label, ticket, cancel, owner, estimate_seconds, progress,
+                      CURRENT_THREAD.get())
             self._jobs[job.id] = job
             finished = sorted((j for j in self._jobs.values() if j.done.is_set()), key=lambda j: j.created_at)
             stale = [j for j in finished if time.time() - (j.finished_at or j.created_at) > KEEP_SECONDS]

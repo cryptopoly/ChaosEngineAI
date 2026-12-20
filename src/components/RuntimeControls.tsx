@@ -18,6 +18,7 @@ import { CacheStrategyCards } from "./CacheStrategyCards";
 import { LaunchTuningSliders } from "./LaunchTuningSliders";
 import { LaunchMemorySwitches } from "./LaunchMemorySwitches";
 import { SpeculativeDecodingToggles } from "./SpeculativeDecodingToggles";
+import { useTurboUpdateCheck } from "./useTurboUpdateCheck";
 
 interface RuntimeControlsProps {
   settings: LaunchPreferences;
@@ -45,7 +46,7 @@ interface RuntimeControlsProps {
   visionProjector?: boolean;
   /** Whether llama-server-turbo is installed (for RotorQuant/TurboQuant GGUF support). */
   turboInstalled?: boolean;
-  /** Whether an update is available for llama-server-turbo. */
+  /** Whether an update is available for llama-server-turbo. Omitted: asked of the backend once (B1362). */
   turboUpdateAvailable?: boolean;
   /** MTPLX install state + model compatibility for the current selection. */
   mtplxInfo?: {
@@ -126,6 +127,10 @@ export function RuntimeControls({
   const clampedContext = Math.max(contextMin, Math.min(settings.contextTokens, effectiveMaxContext));
   const contextStep = effectiveMaxContext >= 131072 ? 2048 : effectiveMaxContext >= 16384 ? 1024 : 256;
   const isGgufBackend = selectedBackend ? (selectedBackend.includes("gguf") || selectedBackend.includes("llama")) : false;
+  const probedTurboUpdate = useTurboUpdateCheck(
+    turboUpdateAvailable === undefined && Boolean(turboInstalled) && isGgufBackend && Boolean(onInstallPackage),
+    installingPackage != null,
+  );
   const dflashInstalled = dflashInfo?.available ?? false;
   const dflashSupport = resolveDflashSupport({
     dflashInfo,
@@ -363,7 +368,7 @@ export function RuntimeControls({
         selectedBackend={selectedBackend}
         isGgufBackend={isGgufBackend}
         turboInstalled={turboInstalled}
-        turboUpdateAvailable={turboUpdateAvailable}
+        turboUpdateAvailable={turboUpdateAvailable ?? probedTurboUpdate}
         isStrategyRuntimeAvailable={isStrategyRuntimeAvailable}
         onSelect={selectStrategy}
         onInstallPackage={onInstallPackage}

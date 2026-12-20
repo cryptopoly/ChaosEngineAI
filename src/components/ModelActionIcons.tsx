@@ -275,15 +275,23 @@ export function StatusIcon({
   status,
   label,
   detail,
+  showLabel = false,
 }: {
   status: ModelStatusKind;
   label: string;
   detail?: string | null;
+  /** Print the label beside the icon (the Models pages' status column, B0476). */
+  showLabel?: boolean;
 }) {
   const title = detail ? `${label}: ${detail}` : label;
   return (
-    <span className={`status-icon-pill status-icon-pill--${status}`} title={title} aria-label={title}>
+    <span
+      className={`status-icon-pill status-icon-pill--${status}${showLabel ? " status-icon-pill--labelled" : ""}`}
+      title={title}
+      aria-label={title}
+    >
       <ModelActionIcon name={status} />
+      {showLabel ? <span className="status-icon-pill__label" aria-hidden="true">{label}</span> : null}
       <span className="sr-only">{title}</span>
     </span>
   );

@@ -99,8 +99,9 @@ def generate_lipsync_locked(request: Request, body: Any, variant: dict[str, Any]
         state.add_log("video", "error", f"Lip sync failed for {variant['name']}: {type(exc).__name__}: {exc}")
         raise HTTPException(status_code=500, detail=f"Lip sync failed for {variant['name']}: {exc}") from exc
     others = fields.pop("otherTakes", None) or []
-    for other in others:  # the takes the score did not keep stay one click away in the Video Gallery (D-110)
-        _save_video_artifact({**{k: v for k, v in fields.items() if k != "lipSyncTakes"}, **other})
+    saved = []  # the takes the score did not keep stay one click away in the Video Gallery (D-110)
+    for other in others:
+        saved.append(_save_video_artifact({**{k: v for k, v in fields.items() if k != "lipSyncTakes"}, **other}))
     artifact = _save_video_artifact(fields)
     if others:
         state.add_log("video", "info", f"Lip sync made {len(others) + 1} takes; kept {artifact.get('artifactId')} "
@@ -108,4 +109,5 @@ def generate_lipsync_locked(request: Request, body: Any, variant: dict[str, Any]
     state.add_log("video", "info", f"Lip-synced clip made with {variant['name']} in {artifact.get('durationSeconds')} s.")
     state.add_activity("Lip-sync clip generated", f"{variant['name']} · {artifact.get('numFrames')}f")
     runtime = {"activeEngine": "lipsync-" + engine, "loadedModelRepo": lipsync_runtime.loaded_repo()}
-    return {"artifact": artifact, "outputs": _load_video_outputs(), "runtime": runtime}
+    # B0606: a Studio project adds the others to the shot as takes it does not use.
+    return {"artifact": artifact, "outputs": _load_video_outputs(), "runtime": runtime, "otherArtifacts": saved}

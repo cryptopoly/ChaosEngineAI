@@ -713,7 +713,9 @@
       "checkedOk": "Installed, checked OK",
       "checkedOkAt": "Installed, checked OK ({time})",
       "troubleshoot": "Troubleshooting",
-      "reinstallSmall": "Reinstall"
+      "reinstallSmall": "Reinstall",
+      "progressStep": "{step} (step {index} of {total}) · {percent}%",
+      "progressLabel": "Voice setup progress"
     },
     "models": {
       "downloaded": "Downloaded",
@@ -891,6 +893,7 @@
       "kokoroMissing": "The Kokoro quick voices are not installed. Tick them under Voice setup > Choose parts (about 330 MB).",
       "openModels": "Open Voice Models",
       "macOnlyHidden": "{count} voices of the speech models for Apple Silicon Macs are not listed: they do not run on this PC.",
+      "openLanguage": "{language}: {count, plural, one {# voice} other {# voices}}",
       "designMacOnly": "Designing a voice runs on Apple Silicon Macs for now.",
       "backupNoteVoice": "If a chosen voice cannot speak (model not downloaded, or it fails to load), the backup voice {name} reads instead and Chat says so.",
       "backupNoteNone": "No backup voice is set: if a chosen voice cannot speak, read-aloud and calls show an error instead of switching voice.",
@@ -1082,7 +1085,8 @@
       "summaryPitch": "Pitch {n}",
       "summarySeed": "Seed {n}",
       "summaryRandomSeed": "Random seed",
-      "summaryGuidance": "Follow sample {n}"
+      "summaryGuidance": "Follow sample {n}",
+      "noVoiceYet": "No voice can speak yet: the quick voices were left out of Voice setup and no natural voice model is downloaded. Download a natural voice model, or tick Quick voices under Voice setup > Choose parts (about 330 MB)."
     },
     "stop": "Stop",
     "studio": {
@@ -1390,7 +1394,13 @@
       "studioSubtitle": "{lane}. Everything runs on this computer; nothing is sent online.",
       "allReady": "Voice setup: everything this computer can do is ready",
       "someMissing": "Voice setup: some tasks still need a download. Open to install them",
-      "readyChip": "Voice setup ready"
+      "readyChip": "Voice setup ready",
+      "partFor": {
+        "kokoro": "Fast voices for reading chat replies aloud and for calls. Speed is the only setting.",
+        "chinese": "Adds Mandarin Chinese to the quick voices.",
+        "speech-gpu": "Runs the natural voice models on the NVIDIA GPU: more lifelike speech, cloning a voice and describing a new one.",
+        "stt-gpu": "Runs the larger dictation models on the NVIDIA GPU, for more accurate speech to text."
+      }
     },
     "errorActions": {
       "install-voice-runtime": "Install the voice runtime",
@@ -1407,6 +1417,7 @@
     }
   },
   "residentChatModelNote": "A loaded chat model holds about {gb} GB of this memory; unloading it frees that.",
+  "residentChatModelsNote": "{count} loaded chat models hold about {gb} GB of this memory; unloading them frees that.",
   "mediaStudioBoosters": {
     "title": "Performance boosters",
     "forModel": "for {model}",
@@ -1808,6 +1819,7 @@
       "title": "The music model's files need to be copied",
       "why": "This PC did not allow a link from the downloaded model files to the music folder, so {count} files ({size} GB) have to be copied. It takes extra disk space and happens once.",
       "wayDeveloper": "Turn on Developer Mode (Windows Settings, System, For developers) so links are allowed.",
+      "wayFileSystem": "This file system does not allow links (an exFAT or FAT32 drive, for example), so keep the model cache on a drive that does.",
       "waySameDrive": "Or keep the model cache on the same drive as the app's data ({targetDrive}).",
       "button": "Copy now ({size} GB, about {minutes} min)",
       "resume": "Copy again ({size} GB, about {minutes} min)",
@@ -2682,7 +2694,8 @@
       "shape": "Shape",
       "shapeLine": "{shape} · {width} × {height} px, as set on Overview.",
       "changeShape": "Export in another shape",
-      "reframeWarn": "Another shape changes the whole film: the shots are reframed at export, not made again, so the edges of each picture are cut or padded."
+      "reframeWarn": "Another shape changes the whole film: the shots are reframed at export, not made again, so the edges of each picture are cut or padded.",
+      "changed": "The film changed since this export. Export again to include the changes."
     },
     "importAudio": "Import audio",
     "importAudioPath": "Path of the audio file",
@@ -2868,7 +2881,8 @@
       "downloading": "No music model is downloading.",
       "firstRun": "Pick a music model to start. {name} ({size}, {licence}) fits this machine.",
       "firstRunAction": "Download {name}",
-      "installed": "No music models installed yet. Pick one from the available models to download it."
+      "installed": "No music models installed yet. Pick one from the available models to download it.",
+      "filmPick": "{film} makes its music with {name} ({size}, {licence})."
     },
     "filter": {
       "commercialOnly": "Commercial use ok",
@@ -3038,7 +3052,7 @@
     "pastePath": "Paste a path instead",
     "pathLabel": "Picture path",
     "searchGallery": "Search the Image gallery",
-    "shotTake": "Shot {shot} · take {take}",
+    "shotPicture": "Shot {shot} · picture {picture}",
     "source": {
       "file": "Choose file",
       "gallery": "Image gallery",

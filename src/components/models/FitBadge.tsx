@@ -41,8 +41,8 @@ export function fitTooltip(fit: Fit, t: TFunction<"library">): string {
   if (fit.status !== "unknown") {
     parts.push(
       fit.basis === "measured"
-        ? t("models.fit.measuredNote", { defaultValue: "Measured on this machine." })
-        : t("models.fit.estimatedNote", { defaultValue: "Estimated from the model size; not measured on this machine." }),
+        ? t("models.fit.measuredNote", { defaultValue: "Measured in a real run on this kind of computer." })
+        : t("models.fit.estimatedNote", { defaultValue: "Estimated from the model size; not measured." }),
     );
   }
   return parts.join("\n");

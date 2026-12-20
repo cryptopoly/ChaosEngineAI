@@ -269,7 +269,9 @@
     "collapsedHint": "Standardmäßig eingeklappt. Nach einem Installationsversuch öffnen, um Fehler zu untersuchen.",
     "finishedAt": "Beendet {time}",
     "waitingForOutput": "(warte auf Ausgabe)",
-    "currentStep": "jetzt: {step}"
+    "currentStep": "jetzt: {step}",
+    "cancel": null,
+    "cancelling": null
   },
   "strategyCard": {
     "turboMissingTooltip": "Benötigt die Binärdatei llama-server-turbo, die nicht installiert ist.",
@@ -312,5 +314,8 @@
     "label": "Vision (Bildeingabe)",
     "aboutTitle": "Über Vision",
     "body": "Lädt den Vision-Projektor des Modells, damit es Bilder lesen kann, die du anhängst. Lass es bei reinen Textchats aus: Der Projektor belegt GPU-Speicher, daher läuft mehr von einem großen Modell auf der CPU, und die Antworten waren damit 10 bis 30 % langsamer."
+  },
+  "speculativeNote": {
+    "prose": null
   }
 }

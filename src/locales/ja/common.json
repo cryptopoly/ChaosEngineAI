@@ -1196,7 +1196,10 @@
     "launchReset": "起動設定をアプリの既定値に戻す",
     "cancelButton": "キャンセル",
     "busyConfirm": "そのまま読み込む",
-    "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。"
+    "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。",
+    "tensorfoldNotOffered": null,
+    "tensorfoldServes": null,
+    "tensorfoldServesNone": null
   },
   "modelPicker": {
     "weightFileTitle": "重みファイルを選択:{name}",
@@ -1606,7 +1609,8 @@
     "inSystemRam": "さらに {value} GB がシステム RAM に残ります。",
     "reclaim": "空き容量には、このモデルの読み込み時に解放される、読み込み済みチャットモデルの {value} GB が含まれます。",
     "embeddingsInRam": "{value} GB の埋め込みはシステム RAM に残ります(llama.cpp は常にこれを CPU に置きます)。",
-    "expertsInRam": "{value} GB のエキスパートがシステム RAM で待機しています。"
+    "expertsInRam": "{value} GB のエキスパートがシステム RAM で待機しています。",
+    "weightsWithRuntime": null
   },
   "updater": {
     "noUpdatesMessage": "ChaosEngineAI は最新バージョンです。",

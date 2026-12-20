@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import type { ChatSession, ModelCapabilities, ModelLoadingState, WarmModel } from "../../types";
 import { MidThreadSwapMenu } from "./MidThreadSwapMenu";
@@ -64,13 +65,17 @@ export interface ChatModelControlProps {
 /** The thread's launch summary ("native f16 · 8K ctx · DFlash"), or null when the thread has none. */
 export function threadRuntimeSummary(chat: ChatSession | undefined): string | null {
   if (!chat?.cacheStrategy) return null;
+  const t = (key: string, defaultValue: string, value?: string | number) =>
+    i18next.t(`chat:launchSummary.${key}`, { defaultValue, value });
   return [
     chat.cacheStrategy,
-    chat.cacheBits != null && chat.cacheBits > 0 ? ` ${chat.cacheBits}-bit` : " f16",
+    chat.cacheBits != null && chat.cacheBits > 0 ? ` ${t("bits", "{value}-bit", chat.cacheBits)}` : " f16",
     chat.contextTokens
-      ? ` · ${chat.contextTokens >= 1024 ? `${Math.round(chat.contextTokens / 1024)}K` : chat.contextTokens} ctx`
+      ? ` · ${t("ctx", "{value} ctx", chat.contextTokens >= 1024 ? `${Math.round(chat.contextTokens / 1024)}K` : chat.contextTokens)}`
       : "",
-    chat.speculativeDecoding ? (chat.treeBudget ? ` · DDTree(${chat.treeBudget})` : chat.dflashDraftModel ? " · DFlash" : " · speculative") : "",
+    chat.speculativeDecoding
+      ? (chat.treeBudget ? ` · DDTree(${chat.treeBudget})` : chat.dflashDraftModel ? " · DFlash" : ` · ${t("speculativeLower", "speculative")}`)
+      : "",
     chat.speculativeDecoding && chat.dflashDraftModel ? ` (${chat.dflashDraftModel.split("/").pop()})` : "",
   ].join("");
 }

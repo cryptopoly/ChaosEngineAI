@@ -1196,7 +1196,10 @@
     "launchReset": "시작 설정을 앱 기본값으로 재설정",
     "cancelButton": "취소",
     "busyConfirm": "그래도 불러오기",
-    "previewNeedsModel": "모델을 선택하면 예상 속도, 메모리, 적합 여부를 볼 수 있습니다."
+    "previewNeedsModel": "모델을 선택하면 예상 속도, 메모리, 적합 여부를 볼 수 있습니다.",
+    "tensorfoldNotOffered": null,
+    "tensorfoldServes": null,
+    "tensorfoldServesNone": null
   },
   "modelPicker": {
     "weightFileTitle": "가중치 파일 선택: {name}",
@@ -1606,7 +1609,8 @@
     "inSystemRam": "추가로 {value} GB는 시스템 RAM에 남습니다.",
     "reclaim": "여유 공간에는 이 모델을 불러올 때 현재 불러온 채팅 모델이 비우는 {value} GB가 포함됩니다.",
     "embeddingsInRam": "임베딩 {value} GB는 시스템 RAM에 남습니다(llama.cpp는 항상 CPU에 둡니다).",
-    "expertsInRam": "전문가 {value} GB가 시스템 RAM에서 대기합니다."
+    "expertsInRam": "전문가 {value} GB가 시스템 RAM에서 대기합니다.",
+    "weightsWithRuntime": null
   },
   "updater": {
     "noUpdatesMessage": "ChaosEngineAI가 최신 버전입니다.",

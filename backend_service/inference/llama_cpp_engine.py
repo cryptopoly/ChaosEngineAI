@@ -48,6 +48,7 @@ from typing import Any
 
 from backend_service.inference._constants import (
     DEFAULT_LLAMA_TIMEOUT_SECONDS,
+    STREAM_READ_TIMEOUT_SECONDS,
     WORKSPACE_ROOT,
 )
 from backend_service.inference._tensorfold_wire import _TOOL_CALL_BLOCK, _structured_calls
@@ -70,6 +71,7 @@ from backend_service.inference.base import (
     StreamChunk,
 )
 from backend_service.helpers.gpu import nvidia_shared_memory
+from backend_service.helpers.llama_cuda import LLAMA_CPP_TAG
 from cache_compression.native import native_llama_cache_type
 from backend_service.helpers.request_guards import friendly_llama_error, llama_error
 from backend_service.helpers.text_gguf import shared_table_for
@@ -80,7 +82,7 @@ from backend_service.reasoning_split import (
 
 
 # How long a streaming reply may go without a byte from llama-server (prompt processing included).
-_STREAM_READ_TIMEOUT_SECONDS = 1800.0
+_STREAM_READ_TIMEOUT_SECONDS = STREAM_READ_TIMEOUT_SECONDS
 _STREAM_TIMEOUT_MESSAGE = (
     "llama.cpp sent nothing for 30 minutes, so the reply was stopped. A very long prompt on a slow GPU or "
     "the CPU can take that long to read; try a shorter prompt or a smaller context."
@@ -223,6 +225,18 @@ def _friendly_llama_error(logs: str | None) -> str:
             f"llama.cpp does not recognise architecture '{arch}'. Your "
             f"llama.cpp build may be too old for this model. Update it "
             f"by installing a newer llama-server binary."
+        )
+    if "unknown pre-tokenizer" in lower:
+        # A model newer than the installed llama-server (Qwen 4 on a b13044 Homebrew build, B1424): say so
+        # plainly instead of the raw vocabulary log.
+        match = re.search(r"unknown pre-tokenizer type:\s*'([^']+)'", logs)
+        kind = f" ('{match.group(1)}')" if match else ""
+        build = re.search(r"\bbuild:\s*(\d+)", logs)
+        installed = f" The installed llama-server is build {build.group(1)}." if build else ""
+        return (
+            f"llama.cpp does not know this model's tokenizer{kind}: the llama-server in use is older than the "
+            f"model.{installed} ChaosEngineAI is tested with llama.cpp {LLAMA_CPP_TAG}. Update llama-server "
+            "(on a Mac: brew upgrade llama.cpp) and load the model again."
         )
     if "failed to allocate" in lower or "out of memory" in lower:
         return (
@@ -483,6 +497,24 @@ def _speculative_args(
 
     fallback = "No speculative-decoding mode available for this model; using standard decode."
     return [], f"{sidecar_note} {fallback}" if sidecar_note else fallback
+
+
+def _spec_draft_fields(command: list[str]) -> dict[str, Any] | None:
+    """What llama-server drafts with, read from its command line: type, draft length and drafter file (B0441)."""
+    def value(flag: str) -> str | None:
+        index = command.index(flag) if flag in command else -1
+        return str(command[index + 1]) if 0 <= index < len(command) - 1 else None
+
+    spec_type = value("--spec-type")
+    if spec_type is None:
+        return None
+    draft_n = value("--spec-draft-n-max")
+    drafter = value("--model-draft")
+    return {
+        "type": spec_type,
+        "draftN": int(draft_n) if draft_n and draft_n.isdigit() else None,
+        "drafter": Path(drafter).name if drafter else None,
+    }
 
 
 def _discrete_cuda_host() -> bool:
@@ -1170,6 +1202,7 @@ class LlamaCppEngine(BaseInferenceEngine):
             # Drafter sidecar, baked-in MTP or ngram-mod: whatever
             # _speculative_args emitted is what the server is running.
             speculativeDecoding="--spec-type" in command,
+            specDraft=_spec_draft_fields(command),
             moeCpuLayers=self.applied_moe_cpu_layers,
             requestedMoeCpuLayers=moe_cpu_layers,
         )

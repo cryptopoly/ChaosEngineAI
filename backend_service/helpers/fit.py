@@ -261,6 +261,16 @@ def _chat_fit_numbers(
     if explicit is not None:
         return explicit + cache, f"Model {explicit:.1f} GB (catalog estimate) + {cache:.1f} GB cache at {label} context"
     runtime = weights * CHAT_RUNTIME_SHARE
+    if str(variant.get("backend") or "") == "vllm":
+        # vLLM takes its whole memory pool when it starts, sized from the weights, not what the reply uses (B1414).
+        from backend_service.inference._vllm_server import reserved_bytes
+
+        pool = reserved_bytes(int(weights * 1024 ** 3), int(cache * 1024 ** 3)) / 1024 ** 3
+        if pool > weights + runtime + cache:
+            return pool, (
+                f"vLLM reserves {pool:.1f} GB when it starts: weights {weights:.1f} GB x 1.3 plus "
+                f"{pool - weights * 1.3:.1f} GB for its cache pool"
+            )
     return (
         weights + runtime + cache,
         f"Weights {weights:.1f} GB + {runtime:.1f} GB runtime + {cache:.1f} GB cache at {label} context",
@@ -394,6 +404,12 @@ def estimate_chat_tok_s(
 def _media_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[float, str, str] | None:
     """``(GB, reason, basis)`` for an image or video variant, or None without any size information."""
     variant_id = str(variant.get("id") or "")
+    if hardware.kind == "apple" and variant.get("warmFootprintMpsGb"):
+        from backend_service.image_runtime.mflux_engine import warm_footprint_gb
+
+        warm = warm_footprint_gb(variant)
+        if warm:
+            return warm, f"Peak memory {warm:.1f} GB (measured, with the model kept loaded between pictures)", "measured"
     for key in _MEDIA_FOOTPRINT_KEYS.get(hardware.kind, _MEDIA_FOOTPRINT_KEYS["cpu"]):
         value = _positive(variant.get(key))
         if value is None:
@@ -425,7 +441,10 @@ def _cuda_offload_need(variant: dict[str, Any], kind: str, need_gb: float) -> fl
     if engine not in {"", "diffusers"} or "diffusers" not in runtime or variant.get("ggufFile"):
         return None
     if kind == "image" and "flux" not in str(variant.get("repo") or "").lower():
-        return None
+        from backend_service.image_runtime.transformer_loaders import CUDA_OFFLOAD_REPOS
+
+        if str(variant.get("repo") or "") not in CUDA_OFFLOAD_REPOS:
+            return None
     return need_gb * CUDA_OFFLOAD_SHARE[kind] if kind in CUDA_OFFLOAD_SHARE else None
 
 

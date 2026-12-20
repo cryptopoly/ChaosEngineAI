@@ -74,6 +74,7 @@ export function ImageStudioView({ ctx }: { ctx: AppTabContext }) {
     <ImageStudioTab
       imageCatalog={imgState.imageCatalogWithLatest}
       residentChatModelGb={workspace.runtime.residentModelGb}
+      residentChatModelCount={workspace.runtime.residentModelCount}
       selectedImageModelId={imgState.selectedImageModelId}
       onSelectedImageModelIdChange={imgState.setSelectedImageModelId}
       selectedImageVariant={imgState.selectedImageVariant}

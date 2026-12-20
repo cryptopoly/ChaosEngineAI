@@ -528,7 +528,8 @@
       "shotClip": "clip : {time}",
       "unknownTime": "durée inconnue",
       "moreShots": "et {count} de plus",
-      "total": "Total"
+      "total": "Total",
+      "length": null
     },
     "job": {
       "declined": "Refusé. Rien n'a été généré.",
@@ -627,5 +628,19 @@
       "asked_owner": "il a une question pour vous.",
       "needs_owner": "il a besoin de quelque chose que vous seul pouvez changer ({detail})."
     }
+  },
+  "launchSummary": {
+    "nativeF16": null,
+    "strategyBits": null,
+    "bits": null,
+    "ctx": null,
+    "max": null,
+    "temp": null,
+    "fusedAttention": null,
+    "speculative": null,
+    "speculativeLower": null,
+    "ddtree": null,
+    "vision": null,
+    "seed": null
   }
 }

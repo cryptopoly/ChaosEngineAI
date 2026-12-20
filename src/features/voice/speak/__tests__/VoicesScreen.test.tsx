@@ -98,6 +98,18 @@ describe("VoicesScreen as the voice catalogue (D-73 S2, D0142)", () => {
     expect(row(html, "Xiaobei")).toBe("");
   });
 
+  it("opens only the UI language's quick voices; another language is one line until opened (B0326)", () => {
+    const british = (id: string, name: string, grade: string): VoiceEntry => ({ ...quick(id, name, grade), language: "en-GB", languageLabel: "British English" });
+    const cat = { ...catalog, voices: [...voices, british("bf_emma", "Emma", "B-"), british("bf_isabella", "Isabella", "C")] };
+    const html = render(runtime(), "qwen3:Ryan", cat);
+    expect(row(html, "Heart")).not.toBe("");
+    expect(row(html, "Emma")).toBe("");
+    expect(html).toMatch(/aria-expanded="false"[^>]*>British English: 2 voices</);
+    // A language holding a voice in use stays open.
+    const inUse = render(runtime(), "bf_emma", cat);
+    expect(row(inUse, "Emma")).not.toBe("");
+  });
+
   it("gives every row one Use in Speak button, and marks where a voice is in use (Backup, not Fallback)", () => {
     const html = render();
     for (const name of ["Heart", "Bella", "Ryan", "Ada"]) {

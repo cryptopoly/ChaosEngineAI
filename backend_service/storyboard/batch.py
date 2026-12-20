@@ -62,8 +62,18 @@ _SETTING_KEYS = ("model", "seed", "steps", "width", "height", "frames", "fps", "
                  "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock", "stillRefs")
 _STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs")  # what a clip-only take keeps of the still
 KEEP_BATCHES = 20
+_OPEN_STATES = ("queued", "running", "paused")  # a record still waiting, making or resumable: never pruned
 BATCHES: dict[str, "Batch"] = {}
 _BATCHES_LOCK = threading.Lock()
+
+
+def keep_records(records: list[BatchRecord]) -> list[BatchRecord]:
+    """The newest ``KEEP_BATCHES`` records, in order, plus every open one however old: a run waiting its turn or
+    paused keeps its record when many runs end at once (B1504). Only ended records are dropped."""
+    room = max(0, KEEP_BATCHES - sum(r.state in _OPEN_STATES for r in records))
+    ended = [r for r in records if r.state not in _OPEN_STATES]
+    drop = {id(r) for r in ended[:max(0, len(ended) - room)]}
+    return [r for r in records if id(r) not in drop]
 
 
 class BatchRefused(StoreError):
@@ -172,6 +182,26 @@ def put_media(folder: Path, shot: Shot, take: Take, kind: str, path: Path, info:
         speech = info.get("speech")
         take.speech = speech if isinstance(speech, ClipSpeech) else None  # the lines it says itself (D0260)
     take.settings = settings
+
+
+def other_takes(folder: Path, shot: Shot, made: Take, info: dict[str, Any]) -> None:
+    """B0606: the lip-sync takes the sync score did not keep (``otherClips``) join the shot as takes it does not use,
+    each with the kept take's picture, so the takes strip offers them one click away. Never past ``MAX_TAKES``; a
+    file that cannot be read is left in the Video Gallery only."""
+    settings = {k: v for k, v in (info.get("settings") or {}).items() if k not in ("clipSeconds", "clipClock")}
+    for other in info.get("otherClips") or []:
+        if len(shot.takes) >= MAX_TAKES:
+            return
+        take = Take(id=new_id("t"), createdAt=time.time(), origin="batch", renderPass=made.renderPass)
+        take.still, take.hashes = made.still, ({"still": made.hashes["still"]} if "still" in made.hashes else {})
+        take.settings = {k: v for k, v in made.settings.items() if k in _STILL_KEYS}
+        seed = other.get("seed")
+        try:
+            put_media(folder, shot, take, "clip", Path(str(other["path"])),
+                      {"settings": {**settings, "seed": seed, "clipSeed": seed}})
+        except Exception:  # noqa: BLE001 - a missing or unreadable file stays a gallery clip
+            continue
+        shot.takes.append(take)
 
 
 class Batch:
@@ -361,7 +391,7 @@ class Batch:
             record = BatchRecord(id=self.id, what=self.what, force=self.force, draft=draft,  # type: ignore[arg-type]
                                  state="queued" if batch_turn.busy(self.project_id) else "running",
                                  createdAt=time.time(), results=results)
-            p.batches = (p.batches + [record])[-KEEP_BATCHES:]
+            p.batches = keep_records(p.batches + [record])
 
         if self.what in _CLIP_WHATS:
             self._image_refusal(self.store.load(self.project_id))  # look the model up before taking the lock
@@ -628,6 +658,10 @@ class Batch:
             if self.last_frame is None:
                 raise StoreError("no last-frame extractor is set up")
             return self.last_frame(media.inside(folder, take.clip))
+        if not self.variation and shot.id in self._takes and shot.take(self._takes[shot.id]) is None:
+            # B1507: the picture this run made for the shot was discarded before its clip: never fall back to the
+            # older picture in use, which the owner did not ask a clip of.
+            raise StoreError("the picture this run made for the shot was discarded, so no clip was made from it")
         take = variations.start_take(self, shot) if self.variation else shot.take(self._takes.get(shot.id)) or shot.active()
         if take is not None and take.still:
             return media.inside(folder, take.still)
@@ -669,6 +703,8 @@ class Batch:
         if kind == "clip" and render_pass == "draft":
             take.renderPass = "draft"  # either half at the draft size makes the take a draft (as a variation's)
         put_media(folder, shot, take, kind, path, info)
+        if kind == "clip":
+            other_takes(folder, shot, take, info)
         result = self._result(p, shot_id, kind)
         if result is not None:
             result.state, result.takeId = "done", take.id

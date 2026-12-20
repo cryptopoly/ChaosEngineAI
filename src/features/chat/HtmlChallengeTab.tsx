@@ -1,4 +1,4 @@
-import { type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { apiFetch } from "../../api";
 import type { MtplxJobState } from "../../api";
@@ -35,25 +35,17 @@ import {
   emptySlotStates,
   emptyStreamAtBottom,
   htmlValidationForState,
-  htmlValidationLabels,
-  isCompareTarget,
-  isHtmlValidationStatus,
   isTextModelOption,
-  mergeMetrics,
   normalizeReasoningEffort,
   normalizeThinkingMode,
   randomChallengeSeed,
   settingsFromManifest,
-  stackedLayoutLabel,
-  validationMessage,
 } from "./htmlChallengeHelpers";
 import {
   type HtmlChallengeModelPayload,
   applySlotStreamEvent,
   buildRetryModelPayload,
   compactSettingsSummary,
-  isEditableKeyboardTarget,
-  isPreviewGameKey,
   isRepairableState,
   isRetryableState,
   modelKeyFromManifestSlot,
@@ -67,15 +59,15 @@ import {
   fetchChallengeFile,
   fetchChallengeList,
   patchSlotValidation,
-  readResponseDetail,
+  readChallengeStream,
 } from "./html_challenge/challengeApi";
-import { ChallengeHistoryCombobox } from "./html_challenge/ChallengeHistoryCombobox";
 import { ChallengeModelCard } from "./html_challenge/ChallengeModelCard";
 import { ChallengePickerModal } from "./html_challenge/ChallengePickerModal";
 import { ChallengePromptLibraryModal } from "./html_challenge/ChallengePromptLibraryModal";
 import { ChallengeSetupPanel } from "./html_challenge/ChallengeSetupPanel";
 import { ChallengeSlotPanel } from "./html_challenge/ChallengeSlotPanel";
-import { newStickyScroll, stickToBottom, updateStickyScroll, type StickyScroll } from "../../utils/stickyScroll";
+import { useChallengePreview } from "./html_challenge/useChallengePreview";
+import { usePreviewValidation } from "./html_challenge/usePreviewValidation";
 import "./htmlChallenge.css";
 import { appConfirmAction } from "../../utils/appConfirm";
 
@@ -144,7 +136,6 @@ export function HtmlChallengeTab({
   const [layoutMode, setLayoutMode] = useState<HtmlChallengeLayoutMode>("row");
   const [expandedHtmlSlot, setExpandedHtmlSlot] = useState<CompareTarget | null>(null);
   const [codeViewSlots, setCodeViewSlots] = useState<Record<CompareTarget, boolean>>(emptyCodeViews);
-  const [streamAtBottom, setStreamAtBottom] = useState<Record<CompareTarget, boolean>>(emptyStreamAtBottom);
   const [pickerTarget, setPickerTarget] = useState<CompareTarget | null>(null);
   // When true, confirming the picker re-runs the slot's challenge with the
   // newly chosen model so manifest filename + metadata stay consistent.
@@ -152,26 +143,6 @@ export function HtmlChallengeTab({
   const [pickerInitialKey, setPickerInitialKey] = useState("");
   const [pickerInitialSettings, setPickerInitialSettings] = useState<LaunchPreferences>(() => cloneLaunchSettings(launchSettings));
   const abortRef = useRef<AbortController | null>(null);
-  const streamSticky = useRef<Record<string, StickyScroll>>({});
-  const streamRefs = useRef<Record<CompareTarget, HTMLPreElement | null>>({
-    a: null,
-    b: null,
-    c: null,
-    d: null,
-  });
-  const frameRefs = useRef<Record<CompareTarget, HTMLIFrameElement | null>>({
-    a: null,
-    b: null,
-    c: null,
-    d: null,
-  });
-  const frameShellRefs = useRef<Record<CompareTarget, HTMLDivElement | null>>({
-    a: null,
-    b: null,
-    c: null,
-    d: null,
-  });
-  const activePreviewSlotRef = useRef<CompareTarget | null>(null);
 
   const textModelOptions = modelOptions.filter(isTextModelOption);
   const selectedBySlot = Object.fromEntries(
@@ -192,6 +163,10 @@ export function HtmlChallengeTab({
   const visibleSlots = expandedHtmlSlot
     ? slots.filter((slot) => slot.id === expandedHtmlSlot)
     : slots;
+  const {
+    streamAtBottom, setStreamAtBottom, previewBackgrounds, setPreviewBackgrounds, handleStreamScroll, scrollStreamToBottom,
+    attachStream, attachFrame, attachFrameShell, markPreviewActive, focusPreviewFrame, forwardPreviewKey,
+  } = useChallengePreview(slots, slotStates, expandedHtmlSlot);
 
   useEffect(() => {
     void refreshChallengeHistory();
@@ -200,112 +175,7 @@ export function HtmlChallengeTab({
     };
   }, []);
 
-  useEffect(() => {
-    function handlePreviewValidation(event: MessageEvent) {
-      const data = event.data as {
-        __htmlChallengePreviewValidation?: boolean;
-        slotId?: unknown;
-        status?: unknown;
-        message?: unknown;
-      } | null;
-      if (!data?.__htmlChallengePreviewValidation) return;
-      if (!isCompareTarget(data.slotId) || !isHtmlValidationStatus(data.status)) return;
-      const target = data.slotId;
-      const status = data.status;
-      if (status === "valid") return;
-      if (status !== "script-error" && status !== "blank-render") return;
-      const message = typeof data.message === "string" ? data.message.trim() : "";
-      const validation: HtmlValidation = {
-        status,
-        label: htmlValidationLabels[status],
-        issues: message ? [message] : [],
-        source: "runtime",
-        updatedAt: new Date().toISOString(),
-      };
-      let shouldPersist = false;
-      setSlotStates((current) => {
-        const previous = current[target];
-        const currentValidation = htmlValidationForState(previous);
-        if (currentValidation?.status === "no-html") return current;
-        if (status === "blank-render" && currentValidation?.status && currentValidation.status !== "valid") {
-          return current;
-        }
-        if (
-          currentValidation?.status === validation.status
-          && validationMessage(currentValidation) === validationMessage(validation)
-        ) {
-          return current;
-        }
-        shouldPersist = Boolean(manifest?.id);
-        return {
-          ...current,
-          [target]: {
-            ...previous,
-            validHtmlDocument: false,
-            htmlValidation: validation,
-          },
-        };
-      });
-      if (shouldPersist && manifest?.id) {
-        void persistSlotValidation(manifest.id, target, validation);
-      }
-    }
-
-    window.addEventListener("message", handlePreviewValidation);
-    return () => window.removeEventListener("message", handlePreviewValidation);
-  }, [manifest?.id]);
-
-  // Per-slot computed background colour reported by the iframe so the frame
-  // shell margin matches the page theme (no white margin on dark pages, no
-  // dark margin on light pages).
-  const [previewBackgrounds, setPreviewBackgrounds] = useState<Record<CompareTarget, string | null>>(
-    emptyPreviewBackgrounds,
-  );
-  useEffect(() => {
-    function handlePreviewBackground(event: MessageEvent) {
-      const data = event.data as {
-        __htmlChallengePreviewBackground?: boolean;
-        slotId?: unknown;
-        color?: unknown;
-      } | null;
-      if (!data?.__htmlChallengePreviewBackground) return;
-      if (!isCompareTarget(data.slotId) || typeof data.color !== "string") return;
-      const target = data.slotId;
-      const color = data.color;
-      setPreviewBackgrounds((current) => current[target] === color ? current : { ...current, [target]: color });
-    }
-    window.addEventListener("message", handlePreviewBackground);
-    return () => window.removeEventListener("message", handlePreviewBackground);
-  }, []);
-
-  useEffect(() => {
-    // Follow state lives in a ref (see utils/stickyScroll): content growth
-    // never ends the follow, only the user scrolling up does.
-    const handles = slots
-      .filter((slot) => streamSticky.current[slot.id]?.stuck ?? true)
-      .map((slot) => requestAnimationFrame(() => scrollStreamToBottom(slot.id)));
-    return () => handles.forEach((handle) => cancelAnimationFrame(handle));
-  }, [slots, slotStates, streamAtBottom]);
-
-  useEffect(() => {
-    function handleWindowPreviewKey(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (!isPreviewGameKey(event) || isEditableKeyboardTarget(event.target)) return;
-      const target = expandedHtmlSlot ?? activePreviewSlotRef.current;
-      if (!target) return;
-      const shell = frameShellRefs.current[target];
-      if (shell && event.target instanceof Node && shell.contains(event.target)) return;
-      event.preventDefault();
-      sendPreviewKey(target, event);
-    }
-
-    window.addEventListener("keydown", handleWindowPreviewKey);
-    window.addEventListener("keyup", handleWindowPreviewKey);
-    return () => {
-      window.removeEventListener("keydown", handleWindowPreviewKey);
-      window.removeEventListener("keyup", handleWindowPreviewKey);
-    };
-  }, [expandedHtmlSlot]);
+  usePreviewValidation(manifest?.id, setSlotStates, persistSlotValidation);
 
   function updateSlot(slotId: CompareTarget, patch: Partial<ChallengeSlot>) {
     setSlots((current) => current.map((slot) => slot.id === slotId ? { ...slot, ...patch } : slot));
@@ -326,105 +196,20 @@ export function HtmlChallengeTab({
     setSlots((current) => current.slice(0, -1));
   }
 
-  function handleStreamScroll(target: CompareTarget) {
-    const element = streamRefs.current[target];
-    if (!element) return;
-    const sticky = (streamSticky.current[target] ??= newStickyScroll());
-    const atBottom = updateStickyScroll(element, sticky);
-    setStreamAtBottom((current) => current[target] === atBottom ? current : { ...current, [target]: atBottom });
-  }
-
-  function scrollStreamToBottom(target: CompareTarget) {
-    const element = streamRefs.current[target];
-    if (!element) return;
-    stickToBottom(element, (streamSticky.current[target] ??= newStickyScroll()));
-    setStreamAtBottom((current) => current[target] ? current : { ...current, [target]: true });
-  }
-
-  function attachStream(target: CompareTarget, element: HTMLPreElement | null) {
-    streamRefs.current[target] = element;
-  }
-
-  function attachFrame(target: CompareTarget, element: HTMLIFrameElement | null) {
-    frameRefs.current[target] = element;
-  }
-
-  function attachFrameShell(target: CompareTarget, element: HTMLDivElement | null) {
-    frameShellRefs.current[target] = element;
-  }
-
-  async function consumeChallengeStream(response: Response) {
-    const reader = response.body?.getReader();
-    if (!reader) return "";
-    const decoder = new TextDecoder();
-    let buffer = "";
-    let finalChallengeId = "";
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const line of lines) {
-        if (!line.startsWith("data: ")) continue;
-        try {
-          const event = JSON.parse(line.slice(6)) as HtmlChallengeStreamEvent;
-          if (event.challenge?.id) finalChallengeId = event.challenge.id;
-          applyStreamEvent(event);
-        } catch {
-          // Ignore malformed chunks.
-        }
-      }
-    }
-    return finalChallengeId;
+  function consumeChallengeStream(response: Response) {
+    return readChallengeStream(response, applyStreamEvent);
   }
 
   function retryPayloadForSlot(slot: ChallengeSlot, manifestSlot?: HtmlChallengeManifestSlot) {
     return buildRetryModelPayload(slot, selectedBySlot[slot.id], manifestSlot);
   }
 
-  function markPreviewActive(target: CompareTarget) {
-    activePreviewSlotRef.current = target;
-  }
-
-  function focusPreviewFrame(target: CompareTarget) {
-    markPreviewActive(target);
-    const frame = frameRefs.current[target];
-    if (!frame) return;
-    frame.focus();
-    try {
-      frame.contentWindow?.focus();
-    } catch {
-      // Sandboxed frames can reject focus in some WebView builds.
-    }
-  }
-
-  function sendPreviewKey(target: CompareTarget, event: KeyboardEvent | ReactKeyboardEvent<HTMLElement>) {
-    const frame = frameRefs.current[target];
-    if (!frame?.contentWindow) return;
-    const keyCodes = event as unknown as { keyCode?: number; which?: number };
-    frame.contentWindow.postMessage({
-      __htmlChallengePreviewKey: true,
-      type: event.type,
-      key: event.key,
-      code: event.code,
-      keyCode: keyCodes.keyCode ?? 0,
-      which: keyCodes.which ?? keyCodes.keyCode ?? 0,
-      repeat: event.repeat,
-      altKey: event.altKey,
-      ctrlKey: event.ctrlKey,
-      metaKey: event.metaKey,
-      shiftKey: event.shiftKey,
-    }, "*");
-  }
-
-  function forwardPreviewKey(target: CompareTarget, event: ReactKeyboardEvent<HTMLElement>) {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
-    markPreviewActive(target);
-    if (isPreviewGameKey(event)) {
-      event.preventDefault();
-    }
-    sendPreviewKey(target, event);
+  /** Every slot's output, code view, preview colour and scroll follow back to empty (or to ``states``). */
+  function clearSlotViews(states = emptySlotStates()) {
+    setSlotStates(states);
+    setStreamAtBottom(emptyStreamAtBottom());
+    setCodeViewSlots(emptyCodeViews());
+    setPreviewBackgrounds(emptyPreviewBackgrounds());
   }
 
   function newChallenge() {
@@ -436,10 +221,7 @@ export function HtmlChallengeTab({
     setSelectedChallengeId("");
     setHistorySearch("");
     setHistoryOpen(false);
-    setCodeViewSlots(emptyCodeViews());
-    setPreviewBackgrounds(emptyPreviewBackgrounds());
-    setSlotStates(emptySlotStates());
-    setStreamAtBottom(emptyStreamAtBottom());
+    clearSlotViews();
     setSlots([
       defaultChallengeSlot("a", launchSettings),
       defaultChallengeSlot("b", launchSettings),
@@ -453,10 +235,7 @@ export function HtmlChallengeTab({
     setSelectedChallengeId("");
     setHistorySearch("");
     setHistoryOpen(false);
-    setCodeViewSlots(emptyCodeViews());
-    setPreviewBackgrounds(emptyPreviewBackgrounds());
-    setSlotStates(emptySlotStates());
-    setStreamAtBottom(emptyStreamAtBottom());
+    clearSlotViews();
     setSlots((current) => current.map((slot) => ({
       ...slot,
       settings: cloneLaunchSettings(slot.settings),
@@ -558,12 +337,9 @@ export function HtmlChallengeTab({
       setTitle(displayChallengeTitle(challenge));
       setPrompt(challenge.prompt);
       setSlots(nextSlots);
-      setSlotStates(nextStates);
-      setStreamAtBottom(emptyStreamAtBottom());
+      clearSlotViews(nextStates);
       setManifest(challenge);
       setExpandedHtmlSlot(null);
-      setCodeViewSlots(emptyCodeViews());
-      setPreviewBackgrounds(emptyPreviewBackgrounds());
       setSelectedChallengeId(challenge.id);
       setHistorySearch("");
       setHistoryOpen(false);
@@ -601,81 +377,14 @@ export function HtmlChallengeTab({
       setBusy(false);
       return;
     }
-    const target = event.model;
-    if (!target) return;
-    setSlotStates((current) => {
-      const prev = current[target];
-      let next = prev;
-      if (event.loading) {
-        next = { ...next, loading: true, loadingMessage: event.message, error: undefined, deleted: false };
-      }
-      if (event.loaded) {
-        next = {
-          ...next,
-          loading: false,
-          loadingMessage: t("htmlChallenge.status.generating", { defaultValue: "Generating..." }),
-          loadSeconds: event.loadSeconds ?? next.loadSeconds,
-          metrics: mergeMetrics(next.metrics, event),
-        };
-      }
-      if (event.reasoning) {
-        next = { ...next, reasoning: next.reasoning + event.reasoning, reasoningDone: false };
-      }
-      if (event.reasoningDone) {
-        next = { ...next, reasoningDone: true };
-      }
-      if (event.token) {
-        next = { ...next, loading: false, loadingMessage: undefined, text: next.text + event.token };
-      }
-      if (event.done) {
-        next = {
-          ...next,
-          done: true,
-          loading: false,
-          loadingMessage: undefined,
-          deleted: false,
-          reasoningDone: true,
-          text: event.text ?? next.text,
-          html: event.html ?? next.html,
-          filename: event.filename,
-          filePath: event.filePath,
-          fileBytes: event.fileBytes,
-          validHtmlDocument: event.validHtmlDocument,
-          htmlValidation: event.htmlValidation,
-          tokS: event.tokS ?? 0,
-          promptTokens: event.promptTokens ?? 0,
-          completionTokens: event.completionTokens ?? 0,
-          totalTokens: event.totalTokens ?? 0,
-          responseSeconds: event.responseSeconds ?? 0,
-          loadSeconds: event.loadSeconds ?? next.loadSeconds,
-          totalSeconds: event.totalSeconds ?? next.totalSeconds,
-          runtimeNote: event.runtimeNote ?? next.runtimeNote,
-          metrics: mergeMetrics(next.metrics, event),
-        };
-      }
-      if (event.error) {
-        next = {
-          ...next,
-          error: event.error,
-          done: true,
-          loading: false,
-          deleted: false,
-          reasoningDone: true,
-          html: "",
-        };
-      }
-      return { ...current, [target]: next };
-    });
+    setSlotStates((current) => applySlotStreamEvent(current, event));
   }
 
   async function runChallenge() {
     if (!title.trim() || !prompt.trim() || !allSelected) return;
     setBusy(true);
     setManifest(null);
-    setSlotStates(emptySlotStates());
-    setStreamAtBottom(emptyStreamAtBottom());
-    setCodeViewSlots(emptyCodeViews());
-    setPreviewBackgrounds(emptyPreviewBackgrounds());
+    clearSlotViews();
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -719,6 +428,28 @@ export function HtmlChallengeTab({
   }
 
   async function retryChallengeSlot(slot: ChallengeSlot, overridePayload?: HtmlChallengeModelPayload) {
+    await runSlotRequest(slot, "retry", {}, overridePayload,
+      t("htmlChallenge.status.queuedRetry", { defaultValue: "Queued retry..." }),
+      t("htmlChallenge.errors.retryFailed", { defaultValue: "Retry failed" }));
+  }
+
+  async function repairChallengeSlot(slot: ChallengeSlot, mode: "continue" | "repair") {
+    await runSlotRequest(slot, "repair", { mode }, undefined,
+      mode === "continue"
+        ? t("htmlChallenge.status.queuedContinuation", { defaultValue: "Queued continuation..." })
+        : t("htmlChallenge.status.queuedRepair", { defaultValue: "Queued repair..." }),
+      t("htmlChallenge.errors.repairFailed", { defaultValue: "Repair failed" }));
+  }
+
+  /** Runs one slot again (``retry``) or asks it to continue or repair its page (``repair``), streaming the result. */
+  async function runSlotRequest(
+    slot: ChallengeSlot,
+    action: "retry" | "repair",
+    extraBody: Record<string, unknown>,
+    overridePayload: HtmlChallengeModelPayload | undefined,
+    queuedMessage: string,
+    failedMessage: string,
+  ) {
     const challengeId = manifest?.id;
     const manifestSlot = manifest?.slots.find((item) => item.slotId === slot.id);
     const modelPayload = overridePayload ?? retryPayloadForSlot(slot, manifestSlot);
@@ -728,118 +459,35 @@ export function HtmlChallengeTab({
     setStreamAtBottom((current) => ({ ...current, [slot.id]: true }));
     setSlotStates((current) => ({
       ...current,
-      [slot.id]: {
-        ...emptySlotState(),
-        loading: true,
-        loadingMessage: t("htmlChallenge.status.queuedRetry", { defaultValue: "Queued retry..." }),
-      },
+      [slot.id]: { ...emptySlotState(), loading: true, loadingMessage: queuedMessage },
     }));
-
-    const controller = new AbortController();
-    abortRef.current = controller;
-    try {
-      const response = await apiFetch(
-        `/api/chat/html-challenges/${encodeURIComponent(challengeId)}/slots/${encodeURIComponent(slot.id)}/retry`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: modelPayload,
-          }),
-          signal: controller.signal,
-        },
-      );
-      if (!response.ok) {
-        const detail = await response.json().catch(() => ({}));
-        setSlotStates((current) => ({
-          ...current,
-          [slot.id]: {
-            ...current[slot.id],
-            error: detail?.detail ?? t("htmlChallenge.errors.retryFailed", { defaultValue: "Retry failed" }),
-            done: true,
-            loading: false,
-          },
-        }));
-        return;
-      }
-      const finalChallengeId = await consumeChallengeStream(response);
-      await refreshChallengeHistory(finalChallengeId || challengeId);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") return;
-      setSlotStates((current) => ({
-        ...current,
-        [slot.id]: {
-          ...current[slot.id],
-          error: String(err),
-          done: true,
-          loading: false,
-        },
-      }));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function repairChallengeSlot(slot: ChallengeSlot, mode: "continue" | "repair") {
-    const challengeId = manifest?.id;
-    const manifestSlot = manifest?.slots.find((item) => item.slotId === slot.id);
-    const modelPayload = retryPayloadForSlot(slot, manifestSlot);
-    if (busy || !challengeId || !modelPayload) return;
-
-    setBusy(true);
-    setStreamAtBottom((current) => ({ ...current, [slot.id]: true }));
-    setSlotStates((current) => ({
+    const failSlot = (error: string) => setSlotStates((current) => ({
       ...current,
-      [slot.id]: {
-        ...emptySlotState(),
-        loading: true,
-        loadingMessage: mode === "continue"
-          ? t("htmlChallenge.status.queuedContinuation", { defaultValue: "Queued continuation..." })
-          : t("htmlChallenge.status.queuedRepair", { defaultValue: "Queued repair..." }),
-      },
+      [slot.id]: { ...current[slot.id], error, done: true, loading: false },
     }));
 
     const controller = new AbortController();
     abortRef.current = controller;
     try {
       const response = await apiFetch(
-        `/api/chat/html-challenges/${encodeURIComponent(challengeId)}/slots/${encodeURIComponent(slot.id)}/repair`,
+        `/api/chat/html-challenges/${encodeURIComponent(challengeId)}/slots/${encodeURIComponent(slot.id)}/${action}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            mode,
-            model: modelPayload,
-          }),
+          body: JSON.stringify({ ...extraBody, model: modelPayload }),
           signal: controller.signal,
         },
       );
       if (!response.ok) {
         const detail = await response.json().catch(() => ({}));
-        setSlotStates((current) => ({
-          ...current,
-          [slot.id]: {
-            ...current[slot.id],
-            error: detail?.detail ?? t("htmlChallenge.errors.repairFailed", { defaultValue: "Repair failed" }),
-            done: true,
-            loading: false,
-          },
-        }));
+        failSlot(detail?.detail ?? failedMessage);
         return;
       }
       const finalChallengeId = await consumeChallengeStream(response);
       await refreshChallengeHistory(finalChallengeId || challengeId);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
-      setSlotStates((current) => ({
-        ...current,
-        [slot.id]: {
-          ...current[slot.id],
-          error: String(err),
-          done: true,
-          loading: false,
-        },
-      }));
+      failSlot(String(err));
     } finally {
       setBusy(false);
     }
@@ -986,125 +634,37 @@ export function HtmlChallengeTab({
   return (
     <div className="html-challenge-layout">
       {!expandedHtmlSlot ? (
-        <section className="panel html-challenge-setup-panel html-challenge-setup-panel--compact">
-          <div className="html-challenge-setup-actions">
-            <button
-              className="secondary-button"
-              type="button"
-              disabled={busy}
-              onClick={() => setPromptLibraryOpen(true)}
-            >
-              {t("htmlChallenge.actions.browsePrompts", { defaultValue: "Prompt library" })}
-            </button>
-            {challenges.length > 0 ? (
-              <div className="html-challenge-history-row">
-                <button
-                  className="secondary-button"
-                  type="button"
-                  disabled={busy || (!manifest && !selectedChallengeId)}
-                  onClick={newChallenge}
-                >
-                  {t("htmlChallenge.actions.newChallenge", { defaultValue: "New Challenge" })}
-                </button>
-                <ChallengeHistoryCombobox
-                  challenges={challenges}
-                  selectedChallengeId={selectedChallengeId}
-                  historySearch={historySearch}
-                  historyOpen={historyOpen}
-                  busy={busy}
-                  loadingChallengeId={loadingChallengeId}
-                  onHistorySearchChange={setHistorySearch}
-                  onHistoryOpenChange={setHistoryOpen}
-                  onLoadChallenge={(id) => void loadChallenge(id)}
-                  onDeleteChallenge={(id, label) => void deleteChallengeById(id, label)}
-                />
-              </div>
-            ) : null}
-            <div className="html-challenge-setup-actions-spacer" />
-            <div className="html-challenge-layout-toggle" aria-label={t("htmlChallenge.layoutToggleAria", { defaultValue: "HTML challenge layout" })}>
-              <button
-                className={layoutMode === "row" ? "active" : ""}
-                type="button"
-                onClick={() => setLayoutMode("row")}
-              >
-                {t("htmlChallenge.layoutRow", { defaultValue: "Row" })}
-              </button>
-              <button
-                className={layoutMode === "stacked" ? "active" : ""}
-                type="button"
-                onClick={() => setLayoutMode("stacked")}
-              >
-                {stackedLayoutLabel(slots.length)}
-              </button>
-            </div>
-            {manifest?.folderPath ? (
-              <button
-                className="secondary-button"
-                type="button"
-                onClick={() => onRevealPath(manifest.folderPath)}
-              >
-                {t("htmlChallenge.actions.openFolder", { defaultValue: "Open Folder" })}
-              </button>
-            ) : null}
-            {manifest?.settingsPath ? (
-              <button
-                className="secondary-button"
-                type="button"
-                onClick={() => onOpenFilePath(manifest.settingsPath!)}
-              >
-                {t("htmlChallenge.actions.openSettings", { defaultValue: "Open Settings" })}
-              </button>
-            ) : null}
-            {!completedChallenge ? (
-              <button className="secondary-button" type="button" onClick={addSlot} disabled={busy || slots.length >= 4}>
-                {t("htmlChallenge.actions.addModel", { defaultValue: "Add model" })}
-              </button>
-            ) : null}
-            {busy ? (
-              <button className="secondary-button" type="button" onClick={cancelChallenge}>
-                {t("htmlChallenge.actions.cancel", { defaultValue: "Cancel" })}
-              </button>
-            ) : completedValidChallenge ? (
-              <button
-                className="primary-button"
-                type="button"
-                onClick={usePromptInNewChallenge}
-              >
-                {t("htmlChallenge.actions.usePromptInNewChallenge", { defaultValue: "Use Prompt in New Challenge" })}
-              </button>
-            ) : (
-              <button
-                className="primary-button"
-                type="button"
-                onClick={() => void runChallenge()}
-                disabled={!title.trim() || !prompt.trim() || !allSelected}
-              >
-                {manifest
-                  ? t("htmlChallenge.actions.runNewChallenge", { defaultValue: "Run New Challenge" })
-                  : t("htmlChallenge.actions.runChallenge", { defaultValue: "Run Challenge" })}
-              </button>
-            )}
-          </div>
-          <div className="html-challenge-controls">
-            <input
-              className="text-input"
-              type="text"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder={t("htmlChallenge.titlePlaceholder", { defaultValue: "Challenge title" })}
-              aria-label={t("htmlChallenge.titlePlaceholder", { defaultValue: "Challenge title" })}
-              disabled={busy}
-            />
-            <textarea
-              className="text-input html-challenge-prompt"
-              value={prompt}
-              onChange={(event) => setPrompt(event.target.value)}
-              placeholder={t("htmlChallenge.promptPlaceholder", { defaultValue: "Prompt all selected models with the same webpage challenge..." })}
-              aria-label={t("htmlChallenge.promptLabel", { defaultValue: "Challenge prompt" })}
-              disabled={busy}
-            />
-          </div>
-        </section>
+        <ChallengeSetupPanel
+          title={title}
+          prompt={prompt}
+          busy={busy}
+          manifest={manifest}
+          challenges={challenges}
+          selectedChallengeId={selectedChallengeId}
+          historySearch={historySearch}
+          historyOpen={historyOpen}
+          loadingChallengeId={loadingChallengeId}
+          layoutMode={layoutMode}
+          slotCount={slots.length}
+          completedChallenge={completedChallenge}
+          completedValidChallenge={completedValidChallenge}
+          canRunChallenge={Boolean(title.trim() && prompt.trim() && allSelected)}
+          onTitleChange={setTitle}
+          onPromptChange={setPrompt}
+          onLayoutModeChange={setLayoutMode}
+          onHistorySearchChange={setHistorySearch}
+          onHistoryOpenChange={setHistoryOpen}
+          onLoadChallenge={(id) => void loadChallenge(id)}
+          onDeleteChallenge={(id, label) => void deleteChallengeById(id, label)}
+          onNewChallenge={newChallenge}
+          onAddSlot={addSlot}
+          onCancelChallenge={cancelChallenge}
+          onRunChallenge={() => void runChallenge()}
+          onUsePromptInNewChallenge={usePromptInNewChallenge}
+          onRevealPath={onRevealPath}
+          onOpenFilePath={onOpenFilePath}
+          onBrowsePrompts={() => setPromptLibraryOpen(true)}
+        />
       ) : null}
 
       <div

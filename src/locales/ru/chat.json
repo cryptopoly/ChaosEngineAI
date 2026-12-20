@@ -528,7 +528,8 @@
       "shotClip": "клип: {time}",
       "unknownTime": "время неизвестно",
       "moreShots": "и ещё: {count}",
-      "total": "Итого"
+      "total": "Итого",
+      "length": null
     },
     "job": {
       "declined": "Отклонено. Ничего не создано.",
@@ -627,5 +628,19 @@
       "asked_owner": "у него есть вопрос к вам.",
       "needs_owner": "ему нужно то, что можете изменить только вы ({detail})."
     }
+  },
+  "launchSummary": {
+    "nativeF16": null,
+    "strategyBits": null,
+    "bits": null,
+    "ctx": null,
+    "max": null,
+    "temp": null,
+    "fusedAttention": null,
+    "speculative": null,
+    "speculativeLower": null,
+    "ddtree": null,
+    "vision": null,
+    "seed": null
   }
 }

@@ -269,7 +269,9 @@
     "collapsedHint": "기본적으로 접혀 있습니다. 설치를 시도한 뒤 열어 실패 원인을 확인하세요.",
     "finishedAt": "종료: {time}",
     "waitingForOutput": "(출력 대기 중)",
-    "currentStep": "현재: {step}"
+    "currentStep": "현재: {step}",
+    "cancel": null,
+    "cancelling": null
   },
   "strategyCard": {
     "turboMissingTooltip": "llama-server-turbo 바이너리가 필요하지만 설치되어 있지 않습니다.",
@@ -312,5 +314,8 @@
     "label": "비전(이미지 입력)",
     "aboutTitle": "비전 정보",
     "body": "첨부한 이미지를 읽을 수 있도록 모델의 비전 프로젝터를 로드합니다. 텍스트 채팅에서는 꺼 두세요. 프로젝터가 GPU 메모리를 차지해 큰 모델의 더 많은 부분이 CPU에서 실행될 수 있고, 로드했을 때 응답이 10~30 % 느려졌습니다."
+  },
+  "speculativeNote": {
+    "prose": null
   }
 }

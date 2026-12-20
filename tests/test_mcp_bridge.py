@@ -113,6 +113,23 @@ class McpBridgeTests(unittest.TestCase):
         self.assertIn("/tmp/x.png", text)
         self.assertIn("Rendered at 512x512", text)
 
+    def test_image_steps_fall_back_to_the_rows_own_default(self):
+        # B1333: Storyboard stills on FLUX 3 Klein ran the request's 24 steps when the row had no recommended settings.
+        access.set_enabled(True)
+        row = {"id": "black-forest-labs/FLUX.1-dev-hyper-sd-8step", "fit": "fits"}
+        seen = {}
+
+        def fake(request, body):
+            seen["body"] = body
+            return {"artifacts": [{"imagePath": "/tmp/i.png", "width": 1, "height": 1}]}
+
+        with mock.patch("backend_service.mcp_bridge.models.installed_models", return_value=[row]), \
+                mock.patch("backend_service.mcp_bridge.tools._recommended", return_value={}), \
+                mock.patch("backend_service.routes.images._generate_image_locked", side_effect=fake):
+            _, text = call(self.client, "generate_image", {"prompt": "x"}, self.auth())
+            call(self.client, "wait_for_job", {"job_id": _field(text, "jobId"), "timeout_seconds": 5}, self.auth())
+        self.assertEqual(seen["body"].steps, 8)
+
     def test_model_name_from_list_models_is_taken_for_its_id(self):
         # A chat model passed "LTX-2.5" (the name list_models shows) and the render was refused (review F).
         from backend_service.mcp_bridge.tools import _id_for_model_name
@@ -418,3 +435,38 @@ class ToolRoutingDescriptionTests(unittest.TestCase):
 
         self.assertIn("A poster or any single picture is generate_image, never a film project", INSTRUCTIONS)
         self.assertIn("starts empty", INSTRUCTIONS)
+
+
+class MusicRefusalPathTests(unittest.TestCase):
+    """FU-534: the weight-copy refusal reaches an agent without local folders or drives."""
+
+    def test_the_copy_notice_loses_its_folders_for_an_agent(self):
+        from fastapi import HTTPException
+
+        from backend_service.mcp_bridge.jobs import _readable
+        from backend_service.mcp_bridge.music_tools import agent_safe_refusals
+
+        detail = {
+            "message": "Setting up the music model needs 2 weight file(s) copied into C:\\Users\\someone\\music\\checkpoints",
+            "needsCopy": True, "fileCount": 2, "totalBytes": 3 * 1024 ** 3,
+            "source": "D:\\hf-cache\\models--x", "target": "C:\\Users\\someone\\music\\checkpoints",
+            "sourceDrive": "D:", "targetDrive": "C:",
+        }
+        with self.assertRaises(RuntimeError) as caught:
+            with agent_safe_refusals():
+                raise HTTPException(status_code=409, detail=detail)
+        text = _readable(caught.exception)
+        self.assertIn("2 weight file(s)", text)
+        self.assertIn("3.0 GB", text)
+        for leak in ("someone", "hf-cache", "C:", "D:", "checkpoints"):
+            self.assertNotIn(leak, text)
+
+    def test_other_refusals_pass_through_unchanged(self):
+        from fastapi import HTTPException
+
+        from backend_service.mcp_bridge.music_tools import agent_safe_refusals
+
+        with self.assertRaises(HTTPException) as caught:
+            with agent_safe_refusals():
+                raise HTTPException(status_code=409, detail="The music pack is not installed.")
+        self.assertEqual(caught.exception.detail, "The music pack is not installed.")

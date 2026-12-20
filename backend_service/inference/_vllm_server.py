@@ -18,7 +18,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
-from backend_service.inference._constants import DEFAULT_LLAMA_TIMEOUT_SECONDS
+from backend_service.inference._constants import DEFAULT_LLAMA_TIMEOUT_SECONDS, STREAM_READ_TIMEOUT_SECONDS
 from backend_service.inference._utils import (
     _http_json,
     _normalize_message_content,
@@ -85,6 +85,12 @@ def local_weight_bytes(path: str | None) -> int:
         return 0
 
 
+def reserved_bytes(weight_bytes: int, kv_bytes: int = 0) -> int:
+    """The pool vLLM reserves for a model of ``weight_bytes`` before the cap and the free memory trim it: weights x 1.3
+    plus the KV allowance, at least 6 GiB. The chat memory estimate counts it for a vLLM row (B1414)."""
+    return max(int(weight_bytes * 1.3) + max(_KV_HEADROOM_BYTES, kv_bytes), _MIN_BUDGET_BYTES)
+
+
 def memory_share(
     read_sizes: Callable[[], tuple[int, int] | None],
     weight_bytes: int,
@@ -109,8 +115,7 @@ def memory_share(
         return cap
     share = cap
     if weight_bytes > 0:
-        budget = max(int(weight_bytes * 1.3) + max(_KV_HEADROOM_BYTES, kv_bytes), _MIN_BUDGET_BYTES)
-        share = min(share, budget / total)
+        share = min(share, reserved_bytes(weight_bytes, kv_bytes) / total)
     # vLLM refuses to start when its share is more than the free memory.
     share = min(share, (free - _FREE_MARGIN_BYTES) / total)
     return round(max(share, 0.05), 3)
@@ -222,6 +227,12 @@ class VllmServerEngine(BaseInferenceEngine):
         }
         if tools:
             payload["tools"] = tools
+            # The template still shows the model its tools and the agent loop reads the call from the text; the
+            # default ("auto") is refused unless the server was started with a parser for this one family.
+            payload["tool_choice"] = "none"
+        if stream:
+            # Without it the stream carries no token counts and the reply shows 0 tok/s (B1456).
+            payload["stream_options"] = {"include_usage": True}
         return payload
 
     def _open_chat(self, payload: dict[str, Any]) -> Any:
@@ -233,7 +244,8 @@ class VllmServerEngine(BaseInferenceEngine):
             headers=headers,
             method="POST",
         )
-        return urllib.request.urlopen(request, timeout=DEFAULT_LLAMA_TIMEOUT_SECONDS)
+        # Each socket read may wait this long: the first token only comes once the whole prompt is read.
+        return urllib.request.urlopen(request, timeout=STREAM_READ_TIMEOUT_SECONDS)
 
     def _post_chat(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self._request_json("/v1/chat/completions", payload=payload, timeout=DEFAULT_LLAMA_TIMEOUT_SECONDS)

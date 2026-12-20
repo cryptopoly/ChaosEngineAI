@@ -234,6 +234,19 @@ class ServeCommandTests(_Home):
         self.assertEqual(command[command.index("--gpu-memory-utilization") + 1], "0.31")
         self.assertNotIn("--speculative-config", command)
 
+    def test_remote_code_only_for_a_catalog_row_that_asks_for_it(self):
+        # FU-532: a pasted repo's own Python never runs.
+        from backend_service.catalog import capabilities
+
+        self.assertNotIn("--trust-remote-code", self._command())
+        self.assertIn("--trust-remote-code", self._command(trust_remote_code=True))
+        self.assertFalse(capabilities.trusts_remote_code("someone/custom-code", None))
+        self.assertFalse(capabilities.trusts_remote_code("Qwen/Qwen3.8-27B-FP8", None))
+        family = {"variants": [{"id": "org/needs-code", "repo": "org/needs-code", "trustRemoteCode": True}]}
+        with mock.patch.object(capabilities, "MODEL_FAMILIES", [family]):
+            self.assertTrue(capabilities.trusts_remote_code("local-name", "Org/Needs-Code"))
+            self.assertFalse(capabilities.trusts_remote_code("org/needs-code-fork", None))
+
     def test_a_draft_is_passed_as_one_json_argument(self):
         config = {"method": "dflash", "model": "org/draft", "num_speculative_tokens": 7}
         command = self._command(speculative_config=config)
@@ -386,6 +399,35 @@ class RoutingTests(_Home):
 
         self.fake_install()
         self.assertEqual(dflash.vllm_version(), vllm_venv.VLLM_VERSION)
+
+
+class VllmPoolEstimateTests(unittest.TestCase):
+    """B1414: vLLM reserves its pool (weights x 1.3 plus the KV allowance, at least 6 GiB) when it starts, so the chat
+    memory estimate for a vLLM row is at least that pool."""
+
+    def _fit(self, variant):
+        from backend_service.helpers.fit import variant_fit
+        from backend_service.helpers.hardware_class import hardware_class
+
+        pc = hardware_class({"platform": "Linux", "arch": "x86_64", "totalMemoryGb": 64.0, "gpuVramTotalGb": 80.0})
+        return variant_fit(variant, "chat", pc)
+
+    def test_a_vllm_row_needs_its_pool(self):
+        from backend_service.inference._vllm_server import reserved_bytes
+
+        row = {"id": "x/y", "repo": "x/y", "format": "Transformers", "backend": "vllm", "sizeGb": 30.0, "paramsB": 27.0}
+        fit = self._fit(row)
+        pool = reserved_bytes(int(30.0 * 1024 ** 3), 0) / 1024 ** 3
+        self.assertGreaterEqual(fit["needGb"], round(pool, 1) - 0.1)
+        self.assertIn("vLLM reserves", fit["reason"])
+        small = self._fit({**row, "sizeGb": 1.0, "paramsB": 0.6})
+        self.assertGreaterEqual(small["needGb"], 6.0)
+
+    def test_other_engines_keep_the_plain_estimate(self):
+        row = {"id": "x/y", "repo": "x/y", "format": "GGUF", "backend": "llama.cpp", "sizeGb": 30.0, "paramsB": 27.0}
+        fit = self._fit(row)
+        self.assertNotIn("vLLM", fit["reason"])
+        self.assertLess(fit["needGb"], 30.0 * 1.3)
 
 
 if __name__ == "__main__":

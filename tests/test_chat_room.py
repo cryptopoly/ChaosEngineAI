@@ -179,7 +179,12 @@ class NeedMatchesGateTests(unittest.TestCase):
             terms = render_need.music_terms(variant, lane="mlx", resident=resident)
             need = render_need.music_need_gb(variant, lane="mlx", resident=resident)
             self.check(need, lambda free: gate_music_generation(free, 0.0, **terms))
-        self.assertEqual(render_need.music_need_gb(variant, lane="mlx"), 23.0)
+        self.assertEqual(render_need.music_need_gb(variant, lane="mlx"), 22.9)
+        # B1412: a small model is asked for its own peak, not the 23 GB budget; a row without one keeps the budget.
+        small = {"name": "Small", "estimates": {"peakGb": 8.4, "idleGb": 6.7}}
+        self.assertEqual(render_need.music_need_gb(small, lane="mlx"), 8.4)
+        self.assertEqual(render_need.music_need_gb({"name": "Bare"}, lane="mlx"), 23.0)
+        self.assertEqual(render_need.music_terms({"name": "Bare", "estimates": {"peakGb": 5.0}}, lane="mlx")["idle_gb"], 5.0)
 
     def test_room_verdict(self):
         self.assertEqual(render_need.room_verdict(25, 18, 33), "chat-unloads")
@@ -224,10 +229,20 @@ class EvidenceFigureTests(unittest.TestCase):
         five = [round(render_need.video_need_gb(ltx, *size, 121, from_picture=True)) for size in ((1280, 704), (1920, 1088))]
         self.assertEqual(five, [27, 45])
         self.assertTrue(render_need.starts_from_picture(ltx))
+        # B1497: with the warm worker holding the model, only the clip above the model's own load is asked for.
+        resident = [render_need.video_need_gb(ltx, *size, 121, resident=True, from_picture=True)
+                    for size in ((768, 512), (1920, 1088))]
+        self.assertLess(resident[0], 19.0)
+        self.assertEqual(round(resident[1]), 45 - 19)
+        terms = render_need.video_terms(ltx, 1920, 1088, 121, resident=True, from_picture=True)
+        for tenth in range(0, 640):
+            free = tenth / 10
+            refused = gate_video_generation(free, 0.0, **terms, reuse_resident=True)
+            self.assertEqual(refused is None, free >= resident[1], f"free {free}")
         flux = _find_image_variant("black-forest-labs/flux-3-image-klein-mflux")
         self.assertEqual(round(render_need.image_need_gb(flux, 1024, 1024)), 22)
         ace = music_runtime.resolve_variant("ACE-Step/Ace-Step1.5")
-        self.assertEqual(render_need.music_need_gb(ace, lane="mlx"), 23.0)
+        self.assertEqual(render_need.music_need_gb(ace, lane="mlx"), 22.9)
 
     def test_the_project_estimate_prices_the_clip_at_the_size_it_is_made(self):
         from backend_service.helpers.video import _find_video_variant

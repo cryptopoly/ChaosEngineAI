@@ -682,7 +682,9 @@ def synthesize(text: str, voice: str, speed: float) -> tuple[bytes, float]:
     # mlx-audio works out the model type from the repo name, so it gets the
     # repo id (resolved from the local cache), not the snapshot folder.
     engine, source = voice_env.tts_source()
-    reply = get_worker().request("synthesize", timeout=300.0, engine=engine, source=source, text=text, voice=voice, speed=speed)
+    extra = {"companions": folders} if (folders := voice_env.tts_library_folders()) else {}
+    reply = get_worker().request("synthesize", timeout=300.0, engine=engine, source=source, text=text, voice=voice,
+                                 speed=speed, **extra)
     return base64.b64decode(reply["wavB64"]), float(reply.get("durationS") or 0.0)
 
 

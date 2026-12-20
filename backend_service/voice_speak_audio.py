@@ -32,8 +32,10 @@ def wav_info(data: bytes) -> tuple[int, int, int, float]:
         return handle.getnchannels(), handle.getsampwidth(), rate, handle.getnframes() / float(rate or 1)
 
 
-def join_wavs(parts: list[bytes], gap_s: float = SENTENCE_GAP_S) -> bytes:
-    """One WAV from several with the same format, a short silence between them."""
+def join_wavs(parts: list[bytes], gap_s: float = SENTENCE_GAP_S, gaps: list[float] | None = None) -> bytes:
+    """One WAV from several with the same format, a short silence between them.
+
+    ``gaps`` gives the silence after each part but the last (a ``[pause]`` marker's longer one); else ``gap_s``."""
     if len(parts) == 1:
         return parts[0]
     frames: list[bytes] = []
@@ -47,13 +49,17 @@ def join_wavs(parts: list[bytes], gap_s: float = SENTENCE_GAP_S) -> bytes:
                 raise ValueError("The speech chunks came back in different audio formats.")
             frames.append(handle.readframes(handle.getnframes()))
     assert params is not None
-    silence = b"\x00" * (int(gap_s * params[2]) * params[0] * params[1])
+    between = gaps if gaps is not None and len(gaps) == len(frames) - 1 else [gap_s] * (len(frames) - 1)
+    body = [frames[0]]
+    for gap, chunk in zip(between, frames[1:]):
+        body.append(b"\x00" * (int(gap * params[2]) * params[0] * params[1]))
+        body.append(chunk)
     out = io.BytesIO()
     with wave.open(out, "wb") as handle:
         handle.setnchannels(params[0])
         handle.setsampwidth(params[1])
         handle.setframerate(params[2])
-        handle.writeframes(silence.join(frames))
+        handle.writeframes(b"".join(body))
     return out.getvalue()
 
 

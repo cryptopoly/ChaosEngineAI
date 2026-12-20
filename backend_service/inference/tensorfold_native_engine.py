@@ -81,6 +81,14 @@ def build_native_serve_command(
     return command
 
 
+def _write_key_file(key: str) -> Path:
+    """The server's key in a new file only this account can read (``mkstemp`` makes it 0600), one key a line."""
+    handle, name = tempfile.mkstemp(prefix="chaosengine-tensorfold-key-", suffix=".txt")
+    with open(handle, "w", encoding="utf-8") as stream:
+        stream.write(key + "\n")
+    return Path(name)
+
+
 def grammar_library_present(binary: Path) -> bool:
     """Structured output and required tool calls need ``tfgrammar`` beside the binary."""
     roots = (binary.parent, binary.parent / "lib", binary.parent.parent / "lib")
@@ -204,7 +212,13 @@ class TensorFoldNativeEngine(TensorFoldEngine):
             vision=vision,
         )
         # A per-start key so no other local program or web page can use the server (1.3.7 lists --api-key).
-        if caps.supports_flag("--api-key"):
+        # Given in a file only this account can read when the binary takes one: on the command line other
+        # programs can read it (B1369).
+        if caps.supports_flag("--api-key-file"):
+            self._api_key = secrets.token_urlsafe(32)
+            self._key_file = _write_key_file(self._api_key)
+            command += ["--api-key-file", str(self._key_file)]
+        elif caps.supports_flag("--api-key"):
             self._api_key = secrets.token_urlsafe(32)
             command += ["--api-key", self._api_key]
 

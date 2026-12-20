@@ -69,6 +69,20 @@ def _normalise_ref(value: str | None) -> str:
     return (value or "").strip().lower()
 
 
+def trusts_remote_code(model_ref: str | None, canonical_repo: str | None) -> bool:
+    """Whether vLLM may run the repo's own Python for this model (FU-532).
+
+    Only a catalog row marked ``trustRemoteCode`` gets it; any other repo, a pasted one included, loads
+    without, so its code never runs (inside WSL it would reach the Windows profile through ``/mnt/c``).
+    """
+    refs = {_normalise_ref(model_ref), _normalise_ref(canonical_repo)} - {""}
+    for family in MODEL_FAMILIES:
+        for variant in family.get("variants", []):
+            if variant.get("trustRemoteCode") and refs & {_normalise_ref(variant.get("id")), _normalise_ref(variant.get("repo"))}:
+                return True
+    return False
+
+
 def _catalog_lookup(model_ref: str | None, canonical_repo: str | None) -> list[str] | None:
     """Find the variant whose `id` or `repo` matches the loaded model.
 

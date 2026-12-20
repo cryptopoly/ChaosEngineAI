@@ -20,6 +20,7 @@ import secrets
 import subprocess
 import tempfile
 import time
+import urllib.error
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -103,7 +104,11 @@ class SplashEngine(TensorFoldEngine):
                 reply = _http_json(self._server_url("/ready"), timeout=2.0, headers=self._auth_headers())
                 if isinstance(reply, dict) and reply.get("status") == "ready":
                     return
-            except Exception:  # noqa: BLE001 - 503 until the model is loaded
+            except urllib.error.HTTPError as exc:
+                # 503 until the model is loaded: matched by the status code, since Splash changes its texts (B1539).
+                if exc.code != 503:
+                    raise self._startup_failure(f"Splash answered HTTP {exc.code} while loading: ") from exc
+            except (OSError, ValueError):  # not listening yet, or a reply cut short
                 pass
             line = _latest_server_line(self.log_path)
             if line and line != last_line:

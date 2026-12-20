@@ -262,6 +262,13 @@ describe("plan card states", () => {
     }
   });
 
+  it("says how long a clip will be from its frames and fps (B0240)", () => {
+    const html = renderToStaticMarkup(<StudioPlanCard plan={plan({
+      items: [{ callId: "c1", tool: "generate_video", kind: "video", prompt: "Pan", frames: 121, fps: 24 }],
+    })} sessionId="s1" />);
+    expect(html).toContain("5.0 s long");
+  });
+
   it("a storyboard generate lists time per shot and the total with the run bar's words", () => {
     const html = renderToStaticMarkup(<StudioPlanCard plan={plan({
       items: [{

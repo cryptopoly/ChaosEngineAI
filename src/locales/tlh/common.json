@@ -1196,7 +1196,10 @@
     "launchReset": null,
     "cancelButton": "yIqIl",
     "busyConfirm": "yIchu'; qaSjaj",
-    "previewNeedsModel": null
+    "previewNeedsModel": null,
+    "tensorfoldNotOffered": null,
+    "tensorfoldServes": null,
+    "tensorfoldServesNone": null
   },
   "modelPicker": {
     "weightFileTitle": "ngI' nav yIwIv: {name}",
@@ -1606,7 +1609,8 @@
     "inSystemRam": null,
     "reclaim": null,
     "embeddingsInRam": null,
-    "expertsInRam": null
+    "expertsInRam": null,
+    "weightsWithRuntime": null
   },
   "updater": {
     "noUpdatesMessage": null,

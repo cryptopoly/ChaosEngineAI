@@ -162,6 +162,13 @@ class ReferencePictureTests(StoreCase):
                            missing=[], hardware=HW)
         # 20 s with one reference is 2x the catalogue's 5 s; with three references the still is 2 x 5 x 4.
         self.assertEqual((out["seconds"], out["fromTakes"], out["basis"]), (40.0, True, "estimated"))
+        # B1579: a slower candidate (the first after the model loaded) does not raise the price; the quickest counts.
+        project.references.characters[0].candidates.append(
+            Candidate(id="c2", path="media/refs/x/c2.png", model="Img One", seconds=90.0, references=["media/a.png"]))
+        with self.refs({project.shots[0].id: 3}):
+            out = estimate(project, self.folder(p), what="still", image_variant=IMAGE, video_variant=None,
+                           missing=[], hardware=HW)
+        self.assertEqual(out["seconds"], 40.0)
 
 
 class EstimateRouteTests(StoryboardRouteCase):

@@ -104,6 +104,22 @@ class CatalogRowTests(unittest.TestCase):
                 self.assertIn("build 1218 or newer, and this one is build 1213", message)
         runtime._SD_BUILD_CACHE.clear()
 
+    def test_qwen_image_2_1_diffusers_row_is_nvidia_only_and_untested(self) -> None:
+        # B0096: the diffusers lane, wired from the pipeline diffusers 0.42 ships; no time until a real render.
+        from backend_service.helpers.platform_filter import is_cuda_only_variant
+        from diffusers.pipelines.auto_pipeline import AUTO_TEXT2IMAGE_PIPELINES_MAPPING
+
+        row = _variant(IMAGE_MODEL_FAMILIES, "Qwen/Qwen-Image-2.1")
+        self.assertEqual((row["familyId"], row["repo"]), ("qwen-image", "Qwen/Qwen-Image-2.1"))
+        self.assertNotIn("engine", row)
+        self.assertTrue(is_cuda_only_variant(row))
+        self.assertIn("untested", row["styleTags"])
+        self.assertNotIn("estimatedGenerationSeconds", row)
+        self.assertNotIn("estimateRef", row)
+        self.assertEqual((row["defaultSteps"], row["cfgOverride"]), (40, 1.0))
+        self.assertIn("non-commercial", row["note"])
+        self.assertEqual(AUTO_TEXT2IMAGE_PIPELINES_MAPPING["qwenimage21"].__name__, "QwenImage21Pipeline")
+
     def test_qwen_turbo_row_runs_its_own_schedule(self) -> None:
         row = _variant(IMAGE_MODEL_FAMILIES, QWEN_TURBO)
         self.assertEqual(row["engine"], "sdcpp")

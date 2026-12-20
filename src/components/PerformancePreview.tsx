@@ -3,7 +3,7 @@ import type { PreviewMetrics } from "../types";
 import { MemoryBar } from "./MemoryBar";
 import { cardSplitFor } from "./MoeOffloadField";
 import { ProgressRow } from "./ProgressRow";
-import { getCacheFitStatus, usableCardGb } from "../utils/cache";
+import { CHAT_RUNTIME_SHARE, getCacheFitStatus, usableCardGb } from "../utils/cache";
 import { measuredSettingsParts, measuredSpeedState, offloadWarning } from "./performancePreviewNotes";
 import type { TFunction } from "i18next";
 import "./performancePreview.css";
@@ -70,7 +70,11 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
     : Math.max(0, totalMemoryGb - availableMemoryGb - reclaimGb);
   // A mixture of experts keeps some experts in system RAM when the whole file does not fit the card (FU-550), so
   // the card holds only its share: the bar said "will not start" for a 33 GB model that loads on a 24 GB card.
-  const barWeightsGb = cardSplit ? Math.max(0, cardSplit.gpuGb - preview.optimizedCacheGb) : diskGb;
+  // Off a card the weights are counted with the runtime share the fit badge and the load check add (B1416), so the
+  // bar and the badge give the same need. A card split already holds llama.cpp's compute buffer, and an engine that
+  // reports its own cache (``fitCacheGb``) is sized as it reports.
+  const runtimeGb = !onCard && !cardSplit && fitCacheGb == null ? diskGb * CHAT_RUNTIME_SHARE : 0;
+  const barWeightsGb = cardSplit ? Math.max(0, cardSplit.gpuGb - preview.optimizedCacheGb) : diskGb + runtimeGb;
   const speedMeasured = preview.speedSource === "measured";
   // A measured speed is labelled with the settings it was taken at; its verdict ("Very fast") stands only when those
   // are the settings now chosen.
@@ -137,6 +141,7 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
         totalGb={memoryBase}
         usedNowGb={memoryUsedNow}
         weightsGb={barWeightsGb}
+        withRuntime={runtimeGb > 0}
         cacheGb={heldCacheGb}
         budget={preview.memory}
         hostGb={cardSplit?.ramGb}

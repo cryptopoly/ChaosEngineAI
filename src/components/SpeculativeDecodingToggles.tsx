@@ -404,6 +404,16 @@ export function SpeculativeDecodingToggles({
             </div>
           </div>
         ) : null}
+        {settings.speculativeDecoding ? (
+          // B0134: on stories and other free prose the draft is mostly rejected, so each step pays a check for
+          // nothing (21 to 37 tok/s against 84 plain on Qwen3-Coder-30B-A3B); code and reasoning gain.
+          <p className="muted-text" style={{ margin: "4px 0" }} data-testid="speculative-prose-note">
+            {t("speculativeNote.prose", {
+              defaultValue:
+                "Speeds up code, reasoning and replies that repeat their input. On stories and other free prose it can be slower than without it.",
+            })}
+          </p>
+        ) : null}
     </>
   );
 }

@@ -44,6 +44,7 @@ interface ChallengeSetupPanelProps {
   onUsePromptInNewChallenge: () => void;
   onRevealPath: (path: string) => void;
   onOpenFilePath: (path: string) => void;
+  onBrowsePrompts: () => void;
 }
 
 export function ChallengeSetupPanel({
@@ -75,11 +76,20 @@ export function ChallengeSetupPanel({
   onUsePromptInNewChallenge,
   onRevealPath,
   onOpenFilePath,
+  onBrowsePrompts,
 }: ChallengeSetupPanelProps) {
   const { t } = useTranslation("chat");
   return (
     <section className="panel html-challenge-setup-panel html-challenge-setup-panel--compact">
       <div className="html-challenge-setup-actions">
+        <button
+          className="secondary-button"
+          type="button"
+          disabled={busy}
+          onClick={onBrowsePrompts}
+        >
+          {t("htmlChallenge.actions.browsePrompts", { defaultValue: "Prompt library" })}
+        </button>
         {challenges.length > 0 ? (
           <div className="html-challenge-history-row">
             <button
@@ -174,6 +184,7 @@ export function ChallengeSetupPanel({
           value={title}
           onChange={(event) => onTitleChange(event.target.value)}
           placeholder={t("htmlChallenge.titlePlaceholder", { defaultValue: "Challenge title" })}
+          aria-label={t("htmlChallenge.titlePlaceholder", { defaultValue: "Challenge title" })}
           disabled={busy}
         />
         <textarea
@@ -181,6 +192,7 @@ export function ChallengeSetupPanel({
           value={prompt}
           onChange={(event) => onPromptChange(event.target.value)}
           placeholder={t("htmlChallenge.promptPlaceholder", { defaultValue: "Prompt all selected models with the same webpage challenge..." })}
+          aria-label={t("htmlChallenge.promptLabel", { defaultValue: "Challenge prompt" })}
           disabled={busy}
         />
       </div>

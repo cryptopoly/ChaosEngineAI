@@ -67,3 +67,16 @@ describe("summarizeLaunchSettings()", () => {
     expect(summary).not.toContain("TensorFold");
   });
 });
+
+describe("launch summary text comes from the catalogue (B1407)", () => {
+  it("reads the English catalogue and follows a translated one", async () => {
+    const { default: i18next } = await import("i18next");
+    expect(summarizeLaunchSettings(settings())).toBe("Native f16 · 8K ctx · 2K max · temp 0.7");
+    i18next.addResource("en", "chat", "launchSummary.ctx", "Kontext {value}");
+    try {
+      expect(summarizeLaunchSettings(settings())).toContain("Kontext 8K");
+    } finally {
+      i18next.addResource("en", "chat", "launchSummary.ctx", "{value} ctx");
+    }
+  });
+});

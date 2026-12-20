@@ -713,7 +713,9 @@
       "checkedOk": "已安装，检查通过",
       "checkedOkAt": "已安装，检查通过（{time}）",
       "troubleshoot": "故障排除",
-      "reinstallSmall": "重新安装"
+      "reinstallSmall": "重新安装",
+      "progressStep": null,
+      "progressLabel": null
     },
     "models": {
       "downloaded": "已下载",
@@ -891,6 +893,7 @@
       "kokoroMissing": "Kokoro 快速语音尚未安装。请在“语音设置 > 选择组件”中勾选（约 330 MB）。",
       "openModels": "打开语音模型",
       "macOnlyHidden": "适用于 Apple Silicon Mac 的语音模型的 {count} 个语音未列出：它们无法在这台电脑上运行。",
+      "openLanguage": null,
       "designMacOnly": "语音设计目前仅支持 Apple 芯片的 Mac。",
       "backupNoteVoice": "如果所选语音无法朗读（模型未下载或加载失败），将改由备用语音 {name} 朗读，并在对话中说明。",
       "backupNoteNone": "未设置备用语音：如果所选语音无法朗读，朗读和通话会显示错误，而不会切换语音。",
@@ -1082,7 +1085,8 @@
       "summaryPitch": "音高 {n}",
       "summarySeed": "种子 {n}",
       "summaryRandomSeed": "随机种子",
-      "summaryGuidance": "紧贴样本 {n}"
+      "summaryGuidance": "紧贴样本 {n}",
+      "noVoiceYet": null
     },
     "stop": "停止",
     "studio": {
@@ -1390,7 +1394,13 @@
       "studioSubtitle": "{lane}。一切都在这台电脑上运行；不会向网络发送任何内容。",
       "allReady": "语音设置：这台电脑能做的一切都已就绪",
       "someMissing": "语音设置:部分任务仍需下载。点击打开并安装",
-      "readyChip": "语音设置就绪"
+      "readyChip": "语音设置就绪",
+      "partFor": {
+        "kokoro": null,
+        "chinese": null,
+        "speech-gpu": null,
+        "stt-gpu": null
+      }
     },
     "errorActions": {
       "install-voice-runtime": "安装语音运行时",
@@ -1407,6 +1417,7 @@
     }
   },
   "residentChatModelNote": "已加载的聊天模型占用了其中约 {gb} GB 内存；卸载它即可释放这部分内存。",
+  "residentChatModelsNote": null,
   "mediaStudioBoosters": {
     "title": "性能增强",
     "forModel": "适用于 {model}",
@@ -1808,6 +1819,7 @@
       "title": "需要复制音乐模型的文件",
       "why": "这台电脑不允许从已下载的模型文件创建指向音乐文件夹的链接，因此需要复制 {count} 个文件（{size} GB）。这会占用额外磁盘空间，且只需进行一次。",
       "wayDeveloper": "打开开发人员模式（Windows 设置 > 系统 > 开发者选项），即可允许创建链接。",
+      "wayFileSystem": null,
       "waySameDrive": "或者将模型缓存放在与应用数据相同的磁盘（{targetDrive}）上。",
       "button": "立即复制（{size} GB，约 {minutes} 分钟）",
       "resume": "重新复制（{size} GB，约 {minutes} 分钟）",
@@ -2682,7 +2694,8 @@
       "shape": "画幅",
       "shapeLine": "{shape} · {width} × {height} px,按概览中的设置。",
       "changeShape": "以其他画幅导出",
-      "reframeWarn": "换一种画幅会改变整部影片:镜头在导出时重新构图而不是重新生成,所以每个画面的边缘会被裁掉或补边。"
+      "reframeWarn": "换一种画幅会改变整部影片:镜头在导出时重新构图而不是重新生成,所以每个画面的边缘会被裁掉或补边。",
+      "changed": null
     },
     "importAudio": "导入音频",
     "importAudioPath": "音频文件路径",
@@ -2868,7 +2881,8 @@
       "downloading": "没有正在下载的音乐模型。",
       "firstRun": "选一个音乐模型开始。{name}（{size}，{licence}）适合这台电脑。",
       "firstRunAction": "下载 {name}",
-      "installed": "还没有安装音乐模型。请从可用模型中选一个下载。"
+      "installed": "还没有安装音乐模型。请从可用模型中选一个下载。",
+      "filmPick": null
     },
     "filter": {
       "commercialOnly": "可商用",
@@ -3038,7 +3052,7 @@
     "pastePath": "改为粘贴路径",
     "pathLabel": "图片路径",
     "searchGallery": "搜索图片库",
-    "shotTake": "镜头 {shot} · 版本 {take}",
+    "shotPicture": null,
     "source": {
       "file": "选择文件",
       "gallery": "图片库",

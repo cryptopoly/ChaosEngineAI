@@ -11,6 +11,8 @@ export interface BenchmarkRunHeaderProps {
   onBenchmarkDraftChange: <K extends keyof BenchmarkRunPayload>(key: K, value: BenchmarkRunPayload[K]) => void;
   onBenchmarkPromptIdChange: (id: string) => void;
   onShowBenchmarkPickerChange: (open: boolean) => void;
+  /** Perplexity and task accuracy run in the MLX worker only, so they are offered on Apple Silicon only (B0473). */
+  evalModesOffered?: boolean;
 }
 
 /** The benchmark model card, the mode and the prompt preset (moved out of BenchmarkRunTab, UX declutter phase 8). */
@@ -21,8 +23,10 @@ export function BenchmarkRunHeader({
   onBenchmarkDraftChange,
   onBenchmarkPromptIdChange,
   onShowBenchmarkPickerChange,
+  evalModesOffered = true,
 }: BenchmarkRunHeaderProps) {
   const { t } = useTranslation("common");
+  const mode = evalModesOffered ? benchmarkDraft.mode ?? "throughput" : "throughput";
   return (
     <div className="benchmark-run-header-grid">
       <label className="field">
@@ -45,15 +49,19 @@ export function BenchmarkRunHeader({
           {t("benchmarkTab.mode", { defaultValue: "Benchmark mode" })}
           <select
             className="text-input"
-            value={benchmarkDraft.mode ?? "throughput"}
+            value={mode}
             onChange={(event) => onBenchmarkDraftChange("mode", event.target.value as any)}
           >
             <option value="throughput">{t("benchmarkTab.modeThroughput", { defaultValue: "Throughput (tok/s)" })}</option>
-            <option value="perplexity">{t("benchmarkTab.modePerplexity", { defaultValue: "Perplexity (quality)" })}</option>
-            <option value="task_accuracy">{t("benchmarkTab.modeTaskAccuracy", { defaultValue: "Task Accuracy (MMLU / HellaSwag)" })}</option>
+            {evalModesOffered ? (
+              <>
+                <option value="perplexity">{t("benchmarkTab.modePerplexity", { defaultValue: "Perplexity (quality)" })}</option>
+                <option value="task_accuracy">{t("benchmarkTab.modeTaskAccuracy", { defaultValue: "Task Accuracy (MMLU / HellaSwag)" })}</option>
+              </>
+            ) : null}
           </select>
         </label>
-        {(!benchmarkDraft.mode || benchmarkDraft.mode === "throughput") ? (
+        {mode === "throughput" ? (
           <label className="field">
             {t("benchmarkTab.promptPreset", { defaultValue: "Prompt preset" })}
             <select

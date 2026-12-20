@@ -54,14 +54,14 @@ export function modelStatusDetail(status: ResolvedModelStatus, t: TFunction<"lib
   return null;
 }
 
-/** The status icon with its word beside it: an icon alone left people guessing what the colours meant. */
 export function ModelStatusChip({ status, reason }: { status: ResolvedModelStatus; reason?: string | null }) {
   const { t } = useTranslation("library");
-  const label = modelStatusLabel(status, t);
   return (
-    <span className="model-status-chip">
-      <StatusIcon status={status.chip} label={label} detail={modelStatusDetail(status, t, reason)} />
-      <span className="model-status-chip__word" aria-hidden="true">{label}</span>
-    </span>
+    <StatusIcon
+      status={status.chip}
+      label={modelStatusLabel(status, t)}
+      detail={modelStatusDetail(status, t, reason)}
+      showLabel
+    />
   );
 }

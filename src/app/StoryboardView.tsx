@@ -17,11 +17,12 @@ import type { AppTabContext } from "./context";
  * stored route, so the entry reopens where the user left off; galleries and old tab ids write the route
  * before they move here. Only reachable when HOME_STUDIO_ENABLED is true.
  */
-function videoFitSource(ctx: AppTabContext): VideoFitSource {
+export function videoFitSource(ctx: AppTabContext): VideoFitSource {
   const status = ctx.videoState.videoRuntimeStatus;
   return {
     variants: ctx.videoState.installedVideoVariants,
-    device: status.device ?? null,
+    // Before a model loads ``device`` is null: the backend's expected device beats a guess from the browser (B1537).
+    device: status.device ?? status.expectedDevice ?? null,
     deviceMemoryGb: status.deviceMemoryGb ?? null,
     residentGb: ctx.workspace.runtime.residentModelGb ?? null,
   };
@@ -107,9 +108,10 @@ export function StoryboardView({ ctx }: { ctx: AppTabContext }) {
     dataDirectory: ctx.settings.settingsDraft.dataDirectory,
     chat: planChat(ctx),
     onOpenAppTab: (tab, search) => {
-      // The page says "Back to {film}" while it is the one the film opened; Chat Models opens on the model asked for.
+      // The page says "Back to {film}" while it is the one the film opened; Chat Models opens on the model asked for,
+      // Music Models puts the film's music pick first.
       const film = projectName(route.projectId);
-      setFilmReturn(film ? { tab, film } : null);
+      setFilmReturn(film ? { tab, film, ...(tab === "music-models" && search ? { pick: search } : {}) } : null);
       if (tab === "chat-models" && search) ctx.models.setSearchInput(search);
       void ctx.setActiveTab(tab);
     },

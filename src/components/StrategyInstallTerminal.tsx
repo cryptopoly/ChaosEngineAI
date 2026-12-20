@@ -1,8 +1,12 @@
 /** A cache strategy's install output, collapsed by default (launch settings). */
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { StrategyInstallLog, StrategyInstallLogStep } from "../types";
+import { cancelSystemInstall } from "../api";
+
+/** Install steps that run as a background system install, which Cancel can stop (B1442). */
+const CANCELLABLE_SYSTEM_INSTALLS = new Set(["llama-server-turbo"]);
 
 export function StrategyInstallTerminal({
   label,
@@ -21,6 +25,14 @@ export function StrategyInstallTerminal({
   // The running step's elapsed time and current step also go in the summary line, which stays in view while the
   // output below follows the newest lines.
   const runningStep = log?.steps.find((step) => step.status === "running");
+  const cancellable = status === "running" && runningStep != null && CANCELLABLE_SYSTEM_INSTALLS.has(runningStep.id);
+  const [cancelling, setCancelling] = useState(false);
+  const cancel = () => {
+    if (!runningStep) return;
+    setCancelling(true);
+    // The install's own poll sees the job end and closes the log; a failed ask leaves the button to try again.
+    void cancelSystemInstall(runningStep.id).catch(() => setCancelling(false));
+  };
   const outputRef = useRef<HTMLPreElement>(null);
   const lines = log?.steps.length
     ? log.steps.map((step) => [
@@ -55,6 +67,13 @@ export function StrategyInstallTerminal({
           ? <span>{t("installTerminal.startedAt", { time: log.startedAt, defaultValue: "Started {time}" })}</span>
           : <span>{t("installTerminal.collapsedHint", { defaultValue: "Collapsed by default. Open after an install attempt to inspect failures." })}</span>}
         {log?.finishedAt ? <span>{t("installTerminal.finishedAt", { time: log.finishedAt, defaultValue: "Finished {time}" })}</span> : null}
+        {cancellable ? (
+          <button type="button" className="secondary-button small-button" disabled={cancelling} onClick={cancel}>
+            {cancelling
+              ? t("installTerminal.cancelling", { defaultValue: "Cancelling..." })
+              : t("installTerminal.cancel", { defaultValue: "Cancel" })}
+          </button>
+        ) : null}
       </div>
       <pre
         ref={outputRef}

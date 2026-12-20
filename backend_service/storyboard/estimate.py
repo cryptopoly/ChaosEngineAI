@@ -19,7 +19,8 @@ shot list's length cap reads) and the longest length that does.
 Reference pictures (the cast and the style a still is made with, ``generators.still_references``) each add about one
 picture's time (``reference_factor``): measured times are brought back to a picture with none by the number the take
 recorded (``stillRefs``; an older take counts its shot's pictures now), and each still is priced with its own. With no
-still of this model yet, this project's candidate pictures (the Style and Cast steps) price the stills by the curve.
+still of this model yet, the quickest of this project's candidate pictures (the Style and Cast steps) prices the stills
+by the curve: the first after a load carries the model's load time.
 """
 
 from __future__ import annotations
@@ -172,7 +173,9 @@ def _scaled_takes(project: Project, kind: str, variant: dict[str, Any], shots: l
     if kind == "still" and not timed and not older:
         from backend_service.storyboard.candidates import measured_ratios
 
-        timed = measured_ratios(project, variant)  # timed from when the slot was held
+        # Few, and the first after a load carries the model's load time (B1579: four cast pictures priced 63 stills at
+        # 107 min, real 72): only the quickest one counts, as an older time does.
+        older = measured_ratios(project, variant)
     ratios = clock_rule(timed, older)
     if not ratios:
         return None

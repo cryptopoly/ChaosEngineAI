@@ -235,3 +235,21 @@ class QueueRouteTests(StoryboardRouteCase):
         self.assertEqual(self.post(f"/projects/{pid}/batches/b_feedbeef/cancel"), {"cancelled": True})
         self.assertEqual(self.get(f"/projects/{pid}/batches/b_feedbeef")["batch"]["state"], "cancelled")
         self.post(f"/projects/{pid}/batches/b_nothere1/cancel", code=404)
+
+
+class KeepRecordsTests(QueueCase):
+    """B1504: pruning to KEEP_BATCHES never drops a record still waiting its turn, making or paused."""
+
+    def test_open_records_survive_many_ended_runs(self):
+        from backend_service.storyboard.batch import KEEP_BATCHES, keep_records
+        from backend_service.storyboard.models import BatchRecord
+
+        waiting = BatchRecord(id="b_waiting1", what="still", state="queued")
+        paused = BatchRecord(id="b_paused01", what="clip", state="paused")
+        ended = [BatchRecord(id=f"b_done{i:04d}", what="still", state="done") for i in range(KEEP_BATCHES + 5)]
+        kept = keep_records([waiting, paused, *ended])
+        self.assertEqual(len(kept), KEEP_BATCHES)
+        self.assertEqual([r.id for r in kept[:2]], ["b_waiting1", "b_paused01"])
+        self.assertEqual([r.id for r in kept[2:]], [r.id for r in ended[-(KEEP_BATCHES - 2):]])
+        few = [BatchRecord(id=f"b_done{i:04d}", what="still", state="done") for i in range(3)]
+        self.assertEqual(keep_records(few), few)

@@ -3,8 +3,9 @@
    the compact sizes; a touch screen in a project already gets 44 px (`styles.css`, pointer: coarse). The sizes are
    divided by the UI scale (`--ui-scale`, the zoom of the webview or the shell) so they are 32 px on screen. min-height (never height)
    so a component's own size still applies when it is larger. Only icon-only buttons get a min-width: on a button with
-   text it would replace the flex default (as wide as the text) and let the button shrink under its label. Text links
-   (a licence, "Open in Storyboard") are left as they are. */
+   text it would replace the flex default (as wide as the text) and let the button shrink under its label. Stand-alone
+   text links ("Open the shot", "Show 5 sizes", Licence / Source) get the same 32 px height (B1406); a link inside a
+   licence chip stays the chip's size. */
 @media (max-width: 600px) {
   :is(
     .primary-button,
@@ -34,6 +35,13 @@
     .length-strip__part,
     .html-challenge-layout-toggle > button
   ) {
+    min-height: calc(32px / var(--ui-scale, 1));
+  }
+
+  /* Stand-alone text links: still text, in a box as tall as a button. */
+  :is(.link-button, .mixer__link, .video-tools-row__link) {
+    display: inline-flex;
+    align-items: center;
     min-height: calc(32px / var(--ui-scale, 1));
   }
 

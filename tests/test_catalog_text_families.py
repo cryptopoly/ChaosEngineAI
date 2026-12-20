@@ -321,6 +321,21 @@ class NewTextFamiliesTests(unittest.TestCase):
         newest = max(v.get("releaseDate") or "" for f in MODEL_FAMILIES for v in f["variants"])
         self.assertEqual(row["releaseDate"], newest)
 
+    def test_kolibri_shows_its_new_name(self):
+        # Aleph Alpha renamed Kolibri 1 to Bienenelfe; ids and repos keep the old name so downloads still match.
+        fam = self.by_id["kolibri-1"]
+        self.assertEqual(fam["name"], "Bienenelfe")
+        self.assertIn("Kolibri 1", fam["description"])
+        for row in fam["variants"]:
+            self.assertTrue(row["name"].startswith("Bienenelfe "), row["name"])
+            self.assertIn("Kolibri-1", row["repo"])
+
+    def test_older_families_carry_their_release_month(self):
+        # B1441: undated rows sort last under "newest released first", below rows years newer.
+        for fid in ("qwen-3-5", "nemotron-3-nano", "qwen3-coder"):
+            for row in self.by_id[fid]["variants"]:
+                self.assertRegex(row.get("releaseDate") or "", r"^\d{4}-\d{2}$", row["id"])
+
 
 if __name__ == "__main__":
     unittest.main()

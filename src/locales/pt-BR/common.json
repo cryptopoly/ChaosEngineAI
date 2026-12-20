@@ -1196,7 +1196,10 @@
     "launchReset": "Redefinir as configurações de início para os padrões do app",
     "cancelButton": "Cancelar",
     "busyConfirm": "Carregar mesmo assim",
-    "previewNeedsModel": "Escolha um modelo para ver a velocidade esperada, a memória e se ele cabe."
+    "previewNeedsModel": "Escolha um modelo para ver a velocidade esperada, a memória e se ele cabe.",
+    "tensorfoldNotOffered": null,
+    "tensorfoldServes": null,
+    "tensorfoldServesNone": null
   },
   "modelPicker": {
     "weightFileTitle": "Selecionar arquivo de pesos: {name}",
@@ -1606,7 +1609,8 @@
     "inSystemRam": "Outros {value} GB ficam na RAM do sistema.",
     "reclaim": "Livre inclui os {value} GB que o modelo de chat carregado libera ao carregar este.",
     "embeddingsInRam": "{value} GB de embeddings ficam na RAM do sistema (o llama.cpp sempre os mantém na CPU).",
-    "expertsInRam": "{value} GB de especialistas esperam na RAM do sistema."
+    "expertsInRam": "{value} GB de especialistas esperam na RAM do sistema.",
+    "weightsWithRuntime": null
   },
   "updater": {
     "noUpdatesMessage": "Você está na versão mais recente do ChaosEngineAI.",

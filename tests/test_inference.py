@@ -520,6 +520,46 @@ class GgufTargetDetectionTests(unittest.TestCase):
             "Retry with Native f16 or inspect the full server log for the real failure.",
         )
 
+    def test_an_unknown_pre_tokenizer_says_to_update_llama_server(self):
+        # B1424: Qwen 4 on a b13044 Homebrew llama-server stopped with this raw vocabulary log.
+        logs = (
+            "build: 13044 (1f8baae28) with Apple clang version 17.0.0 for arm64-apple-darwin25\n"
+            "llama_model_load: error loading model: error loading model vocabulary: unknown pre-tokenizer type: 'qwen4'"
+        )
+        message = _friendly_llama_error(logs)
+        self.assertIn("('qwen4')", message)
+        self.assertIn("build 13044", message)
+        self.assertIn("brew upgrade llama.cpp", message)
+        from backend_service.helpers.llama_cuda import LLAMA_CPP_TAG
+
+        self.assertIn(LLAMA_CPP_TAG, message)
+        self.assertNotIn("error loading model vocabulary", message)
+
+
+class LlamaServerStatusTests(unittest.TestCase):
+    """B1424: the status route says when the llama-server in use is older than the pinned llama.cpp tag."""
+
+    def _status(self, build: str | None) -> dict:
+        from backend_service.routes.setup import llama_server
+
+        with mock.patch.object(llama_server, "_resolve_llama_server", return_value=Path("/x/llama-server")), \
+                mock.patch.object(llama_server, "_version_string", return_value=(f"{build} (abc)", build)), \
+                mock.patch.object(llama_server, "_supports_draft_mtp", return_value=True):
+            return llama_server.llama_server_status()
+
+    def test_an_older_build_is_outdated_with_a_message(self):
+        from backend_service.helpers.llama_cuda import LLAMA_CPP_TAG
+
+        pinned = int(LLAMA_CPP_TAG[1:])
+        old = self._status(str(pinned - 505))
+        self.assertTrue(old["outdated"])
+        self.assertEqual(old["pinnedBuild"], pinned)
+        self.assertIn(LLAMA_CPP_TAG, old["message"])
+        same = self._status(str(pinned))
+        self.assertFalse(same["outdated"])
+        self.assertIsNone(same["message"])
+        self.assertFalse(self._status(None)["outdated"])
+
 
 class LlamaCppToolCallTests(unittest.TestCase):
     """llama-server parses tool calls itself and returns them structured with
@@ -1031,6 +1071,20 @@ class RuntimeControllerWarmPoolTests(unittest.TestCase):
             # A server on the card with nothing measured in RAM gives none back, not its file size.
             engines[0].card_bytes = 18 * gib
             self.assertEqual(controller.reclaimable_ram_bytes(), 2 * gib)
+
+    def test_an_engine_in_both_the_active_slot_and_the_warm_pool_counts_once(self):
+        # B0229: a 15 GB chat model read as "about 30 GB" in the Video Studio heads-up.
+        controller = self._controller()
+        engine = DummyEngine("A")
+        controller._select_engine = mock.Mock(return_value=engine)
+        self._load(controller, "model-a", context_tokens=8192)
+        controller._warm_pool["same"] = (controller.engine, controller.loaded_model)
+        gib = 1024 ** 3
+        with mock.patch.object(controller, "_engine_resident_bytes", return_value=15 * gib), \
+                mock.patch.object(controller, "_in_use_bytes", return_value=60 * gib):
+            self.assertEqual(controller.reclaimable_model_bytes(), 15 * gib)
+            self.assertEqual(controller.reclaimable_ram_bytes(), 15 * gib)
+            self.assertEqual(len(controller._resident_pairs()), 1)
 
     def test_reclaimable_memory_is_what_unloading_returns_never_more_than_in_use(self):
         # B-1: Qwen4 (33.6 GB GGUF) on llama.cpp on a 64 GB Mac held 21.8 GB resident; crediting the file size on top

@@ -1171,7 +1171,12 @@ class VideoRuntimeManager:
         presence so the UI can prompt the user to stage `sd` ahead of
         the FU-008 generation cutover.
         """
-        return self._get_sdcpp_video().probe().to_dict()
+        status = self._get_sdcpp_video().probe().to_dict()
+        if status.get("device"):
+            from backend_service.sdcpp_video_runtime import sd_device_name
+
+            status["deviceName"] = sd_device_name(status["device"])  # B0436: the GPU's name for a CUDA build
+        return status
 
     def preload(self, repo: str, use_nf4: bool = False) -> dict[str, Any]:
         from backend_service.sdcpp_video_runtime import requires_sdcpp

@@ -158,7 +158,7 @@ export function compactSettingsSummary(
     parts.splice(1, 0, cacheDetail);
   }
   parts.push(reasoningLabel(slot.thinkingMode, slot.reasoningEffort));
-  if (slot.seed != null) parts.push(`seed ${slot.seed}`);
+  if (slot.seed != null) parts.push(i18next.t("chat:launchSummary.seed", { defaultValue: "seed {value}", value: slot.seed }));
   return parts.join(" · ");
 }
 
@@ -234,7 +234,7 @@ export function applySlotStreamEvent(
     next = {
       ...next,
       loading: false,
-      loadingMessage: "Generating...",
+      loadingMessage: i18next.t("chat:htmlChallenge.status.generating", { defaultValue: "Generating..." }),
       loadSeconds: event.loadSeconds ?? next.loadSeconds,
       metrics: mergeMetrics(next.metrics, event),
     };

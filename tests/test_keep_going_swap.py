@@ -30,6 +30,29 @@ class SwapRuleTests(unittest.TestCase):
         self.assertEqual(swap_decision("auto", job_gb=10, free_gb=None, chat_gb=16).why, "unknown")
         self.assertTrue(swap_decision("auto", job_gb=18, free_gb=6, chat_gb=None).swap)
 
+    def test_auto_checks_system_memory_on_a_cuda_card(self):
+        # B1303: an LTX-2.3 clip (about 26 GB) fits a free 24 GB card's figure here, but 12 GB of RAM is free beside
+        # a chat model whose 33 GB of files sit partly in system memory: unloading it makes the room.
+        self.assertEqual(swap_decision("auto", job_gb=20, free_gb=22, chat_gb=2, free_ram_gb=12, chat_ram_gb=33).why, "ram")
+        # Enough RAM, or RAM the chat model would not free in time: no swap.
+        self.assertEqual(swap_decision("auto", job_gb=20, free_gb=22, chat_gb=2, free_ram_gb=40, chat_ram_gb=33).why, "fits")
+        self.assertEqual(swap_decision("auto", job_gb=20, free_gb=22, chat_gb=2, free_ram_gb=4, chat_ram_gb=5).why, "fits")
+        self.assertEqual(swap_decision("auto", job_gb=20, free_gb=22, chat_gb=2, free_ram_gb=None, chat_ram_gb=33).why, "fits")
+
+    def test_app_swap_reads_system_memory_only_on_a_cuda_host(self):
+        from unittest import mock
+
+        from backend_service.keep_going.gpu_swap import AppSwap
+
+        swap = AppSwap(SimpleNamespace(runtime=SimpleNamespace(loaded_model=None)))
+        with mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=None):
+            self.assertIsNone(swap.free_ram_gb())
+        memory = SimpleNamespace(available=12 * 1024 ** 3)
+        with mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=20.0), \
+                mock.patch("psutil.virtual_memory", return_value=memory):
+            self.assertAlmostEqual(swap.free_ram_gb(), 12.0)
+        self.assertIsNone(swap.chat_ram_gb())
+
     def test_launch_fields_restore_the_same_settings(self):
         loaded = SimpleNamespace(ref="q", name="Q", canonicalRepo="org/q", source="library", backend="llama.cpp",
                                  path="/m/q.gguf", cacheStrategy="turboquant", cacheBits=4, fp16Layers=2,
@@ -69,7 +92,7 @@ class FakeSwap:
         if self.reload_error:
             raise RuntimeError(self.reload_error)
 
-    def start_render(self, app_request, name, args, project_id=None):
+    def start_render(self, app_request, name, args, project_id=None, thread=None):
         self.calls.append(("render", name, args.get("what")))
         if self.on_render:
             return self.on_render(name, args)

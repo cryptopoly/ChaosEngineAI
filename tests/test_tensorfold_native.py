@@ -556,6 +556,29 @@ class StatusAndEngine(InstallerBase):
         self.assertNotIn("--api-key", command)
         self.assertEqual(self.engine._auth_headers(), {})
 
+    def test_the_key_goes_in_a_private_file_when_the_binary_reads_one(self):
+        # B1369: on the command line any program on the computer can read the key.
+        import os
+        import stat
+
+        from backend_service.inference.tensorfold_engine import TensorFoldEngine
+
+        command = self._mac_load("LiquidAI/LFM3-1.7B-MLX-4bit", extra_flags=("--api-key", "--api-key-file"))
+        self.assertNotIn("--api-key", command)
+        key_file = Path(command[command.index("--api-key-file") + 1])
+        try:
+            self.assertEqual(key_file.read_text(encoding="utf-8"), f"{self.engine._api_key}\n")
+            self.assertNotIn(self.engine._api_key, " ".join(command))
+            if os.name == "posix":
+                self.assertEqual(stat.S_IMODE(key_file.stat().st_mode), 0o600)
+            self.assertEqual(self.engine._auth_headers(), {"Authorization": f"Bearer {self.engine._api_key}"})
+            self.engine.process = None  # the stub process has nothing to stop
+            TensorFoldEngine._cleanup_process(self.engine)  # the server stops: its key file goes
+            self.assertFalse(key_file.exists())
+            self.assertIsNone(self.engine._key_file)
+        finally:
+            key_file.unlink(missing_ok=True)
+
     def test_mac_family_table_supplies_drafter_and_vision(self):
         # FU-168: checkpoints without a CUDA VRAM row take their drafter and
         # vision from the Mac family table.

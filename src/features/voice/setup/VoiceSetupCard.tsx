@@ -309,7 +309,10 @@ export function VoiceSetupCard({ runtime, pack, catalog, onRuntimeChanged, onOpe
           runtime.installed
             ? // Ticked while its install runs; unticked while its removal runs.
               (extra.installed || (job.running && job.extras.includes(extra.id))) && busyExtra !== extra.id
-            : chosen.has(extra.id)
+            : // B0325: while the first install runs, the job's own list, so a reload keeps the parts it is adding.
+              job.running
+              ? job.extras.includes(extra.id)
+              : chosen.has(extra.id)
         }
         onToggle={(extra, on) => void toggleExtra(extra, on)}
         model={!runtime.installed && fullModel ? { name: fullModel.name, gb: fullModel.downloadGb ?? fullModel.sizeGb } : null}

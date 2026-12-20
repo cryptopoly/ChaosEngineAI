@@ -59,7 +59,7 @@ export interface ProjectWorkspaceDeps {
   /** The Plan tab's chat model: what is loaded and how to load one from there (S8). */
   chat?: PlanChatDeps;
   /** Opens another tab of the app (a failed shot's "Open Image Models", the Upscale add-on). */
-  /** Open an app page from the film; ``search`` opens Chat Models on that model. */
+  /** Open an app page from the film; ``search`` opens Chat Models on that model, or names Music Models' film pick. */
   onOpenAppTab?: (tab: ProjectAppTab, search?: string) => void;
 }
 

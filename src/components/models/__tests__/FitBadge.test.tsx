@@ -88,7 +88,7 @@ describe("FitBadge", () => {
     expect(markup).toContain("fit-badge--tight");
     expect(markup).toContain(">Tight<");
     expect(markup).not.toContain("fit-badge__basis");
-    expect(markup).toContain("Measured on this machine.");
+    expect(markup).toContain("Measured in a real run on this kind of computer.");
   });
 
   it("shows Won't fit from the status, not from the sign of the headroom", () => {

@@ -253,7 +253,7 @@ export function ReferenceImagePicker({ title, project, imageGallery, room, onPic
               ) : (
                 <ul className="picker-grid">
                   {stills.map((still) => {
-                    const label = t("picker.shotTake", { defaultValue: "Shot {shot} · take {take}", shot: still.shotNumber, take: still.takeNumber });
+                    const label = t("picker.shotPicture", { defaultValue: "Shot {shot} · picture {picture}", shot: still.shotNumber, picture: still.pictureNumber });
                     return (
                       <li key={still.key}>
                         <button

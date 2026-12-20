@@ -244,6 +244,9 @@ class LoadedModelInfo:
     # that Vision would load. Projector present and Vision off is a text-only load the app can reload with Vision.
     vision: bool = False
     visionAvailable: bool = False
+    # llama.cpp speculative decoding as started (B0441): ``type`` (``--spec-type``), ``draftN`` (the draft length,
+    # ``--spec-draft-n-max``) and ``drafter`` (the sidecar file's name); None without drafting or on other engines.
+    specDraft: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         # Phase 2.11: include resolved capabilities so the frontend can
@@ -287,6 +290,7 @@ class LoadedModelInfo:
             "requestedMoeCpuLayers": self.requestedMoeCpuLayers,
             "vision": self.vision,
             "visionAvailable": self.visionAvailable,
+            "specDraft": self.specDraft,
             "capabilities": capabilities,
         }
 

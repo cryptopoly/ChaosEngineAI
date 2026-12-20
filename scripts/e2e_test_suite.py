@@ -118,6 +118,20 @@ def _non_mlx_engine_skip(loaded: Any) -> str | None:
     return f"loaded engine is {engine!r}, not MLX; the settings guard check is the MLX lane's"
 
 
+def _gguf_has_mtp_head(path: str | Path) -> bool:
+    """True when a GGUF model file (not a drafter or projector) holds MTP layers in its own tensor table
+    (``blk.N.nextn.*``, or the older ``mtp_*`` names), read from its header."""
+    from backend_service.helpers.gguf_header import read_gguf_header  # noqa: PLC0415
+    from backend_service.helpers.text_gguf import is_aux_gguf  # noqa: PLC0415
+
+    target = Path(path)
+    if not target.is_file() or is_aux_gguf(target.name):
+        return False
+    header = read_gguf_header(target)
+    return header is not None and any(".nextn." in name or name.startswith("mtp_") or ".mtp_" in name
+                                      for name, _dims, _size in header.tensors)
+
+
 def _holds_model_gguf(path: str | Path) -> bool:
     """True when a GGUF library row's file or folder holds model weights, not only a drafter or projector.
 
@@ -1360,12 +1374,14 @@ def phase_1(cap: Capability) -> PhaseResult:
     def _gguf_mtp():
         if not cap.gguf_available:
             return "skip", "GGUF backend not available", {}
+        # B1433: an "mtp" in the name is not enough (a repo can be named for MTP and ship its head as a sidecar, or
+        # the file can be the drafter alone): the file must hold an MTP head itself.
         mtp_files = [
             (ref, p) for (ref, p) in cap.local_gguf_files
-            if "mtp" in ref.lower() or "mtp" in p.lower()
+            if ("mtp" in ref.lower() or "mtp" in p.lower()) and _gguf_has_mtp_head(p)
         ]
         if not mtp_files:
-            return "skip", "no MTP-GGUF on disk", {}
+            return "skip", "no MTP-GGUF with an MTP head on disk", {}
         if not cap.gguf_mtp_available:
             return "skip", "llama-server lacks --spec-type draft-mtp (FU-047)", {}
         ref, gguf_path = mtp_files[0]

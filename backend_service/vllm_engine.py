@@ -283,6 +283,7 @@ class VLLMEngine(BaseInferenceEngine):
                         allow_dflash2=True,
                     )
                     if draft_model:
+                        # The drafter loads natively without remote code; see dflash_speculative_config.
                         spec_config: dict[str, Any] = {
                             "method": "dflash",
                             "model": draft_model,

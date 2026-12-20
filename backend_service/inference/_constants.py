@@ -15,6 +15,13 @@ DEFAULT_MLX_TIMEOUT_SECONDS = 120.0
 # especially on a first-time pull from Hugging Face. Allow a generous ceiling.
 MLX_LOAD_TIMEOUT_SECONDS = 1800.0
 DEFAULT_LLAMA_TIMEOUT_SECONDS = 120.0
+
+
+def non_stream_timeout_seconds(max_tokens: int | None) -> float:
+    """How long to wait for a non-streamed reply from a local server: it sends nothing until the reply is whole,
+    so wait for the longest reply the request allows (2 tok/s worst case), not a fixed 120 s (FU-186)."""
+    return min(max(DEFAULT_LLAMA_TIMEOUT_SECONDS, 60.0 + max(int(max_tokens or 0), 0) * 0.5), 1800.0)
+
 # How long a streaming reply may go without a byte from a local server (prompt processing included): the
 # timeout applies to each socket read, and the first token only comes once the whole prompt is read, which
 # takes minutes for a long prompt on a slow card, so 120 s cut such streams off.

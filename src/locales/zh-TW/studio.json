@@ -4477,6 +4477,11 @@
       "silent": "這個片段中沒有聽到說話聲，所以可能沒有說出它的台詞（{n} 句）。",
       "voice": "改用語音朗讀",
       "remake": "重新產生片段"
+    },
+    "clipLook": {
+      "fault": null,
+      "noReason": null,
+      "remake": null
     }
   },
   "colourFinish": {

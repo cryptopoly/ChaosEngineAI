@@ -4477,6 +4477,11 @@
       "silent": "Aucune parole n'a été entendue dans ce clip : il ne dit peut-être pas {n, plural, one {sa réplique} other {ses répliques}}.",
       "voice": "La faire lire par une voix",
       "remake": "Refaire le clip"
+    },
+    "clipLook": {
+      "fault": null,
+      "noReason": null,
+      "remake": null
     }
   },
   "colourFinish": {

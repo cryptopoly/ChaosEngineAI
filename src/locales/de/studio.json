@@ -4477,6 +4477,11 @@
       "silent": "In diesem Clip wurde keine Sprache gehört, daher spricht er {n, plural, one {seine Zeile} other {seine Zeilen}} vielleicht nicht.",
       "voice": "Stattdessen mit einer Stimme sprechen",
       "remake": "Clip neu machen"
+    },
+    "clipLook": {
+      "fault": null,
+      "noReason": null,
+      "remake": null
     }
   },
   "colourFinish": {

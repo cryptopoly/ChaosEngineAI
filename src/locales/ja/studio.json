@@ -4477,6 +4477,11 @@
       "silent": "このクリップでは音声が聞き取れなかったため、セリフ（{n} 本）を話していない可能性があります。",
       "voice": "代わりに音声で読み上げる",
       "remake": "クリップを作り直す"
+    },
+    "clipLook": {
+      "fault": null,
+      "noReason": null,
+      "remake": null
     }
   },
   "colourFinish": {

@@ -4477,6 +4477,11 @@
       "silent": "No se oyó habla en este clip, así que puede que no diga {n, plural, one {su línea} other {sus líneas}}.",
       "voice": "Que la lea una voz",
       "remake": "Rehacer el clip"
+    },
+    "clipLook": {
+      "fault": null,
+      "noReason": null,
+      "remake": null
     }
   },
   "colourFinish": {

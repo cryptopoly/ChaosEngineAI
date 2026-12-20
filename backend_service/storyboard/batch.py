@@ -31,6 +31,9 @@ Lines said in the clip (D0260, ``clip_lines``): a clip asked to say its shot's l
 ``speech``) is heard by ``hear`` (speech-to-text) and made once more with a new seed when it did not say them; the
 closer of the two is kept and its take records what was asked and heard (``Take.speech``).
 
+The picture check (D0234, ``look_check``): a made clip is looked at by ``look`` (the loaded chat model, when it sees
+pictures) and its take records the verdict (``Take.look``). Advice only: a check that cannot run leaves it unchecked.
+
 Lines refit (D0257): right before its first clip, a batch grows the shots whose clip it makes to fit their spoken
 lines (``line_fit.lengths``, up to 8 s), whoever started it, so lines written after an earlier fit are not cut off.
 """
@@ -46,7 +49,8 @@ from backend_service.progress import GenerationCancelled
 from backend_service.storyboard import batch_turn, clip_lines, clip_sound, deps, media, variations
 from backend_service.storyboard.deps import clip_outdated
 from backend_service.storyboard.failure import classify
-from backend_service.storyboard.models import MAX_TAKES, BatchRecord, ClipSpeech, BatchResult, Project, Shot, Take, new_id
+from backend_service.storyboard.models import (MAX_TAKES, BatchRecord, BatchResult, ClipLook, ClipSpeech, Project, Shot,
+                                               Take, new_id)
 from backend_service.storyboard.store import LIVE_BATCHES, ProjectStore, RevisionConflict, StoreError
 from backend_service.storyboard.variations import VARIATIONS
 
@@ -181,6 +185,8 @@ def put_media(folder: Path, shot: Shot, take: Take, kind: str, path: Path, info:
         clip_sound.measure_take(folder, take)  # its level, and music in it (B1491); a read that fails measures nothing
         speech = info.get("speech")
         take.speech = speech if isinstance(speech, ClipSpeech) else None  # the lines it says itself (D0260)
+        look = info.get("look")
+        take.look = look if isinstance(look, ClipLook) else None  # the picture check of the clip (D0234)
     take.settings = settings
 
 
@@ -249,6 +255,8 @@ class Batch:
         self.clip_image_refusal = clip_image_refusal
         # D0260: speech-to-text on a made clip that was asked to say lines (``clip_lines.Hear``); None checks nothing.
         self.hear: clip_lines.Hear | None = None
+        # D0234: a chat model that sees pictures looks at each made clip (``look_check.Look``); None checks nothing.
+        self.look: Callable[[Shot, Project, Path], ClipLook | None] | None = None
         self._refusal: tuple[str | None, str | None] | None = None  # (video model, reason) cache
         self.cancel_event = threading.Event()
         self.pause_event = threading.Event()
@@ -593,6 +601,13 @@ class Batch:
             # The measured time of this step rides with the take; the estimate uses it for this model next time.
             # It starts when the heavy slot was held: the wait behind other jobs is not making time.
             took = time.monotonic() - (self._held or began)
+            if kind == "clip" and self.look is not None and not self.cancel_event.is_set():
+                try:
+                    look = self.look(made_shot, project, Path(path))  # D0234: advice only
+                except Exception:  # noqa: BLE001 - a broken check never costs the clip
+                    look = None
+                if look is not None:
+                    info = {**info, "look": look}
             made = dict(info.get("settings") or {})
             staged = None
             if kind == "still":  # B1508: a still larger than asked (a model's own smallest side) is shrunk to that size
@@ -706,7 +721,7 @@ class Batch:
             elif kind == "still" and self.what == "redo-still" and active is not None and active.clip:
                 # The old clip stays until it is remade; it records the still it came from, so the shot shows stale.
                 take.clip, take.measuredSeconds, take.settings = active.clip, active.measuredSeconds, dict(active.settings)
-                take.sound, take.speech = active.sound, active.speech
+                take.sound, take.speech, take.look = active.sound, active.speech, active.look
                 take.hashes = {"clip": active.hashes["clip"]} if "clip" in active.hashes else {}
             shot.takes.append(take)
             self._takes[shot_id] = take.id

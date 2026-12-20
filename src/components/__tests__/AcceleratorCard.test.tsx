@@ -1,7 +1,9 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import type { NativeBackendStatus } from "../../types/server";
 import {
+  AcceleratorCard,
   actionLabelFor,
   platformLabel,
   readInstalled,
@@ -71,7 +73,7 @@ describe("readVersion", () => {
 
 describe("platformLabel", () => {
   it("maps every gate to a human-readable string", () => {
-    expect(platformLabel("cuda")).toBe("CUDA only");
+    expect(platformLabel("cuda")).toBe("NVIDIA GPUs only");
     expect(platformLabel("apple-silicon")).toBe("Apple Silicon only");
     expect(platformLabel("any")).toBe("Cross-platform");
   });
@@ -124,5 +126,19 @@ describe("boosters the app cannot install", () => {
     expect(meta.manualSetup).toBe(true);
     expect(actionLabelFor({ installed: false, installing: false, hasError: false, installMode: meta.installMode,
       manualSetup: meta.manualSetup })).toBeNull();
+  });
+});
+
+describe("row Status column (B0458)", () => {
+  const dflashCuda = getAccelerator("dflash-cuda")!;
+  const row = (caps: NativeBackendStatus) =>
+    renderToStaticMarkup(<table><tbody><AcceleratorCard meta={dflashCuda} capabilities={caps} variant="row" showIncompatible /></tbody></table>);
+
+  it("says Not installed instead of leaving the cell empty", () => {
+    expect(row(makeCaps())).toContain("Not installed");
+  });
+
+  it("says a row cannot run here on a Mac", () => {
+    expect(row(makeCaps({ mlxAvailable: true }))).toContain("Does not run here");
   });
 });

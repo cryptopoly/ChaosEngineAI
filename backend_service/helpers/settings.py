@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -274,7 +275,7 @@ def _normalize_slug(value: str, fallback: str) -> str:
 
 def _default_settings(default_port: int, data_dir: Path) -> dict[str, Any]:
     return {
-        "modelDirectories": [dict(entry) for entry in DEFAULT_MODEL_DIRECTORIES],
+        "modelDirectories": _default_model_directories(),
         "preferredServerPort": default_port,
         "allowRemoteConnections": False,
         # Default on — the API token is auto-generated and passed to the
@@ -348,11 +349,27 @@ def _normalize_model_directory_entry(entry: dict[str, Any], index: int) -> dict[
     }
 
 
+def _mac_only_default(entry: dict[str, Any]) -> bool:
+    """The default MLX cache folder off a Mac: MLX runs only on Apple Silicon, so on a PC it was listed as Missing."""
+    return (
+        sys.platform != "darwin"
+        and entry.get("id") == "mlx-cache"
+        and str(entry.get("source") or "") == "default"
+        and not Path(str(entry.get("path") or "")).expanduser().is_dir()
+    )
+
+
+def _default_model_directories() -> list[dict[str, Any]]:
+    return [dict(entry) for entry in DEFAULT_MODEL_DIRECTORIES if not _mac_only_default(entry)]
+
+
 def _normalize_model_directories(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
     normalized: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
     for index, entry in enumerate(entries):
         if not isinstance(entry, dict) or not str(entry.get("path") or "").strip():
+            continue
+        if _mac_only_default(entry):
             continue
         item = _normalize_model_directory_entry(entry, index)
         base_id = item["id"]

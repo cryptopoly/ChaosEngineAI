@@ -1000,7 +1000,7 @@
       "keepGroupsOpen": "Alle Seitenleistengruppen geöffnet lassen",
       "keepGroupsOpenHelp": "Standardmäßig aus: Nur die Gruppe, in der du arbeitest, bleibt offen. Einschalten, um jede Gruppe aufgeklappt zu lassen.",
       "showExperimentalTabs": "Experimentelle Tabs anzeigen",
-      "showExperimentalTabsHelp": "Standardmäßig aus. Listet Seiten, die noch nicht fertig sind, in der Seitenleiste auf. Die Seiten und Routen bleiben in beiden Fällen erhalten."
+      "showExperimentalTabsHelp": "Standardmäßig aus. Zeigt noch nicht fertige Seiten in der Seitenleiste. Ausschalten blendet sie nur in der Seitenleiste aus."
     },
     "dataDirectory": {
       "title": "Datenverzeichnis",
@@ -1083,7 +1083,7 @@
       "title": "Skills",
       "subtitle": "Bring dem Chat-Modell einen Ablauf bei: ein Ordner mit einer SKILL.md und optionalen Textdateien oder eine .zip davon.",
       "safety": "Skripte in einem Skill werden nie ausgeführt. Das Modell liest den Text eines Skills nur als Referenz. Neue Skills starten ausgeschaltet: Lies Beschreibung und Dateiliste, bevor du einen einschaltest.",
-      "pathPlaceholder": "/pfad/zum/skill-ordner oder skill.zip",
+      "pathPlaceholder": "Vollständiger Pfad zu einem Skill-Ordner oder einer .zip",
       "pathLabel": "Pfad zum Skill-Ordner oder zur .zip",
       "pickTitle": "Skill auswählen",
       "noDialog": "Der Dateidialog ist hier nicht verfügbar. Gib stattdessen den Pfad ein.",
@@ -1414,7 +1414,7 @@
   "acceleratorsBoostPack": {
     "installFailed": "Der Installationsbefehl wurde mit einem Fehlercode beendet.",
     "title": "Boost Pack",
-    "description": "Optionale Beschleuniger für Bild-, Video- und Chat-Inferenz. Jeder ist nur ein pip install entfernt — klicke bei den Zeilen, die deine Hardware unterstützt, auf Installieren.",
+    "description": "Optionale Erweiterungen, die Bild-, Video- und Chat-Arbeit beschleunigen. Klicke bei den Zeilen, die auf diesem Computer laufen, auf Installieren.",
     "capError": "Beschleuniger-Fähigkeiten konnten nicht gelesen werden: {error}",
     "backendOffline": "Das Backend antwortet nicht, daher lässt sich nicht lesen, was installiert ist. Die Angaben erscheinen, sobald das Backend wieder da ist.",
     "columns": {
@@ -1495,7 +1495,7 @@
   },
   "acceleratorCard": {
     "platform": {
-      "cuda": "Nur CUDA",
+      "cuda": "Nur NVIDIA-GPUs",
       "appleSilicon": "Nur Apple Silicon",
       "any": "Plattformübergreifend"
     },
@@ -1513,7 +1513,9 @@
     "manualSetup": "Manuelle Einrichtung",
     "quickInstall": "Schnellinstallation",
     "installFailureOutput": "Installation fehlgeschlagen — Ausgabe anzeigen",
-    "installOutput": "Installationsausgabe"
+    "installOutput": "Installationsausgabe",
+    "notInstalled": "Nicht installiert",
+    "notForThisComputer": "Läuft hier nicht"
   },
   "infoTooltip": {
     "ariaLabel": "Weitere Infos"

@@ -1000,7 +1000,7 @@
       "keepGroupsOpen": "Keep all sidebar groups open",
       "keepGroupsOpenHelp": "Off by default: only the group you are working in stays open. Turn it on to keep every group expanded.",
       "showExperimentalTabs": "Show experimental tabs",
-      "showExperimentalTabsHelp": "Off by default. Lists pages that are not finished yet in the sidebar. Their pages and routes stay either way."
+      "showExperimentalTabsHelp": "Off by default. Shows pages that are not finished yet in the sidebar. Turning it off only hides them from the sidebar."
     },
     "dataDirectory": {
       "title": "Data Directory",
@@ -1083,7 +1083,7 @@
       "title": "Skills",
       "subtitle": "Teach the chat model a procedure: a folder with a SKILL.md and optional text files, or a .zip of one.",
       "safety": "Scripts in a skill are never run. The model only reads a skill's text, as reference. New skills start switched off: read the description and file list before you switch one on.",
-      "pathPlaceholder": "/path/to/skill-folder or skill.zip",
+      "pathPlaceholder": "Full path to a skill folder or .zip",
       "pathLabel": "Skill folder or .zip path",
       "pickTitle": "Choose a skill",
       "noDialog": "The file dialog is not available here. Type the path instead.",
@@ -1414,7 +1414,7 @@
   "acceleratorsBoostPack": {
     "installFailed": "Install command exited non-zero.",
     "title": "Boost Pack",
-    "description": "Optional accelerators for image, video, and chat inference. Each is a single pip install away — click Install on the rows your hardware supports.",
+    "description": "Optional add-ons that speed up image, video and chat work. Click Install on the rows that run on this computer.",
     "capError": "Could not read accelerator capabilities: {error}",
     "backendOffline": "The backend is not answering, so what is installed cannot be read. It fills in when the backend is back.",
     "columns": {
@@ -1495,7 +1495,7 @@
   },
   "acceleratorCard": {
     "platform": {
-      "cuda": "CUDA only",
+      "cuda": "NVIDIA GPUs only",
       "appleSilicon": "Apple Silicon only",
       "any": "Cross-platform"
     },
@@ -1513,7 +1513,9 @@
     "manualSetup": "Manual setup",
     "quickInstall": "Quick install",
     "installFailureOutput": "Install failure — show output",
-    "installOutput": "Install output"
+    "installOutput": "Install output",
+    "notInstalled": "Not installed",
+    "notForThisComputer": "Does not run here"
   },
   "infoTooltip": {
     "ariaLabel": "More info"

@@ -1083,7 +1083,7 @@
       "title": "laH",
       "subtitle": "ja'chuq yab mIw yIghojmoH: SKILL.md ghItlh nav je ghajbogh nav ghom, pagh .zip.",
       "safety": "not chu'lu' laH ngoq. laH ghItlh neH laD yab. chu'Ha' laH chu': yIchu'pa' Del nav tetlh je yIlaD.",
-      "pathPlaceholder": "/path/to/skill-folder pagh skill.zip",
+      "pathPlaceholder": null,
       "pathLabel": "laH nav ghom pagh .zip He",
       "pickTitle": "laH yIwIv",
       "noDialog": "naDev nav wIvwI' tu'lu'be'. He yIghItlh.",
@@ -1414,7 +1414,7 @@
   "acceleratorsBoostPack": {
     "installFailed": "luj jom ra'.",
     "title": "nommoHwI' jo",
-    "description": "mIllogh, mIllogh vIH, ja'chuq je nommoHwI' wIvlaH. pip install wa' neH poQ Hoch; mIqta'lIj Qapbogh tlheghDaq yIjom yI'uy.",
+    "description": null,
     "capError": "nommoHwI' laH laDlaHbe'lu': {error}",
     "backendOffline": null,
     "columns": {
@@ -1495,7 +1495,7 @@
   },
   "acceleratorCard": {
     "platform": {
-      "cuda": "CUDA neH",
+      "cuda": null,
       "appleSilicon": "Apple Silicon neH",
       "any": "Hoch pat"
     },
@@ -1513,7 +1513,9 @@
     "manualSetup": null,
     "quickInstall": "nom jom",
     "installFailureOutput": "jom luj; ngoD yIcha'",
-    "installOutput": "jom ngoD"
+    "installOutput": "jom ngoD",
+    "notInstalled": null,
+    "notForThisComputer": null
   },
   "infoTooltip": {
     "ariaLabel": "De' law'"

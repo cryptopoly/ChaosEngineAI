@@ -1000,7 +1000,7 @@
       "keepGroupsOpen": "サイドバーのグループをすべて開いたままにする",
       "keepGroupsOpenHelp": "デフォルトはオフ：作業中のグループだけが開いたままになります。オンにすると、すべてのグループが展開されます。",
       "showExperimentalTabs": "試験的なタブを表示",
-      "showExperimentalTabsHelp": "デフォルトではオフです。未完成のページをサイドバーに表示します。オフでもページとルートは残ります。"
+      "showExperimentalTabsHelp": "既定ではオフ。まだ完成していないページをサイドバーに表示します。オフにしてもサイドバーから隠れるだけです。"
     },
     "dataDirectory": {
       "title": "データディレクトリ",
@@ -1083,7 +1083,7 @@
       "title": "スキル",
       "subtitle": "チャットモデルに手順を教えます。SKILL.md と任意のテキストファイルを含むフォルダー、またはそれを圧縮した .zip を指定します。",
       "safety": "スキル内のスクリプトは実行されません。モデルはスキルのテキストを参考として読み取るだけです。新しいスキルはオフの状態で始まります。オンにする前に、説明とファイル一覧を確認してください。",
-      "pathPlaceholder": "/path/to/skill-folder または skill.zip",
+      "pathPlaceholder": "スキルフォルダーまたは .zip のフルパス",
       "pathLabel": "スキルのフォルダーまたは .zip のパス",
       "pickTitle": "スキルを選択",
       "noDialog": "ここではファイル選択ダイアログを利用できません。パスを直接入力してください。",
@@ -1414,7 +1414,7 @@
   "acceleratorsBoostPack": {
     "installFailed": "インストールコマンドが 0 以外の終了コードで終了しました。",
     "title": "ブーストパック",
-    "description": "画像・動画・チャット推論向けのオプションのアクセラレータです。どれも pip install ひとつで導入できます — お使いのハードウェアが対応している行で「インストール」をクリックしてください。",
+    "description": "画像・動画・チャットを高速化するオプションの追加機能です。このコンピューターで動く行の「インストール」をクリックしてください。",
     "capError": "アクセラレータの対応状況を読み取れませんでした: {error}",
     "backendOffline": "バックエンドが応答していないため、インストール済みの内容を読み取れません。バックエンドが戻ると表示されます。",
     "columns": {
@@ -1495,7 +1495,7 @@
   },
   "acceleratorCard": {
     "platform": {
-      "cuda": "CUDA のみ",
+      "cuda": "NVIDIA GPU のみ",
       "appleSilicon": "Apple Silicon のみ",
       "any": "クロスプラットフォーム"
     },
@@ -1513,7 +1513,9 @@
     "manualSetup": "手動セットアップ",
     "quickInstall": "クイックインストール",
     "installFailureOutput": "インストール失敗 — 出力を表示",
-    "installOutput": "インストール出力"
+    "installOutput": "インストール出力",
+    "notInstalled": "未インストール",
+    "notForThisComputer": "このコンピューターでは動きません"
   },
   "infoTooltip": {
     "ariaLabel": "詳細情報"

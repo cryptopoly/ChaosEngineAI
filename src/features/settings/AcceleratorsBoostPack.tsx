@@ -146,7 +146,7 @@ export function AcceleratorsBoostPack({ backendOnline, hostSystem }: Accelerator
         </h3>
         <p className="muted-text" style={{ margin: "4px 0 0", fontSize: "0.84rem" }}>
           {t("acceleratorsBoostPack.description", {
-            defaultValue: "Optional accelerators for image, video, and chat inference. Each is a single pip install away — click Install on the rows your hardware supports.",
+            defaultValue: "Optional add-ons that speed up image, video and chat work. Click Install on the rows that run on this computer.",
           })}
         </p>
       </header>

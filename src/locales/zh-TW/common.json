@@ -1000,7 +1000,7 @@
       "keepGroupsOpen": "保持所有側邊欄群組展開",
       "keepGroupsOpenHelp": "預設關閉：只有你正在使用的群組保持展開。開啟後所有群組都會展開。",
       "showExperimentalTabs": "顯示實驗性分頁",
-      "showExperimentalTabsHelp": "預設為關閉。開啟後,側邊欄會列出尚未完成的頁面。無論開關,這些頁面與路由都仍然存在。"
+      "showExperimentalTabsHelp": "預設關閉。在側邊欄中顯示尚未完成的頁面。關閉只會將它們從側邊欄隱藏。"
     },
     "dataDirectory": {
       "title": "資料目錄",
@@ -1083,7 +1083,7 @@
       "title": "技能",
       "subtitle": "向對話模型教授一個流程:一個包含 SKILL.md 與選用文字檔的資料夾,或其 .zip 壓縮檔。",
       "safety": "技能中的腳本永遠不會執行。模型只會將技能的文字當作參考來讀取。新技能預設為關閉:開啟前請先閱讀說明與檔案清單。",
-      "pathPlaceholder": "/路徑/到/技能資料夾 或 skill.zip",
+      "pathPlaceholder": "技能資料夾或 .zip 的完整路徑",
       "pathLabel": "技能資料夾或 .zip 路徑",
       "pickTitle": "選擇技能",
       "noDialog": "此處無法使用檔案對話框,請直接輸入路徑。",
@@ -1414,7 +1414,7 @@
   "acceleratorsBoostPack": {
     "installFailed": "安裝指令以非零狀態結束。",
     "title": "加速包",
-    "description": "用於影像、影片和聊天推論的選用加速器。每個都只需一次 pip install — 在你的硬體支援的項目上點擊「安裝」即可。",
+    "description": "可選的加速元件,可加快圖像、影片和聊天。在本機可執行的列上點選安裝。",
     "capError": "無法讀取加速器功能資訊：{error}",
     "backendOffline": "後端沒有回應，因此無法讀取已安裝的內容。後端恢復後會自動填入。",
     "columns": {
@@ -1495,7 +1495,7 @@
   },
   "acceleratorCard": {
     "platform": {
-      "cuda": "僅限 CUDA",
+      "cuda": "僅限 NVIDIA GPU",
       "appleSilicon": "僅限 Apple Silicon",
       "any": "跨平台"
     },
@@ -1513,7 +1513,9 @@
     "manualSetup": "手動設定",
     "quickInstall": "快速安裝",
     "installFailureOutput": "安裝失敗 — 顯示輸出",
-    "installOutput": "安裝輸出"
+    "installOutput": "安裝輸出",
+    "notInstalled": "未安裝",
+    "notForThisComputer": "無法在此執行"
   },
   "infoTooltip": {
     "ariaLabel": "更多資訊"

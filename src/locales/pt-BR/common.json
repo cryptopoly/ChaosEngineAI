@@ -1000,7 +1000,7 @@
       "keepGroupsOpen": "Manter todos os grupos da barra lateral abertos",
       "keepGroupsOpenHelp": "Desativado por padrão: só o grupo em que você está trabalhando fica aberto. Ative para manter todos os grupos expandidos.",
       "showExperimentalTabs": "Mostrar abas experimentais",
-      "showExperimentalTabsHelp": "Desativado por padrão. Lista na barra lateral as páginas que ainda não estão prontas. As páginas e rotas continuam existindo de qualquer forma."
+      "showExperimentalTabsHelp": "Desligado por padrão. Mostra na barra lateral as páginas ainda não terminadas. Desligar só as esconde da barra lateral."
     },
     "dataDirectory": {
       "title": "Diretório de dados",
@@ -1083,7 +1083,7 @@
       "title": "Skills",
       "subtitle": "Ensine ao modelo do chat um procedimento: uma pasta com um SKILL.md e arquivos de texto opcionais, ou um .zip dela.",
       "safety": "Scripts em uma skill nunca são executados. O modelo apenas lê o texto da skill, como referência. Novas skills começam desativadas: leia a descrição e a lista de arquivos antes de ativar uma.",
-      "pathPlaceholder": "/caminho/para/pasta-da-skill ou skill.zip",
+      "pathPlaceholder": "Caminho completo de uma pasta de skill ou de um .zip",
       "pathLabel": "Caminho da pasta ou do .zip da skill",
       "pickTitle": "Escolha uma skill",
       "noDialog": "A janela de arquivos não está disponível aqui. Digite o caminho.",
@@ -1414,7 +1414,7 @@
   "acceleratorsBoostPack": {
     "installFailed": "O comando de instalação terminou com código diferente de zero.",
     "title": "Pacote de aceleração",
-    "description": "Aceleradores opcionais para inferência de imagem, vídeo e chat. Cada um está a um único pip install de distância — clique em Instalar nas linhas compatíveis com o seu hardware.",
+    "description": "Complementos opcionais que aceleram o trabalho com imagens, vídeo e chat. Clique em Instalar nas linhas que funcionam neste computador.",
     "capError": "Não foi possível ler os recursos dos aceleradores: {error}",
     "backendOffline": "O backend não está respondendo, então não é possível ler o que está instalado. Aparece quando o backend voltar.",
     "columns": {
@@ -1495,7 +1495,7 @@
   },
   "acceleratorCard": {
     "platform": {
-      "cuda": "Somente CUDA",
+      "cuda": "Somente GPUs NVIDIA",
       "appleSilicon": "Somente Apple Silicon",
       "any": "Multiplataforma"
     },
@@ -1513,7 +1513,9 @@
     "manualSetup": "Configuração manual",
     "quickInstall": "Instalação rápida",
     "installFailureOutput": "Falha na instalação — mostrar saída",
-    "installOutput": "Saída da instalação"
+    "installOutput": "Saída da instalação",
+    "notInstalled": "Não instalado",
+    "notForThisComputer": "Não funciona aqui"
   },
   "infoTooltip": {
     "ariaLabel": "Mais informações"

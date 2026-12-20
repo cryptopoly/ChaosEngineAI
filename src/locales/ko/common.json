@@ -1000,7 +1000,7 @@
       "keepGroupsOpen": "사이드바 그룹을 모두 펼쳐 두기",
       "keepGroupsOpenHelp": "기본값은 꺼짐: 작업 중인 그룹만 펼쳐져 있습니다. 켜면 모든 그룹이 펼쳐진 상태로 유지됩니다.",
       "showExperimentalTabs": "실험적 탭 표시",
-      "showExperimentalTabsHelp": "기본값은 꺼짐입니다. 아직 완성되지 않은 페이지를 사이드바에 표시합니다. 켜든 끄든 해당 페이지와 경로는 유지됩니다."
+      "showExperimentalTabsHelp": "기본값은 꺼짐입니다. 아직 완성되지 않은 페이지를 사이드바에 표시합니다. 끄면 사이드바에서 숨겨지기만 합니다."
     },
     "dataDirectory": {
       "title": "데이터 디렉터리",
@@ -1083,7 +1083,7 @@
       "title": "스킬",
       "subtitle": "채팅 모델에 절차를 가르칩니다. SKILL.md와 선택적인 텍스트 파일이 들어 있는 폴더나 그 폴더를 압축한 .zip 파일을 사용합니다.",
       "safety": "스킬 안의 스크립트는 실행되지 않습니다. 모델은 참고용으로 스킬의 텍스트만 읽습니다. 새 스킬은 꺼진 상태로 시작합니다. 켜기 전에 설명과 파일 목록을 확인하세요.",
-      "pathPlaceholder": "/path/to/skill-folder 또는 skill.zip",
+      "pathPlaceholder": "스킬 폴더나 .zip의 전체 경로",
       "pathLabel": "스킬 폴더 또는 .zip 경로",
       "pickTitle": "스킬 선택",
       "noDialog": "여기에서는 파일 선택 창을 사용할 수 없습니다. 경로를 직접 입력하세요.",
@@ -1414,7 +1414,7 @@
   "acceleratorsBoostPack": {
     "installFailed": "설치 명령이 0이 아닌 종료 코드로 끝났습니다.",
     "title": "부스트 팩",
-    "description": "이미지, 비디오, 채팅 추론을 위한 선택적 가속기입니다. 각각 pip install 한 번이면 설치됩니다. 사용 중인 하드웨어가 지원하는 항목에서 설치를 클릭하세요.",
+    "description": "이미지, 동영상, 채팅 작업을 빠르게 하는 선택 추가 기능입니다. 이 컴퓨터에서 실행되는 행의 설치를 누르세요.",
     "capError": "가속기 기능 정보를 읽을 수 없습니다: {error}",
     "backendOffline": "백엔드가 응답하지 않아 설치된 항목을 읽을 수 없습니다. 백엔드가 다시 연결되면 채워집니다.",
     "columns": {
@@ -1495,7 +1495,7 @@
   },
   "acceleratorCard": {
     "platform": {
-      "cuda": "CUDA 전용",
+      "cuda": "NVIDIA GPU 전용",
       "appleSilicon": "Apple Silicon 전용",
       "any": "크로스 플랫폼"
     },
@@ -1513,7 +1513,9 @@
     "manualSetup": "수동 설정",
     "quickInstall": "빠른 설치",
     "installFailureOutput": "설치 실패 — 출력 보기",
-    "installOutput": "설치 출력"
+    "installOutput": "설치 출력",
+    "notInstalled": "설치 안 됨",
+    "notForThisComputer": "여기서는 실행되지 않음"
   },
   "infoTooltip": {
     "ariaLabel": "자세한 정보"

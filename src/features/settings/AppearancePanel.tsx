@@ -97,7 +97,7 @@ export function AppearancePanel({
         <p className="muted-text">
           {t("settingsTab.appearance.showExperimentalTabsHelp", {
             defaultValue:
-              "Off by default. Lists pages that are not finished yet in the sidebar. Their pages and routes stay either way.",
+              "Off by default. Shows pages that are not finished yet in the sidebar. Turning it off only hides them from the sidebar.",
           })}
         </p>
         <div className="field">

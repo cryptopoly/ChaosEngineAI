@@ -1000,7 +1000,7 @@
       "keepGroupsOpen": "Garder tous les groupes de la barre latérale ouverts",
       "keepGroupsOpenHelp": "Désactivé par défaut : seul le groupe dans lequel vous travaillez reste ouvert. Activez pour garder tous les groupes déployés.",
       "showExperimentalTabs": "Afficher les onglets expérimentaux",
-      "showExperimentalTabsHelp": "Désactivé par défaut. Affiche dans la barre latérale les pages qui ne sont pas encore terminées. Leurs pages et routes restent disponibles dans tous les cas."
+      "showExperimentalTabsHelp": "Désactivé par défaut. Affiche dans la barre latérale les pages pas encore terminées. Le désactiver les masque seulement de la barre latérale."
     },
     "dataDirectory": {
       "title": "Répertoire de données",
@@ -1083,7 +1083,7 @@
       "title": "Compétences",
       "subtitle": "Apprenez au modèle de discussion une procédure : un dossier contenant un SKILL.md et des fichiers texte facultatifs, ou une archive .zip de ce dossier.",
       "safety": "Les scripts d'une compétence ne sont jamais exécutés. Le modèle lit seulement le texte d'une compétence, à titre de référence. Les nouvelles compétences sont désactivées au départ : lisez la description et la liste des fichiers avant de l'activer.",
-      "pathPlaceholder": "/chemin/vers/dossier-competence ou skill.zip",
+      "pathPlaceholder": "Chemin complet d'un dossier de skill ou d'un .zip",
       "pathLabel": "Chemin du dossier de compétence ou du .zip",
       "pickTitle": "Choisir une compétence",
       "noDialog": "La boîte de dialogue de fichiers n'est pas disponible ici. Saisissez le chemin à la place.",
@@ -1414,7 +1414,7 @@
   "acceleratorsBoostPack": {
     "installFailed": "La commande d'installation s'est terminée avec un code d'erreur.",
     "title": "Boost Pack",
-    "description": "Accélérateurs optionnels pour l'inférence image, vidéo et chat. Chacun est à un seul pip install — cliquez sur Installer sur les lignes prises en charge par votre matériel.",
+    "description": "Modules optionnels qui accélèrent le travail sur les images, la vidéo et le chat. Cliquez sur Installer pour les lignes qui fonctionnent sur cet ordinateur.",
     "capError": "Impossible de lire les capacités des accélérateurs : {error}",
     "backendOffline": "Le backend ne répond pas, donc ce qui est installé ne peut pas être lu. Cela s'affichera quand le backend sera de retour.",
     "columns": {
@@ -1495,7 +1495,7 @@
   },
   "acceleratorCard": {
     "platform": {
-      "cuda": "CUDA uniquement",
+      "cuda": "GPU NVIDIA uniquement",
       "appleSilicon": "Apple Silicon uniquement",
       "any": "Multiplateforme"
     },
@@ -1513,7 +1513,9 @@
     "manualSetup": "Installation manuelle",
     "quickInstall": "Installation rapide",
     "installFailureOutput": "Échec de l'installation — afficher la sortie",
-    "installOutput": "Sortie de l'installation"
+    "installOutput": "Sortie de l'installation",
+    "notInstalled": "Non installé",
+    "notForThisComputer": "Ne fonctionne pas ici"
   },
   "infoTooltip": {
     "ariaLabel": "Plus d'informations"

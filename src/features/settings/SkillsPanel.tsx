@@ -190,7 +190,7 @@ export function SkillsPanel({ backendOnline }: { backendOnline: boolean }) {
           <input
             type="text"
             value={path}
-            placeholder={t("settingsTab.skills.pathPlaceholder", { defaultValue: "/path/to/skill-folder or skill.zip" })}
+            placeholder={t("settingsTab.skills.pathPlaceholder", { defaultValue: "Full path to a skill folder or .zip" })}
             aria-label={t("settingsTab.skills.pathLabel", { defaultValue: "Skill folder or .zip path" })}
             disabled={busy || !backendOnline}
             onChange={(event) => setPath(event.target.value)}

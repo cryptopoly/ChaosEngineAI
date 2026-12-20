@@ -101,7 +101,7 @@ export function readVersion(
 export function platformLabel(gate: AcceleratorMeta["platformGate"]): string {
   switch (gate) {
     case "cuda":
-      return i18next.t("common:acceleratorCard.platform.cuda", { defaultValue: "CUDA only" });
+      return i18next.t("common:acceleratorCard.platform.cuda", { defaultValue: "NVIDIA GPUs only" });
     case "apple-silicon":
       return i18next.t("common:acceleratorCard.platform.appleSilicon", { defaultValue: "Apple Silicon only" });
     case "any":
@@ -253,7 +253,14 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
         <td className="accelerator-card-row-size">{meta.sizeOnDiskLabel}</td>
         <td className="accelerator-card-row-platform">{platformLabel(meta.platformGate)}</td>
         <td className="accelerator-card-row-status">
-          {statusBadge ?? (meta.manualSetup ? <span className="muted-text">{manualLabel}</span> : null)}
+          {statusBadge ?? (meta.manualSetup ? <span className="muted-text">{manualLabel}</span> : (
+            // The Status column used to be empty on every row not installed.
+            <span className="muted-text">
+              {compatible
+                ? t("acceleratorCard.notInstalled", { defaultValue: "Not installed" })
+                : t("acceleratorCard.notForThisComputer", { defaultValue: "Does not run here" })}
+            </span>
+          ))}
         </td>
         <td className="accelerator-card-row-action">
           {!readOnly && actionLabel && (

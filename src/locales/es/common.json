@@ -1000,7 +1000,7 @@
       "keepGroupsOpen": "Mantener abiertos todos los grupos de la barra lateral",
       "keepGroupsOpenHelp": "Desactivado por defecto: solo el grupo en el que trabajas permanece abierto. Actívalo para mantener todos los grupos expandidos.",
       "showExperimentalTabs": "Mostrar pestañas experimentales",
-      "showExperimentalTabsHelp": "Desactivado por defecto. Muestra en la barra lateral las páginas que aún no están terminadas. Sus páginas y rutas siguen existiendo en ambos casos."
+      "showExperimentalTabsHelp": "Desactivado por defecto. Muestra en la barra lateral las páginas que aún no están terminadas. Desactivarlo solo las oculta de la barra lateral."
     },
     "dataDirectory": {
       "title": "Directorio de datos",
@@ -1083,7 +1083,7 @@
       "title": "Skills",
       "subtitle": "Enseña al modelo de chat un procedimiento: una carpeta con un SKILL.md y archivos de texto opcionales, o un .zip de una.",
       "safety": "Los scripts de una skill nunca se ejecutan. El modelo solo lee el texto de la skill, como referencia. Las skills nuevas empiezan desactivadas: lee la descripción y la lista de archivos antes de activar una.",
-      "pathPlaceholder": "/ruta/a/carpeta-skill o skill.zip",
+      "pathPlaceholder": "Ruta completa a una carpeta de skill o un .zip",
       "pathLabel": "Ruta de la carpeta o .zip de la skill",
       "pickTitle": "Elige una skill",
       "noDialog": "El diálogo de archivos no está disponible aquí. Escribe la ruta.",
@@ -1414,7 +1414,7 @@
   "acceleratorsBoostPack": {
     "installFailed": "El comando de instalación terminó con un código de error.",
     "title": "Boost Pack",
-    "description": "Aceleradores opcionales para la inferencia de imagen, video y chat. Cada uno está a un solo pip install — haz clic en Instalar en las filas que tu hardware admita.",
+    "description": "Complementos opcionales que aceleran el trabajo con imágenes, vídeo y chat. Pulsa Instalar en las filas que funcionan en este ordenador.",
     "capError": "No se pudieron leer las capacidades de los aceleradores: {error}",
     "backendOffline": "El backend no responde, así que no se puede leer lo que está instalado. Se rellenará cuando el backend vuelva.",
     "columns": {
@@ -1495,7 +1495,7 @@
   },
   "acceleratorCard": {
     "platform": {
-      "cuda": "Solo CUDA",
+      "cuda": "Solo GPU NVIDIA",
       "appleSilicon": "Solo Apple Silicon",
       "any": "Multiplataforma"
     },
@@ -1513,7 +1513,9 @@
     "manualSetup": "Configuración manual",
     "quickInstall": "Instalación rápida",
     "installFailureOutput": "Instalación fallida — mostrar salida",
-    "installOutput": "Salida de la instalación"
+    "installOutput": "Salida de la instalación",
+    "notInstalled": "No instalado",
+    "notForThisComputer": "No funciona aquí"
   },
   "infoTooltip": {
     "ariaLabel": "Más información"

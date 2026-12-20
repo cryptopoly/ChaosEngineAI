@@ -74,6 +74,45 @@ class SplashEngine(TensorFoldEngine):
             payload["reasoning_effort"] = "none"
         return super()._open(payload, stream=stream)
 
+    def _draft_counters(self) -> tuple[int, int] | None:
+        """Splash's running totals (accepted draft tokens, verify rounds) from ``/status``, or None (B1427).
+
+        Its replies carry no per-reply draft figures, so the engine reads the totals around each reply.
+        """
+        try:
+            status = _http_json(self._server_url("/status"), timeout=2.0, headers=self._auth_headers())
+            accepted = status["metrics"]["accepted_draft_tokens"]
+            rounds = status["scheduler"]["decode_batches"]
+        except Exception:
+            return None
+        if not all(isinstance(value, int) and not isinstance(value, bool) for value in (accepted, rounds)):
+            return None
+        return accepted, rounds
+
+    @staticmethod
+    def _reply_acceptance(before: tuple[int, int] | None, after: tuple[int, int] | None) -> float | None:
+        """Average draft tokens accepted per verify round in one reply: the unit ``dflashAcceptanceRate`` carries."""
+        if before is None or after is None:
+            return None
+        accepted, rounds = after[0] - before[0], after[1] - before[1]
+        if rounds <= 0 or accepted < 0:
+            return None
+        return round(accepted / rounds, 2)
+
+    def generate(self, **kwargs: Any) -> Any:
+        before = self._draft_counters()
+        result = super().generate(**kwargs)
+        if result.dflashAcceptanceRate is None:
+            result.dflashAcceptanceRate = self._reply_acceptance(before, self._draft_counters())
+        return result
+
+    def stream_generate(self, **kwargs: Any) -> Any:
+        before = self._draft_counters()
+        for chunk in super().stream_generate(**kwargs):
+            if chunk.done and chunk.dflash_acceptance_rate is None:
+                chunk.dflash_acceptance_rate = self._reply_acceptance(before, self._draft_counters())
+            yield chunk
+
     def _cleanup_process(self) -> None:
         # The server owns the engine process, which holds the model's memory: stop it too, so it never outlives the server.
         engines = _descendants(self.process)

@@ -20,6 +20,21 @@ from backend_service.state import ChaosEngineState
 TEST_API_TOKEN = "test-api-token"
 
 
+def own_sys_and_subprocess(case: unittest.TestCase) -> None:
+    """B1419: give the setup route modules their own ``sys`` and ``subprocess`` names for ``case``. The tests patch
+    ``<module>.sys.platform`` and ``<module>.subprocess.run``; through the shared modules that changed them for every
+    thread, so another thread's subprocess call (a hardware read) was counted, or saw another platform."""
+    import importlib
+    from types import SimpleNamespace
+
+    for name in ("backend_service.routes.setup", "backend_service.routes.setup._install_helpers"):
+        module = importlib.import_module(name)
+        for attr, real in (("sys", sys), ("subprocess", subprocess)):
+            patcher = mock.patch.object(module, attr, SimpleNamespace(**vars(real)))
+            patcher.start()
+            case.addCleanup(patcher.stop)
+
+
 class RuntimePathTests(unittest.TestCase):
     def test_env_extras_are_inserted_on_sys_path(self):
         from backend_service.runtime_paths import ensure_extras_on_sys_path
@@ -139,6 +154,7 @@ class SetupRouteTests(unittest.TestCase):
         wired = mock.patch("backend_service.helpers.hardware_class._wired_limit_gb", return_value=None)
         wired.start()
         self.addCleanup(wired.stop)
+        own_sys_and_subprocess(self)
         self.client = TestClient(create_app(state=state, api_token=TEST_API_TOKEN))
         self.client.headers.update({"Authorization": f"Bearer {TEST_API_TOKEN}"})
 
@@ -255,31 +271,20 @@ class SetupRouteTests(unittest.TestCase):
         mock_run.assert_not_called()
 
     def test_the_mlx_turboquant_package_is_skipped_off_macos(self):
-        """D0167: on Windows and Linux TurboQuant is the turbo binary alone; the MLX pip step does not run.
-
-        B1419: the platform and ``subprocess.run`` are stood in for the route's module only. Patching ``sys.platform``
-        and ``subprocess.run`` themselves changed them for every thread, so another thread's call was counted here."""
-        def route_module(platform, run):
-            from types import SimpleNamespace
-
-            fake_sys = SimpleNamespace(platform=platform, version_info=sys.version_info)
-            fake_subprocess = SimpleNamespace(run=run, TimeoutExpired=subprocess.TimeoutExpired)
-            return (mock.patch("backend_service.routes.setup.sys", fake_sys),
-                    mock.patch("backend_service.routes.setup.subprocess", fake_subprocess))
-
+        """D0167: on Windows and Linux TurboQuant is the turbo binary alone; the MLX pip step does not run."""
         for platform in ("win32", "linux"):
-            mock_run = mock.Mock()
-            patch_sys, patch_subprocess = route_module(platform, mock_run)
-            with patch_sys, patch_subprocess:
+            with mock.patch("backend_service.routes.setup.sys.platform", platform), \
+                    mock.patch("backend_service.routes.setup.subprocess.run") as mock_run:
                 resp = self.client.post("/api/setup/install-package", json={"package": "turboquant-mlx"})
             self.assertEqual(resp.status_code, 200, platform)
             self.assertTrue(resp.json()["ok"], platform)
             self.assertIn("Skipped", resp.json()["output"])
             mock_run.assert_not_called()
-        mock_run = mock.Mock(return_value=mock.Mock(returncode=0, stdout="OK", stderr=""))
-        patch_sys, patch_subprocess = route_module("darwin", mock_run)
-        with tempfile.TemporaryDirectory() as tmp, patch_sys, patch_subprocess, \
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch("backend_service.routes.setup.sys.platform", "darwin"), \
+                mock.patch("backend_service.routes.setup.subprocess.run") as mock_run, \
                 mock.patch("backend_service.routes.setup._extras_site_packages", return_value=Path(tmp)):
+            mock_run.return_value = mock.Mock(returncode=0, stdout="OK", stderr="")
             resp = self.client.post("/api/setup/install-package", json={"package": "turboquant-mlx"})
         self.assertEqual(resp.status_code, 200)
         mock_run.assert_called_once()
@@ -477,7 +482,13 @@ class SetupRouteTests(unittest.TestCase):
             def poll(self):
                 return self.returncode
 
-        return mock.patch("backend_service.routes.setup.system_install.subprocess.Popen", FakeProcess), calls
+        # B1419: the job module's own ``subprocess`` name only. Patching ``subprocess.Popen`` itself took another
+        # thread's call too (a hardware read running ``system_profiler``), which then came first in ``calls``.
+        from types import SimpleNamespace
+
+        local = SimpleNamespace(**vars(subprocess))
+        local.Popen = FakeProcess
+        return mock.patch.object(system_install, "subprocess", local), calls
 
     def test_install_system_accepts_llama_server_turbo(self):
         patch, calls = self._fake_popen()
@@ -1027,7 +1038,7 @@ class SetupRouteTests(unittest.TestCase):
         """
         from backend_service.routes.setup import _run_pip_install
 
-        with mock.patch("backend_service.routes.setup.subprocess.run") as mock_run:
+        with mock.patch("backend_service.routes.setup._install_helpers.subprocess.run") as mock_run:
             mock_run.return_value = mock.Mock(returncode=0, stdout="OK", stderr="")
             _run_pip_install("python", "diffusers>=0.30.0", Path("/tmp/extras"), None, [])
         cmd = mock_run.call_args[0][0]
@@ -1045,7 +1056,7 @@ class SetupRouteTests(unittest.TestCase):
         from backend_service.routes.setup import _run_pip_install
 
         target = Path("/tmp/test-extras")
-        with mock.patch("backend_service.routes.setup.subprocess.run") as mock_run:
+        with mock.patch("backend_service.routes.setup._install_helpers.subprocess.run") as mock_run:
             mock_run.return_value = mock.Mock(returncode=0, stdout="OK", stderr="")
             _run_pip_install("python", "accelerate>=0.34.0", target, None, [])
         # subprocess.run gets env via kwarg; assert PYTHONPATH starts with target
@@ -1069,7 +1080,7 @@ class SetupRouteTests(unittest.TestCase):
         target = Path("/tmp/test-extras")
         original_pythonpath = "/some/bundled/site-packages"
         with mock.patch.dict(os.environ, {"PYTHONPATH": original_pythonpath}, clear=False), \
-             mock.patch("backend_service.routes.setup.subprocess.run") as mock_run:
+             mock.patch("backend_service.routes.setup._install_helpers.subprocess.run") as mock_run:
             mock_run.return_value = mock.Mock(returncode=0, stdout="OK", stderr="")
             _run_pip_install("python", "diffusers", target, None, [])
         env = mock_run.call_args.kwargs["env"]
@@ -1222,6 +1233,7 @@ class InstallGpuBundleTests(unittest.TestCase):
         self.client = TestClient(create_app(state=state, api_token=TEST_API_TOKEN))
         self.client.headers.update({"Authorization": f"Bearer {TEST_API_TOKEN}"})
 
+        own_sys_and_subprocess(self)
         # Target the bundle install at a throwaway temp dir so the test
         # doesn't scribble in a real user profile — the endpoint honours
         # CHAOSENGINE_EXTRAS_SITE_PACKAGES when set.

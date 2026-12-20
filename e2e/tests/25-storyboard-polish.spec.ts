@@ -3,10 +3,10 @@ import path from "node:path";
 import { deflateSync } from "node:zlib";
 import { test, expect } from "./fixtures";
 import type { APIRequestContext } from "@playwright/test";
-import { API_BASE, RUN_HOME, TOKEN, goToProjects, openNewProjectDialog, openProject, openProjectTab, writeFixtureMedia } from "./helpers";
+import { API_BASE, RUN_HOME, TOKEN, openProject, writeFixtureMedia } from "./helpers";
 
-// Storyboard 0.10 screens that need no model: the Shots step with no chat model, the sample film (template and
-// API), the take Compare dialog (from a shot's takes on Pictures), the Play film (rough cut) dialog and its keys, and the
+// Storyboard 0.10 screens that need no model: the Shots step with no chat model, the sample film (its route; New
+// project no longer offers it, D0267), the take Compare dialog (from a shot's takes on Pictures), the Play film (rough cut) dialog and its keys, and the
 // Cast tab's style card and how shots use it (the brand kit is gone). The run's backend has a fresh HOME, so no chat, image or video model is
 // installed; the sample film brings its own stills and clips.
 
@@ -87,14 +87,10 @@ test("Shots step with no chat model installed: the callout, and the writer waits
   await expect(page.locator(".flow-shots").getByText("Write a few words about the film on Overview first.")).toHaveCount(0);
 });
 
-test("the Sample film template copies a finished four-shot project", async ({ page }) => {
-  await goToProjects(page);
-  const dialog = await openNewProjectDialog(page);
-  await dialog.getByRole("textbox").first().fill("Sample from template");
-  await dialog.getByRole("radio", { name: /^Sample film/ }).click({ timeout: 5000 });
-  await dialog.getByRole("button", { name: "Create" }).click();
-  await expect(page.locator(".workspace-header").getByRole("heading", { name: "Sample from template" })).toBeVisible();
-  await openProjectTab(page, "Pictures");
+test("the sample film copies a finished four-shot project", async ({ page, request }) => {
+  // D0267: New project no longer offers it (spec 05 checks that); its route stays, as the fixture these specs use.
+  await api(request, "/api/storyboard/sample", { name: "Sample from template" });
+  await openProject(page, "Sample from template", "Pictures");
   await expect(page.locator("[data-shot-row]")).toHaveCount(4);
   await expect(page.getByText("4 of 4 shots have a picked picture.")).toBeVisible();
 });

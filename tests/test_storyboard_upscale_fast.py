@@ -139,10 +139,13 @@ class StartRenderTests(unittest.TestCase):
         from backend_service.routes import storyboard as routes
 
         fake_store = mock.Mock()
+        fake_store.load.return_value.shots = []
         plan = {"upscale_method": "fast", "upscale_to": [2560, 1440]}
         with mock.patch.object(routes, "get_store", return_value=fake_store), \
                 mock.patch("backend_service.storyboard.timeline.build_render_plan", return_value=plan), \
                 mock.patch.object(addon, "installed", return_value=False), \
+                mock.patch("backend_service.storyboard.guide.film_length", return_value={"made": 0.0, "leftOut": []}), \
+                mock.patch("backend_service.storyboard.guide.film_key", return_value="k"), \
                 mock.patch("backend_service.storyboard.render_adapter.RENDERS") as renders:
             with self.assertRaises(store_module.StoreError) as caught:
                 routes.start_render("0123456789abcdef", None, preview=False)

@@ -84,6 +84,31 @@ class PauseTests(QueueCase):
         self.assertTrue(shot.active().still and shot.active().clip)
         self.assertEqual([s.status for s in done.shots], ["done", "done"])
 
+    def test_a_resume_cancels_the_clip_of_a_still_discarded_while_paused(self):
+        """B1507 on resume: the picture the run made was discarded while it was paused; its clip step must not fall
+        back to another picture of the shot."""
+        from backend_service.storyboard.store import CANNOT_RESUME_NOTE
+
+        project, first, _ = self.paused_after(shots=2, after=1)
+        sid = project.shots[0].id
+        gone = project.batches[-1].results[0].takeId
+
+        def discard(p, folder):
+            shot = p.shot(sid)
+            shot.takes = [t for t in shot.takes if t.id != gone]
+            shot.activeTake = None
+
+        self.store.mutate(project.id, None, discard, "test discard", reversible=False)
+        project = self.store.load(project.id)
+        gens = FakeGenerators(self.src)
+        again = self.batch(project, gens)
+        again.resume(first.id, project.revision)
+        again.run()
+        done = self.store.load(project.id)
+        self.assertNotIn(("clip", sid), [c[:2] for c in gens.calls])
+        clip = next(r for r in done.batches[-1].results if r.shotId == sid and r.kind == "clip")
+        self.assertEqual((clip.state, clip.error), ("cancelled", CANNOT_RESUME_NOTE))
+
     def test_progress_after_a_resume_counts_the_whole_batch(self):
         project, first, _ = self.paused_after(shots=2, after=1)
         again = self.batch(project, FakeGenerators(self.src))

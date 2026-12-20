@@ -83,6 +83,15 @@ class RegistryInvariantTests(unittest.TestCase):
         listed = {mt for family in tf.TENSORFOLD_FAMILIES for mt in family.model_types}
         self.assertEqual(set(report["families"]) - listed, set())
 
+    def test_every_model_type_the_147_mac_build_lists_is_listed(self) -> None:
+        # The macOS 1.4.7 release archive's own ``capabilities --json`` (M4, 2026-12-20): 1.4.2's types plus
+        # muse_glimmer(_text), nemochonk, mistral_large5, nanbeige and inkling2_loop_text.
+        dump = Path(__file__).parent / "fixtures" / "tensorfold_caps_macos_1_4_7.json"
+        report = json.loads(dump.read_text(encoding="utf-8"))
+        self.assertEqual(report["version"], "1.4.7")
+        listed = {mt for family in tf.TENSORFOLD_FAMILIES for mt in family.model_types}
+        self.assertEqual(set(report["families"]) - listed, set())
+
     def test_keys_and_tested_repos_are_unique(self) -> None:
         keys = [family.key for family in tf.TENSORFOLD_FAMILIES]
         self.assertEqual(len(keys), len(set(keys)))

@@ -38,7 +38,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from backend_service.inference._tensorfold import TensorFoldFamily
 
-NATIVE_VERSION = "1.4.2"
+NATIVE_VERSION = "1.4.7"
 RELEASE_BASE = "https://github.com/ashhart/TensorFold/releases/download"
 
 # Platform key -> archive name. Windows has no CUDA release archive (1.4.2 ships

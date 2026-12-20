@@ -62,6 +62,9 @@ def build_native_serve_command(
     command = [binary, "serve", str(model_dir), "--host", "127.0.0.1", "--port", str(port), "--name", name]
     if has("--no-update-check"):
         command.append("--no-update-check")
+    # From 1.4.7 serve downloads a missing model from Hugging Face by itself; the app downloads models itself.
+    if has("--no-pull"):
+        command.append("--no-pull")
     if has("--snapshot-dir"):
         command += ["--snapshot-dir", "none"]
     if context and has("--context"):

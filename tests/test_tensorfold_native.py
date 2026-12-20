@@ -58,7 +58,7 @@ class PlatformAndAssets(unittest.TestCase):
         self.assertEqual(asset.name, "tensorfold-1.2.7-linux-x86_64.tar.gz")
         self.assertTrue(asset.url.endswith("/v1.2.7/tensorfold-1.2.7-linux-x86_64.tar.gz"))
         self.assertEqual(asset.sha256_url, asset.url + ".sha256")
-        self.assertEqual(native.release_asset("linux-aarch64").name, "tensorfold-1.4.2-linux-aarch64.tar.gz")
+        self.assertEqual(native.release_asset("linux-aarch64").name, "tensorfold-1.4.7-linux-aarch64.tar.gz")
 
     def test_windows_has_no_asset_unless_self_hosted(self):
         self.assertIsNone(native.release_asset("windows-x86_64", environ={}))
@@ -263,6 +263,13 @@ class ServeCommand(unittest.TestCase):
             self.assertIn(flag, command)
         self.assertNotIn("--no-update-check", command)  # not listed by this build
         self.assertEqual(command[command.index("--drafter") + 1], str(Path("drafter")))
+
+    def test_no_pull_when_the_build_lists_it(self):
+        # From 1.4.7 serve fetches a missing model by itself; the app passes --no-pull so it never does.
+        dump = Path(__file__).parent / "fixtures" / "tensorfold_caps_macos_1_4_7.json"
+        caps = native.parse_capabilities(dump.read_text(encoding="utf-8"))
+        command = build_native_serve_command("tf", Path("m"), port=1, name="m", context=None, caps=caps)
+        self.assertIn("--no-pull", command)
 
     def test_unlisted_flags_are_dropped_and_no_drafts_is_explicit(self):
         caps = native.parse_capabilities(CAPS_JSON.replace('"--vision": {}, ', ""))

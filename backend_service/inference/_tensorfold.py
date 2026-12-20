@@ -537,6 +537,71 @@ TENSORFOLD_FAMILIES: tuple[TensorFoldFamily, ...] = (
             "CUDA only (1.4.1, block FP8 and MXFP4 weights). Not offered until it has been run on a card here."
         ),
     ),
+    # --- Types first listed by the macOS 1.4.7 build (2026-12-20). None is offered until it has been run here.
+    TensorFoldFamily(
+        key="muse_glimmer",
+        title="Muse Glimmer 1.5",
+        model_types=("muse_glimmer", "muse_glimmer_text"),
+        tested_repos=(),
+        note=(
+            "Meta's 30B Muse Glimmer 1.5 on Metal from 1.4.7 (BF16; text-only and with images). The app runs it on "
+            "llama.cpp; not offered on TensorFold until it has been run on a Mac here."
+        ),
+    ),
+    TensorFoldFamily(
+        key="nemochonk",
+        title="Mistral NemoChonk (Mistral 5 Nano / Flash)",
+        model_types=("nemochonk",),
+        tested_repos=(),
+        note=(
+            "Mistral 5 Nano-95B and Flash-422B on Metal from 1.4.7 (MXFP4, MXFP8, BF16, TFQ6). Larger than most "
+            "Macs hold. Not offered until it has been run here."
+        ),
+    ),
+    TensorFoldFamily(
+        key="mistral_large5",
+        title="Mistral Large 5",
+        model_types=("mistral_large5",),
+        tested_repos=(),
+        note="Metal from 1.4.7 (MXFP4, MXFP8, BF16, TFQ6); far larger than a desktop's memory. Not offered.",
+    ),
+    TensorFoldFamily(
+        key="nanbeige",
+        title="Nanbeige",
+        model_types=("nanbeige",),
+        tested_repos=(),
+        note="Metal from 1.4.7 (BF16). Not offered until it has been run on a Mac here.",
+    ),
+    TensorFoldFamily(
+        key="qwen4_moe_alias",
+        title="Qwen4 MoE (qwen4_moe type)",
+        model_types=("qwen4_moe", "qwen4_moe_text"),
+        tested_repos=(),
+        note=(
+            "A second type name for Qwen4 mixture-of-experts checkpoints on Metal (listed by 1.4.2 and 1.4.7). The "
+            "app runs Qwen4-35B-A3B on llama.cpp, Splash or MTPLX; not offered on TensorFold until it has been run here."
+        ),
+    ),
+    TensorFoldFamily(
+        key="mistral_metal",
+        title="Mistral (Metal)",
+        model_types=("mistral", "mistral_contrastive"),
+        tested_repos=(),
+        note=(
+            "Mistral-architecture checkpoints on Metal (BF16, MLX 4- and 8-bit, int4 compressed tensors; the "
+            "contrastive type in BF16), listed by 1.4.2 and 1.4.7. Stock MLX serves them; not offered here."
+        ),
+    ),
+    TensorFoldFamily(
+        key="inkling2_mini_text",
+        title="Inkling 2 Mini (text only)",
+        model_types=("inkling2_loop_text",),
+        tested_repos=(),
+        note=(
+            "The text-only Inkling 2 Mini type on Metal from 1.4.7 (NVFP4, TFQ3, TFQ5, MLX 4-bit). The app runs "
+            "Inkling 2 Mini on llama.cpp; not offered on TensorFold until it has been run here."
+        ),
+    ),
     TensorFoldFamily(
         key="muse_spark",
         title="Muse Spark Open",

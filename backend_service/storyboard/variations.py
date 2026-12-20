@@ -399,7 +399,7 @@ class RemoveTakes(BaseModel):
 
 def remove_takes(p: Project, folder: Path, a: RemoveTakes) -> None:
     """Take some takes out of a shot (Discard). The take the film uses is refused. The files stay in the project
-    folder, so Undo brings the takes back whole."""
+    folder, so Undo brings the takes back whole; once no Undo can, the store frees them (``take_files``, B1510)."""
     from backend_service.storyboard.ops import OpError
 
     shot = p.shot(a.shotId)

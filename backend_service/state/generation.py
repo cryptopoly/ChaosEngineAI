@@ -818,6 +818,7 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
         full_reasoning = ""
         final_chunk = None
         agent_tool_calls: list[dict[str, Any]] = []
+        agent_completion_tokens = 0  # the agent loop's last reply, for the context chip (no final_chunk there)
         cancelled = False
         # Phase 2.0: track prompt-eval → generating phase transition so the
         # client can render an explicit "Processing prompt..." indicator
@@ -1035,6 +1036,7 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
                     elif event.get("done"):
                         # Agent loop finished — handled below
                         turn_result["prompt_tokens"] = int(event.get("prompt_tokens") or 0)
+                        agent_completion_tokens = int(event.get("completion_tokens") or 0)
                         turn_result["max_iterations"] = bool(event.get("max_iterations_reached"))
             else:
                 for chunk in chaosengine.runtime.stream_generate(
@@ -1266,6 +1268,12 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
                 requested_runtime=requested_runtime,
                 ttft_seconds=ttft_seconds,
             )
+            agent_prompt_tokens = int(turn_result["prompt_tokens"] or 0)
+            if final_chunk is None and (agent_prompt_tokens or agent_completion_tokens):
+                # An agent turn has no final chunk: its last reply's counts feed the Context N% chip.
+                metrics["promptTokens"] = agent_prompt_tokens
+                metrics["completionTokens"] = agent_completion_tokens
+                metrics["totalTokens"] = agent_prompt_tokens + agent_completion_tokens
             if agent_tool_calls:
                 metrics["toolCalls"] = agent_tool_calls
 

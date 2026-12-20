@@ -1289,6 +1289,35 @@ class ChaosEngineBackendTests(unittest.TestCase):
         self.assertEqual(assistant["text"], "Das Ergebnis ist 24300.")
         self.assertEqual(assistant["metrics"]["completionTokens"], 12)
         self.assertEqual(assistant["metrics"]["toolCalls"][0]["name"], "calculator")
+
+    def test_streamed_agent_reply_carries_its_token_counts(self):
+        """The Context N% chip reads promptTokens and completionTokens: a tool turn must fill them in too."""
+        import json as _json
+        from unittest import mock
+
+        self.client.post(
+            "/api/models/load",
+            json={"modelRef": "google/gemma-4-E4B-it", "modelName": "Gemma 4 E4B Instruct", "source": "catalog", "backend": "mock"},
+        )
+
+        def fake_loop(**kwargs):
+            yield {"token": "24300"}
+            yield {"done": True, "tool_calls": [], "iterations": 2, "prompt_tokens": 40, "completion_tokens": 12}
+
+        with mock.patch("backend_service.agent.run_agent_loop_streaming", side_effect=fake_loop):
+            response = self.client.post(
+                "/api/chat/generate/stream",
+                json={"prompt": "2025 mal 12?", "enableTools": True, "availableTools": ["calculator"], "maxTokens": 64},
+            )
+        self.assertEqual(response.status_code, 200, response.text)
+        events = [_json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
+        done = [event for event in events if event.get("done")]
+        self.assertTrue(done, events)
+        metrics = done[-1]["assistant"]["metrics"]
+        self.assertEqual(metrics["promptTokens"], 40)
+        self.assertEqual(metrics["completionTokens"], 12)
+        self.assertEqual(metrics["totalTokens"], 52)
+
     def test_model_load_rejects_models_not_on_disk(self):
         """Regression: previously a load request for a model not in the library
         would fall through to llama-server's HuggingFace auto-fetch, which on

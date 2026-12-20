@@ -530,6 +530,7 @@ def run_agent_loop_streaming(
 
     used = 0  # iterations that count against ``max_iterations``
     last_prompt_tokens = 0
+    last_completion_tokens = 0
     free = 0  # replies that only waited on a job already waited on this turn
     seen_waits: set[str] = set()
     iteration = -1
@@ -551,6 +552,7 @@ def run_agent_loop_streaming(
 
         # The prompt size of the newest step: Keep going (FU-191) stops before the context fills up.
         last_prompt_tokens = int(getattr(result, "promptTokens", 0) or 0)
+        last_completion_tokens = int(getattr(result, "completionTokens", 0) or 0)
         tool_calls, broken = _without_broken_args(getattr(result, "tool_calls", None), _truncated(result))
         beside = broken  # a call next to the read ones that could not be read (FU-205)
         if not tool_calls and broken is None and result.text:
@@ -591,6 +593,7 @@ def run_agent_loop_streaming(
                 "tool_calls": _tool_call_rows(all_tool_results),
                 "iterations": iteration + 1,
                 "prompt_tokens": last_prompt_tokens,
+                "completion_tokens": last_completion_tokens,
             }
             return
 
@@ -677,14 +680,14 @@ def run_agent_loop_streaming(
         if end_turn:
             # B1525 fix K: a tool ended the turn (a model that kept waiting on a render held until the reply ends).
             yield {"done": True, "tool_calls": _tool_call_rows(all_tool_results), "iterations": iteration + 1,
-                   "prompt_tokens": last_prompt_tokens, "ended_by_tool": True}
+                   "prompt_tokens": last_prompt_tokens, "completion_tokens": last_completion_tokens, "ended_by_tool": True}
             return
 
     # Max iterations
     if limit_notice:
         yield {"token": "\n\n(Reached maximum tool-use iterations)"}
     yield {"done": True, "tool_calls": [], "iterations": max_iterations, "max_iterations_reached": True,
-           "prompt_tokens": last_prompt_tokens}
+           "prompt_tokens": last_prompt_tokens, "completion_tokens": last_completion_tokens}
 
 
 def _tool_call_rows(results: list[ToolCallResult]) -> list[dict[str, Any]]:

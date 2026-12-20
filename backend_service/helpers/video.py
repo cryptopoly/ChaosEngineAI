@@ -357,10 +357,6 @@ def _video_variant_available_locally(variant: dict[str, Any]) -> bool:
     return _video_variant_validation_error(variant) is None
 
 
-def _video_variant_has_any_local_data(variant: dict[str, Any]) -> bool:
-    return bool(_video_variant_local_data_repos(variant))
-
-
 def _sdcpp_files_validation_error(variant: dict[str, Any]) -> str | None:
     """Rows that name every sd.cpp input file (``sdcppFiles``, MiniMax H3): each file must be on disk."""
     for source in (variant.get("sdcppFiles") or {}).values():

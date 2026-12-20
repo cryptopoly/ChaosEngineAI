@@ -254,13 +254,6 @@ def _model_parts(src: Path) -> list[Path]:
     return [src.parent / name for name in names if (src.parent / name).is_file()]
 
 
-def _points_at(dest: Path, src: Path) -> bool:
-    try:
-        return dest.samefile(src)
-    except OSError:
-        return False
-
-
 def import_by_reference(*, source: str, path: str, name: str, data_dir: Path) -> dict[str, Any]:
     """Symlink an existing model into its own folder under the managed imported dir.
 

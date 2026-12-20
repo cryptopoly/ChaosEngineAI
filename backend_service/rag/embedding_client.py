@@ -23,7 +23,6 @@ import json
 import os
 import shutil
 import subprocess
-import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -196,20 +195,3 @@ def resolve_embedding_client(
     if model is None:
         return None
     return EmbeddingClient(binary=binary, model_path=model, timeout=timeout)
-
-
-def warm_test(client: EmbeddingClient) -> tuple[bool, str | None]:
-    """Best-effort embedding round-trip — used in diagnostics.
-
-    Returns (ok, error_message). Never raises; callers can render the
-    result on a Setup tab without try/except.
-    """
-    started = time.perf_counter()
-    try:
-        vec = client.embed("ping")
-    except EmbeddingClientUnavailable as exc:
-        return False, str(exc)
-    if not vec:
-        return False, "embedding returned empty vector"
-    elapsed = time.perf_counter() - started
-    return True, f"OK ({len(vec)}-dim, {elapsed:.2f}s)"

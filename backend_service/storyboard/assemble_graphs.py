@@ -470,11 +470,6 @@ def card_frames(card: CardInput, fps: int) -> int:
     return max(1, round(card.seconds * fps))
 
 
-def card_seconds(card: CardInput | None, fps: int) -> float:
-    """What a card adds to the film, frame-exact (0 without one)."""
-    return card_frames(card, fps) / fps if card is not None else 0.0
-
-
 @dataclass(frozen=True)
 class CardLayout:
     font_size: int

@@ -26,14 +26,6 @@ def _default_chat_variant() -> dict[str, Any]:
     return direct_variants[0] if direct_variants else CATALOG[0]
 
 
-def _seed_chat_sessions() -> list[dict[str, Any]]:
-    return []
-
-
-def _seed_benchmark_runs() -> list[dict[str, Any]]:
-    return []
-
-
 def _session_has_persistable_content(session: dict[str, Any]) -> bool:
     messages = session.get("messages")
     if isinstance(messages, list) and len(messages) > 0:
@@ -188,48 +180,3 @@ def _save_library_cache(
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
     os.replace(str(tmp), str(path))
-
-
-def _build_benchmarks() -> list[dict[str, Any]]:
-    return [
-        {
-            "id": "baseline",
-            "label": "FP16 baseline",
-            "bits": 16,
-            "fp16Layers": 32,
-            "cacheGb": 14.0,
-            "compression": 1.0,
-            "tokS": 52.1,
-            "quality": 100,
-        },
-        {
-            "id": "native-34",
-            "label": "Native 3-bit 4+4",
-            "bits": 3,
-            "fp16Layers": 4,
-            "cacheGb": 5.9,
-            "compression": 2.4,
-            "tokS": 30.7,
-            "quality": 98,
-        },
-        {
-            "id": "native-36",
-            "label": "Native 3-bit 6+6",
-            "bits": 3,
-            "fp16Layers": 6,
-            "cacheGb": 7.5,
-            "compression": 1.9,
-            "tokS": 33.0,
-            "quality": 98,
-        },
-        {
-            "id": "native-44",
-            "label": "Native 4-bit 4+4",
-            "bits": 4,
-            "fp16Layers": 4,
-            "cacheGb": 7.1,
-            "compression": 2.0,
-            "tokS": 35.8,
-            "quality": 99,
-        },
-    ]

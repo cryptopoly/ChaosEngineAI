@@ -762,6 +762,8 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
             # FU-241: the quality the message names ("a quick draft", "final quality"), else Standard.
             tier=chat_tier,
             guard=lead_guard,
+            # B1496: this chat's jobs only, for job_status, wait_for_job, cancel_job and list_jobs.
+            thread=session_id_for_cancel,
         )
         studio_gate = StudioGate(
             session_id_for_cancel,

@@ -69,7 +69,7 @@ class FakeSwap:
         if self.reload_error:
             raise RuntimeError(self.reload_error)
 
-    def start_render(self, app_request, name, args, project_id=None):
+    def start_render(self, app_request, name, args, project_id=None, thread=None):
         self.calls.append(("render", name, args.get("what")))
         if self.on_render:
             return self.on_render(name, args)

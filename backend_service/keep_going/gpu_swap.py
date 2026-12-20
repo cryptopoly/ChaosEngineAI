@@ -215,7 +215,7 @@ class AppSwap:
             raise RuntimeError(f"{fields.get('modelName') or fields.get('modelRef')} did not load again")
 
     def start_render(self, app_request: Any, name: str, args: dict[str, Any],
-                     project_id: str | None = None) -> tuple[str | None, str | None]:
+                     project_id: str | None = None, thread: str | None = None) -> tuple[str | None, str | None]:
         """Run one kept render call as Chat would (owner chat, same scopes), under the lead's rules for its
         ``project_id`` (D0230); returns (job id, error)."""
         from backend_service.lead.guard import LeadGuard, project_models
@@ -225,7 +225,7 @@ class AppSwap:
         guard = LeadGuard(project_id, project_models(app_request, project_id)) if project_id else None
         tier = TierHolder()  # the turn's tier is in the kept call already (Final, or sizes typed on the card)
         tier.exempt.add(json.dumps(args, sort_keys=True, default=str))
-        tool = next((t for t in studio_tools(app_request, guard=guard, tier=tier) if t.name == name), None)
+        tool = next((t for t in studio_tools(app_request, guard=guard, tier=tier, thread=thread) if t.name == name), None)
         if tool is None:
             return None, f"{name} is not a studio tool"
         if name.startswith("storyboard_") and "revision" in args:

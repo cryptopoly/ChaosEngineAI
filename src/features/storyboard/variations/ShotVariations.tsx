@@ -78,6 +78,8 @@ export interface ShotVariationsProps {
 interface Notice {
   text: string;
   undo: boolean;
+  /** The revision the discard made, read on the next render: Undo shows while it is what Undo takes back (B1512). */
+  revision?: number;
   /** "Started…": cleared once the shot has nothing left on the way. */
   started?: boolean;
 }
@@ -119,6 +121,12 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
     if (wasOnTheWay.current && !onTheWay) setNotice((current) => (current?.started ? null : current));
     wasOnTheWay.current = onTheWay;
   }, [onTheWay]);
+  useEffect(() => {
+    if (notice?.undo && notice.revision === undefined) setNotice({ ...notice, revision: project.revision });
+  }, [notice, project.revision]);
+  // Undo takes back the change on top of the undo stack: once that is not the discard, the notice's Undo goes.
+  const undoTop = project.undoStack?.[project.undoStack.length - 1];
+  const canUndo = Boolean(notice?.undo) && (notice?.revision === undefined || undoTop === notice.revision);
   const progress = (story.batchProgress ?? null) as JobProgress | null;
   const live = progress && !("paused" in progress) && typeof progress.innerStep === "number" && typeof progress.innerTotal === "number" && progress.innerTotal > 0
     ? { step: progress.innerStep, total: progress.innerTotal }
@@ -180,6 +188,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
     markSeen(projectId, [takeId]);
     const ok = await story.op("pick_take", { shotId: shot.id, takeId });
     if (ok) setNotice({ text: t("variations.used", { defaultValue: "{name} is in the film now.", name: takeName(takeId) }), undo: false });
+    return ok;
   }
 
   async function discard(takeIds: string[], name?: string) {
@@ -196,8 +205,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
   }
 
   async function undo() {
-    await story.undo?.();
-    setNotice({ text: t("variations.undone", { defaultValue: "Undone." }), undo: false });
+    if (await story.undo?.()) setNotice({ text: t("variations.undone", { defaultValue: "Undone." }), undo: false });
   }
 
   function open(takeId: string, prefer: "clip" | "still") {
@@ -439,7 +447,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
         {notice ? (
           <>
             <span>{notice.text}</span>
-            {notice.undo ? (
+            {canUndo ? (
               <button type="button" className="secondary-button" disabled={busy} onClick={() => void undo()}>
                 {t("board.undo", { defaultValue: "Undo" })}
               </button>
@@ -488,7 +496,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
           number={number}
           disabled={busy}
           pair={[tickedLive[0], tickedLive[1]]}
-          onPick={(takeId) => story.op("pick_take", { shotId: shot.id, takeId })}
+          onPick={(takeId) => use(takeId)}
           onClose={() => setComparing(false)}
           quality={quality}
           target={target}

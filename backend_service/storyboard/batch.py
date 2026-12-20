@@ -45,12 +45,14 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from pydantic import ValidationError
+
 from backend_service.progress import GenerationCancelled
 from backend_service.storyboard import batch_turn, clip_lines, clip_sound, deps, media, variations
 from backend_service.storyboard.deps import clip_outdated
 from backend_service.storyboard.failure import classify
-from backend_service.storyboard.models import (MAX_TAKES, BatchRecord, BatchResult, ClipLook, ClipSpeech, Project, Shot,
-                                               Take, new_id)
+from backend_service.storyboard.models import (MAX_BATCHES, MAX_TAKES, BatchRecord, BatchResult, ClipLook, ClipSpeech, Project,
+                                               Shot, Take, new_id)
 from backend_service.storyboard.store import LIVE_BATCHES, ProjectStore, RevisionConflict, StoreError
 from backend_service.storyboard.variations import VARIATIONS
 
@@ -64,24 +66,36 @@ MakeClip = Callable[[Shot, Project, "Path | None"], GenResult]
 _SETTING_KEYS = ("model", "seed", "steps", "width", "height", "frames", "fps", "guidance", "stillSeconds", "clipSeconds",
                  "stillModel", "clipModel", "stillSeed", "clipSeed", "style", "cast", "castNote",
                  "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock", "stillRefs")
-_STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs")  # what a clip-only take keeps of the still
+# What a clip-only take keeps of the still, the style and cast it went in with among them (B1512: deps.fingerprint).
+_STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs", "style", "cast", "castNote")
 KEEP_BATCHES = 20
 _OPEN_STATES = ("queued", "running", "paused")  # a record still waiting, making or resumable: never pruned
 BATCHES: dict[str, "Batch"] = {}
 _BATCHES_LOCK = threading.Lock()
 
 
-def keep_records(records: list[BatchRecord]) -> list[BatchRecord]:
+def keep_records(records: list[BatchRecord], project: Project | None = None) -> list[BatchRecord]:
     """The newest ``KEEP_BATCHES`` records, in order, plus every open one however old: a run waiting its turn or
-    paused keeps its record when many runs end at once (B1504). Only ended records are dropped."""
-    room = max(0, KEEP_BATCHES - sum(r.state in _OPEN_STATES for r in records))
-    ended = [r for r in records if r.state not in _OPEN_STATES]
+    paused keeps its record when many runs end at once (B1504). Only ended records are dropped. Given the project, a
+    paused record that needs no one (``batch_queue.superseded``: its shots gone, its source pictures discarded) counts
+    as ended (B1512): the bar hides it and cannot cancel it, so it would pile up."""
+    from backend_service.storyboard.batch_queue import superseded
+
+    def is_open(r: BatchRecord) -> bool:
+        return r.state in _OPEN_STATES and not (r.state == "paused" and project is not None and superseded(project, r))
+
+    room = max(0, KEEP_BATCHES - sum(is_open(r) for r in records))
+    ended = [r for r in records if not is_open(r)]
     drop = {id(r) for r in ended[:max(0, len(ended) - room)]}
     return [r for r in records if id(r) not in drop]
 
 
 class BatchRefused(StoreError):
     pass
+
+
+TOO_MANY_RUNS = (f"This project already keeps {MAX_BATCHES} runs that are waiting or paused. "
+                 "Resume or cancel some of them first.")
 
 
 REDO = ("redo-clip", "redo-still")
@@ -399,7 +413,10 @@ class Batch:
             record = BatchRecord(id=self.id, what=self.what, force=self.force, draft=draft,  # type: ignore[arg-type]
                                  state="queued" if batch_turn.busy(self.project_id) else "running",
                                  createdAt=time.time(), results=results)
-            p.batches = keep_records(p.batches + [record])
+            kept = keep_records(p.batches + [record], p)
+            if len(kept) > MAX_BATCHES:
+                raise BatchRefused(TOO_MANY_RUNS)
+            p.batches = kept
 
         if self.what in _CLIP_WHATS:
             self._image_refusal(self.store.load(self.project_id))  # look the model up before taking the lock
@@ -409,6 +426,9 @@ class Batch:
         except (StoreError, RevisionConflict):
             LIVE_BATCHES.discard(self.id)
             raise
+        except ValidationError as exc:  # B1512: never a raw error, and the id is free again
+            LIVE_BATCHES.discard(self.id)
+            raise StoreError(f"Cannot start this run: {exc.errors()[0]['msg']}") from exc
         with _BATCHES_LOCK:
             for old in [b for b in BATCHES.values() if b.done.is_set()][:-KEEP_BATCHES]:
                 BATCHES.pop(old.id, None)
@@ -699,6 +719,8 @@ class Batch:
         if shot is None:
             return
         take = shot.take(self._takes.get(shot_id))
+        if take is None and shot_id in self._takes:  # B1512: discarded while its clip rendered, as in _start_image
+            raise StoreError("the picture this run made for the shot was discarded, so no clip was made from it")
         active = shot.active()
         render_pass = self._pass(shot_id)
         # A clip is always made from the active take's still, so it keeps that still's pass: a clip made after

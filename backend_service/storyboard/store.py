@@ -652,7 +652,7 @@ class ProjectStore:
             if entry.get("op") == "remove_takes":
                 from backend_service.storyboard.variations import replay_discard
 
-                replay_discard(data, entry, undo)  # the replay above never drops a take and brings one back last
+                replay_discard(data, entry, undo, project)  # the replay above never drops a take and brings one back last
             try:
                 replayed = Project.model_validate(data)
             except ValidationError as exc:

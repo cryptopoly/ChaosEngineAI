@@ -253,3 +253,59 @@ class KeepRecordsTests(QueueCase):
         self.assertEqual([r.id for r in kept[2:]], [r.id for r in ended[-(KEEP_BATCHES - 2):]])
         few = [BatchRecord(id=f"b_done{i:04d}", what="still", state="done") for i in range(3)]
         self.assertEqual(keep_records(few), few)
+
+    def _paused(self, i, shot_id, from_take=None, what="still"):
+        from backend_service.storyboard.models import BatchRecord, BatchResult
+
+        step = BatchResult(shotId=shot_id, kind="clip" if what == "more-clips" else "still", state="queued",
+                           fromTake=from_take, variation=1 if what == "more-clips" else None)
+        return BatchRecord(id=f"b_pause{i:04d}", what=what, state="paused", results=[step])
+
+    def test_paused_records_that_need_no_one_are_pruned_like_ended_ones(self):
+        """B1512: a paused record whose shot is gone or whose source picture was discarded is hidden from the bar and
+        cannot be cancelled there, so it must not pile up."""
+        from backend_service.storyboard.batch import KEEP_BATCHES, keep_records
+
+        p = self.new(shots=1)
+        sid = p.shots[0].id
+        live = self._paused(0, sid)  # a shot with no picture yet: still work to resume
+        gone = [self._paused(i, "s_gone0000") for i in range(1, 16)]
+        sourceless = [self._paused(i, sid, "t_gone0000", "more-clips") for i in range(16, 31)]
+        kept = keep_records([live, *gone, *sourceless], p)
+        self.assertEqual(len(kept), KEEP_BATCHES)
+        self.assertEqual(kept[0].id, live.id)
+        self.assertEqual([r.id for r in kept[1:]], [r.id for r in [*gone, *sourceless][-(KEEP_BATCHES - 1):]])
+
+    def test_a_start_past_fifty_open_records_is_refused_in_a_sentence_and_frees_its_id(self):
+        p = self.new(shots=1)
+        sid = p.shots[0].id
+
+        def fill(project, folder):
+            project.batches = [self._paused(i, sid) for i in range(50)]
+
+        p = self.store.mutate(p.id, p.revision, fill, "test", reversible=False)
+        batch = self.batch(p, FakeGenerators(self.src), "still")
+        with self.assertRaises(BatchRefused) as caught:
+            batch.start(p.revision)
+        self.assertIn("50", str(caught.exception))
+        self.assertNotIn(batch.id, LIVE_BATCHES)
+        self.assertEqual(len(self.store.load(p.id).batches), 50)
+
+    def test_a_project_the_change_leaves_invalid_refuses_the_start_or_resume_and_frees_the_id(self):
+        from pydantic import ValidationError
+
+        from backend_service.storyboard.models import BatchRecord
+        from backend_service.storyboard.store import StoreError
+
+        try:
+            BatchRecord(id="b_bad00001", what="nope")
+        except ValidationError as exc:
+            invalid = exc
+        p = self.new(shots=1)
+        batch = self.batch(p, FakeGenerators(self.src), "still")
+        with mock.patch.object(self.store, "mutate", side_effect=invalid), self.assertRaises(StoreError):
+            batch.start(p.revision)
+        self.assertNotIn(batch.id, LIVE_BATCHES)
+        with mock.patch.object(self.store, "mutate", side_effect=invalid), self.assertRaises(StoreError):
+            batch.resume("b_pause0001", p.revision)
+        self.assertNotIn("b_pause0001", LIVE_BATCHES)

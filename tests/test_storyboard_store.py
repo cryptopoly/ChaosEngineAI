@@ -496,6 +496,30 @@ class DepsAndBatchTests(StoreCase):
         self.assertIn("discarded", clip.error or "")
         self.assertEqual([t.id for t in p.shots[0].takes], [old.id])
 
+    def test_a_clip_is_not_stored_when_the_runs_picture_was_discarded_during_its_render(self):
+        """B1512: the discard lands while the clip renders; the clip made from the discarded picture must not be
+        stored with the older picture in use."""
+        p = self.new(shots=1)
+        sid = p.shots[0].id
+        _, p = self._batch(p, FakeGenerators(self.src))
+        old = p.shots[0].active()
+        before = (old.clip, old.hashes.get("clip"))
+        p = self.op(p, "mark_redo", shotId=sid, redo=True)
+        store, case = self.store, self
+
+        class Discarding(FakeGenerators):
+            def make_clip(self, shot, project, still):
+                q = store.load(p.id)
+                case.op(q, "remove_takes", shotId=sid, takeIds=[t.id for t in q.shots[0].takes if t.id != old.id])
+                return super().make_clip(shot, project, still)
+
+        batch, p = self._batch(p, Discarding(self.src))
+        clip = next(r for r in batch.record().results if r.kind == "clip")
+        self.assertEqual(clip.state, "failed")
+        self.assertIn("discarded", clip.error or "")
+        self.assertEqual([t.id for t in p.shots[0].takes], [old.id])
+        self.assertEqual((p.shots[0].active().clip, p.shots[0].active().hashes.get("clip")), before)
+
     def test_batch_orders_by_kind_and_unloads_between(self):
         p, ids = self._film()
         gens = FakeGenerators(self.src)

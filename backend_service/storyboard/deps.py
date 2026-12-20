@@ -15,7 +15,7 @@ import hashlib
 import json
 from typing import Any
 
-from backend_service.storyboard.models import Project, Shot
+from backend_service.storyboard.models import Project, Shot, Take
 
 _PICTURE_DEFAULTS = ("width", "height", "fps", "imageModel", "videoModel")
 
@@ -39,8 +39,9 @@ def style_basis(project: Project, shot: Shot, used: str) -> list[Any]:
     return [project.brand.styleUse, parts]
 
 
-def fingerprint(project: Project, shot: Shot) -> str:
-    """What a take of ``shot`` made now would be made from, as a short hash."""
+def fingerprint(project: Project, shot: Shot, made: Take | None = None) -> str:
+    """What a take of ``shot`` made now would be made from, as a short hash. ``made``: the take to read the style and
+    lines of, when it is not (yet) the take in use (a variation, B1512); else the take in use."""
     from backend_service.storyboard.cast import effective_references
 
     refs: list[Any] = []
@@ -70,7 +71,7 @@ def fingerprint(project: Project, shot: Shot) -> str:
             basis["vocalStart"] = shot.vocalStart
         if shot.vocalSinging:  # the singing wording changes the prompt; the take count does not change a take
             basis["vocalSinging"] = True
-    take = shot.active()
+    take = made if made is not None else shot.active()
     if take is not None and take.speech is not None:  # D0260: a clip that says its lines is stale once they change
         from backend_service.storyboard.clip_lines import on_screen
 

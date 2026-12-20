@@ -30,6 +30,10 @@ _CHECKED = "2026-12-14"
 _SCORECARD = "our tool-call scorecard, November 2026 (hub: research/tool-call-scorecard-2026-11.md)"
 _NO_VOICE_RANK = ("the app's own default; no independent comparison covers the catalogue's speech models "
                   "(Artificial Analysis speech arena lists only relatives of two)")
+_CLONE_SOURCE = ("EchoBench (five cloning models), a cross-language cloning study (arXiv 2604.26136), a Spanish "
+                 "cloning benchmark (rioplatense-tts-bench), the VoxCPM2 report (arXiv 2606.06928), Artificial "
+                 "Analysis same-voice arena")
+_CLONE_CHECKED = "2026-12-20"
 _NO_STT_RANK = "the app's own default order; no speech to text board was read"
 # Said of a model picked only because nothing ranked runs on the computer.
 UNRANKED = "No ranking found for this model. It is the one that can do this on this computer."
@@ -251,11 +255,11 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
             },
         ],
     },
-    # Speech and cloned voices: the public voice boards list none of the catalogue's releases, only relatives of two
+    # Speech: the public voice boards list none of the catalogue's releases, only relatives of two
     # (the first Chatterbox, Elo 1021, and a hosted Qwen3 TTS, Elo 928, on the Artificial Analysis speech arena), and
     # the makers' own figures do not agree with each other. No rank until there is a fair comparison.
-    # So these orders are the app's own defaults (the natural-voice model its install card offers, the cloning
-    # model its form preselects, the dictation defaults), every one marked thin and said so in its line. A model
+    # So these orders are the app's own defaults (the natural-voice model its install card offers and the
+    # dictation defaults), every one marked thin and said so in its line. A model
     # outside them gets no mark at all (``standIn`` off): nothing says which of the others is better.
     "speech": {
         "kind": "voice",
@@ -279,24 +283,40 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
             },
         ],
     },
+    # Cloned voices (B0154, read 2026-12-20): no public arena lists these releases, so the order rests on automatic
+    # likeness and word-error scores from independent comparisons and the makers' own tables; still thin.
     "voice-clone": {
         "kind": "voice",
         "standIn": False,
         "ranks": [
             {
+                "models": ["voxcpm2", "voxcpm2-cuda"],
+                "reason": "The closest likeness in independent cloning tests, in 30 languages. No public listening "
+                          "ranking covers it.",
+                "source": _CLONE_SOURCE,
+                "checked": _CLONE_CHECKED,
+                "thin": True,
+            },
+            {
                 "models": ["qwen3-tts-1.7b", "qwen3-tts-1.7b-cuda"],
-                "reason": "The app's default for cloning: the larger Qwen3-TTS, listed as the closer likeness. "
-                          "No independent ranking covers these models.",
-                "source": _NO_VOICE_RANK,
-                "checked": _CHECKED,
+                "reason": "The fewest word errors in independent cloning tests; likeness a step behind VoxCPM2.",
+                "source": _CLONE_SOURCE,
+                "checked": _CLONE_CHECKED,
                 "thin": True,
             },
             {
                 "models": ["qwen3-tts-0.6b", "qwen3-tts-0.6b-cuda"],
-                "reason": "The smaller Qwen3-TTS: a good likeness in less memory. "
-                          "No independent ranking covers these models.",
-                "source": _NO_VOICE_RANK,
-                "checked": _CHECKED,
+                "reason": "The smaller Qwen3-TTS: a good likeness in less memory. Only its makers' figures rate it.",
+                "source": "Qwen3-TTS model card, the makers' own figures",
+                "checked": _CLONE_CHECKED,
+                "thin": True,
+            },
+            {
+                "models": ["chatterbox-mtl", "chatterbox-mtl-cuda"],
+                "reason": "23 languages. No independent rating of this version; the first Chatterbox trails "
+                          "in public tests.",
+                "source": _CLONE_SOURCE,
+                "checked": _CLONE_CHECKED,
                 "thin": True,
             },
         ],

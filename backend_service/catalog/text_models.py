@@ -3722,20 +3722,20 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         "id": "muse-glimmer",
         "name": "Muse Glimmer",
         "provider": "Meta",
-        "headline": "30B agentic model distilled from Muse Spark, with image input.",
-        "summary": "Muse Glimmer 30B (released 2026-08): reasoning, tool use and image understanding for local agents, 128K context. Apache 2.0.",
+        "headline": "30B agentic model distilled from Muse Spark, with image input; 1.5 adds a 1M context.",
+        "summary": "Muse Glimmer 1.5 30B (released 2026-12-18) and 30B (2026-08): reasoning, tool use and image understanding for local agents. Apache 2.0 with Meta's usage policy.",
         "description": (
             "Muse Glimmer is distilled from Muse Spark for agentic work on consumer hardware: multi-step "
             "reasoning, tool use, image input and recovery from failed steps, in 100+ languages. The "
             "official GGUF ships an mmproj for images and a DFlash draft model that llama.cpp picks up "
             "for speculative decoding. Apache 2.0."
         ),
-        "updatedLabel": "Released Aug 2026",
+        "updatedLabel": "Released Dec 2026",
         "popularityLabel": "Trending",
         "likesLabel": "Meta official",
-        "badges": ["Agents", "Vision", "Apache 2.0"],
+        "badges": ["Agents", "Vision", "Long context", "Apache 2.0"],
         "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision", "multilingual"],
-        "defaultVariantId": "meta-models/Muse-Glimmer-30B-GGUF-q4km",
+        "defaultVariantId": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
         "readme": [
             "Muse Glimmer 30B is distilled from Muse Spark for agents on consumer hardware: reasoning, tool use and image input.",
             (
@@ -3743,8 +3743,39 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "draft for speculative decoding."
             ),
             "It reasons even with Thinking Off. Apache 2.0.",
+            (
+                "Muse Glimmer 1.5 (2026-12-18) keeps the 30B dense design and raises the context to 1M tokens; Meta "
+                "reports it ahead of Qwen4-35B-A3B on agentic coding (its own figures). Apache 2.0 with Meta's usage "
+                "policy, which says the model is not meant for people under 18."
+            ),
         ],
         "variants": [
+            {
+                # D0265. Files and sizes from the Hub at 916bf4e (2026-12-20): INT4 Q4_K 15.7 GB, mmproj 1.7 GB,
+                # dflash- drafter 1.9 GB. LICENSE is the plain Apache 2.0 text; USAGE_POLICY.md is Meta's usage policy.
+                # Run 2026-12-20 on the M4 Max through the app (b13549, 8K context, f16 KV): loads in 4 to 8 s, about
+                # 25 to 27 tok/s; the dflash- drafter loads but decodes slower there (21 to 23 tok/s). Answers a bat-and-ball
+                # check correctly after about 1,000 tokens of thinking. Not yet run on CUDA; image input not tried.
+                "id": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+                "licence": licences.APACHE_2_0,
+                "name": "Muse Glimmer 1.5 30B GGUF (official INT4 Q4_K)",
+                "repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+                "link": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+                "paramsB": 29.6,
+                "sizeGb": 19.2,
+                "format": "GGUF",
+                "quantization": "Q4_K",
+                "ggufFile": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+                "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision", "multilingual"],
+                "note": (
+                    "Official GGUF (15.7 GB) plus mmproj (1.7 GB) for images and a DFlash 2 drafter (1.9 GB) for "
+                    "Speculative decoding. Needs llama.cpp b13549 or newer. Apache 2.0 with Meta's usage policy."
+                ),
+                "contextWindow": "1M",
+                "launchMode": "direct",
+                "backend": "llama.cpp",
+                "releaseDate": "2026-12",
+            },
             {
                 "id": "meta-models/Muse-Glimmer-30B-GGUF-q4km",
                 "licence": licences.APACHE_2_0,

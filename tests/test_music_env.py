@@ -295,6 +295,9 @@ class InstallJobTests(_EnvBox):
         self.assertTrue(any("-r " + str(music_env.REQUIREMENTS) in c for c in joined))
         self.assertTrue(any("--no-deps --force-reinstall " + music_env.ACE_ARCHIVE in c for c in joined))
         self.assertIn(music_env.ACE_REF, music_env.ACE_ARCHIVE)
+        # FU-531: pip checks the archive against its pinned digest.
+        self.assertTrue(music_env.ACE_ARCHIVE.endswith(f".zip#sha256={music_env.ACE_ARCHIVE_SHA256}"))
+        self.assertRegex(music_env.ACE_ARCHIVE_SHA256, r"^[0-9a-f]{64}$")
         self.assertTrue(music_env.is_installed())
         for folder in ("checkpoints", "library", "tmp"):
             self.assertTrue((self.data / folder).is_dir())

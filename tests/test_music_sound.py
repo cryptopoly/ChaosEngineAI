@@ -243,7 +243,7 @@ class SoundEnvTests(_SoundEnvBox):
         self.assertEqual(requirements[-2:], ["--extra-index-url", music_env.CUDA_TORCH_INDEX])
         sa3 = [" ".join(c) for c in commands if any("stable-audio-3 @ " in part for part in c)][0]
         self.assertIn("--no-deps", sa3)
-        self.assertIn(f"/archive/{music_sound_env.SA3_REF}.zip", sa3)
+        self.assertIn(f"/archive/{music_sound_env.SA3_REF}.zip#sha256={music_sound_env.SA3_ARCHIVE_SHA256}", sa3)
         self.assertEqual(len(music_sound_env.SA3_REF), 40)
         self.assertEqual(music_sound_env.read_marker()["sa3"], music_sound_env.SA3_REF)
         check = [c for c in commands if "-c" in c][-1][-1]

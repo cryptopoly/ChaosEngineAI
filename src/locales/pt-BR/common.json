@@ -257,7 +257,6 @@
     "stat": {
       "port": "Porta",
       "portRestartPending": "Reinicie para usar a porta preferida",
-      "portActive": "Ativa",
       "active": "Ativo",
       "none": "Nenhum",
       "warmPool": "Pool quente",
@@ -273,8 +272,8 @@
     "settings": {
       "port": "Porta",
       "lanAccess": "Acesso pela LAN",
-      "requireApiAuthTooltip": "Desative para permitir que clientes externos (uma interface de chat web, curl, outros apps) acessem /api e /v1 sem token bearer. Mantenha ativado para uso somente local.",
-      "requireApiToken": "Exigir token da API",
+      "requireApiAuthTooltip": "Desligue para que outros programas (um front end de chat web, curl, outros apps) usem /api e /v1 sem a chave de API. Deixe ligado para uso apenas local.",
+      "requireApiToken": "Exigir a chave de API",
       "save": "Salvar"
     },
     "devLog": "Log de desenvolvimento",
@@ -311,6 +310,12 @@
       "videoBare": "Motor de vídeo ocupado",
       "music": "Motor de música ocupado: {detail}",
       "musicBare": "Motor de música ocupado"
+    },
+    "apiKeyAgentNote": "Agentes usam um token separado, definido em Configurações > Integrações > Acesso de agentes.",
+    "lanWarning": {
+      "title": "Aberto para a sua rede",
+      "body": "Qualquer pessoa na sua rede que tenha a chave de API pode usar este servidor: conversar com seus modelos, carregá-los e descarregá-los e criar arquivos neste computador. Compartilhe a chave só com quem você confia.",
+      "noKey": "A chave de API não está sendo exigida agora, então qualquer pessoa na sua rede pode usar este servidor sem ela."
     }
   },
   "serverActivity": {

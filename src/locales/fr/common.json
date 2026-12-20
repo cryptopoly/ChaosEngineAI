@@ -257,7 +257,6 @@
     "stat": {
       "port": "Port",
       "portRestartPending": "Redémarrez pour utiliser le port préféré",
-      "portActive": "Actif",
       "active": "Actif",
       "none": "Aucun",
       "warmPool": "Pool chaud",
@@ -273,8 +272,8 @@
     "settings": {
       "port": "Port",
       "lanAccess": "Accès LAN",
-      "requireApiAuthTooltip": "Désactivez pour laisser les clients externes (une interface de chat web, curl, autres applications) atteindre /api et /v1 sans jeton bearer. Laissez activé pour un usage local uniquement.",
-      "requireApiToken": "Exiger un jeton API",
+      "requireApiAuthTooltip": "Désactivez pour que d'autres programmes (une interface de chat web, curl, d'autres apps) utilisent /api et /v1 sans la clé API. Laissez activé pour un usage local uniquement.",
+      "requireApiToken": "Exiger la clé API",
       "save": "Enregistrer"
     },
     "devLog": "Journal développeur",
@@ -311,6 +310,12 @@
       "videoBare": "Moteur vidéo occupé",
       "music": "Moteur musique occupé : {detail}",
       "musicBare": "Moteur musique occupé"
+    },
+    "apiKeyAgentNote": "Les agents utilisent un jeton distinct, réglé dans Réglages > Intégrations > Accès des agents.",
+    "lanWarning": {
+      "title": "Ouvert à votre réseau",
+      "body": "Toute personne de votre réseau qui a la clé API peut utiliser ce serveur : discuter avec vos modèles, les charger et les décharger, et créer des fichiers sur cet ordinateur. Ne partagez la clé qu'avec des personnes de confiance.",
+      "noKey": "La clé API n'est pas exigée pour le moment : n'importe qui sur votre réseau peut utiliser ce serveur sans elle."
     }
   },
   "serverActivity": {

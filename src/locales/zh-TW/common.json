@@ -257,7 +257,6 @@
     "stat": {
       "port": "連接埠",
       "portRestartPending": "重新啟動後即可使用偏好的連接埠",
-      "portActive": "使用中",
       "active": "使用中",
       "none": "無",
       "warmPool": "預熱池",
@@ -273,8 +272,8 @@
     "settings": {
       "port": "連接埠",
       "lanAccess": "區域網路存取",
-      "requireApiAuthTooltip": "停用後可讓外部用戶端(網頁聊天前端、curl、其他應用程式)無需 bearer token 即可呼叫 /api 與 /v1。僅限本機使用時保持啟用。",
-      "requireApiToken": "需要 API token",
+      "requireApiAuthTooltip": "關閉後,其他程式(網頁聊天前端、curl、其他應用程式)無需 API 金鑰即可使用 /api 和 /v1。僅本機使用時請保持開啟。",
+      "requireApiToken": "需要 API 金鑰",
       "save": "儲存"
     },
     "devLog": "開發記錄",
@@ -311,6 +310,12 @@
       "videoBare": "影片引擎忙碌",
       "music": "音樂引擎忙碌:{detail}",
       "musicBare": "音樂引擎忙碌"
+    },
+    "apiKeyAgentNote": "代理使用另一個權杖,在 設定 > 整合 > 代理存取 中設定。",
+    "lanWarning": {
+      "title": "已向你的網路開放",
+      "body": "你網路中任何擁有 API 金鑰的人都可以使用此伺服器:與你的模型聊天、載入和卸載模型,以及在這台電腦上產生檔案。只把金鑰分享給你信任的人。",
+      "noKey": "目前不要求 API 金鑰,因此你網路中的任何人無需金鑰即可使用此伺服器。"
     }
   },
   "serverActivity": {

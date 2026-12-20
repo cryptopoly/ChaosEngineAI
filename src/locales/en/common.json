@@ -257,7 +257,6 @@
     "stat": {
       "port": "Port",
       "portRestartPending": "Restart to use the preferred port",
-      "portActive": "Active",
       "active": "Active",
       "none": "None",
       "warmPool": "Warm pool",
@@ -273,8 +272,8 @@
     "settings": {
       "port": "Port",
       "lanAccess": "LAN access",
-      "requireApiAuthTooltip": "Disable to let external clients (a web chat front end, curl, other apps) hit /api and /v1 without a bearer token. Leave on for local-only use.",
-      "requireApiToken": "Require API token",
+      "requireApiAuthTooltip": "Turn off to let other programs (a web chat front end, curl, other apps) use /api and /v1 without the API key. Leave on for local-only use.",
+      "requireApiToken": "Require the API key",
       "save": "Save"
     },
     "devLog": "Dev Log",
@@ -311,6 +310,12 @@
       "videoBare": "Video engine busy",
       "music": "Music engine busy: {detail}",
       "musicBare": "Music engine busy"
+    },
+    "apiKeyAgentNote": "Agents use a separate token, set under Settings > Integrations > Agent access.",
+    "lanWarning": {
+      "title": "Open to your network",
+      "body": "Anyone on your network who has the API key can use this server: chat with your models, load and unload them, and make files on this computer. Share the key only with people you trust.",
+      "noKey": "The API key is not required right now, so anyone on your network can use this server without it."
     }
   },
   "serverActivity": {

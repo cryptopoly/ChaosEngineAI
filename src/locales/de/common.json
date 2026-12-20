@@ -257,7 +257,6 @@
     "stat": {
       "port": "Port",
       "portRestartPending": "Neustart nötig, um den bevorzugten Port zu verwenden",
-      "portActive": "Aktiv",
       "active": "Aktiv",
       "none": "Keine",
       "warmPool": "Warm-Pool",
@@ -273,8 +272,8 @@
     "settings": {
       "port": "Port",
       "lanAccess": "LAN-Zugriff",
-      "requireApiAuthTooltip": "Deaktivieren, um externen Clients (ein Web-Chat-Frontend, curl, andere Apps) Zugriff auf /api und /v1 ohne Bearer-Token zu erlauben. An lassen für nur-lokale Nutzung.",
-      "requireApiToken": "API-Token erfordern",
+      "requireApiAuthTooltip": "Ausschalten, damit andere Programme (ein Web-Chat-Frontend, curl, andere Apps) /api und /v1 ohne den API-Schlüssel nutzen können. Für rein lokale Nutzung eingeschaltet lassen.",
+      "requireApiToken": "API-Schlüssel erfordern",
       "save": "Speichern"
     },
     "devLog": "Dev-Log",
@@ -311,6 +310,12 @@
       "videoBare": "Video-Engine belegt",
       "music": "Musik-Engine belegt: {detail}",
       "musicBare": "Musik-Engine belegt"
+    },
+    "apiKeyAgentNote": "Agenten nutzen ein eigenes Token, festgelegt unter Einstellungen > Integrationen > Agentenzugriff.",
+    "lanWarning": {
+      "title": "Für dein Netzwerk offen",
+      "body": "Jeder in deinem Netzwerk, der den API-Schlüssel hat, kann diesen Server nutzen: mit deinen Modellen chatten, sie laden und entladen und Dateien auf diesem Computer erstellen. Gib den Schlüssel nur Personen, denen du vertraust.",
+      "noKey": "Der API-Schlüssel ist gerade nicht erforderlich, daher kann jeder in deinem Netzwerk diesen Server ohne ihn nutzen."
     }
   },
   "serverActivity": {

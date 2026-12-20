@@ -257,7 +257,6 @@
     "stat": {
       "port": "端口",
       "portRestartPending": "重启后将使用首选端口",
-      "portActive": "活动",
       "active": "活动",
       "none": "无",
       "warmPool": "热池",
@@ -273,8 +272,8 @@
     "settings": {
       "port": "端口",
       "lanAccess": "局域网访问",
-      "requireApiAuthTooltip": "禁用以允许外部客户端(网页聊天前端、curl、其他应用)访问 /api 和 /v1 而无需 bearer token。仅用于本地使用时保持开启。",
-      "requireApiToken": "需要 API token",
+      "requireApiAuthTooltip": "关闭后,其他程序(网页聊天前端、curl、其他应用)无需 API 密钥即可使用 /api 和 /v1。仅本机使用时请保持开启。",
+      "requireApiToken": "需要 API 密钥",
       "save": "保存"
     },
     "devLog": "开发日志",
@@ -311,6 +310,12 @@
       "videoBare": "视频引擎忙碌",
       "music": "音乐引擎忙碌：{detail}",
       "musicBare": "音乐引擎忙碌"
+    },
+    "apiKeyAgentNote": "智能体使用单独的令牌,在 设置 > 集成 > 智能体访问 中设置。",
+    "lanWarning": {
+      "title": "已向你的网络开放",
+      "body": "你网络中任何拥有 API 密钥的人都可以使用此服务器:与你的模型聊天、加载和卸载模型,以及在这台电脑上生成文件。只把密钥分享给你信任的人。",
+      "noKey": "目前不要求 API 密钥,因此你网络中的任何人无需密钥即可使用此服务器。"
     }
   },
   "serverActivity": {

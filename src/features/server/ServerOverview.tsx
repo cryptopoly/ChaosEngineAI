@@ -132,6 +132,7 @@ export function ServerOverview({
         <div className="server-api-token-label">
           <strong>{t("serverTab.apiKey", { defaultValue: "API key" })}</strong>
           <small className="muted-text">{t("serverTab.apiKeyHint", { defaultValue: "Required as Authorization: Bearer … on every /v1 and /api call." })}</small>
+          <small className="muted-text">{t("serverTab.apiKeyAgentNote", { defaultValue: "Agents use a separate token, set under Settings > Integrations > Agent access." })}</small>
         </div>
         <div className="server-api-token-value">
           <span className="mono-text">
@@ -161,6 +162,24 @@ export function ServerOverview({
           </div>
         </div>
       </div>
+
+      {remoteAccessActive || settingsDraft.allowRemoteConnections ? (
+        <div className="callout warning server-warning-callout" role="note">
+          <strong>{t("serverTab.lanWarning.title", { defaultValue: "Open to your network" })}</strong>
+          <p>
+            {t("serverTab.lanWarning.body", {
+              defaultValue: "Anyone on your network who has the API key can use this server: chat with your models, load and unload them, and make files on this computer. Share the key only with people you trust.",
+            })}
+          </p>
+          {!settingsDraft.requireApiAuth ? (
+            <p>
+              {t("serverTab.lanWarning.noKey", {
+                defaultValue: "The API key is not required right now, so anyone on your network can use this server without it.",
+              })}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       <ConnectPanel
         localServerUrl={localServerUrl}
@@ -273,9 +292,10 @@ export function ServerOverview({
         <StatCard
           label={t("serverTab.stat.port", { defaultValue: "Port" })}
           value={String(serverPort)}
+          // No "Active" under the port: the next tile is called Active, and the two read as one "Port 8961 / Active".
           hint={preferredPortUnavailable
             ? t("serverTab.stat.portRestartPending", { defaultValue: "Restart to use the preferred port" })
-            : t("serverTab.stat.portActive", { defaultValue: "Active" })}
+            : ""}
         />
         <StatCard
           label={t("serverTab.stat.active", { defaultValue: "Active" })}
@@ -332,7 +352,7 @@ export function ServerOverview({
           </label>
           <label
             className="check-row"
-            title={t("serverTab.settings.requireApiAuthTooltip", { defaultValue: "Disable to let external clients (a web chat front end, curl, other apps) hit /api and /v1 without a bearer token. Leave on for local-only use." })}
+            title={t("serverTab.settings.requireApiAuthTooltip", { defaultValue: "Turn off to let other programs (a web chat front end, curl, other apps) use /api and /v1 without the API key. Leave on for local-only use." })}
           >
             <input
               type="checkbox"
@@ -340,7 +360,7 @@ export function ServerOverview({
               disabled={busy}
               onChange={(event) => onSettingsDraftChange((c) => ({ ...c, requireApiAuth: event.target.checked }))}
             />
-            {t("serverTab.settings.requireApiToken", { defaultValue: "Require API token" })}
+            {t("serverTab.settings.requireApiToken", { defaultValue: "Require the API key" })}
           </label>
           <button
             className="secondary-button"

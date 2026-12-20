@@ -1,4 +1,6 @@
+import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useDialogFocus } from "../hooks/useDialogFocus";
 import { checkBackend } from "../api";
 import { backdropDismiss } from "../utils/backdropDismiss";
 import type { useSettings, useWorkspace } from "../hooks";
@@ -24,11 +26,14 @@ export function DataDirRestartModal({
   activeChatId: string;
 }) {
   const { t: tCommon } = useTranslation("common");
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useDialogFocus(dialogRef, { active: Boolean(dataDirRestartPrompt), onEscape: () => setDataDirRestartPrompt(null) });
   if (!dataDirRestartPrompt) return null;
   return (
     <div className="modal-overlay" {...backdropDismiss(() => setDataDirRestartPrompt(null))}>
-      <div className="modal-content" onClick={(event) => event.stopPropagation()}>
-        <div className="modal-header"><h3>{tCommon("dataDirRestart.title", { defaultValue: "Restart required" })}</h3></div>
+      <div ref={dialogRef} className="modal-content" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(event) => event.stopPropagation()}>
+        <div className="modal-header"><h3 id={titleId}>{tCommon("dataDirRestart.title", { defaultValue: "Restart required" })}</h3></div>
         <div className="modal-body">
           <p>{tCommon("dataDirRestart.body", { defaultValue: "The data directory has been changed. ChaosEngineAI needs to restart the backend to start reading and writing files in the new location." })}</p>
           {dataDirRestartPrompt.migration ? (

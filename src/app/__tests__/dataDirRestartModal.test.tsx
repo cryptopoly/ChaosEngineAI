@@ -36,4 +36,11 @@ describe("DataDirRestartModal", () => {
     expect(render([])).not.toContain("stay in the old folder");
     expect(render(undefined)).not.toContain("stay in the old folder");
   });
+
+  it("is a labelled modal dialog (B0251)", () => {
+    const html = render([]);
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('aria-modal="true"');
+    expect(html).toMatch(/aria-labelledby="([^"]+)"[\s\S]*<h3 id="\1"/);
+  });
 });

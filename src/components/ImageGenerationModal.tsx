@@ -1,4 +1,6 @@
+import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useDialogFocus } from "../hooks/useDialogFocus";
 import { LiveProgress, type LiveProgressPhase } from "./LiveProgress";
 import { number, findImageVariantById, formatImageTimestamp, formatImageAccessError, isGatedImageAccessError } from "../utils";
 import { useGenerationProgress } from "../hooks/useGenerationProgress";
@@ -70,6 +72,11 @@ export function ImageGenerationModal({
   // is hidden. The hook itself short-circuits when ``active`` is false.
   const realProgress = useGenerationProgress("image", imageBusy && Boolean(imageGenerationStartedAt));
 
+  // A dialog to assistive tech, with focus kept in it; Escape closes it once the run is over (B0251).
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useDialogFocus(dialogRef, { active: showImageGenerationModal, onEscape: imageBusy ? undefined : () => onShowImageGenerationModalChange(false) });
+
   if (!showImageGenerationModal) {
     return null;
   }
@@ -118,9 +125,9 @@ export function ImageGenerationModal({
 
   return (
     <div className="modal-overlay image-result-modal">
-      <div className="modal-content" onClick={(event) => event.stopPropagation()}>
+      <div ref={dialogRef} className="modal-content" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(event) => event.stopPropagation()}>
         <div className="modal-header">
-          <h3>
+          <h3 id={titleId}>
             {imageBusy
               ? runningTitle
               : imageGenerationCancelled

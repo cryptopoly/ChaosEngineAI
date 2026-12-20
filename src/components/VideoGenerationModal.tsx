@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDialogFocus } from "../hooks/useDialogFocus";
 import { LiveProgress, type LiveProgressPhase } from "./LiveProgress";
 import { SoundBadge } from "./SoundBadge";
 import { fetchVideoOutputBlobUrl } from "../api";
@@ -115,6 +116,11 @@ export function VideoGenerationModal({
     };
   }, []);
 
+  // A dialog to assistive tech, with focus kept in it; Escape closes it once the run is over (B0251).
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useDialogFocus(dialogRef, { active: showVideoGenerationModal, onEscape: videoBusy ? undefined : () => onShowVideoGenerationModalChange(false) });
+
   if (!showVideoGenerationModal) {
     return null;
   }
@@ -156,9 +162,9 @@ export function VideoGenerationModal({
 
   return (
     <div className="modal-overlay image-result-modal">
-      <div className="modal-content" onClick={(event) => event.stopPropagation()}>
+      <div ref={dialogRef} className="modal-content" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(event) => event.stopPropagation()}>
         <div className="modal-header">
-          <h3>
+          <h3 id={titleId}>
             {videoBusy
               ? videoGenerationCancelling
                 ? t("video.modal.cancelling", { defaultValue: "Cancelling..." })

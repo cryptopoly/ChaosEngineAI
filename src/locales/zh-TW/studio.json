@@ -2255,7 +2255,7 @@
       "removeColour": "移除顏色 {colour}",
       "use": {
         "auto": "自動",
-        "autoBody": "靜態圖模型支援時以參考圖片使用,否則以提示詞文字使用。",
+        "autoBody": null,
         "off": "關閉",
         "offBody": "保留此處的風格設定,但不套用到鏡頭。",
         "words": "一律以文字使用",

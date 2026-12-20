@@ -2255,7 +2255,7 @@
       "removeColour": "색상 {colour} 삭제",
       "use": {
         "auto": "자동",
-        "autoBody": "정지 이미지 모델이 받을 수 있으면 참조 사진으로, 아니면 프롬프트의 말로 사용합니다.",
+        "autoBody": null,
         "off": "끄기",
         "offBody": "스타일은 여기 남겨 두고 컷에는 적용하지 않습니다.",
         "words": "항상 말로",

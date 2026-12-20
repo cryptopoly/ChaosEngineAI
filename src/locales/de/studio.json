@@ -2255,7 +2255,7 @@
       "removeColour": "Farbe {colour} entfernen",
       "use": {
         "auto": "Automatisch",
-        "autoBody": "Als Referenzbilder, wenn das Standbild-Modell sie annimmt, sonst als Worte im Prompt.",
+        "autoBody": null,
         "off": "Aus",
         "offBody": "Den Stil hier behalten, die Shots aber in Ruhe lassen.",
         "words": "Immer als Worte",

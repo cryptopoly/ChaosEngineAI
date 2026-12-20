@@ -2255,7 +2255,7 @@
       "removeColour": "Retirer la couleur {colour}",
       "use": {
         "auto": "Automatique",
-        "autoBody": "En images de référence lorsque le modèle d'image fixe les accepte, sinon en mots dans la consigne.",
+        "autoBody": null,
         "off": "Désactivé",
         "offBody": "Garder le style ici mais ne pas toucher aux plans.",
         "words": "Toujours en mots",

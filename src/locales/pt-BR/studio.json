@@ -2255,7 +2255,7 @@
       "removeColour": "Remover a cor {colour}",
       "use": {
         "auto": "Automático",
-        "autoBody": "Como imagens de referência quando o modelo de imagem as aceita; caso contrário, como palavras no prompt.",
+        "autoBody": null,
         "off": "Desligado",
         "offBody": "Mantém o estilo aqui, mas deixa os planos como estão.",
         "words": "Sempre como palavras",

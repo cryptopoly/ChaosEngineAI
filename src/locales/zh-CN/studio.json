@@ -2255,7 +2255,7 @@
       "removeColour": "删除颜色 {colour}",
       "use": {
         "auto": "自动",
-        "autoBody": "模型接受时作为参考图，否则作为提示词中的文字。",
+        "autoBody": null,
         "off": "关闭",
         "offBody": "在此保留风格，但不影响镜头。",
         "words": "始终以文字形式",

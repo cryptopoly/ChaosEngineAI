@@ -1,9 +1,11 @@
 """How a project's style references (S15) reach a still: as reference pictures or as words in the prompt.
 
 A still model that draws from reference pictures (``picture_slots``) gets the first picture
-of each style in the slots the shot's own cast leaves free. Any other model, a shot whose cast fills every
-slot, or a project set to ``words``, gets the style written into the prompt instead: the style's own words
-and its palette as plain colour names. The take records which (``settings.style``), and the Plan step shows
+of each style in the slots the shot's own cast leaves free, until the film has a cast picture. Any other model, a
+shot whose cast fills every slot, a film whose cast has a picture, or a project set to ``words``, gets the style
+written into the prompt instead: the style's own words and its palette as plain colour names. A style picture
+carries its layout too: in a 63-shot film it became the frame of about 18 outdoor shots (B1571), while the cast
+pictures, made in the style, already carry the look. The take records which (``settings.style``), and the Plan step shows
 the same answer before anything renders (``style_mode``).
 """
 
@@ -52,12 +54,18 @@ def style_words(project: Project, styles: list[Reference] | None = None) -> str:
     return ("; ".join(parts) + ".") if parts else ""
 
 
+def has_cast_picture(project: Project) -> bool:
+    """Whether a character of the film has a picture (B1571: from then on the style goes in as words)."""
+    return any(r.images for r in project.references.characters)
+
+
 def style_mode(project: Project, variant: dict[str, Any] | None, used_slots: int = 0) -> StyleMode:
     styles = styles_in_use(project)
     if not styles:
         return "none"
     with_pictures = [r for r in styles if r.images]
-    if project.brand.styleUse == "auto" and with_pictures and picture_slots(variant) - used_slots > 0:
+    if (project.brand.styleUse == "auto" and with_pictures and not has_cast_picture(project)
+            and picture_slots(variant) - used_slots > 0):
         return "pictures"
     return "words" if style_words(project, styles) else "none"
 

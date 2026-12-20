@@ -2255,7 +2255,7 @@
       "removeColour": "Remove colour {colour}",
       "use": {
         "auto": "Automatic",
-        "autoBody": "As reference pictures when the still model takes them, otherwise as words in the prompt.",
+        "autoBody": "As reference pictures when the still model takes them, until a cast member has a picture; otherwise as words in the prompt.",
         "off": "Off",
         "offBody": "Keep the style here but leave the shots alone.",
         "words": "Always as words",

@@ -4,7 +4,7 @@ No model runs: the picture maker and the chat model are stand-ins. Checked: the 
 and holds the heavy slot under its own id, every picture gets its own seed and lands under ``media/refs/<refId>/``
 as a candidate that is not undoable, a character is made with the picked style picture (recorded on the job and on
 each candidate), cancel, the price, a picture of your own, suggested characters in one Undo, the writer's prompts,
-and a shot still that ticks a character gets the picked character and style pictures as reference pictures.
+and a shot still that ticks a character gets the picked character picture, with the style as words (B1571).
 """
 
 from __future__ import annotations
@@ -269,10 +269,10 @@ class RealMakerTests(StoreCase):
 
 
 class ShotStillTests(CandidateCase):
-    def test_a_shot_with_the_character_gets_the_picked_character_and_style_pictures(self):
+    def test_a_shot_with_the_character_gets_the_picked_character_picture_and_the_style_as_words(self):
         from backend_service.storyboard import generators
 
-        p, style, elara = self.styled()
+        p, _style, elara = self.styled()
         p, cid = self.made(p, elara)
         p = self.op(p, "pick_candidate", refId=elara, candidateId=cid)
         p = self.op(p, "set_shot_cast", shotId=p.shots[0].id, characters=[elara])
@@ -289,15 +289,15 @@ class ShotStillTests(CandidateCase):
             make_still = generators.studio_generators(SimpleNamespace(), "b1", self.folder(p))["make_still"]
             _, info = make_still(p.shots[0], p)
         folder = self.folder(p)
-        expected = [str((folder / p.reference(elara).images[0].path).resolve()),
-                    str((folder / p.reference(style).images[0].path).resolve())]
+        # B1571: once a cast member has a picture the style goes in as words (its picture set the layout of shots).
+        expected = [str((folder / p.reference(elara).images[0].path).resolve())]
         self.assertEqual(sent["body"].referenceImagePaths, expected)
-        self.assertEqual((info["settings"]["cast"], info["settings"]["style"]), ("pictures", "pictures"))
+        self.assertEqual((info["settings"]["cast"], info["settings"]["style"]), ("pictures", "words"))
         # The take records how many pictures went in, and the estimate counts the same ones before the still is made.
         from backend_service.storyboard.estimate import still_refs
 
-        self.assertEqual(info["settings"]["stillRefs"], 2)
-        self.assertEqual(still_refs(p, p.shots[0], folder, MFLUX), 2)
+        self.assertEqual(info["settings"]["stillRefs"], 1)
+        self.assertEqual(still_refs(p, p.shots[0], folder, MFLUX), 1)
 
     def test_automatic_takes_a_look_model_once_a_style_has_a_picture(self):
         p, style, _ = self.styled(picked=False)

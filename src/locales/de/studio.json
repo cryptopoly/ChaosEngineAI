@@ -1808,6 +1808,7 @@
       "title": "Die Dateien des Musikmodells müssen kopiert werden",
       "why": "Dieser PC hat keine Verknüpfung von den heruntergeladenen Modelldateien zum Musikordner erlaubt, daher müssen {count} Dateien ({size} GB) kopiert werden. Das braucht zusätzlichen Speicherplatz und geschieht einmalig.",
       "wayDeveloper": "Aktiviere den Entwicklermodus (Windows-Einstellungen, System, Für Entwickler), damit Verknüpfungen erlaubt sind.",
+      "wayFileSystem": null,
       "waySameDrive": "Oder lege den Modell-Cache auf dasselbe Laufwerk wie die Daten der App ({targetDrive}).",
       "button": "Jetzt kopieren ({size} GB, etwa {minutes} Min.)",
       "resume": "Erneut kopieren ({size} GB, etwa {minutes} Min.)",

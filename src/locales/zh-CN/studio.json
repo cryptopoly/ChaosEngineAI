@@ -1808,6 +1808,7 @@
       "title": "需要复制音乐模型的文件",
       "why": "这台电脑不允许从已下载的模型文件创建指向音乐文件夹的链接，因此需要复制 {count} 个文件（{size} GB）。这会占用额外磁盘空间，且只需进行一次。",
       "wayDeveloper": "打开开发人员模式（Windows 设置 > 系统 > 开发者选项），即可允许创建链接。",
+      "wayFileSystem": null,
       "waySameDrive": "或者将模型缓存放在与应用数据相同的磁盘（{targetDrive}）上。",
       "button": "立即复制（{size} GB，约 {minutes} 分钟）",
       "resume": "重新复制（{size} GB，约 {minutes} 分钟）",

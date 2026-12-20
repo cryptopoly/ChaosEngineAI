@@ -1808,6 +1808,7 @@
       "title": "需要複製音樂模型的檔案",
       "why": "此電腦不允許從已下載的模型檔案連結到音樂資料夾,因此必須複製 {count} 個檔案({size} GB)。這會額外佔用磁碟空間,且僅需進行一次。",
       "wayDeveloper": "開啟開發人員模式(Windows 設定、系統、開發人員專用),即可允許連結。",
+      "wayFileSystem": null,
       "waySameDrive": "或將模型快取與應用程式資料放在同一個磁碟機上({targetDrive})。",
       "button": "立即複製({size} GB,約 {minutes} 分鐘)",
       "resume": "重新複製({size} GB,約 {minutes} 分鐘)",

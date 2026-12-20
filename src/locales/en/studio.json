@@ -1808,6 +1808,7 @@
       "title": "The music model's files need to be copied",
       "why": "This PC did not allow a link from the downloaded model files to the music folder, so {count} files ({size} GB) have to be copied. It takes extra disk space and happens once.",
       "wayDeveloper": "Turn on Developer Mode (Windows Settings, System, For developers) so links are allowed.",
+      "wayFileSystem": "This file system does not allow links (an exFAT or FAT32 drive, for example), so keep the model cache on a drive that does.",
       "waySameDrive": "Or keep the model cache on the same drive as the app's data ({targetDrive}).",
       "button": "Copy now ({size} GB, about {minutes} min)",
       "resume": "Copy again ({size} GB, about {minutes} min)",

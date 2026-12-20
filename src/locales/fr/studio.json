@@ -1808,6 +1808,7 @@
       "title": "Les fichiers du modèle de musique doivent être copiés",
       "why": "Ce PC n'a pas autorisé de lien entre les fichiers du modèle téléchargés et le dossier de musique : {count} fichiers ({size} Go) doivent donc être copiés. Cela demande de l'espace disque supplémentaire et n'a lieu qu'une fois.",
       "wayDeveloper": "Activez le mode développeur (Paramètres Windows, Système, Pour les développeurs) pour autoriser les liens.",
+      "wayFileSystem": null,
       "waySameDrive": "Ou gardez le cache des modèles sur le même disque que les données de l'app ({targetDrive}).",
       "button": "Copier maintenant ({size} Go, environ {minutes} min)",
       "resume": "Copier à nouveau ({size} Go, environ {minutes} min)",

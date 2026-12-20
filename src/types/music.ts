@@ -147,6 +147,8 @@ export interface MusicWeightCopyInfo {
   target: string;
   sourceDrive: string;
   targetDrive: string;
+  /** Only on Windows can Developer Mode allow the link (B0494); elsewhere the file system has none. */
+  developerModeHelps?: boolean;
 }
 
 /** The "Copy now" job (`/api/music/weights/copy/status`). */

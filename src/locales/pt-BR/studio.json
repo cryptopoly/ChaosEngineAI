@@ -1808,6 +1808,7 @@
       "title": "Os arquivos do modelo de música precisam ser copiados",
       "why": "Este PC não permitiu um link dos arquivos do modelo baixado para a pasta de música, então {count} arquivos ({size} GB) precisam ser copiados. Isso usa espaço extra em disco e acontece uma vez.",
       "wayDeveloper": "Ative o Modo de Desenvolvedor (Configurações do Windows, Sistema, Para desenvolvedores) para permitir links.",
+      "wayFileSystem": null,
       "waySameDrive": "Ou mantenha o cache de modelos na mesma unidade dos dados do app ({targetDrive}).",
       "button": "Copiar agora ({size} GB, cerca de {minutes} min)",
       "resume": "Copiar de novo ({size} GB, cerca de {minutes} min)",

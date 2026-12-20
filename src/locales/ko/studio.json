@@ -1808,6 +1808,7 @@
       "title": "음악 모델 파일을 복사해야 합니다",
       "why": "이 PC에서 내려받은 모델 파일에서 음악 폴더로의 링크를 허용하지 않아 파일 {count}개({size} GB)를 복사해야 합니다. 디스크 공간이 추가로 필요하며 한 번만 수행됩니다.",
       "wayDeveloper": "개발자 모드(Windows 설정, 시스템, 개발자용)를 켜서 링크를 허용하세요.",
+      "wayFileSystem": null,
       "waySameDrive": "또는 모델 캐시를 앱 데이터와 같은 드라이브({targetDrive})에 두세요.",
       "button": "지금 복사 ({size} GB, 약 {minutes}분)",
       "resume": "다시 복사 ({size} GB, 약 {minutes}분)",

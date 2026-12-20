@@ -111,7 +111,11 @@ export function MusicWeightCopyView({ info, status, started, refusal, onCopy, on
         })}
       </p>
       <ul className="muted-text music-weight-copy__ways">
-        <li>{t("musicStudio.copy.wayDeveloper", { defaultValue: "Turn on Developer Mode (Windows Settings, System, For developers) so links are allowed." })}</li>
+        {info.developerModeHelps === false ? (
+          <li>{t("musicStudio.copy.wayFileSystem", { defaultValue: "This file system does not allow links (an exFAT or FAT32 drive, for example), so keep the model cache on a drive that does." })}</li>
+        ) : (
+          <li>{t("musicStudio.copy.wayDeveloper", { defaultValue: "Turn on Developer Mode (Windows Settings, System, For developers) so links are allowed." })}</li>
+        )}
         <li>{t("musicStudio.copy.waySameDrive", { defaultValue: "Or keep the model cache on the same drive as the app's data ({targetDrive})." , targetDrive: info.targetDrive || info.target })}</li>
       </ul>
       {running ? (

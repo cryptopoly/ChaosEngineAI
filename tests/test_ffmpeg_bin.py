@@ -6,6 +6,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from backend_service.storyboard import encoders, ffmpeg_bin
@@ -213,7 +214,11 @@ class FilterListing(unittest.TestCase):
     def names(self, listing: str) -> frozenset[str]:
         ffmpeg_bin._filters_for.cache_clear()
         try:
-            with mock.patch.object(ffmpeg_bin.subprocess, "run", return_value=mock.Mock(stdout=listing)):
+            # B1532: ``ffmpeg_bin``'s own ``subprocess`` name only. Patching ``subprocess.run`` itself answered every
+            # thread's call with this short listing, and a render thread could cache it for the real ffmpeg.
+            local = SimpleNamespace(**vars(ffmpeg_bin.subprocess))
+            local.run = mock.Mock(return_value=mock.Mock(stdout=listing))
+            with mock.patch.object(ffmpeg_bin, "subprocess", local):
                 return ffmpeg_bin._filters_for("ffmpeg-test")
         finally:
             ffmpeg_bin._filters_for.cache_clear()

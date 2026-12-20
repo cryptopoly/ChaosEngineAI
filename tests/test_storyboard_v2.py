@@ -193,6 +193,14 @@ class CaptionOpsTests(Base):
 
 
 class RenderV2Tests(Base):
+    def setUp(self):
+        super().setUp()
+        # B1532: the filter list is cached per ffmpeg for the whole process. One read while another test answered
+        # ``subprocess.run`` with a stand-in lacks ``subtitles``, so burn-in fell back to the sidecar alone.
+        from backend_service.storyboard import ffmpeg_bin
+
+        ffmpeg_bin._filters_for.cache_clear()
+
     def _captioned(self):
         first = self.data["project"]["shots"][0]["id"]
         self._op("add_audio", {"kind": "voice", "path": str(self.voice), "anchor": {"shotId": first, "offset": 0.0}})
@@ -205,6 +213,7 @@ class RenderV2Tests(Base):
         self._op("edit_project", {"export": {"captionsBurn": True, "captionsSrt": True, "stems": True}})
         state = self.render()
         self.assertEqual(state["state"], "done", state)
+        self.assertFalse(any("subtitles" in w for w in state.get("warnings", [])), state)
         names = sorted(p.name for p in self.exports().iterdir())
         film = next(n for n in names if n.endswith(".mp4"))
         stem = film[:-4]

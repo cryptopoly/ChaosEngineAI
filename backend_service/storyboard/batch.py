@@ -184,6 +184,26 @@ def put_media(folder: Path, shot: Shot, take: Take, kind: str, path: Path, info:
     take.settings = settings
 
 
+def other_takes(folder: Path, shot: Shot, made: Take, info: dict[str, Any]) -> None:
+    """B0606: the lip-sync takes the sync score did not keep (``otherClips``) join the shot as takes it does not use,
+    each with the kept take's picture, so the takes strip offers them one click away. Never past ``MAX_TAKES``; a
+    file that cannot be read is left in the Video Gallery only."""
+    settings = {k: v for k, v in (info.get("settings") or {}).items() if k not in ("clipSeconds", "clipClock")}
+    for other in info.get("otherClips") or []:
+        if len(shot.takes) >= MAX_TAKES:
+            return
+        take = Take(id=new_id("t"), createdAt=time.time(), origin="batch", renderPass=made.renderPass)
+        take.still, take.hashes = made.still, ({"still": made.hashes["still"]} if "still" in made.hashes else {})
+        take.settings = {k: v for k, v in made.settings.items() if k in _STILL_KEYS}
+        seed = other.get("seed")
+        try:
+            put_media(folder, shot, take, "clip", Path(str(other["path"])),
+                      {"settings": {**settings, "seed": seed, "clipSeed": seed}})
+        except Exception:  # noqa: BLE001 - a missing or unreadable file stays a gallery clip
+            continue
+        shot.takes.append(take)
+
+
 class Batch:
     def __init__(
         self,
@@ -683,6 +703,8 @@ class Batch:
         if kind == "clip" and render_pass == "draft":
             take.renderPass = "draft"  # either half at the draft size makes the take a draft (as a variation's)
         put_media(folder, shot, take, kind, path, info)
+        if kind == "clip":
+            other_takes(folder, shot, take, info)
         result = self._result(p, shot_id, kind)
         if result is not None:
             result.state, result.takeId = "done", take.id

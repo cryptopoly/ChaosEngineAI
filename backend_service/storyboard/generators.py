@@ -209,6 +209,10 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         info = {"model": art.get("modelName") or variant.get("name"), "seed": art.get("seed"),
                 "frames": n, "fps": rate, "width": art.get("width"), "height": art.get("height")}
         out = {"settings": info, "measuredSeconds": round(n / rate, 4) if rate else None}
+        others = [{"path": str(a["videoPath"]), "seed": a.get("seed")}
+                  for a in result.get("otherArtifacts") or [] if isinstance(a, dict) and a.get("videoPath")]
+        if others:
+            out["otherClips"] = others  # B0606: the lip-sync takes the score did not keep, as takes not in use
         if said:
             out["speech"] = clip_lines.asked(said)
         return str(art["videoPath"]), out

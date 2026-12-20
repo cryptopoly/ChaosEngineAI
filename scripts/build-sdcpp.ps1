@@ -259,6 +259,15 @@ try {
             Copy-Item $dll.FullName (Join-Path $InstallDir $dll.Name) -Force
             Write-Host "    + $($dll.Name) ($([math]::Round($dll.Length / 1MB)) MB)"
         }
+        # NVIDIA's EULA lets these DLLs ship only with its text kept beside them: the toolkit has EULA.txt,
+        # the portable archives a LICENSE file. stage-runtime.mjs copies it into the bundle's licenses folder.
+        $eula = @((Join-Path $cudaRoot "EULA.txt"), (Join-Path $cudaRoot "LICENSE")) | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if ($eula) {
+            Copy-Item $eula (Join-Path $InstallDir "NVIDIA-CUDA-EULA.txt") -Force
+            Write-Host "    + NVIDIA-CUDA-EULA.txt"
+        } else {
+            Write-Warning "NVIDIA CUDA EULA (EULA.txt or LICENSE) not found under $cudaRoot; the bundle must not ship these DLLs without it"
+        }
     }
 
     $commit = (git rev-parse HEAD).Trim()

@@ -36,7 +36,9 @@ ENGINE_VERSION = f"stable-audio-tools {SAT_VERSION}"
 # Stable Audio 3 (MIT library, not on PyPI): installed from the pinned commit's archive, no git needed.
 SA3_REPO = "https://github.com/Stability-AI/stable-audio-3"
 SA3_REF = "4007b6f2987bcb760626c2b4ae3e3541753984e9"
-SA3_ARCHIVE = f"{SA3_REPO}/archive/{SA3_REF}.zip"
+# pip checks the archive against this digest (``#sha256=``); recompute it with the commit on a bump (FU-531).
+SA3_ARCHIVE_SHA256 = "e49f190ab2cfc06e77bc395b8b793a2e9285046fab688ecb3d16b9fed696d54c"
+SA3_ARCHIVE = f"{SA3_REPO}/archive/{SA3_REF}.zip#sha256={SA3_ARCHIVE_SHA256}"
 SA3_ENGINE_VERSION = f"stable-audio-3 {SA3_REF[:7]}"
 REQUIREMENTS = Path(__file__).with_name("sound_requirements.txt")
 ENGINE_FILE = Path(__file__).with_name("music_worker_stableaudio.py")

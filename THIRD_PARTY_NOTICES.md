@@ -47,6 +47,16 @@ folder for each binary it bundles, together with this file).
 > EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
 > MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 
+### Libraries compiled into llama-server and llama-server-turbo
+
+Both builds compile in two header libraries that llama.cpp vendors; their MIT notices ship in the runtime's
+`licenses/` folder as `cpp-httplib.txt` and `nlohmann-json.txt`.
+
+| Library | Repository | Version (llama.cpp `b13549`) | Licence | Copyright |
+|---------|-----------|------------------------------|---------|-----------|
+| cpp-httplib (the HTTP server) | <https://github.com/yhirose/cpp-httplib> | 0.71.0 | MIT | Copyright (c) 2017 yhirose |
+| JSON for Modern C++ (nlohmann/json) | <https://github.com/nlohmann/json> | 3.12.0 | MIT | Copyright (c) 2013-2025 Niels Lohmann |
+
 ### stable-diffusion.cpp
 
 - **Repository:** <https://github.com/leejet/stable-diffusion.cpp>
@@ -68,7 +78,9 @@ sit beside it into the installer. These are **NVIDIA proprietary, not permissive
 NVIDIA CUDA Toolkit End User License Agreement (<https://docs.nvidia.com/cuda/eula/>), which lists them as
 redistributable if shipped with the application, the EULA is kept with them and the licensee does not claim them as
 its own. The build can fetch them from NVIDIA's portable redistributable archives (sha256 checked against NVIDIA's
-redistrib JSON). Release CI does not build `sd`, so the CI bundles carry none.
+redistrib JSON). The build copies the EULA text from the toolkit beside `sd.exe` as `NVIDIA-CUDA-EULA.txt`, and
+`stage-runtime.mjs` stages it into the runtime's `licenses/` folder with the DLLs (a staged DLL without it is a
+manifest warning). Release CI does not build `sd`, so the CI bundles carry none.
 
 #### MiniMax H3 weights (user-downloaded, never bundled)
 
@@ -373,13 +385,19 @@ index:
 torch also brings filelock, fsspec, jinja2, MarkupSafe, networkx, setuptools, sympy, mpmath and typing-extensions
 (all MIT, BSD or Apache-2.0).
 
-### Nunchaku and vLLM (optional, installed by the user, never bundled)
+### Nunchaku, CausVid LoRAs and vLLM (optional, installed by the user, never bundled)
 
 - **Nunchaku** (<https://github.com/nunchaku-ai/nunchaku>, MIT HAN Lab) - Apache-2.0. The FLUX.1 Schnell and Dev
   SVDQuant INT4 image rows use it. It is not on PyPI under this name, so the user installs the matching wheel;
   ChaosEngineAI neither ships nor installs it. The weights are `mit-han-lab/svdq-int4-flux.1-schnell` (Apache-2.0,
   like the base model) and `mit-han-lab/svdq-int4-flux.1-dev`, which inherits the **FLUX.1 [dev] Non-Commercial
   License** (non-permissive: non-commercial use only; the user downloads it).
+- **CausVid distillation LoRAs** (the two Wan 2.1 "CausVid (4-step)" video rows) - **CC BY-NC 4.0**
+  (<https://creativecommons.org/licenses/by-nc/4.0/>, non-permissive: non-commercial use only). The files
+  `Wan21_CausVid_bidirect2_T2V_1_3B_lora_rank32.safetensors` and `Wan21_CausVid_14B_T2V_lora_rank32.safetensors` come
+  from `Kijai/WanVideo_comfy` on Hugging Face and are made from the CausVid models
+  (<https://github.com/tianweiy/CausVid>). The user downloads them on the first run of those rows; ChaosEngineAI ships
+  none of them, and the rows' licence chip says the whole row is non-commercial.
 - **vLLM** - Apache-2.0. "Install vLLM in WSL" (`backend_service/routes/setup/vllm_wsl.py`) runs `pip install vllm`
   inside the user's own WSL2 distro; nothing is bundled.
 - **vLLM on native Linux** - Apache-2.0. "Install vLLM" (`backend_service/routes/setup/vllm_venv.py`) runs `pip install vllm==0.35.0` into `~/.chaosengine/vllm-venv` on the user's computer; nothing is bundled. pip also downloads its dependencies from PyPI (`backend_service/vllm_constraints.txt`): mostly MIT, BSD and Apache-2.0, plus NVIDIA's CUDA libraries under NVIDIA's proprietary licences, pycountry (LGPL-2.1) and certifi, tqdm and orjson (MPL-2.0 in whole or part).

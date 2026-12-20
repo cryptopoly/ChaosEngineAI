@@ -520,6 +520,46 @@ class GgufTargetDetectionTests(unittest.TestCase):
             "Retry with Native f16 or inspect the full server log for the real failure.",
         )
 
+    def test_an_unknown_pre_tokenizer_says_to_update_llama_server(self):
+        # B1424: Qwen 4 on a b13044 Homebrew llama-server stopped with this raw vocabulary log.
+        logs = (
+            "build: 13044 (1f8baae28) with Apple clang version 17.0.0 for arm64-apple-darwin25\n"
+            "llama_model_load: error loading model: error loading model vocabulary: unknown pre-tokenizer type: 'qwen4'"
+        )
+        message = _friendly_llama_error(logs)
+        self.assertIn("('qwen4')", message)
+        self.assertIn("build 13044", message)
+        self.assertIn("brew upgrade llama.cpp", message)
+        from backend_service.helpers.llama_cuda import LLAMA_CPP_TAG
+
+        self.assertIn(LLAMA_CPP_TAG, message)
+        self.assertNotIn("error loading model vocabulary", message)
+
+
+class LlamaServerStatusTests(unittest.TestCase):
+    """B1424: the status route says when the llama-server in use is older than the pinned llama.cpp tag."""
+
+    def _status(self, build: str | None) -> dict:
+        from backend_service.routes.setup import llama_server
+
+        with mock.patch.object(llama_server, "_resolve_llama_server", return_value=Path("/x/llama-server")), \
+                mock.patch.object(llama_server, "_version_string", return_value=(f"{build} (abc)", build)), \
+                mock.patch.object(llama_server, "_supports_draft_mtp", return_value=True):
+            return llama_server.llama_server_status()
+
+    def test_an_older_build_is_outdated_with_a_message(self):
+        from backend_service.helpers.llama_cuda import LLAMA_CPP_TAG
+
+        pinned = int(LLAMA_CPP_TAG[1:])
+        old = self._status(str(pinned - 505))
+        self.assertTrue(old["outdated"])
+        self.assertEqual(old["pinnedBuild"], pinned)
+        self.assertIn(LLAMA_CPP_TAG, old["message"])
+        same = self._status(str(pinned))
+        self.assertFalse(same["outdated"])
+        self.assertIsNone(same["message"])
+        self.assertFalse(self._status(None)["outdated"])
+
 
 class LlamaCppToolCallTests(unittest.TestCase):
     """llama-server parses tool calls itself and returns them structured with

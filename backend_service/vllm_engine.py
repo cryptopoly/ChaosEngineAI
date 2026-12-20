@@ -23,6 +23,7 @@ from backend_service.inference import (
     GenerationResult,
     LoadedModelInfo,
 )
+from backend_service.catalog.capabilities import trusts_remote_code
 from backend_service.model_resolution import resolve_dflash_target_ref
 from backend_service.vllm_venv import shared_install
 
@@ -263,7 +264,8 @@ class VLLMEngine(BaseInferenceEngine):
         llm_kwargs: dict[str, Any] = {
             "model": target,
             "max_model_len": context_tokens,
-            "trust_remote_code": True,
+            # Only catalog rows marked ``trustRemoteCode`` run the repo's own Python (FU-532).
+            "trust_remote_code": trusts_remote_code(model_ref, canonical_repo),
             # vLLM's server default (256 sequences) reserves one recurrent
             # state block per sequence on hybrid models (Qwen3.5/3.6/3.8
             # Gated DeltaNet); a 27B on a 24 GB card has about 30, so the

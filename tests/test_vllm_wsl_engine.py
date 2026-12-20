@@ -224,7 +224,10 @@ class VllmWslEngineCommandTests(unittest.TestCase):
         self.assertIn("--port 8000", inner)
         self.assertIn("--max-model-len 8192", inner)
         self.assertIn("--host 127.0.0.1", inner)
-        self.assertIn("--trust-remote-code", inner)
+        # FU-532: the repo's own Python runs only for a catalog row marked ``trustRemoteCode``.
+        self.assertNotIn("--trust-remote-code", inner)
+        trusted = engine._build_wsl_command(model_arg="org/m", port=8000, max_model_len=8192, trust_remote_code=True)[4]
+        self.assertIn("--trust-remote-code --enforce-eager", trusted)
         # vLLM 0.21+ flashinfer JIT bypasses + eager mode (avoid CUDA
         # graph JIT). See engine source for the rationale.
         self.assertIn("VLLM_USE_FLASHINFER_SAMPLER=0", inner)

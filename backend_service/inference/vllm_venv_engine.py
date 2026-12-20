@@ -24,6 +24,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from backend_service.catalog.capabilities import trusts_remote_code
 from backend_service import vllm_venv
 from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.inference._constants import DEFAULT_LLAMA_TIMEOUT_SECONDS, MLX_LOAD_TIMEOUT_SECONDS
@@ -96,6 +97,7 @@ def build_serve_command(
     context_tokens: int,
     gpu_share: float,
     speculative_config: dict[str, Any] | None = None,
+    trust_remote_code: bool = False,
 ) -> list[str]:
     """The ``vllm serve`` argv (list form: no shell, nothing to quote).
 
@@ -110,8 +112,9 @@ def build_serve_command(
         "--max-model-len", str(context_tokens),
         "--max-num-seqs", str(_DESKTOP_MAX_NUM_SEQS),
         "--gpu-memory-utilization", f"{gpu_share:g}",
-        "--trust-remote-code",
     ]
+    if trust_remote_code:  # only catalog rows that need it run the repo's own Python (FU-532)
+        command.append("--trust-remote-code")
     if speculative_config:
         command += ["--speculative-config", json.dumps(speculative_config, separators=(",", ":"))]
     return command
@@ -246,6 +249,7 @@ class VllmVenvEngine(VllmServerEngine):
             context_tokens=context_tokens,
             gpu_share=share,
             speculative_config=spec_config,
+            trust_remote_code=trusts_remote_code(model_ref, canonical_repo),
         )
         if progress_callback:
             progress_callback({"phase": "loading", "percent": 10.0, "message": f"Starting vLLM for {model_name}..."})

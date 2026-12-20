@@ -35,7 +35,9 @@ MUSIC_DATA_DIR = Path(os.environ.get("CHAOSENGINE_MUSIC_DATA") or Path.home() / 
 ACE_REPO = "https://github.com/ace-step/ACE-Step-1.5"
 ACE_REF = "2e59c9d00d62c86ddb3d3b779203a20663f001f7"
 ENGINE_VERSION = ACE_REF[:7]
-ACE_ARCHIVE = f"{ACE_REPO}/archive/{ACE_REF}.zip"
+# pip checks the archive against this digest (``#sha256=``); recompute it with the commit on a bump (FU-531).
+ACE_ARCHIVE_SHA256 = "db384fc2f01dd2a4b25079198217b8075a86036d7113bc1ea15f8000c1dc778d"
+ACE_ARCHIVE = f"{ACE_REPO}/archive/{ACE_REF}.zip#sha256={ACE_ARCHIVE_SHA256}"
 REQUIREMENTS = Path(__file__).with_name("music_requirements.txt")
 # The uv.lock pins ``+cu128`` local versions for Windows and Linux x86_64; they live on this index only.
 CUDA_TORCH_INDEX = "https://download.pytorch.org/whl/cu128"

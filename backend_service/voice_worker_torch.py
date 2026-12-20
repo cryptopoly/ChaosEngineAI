@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import atexit
 import json
+import os
+import secrets
 import socket
 import subprocess
 import time
@@ -25,7 +27,7 @@ import urllib.request
 from typing import Any, Callable
 
 _model: dict[str, Any] = {"key": None, "model": None}
-_server: dict[str, Any] = {"gguf": None, "process": None, "port": None}
+_server: dict[str, Any] = {"gguf": None, "process": None, "port": None, "key": None}
 
 # Orpheus prompt framing and audio-code tokens (canopyai/Orpheus-TTS): start of human turn, end of text, end of
 # human turn, start of AI turn, start of speech; codes are custom tokens from 128266, seven per SNAC frame.
@@ -310,7 +312,7 @@ def stop_server() -> None:
             process.wait(timeout=10)
         except subprocess.TimeoutExpired:
             process.kill()
-    _server.update({"gguf": None, "process": None, "port": None})
+    _server.update({"gguf": None, "process": None, "port": None, "key": None})
 
 
 atexit.register(stop_server)
@@ -323,8 +325,11 @@ def server_command(binary: str, gguf: str, port: int) -> list[str]:
 
 
 def _post(port: int, path: str, payload: dict[str, Any], timeout: float = 600.0) -> dict[str, Any]:
+    headers = {"Content-Type": "application/json"}
+    if _server.get("key"):
+        headers["Authorization"] = f"Bearer {_server['key']}"
     request = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=json.dumps(payload).encode("utf-8"),
-                                     headers={"Content-Type": "application/json"}, method="POST")
+                                     headers=headers, method="POST")
     with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 - our own local server
         return json.loads(response.read().decode("utf-8"))
 
@@ -336,7 +341,11 @@ def _ensure_server(binary: str, gguf: str) -> int:
     if not binary:
         raise RuntimeError("llama-server was not found; reinstall ChaosEngineAI or set CHAOSENGINE_LLAMA_SERVER.")
     port = _free_port()
-    process = subprocess.Popen(server_command(binary, gguf, port), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # A per-start key, so no other local program or web page can use the server; in the environment
+    # (llama-server reads LLAMA_API_KEY), where other programs cannot read it as they can the command line.
+    key = secrets.token_urlsafe(32)
+    process = subprocess.Popen(server_command(binary, gguf, port), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                               env={**os.environ, "LLAMA_API_KEY": key})
     deadline = time.monotonic() + 180
     while time.monotonic() < deadline:
         if process.poll() is not None:
@@ -344,7 +353,7 @@ def _ensure_server(binary: str, gguf: str) -> int:
         try:
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2) as reply:  # noqa: S310
                 if reply.status == 200:
-                    _server.update({"gguf": gguf, "process": process, "port": port})
+                    _server.update({"gguf": gguf, "process": process, "port": port, "key": key})
                     return port
         except Exception:  # noqa: BLE001 - still loading
             time.sleep(0.5)

@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import sys
 import tempfile
+import time
 import types
 import unittest
 from pathlib import Path
@@ -140,9 +142,11 @@ class PartialAccountingTests(unittest.TestCase):
         self.cache = Path(self._tmp.name)
         (self.cache / "blobs").mkdir()
 
-    def _partial(self, name: str, size: int) -> Path:
+    def _partial(self, name: str, size: int, age: float = 3600.0) -> Path:
         path = self.cache / "blobs" / name
         path.write_bytes(b"0" * size)
+        stamp = time.time() - age
+        os.utime(path, (stamp, stamp))
         return path
 
     def test_meter_ignores_partials_of_finished_blobs(self) -> None:
@@ -162,6 +166,19 @@ class PartialAccountingTests(unittest.TestCase):
         freed = prune_stale_partials(self.cache)
         self.assertEqual(freed, 700)
         self.assertEqual([p.name for p in (self.cache / "blobs").glob("*.incomplete")], [big.name])
+
+    def test_prune_leaves_a_partial_written_in_the_last_minute(self) -> None:
+        # FU-495: another download may still be writing it; POSIX would let us unlink it under that download.
+        self._partial("done.1.incomplete", 500, age=5)
+        (self.cache / "blobs" / "done").write_bytes(b"0")
+        self._partial("open.1.incomplete", 300)
+        fresh = self._partial("open.2.incomplete", 200, age=5)
+        old = self._partial("open.3.incomplete", 100)
+        freed = prune_stale_partials(self.cache)
+        self.assertEqual(freed, 100)
+        self.assertTrue(fresh.exists())
+        self.assertFalse(old.exists())
+        self.assertTrue((self.cache / "blobs" / "done.1.incomplete").exists())
 
 
 if __name__ == "__main__":

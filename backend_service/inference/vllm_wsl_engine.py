@@ -40,6 +40,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from backend_service.catalog.capabilities import trusts_remote_code
 from backend_service.inference._constants import WORKSPACE_ROOT
 from backend_service.inference._utils import _find_open_port, _http_json, _now_label
 from backend_service.inference._vllm_server import (
@@ -140,6 +141,7 @@ class VllmWslEngine(VllmServerEngine):
         served_model_name: str | None = None,
         gpu_memory_utilization: float | None = None,
         speculative_config: dict[str, Any] | None = None,
+        trust_remote_code: bool = False,
     ) -> list[str]:
         """Compose the ``wsl --exec bash -c "<inner cmd>"`` argv.
 
@@ -183,8 +185,8 @@ class VllmWslEngine(VllmServerEngine):
         # ``--max-model-len`` is vLLM's context cap; the model card's
         # default is often too large for available VRAM.
         #
-        # ``--trust-remote-code`` covers repos like Qwen3-VL that ship
-        # custom modeling code; vLLM refuses to import those by default.
+        # ``--trust-remote-code`` only for a catalog row marked ``trustRemoteCode`` (FU-532): the repo's
+        # Python runs inside WSL, which reaches the Windows profile through ``/mnt/c``.
         #
         # ``--enforce-eager`` skips CUDA-graph compilation. Loses some
         # perf on long generations but avoids the second JIT path that
@@ -215,7 +217,7 @@ class VllmWslEngine(VllmServerEngine):
             f"--host 127.0.0.1 "
             f"--port {port} "
             f"--max-model-len {max_model_len} "
-            f"--trust-remote-code "
+            f"{'--trust-remote-code ' if trust_remote_code else ''}"
             f"--enforce-eager"
         )
         # ``--exec`` runs bash directly. ``wsl -- bash -c`` hands the command line to the distro's default shell first,
@@ -298,6 +300,7 @@ class VllmWslEngine(VllmServerEngine):
             served_model_name=model_ref,
             gpu_memory_utilization=gpu_share,
             speculative_config=spec_config,
+            trust_remote_code=trusts_remote_code(model_ref, canonical_repo),
         )
 
         if progress_callback:

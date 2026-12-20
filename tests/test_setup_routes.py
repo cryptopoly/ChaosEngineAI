@@ -222,6 +222,17 @@ class SetupRouteTests(unittest.TestCase):
         self.assertLess(kv_cmd.index("--no-deps"), kv_cmd.index("kvpress>=0.5.3"))
         self.assertNotIn("--no-deps", other_cmd)
 
+    def test_triattention_install_leaves_the_gpu_runtime_torch_alone(self):
+        """B1455: TriAttention's unpinned torch and huggingface-hub would replace the GPU runtime's in the extras folder."""
+        with mock.patch("backend_service.routes.setup.subprocess.run") as mock_run, \
+                mock.patch("backend_service.routes.setup._extras_site_packages", return_value=Path("/tmp/x-extras")):
+            mock_run.return_value = mock.Mock(returncode=0, stdout="OK", stderr="")
+            self.client.post("/api/setup/install-package", json={"package": "triattention"})
+            cmd = mock_run.call_args[0][0]
+        spec = next(arg for arg in cmd if arg.startswith("triattention @ "))
+        self.assertIn("--no-deps", cmd)
+        self.assertLess(cmd.index("--no-deps"), cmd.index(spec))
+
     def test_windows_says_at_once_that_vllm_and_triattention_cannot_install(self):
         """vLLM and triton have no Windows build: the route answers 400 with the way out and never runs pip."""
         for package, hint in (("vllm", "Install vLLM in WSL"), ("triattention", "triton")):

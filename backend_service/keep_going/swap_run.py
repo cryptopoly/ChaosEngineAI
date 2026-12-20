@@ -31,6 +31,7 @@ def run_swap(ctrl: Any, session_id: str) -> None:
     job_ids: list[str] = []
     errors: list[str] = []
     reload_error: str | None = None
+    nudge = False
     try:
         fields = swap.unload()
         ctrl.hooks.log("info", f"Keep going unloaded the chat model in chat {session_id} for {len(calls)} render(s).")
@@ -67,16 +68,17 @@ def run_swap(ctrl: Any, session_id: str) -> None:
             if reload_error is not None:
                 if run.state in ("armed", "running", "waiting"):
                     ctrl._stop_locked(run, "gpu_reload_failed", reload_error)
-                return
-            if run.state not in ("running", "waiting"):
+            elif run.state not in ("running", "waiting"):
                 ctrl._save()
-                return
-            if errors:
-                run.last_error = ["render", errors[-1]]
-            run.state = "running"
-            run.nudge_why = "swap_done"
-            ctrl._save()
-    ctrl._send_nudge(session_id)
+            else:
+                if errors:
+                    run.last_error = ["render", errors[-1]]
+                run.state = "running"
+                run.nudge_why = "swap_done"
+                ctrl._save()
+                nudge = True
+    if nudge:
+        ctrl._send_nudge(session_id)
 
 
 def _active(ctrl: Any, run: Any) -> bool:

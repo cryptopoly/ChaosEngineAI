@@ -234,6 +234,19 @@ class ServeCommandTests(_Home):
         self.assertEqual(command[command.index("--gpu-memory-utilization") + 1], "0.31")
         self.assertNotIn("--speculative-config", command)
 
+    def test_remote_code_only_for_a_catalog_row_that_asks_for_it(self):
+        # FU-532: a pasted repo's own Python never runs.
+        from backend_service.catalog import capabilities
+
+        self.assertNotIn("--trust-remote-code", self._command())
+        self.assertIn("--trust-remote-code", self._command(trust_remote_code=True))
+        self.assertFalse(capabilities.trusts_remote_code("someone/custom-code", None))
+        self.assertFalse(capabilities.trusts_remote_code("Qwen/Qwen3.8-27B-FP8", None))
+        family = {"variants": [{"id": "org/needs-code", "repo": "org/needs-code", "trustRemoteCode": True}]}
+        with mock.patch.object(capabilities, "MODEL_FAMILIES", [family]):
+            self.assertTrue(capabilities.trusts_remote_code("local-name", "Org/Needs-Code"))
+            self.assertFalse(capabilities.trusts_remote_code("org/needs-code-fork", None))
+
     def test_a_draft_is_passed_as_one_json_argument(self):
         config = {"method": "dflash", "model": "org/draft", "num_speculative_tokens": 7}
         command = self._command(speculative_config=config)

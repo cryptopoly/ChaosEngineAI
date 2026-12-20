@@ -315,3 +315,44 @@ class SplashProfileTests(unittest.TestCase):
 
     def test_llama_cpp_still_reloads_for_a_kv_change(self):
         self.assertIn("cache bits 0 -> 8", self._reasons("llama.cpp", 8))
+
+
+class ReadyPollTests(unittest.TestCase):
+    """B1539: /ready's 503 is matched by its status code, not its text; another status fails the load at once."""
+
+    def _engine(self):
+        from backend_service.inference.splash_engine import SplashEngine
+
+        engine = SplashEngine(mock.Mock())
+        engine.port = 1
+        engine.process = mock.Mock(poll=mock.Mock(return_value=None))
+        return engine
+
+    def _http_error(self, code: int):
+        import urllib.error
+
+        return urllib.error.HTTPError("http://127.0.0.1:1/ready", code, "x", {}, io.BytesIO(b"{}"))
+
+    def test_a_503_and_a_closed_port_mean_still_loading(self):
+        from backend_service.inference import splash_engine
+
+        replies = iter([ConnectionRefusedError(), self._http_error(503), {"status": "ready"}])
+
+        def answer(*_a, **_k):
+            reply = next(replies)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+
+        with mock.patch.object(splash_engine, "_http_json", answer), mock.patch.object(splash_engine, "_HEALTH_POLL_SECONDS", 0):
+            self._engine()._wait_for_server("Qwen4", None)
+
+    def test_another_status_stops_the_load(self):
+        from backend_service.inference import splash_engine
+
+        engine = self._engine()
+        engine._startup_failure = lambda prefix="": RuntimeError(prefix + "log")
+        with mock.patch.object(splash_engine, "_http_json", side_effect=self._http_error(500)), \
+                mock.patch.object(splash_engine, "_HEALTH_POLL_SECONDS", 0):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 500"):
+                engine._wait_for_server("Qwen4", None)

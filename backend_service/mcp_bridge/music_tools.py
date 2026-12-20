@@ -7,7 +7,10 @@ link, and ``cancel_job`` stops a running job through the worker. The description
 
 from __future__ import annotations
 
-from typing import Any, Callable
+import contextlib
+from typing import Any, Callable, Iterator
+
+from fastapi import HTTPException
 
 from backend_service.mcp_bridge.jobs import STORE
 from backend_service.mcp_bridge.tools import ToolError, _PROJECT_PROPS, _obj, _submitted, project_scope
@@ -90,7 +93,7 @@ def make_music(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     def run() -> tuple[dict[str, Any], list[str]]:
         from backend_service import music_library
 
-        with scope:
+        with scope, agent_safe_refusals():
             result = generate_music_locked(request, body, source="agent")
         tracks = []
         for item in result["items"]:
@@ -111,6 +114,26 @@ def make_music(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     per_10s = (variant.get("estimates") or {}).get("secondsPer10sAudio")
     estimate = round(body.seconds / 10 * per_10s) if per_10s else None
     return _submitted(STORE.submit("music", label, run, estimate_seconds=estimate))
+
+
+@contextlib.contextmanager
+def agent_safe_refusals() -> Iterator[None]:
+    """Give an agent the weight-copy refusal without the folders and drives it names (FU-534).
+
+    The app's Music screen still gets the full notice, with its ``source`` / ``target`` fields, from the route.
+    """
+    try:
+        yield
+    except HTTPException as exc:
+        detail = exc.detail
+        if isinstance(detail, dict) and detail.get("needsCopy"):
+            size_gb = float(detail.get("totalBytes") or 0) / 1024 ** 3
+            raise RuntimeError(
+                f"Setting up the music model needs {int(detail.get('fileCount') or 0)} weight file(s) copied "
+                f"({size_gb:.1f} GB more disk), because this computer did not allow a link to the downloaded files. "
+                "Ask the user to open Music in the app and copy them, then try again."
+            ) from None
+        raise
 
 
 MUSIC_HANDLERS: dict[str, Callable[[Any, dict[str, Any]], dict[str, Any]]] = {"make_music": make_music}

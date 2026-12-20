@@ -201,6 +201,8 @@ class TensorFoldEngine(BaseInferenceEngine):
 
     # Set by the native engine when its binary takes ``--api-key``; sent on every request.
     _api_key: str | None = None
+    # The file the native server reads its key from (``--api-key-file``); removed when the server stops.
+    _key_file: Path | None = None
 
     def _auth_headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self._api_key}"} if self._api_key else {}
@@ -248,6 +250,12 @@ class TensorFoldEngine(BaseInferenceEngine):
         self._grammar = False
         self._image_note = None
         self._api_key = None
+        if self._key_file is not None:
+            try:
+                self._key_file.unlink(missing_ok=True)
+            except OSError:
+                pass
+            self._key_file = None
         if self.log_handle is not None:
             try:
                 self.log_handle.close()

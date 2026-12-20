@@ -55,6 +55,10 @@ const FILE_EXTS = new Set([".ts", ".tsx"]);
 const T_CALL = /(?:^|[^A-Za-z0-9_$])t\(\s*(["'])([^"'`]+?)\1\s*(?:,|\))/g;
 const TRANS_KEY = /<Trans\b[^>]*\bi18nKey\s*=\s*(["'])([^"'`]+?)\1/g;
 const EXTRACT_HINT = /\/\/\s*i18n-extract:\s*([\w.-]+)/g;
+// ``useTranslation("studio")`` sets the namespace of the file's bare ``t("key")`` calls (FU-253).
+const USE_TRANSLATION = /\buseTranslation\(\s*(["'])(\w+)\1/g;
+// A namespace given in the call's options: ``t("key", { ns: "errors" })``.
+const OPTIONS_NS = /^[^)]*?\bns:\s*(["'])(\w+)\1/;
 
 async function walk(dir) {
   const out = [];
@@ -62,6 +66,8 @@ async function walk(dir) {
   for (const entry of entries) {
     if (entry.name.startsWith(".")) continue;
     if (entry.name === "node_modules") continue;
+    // Tests build their own catalogs with made-up keys.
+    if (entry.name === "__tests__" || /\.test\.tsx?$/.test(entry.name)) continue;
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       out.push(...(await walk(fullPath)));
@@ -84,6 +90,22 @@ function classify(rawKey) {
     return { namespace: first, path: rawKey.slice(first.length + 1) };
   }
   return { namespace: "common", path: rawKey };
+}
+
+// The namespace a key belongs to: an explicit ``ns:key`` or ``{ ns }`` first, then the namespace of the file's
+// ``useTranslation`` hook. A file with hooks for several namespaces takes the first that has the key in en. A
+// helper with no hook is handed its caller's ``t``, so its key counts for the namespace whose en catalog has it.
+function resolve(rawKey, fileNamespaces, optionsNs, en) {
+  if (rawKey.includes(":")) return classify(rawKey);
+  const candidates = optionsNs ? [optionsNs] : fileNamespaces.filter((ns) => NAMESPACES.has(ns));
+  if (!candidates.length) {
+    const guess = classify(rawKey);
+    if (en[guess.namespace]?.has(guess.path)) return guess;
+    const owner = [...NAMESPACES].find((ns) => en[ns].has(rawKey));
+    return owner ? { namespace: owner, path: rawKey } : guess;
+  }
+  const found = candidates.find((ns) => en[ns].has(rawKey));
+  return { namespace: found || candidates[0], path: rawKey };
 }
 
 function leafPaths(node, prefix = []) {
@@ -116,31 +138,32 @@ async function main() {
   const files = await walk(SRC);
   const used = Object.fromEntries(Array.from(NAMESPACES, (ns) => [ns, new Set()]));
   const dynamic = [];
+  const en = await loadEnCatalog();
 
   for (const file of files) {
     const rel = path.relative(ROOT, file);
     const content = await fs.readFile(file, "utf-8");
+    const fileNamespaces = [...new Set(Array.from(content.matchAll(USE_TRANSLATION), (match) => match[2]))];
     for (const match of content.matchAll(T_CALL)) {
       const raw = match[2];
-      const { namespace, path: leaf } = classify(raw);
+      const optionsNs = content.slice(match.index + match[0].length - 1, match.index + match[0].length + 200).match(OPTIONS_NS);
+      const { namespace, path: leaf } = resolve(raw, fileNamespaces, optionsNs && optionsNs[2], en);
       if (used[namespace]) used[namespace].add(leaf);
     }
     for (const match of content.matchAll(TRANS_KEY)) {
       const raw = match[2];
-      const { namespace, path: leaf } = classify(raw);
+      const { namespace, path: leaf } = resolve(raw, fileNamespaces, null, en);
       if (used[namespace]) used[namespace].add(leaf);
     }
     for (const match of content.matchAll(EXTRACT_HINT)) {
       const raw = match[1];
-      const { namespace, path: leaf } = classify(raw);
+      const { namespace, path: leaf } = resolve(raw, fileNamespaces, null, en);
       if (used[namespace]) used[namespace].add(leaf);
     }
     // Surface dynamic call sites separately so reviewers can spot them.
     const dyn = content.match(/\bt\(\s*\$\{[^}]+\}/g);
     if (dyn) dynamic.push(rel);
   }
-
-  const en = await loadEnCatalog();
 
   const missing = {};
   const orphans = {};

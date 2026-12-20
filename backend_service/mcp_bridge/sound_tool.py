@@ -13,6 +13,7 @@ from typing import Any, Callable
 
 from backend_service.catalog.music_models import sound_max_seconds
 from backend_service.mcp_bridge.jobs import STORE
+from backend_service.mcp_bridge.music_tools import agent_safe_refusals
 from backend_service.mcp_bridge.tools import ToolError, _PROJECT_PROPS, _obj, _submitted, project_scope
 
 SOUND_TOOLS: list[dict[str, Any]] = [
@@ -78,7 +79,7 @@ def make_sound(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     def run() -> tuple[dict[str, Any], list[str]]:
         from backend_service import music_library
 
-        with scope:
+        with scope, agent_safe_refusals():
             result = generate_sound_locked(request, body, source="agent")
         tracks = []
         for item in result["items"]:

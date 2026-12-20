@@ -19,6 +19,7 @@ MAX_SHOTS = 500
 MAX_PROPOSED_SHOTS = 34  # planner.PLAN_MAX_SHOTS and the few extra a reply may carry
 MAX_AUDIO = 500
 MAX_TAKES = 50
+MAX_BATCHES = 50  # batch records a project keeps (``batch.keep_records``)
 MAX_CAPTIONS = 2000
 MAX_REF_IMAGES = 4  # pictures per character or place (front, side, detail...)
 MAX_PALETTE = 8  # colours kept per style reference (S15)
@@ -703,7 +704,7 @@ class Project(_Model):
     audio: list[AudioClip] = Field(default_factory=list, max_length=MAX_AUDIO)
     export: ExportSettings = Field(default_factory=ExportSettings)
     captions: list[Caption] = Field(default_factory=list, max_length=MAX_CAPTIONS)
-    batches: list[BatchRecord] = Field(default_factory=list, max_length=50)
+    batches: list[BatchRecord] = Field(default_factory=list, max_length=MAX_BATCHES)
     undoStack: list[int] = Field(default_factory=list, max_length=200)
     redoStack: list[int] = Field(default_factory=list, max_length=200)
 

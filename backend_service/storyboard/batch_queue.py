@@ -18,6 +18,8 @@ import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from pydantic import ValidationError
+
 from backend_service.storyboard.models import BatchRecord, BatchResult, Project
 from backend_service.storyboard.store import CANNOT_RESUME_NOTE, LIVE_BATCHES, ProjectBusy, ProjectStore, StoreError
 
@@ -96,6 +98,9 @@ def resume_record(batch: "Batch", batch_id: str, expected_revision: int | None) 
     LIVE_BATCHES.add(batch_id)
     try:
         project = batch.store.mutate(batch.project_id, expected_revision, change, "batch resume", reversible=False)
+    except ValidationError as exc:  # B1512: never a raw error
+        LIVE_BATCHES.discard(batch_id)
+        raise StoreError(f"Cannot resume this run: {exc.errors()[0]['msg']}") from exc
     except BaseException:
         LIVE_BATCHES.discard(batch_id)
         raise

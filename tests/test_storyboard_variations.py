@@ -480,6 +480,24 @@ class CancelPauseResumeTests(VariationCase):
             self.batch(p, Makers(self.src), "more-clips").resume(holder["batch"].id, p.revision)
         self.assertIn("Nothing left to resume", str(caught.exception))
 
+    def test_a_resume_of_more_pictures_rechecks_that_the_shot_still_makes_its_picture(self):
+        p = self.made()
+        sid = p.shots[0].id
+        holder = {}
+        gens = Makers(self.src, after=lambda n: n == 1 and holder["batch"].pause_event.set())
+        holder["batch"] = self.batch(p, gens, "more-stills", count=2, shot_ids=[sid])
+        holder["batch"].start(p.revision)
+        holder["batch"].run()
+        p = self.store.load(p.id)
+        paused = next(b for b in p.batches if b.id == holder["batch"].id)
+        self.assertFalse(superseded(p, paused))
+        p = self.op(p, "edit_shot", shotId=sid, startFrom="previous-shot")  # B1506: no fresh picture any more
+        paused = next(b for b in p.batches if b.id == holder["batch"].id)
+        self.assertTrue(superseded(p, paused))
+        with self.assertRaises(StoreError) as caught:
+            self.batch(p, Makers(self.src), "more-stills").resume(holder["batch"].id, p.revision)
+        self.assertIn("Nothing left to resume", str(caught.exception))
+
     def test_a_variation_another_batch_made_does_not_cover_an_ordinary_paused_step(self):
         p = self.made(shots=2)
         ids = [s.id for s in p.shots]

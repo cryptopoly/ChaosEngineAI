@@ -133,7 +133,7 @@ def superseded(project: Project, record: BatchRecord) -> bool:
     Variations are never "already made": a paused variation batch is superseded only when no waiting step has a
     shot left or the picture it starts from (``fromTake``, B1505), and a variation another batch made does not cover
     an ordinary batch's step."""
-    from backend_service.storyboard.variations import VARIATIONS
+    from backend_service.storyboard.variations import VARIATIONS, still_varies
 
     index = next((i for i, b in enumerate(project.batches) if b.id == record.id), len(project.batches))
     later = [b for b in project.batches[index + 1:] if b.what not in VARIATIONS]
@@ -144,6 +144,8 @@ def superseded(project: Project, record: BatchRecord) -> bool:
         if record.what in VARIATIONS:
             if step.fromTake and (shot.take(step.fromTake) is None or not shot.take(step.fromTake).still):
                 continue  # its source picture was discarded: resume would cancel it (B1505)
+            if still_varies(project, shot, record.what, step.fromTake) is not None:
+                continue  # the shot can no longer get it: resume would skip it (B1506)
             return False
         if any(r.state == "done" and r.shotId == step.shotId and r.kind == step.kind
                for b in later if record.draft or not b.draft for r in b.results):

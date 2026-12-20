@@ -133,7 +133,7 @@ describe("following the running run when another waits behind it", () => {
 });
 
 describe("a paused variations run whose source picture was discarded (B1505)", () => {
-  const shots = [{ id: "s1", takes: [{ id: "t1", still: "media/s1/t1/still.png" }] }] as unknown as StoryboardShot[];
+  const shots = [{ id: "s1", startFrom: "generate", takes: [{ id: "t1", still: "media/s1/t1/still.png" }] }] as unknown as StoryboardShot[];
   const paused = (fromTake: string) =>
     batch("more-clips", [{ state: "done", takeId: "t9" }, { state: "queued", fromTake }], { id: "bp", state: "paused" });
 
@@ -144,5 +144,12 @@ describe("a paused variations run whose source picture was discarded (B1505)", (
     expect(followedBatch([paused("gone")], null, shots)).toBeNull();
     expect(followedBatch([paused("gone")], paused("gone"), shots)).toBeNull();
     expect(followedBatch([paused("gone")], null)?.id).toBe("bp"); // no shots given: as before
+  });
+
+  it("is not resumable once the shot no longer makes its own picture (B1506)", () => {
+    const pictures = batch("more-stills", [{ state: "queued" }], { id: "bs", state: "paused" });
+    expect(variationSourcesGone(pictures, shots)).toBe(false);
+    expect(variationSourcesGone(pictures, [{ ...shots[0], startFrom: "previous-shot" }])).toBe(true);
+    expect(variationSourcesGone(paused("t1"), [{ ...shots[0], startFrom: "upload" }])).toBe(true);
   });
 });

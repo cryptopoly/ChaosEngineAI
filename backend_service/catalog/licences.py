@@ -3,8 +3,9 @@ rows already use (``voice_models.py``, ``music_models.py``) so one chip componen
 
 Per licence: ``id`` (stable key), ``name`` (the licence's own name, never translated), ``commercial`` (``"yes"``,
 ``"limited"`` or ``"no"``), ``gated`` (the row's repo asks for a Hugging Face accept before download), ``url`` (the
-licence text where the repo's notices give one, the canonical text for the common open licences, otherwise the
-upstream model card the licence is read from) and ``summary`` (one plain sentence).
+licence file in the upstream repo where it has one, the canonical text for the common open licences, otherwise the
+upstream model card the licence is read from: a gated repo's files open only after its accept, and the LTX-Video
+repo holds one file per release) and ``summary`` (one plain sentence).
 
 Source: the "Weights you download yourself" tables of ``THIRD_PARTY_NOTICES.md`` (checked 2026-11-24 against each
 upstream model card's licence field and, for every restricted licence, the licence text). A community conversion
@@ -62,11 +63,11 @@ NVIDIA_NEMOTRON_OPEN = licence(
     "model ends your licence.")
 
 QWEN_COMMUNITY = licence(
-    "qwen-community-1.0", "Qwen Community License 1.0", "limited", "https://huggingface.co/Qwen/Qwen3.8-Flash-Next",
+    "qwen-community-1.0", "Qwen Community License 1.0", "limited", "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/main/LICENSE",
     "Show the model name in a product above 100 million monthly users or US$20 million monthly revenue; a "
     "model-as-a-service or AI work assistant business needs a separate licence from Qwen.")
 QWEN_RESEARCH = licence(
-    "qwen-research", "Qwen Research Licence", "no", "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct",
+    "qwen-research", "Qwen Research Licence", "no", "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE",
     "Research and evaluation only; no commercial use.")
 LLAMA_3_3 = licence(
     "llama-3.3-community", "Llama 3.3 Community License", "limited",
@@ -80,18 +81,18 @@ LLAMA_4 = licence(
     "Union (end users of a product built on it are not affected).")
 MINIMAX_M2_7 = licence(
     "minimax-m2.7-non-commercial", "MiniMax M2.7 Non-Commercial License", "no",
-    "https://huggingface.co/MiniMaxAI/MiniMax-M2.7",
+    "https://huggingface.co/MiniMaxAI/MiniMax-M2.7/blob/main/LICENSE",
     "Non-commercial use only; commercial use needs MiniMax's prior written authorisation.")
 MINIMAX_M3 = licence(
-    "minimax-community", "MiniMax Community License", "limited", "https://huggingface.co/MiniMaxAI/MiniMax-M3",
+    "minimax-community", "MiniMax Community License", "limited", "https://huggingface.co/MiniMaxAI/MiniMax-M3/blob/main/LICENSE",
     "Commercial use needs the \"Built with MiniMax\" line and a one-time notice; above US$20 million yearly revenue "
     "you need MiniMax's written authorisation.")
 KIMI_MODIFIED_MIT = licence(
-    "modified-mit", "Modified MIT", "limited", "https://huggingface.co/moonshotai/Kimi-K2.6",
+    "modified-mit", "Modified MIT", "limited", "https://huggingface.co/moonshotai/Kimi-K2.6/blob/main/LICENSE",
     "MIT with one extra rule: a product above 100 million monthly users or US$20 million monthly revenue must show "
     "\"Kimi K2.6\" in its interface.")
 LFM_OPEN = licence(
-    "lfm-open-1.0", "LFM Open License v1.0", "limited", "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF",
+    "lfm-open-1.0", "LFM Open License v1.0", "limited", "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/blob/main/LICENSE",
     "Free for non-commercial and research use; commercial use is limited for organisations at or above US$10 "
     "million annual revenue.")
 
@@ -102,7 +103,7 @@ SD_3_5_COMMUNITY = licence(
     "commercial use means registering with Stability AI.", gated=True)
 OPENRAIL_PP_M = licence(
     "creativeml-openrail++-m", "CreativeML OpenRAIL++-M", "limited",
-    "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0",
+    "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md",
     "Commercial use allowed, with use restrictions that pass on to anyone you share the model with.")
 FLUX_1_DEV_NC = licence(
     "flux-1-dev-non-commercial", "FLUX.1 [dev] Non-Commercial License", "no",
@@ -138,9 +139,9 @@ LTX_2_X_COMMUNITY = licence(
     "use; use restrictions apply.", gated=True)
 HUNYUAN_COMMUNITY = licence(
     "tencent-hunyuan-community", "Tencent Hunyuan Community License", "limited",
-    "https://huggingface.co/tencent/HunyuanVideo",
+    "https://huggingface.co/tencent/HunyuanVideo/blob/main/LICENSE",
     "Does not apply in the European Union, the United Kingdom or South Korea; acceptable use policy.")
 COGVIDEOX = licence(
-    "cogvideox", "CogVideoX License", "limited", "https://huggingface.co/THUDM/CogVideoX-5b",
+    "cogvideox", "CogVideoX License", "limited", "https://huggingface.co/zai-org/CogVideoX-5b/blob/main/LICENSE",
     "Free for academic research; commercial use needs registering for a free basic commercial licence, up to 1 "
     "million visits a month.")

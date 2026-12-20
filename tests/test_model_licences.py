@@ -40,6 +40,15 @@ def _check_shape(case: unittest.TestCase, row_id: str, lic: Any) -> None:
     case.assertTrue(str(lic["summary"]).strip().endswith("."), f"{row_id}: summary is not one sentence")
 
 
+class LicenceLinkTests(unittest.TestCase):
+    def test_an_ungated_upstream_licence_links_to_its_licence_file(self):
+        # B1332: the chip opens the licence itself, not the model card, wherever the repo has an open licence file.
+        for lic in (licences.QWEN_COMMUNITY, licences.QWEN_RESEARCH, licences.MINIMAX_M2_7, licences.MINIMAX_M3,
+                    licences.KIMI_MODIFIED_MIT, licences.LFM_OPEN, licences.OPENRAIL_PP_M, licences.HUNYUAN_COMMUNITY,
+                    licences.COGVIDEOX):
+            self.assertRegex(lic["url"], r"^https://huggingface\.co/[\w.-]+/[\w.-]+/blob/main/LICENSE(\.md)?$", lic["id"])
+
+
 class LicenceShapeTests(unittest.TestCase):
     def test_every_licence_a_row_carries_has_a_valid_shape(self):
         seen = 0

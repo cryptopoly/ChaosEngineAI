@@ -152,4 +152,12 @@ describe("a paused variations run whose source picture was discarded (B1505)", (
     expect(variationSourcesGone(pictures, [{ ...shots[0], startFrom: "previous-shot" }])).toBe(true);
     expect(variationSourcesGone(paused("t1"), [{ ...shots[0], startFrom: "upload" }])).toBe(true);
   });
+
+  it("is not resumable once the shot has lost its files, as the backend reads it (B1512)", () => {
+    const pictures = batch("more-stills", [{ state: "queued" }], { id: "bs", state: "paused" });
+    const missing = [{ ...shots[0], status: "missing" }] as StoryboardShot[];
+    expect(variationSourcesGone(paused("t1"), missing)).toBe(true);
+    expect(variationSourcesGone(pictures, missing)).toBe(true);
+    expect(followedBatch([paused("t1")], null, missing)).toBeNull();
+  });
 });

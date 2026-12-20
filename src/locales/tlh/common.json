@@ -1239,6 +1239,10 @@
       "stillLoading": {
         "title": "chu'taH",
         "detail": "motlh nI' law', DaH nI' puS tagh qem. cha' tup Hop mevchugh, yImej 'ej yIpoSmoHqa'; manifest ngo' poSmoHqa' poQlaH."
+      },
+      "browserWaiting": {
+        "title": null,
+        "detail": null
       }
     },
     "logPath": "qoD pat QonoS: {path}"

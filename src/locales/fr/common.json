@@ -1239,6 +1239,10 @@
       "stillLoading": {
         "title": "Chargement toujours en cours",
         "detail": "Les imports à froid prennent plus de temps que d'habitude. Si cela se prolonge au-delà de deux minutes, quittez et rouvrez — un manifeste obsolète peut forcer une nouvelle extraction."
+      },
+      "browserWaiting": {
+        "title": "En attente du backend",
+        "detail": "Aucun backend ne répond encore. Lancez l'app ou son backend ; cette page se charge d'elle-même dès qu'il répond."
       }
     },
     "logPath": "Journal du backend : {path}"

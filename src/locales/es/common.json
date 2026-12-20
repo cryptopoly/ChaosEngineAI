@@ -1239,6 +1239,10 @@
       "stillLoading": {
         "title": "Aún cargando",
         "detail": "Las importaciones del arranque en frío están tardando más de lo habitual. Si se queda parado más de dos minutos, cierra y vuelve a abrir — un manifiesto obsoleto puede forzar una nueva extracción."
+      },
+      "browserWaiting": {
+        "title": "Esperando al backend",
+        "detail": "Aún no responde ningún backend. Inicia la app o su backend; esta página se carga sola en cuanto responda."
       }
     },
     "logPath": "Registro del backend: {path}"

@@ -1239,6 +1239,10 @@
       "stillLoading": {
         "title": "Ainda carregando",
         "detail": "Os imports de cold-start estão demorando mais do que o usual. Se isso travar por mais de dois minutos, feche e reabra — um manifest desatualizado pode forçar uma nova extração."
+      },
+      "browserWaiting": {
+        "title": "Aguardando o backend",
+        "detail": "Nenhum backend respondeu ainda. Inicie o app ou o backend dele; esta página carrega sozinha assim que ele responder."
       }
     },
     "logPath": "Log do backend: {path}"

@@ -86,3 +86,22 @@ class RunningProcessListTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OwnedHereTests(unittest.TestCase):
+    def test_a_child_is_owned_here_and_this_process_is_not(self) -> None:
+        # Another backend's workers match the same markers; only this backend's children get a Stop button.
+        import subprocess
+        import sys
+
+        from backend_service.helpers.system_processes import _describe_process
+
+        child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+        self.addCleanup(child.wait)
+        self.addCleanup(child.kill)
+        described = _describe_process(child.pid, top_mem={})
+        self.assertIsNotNone(described)
+        self.assertTrue(described["ownedHere"])
+        import os
+
+        self.assertFalse(_describe_process(os.getppid(), top_mem={})["ownedHere"])

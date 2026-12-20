@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { TauriBackendInfo } from "../../types";
-import { startupFailure, startupNote } from "../StartupProgressPanel";
+import { pickPhase, startupFailure, startupNote } from "../StartupProgressPanel";
 
 function makeInfo(overrides: Partial<TauriBackendInfo> = {}): TauriBackendInfo {
   return {
@@ -44,5 +44,21 @@ describe("startupFailure / startupNote", () => {
   it("treats a missing processRunning flag as a stopped sidecar", () => {
     const info = makeInfo({ processRunning: undefined, startupError: "Failed to start the backend sidecar: denied" });
     expect(startupFailure(info)).toBe("Failed to start the backend sidecar: denied");
+  });
+});
+
+describe("pickPhase in a browser", () => {
+  const t = ((key: string, opts?: { defaultValue?: string }) => opts?.defaultValue ?? key) as unknown as Parameters<typeof pickPhase>[0];
+
+  it("waits for a backend instead of describing a desktop start that is not happening", () => {
+    const phase = pickPhase(t, 2, false, null, false);
+    expect(phase.title).toBe("Waiting for the backend");
+    expect(pickPhase(t, 60, false, null, false).title).toBe("Waiting for the backend");
+    expect(phase.detail).not.toMatch(/unpack|extract/i);
+  });
+
+  it("keeps the desktop phases in the app", () => {
+    expect(pickPhase(t, 2, false, makeInfo(), true).title).toBe("Starting backend sidecar");
+    expect(pickPhase(t, 2, true, null, false).title).toBe("Loading workspace state");
   });
 });

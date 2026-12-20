@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import { isTauri } from "@tauri-apps/api/core";
 import type { TauriBackendInfo } from "../types";
 
 interface Props {
@@ -82,11 +83,12 @@ export function StartupProgressPanel(props: Props) {
   );
 }
 
-function pickPhase(
+export function pickPhase(
   t: TFunction,
   elapsedSeconds: number,
   backendOnline: boolean,
   tauriBackend: TauriBackendInfo | null,
+  inDesktopShell: boolean = isTauri(),
 ): { title: string; detail: string } {
   // Backend is up; we're just waiting on the workspace payload. Usually
   // a fraction of a second — only visible when getWorkspace does heavy
@@ -96,6 +98,17 @@ function pickPhase(
       title: t("startupProgress.phase.loadingWorkspace.title", { defaultValue: "Loading workspace state" }),
       detail: t("startupProgress.phase.loadingWorkspace.detail", {
         defaultValue: "Backend is up — fetching your models, sessions, and settings.",
+      }),
+    };
+  }
+
+  // In a browser there is no shell: nothing is unpacked or started here, the page only waits for a backend
+  // someone else runs. The desktop phases below would describe work that is not happening.
+  if (!inDesktopShell) {
+    return {
+      title: t("startupProgress.phase.browserWaiting.title", { defaultValue: "Waiting for the backend" }),
+      detail: t("startupProgress.phase.browserWaiting.detail", {
+        defaultValue: "No backend answers yet. Start the app or its backend; this page loads by itself once it answers.",
       }),
     };
   }

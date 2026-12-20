@@ -1239,6 +1239,10 @@
       "stillLoading": {
         "title": "Still loading",
         "detail": "Cold-start imports are taking longer than usual. If this stalls for more than two minutes, quit and reopen — a stale manifest can force a re-extract."
+      },
+      "browserWaiting": {
+        "title": "Waiting for the backend",
+        "detail": "No backend answers yet. Start the app or its backend; this page loads by itself once it answers."
       }
     },
     "logPath": "Backend log: {path}"

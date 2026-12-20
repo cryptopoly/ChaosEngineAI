@@ -6,9 +6,10 @@ import { appConfirmAction } from "../../utils/appConfirm";
 
 type RunningProcess = SystemStats["runningLlmProcesses"][number];
 
-/** A model process this app started that serves nothing: stale, safe to stop. */
+/** A model process this backend started that serves nothing: stale, safe to stop. Another backend's workers
+ *  (a second copy of the app, a dev server) are listed without a Stop button: this backend may not stop them. */
 export function isStopCandidate(process: RunningProcess): boolean {
-  return process.owner === "ChaosEngineAI" && !process.modelStatus && process.kind !== "backend";
+  return process.owner === "ChaosEngineAI" && process.ownedHere !== false && !process.modelStatus && process.kind !== "backend";
 }
 
 export interface ProcessTableProps {

@@ -1239,6 +1239,10 @@
       "stillLoading": {
         "title": "Lädt noch",
         "detail": "Die Kaltstart-Imports dauern länger als üblich. Wenn dies länger als zwei Minuten hängt, beende die App und öffne sie erneut — ein veraltetes Manifest kann ein erneutes Extrahieren erzwingen."
+      },
+      "browserWaiting": {
+        "title": "Warte auf das Backend",
+        "detail": "Noch antwortet kein Backend. Starte die App oder ihr Backend; diese Seite lädt von selbst, sobald es antwortet."
       }
     },
     "logPath": "Backend-Log: {path}"

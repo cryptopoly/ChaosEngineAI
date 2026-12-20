@@ -22,6 +22,7 @@ imports keep working.
 
 from __future__ import annotations
 
+import os
 import platform
 import subprocess
 import time
@@ -184,6 +185,14 @@ def _describe_process(
     except (psutil.Error, OSError):
         cpu_percent = 0.0
 
+    # Started by this backend (a child, or a child's child)? Another backend's workers match the same markers,
+    # but only this backend's own may be stopped from here (``RuntimeController.stop_process``).
+    try:
+        own_pid = os.getpid()
+        owned_here = any(parent.pid == own_pid for parent in process.parents())
+    except (psutil.Error, OSError):
+        owned_here = False
+
     return {
         "pid": int(pid),
         "name": name or "process",
@@ -191,6 +200,7 @@ def _describe_process(
         "memoryGb": mem_gb,
         "cpuPercent": cpu_percent,
         "kind": kind,
+        "ownedHere": owned_here,
     }
 
 

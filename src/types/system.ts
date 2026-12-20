@@ -133,6 +133,8 @@ export interface SystemStats {
     modelName?: string | null;
     modelStatus?: "active" | "warm" | null;
     kind?: "mlx_worker" | "llama_server" | "backend" | "other";
+    /** False for a process another running backend started: this one cannot stop it. */
+    ownedHere?: boolean;
     memoryGb: number;
     cpuPercent: number;
   }>;

@@ -36,7 +36,9 @@
     "pausedAtSize": "{size} GB で一時停止",
     "downloadingSize": "{size} GB をダウンロード中",
     "sizeTotalGb": "合計 {size} GB",
-    "sizeDownloadedGb": "{size} GB ダウンロード済み"
+    "sizeDownloadedGb": "{size} GB ダウンロード済み",
+    "speed": "{speed} MB/s",
+    "speedLeft": "{speed} MB/s、残り約 {time}"
   },
   "details": {
     "loadModel": "モデルを読み込む",

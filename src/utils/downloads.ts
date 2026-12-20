@@ -88,3 +88,29 @@ export function downloadProgressPercent(download?: DownloadStatus | null): numbe
   // A started download shows at least 1 %; only a finished one shows 100 %.
   return Math.min(99, Math.max(downloadedGb > 0 ? 1 : 0, pct));
 }
+
+/** One reading of a download's size, for its speed. */
+export interface DownloadSample {
+  atMs: number;
+  downloadedGb: number;
+}
+
+/**
+ * Speed (MB/s) and seconds left from recent size readings: the change over the last 20 s, once at least 3 s of
+ * readings are in. Null while too little is known, or when nothing moved (paused, stalled).
+ */
+export function downloadRate(
+  samples: DownloadSample[],
+  totalGb: number | null,
+): { mbPerSecond: number; secondsLeft: number | null } | null {
+  if (samples.length < 2) return null;
+  const last = samples[samples.length - 1];
+  const window = samples.filter((sample) => last.atMs - sample.atMs <= 20_000);
+  const first = window[0];
+  const seconds = (last.atMs - first.atMs) / 1000;
+  const gb = last.downloadedGb - first.downloadedGb;
+  if (seconds < 3 || gb <= 0) return null;
+  const gbPerSecond = gb / seconds;
+  const left = totalGb !== null ? Math.max(0, totalGb - last.downloadedGb) / gbPerSecond : null;
+  return { mbPerSecond: gbPerSecond * 1024, secondsLeft: left };
+}

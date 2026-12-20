@@ -160,6 +160,26 @@
   color: var(--danger);
 }
 
+/* The status icon and its word; a long word is cut with an ellipsis, its full text is on the icon. */
+.model-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.model-status-chip > .status-icon-pill {
+  flex: none;
+}
+.model-status-chip__word {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  color: var(--muted-strong);
+}
+
 /* ---- Expanded row: where it comes from, its tags, the columns moved off the row ---- */
 .models-card__origin {
   margin: 10px 0 0;

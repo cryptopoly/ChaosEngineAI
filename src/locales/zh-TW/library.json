@@ -36,7 +36,9 @@
     "pausedAtSize": "已暫停於 {size} GB",
     "downloadingSize": "正在下載 {size} GB",
     "sizeTotalGb": "共 {size} GB",
-    "sizeDownloadedGb": "已下載 {size} GB"
+    "sizeDownloadedGb": "已下載 {size} GB",
+    "speed": "{speed} MB/s",
+    "speedLeft": "{speed} MB/s,約剩 {time}"
   },
   "details": {
     "loadModel": "載入模型",

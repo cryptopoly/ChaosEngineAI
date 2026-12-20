@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DownloadStatus } from "../../api";
-import { downloadProgressLabel, downloadProgressPercent, downloadSizeTooltip, knownDownloadTotalGb } from "../downloads";
+import { downloadProgressLabel, downloadProgressPercent, downloadSizeTooltip, knownDownloadTotalGb, downloadRate } from "../downloads";
 
 function row(partial: Partial<DownloadStatus>): DownloadStatus {
   return { repo: "a/b", state: "downloading", progress: 0, downloadedGb: 0, totalGb: 10, error: null, ...partial };
@@ -40,5 +40,23 @@ describe("a total that is not real", () => {
     expect(downloadSizeTooltip(bad)).toContain("1.1");
     expect(downloadProgressLabel(bad)).not.toContain("%");
     expect(downloadProgressPercent(bad)).toBeNull();
+  });
+});
+
+describe("downloadRate", () => {
+  it("knows nothing from one reading or under 3 s of readings", () => {
+    expect(downloadRate([{ atMs: 0, downloadedGb: 1 }], 10)).toBeNull();
+    expect(downloadRate([{ atMs: 0, downloadedGb: 1 }, { atMs: 2000, downloadedGb: 1.2 }], 10)).toBeNull();
+  });
+
+  it("gives MB/s and the seconds left from the last readings", () => {
+    const rate = downloadRate([{ atMs: 0, downloadedGb: 1 }, { atMs: 10_000, downloadedGb: 2 }], 11);
+    expect(rate?.mbPerSecond).toBeCloseTo(102.4);
+    expect(rate?.secondsLeft).toBeCloseTo(90);
+  });
+
+  it("has no time left without a total, and no rate when nothing moved", () => {
+    expect(downloadRate([{ atMs: 0, downloadedGb: 1 }, { atMs: 5000, downloadedGb: 1.5 }], null)?.secondsLeft).toBeNull();
+    expect(downloadRate([{ atMs: 0, downloadedGb: 1 }, { atMs: 5000, downloadedGb: 1 }], 10)).toBeNull();
   });
 });

@@ -36,7 +36,9 @@
     "pausedAtSize": "Pausado en {size} GB",
     "downloadingSize": "Descargando {size} GB",
     "sizeTotalGb": "{size} GB en total",
-    "sizeDownloadedGb": "{size} GB descargados"
+    "sizeDownloadedGb": "{size} GB descargados",
+    "speed": "{speed} MB/s",
+    "speedLeft": "{speed} MB/s, quedan unos {time}"
   },
   "details": {
     "loadModel": "Cargar modelo",

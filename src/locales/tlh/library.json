@@ -36,7 +36,9 @@
     "pausedAtSize": "{size} GBDaq yevlu'ta'",
     "downloadingSize": "{size} GB lI'lI'",
     "sizeTotalGb": "{size} GB naQ",
-    "sizeDownloadedGb": "{size} GB lI'lu'ta'"
+    "sizeDownloadedGb": "{size} GB lI'lu'ta'",
+    "speed": null,
+    "speedLeft": null
   },
   "details": {
     "loadModel": "yab yIchu'",

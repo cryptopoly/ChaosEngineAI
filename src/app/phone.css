@@ -81,6 +81,17 @@
     padding-block: calc(8px / var(--ui-scale, 1));
   }
 
+  /* The Dashboard's model process table: five columns at 375 px squeezed each header word onto its own line. The
+     Owner column goes (a process this app started reads ChaosEngineAI, the rest System; the Stop button already
+     marks the ones it may stop), and the numbers take only their own width. */
+  .process-table .table-row {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    column-gap: 10px;
+  }
+  .process-table .table-row > :nth-child(2) {
+    display: none;
+  }
+
   /* A slider's minor tick label (Max tokens 2K) ran into its neighbour (256) on a narrow slider. */
   .slider-tick--minor {
     visibility: hidden;

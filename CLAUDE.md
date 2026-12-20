@@ -111,7 +111,7 @@ Check for updates to external repos we build from or depend on:
 
 ### 6. Localization (i18n)
 - [ ] `npm run i18n:validate` passes — every locale parity check + ICU syntax compile + orphan key scan
-- [ ] No hardcoded user-facing strings introduced in this release (extraction script `npm run i18n:extract` reports zero new keys with empty `en` values)
+- [ ] No hardcoded user-facing strings introduced in this release (`npm run i18n:extract` adds no key to its "used but NOT in en catalog" list; it reads each file's `useTranslation` namespace, and the only keys listed there by design are those of local `t` wrappers that add a prefix, as in `VoiceSetupCard.tsx`)
 - [ ] All 10 shipping locales (`en`, `zh-CN`, `zh-TW`, `ja`, `de`, `ru`, `ko`, `fr`, `es`, `pt-BR`) reach ≥95 % coverage; missing keys auto-fall back to `en` at runtime
 - [ ] `backend_service/locales/*/LC_MESSAGES/messages.mo` compiled via `pybabel compile`
 - [ ] `src-tauri/locales/*.yml` updated for any new menu / tray strings

@@ -624,5 +624,19 @@
       "asked_owner": "あなたへの質問があります。",
       "needs_owner": "あなたにしか変更できないことがあります({detail})。"
     }
+  },
+  "launchSummary": {
+    "nativeF16": null,
+    "strategyBits": null,
+    "bits": null,
+    "ctx": null,
+    "max": null,
+    "temp": null,
+    "fusedAttention": null,
+    "speculative": null,
+    "speculativeLower": null,
+    "ddtree": null,
+    "vision": null,
+    "seed": null
   }
 }

@@ -624,5 +624,19 @@
       "asked_owner": "ele tem uma pergunta para você.",
       "needs_owner": "ele precisa de algo que só você pode mudar ({detail})."
     }
+  },
+  "launchSummary": {
+    "nativeF16": null,
+    "strategyBits": null,
+    "bits": null,
+    "ctx": null,
+    "max": null,
+    "temp": null,
+    "fusedAttention": null,
+    "speculative": null,
+    "speculativeLower": null,
+    "ddtree": null,
+    "vision": null,
+    "seed": null
   }
 }

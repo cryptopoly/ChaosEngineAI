@@ -624,5 +624,19 @@
       "asked_owner": "사용자에게 질문이 있습니다.",
       "needs_owner": "사용자만 바꿀 수 있는 것이 필요합니다({detail})."
     }
+  },
+  "launchSummary": {
+    "nativeF16": null,
+    "strategyBits": null,
+    "bits": null,
+    "ctx": null,
+    "max": null,
+    "temp": null,
+    "fusedAttention": null,
+    "speculative": null,
+    "speculativeLower": null,
+    "ddtree": null,
+    "vision": null,
+    "seed": null
   }
 }

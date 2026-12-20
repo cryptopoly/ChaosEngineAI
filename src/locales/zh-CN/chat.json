@@ -624,5 +624,19 @@
       "asked_owner": "它有一个问题要问你。",
       "needs_owner": "有些事只有你能更改（{detail}）。"
     }
+  },
+  "launchSummary": {
+    "nativeF16": null,
+    "strategyBits": null,
+    "bits": null,
+    "ctx": null,
+    "max": null,
+    "temp": null,
+    "fusedAttention": null,
+    "speculative": null,
+    "speculativeLower": null,
+    "ddtree": null,
+    "vision": null,
+    "seed": null
   }
 }

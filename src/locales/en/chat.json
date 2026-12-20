@@ -624,5 +624,19 @@
       "asked_owner": "it has a question for you.",
       "needs_owner": "it needs something only you can change ({detail})."
     }
+  },
+  "launchSummary": {
+    "nativeF16": "Native f16",
+    "strategyBits": "{strategy} {value}-bit",
+    "bits": "{value}-bit",
+    "ctx": "{value} ctx",
+    "max": "{value} max",
+    "temp": "temp {value}",
+    "fusedAttention": "Fused attention",
+    "speculative": "Speculative",
+    "speculativeLower": "speculative",
+    "ddtree": "DDTree {value}",
+    "vision": "Vision",
+    "seed": "seed {value}"
   }
 }

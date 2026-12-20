@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import i18next from "i18next";
 import { cancelBenchmark, deleteBenchmark, runBenchmark } from "../api";
 import { emptyWorkspace } from "../defaults";
 import { BENCHMARK_PROMPTS } from "../constants";
@@ -145,7 +146,7 @@ export function useBenchmarks(
           backend: benchmarkOption.backend,
           path: benchmarkOption.path ?? undefined,
           prompt: promptPreset.prompt,
-          label: `${benchmarkOption.model} / ${benchmarkDraft.cacheStrategy === "native" ? "Native f16" : `${benchmarkDraft.cacheStrategy} ${benchmarkDraft.cacheBits}-bit ${benchmarkDraft.fp16Layers}+${benchmarkDraft.fp16Layers}`} / ${Math.round(benchmarkDraft.contextTokens / 1024)}K ctx`,
+          label: `${benchmarkOption.model} / ${benchmarkDraft.cacheStrategy === "native" ? i18next.t("chat:launchSummary.nativeF16", { defaultValue: "Native f16" }) : `${benchmarkDraft.cacheStrategy} ${i18next.t("chat:launchSummary.bits", { defaultValue: "{value}-bit", value: benchmarkDraft.cacheBits })} ${benchmarkDraft.fp16Layers}+${benchmarkDraft.fp16Layers}`} / ${i18next.t("chat:launchSummary.ctx", { defaultValue: "{value} ctx", value: `${Math.round(benchmarkDraft.contextTokens / 1024)}K` })}`,
         },
         { signal: controller.signal },
       );

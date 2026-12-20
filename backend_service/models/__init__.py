@@ -267,6 +267,8 @@ class UpdateSettingsRequest(BaseModel):
     musicEmbedTag: bool | None = None
     # Accessibility: stronger borders on fields and buttons (on by default).
     strongControlBorders: bool | None = None
+    # Appearance: the colour theme (D0269). "dark" unless the user picks another.
+    theme: Literal["system", "dark", "light"] | None = None
     # First-run terms of use: the version the user accepted. The server stamps the time itself.
     termsAcceptedVersion: int | None = Field(default=None, ge=1, le=10_000)
     # FU-042 / D-69: UI locale ("system" or a BCP-47 tag) and clock format.

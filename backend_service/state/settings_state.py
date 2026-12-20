@@ -110,6 +110,7 @@ def settings_payload(
         "favoriteModelRefs": list(state.settings.get("favoriteModelRefs") or []),
         "musicEmbedTag": bool(state.settings.get("musicEmbedTag", True)),
         "strongControlBorders": bool(state.settings.get("strongControlBorders", True)),
+        "theme": str(state.settings.get("theme") or "dark"),
         "termsAcceptedVersion": int(state.settings.get("termsAcceptedVersion") or 0),
         "termsAcceptedAt": str(state.settings.get("termsAcceptedAt") or ""),
         "locale": str(state.settings.get("locale") or "system"),
@@ -161,6 +162,9 @@ def update_settings(
         next_settings["strongControlBorders"] = bool(state.settings.get("strongControlBorders", True))
         if request.strongControlBorders is not None:
             next_settings["strongControlBorders"] = request.strongControlBorders
+        next_settings["theme"] = str(state.settings.get("theme") or "dark")
+        if request.theme is not None:
+            next_settings["theme"] = request.theme
         next_settings["termsAcceptedVersion"] = int(state.settings.get("termsAcceptedVersion") or 0)
         next_settings["termsAcceptedAt"] = str(state.settings.get("termsAcceptedAt") or "")
         if request.termsAcceptedVersion is not None:

@@ -328,6 +328,8 @@ def _default_settings(default_port: int, data_dir: Path) -> dict[str, Any]:
         "musicEmbedTag": True,
         # Accessibility: control borders (inputs, buttons) use the stronger --border-control colour. On by default.
         "strongControlBorders": True,
+        # Appearance: "system", "dark" or "light" (D0269). Dark is the default, so an existing install keeps its look.
+        "theme": "dark",
         # First-run terms of use: 0 = never accepted; the time is ISO 8601 UTC.
         "termsAcceptedVersion": 0,
         "termsAcceptedAt": "",
@@ -480,6 +482,8 @@ def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, A
     settings["advancedLogprobs"] = bool(payload.get("advancedLogprobs", False))
     settings["musicEmbedTag"] = bool(payload.get("musicEmbedTag", True))
     settings["strongControlBorders"] = bool(payload.get("strongControlBorders", True))
+    theme = payload.get("theme")
+    settings["theme"] = theme if theme in ("system", "dark", "light") else "dark"
     settings["termsAcceptedVersion"] = _int_or_zero(payload.get("termsAcceptedVersion"))
     terms_at = payload.get("termsAcceptedAt")
     settings["termsAcceptedAt"] = terms_at.strip()[:40] if isinstance(terms_at, str) else ""

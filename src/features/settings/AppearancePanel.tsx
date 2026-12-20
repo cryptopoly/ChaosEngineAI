@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
 import type { SidebarMode } from "../../types";
-import { UI_SCALES, type UiScale } from "../../hooks";
+import { THEME_CHOICES, UI_SCALES, useThemeChoice, type ThemeChoice, type UiScale } from "../../hooks";
 
 export interface AppearancePanelProps {
   sidebarMode: SidebarMode;
@@ -26,6 +26,12 @@ export function AppearancePanel({
   onUiScaleChange,
 }: AppearancePanelProps) {
   const { t } = useTranslation("common");
+  const [theme, setTheme] = useThemeChoice();
+  const themeLabel: Record<ThemeChoice, string> = {
+    system: t("settingsTab.appearance.themeSystem", { defaultValue: "System" }),
+    dark: t("settingsTab.appearance.themeDark", { defaultValue: "Dark" }),
+    light: t("settingsTab.appearance.themeLight", { defaultValue: "Light" }),
+  };
   return (
     <Panel
       title={t("settingsTab.appearance.title", { defaultValue: "Appearance" })}
@@ -35,6 +41,29 @@ export function AppearancePanel({
       })}
     >
       <div className="control-stack">
+        <div className="field">
+          <span id="settings-theme-label">{t("settingsTab.appearance.theme", { defaultValue: "Theme" })}</span>
+          <div className="segmented" role="radiogroup" aria-labelledby="settings-theme-label">
+            {THEME_CHOICES.map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                role="radio"
+                aria-checked={theme === choice}
+                className={theme === choice ? "segment active" : "segment"}
+                data-testid={`theme-${choice}`}
+                onClick={() => setTheme(choice)}
+              >
+                {themeLabel[choice]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="help-text">
+          {t("settingsTab.appearance.themeHelp", {
+            defaultValue: "System follows your computer's light or dark setting. Applies immediately.",
+          })}
+        </p>
         <div
           className="segmented"
           role="radiogroup"

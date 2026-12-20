@@ -179,9 +179,24 @@ class AppSwap:
             return None
 
     def chat_ram_gb(self) -> float | None:
-        """At most what unloading the chat model gives back to system memory: its files' size."""
+        """At most what unloading the chat model gives back to system memory, None when its weights are all on the
+        card: its files' size with experts kept in system memory (``moeCpuLayers``), else the part larger than the
+        card that spilled there."""
         loaded = self.state.runtime.loaded_model
-        return None if loaded is None else files_gb(getattr(loaded, "path", None))
+        size = None if loaded is None else files_gb(getattr(loaded, "path", None))
+        if not size:
+            return None
+        if (getattr(loaded, "moeCpuLayers", None) or 0) > 0:
+            return size
+        try:
+            from backend_service.helpers.gpu import get_device_vram_total_gb
+
+            total = get_device_vram_total_gb()
+        except Exception:  # noqa: BLE001 - unknown card: count the files, as before
+            return size
+        if total is None:
+            return size
+        return round(size - total, 2) if size > total else None
 
     def gate_makes_room(self) -> bool:
         """The render's own memory gate unloads the chat model when it must (``helpers.chat_room``, hosts without

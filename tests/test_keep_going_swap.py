@@ -53,6 +53,23 @@ class SwapRuleTests(unittest.TestCase):
             self.assertAlmostEqual(swap.free_ram_gb(), 12.0)
         self.assertIsNone(swap.chat_ram_gb())
 
+    def test_the_chat_model_counts_as_system_memory_only_when_its_weights_sit_there(self):
+        from unittest import mock
+
+        from backend_service.keep_going import gpu_swap
+
+        def ram(moe, total):
+            loaded = SimpleNamespace(path="/models/chat.gguf", moeCpuLayers=moe)
+            swap = gpu_swap.AppSwap(SimpleNamespace(runtime=SimpleNamespace(loaded_model=loaded)))
+            with mock.patch.object(gpu_swap, "files_gb", return_value=20.0), \
+                    mock.patch("backend_service.helpers.gpu.get_device_vram_total_gb", return_value=total):
+                return swap.chat_ram_gb()
+
+        self.assertIsNone(ram(None, 24.0))  # all on the card: unloading it frees no system memory
+        self.assertIsNone(ram(0, 24.0))
+        self.assertEqual(ram(10, 24.0), 20.0)  # experts kept in system memory: at most its files' size
+        self.assertEqual(ram(None, 16.0), 4.0)  # larger than the card: the part that spilled
+
     def test_launch_fields_restore_the_same_settings(self):
         loaded = SimpleNamespace(ref="q", name="Q", canonicalRepo="org/q", source="library", backend="llama.cpp",
                                  path="/m/q.gguf", cacheStrategy="turboquant", cacheBits=4, fp16Layers=2,

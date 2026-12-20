@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { PerformancePreview } from "../../components/PerformancePreview";
 import { RuntimeControls } from "../../components/RuntimeControls";
@@ -122,6 +123,11 @@ export function BenchmarkRunTab({
   const { previous: prevForModel, fastest: fastestRun } = latestRunSpeedComparison(workspace.benchmarks);
   // Perplexity and task accuracy exist in the MLX worker only; a GGUF model answered with a 400
   // after it had been loaded.
+  // No MLX model can exist off Apple Silicon, so a saved eval mode falls back to Throughput there (B0473).
+  const evalMode = benchmarkDraft.mode === "perplexity" || benchmarkDraft.mode === "task_accuracy";
+  useEffect(() => {
+    if (!isAppleSilicon && evalMode) onBenchmarkDraftChange("mode", "throughput");
+  }, [isAppleSilicon, evalMode, onBenchmarkDraftChange]);
   const evalNeedsMlx =
     (benchmarkDraft.mode === "perplexity" || benchmarkDraft.mode === "task_accuracy") &&
     (benchmarkOption?.format ?? "").toUpperCase() === "GGUF";
@@ -160,6 +166,7 @@ export function BenchmarkRunTab({
               onBenchmarkDraftChange={onBenchmarkDraftChange}
               onBenchmarkPromptIdChange={onBenchmarkPromptIdChange}
               onShowBenchmarkPickerChange={onShowBenchmarkPickerChange}
+              evalModesOffered={isAppleSilicon}
             />
           }
           inputs={

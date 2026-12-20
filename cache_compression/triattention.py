@@ -1,18 +1,13 @@
 """Optional adapter for TriAttention (WeianMao/triattention).
 
-TriAttention ships two runtime backends:
-
-* **vLLM** (Linux/CUDA) — KV compression via monkeypatches into vLLM.
-* **MLX**  (Apple Silicon, experimental, 2026-04-09) — compressor wrapper
-  applied to an ``mlx_lm`` model via ``apply_triattention_mlx``.
-
-Either backend is enough for the strategy to report as available; on
-macOS we prefer the MLX path.  Install from git (not yet published on
-PyPI)::
+TriAttention runs on vLLM (Linux/CUDA) only: KV compression via monkeypatches
+into vLLM. Upstream also ships an MLX port, but it only attaches a compressor
+that mlx-lm's generation never calls (B0094), so the MLX path was dropped.
+Install from git (not yet published on PyPI)::
 
     pip install "triattention @ git+https://github.com/WeianMao/triattention.git"
 
-Then add either ``mlx_lm`` (macOS) or ``vllm`` (Linux/CUDA). The vLLM
+Then add ``vllm``. The vLLM
 patches only work on vLLM 0.18 and older (see ``vllm_unsupported_reason``),
 and they need a calibration stats file per model (``find_stats_file``).
 
@@ -186,12 +181,6 @@ def _install_skip_stamp_fix() -> bool:
     return True
 
 
-def _has_mlx_entrypoint() -> bool:
-    # Keep availability checks side-effect free. Importing mlx_lm can touch
-    # MLX/Metal at module load and can abort in headless or sandboxed contexts.
-    return _module_available("triattention") and _module_available("mlx_lm")
-
-
 class TriAttentionStrategy(CacheStrategy):
 
     @property
@@ -201,9 +190,6 @@ class TriAttentionStrategy(CacheStrategy):
     @property
     def name(self) -> str:
         return "TriAttention"
-
-    def has_mlx_backend(self) -> bool:
-        return _has_mlx_entrypoint()
 
     def _vllm_installed(self) -> bool:
         return _module_available("triattention") and _module_available("vllm")
@@ -225,11 +211,9 @@ class TriAttentionStrategy(CacheStrategy):
         return self._vllm_installed() and self.vllm_blocked_reason() is None
 
     def is_available(self) -> bool:
-        return self.has_mlx_backend() or self.has_vllm_backend()
+        return self.has_vllm_backend()
 
     def availability_badge(self) -> str:
-        if self.has_mlx_backend():
-            return "Experimental"
         if self.has_vllm_backend():
             return "Experimental"
         if self.vllm_blocked_reason():
@@ -237,18 +221,13 @@ class TriAttentionStrategy(CacheStrategy):
         return "Install"
 
     def availability_tone(self) -> str:
-        if self.has_mlx_backend() or self.has_vllm_backend():
+        if self.has_vllm_backend():
             return "warning"
         if self.vllm_blocked_reason():
             return "warning"
         return "install"
 
     def availability_reason(self) -> str | None:
-        if self.has_mlx_backend():
-            return (
-                "MLX backend (experimental, since 2026-04-09). Requires a calibration "
-                "stats file; see triattention/docs/mlx.md."
-            )
         if self.has_vllm_backend():
             return (
                 "vLLM backend (experimental). Needs a calibration stats file per "
@@ -259,12 +238,6 @@ class TriAttentionStrategy(CacheStrategy):
         blocked = self.vllm_blocked_reason()
         if blocked:
             return blocked
-        if self.on_macos():
-            return (
-                "Install TriAttention + mlx_lm on macOS: pip install "
-                "'triattention @ git+https://github.com/WeianMao/triattention.git' "
-                "mlx-lm — then restart the app."
-            )
         return (
             "TriAttention needs vLLM 0.18 or older in the backend's own Python, which Setup does not install. "
             "Run the backend from a separate environment (Linux with an NVIDIA GPU) made with: pip install "
@@ -355,41 +328,13 @@ class TriAttentionStrategy(CacheStrategy):
         return env, llm_kwargs, note
 
     # ------------------------------------------------------------------
-    # MLX integration (experimental)
-    # ------------------------------------------------------------------
-
-    def apply_mlx_compressor(
-        self,
-        model: Any,
-        *,
-        kv_budget: int = 2048,
-        stats_path: str | None = None,
-    ) -> Any:
-        """Wrap an ``mlx_lm`` model with TriAttention MLX compression.
-
-        Returns the compressor object; the caller uses it for generation in
-        place of the bare model.  Requires triattention + mlx_lm installed.
-        """
-        if not self.has_mlx_backend():
-            raise NotImplementedError(
-                "TriAttention MLX backend not available. Install triattention "
-                "and mlx_lm first."
-            )
-        from triattention.mlx import apply_triattention_mlx  # type: ignore[import-untyped]
-
-        kwargs: dict[str, Any] = {"kv_budget": kv_budget}
-        if stats_path is not None:
-            kwargs["stats_path"] = stats_path
-        return apply_triattention_mlx(model, **kwargs)
-
-    # ------------------------------------------------------------------
     # Engine integration
     # ------------------------------------------------------------------
 
     def make_mlx_cache(self, num_layers, bits, fp16_layers, fused, model) -> Any | None:
         raise NotImplementedError(
             "TriAttention does not provide standalone KV cache objects. "
-            "Use the vLLM backend on Linux, or apply_mlx_compressor() on macOS."
+            "Use the vLLM backend on Linux."
         )
 
     def llama_cpp_cache_flags(self, bits: int) -> list[str]:

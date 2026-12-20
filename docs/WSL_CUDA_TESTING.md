@@ -266,7 +266,6 @@ backend on :8877 with vllm wheel + Qwen3-0.6B staged):
 |---|---|
 | native MLX (smoke) | SKIP — Apple-only |
 | turboquant MLX | SKIP — `turboquant` strategy unavailable (need `[turboquant]` extra, Apple-only path) |
-| triattention MLX | SKIP — strategy unavailable |
 | dflash/ddtree spec-dec | SKIP — `[dflash]` extra not installed |
 | mtplx spec-dec | SKIP — MTPLX runtime needs separate venv |
 | native GGUF | SKIP — model not in library (catalog expects `lmstudio-community/Qwen3-0.6B-GGUF`) |

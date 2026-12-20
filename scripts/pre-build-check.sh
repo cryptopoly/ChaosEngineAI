@@ -158,7 +158,7 @@ else
   pass "dflash-mlx pin sync (${PYPROJECT_PIN:0:12})"
 fi
 
-# TriAttention pin sync: the two pyproject extras and the Setup tab's
+# TriAttention pin sync: the pyproject extra and the Setup tab's
 # installer allowlist must name one upstream commit (mirrors the .mjs probe).
 TRI_PINS=$(grep -ohE 'WeianMao/triattention\.git@[a-f0-9]+' pyproject.toml backend_service/routes/setup/__init__.py | sed -E 's/.*@//' | sort -u)
 TRI_COUNT=$(printf '%s\n' "$TRI_PINS" | grep -c . || true)

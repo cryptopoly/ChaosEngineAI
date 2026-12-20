@@ -44,7 +44,6 @@ mlx-vlm = [
 # on 0.33 the engine core dies (FU-171). So this extra cannot share a venv with the
 # ``vllm`` extra (>=0.28 for DFlash); run it in its own vLLM 0.18 venv.
 triattention = ["triattention @ git+https://github.com/WeianMao/triattention.git@ee5e2f853489fa8139ec3ad75e4f1ef2e11e6ce8", "vllm>=0.15,<0.19"]
-triattention-mlx = ["triattention @ git+https://github.com/WeianMao/triattention.git@ee5e2f853489fa8139ec3ad75e4f1ef2e11e6ce8", "mlx-lm>=0.22.0"]
 turboquant = ["turboquant-mlx-full>=0.11.0"]
 # Only for an environment of vLLM's own: it pins its torch and pulls a newer huggingface-hub than the app uses.
 # Setup does not use this extra; it builds ``~/.chaosengine/vllm-venv`` (backend_service/vllm_venv.py).

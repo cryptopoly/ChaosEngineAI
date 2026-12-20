@@ -24,8 +24,7 @@ lifecycle,speculative,generate}.py`) — each one owns a coherent slice of
 worker responsibilities so the main `mlx_worker.py` stays at ~318 LOC.
 
 Supports: most `mlx-lm`-compatible models, vision (`mlx-vlm`), DFlash +
-DDTree speculative decoding, TurboQuant MLX cache, TriAttention MLX
-direct path, multimodal inputs.
+DDTree speculative decoding, TurboQuant MLX cache, multimodal inputs.
 
 ### llama.cpp — `LlamaCppEngine`
 

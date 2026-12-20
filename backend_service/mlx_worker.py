@@ -121,12 +121,6 @@ class WorkerState:
         self.tree_budget = 0
         self._ddtree_draft = None     # DFlashDraftModel for DDTree
         self._ddtree_target = None    # target model loaded via dflash_mlx for DDTree
-        # FU-002: TriAttention MLX kv_budget. Number of KV positions kept
-        # per layer; older positions get scored + evicted by the
-        # apply_triattention_mlx compressor. ~2048 is the upstream default
-        # and matches the spike result on Qwen2.5-0.5B (2.6x speedup,
-        # identical output).
-        self.kv_budget = 2048
         # Bug 2 / Gemma 4 channel-token leak: track the currently loaded
         # model ref so the reasoning split layer can pick model-specific
         # delimiters via ``reasoning_delimiters_for``. Default
@@ -190,9 +184,6 @@ class WorkerState:
             fp16_layers=fp16_layers,
             fused_attention=fused_attention,
         )
-
-    def _apply_triattention_mlx_compressor(self) -> str | None:
-        return _lifecycle.apply_triattention_mlx_compressor(self)
 
     def _runtime_fields(
         self,

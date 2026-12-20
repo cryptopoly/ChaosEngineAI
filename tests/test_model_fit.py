@@ -232,6 +232,21 @@ class MediaFootprintTests(unittest.TestCase):
         ltx = VIDEO_VARIANTS_BY_ID["dgrauet/ltx-2.3-mlx-q4"]
         self.assertEqual(variant_fit(ltx, "video", APPLE_64)["basis"], "measured")
 
+    def test_iris_counts_the_warm_worker_peak_when_it_would_run_there(self):
+        # B1468: the warm worker held 18.5 GB at its peak; a one-off process 8 GB.
+        from backend_service.helpers.memory_gate import model_memory_gb
+        from backend_service.image_runtime import mflux_engine
+
+        iris = IMAGE_MODEL_FAMILIES_BY_ID["speridlabs/iris-3b-mflux"]
+        with mock.patch.object(mflux_engine, "warm_worker_wanted", return_value=True):
+            warm = variant_fit(iris, "image", APPLE_64)
+            self.assertEqual(model_memory_gb(iris, apple_silicon=True), 18.5)
+        self.assertEqual((warm["needGb"], warm["basis"]), (18.5, "measured"))
+        self.assertIn("kept loaded", warm["reason"])
+        with mock.patch.object(mflux_engine, "warm_worker_wanted", return_value=False):
+            self.assertEqual(variant_fit(iris, "image", APPLE_64)["needGb"], 8.0)
+            self.assertEqual(model_memory_gb(iris, apple_silicon=True), 8.0)
+
     def test_copied_or_scaled_footprints_stay_estimated(self):
         # The 8-bit row scales the bf16 figure; only the bf16 and Turbo rows were run.
         for variant_id in ("Qwen/Qwen-Image-2.1-mflux-q8",):

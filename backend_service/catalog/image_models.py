@@ -810,8 +810,11 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "fast", "general", "apple-silicon"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 15.0,
-                # Peak MLX memory measured on an M4 Max at 768x768 (mflux 0.24).
+                # Peak MLX memory measured on an M4 Max at 768x768 (mflux 0.24), as a one-off process.
                 "runtimeFootprintMpsGb": 8.0,
+                # B1468: the warm worker (text encoder kept loaded) held 18.5 GB at its peak in a Studio run
+                # (2026-12-14); cards and the gate use it when the next picture would run there.
+                "warmFootprintMpsGb": 18.5,
                 "defaultSteps": 4,
                 "cfgOverride": 1.0,
                 "recommendedResolution": "1024x1024",

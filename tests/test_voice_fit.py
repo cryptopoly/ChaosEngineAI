@@ -28,5 +28,16 @@ class VoiceFitLabelTests(unittest.TestCase):
         self.assertEqual(fit["basis"], "measured")
 
 
+class GpuRowNameTests(unittest.TestCase):
+    def test_the_gpu_suffix_stays_only_where_the_mac_twin_is_shown(self):
+        # B0350: a PC folds the Mac twins away, so its text names "Qwen3-TTS 0.6B Base", as the screens do.
+        from backend_service.catalog.voice_models import gpu_row_name
+
+        self.assertEqual(gpu_row_name("Qwen3-TTS 0.6B Base (GPU)", "win32"), "Qwen3-TTS 0.6B Base")
+        self.assertEqual(gpu_row_name("VoxCPM2 (GPU)", "linux"), "VoxCPM2")
+        self.assertEqual(gpu_row_name("VoxCPM2 (GPU)", "darwin"), "VoxCPM2 (GPU)")
+        self.assertEqual(gpu_row_name("Orpheus 3B (GGUF)", "win32"), "Orpheus 3B (GGUF)")
+
+
 if __name__ == "__main__":
     unittest.main()

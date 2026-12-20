@@ -32,6 +32,38 @@ def prepare_target(target_model: Any, target_ops: Any) -> int:
     return int(install_verify_linears(target_model, enable_qmm=True))
 
 
+def lift_new_draft_config(params: dict[str, Any]) -> dict[str, Any]:
+    """A drafter config in the newer transformers layout, as the pinned dflash-mlx reads it.
+
+    z-lab's re-uploaded drafters (Qwen3.5-4B-DFlash at 9a1996c, transformers 5.7) keep ``rope_theta`` under
+    ``rope_parameters`` and ``block_size`` under ``dflash_config``; dflash-mlx 0.1.10 wants both at the top level and
+    failed with "missing 2 required positional arguments" (seen in E2E phase 1 on the Mac, 2026-12-20).
+    """
+    data = dict(params)
+    rope = data.get("rope_parameters")
+    if "rope_theta" not in data and isinstance(rope, dict) and "rope_theta" in rope:
+        data["rope_theta"] = rope["rope_theta"]
+    dflash = data.get("dflash_config")
+    if "block_size" not in data and isinstance(dflash, dict) and "block_size" in dflash:
+        data["block_size"] = dflash["block_size"]
+    return data
+
+
+def install_draft_config_lift() -> None:
+    """Make dflash-mlx's ``DFlashDraftModelArgs.from_dict`` read the newer layout too (idempotent)."""
+    from dflash_mlx.model import DFlashDraftModelArgs
+
+    original = DFlashDraftModelArgs.from_dict.__func__
+    if getattr(original, "_chaosengine_lift", False):
+        return
+
+    def from_dict(cls: Any, params: dict[str, Any]) -> Any:
+        return original(cls, lift_new_draft_config(params))
+
+    from_dict._chaosengine_lift = True  # type: ignore[attr-defined]
+    DFlashDraftModelArgs.from_dict = classmethod(from_dict)
+
+
 def default_draft_quant(draft_ref: str | None) -> str | None:
     """The quantization dflash-mlx applies by default to this drafter (``"w4"`` for the larger
     Qwen3.5 / 3.6 drafters), or None. Matched on the drafter repo, so a local target path works."""

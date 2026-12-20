@@ -100,6 +100,7 @@ from backend_service.inference.conversion import (
     _path_size_bytes,
     _peek_hf_model_type,
     _resolve_local_model_dir,
+    library_snapshot_for_repo,
     _summarise_convert_failure,
 )
 from backend_service.inference.conversion_progress import parse_bits_per_weight
@@ -1966,7 +1967,7 @@ class RuntimeController:
                     "its GGUF header, or provide `hfRepo` explicitly in the "
                     "Conversion page."
                 )
-            hf_path_arg = resolved_hf_repo
+            hf_path_arg = library_snapshot_for_repo(resolved_hf_repo) or resolved_hf_repo
         elif source_path and Path(source_path).exists():
             # Local directory or file (Transformers/HF cache) — hand the
             # path directly to mlx_lm, which accepts local paths for
@@ -1979,7 +1980,7 @@ class RuntimeController:
         elif resolved_hf_repo is None:
             if source_ref and "/" in source_ref:
                 resolved_hf_repo = source_ref
-                hf_path_arg = source_ref
+                hf_path_arg = library_snapshot_for_repo(source_ref) or source_ref
             else:
                 raise RuntimeError(
                     "Conversion source is not a valid target. Provide a "

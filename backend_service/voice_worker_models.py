@@ -36,6 +36,10 @@ COMPANION_IDS = frozenset({
     "mlx-community/orpheus-3b-0.1-ft-bf16",
 })
 
+# Repos the backend may send a local folder for because they sit in a library folder the user added (B1457); with
+# no folder sent they load as usual.
+LIBRARY_IDS = frozenset({"prince-canuma/Kokoro-82M"})
+
 _redirect: dict[str, str] = {}
 _patched: dict[str, Any] = {}
 
@@ -81,7 +85,7 @@ def _wrap_file(original: Callable[..., Any]) -> Callable[..., Any]:
 def install_redirect(companions: dict[str, str]) -> None:
     """Point the loaders at the pinned local companion folders. Safe to call before every request."""
     _redirect.clear()
-    _redirect.update({str(k): str(v) for k, v in (companions or {}).items() if str(k) in COMPANION_IDS})
+    _redirect.update({str(k): str(v) for k, v in (companions or {}).items() if str(k) in COMPANION_IDS | LIBRARY_IDS})
     if _patched:
         return
     import huggingface_hub  # type: ignore[import-untyped]

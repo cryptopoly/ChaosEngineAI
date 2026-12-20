@@ -463,6 +463,9 @@ def synthesize(request: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("This speech model needs the mlx-audio engine.")
         # Before loading: the Orpheus loader fetches its codec at import time.
         _models_module().install_redirect(request.get("companions") or {})
+    elif request.get("companions") and engine == "mlx-audio":
+        # Kokoro in a library folder the user added: load it from there, by its repo id (B1457).
+        _models_module().install_redirect(request["companions"])
     model = _load_tts(engine, str(request["source"]))
     if wave2:
         samples, sample_rate = _models_module().synthesize(model, request, decode_audio)

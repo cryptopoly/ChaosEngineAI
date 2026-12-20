@@ -107,6 +107,44 @@ class ExtraFolderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             repo_cache_dir("org/linked")
 
+    def test_kokoro_on_a_mac_is_sent_its_library_folder(self) -> None:
+        # B1457: mlx-audio got only the repo id and downloaded Kokoro again into the main cache.
+        from backend_service import voice_env
+
+        kokoro = voice_env.KOKORO_MLX_REPO
+        with mock.patch.object(voice_env, "lane", return_value="mlx"):
+            self.assertEqual(voice_env.tts_library_folders(), {})
+            folder = _repo(self.extra, {"kokoro-v1_0.safetensors": "w"}, repo=kokoro)
+            self.assertEqual(voice_env.tts_library_folders(), {kokoro: str(folder / "snapshots" / REV)})
+        with mock.patch.object(voice_env, "lane", return_value="onnx"):
+            self.assertEqual(voice_env.tts_library_folders(), {})
+
+    def test_the_worker_redirects_kokoro_only_when_a_folder_is_sent(self) -> None:
+        from backend_service import voice_worker_models as models
+
+        kokoro = "prince-canuma/Kokoro-82M"
+        models.install_redirect({kokoro: "/lib/kokoro", "someone/other": "/x"})
+        self.addCleanup(models.remove_redirect)
+        self.assertEqual(models.resolve(kokoro), "/lib/kokoro")
+        self.assertIsNone(models.resolve("someone/other"))
+        models.install_redirect({})
+        self.assertIsNone(models.resolve(kokoro))  # not sent: loads as usual, never refused
+
+    def test_conversion_and_vllm_read_config_from_the_library_folder(self) -> None:
+        from backend_service import vllm_engine
+        from backend_service.inference.conversion import _peek_hf_model_type, library_snapshot_for_repo
+
+        folder = _repo(self.extra, {"config.json": '{"model_type": "qwen3"}', "model.safetensors": "w"})
+        self.assertEqual(library_snapshot_for_repo(REPO), str(folder / "snapshots" / REV))
+        self.assertIsNone(library_snapshot_for_repo("org/new"))
+        _repo(self.main, {"config.json": "{}", "model.safetensors": "w"}, repo="org/main")
+        self.assertIsNone(library_snapshot_for_repo("org/main"))
+        with mock.patch("huggingface_hub.hf_hub_download", return_value=str(folder / "snapshots" / REV / "config.json")) as fetch:
+            self.assertEqual(_peek_hf_model_type(REPO), "qwen3")
+            self.assertEqual(fetch.call_args.kwargs["cache_dir"], str(self.extra))
+            self.assertEqual(vllm_engine._draft_config(REPO), {"model_type": "qwen3"})
+            self.assertEqual(fetch.call_args.kwargs["cache_dir"], str(self.extra))
+
     def test_saving_the_settings_publishes_the_folders(self) -> None:
         from backend_service.state import ChaosEngineState
 

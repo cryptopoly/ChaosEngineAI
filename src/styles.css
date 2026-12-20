@@ -784,6 +784,28 @@ strong {
   line-height: 1.2;
 }
 
+/* Off screen until it has keyboard focus, then in the top-left corner above everything. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -100px;
+  z-index: 10000;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--app-bg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+.workspace-content-frame:focus {
+  outline: none;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

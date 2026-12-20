@@ -26,7 +26,8 @@
       "kvCache": "KV cache"
     },
     "visionOff": "This model reads images only with Vision on. It was loaded with Vision off, so the image waits here.",
-    "reloadWithVision": "Reload with Vision on"
+    "reloadWithVision": "Reload with Vision on",
+    "messageLabel": "Message"
   },
   "thinkingMode": {
     "label": "Thinking",
@@ -327,7 +328,8 @@
       "waitingFor": "Waiting for {label} to finish...",
       "waiting": "Waiting...",
       "waitingToStart": "Waiting to start..."
-    }
+    },
+    "promptLabel": "Challenge prompt"
   },
   "samplerPanel": {
     "label": "Samplers",
@@ -411,7 +413,8 @@
     "pickerTitle": "Select Model",
     "useForSlot": "Use for {slot}",
     "useModel": "Use model",
-    "pickNote": "Nothing loads now. Compare loads one model at a time and unloads your chat model first, so each model only shares memory with what stays loaded: image, video and audio models and other apps."
+    "pickNote": "Nothing loads now. Compare loads one model at a time and unloads your chat model first, so each model only shares memory with what stays loaded: image, video and audio models and other apps.",
+    "promptLabel": "Prompt to compare"
   },
   "voice": {
     "heardNothing": "No speech was heard. Try again closer to the microphone.",

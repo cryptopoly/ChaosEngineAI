@@ -26,7 +26,8 @@
       "kvCache": "KV 缓存"
     },
     "visionOff": "此模型只有开启视觉时才能读取图片。它是在视觉关闭的状态下加载的，所以图片先留在这里。",
-    "reloadWithVision": "开启视觉并重新加载"
+    "reloadWithVision": "开启视觉并重新加载",
+    "messageLabel": "消息"
   },
   "thinkingMode": {
     "label": "思考",
@@ -327,7 +328,8 @@
       "waitingFor": "正在等待 {label} 完成...",
       "waiting": "等待中...",
       "waitingToStart": "等待开始..."
-    }
+    },
+    "promptLabel": "挑战提示词"
   },
   "samplerPanel": {
     "label": "采样器",
@@ -411,7 +413,8 @@
     "pickerTitle": "选择模型",
     "useForSlot": "用于 {slot}",
     "useModel": "使用模型",
-    "pickNote": "现在不会加载任何内容。对比一次只加载一个模型，并会先卸载你的聊天模型，所以每个模型只与仍在加载的内容共享内存：图像、视频和音频模型以及其他应用。"
+    "pickNote": "现在不会加载任何内容。对比一次只加载一个模型，并会先卸载你的聊天模型，所以每个模型只与仍在加载的内容共享内存：图像、视频和音频模型以及其他应用。",
+    "promptLabel": "要比较的提示词"
   },
   "voice": {
     "heardNothing": "没有听到语音。请靠近麦克风再试一次。",

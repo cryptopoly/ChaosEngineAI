@@ -244,6 +244,7 @@ export function ChatComposer({
         />
         <textarea
           className="text-area"
+          aria-label={t("composer.messageLabel", { defaultValue: "Message" })}
           placeholder={
             composerPlaceholderKind(loadedModelRef, modelLoading) === "loading"
               ? t("composer.sendLoadingTooltip", { defaultValue: "Wait for the model to finish loading" })

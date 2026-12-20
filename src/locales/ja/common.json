@@ -2,7 +2,8 @@
   "app": {
     "name": "ChaosEngineAI",
     "tagline": "ローカル AI モデルランナー",
-    "workspace": "ワークスペース"
+    "workspace": "ワークスペース",
+    "skipToContent": "本文へスキップ"
   },
   "tabs": {
     "dashboard": "ダッシュボード",
@@ -1015,7 +1016,9 @@
       "videosLabel": "動画",
       "browseButton": "参照...",
       "resetButton": "デフォルトにリセット",
-      "helpText": "新しい成果物は選択したフォルダにすぐ保存されます — バックエンドの再起動は不要です。既存のレンダリングは元の場所に残ります。リセットすると、データディレクトリ配下のデフォルトに戻ります。"
+      "helpText": "新しい成果物は選択したフォルダにすぐ保存されます — バックエンドの再起動は不要です。既存のレンダリングは元の場所に残ります。リセットすると、データディレクトリ配下のデフォルトに戻ります。",
+      "imagesFolderLabel": "画像フォルダー",
+      "videosFolderLabel": "動画フォルダー"
     },
     "modelDirectories": {
       "title": "モデルディレクトリ",
@@ -1030,7 +1033,8 @@
       "changeButton": "変更…",
       "enableButton": "有効化",
       "disableButton": "無効化",
-      "removeButton": "削除"
+      "removeButton": "削除",
+      "pathLabel": "フォルダーのパス"
     },
     "providers": {
       "title": "リモートプロバイダー",

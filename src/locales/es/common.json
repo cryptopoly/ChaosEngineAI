@@ -2,7 +2,8 @@
   "app": {
     "name": "ChaosEngineAI",
     "tagline": "Ejecutor local de modelos de IA",
-    "workspace": "Espacio de trabajo"
+    "workspace": "Espacio de trabajo",
+    "skipToContent": "Saltar al contenido"
   },
   "tabs": {
     "dashboard": "Panel",
@@ -1015,7 +1016,9 @@
       "videosLabel": "Videos",
       "browseButton": "Examinar...",
       "resetButton": "Restablecer al predeterminado",
-      "helpText": "Los nuevos artefactos van enseguida a la carpeta que elijas — no se necesita reiniciar el backend. Los renderizados existentes se quedan donde fueron escritos. Restablecer devuelve la fila al valor predeterminado bajo el Directorio de datos."
+      "helpText": "Los nuevos artefactos van enseguida a la carpeta que elijas — no se necesita reiniciar el backend. Los renderizados existentes se quedan donde fueron escritos. Restablecer devuelve la fila al valor predeterminado bajo el Directorio de datos.",
+      "imagesFolderLabel": "Carpeta de imágenes",
+      "videosFolderLabel": "Carpeta de vídeos"
     },
     "modelDirectories": {
       "title": "Directorios de modelos",
@@ -1030,7 +1033,8 @@
       "changeButton": "Cambiar…",
       "enableButton": "Habilitar",
       "disableButton": "Deshabilitar",
-      "removeButton": "Quitar"
+      "removeButton": "Quitar",
+      "pathLabel": "Ruta de la carpeta"
     },
     "providers": {
       "title": "Proveedores remotos",

@@ -26,7 +26,8 @@
       "kvCache": null
     },
     "visionOff": null,
-    "reloadWithVision": null
+    "reloadWithVision": null,
+    "messageLabel": null
   },
   "thinkingMode": {
     "label": "Qub",
@@ -327,7 +328,8 @@
       "waitingFor": "{label} rInmeH loStaH...",
       "waiting": "loStaH...",
       "waitingToStart": "taghmeH loStaH..."
-    }
+    },
+    "promptLabel": null
   },
   "samplerPanel": {
     "label": "sampler",
@@ -411,7 +413,8 @@
     "pickerTitle": null,
     "useForSlot": null,
     "useModel": null,
-    "pickNote": null
+    "pickNote": null,
+    "promptLabel": null
   },
   "voice": {
     "heardNothing": "QIch Qoybe'lu'. QoywI' DaSumchoHDI' yInIDqa'.",

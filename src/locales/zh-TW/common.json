@@ -2,7 +2,8 @@
   "app": {
     "name": "ChaosEngineAI",
     "tagline": "本地 AI 模型執行器",
-    "workspace": "工作區"
+    "workspace": "工作區",
+    "skipToContent": "跳到內容"
   },
   "tabs": {
     "dashboard": "儀表板",
@@ -1015,7 +1016,9 @@
       "videosLabel": "影片",
       "browseButton": "瀏覽...",
       "resetButton": "重設為預設",
-      "helpText": "新作品會立即送至您選擇的資料夾 — 不需要重新啟動後端。現有彩現會保留在原寫入位置。重設會將該列還原至「資料目錄」下的預設值。"
+      "helpText": "新作品會立即送至您選擇的資料夾 — 不需要重新啟動後端。現有彩現會保留在原寫入位置。重設會將該列還原至「資料目錄」下的預設值。",
+      "imagesFolderLabel": "圖像資料夾",
+      "videosFolderLabel": "影片資料夾"
     },
     "modelDirectories": {
       "title": "模型目錄",
@@ -1030,7 +1033,8 @@
       "changeButton": "變更…",
       "enableButton": "啟用",
       "disableButton": "停用",
-      "removeButton": "移除"
+      "removeButton": "移除",
+      "pathLabel": "資料夾路徑"
     },
     "providers": {
       "title": "遠端提供者",

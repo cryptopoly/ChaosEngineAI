@@ -84,6 +84,7 @@ export function StorageSection({
                 className="text-input directory-add-path mono-text"
                 type="text"
                 readOnly
+                aria-label={t("settingsTab.dataDirectory.title", { defaultValue: "Data Directory" })}
                 value={effectiveDataDirectory}
               />
               {dataDirectoryIsDefault ? (
@@ -134,6 +135,7 @@ export function StorageSection({
                 className="text-input directory-add-path mono-text"
                 type="text"
                 readOnly
+                aria-label={t("settingsTab.deliveryFolders.imagesFolderLabel", { defaultValue: "Images folder" })}
                 value={effectiveImagesOutputs}
               />
               <button className="secondary-button" type="button" onClick={() => void onPickImageOutputsDirectory()}>
@@ -163,6 +165,7 @@ export function StorageSection({
                 className="text-input directory-add-path mono-text"
                 type="text"
                 readOnly
+                aria-label={t("settingsTab.deliveryFolders.videosFolderLabel", { defaultValue: "Videos folder" })}
                 value={effectiveVideosOutputs}
               />
               <button className="secondary-button" type="button" onClick={() => void onPickVideoOutputsDirectory()}>
@@ -212,6 +215,9 @@ export function StorageSection({
               placeholder={t("settingsTab.modelDirectories.labelPlaceholder", {
                 defaultValue: "Label (e.g. Shared models)",
               })}
+              aria-label={t("settingsTab.modelDirectories.labelPlaceholder", {
+                defaultValue: "Label (e.g. Shared models)",
+              })}
               value={newDirectoryLabel}
               onChange={(event) => onNewDirectoryLabelChange(event.target.value)}
             />
@@ -219,6 +225,7 @@ export function StorageSection({
               className="text-input directory-add-path"
               type="text"
               placeholder="~/AI_Models"
+              aria-label={t("settingsTab.modelDirectories.pathLabel", { defaultValue: "Folder path" })}
               value={newDirectoryPath}
               onChange={(event) => onNewDirectoryPathChange(event.target.value)}
             />

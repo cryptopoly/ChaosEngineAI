@@ -2,7 +2,8 @@
   "app": {
     "name": "ChaosEngineAI",
     "tagline": "Exécuteur local de modèles IA",
-    "workspace": "Espace de travail"
+    "workspace": "Espace de travail",
+    "skipToContent": "Aller au contenu"
   },
   "tabs": {
     "dashboard": "Tableau de bord",
@@ -1015,7 +1016,9 @@
       "videosLabel": "Vidéos",
       "browseButton": "Parcourir...",
       "resetButton": "Réinitialiser",
-      "helpText": "Les nouveaux artefacts vont dans le dossier choisi immédiatement — pas besoin de redémarrer le backend. Les rendus existants restent là où ils ont été écrits. Réinitialiser remet la ligne à la valeur par défaut sous le répertoire de données."
+      "helpText": "Les nouveaux artefacts vont dans le dossier choisi immédiatement — pas besoin de redémarrer le backend. Les rendus existants restent là où ils ont été écrits. Réinitialiser remet la ligne à la valeur par défaut sous le répertoire de données.",
+      "imagesFolderLabel": "Dossier des images",
+      "videosFolderLabel": "Dossier des vidéos"
     },
     "modelDirectories": {
       "title": "Répertoires de modèles",
@@ -1030,7 +1033,8 @@
       "changeButton": "Modifier…",
       "enableButton": "Activer",
       "disableButton": "Désactiver",
-      "removeButton": "Retirer"
+      "removeButton": "Retirer",
+      "pathLabel": "Chemin du dossier"
     },
     "providers": {
       "title": "Fournisseurs distants",

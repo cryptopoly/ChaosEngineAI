@@ -26,7 +26,8 @@
       "kvCache": "KV 快取"
     },
     "visionOff": "此模型只有開啟視覺時才能讀取圖片。它是在視覺關閉的狀態下載入的，所以圖片先留在這裡。",
-    "reloadWithVision": "開啟視覺並重新載入"
+    "reloadWithVision": "開啟視覺並重新載入",
+    "messageLabel": "訊息"
   },
   "thinkingMode": {
     "label": "思考",
@@ -327,7 +328,8 @@
       "waitingFor": "正在等待 {label} 完成...",
       "waiting": "等待中...",
       "waitingToStart": "等待開始..."
-    }
+    },
+    "promptLabel": "挑戰提示詞"
   },
   "samplerPanel": {
     "label": "取樣器",
@@ -411,7 +413,8 @@
     "pickerTitle": "選擇模型",
     "useForSlot": "用於 {slot}",
     "useModel": "使用模型",
-    "pickNote": "現在不會載入任何內容。比較一次只載入一個模型，並會先卸載你的聊天模型，所以每個模型只與仍在載入的內容共用記憶體：圖像、影片和音訊模型以及其他應用程式。"
+    "pickNote": "現在不會載入任何內容。比較一次只載入一個模型，並會先卸載你的聊天模型，所以每個模型只與仍在載入的內容共用記憶體：圖像、影片和音訊模型以及其他應用程式。",
+    "promptLabel": "要比較的提示詞"
   },
   "voice": {
     "heardNothing": "沒有聽到語音。請靠近麥克風再試一次。",

@@ -2,7 +2,8 @@
   "app": {
     "name": "ChaosEngineAI",
     "tagline": "De'wI'lIjDaq AI yab chu'wI'",
-    "workspace": "vumpa'"
+    "workspace": "vumpa'",
+    "skipToContent": null
   },
   "tabs": {
     "dashboard": "wIy",
@@ -1015,7 +1016,9 @@
       "videosLabel": "mIllogh vIH",
       "browseButton": "yInej...",
       "resetButton": "motlh yIchoHqa'",
-      "helpText": "SIbI' nav ghom DawIvbogh lupon ngoD chu'; qoD pat taghqa' poQbe'. ngoD ngo' ratlh. motlh yIchoHqa' Da'uychugh, De' nav ghom bIng motlh chegh."
+      "helpText": "SIbI' nav ghom DawIvbogh lupon ngoD chu'; qoD pat taghqa' poQbe'. ngoD ngo' ratlh. motlh yIchoHqa' Da'uychugh, De' nav ghom bIng motlh chegh.",
+      "imagesFolderLabel": null,
+      "videosFolderLabel": null
     },
     "modelDirectories": {
       "title": "yab nav ghom",
@@ -1030,7 +1033,8 @@
       "changeButton": "yIchoH…",
       "enableButton": "yIchu'",
       "disableButton": "yIchu'Ha'",
-      "removeButton": "yIteq"
+      "removeButton": "yIteq",
+      "pathLabel": null
     },
     "providers": {
       "title": "Hop nobwI'",

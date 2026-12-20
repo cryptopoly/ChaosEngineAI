@@ -1092,6 +1092,7 @@ export function HtmlChallengeTab({
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder={t("htmlChallenge.titlePlaceholder", { defaultValue: "Challenge title" })}
+              aria-label={t("htmlChallenge.titlePlaceholder", { defaultValue: "Challenge title" })}
               disabled={busy}
             />
             <textarea
@@ -1099,6 +1100,7 @@ export function HtmlChallengeTab({
               value={prompt}
               onChange={(event) => setPrompt(event.target.value)}
               placeholder={t("htmlChallenge.promptPlaceholder", { defaultValue: "Prompt all selected models with the same webpage challenge..." })}
+              aria-label={t("htmlChallenge.promptLabel", { defaultValue: "Challenge prompt" })}
               disabled={busy}
             />
           </div>

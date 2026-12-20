@@ -2,7 +2,8 @@
   "app": {
     "name": "ChaosEngineAI",
     "tagline": "本地 AI 模型运行器",
-    "workspace": "工作区"
+    "workspace": "工作区",
+    "skipToContent": "跳到内容"
   },
   "tabs": {
     "dashboard": "仪表板",
@@ -1015,7 +1016,9 @@
       "videosLabel": "视频",
       "browseButton": "浏览...",
       "resetButton": "重置为默认",
-      "helpText": "新产物会立即进入您选择的文件夹 — 无需重启后端。已有渲染保留在写入位置。重置会将该行恢复为数据目录下的默认值。"
+      "helpText": "新产物会立即进入您选择的文件夹 — 无需重启后端。已有渲染保留在写入位置。重置会将该行恢复为数据目录下的默认值。",
+      "imagesFolderLabel": "图像文件夹",
+      "videosFolderLabel": "视频文件夹"
     },
     "modelDirectories": {
       "title": "模型目录",
@@ -1030,7 +1033,8 @@
       "changeButton": "更改…",
       "enableButton": "启用",
       "disableButton": "禁用",
-      "removeButton": "移除"
+      "removeButton": "移除",
+      "pathLabel": "文件夹路径"
     },
     "providers": {
       "title": "远程提供商",

@@ -398,3 +398,9 @@ describe("toolTitle", () => {
     expect(toolTitle(t, "some_new_tool")).toBe("Some new tool");
   });
 });
+
+describe("composer accessibility (B0462)", () => {
+  it("names the message box for screen readers, not only by its placeholder", () => {
+    expect(composer()).toMatch(/<textarea[^>]*aria-label="Message"/);
+  });
+});

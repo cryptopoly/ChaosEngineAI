@@ -827,6 +827,7 @@ export function CompareView({
             if (event.key === "Enter" && !busy) void handleCompare();
           }}
           placeholder={t("compareView.promptPlaceholder", { defaultValue: "Enter a prompt to compare..." })}
+          aria-label={t("compareView.promptLabel", { defaultValue: "Prompt to compare" })}
           className="text-input"
           style={{ flex: 1 }}
           disabled={busy}

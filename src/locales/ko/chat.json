@@ -26,7 +26,8 @@
       "kvCache": "KV 캐시"
     },
     "visionOff": "이 모델은 비전이 켜져 있어야 이미지를 읽습니다. 비전이 꺼진 채 로드되어 이미지는 여기서 대기합니다.",
-    "reloadWithVision": "비전을 켜고 다시 로드"
+    "reloadWithVision": "비전을 켜고 다시 로드",
+    "messageLabel": "메시지"
   },
   "thinkingMode": {
     "label": "사고",
@@ -327,7 +328,8 @@
       "waitingFor": "{label}이(가) 끝나기를 기다리는 중...",
       "waiting": "대기 중...",
       "waitingToStart": "시작 대기 중..."
-    }
+    },
+    "promptLabel": "챌린지 프롬프트"
   },
   "samplerPanel": {
     "label": "샘플러",
@@ -411,7 +413,8 @@
     "pickerTitle": "모델 선택",
     "useForSlot": "{slot}에 사용",
     "useModel": "모델 사용",
-    "pickNote": "지금은 아무것도 불러오지 않습니다. 비교는 모델을 하나씩 불러오고 먼저 채팅 모델을 내리므로, 각 모델은 계속 남아 있는 것(이미지, 비디오, 오디오 모델과 다른 앱)과만 메모리를 나눕니다."
+    "pickNote": "지금은 아무것도 불러오지 않습니다. 비교는 모델을 하나씩 불러오고 먼저 채팅 모델을 내리므로, 각 모델은 계속 남아 있는 것(이미지, 비디오, 오디오 모델과 다른 앱)과만 메모리를 나눕니다.",
+    "promptLabel": "비교할 프롬프트"
   },
   "voice": {
     "heardNothing": "음성이 감지되지 않았습니다. 마이크에 더 가까이 대고 다시 시도하세요.",

@@ -976,6 +976,10 @@ export default function App() {
       className="app-shell"
       style={{ "--ui-scale": uiScalePrefs.uiScale } as CSSProperties}
     >
+      {/* The first Tab stop: past the sidebar, header and sub-tabs straight to the page (about 14 stops before). */}
+      <a className="skip-link" href="#main-content">
+        {tCommon("app.skipToContent", { defaultValue: "Skip to content" })}
+      </a>
       {!loading ? (
         <TermsGate
           settings={workspace.settings}
@@ -1046,7 +1050,7 @@ export default function App() {
           />
         ) : null}
 
-        <div className="workspace-content-frame">
+        <div className="workspace-content-frame" id="main-content" tabIndex={-1}>
           {loading ? (
             <StartupProgressPanel
               elapsedSeconds={loadingElapsedSeconds}

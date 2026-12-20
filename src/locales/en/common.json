@@ -2,7 +2,8 @@
   "app": {
     "name": "ChaosEngineAI",
     "tagline": "Local AI model runner",
-    "workspace": "Workspace"
+    "workspace": "Workspace",
+    "skipToContent": "Skip to content"
   },
   "tabs": {
     "dashboard": "Dashboard",
@@ -1015,7 +1016,9 @@
       "videosLabel": "Videos",
       "browseButton": "Browse...",
       "resetButton": "Reset to default",
-      "helpText": "New artifacts go to the folder you pick right away — no backend restart needed. Existing renders stay where they were written. Reset returns the row to the default under the Data Directory."
+      "helpText": "New artifacts go to the folder you pick right away — no backend restart needed. Existing renders stay where they were written. Reset returns the row to the default under the Data Directory.",
+      "imagesFolderLabel": "Images folder",
+      "videosFolderLabel": "Videos folder"
     },
     "modelDirectories": {
       "title": "Model Directories",
@@ -1030,7 +1033,8 @@
       "changeButton": "Change…",
       "enableButton": "Enable",
       "disableButton": "Disable",
-      "removeButton": "Remove"
+      "removeButton": "Remove",
+      "pathLabel": "Folder path"
     },
     "providers": {
       "title": "Remote Providers",

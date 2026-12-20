@@ -26,7 +26,8 @@
       "kvCache": "Cache KV"
     },
     "visionOff": "Ce modèle ne lit les images que si Vision est activée. Il a été chargé sans Vision, l’image attend donc ici.",
-    "reloadWithVision": "Recharger avec Vision"
+    "reloadWithVision": "Recharger avec Vision",
+    "messageLabel": "Message"
   },
   "thinkingMode": {
     "label": "Réflexion",
@@ -327,7 +328,8 @@
       "waitingFor": "En attente de la fin de {label}...",
       "waiting": "En attente...",
       "waitingToStart": "En attente de démarrage..."
-    }
+    },
+    "promptLabel": "Prompt du défi"
   },
   "samplerPanel": {
     "label": "Échantillonneurs",
@@ -411,7 +413,8 @@
     "pickerTitle": "Sélectionner un modèle",
     "useForSlot": "Utiliser pour {slot}",
     "useModel": "Utiliser ce modèle",
-    "pickNote": "Rien ne se charge maintenant. La comparaison charge un modèle à la fois et décharge d'abord votre modèle de chat : chaque modèle ne partage la mémoire qu'avec ce qui reste chargé, les modèles d'image, de vidéo et d'audio et les autres apps."
+    "pickNote": "Rien ne se charge maintenant. La comparaison charge un modèle à la fois et décharge d'abord votre modèle de chat : chaque modèle ne partage la mémoire qu'avec ce qui reste chargé, les modèles d'image, de vidéo et d'audio et les autres apps.",
+    "promptLabel": "Prompt à comparer"
   },
   "voice": {
     "heardNothing": "Aucune parole détectée. Réessayez plus près du micro.",

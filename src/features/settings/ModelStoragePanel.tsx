@@ -282,6 +282,7 @@ export function ModelStoragePanel({
               className="text-input directory-add-path mono-text"
               type="text"
               readOnly
+              aria-label={t("modelStoragePanel.currentLocation", { defaultValue: "Current cache location" })}
               value={snapshot.effectiveHubPath}
             />
             <span className="badge muted">{t("modelStoragePanel.inCache", { size: fmtBytes(snapshot.currentHubSizeBytes), defaultValue: "{size} in cache" })}</span>
@@ -297,6 +298,7 @@ export function ModelStoragePanel({
               className="text-input directory-add-path mono-text"
               type="text"
               placeholder="D:\AI\huggingface or ~/ai-models"
+              aria-label={t("modelStoragePanel.overridePath", { defaultValue: "Override path (requires restart)" })}
               value={draftPath}
               onChange={(event) => setDraftPath(event.target.value)}
               disabled={saving || moveActive}
@@ -383,6 +385,7 @@ export function ModelStoragePanel({
               className="text-input directory-add-path mono-text"
               type="text"
               placeholder="~/shared-models"
+              aria-label={t("modelStoragePanel.sharedDir", { defaultValue: "Shared models folder" })}
               value={lmDraft ?? snapshot.lmstudioDir ?? ""}
               onChange={(event) => setLmDraft(event.target.value)}
               disabled={lmSaving}

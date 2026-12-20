@@ -2,7 +2,8 @@
   "app": {
     "name": "ChaosEngineAI",
     "tagline": "Lokaler KI-Modell-Runner",
-    "workspace": "Arbeitsbereich"
+    "workspace": "Arbeitsbereich",
+    "skipToContent": "Zum Inhalt springen"
   },
   "tabs": {
     "dashboard": "Dashboard",
@@ -1015,7 +1016,9 @@
       "videosLabel": "Videos",
       "browseButton": "Durchsuchen...",
       "resetButton": "Auf Standard zurücksetzen",
-      "helpText": "Neue Artefakte gehen sofort in den gewählten Ordner — kein Backend-Neustart nötig. Bestehende Renderings bleiben, wo sie geschrieben wurden. Zurücksetzen bringt die Zeile auf den Standard unter dem Datenverzeichnis zurück."
+      "helpText": "Neue Artefakte gehen sofort in den gewählten Ordner — kein Backend-Neustart nötig. Bestehende Renderings bleiben, wo sie geschrieben wurden. Zurücksetzen bringt die Zeile auf den Standard unter dem Datenverzeichnis zurück.",
+      "imagesFolderLabel": "Bilderordner",
+      "videosFolderLabel": "Videoordner"
     },
     "modelDirectories": {
       "title": "Modellverzeichnisse",
@@ -1030,7 +1033,8 @@
       "changeButton": "Ändern…",
       "enableButton": "Aktivieren",
       "disableButton": "Deaktivieren",
-      "removeButton": "Entfernen"
+      "removeButton": "Entfernen",
+      "pathLabel": "Ordnerpfad"
     },
     "providers": {
       "title": "Remote-Anbieter",

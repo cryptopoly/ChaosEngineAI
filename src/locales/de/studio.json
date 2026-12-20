@@ -1407,6 +1407,7 @@
     }
   },
   "residentChatModelNote": "Ein geladenes Chat-Modell belegt etwa {gb} GB dieses Speichers; beim Entladen wird er freigegeben.",
+  "residentChatModelsNote": null,
   "mediaStudioBoosters": {
     "title": "Leistungsbooster",
     "forModel": "für {model}",

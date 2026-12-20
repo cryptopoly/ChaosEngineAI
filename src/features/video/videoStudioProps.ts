@@ -24,6 +24,8 @@ export interface VideoStudioTabProps {
   catalogLoading?: boolean;
   /** GB held by loaded chat models; the memory estimate counts it. */
   residentChatModelGb?: number;
+  /** How many loaded chat models hold it (the memory note words it for one or several). */
+  residentChatModelCount?: number;
   /** Filter platform-incompatible variants out of the model dropdown
    * (FU-056 hide-unrecoverable-options policy). Threaded from App.tsx →
    * workspace.system. Optional for test harnesses. */

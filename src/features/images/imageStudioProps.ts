@@ -20,6 +20,8 @@ export interface ImageStudioTabProps {
   imageCatalog: ImageModelFamily[];
   /** GB held by loaded chat models; the memory estimate counts it. */
   residentChatModelGb?: number;
+  /** How many loaded chat models hold it (the memory note words it for one or several). */
+  residentChatModelCount?: number;
   selectedImageModelId: string;
   onSelectedImageModelIdChange: (id: string) => void;
   selectedImageVariant: ImageModelVariant | null;

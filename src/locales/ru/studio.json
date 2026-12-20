@@ -1407,6 +1407,7 @@
     }
   },
   "residentChatModelNote": "Загруженная чат-модель занимает около {gb} ГБ этой памяти; выгрузка модели освободит её.",
+  "residentChatModelsNote": null,
   "mediaStudioBoosters": {
     "title": "Ускорители производительности",
     "forModel": "для {model}",

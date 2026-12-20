@@ -611,11 +611,20 @@ function estimateVideoRequestPeakGb(opts: {
  *   stays "safe" — small model, proven to run on consumer Macs.
  */
 /** Note appended to a warning when a loaded chat model is part of the pressure. */
-export function residentModelNote(otherResidentGb: number | null | undefined): string | null {
+export function residentModelNote(otherResidentGb: number | null | undefined, count?: number | null): string | null {
   if (!otherResidentGb || otherResidentGb < 0.5) return null;
+  const gb = otherResidentGb >= 10 ? otherResidentGb.toFixed(0) : otherResidentGb.toFixed(1);
+  // B0229: the figure is every loaded chat model, the active one and those kept warm; say so when there are several.
+  if (count && count > 1) {
+    return i18next.t("studio:residentChatModelsNote", {
+      defaultValue: "{count} loaded chat models hold about {gb} GB of this memory; unloading them frees that.",
+      count,
+      gb,
+    });
+  }
   return i18next.t("studio:residentChatModelNote", {
     defaultValue: "A loaded chat model holds about {gb} GB of this memory; unloading it frees that.",
-    gb: otherResidentGb >= 10 ? otherResidentGb.toFixed(0) : otherResidentGb.toFixed(1),
+    gb,
   });
 }
 
@@ -637,7 +646,7 @@ function ltxGrowthGb(latentTokens: number): number {
 
 export function assessVideoGenerationSafety(opts: Parameters<typeof assessVideoGenerationSafetyForBudget>[0]): VideoGenerationSafety {
   const result = assessVideoGenerationSafetyForBudget(opts);
-  const note = result.reason ? residentModelNote(opts.otherResidentGb) : null;
+  const note = result.reason ? residentModelNote(opts.otherResidentGb, opts.otherResidentCount) : null;
   return note ? { ...result, reason: `${result.reason} ${note}` } : result;
 }
 
@@ -671,6 +680,8 @@ function assessVideoGenerationSafetyForBudget(opts: {
   /** GB already held by loaded chat models (runtime status
    * ``residentModelGb``); the video run cannot use that memory. */
   otherResidentGb?: number | null;
+  /** How many chat models hold it (``residentModelCount``), for the note's wording. */
+  otherResidentCount?: number | null;
   /** True for engines that do not run a full-size attention pass (ltx-2-mlx
    * denoises at half size, then tiles): the peak is the resident footprint, and
    * the diffusers attention heuristic would warn about 42 GB where 18 GB was

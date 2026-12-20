@@ -1407,6 +1407,7 @@
     }
   },
   "residentChatModelNote": "読み込み済みのチャットモデルがこのメモリのうち約 {gb} GB を使用しています。アンロードするとその分が解放されます。",
+  "residentChatModelsNote": null,
   "mediaStudioBoosters": {
     "title": "パフォーマンス向上機能",
     "forModel": "{model} 向け",

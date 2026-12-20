@@ -107,6 +107,8 @@ export interface RuntimeStatus {
   warmModels?: WarmModel[];
   /** GB held by the active and warm chat models. */
   residentModelGb?: number;
+  /** How many chat models (active and warm) hold that memory. */
+  residentModelCount?: number;
   supportsGeneration: boolean;
   serverReady: boolean;
   activeRequests: number;

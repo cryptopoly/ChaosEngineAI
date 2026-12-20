@@ -1407,6 +1407,7 @@
     }
   },
   "residentChatModelNote": "Un modelo de chat cargado ocupa unos {gb} GB de esta memoria; descargarlo la libera.",
+  "residentChatModelsNote": null,
   "mediaStudioBoosters": {
     "title": "Potenciadores de rendimiento",
     "forModel": "para {model}",

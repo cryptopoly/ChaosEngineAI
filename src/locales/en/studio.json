@@ -1407,6 +1407,7 @@
     }
   },
   "residentChatModelNote": "A loaded chat model holds about {gb} GB of this memory; unloading it frees that.",
+  "residentChatModelsNote": "{count} loaded chat models hold about {gb} GB of this memory; unloading them frees that.",
   "mediaStudioBoosters": {
     "title": "Performance boosters",
     "forModel": "for {model}",

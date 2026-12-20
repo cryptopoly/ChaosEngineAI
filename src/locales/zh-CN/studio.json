@@ -1407,6 +1407,7 @@
     }
   },
   "residentChatModelNote": "已加载的聊天模型占用了其中约 {gb} GB 内存；卸载它即可释放这部分内存。",
+  "residentChatModelsNote": null,
   "mediaStudioBoosters": {
     "title": "性能增强",
     "forModel": "适用于 {model}",

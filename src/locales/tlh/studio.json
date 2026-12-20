@@ -1407,6 +1407,7 @@
     }
   },
   "residentChatModelNote": "qawHaqvamvo' ~{gb} GB ghaj chu'lu'ta'bogh ja'chuq yab; chu'Ha'lu'chugh qawHaqvetlh chImchoH.",
+  "residentChatModelsNote": null,
   "mediaStudioBoosters": {
     "title": "Do DubwI'",
     "forModel": "{model}vaD",

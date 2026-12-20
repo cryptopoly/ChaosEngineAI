@@ -740,7 +740,8 @@ function llamaPlatformKey() {
   const arch = process.arch;
   if (plat === "win32" && arch === "x64") return "win-x64";
   if (plat === "darwin" && arch === "arm64") return "macos-arm64";
-  if (plat === "darwin" && arch === "x64") return "macos-x64";
+  // No darwin/x64: llama.cpp stopped publishing a macos-x64 prebuilt (gone by b13413), so an Intel Mac
+  // builds llama.cpp from source (scripts/update-llama-cpp.sh).
   if (plat === "linux" && arch === "x64") return "linux-x64";
   if (plat === "linux" && arch === "arm64") return "linux-arm64";
   return null;
@@ -766,9 +767,6 @@ function pickLlamaAsset(assets, platformKey) {
     // extensions and any optional trailing backend tag.
     "macos-arm64": [
       /^llama-.*-bin-macos-arm64(?:-[\w]+)?\.(?:zip|tar\.gz)$/i,
-    ],
-    "macos-x64": [
-      /^llama-.*-bin-macos-x64(?:-[\w]+)?\.(?:zip|tar\.gz)$/i,
     ],
     // Linux assets moved from .zip to .tar.gz upstream; accept both.
     "linux-x64": [

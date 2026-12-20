@@ -339,6 +339,11 @@ class BundledLicenceTests(unittest.TestCase):
         main = self.source[self.source.index("function main()"):self.source.index("relocateDarwinPythonReferences(stageRoot);")]
         self.assertLess(main.index("stageLlamaBinaries()"), main.index("stageLicenseNotices()"))
 
+    def test_no_intel_mac_llama_prebuilt_is_looked_for(self) -> None:
+        # llama.cpp stopped publishing the macos-x64 archive (gone by b13413); darwin/x64 builds from source.
+        self.assertNotIn('"macos-x64"', self.source)
+        self.assertIn('return "macos-arm64";', self.source)
+
     def test_the_llama_prebuilt_licence_files_are_kept(self) -> None:
         self.assertIn("/^LICENSE/i.test(name)", self.source)
 

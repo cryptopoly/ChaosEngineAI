@@ -65,7 +65,7 @@ function mount(extra: Partial<ShotVariationsProps> = {}) {
   const story = {
     op: vi.fn(async () => true),
     startBatch: vi.fn(async () => true),
-    undo: vi.fn(async () => undefined),
+    undo: vi.fn(async () => true),
     batch: null,
     batchProgress: null,
     busy: false,
@@ -96,14 +96,45 @@ describe("the panel's edits", () => {
     expect(panel.notice()).toBe("Picture 1, clip 2 is in the film now.");
   });
 
+  const undoable = () => ({ ...project([fourTakes()], [], `p${(projects += 1)}`), undoStack: [1] }) as ReturnType<typeof project>;
+
   it("Discard takes one take out, and Undo brings it back", async () => {
-    const panel = mount();
+    const panel = mount({ project: undoable(), story: { undo: vi.fn(async () => true) } as never });
     panel.tile("t3").onDiscard();
     expect(panel.story.op).toHaveBeenCalledWith("remove_takes", { shotId: "s1", takeIds: ["t3"] });
     await flush();
     expect(panel.notice()).toContain("Picture 1, clip 2 discarded.");
     panel.button("Undo")!.onClick();
     expect(panel.story.undo).toHaveBeenCalledTimes(1);
+    await flush();
+    expect(panel.notice()).toBe("Undone.");
+  });
+
+  it("hides the discard's Undo once another change is what Undo would take back (B1512)", async () => {
+    const p = undoable();
+    const panel = mount({ project: p });
+    panel.tile("t3").onDiscard();
+    await flush();
+    await flush();
+    expect(panel.button("Undo")).toBeDefined();
+    Object.assign(p, { revision: 2 }); // a run's step: no new Undo entry, so Undo still takes the discard back
+    panel.rerender();
+    await flush();
+    expect(panel.button("Undo")).toBeDefined();
+    Object.assign(p, { revision: 3, undoStack: [1, 3] }); // the owner's own edit since
+    panel.rerender();
+    await flush();
+    expect(panel.notice()).toContain("Picture 1, clip 2 discarded.");
+    expect(panel.button("Undo")).toBeUndefined();
+  });
+
+  it("says Undone only when the Undo went through (B1512)", async () => {
+    const panel = mount({ project: undoable(), story: { undo: vi.fn(async () => false) } as never });
+    panel.tile("t3").onDiscard();
+    await flush();
+    panel.button("Undo")!.onClick();
+    await flush();
+    expect(panel.notice()).not.toContain("Undone.");
   });
 
   it("Discard the others takes out every take but the one in use", () => {
@@ -127,6 +158,12 @@ describe("the panel's edits", () => {
     // Compare calls them what the panel calls them, not "Take 2" and "Take 3".
     const nameOf = panel.find(TakeCompare)[0].props.nameOf as (takeId: string) => string;
     expect([nameOf("t2"), nameOf("t3"), nameOf("t4")]).toEqual(["Picture 2, clip 1", "Picture 1, clip 2", "Picture 3"]);
+    // Its pick is the panel's Use this (B1512): the same edit, and the notice says so.
+    const onPick = panel.find(TakeCompare)[0].props.onPick as (takeId: string) => Promise<boolean>;
+    expect(await onPick("t3")).toBe(true);
+    expect(panel.story.op).toHaveBeenCalledWith("pick_take", { shotId: "s1", takeId: "t3" });
+    await flush();
+    expect(panel.notice()).toBe("Picture 1, clip 2 is in the film now.");
   });
 
   it("opens a take large with its own footer: Use this and Discard act on that take", async () => {

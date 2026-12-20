@@ -71,7 +71,8 @@ export interface UseStoryboardResult {
     name: K,
     build: (project: StoryboardProject) => StoryboardOpArgs[K] | null,
   ) => Promise<boolean>;
-  undo: () => Promise<void>;
+  /** True when the change was taken back (the hook shows why when it was not). */
+  undo: () => Promise<boolean>;
   redo: () => Promise<void>;
   /** `draft`: Make drafts (the fast still model at a smaller size); `what: "final"` redoes the kept shots. */
   startBatch: (
@@ -253,7 +254,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     [mutate],
   );
 
-  const undo = useCallback(async () => void (await mutate((id, rev) => undoStoryboard(id, rev))), [mutate]);
+  const undo = useCallback(() => mutate((id, rev) => undoStoryboard(id, rev)), [mutate]);
   const redo = useCallback(async () => void (await mutate((id, rev) => redoStoryboard(id, rev))), [mutate]);
 
   const startBatch = useCallback(

@@ -795,7 +795,7 @@ class RestAdapter:
         return any(b.state in ("queued", "running") for b in project.batches)
 
     def read(self, *, goal: str, project_id: str | None, outcome: Any = None, last_reply: str = "",
-             jobs: list[Any] | None = None, since: float = 0.0) -> View:
+             jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False) -> View:
         if not project_id:
             return View(before_nudge=(FAILED, "This run has no project."))
         try:

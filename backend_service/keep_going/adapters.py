@@ -37,13 +37,16 @@ class View:
     act: Callable[[Any], Any] | None = None
     before_nudge: tuple[str, str | None] | None = None
     wait: bool = False
+    # ``act`` starts a render: asked for only while the run's auto grant is live (``read(renders_ok=True)``), and it
+    # counts as a nudge against the run's cap (D0281 default).
+    renders: bool = False
 
 
 class Adapter(Protocol):
     name: str
 
     def read(self, *, goal: str, project_id: str | None, outcome: TurnOutcome | None,
-             last_reply: str, jobs: list[Any] | None = None, since: float = 0.0) -> View: ...
+             last_reply: str, jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False) -> View: ...
 
 
 class StoryboardAdapter:
@@ -103,7 +106,7 @@ class StoryboardAdapter:
             return False
 
     def read(self, *, goal: str, project_id: str | None, outcome: TurnOutcome | None, last_reply: str,
-             jobs: list[Any] | None = None, since: float = 0.0) -> View:
+             jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False) -> View:
         film = (self.reader or read_film_state)(project_id)
         if film is None:
             done = None
@@ -113,9 +116,15 @@ class StoryboardAdapter:
                         next_step="Create the storyboard project with storyboard_project create, then add the "
                                   "shots from the brief.",
                         complete=done, project_id=project_id)
-        step = self._shot_list_step(film.project_id) or self._look_step(film.project_id)
+        step = self._shot_list_step(film.project_id)
         if step is not None:
             return View(signature=film.snapshot(), project_id=film.project_id, act=step, extra={"film": film})
+        # D0281 default: the remake is a render, so only while the run's auto grant is live; otherwise the clip keeps
+        # its label and its Remake clip button for the owner.
+        remake = self._look_step(film.project_id) if renders_ok else None
+        if remake is not None:
+            return View(signature=film.snapshot(), project_id=film.project_id, act=remake, renders=True,
+                        extra={"film": film})
         # What the chat made since the run started: audio it made must be in the film, and a file the project
         # lacks is named so the model attaches it instead of making it again.
         made = kg_assets.made_files(jobs or [], since)
@@ -155,7 +164,7 @@ class GenericAdapter:
     name = "generic"
 
     def read(self, *, goal: str, project_id: str | None, outcome: TurnOutcome | None, last_reply: str,
-             jobs: list[Any] | None = None, since: float = 0.0) -> View:
+             jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False) -> View:
         calls = outcome.tool_calls if outcome is not None else []
         results = sorted(
             f"{c.get('name')}:{hashlib.sha256(str(c.get('result') or '').encode('utf-8')).hexdigest()[:16]}"

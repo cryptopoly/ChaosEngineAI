@@ -204,8 +204,11 @@ class RemakeTests(StoreCase):
 
         reader = lambda pid: film_state(self.store.load(pid), self.store.folder(pid))  # noqa: E731
         adapter = StoryboardAdapter(reader=reader, store=self.store, look_remake=True)
-        view = adapter.read(goal="a short film", project_id=p.id, outcome=None, last_reply="")
+        manual = adapter.read(goal="a short film", project_id=p.id, outcome=None, last_reply="")
+        self.assertIsNone(manual.act)  # D0281 default: no remake without a live auto grant
+        view = adapter.read(goal="a short film", project_id=p.id, outcome=None, last_reply="", renders_ok=True)
         self.assertIsNotNone(view.act)
+        self.assertTrue(view.renders)
         with mock.patch("backend_service.routes.storyboard.start_batch",
                         return_value=SimpleNamespace(id="b_remake02")) as start:
             view.act(SimpleNamespace())

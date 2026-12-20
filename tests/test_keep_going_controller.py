@@ -627,5 +627,40 @@ class StaleAfterAppStepTests(Base):
         self.assertIn("Fix that error first", self.hooks.turns[-1].prompt)
 
 
+
+class RenderStepGrantTests(Base):
+    """D0281 default: the app's own clip remake (a render) runs only while the run's auto grant is live, and counts
+    against the run's cap; in a manual run the label and its Remake clip button stay for the owner."""
+
+    def adapter(self, acts):
+        from backend_service.keep_going.adapters import View
+
+        class Adapter:
+            name = "storyboard"
+
+            def read(self, *, outcome=None, renders_ok=False, **_kw):
+                if outcome is None and renders_ok and not acts:
+                    return View(signature=0, project_id="p1", act=lambda _req: acts.append(1), renders=True)
+                return View(signature=len(acts), project_id="p1", summary="S.", next_step="Make the clips.")
+
+        return Adapter()
+
+    def test_a_manual_run_never_starts_the_remake(self):
+        acts: list[int] = []
+        ctrl = KeepGoing(self.path, self.hooks, clock=self.clock, threaded=False,
+                         adapters=lambda name: self.adapter(acts))
+        ctrl.start(SID, grant_mode="manual", app_request=object(), project_id="p1", goal="A film.")
+        self.assertEqual(acts, [])
+        self.assertEqual(len(self.hooks.turns), 1)  # a nudge instead
+
+    def test_a_live_auto_grant_runs_the_remake_and_counts_it(self):
+        acts: list[int] = []
+        ctrl = KeepGoing(self.path, self.hooks, clock=self.clock, threaded=False,
+                         adapters=lambda name: self.adapter(acts))
+        ctrl.start(SID, grant_mode="auto", hours=2, app_request=object(), project_id="p1", goal="A film.")
+        self.assertEqual(acts, [1])
+        self.assertEqual(ctrl.get(SID).nudges, len(self.hooks.turns) + 1)  # the remake plus each nudge sent
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -626,6 +626,8 @@ class KeepGoing:
             if error is not None:
                 self._stop_locked(run, "step_failed", error)
                 return
+            if view.act is not None and view.renders:
+                run.nudges += 1  # a render the app started counts against the run's cap (D0281 default)
             if view.act is not None:
                 # The app moved the project on since the lead's last turn: what that turn left (an error, a claim, no
                 # call) is about a step that is over, and the next nudge must not ask about it (check 17 Dec: "Fix
@@ -723,11 +725,13 @@ class KeepGoing:
             project_id, goal, why = run.project_id, run.goal, run.nudge_why
             last_error = tuple(run.last_error) if run.last_error else None
             seen = set(run.seen_jobs)
+            renders_ok = run.grant is not None and run.grant.mode == "auto" and run.grant.live(now)
         # Gather outside the lock: the project on disk, finished jobs, whether the brief is still in the history.
         try:
             jobs = self.hooks.chat_jobs()
             view = self.adapters(run.adapter).read(goal=goal, project_id=project_id, outcome=None,
-                                                    last_reply=run.last_reply, jobs=jobs, since=run.started_at)
+                                                    last_reply=run.last_reply, jobs=jobs, since=run.started_at,
+                                                    renders_ok=renders_ok)
             include_goal = why == "start" or run.afresh or not self.hooks.goal_in_history(run)
         except Exception as exc:  # noqa: BLE001 - a failed read must not leave the run stuck in "dispatching"
             with self._lock:

@@ -5,6 +5,8 @@ remakes a flagged clip at most once by itself and never deletes one: a shot whos
 wrong gets one ``redo-clip`` batch (a new clip from the same picture, at the size of the take it redoes; the flagged
 take stays among the shot's takes). A shot with two flagged takes, a locked shot, an uploaded clip, or a take already
 sent for a remake in this process gets none, and nothing starts while a batch of the project is waiting or running.
+A remake is a render, so the run takes this step only while its auto grant is live, and it counts against the run's
+cap (D0281 default); in a manual run the label and its Remake clip button stay for the owner.
 """
 
 from __future__ import annotations

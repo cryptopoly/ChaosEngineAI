@@ -79,6 +79,9 @@ def video_terms(variant: dict[str, Any], width: int | None = None, height: int |
     measured = _measured_clip_terms(variant, width, height, frames, from_picture) if width and height else None
     if measured is not None:
         terms.update(measured, width=width, height=height, frames=frames)
+        if resident:
+            # B1497: the measured peaks include the model, which a warm worker already holds (counted as used).
+            terms["model_gb"] = None
     elif width and height:
         terms.update(width=width, height=height, frames=frames, reference_pixels=reference_pixels(variant),
                      reference_frames=reference_frames(variant), footprint_gb=footprint)

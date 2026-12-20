@@ -374,7 +374,8 @@ def _draft_sizes(project: Any, image: dict[str, Any] | None, video: dict[str, An
 
     w, h = project.defaults.width, project.defaults.height
     grid = video_size_multiple(str((video or {}).get("repo") or ""))
-    return {"still": draft_size(w, h, _min_side(image)), "clip": draft_size(w, h, _min_side(video), grid)}
+    clip_min = _min_side({"minSide": (video or {}).get("draftMinSide")}) or _min_side(video)
+    return {"still": draft_size(w, h, _min_side(image)), "clip": draft_size(w, h, clip_min, grid)}
 
 
 @router.get("/api/storyboard/still-models")

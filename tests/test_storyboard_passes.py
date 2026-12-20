@@ -54,6 +54,20 @@ class ModelTests(StoreCase):
         self.assertEqual(draft_size(1280, 720, 768), (1280, 720))
         self.assertEqual(draft_size(2560, 1440, 768, 64), (1344, 768))
 
+    def test_h3_drafts_at_its_480_line_floor(self):
+        """D0266: MiniMax H3 drafts no smaller than the author's 864 x 480 example (848 x 480 for a 720p film)."""
+        from backend_service.routes.storyboard import _draft_sizes
+        from backend_service.storyboard.quality import _size_rules
+        from backend_service.helpers.video import _find_video_variant
+
+        h3 = _find_video_variant("leejet/MiniMax-H3-GGUF~fl2va-pruned-q4km")
+        self.assertEqual(h3["draftMinSide"], 480)
+        project = self.new(shots=1)
+        project.defaults.width, project.defaults.height = 1280, 720
+        project.defaults.videoModel = "leejet/MiniMax-H3-GGUF~fl2va-pruned-q4km"
+        self.assertEqual(_draft_sizes(project, None, h3)["clip"], (848, 480))
+        self.assertEqual(_size_rules(project)["clip"][0], 480)
+
     def test_a_draft_keeps_the_film_shape_within_the_export_fill_tolerance(self):
         """A draft clip fills the film's frame in the preview and the export (no black bars at the sides)."""
         from backend_service.storyboard.assemble_graphs import FILL_TOLERANCE

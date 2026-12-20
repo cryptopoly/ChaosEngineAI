@@ -95,6 +95,8 @@ MINIMAX_H3_FAMILY: dict[str, Any] = {
             "footprintBasis": "estimated",
             # The author's example: 864x480, 56 frames (17k+5 grid), 24 fps, guidance 1 (CFG-distilled weights).
             "recommendedResolution": "864x480",
+            # D0266: Studio drafts no smaller than the author's 480-line example; below it faces and hands break up.
+            "draftMinSide": 480,
             "defaultDurationSeconds": 2.0,
             "defaultSteps": 20,  # sd.cpp's default; the author's example passes no step count
             "cfgOverride": 1.0,

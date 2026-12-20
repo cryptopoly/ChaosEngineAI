@@ -100,7 +100,9 @@ def _size_rules(project: Project) -> dict[str, tuple[int | None, int]]:
             from backend_service.helpers.video import _find_video_variant
 
             variant = _find_video_variant(project.defaults.videoModel) or {}
-            out["clip"] = (_num(variant.get("minSide")), video_size_multiple(str(variant.get("repo") or "")))
+            # A model's draft floor (D0266) when it has one, else its smallest usable side.
+            clip_min = _num(variant.get("draftMinSide")) or _num(variant.get("minSide"))
+            out["clip"] = (clip_min, video_size_multiple(str(variant.get("repo") or "")))
     except Exception:  # noqa: BLE001 - a catalog problem keeps the plain half size
         pass
     return out

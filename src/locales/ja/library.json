@@ -47,50 +47,17 @@
     "deleteFromDisk": "ディスクから削除"
   },
   "myModels": {
-    "subtitle": "{count} モデル / ディスク上 {size} / {dirs} ディレクトリ",
-    "searchPlaceholder": "名前、パス、フォーマット、量子化、バックエンドで絞り込み...",
     "empty": "モデルが見つかりません。設定でディレクトリを追加してローカルモデルをスキャンしてください。",
     "filter": {
       "all": "すべて",
-      "allFormats": "すべてのフォーマット",
-      "allBackends": "すべてのバックエンド",
-      "allStrategies": "すべての戦略"
-    },
-    "capability": {
-      "title": {
-        "agents": "エージェントワークフロー",
-        "chat": "一般チャット",
-        "coding": "コーディング支援",
-        "multilingual": "多言語サポート",
-        "reasoning": "推論重視",
-        "thinking": "思考 / 熟考的推論",
-        "tool-use": "ツール使用 / 関数呼び出し",
-        "video": "動画理解",
-        "vision": "画像 / 視覚サポート"
-      },
-      "short": {
-        "agents": "エージェント",
-        "chat": "チャット",
-        "coding": "コード",
-        "multilingual": "多言語",
-        "reasoning": "推論",
-        "thinking": "思考",
-        "tool-use": "ツール",
-        "video": "動画",
-        "vision": "視覚"
-      }
+      "allBackends": "すべてのバックエンド"
     },
     "strategy": {
-      "chip": "{label}({count})",
-      "compatTooltip": "{label} と互換性のあるモデルを表示({count})",
-      "dflashEmptyTooltip": "DFlash の投機的デコード用ドラフトは特定のベースモデルにのみ存在します:Qwen/Qwen3(4B、8B)、Qwen/Qwen3-Coder(4B、8B、30B-A3B、Next)、Qwen/Qwen3.5(4B、7B、9B、14B、27B、35B-A3B)、Qwen/Qwen3.6-35B-A3B、meta-llama/Llama-3.1-8B-Instruct、gpt-oss(20B、120B)、moonshotai/Kimi-K2.5。ファインチューン版は通常合致しません。DFlash を有効化するには「モデル」ページからベースモデルをダウンロードしてください。",
-      "memorySaverLabel": "{label} · メモリ節約",
-      "memorySaverTooltip": "KV キャッシュのメモリ節約方式である {label} を使えるモデルを表示: 長いチャットが少ない RAM に収まりますが、生成はネイティブより遅くなります({count})"
+      "dflashEmptyTooltip": "DFlash の投機的デコード用ドラフトは特定のベースモデルにのみ存在します:Qwen/Qwen3(4B、8B)、Qwen/Qwen3-Coder(4B、8B、30B-A3B、Next)、Qwen/Qwen3.5(4B、7B、9B、14B、27B、35B-A3B)、Qwen/Qwen3.6-35B-A3B、meta-llama/Llama-3.1-8B-Instruct、gpt-oss(20B、120B)、moonshotai/Kimi-K2.5。ファインチューン版は通常合致しません。DFlash を有効化するには「モデル」ページからベースモデルをダウンロードしてください。"
     },
     "column": {
       "model": "モデル",
       "format": "フォーマット",
-      "quant": "量子化",
       "backend": "バックエンド",
       "size": "サイズ",
       "ram": "RAM",
@@ -101,12 +68,8 @@
       "gpuMemory": "GPU メモリ"
     },
     "status": {
-      "downloading": "ダウンロード中",
-      "paused": "一時停止",
-      "failed": "失敗",
       "incomplete": "不完全",
-      "incompleteReason": "不完全または破損",
-      "installed": "インストール済み"
+      "incompleteReason": "不完全または破損"
     },
     "badge": {
       "activeDownload": "ダウンロード中",
@@ -117,29 +80,17 @@
       "compressed": "圧縮 KV キャッシュ戦略を使用したおおよその常駐メモリ"
     },
     "download": {
-      "failed": "ダウンロードに失敗しました。",
-      "failedShort": "ダウンロード失敗",
       "paused": "ダウンロードを一時停止しました。",
       "inProgress": "ダウンロード中です。",
       "downloadedDetail": "{size} ダウンロード済み。"
     },
     "action": {
-      "pauseDownload": "ダウンロードを一時停止",
-      "retryDownload": "ダウンロードを再試行",
-      "resumeDownload": "ダウンロードを再開",
-      "cancelDownload": "ダウンロードをキャンセル",
-      "deleteDownload": "ダウンロードを削除",
-      "chatWithModel": "モデルとチャット",
-      "loadForServer": "サーバー用に読み込む",
       "deleteModel": "モデルを削除",
       "unstarModel": "お気に入りから削除",
       "starModel": "お気に入りに追加"
     }
   },
   "onlineModels": {
-    "subtitle": "{count} 個のモデルファミリー / ローカルに {downloaded} 個ダウンロード済み",
-    "searchPlaceholder": "名前、プロバイダー、機能で検索...",
-    "variantCount": "{count, plural, other {# 個のバリアント}}",
     "filter": {
       "all": "すべて",
       "allFormats": "すべてのフォーマット",
@@ -169,24 +120,6 @@
         "vision": "視覚"
       }
     },
-    "section": {
-      "curatedAria": "キュレーションされたモデルファミリー"
-    },
-    "status": {
-      "countInstalled": "{count} 個インストール済み",
-      "notInstalled": "未インストール"
-    },
-    "column": {
-      "variant": "バリアント",
-      "format": "フォーマット",
-      "backend": "バックエンド",
-      "params": "パラメータ",
-      "size": "サイズ",
-      "ram": "RAM",
-      "compressed": "圧縮後",
-      "context": "コンテキスト",
-      "status": "ステータス"
-    },
     "memory": {
       "comfortable": "空きの {available} GB に余裕を持って収まります",
       "tight": "空きの {available} GB に収まりますが余裕がありません — 読み込み前に他のアプリを閉じてください",
@@ -206,14 +139,6 @@
     "hub": {
       "visionTag": "視覚"
     },
-    "searchError": {
-      "fallback": "直近で成功したディスカバー結果を表示しています。"
-    },
-    "empty": {
-      "capFilter": "「{cap}」フィルターに一致するモデルはありません。",
-      "search": "「{query}」に一致するモデルはありません。別の検索語を試してください。",
-      "prompt": "モデルを検索するために入力してください。"
-    },
     "accelFilter": {
       "memorySaverLabel": "{label} · メモリ節約",
       "memorySaverTooltip": "KV キャッシュのメモリ節約方式である {label} を使えるモデルを表示: 長いチャットが少ない RAM に収まりますが、生成はネイティブより遅くなります({count})",
@@ -221,54 +146,10 @@
     }
   },
   "imageModels": {
-    "subtitle": {
-      "withLocal": "ローカルデータあり {total, plural, other {# 個のモデル中}} {rows} 個",
-      "none": "ローカルにはまだ画像モデルが検出されていません"
-    },
-    "empty": {
-      "noModels": "画像ディスカバーから画像モデルをダウンロードして開始してください。",
-      "noMatches": "現在のフィルターに一致するインストール済み画像モデルはありません。"
-    },
-    "action": {
-      "browseCatalog": "カタログを閲覧",
-      "clearFilters": "フィルターをクリア",
-      "generate": "生成",
-      "pauseDownload": "ダウンロードを一時停止",
-      "retryDownload": "ダウンロードを再試行",
-      "resumeDownload": "ダウンロードを再開",
-      "downloadModel": "モデルをダウンロード",
-      "cancelDownload": "ダウンロードをキャンセル",
-      "deleteModel": "モデルを削除",
-      "openModelCard": "モデルカードを開く"
-    },
-    "filter": {
-      "searchLabel": "検索",
-      "searchPlaceholder": "モデル、プロバイダー、リポジトリ、タスク、タグで絞り込み...",
-      "taskLabel": "タスク",
-      "statusLabel": "ステータス",
-      "sortByLabel": "並べ替え",
-      "task": {
-        "all": "すべてのタスク",
-        "txt2img": "テキストから画像",
-        "img2img": "画像から画像",
-        "inpaint": "インペイント"
-      },
-      "status": {
-        "all": "すべてのステータス",
-        "installed": "インストール済み",
-        "incomplete": "不完全",
-        "downloading": "ダウンロード中",
-        "paused": "一時停止",
-        "failed": "失敗"
-      }
-    },
     "sort": {
       "name": "名前",
       "provider": "プロバイダー",
       "tasks": "タスク",
-      "newestReleased": "リリースが新しい順",
-      "largestSize": "サイズが大きい順",
-      "highestRamVram": "RAM/VRAM が大きい順",
       "status": "ステータス",
       "direction": {
         "ascending": "昇順",
@@ -286,90 +167,19 @@
       "newestFirst": "リリースが新しい順",
       "oldestFirst": "リリースが古い順"
     },
-    "summary": {
-      "results": "{count, plural, other {# 個のモデル}} · {sortLabel}",
-      "searchChip": "検索:{query}",
-      "taskChip": "タスク:{value}",
-      "statusChip": "ステータス:{value}"
-    },
-    "column": {
-      "model": "モデル",
-      "provider": "プロバイダー",
-      "tasks": "タスク",
-      "size": "サイズ",
-      "ramVram": "RAM/VRAM",
-      "released": "リリース",
-      "status": "ステータス"
-    },
-    "status": {
-      "installed": "インストール済み",
-      "downloading": "ダウンロード中",
-      "paused": "一時停止",
-      "failed": "失敗",
-      "downloadFailed": "ダウンロード失敗",
-      "incomplete": "不完全"
-    },
-    "memory": {
-      "pending": "保留中",
-      "pendingTitle": "モデルの重みサイズが判明するまで RAM/VRAM 推定は保留中です。"
-    },
-    "releaseUnknown": "不明",
     "sharedRepoTitle": "{repo} の他の {count} 個のバリアントと同じダウンロードを使用しています。この行を削除すると、それらのファイルも削除されます。",
     "sharedRepo": "保存領域を共有 · +{count}"
   },
   "videoModels": {
-    "subtitle": {
-      "withLocal": "ローカルデータあり {total, plural, other {# 個のモデル中}} {rows} 個",
-      "none": "ローカルにはまだ動画モデルが検出されていません"
-    },
-    "empty": {
-      "noModels": "動画ディスカバーから動画モデルをダウンロードして開始してください。",
-      "noMatches": "現在のフィルターに一致するインストール済み動画モデルはありません。"
-    },
     "action": {
-      "browseCatalog": "カタログを閲覧",
-      "clearFilters": "フィルターをクリア",
-      "generate": "生成",
-      "pauseDownload": "ダウンロードを一時停止",
-      "retryDownload": "ダウンロードを再試行",
-      "resumeDownload": "ダウンロードを再開",
-      "downloadModel": "モデルをダウンロード",
-      "cancelDownload": "ダウンロードをキャンセル",
-      "deleteModel": "モデルを削除",
-      "openModelCard": "モデルカードを開く",
       "deleteSharedGguf": "共有 GGUF のダウンロードを削除",
       "deleteSharedTextEncoder": "共有テキストエンコーダのダウンロードを削除",
       "deleteSharedComponent": "共有コンポーネントのダウンロードを削除"
-    },
-    "filter": {
-      "searchLabel": "検索",
-      "searchPlaceholder": "モデル、プロバイダー、リポジトリ、タスク、タグで絞り込み...",
-      "taskLabel": "タスク",
-      "statusLabel": "ステータス",
-      "sortByLabel": "並べ替え",
-      "task": {
-        "all": "すべてのタスク",
-        "txt2video": "テキストから動画",
-        "img2video": "画像から動画",
-        "video2video": "動画から動画"
-      },
-      "status": {
-        "all": "すべてのステータス",
-        "loaded": "メモリ内",
-        "installed": "インストール済み",
-        "incomplete": "不完全",
-        "downloading": "ダウンロード中",
-        "paused": "一時停止",
-        "failed": "失敗"
-      }
     },
     "sort": {
       "name": "名前",
       "provider": "プロバイダー",
       "tasks": "タスク",
-      "newestReleased": "リリースが新しい順",
-      "largestSize": "サイズが大きい順",
-      "highestRamVram": "RAM/VRAM が大きい順",
       "status": "ステータス",
       "direction": {
         "ascending": "昇順",
@@ -387,35 +197,6 @@
       "newestFirst": "リリースが新しい順",
       "oldestFirst": "リリースが古い順"
     },
-    "summary": {
-      "results": "{count, plural, other {# 個のモデル}} · {sortLabel}",
-      "searchChip": "検索:{query}",
-      "taskChip": "タスク:{value}",
-      "statusChip": "ステータス:{value}"
-    },
-    "column": {
-      "model": "モデル",
-      "provider": "プロバイダー",
-      "tasks": "タスク",
-      "size": "サイズ",
-      "ramVram": "RAM/VRAM",
-      "released": "リリース",
-      "status": "ステータス"
-    },
-    "status": {
-      "loaded": "メモリ内に読み込み済み",
-      "installed": "インストール済み",
-      "downloading": "ダウンロード中",
-      "paused": "一時停止",
-      "failed": "失敗",
-      "downloadFailed": "ダウンロード失敗",
-      "incomplete": "不完全"
-    },
-    "memory": {
-      "pending": "保留中",
-      "pendingTitle": "モデルの重みサイズが判明するまで RAM/VRAM 推定は保留中です。"
-    },
-    "releaseUnknown": "不明",
     "sharedRepo": "保存領域を共有 · +{count}",
     "sharedRepoTitle": "{repo} の他の {count} 個のバリアントと同じダウンロードを使用しています。この行を削除すると、それらのファイルも削除されます。"
   },
@@ -431,36 +212,20 @@
       "pending": "保留中",
       "pendingTitle": "モデルの重みサイズが判明するまで RAM/VRAM 推定は保留中です。"
     },
-    "subtitle": "{total} 個のモデルのうち {filtered} 個 / Hugging Face のライブメタデータ",
     "hero": {
-      "heading": "ローカル生成用の画像モデルを閲覧してダウンロード。",
-      "body": "任意のモデルをダウンロードして画像スタジオで使用できます。ランタイムステータスはスタジオタブにあります。",
-      "installedModels": "インストール済みモデル",
       "openStudio": "スタジオを開く"
     },
     "filter": {
       "search": "検索",
       "searchPlaceholder": "FLUX、SDXL、プロバイダー、タスク、タグ、ライセンスを検索...",
       "task": "タスク",
-      "access": "アクセス",
-      "status": "ステータス",
-      "sortBy": "並べ替え",
-      "clear": "フィルターをクリア"
+      "access": "アクセス"
     },
     "task": {
       "all": "すべてのタスク",
       "txt2img": "テキストから画像",
       "img2img": "画像から画像",
       "inpaint": "インペイント"
-    },
-    "status": {
-      "any": "すべてのステータス",
-      "installed": "インストール済み",
-      "notInstalled": "未インストール",
-      "downloading": "ダウンロード中",
-      "paused": "一時停止",
-      "failed": "失敗",
-      "incomplete": "不完全"
     },
     "sort": {
       "name": "名前",
@@ -472,16 +237,6 @@
       "likes": "いいねが多い順",
       "downloads": "ダウンロードが多い順",
       "status": "ステータス"
-    },
-    "summary": {
-      "count": "{count, plural, other {# 個のモデル}} · {sortLabel}",
-      "searchBadge": "検索:{query}",
-      "taskBadge": "タスク:{task}",
-      "accessBadge": "アクセス:{access}",
-      "statusBadge": "ステータス:{status}"
-    },
-    "empty": {
-      "body": "フィルターまたは検索語の範囲を広げてみてください。"
     },
     "column": {
       "model": "モデル",
@@ -495,17 +250,9 @@
     "unknown": "不明",
     "action": {
       "generate": "生成",
-      "pauseDownload": "ダウンロードを一時停止",
-      "cancelDownload": "ダウンロードをキャンセル",
-      "resumeDownload": "ダウンロードを再開",
-      "deleteDownload": "ダウンロードを削除",
-      "retryDownload": "ダウンロードを再試行",
-      "downloadModel": "モデルをダウンロード",
-      "deleteModel": "モデルを削除",
       "openHuggingFace": "Hugging Face で開く",
       "huggingFace": "Hugging Face",
-      "settings": "設定",
-      "trackedOnly": "追跡のみ — まだ起動できません"
+      "settings": "設定"
     },
     "trackedOnly": {
       "tooltip": "上流を監視中 — このファミリーのスタジオでの実行にはまだ対応していません。カタログへの掲載は情報提供のためで、ダウンロードしてもスタジオでは使えません。",
@@ -522,32 +269,18 @@
       "pendingTitle": "モデルの重みサイズが判明するまで RAM/VRAM 推定は保留中です。"
     },
     "action": {
-      "cancelDownload": "ダウンロードをキャンセル",
-      "deleteModel": "モデルを削除",
-      "deleteDownload": "ダウンロードを削除",
       "generate": "生成",
       "installing": "インストール中",
       "install": "インストール",
-      "pauseDownload": "ダウンロードを一時停止",
-      "resumeDownload": "ダウンロードを再開",
-      "retryDownload": "ダウンロードを再試行",
-      "downloadModel": "モデルをダウンロード",
       "openModelCard": "モデルカードを開く"
     },
-    "subtitle": "{total} 個の動画モデルのうち {filtered} 個 / Hugging Face のライブメタデータ",
     "hero": {
-      "heading": "ローカル生成用の動画モデルを閲覧してダウンロード。",
-      "body": "任意のモデルをダウンロードして動画スタジオで使用できます。ランタイムステータスはスタジオタブにあります。",
-      "installedModels": "インストール済みモデル",
       "openStudio": "スタジオを開く"
     },
     "filter": {
       "search": "検索",
       "searchPlaceholder": "LTX、Wan、Mochi、プロバイダー、タグを検索...",
-      "task": "タスク",
-      "status": "ステータス",
-      "sortBy": "並べ替え",
-      "clear": "フィルターをクリア"
+      "task": "タスク"
     },
     "task": {
       "all": "すべてのタスク",
@@ -556,13 +289,6 @@
       "video2video": "動画から動画"
     },
     "status": {
-      "any": "すべてのステータス",
-      "installed": "インストール済み",
-      "notInstalled": "未インストール",
-      "downloading": "ダウンロード中",
-      "paused": "一時停止",
-      "failed": "失敗",
-      "incomplete": "不完全",
       "installing": "インストール中"
     },
     "sort": {
@@ -575,15 +301,6 @@
       "likes": "いいねが多い順",
       "downloads": "ダウンロードが多い順",
       "status": "ステータス"
-    },
-    "summary": {
-      "count": "{count, plural, other {# 個のモデル}} · {sortLabel}",
-      "searchBadge": "検索:{query}",
-      "taskBadge": "タスク:{task}",
-      "statusBadge": "ステータス:{status}"
-    },
-    "empty": {
-      "body": "フィルターまたは検索語の範囲を広げてみてください。"
     },
     "column": {
       "model": "モデル",

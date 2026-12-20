@@ -121,11 +121,6 @@
     "stepOfTotal": "第 {current} 步 / 共 {total} 步",
     "estimatedRemaining": "预计剩余约 {seconds} 秒"
   },
-  "advanced": {
-    "title": "高级",
-    "show": "显示高级设置",
-    "hide": "隐藏高级设置"
-  },
   "runtimeBanner": {
     "loadingModel": "正在将模型加载到内存中...",
     "cudaTorchInstalled": "CUDA torch 已安装。",
@@ -167,9 +162,6 @@
     },
     "actions": {
       "gallery": "图库"
-    },
-    "hero": {
-      "placeholder": "选择一个图像模型"
     },
     "badges": {
       "installed": "已安装",
@@ -259,20 +251,6 @@
     "recent": {
       "openGallery": "打开图库",
       "emptyHint": "这里还没有内容。写好提示词并点击“生成图像”;每张图像都会保存到图库。"
-    },
-    "aspectRatios": {
-      "square": {
-        "label": "正方形"
-      },
-      "portrait": {
-        "label": "竖向"
-      },
-      "landscape": {
-        "label": "横向"
-      },
-      "wide": {
-        "label": "宽屏"
-      }
     },
     "quality": {
       "fast": {
@@ -387,7 +365,6 @@
     "memory": {
       "defaultFallback": "~{value}(默认 — 重启后端以进行真实检测)"
     },
-    "subtitle": "选择一个视频模型以开始",
     "actions": {
       "downloadModel": "下载模型",
       "loadIntoMemory": "加载到内存",
@@ -1496,7 +1473,6 @@
     "referenceHintMany": "最多 {max} 张图像。模型会根据你的提示词编辑或重绘它们，以保持主体或风格。",
     "strength": "强度",
     "startLabel": "起始图像",
-    "startHint": "视频片段从这张图像开始。",
     "endLabel": "结束图像（可选）",
     "endHint": "视频片段在这张图像上结束。单独使用时，提示词会朝这张图像演变。"
   },
@@ -1676,8 +1652,6 @@
       "copyFailed": "无法在您的文件夹中保存副本:{reason}"
     },
     "options": {
-      "reference": "参考音频",
-      "referenceRights": "你需对自己提供的音频的权利负责。",
       "auto": "自动",
       "bpm": "BPM",
       "key": "调",
@@ -2928,8 +2902,7 @@
       "pack": {
         "failedTitle": "无法安装音效组件包。",
         "title": "安装音效组件包",
-        "body": "音效在自己专用的小型组件包中运行。约 {size} GB，只需安装一次。",
-        "install": "安装音效组件包"
+        "body": "音效在自己专用的小型组件包中运行。约 {size} GB，只需安装一次。"
       }
     },
     "aceMusic": {

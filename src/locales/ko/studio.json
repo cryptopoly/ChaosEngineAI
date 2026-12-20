@@ -121,11 +121,6 @@
     "stepOfTotal": "{total}단계 중 {current}단계",
     "estimatedRemaining": "약 {seconds}초 남음"
   },
-  "advanced": {
-    "title": "고급",
-    "show": "고급 설정 표시",
-    "hide": "고급 설정 숨기기"
-  },
   "runtimeBanner": {
     "loadingModel": "모델을 메모리에 로드 중...",
     "cudaTorchInstalled": "CUDA torch가 설치되었습니다.",
@@ -167,9 +162,6 @@
     },
     "actions": {
       "gallery": "갤러리"
-    },
-    "hero": {
-      "placeholder": "이미지 모델을 선택하세요"
     },
     "badges": {
       "installed": "설치됨",
@@ -259,20 +251,6 @@
     "recent": {
       "openGallery": "갤러리 열기",
       "emptyHint": "아직 아무것도 없습니다. 프롬프트를 작성하고 이미지 생성을 누르세요. 모든 이미지는 갤러리에 저장됩니다."
-    },
-    "aspectRatios": {
-      "square": {
-        "label": "정사각형"
-      },
-      "portrait": {
-        "label": "세로"
-      },
-      "landscape": {
-        "label": "가로"
-      },
-      "wide": {
-        "label": "와이드"
-      }
     },
     "quality": {
       "fast": {
@@ -387,7 +365,6 @@
     "memory": {
       "defaultFallback": "~{value} (기본값 — 실제 감지를 위해 백엔드 재시작)"
     },
-    "subtitle": "시작하려면 비디오 모델을 선택하세요",
     "actions": {
       "downloadModel": "모델 다운로드",
       "loadIntoMemory": "메모리에 로드",
@@ -1496,7 +1473,6 @@
     "referenceHintMany": "최대 {max}장. 모델이 프롬프트에 따라 이미지를 편집하거나 다시 그려서 피사체나 스타일을 유지합니다.",
     "strength": "강도",
     "startLabel": "시작 이미지",
-    "startHint": "클립이 이 이미지에서 시작됩니다.",
     "endLabel": "끝 이미지(선택)",
     "endHint": "클립이 이 이미지에서 끝납니다. 이것만 사용하면 프롬프트가 이 이미지를 향해 움직입니다."
   },
@@ -1676,8 +1652,6 @@
       "copyFailed": "폴더에 사본을 저장하지 못했습니다: {reason}"
     },
     "options": {
-      "reference": "참조 오디오",
-      "referenceRights": "제공하는 오디오의 권리에 대한 책임은 사용자에게 있습니다.",
       "auto": "자동",
       "bpm": "BPM",
       "key": "조성",
@@ -2928,8 +2902,7 @@
       "pack": {
         "failedTitle": "사운드 팩을 설치할 수 없었습니다.",
         "title": "사운드 팩 설치",
-        "body": "효과음은 전용 작은 팩에서 실행됩니다. 약 {size} GB이며 한 번만 설치합니다.",
-        "install": "사운드 팩 설치"
+        "body": "효과음은 전용 작은 팩에서 실행됩니다. 약 {size} GB이며 한 번만 설치합니다."
       }
     },
     "aceMusic": {

@@ -48,16 +48,12 @@
     "enabledTooltip": "工具已启用(网页搜索、代码、计算器、文件读取)"
   },
   "newSession": "新建会话",
-  "newSessionTitle": "未命名对话",
   "deleteSession": "删除会话",
-  "deleteSessionConfirm": "删除此对话?此操作无法撤销。",
   "renameSession": "重命名会话",
-  "exportSession": "导出会话",
   "promptPlaceholder": "发送消息…",
   "promptPlaceholderImage": "描述图像,或拖入一张以讨论…",
   "stopGeneration": "停止生成",
   "regenerateResponse": "重新生成回复",
-  "branchHere": "从此处分支",
   "copyMessage": "复制消息",
   "copyAsMarkdown": "复制为 Markdown",
   "tokensUsed": "{count, plural, other {# 个标记}}",
@@ -75,16 +71,8 @@
   },
   "attachments": {
     "image": "附加图像",
-    "document": "附加文档",
-    "code": "附加代码",
-    "removeAttachment": "移除附件",
     "imageTooLarge": "图像必须小于 10MB",
     "unsupported": "{name} 不是此对话能读取的文件"
-  },
-  "modelPicker": {
-    "label": "模型",
-    "noneSelected": "未加载模型",
-    "loadModel": "加载模型"
   },
   "header": {
     "expandChatList": "展开对话列表",

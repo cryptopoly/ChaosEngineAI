@@ -188,15 +188,6 @@
     "noSessions": "セッションがありません",
     "noLogs": "ログがありません"
   },
-  "units": {
-    "tokensPerSec": "{value} tok/s",
-    "bytesGB": "{value} GB",
-    "bytesMB": "{value} MB",
-    "bytesKB": "{value} KB",
-    "seconds": "{value, plural, other {# 秒}}",
-    "minutes": "{value, plural, other {# 分}}",
-    "hours": "{value, plural, other {# 時間}}"
-  },
   "localeBanner": {
     "ariaLabel": "言語設定",
     "inUse": "アプリはシステムの言語である {endonym} で表示されています。",
@@ -1264,47 +1255,17 @@
   },
   "imageDiscover": {
     "sortLabel": {
-      "name": "名前",
-      "provider": "プロバイダ",
-      "tasks": "タスク",
-      "size": "サイズが大きい順",
-      "ram": "RAM/VRAM が多い順",
       "likes": "いいねが多い順",
-      "downloads": "ダウンロード数が多い順",
-      "status": "ステータス",
-      "release": "リリースが新しい順"
-    },
-    "status": {
-      "installed": "インストール済み",
-      "downloading": "ダウンロード中",
-      "paused": "一時停止",
-      "failed": "失敗",
-      "failedDetail": "ダウンロードに失敗しました",
-      "incomplete": "未完了",
-      "notInstalled": "未インストール"
+      "downloads": "ダウンロード数が多い順"
     }
   },
   "videoDiscover": {
     "sortLabel": {
-      "name": "名前",
-      "provider": "プロバイダ",
-      "tasks": "タスク",
-      "size": "サイズが大きい順",
-      "ram": "RAM/VRAM が多い順",
       "likes": "いいねが多い順",
-      "downloads": "ダウンロード数が多い順",
-      "status": "ステータス",
-      "release": "リリースが新しい順"
+      "downloads": "ダウンロード数が多い順"
     },
     "status": {
-      "installed": "インストール済み",
-      "installing": "インストール中",
-      "downloading": "ダウンロード中",
-      "paused": "一時停止",
-      "failed": "失敗",
-      "failedDetail": "ダウンロードに失敗しました",
-      "incomplete": "未完了",
-      "notInstalled": "未インストール"
+      "installing": "インストール中"
     }
   },
   "videoStudio": {
@@ -1467,37 +1428,6 @@
     "sharedDir": "共有モデルフォルダー",
     "sharedHint": "「共有フォルダーにリンク」で使用します。GGUF をコピーせずに、ここの <publisher>/<model>/ にリンクします。モデルと同じドライブに置いてください。",
     "saveSharedDir": "フォルダーを保存"
-  },
-  "videoPlaceholderTab": {
-    "engines": {
-      "ltxVideo": "高速で軽量 — 一般消費者向けハードウェアを想定した設計です。最初に試すのにおすすめ。",
-      "wan22": "テキストから動画への生成品質が高いモデル。24GB 以上の VRAM、またはユニファイドメモリ搭載の Apple Silicon で動作します。",
-      "hunyuanVideo": "高い忠実度で、より長いクリップを生成。40GB クラス以上のハードウェアが必要です。",
-      "mochi1": "オープンウェイトで、動きの品質も高水準。Apache 2.0 ライセンス。"
-    },
-    "models": {
-      "title": "インストール済みの動画モデル",
-      "subtitle": "このマシン上のモデル",
-      "body": "ローカルにはまだ動画モデルが検出されていません。動画エンジンが提供されると、ダウンロードした重みが、量子化、ディスク上のサイズ、実行ターゲットとともにここに表示されます。"
-    },
-    "discover": {
-      "title": "動画モデルをディスカバー",
-      "subtitle": "動画生成モデルを検索してダウンロード",
-      "body": "以下のカタログは、最初にサポートする予定のエンジンのプレビューです。動画ランタイムが組み込まれると、ダウンロードボタンが有効になります。"
-    },
-    "studio": {
-      "title": "動画スタジオ",
-      "subtitle": "プロンプトを入力し、生成し、改善を重ねる",
-      "body": "スタジオには、プロンプトエディター、アスペクト比と長さの設定、シード固定、フレームごとのプレビューが用意される予定です。もう少しお待ちください — まだエンジンは読み込まれていません。"
-    },
-    "gallery": {
-      "title": "動画ギャラリー",
-      "subtitle": "保存した出力とフィルター",
-      "body": "完成したレンダリングはここに保存され、モデル・長さ・解像度で絞り込めます。ドラッグによる並べ替えとお気に入りは、今後の予定に入っています。"
-    },
-    "comingSoon": "近日公開",
-    "roadmap": "ローカルでの動画生成は ChaosEngineAI のロードマップに入っています。このタブはプレースホルダーで、ルーティングと UX の骨組みを先にリリースするためのものです — 推論エンジンは後からその裏側に組み込まれます。",
-    "planned": "予定"
   },
   "acceleratorCard": {
     "platform": {

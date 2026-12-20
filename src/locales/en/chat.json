@@ -48,16 +48,12 @@
     "enabledTooltip": "Tools enabled (web search, code, calculator, file reader)"
   },
   "newSession": "New session",
-  "newSessionTitle": "Untitled chat",
   "deleteSession": "Delete session",
-  "deleteSessionConfirm": "Delete this chat? This cannot be undone.",
   "renameSession": "Rename session",
-  "exportSession": "Export session",
   "promptPlaceholder": "Send a message…",
   "promptPlaceholderImage": "Describe an image, or drop one in to discuss…",
   "stopGeneration": "Stop generation",
   "regenerateResponse": "Regenerate response",
-  "branchHere": "Branch from this turn",
   "copyMessage": "Copy message",
   "copyAsMarkdown": "Copy as Markdown",
   "tokensUsed": "{count, plural, one {# token} other {# tokens}}",
@@ -75,16 +71,8 @@
   },
   "attachments": {
     "image": "Attach image",
-    "document": "Attach document",
-    "code": "Attach code",
-    "removeAttachment": "Remove attachment",
     "imageTooLarge": "Image must be under 10MB",
     "unsupported": "{name} is not a file this chat can read"
-  },
-  "modelPicker": {
-    "label": "Model",
-    "noneSelected": "No model loaded",
-    "loadModel": "Load model"
   },
   "header": {
     "expandChatList": "Expand chat list",

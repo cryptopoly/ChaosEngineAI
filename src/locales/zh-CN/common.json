@@ -188,15 +188,6 @@
     "noSessions": "暂无会话",
     "noLogs": "暂无日志"
   },
-  "units": {
-    "tokensPerSec": "{value} tok/s",
-    "bytesGB": "{value} GB",
-    "bytesMB": "{value} MB",
-    "bytesKB": "{value} KB",
-    "seconds": "{value, plural, other {# 秒}}",
-    "minutes": "{value, plural, other {# 分钟}}",
-    "hours": "{value, plural, other {# 小时}}"
-  },
   "localeBanner": {
     "ariaLabel": "语言偏好",
     "inUse": "应用当前使用 {endonym}（您的系统语言）。",
@@ -1264,47 +1255,17 @@
   },
   "imageDiscover": {
     "sortLabel": {
-      "name": "名称",
-      "provider": "提供商",
-      "tasks": "任务",
-      "size": "最大大小优先",
-      "ram": "最高 RAM/VRAM 优先",
       "likes": "最受欢迎优先",
-      "downloads": "下载量最多优先",
-      "status": "状态",
-      "release": "最新发布优先"
-    },
-    "status": {
-      "installed": "已安装",
-      "downloading": "下载中",
-      "paused": "已暂停",
-      "failed": "失败",
-      "failedDetail": "下载失败",
-      "incomplete": "不完整",
-      "notInstalled": "未安装"
+      "downloads": "下载量最多优先"
     }
   },
   "videoDiscover": {
     "sortLabel": {
-      "name": "名称",
-      "provider": "提供商",
-      "tasks": "任务",
-      "size": "最大大小优先",
-      "ram": "最高 RAM/VRAM 优先",
       "likes": "最受欢迎优先",
-      "downloads": "下载量最多优先",
-      "status": "状态",
-      "release": "最新发布优先"
+      "downloads": "下载量最多优先"
     },
     "status": {
-      "installed": "已安装",
-      "installing": "安装中",
-      "downloading": "下载中",
-      "paused": "已暂停",
-      "failed": "失败",
-      "failedDetail": "下载失败",
-      "incomplete": "不完整",
-      "notInstalled": "未安装"
+      "installing": "安装中"
     }
   },
   "videoStudio": {
@@ -1467,37 +1428,6 @@
     "sharedDir": "共享模型文件夹",
     "sharedHint": "供“链接到共享文件夹”使用，它会把 GGUF 链接到此处的 <publisher>/<model>/ 中，而不复制文件。请将其放在与你的模型相同的磁盘上。",
     "saveSharedDir": "保存文件夹"
-  },
-  "videoPlaceholderTab": {
-    "engines": {
-      "ltxVideo": "快速、轻量 — 专为消费级硬件设计。适合作为首选尝试。",
-      "wan22": "出色的文生视频质量。可在 24GB 以上显存或配备统一内存的 Apple Silicon 上运行。",
-      "hunyuanVideo": "高保真，可生成更长的片段。需要 40GB 以上级别的硬件。",
-      "mochi1": "开放权重，动作质量有竞争力。采用 Apache 2.0 许可证。"
-    },
-    "models": {
-      "title": "已安装的视频模型",
-      "subtitle": "此机器上的模型",
-      "body": "本地尚未检测到视频模型。视频引擎发布后，下载的权重会连同其量化方式、磁盘占用大小和运行目标一起显示在这里。"
-    },
-    "discover": {
-      "title": "发现视频模型",
-      "subtitle": "浏览并下载视频生成模型",
-      "body": "下方目录预览了我们计划首批支持的引擎。视频运行时接入后，下载按钮将变为可用。"
-    },
-    "studio": {
-      "title": "视频工作室",
-      "subtitle": "输入提示词、生成、反复迭代",
-      "body": "工作室将提供提示词编辑器、纵横比和时长控制、种子固定以及逐帧预览。请稍候 — 目前尚未加载任何引擎。"
-    },
-    "gallery": {
-      "title": "视频图库",
-      "subtitle": "已保存的输出和筛选",
-      "body": "完成的渲染结果会保存在这里，并可按模型、时长和分辨率筛选。拖动排序和收藏功能已列入路线图。"
-    },
-    "comingSoon": "即将推出",
-    "roadmap": "本地视频生成已列入 ChaosEngineAI 的路线图。此标签页是占位页，以便我们提前发布路由和 UX 外壳 — 推理引擎将在稍后接入。",
-    "planned": "计划中"
   },
   "acceleratorCard": {
     "platform": {

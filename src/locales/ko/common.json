@@ -188,15 +188,6 @@
     "noSessions": "세션 없음",
     "noLogs": "사용 가능한 로그 없음"
   },
-  "units": {
-    "tokensPerSec": "{value} tok/s",
-    "bytesGB": "{value} GB",
-    "bytesMB": "{value} MB",
-    "bytesKB": "{value} KB",
-    "seconds": "{value, plural, other {# 초}}",
-    "minutes": "{value, plural, other {# 분}}",
-    "hours": "{value, plural, other {# 시간}}"
-  },
   "localeBanner": {
     "ariaLabel": "언어 설정",
     "inUse": "앱이 시스템 언어인 {endonym}로 표시됩니다.",
@@ -1264,47 +1255,17 @@
   },
   "imageDiscover": {
     "sortLabel": {
-      "name": "이름",
-      "provider": "제공자",
-      "tasks": "작업",
-      "size": "큰 크기 순",
-      "ram": "높은 RAM/VRAM 순",
       "likes": "좋아요 많은 순",
-      "downloads": "다운로드 많은 순",
-      "status": "상태",
-      "release": "최신 출시 순"
-    },
-    "status": {
-      "installed": "설치됨",
-      "downloading": "다운로드 중",
-      "paused": "일시 중지됨",
-      "failed": "실패",
-      "failedDetail": "다운로드 실패",
-      "incomplete": "불완전",
-      "notInstalled": "설치되지 않음"
+      "downloads": "다운로드 많은 순"
     }
   },
   "videoDiscover": {
     "sortLabel": {
-      "name": "이름",
-      "provider": "제공자",
-      "tasks": "작업",
-      "size": "큰 크기 순",
-      "ram": "높은 RAM/VRAM 순",
       "likes": "좋아요 많은 순",
-      "downloads": "다운로드 많은 순",
-      "status": "상태",
-      "release": "최신 출시 순"
+      "downloads": "다운로드 많은 순"
     },
     "status": {
-      "installed": "설치됨",
-      "installing": "설치 중",
-      "downloading": "다운로드 중",
-      "paused": "일시 중지됨",
-      "failed": "실패",
-      "failedDetail": "다운로드 실패",
-      "incomplete": "불완전",
-      "notInstalled": "설치되지 않음"
+      "installing": "설치 중"
     }
   },
   "videoStudio": {
@@ -1467,37 +1428,6 @@
     "sharedDir": "공유 모델 폴더",
     "sharedHint": "공유 폴더에 링크에서 사용하며, GGUF를 복사하지 않고 이곳의 <publisher>/<model>/에 링크합니다. 모델과 같은 드라이브에 두세요.",
     "saveSharedDir": "폴더 저장"
-  },
-  "videoPlaceholderTab": {
-    "engines": {
-      "ltxVideo": "빠르고 가벼우며 일반 소비자용 하드웨어를 위해 설계되었습니다. 처음 시도하기에 좋습니다.",
-      "wan22": "텍스트-투-비디오 품질이 뛰어납니다. VRAM 24GB 이상 또는 통합 메모리를 갖춘 Apple Silicon에서 실행됩니다.",
-      "hunyuanVideo": "높은 충실도와 더 긴 클립을 지원합니다. 40GB 이상급 하드웨어가 필요합니다.",
-      "mochi1": "오픈 웨이트이며 경쟁력 있는 모션 품질을 제공합니다. Apache 2.0 라이선스."
-    },
-    "models": {
-      "title": "설치된 비디오 모델",
-      "subtitle": "이 컴퓨터의 모델",
-      "body": "아직 로컬에서 감지된 비디오 모델이 없습니다. 비디오 엔진이 출시되면 다운로드한 가중치가 양자화 방식, 디스크 크기, 실행 대상과 함께 여기에 표시됩니다."
-    },
-    "discover": {
-      "title": "비디오 모델 둘러보기",
-      "subtitle": "비디오 생성기를 둘러보고 다운로드합니다",
-      "body": "아래 카탈로그는 우선 지원할 예정인 엔진을 미리 보여 줍니다. 비디오 런타임이 연결되면 다운로드 버튼이 활성화됩니다."
-    },
-    "studio": {
-      "title": "비디오 스튜디오",
-      "subtitle": "프롬프트 입력, 생성, 반복",
-      "body": "스튜디오에는 프롬프트 편집기, 화면 비율과 길이 조절, 시드 고정, 프레임별 미리보기가 제공될 예정입니다. 조금만 기다려 주세요. 아직 엔진이 로드되지 않았습니다."
-    },
-    "gallery": {
-      "title": "비디오 갤러리",
-      "subtitle": "저장된 결과물과 필터",
-      "body": "완성된 렌더링은 모델, 길이, 해상도별 필터와 함께 여기에 표시됩니다. 끌어서 순서 바꾸기와 즐겨찾기는 로드맵에 있습니다."
-    },
-    "comingSoon": "출시 예정",
-    "roadmap": "로컬 비디오 생성은 ChaosEngineAI 로드맵에 있습니다. 이 탭은 라우팅과 UX 틀을 먼저 선보이기 위한 임시 화면이며, 추론 엔진은 이후에 연결됩니다.",
-    "planned": "예정"
   },
   "acceleratorCard": {
     "platform": {

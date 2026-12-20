@@ -47,50 +47,17 @@
     "deleteFromDisk": "從磁碟刪除"
   },
   "myModels": {
-    "subtitle": "{count} 個模型 / 磁碟用量 {size} / {dirs} 個目錄",
-    "searchPlaceholder": "依名稱、路徑、格式、量化或後端篩選...",
     "empty": "找不到模型。請在 偏好設定 中新增目錄以掃描本地模型。",
     "filter": {
       "all": "全部",
-      "allFormats": "所有格式",
-      "allBackends": "所有後端",
-      "allStrategies": "所有策略"
-    },
-    "capability": {
-      "title": {
-        "agents": "代理工作流",
-        "chat": "一般對話",
-        "coding": "程式碼支援",
-        "multilingual": "多語言支援",
-        "reasoning": "推理導向",
-        "thinking": "思考 / 慎思推理",
-        "tool-use": "工具使用 / 函式呼叫",
-        "video": "影片理解",
-        "vision": "影像 / 視覺支援"
-      },
-      "short": {
-        "agents": "代理",
-        "chat": "對話",
-        "coding": "程式碼",
-        "multilingual": "多語",
-        "reasoning": "推理",
-        "thinking": "思考",
-        "tool-use": "工具",
-        "video": "影片",
-        "vision": "視覺"
-      }
+      "allBackends": "所有後端"
     },
     "strategy": {
-      "chip": "{label} ({count})",
-      "compatTooltip": "顯示相容於 {label} 的模型 ({count})",
-      "dflashEmptyTooltip": "DFlash 推測解碼草稿模型僅存在於特定的基礎模型:Qwen/Qwen3 (4B, 8B)、Qwen/Qwen3-Coder (4B, 8B, 30B-A3B, Next)、Qwen/Qwen3.5 (4B, 7B, 9B, 14B, 27B, 35B-A3B)、Qwen/Qwen3.6-35B-A3B、meta-llama/Llama-3.1-8B-Instruct、gpt-oss (20B, 120B)、moonshotai/Kimi-K2.5。微調模型通常不相符。請從「模型」頁面下載基礎模型以啟用 DFlash。",
-      "memorySaverLabel": "{label} · 節省記憶體",
-      "memorySaverTooltip": "顯示可使用 {label} 的模型（一種節省記憶體的 KV 快取方案）：長對話佔用更少 RAM，但生成比原生慢 ({count})"
+      "dflashEmptyTooltip": "DFlash 推測解碼草稿模型僅存在於特定的基礎模型:Qwen/Qwen3 (4B, 8B)、Qwen/Qwen3-Coder (4B, 8B, 30B-A3B, Next)、Qwen/Qwen3.5 (4B, 7B, 9B, 14B, 27B, 35B-A3B)、Qwen/Qwen3.6-35B-A3B、meta-llama/Llama-3.1-8B-Instruct、gpt-oss (20B, 120B)、moonshotai/Kimi-K2.5。微調模型通常不相符。請從「模型」頁面下載基礎模型以啟用 DFlash。"
     },
     "column": {
       "model": "模型",
       "format": "格式",
-      "quant": "量化",
       "backend": "後端",
       "size": "大小",
       "ram": "RAM",
@@ -101,12 +68,8 @@
       "gpuMemory": "GPU 記憶體"
     },
     "status": {
-      "downloading": "下載中",
-      "paused": "已暫停",
-      "failed": "失敗",
       "incomplete": "不完整",
-      "incompleteReason": "不完整或損壞",
-      "installed": "已安裝"
+      "incompleteReason": "不完整或損壞"
     },
     "badge": {
       "activeDownload": "下載進行中",
@@ -117,29 +80,17 @@
       "compressed": "使用壓縮 KV cache 策略時的概略常駐記憶體"
     },
     "download": {
-      "failed": "下載失敗。",
-      "failedShort": "下載失敗",
       "paused": "下載已暫停。",
       "inProgress": "下載進行中。",
       "downloadedDetail": "已下載 {size}。"
     },
     "action": {
-      "pauseDownload": "暫停下載",
-      "retryDownload": "重試下載",
-      "resumeDownload": "恢復下載",
-      "cancelDownload": "取消下載",
-      "deleteDownload": "刪除下載",
-      "chatWithModel": "與模型對話",
-      "loadForServer": "為伺服器載入",
       "deleteModel": "刪除模型",
       "unstarModel": "從我的最愛中移除",
       "starModel": "加入我的最愛"
     }
   },
   "onlineModels": {
-    "subtitle": "{count} 個模型系列 / 已於本地下載 {downloaded} 個",
-    "searchPlaceholder": "依名稱、提供者或能力搜尋...",
-    "variantCount": "{count, plural, other {# 個變體}}",
     "filter": {
       "all": "全部",
       "allFormats": "所有格式",
@@ -169,24 +120,6 @@
         "vision": "視覺"
       }
     },
-    "section": {
-      "curatedAria": "精選模型系列"
-    },
-    "status": {
-      "countInstalled": "已安裝 {count} 個",
-      "notInstalled": "未安裝"
-    },
-    "column": {
-      "variant": "變體",
-      "format": "格式",
-      "backend": "後端",
-      "params": "參數",
-      "size": "大小",
-      "ram": "RAM",
-      "compressed": "壓縮後",
-      "context": "上下文",
-      "status": "狀態"
-    },
     "memory": {
       "comfortable": "可舒適容納於可用的 {available} GB",
       "tight": "可容納但接近可用的 {available} GB — 載入前請關閉其他應用程式",
@@ -206,14 +139,6 @@
     "hub": {
       "visionTag": "vision"
     },
-    "searchError": {
-      "fallback": "顯示上次成功的 探索 結果。"
-    },
-    "empty": {
-      "capFilter": "沒有模型符合「{cap}」篩選。",
-      "search": "沒有模型符合「{query}」。請嘗試其他搜尋字詞。",
-      "prompt": "輸入以搜尋模型。"
-    },
     "accelFilter": {
       "memorySaverLabel": "{label} · 節省記憶體",
       "memorySaverTooltip": "顯示可使用 {label} 的模型（一種節省記憶體的 KV 快取方案）：長對話佔用更少 RAM，但生成比原生慢 ({count})",
@@ -221,54 +146,10 @@
     }
   },
   "imageModels": {
-    "subtitle": {
-      "withLocal": "{total, plural, other {# 個模型}} 中有 {rows} 個含本地資料",
-      "none": "尚未在本地偵測到影像模型"
-    },
-    "empty": {
-      "noModels": "從 影像探索 下載影像模型以開始使用。",
-      "noMatches": "沒有已安裝的影像模型符合目前的篩選條件。"
-    },
-    "action": {
-      "browseCatalog": "瀏覽目錄",
-      "clearFilters": "清除篩選",
-      "generate": "生成",
-      "pauseDownload": "暫停下載",
-      "retryDownload": "重試下載",
-      "resumeDownload": "恢復下載",
-      "downloadModel": "下載模型",
-      "cancelDownload": "取消下載",
-      "deleteModel": "刪除模型",
-      "openModelCard": "開啟模型卡片"
-    },
-    "filter": {
-      "searchLabel": "搜尋",
-      "searchPlaceholder": "依模型、提供者、repo、任務或標籤篩選...",
-      "taskLabel": "任務",
-      "statusLabel": "狀態",
-      "sortByLabel": "排序方式",
-      "task": {
-        "all": "所有任務",
-        "txt2img": "文字轉影像",
-        "img2img": "影像轉影像",
-        "inpaint": "局部重繪"
-      },
-      "status": {
-        "all": "任何狀態",
-        "installed": "已安裝",
-        "incomplete": "不完整",
-        "downloading": "下載中",
-        "paused": "已暫停",
-        "failed": "失敗"
-      }
-    },
     "sort": {
       "name": "名稱",
       "provider": "提供者",
       "tasks": "任務",
-      "newestReleased": "最新發佈",
-      "largestSize": "最大",
-      "highestRamVram": "最高 RAM/VRAM",
       "status": "狀態",
       "direction": {
         "ascending": "遞增",
@@ -286,90 +167,19 @@
       "newestFirst": "最新發佈優先",
       "oldestFirst": "最舊發佈優先"
     },
-    "summary": {
-      "results": "{count, plural, other {# 個模型}} · {sortLabel}",
-      "searchChip": "搜尋:{query}",
-      "taskChip": "任務:{value}",
-      "statusChip": "狀態:{value}"
-    },
-    "column": {
-      "model": "模型",
-      "provider": "提供者",
-      "tasks": "任務",
-      "size": "大小",
-      "ramVram": "RAM/VRAM",
-      "released": "發佈日期",
-      "status": "狀態"
-    },
-    "status": {
-      "installed": "已安裝",
-      "downloading": "下載中",
-      "paused": "已暫停",
-      "failed": "失敗",
-      "downloadFailed": "下載失敗",
-      "incomplete": "不完整"
-    },
-    "memory": {
-      "pending": "等待中",
-      "pendingTitle": "RAM/VRAM 估算將在模型權重大小確定後提供。"
-    },
-    "releaseUnknown": "未知",
     "sharedRepoTitle": "與 {repo} 的另外 {count} 個變體共用同一份下載。刪除此項目也會一併刪除這些檔案。",
     "sharedRepo": "共用儲存空間 · +{count}"
   },
   "videoModels": {
-    "subtitle": {
-      "withLocal": "{total, plural, other {# 個模型}} 中有 {rows} 個含本地資料",
-      "none": "尚未在本地偵測到影片模型"
-    },
-    "empty": {
-      "noModels": "從 影片探索 下載影片模型以開始使用。",
-      "noMatches": "沒有已安裝的影片模型符合目前的篩選條件。"
-    },
     "action": {
-      "browseCatalog": "瀏覽目錄",
-      "clearFilters": "清除篩選",
-      "generate": "生成",
-      "pauseDownload": "暫停下載",
-      "retryDownload": "重試下載",
-      "resumeDownload": "恢復下載",
-      "downloadModel": "下載模型",
-      "cancelDownload": "取消下載",
-      "deleteModel": "刪除模型",
-      "openModelCard": "開啟模型卡片",
       "deleteSharedGguf": "刪除共用的 GGUF 下載",
       "deleteSharedTextEncoder": "刪除共用的文字編碼器下載",
       "deleteSharedComponent": "刪除共用元件的下載"
-    },
-    "filter": {
-      "searchLabel": "搜尋",
-      "searchPlaceholder": "依模型、提供者、repo、任務或標籤篩選...",
-      "taskLabel": "任務",
-      "statusLabel": "狀態",
-      "sortByLabel": "排序方式",
-      "task": {
-        "all": "所有任務",
-        "txt2video": "文字轉影片",
-        "img2video": "影像轉影片",
-        "video2video": "影片轉影片"
-      },
-      "status": {
-        "all": "任何狀態",
-        "loaded": "已於記憶體中",
-        "installed": "已安裝",
-        "incomplete": "不完整",
-        "downloading": "下載中",
-        "paused": "已暫停",
-        "failed": "失敗"
-      }
     },
     "sort": {
       "name": "名稱",
       "provider": "提供者",
       "tasks": "任務",
-      "newestReleased": "最新發佈",
-      "largestSize": "最大",
-      "highestRamVram": "最高 RAM/VRAM",
       "status": "狀態",
       "direction": {
         "ascending": "遞增",
@@ -387,35 +197,6 @@
       "newestFirst": "最新發佈優先",
       "oldestFirst": "最舊發佈優先"
     },
-    "summary": {
-      "results": "{count, plural, other {# 個模型}} · {sortLabel}",
-      "searchChip": "搜尋:{query}",
-      "taskChip": "任務:{value}",
-      "statusChip": "狀態:{value}"
-    },
-    "column": {
-      "model": "模型",
-      "provider": "提供者",
-      "tasks": "任務",
-      "size": "大小",
-      "ramVram": "RAM/VRAM",
-      "released": "發佈日期",
-      "status": "狀態"
-    },
-    "status": {
-      "loaded": "已於記憶體中載入",
-      "installed": "已安裝",
-      "downloading": "下載中",
-      "paused": "已暫停",
-      "failed": "失敗",
-      "downloadFailed": "下載失敗",
-      "incomplete": "不完整"
-    },
-    "memory": {
-      "pending": "等待中",
-      "pendingTitle": "RAM/VRAM 估算將在模型權重大小確定後提供。"
-    },
-    "releaseUnknown": "未知",
     "sharedRepo": "共用儲存空間 · +{count}",
     "sharedRepoTitle": "與 {repo} 的另外 {count} 個變體共用同一份下載。刪除此項目也會一併刪除這些檔案。"
   },
@@ -431,36 +212,20 @@
       "pending": "等待中",
       "pendingTitle": "RAM/VRAM 估算將在模型權重大小確定後提供。"
     },
-    "subtitle": "{filtered} / {total} 個模型 / 即時 Hugging Face 中繼資料",
     "hero": {
-      "heading": "瀏覽並下載本地生成用的影像模型。",
-      "body": "下載任何模型以在影像工作室中使用。執行階段狀態位於工作室分頁。",
-      "installedModels": "已安裝模型",
       "openStudio": "開啟工作室"
     },
     "filter": {
       "search": "搜尋",
       "searchPlaceholder": "搜尋 FLUX、SDXL、提供者、任務、標籤、授權...",
       "task": "任務",
-      "access": "存取",
-      "status": "狀態",
-      "sortBy": "排序方式",
-      "clear": "清除篩選器"
+      "access": "存取"
     },
     "task": {
       "all": "所有任務",
       "txt2img": "文字轉影像",
       "img2img": "影像轉影像",
       "inpaint": "修補"
-    },
-    "status": {
-      "any": "任何狀態",
-      "installed": "已安裝",
-      "notInstalled": "未安裝",
-      "downloading": "下載中",
-      "paused": "已暫停",
-      "failed": "失敗",
-      "incomplete": "不完整"
     },
     "sort": {
       "name": "名稱",
@@ -472,16 +237,6 @@
       "likes": "最多按讚",
       "downloads": "最多下載",
       "status": "狀態"
-    },
-    "summary": {
-      "count": "{count, plural, other {# 個模型}} · {sortLabel}",
-      "searchBadge": "搜尋:{query}",
-      "taskBadge": "任務:{task}",
-      "accessBadge": "存取:{access}",
-      "statusBadge": "狀態:{status}"
-    },
-    "empty": {
-      "body": "請嘗試擴大篩選條件或搜尋字詞。"
     },
     "column": {
       "model": "模型",
@@ -495,17 +250,9 @@
     "unknown": "未知",
     "action": {
       "generate": "生成",
-      "pauseDownload": "暫停下載",
-      "cancelDownload": "取消下載",
-      "resumeDownload": "恢復下載",
-      "deleteDownload": "刪除下載",
-      "retryDownload": "重試下載",
-      "downloadModel": "下載模型",
-      "deleteModel": "刪除模型",
       "openHuggingFace": "在 Hugging Face 開啟",
       "huggingFace": "Hugging Face",
-      "settings": "設定",
-      "trackedOnly": "僅追蹤 — 尚無法啟動"
+      "settings": "設定"
     },
     "trackedOnly": {
       "tooltip": "持續關注上游 — 此系列在工作室中的執行尚未串接。目錄項目僅供參考，下載後也無法在工作室中使用。",
@@ -522,32 +269,18 @@
       "pendingTitle": "RAM/VRAM 估算將在模型權重大小確定後提供。"
     },
     "action": {
-      "cancelDownload": "取消下載",
-      "deleteModel": "刪除模型",
-      "deleteDownload": "刪除下載",
       "generate": "生成",
       "installing": "安裝中",
       "install": "安裝",
-      "pauseDownload": "暫停下載",
-      "resumeDownload": "恢復下載",
-      "retryDownload": "重試下載",
-      "downloadModel": "下載模型",
       "openModelCard": "開啟模型卡片"
     },
-    "subtitle": "{filtered} / {total} 個影片模型 / 即時 Hugging Face 中繼資料",
     "hero": {
-      "heading": "瀏覽並下載本地生成用的影片模型。",
-      "body": "下載任何模型以在影片工作室中使用。執行階段狀態位於工作室分頁。",
-      "installedModels": "已安裝模型",
       "openStudio": "開啟工作室"
     },
     "filter": {
       "search": "搜尋",
       "searchPlaceholder": "搜尋 LTX、Wan、Mochi、提供者、標籤...",
-      "task": "任務",
-      "status": "狀態",
-      "sortBy": "排序方式",
-      "clear": "清除篩選器"
+      "task": "任務"
     },
     "task": {
       "all": "所有任務",
@@ -556,13 +289,6 @@
       "video2video": "影片轉影片"
     },
     "status": {
-      "any": "任何狀態",
-      "installed": "已安裝",
-      "notInstalled": "未安裝",
-      "downloading": "下載中",
-      "paused": "已暫停",
-      "failed": "失敗",
-      "incomplete": "不完整",
       "installing": "安裝中"
     },
     "sort": {
@@ -575,15 +301,6 @@
       "likes": "最多按讚",
       "downloads": "最多下載",
       "status": "狀態"
-    },
-    "summary": {
-      "count": "{count, plural, other {# 個模型}} · {sortLabel}",
-      "searchBadge": "搜尋:{query}",
-      "taskBadge": "任務:{task}",
-      "statusBadge": "狀態:{status}"
-    },
-    "empty": {
-      "body": "請嘗試擴大篩選條件或搜尋字詞。"
     },
     "column": {
       "model": "模型",

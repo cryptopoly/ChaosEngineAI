@@ -121,11 +121,6 @@
     "stepOfTotal": "第 {current} 步 / 共 {total} 步",
     "estimatedRemaining": "預計剩餘約 {seconds} 秒"
   },
-  "advanced": {
-    "title": "進階",
-    "show": "顯示進階設定",
-    "hide": "隱藏進階設定"
-  },
   "runtimeBanner": {
     "loadingModel": "正在將模型載入記憶體...",
     "cudaTorchInstalled": "CUDA torch 已安裝。",
@@ -167,9 +162,6 @@
     },
     "actions": {
       "gallery": "圖庫"
-    },
-    "hero": {
-      "placeholder": "選擇影像模型"
     },
     "badges": {
       "installed": "已安裝",
@@ -259,20 +251,6 @@
     "recent": {
       "openGallery": "開啟圖庫",
       "emptyHint": "這裡還沒有內容。輸入提示詞後按「生成影像」；每張影像都會儲存到圖庫。"
-    },
-    "aspectRatios": {
-      "square": {
-        "label": "正方形"
-      },
-      "portrait": {
-        "label": "直向"
-      },
-      "landscape": {
-        "label": "橫向"
-      },
-      "wide": {
-        "label": "寬螢幕"
-      }
     },
     "quality": {
       "fast": {
@@ -387,7 +365,6 @@
     "memory": {
       "defaultFallback": "約 {value} (預設 — 重新啟動後端以進行實際偵測)"
     },
-    "subtitle": "選擇影片模型以開始",
     "actions": {
       "downloadModel": "下載模型",
       "loadIntoMemory": "載入記憶體",
@@ -1496,7 +1473,6 @@
     "referenceHintMany": "最多 {max} 張影像。模型會根據你的提示詞編輯或重繪它們，以保持主體或風格。",
     "strength": "強度",
     "startLabel": "起始影像",
-    "startHint": "影片片段從這張影像開始。",
     "endLabel": "結束影像（選填）",
     "endHint": "影片片段在這張影像上結束。單獨使用時，提示詞會朝這張影像演變。"
   },
@@ -1676,8 +1652,6 @@
       "copyFailed": "無法在您的資料夾中儲存副本:{reason}"
     },
     "options": {
-      "reference": "參考音訊",
-      "referenceRights": "你需對自己提供的音訊的權利負責。",
       "auto": "自動",
       "bpm": "BPM",
       "key": "調性",
@@ -2928,8 +2902,7 @@
       "pack": {
         "failedTitle": "無法安裝音效元件包。",
         "title": "安裝音效元件包",
-        "body": "音效在自己專用的小型元件包中執行。約 {size} GB，只需安裝一次。",
-        "install": "安裝音效元件包"
+        "body": "音效在自己專用的小型元件包中執行。約 {size} GB，只需安裝一次。"
       }
     },
     "aceMusic": {

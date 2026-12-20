@@ -188,15 +188,6 @@
     "noSessions": "尚無工作階段",
     "noLogs": "無可用記錄"
   },
-  "units": {
-    "tokensPerSec": "{value} tok/s",
-    "bytesGB": "{value} GB",
-    "bytesMB": "{value} MB",
-    "bytesKB": "{value} KB",
-    "seconds": "{value, plural, other {# 秒}}",
-    "minutes": "{value, plural, other {# 分鐘}}",
-    "hours": "{value, plural, other {# 小時}}"
-  },
   "localeBanner": {
     "ariaLabel": "語言偏好",
     "inUse": "應用程式目前使用 {endonym}（您的系統語言）。",
@@ -1264,47 +1255,17 @@
   },
   "imageDiscover": {
     "sortLabel": {
-      "name": "名稱",
-      "provider": "提供者",
-      "tasks": "任務",
-      "size": "最大大小優先",
-      "ram": "最高 RAM/VRAM 優先",
       "likes": "最多按讚優先",
-      "downloads": "最多下載優先",
-      "status": "狀態",
-      "release": "最新發佈優先"
-    },
-    "status": {
-      "installed": "已安裝",
-      "downloading": "下載中",
-      "paused": "已暫停",
-      "failed": "失敗",
-      "failedDetail": "下載失敗",
-      "incomplete": "未完成",
-      "notInstalled": "未安裝"
+      "downloads": "最多下載優先"
     }
   },
   "videoDiscover": {
     "sortLabel": {
-      "name": "名稱",
-      "provider": "提供者",
-      "tasks": "任務",
-      "size": "最大大小優先",
-      "ram": "最高 RAM/VRAM 優先",
       "likes": "最多按讚優先",
-      "downloads": "最多下載優先",
-      "status": "狀態",
-      "release": "最新發佈優先"
+      "downloads": "最多下載優先"
     },
     "status": {
-      "installed": "已安裝",
-      "installing": "安裝中",
-      "downloading": "下載中",
-      "paused": "已暫停",
-      "failed": "失敗",
-      "failedDetail": "下載失敗",
-      "incomplete": "未完成",
-      "notInstalled": "未安裝"
+      "installing": "安裝中"
     }
   },
   "videoStudio": {
@@ -1467,37 +1428,6 @@
     "sharedDir": "共用模型資料夾",
     "sharedHint": "供「連結到共用資料夾」使用,它會把 GGUF 連結到此處的 <publisher>/<model>/,而不會複製檔案。請將它與你的模型放在同一個磁碟機上。",
     "saveSharedDir": "儲存資料夾"
-  },
-  "videoPlaceholderTab": {
-    "engines": {
-      "ltxVideo": "快速、輕量 — 專為消費級硬體設計。適合作為首次嘗試。",
-      "wan22": "出色的文字轉影片品質。可在 24GB 以上 VRAM 或配備統一記憶體的 Apple Silicon 上執行。",
-      "hunyuanVideo": "高擬真度，可產生較長的片段。需要 40GB 以上等級的硬體。",
-      "mochi1": "開放權重，動態品質具競爭力。採用 Apache 2.0 授權。"
-    },
-    "models": {
-      "title": "已安裝的影片模型",
-      "subtitle": "這台機器上的模型",
-      "body": "尚未在本地偵測到影片模型。影片引擎推出後，下載的權重會連同其量化方式、磁碟佔用大小和執行目標一併顯示在這裡。"
-    },
-    "discover": {
-      "title": "探索影片模型",
-      "subtitle": "瀏覽並下載影片生成模型",
-      "body": "下方目錄預覽了我們計劃優先支援的引擎。影片執行階段接入後，下載按鈕就會啟用。"
-    },
-    "studio": {
-      "title": "影片工作室",
-      "subtitle": "輸入提示詞、生成、反覆調整",
-      "body": "工作室將提供提示詞編輯器、長寬比與長度控制、種子固定以及逐幀預覽。敬請期待 — 目前尚未載入任何引擎。"
-    },
-    "gallery": {
-      "title": "影片圖庫",
-      "subtitle": "已儲存的輸出與篩選",
-      "body": "完成的渲染結果會存放在這裡，並可依模型、長度和解析度篩選。拖曳排序與我的最愛功能已列入路線圖。"
-    },
-    "comingSoon": "即將推出",
-    "roadmap": "本地影片生成已列入 ChaosEngineAI 的路線圖。此分頁是預留位置，讓我們能提早推出路由與 UX 外殼 — 推論引擎之後會接入其中。",
-    "planned": "計劃中"
   },
   "acceleratorCard": {
     "platform": {

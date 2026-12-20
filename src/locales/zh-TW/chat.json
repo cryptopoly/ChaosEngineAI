@@ -48,16 +48,12 @@
     "enabledTooltip": "工具已啟用(網頁搜尋、程式碼、計算機、檔案讀取)"
   },
   "newSession": "新增工作階段",
-  "newSessionTitle": "未命名對話",
   "deleteSession": "刪除工作階段",
-  "deleteSessionConfirm": "刪除此對話?此操作無法復原。",
   "renameSession": "重新命名工作階段",
-  "exportSession": "匯出工作階段",
   "promptPlaceholder": "傳送訊息…",
   "promptPlaceholderImage": "描述影像,或拖入一張以討論…",
   "stopGeneration": "停止生成",
   "regenerateResponse": "重新生成回覆",
-  "branchHere": "從此處分支",
   "copyMessage": "複製訊息",
   "copyAsMarkdown": "複製為 Markdown",
   "tokensUsed": "{count, plural, other {# 個標記}}",
@@ -75,16 +71,8 @@
   },
   "attachments": {
     "image": "附加影像",
-    "document": "附加文件",
-    "code": "附加程式碼",
-    "removeAttachment": "移除附件",
     "imageTooLarge": "影像必須小於 10MB",
     "unsupported": "{name} 不是此對話能讀取的檔案"
-  },
-  "modelPicker": {
-    "label": "模型",
-    "noneSelected": "未載入模型",
-    "loadModel": "載入模型"
   },
   "header": {
     "expandChatList": "展開對話清單",

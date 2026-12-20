@@ -121,11 +121,6 @@
     "stepOfTotal": "{total}vo' mIw {current}",
     "estimatedRemaining": "~{seconds} lup ratlh"
   },
-  "advanced": {
-    "title": "wIv le'",
-    "show": "wIv le' yIcha'",
-    "hide": "wIv le' yISo'"
-  },
   "runtimeBanner": {
     "loadingModel": "qawHaqDaq yab chu'lI'...",
     "cudaTorchInstalled": "CUDA torch jomlu'ta'.",
@@ -167,9 +162,6 @@
     },
     "actions": {
       "gallery": "ghom"
-    },
-    "hero": {
-      "placeholder": "mIllogh yab yIwIv"
     },
     "badges": {
       "installed": "jomlu'ta'",
@@ -259,20 +251,6 @@
     "recent": {
       "openGallery": "ghom yIpoSmoH",
       "emptyHint": "QIn yIchenmoH vaj mIllogh wa'DIch pollu'."
-    },
-    "aspectRatios": {
-      "square": {
-        "label": "loS reD rap"
-      },
-      "portrait": {
-        "label": "jen"
-      },
-      "landscape": {
-        "label": "juch"
-      },
-      "wide": {
-        "label": "juchqu'"
-      }
     },
     "quality": {
       "fast": {
@@ -387,7 +365,6 @@
     "memory": {
       "defaultFallback": "~{value} (motlh; qoD pat yItaghqa' vaj mI' na' tu'lu')"
     },
-    "subtitle": "mIllogh vIH yab yIwIv vaj bItagh",
     "actions": {
       "downloadModel": "yab yIlI'",
       "loadIntoMemory": "qawHaqDaq yIchu'",
@@ -1496,7 +1473,6 @@
     "referenceHintMany": "{max} mIllogh 'aqroS. QInlIjmo' mIlloghmey choH pagh ghItlhqa' yab, vaj Doch pagh mIw pol.",
     "strength": "HoS",
     "startLabel": "tagh mIllogh",
-    "startHint": "mIlloghvamDaq tagh mIllogh vIH.",
     "endLabel": "Qav mIllogh (wIvlaH)",
     "endHint": "mIlloghvamDaq rIn mIllogh vIH. mIlloghvam neH Dalo'chugh, mIlloghvamDaq ghoS QIn."
   },
@@ -1676,8 +1652,6 @@
       "copyFailed": null
     },
     "options": {
-      "reference": "Hal wab",
-      "referenceRights": "wab Danobbogh chaw' DaSeH SoH.",
       "auto": "De'wI' wIv",
       "bpm": "BPM",
       "key": "Key",
@@ -2928,8 +2902,7 @@
       "pack": {
         "failedTitle": "wab jo jomlaHbe'lu'.",
         "title": "wab jo yIjom",
-        "body": "jo mach pImDaq Qap wab. {size} GB loQ, wa'logh jomlu'.",
-        "install": "wab jo yIjom"
+        "body": "jo mach pImDaq Qap wab. {size} GB loQ, wa'logh jomlu'."
       }
     },
     "aceMusic": {

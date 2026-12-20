@@ -188,15 +188,6 @@
     "noSessions": "wej ja'chuq tu'lu'",
     "noLogs": "QonoS tu'lu'be'"
   },
-  "units": {
-    "tokensPerSec": "{value} tok/s",
-    "bytesGB": "{value} GB",
-    "bytesMB": "{value} MB",
-    "bytesKB": "{value} KB",
-    "seconds": "{value, plural, other {# lup}}",
-    "minutes": "{value, plural, other {# tup}}",
-    "hours": "{value, plural, other {# rep}}"
-  },
   "localeBanner": {
     "ariaLabel": "Hol wIv",
     "inUse": null,
@@ -1264,47 +1255,17 @@
   },
   "imageDiscover": {
     "sortLabel": {
-      "name": "pong",
-      "provider": "nobwI'",
-      "tasks": "Qu'",
-      "size": "tIn wa'DIch",
-      "ram": "RAM/VRAM law' wa'DIch",
       "likes": "parHa' law' wa'DIch",
-      "downloads": "lI' law' wa'DIch",
-      "status": "Dotlh",
-      "release": "chu' wa'DIch"
-    },
-    "status": {
-      "installed": "jomlu'ta'",
-      "downloading": "lI'lI'",
-      "paused": "yevlu'ta'",
-      "failed": "luj",
-      "failedDetail": "lI' luj",
-      "incomplete": "naQbe'",
-      "notInstalled": "jomlu'be'"
+      "downloads": "lI' law' wa'DIch"
     }
   },
   "videoDiscover": {
     "sortLabel": {
-      "name": "pong",
-      "provider": "nobwI'",
-      "tasks": "Qu'",
-      "size": "tIn wa'DIch",
-      "ram": "RAM/VRAM law' wa'DIch",
       "likes": "parHa' law' wa'DIch",
-      "downloads": "lI' law' wa'DIch",
-      "status": "Dotlh",
-      "release": "chu' wa'DIch"
+      "downloads": "lI' law' wa'DIch"
     },
     "status": {
-      "installed": "jomlu'ta'",
-      "installing": "jomlI'",
-      "downloading": "lI'lI'",
-      "paused": "yevlu'ta'",
-      "failed": "luj",
-      "failedDetail": "lI' luj",
-      "incomplete": "naQbe'",
-      "notInstalled": "jomlu'be'"
+      "installing": "jomlI'"
     }
   },
   "videoStudio": {
@@ -1467,37 +1428,6 @@
     "sharedDir": null,
     "sharedHint": null,
     "saveSharedDir": null
-  },
-  "videoPlaceholderTab": {
-    "engines": {
-      "ltxVideo": "nom, mach; lo'wI' mIqta'vaD chenmoHlu'. ngoQ wa'DIch QaQ.",
-      "wan22": "ghItlhvo' mIllogh vIH patlh pov. VRAM 24GB+ pagh Apple Silicon qawHaq tay'Daq Qap.",
-      "hunyuanVideo": "patlh jen, mIllogh vIH nI'. mIqta' 40GB+ poQ.",
-      "mochi1": "ngI' poS; vIH patlh QaQ. Apache 2.0 chaw'."
-    },
-    "models": {
-      "title": "mIllogh vIH yab jomlu'ta'bogh",
-      "subtitle": "De'wI'vamDaq yab",
-      "body": "wej naDev mIllogh vIH yab tu'lu'. mIllogh vIH jonta' narghDI' naDev nargh ngI' lI'lu'ta'bogh, quantDaj, tInghachDaj, jonta' ngoQDaj je."
-    },
-    "discover": {
-      "title": "mIllogh vIH yab yInej",
-      "subtitle": "mIllogh vIH chenmoHwI' yInej 'ej yIlI'",
-      "body": "jonta' wa'DIch wInablu'bogh cha' bIng tetlh. mIllogh vIH jonta' rarlu'DI' Qap lI' leQ."
-    },
-    "studio": {
-      "title": "mIllogh vIH vumpa'",
-      "subtitle": "yIQIn, yIchenmoH, yInIDqa'",
-      "body": "QIn choHwI', chen poH je wIv, seed ngaQ, mIllogh Hoch legh nung je ngaS vumpa'. yIloS; wej jonta' chu'lu'."
-    },
-    "gallery": {
-      "title": "mIllogh vIH ghom",
-      "subtitle": "ngoD pollu'ta'bogh, chevwI' je",
-      "body": "naDev nargh ngoD rIn; yab, poH, tInghach je chevwI'. luH mIr, parHa' je nablu'."
-    },
-    "comingSoon": "tugh",
-    "roadmap": "ChaosEngineAI nabDaq mIllogh vIH chenmoH naDev. 'echletvam Daq pol neH, vaj He HaSta je wIngeH nung; 'emDaq jonta' lanlu'.",
-    "planned": "nablu'"
   },
   "acceleratorCard": {
     "platform": {

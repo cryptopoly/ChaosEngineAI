@@ -188,15 +188,6 @@
     "noSessions": "Ainda não há sessões",
     "noLogs": "Nenhum log disponível"
   },
-  "units": {
-    "tokensPerSec": "{value} tok/s",
-    "bytesGB": "{value} GB",
-    "bytesMB": "{value} MB",
-    "bytesKB": "{value} KB",
-    "seconds": "{value, plural, one {# segundo} other {# segundos}}",
-    "minutes": "{value, plural, one {# minuto} other {# minutos}}",
-    "hours": "{value, plural, one {# hora} other {# horas}}"
-  },
   "localeBanner": {
     "ariaLabel": "Preferência de idioma",
     "inUse": "O aplicativo usa o idioma do seu sistema: {endonym}.",
@@ -1264,47 +1255,17 @@
   },
   "imageDiscover": {
     "sortLabel": {
-      "name": "nome",
-      "provider": "provedor",
-      "tasks": "tarefas",
-      "size": "maior tamanho primeiro",
-      "ram": "maior RAM/VRAM primeiro",
       "likes": "mais curtidos primeiro",
-      "downloads": "mais downloads primeiro",
-      "status": "status",
-      "release": "lançamento mais recente primeiro"
-    },
-    "status": {
-      "installed": "Instalado",
-      "downloading": "Baixando",
-      "paused": "Pausado",
-      "failed": "Falhou",
-      "failedDetail": "Falha no download",
-      "incomplete": "Incompleto",
-      "notInstalled": "Não instalado"
+      "downloads": "mais downloads primeiro"
     }
   },
   "videoDiscover": {
     "sortLabel": {
-      "name": "nome",
-      "provider": "provedor",
-      "tasks": "tarefas",
-      "size": "maior tamanho primeiro",
-      "ram": "maior RAM/VRAM primeiro",
       "likes": "mais curtidos primeiro",
-      "downloads": "mais downloads primeiro",
-      "status": "status",
-      "release": "lançamento mais recente primeiro"
+      "downloads": "mais downloads primeiro"
     },
     "status": {
-      "installed": "Instalado",
-      "installing": "Instalando",
-      "downloading": "Baixando",
-      "paused": "Pausado",
-      "failed": "Falhou",
-      "failedDetail": "Falha no download",
-      "incomplete": "Incompleto",
-      "notInstalled": "Não instalado"
+      "installing": "Instalando"
     }
   },
   "videoStudio": {
@@ -1467,37 +1428,6 @@
     "sharedDir": "Pasta de modelos compartilhada",
     "sharedHint": "Usada por Vincular à pasta compartilhada, que vincula um GGUF a <publisher>/<model>/ aqui sem copiá-lo. Mantenha-a na mesma unidade dos seus modelos.",
     "saveSharedDir": "Salvar pasta"
-  },
-  "videoPlaceholderTab": {
-    "engines": {
-      "ltxVideo": "Rápido e leve — projetado para hardware doméstico. Bom primeiro alvo.",
-      "wan22": "Ótima qualidade de texto para vídeo. Roda com 24 GB+ de VRAM ou em Apple Silicon com memória unificada.",
-      "hunyuanVideo": "Alta fidelidade e clipes mais longos. Exige hardware da classe de 40 GB+.",
-      "mochi1": "Pesos abertos com qualidade de movimento competitiva. Licença Apache 2.0."
-    },
-    "models": {
-      "title": "Modelos de vídeo instalados",
-      "subtitle": "Modelos nesta máquina",
-      "body": "Nenhum modelo de vídeo detectado localmente ainda. Quando o motor de vídeo for lançado, os pesos baixados aparecerão aqui com a quantização, o tamanho em disco e o runtime de destino."
-    },
-    "discover": {
-      "title": "Descobrir modelos de vídeo",
-      "subtitle": "Navegue e baixe geradores de vídeo",
-      "body": "O catálogo abaixo mostra os motores que planejamos suportar primeiro. Os botões de download serão ativados quando o runtime de vídeo for integrado."
-    },
-    "studio": {
-      "title": "Estúdio de vídeo",
-      "subtitle": "Escreva o prompt, gere e itere",
-      "body": "O Estúdio terá o editor de prompt, controles de proporção e duração, fixação de seed e pré-visualizações quadro a quadro. Aguarde — nenhum motor carregado ainda."
-    },
-    "gallery": {
-      "title": "Galeria de vídeo",
-      "subtitle": "Saídas salvas e filtros",
-      "body": "Os renders concluídos aparecerão aqui, com filtros por modelo, duração e resolução. Reordenar arrastando e favoritos estão no roadmap."
-    },
-    "comingSoon": "Em breve",
-    "roadmap": "A geração local de vídeo está no roadmap do ChaosEngineAI. Esta aba é um placeholder para entregarmos cedo o roteamento e a estrutura da interface — o motor de inferência será encaixado depois.",
-    "planned": "Planejado"
   },
   "acceleratorCard": {
     "platform": {

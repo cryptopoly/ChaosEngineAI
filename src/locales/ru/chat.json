@@ -48,16 +48,12 @@
     "enabledTooltip": "Инструменты включены (веб-поиск, код, калькулятор, чтение файлов)"
   },
   "newSession": "Новая сессия",
-  "newSessionTitle": "Безымянный чат",
   "deleteSession": "Удалить сессию",
-  "deleteSessionConfirm": "Удалить этот чат? Действие нельзя отменить.",
   "renameSession": "Переименовать сессию",
-  "exportSession": "Экспортировать сессию",
   "promptPlaceholder": "Отправить сообщение…",
   "promptPlaceholderImage": "Опишите изображение или перетащите его сюда для обсуждения…",
   "stopGeneration": "Остановить генерацию",
   "regenerateResponse": "Перегенерировать ответ",
-  "branchHere": "Создать ветку отсюда",
   "copyMessage": "Копировать сообщение",
   "copyAsMarkdown": "Копировать как Markdown",
   "tokensUsed": "{count, plural, one {# токен} few {# токена} many {# токенов} other {# токена}}",
@@ -75,16 +71,8 @@
   },
   "attachments": {
     "image": "Прикрепить изображение",
-    "document": "Прикрепить документ",
-    "code": "Прикрепить код",
-    "removeAttachment": "Удалить вложение",
     "imageTooLarge": "Изображение должно быть меньше 10 МБ",
     "unsupported": "{name} — не файл, который может прочитать этот чат"
-  },
-  "modelPicker": {
-    "label": "Модель",
-    "noneSelected": "Модель не загружена",
-    "loadModel": "Загрузить модель"
   },
   "header": {
     "expandChatList": "Развернуть список чатов",

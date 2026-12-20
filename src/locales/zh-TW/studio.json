@@ -891,6 +891,7 @@
       "kokoroMissing": "尚未安裝 Kokoro 快速語音。請在「語音設定 > 選擇元件」中勾選(約 330 MB)。",
       "openModels": "開啟語音模型",
       "macOnlyHidden": "適用於 Apple Silicon Mac 的語音模型共有 {count} 種語音未列出:它們無法在此電腦上執行。",
+      "openLanguage": null,
       "designMacOnly": "語音設計目前僅支援搭載 Apple 晶片的 Mac。",
       "backupNoteVoice": "如果所選語音無法朗讀（模型未下載或載入失敗），將改由備用語音 {name} 朗讀，並在對話中說明。",
       "backupNoteNone": "未設定備用語音：如果所選語音無法朗讀，朗讀和通話會顯示錯誤，而不會切換語音。",

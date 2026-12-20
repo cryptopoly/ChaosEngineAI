@@ -891,6 +891,7 @@
       "kokoroMissing": "The Kokoro quick voices are not installed. Tick them under Voice setup > Choose parts (about 330 MB).",
       "openModels": "Open Voice Models",
       "macOnlyHidden": "{count} voices of the speech models for Apple Silicon Macs are not listed: they do not run on this PC.",
+      "openLanguage": "{language}: {count, plural, one {# voice} other {# voices}}",
       "designMacOnly": "Designing a voice runs on Apple Silicon Macs for now.",
       "backupNoteVoice": "If a chosen voice cannot speak (model not downloaded, or it fails to load), the backup voice {name} reads instead and Chat says so.",
       "backupNoteNone": "No backup voice is set: if a chosen voice cannot speak, read-aloud and calls show an error instead of switching voice.",

@@ -891,6 +891,7 @@
       "kokoroMissing": "Die Kokoro-Schnellstimmen sind nicht installiert. Hake sie unter Stimm-Einrichtung > Teile wählen an (etwa 330 MB).",
       "openModels": "Voice-Modelle öffnen",
       "macOnlyHidden": "{count} Stimmen der Sprachmodelle für Apple-Silicon-Macs werden nicht aufgelistet: Sie laufen nicht auf diesem PC.",
+      "openLanguage": null,
       "designMacOnly": "Das Gestalten einer Stimme läuft vorerst auf Macs mit Apple Silicon.",
       "backupNoteVoice": "Kann eine gewählte Stimme nicht sprechen (Modell nicht heruntergeladen oder lässt sich nicht laden), liest stattdessen die Ersatzstimme {name} vor, und der Chat weist darauf hin.",
       "backupNoteNone": "Es ist keine Ersatzstimme festgelegt: Kann eine gewählte Stimme nicht sprechen, zeigen Vorlesen und Anrufe einen Fehler an, statt die Stimme zu wechseln.",

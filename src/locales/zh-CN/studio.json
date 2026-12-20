@@ -891,6 +891,7 @@
       "kokoroMissing": "Kokoro 快速语音尚未安装。请在“语音设置 > 选择组件”中勾选（约 330 MB）。",
       "openModels": "打开语音模型",
       "macOnlyHidden": "适用于 Apple Silicon Mac 的语音模型的 {count} 个语音未列出：它们无法在这台电脑上运行。",
+      "openLanguage": null,
       "designMacOnly": "语音设计目前仅支持 Apple 芯片的 Mac。",
       "backupNoteVoice": "如果所选语音无法朗读（模型未下载或加载失败），将改由备用语音 {name} 朗读，并在对话中说明。",
       "backupNoteNone": "未设置备用语音：如果所选语音无法朗读，朗读和通话会显示错误，而不会切换语音。",

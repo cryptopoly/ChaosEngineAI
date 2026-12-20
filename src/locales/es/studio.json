@@ -891,6 +891,7 @@
       "kokoroMissing": "Las voces rápidas de Kokoro no están instaladas. Márcalas en Configuración de voz > Elegir componentes (unos 330 MB).",
       "openModels": "Abrir Modelos de voz",
       "macOnlyHidden": "No se muestran {count} voces de los modelos de voz para Mac con Apple Silicon: no funcionan en este PC.",
+      "openLanguage": null,
       "designMacOnly": "Por ahora, diseñar una voz solo funciona en Mac con Apple Silicon.",
       "backupNoteVoice": "Si una voz elegida no puede hablar (el modelo no está descargado o no se carga), lee en su lugar la voz de respaldo {name} y Chat lo indica.",
       "backupNoteNone": "No hay voz de respaldo: si una voz elegida no puede hablar, la lectura en voz alta y las llamadas muestran un error en lugar de cambiar de voz.",

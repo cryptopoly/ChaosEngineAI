@@ -891,6 +891,7 @@
       "kokoroMissing": "Kokoro 빠른 음성이 설치되지 않았습니다. 음성 설정 > 구성 요소 선택에서 선택하세요 (약 330 MB).",
       "openModels": "음성 모델 열기",
       "macOnlyHidden": "Apple Silicon Mac용 음성 모델의 음성 {count}개는 이 PC에서 실행되지 않으므로 표시되지 않습니다.",
+      "openLanguage": null,
       "designMacOnly": "음성 디자인은 현재 Apple Silicon Mac에서만 실행됩니다.",
       "backupNoteVoice": "선택한 음성이 말할 수 없으면(모델을 내려받지 않았거나 불러오지 못함) 백업 음성 {name}이(가) 대신 읽고, 채팅에서 이를 알려 줍니다.",
       "backupNoteNone": "백업 음성이 설정되지 않았습니다. 선택한 음성이 말할 수 없으면 음성을 바꾸지 않고 소리 내어 읽기와 통화에서 오류를 표시합니다.",

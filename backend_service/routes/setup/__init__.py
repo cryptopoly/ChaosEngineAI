@@ -249,7 +249,9 @@ _COMPANION_PINS: dict[str, tuple[str, ...]] = {
 # so kvpress (``torch>=2.3``) pulled PyPI's CPU-only torch 2.15 (1.1 GB) and transformers 5.2 into the extras
 # folder, on top of the CUDA torch the GPU runtime keeps there and out of step with torchvision (found on the
 # RTX 4090, 2026-11-19). These packages use the torch, transformers and accelerate the app already has.
-_NO_DEPS_PACKAGES = frozenset({"kvpress"})
+# TriAttention lists an unpinned torch, triton, transformers and huggingface-hub (B1455); its MLX lane imports only
+# mlx and numpy and its vLLM lane what vLLM brings, so it needs none of them from pip either.
+_NO_DEPS_PACKAGES = frozenset({"kvpress", "triattention"})
 
 
 # Packages pip cannot install on native Windows: tried on the RTX 4090 (2026-11-19), ``vllm`` stopped in 13 s on

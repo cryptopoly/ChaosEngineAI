@@ -5,7 +5,6 @@ import type { StoryboardBatchRecord, StoryboardProject, StoryboardShot, Storyboa
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import { BatchBar, batchProgressText } from "../BatchBar";
-import { lastFailure } from "../StoryboardTab";
 import { ShotCard, type ShotCardProps } from "../ShotCard";
 import { ShotEditorDrawer } from "../ShotEditorDrawer";
 import { TakesStrip } from "../TakesStrip";
@@ -190,20 +189,6 @@ describe("BatchBar", () => {
     expect(
       batchProgressText(t, { kind: "clips", done: 1, total: 2, shotNumber: 2, shotCount: 2, thenClips: true }),
     ).toBe("Shot 2 of 2 · clips");
-  });
-});
-
-describe("lastFailure", () => {
-  it("returns the error the last batch recorded for a shot", () => {
-    const batches: StoryboardBatchRecord[] = [
-      {
-        id: "b_1", what: "both", force: false, state: "failed", createdAt: 0, finishedAt: 1,
-        results: [{ shotId: "s_1", kind: "clip", state: "failed", takeId: null, error: "out of memory" }],
-      },
-    ];
-    expect(lastFailure(batches, "s_1")).toBe("out of memory");
-    expect(lastFailure(batches, "s_2")).toBeNull();
-    expect(lastFailure([], "s_1")).toBeNull();
   });
 });
 

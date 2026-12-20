@@ -1,11 +1,8 @@
-"""Curated catalog of video generation models we plan to support.
+"""Curated catalog of video generation models.
 
 This module mirrors the shape of ``image_models.py`` so the frontend can reuse
-the same UI patterns (families -> variants, downloads, discover tab).
-
-Only the first-wave candidate engines live here today. The runtime is not
-wired yet — see ``backend_service/routes/video.py`` for the API surface and
-``VideoPlaceholderTab`` on the frontend for the current UX.
+the same UI patterns (families -> variants, downloads, discover tab). See
+``backend_service/routes/video.py`` for the API surface.
 """
 
 from __future__ import annotations

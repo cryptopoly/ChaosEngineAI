@@ -93,12 +93,14 @@ def check(state: Any, project: Project, shot: Shot, clip: Path,
         model = planner.chat_model(state)
         if model is None or not model["vision"]:
             return None  # D0234: off when the chat model cannot see pictures
+        if getattr(state, "active_requests", 0):
+            return None  # a chat reply is being written: the clip stays unchecked rather than queue behind it
+        pictures = frames(clip)  # before the model is held: ffmpeg never keeps the plan writer waiting
+        if len(pictures) < 2:
+            return None
         if not planner._BUSY.acquire(blocking=False):
             return None  # the model is writing a plan: this clip stays unchecked rather than wait
         try:
-            pictures = frames(clip)
-            if len(pictures) < 2:
-                return None
             result = state.runtime.generate(prompt=prompt_for(shot, len(pictures)), history=[], system_prompt=SYSTEM,
                                             max_tokens=MAX_TOKENS, temperature=0.2, images=pictures, json_schema=SCHEMA)
         finally:

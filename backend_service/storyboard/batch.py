@@ -94,6 +94,25 @@ class BatchRefused(StoreError):
     pass
 
 
+def _look_unless_stopped(look: Any, cancel: threading.Event, shot: Shot, project: Project, clip: Path) -> Any:
+    """The picture check of a made clip (D0234, advice only), given up when Stop is pressed: the check waits on the
+    chat model, which has no time limit, so it runs on its own thread and a Stop ends the wait (the clip goes
+    unchecked). A broken check never costs the clip."""
+    out: list[Any] = [None]
+
+    def run() -> None:
+        try:
+            out[0] = look(shot, project, clip)
+        except Exception:  # noqa: BLE001 - a broken check never costs the clip
+            out[0] = None
+
+    worker = threading.Thread(target=run, name="storyboard-look-check", daemon=True)
+    worker.start()
+    while worker.is_alive() and not cancel.is_set():
+        worker.join(0.2)
+    return None if worker.is_alive() else out[0]
+
+
 TOO_MANY_RUNS = (f"This project already keeps {MAX_BATCHES} runs that are waiting or paused. "
                  "Resume or cancel some of them first.")
 ROOM_NOTE = (f"Cancelled to make room for a new run: a project keeps at most {MAX_BATCHES} runs, and this was the "
@@ -638,10 +657,7 @@ class Batch:
             # It starts when the heavy slot was held: the wait behind other jobs is not making time.
             took = time.monotonic() - (self._held or began)
             if kind == "clip" and self.look is not None and not self.cancel_event.is_set():
-                try:
-                    look = self.look(made_shot, project, Path(path))  # D0234: advice only
-                except Exception:  # noqa: BLE001 - a broken check never costs the clip
-                    look = None
+                look = _look_unless_stopped(self.look, self.cancel_event, made_shot, project, Path(path))
                 if look is not None:
                     info = {**info, "look": look}
             made = dict(info.get("settings") or {})

@@ -78,6 +78,22 @@ class CheckTests(StoreCase):
             planner._BUSY.release()
         self.assertEqual(calls, [])
 
+    def test_frames_are_taken_before_the_model_is_held_and_no_check_runs_during_a_chat_turn(self):
+        state, calls = state_with()
+        held = []
+
+        def frames(clip):
+            free = planner._BUSY.acquire(blocking=False)
+            if free:
+                planner._BUSY.release()
+            held.append(not free)
+            return FRAMES(clip)
+
+        self.assertIsNotNone(look_check.check(state, self.project, self.shot, Path("c.mp4"), frames=frames))
+        self.assertEqual(held, [False])  # ffmpeg never runs while the plan writer would be locked out
+        state.active_requests = 1  # a chat reply is being written
+        self.assertIsNone(look_check.check(state, self.project, self.shot, Path("c.mp4"), frames=FRAMES))
+        self.assertEqual(len(calls), 1)
 
     def test_eight_frames_640_wide_from_a_real_clip(self):
         import base64
@@ -128,6 +144,32 @@ class BatchLookTests(StoreCase):
         self.assertEqual(first.look, BAD)
         self.assertIsNone(second.look)  # not checked: no label
         self.assertEqual({s.status for s in p.shots}, {"done"})  # advice only: the shot is made all the same
+
+    def test_stop_during_a_slow_check_ends_the_run_at_once(self):
+        import threading
+        import time
+
+        p = self.new(shots=2)
+        entered, release = threading.Event(), threading.Event()
+        self.addCleanup(release.set)
+
+        def look(shot, project, clip):
+            entered.set()
+            release.wait(10)  # a model that takes its time
+            return GOOD
+
+        gens = FakeGenerators(self.src)
+        batch = Batch(self.store, p.id, "both", gens.make_still, gens.make_clip, gens.unload, gens.last_frame)
+        batch.look = look
+        batch.start(p.revision)
+        runner = threading.Thread(target=batch.run, daemon=True)
+        runner.start()
+        self.assertTrue(entered.wait(10))
+        began = time.monotonic()
+        batch.cancel()
+        runner.join(5)
+        self.assertFalse(runner.is_alive())
+        self.assertLess(time.monotonic() - began, 3)
 
     def test_a_broken_check_never_costs_the_clip(self):
         p = self.new(shots=1)

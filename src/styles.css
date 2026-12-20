@@ -3567,6 +3567,21 @@ input[type="checkbox"]:disabled {
 
 .status-icon-pill svg {
   display: block;
+  flex: none;
+}
+
+/* The Models pages' status column: the word beside the icon (B0476). */
+.status-icon-pill--labelled {
+  width: auto;
+  max-width: 100%;
+  gap: 6px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.status-icon-pill__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .status-icon-pill--installed,

@@ -61,6 +61,7 @@ export function ModelStatusChip({ status, reason }: { status: ResolvedModelStatu
       status={status.chip}
       label={modelStatusLabel(status, t)}
       detail={modelStatusDetail(status, t, reason)}
+      showLabel
     />
   );
 }

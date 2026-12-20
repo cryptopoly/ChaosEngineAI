@@ -33,7 +33,7 @@ MUSIC_VENV_DIR = Path(os.environ.get("CHAOSENGINE_MUSIC_VENV") or Path.home() / 
 MUSIC_DATA_DIR = Path(os.environ.get("CHAOSENGINE_MUSIC_DATA") or Path.home() / ".chaosengine" / "music")
 
 ACE_REPO = "https://github.com/ace-step/ACE-Step-1.5"
-ACE_REF = "ca1e85fe9430179831e6bc6be790c332190a3866"
+ACE_REF = "2e59c9d00d62c86ddb3d3b779203a20663f001f7"
 ENGINE_VERSION = ACE_REF[:7]
 ACE_ARCHIVE = f"{ACE_REPO}/archive/{ACE_REF}.zip"
 REQUIREMENTS = Path(__file__).with_name("music_requirements.txt")

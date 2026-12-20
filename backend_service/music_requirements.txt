@@ -1,5 +1,5 @@
 # ACE-Step 1.5 dependencies for the isolated music venv (backend_service/music_env.py), exported once
-# from the uv.lock of the pinned commit ca1e85fe9430179831e6bc6be790c332190a3866 with
+# from the uv.lock of the pinned commit 2e59c9d00d62c86ddb3d3b779203a20663f001f7 with
 #   uv export --frozen --no-hashes --no-dev --no-emit-project --python 3.12 | grep -v '^\./'
 # (the dropped line is the vendored CUDA-only nano-vllm). Installed with plain pip on Apple Silicon;
 # the P0 spike tested it on Python 3.12.5. Bump together with music_env.ACE_REF; never edit by hand.

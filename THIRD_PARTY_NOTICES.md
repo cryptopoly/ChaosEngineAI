@@ -708,7 +708,7 @@ Weights are downloaded by the user into the Hugging Face cache at pinned revisio
 ### ACE-Step 1.5 (code)
 
 - **Upstream:** <https://github.com/ace-step/ACE-Step-1.5>, pinned to commit
-  `ca1e85fe9430179831e6bc6be790c332190a3866` (package `ace-step` 1.5.0).
+  `2e59c9d00d62c86ddb3d3b779203a20663f001f7` (package `ace-step` 1.5.0).
 - **Licence:** MIT ("Copyright (c) 2026 ACEStep").
 - **Usage:** text-to-music library driven through its Python API by our worker. The library copies its own
   model code into the checkpoint folder before loading, so the code that runs is from the pinned commit.

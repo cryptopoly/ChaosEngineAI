@@ -594,6 +594,12 @@ class Batch:
             # It starts when the heavy slot was held: the wait behind other jobs is not making time.
             took = time.monotonic() - (self._held or began)
             made = dict(info.get("settings") or {})
+            staged = None
+            if kind == "still":  # B1508: a still larger than asked (a model's own smallest side) is shrunk to that size
+                asked = self.run_project(project, kind, shot_id).defaults
+                staged = media.fit_picture(self.store.folder(self.project_id), Path(path), asked.width, asked.height)
+                if staged is not None:
+                    path, made["width"], made["height"] = staged, asked.width, asked.height
             made[f"{kind}Seconds"] = round(took, 2)
             if self._held is not None:
                 made[f"{kind}Clock"] = "slot"
@@ -606,7 +612,11 @@ class Batch:
                 if made.get(key) is not None:
                     made[f"{kind}{key.capitalize()}"] = made[key]
             info = {**info, "settings": made}
-            self._update(lambda p, folder: self._store_output(p, folder, shot_id, kind, path, info))
+            try:
+                self._update(lambda p, folder: self._store_output(p, folder, shot_id, kind, path, info))
+            finally:
+                if staged is not None:
+                    staged.unlink(missing_ok=True)  # the take holds its own link or copy
             self._current = None
             return True
         except GenerationCancelled:

@@ -92,21 +92,40 @@ _LEAD_IN = r"(?:(?:who\s+)?(?:is\s+)?(?:wearing|dressed\s+in|in|with|has)\s+)?(?
 def strip_looks(prompt: str, cast: list[Reference]) -> str:
     """``prompt`` without the phrases of the cast's looks it repeats (B1528): the app adds each look once in
     ``cast_words``, so a writer's copy ("Mia, in a yellow raincoat, runs") is said twice and weighs too much. A phrase
-    of two words or more from a look, whole words and any case, goes with a lead-in ("wearing a", "in", "with");
-    the punctuation left behind is tidied. Names and one-word phrases stay."""
-    out = prompt
-    for ref in cast:
-        phrases = {" ".join(part.split()) for part in _LOOK_SPLIT.split(ref.description)}
-        for phrase in sorted((p for p in phrases if len(p.split()) >= 2), key=len, reverse=True):
-            body = r"\s+".join(re.escape(word) for word in phrase.split())
-            out = re.sub(rf"(?<!\w){_LEAD_IN}{body}(?!\w)", "\x00", out, flags=re.I)
-    if out == prompt:
+    of two words or more from a look, whole words (a hyphen joins words) and any case, goes with a lead-in ("wearing
+    a", "in", "with"), and only in a sentence that names that character, so another person or a thing described with
+    the same words stays; a sentence that would lose all its words stays whole. The punctuation left behind is tidied.
+    Names and one-word phrases stay."""
+    parts = re.split(r"([.!?;]+(?:\s+|$))", prompt)
+    changed = False
+    for i in range(0, len(parts), 2):
+        sentence = parts[i]
+        out = sentence
+        for ref in cast:
+            name = " ".join(ref.name.split())
+            if not name or not re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", sentence, flags=re.I):
+                continue
+            phrases = {" ".join(part.split()) for part in _LOOK_SPLIT.split(ref.description)}
+            for phrase in sorted((p for p in phrases if len(p.split()) >= 2), key=len, reverse=True):
+                body = r"\s+".join(re.escape(word) for word in phrase.split())
+                out = re.sub(rf"(?<![\w-]){_LEAD_IN}{body}(?![\w-])", "\x00", out, flags=re.I)
+        if out == sentence:
+            continue
+        tidy = _tidy(out)
+        if re.search(r"\w", tidy):
+            parts[i] = tidy
+            changed = True
+    if not changed:
         return prompt
+    return " ".join("".join(parts).split()).strip(" ,;:")
+
+
+def _tidy(out: str) -> str:
+    """One sentence (its removed phrases marked with NUL) without them and the punctuation they leave."""
     out = re.sub(r"\x00(?:\s*[,;:]?\s*\x00)+", "\x00", out)
     out = re.sub(r"\s*,\s*\x00\s*,\s*", " ", out).replace("\x00", "")  # "Mia, <look>, runs": "Mia runs"
     out = re.sub(r"\s+([,.;:])", r"\1", out)
     out = re.sub(r"([,;:])(?:\s*[,;:])+", r"\1", out)
-    out = re.sub(r"[,;:]\s*\.", ".", out)
     out = re.sub(r"\(\s*[,;:]?\s*\)", "", out)
     out = re.sub(r"\(\s*[,;:]\s*", "(", out)
     out = re.sub(r"\s*[,;:]\s*\)", ")", out)

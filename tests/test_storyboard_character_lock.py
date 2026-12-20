@@ -285,6 +285,21 @@ class StripLooksTests(unittest.TestCase):
         for prompt, expected in cases.items():
             self.assertEqual(cast.strip_looks(prompt, [self.mia]), expected)
 
+    def test_only_the_named_characters_sentence_loses_words_and_whole_words_only(self):
+        from backend_service.storyboard.models import Reference
+
+        tom = Reference(id="c2", name="Tom", description="A tall man, grey suit.")
+        cases = {
+            # no name in the sentence: another person, or the same words about something else, stay
+            "A tall man in a grey suit opens the door.": "A tall man in a grey suit opens the door.",
+            "Tom waits. A tall man in a grey suit opens the door.": "Tom waits. A tall man in a grey suit opens the door.",
+            # a look word joined to another by a hyphen is not the look
+            "Tom holds a grey suit-shaped balloon.": "Tom holds a grey suit-shaped balloon.",
+            "Tom, a tall man in a grey suit, opens the door.": "Tom opens the door.",
+        }
+        for prompt, expected in cases.items():
+            self.assertEqual(cast.strip_looks(prompt, [tom]), expected)
+
     def test_apply_to_still_says_the_look_once(self):
         from backend_service.storyboard.models import Project
 

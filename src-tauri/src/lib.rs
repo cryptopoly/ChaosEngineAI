@@ -329,6 +329,23 @@ mod sidecar_thread_tests {
 /// media streams on and allow microphone / camera requests from our own page.
 /// macOS (wry grants WKWebView capture requests; TCC asks the user once) and
 /// Windows (WebView2 shows its own prompt) need nothing here.
+/// The window's own colours for the saved theme: its title bar, and the colour behind the page
+/// until the page has loaded (`--app-bg` in styles.css). Dark leaves the title bar following the
+/// system, as it always did.
+fn apply_window_theme(window: &tauri::WebviewWindow, saved: settings::SavedTheme) {
+    use settings::SavedTheme;
+    let light = match saved {
+        SavedTheme::Light => true,
+        SavedTheme::Dark => false,
+        SavedTheme::System => matches!(window.theme(), Ok(tauri::Theme::Light)),
+    };
+    if saved == SavedTheme::Light {
+        let _ = window.set_theme(Some(tauri::Theme::Light));
+    }
+    let (red, green, blue) = if light { (0xf2, 0xf4, 0xf7) } else { (0x0f, 0x12, 0x15) };
+    let _ = window.set_background_color(Some(tauri::window::Color(red, green, blue, 255)));
+}
+
 #[cfg(target_os = "linux")]
 fn allow_microphone(app: &tauri::App) {
     use webkit2gtk::glib::prelude::*;
@@ -375,6 +392,12 @@ pub fn run() {
             // built downstream pick up this value automatically.
             if let Some(locale) = settings::saved_locale() {
                 i18n::set_locale(&locale);
+            }
+
+            // Colour theme (D0269): colour the window before the page loads, so a light
+            // window never opens dark. The page keeps it in step afterwards (useTheme.ts).
+            if let Some(window) = app.get_webview_window("main") {
+                apply_window_theme(&window, settings::saved_theme());
             }
 
             // Register the manager in its default (not-yet-started) state

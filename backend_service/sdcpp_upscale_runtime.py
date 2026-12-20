@@ -1,7 +1,7 @@
 """Image upscaling (2x and 4x) with Kandinsky ImageSR 2.0 through the staged ``sd`` binary.
 
 sd.cpp runs this model only from a script in its Diffusion Graph Language (``sd -M dgl --script FILE``), not from
-plain flags. The script below is sd.cpp's own ``dgl-templates/kandinsky_imagesr/upscale.dgl`` at 999f489 (MIT) with
+plain flags. The script below is sd.cpp's own ``dgl-templates/kandinsky_imagesr/upscale.dgl`` at 999f489 (unchanged at f5917dd) (MIT) with
 the paths and the scale filled in here: it cuts the picture into overlapping 1024-pixel output tiles, restores each
 in one Euler step, and blends them. The result is exactly the source size times the scale.
 

@@ -57,7 +57,7 @@ folder for each binary it bundles, together with this file).
 - **Usage:** Cross-platform image and video generation lane (FLUX.1, Qwen-Image-2.1
   and the Wan GGUF rows). The MIT permission notice above applies to it, with the
   copyright holder named here.
-- **Pinned commit:** `999f489` (build 1243), `SDCPP_REF` in `scripts/build-sdcpp.sh`. The upscale script in
+- **Pinned commit:** `f5917dd` (build 1278), `SDCPP_REF` in `scripts/build-sdcpp.sh`. The upscale script in
   `backend_service/sdcpp_upscale_runtime.py` is adapted from its `dgl-templates/kandinsky_imagesr/upscale.dgl` (MIT).
 
 #### CUDA runtime DLLs beside `sd.exe` (Windows CUDA builds)

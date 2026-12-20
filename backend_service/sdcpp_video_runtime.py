@@ -398,7 +398,7 @@ class SdCppVideoEngine:
         offload: bool,
         images: dict[str, str] | None = None,
     ) -> list[str]:
-        """The audio-video command from docs/models/minimax_h3.md at sd.cpp 999f489 ("Legacy CLI"; unchanged since 3f8527a).
+        """The audio-video command from docs/models/minimax_h3.md at sd.cpp f5917dd ("Legacy CLI"; unchanged since 3f8527a).
 
         Text to audio-video by default; ``images`` adds ``--init-img`` (a start still, I2VA) and ``--end-img`` (with a
         start still, FL2VA), the doc's "First/last-frame conditioning" (also in the 682da3a build's ``--help``).

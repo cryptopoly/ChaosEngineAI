@@ -22,13 +22,15 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=lib/cuda-toolkit.sh
 source "$SCRIPT_DIR/lib/cuda-toolkit.sh"
 SDCPP_REPO="https://github.com/leejet/stable-diffusion.cpp.git"
-# Pinned commit (no longer floating ``master``). 999f489 (2026-12-14) moved from 4e1f8e1 (2026-12-09): Ideogram 4.6
+# Pinned commit (no longer floating ``master``). f5917dd (build 1278, 2026-12-20) moved from 999f489: 35 commits,
+# Pika H3 Flex LoRA templates and an FP16 overflow guard in H3, no flag added or removed; Qwen-Image 2.1 on the Mac
+# within 0.09/255 of the old build at the same speed. 999f489 (2026-12-14) moved from 4e1f8e1 (2026-12-09): Ideogram 4.6
 # and a smaller-tile retry when the VAE runs out of memory. Since 3b12781 the CLI runs through upstream's Diffusion Graph Language
 # (DGL) and the image builder passes --disable-image-metadata so PNGs carry no DGL script with local model
 # paths. Moving the pin means rerunning the sd.cpp
 # tests plus one real Qwen-Image 2.1 sd.cpp image on the old and the new build; bump it with
 # scripts/update-sdcpp.sh and the sd.cpp row in scripts/check-upstreams.py.
-SDCPP_REF="${SDCPP_REF:-999f489f3aca9cbe9f6ce93fa8cb9769a526c3be}"
+SDCPP_REF="${SDCPP_REF:-f5917dd27b6297f65683d1d8aaabf1990dc21e60}"
 SDCPP_DIR="${SDCPP_DIR:-/tmp/stable-diffusion.cpp}"
 INSTALL_DIR="${CHAOSENGINE_BIN_DIR:-$HOME/.chaosengine/bin}"
 

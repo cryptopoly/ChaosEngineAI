@@ -7,7 +7,7 @@ A ``generate`` request carries the same command name and argument list the CLI p
 (``MfluxImageEngine._build_command``), so every option the Studio sends (reference images, image
 strength, guidance, negative prompt, quantize, seed, size, steps) means exactly what it means on the
 command line: the arguments go through that command's own ``build_parser()`` and the model call below
-mirrors that command's ``main()`` in mflux 0.24.0. Re-check these handlers when
+mirrors that command's ``main()`` in mflux 0.24.0 (re-read at 0.25.0: FLUX 3 and Iris renders match 0.24). Re-check these handlers when
 ``scripts/install-mflux.sh`` moves ``MFLUX_VERSION``.
 
 The model stays loaded until the next request needs a different one (other command, model, quantize or

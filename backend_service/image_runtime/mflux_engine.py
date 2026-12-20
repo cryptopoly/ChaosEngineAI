@@ -57,7 +57,7 @@ _PEAK_RE = re.compile(r"Peak MLX memory:\s*([\d.]+)\s*GB", re.IGNORECASE)
 # The release scripts/install-mflux.sh installs (``MFLUX_VERSION``). An older
 # install lacks the newer commands and model names (FLUX 3 and Qwen-Image-2.1
 # Turbo need 0.23, Iris-3B 0.24), so the setup status reports it as outdated.
-MFLUX_REQUIRED_VERSION = "0.24.0"
+MFLUX_REQUIRED_VERSION = "0.25.0"
 
 
 def mflux_version_is_outdated(version: str | None) -> bool:
@@ -69,6 +69,16 @@ def mflux_version_is_outdated(version: str | None) -> bool:
 
     try:
         return parts(version) < parts(MFLUX_REQUIRED_VERSION)
+    except ValueError:
+        return False
+
+
+def picks_weights_by_memory(version: str | None) -> bool:
+    """Whether this mflux, given no ``--quantize``, picks pre-quantized weights by the Mac's memory (0.25 on)."""
+    if not version:
+        return False
+    try:
+        return tuple(int(p) for p in re.findall(r"\d+", version)[:3]) >= (0, 25, 0)
     except ValueError:
         return False
 
@@ -92,7 +102,7 @@ class MfluxFamily:
 MAX_EDIT_IMAGES = 4
 
 
-# Command names and flags read from mflux 0.24.0 (``--help`` of each command);
+# Command names and flags read from mflux 0.24.0 and checked again at 0.25.0 (``--help`` of each command);
 # re-check them when ``scripts/install-mflux.sh`` moves ``MFLUX_VERSION``.
 _FAMILIES: dict[str, MfluxFamily] = {
     "black-forest-labs/FLUX.1-schnell": MfluxFamily("mflux-generate", "schnell", init_image=True),
@@ -405,6 +415,10 @@ class MfluxImageEngine:
                 raise RuntimeError(f"{family.model} cannot take a reference image through mflux.")
         if config.mfluxQuantize:
             args += ["--quantize", str(int(config.mfluxQuantize))]
+        elif picks_weights_by_memory(read_version()):
+            # From 0.25 no -q loads a pre-quantized mflux-community repo sized to the Mac's memory: another
+            # download and other pixels. "none" keeps the upstream weights the app downloaded, unquantized.
+            args += ["--quantize", "none"]
         return args
 
     def _run(self, args: list[str], output_path: Path) -> float | None:

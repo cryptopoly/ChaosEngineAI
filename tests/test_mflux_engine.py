@@ -127,6 +127,16 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(qwen[qwen.index("--negative-prompt") + 1], "blurry")
         self.assertNotIn("--negative-prompt", self._args("black-forest-labs/FLUX.1-dev"))
 
+    def test_no_quantize_keeps_the_upstream_weights_from_025(self) -> None:
+        # 0.25 would otherwise load an mflux-community repo sized to the Mac's memory (another download).
+        with mock.patch("backend_service.image_runtime.mflux_engine.read_version", return_value="0.25.0"):
+            args = self._args("black-forest-labs/FLUX.1-dev")
+            self.assertEqual(args[args.index("--quantize") + 1], "none")
+            args = self._args("Qwen/Qwen-Image-2.1", mfluxQuantize=8)
+            self.assertEqual(args[args.index("--quantize") + 1], "8")
+        with mock.patch("backend_service.image_runtime.mflux_engine.read_version", return_value="0.24.0"):
+            self.assertNotIn("--quantize", self._args("black-forest-labs/FLUX.1-dev"))
+
     def test_quantize_comes_from_the_variant(self) -> None:
         args = self._args("Qwen/Qwen-Image-2.1", mfluxQuantize=8)
         self.assertEqual(args[args.index("--quantize") + 1], "8")
@@ -346,6 +356,7 @@ class MfluxRequiredVersionTests(unittest.TestCase):
 
         self.assertTrue(mflux_version_is_outdated("0.20.0"))
         self.assertTrue(mflux_version_is_outdated("0.23.0"))
-        self.assertFalse(mflux_version_is_outdated("0.24.0"))
-        self.assertFalse(mflux_version_is_outdated("0.24.1"))
+        self.assertTrue(mflux_version_is_outdated("0.24.0"))
+        self.assertFalse(mflux_version_is_outdated("0.25.0"))
+        self.assertFalse(mflux_version_is_outdated("0.25.1"))
         self.assertFalse(mflux_version_is_outdated(None))

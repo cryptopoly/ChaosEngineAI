@@ -32,7 +32,7 @@ VERSION_FILE="${BIN_DIR}/mflux.version"
 # Pinned: the command names and flags in the engine's family table were read
 # from this release. Bump together with that table. Override with
 # MFLUX_VERSION=<version> to try a newer build.
-MFLUX_VERSION="${MFLUX_VERSION:-0.24.0}"
+MFLUX_VERSION="${MFLUX_VERSION:-0.25.0}"
 # MFLUX_SOURCE overrides where pip installs from (a wheelhouse path or an
 # internal mirror); the pinned PyPI release is the default.
 MFLUX_SOURCE="${MFLUX_SOURCE:-mflux==${MFLUX_VERSION}}"

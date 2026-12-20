@@ -69,6 +69,16 @@ def convertible_source(item: dict[str, Any]) -> bool:
     return any(isinstance(a, str) and a.endswith(("ForCausalLM", "LMHeadModel", "ForConditionalGeneration")) for a in architectures or [])
 
 
+def history_full(count: int, limit: int) -> str | None:
+    """Why a benchmark run must not be made now, or None (B1431). The app keeps the newest ``limit`` runs: with the
+    history full, a run made here would push out the owner's oldest one, and deleting the run afterwards would not
+    bring it back."""
+    if count < limit:
+        return None
+    return (f"the saved benchmark history holds {count} of {limit} runs; a run here would push out the oldest "
+            "(delete one under Benchmarks to run this check)")
+
+
 def phase_21_benchmarks_conversion(cap: Any):
     import e2e_test_suite as suite  # scripts/ is on sys.path when the suite runs
 
@@ -152,6 +162,9 @@ def phase_21_benchmarks_conversion(cap: Any):
             item = _smallest(fmt)
             if item is None:
                 return "skip", f"no local {fmt} text model", {}
+            full = _no_room()
+            if full:
+                return "skip", full, {}
             code, body = _run(item, mode="throughput")
             if code != 200:
                 return "fail", f"HTTP {code}: {_detail(body)[:200]}", {"model": item["name"]}
@@ -181,6 +194,9 @@ def phase_21_benchmarks_conversion(cap: Any):
         item = state.get("speed_MLX")
         if item is None:
             return "skip", "no MLX model was benchmarked", {}
+        full = _no_room()
+        if full:
+            return "skip", full, {}
         code, body = _run(item, mode="perplexity", perplexityNumSamples=8, perplexitySeqLength=128)
         if code != 200:
             skip = _dataset_skip(body)
@@ -198,6 +214,9 @@ def phase_21_benchmarks_conversion(cap: Any):
         item = state.get("speed_MLX")
         if item is None:
             return "skip", "no MLX model was benchmarked", {}
+        full = _no_room()
+        if full:
+            return "skip", full, {}
         code, body = _run(item, mode="task_accuracy", taskName="mmlu", taskLimit=10, taskNumShots=5)
         if code != 200:
             skip = _dataset_skip(body)
@@ -218,6 +237,11 @@ def phase_21_benchmarks_conversion(cap: Any):
     def _history_ids() -> list[str]:
         code, body = _json("GET", "/api/workspace", timeout=60.0)
         return [run.get("id") for run in (body or {}).get("benchmarks") or []] if code == 200 else []
+
+    def _no_room() -> str | None:
+        from backend_service.helpers.persistence import MAX_BENCHMARK_RUNS
+
+        return history_full(len(_history_ids()), MAX_BENCHMARK_RUNS)
 
     def _cancel_run(item: dict[str, Any], ready, **extra: Any):
         """Start a run, wait until ``ready(progress)`` is true, cancel it. Returns (answer, snapshots, told)."""
@@ -251,6 +275,9 @@ def phase_21_benchmarks_conversion(cap: Any):
         item = state.get("speed_MLX")
         if item is None or not state.get("accuracy_ok"):
             return "skip", "no accuracy run was made, so no real run to cancel (the idle answer was checked)", {}
+        full = _no_room()  # the generation can finish before the cancel lands, and is then saved
+        if full:
+            return "skip", full, {}
         before = _history_ids()
         detail: dict[str, Any] = {}
 

@@ -8,7 +8,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from e2e_phases.phase_21_benchmarks_conversion import convertible_source  # noqa: E402
+from e2e_phases.phase_21_benchmarks_conversion import convertible_source, history_full  # noqa: E402
+
+
+class HistoryRoomTests(unittest.TestCase):
+    """B1431: phase 211 makes no saved run while the history is full, so the owner's oldest run is never pushed out."""
+
+    def test_room_left(self):
+        self.assertIsNone(history_full(0, 48))
+        self.assertIsNone(history_full(47, 48))
+
+    def test_full_history_skips_with_a_reason(self):
+        reason = history_full(48, 48)
+        self.assertIn("48 of 48", reason or "")
+        self.assertIn("push out the oldest", reason or "")
 
 
 class ConvertibleSourceTests(unittest.TestCase):

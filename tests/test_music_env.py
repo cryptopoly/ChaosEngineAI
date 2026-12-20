@@ -17,6 +17,22 @@ from unittest import mock
 from backend_service import music_env
 
 
+def _can_symlink() -> bool:
+    """Whether this account may make symbolic links (Windows needs Developer Mode or an admin for it, B1256)."""
+    import os
+
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            os.symlink(Path(folder) / "missing", Path(folder) / "link")
+        except (OSError, NotImplementedError):
+            return False
+    return True
+
+
+_SYMLINKS = _can_symlink()
+_NEEDS_SYMLINKS = "this account cannot make symbolic links, so large files are hard-linked or copied instead"
+
+
 class _EnvBox(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -145,6 +161,7 @@ class LaneAndMarkerTests(_EnvBox):
 
 
 class MirrorTests(_EnvBox):
+    @unittest.skipUnless(_SYMLINKS, _NEEDS_SYMLINKS)
     def test_large_files_are_linked_small_ones_copied_hidden_skipped(self) -> None:
         source = Path(self.tmp.name) / "snapshot"
         (source / "dit").mkdir(parents=True)
@@ -180,6 +197,7 @@ class MirrorTests(_EnvBox):
     def _variant(self, revision: str) -> dict:
         return {"repo": "ACE-Step/test", "revision": revision, "checkpointSubdir": "dit-model", "weightFolders": ["dit-model"]}
 
+    @unittest.skipUnless(_SYMLINKS, _NEEDS_SYMLINKS)
     def test_a_revision_bump_re_mirrors_and_is_recorded(self) -> None:
         from backend_service.helpers.music import weights_in_checkpoints
 
@@ -198,6 +216,7 @@ class MirrorTests(_EnvBox):
             self.assertEqual(music_env.read_mirror_manifest(), {"ACE-Step/test": "rev-new"})
             self.assertTrue(weights_in_checkpoints(self._variant("rev-new")))
 
+    @unittest.skipUnless(_SYMLINKS, _NEEDS_SYMLINKS)
     def test_a_dangling_link_is_repaired(self) -> None:
         source = self._snapshot("rev-a", b"a")
         with mock.patch.object(music_env, "hf_snapshot", return_value=source):
@@ -265,6 +284,7 @@ class MirrorTests(_EnvBox):
         self.assertIn("This file system does not allow links", mac)
         self.assertIn("this computer", mac)
 
+    @unittest.skipUnless(_SYMLINKS, _NEEDS_SYMLINKS)
     def test_links_still_need_no_notice(self) -> None:
         source = self._snapshot("rev-e", b"e")
         with mock.patch.object(music_env, "hf_snapshot", return_value=source):

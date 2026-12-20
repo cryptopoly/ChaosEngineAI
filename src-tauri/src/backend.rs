@@ -871,12 +871,14 @@ mod tests {
 
     #[test]
     fn runtime_info_keeps_a_soft_note_while_the_port_is_silent() {
-        let free = TcpListener::bind(("127.0.0.1", 0)).expect("bind").local_addr().expect("local addr").port();
+        // Port 0 never takes a connection. A port bound and dropped here could be taken by another program before
+        // the poll, which then read as an answer (B0170).
+        let silent = 0;
         let manager = manager(
             Some(Command::new("sleep").arg("30").spawn().expect("spawn sleep")),
             Some("slow start"),
             true,
-            free,
+            silent,
         );
         let info = manager.runtime_info();
         stop(&manager);

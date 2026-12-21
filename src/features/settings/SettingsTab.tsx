@@ -9,7 +9,7 @@ import { CleanupPanel } from "./CleanupPanel";
 import { AcceleratorsPanel, DiagnosticsPanel, DiskUsagePanel } from "./DiagnosticsPanel";
 import { LanguagePanel } from "./LanguagePanel";
 import { tabKeyTarget } from "../../utils/keyboard";
-import { onSettingsSectionRequest, takeRequestedSettingsSection, type SettingsSectionId } from "./settingsSection";
+import { onSettingsSectionRequest, requestedSettingsSection, type SettingsSectionId } from "./settingsSection";
 import { TermsDialog } from "../terms/TermsOfUse";
 import type { TermsSettings } from "../terms/termsLogic";
 import { AboutPanel } from "./AboutPanel";
@@ -131,7 +131,7 @@ export function SettingsTab({
   // concern — there's no need to thread it through the App-level workspace
   // or persist it across reloads (the user lands on "General" each time,
   // which matches the macOS Settings idiom of opening to the first pane).
-  const [activeSection, setActiveSection] = useState<SettingsSectionId>(() => takeRequestedSettingsSection() ?? "general");
+  const [activeSection, setActiveSection] = useState<SettingsSectionId>(() => requestedSettingsSection() ?? "general");
   useEffect(() => onSettingsSectionRequest(setActiveSection), []);
   const [readingTerms, setReadingTerms] = useState(false);
 

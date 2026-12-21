@@ -16,14 +16,14 @@ export function requestSettingsSection(id: SettingsSectionId): void {
   pending = id;
 }
 
-/** The section asked for before Settings mounted, once. */
-export function takeRequestedSettingsSection(): SettingsSectionId | null {
-  const id = pending;
-  pending = null;
-  return id;
+/** The section asked for before Settings mounted. Read-only, so a double-run initializer sees it both times. */
+export function requestedSettingsSection(): SettingsSectionId | null {
+  return pending;
 }
 
+/** Settings is open: later requests go straight to it, and the one it opened at is used up. */
 export function onSettingsSectionRequest(listener: (id: SettingsSectionId) => void): () => void {
+  pending = null;
   listeners.add(listener);
   return () => {
     listeners.delete(listener);

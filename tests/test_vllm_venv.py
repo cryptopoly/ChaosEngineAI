@@ -292,12 +292,20 @@ class EngineTests(_Home):
             patcher.start()
             self.addCleanup(patcher.stop)
 
+    def _remove_log(self):
+        # Close the server's log first: Windows refuses to delete a file that is still open.
+        handle = getattr(self.engine, "log_handle", None)
+        if handle is not None and not handle.closed:
+            handle.close()
+        if self.engine.log_path:
+            self.engine.log_path.unlink(missing_ok=True)
+
     def _load(self, **over):
         values = {"model_ref": "org/name", "model_name": "Name", "canonical_repo": "org/name", "source": "library",
                   "backend": "vllm", "path": None, "runtime_target": None, "cache_strategy": "native",
                   "cache_bits": 0, "fp16_layers": 0, "fused_attention": False, "fit_model_in_memory": True,
                   "context_tokens": 4096, **over}
-        self.addCleanup(lambda: self.engine.log_path and self.engine.log_path.unlink(missing_ok=True))
+        self.addCleanup(self._remove_log)
         return self.engine.load_model(**values)
 
     def test_the_key_travels_in_the_environment_and_not_on_the_command_line(self):

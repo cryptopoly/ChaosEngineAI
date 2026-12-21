@@ -89,7 +89,7 @@ class MigrationTests(Case):
                          (None, None, None))
 
     def test_the_sample_film_opens_with_nothing_lost(self):
-        raw = json.loads(SAMPLE.read_text())
+        raw = json.loads(SAMPLE.read_text(encoding="utf-8"))
         project = parse_project(SAMPLE.read_bytes())
         self.assertEqual(_lost(raw, dump(project)), [])
         self.assertTrue(all(r.candidates == [] and r.picked is None for r in project.references.all()))

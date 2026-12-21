@@ -240,7 +240,9 @@ class SetupRouteTests(unittest.TestCase):
 
     def test_triattention_install_leaves_the_gpu_runtime_torch_alone(self):
         """B1455: TriAttention's unpinned torch and huggingface-hub would replace the GPU runtime's in the extras folder."""
-        with mock.patch("backend_service.routes.setup.subprocess.run") as mock_run, \
+        # Linux: native Windows refuses TriAttention before pip runs (no triton build there).
+        with mock.patch("backend_service.routes.setup.sys.platform", "linux"), \
+                mock.patch("backend_service.routes.setup.subprocess.run") as mock_run, \
                 mock.patch("backend_service.routes.setup._extras_site_packages", return_value=Path("/tmp/x-extras")):
             mock_run.return_value = mock.Mock(returncode=0, stdout="OK", stderr="")
             self.client.post("/api/setup/install-package", json={"package": "triattention"})

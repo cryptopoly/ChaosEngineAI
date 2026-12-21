@@ -144,6 +144,10 @@ class RouteTests(Harness):
         self.assertIn("Finish the film", first["goal"])  # no brief saved: the film goes on from what is missing
         again = self.start(grant="manual")
         self.assertEqual((again["runId"], again["grant"]["mode"]), (first["runId"], "auto"))
+        # Stop only once the first turn has put its message in: a slow runner (Windows CI) can be stopped before.
+        deadline = time.monotonic() + 10.0
+        while not self.messages() and time.monotonic() < deadline:
+            time.sleep(0.05)
         stopped = self.client.post(f"{self.lead}/stop").json()["run"]
         self.assertEqual((stopped["state"], stopped["stopCode"], stopped["grant"]), ("stopped", "user_stopped", None))
         self.assertTrue(stopped["resumable"])

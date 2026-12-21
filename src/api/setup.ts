@@ -3,7 +3,7 @@
  *
  * Covers everything in Settings → Setup that POSTs an install or
  * progress-poll: pip / system packages, CUDA torch install with index
- * walk, GPU bundle background job, LongLive (FU-003) + mlx-video Wan
+ * walk, GPU bundle background job, mlx-video Wan
  * (FU-025) async installs, llama-server-turbo update probe,
  * capability refresh.
  *
@@ -55,7 +55,7 @@ export async function installSystemPackage(packageName: string): Promise<Install
   return await postJson<InstallResult>("/api/setup/install-system-package", { package: packageName }, 660000);
 }
 
-/** A system-package install (llama.cpp, llama-server-turbo, LongLive) running in the background. */
+/** A system-package install (llama.cpp, llama-server-turbo) running in the background. */
 export interface SystemInstallJob {
   package: string;
   status: "idle" | "running" | "success" | "failed" | "cancelled";
@@ -205,61 +205,9 @@ export async function getGpuBundleStatus(): Promise<GpuBundleJobState> {
 }
 
 // ---------------------------------------------------------------------------
-// LongLive async install (FU-003)
-// ---------------------------------------------------------------------------
-//
-// Same job pattern as the GPU bundle. The backend installer takes 10-20
-// minutes (pip ~30 packages, optional flash-attn build, ~8 GB of HF
-// weights) so we cannot run it through the synchronous
-// ``/api/setup/install-system-package`` route.
-//
-// ``LongLiveJobState`` is shaped as a subset of ``GpuBundleJobState``
-// so the same ``InstallLogPanel`` component can render either job.
-// LongLive doesn't have a CUDA-index walk or wheel-availability check,
-// so the LongLive-specific fields just default to neutral values.
-
-export interface LongLiveAttempt {
-  phase?: string;
-  package?: string;
-  // Always undefined for LongLive — the field exists in the type only
-  // so the shared ``InstallLogPanel`` can read it on the discriminated
-  // union without a per-job branch. Cheap to carry, expensive to fork
-  // the panel just to drop one optional property.
-  indexUrl?: string;
-  ok: boolean;
-  output: string;
-}
-
-export interface LongLiveJobState {
-  id: string;
-  phase: "idle" | "preflight" | "downloading" | "verifying" | "done" | "error";
-  message: string;
-  packageCurrent: string | null;
-  packageIndex: number;
-  packageTotal: number;
-  percent: number;
-  targetDir: string | null;
-  error: string | null;
-  startedAt: number;
-  finishedAt: number;
-  attempts: LongLiveAttempt[];
-  done: boolean;
-}
-
-export async function startLongLiveInstall(): Promise<LongLiveJobState> {
-  // Returns quickly — install runs in a backend daemon thread.
-  // Poll ``getLongLiveInstallStatus`` to follow progress.
-  return await postJson<LongLiveJobState>("/api/setup/install-longlive", {}, 15000);
-}
-
-export async function getLongLiveInstallStatus(): Promise<LongLiveJobState> {
-  return await fetchJson<LongLiveJobState>("/api/setup/install-longlive/status", 10000);
-}
-
-// ---------------------------------------------------------------------------
 // FU-056 Phase 8: vLLM-in-WSL install (Windows hosts only)
 //
-// Same background-job shape as LongLiveJobState so the existing
+// Same background-job shape as GpuBundleJobState so the existing
 // InstallLogPanel renders it without modification. The backend
 // endpoint is gated on ``sys.platform == 'win32'`` and rejects with
 // HTTP 400 on macOS / Linux — callers should gate the UI on
@@ -273,7 +221,7 @@ export interface VllmWslAttempt {
   output: string;
   // Always undefined for vllm-wsl attempts — declared so the shared
   // ``InstallLogPanel`` reads it on the discriminated union without a
-  // per-job branch. Same shape carrier the LongLive / MTPLX attempts
+  // per-job branch. Same shape carrier the MTPLX attempts
   // use.
   indexUrl?: string;
 }
@@ -337,7 +285,7 @@ export async function getVllmStatus(): Promise<VllmStatus> {
 // mlx-video Wan install (FU-025) — Apple Silicon only
 // ---------------------------------------------------------------------------
 //
-// Same pattern as LongLive: kick off a background job (download raw HF
+// Same pattern: kick off a background job (download raw HF
 // weights → run mlx_video.models.wan_2.convert → verify), poll status,
 // render attempts via InstallLogPanel.
 
@@ -433,7 +381,7 @@ export async function getWanInventory(): Promise<WanInventory> {
 // MTPLX install (feature/mtplx) — isolated venv + forked mlx
 // ---------------------------------------------------------------------------
 //
-// Same background-job shape as LongLiveJobState so the existing
+// Same background-job shape as GpuBundleJobState so the existing
 // InstallLogPanel renders it without modification.
 
 export interface MtplxAttempt {

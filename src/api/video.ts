@@ -2,7 +2,7 @@
  * Video-domain API endpoints.
  *
  * Mirrors ``./image`` for the video runtime: catalog, three runtime
- * probes (diffusers / LongLive / mlx-video), progress polling,
+ * probes (diffusers / mlx-video), progress polling,
  * downloads, preload + unload, generate + cancel, outputs CRUD +
  * blob-URL fetcher for the saved mp4 viewer.
  *
@@ -38,15 +38,6 @@ export async function getVideoRuntime(): Promise<VideoRuntimeStatus> {
   // total after the first probe so subsequent calls are fast, but the
   // initial one needs the headroom.
   const result = await fetchJson<{ runtime: VideoRuntimeStatus }>("/api/video/runtime", 30000);
-  return result.runtime;
-}
-
-export async function getLongLiveRuntime(): Promise<VideoRuntimeStatus> {
-  // LongLive probe is separate from the diffusers video runtime — it
-  // checks the isolated install marker at ~/.chaosengine/longlive rather
-  // than torch/diffusers on the host Python. Surfaces an install action
-  // in the Studio when the LongLive variant is selected but not yet set up.
-  const result = await fetchJson<{ runtime: VideoRuntimeStatus }>("/api/video/longlive", 30000);
   return result.runtime;
 }
 

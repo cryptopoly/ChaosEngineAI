@@ -7,7 +7,7 @@
  * inside VideoStudioTab — when the user picks a Wan-AI variant, this
  * component checks if the converted MLX dir is on disk and either
  * shows a ``Ready`` chip or an ``Install`` button. The install kicks
- * off the same background-job pattern LongLive uses (preflight →
+ * off the same background-job pattern as the other installers (preflight →
  * download-raw → convert → verify) and polls status at 1.5 Hz.
  *
  * Apple Silicon only — backend preflight rejects other platforms with

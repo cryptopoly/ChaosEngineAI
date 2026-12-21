@@ -312,9 +312,6 @@
       "status": "ステータス"
     },
     "unknown": "不明",
-    "longLive": {
-      "installNote": "LongLive は ~/.chaosengine/longlive の隔離された venv にインストールされます。CUDA のみ、ネットワークによって 5~15 分。"
-    },
     "sortLabel": {
       "likes": "いいねが多い順",
       "downloads": "ダウンロード数が多い順"

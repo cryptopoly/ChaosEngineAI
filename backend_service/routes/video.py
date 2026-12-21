@@ -112,23 +112,11 @@ def video_runtime_status(request: Request) -> dict[str, Any]:
     return {"runtime": state.video_runtime.capabilities()}
 
 
-@router.get("/api/video/longlive")
-def longlive_runtime_status(request: Request) -> dict[str, Any]:
-    """Probe the LongLive subprocess engine install.
-
-    Separate from ``/api/video/runtime`` so the Studio can show a dedicated
-    "Install LongLive" action without conflating it with the diffusers
-    engine state.
-    """
-    state = request.app.state.chaosengine
-    return {"runtime": state.video_runtime.longlive_capabilities()}
-
-
 @router.get("/api/video/mlx-runtime")
 def mlx_video_runtime_status(request: Request) -> dict[str, Any]:
     """Probe the mlx-video Apple Silicon engine.
 
-    Mirrors ``/api/video/longlive`` — separate from the diffusers probe so
+    Separate from the diffusers probe so
     the Studio can render a dedicated "Install mlx-video" affordance on
     Apple Silicon hosts. Reports unavailable on non-Apple platforms with a
     platform-mismatch message; the frontend hides the chip when

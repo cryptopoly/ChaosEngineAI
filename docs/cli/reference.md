@@ -205,8 +205,6 @@ Install + capability refresh endpoints
 | POST | `/api/setup/install-cuda-torch` | Install Cuda Torch |
 | POST | `/api/setup/install-gpu-bundle` | Start Install Gpu Bundle |
 | GET | `/api/setup/install-gpu-bundle/status` | Install Gpu Bundle Status |
-| POST | `/api/setup/install-longlive` | Start Install Longlive |
-| GET | `/api/setup/install-longlive/status` | Install Longlive Status |
 | POST | `/api/setup/install-mlx-video-wan` | Start Install Mlx Video Wan |
 | GET | `/api/setup/install-mlx-video-wan/status` | Install Mlx Video Wan Status |
 | POST | `/api/setup/install-mtplx` | Start Mtplx Install |
@@ -248,7 +246,6 @@ Video generation (Wan, LTX-Video, ...)
 | GET | `/api/video/download/status` | Video Download Status |
 | POST | `/api/video/generate` | Generate Video |
 | GET | `/api/video/library` | Video Library |
-| GET | `/api/video/longlive` | Longlive Runtime Status |
 | GET | `/api/video/mlx-runtime` | Mlx Video Runtime Status |
 | GET | `/api/video/outputs` | Video Outputs |
 | DELETE | `/api/video/outputs/{artifact_id}` | Delete Video Output Endpoint |

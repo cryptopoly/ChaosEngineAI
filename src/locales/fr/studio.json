@@ -580,7 +580,6 @@
       "makesSound": "avec son",
       "upTo": "jusqu'à {width} × {height} sur cet ordinateur",
       "ltx2Missing": "Moteur LTX-2.3 non installé",
-      "longLiveMissing": "Moteur LongLive non installé",
       "restartNeeded": "Redémarrez le backend pour terminer l'installation",
       "mlxVideoMissing": "Moteur mlx-video non installé",
       "gpuInactive": "Accélération GPU inactive"

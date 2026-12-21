@@ -3,30 +3,28 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type {
   GpuBundleJobState,
-  LongLiveJobState,
   MfluxJobState,
   MtplxJobState,
   TensorfoldJobState,
   VllmWslJobState,
 } from "../api";
 
-// The panel renders any background install job — GPU bundle, LongLive,
+// The panel renders any background install job — GPU bundle,
 // MTPLX, TensorFold, or WSL vLLM. All share the core fields (phase / message /
 // attempts / progress counters / targetDir). Treating the prop as a
 // union keeps all surfaces using one component without duplicating
 // auto-scroll, pip-noise filter, and terminal layout.
 export type InstallJobState =
   | GpuBundleJobState
-  | LongLiveJobState
   | MfluxJobState
   | MtplxJobState
   | TensorfoldJobState
   | VllmWslJobState;
 
-type InstallLogVariant = "gpu-bundle" | "longlive" | "ltx2" | "mflux" | "mtplx" | "tensorfold" | "vllm" | "vllm-wsl";
+type InstallLogVariant = "gpu-bundle" | "ltx2" | "mflux" | "mtplx" | "tensorfold" | "vllm" | "vllm-wsl";
 
 // Optional fields read by the meta line. ``GpuBundleJobState`` has these;
-// ``LongLiveJobState`` doesn't. Centralised here so the meta renderer
+// other job shapes don't. Centralised here so the meta renderer
 // can pluck whichever subset is present without a ``in`` ladder at the
 // call site.
 interface InstallJobMetaFields {
@@ -116,9 +114,7 @@ function InstallLogMeta({ job, t }: { job: InstallJobState; t: TFunction }) {
 }
 
 function formatStatusLabel(job: InstallJobState, variant: InstallLogVariant, t: TFunction): string {
-  const noun = variant === "longlive"
-    ? t("installLog.statusNoun.longlive", { defaultValue: "LongLive install" })
-    : variant === "mtplx"
+  const noun = variant === "mtplx"
     ? t("installLog.statusNoun.mtplx", { defaultValue: "MTPLX install" })
     : variant === "tensorfold"
     ? t("installLog.statusNoun.tensorfold", { defaultValue: "TensorFold install" })

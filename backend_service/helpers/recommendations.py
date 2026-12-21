@@ -81,8 +81,6 @@ def _video_engine(variant: dict[str, Any]) -> str:
         return "ltx2-mlx"
     if repo in _MLX_VIDEO_REPOS or "mlx-video" in runtime:
         return "mlx-video"
-    if repo.startswith("NVlabs/LongLive"):
-        return "longlive"
     return "diffusers"
 
 
@@ -112,7 +110,7 @@ def accepted_settings(variant: dict[str, Any], kind: str, hardware: HardwareClas
             keys.add("fp8LayerwiseCasting")
         return frozenset(keys)
     engine = _video_engine(variant)
-    if engine in {"ltx2-mlx", "longlive"}:
+    if engine in {"ltx2-mlx"}:
         return frozenset({"width", "height", "numFrames", "fps"})
     if engine == "mlx-video":
         return frozenset({"width", "height", "numFrames", "fps", "steps", "guidance"})

@@ -580,7 +580,6 @@
       "makesSound": "com som",
       "upTo": "até {width} × {height} neste computador",
       "ltx2Missing": "Mecanismo LTX-2.3 não instalado",
-      "longLiveMissing": "Mecanismo LongLive não instalado",
       "restartNeeded": "Reinicie o backend para concluir a instalação",
       "mlxVideoMissing": "Mecanismo mlx-video não instalado",
       "gpuInactive": "Aceleração de GPU inativa"

@@ -20,7 +20,7 @@ The install runs three steps inside the user's default WSL distro:
      functional (catches half-baked builds the way Phase 1's
      ``_safe_version`` does for the embedded runtime).
 
-Same single-job semantics as the LongLive installer: a second POST
+Single-job semantics: a second POST
 while running returns the running job state; completion state sticks
 around for a late status poll. Mirrors that module's structure on
 purpose so the frontend's ``InstallLogPanel`` can render WSL-vLLM

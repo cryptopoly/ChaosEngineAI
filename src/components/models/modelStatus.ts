@@ -10,7 +10,7 @@
  *      then paused. A running or paused transfer needs its Pause / Resume
  *      controls even when files are already on disk.
  *   2. installed: the backend validated the files, the download completed,
- *      or a runtime probe says the model is ready (LongLive).
+ *      or a runtime probe says the model is ready (voice).
  *   3. failed download, then broken library files, then partial local
  *      data: "needs attention".
  *   4. available: nothing on disk.
@@ -28,7 +28,7 @@ import type {
 export interface ModelStatusContext {
   /** The row's entry in the area's active-download map. */
   download?: DownloadStatus | null;
-  /** A runtime install is running for this row (LongLive). */
+  /** A runtime install is running for this row. */
   installing?: boolean;
 }
 

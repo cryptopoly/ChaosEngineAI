@@ -35,7 +35,7 @@ import type { NativeBackendStatus } from "../../types/server";
  *      inside the app.
  *   4. **WSL2 + CUDA ready, vLLM not installed** — the install
  *      button. Background-job pattern (start → poll status) same as
- *      LongLive / GPU bundle.
+ *      the GPU bundle.
  *   5. **vLLM ready** — green pill with the version. The install
  *      button collapses to "Reinstall" so a user who hit a half-baked
  *      build can recover without dropping to PowerShell.

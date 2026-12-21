@@ -39,7 +39,6 @@ function RuntimeBanner({ p, m, section }: SectionProps & { section: "facts" | "a
       gpuBundleRestartRequired={m.gpuBundleRestartRequired}
       isMlxVideoVariant={m.isMlxVideoVariant}
       isAppleSiliconHost={m.isAppleSiliconHost}
-      isLongLiveVariant={m.isLongLiveVariant}
       isWanRepo={m.isWanRepo}
       selectedRepo={m.selectedRepo}
       mp4EncoderMissing={m.mp4EncoderMissing}
@@ -47,10 +46,6 @@ function RuntimeBanner({ p, m, section }: SectionProps & { section: "facts" | "a
       mlxVideoInstalledScaffold={m.mlxVideoInstalledScaffold}
       missingTokenizerDeps={m.missingTokenizerDeps}
       otherMissingDependencies={m.otherMissingDependencies}
-      longLiveStatus={p.longLiveStatus}
-      longLiveJob={p.longLiveJob}
-      installingLongLive={p.installingLongLive}
-      onInstallLongLive={() => void p.onInstallLongLive()}
       mlxVideoStatus={p.mlxVideoStatus}
       installingMlxVideo={p.installingMlxVideo}
       onInstallMlxVideo={() => void p.onInstallMlxVideo()}
@@ -87,7 +82,6 @@ export function VideoStudioModelBar({
   // The line never says ready, or "loads on first run", while the engine the row runs on is missing.
   const problem = videoEngineProblem({
     ltx2Missing: m.ltx2MlxEngine && ltx2Missing,
-    longLiveMissing: m.isLongLiveVariant && p.longLiveStatus != null && !p.longLiveStatus.realGenerationAvailable,
     restartRequired: m.gpuBundleRestartRequired,
     engineAvailable: m.selectedVideoRuntimeStatus.realGenerationAvailable,
     mlxVideoMissing: m.isMlxVideoVariant && m.mlxVideoMissing,
@@ -95,7 +89,6 @@ export function VideoStudioModelBar({
   });
   const problemLabel: Record<NonNullable<typeof problem>, string> = {
     ltx2: t("videoStudio.status.ltx2Missing", { defaultValue: "LTX-2.3 engine not installed" }),
-    longLive: t("videoStudio.status.longLiveMissing", { defaultValue: "LongLive engine not installed" }),
     restart: t("videoStudio.status.restartNeeded", { defaultValue: "Restart the backend to finish the install" }),
     runtime: t("videoStudio.status.engineNotReady", { defaultValue: "Video engine not installed" }),
     mlxVideo: t("videoStudio.status.mlxVideoMissing", { defaultValue: "mlx-video engine not installed" }),

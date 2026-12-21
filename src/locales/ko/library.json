@@ -312,9 +312,6 @@
       "status": "상태"
     },
     "unknown": "알 수 없음",
-    "longLive": {
-      "installNote": "LongLive는 ~/.chaosengine/longlive의 격리된 venv에 설치됩니다. CUDA 전용이며 네트워크에 따라 5~15분 소요됩니다."
-    },
     "sortLabel": {
       "likes": "좋아요 많은 순",
       "downloads": "다운로드 많은 순"

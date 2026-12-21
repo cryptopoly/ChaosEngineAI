@@ -580,7 +580,6 @@
       "makesSound": "音声あり",
       "upTo": "このコンピューターで最大 {width} × {height}",
       "ltx2Missing": "LTX-2.3 エンジンが未インストールです",
-      "longLiveMissing": "LongLive エンジンが未インストールです",
       "restartNeeded": "インストールを完了するにはバックエンドを再起動してください",
       "mlxVideoMissing": "mlx-video エンジンが未インストールです",
       "gpuInactive": "GPU アクセラレーションが無効です"

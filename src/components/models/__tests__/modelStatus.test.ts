@@ -79,7 +79,7 @@ describe("resolveModelStatus", () => {
     });
   });
 
-  it("uses the runtime probe for installed (LongLive) and its install job for downloading", () => {
+  it("uses the runtime probe for installed and its install job for downloading", () => {
     expect(resolveModelStatus({ ...nothing, installedByRuntime: true }).state).toBe("installed");
     expect(resolveModelStatus({ ...nothing, installedByRuntime: false }).state).toBe("available");
     expect(resolveModelStatus(nothing, { installing: true }).state).toBe("downloading");

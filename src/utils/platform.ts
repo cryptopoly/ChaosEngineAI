@@ -20,8 +20,8 @@ import type { SystemStats } from "../types";
  *
  *   - ``isCudaHost`` — Windows x86_64, or Linux x86_64 / ARM64 (DGX Spark,
  *     GH200). vLLM, nunchaku,
- *     sageattention, dflash (CUDA package), triattention, kvpress,
- *     LongLive all need a CUDA-class GPU. macOS hosts can't reach
+ *     sageattention, dflash (CUDA package), triattention, kvpress
+ *     all need a CUDA-class GPU. macOS hosts can't reach
  *     these regardless of GPU brand (no CUDA drivers on macOS).
  *
  *   - ``isIntelMac`` — Darwin + x86_64. Rare today but worth gating
@@ -144,7 +144,7 @@ export function imageOrVideoVariantPlatformGate(variant: VariantLikeImageOrVideo
   if (tags.includes("apple-silicon")) {
     return "apple-silicon";
   }
-  if (runtime.includes("nunchaku") || runtime.includes("longlive") || repo.startsWith("nvlabs/longlive") || tags.includes("cuda")) {
+  if (runtime.includes("nunchaku") || tags.includes("cuda")) {
     return "cuda";
   }
   return "any";

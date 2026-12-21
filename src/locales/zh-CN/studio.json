@@ -580,7 +580,6 @@
       "makesSound": "带声音",
       "upTo": "在这台电脑上最大 {width} × {height}",
       "ltx2Missing": "未安装 LTX-2.3 引擎",
-      "longLiveMissing": "未安装 LongLive 引擎",
       "restartNeeded": "请重启后端以完成安装",
       "mlxVideoMissing": "未安装 mlx-video 引擎",
       "gpuInactive": "GPU 加速未启用"

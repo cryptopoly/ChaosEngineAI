@@ -88,7 +88,6 @@ class MlxVideoSupportedReposTests(unittest.TestCase):
     def test_is_mlx_video_repo_rejects_unrelated(self):
         self.assertFalse(_is_mlx_video_repo("genmo/mochi-1-preview"))
         self.assertFalse(_is_mlx_video_repo("THUDM/CogVideoX-5b"))
-        self.assertFalse(_is_mlx_video_repo("NVlabs/LongLive-1.3B"))
         self.assertFalse(_is_mlx_video_repo("Wan-AI/Wan2.1-T2V-1.3B-Diffusers"))
         self.assertFalse(_is_mlx_video_repo(None))
         self.assertFalse(_is_mlx_video_repo(""))

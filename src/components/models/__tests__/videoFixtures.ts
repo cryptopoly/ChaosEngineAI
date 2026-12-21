@@ -84,23 +84,6 @@ export function wan14bRows(): VideoModelVariant[] {
   ];
 }
 
-export function makeLongLiveVariant(overrides: Partial<VideoModelVariant> = {}): VideoModelVariant {
-  return makeVideoVariant({
-    id: "NVlabs/LongLive-1.3B",
-    familyId: "longlive",
-    name: "LongLive 1.3B",
-    provider: "NVlabs",
-    repo: "NVlabs/LongLive-1.3B",
-    link: "https://huggingface.co/Efficient-Large-Model/LongLive-1.3B",
-    runtime: "LongLive subprocess (torchrun)",
-    styleTags: ["general", "long-form"],
-    sizeGb: 10,
-    note: "CUDA only. Click Install LongLive to set up the isolated venv.",
-    releaseDate: "2025-09",
-    ...overrides,
-  });
-}
-
 export function downloadState(repo: string, state: DownloadStatus["state"], extra: Partial<DownloadStatus> = {}): DownloadStatus {
   return { repo, state, progress: 0.4, downloadedGb: 4, totalGb: 10, error: null, ...extra };
 }

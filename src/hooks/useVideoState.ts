@@ -15,7 +15,6 @@ import type {
   DownloadStatus,
   GpuBundleJobState,
   InstallResult,
-  LongLiveJobState,
 } from "../api";
 
 import {
@@ -26,11 +25,9 @@ import {
 } from "../features/video/downloadActions";
 import {
   isGpuBundleActive,
-  handleInstallLongLive as handleInstallLongLiveAction,
   handleInstallMlxVideo as handleInstallMlxVideoAction,
   handleInstallVideoGpuRuntime as handleInstallVideoGpuRuntimeAction,
   handleInstallVideoOutputDeps as handleInstallVideoOutputDepsAction,
-  refreshLongLiveStatus as refreshLongLiveStatusAction,
   refreshMlxVideoStatus as refreshMlxVideoStatusAction,
 } from "../features/video/installActions";
 import {
@@ -164,18 +161,7 @@ export function useVideoState(
     message: "Video runtime not initialised yet.",
     missingDependencies: [],
   });
-  // LongLive probe is separate from the diffusers video runtime — it
-  // checks an isolated install marker under ~/.chaosengine/longlive. We
-  // only populate it lazily when the user selects a LongLive variant so
-  // non-LongLive users don't pay the probe cost.
-  const [longLiveStatus, setLongLiveStatus] = useState<VideoRuntimeStatus | null>(null);
-  const [installingLongLive, setInstallingLongLive] = useState(false);
-  // Live LongLive install job — drives the InstallLogPanel rendered
-  // beside the "Install LongLive" button. Same async-poll pattern as
-  // ``gpuBundleJob`` so the user sees per-phase progress instead of
-  // staring at a spinner for 10-20 minutes.
-  const [longLiveJob, setLongLiveJob] = useState<LongLiveJobState | null>(null);
-  // mlx-video probe (FU-009). Same lazy pattern as LongLive — populated
+  // mlx-video probe (FU-009). Populated
   // when the Studio mounts on Apple Silicon so the chip can render
   // alongside diffusers/torch state without forcing every host to pay
   // the probe cost. ``null`` means "not yet probed"; an actual status
@@ -912,11 +898,6 @@ export function useVideoState(
     handleDeleteVideoOutput,
     handleInstallVideoOutputDeps,
     handleInstallVideoGpuRuntime,
-    longLiveStatus,
-    installingLongLive,
-    refreshLongLiveStatus,
-    handleInstallLongLive,
-    longLiveJob,
     mlxVideoStatus,
     installingMlxVideo,
     refreshMlxVideoStatus,
@@ -924,20 +905,6 @@ export function useVideoState(
     openVideoStudio,
     gpuBundleJob,
   };
-
-  async function refreshLongLiveStatus(): Promise<void> {
-    return refreshLongLiveStatusAction(setLongLiveStatus);
-  }
-
-  async function handleInstallLongLive(): Promise<InstallResult> {
-    return handleInstallLongLiveAction({
-      setInstallingLongLive,
-      setVideoBusyLabel,
-      setLongLiveJob,
-      setLongLiveStatus,
-      setError,
-    });
-  }
 
   async function refreshMlxVideoStatus(): Promise<void> {
     return refreshMlxVideoStatusAction(setMlxVideoStatus);

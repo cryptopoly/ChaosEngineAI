@@ -24,7 +24,7 @@ or no FLUX weights are on disk.
 | 3 | HTML Challenge | List + create + delete round-trip. Skipped when no MLX text model on disk. |
 | 4 | Image Studio | Catalog, library, runtime probes pass. If a model is installed, runs a 4-step 256×256 generation and confirms the artifact lands. |
 | 5 | Video Studio | Same shape as Phase 4 — catalog, library, mlx-runtime probes. Generation runs against any installed video model. |
-| 6 | Setup probes (read-only) | `mtplx-status`, `tensorfold-status`, `longlive-status`, `wan-status/inventory`, `gpu-bundle-info/status`, `turbo-update-check`. Destructive install actions are intentionally NOT run (too slow + side-effecty for a routine suite). |
+| 6 | Setup probes (read-only) | `mtplx-status`, `tensorfold-status`, `wan-status/inventory`, `gpu-bundle-info/status`, `turbo-update-check`. Destructive install actions are intentionally NOT run (too slow + side-effecty for a routine suite). |
 | 7 | Diagnostics + cleanup | `diagnostics-snapshot` + `log-tail` return data. No orphan MLX / llama-server / MTPLX / TensorFold subprocesses left dangling. Runtime returns to `idle` or `loaded` (not `error`). |
 
 ## Pass criteria

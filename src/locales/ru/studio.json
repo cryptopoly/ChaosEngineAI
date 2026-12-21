@@ -580,7 +580,6 @@
       "makesSound": "со звуком",
       "upTo": "до {width} × {height} на этом компьютере",
       "ltx2Missing": "Движок LTX-2.3 не установлен",
-      "longLiveMissing": "Движок LongLive не установлен",
       "restartNeeded": "Перезапустите бэкенд, чтобы завершить установку",
       "mlxVideoMissing": "Движок mlx-video не установлен",
       "gpuInactive": "GPU-ускорение не активно"

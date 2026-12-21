@@ -16,7 +16,7 @@ This module closes that gap:
   picks it up on the next retrieval (no restart, no env var needed).
 * ``GET  /api/setup/install-embedding-model/status`` — poll progress.
 
-Single-job background pattern, mirroring ``setup/longlive.py``.
+Single-job background pattern.
 """
 
 from __future__ import annotations
@@ -95,7 +95,7 @@ def get_rag_status() -> dict[str, Any]:
 class _EmbeddingJobState:
     """In-memory status for the embedding-model download.
 
-    Same single-job semantics as the LongLive installer: a second POST
+    Single-job semantics: a second POST
     while running returns the running job's state; state sticks around
     after completion so a late poll sees the final outcome.
     """

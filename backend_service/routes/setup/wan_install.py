@@ -1,6 +1,6 @@
 """mlx-video Wan installer endpoints (FU-025).
 
-Mirror of the LongLive install pattern but for the Apple Silicon
+Installer for the Apple Silicon
 Wan2.x → MLX conversion path. Phases: preflight, download-raw,
 convert, verify. Same single-job semantics, same InstallLogPanel
 attempt-row shape, same status poll cadence.
@@ -91,7 +91,7 @@ def _wan_install_job_worker(
 ) -> None:
     """Run the Wan installer + stream output into the shared job state.
 
-    Same buffering pattern as ``_longlive_job_worker``: per-phase line
+    Per-phase line
     accumulation flushed to an attempt row on each progress event,
     capped at 8000 chars to bound the response payload size.
     """

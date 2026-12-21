@@ -1046,20 +1046,6 @@ class DiffusersVideoEngine:
         return preferred_torch_dtype(torch, device)
 
 
-def _is_longlive_repo(repo: str | None) -> bool:
-    """Route LongLive repos to the subprocess engine, everything else to diffusers.
-
-    LongLive is not a diffusers pipeline — it ships as a torchrun-launched
-    script with its own CUDA-specific deps that we keep in an isolated
-    venv (see ``backend_service.longlive_engine``). Routing happens by
-    repo prefix so the rest of the video stack doesn't need to know
-    there's a second engine behind the manager.
-    """
-    if not repo:
-        return False
-    return repo.startswith("NVlabs/LongLive")
-
-
 # Load, generate and unload of the diffusers pipeline run on one thread so Windows hands its memory back on Unload
 # (see ``ModelThread``).
 _MODEL_THREAD = ModelThread("video-model")
@@ -1081,10 +1067,6 @@ class VideoRuntimeManager:
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._engine = DiffusersVideoEngine()
-        # Lazy-constructed so the LongLive import (and its probe, which
-        # shells out to nvidia-smi) doesn't run on every sidecar start —
-        # only when a LongLive repo is actually selected.
-        self._longlive: Any | None = None
         # Same pattern for mlx-video (FU-009). Probe-only in this phase
         # — generate() raises, preload/generate are not routed through
         # the manager yet. See ``mlx_video_runtime`` module docstring.
@@ -1095,12 +1077,6 @@ class VideoRuntimeManager:
         self._sdcpp_video: Any | None = None
         # ltx-2-mlx subprocess engine (LTX-2.3 on MLX, own venv).
         self._ltx2_mlx: Any | None = None
-
-    def _get_longlive(self) -> Any:
-        if self._longlive is None:
-            from backend_service.longlive_engine import LongLiveEngine
-            self._longlive = LongLiveEngine()
-        return self._longlive
 
     def _get_mlx_video(self) -> Any:
         if self._mlx_video is None:
@@ -1149,10 +1125,6 @@ class VideoRuntimeManager:
             status["loadedModelRepo"] = warm_loaded_repo()  # a warm ltx-2-mlx pipeline counts as loaded
         return status
 
-    def longlive_capabilities(self) -> dict[str, Any]:
-        """Probe the LongLive engine separately so the Studio can surface install state."""
-        return self._get_longlive().probe().to_dict()
-
     def mlx_video_capabilities(self) -> dict[str, Any]:
         """Probe the mlx-video engine so Setup can surface install state.
 
@@ -1184,12 +1156,6 @@ class VideoRuntimeManager:
         if requires_sdcpp(repo):
             return self._get_sdcpp_video().probe().to_dict()  # one process per clip: nothing to hold in memory
         with self._lock:
-            if _is_longlive_repo(repo):
-                engine = self._get_longlive()
-                status = engine.probe()
-                if not status.realGenerationAvailable:
-                    raise RuntimeError(status.message)
-                return engine.preload(repo).to_dict()
             if self._is_ltx2_mlx_repo(repo):
                 return self._get_ltx2_mlx().preload(repo).to_dict()
             if self._is_mlx_video_repo(repo):
@@ -1208,8 +1174,6 @@ class VideoRuntimeManager:
 
     def unload(self, repo: str | None = None) -> dict[str, Any]:
         with self._lock:
-            if _is_longlive_repo(repo):
-                return self._get_longlive().unload(repo).to_dict()
             if self._is_ltx2_mlx_repo(repo):
                 return self._get_ltx2_mlx().unload(repo).to_dict()
             if self._is_mlx_video_repo(repo):
@@ -1230,16 +1194,6 @@ class VideoRuntimeManager:
         the runtime isn't ready, raise a clear error so the route can return
         a proper 4xx.
         """
-        if _is_longlive_repo(config.repo):
-            engine = self._get_longlive()
-            status = engine.probe()
-            if not status.realGenerationAvailable:
-                raise RuntimeError(status.message)
-            with self._lock:
-                video = engine.generate(config)
-                runtime = engine.probe().to_dict()
-            return video, runtime
-
         if self._is_ltx2_mlx_repo(config.repo):
             ltx2 = self._get_ltx2_mlx()
             status = ltx2.probe()

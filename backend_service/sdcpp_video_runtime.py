@@ -1,7 +1,7 @@
 """stable-diffusion.cpp video runtime (FU-008).
 
 Wraps the staged ``sd`` binary from ``leejet/stable-diffusion.cpp`` (MIT)
-as a subprocess engine, mirroring ``MlxVideoEngine`` and ``LongLiveEngine``.
+as a subprocess engine, mirroring ``MlxVideoEngine``.
 Targets cross-platform GGUF video generation: Metal on Apple Silicon,
 CUDA on Windows/Linux. The binary itself supports SD 1.x/2.x/XL, FLUX.1/2,
 **Wan 2.1 / Wan 2.2 video**, Qwen Image, and Z-Image — this engine wires
@@ -18,8 +18,7 @@ ROUTING
 -------
 - Apple Silicon: prefer mlx-video for LTX-2 first, then sd.cpp for
   Wan GGUF, then diffusers MPS as fallback.
-- Windows/Linux + CUDA: prefer LongLive for Wan 2.1 long-clip mode,
-  then sd.cpp for Wan GGUF, then diffusers + bnb NF4 for full-precision.
+- Windows/Linux + CUDA: sd.cpp for Wan GGUF, then diffusers + bnb NF4 for full-precision.
 - Fallback: diffusers everywhere.
 """
 

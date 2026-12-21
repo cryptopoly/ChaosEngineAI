@@ -235,14 +235,6 @@ describe("hasNvidiaGpu", () => {
   });
 });
 
-describe("LongLive is CUDA-only", () => {
-  it("is gated to CUDA hosts", () => {
-    expect(
-      imageOrVideoVariantPlatformGate({ runtime: "LongLive subprocess (torchrun)", repo: "NVlabs/LongLive-1.3B" }),
-    ).toBe("cuda");
-  });
-});
-
 describe("filterFamiliesForHost", () => {
   const families = [
     { id: "qwen", variants: [{ backend: "mlx" }, { backend: "llama.cpp" }] },

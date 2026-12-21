@@ -510,7 +510,7 @@ class VideoGenerationRequest(BaseModel):
     # upstream README quality recommendation; ``0.0`` disables STG and
     # frees ~33 % wall time per step at a mild quality cost. Distilled
     # pipelines ignore the value (they run a fixed sampler), and other
-    # video runtimes (diffusers MPS, LongLive) do not consume it.
+    # video runtimes (diffusers MPS) do not consume it.
     stgScale: float = Field(default=1.0, ge=0.0, le=3.0)
     # FU-018: TAESD / TAEHV preview-decode VAE swap. Preview-only quality
     # knob — when True the engine swaps ``pipeline.vae`` for the matching

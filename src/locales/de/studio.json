@@ -580,7 +580,6 @@
       "makesSound": "mit Ton",
       "upTo": "bis zu {width} × {height} auf diesem Computer",
       "ltx2Missing": "LTX-2.3-Engine nicht installiert",
-      "longLiveMissing": "LongLive-Engine nicht installiert",
       "restartNeeded": "Backend neu starten, um die Installation abzuschließen",
       "mlxVideoMissing": "mlx-video-Engine nicht installiert",
       "gpuInactive": "GPU-Beschleunigung nicht aktiv"

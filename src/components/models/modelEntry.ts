@@ -81,7 +81,7 @@ export interface ModelEntry<TSource = unknown> {
   /** Something is on disk, complete or not. */
   hasLocalData: boolean;
   /** Installed according to a runtime probe rather than the catalog
-   * (LongLive). ``true`` promotes the row to installed; anything else
+   * (voice). ``true`` promotes the row to installed; anything else
    * leaves the decision to the catalog fields. */
   installedByRuntime?: boolean | null;
   /** The runtime has this model in memory right now. */

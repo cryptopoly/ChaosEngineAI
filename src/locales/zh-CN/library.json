@@ -312,9 +312,6 @@
       "status": "状态"
     },
     "unknown": "未知",
-    "longLive": {
-      "installNote": "LongLive 安装到 ~/.chaosengine/longlive 下的独立 venv。仅支持 CUDA,根据网络情况需要 5-15 分钟。"
-    },
     "sortLabel": {
       "likes": "最受欢迎优先",
       "downloads": "下载量最多优先"

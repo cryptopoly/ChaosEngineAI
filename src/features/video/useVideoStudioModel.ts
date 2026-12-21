@@ -58,7 +58,6 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
     videoCacheRelL1Thresh,
     onVideoCacheRelL1ThreshChange,
     videoFastPreview,
-    onRefreshLongLiveStatus,
     mlxVideoStatus,
     onRefreshMlxVideoStatus,
   } = props;
@@ -131,17 +130,7 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
   // ticked "generate anyway" for a 720×480 × 33-frame Wan 2.2 run does not keep it when they bump
   // frames to 161, because the new configuration has its own risk profile.
 
-  // Probe LongLive install state whenever the user selects a LongLive
-  // variant so the Studio can surface an install callout without the
-  // user having to click "generate" to find out the subprocess engine
-  // isn't ready yet.
-  const isLongLiveVariant =
-    selectedVideoVariant?.repo?.startsWith("NVlabs/LongLive") ?? false;
-  useEffect(() => {
-    if (isLongLiveVariant) onRefreshLongLiveStatus();
-  }, [isLongLiveVariant, onRefreshLongLiveStatus]);
-
-  // Same probe-on-select pattern for mlx-video. Backend probe is
+  // Probe-on-select for mlx-video. Backend probe is
   // cheap (find_spec + platform check, no torch import) so refreshing
   // when the user picks a Wan/LTX variant gives the chip up-to-date
   // install state. Off-platform the probe returns ``device=null``
@@ -330,7 +319,6 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
     hasAnyInstalled,
     selectedSlow,
     selectedSlowAlternativeName,
-    isLongLiveVariant,
     isMlxVideoVariant,
     isLtx2DistilledVariant,
     fixedSampler,

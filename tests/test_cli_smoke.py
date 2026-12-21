@@ -139,8 +139,6 @@ class CLIParserTests(unittest.TestCase):
             ["video-runtime"],
             ["video-library"],
             ["video-catalog"],
-            ["longlive-install"],
-            ["longlive-status"],
             ["wan-install"],
             ["wan-status"],
             ["wan-inventory"],
@@ -203,7 +201,6 @@ class CLIParserTests(unittest.TestCase):
             ["settings-storage-set", "--body", "{}"],
             ["settings-storage-move", "--destination", "/tmp"],
             ["settings-storage-move-status"],
-            ["video-longlive"],
             ["video-mlx-runtime"],
             ["v1-models"],
         ]:

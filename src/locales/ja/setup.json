@@ -34,7 +34,6 @@
   "installLog": {
     "finalStatus": "最終ステータス:",
     "statusNoun": {
-      "longlive": "LongLive インストール",
       "gpuBundle": "インストール",
       "mtplx": "MTPLX インストール",
       "tensorfold": "TensorFold インストール",

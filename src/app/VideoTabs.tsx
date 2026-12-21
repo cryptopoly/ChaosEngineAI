@@ -44,9 +44,6 @@ export function VideoModelsView({ ctx }: { ctx: AppTabContext }) {
       fileRevealLabel={fileRevealLabel}
       nativeBackends={nativeBackends}
       hostSystem={workspace.system}
-      longLiveStatus={videoState.longLiveStatus}
-      installingLongLive={videoState.installingLongLive}
-      longLiveJob={videoState.longLiveJob}
       onActiveTabChange={setActiveTab}
       onOpenVideoStudio={videoState.openVideoStudio}
       onVideoDownload={(repo, modelId) => void videoState.handleVideoDownload(repo, modelId)}
@@ -54,8 +51,6 @@ export function VideoModelsView({ ctx }: { ctx: AppTabContext }) {
       onDeleteVideoDownload={(repo) => void videoState.handleDeleteVideoDownload(repo)}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
       onRevealPath={(path) => void handleRevealPath(path)}
-      onRefreshLongLiveStatus={() => void videoState.refreshLongLiveStatus()}
-      onInstallLongLive={() => videoState.handleInstallLongLive()}
       onTerritoryGateChanged={() => void getVideoCatalog().then((r) => videoState.setVideoCatalog(r.families)).catch(() => undefined)}
     />
   );
@@ -163,11 +158,6 @@ export function VideoStudioView({ ctx }: { ctx: AppTabContext }) {
       onInstallCudaTorch={() => void handleInstallCudaTorch()}
       installingCudaTorch={installingCudaTorch}
       cudaTorchResult={cudaTorchRawResult}
-      longLiveStatus={videoState.longLiveStatus}
-      installingLongLive={videoState.installingLongLive}
-      onRefreshLongLiveStatus={() => void videoState.refreshLongLiveStatus()}
-      onInstallLongLive={() => videoState.handleInstallLongLive()}
-      longLiveJob={videoState.longLiveJob}
       mlxVideoStatus={videoState.mlxVideoStatus}
       installingMlxVideo={videoState.installingMlxVideo}
       onRefreshMlxVideoStatus={() => void videoState.refreshMlxVideoStatus()}

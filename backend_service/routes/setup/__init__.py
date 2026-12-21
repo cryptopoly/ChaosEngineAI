@@ -215,11 +215,6 @@ def _workspace_root() -> Path:
 
 
 def _installable_system_packages(python_executable: str) -> dict[str, list[str]]:
-    # LongLive's install runs a multi-minute clone + pip install + weight
-    # download, so it needs the longer 10-minute system-install timeout
-    # rather than the 5-minute pip path. We invoke it as a Python module
-    # rather than a shell script so Windows hosts don't need Git Bash.
-    # The installer itself rejects macOS (CUDA-only).
     scripts = _workspace_root() / "scripts"
     # Windows cannot start a .sh file: it has its own PowerShell port of the builder.
     turbo = (
@@ -230,7 +225,6 @@ def _installable_system_packages(python_executable: str) -> dict[str, list[str]]
     return {
         "llama.cpp": ["brew", "install", "llama.cpp"],
         "llama-server-turbo": turbo,
-        "longlive": [python_executable, "-m", "backend_service.longlive_installer"],
     }
 
 
@@ -476,7 +470,7 @@ def refresh_capabilities_endpoint(request: Request) -> dict[str, Any]:
 #
 # Each installer is either a synchronous endpoint that runs a few short
 # pip calls (``cuda_torch``, ``turbo``) or a single-job background pattern
-# (``gpu_bundle``, ``longlive``, ``wan_install``: POST kicks off a daemon
+# (``gpu_bundle``, ``wan_install``: POST kicks off a daemon
 # thread, GET polls status, frontend renders attempt rows via
 # ``InstallLogPanel``). They live in dedicated submodules to keep this
 # file focused; sub-routers are included on ``router`` at the bottom
@@ -486,8 +480,6 @@ def refresh_capabilities_endpoint(request: Request) -> dict[str, Any]:
 #     PyTorch CUDA download indexes (cu124 → nightly cu128).
 #   * ``setup/gpu_bundle.py`` — one-click "Install GPU support" flow:
 #     torch + diffusers + transformers + video runtime deps.
-#   * ``setup/longlive.py`` — clone + venv + pip requirements +
-#     ~8 GB weights download. Uses its own job-state singleton.
 #   * ``setup/turbo.py`` — llama-server-turbo update-check.
 #   * ``setup/wan_install.py`` — download raw HF Wan checkpoint +
 #     convert weights to MLX. Same pattern, separate job state.
@@ -511,7 +503,6 @@ from backend_service.routes.setup.gpu_bundle import (
 )
 from backend_service.routes.setup.gpu_bundle import router as _gpu_bundle_router
 from backend_service.routes.setup.llama_server import router as _llama_server_router
-from backend_service.routes.setup.longlive import router as _longlive_router
 from backend_service.routes.setup.mflux import router as _mflux_router
 from backend_service.routes.setup.ltx2 import router as _ltx2_router
 from backend_service.routes.setup.llama_cuda import router as _llama_cuda_router
@@ -534,7 +525,6 @@ router.include_router(_embedding_model_router)
 router.include_router(_ffmpeg_router)
 router.include_router(_gpu_bundle_router)
 router.include_router(_llama_server_router)
-router.include_router(_longlive_router)
 router.include_router(_mflux_router)
 router.include_router(_ltx2_router)
 router.include_router(_llama_cuda_router)

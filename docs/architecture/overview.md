@@ -131,7 +131,7 @@ Every API surface lives in its own file under `backend_service/routes/`:
 | `openai_compat.py` | `/v1/*` |
 | `server.py` | `/api/server/*` |
 | `settings.py` | `/api/settings/*` |
-| `setup/` | `/api/setup/*` — submodules per installer (mtplx, tensorfold, longlive, wan, gpu_bundle, cuda_torch, turbo) |
+| `setup/` | `/api/setup/*` — submodules per installer (mtplx, tensorfold, wan, gpu_bundle, cuda_torch, turbo) |
 | `storage.py` | `/api/settings/storage/*` |
 | `video.py` | `/api/video/*` |
 | `workspaces.py` | `/api/workspaces/*` |

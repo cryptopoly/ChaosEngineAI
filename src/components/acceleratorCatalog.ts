@@ -157,7 +157,7 @@ export const ACCELERATOR_CATALOG: ReadonlyArray<AcceleratorMeta> = [
   {
     id: "triattention",
     label: "TriAttention",
-    shortLabel: "KV compressor + LongLive",
+    shortLabel: "KV compressor",
     // The full pip git+url is resolved server-side by the install-package
     // registry — the client only needs the package name as the registry
     // key. Keeps the catalog readable + avoids leaking the upstream pin
@@ -168,7 +168,7 @@ export const ACCELERATOR_CATALOG: ReadonlyArray<AcceleratorMeta> = [
     // FU-171: the chat KV compression only runs on vLLM 0.18 or older (the
     // app's vLLM is newer) and needs a per-model stats file.
     speedupClaim: "Real-time long Wan video; chat KV compression only on vLLM 0.18 or older",
-    appliesTo: "Wan 2.1 1.3B (LongLive), long generations with a per-model stats file",
+    appliesTo: "Wan 2.1 1.3B, long generations with a per-model stats file",
     // Pulls torch, not vLLM, and needs triton, which has no Windows build: it installs on Linux or inside WSL2, not on native Windows (see ``_WINDOWS_UNSUPPORTED``).
     sizeOnDiskLabel: "Several GB with PyTorch (Linux or WSL2 only)",
     installMode: "async",
@@ -203,9 +203,8 @@ export function getAccelerator(id: string): AcceleratorMeta | undefined {
  *     pipeline. Includes everything nunchaku covers, plus video DiTs
  *     (Wan, HunyuanVideo, LTX-Video, CogVideoX, Mochi). UNet
  *     pipelines no-op.
- *   - **triattention** (FU-003 + FU-002): Wan 2.1 1.3B real-time
- *     long video via LongLive. Other Wan sizes don't carry the
- *     LongLive LoRAs yet.
+ *   - **triattention** (FU-002): Wan 2.1 1.3B only; other Wan sizes
+ *     are not matched yet.
  *
  * Returns the accelerator ids in display-priority order — most
  * impactful first. Empty array = no DiT accelerator applies
@@ -252,9 +251,8 @@ export function getApplicableAccelerators(repo: string | null | undefined): Acce
   const matchesVideo = videoFamilies.some((needle) => lower.includes(needle));
   const matchesSageAttention = matchesNunchaku || matchesVideo;
 
-  // TriAttention specifically targets Wan 2.1 1.3B for LongLive
-  // real-time long-clip mode; other Wan sizes don't carry the LongLive
-  // LoRAs yet. Keep the match narrow until upstream broadens.
+  // TriAttention is matched on Wan 2.1 1.3B only. Keep the match narrow
+  // until upstream broadens.
   const matchesTriAttention = /wan[-.]?2\.1[-_]t2v[-_]1\.3b/i.test(lower);
 
   const result: AcceleratorId[] = [];
@@ -306,7 +304,7 @@ export function isAcceleratorShownOnHost(
 
 
 /** The boosters patch a diffusers pipeline. MLX-native engines (mflux,
- * mlx-video), the stable-diffusion.cpp subprocess and LongLive never load
+ * mlx-video), the stable-diffusion.cpp subprocess never load
  * one, so none of them applies to those variants. */
 function runsOnDiffusers(runtime: string | undefined): boolean {
   const label = (runtime ?? "").toLowerCase();
@@ -315,7 +313,6 @@ function runsOnDiffusers(runtime: string | undefined): boolean {
     || label.includes("mlx")
     || label.includes("stable-diffusion.cpp")
     || label.includes("sd.cpp")
-    || label.includes("longlive")
   );
 }
 

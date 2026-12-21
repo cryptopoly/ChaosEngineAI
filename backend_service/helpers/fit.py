@@ -169,7 +169,7 @@ def platform_gate(variant: dict[str, Any], kind: str) -> str:
         or "apple-silicon" in tags
     ):
         return "apple-silicon"
-    if "nunchaku" in runtime or "longlive" in runtime or repo.startswith("nvlabs/longlive") or "cuda" in tags:
+    if "nunchaku" in runtime or "cuda" in tags:
         return "cuda"
     return "any"
 

@@ -128,7 +128,7 @@ describe("getApplicableAccelerators", () => {
     expect(getApplicableAccelerators("genmo/mochi-1-preview")).toEqual(["sageattention"]);
   });
 
-  it("adds triattention for the specific Wan2.1 1.3B repo LongLive targets", () => {
+  it("adds triattention for the specific Wan2.1 1.3B repo", () => {
     expect(getApplicableAccelerators("Wan-AI/Wan2.1-T2V-1.3B")).toEqual([
       "sageattention",
       "triattention",
@@ -198,8 +198,8 @@ describe("getApplicableAcceleratorsForHost", () => {
     expect(getApplicableAcceleratorsForHost(flux, pcNoGpu)).toEqual([]);
   });
 
-  it("shows no booster for MLX-native, sd.cpp or LongLive variants", () => {
-    for (const runtime of ["mflux (MLX native)", "stable-diffusion.cpp (subprocess)", "LongLive subprocess (torchrun)", "mlx-video"]) {
+  it("shows no booster for MLX-native or sd.cpp variants", () => {
+    for (const runtime of ["mflux (MLX native)", "stable-diffusion.cpp (subprocess)", "mlx-video"]) {
       expect(getApplicableAcceleratorsForHost({ repo: "Qwen/Qwen-Image-2.1", runtime }, pcNvidia)).toEqual([]);
     }
   });

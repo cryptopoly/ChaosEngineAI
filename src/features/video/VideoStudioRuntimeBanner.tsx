@@ -1,6 +1,6 @@
 /**
  * Top callout in VideoStudio — runtime status, chip row, and the
- * stack of contextual install actions (CUDA torch, LongLive, mlx-
+ * stack of contextual install actions (CUDA torch, mlx-
  * video, mp4 encoder, missing tokenizer deps, GPU bundle bundle).
  *
  * Pulled out of ``VideoStudioTab.tsx`` so the tab keeps composition
@@ -18,7 +18,6 @@ import { WanRuntimeInstaller } from "../../components/WanRuntimeInstaller";
 import type {
   CudaTorchInstallResult,
   GpuBundleJobState,
-  LongLiveJobState,
 } from "../../api";
 import type { VideoModelVariant, VideoRuntimeStatus } from "../../types";
 import type { NativeBackendStatus } from "../../types/server";
@@ -41,7 +40,6 @@ export interface VideoStudioRuntimeBannerProps {
   gpuBundleRestartRequired: boolean;
   isMlxVideoVariant: boolean;
   isAppleSiliconHost: boolean;
-  isLongLiveVariant: boolean;
   isWanRepo: boolean;
   selectedRepo: string;
   mp4EncoderMissing: boolean;
@@ -49,11 +47,6 @@ export interface VideoStudioRuntimeBannerProps {
   mlxVideoInstalledScaffold: boolean;
   missingTokenizerDeps: string[];
   otherMissingDependencies: string[];
-  // LongLive
-  longLiveStatus: VideoRuntimeStatus | null;
-  longLiveJob: LongLiveJobState | null;
-  installingLongLive: boolean;
-  onInstallLongLive: () => void;
   // mlx-video
   mlxVideoStatus: VideoRuntimeStatus | null;
   installingMlxVideo: boolean;
@@ -97,7 +90,6 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
     gpuBundleRestartRequired,
     isMlxVideoVariant,
     isAppleSiliconHost,
-    isLongLiveVariant,
     isWanRepo,
     selectedRepo,
     mp4EncoderMissing,
@@ -105,10 +97,6 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
     mlxVideoInstalledScaffold,
     missingTokenizerDeps,
     otherMissingDependencies,
-    longLiveStatus,
-    longLiveJob,
-    installingLongLive,
-    onInstallLongLive,
     mlxVideoStatus,
     installingMlxVideo,
     onInstallMlxVideo,
@@ -201,8 +189,7 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
           <span className="badge warning">{t("videoStudioRuntimeBanner.restartRequired", { defaultValue: "Restart required" })}</span>
         ) : null}
         {/* The "Engine: …" muted chip is suppressed when a more
-          * specific engine badge (mlx-video accent / LongLive
-          * status) already renders below — they would otherwise
+          * specific engine badge (mlx-video accent) already renders below — they would otherwise
           * report the same activeEngine string twice. We still
           * surface it for diffusers/torch and for fallback states
           * since nothing else announces the engine in those cases. */}
@@ -253,17 +240,6 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
         {otherMissingDependencies.slice(0, 4).map((dependency) => (
           <span key={dependency} className="badge subtle">{dependency}</span>
         ))}
-        {isLongLiveVariant && longLiveStatus ? (
-          <span
-            className={`badge ${
-              longLiveStatus.realGenerationAvailable ? "success" : "warning"
-            }`}
-          >
-            {longLiveStatus.realGenerationAvailable
-              ? t("videoStudioRuntimeBanner.longLiveReady", { defaultValue: "LongLive ready" })
-              : t("videoStudioRuntimeBanner.longLiveNotInstalled", { defaultValue: "LongLive not installed" })}
-          </span>
-        ) : null}
         {/* mlx-video chip — Apple Silicon only. Four states:
           * missing (warning), scaffold-installed (subtle), ready
           * (success), or active=true when an LTX-2 variant is
@@ -305,33 +281,6 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
           nativeBackends={nativeBackends}
           hostSystem={hostSystem}
         />
-      ) : null}
-      {actions && isLongLiveVariant && longLiveStatus && !longLiveStatus.realGenerationAvailable ? (
-        <div className="image-runtime-actions">
-          <p className="muted-text">
-            {longLiveStatus.message}{" "}
-            {t("videoStudioRuntimeBanner.longLiveDescription", {
-              defaultValue:
-                "LongLive runs in an isolated venv at",
-            })}
-            {" "}<code>~/.chaosengine/longlive</code>{" "}
-            {t("videoStudioRuntimeBanner.longLiveDescriptionTail", {
-              defaultValue:
-                "so its CUDA-specific deps don't clash with the main runtime. Install can take 10–20 minutes — pip deps, optional flash-attn build, then ~8 GB of HF weights.",
-            })}
-          </p>
-          <button
-            className="primary-button"
-            type="button"
-            onClick={() => onInstallLongLive()}
-            disabled={installingLongLive || !backendOnline}
-          >
-            {installingLongLive
-              ? t("videoStudioRuntimeBanner.installingLongLive", { defaultValue: "Installing LongLive..." })
-              : t("videoStudioRuntimeBanner.installLongLive", { defaultValue: "Install LongLive" })}
-          </button>
-          <InstallLogPanel job={longLiveJob} variant="longlive" />
-        </div>
       ) : null}
       {/* mlx-video install — Apple Silicon only, surfaces when the
         * probe reports the package missing. Once installed the chip

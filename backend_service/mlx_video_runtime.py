@@ -1,7 +1,6 @@
 """Apple Silicon MLX-native video runtime (FU-009).
 
-Wraps Blaizzy/mlx-video (MIT) as a subprocess engine, mirroring the
-``LongLiveEngine`` pattern in ``backend_service.longlive_engine``. On
+Wraps Blaizzy/mlx-video (MIT) as a subprocess engine. On
 Apple Silicon this is the preferred runtime for LTX-2 — it skips the
 ``diffusers + torch.mps`` round-trip, runs natively in MLX, and uses
 weights that have already been converted to MLX format upstream.
@@ -19,7 +18,7 @@ LTX-2 ships pre-converted at ``prince-canuma/LTX-2-*`` (T2V/I2V/A2V).
 Those repos load directly into ``mlx_video.ltx_2.generate`` via
 ``--model`` so we route them straight to the subprocess.
 
-The LongLive subprocess pattern is reused verbatim: spawn a Python from
+The engine runs as a subprocess: spawn a Python from
 ``CHAOSENGINE_VIDEO_PYTHON`` (or the workspace ``.venv``), stream stdout
 into the progress callback, then read the rendered mp4 from a temp
 workspace and return it as ``GeneratedVideo``. This keeps mlx-video's
@@ -435,8 +434,7 @@ class MlxVideoEngine:
                 expectedDevice=None,
                 message=(
                     "mlx-video runs on Apple Silicon only. Use the diffusers "
-                    "runtime on Intel Mac / Windows / Linux, or LongLive on "
-                    "CUDA."
+                    "runtime on Intel Mac / Windows / Linux."
                 ),
             )
         if importlib.util.find_spec("mlx_video") is None:
@@ -469,7 +467,7 @@ class MlxVideoEngine:
         """Remember the selection. No weights load yet.
 
         mlx-video loads inside the subprocess so there's nothing for
-        this process to hold. Mirrors ``LongLiveEngine.preload``.
+        this process to hold.
         """
         if not _is_mlx_video_repo(repo):
             raise RuntimeError(

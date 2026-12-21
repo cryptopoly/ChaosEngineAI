@@ -136,8 +136,6 @@ VIDEO_FAMILY_LIMITS: dict[str, SizeRow] = {
     # CogVideoX 2B / 5B (HF card): "720 x 480, no support for other resolutions". The 1.5 model
     # overrides this below.
     "cogvideox": SizeRow(720, 720 * 480, 720),
-    # LongLive (hidden from the catalog): Wan 2.1 1.3B base, 832x480 output per our catalog note. Unverified.
-    "longlive": SizeRow(832, 832 * 480, 832),
     # MiniMax H3 (HF card: "the shorter side is set to 768 pixels by default", 24 fps; the sd.cpp doc example is
     # 864x480; sd.cpp aligns sides up to 32). Not run by the maintainers: the cap is 768p at 16:9.
     "minimax-h3": SizeRow(1344, 1344 * 768, 864),

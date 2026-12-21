@@ -14,8 +14,7 @@ Setup tab + per-feature install panels expose:
 - **dflash CUDA** — CUDA half of the speculative decoding family
   (FU-031, FU-048). Served natively by vLLM >=0.28; detection delegates
   to ``dflash.is_vllm_available()`` (vLLM package metadata — FU-091).
-- **triattention** — vLLM compressor used by FU-003 LongLive on CUDA
-  and FU-002 on Apple Silicon. The pip name + import name agree
+- **triattention** — vLLM compressor (FU-002 on Apple Silicon). The pip name + import name agree
   (``triattention``).
 - **kvpress** — NVIDIA KV cache compression toolkit (FU-027). Already
   registered in ``_INSTALLABLE_PIP_PACKAGES`` but had no capability flag
@@ -193,7 +192,7 @@ def dflash_cuda_version() -> str | None:
 
 
 # ---------------------------------------------------------------------------
-# TriAttention — FU-002 (MLX) + FU-003 LongLive (CUDA)
+# TriAttention — FU-002 (MLX)
 # ---------------------------------------------------------------------------
 
 def triattention_available() -> bool:

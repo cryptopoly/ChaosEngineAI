@@ -7,7 +7,6 @@ import {
   CUDA_PC,
   MAC,
   downloadState,
-  makeLongLiveVariant,
   makeVideoFamily,
   makeVideoVariant,
   wan14bRows,
@@ -30,9 +29,6 @@ function render(overrides: Partial<VideoModelsPageProps> = {}): string {
     selectedVideoVariant: null,
     fileRevealLabel: "Show in Finder",
     hostSystem: MAC,
-    longLiveStatus: null,
-    installingLongLive: false,
-    longLiveJob: null,
     onActiveTabChange: vi.fn(),
     onOpenVideoStudio: vi.fn(),
     onVideoDownload: vi.fn(),
@@ -40,8 +36,6 @@ function render(overrides: Partial<VideoModelsPageProps> = {}): string {
     onDeleteVideoDownload: vi.fn(),
     onOpenExternalUrl: vi.fn(),
     onRevealPath: vi.fn(),
-    onRefreshLongLiveStatus: vi.fn(),
-    onInstallLongLive: vi.fn(async () => ({ ok: true, output: "", capabilities: {} })) as VideoModelsPageProps["onInstallLongLive"],
     ...overrides,
   };
   return renderToStaticMarkup(<VideoModelsPage {...props} />);
@@ -299,58 +293,5 @@ describe("VideoModelsPage", () => {
     const row = rowMarkup(render({ catalog: [family] }), "fits");
     expect(row).toContain("best-fit-ribbon");
     expect(row).toContain("fit-badge--fits");
-  });
-
-  describe("LongLive", () => {
-    const longLive = makeLongLiveVariant();
-    const family = makeVideoFamily({ id: "longlive", name: "LongLive 1.3B" }, [longLive]);
-
-    it("is hidden on a Mac (CUDA only)", () => {
-      expect(render({ catalog: [family], hostSystem: MAC })).not.toContain(`data-model-id="${longLive.id}"`);
-    });
-
-    it("offers Install, the install note and no download or delete when not installed", () => {
-      const row = rowMarkup(render({ catalog: [family], hostSystem: CUDA_PC }), longLive.id);
-      expect(row).toContain('aria-label="Install"');
-      expect(row).toContain("LongLive installs into an isolated venv");
-      expect(row).not.toContain('aria-label="Download model"');
-      expect(row).not.toContain('aria-label="Delete model"');
-      expect(row).toContain('data-status="available"');
-    });
-
-    it("shows Installing while the installer runs", () => {
-      const row = rowMarkup(render({ catalog: [family], hostSystem: CUDA_PC, installingLongLive: true }), longLive.id);
-      expect(row).toContain('data-status="downloading"');
-      expect(row).toContain('aria-label="Installing"');
-      expect(row).toMatch(/disabled=""[^>]*aria-label="Installing"|aria-label="Installing"[^>]*disabled=""/);
-    });
-
-    it("is installed when the runtime probe says it can generate", () => {
-      const row = rowMarkup(
-        render({
-          catalog: [family],
-          hostSystem: CUDA_PC,
-          longLiveStatus: { activeEngine: "longlive", realGenerationAvailable: true, message: "ready" },
-        }),
-        longLive.id,
-      );
-      expect(row).toContain('data-status="installed"');
-      expect(row).toContain('aria-label="Generate"');
-      expect(row).not.toContain("LongLive installs into an isolated venv");
-      expect(row).not.toContain('aria-label="Delete model"');
-    });
-
-    it("ignores download statuses for LongLive", () => {
-      const row = rowMarkup(
-        render({
-          catalog: [family],
-          hostSystem: CUDA_PC,
-          activeVideoDownloads: { [longLive.id]: downloadState(longLive.repo, "failed", { error: "404" }) },
-        }),
-        longLive.id,
-      );
-      expect(row).toContain('data-status="available"');
-      expect(row).toContain('aria-label="Install"');
-    });
   });
 });

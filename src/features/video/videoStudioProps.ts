@@ -2,7 +2,7 @@
  * What the Video Studio page takes from the app. Kept apart from the page so its sibling modules
  * (the model and run hooks, the form sections, the result area) can share the type.
  */
-import type { CudaTorchInstallResult, DownloadStatus, GpuBundleJobState, InstallResult, LongLiveJobState } from "../../api";
+import type { CudaTorchInstallResult, DownloadStatus, GpuBundleJobState, InstallResult } from "../../api";
 import type { InputImage } from "../../components/InputImagePicker";
 import type { TabRequest } from "../../constants/tabRedirects";
 import type {
@@ -117,20 +117,8 @@ export interface VideoStudioTabProps {
   /** Raw result from the most recent install attempt; drives the
    * collapsible terminal log under the Install button. */
   cudaTorchResult?: CudaTorchInstallResult | null;
-  // LongLive (long-form causal video) surface — separate from the main
-  // diffusers runtime because LongLive runs via a torchrun subprocess
-  // against an isolated venv at ~/.chaosengine/longlive. Null until the
-  // user selects a LongLive variant and the status is probed.
-  longLiveStatus: VideoRuntimeStatus | null;
-  installingLongLive: boolean;
-  onRefreshLongLiveStatus: () => void;
-  onInstallLongLive: () => Promise<InstallResult>;
-  // Live state of the LongLive install job — drives the InstallLogPanel
-  // beside the "Install LongLive" button so the user sees per-phase
-  // progress (~9 phases over 10-20 minutes) rather than a static spinner.
-  longLiveJob: LongLiveJobState | null;
-  // mlx-video (Blaizzy) Apple Silicon engine probe (FU-009). Same
-  // separation as LongLive — mlx-video runs as an MLX-native subprocess
+  // mlx-video (Blaizzy) Apple Silicon engine probe (FU-009). Kept
+  // separate — mlx-video runs as an MLX-native subprocess
   // (Wan2.1/2.2/LTX-2) rather than diffusers, so it gets a dedicated
   // chip + install action. Probe returns device="mps" on Apple Silicon
   // and device=null off-platform; chip hides off-platform.

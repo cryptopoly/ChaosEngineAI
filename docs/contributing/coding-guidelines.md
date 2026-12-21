@@ -41,7 +41,7 @@ than third-party tools that expose them.
   inference is about to run. Backend startup target:
   `python -X importtime backend_service.app` < 2 s.
 - **Process isolation for memory hogs.** Models > 1 GB stay in subprocess
-  workers (MLX worker, sd-cli, longlive engine). Never load them in the
+  workers (MLX worker, sd-cli). Never load them in the
   FastAPI parent — a stuck pipeline takes the whole backend down with it.
 - **Always release before reload.** Before swapping models, call the
   engine's `unload_model()` (or equivalent) so the OS reclaims the RAM

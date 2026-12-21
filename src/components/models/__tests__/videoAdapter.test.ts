@@ -7,8 +7,6 @@ import {
   buildVideoEntries,
   buildVideoRepoUsers,
   collectVideoVariants,
-  hasVisibleLongLiveRow,
-  isLongLiveRepo,
   videoDeleteConfirmEntry,
   videoEntryMatchesQuery,
   videoRowActions,
@@ -20,7 +18,6 @@ import {
   CUDA_PC,
   MAC,
   downloadState,
-  makeLongLiveVariant,
   makeVideoFamily,
   makeVideoVariant,
   wan14bRows,
@@ -60,7 +57,6 @@ describe("videoVariantToEntry", () => {
       downloadKey: "city96/Wan2.1-T2V-14B-gguf-q4km",
       deleteTarget: "Wan-AI/Wan2.1-T2V-14B-Diffusers",
       hostCompatible: true,
-      longLive: false,
       fit: null,
       bestFit: false,
     });
@@ -103,9 +99,9 @@ describe("videoVariantToEntry", () => {
     const mlx = makeVideoVariant({ id: "mlx", repo: "prince-canuma/LTX-2-distilled", runtime: "mlx-video (MLX native)" });
     expect(videoVariantToEntry(mlx, { host: MAC }).hostCompatible).toBe(true);
     expect(videoVariantToEntry(mlx, { host: CUDA_PC }).hostCompatible).toBe(false);
-    const longLive = makeLongLiveVariant();
-    expect(videoVariantToEntry(longLive, { host: MAC }).hostCompatible).toBe(false);
-    expect(videoVariantToEntry(longLive, { host: CUDA_PC }).hostCompatible).toBe(true);
+    const cudaOnly = makeVideoVariant({ id: "cuda-only", runtime: "Nunchaku SVDQuant" });
+    expect(videoVariantToEntry(cudaOnly, { host: MAC }).hostCompatible).toBe(false);
+    expect(videoVariantToEntry(cudaOnly, { host: CUDA_PC }).hostCompatible).toBe(true);
   });
 
   it("shows CUDA accelerator pills only where they apply", () => {
@@ -124,28 +120,6 @@ describe("videoVariantToEntry", () => {
     const entry = videoVariantToEntry(variant, { family });
     expect(entry.fit).toMatchObject({ status: "tight", basis: "estimated" });
     expect(entry.bestFit).toBe(true);
-  });
-
-  it("takes LongLive's install state from the runtime probe only", () => {
-    expect(isLongLiveRepo("NVlabs/LongLive-1.3B")).toBe(true);
-    expect(isLongLiveRepo("Wan-AI/Wan2.1-T2V-1.3B-Diffusers")).toBe(false);
-    // A stale catalog flag must not make LongLive look installed.
-    const variant = makeLongLiveVariant({ availableLocally: true, hasLocalData: true });
-    const notReady = videoVariantToEntry(variant, { longLiveReady: false });
-    expect(notReady).toMatchObject({ longLive: true, availableLocally: false, hasLocalData: false, installedByRuntime: false });
-    expect(resolveModelStatus(notReady).state).toBe("available");
-    const ready = videoVariantToEntry(variant, { longLiveReady: true });
-    expect(resolveModelStatus(ready).state).toBe("installed");
-    expect(resolveModelStatus(notReady, { installing: true }).state).toBe("downloading");
-  });
-});
-
-describe("hasVisibleLongLiveRow (R25)", () => {
-  it("is true only when a LongLive row can show on this host", () => {
-    const family = makeVideoFamily({ id: "longlive" }, [makeLongLiveVariant()]);
-    expect(hasVisibleLongLiveRow(buildVideoEntries([family], [], { host: CUDA_PC }))).toBe(true);
-    expect(hasVisibleLongLiveRow(buildVideoEntries([family], [], { host: MAC }))).toBe(false);
-    expect(hasVisibleLongLiveRow(wanEntries())).toBe(false);
   });
 });
 

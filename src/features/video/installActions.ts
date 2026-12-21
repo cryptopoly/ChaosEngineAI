@@ -8,8 +8,6 @@
  * * ``handleInstallVideoOutputDeps`` — installs imageio + imageio-ffmpeg
  *   (or any caller-supplied package list) via the synchronous
  *   ``/api/setup/install-package`` endpoint.
- * * ``handleInstallLongLive`` — async LongLive install with the same
- *   poll-loop shape as the GPU bundle path.
  * * ``handleInstallMlxVideo`` — synchronous mlx-video pip install.
  *
  * Plus the two ``refresh*Status`` companions that ``useVideoState``
@@ -20,24 +18,19 @@
 
 import {
   getGpuBundleStatus,
-  getLongLiveInstallStatus,
-  getLongLiveRuntime,
   getMlxVideoRuntime,
   getVideoRuntime,
   installPipPackage,
   startGpuBundleInstall,
-  startLongLiveInstall,
 } from "../../api";
 import type {
   GpuBundleJobState,
   InstallResult,
-  LongLiveJobState,
 } from "../../api";
-import { formatGpuBundleLabel, formatLongLiveLabel } from "../../hooks/installLabels";
+import { formatGpuBundleLabel } from "../../hooks/installLabels";
 import type { VideoRuntimeStatus } from "../../types";
 
 
-type LongLiveStatus = Awaited<ReturnType<typeof getLongLiveRuntime>>;
 type MlxVideoStatus = Awaited<ReturnType<typeof getMlxVideoRuntime>>;
 
 
@@ -173,104 +166,6 @@ export async function handleInstallVideoOutputDeps(
 }
 
 
-export async function refreshLongLiveStatus(
-  setLongLiveStatus: (status: LongLiveStatus) => void,
-): Promise<void> {
-  try {
-    const status = await getLongLiveRuntime();
-    setLongLiveStatus(status);
-  } catch {
-    // Ignore — LongLive probe failures just mean we show a retry prompt.
-  }
-}
-
-
-// Async install — kicks off a backend daemon thread, polls the status
-// endpoint at ~1.5 Hz, surfaces phase progress through ``longLiveJob``
-// (rendered by InstallLogPanel) and busy label through ``videoBusyLabel``.
-// Replaces the synchronous ``installSystemPackage("longlive")`` path
-// because the install routinely takes 10-20 minutes (~30 pip packages,
-// optional flash-attn build, ~8 GB of HF weights) — well past the 600s
-// timeout that route enforces.
-export async function handleInstallLongLive(
-  deps: {
-    setInstallingLongLive: (busy: boolean) => void;
-    setVideoBusyLabel: (label: string | null) => void;
-    setLongLiveJob: (job: LongLiveJobState) => void;
-    setLongLiveStatus: (status: LongLiveStatus) => void;
-    setError: (msg: string | null) => void;
-  },
-): Promise<InstallResult> {
-  const {
-    setInstallingLongLive,
-    setVideoBusyLabel,
-    setLongLiveJob,
-    setLongLiveStatus,
-    setError,
-  } = deps;
-  setInstallingLongLive(true);
-  setError(null);
-  setVideoBusyLabel("Starting LongLive install...");
-  try {
-    let job: LongLiveJobState;
-    try {
-      job = await startLongLiveInstall();
-      setLongLiveJob(job);
-    } catch (err) {
-      const message = `Failed to start LongLive install: ${err instanceof Error ? err.message : String(err)}`;
-      setError(message);
-      return { ok: false, output: message, capabilities: {} };
-    }
-
-    const POLL_MS = 1500;
-    // Mirrors GPU bundle ceiling. The LongLive install is bounded by
-    // HF download speed for ~8 GB; 30 minutes covers a 5 MB/s connection
-    // with comfortable headroom for the pip+flash-attn build phase.
-    const MAX_WAIT_MS = 30 * 60_000;
-    const deadline = Date.now() + MAX_WAIT_MS;
-    while (!job.done && Date.now() < deadline) {
-      setVideoBusyLabel(formatLongLiveLabel(job));
-      await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-      try {
-        job = await getLongLiveInstallStatus();
-        setLongLiveJob(job);
-      } catch (err) {
-        setVideoBusyLabel(
-          `LongLive install in progress (status fetch hiccup: ${err instanceof Error ? err.message : "unknown"})`,
-        );
-      }
-    }
-
-    // Refresh the runtime probe regardless of outcome — even a partial
-    // install changes the install marker / repo state, and we want the
-    // chip to reflect reality next time the user mounts the Studio.
-    await refreshLongLiveStatus(setLongLiveStatus);
-
-    if (job.phase === "error" || job.error) {
-      const rawMessage = job.error || job.message || "LongLive install failed.";
-      const hint = " See the install log below for per-phase output.";
-      const message = rawMessage + hint;
-      setError(message);
-      return { ok: false, output: message, capabilities: {} };
-    }
-    if (!job.done) {
-      const message = "LongLive install did not finish within 30 minutes. See the install log below.";
-      setError(message);
-      return { ok: false, output: message, capabilities: {} };
-    }
-
-    return { ok: true, output: job.message, capabilities: {} };
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "LongLive install failed.";
-    setError(message);
-    return { ok: false, output: message, capabilities: {} };
-  } finally {
-    setInstallingLongLive(false);
-    setVideoBusyLabel(null);
-  }
-}
-
-
 export async function refreshMlxVideoStatus(
   setMlxVideoStatus: (status: MlxVideoStatus) => void,
 ): Promise<void> {
@@ -278,7 +173,7 @@ export async function refreshMlxVideoStatus(
     const status = await getMlxVideoRuntime();
     setMlxVideoStatus(status);
   } catch {
-    // Ignore — same rationale as LongLive: probe failure shows retry prompt.
+    // Ignore — a probe failure shows a retry prompt.
   }
 }
 

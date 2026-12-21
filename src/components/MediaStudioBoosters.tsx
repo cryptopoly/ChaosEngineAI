@@ -19,7 +19,7 @@ import type { SystemStats } from "../types/system";
  * model-load summary. Renders the accelerator cards that apply to the
  * currently-selected variant — typically nunchaku + sageattention on
  * FLUX / SD3.5 / Qwen-Image, sageattention on video DiTs, plus
- * triattention specifically on Wan 2.1 1.3B for the LongLive bonus.
+ * triattention specifically on Wan 2.1 1.3B.
  *
  * The component takes a minimal ``{repo, name}`` slice of the variant
  * rather than a concrete ``ImageModelVariant`` / ``VideoModelVariant``

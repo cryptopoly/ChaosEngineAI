@@ -580,7 +580,6 @@
       "makesSound": "소리 포함",
       "upTo": "이 컴퓨터에서 최대 {width} × {height}",
       "ltx2Missing": "LTX-2.3 엔진이 설치되지 않음",
-      "longLiveMissing": "LongLive 엔진이 설치되지 않음",
       "restartNeeded": "설치를 마치려면 백엔드를 다시 시작하세요",
       "mlxVideoMissing": "mlx-video 엔진이 설치되지 않음",
       "gpuInactive": "GPU 가속이 활성화되지 않음"

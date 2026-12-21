@@ -1,4 +1,4 @@
-"""System-package installs (llama.cpp through Homebrew, the llama-server-turbo build, LongLive) as background jobs.
+"""System-package installs (llama.cpp through Homebrew, the llama-server-turbo build) as background jobs.
 
 These installers run for minutes (the turbo build clones about 200 MB and compiles llama.cpp with CUDA), so the
 install runs in a daemon thread that reads the child's output line by line (stdout and stderr merged) into a job the
@@ -79,7 +79,7 @@ _LOCK = threading.Lock()
 
 
 def _missing_program_message(program: str) -> str:
-    # The Homebrew hint only fits a ``brew`` command: Windows LongLive installs used to get a macOS error.
+    # The Homebrew hint only fits a ``brew`` command: Windows installs used to get a macOS error.
     if program == "brew":
         return f"'{program}' is not installed. Install Homebrew first: https://brew.sh"
     return f"'{program}' is not available on PATH. Check that the backend runtime was staged correctly and retry."
@@ -88,7 +88,7 @@ def _missing_program_message(program: str) -> str:
 def _child_env() -> dict[str, str]:
     # A Finder-opened Mac app has no Homebrew on PATH: ``brew`` and the turbo builder's cmake (D0156).
     env = with_homebrew_path()
-    env["PYTHONUNBUFFERED"] = "1"  # LongLive's installer is Python: print lines as they happen
+    env["PYTHONUNBUFFERED"] = "1"  # an installer in Python prints lines as they happen
     return env
 
 

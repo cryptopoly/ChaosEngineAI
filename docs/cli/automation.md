@@ -125,7 +125,7 @@ done
 
 ## Long-running installers
 
-`mtplx-install`, `tensorfold-install`, `longlive-install`, `wan-install`, and
+`mtplx-install`, `tensorfold-install`, `wan-install`, and
 `gpu-bundle-install` are background jobs. The POST endpoint kicks them off and returns
 immediately with a job ID; the GET endpoint streams progress.
 

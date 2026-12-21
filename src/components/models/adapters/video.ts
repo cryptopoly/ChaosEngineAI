@@ -10,9 +10,7 @@
  *     Cancel / Delete to ``videoDeleteRepoForVariant`` (which may be a
  *     shared GGUF or text-encoder repo), Download to ``(repo, variantId)``;
  *   - size sorts by the GGUF file first (FU-054), so three quants of one
- *     repo sort by their own file;
- *   - LongLive is installed by its own installer, so its status comes
- *     from the LongLive runtime probe, not from the Hugging Face cache.
+ *     repo sort by their own file.
  */
 
 import type { DownloadStatus } from "../../../api";
@@ -36,31 +34,15 @@ import { acceleratorsForHost, type AcceleratorHost } from "../AcceleratorPills";
 import { memoryAgreeingWithFit, readBestFitVariantId, readVariantFit } from "../fit";
 import type { ModelEntry, ModelSharedDownload } from "../modelEntry";
 
-export interface VideoModelEntry extends ModelEntry<VideoModelVariant> {
-  /** A LongLive row: installed by its own installer, status from the
-   * LongLive runtime probe, no download / delete buttons. */
-  longLive: boolean;
-}
+export type VideoModelEntry = ModelEntry<VideoModelVariant>;
 
 export interface VideoEntryContext {
   family?: VideoModelFamily | null;
   host?: AcceleratorHost;
   /** Id of the variant the video runtime has in memory. */
   loadedVariantId?: string | null;
-  /** LongLive runtime probe says it can generate. */
-  longLiveReady?: boolean;
   /** Variant id → display name, for shared-download siblings. */
   nameById?: Map<string, string>;
-}
-
-/**
- * LongLive ships through a dedicated installer (isolated venv, GitHub
- * clone, weights from ``Efficient-Large-Model/LongLive-1.3B``), not
- * through ``snapshot_download``. The catalog repo ``NVlabs/LongLive-1.3B``
- * is only a routing key; it does not resolve on Hugging Face.
- */
-export function isLongLiveRepo(repo: string | null | undefined): boolean {
-  return repo?.startsWith("NVlabs/LongLive") ?? false;
 }
 
 /** Curated variants (each tagged with its family name) followed by the
@@ -113,7 +95,6 @@ function videoFit(variant: VideoModelVariant) {
 
 export function videoVariantToEntry(variant: VideoModelVariant, ctx: VideoEntryContext = {}): VideoModelEntry {
   const family = ctx.family ?? null;
-  const longLive = isLongLiveRepo(variant.repo);
   const memory = videoDiscoverMemoryEstimate(variant);
   const primarySize = videoPrimarySizeLabel(variant);
   const secondarySize = videoSecondarySizeLabel(variant);
@@ -133,11 +114,8 @@ export function videoVariantToEntry(variant: VideoModelVariant, ctx: VideoEntryC
     // R12: the active-download map is keyed by variant id.
     downloadKey: variant.id,
     deleteTarget: videoDeleteRepoForVariant(variant),
-    // LongLive's files are not in the Hugging Face cache: only the runtime
-    // probe decides whether it is installed.
-    availableLocally: longLive ? false : Boolean(variant.availableLocally),
-    hasLocalData: longLive ? false : Boolean(variant.hasLocalData),
-    installedByRuntime: longLive ? Boolean(ctx.longLiveReady) : null,
+    availableLocally: Boolean(variant.availableLocally),
+    hasLocalData: Boolean(variant.hasLocalData),
     loaded: Boolean(ctx.loadedVariantId && ctx.loadedVariantId === variant.id),
     localPath: variant.localPath ?? null,
     hostCompatible: isVariantCompatibleWithHost(imageOrVideoVariantPlatformGate(variant), ctx.host),
@@ -172,7 +150,6 @@ export function videoVariantToEntry(variant: VideoModelVariant, ctx: VideoEntryC
           }
         : null,
     source: variant,
-    longLive,
   };
 }
 
@@ -211,12 +188,6 @@ export function videoEntryMatchesQuery(
   return Boolean(
     family && family.variants.some((variant) => variant.id === entry.id) && videoDiscoverFamilyMatchesQuery(family, query),
   );
-}
-
-/** A LongLive row the page can show on this host (R25): only then is the
- * LongLive runtime worth probing. */
-export function hasVisibleLongLiveRow(entries: VideoModelEntry[]): boolean {
-  return entries.some((entry) => entry.longLive && entry.hostCompatible);
 }
 
 // ── Delete target and confirm ─────────────────────────────────────────

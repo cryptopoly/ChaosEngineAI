@@ -5,22 +5,19 @@
  * shell (``src/components/models``), following ``ImageModelsPage``. What is
  * specific to video lives here: the download keys and delete targets
  * (R12, see ``adapters/video.ts``), the GGUF-first size sort (R13), the
- * "Loaded in memory" row, and LongLive, which installs through its own
- * installer and reports readiness through a runtime probe (R25).
+ * "Loaded in memory" row.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHubStatsItems } from "../../hooks/useHubStatsItems";
 import type { TFunction } from "i18next";
-import type { DownloadStatus, InstallResult, LongLiveJobState } from "../../api";
-import type { VideoModelFamily, VideoModelVariant, VideoRuntimeStatus } from "../../types";
+import type { DownloadStatus, InstallResult } from "../../api";
+import type { VideoModelFamily, VideoModelVariant } from "../../types";
 import type { DiscoverSort } from "../../types/image";
 import type { VideoDiscoverTaskFilter } from "../../types/video";
 import type { NativeBackendStatus } from "../../types/server";
 import type { TabRequest } from "../../constants/tabRedirects";
-import { ModelActionIcon, StatusIcon } from "../../components/ModelActionIcons";
-import { InstallLogPanel } from "../../components/InstallLogPanel";
 import { SlowRowNote } from "../../components/SlowRowNote";
 import { LicenceNote, TerritoryChip } from "../../components/LicenceChip";
 import { TerritoryGateNotice } from "../../components/TerritoryGateNotice";
@@ -51,7 +48,6 @@ import {
 import {
   buildVideoEntries,
   buildVideoRepoUsers,
-  hasVisibleLongLiveRow,
   videoDeleteConfirmEntry,
   videoEntryMatchesQuery,
   videoRowActions,
@@ -88,9 +84,6 @@ export interface VideoModelsPageProps {
   fileRevealLabel: string;
   nativeBackends?: NativeBackendStatus;
   hostSystem?: AcceleratorHost;
-  longLiveStatus: VideoRuntimeStatus | null;
-  installingLongLive: boolean;
-  longLiveJob: LongLiveJobState | null;
   onActiveTabChange: (tab: TabRequest) => void;
   onOpenVideoStudio: (modelId?: string) => void;
   onVideoDownload: (repo: string, modelId?: string) => void;
@@ -98,8 +91,6 @@ export interface VideoModelsPageProps {
   onDeleteVideoDownload: (repo: string) => void;
   onOpenExternalUrl: (url: string) => void;
   onRevealPath: (path: string) => void;
-  onRefreshLongLiveStatus: () => void;
-  onInstallLongLive: () => Promise<InstallResult>;
   /** Injectable for tests; defaults to the app's own dialog (``confirmDeleteInApp``). */
   confirmDelete?: ConfirmFn;
   /** Reload the catalog after a licence statement is confirmed or withdrawn (D-76). */
@@ -241,9 +232,6 @@ export function VideoModelsPage({
   fileRevealLabel,
   nativeBackends,
   hostSystem,
-  longLiveStatus,
-  installingLongLive,
-  longLiveJob,
   onActiveTabChange,
   onOpenVideoStudio,
   onVideoDownload,
@@ -251,8 +239,6 @@ export function VideoModelsPage({
   onDeleteVideoDownload,
   onOpenExternalUrl,
   onRevealPath,
-  onRefreshLongLiveStatus,
-  onInstallLongLive,
   confirmDelete,
   onTerritoryGateChanged,
 }: VideoModelsPageProps) {
@@ -260,32 +246,18 @@ export function VideoModelsPage({
   const hubStatsItems = useHubStatsItems();
   const [sortDir, setSortDir] = useState<SortDir>(() => defaultDirFor(sort));
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
-  const longLiveReady = longLiveStatus?.realGenerationAvailable ?? false;
 
   const entries = useMemo(
     () =>
       buildVideoEntries(catalog, latest, {
         host: hostSystem,
         loadedVariantId: loadedVideoVariantId,
-        longLiveReady,
       }),
-    [catalog, latest, hostSystem, loadedVideoVariantId, longLiveReady],
+    [catalog, latest, hostSystem, loadedVideoVariantId],
   );
   const familyById = useMemo(() => new Map(catalog.map((family) => [family.id, family])), [catalog]);
   const catalogVariants = useMemo(() => catalog.flatMap((family) => family.variants), [catalog]);
   const repoUsers = useMemo(() => buildVideoRepoUsers(entries), [entries]);
-
-  // R25: probe the LongLive runtime once per visit when a LongLive row can
-  // show on this host (CUDA only). The callback is read through a ref so a
-  // new function from App on every render does not probe again.
-  const refreshLongLiveRef = useRef(onRefreshLongLiveStatus);
-  useEffect(() => {
-    refreshLongLiveRef.current = onRefreshLongLiveStatus;
-  });
-  const longLiveVisible = hasVisibleLongLiveRow(entries);
-  useEffect(() => {
-    if (longLiveVisible) refreshLongLiveRef.current();
-  }, [longLiveVisible]);
 
   const matches = useCallback(
     (entry: VideoModelEntry, query: string) => videoEntryMatchesQuery(entry, query, familyById),
@@ -293,11 +265,8 @@ export function VideoModelsPage({
   );
   const resolveStatus = useCallback(
     (entry: VideoModelEntry) =>
-      entry.longLive
-        ? // LongLive has no download: installing (or not) is all there is.
-          resolveModelStatus(entry, { installing: installingLongLive && !longLiveReady })
-        : resolveModelStatus(entry, { download: activeVideoDownloads[entry.downloadKey] }),
-    [activeVideoDownloads, installingLongLive, longLiveReady],
+      resolveModelStatus(entry, { download: activeVideoDownloads[entry.downloadKey] }),
+    [activeVideoDownloads],
   );
   const sortOptions = useMemo(() => videoSortOptions(t), [t]);
 
@@ -375,7 +344,6 @@ export function VideoModelsPage({
     const license = variant.licence ? null : formatImageLicenseLabel(entry.license);
     const friendlyError = formatImageAccessError(download?.error, variant);
     const needsGatedAccess = isGatedImageAccessError(download?.error);
-    const longLiveInstalling = entry.longLive && status.state === "downloading";
 
     const slow = slowRowInfo(variant, hostSystem);
     const slowAlternativeName = slowAlternativeNameFor(slow, catalogVariants, hostSystem);
@@ -452,46 +420,7 @@ export function VideoModelsPage({
         : []),
     ];
 
-    // LongLive installs through its own installer: Generate once the
-    // runtime probe says it is ready, otherwise Install. Nothing to pause,
-    // cancel or delete (its files live outside the Hugging Face cache).
-    const actions = entry.longLive ? (
-      <div className="media-model-actions model-download-controls">
-        {installed ? (
-          <button
-            type="button"
-            className="primary-button model-row-action"
-            disabled={launch.disabled}
-            aria-label={launch.label}
-            title={launch.title ?? launch.label}
-            onClick={launch.onClick}
-          >
-            <ModelActionIcon name="generate" />
-            <span>{launch.label}</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="secondary-button model-row-action"
-            disabled={installingLongLive}
-            aria-label={
-              installingLongLive
-                ? t("videoDiscover.action.installing", { defaultValue: "Installing" })
-                : t("videoDiscover.action.install", { defaultValue: "Install" })
-            }
-            onClick={() => void onInstallLongLive()}
-          >
-            <ModelActionIcon name="install" />
-            <span>
-              {installingLongLive
-                ? t("videoDiscover.action.installing", { defaultValue: "Installing" })
-                : t("videoDiscover.action.install", { defaultValue: "Install" })}
-            </span>
-          </button>
-        )}
-        <ModelActionMenu actions={menu} />
-      </div>
-    ) : (
+    const actions = (
       <ModelDownloadControls
         status={status}
         trackedOnly={entry.trackedOnly}
@@ -514,10 +443,6 @@ export function VideoModelsPage({
         menu={menu}
       />
     );
-
-    const statusCell = longLiveInstalling ? (
-      <StatusIcon status="downloading" label={t("videoDiscover.status.installing", { defaultValue: "Installing" })} />
-    ) : undefined;
 
     const detail = () => (
       <>
@@ -582,21 +507,7 @@ export function VideoModelsPage({
     );
 
     let callouts = null;
-    if (entry.longLive && !installed) {
-      callouts = (
-        <>
-          <div className="media-model-row-detail callout quiet">
-            <p>
-              {t("videoDiscover.longLive.installNote", {
-                defaultValue:
-                  "LongLive installs into an isolated venv at ~/.chaosengine/longlive. CUDA only, 5-15 min depending on network.",
-              })}
-            </p>
-          </div>
-          <InstallLogPanel job={longLiveJob} variant="longlive" />
-        </>
-      );
-    } else if (status.state === "failed" && download?.error) {
+    if (status.state === "failed" && download?.error) {
       callouts = (
         <div className="media-model-row-detail callout error">
           <p>{friendlyError}</p>
@@ -627,7 +538,6 @@ export function VideoModelsPage({
         badges={badges}
         notices={notices}
         cells={cells}
-        statusCell={statusCell}
         actions={actions}
         detail={detail}
         expanded={isExpanded}

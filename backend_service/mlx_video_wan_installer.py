@@ -4,9 +4,8 @@ End-to-end orchestration that downloads a raw Wan-AI checkpoint from
 Hugging Face and runs ``mlx_video.models.wan_2.convert`` so the
 ``mlx_video_runtime`` engine can route the repo through the native MLX
 subprocess. This is the bridge between the helper module
-(``mlx_video_wan_convert``) and the Setup-page UX — same pattern as
-``longlive_installer`` but Apple-Silicon-only and considerably smaller
-in scope.
+(``mlx_video_wan_convert``) and the Setup-page UX — Apple-Silicon-only
+and small in scope.
 
 Invocable two ways:
     * In-process: ``from backend_service.mlx_video_wan_installer import install``
@@ -296,7 +295,7 @@ def install(
 # ----------------------------------------------------------------------
 # CLI entrypoint — used by the FastAPI install endpoint to spawn this
 # module as a subprocess so a long-running convert stays out of the
-# sidecar process. Mirror longlive_installer's pattern.
+# sidecar process.
 # ----------------------------------------------------------------------
 
 

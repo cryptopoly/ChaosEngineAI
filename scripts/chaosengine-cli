@@ -16,7 +16,7 @@ Two layers:
      server-start / server-stop / server-status / server-logs / server-events
      image-generate / image-progress / image-cancel / image-outputs
      video-generate / video-progress / video-cancel / video-outputs
-     setup-install / setup-refresh / longlive-install / wan-install
+     setup-install / setup-refresh / wan-install
      cuda-torch-install / gpu-bundle-install / turbo-update-check
      diagnostics-snapshot / diagnostics-log-tail / diagnostics-reextract
      gpu-status / cache-preview
@@ -1060,18 +1060,6 @@ def cmd_tensorfold_status(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_longlive_install(args: argparse.Namespace) -> int:
-    _hit_post(args, "/api/setup/install-longlive", body={}, timeout=30.0)
-    if not args.wait:
-        return cmd_longlive_status(args)
-    return _poll_install(args, "/api/setup/install-longlive/status", label="longlive")
-
-
-def cmd_longlive_status(args: argparse.Namespace) -> int:
-    _ok(_hit_get(args, "/api/setup/install-longlive/status", timeout=10.0))
-    return 0
-
-
 def cmd_wan_install(args: argparse.Namespace) -> int:
     body = {"repo": args.repo} if args.repo else {}
     _hit_post(args, "/api/setup/install-mlx-video-wan", body=body, timeout=30.0)
@@ -1553,11 +1541,6 @@ def cmd_settings_storage_move_status(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_video_longlive(args: argparse.Namespace) -> int:
-    _ok(_hit_get(args, "/api/video/longlive", timeout=10.0))
-    return 0
-
-
 def cmd_video_mlx_runtime(args: argparse.Namespace) -> int:
     _ok(_hit_get(args, "/api/video/mlx-runtime", timeout=10.0))
     return 0
@@ -1906,8 +1889,6 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("mflux-status").set_defaults(func=cmd_mflux_status)
     s = sub.add_parser("ltx2-install"); s.add_argument("--wait", action="store_true"); s.add_argument("--timeout", type=float, default=900.0); s.set_defaults(func=cmd_ltx2_install)
     sub.add_parser("ltx2-status").set_defaults(func=cmd_ltx2_status)
-    s = sub.add_parser("longlive-install"); s.add_argument("--wait", action="store_true"); s.add_argument("--timeout", type=float, default=1800.0); s.set_defaults(func=cmd_longlive_install)
-    sub.add_parser("longlive-status").set_defaults(func=cmd_longlive_status)
     s = sub.add_parser("wan-install"); s.add_argument("--repo", default=None); s.add_argument("--wait", action="store_true"); s.add_argument("--timeout", type=float, default=3600.0); s.set_defaults(func=cmd_wan_install)
     sub.add_parser("wan-status").set_defaults(func=cmd_wan_status)
     sub.add_parser("wan-inventory").set_defaults(func=cmd_wan_inventory)
@@ -1996,7 +1977,6 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("settings-storage-set"); s.add_argument("--body", default=None); s.add_argument("--file", default=None); s.set_defaults(func=cmd_settings_storage_set)
     s = sub.add_parser("settings-storage-move"); s.add_argument("--destination", default=None); s.add_argument("--body", default=None); s.add_argument("--file", default=None); s.add_argument("--timeout", type=float, default=3600.0); s.set_defaults(func=cmd_settings_storage_move)
     sub.add_parser("settings-storage-move-status").set_defaults(func=cmd_settings_storage_move_status)
-    sub.add_parser("video-longlive").set_defaults(func=cmd_video_longlive)
     sub.add_parser("video-mlx-runtime").set_defaults(func=cmd_video_mlx_runtime)
     sub.add_parser("v1-models").set_defaults(func=cmd_v1_models)
 

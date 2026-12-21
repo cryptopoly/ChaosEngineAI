@@ -312,9 +312,6 @@
       "status": "Statut"
     },
     "unknown": "Inconnu",
-    "longLive": {
-      "installNote": "LongLive s'installe dans un venv isolé à ~/.chaosengine/longlive. CUDA uniquement, 5-15 min selon le réseau."
-    },
     "sortLabel": {
       "likes": "favoris en premier",
       "downloads": "téléchargements en premier"

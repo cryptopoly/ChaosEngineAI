@@ -967,11 +967,11 @@
     },
     "appearance": {
       "title": "Aparência",
-      "subtitle": "Escolha como a barra lateral organiza abas agrupadas. As mudanças são instantâneas e lembradas entre reinicializações.",
+      "subtitle": null,
       "sidebarStyleAria": "Estilo da barra lateral",
       "sidebarCollapsible": "Recolhível",
       "sidebarTabs": "Abas",
-      "sidebarCollapsibleHelp": "mostra todos os grupos expandidos com os filhos listados inline — um clique por destino.",
+      "sidebarCollapsibleHelp": null,
       "sidebarTabsHelp": "mantém a barra lateral compacta: grupos se comportam como botões únicos que vão para a última aba usada, com uma barra de subabas acima do conteúdo.",
       "uiScaleAria": "Escala da interface",
       "uiScaleHelp": "A escala da interface muda a densidade do cromo do app imediatamente. As pré-visualizações de mídia mantêm seu próprio dimensionamento por proporção.",
@@ -1133,7 +1133,11 @@
     },
     "pickModelDirectoryTitle": "Selecionar diretório de modelos",
     "directoryPickerFailed": "Não foi possível abrir o seletor de diretório.",
-    "saveFailed": "Falha ao salvar as configurações."
+    "saveFailed": "Falha ao salvar as configurações.",
+    "about": {
+      "title": null,
+      "version": null
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "Selecionar modelo",
@@ -1488,12 +1492,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": "Acessibilidade",
-    "subtitle": "Deixe o app mais fácil de ver e usar.",
     "strongBorders": "Bordas mais fortes em campos e botões",
-    "note": "Contorna campos e botões com uma linha de maior contraste para facilitar a visualização. Aplica-se imediatamente.",
-    "on": "Ligado",
-    "off": "Desligado"
+    "note": "Contorna campos e botões com uma linha de maior contraste para facilitar a visualização. Aplica-se imediatamente."
   },
   "statusBanners": {
     "backendOffline": {

@@ -967,11 +967,11 @@
     },
     "appearance": {
       "title": "外觀",
-      "subtitle": "選擇側邊欄如何組織群組分頁。切換立即生效並在重新啟動後保留。",
+      "subtitle": null,
       "sidebarStyleAria": "側邊欄樣式",
       "sidebarCollapsible": "可折疊",
       "sidebarTabs": "分頁",
-      "sidebarCollapsibleHelp": "所有群組展開顯示,子項目以內嵌方式列出 — 每個目的地一鍵直達。",
+      "sidebarCollapsibleHelp": null,
       "sidebarTabsHelp": "保持側邊欄精簡:群組像單一按鈕一樣運作,點擊跳至上次使用的分頁,內容上方有子分頁列。",
       "uiScaleAria": "UI 縮放",
       "uiScaleHelp": "UI 縮放會立即改變應用程式介面的密度。媒體預覽會保留自身的長寬比尺寸。",
@@ -1133,7 +1133,11 @@
     },
     "pickModelDirectoryTitle": "選擇模型目錄",
     "directoryPickerFailed": "無法開啟目錄選擇器。",
-    "saveFailed": "儲存設定失敗。"
+    "saveFailed": "儲存設定失敗。",
+    "about": {
+      "title": null,
+      "version": null
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "選擇模型",
@@ -1488,12 +1492,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": "無障礙",
-    "subtitle": "讓應用程式更容易檢視與使用。",
     "strongBorders": "欄位與按鈕加上較粗的邊框",
-    "note": "以高對比線條勾勒輸入框與按鈕,使其更容易辨識。立即生效。",
-    "on": "開啟",
-    "off": "關閉"
+    "note": "以高對比線條勾勒輸入框與按鈕,使其更容易辨識。立即生效。"
   },
   "statusBanners": {
     "backendOffline": {

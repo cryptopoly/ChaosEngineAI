@@ -967,11 +967,11 @@
     },
     "appearance": {
       "title": "外観",
-      "subtitle": "サイドバーがグループ化されたタブをどのように整理するかを選びます。切り替えは即時で、再起動後も保持されます。",
+      "subtitle": null,
       "sidebarStyleAria": "サイドバーのスタイル",
       "sidebarCollapsible": "折りたたみ",
       "sidebarTabs": "タブ",
-      "sidebarCollapsibleHelp": "すべてのグループを展開した状態で表示し、子要素をインラインで一覧表示します — 各遷移先までワンクリックです。",
+      "sidebarCollapsibleHelp": null,
       "sidebarTabsHelp": "サイドバーをコンパクトに保ちます:グループは最後に使ったタブにジャンプする単一ボタンとして振る舞い、コンテンツの上にサブタブバーが表示されます。",
       "uiScaleAria": "UI スケール",
       "uiScaleHelp": "UI スケールはアプリのクロームの密度を即座に変更します。メディアプレビューは独自のアスペクト比に基づくサイズを維持します。",
@@ -1133,7 +1133,11 @@
     },
     "pickModelDirectoryTitle": "モデルディレクトリを選択",
     "directoryPickerFailed": "ディレクトリ選択ダイアログを開けませんでした。",
-    "saveFailed": "設定の保存に失敗しました。"
+    "saveFailed": "設定の保存に失敗しました。",
+    "about": {
+      "title": null,
+      "version": null
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "モデルを選択",
@@ -1488,12 +1492,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": "アクセシビリティ",
-    "subtitle": "アプリを見やすく、使いやすくします。",
     "strongBorders": "入力欄とボタンの枠線を強調",
-    "note": "入力欄とボタンの枠線をコントラストの高い線で囲み、見やすくします。すぐに反映されます。",
-    "on": "オン",
-    "off": "オフ"
+    "note": "入力欄とボタンの枠線をコントラストの高い線で囲み、見やすくします。すぐに反映されます。"
   },
   "statusBanners": {
     "backendOffline": {

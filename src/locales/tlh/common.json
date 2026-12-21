@@ -967,11 +967,11 @@
     },
     "appearance": {
       "title": "chen",
-      "subtitle": "chay' 'echlet ghom cha' retlh tetlh yIwIv. SIbI' Qap 'ej taghqa'DI' qawlu'.",
+      "subtitle": null,
       "sidebarStyleAria": "retlh tetlh chen",
       "sidebarCollapsible": "poSmoHlaH",
       "sidebarTabs": "'echlet",
-      "sidebarCollapsibleHelp": "Hoch ghom poSmoH 'ej puqDaj cha'; Daq Hoch wa' 'uy.",
+      "sidebarCollapsibleHelp": null,
       "sidebarTabsHelp": "retlh tetlh mach pol: leQ Da ghom, 'echlet Qav lo'lu'ta'bogh poSmoH, 'ej Dung 'echlet tetlh cha'.",
       "uiScaleAria": "HaSta tInghach",
       "uiScaleHelp": "SIbI' app chen tInghach choH. mIllogh legh nung chenDaj pol.",
@@ -1133,7 +1133,11 @@
     },
     "pickModelDirectoryTitle": null,
     "directoryPickerFailed": null,
-    "saveFailed": null
+    "saveFailed": null,
+    "about": {
+      "title": null,
+      "version": null
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "yab yIwIv",
@@ -1488,12 +1492,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": null,
-    "subtitle": null,
     "strongBorders": null,
-    "note": null,
-    "on": null,
-    "off": null
+    "note": null
   },
   "statusBanners": {
     "backendOffline": {

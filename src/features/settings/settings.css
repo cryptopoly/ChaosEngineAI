@@ -70,3 +70,15 @@
 .settings-layout .language-github-row {
   align-items: center;
 }
+
+/* SHELL-24: General > About. Updates and Terms as rows of one card, each button at its own width. */
+.settings-layout .settings-about-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-layout .settings-about-row + .settings-about-row {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}

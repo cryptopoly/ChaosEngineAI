@@ -8,11 +8,10 @@ import { SkillsPanel } from "./SkillsPanel";
 import { CleanupPanel } from "./CleanupPanel";
 import { AcceleratorsPanel, DiagnosticsPanel, DiskUsagePanel } from "./DiagnosticsPanel";
 import { LanguagePanel } from "./LanguagePanel";
-import { AccessibilityPanel } from "./AccessibilityPanel";
 import { tabKeyTarget } from "../../utils/keyboard";
-import { TermsDialog, TermsOfUsePanel } from "../terms/TermsOfUse";
+import { TermsDialog } from "../terms/TermsOfUse";
 import type { TermsSettings } from "../terms/termsLogic";
-import { UpdatesPanel } from "./UpdatesPanel";
+import { AboutPanel } from "./AboutPanel";
 import type { SettingsDraft } from "../../types/chat";
 import type { SidebarMode } from "../../types";
 import type { SystemStats } from "../../types/system";
@@ -21,6 +20,8 @@ import "./settings.css";
 
 export interface SettingsTabProps {
   terms?: TermsSettings | null;
+  /** Shown in General > About. */
+  appVersion?: string;
   settingsDraft: SettingsDraft;
   onSettingsDraftChange: (action: SetStateAction<SettingsDraft>) => void;
   newDirectoryLabel: string;
@@ -123,6 +124,7 @@ export function SettingsTab({
   cacheLabel,
   onRestartServer,
   busyAction,
+  appVersion,
 }: SettingsTabProps) {
   const { t } = useTranslation("common");
   // Section selection lives in component state because it's purely a UI
@@ -148,9 +150,7 @@ export function SettingsTab({
         settingsDraft={settingsDraft}
         onSettingsDraftChange={onSettingsDraftChange}
       />
-      <AccessibilityPanel />
-      <UpdatesPanel />
-      <TermsOfUsePanel settings={terms} onRead={() => setReadingTerms(true)} />
+      <AboutPanel appVersion={appVersion} terms={terms} onReadTerms={() => setReadingTerms(true)} />
       {readingTerms ? <TermsDialog mode="read" onClose={() => setReadingTerms(false)} /> : null}
     </div>
   );

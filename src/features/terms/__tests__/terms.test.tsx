@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { TERMS_VERSION, formatAcceptedDate, termsNeedAcceptance } from "../termsLogic";
-import { TermsDialog, TermsGate, TermsOfUsePanel } from "../TermsOfUse";
+import { TermsDialog, TermsGate, TermsOfUseRow } from "../TermsOfUse";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
@@ -57,10 +57,10 @@ describe("terms screens", () => {
 
   it("the Settings row has a read button and shows when it was accepted", () => {
     const html = renderToStaticMarkup(
-      <TermsOfUsePanel settings={{ termsAcceptedVersion: 1, termsAcceptedAt: "2026-11-07T10:00:00Z" }} onRead={noop} />,
+      <TermsOfUseRow settings={{ termsAcceptedVersion: 1, termsAcceptedAt: "2026-11-07T10:00:00Z" }} onRead={noop} />,
     );
     expect(html).toContain("Accepted on");
     expect(html).toContain("Read the terms");
-    expect(renderToStaticMarkup(<TermsOfUsePanel settings={{}} onRead={noop} />)).toContain("Not accepted yet");
+    expect(renderToStaticMarkup(<TermsOfUseRow settings={{}} onRead={noop} />)).toContain("Not accepted yet");
   });
 });

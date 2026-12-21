@@ -967,11 +967,11 @@
     },
     "appearance": {
       "title": "Apparence",
-      "subtitle": "Choisissez comment la barre latérale organise les onglets groupés. Les bascules sont instantanées et conservées entre les redémarrages.",
+      "subtitle": null,
       "sidebarStyleAria": "Style de la barre latérale",
       "sidebarCollapsible": "Pliable",
       "sidebarTabs": "Onglets",
-      "sidebarCollapsibleHelp": "affiche tous les groupes dépliés avec les enfants listés en ligne — un clic par destination.",
+      "sidebarCollapsibleHelp": null,
       "sidebarTabsHelp": "garde la barre latérale compacte : les groupes se comportent comme des boutons uniques qui basculent sur leur dernier onglet utilisé, avec une barre de sous-onglets au-dessus du contenu.",
       "uiScaleAria": "Échelle de l'interface",
       "uiScaleHelp": "L'échelle de l'interface change la densité du chrome de l'app immédiatement. Les aperçus média conservent leur propre dimensionnement par ratio.",
@@ -1133,7 +1133,11 @@
     },
     "pickModelDirectoryTitle": "Sélectionner le répertoire des modèles",
     "directoryPickerFailed": "Impossible d'ouvrir le sélecteur de répertoire.",
-    "saveFailed": "Échec de l'enregistrement des réglages."
+    "saveFailed": "Échec de l'enregistrement des réglages.",
+    "about": {
+      "title": null,
+      "version": null
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "Sélectionner un modèle",
@@ -1488,12 +1492,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": "Accessibilité",
-    "subtitle": "Rendez l'app plus facile à voir et à utiliser.",
     "strongBorders": "Bordures plus marquées sur les champs et les boutons",
-    "note": "Entoure les champs et les boutons d'un trait à contraste plus élevé pour mieux les voir. S'applique immédiatement.",
-    "on": "Activé",
-    "off": "Désactivé"
+    "note": "Entoure les champs et les boutons d'un trait à contraste plus élevé pour mieux les voir. S'applique immédiatement."
   },
   "statusBanners": {
     "backendOffline": {

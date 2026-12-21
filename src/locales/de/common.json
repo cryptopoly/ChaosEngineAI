@@ -967,11 +967,11 @@
     },
     "appearance": {
       "title": "Erscheinungsbild",
-      "subtitle": "Wähle, wie die Seitenleiste gruppierte Tabs organisiert. Wechsel wirkt sofort und bleibt über Neustarts hinweg erhalten.",
+      "subtitle": null,
       "sidebarStyleAria": "Seitenleisten-Stil",
       "sidebarCollapsible": "Einklappbar",
       "sidebarTabs": "Tabs",
-      "sidebarCollapsibleHelp": "zeigt alle Gruppen aufgeklappt mit den enthaltenen Tabs inline — ein Klick pro Ziel.",
+      "sidebarCollapsibleHelp": null,
       "sidebarTabsHelp": "hält die Seitenleiste kompakt: Gruppen verhalten sich wie einzelne Schaltflächen, die zum zuletzt verwendeten Tab springen, mit einer Unter-Tab-Leiste über dem Inhalt.",
       "uiScaleAria": "UI-Skalierung",
       "uiScaleHelp": "Die UI-Skalierung ändert die Dichte der App-Chrome sofort. Medien-Vorschauen behalten ihre eigene Seitenverhältnis-Anpassung.",
@@ -1133,7 +1133,11 @@
     },
     "pickModelDirectoryTitle": "Modellverzeichnis auswählen",
     "directoryPickerFailed": "Die Verzeichnisauswahl konnte nicht geöffnet werden.",
-    "saveFailed": "Einstellungen konnten nicht gespeichert werden."
+    "saveFailed": "Einstellungen konnten nicht gespeichert werden.",
+    "about": {
+      "title": null,
+      "version": null
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "Modell auswählen",
@@ -1488,12 +1492,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": "Barrierefreiheit",
-    "subtitle": "Die App leichter sehen und bedienen.",
     "strongBorders": "Stärkere Rahmen an Feldern und Schaltflächen",
-    "note": "Umrandet Eingabefelder und Schaltflächen mit einer kontrastreicheren Linie, damit sie besser zu erkennen sind. Gilt sofort.",
-    "on": "An",
-    "off": "Aus"
+    "note": "Umrandet Eingabefelder und Schaltflächen mit einer kontrastreicheren Linie, damit sie besser zu erkennen sind. Gilt sofort."
   },
   "statusBanners": {
     "backendOffline": {

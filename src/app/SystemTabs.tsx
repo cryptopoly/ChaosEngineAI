@@ -126,6 +126,7 @@ export function SettingsView({ ctx }: { ctx: AppTabContext }) {
   } = ctx.settings;
   return <SettingsTab
     terms={workspace.settings}
+    appVersion={workspace.system.appVersion || undefined}
     hostSystem={workspace.system}
     cacheLabel={ctx.loadedModelCacheLabel}
     settingsDraft={settingsDraft}

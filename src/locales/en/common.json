@@ -967,11 +967,11 @@
     },
     "appearance": {
       "title": "Appearance",
-      "subtitle": "Choose how the sidebar organises grouped tabs. Switches are instant and remembered across restarts.",
+      "subtitle": "Theme, sidebar and size. Changes apply at once and are remembered.",
       "sidebarStyleAria": "Sidebar style",
       "sidebarCollapsible": "Collapsible",
       "sidebarTabs": "Tabs",
-      "sidebarCollapsibleHelp": "shows all groups expanded with children listed inline — one click per destination.",
+      "sidebarCollapsibleHelp": "lists each group's pages under it, one click per page.",
       "sidebarTabsHelp": "keeps the sidebar compact: groups behave like single buttons that jump to their last-used tab, with a sub-tab bar above the content.",
       "uiScaleAria": "UI scale",
       "uiScaleHelp": "UI scale changes the app chrome density immediately. Media previews keep their own aspect-ratio sizing.",
@@ -1133,7 +1133,11 @@
     },
     "pickModelDirectoryTitle": "Select model directory",
     "directoryPickerFailed": "Could not open the directory picker.",
-    "saveFailed": "Failed to save settings."
+    "saveFailed": "Failed to save settings.",
+    "about": {
+      "title": "About",
+      "version": "ChaosEngineAI {version}"
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "Select Model",
@@ -1488,12 +1492,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": "Accessibility",
-    "subtitle": "Make the app easier to see and use.",
     "strongBorders": "Stronger borders on fields and buttons",
-    "note": "Outlines inputs and buttons with a higher-contrast line so they are easier to see. Applies immediately.",
-    "on": "On",
-    "off": "Off"
+    "note": "Outlines inputs and buttons with a higher-contrast line so they are easier to see. Applies immediately."
   },
   "statusBanners": {
     "backendOffline": {

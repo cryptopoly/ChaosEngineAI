@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
 import type { SidebarMode } from "../../types";
+import { StrongBordersRow } from "./AccessibilityPanel";
 import { THEME_CHOICES, UI_SCALES, useThemeChoice, type ThemeChoice, type UiScale } from "../../hooks";
 
 export interface AppearancePanelProps {
@@ -14,7 +15,7 @@ export interface AppearancePanelProps {
   onUiScaleChange: (scale: UiScale) => void;
 }
 
-/** Settings > General > Appearance: sidebar style, open groups, experimental tabs and UI scale (moved out of SettingsTab). */
+/** Settings > General > Appearance: theme, sidebar style, open groups, experimental tabs, UI scale and stronger borders. */
 export function AppearancePanel({
   sidebarMode,
   onSidebarModeChange,
@@ -36,8 +37,7 @@ export function AppearancePanel({
     <Panel
       title={t("settingsTab.appearance.title", { defaultValue: "Appearance" })}
       subtitle={t("settingsTab.appearance.subtitle", {
-        defaultValue:
-          "Choose how the sidebar organises grouped tabs. Switches are instant and remembered across restarts.",
+        defaultValue: "Theme, sidebar and size. Changes apply at once and are remembered.",
       })}
     >
       <div className="control-stack">
@@ -64,35 +64,36 @@ export function AppearancePanel({
             defaultValue: "System follows your computer's light or dark setting. Applies immediately.",
           })}
         </p>
-        <div
-          className="segmented"
-          role="radiogroup"
-          aria-label={t("settingsTab.appearance.sidebarStyleAria", { defaultValue: "Sidebar style" })}
-        >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={sidebarMode === "collapsible"}
-            className={sidebarMode === "collapsible" ? "segment active" : "segment"}
-            onClick={() => onSidebarModeChange("collapsible")}
-          >
-            {t("settingsTab.appearance.sidebarCollapsible", { defaultValue: "Collapsible" })}
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={sidebarMode === "tabs"}
-            className={sidebarMode === "tabs" ? "segment active" : "segment"}
-            onClick={() => onSidebarModeChange("tabs")}
-          >
-            {t("settingsTab.appearance.sidebarTabs", { defaultValue: "Tabs" })}
-          </button>
+        <div className="field">
+          <span id="settings-sidebar-style-label">
+            {t("settingsTab.appearance.sidebarStyleAria", { defaultValue: "Sidebar style" })}
+          </span>
+          <div className="segmented" role="radiogroup" aria-labelledby="settings-sidebar-style-label">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={sidebarMode === "collapsible"}
+              className={sidebarMode === "collapsible" ? "segment active" : "segment"}
+              onClick={() => onSidebarModeChange("collapsible")}
+            >
+              {t("settingsTab.appearance.sidebarCollapsible", { defaultValue: "Collapsible" })}
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={sidebarMode === "tabs"}
+              className={sidebarMode === "tabs" ? "segment active" : "segment"}
+              onClick={() => onSidebarModeChange("tabs")}
+            >
+              {t("settingsTab.appearance.sidebarTabs", { defaultValue: "Tabs" })}
+            </button>
+          </div>
         </div>
         <p className="help-text">
           <strong>{t("settingsTab.appearance.sidebarCollapsible", { defaultValue: "Collapsible" })}</strong>{" "}
           {t("settingsTab.appearance.sidebarCollapsibleHelp", {
             defaultValue:
-              "shows all groups expanded with children listed inline — one click per destination.",
+              "lists each group's pages under it, one click per page.",
           })}{" "}
           <strong>{t("settingsTab.appearance.sidebarTabs", { defaultValue: "Tabs" })}</strong>{" "}
           {t("settingsTab.appearance.sidebarTabsHelp", {
@@ -108,7 +109,7 @@ export function AppearancePanel({
           />
           {t("settingsTab.appearance.keepGroupsOpen", { defaultValue: "Keep all sidebar groups open" })}
         </label>
-        <p className="muted-text">
+        <p className="help-text">
           {t("settingsTab.appearance.keepGroupsOpenHelp", {
             defaultValue:
               "Off by default: only the group you are working in stays open. Turn it on to keep every group expanded.",
@@ -123,7 +124,7 @@ export function AppearancePanel({
           />
           {t("settingsTab.appearance.showExperimentalTabs", { defaultValue: "Show experimental tabs" })}
         </label>
-        <p className="muted-text">
+        <p className="help-text">
           {t("settingsTab.appearance.showExperimentalTabsHelp", {
             defaultValue:
               "Off by default. Shows pages that are not finished yet in the sidebar. Turning it off only hides them from the sidebar.",
@@ -158,6 +159,7 @@ export function AppearancePanel({
               "UI scale changes the app chrome density immediately. Media previews keep their own aspect-ratio sizing.",
           })}
         </p>
+        <StrongBordersRow />
       </div>
     </Panel>
   );

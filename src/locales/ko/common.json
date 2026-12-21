@@ -967,11 +967,11 @@
     },
     "appearance": {
       "title": "외관",
-      "subtitle": "사이드바가 그룹화된 탭을 어떻게 정리할지 선택하세요. 전환은 즉시 적용되며 재시작 후에도 기억됩니다.",
+      "subtitle": null,
       "sidebarStyleAria": "사이드바 스타일",
       "sidebarCollapsible": "접을 수 있음",
       "sidebarTabs": "탭",
-      "sidebarCollapsibleHelp": "모든 그룹을 펼친 상태로 표시하며 하위 항목을 인라인으로 나열합니다 — 목적지당 한 번의 클릭.",
+      "sidebarCollapsibleHelp": null,
       "sidebarTabsHelp": "사이드바를 컴팩트하게 유지합니다: 그룹은 마지막 사용 탭으로 이동하는 단일 버튼처럼 동작하며, 콘텐츠 위에 하위 탭 바가 표시됩니다.",
       "uiScaleAria": "UI 배율",
       "uiScaleHelp": "UI 배율은 앱 크롬 밀도를 즉시 변경합니다. 미디어 미리보기는 자체 종횡비 크기를 유지합니다.",
@@ -1133,7 +1133,11 @@
     },
     "pickModelDirectoryTitle": "모델 디렉터리 선택",
     "directoryPickerFailed": "디렉터리 선택기를 열 수 없습니다.",
-    "saveFailed": "환경설정을 저장하지 못했습니다."
+    "saveFailed": "환경설정을 저장하지 못했습니다.",
+    "about": {
+      "title": null,
+      "version": null
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "모델 선택",
@@ -1488,12 +1492,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": "접근성",
-    "subtitle": "앱을 더 보기 쉽고 사용하기 쉽게 만드세요.",
     "strongBorders": "입력란과 버튼의 테두리를 더 진하게",
-    "note": "입력란과 버튼의 윤곽을 대비가 높은 선으로 표시해 더 잘 보이게 합니다. 바로 적용됩니다.",
-    "on": "켜짐",
-    "off": "꺼짐"
+    "note": "입력란과 버튼의 윤곽을 대비가 높은 선으로 표시해 더 잘 보이게 합니다. 바로 적용됩니다."
   },
   "statusBanners": {
     "backendOffline": {

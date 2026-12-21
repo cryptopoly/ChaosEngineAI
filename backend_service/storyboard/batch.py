@@ -33,6 +33,8 @@ closer of the two is kept and its take records what was asked and heard (``Take.
 
 The picture check (D0234, ``look_check``): a made clip is looked at by ``look`` (the loaded chat model, when it sees
 pictures) and its take records the verdict (``Take.look``). Advice only: a check that cannot run leaves it unchecked.
+The clips still unchecked when the batch ends (the chat model stepped aside for its still) go to ``look_later``, which
+checks them once the model is back; a cancelled batch hands over none.
 
 Lines refit (D0257): right before its first clip, a batch grows the shots whose clip it makes to fit their spoken
 lines (``line_fit.lengths``, up to 8 s), whoever started it, so lines written after an earlier fit are not cut off.
@@ -303,6 +305,8 @@ class Batch:
         self.hear: clip_lines.Hear | None = None
         # D0234: a chat model that sees pictures looks at each made clip (``look_check.Look``); None checks nothing.
         self.look: Callable[[Shot, Project, Path], ClipLook | None] | None = None
+        # B1476: given (store, project id, [(shot id, take id)]) of this batch's clips left unchecked, at its end.
+        self.look_later: Callable[[ProjectStore, str, list[tuple[str, str]]], None] | None = None
         self._refusal: tuple[str | None, str | None] | None = None  # (video model, reason) cache
         self.cancel_event = threading.Event()
         self.pause_event = threading.Event()
@@ -594,6 +598,26 @@ class Batch:
                 state = "failed"
         finally:
             self._finish(state)
+        if state != "cancelled":
+            self._hand_over_unchecked()
+
+    def _hand_over_unchecked(self) -> None:
+        """The clips this batch made that have no picture check yet go to ``look_later`` (B1476). Never raises."""
+        if self.look is None or self.look_later is None:
+            return
+        try:
+            project = self.store.load(self.project_id)
+            record = next((b for b in project.batches if b.id == self.id), None)
+            pending = []
+            for result in record.results if record is not None else ():
+                shot = project.shot(result.shotId) if result.kind == "clip" and result.state == "done" else None
+                take = shot.take(result.takeId) if shot is not None and result.takeId else None
+                if take is not None and take.clip and take.look is None:
+                    pending.append((shot.id, take.id))
+            if pending:
+                self.look_later(self.store, self.project_id, pending)
+        except Exception:  # noqa: BLE001 - a check that cannot run leaves the clips unchecked
+            pass
 
     def _fit_lines(self) -> None:
         """Grow the shots whose clip this batch makes to fit their spoken lines (D0257). Variations leave the shot's

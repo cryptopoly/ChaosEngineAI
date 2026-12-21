@@ -183,6 +183,7 @@ def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str
     batch.clip_image_refusal = wiring.get("clip_image_refusal")
     batch.hear = wiring.get("hear_clip")
     batch.look = wiring.get("look_clip")  # D0234: the picture check of each made clip
+    batch.look_later = wiring.get("look_later")  # B1476: the clips made while the chat model was away, after the batch
     # Name the project's models so the first step of each kind shows a time left before any step has finished.
     # A draft batch prices its stills with the draft (fast) model, not the project's slow one (S-N).
     models = [final_image or (draft_image if draft and draft_image else image), video]

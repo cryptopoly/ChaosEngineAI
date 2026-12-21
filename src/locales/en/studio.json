@@ -2810,7 +2810,6 @@
       "music": "Music ({n})",
       "sounds": "Sound effects ({n})"
     },
-    "loadAudio": "Load the audio",
     "loading": "Loading your library…",
     "makeAnother": "Make another like this",
     "more": "More actions",

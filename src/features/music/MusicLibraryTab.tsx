@@ -8,7 +8,9 @@ import { useMemo, useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { TabRequest } from "../../constants";
 import { AudioPlayer } from "../../components/AudioPlayer";
-import { CloseIcon, PlusIcon } from "../../components/icons/ActionIcons";
+import { CloseIcon, PlayIcon, PlusIcon } from "../../components/icons/ActionIcons";
+import { WaveformCanvas } from "../../components/WaveformCanvas";
+import { formatClock } from "../voice/audio";
 import { MediaLibraryCard } from "../../components/MediaLibraryCard";
 import { Panel } from "../../components/Panel";
 import { ProjectChip, ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
@@ -54,29 +56,52 @@ export interface MusicLibraryTabProps {
 
 /**
  * A card fetches and decodes its audio only when the user shows interest (hover, focus or a press), not when it
- * scrolls into view, so a long library opens without reading every file.
+ * scrolls into view, so a long library opens without reading every file. Until then it shows a play button: one
+ * press loads the file and starts playing.
  */
 export function LibraryPlayer({ item }: { item: MusicLibraryItem }) {
   const { t } = useTranslation("studio");
   const [engaged, setEngaged] = useState(false);
+  const [pressed, setPressed] = useState(false);
   const audio = useTrackAudio(item.id, item.durationS ?? 0, engaged);
   const engage = () => setEngaged(true);
+  const seconds = item.durationS ?? 0;
   return (
     <div className="music-library__player" onPointerEnter={engage} onFocusCapture={engage}>
       {audio.url ? (
-        <AudioPlayer src={audio.url} durationS={item.durationS ?? 0} peaks={audio.peaks} label={item.title} />
+        <AudioPlayer src={audio.url} durationS={seconds} peaks={audio.peaks} label={item.title} autoPlay={pressed} />
       ) : audio.failed ? (
         <p className="muted-text">{t("musicStudio.result.audioFailed", { defaultValue: "The audio file could not be loaded." })}</p>
-      ) : engaged ? (
-        <p className="muted-text">{t("musicStudio.result.audioLoading", { defaultValue: "Loading the audio…" })}</p>
       ) : (
-        <button type="button" className="secondary-button" onClick={engage}>
-          {t("musicLibrary.loadAudio", { defaultValue: "Load the audio" })}
-        </button>
+        <div className="audio-player music-library__idle-player">
+          <div className="audio-player__controls">
+            <button
+              type="button"
+              className="secondary-button audio-player__button"
+              aria-label={t("musicStudio.result.play", { defaultValue: "Play {title}, {seconds} seconds", title: item.title, seconds: Math.round(seconds) })}
+              aria-busy={pressed || undefined}
+              disabled={pressed}
+              onClick={() => {
+                setPressed(true);
+                engage();
+              }}
+            >
+              <PlayIcon />
+            </button>
+          </div>
+          <div className="audio-player__wave">
+            <WaveformCanvas peaks={NO_PEAKS} progress={0} />
+          </div>
+          <span className="audio-player__time">
+            {pressed ? t("musicStudio.result.audioLoading", { defaultValue: "Loading the audio…" }) : `${formatClock(0)} / ${formatClock(seconds)}`}
+          </span>
+        </div>
       )}
     </div>
   );
 }
+
+const NO_PEAKS: number[] = [];
 
 function TagEditor({ item, onChange }: { item: MusicLibraryItem; onChange: (tags: string[]) => void }) {
   const { t } = useTranslation("studio");

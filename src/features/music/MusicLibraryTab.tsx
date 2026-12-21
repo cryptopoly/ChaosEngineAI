@@ -11,13 +11,14 @@ import { AudioPlayer } from "../../components/AudioPlayer";
 import { CloseIcon, PlusIcon } from "../../components/icons/ActionIcons";
 import { MediaLibraryCard } from "../../components/MediaLibraryCard";
 import { Panel } from "../../components/Panel";
-import { ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
+import { ProjectChip, ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
 import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
 import type { FilterChip } from "../../components/FilterChips";
 import type { UseMusicState } from "../../hooks/useMusicState";
 import { useRefreshWhileOpen } from "../../hooks/useRefreshWhileOpen";
+import { formatImageTimestamp } from "../../utils";
 import type { MusicLibraryItem } from "../../types";
 import { ALL_PROJECTS, projectOptions, untaggedCount } from "../../utils/galleryProject";
 import { ConfirmDialog } from "../storyboard/ConfirmDialog";
@@ -156,7 +157,7 @@ function RenameField({ item, onRename, onDone }: { item: MusicLibraryItem; onRen
 }
 
 export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExternalUrl, onRevealPath }: MusicLibraryTabProps) {
-  const { t } = useTranslation("studio");
+  const { t, i18n } = useTranslation("studio");
   const { library, runtime } = music;
   const storyboard = useSendToStoryboard((tab) => onTabChange(tab));
   const [filter, setFilter] = useState<LibraryFilter>(DEFAULT_LIBRARY_FILTER);
@@ -272,8 +273,9 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
           };
           const revealPath = itemRevealPath(runtime?.libraryDir, item);
           const size = megabytes(item.sizeBytes);
-          const date = new Date(item.createdAt * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-          const meta = [clock(item.durationS), item.modelName, size, date, item.seed != null ? t("musicStudio.result.seed", { defaultValue: "seed {seed}", seed: item.seed }) : null, item.projectName ? t("galleryProject.chip", { defaultValue: "From project {name}", name: item.projectName }) : null]
+          // The galleries' date: short, no seconds (one formatter for the four libraries).
+          const date = formatImageTimestamp(new Date(item.createdAt * 1000).toISOString(), i18n.language);
+          const meta = [clock(item.durationS), item.modelName, size, date, item.seed != null ? t("musicStudio.result.seed", { defaultValue: "seed {seed}", seed: item.seed }) : null]
             .filter(Boolean)
             .join(" · ");
           return (
@@ -288,6 +290,7 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
                 }
                 badge={item.kind === "sound" ? t("musicLibrary.kind.sound", { defaultValue: "Sound" }) : t("musicLibrary.kind.track", { defaultValue: "Track" })}
                 meta={meta}
+                chips={item.projectName ? <ProjectChip name={item.projectName} /> : undefined}
                 preview={item.caption}
                 selected={selected.has(item.id)}
                 onSelect={(on) => toggle(item.id, on)}

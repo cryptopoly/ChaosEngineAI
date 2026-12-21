@@ -453,6 +453,11 @@ def run_cell(cell: MatrixCell, *, port: int) -> CellResult:
         result.ok = bool(text.strip())
         if not result.ok:
             result.error = "empty output"
+        elif result.tokens_per_sec <= 0.0:
+            # Text with no measured speed means the metrics never arrived or
+            # the run stalled; a non-empty reply alone is not a pass.
+            result.ok = False
+            result.error = f"no decode speed measured ({result.tokens_per_sec:.1f} tok/s, {len(text)} chars)"
     except (RuntimeError, ConnectionError, urllib.error.URLError) as exc:
         result.error = str(exc)[:200]
         result.duration_seconds = round(time.monotonic() - started, 2)

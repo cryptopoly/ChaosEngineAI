@@ -122,7 +122,8 @@ test.describe("Overview", () => {
     await expect(time.locator('[data-row="music"]')).not.toContainText("Estimated");
     const empty = await seedProject(request, { name: "Flow Times Empty" });
     await openProject(page, empty.name, "Overview");
-    await expect(page.getByRole("region", { name: "What it takes" }).locator('[data-row="pictures"]')).toContainText("Once the shots are written");
+    // Nothing known yet: one sentence instead of a table of lines that each wait (STUDIO-7).
+    await expect(page.getByRole("region", { name: "What it takes" }).getByTestId("time-unknown")).toContainText(/once .*shots are written/);
   });
 });
 

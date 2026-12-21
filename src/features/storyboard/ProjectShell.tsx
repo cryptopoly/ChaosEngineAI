@@ -195,8 +195,10 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      const inside = Boolean(target && shellRoot.current?.contains(target));
-      if (!inside && target && target !== document.body && target !== document.documentElement) return;
+      const shell = shellRoot.current;
+      // Keys in the project, or on the page around it (the body, or the workspace frame that holds the project after
+      // a click on its blank space); never keys meant for another part of the app.
+      if (!shell || !target || !(shell.contains(target) || target.contains(shell) || target === document.body)) return;
       const action = undoKeyAction({
         key: event.key, meta: event.metaKey, ctrl: event.ctrlKey, shift: event.shiftKey, alt: event.altKey,
         composing: event.isComposing, target, handled: event.defaultPrevented,

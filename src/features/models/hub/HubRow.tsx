@@ -189,7 +189,6 @@ export function HubRow({
         purpose={purpose}
         cells={cells}
         actions={actions}
-        statusCell={status.state === "available" ? <span /> : undefined}
         detail={() => (
           <HubRepoPanel
             repo={model.repo}

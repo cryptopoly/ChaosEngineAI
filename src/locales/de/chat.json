@@ -44,7 +44,6 @@
   },
   "tools": {
     "toggleLabel": "Werkzeuge",
-    "toggleOn": "Werkzeuge AN",
     "enableTooltip": "Agent-Werkzeuge aktivieren",
     "enabledTooltip": "Werkzeuge aktiviert (Web-Suche, Code, Taschenrechner, Datei-Reader)"
   },
@@ -130,7 +129,9 @@
         "label": "Video",
         "title": "Modell akzeptiert Videoeingaben"
       }
-    }
+    },
+    "renameThread": null,
+    "openChatList": null
   },
   "sidebar": {
     "title": "Chats",
@@ -148,7 +149,13 @@
     "forkedFrom": "Von einem anderen Thread bei Nachricht #{number} abgezweigt",
     "forkBadge": "abgezweigt",
     "modelReadyTooltip": "Das Modell ist bereits geladen — dieser Chat antwortet sofort, ohne erneute Ladezeit.",
-    "readyBadge": "bereit"
+    "readyBadge": "bereit",
+    "noChatsYet": null,
+    "unpinThread": null,
+    "pinThread": null,
+    "deleteThread": null,
+    "threadDeleted": null,
+    "undo": null
   },
   "swapMenu": {
     "clearOverride": "Override löschen",
@@ -156,9 +163,6 @@
     "sendNextVia": "Nächste senden über",
     "oneTurnNote": "Override gilt nur für eine Runde.",
     "noWarmModels": "Keine weiteren warmen Modelle verfügbar. Lade ein zweites Modell unter Chat > Modelle, um Quick-Swaps zu aktivieren."
-  },
-  "activeThread": {
-    "title": "Aktiver Thread"
   },
   "compare": {
     "latest": "Neueste"
@@ -318,7 +322,13 @@
       "waiting": "Warten...",
       "waitingToStart": "Warte auf den Start..."
     },
-    "promptLabel": "Prompt der Challenge"
+    "promptLabel": "Prompt der Challenge",
+    "runNeeds": {
+      "models": null,
+      "title": null,
+      "prompt": null
+    },
+    "layoutLabel": null
   },
   "samplerPanel": {
     "label": "Sampler",
@@ -347,7 +357,21 @@
     "jsonSchema": "JSON-Schema",
     "jsonSchemaHint": "Eingeschränkte Ausgabe (nur llama.cpp)",
     "schemaOk": "Schema geparst; schränkt die nächste Antwort ein.",
-    "panelHint": "Overrides pro Thread. llama.cpp wendet alle an; mlx-lm nutzt, was es unterstützt (top_p / top_k / min_p), und ignoriert den Rest. Leeres Feld = Backend-Standard verwenden."
+    "panelHint": "Overrides pro Thread. llama.cpp wendet alle an; mlx-lm nutzt, was es unterstützt (top_p / top_k / min_p), und ignoriert den Rest. Leeres Feld = Backend-Standard verwenden.",
+    "names": {
+      "topP": null,
+      "topK": null,
+      "minP": null,
+      "repeatPenalty": null,
+      "xtcProbability": null,
+      "xtcThreshold": null,
+      "dryMultiplier": null,
+      "seed": null,
+      "mirostatTau": null,
+      "mirostatEta": null,
+      "mirostat": null
+    },
+    "more": null
   },
   "kvChip": {
     "revertTooltip": "Auf Sitzungs-Standard zurücksetzen",
@@ -385,8 +409,6 @@
     "remove": "Entfernen",
     "change": "Ändern",
     "select": "Auswählen",
-    "backToChat": "Zurück zum Chat",
-    "title": "Modelle vergleichen",
     "subtitle": "2-4 Modelle in die Warteschlange stellen. Jeder Slot lädt exklusiv, läuft und wird entladen, bevor der nächste startet.",
     "addModel": "Modell hinzufügen",
     "queued": "{count}/4 in Warteschlange",
@@ -403,7 +425,8 @@
     "useForSlot": "Für {slot} verwenden",
     "useModel": "Modell verwenden",
     "pickNote": "Jetzt wird nichts geladen. Der Vergleich lädt ein Modell nach dem anderen und entlädt zuerst dein Chatmodell, daher teilt sich jedes Modell den Speicher nur mit dem, was geladen bleibt: Bild-, Video- und Audiomodelle und andere Apps.",
-    "promptLabel": "Prompt zum Vergleichen"
+    "promptLabel": "Prompt zum Vergleichen",
+    "pickModelHint": null
   },
   "voice": {
     "heardNothing": "Es wurde keine Sprache erkannt. Versuche es näher am Mikrofon noch einmal.",
@@ -449,9 +472,10 @@
     "welcomeBody": "Wähle unter Chat > Modelle ein Chat-Modell aus, um loszulegen. Für den ersten Start eignet sich eines der kleinen Modelle (1 bis 2 GB): Sie sind in ein bis zwei Minuten heruntergeladen und laufen auf jedem Laptop.",
     "browseDiscover": "Modelle durchsuchen",
     "noModelLoaded": "Zum Chatten muss zuerst ein Modell geladen sein. Wähle eines aus deiner Bibliothek, um es in den Speicher zu laden.",
-    "loadModel": "Modell laden",
     "getStartedAriaLabel": "Mit dem Chat loslegen",
-    "loadModelAriaLabel": "Ein Modell zum Chatten laden"
+    "loadModelAriaLabel": "Ein Modell zum Chatten laden",
+    "noModelTitle": null,
+    "chooseModel": null
   },
   "codeBlock": {
     "copied": "Kopiert",
@@ -567,7 +591,6 @@
   "skillsChat": {
     "switch": {
       "label": "Skills",
-      "on": "Skills AN",
       "onTooltip": "Skills sind für diesen Chat an: Das Modell sieht die Namen von {count, plural, one {# Skill} other {# Skills}} und liest einen, wenn er passt. Skripte in Skills laufen nie.",
       "offTooltip": "Dem Modell in diesem Chat die in den Einstellungen aktivierten Skills anbieten",
       "ratings": "Sicherheitsprüfung: {high} hoch, {medium} mittel, {low} niedrig."

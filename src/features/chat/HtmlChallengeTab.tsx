@@ -649,6 +649,7 @@ export function HtmlChallengeTab({
           completedChallenge={completedChallenge}
           completedValidChallenge={completedValidChallenge}
           canRunChallenge={Boolean(title.trim() && prompt.trim() && allSelected)}
+          modelsPicked={allSelected}
           onTitleChange={setTitle}
           onPromptChange={setPrompt}
           onLayoutModeChange={setLayoutMode}

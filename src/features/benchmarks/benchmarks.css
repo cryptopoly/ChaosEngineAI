@@ -30,3 +30,34 @@
 .benchmark-run-inputs:empty {
   display: none;
 }
+
+/* CHAT-9: the history with no run yet. */
+.benchmark-history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 16px;
+  text-align: center;
+}
+
+.benchmark-history-empty h3 {
+  margin: 0;
+}
+
+.benchmark-history-empty p {
+  margin: 0;
+  max-width: 46ch;
+}
+
+/* CHAT-22: the approach note folded under its disclosure. */
+.benchmark-approach {
+  margin: 0;
+}
+
+/* CHAT-22: the run button's play icon beside its text. */
+.primary-button.benchmark-run-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

@@ -106,7 +106,8 @@
     "memory": {
       "label": "최소 메모리",
       "hint": "작은 q4_0 캐시"
-    }
+    },
+    "custom": null
   },
   "sliders": {
     "context": "컨텍스트",
@@ -273,7 +274,8 @@
     "updateAvailable": "업데이트 가능",
     "badgeCpuOnly": "CPU 전용 빌드",
     "cpuOnlyNote": "llama-server-turbo가 CUDA 없이 빌드되어 GPU가 표시되지 않고 모든 토큰이 CPU에서 실행됩니다. NVIDIA GPU를 쓰려면 CUDA 툴킷을 설치하고 다시 빌드하세요.",
-    "rebuildWithCuda": "CUDA로 다시 빌드"
+    "rebuildWithCuda": "CUDA로 다시 빌드",
+    "getTurbo": null
   },
   "moeOffload": {
     "label": "시스템 RAM의 전문가",

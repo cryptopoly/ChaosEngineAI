@@ -66,6 +66,7 @@ export function LaunchModalHost({
       onLaunchSettingChange={updateLaunchSetting}
       onConfirmLaunch={(key) => void confirmLaunch(key)}
       onInstallPackage={handleInstallPackage}
+      loadedModel={workspace.runtime.loadedModel ?? null}
     />
   );
 }

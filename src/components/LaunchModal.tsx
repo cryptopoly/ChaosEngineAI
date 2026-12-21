@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ModelLaunchModal } from "./ModelLaunchModal";
-import type { LaunchPreferences, PreviewMetrics, StrategyInstallLog, SystemStats } from "../types";
+import type { LaunchPreferences, LoadedModel, PreviewMetrics, StrategyInstallLog, SystemStats } from "../types";
 import type { ChatModelOption } from "../types/chat";
 import type { MtplxJobState } from "../api";
 import type { TensorfoldLaunchControls } from "./tensorfoldSupport";
@@ -37,6 +37,8 @@ export interface LaunchModalProps {
   onLaunchSettingChange: <K extends keyof LaunchPreferences>(key: K, value: LaunchPreferences[K]) => void;
   onConfirmLaunch: (selectedKey: string) => void;
   onInstallPackage: (strategyId: string) => void;
+  /** The model loaded now (CHAT-11): Load for Chat / Server on it reloads only when the settings differ. */
+  loadedModel?: LoadedModel | null;
 }
 
 export function LaunchModal({
@@ -65,6 +67,7 @@ export function LaunchModal({
   onLaunchSettingChange,
   onConfirmLaunch,
   onInstallPackage,
+  loadedModel = null,
 }: LaunchModalProps) {
   const { t } = useTranslation("common");
   if (!pendingLaunch) return null;
@@ -116,6 +119,7 @@ export function LaunchModal({
       onConfirm={onConfirmLaunch}
       onClose={() => onPendingLaunchChange(null)}
       onInstallPackage={onInstallPackage}
+      loadedModel={pendingLaunch.action === "thread" ? null : loadedModel}
     />
   );
 }

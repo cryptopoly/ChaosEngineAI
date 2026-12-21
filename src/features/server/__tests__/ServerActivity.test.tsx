@@ -197,11 +197,19 @@ describe("ServerActivity", () => {
         onCopy={() => undefined}
       />,
     );
-    for (const text of ["Model timeline", "All models", "All levels", "Pause", "Latest failure", "Copy selected (0)", "Export selected (0)", "Live", "Log lines", "Model loaded: Qwen3 8B via mlx."]) {
+    for (const text of ["Model timeline", "All models", "All levels", "Pause", "Copy selected (0)", "Export selected (0)", "Live", "Log lines", "Model loaded: Qwen3 8B via mlx."]) {
       expect(html).toContain(text);
     }
-    // No failure yet: the shortcut is disabled.
-    expect(html).toMatch(/<button type="button" class="secondary-button" disabled="">Latest failure<\/button>/);
+    // No failure yet: no shortcut to one.
+    expect(html).not.toContain("Latest failure");
+  });
+
+  it("hides the selection and export buttons until there are events (CHAT-10)", () => {
+    const html = renderToStaticMarkup(<ServerActivity feed={feed([])} logEntries={[]} onCopy={() => undefined} />);
+    for (const text of ["Latest failure", "Select shown", "Copy selected", "Export selected"]) {
+      expect(html).not.toContain(text);
+    }
+    expect(html).toContain("Pause");
   });
 
   it("shows the paused count", () => {

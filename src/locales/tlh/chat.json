@@ -44,7 +44,6 @@
   },
   "tools": {
     "toggleLabel": "jan",
-    "toggleOn": "jan chu'lu'",
     "enableTooltip": "Duy jan yIchu'",
     "enabledTooltip": "jan chu'lu'ta' (web nej, ngoq, mI' SImwI', nav laDwI')"
   },
@@ -130,7 +129,9 @@
         "label": null,
         "title": null
       }
-    }
+    },
+    "renameThread": null,
+    "openChatList": null
   },
   "sidebar": {
     "title": "ja'chuqmey",
@@ -148,7 +149,13 @@
     "forkedFrom": "latlh ja'chuqvo' chenta', QIn #{number}",
     "forkBadge": "'ay'",
     "modelReadyTooltip": "yab chu'lu'ta'; SIbI' jang ja'chuqvam, chu'qa' poQbe'.",
-    "readyBadge": "ghuH"
+    "readyBadge": "ghuH",
+    "noChatsYet": null,
+    "unpinThread": null,
+    "pinThread": null,
+    "deleteThread": null,
+    "threadDeleted": null,
+    "undo": null
   },
   "swapMenu": {
     "clearOverride": "wIv le' yIchImmoH",
@@ -156,9 +163,6 @@
     "sendNextVia": "QIn veb ngeHmeH yab",
     "oneTurnNote": "wa' QInvaD neH wIv le'.",
     "noWarmModels": "latlh yab chu'lu'ta' tu'be'lu'. nom tammeH ja'chuq > yab yIlo' 'ej cha'DIch yab yIchu'."
-  },
-  "activeThread": {
-    "title": "ja'chuq Qap"
   },
   "compare": {
     "latest": "Qav"
@@ -318,7 +322,13 @@
       "waiting": "loStaH...",
       "waitingToStart": "taghmeH loStaH..."
     },
-    "promptLabel": null
+    "promptLabel": null,
+    "runNeeds": {
+      "models": null,
+      "title": null,
+      "prompt": null
+    },
+    "layoutLabel": null
   },
   "samplerPanel": {
     "label": "sampler",
@@ -347,7 +357,21 @@
     "jsonSchema": "JSON schema",
     "jsonSchemaHint": "jang chen botlu' (llama.cpp neH)",
     "schemaOk": "schema yajlu'ta'; jang veb bot.",
-    "panelHint": "ja'chuqvamvaD neH wIv le'. Hoch lo' llama.cpp; laHDaj neH lo' mlx-lm (top_p / top_k / min_p) 'ej latlh buSHa'. Daq chIm = qoD pat motlh yIlo'."
+    "panelHint": "ja'chuqvamvaD neH wIv le'. Hoch lo' llama.cpp; laHDaj neH lo' mlx-lm (top_p / top_k / min_p) 'ej latlh buSHa'. Daq chIm = qoD pat motlh yIlo'.",
+    "names": {
+      "topP": null,
+      "topK": null,
+      "minP": null,
+      "repeatPenalty": null,
+      "xtcProbability": null,
+      "xtcThreshold": null,
+      "dryMultiplier": null,
+      "seed": null,
+      "mirostatTau": null,
+      "mirostatEta": null,
+      "mirostat": null
+    },
+    "more": null
   },
   "kvChip": {
     "revertTooltip": "ja'chuq motlh yIchegh",
@@ -385,8 +409,6 @@
     "remove": "yIteq",
     "change": "yIchoH",
     "select": "yIwIv",
-    "backToChat": "ja'chuqDaq yIchegh",
-    "title": "yab 'ov",
     "subtitle": "cha' yab pagh loS yab tItetlh. wa' yab chu'lu', Qap, 'ej chu'Ha'lu', ghIq veb tagh.",
     "addModel": "yab yIchel",
     "queued": "{count}/4 loStaH",
@@ -403,7 +425,8 @@
     "useForSlot": null,
     "useModel": null,
     "pickNote": null,
-    "promptLabel": null
+    "promptLabel": null,
+    "pickModelHint": null
   },
   "voice": {
     "heardNothing": "QIch Qoybe'lu'. QoywI' DaSumchoHDI' yInIDqa'.",
@@ -449,9 +472,10 @@
     "welcomeBody": null,
     "browseDiscover": "yab yInej",
     "noModelLoaded": "bIja'chuqpa' yab chu'lu'nIS. ghomlIjvo' wa' yIwIv 'ej qawHaqDaq yIqem.",
-    "loadModel": "yab yIchu'",
     "getStartedAriaLabel": "ja'chuq yItagh",
-    "loadModelAriaLabel": "ja'chuqmeH yab yIchu'"
+    "loadModelAriaLabel": "ja'chuqmeH yab yIchu'",
+    "noModelTitle": null,
+    "chooseModel": null
   },
   "codeBlock": {
     "copied": "qonlu'ta'",
@@ -567,7 +591,6 @@
   "skillsChat": {
     "switch": {
       "label": "laH",
-      "on": "laH chu'lu'",
       "onTooltip": "ja'chuqvamvaD laH chu'lu'ta': {count, plural, other {# laH}} pong legh yab 'ej yapDI' wa' laD. not Qap laH ngoq.",
       "offTooltip": "SeHlawDaq chu'lu'ta'bogh laH yabvamvaD tInob",
       "ratings": "Qob nuD: {high} Qob law', {medium} motlh, {low} Qob puS."

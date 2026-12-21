@@ -125,9 +125,14 @@ export function ServerActivity({ feed, logEntries, onCopy }: ServerActivityProps
               ? t("serverActivity.resume", { defaultValue: "Resume" })
               : t("serverActivity.pause", { defaultValue: "Pause" })}
           </button>
-          <button type="button" className="secondary-button" disabled={!failure} onClick={openFailure}>
-            {t("serverActivity.latestFailure", { defaultValue: "Latest failure" })}
-          </button>
+          {/* CHAT-10: the failure, selection and export buttons wait for events. */}
+          {failure ? (
+            <button type="button" className="secondary-button" onClick={openFailure}>
+              {t("serverActivity.latestFailure", { defaultValue: "Latest failure" })}
+            </button>
+          ) : null}
+          {feed.events.length > 0 ? (
+          <>
           <button
             type="button"
             className="secondary-button"
@@ -154,6 +159,8 @@ export function ServerActivity({ feed, logEntries, onCopy }: ServerActivityProps
           >
             {t("serverActivity.exportSelected", { count: selectedEvents.length, defaultValue: "Export selected ({count})" })}
           </button>
+          </>
+          ) : null}
         </div>
 
         <EventList

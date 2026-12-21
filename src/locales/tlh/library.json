@@ -483,7 +483,8 @@
         "already": null
       },
       "favourite": null,
-      "searchPlaceholderHub": null
+      "searchPlaceholderHub": null,
+      "newThreadShort": null
     },
     "hub": {
       "readme": {
@@ -504,10 +505,10 @@
         "fileSize": null,
         "memory": null,
         "fit": null,
-        "best": null,
         "downloads": null,
         "likes": null,
-        "updated": null
+        "updated": null,
+        "bestShort": null
       },
       "onDisk": null,
       "noDetails": null,

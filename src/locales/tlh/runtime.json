@@ -106,7 +106,8 @@
     "memory": {
       "label": "qawHaq rav",
       "hint": null
-    }
+    },
+    "custom": null
   },
   "sliders": {
     "context": "ghu'",
@@ -273,7 +274,8 @@
     "updateAvailable": "chu'moH tu'lu'",
     "badgeCpuOnly": null,
     "cpuOnlyNote": null,
-    "rebuildWithCuda": null
+    "rebuildWithCuda": null,
+    "getTurbo": null
   },
   "moeOffload": {
     "label": null,

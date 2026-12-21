@@ -192,7 +192,7 @@ describe("ChatModelsPage: fit verdict (R14)", () => {
     };
     const variant = { ...coderVariant(), advice: [pick] } as ModelVariant;
     const row = rowMarkup(render({ families: [coderFamily(variant)] }), `catalog:${variant.id}`);
-    expect(row).toMatch(/<span class="badge accent" title="It led a whole test film by itself here\." data-film-lead="">Recommended to lead a film<\/span>/);
+    expect(row).toMatch(/<span class="badge accent models-film-lead" title="It led a whole test film by itself here\." data-film-lead="">Recommended to lead a film<\/span>/);
     expect(rowMarkup(render({ families: [coderFamily(coderVariant())] }), `catalog:${variant.id}`)).not.toContain("data-film-lead");
   });
 });
@@ -205,7 +205,7 @@ describe("ChatModelsPage: Hugging Face in the same table", () => {
     const markup = render({ families: [unrelated], searchInput: "glm", hub: answered() });
     expect(markup).toContain("media-model-table");
     expect(markup).toContain('data-model-id="hub:zai-org/GLM-4.7-Flash"');
-    expect(markup).toContain("Best size for this PC");
+    expect(markup).toContain("Best size");
     expect(markup).not.toContain('data-testid="hub-section-local"');
     expect(markup).not.toContain("No models match");
   });
@@ -213,7 +213,7 @@ describe("ChatModelsPage: Hugging Face in the same table", () => {
   it("is the plain catalogue table while the search is empty", () => {
     const markup = render({ families: [unrelated], hub: answered() });
     expect(markup).not.toContain("hub-section");
-    expect(markup).not.toContain("Best size for this PC");
+    expect(markup).not.toContain("Best size");
     expect(markup).toContain(">RAM</button>");
   });
 

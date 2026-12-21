@@ -113,6 +113,16 @@ export function CacheStrategyCards({
                           : strategy.availabilityBadge ?? t("strategyCard.badgeInstall", { defaultValue: "Install" })}
                   </span>
                 </button>
+                {turboMissing && info && !isExpanded ? (
+                  // CHAT-18: the badge says what is missing; this says where to get it (the panel has Install now).
+                  <button
+                    type="button"
+                    className="cache-strategy-setup-link"
+                    onClick={() => onExpandedInfoChange(strategy.id)}
+                  >
+                    {t("strategyCard.getTurbo", { defaultValue: "How to get it" })}
+                  </button>
+                ) : null}
                 {info ? (
                   <button
                     type="button"

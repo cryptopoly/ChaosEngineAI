@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RuntimeControls } from "./RuntimeControls";
 import { number, sizeLabel } from "../utils";
-import type { BusyAdvice, LaunchPreferences, ModelCapabilities, PreviewMetrics, StrategyInstallLog, SystemStats } from "../types";
+import type { BusyAdvice, LaunchPreferences, LoadedModel, ModelCapabilities, PreviewMetrics, StrategyInstallLog, SystemStats } from "../types";
+import { loadedModelMatchesRuntimeProfile, resolveChatRuntimeProfile } from "../utils/chatRuntime";
 import type { ChatModelOption } from "../types/chat";
 import { fetchBusyAdvice, type MtplxJobState } from "../api";
 import { BusyAdviceNotice } from "./BusyAdviceNotice";
@@ -97,6 +98,9 @@ export interface ModelLaunchModalProps {
   /** The dialog only picks a model for later (Compare): this note replaces the busy-machine advice, and the
    * confirm button is never held back by memory, since nothing loads now. */
   pickOnlyNote?: string;
+  /** The model loaded now, when confirming would load it again (Load for Chat / Server; CHAT-11): its card says
+   * Loaded with the name the composer shows, and the button reloads only when the settings differ. */
+  loadedModel?: LoadedModel | null;
 }
 
 export function ModelLaunchModal({
@@ -130,6 +134,7 @@ export function ModelLaunchModal({
   onClose,
   onInstallPackage,
   pickOnlyNote,
+  loadedModel = null,
 }: ModelLaunchModalProps) {
   const { t } = useTranslation("common");
   const resolvedTitle = title ?? t("modelLaunchModal.defaultTitle", { defaultValue: "Select Model" });
@@ -216,6 +221,17 @@ export function ModelLaunchModal({
   })();
 
   const moeLayers = moeCpuLayersForLoad(settings, selectedOption?.modelRef);
+  const selectedIsLoaded = Boolean(
+    loadedModel && selectedOption
+      && (loadedModel.ref === selectedOption.modelRef || (loadedModel.path != null && loadedModel.path === selectedOption.path)),
+  );
+  const loadedSettingsMatch = selectedIsLoaded
+    && loadedModelMatchesRuntimeProfile(loadedModel, resolveChatRuntimeProfile(undefined, settings));
+  const effectiveConfirmLabel = selectedIsLoaded
+    ? loadedSettingsMatch
+      ? t("modelLaunchModal.alreadyLoaded", { defaultValue: "Already loaded" })
+      : t("modelLaunchModal.reloadWithSettings", { defaultValue: "Reload with these settings" })
+    : confirmLabel;
   // The closed Launch settings group says what will be used: cache, context and whether it fits (D0177).
   const launchSummary = [
     tensorfoldLaunch ? null : cacheLabel(settings, availableCacheStrategies),
@@ -255,8 +271,16 @@ export function ModelLaunchModal({
           {selectedOption ? (
             <div className="model-selected-card">
               <div className="model-selected-info">
-                <strong>{selectedOption.label}</strong>
+                <strong>{selectedIsLoaded && loadedModel?.name ? loadedModel.name : selectedOption.label}</strong>
+                {selectedIsLoaded && loadedModel?.name && loadedModel.name !== selectedOption.label ? (
+                  <small className="muted-text model-selected-ref">{selectedOption.label}</small>
+                ) : null}
                 <div className="model-selected-meta">
+                  {selectedIsLoaded ? (
+                    <span className="badge success model-selected-loaded">
+                      {t("modelLaunchModal.loadedBadge", { defaultValue: "Loaded" })}
+                    </span>
+                  ) : null}
                   {selectedOption.paramsB ? <span className="badge muted">{number(selectedOption.paramsB)}B</span> : null}
                   <span className="badge muted">{selectedOption.format ?? selectedOption.detail}</span>
                   {selectedOption.quantization ? <span className="badge muted">{selectedOption.quantization}</span> : null}
@@ -423,10 +447,13 @@ export function ModelLaunchModal({
           <button
             className="primary-button"
             type="button"
-            disabled={!resolvedSelectedKey || (needsConfirmation(busyAdvice) && !busyConfirmed)}
+            disabled={!resolvedSelectedKey || loadedSettingsMatch || (needsConfirmation(busyAdvice) && !busyConfirmed)}
+            title={loadedSettingsMatch
+              ? t("modelLaunchModal.alreadyLoadedHint", { defaultValue: "This model is loaded with these settings. Change a launch setting to reload it." })
+              : undefined}
             onClick={() => onConfirm(resolvedSelectedKey)}
           >
-            {confirmLabel}
+            {effectiveConfirmLabel}
           </button>
           <button className="secondary-button" type="button" onClick={onClose}>
             {t("modelLaunchModal.cancelButton", { defaultValue: "Cancel" })}

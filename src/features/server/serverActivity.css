@@ -67,8 +67,25 @@
   gap: 8px;
 }
 
+/* CHAT-23: Overview and Activity read as one tab control: joined segments, the chosen one filled. */
+.segmented.server-view-switch {
+  gap: 0;
+  padding: 3px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
 .server-view-switch .segment {
   min-width: 92px;
+  border-color: transparent;
+  background: transparent;
+  padding: 6px 11px;
+}
+
+.server-view-switch .segment.active {
+  border-color: var(--accent);
+  background: var(--selected-bg-alt);
 }
 
 /* Overview: recent activity */

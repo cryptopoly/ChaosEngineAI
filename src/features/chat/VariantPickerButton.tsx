@@ -59,6 +59,7 @@ export function VariantPickerButton({
         type="button"
         className="message-action-btn"
         title={t("variantPickerButton.compareButtonTitle", { defaultValue: "Compare with another warm model" })}
+        aria-label={t("variantPickerButton.compareButtonTitle", { defaultValue: "Compare with another warm model" })}
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
       >

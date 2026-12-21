@@ -66,14 +66,16 @@ test("Run Benchmark: the Run button is in view at 1400 x 920; sliders under Expe
   const run = page.getByRole("button", { name: /Run benchmark/ });
   await expect(run).toBeInViewport({ ratio: 1 });
   await expect(run).toBeEnabled();
-  await expect(page.locator(".studio-shell__estimate")).toContainText("Peak");
+  // CHAT-17: one memory line on the page, the memory bar's "Needs ... GB", not a second peak figure by Run.
+  await expect(page.locator(".studio-shell__estimate")).not.toContainText("Peak");
+  await expect(page.locator(".memory-bar").first()).toContainText("Needs");
   expect(await page.evaluate(() => document.scrollingElement!.scrollTop)).toBe(0);
 
   // presets in view; sliders and switches behind a closed Expert group that says what is set
   await expect(page.getByRole("button", { name: /Max Speed/ })).toBeVisible();
   const expert = page.locator("#disclosure-expert");
   await expect(expert).not.toHaveAttribute("open", "");
-  await expect(expert.locator(".disclosure__values")).toHaveText(/^Context [\d,.\s]+ · [\d,.\s]+ tokens max$/);
+  await expect(expert.locator(".disclosure__values")).toHaveText(/^[\d.]+K context · [\d,.\s]+ tokens max$/);
   await expect(page.locator(".disclosure__changed")).toHaveCount(0);
 
   // a preset that lowers the token limit marks the group changed; Reset puts the values back
@@ -91,23 +93,26 @@ test("Run Benchmark: the Run button is in view at 1400 x 920; sliders under Expe
   await expect(run).toBeInViewport({ ratio: 1 });
 });
 
-test("Server: status, address and the four actions on one row; five tiles side by side; Connect closed", async ({ page }) => {
+test("Server: status, address and the actions on one row; four tiles side by side; Connect closed", async ({ page }) => {
   await openApp(page);
   await openTop(page, "Server");
 
   const rows = await centres(page, [
     ".server-status-heading .badge",
     ".server-status-heading h3",
-    ".server-actions button:nth-child(1)",
-    ".server-actions button:nth-child(2)",
-    ".server-actions button:nth-child(3)",
-    ".server-actions button:nth-child(4)",
+    ".server-actions > button:nth-child(1)",
+    ".server-actions > button:nth-child(2)",
+    ".server-actions > button:nth-child(3)",
+    ".server-actions > :nth-child(4) button",
   ]);
   expect(Math.max(...rows) - Math.min(...rows)).toBeLessThan(12);
-  await expect(page.locator(".server-actions button")).toHaveText(["Load Model", "Restart", "Stop", "Test"]);
+  // CHAT-3: Stop shuts the whole engine down, so it sits in the More menu behind a confirm.
+  await expect(page.locator(".server-actions > button")).toHaveText(["Load Model", "Restart", "Test"]);
+  await expect(page.getByRole("button", { name: "More server actions" })).toBeVisible();
 
+  // CHAT-23: the port shows once, in the Network card, so four tiles.
   const tiles = page.locator(".server-stat-grid > *");
-  await expect(tiles).toHaveCount(5);
+  await expect(tiles).toHaveCount(4);
   const tops = await tiles.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
 

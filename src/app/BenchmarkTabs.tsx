@@ -130,6 +130,7 @@ export function BenchmarkHistoryView({ ctx }: { ctx: AppTabContext }) {
       onCompareBenchmarkIdChange={setCompareBenchmarkId}
       onDeleteBenchmark={(runId) => void benchmarks.handleDeleteBenchmark(runId)}
       onCopyText={ctx.copyText}
+      onRunBenchmark={() => ctx.setActiveTab("benchmarks")}
     />
   );
 }

@@ -102,7 +102,7 @@ describe("per-chat Skills switch", () => {
     writeChatSkillsEnabled("s1", true);
     const on = renderToStaticMarkup(<ChatSkillsSwitch sessionId="s1" />);
     expect(on).toContain('aria-checked="true"');
-    expect(on).toContain("Skills ON");
+    expect(on).toContain(">Skills<");
     expect(on).toContain("Scripts in skills never run");
   });
 

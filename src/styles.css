@@ -5097,6 +5097,169 @@ input[type="checkbox"]:disabled {
   color: var(--red-4);
 }
 
+/* UX review 2026-12-21 (CHAT-2, CHAT-5): Pin and Delete are real buttons beside the thread's select button, laid over
+   the card's top right; Delete sits clear of Pin and shows on hover, keyboard focus and touch screens. */
+.session-row {
+  position: relative;
+}
+.session-row .session-button {
+  padding-right: 72px;
+}
+.session-row .session-actions {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  gap: 12px;
+}
+.session-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  color: var(--muted);
+}
+.session-icon-btn:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.session-row:hover .session-delete-icon,
+.session-row:focus-within .session-delete-icon {
+  opacity: 0.6;
+}
+.session-row:hover .pin-icon,
+.session-row:focus-within .pin-icon {
+  opacity: 0.7;
+}
+@media (pointer: coarse) {
+  .session-row .session-delete-icon,
+  .session-row .pin-icon {
+    opacity: 0.6;
+  }
+}
+.session-list__empty {
+  margin: 0;
+  padding: 8px 4px;
+  font-size: 0.85rem;
+}
+
+/* CHAT-12: the thread's name is the header (click to rename), beside Export, Call and Voice. */
+.thread-toolbar {
+  align-items: center;
+}
+.thread-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.thread-title-row .sidebar-expand-toggle {
+  margin-bottom: 0;
+  align-self: center;
+}
+.thread-title {
+  display: flex;
+  margin: 0;
+  min-width: 0;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+.thread-title__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 6px;
+  margin-left: -6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: text;
+}
+.thread-title__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.thread-title__pencil {
+  flex-shrink: 0;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.thread-title__button:hover {
+  border-color: var(--border);
+}
+.thread-title__button:hover .thread-title__pencil,
+.thread-title__button:focus-visible .thread-title__pencil {
+  opacity: 1;
+}
+.thread-title__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .thread-toolbar > .thread-title-row {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+}
+
+/* CHAT-13: with no model the empty thread is one centred card with one button, not a box at the top of a void. */
+.empty-state.chat-thread-empty {
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+}
+
+/* CHAT-1: under 1180 px the thread list is a drawer from the left. */
+.drawer.drawer--wide.chat-threads-drawer {
+  left: 0;
+  right: auto;
+  width: min(380px, 100vw);
+  border-left: none;
+  border-right: 1px solid var(--border);
+}
+.chat-threads-drawer .thread-list-panel {
+  overflow: visible;
+}
+.chat-threads-drawer__new {
+  align-self: flex-start;
+}
+
+/* CHAT-2: the Undo bar after a thread is deleted. */
+.chat-undo-toast {
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 32px);
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.35 * var(--shadow-k, 1)));
+  font-size: 0.88rem;
+}
+.chat-undo-toast span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Thinking indicator */
 .thinking-indicator {
   color: var(--muted);
@@ -5500,6 +5663,15 @@ input[type="checkbox"]:disabled {
 
 .message-bubble:hover .message-actions {
   opacity: 1;
+}
+/* CHAT-4: keyboard focus inside a message shows its actions; a touch screen has no hover, so they always show. */
+.message-bubble:focus-within .message-actions {
+  opacity: 1;
+}
+@media (hover: none), (pointer: coarse) {
+  .message-actions {
+    opacity: 1;
+  }
 }
 
 .message-action-btn {
@@ -5999,6 +6171,12 @@ input[type="checkbox"]:disabled {
   color: var(--accent);
 }
 
+.preset-row__custom {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.78rem;
+}
+
 /* --- Cache Strategy Cards --- */
 
 .cache-strategy-cards {
@@ -6117,6 +6295,19 @@ input[type="checkbox"]:disabled {
 .cache-strategy-badge--unsupported {
   color: var(--orange-2);
   background: rgba(240, 136, 62, 0.12);
+}
+
+.cache-strategy-setup-link {
+  flex-shrink: 0;
+  margin-right: 6px;
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 .cache-strategy-info-btn {
@@ -9504,10 +9695,41 @@ tr.accelerator-card-row.accelerator-card-incompatible {
   gap: 1px;
 }
 
+/* CHAT-14: the plain name first, the backend's parameter name small beside it. */
 .sampler-row__label strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sampler-row__param {
+  margin-left: 4px;
   font-family: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
-  color: var(--accent-strong);
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.sampler-panel__more {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.sampler-panel__more > summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--muted-strong);
+}
+
+.sampler-panel__more[open] > summary {
+  margin-bottom: 8px;
+}
+
+.sampler-panel__more > .sampler-row + .sampler-row {
+  margin-top: 8px;
 }
 
 .sampler-row__label small {

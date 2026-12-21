@@ -230,7 +230,6 @@
     },
     "loadModel": "加载模型",
     "restart": "重启",
-    "stop": "停止",
     "test": "测试",
     "apiKey": "API 密钥",
     "apiKeyHint": "每次 /v1 和 /api 调用都需要作为 Authorization: Bearer … 提供。",
@@ -245,7 +244,6 @@
     "activate": "激活",
     "unload": "卸载",
     "stat": {
-      "port": "端口",
       "portRestartPending": "重启后将使用首选端口",
       "active": "活动",
       "none": "无",
@@ -263,8 +261,7 @@
       "port": "端口",
       "lanAccess": "局域网访问",
       "requireApiAuthTooltip": "关闭后,其他程序(网页聊天前端、curl、其他应用)无需 API 密钥即可使用 /api 和 /v1。仅本机使用时请保持开启。",
-      "requireApiToken": "需要 API 密钥",
-      "save": "保存"
+      "requireApiToken": "需要 API 密钥"
     },
     "devLog": "开发日志",
     "noLogLines": "尚无日志行。",
@@ -306,6 +303,19 @@
       "title": "已向你的网络开放",
       "body": "你网络中任何拥有 API 密钥的人都可以使用此服务器:与你的模型聊天、加载和卸载模型,以及在这台电脑上生成文件。只把密钥分享给你信任的人。",
       "noKey": "目前不要求 API 密钥,因此你网络中的任何人无需密钥即可使用此服务器。"
+    },
+    "stopConfirm": {
+      "body": null,
+      "title": null,
+      "confirm": null
+    },
+    "moreActions": null,
+    "stopEngine": null,
+    "network": {
+      "title": null,
+      "inUse": null,
+      "lanHint": null,
+      "save": null
     }
   },
   "serverActivity": {
@@ -585,7 +595,6 @@
     "taskAccuracy": "任务准确率",
     "taskAccuracyDescription": "运行多项选择题并为模型答案打分。准确率越高越好。",
     "running": "运行中...",
-    "runBenchmark": "▶ 运行基准测试",
     "approachTitle": "基准测试方法",
     "approachBody": "ChaosEngineAI 如有需要会加载所选的运行时配置,运行一致的提示词,记录解码速度和响应时间,然后存储结果以便您后续并排比较。",
     "latestRun": "最新运行",
@@ -652,8 +661,9 @@
     "statTokens": "已生成 Token",
     "ofMaxTokens": "上限 {max}",
     "previewNeedsModel": "选择一个模型，查看其预期速度、内存占用和适配情况。",
-    "expertContext": "上下文 {value}",
-    "expertMaxTokens": "最多 {value} 个 token"
+    "expertMaxTokens": "最多 {value} 个 token",
+    "expertContextShort": null,
+    "runBenchmarkLabel": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# 次运行}}{filterSuffix}",
@@ -737,6 +747,11 @@
     "scatter": {
       "heading": "缓存 vs 速度",
       "hint": "点击圆点以选择"
+    },
+    "empty": {
+      "title": null,
+      "body": null,
+      "run": null
     }
   },
   "fineTuning": {
@@ -870,7 +885,8 @@
     "measuredUnknown": "已测得，设置未知",
     "denseOffload": "在这些设置下，此模型无法完全放进 GPU，因此 llama.cpp 会把一部分放在 CPU 上运行。回复会慢很多。",
     "expertsOffloadWarn": "约 {total} 个专家层中有 {layers} 个将在 CPU 上运行。回复会明显变慢。",
-    "expertsOffloadNote": "约 {total} 个专家层中有 {layers} 个将在 CPU 上运行，因此回复会稍慢一些。"
+    "expertsOffloadNote": "约 {total} 个专家层中有 {layers} 个将在 CPU 上运行，因此回复会稍慢一些。",
+    "thisSetupHeading": null
   },
   "reasoningPanel": {
     "label": "思考",
@@ -1181,7 +1197,11 @@
     "previewNeedsModel": "选择一个模型，查看其预期速度、内存占用和适配情况。",
     "tensorfoldNotOffered": null,
     "tensorfoldServes": null,
-    "tensorfoldServesNone": null
+    "tensorfoldServesNone": null,
+    "alreadyLoaded": null,
+    "reloadWithSettings": null,
+    "loadedBadge": null,
+    "alreadyLoadedHint": null
   },
   "modelPicker": {
     "weightFileTitle": "选择权重文件：{name}",

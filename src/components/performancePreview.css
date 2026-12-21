@@ -5,3 +5,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* CHAT-18: an uncompressed cache shows one column. */
+.perf-preview .perf-preview__compare--single {
+  grid-template-columns: minmax(0, 1fr);
+}

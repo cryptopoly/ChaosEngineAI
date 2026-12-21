@@ -28,6 +28,8 @@ export function samplerOverrideCount(overrides: SamplerOverrides): number {
 
 interface NumericInputProps {
   label: string;
+  /** The backend's parameter name, shown small under the plain name. */
+  param: string;
   hint: string;
   value: number | null | undefined;
   min: number;
@@ -38,17 +40,18 @@ interface NumericInputProps {
   disabled?: boolean;
 }
 
-function NumericInput({ label, hint, value, min, max, step, defaultLabel, onChange, disabled }: NumericInputProps) {
+function NumericInput({ label, param, hint, value, min, max, step, defaultLabel, onChange, disabled }: NumericInputProps) {
   const { t } = useTranslation("chat");
   const isOverridden = value != null;
   return (
     <div className="sampler-row">
       <div className="sampler-row__label">
-        <strong>{label}</strong>
+        <strong>{label} <code className="sampler-row__param">{param}</code></strong>
         <small>{hint}</small>
       </div>
       <div className="sampler-row__input">
         <input
+          aria-label={label}
           type="number"
           className="text-input sampler-row__number"
           min={min}
@@ -99,6 +102,9 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
     }
   })();
 
+  const rareSet = [overrides.xtcProbability, overrides.xtcThreshold, overrides.dryMultiplier, overrides.mirostatMode]
+    .some((value) => value != null) || schemaText.trim() !== "";
+
   function patch<K extends keyof SamplerOverrides>(key: K, value: SamplerOverrides[K]) {
     const next = { ...overrides };
     if (value == null) {
@@ -117,7 +123,8 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
         aria-label={t("samplerPanel.dialogAriaLabel", { defaultValue: "Sampler overrides" })}
       >
         <NumericInput
-          label="top_p"
+          label={t("samplerPanel.names.topP", { defaultValue: "Choice pool" })}
+          param="top_p"
           hint={t("samplerPanel.hints.topP", { defaultValue: "Nucleus cutoff (lower = focused)" })}
           value={overrides.topP}
           min={0}
@@ -128,7 +135,8 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
           onChange={(v) => patch("topP", v)}
         />
         <NumericInput
-          label="top_k"
+          label={t("samplerPanel.names.topK", { defaultValue: "Top choices kept" })}
+          param="top_k"
           hint={t("samplerPanel.hints.topK", { defaultValue: "Keep N most-likely tokens (0 = disabled)" })}
           value={overrides.topK}
           min={0}
@@ -139,7 +147,8 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
           onChange={(v) => patch("topK", v == null ? null : Math.round(v))}
         />
         <NumericInput
-          label="min_p"
+          label={t("samplerPanel.names.minP", { defaultValue: "Minimum likelihood" })}
+          param="min_p"
           hint={t("samplerPanel.hints.minP", { defaultValue: "Minimum probability cutoff" })}
           value={overrides.minP}
           min={0}
@@ -150,7 +159,8 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
           onChange={(v) => patch("minP", v)}
         />
         <NumericInput
-          label="repeat_penalty"
+          label={t("samplerPanel.names.repeatPenalty", { defaultValue: "Repetition penalty" })}
+          param="repeat_penalty"
           hint={t("samplerPanel.hints.repeatPenalty", { defaultValue: "1.0 = none; >1 = penalise repeats" })}
           value={overrides.repeatPenalty}
           min={0}
@@ -161,7 +171,22 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
           onChange={(v) => patch("repeatPenalty", v)}
         />
         <NumericInput
-          label="xtc_probability"
+          label={t("samplerPanel.names.seed", { defaultValue: "Seed" })}
+          param="seed"
+          hint={t("samplerPanel.hints.seed", { defaultValue: "Deterministic decode (any non-negative int)" })}
+          value={overrides.seed}
+          min={0}
+          max={2 ** 31 - 1}
+          step={1}
+          defaultLabel={t("samplerPanel.placeholderRandom", { defaultValue: "random" })}
+          disabled={disabled}
+          onChange={(v) => patch("seed", v == null ? null : Math.round(v))}
+        />
+        <details className="sampler-panel__more" open={rareSet || undefined}>
+          <summary>{t("samplerPanel.more", { defaultValue: "More: variety, anti-repetition, adaptive sampling, JSON schema" })}</summary>
+        <NumericInput
+          label={t("samplerPanel.names.xtcProbability", { defaultValue: "Variety chance (XTC)" })}
+          param="xtc_probability"
           hint={t("samplerPanel.hints.xtcProbability", { defaultValue: "XTC: chance to drop top tokens for variety (0 = off)" })}
           value={overrides.xtcProbability}
           min={0}
@@ -172,7 +197,8 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
           onChange={(v) => patch("xtcProbability", v)}
         />
         <NumericInput
-          label="xtc_threshold"
+          label={t("samplerPanel.names.xtcThreshold", { defaultValue: "Variety threshold (XTC)" })}
+          param="xtc_threshold"
           hint={t("samplerPanel.hints.xtcThreshold", { defaultValue: "XTC: only fires when the top token prob is at least this" })}
           value={overrides.xtcThreshold}
           min={0}
@@ -183,7 +209,8 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
           onChange={(v) => patch("xtcThreshold", v)}
         />
         <NumericInput
-          label="dry_multiplier"
+          label={t("samplerPanel.names.dryMultiplier", { defaultValue: "Anti-repetition (DRY)" })}
+          param="dry_multiplier"
           hint={t("samplerPanel.hints.dryMultiplier", { defaultValue: "DRY anti-repetition strength (0 = off; llama.cpp only)" })}
           value={overrides.dryMultiplier}
           min={0}
@@ -193,24 +220,14 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
           disabled={disabled}
           onChange={(v) => patch("dryMultiplier", v)}
         />
-        <NumericInput
-          label="seed"
-          hint={t("samplerPanel.hints.seed", { defaultValue: "Deterministic decode (any non-negative int)" })}
-          value={overrides.seed}
-          min={0}
-          max={2 ** 31 - 1}
-          step={1}
-          defaultLabel={t("samplerPanel.placeholderRandom", { defaultValue: "random" })}
-          disabled={disabled}
-          onChange={(v) => patch("seed", v == null ? null : Math.round(v))}
-        />
         <div className="sampler-row sampler-row--mirostat">
           <div className="sampler-row__label">
-            <strong>mirostat</strong>
+            <strong>{t("samplerPanel.names.mirostat", { defaultValue: "Adaptive sampling" })} <code className="sampler-row__param">mirostat</code></strong>
             <small>{t("samplerPanel.mirostatHint", { defaultValue: "Adaptive sampling target entropy" })}</small>
           </div>
           <div className="sampler-row__input">
             <select
+              aria-label={t("samplerPanel.names.mirostat", { defaultValue: "Adaptive sampling" })}
               className="text-input sampler-row__select"
               value={overrides.mirostatMode ?? ""}
               disabled={disabled}
@@ -236,7 +253,8 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
         {overrides.mirostatMode === 1 || overrides.mirostatMode === 2 ? (
           <>
             <NumericInput
-              label="mirostat_tau"
+              label={t("samplerPanel.names.mirostatTau", { defaultValue: "Target surprise" })}
+          param="mirostat_tau"
               hint={t("samplerPanel.hints.mirostatTau", { defaultValue: "Target entropy" })}
               value={overrides.mirostatTau}
               min={0}
@@ -247,7 +265,8 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
               onChange={(v) => patch("mirostatTau", v)}
             />
             <NumericInput
-              label="mirostat_eta"
+              label={t("samplerPanel.names.mirostatEta", { defaultValue: "Adjust speed" })}
+          param="mirostat_eta"
               hint={t("samplerPanel.hints.mirostatEta", { defaultValue: "Learning rate" })}
               value={overrides.mirostatEta}
               min={0}
@@ -282,6 +301,7 @@ export function SamplerPanel({ overrides, onChange, disabled }: SamplerPanelProp
             <small className="sampler-row__ok">{t("samplerPanel.schemaOk", { defaultValue: "Schema parsed; will constrain next response." })}</small>
           ) : null}
         </div>
+        </details>
         <p className="sampler-panel__hint">
           {t("samplerPanel.panelHint", {
             defaultValue: "Per-thread overrides. llama.cpp applies all; mlx-lm uses what it supports (top_p / top_k / min_p) and ignores the rest. Empty field = use the backend default.",

@@ -20,6 +20,8 @@ export interface BenchmarkHistoryTabProps {
   onCompareBenchmarkIdChange: (id: string) => void;
   onDeleteBenchmark: (id: string) => void;
   onCopyText: (text: string) => void;
+  /** Opens the Run tab from the empty history (CHAT-9). */
+  onRunBenchmark?: () => void;
 }
 
 export function BenchmarkHistoryTab({
@@ -34,6 +36,7 @@ export function BenchmarkHistoryTab({
   onCompareBenchmarkIdChange,
   onDeleteBenchmark,
   onCopyText,
+  onRunBenchmark,
 }: BenchmarkHistoryTabProps) {
   const { t } = useTranslation("common");
   const beforeClickSelectedRef = useRef<string | null>(null);
@@ -136,6 +139,25 @@ export function BenchmarkHistoryTab({
   }
 
   const comparisonRows = buildComparisonRows();
+
+  // CHAT-9: with no run at all, one empty state and a way to start, not six "None" tiles and dead buttons.
+  if (benchmarks.length === 0) {
+    return (
+      <div className="content-grid">
+        <Panel className="span-2 benchmark-history-page-panel">
+          <div className="empty-state benchmark-history-empty">
+            <h3>{t("benchmarkHistory.empty.title", { defaultValue: "No runs yet" })}</h3>
+            <p>{t("benchmarkHistory.empty.body", { defaultValue: "Each benchmark you run is kept here, so you can compare speed, memory and quality across settings." })}</p>
+            {onRunBenchmark ? (
+              <button className="primary-button" type="button" onClick={onRunBenchmark}>
+                {t("benchmarkHistory.empty.run", { defaultValue: "Run a benchmark" })}
+              </button>
+            ) : null}
+          </div>
+        </Panel>
+      </div>
+    );
+  }
 
   return (
     <div className="content-grid">

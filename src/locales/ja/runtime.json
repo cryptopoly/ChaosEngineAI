@@ -106,7 +106,8 @@
     "memory": {
       "label": "最小メモリ",
       "hint": "小さな q4_0 キャッシュ"
-    }
+    },
+    "custom": null
   },
   "sliders": {
     "context": "コンテキスト",
@@ -273,7 +274,8 @@
     "updateAvailable": "アップデートあり",
     "badgeCpuOnly": "CPU 専用ビルド",
     "cpuOnlyNote": "llama-server-turbo は CUDA なしでビルドされているため、GPU が一覧に出ず、すべてのトークンが CPU で処理されます。NVIDIA GPU を使うには、CUDA ツールキットをインストールして再ビルドしてください。",
-    "rebuildWithCuda": "CUDA で再ビルド"
+    "rebuildWithCuda": "CUDA で再ビルド",
+    "getTurbo": null
   },
   "moeOffload": {
     "label": "システム RAM 上のエキスパート",

@@ -9,9 +9,16 @@ import { CHAT_MODEL, mockChat } from "./chatMocks";
 // list and its Load button in view, with the launch settings in a closed group. The workspace is mocked
 // (`tests/chatMocks.ts`); nothing loads.
 
+/** Picks the saved thread: from the sidebar, or under 1180 px from the Chats drawer (CHAT-1). */
+async function pickThread(page: Page) {
+  const listButton = page.locator(".thread-list-open");
+  if (await listButton.isVisible()) await listButton.click();
+  await page.locator(".session-button", { hasText: "Trip plan" }).click();
+}
+
 async function openThread(page: Page) {
   await goTo(page, "Chat", "Chat");
-  await page.locator(".session-button", { hasText: "Trip plan" }).click();
+  await pickThread(page);
   await expect(page.locator(".composer-input-wrap textarea")).toBeVisible();
 }
 
@@ -57,7 +64,7 @@ test.describe("1400 x 920", () => {
 
     // Header: the thread name and Export; the model button, the capability chips, Ready and Unload moved out.
     const header = page.locator(".thread-toolbar-actions").first();
-    await expect(page.locator(".thread-title-field input")).toHaveValue("Trip plan for the harbour shoot");
+    await expect(page.locator(".thread-title__button")).toHaveText("Trip plan for the harbour shoot");
     await expect(header.locator(".thread-export-menu")).toBeVisible();
     await expect(header.locator(".capability-badge, .badge.success")).toHaveCount(0);
     await expect(header.getByRole("button", { name: "Unload" })).toHaveCount(0);
@@ -71,13 +78,13 @@ test.describe("1400 x 920", () => {
     await openChatSettings(page);
     const dialog = settingsDialog(page);
     await expectInWindow(page, dialog, "Settings popover");
-    await expect(dialog.getByRole("button", { name: "Tools", exact: true })).toBeVisible();
+    await expect(dialog.getByRole("switch", { name: "Tools", exact: true })).toBeVisible();
     // The Prompts library was removed from Chat (c3ddaa94).
     await expect(dialog.locator(".chat-prompts__trigger")).toHaveCount(0);
     for (const id of ["chat-temperature", "chat-samplers", "chat-kv"]) {
       await expect(dialog.locator(`#disclosure-${id}`)).not.toHaveAttribute("open", "");
     }
-    await expect(dialog.locator("#disclosure-chat-kv .disclosure__values")).toHaveText("native f16");
+    await expect(dialog.locator("#disclosure-chat-kv .disclosure__values")).toHaveText("Native f16");
 
     // Keyboard: focus is inside, Escape closes and focus goes back to the button.
     expect(await page.evaluate(() => Boolean(document.activeElement?.closest(".chat-settings__popover")))).toBe(true);
@@ -88,7 +95,7 @@ test.describe("1400 x 920", () => {
     // Tools on and a temperature of its own: two changed. Studio and Keep going are not in Chat (D0230).
     await page.keyboard.press("Enter");
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Tools", exact: true }).click();
+    await dialog.getByRole("switch", { name: "Tools", exact: true }).click();
     await expect(dialog.getByRole("switch", { name: /Studio/ })).toHaveCount(0);
     await expect(dialog.locator(".keep-going__toggle")).toHaveCount(0);
     await dialog.locator("#disclosure-chat-temperature > summary").click();
@@ -97,7 +104,7 @@ test.describe("1400 x 920", () => {
     await expect(button.locator(".chat-settings__changed")).toHaveText("2 changed");
     await expectInWindow(page, dialog, "Settings popover with a group open");
     // A click outside closes it; the mark stays on the button.
-    await page.locator(".thread-title-field input").click();
+    await page.locator(".message-list").first().click({ position: { x: 4, y: 4 } });
     await expect(dialog).toHaveCount(0);
     await expect(button.locator(".chat-settings__changed")).toHaveText("2 changed");
 
@@ -105,7 +112,8 @@ test.describe("1400 x 920", () => {
     await openChatSettings(page);
     await dialog.locator(".disclosure-group:has(#disclosure-chat-temperature)").getByRole("button", { name: "Reset temperature to the launch setting" }).click();
     await expect(button.locator(".chat-settings__changed")).toHaveText("1 changed");
-    await dialog.getByRole("button", { name: "Tools ON" }).click();
+    await expect(dialog.getByRole("switch", { name: "Tools", exact: true })).toHaveAttribute("aria-checked", "true");
+    await dialog.getByRole("switch", { name: "Tools", exact: true }).click();
     await expect(button.locator(".chat-settings__changed")).toHaveCount(0);
   });
 
@@ -118,7 +126,7 @@ test.describe("1400 x 920", () => {
     await expectInWindow(page, dialog, "model details");
     await expect(dialog.locator(".badge.success")).toHaveText("Ready");
     await expect(dialog.locator(".capability-badge")).toHaveText(["Vision", "Tools", "Reasoning"]);
-    await expect(dialog.locator(".thread-runtime-summary")).toContainText("native f16 · 8K ctx");
+    await expect(dialog.locator(".thread-runtime-summary")).toContainText("Native f16 · 8K context");
     await expect(dialog.getByRole("button", { name: "Unload", exact: true })).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Change model" })).toBeVisible();
     await page.keyboard.press("Escape");
@@ -227,8 +235,7 @@ test.describe("1100 x 760 and 375 x 812", () => {
       await page.setViewportSize(size);
       await mockChat(page, { host: "pc" });
       await goTo(page, "Chat", "Chat");
-      const row = page.locator(".session-button", { hasText: "Trip plan" });
-      await row.click();
+      await pickThread(page);
       await expect(composer(page).locator(".composer-input-wrap textarea")).toBeVisible();
       // At 375 px the page itself scrolls; bring the composer row up.
       await composer(page).getByRole("button", { name: "Send", exact: true }).scrollIntoViewIfNeeded();

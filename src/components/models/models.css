@@ -210,3 +210,41 @@
     justify-content: flex-start;
   }
 }
+
+/* CHAT-7 / MEDIA-5: "Not installed" is the normal state, so it is plain muted words, not a warning pill. */
+.model-status-quiet {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* CHAT-25: the owner, the source pill and the kind pills keep the usual gap. */
+.models-table .media-model-name small.models-card__purpose--chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+/* CHAT-24: a long pill wraps inside its column instead of spilling past it. */
+.models-table .models-film-lead {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+/* CHAT-24 / MEDIA-5: on a narrow window the Download button says "not installed", and a pill keeps its icon (its word
+   is its name and tooltip). */
+@media (max-width: 900px) {
+  .models-table .model-status-quiet {
+    display: none;
+  }
+  .models-table .status-icon-pill--labelled {
+    width: 28px;
+    padding: 0;
+  }
+  .models-table .status-icon-pill--labelled .status-icon-pill__label {
+    display: none;
+  }
+}

@@ -230,7 +230,6 @@
     },
     "loadModel": "モデルを読み込む",
     "restart": "再起動",
-    "stop": "停止",
     "test": "テスト",
     "apiKey": "API キー",
     "apiKeyHint": "すべての /v1 および /api 呼び出しで Authorization: Bearer … として必須です。",
@@ -245,7 +244,6 @@
     "activate": "有効化",
     "unload": "アンロード",
     "stat": {
-      "port": "ポート",
       "portRestartPending": "再起動すると優先ポートを使用します",
       "active": "アクティブ",
       "none": "なし",
@@ -263,8 +261,7 @@
       "port": "ポート",
       "lanAccess": "LAN アクセス",
       "requireApiAuthTooltip": "オフにすると、他のプログラム(Web チャットのフロントエンド、curl、他のアプリ)が API キーなしで /api と /v1 を使えます。ローカルのみで使うならオンのままにしてください。",
-      "requireApiToken": "API キーを必須にする",
-      "save": "保存"
+      "requireApiToken": "API キーを必須にする"
     },
     "devLog": "開発ログ",
     "noLogLines": "ログ行はまだありません。",
@@ -306,6 +303,19 @@
       "title": "ネットワークに公開中",
       "body": "API キーを持つネットワーク上の誰でもこのサーバーを使えます。モデルとのチャット、モデルの読み込みと解放、このコンピューターでのファイル作成ができます。キーは信頼できる人とだけ共有してください。",
       "noKey": "現在 API キーは必須ではないため、ネットワーク上の誰でもキーなしでこのサーバーを使えます。"
+    },
+    "stopConfirm": {
+      "body": null,
+      "title": null,
+      "confirm": null
+    },
+    "moreActions": null,
+    "stopEngine": null,
+    "network": {
+      "title": null,
+      "inUse": null,
+      "lanHint": null,
+      "save": null
     }
   },
   "serverActivity": {
@@ -585,7 +595,6 @@
     "taskAccuracy": "タスク精度",
     "taskAccuracyDescription": "多肢選択問題を実行し、モデルの回答を採点します。精度は高いほど良好です。",
     "running": "実行中...",
-    "runBenchmark": "▶ ベンチマークを実行",
     "approachTitle": "ベンチマークのアプローチ",
     "approachBody": "ChaosEngineAI は必要に応じて選択されたランタイムプロファイルを読み込み、一貫したプロンプトを実行し、デコード速度と応答時間を記録した後、結果を保存して、後の実行と並べて比較できるようにします。",
     "latestRun": "最新の実行",
@@ -652,8 +661,9 @@
     "statTokens": "生成トークン数",
     "ofMaxTokens": "上限 {max}",
     "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。",
-    "expertContext": "コンテキスト {value}",
-    "expertMaxTokens": "最大 {value} トークン"
+    "expertMaxTokens": "最大 {value} トークン",
+    "expertContextShort": null,
+    "runBenchmarkLabel": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# 件の実行}}{filterSuffix}",
@@ -737,6 +747,11 @@
     "scatter": {
       "heading": "キャッシュ vs 速度",
       "hint": "選択するにはドットをクリック"
+    },
+    "empty": {
+      "title": null,
+      "body": null,
+      "run": null
     }
   },
   "fineTuning": {
@@ -870,7 +885,8 @@
     "measuredUnknown": "計測済み、設定は不明",
     "denseOffload": "この設定ではモデル全体が GPU に収まらないため、llama.cpp は一部を CPU で実行します。返信がかなり遅くなります。",
     "expertsOffloadWarn": "エキスパート層 {total} 層のうち約 {layers} 層が CPU で実行されます。返信が目に見えて遅くなります。",
-    "expertsOffloadNote": "エキスパート層 {total} 層のうち約 {layers} 層が CPU で実行されるため、返信はやや遅くなります。"
+    "expertsOffloadNote": "エキスパート層 {total} 層のうち約 {layers} 層が CPU で実行されるため、返信はやや遅くなります。",
+    "thisSetupHeading": null
   },
   "reasoningPanel": {
     "label": "思考",
@@ -1181,7 +1197,11 @@
     "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。",
     "tensorfoldNotOffered": null,
     "tensorfoldServes": null,
-    "tensorfoldServesNone": null
+    "tensorfoldServesNone": null,
+    "alreadyLoaded": null,
+    "reloadWithSettings": null,
+    "loadedBadge": null,
+    "alreadyLoadedHint": null
   },
   "modelPicker": {
     "weightFileTitle": "重みファイルを選択:{name}",

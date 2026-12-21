@@ -44,7 +44,6 @@
   },
   "tools": {
     "toggleLabel": "Tools",
-    "toggleOn": "Tools ON",
     "enableTooltip": "Enable agent tools",
     "enabledTooltip": "Tools enabled (web search, code, calculator, file reader)"
   },
@@ -130,7 +129,9 @@
         "label": "Video",
         "title": "Model accepts video input"
       }
-    }
+    },
+    "renameThread": "Rename this thread",
+    "openChatList": "Show all chats"
   },
   "sidebar": {
     "title": "Chats",
@@ -148,7 +149,13 @@
     "forkedFrom": "Forked from another thread at message #{number}",
     "forkBadge": "fork",
     "modelReadyTooltip": "Model is already loaded — this chat will respond instantly with no reload time.",
-    "readyBadge": "ready"
+    "readyBadge": "ready",
+    "noChatsYet": "No chats yet",
+    "unpinThread": "Unpin \"{title}\"",
+    "pinThread": "Pin \"{title}\"",
+    "deleteThread": "Delete \"{title}\"",
+    "threadDeleted": "Deleted \"{title}\"",
+    "undo": "Undo"
   },
   "swapMenu": {
     "clearOverride": "Clear override",
@@ -156,9 +163,6 @@
     "sendNextVia": "Send next via",
     "oneTurnNote": "Override applies for one turn only.",
     "noWarmModels": "No other warm models available. Load a second model from Chat > Models to enable quick swaps."
-  },
-  "activeThread": {
-    "title": "Active Thread"
   },
   "compare": {
     "latest": "Latest"
@@ -318,7 +322,13 @@
       "waiting": "Waiting...",
       "waitingToStart": "Waiting to start..."
     },
-    "promptLabel": "Challenge prompt"
+    "promptLabel": "Challenge prompt",
+    "runNeeds": {
+      "models": "Pick a model for each slot",
+      "title": "Add a title",
+      "prompt": "Write a prompt"
+    },
+    "layoutLabel": "Layout"
   },
   "samplerPanel": {
     "label": "Samplers",
@@ -347,7 +357,21 @@
     "jsonSchema": "JSON schema",
     "jsonSchemaHint": "Constrained output (llama.cpp only)",
     "schemaOk": "Schema parsed; will constrain next response.",
-    "panelHint": "Per-thread overrides. llama.cpp applies all; mlx-lm uses what it supports (top_p / top_k / min_p) and ignores the rest. Empty field = use the backend default."
+    "panelHint": "Per-thread overrides. llama.cpp applies all; mlx-lm uses what it supports (top_p / top_k / min_p) and ignores the rest. Empty field = use the backend default.",
+    "names": {
+      "topP": "Choice pool",
+      "topK": "Top choices kept",
+      "minP": "Minimum likelihood",
+      "repeatPenalty": "Repetition penalty",
+      "xtcProbability": "Variety chance (XTC)",
+      "xtcThreshold": "Variety threshold (XTC)",
+      "dryMultiplier": "Anti-repetition (DRY)",
+      "seed": "Seed",
+      "mirostatTau": "Target surprise",
+      "mirostatEta": "Adjust speed",
+      "mirostat": "Adaptive sampling"
+    },
+    "more": "More: variety, anti-repetition, adaptive sampling, JSON schema"
   },
   "kvChip": {
     "revertTooltip": "Revert to session default",
@@ -385,8 +409,6 @@
     "remove": "Remove",
     "change": "Change",
     "select": "Select",
-    "backToChat": "Back to Chat",
-    "title": "Compare Models",
     "subtitle": "Queue 2-4 models. Each slot loads exclusively, runs, and unloads before the next slot starts.",
     "addModel": "Add model",
     "queued": "{count}/4 queued",
@@ -403,7 +425,8 @@
     "useForSlot": "Use for {slot}",
     "useModel": "Use model",
     "pickNote": "Nothing loads now. Compare loads one model at a time and unloads your chat model first, so each model only shares memory with what stays loaded: image, video and audio models and other apps.",
-    "promptLabel": "Prompt to compare"
+    "promptLabel": "Prompt to compare",
+    "pickModelHint": "Pick a model above."
   },
   "voice": {
     "heardNothing": "No speech was heard. Try again closer to the microphone.",
@@ -449,9 +472,10 @@
     "welcomeBody": "Pick a chat model from Chat > Models to get started. For a first run, choose one of the small models (1 to 2 GB): they download in a minute or two and run on any laptop.",
     "browseDiscover": "Browse Models",
     "noModelLoaded": "A model needs to be loaded before you can chat. Pick one from your library to bring it into memory.",
-    "loadModel": "Load Model",
     "getStartedAriaLabel": "Get started with chat",
-    "loadModelAriaLabel": "Load a model to chat"
+    "loadModelAriaLabel": "Load a model to chat",
+    "noModelTitle": "Choose a model to start chatting",
+    "chooseModel": "Choose a model"
   },
   "codeBlock": {
     "copied": "Copied",
@@ -567,7 +591,6 @@
   "skillsChat": {
     "switch": {
       "label": "Skills",
-      "on": "Skills ON",
       "onTooltip": "Skills on for this chat: the model sees the names of {count, plural, one {# skill} other {# skills}} and reads one when it fits. Scripts in skills never run.",
       "offTooltip": "Offer the skills switched on in Settings to the model in this chat",
       "ratings": "Security scan: {high} High, {medium} Medium, {low} Low."
@@ -622,7 +645,7 @@
     "nativeF16": "Native f16",
     "strategyBits": "{strategy} {value}-bit",
     "bits": "{value}-bit",
-    "ctx": "{value} ctx",
+    "ctx": "{value} context",
     "max": "{value} max",
     "temp": "temp {value}",
     "fusedAttention": "Fused attention",

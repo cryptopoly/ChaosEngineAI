@@ -230,7 +230,6 @@
     },
     "loadModel": "Load Model",
     "restart": "Restart",
-    "stop": "Stop",
     "test": "Test",
     "apiKey": "API key",
     "apiKeyHint": "Required as Authorization: Bearer … on every /v1 and /api call.",
@@ -245,7 +244,6 @@
     "activate": "Activate",
     "unload": "Unload",
     "stat": {
-      "port": "Port",
       "portRestartPending": "Restart to use the preferred port",
       "active": "Active",
       "none": "None",
@@ -263,8 +261,7 @@
       "port": "Port",
       "lanAccess": "LAN access",
       "requireApiAuthTooltip": "Turn off to let other programs (a web chat front end, curl, other apps) use /api and /v1 without the API key. Leave on for local-only use.",
-      "requireApiToken": "Require the API key",
-      "save": "Save"
+      "requireApiToken": "Require the API key"
     },
     "devLog": "Dev Log",
     "noLogLines": "No log lines yet.",
@@ -306,6 +303,19 @@
       "title": "Open to your network",
       "body": "Anyone on your network who has the API key can use this server: chat with your models, load and unload them, and make files on this computer. Share the key only with people you trust.",
       "noKey": "The API key is not required right now, so anyone on your network can use this server without it."
+    },
+    "stopConfirm": {
+      "body": "This stops the engine for the whole app: chat, images, video, music and this API go offline until it is started again.",
+      "title": "Stop the engine?",
+      "confirm": "Stop engine"
+    },
+    "moreActions": "More server actions",
+    "stopEngine": "Stop engine…",
+    "network": {
+      "title": "Network",
+      "inUse": "Serving on port {port}",
+      "lanHint": "Opens this server to other devices on your network: keep the API key on.",
+      "save": "Save network settings"
     }
   },
   "serverActivity": {
@@ -585,7 +595,6 @@
     "taskAccuracy": "Task Accuracy",
     "taskAccuracyDescription": "Runs multiple-choice questions and scores the model's answers. Higher accuracy is better.",
     "running": "Running...",
-    "runBenchmark": "▶ Run benchmark",
     "approachTitle": "Benchmarking approach",
     "approachBody": "ChaosEngineAI loads the chosen runtime profile if needed, runs a consistent prompt, captures decode speed and response time, then stores the result so you can compare later runs side by side.",
     "latestRun": "Latest run",
@@ -652,8 +661,9 @@
     "statTokens": "Tokens generated",
     "ofMaxTokens": "of {max} allowed",
     "previewNeedsModel": "Pick a model to see its expected speed, memory and fit.",
-    "expertContext": "Context {value}",
-    "expertMaxTokens": "{value} tokens max"
+    "expertMaxTokens": "{value} tokens max",
+    "expertContextShort": "{value} context",
+    "runBenchmarkLabel": "Run benchmark"
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# run} other {# runs}}{filterSuffix}",
@@ -737,6 +747,11 @@
     "scatter": {
       "heading": "Cache vs Speed",
       "hint": "Click a dot to select"
+    },
+    "empty": {
+      "title": "No runs yet",
+      "body": "Each benchmark you run is kept here, so you can compare speed, memory and quality across settings.",
+      "run": "Run a benchmark"
     }
   },
   "fineTuning": {
@@ -870,7 +885,8 @@
     "measuredUnknown": "measured, settings unknown",
     "denseOffload": "Not all of this model fits on the GPU at these settings, so llama.cpp runs part of it on the CPU. Expect much slower replies.",
     "expertsOffloadWarn": "About {layers} of {total} expert layers will run on the CPU. Expect noticeably slower replies.",
-    "expertsOffloadNote": "About {layers} of {total} expert layers will run on the CPU, so replies will be somewhat slower."
+    "expertsOffloadNote": "About {layers} of {total} expert layers will run on the CPU, so replies will be somewhat slower.",
+    "thisSetupHeading": "This setup (f16 cache)"
   },
   "reasoningPanel": {
     "label": "Thinking",
@@ -1181,7 +1197,11 @@
     "previewNeedsModel": "Pick a model to see its expected speed, memory and fit.",
     "tensorfoldNotOffered": "TensorFold is not offered for {model}: it runs only the conversions it was tested with, matched by their exact repo.",
     "tensorfoldServes": "Of your downloaded models it runs:",
-    "tensorfoldServesNone": "None of your downloaded models is one of them."
+    "tensorfoldServesNone": "None of your downloaded models is one of them.",
+    "alreadyLoaded": "Already loaded",
+    "reloadWithSettings": "Reload with these settings",
+    "loadedBadge": "Loaded",
+    "alreadyLoadedHint": "This model is loaded with these settings. Change a launch setting to reload it."
   },
   "modelPicker": {
     "weightFileTitle": "Select weight file: {name}",

@@ -44,7 +44,6 @@
   },
   "tools": {
     "toggleLabel": "Outils",
-    "toggleOn": "Outils ACTIVÉS",
     "enableTooltip": "Activer les outils d'agent",
     "enabledTooltip": "Outils activés (recherche web, code, calculatrice, lecteur de fichiers)"
   },
@@ -130,7 +129,9 @@
         "label": "Vidéo",
         "title": "Le modèle accepte la vidéo en entrée"
       }
-    }
+    },
+    "renameThread": null,
+    "openChatList": null
   },
   "sidebar": {
     "title": "Discussions",
@@ -148,7 +149,13 @@
     "forkedFrom": "Dérivé d'un autre fil au message #{number}",
     "forkBadge": "dérivé",
     "modelReadyTooltip": "Le modèle est déjà chargé — cette discussion répondra instantanément, sans temps de rechargement.",
-    "readyBadge": "prêt"
+    "readyBadge": "prêt",
+    "noChatsYet": null,
+    "unpinThread": null,
+    "pinThread": null,
+    "deleteThread": null,
+    "threadDeleted": null,
+    "undo": null
   },
   "swapMenu": {
     "clearOverride": "Effacer la surcharge",
@@ -156,9 +163,6 @@
     "sendNextVia": "Envoyer le suivant via",
     "oneTurnNote": "La surcharge ne s'applique que pour un seul tour.",
     "noWarmModels": "Pas d'autres modèles chauds disponibles. Chargez un deuxième modèle depuis Discussion > Modèles pour activer les permutations rapides."
-  },
-  "activeThread": {
-    "title": "Fil actif"
   },
   "compare": {
     "latest": "Derniers"
@@ -318,7 +322,13 @@
       "waiting": "En attente...",
       "waitingToStart": "En attente de démarrage..."
     },
-    "promptLabel": "Prompt du défi"
+    "promptLabel": "Prompt du défi",
+    "runNeeds": {
+      "models": null,
+      "title": null,
+      "prompt": null
+    },
+    "layoutLabel": null
   },
   "samplerPanel": {
     "label": "Échantillonneurs",
@@ -347,7 +357,21 @@
     "jsonSchema": "Schéma JSON",
     "jsonSchemaHint": "Sortie contrainte (llama.cpp uniquement)",
     "schemaOk": "Schéma analysé ; contraindra la prochaine réponse.",
-    "panelHint": "Surcharges par fil. llama.cpp les applique toutes ; mlx-lm utilise celles qu'il prend en charge (top_p / top_k / min_p) et ignore le reste. Champ vide = valeur par défaut du backend."
+    "panelHint": "Surcharges par fil. llama.cpp les applique toutes ; mlx-lm utilise celles qu'il prend en charge (top_p / top_k / min_p) et ignore le reste. Champ vide = valeur par défaut du backend.",
+    "names": {
+      "topP": null,
+      "topK": null,
+      "minP": null,
+      "repeatPenalty": null,
+      "xtcProbability": null,
+      "xtcThreshold": null,
+      "dryMultiplier": null,
+      "seed": null,
+      "mirostatTau": null,
+      "mirostatEta": null,
+      "mirostat": null
+    },
+    "more": null
   },
   "kvChip": {
     "revertTooltip": "Revenir aux paramètres de la session",
@@ -385,8 +409,6 @@
     "remove": "Retirer",
     "change": "Modifier",
     "select": "Sélectionner",
-    "backToChat": "Retour au chat",
-    "title": "Comparer les modèles",
     "subtitle": "Mettre 2-4 modèles en file d'attente. Chaque slot charge exclusivement, s'exécute et se décharge avant le démarrage du suivant.",
     "addModel": "Ajouter un modèle",
     "queued": "{count}/4 en file",
@@ -403,7 +425,8 @@
     "useForSlot": "Utiliser pour {slot}",
     "useModel": "Utiliser ce modèle",
     "pickNote": "Rien ne se charge maintenant. La comparaison charge un modèle à la fois et décharge d'abord votre modèle de chat : chaque modèle ne partage la mémoire qu'avec ce qui reste chargé, les modèles d'image, de vidéo et d'audio et les autres apps.",
-    "promptLabel": "Prompt à comparer"
+    "promptLabel": "Prompt à comparer",
+    "pickModelHint": null
   },
   "voice": {
     "heardNothing": "Aucune parole détectée. Réessayez plus près du micro.",
@@ -449,9 +472,10 @@
     "welcomeBody": "Choisissez un modèle de chat dans Discussion > Modèles pour commencer. Pour un premier essai, prenez l'un des petits modèles (1 à 2 Go) : ils se téléchargent en une à deux minutes et tournent sur n'importe quel ordinateur portable.",
     "browseDiscover": "Parcourir les modèles",
     "noModelLoaded": "Un modèle doit être chargé avant de pouvoir discuter. Choisissez-en un dans votre bibliothèque pour le charger en mémoire.",
-    "loadModel": "Charger le modèle",
     "getStartedAriaLabel": "Démarrer avec la discussion",
-    "loadModelAriaLabel": "Charger un modèle pour discuter"
+    "loadModelAriaLabel": "Charger un modèle pour discuter",
+    "noModelTitle": null,
+    "chooseModel": null
   },
   "codeBlock": {
     "copied": "Copié",
@@ -567,7 +591,6 @@
   "skillsChat": {
     "switch": {
       "label": "Compétences",
-      "on": "Compétences ACTIVÉES",
       "onTooltip": "Compétences activées pour cette discussion : le modèle voit les noms de {count, plural, one {# compétence} other {# compétences}} et en lit une lorsqu'elle convient. Les scripts des compétences ne s'exécutent jamais.",
       "offTooltip": "Proposer au modèle, dans cette discussion, les compétences activées dans les Paramètres",
       "ratings": "Analyse de sécurité : {high} élevé, {medium} moyen, {low} faible."

@@ -483,7 +483,8 @@
         "already": "Bereits im freigegebenen Modellordner ({where})."
       },
       "favourite": "Favorit",
-      "searchPlaceholderHub": "Suche Modelle hier und auf Hugging Face oder füge owner/repo oder einen huggingface.co-Link ein..."
+      "searchPlaceholderHub": "Suche Modelle hier und auf Hugging Face oder füge owner/repo oder einen huggingface.co-Link ein...",
+      "newThreadShort": null
     },
     "hub": {
       "readme": {
@@ -504,10 +505,10 @@
         "fileSize": "Dateigröße",
         "memory": "Benötigter Speicher",
         "fit": "Auf diesem PC",
-        "best": "Beste Größe für diesen PC",
         "downloads": "Downloads",
         "likes": "Likes",
-        "updated": "Aktualisiert"
+        "updated": "Aktualisiert",
+        "bestShort": null
       },
       "onDisk": "auf der Festplatte",
       "noDetails": "Noch keine Details.",

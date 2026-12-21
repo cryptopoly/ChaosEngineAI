@@ -106,7 +106,8 @@
     "memory": {
       "label": "最小内存",
       "hint": "小型 q4_0 缓存"
-    }
+    },
+    "custom": null
   },
   "sliders": {
     "context": "上下文",
@@ -273,7 +274,8 @@
     "updateAvailable": "有可用更新",
     "badgeCpuOnly": "仅 CPU 版本",
     "cpuOnlyNote": "llama-server-turbo 构建时没有 CUDA，所以它不列出任何 GPU，每个 token 都在 CPU 上运行。请安装 CUDA 工具包后重新构建，才能使用 NVIDIA GPU。",
-    "rebuildWithCuda": "用 CUDA 重新构建"
+    "rebuildWithCuda": "用 CUDA 重新构建",
+    "getTurbo": null
   },
   "moeOffload": {
     "label": "系统内存中的专家",

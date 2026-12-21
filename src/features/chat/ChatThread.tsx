@@ -211,6 +211,7 @@ export function ChatThread({
                       type="button"
                       className="message-action-btn"
                       title={t("thread.copyMessageTooltip", { defaultValue: "Copy message" })}
+                      aria-label={t("thread.copyMessageTooltip", { defaultValue: "Copy message" })}
                       onClick={() => onCopyMessage(message.text)}
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -226,6 +227,7 @@ export function ChatThread({
                         type="button"
                         className="message-action-btn"
                         title={t("thread.retryTooltip", { defaultValue: "Retry response" })}
+                      aria-label={t("thread.retryTooltip", { defaultValue: "Retry response" })}
                         onClick={() => void onRetryMessage(index)}
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -240,6 +242,7 @@ export function ChatThread({
                         type="button"
                         className="message-action-btn"
                         title={t("thread.forkTooltip", { defaultValue: "Fork from here (creates a new thread)" })}
+                      aria-label={t("thread.forkTooltip", { defaultValue: "Fork from here (creates a new thread)" })}
                         onClick={() => void onForkAtMessage(index)}
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -263,6 +266,7 @@ export function ChatThread({
                         type="button"
                         className="message-action-btn"
                         title={t("thread.delveTooltip", { defaultValue: "Delve — re-read with a critic's eye and propose a revised answer" })}
+                      aria-label={t("thread.delveTooltip", { defaultValue: "Delve — re-read with a critic's eye and propose a revised answer" })}
                         onClick={() => void onDelveMessage(index)}
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -277,6 +281,7 @@ export function ChatThread({
                       type="button"
                       className="message-action-btn message-action-delete"
                       title={t("thread.deleteMessageTooltip", { defaultValue: "Delete message" })}
+                      aria-label={t("thread.deleteMessageTooltip", { defaultValue: "Delete message" })}
                       onClick={() => onDeleteMessage(index)}
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -529,7 +534,7 @@ export function ChatThread({
           );
         })
       ) : (
-        <div className="empty-state">
+        <div className="empty-state chat-thread-empty">
           {/* FU-056 follow-up: redirect users with no installed chat
               model to Discover, and users with no loaded model to
               Models. The auto-load-largest-MLX-variant behaviour was

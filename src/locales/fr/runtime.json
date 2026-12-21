@@ -106,7 +106,8 @@
     "memory": {
       "label": "Mémoire min",
       "hint": "Petit cache q4_0"
-    }
+    },
+    "custom": null
   },
   "sliders": {
     "context": "Contexte",
@@ -273,7 +274,8 @@
     "updateAvailable": "Mise à jour disponible",
     "badgeCpuOnly": "Build CPU seulement",
     "cpuOnlyNote": "llama-server-turbo a été compilé sans CUDA, il ne liste donc aucun GPU et chaque token tourne sur le CPU. Recompilez-le avec le toolkit CUDA installé pour utiliser le GPU NVIDIA.",
-    "rebuildWithCuda": "Recompiler avec CUDA"
+    "rebuildWithCuda": "Recompiler avec CUDA",
+    "getTurbo": null
   },
   "moeOffload": {
     "label": "Experts dans la RAM système",

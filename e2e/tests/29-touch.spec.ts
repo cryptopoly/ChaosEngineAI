@@ -1,6 +1,7 @@
 import type { APIRequestContext, Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { API_BASE, TOKEN, goTo, openProject, openProjectTab } from "./helpers";
+import { savedThread } from "./chatMocks";
 
 // S-P: what an iPad in the simulator showed. A touch device is emulated (coarse pointer, touch events): two fingers
 // moved together pan the Board without zooming, a long press selects no text, the tap targets of a project are
@@ -86,10 +87,11 @@ test.describe("touch screen", () => {
   });
 });
 
-test("Chat: the thread name field keeps its width beside a model's capability badges", async ({ page }) => {
+test("Chat: the thread name keeps its width beside a model's capability badges", async ({ page }) => {
   await page.route("**/api/workspace", async (route) => {
     const response = await route.fetch();
-    const body = (await response.json()) as { runtime: Record<string, unknown> };
+    const body = (await response.json()) as { runtime: Record<string, unknown>; chatSessions: unknown[] };
+    body.chatSessions = [savedThread("mac")];
     body.runtime = {
       ...body.runtime,
       state: "loaded",
@@ -104,10 +106,11 @@ test("Chat: the thread name field keeps its width beside a model's capability ba
     await route.fulfill({ response, json: body });
   });
   await goTo(page, "Chat", "Chat");
-  const field = page.locator(".thread-title-field");
+  // CHAT-12: the name is one inline title (a button that turns into a box), no longer a labelled field.
+  const field = page.locator(".thread-title__button");
   await expect(field).toBeVisible();
   expect((await field.boundingBox())!.width).toBeGreaterThanOrEqual(160);
-  const input = (await field.locator("input").boundingBox())!;
+  const input = (await field.boundingBox())!;
   const actions = (await page.locator(".thread-toolbar-actions").boundingBox())!;
   const overlap = input.y < actions.y + actions.height && actions.y < input.y + input.height
     && input.x < actions.x + actions.width && actions.x < input.x + input.width;

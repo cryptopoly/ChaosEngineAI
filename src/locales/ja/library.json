@@ -483,7 +483,8 @@
         "already": "すでに共有モデルフォルダーにあります ({where})。"
       },
       "favourite": "お気に入り",
-      "searchPlaceholderHub": "ここと Hugging Face でモデルを検索、または owner/repo か huggingface.co のリンクを貼り付け..."
+      "searchPlaceholderHub": "ここと Hugging Face でモデルを検索、または owner/repo か huggingface.co のリンクを貼り付け...",
+      "newThreadShort": null
     },
     "hub": {
       "readme": {
@@ -504,10 +505,10 @@
         "fileSize": "ファイルサイズ",
         "memory": "必要なメモリ",
         "fit": "この PC",
-        "best": "この PC に最適なサイズ",
         "downloads": "ダウンロード数",
         "likes": "いいね",
-        "updated": "更新日"
+        "updated": "更新日",
+        "bestShort": null
       },
       "onDisk": "ディスク上",
       "noDetails": "まだ詳細がありません。",

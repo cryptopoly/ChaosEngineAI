@@ -31,3 +31,20 @@
     min-height: 320px;
   }
 }
+
+/* CHAT-19: the view fills the page width, and a slot with no model yet has a neutral border (the accent one means
+   picked). Two classes beat `.model-selected-card` in styles.css, which loads after this file. */
+.compare-view {
+  width: 100%;
+  min-width: 0;
+}
+
+.model-selected-card.compare-slot--empty {
+  border-color: var(--border-control);
+  background: var(--surface);
+}
+
+.compare-result__hint {
+  margin: 0;
+  font-size: 13px;
+}

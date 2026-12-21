@@ -106,7 +106,8 @@
     "memory": {
       "label": "Mín. memória",
       "hint": "Cache q4_0 pequeno"
-    }
+    },
+    "custom": null
   },
   "sliders": {
     "context": "Contexto",
@@ -273,7 +274,8 @@
     "updateAvailable": "Atualização disponível",
     "badgeCpuOnly": "Build só para CPU",
     "cpuOnlyNote": "O llama-server-turbo foi compilado sem CUDA, então não lista nenhuma GPU e cada token roda na CPU. Recompile-o com o CUDA toolkit instalado para usar a GPU NVIDIA.",
-    "rebuildWithCuda": "Recompilar com CUDA"
+    "rebuildWithCuda": "Recompilar com CUDA",
+    "getTurbo": null
   },
   "moeOffload": {
     "label": "Especialistas na RAM do sistema",

@@ -230,7 +230,6 @@
     },
     "loadModel": "Cargar modelo",
     "restart": "Reiniciar",
-    "stop": "Detener",
     "test": "Probar",
     "apiKey": "Clave de API",
     "apiKeyHint": "Necesaria como Authorization: Bearer … en cada llamada a /v1 y /api.",
@@ -245,7 +244,6 @@
     "activate": "Activar",
     "unload": "Descargar",
     "stat": {
-      "port": "Puerto",
       "portRestartPending": "Reinicia para usar el puerto preferido",
       "active": "Activo",
       "none": "Ninguno",
@@ -263,8 +261,7 @@
       "port": "Puerto",
       "lanAccess": "Acceso LAN",
       "requireApiAuthTooltip": "Desactívalo para que otros programas (un front end de chat web, curl, otras apps) usen /api y /v1 sin la clave API. Déjalo activado para uso solo local.",
-      "requireApiToken": "Exigir la clave API",
-      "save": "Guardar"
+      "requireApiToken": "Exigir la clave API"
     },
     "devLog": "Registro de desarrollo",
     "noLogLines": "Aún no hay líneas de registro.",
@@ -306,6 +303,19 @@
       "title": "Abierto a tu red",
       "body": "Cualquiera en tu red que tenga la clave API puede usar este servidor: chatear con tus modelos, cargarlos y descargarlos, y crear archivos en este ordenador. Comparte la clave solo con personas de confianza.",
       "noKey": "Ahora mismo no se exige la clave API, así que cualquiera en tu red puede usar este servidor sin ella."
+    },
+    "stopConfirm": {
+      "body": null,
+      "title": null,
+      "confirm": null
+    },
+    "moreActions": null,
+    "stopEngine": null,
+    "network": {
+      "title": null,
+      "inUse": null,
+      "lanHint": null,
+      "save": null
     }
   },
   "serverActivity": {
@@ -585,7 +595,6 @@
     "taskAccuracy": "Precisión de tarea",
     "taskAccuracyDescription": "Ejecuta preguntas de opción múltiple y puntúa las respuestas del modelo. Mayor precisión es mejor.",
     "running": "Ejecutando...",
-    "runBenchmark": "▶ Ejecutar benchmark",
     "approachTitle": "Enfoque del benchmark",
     "approachBody": "ChaosEngineAI carga el perfil de runtime elegido si es necesario, ejecuta un prompt coherente, captura la velocidad de decodificación y el tiempo de respuesta, y luego almacena el resultado para que puedas comparar las siguientes ejecuciones en paralelo.",
     "latestRun": "Última ejecución",
@@ -652,8 +661,9 @@
     "statTokens": "Tokens generados",
     "ofMaxTokens": "de {max} permitidos",
     "previewNeedsModel": "Elige un modelo para ver su velocidad prevista, su memoria y si cabe.",
-    "expertContext": "Contexto {value}",
-    "expertMaxTokens": "{value} tokens como máx."
+    "expertMaxTokens": "{value} tokens como máx.",
+    "expertContextShort": null,
+    "runBenchmarkLabel": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# ejecución} other {# ejecuciones}}{filterSuffix}",
@@ -737,6 +747,11 @@
     "scatter": {
       "heading": "Caché vs Velocidad",
       "hint": "Pulsa un punto para seleccionar"
+    },
+    "empty": {
+      "title": null,
+      "body": null,
+      "run": null
     }
   },
   "fineTuning": {
@@ -870,7 +885,8 @@
     "measuredUnknown": "medido, ajustes desconocidos",
     "denseOffload": "Con estos ajustes, el modelo no cabe entero en la GPU, así que llama.cpp ejecuta una parte en la CPU. Espera respuestas mucho más lentas.",
     "expertsOffloadWarn": "Unas {layers} de {total} capas de expertos se ejecutarán en la CPU. Espera respuestas bastante más lentas.",
-    "expertsOffloadNote": "Unas {layers} de {total} capas de expertos se ejecutarán en la CPU, así que las respuestas serán algo más lentas."
+    "expertsOffloadNote": "Unas {layers} de {total} capas de expertos se ejecutarán en la CPU, así que las respuestas serán algo más lentas.",
+    "thisSetupHeading": null
   },
   "reasoningPanel": {
     "label": "Pensando",
@@ -1181,7 +1197,11 @@
     "previewNeedsModel": "Elige un modelo para ver su velocidad prevista, su memoria y si cabe.",
     "tensorfoldNotOffered": null,
     "tensorfoldServes": null,
-    "tensorfoldServesNone": null
+    "tensorfoldServesNone": null,
+    "alreadyLoaded": null,
+    "reloadWithSettings": null,
+    "loadedBadge": null,
+    "alreadyLoadedHint": null
   },
   "modelPicker": {
     "weightFileTitle": "Seleccionar archivo de pesos: {name}",

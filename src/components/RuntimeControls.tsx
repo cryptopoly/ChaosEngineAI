@@ -384,12 +384,20 @@ export function RuntimeControls({
             key={preset.id}
             className={`preset-button${currentPreset === preset.id ? " preset-button--active" : ""}`}
             type="button"
+            aria-pressed={currentPreset === preset.id}
             onClick={() => applyPreset(preset.id)}
           >
             <strong>{t(preset.labelKey, { defaultValue: preset.labelFallback })}</strong>
             <small>{t(preset.hintKey, { defaultValue: preset.hintFallback })}</small>
           </button>
         ))}
+        {/* CHAT-18: say so when the settings match no preset, so an unmarked row does not read as a missing state.
+            Inside the row (on a line of its own), since some forms lay their children out in a grid. */}
+        {currentPreset == null ? (
+          <p className="preset-row__custom muted-text">
+            {t("presets.custom", { defaultValue: "Custom settings: no preset matches them." })}
+          </p>
+        ) : null}
       </div>
 
       <TuningSlot render={renderTuning}>

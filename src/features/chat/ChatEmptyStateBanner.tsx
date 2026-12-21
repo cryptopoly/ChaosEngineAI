@@ -68,6 +68,9 @@ export function ChatEmptyStateBanner({
 
   return (
     <div className="chat-empty-banner" role="region" aria-label={t("emptyBanner.loadModelAriaLabel", { defaultValue: "Load a model to chat" })}>
+      <h3 className="chat-empty-banner-title">
+        {t("emptyBanner.noModelTitle", { defaultValue: "Choose a model to start chatting" })}
+      </h3>
       <p className="chat-empty-banner-body">
         {t("emptyBanner.noModelLoaded", {
           defaultValue:
@@ -75,8 +78,8 @@ export function ChatEmptyStateBanner({
         })}
       </p>
       <div className="chat-empty-banner-actions">
-        <button type="button" className="secondary-button" onClick={onOpenModels}>
-          {t("emptyBanner.loadModel", { defaultValue: "Load Model" })}
+        <button type="button" className="primary-button" onClick={onOpenModels}>
+          {t("emptyBanner.chooseModel", { defaultValue: "Choose a model" })}
         </button>
       </div>
     </div>

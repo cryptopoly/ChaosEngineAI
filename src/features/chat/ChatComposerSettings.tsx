@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Disclosure } from "../../components/Disclosure";
-import { KvStrategyChip, kvStrategyLabel } from "../../components/KvStrategyChip";
+import { KvStrategyChip } from "../../components/KvStrategyChip";
+import { cacheLabel } from "../../components/launchSettingsSummary";
 import { SamplerPanel, samplerOverrideCount } from "../../components/SamplerPanel";
 import { TemperatureChip } from "../../components/TemperatureChip";
 import type { SamplerOverrides, SystemStats } from "../../types";
@@ -119,8 +120,10 @@ export function ChatComposerSettings({
           <div className="chat-settings__switches">
             {showTools ? (
               <button
-                className={`secondary-button${enableTools ? " active-toggle" : ""}`}
+                className={`secondary-button chat-switch${enableTools ? " chat-switch--on" : ""}`}
                 type="button"
+                role="switch"
+                aria-checked={enableTools}
                 onClick={() => onToggleTools(!enableTools)}
                 title={
                   enableTools
@@ -129,17 +132,9 @@ export function ChatComposerSettings({
                       })
                     : t("tools.enableTooltip", { defaultValue: "Enable agent tools" })
                 }
-                style={{
-                  background: enableTools ? "var(--info-bg)" : undefined,
-                  borderColor: enableTools ? "#3b82f6" : undefined,
-                  color: enableTools ? "var(--accent)" : undefined,
-                  fontSize: 12,
-                  padding: "4px 10px",
-                }}
               >
-                {enableTools
-                  ? t("tools.toggleOn", { defaultValue: "Tools ON" })
-                  : t("tools.toggleLabel", { defaultValue: "Tools" })}
+                <span className="chat-switch__track" aria-hidden="true"><span className="chat-switch__knob" /></span>
+                {t("tools.toggleLabel", { defaultValue: "Tools" })}
               </button>
             ) : null}
             {showTools ? <ChatSkillsSwitch sessionId={sessionId} /> : null}
@@ -173,7 +168,11 @@ export function ChatComposerSettings({
             <Disclosure
               id="chat-kv"
               title={t("composer.settings.kvCache", { defaultValue: "KV cache" })}
-              summary={kvStrategyLabel(kvStrategyOverride?.strategy ?? defaultCacheStrategy, kvStrategyOverride?.bits ?? defaultCacheBits)}
+              // CHAT-17: spelled as in Select Model's launch settings ("Native f16").
+              summary={cacheLabel({
+                cacheStrategy: kvStrategyOverride?.strategy ?? defaultCacheStrategy,
+                cacheBits: kvStrategyOverride?.bits ?? defaultCacheBits,
+              }, availableCacheStrategies)}
               changed={kvStrategyOverride != null ? 1 : 0}
               onReset={() => onKvStrategyOverrideChange(null)}
               resetLabel={t("kvChip.revertTooltip", { defaultValue: "Revert to session default" })}

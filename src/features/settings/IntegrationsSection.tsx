@@ -50,7 +50,7 @@ export function IntegrationsSection({
           ].map((item) => (
             <SnippetDisclosure
               key={item.name}
-              id={`integration-${item.name}`}
+              id={`integration-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
               title={item.name}
               text={item.config}
               shown={revealIntegrationKey ? item.config : maskSecretsIn(item.config, [apiToken])}

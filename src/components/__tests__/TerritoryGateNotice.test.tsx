@@ -36,7 +36,8 @@ describe("TerritoryGateNotice", () => {
 
   it("is a collapsed notice with Review until the statement is confirmed", () => {
     const html = render([model()]);
-    expect(html).toMatch(/^<details class="territory-gate-notice">/);
+    expect(html).toMatch(/^<div class="territory-gate-notice"><div class="disclosure-group"><details class="disclosure"/);
+    expect(html).not.toContain(" open=\"\"");
     expect(html).toContain("Models with territory limits");
     expect(html).toContain("MiniMax H3");
     expect(html).toContain("Hidden until you confirm");

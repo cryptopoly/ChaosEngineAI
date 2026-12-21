@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Disclosure } from "../../components/Disclosure";
 import { Panel } from "../../components/Panel";
 import { StudioShell } from "../../components/StudioShell";
 import type { TabId, VoiceRuntime } from "../../types";
@@ -86,10 +87,11 @@ export function StudioSetup({
   // Installed: one line, so Generate stays in view; a missing part is named there and installed from the open card.
   if (missing) {
     return (
-      <details className="span-2 voice-setup-panel voice-setup-panel--line">
-        <summary>{t("voice.setup.someMissing", { defaultValue: "Voice setup: some tasks still need a download. Open to install them" })}</summary>
-        {card}
-      </details>
+      <div className="span-2 voice-setup-panel voice-setup-panel--line">
+        <Disclosure id="voice-setup-missing" title={t("voice.setup.someMissing", { defaultValue: "Voice setup: some tasks still need a download. Open to install them" })}>
+          {card}
+        </Disclosure>
+      </div>
     );
   }
   // Everything ready: one chip; its title keeps the full sentence.

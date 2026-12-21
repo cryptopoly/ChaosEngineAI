@@ -4,6 +4,7 @@
  * install a speech model can be ticked too (the Full preset ticks it).
  */
 import { useTranslation } from "react-i18next";
+import { Disclosure } from "../../../components/Disclosure";
 import type { VoiceExtra } from "../../../types";
 import { addonSizeText } from "../runtimeSize";
 import { gbText } from "./voiceSetupLogic";
@@ -59,8 +60,8 @@ export function ChooseParts({
   const { t } = useTranslation("studio");
   if (extras.length === 0 && !model) return null;
   return (
-    <details className="voice-setup__parts">
-      <summary>{t("voice.setup.chooseParts", { defaultValue: "Choose parts" })}</summary>
+    <div className="voice-setup__parts">
+      <Disclosure id="voice-setup-parts" title={t("voice.setup.chooseParts", { defaultValue: "Choose parts" })}>
       <fieldset className="voice-runtime__addons" disabled={disabled}>
         <legend>{t("voice.setup.optionalParts", { defaultValue: "Optional parts" })}</legend>
         {extras.map((extra) => (
@@ -89,6 +90,7 @@ export function ChooseParts({
             : t("voice.setup.partsHintInstall", { defaultValue: "Ticked parts install with Voice setup; you can change them later." })}
         </small>
       </fieldset>
-    </details>
+      </Disclosure>
+    </div>
   );
 }

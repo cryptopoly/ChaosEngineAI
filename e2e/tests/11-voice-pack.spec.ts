@@ -52,8 +52,8 @@ async function openModels(page: Page, patch: Record<string, unknown>, extraInsta
 
 /** The add-on tick boxes sit under the closed "Choose parts". */
 async function openParts(page: Page) {
-  const parts = page.locator(".voice-setup__parts");
-  if ((await parts.getAttribute("open")) === null) await parts.locator("summary").click();
+  const parts = page.locator(".voice-setup__parts details").first();
+  if ((await parts.getAttribute("open")) === null) await parts.locator("summary").first().click();
 }
 
 async function checkHealthy(page: Page) {
@@ -67,10 +67,10 @@ async function checkHealthy(page: Page) {
   await openParts(page);
   await expect(page.getByRole("checkbox", { name: /Mandarin Chinese quick voices/ })).not.toBeChecked();
   // Reinstall and Remove are tucked away inside a collapsed details element.
-  const details = page.locator(".voice-pack__troubleshoot");
+  const details = page.locator(".voice-pack__troubleshoot > .disclosure-group > details");
   await expect(details).not.toHaveAttribute("open", "");
   await expect(page.getByRole("button", { name: "Reinstall" })).toBeHidden();
-  await details.locator("summary").click();
+  await details.locator(":scope > summary").click();
   await expect(page.getByRole("button", { name: "Reinstall" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Remove voice runtime" })).toBeVisible();
   // The Quick voices and Dictation and memory panels are gone; the speech-to-text models have their own panel.
@@ -173,7 +173,7 @@ test("Remove voice runtime asks first, keeps the downloaded models unless asked,
     return route.fulfill({ json: { removed: true, freedGb: 2.3, removedModels: [] } });
   });
   await openModels(page, {});
-  await page.locator(".voice-pack__troubleshoot summary").click();
+  await page.locator(".voice-pack__troubleshoot > .disclosure-group > details > summary").click();
   await page.getByRole("button", { name: "Remove voice runtime" }).click();
   const asked = await answerAppConfirm(page, false);
   expect(asked).toContain("Dictate, read-aloud, voice calls and Voice Studio stop working");

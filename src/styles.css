@@ -10593,16 +10593,7 @@ html[lang="ko"] select {
 }
 
 .voice-pack__troubleshoot {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
   max-width: 100%;
-}
-
-.voice-pack__troubleshoot > summary {
-  cursor: pointer;
-  font-size: 0.85rem;
 }
 
 .voice-drop {
@@ -12168,9 +12159,6 @@ button.licence-chip:focus-visible {
 }
 .territory-gate-notice {
   margin-top: 8px;
-}
-.territory-gate-notice summary {
-  cursor: pointer;
 }
 .territory-gate-notice__list {
   margin: 0;
@@ -15906,14 +15894,6 @@ select.music-library__select {
   padding: 0;
   color: var(--muted-strong);
   font-weight: 600;
-}
-.voice-setup__parts summary {
-  cursor: pointer;
-  color: var(--muted-strong);
-  font-weight: 600;
-}
-.voice-setup__parts[open] summary {
-  margin-bottom: 8px;
 }
 @media (max-width: 640px) {
   .voice-setup__tasks tr {

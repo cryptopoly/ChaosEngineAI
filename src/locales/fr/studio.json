@@ -3486,7 +3486,9 @@
     "failed": "Échec de l’agrandissement",
     "cancelledBody": "Vous avez annulé cet agrandissement. Aucune image n’a été enregistrée.",
     "cancel": "Annuler l’agrandissement",
-    "madeFrom": "{scale}x de {width} x {height}"
+    "madeFrom": "{scale}x de {width} x {height}",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "Ouvrir en grand",

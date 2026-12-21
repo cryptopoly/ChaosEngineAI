@@ -3486,7 +3486,9 @@
     "failed": "アップスケールに失敗しました",
     "cancelledBody": "このアップスケールをキャンセルしました。画像は保存されていません。",
     "cancel": "アップスケールをキャンセル",
-    "madeFrom": "{width} x {height} の {scale} 倍"
+    "madeFrom": "{width} x {height} の {scale} 倍",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "拡大して開く",

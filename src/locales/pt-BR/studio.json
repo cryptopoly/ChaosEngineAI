@@ -3486,7 +3486,9 @@
     "failed": "A ampliação falhou",
     "cancelledBody": "Você cancelou esta ampliação. Nenhuma imagem foi salva.",
     "cancel": "Cancelar ampliação",
-    "madeFrom": "{scale}x de {width} x {height}"
+    "madeFrom": "{scale}x de {width} x {height}",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "Abrir em tamanho grande",

@@ -3486,7 +3486,9 @@
     "failed": "Hochskalieren fehlgeschlagen",
     "cancelledBody": "Du hast dieses Hochskalieren abgebrochen. Es wurde kein Bild gespeichert.",
     "cancel": "Hochskalieren abbrechen",
-    "madeFrom": "{scale}x von {width} x {height}"
+    "madeFrom": "{scale}x von {width} x {height}",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "Groß öffnen",

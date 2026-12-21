@@ -3486,7 +3486,9 @@
     "failed": "El escalado falló",
     "cancelledBody": "Cancelaste este escalado. No se guardó ninguna imagen.",
     "cancel": "Cancelar escalado",
-    "madeFrom": "{scale}x de {width} x {height}"
+    "madeFrom": "{scale}x de {width} x {height}",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "Abrir en grande",

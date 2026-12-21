@@ -3486,7 +3486,9 @@
     "failed": "업스케일 실패",
     "cancelledBody": "이 업스케일을 취소했습니다. 저장된 이미지가 없습니다.",
     "cancel": "업스케일 취소",
-    "madeFrom": "{width} x {height}의 {scale}배"
+    "madeFrom": "{width} x {height}의 {scale}배",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "크게 열기",

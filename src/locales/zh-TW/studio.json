@@ -3486,7 +3486,9 @@
     "failed": "放大失敗",
     "cancelledBody": "您取消了這次放大。沒有儲存影像。",
     "cancel": "取消放大",
-    "madeFrom": "{width} x {height} 的 {scale} 倍"
+    "madeFrom": "{width} x {height} 的 {scale} 倍",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "放大檢視",

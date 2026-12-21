@@ -3486,7 +3486,9 @@
     "failed": "Upscale failed",
     "cancelledBody": "You cancelled this upscale. No image was saved.",
     "cancel": "Cancel upscale",
-    "madeFrom": "{scale}x of {width} x {height}"
+    "madeFrom": "{scale}x of {width} x {height}",
+    "engineMissing": "The upscaler's engine is missing from this install. Reinstalling the app puts it back.",
+    "engineDetails": "Details"
   },
   "viewer": {
     "open": "Open large",

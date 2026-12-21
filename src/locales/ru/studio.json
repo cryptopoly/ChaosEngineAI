@@ -3486,7 +3486,9 @@
     "failed": "Не удалось увеличить",
     "cancelledBody": "Вы отменили это увеличение. Изображение не сохранено.",
     "cancel": "Отменить увеличение",
-    "madeFrom": "{scale}x от {width} x {height}"
+    "madeFrom": "{scale}x от {width} x {height}",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "Открыть крупно",

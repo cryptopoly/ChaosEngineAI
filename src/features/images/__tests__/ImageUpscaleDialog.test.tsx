@@ -77,9 +77,11 @@ describe("ImageUpscaleDialog", () => {
     expect(startDisabled(html({ source: null }))).toBe(true);
   });
 
-  it("says why there is no engine", () => {
-    const markup = html({ status: { ...status, engineAvailable: false, engineReason: "No sd binary." } });
+  it("says why there is no engine in plain words, the raw reason under Details, and offers no download", () => {
+    const markup = html({ status: { ...status, installed: false, engineAvailable: false, engineReason: "No sd binary." } });
+    expect(markup).toContain("The upscaler&#x27;s engine is missing from this install.");
     expect(markup).toContain("No sd binary.");
+    expect(markup).not.toContain(">Download</button>");
     expect(startDisabled(markup)).toBe(true);
   });
 

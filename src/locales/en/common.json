@@ -129,7 +129,10 @@
     "sectionMake": "Make",
     "sectionRun": "Run",
     "menuButton": "Menu",
-    "leadWaiting": "{n, plural, one {A project lead is waiting for you} other {# project leads are waiting for you}}"
+    "leadWaiting": "{n, plural, one {A project lead is waiting for you} other {# project leads are waiting for you}}",
+    "engineIdle": "Idle",
+    "openServer": "Open Server",
+    "openDiagnostics": "Open Diagnostics"
   },
   "slashCommands": {
     "menuAriaLabel": "Slash commands"

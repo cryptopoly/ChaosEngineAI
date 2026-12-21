@@ -129,7 +129,10 @@
     "sectionMake": "Создание",
     "sectionRun": "Запуск",
     "menuButton": "Меню",
-    "leadWaiting": "{n, plural, one {Вас ждёт руководитель проекта} few {Вас ждут # руководителя проекта} many {Вас ждут # руководителей проекта} other {Вас ждут # руководителя проекта}}"
+    "leadWaiting": "{n, plural, one {Вас ждёт руководитель проекта} few {Вас ждут # руководителя проекта} many {Вас ждут # руководителей проекта} other {Вас ждут # руководителя проекта}}",
+    "engineIdle": null,
+    "openServer": null,
+    "openDiagnostics": null
   },
   "slashCommands": {
     "menuAriaLabel": "Слэш-команды"

@@ -129,7 +129,10 @@
     "sectionMake": "yIchenmoH",
     "sectionRun": "yIchu'",
     "menuButton": null,
-    "leadWaiting": null
+    "leadWaiting": null,
+    "engineIdle": null,
+    "openServer": null,
+    "openDiagnostics": null
   },
   "slashCommands": {
     "menuAriaLabel": "ra' tetlh"

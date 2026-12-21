@@ -129,7 +129,10 @@
     "sectionMake": "Crear",
     "sectionRun": "Ejecutar",
     "menuButton": "Menú",
-    "leadWaiting": "{n, plural, one {Un líder de proyecto te espera} other {# líderes de proyecto te esperan}}"
+    "leadWaiting": "{n, plural, one {Un líder de proyecto te espera} other {# líderes de proyecto te esperan}}",
+    "engineIdle": null,
+    "openServer": null,
+    "openDiagnostics": null
   },
   "slashCommands": {
     "menuAriaLabel": "Comandos de barra"

@@ -36,6 +36,7 @@ import { tabViewFor } from "./app/tabViews";
 import { deriveModelSelections } from "./app/modelSelections";
 import { WorkspaceHeader } from "./app/WorkspaceHeader";
 import { StatusBanners } from "./app/StatusBanners";
+import { requestSettingsSection } from "./features/settings/settingsSection";
 import { backendOfflineKind, shellReportsBackendDown } from "./app/backendOffline";
 import { LaunchModalHost, GenerationModals } from "./app/AppModals";
 import { FamilyDetailModal } from "./app/FamilyDetailModal";
@@ -1026,6 +1027,11 @@ export default function App() {
         lastChildByGroup={sidebarPrefs.lastChildByGroup}
         onRememberLastChild={sidebarPrefs.rememberLastChild}
         readyGroups={readyGroups}
+        onOpenStatus={() => {
+          if (!backendOnline) requestSettingsSection("diagnostics");
+          setActiveTab(backendOnline ? "server" : "settings");
+          setError(null);
+        }}
       />
 
 

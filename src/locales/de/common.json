@@ -129,7 +129,10 @@
     "sectionMake": "Erstellen",
     "sectionRun": "Ausführen",
     "menuButton": "Menü",
-    "leadWaiting": "{n, plural, one {Eine Projektleitung wartet auf dich} other {# Projektleitungen warten auf dich}}"
+    "leadWaiting": "{n, plural, one {Eine Projektleitung wartet auf dich} other {# Projektleitungen warten auf dich}}",
+    "engineIdle": null,
+    "openServer": null,
+    "openDiagnostics": null
   },
   "slashCommands": {
     "menuAriaLabel": "Slash-Befehle"

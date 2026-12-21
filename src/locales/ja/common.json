@@ -129,7 +129,10 @@
     "sectionMake": "作成",
     "sectionRun": "実行",
     "menuButton": "メニュー",
-    "leadWaiting": "{n, plural, other {プロジェクトリード # 件があなたを待っています}}"
+    "leadWaiting": "{n, plural, other {プロジェクトリード # 件があなたを待っています}}",
+    "engineIdle": null,
+    "openServer": null,
+    "openDiagnostics": null
   },
   "slashCommands": {
     "menuAriaLabel": "スラッシュコマンド"

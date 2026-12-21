@@ -129,7 +129,10 @@
     "sectionMake": "创作",
     "sectionRun": "运行",
     "menuButton": "菜单",
-    "leadWaiting": "{n, plural, other {# 位项目负责人正在等你}}"
+    "leadWaiting": "{n, plural, other {# 位项目负责人正在等你}}",
+    "engineIdle": null,
+    "openServer": null,
+    "openDiagnostics": null
   },
   "slashCommands": {
     "menuAriaLabel": "斜杠命令"

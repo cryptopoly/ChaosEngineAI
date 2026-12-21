@@ -1,4 +1,4 @@
-import { useState, type SetStateAction } from "react";
+import { useEffect, useState, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { AppearancePanel } from "./AppearancePanel";
 import { IntegrationsSection } from "./IntegrationsSection";
@@ -9,6 +9,7 @@ import { CleanupPanel } from "./CleanupPanel";
 import { AcceleratorsPanel, DiagnosticsPanel, DiskUsagePanel } from "./DiagnosticsPanel";
 import { LanguagePanel } from "./LanguagePanel";
 import { tabKeyTarget } from "../../utils/keyboard";
+import { onSettingsSectionRequest, takeRequestedSettingsSection, type SettingsSectionId } from "./settingsSection";
 import { TermsDialog } from "../terms/TermsOfUse";
 import type { TermsSettings } from "../terms/termsLogic";
 import { AboutPanel } from "./AboutPanel";
@@ -71,7 +72,6 @@ export interface SettingsTabProps {
 // ``sidebarMode`` preference with a side-menu variant for collapsible users
 // but it felt clunky at the viewport widths this app runs at — tabs always,
 // for Settings only.)
-type SettingsSectionId = "general" | "storage" | "providers" | "integrations" | "skills" | "diagnostics" | "accelerators" | "disk";
 
 interface SettingsSectionDef {
   id: SettingsSectionId;
@@ -131,7 +131,8 @@ export function SettingsTab({
   // concern — there's no need to thread it through the App-level workspace
   // or persist it across reloads (the user lands on "General" each time,
   // which matches the macOS Settings idiom of opening to the first pane).
-  const [activeSection, setActiveSection] = useState<SettingsSectionId>("general");
+  const [activeSection, setActiveSection] = useState<SettingsSectionId>(() => takeRequestedSettingsSection() ?? "general");
+  useEffect(() => onSettingsSectionRequest(setActiveSection), []);
   const [readingTerms, setReadingTerms] = useState(false);
 
   const generalPanels = (

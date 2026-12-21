@@ -116,6 +116,8 @@ async function mockInstalledMusic(page: Page) {
     const response = await route.fetch();
     const body = await response.json();
     Object.assign(body.runtime ?? body, { installed: true, unavailableReason: null });
+    // ACE Music V1 Flash (the recommended song model, D0284) runs from its own pack: past its gate as well.
+    if (body.runtime) body.runtime.acemusic = { ...(body.runtime.acemusic ?? body.runtime), installed: true, unavailableReason: null, unavailableCode: null, loadedModel: null };
     await route.fulfill({ response, json: body });
   });
   await page.route("**/api/music/estimate", (route) =>

@@ -41,7 +41,8 @@
   },
   "accelerators": {
     "title": "nommoHwI'",
-    "subtitle": "mIllogh, mIllogh vIH, ja'chuq je nommoHmeH wIv, 'ej Windows WSL He."
+    "subtitle": null,
+    "subtitleWindows": null
   },
   "diskUsage": {
     "title": "polmeH Daq lo'",

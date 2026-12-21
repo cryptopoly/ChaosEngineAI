@@ -1555,5 +1555,32 @@
     "move": null,
     "reinstall": null
   },
-  "beta": null
+  "beta": null,
+  "acceleratorCatalog": {
+    "nunchaku": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "sageattention": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "dflash-mlx": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "dflash-cuda": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "triattention": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    }
+  }
 }

@@ -206,6 +206,9 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
     manualSetup: meta.manualSetup,
   });
   const manualLabel = t("acceleratorCard.manualSetup", { defaultValue: "Manual setup" });
+  // SHELL-22: the catalog's English text goes through the catalogue too, so a translated row reads as one language.
+  const catalogText = (field: "speedupClaim" | "appliesTo" | "sizeOnDiskLabel") =>
+    t(`acceleratorCatalog.${meta.id}.${field}`, { defaultValue: meta[field] });
 
   if (variant === "pill") {
     return (
@@ -249,9 +252,9 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
       >
         <td className="accelerator-card-row-label">
           <strong>{meta.label}</strong>
-          <span className="accelerator-card-row-applies">{meta.appliesTo}</span>
+          <span className="accelerator-card-row-applies">{catalogText("appliesTo")}</span>
         </td>
-        <td className="accelerator-card-row-size">{meta.sizeOnDiskLabel}</td>
+        <td className="accelerator-card-row-size">{catalogText("sizeOnDiskLabel")}</td>
         <td className="accelerator-card-row-platform">{platformLabel(meta.platformGate)}</td>
         <td className="accelerator-card-row-status">
           {statusBadge ?? (meta.manualSetup ? <span className="muted-text">{manualLabel}</span> : (
@@ -267,7 +270,7 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
           {!readOnly && actionLabel && (
             <button
               type="button"
-              className="accelerator-card-action"
+              className="secondary-button"
               onClick={handleInstall}
               disabled={installing || !compatible}
               title={!compatible
@@ -316,14 +319,14 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
         {statusBadge}
       </header>
 
-      <p className="accelerator-card-claim">{meta.speedupClaim}</p>
+      <p className="accelerator-card-claim">{catalogText("speedupClaim")}</p>
       <p className="accelerator-card-applies">
         <span className="accelerator-card-applies-label">{t("acceleratorCard.appliesTo", { defaultValue: "Applies to:" })}</span>{" "}
-        {meta.appliesTo}
+        {catalogText("appliesTo")}
       </p>
 
       <div className="accelerator-card-meta">
-        <span className="accelerator-card-meta-item">{meta.sizeOnDiskLabel}</span>
+        <span className="accelerator-card-meta-item">{catalogText("sizeOnDiskLabel")}</span>
         <span className="accelerator-card-meta-item">{platformLabel(meta.platformGate)}</span>
         <span className="accelerator-card-meta-item">
           {meta.manualSetup

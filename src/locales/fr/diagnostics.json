@@ -41,7 +41,8 @@
   },
   "accelerators": {
     "title": "Accélérateurs",
-    "subtitle": "Accélérations optionnelles pour l'inférence image, vidéo et chat, ainsi que le pont WSL de Windows."
+    "subtitle": null,
+    "subtitleWindows": null
   },
   "diskUsage": {
     "title": "Utilisation du disque",

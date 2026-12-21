@@ -166,3 +166,10 @@
 .settings-layout .cleanup-group legend + * {
   clear: both;
 }
+
+/* SHELL-22: Accelerators > Video tools says Ready in plain words. */
+.settings-layout .video-tools-row__ready {
+  margin: 2px 0 6px;
+  color: var(--success);
+  font-weight: 600;
+}

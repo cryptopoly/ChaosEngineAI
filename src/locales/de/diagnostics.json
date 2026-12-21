@@ -41,7 +41,8 @@
   },
   "accelerators": {
     "title": "Beschleuniger",
-    "subtitle": "Optionale Beschleunigungen für Bild-, Video- und Chat-Inferenz sowie die Windows-WSL-Brücke."
+    "subtitle": null,
+    "subtitleWindows": null
   },
   "diskUsage": {
     "title": "Speicherplatznutzung",

@@ -2940,7 +2940,9 @@
         "path": "システムの PATH",
         "unknown": "不明",
         "link": "ソース"
-      }
+      },
+      "ready": null,
+      "details": null
     }
   },
   "galleryProject": {

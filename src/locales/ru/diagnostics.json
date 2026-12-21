@@ -41,7 +41,8 @@
   },
   "accelerators": {
     "title": "Ускорители",
-    "subtitle": "Необязательные ускорители инференса для изображений, видео и чата, а также мост Windows WSL."
+    "subtitle": null,
+    "subtitleWindows": null
   },
   "diskUsage": {
     "title": "Использование диска",

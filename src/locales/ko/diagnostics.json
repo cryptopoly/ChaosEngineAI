@@ -41,7 +41,8 @@
   },
   "accelerators": {
     "title": "가속기",
-    "subtitle": "이미지, 비디오, 채팅 추론을 위한 선택적 가속 기능과 Windows WSL 브리지입니다."
+    "subtitle": null,
+    "subtitleWindows": null
   },
   "diskUsage": {
     "title": "디스크 사용량",

@@ -41,7 +41,8 @@
   },
   "accelerators": {
     "title": "加速器",
-    "subtitle": "图像、视频和聊天推理的可选加速组件，以及 Windows WSL 桥接。"
+    "subtitle": null,
+    "subtitleWindows": null
   },
   "diskUsage": {
     "title": "磁盘占用",

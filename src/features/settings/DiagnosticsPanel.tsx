@@ -196,9 +196,14 @@ export function AcceleratorsPanel({
     <Panel
       className="panel-scroll"
       title={t("accelerators.title", { defaultValue: "Accelerators" })}
-      subtitle={t("accelerators.subtitle", {
-        defaultValue: "Optional speed-ups for image, video and chat inference, and the Windows WSL bridge.",
-      })}
+      subtitle={
+        // SHELL-22: the WSL bridge is named only where it exists.
+        hostSystem?.platform === "Windows"
+          ? t("accelerators.subtitleWindows", {
+            defaultValue: "Optional speed-ups for image, video and chat inference, and the WSL bridge.",
+          })
+          : t("accelerators.subtitle", { defaultValue: "Optional speed-ups for image, video and chat inference." })
+      }
     >
       <VideoToolsRow backendOnline={backendOnline} />
       <AcceleratorsBoostPack backendOnline={backendOnline} hostSystem={hostSystem} />

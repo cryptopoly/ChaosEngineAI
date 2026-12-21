@@ -41,7 +41,8 @@
   },
   "accelerators": {
     "title": "Accelerators",
-    "subtitle": "Optional speed-ups for image, video and chat inference, and the Windows WSL bridge."
+    "subtitle": "Optional speed-ups for image, video and chat inference.",
+    "subtitleWindows": "Optional speed-ups for image, video and chat inference, and the WSL bridge."
   },
   "diskUsage": {
     "title": "Disk usage",

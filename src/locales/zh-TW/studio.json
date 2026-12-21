@@ -2940,7 +2940,9 @@
         "path": "系統 PATH",
         "unknown": "未知",
         "link": "來源"
-      }
+      },
+      "ready": null,
+      "details": null
     }
   },
   "galleryProject": {

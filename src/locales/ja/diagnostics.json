@@ -41,7 +41,8 @@
   },
   "accelerators": {
     "title": "アクセラレータ",
-    "subtitle": "画像・動画・チャット推論向けのオプションの高速化機能と、Windows の WSL ブリッジ。"
+    "subtitle": null,
+    "subtitleWindows": null
   },
   "diskUsage": {
     "title": "ディスク使用量",

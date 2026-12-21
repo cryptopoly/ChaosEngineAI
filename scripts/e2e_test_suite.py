@@ -2573,9 +2573,10 @@ def phase_5(cap: Capability) -> PhaseResult:
         artifact = (payload or {}).get("artifact") or {}
         if not artifact.get("videoPath"):
             return "fail", "video-generate returned no videoPath", {}
-        # 500x330 -> 512x320 and 26 -> 25 frames: the corrections must reach the artifact.
-        if (artifact.get("width"), artifact.get("height")) != (512, 320) or artifact.get("numFrames") != 25:
-            return "fail", f"expected 512x320 / 25 frames, got {artifact.get('width')}x{artifact.get('height')} / {artifact.get('numFrames')}", {}
+        # 500x330 -> 576x384 (multiples of 64, keeping the shape, 9b07315d) and 26 -> 25 frames: the corrections
+        # must reach the artifact.
+        if (artifact.get("width"), artifact.get("height")) != (576, 384) or artifact.get("numFrames") != 25:
+            return "fail", f"expected 576x384 / 25 frames, got {artifact.get('width')}x{artifact.get('height')} / {artifact.get('numFrames')}", {}
         # LTX-2 writes a stereo track; the gallery and result window rely on this flag (FU-130).
         if artifact.get("hasAudio") is not True:
             return "fail", f"the clip should carry sound but hasAudio={artifact.get('hasAudio')!r}", {}

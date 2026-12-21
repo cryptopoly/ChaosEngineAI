@@ -269,7 +269,8 @@ echo
 # see docs/E2E_TESTING.md.
 echo "[10/10] E2E smoke (CLI + backend)..."
 if curl -s -m 2 http://127.0.0.1:8876/api/health > /dev/null 2>&1; then
-  if ./scripts/e2e_test_suite.py --smoke 2>&1 | tail -12; then
+  # The venv's Python: several checks run the backend in process and need its packages.
+  if "$PY" scripts/e2e_test_suite.py --smoke 2>&1 | tail -12; then
     pass "E2E smoke — all phases green"
   else
     fail "E2E smoke — see report in ~/.chaosengine/test-results/"

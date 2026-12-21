@@ -217,7 +217,8 @@ class RecommendTests(unittest.TestCase):
         def picks(gated):
             with mock.patch.object(video, "_image_repo_live_metadata", lambda repo: {"gated": gated}), \
                     mock.patch("backend_service.helpers.huggingface._hf_token_value", lambda: ""), \
-                    mock.patch.object(video, "_video_variant_validation_error", lambda variant: "not downloaded"):
+                    mock.patch.object(video, "_video_variant_validation_error", lambda variant: "not downloaded"), \
+                    mock.patch.object(video, "is_apple_silicon", lambda: True):  # the MLX row is listed on a Mac only
                 families = video._video_model_payloads([], MAC_64)
             rows = _ids(families)
             self.assertEqual(rows["dgrauet/ltx-2.5-mlx-q4"]["fit"]["status"], "unknown" if gated else "fits")

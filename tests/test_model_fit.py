@@ -600,7 +600,8 @@ class CatalogPayloadTests(unittest.TestCase):
             for variant in family["variants"]:
                 fit = variant["fit"]
                 # ``offload``: a mixture of experts that fits a discrete card with experts in system RAM (FU-550).
-                self.assertEqual(set(fit) - {"offload"}, FIT_KEYS, f"{label} {variant['id']}")
+                # ``machineStatus``: a gated row with no token saved keeps what the machine says (f1a03091).
+                self.assertEqual(set(fit) - {"offload", "machineStatus"}, FIT_KEYS, f"{label} {variant['id']}")
                 if "offload" in fit:
                     self.assertEqual(fit["status"], "tight", f"{label} {variant['id']}")
                 self.assertIn(fit["status"], STATUSES)
@@ -719,7 +720,7 @@ class RoutePayloadTests(unittest.TestCase):
         for family in payload["families"]:
             self.assertIn("bestFitVariantId", family)
             for variant in family["variants"]:
-                self.assertEqual(set(variant["fit"]), FIT_KEYS)
+                self.assertEqual(set(variant["fit"]) - {"machineStatus"}, FIT_KEYS)
                 self.assertEqual(variant["fit"]["usableGb"], 24.0)
         wan = next(f for f in payload["families"] if f["id"] == "wan-2-1")
         small = next(v for v in wan["variants"] if v["id"] == "Wan-AI/Wan2.1-T2V-1.3B-Diffusers")

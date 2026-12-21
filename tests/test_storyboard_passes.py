@@ -346,6 +346,7 @@ class PassRouteTests(StoryboardRouteCase):
         variants = {"qwen": SLOW, "iris": FAST}
         with mock.patch.object(bridge_models, "installed_models", return_value=rows), \
                 mock.patch.object(bridge_models, "default_model", lambda state, kind: rows[1]), \
+                mock.patch.object(bridge_models, "film_model", lambda state, kind, cast=False: None), \
                 mock.patch("backend_service.helpers.images._find_image_variant", lambda vid: variants.get(vid)):
             out = self.get("/still-models", width=640, height=360)
         self.assertEqual((out["fast"], out["quality"]), ("iris", "qwen"))

@@ -237,6 +237,9 @@ class DFlashCompatibilityTests(unittest.TestCase):
                                 defaults=SimpleNamespace(draft_quant="w4")),
             )),
             "dflash_mlx.draft_backend": fake_backend_module,
+            # The worker lifts the newer drafter config layout into DFlashDraftModelArgs (dflash_compat).
+            "dflash_mlx.model": SimpleNamespace(DFlashDraftModelArgs=type(
+                "DFlashDraftModelArgs", (), {"from_dict": classmethod(lambda cls, params: params)})),
         }
         return fake_runtime, modules
 

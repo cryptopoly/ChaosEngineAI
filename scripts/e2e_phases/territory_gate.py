@@ -55,8 +55,10 @@ def check(h: Any, kind: str) -> tuple[str, str, dict[str, Any]]:
          ("POST", "/api/video/preload", {"modelId": H3_ID}),
          ("POST", "/api/video/generate", {"modelId": H3_ID, "prompt": "e2e territory gate"})]
         if kind == "video"
-        else [("POST", "/api/images/download", {"repo": H3_REPO}),
-              ("POST", "/api/images/download", {"repo": H3_IMAGE_REPO}),
+        # The image row's text encoder comes from the video row's repo, which keeps the video key: once the video
+        # statement is confirmed that download is allowed (and would start), so it is left out.
+        else [("POST", "/api/images/download", {"repo": H3_REPO})] * (H3_KEY not in confirmed)
+             + [("POST", "/api/images/download", {"repo": H3_IMAGE_REPO}),
               ("POST", "/api/images/download", {"repo": H3_IMAGE_VAE_REPO}),
               ("POST", "/api/images/preload", {"modelId": H3_IMAGE_ID}),
               ("POST", "/api/images/generate", {"modelId": H3_IMAGE_ID, "prompt": "e2e territory gate"})]

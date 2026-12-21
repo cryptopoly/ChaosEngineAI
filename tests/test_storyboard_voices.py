@@ -303,7 +303,9 @@ class PlannerTests(VoiceCase):
 
 class RestTests(VoiceCase):
     def plan(self, p, speech=None):
-        return rest.plan(p, film_state(p, self.folder(p)), lambda: "no music model", None, lambda: speech)
+        # No sound model on this test machine, whatever the real home holds: no ambience bed joins the step.
+        return rest.plan(p, film_state(p, self.folder(p)), lambda: "no music model", None, lambda: speech,
+                         lambda _p: (None, "No sound model is installed."))
 
     def test_sound_step_speaks_lines_before_music(self):
         p = self.new(shots=1)

@@ -1480,6 +1480,7 @@
   },
   "advice": {
     "betterTight": "더 좋지만 여기서는 빠듯함: {model}.",
+    "betterOptions": null,
     "wordsOnly": "글만 사용: 사용자의 이미지를 쓸 수 없음",
     "takesLook": "이미지를 사용: 캐릭터의 모습을 유지(최대 {max}장)",
     "takesRedraw": "이미지 한 장을 다시 그림: 캐릭터를 새 장면으로 가져가지 못함",

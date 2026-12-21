@@ -1480,6 +1480,7 @@
   },
   "advice": {
     "betterTight": "Mejor, pero justo aquí: {model}.",
+    "betterOptions": null,
     "wordsOnly": "Solo palabras: no puede usar tus imágenes",
     "takesLook": "Usa imágenes: mantiene el aspecto de un personaje (hasta {max})",
     "takesRedraw": "Usa una imagen y la redibuja: no lleva a un personaje a una escena nueva",

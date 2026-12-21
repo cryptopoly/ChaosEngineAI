@@ -380,3 +380,22 @@
 .model-advice-notice p {
   margin: 0;
 }
+
+/* Quiet model advice (Image Studio, MEDIA-15): one muted "Better options: N" line that opens the suggestions. */
+.model-advice--quiet > .model-advice__summary {
+  width: fit-content;
+  color: var(--muted);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.model-advice--quiet > .model-advice__summary:hover {
+  color: var(--muted-strong);
+}
+.model-advice--quiet > .model-advice__summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.model-advice--quiet[open] > .model-advice__summary {
+  margin-bottom: 2px;
+}

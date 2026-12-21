@@ -162,6 +162,21 @@ describe("ModelAdviceLine", () => {
     expect(adviceGatedText(t, pick({ gated: true }))).toBeNull();
   });
 
+  it("quiet: one muted Better options line holds the advice, and words only is never amber (MEDIA-15)", () => {
+    const suggest = pick({ id: "qwen", name: "Qwen", job: "pictures", installed: false, sizeGb: 23 });
+    const html = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("none")} row={iris} jobs={["pictures"]} suggest={suggest} forPictures={pick()} onGet={() => undefined} onSwitch={() => undefined} quiet />,
+    );
+    expect(html).toMatch(/^<details class="model-advice model-advice--quiet"><summary class="model-advice__summary">Better options: 2<\/summary>/);
+    expect(html).toContain("Words only: cannot use your pictures");
+    expect(html).not.toContain("model-advice__pictures--none");
+    expect(html).toContain("Get Qwen (23 GB)");
+    // Nothing better to offer: the line stays as it is, still not amber.
+    const best = renderToStaticMarkup(<ModelAdviceLine pictureInput={input("look", 4)} row={klein} jobs={["pictures-look"]} quiet />);
+    expect(best).not.toContain("<details");
+    expect(best).toContain("Recommended");
+  });
+
   it("leaves the picture line out where pictures never apply (music)", () => {
     expect(renderToStaticMarkup(<ModelAdviceLine showPictureInput={false} row={iris} jobs={["song"]} />)).toBe("");
     const html = renderToStaticMarkup(

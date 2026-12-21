@@ -1480,6 +1480,7 @@
   },
   "advice": {
     "betterTight": "更好，但這裡偏緊：{model}。",
+    "betterOptions": null,
     "wordsOnly": "僅文字：無法使用您的圖片",
     "takesLook": "接收圖片：維持角色外觀（最多 {max} 張）",
     "takesRedraw": "接收一張圖片並重繪：不會把角色帶入新場景",

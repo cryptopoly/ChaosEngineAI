@@ -1480,6 +1480,7 @@
   },
   "advice": {
     "betterTight": "Mieux, mais juste ici : {model}.",
+    "betterOptions": null,
     "wordsOnly": "Mots seulement : ne peut pas utiliser vos images",
     "takesLook": "Prend des images : garde l’aspect d’un personnage (jusqu’à {max})",
     "takesRedraw": "Prend une image et la redessine : ne transporte pas un personnage dans une nouvelle scène",

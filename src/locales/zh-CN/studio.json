@@ -1480,6 +1480,7 @@
   },
   "advice": {
     "betterTight": "更好，但这里偏紧：{model}。",
+    "betterOptions": null,
     "wordsOnly": "仅文字：无法使用你的图片",
     "takesLook": "接收图片：保持角色外观（最多 {max} 张）",
     "takesRedraw": "接收一张图片并重绘：不会把角色带入新场景",

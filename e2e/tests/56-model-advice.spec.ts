@@ -114,6 +114,9 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await expect(advice).toContainText("Words only: cannot use your pictures");
       await expect(advice).toContainText("Qwen-Image-2.1, not installed.");
       await expect(advice).toContainText("Qwen Research licence: no commercial use.");
+      // The advice is one quiet line until it is opened (MEDIA-15).
+      await expect(advice.locator("summary")).toHaveText(/^Better options: \d$/);
+      await advice.locator("summary").click();
       await expect(advice.getByRole("button", { name: "Get Qwen-Image-2.1 (23 GB)" })).toBeVisible();
       await shot(page, "image-studio-words-only");
 
@@ -149,6 +152,7 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await goTo(page, "Images", "Studio");
       const advice = page.locator(".image-studio__model .model-advice").first();
       await expect(advice).toContainText("Words only: cannot use your pictures", { timeout: 20_000 });
+      await advice.locator("summary").click();
       await shot(page, "image-studio-not-installed");
       await advice.getByRole("button", { name: /^Get / }).first().click();
       await expect(page.getByRole("heading", { name: "Image Models" }).first()).toBeVisible();

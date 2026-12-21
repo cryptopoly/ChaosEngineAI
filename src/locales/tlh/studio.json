@@ -1480,6 +1480,7 @@
   },
   "advice": {
     "betterTight": null,
+    "betterOptions": null,
     "wordsOnly": null,
     "takesLook": null,
     "takesRedraw": null,

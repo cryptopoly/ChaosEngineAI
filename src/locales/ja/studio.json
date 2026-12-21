@@ -1480,6 +1480,7 @@
   },
   "advice": {
     "betterTight": "より良いが、ここでは余裕が少ない: {model}。",
+    "betterOptions": null,
     "wordsOnly": "言葉のみ: 画像は使えません",
     "takesLook": "画像を受け取る: キャラクターの見た目を保つ(最大 {max} 枚)",
     "takesRedraw": "画像を 1 枚受け取って描き直す: キャラクターを新しいシーンに引き継げません",

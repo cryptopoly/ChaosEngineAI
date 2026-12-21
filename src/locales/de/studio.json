@@ -1480,6 +1480,7 @@
   },
   "advice": {
     "betterTight": "Besser, aber knapp hier: {model}.",
+    "betterOptions": null,
     "wordsOnly": "Nur Worte: kann deine Bilder nicht nutzen",
     "takesLook": "Nimmt Bilder: behält das Aussehen einer Figur (bis zu {max})",
     "takesRedraw": "Nimmt ein Bild und zeichnet es neu: überträgt keine Figur in eine neue Szene",

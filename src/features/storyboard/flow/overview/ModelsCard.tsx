@@ -79,6 +79,23 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
   const noneInstalled = (rows: MusicModelVariant[]) => audio !== null && !rows.some(isReady);
   // Pictures and Clips with nothing installed say so, as Music and Effects do (design review m5).
   const noneYet = t("flow.overview.models.automaticNone", { defaultValue: "Automatic (none installed yet)" });
+  // Every row with nothing installed has the same way to get one (STUDIO-8).
+  const getModel = (tab: ProjectAppTab, kind: string) => (onOpenAppTab ? (
+    <div className="flow-overview__actions">
+      <button type="button" className="secondary-button" data-testid={`get-model-${tab}`}
+        aria-label={t("flow.overview.models.getModelFor", { defaultValue: "Get a model for {kind}", kind })}
+        onClick={() => onOpenAppTab(tab)}>
+        {t("flow.overview.models.getModel", { defaultValue: "Get a model" })}
+      </button>
+    </div>
+  ) : null);
+  const kinds = {
+    writer: t("flow.overview.models.writer", { defaultValue: "Writer" }),
+    pictures: t("flow.overview.models.pictures", { defaultValue: "Pictures" }),
+    clips: t("flow.overview.models.clips", { defaultValue: "Clips" }),
+    music: t("flow.overview.models.music", { defaultValue: "Music" }),
+    effects: t("flow.overview.models.effects", { defaultValue: "Effects" }),
+  };
 
   return (
     <section className="flow-card" aria-labelledby="flow-overview-models">
@@ -88,7 +105,7 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
       </div>
 
       <div className="flow-model-row" data-kind="writer">
-        <ModelSelect icon={<Icon name="pen" />} label={t("flow.overview.models.writer", { defaultValue: "Writer" })}
+        <ModelSelect icon={<Icon name="pen" />} label={kinds.writer}
           value={d.chatModel ?? null} choices={writers} disabled={busy} onChange={(id) => set({ chatModel: id })}
           automaticLabel={loaded
             ? t("flow.overview.models.writerLoaded", { defaultValue: "The loaded chat model ({name})", name: loaded })
@@ -103,33 +120,29 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
             </button>
           </div>
         ) : null}
-        {writers.length === 0 && onOpenAppTab ? (
-          <div className="flow-overview__actions">
-            <button type="button" className="secondary-button" onClick={() => onOpenAppTab("chat-models")}>
-              {t("flow.overview.models.openChat", { defaultValue: "Open Chat Models" })}
-            </button>
-          </div>
-        ) : null}
+        {writers.length === 0 ? getModel("chat-models", kinds.writer) : null}
       </div>
 
       <div className="flow-model-row" data-kind="pictures">
-        <ModelSelect icon={<Icon name="image" />} label={t("flow.overview.models.pictures", { defaultValue: "Pictures" })}
+        <ModelSelect icon={<Icon name="image" />} label={kinds.pictures}
           value={d.imageModel} choices={imageModels} disabled={busy}
           onChange={(id) => set({ imageModel: id, finalImageModel: id })}
           automaticLabel={pictures.automaticLabel ?? (imageModels.length === 0 ? noneYet : undefined)} secondsOf={secondsOf} hint={pictures.hint} />
         <FilmModelAdvice kind="image" automaticHint={false} value={d.imageModel} cast={cast} notice={adviceNotice}
           onPick={(id) => set({ imageModel: id, finalImageModel: id })} />
+        {imageModels.length === 0 ? getModel("image-models", kinds.pictures) : null}
       </div>
 
       <div className="flow-model-row" data-kind="clips">
-        <ModelSelect icon={<Icon name="video" />} label={t("flow.overview.models.clips", { defaultValue: "Clips" })}
+        <ModelSelect icon={<Icon name="video" />} label={kinds.clips}
           value={d.videoModel} choices={videoModels} disabled={busy} onChange={(id) => set({ videoModel: id })}
           automaticLabel={videoModels.length === 0 ? noneYet : undefined} />
         <FilmModelAdvice kind="video" value={d.videoModel} notice={adviceNotice} onPick={(id) => set({ videoModel: id })} />
+        {videoModels.length === 0 ? getModel("video-models", kinds.clips) : null}
       </div>
 
       <div className="flow-model-row" data-kind="music">
-        <ModelSelect icon={<Icon name="music" />} label={t("flow.overview.models.music", { defaultValue: "Music" })}
+        <ModelSelect icon={<Icon name="music" />} label={kinds.music}
           value={d.musicModel ?? null} disabled={busy} onChange={(id) => set({ musicModel: id })}
           automaticLabel={automaticOf(musicRows)}
           choices={[...audioChoices(musicRows, d.musicModel, notInstalled), { id: "none", name: t("flow.overview.models.noMusic", { defaultValue: "No music" }) }]} />
@@ -138,17 +151,11 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
             ? t("flow.overview.models.noMusicNote", { defaultValue: "The film has no music." })
             : t("flow.overview.models.musicNote", { defaultValue: "A score from a few words, made on the Timeline step, as long as the film and faded out at the end." })}
         </p>
-        {d.musicModel !== "none" && noneInstalled(musicRows) && onOpenAppTab ? (
-          <div className="flow-overview__actions">
-            <button type="button" className="secondary-button" onClick={() => onOpenAppTab("music-models")}>
-              {t("flow.overview.models.openMusic", { defaultValue: "Open Music Models" })}
-            </button>
-          </div>
-        ) : null}
+        {d.musicModel !== "none" && noneInstalled(musicRows) ? getModel("music-models", kinds.music) : null}
       </div>
 
       <div className="flow-model-row" data-kind="effects">
-        <ModelSelect icon={<Icon name="wave" />} label={t("flow.overview.models.effects", { defaultValue: "Effects" })}
+        <ModelSelect icon={<Icon name="wave" />} label={kinds.effects}
           value={d.soundModel ?? null} disabled={busy} onChange={(id) => set({ soundModel: id })}
           automaticLabel={automaticOf(soundRows)}
           choices={[...audioChoices(soundRows, d.soundModel, notInstalled), { id: "none", name: t("flow.overview.models.clipSoundOnly", { defaultValue: "Clip sound only" }) }]} />
@@ -157,6 +164,7 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
             ? t("flow.overview.models.clipSoundOnlyNote", { defaultValue: "Only the sound the clips come with." })
             : t("flow.overview.models.effectsNote", { defaultValue: "Sound effects you describe, and each scene's ambience." })}
         </p>
+        {d.soundModel !== "none" && noneInstalled(soundRows) ? getModel("music-models", kinds.effects) : null}
       </div>
 
       <div className="flow-model-row" data-kind="voice">

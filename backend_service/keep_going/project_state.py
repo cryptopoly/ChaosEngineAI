@@ -75,8 +75,17 @@ def says_no_music(goal: str) -> bool:
     return film_no and not asks
 
 
+# "no dialogue", "without any narration": the word is there, but the brief says it does not want it.
+_NEGATED = re.compile(r"\b(?:no|without(?: any)?|not?(?: any)?|zero|never)\s+(?:[\w-]+\s+){0,1}$", re.I)
+
+
+def _wanted(words: re.Pattern[str], text: str) -> bool:
+    """True when the brief names one of ``words`` without saying "no" or "without" just before it."""
+    return any(not _NEGATED.search(text[max(0, m.start() - 30):m.start()]) for m in words.finditer(text))
+
+
 def wants_voice(goal: str) -> bool:
-    return bool(_VOICE_WORDS.search(goal or ""))
+    return _wanted(_VOICE_WORDS, goal or "")
 
 
 def wants_captions(goal: str) -> bool:

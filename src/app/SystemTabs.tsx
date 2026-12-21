@@ -2,6 +2,7 @@ import { stopIdleModelProcesses, stopModelProcess } from "../api";
 import { serverOriginFromBase } from "../utils";
 import { modelsPageRequest } from "../constants";
 import { DashboardTab } from "../features/dashboard/DashboardTab";
+import { firstRunPick } from "../features/dashboard/chatPick";
 import { ServerTab } from "../features/server/ServerTab";
 import { SettingsTab } from "../features/settings/SettingsTab";
 import { FineTuningTab } from "../features/finetuning/FineTuningTab";
@@ -15,6 +16,9 @@ export function DashboardView({ ctx }: { ctx: AppTabContext }) {
       ? undefined
       : Boolean(workspace.runtime.loadedModel) ||
         chatLibrary.some((item) => !item.broken && !item.path.startsWith("download://"));
+  const { activeDownloads, handleDownloadModel } = ctx.models;
+  const pick = hasChatModel === false ? firstRunPick(workspace.featuredModels ?? []) : null;
+  const pickState = pick ? activeDownloads[pick.repo]?.state : undefined;
   return <DashboardTab
     system={workspace.system}
     recommendation={workspace.recommendation}
@@ -23,6 +27,12 @@ export function DashboardView({ ctx }: { ctx: AppTabContext }) {
     backendOnline={backendOnline}
     hasChatModel={hasChatModel}
     onOpenModels={(area) => setActiveTab(modelsPageRequest(area))}
+    firstRunPick={pick}
+    firstRunPickDownloading={pickState === "downloading" || pickState === "completed"}
+    onGetFirstRunPick={(repo) => {
+      void handleDownloadModel(repo);
+      setActiveTab(modelsPageRequest("chat"));
+    }}
     onStopProcess={async (pid) => {
       try {
         await stopModelProcess(pid);
@@ -118,10 +128,8 @@ export function SettingsView({ ctx }: { ctx: AppTabContext }) {
     handleRemoveDirectory,
     handleUpdateDirectoryPath,
     pickDirectory,
-    handlePickDataDirectory,
-    handlePickImageOutputsDirectory,
-    handlePickVideoOutputsDirectory,
-    handleSaveSettings,
+    pickFolder,
+    saveSettingsPatch,
     handleRestartServer,
   } = ctx.settings;
   return <SettingsTab
@@ -135,10 +143,8 @@ export function SettingsView({ ctx }: { ctx: AppTabContext }) {
     onNewDirectoryLabelChange={setNewDirectoryLabel}
     newDirectoryPath={newDirectoryPath}
     onNewDirectoryPathChange={setNewDirectoryPath}
-    onPickDataDirectory={handlePickDataDirectory}
-    onPickImageOutputsDirectory={handlePickImageOutputsDirectory}
-    onPickVideoOutputsDirectory={handlePickVideoOutputsDirectory}
-    onSaveSettings={handleSaveSettings}
+    onPickFolder={pickFolder}
+    onSaveSettingsPatch={saveSettingsPatch}
     onPickDirectory={pickDirectory}
     onAddDirectory={handleAddDirectory}
     onUpdateDirectoryPath={handleUpdateDirectoryPath}

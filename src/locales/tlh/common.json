@@ -774,7 +774,7 @@
   },
   "languagePanel": {
     "title": null,
-    "subtitle": "app HolDaj yIwIv 'ej chay' rep cha'lu' yIwIv. SIbI' Qap wIv chu' 'ej latlh wIvlIj je pollu'.",
+    "subtitle": null,
     "label": "Hol",
     "systemDefault": "pat motlh",
     "helpText": null,
@@ -1027,7 +1027,6 @@
     "modelDirectories": {
       "title": "yab nav ghom",
       "subtitle": "yab naDev nejmeH nav ghom tIchel; He le', nav ghom rap je.",
-      "saveButton": "wIv yIpol",
       "labelPlaceholder": "pong (velqa': yab rap)",
       "browseButton": "yInej…",
       "addButton": "yIchel",
@@ -1044,7 +1043,6 @@
       "title": "Hop nobwI'",
       "subtitle": null,
       "addButton": "+ nobwI' yIchel",
-      "saveButton": null,
       "emptyState": "Hop nobwI' tu'lu'be'. cloud yab mIw cha'DIch lo'meH wa' yIchel.",
       "labelField": "pong",
       "modelField": "yab pong",
@@ -1057,7 +1055,6 @@
     "huggingFace": {
       "title": "Hugging Face",
       "subtitle": "yab ngaQ (Mistral, Llama, Gemma) poQ. huggingface.co/settings/tokensDaq yISuq",
-      "saveButton": "wIv yIpol",
       "tokenLabel": "Hugging Face token",
       "tokenStoredPlaceholder": "•••• pollu'ta' ••••",
       "tokenPlaceholder": "hf_...",
@@ -1159,7 +1156,12 @@
     "about": {
       "title": null,
       "version": null
-    }
+    },
+    "saveNote": {
+      "saving": null,
+      "saved": null
+    },
+    "saveAndRestart": null
   },
   "modelLaunchModal": {
     "defaultTitle": "yab yIwIv",
@@ -1418,7 +1420,6 @@
       "done": "rIn",
       "error": "luj"
     },
-    "pathSavedRestart": "He pollu'ta'. polmeH jan chu'Daq lI' chu' lanmeH qoD pat yItaghqa'.",
     "pathSaved": "He pollu'ta'.",
     "resetDoneRestart": "motlh choHqa'lu'ta'. Daq motlh lo'meH qoD pat yItaghqa'.",
     "resetDone": "motlh choHqa'lu'ta'.",
@@ -1434,7 +1435,6 @@
     "usingDefault": "motlh lo'",
     "browse": "yInej...",
     "saving": "pollI'...",
-    "savePath": "He yIpol",
     "resetToDefault": "motlh yIchoHqa'",
     "restarting": "taghqa'lI'...",
     "restartBackendNow": "DaH qoD pat yItaghqa'",
@@ -1444,8 +1444,7 @@
     "filesProgress": "{copied} / {total} nav",
     "restartBackend": "qoD pat yItaghqa'",
     "sharedDir": null,
-    "sharedHint": null,
-    "saveSharedDir": null
+    "sharedHint": null
   },
   "acceleratorCard": {
     "platform": {

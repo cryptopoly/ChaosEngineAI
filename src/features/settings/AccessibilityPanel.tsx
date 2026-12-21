@@ -9,6 +9,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { updateSettings } from "../../api";
+import { SaveNote, useSaveNotes } from "./saveNote";
 
 /** Strong borders are on unless the page has been switched off. */
 export function readStrongBorders(): boolean {
@@ -27,6 +28,7 @@ export async function saveStrongBorders(on: boolean): Promise<void> {
 export function StrongBordersRow() {
   const { t } = useTranslation("common");
   const [on, setOn] = useState(readStrongBorders);
+  const { notes, run } = useSaveNotes();
 
   // The saved value reaches the page after the workspace loads (App.tsx), so follow the attribute.
   useEffect(() => {
@@ -39,7 +41,7 @@ export function StrongBordersRow() {
 
   const change = (next: boolean) => {
     setOn(next);
-    void saveStrongBorders(next);
+    void run("strongBorders", () => saveStrongBorders(next));
   };
 
   return (
@@ -53,6 +55,7 @@ export function StrongBordersRow() {
         />
         {t("accessibilityPanel.strongBorders", { defaultValue: "Stronger borders on fields and buttons" })}
       </label>
+      <SaveNote state={notes.strongBorders} />
       <p className="help-text">
         {t("accessibilityPanel.note", {
           defaultValue: "Outlines inputs and buttons with a higher-contrast line so they are easier to see. Applies immediately.",

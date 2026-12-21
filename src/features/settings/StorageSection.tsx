@@ -1,42 +1,43 @@
-import type { SetStateAction } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
 import { ModelStoragePanel } from "./ModelStoragePanel";
+import { SaveNote, useSaveNotes } from "./saveNote";
+import type { SaveSettingsPatch } from "./settingsPatch";
 import type { SettingsDraft } from "../../types/chat";
+import type { SettingsUpdateResponse } from "../../types";
 
 export interface StorageSectionProps {
   settingsDraft: SettingsDraft;
-  onSettingsDraftChange: (action: SetStateAction<SettingsDraft>) => void;
   newDirectoryLabel: string;
   onNewDirectoryLabelChange: (label: string) => void;
   newDirectoryPath: string;
   onNewDirectoryPathChange: (path: string) => void;
-  onPickDataDirectory: () => void;
-  onPickImageOutputsDirectory: () => void;
-  onPickVideoOutputsDirectory: () => void;
-  onSaveSettings: () => void;
+  onPickFolder: () => Promise<string | null>;
+  onSaveSettingsPatch: SaveSettingsPatch;
   onPickDirectory: (currentPath?: string) => Promise<string | null>;
-  onAddDirectory: () => void;
-  onUpdateDirectoryPath: (directoryId: string, nextPath: string) => void;
-  onToggleDirectory: (directoryId: string) => void;
-  onRemoveDirectory: (directoryId: string) => void;
+  onAddDirectory: () => Promise<unknown> | undefined;
+  onUpdateDirectoryPath: (directoryId: string, nextPath: string) => Promise<unknown>;
+  onToggleDirectory: (directoryId: string) => Promise<unknown>;
+  onRemoveDirectory: (directoryId: string) => Promise<unknown>;
   backendOnline: boolean;
   onRestartServer: () => void;
   busyAction: string | null;
 }
 
-/** Settings > Storage: data directory, delivery folders, model storage and model directories (moved out of SettingsTab). */
+/**
+ * Settings > Storage: data directory, delivery folders, model storage and model directories (moved out of SettingsTab).
+ * Every change saves at once with a "Saved" note beside it (SHELL-5); the data folder, which needs the backend
+ * restarted, waits for "Save and restart".
+ */
 export function StorageSection({
   settingsDraft,
-  onSettingsDraftChange,
   newDirectoryLabel,
   onNewDirectoryLabelChange,
   newDirectoryPath,
   onNewDirectoryPathChange,
-  onPickDataDirectory,
-  onPickImageOutputsDirectory,
-  onPickVideoOutputsDirectory,
-  onSaveSettings,
+  onPickFolder,
+  onSaveSettingsPatch,
   onPickDirectory,
   onAddDirectory,
   onUpdateDirectoryPath,
@@ -47,6 +48,23 @@ export function StorageSection({
   busyAction,
 }: StorageSectionProps) {
   const { t } = useTranslation("common");
+  const { notes, run } = useSaveNotes();
+  // A data folder picked (or reset, "") but not saved yet: it is saved with "Save and restart".
+  const [pendingDataDirectory, setPendingDataDirectory] = useState<string | null>(null);
+  const [migration, setMigration] = useState<SettingsUpdateResponse["migrationSummary"] | null>(null);
+
+  const saveDataDirectory = (next: string) =>
+    void run("dataDirectory", async () => {
+      const response = await onSaveSettingsPatch({ dataDirectory: next });
+      setPendingDataDirectory(null);
+      setMigration(response.migrationSummary ?? null);
+      if (response.restartRequired) onRestartServer();
+    });
+
+  const pickDeliveryFolder = async (field: "imageOutputsDirectory" | "videoOutputsDirectory") => {
+    const picked = await onPickFolder();
+    if (picked) void run(field, () => onSaveSettingsPatch({ [field]: picked }, { revert: true }));
+  };
 
   // Resolve the effective paths for the delivery folders so we can show the
   // real value in each input rather than a placeholder-flavoured hint. The
@@ -65,6 +83,10 @@ export function StorageSection({
   // directory or explicit. The data directory itself also gets a default
   // marker when it's empty (the fallback path is shown in the input).
   const dataDirectoryIsDefault = !settingsDraft.dataDirectory?.trim();
+  const shownDataDirectory = pendingDataDirectory === null
+    ? effectiveDataDirectory
+    : pendingDataDirectory || "~/.chaosengine";
+  const dataDirectoryPending = pendingDataDirectory !== null && pendingDataDirectory !== (settingsDraft.dataDirectory ?? "");
   const imagesOutputsIsDefault = !imagesOutputsOverride;
   const videosOutputsIsDefault = !videosOutputsOverride;
 
@@ -85,29 +107,62 @@ export function StorageSection({
                 type="text"
                 readOnly
                 aria-label={t("settingsTab.dataDirectory.title", { defaultValue: "Data directory" })}
-                value={effectiveDataDirectory}
+                value={shownDataDirectory}
               />
-              {dataDirectoryIsDefault ? (
+              {(pendingDataDirectory === null ? dataDirectoryIsDefault : !pendingDataDirectory) ? (
                 <span className="badge muted">
                   {t("settingsTab.badges.default", { defaultValue: "default" })}
                 </span>
               ) : null}
-              <button className="secondary-button" type="button" onClick={() => void onPickDataDirectory()}>
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={async () => {
+                  const picked = await onPickFolder();
+                  if (picked) setPendingDataDirectory(picked);
+                }}
+              >
                 {t("settingsTab.dataDirectory.browseButton", { defaultValue: "Browse..." })}
               </button>
               <button
                 className="secondary-button"
                 type="button"
-                disabled={dataDirectoryIsDefault}
-                onClick={() => onSettingsDraftChange((current) => ({ ...current, dataDirectory: "" }))}
+                disabled={pendingDataDirectory === null ? dataDirectoryIsDefault : !pendingDataDirectory}
+                onClick={() => setPendingDataDirectory("")}
               >
                 {t("settingsTab.dataDirectory.resetButton", { defaultValue: "Reset to default" })}
               </button>
             </div>
+            {dataDirectoryPending ? (
+              <div className="button-row" data-testid="data-directory-pending">
+                <button
+                  className="primary-button"
+                  type="button"
+                  disabled={notes.dataDirectory?.status === "saving" || Boolean(busyAction)}
+                  onClick={() => saveDataDirectory(pendingDataDirectory ?? "")}
+                >
+                  {t("settingsTab.saveAndRestart", { defaultValue: "Save and restart" })}
+                </button>
+                <button className="secondary-button" type="button" onClick={() => setPendingDataDirectory(null)}>
+                  {t("actions.cancel", { defaultValue: "Cancel" })}
+                </button>
+              </div>
+            ) : null}
+            <SaveNote state={notes.dataDirectory} />
+            {migration?.leftBehind?.length ? (
+              <div className="help-text" data-testid="data-directory-left-behind">
+                <p>
+                  {t("dataDirRestart.leftBehind", {
+                    defaultValue: "Not copied: generated images and videos, film exports and render caches, agent uploads and model files stay in the old folder. Copy these folders yourself if you want them in the new place:",
+                  })}
+                </p>
+                {migration.leftBehind.map((path) => <p className="mono-text" key={path}>{path}</p>)}
+              </div>
+            ) : null}
             <p className="help-text">
               {t("settingsTab.dataDirectory.helpText", {
                 defaultValue:
-                  "Changes take effect after the backend restarts. Chats, settings, documents, workspaces, prompts and film projects (with their clips) are copied to the new place; the old files are left in place. Generated images and videos, film exports and model files are not copied: they stay in the old folder, and the restart prompt lists them.",
+                  "Changes take effect after the backend restarts. Chats, settings, documents, workspaces, prompts and film projects (with their clips) are copied to the new place; the old files are left in place. Generated images and videos, film exports and model files are not copied: they stay in the old folder, which is listed here after the restart.",
               })}
             </p>
           </div>
@@ -138,18 +193,19 @@ export function StorageSection({
                 aria-label={t("settingsTab.deliveryFolders.imagesFolderLabel", { defaultValue: "Images folder" })}
                 value={effectiveImagesOutputs}
               />
-              <button className="secondary-button" type="button" onClick={() => void onPickImageOutputsDirectory()}>
+              <button className="secondary-button" type="button" onClick={() => void pickDeliveryFolder("imageOutputsDirectory")}>
                 {t("settingsTab.deliveryFolders.browseButton", { defaultValue: "Browse..." })}
               </button>
               <button
                 className="secondary-button"
                 type="button"
                 disabled={imagesOutputsIsDefault}
-                onClick={() => onSettingsDraftChange((current) => ({ ...current, imageOutputsDirectory: "" }))}
+                onClick={() => void run("imageOutputsDirectory", () => onSaveSettingsPatch({ imageOutputsDirectory: "" }, { revert: true }))}
               >
                 {t("settingsTab.deliveryFolders.resetButton", { defaultValue: "Reset to default" })}
               </button>
             </div>
+            <SaveNote state={notes.imageOutputsDirectory} testId="images-folder-note" />
             <div className="field-label-row">
               <label className="field-label">
                 {t("settingsTab.deliveryFolders.videosLabel", { defaultValue: "Videos" })}
@@ -168,18 +224,19 @@ export function StorageSection({
                 aria-label={t("settingsTab.deliveryFolders.videosFolderLabel", { defaultValue: "Videos folder" })}
                 value={effectiveVideosOutputs}
               />
-              <button className="secondary-button" type="button" onClick={() => void onPickVideoOutputsDirectory()}>
+              <button className="secondary-button" type="button" onClick={() => void pickDeliveryFolder("videoOutputsDirectory")}>
                 {t("settingsTab.deliveryFolders.browseButton", { defaultValue: "Browse..." })}
               </button>
               <button
                 className="secondary-button"
                 type="button"
                 disabled={videosOutputsIsDefault}
-                onClick={() => onSettingsDraftChange((current) => ({ ...current, videoOutputsDirectory: "" }))}
+                onClick={() => void run("videoOutputsDirectory", () => onSaveSettingsPatch({ videoOutputsDirectory: "" }, { revert: true }))}
               >
                 {t("settingsTab.deliveryFolders.resetButton", { defaultValue: "Reset to default" })}
               </button>
             </div>
+            <SaveNote state={notes.videoOutputsDirectory} testId="videos-folder-note" />
             <p className="help-text">
               {t("settingsTab.deliveryFolders.helpText", {
                 defaultValue:
@@ -201,11 +258,6 @@ export function StorageSection({
           defaultValue:
             "Add the folders ChaosEngineAI should scan for local models, including custom paths and shared model directories.",
         })}
-        actions={
-          <button className="primary-button" type="button" onClick={() => void onSaveSettings()}>
-            {t("settingsTab.modelDirectories.saveButton", { defaultValue: "Save settings" })}
-          </button>
-        }
       >
         <div className="control-stack directory-stack">
           <div className="directory-add-row">
@@ -245,10 +297,18 @@ export function StorageSection({
             >
               {t("settingsTab.modelDirectories.browseButton", { defaultValue: "Browse…" })}
             </button>
-            <button className="secondary-button" type="button" onClick={onAddDirectory}>
+            <button
+              className="secondary-button"
+              type="button"
+              onClick={() => {
+                const saving = onAddDirectory();
+                if (saving) void run("modelDirectories", () => saving);
+              }}
+            >
               {t("settingsTab.modelDirectories.addButton", { defaultValue: "Add" })}
             </button>
           </div>
+          <SaveNote state={notes.modelDirectories} testId="model-directories-note" />
           <div className="list scrollable-list directory-list">
             {settingsDraft.modelDirectories.map((directory) => (
               <div className="list-row directory-row" key={directory.id}>
@@ -273,22 +333,23 @@ export function StorageSection({
                     type="button"
                     onClick={async () => {
                       const picked = await onPickDirectory(directory.path);
-                      if (picked) onUpdateDirectoryPath(directory.id, picked);
+                      if (picked) void run(`dir:${directory.id}`, () => onUpdateDirectoryPath(directory.id, picked));
                     }}
                   >
                     {t("settingsTab.modelDirectories.changeButton", { defaultValue: "Change…" })}
                   </button>
-                  <button className="secondary-button small-button" type="button" onClick={() => onToggleDirectory(directory.id)}>
+                  <button className="secondary-button small-button" type="button" onClick={() => void run(`dir:${directory.id}`, () => onToggleDirectory(directory.id))}>
                     {directory.enabled
                       ? t("settingsTab.modelDirectories.disableButton", { defaultValue: "Disable" })
                       : t("settingsTab.modelDirectories.enableButton", { defaultValue: "Enable" })}
                   </button>
                   {directory.source === "user" ? (
-                    <button className="secondary-button small-button" type="button" onClick={() => onRemoveDirectory(directory.id)}>
+                    <button className="secondary-button small-button" type="button" onClick={() => void run("modelDirectories", () => onRemoveDirectory(directory.id))}>
                       {t("settingsTab.modelDirectories.removeButton", { defaultValue: "Remove" })}
                     </button>
                   ) : null}
                 </div>
+                <SaveNote state={notes[`dir:${directory.id}`]} />
               </div>
             ))}
           </div>

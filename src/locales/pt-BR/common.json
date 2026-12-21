@@ -774,7 +774,7 @@
   },
   "languagePanel": {
     "title": "Idioma e hora",
-    "subtitle": "Escolha o idioma usado em todo o app e como os horários são exibidos. Novas escolhas se aplicam imediatamente e são salvas com suas outras configurações.",
+    "subtitle": null,
     "label": "Idioma",
     "systemDefault": "Padrão do sistema",
     "helpText": null,
@@ -1011,7 +1011,7 @@
       "subtitle": "Onde o ChaosEngineAI guarda conversas, configurações, execuções de benchmark, documentos, workspaces, prompts e projetos de filme. Mude para uma pasta sincronizada na nuvem (Dropbox, iCloud) para fazer backup ou compartilhar entre máquinas. As chaves de API e o token de acesso do agente ficam no seu perfil de usuário.",
       "browseButton": "Navegar...",
       "resetButton": "Restaurar padrão",
-      "helpText": "As mudanças entram em vigor depois que o backend reiniciar. Conversas, configurações, documentos, workspaces, prompts e projetos de filme (com seus clipes) são copiados para o novo local; os arquivos antigos permanecem onde estão. Imagens e vídeos gerados, exportações de filme e arquivos de modelo não são copiados: ficam na pasta antiga, e o aviso de reinicialização lista essas pastas."
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "Pastas de entrega",
@@ -1027,7 +1027,6 @@
     "modelDirectories": {
       "title": "Diretórios de modelos",
       "subtitle": "Adicione as pastas que o ChaosEngineAI deve escanear em busca de modelos locais, incluindo caminhos personalizados e diretórios de modelos compartilhados.",
-      "saveButton": "Salvar configurações",
       "labelPlaceholder": "Rótulo (ex.: Modelos compartilhados)",
       "browseButton": "Navegar…",
       "addButton": "Adicionar",
@@ -1044,7 +1043,6 @@
       "title": "Provedores remotos",
       "subtitle": "Use uma API na nuvem que fala o formato OpenAI quando nenhum modelo local estiver carregado. As chaves ficam guardadas neste computador, no seu perfil de usuário (secrets.json), e não na pasta de dados.",
       "addButton": "+ Adicionar provedor",
-      "saveButton": "Salvar configurações",
       "emptyState": "Nenhum provedor remoto configurado. Adicione um para usar modelos em nuvem como fallback.",
       "labelField": "Rótulo",
       "modelField": "Nome do modelo",
@@ -1057,7 +1055,6 @@
     "huggingFace": {
       "title": "Hugging Face",
       "subtitle": "Necessário para modelos com acesso restrito como Mistral, Llama, Gemma. Obtenha um em huggingface.co/settings/tokens",
-      "saveButton": "Salvar configurações",
       "tokenLabel": "Token do Hugging Face",
       "tokenStoredPlaceholder": "•••• armazenado ••••",
       "tokenPlaceholder": "hf_...",
@@ -1159,7 +1156,12 @@
     "about": {
       "title": null,
       "version": null
-    }
+    },
+    "saveNote": {
+      "saving": null,
+      "saved": null
+    },
+    "saveAndRestart": null
   },
   "modelLaunchModal": {
     "defaultTitle": "Selecionar modelo",
@@ -1418,7 +1420,6 @@
       "done": "Concluído",
       "error": "Falhou"
     },
-    "pathSavedRestart": "Caminho salvo. Reinicie o backend para que os novos downloads vão para o novo drive.",
     "pathSaved": "Caminho salvo.",
     "resetDoneRestart": "Redefinido para o padrão. Reinicie o backend para usar o local padrão.",
     "resetDone": "Redefinido para o padrão.",
@@ -1434,7 +1435,6 @@
     "usingDefault": "usando o padrão",
     "browse": "Navegar...",
     "saving": "Salvando...",
-    "savePath": "Salvar caminho",
     "resetToDefault": "Redefinir para o padrão",
     "restarting": "Reiniciando...",
     "restartBackendNow": "Reiniciar o backend agora",
@@ -1444,8 +1444,7 @@
     "filesProgress": "{copied} / {total} arquivos",
     "restartBackend": "Reiniciar backend",
     "sharedDir": "Pasta de modelos compartilhada",
-    "sharedHint": "Usada por Vincular à pasta compartilhada, que vincula um GGUF a <publisher>/<model>/ aqui sem copiá-lo. Mantenha-a na mesma unidade dos seus modelos.",
-    "saveSharedDir": "Salvar pasta"
+    "sharedHint": "Usada por Vincular à pasta compartilhada, que vincula um GGUF a <publisher>/<model>/ aqui sem copiá-lo. Mantenha-a na mesma unidade dos seus modelos."
   },
   "acceleratorCard": {
     "platform": {

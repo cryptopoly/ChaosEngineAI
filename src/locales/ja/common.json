@@ -774,7 +774,7 @@
   },
   "languagePanel": {
     "title": "言語と時刻",
-    "subtitle": "アプリ全体で使う言語と時刻の表示形式を選びます。新しい選択は即時に適用され、他の設定と一緒に保存されます。",
+    "subtitle": null,
     "label": "言語",
     "systemDefault": "システムのデフォルト",
     "helpText": null,
@@ -1011,7 +1011,7 @@
       "subtitle": "ChaosEngineAI がチャット、設定、ベンチマーク実行、ドキュメント、ワークスペース、プロンプト、フィルムプロジェクトを保存する場所です。クラウド同期フォルダー(Dropbox、iCloud)に変更すると、バックアップや複数のマシンでの共有ができます。API キーとエージェントのアクセストークンはユーザープロファイルに残ります。",
       "browseButton": "参照...",
       "resetButton": "デフォルトにリセット",
-      "helpText": "変更はバックエンドの再起動後に反映されます。チャット、設定、ドキュメント、ワークスペース、プロンプト、フィルムプロジェクト(クリップを含む)は新しい場所にコピーされ、古いファイルはそのまま残ります。生成した画像と動画、フィルムのエクスポート、モデルファイルはコピーされません。古いフォルダーに残り、再起動の案内に一覧が表示されます。"
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "出力フォルダ",
@@ -1027,7 +1027,6 @@
     "modelDirectories": {
       "title": "モデルディレクトリ",
       "subtitle": "ChaosEngineAI がローカルモデルをスキャンするフォルダを追加します。カスタムパスや共有モデルディレクトリを含められます。",
-      "saveButton": "設定を保存",
       "labelPlaceholder": "ラベル(例:共有モデル)",
       "browseButton": "参照…",
       "addButton": "追加",
@@ -1044,7 +1043,6 @@
       "title": "リモートプロバイダー",
       "subtitle": "ローカルモデルが読み込まれていないときに、OpenAI 形式に対応したクラウド API を使用します。キーはデータフォルダーではなく、このコンピューターのユーザープロファイル(secrets.json)に保存されます。",
       "addButton": "+ プロバイダーを追加",
-      "saveButton": "設定を保存",
       "emptyState": "リモートプロバイダーが設定されていません。クラウドモデルをフォールバックとして使うには追加してください。",
       "labelField": "ラベル",
       "modelField": "モデル名",
@@ -1057,7 +1055,6 @@
     "huggingFace": {
       "title": "Hugging Face",
       "subtitle": "Mistral、Llama、Gemma のようなゲート付きモデルに必要です。huggingface.co/settings/tokens で取得できます",
-      "saveButton": "設定を保存",
       "tokenLabel": "Hugging Face トークン",
       "tokenStoredPlaceholder": "•••• 保存済み ••••",
       "tokenPlaceholder": "hf_...",
@@ -1159,7 +1156,12 @@
     "about": {
       "title": null,
       "version": null
-    }
+    },
+    "saveNote": {
+      "saving": null,
+      "saved": null
+    },
+    "saveAndRestart": null
   },
   "modelLaunchModal": {
     "defaultTitle": "モデルを選択",
@@ -1418,7 +1420,6 @@
       "done": "完了",
       "error": "失敗"
     },
-    "pathSavedRestart": "パスを保存しました。新しいダウンロードが新しいドライブに保存されるよう、バックエンドを再起動してください。",
     "pathSaved": "パスを保存しました。",
     "resetDoneRestart": "デフォルトにリセットしました。デフォルトの場所を使うにはバックエンドを再起動してください。",
     "resetDone": "デフォルトにリセットしました。",
@@ -1434,7 +1435,6 @@
     "usingDefault": "デフォルトを使用中",
     "browse": "参照...",
     "saving": "保存中...",
-    "savePath": "パスを保存",
     "resetToDefault": "デフォルトにリセット",
     "restarting": "再起動中...",
     "restartBackendNow": "今すぐバックエンドを再起動",
@@ -1444,8 +1444,7 @@
     "filesProgress": "{copied} / {total} ファイル",
     "restartBackend": "バックエンドを再起動",
     "sharedDir": "共有モデルフォルダー",
-    "sharedHint": "「共有フォルダーにリンク」で使用します。GGUF をコピーせずに、ここの <publisher>/<model>/ にリンクします。モデルと同じドライブに置いてください。",
-    "saveSharedDir": "フォルダーを保存"
+    "sharedHint": "「共有フォルダーにリンク」で使用します。GGUF をコピーせずに、ここの <publisher>/<model>/ にリンクします。モデルと同じドライブに置いてください。"
   },
   "acceleratorCard": {
     "platform": {

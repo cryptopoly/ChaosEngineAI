@@ -1,6 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
 import i18next from "i18next";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   getCachePreview,
   getTauriBackendInfo,
@@ -19,13 +19,16 @@ import {
 } from "../utils";
 import { isKnownNonMacHost } from "../utils/platform";
 import { planStrategyInstall } from "../constants/installRequests";
+import { mergeSavedSettings, revertSettings } from "../features/settings/settingsPatch";
 import type {
   ConversionResult,
   LaunchPreferences,
   ModelDirectorySetting,
   PreviewMetrics,
+  SettingsUpdateResponse,
   StrategyInstallLog,
   TauriBackendInfo,
+  UpdateSettingsPayload,
   WorkspaceData,
 } from "../types";
 import type { DataDirRestartPrompt, SettingsDraft } from "../types/chat";
@@ -243,11 +246,50 @@ export function useSettings(
     setConversionDraft((current) => ({ ...current, [key]: value }));
   }
 
-  function handleAddDirectory() {
+  // The last saved settings, for putting a refused change back (read when a save fails, not when it starts).
+  const savedSettingsRef = useRef(workspace.settings);
+  savedSettingsRef.current = workspace.settings;
+  // Saves run one after another, so a later change never lands before an earlier one.
+  const saveChainRef = useRef<Promise<unknown>>(Promise.resolve());
+
+  /**
+   * Save some settings now (SHELL-5, D0291: Settings save each change at once). Only the fields sent are taken
+   * from the answer, so a field being typed in meanwhile is kept. Throws the refusal for the caller to show beside
+   * the change; ``revert`` puts a refused list or folder change back to its saved value.
+   */
+  function saveSettingsPatch(patch: UpdateSettingsPayload, options: { revert?: boolean } = {}): Promise<SettingsUpdateResponse> {
+    const run = async () => {
+      try {
+        const response = await updateSettings(patch);
+        const saved = settingsDraftFromWorkspace(response.settings);
+        setSettingsDraft((current) => mergeSavedSettings(current, saved, patch));
+        setWorkspace((current) => ({ ...current, settings: response.settings }));
+        // A changed model folder list changes the library.
+        if (patch.modelDirectories !== undefined) await refreshWorkspace(activeChatId || undefined);
+        return response;
+      } catch (err) {
+        if (options.revert) {
+          const saved = settingsDraftFromWorkspace(savedSettingsRef.current);
+          setSettingsDraft((current) => revertSettings(current, saved, patch));
+        }
+        throw err;
+      }
+    };
+    const next = saveChainRef.current.then(run, run);
+    saveChainRef.current = next.catch(() => undefined);
+    return next;
+  }
+
+  function saveModelDirectories(modelDirectories: ModelDirectorySetting[]) {
+    setSettingsDraft((current) => ({ ...current, modelDirectories }));
+    return saveSettingsPatch({ modelDirectories }, { revert: true });
+  }
+
+  function handleAddDirectory(): Promise<SettingsUpdateResponse> | undefined {
     const path = newDirectoryPath.trim();
     if (!path) {
       setError("Enter a directory path before adding it.");
-      return;
+      return undefined;
     }
     // Both separators, so a typed Windows path is labelled by its last folder (as Browse does), not the whole path.
     const fallbackLabel = path.split(/[\\/]/).filter(Boolean).pop() || "Custom directory";
@@ -258,37 +300,29 @@ export function useSettings(
       enabled: true,
       source: "user",
     };
-    setSettingsDraft((current) => ({
-      ...current,
-      modelDirectories: [...current.modelDirectories, nextDirectory],
-    }));
     setNewDirectoryLabel("");
     setNewDirectoryPath("");
+    return saveModelDirectories([...settingsDraft.modelDirectories, nextDirectory]);
   }
 
   function handleToggleDirectory(directoryId: string) {
-    setSettingsDraft((current) => ({
-      ...current,
-      modelDirectories: current.modelDirectories.map((directory) =>
+    return saveModelDirectories(
+      settingsDraft.modelDirectories.map((directory) =>
         directory.id === directoryId ? { ...directory, enabled: !directory.enabled } : directory,
       ),
-    }));
+    );
   }
 
   function handleRemoveDirectory(directoryId: string) {
-    setSettingsDraft((current) => ({
-      ...current,
-      modelDirectories: current.modelDirectories.filter((directory) => directory.id !== directoryId),
-    }));
+    return saveModelDirectories(settingsDraft.modelDirectories.filter((directory) => directory.id !== directoryId));
   }
 
   function handleUpdateDirectoryPath(directoryId: string, nextPath: string) {
-    setSettingsDraft((current) => ({
-      ...current,
-      modelDirectories: current.modelDirectories.map((directory) =>
+    return saveModelDirectories(
+      settingsDraft.modelDirectories.map((directory) =>
         directory.id === directoryId ? { ...directory, path: nextPath } : directory,
       ),
-    }));
+    );
   }
 
   async function pickDirectory(currentPath?: string): Promise<string | null> {
@@ -314,47 +348,19 @@ export function useSettings(
     }
   }
 
-  async function handlePickDataDirectory() {
+  /** The native folder picker; the chosen folder, or ``null`` when cancelled. Settings > Storage saves it. */
+  async function pickFolder(): Promise<string | null> {
     try {
       const { invoke: tauriInvoke } = await import("@tauri-apps/api/core");
-      const picked = await tauriInvoke<string | null>("pick_directory");
-      if (picked) {
-        setSettingsDraft((current) => ({ ...current, dataDirectory: picked }));
-      }
+      return (await tauriInvoke<string | null>("pick_directory")) || null;
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
           : i18next.t("common:settingsTab.directoryPickerFailed", { defaultValue: "Could not open the directory picker." }),
       );
+      return null;
     }
-  }
-
-  async function handlePickOutputDirectory(field: "imageOutputsDirectory" | "videoOutputsDirectory") {
-    // Same Tauri command the data-directory picker uses — gives us a native
-    // folder dialog that returns an absolute path. Falls back gracefully if
-    // the user cancels (`null`) or the dialog raises (no Tauri runtime).
-    try {
-      const { invoke: tauriInvoke } = await import("@tauri-apps/api/core");
-      const picked = await tauriInvoke<string | null>("pick_directory");
-      if (picked) {
-        setSettingsDraft((current) => ({ ...current, [field]: picked }));
-      }
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : i18next.t("common:settingsTab.directoryPickerFailed", { defaultValue: "Could not open the directory picker." }),
-      );
-    }
-  }
-
-  async function handlePickImageOutputsDirectory() {
-    await handlePickOutputDirectory("imageOutputsDirectory");
-  }
-
-  async function handlePickVideoOutputsDirectory() {
-    await handlePickOutputDirectory("videoOutputsDirectory");
   }
 
   async function handleSaveSettings() {
@@ -658,10 +664,9 @@ export function useSettings(
     handleRemoveDirectory,
     handleUpdateDirectoryPath,
     pickDirectory,
-    handlePickDataDirectory,
-    handlePickImageOutputsDirectory,
-    handlePickVideoOutputsDirectory,
+    pickFolder,
     handleSaveSettings,
+    saveSettingsPatch,
     handleStopServer,
     handleRestartServer,
     handleInstallPackage,

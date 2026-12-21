@@ -14,6 +14,7 @@ import { TermsDialog } from "../terms/TermsOfUse";
 import type { TermsSettings } from "../terms/termsLogic";
 import { AboutPanel } from "./AboutPanel";
 import type { SettingsDraft } from "../../types/chat";
+import type { SaveSettingsPatch } from "./settingsPatch";
 import type { SidebarMode } from "../../types";
 import type { SystemStats } from "../../types/system";
 import type { UiScale } from "../../hooks";
@@ -29,15 +30,15 @@ export interface SettingsTabProps {
   onNewDirectoryLabelChange: (label: string) => void;
   newDirectoryPath: string;
   onNewDirectoryPathChange: (path: string) => void;
-  onPickDataDirectory: () => void;
-  onPickImageOutputsDirectory: () => void;
-  onPickVideoOutputsDirectory: () => void;
-  onSaveSettings: () => void;
+  /** The native folder picker (data and delivery folders); ``null`` when cancelled. */
+  onPickFolder: () => Promise<string | null>;
+  /** Save some settings now; throws the refusal (SHELL-5: Settings save each change at once). */
+  onSaveSettingsPatch: SaveSettingsPatch;
   onPickDirectory: (currentPath?: string) => Promise<string | null>;
-  onAddDirectory: () => void;
-  onUpdateDirectoryPath: (directoryId: string, nextPath: string) => void;
-  onToggleDirectory: (directoryId: string) => void;
-  onRemoveDirectory: (directoryId: string) => void;
+  onAddDirectory: () => Promise<unknown> | undefined;
+  onUpdateDirectoryPath: (directoryId: string, nextPath: string) => Promise<unknown>;
+  onToggleDirectory: (directoryId: string) => Promise<unknown>;
+  onRemoveDirectory: (directoryId: string) => Promise<unknown>;
   serverLocalhostUrl: string | undefined;
   serverPort: number;
   loadedModelName: string | undefined;
@@ -98,10 +99,8 @@ export function SettingsTab({
   onNewDirectoryLabelChange,
   newDirectoryPath,
   onNewDirectoryPathChange,
-  onPickDataDirectory,
-  onPickImageOutputsDirectory,
-  onPickVideoOutputsDirectory,
-  onSaveSettings,
+  onPickFolder,
+  onSaveSettingsPatch,
   onPickDirectory,
   onAddDirectory,
   onUpdateDirectoryPath,
@@ -150,6 +149,7 @@ export function SettingsTab({
       <LanguagePanel
         settingsDraft={settingsDraft}
         onSettingsDraftChange={onSettingsDraftChange}
+        onSaveSettingsPatch={onSaveSettingsPatch}
       />
       <AboutPanel appVersion={appVersion} terms={terms} onReadTerms={() => setReadingTerms(true)} />
       {readingTerms ? <TermsDialog mode="read" onClose={() => setReadingTerms(false)} /> : null}
@@ -159,15 +159,12 @@ export function SettingsTab({
   const storagePanels = (
     <StorageSection
       settingsDraft={settingsDraft}
-      onSettingsDraftChange={onSettingsDraftChange}
       newDirectoryLabel={newDirectoryLabel}
       onNewDirectoryLabelChange={onNewDirectoryLabelChange}
       newDirectoryPath={newDirectoryPath}
       onNewDirectoryPathChange={onNewDirectoryPathChange}
-      onPickDataDirectory={onPickDataDirectory}
-      onPickImageOutputsDirectory={onPickImageOutputsDirectory}
-      onPickVideoOutputsDirectory={onPickVideoOutputsDirectory}
-      onSaveSettings={onSaveSettings}
+      onPickFolder={onPickFolder}
+      onSaveSettingsPatch={onSaveSettingsPatch}
       onPickDirectory={onPickDirectory}
       onAddDirectory={onAddDirectory}
       onUpdateDirectoryPath={onUpdateDirectoryPath}
@@ -180,7 +177,7 @@ export function SettingsTab({
   );
 
   const providerPanels = (
-    <ProvidersSection settingsDraft={settingsDraft} onSettingsDraftChange={onSettingsDraftChange} onSaveSettings={onSaveSettings} />
+    <ProvidersSection settingsDraft={settingsDraft} onSettingsDraftChange={onSettingsDraftChange} onSaveSettingsPatch={onSaveSettingsPatch} />
   );
 
   const integrationPanels = (

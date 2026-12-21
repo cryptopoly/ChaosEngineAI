@@ -774,7 +774,7 @@
   },
   "languagePanel": {
     "title": "语言和时间",
-    "subtitle": "选择应用中使用的语言以及时间显示方式。新选择会立即生效，并随其他设置一起保存。",
+    "subtitle": null,
     "label": "语言",
     "systemDefault": "系统默认",
     "helpText": null,
@@ -1011,7 +1011,7 @@
       "subtitle": "ChaosEngineAI 存放聊天、设置、基准测试运行记录、文档、工作区、提示词和影片项目的位置。可改为云同步文件夹(Dropbox、iCloud),以便备份或跨设备共享。API 密钥和智能体访问令牌保留在你的用户配置文件中。",
       "browseButton": "浏览...",
       "resetButton": "重置为默认",
-      "helpText": "更改将在后端重启后生效。聊天、设置、文档、工作区、提示词和影片项目(含其片段)会复制到新位置;旧文件保持原样。生成的图像和视频、影片导出文件以及模型文件不会被复制:它们仍留在旧文件夹中,重启提示会列出这些内容。"
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "交付文件夹",
@@ -1027,7 +1027,6 @@
     "modelDirectories": {
       "title": "模型目录",
       "subtitle": "添加 ChaosEngineAI 应扫描本地模型的文件夹，包括自定义路径和共享模型目录。",
-      "saveButton": "保存设置",
       "labelPlaceholder": "标签（例如 共享模型）",
       "browseButton": "浏览…",
       "addButton": "添加",
@@ -1044,7 +1043,6 @@
       "title": "远程提供商",
       "subtitle": "在没有加载本地模型时,使用兼容 OpenAI 格式的云端 API。密钥存放在这台电脑上你的用户配置文件(secrets.json)中,而不是数据文件夹。",
       "addButton": "+ 添加提供商",
-      "saveButton": "保存设置",
       "emptyState": "尚未配置远程提供商。添加一个以使用云端模型作为回退。",
       "labelField": "标签",
       "modelField": "模型名称",
@@ -1057,7 +1055,6 @@
     "huggingFace": {
       "title": "Hugging Face",
       "subtitle": "Mistral、Llama、Gemma 等受限模型需要。请在 huggingface.co/settings/tokens 获取。",
-      "saveButton": "保存设置",
       "tokenLabel": "Hugging Face token",
       "tokenStoredPlaceholder": "•••• 已存储 ••••",
       "tokenPlaceholder": "hf_...",
@@ -1159,7 +1156,12 @@
     "about": {
       "title": null,
       "version": null
-    }
+    },
+    "saveNote": {
+      "saving": null,
+      "saved": null
+    },
+    "saveAndRestart": null
   },
   "modelLaunchModal": {
     "defaultTitle": "选择模型",
@@ -1418,7 +1420,6 @@
       "done": "完成",
       "error": "失败"
     },
-    "pathSavedRestart": "路径已保存。请重启后端，让新的下载保存到新驱动器。",
     "pathSaved": "路径已保存。",
     "resetDoneRestart": "已重置为默认值。请重启后端以使用默认位置。",
     "resetDone": "已重置为默认值。",
@@ -1434,7 +1435,6 @@
     "usingDefault": "使用默认值",
     "browse": "浏览...",
     "saving": "正在保存...",
-    "savePath": "保存路径",
     "resetToDefault": "重置为默认值",
     "restarting": "正在重启...",
     "restartBackendNow": "立即重启后端",
@@ -1444,8 +1444,7 @@
     "filesProgress": "{copied} / {total} 个文件",
     "restartBackend": "重启后端",
     "sharedDir": "共享模型文件夹",
-    "sharedHint": "供“链接到共享文件夹”使用，它会把 GGUF 链接到此处的 <publisher>/<model>/ 中，而不复制文件。请将其放在与你的模型相同的磁盘上。",
-    "saveSharedDir": "保存文件夹"
+    "sharedHint": "供“链接到共享文件夹”使用，它会把 GGUF 链接到此处的 <publisher>/<model>/ 中，而不复制文件。请将其放在与你的模型相同的磁盘上。"
   },
   "acceleratorCard": {
     "platform": {

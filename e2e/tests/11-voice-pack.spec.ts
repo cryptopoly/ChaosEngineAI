@@ -152,7 +152,7 @@ test("ticking the Mandarin add-on installs it; unticking removes it", async ({ p
   await page.getByRole("checkbox", { name: /Mandarin Chinese quick voices/ }).click();
   await expect.poll(() => installBody).toEqual({ extras: ["chinese"] });
   await expect(page.getByRole("checkbox", { name: /Mandarin Chinese quick voices/ })).toBeChecked();
-  await expect(page.getByText("Installing speech packages (3/5)")).toBeVisible();
+  await expect(page.getByText("Installing speech packages (step 3 of 5) · 40%")).toBeVisible();
 
   await page.unrouteAll({ behavior: "ignoreErrors" });
   await page.route("**/api/voice/extras/remove", (route) => {
@@ -241,5 +241,5 @@ test("the Mandarin card on Voice Studio > Clone a voice starts the same install"
   await expect(cards.getByText("Add Mandarin voices", { exact: true })).toBeVisible();
   await cards.getByRole("button", { name: "Add Mandarin Chinese voices" }).click();
   expect(installBody).toEqual({ extras: ["chinese"] });
-  await expect(cards.getByText("Installing speech packages (3/5)")).toBeVisible();
+  await expect(cards.getByText("Installing speech packages (step 3 of 5) · 40%")).toBeVisible();
 });

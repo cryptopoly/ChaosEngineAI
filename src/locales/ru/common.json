@@ -831,16 +831,6 @@
     "specLabelExact": "Точные черновики",
     "specTitleExact": "Спекулятивное декодирование активно — каждый черновик проверяется целевой моделью, поэтому ответ совпадает с последовательным декодированием"
   },
-  "gpuCard": {
-    "heading": "GPU",
-    "vramLabel": "VRAM",
-    "vramValue": "{used} / {total} ГБ ({percent}%)",
-    "utilLabel": "Загрузка: ",
-    "tempLabel": "Темп.: ",
-    "tempValue": "{value}C",
-    "powerLabel": "Питание: ",
-    "powerValue": "{value}Вт"
-  },
   "performancePreview": {
     "heading": "Предпросмотр производительности",
     "headlineDelta": "{value} ГБ",

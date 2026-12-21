@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
 import { ProgressRow } from "../../components/ProgressRow";
 import { StatCard } from "../../components/StatCard";
-import { GPUCard } from "../../components/GPUCard";
 import { number } from "../../utils/format";
 import { busyEngineLines } from "../../utils/busyEngine";
 import type { ModelsArea } from "../../components/models/modelEntry";
@@ -169,8 +168,6 @@ export function DashboardTab({
           />
         </div>
       </Panel>
-
-      <GPUCard backendOnline={backendOnline} visible={true} />
 
       <Panel
         title={t("hardwareFit.title")}

@@ -831,16 +831,6 @@
     "specLabelExact": "精確草稿",
     "specTitleExact": "推測解碼已啟用 — 每個草稿都會經目標模型驗證，因此回覆與循序解碼的結果一致"
   },
-  "gpuCard": {
-    "heading": "GPU",
-    "vramLabel": "VRAM",
-    "vramValue": "{used} / {total} GB ({percent}%)",
-    "utilLabel": "使用率: ",
-    "tempLabel": "溫度: ",
-    "tempValue": "{value}C",
-    "powerLabel": "功率: ",
-    "powerValue": "{value}W"
-  },
   "performancePreview": {
     "heading": "效能預覽",
     "headlineDelta": "{value} GB",

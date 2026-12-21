@@ -831,16 +831,6 @@
     "specLabelExact": "nung qar",
     "specTitleExact": "jang pIH mIw QaptaH; nung Hoch 'ol yab ngoQ, vaj wa' token mIw jang rap jang"
   },
-  "gpuCard": {
-    "heading": "GPU",
-    "vramLabel": "VRAM",
-    "vramValue": "{used} / {total} GB ({percent}%)",
-    "utilLabel": "lo': ",
-    "tempLabel": "Hat: ",
-    "tempValue": "{value}C",
-    "powerLabel": "HoS: ",
-    "powerValue": "{value}W"
-  },
   "performancePreview": {
     "heading": "Do legh nung",
     "headlineDelta": "{value} GB",

@@ -831,16 +831,6 @@
     "specLabelExact": "精确草稿",
     "specTitleExact": "推测解码已启用 — 每个草稿都会经目标模型验证，因此回复与串行解码的结果一致"
   },
-  "gpuCard": {
-    "heading": "GPU",
-    "vramLabel": "显存",
-    "vramValue": "{used} / {total} GB ({percent}%)",
-    "utilLabel": "利用率：",
-    "tempLabel": "温度：",
-    "tempValue": "{value}°C",
-    "powerLabel": "功耗：",
-    "powerValue": "{value}W"
-  },
   "performancePreview": {
     "heading": "性能预览",
     "headlineDelta": "{value} GB",

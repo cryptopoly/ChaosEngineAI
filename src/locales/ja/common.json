@@ -831,16 +831,6 @@
     "specLabelExact": "厳密ドラフト",
     "specTitleExact": "投機的デコーディング有効 — すべてのドラフトがターゲットモデルで検証されるため、返信は逐次デコーディングと一致します"
   },
-  "gpuCard": {
-    "heading": "GPU",
-    "vramLabel": "VRAM",
-    "vramValue": "{used} / {total} GB ({percent}%)",
-    "utilLabel": "使用率:",
-    "tempLabel": "温度:",
-    "tempValue": "{value}C",
-    "powerLabel": "電力:",
-    "powerValue": "{value}W"
-  },
   "performancePreview": {
     "heading": "パフォーマンスプレビュー",
     "headlineDelta": "{value} GB",

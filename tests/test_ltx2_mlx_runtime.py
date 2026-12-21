@@ -169,6 +169,9 @@ class EngineTests(unittest.TestCase):
     def test_the_child_cannot_download(self) -> None:
         self.assertEqual(ltx2.Ltx2MlxVideoEngine._child_env()["HF_HUB_OFFLINE"], "1")
 
+    def test_the_dit_computes_in_bfloat16(self) -> None:
+        self.assertEqual(ltx2.Ltx2MlxVideoEngine._child_env()["LTX2_COMPUTE_DTYPE"], "bfloat16")
+
 
 if __name__ == "__main__":
     unittest.main()

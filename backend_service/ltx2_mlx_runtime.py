@@ -463,6 +463,9 @@ class Ltx2MlxVideoEngine:
         env = dict(_isolated_child_env())
         # Generation reads local files only; a missing file must fail, not download.
         env["HF_HUB_OFFLINE"] = "1"
+        # D0283: the DiT computes in bfloat16, upstream's own precision. LTX-2.5 q4 at 1280x704x121 made its clip
+        # 20 % faster (358 -> 288 s) at the same peak memory, frames PSNR 40.4 dB / SSIM 0.98 against float32.
+        env.setdefault("LTX2_COMPUTE_DTYPE", "bfloat16")
         shim = _ffmpeg_path_dir()
         if shim:
             env["PATH"] = f"{shim}{os.pathsep}{env.get('PATH', '')}"

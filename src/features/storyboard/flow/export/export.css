@@ -62,7 +62,7 @@
 .export-panel__shapes > .eyebrow ~ .eyebrow {
   margin-top: 10px;
 }
-.export-panel .run-estimate__unknown {
+.export-panel .run-estimate .run-estimate__unknown.badge {
   padding: 0;
   border: 0;
   background: none;

@@ -333,7 +333,10 @@ def film_model(state: Any, kind: str, cast: bool = False) -> dict[str, Any] | No
     from backend_service.helpers.media_input import picture_input
     from backend_service.helpers.model_advice import recommend
 
-    rows = [(f, v) for f, v in _installed_variants(state, kind) if not v.get("territoryGate")]
+    from backend_service.licence_gate import variant_visible
+
+    # A territory-limited row only once its licence statement is confirmed (D0287).
+    rows = [(f, v) for f, v in _installed_variants(state, kind) if variant_visible(v)]
     best = recommend(job, [v for _, v in rows], installed_only=True)["best"]
     if kind == "image" and not cast and (best is None or str(best["id"]) not in ranked_ids("pictures")):
         return default_model(state, kind)

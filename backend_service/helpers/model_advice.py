@@ -5,7 +5,7 @@ chat model unloaded). It depends on the machine only: never on what is open or f
 token, or on whether live Hub data arrived. When nothing ranked fits comfortably, the best-ranked model that is a tight fit is picked and
 marked ``tight``; when the pick fits but a better-ranked model is a tight fit, the pick names it (``better``).
 A ``faster`` pick is added when a lower-ranked model that fits takes a third of the time or
-less, by times known for this kind of computer only. A model limited to some territories is never picked, and a licence that limits or forbids commercial use is
+less, by times known for this kind of computer only. A model limited to some territories is picked only once the user confirmed its licence statement (D0287), and a licence that limits or forbids commercial use is
 named with the pick. Nothing here names a model: the ranks are data.
 
 When no ranked model runs here, a model that can do the job and runs is picked instead, marked ``thin`` with a
@@ -92,11 +92,20 @@ def _pick(row: dict[str, Any], rank: dict[str, Any], job: str, which: str, hardw
     }
 
 
+def _allowed(row: dict[str, Any]) -> bool:
+    """A territory-limited row is picked only once the user confirmed its licence statement (D0287); others always."""
+    if not row.get("territoryGate"):
+        return True
+    from backend_service.licence_gate import variant_visible
+
+    return variant_visible(row)
+
+
 def _usable(rows: dict[str, dict[str, Any]], rank: dict[str, Any], status: str, installed_only: bool) -> dict[str, Any] | None:
     """The pack of this rank to use: an installed one first, else the first listed, among those with ``status``."""
     found = [
         rows[model] for model in rank["models"]
-        if model in rows and _status(rows[model]) == status and not rows[model].get("territoryGate")
+        if model in rows and _status(rows[model]) == status and _allowed(rows[model])
         and (not installed_only or _installed(rows[model]))
     ]
     return next((row for row in found if _installed(row)), found[0] if found else None)
@@ -121,7 +130,7 @@ def _stand_in(job: str, rows: dict[str, dict[str, Any]], installed_only: bool, h
     spec = ADVICE_JOBS[job]
     able = [
         row for row in rows.values()
-        if _can(job, row) and _status(row) in ("fits", "tight") and not row.get("territoryGate")
+        if _can(job, row) and _status(row) in ("fits", "tight") and _allowed(row)
         and (not installed_only or _installed(row))
     ]
     if not able:

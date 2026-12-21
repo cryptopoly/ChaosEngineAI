@@ -26,6 +26,7 @@ _AA_I2V = "Artificial Analysis image-to-video arena, open weights"
 _AA_T2V = "Artificial Analysis text-to-video arena, open weights"
 _AA_MUSIC = "Artificial Analysis music arena, instrumental"
 _CHECKED = "2026-12-14"
+_H3_CHECKED = "2026-12-21"
 
 _SCORECARD = "our tool-call scorecard, November 2026 (hub: research/tool-call-scorecard-2026-11.md)"
 _NO_VOICE_RANK = ("the app's own default; no independent comparison covers the catalogue's speech models "
@@ -44,6 +45,7 @@ _FLUX_3_KLEIN = [
     "leejet/flux-3-image-klein-GGUF-q8",
     "black-forest-labs/flux-3-image-klein",
 ]
+_H3 = ["leejet/MiniMax-H3-GGUF~fl2va-pruned-q4km"]  # territory-limited: picked only once its licence is confirmed
 _LTX_2_5 = ["dgrauet/ltx-2.5-mlx-q4", "Lightricks/LTX-2.5-Diffusers~nf4", "Lightricks/LTX-2.5-Diffusers"]
 _LTX_2_3 = [
     "dgrauet/ltx-2.3-mlx-q4",
@@ -155,6 +157,12 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
         "kind": "video",
         "ranks": [
             {
+                "models": _H3,
+                "reason": "The top-rated open model for clips from a picture in public blind votes, with sound.",
+                "source": f"{_AA_I2V} v2.1: MiniMax H3 (768p) Elo 1132, first",
+                "checked": _H3_CHECKED,
+            },
+            {
                 "models": _LTX_2_5,
                 "reason": "The top-rated open model here for clips from a picture; follows a start and an end picture, with sound.",
                 "source": f"{_AA_I2V}: LTX-2.5 Pro Elo 914, Fast 913",
@@ -171,6 +179,12 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
     "clip-from-words": {
         "kind": "video",
         "ranks": [
+            {
+                "models": _H3,
+                "reason": "The top-rated open model for clips from words in public blind votes, with sound.",
+                "source": f"{_AA_T2V} v2.1: MiniMax H3 (768p) Elo 1161, first among open weights",
+                "checked": _H3_CHECKED,
+            },
             {
                 "models": _LTX_2_5,
                 "reason": "The top-rated open model here for clips from words in public blind votes, with sound.",

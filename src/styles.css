@@ -8511,6 +8511,17 @@ input[type="checkbox"]:disabled {
   outline-offset: 2px;
 }
 
+/* A Gallery card's clip: while the pointer is over it the player's own controls (with their mute) show, so the
+   overlay steps back and only one mute button is in view. It comes back under the pointer or keyboard focus. */
+@media (hover: hover) {
+  .gallery-card .video-output-stage .video-sound-toggle {
+    transition: background 120ms ease, opacity 120ms ease;
+  }
+  .gallery-card .video-output-stage:hover .video-sound-toggle:not(:hover):not(:focus-visible) {
+    opacity: 0;
+  }
+}
+
 .image-output-prompt {
   margin: 0;
   line-height: 1.5;

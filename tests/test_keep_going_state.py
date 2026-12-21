@@ -133,6 +133,9 @@ class FilmStateTests(unittest.TestCase):
         self.assertTrue(wants_voice("with a warm voice-over"))
         self.assertTrue(wants_captions("burn in subtitles"))
         self.assertFalse(wants_voice("music only"))
+        self.assertFalse(wants_voice("Four shots, no people, no dialogue."))  # B0153
+        self.assertFalse(wants_voice("without any narration"))
+        self.assertTrue(wants_voice("No people. Dialogue between two robots"))
 
     def test_no_shots(self):
         f = FilmState(project_id="p", name="n", revision=1, shots=0)

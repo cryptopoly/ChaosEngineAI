@@ -118,6 +118,9 @@ class LaneAndMarkerTests(_EnvBox):
         (self.data / "music-pack.json").write_text(json.dumps(marker))
         (self.data / "music-pack.json").write_text(json.dumps({**marker, "ref": "old"}))
         self.assertFalse(music_env.is_installed())
+        # A pack from a code-identical earlier pin (README-only bump) is still this pack.
+        (self.data / "music-pack.json").write_text(json.dumps({**marker, "ref": "ca1e85fe9430179831e6bc6be790c332190a3866"}))
+        self.assertTrue(music_env.is_installed())
         (self.data / "music-pack.json").write_text("not json")
         self.assertFalse(music_env.is_installed())
 

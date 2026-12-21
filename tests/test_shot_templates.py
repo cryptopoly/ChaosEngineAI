@@ -122,7 +122,10 @@ class LayoutTests(StoreCase):
         self.assertEqual(shot_templates.suggest(p), "none")  # the length alone picks nothing
         for brief, expected in (("A 30 second trailer for a heist film", "trailer"),
                                 ("Two old friends have a conversation on a bench", "dialogue"),
-                                ("A music video for my song", "music-video"), ("A cat chases a leaf", "none")):
+                                ("A music video for my song", "music-video"), ("A cat chases a leaf", "none"),
+                                # B0153: a brief that says "no dialogue" is not a dialogue scene.
+                                ("A red fox crosses a snowy forest. Four shots, no people, no dialogue.", "none"),
+                                ("Not a trailer, just a calm walk in the rain", "none")):
             p = self.op(p, "set_plan", brief=brief)
             self.assertEqual((shot_templates.suggest(p), shot_templates.chosen(p)), (expected, expected))
         p = self.op(p, "set_plan", template="trailer")

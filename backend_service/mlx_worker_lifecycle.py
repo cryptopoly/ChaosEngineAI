@@ -165,7 +165,14 @@ def load_model(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
             from dflash_mlx.engine.target_ops import bind_draft_to_target, resolve_target_ops
             from dflash_mlx.runtime.loading import load_draft_bundle
 
-            from backend_service.dflash_compat import default_draft_quant, prepare_target, self_check
+            from backend_service.dflash_compat import (
+                default_draft_quant,
+                install_draft_config_lift,
+                prepare_target,
+                self_check,
+            )
+
+            install_draft_config_lift()
 
             emit_progress("dflash", 96.0, f"Loading DFLASH draft model: {dflash_draft_model}")
             # Reuse the already loaded MLX target model. Loading a second

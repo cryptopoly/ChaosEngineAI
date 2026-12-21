@@ -86,3 +86,48 @@ class LlamaChatTemplateFixTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+BONSAI_LIKE_TEMPLATE = (
+    "{%- set effort = reasoning_effort|default('medium') %}"
+    "{%- if reasoning_effort not in ('low', 'medium') %}{{- raise_exception('Unexpected reasoning effort') }}{%- endif %}"
+)
+
+
+class LlamaReasoningEffortMappingTests(unittest.TestCase):
+    """B1338: a level the server's chat template refuses moves to the nearest one it accepts."""
+
+    def _engine(self, template):
+        from unittest import mock
+
+        from backend_service.inference.llama_cpp_engine import LlamaCppEngine
+
+        engine = LlamaCppEngine(mock.MagicMock())
+        engine.port = 1234
+        props = {"chat_template": template} if template is not None else {}
+        patcher = mock.patch("backend_service.inference.llama_cpp_engine._http_json", return_value=props)
+        self.http = patcher.start()
+        self.addCleanup(patcher.stop)
+        return engine
+
+    def test_high_maps_to_medium_when_the_template_refuses_it(self):
+        engine = self._engine(BONSAI_LIKE_TEMPLATE)
+        self.assertEqual(engine._supported_effort("high"), "medium")
+        self.assertEqual(engine._supported_effort("low"), "low")
+        self.assertEqual(self.http.call_count, 1)  # read once per server
+
+    def test_unlisted_template_passes_the_level_through(self):
+        engine = self._engine("{{ messages }}")
+        self.assertEqual(engine._supported_effort("high"), "high")
+
+    def test_no_effort_reads_nothing(self):
+        engine = self._engine(BONSAI_LIKE_TEMPLATE)
+        self.assertIsNone(engine._supported_effort(None))
+        self.http.assert_not_called()
+
+    def test_a_new_server_reads_the_template_again(self):
+        engine = self._engine(BONSAI_LIKE_TEMPLATE)
+        engine._supported_effort("high")
+        engine.port = 5678
+        engine._supported_effort("high")
+        self.assertEqual(self.http.call_count, 2)

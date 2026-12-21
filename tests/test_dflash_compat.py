@@ -105,3 +105,34 @@ class SelfCheckTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewDraftConfigTests(unittest.TestCase):
+    """A z-lab drafter in the transformers 5.7 layout loads on dflash-mlx 0.1.10 (seen on the Mac, 2026-12-20)."""
+
+    NEW = {"model_type": "qwen3", "hidden_size": 8, "num_hidden_layers": 1, "intermediate_size": 16,
+           "num_attention_heads": 2, "rms_norm_eps": 1e-6, "vocab_size": 32, "num_key_value_heads": 1,
+           "max_position_embeddings": 64, "head_dim": 4, "tie_word_embeddings": True, "num_target_layers": 4,
+           "rope_parameters": {"rope_theta": 10000000, "rope_type": "default"},
+           "dflash_config": {"block_size": 16, "target_layer_ids": [1, 2]}}
+
+    def test_lift_moves_rope_theta_and_block_size_up(self):
+        from backend_service.dflash_compat import lift_new_draft_config
+
+        lifted = lift_new_draft_config(self.NEW)
+        self.assertEqual((lifted["rope_theta"], lifted["block_size"]), (10000000, 16))
+        self.assertNotIn("rope_theta", self.NEW)  # the caller's dict is untouched
+        old = {"rope_theta": 5.0, "block_size": 8, "rope_parameters": {"rope_theta": 1.0}}
+        self.assertEqual(lift_new_draft_config(old)["rope_theta"], 5.0)
+
+    def test_installed_lift_lets_the_pinned_library_read_it(self):
+        try:
+            from dflash_mlx.model import DFlashDraftModelArgs
+        except ImportError:
+            self.skipTest("dflash-mlx not installed")
+        from backend_service.dflash_compat import install_draft_config_lift
+
+        install_draft_config_lift()
+        install_draft_config_lift()  # twice is fine
+        args = DFlashDraftModelArgs.from_dict(self.NEW)
+        self.assertEqual((args.rope_theta, args.block_size), (10000000, 16))

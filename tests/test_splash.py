@@ -356,3 +356,48 @@ class ReadyPollTests(unittest.TestCase):
                 mock.patch.object(splash_engine, "_HEALTH_POLL_SECONDS", 0):
             with self.assertRaisesRegex(RuntimeError, "HTTP 500"):
                 engine._wait_for_server("Qwen4", None)
+
+
+class ReplyAcceptanceTests(unittest.TestCase):
+    """B1427: Splash's replies carry no draft figures, so the engine reads /status around each reply."""
+
+    def _engine(self, statuses):
+        from unittest import mock
+
+        from backend_service.inference.base import GenerationResult
+        from backend_service.inference.splash_engine import SplashEngine
+        from backend_service.inference.tensorfold_engine import TensorFoldEngine
+
+        engine = SplashEngine(mock.MagicMock())
+        engine.port = 1234
+        replies = iter(statuses)
+        patch_http = mock.patch(
+            "backend_service.inference.splash_engine._http_json", side_effect=lambda *a, **k: next(replies)
+        )
+        result = GenerationResult(
+            text="hi", finishReason="stop", promptTokens=1, completionTokens=8, totalTokens=9, tokS=1.0,
+            responseSeconds=1.0,
+        )
+        patch_super = mock.patch.object(TensorFoldEngine, "generate", return_value=result)
+        patch_http.start()
+        patch_super.start()
+        self.addCleanup(patch_http.stop)
+        self.addCleanup(patch_super.stop)
+        return engine
+
+    @staticmethod
+    def _status(accepted, rounds):
+        return {"metrics": {"accepted_draft_tokens": accepted}, "scheduler": {"decode_batches": rounds}}
+
+    def test_acceptance_is_the_difference_across_the_reply(self):
+        engine = self._engine([self._status(100, 50), self._status(130, 60)])
+        self.assertEqual(engine.generate(prompt="x").dflashAcceptanceRate, 3.0)
+
+    def test_no_status_leaves_it_empty(self):
+        engine = self._engine([{}, {}])
+        self.assertIsNone(engine.generate(prompt="x").dflashAcceptanceRate)
+
+    def test_no_rounds_leaves_it_empty(self):
+        from backend_service.inference.splash_engine import SplashEngine
+
+        self.assertIsNone(SplashEngine._reply_acceptance((5, 10), (5, 10)))

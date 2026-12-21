@@ -35,6 +35,9 @@ MUSIC_DATA_DIR = Path(os.environ.get("CHAOSENGINE_MUSIC_DATA") or Path.home() / 
 ACE_REPO = "https://github.com/ace-step/ACE-Step-1.5"
 ACE_REF = "2e59c9d00d62c86ddb3d3b779203a20663f001f7"
 ENGINE_VERSION = ACE_REF[:7]
+# Earlier pins whose code and lock are identical to ACE_REF (2e59c9d changed the README only): a pack built from
+# one of them stays installed, so a README-only bump does not make everyone reinstall the music pack (B0335).
+_SAME_CODE_REFS = frozenset({ACE_REF, "ca1e85fe9430179831e6bc6be790c332190a3866"})
 # pip checks the archive against this digest (``#sha256=``); recompute it with the commit on a bump (FU-531).
 ACE_ARCHIVE_SHA256 = "db384fc2f01dd2a4b25079198217b8075a86036d7113bc1ea15f8000c1dc778d"
 ACE_ARCHIVE = f"{ACE_REPO}/archive/{ACE_REF}.zip#sha256={ACE_ARCHIVE_SHA256}"
@@ -137,7 +140,7 @@ def is_installed() -> bool:
     return bool(
         marker
         and marker.get("schema") == _SCHEMA
-        and marker.get("ref") == ACE_REF
+        and marker.get("ref") in _SAME_CODE_REFS
         and marker.get("venv") == str(MUSIC_VENV_DIR)
         # A marker from before the CUDA lane has no ``lane``: it was an MLX build.
         and marker.get("lane", "mlx") == lane()
@@ -543,7 +546,7 @@ def _run_install() -> None:
         marker = read_marker()
         # An environment built for another commit (or with no marker at all) still imports, so only skip pip
         # when the marker names this one (as the sounds pack does, FU-646).
-        if venv_python().exists() and marker is not None and marker.get("ref") == ACE_REF:
+        if venv_python().exists() and marker is not None and marker.get("ref") in _SAME_CODE_REFS:
             # Resume a venv already built for this commit: nothing is installed when it imports.
             _set_phase("verifying")
             try:

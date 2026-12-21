@@ -139,15 +139,23 @@ _DIALOGUE = re.compile(r"\bdialogue\b|\bdialog\b|\bconversation\b|\bargu(?:e|es|
                        r"\b(?:talks?|talking|speaks?|speaking) (?:to|with)\b|\bscene between\b", re.I)
 
 
+# "no dialogue", "not a trailer": the word is there, but the brief says it is not that kind of film (B0153).
+_NEGATED = re.compile(r"\b(?:no|without(?: any)?|not?(?: a| an| any)?|zero|never)\s+(?:[\w-]+\s+){0,1}$", re.I)
+
+
+def _asks(words: re.Pattern[str], brief: str) -> bool:
+    return any(not _NEGATED.search(brief[max(0, m.start() - 30):m.start()]) for m in words.finditer(brief))
+
+
 def suggest(project: Any) -> str:
     """The template a film's kind asks for: a music video when it has a song or its brief says so, a trailer or a
     dialogue scene when the brief says so; else "none" (a free shot list). The length alone picks nothing."""
     brief = project.plan.brief or ""
-    if project.song is not None or _MUSIC_VIDEO.search(brief):
+    if project.song is not None or _asks(_MUSIC_VIDEO, brief):
         return "music-video"
-    if _TRAILER.search(brief):
+    if _asks(_TRAILER, brief):
         return "trailer"
-    if _DIALOGUE.search(brief):
+    if _asks(_DIALOGUE, brief):
         return "dialogue"
     return "none"
 

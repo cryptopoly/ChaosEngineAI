@@ -90,6 +90,20 @@ def filter_mlx_only_families(
         if not variants:
             continue
         new_family = dict(family)
-        new_family["variants"] = variants
+        new_family["variants"] = _without_hidden_siblings(variants)
         filtered.append(new_family)
     return filtered
+
+
+def _without_hidden_siblings(variants: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Drop rows this host does not show from the shared-download siblings, which were counted before the filter, so
+    the "shares storage" note and the delete warning name only rows the user can see."""
+    kept = {variant.get("id") for variant in variants}
+    result = []
+    for variant in variants:
+        ids = variant.get("sharedRepoSiblingIds")
+        if ids and any(sibling not in kept for sibling in ids):
+            visible = [sibling for sibling in ids if sibling in kept]
+            variant = {**variant, "sharedRepoSiblingIds": visible, "sharedRepoSiblings": len(visible)}
+        result.append(variant)
+    return result

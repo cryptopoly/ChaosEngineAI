@@ -1828,6 +1828,7 @@ def phase_1(cap: Capability) -> PhaseResult:
     mlx_only = {
         "MLX native cache", "MLX TurboQuant cache", "MLX DFlash on a hybrid model (FU-135)", "fused attention flag",
         "modern samplers (DRY+XTC)", "unusable settings are corrected with a note", "MLX prompt-cache reuse",
+        "MLX tool block with allowed values reaches the model (B0437)",
     }
     for name, fn in [
         ("MLX native cache", _mlx_native),
@@ -1836,6 +1837,8 @@ def phase_1(cap: Capability) -> PhaseResult:
         ("MLX + DDTree speculative", _mlx_ddtree),
         ("MLX DFlash on a hybrid model (FU-135)", _mlx_dflash_hybrid),
         ("MLX + MTPLX speculative", _mtplx),
+        ("MLX tool block with allowed values reaches the model (B0437)",
+         lambda: __import__("e2e_phases.mlx_tool_block", fromlist=["check"]).check(sys.modules[__name__], cap)),
         ("GGUF + Splash DFlash 2 (D0219)", _splash_engine),
         ("vLLM in its own environment, Linux", _vllm_venv_engine),
         ("GGUF with a shared n-gram table", lambda: _hub_search.shared_table_loads(sys.modules[__name__], cap)),

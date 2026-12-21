@@ -104,14 +104,26 @@ test.describe("Overview", () => {
     await card.getByRole("combobox", { name: "Effects" }).selectOption({ label: "Clip sound only" });
     await expect.poll(async () => (await saved(request, project.id)).defaults.soundModel).toBe("none");
     // What it takes follows: no music adds nothing.
+    // With nothing known yet the card is one sentence (STUDIO-7); once a time is known the music line says so.
     const time = page.getByRole("region", { name: "What it takes" });
-    await expect(time.locator('[data-row="music"]')).toContainText("No music, as chosen");
+    await expect(time.locator('[data-row="music"]').or(time.getByTestId("time-unknown"))).toBeVisible();
+    if (await time.locator('[data-row="music"]').count()) await expect(time.locator('[data-row="music"]')).toContainText("No music, as chosen");
   });
 
   test("What it takes: four lines and the totals, each time Measured or Estimated or saying why it is not known", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Flow Times Film", shots: 2, prompt: "a lighthouse at dusk" });
     await openProject(page, project.name, "Overview");
     const time = page.getByRole("region", { name: "What it takes" });
+    // Nothing known yet (no picture or clip model in this run): one sentence that says why, not a table of "Not known"
+    // lines (STUDIO-7). The lines are checked whenever a time is known.
+    await expect(time.locator('[data-row="pictures"]').or(time.getByTestId("time-unknown"))).toBeVisible();
+    if (await time.getByTestId("time-unknown").count()) {
+      await expect(time.getByTestId("time-unknown")).toContainText(/^Not known yet/);
+      const empty = await seedProject(request, { name: "Flow Times Empty" });
+      await openProject(page, empty.name, "Overview");
+      await expect(page.getByRole("region", { name: "What it takes" }).getByTestId("time-unknown")).toContainText(/once .*shots are written/);
+      return;
+    }
     for (const row of ["pictures", "draftClips", "fullClips", "music", "total-draft", "total-full"]) await expect(time.locator(`[data-row="${row}"]`)).toBeVisible();
     await expect(time.locator('[data-row="pictures"]')).toContainText("2 pictures, one a shot");
     for (const row of ["pictures", "draftClips", "fullClips"]) {

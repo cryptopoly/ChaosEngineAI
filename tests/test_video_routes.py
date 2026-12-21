@@ -454,7 +454,15 @@ class VideoRuntimeRouteTests(unittest.TestCase):
         clip.write_bytes(b"not really a video")
         self._save_clip("clip-a", clip)
 
+        import subprocess
+
+        real_run = subprocess.run
+
         def fake_ffmpeg(command, **kwargs):
+            # ``subprocess.run`` is patched for the whole process: a background memory or battery probe
+            # (``sysctl -n kern.memorystatus_level``, ``pmset -g batt``) must not write a file under its last argument.
+            if command[0] != "ffmpeg":
+                return real_run(command, **kwargs)
             # List form, the clip after -i, the poster as the last argument.
             self.assertIsInstance(command, list)
             self.assertEqual(command[command.index("-i") + 1], str(clip.resolve()))
@@ -472,7 +480,7 @@ class VideoRuntimeRouteTests(unittest.TestCase):
         self.assertEqual(first.headers["content-type"], "image/jpeg")
         self.assertEqual(first.content, b"\xff\xd8poster")
         self.assertEqual(second.content, first.content)
-        run.assert_called_once()
+        self.assertEqual([c.args[0][0] for c in run.call_args_list].count("ffmpeg"), 1)
         posters = list((app_module.VIDEO_OUTPUTS_DIR / ".cache" / "posters").glob("*.jpg"))
         self.assertEqual(len(posters), 1)
         # The gallery listing does not take the cache for clips.

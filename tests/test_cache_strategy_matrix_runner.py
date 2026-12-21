@@ -117,6 +117,18 @@ class RunCellFallbackTests(unittest.TestCase):
             result = runner.run_cell(cell, port=1)
         self.assertTrue(result.ok)
 
+    def test_text_at_zero_tok_s_is_a_failure(self):
+        # B0066: a TurboQuant 3-bit cell gave 3,078 chars at 0.0 tok/s and counted as a pass.
+        cell = runner.MatrixCell("tq", runner.SMALL_MLX, "mlx", "turboquant", 3, "none", quick=False)
+        load = {"runtime": {"loadedModel": {"engine": "mlx", "cacheStrategy": "turboquant", "runtimeNote": ""}}}
+        for done in ({"assistant": {"metrics": {"tokS": 0.0}}}, {}):
+            with mock.patch.object(runner, "_api", return_value=load), \
+                    mock.patch.object(runner, "_stream_inference", return_value=("some text", done)):
+                result = runner.run_cell(cell, port=1)
+            self.assertFalse(result.ok)
+            self.assertIn("no decode speed measured", result.error)
+            self.assertEqual(result.output_chars, 9)
+
 
 class SkipReasonTests(unittest.TestCase):
     def test_quick_skips_non_quick_cells(self):

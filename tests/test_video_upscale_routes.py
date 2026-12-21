@@ -159,8 +159,13 @@ class FrameTests(_Routes):
     def test_runs_ffmpeg_in_list_form(self):
         job = self.finished_job()
         seen = {}
+        real_run = subprocess.run
 
         def fake(args, **kw):
+            # ``subprocess.run`` is patched for the whole process: a background memory or battery probe
+            # (``sysctl -n kern.memorystatus_level``, ``pmset -g batt``) must not write a file under its last argument.
+            if "-i" not in args:
+                return real_run(args, **kw)
             seen["args"], seen["shell"] = args, kw.get("shell")
             Path(args[-1]).write_bytes(PNG)
             return mock.Mock(returncode=0, stderr="")

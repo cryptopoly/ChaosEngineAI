@@ -180,6 +180,98 @@ class BatchLookTests(StoreCase):
         self.assertEqual(p.shots[0].status, "done")
 
 
+class LookLaterTests(StoreCase):
+    """B1476: a batch that also makes a still unloads the chat model for it, and the model comes back only after the
+    batch, so the batch's clips are checked then."""
+
+    def run_batch(self, p, look, later, cancel=False):
+        gens = FakeGenerators(self.src)
+        batch = Batch(self.store, p.id, "both", gens.make_still, gens.make_clip, gens.unload, gens.last_frame)
+        batch.look, batch.look_later = look, later
+        batch.start(p.revision)
+        if cancel:
+            batch.cancel_event.set()
+        batch.run()
+        return self.store.load(p.id)
+
+    def test_the_batch_hands_over_its_unchecked_clips_at_its_end(self):
+        p = self.new(shots=2)
+        handed = []
+        first = p.shots[0].id
+        p = self.run_batch(p, lambda shot, project, clip: BAD if shot.id == first else None,
+                           lambda store, pid, pending: handed.append((store, pid, pending)))
+        second = p.shots[1]
+        self.assertEqual(handed, [(self.store, p.id, [(second.id, second.activeTake)])])  # the checked one is not
+
+    def test_no_hand_over_after_a_stop_or_without_a_check(self):
+        handed = []
+        later = lambda *a: handed.append(a)  # noqa: E731
+        self.run_batch(self.new(shots=1), lambda *a: None, later, cancel=True)
+        self.run_batch(self.new(shots=1), None, later)
+        self.run_batch(self.new(shots=1), lambda *a: None, lambda *a: (_ for _ in ()).throw(RuntimeError("boom")))
+        self.assertEqual(handed, [])
+
+    def test_the_clips_are_checked_once_the_model_is_back(self):
+        p = self.run_batch(self.new(shots=2), lambda *a: None, None)
+        a, b = p.shots
+        state, _ = state_with()
+        seen = []
+
+        def check_one(st, project, shot, clip):
+            seen.append((shot.id, clip.is_file()))
+            return BAD if shot.id == a.id else None
+
+        from backend_service.helpers import chat_room
+
+        with mock.patch.object(chat_room, "away", side_effect=[True, True, False]) as away:
+            n = look_check.check_later(state, self.store, p.id, [(a.id, a.activeTake), (b.id, b.activeTake)],
+                                       check_one=check_one, poll_seconds=0)
+        self.assertEqual(away.call_count, 3)  # waited while the model was away
+        self.assertEqual(n, 1)
+        self.assertEqual(seen, [(a.id, True), (b.id, True)])
+        p = self.store.load(p.id)
+        self.assertEqual(p.shots[0].active().look, BAD)
+        self.assertIsNone(p.shots[1].active().look)  # a check that could not run leaves it unchecked
+        again = look_check.check_later(state, self.store, p.id, [(a.id, a.activeTake)], check_one=check_one,
+                                       poll_seconds=0)
+        self.assertEqual((again, len(seen)), (0, 2))  # already checked: not looked at again
+
+    def test_a_model_that_does_not_come_back_or_stays_busy_checks_nothing(self):
+        p = self.run_batch(self.new(shots=1), lambda *a: None, None)
+        shot = p.shots[0]
+        check_one = mock.Mock(return_value=GOOD)
+        from backend_service.helpers import chat_room
+
+        with mock.patch.object(chat_room, "away", return_value=True):
+            self.assertEqual(look_check.check_later(SimpleNamespace(), self.store, p.id, [(shot.id, shot.activeTake)],
+                                                    check_one=check_one, wait_seconds=0.05, poll_seconds=0.01), 0)
+        replying = SimpleNamespace(active_requests=1)
+        self.assertEqual(look_check.check_later(replying, self.store, p.id, [(shot.id, shot.activeTake)],
+                                                check_one=check_one, wait_seconds=0.05, poll_seconds=0.01), 0)
+        check_one.assert_not_called()
+        self.assertIsNone(self.store.load(p.id).shots[0].active().look)
+
+    def test_the_studio_wiring_waits_only_for_a_model_that_comes_back(self):
+        from backend_service.helpers import chat_room
+
+        state = SimpleNamespace()
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=state)))
+        later = look_check.studio_look_later(request)
+        with mock.patch.object(look_check, "check_later") as check_later, \
+                mock.patch.object(chat_room, "away", return_value=False):
+            later(self.store, "p1", [("s", "t")])
+        check_later.assert_not_called()
+        done = __import__("threading").Event()
+        with mock.patch.object(look_check, "check_later", side_effect=lambda *a: done.set()) as check_later, \
+                mock.patch.object(chat_room, "away", return_value=True):
+            later(self.store, "p1", [("s", "t")])
+            self.assertTrue(done.wait(5))
+        self.assertEqual(check_later.call_args.args, (state, self.store, "p1", [("s", "t")]))
+        from backend_service.storyboard import generators
+
+        self.assertIn("look_later", generators.studio_generators(SimpleNamespace(), "b1", Path(".")))
+
+
 def project_with(store_case, looks, locked=False):
     """A project whose one shot has a take per entry of ``looks`` (the last in use), each with a clip."""
     p = store_case.new(shots=1)

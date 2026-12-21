@@ -8,12 +8,18 @@ one good and six spoiled clips: the right verdict 14 times in 14, about 2.5 s ea
 is not there, so the check only advises: a label on the shot, and one remake by the app in the lead's Keep going run
 (``keep_going.look_remake``). It never deletes, never loops and never blocks: no chat model, one that cannot see
 pictures, a model busy with a plan, no ffmpeg, an unreadable clip or reply, or any error leaves the take unchecked.
+
+A batch that also makes a still can unload the chat model for it (``helpers.chat_room``), and the model comes back only
+once the batch has ended, so its clips found no model to look at them. Those clips are checked after the batch, once
+the model is loaded again (``check_later``), on a thread of their own that nothing waits for.
 """
 
 from __future__ import annotations
 
 import base64
 import subprocess
+import threading
+import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -35,6 +41,9 @@ SCHEMA: dict[str, Any] = {
 }
 SYSTEM = ("You check the clips of a film for faults a video model makes. You see frames, in order, from one clip. "
           "Answer only with the JSON asked for.")
+
+LATER_WAIT_SECONDS = 30 * 60.0  # how long the clips of a batch wait for the chat model to come back and be free
+LATER_POLL_SECONDS = 1.0
 
 Look = Callable[[Shot, Project, Path], "ClipLook | None"]
 
@@ -123,3 +132,63 @@ def studio_look(request: Any) -> Look:
         return check(state, project, shot, clip) if state is not None else None
 
     return look
+
+
+def check_later(state: Any, store: Any, project_id: str, pending: list[tuple[str, str]], *,
+                check_one: Callable[[Any, Project, Shot, Path], "ClipLook | None"] = check,
+                wait_seconds: float = LATER_WAIT_SECONDS, poll_seconds: float = LATER_POLL_SECONDS) -> int:
+    """Check the clips of ``pending`` ((shot id, take id) of a batch's takes with no ``look``) once the chat model
+    that stepped aside for a render is back and no reply or plan is being written; how many takes got a record.
+    A take discarded, remade or already checked meanwhile is left alone; a model that does not come back within
+    ``wait_seconds``, or any failure, leaves the clips unchecked (never raises)."""
+    from backend_service.helpers import chat_room
+    from backend_service.storyboard import planner
+
+    deadline = time.monotonic() + wait_seconds
+    try:
+        while chat_room.away(state) or getattr(state, "active_requests", 0) or planner._BUSY.locked():
+            if time.monotonic() >= deadline:
+                return 0
+            time.sleep(poll_seconds)
+    except Exception:  # noqa: BLE001
+        return 0
+    recorded = 0
+    for shot_id, take_id in pending:
+        try:
+            project = store.load(project_id)
+            shot = project.shot(shot_id)
+            take = shot.take(take_id) if shot is not None else None
+            if take is None or not take.clip or take.look is not None:
+                continue
+            clip = take.clip
+            look = check_one(state, project, shot, media.inside(store.folder(project_id), clip))
+            if look is None:
+                continue
+
+            def change(p: Project, _folder: Path, look: ClipLook = look, clip: str = clip) -> None:
+                found = p.shot(shot_id)
+                target = found.take(take_id) if found is not None else None
+                if target is not None and target.clip == clip and target.look is None:
+                    target.look = look
+
+            store.mutate(project_id, None, change, "look check", reversible=False)
+            recorded += 1
+        except Exception:  # noqa: BLE001 - a check that cannot run leaves the clip unchecked
+            continue
+    return recorded
+
+
+def studio_look_later(request: Any) -> Callable[[Any, str, list[tuple[str, str]]], None]:
+    """For a batch that ended with unchecked clips (``Batch.look_later``): when the chat model is away for a render
+    and will be loaded again, check them then. Otherwise (no model, one that is not coming back) they stay unchecked."""
+
+    def later(store: Any, project_id: str, pending: list[tuple[str, str]]) -> None:
+        from backend_service.helpers import chat_room
+
+        state = getattr(getattr(getattr(request, "app", None), "state", None), "chaosengine", None)
+        if state is None or not pending or not chat_room.away(state):
+            return
+        threading.Thread(target=check_later, args=(state, store, project_id, list(pending)),
+                         name="storyboard-look-later", daemon=True).start()
+
+    return later

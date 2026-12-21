@@ -3,8 +3,9 @@
 A project made through the API takes a take carrying a ``look`` record (the saved format the Clips step reads). In
 process, with stand-ins for the chat model and the frames: a model that cannot see pictures checks nothing, one that
 sees labels a spoiled clip with its fault, and one that fails leaves the clip unchecked; a batch with fake generators
-records the verdict on the take and keeps its clip when the check breaks; the lead's run remakes a flagged clip once
-and never a second time.
+records the verdict on the take and keeps its clip when the check breaks, and hands the unchecked clip over to be
+checked once the chat model is back (B1476: a still in the batch unloads the model until the batch ends); the lead's
+run remakes a flagged clip once and never a second time.
 
 Called from phase 7 of ``scripts/e2e_test_suite.py`` as ``check(suite)``; returns ``(status, reason, detail)``.
 """
@@ -64,8 +65,10 @@ def _batch_records(tmp: Path) -> tuple[str, str]:
             raise RuntimeError("the check broke")
         return ClipLook(ok=False, score=2, fault=FAULT, model="stand-in", frames=8)
 
+    handed: list[Any] = []
     batch = Batch(store, p.id, "both", still, clip)
     batch.look = look
+    batch.look_later = lambda _store, _pid, pending: handed.extend(pending)
     batch.start(p.revision)
     batch.run()
     p = store.load(p.id)
@@ -76,6 +79,15 @@ def _batch_records(tmp: Path) -> tuple[str, str]:
         return f"the first take should record the spoiled verdict: {one.look}", ""
     if two.look is not None:
         return f"a broken check should leave the take unchecked: {two.look}", ""
+    if handed != [(p.shots[1].id, two.id)]:
+        return f"the batch should hand over only its unchecked clip: {handed}", ""
+    from backend_service.storyboard import look_check
+
+    later = ClipLook(ok=True, score=9, model="stand-in", frames=8)
+    if look_check.check_later(SimpleNamespace(), store, p.id, handed, check_one=lambda *a: later, poll_seconds=0) != 1:
+        return "the handed-over clip should be checked once the chat model is back", ""
+    if store.load(p.id).shots[1].active().look != later:
+        return "the later check should be recorded on the take", ""
 
     from backend_service.keep_going import look_remake
 

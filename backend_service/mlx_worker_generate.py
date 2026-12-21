@@ -97,6 +97,18 @@ def generate(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
     return state._generate_standard(request)
 
 
+def _prompt_token_count(acq: Any, last_response: Any) -> int:
+    """The whole prompt's token count, not just what this turn prefilled.
+
+    On a prompt-cache reuse hit, or on a hybrid model whose cache was prefilled up to the last
+    prompt token, mlx-lm only sees the uncached suffix (often one token), so its
+    ``prompt_tokens`` undercounts the prompt (B0230).
+    """
+    if acq.commit_tokens is not None:
+        return len(acq.commit_tokens)
+    return int(last_response.prompt_tokens)
+
+
 def generate_standard(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
     from mlx_lm import stream_generate
     from mlx_lm.sample_utils import make_sampler
@@ -233,12 +245,13 @@ def generate_standard(state: WorkerState, request: dict[str, Any]) -> dict[str, 
     if not text:
         text = "Generation completed without decoded text."
 
+    prompt_count = _prompt_token_count(acq, last_response)
     return {
         "text": text,
         "finishReason": last_response.finish_reason or "stop",
-        "promptTokens": int(last_response.prompt_tokens),
+        "promptTokens": prompt_count,
         "completionTokens": int(last_response.generation_tokens),
-        "totalTokens": int(last_response.prompt_tokens + last_response.generation_tokens),
+        "totalTokens": prompt_count + int(last_response.generation_tokens),
         "tokS": round(float(last_response.generation_tps), 1),
         "promptTokS": round(float(last_response.prompt_tps), 1),
         "peakMemoryGb": round(float(last_response.peak_memory), 3),
@@ -538,14 +551,15 @@ def stream_generate(state: WorkerState, request: dict[str, Any]) -> None:
             "Stopped runaway generation: model was repeating itself.",
         )
 
+    prompt_count = _prompt_token_count(acq, last_response)
     _emit({
         "ok": True,
         "done": True,
         "result": {
             "finishReason": last_response.finish_reason or "stop",
-            "promptTokens": int(last_response.prompt_tokens),
+            "promptTokens": prompt_count,
             "completionTokens": int(last_response.generation_tokens),
-            "totalTokens": int(last_response.prompt_tokens + last_response.generation_tokens),
+            "totalTokens": prompt_count + int(last_response.generation_tokens),
             "tokS": round(float(last_response.generation_tps), 1),
             "promptTokS": round(float(last_response.prompt_tps), 1),
             "peakMemoryGb": round(float(last_response.peak_memory), 3),

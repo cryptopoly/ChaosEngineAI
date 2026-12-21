@@ -508,6 +508,56 @@ class DFlashCompatibilityTests(unittest.TestCase):
     def test_generate_keeps_a_reply_without_reasoning_tags(self):
         self.assertEqual(self._generate_with_reply("It is 645,498."), "It is 645,498.")
 
+    def test_usage_counts_the_whole_prompt_when_the_cache_fed_only_a_suffix(self):
+        # B0230: a prompt-cache hit (or a hybrid model's checkpoint) hands mlx-lm only the last
+        # prompt token, so its prompt_tokens said 1 for a long prompt.
+        from backend_service import mlx_worker_prompt_cache as prompt_cache
+
+        worker = WorkerState()
+        worker.model = object()
+        worker.tokenizer = _WorkingTemplateTokenizer()
+        fake_response = SimpleNamespace(
+            text="hi", finish_reason="stop", prompt_tokens=1, generation_tokens=2,
+            generation_tps=11.0, prompt_tps=0.0, peak_memory=1.0,
+        )
+        fake_mlx_lm = SimpleNamespace(stream_generate=lambda *args, **kwargs: [fake_response])
+        fake_sample_utils = SimpleNamespace(make_sampler=lambda **kwargs: object())
+        acquired = prompt_cache.Acquired(None, [7], None, list(range(1, 41)), None, False)
+        emitted: list[dict[str, object]] = []
+        with (
+            patch.object(prompt_cache, "acquire", return_value=acquired),
+            patch("backend_service.mlx_worker_generate._emit", side_effect=emitted.append),
+            patch.dict("sys.modules", {"mlx_lm": fake_mlx_lm, "mlx_lm.sample_utils": fake_sample_utils}),
+        ):
+            result = worker.generate({"prompt": "hello", "maxTokens": 8})
+            worker.stream_generate({"prompt": "hello", "maxTokens": 8})
+        streamed = next(payload for payload in emitted if payload.get("done"))["result"]
+        for usage in (result, streamed):
+            self.assertEqual(usage["promptTokens"], 40)
+            self.assertEqual(usage["completionTokens"], 2)
+            self.assertEqual(usage["totalTokens"], 42)
+
+    def test_usage_keeps_mlx_lm_count_without_a_managed_cache(self):
+        from backend_service import mlx_worker_prompt_cache as prompt_cache
+
+        worker = WorkerState()
+        worker.model = object()
+        worker.tokenizer = _WorkingTemplateTokenizer()
+        fake_response = SimpleNamespace(
+            text="hi", finish_reason="stop", prompt_tokens=12, generation_tokens=2,
+            generation_tps=11.0, prompt_tps=0.0, peak_memory=1.0,
+        )
+        fake_mlx_lm = SimpleNamespace(stream_generate=lambda *args, **kwargs: [fake_response])
+        fake_sample_utils = SimpleNamespace(make_sampler=lambda **kwargs: object())
+        acquired = prompt_cache.Acquired(None, "prompt text", None, None, None, False)
+        with (
+            patch.object(prompt_cache, "acquire", return_value=acquired),
+            patch.dict("sys.modules", {"mlx_lm": fake_mlx_lm, "mlx_lm.sample_utils": fake_sample_utils}),
+        ):
+            result = worker.generate({"prompt": "hello", "maxTokens": 8})
+        self.assertEqual(result["promptTokens"], 12)
+        self.assertEqual(result["totalTokens"], 14)
+
     def test_stream_generate_notes_speculative_fallback_when_dflash_stream_path_fails(self):
         worker = WorkerState()
         worker.model = object()

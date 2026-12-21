@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Disclosure } from "../../components/Disclosure";
-import { KvStrategyChip, kvStrategyLabel } from "../../components/KvStrategyChip";
+import { KvStrategyChip } from "../../components/KvStrategyChip";
+import { cacheLabel } from "../../components/launchSettingsSummary";
 import { SamplerPanel, samplerOverrideCount } from "../../components/SamplerPanel";
 import { TemperatureChip } from "../../components/TemperatureChip";
 import type { SamplerOverrides, SystemStats } from "../../types";
@@ -167,7 +168,11 @@ export function ChatComposerSettings({
             <Disclosure
               id="chat-kv"
               title={t("composer.settings.kvCache", { defaultValue: "KV cache" })}
-              summary={kvStrategyLabel(kvStrategyOverride?.strategy ?? defaultCacheStrategy, kvStrategyOverride?.bits ?? defaultCacheBits)}
+              // CHAT-17: spelled as in Select Model's launch settings ("Native f16").
+              summary={cacheLabel({
+                cacheStrategy: kvStrategyOverride?.strategy ?? defaultCacheStrategy,
+                cacheBits: kvStrategyOverride?.bits ?? defaultCacheBits,
+              }, availableCacheStrategies)}
               changed={kvStrategyOverride != null ? 1 : 0}
               onReset={() => onKvStrategyOverrideChange(null)}
               resetLabel={t("kvChip.revertTooltip", { defaultValue: "Revert to session default" })}

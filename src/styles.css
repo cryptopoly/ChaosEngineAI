@@ -6172,7 +6172,8 @@ input[type="checkbox"]:disabled {
 }
 
 .preset-row__custom {
-  margin: -2px 0 0;
+  flex-basis: 100%;
+  margin: 0;
   font-size: 0.78rem;
 }
 

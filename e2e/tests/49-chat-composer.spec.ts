@@ -84,7 +84,7 @@ test.describe("1400 x 920", () => {
     for (const id of ["chat-temperature", "chat-samplers", "chat-kv"]) {
       await expect(dialog.locator(`#disclosure-${id}`)).not.toHaveAttribute("open", "");
     }
-    await expect(dialog.locator("#disclosure-chat-kv .disclosure__values")).toHaveText("native f16");
+    await expect(dialog.locator("#disclosure-chat-kv .disclosure__values")).toHaveText("Native f16");
 
     // Keyboard: focus is inside, Escape closes and focus goes back to the button.
     expect(await page.evaluate(() => Boolean(document.activeElement?.closest(".chat-settings__popover")))).toBe(true);

@@ -1069,6 +1069,7 @@
       "subtitle": "AI 에이전트(코딩 어시스턴트 또는 다른 MCP 클라이언트)가 여기에서 이미지, 비디오, 음성, 받아쓰기를 만들 수 있게 합니다.",
       "switch": "에이전트가 ChaosEngineAI를 사용하도록 허용",
       "hint": "기본값은 꺼짐입니다. 에이전트는 한 번에 작업 하나만, 이 컴퓨터에서만 실행하며 아래 토큰이 필요합니다. 이미 다운로드한 모델만 사용할 수 있습니다.",
+      "hintOff": null,
       "claudeCode": "Claude Code",
       "stdio": "로컬 프로그램만 실행할 수 있는 클라이언트(stdio)",
       "otherClients": "기타 MCP 클라이언트(JSON)",

@@ -1069,6 +1069,7 @@
       "subtitle": "Laissez un agent IA (un assistant de programmation ou un autre client MCP) créer ici des images, des vidéos, de la voix et des transcriptions.",
       "switch": "Autoriser les agents à utiliser ChaosEngineAI",
       "hint": "Désactivé par défaut. Les agents exécutent une seule tâche à la fois, uniquement sur cet ordinateur, et ont besoin du jeton ci-dessous. Ils ne peuvent utiliser que les modèles que vous avez déjà téléchargés.",
+      "hintOff": null,
       "claudeCode": "Claude Code",
       "stdio": "Clients qui ne savent que lancer des programmes locaux (stdio)",
       "otherClients": "Autres clients MCP (JSON)",

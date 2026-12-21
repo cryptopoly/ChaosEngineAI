@@ -69,6 +69,8 @@ SYSTEM = (
     "shot (short shots look better; a longer film needs more shots).\n"
     "- characters: the names of the characters seen in the shot, exactly as the cast lists them; [] when none. A "
     "character marked (in every shot) belongs in every shot's list unless that shot is meant to be without them.\n"
+    "- A character left out of a shot (not in its characters list, or listed as left out below): do not name them "
+    "anywhere in that shot's stillPrompt or motionPrompt, or the picture shows them without their look.\n"
     "- A character the cast lists: call them by their name in the stillPrompt and say what they do in this shot: "
     "their pose, action and where they face, never just standing facing us (for example \"Mia kneels by the fire, "
     "her back to us\"), and "
@@ -308,6 +310,13 @@ def context(project: Project, brief: str | None = None, film_seconds: float | No
     return "\n".join(lines)
 
 
+def _left_out_names(project: Project, shot: Shot) -> str:
+    """The names of the characters a shot casts out (``castOut``), for the writer: a cast-out character gets no look
+    words even when the shot's text names them, so the writer is told to drop the name (D0285)."""
+    names = [r.name.strip() for r in project.references.characters if r.id in shot.castOut and r.name.strip()]
+    return ", ".join(names)
+
+
 def shots_text(project: Project) -> str:
     if not project.shots:
         return "There are no shots yet."
@@ -316,9 +325,11 @@ def shots_text(project: Project) -> str:
     rows = []
     for number, shot in enumerate(project.shots, 1):
         cast = ", ".join(r.name or "unnamed" for r in shot_cast(project, shot))
+        out = _left_out_names(project, shot)
         rows.append(f"Shot {number}: {shot.title or 'untitled'} ({shot.seconds:g} s){' [locked]' if shot.locked else ''}\n"
                     f"  still: {shot.stillPrompt or '-'}\n  motion: {shot.motionPrompt or '-'}"
-                    + (f"\n  characters: {cast or '-'}" if project.references.characters else ""))
+                    + (f"\n  characters: {cast or '-'}" if project.references.characters else "")
+                    + (f"\n  left out (do not name): {out}" if out else ""))
     total = sum(shot.seconds for shot in project.shots)
     return f"Current shots ({len(project.shots)}, {total:g} s in all):\n" + "\n".join(rows)
 
@@ -614,8 +625,11 @@ def rework(state: Any, project: Project, folder: Path, shot: Shot, message: str,
            history: list[dict[str, str]]) -> dict[str, Any]:
     number = next(i for i, s in enumerate(project.shots, 1) if s.id == shot.id)
     ask_for = message.strip() or REWRITE_ASK
+    out = _left_out_names(project, shot)
+    keep_out = (f"Shot {number} leaves out {out}: do not name them in its prompts unless the person asks for them.\n"
+                if out else "")
     prompt = (f"{context(project)}\n\n{shots_text(project)}\n\nRework shot {number} only. The person asks: "
-              f"{ask_for}\n"
+              f"{ask_for}\n{keep_out}"
               'Answer as {"title": ..., "stillPrompt": ..., "motionPrompt": ..., "seconds": ..., "characters": [names], '
               '"why": "one or two sentences on what you changed and why"}.')
     reply, facts = ask(state, project, folder, prompt, REWORK_SCHEMA, _history(history), max_tokens=4000)

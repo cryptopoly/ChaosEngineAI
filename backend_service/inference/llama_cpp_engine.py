@@ -616,6 +616,54 @@ def _expert_offload_args(
     return args, moved, note
 
 
+def _prompt_cache_args(
+    binary: str, gguf: str | None, context_tokens: int = 0, cache_flags: list[str] | None = None,
+) -> list[str]:
+    """``--cache-ram N`` capped from the system memory free now less what this model takes there (D0274,
+    ``helpers.prompt_cache``); llama-server's own default is 8 GB whatever is free. On a discrete NVIDIA card only
+    the embeddings stay in system RAM; elsewhere the file plus the runtime share and the KV cache at
+    ``context_tokens`` do, as the launch dialog's memory check counts them. Empty when the binary does not list the
+    flag or memory cannot be read."""
+    if not _llama_server_supports(binary, "--cache-ram"):
+        return []
+    try:
+        import psutil
+
+        from backend_service.helpers.memory_gate import available_memory_gb
+
+        memory = psutil.virtual_memory()
+        free_bytes = available_memory_gb(memory.total, memory.available) * 1024 ** 3
+    except Exception:  # noqa: BLE001 - unreadable memory leaves llama.cpp's default
+        return []
+    from backend_service.helpers.gguf_layout import gguf_layout
+    from backend_service.helpers.prompt_cache import prompt_cache_mib
+
+    layout = gguf_layout(gguf) if gguf else None
+    if layout is not None and _discrete_cuda_host():
+        model_bytes = float(layout.host_bytes)
+    else:
+        if layout is not None:
+            model_bytes = layout.total_bytes * 1.1
+        else:
+            try:
+                model_bytes = Path(gguf).stat().st_size * 1.1 if gguf else 0.0
+            except OSError:
+                model_bytes = 0.0
+        if gguf and context_tokens:
+            from backend_service.helpers.chat_memory import LLAMA_CACHE_BITS
+            from backend_service.helpers.model_arch import read_kv_architecture
+
+            flags = cache_flags or []
+            cache_type = flags[flags.index("--cache-type-k") + 1] if "--cache-type-k" in flags[:-1] else "f16"
+            try:
+                arch = read_kv_architecture(gguf)
+            except Exception:  # noqa: BLE001 - an unreadable layout counts the weights alone
+                arch = None
+            if arch is not None:
+                model_bytes += arch.cache_bytes(context_tokens) * LLAMA_CACHE_BITS.get(cache_type, 16.0) / 16.0
+    return ["--cache-ram", str(prompt_cache_mib(free_bytes, model_bytes))]
+
+
 def _gguf_startup_fallback_note(strategy_name: str) -> str:
     return (
         f"GGUF startup failed with {strategy_name} cache, so ChaosEngineAI retried "
@@ -962,6 +1010,7 @@ class LlamaCppEngine(BaseInferenceEngine):
             vision=vision,
         )
         command.extend(offload_args)
+        command.extend(_prompt_cache_args(binary, resolved_gguf, context_tokens, cache_flags))
         # Automatic with Fit in memory on passes no expert flags, but llama.cpp's own --fit then moves experts to
         # system RAM by tensor override when the file is bigger than the card (FU-550), so it needs the same read-in.
         if offload_args or (

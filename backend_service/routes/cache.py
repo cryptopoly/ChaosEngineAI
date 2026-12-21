@@ -380,6 +380,7 @@ def model_memory_check(
         turbo=strategy == "turboquant" and bits > 0,
         moe_cpu_layers=moe_cpu_layers,
         fit_enabled=fit,
+        prompt_cache=host.get("lane") == "llama.cpp",
     )
 
 
@@ -397,6 +398,7 @@ def _memory_verdict(
     moe_cpu_layers: int | None = None,
     reclaimable_gpu_gb: float = 0.0,
     fit_enabled: bool = True,
+    prompt_cache: bool = False,
 ) -> dict[str, Any]:
     """The memory-check answer. ``free_gpu_gb`` is set on a discrete NVIDIA card: llama.cpp puts the model on the
     card, so the card's free memory (plus ``reclaimable_gpu_gb``, what loaded chat models hold there as measured at
@@ -406,10 +408,18 @@ def _memory_verdict(
     ``moe_cpu_layers`` is the expert count the person picked (None: automatic), which the load then applies.
     ``fit_enabled`` is the Fit in memory setting: with it on, llama.cpp's own ``--fit`` still moves experts (or,
     for a dense model, whole layers) to system RAM when a picked count leaves too much on the card, so the message
-    says what that load will do instead of promising the picked count. Figures are given to one decimal: 22.4
+    says what that load will do instead of promising the picked count. ``prompt_cache`` (a llama.cpp load) adds the
+    prompt cache llama-server keeps in system RAM, capped by the same rule the load passes as ``--cache-ram``
+    (``helpers.prompt_cache``, D0274); it is reported as ``promptCacheGb``. Figures are given to one decimal: 22.4
     needed against 22.0 usable read "22 vs 23" with whole numbers, which looked like it fits."""
     from backend_service.helpers.chat_memory import llama_gpu_need
     from backend_service.helpers.moe_offload import auto_cpu_layers, is_moe, split
+    from backend_service.helpers.prompt_cache import prompt_cache_mib
+
+    def prompt_cache_gb(ram_free_gb: float, ram_need_gb: float) -> float:
+        if not prompt_cache:
+            return 0.0
+        return prompt_cache_mib(ram_free_gb * 1024 ** 3, ram_need_gb * 1024 ** 3) / 1024
 
     def verdict_for(need: float, available: float) -> str:
         budget = max(0.0, available - _LOAD_HEADROOM_GB)
@@ -454,9 +464,11 @@ def _memory_verdict(
             # A mixture of experts loads with some experts in system RAM (FU-550): slower, but it fits.
             needed_gb, host_gb, verdict = offload["gpuGb"], offload["ramGb"], "tight"
             result["moeOffload"] = offload
+        prompt_gb = prompt_cache_gb(free_gb + reclaimable_gb, host_gb)
+        host_gb += prompt_gb
         result.update(
             memoryKind="gpu", freeGpuGb=round(free_gpu_gb, 1), reclaimableGpuGb=round(reclaimable_gpu_gb, 1),
-            hostGb=round(host_gb, 1),
+            hostGb=round(host_gb, 1), promptCacheGb=round(prompt_gb, 1),
         )
         if verdict == "may_not_fit":
             usable = _usable_card_text(available_gb, reclaimable_gpu_gb, gpu_budget_gb)
@@ -496,11 +508,14 @@ def _memory_verdict(
     else:
         needed_gb = weights_gb * (1 + _LOAD_OVERHEAD) + cache_gb
         available_gb = free_gb + reclaimable_gb
+        prompt_gb = prompt_cache_gb(available_gb, needed_gb)
+        needed_gb += prompt_gb
+        result["promptCacheGb"] = round(prompt_gb, 1)
         verdict = verdict_for(needed_gb, available_gb)
         if verdict == "may_not_fit":
             result["message"] = (
                 f"This model needs about {needed_gb:.1f} GB (weights plus the cache at "
-                f"{context_tokens:,} tokens), but about {available_gb:.1f} GB can be made free "
+                f"{context_tokens:,} tokens{' and the prompt cache' if prompt_gb else ''}), but about {available_gb:.1f} GB can be made free "
                 "right now. It may load into swap and run very slowly, or fail. Lower the "
                 "context, pick a smaller quantisation, or close other apps."
             )

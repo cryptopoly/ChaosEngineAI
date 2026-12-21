@@ -616,6 +616,20 @@ def _expert_offload_args(
     return args, moved, note
 
 
+def _model_size(gguf: str | None) -> dict[str, int | None]:
+    """``param_count`` (from the GGUF's tensor table) and ``file_bytes`` of a local GGUF, for the cache strategies
+    that depend on the model's size (TurboQuant on a model under 2B, D0286); both None without a readable file."""
+    if not gguf:
+        return {"param_count": None, "file_bytes": None}
+    from backend_service.helpers.gguf_layout import gguf_param_count
+
+    try:
+        file_bytes: int | None = Path(gguf).stat().st_size
+    except OSError:
+        file_bytes = None
+    return {"param_count": gguf_param_count(gguf), "file_bytes": file_bytes}
+
+
 def _prompt_cache_args(
     binary: str, gguf: str | None, context_tokens: int = 0, cache_flags: list[str] | None = None,
 ) -> list[str]:
@@ -930,8 +944,10 @@ class LlamaCppEngine(BaseInferenceEngine):
         if _llama_server_supports(binary, "--fit"):
             command.extend(["--fit", "on" if fit_enabled else "off"])
 
+        target = runtime_target or path
+        resolved_gguf = _resolve_gguf_path(path, target)
         try:
-            cache_flags = strategy.llama_cpp_cache_flags(cache_bits)
+            cache_flags = strategy.llama_cpp_cache_flags_for_model(cache_bits, **_model_size(resolved_gguf))
         except NotImplementedError:
             cache_flags = ["--cache-type-k", "f16", "--cache-type-v", "f16"]
             runtime_note = f"Cache strategy '{strategy.name}' does not support llama.cpp yet; using native f16 cache."
@@ -974,9 +990,15 @@ class LlamaCppEngine(BaseInferenceEngine):
                         break
 
         command.extend(cache_flags)
+        k_type = cache_flags[cache_flags.index("--cache-type-k") + 1] if "--cache-type-k" in cache_flags[:-1] else ""
+        v_type = cache_flags[cache_flags.index("--cache-type-v") + 1] if "--cache-type-v" in cache_flags[:-1] else ""
+        if k_type == "q8_0" and v_type.startswith("turbo"):
+            small_note = (
+                f"This model has under about 2B parameters, so {strategy.name} compresses only the V cache; "
+                "the K cache stays at q8_0 (compressed keys break replies on models this small)."
+            )
+            runtime_note = f"{runtime_note} {small_note}".strip() if runtime_note else small_note
 
-        target = runtime_target or path
-        resolved_gguf = _resolve_gguf_path(path, target)
         if resolved_gguf:
             command.extend(["--model", resolved_gguf])
             table = shared_table_for(resolved_gguf)

@@ -69,6 +69,13 @@ class CacheStrategy(ABC):
         """Return CLI flags for llama-server's ``--cache-type-k``/``-v``."""
         return ["--cache-type-k", "f16", "--cache-type-v", "f16"]
 
+    def llama_cpp_cache_flags_for_model(
+        self, bits: int, *, param_count: int | None = None, file_bytes: int | None = None,
+    ) -> list[str]:
+        """``llama_cpp_cache_flags`` for one model, known by its parameter count or, when that cannot be read, its
+        file size. Strategies that do not depend on the model's size give the same flags."""
+        return self.llama_cpp_cache_flags(bits)
+
     # ------------------------------------------------------------------
     # Preview / estimation helpers
     # ------------------------------------------------------------------

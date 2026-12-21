@@ -93,6 +93,21 @@ def _load_turboquant_mlx_hooks() -> tuple[Any | None, Any | None]:
     return getattr(module, "make_adaptive_cache", None), getattr(module, "apply_patch", None)
 
 
+# Below this many parameters TurboQuant keeps the K cache at q8_0 (D0286).
+SMALL_MODEL_PARAMS = 2_000_000_000
+# The file-size stand-in when the parameter count cannot be read: 2B weights at about 4.8 bits (Q4_K_M).
+SMALL_MODEL_FILE_BYTES = 1_200_000_000
+
+
+def is_small_model(param_count: int | None, file_bytes: int | None) -> bool:
+    """A model under about 2B parameters: by its parameter count, else by its file size, else not."""
+    if param_count:
+        return param_count < SMALL_MODEL_PARAMS
+    if file_bytes:
+        return file_bytes < SMALL_MODEL_FILE_BYTES
+    return False
+
+
 class TurboQuantStrategy(CacheStrategy):
 
     @property
@@ -172,6 +187,20 @@ class TurboQuantStrategy(CacheStrategy):
         """Cache-type flags for the TurboQuant llama.cpp fork."""
         clamped = max(2, min(4, bits))
         return ["--cache-type-k", f"turbo{clamped}", "--cache-type-v", f"turbo{clamped}"]
+
+    def llama_cpp_cache_flags_for_model(
+        self, bits: int, *, param_count: int | None = None, file_bytes: int | None = None,
+    ) -> list[str]:
+        """TurboQuant flags, with the K cache kept at q8_0 on a model under about 2B parameters (D0286).
+
+        Quantising the keys broke Qwen3-0.6B on both turbo builds (turbo3 K gave garbage, turbo4 K rambled; K q8_0
+        with V turbo3 answered at 163 to 184 tok/s), while the values compress fine; a tiny model's cache is small
+        anyway. The parameter count comes from the GGUF's tensor table; when it cannot be read the file size stands
+        in, at the size a 2B model has at about 4.8 bits a weight (Q4_K_M), ``SMALL_MODEL_FILE_BYTES``."""
+        flags = self.llama_cpp_cache_flags(bits)
+        if is_small_model(param_count, file_bytes):
+            flags[flags.index("--cache-type-k") + 1] = "q8_0"
+        return flags
 
     def estimate_cache_bytes(self, num_layers, num_heads, hidden_size, context_tokens, bits, fp16_layers, num_kv_heads=None):
         kv_heads = num_kv_heads if num_kv_heads and num_kv_heads > 0 else num_heads

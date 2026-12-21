@@ -107,6 +107,7 @@ import { useMtplxInstall } from "./hooks/useMtplxInstall";
 import { isGpuBundleActive } from "./features/video/installActions";
 import { useTensorfoldInstall } from "./hooks/useTensorfoldInstall";
 import type { TensorfoldLaunchControls } from "./components/tensorfoldSupport";
+import { pollWhileVisible } from "./utils/pollWhileVisible";
 import { newStickyScroll, stickToBottom, updateStickyScroll, type StickyScroll } from "./utils/stickyScroll";
 
 export default function App() {
@@ -446,7 +447,8 @@ export default function App() {
   useEffect(() => {
     // While the shell starts a dead backend again (B1410), look every second so the window follows it at once.
     const pollInterval = !backendOnline ? (backendRestartComing ? 1000 : 2500) : isModelLoading ? 2000 : 5000;
-    const interval = window.setInterval(() => {
+    // Rests while the window is hidden and looks at once when it shows again (D0277).
+    return pollWhileVisible(() => {
       if ((busy || chatBusySessionId !== null) && !isModelLoading) return;
       void (async () => {
         // The shell knows at once when its sidecar died and whether it is being started again; then the
@@ -458,7 +460,6 @@ export default function App() {
         if (online) void refreshWorkspace(activeChatId || undefined);
       })();
     }, pollInterval);
-    return () => window.clearInterval(interval);
   }, [activeChatId, apiBaseOverride, backendOnline, backendRestartComing, busy, isModelLoading, chatBusySessionId, refreshWorkspace, setBackendOnline, setTauriBackend]);
 
   // ── Cross-domain derived state ─────────────────────────────

@@ -122,11 +122,11 @@ class MusicEstimateRequest(BaseModel):
         return self
 
 
-def _variant_or_400(model_id: str | None) -> dict[str, Any]:
+def _variant_or_400(model_id: str | None, *, sung_lyrics: bool = False) -> dict[str, Any]:
     from backend_service.music_runtime import resolve_variant
 
     try:
-        return resolve_variant(model_id)
+        return resolve_variant(model_id, sung_lyrics=sung_lyrics)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -329,7 +329,7 @@ def generate_music_locked(request: Request, body: MusicGenerateRequest, source: 
     from backend_service.music_client import MusicCancelled
 
     state = request.app.state.chaosengine
-    variant = _variant_or_400(body.modelId)
+    variant = _variant_or_400(body.modelId, sung_lyrics=not body.instrumental and bool(body.lyrics.strip()))
     if music_runtime.is_sound(variant):
         raise HTTPException(status_code=400, detail=f"{variant['name']} makes sound effects. Use the Sounds mode.")
     try:

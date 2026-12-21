@@ -32,6 +32,7 @@ import {
   formFromItem,
   isQueued,
   lengthPillLabel,
+  lyricsModelAdvice,
   musicPackGb,
   shorterSeconds,
   stripFromEstimate,
@@ -81,6 +82,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
   const storyboard = useSendToStoryboard((tab) => onTabChange(tab));
   const issues = validateForm(form);
   const artist = findNamedArtist(form.caption);
+  const lyricsAdvice = lyricsModelAdvice(form, selectedVariant, music.variants);
   const queued = isQueued(progress);
   const modelRuntime = runtimeFor(runtime, selectedVariant);
   const installed = Boolean(modelRuntime?.installed);
@@ -269,6 +271,21 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
         </div>
       ) : null}
 
+      {lyricsAdvice ? (
+        <div className="callout music-studio__lyrics-advice" role="status">
+          <p>
+            {lyricsAdvice === "ready"
+              ? t("musicStudio.lyricsModelAdviceReady", {
+                  defaultValue: "{name} often leaves the lyrics unsung. ACE Music V1 Flash sings them.",
+                  name: selectedVariant?.name,
+                })
+              : t("musicStudio.lyricsModelAdvice", {
+                  defaultValue: "{name} often leaves the lyrics unsung. ACE Music V1 Flash sings them: install it, and its pack, from Music Models.",
+                  name: selectedVariant?.name,
+                })}
+          </p>
+        </div>
+      ) : null}
       {form.mode === "song" ? (
         <label className="music-studio__field">
           <span className="music-studio__label">

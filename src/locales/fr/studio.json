@@ -1671,6 +1671,8 @@
       "summarySteps": "{n} étapes",
       "random": "Aléatoire"
     },
+    "lyricsModelAdvice": null,
+    "lyricsModelAdviceReady": null,
     "artistWarning": "Citer un artiste peut produire une copie de son style. Décrivez plutôt le son.",
     "cancel": "Annuler",
     "cancelling": "Annulation…",

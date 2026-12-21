@@ -178,12 +178,11 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await page.route("**/api/music/catalog", async (route: Route) => {
         const response = await route.fetch();
         const body = await response.json();
-        let first = true;
+        // Every song row carries the pick, so the one the studio selects (ACE Music when ready, D0284) shows it.
         for (const family of body.families) {
           for (const row of family.variants as Row[]) {
             Object.assign(row, { availableLocally: true, weightsSource: "checkpoints", packInstalled: true, ready: true, textEncoderReady: true, licenceAccepted: true, advice: [] });
-            if (row.kind !== "sound" && first) {
-              first = false;
+            if (row.kind !== "sound") {
               row.advice = [pick("song", "best", row, "Full songs with sung vocals at 48 kHz, the newest of the open song models here."), pick("instrumental", "best", row, "Full songs with sung vocals at 48 kHz, the newest of the open song models here.")];
             }
           }

@@ -230,7 +230,6 @@
     },
     "loadModel": "加载模型",
     "restart": "重启",
-    "stop": "停止",
     "test": "测试",
     "apiKey": "API 密钥",
     "apiKeyHint": "每次 /v1 和 /api 调用都需要作为 Authorization: Bearer … 提供。",
@@ -245,7 +244,6 @@
     "activate": "激活",
     "unload": "卸载",
     "stat": {
-      "port": "端口",
       "portRestartPending": "重启后将使用首选端口",
       "active": "活动",
       "none": "无",
@@ -263,8 +261,7 @@
       "port": "端口",
       "lanAccess": "局域网访问",
       "requireApiAuthTooltip": "关闭后,其他程序(网页聊天前端、curl、其他应用)无需 API 密钥即可使用 /api 和 /v1。仅本机使用时请保持开启。",
-      "requireApiToken": "需要 API 密钥",
-      "save": "保存"
+      "requireApiToken": "需要 API 密钥"
     },
     "devLog": "开发日志",
     "noLogLines": "尚无日志行。",
@@ -306,6 +303,19 @@
       "title": "已向你的网络开放",
       "body": "你网络中任何拥有 API 密钥的人都可以使用此服务器:与你的模型聊天、加载和卸载模型,以及在这台电脑上生成文件。只把密钥分享给你信任的人。",
       "noKey": "目前不要求 API 密钥,因此你网络中的任何人无需密钥即可使用此服务器。"
+    },
+    "stopConfirm": {
+      "body": null,
+      "title": null,
+      "confirm": null
+    },
+    "moreActions": null,
+    "stopEngine": null,
+    "network": {
+      "title": null,
+      "inUse": null,
+      "lanHint": null,
+      "save": null
     }
   },
   "serverActivity": {

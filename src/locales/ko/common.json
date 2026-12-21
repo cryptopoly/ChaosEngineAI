@@ -230,7 +230,6 @@
     },
     "loadModel": "모델 로드",
     "restart": "재시작",
-    "stop": "중지",
     "test": "테스트",
     "apiKey": "API 키",
     "apiKeyHint": "모든 /v1 및 /api 호출에 Authorization: Bearer …로 필요합니다.",
@@ -245,7 +244,6 @@
     "activate": "활성화",
     "unload": "언로드",
     "stat": {
-      "port": "포트",
       "portRestartPending": "선호 포트를 사용하려면 다시 시작하세요",
       "active": "활성",
       "none": "없음",
@@ -263,8 +261,7 @@
       "port": "포트",
       "lanAccess": "LAN 접근",
       "requireApiAuthTooltip": "끄면 다른 프로그램(웹 채팅 프런트엔드, curl, 다른 앱)이 API 키 없이 /api와 /v1을 사용할 수 있습니다. 로컬에서만 쓴다면 켜 두세요.",
-      "requireApiToken": "API 키 필요",
-      "save": "저장"
+      "requireApiToken": "API 키 필요"
     },
     "devLog": "개발자 로그",
     "noLogLines": "아직 로그 라인이 없습니다.",
@@ -306,6 +303,19 @@
       "title": "네트워크에 공개됨",
       "body": "API 키가 있는 네트워크의 누구나 이 서버를 쓸 수 있습니다. 모델과 채팅하고, 모델을 불러오고 내리고, 이 컴퓨터에 파일을 만들 수 있습니다. 키는 믿을 수 있는 사람과만 공유하세요.",
       "noKey": "지금은 API 키가 필요하지 않으므로 네트워크의 누구나 키 없이 이 서버를 쓸 수 있습니다."
+    },
+    "stopConfirm": {
+      "body": null,
+      "title": null,
+      "confirm": null
+    },
+    "moreActions": null,
+    "stopEngine": null,
+    "network": {
+      "title": null,
+      "inUse": null,
+      "lanHint": null,
+      "save": null
     }
   },
   "serverActivity": {

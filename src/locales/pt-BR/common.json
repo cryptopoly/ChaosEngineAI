@@ -230,7 +230,6 @@
     },
     "loadModel": "Carregar modelo",
     "restart": "Reiniciar",
-    "stop": "Parar",
     "test": "Testar",
     "apiKey": "Chave da API",
     "apiKeyHint": "Obrigatório como Authorization: Bearer … em todas as chamadas /v1 e /api.",
@@ -245,7 +244,6 @@
     "activate": "Ativar",
     "unload": "Descarregar",
     "stat": {
-      "port": "Porta",
       "portRestartPending": "Reinicie para usar a porta preferida",
       "active": "Ativo",
       "none": "Nenhum",
@@ -263,8 +261,7 @@
       "port": "Porta",
       "lanAccess": "Acesso pela LAN",
       "requireApiAuthTooltip": "Desligue para que outros programas (um front end de chat web, curl, outros apps) usem /api e /v1 sem a chave de API. Deixe ligado para uso apenas local.",
-      "requireApiToken": "Exigir a chave de API",
-      "save": "Salvar"
+      "requireApiToken": "Exigir a chave de API"
     },
     "devLog": "Log de desenvolvimento",
     "noLogLines": "Ainda não há linhas de log.",
@@ -306,6 +303,19 @@
       "title": "Aberto para a sua rede",
       "body": "Qualquer pessoa na sua rede que tenha a chave de API pode usar este servidor: conversar com seus modelos, carregá-los e descarregá-los e criar arquivos neste computador. Compartilhe a chave só com quem você confia.",
       "noKey": "A chave de API não está sendo exigida agora, então qualquer pessoa na sua rede pode usar este servidor sem ela."
+    },
+    "stopConfirm": {
+      "body": null,
+      "title": null,
+      "confirm": null
+    },
+    "moreActions": null,
+    "stopEngine": null,
+    "network": {
+      "title": null,
+      "inUse": null,
+      "lanHint": null,
+      "save": null
     }
   },
   "serverActivity": {

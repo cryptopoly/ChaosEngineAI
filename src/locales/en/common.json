@@ -230,7 +230,6 @@
     },
     "loadModel": "Load Model",
     "restart": "Restart",
-    "stop": "Stop",
     "test": "Test",
     "apiKey": "API key",
     "apiKeyHint": "Required as Authorization: Bearer … on every /v1 and /api call.",
@@ -245,7 +244,6 @@
     "activate": "Activate",
     "unload": "Unload",
     "stat": {
-      "port": "Port",
       "portRestartPending": "Restart to use the preferred port",
       "active": "Active",
       "none": "None",
@@ -263,8 +261,7 @@
       "port": "Port",
       "lanAccess": "LAN access",
       "requireApiAuthTooltip": "Turn off to let other programs (a web chat front end, curl, other apps) use /api and /v1 without the API key. Leave on for local-only use.",
-      "requireApiToken": "Require the API key",
-      "save": "Save"
+      "requireApiToken": "Require the API key"
     },
     "devLog": "Dev Log",
     "noLogLines": "No log lines yet.",
@@ -306,6 +303,19 @@
       "title": "Open to your network",
       "body": "Anyone on your network who has the API key can use this server: chat with your models, load and unload them, and make files on this computer. Share the key only with people you trust.",
       "noKey": "The API key is not required right now, so anyone on your network can use this server without it."
+    },
+    "stopConfirm": {
+      "body": "This stops the engine for the whole app: chat, images, video, music and this API go offline until it is started again.",
+      "title": "Stop the engine?",
+      "confirm": "Stop engine"
+    },
+    "moreActions": "More server actions",
+    "stopEngine": "Stop engine…",
+    "network": {
+      "title": "Network",
+      "inUse": "Serving on port {port}",
+      "lanHint": "Opens this server to other devices on your network: keep the API key on.",
+      "save": "Save network settings"
     }
   },
   "serverActivity": {

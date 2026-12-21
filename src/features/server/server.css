@@ -24,3 +24,40 @@
     flex-wrap: wrap;
   }
 }
+
+/* CHAT-23: port, LAN access and the API key rule in one Network card, with its own Save. */
+.server-network-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.server-network-card__head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.server-network-card__head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.server-network-card__lan {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.server-network-card__lan small {
+  max-width: 260px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+.server-network-card__warn {
+  color: var(--warning);
+}
+.server-main-col .server-network-card .server-settings-row {
+  align-items: center;
+}

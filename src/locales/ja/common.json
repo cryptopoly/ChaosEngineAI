@@ -230,7 +230,6 @@
     },
     "loadModel": "モデルを読み込む",
     "restart": "再起動",
-    "stop": "停止",
     "test": "テスト",
     "apiKey": "API キー",
     "apiKeyHint": "すべての /v1 および /api 呼び出しで Authorization: Bearer … として必須です。",
@@ -245,7 +244,6 @@
     "activate": "有効化",
     "unload": "アンロード",
     "stat": {
-      "port": "ポート",
       "portRestartPending": "再起動すると優先ポートを使用します",
       "active": "アクティブ",
       "none": "なし",
@@ -263,8 +261,7 @@
       "port": "ポート",
       "lanAccess": "LAN アクセス",
       "requireApiAuthTooltip": "オフにすると、他のプログラム(Web チャットのフロントエンド、curl、他のアプリ)が API キーなしで /api と /v1 を使えます。ローカルのみで使うならオンのままにしてください。",
-      "requireApiToken": "API キーを必須にする",
-      "save": "保存"
+      "requireApiToken": "API キーを必須にする"
     },
     "devLog": "開発ログ",
     "noLogLines": "ログ行はまだありません。",
@@ -306,6 +303,19 @@
       "title": "ネットワークに公開中",
       "body": "API キーを持つネットワーク上の誰でもこのサーバーを使えます。モデルとのチャット、モデルの読み込みと解放、このコンピューターでのファイル作成ができます。キーは信頼できる人とだけ共有してください。",
       "noKey": "現在 API キーは必須ではないため、ネットワーク上の誰でもキーなしでこのサーバーを使えます。"
+    },
+    "stopConfirm": {
+      "body": null,
+      "title": null,
+      "confirm": null
+    },
+    "moreActions": null,
+    "stopEngine": null,
+    "network": {
+      "title": null,
+      "inUse": null,
+      "lanHint": null,
+      "save": null
     }
   },
   "serverActivity": {

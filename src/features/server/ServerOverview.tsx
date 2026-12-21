@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { maskSecret } from "../../utils/secretMask";
 import { useTranslation } from "react-i18next";
 import { StatCard } from "../../components/StatCard";
+import { ActionMenu } from "../../components/ActionMenu";
+import { appConfirmAction } from "../../utils/appConfirm";
 import { ModelLoadingProgress } from "../../components/ModelLoadingProgress";
 import { busyEngineLines } from "../../utils/busyEngine";
 import { ConnectPanel } from "./ConnectPanel";
@@ -69,6 +71,20 @@ export function ServerOverview({
   }, [latestOrphanPid]);
 
   const maskedToken = apiToken ? maskSecret(apiToken) : null;
+  // CHAT-3: Stop takes the whole backend down (chat, images, video, the API), so it lives in the More menu and asks.
+  async function confirmStop() {
+    const ok = await appConfirmAction(
+      t("serverTab.stopConfirm.body", {
+        defaultValue: "This stops the engine for the whole app: chat, images, video, music and this API go offline until it is started again.",
+      }),
+      "stop",
+      {
+        title: t("serverTab.stopConfirm.title", { defaultValue: "Stop the engine?" }),
+        confirmLabel: t("serverTab.stopConfirm.confirm", { defaultValue: "Stop engine" }),
+      },
+    );
+    if (ok) void onStopServer();
+  }
   const loadingRef = serverLoading?.modelRef ?? null;
   const connectModel =
     warmModels.find((m) => m.active)?.ref ?? warmModels[0]?.ref ?? "your-model-id";
@@ -111,20 +127,24 @@ export function ServerOverview({
             {t("serverTab.restart", { defaultValue: "Restart" })}
           </button>
           <button
-            className="secondary-button danger-button"
-            type="button"
-            onClick={() => void onStopServer()}
-            disabled={busy || !backendOnline}
-          >
-            {t("serverTab.stop", { defaultValue: "Stop" })}
-          </button>
-          <button
             className="secondary-button"
             type="button"
             onClick={() => { onTestModelIdChange(null); onShowRemoteTestChange(true); }}
           >
             {t("serverTab.test", { defaultValue: "Test" })}
           </button>
+          <ActionMenu
+            label={t("serverTab.moreActions", { defaultValue: "More server actions" })}
+            items={[
+              {
+                id: "stop",
+                label: t("serverTab.stopEngine", { defaultValue: "Stop engine…" }),
+                danger: true,
+                disabled: busy || !backendOnline,
+                onSelect: () => void confirmStop(),
+              },
+            ]}
+          />
         </div>
       </div>
 
@@ -290,14 +310,6 @@ export function ServerOverview({
 
       <div className="stat-grid server-stat-grid">
         <StatCard
-          label={t("serverTab.stat.port", { defaultValue: "Port" })}
-          value={String(serverPort)}
-          // No "Active" under the port: the next tile is called Active, and the two read as one "Port 8961 / Active".
-          hint={preferredPortUnavailable
-            ? t("serverTab.stat.portRestartPending", { defaultValue: "Restart to use the preferred port" })
-            : ""}
-        />
-        <StatCard
           label={t("serverTab.stat.active", { defaultValue: "Active" })}
           value={warmModels.find((m) => m.active)?.name ?? t("serverTab.stat.none", { defaultValue: "None" })}
           hint={engineLabel}
@@ -327,7 +339,16 @@ export function ServerOverview({
         />
       </div>
 
-      <div className="server-compact-settings">
+      <section className="server-network-card" aria-labelledby="server-network-title">
+        <div className="server-network-card__head">
+          <h3 id="server-network-title">{t("serverTab.network.title", { defaultValue: "Network" })}</h3>
+          <small className="muted-text">
+            {t("serverTab.network.inUse", { port: serverPort, defaultValue: "Serving on port {port}" })}
+            {preferredPortUnavailable
+              ? ` · ${t("serverTab.stat.portRestartPending", { defaultValue: "Restart to use the preferred port" })}`
+              : ""}
+          </small>
+        </div>
         <div className="server-settings-row">
           <label>
             {t("serverTab.settings.port", { defaultValue: "Port" })}
@@ -341,15 +362,20 @@ export function ServerOverview({
               onChange={(event) => onSettingsDraftChange((c) => ({ ...c, preferredServerPort: Number(event.target.value) }))}
             />
           </label>
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={settingsDraft.allowRemoteConnections}
-              disabled={busy}
-              onChange={(event) => onSettingsDraftChange((c) => ({ ...c, allowRemoteConnections: event.target.checked }))}
-            />
-            {t("serverTab.settings.lanAccess", { defaultValue: "LAN access" })}
-          </label>
+          <div className="server-network-card__lan">
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={settingsDraft.allowRemoteConnections}
+                disabled={busy}
+                onChange={(event) => onSettingsDraftChange((c) => ({ ...c, allowRemoteConnections: event.target.checked }))}
+              />
+              {t("serverTab.settings.lanAccess", { defaultValue: "LAN access" })}
+            </label>
+            <small className={settingsDraft.allowRemoteConnections ? "server-network-card__warn" : "muted-text"}>
+              {t("serverTab.network.lanHint", { defaultValue: "Opens this server to other devices on your network: keep the API key on." })}
+            </small>
+          </div>
           <label
             className="check-row"
             title={t("serverTab.settings.requireApiAuthTooltip", { defaultValue: "Turn off to let other programs (a web chat front end, curl, other apps) use /api and /v1 without the API key. Leave on for local-only use." })}
@@ -368,10 +394,10 @@ export function ServerOverview({
             onClick={() => void onSaveSettings()}
             disabled={busy || !backendOnline}
           >
-            {t("serverTab.settings.save", { defaultValue: "Save" })}
+            {t("serverTab.network.save", { defaultValue: "Save network settings" })}
           </button>
         </div>
-      </div>
+      </section>
       <RecentActivity events={recentEvents} onOpenActivity={onOpenActivity} />
     </div>
   );

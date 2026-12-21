@@ -230,7 +230,6 @@
     },
     "loadModel": "yab yIchu'",
     "restart": "yItaghqa'",
-    "stop": "yImev",
     "test": "yIwaH",
     "apiKey": "API key",
     "apiKeyHint": "/v1 /api je tlhob Hoch Authorization: Bearer … poQlu'.",
@@ -245,7 +244,6 @@
     "activate": "yIchu'",
     "unload": "yIchu'Ha'",
     "stat": {
-      "port": "port",
       "portRestartPending": null,
       "active": "QaptaH",
       "none": "pagh",
@@ -263,8 +261,7 @@
       "port": "port",
       "lanAccess": "LAN 'el",
       "requireApiAuthTooltip": null,
-      "requireApiToken": null,
-      "save": "yIpol"
+      "requireApiToken": null
     },
     "devLog": "chenmoHwI' QonoS",
     "noLogLines": "wej QonoS tlhegh tu'lu'.",
@@ -306,6 +303,19 @@
       "title": null,
       "body": null,
       "noKey": null
+    },
+    "stopConfirm": {
+      "body": null,
+      "title": null,
+      "confirm": null
+    },
+    "moreActions": null,
+    "stopEngine": null,
+    "network": {
+      "title": null,
+      "inUse": null,
+      "lanHint": null,
+      "save": null
     }
   },
   "serverActivity": {

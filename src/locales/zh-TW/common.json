@@ -230,7 +230,6 @@
     },
     "loadModel": "載入模型",
     "restart": "重新啟動",
-    "stop": "停止",
     "test": "測試",
     "apiKey": "API 金鑰",
     "apiKeyHint": "每個 /v1 與 /api 呼叫都必須在 Authorization: Bearer … 中提供。",
@@ -245,7 +244,6 @@
     "activate": "啟用",
     "unload": "卸載",
     "stat": {
-      "port": "連接埠",
       "portRestartPending": "重新啟動後即可使用偏好的連接埠",
       "active": "使用中",
       "none": "無",
@@ -263,8 +261,7 @@
       "port": "連接埠",
       "lanAccess": "區域網路存取",
       "requireApiAuthTooltip": "關閉後,其他程式(網頁聊天前端、curl、其他應用程式)無需 API 金鑰即可使用 /api 和 /v1。僅本機使用時請保持開啟。",
-      "requireApiToken": "需要 API 金鑰",
-      "save": "儲存"
+      "requireApiToken": "需要 API 金鑰"
     },
     "devLog": "開發記錄",
     "noLogLines": "尚無記錄行。",
@@ -306,6 +303,19 @@
       "title": "已向你的網路開放",
       "body": "你網路中任何擁有 API 金鑰的人都可以使用此伺服器:與你的模型聊天、載入和卸載模型,以及在這台電腦上產生檔案。只把金鑰分享給你信任的人。",
       "noKey": "目前不要求 API 金鑰,因此你網路中的任何人無需金鑰即可使用此伺服器。"
+    },
+    "stopConfirm": {
+      "body": null,
+      "title": null,
+      "confirm": null
+    },
+    "moreActions": null,
+    "stopEngine": null,
+    "network": {
+      "title": null,
+      "inUse": null,
+      "lanHint": null,
+      "save": null
     }
   },
   "serverActivity": {

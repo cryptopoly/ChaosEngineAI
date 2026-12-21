@@ -74,10 +74,14 @@ class RankDataTests(unittest.TestCase):
                 self.assertNotIn("most computers", rank["reason"])
                 self.assertTrue(rank["source"] and rank["checked"], job)
 
-    def test_a_model_limited_to_some_territories_is_never_ranked(self):
+    def test_the_only_territory_limited_rank_is_minimax_h3_for_clips(self):
+        # D0287: H3 leads the open-weights video boards; it is picked only once its licence statement is confirmed.
         for job, spec in ADVICE_JOBS.items():
             for model in ranked_ids(job):
-                self.assertFalse(CATALOGUE[spec["kind"]][model].get("territoryGate"), model)
+                if CATALOGUE[spec["kind"]][model].get("territoryGate"):
+                    self.assertIn(job, ("clip-from-picture", "clip-from-words"), model)
+                    self.assertTrue(model.startswith("leejet/MiniMax-H3-GGUF"), model)
+        self.assertTrue(ranked_ids("clip-from-picture")[0].startswith("leejet/MiniMax-H3-GGUF"))
 
     def test_the_jobs_about_pictures_rank_only_models_that_take_them(self):
         for model in ranked_ids("pictures-look"):
@@ -228,8 +232,12 @@ class RecommendTests(unittest.TestCase):
         self.assertEqual(self.pick([row(QWEN, commercial="limited")])["best"]["licence"]["commercial"], "limited")
         self.assertIsNone(self.pick([row(QWEN)])["best"]["licence"])
 
-    def test_a_territory_limited_row_is_never_picked(self):
-        self.assertEqual(self.pick([row(QWEN, territoryGate={"id": "x"}), row(KLEIN)])["best"]["id"], KLEIN)
+    def test_a_territory_limited_row_is_picked_only_once_confirmed(self):
+        rows = [row(QWEN, territoryGate="x"), row(KLEIN)]
+        with mock.patch("backend_service.licence_gate.is_confirmed", return_value=False):
+            self.assertEqual(self.pick(rows)["best"]["id"], KLEIN)
+        with mock.patch("backend_service.licence_gate.is_confirmed", return_value=True):
+            self.assertEqual(self.pick(rows)["best"]["id"], QWEN)
 
     def test_installed_only(self):
         rows = [row(QWEN), row(KLEIN, installed=True)]

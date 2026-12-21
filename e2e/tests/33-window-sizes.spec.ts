@@ -148,7 +148,7 @@ test.describe("1100 x 760, the smallest window", () => {
     await openApp(page);
     await openSettings(page);
     await settingsSection(page, "Storage");
-    const row = page.locator(".panel", { hasText: "Data Directory" }).locator(".directory-add-row").first();
+    const row = page.locator(".panel", { hasText: "Data directory" }).locator(".directory-add-row").first();
     const path = (await row.locator("input").boundingBox())!;
     const browse = (await row.getByRole("button", { name: "Browse..." }).boundingBox())!;
     expect(path.width).toBeGreaterThan(browse.width * 1.5);

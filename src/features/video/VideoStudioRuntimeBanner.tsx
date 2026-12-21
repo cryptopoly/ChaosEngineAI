@@ -375,7 +375,7 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
               <code>{gpuBundleJob.targetDir ?? t("videoStudioRuntimeBanner.extrasFallback", { defaultValue: "extras" })}</code>.{" "}
               {t("videoStudioRuntimeBanner.gpuRuntimeInstalledOutro", {
                 defaultValue:
-                  "The running backend still has its old import cache — click Restart Backend to activate the new runtime, then video generation will use it.",
+                  "The running backend still has its old import cache — click Restart backend to activate the new runtime, then video generation will use it.",
               })}
             </p>
             <div className="button-row">
@@ -387,7 +387,7 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
               >
                 {busyAction === "Restarting server..."
                   ? t("videoStudioRuntimeBanner.restartingButton", { defaultValue: "Restarting..." })
-                  : t("videoStudioRuntimeBanner.restartBackendToActivate", { defaultValue: "Restart Backend to activate" })}
+                  : t("videoStudioRuntimeBanner.restartBackendToActivate", { defaultValue: "Restart backend to activate" })}
               </button>
             </div>
           </div>

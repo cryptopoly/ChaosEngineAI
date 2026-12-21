@@ -147,7 +147,7 @@ export function ServerTab(props: ServerTabProps) {
         <div className="modal-overlay" {...backdropDismiss(() => onShowRemoteTestChange(false))}>
           <div ref={testModalRef} className="modal-content" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>{t("serverTab.testModal.title", { defaultValue: "API Test Commands" })}</h3>
+              <h3>{t("serverTab.testModal.title", { defaultValue: "API test commands" })}</h3>
               <p>
                 {t("serverTab.testModal.subtitle", { defaultValue: "Copy these commands to test the server from a terminal." })}
                 {testModelId ? ` ${t("serverTab.testModal.preFilledFor", { id: testModelId, defaultValue: "Pre-filled for {id}." })}` : ""}

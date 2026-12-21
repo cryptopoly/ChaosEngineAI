@@ -95,7 +95,7 @@
   },
   "presets": {
     "quality": {
-      "label": "Max Quality",
+      "label": "Max quality",
       "hint": "Long context, f16 cache"
     },
     "balanced": {
@@ -103,11 +103,11 @@
       "hint": "General chat, q8_0 cache"
     },
     "speed": {
-      "label": "Max Speed",
+      "label": "Max speed",
       "hint": "32K, speculative, no vision"
     },
     "memory": {
-      "label": "Min Memory",
+      "label": "Min memory",
       "hint": "Small q4_0 cache"
     },
     "custom": "Custom settings: no preset matches them."

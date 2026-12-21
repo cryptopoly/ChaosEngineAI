@@ -120,7 +120,7 @@ export function DiagnosticsRecoveryActions({
       } else if (result.deleted) {
         setReextractMessage(
           t("panel.reextract.deleted", {
-            defaultValue: "Runtime cache deleted at {path}. Click Restart Backend to re-extract.",
+            defaultValue: "Runtime cache deleted at {path}. Click Restart backend to re-extract.",
             path: result.path ?? "",
           }),
         );
@@ -157,7 +157,7 @@ export function DiagnosticsRecoveryActions({
           >
             {busyAction === "Restarting server..."
               ? t("panel.restarting", { defaultValue: "Restarting..." })
-              : t("panel.restart", { defaultValue: "Restart Backend" })}
+              : t("panel.restart", { defaultValue: "Restart backend" })}
           </button>
           <button
             className="secondary-button"

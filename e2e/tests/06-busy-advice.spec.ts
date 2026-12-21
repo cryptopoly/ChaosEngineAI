@@ -61,7 +61,7 @@ async function openLoadDialog(page: Page) {
   await goTo(page, "Chat", "Models");
   const asked = page.waitForResponse(/\/api\/busy-advice/);
   await page.getByRole("button", { name: "Chat in a new thread" }).click();
-  await expect(page.getByRole("button", { name: "Start Chat" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start chat" })).toBeVisible();
   await asked; // so the "no notice" checks below do not pass before the answer arrives
   await page.waitForTimeout(250);
 }
@@ -71,7 +71,7 @@ test("Chat load dialog, advice ok: no notice and the load is open", async ({ pag
   await mockAdvice(page, "ok");
   await openLoadDialog(page);
   await expect(page.locator(".modal-busy-advice")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Start Chat" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Start chat" })).toBeEnabled();
 });
 
 test("Chat load dialog, advice slower: a notice, no confirmation needed", async ({ page }) => {
@@ -82,7 +82,7 @@ test("Chat load dialog, advice slower: a notice, no confirmation needed", async 
   await expect(notice.getByRole("status")).toContainText("Machine is busy");
   await expect(notice).toContainText(MESSAGES.slower);
   await expect(notice.getByText("Load anyway")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Start Chat" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Start chat" })).toBeEnabled();
 });
 
 test("Chat load dialog, advice risky: Load anyway gates Start Chat", async ({ page }) => {
@@ -92,7 +92,7 @@ test("Chat load dialog, advice risky: Load anyway gates Start Chat", async ({ pa
   const notice = page.locator(".modal-busy-advice");
   await expect(notice.getByRole("alert")).toContainText("Not enough free memory");
   await expect(notice).toContainText(MESSAGES.risky);
-  const start = page.getByRole("button", { name: "Start Chat" });
+  const start = page.getByRole("button", { name: "Start chat" });
   const confirm = notice.getByRole("checkbox", { name: "Load anyway" });
   await expect(start).toBeDisabled();
   await confirm.check();

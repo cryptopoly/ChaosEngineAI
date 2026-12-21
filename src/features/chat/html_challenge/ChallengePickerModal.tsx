@@ -91,7 +91,7 @@ export function ChallengePickerModal({
       open={target != null}
       title={target
         ? t("htmlChallenge.picker.titleForSlot", { defaultValue: "Select {slot}", slot: compareSlotLabels(t)[target] })
-        : t("htmlChallenge.picker.title", { defaultValue: "Select Model" })}
+        : t("htmlChallenge.picker.title", { defaultValue: "Select model" })}
       confirmLabel={target
         ? t("htmlChallenge.picker.confirmForSlot", { defaultValue: "Use for {slot}", slot: compareSlotLabels(t)[target] })
         : t("htmlChallenge.picker.confirm", { defaultValue: "Use model" })}

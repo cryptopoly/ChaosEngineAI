@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
  * starter.
  *
  * Two states:
- *   - No chat models in the library → "Browse Models" CTA
+ *   - No chat models in the library → "Browse models" CTA
  *   - Models present but none loaded → "Load a model from Models →" hint
  *
  * Both states are non-blocking — the composer is still usable above,
@@ -59,7 +59,7 @@ export function ChatEmptyStateBanner({
             className="primary-button"
             onClick={onBrowseDiscover}
           >
-            {t("emptyBanner.browseDiscover", { defaultValue: "Browse Models" })}
+            {t("emptyBanner.browseDiscover", { defaultValue: "Browse models" })}
           </button>
         </div>
       </div>

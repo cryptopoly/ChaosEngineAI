@@ -56,7 +56,7 @@ export function BenchmarkRunHeader({
             {evalModesOffered ? (
               <>
                 <option value="perplexity">{t("benchmarkTab.modePerplexity", { defaultValue: "Perplexity (quality)" })}</option>
-                <option value="task_accuracy">{t("benchmarkTab.modeTaskAccuracy", { defaultValue: "Task Accuracy (MMLU / HellaSwag)" })}</option>
+                <option value="task_accuracy">{t("benchmarkTab.modeTaskAccuracy", { defaultValue: "Task accuracy (MMLU / HellaSwag)" })}</option>
               </>
             ) : null}
           </select>
@@ -162,7 +162,7 @@ export function BenchmarkModeFields({ benchmarkDraft, benchmarkPromptId, onBench
       ) : null}
       {benchmarkDraft.mode === "task_accuracy" ? (
         <div className="callout quiet benchmark-prompt-preview">
-          <span className="eyebrow">{t("benchmarkTab.taskAccuracy", { defaultValue: "Task Accuracy" })}</span>
+          <span className="eyebrow">{t("benchmarkTab.taskAccuracy", { defaultValue: "Task accuracy" })}</span>
           <p>{t("benchmarkTab.taskAccuracyDescription", { defaultValue: "Runs multiple-choice questions and scores the model's answers. Higher accuracy is better." })}</p>
           <p className="muted-text">{t("benchmarkTab.scoring.note", { defaultValue: "The answer is the choice letter the model scores highest as its next token. Runs saved before this change generated the answer as text; their accuracy is not comparable with new runs." })}</p>
         </div>

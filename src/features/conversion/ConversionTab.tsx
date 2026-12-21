@@ -484,7 +484,7 @@ export function ConversionTab({
 
       <ModelPicker
         open={showConversionPicker}
-        title={t("panels.selectSourceModel", { defaultValue: "Select Source Model" })}
+        title={t("panels.selectSourceModel", { defaultValue: "Select source model" })}
         library={workspace.library}
         filter={(item) => libraryItemFormat(item) !== "MLX"}
         selectedPath={conversionDraft.path || null}

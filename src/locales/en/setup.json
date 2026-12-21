@@ -57,7 +57,7 @@
       "cudaVerified": "CUDA verified",
       "cudaVerificationFailed": "CUDA verification failed",
       "noWheelForPython": "No CUDA wheel for this Python",
-      "restartBackend": "Restart Backend to activate"
+      "restartBackend": "Restart backend to activate"
     },
     "step": {
       "waiting": "(waiting)",

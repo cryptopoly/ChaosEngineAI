@@ -259,7 +259,7 @@ describe("VideoModelsPage", () => {
     });
     expect(markup).not.toContain("No video models installed yet");
     expect(markup).toContain("No installed models under the current filters.");
-    expect(markup).toContain(">Clear Filters</button>");
+    expect(markup).toContain(">Clear filters</button>");
   });
 
   it("hides a model this host cannot run unless it is installed, then marks it", () => {

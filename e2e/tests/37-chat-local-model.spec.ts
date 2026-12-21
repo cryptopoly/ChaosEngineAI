@@ -88,12 +88,12 @@ test("Chat in a new thread on a local model: its own repo is sent, and a new thr
   await page.locator(".models-availability__option", { hasText: "Installed" }).click();
   await page.getByRole("button", { name: "Chat in a new thread" }).first().click();
 
-  const dialog = page.getByRole("dialog", { name: "Select Model" });
+  const dialog = page.getByRole("dialog", { name: "Select model" });
   await expect(dialog).toBeVisible();
   await expect(dialog.locator(".model-selected-card")).toContainText(LOCAL.name);
   // The dialog describes this model, not a 256K-context catalogue row it was mistaken for.
   await expect(dialog.locator(".model-selected-card")).not.toContainText("256K");
-  await dialog.getByRole("button", { name: "Start Chat" }).click();
+  await dialog.getByRole("button", { name: "Start chat" }).click();
 
   await expect.poll(() => loads.length).toBe(1);
   expect(loads[0]).toMatchObject({

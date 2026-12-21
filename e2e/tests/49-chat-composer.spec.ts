@@ -35,7 +35,7 @@ async function expectInWindow(page: Page, target: Locator, label: string) {
 
 const composer = (page: Page) => page.locator(".composer");
 const settingsDialog = (page: Page) => page.getByRole("dialog", { name: "Chat settings" });
-const selectModel = (page: Page) => page.getByRole("dialog", { name: "Select Model" });
+const selectModel = (page: Page) => page.getByRole("dialog", { name: "Select model" });
 
 test.describe("1400 x 920", () => {
   test.use({ viewport: { width: 1400, height: 920 } });
@@ -145,8 +145,8 @@ test.describe("1400 x 920", () => {
     await mockChat(page, { host: "pc", loaded: false, thread: false });
     await goTo(page, "Chat", "Chat");
     const name = composer(page).locator(".composer-model__button");
-    await expect(name).toHaveText("Select Model");
-    await expect(composer(page).locator(".composer-input-wrap textarea")).toHaveAttribute("placeholder", "Load a model first: click Select Model below.");
+    await expect(name).toHaveText("Select model");
+    await expect(composer(page).locator(".composer-input-wrap textarea")).toHaveAttribute("placeholder", "Load a model first: click Select model below.");
     await name.click();
     await expect(selectModel(page)).toBeVisible();
     await page.keyboard.press("Escape");
@@ -214,13 +214,13 @@ for (const size of [{ width: 1400, height: 920 }, { width: 1100, height: 760 }])
       await mockChat(page, { host: "pc" });
       await goTo(page, "Chat", "Compare");
       await page.getByRole("button", { name: "Select", exact: true }).first().click();
-      const compare = page.getByRole("dialog", { name: /^Select Model/ });
+      const compare = page.getByRole("dialog", { name: /^Select model/ });
       await expectInWindow(page, compare.locator(".modal-footer .primary-button"), "Compare: confirm button");
       await expect(compare.locator("#disclosure-launch-settings")).not.toHaveAttribute("open", "");
       await page.keyboard.press("Escape");
 
       await (await primaryNav(page)).locator(".nav-button", { hasText: /^Server/ }).click();
-      await page.getByRole("button", { name: /^Load Model$/i }).first().click();
+      await page.getByRole("button", { name: /^Load model$/i }).first().click();
       const server = selectModel(page);
       await expectInWindow(page, server.locator(".modal-footer .primary-button"), "Server: Load button");
       await expect(server.locator("#disclosure-launch-settings")).not.toHaveAttribute("open", "");

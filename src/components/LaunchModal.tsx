@@ -72,7 +72,7 @@ export function LaunchModal({
   const { t } = useTranslation("common");
   if (!pendingLaunch) return null;
   const actionLabel = pendingLaunch.action === "thread"
-    ? t("launchModal.startChat", { defaultValue: "Start Chat" })
+    ? t("launchModal.startChat", { defaultValue: "Start chat" })
     : pendingLaunch.action === "chat"
       ? t("launchModal.loadForChat", { defaultValue: "Load for Chat" })
       : t("launchModal.loadForServer", { defaultValue: "Load for Server" });
@@ -91,7 +91,7 @@ export function LaunchModal({
   return (
     <ModelLaunchModal
       open
-      title={t("launchModal.title", { defaultValue: "Select Model" })}
+      title={t("launchModal.title", { defaultValue: "Select model" })}
       confirmLabel={actionLabel}
       selectedKey={selectedLaunchKey}
       collapseOnOpen={Boolean(pendingLaunch.preselectedKey)}

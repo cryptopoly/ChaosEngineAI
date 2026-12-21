@@ -51,10 +51,10 @@ test("first run: no Ready badge, the picker names the empty library, the Models 
     await route.fulfill({ response, json: body });
   });
   await goTo(page, "Chat", "Chat");
-  await expect(page.getByRole("button", { name: "Select Model" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Select model" })).toBeVisible();
   await expect(page.locator(".composer-model__dot--ready")).toHaveCount(0);
-  await page.getByRole("button", { name: "Select Model" }).click();
-  const picker = page.getByRole("dialog", { name: "Select Model" });
+  await page.getByRole("button", { name: "Select model" }).click();
+  const picker = page.getByRole("dialog", { name: "Select model" });
   await expect(picker.locator(".model-select-empty")).toContainText("No chat models downloaded yet.");
   await expect(picker.locator(".model-select-empty")).not.toContainText("match your search");
   await page.keyboard.press("Escape");

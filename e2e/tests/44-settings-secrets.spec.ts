@@ -21,7 +21,7 @@ test("Hugging Face token: masked once saved, kept out of settings.json, and remo
   await page.getByRole("tab", { name: "Providers" }).click();
 
   // A refused save leaves its reason on screen ...
-  await page.getByRole("button", { name: "+ Add Provider" }).click();
+  await page.getByRole("button", { name: "+ Add provider" }).click();
   const card = page.locator(".remote-provider-card").first();
   await card.getByLabel("API base URL (must be HTTPS)").fill("http://example.test/v1");
   const save = page.locator(".settings-content").getByRole("button", { name: "Save settings" }).first();

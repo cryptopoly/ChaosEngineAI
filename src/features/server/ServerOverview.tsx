@@ -116,7 +116,7 @@ export function ServerOverview({
             onClick={() => onOpenModelSelector("server", selectedServerOptionKey)}
             disabled={busy || !backendOnline}
           >
-            {t("serverTab.loadModel", { defaultValue: "Load Model" })}
+            {t("serverTab.loadModel", { defaultValue: "Load model" })}
           </button>
           <button
             className="secondary-button"

@@ -72,14 +72,14 @@ test("Run Benchmark: the Run button is in view at 1400 x 920; sliders under Expe
   expect(await page.evaluate(() => document.scrollingElement!.scrollTop)).toBe(0);
 
   // presets in view; sliders and switches behind a closed Expert group that says what is set
-  await expect(page.getByRole("button", { name: /Max Speed/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Max speed/ })).toBeVisible();
   const expert = page.locator("#disclosure-expert");
   await expect(expert).not.toHaveAttribute("open", "");
   await expect(expert.locator(".disclosure__values")).toHaveText(/^[\d.]+K context · [\d,.\s]+ tokens max$/);
   await expect(page.locator(".disclosure__changed")).toHaveCount(0);
 
   // a preset that lowers the token limit marks the group changed; Reset puts the values back
-  await page.getByRole("button", { name: /Max Speed/ }).click();
+  await page.getByRole("button", { name: /Max speed/ }).click();
   await expect(expert.locator(".disclosure__changed")).toBeVisible();
   await expect(expert.locator(".disclosure__values")).toContainText("2,048 tokens max");
   await page.getByRole("button", { name: /^Reset Expert/ }).click();
@@ -107,7 +107,7 @@ test("Server: status, address and the actions on one row; four tiles side by sid
   ]);
   expect(Math.max(...rows) - Math.min(...rows)).toBeLessThan(12);
   // CHAT-3: Stop shuts the whole engine down, so it sits in the More menu behind a confirm.
-  await expect(page.locator(".server-actions > button")).toHaveText(["Load Model", "Restart", "Test"]);
+  await expect(page.locator(".server-actions > button")).toHaveText(["Load model", "Restart", "Test"]);
   await expect(page.getByRole("button", { name: "More server actions" })).toBeVisible();
 
   // CHAT-23: the port shows once, in the Network card, so four tiles.

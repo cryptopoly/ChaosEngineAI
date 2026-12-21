@@ -32,7 +32,7 @@ describe("ChatModelControl ready mark", () => {
   it("is not shown when nothing is loaded and there is no thread", () => {
     const html = renderToStaticMarkup(<ChatModelControl {...props({})} />);
     expect(html).not.toContain("composer-model__dot--ready");
-    expect(html).toContain("Select Model");
+    expect(html).toContain("Select model");
     expect(html).not.toContain("composer-model__load");
   });
 

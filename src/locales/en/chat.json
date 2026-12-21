@@ -1,7 +1,7 @@
 {
   "composer": {
     "placeholderReady": "Type a message... (Enter to send, Shift+Enter for new line, / for commands)",
-    "placeholderNoModel": "Load a model first: click Select Model below.",
+    "placeholderNoModel": "Load a model first: click Select model below.",
     "send": "Send",
     "stop": "Stop",
     "stopTooltip": "Stop the reply (Esc)",
@@ -78,7 +78,7 @@
     "expandChatList": "Expand chat list",
     "chatsLabel": "Chats",
     "threadName": "Thread name",
-    "selectModel": "Select Model",
+    "selectModel": "Select model",
     "exportThread": "Export this thread",
     "export": "Export",
     "modelCapabilities": "Model capabilities",
@@ -238,14 +238,14 @@
     "thisChallengeFallback": "this challenge",
     "deleteConfirm": "Move \"{title}\" to the .trash folder? You can restore it from disk if needed.",
     "actions": {
-      "newChallenge": "New Challenge",
-      "openFolder": "Open Folder",
+      "newChallenge": "New challenge",
+      "openFolder": "Open folder",
       "openSettings": "Open Settings",
       "addModel": "Add model",
       "cancel": "Cancel",
-      "usePromptInNewChallenge": "Use Prompt in New Challenge",
-      "runChallenge": "Run Challenge",
-      "runNewChallenge": "Run New Challenge",
+      "usePromptInNewChallenge": "Use prompt in new challenge",
+      "runChallenge": "Run challenge",
+      "runNewChallenge": "Run new challenge",
       "browsePrompts": "Prompt library"
     },
     "status": {
@@ -276,7 +276,7 @@
       "select": "Select"
     },
     "picker": {
-      "title": "Select Model",
+      "title": "Select model",
       "titleForSlot": "Select {slot}",
       "confirm": "Use model",
       "confirmForSlot": "Use for {slot}",
@@ -295,18 +295,18 @@
       "categories": {
         "games": "Games",
         "simulations": "Simulations",
-        "tech-demos": "Tech Demos",
-        "creative-tools": "Creative Tools"
+        "tech-demos": "Tech demos",
+        "creative-tools": "Creative tools"
       }
     },
     "slotPanel": {
       "collapsePreview": "Collapse preview",
       "expandPreview": "Expand preview",
-      "viewRender": "View Render",
-      "viewHtmlCode": "View HTML Code",
+      "viewRender": "View render",
+      "viewHtmlCode": "View HTML code",
       "collapse": "Collapse",
       "latest": "Latest",
-      "changeModel": "Change Model",
+      "changeModel": "Change model",
       "continueHtml": "Continue HTML",
       "repairHtml": "Repair HTML",
       "retry": "Retry",
@@ -421,7 +421,7 @@
     "waiting": "Waiting...",
     "waitingFor": "Waiting for {slot} to finish...",
     "pickerTitleForSlot": "Select {slot}",
-    "pickerTitle": "Select Model",
+    "pickerTitle": "Select model",
     "useForSlot": "Use for {slot}",
     "useModel": "Use model",
     "pickNote": "Nothing loads now. Compare loads one model at a time and unloads your chat model first, so each model only shares memory with what stays loaded: image, video and audio models and other apps.",
@@ -470,7 +470,7 @@
   "emptyBanner": {
     "welcomeTitle": "Welcome to ChaosEngineAI Chat",
     "welcomeBody": "Pick a chat model from Chat > Models to get started. For a first run, choose one of the small models (1 to 2 GB): they download in a minute or two and run on any laptop.",
-    "browseDiscover": "Browse Models",
+    "browseDiscover": "Browse models",
     "noModelLoaded": "A model needs to be loaded before you can chat. Pick one from your library to bring it into memory.",
     "getStartedAriaLabel": "Get started with chat",
     "loadModelAriaLabel": "Load a model to chat",

@@ -544,7 +544,7 @@ test("Conversion: only non-MLX models are offered; a Transformers source convert
   });
   await goTo(page, "Tools", "Conversion");
   await page.getByRole("button", { name: "Select a model to convert..." }).click();
-  const picker = page.locator(".modal-content", { hasText: "Select Source Model" });
+  const picker = page.locator(".modal-content", { hasText: "Select source model" });
   await expect(picker.locator(".model-select-item")).toHaveCount(2);
   await expect(picker).not.toContainText(MLX_ITEM.name);
   await picker.locator(".model-select-item", { hasText: TRANSFORMERS_ITEM.name }).click();

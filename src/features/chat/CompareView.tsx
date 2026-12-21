@@ -856,7 +856,7 @@ export function CompareView({
         open={pickerTarget != null}
         title={pickerTarget
           ? t("compareView.pickerTitleForSlot", { defaultValue: "Select {slot}", slot: slotName(pickerTarget) })
-          : t("compareView.pickerTitle", { defaultValue: "Select Model" })}
+          : t("compareView.pickerTitle", { defaultValue: "Select model" })}
         confirmLabel={pickerTarget
           ? t("compareView.useForSlot", { defaultValue: "Use for {slot}", slot: slotName(pickerTarget) })
           : t("compareView.useModel", { defaultValue: "Use model" })}

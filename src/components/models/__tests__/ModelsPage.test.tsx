@@ -94,13 +94,13 @@ describe("ModelsPage", () => {
     // Search and the Installed / Available switch are always in view, so only the filter behind the button gets a chip.
     expect(markup).toContain('aria-label="Remove filter Format: GGUF"');
     expect(markup).not.toContain("Search: model");
-    expect(markup).toContain("Clear Filters");
+    expect(markup).toContain("Clear filters");
   });
 
   it("shows no chips and no Clear Filters at the defaults", () => {
     const markup = render({ entries: [entry({ id: "a" })] });
     expect(markup).not.toContain("filter-chips");
-    expect(markup).not.toContain("Clear Filters");
+    expect(markup).not.toContain("Clear filters");
   });
 
   it("shows a toolbar group without the Filters panel, as a toggle when asked", () => {

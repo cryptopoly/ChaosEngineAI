@@ -28,7 +28,7 @@ export interface BenchmarkModelPickerProps {
   onInstallPackage: (strategyId: string) => Promise<void>;
 }
 
-/** "Select Benchmark Model": the shared launch dialog, writing the pick into the benchmark draft (moved out of BenchmarkRunTab). */
+/** "Select benchmark model": the shared launch dialog, writing the pick into the benchmark draft (moved out of BenchmarkRunTab). */
 export function BenchmarkModelPicker({
   showBenchmarkPicker,
   system,
@@ -54,7 +54,7 @@ export function BenchmarkModelPicker({
   return (
     <ModelLaunchModal
       open={showBenchmarkPicker}
-      title={t("panels.selectBenchmarkModel", { defaultValue: "Select Benchmark Model" })}
+      title={t("panels.selectBenchmarkModel", { defaultValue: "Select benchmark model" })}
       confirmLabel={t("benchmarkTab.select", { defaultValue: "Select" })}
       selectedKey={benchmarkOption?.key ?? threadModelOptions[0]?.key ?? ""}
       collapseOnOpen={Boolean(benchmarkOption?.key)}

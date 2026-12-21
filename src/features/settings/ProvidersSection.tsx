@@ -37,7 +37,7 @@ export function ProvidersSection({ settingsDraft, onSettingsDraftChange, onSaveS
   return (
     <div className="content-grid settings-section-grid">
       <Panel
-        title={t("settingsTab.providers.title", { defaultValue: "Remote Providers" })}
+        title={t("settingsTab.providers.title", { defaultValue: "Remote providers" })}
         subtitle={t("settingsTab.providers.subtitle", {
           defaultValue:
             "Use a cloud API that speaks the OpenAI format when no local model is loaded. Keys are stored on this computer, in your user profile (secrets.json), not in the data folder.",
@@ -47,10 +47,10 @@ export function ProvidersSection({ settingsDraft, onSettingsDraftChange, onSaveS
             const id = `remote-${Date.now()}`;
             onSettingsDraftChange((c) => ({
               ...c,
-              remoteProviders: [...(c.remoteProviders ?? []), { id, label: "New Provider", apiBase: "https://api.openai.com/v1", apiKey: "", model: "gpt-4o-mini" }],
+              remoteProviders: [...(c.remoteProviders ?? []), { id, label: "New provider", apiBase: "https://api.openai.com/v1", apiKey: "", model: "gpt-4o-mini" }],
             }));
           }}>
-            {t("settingsTab.providers.addButton", { defaultValue: "+ Add Provider" })}
+            {t("settingsTab.providers.addButton", { defaultValue: "+ Add provider" })}
           </button>
         }
       >

@@ -51,7 +51,7 @@ describe("Dashboard best fit", () => {
     const fresh = render({ bestFit: PICK, headroomPercent: 57 }, { hasChatModel: false });
     expect(fresh).toContain("Start here");
     expect(fresh).toContain("first download a model for it from that area&#x27;s Models page");
-    expect(fresh.indexOf("Start here")).toBeLessThan(fresh.indexOf("Live System Stats"));
+    expect(fresh.indexOf("Start here")).toBeLessThan(fresh.indexOf("Live system stats"));
     expect(render({ bestFit: PICK }, { hasChatModel: true })).not.toContain("Start here");
     expect(render({ bestFit: PICK }, { hasChatModel: undefined })).not.toContain("Start here");
     // Without a first-run card the best fit stays in Hardware Fit.

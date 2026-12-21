@@ -144,7 +144,7 @@ export function ChatModelControl({
             <span className="busy-dot" aria-hidden="true" />
           ) : null}
           <span className="composer-model__name">
-            {activeChat?.model ?? t("header.selectModel", { defaultValue: "Select Model" })}
+            {activeChat?.model ?? t("header.selectModel", { defaultValue: "Select model" })}
           </span>
           {oneTurnOverride ? (
             <span className="composer-model__next">

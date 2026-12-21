@@ -309,8 +309,8 @@ describe("the job in the result area", () => {
 
   it("says the frames are loading, and shows a play error word for word", () => {
     expect(area(done(), { media: { ...NO_MEDIA, loading: true } })).toContain("Loading the first frame…");
-    expect(area(done(), { media: { ...NO_MEDIA, playState: "error", playError: "disk full" } })).toContain("Could not load the film: disk full");
-    expect(area(done(), { media: { ...NO_MEDIA, playState: "loading" } })).toContain("Loading the film…");
+    expect(area(done(), { media: { ...NO_MEDIA, playState: "error", playError: "disk full" } })).toContain("Could not load the video: disk full");
+    expect(area(done(), { media: { ...NO_MEDIA, playState: "loading" } })).toContain("Loading the video…");
   });
 });
 
@@ -356,7 +356,7 @@ describe("recent jobs in the result area", () => {
   );
 
   it("says what to do when there is no job yet", () => {
-    expect(area(null, [])).toContain("Choose a video and press Start upscaling. The new film shows here.");
+    expect(area(null, [])).toContain("Choose a video and press Start upscaling. The new video shows here.");
   });
 
   it("lists the jobs in the order given, with their state, the shown one pressed; Resume comes with the shown job", () => {

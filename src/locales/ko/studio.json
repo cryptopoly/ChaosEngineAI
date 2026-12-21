@@ -3318,7 +3318,9 @@
     "folder": {
       "label": "{path}에 저장",
       "change": "폴더 변경…",
-      "reset": "기본값 사용"
+      "reset": "기본값 사용",
+      "group": null,
+      "defaultSummary": null
     },
     "header": {
       "gallery": null

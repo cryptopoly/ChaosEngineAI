@@ -81,7 +81,7 @@ export function UpscaleResult({
         return {
           id,
           label: media.playState === "loading"
-            ? t("videoUpscale.job.playLoading", { defaultValue: "Loading the film…" })
+            ? t("videoUpscale.job.playLoading", { defaultValue: "Loading the video…" })
             : t("videoUpscale.job.play", { defaultValue: "Play the result" }),
           disabled: media.playState === "loading",
           onSelect: media.play,
@@ -121,7 +121,7 @@ export function UpscaleResult({
         const found = recent.find((item) => item.id === id);
         if (found) onSelect(found);
       }}
-      emptyText={t("videoUpscale.result.empty", { defaultValue: "Choose a video and press Start upscaling. The new film shows here." })}
+      emptyText={t("videoUpscale.result.empty", { defaultValue: "Choose a video and press Start upscaling. The new video shows here." })}
     />
   );
 }

@@ -69,7 +69,7 @@ export function UpscaleSourceField({
       </div>
       <p className="muted-text">
         {t("videoUpscale.source.hint", {
-          defaultValue: "Or use Upscale this on a clip in the Video Gallery. The new film is saved in your video folder, under upscaled.",
+          defaultValue: "Or use Upscale this on a clip in the Video Gallery. The new video is saved in your video folder, under upscaled.",
         })}
       </p>
       {pickError ? <p className="error-text">{pickError}</p> : null}

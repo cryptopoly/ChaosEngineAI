@@ -3318,7 +3318,9 @@
     "folder": {
       "label": "儲存到 {path}",
       "change": "變更資料夾…",
-      "reset": "使用預設"
+      "reset": "使用預設",
+      "group": null,
+      "defaultSummary": null
     },
     "header": {
       "gallery": null

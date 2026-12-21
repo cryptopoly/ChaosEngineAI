@@ -3318,7 +3318,9 @@
     "folder": {
       "label": "{path} に保存",
       "change": "フォルダーを変更…",
-      "reset": "既定を使う"
+      "reset": "既定を使う",
+      "group": null,
+      "defaultSummary": null
     },
     "header": {
       "gallery": null

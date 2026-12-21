@@ -3318,7 +3318,9 @@
     "folder": {
       "label": "Guardar en {path}",
       "change": "Cambiar carpeta…",
-      "reset": "Usar la predeterminada"
+      "reset": "Usar la predeterminada",
+      "group": null,
+      "defaultSummary": null
     },
     "header": {
       "gallery": null

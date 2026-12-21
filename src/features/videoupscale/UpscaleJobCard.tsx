@@ -132,12 +132,12 @@ export function UpscaleJobView({ job, modelLabel, media }: UpscaleJobViewProps) 
           {media.playState === "missing" ? (
             <p className="muted-text">
               {t("videoUpscale.compare.playMissing", {
-                defaultValue: "The app can no longer play this film itself (it was restarted since). Use Open the result or Show in folder.",
+                defaultValue: "The app can no longer play this video itself (it was restarted since). Use Open the result or Show in folder.",
               })}
             </p>
           ) : null}
           {media.playState === "error" ? (
-            <p className="error-text">{t("videoUpscale.compare.playFailed", { defaultValue: "Could not load the film: {error}", error: media.playError || "?" })}</p>
+            <p className="error-text">{t("videoUpscale.compare.playFailed", { defaultValue: "Could not load the video: {error}", error: media.playError || "?" })}</p>
           ) : null}
         </>
       ) : null}

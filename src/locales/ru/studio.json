@@ -3318,7 +3318,9 @@
     "folder": {
       "label": "Сохранить в {path}",
       "change": "Сменить папку…",
-      "reset": "По умолчанию"
+      "reset": "По умолчанию",
+      "group": null,
+      "defaultSummary": null
     },
     "header": {
       "gallery": null

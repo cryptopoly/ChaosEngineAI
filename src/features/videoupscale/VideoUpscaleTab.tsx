@@ -311,8 +311,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath, onOpenGallery }: Vid
         onInstallQuality={installs.installQuality}
         onCancelQualityInstall={installs.cancelQualityInstall}
       />
-      <UpscaleOutputFolder />
-      <UpscaleSizeRow sizeChoice={sizeChoice} onSize={setSizeChoice} sourceSize={sourceSize} quality={sizeQuality} />
+      <UpscaleSizeRow sizeChoice={sizeChoice} onSize={setSizeChoice} sourceSize={sourceSize} quality={sizeQuality} hasSource={Boolean(source)} />
       <div className="control-stack">
         <label className="check-row">
           <input
@@ -339,6 +338,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath, onOpenGallery }: Vid
           </p>
         ) : null}
       </div>
+      <UpscaleOutputFolder />
     </div>
   ) : null;
 

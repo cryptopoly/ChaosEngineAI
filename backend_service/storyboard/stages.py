@@ -131,8 +131,12 @@ def clips_without_picture(project: Project) -> list[str]:
 
 
 def _overview(project: Project) -> dict[str, Any]:
-    if project.plan.brief.strip() or project.shots:
+    # Done only once the brief has words (D0290, STUDIO-20): shots with no brief read "set up, no brief yet".
+    if project.plan.brief.strip():
         return _stage("overview", "done", "The film is set up.", None, _short("done"))
+    if project.shots:
+        return _stage("overview", "in-progress", "The film is set up; no brief yet. Say what the film is about.",
+                      None, _short("no-brief"))
     return _stage("overview", "not-started", "Say what the film is, how long and how big, and which models make it.",
                   None, _short("todo"))
 
@@ -353,7 +357,9 @@ def stages(project: Project, timeline: Any, cov: dict[str, Any] | None, qual: di
     # A batch being made or paused makes its step current (review M2): that is where the work is. Else Style and Cast,
     # optional but before the shots, stay current until done or skipped (the flow's order, 1 to 8); other optional
     # steps not started yet (lip sync) are passed over.
+    # Overview with shots but no brief is not done (D0290) yet the work has moved on, so it is not current.
     current = next((s["id"] for s in out if s["short"].get("code") in ("making", "paused")), None) or next(
         (s["id"] for s in out if s["applies"] and s["status"] != "done"
-         and not (s["optional"] and s["status"] == "not-started" and s["id"] not in ("style", "cast"))), None)
+         and not (s["optional"] and s["status"] == "not-started" and s["id"] not in ("style", "cast"))
+         and s["short"].get("code") != "no-brief"), None)
     return {"current": current, "stages": out}

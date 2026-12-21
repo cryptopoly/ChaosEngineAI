@@ -3746,7 +3746,8 @@
       "exported": "Exporté",
       "exportedPart": "Exporté, {n} omis",
       "making": "En cours",
-      "paused": "En pause"
+      "paused": "En pause",
+      "noBrief": null
     },
     "cast": {
       "add": "Ajouter un personnage",

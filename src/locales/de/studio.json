@@ -3746,7 +3746,8 @@
       "exported": "Exportiert",
       "exportedPart": "Exportiert, {n} ausgelassen",
       "making": "Läuft",
-      "paused": "Pausiert"
+      "paused": "Pausiert",
+      "noBrief": null
     },
     "cast": {
       "add": "Figur hinzufügen",

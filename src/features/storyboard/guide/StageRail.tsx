@@ -60,6 +60,8 @@ export function useStageNames() {
         return t("flow.short.todo", { defaultValue: "To do" });
       case "done":
         return t("flow.short.done", { defaultValue: "Done" });
+      case "no-brief":
+        return t("flow.short.noBrief", { defaultValue: "No brief yet" });
       case "picked":
         return short.total ? t("flow.short.pickedCount", { defaultValue: "{n} picked", n }) : t("flow.short.picked", { defaultValue: "Picked" });
       case "pick-one":

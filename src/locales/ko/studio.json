@@ -3746,7 +3746,8 @@
       "exported": "내보냄",
       "exportedPart": "내보냄, {n}개 빠짐",
       "making": "만드는 중",
-      "paused": "일시 정지됨"
+      "paused": "일시 정지됨",
+      "noBrief": null
     },
     "cast": {
       "add": "캐릭터 추가",

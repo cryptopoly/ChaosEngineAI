@@ -3746,7 +3746,8 @@
       "exported": "書き出し済み",
       "exportedPart": "書き出し済み、{n} 件を除外",
       "making": "作成中",
-      "paused": "一時停止中"
+      "paused": "一時停止中",
+      "noBrief": null
     },
     "cast": {
       "add": "キャラクターを追加",

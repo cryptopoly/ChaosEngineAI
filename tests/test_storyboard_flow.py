@@ -255,6 +255,17 @@ class StepRuleTests(Case):
         project = self.op(project, "set_plan", brief="A trailer")
         self.assertEqual(self.stage(project, "overview")["status"], "done")
 
+    def test_overview_with_shots_and_no_brief_is_not_done(self):
+        # D0290 (STUDIO-20): shots alone no longer mark Overview done; it reads "No brief yet" and is not current.
+        project = self.op(self.new(), "add_shot", stillPrompt="A lighthouse")
+        stage = self.stage(project, "overview")
+        self.assertEqual((stage["status"], stage["short"]), ("in-progress", {"code": "no-brief"}))
+        self.assertNotEqual(self.guide(project)["stages"]["current"], "overview")
+        project = self.op(project, "set_plan", brief="   ")
+        self.assertEqual(self.stage(project, "overview")["short"], {"code": "no-brief"})
+        project = self.op(project, "set_plan", brief="A trailer")
+        self.assertEqual(self.stage(project, "overview")["status"], "done")
+
     def test_style_todo_pick_one_picked_or_skipped(self):
         project = self.op(self.new(), "add_reference", kind="style", name="Puppets")
         style = project.references.styles[0].id

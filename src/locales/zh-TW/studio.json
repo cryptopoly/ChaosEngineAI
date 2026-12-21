@@ -3746,7 +3746,8 @@
       "exported": "已匯出",
       "exportedPart": "已匯出，缺少 {n} 個",
       "making": "製作中",
-      "paused": "已暫停"
+      "paused": "已暫停",
+      "noBrief": null
     },
     "cast": {
       "add": "新增角色",

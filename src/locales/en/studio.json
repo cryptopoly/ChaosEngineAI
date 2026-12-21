@@ -3746,7 +3746,8 @@
       "exported": "Exported",
       "exportedPart": "Exported, {n} left out",
       "making": "Making",
-      "paused": "Paused"
+      "paused": "Paused",
+      "noBrief": "No brief yet"
     },
     "cast": {
       "add": "Add a character",

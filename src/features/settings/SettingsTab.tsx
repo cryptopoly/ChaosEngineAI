@@ -9,6 +9,7 @@ import { CleanupPanel } from "./CleanupPanel";
 import { AcceleratorsPanel, DiagnosticsPanel, DiskUsagePanel } from "./DiagnosticsPanel";
 import { LanguagePanel } from "./LanguagePanel";
 import { AccessibilityPanel } from "./AccessibilityPanel";
+import { tabKeyTarget } from "../../utils/keyboard";
 import { TermsDialog, TermsOfUsePanel } from "../terms/TermsOfUse";
 import type { TermsSettings } from "../terms/termsLogic";
 import { UpdatesPanel } from "./UpdatesPanel";
@@ -249,23 +250,41 @@ export function SettingsTab({
         role="tablist"
         aria-label={t("settingsTab.sectionsAria", { defaultValue: "Settings sections" })}
       >
-        {SETTINGS_SECTIONS.map((section) => {
+        {SETTINGS_SECTIONS.map((section, index) => {
           const isActive = section.id === activeSection;
           return (
             <button
               key={section.id}
               type="button"
               role="tab"
+              id={`settings-tab-${section.id}`}
               aria-selected={isActive}
+              aria-controls="settings-tabpanel"
+              tabIndex={isActive ? 0 : -1}
               className={isActive ? "subtab active" : "subtab"}
               onClick={() => setActiveSection(section.id)}
+              onKeyDown={(event) => {
+                // Roving focus: one Tab stop for the bar, arrows (and Home / End) move between sections.
+                const next = tabKeyTarget(index, SETTINGS_SECTIONS.length, event.key);
+                if (next === null) return;
+                event.preventDefault();
+                setActiveSection(SETTINGS_SECTIONS[next].id);
+                event.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
+              }}
             >
               {t(section.labelKey, { defaultValue: section.labelDefault })}
             </button>
           );
         })}
       </div>
-      <div className="settings-content">{sectionContent}</div>
+      <div
+        className="settings-content"
+        id="settings-tabpanel"
+        role="tabpanel"
+        aria-labelledby={`settings-tab-${activeSection}`}
+      >
+        {sectionContent}
+      </div>
     </div>
   );
 }

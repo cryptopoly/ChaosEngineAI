@@ -67,6 +67,8 @@ test("Settings > Integrations: snippets are masked until Reveal; Copy copies the
   await (await primaryNav(page)).getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("tab", { name: "Integrations" }).click();
   const panel = page.locator(".panel", { hasText: "Connect external tools" }).last();
+  // Each snippet folds under its own group (SHELL-4); open them all.
+  for (const summary of await panel.locator(".disclosure__summary").all()) await summary.click();
   await expect(panel.locator("pre").first()).toBeVisible();
   // D0162: the old proxy snippet for Claude Code answered 404; Agent access above covers it.
   await expect(panel).not.toContainText("ANTHROPIC_BASE_URL");
@@ -74,7 +76,7 @@ test("Settings > Integrations: snippets are masked until Reveal; Copy copies the
   await expect(panel).toContainText(MASKED);
   await panel.locator(".integration-card").first().getByRole("button", { name: "Copy" }).click();
   expect(await lastCopied(page)).toContain(TOKEN);
-  await panel.getByTestId("reveal-secret").click();
+  await panel.getByTestId("reveal-secret").first().click();
   await expect(panel).toContainText(TOKEN);
 
   // Agent access: the bridge token in its snippets is masked the same way.
@@ -83,11 +85,25 @@ test("Settings > Integrations: snippets are masked until Reveal; Copy copies the
   };
   expect(access.token.length).toBeGreaterThan(8);
   const agent = page.locator(".panel", { hasText: "Agent access" }).last();
+  // The setup lines show once agents are allowed (SHELL-4), each folded under its client.
+  const allow = agent.getByRole("checkbox", { name: "Allow agents to use ChaosEngineAI" });
+  await expect(allow).toBeEnabled();
+  const wasOn = await allow.isChecked();
+  // The box follows the saved answer, so it ticks once the backend has it.
+  if (!wasOn) await allow.click();
+  await expect(allow).toBeChecked();
+  await agent.locator("#disclosure-agent-claude-code > summary").click();
   await expect(agent.locator("pre").first()).toBeVisible();
   await expect(agent).not.toContainText(access.token);
   await expect(agent).toContainText(`••••••••${access.token.slice(-4)}`);
   await agent.locator(".integration-card").first().getByRole("button", { name: "Copy" }).click();
   expect(await lastCopied(page)).toContain(access.token);
-  await agent.getByTestId("reveal-secret").click();
+  await agent.getByTestId("reveal-secret").first().click();
   await expect(agent).toContainText(access.token);
+  // Put the switch back as the shared backend had it; while off, no setup line shows.
+  if (!wasOn) {
+    await allow.click();
+    await expect(allow).not.toBeChecked();
+    await expect(agent.locator("pre")).toHaveCount(0);
+  }
 });

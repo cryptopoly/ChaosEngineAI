@@ -115,8 +115,10 @@ test.describe("1100 x 760, the smallest window", () => {
     const text = (await row.boundingBox())!;
     expect(box.height).toBeLessThanOrEqual(24);
     expect(text.height, "the tick box and its label are stacked").toBeLessThanOrEqual(30);
-    // The Copy button beside the translations link is a styled button.
-    await expect(page.locator(".panel", { hasText: "Help improve translations" }).getByRole("button", { name: "Copy" })).toHaveClass(/secondary-button/);
+    // The Copy button beside the translations link (folded under its group since SHELL-23) is a styled button.
+    const translations = page.locator(".panel", { hasText: "Help improve translations" });
+    await translations.locator("#disclosure-settings-help-translate summary").click();
+    await expect(translations.getByRole("button", { name: "Copy" })).toHaveClass(/secondary-button/);
   });
 
   // Benchmarks, not Tools: off Apple Silicon the Tools group has no listed page since Prompts moved into Chat (D-87).

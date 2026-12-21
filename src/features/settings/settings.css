@@ -122,7 +122,8 @@
 /* SHELL-15: panels keep their natural height. Nearly empty sections (Providers, Skills, Accelerators) no longer
    stretch their cards to the window; a section taller than the window still scrolls. */
 .settings-layout .settings-content .settings-section-grid {
-  grid-auto-rows: auto;
+  /* max-content, not auto: a panel's min-height is 0, so an auto row could shrink below its content and clip it. */
+  grid-auto-rows: max-content;
   align-content: start;
 }
 

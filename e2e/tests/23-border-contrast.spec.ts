@@ -2,8 +2,8 @@ import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { openApp, primaryNav } from "./helpers";
 
-// Stronger borders on fields and buttons (Settings > General > Accessibility). On by default: a .text-input
-// border is --border-control (#66727f); with the switch off it is the panel border (#27303a). The setting
+// Stronger borders on fields and buttons (Settings > General > Appearance, a tick box since SHELL-9). On by default:
+// a .text-input border is --border-control (#66727f); with it off it is the panel border (#27303a). The setting
 // goes through the real backend and is put back on at the end of each test.
 
 const STRONG = "rgb(102, 114, 127)";
@@ -11,7 +11,7 @@ const WEAK = "rgb(39, 48, 58)";
 
 async function openSettings(page: Page) {
   await (await primaryNav(page)).getByRole("button", { name: "Settings", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Accessibility" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Appearance" })).toBeVisible();
 }
 
 const fieldBorder = (page: Page) => page.locator("#settings-language-select").evaluate((el) => getComputedStyle(el).borderTopColor);
@@ -21,8 +21,8 @@ const buttonBorder = (page: Page) =>
 async function checkSwitch(page: Page) {
   await openApp(page);
   await openSettings(page);
-  const toggle = page.getByRole("switch", { name: "Stronger borders on fields and buttons" });
-  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  const toggle = page.getByRole("checkbox", { name: "Stronger borders on fields and buttons" });
+  await expect(toggle).toBeChecked();
   expect(await fieldBorder(page)).toBe(STRONG);
   expect(await buttonBorder(page)).toBe(STRONG);
 
@@ -31,18 +31,18 @@ async function checkSwitch(page: Page) {
   const off = saved(false);
   await toggle.click();
   await off;
-  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await expect(toggle).not.toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("data-strong-borders", "off");
   expect(await fieldBorder(page)).toBe(WEAK);
 
   // The choice is saved and survives a reload.
   await page.reload();
   await openSettings(page);
-  await expect(page.getByRole("switch", { name: "Stronger borders on fields and buttons" })).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByRole("checkbox", { name: "Stronger borders on fields and buttons" })).not.toBeChecked();
   expect(await fieldBorder(page)).toBe(WEAK);
 
   const on = saved(true);
-  await page.getByRole("switch", { name: "Stronger borders on fields and buttons" }).click();
+  await page.getByRole("checkbox", { name: "Stronger borders on fields and buttons" }).click();
   await on;
   await expect(page.locator("html")).not.toHaveAttribute("data-strong-borders", "off");
   expect(await fieldBorder(page)).toBe(STRONG);

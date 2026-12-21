@@ -774,7 +774,7 @@
   },
   "languagePanel": {
     "title": "Language and time",
-    "subtitle": "Choose the language used across the app and how clock times are shown. New choices apply immediately and save with your other settings.",
+    "subtitle": "Choose the language used across the app and how clock times are shown. New choices apply and save at once.",
     "label": "Language",
     "systemDefault": "System default",
     "helpText": "Each language is shown in its own writing. Missing translations fall back to English.",
@@ -1011,7 +1011,7 @@
       "subtitle": "Where ChaosEngineAI stores chats, settings, benchmark runs, documents, workspaces, prompts and film projects. Change to a cloud-synced folder (Dropbox, iCloud) to back up or share across machines. API keys and the agent access token stay in your user profile.",
       "browseButton": "Browse...",
       "resetButton": "Reset to default",
-      "helpText": "Changes take effect after the backend restarts. Chats, settings, documents, workspaces, prompts and film projects (with their clips) are copied to the new place; the old files are left in place. Generated images and videos, film exports and model files are not copied: they stay in the old folder, and the restart prompt lists them."
+      "helpText": "Changes take effect after the backend restarts. Chats, settings, documents, workspaces, prompts and film projects (with their clips) are copied to the new place; the old files are left in place. Generated images and videos, film exports and model files are not copied: they stay in the old folder, which is listed here after the restart."
     },
     "deliveryFolders": {
       "title": "Delivery folders",
@@ -1027,7 +1027,6 @@
     "modelDirectories": {
       "title": "Model directories",
       "subtitle": "Add the folders ChaosEngineAI should scan for local models, including custom paths and shared model directories.",
-      "saveButton": "Save settings",
       "labelPlaceholder": "Label (e.g. Shared models)",
       "browseButton": "Browse…",
       "addButton": "Add",
@@ -1044,7 +1043,6 @@
       "title": "Remote providers",
       "subtitle": "Use a cloud API that speaks the OpenAI format when no local model is loaded. Keys are stored on this computer, in your user profile (secrets.json), not in the data folder.",
       "addButton": "+ Add provider",
-      "saveButton": "Save settings",
       "emptyState": "No remote providers configured. Add one to use cloud models as a fallback.",
       "labelField": "Label",
       "modelField": "Model name",
@@ -1057,7 +1055,6 @@
     "huggingFace": {
       "title": "Hugging Face",
       "subtitle": "Required for gated models like Mistral, Llama, Gemma. Get one at huggingface.co/settings/tokens",
-      "saveButton": "Save settings",
       "tokenLabel": "Hugging Face token",
       "tokenStoredPlaceholder": "•••• stored ••••",
       "tokenPlaceholder": "hf_...",
@@ -1159,7 +1156,12 @@
     "about": {
       "title": "About",
       "version": "ChaosEngineAI {version}"
-    }
+    },
+    "saveNote": {
+      "saving": "Saving...",
+      "saved": "Saved"
+    },
+    "saveAndRestart": "Save and restart"
   },
   "modelLaunchModal": {
     "defaultTitle": "Select model",
@@ -1418,7 +1420,6 @@
       "done": "Done",
       "error": "Failed"
     },
-    "pathSavedRestart": "Path saved. Restart the backend for new downloads to land on the new drive.",
     "pathSaved": "Path saved.",
     "resetDoneRestart": "Reset to default. Restart the backend to use the default location.",
     "resetDone": "Reset to default.",
@@ -1434,7 +1435,6 @@
     "usingDefault": "using default",
     "browse": "Browse...",
     "saving": "Saving...",
-    "savePath": "Save path",
     "resetToDefault": "Reset to default",
     "restarting": "Restarting...",
     "restartBackendNow": "Restart backend now",
@@ -1444,8 +1444,7 @@
     "filesProgress": "{copied} / {total} files",
     "restartBackend": "Restart backend",
     "sharedDir": "Shared models folder",
-    "sharedHint": "Used by Link to shared folder, which links a GGUF into <publisher>/<model>/ here without copying it. Keep it on the same drive as your models.",
-    "saveSharedDir": "Save folder"
+    "sharedHint": "Used by Link to shared folder, which links a GGUF into <publisher>/<model>/ here without copying it. Keep it on the same drive as your models."
   },
   "acceleratorCard": {
     "platform": {

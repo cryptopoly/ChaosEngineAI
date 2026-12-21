@@ -7,11 +7,10 @@
  * locale's JSON tree on GitHub.
  *
  * On dropdown change we *both* (a) call ``changeLocale`` so i18next
- * re-renders the live UI immediately, and (b) mutate ``settingsDraft``
- * so the user's save click persists the choice through the existing
- * ``onSaveSettings`` flow.  Without (a) the user would have to save +
- * restart before seeing the new locale; without (b) the choice would
- * vanish on reload.
+ * re-renders the live UI immediately, and (b) save the choice at once
+ * (SHELL-5), with a "Saved" note beside it.  Without (a) the user would
+ * have to restart before seeing the new locale; without (b) the choice
+ * would vanish on reload.
  */
 
 import { useTranslation } from "react-i18next";
@@ -19,11 +18,12 @@ import { invoke } from "@tauri-apps/api/core";
 import { Panel } from "../../components/Panel";
 import { CopyButton } from "../../components/CopyButton";
 import { Disclosure } from "../../components/Disclosure";
-import { updateSettings } from "../../api";
 import { changeLocale, detectLocale, EXPERIMENTAL_LOCALES, SUPPORTED_LOCALES, type SupportedLocale } from "../../i18n";
 import enMeta from "../../locales/en/meta.json";
 import type { SettingsDraft } from "../../types/chat";
 import type { SetStateAction } from "react";
+import { SaveNote, useSaveNotes } from "./saveNote";
+import type { SaveSettingsPatch } from "./settingsPatch";
 
 /**
  * Push the picked locale into the Tauri shell so native menu / tray /
@@ -51,13 +51,16 @@ const REPO_TRANSLATIONS_BASE =
 export interface LanguagePanelProps {
   settingsDraft: SettingsDraft;
   onSettingsDraftChange: (action: SetStateAction<SettingsDraft>) => void;
+  onSaveSettingsPatch: SaveSettingsPatch;
 }
 
 export function LanguagePanel({
   settingsDraft,
   onSettingsDraftChange,
+  onSaveSettingsPatch,
 }: LanguagePanelProps) {
   const { t, i18n } = useTranslation("common");
+  const { notes, run } = useSaveNotes();
 
   const locales: LocaleEntry[] = (enMeta as { supportedLocales: LocaleEntry[] }).supportedLocales;
   const selected = settingsDraft.locale || "system";
@@ -78,12 +81,9 @@ export function LanguagePanel({
 
   const handleLocaleChange = (next: string) => {
     onSettingsDraftChange((current) => ({ ...current, locale: next }));
-    // Persist immediately — matches the FirstLaunchLocaleBanner contract:
-    // a locale pick should survive a cold restart without requiring the
-    // user to click the page-level Save button. The PATCH is
-    // fire-and-forget; on failure the user simply sees the dropdown
-    // revert to the previous value on next cold start.
-    void updateSettings({ locale: next });
+    // Persist immediately (the FirstLaunchLocaleBanner contract): a locale pick survives a cold restart.
+    // A refused save shows its reason beside the dropdown.
+    void run("locale", () => onSaveSettingsPatch({ locale: next }));
     // Apply live so the UI flips immediately.
     if (next === "system") {
       // Back to the system language now, the same one a cold start would
@@ -100,7 +100,7 @@ export function LanguagePanel({
 
   const handleClockChange = (next: SettingsDraft["clockFormat"]) => {
     onSettingsDraftChange((current) => ({ ...current, clockFormat: next }));
-    void updateSettings({ clockFormat: next });
+    void run("clockFormat", () => onSaveSettingsPatch({ clockFormat: next }));
   };
 
   return (
@@ -108,7 +108,7 @@ export function LanguagePanel({
       title={t("languagePanel.title", { defaultValue: "Language and time" })}
       subtitle={t("languagePanel.subtitle", {
         defaultValue:
-          "Choose the language used across the app and how clock times are shown. New choices apply immediately and save with your other settings.",
+          "Choose the language used across the app and how clock times are shown. New choices apply and save at once.",
       })}
     >
       <div className="control-stack">
@@ -128,6 +128,7 @@ export function LanguagePanel({
             ))}
           </select>
         </label>
+        <SaveNote state={notes.locale} testId="locale-note" />
         {showCommunityNote ? (
           <p className="help-text" data-testid="language-community-note">
             {t("languagePanel.communityNote", {
@@ -168,6 +169,7 @@ export function LanguagePanel({
               </button>
             ))}
           </div>
+          <SaveNote state={notes.clockFormat} testId="clock-note" />
         </div>
         <p className="help-text">
           {t("languagePanel.clockHint", {

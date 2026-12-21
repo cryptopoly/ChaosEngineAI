@@ -12,6 +12,7 @@ import {
   type StorageSettingsSnapshot,
 } from "../../api";
 import { appConfirmAction } from "../../utils/appConfirm";
+import { SaveNote, useSaveNotes } from "./saveNote";
 
 export interface ModelStoragePanelProps {
   backendOnline: boolean;
@@ -101,21 +102,20 @@ export function ModelStoragePanel({
   const [error, setError] = useState<string | null>(null);
   const [startingMove, setStartingMove] = useState(false);
   const [lmDraft, setLmDraft] = useState<string | null>(null);
-  const [lmSaving, setLmSaving] = useState(false);
+  const { notes, run } = useSaveNotes();
+  const lmSaving = notes.sharedDir?.status === "saving";
 
-  async function handleSaveSharedDir() {
-    if (lmSaving || lmDraft === null) return;
-    setLmSaving(true);
-    setError(null);
-    try {
-      await updateSharedModelsDir(lmDraft.trim());
+  /** The shared models folder saves on leaving the field, Enter or a Browse pick (SHELL-5). */
+  function saveSharedDir(value: string | null) {
+    if (lmSaving || value === null || value.trim() === (snapshot?.lmstudioDir ?? "").trim()) {
+      setLmDraft(null);
+      return;
+    }
+    void run("sharedDir", async () => {
+      await updateSharedModelsDir(value.trim());
       setLmDraft(null);
       await refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLmSaving(false);
-    }
+    });
   }
 
   const refresh = useCallback(async () => {
@@ -160,19 +160,17 @@ export function ModelStoragePanel({
     if (next) setDraftPath(next);
   }
 
-  async function handleSavePath() {
+  /** The cache path is read when the backend starts, so it saves with a restart (SHELL-5). */
+  async function handleSaveAndRestart() {
     if (saving) return;
     setSaving(true);
     setError(null);
     setSavedMessage(null);
     try {
       const result = await updateHfCachePath(draftPath.trim());
-      setSavedMessage(
-        result.restartRequired
-          ? t("modelStoragePanel.pathSavedRestart", { defaultValue: "Path saved. Restart the backend for new downloads to land on the new drive." })
-          : t("modelStoragePanel.pathSaved", { defaultValue: "Path saved." }),
-      );
+      setSavedMessage(t("modelStoragePanel.pathSaved", { defaultValue: "Path saved." }));
       await refresh();
+      if (result.restartRequired) onRestartServer();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -314,12 +312,12 @@ export function ModelStoragePanel({
             <button
               className="primary-button"
               type="button"
-              onClick={() => void handleSavePath()}
-              disabled={saving || moveActive || !pathDirty}
+              onClick={() => void handleSaveAndRestart()}
+              disabled={saving || moveActive || !pathDirty || Boolean(busyAction)}
             >
               {saving
                 ? t("modelStoragePanel.saving", { defaultValue: "Saving..." })
-                : t("modelStoragePanel.savePath", { defaultValue: "Save path" })}
+                : t("settingsTab.saveAndRestart", { defaultValue: "Save and restart" })}
             </button>
             <button
               className="secondary-button"
@@ -388,6 +386,12 @@ export function ModelStoragePanel({
               aria-label={t("modelStoragePanel.sharedDir", { defaultValue: "Shared models folder" })}
               value={lmDraft ?? snapshot.lmstudioDir ?? ""}
               onChange={(event) => setLmDraft(event.target.value)}
+              onBlur={() => saveSharedDir(lmDraft)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") saveSharedDir(lmDraft);
+                if (event.key === "Escape") setLmDraft(null);
+              }}
+              aria-invalid={notes.sharedDir?.status === "error" || undefined}
               disabled={lmSaving}
             />
             <button
@@ -395,23 +399,14 @@ export function ModelStoragePanel({
               type="button"
               onClick={async () => {
                 const next = await onPickDirectory(lmDraft ?? snapshot.lmstudioDir ?? "");
-                if (next) setLmDraft(next);
+                if (next) saveSharedDir(next);
               }}
               disabled={lmSaving}
             >
               {t("modelStoragePanel.browse", { defaultValue: "Browse..." })}
             </button>
-            <button
-              className="primary-button"
-              type="button"
-              onClick={() => void handleSaveSharedDir()}
-              disabled={lmSaving || lmDraft === null}
-            >
-              {lmSaving
-                ? t("modelStoragePanel.saving", { defaultValue: "Saving..." })
-                : t("modelStoragePanel.saveSharedDir", { defaultValue: "Save folder" })}
-            </button>
           </div>
+          <SaveNote state={notes.sharedDir} testId="shared-dir-note" />
 
           {moveJob && (moveActive || moveDone || moveError) ? (
             <div className="callout image-callout" style={{ marginTop: 14 }}>

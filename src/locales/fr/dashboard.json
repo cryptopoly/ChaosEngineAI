@@ -108,6 +108,12 @@
     "imageModels": "Modèles d’image",
     "videoModels": "Modèles vidéo",
     "voiceModels": "Modèles vocaux",
-    "musicModels": "Modèles de musique et d’audio"
+    "musicModels": "Modèles de musique et d’audio",
+    "getPick": null,
+    "pickDownloading": null,
+    "pickSummary": null,
+    "pickSummaryNoSize": null,
+    "pickFits": null,
+    "pickTight": null
   }
 }

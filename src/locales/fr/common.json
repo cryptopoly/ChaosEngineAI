@@ -774,7 +774,7 @@
   },
   "languagePanel": {
     "title": "Langue et heure",
-    "subtitle": "Choisissez la langue utilisée dans l'app et le format des heures. Les nouveaux choix s'appliquent immédiatement et sont enregistrés avec vos autres paramètres.",
+    "subtitle": null,
     "label": "Langue",
     "systemDefault": "Par défaut système",
     "helpText": null,
@@ -1011,7 +1011,7 @@
       "subtitle": "Emplacement où ChaosEngineAI stocke les discussions, réglages, exécutions de benchmark, documents, espaces de travail, prompts et projets de film. Choisissez un dossier synchronisé dans le cloud (Dropbox, iCloud) pour sauvegarder ou partager entre machines. Les clés API et le jeton d'accès de l'agent restent dans votre profil utilisateur.",
       "browseButton": "Parcourir...",
       "resetButton": "Réinitialiser",
-      "helpText": "Les changements prennent effet après le redémarrage du backend. Les discussions, réglages, documents, espaces de travail, prompts et projets de film (avec leurs clips) sont copiés vers le nouvel emplacement ; les anciens fichiers restent en place. Les images et vidéos générées, les exports de film et les fichiers de modèles ne sont pas copiés : ils restent dans l'ancien dossier, et l'invite de redémarrage les liste."
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "Dossiers de livraison",
@@ -1027,7 +1027,6 @@
     "modelDirectories": {
       "title": "Répertoires de modèles",
       "subtitle": "Ajoutez les dossiers que ChaosEngineAI doit analyser pour trouver des modèles locaux, y compris des chemins personnalisés et des répertoires de modèles partagés.",
-      "saveButton": "Enregistrer",
       "labelPlaceholder": "Libellé (p. ex. Modèles partagés)",
       "browseButton": "Parcourir…",
       "addButton": "Ajouter",
@@ -1044,7 +1043,6 @@
       "title": "Fournisseurs distants",
       "subtitle": "Utilisez une API cloud compatible avec le format OpenAI lorsqu'aucun modèle local n'est chargé. Les clés sont stockées sur cet ordinateur, dans votre profil utilisateur (secrets.json), et non dans le dossier de données.",
       "addButton": "+ Ajouter un fournisseur",
-      "saveButton": "Enregistrer les réglages",
       "emptyState": "Aucun fournisseur distant configuré. Ajoutez-en un pour utiliser des modèles cloud en repli.",
       "labelField": "Libellé",
       "modelField": "Nom du modèle",
@@ -1057,7 +1055,6 @@
     "huggingFace": {
       "title": "Hugging Face",
       "subtitle": "Requis pour les modèles à accès restreint comme Mistral, Llama, Gemma. Obtenez-en un sur huggingface.co/settings/tokens",
-      "saveButton": "Enregistrer",
       "tokenLabel": "Jeton Hugging Face",
       "tokenStoredPlaceholder": "•••• stocké ••••",
       "tokenPlaceholder": "hf_...",
@@ -1159,7 +1156,12 @@
     "about": {
       "title": null,
       "version": null
-    }
+    },
+    "saveNote": {
+      "saving": null,
+      "saved": null
+    },
+    "saveAndRestart": null
   },
   "modelLaunchModal": {
     "defaultTitle": "Sélectionner un modèle",
@@ -1418,7 +1420,6 @@
       "done": "Terminé",
       "error": "Échec"
     },
-    "pathSavedRestart": "Chemin enregistré. Redémarrez le backend pour que les nouveaux téléchargements arrivent sur le nouveau disque.",
     "pathSaved": "Chemin enregistré.",
     "resetDoneRestart": "Rétabli par défaut. Redémarrez le backend pour utiliser l'emplacement par défaut.",
     "resetDone": "Rétabli par défaut.",
@@ -1434,7 +1435,6 @@
     "usingDefault": "valeur par défaut utilisée",
     "browse": "Parcourir...",
     "saving": "Enregistrement...",
-    "savePath": "Enregistrer le chemin",
     "resetToDefault": "Rétablir par défaut",
     "restarting": "Redémarrage...",
     "restartBackendNow": "Redémarrer le backend maintenant",
@@ -1444,8 +1444,7 @@
     "filesProgress": "{copied} / {total} fichiers",
     "restartBackend": "Redémarrer le backend",
     "sharedDir": "Dossier de modèles partagé",
-    "sharedHint": "Utilisé par Lier au dossier partagé, qui lie un GGUF dans <publisher>/<model>/ ici sans le copier. Gardez-le sur le même disque que vos modèles.",
-    "saveSharedDir": "Enregistrer le dossier"
+    "sharedHint": "Utilisé par Lier au dossier partagé, qui lie un GGUF dans <publisher>/<model>/ ici sans le copier. Gardez-le sur le même disque que vos modèles."
   },
   "acceleratorCard": {
     "platform": {

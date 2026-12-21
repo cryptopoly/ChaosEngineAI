@@ -7,8 +7,8 @@ import { openApp, openTab, primaryNav } from "./helpers";
 // and the sliders and switches sit under a closed Expert group with a summary, a changed mark and Reset.
 // Server: the status, the address and the four actions on one row, the five tiles side by side, and the Connect
 // panel closed with the address and its Copy button on its one line.
-// Dashboard: on a fresh install the first thing on the page is the best fit with one next step; the empty process
-// table sits under a closed group.
+// Dashboard: on a fresh install the first thing on the page is Start here (its ranked chat pick is checked in
+// 77-shell-decisions); the empty process table sits under a closed group.
 // Settings: every section's panels have one width, so switching sections never changes it.
 // The workspace answer is patched in the browser; nothing is downloaded, loaded or run.
 
@@ -123,10 +123,14 @@ test("Server: status, address and the actions on one row; four tiles side by sid
   await expect(connect.getByRole("button", { name: "Copy" })).toBeVisible();
 });
 
-test("Dashboard on a fresh install points at the Models pages and names no model; empty process table closed", async ({ page }) => {
+test("Dashboard on a fresh install without a ranked pick points at the Models pages; empty process table closed", async ({ page }) => {
   await patchWorkspace(page, (body) => {
     body.library = [];
     body.system = { ...body.system, runningLlmProcesses: [] };
+    // No ranked chat advice: Start here offers the Models pages only.
+    for (const family of body.featuredModels ?? []) {
+      for (const variant of family.variants ?? []) variant.advice = [];
+    }
   });
   await openApp(page);
   await openTop(page, "Dashboard");
@@ -157,6 +161,7 @@ test("Dashboard with a chat model on disk shows no Start here card", async ({ pa
   await openTop(page, "Dashboard");
   await expect(page.locator(".stat-grid").first()).toBeVisible();
   await expect(page.locator(".start-here-card")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Hardware fit" })).toBeVisible();
 });
 
 const SECTIONS = ["General", "Storage", "Providers", "Integrations", "Skills", "Diagnostics", "Accelerators", "Disk usage"];

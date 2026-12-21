@@ -774,7 +774,7 @@
   },
   "languagePanel": {
     "title": "Sprache und Uhrzeit",
-    "subtitle": "Wähle die Sprache der App und das Format der Uhrzeiten. Neue Auswahlen wirken sofort und werden mit den anderen Einstellungen gespeichert.",
+    "subtitle": null,
     "label": "Sprache",
     "systemDefault": "Systemstandard",
     "helpText": null,
@@ -1011,7 +1011,7 @@
       "subtitle": "Hier speichert ChaosEngineAI Chats, Einstellungen, Benchmark-Läufe, Dokumente, Arbeitsbereiche, Prompts und Filmprojekte. Wähle einen Cloud-synchronisierten Ordner (Dropbox, iCloud), um sie zu sichern oder auf mehreren Rechnern zu teilen. API-Schlüssel und das Agenten-Zugriffstoken bleiben in deinem Benutzerprofil.",
       "browseButton": "Durchsuchen...",
       "resetButton": "Auf Standard zurücksetzen",
-      "helpText": "Änderungen werden nach einem Neustart des Backends wirksam. Chats, Einstellungen, Dokumente, Arbeitsbereiche, Prompts und Filmprojekte (mit ihren Clips) werden an den neuen Ort kopiert; die alten Dateien bleiben bestehen. Generierte Bilder und Videos, Film-Exporte und Modelldateien werden nicht kopiert: Sie bleiben im alten Ordner, und die Neustart-Meldung listet sie auf."
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "Ausgabeordner",
@@ -1027,7 +1027,6 @@
     "modelDirectories": {
       "title": "Modellverzeichnisse",
       "subtitle": "Füge die Ordner hinzu, die ChaosEngineAI nach lokalen Modellen durchsuchen soll, inklusive eigener Pfade und geteilter Modellverzeichnisse.",
-      "saveButton": "Einstellungen speichern",
       "labelPlaceholder": "Bezeichnung (z. B. Geteilte Modelle)",
       "browseButton": "Durchsuchen…",
       "addButton": "Hinzufügen",
@@ -1044,7 +1043,6 @@
       "title": "Remote-Anbieter",
       "subtitle": "Nutze eine Cloud-API im OpenAI-Format, wenn kein lokales Modell geladen ist. Schlüssel werden auf diesem Computer in deinem Benutzerprofil (secrets.json) gespeichert, nicht im Datenordner.",
       "addButton": "+ Anbieter hinzufügen",
-      "saveButton": "Einstellungen speichern",
       "emptyState": "Keine Remote-Anbieter konfiguriert. Füge einen hinzu, um Cloud-Modelle als Fallback zu nutzen.",
       "labelField": "Bezeichnung",
       "modelField": "Modellname",
@@ -1057,7 +1055,6 @@
     "huggingFace": {
       "title": "Hugging Face",
       "subtitle": "Erforderlich für gated-Modelle wie Mistral, Llama, Gemma. Token unter huggingface.co/settings/tokens erstellen",
-      "saveButton": "Einstellungen speichern",
       "tokenLabel": "Hugging-Face-Token",
       "tokenStoredPlaceholder": "•••• gespeichert ••••",
       "tokenPlaceholder": "hf_...",
@@ -1159,7 +1156,12 @@
     "about": {
       "title": null,
       "version": null
-    }
+    },
+    "saveNote": {
+      "saving": null,
+      "saved": null
+    },
+    "saveAndRestart": null
   },
   "modelLaunchModal": {
     "defaultTitle": "Modell auswählen",
@@ -1418,7 +1420,6 @@
       "done": "Fertig",
       "error": "Fehlgeschlagen"
     },
-    "pathSavedRestart": "Pfad gespeichert. Starte das Backend neu, damit neue Downloads auf dem neuen Laufwerk landen.",
     "pathSaved": "Pfad gespeichert.",
     "resetDoneRestart": "Auf Standard zurückgesetzt. Starte das Backend neu, um den Standardort zu verwenden.",
     "resetDone": "Auf Standard zurückgesetzt.",
@@ -1434,7 +1435,6 @@
     "usingDefault": "Standard wird verwendet",
     "browse": "Durchsuchen...",
     "saving": "Wird gespeichert...",
-    "savePath": "Pfad speichern",
     "resetToDefault": "Auf Standard zurücksetzen",
     "restarting": "Wird neu gestartet...",
     "restartBackendNow": "Backend jetzt neu starten",
@@ -1444,8 +1444,7 @@
     "filesProgress": "{copied} / {total} Dateien",
     "restartBackend": "Backend neu starten",
     "sharedDir": "Freigegebener Modellordner",
-    "sharedHint": "Wird von „Mit freigegebenem Ordner verknüpfen“ verwendet, das ein GGUF hier unter <publisher>/<model>/ verlinkt, ohne es zu kopieren. Lege ihn auf dasselbe Laufwerk wie deine Modelle.",
-    "saveSharedDir": "Ordner speichern"
+    "sharedHint": "Wird von „Mit freigegebenem Ordner verknüpfen“ verwendet, das ein GGUF hier unter <publisher>/<model>/ verlinkt, ohne es zu kopieren. Lege ihn auf dasselbe Laufwerk wie deine Modelle."
   },
   "acceleratorCard": {
     "platform": {

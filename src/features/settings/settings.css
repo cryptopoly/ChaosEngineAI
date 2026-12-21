@@ -174,3 +174,23 @@
   color: var(--success);
   font-weight: 600;
 }
+
+/* SHELL-5: a short "Saved" note beside the change; a refusal stays in the danger colour. */
+.settings-layout .settings-save-note {
+  display: block;
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--success);
+}
+.settings-layout .settings-save-note--error {
+  color: var(--danger);
+}
+.settings-layout .directory-row .settings-save-note {
+  flex-basis: 100%;
+}
+.settings-layout .text-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.settings-layout .directory-row:has(.settings-save-note) {
+  flex-wrap: wrap;
+}

@@ -774,7 +774,7 @@
   },
   "languagePanel": {
     "title": "언어 및 시간",
-    "subtitle": "앱 전체에서 사용할 언어와 시계 표시 형식을 선택하세요. 새 선택은 즉시 적용되며 다른 설정과 함께 저장됩니다.",
+    "subtitle": null,
     "label": "언어",
     "systemDefault": "시스템 기본값",
     "helpText": null,
@@ -1011,7 +1011,7 @@
       "subtitle": "ChaosEngineAI가 채팅, 환경설정, 벤치마크 실행 기록, 문서, 워크스페이스, 프롬프트, 영상 프로젝트를 저장하는 위치입니다. 백업하거나 여러 컴퓨터에서 공유하려면 클라우드 동기화 폴더(Dropbox, iCloud)로 변경하세요. API 키와 에이전트 액세스 토큰은 사용자 프로필에 그대로 남습니다.",
       "browseButton": "찾아보기...",
       "resetButton": "기본값으로 재설정",
-      "helpText": "변경 사항은 백엔드를 다시 시작한 후 적용됩니다. 채팅, 환경설정, 문서, 워크스페이스, 프롬프트, 영상 프로젝트(클립 포함)는 새 위치로 복사되며 이전 파일은 그대로 남습니다. 생성된 이미지와 비디오, 영상 내보내기, 모델 파일은 복사되지 않고 이전 폴더에 남으며, 다시 시작 안내에 그 목록이 표시됩니다."
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "전달 폴더",
@@ -1027,7 +1027,6 @@
     "modelDirectories": {
       "title": "모델 디렉터리",
       "subtitle": "사용자 지정 경로 및 공유 모델 디렉터리를 포함하여 ChaosEngineAI가 로컬 모델을 스캔할 폴더를 추가합니다.",
-      "saveButton": "환경설정 저장",
       "labelPlaceholder": "레이블 (예: 공유 모델)",
       "browseButton": "찾아보기…",
       "addButton": "추가",
@@ -1044,7 +1043,6 @@
       "title": "원격 공급자",
       "subtitle": "로컬 모델이 로드되지 않았을 때 OpenAI 형식을 사용하는 클라우드 API를 이용합니다. 키는 데이터 폴더가 아니라 이 컴퓨터의 사용자 프로필(secrets.json)에 저장됩니다.",
       "addButton": "+ 공급자 추가",
-      "saveButton": "환경설정 저장",
       "emptyState": "구성된 원격 공급자가 없습니다. 클라우드 모델을 대체로 사용하려면 하나를 추가하세요.",
       "labelField": "레이블",
       "modelField": "모델 이름",
@@ -1057,7 +1055,6 @@
     "huggingFace": {
       "title": "Hugging Face",
       "subtitle": "Mistral, Llama, Gemma와 같은 게이트 모델에 필요합니다. huggingface.co/settings/tokens에서 발급하세요",
-      "saveButton": "환경설정 저장",
       "tokenLabel": "Hugging Face 토큰",
       "tokenStoredPlaceholder": "•••• 저장됨 ••••",
       "tokenPlaceholder": "hf_...",
@@ -1159,7 +1156,12 @@
     "about": {
       "title": null,
       "version": null
-    }
+    },
+    "saveNote": {
+      "saving": null,
+      "saved": null
+    },
+    "saveAndRestart": null
   },
   "modelLaunchModal": {
     "defaultTitle": "모델 선택",
@@ -1418,7 +1420,6 @@
       "done": "완료",
       "error": "실패"
     },
-    "pathSavedRestart": "경로가 저장되었습니다. 새 다운로드가 새 드라이브에 저장되도록 백엔드를 다시 시작하세요.",
     "pathSaved": "경로가 저장되었습니다.",
     "resetDoneRestart": "기본값으로 되돌렸습니다. 기본 위치를 사용하려면 백엔드를 다시 시작하세요.",
     "resetDone": "기본값으로 되돌렸습니다.",
@@ -1434,7 +1435,6 @@
     "usingDefault": "기본값 사용 중",
     "browse": "찾아보기...",
     "saving": "저장 중...",
-    "savePath": "경로 저장",
     "resetToDefault": "기본값으로 되돌리기",
     "restarting": "다시 시작 중...",
     "restartBackendNow": "지금 백엔드 다시 시작",
@@ -1444,8 +1444,7 @@
     "filesProgress": "{copied} / {total}개 파일",
     "restartBackend": "백엔드 다시 시작",
     "sharedDir": "공유 모델 폴더",
-    "sharedHint": "공유 폴더에 링크에서 사용하며, GGUF를 복사하지 않고 이곳의 <publisher>/<model>/에 링크합니다. 모델과 같은 드라이브에 두세요.",
-    "saveSharedDir": "폴더 저장"
+    "sharedHint": "공유 폴더에 링크에서 사용하며, GGUF를 복사하지 않고 이곳의 <publisher>/<model>/에 링크합니다. 모델과 같은 드라이브에 두세요."
   },
   "acceleratorCard": {
     "platform": {

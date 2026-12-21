@@ -108,6 +108,12 @@
     "imageModels": "影像模型",
     "videoModels": "影片模型",
     "voiceModels": "語音模型",
-    "musicModels": "音樂模型"
+    "musicModels": "音樂模型",
+    "getPick": null,
+    "pickDownloading": null,
+    "pickSummary": null,
+    "pickSummaryNoSize": null,
+    "pickFits": null,
+    "pickTight": null
   }
 }

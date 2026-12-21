@@ -7,6 +7,7 @@ import { API_BASE, openApp, primaryNav, RUN_HOME, TOKEN } from "./helpers";
 // - a saved Hugging Face token shows only as a masked placeholder, and "Remove token" deletes it (saving with an
 //   empty field keeps a stored token, so there was no way to remove one);
 // - an error from a refused save (a plain-http provider) goes once a save goes through.
+// Settings save each change at once (SHELL-5, D0291): a field saves on leaving it or on Enter.
 
 const HF = "hf_e2eSecretsTokenAbcd";
 
@@ -23,18 +24,20 @@ test("Hugging Face token: masked once saved, kept out of settings.json, and remo
   // A refused save leaves its reason on screen ...
   await page.getByRole("button", { name: "+ Add provider" }).click();
   const card = page.locator(".remote-provider-card").first();
-  await card.getByLabel("API base URL (must be HTTPS)").fill("http://example.test/v1");
-  const save = page.locator(".settings-content").getByRole("button", { name: "Save settings" }).first();
-  await save.click();
+  const apiBase = card.getByLabel("API base URL (must be HTTPS)");
+  await apiBase.fill("http://example.test/v1");
+  await apiBase.press("Enter");
   const refused = page.getByText("Remote providers must use HTTPS unless they point to localhost.");
   await expect(refused).toBeVisible();
+  await expect(apiBase).toHaveAttribute("aria-invalid", "true");
 
   // ... until a save goes through. Remove the provider again so later specs start with none.
   await card.getByRole("button", { name: "Remove" }).click();
+  await expect(refused).toHaveCount(0);
   const field = page.getByLabel("Hugging Face token");
   await field.fill(HF);
-  await save.click();
-  await expect(refused).toHaveCount(0);
+  await field.press("Enter");
+  await expect(page.getByTestId("hf-token-note")).toHaveText(/Saved/);
   await expect(field).toHaveValue("");
   await expect(field).toHaveAttribute("placeholder", `••••••••${HF.slice(-4)}`);
   expect((await settings(request)).hasHuggingFaceToken).toBe(true);

@@ -774,7 +774,7 @@
   },
   "languagePanel": {
     "title": "Idioma y hora",
-    "subtitle": "Elige el idioma usado en toda la app y cómo se muestran las horas. Los cambios se aplican al instante y se guardan con tus demás ajustes.",
+    "subtitle": null,
     "label": "Idioma",
     "systemDefault": "Predeterminado del sistema",
     "helpText": null,
@@ -1011,7 +1011,7 @@
       "subtitle": "Dónde guarda ChaosEngineAI los chats, la configuración, las ejecuciones de benchmark, los documentos, los espacios de trabajo, los prompts y los proyectos de película. Cámbialo a una carpeta sincronizada en la nube (Dropbox, iCloud) para hacer copias de seguridad o compartir entre equipos. Las claves de API y el token de acceso del agente permanecen en tu perfil de usuario.",
       "browseButton": "Examinar...",
       "resetButton": "Restablecer al predeterminado",
-      "helpText": "Los cambios se aplican cuando el backend se reinicia. Los chats, la configuración, los documentos, los espacios de trabajo, los prompts y los proyectos de película (con sus clips) se copian a la nueva ubicación; los archivos antiguos se dejan donde estaban. Las imágenes y videos generados, las exportaciones de película y los archivos de modelos no se copian: permanecen en la carpeta anterior, y el aviso de reinicio los lista."
+      "helpText": null
     },
     "deliveryFolders": {
       "title": "Carpetas de entrega",
@@ -1027,7 +1027,6 @@
     "modelDirectories": {
       "title": "Directorios de modelos",
       "subtitle": "Añade las carpetas que ChaosEngineAI debe escanear en busca de modelos locales, incluidas rutas personalizadas y directorios de modelos compartidos.",
-      "saveButton": "Guardar configuración",
       "labelPlaceholder": "Etiqueta (p. ej., Modelos compartidos)",
       "browseButton": "Examinar…",
       "addButton": "Añadir",
@@ -1044,7 +1043,6 @@
       "title": "Proveedores remotos",
       "subtitle": "Usa una API en la nube que hable el formato de OpenAI cuando no haya ningún modelo local cargado. Las claves se guardan en este equipo, en tu perfil de usuario (secrets.json), no en la carpeta de datos.",
       "addButton": "+ Añadir proveedor",
-      "saveButton": "Guardar configuración",
       "emptyState": "Ningún proveedor remoto configurado. Añade uno para usar modelos en la nube como plan de respaldo.",
       "labelField": "Etiqueta",
       "modelField": "Nombre del modelo",
@@ -1057,7 +1055,6 @@
     "huggingFace": {
       "title": "Hugging Face",
       "subtitle": "Necesario para modelos restringidos como Mistral, Llama, Gemma. Consigue uno en huggingface.co/settings/tokens",
-      "saveButton": "Guardar configuración",
       "tokenLabel": "Token de Hugging Face",
       "tokenStoredPlaceholder": "•••• almacenado ••••",
       "tokenPlaceholder": "hf_...",
@@ -1159,7 +1156,12 @@
     "about": {
       "title": null,
       "version": null
-    }
+    },
+    "saveNote": {
+      "saving": null,
+      "saved": null
+    },
+    "saveAndRestart": null
   },
   "modelLaunchModal": {
     "defaultTitle": "Seleccionar modelo",
@@ -1418,7 +1420,6 @@
       "done": "Listo",
       "error": "Error"
     },
-    "pathSavedRestart": "Ruta guardada. Reinicia el backend para que las nuevas descargas se guarden en la nueva unidad.",
     "pathSaved": "Ruta guardada.",
     "resetDoneRestart": "Restablecido a los valores por defecto. Reinicia el backend para usar la ubicación por defecto.",
     "resetDone": "Restablecido a los valores por defecto.",
@@ -1434,7 +1435,6 @@
     "usingDefault": "usando el valor por defecto",
     "browse": "Examinar...",
     "saving": "Guardando...",
-    "savePath": "Guardar ruta",
     "resetToDefault": "Restablecer valores por defecto",
     "restarting": "Reiniciando...",
     "restartBackendNow": "Reiniciar el backend ahora",
@@ -1444,8 +1444,7 @@
     "filesProgress": "{copied} / {total} archivos",
     "restartBackend": "Reiniciar el backend",
     "sharedDir": "Carpeta de modelos compartida",
-    "sharedHint": "La usa Enlazar a la carpeta compartida, que enlaza aquí un GGUF en <publisher>/<model>/ sin copiarlo. Mantenla en la misma unidad que tus modelos.",
-    "saveSharedDir": "Guardar carpeta"
+    "sharedHint": "La usa Enlazar a la carpeta compartida, que enlaza aquí un GGUF en <publisher>/<model>/ sin copiarlo. Mantenla en la misma unidad que tus modelos."
   },
   "acceleratorCard": {
     "platform": {

@@ -5,7 +5,9 @@
  * keeps 20) as a strip to look at again or resume.
  */
 import type { TFunction } from "i18next";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { fetchVideoUpscaleFrameUrl } from "../../api";
 import { StudioResultArea, type StudioResultAction } from "../../components/studio/StudioResultArea";
 import type { VideoUpscaleJob, VideoUpscaleState } from "../../api/videoUpscale";
 import { UpscaleJobView } from "./UpscaleJobCard";
@@ -28,6 +30,50 @@ export function stateLabel(state: VideoUpscaleState, t: TFunction<"studio">): st
     default:
       return t("videoUpscale.recent.interrupted", { defaultValue: "Stopped" });
   }
+}
+
+/** A strip tile: the finished video's first frame when there is one, else the file name; the state stays under it. */
+function JobTile({ job }: { job: VideoUpscaleJob }) {
+  const { t } = useTranslation("studio");
+  const [frame, setFrame] = useState<string | null>(null);
+  const done = job.state === "done";
+  useEffect(() => {
+    setFrame(null);
+    if (!done) return undefined;
+    let cancelled = false;
+    let made: string | null = null;
+    fetchVideoUpscaleFrameUrl(job.id, "output")
+      .then((url) => {
+        if (cancelled) {
+          if (url) URL.revokeObjectURL(url);
+          return;
+        }
+        made = url;
+        setFrame(url);
+      })
+      .catch(() => undefined); // gone after a restart: the text tile stays
+    return () => {
+      cancelled = true;
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [job.id, done]);
+  const target = t("videoUpscale.job.target", { defaultValue: "to {width} × {height}", width: job.width, height: job.height });
+  const state = `${stateLabel(job.state, t)}${isLive(job.state) ? ` · ${percentDone(job)}%` : ""}`;
+  if (frame) {
+    return (
+      <span className="video-upscale__tile video-upscale__tile--frame" data-state={job.state} title={`${job.input}\n${target}`}>
+        <img src={frame} alt="" />
+        <small>{state}</small>
+      </span>
+    );
+  }
+  return (
+    <span className="video-upscale__tile" data-state={job.state} title={job.input}>
+      <strong>{fileNameOf(job.input)}</strong>
+      <small>{target}</small>
+      <small>{state}</small>
+    </span>
+  );
 }
 
 export type UpscaleActionId = "cancel" | "resume" | "open" | "play" | "reveal" | "dismiss";
@@ -105,16 +151,7 @@ export function UpscaleResult({
       recent={recent.map((item) => ({
         id: item.id,
         label: fileNameOf(item.input),
-        thumb: (
-          <span className="video-upscale__tile" data-state={item.state} title={item.input}>
-            <strong>{fileNameOf(item.input)}</strong>
-            <small>{t("videoUpscale.job.target", { defaultValue: "to {width} × {height}", width: item.width, height: item.height })}</small>
-            <small>
-              {stateLabel(item.state, t)}
-              {isLive(item.state) ? ` · ${percentDone(item)}%` : ""}
-            </small>
-          </span>
-        ),
+        thumb: <JobTile job={item} />,
       }))}
       selectedId={job?.id ?? null}
       onSelect={(id) => {

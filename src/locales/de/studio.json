@@ -1070,7 +1070,7 @@
     "studio": {
       "title": "Sprachstudio",
       "openModels": "Sprachmodelle öffnen",
-      "cloneTask": "Eine Stimme klonen",
+      "voicesTask": null,
       "library": null
     },
     "savedToLibrary": "In der Bibliothek gespeichert",

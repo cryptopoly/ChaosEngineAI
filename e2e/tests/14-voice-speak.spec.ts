@@ -158,7 +158,7 @@ test("picker groups: Recommended, a graded Quick shortlist with an expander, Clo
   await expect(picker).not.toContainText("labelled as AI-made inside the file");
   await picker.locator(".voice-picker__group--clones").getByRole("button", { name: "Open Clone a voice" }).click();
   await expect(page.getByRole("dialog", { name: "Choose a voice" })).toHaveCount(0);
-  await expect(page.getByRole("tab", { name: "Clone a voice" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Voices", exact: true })).toHaveAttribute("aria-selected", "true");
 });
 
 test("typing a style never swaps the model: the installed style model runs throughout", async ({ page }) => {
@@ -287,7 +287,7 @@ test("a missing model stops Generate and offers Download; the design voice needs
 test("Voices groups every voice, filters by kind, Use in Speak sets the Speak voice, Delete asks first", async ({ page }) => {
   const seen = await mockVoiceApi(page, { clones: [ADA] });
   await goTo(page, "Voice", "Studio");
-  await page.getByRole("tab", { name: "Clone a voice" }).click();
+  await page.getByRole("tab", { name: "Voices", exact: true }).click();
   const list = page.locator(".voice-voices");
   for (const name of ["Heart", "Ryan", "Ada", "Design a voice"]) {
     await expect(list.locator(".voice-list__name strong", { hasText: new RegExp(`^${name}$`) }).first()).toBeVisible();
@@ -320,11 +320,11 @@ test("Voices groups every voice, filters by kind, Use in Speak sets the Speak vo
   await page.getByRole("tab", { name: "Speak" }).click();
   await expectSpeakVoice(page, /^Aiden/);
 
-  await page.getByRole("tab", { name: "Clone a voice" }).click();
+  await page.getByRole("tab", { name: "Voices", exact: true }).click();
   await page.locator(".voice-voices__actions").getByRole("button", { name: "Design a voice" }).click();
   await expectSpeakVoice(page, /Design a voice/);
 
-  await page.getByRole("tab", { name: "Clone a voice" }).click();
+  await page.getByRole("tab", { name: "Voices", exact: true }).click();
   await page.getByRole("button", { name: "Delete the voice Ada" }).click();
   await answerAppConfirm(page, false);
   expect(seen.deleted).toEqual([]);
@@ -338,7 +338,7 @@ test("Voices groups every voice, filters by kind, Use in Speak sets the Speak vo
 test("the chat voices: Chat's Voice popover sets read-aloud and calls with W6's rules; Voices holds no chat settings", async ({ page }) => {
   const seen = await mockVoiceApi(page, { clones: [ADA], installed: BOTH_CUSTOM });
   await goTo(page, "Voice", "Studio");
-  await page.getByRole("tab", { name: "Clone a voice" }).click();
+  await page.getByRole("tab", { name: "Voices", exact: true }).click();
   await expect(page.locator(".voice-voices")).toBeVisible();
   // The chat behaviour settings and the agent switch are not on Voices (Chat's Voice popover, Settings > Agent access).
   await expect(page.getByText("Read every chat reply aloud when it finishes")).toHaveCount(0);
@@ -389,7 +389,7 @@ test("a cloned voice's sample is made through speak and not kept in the Library"
     return route.fulfill({ json: { deleted: ["1790000000_abcdef12"] } });
   });
   await goTo(page, "Voice", "Studio");
-  await page.getByRole("tab", { name: "Clone a voice" }).click();
+  await page.getByRole("tab", { name: "Voices", exact: true }).click();
   await page.locator(".voice-list").getByRole("button", { name: "Play a sample of Ada", exact: true }).click();
   await expect.poll(() => bodies.length).toBe(1);
   expect(bodies[0]).toMatchObject({ voice: "clone:voice-1", text: "Hello! This is how I sound." });
@@ -488,7 +488,7 @@ test("Models > Use in Speak lands on Speak with that model's voice; a cloning mo
 
   await openTab(page, "Voice", "Models");
   await page.locator('[data-model-id="qwen3-tts-0.6b"]').getByRole("button", { name: "Browse voices" }).click();
-  await expect(page.getByRole("tab", { name: "Clone a voice" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Voices", exact: true })).toHaveAttribute("aria-selected", "true");
 });
 
 test.describe("375 px", () => {
@@ -522,7 +522,7 @@ test.describe("375 px", () => {
     await expect(page.locator(".voice-picker__group--quick .voice-card__main")).toHaveCount(20);
     await expectFits(page, ".drawer");
     await page.keyboard.press("Escape");
-    await page.getByRole("tab", { name: "Clone a voice" }).click();
+    await page.getByRole("tab", { name: "Voices", exact: true }).click();
     await expect(page.locator(".voice-voices")).toBeVisible();
     await expectFits(page, ".voice-voices");
     await goTo(page, "Voice", "Models");

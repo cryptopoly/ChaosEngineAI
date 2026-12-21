@@ -1070,7 +1070,7 @@
     "studio": {
       "title": "음성 스튜디오",
       "openModels": "음성 모델 열기",
-      "cloneTask": "음성 복제",
+      "voicesTask": null,
       "library": null
     },
     "savedToLibrary": "라이브러리에 저장됨",

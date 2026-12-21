@@ -1070,7 +1070,7 @@
     "studio": {
       "title": "Голосовая студия",
       "openModels": "Открыть голосовые модели",
-      "cloneTask": "Клонирование голоса",
+      "voicesTask": null,
       "library": null
     },
     "savedToLibrary": "Сохранено в библиотеке",

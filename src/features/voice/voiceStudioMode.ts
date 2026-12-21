@@ -1,5 +1,5 @@
 /** Which Voice Studio task opens: Speak the first time, then the last one used (kept in localStorage). Shown in the
- * order Speak, Clone a voice, Transcribe (voice studio UX audit, change 3): tasks, not tools. */
+ * order Speak, Voices, Transcribe (voice studio UX audit, change 3; the Voices tab was named Clone a voice until MEDIA-12). */
 
 /** The three Studio tasks. */
 export type StudioTask = "speak" | "clone" | "transcribe";

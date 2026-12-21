@@ -1070,7 +1070,7 @@
     "studio": {
       "title": "Voice Studio",
       "openModels": "Open Voice Models",
-      "cloneTask": "Clone a voice",
+      "voicesTask": "Voices",
       "library": "Library"
     },
     "savedToLibrary": "Saved to Library",

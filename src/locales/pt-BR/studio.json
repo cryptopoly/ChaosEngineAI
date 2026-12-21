@@ -1070,7 +1070,7 @@
     "studio": {
       "title": "Estúdio de voz",
       "openModels": "Abrir Modelos de voz",
-      "cloneTask": "Clonar uma voz",
+      "voicesTask": null,
       "library": null
     },
     "savedToLibrary": "Salvo na biblioteca",

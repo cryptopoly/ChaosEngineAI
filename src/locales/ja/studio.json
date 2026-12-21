@@ -1070,7 +1070,7 @@
     "studio": {
       "title": "音声スタジオ",
       "openModels": "音声モデルを開く",
-      "cloneTask": "ボイスをクローン",
+      "voicesTask": null,
       "library": null
     },
     "savedToLibrary": "ライブラリに保存しました",

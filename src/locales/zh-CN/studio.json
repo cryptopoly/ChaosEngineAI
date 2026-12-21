@@ -1070,7 +1070,7 @@
     "studio": {
       "title": "语音工作室",
       "openModels": "打开语音模型",
-      "cloneTask": "克隆语音",
+      "voicesTask": null,
       "library": null
     },
     "savedToLibrary": "已保存到资料库",

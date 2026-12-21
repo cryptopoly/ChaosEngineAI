@@ -1250,7 +1250,7 @@
       "quickNoteAddon": "음성 런타임의 추가 기능인 Kokoro입니다. 빠르고 1 GB 미만이며 속도만 지원합니다. {languages}개 언어의 음성 {count}종.",
       "cloneVoice": "음성 복제",
       "cloneVoiceDetail": "10~20초 녹음으로 만듭니다. 먼저 허락을 확인합니다.",
-      "cloneVoiceOpen": "음성 복제 열기"
+      "cloneVoiceOpen": null
     },
     "chatCalls": {
       "cost": "첫 오디오 {warm}초 ({cold}초, 콜드 스타트), {memory} GB",

@@ -1250,7 +1250,7 @@
       "quickNoteAddon": "Kokoro, un complemento del entorno de voz. Rápido, menos de 1 GB, solo velocidad. {count} voces en {languages} idiomas.",
       "cloneVoice": "Clonar una voz",
       "cloneVoiceDetail": "A partir de una grabación de 10 a 20 s. Primero confirmas el permiso.",
-      "cloneVoiceOpen": "Abrir Clonar una voz"
+      "cloneVoiceOpen": null
     },
     "chatCalls": {
       "cost": "primer audio {warm} s ({cold} s en frío), {memory} GB",

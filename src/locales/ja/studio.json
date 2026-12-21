@@ -1250,7 +1250,7 @@
       "quickNoteAddon": "Kokoro は音声ランタイムのアドオンです。高速で 1 GB 未満、速度のみに対応。{languages} 言語で {count} 種類のボイス。",
       "cloneVoice": "ボイスをクローン",
       "cloneVoiceDetail": "10〜20 秒の録音から作成します。最初に許可の確認が必要です。",
-      "cloneVoiceOpen": "「ボイスをクローン」を開く"
+      "cloneVoiceOpen": null
     },
     "chatCalls": {
       "cost": "最初の音声 {warm} 秒（コールド時 {cold} 秒）、{memory} GB",

@@ -1250,7 +1250,7 @@
       "quickNoteAddon": "Kokoro, ein Zusatz der Stimm-Laufzeit. Schnell, unter 1 GB, nur auf Geschwindigkeit ausgelegt. {count} Stimmen in {languages} Sprachen.",
       "cloneVoice": "Eine Stimme klonen",
       "cloneVoiceDetail": "Aus einer Aufnahme von 10 bis 20 s. Du bestätigst zuerst die Erlaubnis.",
-      "cloneVoiceOpen": "„Eine Stimme klonen“ öffnen"
+      "cloneVoiceOpen": null
     },
     "chatCalls": {
       "cost": "erstes Audio {warm} s ({cold} s kalt), {memory} GB",

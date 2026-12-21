@@ -264,7 +264,7 @@ export function VoicePicker({
                   ) : null
                 ) : (
                   <button type="button" className="secondary-button" onClick={onNewClone}>
-                    {t("voice.picker.cloneVoiceOpen", { defaultValue: "Open Clone a voice" })}
+                    {t("voice.picker.cloneVoiceOpen", { defaultValue: "Open Voices" })}
                   </button>
                 )}
               </ActionCard>

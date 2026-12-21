@@ -156,7 +156,7 @@ test("picker groups: Recommended, a graded Quick shortlist with an expander, Clo
   await expect(picker.locator(".voice-picker__group--more .voice-card__title")).toContainText(["Aiden", "Get more voices"]);
   // The cloning statement lives in the New cloned voice form, not in the picker (D-73).
   await expect(picker).not.toContainText("labelled as AI-made inside the file");
-  await picker.locator(".voice-picker__group--clones").getByRole("button", { name: "Open Clone a voice" }).click();
+  await picker.locator(".voice-picker__group--clones").getByRole("button", { name: "Open Voices" }).click();
   await expect(page.getByRole("dialog", { name: "Choose a voice" })).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "Voices", exact: true })).toHaveAttribute("aria-selected", "true");
 });

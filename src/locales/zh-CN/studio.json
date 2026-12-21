@@ -1250,7 +1250,7 @@
       "quickNoteAddon": "Kokoro 是语音运行时的附加组件。速度快，小于 1 GB，仅保证速度。{count} 种语音，覆盖 {languages} 种语言。",
       "cloneVoice": "克隆语音",
       "cloneVoiceDetail": "使用 10 到 20 秒的录音。你需要先确认授权。",
-      "cloneVoiceOpen": "打开“克隆语音”"
+      "cloneVoiceOpen": null
     },
     "chatCalls": {
       "cost": "首次音频 {warm} s（冷启动 {cold} s），{memory} GB",

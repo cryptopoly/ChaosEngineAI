@@ -1250,7 +1250,7 @@
       "quickNoteAddon": "Kokoro,為語音執行階段的附加元件。速度快、小於 1 GB,僅著重速度。共 {count} 種語音,支援 {languages} 種語言。",
       "cloneVoice": "複製語音",
       "cloneVoiceDetail": "使用 10 到 20 秒的錄音。您需要先確認授權。",
-      "cloneVoiceOpen": "開啟「複製語音」"
+      "cloneVoiceOpen": null
     },
     "chatCalls": {
       "cost": "首段音訊 {warm} 秒(冷啟動 {cold} 秒),{memory} GB",

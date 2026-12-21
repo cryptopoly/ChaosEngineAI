@@ -3088,8 +3088,7 @@
     },
     "tabsLabel": "项目",
     "settings": {
-      "models": "{format} · 图像模型 {imageModel} · 视频模型 {videoModel} · 旁白 {voice}",
-      "openAll": "更改尺寸、形状、模型和语音"
+      "onOverview": null
     }
   },
   "templates": {
@@ -3750,7 +3749,8 @@
       "exported": "已导出",
       "exportedPart": "已导出，缺少 {n} 个",
       "making": "制作中",
-      "paused": "已暂停"
+      "paused": "已暂停",
+      "noBrief": null
     },
     "cast": {
       "add": "添加角色",

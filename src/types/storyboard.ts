@@ -651,7 +651,9 @@ export type StoryboardStageShortCode =
   /** A batch is making this step's pictures or clips, or is paused with some left: `n` of `total` made so far
    * (design review M2). The step is current while it is. */
   | "making"
-  | "paused";
+  | "paused"
+  /** Overview: shots exist but the brief has no words (D0290); not done. */
+  | "no-brief";
 
 export interface StoryboardStageShort {
   code: StoryboardStageShortCode;

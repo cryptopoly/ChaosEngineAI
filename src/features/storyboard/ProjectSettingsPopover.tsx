@@ -1,7 +1,7 @@
 /**
- * "Project settings" in the project's header (D0178): the popover holds the name (rename) and one line with the film's
- * format, models and voice, which opens Film setup on Overview. The size, shape and frame rate are chosen there only
- * (D0230), so they are not repeated here.
+ * "Project settings" in the project's header (D0178): the popover holds the name (rename) and a link, "Film settings
+ * on Overview", which opens Overview. Overview is the one place to edit the film's size, shape, frame rate and models
+ * (D0230, D0290 / STUDIO-6), so none of them is repeated here; the button's title still says the format.
  *
  * Keyboard: the button toggles it; Escape closes it and returns focus to the button (Escape in a name with unsaved
  * typing puts the name back first); a click outside closes it after the name field has saved.
@@ -10,10 +10,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardProject } from "../../types";
 import { resolutionText } from "./formatLogic";
-import type { ModelChoice } from "./ProjectDefaultsPanel";
 import type { SaveResult } from "./unsavedText";
 import { useUnsavedText } from "./useUnsavedText";
-import { voiceDisplayName } from "./VoicePicker";
 import "./projectNav.css";
 
 export interface ProjectSettingsPopoverProps {
@@ -21,10 +19,8 @@ export interface ProjectSettingsPopoverProps {
   busy: boolean;
   /** Saves the name; a promise of whether it landed keeps a refused name for "Put it back" (S-O). */
   onRename: (name: string) => SaveResult;
-  /** Opens Overview with Project defaults expanded (models and voice). */
+  /** Opens Overview, the one place for the film's settings. */
   onOpenSettings: () => void;
-  imageModels?: ModelChoice[];
-  videoModels?: ModelChoice[];
   /** Starts open (tests). */
   defaultOpen?: boolean;
 }
@@ -88,7 +84,7 @@ function NameField({ name, disabled, onRename }: { name: string; disabled: boole
 }
 
 export function ProjectSettingsPopover({
-  project, busy, onRename, onOpenSettings, imageModels = [], videoModels = [], defaultOpen = false,
+  project, busy, onRename, onOpenSettings, defaultOpen = false,
 }: ProjectSettingsPopoverProps) {
   const { t } = useTranslation("studio");
   const [open, setOpen] = useState(defaultOpen);
@@ -116,8 +112,6 @@ export function ProjectSettingsPopover({
     };
   }, [open]);
 
-  const nameOf = (choices: ModelChoice[], id: string | null) =>
-    id ? (choices.find((c) => c.id === id)?.name ?? id) : t("board.defaults.automaticName", { defaultValue: "Automatic" });
   const format = `${d.exportPreset} · ${resolutionText(d)} · ${d.fps} fps`;
 
   return (
@@ -137,27 +131,16 @@ export function ProjectSettingsPopover({
       {open ? (
         <div id={popoverId} className="project-settings__popover" role="dialog" aria-label={t("projectShell.formatTitle", { defaultValue: "Project settings" })}>
           <NameField name={project.name} disabled={busy} onRename={onRename} />
-          <div className="project-settings__models">
-            <span className="muted-text">
-              {t("projectShell.settings.models", {
-                defaultValue: "{format} · image model {imageModel} · video model {videoModel} · narrator {voice}",
-                format,
-                imageModel: nameOf(imageModels, d.imageModel),
-                videoModel: nameOf(videoModels, d.videoModel),
-                voice: d.voice ? voiceDisplayName(d.voice) : t("board.defaults.noVoice", { defaultValue: "none" }),
-              })}
-            </span>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={() => {
-                setOpen(false);
-                onOpenSettings();
-              }}
-            >
-              {t("projectShell.settings.openAll", { defaultValue: "Change size, shape, models and voice" })}
-            </button>
-          </div>
+          <button
+            type="button"
+            className="link-button project-settings__overview"
+            onClick={() => {
+              setOpen(false);
+              onOpenSettings();
+            }}
+          >
+            {t("projectShell.settings.onOverview", { defaultValue: "Film settings on Overview" })}
+          </button>
         </div>
       ) : null}
     </div>

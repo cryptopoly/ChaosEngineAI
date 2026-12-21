@@ -7,7 +7,7 @@ import {
   fetchStoryboardFileBlobUrl,
   generateStoryboardCaptions,
 } from "../../../api";
-import type { StoryboardProject, StoryboardQuality, StoryboardTimeline } from "../../../types";
+import type { StoryboardProject, StoryboardTimeline } from "../../../types";
 import { PathField } from "../PathField";
 import { revealProjectFile } from "../projectFiles";
 import type { UseStoryboardResult } from "../useStoryboard";
@@ -55,7 +55,6 @@ import {
   type LaneId,
 } from "./timelineGeometry";
 import { Transport } from "./Transport";
-import { RoughCutButton } from "../preview/RoughCutButton";
 import { RoughCutStage } from "../preview/RoughCutStage";
 import { captionAt, pieceIndexAt, type CutPiece } from "../preview/roughCutLogic";
 import { useMixerRoughCut } from "./useMixerRoughCut";
@@ -83,8 +82,6 @@ export interface MixerTabProps {
   onOpenShot: (shotId: string | null) => void;
   /** The shell's render state, shared with the Export tab; without it the tab tracks renders itself. */
   render?: UseStoryboardRenderResult;
-  /** `guide.quality`, for the Draft tag in the film player. */
-  quality?: StoryboardQuality | null;
   /** The Timeline step's additions (WP6); absent on the old Mixer. */
   flow?: MixerFlowProps;
 }
@@ -124,7 +121,7 @@ function targetKindOf(target: EventTarget | null): TargetKind {
   return "other";
 }
 
-export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, render: shared, quality, flow }: MixerTabProps) {
+export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, render: shared, flow }: MixerTabProps) {
   const { t } = useTranslation("studio");
   const { busy } = story;
   const own = useStoryboardRender(project.id, !shared, () => void story.reload());
@@ -544,7 +541,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
   const previewJob = render.job?.preview ? render.job : null;
   const empty = project.shots.length === 0;
   const ratio = { "--stage-w": size.width, "--stage-h": size.height } as CSSProperties; // preview frame shape: computed from the export size
-  const inspectorOpen = selection !== null;
+  const inspectorOpen = Boolean(selectedClip || selectedShot);
   const relinkClipTarget = relinkId ? clipById(project, relinkId) : null;
 
   return (
@@ -568,7 +565,8 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
           </div>
         ) : (
           <>
-            <div className="mixer__top">
+            {/* D0290 (STUDIO-13): with no clip selected the monitor takes the inspector's column too. */}
+            <div className={`mixer__top${inspectorOpen ? "" : " mixer__top--wide"}`}>
               <div className="mixer__stage-wrap">
                 {hasPreview ? (
                   <div className="mixer__source" role="group" aria-label={t("mixer.source.label", { defaultValue: "What Play plays" })}>
@@ -615,8 +613,8 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
                     </p>
                   )}
                 </div>
+                {/* One play control, the transport's (D0290, STUDIO-13); Render preview is the secondary action. */}
                 <div className="mixer__stage-actions">
-                  <RoughCutButton project={project} timeline={timeline} tone="primary" quality={quality} />
                   <button type="button" className="secondary-button" disabled={disabled || rendering || !canRender(timeline)} title={hold ?? undefined} onClick={() => void startRender(true)}>
                     {t("mixer.preview.render", { defaultValue: "Render preview" })}
                   </button>
@@ -625,6 +623,11 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
                       {t("mixer.preview.cancel", { defaultValue: "Cancel" })}
                     </button>
                   ) : null}
+                  {inspectorOpen ? null : (
+                    <p className="muted-text mixer__hint">
+                      {t("mixer.inspector.empty", { defaultValue: "Select a clip on the timeline to edit its sound." })}
+                    </p>
+                  )}
                   {stale ? (
                     <span className="badge warning" role="status">
                       {t("mixer.preview.stale", { defaultValue: "Out of date. Render again to hear your latest changes." })}
@@ -672,37 +675,35 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
                   </p>
                 ) : null}
               </div>
-              <aside className={`mixer__inspector${inspectorOpen ? " mixer__inspector--open" : ""}`}>
-                {selectedClip ? (
-                  <ClipInspector
-                    clip={selectedClip}
-                    span={clipSpan(selectedClip, timeline, spans)}
-                    shots={project.shots}
-                    shotSpans={spans}
-                    disabled={disabled}
-                    op={story.op}
-                    onRemove={() => {
-                      void story.op("remove_audio", { clipId: selectedClip.id });
-                      setSelection(null);
-                    }}
-                    onClose={() => setSelection(null)}
-                  />
-                ) : selectedShot ? (
-                  <ShotInspector
-                    shot={selectedShot}
-                    index={project.shots.indexOf(selectedShot)}
-                    span={spans.find((s) => s.id === selectedShot.id)}
-                    disabled={disabled}
-                    op={story.op}
-                    onOpenBoard={() => onOpenShot(selectedShot.id)}
-                    onClose={() => setSelection(null)}
-                  />
-                ) : (
-                  <p className="muted-text clip-inspector--empty">
-                    {t("mixer.inspector.empty", { defaultValue: "Select a clip on the timeline to edit its sound." })}
-                  </p>
-                )}
-              </aside>
+              {inspectorOpen ? (
+                <aside className="mixer__inspector mixer__inspector--open">
+                  {selectedClip ? (
+                    <ClipInspector
+                      clip={selectedClip}
+                      span={clipSpan(selectedClip, timeline, spans)}
+                      shots={project.shots}
+                      shotSpans={spans}
+                      disabled={disabled}
+                      op={story.op}
+                      onRemove={() => {
+                        void story.op("remove_audio", { clipId: selectedClip.id });
+                        setSelection(null);
+                      }}
+                      onClose={() => setSelection(null)}
+                    />
+                  ) : selectedShot ? (
+                    <ShotInspector
+                      shot={selectedShot}
+                      index={project.shots.indexOf(selectedShot)}
+                      span={spans.find((s) => s.id === selectedShot.id)}
+                      disabled={disabled}
+                      op={story.op}
+                      onOpenBoard={() => onOpenShot(selectedShot.id)}
+                      onClose={() => setSelection(null)}
+                    />
+                  ) : null}
+                </aside>
+              ) : null}
             </div>
 
             <Transport

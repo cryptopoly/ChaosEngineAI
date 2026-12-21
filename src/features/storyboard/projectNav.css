@@ -110,18 +110,8 @@
 .project-settings__popover > * {
   flex-shrink: 0;
 }
-.project-settings__models {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-}
-.project-settings__models .muted-text {
-  flex: 1 1 200px;
-  min-width: 0;
-  overflow-wrap: anywhere;
+.project-settings__overview {
+  align-self: flex-start;
 }
 @media (max-width: 480px) {
   /* The gear alone on a phone; the name stays for screen readers. */

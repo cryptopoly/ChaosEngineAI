@@ -3088,8 +3088,7 @@
     },
     "tabsLabel": "專案",
     "settings": {
-      "models": "{format} · 圖像模型 {imageModel} · 影片模型 {videoModel} · 旁白 {voice}",
-      "openAll": "變更尺寸、形狀、模型與語音"
+      "onOverview": null
     }
   },
   "templates": {
@@ -3750,7 +3749,8 @@
       "exported": "已匯出",
       "exportedPart": "已匯出，缺少 {n} 個",
       "making": "製作中",
-      "paused": "已暫停"
+      "paused": "已暫停",
+      "noBrief": null
     },
     "cast": {
       "add": "新增角色",

@@ -3088,8 +3088,7 @@
     },
     "tabsLabel": "Proyecto",
     "settings": {
-      "models": "{format} · modelo de imagen {imageModel} · modelo de vídeo {videoModel} · narrador {voice}",
-      "openAll": "Cambiar tamaño, formato, modelos y voz"
+      "onOverview": null
     }
   },
   "templates": {
@@ -3750,7 +3749,8 @@
       "exported": "Exportado",
       "exportedPart": "Exportado, {n} omitidos",
       "making": "Generando",
-      "paused": "En pausa"
+      "paused": "En pausa",
+      "noBrief": null
     },
     "cast": {
       "add": "Añadir un personaje",

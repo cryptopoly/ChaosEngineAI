@@ -3088,8 +3088,7 @@
     },
     "tabsLabel": "Проект",
     "settings": {
-      "models": "{format} · модель изображений {imageModel} · модель видео {videoModel} · рассказчик {voice}",
-      "openAll": "Изменить размер, формат, модели и голос"
+      "onOverview": null
     }
   },
   "templates": {
@@ -3750,7 +3749,8 @@
       "exported": "Экспортировано",
       "exportedPart": "Экспортировано, пропущено: {n}",
       "making": "Создаётся",
-      "paused": "На паузе"
+      "paused": "На паузе",
+      "noBrief": null
     },
     "cast": {
       "add": "Добавить персонажа",

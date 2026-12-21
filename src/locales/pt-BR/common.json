@@ -831,16 +831,6 @@
     "specLabelExact": "Drafts exatos",
     "specTitleExact": "Decodificação especulativa ativa — cada draft é verificado pelo modelo-alvo, então a resposta é idêntica à decodificação serial"
   },
-  "gpuCard": {
-    "heading": "GPU",
-    "vramLabel": "VRAM",
-    "vramValue": "{used} / {total} GB ({percent}%)",
-    "utilLabel": "Uso: ",
-    "tempLabel": "Temp: ",
-    "tempValue": "{value}C",
-    "powerLabel": "Energia: ",
-    "powerValue": "{value}W"
-  },
   "performancePreview": {
     "heading": "Pré-visualização de desempenho",
     "headlineDelta": "{value} GB",

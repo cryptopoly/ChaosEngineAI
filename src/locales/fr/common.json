@@ -831,16 +831,6 @@
     "specLabelExact": "Brouillons exacts",
     "specTitleExact": "Décodage spéculatif actif — chaque brouillon est vérifié par le modèle cible, la réponse est donc identique à un décodage séquentiel"
   },
-  "gpuCard": {
-    "heading": "GPU",
-    "vramLabel": "VRAM",
-    "vramValue": "{used} / {total} Go ({percent} %)",
-    "utilLabel": "Util. : ",
-    "tempLabel": "Temp. : ",
-    "tempValue": "{value} °C",
-    "powerLabel": "Conso. : ",
-    "powerValue": "{value} W"
-  },
   "performancePreview": {
     "heading": "Aperçu des performances",
     "headlineDelta": "{value} Go",

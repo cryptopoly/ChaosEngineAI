@@ -1,4 +1,4 @@
-import { useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { ComposerMicButton } from "../voice/ComposerMicButton";
 import type { ChatSession, ChatThinkingMode, LaunchPreferences, ModelCapabilities, SamplerOverrides, SystemStats } from "../../types";
@@ -46,6 +46,24 @@ export function composerEnterKey(key: { key: string; shiftKey: boolean; isCompos
   canSend: boolean): "send" | "swallow" | "default" {
   if (key.key !== "Enter" || key.shiftKey || key.isComposing) return "default";
   return canSend ? "send" : "swallow";
+}
+
+/** D0276: Esc stops the streaming reply, the same as the Stop button, but only while a reply streams, the composer
+ * is empty (no text, no image) and nothing else took the key: a dialog or menu that handles Esc marks it handled,
+ * an IME composition is open, or the key went to another text field. */
+export function escapeStopsReply(key: {
+  key: string;
+  defaultPrevented: boolean;
+  isComposing: boolean;
+  inOtherField: boolean;
+}, busy: boolean, draftMessage: string, imageCount: number, modalOpen: boolean): boolean {
+  if (key.key !== "Escape" || key.defaultPrevented || key.isComposing || key.inOtherField) return false;
+  return busy && !modalOpen && draftMessage.trim() === "" && imageCount === 0;
+}
+
+function isTextField(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
 }
 
 /** A GGUF loaded with Vision off (a reload is offered) holds its attached images: no send until it reloads. */
@@ -187,6 +205,24 @@ export function ChatComposer({
   const attachLabel = t("attachments.image", { defaultValue: "Attach image" });
   const showToolsToggle = !loadedModelCapabilities || loadedModelCapabilities.supportsTools;
   const showThinkingControl = !loadedModelCapabilities || loadedModelCapabilities.supportsReasoning;
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const busy = chatBusySessionId !== null;
+  const imageCount = pendingImages.length;
+  // D0276: listen on the window, so Esc works after Send moved focus off the textarea. Dialogs listen on the
+  // document and mark Esc handled before it reaches here.
+  useEffect(() => {
+    if (!busy) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      const inOtherField = isTextField(event.target) && event.target !== textareaRef.current;
+      const modalOpen = document.querySelector('[aria-modal="true"], dialog[open]') !== null;
+      if (!escapeStopsReply({ key: event.key, defaultPrevented: event.defaultPrevented,
+        isComposing: event.isComposing || event.keyCode === 229, inOtherField }, busy, draftMessage, imageCount, modalOpen)) return;
+      event.preventDefault();
+      onCancelGeneration();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [busy, draftMessage, imageCount, onCancelGeneration]);
   return (
     <div className="composer">
       {pendingImages.length > 0 ? (
@@ -256,6 +292,7 @@ export function ChatComposer({
                   defaultValue: "Load a model first: click Select Model below.",
                 })
           }
+          ref={textareaRef}
           rows={3}
           value={draftMessage}
           onChange={(event) => onDraftMessageChange(event.target.value)}
@@ -403,6 +440,7 @@ export function ChatComposer({
               className="secondary-button"
               type="button"
               onClick={onCancelGeneration}
+              title={t("composer.stopTooltip", { defaultValue: "Stop the reply (Esc)" })}
               style={{ background: "var(--stop-bg)", borderColor: "#dc2626", color: "var(--red-2)" }}
             >
               {t("composer.stop", { defaultValue: "Stop" })}

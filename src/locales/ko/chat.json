@@ -4,6 +4,7 @@
     "placeholderNoModel": "먼저 모델을 로드하세요 — 채팅 > 모델에서 선택한 다음 채팅을 누르세요.",
     "send": "보내기",
     "stop": "중지",
+    "stopTooltip": null,
     "clear": "지우기",
     "sendDisabledTooltip": "메시지를 보내려면 먼저 모델을 로드하세요",
     "sendLoadingTooltip": "모델 로드가 끝날 때까지 기다리세요",

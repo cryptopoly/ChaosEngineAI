@@ -831,16 +831,6 @@
     "specLabelExact": "Borradores exactos",
     "specTitleExact": "Decodificación especulativa activa — cada borrador se verifica con el modelo objetivo, por lo que la respuesta coincide con la decodificación en serie"
   },
-  "gpuCard": {
-    "heading": "GPU",
-    "vramLabel": "VRAM",
-    "vramValue": "{used} / {total} GB ({percent}%)",
-    "utilLabel": "Uso: ",
-    "tempLabel": "Temp: ",
-    "tempValue": "{value}C",
-    "powerLabel": "Energía: ",
-    "powerValue": "{value}W"
-  },
   "performancePreview": {
     "heading": "Vista previa de rendimiento",
     "headlineDelta": "{value} GB",

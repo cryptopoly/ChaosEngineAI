@@ -4,6 +4,7 @@
     "placeholderNoModel": "Chargez d'abord un modèle — choisissez-en un dans Discussion > Modèles, puis cliquez sur Discussion.",
     "send": "Envoyer",
     "stop": "Arrêter",
+    "stopTooltip": null,
     "clear": "Effacer",
     "sendDisabledTooltip": "Chargez d'abord un modèle pour envoyer des messages",
     "sendLoadingTooltip": "Attendez la fin du chargement du modèle",

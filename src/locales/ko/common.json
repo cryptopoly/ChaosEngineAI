@@ -831,16 +831,6 @@
     "specLabelExact": "정확한 드래프트",
     "specTitleExact": "추측 디코딩 활성 — 모든 드래프트를 대상 모델이 검증하므로 응답이 순차 디코딩과 동일합니다"
   },
-  "gpuCard": {
-    "heading": "GPU",
-    "vramLabel": "VRAM",
-    "vramValue": "{used} / {total} GB ({percent}%)",
-    "utilLabel": "사용률: ",
-    "tempLabel": "온도: ",
-    "tempValue": "{value}C",
-    "powerLabel": "전력: ",
-    "powerValue": "{value}W"
-  },
   "performancePreview": {
     "heading": "성능 미리보기",
     "headlineDelta": "{value} GB",

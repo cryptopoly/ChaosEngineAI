@@ -4,6 +4,7 @@
     "placeholderNoModel": "先にモデルを読み込んでください — チャット > モデル から選択し、チャット を押してください。",
     "send": "送信",
     "stop": "停止",
+    "stopTooltip": null,
     "clear": "クリア",
     "sendDisabledTooltip": "メッセージを送信する前にモデルを読み込んでください",
     "sendLoadingTooltip": "モデルの読み込みが完了するまでお待ちください",

@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getStoryboardProject, listStoryboardProjects } from "../../api";
 import { fetchLeadStatuses } from "../../api/storyboardLead";
+import { pollWhileVisible } from "../../utils/pollWhileVisible";
 import type { StoryboardGuide, StoryboardProject, StoryboardTimeline } from "../../types";
 import { mapWithLimit, projectRecency, sortByRecent } from "./storyboardLogic";
 
@@ -136,28 +137,7 @@ export function useStoryboardProjects(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     void refresh();
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const start = () => {
-      if (!timer) timer = setInterval(() => void refresh(), LIST_REFRESH_MS);
-    };
-    const stop = () => {
-      if (timer) clearInterval(timer);
-      timer = undefined;
-    };
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") {
-        void refresh();
-        start();
-      } else {
-        stop();
-      }
-    };
-    if (document.visibilityState !== "hidden") start();
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      stop();
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
+    return pollWhileVisible(() => void refresh(), LIST_REFRESH_MS);
   }, [enabled, refresh]);
 
   return { cards, loading, error, refresh };

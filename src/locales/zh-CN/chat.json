@@ -4,6 +4,7 @@
     "placeholderNoModel": "请先加载模型 — 从 对话 > 模型 选择一个,然后点击 对话。",
     "send": "发送",
     "stop": "停止",
+    "stopTooltip": null,
     "clear": "清除",
     "sendDisabledTooltip": "请先加载模型再发送消息",
     "sendLoadingTooltip": "请等待模型加载完成",

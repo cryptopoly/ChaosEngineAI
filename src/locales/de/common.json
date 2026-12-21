@@ -831,16 +831,6 @@
     "specLabelExact": "Exakte Drafts",
     "specTitleExact": "Spekulative Dekodierung aktiv — jeder Draft wird gegen das Zielmodell geprüft, daher entspricht die Antwort der seriellen Dekodierung"
   },
-  "gpuCard": {
-    "heading": "GPU",
-    "vramLabel": "VRAM",
-    "vramValue": "{used} / {total} GB ({percent}%)",
-    "utilLabel": "Auslastung: ",
-    "tempLabel": "Temp.: ",
-    "tempValue": "{value}C",
-    "powerLabel": "Leistung: ",
-    "powerValue": "{value}W"
-  },
   "performancePreview": {
     "heading": "Leistungsvorschau",
     "headlineDelta": "{value} GB",

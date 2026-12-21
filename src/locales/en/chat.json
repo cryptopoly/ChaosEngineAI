@@ -4,6 +4,7 @@
     "placeholderNoModel": "Load a model first: click Select Model below.",
     "send": "Send",
     "stop": "Stop",
+    "stopTooltip": "Stop the reply (Esc)",
     "clear": "Clear",
     "sendDisabledTooltip": "Load a model first to send messages",
     "sendLoadingTooltip": "Wait for the model to finish loading",

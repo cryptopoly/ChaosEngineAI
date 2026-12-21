@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef } from "react";
 import { getFinishedJobCount } from "../api";
+import { pollWhileVisible } from "../utils/pollWhileVisible";
 
 const INTERVAL_MS = 3000;
 
@@ -33,10 +34,11 @@ export function watchFinishedJobs({ refresh, onOpen = true, readFinished = getFi
   };
   if (onOpen) void refresh();
   void check();
-  const timer = setInterval(() => void check(), intervalMs);
+  // Rests while the window is hidden; checks at once when it shows again (D0277).
+  const stopPolling = pollWhileVisible(() => void check(), intervalMs);
   return () => {
     stopped = true;
-    clearInterval(timer);
+    stopPolling();
   };
 }
 

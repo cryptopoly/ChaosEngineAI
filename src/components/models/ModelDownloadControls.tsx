@@ -15,6 +15,9 @@ export interface ModelLaunchAction {
   title?: string;
   /** Shown as a destructive item in the menu. */
   danger?: boolean;
+  /** The row button's visible word when ``label`` is too long for the action column; ``label`` stays its name and
+   * tooltip (CHAT-6). */
+  shortLabel?: string;
 }
 
 export interface ModelDownloadControlsProps {
@@ -189,7 +192,7 @@ export function ModelDownloadControls({
           onClick={launch.onClick}
         >
           <ModelActionIcon name={launch.icon} />
-          <span>{launch.label}</span>
+          <span>{launch.shortLabel ?? launch.label}</span>
         </button>
       ) : null}
       {buttonAction ? (

@@ -483,7 +483,8 @@
         "already": "Уже в общей папке моделей ({where})."
       },
       "favourite": "Избранное",
-      "searchPlaceholderHub": "Ищите модели здесь и на Hugging Face или вставьте owner/repo или ссылку huggingface.co..."
+      "searchPlaceholderHub": "Ищите модели здесь и на Hugging Face или вставьте owner/repo или ссылку huggingface.co...",
+      "newThreadShort": null
     },
     "hub": {
       "readme": {
@@ -504,10 +505,10 @@
         "fileSize": "Размер файла",
         "memory": "Нужно памяти",
         "fit": "На этом ПК",
-        "best": "Лучший размер для этого ПК",
         "downloads": "Загрузки",
         "likes": "Лайки",
-        "updated": "Обновлено"
+        "updated": "Обновлено",
+        "bestShort": null
       },
       "onDisk": "на диске",
       "noDetails": "Подробностей пока нет.",

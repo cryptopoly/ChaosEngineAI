@@ -26,8 +26,9 @@ import { HubRow, type HubRowActions } from "./HubRow";
 import { filterHubModels, hubLaunchKey, localKind, orderHubModels, type HubHost } from "./hubData";
 
 /** Name, format, best size, downloads, likes, updated, status, action. */
-export const HUB_GRID = "minmax(0, 2.4fr) 88px minmax(150px, 1fr) 96px 62px 86px 36px 176px";
-export const HUB_GRID_NARROW = "minmax(0, 1.6fr) 82px minmax(112px, 1fr) 94px 40px 76px 28px 158px";
+// The status column fits the "Installed" word (CHAT-8); the action column fits Download or Chat and the menu (CHAT-6).
+export const HUB_GRID = "minmax(0, 2.4fr) 88px minmax(150px, 1fr) 96px 62px 86px 104px 150px";
+export const HUB_GRID_NARROW = "minmax(0, 1.6fr) 82px minmax(100px, 1fr) 84px 40px 76px 96px 144px";
 
 const ALL = "all";
 
@@ -193,7 +194,7 @@ export function useHubTable(input: HubTableInput) {
   const columns: ModelsPageColumn[] = [
     { id: "model", label: t("myModels.column.model", { defaultValue: "Model" }) },
     { id: "format", label: t("myModels.column.format", { defaultValue: "Format" }) },
-    { id: "best", label: t("models.hub.column.best", { defaultValue: "Best size for this PC" }), sortId: "smallest" },
+    { id: "best", label: t("models.hub.column.bestShort", { defaultValue: "Best size" }), sortId: "smallest" },
     { id: "downloads", label: t("models.hub.column.downloads", { defaultValue: "Downloads" }), sortId: "downloads" },
     { id: "likes", label: t("models.hub.column.likes", { defaultValue: "Likes" }), sortId: "likes" },
     { id: "updated", label: t("models.hub.column.updated", { defaultValue: "Updated" }), sortId: "updated" },
@@ -253,6 +254,7 @@ export function useHubTable(input: HubTableInput) {
               id: "thread",
               icon: "chat",
               label: t("models.chat.newThread", { defaultValue: "Chat in a new thread" }),
+              shortLabel: t("models.chat.newThreadShort", { defaultValue: "Chat" }),
               onClick: () => onOpenModelSelector("thread", key),
             }}
             overflow={[

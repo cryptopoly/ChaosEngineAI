@@ -483,7 +483,8 @@
         "already": "Already in the shared models folder ({where})."
       },
       "favourite": "Favourite",
-      "searchPlaceholderHub": "Search models here and on Hugging Face, or paste owner/repo or a huggingface.co link..."
+      "searchPlaceholderHub": "Search models here and on Hugging Face, or paste owner/repo or a huggingface.co link...",
+      "newThreadShort": "Chat"
     },
     "hub": {
       "readme": {
@@ -504,10 +505,10 @@
         "fileSize": "File size",
         "memory": "Memory needed",
         "fit": "On this PC",
-        "best": "Best size for this PC",
         "downloads": "Downloads",
         "likes": "Likes",
-        "updated": "Updated"
+        "updated": "Updated",
+        "bestShort": "Best size"
       },
       "onDisk": "on disk",
       "noDetails": "No details yet.",

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { StatusIcon } from "../ModelActionIcons";
+import { StatusIcon, type ModelStatusKind } from "../ModelActionIcons";
 import { downloadProgressLabel, downloadSizeTooltip } from "../../utils";
 import type { ResolvedModelStatus } from "./modelStatus";
 import type { ModelStatusBucket } from "./modelEntry";
@@ -54,14 +54,24 @@ export function modelStatusDetail(status: ResolvedModelStatus, t: TFunction<"lib
   return null;
 }
 
+/**
+ * The one status chip of every Models page (CHAT-7, MEDIA-5, MEDIA-6): an icon and a word in the same pill, coloured
+ * only for a state worth a look (installed, loaded, downloading, paused, incomplete, failed, a licence to accept).
+ * A model that is simply not installed is the normal state: plain muted words, no pill and no warning colour, since the
+ * Download button beside it says the same. Under 900 px the pills show their icon only and the plain words go.
+ */
+export function ModelStatusPill({ kind, label, detail }: { kind: ModelStatusKind; label: string; detail?: string | null }) {
+  return <StatusIcon status={kind} label={label} detail={detail} showLabel />;
+}
+
+/** "Not installed" and the like: muted words, no pill. */
+export function ModelStatusQuiet({ label }: { label: string }) {
+  return <span className="model-status-quiet">{label}</span>;
+}
+
 export function ModelStatusChip({ status, reason }: { status: ResolvedModelStatus; reason?: string | null }) {
   const { t } = useTranslation("library");
-  return (
-    <StatusIcon
-      status={status.chip}
-      label={modelStatusLabel(status, t)}
-      detail={modelStatusDetail(status, t, reason)}
-      showLabel
-    />
-  );
+  const label = modelStatusLabel(status, t);
+  if (status.state === "available") return <ModelStatusQuiet label={label} />;
+  return <ModelStatusPill kind={status.chip} label={label} detail={modelStatusDetail(status, t, reason)} />;
 }

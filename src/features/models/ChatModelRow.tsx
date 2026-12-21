@@ -76,6 +76,7 @@ export function chatLaunchActions(
       id: "thread",
       icon: "chat",
       label: t("models.chat.newThread", { defaultValue: "Chat in a new thread" }),
+      shortLabel: t("models.chat.newThreadShort", { defaultValue: "Chat" }),
       onClick: () => onOpenModelSelector("thread", key),
       disabled,
       title,
@@ -226,7 +227,7 @@ export function ChatModelRow(props: ChatModelRowProps) {
     <>
       {/* The chat model recommended to lead a film on this computer (catalogue advice); the reason is its tooltip. */}
       {leadPick ? (
-        <span className="badge accent" title={leadPick.reason} data-film-lead="">
+        <span className="badge accent models-film-lead" title={leadPick.reason} data-film-lead="">
           {t("models.chat.filmLead", { defaultValue: "Recommended to lead a film" })}
         </span>
       ) : null}

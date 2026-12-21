@@ -17,7 +17,7 @@ export * from "./modelFilters";
 export * from "./downloadActions";
 export * from "./deleteConfirm";
 export { FitBadge, BestFitRibbon, fitLabel, fitTooltip } from "./FitBadge";
-export { ModelStatusChip, modelStatusLabel, modelBucketLabel, modelStatusDetail } from "./ModelStatusChip";
+export { ModelStatusChip, ModelStatusPill, ModelStatusQuiet, modelStatusLabel, modelBucketLabel, modelStatusDetail } from "./ModelStatusChip";
 export { ModelDownloadControls, ModelActionMenu } from "./ModelDownloadControls";
 export type { ModelDownloadControlsProps, ModelLaunchAction } from "./ModelDownloadControls";
 export { ModelFilterBar } from "./ModelFilterBar";

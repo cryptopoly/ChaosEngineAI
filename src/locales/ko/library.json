@@ -483,7 +483,8 @@
         "already": "이미 공유 모델 폴더에 있습니다({where})."
       },
       "favourite": "즐겨찾기",
-      "searchPlaceholderHub": "여기와 Hugging Face에서 모델을 검색하거나 owner/repo 또는 huggingface.co 링크를 붙여 넣으세요..."
+      "searchPlaceholderHub": "여기와 Hugging Face에서 모델을 검색하거나 owner/repo 또는 huggingface.co 링크를 붙여 넣으세요...",
+      "newThreadShort": null
     },
     "hub": {
       "readme": {
@@ -504,10 +505,10 @@
         "fileSize": "파일 크기",
         "memory": "필요 메모리",
         "fit": "이 PC",
-        "best": "이 PC에 가장 알맞은 크기",
         "downloads": "다운로드",
         "likes": "좋아요",
-        "updated": "업데이트"
+        "updated": "업데이트",
+        "bestShort": null
       },
       "onDisk": "디스크에 있음",
       "noDetails": "아직 세부 정보가 없습니다.",

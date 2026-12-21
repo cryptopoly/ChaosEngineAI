@@ -483,7 +483,8 @@
         "already": "已在共用模型資料夾中({where})。"
       },
       "favourite": "收藏",
-      "searchPlaceholderHub": "在此與 Hugging Face 上搜尋模型，或貼上 owner/repo 或 huggingface.co 連結..."
+      "searchPlaceholderHub": "在此與 Hugging Face 上搜尋模型，或貼上 owner/repo 或 huggingface.co 連結...",
+      "newThreadShort": null
     },
     "hub": {
       "readme": {
@@ -504,10 +505,10 @@
         "fileSize": "檔案大小",
         "memory": "所需記憶體",
         "fit": "在此電腦上",
-        "best": "最適合此電腦的大小",
         "downloads": "下載次數",
         "likes": "按讚",
-        "updated": "更新時間"
+        "updated": "更新時間",
+        "bestShort": null
       },
       "onDisk": "在磁碟上",
       "noDetails": "暫無詳細資料。",

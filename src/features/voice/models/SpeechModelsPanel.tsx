@@ -5,6 +5,7 @@
  * measured cost sits in the row's detail. The page opens with the one model recommended for this machine (the natural
  * voice model that runs here, else Kokoro), the full table below it under "All models".
  */
+import { ModelStatusPill, ModelStatusQuiet } from "../../../components/models/ModelStatusChip";
 import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHubStatsItems } from "../../../hooks/useHubStatsItems";
@@ -320,9 +321,9 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
             cells={cells}
             statusCell={
               source.installed ? (
-                <span className="badge muted">{t("voice.models.partOfRuntime", { defaultValue: "Part of the runtime" })}</span>
+                <ModelStatusPill kind="installed" label={t("voice.models.partOfRuntime", { defaultValue: "Part of the runtime" })} />
               ) : (
-                <span className="badge muted">{t("voice.models.kokoroNotInstalled", { defaultValue: "Not installed" })}</span>
+                <ModelStatusQuiet label={t("voice.models.kokoroNotInstalled", { defaultValue: "Not installed" })} />
               )
             }
             actions={

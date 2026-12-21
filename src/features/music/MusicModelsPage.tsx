@@ -4,6 +4,7 @@
  * banner (only while the pack is missing or installing) and the first-run line. Row detail carries the
  * measured speed, the licence lines and the model card link; the licence chip opens the licence screen.
  */
+import { ModelStatusPill } from "../../components/models/ModelStatusChip";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHubStatsItems } from "../../hooks/useHubStatsItems";
@@ -241,7 +242,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
     ];
 
     const statusCell = needsLicence ? (
-      <span className="badge warning">{t("licence.status.needs", { defaultValue: "Needs licence" })}</span>
+      <ModelStatusPill kind="incomplete" label={t("licence.status.needs", { defaultValue: "Needs licence" })} />
     ) : undefined;
 
     const actions = needsLicence ? (

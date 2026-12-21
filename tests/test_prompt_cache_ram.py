@@ -48,7 +48,10 @@ class EngineFlagTests(unittest.TestCase):
             return engine_mod._prompt_cache_args("llama-server", self.gguf, 8192, ["--cache-type-k", "f16"])
 
     def test_passes_the_cap_from_free_memory(self):
-        self.assertEqual(self._args(free_gb=20.0), ["--cache-ram", str(prompt_cache_mib(20 * GIB, 0))])
+        flag, value = self._args(free_gb=20.0)
+        # The tiny file and its cache take a few KiB of the 20 GB.
+        self.assertEqual(flag, "--cache-ram")
+        self.assertAlmostEqual(int(value), prompt_cache_mib(20 * GIB, 0), delta=1)
         self.assertEqual(self._args(free_gb=60.0), ["--cache-ram", str(PROMPT_CACHE_MAX_MIB)])
         self.assertEqual(self._args(free_gb=0.5), ["--cache-ram", "0"])
 

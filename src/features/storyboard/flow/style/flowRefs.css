@@ -20,6 +20,8 @@
 .flow-refs__link:disabled { opacity: 0.55; cursor: default; }
 .flow-refs__check { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; }
 
+/* The writer's buttons (Style, Cast, Shots; the one definition, STUDIO-3): dashed, so they read as "the writer does
+   this", apart from the owner's own edits. */
 .flow-writer-button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent-strong); font: inherit; font-size: 0.84rem; cursor: pointer; }
 .flow-writer-button:hover:not(:disabled), .flow-writer-button.is-writing { border-style: solid; }
 .flow-writer-button:disabled { cursor: default; }
@@ -28,7 +30,8 @@
 .flow-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .flow-chip { min-width: 40px; min-height: 32px; padding: 6px 12px; border: 1px solid var(--border-control); border-radius: 999px; background: transparent; color: var(--muted-strong); font: inherit; font-size: 0.85rem; cursor: pointer; }
 .flow-chip:hover:not(:disabled) { border-color: var(--accent-storyboard); color: var(--text); }
-.flow-chip.is-active { border-color: var(--accent-storyboard); background: color-mix(in srgb, var(--accent-storyboard) 30%, transparent); color: var(--text); font-weight: 600; }
+/* The one "selected" look in a project, the same as Size's picked pill (STUDIO-4). */
+.flow-chip.is-active { border-color: rgba(96, 165, 250, 0.75); background: rgba(59, 130, 246, 0.18); color: var(--blue-4); font-weight: 600; }
 .flow-chip:focus-visible, .flow-writer-button:focus-visible, .flow-refs__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .flow-time-line { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.86rem; color: var(--muted-strong); }

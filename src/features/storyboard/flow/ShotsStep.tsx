@@ -26,6 +26,7 @@ import { nameList, uncastNames, uncastShotIds } from "./shots/uncastLogic";
 import { useShotChecks } from "./shots/useShotChecks";
 import type { FlowStepProps } from "./stepProps";
 import "../plan.css";
+import "./style/flowRefs.css";
 import "./shots/shots.css";
 
 /** What the last Suggest or Redo landed, while it is still the project's newest change (its Undo takes it away). */

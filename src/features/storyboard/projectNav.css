@@ -153,3 +153,22 @@
     margin: -4px;
   }
 }
+
+/* STUDIO-2: a project's small icon buttons (move up / down, remove, a lane's "+", the Editor's clip arrows) take the
+   outlined look of the secondary buttons in both themes, so an enabled one never reads as switched off. :where keeps
+   this at one class, so a component's own icon-button rule still wins. */
+:where(.project-shell, .shot-editor) .icon-button {
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+}
+:where(.project-shell, .shot-editor) .icon-button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+:where(.project-shell, .shot-editor) .icon-button:disabled {
+  border-color: var(--border);
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -88,10 +88,11 @@
   border-color: var(--accent-storyboard);
   color: var(--text);
 }
+/* The one "selected" look in a project, the same as Size's picked pill (STUDIO-4). */
 .plan-chip.is-active {
-  border-color: var(--accent-storyboard);
-  background: color-mix(in srgb, var(--accent-storyboard) 30%, transparent);
-  color: var(--text);
+  border-color: rgba(96, 165, 250, 0.75);
+  background: rgba(59, 130, 246, 0.18);
+  color: var(--blue-4);
   font-weight: 600;
 }
 .plan-chip:focus-visible,

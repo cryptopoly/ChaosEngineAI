@@ -18,9 +18,11 @@ export interface LengthCardProps {
   cap: number;
   /** Redo all shots and Add a shot, drawn beside the total. */
   actions: ReactNode;
+  /** The film's made length (the timeline over the made clips), when it differs from the shots' total (STUDIO-5). */
+  made?: number | null;
 }
 
-export function LengthCard({ story, shots, target, cap, actions }: LengthCardProps) {
+export function LengthCard({ story, shots, target, cap, actions, made = null }: LengthCardProps) {
   const { t } = useTranslation("studio");
   const [note, setNote] = useState<string | null>(null);
   const state = lengthState(shots, target);
@@ -79,6 +81,11 @@ export function LengthCard({ story, shots, target, cap, actions }: LengthCardPro
             )}
           </>
         )}
+        {made !== null ? (
+          <span className="muted-text" data-testid="length-made">
+            {t("flow.shots.length.made", { defaultValue: "({n} s made)", n: made })}
+          </span>
+        ) : null}
         <span className="flow-len__spacer" />
         {actions}
       </div>

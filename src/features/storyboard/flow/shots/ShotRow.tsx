@@ -38,11 +38,13 @@ export interface ShotRowProps {
   onModelMissing: () => void;
   /** The shot list checks' notes on this shot (B1488). */
   notes?: ShotCheckNote[];
+  /** Its made clip's length on the timeline, when that differs from its planned seconds (STUDIO-5). */
+  madeSeconds?: number | null;
 }
 
 type TextKey = "title" | "stillPrompt" | "motionPrompt";
 
-export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWriter = null, onModelMissing, notes = [] }: ShotRowProps) {
+export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWriter = null, onModelMissing, notes = [], madeSeconds = null }: ShotRowProps) {
   const { t } = useTranslation("studio");
   const [fields, setFields] = useState({ title: shot.title, stillPrompt: shot.stillPrompt, motionPrompt: shot.motionPrompt });
   const saved = useRef({ title: shot.title, stillPrompt: shot.stillPrompt, motionPrompt: shot.motionPrompt });
@@ -158,6 +160,11 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
               <PlusIcon width={14} height={14} />
             </button>
           </span>
+          {madeSeconds !== null ? (
+            <span className="muted-text flow-shot__made" data-testid="shot-made">
+              {t("flow.shots.clipMade", { defaultValue: "clip {n} s", n: madeSeconds })}
+            </span>
+          ) : null}
           {locked ? <span className="badge muted">{t("flow.shots.locked", { defaultValue: "Locked" })}</span> : null}
         </div>
         {unsaved.title.notice}

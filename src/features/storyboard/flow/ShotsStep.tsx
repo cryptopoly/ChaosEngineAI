@@ -12,6 +12,7 @@ import { proposeStoryboardPlan } from "../../../api/storyboardPlan";
 import type { StoryboardProject } from "../../../types";
 import { plannedShotFromProposal } from "../castLock";
 import { useLeadHold } from "../lead/LeadHold";
+import { filmLength, lengthsDiffer, shotMadeSeconds } from "../filmLength";
 import { OffReason } from "../OffReason";
 import { PlanModelBar } from "../PlanModelBar";
 import { planOf } from "../planLogic";
@@ -53,7 +54,7 @@ function songShown(project: StoryboardProject, guide: FlowStepProps["guide"]): b
   return Boolean(guide?.stages.stages.some((stage) => (stage.id === "song" || stage.id === "lipsync") && stage.applies));
 }
 
-export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focus }: FlowStepProps) {
+export function ShotsStep({ story, project, timeline, guide, deps, onTab, onOpenShot, focus }: FlowStepProps) {
   const { t, i18n } = useTranslation("studio");
   const chat = deps.chat ?? {};
   const plan = planOf(project);
@@ -150,6 +151,7 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
   }
 
   const noBrief = !plan.brief.trim();
+  const length = filmLength(project, timeline);
   const kept = project.proposal ?? null;
   // Why the writer's buttons are off, said beside them in a few words (STUDIO-1); the tooltip keeps the sentence.
   const whyId = useId();
@@ -292,13 +294,14 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
                 </p>
               </div>
             ) : null}
-            <LengthCard story={story} shots={project.shots} target={target} cap={cap}
+            <LengthCard story={story} shots={project.shots} target={target} cap={cap} made={lengthsDiffer(length) ? length.made : null}
               actions={<>{writerButton(t("flow.shots.redo", { defaultValue: "Redo all shots" }), true)}{addShot}</>} />
             <ol className="flow-shots__list" ref={list}
               style={{ "--flow-shot-ratio": d.exportPreset.replace(":", " / ") } as CSSProperties}>
               {project.shots.map((shot, index) => (
                 <ShotRow key={shot.id} story={story} project={project} shot={shot} number={index + 1} cap={cap}
                   canAsk={canAsk} hold={hold} noWriter={noWriter} onModelMissing={showModelMissing}
+                  madeSeconds={shotMadeSeconds(timeline, shot.id, shot.seconds)}
                   notes={checksAt.get(shot.id)} />
               ))}
             </ol>

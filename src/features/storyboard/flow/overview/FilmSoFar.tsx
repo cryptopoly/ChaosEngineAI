@@ -13,7 +13,8 @@ import { shotItemTakeActions } from "../../PlanShotRow";
 import { RoughCutButton } from "../../preview/RoughCutButton";
 import { ProjectImage, ProjectVideo } from "../../ProjectMedia";
 import type { TFn } from "../../qualityText";
-import { filmSeconds, relativeTime, staleCount, thumbnailOf } from "../../storyboardLogic";
+import { filmLength, lengthWords } from "../../filmLength";
+import { relativeTime, staleCount, thumbnailOf } from "../../storyboardLogic";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import type { UseStoryboardRenderResult } from "../../useStoryboardRender";
 import { ShotVariations, type VariationAction } from "../../variations";
@@ -68,13 +69,13 @@ export function FilmSoFar({ story, project, timeline, render, onOpenShot, qualit
       {shots.length > 0 ? (
         <>
           <p className="overview-tab__progress">
-            {t("overview.progressClips", {
-              defaultValue: "{shots, plural, one {# shot} other {# shots}} · {clips} with a clip · {stills} still only · {stale} stale · {seconds} s",
+            {t("overview.progressLength", {
+              defaultValue: "{shots, plural, one {# shot} other {# shots}} · {clips} with a clip · {stills} still only · {stale} stale · {length}",
               shots: shots.length,
               clips,
               stills,
               stale,
-              seconds: filmSeconds(timeline),
+              length: lengthWords(t, filmLength(project, timeline)),
             })}
             {" · "}
             {t("overview.cast", { defaultValue: "{n, plural, =0 {no cast} one {# in the cast} other {# in the cast}}", n: cast })}

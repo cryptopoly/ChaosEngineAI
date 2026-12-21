@@ -353,7 +353,7 @@ test("cast: a character's own pictures from the Image gallery and a shot still; 
     await expect(picker).toBeHidden();
   };
   await addPicture("Image gallery", "Use keeper front");
-  await addPicture("From a shot", "Use Shot 1 · take 1");
+  await addPicture("From a shot", "Use Shot 1 · picture 1");
 
   await expect(card.locator(".flow-tile[data-candidate]")).toHaveCount(2);
   await expect(card.getByText("Yours")).toHaveCount(2);

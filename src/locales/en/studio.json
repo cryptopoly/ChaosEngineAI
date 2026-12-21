@@ -3483,6 +3483,7 @@
   },
   "imageUpscale": {
     "action": "Upscale…",
+    "upscaleThis": "Upscale this",
     "actionFile": "Upscale an image…",
     "title": "Upscale an image",
     "intro": "Makes a larger, sharper copy and saves it to the Gallery. The original stays as it is.",

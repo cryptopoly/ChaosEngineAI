@@ -3483,6 +3483,7 @@
   },
   "imageUpscale": {
     "action": "アップスケール…",
+    "upscaleThis": null,
     "actionFile": "画像をアップスケール…",
     "title": "画像をアップスケール",
     "intro": "より大きく鮮明なコピーを作り、ギャラリーに保存します。元の画像はそのままです。",

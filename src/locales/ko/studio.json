@@ -3483,6 +3483,7 @@
   },
   "imageUpscale": {
     "action": "업스케일…",
+    "upscaleThis": null,
     "actionFile": "이미지 업스케일…",
     "title": "이미지 업스케일",
     "intro": "더 크고 선명한 사본을 만들어 갤러리에 저장합니다. 원본은 그대로 남습니다.",

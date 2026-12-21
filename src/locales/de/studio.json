@@ -3483,6 +3483,7 @@
   },
   "imageUpscale": {
     "action": "Hochskalieren…",
+    "upscaleThis": null,
     "actionFile": "Bild hochskalieren…",
     "title": "Bild hochskalieren",
     "intro": "Erstellt eine größere, schärfere Kopie und speichert sie in der Galerie. Das Original bleibt unverändert.",

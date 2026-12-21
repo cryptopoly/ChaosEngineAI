@@ -1,6 +1,6 @@
 /**
- * Image Studio's result column: the newest image large (or one picked from the strip), Use settings and Vary
- * as buttons with Open, Reveal and Delete in the menu, then the recent images and the way to the Gallery.
+ * Image Studio's result column: the newest image large (or one picked from the strip), Use settings, Vary and
+ * Upscale this as buttons with Open, Reveal and Delete in the menu, then the recent images and the way to the Gallery.
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -106,6 +106,15 @@ export function ImageStudioResults({
                       disabled: imageBusy,
                     },
                   ]),
+              // Upscale this sits beside the result, as on Video Studio (MEDIA-16); it opens the same dialog.
+              ...(canUpscale(shown)
+                ? [{
+                    id: "upscale",
+                    label: t("imageUpscale.upscaleThis", { defaultValue: "Upscale this" }),
+                    onSelect: () => onUpscaleImage(shown),
+                    disabled: imageBusy,
+                  }]
+                : []),
               {
                 id: "open",
                 label: tCommon("imageOutputCard.open", { defaultValue: "Open" }),
@@ -114,17 +123,10 @@ export function ImageStudioResults({
             ]
           : []
       }
+      buttonLimit={3}
       menu={
         shown
           ? [
-              ...(canUpscale(shown)
-                ? [{
-                    id: "upscale",
-                    label: t("imageUpscale.action", { defaultValue: "Upscale…" }),
-                    onSelect: () => onUpscaleImage(shown),
-                    disabled: imageBusy,
-                  }]
-                : []),
               {
                 id: "reveal",
                 label: tCommon("imageOutputCard.reveal", { defaultValue: "Reveal" }),

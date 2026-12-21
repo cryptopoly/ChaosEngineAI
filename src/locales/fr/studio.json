@@ -3483,6 +3483,7 @@
   },
   "imageUpscale": {
     "action": "Agrandir…",
+    "upscaleThis": null,
     "actionFile": "Agrandir une image…",
     "title": "Agrandir une image",
     "intro": "Crée une copie plus grande et plus nette et l’enregistre dans la Galerie. L’original reste tel quel.",

@@ -3483,6 +3483,7 @@
   },
   "imageUpscale": {
     "action": "放大…",
+    "upscaleThis": null,
     "actionFile": "放大影像…",
     "title": "放大影像",
     "intro": "產生更大、更清晰的副本，並儲存到圖庫。原圖維持不變。",

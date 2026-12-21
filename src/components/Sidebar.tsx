@@ -330,10 +330,13 @@ export function Sidebar({
               ? t("sidebar.backendOnline", { defaultValue: "Backend online" })
               : t("sidebar.backendOffline", { defaultValue: "Offline" })}
           </span>
-          <span className="sidebar-footer__engine">
-            {engineLabel === "Idle" ? t("sidebar.engineIdle", { defaultValue: "Idle" }) : engineLabel}
-          </span>
-          {busyLines.length === 0 || loadedModelName ? (
+          {/* Offline, the engine and model lines would be the backend's last word (SHELL-18), so they go. */}
+          {backendOnline ? (
+            <span className="sidebar-footer__engine">
+              {engineLabel === "Idle" ? t("sidebar.engineIdle", { defaultValue: "Idle" }) : engineLabel}
+            </span>
+          ) : null}
+          {backendOnline && (busyLines.length === 0 || loadedModelName) ? (
             <small>{loadedModelName ?? t("sidebar.noModelLoaded", { defaultValue: "No model loaded" })}</small>
           ) : null}
           {busyLines.map((line) => (

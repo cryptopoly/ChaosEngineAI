@@ -69,7 +69,7 @@ class HardwareProfileActivityTests(unittest.TestCase):
         from tests.test_backend_service import FakeRuntime
 
         boot = _system(mlxUsable=False, totalMemoryGb=64.0)  # probe not finished yet
-        ready = _system(mlxAvailable=True, mlxLmAvailable=True, mlxUsable=True, totalMemoryGb=64.0)
+        ready = _system(mlxAvailable=True, mlxLmAvailable=True, mlxUsable=True, ggufAvailable=True, totalMemoryGb=64.0)
         state = self._state([boot, ready])
         state.runtime = FakeRuntime()
         state.runtime.capabilities = SimpleNamespace(probing=False)
@@ -83,7 +83,8 @@ class HardwareProfileActivityTests(unittest.TestCase):
         self.assertEqual(details["Hardware profile refreshed"], hardware_class(ready).label)
         self.assertNotIn("GGUF", details["Hardware profile refreshed"])
         self.assertNotIn("Recommended target", details["Hardware profile refreshed"])
-        self.assertIn("MLX usable: yes", details["Backend readiness"])
+        # SHELL-17: one plain line when nothing is missing.
+        self.assertEqual(details["Backend readiness"], "Chat engines ready")
 
     def test_a_pc_is_not_told_three_times_that_mlx_is_missing(self):
         from tests.test_backend_service import FakeRuntime
@@ -95,9 +96,24 @@ class HardwareProfileActivityTests(unittest.TestCase):
         state.activity.clear()
         state._announce_backend_readiness_when_known(pc)
         row = next(row for row in state.activity if row["title"] == "Backend readiness")
-        self.assertEqual(row["detail"], "GGUF runtime: yes")
-        self.assertEqual(row["detailKey"], "activity.backendReadiness.detailGguf")
+        self.assertEqual(row["detail"], "Chat engines ready")
+        self.assertEqual(row["detailKey"], "activity.backendReadiness.ready")
         self.assertNotIn("MLX", row["detail"])
+
+    def test_only_what_is_missing_is_named(self):
+        from tests.test_backend_service import FakeRuntime
+
+        mac = _system(mlxAvailable=True, mlxLmAvailable=True, mlxUsable=True, ggufAvailable=False, totalMemoryGb=64.0)
+        state = self._state([mac])
+        state.runtime = FakeRuntime()
+        state.runtime.capabilities = SimpleNamespace(probing=False)
+        state.activity.clear()
+        state._announce_backend_readiness_when_known(mac)
+        row = next(row for row in state.activity if row["title"] == "Backend readiness")
+        self.assertEqual(row["detail"], "Not ready: llama.cpp (GGUF)")
+        self.assertEqual(row["detailKey"], "activity.backendReadiness.missing")
+        self.assertEqual(row["payload"], {"missing": "llama.cpp (GGUF)"})
+        self.assertIsInstance(row["at"], float)
 
 
 if __name__ == "__main__":

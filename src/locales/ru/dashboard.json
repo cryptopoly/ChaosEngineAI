@@ -53,7 +53,8 @@
       "stopConfirm": "Остановить этот процесс и освободить его память?",
       "stop": "Остановить",
       "noneRunning": "Нет запущенных"
-    }
+    },
+    "lastUpdated": null
   },
   "hardwareFit": {
     "title": "Соответствие оборудования",
@@ -65,7 +66,7 @@
   },
   "activityFeed": {
     "title": "Лента активности",
-    "subtitle": "Операционные события, которые должны быть видны без копания в журналах.",
+    "subtitle": null,
     "now": "Сейчас"
   },
   "activity": {
@@ -78,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "Готовность бэкенда",
-      "detail": "MLX установлен: {mlx} / mlx-lm установлен: {mlxLm} / MLX работает: {mlxUsable} / GGUF среда: {gguf}",
-      "detailGguf": "Среда выполнения GGUF: {gguf}"
+      "ready": null,
+      "missing": null
     }
   },
   "recommendation": {

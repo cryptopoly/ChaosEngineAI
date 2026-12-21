@@ -53,7 +53,8 @@
       "stopConfirm": "停止此进程并释放其内存？",
       "stop": "停止",
       "noneRunning": "没有运行中的进程"
-    }
+    },
+    "lastUpdated": null
   },
   "hardwareFit": {
     "title": "硬件适配",
@@ -65,7 +66,7 @@
   },
   "activityFeed": {
     "title": "活动源",
-    "subtitle": "无需深入日志即可查看的操作事件。",
+    "subtitle": null,
     "now": "刚刚"
   },
   "activity": {
@@ -78,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "后端就绪状态",
-      "detail": "MLX 已安装：{mlx} / mlx-lm 已安装：{mlxLm} / MLX 可用：{mlxUsable} / GGUF 运行时：{gguf}",
-      "detailGguf": "GGUF 运行时：{gguf}"
+      "ready": null,
+      "missing": null
     }
   },
   "recommendation": {

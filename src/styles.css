@@ -290,6 +290,12 @@ select {
   outline-offset: -1px;
 }
 
+/* Buttons, links and tabs draw the ring outside the control, with a gap, so a focused control never looks like
+   the selected one (whose accent border sits on the edge). Text fields keep the inset ring above. */
+:where(button, a, summary, [tabindex]:not(input, textarea, select)):focus-visible {
+  outline-offset: 2px;
+}
+
 button {
   cursor: pointer;
 }

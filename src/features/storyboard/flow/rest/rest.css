@@ -1,5 +1,5 @@
 /* "Do the rest for me" in the project header, and the "Writer's pick" mark (WP9). */
-.flow-rest { display: inline-flex; align-items: center; gap: 8px; position: relative; }
+.flow-rest { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 8px; position: relative; }
 .flow-rest .project-shell__do-rest { display: inline-flex; align-items: center; gap: 6px; }
 .flow-rest__chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent-strong); font-size: 0.8rem; white-space: nowrap; }
 .flow-rest__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: flow-rest-pulse 1.4s ease-in-out infinite; }

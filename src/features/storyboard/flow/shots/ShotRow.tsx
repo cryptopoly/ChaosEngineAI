@@ -5,12 +5,13 @@
  * one's last frame), move up or down, remove. A shot with no words is marked: Make leaves it out. The shot list
  * checks' notes on this shot (B1488) sit under its title, each with its fix and "Keep as is".
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ShotCheckNote } from "../../../../api/storyboardChecks";
 import { reworkStoryboardShot, type StoryboardRework } from "../../../../api/storyboardPlan";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, MinusIcon, PlusIcon } from "../../../../components/icons/ActionIcons";
 import type { StoryboardProject, StoryboardShot } from "../../../../types";
+import { OffReason } from "../../OffReason";
 import { ProjectImage } from "../../ProjectMedia";
 import { activeTakeOf } from "../../storyboardLogic";
 import { failureOf } from "../../usePlan";
@@ -113,6 +114,11 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
   const take = activeTakeOf(shot);
   const name = t("flow.shots.shotN", { defaultValue: "Shot {n}", n: number });
   const locked = shot.locked;
+  // Why Rewrite is off, beside it (STUDIO-1). A locked shot already shows its Locked badge.
+  const whyId = useId();
+  const rewriteWhy = writing || locked ? null : hold !== null
+    ? t("flow.shots.whyLead", { defaultValue: "The lead is at work" })
+    : noWriter !== null ? t("flow.shots.whyWriter", { defaultValue: "Needs a chat model" }) : null;
   const setSeconds = (value: number) => void story.op("edit_shot", { shotId: shot.id, seconds: Math.round(value * 10) / 10 });
 
   return (
@@ -244,10 +250,11 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
         {problem ? <p className="callout error" role="alert">{problem}</p> : null}
         <div className="flow-shot__tools">
           <button type="button" className={`flow-writer-button${writing ? " is-writing" : ""}`} disabled={writing || locked || hold !== null || noWriter !== null}
-            title={hold ?? noWriter ?? undefined} onClick={() => void rewrite()}>
+            title={hold ?? noWriter ?? undefined} aria-describedby={rewriteWhy ? whyId : undefined} onClick={() => void rewrite()}>
             <PenIcon />
             {writing ? t("flow.shots.writing", { defaultValue: "Writing…" }) : t("flow.shots.rewrite", { defaultValue: "Rewrite" })}
           </button>
+          <OffReason id={whyId} text={rewriteWhy} />
           <button type="button" className="secondary-button small-button" disabled={story.busy}
             onClick={() => void story.op("extend_shot", { shotId: shot.id })}>
             <ExtendIcon />

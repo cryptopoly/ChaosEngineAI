@@ -6,12 +6,13 @@
  * and each shot's "Rewrite" is offered as Use this / Keep mine. A film cut to a song keeps its Song section here. The
  * shot list checks (B1488) read the shots before anything renders: a count above the list, the notes on each shot.
  */
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { proposeStoryboardPlan } from "../../../api/storyboardPlan";
 import type { StoryboardProject } from "../../../types";
-import { hasCast, plannedShotFromProposal } from "../castLock";
+import { plannedShotFromProposal } from "../castLock";
 import { useLeadHold } from "../lead/LeadHold";
+import { OffReason } from "../OffReason";
 import { PlanModelBar } from "../PlanModelBar";
 import { planOf } from "../planLogic";
 import { isMusicVideo } from "../projectRoute";
@@ -150,15 +151,35 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
 
   const noBrief = !plan.brief.trim();
   const kept = project.proposal ?? null;
-  const writerButton = (label: string, redo: boolean, primary = false) => (
-    <button type="button" className={primary && !writing ? "primary-button" : `flow-writer-button${writing ? " is-writing" : ""}`}
-      disabled={writing || noBrief || hold !== null || noWriter !== null || story.busy}
-      title={hold ?? noWriter ?? (noBrief ? t("flow.shots.needBrief", { defaultValue: "Write a few words about the film on Overview first." }) : undefined)}
-      onClick={() => void write(redo)}>
-      <PenIcon />
-      {writing ? t("flow.shots.writingShots", { defaultValue: "Writing the shots…" }) : label}
-    </button>
-  );
+  // Why the writer's buttons are off, said beside them in a few words (STUDIO-1); the tooltip keeps the sentence.
+  const whyId = useId();
+  const writerWhy = hold !== null
+    ? t("flow.shots.whyLead", { defaultValue: "The lead is at work" })
+    : noWriter !== null
+      ? t("flow.shots.whyWriter", { defaultValue: "Needs a chat model" })
+      : noBrief
+        ? t("flow.shots.whyBrief", { defaultValue: "Write the brief on Overview first" })
+        : null;
+  const writerButton = (label: string, redo: boolean, primary = false) => {
+    const off = writing || noBrief || hold !== null || noWriter !== null || story.busy;
+    // The empty state already says "Write a few words ... Go to Overview" for a missing brief.
+    const why = writing || (primary && noBrief && hold === null && noWriter === null) ? null : writerWhy;
+    const id = `${whyId}-${redo ? "redo" : "suggest"}`;
+    return (
+      <>
+        {/* Off, the primary look would read as ready (STUDIO-19): a switched-off Suggest shots is a secondary button. */}
+        <button type="button" className={primary && !writing && !off ? "primary-button" : primary && !writing ? "secondary-button" : `flow-writer-button${writing ? " is-writing" : ""}`}
+          disabled={off}
+          aria-describedby={why ? id : undefined}
+          title={hold ?? noWriter ?? (noBrief ? t("flow.shots.needBrief", { defaultValue: "Write a few words about the film on Overview first." }) : undefined)}
+          onClick={() => void write(redo)}>
+          <PenIcon />
+          {writing ? t("flow.shots.writingShots", { defaultValue: "Writing the shots…" }) : label}
+        </button>
+        <OffReason id={id} text={why} />
+      </>
+    );
+  };
   const addShot = (
     <button type="button" className="secondary-button small-button" disabled={story.busy} onClick={() => void story.op("add_shot", {})}>
       {t("flow.shots.add", { defaultValue: "Add a shot" })}
@@ -237,12 +258,6 @@ export function ShotsStep({ story, project, guide, deps, onTab, onOpenShot, focu
                 <button type="button" className="secondary-button small-button" onClick={() => onTab("overview")}>
                   {t("flow.shots.toOverview", { defaultValue: "Go to Overview" })}
                 </button>
-              </div>
-            ) : null}
-            {!hasCast(project) ? (
-              <div className="flow-shots__callout flow-shots__callout--warn">
-                <WarnIcon />
-                <p>{t("flow.shots.noCastYet", { defaultValue: "There is no cast yet. Shots written now cannot use character pictures." })}</p>
               </div>
             ) : null}
           </div>

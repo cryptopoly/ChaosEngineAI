@@ -172,3 +172,6 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Why a button is off, beside or under it (STUDIO-1, `OffReason.tsx`). */
+.off-reason { color: var(--muted-strong); font-size: 0.8rem; line-height: 1.3; }

@@ -120,6 +120,9 @@ export function BoardTab({ story, project, chat, onTab }: BoardTabProps) {
           selectedCount={selection.length}
           selectedShots={selectedShots}
           canOrder={canOrder}
+          orderOff={canOrder ? null : shotIds.length < 2
+            ? t("board.freestyle.orderNeedsTwo", { defaultValue: "Needs two shots" })
+            : t("board.freestyle.orderSame", { defaultValue: "Already in board order" })}
           busy={story.busy}
           onZoomIn={() => view.zoomBy(1.25)}
           onZoomOut={() => view.zoomBy(0.8)}

@@ -6,10 +6,11 @@
  * and "Order these", which writes the film's shot order from where the cards sit (left to right, then top
  * to bottom) with one `reorder` op.
  */
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { MinusIcon, PlusIcon } from "../../../components/icons/ActionIcons";
 import { useLeadHold } from "../lead/LeadHold";
+import { OffReason } from "../OffReason";
 
 export interface BoardToolbarProps {
   zoom: number;
@@ -18,6 +19,8 @@ export interface BoardToolbarProps {
   /** Shots among the selection; two or more order only those. */
   selectedShots: number;
   canOrder: boolean;
+  /** Why "Order" is off, shown beside it (STUDIO-1). */
+  orderOff?: string | null;
   busy: boolean;
   onZoomIn: () => void;
   onZoomOut: () => void;
@@ -46,9 +49,11 @@ function FitIcon() {
 export function BoardToolbar(props: BoardToolbarProps) {
   const { t } = useTranslation("studio");
   const files = useRef<HTMLInputElement>(null);
+  const orderWhyId = useId();
   // While the lead works, nothing else is made in the project (D0230): the Make buttons say why they are off.
   const hold = useLeadHold();
   const { zoom, multi, selectedCount, selectedShots, canOrder, busy } = props;
+  const orderWhy = busy || canOrder ? null : props.orderOff ?? null;
   return (
     <div className="board-toolbar" role="toolbar" aria-label={t("board.freestyle.toolbar", { defaultValue: "Board tools" })}>
       <div className="board-toolbar__group">
@@ -124,6 +129,7 @@ export function BoardToolbar(props: BoardToolbarProps) {
           type="button"
           className="primary-button"
           disabled={busy || !canOrder}
+          aria-describedby={orderWhy ? orderWhyId : undefined}
           title={t("board.freestyle.orderTitle", { defaultValue: "Sets the film's shot order from where the cards sit: left to right, then top to bottom. Undo puts it back." })}
           onClick={props.onOrder}
         >
@@ -131,6 +137,7 @@ export function BoardToolbar(props: BoardToolbarProps) {
             ? t("board.freestyle.orderThese", { defaultValue: "Order these {n}", n: selectedShots })
             : t("board.freestyle.orderAll", { defaultValue: "Order all shots" })}
         </button>
+        <OffReason id={orderWhyId} text={orderWhy} />
       </div>
     </div>
   );

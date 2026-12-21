@@ -61,7 +61,7 @@ test("Compare: the slot's model dialog closes on Escape and gives focus back", a
   await openTab(page, "Chat", "Compare");
   const opener = page.getByRole("button", { name: "Select", exact: true }).first();
   await opener.click();
-  const dialog = page.getByRole("dialog", { name: /^Select model/ });
+  const dialog = page.getByRole("dialog", { name: /^Select (Model [AB]|model)/ });
   await expect(dialog).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();

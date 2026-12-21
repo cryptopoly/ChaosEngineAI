@@ -214,7 +214,7 @@ for (const size of [{ width: 1400, height: 920 }, { width: 1100, height: 760 }])
       await mockChat(page, { host: "pc" });
       await goTo(page, "Chat", "Compare");
       await page.getByRole("button", { name: "Select", exact: true }).first().click();
-      const compare = page.getByRole("dialog", { name: /^Select model/ });
+      const compare = page.getByRole("dialog", { name: /^Select (Model [AB]|model)/ });
       await expectInWindow(page, compare.locator(".modal-footer .primary-button"), "Compare: confirm button");
       await expect(compare.locator("#disclosure-launch-settings")).not.toHaveAttribute("open", "");
       await page.keyboard.press("Escape");

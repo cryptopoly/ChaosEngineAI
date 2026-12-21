@@ -94,6 +94,14 @@ class MemoryCheckTests(unittest.TestCase):
         self.assertAlmostEqual(with_cache["promptCacheGb"], round(expected, 1))
         self.assertAlmostEqual(with_cache["neededGb"], round(without["neededGb"] + expected, 1), places=1)
 
+    def test_on_a_card_the_prompt_cache_is_reported_beside_the_embeddings(self):
+        from backend_service.helpers.gguf_layout import GgufLayout
+
+        layout = GgufLayout(total_bytes=3 * GIB, gpu_bytes=2 * GIB, host_bytes=GIB, vocab=2000, tied_output=False)
+        body = self._verdict(prompt_cache=True, free_gb=50.0, free_gpu=20.0, layout=layout)
+        self.assertAlmostEqual(body["hostGb"], 1.0, places=1)
+        self.assertEqual(body["promptCacheGb"], 8.0)
+
     def test_other_engines_count_none(self):
         self.assertEqual(self._verdict(prompt_cache=False)["promptCacheGb"], 0.0)
 

@@ -464,8 +464,8 @@ def _memory_verdict(
             # A mixture of experts loads with some experts in system RAM (FU-550): slower, but it fits.
             needed_gb, host_gb, verdict = offload["gpuGb"], offload["ramGb"], "tight"
             result["moeOffload"] = offload
+        # The prompt cache is judged with the RAM, beside the embeddings (``hostGb`` stays what the model keeps there).
         prompt_gb = prompt_cache_gb(free_gb + reclaimable_gb, host_gb)
-        host_gb += prompt_gb
         result.update(
             memoryKind="gpu", freeGpuGb=round(free_gpu_gb, 1), reclaimableGpuGb=round(reclaimable_gpu_gb, 1),
             hostGb=round(host_gb, 1), promptCacheGb=round(prompt_gb, 1),
@@ -499,7 +499,7 @@ def _memory_verdict(
                     "and run on the CPU, but replies come several times slower. Lower the context, pick a smaller "
                     "quantisation, or close other programs that use the GPU."
                 )
-        elif host_gb > max(0.0, free_gb + reclaimable_gb - _LOAD_HEADROOM_GB):
+        elif host_gb + prompt_gb > max(0.0, free_gb + reclaimable_gb - _LOAD_HEADROOM_GB):
             verdict = "may_not_fit"
             result["message"] = (
                 f"This model keeps about {host_gb:.1f} GB of {'embeddings and experts' if chosen else 'embeddings'} in system memory, but only about "

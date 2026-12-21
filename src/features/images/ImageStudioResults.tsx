@@ -123,7 +123,8 @@ export function ImageStudioResults({
             ]
           : []
       }
-      buttonLimit={3}
+      // Upscale this joins the two buttons; Open stays in the menu either way.
+      buttonLimit={shown && canUpscale(shown) ? 3 : 2}
       menu={
         shown
           ? [

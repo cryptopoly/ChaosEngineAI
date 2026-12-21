@@ -138,10 +138,14 @@ test("Benchmarks, empty: no latest-run card, History says there are no runs", as
 
   await openTab(page, "Benchmarks", "History");
   await expect(page.locator(".workspace-header").getByRole("heading", { name: "Benchmark History" })).toBeVisible();
-  await expect(page.getByText("0 runs")).toBeVisible();
+  // CHAT-9: one empty state with a way to the Run page, not empty tiles and greyed buttons.
+  await expect(page.getByRole("heading", { name: "No runs yet" })).toBeVisible();
   await expect(page.locator(".benchmark-history-list button")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Swap" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Swap" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Copy CSV" })).toHaveCount(0);
   await shot(page, "27-benchmark-history-empty");
+  await page.getByRole("button", { name: "Run a benchmark" }).click();
+  await expect(page.getByRole("button", { name: /Run benchmark/ })).toBeVisible();
 });
 
 test("Benchmarks, loaded: speed is compared only between speed runs", async ({ page }) => {

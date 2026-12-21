@@ -121,7 +121,7 @@ test("import a skill, read its files, switch it on, and the chat sends skills: t
   }
   await expect(skills).toHaveAttribute("aria-checked", "false");
   await skills.click();
-  await expect(page.getByRole("switch", { name: "Skills ON" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("switch", { name: "Skills" })).toHaveAttribute("aria-checked", "true");
   await page.evaluate(() => { (window as unknown as { __skillsPayload?: unknown }).__skillsPayload = undefined; });
   await page.locator(".composer-input-wrap textarea").fill("Plan three shots for a coffee advert");
   await page.getByRole("button", { name: "Send", exact: true }).click();

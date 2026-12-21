@@ -229,7 +229,7 @@ export function BenchmarkRunTab({
               peakGb={null}
               totalGb={totalGb}
               diskMb={null}
-              basis={benchmarkOption ? "estimated" : null}
+              basis={null}
               risk={memoryRisk(peakGb, totalGb, "safe")}
               action={
                 <button className="primary-button benchmark-run-btn" type="button" onClick={() => void onRunBenchmark()} disabled={busy || evalNeedsMlx}>

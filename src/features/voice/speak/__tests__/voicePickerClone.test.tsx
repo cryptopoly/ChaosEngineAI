@@ -37,14 +37,14 @@ describe("the picker's Clone a voice card (UX audit change 5)", () => {
   it("opens the Clone a voice screen when cloning can run here", () => {
     const html = render(true);
     expect(html).toContain("Clone a voice");
-    expect(html).toContain(">Open Clone a voice<");
+    expect(html).toContain(">Open Voices<");
     expect(html).not.toContain("New cloned voice");
   });
 
   it("says why it is greyed, in words, with the fix button on a PC without the speech GPU add-on", () => {
     const html = render(false, { lane: "portable", extras: [{ id: "speech-gpu", label: "", installed: false }] } as Partial<VoiceRuntime>);
     expect(html).toContain("Clone a voice");
-    expect(html).not.toContain(">Open Clone a voice<");
+    expect(html).not.toContain(">Open Voices<");
     expect(html).toContain("Needs the speech GPU part.");
     // One fix on the clone card, one beside the designed voice.
     expect(html.match(/>Open Voice setup</g)).toHaveLength(2);

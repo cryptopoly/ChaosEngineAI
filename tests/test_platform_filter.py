@@ -183,6 +183,19 @@ class CudaOnlyVariantTests(unittest.TestCase):
         self.assertIn("black-forest-labs/FLUX.1-schnell", mac)
         self.assertIn("black-forest-labs/FLUX.1-dev", mac)
 
+    def test_shared_download_siblings_name_only_rows_this_host_shows(self) -> None:
+        # Seen on the Mac: FLUX.1 Schnell's "shares storage" siblings listed the hidden Nunchaku row.
+        mac = {"id": "schnell-mflux", "engine": "mflux", "sharedRepoSiblings": 2, "sharedRepoSiblingIds": ["schnell", "schnell-nunchaku"]}
+        plain = {"id": "schnell", "sharedRepoSiblings": 2, "sharedRepoSiblingIds": ["schnell-mflux", "schnell-nunchaku"]}
+        cuda = {"id": "schnell-nunchaku", "cudaOnly": True, "sharedRepoSiblings": 2, "sharedRepoSiblingIds": ["schnell-mflux", "schnell"]}
+        families = [{"id": "schnell", "variants": [mac, plain, cuda]}]
+        shown = {v["id"]: v for v in filter_mlx_only_families(families, on_apple_silicon=True)[0]["variants"]}
+        self.assertEqual((shown["schnell"]["sharedRepoSiblings"], shown["schnell"]["sharedRepoSiblingIds"]), (1, ["schnell-mflux"]))
+        self.assertEqual(shown["schnell-mflux"]["sharedRepoSiblingIds"], ["schnell"])
+        other = {v["id"]: v for v in filter_mlx_only_families(families, on_apple_silicon=False)[0]["variants"]}
+        self.assertEqual(other["schnell"]["sharedRepoSiblingIds"], ["schnell-nunchaku"])
+        self.assertEqual(plain["sharedRepoSiblingIds"], ["schnell-mflux", "schnell-nunchaku"])  # input left alone
+
     def test_a_mac_with_no_cuda_only_rows_gets_the_input_back_untouched(self) -> None:
         families = [{"id": "x", "variants": [_flux_dev_gguf()]}]
         self.assertIs(filter_mlx_only_families(families, on_apple_silicon=True), families)

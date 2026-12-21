@@ -4139,7 +4139,10 @@
       "goTo": "{step} へ",
       "check": {
         "title": "チェック",
-        "stops": "まず書き出しを止めている行を直してください。"
+        "stops": "まず書き出しを止めている行を直してください。",
+        "details": null,
+        "fine": null,
+        "notes": null
       },
       "makeFull": "{n} 本をフルサイズで作る",
       "worthALook": "{n, plural, other {書き出す前に確認したい点が # 件あります。}}",

@@ -4139,7 +4139,10 @@
       "goTo": "前往{step}",
       "check": {
         "title": "檢查",
-        "stops": "請先修正會阻止匯出的項目。"
+        "stops": "請先修正會阻止匯出的項目。",
+        "details": null,
+        "fine": null,
+        "notes": null
       },
       "makeFull": "按完整尺寸重做 {n} 個",
       "worthALook": "{n, plural, other {匯出前有 # 處值得看一看。}}",

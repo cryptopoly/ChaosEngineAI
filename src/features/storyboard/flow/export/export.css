@@ -39,3 +39,16 @@
   gap: 6px;
   justify-content: flex-end;
 }
+/* The fine lines and the ones for your information, under the card's Details group: columns read downwards, no rules. */
+.flow-check-list--compact {
+  display: block;
+  columns: 320px;
+  column-gap: 28px;
+}
+.flow-check-list--compact .flow-check {
+  break-inside: avoid;
+  padding: 4px 0;
+  border-top: 0;
+  font-size: 0.86rem;
+  color: var(--muted-strong);
+}

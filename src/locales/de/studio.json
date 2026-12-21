@@ -4139,7 +4139,10 @@
       "goTo": "Zu {step}",
       "check": {
         "title": "Prüfen",
-        "stops": "Behebe zuerst die Zeilen, die den Export aufhalten."
+        "stops": "Behebe zuerst die Zeilen, die den Export aufhalten.",
+        "details": null,
+        "fine": null,
+        "notes": null
       },
       "makeFull": "{n} in voller Größe erstellen",
       "worthALook": "{n, plural, one {# Punkt ist vor dem Export einen Blick wert.} other {# Punkte sind vor dem Export einen Blick wert.}}",

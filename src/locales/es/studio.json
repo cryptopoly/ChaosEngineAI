@@ -4139,7 +4139,10 @@
       "goTo": "Ir a {step}",
       "check": {
         "title": "Comprobar",
-        "stops": "Corrige primero las líneas que impiden la exportación."
+        "stops": "Corrige primero las líneas que impiden la exportación.",
+        "details": null,
+        "fine": null,
+        "notes": null
       },
       "makeFull": "Hacer {n} a tamaño completo",
       "worthALook": "{n, plural, one {# punto merece una revisión antes de exportar.} other {# puntos merecen una revisión antes de exportar.}}",

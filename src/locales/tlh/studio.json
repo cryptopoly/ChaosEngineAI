@@ -4139,7 +4139,10 @@
       "goTo": null,
       "check": {
         "title": null,
-        "stops": null
+        "stops": null,
+        "details": null,
+        "fine": null,
+        "notes": null
       },
       "makeFull": null,
       "worthALook": null,

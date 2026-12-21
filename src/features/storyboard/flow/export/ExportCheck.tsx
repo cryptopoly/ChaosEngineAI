@@ -1,10 +1,13 @@
 /**
  * "Check" on the Export step (studio flow, WP7): one list, each line marked Stops the export, Worth fixing, Fine or For
  * your information, with at most one fix on the line ("Go to Shots", "Open shot 3", "Make 5 at full size"). Built by
- * `exportCheckLogic.checkList`.
+ * `exportCheckLogic.checkList`. The lines that stop the export or are worth fixing always show; the fine ones and the
+ * ones for your information sit under a closed "Details" group whose summary counts them, open or closed as last left
+ * in this session.
  */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Disclosure } from "../../../../components/Disclosure";
 import { formatDuration } from "../../../../components/RunEstimateStrip";
 import type { StoryboardProject } from "../../../../types";
 import type { LocalLine, ReadinessFix } from "../../exportReadiness";
@@ -37,6 +40,24 @@ export interface ExportCheckProps {
 }
 
 const MARK: Record<CheckLevel, IconName> = { stop: "stop", warn: "warn", ok: "ok", info: "info" };
+
+const DETAILS_KEY = "chaos.storyboard.exportCheck.details";
+
+function detailsOpen(): boolean {
+  try {
+    return typeof sessionStorage !== "undefined" && sessionStorage.getItem(DETAILS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberDetails(open: boolean): void {
+  try {
+    sessionStorage.setItem(DETAILS_KEY, open ? "1" : "0");
+  } catch {
+    // No storage (private mode, a preview): the group just starts closed next time.
+  }
+}
 
 function LocalText({ line }: { line: LocalLine }) {
   const { t } = useTranslation("studio");
@@ -236,6 +257,40 @@ export function ExportCheck({ project, lines, actions, videoToolsMissing = false
     return t("flow.export.goTo", { defaultValue: "Go to {step}", step: names[fix.tab as keyof typeof names] ?? fix.tab });
   };
 
+  const [open, setOpen] = useState(detailsOpen);
+  const needsLook = (line: CheckLine) => line.level === "stop" || line.level === "warn";
+  const attention = lines.filter(needsLook);
+  const rest = lines.filter((line) => !needsLook(line));
+  const fine = rest.filter((line) => line.level === "ok").length;
+  const notes = rest.length - fine;
+
+  const row = (line: CheckLine, index: number) => {
+    const key = line.source === "guide" ? `g-${line.code}-${index}` : line.source === "flow" ? `f-${line.line.id}-${index}` : `l-${line.local.id}`;
+    const code = line.source === "guide" ? line.code : line.source === "flow" ? line.line.id : line.local.id;
+    return (
+      <li key={key} className={`flow-check flow-check--${line.level}`} data-level={line.level} data-code={code}>
+        <Icon name={MARK[line.level]} />
+        <span className="flow-check__text">
+          <span className="sr-only">{levelWord[line.level]} </span>
+          {line.source === "guide" ? line.message : line.source === "flow" ? <FlowText line={line.line} fullTime={fullTime} /> : <LocalText line={line.local} />}
+        </span>
+        <span className="flow-check__fix">
+          {line.source === "flow" && line.line.id === "drafts" ? (
+            <button type="button" className="secondary-button" disabled={busy} onClick={() => line.line.id === "drafts" && onMakeFull(line.line.shotIds)}>
+              {t("flow.export.makeFull", { defaultValue: "Make {n} at full size", n: line.line.shotIds.length })}
+            </button>
+          ) : line.source === "guide" && line.code === "song-lines" && onSongLinesOut ? (
+            <button type="button" className="secondary-button" disabled={busy} onClick={onSongLinesOut}>
+              {t("flow.export.songLinesOut", { defaultValue: "Back to the song alone" })}
+            </button>
+          ) : line.fix ? (
+            <button type="button" className="secondary-button" onClick={() => line.fix && onFix(line.fix)}>{fixLabel(line.fix)}</button>
+          ) : null}
+        </span>
+      </li>
+    );
+  };
+
   return (
     <section className="flow-card export-check" aria-labelledby="flow-export-check">
       <div className="flow-card__head">
@@ -249,34 +304,21 @@ export function ExportCheck({ project, lines, actions, videoToolsMissing = false
         </span>
         {actions}
       </div>
-      <ul className="flow-check-list">
-        {lines.map((line, index) => {
-          const key = line.source === "guide" ? `g-${line.code}-${index}` : line.source === "flow" ? `f-${line.line.id}-${index}` : `l-${line.local.id}`;
-          const code = line.source === "guide" ? line.code : line.source === "flow" ? line.line.id : line.local.id;
-          return (
-            <li key={key} className={`flow-check flow-check--${line.level}`} data-level={line.level} data-code={code}>
-              <Icon name={MARK[line.level]} />
-              <span className="flow-check__text">
-                <span className="sr-only">{levelWord[line.level]} </span>
-                {line.source === "guide" ? line.message : line.source === "flow" ? <FlowText line={line.line} fullTime={fullTime} /> : <LocalText line={line.local} />}
-              </span>
-              <span className="flow-check__fix">
-                {line.source === "flow" && line.line.id === "drafts" ? (
-                  <button type="button" className="secondary-button" disabled={busy} onClick={() => line.line.id === "drafts" && onMakeFull(line.line.shotIds)}>
-                    {t("flow.export.makeFull", { defaultValue: "Make {n} at full size", n: line.line.shotIds.length })}
-                  </button>
-                ) : line.source === "guide" && line.code === "song-lines" && onSongLinesOut ? (
-                  <button type="button" className="secondary-button" disabled={busy} onClick={onSongLinesOut}>
-                    {t("flow.export.songLinesOut", { defaultValue: "Back to the song alone" })}
-                  </button>
-                ) : line.fix ? (
-                  <button type="button" className="secondary-button" onClick={() => line.fix && onFix(line.fix)}>{fixLabel(line.fix)}</button>
-                ) : null}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      {attention.length ? <ul className="flow-check-list">{attention.map(row)}</ul> : null}
+      {rest.length ? (
+        <Disclosure
+          id="export-check-details"
+          title={t("flow.export.check.details", { defaultValue: "Details" })}
+          summary={[
+            fine ? t("flow.export.check.fine", { defaultValue: "{n, plural, one {# check is fine} other {# checks are fine}}", n: fine }) : null,
+            notes ? t("flow.export.check.notes", { defaultValue: "{n, plural, one {# note} other {# notes}}", n: notes }) : null,
+          ].filter(Boolean).join(" · ")}
+          open={open}
+          onToggle={(next) => { setOpen(next); rememberDetails(next); }}
+        >
+          <ul className="flow-check-list flow-check-list--compact">{rest.map(row)}</ul>
+        </Disclosure>
+      ) : null}
     </section>
   );
 }

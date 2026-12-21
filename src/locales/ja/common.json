@@ -927,9 +927,11 @@
     "gpuRuntimeInstalledIntro": "GPU ランタイムがインストールされました:",
     "gpuRuntimeInstalledOutro": "実行中のバックエンドにはまだ古いインポートキャッシュが残っています — バックエンドを再起動して新しいランタイムを有効化すると、動画生成で使用されます。",
     "extrasFallback": "extras",
-    "gpuRuntimeInstallPrompt": "動画生成には GPU ランタイムバンドル(torch + diffusers + tokenizers、約 2.5 GB)が必要です。一度インストールすれば、ユーザーローカルの永続ディレクトリに書き込まれるため、以降のアプリ更新時に再ダウンロードされません。",
     "installingGpuRuntime": "GPU ランタイムをインストール中...",
-    "installGpuRuntime": "GPU ランタイムをインストール"
+    "installGpuRuntime": "GPU ランタイムをインストール",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "variantPickerButton": {
     "compareButtonTitle": "別のウォームモデルと比較",

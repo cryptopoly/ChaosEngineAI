@@ -64,7 +64,8 @@
       "retry": "Retry install",
       "update": "Update mflux engine",
       "install": "Install mflux engine"
-    }
+    },
+    "checkingModels": "Checking models…"
   },
   "video": {
     "prompt": "Prompt",
@@ -127,7 +128,7 @@
     "cudaTorchRestartHint": "The running backend still has the old torch in its module cache. Restart the backend to activate the new wheel{index}.",
     "gpuNotActive": "GPU acceleration not active.",
     "restarting": "Restarting...",
-    "restartBackend": "Restart Backend",
+    "restartBackend": "Restart backend",
     "installingCudaTorch": "Installing CUDA torch...",
     "installCudaTorch": "Install CUDA torch",
     "realGenerationAvailable": "Real local generation available",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "The running backend still has its old import cache — click Restart Backend to activate the new runtime, then image generation will use your GPU.",
     "restartBackendToActivate": "Restart Backend to activate",
-    "gpuRuntimeInstallPrompt": "Install the GPU image runtime (torch + diffusers + accelerate + transformers, ~2.5 GB) to enable real local generation. Writes to a persistent user-local folder so app updates don't wipe it.",
     "installing": "Installing...",
-    "installGpuRuntime": "Install GPU runtime"
+    "installGpuRuntime": "Install GPU runtime",
+    "gpuRuntimeNeed": "Pictures need the image engine (about 2.5 GB). It installs once, into your own folder, so app updates keep it.",
+    "gpuRuntimeDetails": "Details",
+    "gpuRuntimeParts": "The image engine is torch, diffusers, accelerate and transformers. Restart backend picks up an engine that was installed while the app was running."
   },
   "imageStudio": {
     "generateTitle": {

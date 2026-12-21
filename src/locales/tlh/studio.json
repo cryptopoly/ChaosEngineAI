@@ -64,7 +64,8 @@
       "retry": "yIjomqa'",
       "update": "mflux jonta' yIchu'moH",
       "install": "mflux jonta' yIjom"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "QIn",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "qoD pat QaptaHbogh ngoq ngo' lo'taH. qoD pat yItaghqa' yI'uy vaj jonta' chu' chu'lu', ghIq GPU lo' mIllogh chenmoHghach.",
     "restartBackendToActivate": "chu' DaneHchugh qoD pat yItaghqa'",
-    "gpuRuntimeInstallPrompt": "GPU mIllogh jonta' yIjom (torch + diffusers + accelerate + transformers, ~2.5 GB) vaj naDev chenmoHlaH. lo'wI' nav ghom ratlhbogh ghItlh, vaj Qaw'be' app chu'moHghach.",
     "installing": "jomlI'...",
-    "installGpuRuntime": "GPU jonta' yIjom"
+    "installGpuRuntime": "GPU jonta' yIjom",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {

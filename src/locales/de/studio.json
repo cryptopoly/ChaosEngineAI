@@ -64,7 +64,8 @@
       "retry": "Installation wiederholen",
       "update": "mflux-Engine aktualisieren",
       "install": "mflux-Engine installieren"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "Prompt",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "Das laufende Backend hat noch seinen alten Import-Cache — klicke auf „Backend neu starten“, um die neue Laufzeit zu aktivieren; danach nutzt die Bildgenerierung deine GPU.",
     "restartBackendToActivate": "Backend neu starten zum Aktivieren",
-    "gpuRuntimeInstallPrompt": "Installiere die GPU-Bildlaufzeit (torch + diffusers + accelerate + transformers, ~2,5 GB), um echte lokale Generierung zu aktivieren. Sie wird in einen dauerhaften benutzerlokalen Ordner geschrieben, damit App-Updates sie nicht löschen.",
     "installing": "Wird installiert...",
-    "installGpuRuntime": "GPU-Laufzeit installieren"
+    "installGpuRuntime": "GPU-Laufzeit installieren",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {

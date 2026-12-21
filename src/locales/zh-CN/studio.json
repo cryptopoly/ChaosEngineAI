@@ -64,7 +64,8 @@
       "retry": "重试安装",
       "update": "更新 mflux 引擎",
       "install": "安装 mflux 引擎"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "提示词",
@@ -149,9 +150,11 @@
     "extrasFallback": "附加项",
     "gpuRuntimeInstalledOutro": "正在运行的后端仍保留旧的导入缓存 — 点击重启后端以激活新运行时，然后图像生成将使用你的 GPU。",
     "restartBackendToActivate": "重启后端以激活",
-    "gpuRuntimeInstallPrompt": "安装 GPU 图像运行时（torch + diffusers + accelerate + transformers，约 2.5 GB），即可启用真实的本地生成。它会写入持久的用户本地文件夹，因此应用更新不会将其清除。",
     "installing": "安装中...",
-    "installGpuRuntime": "安装 GPU 运行时"
+    "installGpuRuntime": "安装 GPU 运行时",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {

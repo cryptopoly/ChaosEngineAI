@@ -64,7 +64,8 @@
       "retry": "설치 재시도",
       "update": "mflux 엔진 업데이트",
       "install": "mflux 엔진 설치"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "프롬프트",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "실행 중인 백엔드는 아직 이전 임포트 캐시를 사용하고 있습니다. 백엔드 다시 시작을 클릭해 새 런타임을 활성화하면 이미지 생성이 GPU를 사용합니다.",
     "restartBackendToActivate": "활성화하려면 백엔드를 다시 시작하세요",
-    "gpuRuntimeInstallPrompt": "실제 로컬 생성을 사용하려면 GPU 이미지 런타임(torch + diffusers + accelerate + transformers, 약 2.5 GB)을 설치하세요. 사용자 로컬의 영구 폴더에 저장되므로 앱 업데이트로 지워지지 않습니다.",
     "installing": "설치 중...",
-    "installGpuRuntime": "GPU 런타임 설치"
+    "installGpuRuntime": "GPU 런타임 설치",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {

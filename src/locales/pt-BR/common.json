@@ -927,9 +927,11 @@
     "gpuRuntimeInstalledIntro": "Runtime de GPU instalado em",
     "gpuRuntimeInstalledOutro": "O backend em execução ainda tem seu cache de imports antigo — clique em Reiniciar backend para ativar o novo runtime, então a geração de vídeo o utilizará.",
     "extrasFallback": "extras",
-    "gpuRuntimeInstallPrompt": "A geração de vídeo precisa do pacote runtime de GPU (torch + diffusers + tokenizers, ~2,5 GB). Instale uma vez — ele grava em um diretório local persistente do usuário para que atualizações futuras do app não precisem baixá-lo novamente.",
     "installingGpuRuntime": "Instalando runtime de GPU...",
-    "installGpuRuntime": "Instalar runtime de GPU"
+    "installGpuRuntime": "Instalar runtime de GPU",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "variantPickerButton": {
     "compareButtonTitle": "Comparar com outro modelo quente",

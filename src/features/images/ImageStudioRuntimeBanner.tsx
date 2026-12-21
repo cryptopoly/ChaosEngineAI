@@ -7,6 +7,7 @@
  */
 
 import { useTranslation } from "react-i18next";
+import { Disclosure } from "../../components/Disclosure";
 import { CudaTorchLogPanel } from "../../components/CudaTorchLogPanel";
 import { InstallLogPanel } from "../../components/InstallLogPanel";
 import { TorchUpgradePill } from "../../components/TorchUpgradePill";
@@ -114,7 +115,7 @@ export function ImageStudioRuntimeBanner(props: ImageStudioRuntimeBannerProps) {
             >
               {busyAction === "Restarting server..."
                 ? t("runtimeBanner.restarting", { defaultValue: "Restarting..." })
-                : t("runtimeBanner.restartBackend", { defaultValue: "Restart Backend" })}
+                : t("runtimeBanner.restartBackend", { defaultValue: "Restart backend" })}
             </button>
           </div>
           <CudaTorchLogPanel result={cudaTorchResult ?? null} />
@@ -264,8 +265,8 @@ export function ImageStudioRuntimeBanner(props: ImageStudioRuntimeBannerProps) {
             ) : (
               <>
                 <p className="muted-text">
-                  {t("runtimeBanner.gpuRuntimeInstallPrompt", {
-                    defaultValue: "Install the GPU image runtime (torch + diffusers + accelerate + transformers, ~2.5 GB) to enable real local generation. Writes to a persistent user-local folder so app updates don't wipe it.",
+                  {t("runtimeBanner.gpuRuntimeNeed", {
+                    defaultValue: "Pictures need the image engine (about 2.5 GB). It installs once, into your own folder, so app updates keep it.",
                   })}
                 </p>
                 <div className="button-row">
@@ -282,9 +283,16 @@ export function ImageStudioRuntimeBanner(props: ImageStudioRuntimeBannerProps) {
                   <button className="secondary-button" type="button" onClick={() => onRestartServer()} disabled={busy}>
                     {busyAction === "Restarting server..."
                       ? t("runtimeBanner.restarting", { defaultValue: "Restarting..." })
-                      : t("runtimeBanner.restartBackend", { defaultValue: "Restart Backend" })}
+                      : t("runtimeBanner.restartBackend", { defaultValue: "Restart backend" })}
                   </button>
                 </div>
+                <Disclosure id="image-runtime-parts" title={t("runtimeBanner.gpuRuntimeDetails", { defaultValue: "Details" })}>
+                  <p className="muted-text">
+                    {t("runtimeBanner.gpuRuntimeParts", {
+                      defaultValue: "The image engine is torch, diffusers, accelerate and transformers. Restart backend picks up an engine that was installed while the app was running.",
+                    })}
+                  </p>
+                </Disclosure>
               </>
             )}
           </div>

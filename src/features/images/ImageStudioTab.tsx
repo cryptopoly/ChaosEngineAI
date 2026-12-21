@@ -43,6 +43,7 @@ export type { ImageStudioTabProps };
 export function ImageStudioTab(props: ImageStudioTabProps) {
   const {
     imageCatalog,
+    modelsChecking = false,
     selectedImageModelId,
     onSelectedImageModelIdChange,
     selectedImageVariant,
@@ -268,11 +269,12 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
             runtimeBanner={runtimeBanner}
             runtimeNeedsAttention={runtimeNeedsAttention}
             imageCatalog={props.imageCatalog}
+            checking={modelsChecking}
             hasPictures={imageReferences.length > 0}
             onGetModel={() => onActiveTabChange(modelsPageRequest("image", "available"))}
           />
         }
-        inputs={<ImageStudioInputs {...props} hasInstalledImageModels={hasInstalledImageModels} selectedImageDownload={selectedImageDownload} />}
+        inputs={<ImageStudioInputs {...props} hasInstalledImageModels={hasInstalledImageModels || modelsChecking} selectedImageDownload={selectedImageDownload} />}
         presets={
           <div className="control-stack image-studio__presets">
             <ImageStudioShape

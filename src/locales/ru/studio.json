@@ -64,7 +64,8 @@
       "retry": "Повторить установку",
       "update": "Обновить движок mflux",
       "install": "Установить движок mflux"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "Промпт",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "Запущенный бэкенд всё ещё использует старый кэш импорта — нажмите «Перезапустить бэкенд», чтобы активировать новую среду выполнения, после чего генерация изображений будет использовать вашу GPU.",
     "restartBackendToActivate": "Перезапустите бэкенд для активации",
-    "gpuRuntimeInstallPrompt": "Установите GPU-среду для генерации изображений (torch + diffusers + accelerate + transformers, ~2,5 ГБ), чтобы включить реальную локальную генерацию. Файлы записываются в постоянную пользовательскую папку, поэтому обновления приложения их не затрут.",
     "installing": "Установка...",
-    "installGpuRuntime": "Установить GPU-среду выполнения"
+    "installGpuRuntime": "Установить GPU-среду выполнения",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {

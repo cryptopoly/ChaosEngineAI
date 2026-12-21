@@ -64,7 +64,8 @@
       "retry": "インストールを再試行",
       "update": "mflux エンジンをアップデート",
       "install": "mflux エンジンをインストール"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "プロンプト",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "実行中のバックエンドにはまだ古いインポートキャッシュが残っています — バックエンドを再起動して新しいランタイムを有効化すると、画像生成で GPU が使用されます。",
     "restartBackendToActivate": "有効化するにはバックエンドを再起動してください",
-    "gpuRuntimeInstallPrompt": "実際のローカル生成を有効にするには、GPU 画像ランタイム（torch + diffusers + accelerate + transformers、約 2.5 GB）をインストールしてください。ユーザーローカルの永続フォルダに書き込まれるため、アプリを更新しても消えません。",
     "installing": "インストール中...",
-    "installGpuRuntime": "GPU ランタイムをインストール"
+    "installGpuRuntime": "GPU ランタイムをインストール",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {

@@ -64,7 +64,8 @@
       "retry": "Reintentar instalación",
       "update": "Actualizar motor mflux",
       "install": "Instalar motor mflux"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "Prompt",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "El backend en ejecución aún conserva su antigua caché de importaciones — haz clic en Reiniciar el backend para activar el nuevo runtime; después la generación de imágenes usará tu GPU.",
     "restartBackendToActivate": "Reiniciar el backend para activar",
-    "gpuRuntimeInstallPrompt": "Instala el runtime de imágenes para GPU (torch + diffusers + accelerate + transformers, ~2,5 GB) para activar la generación local real. Se guarda en una carpeta persistente del usuario para que las actualizaciones de la app no la borren.",
     "installing": "Instalando...",
-    "installGpuRuntime": "Instalar runtime de GPU"
+    "installGpuRuntime": "Instalar runtime de GPU",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {

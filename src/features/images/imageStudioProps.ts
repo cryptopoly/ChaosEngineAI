@@ -18,6 +18,8 @@ import type { SystemStats } from "../../types/system";
 
 export interface ImageStudioTabProps {
   imageCatalog: ImageModelFamily[];
+  /** True until the first catalogue and runtime answers arrive: the Studio then says it is checking, not that nothing is installed. */
+  modelsChecking?: boolean;
   /** GB held by loaded chat models; the memory estimate counts it. */
   residentChatModelGb?: number;
   /** How many loaded chat models hold it (the memory note words it for one or several). */

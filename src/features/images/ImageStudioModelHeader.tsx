@@ -29,6 +29,8 @@ interface ImageStudioModelHeaderProps {
   imageCatalog: ImageModelFamily[];
   /** True once the person has added a picture: the advice is then for keeping a character's look. */
   hasPictures: boolean;
+  /** The first catalogue and runtime answers have not arrived yet: say so instead of "No models installed". */
+  checking?: boolean;
   onGetModel: (pick: ModelAdvicePick) => void;
 }
 
@@ -48,6 +50,7 @@ export function ImageStudioModelHeader({
   runtimeNeedsAttention,
   imageCatalog,
   hasPictures,
+  checking = false,
   onGetModel,
 }: ImageStudioModelHeaderProps) {
   const { t } = useTranslation("studio");
@@ -60,6 +63,19 @@ export function ImageStudioModelHeader({
     : !selectedImageVariant?.availableLocally && selectedImageDownloadComplete
       ? t("imageStudio.badges.downloaded", { defaultValue: "Downloaded" })
       : undefined;
+
+  if (checking) {
+    return (
+      <div className="control-stack image-studio__model">
+        <label>
+          {t("image.modelLabel", { defaultValue: "Model" })}
+          <select className="text-input" value="" disabled aria-busy="true">
+            <option value="">{t("image.checkingModels", { defaultValue: "Checking models…" })}</option>
+          </select>
+        </label>
+      </div>
+    );
+  }
 
   return (
     <div className="control-stack image-studio__model">

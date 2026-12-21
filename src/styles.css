@@ -8151,10 +8151,11 @@ input[type="checkbox"]:disabled {
 }
 
 .image-runtime-actions {
+  /* Text above the buttons: beside them it was squeezed into a narrow column in the Studio's form. */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
-  align-items: center;
-  gap: 10px 14px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 10px;
   padding-top: 4px;
 }
 

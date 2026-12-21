@@ -11,6 +11,7 @@
  */
 
 import { useTranslation } from "react-i18next";
+import { Disclosure } from "../../components/Disclosure";
 import { CudaTorchLogPanel } from "../../components/CudaTorchLogPanel";
 import { InstallLogPanel } from "../../components/InstallLogPanel";
 import { TorchUpgradePill } from "../../components/TorchUpgradePill";
@@ -146,7 +147,7 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
             >
               {busyAction === "Restarting server..."
                 ? t("videoStudioRuntimeBanner.restartingButton", { defaultValue: "Restarting..." })
-                : t("videoStudioRuntimeBanner.restartBackendButton", { defaultValue: "Restart Backend" })}
+                : t("videoStudioRuntimeBanner.restartBackendButton", { defaultValue: "Restart backend" })}
             </button>
           </div>
           <CudaTorchLogPanel result={cudaTorchResult ?? null} />
@@ -396,9 +397,8 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
         <>
           <div className="image-runtime-actions">
             <p className="muted-text">
-              {t("videoStudioRuntimeBanner.gpuRuntimeInstallPrompt", {
-                defaultValue:
-                  "Video generation needs the GPU runtime bundle (torch + diffusers + tokenizers, ~2.5 GB). Install it once — it writes to a persistent user-local directory so subsequent app updates don't re-download it.",
+              {t("videoStudioRuntimeBanner.gpuRuntimeNeed", {
+                defaultValue: "Clips need the video engine (about 2.5 GB). It installs once, into your own folder, so app updates keep it.",
               })}
             </p>
             <div className="button-row">
@@ -415,9 +415,16 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
               <button className="secondary-button" type="button" onClick={() => onRestartServer()} disabled={busy}>
                 {busyAction === "Restarting server..."
                   ? t("videoStudioRuntimeBanner.restartingButton", { defaultValue: "Restarting..." })
-                  : t("videoStudioRuntimeBanner.restartBackendButton", { defaultValue: "Restart Backend" })}
+                  : t("videoStudioRuntimeBanner.restartBackendButton", { defaultValue: "Restart backend" })}
               </button>
             </div>
+            <Disclosure id="video-runtime-parts" title={t("videoStudioRuntimeBanner.gpuRuntimeDetails", { defaultValue: "Details" })}>
+              <p className="muted-text">
+                {t("videoStudioRuntimeBanner.gpuRuntimeParts", {
+                  defaultValue: "The video engine is torch, diffusers and the tokenizers. Restart backend picks up an engine that was installed while the app was running.",
+                })}
+              </p>
+            </Disclosure>
           </div>
           <InstallLogPanel job={gpuBundleJob} />
         </>

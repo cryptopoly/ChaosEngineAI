@@ -90,7 +90,7 @@ test.describe("1400 x 920", () => {
     await expect(row(page).getByRole("tab", { name: "Editor", exact: true })).toBeFocused();
   });
 
-  test("Project settings: the name and what is set, in a popover inside the window", async ({ page, request }) => {
+  test("Project settings: the name and a link to Overview, in a popover inside the window", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Settings Film", shots: 1 });
     await openProject(page, project.name, "Pictures");
     const button = header(page).getByRole("button", { name: "Project settings" });
@@ -109,8 +109,8 @@ test.describe("1400 x 920", () => {
       return !!hit && el.contains(hit);
     });
     expect(onTop).toBe(true);
-    // The format is said, not asked again here: its controls are on Overview.
-    await expect(popover).toContainText("16:9 · 720p · 24 fps");
+    // The format is neither said nor asked again here (D0290): only the button's title names it; Overview edits it.
+    await expect(popover).not.toContainText("16:9 · 720p · 24 fps");
     await expect(popover.getByRole("radio")).toHaveCount(0);
     await shoot(page, "d-project-settings");
     // Rename: the workspace header follows.

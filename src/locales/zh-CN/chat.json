@@ -44,7 +44,6 @@
   },
   "tools": {
     "toggleLabel": "工具",
-    "toggleOn": "工具 开启",
     "enableTooltip": "启用代理工具",
     "enabledTooltip": "工具已启用(网页搜索、代码、计算器、文件读取)"
   },
@@ -130,7 +129,9 @@
         "label": "视频",
         "title": "模型接受视频输入"
       }
-    }
+    },
+    "renameThread": null,
+    "openChatList": null
   },
   "sidebar": {
     "title": "对话",
@@ -148,7 +149,13 @@
     "forkedFrom": "从另一个线程的第 #{number} 条消息分支",
     "forkBadge": "分支",
     "modelReadyTooltip": "模型已加载 — 此对话无需重新加载，会立即响应。",
-    "readyBadge": "就绪"
+    "readyBadge": "就绪",
+    "noChatsYet": null,
+    "unpinThread": null,
+    "pinThread": null,
+    "deleteThread": null,
+    "threadDeleted": null,
+    "undo": null
   },
   "swapMenu": {
     "clearOverride": "清除覆盖",
@@ -156,9 +163,6 @@
     "sendNextVia": "下一条通过",
     "oneTurnNote": "覆盖仅适用于一轮。",
     "noWarmModels": "没有其他热模型。从 对话 > 模型 加载第二个模型以启用快速切换。"
-  },
-  "activeThread": {
-    "title": "活动线程"
   },
   "compare": {
     "latest": "最新"
@@ -347,7 +351,21 @@
     "jsonSchema": "JSON Schema",
     "jsonSchemaHint": "约束输出（仅 llama.cpp）",
     "schemaOk": "Schema 已解析，将约束下一次回复。",
-    "panelHint": "针对每个线程的覆盖设置。llama.cpp 会全部应用；mlx-lm 仅使用其支持的项（top_p / top_k / min_p），其余忽略。留空 = 使用后端默认值。"
+    "panelHint": "针对每个线程的覆盖设置。llama.cpp 会全部应用；mlx-lm 仅使用其支持的项（top_p / top_k / min_p），其余忽略。留空 = 使用后端默认值。",
+    "names": {
+      "topP": null,
+      "topK": null,
+      "minP": null,
+      "repeatPenalty": null,
+      "xtcProbability": null,
+      "xtcThreshold": null,
+      "dryMultiplier": null,
+      "seed": null,
+      "mirostatTau": null,
+      "mirostatEta": null,
+      "mirostat": null
+    },
+    "more": null
   },
   "kvChip": {
     "revertTooltip": "恢复到会话默认值",
@@ -449,9 +467,10 @@
     "welcomeBody": "请先在“对话 > 模型”中选择一个聊天模型。首次使用建议选择较小的模型（1 到 2 GB），下载只需一两分钟，任何笔记本电脑都能运行。",
     "browseDiscover": "浏览模型",
     "noModelLoaded": "需要先加载模型才能聊天。请从模型库中选择一个，将其载入内存。",
-    "loadModel": "加载模型",
     "getStartedAriaLabel": "开始使用对话",
-    "loadModelAriaLabel": "加载模型以开始对话"
+    "loadModelAriaLabel": "加载模型以开始对话",
+    "noModelTitle": null,
+    "chooseModel": null
   },
   "codeBlock": {
     "copied": "已复制",
@@ -567,7 +586,6 @@
   "skillsChat": {
     "switch": {
       "label": "技能",
-      "on": "技能已开启",
       "onTooltip": "此对话已开启技能：模型可以看到 {count, plural, other {# 项技能}} 的名称，并在合适时读取其中一项。技能中的脚本从不运行。",
       "offTooltip": "向此对话中的模型提供在设置中开启的技能",
       "ratings": "安全扫描：{high} 项高风险，{medium} 项中风险，{low} 项低风险。"

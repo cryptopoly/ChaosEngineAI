@@ -44,7 +44,6 @@
   },
   "tools": {
     "toggleLabel": "ツール",
-    "toggleOn": "ツール オン",
     "enableTooltip": "エージェントツールを有効化",
     "enabledTooltip": "ツールが有効です(Web 検索、コード、計算機、ファイルリーダー)"
   },
@@ -130,7 +129,9 @@
         "label": "動画",
         "title": "モデルは動画入力を受け付けます"
       }
-    }
+    },
+    "renameThread": null,
+    "openChatList": null
   },
   "sidebar": {
     "title": "チャット",
@@ -148,7 +149,13 @@
     "forkedFrom": "別のスレッドのメッセージ #{number} から分岐",
     "forkBadge": "分岐",
     "modelReadyTooltip": "モデルは読み込み済みです — このチャットは再読み込みの待ち時間なしですぐに応答します。",
-    "readyBadge": "準備完了"
+    "readyBadge": "準備完了",
+    "noChatsYet": null,
+    "unpinThread": null,
+    "pinThread": null,
+    "deleteThread": null,
+    "threadDeleted": null,
+    "undo": null
   },
   "swapMenu": {
     "clearOverride": "オーバーライドをクリア",
@@ -156,9 +163,6 @@
     "sendNextVia": "次は経由で送信",
     "oneTurnNote": "オーバーライドは1ターンのみ適用されます。",
     "noWarmModels": "他のウォームモデルがありません。チャット > モデルから2つ目のモデルを読み込んでクイックスワップを有効にしてください。"
-  },
-  "activeThread": {
-    "title": "アクティブスレッド"
   },
   "compare": {
     "latest": "最新"
@@ -347,7 +351,21 @@
     "jsonSchema": "JSON スキーマ",
     "jsonSchemaHint": "出力の制約（llama.cpp のみ）",
     "schemaOk": "スキーマを解析しました。次の応答に適用されます。",
-    "panelHint": "スレッドごとの上書き設定です。llama.cpp はすべて適用し、mlx-lm は対応するもの（top_p / top_k / min_p）のみ使用して、残りは無視します。空欄 = バックエンドのデフォルトを使用。"
+    "panelHint": "スレッドごとの上書き設定です。llama.cpp はすべて適用し、mlx-lm は対応するもの（top_p / top_k / min_p）のみ使用して、残りは無視します。空欄 = バックエンドのデフォルトを使用。",
+    "names": {
+      "topP": null,
+      "topK": null,
+      "minP": null,
+      "repeatPenalty": null,
+      "xtcProbability": null,
+      "xtcThreshold": null,
+      "dryMultiplier": null,
+      "seed": null,
+      "mirostatTau": null,
+      "mirostatEta": null,
+      "mirostat": null
+    },
+    "more": null
   },
   "kvChip": {
     "revertTooltip": "セッションのデフォルトに戻す",
@@ -449,9 +467,10 @@
     "welcomeBody": "始めるには、チャット > モデルからチャットモデルを選んでください。最初は小さめのモデル（1〜2 GB）がおすすめです。1〜2 分でダウンロードでき、どのノート PC でも動作します。",
     "browseDiscover": "モデルを見る",
     "noModelLoaded": "チャットを始めるには、モデルを読み込む必要があります。ライブラリから選んでメモリに読み込んでください。",
-    "loadModel": "モデルを読み込む",
     "getStartedAriaLabel": "チャットを始める",
-    "loadModelAriaLabel": "チャットするためにモデルを読み込む"
+    "loadModelAriaLabel": "チャットするためにモデルを読み込む",
+    "noModelTitle": null,
+    "chooseModel": null
   },
   "codeBlock": {
     "copied": "コピーしました",
@@ -567,7 +586,6 @@
   "skillsChat": {
     "switch": {
       "label": "スキル",
-      "on": "スキル ON",
       "onTooltip": "このチャットでスキルがオンです。モデルには {count, plural, other {# 件のスキル}} の名前が見えており、適したときに1つを読み取ります。スキル内のスクリプトは実行されません。",
       "offTooltip": "設定でオンにしたスキルを、このチャットのモデルに提示します",
       "ratings": "セキュリティスキャン: 高 {high} 件、中 {medium} 件、低 {low} 件。"

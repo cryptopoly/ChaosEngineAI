@@ -11,7 +11,8 @@ import type { ChatSession, ChatThinkingMode, ModelCapabilities, ModelLoadingStat
 type WarmModelType = WarmModel;
 import type { ChatModelOption } from "../../types/chat";
 import type { DetachedTurn } from "./detachedTurn";
-import { ChatSidebar } from "./ChatSidebar";
+import { ChatSidebar, ChatThreadList } from "./ChatSidebar";
+import { Drawer } from "../../components/Drawer";
 import { ChatHeader } from "./ChatHeader";
 import { ChatThread } from "./ChatThread";
 import { SpeechPlayerBar } from "../voice/ReadAloud";
@@ -42,6 +43,27 @@ import { matchSlashCommands, type SlashCommand, type SlashCommandContext } from 
  * model compare in-thread, @mentions, etc.) lives here; the children
  * receive narrow prop slices.
  */
+
+/** Below this width the thread list is a drawer, so the conversation keeps the window's height (CHAT-1). */
+const NARROW_CHAT_QUERY = "(max-width: 1180px)";
+/** How long a deleted thread can be brought back before it is deleted for good (CHAT-2). */
+const DELETE_UNDO_MS = 8000;
+
+function useNarrowChat(): boolean {
+  const query = typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia(NARROW_CHAT_QUERY)
+    : null;
+  const [narrow, setNarrow] = useState(() => query?.matches ?? false);
+  useEffect(() => {
+    if (!query) return;
+    const onChange = () => setNarrow(query.matches);
+    onChange();
+    query.addEventListener?.("change", onChange);
+    return () => query.removeEventListener?.("change", onChange);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return narrow;
+}
 
 export interface ChatTabProps {
   sortedChatSessions: ChatSession[];
@@ -151,8 +173,8 @@ export interface ChatTabProps {
 type _ChatModelOptionRef = ChatModelOption;
 
 export function ChatTab({
-  sortedChatSessions,
-  activeChat,
+  sortedChatSessions: allChatSessions,
+  activeChat: activeChatFromState,
   threadTitleDraft,
   draftMessage,
   pendingImages,
@@ -211,6 +233,61 @@ export function ChatTab({
   onOpenModels,
 }: ChatTabProps) {
   const { t } = useTranslation("chat");
+  const narrow = useNarrowChat();
+  const [threadDrawerOpen, setThreadDrawerOpen] = useState(false);
+  useEffect(() => {
+    if (!narrow) setThreadDrawerOpen(false);
+  }, [narrow]);
+
+  // CHAT-2: a deleted thread leaves the list at once and is deleted for good after a few seconds, unless Undo
+  // brings it back. Leaving Chat deletes it at once.
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; title: string; wasActive: boolean } | null>(null);
+  const deleteTimerRef = useRef<number | null>(null);
+  const pendingDeleteRef = useRef(pendingDelete);
+  pendingDeleteRef.current = pendingDelete;
+  const onDeleteSessionRef = useRef(onDeleteSession);
+  onDeleteSessionRef.current = onDeleteSession;
+  const commitPendingDelete = useCallback(() => {
+    if (deleteTimerRef.current != null) window.clearTimeout(deleteTimerRef.current);
+    deleteTimerRef.current = null;
+    const pending = pendingDeleteRef.current;
+    pendingDeleteRef.current = null;
+    if (pending) void onDeleteSessionRef.current(pending.id);
+    setPendingDelete(null);
+  }, []);
+  useEffect(() => () => {
+    if (deleteTimerRef.current != null) window.clearTimeout(deleteTimerRef.current);
+    const pending = pendingDeleteRef.current;
+    if (pending) void onDeleteSessionRef.current(pending.id);
+  }, []);
+  const sortedChatSessions = pendingDelete
+    ? allChatSessions.filter((session) => session.id !== pendingDelete.id)
+    : allChatSessions;
+  const activeChat = pendingDelete && activeChatFromState?.id === pendingDelete.id ? undefined : activeChatFromState;
+  const requestDeleteSession = useCallback((sessionId: string) => {
+    if (pendingDeleteRef.current) commitPendingDelete();
+    const session = allChatSessions.find((item) => item.id === sessionId);
+    if (!session) return;
+    const wasActive = activeChatFromState?.id === sessionId;
+    if (wasActive) {
+      const next = allChatSessions.find((item) => item.id !== sessionId);
+      if (next) onSetActiveChatId(next.id);
+      else void onCreateSession();
+    }
+    const pending = { id: sessionId, title: session.title, wasActive };
+    pendingDeleteRef.current = pending;
+    setPendingDelete(pending);
+    deleteTimerRef.current = window.setTimeout(commitPendingDelete, DELETE_UNDO_MS);
+  }, [activeChatFromState?.id, allChatSessions, commitPendingDelete, onCreateSession, onSetActiveChatId]);
+  const undoDelete = useCallback(() => {
+    if (deleteTimerRef.current != null) window.clearTimeout(deleteTimerRef.current);
+    deleteTimerRef.current = null;
+    const pending = pendingDeleteRef.current;
+    pendingDeleteRef.current = null;
+    setPendingDelete(null);
+    if (pending?.wasActive) onSetActiveChatId(pending.id);
+  }, [onSetActiveChatId]);
+
   const voice = useVoice();
   const [callOpen, setCallOpen] = useState(false);
   const [dismissedAdviceKey, setDismissedAdviceKey] = useState<string | null>(null);
@@ -330,26 +407,53 @@ export function ChatTab({
     ? pickChatAdvice(activeChat.id, activeChat.messages, chatBusySessionId === activeChat.id)
     : null;
 
+  const threadListProps = {
+    sortedChatSessions,
+    activeChat,
+    warmModels,
+    searchQuery: sessionSearchQuery,
+    onSearchQueryChange: setSessionSearchQuery,
+    onToggleThreadPin,
+    onDeleteSession: requestDeleteSession,
+  };
+  const showSidebar = !narrow && !sidebarCollapsed;
+
   return (
-    <div className={`chat-layout-2col${sidebarCollapsed ? " chat-layout-2col--sidebar-collapsed" : ""}`}>
-      {!sidebarCollapsed ? (
+    <div className={`chat-layout-2col${showSidebar ? "" : " chat-layout-2col--sidebar-collapsed"}`}>
+      {showSidebar ? (
         <ChatSidebar
-          sortedChatSessions={sortedChatSessions}
-          activeChat={activeChat}
-          warmModels={warmModels}
-          searchQuery={sessionSearchQuery}
-          onSearchQueryChange={setSessionSearchQuery}
+          {...threadListProps}
           onSetActiveChatId={onSetActiveChatId}
           onCreateSession={onCreateSession}
-          onToggleThreadPin={onToggleThreadPin}
-          onDeleteSession={onDeleteSession}
           onToggleCollapsed={toggleSidebar}
         />
       ) : null}
-      <Panel
-        title={t("activeThread.title", { defaultValue: "Active Thread" })}
-        className="chat-thread"
-      >
+      {narrow && threadDrawerOpen ? (
+        <Drawer
+          title={t("sidebar.title", { defaultValue: "Chats" })}
+          onClose={() => setThreadDrawerOpen(false)}
+          className="chat-threads-drawer"
+        >
+          <button
+            className="secondary-button chat-threads-drawer__new"
+            type="button"
+            onClick={() => {
+              setThreadDrawerOpen(false);
+              void onCreateSession();
+            }}
+          >
+            {t("sidebar.newThread", { defaultValue: "New thread" })}
+          </button>
+          <ChatThreadList
+            {...threadListProps}
+            onSetActiveChatId={(id) => {
+              onSetActiveChatId(id);
+              setThreadDrawerOpen(false);
+            }}
+          />
+        </Drawer>
+      ) : null}
+      <Panel className="chat-thread">
         <ChatHeader
           activeChat={activeChat}
           threadTitleDraft={threadTitleDraft}
@@ -370,6 +474,7 @@ export function ChatTab({
               : null
           }
           voiceControl={<VoicePopover requirements={callRequirements} />}
+          onOpenThreadList={narrow ? () => setThreadDrawerOpen(true) : undefined}
         />
         <ChatThread
           activeChat={activeChat}
@@ -462,6 +567,16 @@ export function ChatTab({
           installingPackage={installingPackage}
           onReloadWithVision={onReloadWithVision}
         />
+        {pendingDelete ? (
+          <div className="chat-undo-toast" role="status">
+            <span>
+              {t("sidebar.threadDeleted", { title: pendingDelete.title, defaultValue: "Deleted \"{title}\"" })}
+            </span>
+            <button type="button" className="secondary-button" onClick={undoDelete}>
+              {t("sidebar.undo", { defaultValue: "Undo" })}
+            </button>
+          </div>
+        ) : null}
         {callOpen ? (
           <VoiceCallOverlay
             messages={activeChat?.messages ?? []}

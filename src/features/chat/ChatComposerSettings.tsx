@@ -119,8 +119,10 @@ export function ChatComposerSettings({
           <div className="chat-settings__switches">
             {showTools ? (
               <button
-                className={`secondary-button${enableTools ? " active-toggle" : ""}`}
+                className={`secondary-button chat-switch${enableTools ? " chat-switch--on" : ""}`}
                 type="button"
+                role="switch"
+                aria-checked={enableTools}
                 onClick={() => onToggleTools(!enableTools)}
                 title={
                   enableTools
@@ -129,17 +131,9 @@ export function ChatComposerSettings({
                       })
                     : t("tools.enableTooltip", { defaultValue: "Enable agent tools" })
                 }
-                style={{
-                  background: enableTools ? "var(--info-bg)" : undefined,
-                  borderColor: enableTools ? "#3b82f6" : undefined,
-                  color: enableTools ? "var(--accent)" : undefined,
-                  fontSize: 12,
-                  padding: "4px 10px",
-                }}
               >
-                {enableTools
-                  ? t("tools.toggleOn", { defaultValue: "Tools ON" })
-                  : t("tools.toggleLabel", { defaultValue: "Tools" })}
+                <span className="chat-switch__track" aria-hidden="true"><span className="chat-switch__knob" /></span>
+                {t("tools.toggleLabel", { defaultValue: "Tools" })}
               </button>
             ) : null}
             {showTools ? <ChatSkillsSwitch sessionId={sessionId} /> : null}

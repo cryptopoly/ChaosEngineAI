@@ -44,7 +44,6 @@
   },
   "tools": {
     "toggleLabel": "Инструменты",
-    "toggleOn": "Инструменты ВКЛ",
     "enableTooltip": "Включить инструменты агента",
     "enabledTooltip": "Инструменты включены (веб-поиск, код, калькулятор, чтение файлов)"
   },
@@ -130,7 +129,9 @@
         "label": "Видео",
         "title": "Модель принимает видео на вход"
       }
-    }
+    },
+    "renameThread": null,
+    "openChatList": null
   },
   "sidebar": {
     "title": "Чаты",
@@ -148,7 +149,13 @@
     "forkedFrom": "Ответвлено от другого чата на сообщении #{number}",
     "forkBadge": "ветка",
     "modelReadyTooltip": "Модель уже загружена — этот чат ответит мгновенно, без времени на перезагрузку.",
-    "readyBadge": "готово"
+    "readyBadge": "готово",
+    "noChatsYet": null,
+    "unpinThread": null,
+    "pinThread": null,
+    "deleteThread": null,
+    "threadDeleted": null,
+    "undo": null
   },
   "swapMenu": {
     "clearOverride": "Сбросить переопределение",
@@ -156,9 +163,6 @@
     "sendNextVia": "Отправить следующее через",
     "oneTurnNote": "Переопределение действует только для одного хода.",
     "noWarmModels": "Нет других тёплых моделей. Загрузите вторую модель в «Чат > Модели», чтобы включить быстрое переключение."
-  },
-  "activeThread": {
-    "title": "Активный поток"
   },
   "compare": {
     "latest": "Последние"
@@ -347,7 +351,21 @@
     "jsonSchema": "JSON-схема",
     "jsonSchemaHint": "Ограниченный вывод (только llama.cpp)",
     "schemaOk": "Схема разобрана; будет ограничивать следующий ответ.",
-    "panelHint": "Переопределения для каждого чата. llama.cpp применяет все; mlx-lm использует то, что поддерживает (top_p / top_k / min_p), остальное игнорирует. Пустое поле — значение бэкенда по умолчанию."
+    "panelHint": "Переопределения для каждого чата. llama.cpp применяет все; mlx-lm использует то, что поддерживает (top_p / top_k / min_p), остальное игнорирует. Пустое поле — значение бэкенда по умолчанию.",
+    "names": {
+      "topP": null,
+      "topK": null,
+      "minP": null,
+      "repeatPenalty": null,
+      "xtcProbability": null,
+      "xtcThreshold": null,
+      "dryMultiplier": null,
+      "seed": null,
+      "mirostatTau": null,
+      "mirostatEta": null,
+      "mirostat": null
+    },
+    "more": null
   },
   "kvChip": {
     "revertTooltip": "Вернуться к настройке сессии",
@@ -449,9 +467,10 @@
     "welcomeBody": "Чтобы начать, выберите чат-модель в разделе «Чат > Модели». Для первого запуска подойдёт одна из небольших моделей (1–2 ГБ): они скачиваются за пару минут и работают на любом ноутбуке.",
     "browseDiscover": "Просмотреть модели",
     "noModelLoaded": "Чтобы общаться в чате, нужно загрузить модель. Выберите её в своей библиотеке, чтобы загрузить в память.",
-    "loadModel": "Загрузить модель",
     "getStartedAriaLabel": "Начало работы с чатом",
-    "loadModelAriaLabel": "Загрузите модель для чата"
+    "loadModelAriaLabel": "Загрузите модель для чата",
+    "noModelTitle": null,
+    "chooseModel": null
   },
   "codeBlock": {
     "copied": "Скопировано",
@@ -567,7 +586,6 @@
   "skillsChat": {
     "switch": {
       "label": "Навыки",
-      "on": "Навыки ВКЛ",
       "onTooltip": "Навыки включены для этого чата: модель видит названия навыков ({count, plural, one {# навык} few {# навыка} many {# навыков} other {# навыка}}) и читает один, когда он подходит. Скрипты в навыках никогда не запускаются.",
       "offTooltip": "Предложить модели в этом чате навыки, включённые в настройках",
       "ratings": "Проверка безопасности: высокий риск: {high}, средний: {medium}, низкий: {low}."

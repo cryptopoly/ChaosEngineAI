@@ -44,7 +44,6 @@
   },
   "tools": {
     "toggleLabel": "工具",
-    "toggleOn": "工具 開啟",
     "enableTooltip": "啟用代理工具",
     "enabledTooltip": "工具已啟用(網頁搜尋、程式碼、計算機、檔案讀取)"
   },
@@ -130,7 +129,9 @@
         "label": "影片",
         "title": "模型可接受影片輸入"
       }
-    }
+    },
+    "renameThread": null,
+    "openChatList": null
   },
   "sidebar": {
     "title": "對話",
@@ -148,7 +149,13 @@
     "forkedFrom": "從另一個執行緒的第 #{number} 則訊息分支",
     "forkBadge": "分支",
     "modelReadyTooltip": "模型已載入 — 此對話無需重新載入，會立即回應。",
-    "readyBadge": "就緒"
+    "readyBadge": "就緒",
+    "noChatsYet": null,
+    "unpinThread": null,
+    "pinThread": null,
+    "deleteThread": null,
+    "threadDeleted": null,
+    "undo": null
   },
   "swapMenu": {
     "clearOverride": "清除覆寫",
@@ -156,9 +163,6 @@
     "sendNextVia": "下一則透過",
     "oneTurnNote": "覆寫僅適用於一輪。",
     "noWarmModels": "沒有其他熱模型。從 對話 > 模型 載入第二個模型以啟用快速切換。"
-  },
-  "activeThread": {
-    "title": "活動執行緒"
   },
   "compare": {
     "latest": "最新"
@@ -347,7 +351,21 @@
     "jsonSchema": "JSON Schema",
     "jsonSchemaHint": "限制輸出（僅限 llama.cpp）",
     "schemaOk": "Schema 已解析，將限制下一次回覆。",
-    "panelHint": "針對每個執行緒的覆寫設定。llama.cpp 會全部套用；mlx-lm 僅使用其支援的項目（top_p / top_k / min_p），其餘忽略。留空 = 使用後端預設值。"
+    "panelHint": "針對每個執行緒的覆寫設定。llama.cpp 會全部套用；mlx-lm 僅使用其支援的項目（top_p / top_k / min_p），其餘忽略。留空 = 使用後端預設值。",
+    "names": {
+      "topP": null,
+      "topK": null,
+      "minP": null,
+      "repeatPenalty": null,
+      "xtcProbability": null,
+      "xtcThreshold": null,
+      "dryMultiplier": null,
+      "seed": null,
+      "mirostatTau": null,
+      "mirostatEta": null,
+      "mirostat": null
+    },
+    "more": null
   },
   "kvChip": {
     "revertTooltip": "恢復至工作階段預設值",
@@ -449,9 +467,10 @@
     "welcomeBody": "請先在「對話 > 模型」中選擇一個聊天模型。首次使用建議選擇較小的模型（1 到 2 GB），下載只需一兩分鐘，任何筆記型電腦都能執行。",
     "browseDiscover": "瀏覽模型",
     "noModelLoaded": "需要先載入模型才能聊天。請從模型庫中選擇一個，將它載入記憶體。",
-    "loadModel": "載入模型",
     "getStartedAriaLabel": "開始使用對話",
-    "loadModelAriaLabel": "載入模型以開始對話"
+    "loadModelAriaLabel": "載入模型以開始對話",
+    "noModelTitle": null,
+    "chooseModel": null
   },
   "codeBlock": {
     "copied": "已複製",
@@ -567,7 +586,6 @@
   "skillsChat": {
     "switch": {
       "label": "技能",
-      "on": "技能 開啟",
       "onTooltip": "此對話已開啟技能:模型可看到 {count, plural, other {# 項技能}} 的名稱,並在適合時讀取。技能中的腳本永不執行。",
       "offTooltip": "在此對話中向模型提供設定中已開啟的技能",
       "ratings": "安全掃描:{high} 高、{medium} 中、{low} 低。"

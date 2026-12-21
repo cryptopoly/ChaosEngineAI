@@ -19,7 +19,7 @@ export function ChatSkillsSwitch({ sessionId }: { sessionId: string | null | und
   });
   return (
     <button
-      className={`secondary-button composer-studio-toggle${enabled ? " active-toggle" : ""}`}
+      className={`secondary-button chat-switch${enabled ? " chat-switch--on" : ""}`}
       type="button"
       role="switch"
       aria-checked={enabled}
@@ -35,7 +35,8 @@ export function ChatSkillsSwitch({ sessionId }: { sessionId: string | null | und
             })
       } ${ratings}`}
     >
-      {enabled ? t("skillsChat.switch.on", { defaultValue: "Skills ON" }) : t("skillsChat.switch.label", { defaultValue: "Skills" })}
+      <span className="chat-switch__track" aria-hidden="true"><span className="chat-switch__knob" /></span>
+      {t("skillsChat.switch.label", { defaultValue: "Skills" })}
     </button>
   );
 }

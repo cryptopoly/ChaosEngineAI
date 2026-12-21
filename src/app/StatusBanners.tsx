@@ -15,6 +15,7 @@ export function StatusBanners({
   installingCudaTorch,
   handleInstallCudaTorch,
   error,
+  onDismissError,
   rebuildingLlama,
   handleRebuildLlamaCpp,
   rebuildOutput,
@@ -29,6 +30,8 @@ export function StatusBanners({
   installingCudaTorch: CudaTorch["installingCudaTorch"];
   handleInstallCudaTorch: CudaTorch["handleInstallCudaTorch"];
   error: WorkspaceHook["error"];
+  /** Clears the error banner (it also clears by itself after a while and when the tab changes). */
+  onDismissError?: () => void;
   rebuildingLlama: WorkspaceHook["rebuildingLlama"];
   handleRebuildLlamaCpp: WorkspaceHook["handleRebuildLlamaCpp"];
   rebuildOutput: WorkspaceHook["rebuildOutput"];
@@ -59,7 +62,7 @@ export function StatusBanners({
         <BackendOfflineBanner info={backendInfo} onRestart={onRestartBackend} busy={restartBusy} />
       ) : null}
       {error ? (
-        <div className="notice-banner error-banner">
+        <div className="notice-banner error-banner" role="alert">
           <span>{error}</span>
           {/* The rebuild runs the source checkout's update script, so it exists only in a dev build. */}
           {import.meta.env.DEV && error.includes(LLAMA_SERVER_TOO_OLD) ? (
@@ -67,6 +70,11 @@ export function StatusBanners({
               {rebuildingLlama
                 ? tCommon("llamaRebuild.rebuilding", { defaultValue: "Rebuilding llama.cpp..." })
                 : tCommon("llamaRebuild.rebuild", { defaultValue: "Rebuild llama.cpp" })}
+            </button>
+          ) : null}
+          {onDismissError ? (
+            <button className="secondary-button" type="button" onClick={onDismissError}>
+              {tCommon("actions.dismiss", { defaultValue: "Dismiss" })}
             </button>
           ) : null}
         </div>

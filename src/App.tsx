@@ -1035,6 +1035,7 @@ export default function App() {
           installingCudaTorch={installingCudaTorch}
           handleInstallCudaTorch={handleInstallCudaTorch}
           error={error}
+          onDismissError={() => setError(null)}
           rebuildingLlama={rebuildingLlama}
           handleRebuildLlamaCpp={handleRebuildLlamaCpp}
           rebuildOutput={rebuildOutput}

@@ -41,13 +41,14 @@
   },
   "accelerators": {
     "title": "nommoHwI'",
-    "subtitle": "mIllogh, mIllogh vIH, ja'chuq je nommoHmeH wIv, 'ej Windows WSL He."
+    "subtitle": null,
+    "subtitleWindows": null
   },
   "diskUsage": {
     "title": "polmeH Daq lo'",
     "subtitle": "Daq law' lo'bogh yab Hal Daq; vaj nuq DaQaw' DaSov.",
-    "topTitle": "yab Hal Daq tIn cha'maH",
-    "topHint": "chu'lu'bogh Hoch yab nav ghom nuD 'ej polmeH DaqDaq Hal Daq tIn tetlh cha'. wa'logh neH blob togh (Hugging Face snapshots/ blobs/Daq rar, vaj law'qu' togh nuDwI' motlh).",
+    "topTitle": null,
+    "topHint": null,
     "scanning": "nuDlI'…",
     "rescan": "yInuDqa'",
     "scan": "polmeH Daq lo' yInuD",
@@ -161,6 +162,13 @@
       "deleted": null,
       "nothing": null,
       "unknownPath": null
+    },
+    "details": null,
+    "health": {
+      "ok": null,
+      "problems": null,
+      "noLlamaServer": null,
+      "torchCpu": null
     }
   }
 }

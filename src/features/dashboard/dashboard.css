@@ -15,3 +15,17 @@
 .content-grid.dashboard-page:has(> .start-here-card) {
   grid-template-rows: max-content;
 }
+
+/* SHELL-18: while the backend is offline the live figures are its last ones; they fade so they do not read as
+   current (the subtitle says when they were read). */
+.dashboard-stats--stale .stat-grid,
+.dashboard-stats--stale .panel-grid {
+  opacity: 0.5;
+}
+
+/* SHELL-19: below ~1000 px the four stat tiles sit two by two instead of four tall rows. */
+@media (max-width: 1000px) {
+  .content-grid.dashboard-page .dashboard-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

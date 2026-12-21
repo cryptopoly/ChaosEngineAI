@@ -290,6 +290,12 @@ select {
   outline-offset: -1px;
 }
 
+/* Buttons, links and tabs draw the ring outside the control, with a gap, so a focused control never looks like
+   the selected one (whose accent border sits on the edge). Text fields keep the inset ring above. */
+:where(button, a, summary, [tabindex]:not(input, textarea, select)):focus-visible {
+  outline-offset: 2px;
+}
+
 button {
   cursor: pointer;
 }
@@ -387,7 +393,7 @@ strong {
 .log-line p,
 .model-card p,
 .empty-state p,
-.sidebar-footer p,
+.sidebar-footer .sidebar-footer__engine,
 .sidebar-footer small,
 .field-note,
 .help-text {
@@ -499,14 +505,13 @@ strong {
   align-items: center;
   gap: 10px;
   cursor: pointer;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  /* SHELL-6: a group reads like a single entry (Dashboard, Server); only the Make / Run labels are uppercase. */
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 .nav-group-header:hover {
-  color: var(--text);
+  border-color: var(--border);
 }
 
 .nav-group-label {
@@ -604,7 +609,25 @@ strong {
   margin-top: auto;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 6px;
+  /* SHELL-21: a button to Server (or Diagnostics when offline) that still reads as the status block. */
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.sidebar-footer:hover:not(:disabled) {
+  border-color: var(--border);
+  background: rgba(var(--tint-rgb), 0.03);
+}
+
+.sidebar-footer:disabled {
+  cursor: default;
 }
 
 .workspace {

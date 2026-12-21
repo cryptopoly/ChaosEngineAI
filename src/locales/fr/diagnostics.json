@@ -41,13 +41,14 @@
   },
   "accelerators": {
     "title": "Accélérateurs",
-    "subtitle": "Accélérations optionnelles pour l'inférence image, vidéo et chat, ainsi que le pont WSL de Windows."
+    "subtitle": null,
+    "subtitleWindows": null
   },
   "diskUsage": {
     "title": "Utilisation du disque",
     "subtitle": "Quels repos de modèles occupent l'espace, pour savoir quoi supprimer.",
-    "topTitle": "Top 20 des repos de modèles",
-    "topHint": "Parcourt chaque répertoire de modèles activé et liste les plus gros repos sur le disque. Compte les octets des blobs une seule fois (les snapshots/ de Hugging Face sont des liens symboliques vers blobs/, ce qui fait que les scanners naïfs comptent en double).",
+    "topTitle": null,
+    "topHint": null,
     "scanning": "Analyse…",
     "rescan": "Réanalyser",
     "scan": "Analyser l'utilisation du disque",
@@ -134,7 +135,7 @@
       "noLog": "(aucun contenu de journal)"
     },
     "mlxVideo": {
-      "hint": "Réinstalle mlx-video depuis la source git Blaizzy/mlx-video. À utiliser sur Apple Silicon quand la génération LTX-2 échoue avec ``ModuleNotFoundError: No module named 'mlx_video.ltx_2'`` (le paquet PyPI 0.1.0, sans rapport, a masqué le vrai), ou quand une installation précédente a laissé le paquet partiellement en place.",
+      "hint": "À utiliser quand la vidéo LTX-2 ne démarre pas sur un Mac, ou après une installation de mlx-video interrompue.",
       "install": "Installer / réinstaller mlx-video",
       "installing": "Installation de mlx-video...",
       "installed": "mlx-video est installé. Redémarrez le backend pour l'activer.",
@@ -161,6 +162,13 @@
       "deleted": "Cache de l'environnement d'exécution supprimé dans {path}. Cliquez sur « Redémarrer le backend » pour réextraire.",
       "nothing": "Aucun environnement d'exécution en cache à supprimer dans {path} — le prochain redémarrage l'extraira à neuf.",
       "unknownPath": "(chemin inconnu)"
+    },
+    "details": "Détails",
+    "health": {
+      "ok": "Aucun problème détecté.",
+      "problems": "{count, plural, one {# point à vérifier} other {# points à vérifier}}",
+      "noLlamaServer": "llama-server est introuvable : les modèles de chat GGUF ne peuvent pas se charger.",
+      "torchCpu": "Un GPU NVIDIA a été détecté, mais torch ne peut pas l'utiliser. Réinstallez CUDA torch ci-dessous."
     }
   }
 }

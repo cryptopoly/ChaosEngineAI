@@ -129,7 +129,10 @@
     "sectionMake": "Crear",
     "sectionRun": "Ejecutar",
     "menuButton": "Menú",
-    "leadWaiting": "{n, plural, one {Un líder de proyecto te espera} other {# líderes de proyecto te esperan}}"
+    "leadWaiting": "{n, plural, one {Un líder de proyecto te espera} other {# líderes de proyecto te esperan}}",
+    "engineIdle": null,
+    "openServer": null,
+    "openDiagnostics": null
   },
   "slashCommands": {
     "menuAriaLabel": "Comandos de barra"
@@ -165,7 +168,9 @@
     "copyDetails": "Copiar detalles",
     "switchTo": "Cambiar a {target}",
     "keepEnglish": "Mantener inglés",
-    "dismiss": "Cerrar"
+    "dismiss": "Cerrar",
+    "copied": null,
+    "copyFailed": null
   },
   "status": {
     "loading": "Cargando…",
@@ -772,7 +777,7 @@
     "subtitle": "Elige el idioma usado en toda la app y cómo se muestran las horas. Los cambios se aplican al instante y se guardan con tus demás ajustes.",
     "label": "Idioma",
     "systemDefault": "Predeterminado del sistema",
-    "helpText": "Cada idioma se muestra en su propia escritura — elige la fila que se lea con naturalidad. Las traducciones faltantes vuelven a inglés automáticamente; si ves algo raro, el enlace de abajo lleva directo al archivo JSON en GitHub para que sugieras una corrección.",
+    "helpText": null,
     "clockFormatAria": "Formato de hora",
     "clockSystem": "Sistema",
     "clock12h": "12 horas",
@@ -780,7 +785,8 @@
     "clockHint": "Sistema sigue el valor por defecto de tu idioma (12 horas para inglés de EE. UU., 24 horas en otros casos). Elige un lado si prefieres anularlo.",
     "helpImprove": "Ayuda a mejorar las traducciones",
     "openOnGithub": "Abrir {locale} en GitHub →",
-    "communityNote": "Traducción de la comunidad, asistida por máquina; las correcciones son bienvenidas."
+    "communityNote": "Traducción de la comunidad, asistida por máquina; las correcciones son bienvenidas.",
+    "helpImproveHint": null
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -982,11 +988,11 @@
     },
     "appearance": {
       "title": "Apariencia",
-      "subtitle": "Elige cómo la barra lateral organiza las pestañas agrupadas. Los cambios son inmediatos y se conservan al reiniciar.",
+      "subtitle": null,
       "sidebarStyleAria": "Estilo de barra lateral",
       "sidebarCollapsible": "Plegable",
       "sidebarTabs": "Pestañas",
-      "sidebarCollapsibleHelp": "muestra todos los grupos expandidos con los elementos hijos listados en línea — un clic por destino.",
+      "sidebarCollapsibleHelp": null,
       "sidebarTabsHelp": "mantiene la barra lateral compacta: los grupos se comportan como botones únicos que saltan a su última pestaña usada, con una barra de subpestañas arriba del contenido.",
       "uiScaleAria": "Escala de la interfaz",
       "uiScaleHelp": "La escala de la interfaz cambia la densidad del cromo de la app inmediatamente. Las vistas previas de medios conservan su propio dimensionamiento por relación de aspecto.",
@@ -1114,17 +1120,16 @@
     "integrations": {
       "title": "Integraciones",
       "subtitle": "Conecta herramientas externas a la API compatible con OpenAI de ChaosEngineAI.",
-      "intro": "Usa estos fragmentos para conectar herramientas populares a ChaosEngineAI como su backend de LLM. El servidor debe estar ejecutándose en",
-      "copyButton": "Copiar"
+      "intro": "Usa estos fragmentos para conectar herramientas populares a ChaosEngineAI como su backend de LLM. El servidor debe estar ejecutándose en"
     },
     "cleanup": {
       "title": "Limpiar",
-      "subtitle": "Elimina proyectos de tablero, hilos de chat, imágenes y clips de la galería que ya no quieras.",
+      "subtitle": null,
       "note": "No hay nada marcado. Marca lo que quieras eliminar y confirma. Lo eliminado no se puede recuperar.",
       "refresh": "Actualizar la lista",
       "loading": "Cargando la lista...",
       "loadError": "No se pudo cargar la lista: {message}",
-      "groupProjects": "Proyectos de tablero",
+      "groupProjects": null,
       "groupThreads": "Hilos de chat",
       "groupOutputs": "Imágenes y clips de la galería",
       "empty": "No hay nada aquí.",
@@ -1149,7 +1154,11 @@
     },
     "pickModelDirectoryTitle": "Seleccionar carpeta de modelos",
     "directoryPickerFailed": "No se pudo abrir el selector de carpetas.",
-    "saveFailed": "No se pudo guardar la configuración."
+    "saveFailed": "No se pudo guardar la configuración.",
+    "about": {
+      "title": null,
+      "version": null
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "Seleccionar modelo",
@@ -1508,12 +1517,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": "Accesibilidad",
-    "subtitle": "Haz que la app sea más fácil de ver y usar.",
     "strongBorders": "Bordes más marcados en campos y botones",
-    "note": "Contorna los campos y botones con una línea de mayor contraste para que se vean mejor. Se aplica de inmediato.",
-    "on": "Sí",
-    "off": "No"
+    "note": "Contorna los campos y botones con una línea de mayor contraste para que se vean mejor. Se aplica de inmediato."
   },
   "statusBanners": {
     "backendOffline": {
@@ -1575,5 +1580,32 @@
     "move": "Mover",
     "reinstall": "Reinstalar"
   },
-  "beta": "beta"
+  "beta": "beta",
+  "acceleratorCatalog": {
+    "nunchaku": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "sageattention": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "dflash-mlx": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "dflash-cuda": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "triattention": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    }
+  }
 }

@@ -53,7 +53,8 @@
       "stopConfirm": "Arrêter ce processus et libérer sa mémoire ?",
       "stop": "Arrêter",
       "noneRunning": "Aucun en cours"
-    }
+    },
+    "lastUpdated": null
   },
   "hardwareFit": {
     "title": "Adéquation matérielle",
@@ -65,7 +66,7 @@
   },
   "activityFeed": {
     "title": "Flux d'activité",
-    "subtitle": "Événements opérationnels qui doivent rester visibles sans plonger dans les journaux.",
+    "subtitle": null,
     "now": "Maintenant"
   },
   "activity": {
@@ -78,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "État du backend",
-      "detail": "MLX installé : {mlx} / mlx-lm installé : {mlxLm} / MLX utilisable : {mlxUsable} / Runtime GGUF : {gguf}",
-      "detailGguf": "Runtime GGUF : {gguf}"
+      "ready": null,
+      "missing": null
     }
   },
   "recommendation": {

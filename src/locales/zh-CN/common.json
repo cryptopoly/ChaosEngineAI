@@ -129,7 +129,10 @@
     "sectionMake": "创作",
     "sectionRun": "运行",
     "menuButton": "菜单",
-    "leadWaiting": "{n, plural, other {# 位项目负责人正在等你}}"
+    "leadWaiting": "{n, plural, other {# 位项目负责人正在等你}}",
+    "engineIdle": null,
+    "openServer": null,
+    "openDiagnostics": null
   },
   "slashCommands": {
     "menuAriaLabel": "斜杠命令"
@@ -165,7 +168,9 @@
     "copyDetails": "复制详细信息",
     "switchTo": "切换到 {target}",
     "keepEnglish": "保持英文",
-    "dismiss": "关闭"
+    "dismiss": "关闭",
+    "copied": null,
+    "copyFailed": null
   },
   "status": {
     "loading": "加载中…",
@@ -772,7 +777,7 @@
     "subtitle": "选择应用中使用的语言以及时间显示方式。新选择会立即生效，并随其他设置一起保存。",
     "label": "语言",
     "systemDefault": "系统默认",
-    "helpText": "每种语言都以其自身文字显示——选择您觉得最自然的那一行。缺失的翻译会自动回退为英文；如果发现问题，下方链接会直接跳转到 GitHub 上的 JSON 文件，便于您提交修正。",
+    "helpText": null,
     "clockFormatAria": "时间格式",
     "clockSystem": "系统",
     "clock12h": "12 小时制",
@@ -780,7 +785,8 @@
     "clockHint": "系统遵循您语言的默认设置（美式英语为 12 小时制，其他为 24 小时制）。如想覆盖，请选择其中一项。",
     "helpImprove": "帮助改进翻译",
     "openOnGithub": "在 GitHub 上打开 {locale} →",
-    "communityNote": "社区翻译，借助机器完成，欢迎指正。"
+    "communityNote": "社区翻译，借助机器完成，欢迎指正。",
+    "helpImproveHint": null
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -982,11 +988,11 @@
     },
     "appearance": {
       "title": "外观",
-      "subtitle": "选择侧边栏如何组织分组标签页。切换会立即生效，并在重启后保留。",
+      "subtitle": null,
       "sidebarStyleAria": "侧边栏样式",
       "sidebarCollapsible": "可折叠",
       "sidebarTabs": "标签页",
-      "sidebarCollapsibleHelp": "显示所有分组并展开，子项内联列出 — 每个目标一次点击。",
+      "sidebarCollapsibleHelp": null,
       "sidebarTabsHelp": "保持侧边栏紧凑：分组的行为类似单个按钮，跳转到上次使用的标签页，并在内容上方显示子标签页栏。",
       "uiScaleAria": "界面缩放",
       "uiScaleHelp": "界面缩放会立即更改应用界面的密度。媒体预览保持各自的纵横比尺寸。",
@@ -1114,17 +1120,16 @@
     "integrations": {
       "title": "集成",
       "subtitle": "将外部工具连接到 ChaosEngineAI 的 OpenAI 兼容 API。",
-      "intro": "使用以下代码片段将常用工具连接到 ChaosEngineAI 作为其 LLM 后端。服务器必须运行在",
-      "copyButton": "复制"
+      "intro": "使用以下代码片段将常用工具连接到 ChaosEngineAI 作为其 LLM 后端。服务器必须运行在"
     },
     "cleanup": {
       "title": "清理",
-      "subtitle": "删除你不再需要的分镜项目、对话线程，以及图库中的图片和片段。",
+      "subtitle": null,
       "note": "默认未勾选任何项。勾选要删除的内容，然后确认。删除后无法恢复。",
       "refresh": "刷新列表",
       "loading": "正在加载列表…",
       "loadError": "无法加载列表：{message}",
-      "groupProjects": "分镜项目",
+      "groupProjects": null,
       "groupThreads": "对话线程",
       "groupOutputs": "图库中的图片和片段",
       "empty": "这里没有内容。",
@@ -1149,7 +1154,11 @@
     },
     "pickModelDirectoryTitle": "选择模型目录",
     "directoryPickerFailed": "无法打开目录选择器。",
-    "saveFailed": "保存设置失败。"
+    "saveFailed": "保存设置失败。",
+    "about": {
+      "title": null,
+      "version": null
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "选择模型",
@@ -1508,12 +1517,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": "无障碍",
-    "subtitle": "让应用更易于查看和使用。",
     "strongBorders": "输入框和按钮使用更醒目的边框",
-    "note": "用更高对比度的线条勾勒输入框和按钮，使其更容易辨认。立即生效。",
-    "on": "开",
-    "off": "关"
+    "note": "用更高对比度的线条勾勒输入框和按钮，使其更容易辨认。立即生效。"
   },
   "statusBanners": {
     "backendOffline": {
@@ -1575,5 +1580,32 @@
     "move": "移动",
     "reinstall": "重新安装"
   },
-  "beta": "beta"
+  "beta": "beta",
+  "acceleratorCatalog": {
+    "nunchaku": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "sageattention": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "dflash-mlx": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "dflash-cuda": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "triattention": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    }
+  }
 }

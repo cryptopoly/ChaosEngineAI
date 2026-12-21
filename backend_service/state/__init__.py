@@ -408,35 +408,32 @@ class ChaosEngineState:
                 profile,
                 title_key="activity.hardwareProfile.title",
             )
-            gguf = "yes" if snapshot.get("ggufAvailable") else "no"
-            if snapshot.get("platform") != "Darwin":
-                # MLX only exists on Apple Silicon: three "MLX ...: no" answers on a PC read as faults (FU-454).
+            # SHELL-17: one plain line. "Chat engines ready", or only what is missing. MLX exists only on Apple
+            # Silicon, so a PC is never told about it (FU-454).
+            missing: list[str] = []
+            if snapshot.get("platform") == "Darwin":
+                if not snapshot.get("mlxAvailable"):
+                    missing.append("MLX")
+                elif not snapshot.get("mlxLmAvailable"):
+                    missing.append("mlx-lm")
+                elif not snapshot.get("mlxUsable"):
+                    missing.append("MLX (installed but not usable)")
+            if not snapshot.get("ggufAvailable"):
+                missing.append("llama.cpp (GGUF)")
+            if not missing:
                 self.add_activity(
                     "Backend readiness",
-                    f"GGUF runtime: {gguf}",
+                    "Chat engines ready",
                     title_key="activity.backendReadiness.title",
-                    detail_key="activity.backendReadiness.detailGguf",
-                    payload={"gguf": gguf},
+                    detail_key="activity.backendReadiness.ready",
                 )
                 return
             self.add_activity(
                 "Backend readiness",
-                " / ".join(
-                    [
-                        f"MLX installed: {'yes' if snapshot['mlxAvailable'] else 'no'}",
-                        f"mlx-lm installed: {'yes' if snapshot['mlxLmAvailable'] else 'no'}",
-                        f"MLX usable: {'yes' if snapshot.get('mlxUsable') else 'no'}",
-                        f"GGUF runtime: {gguf}",
-                    ]
-                ),
+                f"Not ready: {', '.join(missing)}",
                 title_key="activity.backendReadiness.title",
-                detail_key="activity.backendReadiness.detail",
-                payload={
-                    "mlx": "yes" if snapshot["mlxAvailable"] else "no",
-                    "mlxLm": "yes" if snapshot["mlxLmAvailable"] else "no",
-                    "mlxUsable": "yes" if snapshot.get("mlxUsable") else "no",
-                    "gguf": gguf,
-                },
+                detail_key="activity.backendReadiness.missing",
+                payload={"missing": ", ".join(missing)},
             )
 
         if not getattr(self.runtime.capabilities, "probing", False):

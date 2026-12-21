@@ -83,6 +83,8 @@ class LogManager:
         """
         entry: dict[str, Any] = {
             "time": "Now",
+            # Seconds since the epoch, so the Dashboard can say "2 min ago" (SHELL-17).
+            "at": time.time(),
             "title": title,
             "detail": detail,
         }

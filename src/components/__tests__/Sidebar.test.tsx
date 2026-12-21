@@ -157,3 +157,10 @@ describe("compact layout (below 1180 px)", () => {
     expect(trapFocusIndex(0, 0, false)).toBeNull();
   });
 });
+
+describe("status footer (SHELL-21)", () => {
+  it("is a button that names where it goes", () => {
+    const html = render();
+    expect(html).toMatch(/<button type="button" class="sidebar-footer"[^>]*title="Open Server"/);
+  });
+});

@@ -109,6 +109,8 @@ test("a backend that comes back with another token: the page reads the new one a
   await page.getByRole("navigation", { name: "Primary" }).locator(".nav-button", { hasText: /^Settings/ }).click();
   await page.locator(".settings-subtab-bar [role=tab]", { hasText: "Diagnostics" }).click();
   await expect(page.getByRole("button", { name: "Copy diagnostics" })).toBeVisible();
+  // The tables fold under Details since SHELL-2.
+  await page.locator("#disclosure-diagnostics-details > summary").click({ timeout: 20_000 });
   await expect(page.getByText("CPU logical cores")).toBeVisible({ timeout: 20_000 });
   await openTab(page, "Images", "Gallery");
   await expect(page.locator(".error-boundary")).toHaveCount(0);

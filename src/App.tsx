@@ -36,6 +36,7 @@ import { tabViewFor } from "./app/tabViews";
 import { deriveModelSelections } from "./app/modelSelections";
 import { WorkspaceHeader } from "./app/WorkspaceHeader";
 import { StatusBanners } from "./app/StatusBanners";
+import { requestSettingsSection } from "./features/settings/settingsSection";
 import { backendOfflineKind, shellReportsBackendDown } from "./app/backendOffline";
 import { LaunchModalHost, GenerationModals } from "./app/AppModals";
 import { FamilyDetailModal } from "./app/FamilyDetailModal";
@@ -916,7 +917,10 @@ export default function App() {
   }
 
   function copyText(text: string) {
-    void navigator.clipboard.writeText(text);
+    // SHELL-12: a failed copy says so instead of failing silently.
+    navigator.clipboard.writeText(text).catch(() => {
+      setError(tCommon("actions.copyFailed", { defaultValue: "Could not copy" }));
+    });
   }
 
   const { handleDetailsToggle } = useDetailsWindowResize();
@@ -1023,6 +1027,11 @@ export default function App() {
         lastChildByGroup={sidebarPrefs.lastChildByGroup}
         onRememberLastChild={sidebarPrefs.rememberLastChild}
         readyGroups={readyGroups}
+        onOpenStatus={() => {
+          if (!backendOnline) requestSettingsSection("diagnostics");
+          setActiveTab(backendOnline ? "server" : "settings");
+          setError(null);
+        }}
       />
 
 
@@ -1035,6 +1044,7 @@ export default function App() {
           installingCudaTorch={installingCudaTorch}
           handleInstallCudaTorch={handleInstallCudaTorch}
           error={error}
+          onDismissError={() => setError(null)}
           rebuildingLlama={rebuildingLlama}
           handleRebuildLlamaCpp={handleRebuildLlamaCpp}
           rebuildOutput={rebuildOutput}

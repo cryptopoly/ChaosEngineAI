@@ -1,4 +1,4 @@
-import { useState, type SetStateAction } from "react";
+import { useEffect, useState, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { AppearancePanel } from "./AppearancePanel";
 import { IntegrationsSection } from "./IntegrationsSection";
@@ -8,10 +8,11 @@ import { SkillsPanel } from "./SkillsPanel";
 import { CleanupPanel } from "./CleanupPanel";
 import { AcceleratorsPanel, DiagnosticsPanel, DiskUsagePanel } from "./DiagnosticsPanel";
 import { LanguagePanel } from "./LanguagePanel";
-import { AccessibilityPanel } from "./AccessibilityPanel";
-import { TermsDialog, TermsOfUsePanel } from "../terms/TermsOfUse";
+import { tabKeyTarget } from "../../utils/keyboard";
+import { onSettingsSectionRequest, requestedSettingsSection, type SettingsSectionId } from "./settingsSection";
+import { TermsDialog } from "../terms/TermsOfUse";
 import type { TermsSettings } from "../terms/termsLogic";
-import { UpdatesPanel } from "./UpdatesPanel";
+import { AboutPanel } from "./AboutPanel";
 import type { SettingsDraft } from "../../types/chat";
 import type { SidebarMode } from "../../types";
 import type { SystemStats } from "../../types/system";
@@ -20,6 +21,8 @@ import "./settings.css";
 
 export interface SettingsTabProps {
   terms?: TermsSettings | null;
+  /** Shown in General > About. */
+  appVersion?: string;
   settingsDraft: SettingsDraft;
   onSettingsDraftChange: (action: SetStateAction<SettingsDraft>) => void;
   newDirectoryLabel: string;
@@ -35,7 +38,6 @@ export interface SettingsTabProps {
   onUpdateDirectoryPath: (directoryId: string, nextPath: string) => void;
   onToggleDirectory: (directoryId: string) => void;
   onRemoveDirectory: (directoryId: string) => void;
-  onCopyText: (text: string) => void;
   serverLocalhostUrl: string | undefined;
   serverPort: number;
   loadedModelName: string | undefined;
@@ -70,7 +72,6 @@ export interface SettingsTabProps {
 // ``sidebarMode`` preference with a side-menu variant for collapsible users
 // but it felt clunky at the viewport widths this app runs at — tabs always,
 // for Settings only.)
-type SettingsSectionId = "general" | "storage" | "providers" | "integrations" | "skills" | "diagnostics" | "accelerators" | "disk";
 
 interface SettingsSectionDef {
   id: SettingsSectionId;
@@ -106,7 +107,6 @@ export function SettingsTab({
   onUpdateDirectoryPath,
   onToggleDirectory,
   onRemoveDirectory,
-  onCopyText,
   serverLocalhostUrl,
   serverPort,
   loadedModelName,
@@ -124,13 +124,15 @@ export function SettingsTab({
   cacheLabel,
   onRestartServer,
   busyAction,
+  appVersion,
 }: SettingsTabProps) {
   const { t } = useTranslation("common");
   // Section selection lives in component state because it's purely a UI
   // concern — there's no need to thread it through the App-level workspace
   // or persist it across reloads (the user lands on "General" each time,
   // which matches the macOS Settings idiom of opening to the first pane).
-  const [activeSection, setActiveSection] = useState<SettingsSectionId>("general");
+  const [activeSection, setActiveSection] = useState<SettingsSectionId>(() => requestedSettingsSection() ?? "general");
+  useEffect(() => onSettingsSectionRequest(setActiveSection), []);
   const [readingTerms, setReadingTerms] = useState(false);
 
   const generalPanels = (
@@ -148,11 +150,8 @@ export function SettingsTab({
       <LanguagePanel
         settingsDraft={settingsDraft}
         onSettingsDraftChange={onSettingsDraftChange}
-        onCopyText={onCopyText}
       />
-      <AccessibilityPanel />
-      <UpdatesPanel />
-      <TermsOfUsePanel settings={terms} onRead={() => setReadingTerms(true)} />
+      <AboutPanel appVersion={appVersion} terms={terms} onReadTerms={() => setReadingTerms(true)} />
       {readingTerms ? <TermsDialog mode="read" onClose={() => setReadingTerms(false)} /> : null}
     </div>
   );
@@ -187,7 +186,6 @@ export function SettingsTab({
   const integrationPanels = (
     <IntegrationsSection
       backendOnline={backendOnline}
-      onCopyText={onCopyText}
       serverLocalhostUrl={serverLocalhostUrl}
       serverPort={serverPort}
       loadedModelName={loadedModelName}
@@ -249,23 +247,41 @@ export function SettingsTab({
         role="tablist"
         aria-label={t("settingsTab.sectionsAria", { defaultValue: "Settings sections" })}
       >
-        {SETTINGS_SECTIONS.map((section) => {
+        {SETTINGS_SECTIONS.map((section, index) => {
           const isActive = section.id === activeSection;
           return (
             <button
               key={section.id}
               type="button"
               role="tab"
+              id={`settings-tab-${section.id}`}
               aria-selected={isActive}
+              aria-controls="settings-tabpanel"
+              tabIndex={isActive ? 0 : -1}
               className={isActive ? "subtab active" : "subtab"}
               onClick={() => setActiveSection(section.id)}
+              onKeyDown={(event) => {
+                // Roving focus: one Tab stop for the bar, arrows (and Home / End) move between sections.
+                const next = tabKeyTarget(index, SETTINGS_SECTIONS.length, event.key);
+                if (next === null) return;
+                event.preventDefault();
+                setActiveSection(SETTINGS_SECTIONS[next].id);
+                event.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
+              }}
             >
               {t(section.labelKey, { defaultValue: section.labelDefault })}
             </button>
           );
         })}
       </div>
-      <div className="settings-content">{sectionContent}</div>
+      <div
+        className="settings-content"
+        id="settings-tabpanel"
+        role="tabpanel"
+        aria-labelledby={`settings-tab-${activeSection}`}
+      >
+        {sectionContent}
+      </div>
     </div>
   );
 }

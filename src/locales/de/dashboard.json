@@ -53,7 +53,8 @@
       "stopConfirm": "Diesen Prozess stoppen und seinen Speicher freigeben?",
       "stop": "Stoppen",
       "noneRunning": "Keine aktiv"
-    }
+    },
+    "lastUpdated": null
   },
   "hardwareFit": {
     "title": "Hardware-Eignung",
@@ -65,7 +66,7 @@
   },
   "activityFeed": {
     "title": "Aktivitäten",
-    "subtitle": "Betriebsereignisse, die sichtbar bleiben sollten, ohne Logs durchsuchen zu müssen.",
+    "subtitle": null,
     "now": "Jetzt"
   },
   "activity": {
@@ -78,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "Backend-Bereitschaft",
-      "detail": "MLX installiert: {mlx} / mlx-lm installiert: {mlxLm} / MLX nutzbar: {mlxUsable} / GGUF-Laufzeit: {gguf}",
-      "detailGguf": "GGUF-Laufzeit: {gguf}"
+      "ready": null,
+      "missing": null
     }
   },
   "recommendation": {

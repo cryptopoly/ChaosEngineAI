@@ -56,12 +56,11 @@ function StorageTopSection({ backendOnline }: { backendOnline: boolean }) {
   }, [backendOnline]);
 
   return (
-    <div className="diagnostics-section">
-      <h3>{t("diskUsage.topTitle", { defaultValue: "Top 20 model repos" })}</h3>
+    <div className="disk-usage-top">
+      <h3>{t("diskUsage.topTitle", { defaultValue: "Biggest model folders" })}</h3>
       <p className="muted-text" style={{ marginBottom: 8 }}>
         {t("diskUsage.topHint", {
-          defaultValue:
-            "Walks every enabled model directory and lists the biggest repos on disk. Counts blob bytes once (Hugging Face's snapshots/ are symlinks to blobs/ so naive scanners over-count).",
+          defaultValue: "Lists the 20 biggest model folders in your model directories.",
         })}
       </p>
       <button

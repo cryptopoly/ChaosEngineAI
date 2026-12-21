@@ -53,7 +53,8 @@
       "stopConfirm": "停止此處理程序並釋放其記憶體？",
       "stop": "停止",
       "noneRunning": "沒有執行中的程序"
-    }
+    },
+    "lastUpdated": null
   },
   "hardwareFit": {
     "title": "硬體適配",
@@ -65,7 +66,7 @@
   },
   "activityFeed": {
     "title": "活動摘要",
-    "subtitle": "無需深入記錄即可檢視的操作事件。",
+    "subtitle": null,
     "now": "剛剛"
   },
   "activity": {
@@ -78,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "後端就緒狀態",
-      "detail": "MLX 已安裝：{mlx} / mlx-lm 已安裝：{mlxLm} / MLX 可用：{mlxUsable} / GGUF 執行階段：{gguf}",
-      "detailGguf": "GGUF 執行階段：{gguf}"
+      "ready": null,
+      "missing": null
     }
   },
   "recommendation": {

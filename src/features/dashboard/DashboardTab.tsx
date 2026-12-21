@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Panel } from "../../components/Panel";
 import { ProgressRow } from "../../components/ProgressRow";
 import { StatCard } from "../../components/StatCard";
@@ -9,6 +11,20 @@ import type { ActivityItem, Recommendation, RuntimeStatus, SystemStats } from ".
 import { hasDedicatedGpu, pickSummary } from "./chatPick";
 import { ProcessTable } from "./ProcessTable";
 import { StartHereCard } from "./StartHereCard";
+import "./dashboard.css";
+
+/** "Now" for the last minute, then "2 min ago", "3 hr ago" in the app's language (SHELL-17). */
+export function activityTimeLabel(item: ActivityItem, t: TFunction, locale: string, nowMs: number): string {
+  if (typeof item.at !== "number") {
+    return item.time === "Now" ? t("activityFeed.now", { defaultValue: "Now" }) : item.time;
+  }
+  const seconds = Math.max(0, Math.round(nowMs / 1000 - item.at));
+  if (seconds < 60) return t("activityFeed.now", { defaultValue: "Now" });
+  const format = new Intl.RelativeTimeFormat(locale || "en", { numeric: "auto", style: "short" });
+  if (seconds < 3600) return format.format(-Math.floor(seconds / 60), "minute");
+  if (seconds < 86400) return format.format(-Math.floor(seconds / 3600), "hour");
+  return format.format(-Math.floor(seconds / 86400), "day");
+}
 
 export interface DashboardTabProps {
   system: SystemStats;
@@ -30,8 +46,14 @@ export function DashboardTab({
   system, recommendation, runtime, activity, backendOnline, hasChatModel, onOpenModels, onStopProcess,
   onStopIdleProcesses,
 }: DashboardTabProps) {
-  const { t } = useTranslation("dashboard");
+  const { t, i18n } = useTranslation("dashboard");
   const { t: tCommon } = useTranslation("common");
+  // SHELL-18: when the backend stops, the figures are its last ones; say when they were read and dim them.
+  const [lastUpdated, setLastUpdated] = useState<number | null>(null);
+  useEffect(() => {
+    if (backendOnline) setLastUpdated(Date.now());
+  }, [backendOnline, system]);
+  const stale = !backendOnline && lastUpdated !== null;
   const busyLines = busyEngineLines(tCommon, system.activeGenerations);
   const warmModels = runtime.warmModels ?? [];
   const activeReq = runtime.activeRequests ?? 0;
@@ -57,10 +79,15 @@ export function DashboardTab({
       ) : null}
       <Panel
         title={t("liveStats.title")}
-        subtitle={t("liveStats.subtitle")}
-        className="span-2"
+        subtitle={stale
+          ? t("liveStats.lastUpdated", {
+            defaultValue: "The backend is not answering. Last updated {time}.",
+            time: new Date(lastUpdated).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" }),
+          })
+          : t("liveStats.subtitle")}
+        className={`span-2${stale ? " dashboard-stats--stale" : ""}`}
       >
-        <div className="stat-grid">
+        <div className="stat-grid dashboard-stat-grid">
           <StatCard
             label={t("liveStats.runtimeEngine")}
             value={runtime.engineLabel}
@@ -232,9 +259,7 @@ export function DashboardTab({
             const localDetail = item.detailKey
               ? t(item.detailKey, { ...(item.payload ?? {}), defaultValue: item.detail })
               : item.detail;
-            const localTime = item.time === "Now"
-              ? t("activityFeed.now", { defaultValue: "Now" })
-              : item.time;
+            const localTime = activityTimeLabel(item, t, i18n.language, Date.now());
             return (
               <div className="list-row" key={`${idx}-${item.title}`}>
                 <div>

@@ -48,3 +48,129 @@
     max-width: 100%;
   }
 }
+
+/* SHELL-4: a setup snippet inside its Disclosure. No second frame, Reveal and Copy beside the text, and long
+   commands wrap instead of running off the right edge. */
+.settings-layout .integration-card--flat {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+
+.settings-layout .integration-card-actions {
+  justify-content: flex-end;
+}
+
+.settings-layout .integration-snippet {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* SHELL-23: the GitHub link and its Copy button on one line, centred on each other. */
+.settings-layout .language-github-row {
+  align-items: center;
+}
+
+/* SHELL-24: General > About. Updates and Terms as rows of one card, each button at its own width. */
+.settings-layout .settings-about-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-layout .settings-about-row + .settings-about-row {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* SHELL-2: Diagnostics opens on a health line and the recovery actions; the tables fold under Details. */
+.settings-layout .diagnostics-health {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border);
+}
+
+.settings-layout .diagnostics-health--ok {
+  color: var(--success);
+  border-color: rgba(var(--success-rgb, 80, 200, 120), 0.4);
+}
+
+.settings-layout .diagnostics-health--problems {
+  color: var(--text);
+  border-color: rgba(230, 184, 110, 0.5);
+  background: rgba(230, 184, 110, 0.08);
+}
+
+.settings-layout .diagnostics-health ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.settings-layout .diagnostics-actions--first {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.settings-layout .diagnostics-section-heading {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* SHELL-15: panels keep their natural height. Nearly empty sections (Providers, Skills, Accelerators) no longer
+   stretch their cards to the window; a section taller than the window still scrolls. */
+.settings-layout .settings-content .settings-section-grid {
+  /* max-content, not auto: a panel's min-height is 0, so an auto row could shrink below its content and clip it. */
+  grid-auto-rows: max-content;
+  align-content: start;
+}
+
+.settings-layout .settings-content > .panel {
+  flex: 0 1 auto;
+}
+
+/* SHELL-13: in the light theme a disabled primary button (Skills > Import) faded to white text on pale blue at
+   0.4. A little more opacity keeps its label readable while it still reads as unavailable. */
+:root[data-theme="light"] .settings-layout .primary-button:disabled {
+  opacity: 0.6;
+}
+
+/* SHELL-14: Disk usage's list of the biggest model folders is a padded card of its own, and Clean up's groups
+   look like the other cards (title inside the frame, not cut into the border). */
+.settings-layout .disk-usage-top {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface);
+}
+
+.settings-layout .disk-usage-top h3 {
+  margin: 0 0 4px;
+}
+
+.settings-layout .cleanup-group {
+  border-color: var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface);
+  padding: 10px 12px 12px;
+}
+
+.settings-layout .cleanup-group legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.settings-layout .cleanup-group legend + * {
+  clear: both;
+}
+
+/* SHELL-22: Accelerators > Video tools says Ready in plain words. */
+.settings-layout .video-tools-row__ready {
+  margin: 2px 0 6px;
+  color: var(--success);
+  font-weight: 600;
+}

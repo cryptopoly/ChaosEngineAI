@@ -137,4 +137,11 @@ describe("StatusBanners", () => {
       vi.unstubAllEnvs();
     }
   });
+
+  it("announces an error as an alert and offers Dismiss when it can be cleared", () => {
+    const html = render({ error: "Could not save.", onDismissError: () => undefined });
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("Dismiss");
+    expect(render({ error: "Could not save." })).not.toContain("Dismiss");
+  });
 });

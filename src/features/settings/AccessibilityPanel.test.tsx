@@ -10,15 +10,15 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? _k }),
 }));
 
-import { AccessibilityPanel, saveStrongBorders } from "./AccessibilityPanel";
+import { StrongBordersRow, saveStrongBorders } from "./AccessibilityPanel";
 
-describe("AccessibilityPanel", () => {
+describe("StrongBordersRow", () => {
   beforeEach(() => updateSettings.mockClear());
 
-  it("renders the switch on by default", () => {
-    const html = renderToStaticMarkup(<AccessibilityPanel />);
-    expect(html).toContain('role="switch"');
-    expect(html).toContain('aria-checked="true"');
+  it("renders a ticked checkbox by default", () => {
+    const html = renderToStaticMarkup(<StrongBordersRow />);
+    expect(html).toContain('type="checkbox"');
+    expect(html).toMatch(/checked=""/);
     expect(html).toContain("Stronger borders on fields and buttons");
   });
 

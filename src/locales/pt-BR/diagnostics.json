@@ -41,13 +41,14 @@
   },
   "accelerators": {
     "title": "Aceleradores",
-    "subtitle": "Aceleradores opcionais para inferência de imagem, vídeo e chat, e a ponte do Windows com o WSL."
+    "subtitle": null,
+    "subtitleWindows": null
   },
   "diskUsage": {
     "title": "Uso de disco",
     "subtitle": "Quais repositórios de modelos ocupam espaço, para você saber o que excluir.",
-    "topTitle": "20 maiores repositórios de modelos",
-    "topHint": "Percorre cada diretório de modelos ativado e lista os maiores repositórios no disco. Conta os bytes de blob uma única vez (os snapshots/ do Hugging Face são links simbólicos para blobs/, então scanners simples contam em dobro).",
+    "topTitle": null,
+    "topHint": null,
     "scanning": "Escaneando…",
     "rescan": "Escanear de novo",
     "scan": "Escanear uso de disco",
@@ -134,7 +135,7 @@
       "noLog": "(sem conteúdo de log)"
     },
     "mlxVideo": {
-      "hint": "Reinstala o mlx-video a partir do código git Blaizzy/mlx-video. Use no Apple Silicon quando a geração com LTX-2 falhar com ``ModuleNotFoundError: No module named 'mlx_video.ltx_2'`` (o pacote 0.1.0 do PyPI, sem relação, encobriu o verdadeiro) ou quando uma instalação anterior deixou o pacote pela metade.",
+      "hint": "Use isto quando o vídeo LTX-2 não inicia em um Mac, ou depois que uma instalação do mlx-video parou no meio.",
       "install": "Instalar / reinstalar mlx-video",
       "installing": "Instalando mlx-video...",
       "installed": "mlx-video instalado. Reinicie o backend para ativar.",
@@ -161,6 +162,13 @@
       "deleted": "Cache do runtime excluído em {path}. Clique em “Reiniciar backend” para extrair de novo.",
       "nothing": "Não há runtime em cache para excluir em {path} — a próxima reinicialização vai extraí-lo de novo.",
       "unknownPath": "(caminho desconhecido)"
+    },
+    "details": "Detalhes",
+    "health": {
+      "ok": "Nenhum problema encontrado.",
+      "problems": "{count, plural, one {# item para verificar} other {# itens para verificar}}",
+      "noLlamaServer": "O llama-server não foi encontrado, então os modelos de chat GGUF não podem carregar.",
+      "torchCpu": "Uma GPU NVIDIA foi encontrada, mas o torch não consegue usá-la. Reinstale o CUDA torch abaixo."
     }
   }
 }

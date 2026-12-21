@@ -41,13 +41,14 @@
   },
   "accelerators": {
     "title": "가속기",
-    "subtitle": "이미지, 비디오, 채팅 추론을 위한 선택적 가속 기능과 Windows WSL 브리지입니다."
+    "subtitle": null,
+    "subtitleWindows": null
   },
   "diskUsage": {
     "title": "디스크 사용량",
     "subtitle": "어떤 모델 저장소가 공간을 차지하는지 확인해 무엇을 삭제할지 판단하세요.",
-    "topTitle": "상위 20개 모델 저장소",
-    "topHint": "활성화된 모든 모델 디렉터리를 탐색해 디스크에서 가장 큰 저장소를 나열합니다. blob 바이트는 한 번만 계산합니다(Hugging Face의 snapshots/는 blobs/로 연결되는 심볼릭 링크라서 단순한 스캐너는 용량을 중복 집계합니다).",
+    "topTitle": null,
+    "topHint": null,
     "scanning": "스캔 중…",
     "rescan": "다시 스캔",
     "scan": "디스크 사용량 스캔",
@@ -134,7 +135,7 @@
       "noLog": "(로그 내용 없음)"
     },
     "mlxVideo": {
-      "hint": "Blaizzy/mlx-video git 소스에서 mlx-video를 다시 설치합니다. Apple Silicon에서 LTX-2 생성이 ``ModuleNotFoundError: No module named 'mlx_video.ltx_2'`` 오류로 실패하거나(관련 없는 PyPI 0.1.0 패키지가 실제 패키지를 가린 경우), 이전 설치가 일부만 완료된 경우에 사용하세요.",
+      "hint": "Mac에서 LTX-2 동영상이 시작되지 않거나 mlx-video 설치가 중간에 멈췄을 때 사용하세요.",
       "install": "mlx-video 설치 / 재설치",
       "installing": "mlx-video 설치 중...",
       "installed": "mlx-video가 설치되었습니다. 적용하려면 백엔드를 재시작하세요.",
@@ -161,6 +162,13 @@
       "deleted": "{path}의 런타임 캐시를 삭제했습니다. '백엔드 재시작'을 클릭하면 다시 추출합니다.",
       "nothing": "{path}에 삭제할 런타임 캐시가 없습니다. 다음 재시작 때 새로 추출합니다.",
       "unknownPath": "(알 수 없는 경로)"
+    },
+    "details": "세부 정보",
+    "health": {
+      "ok": "문제가 없습니다.",
+      "problems": "{count, plural, other {확인할 항목 #개}}",
+      "noLlamaServer": "llama-server를 찾을 수 없어 GGUF 채팅 모델을 불러올 수 없습니다.",
+      "torchCpu": "NVIDIA GPU가 있지만 torch가 사용할 수 없습니다. 아래에서 CUDA torch를 다시 설치하세요."
     }
   }
 }

@@ -7,6 +7,8 @@ export interface LogEntry {
 
 export interface ActivityItem {
   time: string;
+  /** When it happened, seconds since the epoch (newer backends); shown as "2 min ago". */
+  at?: number;
   title: string;
   detail: string;
   /** Optional i18n key under `dashboard` namespace for the title. */

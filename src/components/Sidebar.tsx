@@ -59,6 +59,8 @@ interface SidebarProps {
   showExperimentalTabs?: boolean;
   /** Projects whose lead waits for the owner: a dot on the Studio Projects entry. */
   leadsWaiting?: number;
+  /** The status footer was pressed: Server while the backend answers, Diagnostics while it does not. */
+  onOpenStatus?: () => void;
 }
 
 export function Sidebar({
@@ -80,6 +82,7 @@ export function Sidebar({
   homeStudioEnabled = HOME_STUDIO_ENABLED,
   showExperimentalTabs = false,
   leadsWaiting = 0,
+  onOpenStatus,
 }: SidebarProps) {
   const { t } = useTranslation("common");
   const compact = useCompactLayout();
@@ -309,20 +312,37 @@ export function Sidebar({
           })}
         </nav>
 
-        <div className="sidebar-footer">
+        {/* SHELL-21: the status is a way in: Server while online, Settings > Diagnostics while offline. */}
+        <button
+          type="button"
+          className="sidebar-footer"
+          disabled={!onOpenStatus}
+          onClick={() => {
+            onOpenStatus?.();
+            if (drawerOpen) closeMenu(false);
+          }}
+          title={backendOnline
+            ? t("sidebar.openServer", { defaultValue: "Open Server" })
+            : t("sidebar.openDiagnostics", { defaultValue: "Open Diagnostics" })}
+        >
           <span className={`badge ${backendOnline ? "success" : "warning"}`}>
             {backendOnline
               ? t("sidebar.backendOnline", { defaultValue: "Backend online" })
               : t("sidebar.backendOffline", { defaultValue: "Offline" })}
           </span>
-          <p>{engineLabel}</p>
-          {busyLines.length === 0 || loadedModelName ? (
+          {/* Offline, the engine and model lines would be the backend's last word (SHELL-18), so they go. */}
+          {backendOnline ? (
+            <span className="sidebar-footer__engine">
+              {engineLabel === "Idle" ? t("sidebar.engineIdle", { defaultValue: "Idle" }) : engineLabel}
+            </span>
+          ) : null}
+          {backendOnline && (busyLines.length === 0 || loadedModelName) ? (
             <small>{loadedModelName ?? t("sidebar.noModelLoaded", { defaultValue: "No model loaded" })}</small>
           ) : null}
           {busyLines.map((line) => (
             <small key={line} role="status">{line}</small>
           ))}
-        </div>
+        </button>
       </div>
     </aside>
   );

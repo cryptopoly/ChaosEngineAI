@@ -3,6 +3,7 @@
  * the optional pinned LGPL download (Windows and Linux), and a remove button for a download or chosen file.
  */
 import { useTranslation } from "react-i18next";
+import { Disclosure } from "../../components/Disclosure";
 import type { FfmpegStatus } from "../../api/ffmpeg";
 import { useVideoTools } from "./useVideoTools";
 import { canRemove, formatMb, sourceLabel } from "./videoToolsLogic";
@@ -26,20 +27,28 @@ export function VideoToolsRowView({ status, busy, percent, error, onInstall, onD
     <div className="video-tools-row">
       <div>
         <strong>{t("videoTools.row.label", { defaultValue: "Video tools (FFmpeg)" })}</strong>
-        <p className="muted-text">
+        {/* SHELL-22: a plain status first; the build's version, source, licence and encoder fold under Details. */}
+        <p className={status?.installed ? "video-tools-row__ready" : "muted-text"}>
           {status === null
             ? t("videoTools.row.checking", { defaultValue: "Checking..." })
             : status.installed
-              ? t("videoTools.row.installed", {
-                  defaultValue: "{version} from {source}{licence}",
-                  version: status.version ?? "",
-                  source: t(`videoTools.row.source.${source.key}`, { defaultValue: source.fallback }),
-                  licence: status.licence ? ` (${status.licence})` : "",
-                })
+              ? t("videoTools.row.ready", { defaultValue: "Ready" })
               : t("videoTools.row.notInstalled", { defaultValue: "Not installed" })}
         </p>
-        {status?.installed && status.encoder ? (
-          <p className="muted-text">{t("videoTools.row.encoder", { defaultValue: "H.264 encoder: {encoder}", encoder: status.encoder })}</p>
+        {status?.installed ? (
+          <Disclosure id="video-tools-details" title={t("videoTools.row.details", { defaultValue: "Details" })}>
+            <p className="muted-text">
+              {t("videoTools.row.installed", {
+                defaultValue: "{version} from {source}{licence}",
+                version: status.version ?? "",
+                source: t(`videoTools.row.source.${source.key}`, { defaultValue: source.fallback }),
+                licence: status.licence ? ` (${status.licence})` : "",
+              })}
+            </p>
+            {status.encoder ? (
+              <p className="muted-text">{t("videoTools.row.encoder", { defaultValue: "H.264 encoder: {encoder}", encoder: status.encoder })}</p>
+            ) : null}
+          </Disclosure>
         ) : null}
         {error ? <p className="error-text">{t("videoTools.failed", { defaultValue: "Video tools did not install: {error}", error })}</p> : null}
         {pin ? (

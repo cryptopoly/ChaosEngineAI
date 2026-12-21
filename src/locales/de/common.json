@@ -129,7 +129,10 @@
     "sectionMake": "Erstellen",
     "sectionRun": "Ausführen",
     "menuButton": "Menü",
-    "leadWaiting": "{n, plural, one {Eine Projektleitung wartet auf dich} other {# Projektleitungen warten auf dich}}"
+    "leadWaiting": "{n, plural, one {Eine Projektleitung wartet auf dich} other {# Projektleitungen warten auf dich}}",
+    "engineIdle": null,
+    "openServer": null,
+    "openDiagnostics": null
   },
   "slashCommands": {
     "menuAriaLabel": "Slash-Befehle"
@@ -165,7 +168,9 @@
     "copyDetails": "Details kopieren",
     "switchTo": "Zu {target} wechseln",
     "keepEnglish": "Englisch beibehalten",
-    "dismiss": "Schließen"
+    "dismiss": "Schließen",
+    "copied": null,
+    "copyFailed": null
   },
   "status": {
     "loading": "Lädt…",
@@ -772,7 +777,7 @@
     "subtitle": "Wähle die Sprache der App und das Format der Uhrzeiten. Neue Auswahlen wirken sofort und werden mit den anderen Einstellungen gespeichert.",
     "label": "Sprache",
     "systemDefault": "Systemstandard",
-    "helpText": "Jede Sprache wird in ihrer eigenen Schrift gezeigt — wähle die Zeile, die sich für dich natürlich liest. Fehlende Übersetzungen fallen automatisch auf Englisch zurück; wenn du etwas Falsches siehst, führt der Link unten direkt zur JSON-Datei auf GitHub, damit du eine Korrektur vorschlagen kannst.",
+    "helpText": null,
     "clockFormatAria": "Uhrzeitformat",
     "clockSystem": "System",
     "clock12h": "12 Stunden",
@@ -780,7 +785,8 @@
     "clockHint": "System folgt dem Standard deiner Sprache (12 Stunden für US-Englisch, 24 Stunden sonst). Wähle eine Seite, wenn du dies überschreiben möchtest.",
     "helpImprove": "Übersetzungen verbessern",
     "openOnGithub": "{locale} auf GitHub öffnen →",
-    "communityNote": "Fan-Übersetzung, maschinell unterstützt. Korrekturen sind willkommen."
+    "communityNote": "Fan-Übersetzung, maschinell unterstützt. Korrekturen sind willkommen.",
+    "helpImproveHint": null
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -982,11 +988,11 @@
     },
     "appearance": {
       "title": "Erscheinungsbild",
-      "subtitle": "Wähle, wie die Seitenleiste gruppierte Tabs organisiert. Wechsel wirkt sofort und bleibt über Neustarts hinweg erhalten.",
+      "subtitle": null,
       "sidebarStyleAria": "Seitenleisten-Stil",
       "sidebarCollapsible": "Einklappbar",
       "sidebarTabs": "Tabs",
-      "sidebarCollapsibleHelp": "zeigt alle Gruppen aufgeklappt mit den enthaltenen Tabs inline — ein Klick pro Ziel.",
+      "sidebarCollapsibleHelp": null,
       "sidebarTabsHelp": "hält die Seitenleiste kompakt: Gruppen verhalten sich wie einzelne Schaltflächen, die zum zuletzt verwendeten Tab springen, mit einer Unter-Tab-Leiste über dem Inhalt.",
       "uiScaleAria": "UI-Skalierung",
       "uiScaleHelp": "Die UI-Skalierung ändert die Dichte der App-Chrome sofort. Medien-Vorschauen behalten ihre eigene Seitenverhältnis-Anpassung.",
@@ -1114,17 +1120,16 @@
     "integrations": {
       "title": "Integrationen",
       "subtitle": "Verbinde externe Werkzeuge mit der OpenAI-kompatiblen API von ChaosEngineAI.",
-      "intro": "Verwende diese Snippets, um beliebte Werkzeuge als LLM-Backend mit ChaosEngineAI zu verbinden. Der Server muss laufen unter",
-      "copyButton": "Kopieren"
+      "intro": "Verwende diese Snippets, um beliebte Werkzeuge als LLM-Backend mit ChaosEngineAI zu verbinden. Der Server muss laufen unter"
     },
     "cleanup": {
       "title": "Aufräumen",
-      "subtitle": "Lösche Storyboard-Projekte, Chat-Verläufe sowie Galeriebilder und Clips, die du nicht mehr willst.",
+      "subtitle": null,
       "note": "Nichts ist angehakt. Hake an, was gelöscht werden soll, und bestätige dann. Gelöschte Einträge lassen sich nicht wiederherstellen.",
       "refresh": "Liste aktualisieren",
       "loading": "Liste wird geladen …",
       "loadError": "Liste konnte nicht geladen werden: {message}",
-      "groupProjects": "Storyboard-Projekte",
+      "groupProjects": null,
       "groupThreads": "Chat-Verläufe",
       "groupOutputs": "Galeriebilder und Clips",
       "empty": "Hier ist nichts.",
@@ -1149,7 +1154,11 @@
     },
     "pickModelDirectoryTitle": "Modellverzeichnis auswählen",
     "directoryPickerFailed": "Die Verzeichnisauswahl konnte nicht geöffnet werden.",
-    "saveFailed": "Einstellungen konnten nicht gespeichert werden."
+    "saveFailed": "Einstellungen konnten nicht gespeichert werden.",
+    "about": {
+      "title": null,
+      "version": null
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "Modell auswählen",
@@ -1508,12 +1517,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": "Barrierefreiheit",
-    "subtitle": "Die App leichter sehen und bedienen.",
     "strongBorders": "Stärkere Rahmen an Feldern und Schaltflächen",
-    "note": "Umrandet Eingabefelder und Schaltflächen mit einer kontrastreicheren Linie, damit sie besser zu erkennen sind. Gilt sofort.",
-    "on": "An",
-    "off": "Aus"
+    "note": "Umrandet Eingabefelder und Schaltflächen mit einer kontrastreicheren Linie, damit sie besser zu erkennen sind. Gilt sofort."
   },
   "statusBanners": {
     "backendOffline": {
@@ -1575,5 +1580,32 @@
     "move": "Verschieben",
     "reinstall": "Neu installieren"
   },
-  "beta": "beta"
+  "beta": "beta",
+  "acceleratorCatalog": {
+    "nunchaku": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "sageattention": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "dflash-mlx": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "dflash-cuda": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "triattention": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    }
+  }
 }

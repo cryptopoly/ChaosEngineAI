@@ -129,7 +129,10 @@
     "sectionMake": "作成",
     "sectionRun": "実行",
     "menuButton": "メニュー",
-    "leadWaiting": "{n, plural, other {プロジェクトリード # 件があなたを待っています}}"
+    "leadWaiting": "{n, plural, other {プロジェクトリード # 件があなたを待っています}}",
+    "engineIdle": null,
+    "openServer": null,
+    "openDiagnostics": null
   },
   "slashCommands": {
     "menuAriaLabel": "スラッシュコマンド"
@@ -165,7 +168,9 @@
     "copyDetails": "詳細をコピー",
     "switchTo": "{target} に切り替え",
     "keepEnglish": "英語のまま",
-    "dismiss": "閉じる"
+    "dismiss": "閉じる",
+    "copied": null,
+    "copyFailed": null
   },
   "status": {
     "loading": "読み込み中…",
@@ -772,7 +777,7 @@
     "subtitle": "アプリ全体で使う言語と時刻の表示形式を選びます。新しい選択は即時に適用され、他の設定と一緒に保存されます。",
     "label": "言語",
     "systemDefault": "システムのデフォルト",
-    "helpText": "各言語はその固有の表記で表示されます — 自然に読める行を選んでください。未翻訳のキーは自動的に英語にフォールバックします。問題を見つけたら、下のリンクから GitHub の JSON ファイルへ直接ジャンプして修正を提案できます。",
+    "helpText": null,
     "clockFormatAria": "時刻フォーマット",
     "clockSystem": "システム",
     "clock12h": "12 時間",
@@ -780,7 +785,8 @@
     "clockHint": "システムはお使いの言語のデフォルトに従います(米英語は 12 時間、その他は 24 時間)。上書きしたい場合はどちらかを選んでください。",
     "helpImprove": "翻訳の改善に協力",
     "openOnGithub": "GitHub で {locale} を開く →",
-    "communityNote": "ファンによる翻訳（機械支援）です。修正のご提案を歓迎します。"
+    "communityNote": "ファンによる翻訳（機械支援）です。修正のご提案を歓迎します。",
+    "helpImproveHint": null
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -982,11 +988,11 @@
     },
     "appearance": {
       "title": "外観",
-      "subtitle": "サイドバーがグループ化されたタブをどのように整理するかを選びます。切り替えは即時で、再起動後も保持されます。",
+      "subtitle": null,
       "sidebarStyleAria": "サイドバーのスタイル",
       "sidebarCollapsible": "折りたたみ",
       "sidebarTabs": "タブ",
-      "sidebarCollapsibleHelp": "すべてのグループを展開した状態で表示し、子要素をインラインで一覧表示します — 各遷移先までワンクリックです。",
+      "sidebarCollapsibleHelp": null,
       "sidebarTabsHelp": "サイドバーをコンパクトに保ちます:グループは最後に使ったタブにジャンプする単一ボタンとして振る舞い、コンテンツの上にサブタブバーが表示されます。",
       "uiScaleAria": "UI スケール",
       "uiScaleHelp": "UI スケールはアプリのクロームの密度を即座に変更します。メディアプレビューは独自のアスペクト比に基づくサイズを維持します。",
@@ -1114,17 +1120,16 @@
     "integrations": {
       "title": "連携",
       "subtitle": "外部ツールを ChaosEngineAI の OpenAI 互換 API に接続します。",
-      "intro": "以下のスニペットを使って、ChaosEngineAI を LLM バックエンドとして主要なツールに接続できます。サーバーが実行中である必要があります:",
-      "copyButton": "コピー"
+      "intro": "以下のスニペットを使って、ChaosEngineAI を LLM バックエンドとして主要なツールに接続できます。サーバーが実行中である必要があります:"
     },
     "cleanup": {
       "title": "整理",
-      "subtitle": "不要になったストーリーボードのプロジェクト、チャットのスレッド、ギャラリーの画像とクリップを削除します。",
+      "subtitle": null,
       "note": "何もチェックされていません。削除したい項目にチェックを入れてから、確認してください。削除した項目は元に戻せません。",
       "refresh": "一覧を更新",
       "loading": "一覧を読み込み中...",
       "loadError": "一覧を読み込めませんでした: {message}",
-      "groupProjects": "ストーリーボードのプロジェクト",
+      "groupProjects": null,
       "groupThreads": "チャットのスレッド",
       "groupOutputs": "ギャラリーの画像とクリップ",
       "empty": "項目はありません。",
@@ -1149,7 +1154,11 @@
     },
     "pickModelDirectoryTitle": "モデルディレクトリを選択",
     "directoryPickerFailed": "ディレクトリ選択ダイアログを開けませんでした。",
-    "saveFailed": "設定の保存に失敗しました。"
+    "saveFailed": "設定の保存に失敗しました。",
+    "about": {
+      "title": null,
+      "version": null
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "モデルを選択",
@@ -1508,12 +1517,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": "アクセシビリティ",
-    "subtitle": "アプリを見やすく、使いやすくします。",
     "strongBorders": "入力欄とボタンの枠線を強調",
-    "note": "入力欄とボタンの枠線をコントラストの高い線で囲み、見やすくします。すぐに反映されます。",
-    "on": "オン",
-    "off": "オフ"
+    "note": "入力欄とボタンの枠線をコントラストの高い線で囲み、見やすくします。すぐに反映されます。"
   },
   "statusBanners": {
     "backendOffline": {
@@ -1575,5 +1580,32 @@
     "move": "移動",
     "reinstall": "再インストール"
   },
-  "beta": "beta"
+  "beta": "beta",
+  "acceleratorCatalog": {
+    "nunchaku": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "sageattention": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "dflash-mlx": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "dflash-cuda": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "triattention": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    }
+  }
 }

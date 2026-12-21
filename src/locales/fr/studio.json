@@ -2951,7 +2951,9 @@
         "path": "PATH du système",
         "unknown": "inconnu",
         "link": "Source"
-      }
+      },
+      "ready": null,
+      "details": null
     }
   },
   "galleryProject": {

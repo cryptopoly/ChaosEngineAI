@@ -2951,7 +2951,9 @@
         "path": "системный PATH",
         "unknown": "неизвестно",
         "link": "Источник"
-      }
+      },
+      "ready": null,
+      "details": null
     }
   },
   "galleryProject": {

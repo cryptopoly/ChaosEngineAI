@@ -2951,7 +2951,9 @@
         "path": "pat PATH",
         "unknown": "Sovbe'lu'",
         "link": "Hal"
-      }
+      },
+      "ready": null,
+      "details": null
     }
   },
   "galleryProject": {

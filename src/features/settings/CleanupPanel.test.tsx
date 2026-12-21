@@ -27,7 +27,7 @@ function view(overrides: Partial<CleanupViewProps> = {}) {
 describe("CleanupView", () => {
   it("lists the three groups with size and date and ticks nothing", () => {
     const html = view();
-    for (const text of ["Storyboard projects (1)", "Chat threads (1)", "Gallery pictures and clips (1)", "Lighthouse", "1 shot", "3 messages", "a lighthouse", "Picture"]) {
+    for (const text of ["Studio projects (1)", "Chat threads (1)", "Gallery pictures and clips (1)", "Lighthouse", "1 shot", "3 messages", "a lighthouse", "Picture"]) {
       expect(html).toContain(text);
     }
     expect(html).toContain("2.5 MB");

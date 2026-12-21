@@ -5,7 +5,7 @@ import { Panel } from "../../components/Panel";
 import { fetchDiagnosticsSnapshot, type DiagnosticsSnapshot } from "../../api";
 import { AcceleratorsBoostPack } from "./AcceleratorsBoostPack";
 import { DiagnosticsRecoveryActions } from "./DiagnosticsRecoveryActions";
-import { DiagnosticsSnapshotView } from "./DiagnosticsSnapshotView";
+import { DiagnosticsHealth, DiagnosticsSnapshotView } from "./DiagnosticsSnapshotView";
 import { formatSnapshotAsMarkdown } from "./diagnosticsMarkdown";
 import { LlamaCudaPanel } from "./LlamaCudaPanel";
 import type { SystemStats } from "../../types/system";
@@ -147,8 +147,9 @@ export function DiagnosticsPanel({ backendOnline, hostSystem, cacheLabel, onRest
       ) : null}
 
       {snapshot ? (
+        // SHELL-2: the health line and the ways out first; the raw tables and the log fold under Details.
         <div className="diagnostics-body">
-          <DiagnosticsSnapshotView snapshot={snapshot} lastFetchedAt={lastFetchedAt} />
+          <DiagnosticsHealth snapshot={snapshot} />
           <DiagnosticsRecoveryActions
             os={snapshot.os}
             backendOnline={backendOnline}
@@ -156,6 +157,7 @@ export function DiagnosticsPanel({ backendOnline, hostSystem, cacheLabel, onRest
             busyAction={busyAction}
             onRefresh={refresh}
           />
+          <DiagnosticsSnapshotView snapshot={snapshot} lastFetchedAt={lastFetchedAt} />
         </div>
       ) : null}
     </Panel>
@@ -194,9 +196,14 @@ export function AcceleratorsPanel({
     <Panel
       className="panel-scroll"
       title={t("accelerators.title", { defaultValue: "Accelerators" })}
-      subtitle={t("accelerators.subtitle", {
-        defaultValue: "Optional speed-ups for image, video and chat inference, and the Windows WSL bridge.",
-      })}
+      subtitle={
+        // SHELL-22: the WSL bridge is named only where it exists.
+        hostSystem?.platform === "Windows"
+          ? t("accelerators.subtitleWindows", {
+            defaultValue: "Optional speed-ups for image, video and chat inference, and the WSL bridge.",
+          })
+          : t("accelerators.subtitle", { defaultValue: "Optional speed-ups for image, video and chat inference." })
+      }
     >
       <VideoToolsRow backendOnline={backendOnline} />
       <AcceleratorsBoostPack backendOnline={backendOnline} hostSystem={hostSystem} />

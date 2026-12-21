@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
-import { Panel } from "../../components/Panel";
 import { TERMS_POINT_IDS, formatAcceptedDate, termsNeedAcceptance, type TermsSettings } from "./termsLogic";
 
 const POINT_DEFAULTS: Record<(typeof TERMS_POINT_IDS)[number], string> = {
@@ -82,21 +81,23 @@ export function TermsGate({
 }
 
 /** Settings > General row: when the terms were accepted, and a button to read them again. */
-export function TermsOfUsePanel({ settings, onRead }: { settings: TermsSettings | null | undefined; onRead: () => void }) {
+/** Settings > General > About: when the terms were accepted, and a button to read them again. */
+export function TermsOfUseRow({ settings, onRead }: { settings: TermsSettings | null | undefined; onRead: () => void }) {
   const { t, i18n } = useTranslation("common");
   const date = formatAcceptedDate(settings?.termsAcceptedAt, i18n?.language);
   return (
-    <Panel title={t("terms.title", { defaultValue: "Terms of use" })}>
-      <div className="control-stack">
-        <p className="muted-text">
-          {date
-            ? t("terms.acceptedOn", { defaultValue: "Accepted on {date}.", date })
-            : t("terms.notAccepted", { defaultValue: "Not accepted yet." })}
-        </p>
+    <div className="settings-about-row">
+      <h3>{t("terms.title", { defaultValue: "Terms of use" })}</h3>
+      <p className="help-text">
+        {date
+          ? t("terms.acceptedOn", { defaultValue: "Accepted on {date}.", date })
+          : t("terms.notAccepted", { defaultValue: "Not accepted yet." })}
+      </p>
+      <div className="button-row">
         <button className="secondary-button" type="button" onClick={onRead}>
           {t("terms.read", { defaultValue: "Read the terms" })}
         </button>
       </div>
-    </Panel>
+    </div>
   );
 }

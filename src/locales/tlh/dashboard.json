@@ -53,7 +53,8 @@
       "stopConfirm": "mIwvam Damev 'ej qawHaqDaj DachImmoH DaneH'a'?",
       "stop": "yImev",
       "noneRunning": null
-    }
+    },
+    "lastUpdated": null
   },
   "hardwareFit": {
     "title": "mIqta' yap'a'",
@@ -65,7 +66,7 @@
   },
   "activityFeed": {
     "title": "wanI' tetlh",
-    "subtitle": "QonoS nuDbe'taHvIS leghnISlu'bogh wanI'.",
+    "subtitle": null,
     "now": "DaH"
   },
   "activity": {
@@ -78,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "qoD pat ghuH",
-      "detail": "MLX jomlu'ta': {mlx} / mlx-lm jomlu'ta': {mlxLm} / MLX lo'laH: {mlxUsable} / GGUF jonta': {gguf}",
-      "detailGguf": null
+      "ready": null,
+      "missing": null
     }
   },
   "recommendation": {

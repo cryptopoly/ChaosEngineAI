@@ -129,7 +129,10 @@
     "sectionMake": "Make",
     "sectionRun": "Run",
     "menuButton": "Menu",
-    "leadWaiting": "{n, plural, one {A project lead is waiting for you} other {# project leads are waiting for you}}"
+    "leadWaiting": "{n, plural, one {A project lead is waiting for you} other {# project leads are waiting for you}}",
+    "engineIdle": "Idle",
+    "openServer": "Open Server",
+    "openDiagnostics": "Open Diagnostics"
   },
   "slashCommands": {
     "menuAriaLabel": "Slash commands"
@@ -165,7 +168,9 @@
     "copyDetails": "Copy details",
     "switchTo": "Switch to {target}",
     "keepEnglish": "Keep English",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "copied": "Copied",
+    "copyFailed": "Could not copy"
   },
   "status": {
     "loading": "Loading…",
@@ -772,7 +777,7 @@
     "subtitle": "Choose the language used across the app and how clock times are shown. New choices apply immediately and save with your other settings.",
     "label": "Language",
     "systemDefault": "System default",
-    "helpText": "Each language is shown in its own writing — choose the row that reads naturally to you. Missing translations fall back to English automatically; if you spot something off, the link below jumps straight to the JSON file on GitHub so you can suggest a fix.",
+    "helpText": "Each language is shown in its own writing. Missing translations fall back to English.",
     "clockFormatAria": "Clock format",
     "clockSystem": "System",
     "clock12h": "12-hour",
@@ -780,7 +785,8 @@
     "clockHint": "System follows your language's default (12-hour for US English, 24-hour elsewhere). Pick a side if you'd rather override that.",
     "helpImprove": "Help improve translations",
     "openOnGithub": "Open {locale} on GitHub →",
-    "communityNote": "Fan translation, machine-assisted, corrections welcome."
+    "communityNote": "Fan translation, machine-assisted, corrections welcome.",
+    "helpImproveHint": "Spotted something that reads wrong? Open this language's files on GitHub and suggest a fix."
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -982,11 +988,11 @@
     },
     "appearance": {
       "title": "Appearance",
-      "subtitle": "Choose how the sidebar organises grouped tabs. Switches are instant and remembered across restarts.",
+      "subtitle": "Theme, sidebar and size. Changes apply at once and are remembered.",
       "sidebarStyleAria": "Sidebar style",
       "sidebarCollapsible": "Collapsible",
       "sidebarTabs": "Tabs",
-      "sidebarCollapsibleHelp": "shows all groups expanded with children listed inline — one click per destination.",
+      "sidebarCollapsibleHelp": "lists each group's pages under it, one click per page.",
       "sidebarTabsHelp": "keeps the sidebar compact: groups behave like single buttons that jump to their last-used tab, with a sub-tab bar above the content.",
       "uiScaleAria": "UI scale",
       "uiScaleHelp": "UI scale changes the app chrome density immediately. Media previews keep their own aspect-ratio sizing.",
@@ -1114,17 +1120,16 @@
     "integrations": {
       "title": "Integrations",
       "subtitle": "Connect external tools to ChaosEngineAI's OpenAI-compatible API.",
-      "intro": "Use these snippets to connect popular tools to ChaosEngineAI as their LLM backend. The server must be running on",
-      "copyButton": "Copy"
+      "intro": "Use these snippets to connect popular tools to ChaosEngineAI as their LLM backend. The server must be running on"
     },
     "cleanup": {
       "title": "Clean up",
-      "subtitle": "Delete storyboard projects, chat threads and gallery pictures and clips you no longer want.",
+      "subtitle": "Delete Studio projects, chat threads and gallery pictures and clips you no longer want.",
       "note": "Nothing is ticked. Tick what you want to delete, then confirm. Deleted items cannot be brought back.",
       "refresh": "Refresh the list",
       "loading": "Loading the list...",
       "loadError": "Could not load the list: {message}",
-      "groupProjects": "Storyboard projects",
+      "groupProjects": "Studio projects",
       "groupThreads": "Chat threads",
       "groupOutputs": "Gallery pictures and clips",
       "empty": "Nothing here.",
@@ -1149,7 +1154,11 @@
     },
     "pickModelDirectoryTitle": "Select model directory",
     "directoryPickerFailed": "Could not open the directory picker.",
-    "saveFailed": "Failed to save settings."
+    "saveFailed": "Failed to save settings.",
+    "about": {
+      "title": "About",
+      "version": "ChaosEngineAI {version}"
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "Select Model",
@@ -1508,12 +1517,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": "Accessibility",
-    "subtitle": "Make the app easier to see and use.",
     "strongBorders": "Stronger borders on fields and buttons",
-    "note": "Outlines inputs and buttons with a higher-contrast line so they are easier to see. Applies immediately.",
-    "on": "On",
-    "off": "Off"
+    "note": "Outlines inputs and buttons with a higher-contrast line so they are easier to see. Applies immediately."
   },
   "statusBanners": {
     "backendOffline": {
@@ -1575,5 +1580,32 @@
     "move": "Move",
     "reinstall": "Reinstall"
   },
-  "beta": "beta"
+  "beta": "beta",
+  "acceleratorCatalog": {
+    "nunchaku": {
+      "speedupClaim": "≈3× faster FLUX/SD3.5/Qwen-Image on CUDA",
+      "appliesTo": "FLUX.1, SD3.5, Qwen-Image, SANA, PixArt-Σ",
+      "sizeOnDiskLabel": "~50 MB"
+    },
+    "sageattention": {
+      "speedupClaim": "Stacks with FBCache for ~1.4× extra on DiT pipelines",
+      "appliesTo": "Any CUDA DiT image / video pipeline",
+      "sizeOnDiskLabel": "~30 MB"
+    },
+    "dflash-mlx": {
+      "speedupClaim": "≈1.5-2× tokens/sec on Qwen3.x and DeepSeek chat models",
+      "appliesTo": "Apple Silicon — any LLM with a registered draft model",
+      "sizeOnDiskLabel": "~80 MB"
+    },
+    "dflash-cuda": {
+      "speedupClaim": "≈1.5-2× tokens/sec on Qwen3.x and DeepSeek chat models",
+      "appliesTo": "CUDA — any LLM with a registered draft model",
+      "sizeOnDiskLabel": "~9 GB (vLLM 0.28+; in WSL2 on Windows)"
+    },
+    "triattention": {
+      "speedupClaim": "Real-time long Wan video; chat KV compression only on vLLM 0.18 or older",
+      "appliesTo": "Wan 2.1 1.3B, long generations with a per-model stats file",
+      "sizeOnDiskLabel": "Several GB with PyTorch (Linux or WSL2 only)"
+    }
+  }
 }

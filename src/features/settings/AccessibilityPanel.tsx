@@ -1,14 +1,13 @@
 /**
- * Accessibility switch (Settings > General): stronger borders on fields and buttons.
+ * Accessibility option (Settings > General > Appearance): stronger borders on fields and buttons.
  *
  * The saved setting is `strongControlBorders` (on by default). App.tsx mirrors it onto
- * `<html data-strong-borders>`; this panel also sets the attribute when the switch is pressed so the
+ * `<html data-strong-borders>`; this row also sets the attribute when the box is ticked so the
  * look changes at once, then saves through `updateSettings`.
  */
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Panel } from "../../components/Panel";
 import { updateSettings } from "../../api";
 
 /** Strong borders are on unless the page has been switched off. */
@@ -24,7 +23,8 @@ export async function saveStrongBorders(on: boolean): Promise<void> {
   await updateSettings({ strongControlBorders: on });
 }
 
-export function AccessibilityPanel() {
+/** A checkbox row like the other Appearance options (SHELL-9: it was an "On" button acting as a switch). */
+export function StrongBordersRow() {
   const { t } = useTranslation("common");
   const [on, setOn] = useState(readStrongBorders);
 
@@ -37,40 +37,27 @@ export function AccessibilityPanel() {
     return () => observer.disconnect();
   }, []);
 
-  const toggle = () => {
-    const next = !on;
+  const change = (next: boolean) => {
     setOn(next);
     void saveStrongBorders(next);
   };
 
   return (
-    <Panel
-      title={t("accessibilityPanel.title", { defaultValue: "Accessibility" })}
-      subtitle={t("accessibilityPanel.subtitle", { defaultValue: "Make the app easier to see and use." })}
-    >
-      <div className="control-stack">
-        <div className="field-row" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span className="field-label" id="strong-borders-label">
-            {t("accessibilityPanel.strongBorders", { defaultValue: "Stronger borders on fields and buttons" })}
-          </span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={on}
-            aria-labelledby="strong-borders-label"
-            className={on ? "segment active" : "segment"}
-            data-testid="strong-borders-switch"
-            onClick={toggle}
-          >
-            {on ? t("accessibilityPanel.on", { defaultValue: "On" }) : t("accessibilityPanel.off", { defaultValue: "Off" })}
-          </button>
-        </div>
-        <p className="help-text">
-          {t("accessibilityPanel.note", {
-            defaultValue: "Outlines inputs and buttons with a higher-contrast line so they are easier to see. Applies immediately.",
-          })}
-        </p>
-      </div>
-    </Panel>
+    <>
+      <label className="check-row">
+        <input
+          type="checkbox"
+          checked={on}
+          data-testid="strong-borders-switch"
+          onChange={(event) => change(event.target.checked)}
+        />
+        {t("accessibilityPanel.strongBorders", { defaultValue: "Stronger borders on fields and buttons" })}
+      </label>
+      <p className="help-text">
+        {t("accessibilityPanel.note", {
+          defaultValue: "Outlines inputs and buttons with a higher-contrast line so they are easier to see. Applies immediately.",
+        })}
+      </p>
+    </>
   );
 }

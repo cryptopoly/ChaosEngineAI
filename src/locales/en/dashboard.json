@@ -53,7 +53,8 @@
       "stopConfirm": "Stop this process and free its memory?",
       "stop": "Stop",
       "noneRunning": "None running"
-    }
+    },
+    "lastUpdated": "The backend is not answering. Last updated {time}."
   },
   "hardwareFit": {
     "title": "Hardware Fit",
@@ -65,7 +66,7 @@
   },
   "activityFeed": {
     "title": "Activity Feed",
-    "subtitle": "Operational events that should stay visible without digging into logs.",
+    "subtitle": "What the app did recently, newest first.",
     "now": "Now"
   },
   "activity": {
@@ -78,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "Backend readiness",
-      "detail": "MLX installed: {mlx} / mlx-lm installed: {mlxLm} / MLX usable: {mlxUsable} / GGUF runtime: {gguf}",
-      "detailGguf": "GGUF runtime: {gguf}"
+      "ready": "Chat engines ready",
+      "missing": "Not ready: {missing}"
     }
   },
   "recommendation": {

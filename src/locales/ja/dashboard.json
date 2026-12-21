@@ -53,7 +53,8 @@
       "stopConfirm": "このプロセスを停止してメモリを解放しますか？",
       "stop": "停止",
       "noneRunning": "実行中なし"
-    }
+    },
+    "lastUpdated": null
   },
   "hardwareFit": {
     "title": "ハードウェア適合",
@@ -65,7 +66,7 @@
   },
   "activityFeed": {
     "title": "アクティビティフィード",
-    "subtitle": "ログを深く掘り下げずに見える状態に保つべき運用イベント。",
+    "subtitle": null,
     "now": "今"
   },
   "activity": {
@@ -78,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "バックエンドの準備状況",
-      "detail": "MLX インストール済み：{mlx} / mlx-lm インストール済み：{mlxLm} / MLX 使用可能：{mlxUsable} / GGUF ランタイム：{gguf}",
-      "detailGguf": "GGUF ランタイム: {gguf}"
+      "ready": null,
+      "missing": null
     }
   },
   "recommendation": {

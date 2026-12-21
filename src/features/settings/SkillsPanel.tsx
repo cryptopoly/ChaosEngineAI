@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { deleteSkill, importSkill, listSkills, setSkillEnabled } from "../../api/skills";
 import type { Skill } from "../../api/skills";
+import { Disclosure } from "../../components/Disclosure";
 import { Panel } from "../../components/Panel";
 import { notifySkillsChanged } from "../chat/skillsChat";
 import { SkillScanReport } from "./SkillScanReport";
@@ -68,10 +69,10 @@ export function SkillCard({ skill, busy, confirming, onToggle, onAskDelete, onCa
           })}
         </label>
       ) : null}
-      <details>
-        <summary>
-          {t("settingsTab.skills.files", { count: skill.files.length, defaultValue: "{count, plural, one {# file} other {# files}}" })}
-        </summary>
+      <Disclosure
+        id={`skill-files-${skill.id}`}
+        title={t("settingsTab.skills.files", { count: skill.files.length, defaultValue: "{count, plural, one {# file} other {# files}}" })}
+      >
         <ul className="skills-files">
           {skill.files.map((file) => (
             <li key={file.path}>
@@ -91,7 +92,7 @@ export function SkillCard({ skill, busy, confirming, onToggle, onAskDelete, onCa
             </ul>
           </>
         ) : null}
-      </details>
+      </Disclosure>
       <div className="skills-card__actions">
         {confirming ? (
           <>
@@ -189,6 +190,7 @@ export function SkillsPanel({ backendOnline }: { backendOnline: boolean }) {
         <div className="skills-import-row">
           <input
             type="text"
+            className="text-input"
             value={path}
             placeholder={t("settingsTab.skills.pathPlaceholder", { defaultValue: "Full path to a skill folder or .zip" })}
             aria-label={t("settingsTab.skills.pathLabel", { defaultValue: "Skill folder or .zip path" })}

@@ -129,7 +129,10 @@
     "sectionMake": "yIchenmoH",
     "sectionRun": "yIchu'",
     "menuButton": null,
-    "leadWaiting": null
+    "leadWaiting": null,
+    "engineIdle": null,
+    "openServer": null,
+    "openDiagnostics": null
   },
   "slashCommands": {
     "menuAriaLabel": "ra' tetlh"
@@ -165,7 +168,9 @@
     "copyDetails": "De' yIqon",
     "switchTo": "{target} yIwIv",
     "keepEnglish": "DIvI' Hol yIratlh",
-    "dismiss": "yISoQmoH"
+    "dismiss": "yISoQmoH",
+    "copied": null,
+    "copyFailed": null
   },
   "status": {
     "loading": "chu'lI'…",
@@ -772,7 +777,7 @@
     "subtitle": "app HolDaj yIwIv 'ej chay' rep cha'lu' yIwIv. SIbI' Qap wIv chu' 'ej latlh wIvlIj je pollu'.",
     "label": "Hol",
     "systemDefault": "pat motlh",
-    "helpText": "HolDaj ghItlhDaq cha'lu' Hoch Hol; tlhegh DayajchuqDaq yIwIv. mughlu'be'chugh, DIvI' Hol lo'lu'; Qagh Datu'chugh, GitHubDaq JSON nav poSmoH bIng He vaj tI' DachuplaH.",
+    "helpText": null,
     "clockFormatAria": "rep Hap",
     "clockSystem": "pat",
     "clock12h": "12 rep",
@@ -780,7 +785,8 @@
     "clockHint": "HollIj motlh tlha' pat (US English 12 rep, latlh 24 rep). DachoH DaneHchugh wa' yIwIv.",
     "helpImprove": "mugh yIDub",
     "openOnGithub": "GitHubDaq {locale} yIpoSmoH →",
-    "communityNote": "mughwI' ghom mugh; De'wI' QaH; tI' lajlu'."
+    "communityNote": "mughwI' ghom mugh; De'wI' QaH; tI' lajlu'.",
+    "helpImproveHint": null
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -982,11 +988,11 @@
     },
     "appearance": {
       "title": "chen",
-      "subtitle": "chay' 'echlet ghom cha' retlh tetlh yIwIv. SIbI' Qap 'ej taghqa'DI' qawlu'.",
+      "subtitle": null,
       "sidebarStyleAria": "retlh tetlh chen",
       "sidebarCollapsible": "poSmoHlaH",
       "sidebarTabs": "'echlet",
-      "sidebarCollapsibleHelp": "Hoch ghom poSmoH 'ej puqDaj cha'; Daq Hoch wa' 'uy.",
+      "sidebarCollapsibleHelp": null,
       "sidebarTabsHelp": "retlh tetlh mach pol: leQ Da ghom, 'echlet Qav lo'lu'ta'bogh poSmoH, 'ej Dung 'echlet tetlh cha'.",
       "uiScaleAria": "HaSta tInghach",
       "uiScaleHelp": "SIbI' app chen tInghach choH. mIllogh legh nung chenDaj pol.",
@@ -1114,8 +1120,7 @@
     "integrations": {
       "title": "rar",
       "subtitle": "ChaosEngineAI OpenAI rurbogh APIDaq Hur jan yIrar.",
-      "intro": "LLM qoD pat ChaosEngineAI lo'meH bIng ngoq tIlo'. QapnIS jabwI':",
-      "copyButton": "yIqon"
+      "intro": "LLM qoD pat ChaosEngineAI lo'meH bIng ngoq tIlo'. QapnIS jabwI':"
     },
     "cleanup": {
       "title": null,
@@ -1149,7 +1154,11 @@
     },
     "pickModelDirectoryTitle": null,
     "directoryPickerFailed": null,
-    "saveFailed": null
+    "saveFailed": null,
+    "about": {
+      "title": null,
+      "version": null
+    }
   },
   "modelLaunchModal": {
     "defaultTitle": "yab yIwIv",
@@ -1508,12 +1517,8 @@
     }
   },
   "accessibilityPanel": {
-    "title": null,
-    "subtitle": null,
     "strongBorders": null,
-    "note": null,
-    "on": null,
-    "off": null
+    "note": null
   },
   "statusBanners": {
     "backendOffline": {
@@ -1575,5 +1580,32 @@
     "move": null,
     "reinstall": null
   },
-  "beta": null
+  "beta": null,
+  "acceleratorCatalog": {
+    "nunchaku": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "sageattention": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "dflash-mlx": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "dflash-cuda": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    },
+    "triattention": {
+      "speedupClaim": null,
+      "appliesTo": null,
+      "sizeOnDiskLabel": null
+    }
+  }
 }

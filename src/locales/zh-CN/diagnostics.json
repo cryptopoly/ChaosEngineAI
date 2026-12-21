@@ -41,13 +41,14 @@
   },
   "accelerators": {
     "title": "加速器",
-    "subtitle": "图像、视频和聊天推理的可选加速组件，以及 Windows WSL 桥接。"
+    "subtitle": null,
+    "subtitleWindows": null
   },
   "diskUsage": {
     "title": "磁盘占用",
     "subtitle": "查看哪些模型仓库占用了空间，方便你决定删除什么。",
-    "topTitle": "前 20 个模型仓库",
-    "topHint": "遍历每个已启用的模型目录，列出磁盘上最大的仓库。blob 字节只计算一次（Hugging Face 的 snapshots/ 是指向 blobs/ 的符号链接，简单的扫描器会重复计算）。",
+    "topTitle": null,
+    "topHint": null,
     "scanning": "正在扫描…",
     "rescan": "重新扫描",
     "scan": "扫描磁盘占用",
@@ -134,7 +135,7 @@
       "noLog": "（无日志内容）"
     },
     "mlxVideo": {
-      "hint": "从 Blaizzy/mlx-video 的 git 源重新安装 mlx-video。在 Apple Silicon 上，当 LTX-2 生成因 ``ModuleNotFoundError: No module named 'mlx_video.ltx_2'`` 而失败时（PyPI 上无关的 0.1.0 包遮蔽了真正的包），或之前的安装只完成了一部分时使用。",
+      "hint": "当 LTX-2 视频在 Mac 上无法启动，或 mlx-video 安装中途停止时使用。",
       "install": "安装 / 重新安装 mlx-video",
       "installing": "正在安装 mlx-video...",
       "installed": "mlx-video 已安装。重启后端以启用。",
@@ -161,6 +162,13 @@
       "deleted": "已删除位于 {path} 的运行时缓存。点击“重启后端”以重新解压。",
       "nothing": "{path} 处没有可删除的运行时缓存 — 下次重启时将重新解压。",
       "unknownPath": "（未知路径）"
+    },
+    "details": "详细信息",
+    "health": {
+      "ok": "未发现问题。",
+      "problems": "{count, plural, other {# 项需要检查}}",
+      "noLlamaServer": "未找到 llama-server，因此无法加载 GGUF 聊天模型。",
+      "torchCpu": "检测到 NVIDIA GPU，但 torch 无法使用它。请在下方重新安装 CUDA torch。"
     }
   }
 }

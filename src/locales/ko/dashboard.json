@@ -53,7 +53,8 @@
       "stopConfirm": "이 프로세스를 중지하고 메모리를 해제할까요?",
       "stop": "중지",
       "noneRunning": "실행 중 없음"
-    }
+    },
+    "lastUpdated": null
   },
   "hardwareFit": {
     "title": "하드웨어 적합성",
@@ -65,7 +66,7 @@
   },
   "activityFeed": {
     "title": "활동 피드",
-    "subtitle": "로그를 파헤치지 않고도 보이는 상태로 유지해야 하는 운영 이벤트.",
+    "subtitle": null,
     "now": "방금"
   },
   "activity": {
@@ -78,8 +79,8 @@
     },
     "backendReadiness": {
       "title": "백엔드 준비 상태",
-      "detail": "MLX 설치됨: {mlx} / mlx-lm 설치됨: {mlxLm} / MLX 사용 가능: {mlxUsable} / GGUF 런타임: {gguf}",
-      "detailGguf": "GGUF 런타임: {gguf}"
+      "ready": null,
+      "missing": null
     }
   },
   "recommendation": {

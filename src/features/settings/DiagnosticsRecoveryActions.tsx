@@ -7,11 +7,12 @@ import {
   type CudaTorchInstallResult,
   type InstallResult,
 } from "../../api";
+import { Disclosure } from "../../components/Disclosure";
 import { appConfirmAction } from "../../utils/appConfirm";
 
-// The recovery buttons at the foot of Settings > Diagnostics: reinstall
-// mlx-video (Apple Silicon), reinstall CUDA torch (Windows / Linux) and
-// re-extract the embedded runtime. Showing both installs to everyone is
+// The recovery buttons near the top of Settings > Diagnostics: restart the
+// backend and re-extract the embedded runtime first, then reinstall
+// mlx-video (Apple Silicon) or CUDA torch (Windows / Linux). Showing both installs to everyone is
 // noise; showing neither hides the way out when a prior install broke.
 
 export interface DiagnosticsRecoveryActionsProps {
@@ -146,12 +147,45 @@ export function DiagnosticsRecoveryActions({
 
   return (
     <>
+      <div className="diagnostics-actions diagnostics-actions--first">
+        <div className="button-row">
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={() => onRestartServer()}
+            disabled={Boolean(busyAction)}
+          >
+            {busyAction === "Restarting server..."
+              ? t("panel.restarting", { defaultValue: "Restarting..." })
+              : t("panel.restart", { defaultValue: "Restart Backend" })}
+          </button>
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={() => void handleReextract()}
+            disabled={!backendOnline || reextractBusy}
+          >
+            {reextractBusy
+              ? t("panel.reextract.deleting", { defaultValue: "Deleting..." })
+              : t("panel.reextract.button", { defaultValue: "Re-extract runtime" })}
+          </button>
+        </div>
+        <p className="muted-text" style={{ margin: "8px 0 0" }}>
+          {t("panel.reextract.hint", {
+            defaultValue:
+              "Advanced: delete the cached embedded runtime and re-extract on next restart. Use this only when the runtime tree looks corrupted (rare — usually after a crashed install).",
+          })}
+        </p>
+        {reextractMessage ? (
+          <p className="muted-text" style={{ marginTop: 8 }}>{reextractMessage}</p>
+        ) : null}
+      </div>
       {isAppleSilicon ? (
         <div className="diagnostics-actions" style={{ marginTop: 18 }}>
           <p className="muted-text" style={{ margin: "0 0 8px" }}>
             {t("panel.mlxVideo.hint", {
               defaultValue:
-                "Reinstall mlx-video from the Blaizzy/mlx-video git source. Use this on Apple Silicon when LTX-2 generation fails with ``ModuleNotFoundError: No module named 'mlx_video.ltx_2'`` (the unrelated PyPI 0.1.0 package shadowed the real one), or when a prior install left the package partially staged.",
+                "Use this when LTX-2 video fails to start on a Mac, or after an install of mlx-video stopped halfway.",
             })}
           </p>
           <div className="button-row">
@@ -174,10 +208,9 @@ export function DiagnosticsRecoveryActions({
                   : t("panel.mlxVideo.failed", { defaultValue: "Install failed — see the pip output below." })}
               </p>
               {mlxVideoResult.output ? (
-                <details style={{ marginTop: 4 }}>
-                  <summary className="muted-text" style={{ cursor: "pointer" }}>{pipOutput}</summary>
+                <Disclosure id="diagnostics-pip-mlxVideoResult" title={pipOutput}>
                   <pre className="install-log-output" style={{ maxHeight: 240 }}>{mlxVideoResult.output}</pre>
-                </details>
+                </Disclosure>
               ) : null}
             </div>
           ) : null}
@@ -221,49 +254,15 @@ export function DiagnosticsRecoveryActions({
                     : t("panel.cuda.failed", { defaultValue: "Install failed — see the log tail below for the full pip output." })}
               </p>
               {cudaResult.output ? (
-                <details style={{ marginTop: 4 }}>
-                  <summary className="muted-text" style={{ cursor: "pointer" }}>{pipOutput}</summary>
+                <Disclosure id="diagnostics-pip-cudaResult" title={pipOutput}>
                   <pre className="install-log-output" style={{ maxHeight: 240 }}>{cudaResult.output}</pre>
-                </details>
+                </Disclosure>
               ) : null}
             </div>
           ) : null}
         </div>
       ) : null}
 
-      <div className="diagnostics-actions" style={{ marginTop: 18 }}>
-        <p className="muted-text" style={{ margin: "0 0 8px" }}>
-          {t("panel.reextract.hint", {
-            defaultValue:
-              "Advanced: delete the cached embedded runtime and re-extract on next restart. Use this only when the runtime tree looks corrupted (rare — usually after a crashed install).",
-          })}
-        </p>
-        <div className="button-row">
-          <button
-            className="secondary-button"
-            type="button"
-            onClick={() => void handleReextract()}
-            disabled={!backendOnline || reextractBusy}
-          >
-            {reextractBusy
-              ? t("panel.reextract.deleting", { defaultValue: "Deleting..." })
-              : t("panel.reextract.button", { defaultValue: "Re-extract runtime" })}
-          </button>
-          <button
-            className="secondary-button"
-            type="button"
-            onClick={() => onRestartServer()}
-            disabled={Boolean(busyAction)}
-          >
-            {busyAction === "Restarting server..."
-              ? t("panel.restarting", { defaultValue: "Restarting..." })
-              : t("panel.restart", { defaultValue: "Restart Backend" })}
-          </button>
-        </div>
-        {reextractMessage ? (
-          <p className="muted-text" style={{ marginTop: 8 }}>{reextractMessage}</p>
-        ) : null}
-      </div>
     </>
   );
 }

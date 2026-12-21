@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "이 음성의 속도를 바꾸려면 ffmpeg가 필요하지만 설치되어 있지 않습니다. 설정에서 설치하세요.",
       "pitchNeedsFfmpeg": "음높이를 바꾸려면 ffmpeg가 필요하지만 설치되어 있지 않습니다. 설정에서 설치하세요.",
       "recent": "최근 클립",
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": "속도",
         "style": "스타일",
@@ -1070,7 +1072,7 @@
     "studio": {
       "title": "음성 스튜디오",
       "openModels": "음성 모델 열기",
-      "cloneTask": "음성 복제",
+      "voicesTask": null,
       "library": null
     },
     "savedToLibrary": "라이브러리에 저장됨",
@@ -1248,7 +1250,7 @@
       "quickNoteAddon": "음성 런타임의 추가 기능인 Kokoro입니다. 빠르고 1 GB 미만이며 속도만 지원합니다. {languages}개 언어의 음성 {count}종.",
       "cloneVoice": "음성 복제",
       "cloneVoiceDetail": "10~20초 녹음으로 만듭니다. 먼저 허락을 확인합니다.",
-      "cloneVoiceOpen": "음성 복제 열기"
+      "cloneVoiceOpen": null
     },
     "chatCalls": {
       "cost": "첫 오디오 {warm}초 ({cold}초, 콜드 스타트), {memory} GB",
@@ -1480,6 +1482,7 @@
   },
   "advice": {
     "betterTight": "더 좋지만 여기서는 빠듯함: {model}.",
+    "betterOptions": null,
     "wordsOnly": "글만 사용: 사용자의 이미지를 쓸 수 없음",
     "takesLook": "이미지를 사용: 캐릭터의 모습을 유지(최대 {max}장)",
     "takesRedraw": "이미지 한 장을 다시 그림: 캐릭터를 새 장면으로 가져가지 못함",
@@ -3482,6 +3485,7 @@
   },
   "imageUpscale": {
     "action": "업스케일…",
+    "upscaleThis": null,
     "actionFile": "이미지 업스케일…",
     "title": "이미지 업스케일",
     "intro": "더 크고 선명한 사본을 만들어 갤러리에 저장합니다. 원본은 그대로 남습니다.",

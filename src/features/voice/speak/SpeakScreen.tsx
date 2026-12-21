@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Drawer } from "../../../components/Drawer";
-import { Panel } from "../../../components/Panel";
 import { cancelSpeak, saveSpeech, speakVoice } from "../../../api";
 import type { TabId, VoiceEntry } from "../../../types";
 import { useVoice } from "../VoiceContext";
@@ -257,216 +256,247 @@ export function SpeakScreen({
     }
   };
 
+  // The shared Studio split (MEDIA-13): the form on the left with Generate pinned under it, the clips on the right.
   return (
-    <Panel
-      title={t("voice.speak.title", { defaultValue: "Speak" })}
-      subtitle={t("voice.speak.subtitleLong", { defaultValue: "Turn text into speech. Blank lines start a new paragraph; [pause] adds a pause." })}
-      className="span-2"
-    >
-      <div className="voice-studio voice-speak">
-        <textarea
-          ref={textRef}
-          className="text-input voice-textarea voice-textarea--long"
-          value={text}
-          maxLength={MAX_SPEAK_CHARS}
-          aria-label={t("voice.speak.textLabel", { defaultValue: "Text to speak" })}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={t("voice.speak.placeholder", { defaultValue: "Type or paste text. Markdown and code are tidied up before speaking." })}
-        />
-        {cloned ? (
-          <p className="muted-text voice-speak__hint">
-            {t("voice.speak.cloneLimit", {
-              defaultValue: "A cloned voice speaks up to {max} characters at a time, as one clip saved to your Library.",
-              max: MAX_REQUEST_CHARS.toLocaleString(),
-            })}
-          </p>
-        ) : null}
-        <VoiceRow
-          voice={voice}
-          model={note.model}
-          playing={voice ? sample.isPlaying(voice.id) : false}
-          loading={voice ? sample.isLoading(voice.id) : false}
-          onSample={() => {
-            if (voice) void sample.play(voice);
-          }}
-          onChange={() => setPicking(true)}
-        />
-        <VoiceCanLine abilities={abilities} />
-        {catalog.loaded && !catalog.voices.some((v) => v.available && (v.kind === "builtin" || v.kind === "preset")) ? (
-          // B0325: Voice setup without the Kokoro quick voices and no natural voice model downloaded.
-          <p className="muted-text voice-speak__hint" role="status">
-            {t("voice.speak.noVoiceYet", {
-              defaultValue:
-                "No voice can speak yet: the quick voices were left out of Voice setup and no natural voice model is downloaded. Download a natural voice model, or tick Quick voices under Voice setup > Choose parts (about 330 MB).",
-            })}
-          </p>
-        ) : null}
-        {installModel ? <InstallVoiceCard model={installModel} onDownload={() => void catalog.download(installModel.key)} /> : null}
-
-        {designing && designChoices.length >= 2 ? (
-          <label className="voice-settings__field voice-speak__clone-model">
-            <span>{t("voice.speak.designModel", { defaultValue: "Design model" })}</span>
-            <select className="text-input" value={note.model?.key ?? ""} onChange={(e) => setDesignModelKey(e.target.value)}>
-              {designChoices.map((m) => (
-                <option key={m.key} value={m.key}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-
-        {cloned && cloneChoices.length >= 2 ? (
-          <label className="voice-settings__field voice-speak__clone-model">
-            <span>{t("voice.speak.cloneModel", { defaultValue: "Cloning model" })}</span>
-            <select className="text-input" value={note.model?.key ?? ""} onChange={(e) => setCloneModelKey(e.target.value)}>
-              {cloneChoices.map((m) => (
-                <option key={m.key} value={m.key}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-
-        <TagChips controls={controls} onInsert={addTag} />
-
-        <SpeakStyle
-          enabled={styleInfo.enabled}
-          designing={designing}
-          steered={steered}
-          style={style}
-          onStyle={setStyle}
-          gap={gap}
-          onDownload={(key) => void catalog.download(key)}
-          onChoose={() => setPicking(true)}
-        />
-
-        <LanguageAndExpression
-          controls={controls}
-          language={chosenLanguage}
-          onLanguage={setLanguage}
-          expression={chosenExpression}
-          onExpression={setExpression}
-        />
-
-        <div className="voice-studio__row">
-          <label className="voice-settings__field">
-            <span>
-              {t("voice.speak.speed", { defaultValue: "Speed" })} ({requestSpeed.toFixed(1)}×)
-            </span>
-            <input
-              type="range"
-              min={0.5}
-              max={2}
-              step={0.1}
-              value={requestSpeed}
-              disabled={!limits.speed}
-              aria-describedby={limits.speed ? undefined : "voice-speak-speed-reason"}
-              onChange={(e) => setSpeed(parseFloat(e.target.value))}
-            />
-          </label>
-        </div>
-        {limits.speed ? null : (
-          <p id="voice-speak-speed-reason" className="muted-text voice-speak__hint">
-            {t("voice.speak.speedNeedsFfmpeg", { defaultValue: "Speed for this voice needs ffmpeg, which is not installed. Install it from Settings." })}
-          </p>
-        )}
-
-        <SpeakAdvanced
-          pitch={requestPitch}
-          pitchEnabled={limits.pitch}
-          onPitch={setPitch}
-          seed={seed}
-          onSeed={setSeed}
-          guidance={{ range: controls.guidance, value: chosenGuidance, changed: guidance !== null && guidance !== controls.guidance?.default }}
-          onGuidance={setGuidance}
-          onReset={() => {
-            setPitch(0);
-            setSeed("");
-            setGuidance(null);
-          }}
-        />
-
-        <SpeakModelLine
-          voice={voice}
-          note={note}
-          runtime={runtime}
-          onDownload={(key) => void catalog.download(key)}
-          onManage={onTabChange ? () => onTabChange("voice-models") : undefined}
-        />
-
-        {shortSample && note.model ? (
-          <p className="voice-error" role="alert">
-            {t("voice.speak.sampleTooShort", {
-              defaultValue: "{name} needs a voice sample of at least {min} seconds; this one is {secs}. Pick another cloning model.",
-              name: note.model.name,
-              min: note.model.minReferenceS ?? 0,
-              secs: (voice?.durationS ?? 0).toFixed(1),
-            })}
-          </p>
-        ) : null}
-        {tooLong ? (
-          <p className="voice-error" role="alert">
-            {t("voice.speak.cloneTooLong", { defaultValue: "This is too long for one cloned-voice clip. Shorten it to {max} characters.", max: MAX_REQUEST_CHARS.toLocaleString() })}
-          </p>
-        ) : null}
-        {designing && !style.trim() ? (
-          <p className="muted-text voice-speak__hint">{t("voice.speak.describeFirst", { defaultValue: "Describe the voice you want before generating." })}</p>
-        ) : null}
-        {error ? <SpeakError error={error} onAction={errorHandler(error)} /> : null}
-        {notes.map((line) => (
-          <p key={line} className="muted-text voice-speak__hint">
-            {line}
-          </p>
-        ))}
-        <div className="button-row">
-          {progress ? (
-            <>
-              <span className="voice-studio__progress" aria-live="polite">
-                {t("voice.speak.progress", { defaultValue: "Part {done} of {total}", done: Math.min(progress.done + 1, progress.total), total: progress.total })}
-              </span>
-              <progress max={progress.total} value={progress.done} />
-              <button type="button" className="secondary-button" onClick={cancel}>
-                {t("voice.cancel", { defaultValue: "Cancel" })}
-              </button>
-              {queueLine ? (
-                <span className="muted-text" aria-live="polite">
-                  {t(`voice.speak.queue.${queueLine}`, { defaultValue: "Waiting for another job to finish. Speech starts right after it." })}
-                </span>
-              ) : null}
-            </>
-          ) : (
-            <button type="button" className="primary-button" disabled={!ready || parts.length === 0} onClick={() => void generate()}>
-              {parts.length > 1
-                ? t("voice.speak.generateParts", { defaultValue: "Generate audio ({n} parts)", n: parts.length })
-                : t("voice.speak.generate", { defaultValue: "Generate audio" })}
-            </button>
-          )}
-        </div>
-        {clips.length > 0 ? (
-          <section className="voice-speak__recent" aria-label={t("voice.speak.recent", { defaultValue: "Recent clips" })}>
-            <p className="muted-text voice-speak__hint">
-              <strong>{t("voice.speak.recent", { defaultValue: "Recent clips" })}</strong>
+    <div className="span-2 studio-shell studio-shell--split voice-speak-split" data-studio="voice-speak">
+      <div className="studio-shell__columns">
+        <section className="studio-shell__form" aria-label={t("voice.speak.title", { defaultValue: "Speak" })}>
+          <div className="studio-shell__form-body">
+            <p className="muted-text voice-speak__intro">
+              {t("voice.speak.subtitleLong", { defaultValue: "Turn text into speech. Blank lines start a new paragraph; [pause] adds a pause." })}
             </p>
-            {clips.map((clip) => (
-              <SpeakResultRow
-                key={clip.url}
-                output={clip}
-                onTabChange={onTabChange}
-                onError={(err) => setError(describeVoiceError(err))}
-                onOpenLibrary={
-                  onTabChange
-                    ? () => {
-                        requestLibraryFilter("speech");
-                        onTabChange("voice-gallery");
-                      }
-                    : undefined
-                }
+            <div className="voice-studio voice-speak">
+              <textarea
+                ref={textRef}
+                className="text-input voice-textarea voice-textarea--long"
+                value={text}
+                maxLength={MAX_SPEAK_CHARS}
+                aria-label={t("voice.speak.textLabel", { defaultValue: "Text to speak" })}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={t("voice.speak.placeholder", { defaultValue: "Type or paste text. Markdown and code are tidied up before speaking." })}
               />
-            ))}
+              {cloned ? (
+                <p className="muted-text voice-speak__hint">
+                  {t("voice.speak.cloneLimit", {
+                    defaultValue: "A cloned voice speaks up to {max} characters at a time, as one clip saved to your Library.",
+                    max: MAX_REQUEST_CHARS.toLocaleString(),
+                  })}
+                </p>
+              ) : null}
+              <VoiceRow
+                voice={voice}
+                model={note.model}
+                playing={voice ? sample.isPlaying(voice.id) : false}
+                loading={voice ? sample.isLoading(voice.id) : false}
+                onSample={() => {
+                  if (voice) void sample.play(voice);
+                }}
+                onChange={() => setPicking(true)}
+              />
+              <VoiceCanLine abilities={abilities} />
+              {catalog.loaded && !catalog.voices.some((v) => v.available && (v.kind === "builtin" || v.kind === "preset")) ? (
+                // B0325: Voice setup without the Kokoro quick voices and no natural voice model downloaded.
+                <p className="muted-text voice-speak__hint" role="status">
+                  {t("voice.speak.noVoiceYet", {
+                    defaultValue:
+                      "No voice can speak yet: the quick voices were left out of Voice setup and no natural voice model is downloaded. Download a natural voice model, or tick Quick voices under Voice setup > Choose parts (about 330 MB).",
+                  })}
+                </p>
+              ) : null}
+              {installModel ? <InstallVoiceCard model={installModel} onDownload={() => void catalog.download(installModel.key)} /> : null}
+
+              {designing && designChoices.length >= 2 ? (
+                <label className="voice-settings__field voice-speak__clone-model">
+                  <span>{t("voice.speak.designModel", { defaultValue: "Design model" })}</span>
+                  <select className="text-input" value={note.model?.key ?? ""} onChange={(e) => setDesignModelKey(e.target.value)}>
+                    {designChoices.map((m) => (
+                      <option key={m.key} value={m.key}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+
+              {cloned && cloneChoices.length >= 2 ? (
+                <label className="voice-settings__field voice-speak__clone-model">
+                  <span>{t("voice.speak.cloneModel", { defaultValue: "Cloning model" })}</span>
+                  <select className="text-input" value={note.model?.key ?? ""} onChange={(e) => setCloneModelKey(e.target.value)}>
+                    {cloneChoices.map((m) => (
+                      <option key={m.key} value={m.key}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+
+              <TagChips controls={controls} onInsert={addTag} />
+
+              <SpeakStyle
+                enabled={styleInfo.enabled}
+                designing={designing}
+                steered={steered}
+                style={style}
+                onStyle={setStyle}
+                gap={gap}
+                onDownload={(key) => void catalog.download(key)}
+                onChoose={() => setPicking(true)}
+              />
+
+              <LanguageAndExpression
+                controls={controls}
+                language={chosenLanguage}
+                onLanguage={setLanguage}
+                expression={chosenExpression}
+                onExpression={setExpression}
+              />
+
+              <div className="voice-studio__row">
+                <label className="voice-settings__field">
+                  <span>
+                    {t("voice.speak.speed", { defaultValue: "Speed" })} ({requestSpeed.toFixed(1)}×)
+                  </span>
+                  <input
+                    type="range"
+                    min={0.5}
+                    max={2}
+                    step={0.1}
+                    value={requestSpeed}
+                    disabled={!limits.speed}
+                    aria-describedby={limits.speed ? undefined : "voice-speak-speed-reason"}
+                    onChange={(e) => setSpeed(parseFloat(e.target.value))}
+                  />
+                </label>
+              </div>
+              {limits.speed ? null : (
+                <p id="voice-speak-speed-reason" className="muted-text voice-speak__hint">
+                  {t("voice.speak.speedNeedsFfmpeg", { defaultValue: "Speed for this voice needs ffmpeg, which is not installed. Install it from Settings." })}
+                </p>
+              )}
+
+              <SpeakAdvanced
+                pitch={requestPitch}
+                pitchEnabled={limits.pitch}
+                onPitch={setPitch}
+                seed={seed}
+                onSeed={setSeed}
+                guidance={{ range: controls.guidance, value: chosenGuidance, changed: guidance !== null && guidance !== controls.guidance?.default }}
+                onGuidance={setGuidance}
+                onReset={() => {
+                  setPitch(0);
+                  setSeed("");
+                  setGuidance(null);
+                }}
+              />
+
+              <SpeakModelLine
+                voice={voice}
+                note={note}
+                runtime={runtime}
+                onDownload={(key) => void catalog.download(key)}
+                onManage={onTabChange ? () => onTabChange("voice-models") : undefined}
+              />
+
+              {shortSample && note.model ? (
+                <p className="voice-error" role="alert">
+                  {t("voice.speak.sampleTooShort", {
+                    defaultValue: "{name} needs a voice sample of at least {min} seconds; this one is {secs}. Pick another cloning model.",
+                    name: note.model.name,
+                    min: note.model.minReferenceS ?? 0,
+                    secs: (voice?.durationS ?? 0).toFixed(1),
+                  })}
+                </p>
+              ) : null}
+              {tooLong ? (
+                <p className="voice-error" role="alert">
+                  {t("voice.speak.cloneTooLong", {
+                    defaultValue: "This is too long for one cloned-voice clip. Shorten it to {max} characters.",
+                    max: MAX_REQUEST_CHARS.toLocaleString(),
+                  })}
+                </p>
+              ) : null}
+              {designing && !style.trim() ? (
+                <p className="muted-text voice-speak__hint">
+                  {t("voice.speak.describeFirst", { defaultValue: "Describe the voice you want before generating." })}
+                </p>
+              ) : null}
+              {error ? <SpeakError error={error} onAction={errorHandler(error)} /> : null}
+              {notes.map((line) => (
+                <p key={line} className="muted-text voice-speak__hint">
+                  {line}
+                </p>
+              ))}
+            </div>
+          </div>
+          <div className="studio-shell__estimate voice-speak__generate">
+            <div className="button-row">
+              {progress ? (
+                <>
+                  <span className="voice-studio__progress" aria-live="polite">
+                    {t("voice.speak.progress", {
+                      defaultValue: "Part {done} of {total}",
+                      done: Math.min(progress.done + 1, progress.total),
+                      total: progress.total,
+                    })}
+                  </span>
+                  <progress max={progress.total} value={progress.done} />
+                  <button type="button" className="secondary-button" onClick={cancel}>
+                    {t("voice.cancel", { defaultValue: "Cancel" })}
+                  </button>
+                  {queueLine ? (
+                    <span className="muted-text" aria-live="polite">
+                      {t(`voice.speak.queue.${queueLine}`, { defaultValue: "Waiting for another job to finish. Speech starts right after it." })}
+                    </span>
+                  ) : null}
+                </>
+              ) : (
+                <button type="button" className="primary-button" disabled={!ready || parts.length === 0} onClick={() => void generate()}>
+                  {parts.length > 1
+                    ? t("voice.speak.generateParts", { defaultValue: "Generate audio ({n} parts)", n: parts.length })
+                    : t("voice.speak.generate", { defaultValue: "Generate audio" })}
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+        <div className="studio-shell__results">
+          <section className="studio-result voice-speak__takes" aria-label={t("voice.speak.recent", { defaultValue: "Recent clips" })}>
+            {clips.length > 0 ? (
+              <>
+                <p className="muted-text voice-speak__hint">
+                  <strong>{t("voice.speak.recent", { defaultValue: "Recent clips" })}</strong>
+                </p>
+                {clips.map((clip) => (
+                  <SpeakResultRow
+                    key={clip.url}
+                    output={clip}
+                    onTabChange={onTabChange}
+                    onError={(err) => setError(describeVoiceError(err))}
+                    onOpenLibrary={
+                      onTabChange
+                        ? () => {
+                            requestLibraryFilter("speech");
+                            onTabChange("voice-gallery");
+                          }
+                        : undefined
+                    }
+                  />
+                ))}
+              </>
+            ) : (
+              <div className="empty-state studio-result__empty">
+                <p>
+                  {progress
+                    ? t("voice.speak.emptyRunning", { defaultValue: "Your clip shows here when it is done." })
+                    : t("voice.speak.emptyTakes", {
+                        defaultValue: "Your clips show here. Type some text and press Generate audio; every clip is also saved to the Library.",
+                      })}
+                </p>
+              </div>
+            )}
           </section>
-        ) : null}
+        </div>
       </div>
       {picking ? (
         <Drawer
@@ -498,6 +528,6 @@ export function SpeakScreen({
           />
         </Drawer>
       ) : null}
-    </Panel>
+    </div>
   );
 }

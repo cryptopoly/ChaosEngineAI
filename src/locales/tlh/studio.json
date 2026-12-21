@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": null,
       "pitchNeedsFfmpeg": null,
       "recent": null,
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": null,
         "style": null,
@@ -1070,7 +1072,7 @@
     "studio": {
       "title": "ghogh vumpa'",
       "openModels": "ghogh yab yIpoSmoH",
-      "cloneTask": null,
+      "voicesTask": null,
       "library": null
     },
     "savedToLibrary": "ghomDaq pollu'ta'",
@@ -1480,6 +1482,7 @@
   },
   "advice": {
     "betterTight": null,
+    "betterOptions": null,
     "wordsOnly": null,
     "takesLook": null,
     "takesRedraw": null,
@@ -3482,6 +3485,7 @@
   },
   "imageUpscale": {
     "action": null,
+    "upscaleThis": null,
     "actionFile": null,
     "title": null,
     "intro": null,

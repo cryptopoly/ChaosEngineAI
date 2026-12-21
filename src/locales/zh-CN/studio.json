@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "调整此语音的语速需要 ffmpeg，但它尚未安装。请在“设置”中安装。",
       "pitchNeedsFfmpeg": "调整音高需要 ffmpeg，但它尚未安装。请在“设置”中安装。",
       "recent": "最近的片段",
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": "语速",
         "style": "风格",
@@ -1070,7 +1072,7 @@
     "studio": {
       "title": "语音工作室",
       "openModels": "打开语音模型",
-      "cloneTask": "克隆语音",
+      "voicesTask": null,
       "library": null
     },
     "savedToLibrary": "已保存到资料库",
@@ -1248,7 +1250,7 @@
       "quickNoteAddon": "Kokoro 是语音运行时的附加组件。速度快，小于 1 GB，仅保证速度。{count} 种语音，覆盖 {languages} 种语言。",
       "cloneVoice": "克隆语音",
       "cloneVoiceDetail": "使用 10 到 20 秒的录音。你需要先确认授权。",
-      "cloneVoiceOpen": "打开“克隆语音”"
+      "cloneVoiceOpen": null
     },
     "chatCalls": {
       "cost": "首次音频 {warm} s（冷启动 {cold} s），{memory} GB",
@@ -1480,6 +1482,7 @@
   },
   "advice": {
     "betterTight": "更好，但这里偏紧：{model}。",
+    "betterOptions": null,
     "wordsOnly": "仅文字：无法使用你的图片",
     "takesLook": "接收图片：保持角色外观（最多 {max} 张）",
     "takesRedraw": "接收一张图片并重绘：不会把角色带入新场景",
@@ -3482,6 +3485,7 @@
   },
   "imageUpscale": {
     "action": "放大…",
+    "upscaleThis": null,
     "actionFile": "放大图像…",
     "title": "放大图像",
     "intro": "生成更大、更清晰的副本，并保存到图库。原图保持不变。",

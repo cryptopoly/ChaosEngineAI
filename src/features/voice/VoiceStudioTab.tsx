@@ -213,7 +213,7 @@ export function VoiceStudioTab({ voiceRuntime, backendOnline, openRequest, onSen
                 ? t("voice.transcribe.title", { defaultValue: "Transcribe" })
                 : value === "speak"
                   ? t("voice.speak.title", { defaultValue: "Speak" })
-                  : t("voice.studio.cloneTask", { defaultValue: "Clone a voice" })}
+                  : t("voice.studio.voicesTask", { defaultValue: "Voices" })}
             </button>
           ))}
         </div>
@@ -222,8 +222,8 @@ export function VoiceStudioTab({ voiceRuntime, backendOnline, openRequest, onSen
     </>
   );
 
-  // All three stay mounted so a running queue or generation survives a switch. Clone a voice shows the Voices
-  // screen until its own screen replaces it.
+  // All three stay mounted so a running queue or generation survives a switch. The Voices tab lists every voice, with
+  // New cloned voice and Design a voice.
   const panes = installed ? (
     <>
       <div className={`voice-studio__pane${mode === "transcribe" ? "" : " voice-studio__pane--hidden"}`}>

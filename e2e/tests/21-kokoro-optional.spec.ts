@@ -172,7 +172,7 @@ for (const phone of [false, true]) {
     test("without Kokoro: no backup voice in effect, and the voice list's Quick group says how to add it", async ({ page }) => {
       await mockVoiceApi(page, { installed: ["qwen3-tts-0.6b", "qwen3-tts-custom-0.6b"], ttsVoice: "qwen3:Ryan", noKokoro: true });
       await goTo(page, "Voice", "Studio");
-      await page.getByRole("tab", { name: "Clone a voice" }).click();
+      await page.getByRole("tab", { name: "Voices", exact: true }).click();
       await expect(page.locator("#voice-group-quick")).toBeVisible();
       await expect(page.getByText(/The Kokoro quick voices are not installed/)).toBeVisible();
       await expect(page.locator('[data-voice-row="af_heart"]')).toHaveCount(0);

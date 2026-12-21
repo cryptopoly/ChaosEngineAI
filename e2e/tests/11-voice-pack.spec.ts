@@ -8,7 +8,7 @@ import { mockVoiceApi } from "./voiceMocks";
 // "Installed, checked OK", its parts and sizes, what is in memory with Unload, and the add-ons as tick boxes under
 // "Choose parts" (tick installs, untick removes); Troubleshooting holds Reinstall and Remove voice runtime; a failed or
 // missing runtime leads with the primary button. Speech-to-text models have Delete in a row menu. The Mandarin card on
-// Voice Studio > Clone a voice (the Voices screen) starts the same install.
+// Voice Studio > Voices starts the same install.
 
 const IDLE_JOB = {
   phase: "idle", phaseLabel: "idle", phaseIndex: 0, phaseTotal: 5, percent: 0,
@@ -132,7 +132,7 @@ test("settings sit next to what they change: idle minutes with the runtime", asy
   await page.getByRole("button", { name: "Unload", exact: true }).click();
   await expect.poll(() => stops).toEqual(["POST"]);
   await page.locator('[data-model-id="kokoro"]').getByRole("button", { name: "Browse voices" }).click();
-  await expect(page.getByRole("tab", { name: "Clone a voice" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Voices", exact: true })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".voice-voices")).toBeVisible();
 });
 
@@ -224,7 +224,7 @@ test("a downloaded dictation model has Delete in its row menu, asked first", asy
   expect(Object.keys(deleted[0] as object)).toEqual(["key"]);
 });
 
-test("the Mandarin card on Voice Studio > Clone a voice starts the same install", async ({ page }) => {
+test("the Mandarin card on Voice Studio > Voices starts the same install", async ({ page }) => {
   let installBody: unknown = null;
   await mockVoiceApi(page);
   await page.route("**/api/voice/install", async (route) => {
@@ -236,7 +236,7 @@ test("the Mandarin card on Voice Studio > Clone a voice starts the same install"
   );
   await openModels(page, {});
   await page.getByRole("button", { name: "Open Studio" }).click();
-  await page.getByRole("tab", { name: "Clone a voice" }).click();
+  await page.getByRole("tab", { name: "Voices", exact: true }).click();
   const cards = page.locator(".voice-voices");
   await expect(cards.getByText("Add Mandarin voices", { exact: true })).toBeVisible();
   await cards.getByRole("button", { name: "Add Mandarin Chinese voices" }).click();

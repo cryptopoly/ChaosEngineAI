@@ -27,10 +27,10 @@ async function mockClone(page: Page, voices: unknown[] = [], installed?: string[
   return saved;
 }
 
-/** Clone a voice is the Voice Studio task that shows the voice list with New cloned voice. */
+/** Voices is the Voice Studio task that shows the voice list with New cloned voice (named Clone a voice until MEDIA-12). */
 async function openClonePanel(page: Page) {
   await goTo(page, "Voice", "Studio");
-  await page.getByRole("tab", { name: "Clone a voice" }).click();
+  await page.getByRole("tab", { name: "Voices", exact: true }).click();
   await expect(page.getByRole("button", { name: "New cloned voice" })).toBeVisible();
 }
 

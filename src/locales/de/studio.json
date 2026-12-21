@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "Das Tempo für diese Stimme braucht ffmpeg, das nicht installiert ist. Installiere es unter Einstellungen.",
       "pitchNeedsFfmpeg": "Die Tonhöhe braucht ffmpeg, das nicht installiert ist. Installiere es unter Einstellungen.",
       "recent": "Letzte Clips",
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": "Tempo",
         "style": "Stil",
@@ -1070,7 +1072,7 @@
     "studio": {
       "title": "Sprachstudio",
       "openModels": "Sprachmodelle öffnen",
-      "cloneTask": "Eine Stimme klonen",
+      "voicesTask": null,
       "library": null
     },
     "savedToLibrary": "In der Bibliothek gespeichert",
@@ -1248,7 +1250,7 @@
       "quickNoteAddon": "Kokoro, ein Zusatz der Stimm-Laufzeit. Schnell, unter 1 GB, nur auf Geschwindigkeit ausgelegt. {count} Stimmen in {languages} Sprachen.",
       "cloneVoice": "Eine Stimme klonen",
       "cloneVoiceDetail": "Aus einer Aufnahme von 10 bis 20 s. Du bestätigst zuerst die Erlaubnis.",
-      "cloneVoiceOpen": "„Eine Stimme klonen“ öffnen"
+      "cloneVoiceOpen": null
     },
     "chatCalls": {
       "cost": "erstes Audio {warm} s ({cold} s kalt), {memory} GB",
@@ -1480,6 +1482,7 @@
   },
   "advice": {
     "betterTight": "Besser, aber knapp hier: {model}.",
+    "betterOptions": null,
     "wordsOnly": "Nur Worte: kann deine Bilder nicht nutzen",
     "takesLook": "Nimmt Bilder: behält das Aussehen einer Figur (bis zu {max})",
     "takesRedraw": "Nimmt ein Bild und zeichnet es neu: überträgt keine Figur in eine neue Szene",
@@ -3482,6 +3485,7 @@
   },
   "imageUpscale": {
     "action": "Hochskalieren…",
+    "upscaleThis": null,
     "actionFile": "Bild hochskalieren…",
     "title": "Bild hochskalieren",
     "intro": "Erstellt eine größere, schärfere Kopie und speichert sie in der Galerie. Das Original bleibt unverändert.",

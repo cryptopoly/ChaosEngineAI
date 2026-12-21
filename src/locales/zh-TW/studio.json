@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "調整此語音的語速需要 ffmpeg，但它尚未安裝。請在「設定」中安裝。",
       "pitchNeedsFfmpeg": "調整音高需要 ffmpeg，但它尚未安裝。請在「設定」中安裝。",
       "recent": "最近的片段",
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": "語速",
         "style": "風格",
@@ -1070,7 +1072,7 @@
     "studio": {
       "title": "語音工作室",
       "openModels": "開啟語音模型",
-      "cloneTask": "複製語音",
+      "voicesTask": null,
       "library": null
     },
     "savedToLibrary": "已儲存到資料庫",
@@ -1248,7 +1250,7 @@
       "quickNoteAddon": "Kokoro,為語音執行階段的附加元件。速度快、小於 1 GB,僅著重速度。共 {count} 種語音,支援 {languages} 種語言。",
       "cloneVoice": "複製語音",
       "cloneVoiceDetail": "使用 10 到 20 秒的錄音。您需要先確認授權。",
-      "cloneVoiceOpen": "開啟「複製語音」"
+      "cloneVoiceOpen": null
     },
     "chatCalls": {
       "cost": "首段音訊 {warm} 秒(冷啟動 {cold} 秒),{memory} GB",
@@ -1480,6 +1482,7 @@
   },
   "advice": {
     "betterTight": "更好，但這裡偏緊：{model}。",
+    "betterOptions": null,
     "wordsOnly": "僅文字：無法使用您的圖片",
     "takesLook": "接收圖片：維持角色外觀（最多 {max} 張）",
     "takesRedraw": "接收一張圖片並重繪：不會把角色帶入新場景",
@@ -3482,6 +3485,7 @@
   },
   "imageUpscale": {
     "action": "放大…",
+    "upscaleThis": null,
     "actionFile": "放大影像…",
     "title": "放大影像",
     "intro": "產生更大、更清晰的副本，並儲存到圖庫。原圖維持不變。",

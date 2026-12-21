@@ -62,7 +62,7 @@ async function mockLoadedModel(page: Page): Promise<() => Record<string, unknown
 test("a natural voice (its measured cost on the voice list) can be the chat voice and a quick one the call voice; a cloned voice is refused for calls", async ({ page }) => {
   const seen = await mockVoiceApi(page, { clones: [ADA], installed: BOTH_CUSTOM });
   await goTo(page, "Voice", "Studio");
-  await page.getByRole("tab", { name: "Clone a voice" }).click();
+  await page.getByRole("tab", { name: "Voices", exact: true }).click();
   const rows = page.locator(".voice-list__row");
   await expect(rows.filter({ hasText: "Ryan" }).getByText("first audio 1.3 s (4.1 s cold), 3.51 GB")).toBeVisible();
 

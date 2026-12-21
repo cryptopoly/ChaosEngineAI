@@ -47,3 +47,29 @@
 .voice-settings__field.voice-studio__model-field {
   max-width: none;
 }
+
+/* Speak on the shared Studio split (MEDIA-13): the form with Generate pinned under it, the clips beside it. */
+.voice-speak-split {
+  min-width: 0;
+}
+.voice-speak-split .voice-speak__intro {
+  margin: 0;
+}
+.voice-speak-split .voice-speak__generate .button-row {
+  margin: 0;
+}
+.voice-speak__takes {
+  gap: 12px;
+  padding: var(--panel-padding);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+.voice-speak__takes > .voice-speak__hint {
+  margin: 0;
+}
+.voice-speak__takes .voice-studio__result + .voice-studio__result {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}

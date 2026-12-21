@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "このボイスの速度を変えるには ffmpeg が必要ですが、インストールされていません。設定からインストールしてください。",
       "pitchNeedsFfmpeg": "ピッチを変えるには ffmpeg が必要ですが、インストールされていません。設定からインストールしてください。",
       "recent": "最近のクリップ",
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": "速度",
         "style": "スタイル",
@@ -1070,7 +1072,7 @@
     "studio": {
       "title": "音声スタジオ",
       "openModels": "音声モデルを開く",
-      "cloneTask": "ボイスをクローン",
+      "voicesTask": null,
       "library": null
     },
     "savedToLibrary": "ライブラリに保存しました",
@@ -1248,7 +1250,7 @@
       "quickNoteAddon": "Kokoro は音声ランタイムのアドオンです。高速で 1 GB 未満、速度のみに対応。{languages} 言語で {count} 種類のボイス。",
       "cloneVoice": "ボイスをクローン",
       "cloneVoiceDetail": "10〜20 秒の録音から作成します。最初に許可の確認が必要です。",
-      "cloneVoiceOpen": "「ボイスをクローン」を開く"
+      "cloneVoiceOpen": null
     },
     "chatCalls": {
       "cost": "最初の音声 {warm} 秒（コールド時 {cold} 秒）、{memory} GB",
@@ -1480,6 +1482,7 @@
   },
   "advice": {
     "betterTight": "より良いが、ここでは余裕が少ない: {model}。",
+    "betterOptions": null,
     "wordsOnly": "言葉のみ: 画像は使えません",
     "takesLook": "画像を受け取る: キャラクターの見た目を保つ(最大 {max} 枚)",
     "takesRedraw": "画像を 1 枚受け取って描き直す: キャラクターを新しいシーンに引き継げません",
@@ -3482,6 +3485,7 @@
   },
   "imageUpscale": {
     "action": "アップスケール…",
+    "upscaleThis": null,
     "actionFile": "画像をアップスケール…",
     "title": "画像をアップスケール",
     "intro": "より大きく鮮明なコピーを作り、ギャラリーに保存します。元の画像はそのままです。",

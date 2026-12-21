@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "La vitesse de cette voix nécessite ffmpeg, qui n'est pas installé. Installez-le depuis les Préférences.",
       "pitchNeedsFfmpeg": "La hauteur nécessite ffmpeg, qui n'est pas installé. Installez-le depuis les Préférences.",
       "recent": "Clips récents",
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": "vitesse",
         "style": "style",
@@ -1070,7 +1072,7 @@
     "studio": {
       "title": "Studio vocal",
       "openModels": "Ouvrir Modèles vocaux",
-      "cloneTask": "Cloner une voix",
+      "voicesTask": null,
       "library": null
     },
     "savedToLibrary": "Enregistré dans la bibliothèque",
@@ -1248,7 +1250,7 @@
       "quickNoteAddon": "Kokoro, un module complémentaire du runtime vocal. Rapide, moins de 1 Go, vitesse uniquement. {count} voix en {languages} langues.",
       "cloneVoice": "Cloner une voix",
       "cloneVoiceDetail": "À partir d'un enregistrement de 10 à 20 s. Vous confirmez d'abord l'autorisation.",
-      "cloneVoiceOpen": "Ouvrir Cloner une voix"
+      "cloneVoiceOpen": null
     },
     "chatCalls": {
       "cost": "premier son {warm} s ({cold} s à froid), {memory} Go",
@@ -1480,6 +1482,7 @@
   },
   "advice": {
     "betterTight": "Mieux, mais juste ici : {model}.",
+    "betterOptions": null,
     "wordsOnly": "Mots seulement : ne peut pas utiliser vos images",
     "takesLook": "Prend des images : garde l’aspect d’un personnage (jusqu’à {max})",
     "takesRedraw": "Prend une image et la redessine : ne transporte pas un personnage dans une nouvelle scène",
@@ -3482,6 +3485,7 @@
   },
   "imageUpscale": {
     "action": "Agrandir…",
+    "upscaleThis": null,
     "actionFile": "Agrandir une image…",
     "title": "Agrandir une image",
     "intro": "Crée une copie plus grande et plus nette et l’enregistre dans la Galerie. L’original reste tel quel.",

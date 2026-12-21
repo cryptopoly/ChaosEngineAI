@@ -8,6 +8,7 @@ import type { ImageUpscale } from "../../../hooks/useImageUpscale";
 import type { ImageOutputArtifact, ImageUpscaleStatus } from "../../../types";
 import { canUpscale, tooLargeFor, upscaledSize, upscaleSourceOf } from "../../image/upscaleLogic";
 import { ImageUpscaleDialog } from "../ImageUpscaleDialog";
+import { ImageStudioResults } from "../ImageStudioResults";
 
 const noop = () => undefined;
 
@@ -104,5 +105,19 @@ describe("an upscaled picture in the Gallery", () => {
     expect(markup).toContain("Upscaled 2x from 512 x 384");
     expect(markup).not.toContain("Vary seed");
     expect(card({})).toContain("Vary seed");
+  });
+});
+
+describe("Image Studio result: Upscale this (MEDIA-16)", () => {
+  const result = (over: Partial<ImageOutputArtifact>) =>
+    renderToStaticMarkup(
+      <ImageStudioResults recentImageOutputs={[{ ...artifact, ...over }]} imageCatalog={[]} imageBusy={false}
+        onUseSameImageSettings={noop} onVaryImageSeed={noop} onOpenExternalUrl={noop} onRevealPath={noop}
+        onDeleteImageArtifact={noop} onUpscaleImage={noop} onOpenImageGallery={noop} onOpenSettings={noop} />,
+    );
+
+  it("is a button beside the result for a saved file, and not offered for a placeholder drawing", () => {
+    expect(result({})).toMatch(/<button[^>]*class="secondary-button"[^>]*>Upscale this<\/button>/);
+    expect(result({ imagePath: null })).not.toContain("Upscale this");
   });
 });

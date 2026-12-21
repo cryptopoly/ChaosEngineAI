@@ -102,15 +102,6 @@ export function ImageStudioModelHeader({
           )}
         </select>
       </label>
-      <ModelAdviceLine
-        pictureInput={selectedImageVariant?.pictureInput}
-        row={selectedImageVariant}
-        jobs={jobs}
-        suggest={recommendedFor(rows, jobs[0])}
-        onGet={onGetModel}
-        forPictures={recommendedFor(rows, "pictures-look")}
-        onSwitch={onSelectedImageModelIdChange}
-      />
       {selectedImageVariant ? (
         <StudioStatusLine
           state={!onDisk ? "notInstalled" : selectedImageLoaded ? "ready" : "loadsOnFirstRun"}
@@ -134,6 +125,17 @@ export function ImageStudioModelHeader({
           }
         />
       ) : null}
+      {/* After the status line: one quiet line, open for the better options (MEDIA-15). */}
+      <ModelAdviceLine
+        pictureInput={selectedImageVariant?.pictureInput}
+        row={selectedImageVariant}
+        jobs={jobs}
+        suggest={recommendedFor(rows, jobs[0])}
+        onGet={onGetModel}
+        forPictures={recommendedFor(rows, "pictures-look")}
+        onSwitch={onSelectedImageModelIdChange}
+        quiet
+      />
       <MfluxEngineBanner
         modelNeedsMflux={Boolean(selectedImageVariant?.runtime?.toLowerCase().includes("mflux"))}
       />

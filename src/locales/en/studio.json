@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "Speed for this voice needs ffmpeg, which is not installed. Install it from Settings.",
       "pitchNeedsFfmpeg": "Pitch needs ffmpeg, which is not installed. Install it from Settings.",
       "recent": "Recent clips",
+      "emptyTakes": "Your clips show here. Type some text and press Generate audio; every clip is also saved to the Library.",
+      "emptyRunning": "Your clip shows here when it is done.",
       "can": {
         "speed": "speed",
         "style": "style",
@@ -1070,7 +1072,7 @@
     "studio": {
       "title": "Voice Studio",
       "openModels": "Open Voice Models",
-      "cloneTask": "Clone a voice",
+      "voicesTask": "Voices",
       "library": "Library"
     },
     "savedToLibrary": "Saved to Library",
@@ -1248,7 +1250,7 @@
       "quickNoteAddon": "Kokoro, an add-on of the voice runtime. Fast, under 1 GB, speed only. {count} voices in {languages} languages.",
       "cloneVoice": "Clone a voice",
       "cloneVoiceDetail": "From a 10 to 20 s recording. You confirm permission first.",
-      "cloneVoiceOpen": "Open Clone a voice"
+      "cloneVoiceOpen": "Open Voices"
     },
     "chatCalls": {
       "cost": "first audio {warm} s ({cold} s cold), {memory} GB",
@@ -1480,6 +1482,7 @@
   },
   "advice": {
     "betterTight": "Better, but tight here: {model}.",
+    "betterOptions": "Better options: {count}",
     "wordsOnly": "Words only: cannot use your pictures",
     "takesLook": "Takes pictures: keeps a character's look (up to {max})",
     "takesRedraw": "Takes one picture and redraws it: does not carry a character into a new scene",
@@ -3482,6 +3485,7 @@
   },
   "imageUpscale": {
     "action": "Upscale…",
+    "upscaleThis": "Upscale this",
     "actionFile": "Upscale an image…",
     "title": "Upscale an image",
     "intro": "Makes a larger, sharper copy and saves it to the Gallery. The original stays as it is.",

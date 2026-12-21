@@ -30,6 +30,9 @@ export interface ModelAdviceLineProps {
   onSwitch?: (id: string) => void;
   /** Name the recommended model also when it is installed, with a button to switch to it (a film's own models). */
   offerInstalled?: boolean;
+  /** One muted "Better options: N" line that opens the advice, instead of the advice in full above the form (Image
+   * Studio, MEDIA-15). The words-only line is never amber here: the model works, it just takes no pictures. */
+  quiet?: boolean;
 }
 
 function GetLabel({ pick }: { pick: ModelAdvicePick }) {
@@ -44,7 +47,7 @@ function GetLabel({ pick }: { pick: ModelAdvicePick }) {
   );
 }
 
-export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jobs, suggest, onGet, forPictures, onSwitch, offerInstalled }: ModelAdviceLineProps) {
+export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jobs, suggest, onGet, forPictures, onSwitch, offerInstalled, quiet = false }: ModelAdviceLineProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   if (!row) return null;
@@ -57,10 +60,12 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
   const pointer = showPictureInput && wordsOnly && forPictures && forPictures.id !== row.id ? forPictures : null;
   const pointerGated = pointer ? adviceGatedText(tf, pointer) : null;
   if (!showPictureInput && !pick && !other) return null;
-  return (
-    <div className="model-advice">
+  const better = pick?.pick === "best" ? pick.better ?? null : null;
+  const options = new Set([pointer?.id, other?.id, better ? `better:${better.name}` : undefined].filter(Boolean)).size;
+  const advice = (
+    <>
       {showPictureInput ? (
-        <p className={`model-advice__pictures${wordsOnly ? " model-advice__pictures--none" : ""}`}>{pictureInputText(tf, pictureInput)}</p>
+        <p className={`model-advice__pictures${wordsOnly && !quiet ? " model-advice__pictures--none" : ""}`}>{pictureInputText(tf, pictureInput)}</p>
       ) : null}
       {pointer ? (
         <p className="model-advice__pick">
@@ -121,8 +126,17 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
           ) : null}
         </p>
       ) : null}
-    </div>
+    </>
   );
+  if (quiet && options > 0) {
+    return (
+      <details className="model-advice model-advice--quiet">
+        <summary className="model-advice__summary">{t("advice.betterOptions", { count: options, defaultValue: "Better options: {count}" })}</summary>
+        {advice}
+      </details>
+    );
+  }
+  return <div className="model-advice">{advice}</div>;
 }
 
 export interface WordsOnlyNoticeProps {

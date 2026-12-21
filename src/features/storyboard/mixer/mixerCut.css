@@ -24,3 +24,21 @@
   font-size: 0.8rem;
   white-space: nowrap;
 }
+
+/* D0290 (STUDIO-13): with no clip selected the monitor has the inspector's column too and grows into it; the
+   inspector comes back beside it when a clip or shot is selected. */
+.mixer__top--wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mixer__top--wide .mixer__stage {
+  height: clamp(300px, 50vh, 540px);
+}
+.mixer__hint {
+  margin: 0;
+  font-size: 0.86rem;
+}
+@media (max-width: 820px) {
+  .mixer__top--wide .mixer__stage {
+    height: 220px;
+  }
+}

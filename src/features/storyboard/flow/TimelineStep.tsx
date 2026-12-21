@@ -7,7 +7,7 @@ import type { FlowStepProps } from "./stepProps";
 import { TimelineCards } from "./timeline/TimelineCards";
 import { endTitleSpan } from "./timeline/timelineLogic";
 
-export function TimelineStep({ story, project, timeline, deps, render, guide, onOpenShot, onTab }: FlowStepProps) {
+export function TimelineStep({ story, project, timeline, deps, render, onOpenShot, onTab }: FlowStepProps) {
   const { t } = useTranslation("studio");
   return (
     <MixerTab
@@ -17,7 +17,6 @@ export function TimelineStep({ story, project, timeline, deps, render, guide, on
       dataDirectory={deps.dataDirectory}
       onOpenShot={(shotId) => (shotId ? onOpenShot(shotId) : onTab("clips"))}
       render={render}
-      quality={guide?.quality}
       flow={{
         laneLabels: {
           picture: t("flow.timeline.lane.clips", { defaultValue: "Clips" }),

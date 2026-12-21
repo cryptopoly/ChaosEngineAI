@@ -364,6 +364,12 @@ describe("MixerTab (a tab of the project shell)", () => {
     expect(html).toContain("Loading the takes to play the film");
     expect(html).not.toContain("Rendered preview"); // the switch shows once a preview exists
     expect(html).toContain("Select a clip on the timeline to edit its sound.");
+    // D0290 (STUDIO-13): one play control (the transport's), Render preview secondary, and with nothing selected the
+    // monitor takes the inspector's column.
+    expect(html).not.toContain("Play film");
+    expect(html).not.toContain("primary-button");
+    expect(html).toContain("mixer__top mixer__top--wide");
+    expect(html).not.toContain("mixer__inspector");
     expect(html).toContain("Open the shot");
     expect(html).toContain("Transitions shorten the film by their length; the ruler shows the real total.");
     expect(html).not.toContain("Export MP4");

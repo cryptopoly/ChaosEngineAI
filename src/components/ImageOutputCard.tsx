@@ -112,12 +112,12 @@ export function ImageOutputCard({
           : [
               {
                 id: "use-settings",
-                label: t("imageOutputCard.useSameSettings", { defaultValue: "Use Same Settings" }),
+                label: t("imageOutputCard.useSameSettings", { defaultValue: "Use same settings" }),
                 onClick: () => onUseSameSettings(artifact),
               },
               {
                 id: "vary-seed",
-                label: t("imageOutputCard.varySeed", { defaultValue: "Vary Seed" }),
+                label: t("imageOutputCard.varySeed", { defaultValue: "Vary seed" }),
                 onClick: () => onVarySeed(artifact),
                 disabled: imageBusy,
               },

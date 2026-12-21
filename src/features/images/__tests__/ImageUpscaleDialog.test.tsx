@@ -102,7 +102,7 @@ describe("an upscaled picture in the Gallery", () => {
   it("says what it was made from and offers no settings to reuse", () => {
     const markup = card({ upscale: { scale: 2, sourceWidth: 512, sourceHeight: 384, sourceName: "fox.png" } });
     expect(markup).toContain("Upscaled 2x from 512 x 384");
-    expect(markup).not.toContain("Vary Seed");
-    expect(card({})).toContain("Vary Seed");
+    expect(markup).not.toContain("Vary seed");
+    expect(card({})).toContain("Vary seed");
   });
 });

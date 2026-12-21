@@ -59,7 +59,7 @@ export function ImageStudioModelHeader({
   const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
   const onDisk = Boolean(selectedImageVariant?.availableLocally) || selectedImageDownloadComplete;
   const statusLabel = imageBusy && selectedImageWillLoadOnGenerate
-    ? t("imageStudio.badges.loadingIntoMemory", { defaultValue: "Loading Into Memory" })
+    ? t("imageStudio.badges.loadingIntoMemory", { defaultValue: "Loading into memory" })
     : !selectedImageVariant?.availableLocally && selectedImageDownloadComplete
       ? t("imageStudio.badges.downloaded", { defaultValue: "Downloaded" })
       : undefined;
@@ -126,8 +126,8 @@ export function ImageStudioModelHeader({
                 <span className="badge muted">{selectedImageVariant.recommendedResolution}</span>
                 <span className="badge muted">{sizeLabel(selectedImageVariant.sizeGb)}</span>
                 {selectedImageVariant.availableLocally ? <span className="badge success">{t("imageStudio.badges.installed", { defaultValue: "Installed" })}</span> : null}
-                {selectedImageLoaded ? <span className="badge success">{t("imageStudio.badges.loadedInMemory", { defaultValue: "Loaded In Memory" })}</span> : null}
-                {selectedImageWillLoadOnGenerate ? <span className="badge subtle">{t("imageStudio.badges.loadsOnFirstGenerate", { defaultValue: "Loads On First Generate" })}</span> : null}
+                {selectedImageLoaded ? <span className="badge success">{t("imageStudio.badges.loadedInMemory", { defaultValue: "Loaded in memory" })}</span> : null}
+                {selectedImageWillLoadOnGenerate ? <span className="badge subtle">{t("imageStudio.badges.loadsOnFirstGenerate", { defaultValue: "Loads on first generate" })}</span> : null}
               </div>
               {runtimeNeedsAttention ? null : runtimeBanner}
             </>

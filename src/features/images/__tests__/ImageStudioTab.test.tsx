@@ -250,8 +250,8 @@ describe("Image Studio layout (D0173)", () => {
     const html = render({ recentImageOutputs: [artifact], imageOutputs: [artifact] });
     expect(html).toContain("A lighthouse · FLUX.1 Schnell · 1024 x 1024 · 4 steps");
     expect(html.match(/class="studio-result__actions">(.*?)<div class="action-menu"/)?.[1].match(/<button/g)).toHaveLength(2);
-    expect(html).toContain("Use Same Settings");
-    expect(html).toContain("Vary Seed");
+    expect(html).toContain("Use same settings");
+    expect(html).toContain("Vary seed");
     expect(html).toContain("Open Gallery");
   });
 });

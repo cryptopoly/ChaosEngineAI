@@ -113,7 +113,7 @@ export function VideoStudioModelBar({
   return (
     <div className="video-studio__model">
       <label className="video-studio__picker">
-        {t("video.modelLabel", { defaultValue: "Video Model" })}
+        {t("video.modelLabel", { defaultValue: "Model" })}
         {m.hasAnyInstalled ? (
           <select className="text-input" value={p.selectedVideoModelId} onChange={(event) => p.onSelectedVideoModelIdChange(event.target.value)}>
             {recommendedFamiliesFirst(m.studioFamilies, jobs).flatMap((family) =>
@@ -211,7 +211,7 @@ export function VideoStudioModelBar({
                       : t("videoStudio.badges.notDownloaded", { defaultValue: "Not downloaded" })}
                   </span>
                 )}
-                {p.selectedVideoLoaded ? <span className="badge accent">{t("videoStudio.badges.inMemory", { defaultValue: "In Memory" })}</span> : null}
+                {p.selectedVideoLoaded ? <span className="badge accent">{t("videoStudio.badges.inMemory", { defaultValue: "In memory" })}</span> : null}
                 {p.videoRuntimeLoadedDifferentModel && p.loadedVideoVariant ? (
                   <span className="badge muted">
                     {t("videoStudio.badges.loadedModel", { defaultValue: "Loaded model: {name}", name: p.loadedVideoVariant.name })}

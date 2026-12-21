@@ -149,7 +149,7 @@ export function VideoStudioResult({ p, hasModels }: { p: VideoStudioTabProps; ha
   const path = shown?.videoPath ?? null;
   const menu: ActionMenuItem[] =
     shown && path && p.onRevealPath
-      ? [{ id: "reveal", label: t("videoGallery.card.revealFile", { defaultValue: "Reveal File" }), onSelect: () => p.onRevealPath?.(path) }]
+      ? [{ id: "reveal", label: t("videoGallery.card.revealFile", { defaultValue: "Reveal file" }), onSelect: () => p.onRevealPath?.(path) }]
       : [];
 
   return (

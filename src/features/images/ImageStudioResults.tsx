@@ -52,7 +52,7 @@ export function ImageStudioResults({
 
   return (
     <StudioResultArea
-      label={t("image.recentOutputsTitle", { defaultValue: "Recent Outputs" })}
+      label={t("image.recentOutputsTitle", { defaultValue: "Recent outputs" })}
       media={shown ? <img src={shown.previewUrl} alt={shown.prompt} /> : null}
       caption={
         shown
@@ -96,12 +96,12 @@ export function ImageStudioResults({
                 : [
                     {
                       id: "use-settings",
-                      label: tCommon("imageOutputCard.useSameSettings", { defaultValue: "Use Same Settings" }),
+                      label: tCommon("imageOutputCard.useSameSettings", { defaultValue: "Use same settings" }),
                       onSelect: () => onUseSameImageSettings(shown),
                     },
                     {
                       id: "vary",
-                      label: tCommon("imageOutputCard.varySeed", { defaultValue: "Vary Seed" }),
+                      label: tCommon("imageOutputCard.varySeed", { defaultValue: "Vary seed" }),
                       onSelect: () => onVaryImageSeed(shown),
                       disabled: imageBusy,
                     },

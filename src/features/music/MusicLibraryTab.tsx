@@ -304,7 +304,7 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
                   },
                   { id: "rename", label: t("musicLibrary.rename", { defaultValue: "Rename" }), onClick: () => setRenaming(item.id) },
                   ...(onRevealPath && revealPath
-                    ? [{ id: "reveal", label: t("musicLibrary.revealFile", { defaultValue: "Reveal File" }), onClick: () => onRevealPath(revealPath) }]
+                    ? [{ id: "reveal", label: t("musicLibrary.revealFile", { defaultValue: "Reveal file" }), onClick: () => onRevealPath(revealPath) }]
                     : []),
                 ]}
                 menu={[

@@ -128,7 +128,7 @@ test("at 1400 x 920 the prompt, Generate and the result are in view without scro
   // the result: newest image large, two buttons and a menu, recent strip, the way to the Gallery
   const result = page.locator(".studio-result");
   await expect(result.locator(".studio-result__media img")).toBeInViewport();
-  await expect(result.locator(".studio-result__actions > button")).toHaveText(["Use Same Settings", "Vary Seed"]);
+  await expect(result.locator(".studio-result__actions > button")).toHaveText(["Use same settings", "Vary seed"]);
   await expect(result.locator(".studio-result__strip button")).toHaveCount(5) // four images and the Gallery tile;
   await result.locator(".studio-result__strip button").nth(2).click();
   await expect(result.locator(".studio-result__caption")).toContainText("take 3");

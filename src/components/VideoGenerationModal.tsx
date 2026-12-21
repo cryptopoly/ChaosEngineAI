@@ -241,7 +241,7 @@ export function VideoGenerationModal({
               </div>
               <div className="image-generation-info">
                 <div className="chip-row">
-                  <span className="badge success">{t("video.modal.savedToGallery", { defaultValue: "Saved To Gallery" })}</span>
+                  <span className="badge success">{t("video.modal.savedToGallery", { defaultValue: "Saved to Gallery" })}</span>
                   {artifact.runtimeLabel ? <span className="badge subtle">{artifact.runtimeLabel}</span> : null}
                   {artifact.hasAudio ? <SoundBadge /> : null}
                 </div>
@@ -277,7 +277,7 @@ export function VideoGenerationModal({
                       type="button"
                       onClick={() => onRevealPath(artifact.videoPath as string)}
                     >
-                      {t("video.modal.revealFile", { defaultValue: "Reveal File" })}
+                      {t("video.modal.revealFile", { defaultValue: "Reveal file" })}
                     </button>
                   ) : null}
                   <button

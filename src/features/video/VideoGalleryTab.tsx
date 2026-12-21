@@ -149,7 +149,7 @@ export function VideoGalleryTab({
                   checked={autoPlayVideos}
                   onChange={(event) => setAutoPlayVideos(event.target.checked)}
                 />
-                <span>{tStudio("videoGallery.actions.autoPlay", { defaultValue: "Auto-Play" })}</span>
+                <span>{tStudio("videoGallery.actions.autoPlay", { defaultValue: "Auto-play" })}</span>
               </label>
             }
           />

@@ -102,7 +102,7 @@ describe("Reveal File", () => {
   it("is on a finished track in the Studio and reveals the copy in the chosen folder", () => {
     const reveal = vi.fn();
     const action = area(reveal).actions.find((entry) => entry.id === "reveal");
-    expect(action?.label).toBe("Reveal File");
+    expect(action?.label).toBe("Reveal file");
     action?.onSelect();
     expect(reveal).toHaveBeenCalledWith("/Users/x/Songs/Night Drive.flac");
     expect(area().actions.some((entry) => entry.id === "reveal")).toBe(false);
@@ -118,7 +118,7 @@ describe("Reveal File", () => {
     seen.cards = [];
     renderToStaticMarkup(<MusicLibraryTab music={music} backendOnline onTabChange={noop} onRevealPath={reveal} />);
     const entry = (seen.cards[0].buttons as Array<{ id: string; label: string; onClick: () => void }>).find((button) => button.id === "reveal");
-    expect(entry?.label).toBe("Reveal File");
+    expect(entry?.label).toBe("Reveal file");
     entry?.onClick();
     expect(reveal).toHaveBeenCalledWith("/lib/1700000000_aaaaaaaa.flac");
     seen.cards = [];

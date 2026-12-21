@@ -282,7 +282,7 @@ export function ImageGalleryTab({
                   </button>
                 ) : (
                   <button className="secondary-button" type="button" onClick={onResetImageGalleryFilters}>
-                    {tStudio("imageGallery.toolbar.clearFilters", { defaultValue: "Clear Filters" })}
+                    {tStudio("imageGallery.toolbar.clearFilters", { defaultValue: "Clear filters" })}
                   </button>
                 )}
               </div>

@@ -2,7 +2,7 @@
   "image": {
     "subtitle": "Choose a model, prompt it, and iterate on saved outputs",
     "savedOutputsLabel": "saved outputs",
-    "recentOutputsTitle": "Recent Outputs",
+    "recentOutputsTitle": "Recent outputs",
     "prompt": "Prompt",
     "negativePrompt": "Negative prompt",
     "width": "Width",
@@ -24,8 +24,8 @@
     "openFolder": "Show in folder",
     "modelLabel": "Model",
     "noModelsOption": "No models installed — download one from Images > Models",
-    "aspectRatio": "Aspect Ratio",
-    "qualityPreset": "Quality Preset",
+    "aspectRatio": "Aspect ratio",
+    "qualityPreset": "Quality preset",
     "previewLabel": "Preview",
     "diffusionCache": "Diffusion cache",
     "modal": {
@@ -37,7 +37,7 @@
       "imageReady": "Image ready",
       "cancelledBody": "You cancelled this generation. No image was saved.",
       "modelStillLoaded": "The model is still loaded — next Generate will start without the cold-start wait.",
-      "savedToGallery": "Saved To Gallery",
+      "savedToGallery": "Saved to Gallery",
       "phaseLoading": "Loading model into memory",
       "phaseEncoding": "Encoding prompt",
       "phaseDiffusing": "Diffusing {count, plural, one {# image} other {# images}}",
@@ -48,8 +48,8 @@
       "stepsCount": "{count, plural, one {# step} other {# steps}}",
       "seedValue": "Seed {seed}",
       "generatedCount": "Generated {count} images in this run. Click a thumbnail to inspect a different result.",
-      "useSameSettings": "Use Same Settings",
-      "varySeed": "Vary Seed",
+      "useSameSettings": "Use same settings",
+      "varySeed": "Vary seed",
       "open": "Open",
       "reveal": "Reveal",
       "delete": "Delete",
@@ -78,7 +78,7 @@
     "generating": "Generating video…",
     "encoding": "Encoding…",
     "saveVideo": "Save video",
-    "modelLabel": "Video Model",
+    "modelLabel": "Model",
     "qualityPreset": "Quality preset",
     "aspectRatio": "Aspect ratio",
     "modal": {
@@ -89,7 +89,7 @@
       "ready": "Video ready",
       "cancelledBody": "You cancelled this generation. No clip was saved.",
       "modelStillLoaded": "The model is still loaded — next Generate will start without the cold-start wait.",
-      "savedToGallery": "Saved To Gallery",
+      "savedToGallery": "Saved to Gallery",
       "loadError": "Could not load video.",
       "phaseLoading": "Loading model into memory",
       "phaseEncoding": "Encoding prompt",
@@ -105,7 +105,7 @@
       "seedValue": "Seed {seed}",
       "renderTime": "{seconds}s render",
       "openGallery": "Open Gallery",
-      "revealFile": "Reveal File",
+      "revealFile": "Reveal file",
       "delete": "Delete",
       "cancelGeneration": "Cancel generation",
       "close": "Close",
@@ -143,8 +143,8 @@
     "summaryNotLoaded": "{selected} is installed locally but not loaded yet. The first generate will take longer while the diffusion pipeline warms up.",
     "summaryNotInstalled": "{selected} is not installed locally. Download it from the Models page to enable local generation.",
     "summaryOnDemand": "Model will load on demand when you generate.",
-    "preloadModel": "Preload Model",
-    "unloadModel": "Unload Model",
+    "preloadModel": "Preload model",
+    "unloadModel": "Unload model",
     "unloadNamed": "Unload {name}",
     "gpuRuntimeInstalledIntro": "GPU runtime installed to",
     "extrasFallback": "extras",
@@ -168,9 +168,9 @@
     },
     "badges": {
       "installed": "Installed",
-      "loadedInMemory": "Loaded In Memory",
-      "loadsOnFirstGenerate": "Loads On First Generate",
-      "loadingIntoMemory": "Loading Into Memory",
+      "loadedInMemory": "Loaded in memory",
+      "loadsOnFirstGenerate": "Loads on first generate",
+      "loadingIntoMemory": "Loading into memory",
       "downloaded": "Downloaded"
     },
     "noModelsCallout": {
@@ -189,9 +189,9 @@
       "cancel": "Cancel",
       "resume": "Resume",
       "delete": "Delete",
-      "retry": "Retry Download",
+      "retry": "Retry download",
       "complete": "Download complete",
-      "downloadModel": "Download Model"
+      "downloadModel": "Download model"
     },
     "prompt": {
       "label": "Prompt",
@@ -265,7 +265,7 @@
         "hint": "Best default"
       },
       "quality": {
-        "label": "High Quality",
+        "label": "High quality",
         "hint": "Slower final pass"
       }
     },
@@ -391,7 +391,7 @@
       "installed": "Installed",
       "incomplete": "Incomplete",
       "notDownloaded": "Not downloaded",
-      "inMemory": "In Memory",
+      "inMemory": "In memory",
       "loadedModel": "Loaded model: {name}"
     },
     "prompt": {
@@ -632,7 +632,7 @@
       "frameLandscape": "Landscape",
       "sortNewest": "Newest first",
       "sortOldest": "Oldest first",
-      "clearFilters": "Clear Filters"
+      "clearFilters": "Clear filters"
     },
     "empty": {
       "firstGeneration": "No images yet. Images you generate in Image Studio are saved here.",
@@ -646,7 +646,7 @@
       "empty": "Saved video renders"
     },
     "actions": {
-      "autoPlay": "Auto-Play",
+      "autoPlay": "Auto-play",
       "openStudio": "Open Studio",
       "installedModels": "Installed"
     },
@@ -669,7 +669,7 @@
         "render": "{seconds}s render"
       },
       "expand": "Expand",
-      "revealFile": "Reveal File",
+      "revealFile": "Reveal file",
       "delete": "Delete",
       "soundOn": "Turn sound on",
       "soundOff": "Mute",
@@ -1650,7 +1650,7 @@
       "latestTrack": "Latest track",
       "latestSound": "Latest sound",
       "emptyRunning": "Your track shows here when it is done.",
-      "revealFile": "Reveal File",
+      "revealFile": "Reveal file",
       "copyFailed": "The copy in your folder could not be saved: {reason}"
     },
     "options": {
@@ -2827,7 +2827,7 @@
       "oldest": "Oldest first"
     },
     "subtitle": "{tracks, plural, one {# track} other {# tracks}} · {sounds, plural, one {# sound} other {# sounds}} · {size} on disk",
-    "revealFile": "Reveal File"
+    "revealFile": "Reveal file"
   },
   "musicModels": {
     "action": {

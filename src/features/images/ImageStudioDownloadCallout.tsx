@@ -105,7 +105,7 @@ export function ImageStudioDownloadCallout({
                 ) : selectedImageDownloadFailed ? (
                   <>
                     <button className="secondary-button" type="button" onClick={() => onImageDownload(imageDownloadRepo(selectedImageVariant))}>
-                      {t("imageStudio.download.retry", { defaultValue: "Retry Download" })}
+                      {t("imageStudio.download.retry", { defaultValue: "Retry download" })}
                     </button>
                     <button className="secondary-button danger-button" type="button" onClick={() => onDeleteImageDownload(imageDownloadRepo(selectedImageVariant))}>
                       {t("imageStudio.download.delete", { defaultValue: "Delete" })}
@@ -116,7 +116,7 @@ export function ImageStudioDownloadCallout({
                 ) : (
                   <>
                     <button className="secondary-button" type="button" onClick={() => onImageDownload(imageDownloadRepo(selectedImageVariant))}>
-                      {t("imageStudio.download.downloadModel", { defaultValue: "Download Model" })}
+                      {t("imageStudio.download.downloadModel", { defaultValue: "Download model" })}
                     </button>
                     {selectedImageVariant.hasLocalData ? (
                       <button className="secondary-button danger-button" type="button" onClick={() => onDeleteImageDownload(imageDownloadRepo(selectedImageVariant))}>

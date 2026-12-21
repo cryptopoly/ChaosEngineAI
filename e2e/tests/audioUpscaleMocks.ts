@@ -68,6 +68,8 @@ export async function mockMusic(page: Page, world: MusicWorld = {}): Promise<{ r
     const body = await response.json();
     Object.assign(body.runtime, { installed: musicReady, unavailableReason: null, unavailableCode: null, lane: host === "mac" ? "mlx" : "cuda" });
     body.runtime.sound = { ...body.runtime.sound, installed: soundsReady, unavailableReason: null, lane: host === "mac" ? "mps" : "cuda" };
+    // ACE Music V1 Flash (the recommended song model) runs from its own pack: past its gate as well.
+    body.runtime.acemusic = { ...(body.runtime.acemusic ?? body.runtime.sound), installed: musicReady, unavailableReason: null, unavailableCode: null, loadedModel: null };
     await route.fulfill({ response, json: body });
   });
   await page.route("**/api/music/estimate", (route: Route) =>

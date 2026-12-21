@@ -142,6 +142,25 @@ describe("the Check card", () => {
     expect(html).toContain("Worth fixing:");
   });
 
+  it("keeps what stops the export or is worth fixing in view, and counts the rest on a closed Details group", () => {
+    const g = guide({ drafts: ["a", "b"], stages: [stage("style", "todo"), stage("timeline", "music-in")] });
+    const lines = checkList(g.readiness, flowLines(project, timeline, g), [{ id: "loudness", lufs: -16 }]);
+    const html = renderToStaticMarkup(<ExportCheck project={project} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    const [shown, details] = html.split("<details");
+    expect(shown.match(/data-level="[a-z]+"/g)).toEqual(['data-level="warn"', 'data-level="warn"', 'data-level="warn"']);
+    expect(details).toMatch(/^[^>]*id="disclosure-export-check-details"/);
+    expect(details.split(">")[0]).not.toContain("open");
+    expect(details).toContain("4 checks are fine · 3 notes");
+    expect(details).not.toMatch(/data-level="(warn|stop)"/);
+    expect(details.match(/data-level="(ok|info)"/g)).toHaveLength(7);
+  });
+
+  it("has no Details group when every line needs a look", () => {
+    const g = guide({ readiness: { ready: false, stops: [item("no-shots", "plan-shots")] } });
+    const html = renderToStaticMarkup(<ExportCheck project={project} lines={checkList(g.readiness, [], [])} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).not.toContain("<details");
+  });
+
   it("says to fix the stops first when one is there", () => {
     const g = guide({ readiness: { ready: false, stops: [item("no-shots", "plan-shots")] } });
     const html = renderToStaticMarkup(

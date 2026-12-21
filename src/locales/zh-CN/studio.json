@@ -4138,7 +4138,10 @@
       "goTo": "前往{step}",
       "check": {
         "title": "检查",
-        "stops": "请先修正会阻止导出的项。"
+        "stops": "请先修正会阻止导出的项。",
+        "details": null,
+        "fine": null,
+        "notes": null
       },
       "makeFull": "按完整尺寸重做 {n} 个",
       "worthALook": "{n, plural, other {导出前有 # 处值得看一看。}}",

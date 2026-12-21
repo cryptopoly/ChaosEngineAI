@@ -4138,7 +4138,10 @@
       "goTo": "Go to {step}",
       "check": {
         "title": "Check",
-        "stops": "Fix the lines marked Stops the export first."
+        "stops": "Fix the lines marked Stops the export first.",
+        "details": "Details",
+        "fine": "{n, plural, one {# check is fine} other {# checks are fine}}",
+        "notes": "{n, plural, one {# note} other {# notes}}"
       },
       "makeFull": "Make {n} at full size",
       "worthALook": "{n, plural, one {# point is worth a look before you export.} other {# points are worth a look before you export.}}",

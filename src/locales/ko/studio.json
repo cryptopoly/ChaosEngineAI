@@ -4138,7 +4138,10 @@
       "goTo": "{step}(으)로 이동",
       "check": {
         "title": "확인",
-        "stops": "먼저 내보내기를 막는 줄을 고치세요."
+        "stops": "먼저 내보내기를 막는 줄을 고치세요.",
+        "details": null,
+        "fine": null,
+        "notes": null
       },
       "makeFull": "{n}개를 전체 크기로 만들기",
       "worthALook": "{n, plural, other {내보내기 전에 살펴볼 점이 #개 있습니다.}}",

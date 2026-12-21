@@ -46,7 +46,23 @@ test.describe("Export's check", () => {
     await openProject(page, project.name, "Export");
     const list = check(page);
     await expect(list.getByRole("heading", { name: "Check" })).toBeVisible();
+    // The fine lines and the ones for your information sit under Details, closed until asked for; what is worth
+    // fixing shows without it.
+    const details = list.locator("#disclosure-export-check-details");
+    await expect(details).not.toHaveAttribute("open", "");
+    await expect(details.locator("summary")).toContainText(/\d+ checks? (is|are) fine · \d+ notes?/);
+    await expect(list.locator('[data-code="clips-ok"]')).toBeHidden();
+    for (const line of await list.locator('.flow-check[data-level="warn"]').all()) await expect(line).toBeVisible();
+    await expect(details.locator('[data-level="warn"], [data-level="stop"]')).toHaveCount(0);
+    await details.locator("summary").click();
     await expect(list.locator('[data-code="clips-ok"]')).toBeVisible();
+    // Open or closed is remembered for the session: it is still open after another step and back.
+    await page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Timeline\b/ }).click();
+    await page.getByRole("tablist", { name: "Project" }).getByRole("tab", { name: /^Export\b/ }).click();
+    await expect(list.locator('[data-code="clips-ok"]')).toBeVisible();
+    await details.locator("summary").press("Enter");
+    await expect(list.locator('[data-code="clips-ok"]')).toBeHidden();
+    await details.locator("summary").press("Enter");
     await expect(list.locator('[data-code="clips-ok"]')).toHaveAttribute("data-level", "ok");
     await expect(list.locator('[data-code="endTitle"]')).toHaveAttribute("data-level", "info");
     // The lines are in order: stops, worth fixing, fine, for your information.

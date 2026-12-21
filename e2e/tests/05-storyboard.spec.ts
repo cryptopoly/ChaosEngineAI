@@ -567,6 +567,7 @@ test("Export tab: forced AI tag for a cloned voice, estimate strip, Film list an
   // "Ready to export?" became Export's one check list, "Check" (studio flow, WP7).
   const ready = page.getByRole("region", { name: "Check" });
   await expect(ready.getByRole("heading", { name: "Check" })).toBeVisible();
+  await ready.locator("#disclosure-export-check-details summary").click();
   await expect(ready.getByText("A cloned voice is used, so the AI tag is always written.")).toBeVisible();
   await expect(panel.getByRole("button", { name: "Export MP4" })).toBeVisible();
   await expect(panel.getByRole("button", { name: /Export for an editor/ })).toBeVisible();
@@ -605,7 +606,7 @@ test("Export: when the film is written, the stage line stops saying to export it
   await openProject(page, project.name, "Export");
   const line = page.locator(".stage-rail__panel");
   // Before: the line counts the check's own points worth a look (review m9), as many as the check lists.
-  await expect(page.locator(".flow-check").first()).toBeVisible();
+  await expect(page.locator("#disclosure-export-check-details")).toBeVisible();
   const worth = await page.locator(".flow-check--warn").count();
   await expect(line).toContainText(worth === 0 ? "Export the film." : worth === 1 ? "1 point is worth a look before you export."
     : `${worth} points are worth a look before you export.`);

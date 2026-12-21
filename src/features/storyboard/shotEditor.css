@@ -14,3 +14,13 @@
 .shot-editor__vocal .lip-sync-picker__check {
   min-height: 38px;
 }
+
+/* End frame and Vocal for lip sync, folded with a one-line summary (STUDIO-12); the group's own legend is the
+   summary's, so it is kept for screen readers only. */
+.shot-editor__fold { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 10px; }
+.shot-editor__fold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 9px 0; cursor: pointer; }
+.shot-editor__fold > summary .muted-text { font-size: 0.84rem; }
+.shot-editor__fold[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+.shot-editor__fold > .shot-editor__refs, .shot-editor__fold > fieldset { border: 0; padding: 0 0 10px; margin: 0; }
+.shot-editor__fold > fieldset > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.shot-editor__save { align-items: center; margin-bottom: 8px; }

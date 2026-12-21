@@ -231,6 +231,8 @@ test("Storyboard shot editor: attach a vocal for lip sync, see its player, remov
   await page.locator("[data-shot-row]").first().getByRole("button", { name: "More settings" }).click();
   const editor = page.locator(".shot-editor");
   await expect(editor).toBeVisible();
+  // Folded under its summary (STUDIO-12) until the shot has a vocal.
+  await editor.locator("summary", { hasText: "Vocal for lip sync" }).click();
   const vocal = editor.locator("fieldset.shot-editor__vocal");
   await expect(vocal.locator("legend")).toHaveText("Vocal for lip sync");
   await expect(vocal).toContainText("lasts 3 to 8 s");

@@ -322,7 +322,13 @@
       "waiting": "Aguardando...",
       "waitingToStart": "Aguardando para iniciar..."
     },
-    "promptLabel": "Prompt do desafio"
+    "promptLabel": "Prompt do desafio",
+    "runNeeds": {
+      "models": null,
+      "title": null,
+      "prompt": null
+    },
+    "layoutLabel": null
   },
   "samplerPanel": {
     "label": "Samplers",
@@ -403,8 +409,6 @@
     "remove": "Remover",
     "change": "Alterar",
     "select": "Selecionar",
-    "backToChat": "Voltar ao chat",
-    "title": "Comparar modelos",
     "subtitle": "Coloque 2-4 modelos na fila. Cada slot carrega exclusivamente, executa e descarrega antes do próximo iniciar.",
     "addModel": "Adicionar modelo",
     "queued": "{count}/4 na fila",
@@ -421,7 +425,8 @@
     "useForSlot": "Usar para {slot}",
     "useModel": "Usar modelo",
     "pickNote": "Nada é carregado agora. A comparação carrega um modelo por vez e descarrega primeiro seu modelo de chat, então cada modelo só divide a memória com o que continua carregado: modelos de imagem, vídeo e áudio e outros apps.",
-    "promptLabel": "Prompt para comparar"
+    "promptLabel": "Prompt para comparar",
+    "pickModelHint": null
   },
   "voice": {
     "heardNothing": "Nenhuma fala foi detectada. Tente de novo mais perto do microfone.",

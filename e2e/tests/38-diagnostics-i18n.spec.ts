@@ -172,7 +172,7 @@ test("de: the Language panel has its own title and labelled rows; Chat welcome a
   const chatGroup = nav.locator(".nav-group-header").first();
   if ((await chatGroup.getAttribute("aria-expanded")) !== "true") await chatGroup.click();
   await nav.locator(".nav-group.open .nav-child-button").nth(1).click();
-  await expect(page.getByText(chat.compareView.title, { exact: true })).toBeVisible();
+  await expect(page.getByText(chat.compareView.subtitle, { exact: true })).toBeVisible();
   // The two result panels are titled with the slot name too.
   await expect(page.locator(".panel-header h2", { hasText: /^Modell [AB]$/ })).toHaveCount(2);
   await expect(page.locator(".eyebrow", { hasText: /^Modell A$/ })).toBeVisible();

@@ -30,6 +30,8 @@ interface ChallengeSetupPanelProps {
   completedChallenge: boolean;
   completedValidChallenge: boolean;
   canRunChallenge: boolean;
+  /** Every slot has a model; with the title and prompt it says what Run still needs (CHAT-21). */
+  modelsPicked?: boolean;
   onTitleChange: (value: string) => void;
   onPromptChange: (value: string) => void;
   onLayoutModeChange: (mode: HtmlChallengeLayoutMode) => void;
@@ -62,6 +64,7 @@ export function ChallengeSetupPanel({
   completedChallenge,
   completedValidChallenge,
   canRunChallenge,
+  modelsPicked = true,
   onTitleChange,
   onPromptChange,
   onLayoutModeChange,
@@ -79,17 +82,16 @@ export function ChallengeSetupPanel({
   onBrowsePrompts,
 }: ChallengeSetupPanelProps) {
   const { t } = useTranslation("chat");
+  // CHAT-21: a greyed Run says why.
+  const runNeeds = [
+    modelsPicked ? null : t("htmlChallenge.runNeeds.models", { defaultValue: "Pick a model for each slot" }),
+    title.trim() ? null : t("htmlChallenge.runNeeds.title", { defaultValue: "Add a title" }),
+    prompt.trim() ? null : t("htmlChallenge.runNeeds.prompt", { defaultValue: "Write a prompt" }),
+  ].filter(Boolean);
+  const showRunHint = !busy && !completedValidChallenge && !canRunChallenge && runNeeds.length > 0;
   return (
     <section className="panel html-challenge-setup-panel html-challenge-setup-panel--compact">
       <div className="html-challenge-setup-actions">
-        <button
-          className="secondary-button"
-          type="button"
-          disabled={busy}
-          onClick={onBrowsePrompts}
-        >
-          {t("htmlChallenge.actions.browsePrompts", { defaultValue: "Prompt library" })}
-        </button>
         {challenges.length > 0 ? (
           <div className="html-challenge-history-row">
             <button
@@ -115,7 +117,10 @@ export function ChallengeSetupPanel({
           </div>
         ) : null}
         <div className="html-challenge-setup-actions-spacer" />
-        <div className="html-challenge-layout-toggle" aria-label={t("htmlChallenge.layoutToggleAria", { defaultValue: "HTML challenge layout" })}>
+        <span className="html-challenge-layout-label" aria-hidden="true">
+          {t("htmlChallenge.layoutLabel", { defaultValue: "Layout" })}
+        </span>
+        <div className="html-challenge-layout-toggle" role="group" aria-label={t("htmlChallenge.layoutToggleAria", { defaultValue: "HTML challenge layout" })}>
           <button
             className={layoutMode === "row" ? "active" : ""}
             type="button"
@@ -170,6 +175,7 @@ export function ChallengeSetupPanel({
             type="button"
             onClick={onRunChallenge}
             disabled={!canRunChallenge}
+            aria-describedby={showRunHint ? "html-challenge-run-hint" : undefined}
           >
             {manifest
               ? t("htmlChallenge.actions.runNewChallenge", { defaultValue: "Run New Challenge" })
@@ -177,6 +183,11 @@ export function ChallengeSetupPanel({
           </button>
         )}
       </div>
+      {showRunHint ? (
+        <p id="html-challenge-run-hint" className="html-challenge-run-hint muted-text">
+          {runNeeds.join(" · ")}
+        </p>
+      ) : null}
       <div className="html-challenge-controls">
         <input
           className="text-input"
@@ -187,6 +198,17 @@ export function ChallengeSetupPanel({
           aria-label={t("htmlChallenge.titlePlaceholder", { defaultValue: "Challenge title" })}
           disabled={busy}
         />
+        <div className="html-challenge-prompt-head">
+          <span className="eyebrow">{t("htmlChallenge.promptLabel", { defaultValue: "Challenge prompt" })}</span>
+          <button
+            className="secondary-button"
+            type="button"
+            disabled={busy}
+            onClick={onBrowsePrompts}
+          >
+            {t("htmlChallenge.actions.browsePrompts", { defaultValue: "Prompt library" })}
+          </button>
+        </div>
         <textarea
           className="text-input html-challenge-prompt"
           value={prompt}

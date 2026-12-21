@@ -322,7 +322,13 @@
       "waiting": "等待中...",
       "waitingToStart": "等待開始..."
     },
-    "promptLabel": "挑戰提示詞"
+    "promptLabel": "挑戰提示詞",
+    "runNeeds": {
+      "models": null,
+      "title": null,
+      "prompt": null
+    },
+    "layoutLabel": null
   },
   "samplerPanel": {
     "label": "取樣器",
@@ -403,8 +409,6 @@
     "remove": "移除",
     "change": "變更",
     "select": "選擇",
-    "backToChat": "返回對話",
-    "title": "比較模型",
     "subtitle": "排隊 2-4 個模型。每個槽位獨佔載入、執行並在下一個槽位開始前卸載。",
     "addModel": "新增模型",
     "queued": "{count}/4 已排隊",
@@ -421,7 +425,8 @@
     "useForSlot": "用於 {slot}",
     "useModel": "使用模型",
     "pickNote": "現在不會載入任何內容。比較一次只載入一個模型，並會先卸載你的聊天模型，所以每個模型只與仍在載入的內容共用記憶體：圖像、影片和音訊模型以及其他應用程式。",
-    "promptLabel": "要比較的提示詞"
+    "promptLabel": "要比較的提示詞",
+    "pickModelHint": null
   },
   "voice": {
     "heardNothing": "沒有聽到語音。請靠近麥克風再試一次。",

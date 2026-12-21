@@ -322,7 +322,13 @@
       "waiting": "Waiting...",
       "waitingToStart": "Waiting to start..."
     },
-    "promptLabel": "Challenge prompt"
+    "promptLabel": "Challenge prompt",
+    "runNeeds": {
+      "models": "Pick a model for each slot",
+      "title": "Add a title",
+      "prompt": "Write a prompt"
+    },
+    "layoutLabel": "Layout"
   },
   "samplerPanel": {
     "label": "Samplers",
@@ -403,8 +409,6 @@
     "remove": "Remove",
     "change": "Change",
     "select": "Select",
-    "backToChat": "Back to Chat",
-    "title": "Compare Models",
     "subtitle": "Queue 2-4 models. Each slot loads exclusively, runs, and unloads before the next slot starts.",
     "addModel": "Add model",
     "queued": "{count}/4 queued",
@@ -421,7 +425,8 @@
     "useForSlot": "Use for {slot}",
     "useModel": "Use model",
     "pickNote": "Nothing loads now. Compare loads one model at a time and unloads your chat model first, so each model only shares memory with what stays loaded: image, video and audio models and other apps.",
-    "promptLabel": "Prompt to compare"
+    "promptLabel": "Prompt to compare",
+    "pickModelHint": "Pick a model above."
   },
   "voice": {
     "heardNothing": "No speech was heard. Try again closer to the microphone.",

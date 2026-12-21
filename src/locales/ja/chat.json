@@ -322,7 +322,13 @@
       "waiting": "待機中...",
       "waitingToStart": "開始を待っています..."
     },
-    "promptLabel": "チャレンジのプロンプト"
+    "promptLabel": "チャレンジのプロンプト",
+    "runNeeds": {
+      "models": null,
+      "title": null,
+      "prompt": null
+    },
+    "layoutLabel": null
   },
   "samplerPanel": {
     "label": "サンプラー",
@@ -403,8 +409,6 @@
     "remove": "削除",
     "change": "変更",
     "select": "選択",
-    "backToChat": "チャットに戻る",
-    "title": "モデル比較",
     "subtitle": "2-4 個のモデルをキューに入れます。各スロットは排他的に読み込まれ、実行され、次のスロットが始まる前にアンロードされます。",
     "addModel": "モデルを追加",
     "queued": "{count}/4 キュー中",
@@ -421,7 +425,8 @@
     "useForSlot": "{slot} に使用",
     "useModel": "モデルを使用",
     "pickNote": "今は何も読み込みません。比較はモデルを 1 つずつ読み込み、最初にチャットモデルをアンロードするため、各モデルがメモリを共有するのは読み込まれたままのもの（画像・動画・音声モデルと他のアプリ）だけです。",
-    "promptLabel": "比較するプロンプト"
+    "promptLabel": "比較するプロンプト",
+    "pickModelHint": null
   },
   "voice": {
     "heardNothing": "音声が聞き取れませんでした。マイクに近づいてもう一度お試しください。",

@@ -322,7 +322,13 @@
       "waiting": "loStaH...",
       "waitingToStart": "taghmeH loStaH..."
     },
-    "promptLabel": null
+    "promptLabel": null,
+    "runNeeds": {
+      "models": null,
+      "title": null,
+      "prompt": null
+    },
+    "layoutLabel": null
   },
   "samplerPanel": {
     "label": "sampler",
@@ -403,8 +409,6 @@
     "remove": "yIteq",
     "change": "yIchoH",
     "select": "yIwIv",
-    "backToChat": "ja'chuqDaq yIchegh",
-    "title": "yab 'ov",
     "subtitle": "cha' yab pagh loS yab tItetlh. wa' yab chu'lu', Qap, 'ej chu'Ha'lu', ghIq veb tagh.",
     "addModel": "yab yIchel",
     "queued": "{count}/4 loStaH",
@@ -421,7 +425,8 @@
     "useForSlot": null,
     "useModel": null,
     "pickNote": null,
-    "promptLabel": null
+    "promptLabel": null,
+    "pickModelHint": null
   },
   "voice": {
     "heardNothing": "QIch Qoybe'lu'. QoywI' DaSumchoHDI' yInIDqa'.",

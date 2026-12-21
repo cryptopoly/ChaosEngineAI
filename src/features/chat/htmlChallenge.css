@@ -11,3 +11,26 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* CHAT-21: the layout toggle's label, the reason Run is greyed, and Prompt library beside the prompt box. */
+.html-challenge-layout-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.html-challenge-setup-panel .html-challenge-run-hint {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.html-challenge-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.html-challenge-prompt-head .eyebrow {
+  margin: 0;
+}

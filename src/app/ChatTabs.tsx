@@ -153,7 +153,6 @@ export function CompareChatView({ ctx }: { ctx: AppTabContext }) {
     workspace,
     settings,
     libraryChatOptions,
-    setActiveTab,
     handleInstallMtplx,
     installingMtplx,
     mtplxJob,
@@ -169,7 +168,6 @@ export function CompareChatView({ ctx }: { ctx: AppTabContext }) {
   return (
     <CompareView
       modelOptions={libraryChatOptions}
-      onBack={() => setActiveTab("chat")}
       launchSettings={launchSettings}
       availableMemoryGb={workspace.system.availableMemoryGb}
       totalMemoryGb={workspace.system.totalMemoryGb}

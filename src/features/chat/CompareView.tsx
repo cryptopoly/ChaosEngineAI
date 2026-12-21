@@ -81,7 +81,6 @@ interface CompareModelState {
 
 interface CompareViewProps {
   modelOptions: ChatModelOption[];
-  onBack: () => void;
   launchSettings: LaunchPreferences;
   availableMemoryGb: number;
   totalMemoryGb: number;
@@ -395,7 +394,6 @@ function slotColumns(count: number) {
 
 export function CompareView({
   modelOptions,
-  onBack,
   launchSettings,
   availableMemoryGb,
   totalMemoryGb,
@@ -648,7 +646,7 @@ export function CompareView({
     return (
       <div key={slot.id}>
         <span className="eyebrow">{slotLabel}</span>
-        <div className="model-selected-card" style={{ minHeight: 104 }}>
+        <div className={`model-selected-card${option ? "" : " compare-slot--empty"}`} style={{ minHeight: 104 }}>
           <div className="model-selected-info">
             <strong>{option?.label ?? t("compareView.selectModel", { defaultValue: "Select a model" })}</strong>
             <div className="model-selected-meta">
@@ -780,6 +778,10 @@ export function CompareView({
             <p className="muted-text" style={{ fontSize: 13 }}>{modelState.loadingMessage ?? "Loading model..."}</p>
           ) : busy ? (
             <p className="muted-text" style={{ fontSize: 13 }}>{waitingLabel}</p>
+          ) : !option ? (
+            <p className="muted-text compare-result__hint">
+              {t("compareView.pickModelHint", { defaultValue: "Pick a model above." })}
+            </p>
           ) : null}
         </div>
       </Panel>
@@ -787,15 +789,10 @@ export function CompareView({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", gap: 12, overflowY: "auto" }}>
+    <div className="compare-view" style={{ display: "flex", flexDirection: "column", height: "100%", gap: 12, overflowY: "auto" }}>
+      {/* CHAT-19: the page title already says Compare and the sidebar goes back to Chat, so only the how-it-runs line stays. */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 4px", flexWrap: "wrap" }}>
-        <button className="secondary-button" type="button" onClick={onBack} style={{ fontSize: 12 }}>
-          {t("compareView.backToChat", { defaultValue: "Back to Chat" })}
-        </button>
-        <h3 style={{ margin: 0, fontSize: 16, color: "var(--ink-soft)" }}>
-          {t("compareView.title", { defaultValue: "Compare Models" })}
-        </h3>
-        <small style={{ color: "var(--ink-dim)", fontSize: 11 }}>
+        <small style={{ color: "var(--ink-dim)", fontSize: 12 }}>
           {t("compareView.subtitle", {
             defaultValue:
               "Queue 2-4 models. Each slot loads exclusively, runs, and unloads before the next slot starts.",

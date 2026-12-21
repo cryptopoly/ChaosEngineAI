@@ -362,7 +362,8 @@
       "backendOffline": "O backend está offline.",
       "busy": "Ocupado…",
       "dangerLevel": "É provável que esta configuração derrube o backend. Depois de revisar o aviso, marque \"Executar mesmo assim\" na estimativa da execução, ou reduza a resolução, os quadros ou o modelo.",
-      "lipSyncLength": "A sincronização labial precisa de um clipe de {min} a {max} s. Altere a duração do clipe."
+      "lipSyncLength": "A sincronização labial precisa de um clipe de {min} a {max} s. Altere a duração do clipe.",
+      "noneInstalled": null
     },
     "generateTitle": "Iniciar a geração deste clipe.",
     "memory": {

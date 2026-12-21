@@ -17,6 +17,15 @@ import { VideoStudioRuntimeBanner } from "./VideoStudioRuntimeBanner";
 import type { VideoStudioTabProps } from "./videoStudioProps";
 import { videoEngineProblem } from "./videoStudioStatus";
 
+/**
+ * " — {family}" after a variant's name, left out when the name already starts with the family's name
+ * ("LTX-2.3 · distilled 4-bit (diffusers)" in "LTX-2.3 (diffusers)"), so the option does not say it twice.
+ */
+export function familySuffix(variantName: string, familyName: string): string {
+  const base = familyName.replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
+  return base && variantName.trim().toLowerCase().startsWith(base) ? "" : ` — ${familyName}`;
+}
+
 interface SectionProps {
   p: VideoStudioTabProps;
   m: VideoStudioModel;
@@ -126,7 +135,8 @@ export function VideoStudioModelBar({
                     : ` (${t("videoStudio.modelOption.incomplete", { defaultValue: "incomplete" })})`;
                 return (
                   <option key={option.id} value={option.id}>
-                    {adviceOptionLabel(tf, option.name, option, jobs)} — {family.name}
+                    {adviceOptionLabel(tf, option.name, option, jobs)}
+                    {familySuffix(option.name, family.name)}
                     {suffix}
                   </option>
                 );

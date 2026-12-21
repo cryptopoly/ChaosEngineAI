@@ -362,7 +362,8 @@
       "backendOffline": "後端已離線。",
       "busy": "忙碌中…",
       "dangerLevel": "此設定很可能導致後端當機。請查看警告後在執行估算中勾選「仍然執行」，或降低解析度/幀數/模型。",
-      "lipSyncLength": "對嘴需要 {min} 至 {max} 秒的片段。請調整片段長度。"
+      "lipSyncLength": "對嘴需要 {min} 至 {max} 秒的片段。請調整片段長度。",
+      "noneInstalled": null
     },
     "generateTitle": "開始生成此片段。",
     "memory": {

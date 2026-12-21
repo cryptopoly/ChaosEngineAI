@@ -362,7 +362,8 @@
       "backendOffline": "El backend está desconectado.",
       "busy": "Ocupado…",
       "dangerLevel": "Es probable que esta configuración bloquee el backend. Tras revisar la advertencia, marca «Ejecutar de todos modos» en la estimación de la ejecución, o reduce la resolución, los fotogramas o el modelo.",
-      "lipSyncLength": "La sincronización labial necesita un clip de {min} a {max} s. Cambia la duración del clip."
+      "lipSyncLength": "La sincronización labial necesita un clip de {min} a {max} s. Cambia la duración del clip.",
+      "noneInstalled": null
     },
     "generateTitle": "Empezar a generar este clip.",
     "memory": {

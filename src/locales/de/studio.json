@@ -362,7 +362,8 @@
       "backendOffline": "Backend ist offline.",
       "busy": "Beschäftigt…",
       "dangerLevel": "Diese Konfiguration führt wahrscheinlich zum Absturz des Backends. Prüfe die Warnung und setze dann in der Ausführungsschätzung das Häkchen bei „Trotzdem ausführen“, oder verringere Auflösung, Bildanzahl oder Modell.",
-      "lipSyncLength": "Lippensynchronisation braucht einen Clip von {min} bis {max} s. Ändere die Clip-Länge."
+      "lipSyncLength": "Lippensynchronisation braucht einen Clip von {min} bis {max} s. Ändere die Clip-Länge.",
+      "noneInstalled": null
     },
     "generateTitle": "Diesen Clip generieren.",
     "memory": {

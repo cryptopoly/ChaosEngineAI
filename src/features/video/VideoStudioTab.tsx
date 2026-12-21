@@ -63,6 +63,9 @@ export function VideoStudioTab(props: VideoStudioTabProps) {
   }, [hasVocal]);
   // The LTX-2.3 MLX engine's install banner knows whether that engine is missing; the status line says it too.
   const [ltx2Missing, setLtx2Missing] = useState(false);
+  // Nothing installed (the catalogue answered and lists none here): the empty-state card is the form, so sizes,
+  // lengths and options that cannot run do not sit live under it.
+  const formShown = model.hasAnyInstalled || Boolean(props.catalogLoading) || props.videoCatalog.length === 0;
 
   // The less-used model actions live in one menu beside Models and Gallery, in the page header.
   const headerMenuItems = videoMenuItems(
@@ -102,10 +105,13 @@ export function VideoStudioTab(props: VideoStudioTabProps) {
           inputs={
             <>
               <VideoStudioAttention p={props} m={model} onLtx2MissingChange={setLtx2Missing} />
-              <VideoStudioBasics p={props} m={model} run={run} sizes={sizes} lengths={lengths} onCustomLength={() => setOptionsOpen(true)} />
+              {formShown ? (
+                <VideoStudioBasics p={props} m={model} run={run} sizes={sizes} lengths={lengths} onCustomLength={() => setOptionsOpen(true)} />
+              ) : null}
             </>
           }
           options={
+            formShown ? (
             <Disclosure
               id="options"
               title={t("videoStudio.groups.more", { defaultValue: "More options" })}
@@ -117,8 +123,10 @@ export function VideoStudioTab(props: VideoStudioTabProps) {
             >
               <VideoStudioMoreOptions p={props} m={model} />
             </Disclosure>
+            ) : undefined
           }
           expert={
+            formShown ? (
             <Disclosure
               id="expert"
               title={t("disclosure.expert", { defaultValue: "Expert" })}
@@ -128,8 +136,9 @@ export function VideoStudioTab(props: VideoStudioTabProps) {
             >
               <VideoStudioExpert p={props} m={model} />
             </Disclosure>
+            ) : undefined
           }
-          estimate={<VideoStudioEstimate p={props} m={model} run={run} />}
+          estimate={formShown ? <VideoStudioEstimate p={props} m={model} run={run} /> : undefined}
           results={<VideoStudioResult p={props} hasModels={model.hasAnyInstalled} />}
         />
       </div>

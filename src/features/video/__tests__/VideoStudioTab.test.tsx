@@ -486,3 +486,31 @@ describe("Video Studio pictures and the chosen model", () => {
     expect(render({ videoEndImage: null }, { acceptsImageInput: true, acceptsEndImage: false })).not.toContain("end picture is left out");
   });
 });
+
+describe("Video Studio with no video model installed (MEDIA-25)", () => {
+  const nothingInstalled = (): Partial<VideoStudioTabProps> => {
+    const row = makeVideoVariant({ availableLocally: false, hasLocalData: false });
+    return { videoCatalog: [makeVideoFamily({}, [row])], selectedVideoVariant: row, selectedVideoModelId: row.id };
+  };
+
+  it("shows the empty-state card and no live form under it", () => {
+    const html = render(nothingInstalled());
+    expect(html).toContain("No video models installed yet");
+    expect(html).not.toContain("Generate video");
+    expect(html).not.toContain("More options");
+    expect(html).not.toContain("LTX-Video");
+  });
+
+  it("keeps the form while the catalogue is still loading", () => {
+    expect(render({ ...nothingInstalled(), catalogLoading: true })).toContain("Generate video");
+  });
+});
+
+describe("Video Studio model options", () => {
+  it("label the picker Model and do not repeat the family after a name that starts with it", async () => {
+    const { familySuffix } = await import("../VideoStudioModelBar");
+    expect(familySuffix("LTX-2.3 · distilled 4-bit (diffusers)", "LTX-2.3 (diffusers)")).toBe("");
+    expect(familySuffix("Turbo 4-bit", "Wan 2.2")).toBe(" — Wan 2.2");
+    expect(render()).toMatch(/<label class="video-studio__picker">Model<select/);
+  });
+});

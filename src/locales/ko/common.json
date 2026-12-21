@@ -927,9 +927,11 @@
     "gpuRuntimeInstalledIntro": "GPU 런타임이 설치되었습니다:",
     "gpuRuntimeInstalledOutro": "실행 중인 백엔드의 이전 임포트 캐시가 여전히 남아 있습니다 — 백엔드 재시작을 클릭하여 새 런타임을 활성화하면 비디오 생성에서 이를 사용합니다.",
     "extrasFallback": "엑스트라",
-    "gpuRuntimeInstallPrompt": "비디오 생성에는 GPU 런타임 번들(torch + diffusers + tokenizers, ~2.5 GB)이 필요합니다. 한 번만 설치하세요 — 영구 사용자 로컬 디렉터리에 작성되므로 이후 앱 업데이트 시 재다운로드되지 않습니다.",
     "installingGpuRuntime": "GPU 런타임 설치 중...",
-    "installGpuRuntime": "GPU 런타임 설치"
+    "installGpuRuntime": "GPU 런타임 설치",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "variantPickerButton": {
     "compareButtonTitle": "다른 웜 모델과 비교",

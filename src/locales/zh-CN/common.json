@@ -927,9 +927,11 @@
     "gpuRuntimeInstalledIntro": "GPU 运行时已安装至",
     "gpuRuntimeInstalledOutro": "正在运行的后端仍保留旧的导入缓存 — 点击重启后端以激活新运行时，然后视频生成将使用它。",
     "extrasFallback": "附加项",
-    "gpuRuntimeInstallPrompt": "视频生成需要 GPU 运行时包（torch + diffusers + tokenizers，约 2.5 GB）。一次安装即可 — 它写入到持久的用户本地目录，后续应用更新不会重新下载。",
     "installingGpuRuntime": "正在安装 GPU 运行时...",
-    "installGpuRuntime": "安装 GPU 运行时"
+    "installGpuRuntime": "安装 GPU 运行时",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "variantPickerButton": {
     "compareButtonTitle": "与另一个热模型对比",

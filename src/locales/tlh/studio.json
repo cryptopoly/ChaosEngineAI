@@ -64,7 +64,8 @@
       "retry": "yIjomqa'",
       "update": "mflux jonta' yIchu'moH",
       "install": "mflux jonta' yIjom"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "QIn",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "qoD pat QaptaHbogh ngoq ngo' lo'taH. qoD pat yItaghqa' yI'uy vaj jonta' chu' chu'lu', ghIq GPU lo' mIllogh chenmoHghach.",
     "restartBackendToActivate": "chu' DaneHchugh qoD pat yItaghqa'",
-    "gpuRuntimeInstallPrompt": "GPU mIllogh jonta' yIjom (torch + diffusers + accelerate + transformers, ~2.5 GB) vaj naDev chenmoHlaH. lo'wI' nav ghom ratlhbogh ghItlh, vaj Qaw'be' app chu'moHghach.",
     "installing": "jomlI'...",
-    "installGpuRuntime": "GPU jonta' yIjom"
+    "installGpuRuntime": "GPU jonta' yIjom",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {
@@ -359,7 +362,8 @@
       "backendOffline": "qoD pat Qapbe'.",
       "busy": "vumtaH…",
       "dangerLevel": "qoD pat lujmoH wIvvam ghaytan. ghuH DalaDpu'DI' noHDaq \"yIchu' 'ach\" yIwIv, pagh tInghach, mIllogh mI', pagh yab yImachmoH.",
-      "lipSyncLength": null
+      "lipSyncLength": null,
+      "noneInstalled": null
     },
     "generateTitle": "mIllogh vIHvam yIchenmoH.",
     "memory": {
@@ -610,8 +614,7 @@
       "empty": "pollu'ta'bogh mIllogh, chevwI', lo'qa'meH leQ je"
     },
     "actions": {
-      "studio": "vumpa'",
-      "installedModels": "jomlu'ta'"
+      "openStudio": null
     },
     "toolbar": {
       "searchPlaceholder": "QIn, yab, jonta' ghItlh",
@@ -644,8 +647,7 @@
     },
     "actions": {
       "autoPlay": "SIbI' yIcha'",
-      "openStudio": "vumpa' yIpoSmoH",
-      "installedModels": "jomlu'ta'"
+      "openStudio": "vumpa' yIpoSmoH"
     },
     "empty": {
       "body": "wej mIllogh vIH tu'lu'. vumpa'Daq yab yIchu' 'ej mIllogh vIH yIchenmoH; naDev nargh rInbogh mIllogh vIH.",
@@ -1068,7 +1070,8 @@
     "studio": {
       "title": "ghogh vumpa'",
       "openModels": "ghogh yab yIpoSmoH",
-      "cloneTask": null
+      "cloneTask": null,
+      "library": null
     },
     "savedToLibrary": "ghomDaq pollu'ta'",
     "saveToLibrary": "ghomDaq yIpol",
@@ -1811,10 +1814,10 @@
       "titleLabel": null,
       "titlePlaceholder": null,
       "folderLabel": null,
-      "libraryDefault": null,
-      "choose": null,
       "useDefault": null,
-      "note": null
+      "note": null,
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {
@@ -2808,7 +2811,6 @@
       "music": "QoQ ({n})",
       "sounds": "wab ({n})"
     },
-    "loadAudio": "wab yIqem",
     "loading": "ghomlIj qemlI'…",
     "makeAnother": "Dochvam rurbogh latlh yIchenmoH",
     "more": "latlh",
@@ -3316,7 +3318,12 @@
     "folder": {
       "label": null,
       "change": null,
-      "reset": null
+      "reset": null,
+      "group": null,
+      "defaultSummary": null
+    },
+    "header": {
+      "gallery": null
     }
   },
   "guide": {
@@ -3483,7 +3490,9 @@
     "failed": null,
     "cancelledBody": null,
     "cancel": null,
-    "madeFrom": null
+    "madeFrom": null,
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": null,

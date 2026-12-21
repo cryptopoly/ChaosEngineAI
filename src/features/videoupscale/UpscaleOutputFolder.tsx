@@ -1,7 +1,9 @@
-/** Where upscaled films are saved, with a folder picker (desktop app only). */
+/** Where upscaled videos are saved, with a folder picker (desktop app only), in a closed Output group. */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchVideoUpscaleFolder, setVideoUpscaleFolder, type VideoUpscaleFolder } from "../../api/videoUpscale";
+import { Disclosure } from "../../components/Disclosure";
+import { middleTruncate } from "../../utils/middleTruncate";
 
 export function UpscaleOutputFolder() {
   const { t } = useTranslation("studio");
@@ -28,9 +30,15 @@ export function UpscaleOutputFolder() {
   };
 
   if (!folder) return null;
+  const shortPath = middleTruncate(folder.folder);
   return (
+    <Disclosure
+      id="upscale-output"
+      title={t("videoUpscale.folder.group", { defaultValue: "Output" })}
+      summary={folder.custom ? shortPath : t("videoUpscale.folder.defaultSummary", { defaultValue: "Video folder" })}
+    >
     <div className="video-upscale-folder">
-      <span className="muted-text">{t("videoUpscale.folder.label", { defaultValue: "Save to {path}", path: folder.folder })}</span>
+      <span className="muted-text" title={folder.folder}>{t("videoUpscale.folder.label", { defaultValue: "Save to {path}", path: shortPath })}</span>
       <div className="button-row">
         <button type="button" className="secondary-button" onClick={() => void change()}>
           {t("videoUpscale.folder.change", { defaultValue: "Change folder…" })}
@@ -43,5 +51,6 @@ export function UpscaleOutputFolder() {
       </div>
       {error ? <p className="error-text">{error}</p> : null}
     </div>
+    </Disclosure>
   );
 }

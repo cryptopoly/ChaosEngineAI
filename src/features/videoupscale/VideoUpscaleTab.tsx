@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { RunEstimateStrip, memoryRisk } from "../../components/RunEstimateStrip";
 import { StudioShell } from "../../components/StudioShell";
 import {
@@ -52,6 +53,8 @@ import "./videoUpscale.css";
 export interface VideoUpscaleTabProps {
   onRevealPath: (path: string) => void;
   onOpenPath: (path: string) => void;
+  /** Opens the Video Gallery, where "Upscale this" on a clip hands it to this tab. */
+  onOpenGallery?: () => void;
 }
 
 /** A playable URL of a Video Gallery clip (its file route needs the API token, so it comes as a blob URL). */
@@ -80,7 +83,7 @@ function useClipUrl(artifactId: string | null): string | null {
   return url;
 }
 
-export function VideoUpscaleTab({ onRevealPath, onOpenPath }: VideoUpscaleTabProps) {
+export function VideoUpscaleTab({ onRevealPath, onOpenPath, onOpenGallery }: VideoUpscaleTabProps) {
   const { t } = useTranslation("studio");
   const installs = useUpscaleInstalls();
   const { addon, models, modelId, qualityModels, qualityStatus, deinterlaceAvailable } = installs;
@@ -308,8 +311,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath }: VideoUpscaleTabPro
         onInstallQuality={installs.installQuality}
         onCancelQualityInstall={installs.cancelQualityInstall}
       />
-      <UpscaleOutputFolder />
-      <UpscaleSizeRow sizeChoice={sizeChoice} onSize={setSizeChoice} sourceSize={sourceSize} quality={sizeQuality} />
+      <UpscaleSizeRow sizeChoice={sizeChoice} onSize={setSizeChoice} sourceSize={sourceSize} quality={sizeQuality} hasSource={Boolean(source)} />
       <div className="control-stack">
         <label className="check-row">
           <input
@@ -336,6 +338,7 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath }: VideoUpscaleTabPro
           </p>
         ) : null}
       </div>
+      <UpscaleOutputFolder />
     </div>
   ) : null;
 
@@ -366,6 +369,13 @@ export function VideoUpscaleTab({ onRevealPath, onOpenPath }: VideoUpscaleTabPro
 
   return (
     <div className="content-grid image-page-grid video-upscale-page">
+      {onOpenGallery ? (
+        <PageHeaderActions>
+          <button type="button" className="secondary-button" onClick={onOpenGallery}>
+            {t("videoUpscale.header.gallery", { defaultValue: "Gallery" })}
+          </button>
+        </PageHeaderActions>
+      ) : null}
       <div className="span-2 video-upscale">
         <StudioShell
           studioId="video-upscale"

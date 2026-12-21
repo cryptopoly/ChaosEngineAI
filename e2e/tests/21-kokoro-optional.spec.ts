@@ -42,8 +42,8 @@ async function openRuntime(page: Page, patch: Record<string, unknown>) {
   await goTo(page, "Voice", "Models");
   await expect(page.getByRole("heading", { name: "Voice setup" })).toBeVisible();
   // The add-on tick boxes sit under the closed "Choose parts".
-  const parts = page.locator(".voice-setup__parts");
-  await parts.locator("summary").click();
+  const parts = page.locator(".voice-setup__parts details").first();
+  await parts.locator(":scope > summary").click();
   await expect(parts).toHaveAttribute("open", "");
 }
 

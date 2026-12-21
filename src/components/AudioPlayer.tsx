@@ -18,11 +18,13 @@ export interface AudioPlayerProps {
   onLoopChange?: (loop: boolean) => void;
   /** Names the player for screen readers, e.g. the track title. */
   label: string;
+  /** Starts playing as soon as it mounts (a Library card's play button that first had to fetch the file). */
+  autoPlay?: boolean;
 }
 
 const NO_PEAKS: number[] = [];
 
-export function AudioPlayer({ src, durationS, peaks, loop = false, onLoopChange, label }: AudioPlayerProps) {
+export function AudioPlayer({ src, durationS, peaks, loop = false, onLoopChange, label, autoPlay = false }: AudioPlayerProps) {
   const { t } = useTranslation("studio");
   const id = useId();
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -65,6 +67,13 @@ export function AudioPlayer({ src, durationS, peaks, loop = false, onLoopChange,
       setPlaying(false);
     }
   }
+
+  // Mounted by a press on a play button that had to load the file first: carry that press through.
+  useEffect(() => {
+    if (autoPlay) void toggle();
+    // Once, on mount: a later change of the prop is not a new press.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function toggleLoop() {
     const next = !loopOn;

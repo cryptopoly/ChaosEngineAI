@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Disclosure } from "../../components/Disclosure";
+import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { Panel } from "../../components/Panel";
 import { StudioShell } from "../../components/StudioShell";
 import type { TabId, VoiceRuntime } from "../../types";
@@ -86,10 +88,11 @@ export function StudioSetup({
   // Installed: one line, so Generate stays in view; a missing part is named there and installed from the open card.
   if (missing) {
     return (
-      <details className="span-2 voice-setup-panel voice-setup-panel--line">
-        <summary>{t("voice.setup.someMissing", { defaultValue: "Voice setup: some tasks still need a download. Open to install them" })}</summary>
-        {card}
-      </details>
+      <div className="span-2 voice-setup-panel voice-setup-panel--line">
+        <Disclosure id="voice-setup-missing" title={t("voice.setup.someMissing", { defaultValue: "Voice setup: some tasks still need a download. Open to install them" })}>
+          {card}
+        </Disclosure>
+      </div>
     );
   }
   // Everything ready: one chip; its title keeps the full sentence.
@@ -160,10 +163,22 @@ export function VoiceStudioTab({ voiceRuntime, backendOnline, openRequest, onSen
   }, [openRequest]);
 
   const title = t("voice.studio.title", { defaultValue: "Voice Studio" });
+  // The same shortcuts as the other Studios: Models, then where the results are kept.
+  const headerActions = (
+    <PageHeaderActions>
+      <button type="button" className="secondary-button" onClick={() => onTabChange("voice-models")}>
+        {t("studioKit.models", { defaultValue: "Models" })}
+      </button>
+      <button type="button" className="secondary-button" onClick={() => onTabChange("voice-gallery")}>
+        {t("voice.studio.library", { defaultValue: "Library" })}
+      </button>
+    </PageHeaderActions>
+  );
 
   if (!backendOnline || !voiceRuntime) {
     return (
       <div className="content-grid discover-page voice-page">
+        {headerActions}
         <Panel className="span-2">
           <div className="empty-state">
             <p className="muted-text">{t("voice.offline", { defaultValue: "Waiting for the backend…" })}</p>
@@ -243,6 +258,7 @@ export function VoiceStudioTab({ voiceRuntime, backendOnline, openRequest, onSen
 
   return (
     <div className="content-grid discover-page voice-page voice-studio-page">
+      {headerActions}
       <div className="span-2 voice-studio__shell">
         <StudioShell studioId="voice-studio" header={header} inputs={panes} />
       </div>

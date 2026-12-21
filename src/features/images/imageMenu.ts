@@ -30,7 +30,7 @@ export function imageMenuItems(t: TFn, state: ImageMenuState, actions: ImageMenu
   if (selected.availableLocally && !state.selectedLoaded) {
     items.push({
       id: "load",
-      label: t("runtimeBanner.preloadModel", { defaultValue: "Preload Model" }),
+      label: t("runtimeBanner.preloadModel", { defaultValue: "Preload model" }),
       onSelect: () => actions.preload(selected),
       disabled: state.menuDisabled,
     });
@@ -38,7 +38,7 @@ export function imageMenuItems(t: TFn, state: ImageMenuState, actions: ImageMenu
   if (state.selectedLoaded) {
     items.push({
       id: "unload",
-      label: t("runtimeBanner.unloadModel", { defaultValue: "Unload Model" }),
+      label: t("runtimeBanner.unloadModel", { defaultValue: "Unload model" }),
       onSelect: () => actions.unload(selected),
       disabled: state.menuDisabled,
     });

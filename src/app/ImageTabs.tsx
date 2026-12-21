@@ -73,6 +73,7 @@ export function ImageStudioView({ ctx }: { ctx: AppTabContext }) {
   return (
     <ImageStudioTab
       imageCatalog={imgState.imageCatalogWithLatest}
+      modelsChecking={!imgState.imageCatalogSettled}
       residentChatModelGb={workspace.runtime.residentModelGb}
       residentChatModelCount={workspace.runtime.residentModelCount}
       selectedImageModelId={imgState.selectedImageModelId}

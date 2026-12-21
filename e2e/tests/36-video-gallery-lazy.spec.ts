@@ -82,7 +82,7 @@ test("Video Gallery: with Auto-Play off a card shows its poster and fetches the 
   const cards = page.locator(".video-output-card");
   await expect(cards).toHaveCount(6);
   // Auto-Play starts on. Once it is off, cards that come back onto the page ask for their poster only.
-  await page.locator(".gallery-toolbar").getByLabel("Auto-Play").uncheck();
+  await page.locator(".gallery-toolbar").getByLabel("Auto-play").uncheck();
   await expect.poll(() => posters.size).toBe(6);
   await expect(cards.first().locator(".gallery-card__preview img")).toBeVisible();
   const before = files;

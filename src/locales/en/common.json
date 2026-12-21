@@ -774,8 +774,8 @@
     "cfgLabel": "CFG {value}",
     "seedLabel": "Seed {value}",
     "durationSeconds": "{value}s",
-    "useSameSettings": "Use Same Settings",
-    "varySeed": "Vary Seed",
+    "useSameSettings": "Use same settings",
+    "varySeed": "Vary seed",
     "open": "Open",
     "reveal": "Reveal",
     "delete": "Delete",
@@ -898,7 +898,7 @@
     "installingCudaTorch": "Installing CUDA torch...",
     "installCudaTorch": "Install CUDA torch",
     "restartingButton": "Restarting...",
-    "restartBackendButton": "Restart Backend",
+    "restartBackendButton": "Restart backend",
     "restartBackendToActivate": "Restart Backend to activate",
     "realEngineReady": "Real engine ready",
     "fallbackActive": "Fallback active",
@@ -927,9 +927,11 @@
     "gpuRuntimeInstalledIntro": "GPU runtime installed to",
     "gpuRuntimeInstalledOutro": "The running backend still has its old import cache — click Restart Backend to activate the new runtime, then video generation will use it.",
     "extrasFallback": "extras",
-    "gpuRuntimeInstallPrompt": "Video generation needs the GPU runtime bundle (torch + diffusers + tokenizers, ~2.5 GB). Install it once — it writes to a persistent user-local directory so subsequent app updates don't re-download it.",
     "installingGpuRuntime": "Installing GPU runtime...",
-    "installGpuRuntime": "Install GPU runtime"
+    "installGpuRuntime": "Install GPU runtime",
+    "gpuRuntimeNeed": "Clips need the video engine (about 2.5 GB). It installs once, into your own folder, so app updates keep it.",
+    "gpuRuntimeDetails": "Details",
+    "gpuRuntimeParts": "The video engine is torch, diffusers and the tokenizers. Restart backend picks up an engine that was installed while the app was running."
   },
   "variantPickerButton": {
     "compareButtonTitle": "Compare with another warm model",

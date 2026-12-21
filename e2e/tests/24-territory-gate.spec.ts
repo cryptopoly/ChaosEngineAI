@@ -110,7 +110,7 @@ async function walkThrough(page: Page, sentence: string = SENTENCE) {
   const row = page.locator(`[data-model-id="${H3_ID}"]`);
   await expect(row).toHaveCount(0);
 
-  const notice = page.locator("details.territory-gate-notice");
+  const notice = page.locator(".territory-gate-notice");
   await expect(notice).toBeVisible();
   await notice.locator("summary", { hasText: "Models with territory limits" }).click();
   await expect(notice).toContainText("Hidden until you confirm");

@@ -108,9 +108,10 @@ for (const phone of [false, true]) {
       await page.getByRole("tab", { name: "Speak" }).click();
       const setup = page.locator(".voice-setup-panel");
       await expect(setup).toContainText("Voice setup: some tasks still need a download. Open to install them");
-      await expect(setup).not.toHaveAttribute("open", "");
+      const fold = setup.locator(":scope > .disclosure-group > details");
+      await expect(fold).not.toHaveAttribute("open", "");
       if (!phone) await expect(page.getByRole("button", { name: "Generate audio" })).toBeInViewport();
-      await setup.locator(":scope > summary").click();
+      await fold.locator(":scope > summary").click();
       await expect(setup.locator(".voice-setup__tasks")).toBeVisible();
     });
 

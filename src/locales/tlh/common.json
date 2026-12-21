@@ -927,9 +927,11 @@
     "gpuRuntimeInstalledIntro": "GPU jonta' jomlu'ta' Daq:",
     "gpuRuntimeInstalledOutro": "qoD pat QaptaHbogh import cache ngo' ratlh; jonta' chu' chu'meH qoD pat yItaghqa' yI'uy, ghIq lo' mIllogh vIH chenmoH.",
     "extrasFallback": "extras",
-    "gpuRuntimeInstallPrompt": "GPU jonta' jo (torch + diffusers + tokenizers, ~2.5 GB) poQ mIllogh vIH chenmoH. wa'logh neH yIjom; lo'wI' nav ghom polbogh ghItlh, vaj app chu'moHDI' lI'qa'be'.",
     "installingGpuRuntime": "GPU jonta' jomlI'...",
-    "installGpuRuntime": "GPU jonta' yIjom"
+    "installGpuRuntime": "GPU jonta' yIjom",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "variantPickerButton": {
     "compareButtonTitle": "latlh yab tuj yI'ov",

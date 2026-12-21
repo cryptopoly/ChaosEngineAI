@@ -927,9 +927,11 @@
     "gpuRuntimeInstalledIntro": "GPU-среда выполнения установлена в",
     "gpuRuntimeInstalledOutro": "У работающего бэкенда всё ещё старый кэш импорта — нажмите «Перезапустить бэкенд», чтобы активировать новую среду выполнения, тогда генерация видео начнёт её использовать.",
     "extrasFallback": "доп.",
-    "gpuRuntimeInstallPrompt": "Для генерации видео нужен пакет GPU-среды выполнения (torch + diffusers + tokenizers, ~2.5 ГБ). Установите его один раз — он пишется в постоянный пользовательский каталог, чтобы последующие обновления приложения не перезагружали его.",
     "installingGpuRuntime": "Установка GPU-среды выполнения...",
-    "installGpuRuntime": "Установить GPU-среду выполнения"
+    "installGpuRuntime": "Установить GPU-среду выполнения",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "variantPickerButton": {
     "compareButtonTitle": "Сравнить с другой тёплой моделью",

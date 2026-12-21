@@ -64,7 +64,8 @@
       "retry": "설치 재시도",
       "update": "mflux 엔진 업데이트",
       "install": "mflux 엔진 설치"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "프롬프트",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "실행 중인 백엔드는 아직 이전 임포트 캐시를 사용하고 있습니다. 백엔드 다시 시작을 클릭해 새 런타임을 활성화하면 이미지 생성이 GPU를 사용합니다.",
     "restartBackendToActivate": "활성화하려면 백엔드를 다시 시작하세요",
-    "gpuRuntimeInstallPrompt": "실제 로컬 생성을 사용하려면 GPU 이미지 런타임(torch + diffusers + accelerate + transformers, 약 2.5 GB)을 설치하세요. 사용자 로컬의 영구 폴더에 저장되므로 앱 업데이트로 지워지지 않습니다.",
     "installing": "설치 중...",
-    "installGpuRuntime": "GPU 런타임 설치"
+    "installGpuRuntime": "GPU 런타임 설치",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {
@@ -359,7 +362,8 @@
       "backendOffline": "백엔드가 오프라인입니다.",
       "busy": "사용 중…",
       "dangerLevel": "이 설정은 백엔드가 중단될 가능성이 높습니다. 경고를 확인한 뒤 실행 예상치에서 \"그래도 실행\"에 체크하거나 해상도, 프레임 수, 모델을 낮추세요.",
-      "lipSyncLength": "립싱크에는 {min}~{max}초 길이의 클립이 필요합니다. 클립 길이를 변경하세요."
+      "lipSyncLength": "립싱크에는 {min}~{max}초 길이의 클립이 필요합니다. 클립 길이를 변경하세요.",
+      "noneInstalled": null
     },
     "generateTitle": "이 클립 생성을 시작합니다.",
     "memory": {
@@ -610,8 +614,7 @@
       "empty": "저장된 생성, 필터, 빠른 재사용 동작"
     },
     "actions": {
-      "studio": "Studio",
-      "installedModels": "설치됨"
+      "openStudio": null
     },
     "toolbar": {
       "searchPlaceholder": "프롬프트, 모델, 런타임 메모",
@@ -644,8 +647,7 @@
     },
     "actions": {
       "autoPlay": "자동 재생",
-      "openStudio": "Studio 열기",
-      "installedModels": "설치됨"
+      "openStudio": "Studio 열기"
     },
     "empty": {
       "body": "아직 비디오 출력이 없습니다. Studio에서 모델을 로드하고 클립을 생성하세요 — 완료된 렌더가 여기에 표시됩니다.",
@@ -1068,7 +1070,8 @@
     "studio": {
       "title": "음성 스튜디오",
       "openModels": "음성 모델 열기",
-      "cloneTask": "음성 복제"
+      "cloneTask": "음성 복제",
+      "library": null
     },
     "savedToLibrary": "라이브러리에 저장됨",
     "saveToLibrary": "라이브러리에 저장",
@@ -1811,10 +1814,10 @@
       "titleLabel": "제목(선택)",
       "titlePlaceholder": "파일 이름과 태그에 사용됩니다",
       "folderLabel": "저장 위치",
-      "libraryDefault": "음악 라이브러리만(기본값)",
-      "choose": "폴더 선택…",
       "useDefault": "기본값 사용",
-      "note": "제목으로 이름 붙인 사본이 이 폴더에도 저장됩니다."
+      "note": "제목으로 이름 붙인 사본이 이 폴더에도 저장됩니다.",
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {
@@ -2808,7 +2811,6 @@
       "music": "음악 ({n})",
       "sounds": "효과음 ({n})"
     },
-    "loadAudio": "오디오 불러오기",
     "loading": "라이브러리 불러오는 중…",
     "makeAnother": "이와 비슷한 것 하나 더 만들기",
     "more": "더 보기",
@@ -3316,7 +3318,12 @@
     "folder": {
       "label": "{path}에 저장",
       "change": "폴더 변경…",
-      "reset": "기본값 사용"
+      "reset": "기본값 사용",
+      "group": null,
+      "defaultSummary": null
+    },
+    "header": {
+      "gallery": null
     }
   },
   "guide": {
@@ -3483,7 +3490,9 @@
     "failed": "업스케일 실패",
     "cancelledBody": "이 업스케일을 취소했습니다. 저장된 이미지가 없습니다.",
     "cancel": "업스케일 취소",
-    "madeFrom": "{width} x {height}의 {scale}배"
+    "madeFrom": "{width} x {height}의 {scale}배",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "크게 열기",

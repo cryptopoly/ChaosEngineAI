@@ -7,6 +7,7 @@
 import { useState, type ReactNode } from "react";
 import i18next from "i18next";
 import { useTranslation } from "react-i18next";
+import { Disclosure } from "../../components/Disclosure";
 import { Panel } from "../../components/Panel";
 import { stopVoiceWorker, uninstallVoiceRuntime } from "../../api";
 import type { VoiceRuntime } from "../../types";
@@ -176,8 +177,8 @@ export function VoiceRuntimePanel({
         ) : null}
 
         {runtime.installed && !job.running ? (
-          <details className="voice-pack__troubleshoot">
-            <summary className="muted-text">{t("voice.pack.troubleshoot", { defaultValue: "Troubleshooting" })}</summary>
+          <div className="voice-pack__troubleshoot">
+          <Disclosure id="voice-pack-troubleshoot" title={t("voice.pack.troubleshoot", { defaultValue: "Troubleshooting" })}>
             <p className="muted-text">
               {t("voice.runtime.troubleshootBody", {
                 defaultValue: "Reinstall runs the whole install again. Remove frees the disk space; dictation, read-aloud, calls and Voice Studio stop until it is installed again.",
@@ -199,7 +200,8 @@ export function VoiceRuntimePanel({
                 defaultValue: "Also delete the Kokoro quick voices, turn detection and speaker labels. Downloaded speech-to-text and speech models always stay.",
               })}
             </label>
-          </details>
+          </Disclosure>
+          </div>
         ) : null}
       </div>
     </Panel>

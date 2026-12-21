@@ -61,7 +61,7 @@ function render(rt: VoiceRuntime, cat: VoiceCatalog = catalog) {
 describe("Voice setup on the Studio", () => {
   it("folds to one line once installed, even with a part missing, so Generate stays in view", () => {
     const html = render(runtime());
-    expect(html).toMatch(/^<details/);
+    expect(html).toMatch(/^<div class="span-2 voice-setup-panel voice-setup-panel--line"><div class="disclosure-group"><details class="disclosure"/);
     expect(html).toContain("Voice setup: some tasks still need a download. Open to install them");
     expect(html).not.toContain("voice-setup-chip");
   });

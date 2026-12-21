@@ -16,7 +16,7 @@ export const IMAGE_QUALITY_PRESETS: Array<{
 }> = [
   { id: "fast", label: "Fast", hint: "Quick drafts", steps: 12, guidance: 4.5 },
   { id: "balanced", label: "Balanced", hint: "Best default", steps: 24, guidance: 6 },
-  { id: "quality", label: "High Quality", hint: "Slower final pass", steps: 36, guidance: 7 },
+  { id: "quality", label: "High quality", hint: "Slower final pass", steps: 36, guidance: 7 },
 ];
 
 // Sampler choices for SD1.5 / SDXL / SD2. Flow-matching pipelines (FLUX,

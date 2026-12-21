@@ -64,7 +64,8 @@
       "retry": "Reintentar instalación",
       "update": "Actualizar motor mflux",
       "install": "Instalar motor mflux"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "Prompt",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "El backend en ejecución aún conserva su antigua caché de importaciones — haz clic en Reiniciar el backend para activar el nuevo runtime; después la generación de imágenes usará tu GPU.",
     "restartBackendToActivate": "Reiniciar el backend para activar",
-    "gpuRuntimeInstallPrompt": "Instala el runtime de imágenes para GPU (torch + diffusers + accelerate + transformers, ~2,5 GB) para activar la generación local real. Se guarda en una carpeta persistente del usuario para que las actualizaciones de la app no la borren.",
     "installing": "Instalando...",
-    "installGpuRuntime": "Instalar runtime de GPU"
+    "installGpuRuntime": "Instalar runtime de GPU",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {
@@ -359,7 +362,8 @@
       "backendOffline": "El backend está desconectado.",
       "busy": "Ocupado…",
       "dangerLevel": "Es probable que esta configuración bloquee el backend. Tras revisar la advertencia, marca «Ejecutar de todos modos» en la estimación de la ejecución, o reduce la resolución, los fotogramas o el modelo.",
-      "lipSyncLength": "La sincronización labial necesita un clip de {min} a {max} s. Cambia la duración del clip."
+      "lipSyncLength": "La sincronización labial necesita un clip de {min} a {max} s. Cambia la duración del clip.",
+      "noneInstalled": null
     },
     "generateTitle": "Empezar a generar este clip.",
     "memory": {
@@ -610,8 +614,7 @@
       "empty": "Generaciones guardadas, filtros y acciones de reutilización rápida"
     },
     "actions": {
-      "studio": "Studio",
-      "installedModels": "Instalados"
+      "openStudio": null
     },
     "toolbar": {
       "searchPlaceholder": "Indicación, modelo, nota del runtime",
@@ -644,8 +647,7 @@
     },
     "actions": {
       "autoPlay": "Reproducción automática",
-      "openStudio": "Abrir Studio",
-      "installedModels": "Instalados"
+      "openStudio": "Abrir Studio"
     },
     "empty": {
       "body": "Aún no hay salidas de video. Carga un modelo en Studio y genera un clip — los renders terminados aparecerán aquí.",
@@ -1068,7 +1070,8 @@
     "studio": {
       "title": "Estudio de voz",
       "openModels": "Abrir Modelos de voz",
-      "cloneTask": "Clonar una voz"
+      "cloneTask": "Clonar una voz",
+      "library": null
     },
     "savedToLibrary": "Guardado en la biblioteca",
     "saveToLibrary": "Guardar en la biblioteca",
@@ -1811,10 +1814,10 @@
       "titleLabel": "Título (opcional)",
       "titlePlaceholder": "Da nombre al archivo y a sus etiquetas",
       "folderLabel": "Guardar en",
-      "libraryDefault": "Solo la biblioteca de música (predeterminado)",
-      "choose": "Elegir carpeta…",
       "useDefault": "Usar el valor predeterminado",
-      "note": "También se guarda en esta carpeta una copia con el nombre del título."
+      "note": "También se guarda en esta carpeta una copia con el nombre del título.",
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {
@@ -2808,7 +2811,6 @@
       "music": "Música ({n})",
       "sounds": "Efectos de sonido ({n})"
     },
-    "loadAudio": "Cargar el audio",
     "loading": "Cargando tu biblioteca…",
     "makeAnother": "Crear otro como este",
     "more": "Más acciones",
@@ -3316,7 +3318,12 @@
     "folder": {
       "label": "Guardar en {path}",
       "change": "Cambiar carpeta…",
-      "reset": "Usar la predeterminada"
+      "reset": "Usar la predeterminada",
+      "group": null,
+      "defaultSummary": null
+    },
+    "header": {
+      "gallery": null
     }
   },
   "guide": {
@@ -3483,7 +3490,9 @@
     "failed": "El escalado falló",
     "cancelledBody": "Cancelaste este escalado. No se guardó ninguna imagen.",
     "cancel": "Cancelar escalado",
-    "madeFrom": "{scale}x de {width} x {height}"
+    "madeFrom": "{scale}x de {width} x {height}",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "Abrir en grande",

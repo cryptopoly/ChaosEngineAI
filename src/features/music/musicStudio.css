@@ -112,3 +112,20 @@
   font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
 }
+
+/* Save to: the folder as plain text (the middle of a long path cut), Change…, and Use the default once one is set. */
+.music-save-folder__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.music-save-folder__path {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

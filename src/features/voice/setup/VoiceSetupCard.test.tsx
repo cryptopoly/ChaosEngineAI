@@ -79,7 +79,7 @@ describe("Voice setup card", () => {
     expect(html).toMatch(/<input type="radio" name="voice-setup-preset" checked=""\/>Full for this GPU: natural voices, cloning and speech to text on the GPU, about 15.8 GB/);
     expect(html).toMatch(/<input type="radio" name="voice-setup-preset"\/>Basic: quick voices, about 2.6 GB/);
     expect(html).toContain("Install, about 15.8 GB");
-    expect(html).toContain("<summary>Choose parts</summary>");
+    expect(html).toContain("<span class=\"disclosure__title\">Choose parts</span>");
     expect(html).toContain("Optional parts");
     expect(html).toMatch(/<input type="checkbox" checked=""\/>Natural voices, cloning and design on this GPU \(about 5.7 GB\)/);
     expect(html).toMatch(/<input type="checkbox"\/>Mandarin Chinese quick voices \(8 voices, about 60 MB\)/);

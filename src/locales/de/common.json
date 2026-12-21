@@ -927,9 +927,11 @@
     "gpuRuntimeInstalledIntro": "GPU-Laufzeit installiert nach",
     "gpuRuntimeInstalledOutro": "Das laufende Backend hat noch seinen alten Import-Cache — klicke auf Backend neu starten, um die neue Laufzeit zu aktivieren, dann nutzt die Videogenerierung sie.",
     "extrasFallback": "Extras",
-    "gpuRuntimeInstallPrompt": "Die Videogenerierung benötigt das GPU-Laufzeit-Bundle (torch + diffusers + tokenizers, ~2,5 GB). Einmal installieren — es wird in ein persistentes benutzerlokales Verzeichnis geschrieben, damit nachfolgende App-Updates es nicht erneut herunterladen.",
     "installingGpuRuntime": "GPU-Laufzeit wird installiert...",
-    "installGpuRuntime": "GPU-Laufzeit installieren"
+    "installGpuRuntime": "GPU-Laufzeit installieren",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "variantPickerButton": {
     "compareButtonTitle": "Mit einem anderen warmen Modell vergleichen",

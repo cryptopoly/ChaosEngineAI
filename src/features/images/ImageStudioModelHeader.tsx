@@ -29,6 +29,8 @@ interface ImageStudioModelHeaderProps {
   imageCatalog: ImageModelFamily[];
   /** True once the person has added a picture: the advice is then for keeping a character's look. */
   hasPictures: boolean;
+  /** The first catalogue and runtime answers have not arrived yet: say so instead of "No models installed". */
+  checking?: boolean;
   onGetModel: (pick: ModelAdvicePick) => void;
 }
 
@@ -48,6 +50,7 @@ export function ImageStudioModelHeader({
   runtimeNeedsAttention,
   imageCatalog,
   hasPictures,
+  checking = false,
   onGetModel,
 }: ImageStudioModelHeaderProps) {
   const { t } = useTranslation("studio");
@@ -56,10 +59,23 @@ export function ImageStudioModelHeader({
   const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
   const onDisk = Boolean(selectedImageVariant?.availableLocally) || selectedImageDownloadComplete;
   const statusLabel = imageBusy && selectedImageWillLoadOnGenerate
-    ? t("imageStudio.badges.loadingIntoMemory", { defaultValue: "Loading Into Memory" })
+    ? t("imageStudio.badges.loadingIntoMemory", { defaultValue: "Loading into memory" })
     : !selectedImageVariant?.availableLocally && selectedImageDownloadComplete
       ? t("imageStudio.badges.downloaded", { defaultValue: "Downloaded" })
       : undefined;
+
+  if (checking) {
+    return (
+      <div className="control-stack image-studio__model">
+        <label>
+          {t("image.modelLabel", { defaultValue: "Model" })}
+          <select className="text-input" value="" disabled aria-busy="true">
+            <option value="">{t("image.checkingModels", { defaultValue: "Checking models…" })}</option>
+          </select>
+        </label>
+      </div>
+    );
+  }
 
   return (
     <div className="control-stack image-studio__model">
@@ -110,8 +126,8 @@ export function ImageStudioModelHeader({
                 <span className="badge muted">{selectedImageVariant.recommendedResolution}</span>
                 <span className="badge muted">{sizeLabel(selectedImageVariant.sizeGb)}</span>
                 {selectedImageVariant.availableLocally ? <span className="badge success">{t("imageStudio.badges.installed", { defaultValue: "Installed" })}</span> : null}
-                {selectedImageLoaded ? <span className="badge success">{t("imageStudio.badges.loadedInMemory", { defaultValue: "Loaded In Memory" })}</span> : null}
-                {selectedImageWillLoadOnGenerate ? <span className="badge subtle">{t("imageStudio.badges.loadsOnFirstGenerate", { defaultValue: "Loads On First Generate" })}</span> : null}
+                {selectedImageLoaded ? <span className="badge success">{t("imageStudio.badges.loadedInMemory", { defaultValue: "Loaded in memory" })}</span> : null}
+                {selectedImageWillLoadOnGenerate ? <span className="badge subtle">{t("imageStudio.badges.loadsOnFirstGenerate", { defaultValue: "Loads on first generate" })}</span> : null}
               </div>
               {runtimeNeedsAttention ? null : runtimeBanner}
             </>

@@ -64,7 +64,8 @@
       "retry": "重試安裝",
       "update": "更新 mflux 引擎",
       "install": "安裝 mflux 引擎"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "提示詞",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "執行中的後端仍保留舊的 import 快取 — 請點擊「重新啟動後端」以啟用新的執行階段，接著影像生成就會使用你的 GPU。",
     "restartBackendToActivate": "重新啟動後端以啟用",
-    "gpuRuntimeInstallPrompt": "安裝 GPU 影像執行階段（torch + diffusers + accelerate + transformers，約 2.5 GB），即可啟用真實的本地生成。它會寫入持久性的使用者本機資料夾，因此應用程式更新不會將其清除。",
     "installing": "安裝中...",
-    "installGpuRuntime": "安裝 GPU 執行階段"
+    "installGpuRuntime": "安裝 GPU 執行階段",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {
@@ -359,7 +362,8 @@
       "backendOffline": "後端已離線。",
       "busy": "忙碌中…",
       "dangerLevel": "此設定很可能導致後端當機。請查看警告後在執行估算中勾選「仍然執行」，或降低解析度/幀數/模型。",
-      "lipSyncLength": "對嘴需要 {min} 至 {max} 秒的片段。請調整片段長度。"
+      "lipSyncLength": "對嘴需要 {min} 至 {max} 秒的片段。請調整片段長度。",
+      "noneInstalled": null
     },
     "generateTitle": "開始生成此片段。",
     "memory": {
@@ -610,8 +614,7 @@
       "empty": "已儲存的生成、篩選器與快速重用動作"
     },
     "actions": {
-      "studio": "工作室",
-      "installedModels": "已安裝"
+      "openStudio": null
     },
     "toolbar": {
       "searchPlaceholder": "提示詞、模型、執行階段備註",
@@ -644,8 +647,7 @@
     },
     "actions": {
       "autoPlay": "自動播放",
-      "openStudio": "開啟工作室",
-      "installedModels": "已安裝"
+      "openStudio": "開啟工作室"
     },
     "empty": {
       "body": "尚無影片輸出。在工作室中載入模型並生成片段 — 完成的渲染將顯示在此。",
@@ -1068,7 +1070,8 @@
     "studio": {
       "title": "語音工作室",
       "openModels": "開啟語音模型",
-      "cloneTask": "複製語音"
+      "cloneTask": "複製語音",
+      "library": null
     },
     "savedToLibrary": "已儲存到資料庫",
     "saveToLibrary": "儲存到資料庫",
@@ -1811,10 +1814,10 @@
       "titleLabel": "標題(選填)",
       "titlePlaceholder": "用作檔案名稱和標籤",
       "folderLabel": "儲存到",
-      "libraryDefault": "僅音樂庫(預設)",
-      "choose": "選擇資料夾…",
       "useDefault": "使用預設值",
-      "note": "同時會在此資料夾儲存一份以標題命名的副本。"
+      "note": "同時會在此資料夾儲存一份以標題命名的副本。",
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {
@@ -2808,7 +2811,6 @@
       "music": "音樂({n})",
       "sounds": "音效({n})"
     },
-    "loadAudio": "載入音訊",
     "loading": "正在載入你的庫…",
     "makeAnother": "再製作一個類似的",
     "more": "更多操作",
@@ -3316,7 +3318,12 @@
     "folder": {
       "label": "儲存到 {path}",
       "change": "變更資料夾…",
-      "reset": "使用預設"
+      "reset": "使用預設",
+      "group": null,
+      "defaultSummary": null
+    },
+    "header": {
+      "gallery": null
     }
   },
   "guide": {
@@ -3483,7 +3490,9 @@
     "failed": "放大失敗",
     "cancelledBody": "您取消了這次放大。沒有儲存影像。",
     "cancel": "取消放大",
-    "madeFrom": "{width} x {height} 的 {scale} 倍"
+    "madeFrom": "{width} x {height} 的 {scale} 倍",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "放大檢視",

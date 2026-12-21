@@ -13,6 +13,8 @@ export interface UpscaleSizeRowProps {
   sourceSize: VideoSize | null;
   /** The quality row when the quality tier is chosen (its own size limits apply), else null. */
   quality: VideoUpscaleQualityModel | null;
+  /** A video is chosen: before that, the note that target sizes wait for its size is noise. */
+  hasSource?: boolean;
 }
 
 /** Whether a size can be picked with this source and upscaler. */
@@ -21,7 +23,7 @@ export function sizeOffered(choice: SizeChoice, sourceSize: VideoSize | null, qu
   return option.block === null && (quality ? qualitySizeBlock(option.size, quality) === null : true);
 }
 
-export function UpscaleSizeRow({ sizeChoice, onSize, sourceSize, quality }: UpscaleSizeRowProps) {
+export function UpscaleSizeRow({ sizeChoice, onSize, sourceSize, quality, hasSource = true }: UpscaleSizeRowProps) {
   const { t } = useTranslation("studio");
   const label = t("videoUpscale.size.label", { defaultValue: "Size" });
 
@@ -34,8 +36,9 @@ export function UpscaleSizeRow({ sizeChoice, onSize, sourceSize, quality }: Upsc
       });
     }
     if (option.block === "needsSize") {
+      if (!hasSource) return null;
       return t("videoUpscale.size.needsSize", {
-        defaultValue: "The target sizes need the size of the video, which is read when you choose the file. Choose 2x or 4x until it has been read.",
+        defaultValue: "Sizes such as 1080p show once the video's own size has been read.",
       });
     }
     if (option.block === "notBigger") {

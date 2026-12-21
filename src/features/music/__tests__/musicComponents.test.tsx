@@ -442,9 +442,10 @@ describe("MusicLibraryTab", () => {
     expect(html).toContain('aria-pressed="true"');
   });
 
-  it("loads no audio until the user shows interest, and announces nothing card by card", () => {
+  it("loads no audio until the user shows interest, shows a play button, and announces nothing card by card", () => {
     const html = renderToStaticMarkup(<LibraryPlayer item={item()} />);
-    expect(html).toContain("Load the audio");
+    expect(html).not.toContain("Load the audio");
+    expect(html).toMatch(/<button type="button" class="secondary-button audio-player__button" aria-label="Play [^"]+"/);
     expect(html).not.toContain("<audio");
     expect(html).not.toContain('role="status"');
   });

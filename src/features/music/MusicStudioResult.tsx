@@ -70,7 +70,7 @@ export function MusicStudioResult({
                 onSelect: () => onVary(shown),
               },
               ...(revealPath
-                ? [{ id: "reveal", label: t("musicStudio.result.revealFile", { defaultValue: "Reveal File" }), onSelect: () => onRevealPath?.(revealPath) }]
+                ? [{ id: "reveal", label: t("musicStudio.result.revealFile", { defaultValue: "Reveal file" }), onSelect: () => onRevealPath?.(revealPath) }]
                 : []),
             ]
           : undefined

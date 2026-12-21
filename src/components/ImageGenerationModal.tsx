@@ -204,7 +204,7 @@ export function ImageGenerationModal({
               </div>
               <div className="image-generation-info">
                 <div className="chip-row">
-                  <span className="badge success">{t("image.modal.savedToGallery", { defaultValue: "Saved To Gallery" })}</span>
+                  <span className="badge success">{t("image.modal.savedToGallery", { defaultValue: "Saved to Gallery" })}</span>
                   {activeArtifact.runtimeLabel ? <span className="badge subtle">{activeArtifact.runtimeLabel}</span> : null}
                 </div>
                 <div>
@@ -268,7 +268,7 @@ export function ImageGenerationModal({
                       type="button"
                       onClick={() => onUseSameSettings(activeArtifact, true)}
                     >
-                      {t("image.modal.useSameSettings", { defaultValue: "Use Same Settings" })}
+                      {t("image.modal.useSameSettings", { defaultValue: "Use same settings" })}
                     </button>
                     <button
                       className="secondary-button"
@@ -276,7 +276,7 @@ export function ImageGenerationModal({
                       onClick={() => void onVarySeed(activeArtifact)}
                       disabled={imageBusy}
                     >
-                      {t("image.modal.varySeed", { defaultValue: "Vary Seed" })}
+                      {t("image.modal.varySeed", { defaultValue: "Vary seed" })}
                     </button>
                   </div>
                 )}

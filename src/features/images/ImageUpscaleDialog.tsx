@@ -1,6 +1,7 @@
 /** Upscale a picture 2x or 4x: which picture, how large, and the upscaler's download when it is not here yet. */
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Disclosure } from "../../components/Disclosure";
 import { InputImagePicker } from "../../components/InputImagePicker";
 import { LicenceChip } from "../../components/LicenceChip";
 import type { ImageUpscale } from "../../hooks/useImageUpscale";
@@ -88,8 +89,22 @@ function OpenDialog({ upscale, gallery, imageBusy, onDownload, onCancelDownload,
             ) : null}
           </div>
           {statusError ? <p className="error-text">{statusError}</p> : null}
-          {status && !status.engineAvailable ? <div className="callout error"><p>{status.engineReason}</p></div> : null}
-          {status && !status.installed ? (
+          {status && !status.engineAvailable ? (
+            <div className="callout error">
+              <p>
+                {t("imageUpscale.engineMissing", {
+                  defaultValue: "The upscaler's engine is missing from this install. Reinstalling the app puts it back.",
+                })}
+              </p>
+              {status.engineReason ? (
+                <Disclosure id="upscale-engine-reason" title={t("imageUpscale.engineDetails", { defaultValue: "Details" })}>
+                  <p className="muted-text">{status.engineReason}</p>
+                </Disclosure>
+              ) : null}
+            </div>
+          ) : null}
+          {/* The download cannot help while the engine is missing: it is offered once the engine is there. */}
+          {status && status.engineAvailable && !status.installed ? (
             <div className="callout">
               <p>
                 {t("imageUpscale.needsModel", {

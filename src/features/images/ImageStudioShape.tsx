@@ -131,8 +131,8 @@ export function ImageStudioShape({
       </div>
 
       <div className="control-stack">
-        <span className="eyebrow">{t("image.qualityPreset", { defaultValue: "Quality Preset" })}</span>
-        <div className="image-studio__segments" role="group" aria-label={t("image.qualityPreset", { defaultValue: "Quality Preset" })}>
+        <span className="eyebrow">{t("image.qualityPreset", { defaultValue: "Quality preset" })}</span>
+        <div className="image-studio__segments" role="group" aria-label={t("image.qualityPreset", { defaultValue: "Quality preset" })}>
           <button
             className={imageDraftMode ? "segment active" : "segment"}
             type="button"

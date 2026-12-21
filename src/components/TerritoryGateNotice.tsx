@@ -13,6 +13,7 @@ import {
   type LicenceGateStatus,
   type TerritoryModel,
 } from "../api/licenceGate";
+import { Disclosure } from "./Disclosure";
 import { LicenceScreen } from "./LicenceScreen";
 import type { ModelLicence } from "./LicenceChip";
 
@@ -105,8 +106,8 @@ export function TerritoryGateNotice({
   }
 
   return (
-    <details className="territory-gate-notice">
-      <summary>{t("territoryGate.notice.title", { defaultValue: "Models with territory limits" })}</summary>
+    <div className="territory-gate-notice">
+      <Disclosure id="territory-gate-notice" title={t("territoryGate.notice.title", { defaultValue: "Models with territory limits" })}>
       <p className="muted-text">
         {t("territoryGate.notice.body", {
           defaultValue:
@@ -160,6 +161,7 @@ export function TerritoryGateNotice({
           onOpenLive={() => reviewing.liveLicenceUrl && onOpenExternalUrl(reviewing.liveLicenceUrl)}
         />
       ) : null}
-    </details>
+      </Disclosure>
+    </div>
   );
 }

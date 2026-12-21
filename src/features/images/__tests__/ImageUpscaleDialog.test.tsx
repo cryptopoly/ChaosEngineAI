@@ -77,9 +77,11 @@ describe("ImageUpscaleDialog", () => {
     expect(startDisabled(html({ source: null }))).toBe(true);
   });
 
-  it("says why there is no engine", () => {
-    const markup = html({ status: { ...status, engineAvailable: false, engineReason: "No sd binary." } });
+  it("says why there is no engine in plain words, the raw reason under Details, and offers no download", () => {
+    const markup = html({ status: { ...status, installed: false, engineAvailable: false, engineReason: "No sd binary." } });
+    expect(markup).toContain("The upscaler&#x27;s engine is missing from this install.");
     expect(markup).toContain("No sd binary.");
+    expect(markup).not.toContain(">Download</button>");
     expect(startDisabled(markup)).toBe(true);
   });
 
@@ -100,7 +102,7 @@ describe("an upscaled picture in the Gallery", () => {
   it("says what it was made from and offers no settings to reuse", () => {
     const markup = card({ upscale: { scale: 2, sourceWidth: 512, sourceHeight: 384, sourceName: "fox.png" } });
     expect(markup).toContain("Upscaled 2x from 512 x 384");
-    expect(markup).not.toContain("Vary Seed");
-    expect(card({})).toContain("Vary Seed");
+    expect(markup).not.toContain("Vary seed");
+    expect(card({})).toContain("Vary seed");
   });
 });

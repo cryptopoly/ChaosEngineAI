@@ -17,6 +17,15 @@ import { VideoStudioRuntimeBanner } from "./VideoStudioRuntimeBanner";
 import type { VideoStudioTabProps } from "./videoStudioProps";
 import { videoEngineProblem } from "./videoStudioStatus";
 
+/**
+ * " — {family}" after a variant's name, left out when the name already starts with the family's name
+ * ("LTX-2.3 · distilled 4-bit (diffusers)" in "LTX-2.3 (diffusers)"), so the option does not say it twice.
+ */
+export function familySuffix(variantName: string, familyName: string): string {
+  const base = familyName.replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
+  return base && variantName.trim().toLowerCase().startsWith(base) ? "" : ` — ${familyName}`;
+}
+
 interface SectionProps {
   p: VideoStudioTabProps;
   m: VideoStudioModel;
@@ -113,7 +122,7 @@ export function VideoStudioModelBar({
   return (
     <div className="video-studio__model">
       <label className="video-studio__picker">
-        {t("video.modelLabel", { defaultValue: "Video Model" })}
+        {t("video.modelLabel", { defaultValue: "Model" })}
         {m.hasAnyInstalled ? (
           <select className="text-input" value={p.selectedVideoModelId} onChange={(event) => p.onSelectedVideoModelIdChange(event.target.value)}>
             {recommendedFamiliesFirst(m.studioFamilies, jobs).flatMap((family) =>
@@ -126,7 +135,8 @@ export function VideoStudioModelBar({
                     : ` (${t("videoStudio.modelOption.incomplete", { defaultValue: "incomplete" })})`;
                 return (
                   <option key={option.id} value={option.id}>
-                    {adviceOptionLabel(tf, option.name, option, jobs)} — {family.name}
+                    {adviceOptionLabel(tf, option.name, option, jobs)}
+                    {familySuffix(option.name, family.name)}
                     {suffix}
                   </option>
                 );
@@ -211,7 +221,7 @@ export function VideoStudioModelBar({
                       : t("videoStudio.badges.notDownloaded", { defaultValue: "Not downloaded" })}
                   </span>
                 )}
-                {p.selectedVideoLoaded ? <span className="badge accent">{t("videoStudio.badges.inMemory", { defaultValue: "In Memory" })}</span> : null}
+                {p.selectedVideoLoaded ? <span className="badge accent">{t("videoStudio.badges.inMemory", { defaultValue: "In memory" })}</span> : null}
                 {p.videoRuntimeLoadedDifferentModel && p.loadedVideoVariant ? (
                   <span className="badge muted">
                     {t("videoStudio.badges.loadedModel", { defaultValue: "Loaded model: {name}", name: p.loadedVideoVariant.name })}

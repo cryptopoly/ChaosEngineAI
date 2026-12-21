@@ -2,7 +2,7 @@
   "image": {
     "subtitle": "Choose a model, prompt it, and iterate on saved outputs",
     "savedOutputsLabel": "saved outputs",
-    "recentOutputsTitle": "Recent Outputs",
+    "recentOutputsTitle": "Recent outputs",
     "prompt": "Prompt",
     "negativePrompt": "Negative prompt",
     "width": "Width",
@@ -24,8 +24,8 @@
     "openFolder": "Show in folder",
     "modelLabel": "Model",
     "noModelsOption": "No models installed — download one from Images > Models",
-    "aspectRatio": "Aspect Ratio",
-    "qualityPreset": "Quality Preset",
+    "aspectRatio": "Aspect ratio",
+    "qualityPreset": "Quality preset",
     "previewLabel": "Preview",
     "diffusionCache": "Diffusion cache",
     "modal": {
@@ -37,7 +37,7 @@
       "imageReady": "Image ready",
       "cancelledBody": "You cancelled this generation. No image was saved.",
       "modelStillLoaded": "The model is still loaded — next Generate will start without the cold-start wait.",
-      "savedToGallery": "Saved To Gallery",
+      "savedToGallery": "Saved to Gallery",
       "phaseLoading": "Loading model into memory",
       "phaseEncoding": "Encoding prompt",
       "phaseDiffusing": "Diffusing {count, plural, one {# image} other {# images}}",
@@ -48,8 +48,8 @@
       "stepsCount": "{count, plural, one {# step} other {# steps}}",
       "seedValue": "Seed {seed}",
       "generatedCount": "Generated {count} images in this run. Click a thumbnail to inspect a different result.",
-      "useSameSettings": "Use Same Settings",
-      "varySeed": "Vary Seed",
+      "useSameSettings": "Use same settings",
+      "varySeed": "Vary seed",
       "open": "Open",
       "reveal": "Reveal",
       "delete": "Delete",
@@ -64,7 +64,8 @@
       "retry": "Retry install",
       "update": "Update mflux engine",
       "install": "Install mflux engine"
-    }
+    },
+    "checkingModels": "Checking models…"
   },
   "video": {
     "prompt": "Prompt",
@@ -77,7 +78,7 @@
     "generating": "Generating video…",
     "encoding": "Encoding…",
     "saveVideo": "Save video",
-    "modelLabel": "Video Model",
+    "modelLabel": "Model",
     "qualityPreset": "Quality preset",
     "aspectRatio": "Aspect ratio",
     "modal": {
@@ -88,7 +89,7 @@
       "ready": "Video ready",
       "cancelledBody": "You cancelled this generation. No clip was saved.",
       "modelStillLoaded": "The model is still loaded — next Generate will start without the cold-start wait.",
-      "savedToGallery": "Saved To Gallery",
+      "savedToGallery": "Saved to Gallery",
       "loadError": "Could not load video.",
       "phaseLoading": "Loading model into memory",
       "phaseEncoding": "Encoding prompt",
@@ -104,7 +105,7 @@
       "seedValue": "Seed {seed}",
       "renderTime": "{seconds}s render",
       "openGallery": "Open Gallery",
-      "revealFile": "Reveal File",
+      "revealFile": "Reveal file",
       "delete": "Delete",
       "cancelGeneration": "Cancel generation",
       "close": "Close",
@@ -127,7 +128,7 @@
     "cudaTorchRestartHint": "The running backend still has the old torch in its module cache. Restart the backend to activate the new wheel{index}.",
     "gpuNotActive": "GPU acceleration not active.",
     "restarting": "Restarting...",
-    "restartBackend": "Restart Backend",
+    "restartBackend": "Restart backend",
     "installingCudaTorch": "Installing CUDA torch...",
     "installCudaTorch": "Install CUDA torch",
     "realGenerationAvailable": "Real local generation available",
@@ -142,16 +143,18 @@
     "summaryNotLoaded": "{selected} is installed locally but not loaded yet. The first generate will take longer while the diffusion pipeline warms up.",
     "summaryNotInstalled": "{selected} is not installed locally. Download it from the Models page to enable local generation.",
     "summaryOnDemand": "Model will load on demand when you generate.",
-    "preloadModel": "Preload Model",
-    "unloadModel": "Unload Model",
+    "preloadModel": "Preload model",
+    "unloadModel": "Unload model",
     "unloadNamed": "Unload {name}",
     "gpuRuntimeInstalledIntro": "GPU runtime installed to",
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "The running backend still has its old import cache — click Restart Backend to activate the new runtime, then image generation will use your GPU.",
     "restartBackendToActivate": "Restart Backend to activate",
-    "gpuRuntimeInstallPrompt": "Install the GPU image runtime (torch + diffusers + accelerate + transformers, ~2.5 GB) to enable real local generation. Writes to a persistent user-local folder so app updates don't wipe it.",
     "installing": "Installing...",
-    "installGpuRuntime": "Install GPU runtime"
+    "installGpuRuntime": "Install GPU runtime",
+    "gpuRuntimeNeed": "Pictures need the image engine (about 2.5 GB). It installs once, into your own folder, so app updates keep it.",
+    "gpuRuntimeDetails": "Details",
+    "gpuRuntimeParts": "The image engine is torch, diffusers, accelerate and transformers. Restart backend picks up an engine that was installed while the app was running."
   },
   "imageStudio": {
     "generateTitle": {
@@ -165,9 +168,9 @@
     },
     "badges": {
       "installed": "Installed",
-      "loadedInMemory": "Loaded In Memory",
-      "loadsOnFirstGenerate": "Loads On First Generate",
-      "loadingIntoMemory": "Loading Into Memory",
+      "loadedInMemory": "Loaded in memory",
+      "loadsOnFirstGenerate": "Loads on first generate",
+      "loadingIntoMemory": "Loading into memory",
       "downloaded": "Downloaded"
     },
     "noModelsCallout": {
@@ -186,9 +189,9 @@
       "cancel": "Cancel",
       "resume": "Resume",
       "delete": "Delete",
-      "retry": "Retry Download",
+      "retry": "Retry download",
       "complete": "Download complete",
-      "downloadModel": "Download Model"
+      "downloadModel": "Download model"
     },
     "prompt": {
       "label": "Prompt",
@@ -262,7 +265,7 @@
         "hint": "Best default"
       },
       "quality": {
-        "label": "High Quality",
+        "label": "High quality",
         "hint": "Slower final pass"
       }
     },
@@ -359,7 +362,8 @@
       "backendOffline": "Backend is offline.",
       "busy": "Busy…",
       "dangerLevel": "This configuration is likely to crash the backend. Tick \"Run anyway\" in the run estimate after reviewing the warning, or lower resolution/frames/model.",
-      "lipSyncLength": "Lip sync needs a clip of {min} to {max} s. Change the clip length."
+      "lipSyncLength": "Lip sync needs a clip of {min} to {max} s. Change the clip length.",
+      "noneInstalled": "No video model installed."
     },
     "generateTitle": "Start generating this clip.",
     "memory": {
@@ -388,7 +392,7 @@
       "installed": "Installed",
       "incomplete": "Incomplete",
       "notDownloaded": "Not downloaded",
-      "inMemory": "In Memory",
+      "inMemory": "In memory",
       "loadedModel": "Loaded model: {name}"
     },
     "prompt": {
@@ -610,8 +614,7 @@
       "empty": "Saved generations, filters, and quick reuse actions"
     },
     "actions": {
-      "studio": "Studio",
-      "installedModels": "Installed"
+      "openStudio": "Open Studio"
     },
     "toolbar": {
       "searchPlaceholder": "Prompt, model, runtime note",
@@ -629,7 +632,7 @@
       "frameLandscape": "Landscape",
       "sortNewest": "Newest first",
       "sortOldest": "Oldest first",
-      "clearFilters": "Clear Filters"
+      "clearFilters": "Clear filters"
     },
     "empty": {
       "firstGeneration": "No images yet. Images you generate in Image Studio are saved here.",
@@ -643,9 +646,8 @@
       "empty": "Saved video renders"
     },
     "actions": {
-      "autoPlay": "Auto-Play",
-      "openStudio": "Open Studio",
-      "installedModels": "Installed"
+      "autoPlay": "Auto-play",
+      "openStudio": "Open Studio"
     },
     "empty": {
       "body": "No video outputs yet. Load a model in the Studio and generate a clip — finished renders will land here.",
@@ -666,7 +668,7 @@
         "render": "{seconds}s render"
       },
       "expand": "Expand",
-      "revealFile": "Reveal File",
+      "revealFile": "Reveal file",
       "delete": "Delete",
       "soundOn": "Turn sound on",
       "soundOff": "Mute",
@@ -1068,7 +1070,8 @@
     "studio": {
       "title": "Voice Studio",
       "openModels": "Open Voice Models",
-      "cloneTask": "Clone a voice"
+      "cloneTask": "Clone a voice",
+      "library": "Library"
     },
     "savedToLibrary": "Saved to Library",
     "saveToLibrary": "Save to Library",
@@ -1647,7 +1650,7 @@
       "latestTrack": "Latest track",
       "latestSound": "Latest sound",
       "emptyRunning": "Your track shows here when it is done.",
-      "revealFile": "Reveal File",
+      "revealFile": "Reveal file",
       "copyFailed": "The copy in your folder could not be saved: {reason}"
     },
     "options": {
@@ -1811,10 +1814,10 @@
       "titleLabel": "Title (optional)",
       "titlePlaceholder": "Names the file and its tags",
       "folderLabel": "Save to",
-      "libraryDefault": "Music Library only (default)",
-      "choose": "Choose folder…",
       "useDefault": "Use the default",
-      "note": "A copy named after the title is saved in this folder too."
+      "note": "A copy named after the title is saved in this folder too.",
+      "libraryOnly": "Music Library only",
+      "change": "Change…"
     }
   },
   "audioPlayer": {
@@ -2808,7 +2811,6 @@
       "music": "Music ({n})",
       "sounds": "Sound effects ({n})"
     },
-    "loadAudio": "Load the audio",
     "loading": "Loading your library…",
     "makeAnother": "Make another like this",
     "more": "More actions",
@@ -2824,7 +2826,7 @@
       "oldest": "Oldest first"
     },
     "subtitle": "{tracks, plural, one {# track} other {# tracks}} · {sounds, plural, one {# sound} other {# sounds}} · {size} on disk",
-    "revealFile": "Reveal File"
+    "revealFile": "Reveal file"
   },
   "musicModels": {
     "action": {
@@ -3210,7 +3212,7 @@
       "browseTitle": "Choose a video to upscale",
       "filterName": "Videos",
       "browseFailed": "The file picker is not available here. Paste the full path of the video instead.",
-      "hint": "Or use Upscale this on a clip in the Video Gallery. The new film is saved in your video folder, under upscaled.",
+      "hint": "Or use Upscale this on a clip in the Video Gallery. The new video is saved in your video folder, under upscaled.",
       "chosenSized": "{name}, {width} × {height}"
     },
     "quality": {
@@ -3227,7 +3229,7 @@
       "target": "{height}p",
       "result": "The result will be {width} × {height}.",
       "limit": "The result would be {width}x{height}; the limit is {max} pixels on a side. Choose a smaller scale or a smaller target size.",
-      "needsSize": "The target sizes need the size of the video, which is read when you choose the file. Choose 2x or 4x until it has been read.",
+      "needsSize": "Sizes such as 1080p show once the video's own size has been read.",
       "notBigger": "The video is already this tall or taller."
     },
     "deinterlace": "Deinterlace first (for TV or tape recordings that show comb-like lines on movement)",
@@ -3254,7 +3256,7 @@
       "reveal": "Show in folder",
       "dismiss": "Close",
       "play": "Play the result",
-      "playLoading": "Loading the film…"
+      "playLoading": "Loading the video…"
     },
     "compare": {
       "before": "Before",
@@ -3264,8 +3266,8 @@
       "beforeAlt": "First frame of the original video",
       "afterAlt": "First frame of the upscaled video",
       "loading": "Loading the first frame…",
-      "playMissing": "The app can no longer play this film itself (it was restarted since). Use Open the result or Show in folder.",
-      "playFailed": "Could not load the film: {error}"
+      "playMissing": "The app can no longer play this video itself (it was restarted since). Use Open the result or Show in folder.",
+      "playFailed": "Could not load the video: {error}"
     },
     "deinterlaceUnavailable": "Deinterlacing is not available: the video tools on this computer cannot do it.",
     "probe": {
@@ -3310,13 +3312,18 @@
     },
     "result": {
       "label": "Latest upscale",
-      "empty": "Choose a video and press Start upscaling. The new film shows here."
+      "empty": "Choose a video and press Start upscaling. The new video shows here."
     },
     "chooseFirst": "Choose a video to start.",
     "folder": {
       "label": "Save to {path}",
       "change": "Change folder…",
-      "reset": "Use default"
+      "reset": "Use default",
+      "group": "Output",
+      "defaultSummary": "Video folder"
+    },
+    "header": {
+      "gallery": "Gallery"
     }
   },
   "guide": {
@@ -3483,7 +3490,9 @@
     "failed": "Upscale failed",
     "cancelledBody": "You cancelled this upscale. No image was saved.",
     "cancel": "Cancel upscale",
-    "madeFrom": "{scale}x of {width} x {height}"
+    "madeFrom": "{scale}x of {width} x {height}",
+    "engineMissing": "The upscaler's engine is missing from this install. Reinstalling the app puts it back.",
+    "engineDetails": "Details"
   },
   "viewer": {
     "open": "Open large",

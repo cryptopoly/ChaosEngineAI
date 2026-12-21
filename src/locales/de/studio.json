@@ -64,7 +64,8 @@
       "retry": "Installation wiederholen",
       "update": "mflux-Engine aktualisieren",
       "install": "mflux-Engine installieren"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "Prompt",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "Das laufende Backend hat noch seinen alten Import-Cache — klicke auf „Backend neu starten“, um die neue Laufzeit zu aktivieren; danach nutzt die Bildgenerierung deine GPU.",
     "restartBackendToActivate": "Backend neu starten zum Aktivieren",
-    "gpuRuntimeInstallPrompt": "Installiere die GPU-Bildlaufzeit (torch + diffusers + accelerate + transformers, ~2,5 GB), um echte lokale Generierung zu aktivieren. Sie wird in einen dauerhaften benutzerlokalen Ordner geschrieben, damit App-Updates sie nicht löschen.",
     "installing": "Wird installiert...",
-    "installGpuRuntime": "GPU-Laufzeit installieren"
+    "installGpuRuntime": "GPU-Laufzeit installieren",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {
@@ -359,7 +362,8 @@
       "backendOffline": "Backend ist offline.",
       "busy": "Beschäftigt…",
       "dangerLevel": "Diese Konfiguration führt wahrscheinlich zum Absturz des Backends. Prüfe die Warnung und setze dann in der Ausführungsschätzung das Häkchen bei „Trotzdem ausführen“, oder verringere Auflösung, Bildanzahl oder Modell.",
-      "lipSyncLength": "Lippensynchronisation braucht einen Clip von {min} bis {max} s. Ändere die Clip-Länge."
+      "lipSyncLength": "Lippensynchronisation braucht einen Clip von {min} bis {max} s. Ändere die Clip-Länge.",
+      "noneInstalled": null
     },
     "generateTitle": "Diesen Clip generieren.",
     "memory": {
@@ -610,8 +614,7 @@
       "empty": "Gespeicherte Generierungen, Filter und schnelle Wiederverwendungsaktionen"
     },
     "actions": {
-      "studio": "Studio",
-      "installedModels": "Installiert"
+      "openStudio": null
     },
     "toolbar": {
       "searchPlaceholder": "Prompt, Modell, Laufzeit-Notiz",
@@ -644,8 +647,7 @@
     },
     "actions": {
       "autoPlay": "Auto-Play",
-      "openStudio": "Studio öffnen",
-      "installedModels": "Installiert"
+      "openStudio": "Studio öffnen"
     },
     "empty": {
       "body": "Noch keine Videoausgaben. Lade ein Modell im Studio und generiere einen Clip — fertige Renders landen hier.",
@@ -1068,7 +1070,8 @@
     "studio": {
       "title": "Sprachstudio",
       "openModels": "Sprachmodelle öffnen",
-      "cloneTask": "Eine Stimme klonen"
+      "cloneTask": "Eine Stimme klonen",
+      "library": null
     },
     "savedToLibrary": "In der Bibliothek gespeichert",
     "saveToLibrary": "In der Bibliothek speichern",
@@ -1811,10 +1814,10 @@
       "titleLabel": "Titel (optional)",
       "titlePlaceholder": "Benennt die Datei und ihre Tags",
       "folderLabel": "Speichern in",
-      "libraryDefault": "Nur Musikbibliothek (Standard)",
-      "choose": "Ordner wählen…",
       "useDefault": "Standard verwenden",
-      "note": "Eine nach dem Titel benannte Kopie wird auch in diesem Ordner gespeichert."
+      "note": "Eine nach dem Titel benannte Kopie wird auch in diesem Ordner gespeichert.",
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {
@@ -2808,7 +2811,6 @@
       "music": "Musik ({n})",
       "sounds": "Soundeffekte ({n})"
     },
-    "loadAudio": "Audio laden",
     "loading": "Deine Bibliothek wird geladen…",
     "makeAnother": "Noch einen wie diesen erstellen",
     "more": "Weitere Aktionen",
@@ -3316,7 +3318,12 @@
     "folder": {
       "label": "Speichern unter {path}",
       "change": "Ordner ändern…",
-      "reset": "Standard verwenden"
+      "reset": "Standard verwenden",
+      "group": null,
+      "defaultSummary": null
+    },
+    "header": {
+      "gallery": null
     }
   },
   "guide": {
@@ -3483,7 +3490,9 @@
     "failed": "Hochskalieren fehlgeschlagen",
     "cancelledBody": "Du hast dieses Hochskalieren abgebrochen. Es wurde kein Bild gespeichert.",
     "cancel": "Hochskalieren abbrechen",
-    "madeFrom": "{scale}x von {width} x {height}"
+    "madeFrom": "{scale}x von {width} x {height}",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "Groß öffnen",

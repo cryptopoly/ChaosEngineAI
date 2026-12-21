@@ -64,7 +64,8 @@
       "retry": "インストールを再試行",
       "update": "mflux エンジンをアップデート",
       "install": "mflux エンジンをインストール"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "プロンプト",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "実行中のバックエンドにはまだ古いインポートキャッシュが残っています — バックエンドを再起動して新しいランタイムを有効化すると、画像生成で GPU が使用されます。",
     "restartBackendToActivate": "有効化するにはバックエンドを再起動してください",
-    "gpuRuntimeInstallPrompt": "実際のローカル生成を有効にするには、GPU 画像ランタイム（torch + diffusers + accelerate + transformers、約 2.5 GB）をインストールしてください。ユーザーローカルの永続フォルダに書き込まれるため、アプリを更新しても消えません。",
     "installing": "インストール中...",
-    "installGpuRuntime": "GPU ランタイムをインストール"
+    "installGpuRuntime": "GPU ランタイムをインストール",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {
@@ -359,7 +362,8 @@
       "backendOffline": "バックエンドはオフラインです。",
       "busy": "ビジー…",
       "dangerLevel": "この設定ではバックエンドがクラッシュする可能性が高いです。警告を確認したうえで、実行見積もりの「それでも実行」にチェックを入れるか、解像度・フレーム数・モデルを下げてください。",
-      "lipSyncLength": "リップシンクには {min} ~ {max} 秒のクリップが必要です。クリップの長さを変更してください。"
+      "lipSyncLength": "リップシンクには {min} ~ {max} 秒のクリップが必要です。クリップの長さを変更してください。",
+      "noneInstalled": null
     },
     "generateTitle": "このクリップの生成を開始します。",
     "memory": {
@@ -610,8 +614,7 @@
       "empty": "保存された生成物、フィルター、クイック再利用アクション"
     },
     "actions": {
-      "studio": "スタジオ",
-      "installedModels": "インストール済み"
+      "openStudio": null
     },
     "toolbar": {
       "searchPlaceholder": "プロンプト、モデル、ランタイムメモ",
@@ -644,8 +647,7 @@
     },
     "actions": {
       "autoPlay": "自動再生",
-      "openStudio": "スタジオを開く",
-      "installedModels": "インストール済み"
+      "openStudio": "スタジオを開く"
     },
     "empty": {
       "body": "動画出力はまだありません。スタジオでモデルを読み込んでクリップを生成すると、完了したレンダーがここに表示されます。",
@@ -1068,7 +1070,8 @@
     "studio": {
       "title": "音声スタジオ",
       "openModels": "音声モデルを開く",
-      "cloneTask": "ボイスをクローン"
+      "cloneTask": "ボイスをクローン",
+      "library": null
     },
     "savedToLibrary": "ライブラリに保存しました",
     "saveToLibrary": "ライブラリに保存",
@@ -1811,10 +1814,10 @@
       "titleLabel": "タイトル(任意)",
       "titlePlaceholder": "ファイル名とタグに使われます",
       "folderLabel": "保存先",
-      "libraryDefault": "音楽ライブラリのみ(既定)",
-      "choose": "フォルダを選択…",
       "useDefault": "既定に戻す",
-      "note": "タイトル名のコピーもこのフォルダに保存されます。"
+      "note": "タイトル名のコピーもこのフォルダに保存されます。",
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {
@@ -2808,7 +2811,6 @@
       "music": "音楽（{n}）",
       "sounds": "効果音（{n}）"
     },
-    "loadAudio": "オーディオを読み込む",
     "loading": "ライブラリを読み込み中…",
     "makeAnother": "これと似たものをもう1つ作る",
     "more": "その他の操作",
@@ -3316,7 +3318,12 @@
     "folder": {
       "label": "{path} に保存",
       "change": "フォルダーを変更…",
-      "reset": "既定を使う"
+      "reset": "既定を使う",
+      "group": null,
+      "defaultSummary": null
+    },
+    "header": {
+      "gallery": null
     }
   },
   "guide": {
@@ -3483,7 +3490,9 @@
     "failed": "アップスケールに失敗しました",
     "cancelledBody": "このアップスケールをキャンセルしました。画像は保存されていません。",
     "cancel": "アップスケールをキャンセル",
-    "madeFrom": "{width} x {height} の {scale} 倍"
+    "madeFrom": "{width} x {height} の {scale} 倍",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "拡大して開く",

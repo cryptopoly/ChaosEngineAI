@@ -8,16 +8,19 @@ import { useMemo, useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { TabRequest } from "../../constants";
 import { AudioPlayer } from "../../components/AudioPlayer";
-import { CloseIcon, PlusIcon } from "../../components/icons/ActionIcons";
+import { CloseIcon, PlayIcon, PlusIcon } from "../../components/icons/ActionIcons";
+import { WaveformCanvas } from "../../components/WaveformCanvas";
+import { formatClock } from "../voice/audio";
 import { MediaLibraryCard } from "../../components/MediaLibraryCard";
 import { Panel } from "../../components/Panel";
-import { ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
+import { ProjectChip, ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
 import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
 import type { FilterChip } from "../../components/FilterChips";
 import type { UseMusicState } from "../../hooks/useMusicState";
 import { useRefreshWhileOpen } from "../../hooks/useRefreshWhileOpen";
+import { formatImageTimestamp } from "../../utils";
 import type { MusicLibraryItem } from "../../types";
 import { ALL_PROJECTS, projectOptions, untaggedCount } from "../../utils/galleryProject";
 import { ConfirmDialog } from "../storyboard/ConfirmDialog";
@@ -53,29 +56,52 @@ export interface MusicLibraryTabProps {
 
 /**
  * A card fetches and decodes its audio only when the user shows interest (hover, focus or a press), not when it
- * scrolls into view, so a long library opens without reading every file.
+ * scrolls into view, so a long library opens without reading every file. Until then it shows a play button: one
+ * press loads the file and starts playing.
  */
 export function LibraryPlayer({ item }: { item: MusicLibraryItem }) {
   const { t } = useTranslation("studio");
   const [engaged, setEngaged] = useState(false);
+  const [pressed, setPressed] = useState(false);
   const audio = useTrackAudio(item.id, item.durationS ?? 0, engaged);
   const engage = () => setEngaged(true);
+  const seconds = item.durationS ?? 0;
   return (
     <div className="music-library__player" onPointerEnter={engage} onFocusCapture={engage}>
       {audio.url ? (
-        <AudioPlayer src={audio.url} durationS={item.durationS ?? 0} peaks={audio.peaks} label={item.title} />
+        <AudioPlayer src={audio.url} durationS={seconds} peaks={audio.peaks} label={item.title} autoPlay={pressed} />
       ) : audio.failed ? (
         <p className="muted-text">{t("musicStudio.result.audioFailed", { defaultValue: "The audio file could not be loaded." })}</p>
-      ) : engaged ? (
-        <p className="muted-text">{t("musicStudio.result.audioLoading", { defaultValue: "Loading the audio…" })}</p>
       ) : (
-        <button type="button" className="secondary-button" onClick={engage}>
-          {t("musicLibrary.loadAudio", { defaultValue: "Load the audio" })}
-        </button>
+        <div className="audio-player music-library__idle-player">
+          <div className="audio-player__controls">
+            <button
+              type="button"
+              className="secondary-button audio-player__button"
+              aria-label={t("musicStudio.result.play", { defaultValue: "Play {title}, {seconds} seconds", title: item.title, seconds: Math.round(seconds) })}
+              aria-busy={pressed || undefined}
+              disabled={pressed}
+              onClick={() => {
+                setPressed(true);
+                engage();
+              }}
+            >
+              <PlayIcon />
+            </button>
+          </div>
+          <div className="audio-player__wave">
+            <WaveformCanvas peaks={NO_PEAKS} progress={0} />
+          </div>
+          <span className="audio-player__time">
+            {pressed ? t("musicStudio.result.audioLoading", { defaultValue: "Loading the audio…" }) : `${formatClock(0)} / ${formatClock(seconds)}`}
+          </span>
+        </div>
       )}
     </div>
   );
 }
+
+const NO_PEAKS: number[] = [];
 
 function TagEditor({ item, onChange }: { item: MusicLibraryItem; onChange: (tags: string[]) => void }) {
   const { t } = useTranslation("studio");
@@ -156,7 +182,7 @@ function RenameField({ item, onRename, onDone }: { item: MusicLibraryItem; onRen
 }
 
 export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExternalUrl, onRevealPath }: MusicLibraryTabProps) {
-  const { t } = useTranslation("studio");
+  const { t, i18n } = useTranslation("studio");
   const { library, runtime } = music;
   const storyboard = useSendToStoryboard((tab) => onTabChange(tab));
   const [filter, setFilter] = useState<LibraryFilter>(DEFAULT_LIBRARY_FILTER);
@@ -272,8 +298,9 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
           };
           const revealPath = itemRevealPath(runtime?.libraryDir, item);
           const size = megabytes(item.sizeBytes);
-          const date = new Date(item.createdAt * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-          const meta = [clock(item.durationS), item.modelName, size, date, item.seed != null ? t("musicStudio.result.seed", { defaultValue: "seed {seed}", seed: item.seed }) : null, item.projectName ? t("galleryProject.chip", { defaultValue: "From project {name}", name: item.projectName }) : null]
+          // The galleries' date: short, no seconds (one formatter for the four libraries).
+          const date = formatImageTimestamp(new Date(item.createdAt * 1000).toISOString(), i18n.language);
+          const meta = [clock(item.durationS), item.modelName, size, date, item.seed != null ? t("musicStudio.result.seed", { defaultValue: "seed {seed}", seed: item.seed }) : null]
             .filter(Boolean)
             .join(" · ");
           return (
@@ -288,6 +315,7 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
                 }
                 badge={item.kind === "sound" ? t("musicLibrary.kind.sound", { defaultValue: "Sound" }) : t("musicLibrary.kind.track", { defaultValue: "Track" })}
                 meta={meta}
+                chips={item.projectName ? <ProjectChip name={item.projectName} /> : undefined}
                 preview={item.caption}
                 selected={selected.has(item.id)}
                 onSelect={(on) => toggle(item.id, on)}
@@ -304,7 +332,7 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
                   },
                   { id: "rename", label: t("musicLibrary.rename", { defaultValue: "Rename" }), onClick: () => setRenaming(item.id) },
                   ...(onRevealPath && revealPath
-                    ? [{ id: "reveal", label: t("musicLibrary.revealFile", { defaultValue: "Reveal File" }), onClick: () => onRevealPath(revealPath) }]
+                    ? [{ id: "reveal", label: t("musicLibrary.revealFile", { defaultValue: "Reveal file" }), onClick: () => onRevealPath(revealPath) }]
                     : []),
                 ]}
                 menu={[
@@ -424,8 +452,11 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
         className="span-2 music-library panel-scroll gallery-page"
       >
         <PageHeaderActions>
-          <button type="button" className="primary-button" onClick={() => onTabChange("music-studio")}>
+          <button type="button" className="secondary-button" onClick={() => onTabChange("music-studio")}>
             {t("musicLibrary.openStudio", { defaultValue: "Open Studio" })}
+          </button>
+          <button type="button" className="secondary-button" onClick={() => onTabChange("music-models")}>
+            {t("studioKit.models", { defaultValue: "Models" })}
           </button>
         </PageHeaderActions>
         {toolbar}

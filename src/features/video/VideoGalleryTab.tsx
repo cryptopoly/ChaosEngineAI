@@ -98,7 +98,7 @@ export function VideoGalleryTab({
           {tStudio("videoGallery.actions.openStudio", { defaultValue: "Open Studio" })}
         </button>
         <button className="secondary-button" type="button" onClick={() => onActiveTabChange(modelsPageRequest("video", "installed"))}>
-          {tStudio("videoGallery.actions.installedModels", { defaultValue: "Installed" })}
+          {tStudio("studioKit.models", { defaultValue: "Models" })}
         </button>
       </PageHeaderActions>
       <Panel
@@ -149,7 +149,7 @@ export function VideoGalleryTab({
                   checked={autoPlayVideos}
                   onChange={(event) => setAutoPlayVideos(event.target.checked)}
                 />
-                <span>{tStudio("videoGallery.actions.autoPlay", { defaultValue: "Auto-Play" })}</span>
+                <span>{tStudio("videoGallery.actions.autoPlay", { defaultValue: "Auto-play" })}</span>
               </label>
             }
           />

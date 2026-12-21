@@ -72,7 +72,9 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
   // to add "danger risk without explicit acknowledgement" to the chain.
   // Keeping the base chain readable here; see ``generateDisabledReason``
   // reassignment after ``generationSafety``.
-  let generateDisabledReason: string | null = !selectedVideoVariant
+  let generateDisabledReason: string | null = !model.hasAnyInstalled
+    ? t("videoStudio.disabled.noneInstalled", { defaultValue: "No video model installed." })
+    : !selectedVideoVariant
     ? t("videoStudio.disabled.noModel", { defaultValue: "Choose a video model first." })
     : !isDownloaded
       ? t("videoStudio.disabled.notInstalled", {

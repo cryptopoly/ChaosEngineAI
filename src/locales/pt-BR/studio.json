@@ -64,7 +64,8 @@
       "retry": "Tentar instalar de novo",
       "update": "Atualizar motor mflux",
       "install": "Instalar motor mflux"
-    }
+    },
+    "checkingModels": null
   },
   "video": {
     "prompt": "Prompt",
@@ -149,9 +150,11 @@
     "extrasFallback": "extras",
     "gpuRuntimeInstalledOutro": "O backend em execução ainda tem o cache de importação antigo — clique em Reiniciar backend para ativar o novo runtime; depois, a geração de imagens usará sua GPU.",
     "restartBackendToActivate": "Reinicie o Backend para ativar",
-    "gpuRuntimeInstallPrompt": "Instale o runtime de imagem para GPU (torch + diffusers + accelerate + transformers, ~2,5 GB) para habilitar a geração local real. Os arquivos são gravados em uma pasta persistente do usuário, então as atualizações do app não os apagam.",
     "installing": "Instalando...",
-    "installGpuRuntime": "Instalar runtime de GPU"
+    "installGpuRuntime": "Instalar runtime de GPU",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "imageStudio": {
     "generateTitle": {
@@ -359,7 +362,8 @@
       "backendOffline": "O backend está offline.",
       "busy": "Ocupado…",
       "dangerLevel": "É provável que esta configuração derrube o backend. Depois de revisar o aviso, marque \"Executar mesmo assim\" na estimativa da execução, ou reduza a resolução, os quadros ou o modelo.",
-      "lipSyncLength": "A sincronização labial precisa de um clipe de {min} a {max} s. Altere a duração do clipe."
+      "lipSyncLength": "A sincronização labial precisa de um clipe de {min} a {max} s. Altere a duração do clipe.",
+      "noneInstalled": null
     },
     "generateTitle": "Iniciar a geração deste clipe.",
     "memory": {
@@ -610,8 +614,7 @@
       "empty": "Gerações salvas, filtros e ações de reutilização rápida"
     },
     "actions": {
-      "studio": "Estúdio",
-      "installedModels": "Instalados"
+      "openStudio": null
     },
     "toolbar": {
       "searchPlaceholder": "Prompt, modelo, nota de runtime",
@@ -644,8 +647,7 @@
     },
     "actions": {
       "autoPlay": "Reprodução automática",
-      "openStudio": "Abrir Estúdio",
-      "installedModels": "Instalados"
+      "openStudio": "Abrir Estúdio"
     },
     "empty": {
       "body": "Nenhuma saída de vídeo ainda. Carregue um modelo no Estúdio e gere um clipe — renderizações concluídas aparecerão aqui.",
@@ -1068,7 +1070,8 @@
     "studio": {
       "title": "Estúdio de voz",
       "openModels": "Abrir Modelos de voz",
-      "cloneTask": "Clonar uma voz"
+      "cloneTask": "Clonar uma voz",
+      "library": null
     },
     "savedToLibrary": "Salvo na biblioteca",
     "saveToLibrary": "Salvar na biblioteca",
@@ -1811,10 +1814,10 @@
       "titleLabel": "Título (opcional)",
       "titlePlaceholder": "Dá nome ao arquivo e às etiquetas",
       "folderLabel": "Salvar em",
-      "libraryDefault": "Somente a biblioteca de música (padrão)",
-      "choose": "Escolher pasta…",
       "useDefault": "Usar o padrão",
-      "note": "Uma cópia com o nome do título também é salva nesta pasta."
+      "note": "Uma cópia com o nome do título também é salva nesta pasta.",
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {
@@ -2808,7 +2811,6 @@
       "music": "Música ({n})",
       "sounds": "Efeitos sonoros ({n})"
     },
-    "loadAudio": "Carregar o áudio",
     "loading": "Carregando sua biblioteca…",
     "makeAnother": "Criar outro como este",
     "more": "Mais ações",
@@ -3316,7 +3318,12 @@
     "folder": {
       "label": "Salvar em {path}",
       "change": "Mudar pasta…",
-      "reset": "Usar o padrão"
+      "reset": "Usar o padrão",
+      "group": null,
+      "defaultSummary": null
+    },
+    "header": {
+      "gallery": null
     }
   },
   "guide": {
@@ -3483,7 +3490,9 @@
     "failed": "A ampliação falhou",
     "cancelledBody": "Você cancelou esta ampliação. Nenhuma imagem foi salva.",
     "cancel": "Cancelar ampliação",
-    "madeFrom": "{scale}x de {width} x {height}"
+    "madeFrom": "{scale}x de {width} x {height}",
+    "engineMissing": null,
+    "engineDetails": null
   },
   "viewer": {
     "open": "Abrir em tamanho grande",

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MediaLibraryCard } from "../../components/MediaLibraryCard";
-import { ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
+import { ProjectChip, ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
 import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
@@ -18,6 +18,7 @@ import { downloadBlob, formatClock } from "./audio";
 import { exportTranscript, speakerNamer, type ExportFormat } from "./studio/transcript";
 import { clearLibraryFilter, peekLibraryFilter, speechVoice } from "./libraryVoice";
 import { appConfirmAction } from "../../utils/appConfirm";
+import { formatImageTimestamp } from "../../utils";
 import { useRefreshWhileOpen } from "../../hooks/useRefreshWhileOpen";
 
 export interface VoiceLibraryTabProps {
@@ -53,7 +54,7 @@ export function LibraryCard({
   onSpeakAgain?: (request: { voice: string; text: string }) => void;
   storyboard: UseSendToStoryboard;
 }) {
-  const { t } = useTranslation("studio");
+  const { t, i18n } = useTranslation("studio");
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -114,10 +115,10 @@ export function LibraryCard({
 
   const meta = [
     voice?.name || null,
-    new Date(item.createdAt * 1000).toLocaleString(),
+    // The galleries' date: short, no seconds (one formatter for the four libraries).
+    formatImageTimestamp(new Date(item.createdAt * 1000).toISOString(), i18n.language),
     item.durationS != null ? formatClock(item.durationS) : null,
     item.speakerCount > 0 ? t("voice.library.speakers", { defaultValue: "{n} speakers", n: item.speakerCount }) : null,
-    item.projectName ? t("galleryProject.chip", { defaultValue: "From project {name}", name: item.projectName }) : null,
   ].filter(Boolean);
 
   // Saved speech is the voice-over a film can use; the file path comes from the server when it is sent.
@@ -165,6 +166,7 @@ export function LibraryCard({
       title={item.title}
       badge={item.kind === "transcript" ? t("voice.library.transcript", { defaultValue: "Transcript" }) : t("voice.library.speech", { defaultValue: "Speech" })}
       meta={meta.join(" · ")}
+      chips={item.projectName ? <ProjectChip name={item.projectName} /> : undefined}
       preview={item.preview || undefined}
       selected={selected}
       onSelect={onSelect}
@@ -302,8 +304,11 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
     <div className="content-grid discover-page voice-page">
       {onTabChange ? (
         <PageHeaderActions>
-          <button type="button" className="primary-button" onClick={() => onTabChange("voice-studio")}>
+          <button type="button" className="secondary-button" onClick={() => onTabChange("voice-studio")}>
             {t("voice.library.openStudio", { defaultValue: "Open Studio" })}
+          </button>
+          <button type="button" className="secondary-button" onClick={() => onTabChange("voice-models")}>
+            {t("studioKit.models", { defaultValue: "Models" })}
           </button>
         </PageHeaderActions>
       ) : null}

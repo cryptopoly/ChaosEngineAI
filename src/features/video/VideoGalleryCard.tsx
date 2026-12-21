@@ -247,7 +247,7 @@ export function VideoGalleryCard({
           ? [
               {
                 id: "reveal",
-                label: t("videoGallery.card.revealFile", { defaultValue: "Reveal File" }),
+                label: t("videoGallery.card.revealFile", { defaultValue: "Reveal file" }),
                 onClick: () => onRevealPath(artifact.videoPath as string),
               },
             ]

@@ -927,9 +927,11 @@
     "gpuRuntimeInstalledIntro": "GPU 執行階段已安裝至",
     "gpuRuntimeInstalledOutro": "執行中的後端仍保留舊的 import 快取 — 請點擊「重新啟動後端」以啟用新的執行階段,接著影片生成就會使用它。",
     "extrasFallback": "extras",
-    "gpuRuntimeInstallPrompt": "影片生成需要 GPU 執行階段套件 (torch + diffusers + tokenizer,約 2.5 GB)。只需安裝一次 — 它會寫入持久性的使用者本地目錄,後續應用程式更新不會重新下載。",
     "installingGpuRuntime": "正在安裝 GPU 執行階段...",
-    "installGpuRuntime": "安裝 GPU 執行階段"
+    "installGpuRuntime": "安裝 GPU 執行階段",
+    "gpuRuntimeNeed": null,
+    "gpuRuntimeDetails": null,
+    "gpuRuntimeParts": null
   },
   "variantPickerButton": {
     "compareButtonTitle": "與另一個熱模型比較",

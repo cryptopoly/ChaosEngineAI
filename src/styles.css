@@ -8151,10 +8151,11 @@ input[type="checkbox"]:disabled {
 }
 
 .image-runtime-actions {
+  /* Text above the buttons: beside them it was squeezed into a narrow column in the Studio's form. */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
-  align-items: center;
-  gap: 10px 14px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 10px;
   padding-top: 4px;
 }
 
@@ -8508,6 +8509,17 @@ input[type="checkbox"]:disabled {
 .video-sound-toggle:focus-visible {
   outline: 2px solid var(--accent, #6ea8ff);
   outline-offset: 2px;
+}
+
+/* A Gallery card's clip: while the pointer is over it the player's own controls (with their mute) show, so the
+   overlay steps back and only one mute button is in view. It comes back under the pointer or keyboard focus. */
+@media (hover: hover) {
+  .gallery-card .video-output-stage .video-sound-toggle {
+    transition: background 120ms ease, opacity 120ms ease;
+  }
+  .gallery-card .video-output-stage:hover .video-sound-toggle:not(:hover):not(:focus-visible) {
+    opacity: 0;
+  }
 }
 
 .image-output-prompt {
@@ -10592,16 +10604,7 @@ html[lang="ko"] select {
 }
 
 .voice-pack__troubleshoot {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
   max-width: 100%;
-}
-
-.voice-pack__troubleshoot > summary {
-  cursor: pointer;
-  font-size: 0.85rem;
 }
 
 .voice-drop {
@@ -10741,7 +10744,8 @@ html[lang="ko"] select {
   margin-right: 6px;
 }
 
-.voice-studio .link-button {
+/* A button that reads as a link (licence and attribution links, "Open Setup" in a sentence): one rule app-wide. */
+.link-button {
   background: none;
   border: none;
   padding: 0;
@@ -12166,9 +12170,6 @@ button.licence-chip:focus-visible {
 }
 .territory-gate-notice {
   margin-top: 8px;
-}
-.territory-gate-notice summary {
-  cursor: pointer;
 }
 .territory-gate-notice__list {
   margin: 0;
@@ -15905,14 +15906,6 @@ select.music-library__select {
   color: var(--muted-strong);
   font-weight: 600;
 }
-.voice-setup__parts summary {
-  cursor: pointer;
-  color: var(--muted-strong);
-  font-weight: 600;
-}
-.voice-setup__parts[open] summary {
-  margin-bottom: 8px;
-}
 @media (max-width: 640px) {
   .voice-setup__tasks tr {
     display: grid;
@@ -17152,6 +17145,14 @@ select.music-library__select {
 }
 
 /* Menus and wells that were a dark slate. */
+:root[data-theme="light"] .primary-button:disabled {
+  /* White on pale blue read at about 1.6:1; a neutral fill with muted text keeps a disabled action legible. */
+  opacity: 1;
+  background: var(--track);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
 :root[data-theme="light"] .html-challenge-history-menu {
   background: var(--panel);
 }

@@ -363,8 +363,6 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
                     setSettingsRequest((n) => n + 1);
                     onTab("overview");
                   }}
-                  imageModels={deps.imageModels}
-                  videoModels={deps.videoModels}
                 />
               ) : null
             }

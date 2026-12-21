@@ -3085,8 +3085,7 @@
     },
     "tabsLabel": "Projet",
     "settings": {
-      "models": "{format} · modèle d'image {imageModel} · modèle vidéo {videoModel} · narrateur {voice}",
-      "openAll": "Changer la taille, le format, les modèles et la voix"
+      "onOverview": null
     }
   },
   "templates": {

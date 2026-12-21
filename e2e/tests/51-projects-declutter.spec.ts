@@ -123,10 +123,10 @@ test.describe("1400 x 920", () => {
     await page.keyboard.press("Escape");
     await expect(popover).toHaveCount(0);
     await expect(button).toBeFocused();
-    // Size, shape, models and voice are one click on: Overview, with the Models card brought into view and Your film
-    // (the size, the shape) beside it.
+    // Size, shape, models and voice are edited on Overview only (D0290): the popover's link goes there, with the Models
+    // card brought into view and Your film (the size, the shape) beside it.
     await button.click();
-    await popover.getByRole("button", { name: "Change size, shape, models and voice" }).click();
+    await popover.getByRole("button", { name: "Film settings on Overview" }).click();
     const overview = page.locator("#project-panel-overview");
     await expect(overview).toBeVisible();
     await expect(overview.getByRole("heading", { name: "Models" })).toBeFocused();

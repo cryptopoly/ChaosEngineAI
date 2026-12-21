@@ -3085,8 +3085,7 @@
     },
     "tabsLabel": "Qu'",
     "settings": {
-      "models": null,
-      "openAll": null
+      "onOverview": null
     }
   },
   "templates": {

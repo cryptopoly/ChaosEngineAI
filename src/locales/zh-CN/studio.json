@@ -3085,8 +3085,7 @@
     },
     "tabsLabel": "项目",
     "settings": {
-      "models": "{format} · 图像模型 {imageModel} · 视频模型 {videoModel} · 旁白 {voice}",
-      "openAll": "更改尺寸、形状、模型和语音"
+      "onOverview": null
     }
   },
   "templates": {

@@ -3085,8 +3085,7 @@
     },
     "tabsLabel": "Project",
     "settings": {
-      "models": "{format} · image model {imageModel} · video model {videoModel} · narrator {voice}",
-      "openAll": "Change size, shape, models and voice"
+      "onOverview": "Film settings on Overview"
     }
   },
   "templates": {

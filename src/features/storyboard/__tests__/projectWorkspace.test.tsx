@@ -310,7 +310,7 @@ describe("project shell header and cast card", () => {
     expect(html).toContain("Projects");
   });
 
-  it("opens Project settings with the name, the format and the models line", () => {
+  it("opens Project settings with the name and a link to Overview only", () => {
     const html = renderToStaticMarkup(
       <ProjectSettingsPopover project={project} busy={false} onRename={() => undefined} onOpenSettings={() => undefined} defaultOpen />,
     );
@@ -322,8 +322,10 @@ describe("project shell header and cast card", () => {
     expect(html).not.toContain(">Aspect ratio<");
     expect(html).not.toContain(">Resolution<");
     expect(html).not.toContain('role="radio"');
-    expect(html).toContain("9:16 · 4K · 30 fps · image model");
-    expect(html).toContain("Change size, shape, models and voice");
+    // D0290 (STUDIO-6): Overview is the one place for the format and the models; here only rename and a link there.
+    expect(html).not.toContain("image model");
+    expect(html).not.toContain("Change size, shape, models and voice");
+    expect(html).toContain(">Film settings on Overview<");
   });
 
 });

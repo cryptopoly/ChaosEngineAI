@@ -3085,8 +3085,7 @@
     },
     "tabsLabel": "專案",
     "settings": {
-      "models": "{format} · 圖像模型 {imageModel} · 影片模型 {videoModel} · 旁白 {voice}",
-      "openAll": "變更尺寸、形狀、模型與語音"
+      "onOverview": null
     }
   },
   "templates": {

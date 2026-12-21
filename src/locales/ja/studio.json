@@ -3085,8 +3085,7 @@
     },
     "tabsLabel": "プロジェクト",
     "settings": {
-      "models": "{format} · 画像モデル {imageModel} · 動画モデル {videoModel} · ナレーター {voice}",
-      "openAll": "サイズ、形、モデル、音声を変更"
+      "onOverview": null
     }
   },
   "templates": {

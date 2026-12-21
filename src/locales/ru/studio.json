@@ -3085,8 +3085,7 @@
     },
     "tabsLabel": "Проект",
     "settings": {
-      "models": "{format} · модель изображений {imageModel} · модель видео {videoModel} · рассказчик {voice}",
-      "openAll": "Изменить размер, формат, модели и голос"
+      "onOverview": null
     }
   },
   "templates": {

@@ -165,7 +165,9 @@
     "copyDetails": "Copiar detalles",
     "switchTo": "Cambiar a {target}",
     "keepEnglish": "Mantener inglés",
-    "dismiss": "Cerrar"
+    "dismiss": "Cerrar",
+    "copied": null,
+    "copyFailed": null
   },
   "status": {
     "loading": "Cargando…",
@@ -757,7 +759,7 @@
     "subtitle": "Elige el idioma usado en toda la app y cómo se muestran las horas. Los cambios se aplican al instante y se guardan con tus demás ajustes.",
     "label": "Idioma",
     "systemDefault": "Predeterminado del sistema",
-    "helpText": "Cada idioma se muestra en su propia escritura — elige la fila que se lea con naturalidad. Las traducciones faltantes vuelven a inglés automáticamente; si ves algo raro, el enlace de abajo lleva directo al archivo JSON en GitHub para que sugieras una corrección.",
+    "helpText": null,
     "clockFormatAria": "Formato de hora",
     "clockSystem": "Sistema",
     "clock12h": "12 horas",
@@ -765,7 +767,8 @@
     "clockHint": "Sistema sigue el valor por defecto de tu idioma (12 horas para inglés de EE. UU., 24 horas en otros casos). Elige un lado si prefieres anularlo.",
     "helpImprove": "Ayuda a mejorar las traducciones",
     "openOnGithub": "Abrir {locale} en GitHub →",
-    "communityNote": "Traducción de la comunidad, asistida por máquina; las correcciones son bienvenidas."
+    "communityNote": "Traducción de la comunidad, asistida por máquina; las correcciones son bienvenidas.",
+    "helpImproveHint": null
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -1096,8 +1099,7 @@
     "integrations": {
       "title": "Integraciones",
       "subtitle": "Conecta herramientas externas a la API compatible con OpenAI de ChaosEngineAI.",
-      "intro": "Usa estos fragmentos para conectar herramientas populares a ChaosEngineAI como su backend de LLM. El servidor debe estar ejecutándose en",
-      "copyButton": "Copiar"
+      "intro": "Usa estos fragmentos para conectar herramientas populares a ChaosEngineAI como su backend de LLM. El servidor debe estar ejecutándose en"
     },
     "cleanup": {
       "title": "Limpiar",

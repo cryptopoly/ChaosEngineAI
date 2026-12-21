@@ -165,7 +165,9 @@
     "copyDetails": "Copiar detalhes",
     "switchTo": "Mudar para {target}",
     "keepEnglish": "Manter inglês",
-    "dismiss": "Fechar"
+    "dismiss": "Fechar",
+    "copied": null,
+    "copyFailed": null
   },
   "status": {
     "loading": "Carregando…",
@@ -757,7 +759,7 @@
     "subtitle": "Escolha o idioma usado em todo o app e como os horários são exibidos. Novas escolhas se aplicam imediatamente e são salvas com suas outras configurações.",
     "label": "Idioma",
     "systemDefault": "Padrão do sistema",
-    "helpText": "Cada idioma é mostrado na sua própria escrita — escolha a linha que se lê naturalmente. Traduções ausentes voltam ao inglês automaticamente; se notar algo errado, o link abaixo leva direto ao arquivo JSON no GitHub para sugerir uma correção.",
+    "helpText": null,
     "clockFormatAria": "Formato de hora",
     "clockSystem": "Sistema",
     "clock12h": "12 horas",
@@ -765,7 +767,8 @@
     "clockHint": "Sistema segue o padrão do seu idioma (12 horas para inglês dos EUA, 24 horas nos demais). Escolha um lado se quiser sobrescrever.",
     "helpImprove": "Ajude a melhorar as traduções",
     "openOnGithub": "Abrir {locale} no GitHub →",
-    "communityNote": "Tradução da comunidade, com auxílio de máquina. Correções são bem-vindas."
+    "communityNote": "Tradução da comunidade, com auxílio de máquina. Correções são bem-vindas.",
+    "helpImproveHint": null
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -1096,8 +1099,7 @@
     "integrations": {
       "title": "Integrações",
       "subtitle": "Conecte ferramentas externas à API compatível com OpenAI do ChaosEngineAI.",
-      "intro": "Use estes trechos para conectar ferramentas populares ao ChaosEngineAI como backend de LLM. O servidor precisa estar em execução em",
-      "copyButton": "Copiar"
+      "intro": "Use estes trechos para conectar ferramentas populares ao ChaosEngineAI como backend de LLM. O servidor precisa estar em execução em"
     },
     "cleanup": {
       "title": "Limpeza",

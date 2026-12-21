@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
-import { RevealSecretButton } from "../../components/RevealSecretButton";
 import { maskSecretsIn } from "../../utils/secretMask";
 import { useTranslation } from "react-i18next";
 import { getAgentAccess, updateAgentAccess } from "../../api";
 import type { AgentAccess } from "../../api";
 import type { AgentAccessPatch } from "../../api/admin";
 import { Panel } from "../../components/Panel";
+import { RevealSecretButton } from "../../components/RevealSecretButton";
+import { CopyButton } from "../../components/CopyButton";
+import { Disclosure } from "../../components/Disclosure";
+import { SnippetDisclosure } from "./SnippetDisclosure";
 
 interface AgentAccessPanelProps {
   backendOnline: boolean;
-  onCopyText: (text: string) => void;
 }
 
 /** Quote a header value for a POSIX shell; the token is URL-safe so this is belt and braces. */
@@ -42,13 +44,14 @@ export function agentConfigJson(access: AgentAccess): string {
   );
 }
 
-export function AgentAccessPanel({ backendOnline, onCopyText }: AgentAccessPanelProps) {
+export function AgentAccessPanel({ backendOnline }: AgentAccessPanelProps) {
   const { t } = useTranslation("common");
   const [access, setAccess] = useState<AgentAccess | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Tokens in the snippets are masked on screen until Reveal; Copy copies the real snippet.
   const [revealTokens, setRevealTokens] = useState(false);
+  const toggleReveal = () => setRevealTokens((v) => !v);
   const shown = (snippet: string) => (revealTokens || !access ? snippet : maskSecretsIn(snippet, [access.token, access.readToken]));
 
   useEffect(() => {
@@ -103,42 +106,36 @@ export function AgentAccessPanel({ backendOnline, onCopyText }: AgentAccessPanel
           })}
         </p>
         {error ? <p className="error-text">{error}</p> : null}
-        {access ? (
+        {/* The setup lines, token and permissions only matter once agents are allowed (SHELL-4). */}
+        {access?.enabled ? (
           <>
-            <div className="button-row">
-              <RevealSecretButton revealed={revealTokens} onToggle={() => setRevealTokens((v) => !v)} />
-            </div>
-            <div className="integration-card">
-              <div className="integration-card-header">
-                <strong>{t("settingsTab.agentAccess.claudeCode", { defaultValue: "Claude Code" })}</strong>
-                <button className="secondary-button" type="button" onClick={() => onCopyText(agentConfigLine(access))}>
-                  {t("settingsTab.integrations.copyButton", { defaultValue: "Copy" })}
-                </button>
-              </div>
-              <pre className="integration-snippet">{shown(agentConfigLine(access))}</pre>
-            </div>
-            <div className="integration-card">
-              <div className="integration-card-header">
-                <strong>{t("settingsTab.agentAccess.otherClients", { defaultValue: "Other MCP clients (JSON)" })}</strong>
-                <button className="secondary-button" type="button" onClick={() => onCopyText(agentConfigJson(access))}>
-                  {t("settingsTab.integrations.copyButton", { defaultValue: "Copy" })}
-                </button>
-              </div>
-              <pre className="integration-snippet">{shown(agentConfigJson(access))}</pre>
-            </div>
+            <SnippetDisclosure
+              id="agent-claude-code"
+              title={t("settingsTab.agentAccess.claudeCode", { defaultValue: "Claude Code" })}
+              text={agentConfigLine(access)}
+              shown={shown(agentConfigLine(access))}
+              revealed={revealTokens}
+              onToggleReveal={toggleReveal}
+            />
+            <SnippetDisclosure
+              id="agent-json"
+              title={t("settingsTab.agentAccess.otherClients", { defaultValue: "Other MCP clients (JSON)" })}
+              text={agentConfigJson(access)}
+              shown={shown(agentConfigJson(access))}
+              revealed={revealTokens}
+              onToggleReveal={toggleReveal}
+            />
             {agentStdioLine(access) ? (
-              <div className="integration-card">
-                <div className="integration-card-header">
-                  <strong>{t("settingsTab.agentAccess.stdio", { defaultValue: "Clients that only start local programs (stdio)" })}</strong>
-                  <button className="secondary-button" type="button" onClick={() => onCopyText(agentStdioLine(access) ?? "")}>
-                    {t("settingsTab.integrations.copyButton", { defaultValue: "Copy" })}
-                  </button>
-                </div>
-                <pre className="integration-snippet">{shown(agentStdioLine(access) ?? "")}</pre>
-              </div>
+              <SnippetDisclosure
+                id="agent-stdio"
+                title={t("settingsTab.agentAccess.stdio", { defaultValue: "Clients that only start local programs (stdio)" })}
+                text={agentStdioLine(access) ?? ""}
+                shown={shown(agentStdioLine(access) ?? "")}
+                revealed={revealTokens}
+                onToggleReveal={toggleReveal}
+              />
             ) : null}
-            <details className="integration-card">
-              <summary>{t("settingsTab.agentAccess.permissions", { defaultValue: "Permissions" })}</summary>
+            <Disclosure id="agent-permissions" title={t("settingsTab.agentAccess.permissions", { defaultValue: "Permissions" })}>
               <p className="muted-text">
                 {t("settingsTab.agentAccess.permissionsHint", {
                   defaultValue: "The main token can read, make things and move files. Nothing else unless you tick it.",
@@ -174,24 +171,29 @@ export function AgentAccessPanel({ backendOnline, onCopyText }: AgentAccessPanel
                 })}
               </p>
               {access.readToken ? (
-                <>
+                <div className="integration-card integration-card--flat">
                   <div className="integration-card-header">
                     <strong>{t("settingsTab.agentAccess.readTokenLabel", { defaultValue: "Read-only token (Claude Code)" })}</strong>
-                    <button className="secondary-button" type="button" onClick={() => onCopyText(agentConfigLine(access, access.readToken ?? ""))}>
-                      {t("settingsTab.integrations.copyButton", { defaultValue: "Copy" })}
-                    </button>
+                    <div className="button-row integration-card-actions">
+                      <RevealSecretButton revealed={revealTokens} onToggle={toggleReveal} />
+                      <CopyButton text={agentConfigLine(access, access.readToken)} />
+                    </div>
                   </div>
                   <pre className="integration-snippet">{shown(agentConfigLine(access, access.readToken))}</pre>
-                  <button className="secondary-button" type="button" disabled={busy} onClick={() => void apply({ readToken: false })}>
-                    {t("settingsTab.agentAccess.readTokenRemove", { defaultValue: "Remove the read-only token" })}
-                  </button>
-                </>
+                  <div>
+                    <button className="secondary-button" type="button" disabled={busy} onClick={() => void apply({ readToken: false })}>
+                      {t("settingsTab.agentAccess.readTokenRemove", { defaultValue: "Remove the read-only token" })}
+                    </button>
+                  </div>
+                </div>
               ) : (
-                <button className="secondary-button" type="button" disabled={busy} onClick={() => void apply({ readToken: true })}>
-                  {t("settingsTab.agentAccess.readTokenMake", { defaultValue: "Make a read-only token" })}
-                </button>
+                <div>
+                  <button className="secondary-button" type="button" disabled={busy} onClick={() => void apply({ readToken: true })}>
+                    {t("settingsTab.agentAccess.readTokenMake", { defaultValue: "Make a read-only token" })}
+                  </button>
+                </div>
               )}
-            </details>
+            </Disclosure>
             <div>
               <button className="secondary-button" type="button" disabled={busy} onClick={() => void apply({ rotateToken: true })}>
                 {t("settingsTab.agentAccess.rotate", { defaultValue: "Make a new token" })}

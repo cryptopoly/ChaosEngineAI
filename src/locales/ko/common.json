@@ -165,7 +165,9 @@
     "copyDetails": "세부 정보 복사",
     "switchTo": "{target}(으)로 전환",
     "keepEnglish": "영어 유지",
-    "dismiss": "닫기"
+    "dismiss": "닫기",
+    "copied": null,
+    "copyFailed": null
   },
   "status": {
     "loading": "로딩 중…",
@@ -757,7 +759,7 @@
     "subtitle": "앱 전체에서 사용할 언어와 시계 표시 형식을 선택하세요. 새 선택은 즉시 적용되며 다른 설정과 함께 저장됩니다.",
     "label": "언어",
     "systemDefault": "시스템 기본값",
-    "helpText": "각 언어는 자국 표기로 표시됩니다 — 자연스럽게 읽히는 행을 선택하세요. 누락된 번역은 자동으로 영어로 대체됩니다. 잘못된 부분을 발견하면 아래 링크가 GitHub의 해당 JSON 파일로 바로 연결되어 수정을 제안할 수 있습니다.",
+    "helpText": null,
     "clockFormatAria": "시계 형식",
     "clockSystem": "시스템",
     "clock12h": "12시간",
@@ -765,7 +767,8 @@
     "clockHint": "시스템은 언어 기본값(미국 영어는 12시간, 그 외는 24시간)을 따릅니다. 이를 재정의하려면 한쪽을 선택하세요.",
     "helpImprove": "번역 개선에 도움 주기",
     "openOnGithub": "GitHub에서 {locale} 열기 →",
-    "communityNote": "팬 번역이며 기계 번역을 활용했습니다. 수정 제안을 환영합니다."
+    "communityNote": "팬 번역이며 기계 번역을 활용했습니다. 수정 제안을 환영합니다.",
+    "helpImproveHint": null
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -1096,8 +1099,7 @@
     "integrations": {
       "title": "통합",
       "subtitle": "외부 도구를 ChaosEngineAI의 OpenAI 호환 API에 연결합니다.",
-      "intro": "이 스니펫을 사용하여 인기 도구를 LLM 백엔드로 ChaosEngineAI에 연결하세요. 서버는 다음에서 실행 중이어야 합니다:",
-      "copyButton": "복사"
+      "intro": "이 스니펫을 사용하여 인기 도구를 LLM 백엔드로 ChaosEngineAI에 연결하세요. 서버는 다음에서 실행 중이어야 합니다:"
     },
     "cleanup": {
       "title": "정리",

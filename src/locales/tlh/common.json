@@ -165,7 +165,9 @@
     "copyDetails": "De' yIqon",
     "switchTo": "{target} yIwIv",
     "keepEnglish": "DIvI' Hol yIratlh",
-    "dismiss": "yISoQmoH"
+    "dismiss": "yISoQmoH",
+    "copied": null,
+    "copyFailed": null
   },
   "status": {
     "loading": "chu'lI'…",
@@ -757,7 +759,7 @@
     "subtitle": "app HolDaj yIwIv 'ej chay' rep cha'lu' yIwIv. SIbI' Qap wIv chu' 'ej latlh wIvlIj je pollu'.",
     "label": "Hol",
     "systemDefault": "pat motlh",
-    "helpText": "HolDaj ghItlhDaq cha'lu' Hoch Hol; tlhegh DayajchuqDaq yIwIv. mughlu'be'chugh, DIvI' Hol lo'lu'; Qagh Datu'chugh, GitHubDaq JSON nav poSmoH bIng He vaj tI' DachuplaH.",
+    "helpText": null,
     "clockFormatAria": "rep Hap",
     "clockSystem": "pat",
     "clock12h": "12 rep",
@@ -765,7 +767,8 @@
     "clockHint": "HollIj motlh tlha' pat (US English 12 rep, latlh 24 rep). DachoH DaneHchugh wa' yIwIv.",
     "helpImprove": "mugh yIDub",
     "openOnGithub": "GitHubDaq {locale} yIpoSmoH →",
-    "communityNote": "mughwI' ghom mugh; De'wI' QaH; tI' lajlu'."
+    "communityNote": "mughwI' ghom mugh; De'wI' QaH; tI' lajlu'.",
+    "helpImproveHint": null
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -1096,8 +1099,7 @@
     "integrations": {
       "title": "rar",
       "subtitle": "ChaosEngineAI OpenAI rurbogh APIDaq Hur jan yIrar.",
-      "intro": "LLM qoD pat ChaosEngineAI lo'meH bIng ngoq tIlo'. QapnIS jabwI':",
-      "copyButton": "yIqon"
+      "intro": "LLM qoD pat ChaosEngineAI lo'meH bIng ngoq tIlo'. QapnIS jabwI':"
     },
     "cleanup": {
       "title": null,

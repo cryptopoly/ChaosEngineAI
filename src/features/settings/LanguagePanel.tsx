@@ -17,6 +17,8 @@
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { Panel } from "../../components/Panel";
+import { CopyButton } from "../../components/CopyButton";
+import { Disclosure } from "../../components/Disclosure";
 import { updateSettings } from "../../api";
 import { changeLocale, detectLocale, EXPERIMENTAL_LOCALES, SUPPORTED_LOCALES, type SupportedLocale } from "../../i18n";
 import enMeta from "../../locales/en/meta.json";
@@ -49,13 +51,11 @@ const REPO_TRANSLATIONS_BASE =
 export interface LanguagePanelProps {
   settingsDraft: SettingsDraft;
   onSettingsDraftChange: (action: SetStateAction<SettingsDraft>) => void;
-  onCopyText: (text: string) => void;
 }
 
 export function LanguagePanel({
   settingsDraft,
   onSettingsDraftChange,
-  onCopyText,
 }: LanguagePanelProps) {
   const { t, i18n } = useTranslation("common");
 
@@ -73,6 +73,8 @@ export function LanguagePanel({
   // pending dropdown value) — the user sees something to fix in the live
   // language, then jumps to that locale's tree to edit + open a PR.
   const githubUrl = `${REPO_TRANSLATIONS_BASE}/${activeLocale || "en"}`;
+  // The link names the language ("Deutsch"), not its code ("de").
+  const activeName = locales.find((entry) => entry.code === activeLocale)?.endonym ?? (activeLocale || "English");
 
   const handleLocaleChange = (next: string) => {
     onSettingsDraftChange((current) => ({ ...current, locale: next }));
@@ -136,7 +138,7 @@ export function LanguagePanel({
         <p className="help-text">
           {t("languagePanel.helpText", {
             defaultValue:
-              "Each language is shown in its own writing — choose the row that reads naturally to you. Missing translations fall back to English automatically; if you spot something off, the link below jumps straight to the JSON file on GitHub so you can suggest a fix.",
+              "Each language is shown in its own writing. Missing translations fall back to English.",
           })}
         </p>
 
@@ -174,11 +176,13 @@ export function LanguagePanel({
           })}
         </p>
 
-        <div className="field-row">
-          <span className="field-label">
-            {t("languagePanel.helpImprove", { defaultValue: "Help improve translations" })}
-          </span>
-          <div className="row-gap">
+        <Disclosure id="settings-help-translate" title={t("languagePanel.helpImprove", { defaultValue: "Help improve translations" })}>
+          <p className="help-text">
+            {t("languagePanel.helpImproveHint", {
+              defaultValue: "Spotted something that reads wrong? Open this language's files on GitHub and suggest a fix.",
+            })}
+          </p>
+          <div className="button-row language-github-row">
             <a
               className="link-button"
               href={githubUrl}
@@ -186,19 +190,13 @@ export function LanguagePanel({
               rel="noopener noreferrer"
             >
               {t("languagePanel.openOnGithub", {
-                locale: activeLocale || "en",
-                defaultValue: `Open ${activeLocale || "en"} on GitHub →`,
+                locale: activeName,
+                defaultValue: `Open ${activeName} on GitHub →`,
               })}
             </a>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={() => onCopyText(githubUrl)}
-            >
-              {t("actions.copy")}
-            </button>
+            <CopyButton text={githubUrl} />
           </div>
-        </div>
+        </Disclosure>
       </div>
     </Panel>
   );

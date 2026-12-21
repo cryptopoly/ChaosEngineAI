@@ -165,7 +165,9 @@
     "copyDetails": "Details kopieren",
     "switchTo": "Zu {target} wechseln",
     "keepEnglish": "Englisch beibehalten",
-    "dismiss": "Schließen"
+    "dismiss": "Schließen",
+    "copied": null,
+    "copyFailed": null
   },
   "status": {
     "loading": "Lädt…",
@@ -757,7 +759,7 @@
     "subtitle": "Wähle die Sprache der App und das Format der Uhrzeiten. Neue Auswahlen wirken sofort und werden mit den anderen Einstellungen gespeichert.",
     "label": "Sprache",
     "systemDefault": "Systemstandard",
-    "helpText": "Jede Sprache wird in ihrer eigenen Schrift gezeigt — wähle die Zeile, die sich für dich natürlich liest. Fehlende Übersetzungen fallen automatisch auf Englisch zurück; wenn du etwas Falsches siehst, führt der Link unten direkt zur JSON-Datei auf GitHub, damit du eine Korrektur vorschlagen kannst.",
+    "helpText": null,
     "clockFormatAria": "Uhrzeitformat",
     "clockSystem": "System",
     "clock12h": "12 Stunden",
@@ -765,7 +767,8 @@
     "clockHint": "System folgt dem Standard deiner Sprache (12 Stunden für US-Englisch, 24 Stunden sonst). Wähle eine Seite, wenn du dies überschreiben möchtest.",
     "helpImprove": "Übersetzungen verbessern",
     "openOnGithub": "{locale} auf GitHub öffnen →",
-    "communityNote": "Fan-Übersetzung, maschinell unterstützt. Korrekturen sind willkommen."
+    "communityNote": "Fan-Übersetzung, maschinell unterstützt. Korrekturen sind willkommen.",
+    "helpImproveHint": null
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -1096,8 +1099,7 @@
     "integrations": {
       "title": "Integrationen",
       "subtitle": "Verbinde externe Werkzeuge mit der OpenAI-kompatiblen API von ChaosEngineAI.",
-      "intro": "Verwende diese Snippets, um beliebte Werkzeuge als LLM-Backend mit ChaosEngineAI zu verbinden. Der Server muss laufen unter",
-      "copyButton": "Kopieren"
+      "intro": "Verwende diese Snippets, um beliebte Werkzeuge als LLM-Backend mit ChaosEngineAI zu verbinden. Der Server muss laufen unter"
     },
     "cleanup": {
       "title": "Aufräumen",

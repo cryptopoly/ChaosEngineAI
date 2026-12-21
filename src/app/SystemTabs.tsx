@@ -108,7 +108,7 @@ export function ServerView({ ctx }: { ctx: AppTabContext }) {
 }
 
 export function SettingsView({ ctx }: { ctx: AppTabContext }) {
-  const { workspace, apiToken, backendOnline, busyAction, sidebarPrefs, uiScalePrefs, copyText } = ctx;
+  const { workspace, apiToken, backendOnline, busyAction, sidebarPrefs, uiScalePrefs } = ctx;
   const {
     settingsDraft, setSettingsDraft,
     newDirectoryLabel, setNewDirectoryLabel,
@@ -143,7 +143,6 @@ export function SettingsView({ ctx }: { ctx: AppTabContext }) {
     onUpdateDirectoryPath={handleUpdateDirectoryPath}
     onToggleDirectory={handleToggleDirectory}
     onRemoveDirectory={handleRemoveDirectory}
-    onCopyText={copyText}
     serverLocalhostUrl={workspace.server.localhostUrl}
     serverPort={workspace.server.port}
     loadedModelName={workspace.runtime.loadedModel?.name}

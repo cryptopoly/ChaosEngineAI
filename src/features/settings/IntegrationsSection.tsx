@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
-import { RevealSecretButton } from "../../components/RevealSecretButton";
 import { maskSecretsIn } from "../../utils/secretMask";
 import { AgentAccessPanel } from "./AgentAccessPanel";
+import { SnippetDisclosure } from "./SnippetDisclosure";
 
 export interface IntegrationsSectionProps {
   backendOnline: boolean;
-  onCopyText: (text: string) => void;
   serverLocalhostUrl: string | undefined;
   serverPort: number;
   loadedModelName: string | undefined;
@@ -17,7 +16,6 @@ export interface IntegrationsSectionProps {
 /** Settings > Integrations: agent access and the setup snippets for client programs (moved out of SettingsTab). */
 export function IntegrationsSection({
   backendOnline,
-  onCopyText,
   serverLocalhostUrl,
   serverPort,
   loadedModelName,
@@ -30,7 +28,7 @@ export function IntegrationsSection({
 
   return (
     <div className="content-grid settings-section-grid">
-      <AgentAccessPanel backendOnline={backendOnline} onCopyText={onCopyText} />
+      <AgentAccessPanel backendOnline={backendOnline} />
       <Panel
         title={t("settingsTab.integrations.title", { defaultValue: "Integrations" })}
         subtitle={t("settingsTab.integrations.subtitle", {
@@ -45,24 +43,20 @@ export function IntegrationsSection({
             })}{" "}
             <span className="mono-text">{serverLocalhostUrl ?? `http://127.0.0.1:${serverPort}/v1`}</span>.
           </p>
-          {apiToken ? (
-            <div className="button-row">
-              <RevealSecretButton revealed={revealIntegrationKey} onToggle={() => setRevealIntegrationKey((v) => !v)} />
-            </div>
-          ) : null}
           {[
             { name: "Continue.dev (VS Code)", config: `{\n  "models": [{\n    "title": "ChaosEngineAI",\n    "provider": "openai",\n    "model": "${loadedModelName ?? "current-model"}",\n    "apiBase": "${serverLocalhostUrl ?? `http://127.0.0.1:${serverPort}/v1`}",\n    "apiKey": "${integrationApiToken}"\n  }]\n}` },
             { name: "Goose", config: `# In ~/.config/goose/config.yaml\nGOOSE_PROVIDER: openai\nGOOSE_MODEL: ${loadedModelName ?? "current-model"}\nOPENAI_BASE_URL: ${serverLocalhostUrl ?? `http://127.0.0.1:${serverPort}/v1`}\nOPENAI_API_KEY: ${integrationApiToken}` },
-            { name: "Cursor", config: `1. Settings → Models → Add Model\n2. OpenAI API Key: ${integrationApiToken}\n3. Override OpenAI Base URL: ${serverLocalhostUrl ?? `http://127.0.0.1:${serverPort}/v1`}\n4. Add custom model: ${loadedModelName ?? "current-model"}` },          ].map((item) => (
-            <div key={item.name} className="integration-card">
-              <div className="integration-card-header">
-                <strong>{item.name}</strong>
-                <button className="secondary-button" type="button" onClick={() => onCopyText(item.config)}>
-                  {t("settingsTab.integrations.copyButton", { defaultValue: "Copy" })}
-                </button>
-              </div>
-              <pre className="integration-snippet">{revealIntegrationKey ? item.config : maskSecretsIn(item.config, [apiToken])}</pre>
-            </div>
+            { name: "Cursor", config: `1. Settings → Models → Add Model\n2. OpenAI API Key: ${integrationApiToken}\n3. Override OpenAI Base URL: ${serverLocalhostUrl ?? `http://127.0.0.1:${serverPort}/v1`}\n4. Add custom model: ${loadedModelName ?? "current-model"}` },
+          ].map((item) => (
+            <SnippetDisclosure
+              key={item.name}
+              id={`integration-${item.name}`}
+              title={item.name}
+              text={item.config}
+              shown={revealIntegrationKey ? item.config : maskSecretsIn(item.config, [apiToken])}
+              revealed={revealIntegrationKey}
+              onToggleReveal={apiToken ? () => setRevealIntegrationKey((v) => !v) : undefined}
+            />
           ))}
         </div>
       </Panel>

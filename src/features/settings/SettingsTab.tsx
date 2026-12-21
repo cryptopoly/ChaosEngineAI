@@ -36,7 +36,6 @@ export interface SettingsTabProps {
   onUpdateDirectoryPath: (directoryId: string, nextPath: string) => void;
   onToggleDirectory: (directoryId: string) => void;
   onRemoveDirectory: (directoryId: string) => void;
-  onCopyText: (text: string) => void;
   serverLocalhostUrl: string | undefined;
   serverPort: number;
   loadedModelName: string | undefined;
@@ -107,7 +106,6 @@ export function SettingsTab({
   onUpdateDirectoryPath,
   onToggleDirectory,
   onRemoveDirectory,
-  onCopyText,
   serverLocalhostUrl,
   serverPort,
   loadedModelName,
@@ -149,7 +147,6 @@ export function SettingsTab({
       <LanguagePanel
         settingsDraft={settingsDraft}
         onSettingsDraftChange={onSettingsDraftChange}
-        onCopyText={onCopyText}
       />
       <AccessibilityPanel />
       <UpdatesPanel />
@@ -188,7 +185,6 @@ export function SettingsTab({
   const integrationPanels = (
     <IntegrationsSection
       backendOnline={backendOnline}
-      onCopyText={onCopyText}
       serverLocalhostUrl={serverLocalhostUrl}
       serverPort={serverPort}
       loadedModelName={loadedModelName}

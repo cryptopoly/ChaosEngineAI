@@ -48,3 +48,25 @@
     max-width: 100%;
   }
 }
+
+/* SHELL-4: a setup snippet inside its Disclosure. No second frame, Reveal and Copy beside the text, and long
+   commands wrap instead of running off the right edge. */
+.settings-layout .integration-card--flat {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+
+.settings-layout .integration-card-actions {
+  justify-content: flex-end;
+}
+
+.settings-layout .integration-snippet {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* SHELL-23: the GitHub link and its Copy button on one line, centred on each other. */
+.settings-layout .language-github-row {
+  align-items: center;
+}

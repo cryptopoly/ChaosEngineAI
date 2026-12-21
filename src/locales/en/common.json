@@ -165,7 +165,9 @@
     "copyDetails": "Copy details",
     "switchTo": "Switch to {target}",
     "keepEnglish": "Keep English",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "copied": "Copied",
+    "copyFailed": "Could not copy"
   },
   "status": {
     "loading": "Loading…",
@@ -757,7 +759,7 @@
     "subtitle": "Choose the language used across the app and how clock times are shown. New choices apply immediately and save with your other settings.",
     "label": "Language",
     "systemDefault": "System default",
-    "helpText": "Each language is shown in its own writing — choose the row that reads naturally to you. Missing translations fall back to English automatically; if you spot something off, the link below jumps straight to the JSON file on GitHub so you can suggest a fix.",
+    "helpText": "Each language is shown in its own writing. Missing translations fall back to English.",
     "clockFormatAria": "Clock format",
     "clockSystem": "System",
     "clock12h": "12-hour",
@@ -765,7 +767,8 @@
     "clockHint": "System follows your language's default (12-hour for US English, 24-hour elsewhere). Pick a side if you'd rather override that.",
     "helpImprove": "Help improve translations",
     "openOnGithub": "Open {locale} on GitHub →",
-    "communityNote": "Fan translation, machine-assisted, corrections welcome."
+    "communityNote": "Fan translation, machine-assisted, corrections welcome.",
+    "helpImproveHint": "Spotted something that reads wrong? Open this language's files on GitHub and suggest a fix."
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -1096,8 +1099,7 @@
     "integrations": {
       "title": "Integrations",
       "subtitle": "Connect external tools to ChaosEngineAI's OpenAI-compatible API.",
-      "intro": "Use these snippets to connect popular tools to ChaosEngineAI as their LLM backend. The server must be running on",
-      "copyButton": "Copy"
+      "intro": "Use these snippets to connect popular tools to ChaosEngineAI as their LLM backend. The server must be running on"
     },
     "cleanup": {
       "title": "Clean up",

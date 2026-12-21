@@ -916,7 +916,10 @@ export default function App() {
   }
 
   function copyText(text: string) {
-    void navigator.clipboard.writeText(text);
+    // SHELL-12: a failed copy says so instead of failing silently.
+    navigator.clipboard.writeText(text).catch(() => {
+      setError(tCommon("actions.copyFailed", { defaultValue: "Could not copy" }));
+    });
   }
 
   const { handleDetailsToggle } = useDetailsWindowResize();

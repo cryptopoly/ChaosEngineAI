@@ -165,7 +165,9 @@
     "copyDetails": "Copier les détails",
     "switchTo": "Passer en {target}",
     "keepEnglish": "Garder l'anglais",
-    "dismiss": "Fermer"
+    "dismiss": "Fermer",
+    "copied": null,
+    "copyFailed": null
   },
   "status": {
     "loading": "Chargement…",
@@ -757,7 +759,7 @@
     "subtitle": "Choisissez la langue utilisée dans l'app et le format des heures. Les nouveaux choix s'appliquent immédiatement et sont enregistrés avec vos autres paramètres.",
     "label": "Langue",
     "systemDefault": "Par défaut système",
-    "helpText": "Chaque langue est affichée dans sa propre écriture — choisissez la ligne qui se lit naturellement. Les traductions manquantes reviennent automatiquement à l'anglais ; si vous voyez quelque chose à corriger, le lien ci-dessous mène directement au fichier JSON sur GitHub pour proposer une correction.",
+    "helpText": null,
     "clockFormatAria": "Format de l'heure",
     "clockSystem": "Système",
     "clock12h": "12 heures",
@@ -765,7 +767,8 @@
     "clockHint": "Système suit la valeur par défaut de votre langue (12 heures pour l'anglais US, 24 heures ailleurs). Choisissez un côté pour le remplacer.",
     "helpImprove": "Aider à améliorer les traductions",
     "openOnGithub": "Ouvrir {locale} sur GitHub →",
-    "communityNote": "Traduction de la communauté, assistée par machine ; les corrections sont les bienvenues."
+    "communityNote": "Traduction de la communauté, assistée par machine ; les corrections sont les bienvenues.",
+    "helpImproveHint": null
   },
   "imageOutputCard": {
     "huggingFace": "Hugging Face",
@@ -1096,8 +1099,7 @@
     "integrations": {
       "title": "Intégrations",
       "subtitle": "Connectez des outils externes à l'API compatible OpenAI de ChaosEngineAI.",
-      "intro": "Utilisez ces extraits pour connecter des outils populaires à ChaosEngineAI comme backend LLM. Le serveur doit être en cours d'exécution sur",
-      "copyButton": "Copier"
+      "intro": "Utilisez ces extraits pour connecter des outils populaires à ChaosEngineAI comme backend LLM. Le serveur doit être en cours d'exécution sur"
     },
     "cleanup": {
       "title": "Nettoyer",

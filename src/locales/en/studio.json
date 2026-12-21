@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "Speed for this voice needs ffmpeg, which is not installed. Install it from Settings.",
       "pitchNeedsFfmpeg": "Pitch needs ffmpeg, which is not installed. Install it from Settings.",
       "recent": "Recent clips",
+      "emptyTakes": "Your clips show here. Type some text and press Generate audio; every clip is also saved to the Library.",
+      "emptyRunning": "Your clip shows here when it is done.",
       "can": {
         "speed": "speed",
         "style": "style",

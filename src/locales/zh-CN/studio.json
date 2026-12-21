@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "调整此语音的语速需要 ffmpeg，但它尚未安装。请在“设置”中安装。",
       "pitchNeedsFfmpeg": "调整音高需要 ffmpeg，但它尚未安装。请在“设置”中安装。",
       "recent": "最近的片段",
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": "语速",
         "style": "风格",

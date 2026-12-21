@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "이 음성의 속도를 바꾸려면 ffmpeg가 필요하지만 설치되어 있지 않습니다. 설정에서 설치하세요.",
       "pitchNeedsFfmpeg": "음높이를 바꾸려면 ffmpeg가 필요하지만 설치되어 있지 않습니다. 설정에서 설치하세요.",
       "recent": "최근 클립",
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": "속도",
         "style": "스타일",

@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": null,
       "pitchNeedsFfmpeg": null,
       "recent": null,
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": null,
         "style": null,

@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "このボイスの速度を変えるには ffmpeg が必要ですが、インストールされていません。設定からインストールしてください。",
       "pitchNeedsFfmpeg": "ピッチを変えるには ffmpeg が必要ですが、インストールされていません。設定からインストールしてください。",
       "recent": "最近のクリップ",
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": "速度",
         "style": "スタイル",

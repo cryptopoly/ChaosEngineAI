@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "La vitesse de cette voix nécessite ffmpeg, qui n'est pas installé. Installez-le depuis les Préférences.",
       "pitchNeedsFfmpeg": "La hauteur nécessite ffmpeg, qui n'est pas installé. Installez-le depuis les Préférences.",
       "recent": "Clips récents",
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": "vitesse",
         "style": "style",

@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "Das Tempo für diese Stimme braucht ffmpeg, das nicht installiert ist. Installiere es unter Einstellungen.",
       "pitchNeedsFfmpeg": "Die Tonhöhe braucht ffmpeg, das nicht installiert ist. Installiere es unter Einstellungen.",
       "recent": "Letzte Clips",
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": "Tempo",
         "style": "Stil",

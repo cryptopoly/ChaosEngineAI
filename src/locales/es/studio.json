@@ -1050,6 +1050,8 @@
       "speedNeedsFfmpeg": "La velocidad de esta voz necesita ffmpeg, que no está instalado. Instálalo desde Preferencias.",
       "pitchNeedsFfmpeg": "El tono necesita ffmpeg, que no está instalado. Instálalo desde Preferencias.",
       "recent": "Clips recientes",
+      "emptyTakes": null,
+      "emptyRunning": null,
       "can": {
         "speed": "velocidad",
         "style": "estilo",

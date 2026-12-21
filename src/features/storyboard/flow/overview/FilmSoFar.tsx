@@ -127,7 +127,9 @@ export function FilmSoFar({ story, project, timeline, render, onOpenShot, qualit
                         {t("board.takes.count", { defaultValue: "{n, plural, one {# take} other {# takes}}", n: shot.takes.length })}
                       </span>
                     ) : null}
-                    <button type="button" className="lead-link contact-sheet__go" title={name} onClick={() => onOpenShot(shot.id)}
+                    {/* A real button, not a tiny link (STUDIO-23). The picture itself opens large (D0230), so going to
+                        the shot stays its own action. */}
+                    <button type="button" className="secondary-button contact-sheet__go" title={name} onClick={() => onOpenShot(shot.id)}
                       aria-label={t("overview.goToShotLabel", { defaultValue: "Go to shot {n}", n: index + 1 })}>
                       {t("overview.goToShot", { defaultValue: "Go to shot" })}
                     </button>

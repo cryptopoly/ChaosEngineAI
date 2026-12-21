@@ -124,6 +124,10 @@ export interface EditorExportState {
 
 export interface ExportPanelProps {
   project: StoryboardProject;
+  /** "Play film", beside Export MP4: watch, then export (STUDIO-22). */
+  play?: React.ReactNode;
+  /** The project bundle, at the panel's foot so every way out of the film is in one card (STUDIO-21). */
+  bundle?: React.ReactNode;
   filmSeconds: number;
   /** Nothing to export: no shot has a playable clip. */
   empty: boolean;
@@ -172,7 +176,8 @@ export function ExportPanel(props: ExportPanelProps) {
   const running = exportJob?.state === "running";
 
   return (
-    <section className="export-panel" aria-label={t("mixer.export.title", { defaultValue: "Export" })}>
+    <section className="export-panel" aria-labelledby="export-panel-title">
+      <h3 id="export-panel-title" className="export-panel__title">{t("mixer.export.title", { defaultValue: "Export" })}</h3>
       {/* The settings first, then the Export button that uses them (B1533 m11). */}
       <ExportFormatSettings
         project={project}
@@ -196,7 +201,9 @@ export function ExportPanel(props: ExportPanelProps) {
         basis={null}
         risk="safe"
         action={
-          running ? (
+          <>
+          {running ? null : props.play}
+          {running ? (
             <button type="button" className="secondary-button" onClick={props.onCancel}>
               {t("mixer.export.cancel", { defaultValue: "Cancel export" })}
             </button>
@@ -212,7 +219,8 @@ export function ExportPanel(props: ExportPanelProps) {
                 ? t("mixer.export.anyway", { defaultValue: "Export anyway" })
                 : t("mixer.export.button", { defaultValue: "Export MP4" })}
             </button>
-          )
+          )}
+          </>
         }
       />
       {!running && (empty || rendering) ? (
@@ -325,6 +333,7 @@ export function ExportPanel(props: ExportPanelProps) {
         {props.editor.error ? <p className="callout error" role="alert">{props.editor.error}</p> : null}
       </div>
       <FilmList projectId={project.id} version={result?.job?.file ?? null} revealLabel={props.revealLabel} onReveal={props.onReveal} />
+      {props.bundle}
     </section>
   );
 }

@@ -168,12 +168,29 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
   }
   const revealLabel = isTauri() ? t("mixer.export.reveal", { defaultValue: "Reveal file" }) : t("mixer.export.download", { defaultValue: "Download" });
 
+  const bundleSection = (
+    <section className="export-tab__bundle">
+      <h4>{t("exportTab.bundleTitle", { defaultValue: "Project bundle" })}</h4>
+      <p className="muted-text">
+        {t("exportTab.bundleBody", {
+          defaultValue: "One .chaosfilm file with the shots, takes, cast pictures and sound, to back up the project or open it on another computer.",
+        })}
+      </p>
+      <button type="button" className="secondary-button" disabled={bundle.busy} onClick={() => void exportBundle()}>
+        {bundle.busy
+          ? t("storyProjects.exporting", { defaultValue: "Exporting…" })
+          : t("storyProjects.exportBundle", { defaultValue: "Export bundle" })}
+      </button>
+      {bundle.status ? <p className="muted-text" role="status">{bundle.status}</p> : null}
+      {bundle.error ? <p className="error-text" role="alert">{bundle.error}</p> : null}
+    </section>
+  );
+
   return (
     <div className="export-tab">
       <ExportCheck
         project={project}
         lines={lines}
-        actions={<RoughCutButton project={project} timeline={timeline} quality={guide?.quality} />}
         videoToolsMissing={videoTools.status?.installed === false}
         fullTime={fullTime}
         busy={story.busy || isBatchRunning(story.batch) || rendering}
@@ -200,6 +217,8 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
         </div>
       ) : null}
       <ExportPanel
+        play={<RoughCutButton project={project} timeline={timeline} quality={guide?.quality} />}
+        bundle={bundleSection}
         brand={
           <>
             <BrandCardsPanel
@@ -244,21 +263,7 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
         onReveal={(file) => void reveal(file)}
         onCopyPath={(file) => void copyPath(file)}
       />
-      <section className="export-tab__bundle">
-        <h4>{t("exportTab.bundleTitle", { defaultValue: "Project bundle" })}</h4>
-        <p className="muted-text">
-          {t("exportTab.bundleBody", {
-            defaultValue: "One .chaosfilm file with the shots, takes, cast pictures and sound, to back up the project or open it on another computer.",
-          })}
-        </p>
-        <button type="button" className="secondary-button" disabled={bundle.busy} onClick={() => void exportBundle()}>
-          {bundle.busy
-            ? t("storyProjects.exporting", { defaultValue: "Exporting…" })
-            : t("storyProjects.exportBundle", { defaultValue: "Export bundle" })}
-        </button>
-        {bundle.status ? <p className="muted-text" role="status">{bundle.status}</p> : null}
-        {bundle.error ? <p className="error-text" role="alert">{bundle.error}</p> : null}
-      </section>
+
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>
     </div>
   );

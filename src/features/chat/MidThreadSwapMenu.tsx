@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useTranslation } from "react-i18next";
 import type { WarmModel } from "../../types";
 
@@ -33,6 +34,10 @@ export function MidThreadSwapMenu({
   const { t } = useTranslation("chat");
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  // Focus moves into the list and back to the button when it closes. Escape is read on the list itself and stopped
+  // there, so the model details popover around it stays open.
+  useDialogFocus(popoverRef, { active: open });
 
   useEffect(() => {
     if (!open) return;
@@ -97,7 +102,14 @@ export function MidThreadSwapMenu({
       </button>
       {open ? (
         <div
+          ref={popoverRef}
           className="swap-menu__popover"
+          onKeyDown={(event) => {
+            if (event.key !== "Escape") return;
+            event.stopPropagation();
+            event.preventDefault();
+            setOpen(false);
+          }}
           role="dialog"
           aria-label={t("swapMenu.dialogAriaLabel", { defaultValue: "Pick a model for the next turn" })}
         >

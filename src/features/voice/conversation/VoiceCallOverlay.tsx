@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useDialogFocus } from "../../../hooks/useDialogFocus";
 import type { ChatMessage } from "../../../types";
 import { MicSettingsButton } from "../MicSettingsButton";
 import { useSpeechPlayer } from "../speechPlayer";
@@ -23,6 +24,9 @@ export function VoiceCallOverlay({ messages, modelName, send, cancel, onEnd }: V
   const player = useSpeechPlayer();
   const voiceName = chatVoiceName(callVoiceOf(settings), runtime?.ttsVoices ?? []);
   const fallbackNote = player.ownerId === "voice-call" ? player.note : null;
+  // Tab stays in the call and focus goes back on hang-up. The call itself takes focus (not a button), so Space still mutes.
+  const dialog = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialog, { initialFocus: "container" });
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -53,7 +57,7 @@ export function VoiceCallOverlay({ messages, modelName, send, cancel, onEnd }: V
   const orbScale = call.phase === "hearing" || call.phase === "listening" ? 1 + call.level * 0.35 : 1;
 
   return (
-    <div className="voice-call" role="dialog" aria-modal="true" aria-label={t("voiceCall.title", { defaultValue: "Voice call" })}>
+    <div ref={dialog} tabIndex={-1} className="voice-call" role="dialog" aria-modal="true" aria-label={t("voiceCall.title", { defaultValue: "Voice call" })}>
       <div className="voice-call__stage">
         <div className={`voice-call__orb voice-call__orb--${call.phase}${call.muted ? " voice-call__orb--muted" : ""}`} style={{ transform: `scale(${orbScale})` }} aria-hidden="true" />
         <div className="voice-call__status" aria-live="polite">

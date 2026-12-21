@@ -6,8 +6,9 @@
  * into the challenge title + prompt fields.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDialogFocus } from "../../../hooks/useDialogFocus";
 import { backdropDismiss } from "../../../utils/backdropDismiss";
 import {
   CHALLENGE_PROMPT_CATEGORIES,
@@ -43,19 +44,9 @@ export function ChallengePromptLibraryModal({
     }
   }, [open]);
 
-  // Close on Escape while the modal is open.
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    const handler = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [open, onClose]);
+  // Focus stays inside while open, Escape closes, focus goes back to the opener.
+  const dialog = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialog, { active: open, onEscape: onClose });
 
   const counts = useMemo(() => challengePromptCountByCategory(), []);
   const results = useMemo(() => filterChallengePrompts(activeTab, search), [activeTab, search]);
@@ -89,6 +80,7 @@ export function ChallengePromptLibraryModal({
       role="presentation"
     >
       <div
+        ref={dialog}
         className="modal-content modal-wide"
         onClick={(event) => event.stopPropagation()}
         role="dialog"

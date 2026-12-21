@@ -46,8 +46,8 @@
   "diskUsage": {
     "title": "磁碟用量",
     "subtitle": "查看哪些模型 repo 佔用了空間，方便你決定要刪除什麼。",
-    "topTitle": "前 20 個模型 repo",
-    "topHint": "走訪每個已啟用的模型目錄，列出磁碟上最大的 repo。blob 位元組只計算一次（Hugging Face 的 snapshots/ 是指向 blobs/ 的符號連結，單純的掃描器會重複計算）。",
+    "topTitle": null,
+    "topHint": null,
     "scanning": "正在掃描…",
     "rescan": "重新掃描",
     "scan": "掃描磁碟用量",

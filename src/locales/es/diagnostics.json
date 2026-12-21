@@ -46,8 +46,8 @@
   "diskUsage": {
     "title": "Uso del disco",
     "subtitle": "Qué repos de modelos ocupan el espacio, para que sepas qué eliminar.",
-    "topTitle": "Top 20 repos de modelos",
-    "topHint": "Recorre cada directorio de modelos activado y lista los repos más grandes del disco. Cuenta los bytes de los blobs una sola vez (los snapshots/ de Hugging Face son enlaces simbólicos a blobs/, por lo que los escáneres simples cuentan de más).",
+    "topTitle": null,
+    "topHint": null,
     "scanning": "Escaneando…",
     "rescan": "Volver a escanear",
     "scan": "Escanear uso del disco",

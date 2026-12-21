@@ -46,8 +46,8 @@
   "diskUsage": {
     "title": "Disk usage",
     "subtitle": "Which model repos take the space, so you know what to delete.",
-    "topTitle": "Top 20 model repos",
-    "topHint": "Walks every enabled model directory and lists the biggest repos on disk. Counts blob bytes once (Hugging Face's snapshots/ are symlinks to blobs/ so naive scanners over-count).",
+    "topTitle": "Biggest model folders",
+    "topHint": "Lists the 20 biggest model folders in your model directories.",
     "scanning": "Scanning…",
     "rescan": "Rescan",
     "scan": "Scan disk usage",

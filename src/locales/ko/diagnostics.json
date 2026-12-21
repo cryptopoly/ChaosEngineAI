@@ -46,8 +46,8 @@
   "diskUsage": {
     "title": "디스크 사용량",
     "subtitle": "어떤 모델 저장소가 공간을 차지하는지 확인해 무엇을 삭제할지 판단하세요.",
-    "topTitle": "상위 20개 모델 저장소",
-    "topHint": "활성화된 모든 모델 디렉터리를 탐색해 디스크에서 가장 큰 저장소를 나열합니다. blob 바이트는 한 번만 계산합니다(Hugging Face의 snapshots/는 blobs/로 연결되는 심볼릭 링크라서 단순한 스캐너는 용량을 중복 집계합니다).",
+    "topTitle": null,
+    "topHint": null,
     "scanning": "스캔 중…",
     "rescan": "다시 스캔",
     "scan": "디스크 사용량 스캔",

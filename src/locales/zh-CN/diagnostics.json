@@ -46,8 +46,8 @@
   "diskUsage": {
     "title": "磁盘占用",
     "subtitle": "查看哪些模型仓库占用了空间，方便你决定删除什么。",
-    "topTitle": "前 20 个模型仓库",
-    "topHint": "遍历每个已启用的模型目录，列出磁盘上最大的仓库。blob 字节只计算一次（Hugging Face 的 snapshots/ 是指向 blobs/ 的符号链接，简单的扫描器会重复计算）。",
+    "topTitle": null,
+    "topHint": null,
     "scanning": "正在扫描…",
     "rescan": "重新扫描",
     "scan": "扫描磁盘占用",

@@ -46,8 +46,8 @@
   "diskUsage": {
     "title": "Uso de disco",
     "subtitle": "Quais repositórios de modelos ocupam espaço, para você saber o que excluir.",
-    "topTitle": "20 maiores repositórios de modelos",
-    "topHint": "Percorre cada diretório de modelos ativado e lista os maiores repositórios no disco. Conta os bytes de blob uma única vez (os snapshots/ do Hugging Face são links simbólicos para blobs/, então scanners simples contam em dobro).",
+    "topTitle": null,
+    "topHint": null,
     "scanning": "Escaneando…",
     "rescan": "Escanear de novo",
     "scan": "Escanear uso de disco",

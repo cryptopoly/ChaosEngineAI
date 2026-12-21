@@ -74,7 +74,7 @@ export function CleanupView(props: CleanupViewProps) {
   const summary = result ? summarizeResult(result) : null;
 
   const groupTitle: Record<GroupKey, string> = {
-    projects: t("settingsTab.cleanup.groupProjects", { defaultValue: "Storyboard projects" }),
+    projects: t("settingsTab.cleanup.groupProjects", { defaultValue: "Studio projects" }),
     threads: t("settingsTab.cleanup.groupThreads", { defaultValue: "Chat threads" }),
     outputs: t("settingsTab.cleanup.groupOutputs", { defaultValue: "Gallery pictures and clips" }),
   };
@@ -286,7 +286,7 @@ export function CleanupPanel({ backendOnline }: { backendOnline: boolean }) {
   return (
     <Panel
       title={t("settingsTab.cleanup.title", { defaultValue: "Clean up" })}
-      subtitle={t("settingsTab.cleanup.subtitle", { defaultValue: "Delete storyboard projects, chat threads and gallery pictures and clips you no longer want." })}
+      subtitle={t("settingsTab.cleanup.subtitle", { defaultValue: "Delete Studio projects, chat threads and gallery pictures and clips you no longer want." })}
     >
       <CleanupView
         items={items}

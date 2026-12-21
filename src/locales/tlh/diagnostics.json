@@ -46,8 +46,8 @@
   "diskUsage": {
     "title": "polmeH Daq lo'",
     "subtitle": "Daq law' lo'bogh yab Hal Daq; vaj nuq DaQaw' DaSov.",
-    "topTitle": "yab Hal Daq tIn cha'maH",
-    "topHint": "chu'lu'bogh Hoch yab nav ghom nuD 'ej polmeH DaqDaq Hal Daq tIn tetlh cha'. wa'logh neH blob togh (Hugging Face snapshots/ blobs/Daq rar, vaj law'qu' togh nuDwI' motlh).",
+    "topTitle": null,
+    "topHint": null,
     "scanning": "nuDlI'…",
     "rescan": "yInuDqa'",
     "scan": "polmeH Daq lo' yInuD",

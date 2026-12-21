@@ -46,8 +46,8 @@
   "diskUsage": {
     "title": "Speicherplatznutzung",
     "subtitle": "Welche Modell-Repos den Platz belegen, damit du weißt, was du löschen kannst.",
-    "topTitle": "Top 20 Modell-Repos",
-    "topHint": "Durchsucht jedes aktivierte Modellverzeichnis und listet die größten Repos auf der Festplatte auf. Zählt Blob-Bytes nur einmal (die snapshots/ von Hugging Face sind Symlinks auf blobs/, daher zählen einfache Scanner doppelt).",
+    "topTitle": null,
+    "topHint": null,
     "scanning": "Wird gescannt…",
     "rescan": "Erneut scannen",
     "scan": "Speicherplatz scannen",

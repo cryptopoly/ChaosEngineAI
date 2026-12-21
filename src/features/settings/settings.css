@@ -135,3 +135,34 @@
 :root[data-theme="light"] .settings-layout .primary-button:disabled {
   opacity: 0.6;
 }
+
+/* SHELL-14: Disk usage's list of the biggest model folders is a padded card of its own, and Clean up's groups
+   look like the other cards (title inside the frame, not cut into the border). */
+.settings-layout .disk-usage-top {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface);
+}
+
+.settings-layout .disk-usage-top h3 {
+  margin: 0 0 4px;
+}
+
+.settings-layout .cleanup-group {
+  border-color: var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface);
+  padding: 10px 12px 12px;
+}
+
+.settings-layout .cleanup-group legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.settings-layout .cleanup-group legend + * {
+  clear: both;
+}

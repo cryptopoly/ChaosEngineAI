@@ -8,6 +8,7 @@ import {
   isPlatformCompatible,
 } from "./acceleratorCatalog";
 import { BoltIcon, CheckIcon } from "./icons/ActionIcons";
+import { Disclosure } from "./Disclosure";
 
 /**
  * Reusable card for the six CUDA-side accelerators (FU-056 Phase 2).
@@ -283,12 +284,12 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
           <td colSpan={5}>
             <p className="accelerator-card-log-error" role="alert">{installError}</p>
             {installOutput && (
-              <details className="accelerator-card-log">
-                <summary className="accelerator-card-log-summary">
-                  {t("acceleratorCard.installFailureOutput", { defaultValue: "Install failure — show output" })}
-                </summary>
+              <Disclosure
+                id={`accelerator-log-${meta.id}`}
+                title={t("acceleratorCard.installFailureOutput", { defaultValue: "Install failure — show output" })}
+              >
                 <pre className="accelerator-card-log-output">{installOutput}</pre>
-              </details>
+              </Disclosure>
             )}
           </td>
         </tr>
@@ -350,28 +351,26 @@ export function AcceleratorCard(props: AcceleratorCardProps) {
       )}
 
       {installError && (
-        <details
-          className="accelerator-card-log"
+        <Disclosure
+          id={`accelerator-log-${meta.id}`}
+          title={t("acceleratorCard.installFailureOutput", { defaultValue: "Install failure — show output" })}
           open={logOpen}
-          onToggle={(event) => setLogOpen((event.target as HTMLDetailsElement).open)}
+          onToggle={setLogOpen}
         >
-          <summary className="accelerator-card-log-summary">
-            {t("acceleratorCard.installFailureOutput", { defaultValue: "Install failure — show output" })}
-          </summary>
           <p className="accelerator-card-log-error">{installError}</p>
           {installOutput && (
             <pre className="accelerator-card-log-output">{installOutput}</pre>
           )}
-        </details>
+        </Disclosure>
       )}
 
       {installed && installOutput && !installError && (
-        <details className="accelerator-card-log accelerator-card-log-success">
-          <summary className="accelerator-card-log-summary">
-            {t("acceleratorCard.installOutput", { defaultValue: "Install output" })}
-          </summary>
+        <Disclosure
+          id={`accelerator-output-${meta.id}`}
+          title={t("acceleratorCard.installOutput", { defaultValue: "Install output" })}
+        >
           <pre className="accelerator-card-log-output">{installOutput}</pre>
-        </details>
+        </Disclosure>
       )}
     </section>
   );

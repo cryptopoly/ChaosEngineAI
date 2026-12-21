@@ -118,3 +118,20 @@
   font-size: 0.82rem;
   font-weight: 600;
 }
+
+/* SHELL-15: panels keep their natural height. Nearly empty sections (Providers, Skills, Accelerators) no longer
+   stretch their cards to the window; a section taller than the window still scrolls. */
+.settings-layout .settings-content .settings-section-grid {
+  grid-auto-rows: auto;
+  align-content: start;
+}
+
+.settings-layout .settings-content > .panel {
+  flex: 0 1 auto;
+}
+
+/* SHELL-13: in the light theme a disabled primary button (Skills > Import) faded to white text on pale blue at
+   0.4. A little more opacity keeps its label readable while it still reads as unavailable. */
+:root[data-theme="light"] .settings-layout .primary-button:disabled {
+  opacity: 0.6;
+}

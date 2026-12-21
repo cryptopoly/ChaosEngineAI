@@ -106,7 +106,8 @@
     "memory": {
       "label": "最小記憶體",
       "hint": "小型 q4_0 快取"
-    }
+    },
+    "custom": null
   },
   "sliders": {
     "context": "上下文",
@@ -273,7 +274,8 @@
     "updateAvailable": "有可用更新",
     "badgeCpuOnly": "僅 CPU 版本",
     "cpuOnlyNote": "llama-server-turbo 建置時沒有 CUDA，所以它不列出任何 GPU，每個 token 都在 CPU 上執行。請安裝 CUDA 工具組後重新建置，才能使用 NVIDIA GPU。",
-    "rebuildWithCuda": "以 CUDA 重新建置"
+    "rebuildWithCuda": "以 CUDA 重新建置",
+    "getTurbo": null
   },
   "moeOffload": {
     "label": "系統記憶體中的專家",

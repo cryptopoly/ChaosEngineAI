@@ -2,6 +2,7 @@ import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import type { ChatSession, ModelCapabilities, ModelLoadingState, WarmModel } from "../../types";
 import { MidThreadSwapMenu } from "./MidThreadSwapMenu";
+import { cacheLabel, contextLabel } from "../../components/launchSettingsSummary";
 import { useComposerPopover } from "./composerPopover";
 
 /**
@@ -62,16 +63,16 @@ export interface ChatModelControlProps {
   onUnloadModel: () => void;
 }
 
-/** The thread's launch summary ("native f16 · 8K ctx · DFlash"), or null when the thread has none. */
+/** The thread's launch summary ("Native f16 · 8K context · DFlash"), or null when the thread has none. Cache and
+ * context are spelled as in Select Model's launch settings (CHAT-17). */
 export function threadRuntimeSummary(chat: ChatSession | undefined): string | null {
   if (!chat?.cacheStrategy) return null;
   const t = (key: string, defaultValue: string, value?: string | number) =>
     i18next.t(`chat:launchSummary.${key}`, { defaultValue, value });
   return [
-    chat.cacheStrategy,
-    chat.cacheBits != null && chat.cacheBits > 0 ? ` ${t("bits", "{value}-bit", chat.cacheBits)}` : " f16",
+    cacheLabel({ cacheStrategy: chat.cacheStrategy, cacheBits: chat.cacheBits ?? 0 }, undefined),
     chat.contextTokens
-      ? ` · ${t("ctx", "{value} ctx", chat.contextTokens >= 1024 ? `${Math.round(chat.contextTokens / 1024)}K` : chat.contextTokens)}`
+      ? ` · ${i18next.t("common:modelLaunchModal.launchSummaryContext", { defaultValue: "{context} context", context: contextLabel(chat.contextTokens) })}`
       : "",
     chat.speculativeDecoding
       ? (chat.treeBudget ? ` · DDTree(${chat.treeBudget})` : chat.dflashDraftModel ? " · DFlash" : ` · ${t("speculativeLower", "speculative")}`)

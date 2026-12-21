@@ -106,7 +106,8 @@
     "memory": {
       "label": "Mín. memoria",
       "hint": "Caché q4_0 pequeña"
-    }
+    },
+    "custom": null
   },
   "sliders": {
     "context": "Contexto",
@@ -273,7 +274,8 @@
     "updateAvailable": "Actualización disponible",
     "badgeCpuOnly": "Compilación solo para CPU",
     "cpuOnlyNote": "llama-server-turbo se compiló sin CUDA, así que no lista ninguna GPU y cada token se ejecuta en la CPU. Recompílalo con el CUDA toolkit instalado para usar la GPU NVIDIA.",
-    "rebuildWithCuda": "Recompilar con CUDA"
+    "rebuildWithCuda": "Recompilar con CUDA",
+    "getTurbo": null
   },
   "moeOffload": {
     "label": "Expertos en la RAM del sistema",

@@ -595,7 +595,6 @@
     "taskAccuracy": "Qu' qar",
     "taskAccuracyDescription": "jang law' wIv ghel chu' 'ej yab jang noH. qar law' QaQ law'.",
     "running": "QaptaH...",
-    "runBenchmark": "▶ waH yIchu'",
     "approachTitle": "waH mIw",
     "approachBody": "poQlu'chugh jonta' mIw wIvlu'ta'bogh chu' ChaosEngineAI, QIn rap chu', chenmoH Do jang poH je qon, ghIq ngoD pol vaj may' veb Da'ovlaH.",
     "latestRun": "may' Qav",
@@ -662,8 +661,9 @@
     "statTokens": null,
     "ofMaxTokens": null,
     "previewNeedsModel": null,
-    "expertContext": null,
-    "expertMaxTokens": null
+    "expertMaxTokens": null,
+    "expertContextShort": null,
+    "runBenchmarkLabel": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# may''}}{filterSuffix}",
@@ -747,6 +747,11 @@
     "scatter": {
       "heading": "cache / Do",
       "hint": "wIvmeH Doch yI'uy"
+    },
+    "empty": {
+      "title": null,
+      "body": null,
+      "run": null
     }
   },
   "fineTuning": {
@@ -880,7 +885,8 @@
     "measuredUnknown": null,
     "denseOffload": null,
     "expertsOffloadWarn": null,
-    "expertsOffloadNote": null
+    "expertsOffloadNote": null,
+    "thisSetupHeading": null
   },
   "reasoningPanel": {
     "label": "Qub",
@@ -1189,7 +1195,11 @@
     "previewNeedsModel": null,
     "tensorfoldNotOffered": null,
     "tensorfoldServes": null,
-    "tensorfoldServesNone": null
+    "tensorfoldServesNone": null,
+    "alreadyLoaded": null,
+    "reloadWithSettings": null,
+    "loadedBadge": null,
+    "alreadyLoadedHint": null
   },
   "modelPicker": {
     "weightFileTitle": "ngI' nav yIwIv: {name}",

@@ -595,7 +595,6 @@
     "taskAccuracy": "Точность задачи",
     "taskAccuracyDescription": "Запускает вопросы с выбором варианта и оценивает ответы модели. Чем выше точность, тем лучше.",
     "running": "Выполняется...",
-    "runBenchmark": "▶ Запустить бенчмарк",
     "approachTitle": "Подход к бенчмаркингу",
     "approachBody": "ChaosEngineAI загружает выбранный профиль среды выполнения при необходимости, запускает согласованный промпт, фиксирует скорость декодирования и время ответа, затем сохраняет результат, чтобы вы могли сравнивать последующие запуски бок о бок.",
     "latestRun": "Последний запуск",
@@ -662,8 +661,9 @@
     "statTokens": "Сгенерировано токенов",
     "ofMaxTokens": "из {max} допустимых",
     "previewNeedsModel": "Выберите модель, чтобы увидеть ожидаемую скорость, расход памяти и пригодность.",
-    "expertContext": "Контекст {value}",
-    "expertMaxTokens": "макс. {value} токенов"
+    "expertMaxTokens": "макс. {value} токенов",
+    "expertContextShort": null,
+    "runBenchmarkLabel": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# запуск} few {# запуска} many {# запусков} other {# запуска}}{filterSuffix}",
@@ -747,6 +747,11 @@
     "scatter": {
       "heading": "Кэш vs Скорость",
       "hint": "Кликните по точке, чтобы выбрать"
+    },
+    "empty": {
+      "title": null,
+      "body": null,
+      "run": null
     }
   },
   "fineTuning": {
@@ -880,7 +885,8 @@
     "measuredUnknown": "измерено, настройки неизвестны",
     "denseOffload": "С этими настройками модель целиком не помещается на GPU, поэтому llama.cpp запускает часть на CPU. Ответы будут намного медленнее.",
     "expertsOffloadWarn": "Около {layers} из {total} слоёв экспертов будут работать на CPU. Ответы будут заметно медленнее.",
-    "expertsOffloadNote": "Около {layers} из {total} слоёв экспертов будут работать на CPU, поэтому ответы будут немного медленнее."
+    "expertsOffloadNote": "Около {layers} из {total} слоёв экспертов будут работать на CPU, поэтому ответы будут немного медленнее.",
+    "thisSetupHeading": null
   },
   "reasoningPanel": {
     "label": "Размышление",
@@ -1189,7 +1195,11 @@
     "previewNeedsModel": "Выберите модель, чтобы увидеть ожидаемую скорость, расход памяти и пригодность.",
     "tensorfoldNotOffered": null,
     "tensorfoldServes": null,
-    "tensorfoldServesNone": null
+    "tensorfoldServesNone": null,
+    "alreadyLoaded": null,
+    "reloadWithSettings": null,
+    "loadedBadge": null,
+    "alreadyLoadedHint": null
   },
   "modelPicker": {
     "weightFileTitle": "Выбрать файл весов: {name}",

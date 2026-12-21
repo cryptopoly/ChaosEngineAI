@@ -57,6 +57,7 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
   // experts moved there, so the RAM line is not read as a spill.
   const embeddingsGb = preview.moeOffload?.hostGb ?? preview.cardNeed?.hostGb;
   const cacheDelta = preview.baselineCacheGb - preview.optimizedCacheGb;
+  const compressed = cacheDelta > 0.05;
   const qualityDelta = preview.qualityPercent - 100;
   const cacheMax = Math.max(preview.baselineCacheGb, totalMemoryGb * 0.6, 1);
   // The bar is a share of the card on an NVIDIA host (the cache lives there) and of system memory otherwise.
@@ -182,8 +183,10 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
         </div>
       ) : null}
 
-      <div className="perf-preview__compare">
+      {/* CHAT-18: with an uncompressed cache the baseline and this setup are the same numbers, so only one column shows. */}
+      <div className={`perf-preview__compare${compressed ? "" : " perf-preview__compare--single"}`}>
         {/* Baseline column */}
+        {compressed ? (
         <div className="perf-preview__col">
           <span className="eyebrow">{t("performancePreview.baselineHeading", { defaultValue: "Baseline (FP16)" })}</span>
           <div className="metric-list">
@@ -207,17 +210,22 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
           </div>
         </div>
 
+        ) : null}
         {/* Arrow divider */}
+        {compressed ? (
         <div className="perf-preview__arrow" aria-hidden="true">
           <span>{preview.bits > 0
             ? t("performancePreview.bitsLabel", { defaultValue: "{bits}-bit", bits: preview.bits })
             : t("performancePreview.f16Label", { defaultValue: "f16" })
           }</span>
         </div>
+        ) : null}
 
         {/* Optimized column */}
         <div className="perf-preview__col perf-preview__col--accent">
-          <span className="eyebrow">{t("performancePreview.optimizedHeading", { defaultValue: "Optimized" })}</span>
+          <span className="eyebrow">{compressed
+            ? t("performancePreview.optimizedHeading", { defaultValue: "Optimized" })
+            : t("performancePreview.thisSetupHeading", { defaultValue: "This setup (f16 cache)" })}</span>
           <div className="metric-list">
             <ProgressRow
               label={cacheLabel}
@@ -312,10 +320,12 @@ export function PerformancePreview({ preview, availableMemoryGb, totalMemoryGb, 
           defaultValue: "Disk: {value} GB",
           value: fmt(diskGb),
         })}</span>
-        <span className="perf-preview__stat">{t("performancePreview.compressionStat", {
-          defaultValue: "{ratio}x compression",
-          ratio: fmt(preview.compressionRatio),
-        })}</span>
+        {compressed ? (
+          <span className="perf-preview__stat">{t("performancePreview.compressionStat", {
+            defaultValue: "{ratio}x compression",
+            ratio: fmt(preview.compressionRatio),
+          })}</span>
+        ) : null}
       </div>
     </div>
   );

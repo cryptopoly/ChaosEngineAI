@@ -283,7 +283,7 @@ export function summarizeLaunchSettings(
     : null;
   return [
     cacheLabel,
-    t("ctx", "{value} ctx", formatTokenSetting(settings.contextTokens)),
+    t("ctx", "{value} context", formatTokenSetting(settings.contextTokens)),
     t("max", "{value} max", formatTokenSetting(settings.maxTokens)),
     t("temp", "temp {value}", number(settings.temperature)),
     settings.fusedAttention ? t("fusedAttention", "Fused attention") : null,

@@ -60,7 +60,7 @@ describe("ChatModelControl ready mark", () => {
 describe("threadRuntimeSummary", () => {
   it("reads the thread's launch values", () => {
     expect(threadRuntimeSummary(undefined)).toBeNull();
-    expect(threadRuntimeSummary({ ...chat, cacheStrategy: "native", cacheBits: 0, contextTokens: 8192 } as ChatSession)).toBe("native f16 · 8K ctx");
+    expect(threadRuntimeSummary({ ...chat, cacheStrategy: "native", cacheBits: 0, contextTokens: 8192 } as ChatSession)).toBe("Native f16 · 8K context");
   });
 });
 

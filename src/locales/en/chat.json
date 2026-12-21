@@ -640,7 +640,7 @@
     "nativeF16": "Native f16",
     "strategyBits": "{strategy} {value}-bit",
     "bits": "{value}-bit",
-    "ctx": "{value} ctx",
+    "ctx": "{value} context",
     "max": "{value} max",
     "temp": "temp {value}",
     "fusedAttention": "Fused attention",

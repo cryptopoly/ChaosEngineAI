@@ -106,7 +106,8 @@
     "memory": {
       "label": "Мин. память",
       "hint": "Малый кэш q4_0"
-    }
+    },
+    "custom": null
   },
   "sliders": {
     "context": "Контекст",
@@ -273,7 +274,8 @@
     "updateAvailable": "Доступно обновление",
     "badgeCpuOnly": "Сборка только для CPU",
     "cpuOnlyNote": "llama-server-turbo собран без CUDA, поэтому не видит GPU и каждый токен считается на CPU. Пересоберите его с установленным CUDA toolkit, чтобы использовать GPU NVIDIA.",
-    "rebuildWithCuda": "Пересобрать с CUDA"
+    "rebuildWithCuda": "Пересобрать с CUDA",
+    "getTurbo": null
   },
   "moeOffload": {
     "label": "Эксперты в системной RAM",

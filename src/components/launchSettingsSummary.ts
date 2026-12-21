@@ -49,9 +49,20 @@ export function contextLabel(tokens: number): string {
   return tokens >= 1024 ? `${Math.round(tokens / 1024)}K` : String(tokens);
 }
 
+/** The names the cache strategies go by when the system's list is not at hand (CHAT-17: one spelling everywhere). */
+const STRATEGY_NAMES: Record<string, string> = {
+  native: "Native f16",
+  turboquant: "TurboQuant",
+  triattention: "TriAttention",
+};
+
 /** "Native f16", "Native q8_0", "TurboQuant 3-bit": the strategy's own name when the list has it. */
-export function cacheLabel(settings: LaunchPreferences, strategies: ReadonlyArray<{ id: string; name: string }> | undefined): string {
-  const name = strategies?.find((strategy) => strategy.id === settings.cacheStrategy)?.name ?? settings.cacheStrategy;
+export function cacheLabel(
+  settings: Pick<LaunchPreferences, "cacheStrategy" | "cacheBits">,
+  strategies: ReadonlyArray<{ id: string; name: string }> | undefined,
+): string {
+  const name = strategies?.find((strategy) => strategy.id === settings.cacheStrategy)?.name
+    ?? STRATEGY_NAMES[settings.cacheStrategy] ?? settings.cacheStrategy;
   if (settings.cacheBits <= 0) return name;
   if (settings.cacheStrategy !== "native") return `${name} ${settings.cacheBits}-bit`;
   // The native cache held in q8_0 or q4_0 (llama.cpp): the name's own "f16" would be wrong.

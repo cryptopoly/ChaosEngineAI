@@ -595,7 +595,6 @@
     "taskAccuracy": "タスク精度",
     "taskAccuracyDescription": "多肢選択問題を実行し、モデルの回答を採点します。精度は高いほど良好です。",
     "running": "実行中...",
-    "runBenchmark": "▶ ベンチマークを実行",
     "approachTitle": "ベンチマークのアプローチ",
     "approachBody": "ChaosEngineAI は必要に応じて選択されたランタイムプロファイルを読み込み、一貫したプロンプトを実行し、デコード速度と応答時間を記録した後、結果を保存して、後の実行と並べて比較できるようにします。",
     "latestRun": "最新の実行",
@@ -662,8 +661,9 @@
     "statTokens": "生成トークン数",
     "ofMaxTokens": "上限 {max}",
     "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。",
-    "expertContext": "コンテキスト {value}",
-    "expertMaxTokens": "最大 {value} トークン"
+    "expertMaxTokens": "最大 {value} トークン",
+    "expertContextShort": null,
+    "runBenchmarkLabel": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, other {# 件の実行}}{filterSuffix}",
@@ -747,6 +747,11 @@
     "scatter": {
       "heading": "キャッシュ vs 速度",
       "hint": "選択するにはドットをクリック"
+    },
+    "empty": {
+      "title": null,
+      "body": null,
+      "run": null
     }
   },
   "fineTuning": {
@@ -880,7 +885,8 @@
     "measuredUnknown": "計測済み、設定は不明",
     "denseOffload": "この設定ではモデル全体が GPU に収まらないため、llama.cpp は一部を CPU で実行します。返信がかなり遅くなります。",
     "expertsOffloadWarn": "エキスパート層 {total} 層のうち約 {layers} 層が CPU で実行されます。返信が目に見えて遅くなります。",
-    "expertsOffloadNote": "エキスパート層 {total} 層のうち約 {layers} 層が CPU で実行されるため、返信はやや遅くなります。"
+    "expertsOffloadNote": "エキスパート層 {total} 層のうち約 {layers} 層が CPU で実行されるため、返信はやや遅くなります。",
+    "thisSetupHeading": null
   },
   "reasoningPanel": {
     "label": "思考",
@@ -1189,7 +1195,11 @@
     "previewNeedsModel": "モデルを選ぶと、想定速度、メモリ、適合度が表示されます。",
     "tensorfoldNotOffered": null,
     "tensorfoldServes": null,
-    "tensorfoldServesNone": null
+    "tensorfoldServesNone": null,
+    "alreadyLoaded": null,
+    "reloadWithSettings": null,
+    "loadedBadge": null,
+    "alreadyLoadedHint": null
   },
   "modelPicker": {
     "weightFileTitle": "重みファイルを選択:{name}",

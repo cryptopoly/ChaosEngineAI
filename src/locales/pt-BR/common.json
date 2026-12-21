@@ -595,7 +595,6 @@
     "taskAccuracy": "Acurácia em tarefa",
     "taskAccuracyDescription": "Executa perguntas de múltipla escolha e pontua as respostas do modelo. Maior acurácia é melhor.",
     "running": "Executando...",
-    "runBenchmark": "▶ Executar benchmark",
     "approachTitle": "Abordagem de benchmarking",
     "approachBody": "O ChaosEngineAI carrega o perfil de runtime escolhido se necessário, executa um prompt consistente, captura velocidade de decodificação e tempo de resposta, depois armazena o resultado para você comparar execuções futuras lado a lado.",
     "latestRun": "Execução mais recente",
@@ -662,8 +661,9 @@
     "statTokens": "Tokens gerados",
     "ofMaxTokens": "de {max} permitidos",
     "previewNeedsModel": "Escolha um modelo para ver a velocidade esperada, a memória e se ele cabe.",
-    "expertContext": "Contexto {value}",
-    "expertMaxTokens": "{value} tokens no máx."
+    "expertMaxTokens": "{value} tokens no máx.",
+    "expertContextShort": null,
+    "runBenchmarkLabel": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# execução} other {# execuções}}{filterSuffix}",
@@ -747,6 +747,11 @@
     "scatter": {
       "heading": "Cache vs Velocidade",
       "hint": "Clique em um ponto para selecionar"
+    },
+    "empty": {
+      "title": null,
+      "body": null,
+      "run": null
     }
   },
   "fineTuning": {
@@ -880,7 +885,8 @@
     "measuredUnknown": "medido, ajustes desconhecidos",
     "denseOffload": "Com estes ajustes, o modelo não cabe inteiro na GPU, então o llama.cpp executa parte dele na CPU. Espere respostas bem mais lentas.",
     "expertsOffloadWarn": "Cerca de {layers} de {total} camadas de especialistas serão executadas na CPU. Espere respostas visivelmente mais lentas.",
-    "expertsOffloadNote": "Cerca de {layers} de {total} camadas de especialistas serão executadas na CPU, então as respostas serão um pouco mais lentas."
+    "expertsOffloadNote": "Cerca de {layers} de {total} camadas de especialistas serão executadas na CPU, então as respostas serão um pouco mais lentas.",
+    "thisSetupHeading": null
   },
   "reasoningPanel": {
     "label": "Raciocínio",
@@ -1189,7 +1195,11 @@
     "previewNeedsModel": "Escolha um modelo para ver a velocidade esperada, a memória e se ele cabe.",
     "tensorfoldNotOffered": null,
     "tensorfoldServes": null,
-    "tensorfoldServesNone": null
+    "tensorfoldServesNone": null,
+    "alreadyLoaded": null,
+    "reloadWithSettings": null,
+    "loadedBadge": null,
+    "alreadyLoadedHint": null
   },
   "modelPicker": {
     "weightFileTitle": "Selecionar arquivo de pesos: {name}",

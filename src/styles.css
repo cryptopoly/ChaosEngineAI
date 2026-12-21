@@ -6171,6 +6171,11 @@ input[type="checkbox"]:disabled {
   color: var(--accent);
 }
 
+.preset-row__custom {
+  margin: -2px 0 0;
+  font-size: 0.78rem;
+}
+
 /* --- Cache Strategy Cards --- */
 
 .cache-strategy-cards {
@@ -6289,6 +6294,19 @@ input[type="checkbox"]:disabled {
 .cache-strategy-badge--unsupported {
   color: var(--orange-2);
   background: rgba(240, 136, 62, 0.12);
+}
+
+.cache-strategy-setup-link {
+  flex-shrink: 0;
+  margin-right: 6px;
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 .cache-strategy-info-btn {

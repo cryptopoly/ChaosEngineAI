@@ -595,7 +595,6 @@
     "taskAccuracy": "Aufgabengenauigkeit",
     "taskAccuracyDescription": "Führt Multiple-Choice-Fragen aus und bewertet die Antworten des Modells. Höhere Genauigkeit ist besser.",
     "running": "Läuft...",
-    "runBenchmark": "▶ Benchmark ausführen",
     "approachTitle": "Benchmark-Ansatz",
     "approachBody": "ChaosEngineAI lädt bei Bedarf das gewählte Laufzeit-Profil, führt einen konsistenten Prompt aus, erfasst Decode-Geschwindigkeit und Antwortzeit und speichert das Ergebnis, damit du spätere Läufe nebeneinander vergleichen kannst.",
     "latestRun": "Letzter Lauf",
@@ -662,8 +661,9 @@
     "statTokens": "Generierte Tokens",
     "ofMaxTokens": "von {max} erlaubten",
     "previewNeedsModel": "Wähle ein Modell, um die erwartete Geschwindigkeit, den Speicherbedarf und die Passung zu sehen.",
-    "expertContext": "Kontext {value}",
-    "expertMaxTokens": "max. {value} Tokens"
+    "expertMaxTokens": "max. {value} Tokens",
+    "expertContextShort": null,
+    "runBenchmarkLabel": null
   },
   "benchmarkHistory": {
     "subtitle": "{count, plural, one {# Lauf} other {# Läufe}}{filterSuffix}",
@@ -747,6 +747,11 @@
     "scatter": {
       "heading": "Cache vs. Geschwindigkeit",
       "hint": "Punkt anklicken, um auszuwählen"
+    },
+    "empty": {
+      "title": null,
+      "body": null,
+      "run": null
     }
   },
   "fineTuning": {
@@ -880,7 +885,8 @@
     "measuredUnknown": "gemessen, Einstellungen unbekannt",
     "denseOffload": "Nicht das ganze Modell passt mit diesen Einstellungen auf die GPU, darum lässt llama.cpp einen Teil auf der CPU laufen. Erwarte viel langsamere Antworten.",
     "expertsOffloadWarn": "Etwa {layers} von {total} Experten-Layern laufen auf der CPU. Erwarte deutlich langsamere Antworten.",
-    "expertsOffloadNote": "Etwa {layers} von {total} Experten-Layern laufen auf der CPU, daher werden die Antworten etwas langsamer."
+    "expertsOffloadNote": "Etwa {layers} von {total} Experten-Layern laufen auf der CPU, daher werden die Antworten etwas langsamer.",
+    "thisSetupHeading": null
   },
   "reasoningPanel": {
     "label": "Denken",
@@ -1189,7 +1195,11 @@
     "previewNeedsModel": "Wähle ein Modell, um die erwartete Geschwindigkeit, den Speicherbedarf und die Passung zu sehen.",
     "tensorfoldNotOffered": null,
     "tensorfoldServes": null,
-    "tensorfoldServesNone": null
+    "tensorfoldServesNone": null,
+    "alreadyLoaded": null,
+    "reloadWithSettings": null,
+    "loadedBadge": null,
+    "alreadyLoadedHint": null
   },
   "modelPicker": {
     "weightFileTitle": "Gewichtsdatei auswählen: {name}",

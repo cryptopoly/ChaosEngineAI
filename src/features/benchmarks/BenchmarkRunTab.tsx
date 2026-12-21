@@ -15,6 +15,8 @@ import { BenchmarkRunSummary } from "./BenchmarkRunSummary";
 import { BenchmarkModeFields, BenchmarkRunHeader } from "./BenchmarkRunInputs";
 import { BenchmarkResultModal } from "./BenchmarkResultModal";
 import { BenchmarkModelPicker } from "./BenchmarkModelPicker";
+import { contextLabel } from "../../components/launchSettingsSummary";
+import { PlayIcon } from "../../components/icons/ActionIcons";
 import "./benchmarks.css";
 
 /** The values the Expert group counts as changed and puts back on Reset. */
@@ -141,7 +143,7 @@ export function BenchmarkRunTab({
     ? () => onBenchmarkDraftUpdate((current) => ({ ...current, ...expertDefaults }))
     : undefined;
   const expertSummary = summaryLine([
-    t("benchmarkTab.expertContext", { value: benchmarkDraft.contextTokens.toLocaleString(), defaultValue: "Context {value}" }),
+    t("benchmarkTab.expertContextShort", { value: contextLabel(benchmarkDraft.contextTokens), defaultValue: "{value} context" }),
     t("benchmarkTab.expertMaxTokens", { value: benchmarkDraft.maxTokens.toLocaleString(), defaultValue: "{value} tokens max" }),
   ]);
 
@@ -222,7 +224,9 @@ export function BenchmarkRunTab({
             <RunEstimateStrip
               hideUnknown
               seconds={null}
-              peakGb={peakGb}
+              // CHAT-17: the performance card's "Needs ... GB" line is the page's one memory figure; the strip keeps
+              // only its colour from the peak.
+              peakGb={null}
               totalGb={totalGb}
               diskMb={null}
               basis={benchmarkOption ? "estimated" : null}
@@ -231,7 +235,12 @@ export function BenchmarkRunTab({
                 <button className="primary-button benchmark-run-btn" type="button" onClick={() => void onRunBenchmark()} disabled={busy || evalNeedsMlx}>
                   {busy
                     ? t("benchmarkTab.running", { defaultValue: "Running..." })
-                    : t("benchmarkTab.runBenchmark", { defaultValue: "▶ Run benchmark" })}
+                    : (
+                      <>
+                        <PlayIcon aria-hidden="true" />
+                        {t("benchmarkTab.runBenchmarkLabel", { defaultValue: "Run benchmark" })}
+                      </>
+                    )}
                 </button>
               }
             />
@@ -283,12 +292,14 @@ export function BenchmarkRunTab({
                 </div>
               )}
 
-              <div className="callout quiet">
-                <h3>{t("benchmarkTab.approachTitle", { defaultValue: "Benchmarking approach" })}</h3>
-                <p>
+              <Disclosure
+                id="bench-approach"
+                title={t("benchmarkTab.approachTitle", { defaultValue: "Benchmarking approach" })}
+              >
+                <p className="muted-text benchmark-approach">
                   {t("benchmarkTab.approachBody", { defaultValue: "ChaosEngineAI loads the chosen runtime profile if needed, runs a consistent prompt, captures decode speed and response time, then stores the result so you can compare later runs side by side." })}
                 </p>
-              </div>
+              </Disclosure>
             </div>
           }
         />

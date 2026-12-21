@@ -1943,7 +1943,12 @@
       "takeStill": "鏡頭 {shot}，版本 {take}：靜態畫面",
       "takeClip": "鏡頭 {shot}，版本 {take}：影片片段",
       "otherProjects": "其他專案和圖庫",
-      "titleNamed": "鏡頭 {n}：{title}"
+      "titleNamed": "鏡頭 {n}：{title}",
+      "endFrameNone": null,
+      "endFrameSet": null,
+      "unsaved": null,
+      "vocalNone": null,
+      "vocalSet": null
     },
     "estimate": {
       "need": "{n, plural, other {# 個鏡頭需要新版本}}",
@@ -2299,7 +2304,10 @@
       "variations": "變體",
       "variationsHint": "「變體」會顯示這個鏡頭的所有版本。",
       "morePictures": "更多圖片…",
-      "moreClips": "更多片段…"
+      "moreClips": "更多片段…",
+      "keys": null,
+      "orderNeedsTwo": null,
+      "orderSame": null
     },
     "pause": {
       "pause": "暫停",
@@ -2501,7 +2509,6 @@
       "noTakes": "還沒有畫面",
       "noPreview": "暫無預覽",
       "stale": "{n} 個已過期",
-      "metaFormat": "{shots, plural, one {# 個鏡頭} other {# 個鏡頭}} · {seconds} 秒 · {format}",
       "zeroShotsFormat": "0 個鏡頭 · {format}",
       "variantOf": "{name} 的變體",
       "variant": "變體",
@@ -2516,7 +2523,8 @@
         "rest": "正在完成剩下的",
         "stopped": "已停止",
         "inProgress": "進行中"
-      }
+      },
+      "metaLength": null
     },
     "deleteBody": "{name} 以及其資料夾中的所有版本、靜態圖和聲音都將被刪除。此操作無法復原。",
     "deleteFailed": "無法刪除該專案。",
@@ -2566,7 +2574,8 @@
     },
     "openNamed": "開啟 {name}",
     "moreActionsFor": "{name} 的更多操作",
-    "editOwn": "編輯我自己的檔案"
+    "editOwn": "編輯我自己的檔案",
+    "yours": null
   },
   "storyboard": {
     "cancel": "取消",
@@ -3003,7 +3012,6 @@
     "sheet": "鏡頭",
     "sound": "{n, plural, one {# 個音效片段} other {# 個音效片段}}",
     "staleBadge": "已過時",
-    "progressClips": "{shots, plural, one {# 個鏡頭} other {# 個鏡頭}} · {clips} 個有片段 · {stills} 個僅有靜態圖 · {stale} 個過期 · {seconds} 秒",
     "activity": {
       "cancelled": "批次已取消 · {when}",
       "done": "{n, plural, one {批次完成 # 個鏡頭} other {批次完成 # 個鏡頭}} · {when}",
@@ -3015,7 +3023,8 @@
       "title": "最近活動"
     },
     "goToShotLabel": "前往鏡頭 {n}",
-    "goToShot": "前往鏡頭"
+    "goToShot": "前往鏡頭",
+    "progressLength": null
   },
   "picker": {
     "adding": "正在加入圖片…",
@@ -3873,7 +3882,8 @@
         "takeOff": "從各鏡頭減去 {n} 秒",
         "segment": "鏡頭 {n}：{seconds} 秒",
         "stuckShort": "每個鏡頭都已是最長（{cap} 秒）。新增或延長一個鏡頭，讓影片更長。",
-        "clipsChange": "{n, plural, other {分配會改變 # 個已有片段的鏡頭的長度：之後請重新製作它們的片段。}}"
+        "clipsChange": "{n, plural, other {分配會改變 # 個已有片段的鏡頭的長度：之後請重新製作它們的片段。}}",
+        "made": null
       },
       "needBrief": "請先在概覽中寫幾句關於影片的話。",
       "writingShots": "正在寫鏡頭…",
@@ -3889,13 +3899,16 @@
       "suggest": "建議鏡頭",
       "addByHand": "手動新增鏡頭",
       "toOverview": "前往概覽",
-      "noCastYet": "還沒有角色。現在寫的鏡頭無法使用角色圖片。",
       "redo": "重寫所有鏡頭",
       "noWriterLoaded": "尚未載入聊天模型。在此步驟頂端載入一個，編劇即可開始寫。",
       "noWriterInstalled": "尚未安裝聊天模型。在「聊天 > 模型」中取得一個，編劇即可開始寫。",
       "fromShot": "接續鏡頭 {n}",
       "uncast": "{names} 出現在 {n} 個鏡頭裡，但不在角色裡，所以不同鏡頭裡的臉可能會變。",
-      "uncastAdd": "{count, plural, other {加入角色}}"
+      "uncastAdd": "{count, plural, other {加入角色}}",
+      "clipMade": null,
+      "whyBrief": null,
+      "whyLead": null,
+      "whyWriter": null
     },
     "timeline": {
       "automatic": "自動",
@@ -4010,7 +4023,9 @@
         "narrator": "旁白聲音",
         "narratorAutomatic": "自動:說台詞時選擇",
         "narratorNote": "朗讀沒有說話者的台詞。每個角色自己的聲音在角色中設定。",
-        "openVoice": "開啟聲音模型"
+        "openVoice": "開啟聲音模型",
+        "getModel": null,
+        "getModelFor": null
       },
       "time": {
         "picturesWhat": "{n, plural, other {# 張畫面}}，每個鏡頭一張",
@@ -4035,7 +4050,11 @@
         "withFull": "改用完整尺寸片段",
         "note": "實測：來自本專案在這台電腦上已產生的鏡次。估算：推算得出，尚未在這裡計時。",
         "musicNote": "音樂的時間來自模型本身的數據。",
-        "noLength": "影片有長度後"
+        "noLength": "影片有長度後",
+        "waitLength": null,
+        "waitModel": null,
+        "waitShots": null,
+        "waitTimes": null
       },
       "glance": {
         "title": "影片目前的樣子",
@@ -4060,7 +4079,8 @@
         "seconds": "秒",
         "otherRange": "影片長度為 5 到 600 秒。",
         "size": "尺寸",
-        "sizeNote": "這台電腦用片段模型能做的尺寸。{width} × {height}。"
+        "sizeNote": "這台電腦用片段模型能做的尺寸。{width} × {height}。",
+        "lengthUnset": null
       },
       "template": {
         "title": "鏡頭清單",
@@ -4177,7 +4197,8 @@
         "again": "更多圖片",
         "first": "製作圖片",
         "title": "變體",
-        "howMany": "數量"
+        "howMany": "數量",
+        "whyModel": null
       },
       "refs": {
         "title": "參考",
@@ -4205,7 +4226,6 @@
       },
       "noShots": "還沒有鏡頭。請先寫鏡頭。",
       "makeMissing": "{n, plural, other {為沒有圖片的 # 個鏡頭製作圖片}}",
-      "allHave": "每個鏡頭都有圖片",
       "title": "畫面",
       "progress": "{total} 個鏡頭中有 {n} 個已選好圖片。",
       "timeWhatModel": "{n, plural, other {# 張圖片}}，使用 {model}",
@@ -4248,7 +4268,8 @@
       },
       "more": {
         "again": "更多片段",
-        "first": "製作片段"
+        "first": "製作片段",
+        "whyModel": null
       },
       "picked": {
         "plain": "{name}已用在影片中。",
@@ -4263,7 +4284,6 @@
         "shorten": "縮短到 {longest} 秒"
       },
       "makeMissing": "{n, plural, other {為沒有片段的 # 個鏡頭製作片段}}",
-      "allHave": "每個有圖片的鏡頭都有片段",
       "title": "片段",
       "progress": "{total} 個鏡頭中有 {n} 個的片段已用在影片中。",
       "sizes": "草稿 {dw} × {dh}：速度快，用來檢查動作。完整尺寸 {fw} × {fh}：用於影片。在下方逐個切換，或在這裡全部切換。",
@@ -4335,7 +4355,10 @@
         "inClip": "{n} 句台詞由畫面中的人物用自己的聲音在片段裡說出；只有旁白和畫面外的台詞由語音朗讀。"
       },
       "name": "完成剩下的",
-      "needsBrief": "請先在總覽中寫簡報:其餘內容都由它產生。"
+      "needsBrief": "請先在總覽中寫簡報:其餘內容都由它產生。",
+      "whyBrief": null,
+      "whyDone": null,
+      "whyLead": null
     },
     "run": {
       "makingPictures": "正在製作畫面",
@@ -4459,6 +4482,10 @@
       "fault": null,
       "noReason": null,
       "remake": null
+    },
+    "make": {
+      "whyLead": null,
+      "whyLocked": null
     }
   },
   "colourFinish": {
@@ -4508,5 +4535,39 @@
     "retry": "重試",
     "readFailed": "無法讀取影片的鏡頭以預覽色彩。",
     "reading": "正在讀取鏡頭…"
+  },
+  "history": {
+    "op": {
+      "addAudio": null,
+      "addReference": null,
+      "addShot": null,
+      "applyPlan": null,
+      "captions": null,
+      "editAudio": null,
+      "editProject": null,
+      "editReference": null,
+      "editShot": null,
+      "extendShot": null,
+      "importTake": null,
+      "lock": null,
+      "pickTake": null,
+      "removeAudio": null,
+      "removeReference": null,
+      "removeShot": null,
+      "removeTakes": null,
+      "reorder": null,
+      "setEndImage": null,
+      "setLengths": null,
+      "setShotCast": null,
+      "setVocalClip": null
+    },
+    "redoLast": null,
+    "redoWhat": null,
+    "undoLast": null,
+    "undoWhat": null
+  },
+  "length": {
+    "both": null,
+    "one": null
   }
 }

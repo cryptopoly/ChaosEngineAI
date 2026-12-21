@@ -1943,7 +1943,12 @@
       "takeStill": "Shot {shot}, take {take}: still",
       "takeClip": "Shot {shot}, take {take}: clip",
       "otherProjects": "Other projects and the galleries",
-      "titleNamed": "Shot {n}: {title}"
+      "titleNamed": "Shot {n}: {title}",
+      "endFrameNone": "None: the clip ends where its motion takes it",
+      "endFrameSet": "Set: the clip finishes on this picture",
+      "unsaved": "Not saved yet",
+      "vocalNone": "None: an ordinary clip",
+      "vocalSet": "Attached: the mouth follows it"
     },
     "estimate": {
       "need": "{n, plural, one {# shot needs a new take} other {# shots need a new take}}",
@@ -2299,7 +2304,10 @@
       "variations": "Variations",
       "variationsHint": "Variations shows this shot's takes.",
       "morePictures": "More pictures…",
-      "moreClips": "More clips…"
+      "moreClips": "More clips…",
+      "keys": "Keys",
+      "orderNeedsTwo": "Needs two shots",
+      "orderSame": "Already in board order"
     },
     "pause": {
       "pause": "Pause",
@@ -2501,7 +2509,6 @@
       "noTakes": "no pictures yet",
       "noPreview": "no preview",
       "stale": "{n} stale",
-      "metaFormat": "{shots, plural, one {# shot} other {# shots}} · {seconds} s · {format}",
       "zeroShotsFormat": "0 shots · {format}",
       "variantOf": "Variant of {name}",
       "variant": "Variant",
@@ -2516,7 +2523,8 @@
         "rest": "Doing the rest",
         "stopped": "Stopped",
         "inProgress": "In progress"
-      }
+      },
+      "metaLength": "{shots, plural, one {# shot} other {# shots}} · {length} · {format}"
     },
     "deleteBody": "{name} and every take, still and sound in its folder will be deleted. This cannot be undone.",
     "deleteFailed": "The project could not be deleted.",
@@ -2566,7 +2574,8 @@
     },
     "openNamed": "Open {name}",
     "moreActionsFor": "More actions for {name}",
-    "editOwn": "Edit my own files"
+    "editOwn": "Edit my own files",
+    "yours": "Your projects"
   },
   "storyboard": {
     "cancel": "Cancel",
@@ -3003,7 +3012,6 @@
     "sheet": "Shots",
     "sound": "{n, plural, one {# sound clip} other {# sound clips}}",
     "staleBadge": "Stale",
-    "progressClips": "{shots, plural, one {# shot} other {# shots}} · {clips} with a clip · {stills} still only · {stale} stale · {seconds} s",
     "activity": {
       "cancelled": "Batch cancelled · {when}",
       "done": "{n, plural, one {Batch of # shot finished} other {Batch of # shots finished}} · {when}",
@@ -3015,7 +3023,8 @@
       "title": "Recent activity"
     },
     "goToShotLabel": "Go to shot {n}",
-    "goToShot": "Go to shot"
+    "goToShot": "Go to shot",
+    "progressLength": "{shots, plural, one {# shot} other {# shots}} · {clips} with a clip · {stills} still only · {stale} stale · {length}"
   },
   "picker": {
     "adding": "Adding the picture…",
@@ -3873,7 +3882,8 @@
         "takeOff": "Take {n} s off the shots",
         "segment": "Shot {n}: {seconds} s",
         "stuckShort": "Every shot is at its longest ({cap} s). Add a shot or extend one to make the film longer.",
-        "clipsChange": "{n, plural, one {Spreading changes the length of # shot that has a clip: make its clip again afterwards.} other {Spreading changes the length of # shots that have a clip: make their clips again afterwards.}}"
+        "clipsChange": "{n, plural, one {Spreading changes the length of # shot that has a clip: make its clip again afterwards.} other {Spreading changes the length of # shots that have a clip: make their clips again afterwards.}}",
+        "made": "({n} s made)"
       },
       "needBrief": "Write a few words about the film on Overview first.",
       "writingShots": "Writing the shots…",
@@ -3889,13 +3899,16 @@
       "suggest": "Suggest shots",
       "addByHand": "Add a shot by hand",
       "toOverview": "Go to Overview",
-      "noCastYet": "There is no cast yet. Shots written now cannot use character pictures.",
       "redo": "Redo all shots",
       "noWriterLoaded": "No chat model is loaded. Load one at the top of this step and the writer can write.",
       "noWriterInstalled": "No chat model is installed. Get one under Chat > Models and the writer can write.",
       "fromShot": "From shot {n}",
       "uncast": "{names} {count, plural, one {is named in {n, plural, one {# shot} other {# shots}} and is not in the cast} other {are named in {n, plural, one {# shot} other {# shots}} and are not in the cast}}, so a face can change from shot to shot.",
-      "uncastAdd": "{count, plural, one {Add {names} to the cast} other {Add them to the cast}}"
+      "uncastAdd": "{count, plural, one {Add {names} to the cast} other {Add them to the cast}}",
+      "clipMade": "clip {n} s",
+      "whyBrief": "Write the brief on Overview first",
+      "whyLead": "The lead is at work",
+      "whyWriter": "Needs a chat model"
     },
     "timeline": {
       "automatic": "Automatic",
@@ -4010,7 +4023,9 @@
         "narrator": "Narrator's voice",
         "narratorAutomatic": "Automatic: picked when the lines are spoken",
         "narratorNote": "Reads the lines that have no speaker. Each character's own voice is set on Cast.",
-        "openVoice": "Open Voice Models"
+        "openVoice": "Open Voice Models",
+        "getModel": "Get a model",
+        "getModelFor": "Get a model for {kind}"
       },
       "time": {
         "picturesWhat": "{n, plural, one {# picture} other {# pictures}}, one a shot",
@@ -4035,7 +4050,11 @@
         "withFull": "With full-size clips instead",
         "note": "Measured: from the takes this project already made on this computer. Estimated: worked out, not yet timed here.",
         "musicNote": "Music times come from the model's own figures.",
-        "noLength": "Once the film has a length"
+        "noLength": "Once the film has a length",
+        "waitLength": "The times show here once the film has a length and its shots are written.",
+        "waitModel": "Not known yet: no picture or clip model is installed. The times show here once one is.",
+        "waitShots": "The times show here once the shots are written.",
+        "waitTimes": "Not known yet. The times show here once the models are timed or estimated."
       },
       "glance": {
         "title": "The film so far",
@@ -4060,7 +4079,8 @@
         "seconds": "seconds",
         "otherRange": "A film is 5 to 600 seconds long.",
         "size": "Size",
-        "sizeNote": "What this computer can make with the clips model. {width} × {height}."
+        "sizeNote": "What this computer can make with the clips model. {width} × {height}.",
+        "lengthUnset": "No length chosen: the shots run {length}."
       },
       "template": {
         "title": "Shot list",
@@ -4177,7 +4197,8 @@
         "again": "More pictures",
         "first": "Make pictures",
         "title": "Variations",
-        "howMany": "How many"
+        "howMany": "How many",
+        "whyModel": "Needs a picture model"
       },
       "refs": {
         "title": "References",
@@ -4205,7 +4226,6 @@
       },
       "noShots": "No shots yet. Write them first.",
       "makeMissing": "{n, plural, one {Make a picture for the # shot without one} other {Make a picture for the # shots without one}}",
-      "allHave": "Every shot has a picture",
       "title": "Pictures",
       "progress": "{n} of {total} shots have a picked picture.",
       "timeWhatModel": "{n, plural, one {# picture} other {# pictures}} with {model}",
@@ -4248,7 +4268,8 @@
       },
       "more": {
         "again": "More clips",
-        "first": "Make clips"
+        "first": "Make clips",
+        "whyModel": "Needs a clip model"
       },
       "picked": {
         "plain": "{name} is in the film.",
@@ -4263,7 +4284,6 @@
         "shorten": "Shorten to {longest} s"
       },
       "makeMissing": "{n, plural, one {Make a clip for the # shot without one} other {Make a clip for the # shots without one}}",
-      "allHave": "Every shot with a picture has a clip",
       "title": "Clips",
       "progress": "{n} of {total} shots have a clip in the film.",
       "sizes": "Draft, {dw} × {dh}: quick, to check the motion. Full size, {fw} × {fh}: for the film. Switch one shot below, or all of them here.",
@@ -4335,7 +4355,10 @@
         "inClip": "{n, plural, one {# line is said} other {# lines are said}} in the clips by the people in the picture, in their own voices; only the Narrator's lines and lines said off screen are spoken by a voice."
       },
       "name": "Do the rest",
-      "needsBrief": "Write the brief on Overview first: the rest is made from it."
+      "needsBrief": "Write the brief on Overview first: the rest is made from it.",
+      "whyBrief": "Write the brief first",
+      "whyDone": "Nothing left before Export",
+      "whyLead": "The lead is at work"
     },
     "run": {
       "makingPictures": "Making pictures",
@@ -4459,6 +4482,10 @@
       "fault": "The picture check thinks this clip has a fault: {fault}. It can be wrong, so look before you remake it.",
       "noReason": "The picture check thinks this clip has a fault. It can be wrong, so look before you remake it.",
       "remake": "Remake clip"
+    },
+    "make": {
+      "whyLead": "The lead is at work",
+      "whyLocked": "The shot is locked"
     }
   },
   "colourFinish": {
@@ -4508,5 +4535,39 @@
     "retry": "Try again",
     "readFailed": "The film's shots could not be read for the colour preview.",
     "reading": "Reading the shots…"
+  },
+  "history": {
+    "op": {
+      "addAudio": "add a sound",
+      "addReference": "add to the cast",
+      "addShot": "add a shot",
+      "applyPlan": "write the shots",
+      "captions": "change the captions",
+      "editAudio": "change a sound",
+      "editProject": "change the film's settings",
+      "editReference": "edit the cast",
+      "editShot": "edit a shot",
+      "extendShot": "extend a shot",
+      "importTake": "import footage",
+      "lock": "lock or unlock a shot",
+      "pickTake": "pick a take",
+      "removeAudio": "remove a sound",
+      "removeReference": "remove from the cast",
+      "removeShot": "remove a shot",
+      "removeTakes": "discard takes",
+      "reorder": "change the shot order",
+      "setEndImage": "change an end frame",
+      "setLengths": "change the shot lengths",
+      "setShotCast": "change who is in a shot",
+      "setVocalClip": "change a vocal"
+    },
+    "redoLast": "Redo the last undone change",
+    "redoWhat": "Redo: {what}",
+    "undoLast": "Undo the last change",
+    "undoWhat": "Undo: {what}"
+  },
+  "length": {
+    "both": "{planned} s planned, {made} s made",
+    "one": "{seconds} s"
   }
 }

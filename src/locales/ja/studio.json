@@ -1943,7 +1943,12 @@
       "takeStill": "ショット {shot}、テイク {take}: 静止画",
       "takeClip": "ショット {shot}、テイク {take}: クリップ",
       "otherProjects": "ほかのプロジェクトとギャラリー",
-      "titleNamed": "ショット {n}: {title}"
+      "titleNamed": "ショット {n}: {title}",
+      "endFrameNone": null,
+      "endFrameSet": null,
+      "unsaved": null,
+      "vocalNone": null,
+      "vocalSet": null
     },
     "estimate": {
       "need": "{n, plural, other {# 件のショットに新しいテイクが必要です}}",
@@ -2299,7 +2304,10 @@
       "variations": "バリエーション",
       "variationsHint": "「バリエーション」でこのショットのテイクを表示します。",
       "morePictures": "画像をさらに作る…",
-      "moreClips": "クリップをさらに作る…"
+      "moreClips": "クリップをさらに作る…",
+      "keys": null,
+      "orderNeedsTwo": null,
+      "orderSame": null
     },
     "pause": {
       "pause": "一時停止",
@@ -2501,7 +2509,6 @@
       "noTakes": "まだ画像なし",
       "noPreview": "プレビューなし",
       "stale": "期限切れ {n} 件",
-      "metaFormat": "{shots, plural, other {# ショット}} · {seconds} 秒 · {format}",
       "zeroShotsFormat": "0 ショット · {format}",
       "variantOf": "{name} のバリアント",
       "variant": "バリアント",
@@ -2516,7 +2523,8 @@
         "rest": "残りを実行中",
         "stopped": "停止",
         "inProgress": "進行中"
-      }
+      },
+      "metaLength": null
     },
     "deleteBody": "{name} と、そのフォルダ内のすべてのテイク、静止画、サウンドが削除されます。この操作は取り消せません。",
     "deleteFailed": "プロジェクトを削除できませんでした。",
@@ -2566,7 +2574,8 @@
     },
     "openNamed": "{name} を開く",
     "moreActionsFor": "{name} のその他の操作",
-    "editOwn": "自分のファイルを編集"
+    "editOwn": "自分のファイルを編集",
+    "yours": null
   },
   "storyboard": {
     "cancel": "キャンセル",
@@ -3003,7 +3012,6 @@
     "sheet": "ショット",
     "sound": "{n, plural, other {# 件の効果音クリップ}}",
     "staleBadge": "古い",
-    "progressClips": "{shots, plural, other {# ショット}} · クリップあり {clips} · 静止画のみ {stills} · 古い {stale} 件 · {seconds} 秒",
     "activity": {
       "cancelled": "バッチをキャンセル · {when}",
       "done": "{n, plural, other {# ショットのバッチが完了}} · {when}",
@@ -3015,7 +3023,8 @@
       "title": "最近のアクティビティ"
     },
     "goToShotLabel": "ショット {n} へ移動",
-    "goToShot": "ショットへ移動"
+    "goToShot": "ショットへ移動",
+    "progressLength": null
   },
   "picker": {
     "adding": "画像を追加しています…",
@@ -3873,7 +3882,8 @@
         "takeOff": "ショットから {n} 秒減らす",
         "segment": "ショット {n}: {seconds} 秒",
         "stuckShort": "どのショットも最長（{cap} 秒）です。映像を長くするには、ショットを追加するか延長してください。",
-        "clipsChange": "{n, plural, other {振り分けると、クリップのある # 件のショットの長さが変わります。後でクリップを作り直してください。}}"
+        "clipsChange": "{n, plural, other {振り分けると、クリップのある # 件のショットの長さが変わります。後でクリップを作り直してください。}}",
+        "made": null
       },
       "needBrief": "まず概要で映画について少し書いてください。",
       "writingShots": "ショットを書いています…",
@@ -3889,13 +3899,16 @@
       "suggest": "ショットを提案",
       "addByHand": "手動でショットを追加",
       "toOverview": "概要へ",
-      "noCastYet": "まだキャストがいません。今書いたショットはキャラクター画像を使えません。",
       "redo": "すべてのショットを書き直す",
       "noWriterLoaded": "チャットモデルが読み込まれていません。このステップの上部で読み込むと、ライターが書けるようになります。",
       "noWriterInstalled": "チャットモデルがインストールされていません。チャット > モデル で入手すると、ライターが書けるようになります。",
       "fromShot": "ショット {n} の続き",
       "uncast": "{names} は {n} 件のショットに名前が出ていますが、キャストにいません。ショットごとに顔が変わることがあります。",
-      "uncastAdd": "{count, plural, other {キャストに追加}}"
+      "uncastAdd": "{count, plural, other {キャストに追加}}",
+      "clipMade": null,
+      "whyBrief": null,
+      "whyLead": null,
+      "whyWriter": null
     },
     "timeline": {
       "automatic": "自動",
@@ -4010,7 +4023,9 @@
         "narrator": "ナレーターのボイス",
         "narratorAutomatic": "自動: セリフを話すときに選ばれます",
         "narratorNote": "話者のいないセリフを読みます。各キャラクターのボイスはキャストで設定します。",
-        "openVoice": "ボイスモデルを開く"
+        "openVoice": "ボイスモデルを開く",
+        "getModel": null,
+        "getModelFor": null
       },
       "time": {
         "picturesWhat": "{n, plural, other {画像 # 枚}}（1 ショットに 1 枚）",
@@ -4035,7 +4050,11 @@
         "withFull": "代わりにフルサイズのクリップの場合",
         "note": "実測：このプロジェクトがこのコンピューターで作ったテイクから。推定：計算した値で、ここではまだ測っていません。",
         "musicNote": "音楽の時間はモデル自体の数値によるものです。",
-        "noLength": "映画の長さが決まったら"
+        "noLength": "映画の長さが決まったら",
+        "waitLength": null,
+        "waitModel": null,
+        "waitShots": null,
+        "waitTimes": null
       },
       "glance": {
         "title": "ここまでの映画",
@@ -4060,7 +4079,8 @@
         "seconds": "秒",
         "otherRange": "映画の長さは 5〜600 秒です。",
         "size": "サイズ",
-        "sizeNote": "このコンピューターがクリップモデルで作れるもの。{width} × {height}。"
+        "sizeNote": "このコンピューターがクリップモデルで作れるもの。{width} × {height}。",
+        "lengthUnset": null
       },
       "template": {
         "title": "ショットリスト",
@@ -4177,7 +4197,8 @@
         "again": "画像をさらに作る",
         "first": "画像を作る",
         "title": "バリエーション",
-        "howMany": "枚数"
+        "howMany": "枚数",
+        "whyModel": null
       },
       "refs": {
         "title": "参照",
@@ -4205,7 +4226,6 @@
       },
       "noShots": "ショットがまだありません。先に書いてください。",
       "makeMissing": "{n, plural, other {画像のない # 件のショットの画像を作る}}",
-      "allHave": "すべてのショットに画像があります",
       "title": "画像",
       "progress": "{total} 件中 {n} 件のショットで画像が選ばれています。",
       "timeWhatModel": "{n, plural, other {画像 # 枚}}（{model}）",
@@ -4248,7 +4268,8 @@
       },
       "more": {
         "again": "クリップをさらに作る",
-        "first": "クリップを作る"
+        "first": "クリップを作る",
+        "whyModel": null
       },
       "picked": {
         "plain": "{name} を映画で使用します。",
@@ -4263,7 +4284,6 @@
         "shorten": "{longest} 秒に短くする"
       },
       "makeMissing": "{n, plural, other {クリップのない # 件のショットのクリップを作る}}",
-      "allHave": "画像のあるすべてのショットにクリップがあります",
       "title": "クリップ",
       "progress": "{total} 件中 {n} 件のショットのクリップが映画で使われています。",
       "sizes": "下書き {dw} × {dh}: 動きを確かめるための素早いサイズ。フルサイズ {fw} × {fh}: 映画用。下で 1 件ずつ、またはここですべて切り替えます。",
@@ -4335,7 +4355,10 @@
         "inClip": "{n} 本のセリフは、画面に映っている人物が自分の声でクリップ内で話します。音声で読み上げるのは、ナレーターのセリフと画面外のセリフだけです。"
       },
       "name": "残りの作業",
-      "needsBrief": "まず概要でブリーフを書いてください。残りはそこから作られます。"
+      "needsBrief": "まず概要でブリーフを書いてください。残りはそこから作られます。",
+      "whyBrief": null,
+      "whyDone": null,
+      "whyLead": null
     },
     "run": {
       "makingPictures": "画像を作成中",
@@ -4459,6 +4482,10 @@
       "fault": null,
       "noReason": null,
       "remake": null
+    },
+    "make": {
+      "whyLead": null,
+      "whyLocked": null
     }
   },
   "colourFinish": {
@@ -4508,5 +4535,39 @@
     "retry": "再試行",
     "readFailed": "色のプレビュー用に映画のショットを読み込めませんでした。",
     "reading": "ショットを読み込み中…"
+  },
+  "history": {
+    "op": {
+      "addAudio": null,
+      "addReference": null,
+      "addShot": null,
+      "applyPlan": null,
+      "captions": null,
+      "editAudio": null,
+      "editProject": null,
+      "editReference": null,
+      "editShot": null,
+      "extendShot": null,
+      "importTake": null,
+      "lock": null,
+      "pickTake": null,
+      "removeAudio": null,
+      "removeReference": null,
+      "removeShot": null,
+      "removeTakes": null,
+      "reorder": null,
+      "setEndImage": null,
+      "setLengths": null,
+      "setShotCast": null,
+      "setVocalClip": null
+    },
+    "redoLast": null,
+    "redoWhat": null,
+    "undoLast": null,
+    "undoWhat": null
+  },
+  "length": {
+    "both": null,
+    "one": null
   }
 }

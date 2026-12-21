@@ -17,7 +17,7 @@ export interface FilmLength {
 
 export function filmLength(project: Pick<StoryboardProject, "shots">, timeline: StoryboardTimeline | null | undefined): FilmLength {
   const planned = roundSeconds(project.shots.reduce((sum, shot) => sum + (Number.isFinite(shot.seconds) ? shot.seconds : 0), 0));
-  const measured = Boolean(timeline?.shots.some((span) => span.measured));
+  const measured = Boolean(timeline?.shots?.some((span) => span.measured));
   return { planned, made: measured && timeline ? roundSeconds(timeline.total) : null };
 }
 
@@ -36,7 +36,7 @@ export function lengthWords(t: TFunction<"studio">, length: FilmLength): string 
 
 /** One shot's made clip length on the timeline, when it is measured and differs from its planned seconds. */
 export function shotMadeSeconds(timeline: StoryboardTimeline | null | undefined, shotId: string, planned: number): number | null {
-  const span = timeline?.shots.find((s) => s.id === shotId);
+  const span = timeline?.shots?.find((s) => s.id === shotId);
   if (!span || !span.measured) return null;
   const made = roundSeconds(span.duration);
   return Math.abs(made - roundSeconds(planned)) >= 0.05 ? made : null;

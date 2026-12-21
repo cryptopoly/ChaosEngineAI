@@ -1943,7 +1943,12 @@
       "takeStill": "Шот {shot}, дубль {take}: кадр",
       "takeClip": "Шот {shot}, дубль {take}: клип",
       "otherProjects": "Другие проекты и галереи",
-      "titleNamed": "Шот {n}: {title}"
+      "titleNamed": "Шот {n}: {title}",
+      "endFrameNone": null,
+      "endFrameSet": null,
+      "unsaved": null,
+      "vocalNone": null,
+      "vocalSet": null
     },
     "estimate": {
       "need": "{n, plural, one {# шот требует нового дубля} few {# шота требуют нового дубля} many {# шотов требуют нового дубля} other {# шота требуют нового дубля}}",
@@ -2299,7 +2304,10 @@
       "variations": "Варианты",
       "variationsHint": "«Варианты» показывают дубли этого шота.",
       "morePictures": "Ещё картинки…",
-      "moreClips": "Ещё клипы…"
+      "moreClips": "Ещё клипы…",
+      "keys": null,
+      "orderNeedsTwo": null,
+      "orderSame": null
     },
     "pause": {
       "pause": "Пауза",
@@ -2501,7 +2509,6 @@
       "noTakes": "изображений пока нет",
       "noPreview": "нет предпросмотра",
       "stale": "устарело: {n}",
-      "metaFormat": "{shots, plural, one {# кадр} few {# кадра} many {# кадров} other {# кадра}} · {seconds} с · {format}",
       "zeroShotsFormat": "0 кадров · {format}",
       "variantOf": "Вариант {name}",
       "variant": "Вариант",
@@ -2516,7 +2523,8 @@
         "rest": "Делает остальное",
         "stopped": "Остановлено",
         "inProgress": "В работе"
-      }
+      },
+      "metaLength": null
     },
     "deleteBody": "{name} и все дубли, кадры-заставки и звуки в его папке будут удалены. Это нельзя отменить.",
     "deleteFailed": "Не удалось удалить проект.",
@@ -2566,7 +2574,8 @@
     },
     "openNamed": "Открыть {name}",
     "moreActionsFor": "Другие действия для {name}",
-    "editOwn": "Править мои файлы"
+    "editOwn": "Править мои файлы",
+    "yours": null
   },
   "storyboard": {
     "cancel": "Отмена",
@@ -3003,7 +3012,6 @@
     "sheet": "Планы",
     "sound": "{n, plural, one {# звуковой клип} few {# звуковых клипа} many {# звуковых клипов} other {# звукового клипа}}",
     "staleBadge": "Устарел",
-    "progressClips": "{shots, plural, one {# кадр} few {# кадра} many {# кадров} other {# кадра}} · с клипом: {clips} · только стоп-кадр: {stills} · устарело: {stale} · {seconds} с",
     "activity": {
       "cancelled": "Пакет отменён · {when}",
       "done": "{n, plural, one {Пакет из # кадра завершён} few {Пакет из # кадров завершён} many {Пакет из # кадров завершён} other {Пакет из # кадра завершён}} · {when}",
@@ -3015,7 +3023,8 @@
       "title": "Недавние действия"
     },
     "goToShotLabel": "Перейти к шоту {n}",
-    "goToShot": "Перейти к шоту"
+    "goToShot": "Перейти к шоту",
+    "progressLength": null
   },
   "picker": {
     "adding": "Добавление картинки…",
@@ -3873,7 +3882,8 @@
         "takeOff": "Убрать {n} с из шотов",
         "segment": "Шот {n}: {seconds} с",
         "stuckShort": "Каждый шот уже максимальной длины ({cap} с). Добавьте шот или продлите один, чтобы фильм стал длиннее.",
-        "clipsChange": "{n, plural, one {Распределение меняет длину # шота с клипом: потом сделайте его клип заново.} few {Распределение меняет длину # шотов с клипом: потом сделайте их клипы заново.} many {Распределение меняет длину # шотов с клипом: потом сделайте их клипы заново.} other {Распределение меняет длину # шота с клипом: потом сделайте их клипы заново.}}"
+        "clipsChange": "{n, plural, one {Распределение меняет длину # шота с клипом: потом сделайте его клип заново.} few {Распределение меняет длину # шотов с клипом: потом сделайте их клипы заново.} many {Распределение меняет длину # шотов с клипом: потом сделайте их клипы заново.} other {Распределение меняет длину # шота с клипом: потом сделайте их клипы заново.}}",
+        "made": null
       },
       "needBrief": "Сначала напишите пару слов о фильме в «Обзоре».",
       "writingShots": "Пишем шоты…",
@@ -3889,13 +3899,16 @@
       "suggest": "Предложить шоты",
       "addByHand": "Добавить шот вручную",
       "toOverview": "Открыть «Обзор»",
-      "noCastYet": "Персонажей пока нет. Шоты, написанные сейчас, не смогут использовать их изображения.",
       "redo": "Переписать все шоты",
       "noWriterLoaded": "Чат-модель не загружена. Загрузите её вверху этого шага, и автор сможет писать.",
       "noWriterInstalled": "Чат-модель не установлена. Получите её в разделе Чат > Модели, и автор сможет писать.",
       "fromShot": "Из шота {n}",
       "uncast": "{names}: {count, plural, one {упоминается} few {упоминаются} many {упоминаются} other {упоминаются}} в шотах ({n}), но не в списке персонажей, поэтому лицо может меняться от шота к шоту.",
-      "uncastAdd": "{count, plural, one {Добавить {names} в персонажи} few {Добавить их в персонажи} many {Добавить их в персонажи} other {Добавить их в персонажи}}"
+      "uncastAdd": "{count, plural, one {Добавить {names} в персонажи} few {Добавить их в персонажи} many {Добавить их в персонажи} other {Добавить их в персонажи}}",
+      "clipMade": null,
+      "whyBrief": null,
+      "whyLead": null,
+      "whyWriter": null
     },
     "timeline": {
       "automatic": "Автоматически",
@@ -4010,7 +4023,9 @@
         "narrator": "Голос рассказчика",
         "narratorAutomatic": "Автоматически: выбирается при озвучке реплик",
         "narratorNote": "Читает реплики без говорящего. Собственный голос каждого персонажа задаётся в разделе Персонажи.",
-        "openVoice": "Открыть модели голоса"
+        "openVoice": "Открыть модели голоса",
+        "getModel": null,
+        "getModelFor": null
       },
       "time": {
         "picturesWhat": "{n, plural, one {# кадр} few {# кадра} many {# кадров} other {# кадра}}, по одному на шот",
@@ -4035,7 +4050,11 @@
         "withFull": "С клипами в полном размере вместо черновых",
         "note": "Измерено: по дублям, которые этот проект уже сделал на этом компьютере. Оценка: рассчитано, здесь ещё не замерялось.",
         "musicNote": "Время для музыки взято из данных самой модели.",
-        "noLength": "Когда у фильма появится длительность"
+        "noLength": "Когда у фильма появится длительность",
+        "waitLength": null,
+        "waitModel": null,
+        "waitShots": null,
+        "waitTimes": null
       },
       "glance": {
         "title": "Фильм на данный момент",
@@ -4060,7 +4079,8 @@
         "seconds": "секунд",
         "otherRange": "Фильм длится от 5 до 600 секунд.",
         "size": "Размер",
-        "sizeNote": "Что этот компьютер может сделать с моделью клипов. {width} × {height}."
+        "sizeNote": "Что этот компьютер может сделать с моделью клипов. {width} × {height}.",
+        "lengthUnset": null
       },
       "template": {
         "title": "Список планов",
@@ -4177,7 +4197,8 @@
         "again": "Ещё картинки",
         "first": "Создать картинки",
         "title": "Варианты",
-        "howMany": "Сколько"
+        "howMany": "Сколько",
+        "whyModel": null
       },
       "refs": {
         "title": "Референсы",
@@ -4205,7 +4226,6 @@
       },
       "noShots": "Шотов пока нет. Сначала напишите их.",
       "makeMissing": "{n, plural, one {Создать картинку для # шота без неё} few {Создать картинки для # шотов без них} many {Создать картинки для # шотов без них} other {Создать картинки для # шота без них}}",
-      "allHave": "У каждого шота есть картинка",
       "title": "Кадры",
       "progress": "Выбранная картинка есть у {n} из {total} шотов.",
       "timeWhatModel": "{n, plural, one {# картинка} few {# картинки} many {# картинок} other {# картинки}}, {model}",
@@ -4248,7 +4268,8 @@
       },
       "more": {
         "again": "Ещё клипы",
-        "first": "Создать клипы"
+        "first": "Создать клипы",
+        "whyModel": null
       },
       "picked": {
         "plain": "{name} теперь в фильме.",
@@ -4263,7 +4284,6 @@
         "shorten": "Сократить до {longest} с"
       },
       "makeMissing": "{n, plural, one {Создать клип для # шота без него} few {Создать клипы для # шотов без них} many {Создать клипы для # шотов без них} other {Создать клипы для # шота без них}}",
-      "allHave": "У каждого шота с картинкой есть клип",
       "title": "Клипы",
       "progress": "Клип в фильме есть у {n} из {total} шотов.",
       "sizes": "Черновик, {dw} × {dh}: быстро, чтобы проверить движение. Полный размер, {fw} × {fh}: для фильма. Переключите один шот ниже или все здесь.",
@@ -4335,7 +4355,10 @@
         "inClip": "{n, plural, one {# реплику произносят} few {# реплики произносят} many {# реплик произносят} other {# реплики произносят}} в клипах люди в кадре своими голосами; голос читает только реплики рассказчика и реплики за кадром."
       },
       "name": "Остальное",
-      "needsBrief": "Сначала напишите бриф в Обзоре: всё остальное делается по нему."
+      "needsBrief": "Сначала напишите бриф в Обзоре: всё остальное делается по нему.",
+      "whyBrief": null,
+      "whyDone": null,
+      "whyLead": null
     },
     "run": {
       "makingPictures": "Создаются кадры",
@@ -4459,6 +4482,10 @@
       "fault": null,
       "noReason": null,
       "remake": null
+    },
+    "make": {
+      "whyLead": null,
+      "whyLocked": null
     }
   },
   "colourFinish": {
@@ -4508,5 +4535,39 @@
     "retry": "Повторить",
     "readFailed": "Не удалось прочитать планы фильма для предпросмотра цвета.",
     "reading": "Чтение планов…"
+  },
+  "history": {
+    "op": {
+      "addAudio": null,
+      "addReference": null,
+      "addShot": null,
+      "applyPlan": null,
+      "captions": null,
+      "editAudio": null,
+      "editProject": null,
+      "editReference": null,
+      "editShot": null,
+      "extendShot": null,
+      "importTake": null,
+      "lock": null,
+      "pickTake": null,
+      "removeAudio": null,
+      "removeReference": null,
+      "removeShot": null,
+      "removeTakes": null,
+      "reorder": null,
+      "setEndImage": null,
+      "setLengths": null,
+      "setShotCast": null,
+      "setVocalClip": null
+    },
+    "redoLast": null,
+    "redoWhat": null,
+    "undoLast": null,
+    "undoWhat": null
+  },
+  "length": {
+    "both": null,
+    "one": null
   }
 }

@@ -1943,7 +1943,12 @@
       "takeStill": "Plan {shot}, prise {take} : image fixe",
       "takeClip": "Plan {shot}, prise {take} : clip",
       "otherProjects": "Autres projets et galeries",
-      "titleNamed": "Plan {n} : {title}"
+      "titleNamed": "Plan {n} : {title}",
+      "endFrameNone": null,
+      "endFrameSet": null,
+      "unsaved": null,
+      "vocalNone": null,
+      "vocalSet": null
     },
     "estimate": {
       "need": "{n, plural, one {# plan nécessite une nouvelle prise} other {# plans nécessitent une nouvelle prise}}",
@@ -2299,7 +2304,10 @@
       "variations": "Variations",
       "variationsHint": "Variations affiche les prises de ce plan.",
       "morePictures": "Plus d’images…",
-      "moreClips": "Plus de clips…"
+      "moreClips": "Plus de clips…",
+      "keys": null,
+      "orderNeedsTwo": null,
+      "orderSame": null
     },
     "pause": {
       "pause": "Pause",
@@ -2501,7 +2509,6 @@
       "noTakes": "pas encore d'images",
       "noPreview": "pas d'aperçu",
       "stale": "{n} périmé(s)",
-      "metaFormat": "{shots, plural, one {# plan} other {# plans}} · {seconds} s · {format}",
       "zeroShotsFormat": "0 plan · {format}",
       "variantOf": "Variante de {name}",
       "variant": "Variante",
@@ -2516,7 +2523,8 @@
         "rest": "Fait le reste",
         "stopped": "Arrêté",
         "inProgress": "En cours"
-      }
+      },
+      "metaLength": null
     },
     "deleteBody": "{name} et toutes les prises, images fixes et sons de son dossier seront supprimés. Cette action est irréversible.",
     "deleteFailed": "Le projet n'a pas pu être supprimé.",
@@ -2566,7 +2574,8 @@
     },
     "openNamed": "Ouvrir {name}",
     "moreActionsFor": "Autres actions pour {name}",
-    "editOwn": "Modifier mes propres fichiers"
+    "editOwn": "Modifier mes propres fichiers",
+    "yours": null
   },
   "storyboard": {
     "cancel": "Annuler",
@@ -3003,7 +3012,6 @@
     "sheet": "Plans",
     "sound": "{n, plural, one {# clip sonore} other {# clips sonores}}",
     "staleBadge": "Périmé",
-    "progressClips": "{shots, plural, one {# plan} other {# plans}} · {clips} avec clip · {stills} image fixe seulement · {stale} obsolètes · {seconds} s",
     "activity": {
       "cancelled": "Lot annulé · {when}",
       "done": "{n, plural, one {Lot de # plan terminé} other {Lot de # plans terminé}} · {when}",
@@ -3015,7 +3023,8 @@
       "title": "Activité récente"
     },
     "goToShotLabel": "Aller au plan {n}",
-    "goToShot": "Aller au plan"
+    "goToShot": "Aller au plan",
+    "progressLength": null
   },
   "picker": {
     "adding": "Ajout de l'image…",
@@ -3873,7 +3882,8 @@
         "takeOff": "Retirer {n} s aux plans",
         "segment": "Plan {n} : {seconds} s",
         "stuckShort": "Chaque plan est à sa durée maximale ({cap} s). Ajoutez un plan ou prolongez-en un pour allonger le film.",
-        "clipsChange": "{n, plural, one {Répartir change la durée de # plan qui a un clip : refaites son clip ensuite.} other {Répartir change la durée de # plans qui ont un clip : refaites leurs clips ensuite.}}"
+        "clipsChange": "{n, plural, one {Répartir change la durée de # plan qui a un clip : refaites son clip ensuite.} other {Répartir change la durée de # plans qui ont un clip : refaites leurs clips ensuite.}}",
+        "made": null
       },
       "needBrief": "Écrivez d’abord quelques mots sur le film dans Aperçu.",
       "writingShots": "Écriture des plans…",
@@ -3889,13 +3899,16 @@
       "suggest": "Proposer des plans",
       "addByHand": "Ajouter un plan à la main",
       "toOverview": "Aller à Aperçu",
-      "noCastYet": "Pas encore de distribution. Les plans écrits maintenant ne pourront pas utiliser d’images de personnages.",
       "redo": "Réécrire tous les plans",
       "noWriterLoaded": "Aucun modèle de chat n'est chargé. Chargez-en un en haut de cette étape et le scénariste pourra écrire.",
       "noWriterInstalled": "Aucun modèle de chat n'est installé. Obtenez-en un dans Chat > Modèles et le scénariste pourra écrire.",
       "fromShot": "Suite du plan {n}",
       "uncast": "{names} {count, plural, one {est nommé dans {n, plural, one {# plan} other {# plans}} et n’est pas dans la distribution} other {sont nommés dans {n, plural, one {# plan} other {# plans}} et ne sont pas dans la distribution}}, un visage peut donc changer d’un plan à l’autre.",
-      "uncastAdd": "{count, plural, one {Ajouter {names} à la distribution} other {Les ajouter à la distribution}}"
+      "uncastAdd": "{count, plural, one {Ajouter {names} à la distribution} other {Les ajouter à la distribution}}",
+      "clipMade": null,
+      "whyBrief": null,
+      "whyLead": null,
+      "whyWriter": null
     },
     "timeline": {
       "automatic": "Automatique",
@@ -4010,7 +4023,9 @@
         "narrator": "Voix du narrateur",
         "narratorAutomatic": "Automatique : choisie quand les répliques sont dites",
         "narratorNote": "Lit les répliques sans personnage. La voix de chaque personnage se règle dans Distribution.",
-        "openVoice": "Ouvrir les modèles de voix"
+        "openVoice": "Ouvrir les modèles de voix",
+        "getModel": null,
+        "getModelFor": null
       },
       "time": {
         "picturesWhat": "{n, plural, one {# image} other {# images}}, une par plan",
@@ -4035,7 +4050,11 @@
         "withFull": "Avec des clips en taille finale à la place",
         "note": "Mesuré : d’après les prises que ce projet a déjà faites sur cet ordinateur. Estimé : calculé, pas encore chronométré ici.",
         "musicNote": "Les durées de la musique viennent des chiffres du modèle.",
-        "noLength": "Dès que le film a une durée"
+        "noLength": "Dès que le film a une durée",
+        "waitLength": null,
+        "waitModel": null,
+        "waitShots": null,
+        "waitTimes": null
       },
       "glance": {
         "title": "Le film jusqu’ici",
@@ -4060,7 +4079,8 @@
         "seconds": "secondes",
         "otherRange": "Un film dure de 5 à 600 secondes.",
         "size": "Taille",
-        "sizeNote": "Ce que cet ordinateur peut faire avec le modèle de clips. {width} × {height}."
+        "sizeNote": "Ce que cet ordinateur peut faire avec le modèle de clips. {width} × {height}.",
+        "lengthUnset": null
       },
       "template": {
         "title": "Liste de plans",
@@ -4177,7 +4197,8 @@
         "again": "Plus d’images",
         "first": "Créer des images",
         "title": "Variantes",
-        "howMany": "Combien"
+        "howMany": "Combien",
+        "whyModel": null
       },
       "refs": {
         "title": "Références",
@@ -4205,7 +4226,6 @@
       },
       "noShots": "Pas encore de plans. Écrivez-les d’abord.",
       "makeMissing": "{n, plural, one {Créer une image pour le # plan qui n’en a pas} other {Créer une image pour les # plans qui n’en ont pas}}",
-      "allHave": "Chaque plan a une image",
       "title": "Images",
       "progress": "{n} plans sur {total} ont une image choisie.",
       "timeWhatModel": "{n, plural, one {# image} other {# images}} avec {model}",
@@ -4248,7 +4268,8 @@
       },
       "more": {
         "again": "Plus de clips",
-        "first": "Créer des clips"
+        "first": "Créer des clips",
+        "whyModel": null
       },
       "picked": {
         "plain": "{name} est dans le film.",
@@ -4263,7 +4284,6 @@
         "shorten": "Raccourcir à {longest} s"
       },
       "makeMissing": "{n, plural, one {Créer un clip pour le # plan qui n’en a pas} other {Créer un clip pour les # plans qui n’en ont pas}}",
-      "allHave": "Chaque plan avec une image a un clip",
       "title": "Clips",
       "progress": "{n} plans sur {total} ont un clip dans le film.",
       "sizes": "Brouillon, {dw} × {dh} : rapide, pour vérifier le mouvement. Taille réelle, {fw} × {fh} : pour le film. Changez un plan ci-dessous, ou tous ici.",
@@ -4335,7 +4355,10 @@
         "inClip": "{n, plural, one {# réplique est dite} other {# répliques sont dites}} dans les clips par les personnes à l'image, avec leur propre voix ; seules les répliques du narrateur et celles dites hors champ sont lues par une voix."
       },
       "name": "Faire le reste",
-      "needsBrief": "Écrivez d'abord le brief dans la Vue d'ensemble : le reste en découle."
+      "needsBrief": "Écrivez d'abord le brief dans la Vue d'ensemble : le reste en découle.",
+      "whyBrief": null,
+      "whyDone": null,
+      "whyLead": null
     },
     "run": {
       "makingPictures": "Création des images",
@@ -4459,6 +4482,10 @@
       "fault": null,
       "noReason": null,
       "remake": null
+    },
+    "make": {
+      "whyLead": null,
+      "whyLocked": null
     }
   },
   "colourFinish": {
@@ -4508,5 +4535,39 @@
     "retry": "Réessayer",
     "readFailed": "Les plans du film n'ont pas pu être lus pour l'aperçu des couleurs.",
     "reading": "Lecture des plans…"
+  },
+  "history": {
+    "op": {
+      "addAudio": null,
+      "addReference": null,
+      "addShot": null,
+      "applyPlan": null,
+      "captions": null,
+      "editAudio": null,
+      "editProject": null,
+      "editReference": null,
+      "editShot": null,
+      "extendShot": null,
+      "importTake": null,
+      "lock": null,
+      "pickTake": null,
+      "removeAudio": null,
+      "removeReference": null,
+      "removeShot": null,
+      "removeTakes": null,
+      "reorder": null,
+      "setEndImage": null,
+      "setLengths": null,
+      "setShotCast": null,
+      "setVocalClip": null
+    },
+    "redoLast": null,
+    "redoWhat": null,
+    "undoLast": null,
+    "undoWhat": null
+  },
+  "length": {
+    "both": null,
+    "one": null
   }
 }

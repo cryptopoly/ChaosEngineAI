@@ -811,6 +811,14 @@ export interface StoryboardProjectPayload {
   timeline: StoryboardTimeline;
   /** Optional only so older fixtures type-check; the backend always sends it. */
   guide?: StoryboardGuide;
+  /** The ops Undo and Redo would replay now (STUDIO-14); optional for older fixtures. */
+  stackOps?: StoryboardStackOps;
+}
+
+/** The op names at the top of the undo and redo stacks, or null. */
+export interface StoryboardStackOps {
+  undo: string | null;
+  redo: string | null;
 }
 
 export type StoryboardListRow =

@@ -104,10 +104,13 @@ class ProjectRouteTests(StoryboardRouteCase):
         pid, data = self.create(shots=1)
         sid = data["project"]["shots"][0]["id"]
         data = self.op(pid, data["project"]["revision"], "lock", {"shotId": sid})
+        self.assertEqual(data["stackOps"], {"undo": "lock", "redo": None})
         data = self.post(f"/projects/{pid}/undo", {"revision": data["project"]["revision"]})
         self.assertFalse(data["project"]["shots"][0]["locked"])
+        self.assertEqual(data["stackOps"]["redo"], "lock")
         data = self.post(f"/projects/{pid}/redo", {"revision": data["project"]["revision"]})
         self.assertTrue(data["project"]["shots"][0]["locked"])
+        self.assertEqual(data["stackOps"]["undo"], "lock")
         self.post(f"/projects/{pid}/redo", {"revision": data["project"]["revision"]}, code=400)
 
     def test_import_from_a_path_and_an_upload_handle(self):

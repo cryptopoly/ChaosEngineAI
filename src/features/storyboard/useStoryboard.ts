@@ -27,6 +27,7 @@ import type {
   StoryboardPausedProgress,
   StoryboardProject,
   StoryboardProjectPayload,
+  StoryboardStackOps,
   StoryboardTimeline,
 } from "../../types";
 import { createBusyGate, type BusyGate } from "./busyGate";
@@ -47,6 +48,8 @@ export interface UseStoryboardResult {
   /** The guide block of the newest project payload (stages, quality, coverage, failures, readiness); null until one
    * carries it. Refreshed with every payload, so the tabs read it here instead of asking again. */
   guide?: StoryboardGuide | null;
+  /** The ops Undo and Redo would replay now, for their labels (STUDIO-14); null when not known. */
+  stackOps?: StoryboardStackOps | null;
   loading: boolean;
   /** Set when a request failed; the message is the server's own words. */
   error: string | null;
@@ -110,6 +113,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   const [project, setProject] = useState<StoryboardProject | null>(null);
   const [timeline, setTimeline] = useState<StoryboardTimeline | null>(null);
   const [guide, setGuide] = useState<StoryboardGuide | null>(null);
+  const [stackOps, setStackOps] = useState<StoryboardStackOps | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -145,6 +149,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     setProject(payload.project);
     setTimeline(payload.timeline);
     setGuide(payload.guide ?? null);
+    setStackOps(payload.stackOps ?? null);
     // The running batch, else the next in turn, else one paused (by Pause or a restart) that can still carry on:
     // the bar shows it. A second run waits behind the first, so the newest is not always the one running.
     setBatch((current) => followedBatch(payload.project.batches, current, payload.project.shots));
@@ -192,6 +197,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       if (outcome.kind === "conflict") {
         projectRef.current = outcome.project;
         setProject(outcome.project);
+        setStackOps(null);
         setNotice("conflict");
         await reload();
       } else {
@@ -396,6 +402,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     project,
     timeline,
     guide,
+    stackOps,
     loading,
     error,
     notFound,

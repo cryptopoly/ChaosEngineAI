@@ -101,8 +101,11 @@ def _payload(project: Any) -> dict[str, Any]:
     from backend_service.storyboard.timeline import compute_timeline
 
     timeline = compute_timeline(project)
+    store = get_store()
     return {"project": dump(project), "timeline": timeline.as_dict(),
-            "guide": guide.build(project, timeline, get_store().folder(project.id))}
+            "guide": guide.build(project, timeline, store.folder(project.id)),
+            # What Undo and Redo would replay, for their labels (STUDIO-14).
+            "stackOps": store.stack_ops(project)}
 
 
 def _http(exc: Exception) -> HTTPException:

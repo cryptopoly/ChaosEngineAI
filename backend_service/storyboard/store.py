@@ -611,6 +611,23 @@ class ProjectStore:
                 entry[side] = _refs_to_lists(entry[side])
         return entry
 
+    def stack_ops(self, project: Project) -> dict[str, str | None]:
+        """The op names Undo and Redo would replay now (STUDIO-14: "Undo: remove a shot"), read from the history
+        entries at the top of each stack; None when a stack is empty or its entry is gone."""
+        folder = self.folder(project.id)
+
+        def op_of(stack: list[int]) -> str | None:
+            if not stack:
+                return None
+            try:
+                entry = json.loads((folder / "history" / f"{stack[-1]:08d}.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return None
+            op = entry.get("op") if isinstance(entry, dict) else None
+            return op if isinstance(op, str) else None
+
+        return {"undo": op_of(project.undoStack), "redo": op_of(project.redoStack)}
+
     def remember_step(self, project_id: str, step: str) -> None:
         """Where the owner is in the step flow (``Flow.step``), so the project reopens there (review m17). Written
         without a new revision or a history entry: it is not part of Undo, and opening a step never makes an edit made

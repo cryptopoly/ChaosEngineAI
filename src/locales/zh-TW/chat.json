@@ -4,6 +4,7 @@
     "placeholderNoModel": "請先載入模型 — 從 對話 > 模型 選擇一個,然後點擊 對話。",
     "send": "傳送",
     "stop": "停止",
+    "stopTooltip": null,
     "clear": "清除",
     "sendDisabledTooltip": "請先載入模型再傳送訊息",
     "sendLoadingTooltip": "請等待模型載入完成",

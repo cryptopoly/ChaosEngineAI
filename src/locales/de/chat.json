@@ -4,6 +4,7 @@
     "placeholderNoModel": "Erst ein Modell laden — eines unter Chat > Modelle auswählen, dann CHAT drücken.",
     "send": "Senden",
     "stop": "Stoppen",
+    "stopTooltip": null,
     "clear": "Leeren",
     "sendDisabledTooltip": "Erst ein Modell laden, um Nachrichten zu senden",
     "sendLoadingTooltip": "Warte, bis das Modell fertig geladen ist",

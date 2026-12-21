@@ -4,6 +4,7 @@
     "placeholderNoModel": "yab yIchu' wa'DIch: ja'chuq > yab yIwIv, ghIq CHAT yI'uy.",
     "send": "yIngeH",
     "stop": "yImev",
+    "stopTooltip": null,
     "clear": "yIchImmoH",
     "sendDisabledTooltip": "QIn DangeHpa' yab yIchu'",
     "sendLoadingTooltip": "yab chu'lu'taH; yIloS",

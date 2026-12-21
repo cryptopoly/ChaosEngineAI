@@ -448,6 +448,16 @@ class RuntimeController:
                 pass
             _events.emit_unloaded(self.events, self.loaded_model, "memory")
             return
+        # A parked engine already under this key (a load whose request key differed from its loaded key, so the
+        # warm-pool lookup missed it) would be dropped by the assignment with its server still running, neither
+        # loaded nor warm (B0066). It goes properly instead.
+        displaced = self._warm_pool.pop(current_key, None)
+        if displaced is not None and displaced[0] is not self.engine:
+            try:
+                displaced[0].unload_model()
+            except Exception:
+                pass
+            _events.emit_unloaded(self.events, displaced[1], "swap")
         self._warm_pool[current_key] = (self.engine, self.loaded_model)
         _events.emit_parked(self.events, self.loaded_model)
 

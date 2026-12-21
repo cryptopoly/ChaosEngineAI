@@ -1072,6 +1072,20 @@ class RuntimeControllerWarmPoolTests(unittest.TestCase):
             engines[0].card_bytes = 18 * gib
             self.assertEqual(controller.reclaimable_ram_bytes(), 2 * gib)
 
+    def test_parking_over_a_warm_entry_with_the_same_key_unloads_that_entry(self):
+        # B0066: a warm engine under the active model's key was overwritten when the active one was parked, which
+        # left its server running, neither loaded nor warm (a 15 GB TensorFold server after the cache matrix).
+        controller = self._controller()
+        first, displaced, second = DummyEngine("A"), DummyEngine("W"), DummyEngine("B")
+        controller._select_engine = mock.Mock(side_effect=[first, second])
+        self._load(controller, "model-a", context_tokens=8192)
+        key = controller._warm_pool_key_for_loaded(controller.loaded_model)
+        controller._warm_pool[key] = (displaced, controller.loaded_model)
+        self._load(controller, "model-b", context_tokens=8192)
+        self.assertEqual(displaced.unload_calls, 1)
+        self.assertEqual(first.unload_calls, 0)
+        self.assertIs(controller._warm_pool[key][0], first)
+
     def test_an_engine_in_both_the_active_slot_and_the_warm_pool_counts_once(self):
         # B0229: a 15 GB chat model read as "about 30 GB" in the Video Studio heads-up.
         controller = self._controller()

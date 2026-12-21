@@ -44,25 +44,28 @@ export function AceMusicPackNotice({
   );
 }
 
-/** The licence's attribution: a link where the licence names a site, else the plain line. */
+/** The licence's attribution: a link where the licence names a site, else the plain line. `inline` sits in a line. */
 export function LicenceAttribution({
   licence,
   onOpenExternalUrl,
+  inline = false,
 }: {
   licence: Pick<MusicLicence, "attribution" | "attributionUrl"> | null | undefined;
   onOpenExternalUrl?: (url: string) => void;
+  inline?: boolean;
 }) {
   if (!licence?.attribution) return null;
   const { attribution, attributionUrl } = licence;
-  return (
-    <p className="muted-text music-studio__attribution">
-      {attributionUrl ? (
-        <button type="button" className="link-button" title={attributionUrl} onClick={() => onOpenExternalUrl?.(attributionUrl)}>
-          {attribution}
-        </button>
-      ) : (
-        attribution
-      )}
-    </p>
+  const content = attributionUrl ? (
+    <button type="button" className="link-button" title={attributionUrl} onClick={() => onOpenExternalUrl?.(attributionUrl)}>
+      {attribution}
+    </button>
+  ) : (
+    attribution
+  );
+  return inline ? (
+    <span className="muted-text music-studio__attribution">{content}</span>
+  ) : (
+    <p className="muted-text music-studio__attribution">{content}</p>
   );
 }

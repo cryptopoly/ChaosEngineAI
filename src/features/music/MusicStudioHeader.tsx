@@ -2,7 +2,7 @@
  * The top of the Music Studio form (D0173), the same for Music and Sounds: the Music | Sounds switch, the model
  * picker and one status line. The line never says ready while the pack, the model or the licence a run needs is
  * missing; it names the missing part instead. Its Details hold the fit verdict and the numbers behind it. The
- * model licence's attribution ("Powered by Stability AI", "ACE Music") stays in view under the line, as the
+ * model licence's attribution ("Powered by Stability AI", "ACE Music") stays in view at the end of the line, as the
  * licence asks.
  */
 import { useTranslation } from "react-i18next";
@@ -164,9 +164,11 @@ export function MusicStudioHeader({ music, fit, onOpenExternalUrl, onGetModel }:
           sizeGb={variant.sizeGb}
           facts={[verdict && fitLabel(verdict, tLibrary)]}
           details={verdict ? <FitDetails fit={verdict} /> : undefined}
+          action={<LicenceAttribution inline licence={variant.licence} onOpenExternalUrl={onOpenExternalUrl} />}
         />
-      ) : null}
-      <LicenceAttribution licence={variant?.licence} onOpenExternalUrl={onOpenExternalUrl} />
+      ) : (
+        <LicenceAttribution licence={variant?.licence} onOpenExternalUrl={onOpenExternalUrl} />
+      )}
     </div>
   );
 }

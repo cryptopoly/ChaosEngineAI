@@ -613,8 +613,7 @@
       "empty": "已保存的生成、过滤器和快速复用操作"
     },
     "actions": {
-      "studio": "工作室",
-      "installedModels": "已安装"
+      "openStudio": null
     },
     "toolbar": {
       "searchPlaceholder": "提示词、模型、运行时备注",
@@ -647,8 +646,7 @@
     },
     "actions": {
       "autoPlay": "自动播放",
-      "openStudio": "打开工作室",
-      "installedModels": "已安装"
+      "openStudio": "打开工作室"
     },
     "empty": {
       "body": "尚无视频输出。在工作室中加载模型并生成片段 — 完成的渲染将出现在此处。",
@@ -1071,7 +1069,8 @@
     "studio": {
       "title": "语音工作室",
       "openModels": "打开语音模型",
-      "cloneTask": "克隆语音"
+      "cloneTask": "克隆语音",
+      "library": null
     },
     "savedToLibrary": "已保存到资料库",
     "saveToLibrary": "保存到资料库",
@@ -3320,6 +3319,9 @@
       "label": "保存到 {path}",
       "change": "更改文件夹…",
       "reset": "使用默认"
+    },
+    "header": {
+      "gallery": null
     }
   },
   "guide": {

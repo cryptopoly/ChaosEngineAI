@@ -613,8 +613,7 @@
       "empty": "pollu'ta'bogh mIllogh, chevwI', lo'qa'meH leQ je"
     },
     "actions": {
-      "studio": "vumpa'",
-      "installedModels": "jomlu'ta'"
+      "openStudio": null
     },
     "toolbar": {
       "searchPlaceholder": "QIn, yab, jonta' ghItlh",
@@ -647,8 +646,7 @@
     },
     "actions": {
       "autoPlay": "SIbI' yIcha'",
-      "openStudio": "vumpa' yIpoSmoH",
-      "installedModels": "jomlu'ta'"
+      "openStudio": "vumpa' yIpoSmoH"
     },
     "empty": {
       "body": "wej mIllogh vIH tu'lu'. vumpa'Daq yab yIchu' 'ej mIllogh vIH yIchenmoH; naDev nargh rInbogh mIllogh vIH.",
@@ -1071,7 +1069,8 @@
     "studio": {
       "title": "ghogh vumpa'",
       "openModels": "ghogh yab yIpoSmoH",
-      "cloneTask": null
+      "cloneTask": null,
+      "library": null
     },
     "savedToLibrary": "ghomDaq pollu'ta'",
     "saveToLibrary": "ghomDaq yIpol",
@@ -3320,6 +3319,9 @@
       "label": null,
       "change": null,
       "reset": null
+    },
+    "header": {
+      "gallery": null
     }
   },
   "guide": {

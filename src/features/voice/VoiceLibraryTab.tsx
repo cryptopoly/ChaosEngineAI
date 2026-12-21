@@ -302,8 +302,11 @@ export function VoiceLibraryTab({ backendOnline, onOpenTranscript, onTabChange, 
     <div className="content-grid discover-page voice-page">
       {onTabChange ? (
         <PageHeaderActions>
-          <button type="button" className="primary-button" onClick={() => onTabChange("voice-studio")}>
+          <button type="button" className="secondary-button" onClick={() => onTabChange("voice-studio")}>
             {t("voice.library.openStudio", { defaultValue: "Open Studio" })}
+          </button>
+          <button type="button" className="secondary-button" onClick={() => onTabChange("voice-models")}>
+            {t("studioKit.models", { defaultValue: "Models" })}
           </button>
         </PageHeaderActions>
       ) : null}

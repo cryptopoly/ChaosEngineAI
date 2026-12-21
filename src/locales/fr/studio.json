@@ -613,8 +613,7 @@
       "empty": "Générations sauvegardées, filtres et actions de réutilisation rapides"
     },
     "actions": {
-      "studio": "Studio",
-      "installedModels": "Installés"
+      "openStudio": null
     },
     "toolbar": {
       "searchPlaceholder": "Invite, modèle, note d'exécution",
@@ -647,8 +646,7 @@
     },
     "actions": {
       "autoPlay": "Lecture automatique",
-      "openStudio": "Ouvrir Studio",
-      "installedModels": "Installés"
+      "openStudio": "Ouvrir Studio"
     },
     "empty": {
       "body": "Aucune sortie vidéo pour le moment. Chargez un modèle dans Studio et générez un clip — les rendus terminés apparaîtront ici.",
@@ -1071,7 +1069,8 @@
     "studio": {
       "title": "Studio vocal",
       "openModels": "Ouvrir Modèles vocaux",
-      "cloneTask": "Cloner une voix"
+      "cloneTask": "Cloner une voix",
+      "library": null
     },
     "savedToLibrary": "Enregistré dans la bibliothèque",
     "saveToLibrary": "Enregistrer dans la bibliothèque",
@@ -3320,6 +3319,9 @@
       "label": "Enregistrer dans {path}",
       "change": "Changer de dossier…",
       "reset": "Utiliser le défaut"
+    },
+    "header": {
+      "gallery": null
     }
   },
   "guide": {

@@ -424,8 +424,11 @@ export function MusicLibraryTab({ music, backendOnline, onTabChange, onOpenExter
         className="span-2 music-library panel-scroll gallery-page"
       >
         <PageHeaderActions>
-          <button type="button" className="primary-button" onClick={() => onTabChange("music-studio")}>
+          <button type="button" className="secondary-button" onClick={() => onTabChange("music-studio")}>
             {t("musicLibrary.openStudio", { defaultValue: "Open Studio" })}
+          </button>
+          <button type="button" className="secondary-button" onClick={() => onTabChange("music-models")}>
+            {t("studioKit.models", { defaultValue: "Models" })}
           </button>
         </PageHeaderActions>
         {toolbar}

@@ -191,11 +191,12 @@ export function VideoGalleryView({ ctx }: { ctx: AppTabContext }) {
 }
 
 export function VideoUpscaleView({ ctx }: { ctx: AppTabContext }) {
-  const { handleRevealPath, handleOpenFilePath } = ctx;
+  const { handleRevealPath, handleOpenFilePath, setActiveTab } = ctx;
   return (
     <VideoUpscaleTab
       onRevealPath={(path) => void handleRevealPath(path)}
       onOpenPath={(path) => void handleOpenFilePath(path)}
+      onOpenGallery={() => setActiveTab("video-gallery")}
     />
   );
 }

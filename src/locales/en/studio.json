@@ -613,8 +613,7 @@
       "empty": "Saved generations, filters, and quick reuse actions"
     },
     "actions": {
-      "studio": "Studio",
-      "installedModels": "Installed"
+      "openStudio": "Open Studio"
     },
     "toolbar": {
       "searchPlaceholder": "Prompt, model, runtime note",
@@ -647,8 +646,7 @@
     },
     "actions": {
       "autoPlay": "Auto-play",
-      "openStudio": "Open Studio",
-      "installedModels": "Installed"
+      "openStudio": "Open Studio"
     },
     "empty": {
       "body": "No video outputs yet. Load a model in the Studio and generate a clip — finished renders will land here.",
@@ -1071,7 +1069,8 @@
     "studio": {
       "title": "Voice Studio",
       "openModels": "Open Voice Models",
-      "cloneTask": "Clone a voice"
+      "cloneTask": "Clone a voice",
+      "library": "Library"
     },
     "savedToLibrary": "Saved to Library",
     "saveToLibrary": "Save to Library",
@@ -3320,6 +3319,9 @@
       "label": "Save to {path}",
       "change": "Change folder…",
       "reset": "Use default"
+    },
+    "header": {
+      "gallery": "Gallery"
     }
   },
   "guide": {

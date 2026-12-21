@@ -613,8 +613,7 @@
       "empty": "저장된 생성, 필터, 빠른 재사용 동작"
     },
     "actions": {
-      "studio": "Studio",
-      "installedModels": "설치됨"
+      "openStudio": null
     },
     "toolbar": {
       "searchPlaceholder": "프롬프트, 모델, 런타임 메모",
@@ -647,8 +646,7 @@
     },
     "actions": {
       "autoPlay": "자동 재생",
-      "openStudio": "Studio 열기",
-      "installedModels": "설치됨"
+      "openStudio": "Studio 열기"
     },
     "empty": {
       "body": "아직 비디오 출력이 없습니다. Studio에서 모델을 로드하고 클립을 생성하세요 — 완료된 렌더가 여기에 표시됩니다.",
@@ -1071,7 +1069,8 @@
     "studio": {
       "title": "음성 스튜디오",
       "openModels": "음성 모델 열기",
-      "cloneTask": "음성 복제"
+      "cloneTask": "음성 복제",
+      "library": null
     },
     "savedToLibrary": "라이브러리에 저장됨",
     "saveToLibrary": "라이브러리에 저장",
@@ -3320,6 +3319,9 @@
       "label": "{path}에 저장",
       "change": "폴더 변경…",
       "reset": "기본값 사용"
+    },
+    "header": {
+      "gallery": null
     }
   },
   "guide": {

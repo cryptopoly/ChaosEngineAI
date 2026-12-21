@@ -151,10 +151,10 @@ export function ImageGalleryTab({
           {tStudio("imageUpscale.actionFile", { defaultValue: "Upscale an image…" })}
         </button>
         <button className="secondary-button" type="button" onClick={() => onOpenImageStudio()}>
-          {tStudio("imageGallery.actions.studio", { defaultValue: "Studio" })}
+          {tStudio("imageGallery.actions.openStudio", { defaultValue: "Open Studio" })}
         </button>
         <button className="secondary-button" type="button" onClick={() => onActiveTabChange(modelsPageRequest("image", "installed"))}>
-          {tStudio("imageGallery.actions.installedModels", { defaultValue: "Installed" })}
+          {tStudio("studioKit.models", { defaultValue: "Models" })}
         </button>
       </PageHeaderActions>
       <Panel

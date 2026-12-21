@@ -613,8 +613,7 @@
       "empty": "保存された生成物、フィルター、クイック再利用アクション"
     },
     "actions": {
-      "studio": "スタジオ",
-      "installedModels": "インストール済み"
+      "openStudio": null
     },
     "toolbar": {
       "searchPlaceholder": "プロンプト、モデル、ランタイムメモ",
@@ -647,8 +646,7 @@
     },
     "actions": {
       "autoPlay": "自動再生",
-      "openStudio": "スタジオを開く",
-      "installedModels": "インストール済み"
+      "openStudio": "スタジオを開く"
     },
     "empty": {
       "body": "動画出力はまだありません。スタジオでモデルを読み込んでクリップを生成すると、完了したレンダーがここに表示されます。",
@@ -1071,7 +1069,8 @@
     "studio": {
       "title": "音声スタジオ",
       "openModels": "音声モデルを開く",
-      "cloneTask": "ボイスをクローン"
+      "cloneTask": "ボイスをクローン",
+      "library": null
     },
     "savedToLibrary": "ライブラリに保存しました",
     "saveToLibrary": "ライブラリに保存",
@@ -3320,6 +3319,9 @@
       "label": "{path} に保存",
       "change": "フォルダーを変更…",
       "reset": "既定を使う"
+    },
+    "header": {
+      "gallery": null
     }
   },
   "guide": {

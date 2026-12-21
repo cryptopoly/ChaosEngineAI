@@ -216,14 +216,13 @@ export function VideoGalleryCard({
       cardRef={cardRef}
       className={`video-output-card${expanded ? " gallery-card--expanded" : ""}`}
       media={media}
-      title={artifact.modelName}
-      meta={formatImageTimestamp(artifact.createdAt, locale)}
-      preview={artifact.prompt}
+      // Titled by what was asked for, cut to two lines; the model and engine are in the meta line (MEDIA-23).
+      title={artifact.prompt ? <span className="gallery-card__prompt-title" title={artifact.prompt}>{artifact.prompt}</span> : artifact.modelName}
+      meta={[artifact.prompt ? artifact.modelName : null, artifact.runtimeLabel, formatImageTimestamp(artifact.createdAt, locale)].filter(Boolean).join(" · ")}
       chips={
         artifact.runtimeLabel || artifact.hasAudio || artifact.projectName ? (
           <>
             <ProjectChip name={artifact.projectName} />
-            {artifact.runtimeLabel ? <span className="badge subtle">{artifact.runtimeLabel}</span> : null}
             {artifact.runtimeLabel ? (
               <span className="badge muted">
                 {artifact.width} × {artifact.height}

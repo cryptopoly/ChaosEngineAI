@@ -42,7 +42,7 @@ export function upscaledFrom(t: TFunction<"common">, upscale: ImageUpscaleInfo):
   });
 }
 
-/** A saved picture as the shared library card: the picture, its model and prompt, two actions and a menu. */
+/** A saved picture as the shared library card: the picture, its prompt as the title, the model under it, two actions and a menu. */
 export function ImageOutputCard({
   artifact,
   imageCatalog,
@@ -75,14 +75,13 @@ export function ImageOutputCard({
     <MediaLibraryCard
       className="image-output-card"
       media={<img src={artifact.previewUrl} alt={artifact.prompt} className="image-output-preview" loading="lazy" />}
-      title={artifact.modelName}
-      meta={formatImageTimestamp(artifact.createdAt)}
-      preview={artifact.prompt}
+      // Titled by what was asked for, cut to two lines; the model and engine are in the meta line (MEDIA-23).
+      title={artifact.prompt ? <span className="gallery-card__prompt-title" title={artifact.prompt}>{artifact.prompt}</span> : artifact.modelName}
+      meta={[artifact.prompt ? artifact.modelName : null, artifact.runtimeLabel, formatImageTimestamp(artifact.createdAt)].filter(Boolean).join(" · ")}
       chips={
         artifact.runtimeLabel || artifact.projectName ? (
           <>
             {artifact.projectName ? <ProjectChip name={artifact.projectName} /> : null}
-            {artifact.runtimeLabel ? <span className="badge subtle">{artifact.runtimeLabel}</span> : null}
             {artifact.runtimeLabel ? <span className="badge muted">{imageOrientation(artifact.width, artifact.height)}</span> : null}
           </>
         ) : null

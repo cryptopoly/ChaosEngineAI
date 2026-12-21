@@ -1814,10 +1814,10 @@
       "titleLabel": "标题(可选)",
       "titlePlaceholder": "用作文件名和标签",
       "folderLabel": "保存到",
-      "libraryDefault": "仅音乐库(默认)",
-      "choose": "选择文件夹…",
       "useDefault": "使用默认值",
-      "note": "同时会在此文件夹保存一份以标题命名的副本。"
+      "note": "同时会在此文件夹保存一份以标题命名的副本。",
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {

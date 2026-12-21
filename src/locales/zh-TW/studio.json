@@ -1814,10 +1814,10 @@
       "titleLabel": "標題(選填)",
       "titlePlaceholder": "用作檔案名稱和標籤",
       "folderLabel": "儲存到",
-      "libraryDefault": "僅音樂庫(預設)",
-      "choose": "選擇資料夾…",
       "useDefault": "使用預設值",
-      "note": "同時會在此資料夾儲存一份以標題命名的副本。"
+      "note": "同時會在此資料夾儲存一份以標題命名的副本。",
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {

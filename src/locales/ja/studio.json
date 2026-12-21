@@ -1814,10 +1814,10 @@
       "titleLabel": "タイトル(任意)",
       "titlePlaceholder": "ファイル名とタグに使われます",
       "folderLabel": "保存先",
-      "libraryDefault": "音楽ライブラリのみ(既定)",
-      "choose": "フォルダを選択…",
       "useDefault": "既定に戻す",
-      "note": "タイトル名のコピーもこのフォルダに保存されます。"
+      "note": "タイトル名のコピーもこのフォルダに保存されます。",
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {

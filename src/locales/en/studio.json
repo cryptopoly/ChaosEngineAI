@@ -1814,10 +1814,10 @@
       "titleLabel": "Title (optional)",
       "titlePlaceholder": "Names the file and its tags",
       "folderLabel": "Save to",
-      "libraryDefault": "Music Library only (default)",
-      "choose": "Choose folder…",
       "useDefault": "Use the default",
-      "note": "A copy named after the title is saved in this folder too."
+      "note": "A copy named after the title is saved in this folder too.",
+      "libraryOnly": "Music Library only",
+      "change": "Change…"
     }
   },
   "audioPlayer": {

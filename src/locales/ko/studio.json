@@ -1814,10 +1814,10 @@
       "titleLabel": "제목(선택)",
       "titlePlaceholder": "파일 이름과 태그에 사용됩니다",
       "folderLabel": "저장 위치",
-      "libraryDefault": "음악 라이브러리만(기본값)",
-      "choose": "폴더 선택…",
       "useDefault": "기본값 사용",
-      "note": "제목으로 이름 붙인 사본이 이 폴더에도 저장됩니다."
+      "note": "제목으로 이름 붙인 사본이 이 폴더에도 저장됩니다.",
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {

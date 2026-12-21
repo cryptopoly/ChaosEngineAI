@@ -1814,10 +1814,10 @@
       "titleLabel": null,
       "titlePlaceholder": null,
       "folderLabel": null,
-      "libraryDefault": null,
-      "choose": null,
       "useDefault": null,
-      "note": null
+      "note": null,
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {

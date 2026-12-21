@@ -1814,10 +1814,10 @@
       "titleLabel": "Titre (facultatif)",
       "titlePlaceholder": "Nomme le fichier et ses balises",
       "folderLabel": "Enregistrer dans",
-      "libraryDefault": "Bibliothèque musicale seulement (par défaut)",
-      "choose": "Choisir un dossier…",
       "useDefault": "Utiliser la valeur par défaut",
-      "note": "Une copie portant le nom du titre est aussi enregistrée dans ce dossier."
+      "note": "Une copie portant le nom du titre est aussi enregistrée dans ce dossier.",
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {

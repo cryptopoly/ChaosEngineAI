@@ -1814,10 +1814,10 @@
       "titleLabel": "Título (opcional)",
       "titlePlaceholder": "Da nombre al archivo y a sus etiquetas",
       "folderLabel": "Guardar en",
-      "libraryDefault": "Solo la biblioteca de música (predeterminado)",
-      "choose": "Elegir carpeta…",
       "useDefault": "Usar el valor predeterminado",
-      "note": "También se guarda en esta carpeta una copia con el nombre del título."
+      "note": "También se guarda en esta carpeta una copia con el nombre del título.",
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {

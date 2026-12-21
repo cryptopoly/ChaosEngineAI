@@ -1814,10 +1814,10 @@
       "titleLabel": "Titel (optional)",
       "titlePlaceholder": "Benennt die Datei und ihre Tags",
       "folderLabel": "Speichern in",
-      "libraryDefault": "Nur Musikbibliothek (Standard)",
-      "choose": "Ordner wählen…",
       "useDefault": "Standard verwenden",
-      "note": "Eine nach dem Titel benannte Kopie wird auch in diesem Ordner gespeichert."
+      "note": "Eine nach dem Titel benannte Kopie wird auch in diesem Ordner gespeichert.",
+      "libraryOnly": null,
+      "change": null
     }
   },
   "audioPlayer": {

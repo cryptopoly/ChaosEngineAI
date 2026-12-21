@@ -68,19 +68,21 @@ describe("MusicSaveFields", () => {
       <MusicSaveFields title="Night Drive" onTitle={noop} folder={folder} onFolder={noop} onPickFolder={picker ? async () => null : undefined} />,
     );
 
-  it("shows the title and the default folder, with Use the default disabled", () => {
+  it("shows the title and the default folder as text, with Change… and no Use the default", () => {
     const html = render("");
     expect(html).toContain("Title (optional)");
     expect(html).toContain('value="Night Drive"');
-    expect(html).toContain("Music Library only (default)");
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Use the default/);
+    expect(html).toContain(">Music Library only</span>");
+    expect(html).toContain(">Change…</button>");
+    expect(html).not.toContain("Use the default");
+    expect(html).not.toContain("mono-text");
   });
 
   it("shows the chosen folder and the copy note", () => {
     const html = render("/Users/x/Songs");
-    expect(html).toContain('value="/Users/x/Songs"');
+    expect(html).toContain(">/Users/x/Songs</span>");
     expect(html).toContain("A copy named after the title is saved in this folder too.");
-    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>Use the default/);
+    expect(html).toMatch(/<button type="button" class="secondary-button">Use the default/);
   });
 
   it("hides the folder row where there is no folder picker", () => {

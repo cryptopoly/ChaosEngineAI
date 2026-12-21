@@ -10741,7 +10741,8 @@ html[lang="ko"] select {
   margin-right: 6px;
 }
 
-.voice-studio .link-button {
+/* A button that reads as a link (licence and attribution links, "Open Setup" in a sentence): one rule app-wide. */
+.link-button {
   background: none;
   border: none;
   padding: 0;
@@ -17152,6 +17153,14 @@ select.music-library__select {
 }
 
 /* Menus and wells that were a dark slate. */
+:root[data-theme="light"] .primary-button:disabled {
+  /* White on pale blue read at about 1.6:1; a neutral fill with muted text keeps a disabled action legible. */
+  opacity: 1;
+  background: var(--track);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
 :root[data-theme="light"] .html-challenge-history-menu {
   background: var(--panel);
 }

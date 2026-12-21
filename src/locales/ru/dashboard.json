@@ -108,6 +108,12 @@
     "imageModels": "Модели изображений",
     "videoModels": "Модели видео",
     "voiceModels": "Модели голоса",
-    "musicModels": "Модели музыки и аудио"
+    "musicModels": "Модели музыки и аудио",
+    "getPick": null,
+    "pickDownloading": null,
+    "pickSummary": null,
+    "pickSummaryNoSize": null,
+    "pickFits": null,
+    "pickTight": null
   }
 }

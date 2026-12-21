@@ -108,6 +108,12 @@
     "imageModels": "Image models",
     "videoModels": "Video models",
     "voiceModels": "Voice models",
-    "musicModels": "Music and audio models"
+    "musicModels": "Music and audio models",
+    "getPick": "Get {name}",
+    "pickDownloading": "Downloading {name}: see it in Chat models",
+    "pickSummary": "The chat model ranked best for this computer. About {size} to download. {fit}",
+    "pickSummaryNoSize": "The chat model ranked best for this computer. {fit}",
+    "pickFits": "Fits this computer.",
+    "pickTight": "Runs on this computer with little memory to spare."
   }
 }

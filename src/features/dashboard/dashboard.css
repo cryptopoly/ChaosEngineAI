@@ -39,3 +39,17 @@
     column-gap: 12px;
   }
 }
+
+/* SHELL-16: the best-ranked chat model is the one primary step on first run; the area links sit under it. */
+.start-here-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+}
+
+.start-here-pick .help-text {
+  margin: 0;
+  flex: 1 1 240px;
+}

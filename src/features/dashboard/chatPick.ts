@@ -4,7 +4,8 @@
  */
 
 import type { TFunction } from "i18next";
-import type { ChatPick } from "../../types";
+import type { ChatPick, ModelFamily } from "../../types";
+import type { ModelAdvicePick } from "../../types/advice";
 import { number, sizeLabel } from "../../utils";
 
 /** "about 120 tok/s (estimate)" or "233 tok/s, measured on this computer"; ``null`` without a figure. */
@@ -44,4 +45,25 @@ export function pickSummary(pick: ChatPick, gpu: boolean, t: TFunction<"dashboar
 /** A PC whose graphics card has its own memory runs the model there (the Models page judges by the card). */
 export function hasDedicatedGpu(system: { gpuVramTotalGb?: number | null; gpuUnifiedMemory?: boolean | null }): boolean {
   return Boolean(system.gpuVramTotalGb) && system.gpuUnifiedMemory === false;
+}
+
+/** The chat model a new install is told to get first (SHELL-16, D0291), with the row's repository to download. */
+export interface FirstRunPick {
+  pick: ModelAdvicePick;
+  repo: string;
+}
+
+/**
+ * The catalogue's quality-ranked chat pick for this computer (``catalog/advice.py``, job ``film-lead``, the one
+ * ranked chat job), read from the advice the backend puts on the chat rows. ``null`` when no ranked model runs
+ * here: Start here then offers only the Models pages.
+ */
+export function firstRunPick(families: ReadonlyArray<Pick<ModelFamily, "variants">>): FirstRunPick | null {
+  for (const family of families) {
+    for (const variant of family.variants ?? []) {
+      const pick = variant.advice?.find((item) => item.job === "film-lead" && item.pick === "best");
+      if (pick && variant.repo) return { pick, repo: variant.repo };
+    }
+  }
+  return null;
 }

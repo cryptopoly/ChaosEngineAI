@@ -8,7 +8,7 @@ import { number } from "../../utils/format";
 import { busyEngineLines } from "../../utils/busyEngine";
 import type { ModelsArea } from "../../components/models/modelEntry";
 import type { ActivityItem, Recommendation, RuntimeStatus, SystemStats } from "../../types";
-import { hasDedicatedGpu, pickSummary } from "./chatPick";
+import { hasDedicatedGpu, pickSummary, type FirstRunPick } from "./chatPick";
 import { ProcessTable } from "./ProcessTable";
 import { StartHereCard } from "./StartHereCard";
 import "./dashboard.css";
@@ -36,6 +36,10 @@ export interface DashboardTabProps {
   hasChatModel?: boolean;
   /** Open one area's Models page. */
   onOpenModels?: (area: ModelsArea) => void;
+  /** First run: the catalogue's quality-ranked chat pick for this computer (SHELL-16), and getting it. */
+  firstRunPick?: FirstRunPick | null;
+  firstRunPickDownloading?: boolean;
+  onGetFirstRunPick?: (repo: string) => void;
   /** Stop one leftover model process (not the loaded model's). */
   onStopProcess?: (pid: number) => void | Promise<void>;
   /** Stop parked warm models and every model process nothing is using. */
@@ -44,7 +48,7 @@ export interface DashboardTabProps {
 
 export function DashboardTab({
   system, recommendation, runtime, activity, backendOnline, hasChatModel, onOpenModels, onStopProcess,
-  onStopIdleProcesses,
+  onStopIdleProcesses, firstRunPick, firstRunPickDownloading, onGetFirstRunPick,
 }: DashboardTabProps) {
   const { t, i18n } = useTranslation("dashboard");
   const { t: tCommon } = useTranslation("common");
@@ -67,15 +71,19 @@ export function DashboardTab({
   const bestFit = recommendation.bestFit ?? null;
   const gpu = hasDedicatedGpu(system);
   const headroom = recommendation.headroomPercent;
-  // First run: "Start here" points at the Models pages and Hardware Fit names no model either (neither the best
-  // fit nor the headroom bar, whose label is the best fit's name); both show once a chat model is on disk.
+  // First run: "Start here" offers the ranked chat pick and the Models pages, and Hardware Fit, which would only
+  // say no model is loaded, is left out until a chat model is on disk (SHELL-16).
   const startHere = backendOnline && hasChatModel === false;
-  const showBestFit = Boolean(bestFit) && !startHere;
 
   return (
     <div className="content-grid dashboard-page">
       {startHere ? (
-        <StartHereCard onOpenModels={onOpenModels} />
+        <StartHereCard
+          onOpenModels={onOpenModels}
+          pick={firstRunPick}
+          pickDownloading={firstRunPickDownloading}
+          onGetPick={onGetFirstRunPick}
+        />
       ) : null}
       <Panel
         title={t("liveStats.title")}
@@ -196,11 +204,11 @@ export function DashboardTab({
         </div>
       </Panel>
 
-      <Panel
+      {startHere ? null : <Panel
         title={t("hardwareFit.title")}
-        subtitle={showBestFit ? t("bestFit.subtitle", { defaultValue: "The catalogue's best fit for this computer, judged as on the Models page." }) : t("hardwareFit.subtitle")}
+        subtitle={bestFit ? t("bestFit.subtitle", { defaultValue: "The catalogue's best fit for this computer, judged as on the Models page." }) : t("hardwareFit.subtitle")}
       >
-        {bestFit && !showBestFit ? null : bestFit ? (
+        {bestFit ? (
           <div className="callout dashboard-best-fit">
             <span className="badge accent">{t("bestFit.badge", { defaultValue: "Best fit for this computer" })}</span>
             <h3>{bestFit.name}</h3>
@@ -230,7 +238,7 @@ export function DashboardTab({
             </p>
           </div>
         )}
-        {headroom != null && !(startHere && bestFit) ? (
+        {headroom != null ? (
           <ProgressRow
             label={t("liveStats.headroomFor", { target: recommendation.targetModel })}
             value={Math.max(0, headroom)}
@@ -248,9 +256,13 @@ export function DashboardTab({
               : t("hardwareFit.noModelHint")}
           </p>
         </div>
-      </Panel>
+      </Panel>}
 
-      <Panel title={t("activityFeed.title")} subtitle={t("activityFeed.subtitle")} className="dashboard-feed">
+      <Panel
+        title={t("activityFeed.title")}
+        subtitle={t("activityFeed.subtitle")}
+        className={startHere ? "dashboard-feed span-2" : "dashboard-feed"}
+      >
         <div className="list scrollable-list">
           {activity.map((item, idx) => {
             const localTitle = item.titleKey

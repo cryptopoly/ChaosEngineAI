@@ -58,13 +58,21 @@ describe("Dashboard best fit", () => {
     expect(render({ bestFit: PICK }, { hasChatModel: true })).toContain("Best fit for this computer");
   });
 
-  it("names no model on Start here: neither the card nor Hardware Fit recommends one on first run", () => {
+  it("leaves Hardware Fit out on first run; Start here offers only the ranked pick (SHELL-16)", () => {
     const fresh = render({ bestFit: PICK, chatPicks: [PICK], headroomPercent: 57 }, { hasChatModel: false });
+    // The size-ordered best fit is not the first-run pick: only the quality-ranked advice is.
     expect(fresh).not.toContain(PICK.name);
+    expect(fresh).not.toContain("Hardware fit");
     expect(fresh).not.toContain("Best fit for this computer");
-    expect(fresh).not.toMatch(/recommended models/i);
-    expect(fresh).not.toContain("Download (");
     expect(fresh).not.toContain("Headroom for");
+    expect(fresh).not.toContain("Pick a thread model");
+    const withPick = render({ bestFit: PICK }, {
+      hasChatModel: false,
+      firstRunPick: { repo: "ggml-org/Qwen4-35B-A3B-GGUF", pick: { job: "film-lead", pick: "best", id: "q4", name: "Qwen4 35B A3B", reason: "r", thin: false, tight: false, installed: false, gated: false, sizeGb: 32.9 } },
+      onGetFirstRunPick: () => undefined,
+    });
+    expect(withPick).toContain("Get Qwen4 35B A3B");
+    expect(withPick).toMatch(/<button class="primary-button"[^>]*>Get Qwen4 35B A3B<\/button>/);
   });
 
   it("puts the empty process table under a closed disclosure and shows a busy one open", () => {

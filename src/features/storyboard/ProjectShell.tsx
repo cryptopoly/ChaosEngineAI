@@ -41,6 +41,7 @@ import { ProjectShellHeader } from "./ProjectShellHeader";
 import { useStoryboard } from "./useStoryboard";
 import { useStoryboardRender } from "./useStoryboardRender";
 import { UnsavedTextContext } from "./unsavedText";
+import { undoKeyAction } from "./undoKeys";
 
 /** The app tabs a project can send the user to: model pages, Setup (in Settings) and Upscale. */
 export type ProjectAppTab = "chat-models" | "image-models" | "video-models" | "music-models" | "voice-models" | "video-upscale" | "settings";
@@ -186,6 +187,34 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
     onTab(field === "words" ? "shots" : "pictures");
   };
 
+  // Cmd/Ctrl+Z and Shift+Cmd/Ctrl+Z (Ctrl+Y) in the project (STUDIO-14). On the window, so it hears a key after the
+  // Timeline's mixer, which handles its own and marks it handled; never in a text field, an input method or a dialog.
+  const shellRoot = useRef<HTMLElement>(null);
+  const keyStory = useRef(story);
+  keyStory.current = story;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const shell = shellRoot.current;
+      // Keys in the project, or on the page around it (the body, or the workspace frame that holds the project after
+      // a click on its blank space); never keys meant for another part of the app.
+      if (!shell || !target || !(shell.contains(target) || target.contains(shell) || target === document.body)) return;
+      const action = undoKeyAction({
+        key: event.key, meta: event.metaKey, ctrl: event.ctrlKey, shift: event.shiftKey, alt: event.altKey,
+        composing: event.isComposing, target, handled: event.defaultPrevented,
+      });
+      if (!action) return;
+      event.preventDefault();
+      const current = keyStory.current;
+      const p = current.project;
+      if (!p || current.busy) return;
+      if (action === "undo" && p.undoStack.length > 0) void current.undo();
+      if (action === "redo" && p.redoStack.length > 0) void current.redo();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const state = shellState({ backendOnline, notFound: story.notFound, loaded: Boolean(project && timeline), error: story.error });
   // Where the owner is (review m17): kept in the project's `flow.step` on every step and view opened, and read once
   // when the project opens with no step asked for and none remembered in this window.
@@ -245,7 +274,8 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
     </div>
   ) : null;
   // The step line: the stage's own sentence, its place (Step n of 8) and Back and Next.
-  const stepLine = shown && project && guide ? (
+  // Not on the Board or the Editor (STUDIO-18): the rail already marks the current step, and the line pushed the view down.
+  const stepLine = shown && project && guide && !onView ? (
     <StagePanel shown={shown} guide={guide} project={project} timeline={timeline} story={story} onTab={onTab} currentTab={tab}
       position={shownItem && !onView ? { number: stageItems.indexOf(shownItem) + 1, count: stageItems.length } : null}
       prev={around.prev && !onView ? { label: stepLabel(around.prev), onClick: () => around.prev && goTo(around.prev) } : null}
@@ -301,7 +331,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
     <UnsavedTextContext.Provider value={story.unsaved ?? null}>
       <LeadHoldProvider value={holdText}>
       <div className="content-grid storyboard-page">
-        <section className="panel span-2 project-shell">
+        <section className="panel span-2 project-shell" ref={shellRoot}>
           <ProjectShellHeader
             project={project}
             busy={story.busy}
@@ -310,6 +340,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
             onBack={onBack}
             onUndo={() => void story.undo()}
             onRedo={() => void story.redo()}
+            stackOps={story.stackOps}
             nav={{
               items,
               selected,

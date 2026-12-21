@@ -1,7 +1,7 @@
 /**
- * Step 1, Overview (studio flow, WP1): on the left "Your film" (name, brief, length, size, shape, frame rate) and
- * "Models" (writer, pictures, clips, music, effects, voice); on the right "What it takes" (every line Measured or
- * Estimated) and the film so far.
+ * Step 1, Overview (studio flow, WP1): on the left "Your film" (name, brief, length, size, shape, frame rate); on the
+ * right "What it takes" (every line Measured or Estimated, or one sentence while nothing is known), the film so far and
+ * "Models" (writer, pictures, clips, music, effects, voice).
  */
 import { useEffect, useState } from "react";
 import { getStoryboardShotTemplates } from "../../../api/storyboardPlan";
@@ -56,12 +56,13 @@ export function OverviewStep({ story, project, timeline, deps, render, onOpenSho
     <div className="flow-overview">
       <div className="flow-overview__column">
         <FilmCard story={story} project={project} ready={ready} videoFit={deps.videoFit} onUseSize={onUseSize} onFormat={onFormat} />
-        <ModelsCard story={story} project={project} imageModels={deps.imageModels} videoModels={deps.videoModels} chat={deps.chat ?? {}}
-          onOpenAppTab={deps.onOpenAppTab} openRequest={settingsRequest} adviceNotice />
       </div>
+      {/* Models sits on the right (STUDIO-7), so the two columns run about the same length. */}
       <div className="flow-overview__column">
         <TimeTable rows={rows} noLength={unwritten && !asked} draftSize={draftClipSize(times.draftClips, guide?.quality)} fullSize={{ width: d.width, height: d.height }} musicModel={d.musicModel ?? null} />
         <FilmSoFar story={story} project={project} timeline={timeline} render={render} onOpenShot={(shotId) => onOpenShot(shotId)} quality={guide?.quality} />
+        <ModelsCard story={story} project={project} imageModels={deps.imageModels} videoModels={deps.videoModels} chat={deps.chat ?? {}}
+          onOpenAppTab={deps.onOpenAppTab} openRequest={settingsRequest} adviceNotice />
       </div>
     </div>
   );

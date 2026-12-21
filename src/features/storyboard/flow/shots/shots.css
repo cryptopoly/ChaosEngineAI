@@ -14,12 +14,6 @@
 .flow-shots__callout--warn > svg { color: var(--warning); margin-top: 2px; flex: none; }
 .flow-shots__landed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 
-/* The writer's buttons: dashed, so they read as "the writer does this", apart from the owner's own edits. */
-.flow-writer-button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent-strong); font-size: 0.84rem; cursor: pointer; }
-.flow-writer-button:hover:not(:disabled) { border-style: solid; }
-.flow-writer-button:disabled { cursor: default; opacity: 0.7; }
-.flow-writer-button.is-writing { border-style: solid; opacity: 1; }
-
 /* Length */
 .flow-len__status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .flow-len__status strong.is-off { color: var(--warning); }

@@ -52,3 +52,31 @@
   font-size: 0.86rem;
   color: var(--muted-strong);
 }
+
+/* The Export card (STUDIO-21, 22): its own heading, room above "Upscale", the estimate as a plain line rather than an
+   all-caps badge, Play film beside Export MP4, and the project bundle at the card's foot. */
+.export-panel__title {
+  margin: 0;
+  font-size: 1rem;
+}
+.export-panel__shapes > .eyebrow ~ .eyebrow {
+  margin-top: 10px;
+}
+.export-panel .run-estimate .run-estimate__unknown.badge {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted-strong);
+  font-size: 0.85rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.export-panel .run-estimate__action {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.export-panel > .export-tab__bundle {
+  margin-top: 4px;
+}

@@ -13,7 +13,8 @@ import { shotItemTakeActions } from "../../PlanShotRow";
 import { RoughCutButton } from "../../preview/RoughCutButton";
 import { ProjectImage, ProjectVideo } from "../../ProjectMedia";
 import type { TFn } from "../../qualityText";
-import { filmSeconds, relativeTime, staleCount, thumbnailOf } from "../../storyboardLogic";
+import { filmLength, lengthWords } from "../../filmLength";
+import { relativeTime, staleCount, thumbnailOf } from "../../storyboardLogic";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import type { UseStoryboardRenderResult } from "../../useStoryboardRender";
 import { ShotVariations, type VariationAction } from "../../variations";
@@ -68,13 +69,13 @@ export function FilmSoFar({ story, project, timeline, render, onOpenShot, qualit
       {shots.length > 0 ? (
         <>
           <p className="overview-tab__progress">
-            {t("overview.progressClips", {
-              defaultValue: "{shots, plural, one {# shot} other {# shots}} · {clips} with a clip · {stills} still only · {stale} stale · {seconds} s",
+            {t("overview.progressLength", {
+              defaultValue: "{shots, plural, one {# shot} other {# shots}} · {clips} with a clip · {stills} still only · {stale} stale · {length}",
               shots: shots.length,
               clips,
               stills,
               stale,
-              seconds: filmSeconds(timeline),
+              length: lengthWords(t, filmLength(project, timeline)),
             })}
             {" · "}
             {t("overview.cast", { defaultValue: "{n, plural, =0 {no cast} one {# in the cast} other {# in the cast}}", n: cast })}
@@ -126,7 +127,9 @@ export function FilmSoFar({ story, project, timeline, render, onOpenShot, qualit
                         {t("board.takes.count", { defaultValue: "{n, plural, one {# take} other {# takes}}", n: shot.takes.length })}
                       </span>
                     ) : null}
-                    <button type="button" className="lead-link contact-sheet__go" title={name} onClick={() => onOpenShot(shot.id)}
+                    {/* A real button, not a tiny link (STUDIO-23). The picture itself opens large (D0230), so going to
+                        the shot stays its own action. */}
+                    <button type="button" className="secondary-button contact-sheet__go" title={name} onClick={() => onOpenShot(shot.id)}
                       aria-label={t("overview.goToShotLabel", { defaultValue: "Go to shot {n}", n: index + 1 })}>
                       {t("overview.goToShot", { defaultValue: "Go to shot" })}
                     </button>

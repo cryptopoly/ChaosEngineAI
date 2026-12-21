@@ -65,6 +65,29 @@ export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = fa
     <span className="badge muted">{t("flow.overview.time.estimated", { defaultValue: "Estimated" })}</span>
   ));
 
+  // Nothing known yet (a new film, or no model installed): one sentence instead of a table of "Not known" (STUDIO-7).
+  const known = rows.some((row) => row.figure.seconds != null && row.figure.why !== "none");
+  if (!known) {
+    const waitsForShots = noLength || rows.some((row) => row.figure.why === "no-shots");
+    const noModel = rows.some((row) => row.figure.why === "no-model");
+    return (
+      <section className="flow-card" aria-labelledby="flow-overview-time">
+        <div className="flow-card__head">
+          <h3 id="flow-overview-time">{t("flow.overview.time.title", { defaultValue: "What it takes" })}</h3>
+        </div>
+        <p className="muted-text" data-testid="time-unknown">
+          {waitsForShots
+            ? noLength
+              ? t("flow.overview.time.waitLength", { defaultValue: "The times show here once the film has a length and its shots are written." })
+              : t("flow.overview.time.waitShots", { defaultValue: "The times show here once the shots are written." })
+            : noModel
+              ? t("flow.overview.time.waitModel", { defaultValue: "Not known yet: no picture or clip model is installed. The times show here once one is." })
+              : t("flow.overview.time.waitTimes", { defaultValue: "Not known yet. The times show here once the models are timed or estimated." })}
+        </p>
+      </section>
+    );
+  }
+
   return (
     <section className="flow-card" aria-labelledby="flow-overview-time">
       <div className="flow-card__head">

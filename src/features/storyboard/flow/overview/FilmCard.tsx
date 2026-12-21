@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import type { LeadReady } from "../../../../api/storyboardLead";
 import { tidyStoryboardBrief } from "../../../../api/storyboardOverview";
 import type { StoryboardProject } from "../../../../types";
+import { filmLength } from "../../filmLength";
 import { FormatFields } from "../../FormatFields";
 import { fitContext, formatPatch, type VideoFitSource } from "../../formatLogic";
 import { suggestedBrief } from "../../lead/briefSuggestion";
@@ -212,6 +213,12 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
           </div>
           {!otherValid ? (
             <span className="error-text" role="alert">{t("flow.overview.film.otherRange", { defaultValue: "A film is 5 to 600 seconds long." })}</span>
+          ) : null}
+          {/* No length chosen and shots written (STUDIO-5): say what the shots run instead of leaving no chip lit. */}
+          {plan.filmSeconds === null && project.shots.length > 0 ? (
+            <p className="muted-text" data-testid="length-unset">
+              {t("flow.overview.film.lengthUnset", { defaultValue: "No length chosen: the shots run {length}.", length: lengthText(t, filmLength(project, null).planned) })}
+            </p>
           ) : null}
           {songDiffers && songSeconds !== null ? (
             <p className="plan-brief__song-length muted-text">

@@ -52,6 +52,10 @@ export function PictureRow(props: PictureRowProps) {
   const choices = pictureChoices(shot, quality);
   const locked = shot.locked ? t("flow.pictures.row.locked", { defaultValue: "Shot {n} is locked. Unlock it in Shots to make pictures.", n: number }) : null;
   const off = makeOff ?? locked;
+  // Why Variations is off, in a few words on the row (STUDIO-11).
+  const moreWhy = makeOff !== null
+    ? makeOff === hold ? t("flow.make.whyLead", { defaultValue: "The lead is at work" }) : t("flow.pictures.more.whyModel", { defaultValue: "Needs a picture model" })
+    : locked ? t("flow.make.whyLocked", { defaultValue: "The shot is locked" }) : null;
   const ownPicture = makesPicture(shot);
   const words = hasWords(shot);
   const made = choices.length > 0;
@@ -98,7 +102,7 @@ export function PictureRow(props: PictureRowProps) {
         ))}
         <MoreTile idBase={`pictures-${shot.id}`} count={count} onCount={props.onCount}
           label={made ? t("flow.pictures.more.again", { defaultValue: "More pictures" }) : t("flow.pictures.more.first", { defaultValue: "Make pictures" })}
-          time={props.noClock ? "" : timeText(tf, timesN(perPicture, count))} disabled={off !== null || !words} title={off ?? undefined} onMake={props.onMore} />
+          time={props.noClock ? "" : timeText(tf, timesN(perPicture, count))} disabled={off !== null || !words} title={off ?? undefined} why={moreWhy} onMake={props.onMore} />
       </div>
     );
   }

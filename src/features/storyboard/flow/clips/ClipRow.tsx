@@ -76,6 +76,10 @@ export function ClipRow(props: ClipRowProps) {
   const size = shotSize(shot);
   const locked = shot.locked ? t("flow.clips.row.locked", { defaultValue: "Shot {n} is locked. Unlock it in Shots to make clips.", n: number }) : null;
   const off = makeOff ?? locked;
+  // Why Variations is off, in a few words on the row (STUDIO-11).
+  const moreWhy = makeOff !== null
+    ? makeOff === hold ? t("flow.make.whyLead", { defaultValue: "The lead is at work" }) : t("flow.clips.more.whyModel", { defaultValue: "Needs a clip model" })
+    : locked ? t("flow.make.whyLocked", { defaultValue: "The shot is locked" }) : null;
   const sizeOff = hold ?? locked;
   const can = canMakeClip(shot);
   const needsPicture = makesPicture(shot) && !source;
@@ -87,10 +91,13 @@ export function ClipRow(props: ClipRowProps) {
   else if (source) {
     from = (
       <>
-        <span className="flow-make__source">
-          <ProjectImage projectId={project.id} rel={source.still} version={source.hashes.still} thumb={256} alt={t("flow.clips.row.sourceAlt", { defaultValue: "The picked picture" })} />
+        {/* Small: the clip is what this step is about (STUDIO-10). */}
+        <span className="flow-make__from">
+          <span className="flow-make__source">
+            <ProjectImage projectId={project.id} rel={source.still} version={source.hashes.still} thumb={256} alt={t("flow.clips.row.sourceAlt", { defaultValue: "The picked picture" })} />
+          </span>
+          <span className="muted-text">{t("flow.clips.row.startsFrom", { defaultValue: "Starts from picture {n}.", n: sourceNumber ?? 1 })}</span>
         </span>
-        <span className="muted-text">{t("flow.clips.row.startsFrom", { defaultValue: "Starts from picture {n}.", n: sourceNumber ?? 1 })}</span>
       </>
     );
   } else from = <span className="muted-text">{t("flow.clips.row.noPicture", { defaultValue: "No picked picture yet." })}</span>;
@@ -114,7 +121,7 @@ export function ClipRow(props: ClipRowProps) {
     body = (
       <div className="flow-make__tiles">
         {clips.map((clip) => (
-          <FlowTile key={clip.take.id} projectId={project.id} take={clip.take} kind="clip" name={clipName(clip)} picked={clip.picked}
+          <FlowTile key={clip.take.id} projectId={project.id} take={clip.take} kind="clip" name={clipName(clip)} picked={clip.picked} caption
             disabled={busy || hold !== null} disabledTitle={hold ?? undefined}
             badges={<>
               {clip.size === "draft"
@@ -138,14 +145,14 @@ export function ClipRow(props: ClipRowProps) {
         {can ? (
           <MoreTile idBase={`clips-${shot.id}`} count={count} onCount={props.onCount}
             label={clips.some((c) => c.fromPicked) || (!makesPicture(shot) && clips.length > 0) ? t("flow.clips.more.again", { defaultValue: "More clips" }) : t("flow.clips.more.first", { defaultValue: "Make clips" })}
-            time={props.noClock ? "" : timeText(tf, timesN(perClip, count))} disabled={off !== null} title={off ?? undefined} onMake={props.onMore} />
+            time={props.noClock ? "" : timeText(tf, timesN(perClip, count))} disabled={off !== null} title={off ?? undefined} why={moreWhy} onMake={props.onMore} />
         ) : null}
       </div>
     );
   }
 
   return (
-    <section className="flow-make__row" data-shot-row={shot.id} tabIndex={-1} aria-label={t("flow.clips.row.label", { defaultValue: "Shot {n}: {title}", n: number, title })}>
+    <section className="flow-make__row flow-make__row--clips" data-shot-row={shot.id} tabIndex={-1} aria-label={t("flow.clips.row.label", { defaultValue: "Shot {n}: {title}", n: number, title })}>
       <div className="flow-make__meta">
         <div className="flow-make__title">
           <span className="flow-make__n" aria-hidden="true">{number}</span>

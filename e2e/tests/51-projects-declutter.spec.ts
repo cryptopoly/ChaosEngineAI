@@ -45,13 +45,17 @@ test.describe("1400 x 920", () => {
     // Not on Overview, whose step line has Next only; on the steps that make something, yes.
     const primary = header(page).locator(".stage-rail__button");
     await expect(primary).toHaveCount(0);
-    // The Board: its step line opens the current step. Pictures and Clips leave their Make to the step's card (review
-    // M4), and the seeded shots have no words yet, so Shots only points at its own screen.
+    // The Board shows no step line (STUDIO-18: the rail already marks the current step). Export's line has its Back
+    // button (Pictures and Clips leave their Make to the step's card, review M4).
     await items.filter({ hasText: "Board" }).click();
-    await expect(primary).toHaveCount(1);
-    await expect(primary).toBeInViewport();
+    await expect(primary).toHaveCount(0);
+    await expect(header(page).locator(".stage-rail__message")).toHaveCount(0);
+    await items.filter({ hasText: "Export" }).click();
+    const back = header(page).locator(".stage-rail__back");
+    await expect(back).toHaveCount(1);
+    await expect(back).toBeInViewport();
     // On the sentence's line, its right edge lined up with Redo's.
-    const button = (await primary.boundingBox())!;
+    const button = (await back.boundingBox())!;
     const redo = (await header(page).getByRole("button", { name: "Redo" }).boundingBox())!;
     const sentence = (await header(page).locator(".stage-rail__message").boundingBox())!;
     expect(Math.abs(button.x + button.width - (redo.x + redo.width))).toBeLessThanOrEqual(2);
@@ -190,12 +194,12 @@ test.describe("1100 x 760", () => {
 
   test("the row takes its own line and the stage's button still ends at the header's right edge", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Narrow Row", shots: 2 });
-    // The Board: its step line opens the current step (Pictures and Clips leave their Make to the step's card, M4).
-    await openProject(page, project.name, "Board");
+    // Export: its step line has its Back button (the Board shows no step line, STUDIO-18).
+    await openProject(page, project.name, "Export");
     const back = (await header(page).getByRole("button", { name: "Projects" }).boundingBox())!;
     const first = (await row(page).getByRole("tab").first().boundingBox())!;
     expect(first.y).toBeGreaterThan(back.y + back.height - 1);
-    const button = (await header(page).locator(".stage-rail__button").boundingBox())!;
+    const button = (await header(page).locator(".stage-rail__back").boundingBox())!;
     const redo = (await header(page).getByRole("button", { name: "Redo" }).boundingBox())!;
     expect(Math.abs(button.x + button.width - (redo.x + redo.width))).toBeLessThanOrEqual(2);
     await shoot(page, "s-storyboard");

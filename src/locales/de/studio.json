@@ -1946,7 +1946,12 @@
       "takeStill": "Shot {shot}, Take {take}: Standbild",
       "takeClip": "Shot {shot}, Take {take}: Clip",
       "otherProjects": "Andere Projekte und die Galerien",
-      "titleNamed": "Shot {n}: {title}"
+      "titleNamed": "Shot {n}: {title}",
+      "endFrameNone": null,
+      "endFrameSet": null,
+      "unsaved": null,
+      "vocalNone": null,
+      "vocalSet": null
     },
     "estimate": {
       "need": "{n, plural, one {# Shot braucht einen neuen Take} other {# Shots brauchen einen neuen Take}}",
@@ -2302,7 +2307,10 @@
       "variations": "Variationen",
       "variationsHint": "Variationen zeigt die Takes dieses Shots.",
       "morePictures": "Mehr Bilder…",
-      "moreClips": "Mehr Clips…"
+      "moreClips": "Mehr Clips…",
+      "keys": null,
+      "orderNeedsTwo": null,
+      "orderSame": null
     },
     "pause": {
       "pause": "Pausieren",
@@ -2504,7 +2512,6 @@
       "noTakes": "noch keine Bilder",
       "noPreview": "keine Vorschau",
       "stale": "{n} veraltet",
-      "metaFormat": "{shots, plural, one {# Shot} other {# Shots}} · {seconds} s · {format}",
       "zeroShotsFormat": "0 Shots · {format}",
       "variantOf": "Variante von {name}",
       "variant": "Variante",
@@ -2519,7 +2526,8 @@
         "rest": "Erledigt den Rest",
         "stopped": "Angehalten",
         "inProgress": "In Arbeit"
-      }
+      },
+      "metaLength": null
     },
     "deleteBody": "{name} und alle Takes, Standbilder und Sounds in seinem Ordner werden gelöscht. Das lässt sich nicht rückgängig machen.",
     "deleteFailed": "Das Projekt konnte nicht gelöscht werden.",
@@ -2569,7 +2577,8 @@
     },
     "openNamed": "{name} öffnen",
     "moreActionsFor": "Weitere Aktionen für {name}",
-    "editOwn": "Eigene Dateien bearbeiten"
+    "editOwn": "Eigene Dateien bearbeiten",
+    "yours": null
   },
   "storyboard": {
     "cancel": "Abbrechen",
@@ -3005,7 +3014,6 @@
     "sheet": "Shots",
     "sound": "{n, plural, one {# Tonclip} other {# Tonclips}}",
     "staleBadge": "Veraltet",
-    "progressClips": "{shots, plural, one {# Shot} other {# Shots}} · {clips} mit Clip · {stills} nur Standbild · {stale} veraltet · {seconds} s",
     "activity": {
       "cancelled": "Durchlauf abgebrochen · {when}",
       "done": "{n, plural, one {Stapel mit # Shot fertig} other {Stapel mit # Shots fertig}} · {when}",
@@ -3017,7 +3025,8 @@
       "title": "Letzte Aktivität"
     },
     "goToShotLabel": "Zu Shot {n}",
-    "goToShot": "Zu Shot"
+    "goToShot": "Zu Shot",
+    "progressLength": null
   },
   "picker": {
     "adding": "Bild wird hinzugefügt…",
@@ -3882,7 +3891,8 @@
         "takeOff": "{n} s von den Shots abziehen",
         "segment": "Shot {n}: {seconds} s",
         "stuckShort": "Jeder Shot ist schon am längsten ({cap} s). Füge einen Shot hinzu oder verlängere einen, um den Film länger zu machen.",
-        "clipsChange": "{n, plural, one {Das Verteilen ändert die Länge von # Shot mit Clip: Erstelle seinen Clip danach neu.} other {Das Verteilen ändert die Länge von # Shots mit Clip: Erstelle ihre Clips danach neu.}}"
+        "clipsChange": "{n, plural, one {Das Verteilen ändert die Länge von # Shot mit Clip: Erstelle seinen Clip danach neu.} other {Das Verteilen ändert die Länge von # Shots mit Clip: Erstelle ihre Clips danach neu.}}",
+        "made": null
       },
       "needBrief": "Schreibe zuerst unter Überblick ein paar Worte zum Film.",
       "writingShots": "Die Shots werden geschrieben…",
@@ -3898,13 +3908,16 @@
       "suggest": "Shots vorschlagen",
       "addByHand": "Shot von Hand hinzufügen",
       "toOverview": "Zum Überblick",
-      "noCastYet": "Es gibt noch keine Besetzung. Jetzt geschriebene Shots können keine Figurenbilder verwenden.",
       "redo": "Alle Shots neu schreiben",
       "noWriterLoaded": "Es ist kein Chatmodell geladen. Lade oben in diesem Schritt eines, dann kann der Autor schreiben.",
       "noWriterInstalled": "Es ist kein Chatmodell installiert. Hol dir eines unter Chat > Modelle, dann kann der Autor schreiben.",
       "fromShot": "Aus Shot {n}",
       "uncast": "{names} {count, plural, one {wird in {n, plural, one {# Shot} other {# Shots}} genannt und ist nicht in der Besetzung} other {werden in {n, plural, one {# Shot} other {# Shots}} genannt und sind nicht in der Besetzung}}, daher kann sich ein Gesicht von Shot zu Shot ändern.",
-      "uncastAdd": "{count, plural, one {{names} zur Besetzung hinzufügen} other {Zur Besetzung hinzufügen}}"
+      "uncastAdd": "{count, plural, one {{names} zur Besetzung hinzufügen} other {Zur Besetzung hinzufügen}}",
+      "clipMade": null,
+      "whyBrief": null,
+      "whyLead": null,
+      "whyWriter": null
     },
     "timeline": {
       "automatic": "Automatisch",
@@ -4019,7 +4032,9 @@
         "narrator": "Stimme des Erzählers",
         "narratorAutomatic": "Automatisch: wird gewählt, wenn die Zeilen gesprochen werden",
         "narratorNote": "Liest die Zeilen ohne Sprecher. Die eigene Stimme jeder Figur wird unter Besetzung festgelegt.",
-        "openVoice": "Stimmmodelle öffnen"
+        "openVoice": "Stimmmodelle öffnen",
+        "getModel": null,
+        "getModelFor": null
       },
       "time": {
         "picturesWhat": "{n, plural, one {# Bild} other {# Bilder}}, eines pro Shot",
@@ -4044,7 +4059,11 @@
         "withFull": "Stattdessen mit Clips in voller Größe",
         "note": "Gemessen: aus den Takes, die dieses Projekt auf diesem Computer schon gemacht hat. Geschätzt: berechnet, hier noch nicht gemessen.",
         "musicNote": "Die Musikzeiten stammen aus den Angaben des Modells.",
-        "noLength": "Sobald der Film eine Länge hat"
+        "noLength": "Sobald der Film eine Länge hat",
+        "waitLength": null,
+        "waitModel": null,
+        "waitShots": null,
+        "waitTimes": null
       },
       "glance": {
         "title": "Der Film bisher",
@@ -4069,7 +4088,8 @@
         "seconds": "Sekunden",
         "otherRange": "Ein Film dauert 5 bis 600 Sekunden.",
         "size": "Größe",
-        "sizeNote": "Was dieser Computer mit dem Clipmodell erstellen kann. {width} × {height}."
+        "sizeNote": "Was dieser Computer mit dem Clipmodell erstellen kann. {width} × {height}.",
+        "lengthUnset": null
       },
       "template": {
         "title": "Shotliste",
@@ -4186,7 +4206,8 @@
         "again": "Mehr Bilder",
         "first": "Bilder erzeugen",
         "title": "Varianten",
-        "howMany": "Wie viele"
+        "howMany": "Wie viele",
+        "whyModel": null
       },
       "refs": {
         "title": "Referenzen",
@@ -4214,7 +4235,6 @@
       },
       "noShots": "Noch keine Shots. Schreibe sie zuerst.",
       "makeMissing": "{n, plural, one {Bild für den # Shot ohne Bild erzeugen} other {Bilder für die # Shots ohne Bild erzeugen}}",
-      "allHave": "Jeder Shot hat ein Bild",
       "title": "Bilder",
       "progress": "{n} von {total} Shots haben ein gewähltes Bild.",
       "timeWhatModel": "{n, plural, one {# Bild} other {# Bilder}} mit {model}",
@@ -4257,7 +4277,8 @@
       },
       "more": {
         "again": "Mehr Clips",
-        "first": "Clips erzeugen"
+        "first": "Clips erzeugen",
+        "whyModel": null
       },
       "picked": {
         "plain": "{name} ist im Film.",
@@ -4272,7 +4293,6 @@
         "shorten": "Auf {longest} s kürzen"
       },
       "makeMissing": "{n, plural, one {Clip für den # Shot ohne Clip erzeugen} other {Clips für die # Shots ohne Clip erzeugen}}",
-      "allHave": "Jeder Shot mit Bild hat einen Clip",
       "title": "Clips",
       "progress": "{n} von {total} Shots haben einen Clip im Film.",
       "sizes": "Entwurf, {dw} × {dh}: schnell, um die Bewegung zu prüfen. Volle Größe, {fw} × {fh}: für den Film. Stelle unten einen Shot um oder hier alle.",
@@ -4344,7 +4364,10 @@
         "inClip": "{n, plural, one {# Zeile wird} other {# Zeilen werden}} in den Clips von den Personen im Bild mit ihren eigenen Stimmen gesprochen; nur die Zeilen des Erzählers und Zeilen außerhalb des Bildes spricht eine Stimme."
       },
       "name": "Den Rest erledigen",
-      "needsBrief": "Schreibe zuerst das Briefing in der Übersicht: Der Rest entsteht daraus."
+      "needsBrief": "Schreibe zuerst das Briefing in der Übersicht: Der Rest entsteht daraus.",
+      "whyBrief": null,
+      "whyDone": null,
+      "whyLead": null
     },
     "run": {
       "makingPictures": "Bilder werden erstellt",
@@ -4468,6 +4491,10 @@
       "fault": null,
       "noReason": null,
       "remake": null
+    },
+    "make": {
+      "whyLead": null,
+      "whyLocked": null
     }
   },
   "colourFinish": {
@@ -4517,5 +4544,39 @@
     "retry": "Erneut versuchen",
     "readFailed": "Die Shots des Films konnten für die Farbvorschau nicht gelesen werden.",
     "reading": "Lese die Shots…"
+  },
+  "history": {
+    "op": {
+      "addAudio": null,
+      "addReference": null,
+      "addShot": null,
+      "applyPlan": null,
+      "captions": null,
+      "editAudio": null,
+      "editProject": null,
+      "editReference": null,
+      "editShot": null,
+      "extendShot": null,
+      "importTake": null,
+      "lock": null,
+      "pickTake": null,
+      "removeAudio": null,
+      "removeReference": null,
+      "removeShot": null,
+      "removeTakes": null,
+      "reorder": null,
+      "setEndImage": null,
+      "setLengths": null,
+      "setShotCast": null,
+      "setVocalClip": null
+    },
+    "redoLast": null,
+    "redoWhat": null,
+    "undoLast": null,
+    "undoWhat": null
+  },
+  "length": {
+    "both": null,
+    "one": null
   }
 }

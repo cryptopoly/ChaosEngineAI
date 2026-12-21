@@ -31,6 +31,24 @@
 .board-tab__notice:empty {
   display: none;
 }
+/* "Keys" (folded key help) and the song hint on one row above the board (STUDIO-18). */
+.board-tab__hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+.board-tab__keys > summary {
+  cursor: pointer;
+  color: var(--muted-strong);
+  font-size: 0.85rem;
+}
+.board-tab__keys[open] {
+  flex-basis: 100%;
+}
+.board-tab__keys[open] > .board-tab__hint {
+  margin-top: 4px;
+}
 
 /* ---- toolbar ---- */
 .board-toolbar {

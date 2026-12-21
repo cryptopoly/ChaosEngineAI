@@ -183,6 +183,9 @@ export function ShotEditorDrawer({
     };
   }, []);
 
+  const [endOpen, setEndOpen] = useState(Boolean(shot.endImage));
+  const [vocalOpen, setVocalOpen] = useState(Boolean(shot.vocalClip));
+
   /** Close, but ask first when there are edits that were not saved. */
   function requestClose() {
     if (dirty) setConfirming(true);
@@ -339,18 +342,30 @@ export function ShotEditorDrawer({
           )}
         </fieldset>
 
-        <ShotEndFrame project={project} shot={shot} number={number} imageGallery={imageGallery} disabled={busy || batchRunning} op={op} />
+        {/* Folded, each with a one-line summary (STUDIO-12): most shots use neither. Open when the shot has one. */}
+        <details className="shot-editor__fold" open={endOpen} onToggle={(event) => setEndOpen(event.currentTarget.open)}>
+          <summary>
+            <span className="eyebrow">{t("board.editor.endFrame", { defaultValue: "End frame" })}</span>
+            <span className="muted-text">
+              {shot.endImage
+                ? t("board.editor.endFrameSet", { defaultValue: "Set: the clip finishes on this picture" })
+                : t("board.editor.endFrameNone", { defaultValue: "None: the clip ends where its motion takes it" })}
+            </span>
+          </summary>
+          <ShotEndFrame project={project} shot={shot} number={number} imageGallery={imageGallery} disabled={busy || batchRunning} op={op} />
+        </details>
 
-        <ShotVocalFields project={project} shot={shot} disabled={busy || batchRunning} op={op} />
-
-        <div className="shot-editor__actions">
-          <button type="button" className="primary-button" disabled={!dirty || busy} onClick={() => void save()}>
-            {t("board.editor.save", { defaultValue: "Save changes" })}
-          </button>
-          <button type="button" className="secondary-button" disabled={!dirty} onClick={() => setDraft(draftFromShot(shot))}>
-            {t("board.editor.revert", { defaultValue: "Revert" })}
-          </button>
-        </div>
+        <details className="shot-editor__fold" open={vocalOpen} onToggle={(event) => setVocalOpen(event.currentTarget.open)}>
+          <summary>
+            <span className="eyebrow">{t("board.editor.vocal", { defaultValue: "Vocal for lip sync" })}</span>
+            <span className="muted-text">
+              {shot.vocalClip
+                ? t("board.editor.vocalSet", { defaultValue: "Attached: the mouth follows it" })
+                : t("board.editor.vocalNone", { defaultValue: "None: an ordinary clip" })}
+            </span>
+          </summary>
+          <ShotVocalFields project={project} shot={shot} disabled={busy || batchRunning} op={op} />
+        </details>
 
         <ShotImportFootage
           project={project}
@@ -366,6 +381,16 @@ export function ShotEditorDrawer({
       </div>
 
       <div className="drawer__foot">
+        {/* Save and Revert stay in view while the drawer scrolls (STUDIO-12). */}
+        <div className="shot-editor__actions shot-editor__save">
+          <button type="button" className="primary-button" disabled={!dirty || busy} onClick={() => void save()}>
+            {t("board.editor.save", { defaultValue: "Save changes" })}
+          </button>
+          <button type="button" className="secondary-button" disabled={!dirty} onClick={() => setDraft(draftFromShot(shot))}>
+            {t("board.editor.revert", { defaultValue: "Revert" })}
+          </button>
+          {dirty ? <span className="muted-text" role="status">{t("board.editor.unsaved", { defaultValue: "Not saved yet" })}</span> : null}
+        </div>
         {redoClip || redoStill ? (
           <div className="shot-editor__redo" role="group" aria-label={t("board.remake.label", { defaultValue: "Redo one half of the take" })}>
             {redoClip ? (

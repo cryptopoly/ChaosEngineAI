@@ -1946,7 +1946,12 @@
       "takeStill": null,
       "takeClip": null,
       "otherProjects": null,
-      "titleNamed": null
+      "titleNamed": null,
+      "endFrameNone": null,
+      "endFrameSet": null,
+      "unsaved": null,
+      "vocalNone": null,
+      "vocalSet": null
     },
     "estimate": {
       "need": "{n, plural, other {nID chu' poQ # 'ay''}}",
@@ -2302,7 +2307,10 @@
       "variations": null,
       "variationsHint": null,
       "morePictures": null,
-      "moreClips": null
+      "moreClips": null,
+      "keys": null,
+      "orderNeedsTwo": null,
+      "orderSame": null
     },
     "pause": {
       "pause": null,
@@ -2504,7 +2512,6 @@
       "noTakes": "wej mIllogh",
       "noPreview": "legh nung tu'lu'be'",
       "stale": "{n} ngo'",
-      "metaFormat": "{shots, plural, other {# 'ay''}} · {seconds} lup · {format}",
       "zeroShotsFormat": "0 'ay' · {format}",
       "variantOf": null,
       "variant": null,
@@ -2519,7 +2526,8 @@
         "rest": null,
         "stopped": null,
         "inProgress": null
-      }
+      },
+      "metaLength": null
     },
     "deleteBody": "{name} 'ej nav ghomDajDaq Hoch nID, mIllogh, wab je Qaw'lu'. choHHa'laHbe'lu'.",
     "deleteFailed": "Qu' Qaw'laHbe'lu'.",
@@ -2569,7 +2577,8 @@
     },
     "openNamed": "{name} yIpoSmoH",
     "moreActionsFor": "{name} latlh Qu'",
-    "editOwn": null
+    "editOwn": null,
+    "yours": null
   },
   "storyboard": {
     "cancel": "yIqIl",
@@ -3005,7 +3014,6 @@
     "sheet": "'ay'",
     "sound": "{n, plural, other {# wab}}",
     "staleBadge": "ngo'",
-    "progressClips": "{shots, plural, other {# 'ay''}} · {clips} mIllogh vIH ghaj · {stills} mIllogh neH · {stale} ngo' · {seconds} lup",
     "activity": {
       "cancelled": "ghom Qu' qIllu'ta' · {when}",
       "done": "{n, plural, other {# 'ay' ghom Qu' rIn}} · {when}",
@@ -3017,7 +3025,8 @@
       "title": "qen Qu'"
     },
     "goToShotLabel": null,
-    "goToShot": null
+    "goToShot": null,
+    "progressLength": null
   },
   "picker": {
     "adding": "mIllogh chellI'…",
@@ -3882,7 +3891,8 @@
         "takeOff": null,
         "segment": null,
         "stuckShort": null,
-        "clipsChange": null
+        "clipsChange": null,
+        "made": null
       },
       "needBrief": null,
       "writingShots": null,
@@ -3898,13 +3908,16 @@
       "suggest": null,
       "addByHand": null,
       "toOverview": null,
-      "noCastYet": null,
       "redo": null,
       "noWriterLoaded": null,
       "noWriterInstalled": null,
       "fromShot": null,
       "uncast": null,
-      "uncastAdd": null
+      "uncastAdd": null,
+      "clipMade": null,
+      "whyBrief": null,
+      "whyLead": null,
+      "whyWriter": null
     },
     "timeline": {
       "automatic": null,
@@ -4019,7 +4032,9 @@
         "narrator": null,
         "narratorAutomatic": null,
         "narratorNote": null,
-        "openVoice": null
+        "openVoice": null,
+        "getModel": null,
+        "getModelFor": null
       },
       "time": {
         "picturesWhat": null,
@@ -4044,7 +4059,11 @@
         "withFull": null,
         "note": null,
         "musicNote": null,
-        "noLength": null
+        "noLength": null,
+        "waitLength": null,
+        "waitModel": null,
+        "waitShots": null,
+        "waitTimes": null
       },
       "glance": {
         "title": null,
@@ -4069,7 +4088,8 @@
         "seconds": null,
         "otherRange": null,
         "size": null,
-        "sizeNote": null
+        "sizeNote": null,
+        "lengthUnset": null
       },
       "template": {
         "title": null,
@@ -4186,7 +4206,8 @@
         "again": null,
         "first": null,
         "title": null,
-        "howMany": null
+        "howMany": null,
+        "whyModel": null
       },
       "refs": {
         "title": null,
@@ -4214,7 +4235,6 @@
       },
       "noShots": null,
       "makeMissing": null,
-      "allHave": null,
       "title": null,
       "progress": null,
       "timeWhatModel": null,
@@ -4257,7 +4277,8 @@
       },
       "more": {
         "again": null,
-        "first": null
+        "first": null,
+        "whyModel": null
       },
       "picked": {
         "plain": null,
@@ -4272,7 +4293,6 @@
         "shorten": null
       },
       "makeMissing": null,
-      "allHave": null,
       "title": null,
       "progress": null,
       "sizes": null,
@@ -4344,7 +4364,10 @@
         "inClip": null
       },
       "name": null,
-      "needsBrief": null
+      "needsBrief": null,
+      "whyBrief": null,
+      "whyDone": null,
+      "whyLead": null
     },
     "run": {
       "makingPictures": null,
@@ -4468,6 +4491,10 @@
       "fault": null,
       "noReason": null,
       "remake": null
+    },
+    "make": {
+      "whyLead": null,
+      "whyLocked": null
     }
   },
   "colourFinish": {
@@ -4517,5 +4544,39 @@
     "retry": null,
     "readFailed": null,
     "reading": null
+  },
+  "history": {
+    "op": {
+      "addAudio": null,
+      "addReference": null,
+      "addShot": null,
+      "applyPlan": null,
+      "captions": null,
+      "editAudio": null,
+      "editProject": null,
+      "editReference": null,
+      "editShot": null,
+      "extendShot": null,
+      "importTake": null,
+      "lock": null,
+      "pickTake": null,
+      "removeAudio": null,
+      "removeReference": null,
+      "removeShot": null,
+      "removeTakes": null,
+      "reorder": null,
+      "setEndImage": null,
+      "setLengths": null,
+      "setShotCast": null,
+      "setVocalClip": null
+    },
+    "redoLast": null,
+    "redoWhat": null,
+    "undoLast": null,
+    "undoWhat": null
+  },
+  "length": {
+    "both": null,
+    "one": null
   }
 }

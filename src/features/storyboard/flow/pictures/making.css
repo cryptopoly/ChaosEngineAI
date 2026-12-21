@@ -61,10 +61,18 @@
 .flow-run-link--paused { border-color: color-mix(in srgb, var(--warning) 50%, var(--border)); }
 @keyframes flow-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .flow-tile__making { animation: none; } }
-.flow-tile--add { aspect-ratio: auto; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-style: dashed; background: transparent; text-align: center; }
+/* Variations: right after the tiles, no frame of its own (STUDIO-11). */
+.flow-tile--add { aspect-ratio: auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 4px 2px; border: 0; background: transparent; overflow: visible; }
 .flow-tile--add select { width: auto; padding: 4px 8px; }
-/* Variations sits in the last column on every row, whatever the number of tiles before it (design review m10). */
-.flow-make__tiles > .flow-tile--add { grid-column: -2 / -1; }
+
+/* Clips (STUDIO-10): the clip large, its starting picture small, and the marks on one line under the clip. */
+.flow-make__row--clips { grid-template-columns: 200px minmax(0, 1fr); }
+.flow-make__row--clips .flow-make__tiles { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.flow-make__from { display: flex; align-items: center; gap: 8px; }
+.flow-make__row--clips .flow-make__source { flex: 0 0 88px; width: 88px; }
+.flow-tile--captioned { aspect-ratio: auto; display: flex; flex-direction: column; }
+.flow-tile__frame { position: relative; display: block; aspect-ratio: var(--flow-ratio, 16 / 9); overflow: hidden; }
+.flow-tile__caption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px; min-height: 30px; }
 
 .flow-make__size { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .flow-size { display: inline-flex; align-self: flex-start; border: 1px solid var(--border-control); border-radius: var(--radius-sm); overflow: hidden; }
@@ -74,6 +82,6 @@
 .flow-size button:disabled { opacity: 0.6; }
 
 @media (max-width: 720px) {
-  .flow-make__row { grid-template-columns: minmax(0, 1fr); }
+  .flow-make__row, .flow-make__row--clips { grid-template-columns: minmax(0, 1fr); }
   .flow-make__tiles { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }

@@ -133,12 +133,12 @@ describe("Shots step rules", () => {
 });
 
 describe("Shots step screen", () => {
-  it("with no shots offers Suggest shots and Add a shot by hand, and warns there is no cast", () => {
+  it("with no shots offers Suggest shots and Add a shot by hand, with no cast warning before any shot exists (STUDIO-19)", () => {
     const html = step(project());
     expect(html).toContain("No shots yet. The writer can suggest them from the brief, the length (60 s)");
     expect(html).toContain("Suggest shots");
     expect(html).toContain("Add a shot by hand");
-    expect(html).toContain("There is no cast yet.");
+    expect(html).not.toContain("There is no cast yet.");
     expect(html).not.toContain("data-song-panel");
   });
 

@@ -120,6 +120,9 @@ export function BoardTab({ story, project, chat, onTab }: BoardTabProps) {
           selectedCount={selection.length}
           selectedShots={selectedShots}
           canOrder={canOrder}
+          orderOff={canOrder ? null : shotIds.length < 2
+            ? t("board.freestyle.orderNeedsTwo", { defaultValue: "Needs two shots" })
+            : t("board.freestyle.orderSame", { defaultValue: "Already in board order" })}
           busy={story.busy}
           onZoomIn={() => view.zoomBy(1.25)}
           onZoomOut={() => view.zoomBy(0.8)}
@@ -133,9 +136,21 @@ export function BoardTab({ story, project, chat, onTab }: BoardTabProps) {
           onMorePictures={selectedShots >= 2 ? () => setMoreFor({ shotIds: selectedShotIds, action: "more-stills" }) : undefined}
           onMoreClips={selectedShots >= 2 ? () => setMoreFor({ shotIds: selectedShotIds, action: "more-clips" }) : undefined}
         />
-        <p id="board-keys-hint" className="muted-text board-tab__hint">
-          {t("board.freestyle.keysHint", { defaultValue: "Drag cards anywhere. Keys: arrows go to the next card; Space selects; arrows move selected cards (Shift for a bigger step, Alt goes to the next card instead); Escape clears." })}
-        </p>
+        {/* The key help folds under "Keys" and the song hint sits above the board, where it is never cut off
+            (STUDIO-18). The canvas still points at the key help for screen readers. */}
+        <div className="board-tab__hints">
+          <details className="board-tab__keys">
+            <summary>{t("board.freestyle.keys", { defaultValue: "Keys" })}</summary>
+            <p id="board-keys-hint" className="muted-text board-tab__hint">
+              {t("board.freestyle.keysHint", { defaultValue: "Drag cards anywhere. Keys: arrows go to the next card; Space selects; arrows move selected cards (Shift for a bigger step, Alt goes to the next card instead); Escape clears." })}
+            </p>
+          </details>
+          {project.song ? null : (
+            <p className="muted-text board-tab__hint">
+              {t("board.freestyle.noSong", { defaultValue: "Attach a song on the Shots step to see its sections along the bottom." })}
+            </p>
+          )}
+        </div>
         <BoardCanvas
           projectId={project.id}
           viewport={viewport}
@@ -147,11 +162,6 @@ export function BoardTab({ story, project, chat, onTab }: BoardTabProps) {
           onDropPictures={(files, at) => setAdding({ files, at })}
           onOpenCard={openViewer}
         />
-        {project.song ? null : (
-          <p className="muted-text board-tab__hint">
-            {t("board.freestyle.noSong", { defaultValue: "Attach a song on the Shots step to see its sections along the bottom." })}
-          </p>
-        )}
         <p className="muted-text board-tab__notice" role="status" aria-live="polite">{notice ?? ""}</p>
       </div>
       <BoardSide story={story} project={project} selected={selection} chat={chat} onTab={onTab} onClearSelection={() => setSelected([])} />

@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { ActionMenu } from "../../components/ActionMenu";
 import { resolutionText } from "./formatLogic";
 import { ProjectImage, ProjectVideo } from "./ProjectMedia";
-import { emptyThumbState, filmSeconds, relativeTime, staleCount, thumbnailOf } from "./storyboardLogic";
+import { filmLength, lengthWords } from "./filmLength";
+import { emptyThumbState, relativeTime, staleCount, thumbnailOf } from "./storyboardLogic";
 import { cardStatus, type CardRender, type ProjectCardData } from "./useStoryboardProjects";
 
 export interface ProjectCardProps {
@@ -115,10 +116,10 @@ export function ProjectCard({ card, now, onOpen, onExport, onRename, onDelete, e
       <p className="project-card__meta">
         {shots === 0
           ? t("storyProjects.card.zeroShotsFormat", { defaultValue: "0 shots · {format}", format })
-          : t("storyProjects.card.metaFormat", {
-              defaultValue: "{shots, plural, one {# shot} other {# shots}} · {seconds} s · {format}",
+          : t("storyProjects.card.metaLength", {
+              defaultValue: "{shots, plural, one {# shot} other {# shots}} · {length} · {format}",
               shots,
-              seconds: filmSeconds(timeline),
+              length: lengthWords(t, filmLength(project, timeline)),
               format,
             })}
         {stale > 0 ? (

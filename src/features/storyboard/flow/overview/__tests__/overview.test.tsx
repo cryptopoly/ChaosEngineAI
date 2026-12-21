@@ -94,9 +94,10 @@ describe("What it takes", () => {
   it("before the shots: counts the template's shots, and a film with no length waits for one (polish review n16, B1533 m13)", () => {
     const rows = timeRows({ shots: 0, seconds: 0, musicSeconds: 10, music: null, pictures: null, draftClips: null, fullClips: null, plannedShots: 10 });
     expect(rows[0].count).toBe(10);
+    // Nothing is known yet: one sentence instead of a table of lines that each wait (STUDIO-7).
     const html = renderToStaticMarkup(<TimeTable rows={rows} noLength draftSize={null} fullSize={{ width: 1920, height: 1080 }} musicModel={null} />);
-    expect(html).toContain("10 pictures, one a shot");
-    expect(html.match(/Once the film has a length/g)).toHaveLength(3);
+    expect(html).toContain("The times show here once the film has a length and its shots are written.");
+    expect(html).not.toContain("Once the film has a length");
     expect(html).not.toContain("10 s of music");
   });
 
@@ -251,7 +252,7 @@ describe("the music's length and model (review M4)", () => {
   });
 
   it("with no music model the music line says Not known instead of a time", () => {
-    const rows = timeRows({ shots: 2, seconds: 26, musicSeconds: 36, music: "no-model", pictures: null, draftClips: null, fullClips: null });
+    const rows = timeRows({ shots: 2, seconds: 26, musicSeconds: 36, music: "no-model", pictures: estimate({ what: "still", stillSeconds: 60 }), draftClips: null, fullClips: null });
     expect(rows.find((row) => row.id === "music")!.figure).toEqual({ seconds: null, measured: false, why: "no-model" });
     const html = renderToStaticMarkup(<TimeTable rows={rows} draftSize={null} fullSize={{ width: 1920, height: 1080 }} musicModel={null} />);
     expect(html).toMatch(/data-row="music">.*36 s of music.*Not known: no model installed/);

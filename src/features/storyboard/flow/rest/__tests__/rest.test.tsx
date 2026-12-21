@@ -140,7 +140,7 @@ describe("DoTheRest", () => {
     const l = lead(snap(), { doTheRest });
     stateSets.length = 0;
     const element = DoTheRest({ ...shell, lead: l }) as React.ReactElement<{ children: React.ReactNode[] }>;
-    const button = (element.props.children as React.ReactElement<{ onClick: () => void }>[])[0];
+    const button = (element.props.children as React.ReactElement<{ onClick?: () => void }>[]).find((child) => child?.props?.onClick) as React.ReactElement<{ onClick: () => void }>;
     button.props.onClick();
     await Promise.resolve();
     expect(doTheRest).not.toHaveBeenCalled();
@@ -156,7 +156,7 @@ describe("DoTheRest", () => {
 const stateSets: unknown[] = [];
 vi.mock("react", async (original) => {
   const real = await original<typeof import("react")>();
-  return { ...real, useState: <S,>(init: S | (() => S)) => [typeof init === "function" ? (init as () => S)() : init, (next: unknown) => stateSets.push(next)] };
+  return { ...real, useId: () => "id", useState: <S,>(init: S | (() => S)) => [typeof init === "function" ? (init as () => S)() : init, (next: unknown) => stateSets.push(next)] };
 });
 
 describe("the confirm dialog", () => {

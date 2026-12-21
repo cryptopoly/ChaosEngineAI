@@ -95,7 +95,6 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
   }
 
   const makeAll = t("flow.pictures.makeMissing", { defaultValue: "{n, plural, one {Make a picture for the # shot without one} other {Make a picture for the # shots without one}}", n: missing.length });
-  const nothing = needing.length === 0 ? t("flow.pictures.allHave", { defaultValue: "Every shot has a picture" }) : null;
   const allTime = timesN(each, missing.length);
 
   return (
@@ -109,7 +108,8 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
               onClick={() => void story.startBatch("still", missing, false, false)}>
               {makeAll}
             </button>
-          ) : nothing ? <span className="muted-text">{nothing}</span> : null}
+          ) : null}
+          {/* All made: the heading and its bar say so already (STUDIO-9). */}
         </ProgressLine>
         {noModel ? <p className="callout warning" role="note">{noModel}</p> : null}
         {noWords.length > 0 ? (

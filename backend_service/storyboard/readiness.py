@@ -112,7 +112,7 @@ def readiness(project: Project, timeline: Any, cov: dict[str, Any] | None, qual:
     drafts = list(qual["draftShots"])
     if drafts:
         size = qual["draftSize"]
-        text = f"{_shots(len(drafts))} {'is' if len(drafts) == 1 else 'are'} still a draft ({size['width']} x {size['height']})."
+        text = f"{_shots(len(drafts))} {'is' if len(drafts) == 1 else 'are'} still a draft ({size['width']} × {size['height']})."
         (worth if final else info).append(_item("drafts", text, drafts, "choose-final", **size))
     stale = sorted({s.id for s in shots if s.status == "stale"} | set(qual["staleShots"]),
                    key=[s.id for s in shots].index)
@@ -122,5 +122,5 @@ def readiness(project: Project, timeline: Any, cov: dict[str, Any] | None, qual:
     _coverage_items(cov, worth, info)
     _song_items(project, timeline, worth, info)
     target = qual["target"]
-    info.insert(0, _item("format", f"{target['width']} x {target['height']} · {target['fps']} fps", **target))
+    info.insert(0, _item("format", f"{target['width']} × {target['height']} · {target['fps']} fps", **target))
     return {"ready": not stops, "stops": stops, "worthFixing": worth, "forInfo": info}

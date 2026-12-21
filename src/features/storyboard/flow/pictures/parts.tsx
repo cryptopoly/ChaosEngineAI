@@ -10,6 +10,7 @@ import { ExpandIcon, PlusIcon } from "../../../../components/icons/ActionIcons";
 import { formatDuration } from "../../../../components/RunEstimateStrip";
 import type { JobProgress, StoryboardTake, VariationCount } from "../../../../types";
 import { BatchBar, batchStep, batchTitle } from "../../BatchBar";
+import { OffReason } from "../../OffReason";
 import { PausedBatchBar, pausedCounts, pausedTitle } from "../../PausedBatchBar";
 import { ProjectImage, useProjectFileUrl } from "../../ProjectMedia";
 import type { TFn } from "../../qualityText";
@@ -118,24 +119,23 @@ export interface FlowTileProps {
   onOpen: () => void;
   /** More buttons in the tile's corner ("Make at full size"). */
   tools?: ReactNode;
+  /** The marks ("In the film", the size) on one line under the picture instead of over it (STUDIO-10, the clips). */
+  caption?: boolean;
 }
 
 /** A picture or a clip: a click picks it for the film; the corner opens it large. A clip plays muted on hover. */
-export function FlowTile({ projectId, take, kind, name, picked, badges, disabled, disabledTitle, onPick, onOpen, tools }: FlowTileProps) {
+export function FlowTile({ projectId, take, kind, name, picked, badges, disabled, disabledTitle, onPick, onOpen, tools, caption = false }: FlowTileProps) {
   const { t } = useTranslation("studio");
   const [playing, setPlaying] = useState(false);
   const play = (on: boolean) => setPlaying(on && kind === "clip" && motionAllowed());
-  return (
-    <div
-      className={`flow-tile flow-tile--${kind}${picked ? " is-picked" : ""}`}
-      data-take-id={take.id}
-      onMouseEnter={() => play(true)}
-      onMouseLeave={() => play(false)}
-      onFocus={() => play(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) play(false);
-      }}
-    >
+  const marks = (
+    <span className={caption ? "flow-tile__caption" : "flow-tile__badges"}>
+      {picked ? <span className="badge accent">{t("flow.pictures.tile.inFilm", { defaultValue: "In the film" })}</span> : null}
+      {badges}
+    </span>
+  );
+  const frame = (
+    <>
       {kind === "clip" ? <HoverClip projectId={projectId} take={take} playing={playing} /> : <ProjectImage projectId={projectId} rel={take.still} version={take.hashes.still} className="flow-tile__media" thumb={256} />}
       <button
         type="button"
@@ -146,10 +146,7 @@ export function FlowTile({ projectId, take, kind, name, picked, badges, disabled
         disabled={disabled}
         onClick={onPick}
       />
-      <span className="flow-tile__badges">
-        {picked ? <span className="badge accent">{t("flow.pictures.tile.inFilm", { defaultValue: "In the film" })}</span> : null}
-        {badges}
-      </span>
+      {caption ? null : marks}
       <span className="flow-tile__label">{name}</span>
       {/* Above the name, never on it (review m1): the name keeps the bottom line, the open button its corner. */}
       {tools ? <span className="flow-tile__extra">{tools}</span> : null}
@@ -159,6 +156,25 @@ export function FlowTile({ projectId, take, kind, name, picked, badges, disabled
           <ExpandIcon />
         </button>
       </span>
+    </>
+  );
+  return (
+    <div
+      className={`flow-tile flow-tile--${kind}${caption ? " flow-tile--captioned" : ""}${picked ? " is-picked" : ""}`}
+      data-take-id={take.id}
+      onMouseEnter={() => play(true)}
+      onMouseLeave={() => play(false)}
+      onFocus={() => play(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) play(false);
+      }}
+    >
+      {caption ? (
+        <>
+          <span className="flow-tile__frame">{frame}</span>
+          {marks}
+        </>
+      ) : frame}
     </div>
   );
 }
@@ -182,7 +198,7 @@ export function MakingTile({ slot, name }: { slot: MakingSlot; name: string }) {
 
 /** The Variations tile: how many (1, 2 or 4), the button, and what they take. */
 export function MoreTile({
-  idBase, count, onCount, label, time, disabled, title, onMake,
+  idBase, count, onCount, label, time, disabled, title, why, onMake,
 }: {
   idBase: string;
   count: VariationCount;
@@ -191,6 +207,8 @@ export function MoreTile({
   time: string;
   disabled?: boolean;
   title?: string;
+  /** Why it is off, in a few words on the row (STUDIO-11); the time is left out while it is off. */
+  why?: string | null;
   onMake: () => void;
 }) {
   const { t } = useTranslation("studio");
@@ -202,11 +220,12 @@ export function MoreTile({
           onChange={(event) => onCount(Number(event.target.value) as VariationCount)}>
           {VARIATION_CHOICES.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
-        <button type="button" className="secondary-button" disabled={disabled} title={title} onClick={onMake}>
+        <button type="button" className="secondary-button" disabled={disabled} title={title} onClick={onMake}
+          aria-describedby={disabled && why ? `${idBase}-why` : undefined}>
           <PlusIcon aria-hidden="true" /> {label}
         </button>
       </div>
-      {time ? <span className="muted-text">{time}</span> : null}
+      {disabled && why ? <OffReason id={`${idBase}-why`} text={why} /> : time && !disabled ? <span className="muted-text">{time}</span> : null}
     </div>
   );
 }

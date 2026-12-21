@@ -13,6 +13,7 @@ import type { StoryboardProject } from "../../types";
 import type { NavItem } from "./guide/navLogic";
 import { StageRail } from "./guide/StageRail";
 import { staleCount } from "./storyboardLogic";
+import { redoTitle, undoTitle } from "./undoKeys";
 
 export interface ProjectNav {
   items: NavItem[];
@@ -28,6 +29,8 @@ export interface ProjectShellHeaderProps {
   onBack: () => void;
   onUndo: () => void;
   onRedo: () => void;
+  /** The ops Undo and Redo would replay, for their tooltips (STUDIO-14). */
+  stackOps?: { undo: string | null; redo: string | null } | null;
   /** The navigation row (`guide/navLogic.ts`); the shell keeps which stage was picked. */
   nav: ProjectNav;
   /** The Project settings button and popover. */
@@ -47,7 +50,7 @@ function ChevronLeft() {
 }
 
 export function ProjectShellHeader({
-  project, busy, conflict, onDismissConflict, onBack, onUndo, onRedo, nav, settings, stagePanel, doTheRest,
+  project, busy, conflict, onDismissConflict, onBack, onUndo, onRedo, stackOps, nav, settings, stagePanel, doTheRest,
 }: ProjectShellHeaderProps) {
   const { t } = useTranslation("studio");
   const castCount = project ? project.references.characters.length + project.references.places.length : 0;
@@ -77,10 +80,13 @@ export function ProjectShellHeader({
           ) : null}
           {project ? doTheRest : null}
           {settings}
-          <button type="button" className="secondary-button" disabled={busy || !project || project.undoStack.length === 0} onClick={onUndo}>
+          {/* What it would change, and its keys (Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z; the shell listens, `undoKeys.ts`). */}
+          <button type="button" className="secondary-button" disabled={busy || !project || project.undoStack.length === 0} onClick={onUndo}
+            title={project && project.undoStack.length > 0 ? undoTitle(t, stackOps?.undo) : undefined} aria-keyshortcuts="Meta+Z Control+Z">
             <UndoIcon /> {t("board.undo", { defaultValue: "Undo" })}
           </button>
-          <button type="button" className="secondary-button" disabled={busy || !project || project.redoStack.length === 0} onClick={onRedo}>
+          <button type="button" className="secondary-button" disabled={busy || !project || project.redoStack.length === 0} onClick={onRedo}
+            title={project && project.redoStack.length > 0 ? redoTitle(t, stackOps?.redo) : undefined} aria-keyshortcuts="Meta+Shift+Z Control+Shift+Z Control+Y">
             <RedoIcon /> {t("board.redo", { defaultValue: "Redo" })}
           </button>
         </div>

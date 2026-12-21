@@ -152,9 +152,10 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   );
 
   const makeAll = t("flow.clips.makeMissing", { defaultValue: "{n, plural, one {Make a clip for the # shot without one} other {Make a clip for the # shots without one}}", n: missing.length });
+  // All made: the heading and its bar say so already (STUDIO-9); only locked shots left out need a word.
   const nothing = lockedOut > 0
     ? t("flow.clips.lockedOut", { defaultValue: "{n, plural, one {# shot without a clip is locked.} other {# shots without a clip are locked.}}", n: lockedOut })
-    : t("flow.clips.allHave", { defaultValue: "Every shot with a picture has a clip" });
+    : null;
   const seconds = missing.reduce((sum, id) => sum + (shots.find((s) => s.id === id)?.seconds ?? 0), 0);
 
   return (
@@ -180,7 +181,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
             <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined} onClick={() => void makeMissing()}>
               {makeAll}
             </button>
-          )) : <span className="muted-text">{nothing}</span>}
+          )) : nothing ? <span className="muted-text">{nothing}</span> : null}
           {noPicture > 0 ? (
             <>
               <span className="muted-text">{t("flow.clips.noPicture", { defaultValue: "{n, plural, one {# shot has no picked picture yet.} other {# shots have no picked picture yet.}}", n: noPicture })}</span>

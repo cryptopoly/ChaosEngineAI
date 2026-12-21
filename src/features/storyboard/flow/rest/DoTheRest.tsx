@@ -5,12 +5,13 @@
  * runs the control shows the step it is at and Stop; the card under the step line says more
  * (`lead/LeadStatusLine.tsx`). Beside it, the writer's chip: the chat model that writes, or "No writer".
  */
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LeadReady, RestStepId } from "../../../../api/storyboardLead";
 import { CloseIcon } from "../../../../components/icons/ActionIcons";
 import type { StoryboardProject } from "../../../../types";
 import type { UseLeadResult } from "../../lead/useLead";
+import { OffReason } from "../../OffReason";
 import type { PlanChatDeps } from "../../planChatDeps";
 import type { ProjectAppTab } from "../../ProjectShell";
 import { PenIcon } from "../style/FlowIcons";
@@ -48,6 +49,7 @@ export function WriterChip({ model }: { model: string | null | undefined }) {
 
 export function DoTheRest({ lead, stepNames, busy = false, project, ready, chat, onOpenAppTab }: DoTheRestProps) {
   const { t } = useTranslation("studio");
+  const whyId = useId();
   // The refusal of the last start (the backend's sentence: no chat model, the lead at work), shown here.
   const [tried, setTried] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -87,11 +89,20 @@ export function DoTheRest({ lead, stepNames, busy = false, project, ready, chat,
     : control.kind === "lead"
       ? t("flow.rest.leadAtWork", { defaultValue: "The lead is at work on this film." })
       : t("flow.rest.title", { defaultValue: "Runs the steps that are not done yet, in order, and takes the first picture of each. Stops before Export." });
+  // Why it is off, on the page and short (STUDIO-1): the header has room for a few words, the tooltip keeps the sentence.
+  const why = blank
+    ? t("flow.rest.whyBrief", { defaultValue: "Write the brief first" })
+    : control.kind === "done"
+      ? t("flow.rest.whyDone", { defaultValue: "Nothing left before Export" })
+      : control.kind === "lead"
+        ? t("flow.rest.whyLead", { defaultValue: "The lead is at work" })
+        : null;
   return (
     <span className="flow-rest" data-testid="do-the-rest">
+      {off ? <OffReason id={whyId} text={why} testId="do-the-rest-why" /> : null}
       {/* At phone width the label is "Do the rest" (polish review M5); the button's name stays the full one. */}
       <button type="button" className="secondary-button project-shell__do-rest" disabled={off} title={title}
-        aria-label={t("flow.doTheRest", { defaultValue: "Do the rest for me" })}
+        aria-label={t("flow.doTheRest", { defaultValue: "Do the rest for me" })} aria-describedby={off && why ? whyId : undefined}
         onClick={() => { setTried(false); setAsking(true); }}>
         <PenIcon />
         <span className="flow-rest__long" aria-hidden="true">{t("flow.doTheRest", { defaultValue: "Do the rest for me" })}</span>

@@ -23,7 +23,8 @@ test.describe("Pictures and Clips steps", () => {
 
     await expect(page.locator("[data-shot-row]")).toHaveCount(film.shots.length);
     await expect(page.getByText(`${film.shots.length} of ${film.shots.length} shots have a picked picture.`)).toBeVisible();
-    await expect(page.getByText("Every shot has a picture", { exact: true })).toBeVisible();
+    // The progress line above says it; no second "Every shot has a picture" (STUDIO-9).
+    await expect(page.getByText("Every shot has a picture", { exact: true })).toHaveCount(0);
     const first = row(page, 1);
     await expect(first.getByRole("button", { name: "Picture 1, in the film" })).toHaveAttribute("aria-pressed", "true");
     await expect(first.getByText("References", { exact: true })).toBeVisible();

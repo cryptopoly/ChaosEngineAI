@@ -251,7 +251,7 @@ export function ModelStoragePanel({
 
   return (
     <Panel
-      title={t("panels.modelStorage", { defaultValue: "Model Storage" })}
+      title={t("panels.modelStorage", { defaultValue: "Model storage" })}
       subtitle={t("panels.modelStorageSubtitle", {
         defaultValue: "Redirect Hugging Face model downloads to a different drive. Useful when your system drive is filling up with 14-100 GB image and video checkpoints.",
       })}

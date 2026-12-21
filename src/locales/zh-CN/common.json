@@ -1069,6 +1069,7 @@
       "subtitle": "允许 AI 智能体（编程助手或其他 MCP 客户端）在此生成图像、视频、语音和转写文本。",
       "switch": "允许智能体使用 ChaosEngineAI",
       "hint": "默认关闭。智能体一次只运行一个任务，只能在这台电脑上使用，并且需要下方的令牌。它们只能使用你已下载的模型。",
+      "hintOff": null,
       "claudeCode": "Claude Code",
       "stdio": "只能启动本地程序的客户端（stdio）",
       "otherClients": "其他 MCP 客户端（JSON）",

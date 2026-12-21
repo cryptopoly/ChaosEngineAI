@@ -100,10 +100,15 @@ export function AgentAccessPanel({ backendOnline }: AgentAccessPanelProps) {
           {t("settingsTab.agentAccess.switch", { defaultValue: "Allow agents to use ChaosEngineAI" })}
         </label>
         <p className="muted-text">
-          {t("settingsTab.agentAccess.hint", {
-            defaultValue:
-              "Off by default. Agents run one job at a time, only on this computer, and need the token below. They can only use models you have already downloaded.",
-          })}
+          {access?.enabled
+            ? t("settingsTab.agentAccess.hint", {
+                defaultValue:
+                  "Agents run one job at a time, only on this computer, and need the token below. They can only use models you have already downloaded.",
+              })
+            : t("settingsTab.agentAccess.hintOff", {
+                defaultValue:
+                  "Off by default. Once it is on, agents run one job at a time, only on this computer, and need the token shown here. They can only use models you have already downloaded.",
+              })}
         </p>
         {error ? <p className="error-text">{error}</p> : null}
         {/* The setup lines, token and permissions only matter once agents are allowed (SHELL-4). */}

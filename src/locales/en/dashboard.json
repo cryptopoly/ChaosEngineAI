@@ -1,6 +1,6 @@
 {
   "liveStats": {
-    "title": "Live System Stats",
+    "title": "Live system stats",
     "subtitle": "Live figures from this computer: memory, disk, and the models that are running.",
     "runtimeEngine": "Runtime engine",
     "noModelLoaded": "No model loaded",
@@ -31,8 +31,8 @@
     "battery": {
       "eyebrow": "Power",
       "charging": "Charging",
-      "acPower": "AC Power",
-      "onBattery": "On Battery",
+      "acPower": "AC power",
+      "onBattery": "On battery",
       "lowNotice": "Unplugged — inference may throttle on thermal pressure"
     },
     "processes": {
@@ -57,7 +57,7 @@
     "lastUpdated": "The backend is not answering. Last updated {time}."
   },
   "hardwareFit": {
-    "title": "Hardware Fit",
+    "title": "Hardware fit",
     "subtitle": "Guidance relative to the recommended target profile for this machine.",
     "recommendedTarget": "Recommended target",
     "currentRuntime": "Current runtime",
@@ -65,7 +65,7 @@
     "noModelHint": "No model is loaded yet. Pick a thread model in Chat or browse a newer family in Chat > Models."
   },
   "activityFeed": {
-    "title": "Activity Feed",
+    "title": "Activity feed",
     "subtitle": "What the app did recently, newest first.",
     "now": "Now"
   },

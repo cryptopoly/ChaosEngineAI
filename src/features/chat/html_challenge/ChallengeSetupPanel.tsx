@@ -100,7 +100,7 @@ export function ChallengeSetupPanel({
               disabled={busy || (!manifest && !selectedChallengeId)}
               onClick={onNewChallenge}
             >
-              {t("htmlChallenge.actions.newChallenge", { defaultValue: "New Challenge" })}
+              {t("htmlChallenge.actions.newChallenge", { defaultValue: "New challenge" })}
             </button>
             <ChallengeHistoryCombobox
               challenges={challenges}
@@ -142,7 +142,7 @@ export function ChallengeSetupPanel({
             type="button"
             onClick={() => onRevealPath(manifest.folderPath)}
           >
-            {t("htmlChallenge.actions.openFolder", { defaultValue: "Open Folder" })}
+            {t("htmlChallenge.actions.openFolder", { defaultValue: "Open folder" })}
           </button>
         ) : null}
         {manifest?.settingsPath ? (
@@ -167,7 +167,7 @@ export function ChallengeSetupPanel({
             type="button"
             onClick={onUsePromptInNewChallenge}
           >
-            {t("htmlChallenge.actions.usePromptInNewChallenge", { defaultValue: "Use Prompt in New Challenge" })}
+            {t("htmlChallenge.actions.usePromptInNewChallenge", { defaultValue: "Use prompt in new challenge" })}
           </button>
         ) : (
           <button
@@ -178,8 +178,8 @@ export function ChallengeSetupPanel({
             aria-describedby={showRunHint ? "html-challenge-run-hint" : undefined}
           >
             {manifest
-              ? t("htmlChallenge.actions.runNewChallenge", { defaultValue: "Run New Challenge" })
-              : t("htmlChallenge.actions.runChallenge", { defaultValue: "Run Challenge" })}
+              ? t("htmlChallenge.actions.runNewChallenge", { defaultValue: "Run new challenge" })
+              : t("htmlChallenge.actions.runChallenge", { defaultValue: "Run challenge" })}
           </button>
         )}
       </div>

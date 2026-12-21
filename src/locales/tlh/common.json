@@ -1069,6 +1069,7 @@
       "subtitle": null,
       "switch": "ChaosEngineAI lo'laH Duy",
       "hint": "motlh chu'Ha'. wa' Qu' neH chu' Duy, De'wI'vamDaq neH, 'ej bIng token poQ. yab DalI'ta'bogh neH lo'laH.",
+      "hintOff": null,
       "claudeCode": "Claude Code",
       "stdio": "naDev mIw neH taghbogh app (stdio)",
       "otherClients": "latlh MCP app (JSON)",

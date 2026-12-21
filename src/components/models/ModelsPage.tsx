@@ -282,7 +282,7 @@ export function ModelsPage<E extends ModelEntry>(props: ModelsPageProps<E>) {
           ) : null}
           {hasActiveFilters ? (
             <button className="secondary-button" type="button" onClick={clearAll}>
-              {t("models.filter.clear", { defaultValue: "Clear Filters" })}
+              {t("models.filter.clear", { defaultValue: "Clear filters" })}
             </button>
           ) : null}
         </div>

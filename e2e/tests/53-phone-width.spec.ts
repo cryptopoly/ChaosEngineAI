@@ -108,7 +108,7 @@ test("Select Model: a row's text wraps instead of running under its badge (B1396
   await openApp(page);
   await openTab(page, "Chat", "Chat");
   await page.locator(".composer .composer-model__button").click();
-  const dialog = page.getByRole("dialog", { name: "Select Model" });
+  const dialog = page.getByRole("dialog", { name: "Select model" });
   await expect(dialog).toBeVisible();
   const change = dialog.getByRole("button", { name: "Change", exact: true });
   if (await change.isVisible().catch(() => false)) await change.click();

@@ -41,7 +41,7 @@ test("Chat: Select Model is a dialog; Tab stays inside, Escape closes it and foc
   // The button reads "Select Model", or the thread's model when an earlier spec left a thread with one.
   const opener = page.locator(".composer .composer-model__button");
   await opener.click();
-  const dialog = page.getByRole("dialog", { name: "Select Model" });
+  const dialog = page.getByRole("dialog", { name: "Select model" });
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveAttribute("aria-modal", "true");
   expect(await focusInside(page, "[role=dialog]")).toBe(true);
@@ -61,7 +61,7 @@ test("Compare: the slot's model dialog closes on Escape and gives focus back", a
   await openTab(page, "Chat", "Compare");
   const opener = page.getByRole("button", { name: "Select", exact: true }).first();
   await opener.click();
-  const dialog = page.getByRole("dialog", { name: /^Select Model/ });
+  const dialog = page.getByRole("dialog", { name: /^Select (Model [AB]|model)/ });
   await expect(dialog).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();

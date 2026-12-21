@@ -542,7 +542,7 @@ export function ChatThread({
               and broken on Windows/Linux (MLX backend doesn't exist
               there). Banner stays visible until a model is loaded, but
               hides during the active load — the ModelLoadingProgress
-              bubble below conveys state and a "Load Model" CTA next to
+              bubble below conveys state and a "Load model" CTA next to
               a live progress bar reads as broken. */}
           {!loadedModelRef && !serverLoading && onBrowseDiscover && onOpenModels ? (
             <ChatEmptyStateBanner

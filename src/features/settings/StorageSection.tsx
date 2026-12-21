@@ -72,7 +72,7 @@ export function StorageSection({
     <div className="settings-storage-grid">
       <div className="settings-storage-col">
         <Panel
-          title={t("settingsTab.dataDirectory.title", { defaultValue: "Data Directory" })}
+          title={t("settingsTab.dataDirectory.title", { defaultValue: "Data directory" })}
           subtitle={t("settingsTab.dataDirectory.subtitle", {
             defaultValue:
               "Where ChaosEngineAI stores chats, settings, benchmark runs, documents, workspaces, prompts and film projects. Change to a cloud-synced folder (Dropbox, iCloud) to back up or share across machines. API keys and the agent access token stay in your user profile.",
@@ -84,7 +84,7 @@ export function StorageSection({
                 className="text-input directory-add-path mono-text"
                 type="text"
                 readOnly
-                aria-label={t("settingsTab.dataDirectory.title", { defaultValue: "Data Directory" })}
+                aria-label={t("settingsTab.dataDirectory.title", { defaultValue: "Data directory" })}
                 value={effectiveDataDirectory}
               />
               {dataDirectoryIsDefault ? (
@@ -113,7 +113,7 @@ export function StorageSection({
           </div>
         </Panel>
         <Panel
-          title={t("settingsTab.deliveryFolders.title", { defaultValue: "Delivery Folders" })}
+          title={t("settingsTab.deliveryFolders.title", { defaultValue: "Delivery folders" })}
           subtitle={t("settingsTab.deliveryFolders.subtitle", {
             defaultValue:
               "Where newly generated images and videos land. Override the defaults to drop finished renders straight into a client folder, Dropbox sync, or an external SSD.",
@@ -196,7 +196,7 @@ export function StorageSection({
         />
       </div>
       <Panel
-        title={t("settingsTab.modelDirectories.title", { defaultValue: "Model Directories" })}
+        title={t("settingsTab.modelDirectories.title", { defaultValue: "Model directories" })}
         subtitle={t("settingsTab.modelDirectories.subtitle", {
           defaultValue:
             "Add the folders ChaosEngineAI should scan for local models, including custom paths and shared model directories.",

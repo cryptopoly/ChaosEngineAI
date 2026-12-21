@@ -69,7 +69,7 @@ export function FineTuningTab({ backendOnline }: FineTuningTabProps) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <Panel
-        title={t("panels.loraAdapters", { defaultValue: "LoRA Adapters" })}
+        title={t("panels.loraAdapters", { defaultValue: "LoRA adapters" })}
         subtitle={loading || loadError ? undefined : t("panels.loraAdaptersFound", {
           count: adapters.length,
           defaultValue: "{{count}} adapters found",

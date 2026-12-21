@@ -83,7 +83,7 @@
     "captured": "captured {timestamp}",
     "logTail": "Backend log tail ({count, plural, one {# line} other {# lines}})",
     "pipOutput": "pip output",
-    "restart": "Restart Backend",
+    "restart": "Restart backend",
     "restarting": "Restarting...",
     "sections": {
       "os": "OS",
@@ -159,7 +159,7 @@
       "deleting": "Deleting...",
       "confirm": "Delete the cached embedded runtime extraction? The backend will re-extract from scratch on the next restart. Use this when the runtime tree looks corrupted (rare — usually after a crashed install).",
       "failed": "Re-extract failed: {error}",
-      "deleted": "Runtime cache deleted at {path}. Click Restart Backend to re-extract.",
+      "deleted": "Runtime cache deleted at {path}. Click Restart backend to re-extract.",
       "nothing": "No cached runtime to delete at {path} — next restart will extract fresh.",
       "unknownPath": "(unknown path)"
     },

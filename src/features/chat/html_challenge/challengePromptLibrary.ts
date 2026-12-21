@@ -36,8 +36,8 @@ export interface ChallengePrompt {
 export const CHALLENGE_PROMPT_CATEGORIES: ChallengePromptCategory[] = [
   { id: "games", label: "Games", blurb: "Interactive games with a win/lose state." },
   { id: "simulations", label: "Simulations", blurb: "Emergent systems and physical models." },
-  { id: "tech-demos", label: "Tech Demos", blurb: "Algorithm, graphics and audio showcases." },
-  { id: "creative-tools", label: "Creative Tools", blurb: "Tools that produce art, audio or output." },
+  { id: "tech-demos", label: "Tech demos", blurb: "Algorithm, graphics and audio showcases." },
+  { id: "creative-tools", label: "Creative tools", blurb: "Tools that produce art, audio or output." },
 ];
 
 export const CHALLENGE_PROMPTS: ChallengePrompt[] = [

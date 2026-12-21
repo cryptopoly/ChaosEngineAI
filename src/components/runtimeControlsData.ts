@@ -29,10 +29,10 @@ export interface LaunchPreset {
 // tok/s at 8K, the vision projector cost 10-30 %, and a 32K window decoded within 1 % of 8K with MTP, so Max Speed
 // keeps 32K and both speed-minded presets turn speculative decoding on. A value a preset leaves out stays as it is.
 export const LAUNCH_PRESETS: LaunchPreset[] = [
-  { id: "quality", labelKey: "presets.quality.label", labelFallback: "Max Quality", hintKey: "presets.quality.hint", hintFallback: "Long context, f16 cache", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 16384, temperature: 0.6 }, kvBits: 0, contexts: [131072, 65536, 32768, 16384] },
+  { id: "quality", labelKey: "presets.quality.label", labelFallback: "Max quality", hintKey: "presets.quality.hint", hintFallback: "Long context, f16 cache", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 16384, temperature: 0.6 }, kvBits: 0, contexts: [131072, 65536, 32768, 16384] },
   { id: "balanced", labelKey: "presets.balanced.label", labelFallback: "Balanced", hintKey: "presets.balanced.hint", hintFallback: "General chat, q8_0 cache", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 4096, temperature: 0.7 }, kvBits: 8, contexts: [65536, 32768, 16384], speculative: "on" },
-  { id: "speed", labelKey: "presets.speed.label", labelFallback: "Max Speed", hintKey: "presets.speed.hint", hintFallback: "32K, speculative, no vision", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 2048 }, kvBits: 0, contexts: [32768, 16384], speculative: "on", vision: false },
-  { id: "memory", labelKey: "presets.memory.label", labelFallback: "Min Memory", hintKey: "presets.memory.hint", hintFallback: "Small q4_0 cache", values: { fusedAttention: true, fitModelInMemory: true }, kvBits: 4, contexts: [16384, 8192, 4096], speculative: "off", vision: false },
+  { id: "speed", labelKey: "presets.speed.label", labelFallback: "Max speed", hintKey: "presets.speed.hint", hintFallback: "32K, speculative, no vision", values: { fusedAttention: true, fitModelInMemory: true, maxTokens: 2048 }, kvBits: 0, contexts: [32768, 16384], speculative: "on", vision: false },
+  { id: "memory", labelKey: "presets.memory.label", labelFallback: "Min memory", hintKey: "presets.memory.hint", hintFallback: "Small q4_0 cache", values: { fusedAttention: true, fitModelInMemory: true }, kvBits: 4, contexts: [16384, 8192, 4096], speculative: "off", vision: false },
 ];
 
 /**

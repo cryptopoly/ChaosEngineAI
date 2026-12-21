@@ -94,7 +94,7 @@ export async function performConfirmLaunch(selectedKey: string, deps: ConfirmLau
     // A new thread bound to the model, then the load. Two things were wrong here: a local model that is not
     // a catalogue row was loaded with no new thread (the page showed the last thread, and the first message
     // went into it and swapped that thread's own model back in), and a catalogue row got its thread but no
-    // load, so "Start Chat" ended on "Load a model first".
+    // load, so "Start chat" ended on "Load a model first".
     if (variant) await handleStartThreadWithVariant(variant);
     else await handleStartThreadWithOption(option);
     await handleLoadModel({

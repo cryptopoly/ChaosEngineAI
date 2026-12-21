@@ -499,7 +499,7 @@ export function ChatTab({
           noChatModelsInstalled={noChatModelsInstalled}
           loadedModelRef={loadedModelRef}
           onBrowseDiscover={onBrowseDiscover}
-          // "Load Model" opens the same library picker as Select Model, not the catalogue page.
+          // "Load model" opens the same library picker as Select Model, not the catalogue page.
           onOpenModels={onOpenModels ? () => onOpenModelSelector("chat") : undefined}
         />
         <SpeechPlayerBar />

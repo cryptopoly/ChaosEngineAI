@@ -29,3 +29,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Between phone width and 900 px every table row stacks to one column, which put the process table's headers one
+   under another (Process, Owner, Memory...). This table keeps its columns: the name takes the room left over and the
+   rest take only their own width. Below 600 px phone.css drops the Owner column. */
+@media (min-width: 601px) and (max-width: 900px) {
+  .data-table.process-table .table-row {
+    grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+    column-gap: 12px;
+  }
+}

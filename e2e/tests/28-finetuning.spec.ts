@@ -23,7 +23,7 @@ function seedAdapter() {
 
 async function openFineTuning(page: Page) {
   await goTo(page, "Tools", "Fine-Tuning");
-  await expect(page.getByRole("heading", { name: "LoRA Adapters" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "LoRA adapters" })).toBeVisible();
 }
 
 // Fine-Tuning may be an experimental tab (D-87): listed only with Settings > "Show experimental tabs" on.

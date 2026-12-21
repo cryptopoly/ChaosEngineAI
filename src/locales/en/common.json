@@ -202,25 +202,25 @@
   },
   "panels": {
     "mlxConversionSubtitle": "Prepare a local source, compare before and after stats, then convert into an MLX-ready output.",
-    "selectSourceModel": "Select Source Model",
-    "discoverModels": "Discover Models",
-    "selectBenchmarkModel": "Select Benchmark Model",
-    "loraAdapters": "LoRA Adapters",
+    "selectSourceModel": "Select source model",
+    "discoverModels": "Discover models",
+    "selectBenchmarkModel": "Select benchmark model",
+    "loraAdapters": "LoRA adapters",
     "loraAdaptersFound": "{count, plural, one {# adapter found} other {# adapters found}}",
-    "editTemplate": "Edit Template",
-    "newTemplate": "New Template",
+    "editTemplate": "Edit template",
+    "newTemplate": "New template",
     "noModelsMatchFilters": "No models match the current filters",
-    "savedOutputs": "Saved Outputs",
-    "installedImageModels": "Installed Image Models",
-    "installedVideoModels": "Installed Video Models",
+    "savedOutputs": "Saved outputs",
+    "installedImageModels": "Installed image models",
+    "installedVideoModels": "Installed video models",
     "plannedEngines": "Planned engines",
     "plannedEnginesSubtitle": "Candidates we're evaluating for the first release",
-    "modelStorage": "Model Storage",
+    "modelStorage": "Model storage",
     "modelStorageSubtitle": "Redirect Hugging Face model downloads to a different drive. Useful when your system drive is filling up with 14-100 GB image and video checkpoints."
   },
   "launchModal": {
-    "title": "Select Model",
-    "startChat": "Start Chat",
+    "title": "Select model",
+    "startChat": "Start chat",
     "loadForChat": "Load for Chat",
     "loadForServer": "Load for Server",
     "memoryTitle": "This may not fit right now",
@@ -233,7 +233,7 @@
       "dismissAria": "Dismiss orphan worker notification",
       "body": "{count, plural, one {ChaosEngineAI recently found and terminated # untracked worker left behind by an older load or crash.} other {ChaosEngineAI recently found and terminated # untracked workers left behind by an older load or crash.}}"
     },
-    "loadModel": "Load Model",
+    "loadModel": "Load model",
     "restart": "Restart",
     "test": "Test",
     "apiKey": "API key",
@@ -268,11 +268,11 @@
       "requireApiAuthTooltip": "Turn off to let other programs (a web chat front end, curl, other apps) use /api and /v1 without the API key. Leave on for local-only use.",
       "requireApiToken": "Require the API key"
     },
-    "devLog": "Dev Log",
+    "devLog": "Dev log",
     "noLogLines": "No log lines yet.",
     "latest": "Latest",
     "testModal": {
-      "title": "API Test Commands",
+      "title": "API test commands",
       "subtitle": "Copy these commands to test the server from a terminal.",
       "preFilledFor": "Pre-filled for {id}.",
       "healthCheck": "Health check",
@@ -585,7 +585,7 @@
     "mode": "Benchmark mode",
     "modeThroughput": "Throughput (tok/s)",
     "modePerplexity": "Perplexity (quality)",
-    "modeTaskAccuracy": "Task Accuracy (MMLU / HellaSwag)",
+    "modeTaskAccuracy": "Task accuracy (MMLU / HellaSwag)",
     "evalNeedsMlx": "Perplexity and task accuracy run on MLX models only. Pick an MLX model, or switch the mode to Throughput.",
     "promptPreset": "Prompt preset",
     "dataset": "Dataset",
@@ -597,7 +597,7 @@
     "prompt": "Prompt",
     "perplexity": "Perplexity",
     "perplexityDescription": "Measures how well the model predicts text. Lower is better. Compares real quality loss across quantization levels.",
-    "taskAccuracy": "Task Accuracy",
+    "taskAccuracy": "Task accuracy",
     "taskAccuracyDescription": "Runs multiple-choice questions and scores the model's answers. Higher accuracy is better.",
     "running": "Running...",
     "approachTitle": "Benchmarking approach",
@@ -750,7 +750,7 @@
       "speed": "Speed"
     },
     "scatter": {
-      "heading": "Cache vs Speed",
+      "heading": "Cache vs speed",
       "hint": "Click a dot to select"
     },
     "empty": {
@@ -921,7 +921,7 @@
     "installCudaTorch": "Install CUDA torch",
     "restartingButton": "Restarting...",
     "restartBackendButton": "Restart backend",
-    "restartBackendToActivate": "Restart Backend to activate",
+    "restartBackendToActivate": "Restart backend to activate",
     "realEngineReady": "Real engine ready",
     "fallbackActive": "Fallback active",
     "cpuFallback": "CPU fallback",
@@ -947,7 +947,7 @@
     "tokenizerDepsOutro": "Install them now to avoid a mid-generate error.",
     "installTokenizers": "Install tokenizers ({count})",
     "gpuRuntimeInstalledIntro": "GPU runtime installed to",
-    "gpuRuntimeInstalledOutro": "The running backend still has its old import cache — click Restart Backend to activate the new runtime, then video generation will use it.",
+    "gpuRuntimeInstalledOutro": "The running backend still has its old import cache — click Restart backend to activate the new runtime, then video generation will use it.",
     "extrasFallback": "extras",
     "installingGpuRuntime": "Installing GPU runtime...",
     "installGpuRuntime": "Install GPU runtime",
@@ -1007,14 +1007,14 @@
       "showExperimentalTabsHelp": "Off by default. Shows pages that are not finished yet in the sidebar. Turning it off only hides them from the sidebar."
     },
     "dataDirectory": {
-      "title": "Data Directory",
+      "title": "Data directory",
       "subtitle": "Where ChaosEngineAI stores chats, settings, benchmark runs, documents, workspaces, prompts and film projects. Change to a cloud-synced folder (Dropbox, iCloud) to back up or share across machines. API keys and the agent access token stay in your user profile.",
       "browseButton": "Browse...",
       "resetButton": "Reset to default",
       "helpText": "Changes take effect after the backend restarts. Chats, settings, documents, workspaces, prompts and film projects (with their clips) are copied to the new place; the old files are left in place. Generated images and videos, film exports and model files are not copied: they stay in the old folder, and the restart prompt lists them."
     },
     "deliveryFolders": {
-      "title": "Delivery Folders",
+      "title": "Delivery folders",
       "subtitle": "Where newly generated images and videos land. Override the defaults to drop finished renders straight into a client folder, Dropbox sync, or an external SSD.",
       "imagesLabel": "Images",
       "videosLabel": "Videos",
@@ -1025,7 +1025,7 @@
       "videosFolderLabel": "Videos folder"
     },
     "modelDirectories": {
-      "title": "Model Directories",
+      "title": "Model directories",
       "subtitle": "Add the folders ChaosEngineAI should scan for local models, including custom paths and shared model directories.",
       "saveButton": "Save settings",
       "labelPlaceholder": "Label (e.g. Shared models)",
@@ -1041,9 +1041,9 @@
       "pathLabel": "Folder path"
     },
     "providers": {
-      "title": "Remote Providers",
+      "title": "Remote providers",
       "subtitle": "Use a cloud API that speaks the OpenAI format when no local model is loaded. Keys are stored on this computer, in your user profile (secrets.json), not in the data folder.",
-      "addButton": "+ Add Provider",
+      "addButton": "+ Add provider",
       "saveButton": "Save settings",
       "emptyState": "No remote providers configured. Add one to use cloud models as a fallback.",
       "labelField": "Label",
@@ -1068,7 +1068,8 @@
       "title": "Agent access",
       "subtitle": "Let an AI agent (a coding assistant or another MCP client) make images, video, speech and transcripts here.",
       "switch": "Allow agents to use ChaosEngineAI",
-      "hint": "Off by default. Agents run one job at a time, only on this computer, and need the token below. They can only use models you have already downloaded.",
+      "hint": "Agents run one job at a time, only on this computer, and need the token below. They can only use models you have already downloaded.",
+      "hintOff": "Off by default. Once it is on, agents run one job at a time, only on this computer, and need the token shown here. They can only use models you have already downloaded.",
       "claudeCode": "Claude Code",
       "stdio": "Clients that only start local programs (stdio)",
       "otherClients": "Other MCP clients (JSON)",
@@ -1161,7 +1162,7 @@
     }
   },
   "modelLaunchModal": {
-    "defaultTitle": "Select Model",
+    "defaultTitle": "Select model",
     "capabilityBadgesAriaLabel": "Model capabilities",
     "capability": {
       "vision": {

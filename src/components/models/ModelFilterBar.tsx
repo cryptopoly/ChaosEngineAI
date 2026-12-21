@@ -226,7 +226,7 @@ export function ModelFilterBar<E extends ModelEntry = ModelEntry>({
         chips={chips}
         label={t("models.filter.active", { defaultValue: "Filters in use" })}
         removeLabel={(chip) => t("models.filter.remove", { defaultValue: "Remove filter {label}", label: chip.label })}
-        clearLabel={t("models.filter.clear", { defaultValue: "Clear Filters" })}
+        clearLabel={t("models.filter.clear", { defaultValue: "Clear filters" })}
         onClear={onClear}
       />
     </div>

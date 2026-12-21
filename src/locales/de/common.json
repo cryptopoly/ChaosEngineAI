@@ -1069,6 +1069,7 @@
       "subtitle": "Lass einen KI-Agenten (ein Programmierassistent oder ein anderer MCP-Client) hier Bilder, Videos, Sprache und Transkripte erstellen.",
       "switch": "Agenten die Nutzung von ChaosEngineAI erlauben",
       "hint": "Standardmäßig aus. Agenten führen jeweils nur einen Auftrag aus, nur auf diesem Computer, und brauchen das Token unten. Sie können nur Modelle nutzen, die du schon heruntergeladen hast.",
+      "hintOff": null,
       "claudeCode": "Claude Code",
       "stdio": "Clients, die nur lokale Programme starten (stdio)",
       "otherClients": "Andere MCP-Clients (JSON)",

@@ -65,7 +65,7 @@ function renderMeta(result: CudaTorchInstallResult, t: TFunction): React.ReactNo
   if (result.pythonVersion) fragments.push(t("installLog.meta.python", { version: result.pythonVersion, defaultValue: `Python ${result.pythonVersion}` }));
   if (result.indexUrl) fragments.push(t("installLog.meta.cudaIndex", { url: result.indexUrl, defaultValue: `CUDA index: ${result.indexUrl}` }));
   if (result.noWheelForPython) fragments.push(t("installLog.meta.noWheelForPython", { defaultValue: "No CUDA wheel for this Python" }));
-  if (result.requiresRestart) fragments.push(t("installLog.meta.restartBackend", { defaultValue: "Restart Backend to activate" }));
+  if (result.requiresRestart) fragments.push(t("installLog.meta.restartBackend", { defaultValue: "Restart backend to activate" }));
   if (fragments.length === 0) return null;
   return <div className="install-log-meta">{fragments.join(" · ")}</div>;
 }

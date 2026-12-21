@@ -1069,6 +1069,7 @@
       "subtitle": "允許 AI 代理程式（程式設計助理或其他 MCP 用戶端）在此產生影像、影片、語音和轉錄文字。",
       "switch": "允許代理程式使用 ChaosEngineAI",
       "hint": "預設關閉。代理程式一次只執行一個工作，只能在這台電腦上使用，並且需要下方的權杖。它們只能使用你已下載的模型。",
+      "hintOff": null,
       "claudeCode": "Claude Code",
       "stdio": "只能啟動本機程式的用戶端（stdio）",
       "otherClients": "其他 MCP 用戶端（JSON）",

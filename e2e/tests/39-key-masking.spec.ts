@@ -51,7 +51,7 @@ test("Server: key field, Connect samples and Test commands are masked; Copy copi
   await expect(connect).not.toContainText(TOKEN);
 
   await page.getByRole("button", { name: "Test", exact: true }).click();
-  const dialog = page.locator(".modal-content", { hasText: "API Test Commands" });
+  const dialog = page.locator(".modal-content", { hasText: "API test commands" });
   await expect(dialog).toBeVisible();
   await expect(dialog).not.toContainText(TOKEN);
   await expect(dialog).toContainText(MASKED);

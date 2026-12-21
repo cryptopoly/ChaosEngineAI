@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useTranslation } from "react-i18next";
 import type { ModelCapabilities, WarmModel } from "../../types";
 import { resolveCapabilities } from "../../utils";
@@ -38,6 +39,9 @@ export function VariantPickerButton({
   const { t } = useTranslation("common");
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  // Focus moves into the list, Escape closes it, and focus goes back to the button.
+  useDialogFocus(popoverRef, { active: open, onEscape: () => setOpen(false) });
 
   useEffect(() => {
     if (!open) return;
@@ -70,6 +74,7 @@ export function VariantPickerButton({
       </button>
       {open ? (
         <div
+          ref={popoverRef}
           className="variant-picker__popover"
           role="dialog"
           aria-label={t("variantPickerButton.popoverAriaLabel", { defaultValue: "Pick a model to compare" })}

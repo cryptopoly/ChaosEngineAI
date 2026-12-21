@@ -249,7 +249,7 @@ export function TorchUpgradePill({ backendOnline, onRestartBackend, busy }: Torc
           <summary>{t("torchUpgradePill.whatHappens", { defaultValue: "What happens when I upgrade?" })}</summary>
           <p className="muted-text">
             {t("torchUpgradePill.patchBumpExplainer", {
-              defaultValue: "Patch bumps keep the torch C++ ABI stable, so only the torch wheel itself is reinstalled. Your current torch is moved to a sibling rollback directory first; if the new wheel fails CUDA verification, the previous one is restored automatically. Restart Backend activates the new wheel.",
+              defaultValue: "Patch bumps keep the torch C++ ABI stable, so only the torch wheel itself is reinstalled. Your current torch is moved to a sibling rollback directory first; if the new wheel fails CUDA verification, the previous one is restored automatically. Restart backend activates the new wheel.",
             })}
           </p>
         </details>
@@ -299,7 +299,7 @@ function TorchUpgradeJobStatus({ job, onRestartBackend, onClose, restartBusy }: 
           >
             {restartBusy
               ? t("torchUpgradePill.restarting", { defaultValue: "Restarting…" })
-              : t("torchUpgradePill.restartToActivate", { defaultValue: "Restart Backend to activate" })}
+              : t("torchUpgradePill.restartToActivate", { defaultValue: "Restart backend to activate" })}
           </button>
           <button className="link-button" type="button" onClick={onClose}>
             {t("torchUpgradePill.dismiss", { defaultValue: "Dismiss" })}

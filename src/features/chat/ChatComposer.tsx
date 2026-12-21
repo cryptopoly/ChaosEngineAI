@@ -289,7 +289,7 @@ export function ChatComposer({
                   defaultValue: "Type a message... (Enter to send, Shift+Enter for new line, / for commands)",
                 })
               : t("composer.placeholderNoModel", {
-                  defaultValue: "Load a model first: click Select Model below.",
+                  defaultValue: "Load a model first: click Select model below.",
                 })
           }
           ref={textareaRef}

@@ -173,8 +173,8 @@ export function ChallengeSlotPanel({
             onClick={() => onToggleCodeView(slot.id)}
           >
             {isCodeView
-              ? t("htmlChallenge.slotPanel.viewRender", { defaultValue: "View Render" })
-              : t("htmlChallenge.slotPanel.viewHtmlCode", { defaultValue: "View HTML Code" })}
+              ? t("htmlChallenge.slotPanel.viewRender", { defaultValue: "View render" })
+              : t("htmlChallenge.slotPanel.viewHtmlCode", { defaultValue: "View HTML code" })}
           </button>
         ) : null}
       </div>
@@ -195,7 +195,7 @@ export function ChallengeSlotPanel({
       ) : null}
       {canChangeModel ? (
         <button className="secondary-button" type="button" disabled={busy} onClick={() => onChangeModel(slot.id)}>
-          {t("htmlChallenge.slotPanel.changeModel", { defaultValue: "Change Model" })}
+          {t("htmlChallenge.slotPanel.changeModel", { defaultValue: "Change model" })}
         </button>
       ) : null}
       {retryable ? (
@@ -271,7 +271,7 @@ export function ChallengeSlotPanel({
                   type="button"
                   onClick={() => onRevealPath(manifest.folderPath)}
                 >
-                  {t("htmlChallenge.actions.openFolder", { defaultValue: "Open Folder" })}
+                  {t("htmlChallenge.actions.openFolder", { defaultValue: "Open folder" })}
                 </button>
               ) : null}
             </div>

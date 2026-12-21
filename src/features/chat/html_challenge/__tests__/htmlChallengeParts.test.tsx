@@ -47,7 +47,7 @@ describe("ChallengeSetupPanel", () => {
       />,
     );
     expect(html).toContain("Prompt library");
-    expect(html).toContain("Run Challenge");
+    expect(html).toContain("Run challenge");
     expect(html).toContain("Add model");
   });
 });

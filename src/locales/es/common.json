@@ -1069,6 +1069,7 @@
       "subtitle": "Permite que un agente de IA (un asistente de programación u otro cliente MCP) cree aquí imágenes, video, voz y transcripciones.",
       "switch": "Permitir que los agentes usen ChaosEngineAI",
       "hint": "Desactivado por defecto. Los agentes ejecutan un trabajo a la vez, solo en este equipo, y necesitan el token de abajo. Solo pueden usar modelos que ya hayas descargado.",
+      "hintOff": null,
       "claudeCode": "Claude Code",
       "stdio": "Clientes que solo inician programas locales (stdio)",
       "otherClients": "Otros clientes MCP (JSON)",

@@ -457,7 +457,7 @@ export function BenchmarkHistoryTab({
             {benchmarkViewMode !== "table" ? (
               <div className="benchmark-scatter-panel">
                 <div className="benchmark-scatter-header">
-                  <span className="eyebrow">{t("benchmarkHistory.scatter.heading", { defaultValue: "Cache vs Speed" })}</span>
+                  <span className="eyebrow">{t("benchmarkHistory.scatter.heading", { defaultValue: "Cache vs speed" })}</span>
                   <small>{t("benchmarkHistory.scatter.hint", { defaultValue: "Click a dot to select" })}</small>
                 </div>
                 <BenchmarkScatter runs={filteredBenchmarks} selectedId={effectiveSelected?.id ?? null} compareId={effectiveCompare?.id ?? null} onSelect={(id) => onSelectedBenchmarkIdChange(id)} />

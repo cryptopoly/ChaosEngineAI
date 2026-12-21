@@ -137,7 +137,7 @@ export function ModelLaunchModal({
   loadedModel = null,
 }: ModelLaunchModalProps) {
   const { t } = useTranslation("common");
-  const resolvedTitle = title ?? t("modelLaunchModal.defaultTitle", { defaultValue: "Select Model" });
+  const resolvedTitle = title ?? t("modelLaunchModal.defaultTitle", { defaultValue: "Select model" });
   const [showList, setShowList] = useState(true);
 
   useEffect(() => {

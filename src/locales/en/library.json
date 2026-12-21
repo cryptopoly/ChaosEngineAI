@@ -379,7 +379,7 @@
     },
     "filter": {
       "active": "Filters in use",
-      "clear": "Clear Filters",
+      "clear": "Clear filters",
       "filters": "Filters",
       "remove": "Remove filter {label}",
       "search": "Search",

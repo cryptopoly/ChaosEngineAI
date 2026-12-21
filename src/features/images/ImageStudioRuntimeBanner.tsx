@@ -246,7 +246,7 @@ export function ImageStudioRuntimeBanner(props: ImageStudioRuntimeBannerProps) {
                   {t("runtimeBanner.gpuRuntimeInstalledIntro", { defaultValue: "GPU runtime installed to" })}{" "}
                   <code>{gpuBundleJob.targetDir ?? t("runtimeBanner.extrasFallback", { defaultValue: "extras" })}</code>.{" "}
                   {t("runtimeBanner.gpuRuntimeInstalledOutro", {
-                    defaultValue: "The running backend still has its old import cache — click Restart Backend to activate the new runtime, then image generation will use your GPU.",
+                    defaultValue: "The running backend still has its old import cache — click Restart backend to activate the new runtime, then image generation will use your GPU.",
                   })}
                 </p>
                 <div className="button-row">
@@ -258,7 +258,7 @@ export function ImageStudioRuntimeBanner(props: ImageStudioRuntimeBannerProps) {
                   >
                     {busyAction === "Restarting server..."
                       ? t("runtimeBanner.restarting", { defaultValue: "Restarting..." })
-                      : t("runtimeBanner.restartBackendToActivate", { defaultValue: "Restart Backend to activate" })}
+                      : t("runtimeBanner.restartBackendToActivate", { defaultValue: "Restart backend to activate" })}
                   </button>
                 </div>
               </>

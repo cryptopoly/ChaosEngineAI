@@ -41,7 +41,7 @@ import { changeLocale, i18n, type SupportedLocale } from "../../i18n";
 import enDiagnostics from "../../locales/en/diagnostics.json";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { DiagnosticsRecoveryActions } from "./DiagnosticsRecoveryActions";
-import { DiagnosticsSnapshotView, diagnosticsSections } from "./DiagnosticsSnapshotView";
+import { DiagnosticsHealth, DiagnosticsSnapshotView, diagnosticsSections } from "./DiagnosticsSnapshotView";
 
 const SHIPPING: SupportedLocale[] = ["zh-CN", "zh-TW", "ja", "de", "ru", "ko", "fr", "es", "pt-BR"];
 
@@ -148,6 +148,8 @@ function renderAll(): string {
     <DiagnosticsPanel key="offline" backendOnline={false} onRestartServer={noop} busyAction={null} />,
     <DiagnosticsPanel key="online" backendOnline onRestartServer={noop} busyAction={null} />,
     <DiagnosticsSnapshotView key="view" snapshot={SNAPSHOT} lastFetchedAt={null} />,
+    <DiagnosticsHealth key="health" snapshot={SNAPSHOT} />,
+    <DiagnosticsHealth key="problems" snapshot={{ ...SNAPSHOT, runtime: { ...SNAPSHOT.runtime, llamaServerPath: null } }} />,
     <div key="mac">{actions({ system: "Darwin", machine: "arm64" })}</div>,
     <div key="cuda">{actions({ system: "Linux", machine: "x86_64" })}</div>,
   ].map((element) => renderToStaticMarkup(element)).join("\n");

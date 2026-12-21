@@ -134,7 +134,7 @@
       "noLog": "（无日志内容）"
     },
     "mlxVideo": {
-      "hint": "从 Blaizzy/mlx-video 的 git 源重新安装 mlx-video。在 Apple Silicon 上，当 LTX-2 生成因 ``ModuleNotFoundError: No module named 'mlx_video.ltx_2'`` 而失败时（PyPI 上无关的 0.1.0 包遮蔽了真正的包），或之前的安装只完成了一部分时使用。",
+      "hint": "当 LTX-2 视频在 Mac 上无法启动，或 mlx-video 安装中途停止时使用。",
       "install": "安装 / 重新安装 mlx-video",
       "installing": "正在安装 mlx-video...",
       "installed": "mlx-video 已安装。重启后端以启用。",
@@ -161,6 +161,13 @@
       "deleted": "已删除位于 {path} 的运行时缓存。点击“重启后端”以重新解压。",
       "nothing": "{path} 处没有可删除的运行时缓存 — 下次重启时将重新解压。",
       "unknownPath": "（未知路径）"
+    },
+    "details": "详细信息",
+    "health": {
+      "ok": "未发现问题。",
+      "problems": "{count, plural, other {# 项需要检查}}",
+      "noLlamaServer": "未找到 llama-server，因此无法加载 GGUF 聊天模型。",
+      "torchCpu": "检测到 NVIDIA GPU，但 torch 无法使用它。请在下方重新安装 CUDA torch。"
     }
   }
 }

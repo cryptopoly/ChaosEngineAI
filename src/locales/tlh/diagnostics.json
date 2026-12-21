@@ -161,6 +161,13 @@
       "deleted": null,
       "nothing": null,
       "unknownPath": null
+    },
+    "details": null,
+    "health": {
+      "ok": null,
+      "problems": null,
+      "noLlamaServer": null,
+      "torchCpu": null
     }
   }
 }

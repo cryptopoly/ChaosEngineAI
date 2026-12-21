@@ -82,3 +82,39 @@
   padding-top: 12px;
   border-top: 1px solid var(--border);
 }
+
+/* SHELL-2: Diagnostics opens on a health line and the recovery actions; the tables fold under Details. */
+.settings-layout .diagnostics-health {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border);
+}
+
+.settings-layout .diagnostics-health--ok {
+  color: var(--success);
+  border-color: rgba(var(--success-rgb, 80, 200, 120), 0.4);
+}
+
+.settings-layout .diagnostics-health--problems {
+  color: var(--text);
+  border-color: rgba(230, 184, 110, 0.5);
+  background: rgba(230, 184, 110, 0.08);
+}
+
+.settings-layout .diagnostics-health ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.settings-layout .diagnostics-actions--first {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.settings-layout .diagnostics-section-heading {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}

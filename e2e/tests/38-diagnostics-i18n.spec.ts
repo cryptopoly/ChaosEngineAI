@@ -90,10 +90,10 @@ for (const locale of ["de", "ja"]) {
     await expect(panel.locator(".panel-actions button")).toHaveText([say("panel.refresh"), say("panel.copy")]);
 
     // Section titles and row labels, read with the section they sit in.
-    const seen = await panel.locator("details.diagnostics-section").evaluateAll((sections) =>
+    const seen = await panel.locator("section.diagnostics-section").evaluateAll((sections) =>
       sections.map((section) => ({
         id: section.getAttribute("data-section") ?? "",
-        title: section.querySelector("summary")?.textContent?.trim() ?? "",
+        title: section.querySelector(".diagnostics-section-heading")?.textContent?.trim() ?? "",
         labels: [...section.querySelectorAll("td.diagnostics-key")].map((cell) => cell.textContent?.trim() ?? ""),
         values: [...section.querySelectorAll("td.diagnostics-value")].map((cell) => cell.textContent?.trim() ?? ""),
       })),
@@ -114,7 +114,7 @@ for (const locale of ["de", "ja"]) {
     expect([say("panel.values.yes"), say("panel.values.no")]).toContain(extras.values[1]);
 
     // The log tail line and the recovery actions.
-    await expect(panel.locator(".install-log-summary")).toContainText(say("panel.logTail").split("(")[0].split("（")[0].trim());
+    await expect(panel.locator("#disclosure-diagnostics-log .disclosure__title")).toContainText(say("panel.logTail").split("(")[0].split("（")[0].trim());
     const actionTexts = await panel.locator(".diagnostics-actions").evaluateAll((blocks) =>
       blocks.flatMap((block) => [...block.querySelectorAll("p, button")].map((el) => el.textContent?.trim() ?? "")),
     );

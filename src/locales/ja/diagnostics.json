@@ -134,7 +134,7 @@
       "noLog": "（ログ内容なし）"
     },
     "mlxVideo": {
-      "hint": "Blaizzy/mlx-video の git ソースから mlx-video を再インストールします。Apple Silicon で LTX-2 の生成が ``ModuleNotFoundError: No module named 'mlx_video.ltx_2'`` で失敗する場合（無関係な PyPI の 0.1.0 パッケージが本来のパッケージを隠しています）、または以前のインストールが途中で終わっている場合に使用してください。",
+      "hint": "Mac で LTX-2 の動画が開始しないとき、または mlx-video のインストールが途中で止まったときに使います。",
       "install": "mlx-video をインストール / 再インストール",
       "installing": "mlx-video をインストール中...",
       "installed": "mlx-video をインストールしました。有効にするにはバックエンドを再起動してください。",
@@ -161,6 +161,13 @@
       "deleted": "{path} のランタイムキャッシュを削除しました。「バックエンドを再起動」をクリックすると再展開します。",
       "nothing": "{path} に削除できるランタイムキャッシュはありません — 次回の再起動時に新しく展開されます。",
       "unknownPath": "（不明なパス）"
+    },
+    "details": "詳細",
+    "health": {
+      "ok": "問題は見つかりませんでした。",
+      "problems": "{count, plural, other {確認が必要な項目: #件}}",
+      "noLlamaServer": "llama-server が見つからないため、GGUF のチャットモデルを読み込めません。",
+      "torchCpu": "NVIDIA GPU が見つかりましたが、torch から使えません。下の CUDA torch を再インストールしてください。"
     }
   }
 }

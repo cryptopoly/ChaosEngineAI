@@ -1,9 +1,11 @@
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { DiagnosticsSnapshot } from "../../api";
+import { Disclosure } from "../../components/Disclosure";
 
-// The read-only part of Settings > Diagnostics: the header, the key/value
-// sections and the backend log tail. Every label goes through t() (keys
+// The read-only part of Settings > Diagnostics: the one-line health summary,
+// and, folded under Details, the header, the key/value sections and the
+// backend log tail (SHELL-2). Every label goes through t() (keys
 // under diagnostics.json "panel"); names of files, packages and
 // environment variables stay verbatim. The copied markdown is built
 // separately in DiagnosticsPanel and stays in English for support.
@@ -152,6 +154,52 @@ export function diagnosticsSections(snapshot: DiagnosticsSnapshot, t: TFunction)
   return sections;
 }
 
+/**
+ * Problems the snapshot shows plainly, worded for the person fixing them. Only checks with no false alarms:
+ * no llama-server (GGUF chat models cannot load), and on Windows / Linux an NVIDIA GPU that torch cannot use.
+ */
+export function diagnosticsProblems(snapshot: DiagnosticsSnapshot, t: TFunction): string[] {
+  const problems: string[] = [];
+  if (!snapshot.runtime.llamaServerPath) {
+    problems.push(t("panel.health.noLlamaServer", { defaultValue: "llama-server was not found, so GGUF chat models cannot load." }));
+  }
+  const system = String(snapshot.os.system ?? "").toLowerCase();
+  const gpuName = String(snapshot.hardware.gpu.gpuName ?? "");
+  const torch = snapshot.gpu.torchSubprocess;
+  if ((system === "windows" || system === "linux") && /nvidia|geforce|rtx|quadro|tesla/i.test(gpuName) && torch) {
+    if (torch.importError || torch.cudaAvailable === false) {
+      problems.push(t("panel.health.torchCpu", { defaultValue: "An NVIDIA GPU was found but torch cannot use it. Reinstall CUDA torch below." }));
+    }
+  }
+  return problems;
+}
+
+/** "No problems found", or the problems as a short list. */
+export function DiagnosticsHealth({ snapshot }: { snapshot: DiagnosticsSnapshot }) {
+  const { t } = useTranslation("diagnostics");
+  const problems = diagnosticsProblems(snapshot, t);
+  if (problems.length === 0) {
+    return (
+      <p className="diagnostics-health diagnostics-health--ok" data-testid="diagnostics-health">
+        {t("panel.health.ok", { defaultValue: "No problems found." })}
+      </p>
+    );
+  }
+  return (
+    <div className="diagnostics-health diagnostics-health--problems" data-testid="diagnostics-health">
+      <strong>
+        {t("panel.health.problems", {
+          defaultValue: "{count, plural, one {# thing to check} other {# things to check}}",
+          count: problems.length,
+        })}
+      </strong>
+      <ul>
+        {problems.map((problem) => <li key={problem}>{problem}</li>)}
+      </ul>
+    </div>
+  );
+}
+
 export function DiagnosticsSnapshotView({
   snapshot,
   lastFetchedAt,
@@ -162,7 +210,7 @@ export function DiagnosticsSnapshotView({
   const { t, i18n } = useTranslation("diagnostics");
   const timestamp = lastFetchedAt ? new Date(lastFetchedAt).toLocaleString(i18n.language) : DASH;
   return (
-    <>
+    <Disclosure id="diagnostics-details" title={t("panel.details", { defaultValue: "Details" })}>
       <div className="diagnostics-header">
         <div>
           <strong>ChaosEngineAI v{snapshot.app.appVersion}</strong>
@@ -172,8 +220,8 @@ export function DiagnosticsSnapshotView({
         </div>
       </div>
       {diagnosticsSections(snapshot, t).map((section) => (
-        <details className="diagnostics-section" open key={section.id} data-section={section.id}>
-          <summary className="diagnostics-section-title">{section.title}</summary>
+        <section className="diagnostics-section" key={section.id} data-section={section.id}>
+          <h4 className="diagnostics-section-heading">{section.title}</h4>
           <table className="diagnostics-table">
             <tbody>
               {section.rows.map(([key, value], idx) => (
@@ -184,23 +232,21 @@ export function DiagnosticsSnapshotView({
               ))}
             </tbody>
           </table>
-        </details>
+        </section>
       ))}
 
-      <details className="install-log-panel" style={{ marginTop: 16 }}>
-        <summary className="install-log-summary">
-          {t("panel.logTail", {
-            defaultValue: "Backend log tail ({count, plural, one {# line} other {# lines}})",
-            count: snapshot.logs.tailLines.length,
-          })}
-          {snapshot.logs.path ? <> · <code style={{ fontSize: "0.7rem" }}>{snapshot.logs.path}</code></> : null}
-        </summary>
-        <div className="install-log-body">
-          <pre className="install-log-output" style={{ maxHeight: 420 }}>
-            {snapshot.logs.tailLines.join("\n") || t("panel.values.noLog", { defaultValue: "(no log content)" })}
-          </pre>
-        </div>
-      </details>
-    </>
+      <Disclosure
+        id="diagnostics-log"
+        title={t("panel.logTail", {
+          defaultValue: "Backend log tail ({count, plural, one {# line} other {# lines}})",
+          count: snapshot.logs.tailLines.length,
+        })}
+        summary={snapshot.logs.path ?? undefined}
+      >
+        <pre className="install-log-output" style={{ maxHeight: 420 }}>
+          {snapshot.logs.tailLines.join("\n") || t("panel.values.noLog", { defaultValue: "(no log content)" })}
+        </pre>
+      </Disclosure>
+    </Disclosure>
   );
 }

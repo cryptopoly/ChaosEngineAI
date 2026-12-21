@@ -20,12 +20,14 @@ export interface StartFilmCardProps {
   chatModelInstalled?: boolean;
   /** The box's first text (tests). */
   initialBrief?: string;
+  /** A quiet footnote at the card's foot (the beta note, STUDIO-17). */
+  note?: string | null;
   onStart: (brief: string) => void;
   /** The New project dialog, on Blank or on one of its templates. */
   onByHand: (template?: "musicVideo" | "editor") => void;
 }
 
-export function StartFilmCard({ offline = false, working = false, error = null, chatModelInstalled = true, initialBrief = "", onStart, onByHand }: StartFilmCardProps) {
+export function StartFilmCard({ offline = false, working = false, error = null, chatModelInstalled = true, initialBrief = "", note = null, onStart, onByHand }: StartFilmCardProps) {
   const { t } = useTranslation("studio");
   const [brief, setBrief] = useState(initialBrief);
   const ready = canStart(brief) && !offline && !working;
@@ -127,6 +129,7 @@ export function StartFilmCard({ offline = false, working = false, error = null, 
           {t("storyProjects.editOwn", { defaultValue: "Edit my own files" })}
         </button>
       </div>
+      {note ? <p className="muted-text start-film__note">{note}</p> : null}
     </section>
   );
 }

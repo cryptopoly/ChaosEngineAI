@@ -135,10 +135,10 @@
   }
 }
 
-/* A phone (B1402): the navigation row wrapped onto three lines and pushed the work about 300 px down. In a header
-   this narrow the row is one line that scrolls sideways (the open item is scrolled into view, `StageRail.tsx`).
-   Wider headers keep the wrapping row. */
-@container project-header (max-width: 560px) {
+/* A phone (B1402) and a narrow window (STUDIO-15, 800 px left "Editor" alone on a second line): the navigation row
+   wrapped and pushed the work down. In a header this narrow the row is one line that scrolls sideways (the open item
+   is scrolled into view, `StageRail.tsx`). Wider headers keep the wrapping row, which fits on one line there. */
+@container project-header (max-width: 900px) {
   .project-shell .stage-rail__row {
     align-items: stretch;
   }

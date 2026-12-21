@@ -233,12 +233,10 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
 
   return (
     <div className="content-grid storyboard-page">
-      <p className="muted-text span-2 studio-beta-note">
-        {t("startFilm.betaNote", {
+      <StartFilmCard
+        note={t("startFilm.betaNote", {
           defaultValue: "Beta: Do the rest for me is new. It can get stuck; your film is always saved and every step works by hand.",
         })}
-      </p>
-      <StartFilmCard
         offline={!backendOnline}
         working={starting}
         error={startError}
@@ -247,6 +245,7 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
         onByHand={openCreate}
       />
       <Panel
+        title={cards.length > 0 ? t("storyProjects.yours", { defaultValue: "Your projects" }) : undefined}
         subtitle={
           cards.length > 0
             ? t("storyProjects.subtitle", { defaultValue: "{count, plural, one {# project} other {# projects}}", count: cards.length })

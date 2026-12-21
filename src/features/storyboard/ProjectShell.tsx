@@ -272,7 +272,8 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
     </div>
   ) : null;
   // The step line: the stage's own sentence, its place (Step n of 8) and Back and Next.
-  const stepLine = shown && project && guide ? (
+  // Not on the Board or the Editor (STUDIO-18): the rail already marks the current step, and the line pushed the view down.
+  const stepLine = shown && project && guide && !onView ? (
     <StagePanel shown={shown} guide={guide} project={project} timeline={timeline} story={story} onTab={onTab} currentTab={tab}
       position={shownItem && !onView ? { number: stageItems.indexOf(shownItem) + 1, count: stageItems.length } : null}
       prev={around.prev && !onView ? { label: stepLabel(around.prev), onClick: () => around.prev && goTo(around.prev) } : null}

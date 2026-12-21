@@ -22,6 +22,7 @@ import {
   isQueued,
   itemFilePath,
   libraryCounts,
+  lyricsModelAdvice,
   megabytes,
   pickDefaultVariant,
   pollDelay,
@@ -400,6 +401,28 @@ describe("model choice and speed", () => {
     expect(pickDefaultVariant([family([turbo, variant({ id: "xl", availableLocally: false })], "xl")])?.id).toBe("turbo");
     expect(pickDefaultVariant([family([variant({ id: "a", availableLocally: false }), variant({ id: "b", availableLocally: false })])])?.id).toBe("a");
     expect(pickDefaultVariant([])).toBeNull();
+  });
+
+  it("starts a song on ACE Music when it is ready, an instrumental on the usual pick (D0284)", () => {
+    const turbo = variant({ id: "turbo", availableLocally: true, ready: true });
+    const ace = variant({ id: "ace", familyId: "ace-music-v1", pack: "acemusic", engine: "acemusic", availableLocally: true, ready: true });
+    const families = [family([turbo]), { ...family([ace]), id: "ace-music-v1", defaultVariantId: "ace" }];
+    expect(pickDefaultVariant(families, "song")?.id).toBe("ace");
+    expect(pickDefaultVariant(families, "instrumental")?.id).toBe("turbo");
+    const notReady = [family([turbo]), { ...family([{ ...ace, ready: false }]), id: "ace-music-v1", defaultVariantId: "ace" }];
+    expect(pickDefaultVariant(notReady, "song")?.id).toBe("turbo");
+  });
+
+  it("advises ACE Music for lyrics on ACE-Step 1.5 turbo only", () => {
+    const turbo = variant();
+    const ace = variant({ pack: "acemusic", engine: "acemusic", engineModel: "ace-music-v1-flash", ready: true });
+    const song = { mode: "song" as const, lyrics: "[verse] hello" };
+    expect(lyricsModelAdvice(song, turbo, [turbo, ace])).toBe("ready");
+    expect(lyricsModelAdvice(song, turbo, [turbo, { ...ace, ready: false }])).toBe("install");
+    expect(lyricsModelAdvice({ ...song, lyrics: "  " }, turbo, [turbo])).toBeNull();
+    expect(lyricsModelAdvice({ ...song, mode: "instrumental" }, turbo, [turbo])).toBeNull();
+    expect(lyricsModelAdvice(song, ace, [ace])).toBeNull();
+    expect(lyricsModelAdvice(song, variant({ engineModel: "acestep-v15-xl-turbo" }), [turbo])).toBeNull();
   });
 
   it("does not count a model whose required weights are missing", () => {

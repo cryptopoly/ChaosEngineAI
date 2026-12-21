@@ -308,3 +308,38 @@ class StripLooksTests(unittest.TestCase):
         _paths, prompt, _mode, _note = cast.apply_to_still(project, project.shots[0], [], 0, project.shots[0].stillPrompt)
         self.assertEqual(prompt.lower().count("yellow raincoat"), 1)
         self.assertTrue(prompt.startswith("Mia runs. Characters: Mia, A woman in her thirties."))
+
+
+class CastOutNamedInTextTests(CastCase):
+    """D0285 (B1558): a shot that casts a character out gives them no look words even when its text names them, and
+    the writer is told to drop the name."""
+
+    def cast_out_shot(self):
+        p = self.cast_project(shots=2)
+        mia, _, _ = self.ids(p)
+        p = self.op(p, "edit_shot", shotId=p.shots[1].id, castOut=[mia], stillPrompt="Mia's braid on an empty pier")
+        return p, mia
+
+    def test_no_look_words_for_a_cast_out_character_named_in_the_text(self):
+        p, _ = self.cast_out_shot()
+        _paths, prompt, mode, _note = cast.apply_to_still(p, p.shots[1], [], 0, p.shots[1].stillPrompt)
+        self.assertNotIn("yellow raincoat", prompt)
+        self.assertEqual(mode, "none")
+
+    def test_the_writer_sees_who_is_left_out_and_is_told_to_drop_the_name(self):
+        p, _ = self.cast_out_shot()
+        text = planner.shots_text(p)
+        self.assertIn("left out (do not name): Mia", text.split("Shot 2:")[1])
+        self.assertNotIn("left out", text.split("Shot 2:")[0])
+        self.assertIn("do not name them", planner.SYSTEM)
+
+    def test_rework_of_a_cast_out_shot_asks_to_keep_the_name_out(self):
+        p, _ = self.cast_out_shot()
+        runtime = FakeRuntime([{"title": "Pier", "stillPrompt": "an empty pier at dusk", "motionPrompt": "waves",
+                                "seconds": 3, "characters": [], "why": "kept it empty"}])
+        planner.rework(fake_state(runtime), p, self.folder(p), p.shots[1], "moodier", [])
+        self.assertIn("Shot 2 leaves out Mia: do not name them", runtime.calls[0]["prompt"])
+        runtime = FakeRuntime([{"title": "Pier", "stillPrompt": "a pier", "motionPrompt": "waves", "seconds": 3,
+                                "characters": ["Mia"], "why": "x"}])
+        planner.rework(fake_state(runtime), p, self.folder(p), p.shots[0], "moodier", [])
+        self.assertNotIn("leaves out", runtime.calls[0]["prompt"])

@@ -1671,6 +1671,8 @@
       "summarySteps": "шагов: {n}",
       "random": "Случайный"
     },
+    "lyricsModelAdvice": null,
+    "lyricsModelAdviceReady": null,
     "artistWarning": "Если назвать исполнителя, может получиться копия его стиля. Лучше опишите звучание.",
     "cancel": "Отмена",
     "cancelling": "Отмена…",

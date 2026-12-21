@@ -1678,6 +1678,8 @@ class LlamaStartupReviewTests(unittest.TestCase):
             mock.patch("backend_service.inference.subprocess.Popen", return_value=process) as popen,
             # The card reading around the start would count as another process start on a CUDA host.
             mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=None),
+            # So would the free-memory reading for the prompt cache cap (--cache-ram, D0274) on a Mac.
+            mock.patch("backend_service.helpers.memory_gate._macos_reclaimable_gb", return_value=None),
         ):
             kwargs = dict(
                 model_ref="m", model_name="M", canonical_repo=None, source="library", backend="llama.cpp",

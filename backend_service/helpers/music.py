@@ -31,6 +31,11 @@ def is_acemusic(variant: dict[str, Any]) -> bool:
     return variant.get("engine") == "acemusic"
 
 
+# The default for a song with lyrics when its pack and weights are in place (D0284): ACE-Step 1.5 turbo sang none of
+# the lyrics in 6 of 6 tries (B0335), with or without its planner LM. Instrumentals keep the ACE-Step default.
+LYRIC_SONG_VARIANT_ID = "ACE-Music/ACE-Music-V1-Flash"
+
+
 def default_music_variant() -> dict[str, Any]:
     family = MUSIC_MODEL_FAMILIES[0]
     return next(v for v in family["variants"] if v["id"] == family["defaultVariantId"])

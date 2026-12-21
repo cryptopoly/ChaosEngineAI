@@ -38,7 +38,10 @@ class _RouteBox(unittest.TestCase):
         self.box.patch(music_env, "lane_unavailable_reason", lambda: None)
         self.box.patch(music_runtime, "embed_tag_enabled", lambda: True)
         self.box.patch(music_runtime, "_prepare", lambda variant: None)
-        self.box.patch(music_runtime, "readiness_error", lambda variant: None)
+        # The fake engine is the music pack's; ACE Music's own pack is not installed here, so a song with lyrics and
+        # no model named keeps ACE-Step 1.5 (D0284).
+        self.box.patch(music_runtime, "readiness_error",
+                       lambda variant: "not installed" if variant.get("engine") == "acemusic" else None)
         # A runner or a busy machine has less free memory than a real generation needs; the gate has its own tests.
         from backend_service.helpers import memory_gate
 

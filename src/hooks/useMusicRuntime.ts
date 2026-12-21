@@ -26,6 +26,7 @@ import {
 import type { DownloadStatus } from "../api";
 import type { MusicInstallJob, MusicModelFamily, MusicRuntimeStatus } from "../types";
 import { DOWNLOAD_POLL_MS, MAX_POLL_FAILURES, flattenVariants, pickDefaultVariant, pollDelay } from "../features/music/musicLogic";
+import type { MusicMode } from "../features/music/musicLogic";
 
 const INSTALL_POLL_MS = 1500;
 
@@ -33,7 +34,11 @@ function message(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-export function useMusicRuntime(backendOnline: boolean, setErrorProp: (message: string | null) => void) {
+export function useMusicRuntime(
+  backendOnline: boolean,
+  setErrorProp: (message: string | null) => void,
+  mode: MusicMode = "song",
+) {
   const errorRef = useRef(setErrorProp);
   errorRef.current = setErrorProp;
   const setError = useCallback((text: string | null) => errorRef.current(text), []);
@@ -163,7 +168,8 @@ export function useMusicRuntime(backendOnline: boolean, setErrorProp: (message: 
     [soundVariants, installedSoundVariants, selectedSoundModelId],
   );
   const variants = useMemo(() => flattenVariants(musicFamilies), [musicFamilies]);
-  const defaultVariant = useMemo(() => pickDefaultVariant(musicFamilies), [musicFamilies]);
+  // The Studio's mode picks the default until a model is chosen: a song starts on ACE Music when it is ready.
+  const defaultVariant = useMemo(() => pickDefaultVariant(musicFamilies, mode), [musicFamilies, mode]);
   const selectedVariant = useMemo(
     () => variants.find((variant) => variant.id === selectedModelId) ?? defaultVariant,
     [variants, selectedModelId, defaultVariant],

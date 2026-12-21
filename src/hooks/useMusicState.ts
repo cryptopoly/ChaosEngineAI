@@ -3,10 +3,11 @@
  * runtime and install (`useMusicRuntime`), the Library (`useMusicLibrary`) and the Studio form and run
  * (`useMusicStudio`), plus the two moves between screens ("Open in Studio", "Make another like this").
  */
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { TabRequest } from "../constants";
 import type { MusicLibraryItem, SidebarGroupId } from "../types";
 import { formFromItem } from "../features/music/musicLogic";
+import type { MusicMode } from "../features/music/musicLogic";
 import { soundFormFromItem } from "../features/music/soundsLogic";
 import { useMusicLibrary } from "./useMusicLibrary";
 import { useMusicRuntime } from "./useMusicRuntime";
@@ -21,7 +22,9 @@ export function useMusicState(
   setError: (message: string | null) => void,
   setActiveTab: (request: TabRequest) => void,
 ) {
-  const runtimeState = useMusicRuntime(backendOnline, setError);
+  // The song / instrumental switch, mirrored from the Studio form so the default model follows it (D0284).
+  const [musicMode, setMusicMode] = useState<MusicMode>("song");
+  const runtimeState = useMusicRuntime(backendOnline, setError, musicMode);
   const library = useMusicLibrary(backendOnline, setError);
   const { selectedVariant, refreshRuntime, setSelectedModelId, setSelectedSoundModelId } = runtimeState;
   const studio = useMusicStudio({
@@ -32,6 +35,8 @@ export function useMusicState(
     refreshLibrary: library.refreshLibrary,
   });
   const { replaceForm } = studio;
+  const formMode = studio.form.mode;
+  useEffect(() => setMusicMode(formMode), [formMode]);
   const [studioMode, setStudioMode] = useState<StudioMode>("music");
   const sounds = useSoundsStudio({
     backendOnline,

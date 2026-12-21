@@ -1671,6 +1671,8 @@
       "summarySteps": "{n} steps",
       "random": "Random"
     },
+    "lyricsModelAdvice": "{name} often leaves the lyrics unsung. ACE Music V1 Flash sings them: install it, and its pack, from Music Models.",
+    "lyricsModelAdviceReady": "{name} often leaves the lyrics unsung. ACE Music V1 Flash sings them.",
     "artistWarning": "Naming an artist can produce a copy of their style. Describe the sound instead.",
     "cancel": "Cancel",
     "cancelling": "Cancelling…",

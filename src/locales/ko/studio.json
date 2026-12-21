@@ -1671,6 +1671,8 @@
       "summarySteps": "{n}단계",
       "random": "랜덤"
     },
+    "lyricsModelAdvice": null,
+    "lyricsModelAdviceReady": null,
     "artistWarning": "아티스트 이름을 넣으면 그 스타일을 베낀 결과가 나올 수 있습니다. 대신 소리를 묘사하세요.",
     "cancel": "취소",
     "cancelling": "취소 중…",

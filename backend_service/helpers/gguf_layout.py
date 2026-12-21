@@ -197,6 +197,28 @@ def spec_draft_bytes(gguf: str | Path, repo: str | None = None) -> int:
     return layout.mtp_bytes + _DRAFT_EXTRA_BYTES if layout is not None and layout.mtp_bytes else 0
 
 
+def gguf_param_count(path: str | Path) -> int | None:
+    """Parameters in a ``.gguf`` (all shards), the product of each tensor's dimensions from the header; None when
+    the file cannot be read. Never raises."""
+    target = Path(path).expanduser().absolute()
+    try:
+        if target.suffix.lower() != ".gguf" or not target.is_file():
+            return None
+        total = 0
+        for shard in _shards(target):
+            table = _tensor_table(shard)
+            if table is None:
+                return None
+            for dims in table[1].values():
+                count = 1
+                for dim in dims:
+                    count *= int(dim)
+                total += count
+        return total or None
+    except (OSError, ValueError):
+        return None
+
+
 def gguf_layout(path: str | Path, *, vision: bool = False) -> GgufLayout | None:
     """The GPU / system-memory split of a ``.gguf`` file, or None when it cannot be read. Never raises.
 

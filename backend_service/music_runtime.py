@@ -102,10 +102,16 @@ def embed_tag_enabled() -> bool:
 # Catalog rows and estimates
 # ---------------------------------------------------------------------------
 
-def resolve_variant(model_id: str | None) -> dict[str, Any]:
-    from backend_service.helpers.music import default_music_variant, find_music_variant
+def resolve_variant(model_id: str | None, *, sung_lyrics: bool = False) -> dict[str, Any]:
+    """The row for ``model_id``; with none, the default: ACE Music V1 Flash for a song with lyrics
+    (``sung_lyrics``) when it can run now, else ACE-Step 1.5 turbo (D0284)."""
+    from backend_service.helpers.music import LYRIC_SONG_VARIANT_ID, default_music_variant, find_music_variant
 
     if not model_id:
+        if sung_lyrics:
+            lyric = find_music_variant(LYRIC_SONG_VARIANT_ID)
+            if lyric is not None and readiness_error(lyric) is None:
+                return lyric
         return default_music_variant()
     variant = find_music_variant(model_id)
     if variant is None:

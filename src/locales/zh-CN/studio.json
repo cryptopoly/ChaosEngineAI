@@ -1671,6 +1671,8 @@
       "summarySteps": "{n} 步",
       "random": "随机"
     },
+    "lyricsModelAdvice": null,
+    "lyricsModelAdviceReady": null,
     "artistWarning": "写出艺术家的名字可能会生成其风格的仿作。请改为描述声音本身。",
     "cancel": "取消",
     "cancelling": "正在取消…",

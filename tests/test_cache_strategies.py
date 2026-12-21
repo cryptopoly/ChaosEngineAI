@@ -969,3 +969,73 @@ class StartupImportPurityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TurboQuantSmallModelTests(unittest.TestCase):
+    """D0286: TurboQuant keeps the K cache at q8_0 on a model under about 2B parameters (B1349)."""
+
+    def setUp(self):
+        self.turbo = TurboQuantStrategy()
+
+    def test_a_small_model_by_parameter_count_keeps_k_at_q8(self):
+        self.assertEqual(
+            self.turbo.llama_cpp_cache_flags_for_model(3, param_count=600_000_000),
+            ["--cache-type-k", "q8_0", "--cache-type-v", "turbo3"],
+        )
+
+    def test_a_larger_model_compresses_both(self):
+        self.assertEqual(
+            self.turbo.llama_cpp_cache_flags_for_model(4, param_count=8_000_000_000, file_bytes=100),
+            ["--cache-type-k", "turbo4", "--cache-type-v", "turbo4"],
+        )
+
+    def test_file_size_stands_in_without_a_parameter_count(self):
+        self.assertEqual(
+            self.turbo.llama_cpp_cache_flags_for_model(3, file_bytes=400_000_000)[:2], ["--cache-type-k", "q8_0"],
+        )
+        self.assertEqual(
+            self.turbo.llama_cpp_cache_flags_for_model(3, file_bytes=5_000_000_000)[:2], ["--cache-type-k", "turbo3"],
+        )
+        # Nothing known: both compressed, as before.
+        self.assertEqual(self.turbo.llama_cpp_cache_flags_for_model(3)[:2], ["--cache-type-k", "turbo3"])
+
+    def test_other_strategies_ignore_the_size(self):
+        native = NativeStrategy()
+        self.assertEqual(
+            native.llama_cpp_cache_flags_for_model(8, param_count=600_000_000), native.llama_cpp_cache_flags(8),
+        )
+
+    def test_param_count_read_from_the_gguf_header(self):
+        from backend_service.helpers.gguf_layout import gguf_param_count
+        from tests.test_chat_memory_cuda import write_gguf
+
+        with tempfile.TemporaryDirectory() as tmp:
+            gguf = Path(tmp) / "m.gguf"
+            write_gguf(gguf, [("token_embd.weight", [8, 1000], 4096), ("blk.0.attn_k.weight", [8, 8], 128)])
+            self.assertEqual(gguf_param_count(gguf), 8 * 1000 + 8 * 8)
+            self.assertIsNone(gguf_param_count(Path(tmp) / "missing.gguf"))
+
+    def test_the_engine_passes_q8_keys_and_says_so_for_a_small_gguf(self):
+        from backend_service.inference import llama_cpp_engine as engine_mod
+        from backend_service.inference.base import BackendCapabilities
+        from tests.test_chat_memory_cuda import write_gguf
+
+        with tempfile.TemporaryDirectory() as tmp:
+            gguf = str(Path(tmp) / "tiny.gguf")
+            write_gguf(Path(gguf), [("token_embd.weight", [8, 1000], 4096)])
+            caps = mock.MagicMock(spec=BackendCapabilities)
+            caps.llamaServerPath = "llama-server"
+            caps.llamaServerTurboPath = "llama-server-turbo"
+            engine = engine_mod.LlamaCppEngine(caps)
+            with mock.patch.object(engine_mod, "_llama_server_help_text", return_value=""), \
+                    mock.patch.object(engine_mod, "_llama_server_cache_types",
+                                      return_value=frozenset({"f16", "q8_0", "turbo3"})), \
+                    mock.patch.object(engine_mod, "nvidia_shared_memory", return_value=False):
+                command, note, fell_back, _mmproj = engine._build_command(
+                    path=gguf, runtime_target=None, cache_strategy="turboquant", cache_bits=3, context_tokens=8192,
+                    fit_enabled=True, is_fallback=False,
+                )
+        self.assertFalse(fell_back)
+        self.assertEqual(command[command.index("--cache-type-k") + 1], "q8_0")
+        self.assertEqual(command[command.index("--cache-type-v") + 1], "turbo3")
+        self.assertIn("under about 2B parameters", note)

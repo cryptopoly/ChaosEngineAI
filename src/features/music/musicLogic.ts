@@ -406,10 +406,17 @@ export function isInstalled(variant: MusicModelVariant): boolean {
   return Boolean(variant.availableLocally) && (variant.missingRequires ?? []).length === 0;
 }
 
-/** The variant to start on: the best-fit installed one, else any installed, else the family default. */
-export function pickDefaultVariant(families: MusicModelFamily[]): MusicModelVariant | null {
+/**
+ * The variant to start on: for a song, ACE Music when its pack and weights are ready (D0284: ACE-Step 1.5 turbo left
+ * the lyrics unsung); otherwise the best-fit installed one, else any installed, else the family default.
+ */
+export function pickDefaultVariant(families: MusicModelFamily[], mode: MusicMode = "song"): MusicModelVariant | null {
   const variants = flattenVariants(families);
   if (variants.length === 0) return null;
+  if (mode === "song") {
+    const lyric = variants.find((variant) => variant.pack === "acemusic" && variant.ready);
+    if (lyric) return lyric;
+  }
   const installed = variants.filter(isInstalled);
   const best = new Set(families.map((family) => family.bestFitVariantId).filter(Boolean));
   const rank = (variant: MusicModelVariant) => (variant.fit?.status === "fits" ? 0 : variant.fit?.status === "tight" ? 1 : 2);
@@ -419,6 +426,20 @@ export function pickDefaultVariant(families: MusicModelFamily[]): MusicModelVari
   );
   const defaults = new Set(families.map((family) => family.defaultVariantId));
   return installed.length > 0 ? sorted[0] : variants.find((variant) => defaults.has(variant.id)) ?? sorted[0];
+}
+
+/**
+ * The advice under a song with lyrics on ACE-Step 1.5 turbo (D0284): ACE-Step 1.5 turbo sang none of the lyrics in 6 of
+ * 6 tries, ACE Music V1 Flash sings them. "ready" when ACE Music can run now (the person picked ACE-Step anyway),
+ * "install" when it cannot yet, null when the advice does not apply.
+ */
+export function lyricsModelAdvice(
+  form: Pick<MusicForm, "mode" | "lyrics">,
+  selected: Pick<MusicModelVariant, "engineModel"> | null | undefined,
+  variants: Pick<MusicModelVariant, "pack" | "ready">[],
+): "ready" | "install" | null {
+  if (form.mode !== "song" || !form.lyrics.trim() || selected?.engineModel !== "acestep-v15-turbo") return null;
+  return variants.some((variant) => variant.pack === "acemusic" && variant.ready) ? "ready" : "install";
 }
 
 /** "about N s of audio per second" from the catalog row; null when not measured. */

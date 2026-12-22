@@ -580,7 +580,7 @@ def variant_fit(
         if status == "wont-fit" and usable < most and need <= most + _SHARE_EPSILON:
             status = "tight"
         usable, slow = most, status == "tight"
-        if slow:
+        if status != "wont-fit":
             reason += ". Works without a graphics card, but slowly"
     offload: dict[str, Any] | None = None
     if kind == "chat" and status == "wont-fit" and hardware.kind == "cuda" and not hardware.unified:
@@ -606,6 +606,8 @@ def variant_fit(
         result["overTotal"] = True  # more than all the memory there is: the check before a run never lets it start
     if slow:
         result["slow"] = True  # it runs on the processor, in most of the memory: the advice says so
+    if kind != "chat" and _without_card(hardware):
+        result["onProcessor"] = True  # no time is known for such a computer: the Studios say that it will be slow
     return result
 
 

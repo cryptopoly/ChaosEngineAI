@@ -1571,7 +1571,8 @@
     },
     "unknownChip": "Estimate: unknown until the first run",
     "scaled": "Estimated from the measured run",
-    "scaledTitle": "Scaled from a timed run at the model's default settings; not timed at these settings."
+    "scaledTitle": "Scaled from a timed run at the model's default settings; not timed at these settings.",
+    "onProcessor": "Slow without a graphics card; the time is not known"
   },
   "disclosure": {
     "options": "Options",

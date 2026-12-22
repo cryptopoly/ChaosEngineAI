@@ -28,6 +28,7 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
       */}
       <RunEstimateStrip
         hideUnknown
+        onProcessor={variant?.fit?.onProcessor}
         seconds={variantSeconds(runs, "video", { width: p.videoWidth, height: p.videoHeight, frames: p.videoNumFrames, steps: videoRunSteps(runs, p.videoSteps) })}
         peakGb={variant ? generationSafety.estimatedPeakGb : null}
         totalGb={variant ? generationSafety.deviceMemoryGb : null}

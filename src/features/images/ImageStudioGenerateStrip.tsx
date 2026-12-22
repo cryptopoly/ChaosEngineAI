@@ -78,6 +78,7 @@ export function ImageStudioGenerateStrip({
     <>
       <RunEstimateStrip
         hideUnknown
+        onProcessor={selectedImageVariant?.fit?.onProcessor}
         seconds={seconds}
         peakGb={selectedImageVariant && imageSafety.modelFootprintGb > 0 ? imageSafety.estimatedPeakGb : null}
         totalGb={selectedImageVariant && imageSafety.modelFootprintGb > 0 ? imageSafety.deviceMemoryGb : null}

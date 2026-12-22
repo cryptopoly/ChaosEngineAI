@@ -40,6 +40,8 @@ export interface RunEstimateStripProps {
   ack?: { checked: boolean; onChange: (checked: boolean) => void };
   /** Longer facts behind the memory figure (device, model size), shown as its tooltip. */
   memoryTitle?: string;
+  /** The model runs on the processor, where no time is known: said in the time's place, also with `hideUnknown`. */
+  onProcessor?: boolean;
   /** The run fits only without the chat model, which the app unloads for it and loads again afterwards. */
   chatUnloads?: boolean;
   action: ReactNode;
@@ -81,7 +83,7 @@ export function formatDisk(t: TFn, mb: number): string {
   return t("estimate.size.mb", { defaultValue: "{n} MB", n: Math.max(1, Math.round(mb)) });
 }
 
-export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb, totalGb, diskMb, basis, scaledFromMeasured, risk, queue, busy, ack, memoryTitle, chatUnloads, action }: RunEstimateStripProps) {
+export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb, totalGb, diskMb, basis, scaledFromMeasured, risk, queue, busy, ack, memoryTitle, onProcessor, chatUnloads, action }: RunEstimateStripProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const share = memoryRisk(peakGb, totalGb, risk);
@@ -90,7 +92,9 @@ export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb,
   const memoryBand = risk === "danger" ? "danger" : risk === "caution" || share !== "safe" ? "caution" : "safe";
 
   const timeText =
-    seconds == null
+    seconds == null && onProcessor
+      ? t("estimate.onProcessor", { defaultValue: "Slow without a graphics card; the time is not known" })
+      : seconds == null
       ? t("estimate.timeUnknown", { defaultValue: "Time: unknown until the first run" })
       : t("estimate.time", { defaultValue: "About {time}", time: formatDuration(tf, seconds) });
   const memoryText =
@@ -102,7 +106,7 @@ export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb,
       ? t("estimate.diskUnknown", { defaultValue: "Disk: not estimated" })
       : t("estimate.disk", { defaultValue: "Writes {size}", size: formatDisk(tf, diskMb) });
 
-  const showTime = !hideUnknown || seconds != null;
+  const showTime = !hideUnknown || seconds != null || onProcessor;
   const showMemory = !hideUnknown || (peakGb != null && totalGb != null);
   const showDisk = !hideUnknown || diskMb != null;
   // The separator dot hangs off the time and memory figures: the last figure shown must not carry one.

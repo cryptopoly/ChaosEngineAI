@@ -1571,7 +1571,8 @@
     },
     "unknownChip": "Estimación: desconocida hasta la primera ejecución",
     "scaled": "Estimado a partir de la ejecución medida",
-    "scaledTitle": "Escalado a partir de una ejecución cronometrada con la configuración predeterminada del modelo; no se cronometró con estos ajustes."
+    "scaledTitle": "Escalado a partir de una ejecución cronometrada con la configuración predeterminada del modelo; no se cronometró con estos ajustes.",
+    "onProcessor": "Lento sin tarjeta gráfica; no se sabe cuánto tarda"
   },
   "disclosure": {
     "options": "Opciones",

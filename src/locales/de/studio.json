@@ -1571,7 +1571,8 @@
     },
     "unknownChip": "Schätzung: unbekannt bis zum ersten Lauf",
     "scaled": "Aus dem gemessenen Lauf geschätzt",
-    "scaledTitle": "Aus einem zeitgemessenen Lauf mit den Standardeinstellungen des Modells hochgerechnet; nicht mit diesen Einstellungen gemessen."
+    "scaledTitle": "Aus einem zeitgemessenen Lauf mit den Standardeinstellungen des Modells hochgerechnet; nicht mit diesen Einstellungen gemessen.",
+    "onProcessor": "Langsam ohne Grafikkarte; die Dauer ist nicht bekannt"
   },
   "disclosure": {
     "options": "Optionen",

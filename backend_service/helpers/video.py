@@ -193,6 +193,13 @@ def _video_model_payloads(
         payload["variants"] = variants
         families.append(payload)
     families = filter_mlx_only_families(families, on_apple_silicon=is_apple_silicon())
+    from backend_service.helpers.hardware_class import host_hardware_class
+    from backend_service.helpers.time_estimate import catalog_seconds_for_host
+
+    hardware_kind = (hardware or host_hardware_class()).kind
+    for family in families:
+        for variant in family["variants"]:
+            variant["estimatedGenerationSeconds"] = catalog_seconds_for_host(variant, hardware_kind)
     # ``engineMissing`` on every variant first (M1): the best fit and the advice read it.
     from backend_service.helpers.engine_presence import mark_missing_engines
 

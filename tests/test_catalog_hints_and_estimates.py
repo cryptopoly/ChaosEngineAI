@@ -28,7 +28,7 @@ class HostTimeFigureTests(unittest.TestCase):
         row = _row(IMAGE_MODEL_FAMILIES, QWEN_SD_BASE)
         self.assertEqual(time_estimate.catalog_seconds_for_host(row, "cuda"), row["estimatedGenerationSecondsCuda"])
         self.assertEqual(time_estimate.catalog_seconds_for_host(row, "apple"), row["estimatedGenerationSeconds"])
-        self.assertEqual(time_estimate.catalog_seconds_for_host(row, "cpu"), row["estimatedGenerationSeconds"])
+        self.assertIsNone(time_estimate.catalog_seconds_for_host(row, "cpu"))  # no row was timed without a card
 
     def test_a_row_without_a_cuda_figure_is_unchanged(self) -> None:
         self.assertEqual(time_estimate.catalog_seconds_for_host({"estimatedGenerationSeconds": 12.0}, "cuda"), 12.0)

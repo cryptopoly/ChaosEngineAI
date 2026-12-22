@@ -18,6 +18,8 @@ export interface ModelFit {
   basis: "measured" | "estimated";
   /** It needs more than all the memory of this computer: the check before a run refuses it, whatever the person says. */
   overTotal?: boolean;
+  /** A picture or clip model on a computer without a graphics card: it runs on the processor, and no time is known for it. */
+  onProcessor?: boolean;
   /** A mixture of experts that fits a discrete card with some experts in system RAM (FU-550). */
   offload?: {
     cpuMoeLayers: number | null;

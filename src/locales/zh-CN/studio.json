@@ -1571,7 +1571,8 @@
     },
     "unknownChip": "估计：首次运行前未知",
     "scaled": "根据实测运行估算",
-    "scaledTitle": "根据模型默认设置下的计时运行换算；未按当前设置计时。"
+    "scaledTitle": "根据模型默认设置下的计时运行换算；未按当前设置计时。",
+    "onProcessor": "没有显卡，速度较慢；所需时间未知"
   },
   "disclosure": {
     "options": "选项",

@@ -56,6 +56,9 @@ describe("RunEstimateStrip", () => {
     expect(html).toMatch(/run-estimate__item--memory run-estimate__item--safe run-estimate__item--last/);
     expect(html).not.toMatch(/run-estimate__item--time[^"]*run-estimate__item--last/);
 
+    // On the processor no time is known, and that is said: a card's time stood here beside "works, but slowly".
+    expect(strip({ hideUnknown: true, seconds: null, onProcessor: true })).toContain("Slow without a graphics card; the time is not known");
+    expect(strip({ hideUnknown: true, onProcessor: true })).not.toContain("Slow without");
     const nothing = strip({ hideUnknown: true, seconds: null, peakGb: null, totalGb: null, diskMb: null, basis: null });
     expect(nothing).not.toContain("run-estimate__item--");
     expect(nothing).not.toContain("unknown");

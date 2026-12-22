@@ -267,7 +267,7 @@ def _image_model_payloads(
             }
         )
     families = filter_mlx_only_families(families, on_apple_silicon=is_apple_silicon())
-    # A row whose plain time is a Mac figure carries its NVIDIA time too: show the one for this machine. Done
+    # A row whose plain time is a Mac figure carries its NVIDIA time too: show the one for this machine, if any. Done
     # before the fit pass, which reads ``estimatedGenerationSeconds``.
     from backend_service.helpers.hardware_class import host_hardware_class
     from backend_service.helpers.time_estimate import catalog_seconds_for_host
@@ -275,7 +275,7 @@ def _image_model_payloads(
     hardware_kind = (hardware or host_hardware_class()).kind
     for family in families:
         for variant in family.get("variants") or []:
-            if "estimatedGenerationSecondsCuda" in variant:
+            if "estimatedGenerationSecondsCuda" in variant or hardware_kind == "cpu":
                 variant["estimatedGenerationSeconds"] = catalog_seconds_for_host(variant, hardware_kind)
     # ``engineMissing`` on every variant first (M1): the best fit and the advice read it.
     from backend_service.helpers.engine_presence import mark_missing_engines

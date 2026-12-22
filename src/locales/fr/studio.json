@@ -1571,7 +1571,8 @@
     },
     "unknownChip": "Estimation : inconnue avant la première exécution",
     "scaled": "Estimé d'après l'exécution mesurée",
-    "scaledTitle": "Calculé à partir d'une exécution chronométrée avec les réglages par défaut du modèle ; non chronométré avec ces réglages."
+    "scaledTitle": "Calculé à partir d'une exécution chronométrée avec les réglages par défaut du modèle ; non chronométré avec ces réglages.",
+    "onProcessor": "Lent sans carte graphique ; durée inconnue"
   },
   "disclosure": {
     "options": "Options",

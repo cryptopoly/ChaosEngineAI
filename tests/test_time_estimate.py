@@ -17,7 +17,7 @@ VREF = {"width": 768, "height": 512, "frames": 97, "steps": 8}
 def _run(case: dict) -> float | None:
     req = case["request"]
     variant = {"estimatedGenerationSeconds": case["catalog"], "estimateRef": case["ref"], "engine": case.get("engine")}
-    return variant_seconds(variant, case["kind"], req["width"], req["height"], req["frames"], req["steps"])
+    return variant_seconds(variant, case["kind"], req["width"], req["height"], req["frames"], req["steps"], hardware_kind="apple")
 
 
 class SharedCasesTest(unittest.TestCase):
@@ -151,6 +151,38 @@ class CatalogRefTest(unittest.TestCase):
         self.assertTrue(seen, "no image row carries an NVIDIA time")
         for variant_id, seconds in seen.items():
             self.assertEqual(seconds, rows[variant_id]["estimatedGenerationSecondsCuda"], variant_id)
+
+    def test_without_a_card_no_row_shows_a_time_taken_on_another_kind_of_computer(self) -> None:
+        """"About 7 s" stood beside "works, but slowly": every catalogue time was taken on a card or a Mac."""
+        from unittest import mock
+
+        from backend_service.helpers import hardware_class as hc
+        from backend_service.helpers.images import _image_model_payloads
+        from backend_service.helpers.video import _video_model_payloads
+        from backend_service.mcp_bridge import models as bridge_models
+
+        timed = {}
+        for name, facts in (("pc", {"platform": "linux", "arch": "x86_64", "totalMemoryGb": 64}),
+                            ("card", {"platform": "linux", "arch": "x86_64", "totalMemoryGb": 64, "gpuVramTotalGb": 24})):
+            here = hc.hardware_class(facts)
+            with mock.patch.object(hc, "host_hardware_class", return_value=here), \
+                    mock.patch("backend_service.helpers.video.is_apple_silicon", return_value=False), \
+                    mock.patch("backend_service.helpers.images.is_apple_silicon", return_value=False):
+                families = {"image": _image_model_payloads([], here, live=False), "video": _video_model_payloads([], here, live=False)}
+                rows = [(kind, v) for kind, fams in families.items() for f in fams for v in f["variants"]]
+                shown = {v["id"] for kind, v in rows if v.get("estimatedGenerationSeconds")
+                         or variant_seconds(v, kind, 1024, 1024, 97) or any(p["seconds"] for p in v.get("advice") or [])}
+                timed[name] = shown
+                runs = {v["id"] for _, v in rows if v["fit"]["status"] != "unknown"}  # the others need another kind of computer
+                self.assertEqual({v["id"] for _, v in rows if v["fit"].get("onProcessor")}, runs if name == "pc" else set())
+                if name == "pc":
+                    # The order by speed stays, though no time is said.
+                    fast, slow = "black-forest-labs/FLUX.1-schnell", "black-forest-labs/FLUX.1-dev"
+                    with mock.patch.object(bridge_models, "installed_models", return_value=[
+                            {"id": i, "fit": "fits", "secondsPerStill": None} for i in ("not/known", slow, fast)]):
+                        self.assertEqual(bridge_models.default_model(mock.Mock(), "image")["id"], fast)
+        self.assertEqual(timed["pc"], set())
+        self.assertGreater(len(timed["card"]), 20)
 
     def test_payloads_carry_the_ref(self) -> None:
         from unittest import mock

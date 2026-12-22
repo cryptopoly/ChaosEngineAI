@@ -705,7 +705,7 @@ class CatalogPayloadTests(unittest.TestCase):
                 fit = variant["fit"]
                 # ``offload``: a mixture of experts that fits a discrete card with experts in system RAM (FU-550).
                 # ``machineStatus``: a gated row with no token saved keeps what the machine says (f1a03091).
-                self.assertEqual(set(fit) - {"offload", "machineStatus", "slow", "overTotal"}, FIT_KEYS, f"{label} {variant['id']}")
+                self.assertEqual(set(fit) - {"offload", "machineStatus", "slow", "onProcessor", "overTotal"}, FIT_KEYS, f"{label} {variant['id']}")
                 if "offload" in fit:
                     self.assertEqual(fit["status"], "tight", f"{label} {variant['id']}")
                 self.assertIn(fit["status"], STATUSES)

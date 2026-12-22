@@ -80,7 +80,8 @@ describe("a field left and the page gone while the save is on its way", () => {
 
   it("Discard my text takes the refused words out of the field, and they do not come back", async () => {
     const story = { op: vi.fn(async () => false) };
-    const page = mountHook(() => SongLyrics({ story: story as never, song: { lyrics: ["Rain"], seconds: 20, sections: [] } as never, projectId: "p1" }));
+    const song = { lyrics: ["Rain"], seconds: 20, sections: [] };
+    const page = mountHook(() => SongLyrics({ story: story as never, song: song as never, projectId: "p1" }));
     const box = (el: El) => el.type === "textarea";
     await type(() => page.now, box, "Rain\nof neon");
     (find(page.now, (el) => el.type === UnsavedTextNotice)!.props.onDismiss as () => void)();

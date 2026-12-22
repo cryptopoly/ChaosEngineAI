@@ -108,6 +108,9 @@ function message(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
+/** How often a start is asked while the project changes under it. */
+const START_TRIES = 6;
+
 /** State for one project. The project shell is keyed by the id, so a different project gets a fresh hook. */
 export function useStoryboard(enabled: boolean, projectId: string | null): UseStoryboardResult {
   const [project, setProject] = useState<StoryboardProject | null>(null);
@@ -138,6 +141,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
 
   const projectRef = useRef<StoryboardProject | null>(null);
   const idRef = useRef<string | null>(projectId);
+  const readFailed = useRef(false); // the error shown is a read's: the next read that works clears it
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   idRef.current = projectId;
 
@@ -162,7 +166,9 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       const payload = await getStoryboardProject(id);
       if (idRef.current !== id) return;
       adopt(payload);
-      setError(null);
+      // Only a read's own error: a start that was refused still says so while the run in front of it is read.
+      if (readFailed.current) setError(null);
+      readFailed.current = false;
       setNotFound(false);
     } catch (err) {
       if (idRef.current !== id) return;
@@ -173,6 +179,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
         setTimeline(null);
         setGuide(null);
       } else {
+        readFailed.current = true;
         setError(message(err));
       }
     }
@@ -201,6 +208,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
         setNotice("conflict");
         await reload();
       } else {
+        readFailed.current = false;
         setError(outcome.message);
       }
     },
@@ -265,25 +273,34 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
 
   // In the same queue as the changes (FE-19): a start sent before the one ahead of it was answered went out at an old
   // revision, which the backend refuses, and its late answer could take the run waiting behind it off the screen.
+  // The run in front saves what it makes, which raises the revision too: a start refused only for that is asked again
+  // for the project the answer came with.
   const startBatch = useCallback(
     (what: StoryboardBatchWhat, shotIds?: string[], force = false, draft: boolean | null = false, extra?: { count?: VariationCount; takeId?: string }) => {
+      setError(null);
       const task = queue.current.then(async () => {
         const id = idRef.current;
-        const current = projectRef.current;
-        if (!id || !current) return false;
-        try {
-          const started = await startStoryboardBatch(id, { revision: current.revision, what, shotIds, force, draft, ...extra });
-          // A run started while another runs waits its turn (`queued`): the bar keeps following the running one, and
-          // the project is read again, whatever is shown, so it follows the running one and counts the run waiting.
-          const waits = started.batch.state === "queued";
-          if (!waits || !isBatchRunning(batchRef.current)) setBatch(started.batch);
-          projectRef.current = { ...current, revision: started.revision };
-          setError(null);
-          if (waits) void reload();
-          return true;
-        } catch (err) {
-          await handleFailure(err);
-          return false;
+        for (let tries = 1; ; tries += 1) {
+          const current = projectRef.current;
+          if (!id || !current || idRef.current !== id) return false;
+          try {
+            const started = await startStoryboardBatch(id, { revision: current.revision, what, shotIds, force, draft, ...extra });
+            // A run started while another runs waits its turn (`queued`): the bar keeps following the running one, and
+            // the project is read again, whatever is shown, so it follows the running one and counts the run waiting.
+            const waits = started.batch.state === "queued";
+            if (!waits || !isBatchRunning(batchRef.current)) setBatch(started.batch);
+            const shown = projectRef.current;
+            if (shown && shown.revision < started.revision) projectRef.current = { ...shown, revision: started.revision };
+            if (waits || tries > 1) void reload();
+            return true;
+          } catch (err) {
+            const failure = classifyFailure(err);
+            if (failure.kind !== "conflict" || tries === START_TRIES) {
+              await handleFailure(err);
+              return false;
+            }
+            projectRef.current = failure.project;
+          }
         }
       });
       queue.current = task.catch(() => false);
@@ -375,6 +392,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
         if (!stopped && isBatchRunning(status.batch)) timer = setTimeout(() => void tick(), BATCH_POLL_MS);
       } catch (err) {
         if (!stopped) {
+          readFailed.current = true;
           setError(message(err));
           timer = setTimeout(() => void tick(), BATCH_POLL_MS * 2);
         }

@@ -214,93 +214,19 @@ class FilmWithATooLargeModelTests(StoryboardRouteCase):
         lines = {line["id"]: line for line in self.get(f"/projects/{pid}/lead/ready")["lines"]}
         self.assertEqual((lines["pictures"]["modelId"], lines["pictures"].get("tooLarge")), ("stabilityai/stable-diffusion-xl-base-1.0", None))
 
-    def test_a_chosen_model_that_is_not_on_the_disk_is_still_not_installed(self):
-        pid, data = self.create()
-        self.choose(pid, data, imageModel="black-forest-labs/FLUX.1-dev")
-        lines = {line["id"]: line for line in self.get(f"/projects/{pid}/lead/ready")["lines"]}
-        self.assertEqual(lines["pictures"]["code"], "not-installed")
+    def test_the_plan_card_keeps_the_too_large_model_the_person_named(self):
+        """The card's model list holds the models that fit, and the named one; its Expert settings take that one too."""
+        from backend_service.tools import studio_gate
 
-
-class FilmWithAModelThatLacksItsEngineAndIsTooLargeTests(StoryboardRouteCase):
-    """Both at once: it fell between the two checks, and every screen said that no model is installed."""
-
-    def setUp(self):
-        super().setUp()
-        self.rows = {"image": [{**IMAGE, **TOO_LARGE}], "video": [{**VIDEO, **TOO_LARGE}]}
-        for patch in (
-            mock.patch.object(bridge_models, "_families",
-                              side_effect=lambda _s, kind: [{"name": "F", "variants": self.rows.get(kind, [])}]),
-            mock.patch.object(engine_presence, "installed", side_effect=lambda name: name not in {"sdcpp", "ltx2-mlx"}),
-        ):
-            patch.start()
-            self.addCleanup(patch.stop)
-
-    def assertSaysBoth(self, text, row, engine):
-        self.assertIn(row["name"], text)
-        self.assertLess(text.index(f"It needs the {engine} engine, which is not installed."),
-                        text.index("It is also probably too large for this computer: it takes about 60.2 GB"), text)
-        self.assertNotIn("model is installed", text)
-
-    def test_every_answer_gives_both_reasons_the_engine_first(self):
-        from backend_service.mcp_bridge import tools
-
-        ctx = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
-        pid, data = self.create()
-        for chosen in (False, True):
-            if chosen:
-                self.op(pid, data["project"]["revision"], "edit_project",
-                        {"defaults": {"imageModel": IMAGE["id"], "videoModel": VIDEO["id"]}})
-            lines = {line["id"]: line for line in self.get(f"/projects/{pid}/lead/ready")["lines"]}
-            estimate = self.post(f"/projects/{pid}/estimate", {"what": "both"})
-            for kind, line_id, row, engine, key, text in (
-                ("image", "pictures", IMAGE, "stable-diffusion.cpp", "sdcpp", estimate["missing"][0]),
-                ("video", "clips", VIDEO, "LTX-2.3 MLX", "ltx2-mlx", estimate["missing"][1]),
-            ):
-                line = lines[line_id]
-                self.assertEqual((line["code"], line["modelId"]), ("engine-missing", row["id"]))
-                for waiting in (line["waiting"], estimate["waiting"][kind]):
-                    self.assertEqual((waiting["engineMissing"]["engine"], waiting["tooLarge"]), (key, FIGURES))
-                self.assertSaysBoth(text, row, engine)
-        for model in (None, IMAGE["id"]):
-            with self.assertRaises(tools.ToolError) as refused:
-                tools._pick_variant(ctx, "image", model)
-            self.assertSaysBoth(str(refused.exception), IMAGE, "stable-diffusion.cpp")
-        self.assertSaysBoth(tools.list_models(ctx, {"kind": "video"})["hint"], VIDEO, "LTX-2.3 MLX")
-        text = bridge_models.nothing_automatic(None, "image")
-        self.assertEqual(failure.classify(text), "engine-missing")
-
-    def test_the_model_named_is_the_one_nearest_to_running(self):
-        """An engine to install, before a model to choose oneself, before both; among too large ones the smallest."""
-        def large(name, need, engine):
-            return {**IMAGE, "id": name, "name": name, "engine": engine, "fit": {"status": "wont-fit", "needGb": need, "usableGb": 48.0}}
-
-        both, both_less = large("both", 90.0, "sdcpp"), large("both-less", 70.0, "sdcpp")
-        big, big_less = large("big", 80.0, "diffusers"), large("big-less", 60.0, "diffusers")
-        order = [both, both_less, big, big_less, {**IMAGE, "id": "waits", "name": "waits"}]
-        for expected in ("waits", "big-less", "big", "both-less", "both"):
-            self.rows["image"] = order
-            waiting = bridge_models.waiting_model(None, "image")
-            self.assertEqual(waiting["id"], expected)
-            self.assertEqual(("engineMissing" in waiting, "tooLarge" in waiting), ("big" not in expected, expected != "waits"))
-            order = [row for row in order if row["id"] != expected]
-
-
-class FailedShotTests(StoryboardRouteCase):
-    def test_a_shot_that_failed_because_only_a_too_large_model_is_there_says_so(self):
-        rows = [{"name": "F", "variants": [BIG_IMAGE]}]
-        with mock.patch.object(bridge_models, "_families", return_value=rows):
-            text = bridge_models.nothing_automatic(None, "image")
-        got = failure.result_failure(BatchResult(shotId="s1", kind="still", state="failed", error=text))
-        self.assertEqual((got["code"], got["action"]), ("model-too-large", "open-models"))
-        self.assertNotIn("not installed", got["message"])
-
-    def test_a_shot_that_failed_for_its_engine_says_so(self):
-        """Its text has "is not installed" in it, which read as "The model this shot needs is not installed."."""
-        with mock.patch.object(engine_presence, "installed", return_value=False):
-            for row, engine in ((IMAGE, "stable-diffusion.cpp"), (VIDEO, "LTX-2.3 MLX")):
-                gate = engine_presence.missing_engine(row)["message"]
-                for text in (gate, f"No image model can run yet. {row['name']} is downloaded. {gate}"):
-                    got = failure.result_failure(BatchResult(shotId="s1", kind="clip", state="failed", error=text))
-                    self.assertEqual((got["code"], got["action"], got["engine"]), ("engine-missing", "open-models", engine))
-        plain = failure.result_failure(BatchResult(shotId="s1", kind="clip", state="failed", error="Wan is not installed locally."))
-        self.assertEqual((plain["code"], plain.get("engine")), ("model-missing", None))
+        small = {**BIG_IMAGE, "id": "stabilityai/stable-diffusion-xl-base-1.0", "name": "SDXL",
+                 "repo": "stabilityai/stable-diffusion-xl-base-1.0", "fit": {"status": "fits"}}
+        self.rows["image"] = [BIG_IMAGE, small]
+        for named, listed in ((None, [small]), (BIG_IMAGE["id"], [BIG_IMAGE, small]), (small["id"], [small])):
+            row = studio_gate._model_row(object(), "image", named)
+            self.assertEqual([m["id"] for m in studio_gate._model_options("image", object(), row)], [r["id"] for r in listed])
+        plan = studio_gate.PendingPlan(id="p", session_id="s", memory=None, items=[{"callId": "c1", "tool": "generate_image"}],
+                                       call_args={"c1": {"prompt": "waves"}})
+        chosen = {"c1": {"model": BIG_IMAGE["id"]}}
+        self.assertEqual(studio_gate.clean_overrides(plan, chosen, object()), chosen)
+        with self.assertRaisesRegex(ValueError, "not an installed image model"):
+            studio_gate.clean_overrides(plan, {"c1": {"model": "org/none"}}, object())

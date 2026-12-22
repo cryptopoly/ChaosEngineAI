@@ -4598,6 +4598,7 @@
     "comesWith": "下载时还会安装它的 {engine} 引擎。",
     "status": "{engine} 引擎未安装",
     "needs": "需要 {engine}",
-    "alsoInstalls": "同时安装 {engine}"
+    "alsoInstalls": "同时安装 {engine}",
+    "noBuild": "此模型需要 {engine}，但它没有适用于这台电脑的版本。它需要搭载 Apple 芯片且系统为 macOS 26 或更高版本的 Mac，或使用 x86_64 处理器的 Windows 或 Linux 电脑。"
   }
 }

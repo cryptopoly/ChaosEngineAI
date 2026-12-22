@@ -4598,6 +4598,7 @@
     "comesWith": null,
     "status": null,
     "needs": null,
-    "alsoInstalls": null
+    "alsoInstalls": null,
+    "noBuild": null
   }
 }

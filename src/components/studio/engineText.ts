@@ -16,6 +16,13 @@ export function engineMissingText(gap: EngineMissing): string {
       defaultValue: "This model runs on the {engine} engine, which is not installed yet.",
     });
   }
+  if (gap.noBuild) {
+    return i18next.t("studio:engineMissing.noBuild", {
+      engine: gap.name,
+      defaultValue:
+        "This model runs on {engine}, which has no build for this computer. It needs macOS 26 or newer on Apple Silicon, or Windows or Linux on an x86_64 processor.",
+    });
+  }
   if (gap.engine === "nunchaku") {
     return i18next.t("studio:engineMissing.manual", {
       engine: gap.name,

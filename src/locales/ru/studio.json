@@ -4598,6 +4598,7 @@
     "comesWith": "Вместе с загрузкой установится и движок {engine}.",
     "status": "Движок {engine} не установлен",
     "needs": "Нужен {engine}",
-    "alsoInstalls": "Установит и {engine}"
+    "alsoInstalls": "Установит и {engine}",
+    "noBuild": "Эта модель работает на {engine}, но сборки для этого компьютера нет. Нужна macOS 26 или новее на Apple Silicon либо Windows или Linux на процессоре x86_64."
   }
 }

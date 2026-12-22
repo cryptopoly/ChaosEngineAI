@@ -4598,6 +4598,7 @@
     "comesWith": "Der Download installiert auch die Engine {engine}.",
     "status": "Engine {engine} nicht installiert",
     "needs": "Benötigt {engine}",
-    "alsoInstalls": "Installiert auch {engine}"
+    "alsoInstalls": "Installiert auch {engine}",
+    "noBuild": "Dieses Modell läuft mit {engine}, für das es keine Version für diesen Computer gibt. Nötig sind macOS 26 oder neuer auf Apple Silicon oder Windows bzw. Linux auf einem x86_64-Prozessor."
   }
 }

@@ -18,6 +18,8 @@ export interface EngineMissing {
   name: string;
   /** The app can install it; the model then stays recommended and its download brings the engine. */
   installable: boolean;
+  /** Its maker publishes no build for this computer, so the app cannot install it here. */
+  noBuild?: boolean;
   /** What the installer downloads, GB, when known. */
   downloadGb: number | null;
   /** The backend's sentence, as an API caller gets it. */

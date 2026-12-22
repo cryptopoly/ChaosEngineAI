@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -67,6 +68,27 @@ class EngineOfARowTests(unittest.TestCase):
         self.assertEqual((mflux["engine"], mflux["installable"], mflux["downloadGb"]), ("mflux", True, 1.3))
         for gap in (sd, mflux):
             self.assertNotIn("einstall", gap["message"])  # reinstalling the app does not add an engine
+
+
+    def test_an_engine_with_an_installer_still_depends_on_the_computer(self):
+        """stable-diffusion.cpp's builds need macOS 26 on Apple Silicon, or Windows or Linux on x86_64 (D0297)."""
+        computers = (
+            ("Darwin", "arm64", "25.0.0", True), ("Darwin", "arm64", "27.4.0", True), ("Darwin", "arm64", "24.6.0", False),
+            ("Darwin", "x86_64", "25.0.0", False), ("Windows", "AMD64", "11", True), ("Windows", "ARM64", "11", False),
+            ("Linux", "x86_64", "6.8.0-generic", True), ("Linux", "aarch64", "6.8.0", False),
+        )
+        with_installer = replace(engine_presence.ENGINES["sdcpp"], installable=True, action="Install it here.")
+        for system, machine, release, fits in computers:
+            here = mock.patch.multiple(engine_presence.platform, system=lambda s=system: s, machine=lambda m=machine: m,
+                                       release=lambda r=release: r)
+            with self.subTest(system=system, machine=machine, release=release), here, absent("sdcpp"):
+                self.assertFalse(engine_presence.can_install("sdcpp")[0])  # no installer yet
+                with mock.patch.dict(engine_presence.ENGINES, sdcpp=with_installer):
+                    ok, reason = engine_presence.can_install("sdcpp")
+                    gap = engine_presence.missing_engine(ROWS["leejet/Qwen-Image-2.1-GGUF-q4k"])
+                self.assertEqual((ok, gap["installable"], gap["noBuild"]), (fits, fits, not fits))
+                self.assertEqual("macOS 26" in reason, not fits)
+                self.assertIn(reason, gap["message"])
 
 
 class AdviceTests(unittest.TestCase):

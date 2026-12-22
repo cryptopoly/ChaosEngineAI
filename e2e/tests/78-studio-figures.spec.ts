@@ -1,8 +1,8 @@
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
 import { test, expect as expectSoon } from "./fixtures";
-import { API_BASE, TOKEN, goToProjects, openProject, openProjectTab, seedProject, writeFixtureMedia } from "./helpers";
+import { API_BASE, RUN_HOME, TOKEN, goToProjects, openProject, openProjectTab, seedProject, writeFixtureMedia } from "./helpers";
 
 // Full review, Studio: typed words save themselves (ST-11), and one job has one time on every screen (ST-12, ST-13,
 // ST-20). No model runs: the estimate route is stood in for with a price a picture and a clip.
@@ -421,6 +421,37 @@ test.describe("ST-11: typed words save themselves", () => {
     await page.reload();
     await open();
     await expect(title).toHaveValue("The Gate");
+    await expect(kept).toHaveCount(0);
+  });
+
+  test("lyrics with only a line break moved: a save that fails says so, and they are offered after a reload", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Lyrics Film", shots: 1, prompt: "a gate" });
+    // A song is 5 s or longer: the 2 s tone three times.
+    const tone = readFileSync(writeFixtureMedia().tone);
+    const wav = Buffer.concat([tone, tone.subarray(44), tone.subarray(44)]);
+    wav.writeUInt32LE(wav.length - 8, 4);
+    wav.writeUInt32LE(wav.length - 44, 40);
+    const file = path.join(RUN_HOME, "e2e-song.wav");
+    writeFileSync(file, wav);
+    const { revision } = await load(request, film.id);
+    const song = await request.post(`${API_BASE}/api/storyboard/projects/${film.id}/song`, { headers, data: { revision, path: file } });
+    expect(song.ok(), await song.text()).toBeTruthy();
+    await op(request, film.id, "edit_song", { lyrics: ["over the hill we go", "home"] });
+    const saved = async () => ((await load(request, film.id)) as unknown as { song: { lyrics: string[] } }).song.lyrics;
+    await openProject(page, film.name, "Shots");
+    let away = true;
+    await page.route(`**/api/storyboard/projects/${film.id}/ops`, (route: Route) => (away ? route.abort() : route.continue()));
+    const lyrics = page.getByLabel("Lyrics", { exact: true });
+    const kept = page.locator(".song-lyrics .unsaved-text");
+    await lyrics.fill("over the hill\nwe go home");
+    await lyrics.blur();
+    await expect(kept).toBeVisible();
+    await page.reload();
+    await expect(kept).toContainText("we go home");
+    expect(await saved()).toEqual(["over the hill we go", "home"]);
+    away = false;
+    await kept.getByRole("button", { name: /^(Put it back|Retry)$/ }).click();
+    await expect.poll(saved).toEqual(["over the hill", "we go home"]);
     await expect(kept).toHaveCount(0);
   });
 

@@ -23,6 +23,7 @@ INSTALL_JOBS: dict[str, tuple[str, str]] = {
     "mflux": (_SETUP + "mflux", "_JOB"),
     "MTPLX": (_SETUP + "mtplx", "_JOB"),
     "Splash": (_SETUP + "splash", "_JOB"),
+    "stable-diffusion.cpp": (_SETUP + "sdcpp", "_JOB"),
     "TensorFold": (_SETUP + "tensorfold_native", "_JOB"),
     "TensorFold (Python)": (_SETUP + "tensorfold", "_JOB"),
     "vLLM": (_SETUP + "vllm_venv", "_JOB"),

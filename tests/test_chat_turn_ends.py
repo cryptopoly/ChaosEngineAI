@@ -122,10 +122,8 @@ class StillWorkingTests(_Base):
         threading.Timer(1.0, self.runtime.hold.set).start()
         with mock.patch("backend_service.state.generation.STILL_WORKING_SECONDS", 0.2):
             text = self.client.post("/api/chat/generate/stream", json={"sessionId": self.session_id, "prompt": "hi"}).text
-        signs = text.count(STILL_WORKING_FRAME)
-        self.assertGreaterEqual(signs, 3)
-        first_word = text.index("word0")
-        self.assertEqual(text[:first_word].count(STILL_WORKING_FRAME), signs)
+        # Counted before the first word only: a busy machine may be silent for 0.2 s after it too, which is right.
+        self.assertGreaterEqual(text[:text.index("word0")].count(STILL_WORKING_FRAME), 3)
         self.assertIn('"done": true', text)
         self.assertEqual(self.messages()[-1]["text"], "word0 word1 ")
 

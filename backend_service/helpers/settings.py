@@ -50,6 +50,8 @@ DEFAULT_LAUNCH_PREFERENCES = {
     "fp16Layers": 0,
     "fusedAttention": False,
     "fitModelInMemory": True,
+    "speculativeDecoding": False,
+    "treeBudget": 0,
     "vision": False,
 }
 
@@ -395,6 +397,7 @@ def _normalize_launch_preferences(payload: dict[str, Any] | None) -> dict[str, A
         "maxTokens": (1, 32768),
         "cacheBits": (0, 8),
         "fp16Layers": (0, 16),
+        "treeBudget": (0, 64),
     }
     for key, (minimum, maximum) in integer_fields.items():
         if key in payload:
@@ -412,7 +415,7 @@ def _normalize_launch_preferences(payload: dict[str, Any] | None) -> dict[str, A
         except (TypeError, ValueError):
             pass
 
-    for key in ("fusedAttention", "fitModelInMemory", "vision"):
+    for key in ("fusedAttention", "fitModelInMemory", "speculativeDecoding", "vision"):
         if key in payload:
             result[key] = bool(payload[key])
 

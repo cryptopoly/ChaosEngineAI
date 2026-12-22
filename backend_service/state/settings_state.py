@@ -27,9 +27,11 @@ from typing import TYPE_CHECKING, Any
 
 from fastapi import HTTPException
 
+from backend_service.helpers import model_move
 from backend_service.helpers.hf_cache_paths import model_directory_root, publish_model_directories
 from backend_service.helpers.secret_store import keep_secrets_in
 from backend_service.helpers.settings import (
+    HeldSettings,
     _migrate_data_directory,
     _normalize_launch_preferences,
     _normalize_model_directories,
@@ -272,6 +274,10 @@ def update_settings(
                     status_code=400,
                     detail=f"{label} must be an absolute path or start with ~.",
                 )
+            if field_name == "hfCachePath" and cleaned != next_settings[field_name]:
+                waits = model_move.blocks_change(os.path.expanduser(cleaned))
+                if waits:
+                    raise HTTPException(status_code=409, detail=waits)
             next_settings[field_name] = cleaned
 
         if request.favoriteModelRefs is not None:
@@ -284,6 +290,10 @@ def update_settings(
                 seen.add(ref)
                 cleaned_favs.append(ref)
             next_settings["favoriteModelRefs"] = cleaned_favs
+
+        if isinstance(state.settings, HeldSettings):  # refused here while the file is locked, before anything is moved
+            next_settings = state.settings.carry_to(next_settings, set(request.model_dump(exclude_none=True)))
+            next_settings.join()
 
         data_migration: dict[str, Any] | None = None
         restart_required_for_data_dir = False

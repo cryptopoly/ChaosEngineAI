@@ -359,6 +359,10 @@ class BenchmarkRunRequest(BaseModel):
     fitModelInMemory: bool = True
     contextTokens: int = Field(default=32768, ge=256, le=2097152)
     speculativeDecoding: bool = False
+    treeBudget: int = Field(default=0, ge=0, le=64)
+    # Expert layers in system RAM, and the model the count was chosen for: another model loads with automatic.
+    moeCpuLayers: int | None = Field(default=None, ge=0, le=512)
+    moeCpuLayersFor: str | None = None
     vision: bool = False
     maxTokens: int = Field(default=512, ge=32, le=32768)
     temperature: float = Field(default=0.2, ge=0.0, le=2.0)

@@ -3041,6 +3041,8 @@ class ChaosEngineBackendTests(unittest.TestCase):
                     "fusedAttention": True,
                     "cacheStrategy": "native",
                     "fitModelInMemory": False,
+                    "speculativeDecoding": True,
+                    "treeBudget": 12,
                 },
             },
         )
@@ -3050,6 +3052,8 @@ class ChaosEngineBackendTests(unittest.TestCase):
         self.assertTrue(settings["allowRemoteConnections"])
         self.assertEqual(settings["launchPreferences"]["contextTokens"], 16384)
         self.assertEqual(settings["launchPreferences"]["cacheStrategy"], "native")
+        self.assertIs(settings["launchPreferences"]["speculativeDecoding"], True)
+        self.assertEqual(settings["launchPreferences"]["treeBudget"], 12)
         self.assertEqual(settings["modelDirectories"][0]["label"], "AI Models")
 
     def test_only_a_model_folder_change_rescans_the_library(self):

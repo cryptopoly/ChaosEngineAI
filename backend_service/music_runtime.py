@@ -21,6 +21,7 @@ from typing import Any, Callable
 
 from backend_service import music_acemusic_env, music_env, music_sound_env, music_weight_copy
 from backend_service.helpers.music import host_cuda_figures, is_acemusic
+from backend_service.helpers.persistence import write_json_atomic
 
 # Worker stage -> progress phase the Music Studio shows.
 STAGE_PHASES = {"load": "load", "encode": "encode", "diffusion": "compose", "decode": "decode", "write": "save"}
@@ -74,9 +75,7 @@ def save_settings(patch: dict[str, Any]) -> dict[str, Any]:
     with _SETTINGS_LOCK:
         settings = load_settings()
         settings.update({k: v for k, v in patch.items() if k in DEFAULT_SETTINGS and v is not None})
-        path = _settings_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+        write_json_atomic(_settings_path(), settings)
     from backend_service.music_client import get_worker
 
     from backend_service.music_client import get_sound_worker

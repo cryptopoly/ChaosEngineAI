@@ -887,7 +887,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "fast", "general"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 33.0,
-                # Tongyi-MAI's card: 9 steps (8 passes), no guidance (1 keeps it off).
+                # Tongyi-MAI's card: 9 steps (8 passes), guidance 0. The app's "off" is 1; its engine passes this
+                # pipeline 0 for it (guidance_for_pipeline), since Z-Image turns guidance on above 0.
                 "defaultSteps": 9,
                 "cfgOverride": 1.0,
                 "recommendedResolution": "1024x1024",

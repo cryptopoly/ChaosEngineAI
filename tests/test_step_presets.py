@@ -7,6 +7,7 @@ asked to run.
 
 from __future__ import annotations
 
+import inspect
 import tempfile
 import unittest
 from pathlib import Path
@@ -86,6 +87,90 @@ class CatalogueTests(unittest.TestCase):
             with self.subTest(variant=variant_id):
                 variant = row([*IMAGES, *VIDEOS], variant_id)
                 self.assertEqual((variant["defaultSteps"], variant["cfgOverride"]), (steps, guidance))
+
+
+class GuidanceOffTests(unittest.TestCase):
+    """Guidance 1 is the app's "off" (the request's lower limit; the Studios hide the control at 1). Each pipeline has a
+    switch of its own: most turn guidance on above 1, Z-Image and Krea 2 above 0, where a 1 would run a second pass a
+    step that the distilled model was never trained for. The rule is read from diffusers, not repeated here."""
+
+    # Every diffusers row at guidance 1: part of its repo -> the pipeline class that runs it. Not listed because they
+    # have no such switch: FLUX.3 (takes no guidance at all) and LTX-2 (its sound has a guidance of its own).
+    PIPELINES = {
+        "FLUX.1-schnell": "FluxPipeline", "stable-diffusion-3.5": "StableDiffusion3Pipeline",
+        "Qwen-Image-Lightning": "QwenImagePipeline", "Qwen/Qwen-Image-2.1": "QwenImage21Pipeline",
+        "Z-Image": "ZImagePipeline", "FLUX.2-klein": "Flux2KleinPipeline", "causvid": "WanPipeline",
+        "Kandinsky-6.0": "Kandinsky6TI2VAPipeline",
+    }
+    NO_SWITCH = ("flux-3-image-klein", "LTX-2")
+
+    @staticmethod
+    def _pipeline_class(name):
+        try:
+            import diffusers
+
+            return getattr(diffusers, name)
+        except (ImportError, AttributeError, RuntimeError):
+            return None
+
+    def _guided(self, cls, kwargs) -> bool:
+        """Whether this pipeline would run its guidance pass, by its own rule."""
+        rule = getattr(cls, "do_classifier_free_guidance", None)
+        if rule is None:  # FLUX.1 and Qwen-Image decide in the call: "true_cfg_scale > 1 and a negative prompt"
+            self.assertIn("true_cfg_scale > 1", inspect.getsource(cls.__call__))
+            return kwargs.get("true_cfg_scale", 1.0) > 1
+        return bool(rule.fget(SimpleNamespace(
+            _guidance_scale=kwargs["guidance_scale"], _guidance_scale_2=None, config=SimpleNamespace(is_distilled=True))))
+
+    def test_guidance_1_is_off_in_every_pipeline_that_runs_such_a_row(self) -> None:
+        from backend_service.image_runtime.pipeline_helpers import build_pipeline_kwargs
+        from backend_service.image_runtime.types import ImageGenerationConfig
+
+        checked = 0
+        for variant in [*IMAGES, *VIDEOS]:
+            if variant.get("engine") or "diffus" not in variant["runtime"].lower() or variant["cfgOverride"] != 1.0:
+                continue
+            with self.subTest(variant=variant["id"]):
+                if any(part in variant["id"] for part in self.NO_SWITCH):
+                    continue
+                name = next(cls for part, cls in self.PIPELINES.items() if part in variant["id"])
+                cls = self._pipeline_class(name)
+                if cls is None:
+                    continue  # diffusers is not installed here, or is older than this pipeline
+                kwargs = {"guidance_scale": 1.0}
+                if variant in IMAGES:
+                    config = ImageGenerationConfig(
+                        modelId=variant["id"], modelName=variant["name"], repo=variant["repo"], prompt="a pier",
+                        negativePrompt="", width=1024, height=1024, steps=4, guidance=1.0, batchSize=1, seed=1)
+                    kwargs = build_pipeline_kwargs(config, None, cls.__new__(cls))
+                self.assertFalse(self._guided(cls, kwargs), f"{name} would run guidance at {kwargs}")
+                checked += 1
+        if self._pipeline_class("ZImagePipeline") is None:
+            self.skipTest("diffusers is not installed")
+        self.assertGreater(checked, 5)
+
+    def test_every_pipeline_that_switches_above_zero_is_known(self) -> None:
+        """A diffusers upgrade that brings another pipeline with this rule fails here, not in someone's picture."""
+        import importlib.util
+        import re
+
+        from backend_service.image_runtime.pipeline_helpers import guidance_for_pipeline
+
+        spec = importlib.util.find_spec("diffusers")
+        if spec is None:
+            self.skipTest("diffusers is not installed")
+        found = set()
+        for path in (Path(spec.origin).parent / "pipelines").rglob("pipeline_*.py"):
+            text = path.read_text(encoding="utf-8")
+            if re.search(r"return self\._guidance_scale > 0(?:\.0)?\s*$", text, re.MULTILINE):
+                found.update(re.findall(r"^class (\w+Pipeline)\(", text, re.MULTILINE))
+        self.assertIn("ZImagePipeline", found)
+        for name in sorted(found):
+            with self.subTest(pipeline=name):
+                pipeline = type(name, (), {})()
+                self.assertEqual(guidance_for_pipeline(pipeline, 1.0), 0.0)
+                self.assertEqual(guidance_for_pipeline(pipeline, 3.5), 3.5)  # asked for: left alone
+        self.assertEqual(guidance_for_pipeline(type("FluxPipeline", (), {})(), 1.0), 1.0)
 
 
 class PayloadTests(unittest.TestCase):

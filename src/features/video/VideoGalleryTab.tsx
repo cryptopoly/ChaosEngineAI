@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
 import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
+import { GalleryListWait } from "../../components/gallery/GalleryListWait";
 import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
 import { useGrowingList } from "../../components/gallery/useGrowingList";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
@@ -10,6 +11,7 @@ import type { FilterChip } from "../../components/FilterChips";
 import { ALL_PROJECTS, filterByProject, projectOptions, untaggedCount, type ProjectTagged } from "../../utils/galleryProject";
 import { openProjectAt } from "../storyboard/projectRoute";
 import type { VideoOutputArtifact } from "../../types";
+import type { OutputsLoad } from "../../utils/outputsLoad";
 import type { SendItem } from "../storyboard/sendToStoryboardLogic";
 import { useSendToStoryboard } from "../storyboard/useSendToStoryboard";
 import { modelsPageRequest, type TabRequest } from "../../constants/tabRedirects";
@@ -18,6 +20,9 @@ import { VideoGalleryCard } from "./VideoGalleryCard";
 
 export interface VideoGalleryTabProps {
   videoOutputs: VideoOutputArtifact[];
+  /** How the read of `videoOutputs` stands: an empty list means "no clips yet" only once it was read. */
+  videoOutputsLoad?: OutputsLoad;
+  onReloadVideoOutputs?: () => void;
   /** Saved stills, only to count a project's stills in its header. */
   imageOutputs?: ProjectTagged[];
   videoBusy: boolean;
@@ -46,6 +51,8 @@ export function searchAndSortClips(clips: VideoOutputArtifact[], query: string, 
 
 export function VideoGalleryTab({
   videoOutputs,
+  videoOutputsLoad = "ready",
+  onReloadVideoOutputs,
   imageOutputs = [],
   videoBusy,
   onActiveTabChange,
@@ -170,7 +177,14 @@ export function VideoGalleryTab({
             }
           />
         ) : null}
-        {videoOutputs.length === 0 ? (
+        {videoOutputs.length === 0 && videoOutputsLoad !== "ready" ? (
+          <GalleryListWait
+            load={videoOutputsLoad}
+            loading={tStudio("videoGallery.empty.loading", { defaultValue: "Loading your saved clips..." })}
+            failed={tStudio("videoGallery.empty.failed", { defaultValue: "Your saved clips could not be loaded." })}
+            onRetry={onReloadVideoOutputs}
+          />
+        ) : videoOutputs.length === 0 ? (
           <div className="empty-state image-empty-state">
             <p>
               {tStudio("videoGallery.empty.body", {

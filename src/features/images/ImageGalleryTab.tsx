@@ -6,6 +6,7 @@ import { openProjectAt } from "../storyboard/projectRoute";
 import { Panel } from "../../components/Panel";
 import { ImageOutputCard } from "../../components/ImageOutputCard";
 import { PageHeaderActions } from "../../components/PageHeaderActions";
+import { GalleryListWait } from "../../components/gallery/GalleryListWait";
 import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
 import { useGrowingList } from "../../components/gallery/useGrowingList";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
@@ -22,10 +23,14 @@ import type {
   ImageGallerySort,
 } from "../../types/image";
 import { modelsPageRequest, type TabRequest } from "../../constants/tabRedirects";
+import type { OutputsLoad } from "../../utils/outputsLoad";
 import { canUpscale } from "../image/upscaleLogic";
 
 export interface ImageGalleryTabProps {
   imageOutputs: ImageOutputArtifact[];
+  /** How the read of `imageOutputs` stands: an empty list means "no images yet" only once it was read. */
+  imageOutputsLoad?: OutputsLoad;
+  onReloadImageOutputs?: () => void;
   /** Saved clips, only to count a project's clips in its header. */
   videoOutputs?: ProjectTagged[];
   filteredImageOutputs: ImageOutputArtifact[];
@@ -66,6 +71,8 @@ function imageItem(artifact: ImageOutputArtifact): SendItem {
 
 export function ImageGalleryTab({
   imageOutputs,
+  imageOutputsLoad = "ready",
+  onReloadImageOutputs,
   videoOutputs = [],
   filteredImageOutputs: hookFilteredImageOutputs,
   imageCatalog,
@@ -263,7 +270,14 @@ export function ImageGalleryTab({
           />
         ) : null}
 
-        {filteredImageOutputs.length === 0 ? (
+        {imageOutputs.length === 0 && imageOutputsLoad !== "ready" ? (
+          <GalleryListWait
+            load={imageOutputsLoad}
+            loading={tStudio("imageGallery.empty.loading", { defaultValue: "Loading your saved images..." })}
+            failed={tStudio("imageGallery.empty.failed", { defaultValue: "Your saved images could not be loaded." })}
+            onRetry={onReloadImageOutputs}
+          />
+        ) : filteredImageOutputs.length === 0 ? (
           <div className="empty-state image-empty-state">
             <div className="image-empty-state-copy">
               <p>

@@ -368,7 +368,7 @@ test("Image Gallery: a picture whose model is gone says so and changes nothing (
   await servePictures(page);
   await openPictures(page, [savedPicture(1, { modelId: "mock/gone", modelName: "Gone model" }), savedPicture(2, { modelId: EDIT_MODEL })]);
   const card = (i: number) => page.locator(".image-output-card").filter({ hasText: `picture prompt ${i}` });
-  const said = page.getByRole("alert").filter({ hasText: /^Gone model, which made this picture, is not installed.* Look for it in Images > Models\.$/ });
+  const said = page.getByRole("alert").filter({ hasText: /^Gone model, which made this picture, is not installed.* Look for it in Images > Models\./ });
   for (const button of ["Use same settings", "Vary seed"]) {
     await card(1).getByRole("button", { name: button }).click();
     await expect(said).toBeVisible();

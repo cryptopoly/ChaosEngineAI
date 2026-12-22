@@ -122,6 +122,7 @@ class FilmState:
     needs_still: list[int] = field(default_factory=list)  # shot numbers, 1-based in film order
     needs_clip: list[int] = field(default_factory=list)
     needs_redo: list[int] = field(default_factory=list)  # stale (inputs changed) or failed
+    own_footage: list[int] = field(default_factory=list)  # shots whose clip the person brings in: never made here
     missing_files: list[int] = field(default_factory=list)
     # Of those (ST-7): a picture that is gone, footage of the owner's own that is, and whether nothing made is left.
     lost_pictures: list[int] = field(default_factory=list)
@@ -371,6 +372,7 @@ def _render_state(folder: Path, newest_change: float) -> tuple[str, str | None, 
 def film_state(project: Any, folder: Path) -> FilmState:
     """Read one loaded project (``storyboard.models.Project``) and its folder."""
     from backend_service.storyboard.batch_queue import superseded
+    from backend_service.storyboard.deps import brought_in
 
     shots = sorted(project.shots, key=lambda s: s.order)
     state = FilmState(project_id=project.id, name=project.name, revision=project.revision, shots=len(shots),
@@ -383,11 +385,13 @@ def film_state(project: Any, folder: Path) -> FilmState:
         take = shot.active()
         if shot.startFrom == "generate" and not shot.stillPrompt.strip():
             state.no_prompt.append(number)
+        if shot.startFrom == "upload":
+            state.own_footage.append(number)
         if shot.status == "missing":
             state.missing_files.append(number)
             has_picture = bool(take and take.still and not shot._picture_gone)  # noqa: SLF001
             left = left or has_picture
-            if shot.startFrom == "upload" or take and take.clip and take.origin == "upload":
+            if shot.startFrom == "upload" or take and brought_in(take, "clip"):
                 state.lost_footage.append(number)
             elif shot.startFrom == "generate" and take and take.still and not has_picture:
                 state.lost_pictures.append(number)

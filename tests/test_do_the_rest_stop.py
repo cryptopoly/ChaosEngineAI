@@ -18,7 +18,7 @@ from backend_service.storyboard import ambience, candidates, spoken
 from backend_service.storyboard.batch import Batch
 from backend_service.storyboard.models import BatchRecord, BatchResult
 from backend_service.storyboard.store import ProjectStore
-from tests.storyboard_fixtures import FakeGenerators
+from tests.storyboard_fixtures import FakeGenerators, fake_mp4, png
 from tests.test_do_the_rest import RestCase, can_make
 from tests.test_keep_going_controller import FakeHooks
 
@@ -318,6 +318,131 @@ class CarryOnTests(StopCase):
         self.ended()
         self.assertEqual(self.read(project).before_nudge,
                          (rest.FAILED, "Some clips could not be made. Check them on the Clips step."))
+
+
+class MadeMeanwhileTests(StopCase):
+    """What the person adds or makes after Stop is theirs: Carry on does not make that step again and put it in the
+    film over it, and it goes on with the rest."""
+
+    def stopped(self, shots=4):
+        """Clip 1 is made; clip 2 is left of its run, and clips 3 and 4 of the run behind it."""
+        project = self.film_with_pictures(shots)
+        self.begin(project)
+        self.assertTrue(self.gens.started.acquire(timeout=10))
+        self.ctrl.stop(self.sid, "user_stopped")
+        self.gens.go.release(9)
+        self.ended()
+        return self.store.load(project.id)
+
+    def carry_on(self, project):
+        self.ctrl.resume(self.sid, grant_mode="auto", hours=2, app_request=object())
+        for _ in range(4):
+            self.ended()
+            self.ctrl.poll_waiting()
+        self.assertEqual(self.ctrl.status(self.sid)["stopCode"], "complete_rest", self.ctrl.status(self.sid))
+        return self.store.load(project.id)
+
+    def own(self, project, index, **what):
+        files = {"clip": lambda: fake_mp4(self.src / f"own{time.time_ns()}.mp4"), "still": lambda: png(self.src / f"own{time.time_ns()}.png")}
+        return self.op(project, "import_take", shotId=project.shots[index].id, **{k: str(files[k]()) for k in what})
+
+    def test_an_own_clip_stays_in_the_film(self):
+        project = self.stopped()
+        project = self.own(project, 2, clip=True)
+        own = project.shots[2].activeTake
+        project = self.carry_on(project)
+        self.assertEqual(self.gens.made(), [project.shots[n].id for n in (0, 1, 3)])
+        self.assertEqual((project.shots[2].activeTake, len(project.shots[2].takes)), (own, 2))
+        self.assertEqual([(r.state, r.error) for r in project.batches[1].results],
+                         [("skipped", "made or added since the pause"), ("done", None)])
+
+    def test_own_clips_for_all_that_was_left(self):
+        project = self.stopped()
+        for n in (1, 2, 3):
+            project = self.own(project, n, clip=True)
+        project = self.carry_on(project)
+        self.assertEqual(self.gens.made(), [project.shots[0].id])
+
+    def test_a_clip_made_on_the_row_is_not_made_again(self):
+        project = self.stopped()
+        batch = self.batch(project.id, "clip", shot_ids=[project.shots[2].id])  # completes the take with the picture
+        batch.start(None)
+        batch.run()
+        project = self.store.load(project.id)
+        row = project.shots[2].active().clip
+        project = self.carry_on(project)
+        self.assertEqual(self.gens.made(), [project.shots[n].id for n in (0, 2, 1, 3)])
+        self.assertEqual((project.shots[2].active().clip, len(project.shots[2].takes)), (row, 1))
+
+    def test_an_own_picture_gets_the_clip(self):
+        """A run of pictures and clips, stopped between a shot's two: the clip is made from the picture added since."""
+        project = self.op(self.new(shots=2), "set_flow", styleSkipped=True, castSkipped=True)
+        batch = self.batch(project.id, "both")
+        batch.start(None)
+        self.gens.go.release(9)
+        with mock.patch.object(self.gens, "make_clip", side_effect=lambda *a: self.fail("not yet")):
+            still, seen = self.gens.make_still, []
+
+            def make_still(shot, p):
+                seen.append(shot.id)
+                if len(seen) == 2:
+                    batch.pause()
+                return still(shot, p)
+
+            batch.make_still = make_still
+            batch.run()
+        project = self.own(self.store.load(project.id), 0, still=True)
+        own = project.shots[0].active()
+        again = self.batch(project.id, "both")
+        again.resume(batch.id, None)
+        again.run()
+        project = self.store.load(project.id)
+        clips = [c for c in self.gens.calls if c[0] == "clip"]
+        self.assertEqual(len(clips), 2)
+        self.assertEqual((project.shots[0].activeTake, bool(project.shots[0].active().clip)), (own.id, True))
+        self.assertEqual(project.shots[0].active().still, own.still)
+
+    def test_an_own_picture_instead_of_the_one_left_to_make(self):
+        project = self.op(self.new(shots=2), "set_flow", styleSkipped=True, castSkipped=True)
+        batch = self.batch(project.id, "still")
+        batch.start(None)
+        batch.pause()
+        batch.run()
+        self.assertEqual(self.states(project.id), ["paused"])
+        project = self.own(self.own(self.store.load(project.id), 0, still=True), 1, clip=True)
+        from backend_service.storyboard.batch import BatchRefused
+        from backend_service.storyboard.batch_queue import superseded
+
+        self.assertTrue(superseded(project, project.batches[0]))  # the bar does not offer it either
+        with self.assertRaisesRegex(BatchRefused, "Nothing left to resume"):
+            self.batch(project.id, "still").resume(batch.id, None)
+        self.assertEqual([c for c in self.gens.calls if c[0] == "still"], [])
+
+    def test_a_shot_that_changed_since_is_still_made(self):
+        project = self.stopped()
+        sid = project.shots[2].id
+        batch = self.batch(project.id, "clip", shot_ids=[sid])
+        batch.start(None)
+        batch.run()
+        project = self.op(self.store.load(project.id), "edit_shot", shotId=sid, motionPrompt="she turns around")
+        self.assertEqual(project.shots[2].status, "stale")
+        again = self.batch(project.id, "clip")
+        again.resume(project.batches[1].id, None)
+        self.assertEqual(again.steps, [(sid, "clip"), (project.shots[3].id, "clip")])
+        again.run()
+
+    def test_a_shot_of_own_footage_does_not_hold_the_run(self):
+        """Its clip is the person's to bring: neither a failed step nor a missing one is the run's to make."""
+        project = self.stopped(3)
+        project = self.op(self.own(project, 1, clip=True), "edit_shot", shotId=project.shots[1].id, startFrom="upload")
+
+        def failed(p, _folder):
+            p.shots[1].status = "failed"  # as the step made again left it
+
+        project = self.store.mutate(project.id, None, failed, "test", reversible=False)
+        project = self.op(project, "add_shot", title="mine", startFrom="upload")
+        project = self.carry_on(project)
+        self.assertEqual(self.gens.made(), [project.shots[0].id, project.shots[2].id])
 
 
 del RestCase, can_make  # not collected here again

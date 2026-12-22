@@ -17,7 +17,7 @@ from backend_service.storyboard.batch import Batch, BatchRefused
 from backend_service.storyboard.batch_queue import cancel_paused, superseded
 from backend_service.storyboard.models import BatchRecord, BatchResult, dump
 from backend_service.storyboard.timeline import shot_ready
-from tests.storyboard_fixtures import FakeGenerators, fake_mp4
+from tests.storyboard_fixtures import FakeGenerators, fake_mp4, png
 from tests.test_do_the_rest import RestCase
 from tests.test_storyboard_routes import H, StoryboardRouteCase
 
@@ -160,6 +160,21 @@ class LostInDoTheRest(LostCase):
             self.assertEqual(self.read(self.lose(project, "clip")).before_nudge,
                              ("step_failed", "The footage of shot 1 cannot be found. Find the file on the Clips step, then "
                                              "carry on."), start_from)
+
+    def test_a_lost_clip_of_the_app_is_made_again_from_an_own_picture(self):
+        """The clip completed the take of the picture that was brought in: it is no footage of the person's."""
+        project = self.film_of(self.new(shots=2))
+        project = self.op(project, "import_take", shotId=project.shots[0].id, still=str(png(self.src / "own.png")))
+        project = self.make(project)
+
+        def named(p, _folder):
+            p.shots[0].active().settings = {"clipModel": "A clip model"}  # as the real makers record
+
+        project = self.store.mutate(project.id, None, named, "test", reversible=False)
+        self.assertEqual((len(project.shots[0].takes), project.shots[0].active().origin), (1, "upload"))
+        project = self.lose(project, "clip")
+        self.assertIsNone(self.read(project).before_nudge)
+        self.assertEqual(self.start(project), [project.shots[0].id])
 
     def test_a_film_with_none_of_its_files_left_stops_the_run(self):
         project = self.make(self.film_of(self.new(shots=2)))

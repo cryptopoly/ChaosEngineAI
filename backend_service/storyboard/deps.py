@@ -145,10 +145,15 @@ def _own_model(take: Take, half: str) -> str | None:
         return ""
     if own:
         return str(own)
-    if settings.get("clipModel" if half == "still" else "stillModel") or (take.origin == "upload" and half == "still"):
-        return ""
     last = settings.get("model")
+    if settings.get("clipModel" if half == "still" else "stillModel") or take.origin == "upload" and (half == "still" or not last):
+        return ""
     return str(last) if last and (half == "clip" or not take.clip) else None
+
+
+def brought_in(take: Take, half: str) -> bool:
+    """The person brought this half of the take in (a picture or footage of their own): no model of the app made it."""
+    return take.origin == "upload" and bool(getattr(take, half)) and _own_model(take, half) == ""
 
 
 def models_in(project: Project, shot: Shot, take: Take) -> Models | None:

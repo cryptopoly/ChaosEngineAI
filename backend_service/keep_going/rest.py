@@ -90,7 +90,7 @@ def _pictures_left(project: Any) -> list[int]:
     from backend_service.storyboard.stages import has_picture
 
     shots = sorted(project.shots, key=lambda s: s.order)
-    return [n for n, shot in enumerate(shots, start=1) if not has_picture(shot)]
+    return [n for n, shot in enumerate(shots, start=1) if not has_picture(shot) and shot.startFrom != "upload"]
 
 
 def _untied(project: Any) -> dict[str, list[str]]:
@@ -257,7 +257,8 @@ def order_refusal(step: str | None, name: str, args: dict[str, Any], project_id:
 
 
 def _clips_left(film: FilmState) -> list[int]:
-    return sorted(set(film.needs_clip) | set(film.needs_redo) | set(film.missing_files))
+    """The clips the run makes: a shot of the person's own footage waits for them, not for the run."""
+    return sorted((set(film.needs_clip) | set(film.needs_redo)) - set(film.own_footage) | set(film.missing_files))
 
 
 def music_wanted(project: Any, film: FilmState, can_make: Callable[[], str | None] | None = None) -> bool:

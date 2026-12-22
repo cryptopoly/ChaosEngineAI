@@ -16,6 +16,7 @@ from backend_service.routes import storyboard_lead
 from backend_service.storyboard import deps, guide, quality
 from backend_service.storyboard.store import PROJECT_FILE
 from backend_service.storyboard.timeline import compute_timeline
+from tests.storyboard_fixtures import png
 from tests.test_storyboard_variations import Makers, VariationCase
 
 DRAFT = {"still": (640, 384), "clip": (640, 384)}
@@ -151,7 +152,8 @@ class NamedByHandTests(FreshCase):
 
     def setUp(self):
         super().setUp()
-        names = {"org/stills": "Maker still", "org/other": "Other still", "org/clips": "Maker clip", "org/slow": "Slow clip"}
+        names = {"org/stills": "Maker still", "org/other": "Other still", "org/clips": "Maker clip", "org/slow": "Slow clip",
+                 "org/fast": "Fast clip"}
         find = lambda model: {"id": model, "name": names[model]} if model in names else None  # noqa: E731
         for target in ("backend_service.helpers.images._find_image_variant", "backend_service.helpers.video._find_video_variant"):
             patcher = mock.patch(target, find)
@@ -159,7 +161,7 @@ class NamedByHandTests(FreshCase):
             self.addCleanup(patcher.stop)
 
     def named(self, p, **defaults):
-        return self.op(p, "edit_project", defaults=defaults)
+        return self.op(self.store.load(p.id), "edit_project", defaults=defaults)
 
     def test_the_model_the_takes_were_made_with(self):
         p = self.named(self.made(shots=2), imageModel="org/stills", finalImageModel="org/stills")
@@ -180,6 +182,72 @@ class NamedByHandTests(FreshCase):
         self.assertEqual(self.stale(self.named(p, videoModel="org/slow")), [1, 2])
         p = self.made(shots=2)
         self.assertEqual(self.stale(self.named(p, imageModel="org/unknown")), [1, 2])
+
+    def test_back_to_automatic_changes_nothing(self):
+        """What a take was made with is still fine once the app picks again, whoever had named the model."""
+        automatic = {"imageModel": None, "finalImageModel": None, "videoModel": None}
+        for named in (lambda p: self.named(p, imageModel="org/stills", videoModel="org/clips"), self.press_start):
+            p = self.named(named(self.made(shots=2)), **automatic)
+            self.assertEqual((p.defaults.imageModel, p.defaults.videoModel, self.stale(p)), (None, None, []))
+        p = self.named(self.new(shots=2), imageModel="org/stills", videoModel="org/clips")  # named before they were made
+        p = self.run_batch(p, Makers(self.src), "both")[1]
+        self.assertEqual(self.stale(self.named(p, **automatic)), [])
+
+    def test_another_model_and_back(self):
+        for first in ({}, {"imageModel": "org/stills", "videoModel": "org/clips"}):
+            p = self.run_batch(self.named(self.new(shots=2), **first), Makers(self.src), "both")[1]
+            p = self.named(p, videoModel="org/slow")
+            self.assertEqual(self.stale(p), [1, 2])
+            p = self.named(p, videoModel="org/clips")
+            self.assertEqual(self.stale(p), [], first)
+            p = self.named(self.named(p, imageModel="org/other"), imageModel="org/stills")
+            self.assertEqual(self.stale(p), [], first)
+
+    def test_a_start_that_named_another_model_and_then_automatic_again(self):
+        """Automatic may pick another model than the one the takes were made with; its name is no change (ST-1), and
+        neither is taking it away again."""
+        with mock.patch.dict(MODELS, {"video": {"id": "org/slow", "name": "Slow clip"}}):
+            p = self.press_start(self.made(shots=2))
+        self.assertEqual((p.defaults.videoModel, self.stale(p)), ("org/slow", []))
+        self.assertEqual(self.stale(self.named(p, videoModel="org/clips")), [])  # their own
+        self.assertEqual(self.stale(self.named(p, videoModel=None)), [])
+        self.assertEqual(self.stale(self.named(p, videoModel="org/slow")), [])
+        self.assertEqual(self.stale(self.named(p, videoModel="org/fast")), [1, 2])
+
+    def own_picture_with_a_clip(self):
+        p = self.new(shots=1)
+        p = self.op(p, "import_take", shotId=p.shots[0].id, still=str(png(self.src / "own.png", (9, 9, 9))))
+        return self.run_batch(p, Makers(self.src), "clip")[1]
+
+    def test_an_own_picture_has_no_model_that_could_differ(self):
+        p = self.own_picture_with_a_clip()
+        self.assertEqual(p.shots[0].active().settings.get("clipModel"), "Maker clip")
+        p = self.named(p, imageModel="org/other")
+        self.assertEqual(self.stale(p), [])
+        self.assertEqual(self.stale(self.named(p, videoModel="org/clips")), [])
+        self.assertEqual(self.stale(self.named(p, videoModel="org/slow")), [1])  # the clip has one
+        _, p = self.run_batch(self.own_picture_with_a_clip(), Makers(self.src), "redo-clip")  # a take of its own
+        self.assertEqual(self.stale(self.named(p, imageModel="org/other")), [])
+
+    def test_takes_of_an_older_version(self):
+        """Their fingerprint holds the raw setting (none, or the id), and nothing beside it says which."""
+        def older(p, **extra):
+            def change(q, _folder):
+                for take in (t for s in q.shots for t in s.takes):
+                    take.settings = {k: v for k, v in take.settings.items() if k not in ("imageModel", "videoModel", *extra)}
+            return self.store.mutate(p.id, None, change, "older", reversible=False)
+
+        ids = lambda half, name: {"Maker still": "org/stills", "Maker clip": "org/clips"}.get(name)  # noqa: E731
+        with mock.patch.object(deps, "_model_id", ids):
+            p = older(self.made(shots=2))
+            p = self.named(p, imageModel="org/stills", videoModel="org/clips")
+            self.assertEqual(self.stale(p), [])
+            p = self.named(older(p), imageModel=None, videoModel=None)
+            self.assertEqual(self.stale(p), [])
+            p = self.named(self.new(shots=2), imageModel="org/stills", videoModel="org/clips")
+            p = older(self.run_batch(p, Makers(self.src), "both")[1])
+            self.assertEqual(self.stale(self.named(p, videoModel=None)), [])
+            self.assertEqual(self.stale(self.named(p, videoModel="org/slow")), [1, 2])
 
     def test_the_same_model_with_a_new_size_is_stale(self):
         p = self.named(self.made(shots=2), imageModel="org/stills", videoModel="org/clips", fps=30)

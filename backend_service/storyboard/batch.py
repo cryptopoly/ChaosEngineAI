@@ -813,7 +813,7 @@ class Batch:
             result.state, result.takeId = "done", take.id
         if self._last_step(shot_id, kind):
             shot.activeTake = take.id
-            take.basis = deps.fingerprint(p, shot)
+            deps.stamp(p, shot, take)
             shot.status, shot.redo = "done", False
         else:
             shot.status = "queued"

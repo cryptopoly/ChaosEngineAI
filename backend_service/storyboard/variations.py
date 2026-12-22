@@ -270,7 +270,7 @@ def store_output(batch: "Batch", p: Project, folder: Path, shot_id: str, kind: s
             take.renderPass = "draft"  # either half at the draft size makes the take a draft
     put_media(folder, shot, take, kind, path, info)
     shot.takes.append(take)
-    take.basis = deps.fingerprint(p, shot, take)  # as if it were picked: its own style and lines (B1512)
+    deps.stamp(p, shot, take)  # as if it were picked: its own style and lines (B1512)
     if result is not None:
         result.state, result.takeId = "done", take.id
     if shot.activeTake is None:  # the one exception: a shot with no take in use is not left empty

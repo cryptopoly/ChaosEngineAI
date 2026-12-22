@@ -490,7 +490,8 @@
         "running": "검색 중...",
         "done": "검색 완료: 디스크의 채팅 모델 {total}개, 새로 찾음 {added}개, 더 이상 없음 {gone}개.",
         "away": "지금 {folder} 폴더를 열 수 없어 이전에 그곳에서 찾은 모델 {count}개가 목록에 나오지 않습니다. 드라이브를 다시 연결하거나 설정에서 폴더를 바꾸세요."
-      }
+      },
+      "subtitleSearch": "여기 모델 {total}개 중 {shown}개 · Hugging Face 저장소 {hub}개 · {installed}개 설치됨 · 디스크 {size}"
     },
     "hub": {
       "readme": {
@@ -510,7 +511,7 @@
         "quant": "양자화",
         "fileSize": "파일 크기",
         "memory": "필요 메모리",
-        "fit": "이 PC",
+        "fit": "이 컴퓨터",
         "downloads": "다운로드",
         "likes": "좋아요",
         "updated": "업데이트",
@@ -581,10 +582,10 @@
         "kind": "종류",
         "runs": "하드웨어",
         "anyHardware": "전체",
-        "runsHere": "이 PC에서 실행 가능"
+        "runsHere": "이 컴퓨터에서 실행 가능"
       },
       "section": {
-        "local": "이 PC와 카탈로그",
+        "local": "이 컴퓨터와 카탈로그",
         "hub": "Hugging Face"
       },
       "searching": "검색 중...",
@@ -593,7 +594,12 @@
       "localStill": "설치된 모델과 카탈로그 모델은 위에 계속 표시됩니다.",
       "nothingLeft": "현재 필터를 통과하는 다른 Hugging Face 결과가 없습니다.",
       "nothing": "이 검색에 맞는 Hugging Face 언어 모델이 없습니다.",
-      "more": "Hugging Face에서 더 보기"
+      "more": "Hugging Face에서 더 보기",
+      "unfit": {
+        "title": "그래도 {name}을(를) 내려받을까요?",
+        "body": "{reason}\n\n내려받으면 디스크 공간 {size}를 사용합니다.",
+        "confirm": "그래도 내려받기"
+      }
     }
   },
   "hubStats": {

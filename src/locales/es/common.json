@@ -235,7 +235,7 @@
     },
     "loadModel": "Cargar modelo",
     "restart": "Reiniciar",
-    "test": "Probar",
+    "test": "Comandos de prueba",
     "apiKey": "Clave de API",
     "apiKeyHint": "Necesaria como Authorization: Bearer … en cada llamada a /v1 y /api.",
     "waitingForBackend": "(esperando al backend…)",

@@ -235,7 +235,7 @@
     },
     "loadModel": "Загрузить модель",
     "restart": "Перезапустить",
-    "test": "Тест",
+    "test": "Команды для проверки",
     "apiKey": "API-ключ",
     "apiKeyHint": "Требуется как Authorization: Bearer … в каждом запросе /v1 и /api.",
     "waitingForBackend": "(ожидание бэкенда…)",

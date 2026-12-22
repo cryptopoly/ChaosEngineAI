@@ -490,7 +490,8 @@
         "running": "Analyse en cours...",
         "done": "Analyse terminée : {total, plural, one {# modèle de chat} other {# modèles de chat}} sur le disque, {added} en plus, {gone} en moins.",
         "away": "{folder} ne peut pas être ouvert pour le moment : {count, plural, one {le modèle qui s'y trouvait n'est pas affiché} other {les # modèles qui s'y trouvaient ne sont pas affichés}}. Rebranchez le disque ou changez de dossier dans les Paramètres."
-      }
+      },
+      "subtitleSearch": "{shown} sur {total, plural, one {# modèle} other {# modèles}} ici · {hub, plural, one {# dépôt} other {# dépôts}} sur Hugging Face · installés : {installed} · {size} sur le disque"
     },
     "hub": {
       "readme": {
@@ -510,7 +511,7 @@
         "quant": "Quant",
         "fileSize": "Taille du fichier",
         "memory": "Mémoire requise",
-        "fit": "Sur ce PC",
+        "fit": "Sur cet ordinateur",
         "downloads": "Téléchargements",
         "likes": "J’aime",
         "updated": "Mis à jour",
@@ -581,10 +582,10 @@
         "kind": "Type",
         "runs": "Matériel",
         "anyHardware": "Tous",
-        "runsHere": "Tourne sur ce PC"
+        "runsHere": "Fonctionne sur cet ordinateur"
       },
       "section": {
-        "local": "Sur ce PC et dans le catalogue",
+        "local": "Sur cet ordinateur et dans le catalogue",
         "hub": "Hugging Face"
       },
       "searching": "Recherche...",
@@ -593,7 +594,12 @@
       "localStill": "Les modèles installés et du catalogue restent listés plus haut.",
       "nothingLeft": "Aucun autre résultat Hugging Face ne passe les filtres actuels.",
       "nothing": "Hugging Face n’a aucun modèle de langage pour cette recherche.",
-      "more": "Afficher plus de Hugging Face"
+      "more": "Afficher plus de Hugging Face",
+      "unfit": {
+        "title": "Télécharger {name} quand même ?",
+        "body": "{reason}\n\nLe téléchargement occupe {size} sur le disque.",
+        "confirm": "Télécharger quand même"
+      }
     }
   },
   "hubStats": {

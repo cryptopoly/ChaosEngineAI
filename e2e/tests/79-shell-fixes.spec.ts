@@ -168,3 +168,73 @@ test.describe("At 375 px (SC-19)", () => {
     await insidePage(page, ".model-action-menu[open] .model-action-menu__list");
   });
 });
+
+test.describe("Hugging Face results (SC-13, SC-20)", () => {
+  const repo = "someone/Huge-70B-GGUF";
+  const hubModel = {
+    repo, name: "Huge-70B-GGUF", provider: "someone", link: `https://huggingface.co/${repo}`, format: "GGUF", kind: "quantized",
+    downloads: 1200, likes: 40, lastModified: "2026-12-10T00:00:00Z", createdAt: "2026-12-01T00:00:00Z", tags: [], pipelineTag: "text-generation",
+    baseModel: null, license: "mit", architecture: "llama", contextLength: 131072, paramsB: 70, gated: false, availableLocally: false,
+  };
+  const quant = {
+    file: "Huge-70B-Q4_K_M.gguf", label: "Q4_K_M", bytes: 41.6e9, downloadBytes: 41.6e9, parts: 1, projector: null, drafters: [], downloaded: false,
+    fit: { status: "wont-fit", needGb: 46.2, usableGb: 24, headroomPct: -92, reason: "Weights 41.6 GB + 4.6 GB cache.", basis: "estimated" },
+  };
+
+  test("a size that will not fit says why and asks before it downloads", async ({ page }) => {
+    await mockLibrary(page);
+    const downloads: unknown[] = [];
+    await page.route("**/api/models/hub-search*", (route) => route.fulfill({ json: { results: [hubModel], nextCursor: null, exact: false, error: null } }));
+    await page.route("**/api/models/hub-repo*", (route) => route.fulfill({
+      json: { repo, info: hubModel, quants: [quant], whole: null, best: quant.file, picked: null, files: [{ path: quant.file, sizeBytes: quant.bytes }], error: null },
+    }));
+    await page.route("**/api/models/hub-readme*", (route) => route.fulfill({ json: { repo, markdown: "# Huge", truncated: false, error: null } }));
+    await page.route("**/api/models/download", async (route) => {
+      downloads.push(route.request().postDataJSON());
+      await route.fulfill({ json: { download: { repo, state: "downloading", progress: 0, downloadedGb: 0, totalGb: 41.6, error: null } } });
+    });
+    await goTo(page, "Chat", "Models");
+    await page.getByRole("searchbox").first().fill("huge 70b");
+    await expect(page.getByText(/1 repository on Hugging Face/)).toBeVisible();
+    const row = page.locator(".model-card, .models-row, [data-model-id]", { hasText: "Huge-70B-GGUF" }).last();
+    const dialog = page.getByRole("alertdialog");
+    await row.getByRole("button", { name: /^Download/ }).first().click();
+    await expect(dialog).toContainText("Won't fit. Weights 41.6 GB + 4.6 GB cache.");
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    expect(downloads).toEqual([]);
+
+    await row.getByText("Huge-70B-GGUF").first().click();
+    await expect(page.locator(".hub-panel__unfit")).toContainText("Won't fit.");
+    const button = page.getByTestId("hub-download-quant");
+    await expect(button).toHaveClass("secondary-button");
+    await button.click();
+    await expect(dialog).toContainText("41.6 GB of disk space");
+    await dialog.getByRole("button", { name: "Download anyway" }).click();
+    await expect.poll(() => downloads.length).toBe(1);
+  });
+});
+
+test("Sidebar section labels read at 4.5:1 or better in both themes (SC-21)", async ({ page }) => {
+  await openApp(page);
+  for (const theme of ["dark", "light"]) {
+    await page.evaluate((name) => document.documentElement.setAttribute("data-theme", name), theme);
+    const label = page.locator(".nav-section-label").first();
+    const ratio = await label.evaluate((el) => {
+      const parse = (colour: string) => (colour.match(/[\d.]+/g) ?? []).map(Number);
+      const lum = (rgb: number[]) => {
+        const [r, g, b] = rgb.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      let back: number[] = [];
+      for (let at: Element | null = el; at; at = at.parentElement) {
+        const colour = parse(getComputedStyle(at).backgroundColor);
+        if ((colour[3] ?? 1) === 1) { back = colour; break; }
+      }
+      const style = getComputedStyle(el);
+      const seen = parse(style.color).slice(0, 3).map((v, i) => v * Number(style.opacity) + back[i] * (1 - Number(style.opacity)));
+      const [light, dark] = [lum(seen), lum(back.slice(0, 3))].sort((a, b) => b - a);
+      return (light + 0.05) / (dark + 0.05);
+    });
+    expect(ratio, theme).toBeGreaterThanOrEqual(4.5);
+  }
+});

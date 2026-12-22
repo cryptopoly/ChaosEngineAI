@@ -235,7 +235,7 @@
     },
     "loadModel": "Modell laden",
     "restart": "Neu starten",
-    "test": "Test",
+    "test": "Testbefehle",
     "apiKey": "API-Schlüssel",
     "apiKeyHint": "Erforderlich als Authorization: Bearer … bei jedem /v1- und /api-Aufruf.",
     "waitingForBackend": "(warte auf Backend…)",

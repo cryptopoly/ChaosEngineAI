@@ -235,7 +235,7 @@
     },
     "loadModel": "yab yIchu'",
     "restart": "yItaghqa'",
-    "test": "yIwaH",
+    "test": null,
     "apiKey": "API key",
     "apiKeyHint": "/v1 /api je tlhob Hoch Authorization: Bearer … poQlu'.",
     "waitingForBackend": "(qoD pat loStaH…)",

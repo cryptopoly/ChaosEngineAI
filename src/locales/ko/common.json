@@ -235,7 +235,7 @@
     },
     "loadModel": "모델 로드",
     "restart": "재시작",
-    "test": "테스트",
+    "test": "테스트 명령",
     "apiKey": "API 키",
     "apiKeyHint": "모든 /v1 및 /api 호출에 Authorization: Bearer …로 필요합니다.",
     "waitingForBackend": "(백엔드 대기 중…)",

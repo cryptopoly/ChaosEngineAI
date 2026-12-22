@@ -291,16 +291,25 @@ export function ChatModelsPage({
   return (
     <ModelsPage<ChatModelEntry>
       className="chat-models-page"
-      subtitle={(counts) =>
-        t("models.chat.subtitle", {
-          defaultValue:
-            "{shown} of {total, plural, one {# model} other {# models}} · {installed} installed · {size} on disk · {dirs, plural, one {# directory} other {# directories}}",
-          ...counts,
-          // Nothing on disk is 0 GB, not "Unknown" (a word that also stayed English in every language).
-          size: libraryTotalSizeGb > 0 ? sizeLabel(libraryTotalSizeGb) : "0 GB",
-          dirs: enabledDirectoryCount,
-        })
-      }
+      subtitle={(counts) => {
+        // Nothing on disk is 0 GB, not "Unknown" (a word that also stayed English in every language).
+        const size = libraryTotalSizeGb > 0 ? sizeLabel(libraryTotalSizeGb) : "0 GB";
+        return searching && !hub.loading && !hub.error
+          ? t("models.chat.subtitleSearch", {
+              defaultValue:
+                "{shown} of {total, plural, one {# model} other {# models}} here · {hub, plural, one {# repository} other {# repositories}} on Hugging Face · {installed} installed · {size} on disk",
+              ...counts,
+              hub: hubTable.hubCount,
+              size,
+            })
+          : t("models.chat.subtitle", {
+              defaultValue:
+                "{shown} of {total, plural, one {# model} other {# models}} · {installed} installed · {size} on disk · {dirs, plural, one {# directory} other {# directories}}",
+              ...counts,
+              size,
+              dirs: enabledDirectoryCount,
+            });
+      }}
       beforeList={
         <div className="chat-models-tools">
           {shareNotice ? (

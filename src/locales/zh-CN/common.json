@@ -235,7 +235,7 @@
     },
     "loadModel": "加载模型",
     "restart": "重启",
-    "test": "测试",
+    "test": "测试命令",
     "apiKey": "API 密钥",
     "apiKeyHint": "每次 /v1 和 /api 调用都需要作为 Authorization: Bearer … 提供。",
     "waitingForBackend": "(正在等待后端…)",

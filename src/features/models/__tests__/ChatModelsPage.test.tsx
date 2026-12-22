@@ -390,6 +390,37 @@ describe("an open Hugging Face repository", () => {
     expect(markup).toContain('title="https://example.org"');
     expect(markup).toContain("[badge]");
   });
+
+  it("leaves out a pasted picture's file type and names a note in plain words (SC-20)", () => {
+    const markup = renderToStaticMarkup(
+      <HubReadmeText
+        markdown={"![image/png](https://t.example/a.png) ![chart.webp](https://t.example/b.webp) ![Speed by size](https://t.example/c.png)\n\n> [!IMPORTANT]\n> Use the newest build.\n\n> [!Tip] inline"}
+        onOpenExternalUrl={vi.fn()}
+      />,
+    );
+    expect(markup).not.toContain("image/png");
+    expect(markup).not.toContain("chart.webp");
+    expect(markup).toContain("[Speed by size]");
+    expect(markup).not.toContain("[!IMPORTANT]");
+    expect(markup.replace(/\s+/g, " ")).toContain("<p><strong>Important</strong></p> <p>Use the newest build.</p>");
+  });
+
+  it("says why a size is not for this computer and makes its button the second choice (SC-13)", () => {
+    const bad = { status: "wont-fit" as const, needGb: 41.6, usableGb: 22, headroomPct: -89, reason: "Weights 38 GB", basis: "estimated" as const };
+    const big = makeHubDetail({ quants: [makeHubQuant({ fit: bad })] });
+    const markup = renderToStaticMarkup(<HubRepoPanel {...props} detail={big} />);
+    expect(markup).toMatch(/class="secondary-button" data-testid="hub-download-quant"/);
+    expect(markup).toMatch(/<p class="hub-panel__unfit">Won(&#x27;|')t fit\. Weights 38 GB Needs about 42 GB of 22 GB usable/);
+    const other = { ...bad, status: "unknown" as const, needGb: null, headroomPct: null, reason: "MLX models run only on a Mac with Apple Silicon." };
+    const whole = renderToStaticMarkup(
+      <HubRepoPanel {...props} detail={makeHubDetail({ quants: [], best: null, whole: { bytes: 6.2e9, downloaded: false, fit: other } })} />,
+    );
+    expect(whole).toMatch(/<p class="hub-panel__unfit">Not for this machine\. MLX models run only on a Mac with Apple Silicon\.<\/p>/);
+    expect(whole).toMatch(/<button type="button" class="secondary-button">Download · 6\.2 GB/);
+    const fits = renderToStaticMarkup(<HubRepoPanel {...props} detail={detail} />);
+    expect(fits).toMatch(/class="primary-button" data-testid="hub-download-quant"/);
+    expect(fits).not.toContain("hub-panel__unfit");
+  });
 });
 
 // ── Fixtures from the old My Models tests ───────────────────────────────

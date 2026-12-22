@@ -235,7 +235,7 @@
     },
     "loadModel": "載入模型",
     "restart": "重新啟動",
-    "test": "測試",
+    "test": "測試命令",
     "apiKey": "API 金鑰",
     "apiKeyHint": "每個 /v1 與 /api 呼叫都必須在 Authorization: Bearer … 中提供。",
     "waitingForBackend": "(等待後端…)",

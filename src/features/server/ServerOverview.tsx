@@ -132,7 +132,7 @@ export function ServerOverview({
             type="button"
             onClick={() => { onTestModelIdChange(null); onShowRemoteTestChange(true); }}
           >
-            {t("serverTab.test", { defaultValue: "Test" })}
+            {t("serverTab.test", { defaultValue: "Test commands" })}
           </button>
           <ActionMenu
             label={t("serverTab.moreActions", { defaultValue: "More server actions" })}
@@ -299,7 +299,7 @@ export function ServerOverview({
                       type="button"
                       onClick={() => { onTestModelIdChange(w.ref); onShowRemoteTestChange(true); }}
                     >
-                      {t("serverTab.test", { defaultValue: "Test" })}
+                      {t("serverTab.test", { defaultValue: "Test commands" })}
                     </button>
                   </div>
                 </div>

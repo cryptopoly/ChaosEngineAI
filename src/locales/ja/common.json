@@ -235,7 +235,7 @@
     },
     "loadModel": "モデルを読み込む",
     "restart": "再起動",
-    "test": "テスト",
+    "test": "テストコマンド",
     "apiKey": "API キー",
     "apiKeyHint": "すべての /v1 および /api 呼び出しで Authorization: Bearer … として必須です。",
     "waitingForBackend": "(バックエンドを待機中…)",

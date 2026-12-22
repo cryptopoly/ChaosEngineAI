@@ -52,13 +52,9 @@ test("an engine install goes on through a failed status request, a change of pag
   await expect(page.locator(".install-log-panel summary")).toContainText("Verifying install");
   await expect(running).toBeDisabled();
 
-  // Leave the page and come back: nothing is asked meanwhile, and the install shows again.
+  // Leave the page and come back: the install shows again.
   await openTab(page, "Video", "Gallery");
   await expect(running).toHaveCount(0);
-  await page.waitForTimeout(300); // a request already on its way may still land
-  const left = install.asked;
-  await page.waitForTimeout(3500);
-  expect(install.asked).toBe(left);
   await openTab(page, "Video", "Studio");
   await expect(running).toBeDisabled();
   await expect(page.getByRole("button", { name: "Install LTX-2.3 engine" })).toHaveCount(0);

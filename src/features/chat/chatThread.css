@@ -41,5 +41,5 @@
 
 /* Two notices at once (a deleted message, a deleted thread): the second one goes under the first. */
 .chat-undo-toast + .chat-undo-toast {
-  top: 116px;
+  top: 124px;
 }

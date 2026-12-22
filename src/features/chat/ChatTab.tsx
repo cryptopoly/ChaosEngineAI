@@ -2,7 +2,7 @@ import type { ReactNode, Ref } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
-import type { ChatSession, ChatThinkingMode, ModelCapabilities, ModelLoadingState, LaunchPreferences, SystemStats, WarmModel } from "../../types";
+import type { ChatMessage, ChatSession, ChatThinkingMode, ModelCapabilities, ModelLoadingState, LaunchPreferences, SystemStats, WarmModel } from "../../types";
 
 /**
  * Phase 2.12: imported here so the type appears in the ChatTab module
@@ -27,6 +27,7 @@ import { BusyAdviceNotice } from "../../components/BusyAdviceNotice";
 import { pickChatAdvice } from "../../components/busyAdvice";
 import { ChatModelControl } from "./ChatModelControl";
 import { replyEnded } from "./chatTurns";
+import { placeOf } from "./messageUndo";
 import { useChatThreadOverrides } from "./useChatThreadOverrides";
 import { matchSlashCommands, type SlashCommand, type SlashCommandContext } from "./slashCommands";
 
@@ -49,6 +50,8 @@ import { matchSlashCommands, type SlashCommand, type SlashCommandContext } from 
 const NARROW_CHAT_QUERY = "(max-width: 1180px)";
 /** How long a deleted thread can be brought back before it is deleted for good (CHAT-2). */
 const DELETE_UNDO_MS = 8000;
+/** After Undo: its button goes with the notice, and the keyboard goes on from here. */
+const focusComposer = () => document.querySelector<HTMLTextAreaElement>(".composer textarea")?.focus();
 
 function useNarrowChat(): boolean {
   const query = typeof window !== "undefined" && typeof window.matchMedia === "function"
@@ -82,10 +85,10 @@ export interface ChatTabProps {
   serverLoading: ModelLoadingState | null;
   /** The model that is loading, also before the workspace says so. */
   loadingModelName?: string | null;
+  endingLoad?: boolean;
   loadedModelRef: string | undefined;
   loadedModelCapabilities?: ModelCapabilities | null;
   /** Phase 3.2 hotfix: engine name for the currently-loaded model.
-  endingLoad?: boolean;
    * Used by the KV strategy chip to filter strategies the substrate
    * can actually run. */
   loadedModelEngine?: string | null;
@@ -190,10 +193,10 @@ export function ChatTab({
   chatScrollRef,
   serverLoading,
   loadingModelName = null,
+  endingLoad = false,
   loadedModelRef,
   loadedModelCapabilities,
   loadedModelEngine,
-  endingLoad = false,
   engineLabel,
   launchSettings,
   warmModels,
@@ -288,6 +291,7 @@ export function ChatTab({
     deleteTimerRef.current = window.setTimeout(commitPendingDelete, DELETE_UNDO_MS);
   }, [activeChatFromState?.id, allChatSessions, commitPendingDelete, onCreateSession, onSetActiveChatId]);
   const undoDelete = useCallback(() => {
+    focusComposer();
     if (deleteTimerRef.current != null) window.clearTimeout(deleteTimerRef.current);
     deleteTimerRef.current = null;
     const pending = pendingDeleteRef.current;
@@ -297,7 +301,10 @@ export function ChatTab({
   }, [onSetActiveChatId]);
 
   // SC-18: a deleted message is gone at once, for the backend too. Undo puts it back.
-  const [messageUndo, setMessageUndo] = useState<{ chatId: string; putBack: () => void } | null>(null);
+  const [messageUndo, setMessageUndo] = useState<{ chatId: string; after?: ChatMessage; putBack: () => void } | null>(null);
+  // Its place is after that message. A Retry may take that one away, and then the place is gone with it.
+  const canUndoMessage = messageUndo !== null && messageUndo.chatId === activeChat?.id
+    && (!messageUndo.after || placeOf(activeChat.messages, messageUndo.after) >= 0);
   useEffect(() => {
     if (!messageUndo) return undefined;
     const timer = window.setTimeout(() => setMessageUndo(null), DELETE_UNDO_MS);
@@ -305,8 +312,9 @@ export function ChatTab({
   }, [messageUndo]);
   const deleteMessage = async (index: number) => {
     const chatId = activeChat?.id;
+    const after = activeChat?.messages[index - 1];
     const putBack = await onDeleteMessage(index);
-    if (chatId && putBack) setMessageUndo({ chatId, putBack });
+    if (chatId && putBack) setMessageUndo({ chatId, after, putBack });
   };
 
   const voice = useVoice();
@@ -543,6 +551,7 @@ export function ChatTab({
               loadedModelCapabilities={loadedModelCapabilities ?? null}
               serverLoading={serverLoading}
               loadingModelName={loadingModelName}
+              endingLoad={endingLoad}
               modelBusyLabel={modelBusyLabel}
               busy={busy}
               turnBusy={chatBusySessionId === activeChat?.id}
@@ -551,7 +560,6 @@ export function ChatTab({
               onOneTurnOverrideChange={onOneTurnOverrideChange}
               onOpenModelSelector={onOpenModelSelector}
               onLoadModel={onLoadModel}
-              endingLoad={endingLoad}
               onUnloadModel={onUnloadModel}
             />
           }
@@ -600,13 +608,14 @@ export function ChatTab({
           installingPackage={installingPackage}
           onReloadWithVision={onReloadWithVision}
         />
-        {messageUndo && messageUndo.chatId === activeChat?.id ? (
+        {canUndoMessage ? (
           <div className="chat-undo-toast" role="status">
             <span>{t("thread.messageDeleted", { defaultValue: "Message deleted" })}</span>
             <button
               type="button"
               className="secondary-button"
               onClick={() => {
+                focusComposer();
                 messageUndo.putBack();
                 setMessageUndo(null);
               }}

@@ -112,15 +112,72 @@ test.describe("wide window", () => {
     await expect(thread).toContainText("Send a message to start the conversation.");
   });
 
-  test("SC-18: a deleted message has Undo, which puts it back at its place after a new message too", async ({ page }) => {
-    await page.clock.install();
-    // The backend's copy of the thread, changed as it does it (tests/test_chat_sessions_kept.py).
+  test("SC-15: one cancel ends the load, however often Cancel load and Stop are clicked", async ({ page }) => {
+    // The thread's model is not the loaded one, so its message loads it first.
+    const other = PC_LIBRARY[1].name;
+    await openChat(page, { thread: false, otherThreads: [{ ...BOATS, model: "Mock Coder 14B", modelRef: other, canonicalRepo: other }] });
+    const asked: string[] = [];
+    let endLoad = () => undefined as void;
+    await page.route("**/api/models/load", async (route) => {
+      await new Promise<void>((resolve) => { endLoad = resolve; });
+      await route.fulfill({ status: 500, json: { detail: "Model load cancelled." } });
+    });
+    await page.route("**/api/models/load/cancel", async (route) => {
+      asked.push("cancel");
+      await route.fulfill({ json: { cancelled: true } });
+    });
+    let loadEnded = Promise.resolve();
+    await page.route("**/api/models/unload", async (route) => {
+      asked.push("unload");
+      await loadEnded; // as the backend does
+      await route.fulfill({ json: { runtime: loadedModel("pc") } });
+    });
+    const cancel = page.getByRole("button", { name: "Cancel load" });
+    const cancelling = page.getByRole("button", { name: "Cancelling..." });
+    const loading = async () => {
+      loadEnded = page.waitForResponse("**/api/models/load").then(() => undefined);
+      await draft(page).fill("And two days?");
+      await sendButton(page).click();
+      await expect(cancel).toBeEnabled();
+    };
+    const ended = async () => {
+      endLoad();
+      await expect(cancel.or(cancelling)).toHaveCount(0);
+      await expect(draft(page)).toHaveValue("And two days?");
+      await expect(banner(page)).toHaveCount(0);
+    };
+
+    await loading();
+    await cancel.dblclick();
+    await expect(cancelling).toBeDisabled();
+    await stopButton(page).click();
+    await expect(stopButton(page)).toHaveCount(0);
+    await ended();
+    expect(asked).toEqual(["unload"]);
+
+    await loading();
+    await stopButton(page).click();
+    await expect(cancelling).toBeDisabled();
+    await ended();
+    expect(asked).toEqual(["unload", "cancel"]);
+
+    await loading(); // the next load can be cancelled again
+    await cancel.click();
+    await ended();
+    expect(asked).toEqual(["unload", "cancel", "unload"]);
+    expect(await sentBodies(page)).toEqual([]);
+  });
+
+  /** A saved thread of two questions, changed as the backend does it (tests/test_chat_sessions_kept.py). */
+  async function openTrip(page: Page) {
     let saved = [said("m0", "Where do we park?"), answer("m0", "Behind the net loft."), said("m2", "And the boats?"), answer("m2", "At nine.")];
     const world: ChatWorld = { thread: false, otherThreads: [chat("session-1", "Trip", saved)] };
     const asked: unknown[] = [];
+    await page.clock.install();
     await openChat(page, world);
-    const keep = (messages: Message[]) => {
-      saved = messages;
+    await page.clock.pauseAt(Date.now() + 60_000); // the notice goes when a test says so, not when the computer is slow
+    const keep = (change: (messages: Message[]) => Message[]) => {
+      saved = change(saved);
       world.otherThreads = [chat("session-1", "Trip", saved)];
       return world.otherThreads[0];
     };
@@ -128,12 +185,19 @@ test.describe("wide window", () => {
       const body = route.request().postDataJSON() as { deleteMessage?: string; restoreMessage?: { message: Message; before: string[] } };
       asked.push(body);
       const back = body.restoreMessage;
-      const at = back ? saved.findIndex((m) => m.id === back.before.at(-1)) + 1 : 0;
-      await route.fulfill({ json: { session: keep(back
-        ? [...saved.slice(0, at), back.message, ...saved.slice(at)]
-        : saved.filter((m) => m.id !== body.deleteMessage)) } });
+      await route.fulfill({ json: { session: keep((messages) => {
+        if (!back) return messages.filter((m) => m.id !== body.deleteMessage);
+        const at = messages.findIndex((m) => m.id === back.before.at(-1)) + 1;
+        return [...messages.slice(0, at), back.message, ...messages.slice(at)];
+      }) } });
     });
     const remove = (n: number) => bubbles(page).nth(n).getByRole("button", { name: "Delete message" }).click();
+    const retry = (n: number) => bubbles(page).nth(n).getByRole("button", { name: "Retry response" }).click();
+    return { keep, asked, remove, retry };
+  }
+
+  test("SC-18: a deleted message has Undo, which puts it back at its place after a new message too", async ({ page }) => {
+    const { keep, asked, remove } = await openTrip(page);
 
     await remove(1);
     await expect(notice(page)).toContainText("Message deleted");
@@ -143,13 +207,14 @@ test.describe("wide window", () => {
     await expect(bubbles(page).last()).toContainText("Chips");
     await notice(page).getByRole("button", { name: "Undo" }).click();
     await expect(notice(page)).toHaveCount(0);
+    await expect(draft(page)).toBeFocused();
     await expect(bubbles(page)).toHaveCount(6); // while the reply is written
     await expect(bubbles(page).nth(1)).toContainText("Behind the net loft.");
     await push(page, [{ token: "and tea." }]);
     await expect(bubbles(page).last()).toContainText("Chips and tea.");
     expect(asked).toMatchObject([{ deleteMessage: "m0-reply" }, { restoreMessage: { message: { id: "m0-reply" }, before: ["m0"] } }]);
     await push(page, [{ done: true, assistant: {}, runtime: loadedModel("pc"),
-      session: keep([...saved, said("m4", "Any food?"), answer("m4", "Chips and tea.")]) }], true);
+      session: keep((messages) => [...messages, said("m4", "Any food?"), answer("m4", "Chips and tea.")]) }], true);
     await expect(stopButton(page)).toHaveCount(0);
     await expect(bubbles(page)).toHaveCount(6);
 
@@ -162,6 +227,54 @@ test.describe("wide window", () => {
     await expect(bubbles(page).last()).toContainText("Chips and tea.");
     await expect(bubbles(page)).toHaveCount(5);
     await expect(page.getByText("At nine.")).toHaveCount(0);
+  });
+
+  test("SC-18: a Retry that takes the message before it away takes Undo too, and one after it does not", async ({ page }) => {
+    const { keep, remove, retry } = await openTrip(page);
+    const done = (change: (messages: Message[]) => Message[]) => push(page, [{ done: true, assistant: {}, runtime: loadedModel("pc"), session: keep(change) }], true);
+    const words = async (text: string) => {
+      await push(page, [{ token: text }]);
+      await expect(bubbles(page).last()).toContainText(text);
+    };
+
+    // The last reply is deleted and its question asked again. Without a word, all is as it was, Undo too.
+    await remove(3);
+    await expect(notice(page)).toBeVisible();
+    await retry(2);
+    await expect(stopButton(page)).toBeVisible();
+    await expect(notice(page)).toHaveCount(0);
+    await push(page, [{ done: true, cancelled: true, assistant: {}, runtime: loadedModel("pc"), session: keep((messages) => messages) }], true);
+    await expect(stopButton(page)).toHaveCount(0);
+    await expect(notice(page)).toBeVisible();
+    await retry(2);
+    await words("At ten.");
+    await expect(notice(page)).toHaveCount(0);
+    await done((messages) => [...messages.slice(0, 2), said("m3", "And the boats?"), answer("m3", "At ten.")]);
+    await expect(stopButton(page)).toHaveCount(0);
+    await expect(notice(page)).toHaveCount(0);
+
+    // A reply before the question that is asked again keeps its place.
+    await remove(1);
+    await retry(2);
+    await words("At noon.");
+    await expect(notice(page)).toBeVisible();
+    await done((messages) => [messages[0], said("m4", "And the boats?"), answer("m4", "At noon.")]);
+    await expect(stopButton(page)).toHaveCount(0);
+    await notice(page).getByRole("button", { name: "Undo" }).click();
+    await expect(bubbles(page)).toHaveCount(4);
+    await expect(bubbles(page).nth(1)).toContainText("Behind the net loft.");
+
+    // The last reply is deleted, and an earlier one written again in the place of all that follows.
+    await remove(3);
+    await expect(notice(page)).toBeVisible();
+    await retry(1);
+    await page.getByRole("alertdialog").getByRole("button", { name: "Retry", exact: true }).click();
+    await words("In the yard.");
+    await expect(notice(page)).toHaveCount(0);
+    await done(() => [said("m5", "Where do we park?"), answer("m5", "In the yard.")]);
+    await expect(stopButton(page)).toHaveCount(0);
+    await expect(bubbles(page)).toHaveCount(2);
+    await expect(notice(page)).toHaveCount(0);
   });
 
   test("while another chat's reply is written, this one says so, leads there and has no Stop for it", async ({ page }) => {
@@ -184,6 +297,7 @@ test.describe("wide window", () => {
 
     await line.getByRole("button", { name: "Go to that chat" }).click();
     await expect(bubbles(page).last()).toContainText("Behind the");
+    await expect(draft(page)).toBeFocused();
     await expect(line).toHaveCount(0);
     await stopButton(page).click();
     await expect.poll(() => cancelled).toEqual(["session-phase5"]);

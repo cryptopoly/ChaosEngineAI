@@ -310,7 +310,14 @@ export function ChatComposer({
         <div className="composer-other-chat" role="status">
           <span>{otherChatNotice}</span>
           {onOpenOtherChat ? (
-            <button type="button" className="secondary-button" onClick={onOpenOtherChat}>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => {
+                textareaRef.current?.focus(); // this button goes with the notice
+                onOpenOtherChat();
+              }}
+            >
               {t("composer.goToChat", { defaultValue: "Go to that chat" })}
             </button>
           ) : null}

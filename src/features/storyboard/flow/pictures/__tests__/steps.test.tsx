@@ -68,12 +68,12 @@ const quality = {
   takes: {},
 } as unknown as StoryboardQuality;
 
-function mount(Step: typeof PicturesStep, shots: StoryboardShot[], guide: Partial<StoryboardGuide> = {}) {
+function mount(Step: typeof PicturesStep, shots: StoryboardShot[], guide: Partial<StoryboardGuide> = {}, batch: unknown = null) {
   const p = { ...project(shots), references: { styles: [], characters: [], places: [] } } as unknown as FlowStepProps["project"];
   const story = {
     op: vi.fn(async () => true),
     startBatch: vi.fn(async () => true),
-    batch: null,
+    batch,
     waitingRuns: [],
     busy: false,
   } as unknown as FlowStepProps["story"];
@@ -105,6 +105,13 @@ describe("the Pictures step", () => {
     const time = all(m.tree(), (el) => typeof el.props.what === "string")[0].props as { what: string; figure: unknown };
     expect(time.what).toBe("1 picture with Picture model");
     expect(time.figure).toEqual({ seconds: 30, measured: true });
+  });
+
+  it("offers no second Make while a run works or waits to be resumed: it would make the same pictures twice (ST-5)", () => {
+    for (const state of ["queued", "running", "paused"]) {
+      const m = mount(PicturesStep, shots(), {}, { id: "b1", state, results: [{ shotId: "a", kind: "still", state: "queued" }] });
+      expect(button(m.tree(), "Make a picture for")).toBeUndefined();
+    }
   });
 
   it("Variations sends more-stills at full size with the count picked on the row", () => {
@@ -217,6 +224,14 @@ describe("the Clips step", () => {
     (button(m.tree(), "Make a clip for the 2 shots without one").props.onClick as () => void)();
     await flush();
     expect(m.story.startBatch.mock.calls).toEqual([["clip", ["a"], false, true], ["clip", ["b"], false, false]]);
+  });
+
+  it("offers no second Make while a run works or waits to be resumed: it would make the same clips twice (ST-5)", () => {
+    for (const state of ["queued", "running", "paused"]) {
+      const m = mount(ClipsStep, shots(), {}, { id: "b1", state, results: [{ shotId: "a", kind: "clip", state: "queued" }] });
+      expect(button(m.tree(), "Make a clip for")).toBeUndefined();
+      expect(button(m.tree(), "Make it at full size")).toBeUndefined();
+    }
   });
 
   it("switches every shot's size, or one shot's", () => {

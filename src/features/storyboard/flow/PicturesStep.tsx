@@ -56,6 +56,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
   const model = estimates.picture?.imageModel ?? null;
   const runs = [story.batch, ...(story.waitingRuns ?? [])];
   // A live run has the one clock: its bar's time left. The card and the rows show none while it is (review M3).
+  // Its bar carries it on too (Resume): a second Make beside it would make the same pictures twice (ST-5).
   const clockInBar = isBatchRunning(story.batch) || story.batch?.state === "paused";
   const noModel = modelsMissingReason(estimates.picture);
   const off = hold ?? noModel;
@@ -102,8 +103,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
       <RunStrip story={story} hold={hold} step="pictures" onTab={onTab} />
       <section className="flow-make__card" aria-label={t("flow.pictures.title", { defaultValue: "Pictures" })}>
         <ProgressLine text={t("flow.pictures.progress", { defaultValue: "{n} of {total} shots have a picked picture.", n: done, total: own.length })} done={done} total={own.length}>
-          {/* A paused run is carried on from its own bar (Resume), never by a second Make. */}
-          {missing.length > 0 && story.batch?.state !== "paused" ? (
+          {missing.length > 0 && !clockInBar ? (
             <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined}
               onClick={() => void story.startBatch("still", missing, false, false)}>
               {makeAll}

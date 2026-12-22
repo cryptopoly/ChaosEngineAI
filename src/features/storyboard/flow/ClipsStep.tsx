@@ -79,6 +79,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   const noPicture = shots.filter((s) => makesPicture(s) && s.startFrom !== "upload" && s.status !== "missing" && !pickedPicture(s)).length;
   const runs = [story.batch, ...(story.waitingRuns ?? [])];
   // A live run has the one clock: its bar's time left. The card and the rows show none while it is (review M3).
+  // Its bar carries it on too (Resume): a second Make beside it would make the same clips twice (ST-5).
   const clockInBar = isBatchRunning(story.batch) || story.batch?.state === "paused";
   const target = quality?.target;
   const draftSize = quality?.draftClipSize ?? quality?.draftSize;
@@ -176,8 +177,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
           </p>
         ) : null}
         <div className="flow-make__actions">
-          {/* A paused run is carried on from its own bar (Resume), never by a second Make. */}
-          {missing.length > 0 ? (story.batch?.state === "paused" ? null : (
+          {missing.length > 0 ? (clockInBar ? null : (
             <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined} onClick={() => void makeMissing()}>
               {makeAll}
             </button>
@@ -199,10 +199,14 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
         {small.length > 0 ? (
           <div className="flow-make__notice">
             <span>{t("flow.clips.small", { defaultValue: "{n, plural, one {# shot is set to full size and has a draft in the film.} other {# shots are set to full size and have a draft in the film.}}", n: small.length })}</span>
-            <button type="button" className="secondary-button" disabled={off !== null || story.busy} title={off ?? undefined} onClick={() => void story.startBatch("clip", small, false, false)}>
-              {t("flow.clips.makeSmallFull", { defaultValue: "{n, plural, one {Make it at full size} other {Make them at full size}}", n: small.length })}
-            </button>
-            <TimeLine figure={smallTime} />
+            {clockInBar ? null : (
+              <>
+                <button type="button" className="secondary-button" disabled={off !== null || story.busy} title={off ?? undefined} onClick={() => void story.startBatch("clip", small, false, false)}>
+                  {t("flow.clips.makeSmallFull", { defaultValue: "{n, plural, one {Make it at full size} other {Make them at full size}}", n: small.length })}
+                </button>
+                <TimeLine figure={smallTime} />
+              </>
+            )}
           </div>
         ) : null}
         {overFull ? tooLongNote(overFull, "full") : null}

@@ -8,12 +8,16 @@ from backend_service.catalog import licences
 # with the whole pipeline in place, 1.5 GB when one part at a time is on the card.
 # A Mac holds all of it at once; the app sends an NVIDIA card one part at a time (model offload), 4-bit when the row
 # is not a GGUF, so there the largest part counts.
+# ``runtimeFootprintCpuGb``, here and on the other rows, is worked out and not measured: a computer without a card holds
+# all of it too, and runs it in full precision (``preferred_torch_dtype``), so everything but a GGUF transformer takes
+# 4 bytes a weight, twice the half-precision file (weights counted from the files' headers on the Hub, 2026-12-22).
 
 
 def _flux_1_memory(transformer_gb: float, *, gguf: bool) -> dict[str, float]:
     on_the_card = max(9.5, transformer_gb if gguf else 0.0) + 1.5
     whole = {"runtimeFootprintMpsGb": round(transformer_gb + 9.9 + 4.5, 1)} if gguf else {}
-    return {**whole, "runtimeFootprintCudaGb": round(on_the_card, 1)}
+    no_card = transformer_gb * (1 if gguf else 2) + 2 * 9.9 + 4.5
+    return {**whole, "runtimeFootprintCudaGb": round(on_the_card, 1), "runtimeFootprintCpuGb": round(no_card, 1)}
 
 
 IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
@@ -464,7 +468,9 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # transformer config), read from the Hub file listings on 2026-11-19.
                 "sizeGb": 16.7,
                 "runtimeFootprintGb": 8.7,  # unchanged estimate (the old 6.7 GB size x 1.3), not measured
-                "fullGpuFootprintGb": 21.0,  # same INT4 transformer size and T5 as the measured Schnell row
+                # Schnell's figures, measured on its row, not here: the same INT4 transformer size, text encoders and VAE.
+                "runtimeFootprintCudaGb": 16.5,
+                "fullGpuFootprintGb": 21.0,
                 # Black Forest Labs' card: 50 steps, guidance 3.5.
                 "defaultSteps": 50,
                 "cfgOverride": 3.5,
@@ -506,6 +512,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # Files loaded: 16.3 GB in half precision (4.9 GB transformer, 11.1 GB text encoders, VAE). An NVIDIA card
                 # holds all of it; a Mac runs Stable Diffusion in full precision, so twice that (preferred_torch_dtype).
                 "runtimeFootprintMpsGb": 34.5,
+                "runtimeFootprintCpuGb": 34.5,  # full precision there too
                 "runtimeFootprintCudaGb": 17.8,
                 # Stability AI's card: 40 steps, guidance 4.5.
                 "defaultSteps": 40,
@@ -542,6 +549,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "sizeGb": 16.5,
                 # As the medium model: 28.1 GB in half precision (16.3 GB transformer), twice that on a Mac.
                 "runtimeFootprintMpsGb": 58.0,
+                "runtimeFootprintCpuGb": 58.0,
                 "runtimeFootprintCudaGb": 29.6,
                 # Stability AI's card: 4 steps, no guidance (1 keeps it off).
                 "defaultSteps": 4,
@@ -610,6 +618,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "typography", "detailed", "general"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 57.0,
+                "runtimeFootprintCpuGb": 119.9,  # 115.4 GB of weights in full precision
                 # Qwen's card: 50 steps, true CFG 4.
                 "defaultSteps": 50,
                 "cfgOverride": 4.0,
@@ -631,6 +640,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "typography", "fast"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 57.0,
+                "runtimeFootprintCpuGb": 119.9,
                 # lightx2v's card: 8 steps, true CFG 1.
                 "defaultSteps": 8,
                 "cfgOverride": 1.0,
@@ -981,6 +991,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "general", "fast"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 16.0,
+                "runtimeFootprintCpuGb": 36.5,  # twice the 16 GB download, which is half precision
                 "fullGpuFootprintGb": 20.0,  # 16 GB of bf16 weights (sizeGb) + about 4 GB activations and buffers (estimated)
                 # Black Forest Labs' card: 4 steps, guidance 1.
                 "defaultSteps": 4,
@@ -1033,6 +1044,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # (Hub file list, 2026-11-13). The repo is 177.6 GB because it also ships the single-file
                 # flux2-dev.safetensors (64.45 GB), which the allow patterns skip.
                 "sizeGb": 112.8,
+                "runtimeFootprintCpuGb": 230.1,
                 # Black Forest Labs' card: 50 steps, guidance 4.
                 "defaultSteps": 50,
                 "cfgOverride": 4.0,

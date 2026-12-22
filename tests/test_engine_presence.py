@@ -130,6 +130,22 @@ class AdviceTests(unittest.TestCase):
             best = picks_on(MACHINES[name], missing=FIXED)["pictures"]["best"]
             self.assertEqual(best and best["id"], model, name)
 
+    def test_small_cards_and_pcs_without_a_card_get_what_runs_there(self):
+        """Nunchaku by hand, no stable-diffusion.cpp: FLUX.1 Dev's 4-bit row takes 16.5 GB on the card, so it is no pick
+        below 20 GB. Without a card FLUX.1's text encoder alone is 19 GB, so a 32 GB PC gets a model that holds."""
+        for gb, model in ((6, None), (8, None), (10, "stabilityai/stable-diffusion-xl-base-1.0"),
+                          (12, "black-forest-labs/FLUX.1-dev-gguf-q4ks")):
+            card = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 64, "gpuVramTotalGb": gb})
+            best = picks_on(card, missing={"sdcpp"})["pictures"]["best"]
+            self.assertEqual(best and best["id"], model, f"NVIDIA {gb} GB")
+        for gb, picture, clip in ((24, None, None), (32, "stabilityai/stable-diffusion-xl-base-1.0", None),
+                                  (64, "black-forest-labs/flux-3-image-klein", "Lightricks/LTX-Video")):
+            pc = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": gb})
+            picks = picks_on(pc, missing=FIXED)
+            for job, model in (("pictures", picture), ("clip-from-words", clip), ("clip-from-picture", None)):
+                best = picks[job]["best"]
+                self.assertEqual(best and best["id"], model, f"PC {gb} GB, {job}")
+
     def test_a_model_whose_engine_the_app_installs_stays_the_pick_and_says_so(self):
         for name, machine in MACHINES.items():
             before = picked(picks_on(machine))

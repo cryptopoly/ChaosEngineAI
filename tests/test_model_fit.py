@@ -285,6 +285,42 @@ class MediaFootprintTests(unittest.TestCase):
         self.assertGreater(variant_fit(medium, "image", APPLE_64)["needGb"], 32)
         self.assertLess(variant_fit(medium, "image", CUDA_24)["needGb"], 18)
 
+    def test_without_a_card_the_text_encoder_counts_in_full_precision(self):
+        """PyTorch runs everything but a GGUF transformer in fp32 on a processor: T5 alone is 19 GB there and Wan's text
+        encoder 22.7 GB. FLUX.1 Dev Q6 said 12.9 GB and was the pick on a 32 GB PC without a card."""
+        pc = {gb: hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": gb}) for gb in (32, 64)}
+        encoders = {"FLUX.1": 19.0, "LTX-Video": 19.0, "Wan2.1": 22.7}
+        ggufs = 0
+        for kind, families in (("image", IMAGE_MODEL_FAMILIES), ("video", VIDEO_MODEL_FAMILIES)):
+            for variant in (v for f in families for v in f["variants"]):
+                if variant.get("engine") or not variant.get("ggufFile"):
+                    continue
+                ggufs += 1
+                encoder = next(gb for name, gb in encoders.items() if name in variant["repo"])
+                with self.subTest(variant=variant["id"]):
+                    self.assertGreater(variant_fit(variant, kind, pc[64])["needGb"], encoder + 5)
+                    self.assertEqual(variant_fit(variant, kind, pc[32])["status"], "wont-fit")
+        self.assertEqual(ggufs, 14)
+
+    def test_a_4_bit_row_needs_an_nvidia_card(self):
+        """bitsandbytes quantises on the card: without one the loader leaves the parts at full size."""
+        rows = {**IMAGE_MODEL_FAMILIES_BY_ID, **VIDEO_VARIANTS_BY_ID}
+        pc = hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 128})
+        for variant_id in ("Lightricks/LTX-2.5-Diffusers~nf4", "OzzyGT/LTX-2.3-Distilled-bnb-nf4"):
+            fit = variant_fit(rows[variant_id], "video", pc)
+            self.assertEqual(fit["status"], "unknown", variant_id)
+            self.assertIn("NVIDIA", fit["reason"])
+            self.assertNotEqual(variant_fit(rows[variant_id], "video", CUDA_24)["status"], "unknown")
+
+    def test_flux_1_dev_on_nunchaku_needs_what_schnell_was_measured_at(self):
+        """The same 4-bit transformer size and the same text encoders: 16.5 GB on the card for Schnell. Dev said 4.8 GB, so
+        it was recommended on 6 GB cards."""
+        rows = {v["id"]: v for f in IMAGE_MODEL_FAMILIES for v in f["variants"]}
+        dev = variant_fit(rows["black-forest-labs/FLUX.1-dev-nunchaku-int4"], "image", CUDA_24)
+        schnell = variant_fit(rows["black-forest-labs/FLUX.1-schnell-nunchaku-int4"], "image", CUDA_24)
+        self.assertEqual((dev["needGb"], schnell["needGb"]), (16.5, 16.5))
+        self.assertEqual((dev["basis"], schnell["basis"]), ("estimated", "measured"))  # Dev itself was not run
+
     def test_every_measured_footprint_id_exists_in_a_catalog(self):
         known = set(IMAGE_MODEL_FAMILIES_BY_ID) | set(VIDEO_VARIANTS_BY_ID)
         for variant_id, key in fit_mod.MEASURED_FOOTPRINTS.items():

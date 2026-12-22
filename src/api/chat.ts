@@ -120,7 +120,7 @@ export async function generateChat(payload: GeneratePayload): Promise<GenerateRe
   return await postJson<GenerateResponse>("/api/chat/generate", payload, WHOLE_REPLY_MS);
 }
 
-export type ChatStreamPhase = "prompt_eval" | "generating";
+export type ChatStreamPhase = "prompt_eval" | "finishing_stopped" | "generating";
 
 /** Why a streamed reply failed, for what the page does next. */
 export interface ReplyFailure {
@@ -147,6 +147,8 @@ export interface StreamCallbacks {
    * `ttftSeconds` measurement) the moment the model produces its first
    * token or reasoning fragment. Use this to render an explicit
    * "Processing prompt..." indicator instead of a blank flashing cursor.
+   * `finishing_stopped` comes while the model still ends a stopped reply,
+   * and the phase from before it again when that is over.
    */
   onPhase?: (phase: ChatStreamPhase, ttftSeconds?: number) => void;
   /**
@@ -348,7 +350,7 @@ export async function generateChatStream(
           if (event.studioPlanResolved && Array.isArray(event.studioPlanResolved.items)) {
             callbacks.onStudioPlanResolved?.(event.studioPlanResolved as StudioPlan);
           }
-          if (event.phase === "prompt_eval" || event.phase === "generating") {
+          if (event.phase === "prompt_eval" || event.phase === "finishing_stopped" || event.phase === "generating") {
             const ttft = typeof event.ttftSeconds === "number" ? event.ttftSeconds : undefined;
             callbacks.onPhase?.(event.phase, ttft);
           }

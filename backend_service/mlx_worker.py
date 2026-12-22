@@ -7,6 +7,8 @@ import sys
 import time
 import traceback
 from pathlib import Path
+from queue import SimpleQueue
+from threading import Thread
 from typing import Any
 
 from backend_service.reasoning_split import (
@@ -59,6 +61,7 @@ from backend_service import mlx_worker_lifecycle as _lifecycle
 from backend_service import mlx_worker_speculative as _speculative
 from backend_service import mlx_worker_generate as _generate
 from backend_service import mlx_worker_prompt_cache as _prompt_cache
+from backend_service import mlx_worker_cancel as _cancel
 
 # Phase 1f-4: model + runtime introspection helpers now live in
 # ``backend_service.mlx_worker_diagnostics``. Re-export so existing imports
@@ -265,17 +268,38 @@ class WorkerState:
         )
 
 
-def serve() -> int:
-    state = WorkerState()
+def _read_requests(requests: SimpleQueue[dict[str, Any] | Exception | None]) -> None:
+    """Stdin, read all the time: a cancel must arrive while a request runs. ``None`` at the end of it."""
     for raw_line in sys.stdin:
         line = raw_line.strip()
         if not line:
             continue
         try:
             request = json.loads(line)
+            if request.get("op") == "cancel":
+                _cancel.ask(request["id"])
+                continue
+        except Exception as exc:  # answered like a request that failed
+            request = exc
+        requests.put(request)
+    requests.put(None)
+
+
+def serve() -> int:
+    state = WorkerState()
+    requests: SimpleQueue[dict[str, Any] | Exception | None] = SimpleQueue()
+    Thread(target=_read_requests, args=(requests,), daemon=True).start()
+    while (request := requests.get()) is not None:
+        try:
+            if isinstance(request, Exception):
+                raise request
+            _cancel.started(request.get("id"))
             result = state.handle(request)
             if result is not None:
                 _emit({"ok": True, "result": result})
+        except _cancel.RequestCancelled:
+            _prompt_cache.invalidate(state)  # it may hold a part of the prompt
+            _emit({"ok": True, "done": True, "result": {"finishReason": "cancelled"}})
         except Exception as exc:
             _emit(
                 {
@@ -284,6 +308,8 @@ def serve() -> int:
                     "traceback": traceback.format_exc(limit=4),
                 }
             )
+        finally:
+            _cancel.ended()
     return 0
 
 

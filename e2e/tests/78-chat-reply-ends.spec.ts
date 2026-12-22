@@ -121,7 +121,10 @@ test("Stop marks the reply as stopped, and a stop before the first word is not s
   await openChat(page, {}, { turnRuns: true });
   await send(page);
   await expect.poll(() => sent(page)).toHaveLength(1);
+  await push(page, [{ phase: "prompt_eval" }, { phase: "finishing_stopped" }]); // another chat's reply, stopped just now
+  await expect(bubbles(page).last()).toContainText("Finishing the stopped reply");
   await push(page, [{ phase: "prompt_eval" }]);
+  await expect(bubbles(page).last()).toContainText("Processing prompt");
   await page.getByRole("button", { name: "Stop", exact: true }).click();
   await expect(bubbles(page)).toHaveCount(3);
   await page.waitForTimeout(500); // the look for a turn elsewhere, answered "running" above, would show by now

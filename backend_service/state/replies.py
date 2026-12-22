@@ -101,23 +101,28 @@ STILL_WORKING_SECONDS = 10.0
 
 
 def on_own_thread(frames: Iterator[str], *, name: str, gone: threading.Event, stopped: Callable[[], bool],
-                  finished: Callable[[], None] | None = None, still_working: float | None = None) -> Iterator[str]:
+                  behind_frame: Callable[[bool], str] | None = None, finished: Callable[[], None] | None = None,
+                  still_working: float | None = None) -> Iterator[str]:
     """Make ``frames`` on a thread of their own, starting now, and return the frames for the response to send.
 
     The reader can go away at any moment (Stop, a closed window, a lost connection). That sets ``gone`` and nothing
     else: ``frames`` always runs to its end here, so its saving and its clean-up happen once, and never in the server's
     event loop, which is where a dropped response would otherwise close it. ``stopped`` says whether the reply is still
-    wanted, for an engine that lets it wait behind another one. ``finished`` runs after the last frame.
+    wanted, for an engine that lets it wait behind another one. ``behind_frame`` makes the frame that says it waits for
+    a stopped reply, and the one that says it no longer does. ``finished`` runs after the last frame.
     ``still_working``: send ``STILL_WORKING_FRAME`` after this many seconds without a frame.
     """
     ready: queue.Queue[str | None] = queue.Queue()
 
+    def send(frame: str) -> None:
+        if not gone.is_set():
+            ready.put(frame)
+
     def make() -> None:
         try:
-            with stoppable(stopped):
+            with stoppable(stopped, behind_frame and (lambda waits: send(behind_frame(waits)))):
                 for frame in frames:
-                    if not gone.is_set():
-                        ready.put(frame)
+                    send(frame)
         finally:
             ready.put(None)
             if finished is not None:

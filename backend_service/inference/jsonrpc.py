@@ -19,6 +19,13 @@ holds a lock while reading: a caller that stops reading, or that asks the
 worker something else in the middle of a reply, can neither block the others
 nor receive their lines.
 
+A caller that stops reading before the last line, or whose reply is stopped
+while the worker is silent, has the worker told so (a ``cancel`` line with the
+request's id). The worker looks for it after every token, ends the answer, and
+the next request gets its turn. Everything is written to stdin on one thread:
+a long prompt can fill the pipe, and a cancel may come from any thread, even
+from the garbage collector.
+
 Everything that belongs to one process is in ``_Worker``. A request keeps to
 the worker it was made for: after ``close()`` it fails, and never reaches the
 next process.
@@ -32,10 +39,11 @@ Extracted from ``inference.py`` as part of the v0.8.0 refactor.
 
 from __future__ import annotations
 
+import itertools
 import json
 import subprocess
 import time
-from queue import Empty, Queue
+from queue import Empty, Queue, SimpleQueue
 from threading import Condition, Lock, Thread
 from typing import Any, Callable, Iterator
 
@@ -44,16 +52,19 @@ from backend_service.inference._constants import (
     STREAM_READ_TIMEOUT_SECONDS,
     WORKSPACE_ROOT,
 )
-from backend_service.inference._reply_stop import ReplyStopped, stop_asked
+from backend_service.inference._reply_stop import ReplyStopped, behind_stopped_reply, can_be_stopped, stop_asked
 
 
 _STDERR_TAIL_BYTES = 16 * 1024
-_TURN_CHECK_SECONDS = 0.25  # how often a request that waits for its turn looks whether it was stopped
+_STOP_CHECK_SECONDS = 0.25  # how often a reply that waits, for its turn or for a line, looks whether it was stopped
 _UNLOADED = "The model was unloaded before the reply was finished."
 
 
 def _ends_the_answer(response: dict[str, Any]) -> bool:
     return not response.get("ok", False) or bool(response.get("done")) or "result" in response
+
+
+_Lines = Queue["dict[str, Any] | str | None"]  # responses, a line that is not JSON as it came, None at the end
 
 
 class _Worker:
@@ -63,15 +74,36 @@ class _Worker:
         self.process = process
         self.ended: str | None = None  # why no more answers will come
         self._turn = Condition(Lock())
-        # The queue of the request whose turn it is: responses, a line that is not JSON as it came, None at the end.
-        self._answers: Queue[dict[str, Any] | str | None] | None = None
+        self._answers: _Lines | None = None  # of the request whose turn it is
+        self._running_id = 0
+        self._left: _Lines | None = None  # of the last request whose caller stopped reading
+        self._ids = itertools.count(1)
+        self._to_write: SimpleQueue[str | None] = SimpleQueue()
         # How long the worker may be silent before its first line of the answer, and after each line.
         self._patience = self._patience_after = 0.0
         self._heard = 0.0
         self._stderr_tail = bytearray()
         self._stderr_thread = Thread(target=self._pump_stderr, daemon=True)
         self._stderr_thread.start()
-        Thread(target=self._pump_stdout, daemon=True).start()
+        self._stdout_thread = Thread(target=self._pump_stdout, daemon=True)
+        self._stdout_thread.start()
+        Thread(target=self._pump_stdin, daemon=True).start()
+
+    def _pump_stdin(self) -> None:
+        stdin = self.process.stdin
+        assert stdin is not None
+        try:
+            while (line := self._to_write.get()) is not None:
+                stdin.write(line)
+                stdin.flush()
+        except (OSError, ValueError) as exc:  # ValueError: closed under us
+            self._stdout_thread.join(timeout=0.5)  # a worker that died says why there
+            self.end(f"Native worker stdin failed: {exc}")
+        finally:
+            try:
+                stdin.close()
+            except (OSError, ValueError):
+                pass
 
     def _pump_stdout(self) -> None:
         assert self.process.stdout is not None
@@ -80,17 +112,18 @@ class _Worker:
                 self._heard = time.monotonic()
                 with self._turn:
                     self._patience = self._patience_after
-                    if self._answers is None:
+                    answers = self._answers
+                    if answers is None:
                         continue  # nobody asked
                     try:
                         response = json.loads(line)
                     except json.JSONDecodeError:
-                        self._answers.put(line.rstrip("\n"))
+                        answers.put(line.rstrip("\n"))
                         continue
-                    self._answers.put(response)
-                    if _ends_the_answer(response):
+                    if _ends_the_answer(response):  # before its reader gets it, see ``leave``
                         self._answers = None
                         self._turn.notify_all()
+                    answers.put(response)
         except (OSError, ValueError):  # closed under us
             pass
         self.end(None if self.ended else f"MLX worker exited unexpectedly: {self._exit_detail()}")
@@ -130,33 +163,47 @@ class _Worker:
             self._turn.notify_all()
         if answers is not None:
             answers.put(None)
+        self._to_write.put(None)
 
-    def ask(self, payload: dict[str, Any], *, first: float, after: float) -> Queue[dict[str, Any] | str | None]:
+    def leave(self, answers: _Lines) -> None:
+        """Nobody reads these answers any more: the worker ends them as soon as it can. Takes no lock, since the garbage
+        collector may close a reply on a thread that holds one."""
+        running_id = self._running_id
+        if self._answers is answers:
+            self._left = answers
+            self._to_write.put(json.dumps({"op": "cancel", "id": running_id}) + "\n")
+
+    def ask(self, payload: dict[str, Any], *, first: float, after: float) -> _Lines:
         """Wait for this request's turn, write it, and return the queue its answer comes in on. ``first`` and
         ``after``: how long the worker may take for the first line of the answer and for each one after it."""
-        answers: Queue[dict[str, Any] | str | None] = Queue()
-        waited = False
+        answers: _Lines = Queue()
+        request_id = next(self._ids)
+        line = json.dumps({**payload, "id": request_id}) + "\n"
+        waited = behind = False
         while True:
             # Asked with no lock of this worker held: the answer takes the app's state lock, and whoever holds that one
             # may be ending this worker, which takes ``_turn``.
             if waited and stop_asked():
                 raise ReplyStopped("Stopped while waiting for the model to finish another reply.")
+            if waited and not behind and self._left is not None and self._left is self._answers:
+                behind = True
+                behind_stopped_reply(True)
             with self._turn:
                 if self.ended is not None:
                     raise RuntimeError(self.ended)
                 if self._answers is None:
+                    self._running_id = request_id
                     self._answers, self._heard = answers, time.monotonic()
                     self._patience, self._patience_after = first, after
+                    self._to_write.put(line)
                     break
                 # The caller whose turn it is may have stopped reading, so its time limit is kept here too.
                 if time.monotonic() - self._heard > self._patience:
                     raise Empty
-                self._turn.wait(_TURN_CHECK_SECONDS)
+                self._turn.wait(_STOP_CHECK_SECONDS)
             waited = True
-        # Written outside the condition: a long prompt can fill the pipe before the worker reads it.
-        assert self.process.stdin is not None
-        self.process.stdin.write(json.dumps(payload) + "\n")
-        self.process.stdin.flush()
+        if behind:
+            behind_stopped_reply(False)
         return answers
 
 
@@ -208,12 +255,6 @@ class JsonRpcProcess:
         worker.end(why)
 
         process = worker.process
-        try:
-            if process.stdin is not None and process.poll() is None:
-                process.stdin.close()
-        except OSError:
-            pass
-
         if process.poll() is None:
             if force:
                 process.kill()
@@ -237,7 +278,8 @@ class JsonRpcProcess:
         return self.process is not None and self.process.poll() is None
 
     def request(self, payload: dict[str, Any], *, timeout: float | None = None) -> dict[str, Any]:
-        return self.request_with_progress(payload, on_progress=None, timeout=timeout)
+        """A reply in one piece. Stopped while the worker writes it: ``ReplyStopped``."""
+        return self._result(payload, None, timeout, stops=True)
 
     def request_with_progress(
         self,
@@ -246,7 +288,13 @@ class JsonRpcProcess:
         *,
         timeout: float | None = None,
     ) -> dict[str, Any]:
-        for response in self._answers(self._running_worker(), payload, timeout if timeout is not None else self.timeout):
+        """A load, a profile, an eval: Stop of a chat does not end it."""
+        return self._result(payload, on_progress, timeout, stops=False)
+
+    def _result(self, payload: dict[str, Any], on_progress: Callable[[dict[str, Any]], None] | None,
+                timeout: float | None, *, stops: bool) -> dict[str, Any]:
+        for response in self._answers(self._running_worker(), payload, timeout if timeout is not None else self.timeout,
+                                      stops=stops):
             # Intermediate progress message — keep reading.
             if "result" not in response and "progress" in response:
                 if on_progress is not None:
@@ -263,15 +311,15 @@ class JsonRpcProcess:
         raise RuntimeError("MLX worker returned an invalid result payload.")
 
     def stream_request(self, payload: dict[str, Any]) -> Iterator[dict[str, Any]]:
-        """The lines of the answer. A caller may stop reading at any point: the worker cannot be interrupted, so it
-        writes the rest of the reply, which is thrown away, and the next request waits for that.
+        """The lines of the answer. A caller may stop reading at any point: the worker is told, and the next request
+        waits until it has let go of this one. Stopped while the worker is silent: ``ReplyStopped``.
 
         The worker says nothing while it reads the prompt, which can take many minutes on a modest Mac, so the first
         line may take as long as a model server's (BC-03). A worker that dies meanwhile is noticed at once."""
-        return self._answers(self._running_worker(), payload, self.timeout,
+        return self._answers(self._running_worker(), payload, self.timeout, stops=True,
                              first=max(self.timeout, STREAM_READ_TIMEOUT_SECONDS))
 
-    def _answers(self, worker: _Worker, payload: dict[str, Any], timeout: float, *,
+    def _answers(self, worker: _Worker, payload: dict[str, Any], timeout: float, *, stops: bool,
                  first: float | None = None) -> Iterator[dict[str, Any]]:
         after, timeout = timeout, timeout if first is None else first
         try:
@@ -279,29 +327,43 @@ class JsonRpcProcess:
         except Empty:
             self._close(worker, f"Timed out waiting for the MLX worker after {timeout:.0f}s.")
             raise RuntimeError(worker.ended) from None
-        except (OSError, ValueError) as exc:  # ValueError: stdin was closed under us
-            self._close(worker, f"Native worker stdin failed: {exc}")
-            raise RuntimeError(worker.ended) from exc
 
+        try:
+            while True:
+                try:
+                    response = self._next_line(answers, timeout, stops=stops)
+                except Empty as exc:
+                    self._close(worker, f"Timed out waiting for the MLX worker after {timeout:.0f}s.")
+                    raise RuntimeError(worker.ended) from exc
+
+                if response is None:
+                    self._close(worker, _UNLOADED)
+                    raise RuntimeError(worker.ended)
+                timeout = after
+
+                if isinstance(response, str):
+                    self._close(worker, f"MLX worker returned invalid JSON: {response}")
+                    raise RuntimeError(worker.ended)
+
+                if not response.get("ok", False):
+                    raise RuntimeError(str(response.get("error") or "MLX worker returned an unknown error."))
+
+                yield response
+                if _ends_the_answer(response):
+                    return
+        finally:
+            worker.leave(answers)
+
+    @staticmethod
+    def _next_line(answers: _Lines, timeout: float, *, stops: bool) -> dict[str, Any] | str | None:
+        if not stops or not can_be_stopped():
+            return answers.get(timeout=timeout)
+        give_up = time.monotonic() + timeout
         while True:
             try:
-                response = answers.get(timeout=timeout)
-            except Empty as exc:
-                self._close(worker, f"Timed out waiting for the MLX worker after {timeout:.0f}s.")
-                raise RuntimeError(worker.ended) from exc
-
-            if response is None:
-                self._close(worker, _UNLOADED)
-                raise RuntimeError(worker.ended)
-            timeout = after
-
-            if isinstance(response, str):
-                self._close(worker, f"MLX worker returned invalid JSON: {response}")
-                raise RuntimeError(worker.ended)
-
-            if not response.get("ok", False):
-                raise RuntimeError(str(response.get("error") or "MLX worker returned an unknown error."))
-
-            yield response
-            if _ends_the_answer(response):
-                return
+                return answers.get(timeout=min(_STOP_CHECK_SECONDS, max(0.0, give_up - time.monotonic())))
+            except Empty:
+                if stop_asked():
+                    raise ReplyStopped("Stopped before the model had written anything more.") from None
+                if time.monotonic() >= give_up:
+                    raise

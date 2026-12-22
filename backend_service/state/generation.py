@@ -863,6 +863,12 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         chaosengine._promote_session(session)
         chaosengine._persist_sessions()
 
+    phase: dict[str, Any] = {"phase": "prompt_eval"}  # what the page shows while no words come
+
+    def _behind_frame(waits: bool) -> str:
+        """An engine that is still busy with a stopped reply is not reading this turn's prompt."""
+        return f"data: {json.dumps({'phase': 'finishing_stopped'} if waits else phase)}\n\n"
+
     def _sse_stream():
         full_text = ""
         full_reasoning = ""
@@ -925,7 +931,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         if advice is not None and advice["level"] != "ok":
             yield f"data: {json.dumps({'advice': advice})}\n\n"
 
-        yield f"data: {json.dumps({'phase': 'prompt_eval'})}\n\n"
+        yield f"data: {json.dumps(phase)}\n\n"
 
         # Phase 2.0.5-D: output-length runaway guard. Abort the generation
         # if accumulated visible text exceeds the user's max_tokens budget
@@ -973,7 +979,8 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                 return ""
             phase_first_output_seen = True
             ttft_seconds = round(time.perf_counter() - gen_start, 3)
-            return f"data: {json.dumps({'phase': 'generating', 'ttftSeconds': ttft_seconds})}\n\n"
+            phase.update(phase="generating", ttftSeconds=ttft_seconds)
+            return f"data: {json.dumps(phase)}\n\n"
 
         # Token coalescing: batch visible token frames so a fast decoder
         # doesn't pay a json.dumps + SSE frame per token. Flush on size, a
@@ -1418,8 +1425,8 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         gone.set()  # a Keep going nudge: nobody relays this turn's frames
     turn_started(session_id_for_cancel)
     frames = on_own_thread(_turn_frames(), name=f"chat-turn-{session_id_for_cancel}", gone=gone,
-                           stopped=_cancel_requested, finished=_turn_finished if is_studio else None,
-                           still_working=STILL_WORKING_SECONDS)
+                           stopped=_cancel_requested, behind_frame=_behind_frame,
+                           finished=_turn_finished if is_studio else None, still_working=STILL_WORKING_SECONDS)
     if background:
         return None
     return StreamingResponse(

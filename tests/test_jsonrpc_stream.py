@@ -13,12 +13,15 @@ from pathlib import Path
 from backend_service.inference._reply_stop import ReplyStopped, stoppable
 from backend_service.inference.jsonrpc import JsonRpcProcess
 
-# Streams five chunks then ``done``; any other request gets a result payload.
+# Streams five chunks then ``done``; any other request gets a result payload. None of the fakes here looks at a cancel:
+# the pipe stays right with a worker that takes its time. tests/test_mlx_stop.py has the ones that do.
 _FAKE_WORKER = textwrap.dedent(
     """
     import json, sys
     for line in sys.stdin:
         request = json.loads(line)
+        if request["op"] == "cancel":
+            continue
         if request.get("op") == "stream_generate":
             for i in range(5):
                 print(json.dumps({"ok": True, "chunk": {"text": str(i)}}), flush=True)
@@ -61,6 +64,8 @@ _SLOW_WORKER = textwrap.dedent(
     log = open(sys.argv[1], "a")
     for line in sys.stdin:
         request = json.loads(line)
+        if request["op"] == "cancel":
+            continue
         print(request["name"], file=log, flush=True)
         if request["op"] == "stream":
             time.sleep(request.get("read", 0))
@@ -140,8 +145,8 @@ class OneTurnAtATimeTests(unittest.TestCase):
 
     def test_a_request_that_cannot_be_written_frees_its_turn(self) -> None:
         self.echo("start")
-        self.worker.process.stdin.close()  # the pipe breaks while the worker still runs
-        with self.assertRaisesRegex(RuntimeError, "stdin failed"):
+        self.worker.process.stdin.close()  # the pipe breaks while the worker still runs, or has just seen that
+        with self.assertRaisesRegex(RuntimeError, "stdin failed|exited unexpectedly"):
             next(self.stream("broken"))
         self.assertEqual(self.echo("after")["name"], "after")  # a new worker
 

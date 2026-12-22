@@ -630,7 +630,7 @@ export function ChatTab({
             // Only flag the backend: the stream then ends on its own and the
             // cut-off reply is saved, so the model sees it next turn.
             cancel={() => {
-              if (chatBusySessionId) void cancelChatGeneration(chatBusySessionId).catch(() => {});
+              if (chatBusySessionId && chatBusySessionId === activeChat?.id) void cancelChatGeneration(chatBusySessionId).catch(() => {});
             }}
             onEnd={() => setCallOpen(false)}
           />

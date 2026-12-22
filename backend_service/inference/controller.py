@@ -504,8 +504,10 @@ class RuntimeController:
         try:
             import psutil
 
-            parent = psutil.Process(os.getpid())
-            children = parent.children(recursive=False)
+            from backend_service.helpers.memory_gate import direct_child_pids
+
+            # Only what this app started itself: a server it knows may have started its own engine, which lives on.
+            children = direct_child_pids(os.getpid())
         except Exception:
             self._expire_orphan_records()
             return
@@ -513,8 +515,9 @@ class RuntimeController:
         now_mono = time.monotonic()
         now_wall = time.time()
         pruned: list[dict[str, Any]] = []
-        for child in children:
+        for pid in children:
             try:
+                child = psutil.Process(pid)
                 arguments = [part.lower() for part in child.cmdline()]
                 cmdline = " ".join(arguments)
                 name = (child.name() or "").lower()
@@ -1146,16 +1149,15 @@ class RuntimeController:
         try:
             import psutil
 
-            from backend_service.helpers.memory_gate import process_footprint_bytes
+            from backend_service.helpers.memory_gate import child_pids, process_footprint_bytes
 
-            root = psutil.Process(pid)
-            processes = [root, *root.children(recursive=True)]
+            processes = [pid, *child_pids(pid)]
         except Exception:
             return 0
         total = 0
-        for process in processes:
+        for each in processes:
             try:
-                total += max(int(process.memory_info().rss), process_footprint_bytes(process.pid))
+                total += max(int(psutil.Process(each).memory_info().rss), process_footprint_bytes(each))
             except Exception:
                 continue
         return total

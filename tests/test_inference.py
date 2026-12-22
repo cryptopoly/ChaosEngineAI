@@ -1151,15 +1151,11 @@ class RuntimeControllerWarmPoolTests(unittest.TestCase):
 
         gib = 1024 ** 3
 
-        def proc(pid, rss, children=()):
-            return SimpleNamespace(pid=pid, memory_info=lambda: SimpleNamespace(rss=rss),
-                                   children=lambda recursive=False: list(children))
-
-        engine_proc = proc(2, int(1.6 * gib))
-        server = proc(1, int(0.3 * gib), [engine_proc])
+        resident = {1: int(0.3 * gib), 2: int(1.6 * gib)}
         footprints = {1: int(0.4 * gib), 2: 24 * gib}
         engine = SimpleNamespace(process_pid=lambda: 1)
-        with mock.patch("psutil.Process", return_value=server), \
+        with mock.patch("psutil.Process", lambda pid: SimpleNamespace(memory_info=lambda: SimpleNamespace(rss=resident[pid]))), \
+                mock.patch("backend_service.helpers.memory_gate.child_pids", {1: [2]}.get), \
                 mock.patch("backend_service.helpers.memory_gate.process_footprint_bytes", side_effect=footprints.get):
             self.assertEqual(RuntimeController._engine_resident_bytes(engine), int(0.4 * gib) + 24 * gib)
 
@@ -1268,10 +1264,8 @@ class RuntimeControllerOrphanWorkerTests(unittest.TestCase):
         orphan.name.return_value = "python"
         orphan.create_time.return_value = 0.0
 
-        parent = mock.Mock()
-        parent.children.return_value = [tracked, orphan]
-
-        with mock.patch("psutil.Process", return_value=parent):
+        with mock.patch("backend_service.helpers.memory_gate.direct_child_pids", return_value=[101, 202]), \
+                mock.patch("psutil.Process", side_effect={101: tracked, 202: orphan}.get):
             status = controller.status()
 
         tracked.terminate.assert_not_called()

@@ -532,6 +532,20 @@ def _macos_direct_children(pid: int) -> list[int]:
     return [child for child in pids[:max(0, size) // ctypes.sizeof(ctypes.c_int)] if child > 0]
 
 
+def direct_child_pids(pid: int) -> list[int]:
+    """The processes ``pid`` started itself, without what those started. Asked as in ``child_pids``, for the same cost."""
+    import sys
+
+    if sys.platform == "darwin":
+        try:
+            return _macos_direct_children(pid)
+        except Exception:  # noqa: BLE001 - psutil below still knows
+            pass
+    import psutil
+
+    return [child.pid for child in psutil.Process(pid).children(recursive=False)]
+
+
 def child_pids(pid: int) -> list[int]:
     """Every process below ``pid``, its children's children too.
 

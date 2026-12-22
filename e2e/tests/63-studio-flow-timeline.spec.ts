@@ -99,3 +99,43 @@ test("music: the model it needs, the takes, and Use this", async ({ page, reques
   await expect.poll(() => picks.length).toBe(2);
   expect(picks[1]).toMatchObject({ itemId: null });
 });
+
+test("clips that did not load are named, and are asked for again once the backend answers", async ({ page, request }) => {
+  // The sample film has clips of its own, so its monitor loads real files.
+  const made = await request.post(`${API_BASE}/api/storyboard/sample`, { headers, data: { name: "Timeline Outage Film" } });
+  expect(made.ok(), `sample -> ${made.status()}`).toBeTruthy();
+  let down = true;
+  await page.route(/\/files\?path=[^&]+\.mp4$/, (route) => (down ? route.abort("connectionrefused") : route.continue()));
+  await openProject(page, "Timeline Outage Film", "Timeline");
+  const named = page.getByRole("alert").filter({ hasText: /could not be read; / });
+  await expect(named).toBeVisible();
+  await expect(page.locator(".rough-cut__stage video[src]")).toHaveCount(0);
+
+  down = false;
+  const ruler = page.getByRole("slider", { name: /^Timeline ruler/ });
+  await expect(async () => {
+    await ruler.press("ArrowRight"); // a second after the last loss a seek asks again
+    await expect(named).toHaveCount(0, { timeout: 500 });
+  }).toPass();
+  await expect(page.locator(".rough-cut__stage video[src]").first()).toBeAttached();
+});
+
+test("a level changed by keys keeps every press and the focus", async ({ page, request }) => {
+  const film = await seedProject(request, { name: "Timeline Level Film", shots: 1, takes: 1, clonedVoice: true });
+  const line = async () => {
+    const response = await request.get(`${API_BASE}/api/storyboard/projects/${film.id}`, { headers });
+    return ((await response.json()) as { project: { audio: Array<{ gainDb: number }> } }).project.audio[0].gainDb;
+  };
+  const before = await line();
+  await openProject(page, film.name, "Timeline");
+  await page.locator(".timeline__clip--voice").press("Enter");
+  const level = page.getByRole("slider", { name: "Gain" });
+  await level.focus();
+  const shown = Number(await level.inputValue());
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowLeft");
+  await expect(level).toHaveValue(String(shown - 2.5));
+  await expect.poll(line).toBe(shown - 2.5);
+  expect(before).not.toBe(shown - 2.5);
+  await expect(level).toBeFocused();
+  await expect(page.getByRole("slider", { name: /^Timeline ruler/ })).toHaveAttribute("aria-valuenow", "0");
+});

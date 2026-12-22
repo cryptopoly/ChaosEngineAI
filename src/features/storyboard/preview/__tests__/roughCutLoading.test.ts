@@ -315,6 +315,7 @@ describe("a file that did not come", () => {
     await flush();
     expect(player.now.waiting).toBe(false);
     expect(player.now.load.failed).toEqual(["clip2"]);
+    expect(server.asked.slice(-1)).toEqual(["clip2"]); // the others came, so it may too
     expect(playing()).toEqual(["clip0", "clip1", "song"]);
     player.unmount();
   });
@@ -349,17 +350,34 @@ describe("a file that did not come", () => {
     player.unmount();
   });
 
-  it("dragging the playhead through an outage asks for each file once a second at most", async () => {
+  it("dragging the playhead through an outage asks for the files there about once a second, not at every move", async () => {
     oneClock();
     server.trouble = "down";
     const player = mount(film(120));
     await flush();
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 300; i++) {
       audio.now = i / 100;
       player.now.seek(10 + i / 100);
       await flush();
     }
-    expect(server.asked).toHaveLength(new Set(server.asked).size);
+    const again = server.asked.length - new Set(server.asked).size;
+    expect(again).toBeGreaterThan(0);
+    expect(again).toBeLessThanOrEqual(3 * 4); // three seconds; the song and up to three clips are among the next seconds
+    player.unmount();
+  });
+
+  it("the ones behind the playhead come too, once the first file is read again", async () => {
+    oneClock();
+    server.trouble = "down";
+    const player = mount(film(8));
+    await flush();
+    player.now.seek(14.5);
+    server.trouble = null;
+    audio.now = 2;
+    player.now.seek(15);
+    await flush();
+    expect(player.now.load.failed).toEqual([]);
+    expect(player.now.urlOf("clip0")).toBe("blob:clip0");
     player.unmount();
   });
 });

@@ -234,12 +234,17 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
     return "done";
   }, [projectId]);
 
-  /** Start on what is not here yet, the next seconds first, and on lost files once the pause since the last loss is over. */
+  /**
+   * Start on what is not here yet, the next seconds first. Lost files wait for the pause since the last loss to be over;
+   * once one file comes again the others do too, those behind the playhead with them.
+   */
   const arrived = useRef<(rel: string) => void>(() => undefined);
   const fetchAhead = useCallback(() => {
     const t = timeRef.current;
     const retry = performance.now() - lostAt.current >= RETRY_MS;
-    for (const file of [...near(t, READY_S), ...(aheadS === undefined ? filesBetween(cut, 0, cut.total) : near(t, aheadS))]) {
+    const film = filesBetween(cut, 0, cut.total);
+    const lost = film.filter((file) => fileState.current.get(file.rel) === "lost");
+    for (const file of [...near(t, READY_S), ...(aheadS === undefined ? film : near(t, aheadS)), ...lost]) {
       if (fetching.current >= FETCHES) return;
       const known = fileState.current.get(file.rel);
       if (known && !(known === "lost" && retry)) continue;
@@ -251,19 +256,17 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
         fileState.current.set(file.rel, state);
         if (state === "done") missing.current.delete(file.rel);
         else missing.current.add(file.rel);
-        if (state === "lost") lostAt.current = performance.now();
+        if (state !== "failed") lostAt.current = state === "lost" ? performance.now() : -Infinity;
         arrived.current(file.rel);
       });
     }
   }, [cut, near, aheadS, readFile]);
 
-  /** A press asks for the lost files as if they were new, so play waits for their answer. */
-  const forgetLost = useCallback(() => {
+  /** A press asks for the lost files of the next seconds as if they were new, so play waits for their answer. */
+  const forgetLost = useCallback((t: number) => {
     if (performance.now() - lostAt.current < PRESS_RETRY_MS) return;
-    fileState.current.forEach((state, rel) => {
-      if (state === "lost") fileState.current.delete(rel);
-    });
-  }, []);
+    for (const { rel } of near(t, READY_S)) if (fileState.current.get(rel) === "lost") fileState.current.delete(rel);
+  }, [near]);
 
   const latency = useCallback((): number => {
     const ctx = ctxRef.current as (AudioContext & { outputLatency?: number }) | null;
@@ -458,7 +461,7 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
 
   const play = useCallback(() => {
     if (!ready || cut.total <= 0) return;
-    forgetLost();
+    forgetLost(timeRef.current);
     playFrom(timeRef.current);
   }, [ready, cut.total, forgetLost, playFrom]);
 
@@ -470,7 +473,7 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
   const seek = useCallback(
     (to: number) => {
       const t = Math.max(0, Math.min(cut.total, to));
-      forgetLost();
+      forgetLost(t);
       if (asked.current) {
         playFrom(t);
         return;

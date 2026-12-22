@@ -186,8 +186,9 @@ def _bring(old: Path, new: Path, *, replace: bool) -> dict[str, Any]:
     """Copy every entry of ``old`` to ``new``. All or nothing: everything is copied beside its place first, so a full
     drive leaves the new folder as it was."""
     ours = _read_note(new, old)
+    here = _entries(old)
     copies, updates, aside, kept, unchanged, theirs = [], [], [], [], [], []
-    for key in _entries(old):
+    for key in here:
         src, dst = old / key, new / key
         if not os.path.lexists(dst):
             copies.append(key)
@@ -208,6 +209,9 @@ def _bring(old: Path, new: Path, *, replace: bool) -> dict[str, Any]:
             kept.append(key)
     if replace:
         aside += [name for name in _MOVED_FILES if (new / name).is_file() and not (old / name).is_file()]
+    # Deleted by the user since the copy: this move's own copy, untouched since, would bring it back.
+    aside += [key for key in ours if "/" in key and key not in here and (old / key).parent.is_dir()
+              and (new / key).exists() and _stamp(new / key, key) == ours[key]["dst"]]
 
     staging = new / _STAGING
     shutil.rmtree(staging, ignore_errors=True)

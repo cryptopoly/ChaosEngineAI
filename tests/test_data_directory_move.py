@@ -176,6 +176,31 @@ class DataFolderChangeTests(unittest.TestCase):
         self.assertEqual(self._shown(), ["three"])
         self.assertEqual(self._notices(), [])
 
+    def test_what_is_deleted_before_the_restart_does_not_come_back(self):
+        for name in ("p2", "p3", "p4"):
+            _write(self.old / "storyboards" / name / "project.json", name)
+        self._change(self.new)
+        shutil.rmtree(self.old / "storyboards" / "p2")
+        shutil.rmtree(self.old / "storyboards" / "p3")
+        shutil.rmtree(self.old / "documents" / "one")
+        # Written there since, by another computer that shares the folder: not this app's copy any more.
+        _write(self.new / "storyboards" / "p3" / "project.json", "p3 from the laptop")
+        _write(self.new / "storyboards" / "p9" / "project.json", "p9")
+        self._start_app()
+        self.assertEqual(sorted(os.listdir(self.new / "storyboards")), ["p1", "p3", "p4", "p9"])
+        self.assertEqual(os.listdir(self.new / "documents"), [])
+        # Set aside, not deleted.
+        [aside] = self.new.glob("replaced-*")
+        self.assertEqual(sorted(p.relative_to(aside).as_posix() for p in aside.rglob("*") if p.is_file()),
+                         ["documents/one/a.txt", "storyboards/p2/project.json"])
+        self.assertEqual(self._notices(), [])
+
+    def test_a_folder_that_cannot_be_seen_takes_nothing_away(self):
+        self._change(self.new)
+        (self.old / "storyboards").rename(self.home / "elsewhere")
+        self._start_app()
+        self.assertEqual((self.new / "storyboards/p1/project.json").read_text(), "p1 v1")
+
     def test_saving_twice_before_the_restart_keeps_the_newest(self):
         self._change(self.new)
         _write(self.old / "chat-sessions.json", _chats("two", "one"))

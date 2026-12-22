@@ -9,6 +9,7 @@ import {
 } from "../../api";
 import { Disclosure } from "../../components/Disclosure";
 import { appConfirmAction } from "../../utils/appConfirm";
+import { confirmRestart } from "../server/restartConfirm";
 
 // The recovery buttons near the top of Settings > Diagnostics: restart the
 // backend and re-extract the embedded runtime first, then reinstall
@@ -152,7 +153,7 @@ export function DiagnosticsRecoveryActions({
           <button
             className="secondary-button"
             type="button"
-            onClick={() => onRestartServer()}
+            onClick={() => void confirmRestart().then((yes) => { if (yes) onRestartServer(); })}
             disabled={Boolean(busyAction)}
           >
             {busyAction === "Restarting server..."

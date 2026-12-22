@@ -321,6 +321,16 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": null,
+      "body": null,
+      "unknown": null,
+      "job": null,
+      "waiting": null,
+      "replies": null,
+      "download": null,
+      "install": null
     }
   },
   "serverActivity": {

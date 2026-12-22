@@ -321,6 +321,16 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": "Server neu starten?",
+      "body": "Ein Neustart beendet diese Arbeit:\n{list}\n\nWas eine Antwort oder ein Auftrag bisher erzeugt hat, geht verloren. Downloads und Installationen musst du neu starten.",
+      "unknown": "Die App konnte nicht prüfen, was gerade läuft. Ein Neustart beendet jede Antwort, jedes Rendern, jeden Download und jede Installation, die noch nicht fertig sind.",
+      "job": "{kind, select, image {Bild} video {Video} music {Musik oder Klang} voice {Stimme} upscale {Hochskalierung} benchmark {Benchmark} conversion {Konvertierung} other {Auftrag}}: {detail}",
+      "waiting": "{count, plural, one {# Auftrag wartet} other {# Aufträge warten}} auf den Start",
+      "replies": "{count, plural, one {# Chat- oder API-Antwort} other {# Chat- oder API-Antworten}}",
+      "download": "Download: {name}",
+      "install": "Installation:{name, select, gpuRuntime { GPU-Laufzeit} embeddingModel { Modell für die Dokumentsuche} lipSyncScore { Bewertung der Lippensynchronität} videoUpscale { Video-Hochskalierung} voice { Stimme} music { Musik} sounds { Klänge} modelMove { Modellordner wird verschoben} pythonPackage { Python-Paket} other { {other}}}"
     }
   },
   "serverActivity": {

@@ -321,6 +321,16 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": "서버를 다시 시작할까요?",
+      "body": "다시 시작하면 다음 작업이 끝납니다:\n{list}\n\n답변이나 작업에서 지금까지 만든 내용은 사라집니다. 다운로드와 설치는 다시 시작해야 합니다.",
+      "unknown": "실행 중인 작업을 확인하지 못했습니다. 다시 시작하면 끝나지 않은 답변, 렌더링, 다운로드, 설치가 모두 끝납니다.",
+      "job": "{kind, select, image {이미지} video {동영상} music {음악 또는 소리} voice {음성} upscale {업스케일} benchmark {벤치마크} conversion {변환} other {작업}}: {detail}",
+      "waiting": "시작을 기다리는 작업 {count}개",
+      "replies": "채팅 또는 API 답변 {count}개",
+      "download": "다운로드: {name}",
+      "install": "설치:{name, select, gpuRuntime { GPU 런타임} embeddingModel { 문서 검색 모델} lipSyncScore { 립싱크 점수} videoUpscale { 동영상 업스케일} voice { 음성} music { 음악} sounds { 소리} modelMove { 모델 폴더 이동} pythonPackage { Python 패키지} other { {other}}}"
     }
   },
   "serverActivity": {

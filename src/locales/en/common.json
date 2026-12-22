@@ -321,6 +321,16 @@
       "inUse": "Serving on port {port}",
       "lanHint": "Opens this server to other devices on your network: keep the API key on.",
       "save": "Save network settings"
+    },
+    "restartConfirm": {
+      "title": "Restart the server?",
+      "body": "A restart ends this work:\n{list}\n\nWhat a reply or a job has made so far is lost. Downloads and installs have to be started again.",
+      "unknown": "The app could not check what is running. A restart ends any reply, render, download or install that is not finished.",
+      "job": "{kind, select, image {Image} video {Video} music {Music or sound} voice {Voice} upscale {Upscale} benchmark {Benchmark} conversion {Conversion} other {Job}}: {detail}",
+      "waiting": "{count, plural, one {# job} other {# jobs}} waiting to start",
+      "replies": "{count, plural, one {# chat or API reply} other {# chat or API replies}}",
+      "download": "Download: {name}",
+      "install": "Install:{name, select, gpuRuntime { GPU runtime} embeddingModel { document search model} lipSyncScore { lip sync score} videoUpscale { video upscale} voice { voice} music { music} sounds { sounds} modelMove { model folder being moved} pythonPackage { Python package} other { {other}}}"
     }
   },
   "serverActivity": {

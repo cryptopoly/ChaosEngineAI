@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
-import { goTo } from "./helpers";
+import { goTo, openApp, primaryNav } from "./helpers";
 
 // Fixes from the shell and chat review (SC-9 onwards). Mock data only: nothing is scanned, loaded or downloaded.
 
@@ -8,6 +8,11 @@ const model = (name: string, folder = "/Volumes/Models") => ({
   name, path: `${folder}/${name}.gguf`, format: "GGUF", quantization: "Q4_K_M", backend: "llama.cpp", sizeGb: 5, modelType: "text",
   lastModified: "2026-12-01 10:00", actions: [], directoryId: "drive", directoryLabel: "Drive", directoryPath: folder, maxContext: 32768,
 });
+
+async function openTop(page: Page, label: string): Promise<void> {
+  await openApp(page);
+  await (await primaryNav(page)).locator(".nav-button", { hasText: new RegExp(`^${label}`) }).click();
+}
 
 /** A workspace whose library, scan status and folders the test changes as it goes. */
 async function mockLibrary(page: Page) {
@@ -59,4 +64,49 @@ test.describe("Scan again on Chat > Models (SC-9)", () => {
       "/Volumes/Models cannot be opened now, so the 12 models found there before are not listed.",
     );
   });
+});
+
+test.describe("Restart asks first when work would be lost (SC-11)", () => {
+  const idle = { replies: 0, jobs: [], waiting: 0, downloads: [], installs: [] };
+
+  /** Counts restarts without ending the test's own backend. */
+  async function mockRestart(page: Page) {
+    const world = { work: idle as Record<string, unknown> | null, restarts: 0 };
+    await page.route("**/api/running-work", (route) =>
+      world.work ? route.fulfill({ json: world.work }) : route.fulfill({ status: 500, json: { detail: "no" } }));
+    await page.route("**/api/server/shutdown", (route) => {
+      world.restarts += 1;
+      return route.fulfill({ json: { status: "shutting_down" } });
+    });
+    return world;
+  }
+
+  for (const place of [
+    { name: "Server", open: (page: Page) => openTop(page, "Server"), button: "Restart" },
+    { name: "Settings > Diagnostics", open: async (page: Page) => { await openTop(page, "Settings"); await page.locator(".settings-subtab-bar [role=tab]", { hasText: "Diagnostics" }).click(); }, button: "Restart backend" },
+  ]) {
+    test(place.name, async ({ page }) => {
+      const world = await mockRestart(page);
+      world.work = { ...idle, replies: 1, jobs: [{ kind: "image", label: "Qwen-Image 2.1", step: 4, totalSteps: 40 }], downloads: ["Qwen/Qwen3-8B-GGUF"], installs: ["gpuRuntime"] };
+      await place.open(page);
+      const restart = page.getByRole("button", { name: place.button, exact: true });
+      const dialog = page.getByRole("alertdialog");
+      await restart.click();
+      await expect(dialog).toContainText("Image: Qwen-Image 2.1, step 4 of 40");
+      for (const line of ["1 chat or API reply", "Download: Qwen/Qwen3-8B-GGUF", "Install: GPU runtime"]) await expect(dialog).toContainText(line);
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+      expect(world.restarts).toBe(0);
+
+      world.work = null; // the check itself fails
+      await restart.click();
+      await expect(dialog).toContainText("could not check what is running");
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+      expect(world.restarts).toBe(0);
+
+      world.work = idle;
+      await restart.click();
+      await expect.poll(() => world.restarts).toBe(1);
+      await expect(dialog).toHaveCount(0);
+    });
+  }
 });

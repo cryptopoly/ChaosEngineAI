@@ -321,6 +321,16 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": "要重新啟動伺服器嗎？",
+      "body": "重新啟動會結束以下工作：\n{list}\n\n回覆或工作目前已產生的內容會遺失。下載和安裝需要重新開始。",
+      "unknown": "應用程式無法檢查正在執行的內容。重新啟動會結束所有未完成的回覆、算圖、下載或安裝。",
+      "job": "{kind, select, image {圖片} video {影片} music {音樂或音效} voice {語音} upscale {放大} benchmark {效能測試} conversion {轉換} other {工作}}：{detail}",
+      "waiting": "{count} 個工作等待開始",
+      "replies": "{count} 個聊天或 API 回覆",
+      "download": "下載：{name}",
+      "install": "安裝：{name, select, gpuRuntime { GPU 執行環境} embeddingModel { 文件搜尋模型} lipSyncScore { 對嘴評分} videoUpscale { 影片放大} voice { 語音} music { 音樂} sounds { 音效} modelMove { 正在移動模型資料夾} pythonPackage { Python 套件} other { {other}}}"
     }
   },
   "serverActivity": {

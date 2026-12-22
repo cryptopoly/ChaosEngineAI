@@ -321,6 +321,16 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": "¿Reiniciar el servidor?",
+      "body": "Un reinicio termina este trabajo:\n{list}\n\nSe pierde lo que una respuesta o un trabajo haya hecho hasta ahora. Las descargas e instalaciones hay que volver a iniciarlas.",
+      "unknown": "La aplicación no ha podido comprobar qué está en marcha. Un reinicio termina cualquier respuesta, render, descarga o instalación sin acabar.",
+      "job": "{kind, select, image {Imagen} video {Vídeo} music {Música o sonido} voice {Voz} upscale {Ampliación} benchmark {Benchmark} conversion {Conversión} other {Trabajo}}: {detail}",
+      "waiting": "{count, plural, one {# trabajo} other {# trabajos}} en espera",
+      "replies": "{count, plural, one {# respuesta de chat o API} other {# respuestas de chat o API}}",
+      "download": "Descarga: {name}",
+      "install": "Instalación:{name, select, gpuRuntime { entorno de GPU} embeddingModel { modelo de búsqueda en documentos} lipSyncScore { puntuación de sincronía labial} videoUpscale { ampliación de vídeo} voice { voz} music { música} sounds { sonidos} modelMove { carpeta de modelos que se está moviendo} pythonPackage { paquete de Python} other { {other}}}"
     }
   },
   "serverActivity": {

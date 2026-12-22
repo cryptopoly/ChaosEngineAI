@@ -321,6 +321,16 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": "サーバーを再起動しますか?",
+      "body": "再起動すると次の作業が終了します:\n{list}\n\n返信や作業の途中までの結果は失われます。ダウンロードとインストールは改めて開始する必要があります。",
+      "unknown": "実行中の作業を確認できませんでした。再起動すると、終わっていない返信、レンダリング、ダウンロード、インストールはすべて終了します。",
+      "job": "{kind, select, image {画像} video {動画} music {音楽または効果音} voice {音声} upscale {高解像度化} benchmark {ベンチマーク} conversion {変換} other {作業}}: {detail}",
+      "waiting": "開始待ちの作業 {count} 件",
+      "replies": "チャットまたは API の返信 {count} 件",
+      "download": "ダウンロード: {name}",
+      "install": "インストール:{name, select, gpuRuntime { GPU ランタイム} embeddingModel { 文書検索モデル} lipSyncScore { リップシンク評価} videoUpscale { 動画の高解像度化} voice { 音声} music { 音楽} sounds { 効果音} modelMove { モデルフォルダーの移動} pythonPackage { Python パッケージ} other { {other}}}"
     }
   },
   "serverActivity": {

@@ -128,6 +128,14 @@ def busy_advice_route(
     return {"advice": current_advice(footprintGb, reclaim)}
 
 
+@router.get("/api/running-work")
+def running_work_route(request: Request) -> dict[str, Any]:
+    """The replies, jobs, downloads and installs running now, for the question before a restart (SC-11)."""
+    from backend_service.helpers.running_work import running_work
+
+    return running_work(request.app.state.chaosengine)
+
+
 def _reclaimable_chat_ram_gb(request: Request) -> float:
     try:
         return request.app.state.chaosengine.runtime.reclaimable_ram_bytes() / 1024 ** 3

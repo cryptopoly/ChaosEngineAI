@@ -7,6 +7,7 @@ import { appConfirmAction } from "../../utils/appConfirm";
 import { ModelLoadingProgress } from "../../components/ModelLoadingProgress";
 import { busyEngineLines } from "../../utils/busyEngine";
 import { ConnectPanel } from "./ConnectPanel";
+import { confirmRestart } from "./restartConfirm";
 import { RecentActivity } from "./RecentActivity";
 import type { ModelEvent } from "./modelEvents";
 import type { ServerTabProps } from "./ServerTab";
@@ -121,7 +122,7 @@ export function ServerOverview({
           <button
             className="secondary-button"
             type="button"
-            onClick={() => void onRestartServer()}
+            onClick={() => void confirmRestart().then((yes) => { if (yes) onRestartServer(); })}
             disabled={busy || !backendOnline}
           >
             {t("serverTab.restart", { defaultValue: "Restart" })}

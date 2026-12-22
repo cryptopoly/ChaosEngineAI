@@ -107,6 +107,19 @@ export async function rescanLibrary(): Promise<{ libraryStatus: "scanning" | "re
   return await postJson("/api/models/rescan");
 }
 
+export interface RunningWork {
+  replies: number;
+  jobs: Array<{ kind: string; label: string; step: number; totalSteps: number }>;
+  waiting: number;
+  downloads: string[];
+  installs: string[];
+}
+
+/** What a restart of the backend would end. */
+export async function getRunningWork(): Promise<RunningWork> {
+  return await fetchJson("/api/running-work", 5000);
+}
+
 /** ``file`` picks one quant of a GGUF repo; without it the backend resumes the saved pick or the usual files. */
 export async function downloadModel(repo: string, file?: string): Promise<DownloadStatus> {
   const result = await postJson<{ download: DownloadStatus }>("/api/models/download", file ? { repo, file } : { repo });

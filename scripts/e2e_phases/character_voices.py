@@ -13,14 +13,16 @@ from __future__ import annotations
 
 from typing import Any
 
+from e2e_phases.clean_up import removes_projects
 from e2e_phases.studio_flow import _Api
-from e2e_phases.studio_flow_rest import _delete
 
 
-def check(suite: Any):
+@removes_projects
+def check(suite: Any, made: list[str]):
     api = _Api(suite)
     try:
         pid = api.create("e2e character voices")
+        made.append(pid)
         base = f"/api/storyboard/projects/{pid}"
         api.op("set_plan", {"brief": "Mara and Tom talk at the harbour.", "filmSeconds": 8})
         api.op("add_characters", {"characters": [{"name": "Mara", "description": "a young woman"},
@@ -75,5 +77,3 @@ def check(suite: Any):
         return "pass", "", detail
     except RuntimeError as exc:
         return "fail", str(exc), {}
-    finally:
-        _delete(api)

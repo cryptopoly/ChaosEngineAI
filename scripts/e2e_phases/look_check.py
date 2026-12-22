@@ -17,9 +17,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+from e2e_phases.clean_up import removes_projects
 from e2e_phases.rtx4090_pass import _repo_root_on_path
 from e2e_phases.studio_flow import _Api
-from e2e_phases.studio_flow_rest import _delete
 
 FAULT = "the coat turns blue in frames 4 to 8"
 
@@ -103,10 +103,12 @@ def _batch_records(tmp: Path) -> tuple[str, str]:
     return "", one.id
 
 
-def check(suite: Any):
+@removes_projects
+def check(suite: Any, made: list[str]):
     api = _Api(suite)
     try:
         pid = api.create("e2e picture check")
+        made.append(pid)
         api.op("add_shot", {"title": "Ferry", "stillPrompt": "a ferry at dusk", "motionPrompt": "it sails out", "seconds": 4})
         code, body = api.call("GET", f"/api/storyboard/projects/{pid}")
         if code != 200:
@@ -141,5 +143,3 @@ def check(suite: Any):
         return "pass", "", {"fault": label.fault, "take": take}
     except RuntimeError as exc:
         return "fail", str(exc), {}
-    finally:
-        _delete(api)

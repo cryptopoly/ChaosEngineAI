@@ -14,9 +14,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from e2e_phases.clean_up import removes_projects
 from e2e_phases.rtx4090_pass import _repo_root_on_path
 from e2e_phases.studio_flow import _Api
-from e2e_phases.studio_flow_rest import _delete
 
 
 def _sound_lines(api: _Api, base: str) -> int:
@@ -25,13 +25,15 @@ def _sound_lines(api: _Api, base: str) -> int:
     return int(step.get("lines") or 0)
 
 
-def check(suite: Any):
+@removes_projects
+def check(suite: Any, made: list[str]):
     api = _Api(suite)
     try:
         _repo_root_on_path()
         from backend_service.storyboard import cast_voices
 
         pid = api.create("e2e voices that fit")
+        made.append(pid)
         base = f"/api/storyboard/projects/{pid}"
         api.op("add_reference", {"kind": "character", "name": "Iris", "description": "a retired lighthouse keeper, a "
                                  "woman in her seventies with a grey braid", "inEveryShot": True})
@@ -73,5 +75,3 @@ def check(suite: Any):
                             "design": designer}
     except RuntimeError as exc:
         return "fail", str(exc), {}
-    finally:
-        _delete(api)

@@ -78,6 +78,45 @@ class CleanUpTests(unittest.TestCase):
         self.assertEqual(self.run_check(lambda suite, made: made.append("gone") or ("pass", "", {}))[0], "pass")
         self.assertEqual(self.deletes, [])
 
+    def test_the_studio_checks_say_their_own_reason_first_and_then_what_they_left(self):
+        def half_a_backend(method, path, *, body=None, content_type=None, timeout=0):
+            """Makes and reads projects, refuses the first op: each check fails right after its project is made."""
+            if (method, path) == ("POST", "/api/storyboard/projects"):
+                self.stored.add("p1")
+                return 200, json.dumps({"project": {"id": "p1", "revision": self.revision}}).encode("utf-8")
+            if path == "/api/agent/access":
+                return 200, b"{}"
+            if re.fullmatch(r"/api/storyboard/projects/p1(\?revision=\d+)?", path):
+                return self.http(method, path)
+            return 500, b"{}"
+
+        for name in ("character_voices", "clip_lines", "clips_need_pictures", "look_check", "music_video_fixes",
+                     "sound_layers", "studio_flow_rest", "voice_fit"):
+            with self.subTest(name):
+                module = importlib.import_module(f"e2e_phases.{name}")
+                # The music video check first runs parts of the app in process; that is not its clean-up.
+                with mock.patch.object(module, "_in_process", lambda: None, create=True):
+                    self.refusals = 0
+                    status, own, _ = module.check(SimpleNamespace(_voice_http=half_a_backend))
+                    self.assertEqual((status, self.stored), ("fail", set()))
+                    self.assertNotIn("the test project", own)
+                    self.refusals = 99
+                    status, reason, _ = module.check(SimpleNamespace(_voice_http=half_a_backend))
+                self.assertEqual(status, "fail")
+                self.assertEqual(reason, f"{own}; the test project p1 could not be deleted and is still in the library (HTTP 409)")
+
+    def test_delete_at_the_end_of_a_check_raises_when_the_project_stays(self):
+        api = SimpleNamespace(suite=SimpleNamespace(_voice_http=self.http), project={})
+        delete = importlib.import_module("e2e_phases.studio_flow_rest")._delete
+        delete(api)  # nothing was made
+        api.project = {"id": "p1"}
+        self.refusals = 99
+        with self.assertRaisesRegex(RuntimeError, "p1 could not be deleted and is still in the library"):
+            delete(api)
+        self.refusals = 0
+        delete(api)
+        self.assertEqual(self.stored, set())
+
     def test_no_check_deletes_a_project_without_its_revision(self):
         bare = re.compile(r"""["']DELETE["'],\s*f?["']/api/storyboard/projects/\{[^}]*\}["']""")
         found = [f"{path.name}: {line.strip()}" for path in [*(SCRIPTS / "e2e_phases").glob("*.py"), SCRIPTS / "e2e_test_suite.py"]

@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastapi import HTTPException
 
+from backend_service.helpers import model_move
 from backend_service.helpers.hf_cache_paths import model_directory_root, publish_model_directories
 from backend_service.helpers.secret_store import keep_secrets_in
 from backend_service.helpers.settings import (
@@ -273,6 +274,10 @@ def update_settings(
                     status_code=400,
                     detail=f"{label} must be an absolute path or start with ~.",
                 )
+            if field_name == "hfCachePath" and cleaned != next_settings[field_name]:
+                waits = model_move.blocks_change(os.path.expanduser(cleaned))
+                if waits:
+                    raise HTTPException(status_code=409, detail=waits)
             next_settings[field_name] = cleaned
 
         if request.favoriteModelRefs is not None:

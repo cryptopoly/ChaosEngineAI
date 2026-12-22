@@ -176,11 +176,12 @@ export function ModelStoragePanel({
     && !configuredPath.startsWith(effectivePath);
   const pathDirty = draftPath.trim() !== configuredPath;
   const moveDone = moveJob?.phase === "done";
+  // After a move the backend still looks at the folder the models left: only a restart makes another change safe.
+  const moveHolds = moveActive || moveDone;
   const showMoveButton =
     !!snapshot
     && snapshot.currentHubSizeBytes > 0
-    && !moveActive
-    && !moveDone
+    && !moveHolds
     && pathDirty;
 
   return (
@@ -235,13 +236,13 @@ export function ModelStoragePanel({
               aria-label={t("modelStoragePanel.overridePath", { defaultValue: "Override path (requires restart)" })}
               value={draftPath}
               onChange={(event) => setDraftPath(event.target.value)}
-              disabled={saving || moveActive}
+              disabled={saving || moveHolds}
             />
             <button
               className="secondary-button"
               type="button"
               onClick={() => void handleBrowse()}
-              disabled={saving || moveActive}
+              disabled={saving || moveHolds}
             >
               {t("modelStoragePanel.browse", { defaultValue: "Browse..." })}
             </button>
@@ -249,7 +250,7 @@ export function ModelStoragePanel({
               className="primary-button"
               type="button"
               onClick={() => void handleSaveAndRestart()}
-              disabled={saving || moveActive || !pathDirty || Boolean(busyAction)}
+              disabled={saving || moveHolds || !pathDirty || Boolean(busyAction)}
             >
               {saving
                 ? t("modelStoragePanel.saving", { defaultValue: "Saving..." })
@@ -259,7 +260,7 @@ export function ModelStoragePanel({
               className="secondary-button"
               type="button"
               onClick={() => void handleReset()}
-              disabled={saving || moveActive || !configuredPath}
+              disabled={saving || moveHolds || !configuredPath}
             >
               {t("modelStoragePanel.resetToDefault", { defaultValue: "Reset to default" })}
             </button>

@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, NamedTuple
 
+from backend_service.helpers.hf_cache_paths import hub_dir_for_home
 from backend_service.helpers.secret_store import when_free
 
 _CHUNK = 8 * 1024 * 1024
@@ -83,6 +84,18 @@ def blocks_downloads() -> str | None:
     return None
 
 
+_RESTART_FIRST = "The models were moved to {}. Restart the backend first, then choose another folder."
+
+
+def blocks_change(home: str) -> str | None:
+    """Why the model folder may not be set to ``home`` now: the next start would look where the models are not."""
+    if JOB.phase not in (*_WORKING, "done") or (home and str(hub_dir_for_home(Path(home))) == JOB.destinationPath):
+        return None
+    if JOB.phase == "done":
+        return _RESTART_FIRST.format(JOB.destinationPath)
+    return "The models are being moved to another folder. Wait for the move to end, then choose another folder."
+
+
 def cancel() -> bool:
     """Stop a running copy. False when none runs, or when it is past the point where cancelling changes anything."""
     with _LOCK:
@@ -110,11 +123,14 @@ def overlaps(first: Path, second: Path) -> bool:
 def start(source: Path, home: Path, dest: Path, *, delete_source: bool, save: Callable[[], None],
           log: Callable[[str, str], None]) -> MoveJob:
     """Move the hub folder ``source`` to ``dest``, the hub folder of ``home``. ``save`` makes ``home`` the app's
-    setting. A move that runs already is returned as it is."""
+    setting. A move that runs already is returned as it is. After a finished one ``source`` is the folder the models
+    left, so another move has to wait for the restart."""
     global JOB
     with _LOCK:
         if JOB.phase in _WORKING:
             return JOB
+        if JOB.phase == "done":
+            raise MoveError("restart", _RESTART_FIRST.format(JOB.destinationPath))
         _CANCEL.clear()
         JOB = MoveJob(
             id=f"model-move-{int(time.time() * 1000)}", phase="preflight", message="Checking sizes and free space",

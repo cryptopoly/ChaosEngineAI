@@ -298,11 +298,14 @@ def start_model_move(request: Request, body: StartMoveRequest) -> dict[str, Any]
         if busy:
             raise HTTPException(status_code=409, detail=localized_detail(
                 request, "A download is running. Pause it or let it finish, then move the models."))
-        job = model_move.start(
-            source_hub, dest_root, dest_hub, delete_source=body.deleteSourceAfter,
-            save=lambda: state.update_settings(UpdateSettingsRequest(hfCachePath=str(dest_root))),
-            log=lambda level, message: state.add_log("settings", level, message),
-        )
+        try:
+            job = model_move.start(
+                source_hub, dest_root, dest_hub, delete_source=body.deleteSourceAfter,
+                save=lambda: state.update_settings(UpdateSettingsRequest(hfCachePath=str(dest_root))),
+                log=lambda level, message: state.add_log("settings", level, message),
+            )
+        except model_move.MoveError as exc:
+            raise HTTPException(status_code=409, detail=localized_detail(request, str(exc))) from exc
     state.add_log("settings", "info",
                   f"Model move: {source_hub} -> {dest_hub} (delete the old copies: {body.deleteSourceAfter})")
     return job.to_dict()

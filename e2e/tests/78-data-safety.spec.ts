@@ -184,6 +184,9 @@ test("BC-04: the move says what is deleted, can be cancelled, and explains a sto
   await expect(status).toContainText("The old copies in /old/hub were deleted.");
   await expect(page.getByLabel("Override path (requires restart)")).toHaveValue("/disk/new");
   await expect(start).toHaveCount(0);
+  // The backend still looks at the old folder: nothing about the folder can be changed before the restart.
+  await expect(page.getByLabel("Override path (requires restart)")).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Save and restart" }).first()).toBeDisabled();
   await expect(page.getByRole("button", { name: /^Restart backend/ })).toHaveCount(1);
   // After the restart nothing of the move is left on screen.
   job = idle;

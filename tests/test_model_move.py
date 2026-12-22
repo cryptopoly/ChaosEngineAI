@@ -366,6 +366,44 @@ class ModelMoveTests(unittest.TestCase):
         download()  # moved, not restarted yet
         self.assertEqual(refused, [409, 409])
 
+    def test_after_a_move_the_folder_stays_as_saved_until_the_restart(self):
+        """The backend still looks at the old, now empty folder: a second move saved a folder with no models."""
+        self.assertEqual(self._move()["phase"], "done")
+        models = tree(self.dest)
+        other = self.root / "third"
+        refused = [
+            self._start(other), self._start(),
+            *(self.client.post("/api/settings/storage", json={"hfCachePath": path}) for path in (str(other), "", str(self.home))),
+            *(self.client.patch("/api/settings", json={"hfCachePath": path, "theme": "light"}) for path in (str(other), "")),
+        ]
+        for answer in refused:
+            self.assertEqual(answer.status_code, 409, answer.text)
+            self.assertIn("Restart the backend", str(answer.json()["detail"]))
+        self.assertEqual((self._saved(), tree(self.dest), model_move.JOB.phase), (str(self.new), models, "done"))
+        self.assertEqual(self.state.settings["theme"], "dark")
+        # Any other setting, and the folder as it is saved, still go through.
+        same = self.client.patch("/api/settings", json={"hfCachePath": str(self.new), "theme": "light"})
+        self.assertEqual((same.status_code, self.state.settings["theme"]), (200, "light"))
+
+    def test_the_folder_cannot_be_changed_while_the_models_move(self):
+        answers = []
+        real = model_move._delete
+
+        def deleting(*args):
+            answers.append(self.client.post("/api/settings/storage", json={"hfCachePath": ""}).status_code)
+            return real(*args)
+
+        with mock.patch.object(model_move, "_delete", deleting), self._during_the_copy(lambda: answers.append(
+                self.client.post("/api/settings/storage", json={"hfCachePath": str(self.root / "third")}).status_code)):
+            self.assertEqual(self._move()["phase"], "done")
+        self.assertEqual((answers, self._saved()), ([409, 409], str(self.new)))
+
+    def test_after_a_failed_or_cancelled_move_the_folder_can_be_changed(self):
+        with self._during_the_copy(lambda: self.client.post("/api/settings/storage/move/cancel")):
+            self.assertEqual(self._move()["phase"], "cancelled")
+        self.assertEqual(self.client.post("/api/settings/storage", json={"hfCachePath": str(self.root / "x")}).status_code, 200)
+        self.assertEqual(self._move()["phase"], "done")
+
     def test_a_folder_fixed_by_the_environment_is_not_moved(self):
         with mock.patch.dict(os.environ, {"HF_HUB_CACHE": str(self.hub)}):
             self.assertEqual(self._start().status_code, 409)

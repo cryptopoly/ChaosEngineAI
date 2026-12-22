@@ -644,7 +644,8 @@
   },
   "savedPictures": {
     "gone": "生成时使用了 {names}，但在这台电脑上已找不到。其他设置已填入表单，但结果会有所不同。",
-    "goneNoVariation": "未生成新图片：这张图片使用了 {names}，但在这台电脑上已找不到。其他设置已填入表单。"
+    "goneNoVariation": "未生成新图片：这张图片使用了 {names}，但在这台电脑上已找不到。其他设置已填入表单。",
+    "modelNotUsable": "生成此图片的 {name} 未安装或无法在此运行，因此未应用其设置。"
   },
   "videoGallery": {
     "subtitle": {

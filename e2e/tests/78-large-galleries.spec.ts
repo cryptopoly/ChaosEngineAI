@@ -363,6 +363,24 @@ test("Image Gallery: used settings bring their reference pictures back, clear st
   expect(sent).toHaveLength(2);
 });
 
+test("Image Gallery: a picture whose model is gone says so and changes nothing (M6)", async ({ page }) => {
+  const sent = await mockEditModel(page);
+  await servePictures(page);
+  await openPictures(page, [savedPicture(1, { modelId: "mock/gone", modelName: "Gone model" }), savedPicture(2, { modelId: EDIT_MODEL })]);
+  const card = (i: number) => page.locator(".image-output-card").filter({ hasText: `picture prompt ${i}` });
+  const said = page.getByRole("alert").filter({ hasText: /^Gone model, which made this picture, is not installed or cannot run here/ });
+  for (const button of ["Use same settings", "Vary seed"]) {
+    await card(1).getByRole("button", { name: button }).click();
+    await expect(said).toBeVisible();
+    await expect(card(1), "the gallery stays open").toBeVisible();
+    await said.getByRole("button", { name: "Dismiss" }).click();
+  }
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(sent).toHaveLength(0);
+  await openTab(page, "Images", "Studio");
+  await expect(page.getByRole("textbox", { name: "Prompt", exact: true })).toHaveValue("");
+});
+
 test("Image Studio: From gallery shows more pictures twelve at a time (M18)", async ({ page }) => {
   await mockEditModel(page);
   const pictures = await servePictures(page);

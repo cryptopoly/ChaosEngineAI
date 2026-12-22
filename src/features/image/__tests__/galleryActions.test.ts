@@ -4,7 +4,8 @@ const api = vi.hoisted(() => ({ getImageMissingPictures: vi.fn(), deleteImageOut
 vi.mock("../../../api", () => api);
 
 import type { InputImage } from "../../../components/InputImagePicker";
-import type { ImageOutputArtifact } from "../../../types";
+import type { ImageModelVariant, ImageOutputArtifact } from "../../../types";
+import { imageVariantUsable } from "../../../utils/images";
 import { loadFailed, loadStarted } from "../../../utils/outputsLoad";
 import { deleteArtifact, hydrateFormFromArtifact, varyImageSeed, withNewOutputs } from "../galleryActions";
 import hookSource from "../../../hooks/useImageState.ts?raw";
@@ -19,13 +20,17 @@ function picture(artifactId: string, over: Partial<ImageOutputArtifact> = {}): I
 
 /** A form that already holds a picture and a strength of its own, as after another run. */
 function form(imageOutputs: ImageOutputArtifact[] = []) {
-  const state = { references: [{ path: "/stale.png", name: "stale.png" }] as InputImage[], strength: 0.9, error: null as string | null };
+  const state = {
+    references: [{ path: "/stale.png", name: "stale.png" }] as InputImage[], strength: 0.9, error: null as string | null,
+    prompt: "typed", model: "picked", studioOpened: 0,
+  };
   const noop = () => undefined;
   const deps = {
-    setSelectedImageModelId: noop, setImagePrompt: noop, setImageNegativePrompt: noop, setImageWidth: noop, setImageHeight: noop,
+    makerUsable: true,
+    setSelectedImageModelId: (id: string) => { state.model = id; }, setImagePrompt: (text: string) => { state.prompt = text; }, setImageNegativePrompt: noop, setImageWidth: noop, setImageHeight: noop,
     setImageSteps: noop, setImageGuidance: noop, setImageBatchSize: noop, setImageRatioId: noop, setImageQualityPreset: noop,
     setImageUseRandomSeed: noop, setImageSeedInput: noop,
-    openImageStudio: () => { state.error = null; },
+    openImageStudio: () => { state.error = null; state.studioOpened += 1; },
     imageOutputs,
     setImageReferences: (images: InputImage[]) => { state.references = images; },
     setImageReferenceStrength: (strength: number) => { state.strength = strength; },
@@ -86,20 +91,48 @@ describe("Use same settings brings back the pictures a result was made from (M6)
   });
 });
 
-describe("Vary seed (M6)", () => {
-  const vary = async (artifact: ImageOutputArtifact) => {
+describe("a picture whose model is no longer here", () => {
+  it("says so and leaves the form, the model and the page alone", async () => {
     const { state, deps } = form();
-    const submit = vi.fn().mockResolvedValue(undefined);
-    const closeDialog = vi.fn();
-    await varyImageSeed(artifact, {
-      imageQualityPreset: "balanced",
-      hydrateFormFromArtifact: (item, randomize) => hydrateFormFromArtifact(item, randomize, deps),
-      setShowImageGenerationModal: closeDialog,
-      submitImageGeneration: submit,
-    });
-    return { state, submit, closeDialog };
-  };
+    const given = await hydrateFormFromArtifact(picture("a", { modelName: "Old model" }), false, { ...deps, makerUsable: false });
+    expect(given).toBeNull();
+    expect(state).toMatchObject({ prompt: "typed", model: "picked", studioOpened: 0, references: [{ path: "/stale.png", name: "stale.png" }] });
+    expect(state.error).toBe("Old model, which made this picture, is not installed or cannot run here, so its settings were not applied.");
+  });
 
+  it("starts no Vary seed run with another model", async () => {
+    const { submit, closeDialog, state } = await vary(picture("a", { modelName: "Old model" }), false);
+    expect(submit).not.toHaveBeenCalled();
+    expect(closeDialog).toHaveBeenCalledWith(false);
+    expect(state.error).toMatch(/^Old model, /);
+  });
+});
+
+describe("which models can be used now", () => {
+  const variant = (over: Partial<ImageModelVariant>) => ({ id: "x", availableLocally: true, ...over }) as ImageModelVariant;
+  it("an installed one whose engine is here", () => {
+    expect(imageVariantUsable(variant({}), false)).toBe(true);
+    expect(imageVariantUsable(variant({ availableLocally: false }), true)).toBe(false);
+    expect(imageVariantUsable(variant({ nunchakuRepo: "pack" }), false)).toBe(false);
+    expect(imageVariantUsable(variant({ nunchakuRepo: "pack" }), null)).toBe(true);
+    expect(imageVariantUsable(null, true)).toBe(false);
+  });
+});
+
+const vary = async (artifact: ImageOutputArtifact, makerUsable = true) => {
+  const { state, deps } = form();
+  const submit = vi.fn().mockResolvedValue(undefined);
+  const closeDialog = vi.fn();
+  await varyImageSeed(artifact, {
+    imageQualityPreset: "balanced",
+    hydrateFormFromArtifact: (item, randomize) => hydrateFormFromArtifact(item, randomize, { ...deps, makerUsable }),
+    setShowImageGenerationModal: closeDialog,
+    submitImageGeneration: submit,
+  });
+  return { state, submit, closeDialog };
+};
+
+describe("Vary seed (M6)", () => {
   it("sends the saved pictures with the run, not the form's", async () => {
     const { submit } = await vary(picture("a", { referenceImagePaths: ["/out/fox.png"], imageStrength: 0.3 }));
     expect(submit).toHaveBeenCalledTimes(1);

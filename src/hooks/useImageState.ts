@@ -40,6 +40,7 @@ import {
   defaultImageVariantFor,
   findImageVariantById,
   imageVariantEngineMissing,
+  imageVariantUsable,
   findImageVariantByRepo,
   imageVariantMatchesDiscoverFilters,
   imageDiscoverVariantMatchesQuery,
@@ -480,9 +481,14 @@ export function useImageState(
   }
 
   function hydrateImageFormFromArtifact(artifact: ImageOutputArtifact, randomizeSeed = false) {
-    if (artifact.modelId !== selectedImageVariant?.id) skipVariantStepsRef.current = true;
+    const maker = findImageVariantById(imageCatalog, artifact.modelId)
+      ?? latestImageDiscoverResults.find((variant) => variant.id === artifact.modelId);
     return hydrateFormFromArtifact(artifact, randomizeSeed, {
-      setSelectedImageModelId,
+      makerUsable: imageVariantUsable(maker, nunchakuAvailable),
+      setSelectedImageModelId: (id) => {
+        if (id !== selectedImageVariant?.id) skipVariantStepsRef.current = true;
+        setSelectedImageModelId(id);
+      },
       setImagePrompt,
       setImageNegativePrompt,
       setImageWidth,

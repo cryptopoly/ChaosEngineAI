@@ -58,6 +58,8 @@ export function ImageOutputCard({
   footer,
 }: ImageOutputCardProps) {
   const { t } = useTranslation("common");
+  // Until the models are read nobody can say whether this picture's own is here.
+  const modelsUnknown = imageCatalog.length === 0;
   const artifactVariant = findImageVariantById(imageCatalog, artifact.modelId);
   const friendlyRuntimeNote = formatImageAccessError(artifact.runtimeNote, artifactVariant);
   const artifactNeedsGatedAccess = isGatedImageAccessError(artifact.runtimeNote);
@@ -114,12 +116,13 @@ export function ImageOutputCard({
                 id: "use-settings",
                 label: t("imageOutputCard.useSameSettings", { defaultValue: "Use same settings" }),
                 onClick: () => onUseSameSettings(artifact),
+                disabled: modelsUnknown,
               },
               {
                 id: "vary-seed",
                 label: t("imageOutputCard.varySeed", { defaultValue: "Vary seed" }),
                 onClick: () => onVarySeed(artifact),
-                disabled: imageBusy,
+                disabled: imageBusy || modelsUnknown,
               },
             ]),
         {

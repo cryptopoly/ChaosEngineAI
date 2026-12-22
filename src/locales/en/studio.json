@@ -644,7 +644,8 @@
   },
   "savedPictures": {
     "gone": "Made with {names}, which can no longer be found on this computer. The other settings are in the form, but the result will look different.",
-    "goneNoVariation": "No new picture was made: this one used {names}, which can no longer be found on this computer. The other settings are in the form."
+    "goneNoVariation": "No new picture was made: this one used {names}, which can no longer be found on this computer. The other settings are in the form.",
+    "modelNotUsable": "{name}, which made this picture, is not installed or cannot run here, so its settings were not applied."
   },
   "videoGallery": {
     "subtitle": {

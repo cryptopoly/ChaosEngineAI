@@ -11,7 +11,9 @@
  *   the Image Studio tab. ``randomizeSeed`` flips the form to "random
  *   each run" and clears the seed input — the entry-point for "Vary
  *   seed". Its reference pictures replace the form's (none clears them);
- *   the promise gives them, or null when one is no longer on disk.
+ *   the promise gives them, or null when one is no longer on disk. When
+ *   the model that made it cannot be used here the form is left alone and
+ *   the page says so: another model would make another picture.
  * * ``withNewOutputs`` — the gallery's list with just-made pictures first:
  *   a run answers with its own pictures only, never the whole list.
  * * ``deleteArtifact`` — DELETE the saved output, prune the in-flight
@@ -20,7 +22,7 @@
  * * ``varyImageSeed`` — full "Vary seed" flow: hydrates the form (with
  *   randomize=true), then submits a fresh generation with the artifact's
  *   knobs, its reference pictures and a random seed; no run starts when
- *   one of those is gone. Picks the matching quality preset off the
+ *   one of those, or the model, is gone. Picks the matching quality preset off the
  *   artifact's steps + guidance to keep the dropdown honest.
  * * ``useSameImageSettings`` — load every form field from an artifact
  *   without submitting. Optionally closes the generation modal so the
@@ -44,6 +46,8 @@ import { savedPictures } from "./savedPictures";
 type RatioPresetId = (typeof IMAGE_RATIO_PRESETS)[number]["id"];
 
 interface HydrateDeps {
+  /** The model that made the picture can be used here now (``imageVariantUsable``). */
+  makerUsable: boolean;
   setSelectedImageModelId: (id: string) => void;
   setImagePrompt: (text: string) => void;
   setImageNegativePrompt: (text: string) => void;
@@ -70,6 +74,15 @@ export async function hydrateFormFromArtifact(
   randomizeSeed: boolean,
   deps: HydrateDeps,
 ): Promise<InputImage[] | null> {
+  if (!deps.makerUsable) {
+    deps.setError(
+      i18next.t("studio:savedPictures.modelNotUsable", {
+        name: artifact.modelName,
+        defaultValue: "{name}, which made this picture, is not installed or cannot run here, so its settings were not applied.",
+      }),
+    );
+    return null;
+  }
   deps.setSelectedImageModelId(artifact.modelId);
   deps.setImagePrompt(artifact.prompt);
   deps.setImageNegativePrompt(artifact.negativePrompt ?? "");
@@ -185,7 +198,7 @@ export async function varyImageSeed(
       (preset) => preset.steps === artifact.steps && preset.guidance === artifact.guidance,
     )?.id ?? deps.imageQualityPreset;
   const referenceImages = await deps.hydrateFormFromArtifact(artifact, true);
-  if (referenceImages === null) return deps.setShowImageGenerationModal(false); // the page says which picture is gone
+  if (referenceImages === null) return deps.setShowImageGenerationModal(false); // the page says what is gone
   await deps.submitImageGeneration({
     modelId: artifact.modelId,
     prompt: artifact.prompt,

@@ -21,15 +21,19 @@ export function imageVariantEngineMissing(
   return Boolean(variant.nunchakuRepo) && nunchakuAvailable === false;
 }
 
+/** Whether pictures can be made with this row now: it is installed and what it runs on is here. The one place that says so. */
+export function imageVariantUsable(variant: ImageModelVariant | null | undefined, nunchakuAvailable: boolean | null): boolean {
+  return variant?.availableLocally === true && !imageVariantEngineMissing(variant, nunchakuAvailable);
+}
+
 /** The row Image Studio opens on: the first installed row that can run here, else the first family's default. */
 export function defaultImageVariantFor(
   families: ImageModelFamily[],
   nunchakuAvailable: boolean | null,
 ): ImageModelVariant | null {
   return (
-    flattenImageVariants(families).find(
-      (variant) => variant.availableLocally && !imageVariantEngineMissing(variant, nunchakuAvailable),
-    ) ?? defaultImageVariantForFamily(families[0])
+    flattenImageVariants(families).find((variant) => imageVariantUsable(variant, nunchakuAvailable))
+    ?? defaultImageVariantForFamily(families[0])
   );
 }
 

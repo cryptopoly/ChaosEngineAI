@@ -644,7 +644,8 @@
   },
   "savedPictures": {
     "gone": "Se creó con {names}, que ya no se encuentra en este equipo. Los demás ajustes están en el formulario, pero el resultado será distinto.",
-    "goneNoVariation": "No se creó ninguna imagen nueva: esta usó {names}, que ya no se encuentra en este equipo. Los demás ajustes están en el formulario."
+    "goneNoVariation": "No se creó ninguna imagen nueva: esta usó {names}, que ya no se encuentra en este equipo. Los demás ajustes están en el formulario.",
+    "modelNotUsable": "{name}, que creó esta imagen, no está instalado o no puede ejecutarse aquí, así que no se aplicaron sus ajustes."
   },
   "videoGallery": {
     "subtitle": {

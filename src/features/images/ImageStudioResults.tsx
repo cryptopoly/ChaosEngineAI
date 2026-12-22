@@ -99,12 +99,13 @@ export function ImageStudioResults({
                       id: "use-settings",
                       label: tCommon("imageOutputCard.useSameSettings", { defaultValue: "Use same settings" }),
                       onSelect: () => onUseSameImageSettings(shown),
+                      disabled: imageCatalog.length === 0,
                     },
                     {
                       id: "vary",
                       label: tCommon("imageOutputCard.varySeed", { defaultValue: "Vary seed" }),
                       onSelect: () => onVaryImageSeed(shown),
-                      disabled: imageBusy,
+                      disabled: imageBusy || imageCatalog.length === 0,
                     },
                   ]),
               // Upscale this sits beside the result, as on Video Studio (MEDIA-16); it opens the same dialog.

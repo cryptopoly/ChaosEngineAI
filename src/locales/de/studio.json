@@ -644,7 +644,8 @@
   },
   "savedPictures": {
     "gone": "Erstellt mit {names}, auf diesem Computer nicht mehr zu finden. Die anderen Einstellungen stehen im Formular, das Ergebnis wird aber anders aussehen.",
-    "goneNoVariation": "Es wurde kein neues Bild erstellt: Dieses nutzte {names}, auf diesem Computer nicht mehr zu finden. Die anderen Einstellungen stehen im Formular."
+    "goneNoVariation": "Es wurde kein neues Bild erstellt: Dieses nutzte {names}, auf diesem Computer nicht mehr zu finden. Die anderen Einstellungen stehen im Formular.",
+    "modelNotUsable": "{name}, womit dieses Bild erzeugt wurde, ist nicht installiert oder läuft hier nicht, daher wurden die Einstellungen nicht übernommen."
   },
   "videoGallery": {
     "subtitle": {

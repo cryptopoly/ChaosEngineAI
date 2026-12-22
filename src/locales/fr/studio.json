@@ -644,7 +644,8 @@
   },
   "savedPictures": {
     "gone": "Créé avec {names}, introuvable désormais sur cet ordinateur. Les autres réglages sont dans le formulaire, mais le résultat sera différent.",
-    "goneNoVariation": "Aucune nouvelle image n'a été créée : celle-ci utilisait {names}, introuvable désormais sur cet ordinateur. Les autres réglages sont dans le formulaire."
+    "goneNoVariation": "Aucune nouvelle image n'a été créée : celle-ci utilisait {names}, introuvable désormais sur cet ordinateur. Les autres réglages sont dans le formulaire.",
+    "modelNotUsable": "{name}, qui a créé cette image, n'est pas installé ou ne peut pas fonctionner ici, donc ses réglages n'ont pas été appliqués."
   },
   "videoGallery": {
     "subtitle": {

@@ -644,7 +644,8 @@
   },
   "savedPictures": {
     "gone": "Criado com {names}, que não foi mais encontrado neste computador. As outras configurações estão no formulário, mas o resultado será diferente.",
-    "goneNoVariation": "Nenhuma imagem nova foi criada: esta usou {names}, que não foi mais encontrado neste computador. As outras configurações estão no formulário."
+    "goneNoVariation": "Nenhuma imagem nova foi criada: esta usou {names}, que não foi mais encontrado neste computador. As outras configurações estão no formulário.",
+    "modelNotUsable": "{name}, que criou esta imagem, não está instalado ou não pode ser executado aqui, então suas configurações não foram aplicadas."
   },
   "videoGallery": {
     "subtitle": {

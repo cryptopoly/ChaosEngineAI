@@ -6,6 +6,10 @@ app restarted.
 """
 from __future__ import annotations
 
+import subprocess
+import sys
+import threading
+import time
 import unittest
 from unittest import mock
 
@@ -40,8 +44,25 @@ class ProbeRetryTests(unittest.TestCase):
         self.assertEqual(caps.mlxMessage, "probe exited with code -15")
         self.assertEqual(len(calls), 2)
 
-    def test_a_timeout_is_not_retried(self) -> None:
-        caps, calls = _probe([(-1, None, "timed out after 45.0 seconds")])
+    def test_a_probe_that_timed_out_is_asked_again(self) -> None:
+        caps, calls = _probe([(-1, None, "timed out after 45.0 seconds"), (0, _GOOD, "")])
+        self.assertTrue(caps.mlxUsable)
+        self.assertEqual(len(calls), 2)
+
+    def test_a_probe_that_never_finishes_says_so_and_stops_at_two(self) -> None:
+        caps, calls = _probe([(-1, None, "Command '['python', '-m', 'x']' timed out after 45.0 seconds")])
+        self.assertFalse(caps.mlxUsable)
+        self.assertIn("did not finish in time", caps.mlxMessage)
+        self.assertEqual(len(calls), 2)
+
+    def test_a_probe_collected_by_something_else_is_asked_again(self) -> None:
+        # A killed check whose exit code was already collected reads as code 0 with no answer (SC-3).
+        caps, calls = _probe([(0, None, ""), (0, _GOOD, "")])
+        self.assertTrue(caps.mlxUsable)
+        self.assertEqual(len(calls), 2)
+
+    def test_an_answer_of_no_mlx_is_not_asked_again(self) -> None:
+        caps, calls = _probe([(0, {"mlxAvailable": False, "mlxLmAvailable": False, "mlxUsable": False}, "")])
         self.assertFalse(caps.mlxUsable)
         self.assertEqual(len(calls), 1)
 
@@ -49,10 +70,6 @@ class ProbeRetryTests(unittest.TestCase):
         caps, calls = _probe([(0, _GOOD, "")])
         self.assertTrue(caps.mlxUsable)
         self.assertEqual(len(calls), 1)
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class SelectEngineReprobeTests(unittest.TestCase):
@@ -94,3 +111,81 @@ class SelectEngineReprobeTests(unittest.TestCase):
         with mock.patch("backend_service.inference.controller.get_backend_capabilities", return_value=self._caps(False)):
             with self.assertRaisesRegex(RuntimeError, "probe exited with code -15"):
                 self._select(controller)
+
+
+def _child(*arguments: str) -> subprocess.Popen:
+    """A real child of this process whose command line carries ``arguments``."""
+    return subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", *arguments])
+
+
+class CleanUpLeavesChecksAloneTests(unittest.TestCase):
+    """The clean-up of stray workers stops servers only, never a check the app itself is waiting for (SC-3)."""
+
+    CHECKS = (
+        ("-m", "backend_service.mlx_worker", "probe"),
+        ("-m", "backend_service.mlx_worker", "gguf-metadata", "/models/a.gguf"),
+        ("/opt/bin/llama-server", "--help"),
+        ("/opt/bin/llama-server", "--version"),
+        ("/home/x/.chaosengine/bin/llama-server-turbo", "--list-devices"),
+        ("/home/x/.chaosengine/tensorfold-native/v1/tensorfold", "capabilities", "--json"),
+        ("/home/x/.chaosengine/splash/1.9.0/engine/splash", "device-check"),
+        ("/home/x/.chaosengine/splash/1.9.0/engine/splash", "families"),
+    )
+    STRAYS = (
+        ("mlx_worker", ("-m", "backend_service.mlx_worker", "serve")),
+        ("llama_server", ("/opt/bin/llama-server", "--model", "/models/a.gguf", "--port", "9001")),
+        ("tensorfold", ("/home/x/.chaosengine/tensorfold-native/v1/tensorfold", "serve", "/models/m")),
+        ("splash", ("/home/x/.chaosengine/splash/1.9.0/install/launcher.py", "serve", "--port", "9002")),
+        ("mtplx", ("/home/x/.chaosengine/mtplx-venv/bin/mtplx", "quickstart", "--port", "9003")),
+        ("vllm", ("-m", "vllm.entrypoints.cli.main", "serve", "m", "--port", "9004")),
+    )
+
+    def _controller(self):
+        from backend_service.inference import RuntimeController
+
+        with mock.patch("backend_service.inference.get_backend_capabilities", return_value=SelectEngineReprobeTests._caps(True)):
+            return RuntimeController()
+
+    def _start(self, arguments) -> subprocess.Popen:
+        process = _child(*arguments)
+        self.addCleanup(process.wait)
+        self.addCleanup(process.kill)
+        return process
+
+    def test_checks_survive_and_strays_are_stopped(self) -> None:
+        controller = self._controller()
+        checks = [self._start(arguments) for arguments in self.CHECKS]
+        strays = {self._start(arguments).pid: kind for kind, arguments in self.STRAYS}
+        time.sleep(0.3)  # let every child reach its own command line
+        controller.prune_stale_backend_children(grace_seconds=0.0)
+        self.assertEqual([check.poll() for check in checks], [None] * len(checks))
+        stopped = {record["pid"]: record["kind"] for record in controller._recent_orphaned_workers}
+        self.assertEqual(stopped, strays)
+
+    def test_a_status_poll_during_a_load_leaves_the_worker_being_switched_to(self) -> None:
+        # The load has taken the warm worker out of the pool and is still unloading the previous model.
+        controller = self._controller()
+        controller.ORPHAN_DETECTION_GRACE_SECONDS = 0.0
+        worker = self._start(self.STRAYS[0][1])
+        time.sleep(0.3)
+        release, holding = threading.Event(), threading.Event()
+
+        def load() -> None:
+            with controller._load_lock:
+                holding.set()
+                release.wait(10)
+
+        thread = threading.Thread(target=load)
+        thread.start()
+        try:
+            self.assertTrue(holding.wait(5))
+            self.assertEqual(controller.status()["recentOrphanedWorkers"], [])
+            self.assertIsNone(worker.poll())
+        finally:
+            release.set()
+            thread.join()
+        self.assertEqual([record["pid"] for record in controller.status()["recentOrphanedWorkers"]], [worker.pid])
+
+
+if __name__ == "__main__":
+    unittest.main()

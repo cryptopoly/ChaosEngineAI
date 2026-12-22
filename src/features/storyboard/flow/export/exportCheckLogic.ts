@@ -31,6 +31,9 @@ export type FlowLine =
   | { id: "uncast"; names: string[]; shotIds: string[] }
   | { id: "music"; state: "music-in" | "song-in" | "no-music" | "no-music-yet" }
   | { id: "endTitle"; text: string | null }
+  /** A title card has no title to show (ST-15, `guide.titleAsk`): `text` is the name it shows now, null while the card
+   *  waits for a title. */
+  | { id: "noTitle"; text: string | null }
   | { id: "clipSound"; on: boolean }
   /** Spoken lines that run past their shot or past the film's end (D0257, `guide.lines`). */
   | { id: "linesLate"; pastShot: string[]; pastEnd: number; cutSeconds: number }
@@ -85,7 +88,7 @@ function stage(guide: Pick<StoryboardGuide, "stages"> | null, id: StoryboardStag
 export function flowLines(
   project: Pick<StoryboardProject, "name" | "shots" | "plan" | "song" | "references" | "export" | "audio" | "defaults">,
   timeline: Pick<StoryboardTimeline, "total" | "shots">,
-  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length" | "lines" | "noPicture" | "unheard"> | null,
+  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length" | "lines" | "noPicture" | "unheard" | "titleAsk"> | null,
 ): FlowLine[] {
   const lines: FlowLine[] = [];
   const shots = project.shots.length;
@@ -144,7 +147,9 @@ export function flowLines(
   if (shots > 0 && (music === "music-in" || music === "song-in" || music === "no-music" || music === "no-music-yet")) lines.push({ id: "music", state: music });
   if (shots > 0) {
     const ending = project.export.endCard ? (project.export.endText?.trim() || project.name) : null;
-    lines.push({ id: "endTitle", text: ending });
+    const ask = guide?.titleAsk;
+    if (ask) lines.push({ id: "noTitle", text: ask.on ? project.name : null });
+    if (!ask?.cards.includes("endCard")) lines.push({ id: "endTitle", text: ending });
     // With a song the backend's readiness says which clips are heard over it (`clip-sound-audible` / `-muted`).
     if (!project.song) lines.push({ id: "clipSound", on: project.shots.some((shot) => shot.nativeSoundDb > AUDIBLE_DB) });
   }
@@ -161,6 +166,7 @@ function flowLevel(line: FlowLine): CheckLevel {
     case "silentLines":
     case "noPicture":
     case "unheard":
+    case "noTitle":
       return "warn";
     case "length":
       return Math.abs(line.seconds - line.target) <= LENGTH_SLACK_SECONDS ? "ok" : "warn";
@@ -188,6 +194,8 @@ function flowFix(line: FlowLine, level: CheckLevel): ReadinessFix | null {
       return line.cast ? { kind: "cast", tab: "cast", shotId: null } : { kind: "mixer", tab: "timeline", shotId: null };
     case "noPicture":
       return { kind: "storyboard", tab: "pictures", shotId: null };
+    case "noTitle":
+      return { kind: "plan", tab: "overview", shotId: null };
     case "unheard":
       return { kind: "clips", tab: "clips", shotId: line.shotIds[0] ?? null };
     case "length":

@@ -201,6 +201,10 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
       return line.text
         ? <>{t("flow.export.line.endTitle", { defaultValue: "The title shows at the end: {text}.", text: line.text })}</>
         : <>{t("flow.export.line.noEndTitle", { defaultValue: "No title at the end." })}</>;
+    case "noTitle":
+      return line.text !== null
+        ? <>{t("flow.export.line.noTitleOn", { defaultValue: "A title card shows \"{text}\", which says what the film is, not its title. Name the film on Overview.", text: line.text })}</>
+        : <>{t("flow.export.line.noTitle", { defaultValue: "The brief asks for a title card, and the film has no title yet, so the card is left out. Name the film on Overview." })}</>;
     case "linesLate":
       return <>{linesLateText(tf, line)}</>;
     case "silentLines":

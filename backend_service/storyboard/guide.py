@@ -5,7 +5,8 @@ One place that builds, from the project and its timeline: ``quality`` (draft or 
 shot's latest failure as a code, sentence and action; ``failure.py``), ``readiness`` (the three export groups;
 ``readiness.py``), ``stages`` (the stage rail; ``stages.py``), ``cast`` (each shot's effective reference ids,
 ``cast.effective_references``) and ``length`` (what the export writes against the shots planned and the length
-asked; ``film_length``). All read-only and model-free.
+asked; ``film_length``) and ``titleAsk`` (the title cards with no title to show; ``title_ask``). All read-only and
+model-free.
 """
 
 from __future__ import annotations
@@ -57,6 +58,22 @@ def film_length(project: Project) -> dict[str, Any]:
             "planned": round(sum(float(s.seconds) for s in project.shots), 1), "asked": project.plan.filmSeconds, "leftOut": [s.id for s in project.shots if not shot_ready(s)]}
 
 
+def title_ask(project: Project) -> dict[str, Any] | None:
+    """The cards that need a title (ST-15): the film's name only says what is being made ("A 20 second trailer"), and
+    a card shows it (``on``) or the brief asks for one, which stays off until there is a title. None when no card is
+    concerned, it has its own words, or the brief gives the title."""
+    from backend_service.keep_going.project_state import brief_title, wants_cards
+    from backend_service.storyboard.brief_name import is_description
+
+    if not is_description(project.name):
+        return None
+    wanted = [] if brief_title(project.plan.brief) else wants_cards(project.plan.brief)
+    export = project.export
+    cards = [card for card, text in (("titleCard", "titleText"), ("endCard", "endText"))
+             if (getattr(export, card) or card in wanted) and not getattr(export, text).strip()]
+    return {"cards": cards, "on": any(getattr(export, card) for card in cards)} if cards else None
+
+
 def film_key(project: Project) -> str:
     """A short fingerprint of what an export writes (B1548): the ready shots' places and lengths, the sound and its
     levels and fades, the clip and picture each shot uses, the captions it writes, the logo, the film's size and
@@ -106,6 +123,8 @@ def build(project: Project, timeline: Any = None, folder: Path | None = None) ->
             # B1309: each shot's effective cast (ticked references, then the in-every-shot characters it keeps)
             "cast": {shot.id: effective_references(project, shot) for shot in project.shots},
             "length": film_length(project),
+            # ST-15: a title card is asked for and the film's name is only a description (Overview and Export ask)
+            "titleAsk": title_ask(project),
             # B1548: compared with the key an export recorded, so Export says when the film changed since
             "filmKey": film_key(project),
             # D0257: spoken lines that still run past their shot or past the film's end (Timeline and Export warn)

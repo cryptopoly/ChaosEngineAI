@@ -4097,7 +4097,10 @@
         "otherRange": "影片長度為 5 到 600 秒。",
         "size": "尺寸",
         "sizeNote": "這台電腦用片段模型能做的尺寸。{width} × {height}。",
-        "lengthUnset": null
+        "lengthUnset": null,
+        "titleWanted": "簡介要求有標題卡。在這裡為影片取標題，它就會出現在卡片上。",
+        "titleOnCard": "標題卡會顯示這個名稱。請在這裡為影片取標題。",
+        "titleFromBrief": "片尾卡會顯示這個取自簡介的名稱。如果影片另有標題，請在這裡修改。"
       },
       "template": {
         "title": "鏡頭清單",
@@ -4167,7 +4170,9 @@
         "noPicture": "{n, plural, other {鏡頭 {shots} 的片段沒有鏡頭圖片，僅憑文字生成，}}因此沒有用到角色和風格圖片：面孔和地點可能變化。請先生成圖片，再重新生成片段。",
         "unheard": "鏡頭 {shots} 可能沒有說出台詞：片段已產生兩次，台詞仍未被正確聽到。請在片段中改用語音朗讀，或重新產生片段。",
         "lengthCards": "片頭卡和片尾卡另加 {length}。",
-        "silentLines": "{n, plural, other {# 句台詞沒有配音，在影片中不會有聲音。}}"
+        "silentLines": "{n, plural, other {# 句台詞沒有配音，在影片中不會有聲音。}}",
+        "noTitle": "簡介要求有標題卡，但影片還沒有標題，因此沒有加入卡片。請在總覽中為影片命名。",
+        "noTitleOn": "標題卡顯示「{text}」，這是對影片的描述，不是標題。請在總覽中為影片命名。"
       },
       "level": {
         "stop": "會阻止匯出：",

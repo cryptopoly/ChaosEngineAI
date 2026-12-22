@@ -171,6 +171,19 @@ describe("Your film", () => {
     expect(html).toContain("Frame rate");
   });
 
+  it("asks for the film's title where a card would show a description (ST-15)", () => {
+    const card = (name: string, titleAsk: unknown, over: Record<string, unknown> = {}) => renderToStaticMarkup(
+      <FilmCard story={{ ...story, guide: { titleAsk } } as unknown as UseStoryboardResult} project={{ ...project, name, ...over } as StoryboardProject}
+        ready={null} onUseSize={vi.fn()} onFormat={vi.fn()} />,
+    );
+    expect(card("A 20 second trailer", { cards: ["endCard"], on: false })).toContain("Give the film its title here and it goes on the card.");
+    expect(card("A 20 second trailer", { cards: ["endCard"], on: true })).toContain("A title card shows this name. Give the film its title here.");
+    // Named from the brief's own words, and on the end card.
+    expect(card("A fox crosses a frozen lake", null, { export: { endCard: true } })).toContain("The end card shows this name, taken from your brief.");
+    expect(card("A fox crosses a frozen lake", null)).not.toContain("title-ask");
+    expect(card("Fox at Dawn", null, { export: { endCard: true } })).not.toContain("title-ask");
+  });
+
   it("shows Other with the length when the film's length is not one of the choices", () => {
     const odd = { ...project, plan: { brief: "", filmSeconds: 75 } } as unknown as StoryboardProject;
     const html = renderToStaticMarkup(<FilmCard story={story} project={odd} ready={null} onUseSize={vi.fn()} onFormat={vi.fn()} />);

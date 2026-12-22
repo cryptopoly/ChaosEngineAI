@@ -4067,7 +4067,11 @@
         "noLength": null,
         "waitLength": null,
         "waitModel": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "atLeast": null,
+        "planned": null,
+        "pricing": null,
+        "songMusic": null
       },
       "glance": {
         "title": null,
@@ -4093,7 +4097,10 @@
         "otherRange": null,
         "size": null,
         "sizeNote": null,
-        "lengthUnset": null
+        "lengthUnset": null,
+        "titleWanted": null,
+        "titleOnCard": null,
+        "titleFromBrief": null
       },
       "template": {
         "title": null,
@@ -4161,7 +4168,11 @@
         "uncast": null,
         "castInNoShot": null,
         "noPicture": null,
-        "unheard": null
+        "unheard": null,
+        "lengthCards": null,
+        "silentLines": null,
+        "noTitle": null,
+        "noTitleOn": null
       },
       "level": {
         "stop": null,
@@ -4365,7 +4376,11 @@
         "voiceModel": null,
         "voicesPicked": null,
         "soundModel": null,
-        "inClip": null
+        "inClip": null,
+        "musicWorkPlain": null,
+        "notCounted": null,
+        "totalAtLeast": null,
+        "totalAtLeastPlus": null
       },
       "name": null,
       "needsBrief": null,

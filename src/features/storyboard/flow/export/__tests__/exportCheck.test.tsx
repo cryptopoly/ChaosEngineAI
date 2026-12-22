@@ -218,6 +218,29 @@ describe("the film's length (review M3)", () => {
   });
 });
 
+describe("a title card with no title (ST-15)", () => {
+  const check = (titleAsk: StoryboardGuide["titleAsk"]) => {
+    const g = { ...guide(), titleAsk } as StoryboardGuide;
+    const p = { ...project, name: "A 20 second trailer" } as StoryboardProject;
+    const lines = checkList(g.readiness, flowLines(p, timeline, g), []);
+    return { lines, html: renderToStaticMarkup(<ExportCheck project={p} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />) };
+  };
+
+  it("asks for a title, with Go to Overview, instead of calling a description the title", () => {
+    const shown = check({ cards: ["endCard"], on: true });
+    expect(ids(shown.lines)).toContain("warn:noTitle");
+    expect(ids(shown.lines)).not.toContain("info:endTitle");
+    expect(shown.html).toContain("A title card shows &quot;A 20 second trailer&quot;, which says what the film is, not its title.");
+    expect(shown.html).toMatch(/data-code="noTitle"[^]*?Go to Overview/);
+    expect(check({ cards: ["endCard"], on: false }).html).toContain("The brief asks for a title card, and the film has no title yet, so the card is left out.");
+  });
+
+  it("asks nothing when the film has a title", () => {
+    expect(ids(check(null).lines)).not.toContain("warn:noTitle");
+    expect(ids(check(null).lines)).toContain("info:endTitle");
+  });
+});
+
 describe("lines with no voice (ST-10)", () => {
   const line = (id: string, over: Record<string, unknown> = {}) => ({ id, text: "Go now.", speaker: null, clipId: null, voiceUsed: null, ...over });
   const talking = (lines: ReturnType<typeof line>[], over: Record<string, unknown> = {}) => ({

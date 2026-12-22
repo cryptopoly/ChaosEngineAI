@@ -12,6 +12,7 @@ import type { StoryboardProject } from "../../../../types";
 import { filmLength } from "../../filmLength";
 import { FormatFields } from "../../FormatFields";
 import { fitContext, formatPatch, type VideoFitSource } from "../../formatLogic";
+import { briefName, givenTitle, isDescription } from "../../briefName";
 import { suggestedBrief } from "../../lead/briefSuggestion";
 import { LENGTH_CHOICES, planOf } from "../../planLogic";
 import { PlanSuggestion } from "../../PlanSuggestion";
@@ -52,11 +53,18 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
   const d = project.defaults;
   const busy = story.busy;
 
+  const titleAsk = story.guide?.titleAsk ?? null;
+  // A name taken from the brief's own words that the end card shows: worth a look, though it may well be the title.
+  const nameFromBrief = Boolean(project.export.endCard) && !project.export.endText?.trim() && !givenTitle(plan.brief) && project.name === briefName(plan.brief);
   const [name, setName, savedName] = useSavedText(project.name);
   const nameUnsaved = useUnsavedText("overview:name", {
     text: name,
     dirty: name !== savedName.current,
-    send: (text) => story.op("edit_project", { name: text }),
+    // A card that waited for a title (ST-15) goes on with it, in the same Undo step.
+    send: (text) => story.op("edit_project", {
+      name: text,
+      ...(titleAsk && !titleAsk.on && !isDescription(text) ? { export: Object.fromEntries(titleAsk.cards.map((card) => [card, true])) } : {}),
+    }),
     restore: setName,
   });
   function saveName() {
@@ -145,6 +153,15 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
         <input type="text" className="text-input" value={name} maxLength={200}
           onChange={(event) => setName(event.target.value)} onBlur={saveName}
           onKeyDown={(event) => event.key === "Enter" && (event.target as HTMLInputElement).blur()} />
+        {titleAsk || nameFromBrief ? (
+          <span className="muted-text" data-testid="title-ask">
+            {titleAsk && !titleAsk.on
+              ? t("flow.overview.film.titleWanted", { defaultValue: "The brief asks for a title card. Give the film its title here and it goes on the card." })
+              : titleAsk
+                ? t("flow.overview.film.titleOnCard", { defaultValue: "A title card shows this name. Give the film its title here." })
+                : t("flow.overview.film.titleFromBrief", { defaultValue: "The end card shows this name, taken from your brief. Change it here if the film has another title." })}
+          </span>
+        ) : null}
       </label>
       {nameUnsaved.notice}
 

@@ -4097,7 +4097,10 @@
         "otherRange": "Ein Film dauert 5 bis 600 Sekunden.",
         "size": "Größe",
         "sizeNote": "Was dieser Computer mit dem Clipmodell erstellen kann. {width} × {height}.",
-        "lengthUnset": null
+        "lengthUnset": null,
+        "titleWanted": "Das Briefing wünscht eine Titelkarte. Gib dem Film hier seinen Titel, dann erscheint er auf der Karte.",
+        "titleOnCard": "Eine Titelkarte zeigt diesen Namen. Gib dem Film hier seinen Titel.",
+        "titleFromBrief": "Die Endkarte zeigt diesen Namen aus deinem Briefing. Ändere ihn hier, wenn der Film anders heißt."
       },
       "template": {
         "title": "Shotliste",
@@ -4167,7 +4170,9 @@
         "noPicture": "{n, plural, one {Shot {shots} hat einen Clip, der nur aus Worten entstand, ohne Bild des Shots,} other {Die Shots {shots} haben Clips, die nur aus Worten entstanden, ohne Bild des Shots,}} daher wurden die Bilder der Figuren und des Stils dort nicht genutzt: Gesichter und Orte können sich ändern. Erst die Bilder machen, dann die Clips neu.",
         "unheard": "{n, plural, one {Shot {shots} spricht seine Zeilen vielleicht nicht:} other {Die Shots {shots} sprechen ihre Zeilen vielleicht nicht:}} der Clip wurde zweimal gemacht und seine Worte wurden trotzdem nicht richtig gehört. Unter Clips mit einer Stimme sprechen lassen oder den Clip neu machen.",
         "lengthCards": "Titel- und Endkarte: zusätzlich {length}.",
-        "silentLines": "{n, plural, one {# Zeile hat keine Stimme und bleibt im Film stumm.} other {# Zeilen haben keine Stimme und bleiben im Film stumm.}}"
+        "silentLines": "{n, plural, one {# Zeile hat keine Stimme und bleibt im Film stumm.} other {# Zeilen haben keine Stimme und bleiben im Film stumm.}}",
+        "noTitle": "Das Briefing wünscht eine Titelkarte, aber der Film hat noch keinen Titel, deshalb fehlt die Karte. Benenne den Film in der Übersicht.",
+        "noTitleOn": "Eine Titelkarte zeigt „{text}“. Das beschreibt den Film, ist aber kein Titel. Benenne den Film in der Übersicht."
       },
       "level": {
         "stop": "Hält den Export auf:",

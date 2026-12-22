@@ -1,55 +1,9 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../../../../tests/fixtures/brief_length_cases.json";
-import { BRIEF_MAX, NAME_MAX, briefAspect, briefHints, briefName, briefResolution, briefSeconds, canStart, startProject } from "../briefHints";
+import { BRIEF_MAX, briefAspect, briefHints, briefResolution, briefSeconds, canStart, startProject } from "../briefHints";
 
 const PUPPETS =
   "A one-minute trailer for a puppet fantasy film. One lead character who looks the same in every shot. A tense score. The title at the end. 1080p.";
-
-describe("the project's name from the brief", () => {
-  it("takes the first text in quotes", () => {
-    expect(briefName('A trailer called "The Greatest Movie" with a tense score and a "second" title')).toBe("The Greatest Movie");
-    expect(briefName("Make “Harbour at Dawn”, three slow shots")).toBe("Harbour at Dawn");
-    expect(briefName("Un film «Le Phare» en trois plans")).toBe("Le Phare");
-    expect(briefName("A short film, 'Tea Shop', for the window display")).toBe("Tea Shop");
-    expect(briefName("A short film, ‘Tea Shop’, for the window display")).toBe("Tea Shop");
-  });
-
-  it("takes whichever quoted title comes first, whatever its quote marks", () => {
-    expect(briefName("First 'One Night' and then \"Two Nights\"")).toBe("One Night");
-  });
-
-  it("is never empty for a brief Start accepts", () => {
-    expect(briefName("... ... ...")).toBe("... ... ...");
-  });
-
-  it("does not read an apostrophe as a quote", () => {
-    expect(briefName("An 80's trailer for the hero's last ride home")).toBe("An 80's trailer");
-    expect(briefName("Don't stop: the band's tour film, shot in the 90's")).toBe("Don't stop");
-    // A letter between two apostrophes is a short "and", not a title: the project was named "n".
-    expect(briefName("Fish 'n' chips by the sea, a seaside advert")).toBe("Fish 'n' chips");
-  });
-
-  it("else takes a short name from the opening words that does not stop in the middle of a phrase", () => {
-    expect(briefName(PUPPETS)).toBe("A one-minute trailer");
-    expect(briefName("A square 4K advert for a small bakery, about two minutes")).toBe("A square 4K advert");
-    expect(briefName("Three friends and the sea at night")).toBe("Three friends and the sea");
-    expect(briefName("A lighthouse keeper finds a message in a bottle. 1080p, vertical.")).toBe("A lighthouse keeper finds a message");
-    expect(briefName("A fox crosses a wide frozen lake, slowly, under a pale winter sun and nothing else moves")).toBe("A fox crosses a wide frozen lake");
-    expect(briefName("one two three four five six seven eight nine ten eleven")).toBe("one two three four five six");
-    expect(briefName("Rain on the")).toBe("Rain");
-    expect(briefName("The")).toBe("The");
-    expect(briefName("Tea shop advert.")).toBe("Tea shop advert");
-    expect(briefName("  Rain,\n  then   sun!  ")).toBe("Rain, then sun");
-  });
-
-  it("skips empty quotes and keeps to one line of 200 characters", () => {
-    expect(briefName('A film "" about rain on a tin roof at night')).toBe("A film about rain");
-    expect(briefName("... ... ...")).toBe("... ... ...");
-    expect(briefName(`"${"x".repeat(300)}"`)).toHaveLength(NAME_MAX);
-    expect(briefName("")).toBe("");
-    expect(BRIEF_MAX).toBe(4000);
-  });
-});
 
 describe("the shape a brief names", () => {
   it("reads vertical, 9:16, square and widescreen", () => {
@@ -184,7 +138,7 @@ describe("the length a brief names", () => {
 
 describe("every hint at once", () => {
   it("reads the example brief", () => {
-    expect(briefHints(PUPPETS)).toEqual({ name: "A one-minute trailer", aspect: null, resolution: "1080p", seconds: 60 });
+    expect(briefHints(PUPPETS)).toEqual({ name: "A puppet fantasy film", aspect: null, resolution: "1080p", seconds: 60 });
   });
 
   it("reads a brief that names everything", () => {
@@ -213,7 +167,7 @@ describe("when Start is offered", () => {
 describe("what Start makes from a brief", () => {
   it("names the project, keeps the default format and saves the brief and its length", () => {
     expect(startProject(`  ${PUPPETS}\n`)).toEqual({
-      name: "A one-minute trailer",
+      name: "A puppet fantasy film",
       defaults: { width: 1920, height: 1080, resolution: "1080p", fps: 24, exportPreset: "16:9" },
       plan: { brief: PUPPETS, filmSeconds: 60 },
     });

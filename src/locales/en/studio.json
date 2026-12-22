@@ -4097,7 +4097,10 @@
         "otherRange": "A film is 5 to 600 seconds long.",
         "size": "Size",
         "sizeNote": "What this computer can make with the clips model. {width} × {height}.",
-        "lengthUnset": "No length chosen: the shots run {length}."
+        "lengthUnset": "No length chosen: the shots run {length}.",
+        "titleWanted": "The brief asks for a title card. Give the film its title here and it goes on the card.",
+        "titleOnCard": "A title card shows this name. Give the film its title here.",
+        "titleFromBrief": "The end card shows this name, taken from your brief. Change it here if the film has another title."
       },
       "template": {
         "title": "Shot list",
@@ -4167,7 +4170,9 @@
         "noPicture": "{n, plural, one {Shot {shots} has a clip made from words alone, with no shot picture,} other {Shots {shots} have clips made from words alone, with no shot picture,}} so the cast and style pictures were not used there: faces and places can change. Make their pictures, then their clips again.",
         "unheard": "{n, plural, one {Shot {shots} may not say its lines:} other {Shots {shots} may not say their lines:}} the clip was made twice and its words were still not heard right. On Clips, speak them with a voice instead or remake the clip.",
         "lengthCards": "Title and end cards add {length}.",
-        "silentLines": "{n, plural, one {# line has no voice, so it is silent in the film.} other {# lines have no voice, so they are silent in the film.}}"
+        "silentLines": "{n, plural, one {# line has no voice, so it is silent in the film.} other {# lines have no voice, so they are silent in the film.}}",
+        "noTitle": "The brief asks for a title card, and the film has no title yet, so the card is left out. Name the film on Overview.",
+        "noTitleOn": "A title card shows \"{text}\", which says what the film is, not its title. Name the film on Overview."
       },
       "level": {
         "stop": "Stops the export:",

@@ -4097,7 +4097,10 @@
         "otherRange": "Um filme dura de 5 a 600 segundos.",
         "size": "Tamanho",
         "sizeNote": "O que este computador consegue fazer com o modelo de clipes. {width} × {height}.",
-        "lengthUnset": null
+        "lengthUnset": null,
+        "titleWanted": "O briefing pede um cartão de título. Dê aqui o título do filme e ele aparece no cartão.",
+        "titleOnCard": "Um cartão de título mostra este nome. Dê aqui o título do filme.",
+        "titleFromBrief": "O cartão final mostra este nome, tirado do seu briefing. Mude aqui se o filme tiver outro título."
       },
       "template": {
         "title": "Lista de planos",
@@ -4167,7 +4170,9 @@
         "noPicture": "{n, plural, one {O plano {shots} tem um clipe feito só com palavras, sem imagem do plano,} other {Os planos {shots} têm clipes feitos só com palavras, sem imagem do plano,}} então as imagens do elenco e do estilo não foram usadas ali: rostos e lugares podem mudar. Faça as imagens deles e depois refaça os clipes.",
         "unheard": "{n, plural, one {O plano {shots} talvez não diga suas falas:} other {Os planos {shots} talvez não digam suas falas:}} o clipe foi feito duas vezes e as palavras ainda não foram ouvidas direito. Em Clipes, leia com uma voz ou refaça o clipe.",
         "lengthCards": "Os cartões de título e final somam {length}.",
-        "silentLines": "{n, plural, one {# fala não tem voz e fica muda no filme.} other {# falas não têm voz e ficam mudas no filme.}}"
+        "silentLines": "{n, plural, one {# fala não tem voz e fica muda no filme.} other {# falas não têm voz e ficam mudas no filme.}}",
+        "noTitle": "O briefing pede um cartão de título e o filme ainda não tem título, então o cartão fica de fora. Dê um nome ao filme na visão geral.",
+        "noTitleOn": "Um cartão de título mostra \"{text}\", que descreve o filme, mas não é o título. Dê um nome ao filme na visão geral."
       },
       "level": {
         "stop": "Impede a exportação:",

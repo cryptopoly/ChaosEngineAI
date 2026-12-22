@@ -4097,7 +4097,10 @@
         "otherRange": "Una película dura de 5 a 600 segundos.",
         "size": "Tamaño",
         "sizeNote": "Lo que este ordenador puede hacer con el modelo de clips. {width} × {height}.",
-        "lengthUnset": null
+        "lengthUnset": null,
+        "titleWanted": "El guion pide una tarjeta de título. Ponle aquí el título a la película y aparecerá en la tarjeta.",
+        "titleOnCard": "Una tarjeta de título muestra este nombre. Ponle aquí el título a la película.",
+        "titleFromBrief": "La tarjeta final muestra este nombre, tomado de tu guion. Cámbialo aquí si la película tiene otro título."
       },
       "template": {
         "title": "Lista de planos",
@@ -4167,7 +4170,9 @@
         "noPicture": "{n, plural, one {El plano {shots} tiene un clip hecho solo con palabras, sin imagen del plano,} other {Los planos {shots} tienen clips hechos solo con palabras, sin imagen del plano,}} así que ahí no se usaron las imágenes del reparto ni del estilo: caras y lugares pueden cambiar. Haz sus imágenes y luego vuelve a hacer sus clips.",
         "unheard": "{n, plural, one {Puede que el plano {shots} no diga sus líneas:} other {Puede que los planos {shots} no digan sus líneas:}} el clip se hizo dos veces y sus palabras seguían sin oírse bien. En Clips, haz que las lea una voz o rehaz el clip.",
         "lengthCards": "Las tarjetas de título y final suman {length}.",
-        "silentLines": "{n, plural, one {# línea no tiene voz, así que queda muda en la película.} other {# líneas no tienen voz, así que quedan mudas en la película.}}"
+        "silentLines": "{n, plural, one {# línea no tiene voz, así que queda muda en la película.} other {# líneas no tienen voz, así que quedan mudas en la película.}}",
+        "noTitle": "El guion pide una tarjeta de título y la película aún no tiene título, así que la tarjeta queda fuera. Ponle nombre en el resumen.",
+        "noTitleOn": "Una tarjeta de título muestra «{text}», que describe la película pero no es su título. Ponle nombre en el resumen."
       },
       "level": {
         "stop": "Impide la exportación:",

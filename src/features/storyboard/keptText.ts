@@ -1,8 +1,19 @@
 /**
- * Typed text a project does not hold yet, in this browser's storage: per project one record per field. A reload or a
- * closed window finds it there (`typedWords.ts`, `unsavedText.ts`). Without storage nothing is kept and nothing fails.
+ * Typed text a project does not hold yet, in this browser's storage: per project one record per field, in
+ * `typedWords.ts` also per window. A reload or a closed window finds it there (`typedWords.ts`, `unsavedText.ts`). Without storage nothing is kept and nothing fails.
  */
 type Kept<T> = Record<string, Record<string, T>>;
+
+/** Words on their way to the project (`typedWords.ts`). */
+export interface Words {
+  text: string;
+  /** What they were typed over: the project's text then, or the person's words before them. */
+  over: string;
+  /** Sent even when newer words follow, so Undo has them. */
+  pinned?: boolean;
+  /** Left by a page that is gone, or given up while on their way: saved only over the text they were typed over. */
+  left?: boolean;
+}
 
 function keptIn<T>(storageKey: string) {
   const all = (): Kept<T> => {
@@ -29,8 +40,8 @@ function keptIn<T>(storageKey: string) {
   };
 }
 
-/** `text` on its way, typed `over` the project's text or over earlier words; `old`: typed over a text that has changed since. */
-export const keptWords = keptIn<{ text?: string; over?: string[]; old?: string }>("chaosengine.studio.typedWords");
+/** One window's words for one field: `out` on their way, the oldest first; `old` typed over a text that has changed since. */
+export const keptWords = keptIn<{ out?: Words[]; old?: string[] }>("chaosengine.studio.typedWords");
 export const keptUnsaved = keptIn<{ text: string; kind: string; base?: string }>("chaosengine.studio.unsavedText");
 
 /** The project is deleted. */

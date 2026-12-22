@@ -14,7 +14,7 @@
  *   typed over; if not, it stays as it is and the words are offered under the field.
  */
 import type { StoryboardOpArgs, StoryboardOpName, StoryboardProject } from "../../types";
-import { forgetKept, keptWords } from "./keptText";
+import { forgetKept, keptWords, type Words } from "./keptText";
 import type { UnsavedKind } from "./unsavedText";
 
 export const SAVE_PAUSE_MS = 2000;
@@ -45,14 +45,6 @@ export interface FieldState {
   reason: string | null;
 }
 
-interface Words {
-  text: string;
-  /** What they were typed over: the project's text then, or the person's words before them. */
-  over: string;
-  /** Sent even when newer words follow, so Undo has them. */
-  pinned?: boolean;
-}
-
 interface Field {
   options: FieldOptions | null;
   /** The project's text on screen (`value`), and the newest one known here (`base`). */
@@ -60,7 +52,8 @@ interface Field {
   base: string;
   text: string;
   theirs: string[];
-  old: string | null;
+  /** Offered (`FieldState.old`), the newest first. */
+  old: string[];
   failed: boolean;
   reason: string | null;
   composing: boolean;
@@ -159,6 +152,8 @@ export type TypedWords = ReturnType<typeof createTypedWords>;
 export function createTypedWords({ projectId, send, failure }: TypedWordsDeps) {
   const fields = new Map<string, Field>();
   const listeners = new Set<() => void>();
+  const page = `#${Math.random().toString(36).slice(2, 10)}`; // each page keeps its own words, and leaves the others' alone
+  const left: Array<[key: string, kept: { out?: Words[]; old?: string[] }]> = []; // by pages that are gone, the newest first
   let project: StoryboardProject | null = null; // the newest one seen
 
   const wanted = (f: Field) => (f.options?.clean ? f.options.clean(f.text) : f.text);
@@ -169,7 +164,8 @@ export function createTypedWords({ projectId, send, failure }: TypedWordsDeps) {
 
   function changed() {
     for (const f of fields.values()) {
-      const { text, theirs, old, failed, reason } = f;
+      const { text, theirs, failed, reason } = f;
+      const old = f.old[0] ?? null;
       const now = f.state;
       if (text === f.value && theirs.length === 0 && old === null && !failed) f.state = null;
       else if (!now || now.text !== text || now.theirs !== theirs || now.old !== old || now.failed !== failed || now.reason !== reason) {
@@ -182,9 +178,9 @@ export function createTypedWords({ projectId, send, failure }: TypedWordsDeps) {
   /** Keep a field's unsaved words in the browser's storage, or take them out once they landed. */
   function keep(id: string, f: Field) {
     const kept = keptWords.read(projectId);
-    const words = newest(f);
-    if (words || f.old !== null) kept[id] = { ...(words && { text: words.text, over: f.outbox.map((sent) => sent.over) }), ...(f.old !== null && { old: f.old }) };
-    else if (id in kept) delete kept[id];
+    const key = id + page;
+    if (f.outbox.length > 0 || f.old.length > 0) kept[key] = { out: f.outbox, old: f.old };
+    else if (key in kept) delete kept[key];
     else return;
     keptWords.write(projectId, kept);
   }
@@ -192,48 +188,59 @@ export function createTypedWords({ projectId, send, failure }: TypedWordsDeps) {
   /** The project was read: which fields' text changed elsewhere, and what that means for each. */
   function see(next: StoryboardProject) {
     if (project && next.revision < project.revision) return;
-    const opened = project === null;
+    if (!project) left.push(...Object.entries(keptWords.read(projectId)).reverse());
     project = next;
     for (const [id, f] of fields) {
       const now = fieldText(next, id);
       if (now === null) continue;
-      if (now === f.base) {
-        if (f.outbox.length > 0 && !f.failed) void run(id, f); // its shot is back
-        continue;
-      }
+      if (f.outbox.length > 0 && !f.failed) void run(id, f); // its shot is back
+      if (now === f.base) continue;
       const mine = unsavedIn(f);
       const own = f.outbox.some((words) => words.text === now);
       f.base = now;
-      if (!mine) f.text = now;
-      else if (!own && wanted(f) !== null && wanted(f) !== now) {
+      if (!mine) {
+        f.text = now;
+        f.theirs = []; // older than this one
+      } else if (!own && wanted(f) !== null && wanted(f) !== now) {
         f.theirs = [now, ...f.theirs.filter((text) => text !== now)];
       }
     }
-    if (opened) unkeep(next);
+    for (const one of left.splice(0)) if (!unkeep(next, ...one)) left.push(one);
     changed();
   }
 
-  /** Words a page that is gone left in the storage: saved over the text they were typed over, else offered. */
-  function unkeep(opened: StoryboardProject) {
-    for (const [id, { text, over = [], old = null }] of Object.entries(keptWords.read(projectId))) {
-      const now = fieldText(opened, id);
-      const f = fields.get(id) ?? add(id, now ?? "");
-      if (now !== null) {
-        f.old = old;
-        if (text !== undefined && over.includes(now)) {
-          f.text = text;
-          f.outbox = [{ text, over: now }];
-        } else if (text !== undefined) f.old = text;
-        if (f.old === now) f.old = null; // they landed after all
-      }
-      keep(id, f); // its shot is gone: out of the storage
-      if (f.outbox.length > 0) void run(id, f);
-    }
+  /** Of words that are not sent: the newest, and those that newer ones did not replace. */
+  const toOffer = (out: Words[]) => out.filter((words, i) => words.pinned || i === out.length - 1).map((words) => words.text).reverse();
+
+  /** The person goes on in the field: what is on its way is theirs. */
+  const goOn = (f: Field) => f.outbox.forEach((words) => { words.left = false; });
+
+  /**
+   * Words a page that is gone left in the storage: from the first that was typed over the text there is now they are
+   * saved, else they are offered. False while their shot is gone: an Undo may bring it back.
+   */
+  function unkeep(at: StoryboardProject, key: string, { out = [], old = [] }: { out?: Words[]; old?: string[] }): boolean {
+    const id = key.slice(0, key.lastIndexOf("#"));
+    const now = fieldText(at, id);
+    if (now === null) return false;
+    const f = fields.get(id) ?? add(id, now);
+    const from = unsavedIn(f) ? -1 : out.findIndex((words) => words.over === now);
+    if (from >= 0) {
+      f.outbox = out.slice(from).map((words) => ({ ...words, left: true }));
+      f.text = last(f);
+    } else old = [...toOffer(out), ...old];
+    f.old = Array.from(new Set([...f.old, ...old])).filter((text) => text !== now); // that one landed after all
+    const kept = keptWords.read(projectId);
+    delete kept[key];
+    keptWords.write(projectId, kept);
+    keep(id, f);
+    if (f.outbox.length > 0) void run(id, f);
+    return true;
   }
 
   function add(id: string, value: string): Field {
     const f: Field = {
-      options: null, value, base: value, text: value, theirs: [], old: null, failed: false, reason: null, composing: false,
+      options: null, value, base: value, text: value, theirs: [], old: [], failed: false, reason: null, composing: false,
       outbox: [], sending: false, running: false, waiting: [], state: null,
     };
     fields.set(id, f);
@@ -266,6 +273,7 @@ export function createTypedWords({ projectId, send, failure }: TypedWordsDeps) {
       const words = f.outbox[0];
       let there = false;
       let gone = false;
+      let changedSince = false;
       keep(id, f);
       f.sending = true;
       const landed = await send((at) => {
@@ -273,7 +281,8 @@ export function createTypedWords({ projectId, send, failure }: TypedWordsDeps) {
         const now = fieldText(at, id);
         gone = now === null;
         there = now === words.text;
-        return gone || there ? null : edit(at, id, f, words);
+        changedSince = Boolean(words.left) && now !== words.over;
+        return gone || there || changedSince ? null : edit(at, id, f, words);
       }).catch(() => null);
       f.sending = false;
       if (landed || there) {
@@ -287,6 +296,13 @@ export function createTypedWords({ projectId, send, failure }: TypedWordsDeps) {
         continue;
       }
       if (gone) break; // its shot was removed; an Undo brings the field back, and the words with it
+      if (changedSince) {
+        f.old.unshift(...toOffer(f.outbox));
+        Object.assign(f, { outbox: [], text: f.base, theirs: [], failed: false });
+        keep(id, f);
+        changed();
+        break;
+      }
       const tryAgain = tries < RETRY_MS.length;
       const { kind, reason } = failure();
       if (!tryAgain || kind !== "conflict") {
@@ -339,7 +355,7 @@ export function createTypedWords({ projectId, send, failure }: TypedWordsDeps) {
     read: (id: string): FieldState | null => fields.get(id)?.state ?? null,
     /** The fields whose id starts so and that show something else than the project's text: [rest of the id, text], as JSON. */
     unsaved: (start: string): string => JSON.stringify(Array.from(fields)
-      .filter(([id, f]) => id.startsWith(start) && (f.text !== f.base || f.theirs.length > 0 || f.old !== null))
+      .filter(([id, f]) => id.startsWith(start) && (f.text !== f.base || f.theirs.length > 0 || f.old.length > 0))
       .map(([id, f]) => [id.slice(start.length), f.text])),
     /** The field is on screen with the project's text `value`; called as it draws. */
     attach(id: string, value: string, options: FieldOptions) {
@@ -348,6 +364,7 @@ export function createTypedWords({ projectId, send, failure }: TypedWordsDeps) {
       f.options = options;
     },
     type: (id: string, text: string) => on(id, (f) => {
+      goOn(f);
       f.text = text;
       pause(id, f);
     }),
@@ -373,23 +390,27 @@ export function createTypedWords({ projectId, send, failure }: TypedWordsDeps) {
     }),
     /** Take this text instead of what is in the field; what was there is saved first, so Undo has it. */
     put: (id: string, text: string) => on(id, (f) => {
+      goOn(f);
       line(f, true);
       f.text = text;
-      if (text === f.old) f.old = null;
-      else f.theirs = [];
+      if (f.theirs.includes(text) || !f.old.includes(text)) f.theirs = [];
+      f.old = f.old.filter((one) => one !== text);
       flush(id, f);
     }),
     keepMine: (id: string) => on(id, (f) => {
+      goOn(f);
       f.theirs = [];
     }),
     /** Give up words that could not be saved, or the ones offered: the field shows the project's text. */
     discard: (id: string) => on(id, (f) => {
       if (f.failed) {
-        f.outbox = f.sending ? f.outbox.slice(0, 1) : [];
+        // Those before the ones in the field were saved for Undo ("Use this text"): offered, not given up with them.
+        f.old.unshift(...toOffer(f.outbox.splice(f.sending ? 1 : 0)).slice(1));
+        for (const words of f.outbox) words.left = true;
         f.text = last(f);
         f.theirs = [];
         f.failed = false;
-      } else f.old = null;
+      } else f.old = f.old.slice(1);
       keep(id, f);
     }),
     /** The project is deleted: nothing is sent or kept any more. */
@@ -397,8 +418,9 @@ export function createTypedWords({ projectId, send, failure }: TypedWordsDeps) {
       for (const f of fields.values()) {
         clearTimeout(f.timer);
         f.outbox = [];
-        f.old = null;
+        f.old = [];
       }
+      left.length = 0;
       forgetKept(projectId);
     },
     /** Send again what is still waiting (the backend is back, or the person asked). */

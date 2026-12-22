@@ -91,6 +91,7 @@ export interface ChatWorld {
   /** false: no saved thread. */
   thread?: boolean;
   capabilities?: Record<string, boolean>;
+  warmModels?: Array<{ ref: string; name: string; engine: string }>;
   threadOverrides?: Record<string, unknown>;
 }
 
@@ -110,6 +111,7 @@ export async function mockChat(page: Page, world: ChatWorld = {}): Promise<void>
         }
       : { ...body.system, platform: "Windows", arch: "x86_64", gpuVramTotalGb: 24 };
     if (world.loaded !== false) body.runtime = { ...body.runtime, ...loadedModel(host, world.capabilities) };
+    if (world.warmModels) body.runtime.warmModels = world.warmModels;
     body.chatSessions = world.thread === false ? [] : [savedThread(host, world.threadOverrides)];
     runtime = body.runtime;
     await route.fulfill({ response, json: body });

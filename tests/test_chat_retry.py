@@ -8,7 +8,7 @@ import threading
 import unittest
 from unittest import mock
 
-from tests.test_chat_state_lock import GatedRuntime, _Lock
+from tests.test_chat_state_lock import VARIANT, GatedRuntime, _Lock
 from tests.test_chat_turn_ends import WAIT, _Base
 
 
@@ -277,6 +277,61 @@ class DeleteTests(_Thread):
         for gone in ids[:-1]:
             ids.remove(gone)
             self.assertEqual(self.delete(gone), ids)
+
+
+class NamedMessageTests(_Thread):
+    """Another answer, a review and a fork are for the message with the id the window sends, wherever it is in the chat
+    by now. The position counts only when no id is sent."""
+
+    def setUp(self):
+        super().setUp()
+        # Two messages the window does not show: it has q0-reply at 1 and q1-reply at 3.
+        older = [{"id": "o", "role": "user", "text": "older question", "metrics": None},
+                 {"id": "o-reply", "role": "assistant", "text": "older answer", "metrics": None}]
+        self.client.patch(f"/api/chat/sessions/{self.session_id}", json={"messages": [*older, *self.before]})
+        self.before = self.saved()
+
+    def post(self, path, **body):
+        return self.client.post(f"/api/chat/sessions/{self.session_id}/{path}", json=body)
+
+    def with_variants(self):
+        return [m["id"] for m in self.saved() if m.get("variants")]
+
+    def test_another_answer_and_a_review_go_to_the_message_that_was_shown(self):
+        for path, body in (("variants", {**VARIANT, "messageIndex": 3}), ("delve/3", {})):
+            with self.subTest(path):
+                self.client.patch(f"/api/chat/sessions/{self.session_id}", json={"messages": self.before})
+                self.assertEqual(self.post(path, **body, messageId="q1-reply").status_code, 200)
+                self.assertEqual(self.with_variants(), ["q1-reply"])
+                asked = self.runtime.last_generate_kwargs
+                read = [m["text"] for m in asked["history"]] + [asked["prompt"]]
+                self.assertIn("question 1", read)
+                self.assertNotIn("question 2", read)
+
+    def test_a_fork_ends_at_the_message_that_was_shown(self):
+        fork = self.post("fork", forkAtMessageIndex=1, messageId="q0-reply").json()["session"]
+        self.assertEqual([m["id"] for m in fork["messages"]], ["o", "o-reply", "q0", "q0-reply"])
+        self.assertEqual(fork["forkedAtMessageIndex"], 3)
+
+    def test_a_position_past_the_end_does_not_matter_with_an_id(self):
+        self.assertEqual(self.post("fork", forkAtMessageIndex=99, messageId="o-reply").status_code, 200)
+
+    def test_the_position_alone_still_works(self):
+        self.assertEqual(self.post("variants", **{**VARIANT, "messageIndex": 3}).status_code, 200)
+        self.assertEqual(self.client.post(f"/api/chat/sessions/{self.session_id}/delve/5").status_code, 200)  # no body
+        self.assertEqual(self.with_variants(), ["q0-reply", "q1-reply"])
+        self.assertEqual(len(self.post("fork", forkAtMessageIndex=1).json()["session"]["messages"]), 2)
+
+    def test_a_message_that_is_gone_is_said_as_for_a_retry(self):
+        retry = self.client.post("/api/chat/generate", json={
+            "sessionId": self.session_id, "prompt": "question 0", "replaces": ["gone"]})
+        chats = len(self.state.chat_sessions)
+        for gone in ("gone", ""):  # empty: the window shows one that was never saved
+            for path, body in (("variants", VARIANT), ("delve/1", {}), ("fork", {"forkAtMessageIndex": 1})):
+                with self.subTest(path, gone=gone):
+                    response = self.post(path, **body, messageId=gone)
+                    self.assertEqual((response.status_code, response.json()), (409, retry.json()))
+        self.assertEqual((self.saved(), len(self.state.chat_sessions), self.state.active_requests), (self.before, chats, 0))
 
 
 class OwnPlaceTests(_Lock):

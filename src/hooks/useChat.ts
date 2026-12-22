@@ -476,6 +476,10 @@ export function useChat(
       .catch((err) => setError(err instanceof Error ? err.message : "The message was not deleted"));
   }
 
+  /** The id a request names a shown message by. Empty for one that never reached the backend, which then says that the
+   * chat has no such message. */
+  const shownId = (index: number) => activeChat?.messages[index]?.id ?? "";
+
   async function handleAddVariant(messageIndex: number, warm: WarmModel): Promise<void> {
     // Phase 2.5: generate a sibling response using a different
     // currently-loaded model. Variant is attached to the assistant
@@ -488,6 +492,7 @@ export function useChat(
     try {
       const updated = await addMessageVariant(activeChat.id, {
         messageIndex,
+        messageId: shownId(messageIndex),
         modelRef: warm.ref,
         modelName: warm.name,
         backend: warm.engine,
@@ -510,7 +515,7 @@ export function useChat(
     if (!activeChat) return;
     if (messageIndex < 0 || messageIndex >= activeChat.messages.length) return;
     try {
-      const updated = await delveMessage(activeChat.id, messageIndex);
+      const updated = await delveMessage(activeChat.id, messageIndex, shownId(messageIndex));
       setWorkspace((current) => ({
         ...current,
         chatSessions: updateSessionCopy(current.chatSessions, updated),
@@ -529,7 +534,7 @@ export function useChat(
     if (!activeChat) return;
     if (index < 0 || index >= activeChat.messages.length) return;
     try {
-      const fork = await forkChatSession(activeChat.id, index);
+      const fork = await forkChatSession(activeChat.id, index, shownId(index));
       setWorkspace((current) => ({
         ...current,
         chatSessions: upsertSession(current.chatSessions, fork),

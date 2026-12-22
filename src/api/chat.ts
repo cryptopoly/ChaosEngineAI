@@ -44,6 +44,8 @@ export async function addMessageVariant(
   sessionId: string,
   payload: {
     messageIndex: number;
+    /** Goes before the position: more may be saved than this window shows. The same for a review and a fork. */
+    messageId: string;
     modelRef: string;
     modelName: string;
     canonicalRepo?: string | null;
@@ -71,10 +73,11 @@ export async function addMessageVariant(
 export async function delveMessage(
   sessionId: string,
   messageIndex: number,
+  messageId: string,
 ): Promise<ChatSession> {
   const result = await postJson<CreateSessionResponse>(
     `/api/chat/sessions/${encodeURIComponent(sessionId)}/delve/${messageIndex}`,
-    {},
+    { messageId },
     WHOLE_REPLY_MS,
   );
   return result.session;
@@ -89,11 +92,12 @@ export async function delveMessage(
 export async function forkChatSession(
   sourceSessionId: string,
   forkAtMessageIndex: number,
+  messageId: string,
   title?: string,
 ): Promise<ChatSession> {
   const result = await postJson<CreateSessionResponse>(
     `/api/chat/sessions/${encodeURIComponent(sourceSessionId)}/fork`,
-    { forkAtMessageIndex, title },
+    { forkAtMessageIndex, messageId, title },
   );
   return result.session;
 }

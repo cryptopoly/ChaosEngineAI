@@ -51,7 +51,7 @@ from backend_service.state._helpers import (
 )
 from backend_service.state.documents import session_docs_dir
 from backend_service.state.replies import ReplyCount, reply_failure, with_unanswered_joined
-from backend_service.state.turns import delete_message, give_message_ids
+from backend_service.state.turns import delete_message, give_message_ids, named_place
 
 
 if TYPE_CHECKING:
@@ -296,13 +296,14 @@ def create_session(state: ChaosEngineState, title: str | None = None) -> dict[st
 
 
 def _reply_and_its_prompt(
-    state: ChaosEngineState, session_id: str, message_index: int, *, only_for: str, not_first: str,
+    state: ChaosEngineState, session_id: str, message_index: int, message_id: str | None, *, only_for: str, not_first: str,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
-    """The chat, its reply at ``message_index``, the message before that and the turns before both (state lock held)."""
+    """The chat, its reply ``message_id`` (without one: at ``message_index``), the message before that and the turns before both (state lock held)."""
     session = next((s for s in state.chat_sessions if s.get("id") == session_id), None)
     if session is None:
         raise ValueError(f"Session not found: {session_id}")
     messages = session.get("messages") or []
+    message_index = named_place(messages, message_id, message_index)
     if message_index < 0 or message_index >= len(messages):
         raise ValueError(
             f"message_index {message_index} out of range "
@@ -379,6 +380,7 @@ def add_message_variant(
     backend: str,
     max_tokens: int,
     temperature: float,
+    message_id: str | None = None,
 ) -> dict[str, Any]:
     """Phase 2.5: generate a sibling variant of an assistant message.
 
@@ -401,14 +403,13 @@ def add_message_variant(
     with ReplyCount(state) as counted:
         with state._lock:
             session, target, user_msg, earlier = _reply_and_its_prompt(
-                state, session_id, message_index,
+                state, session_id, message_index, message_id,
                 only_for="Variants can only be added to assistant messages",
                 not_first="Cannot add a variant to the first message — no prompt available",
             )
             if user_msg.get("role") != "user":
                 raise ValueError(
-                    f"Variant prompt must come from a user message at index "
-                    f"{message_index - 1}, got role {user_msg.get('role')}"
+                    f"Variant prompt must come from the user message before it, got role {user_msg.get('role')}"
                 )
             thread, prompt = with_unanswered_joined(earlier, str(user_msg.get("text") or ""))
             history = _build_history_with_reasoning(thread, preserve_reasoning=False)
@@ -446,6 +447,7 @@ def delve_message(
     message_index: int,
     max_tokens: int = 1024,
     temperature: float = 0.5,
+    message_id: str | None = None,
 ) -> dict[str, Any]:
     """Phase 3.6: re-process an assistant message with a critique system
     prompt and attach the result as a variant.
@@ -473,7 +475,7 @@ def delve_message(
     with ReplyCount(state) as counted:
         with state._lock:
             session, target, user_msg, earlier = _reply_and_its_prompt(
-                state, session_id, message_index,
+                state, session_id, message_index, message_id,
                 only_for="Delve only works on assistant messages",
                 not_first="Cannot delve on the first message — no prompt available",
             )
@@ -509,6 +511,7 @@ def fork_session(
     source_session_id: str,
     fork_at_message_index: int,
     title: str | None = None,
+    message_id: str | None = None,
 ) -> dict[str, Any]:
     """Phase 2.4: branch a thread at a specific message.
 
@@ -531,6 +534,7 @@ def fork_session(
         if source is None:
             raise ValueError(f"Source session not found: {source_session_id}")
         messages = source.get("messages") or []
+        fork_at_message_index = named_place(messages, message_id, fork_at_message_index)
         if fork_at_message_index < 0 or fork_at_message_index >= len(messages):
             raise ValueError(
                 f"fork_at_message_index {fork_at_message_index} out of range "

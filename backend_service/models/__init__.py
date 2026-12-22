@@ -68,6 +68,8 @@ class AddVariantRequest(BaseModel):
     """
 
     messageIndex: int = Field(ge=0)
+    # The message's id. It goes before the position, which is wrong when the caller has not seen the whole thread.
+    messageId: str | None = None
     modelRef: str = Field(min_length=1)
     modelName: str = Field(min_length=1)
     canonicalRepo: str | None = None
@@ -76,6 +78,12 @@ class AddVariantRequest(BaseModel):
     backend: str = "auto"
     maxTokens: int = Field(default=2048, ge=1, le=32768)
     temperature: float = Field(default=0.7, ge=0.0, le=2.0)
+
+
+class DelveMessageRequest(BaseModel):
+    """The message's id, which goes before the position in the path (see ``AddVariantRequest``)."""
+
+    messageId: str | None = None
 
 
 class ForkSessionRequest(BaseModel):
@@ -89,6 +97,7 @@ class ForkSessionRequest(BaseModel):
     """
 
     forkAtMessageIndex: int = Field(ge=0)
+    messageId: str | None = None  # goes before the index, see ``AddVariantRequest``
     title: str | None = Field(default=None, max_length=200)
 
 

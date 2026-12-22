@@ -253,6 +253,26 @@ test("deleting a message asks for that one only, and the page then shows the thr
   await expect(bubbles(page).last()).toContainText("Rest on day 5.");
 });
 
+test("another answer, a review and a fork name the message they are for", async ({ page }) => {
+  const engine = "llama.cpp";
+  await openChat(page, { threadOverrides: { messages: LONG }, warmModels: [
+    { ref: "acme/first", name: "First model", engine }, { ref: "acme/second", name: "Second model", engine }] });
+  const asked: Array<[string, unknown]> = [];
+  await page.route(/\/api\/chat\/sessions\/session-phase5\/(variants|delve\/\d+|fork)$/, async (route) => {
+    const body = route.request().postDataJSON() as { messageId?: string };
+    asked.push([route.request().url().split("session-phase5/")[1], body.messageId]);
+    await route.fulfill({ status: 409, json: { detail: "That message is no longer in this chat." } });
+  });
+  const reply = bubbles(page).nth(3);
+  await reply.getByRole("button", { name: /^Fork from here/ }).click();
+  await expect(banner(page)).toContainText("That message is no longer in this chat.");
+  await reply.getByRole("button", { name: /^Delve/ }).click();
+  await expect.poll(() => asked.length).toBe(2);
+  await reply.getByRole("button", { name: "Compare with another warm model" }).click();
+  await page.getByText("Second model").last().click();
+  await expect.poll(() => asked).toEqual([["fork", "u1-reply"], ["delve/3", "u1-reply"], ["variants", "u1-reply"]]);
+});
+
 test("no Retry and no Delete in a thread while a reply is written in it", async ({ page }) => {
   await openChat(page, { threadOverrides: { messages: LONG } });
   const buttons = () => ["Retry response", "Delete message"].map((name) => bubbles(page).nth(1).getByRole("button", { name }));

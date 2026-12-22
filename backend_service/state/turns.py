@@ -7,7 +7,8 @@ id is its message's with ``-reply`` after it, so the app knows it before the rep
 A turn that sends a message again (Retry, ``replaces``) leaves the thread as it is until its reply is there to take
 the place of the old ones (chat-end QA 1). ``Turn`` is used with the state lock held.
 
-A window may show fewer messages than are saved, so what it removes or replaces it names by id, and all else stays.
+A window may show fewer messages than are saved, so it names by id the one it means, and those it removes or replaces;
+all else stays.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from fastapi import HTTPException
 from backend_service.state.replies import reply_running
 
 _REPLY = "-reply"
-_GONE = "That message is no longer in this chat, so it cannot be sent again."
+_GONE = "That message is no longer in this chat."
 NO_WORDS = "The model wrote no answer, so the chat is as it was."
 
 
@@ -59,6 +60,16 @@ def delete_message(session: dict[str, Any], message_id: str) -> None:
 
 def _place(messages: list[dict[str, Any]], message_id: str) -> int | None:
     return next((n for n, m in enumerate(messages) if m.get("id") == message_id), None)
+
+
+def named_place(messages: list[dict[str, Any]], message_id: str | None, position: int) -> int:
+    """Where the message is that a request is for: by its id, or at ``position`` for a client that sends no id."""
+    if message_id is None:
+        return position
+    at = _place(messages, message_id)
+    if at is None:
+        raise HTTPException(status_code=409, detail=_GONE)
+    return at
 
 
 def refuse_impossible_retry(state: Any, session_id: str | None, replaces: list[str] | None) -> None:

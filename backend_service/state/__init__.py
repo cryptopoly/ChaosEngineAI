@@ -850,6 +850,7 @@ class ChaosEngineState:
         backend: str,
         max_tokens: int,
         temperature: float,
+        message_id: str | None = None,
     ) -> dict[str, Any]:
         return _sessions.add_message_variant(
             self,
@@ -863,6 +864,7 @@ class ChaosEngineState:
             backend,
             max_tokens,
             temperature,
+            message_id,
         )
 
     def delve_message(
@@ -871,16 +873,18 @@ class ChaosEngineState:
         message_index: int,
         max_tokens: int = 1024,
         temperature: float = 0.5,
+        message_id: str | None = None,
     ) -> dict[str, Any]:
-        return _sessions.delve_message(self, session_id, message_index, max_tokens, temperature)
+        return _sessions.delve_message(self, session_id, message_index, max_tokens, temperature, message_id)
 
     def fork_session(
         self,
         source_session_id: str,
         fork_at_message_index: int,
         title: str | None = None,
+        message_id: str | None = None,
     ) -> dict[str, Any]:
-        return _sessions.fork_session(self, source_session_id, fork_at_message_index, title)
+        return _sessions.fork_session(self, source_session_id, fork_at_message_index, title, message_id)
 
     def update_session(self, session_id: str, request: UpdateSessionRequest) -> dict[str, Any]:
         return _sessions.update_session(self, session_id, request)

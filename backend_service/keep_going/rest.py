@@ -422,11 +422,12 @@ def fit_to_lines(store: Any, project_id: str, seconds: dict[str, float]) -> None
 
 def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | None = None,
          can_write: Callable[[], bool] | None = None, can_speak: Callable[[], str | None] | None = None,
-         sound_check: Callable[[Any], tuple[Any, Any]] | None = None) -> dict[str, Any]:
+         sound_check: Callable[[Any], tuple[Any, Any]] | None = None,
+         clip_model: Callable[[], str | None] | None = None) -> dict[str, Any]:
     """``{"steps": [{"id", "state"}], "current": step id or None}``; ``state`` is ``done``, ``skipped`` or ``todo``.
     ``current`` is the first ``todo``: where the run is, or starts. ``writes`` on a step: words are missing there, so
     it needs a chat model; every other step the app does alone. ``can_write``: a chat model is loaded to write a cast
-    for a film with none (absent: none is)."""
+    for a film with none (absent: none is). ``clip_model``: the one a start names in a film on Automatic."""
     states: dict[str, str] = {}
     styles = project.references.styles
     states["style"] = ("done" if any(s.has_picture() for s in styles)
@@ -460,7 +461,7 @@ def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | Non
         pictures, shots = _pictures_left(project), sorted(project.shots, key=lambda s: s.order)
         clips = [shots[n - 1] for n in sorted({*pictures, *_clips_left(film)}) if n <= len(shots) and not shots[n - 1].locked]
         steps[ORDER.index("pictures")]["shotIds"] = [shots[n - 1].id for n in pictures]
-        steps[ORDER.index("clips")].update(zip(("draftIds", "fullIds"), _by_size(project, clips)))
+        steps[ORDER.index("clips")].update(zip(("draftIds", "fullIds"), _by_size(project, clips, clip_model)))
     if lines:  # the sound step also speaks the lines (B1489): how many, whether music follows, why not when it cannot
         steps[-1].update({"lines": lines, "music": music_todo, "speech": no_speech})
     said = _in_clip(project)
@@ -485,6 +486,25 @@ def _cached_no_music() -> str | None:
     return _MUSIC_CHECK[1]
 
 
+_CLIP_MODEL: list[Any] = [0.0, None]  # when, and the id of the clip model Automatic picks
+
+
+def _cached_clip_model(state: Any) -> str | None:
+    """The clip model a start names in a film on Automatic (``lead.ready.pin_models``), read at most every 30 s, like
+    the music check: a model may make its drafts larger than half the film's size."""
+    import time
+
+    from backend_service.mcp_bridge.models import film_model
+
+    now = time.monotonic()
+    if now - _CLIP_MODEL[0] > MUSIC_CHECK_SECONDS:
+        try:
+            _CLIP_MODEL[:] = [now, (film_model(state, "video") or {}).get("id")]
+        except Exception:  # noqa: BLE001 - the count then goes by half the film's size
+            _CLIP_MODEL[:] = [now, None]
+    return _CLIP_MODEL[1]
+
+
 def chat_loaded(state: Any) -> Callable[[], bool] | None:
     """Whether the app's chat model is loaded (the writer), read when asked; None without an app state."""
     if state is None:
@@ -496,7 +516,8 @@ def plan_for(project: Any, folder: Any, state: Any = None) -> dict[str, Any]:
     """``plan`` for a loaded project and its folder (the lead's snapshot), with ``making``: the app is making
     something for the project now (pictures, clips, lines, ambience or music), so the run card says what only then,
     never while the run only waits (re-run 17 Dec: "Making the sound" through a two-minute wait)."""
-    out = plan(project, film_state(project, folder), _cached_no_music, chat_loaded(state), _cached_no_speech)
+    out = plan(project, film_state(project, folder), _cached_no_music, chat_loaded(state), _cached_no_speech,
+               clip_model=lambda: _cached_clip_model(state))
     out["making"] = making(project)
     return out
 
@@ -677,16 +698,23 @@ _BATCHES_STARTED: dict[str, list[str]] = {}  # project id -> the picture or clip
 
 
 def _full_clip(project: Any, shot: Any) -> bool:
-    """The shot's clip in the film, or the last one it had, is a full-size one, or larger than a draft would be: it is
-    never replaced by a draft (D0306)."""
+    """The clip the film shows for the shot, or showed until its new picture, is a full-size one, or larger than a draft
+    would be: it is never replaced by a draft (D0306). Where nobody noted which it was, any clip of the shot counts."""
+    from backend_service.storyboard.deps import clip_in_film
     from backend_service.storyboard.quality import outdoes_draft
 
-    take = next((t for t in [shot.active(), *reversed(shot.takes)] if t is not None and t.clip), None)
-    return take is not None and outdoes_draft(project, shot, take)
+    shown, clips = clip_in_film(shot), [t for t in shot.takes if t.clip]
+    if shown == "":
+        return False
+    return any(outdoes_draft(project, shot, t) for t in [t for t in clips if t.id == shown] or clips)
 
 
-def _by_size(project: Any, shots: list[Any]) -> tuple[list[str], list[str]]:
-    """The ids of ``shots`` whose clip the run makes as a draft, and of those it makes at full size."""
+def _by_size(project: Any, shots: list[Any],
+             clip_model: Callable[[], str | None] | None = None) -> tuple[list[str], list[str]]:
+    """The ids of ``shots`` whose clip the run makes as a draft, and of those it makes at full size: what the dialog
+    says (``plan``), and what the run does once the new pictures are in (``start_clips``)."""
+    if clip_model is not None and project.defaults.videoModel is None and any(t.clip for s in shots for t in s.takes):
+        project = project.model_copy(update={"defaults": project.defaults.model_copy(update={"videoModel": clip_model()})})
     small = [s.id for s in shots if s.clipSize == "draft" and not _full_clip(project, s)]
     return small, [s.id for s in shots if s.id not in small]
 

@@ -577,8 +577,10 @@ class ProjectStore:
                 raise RevisionConflict(project)
             deps.note_older_stills(project)
             before = dump(project)
+            clips = {shot.id: deps.clip_in_film(shot) for shot in project.shots}
             with deps.kept_fresh(project) if deps.filling_in(project_id) else nullcontext():
                 change(project, folder)
+            deps.note_clips_in_film(project, clips)
             for index, shot in enumerate(project.shots):
                 shot.order = index
             # Re-validate the whole project: a change must not leave it in a state a load would refuse. Before the files

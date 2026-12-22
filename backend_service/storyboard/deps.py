@@ -392,6 +392,24 @@ def kept_fresh(project: Project) -> Iterator[None]:
             stamp(project, shot, take, made_for if named == _named(project) else (*_named(project), made_for[2]))  # type: ignore
 
 
+def clip_in_film(shot: Shot) -> str | None:
+    """The id of the take whose clip the film shows for the shot, or showed until a take with no clip yet took its place
+    (a new picture); "" when it showed none, None when nobody noted it (an older film)."""
+    take = shot.active()
+    if take is None:
+        return ""
+    return take.id if take.clip else take.settings.get("filmClip")
+
+
+def note_clips_in_film(project: Project, before: dict[str, str | None]) -> None:
+    """After a change: a take in use with no clip notes which clip the film had there. ``before``: ``clip_in_film`` of
+    each shot before the change."""
+    for shot in project.shots:
+        was, take = before.get(shot.id, ""), shot.active()
+        if was is not None and take is not None and not take.clip and take.settings.get("filmClip") != was:
+            take.settings = {**take.settings, "filmClip": was}
+
+
 def name_models(project: Project, named: dict[str, str]) -> None:
     """Write model ids over the defaults still on Automatic, as a start does, without making anything stale by it."""
     named = {k: v for k, v in named.items() if v and getattr(project.defaults, k) is None}

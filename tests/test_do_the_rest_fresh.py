@@ -84,6 +84,31 @@ class RunCase(FreshCase):
         self.assertEqual((self.starts, self.takes(p), self.stale(p), {s.status for s in p.shots}),
                          ([], before, [], {"done"}))
 
+    def on(self, p):
+        """The run to its end: the app makes the pictures and the clips itself, and no writer is asked for anything."""
+        self.assertFalse([s["id"] for s in rest.plan(p, film_state(p, self.folder(p)))["steps"] if s.get("writes")])
+        p, view = self.run_on(p)
+        self.assertEqual(view.before_nudge, (rest.COMPLETE, None), view.next_step)
+        return p
+
+    def older(self, p, change=lambda q: None, **settings):
+        """The film's takes as they were saved before a picture was noted, with ``change`` made then too."""
+        def strip(q, _folder):
+            for shot in q.shots:
+                take = shot.active()
+                take.settings = {**{k: v for k, v in take.settings.items() if k not in NEWER_NOTES}, **settings}
+            change(q)
+
+        return self.store.mutate(p.id, None, strip, "test", reversible=False)
+
+    def changed(self, p, index=1, **fields):
+        return self.op(p, "edit_shot", shotId=p.shots[index].id, **fields)
+
+    def unsure(self, p):
+        """The shots whose row says that the picture may not match the words."""
+        listed = guide.build(p, compute_timeline(p), self.folder(p))["unsurePictures"]
+        return [n for n, s in enumerate(p.shots, start=1) if s.id in listed]
+
 
 class FillsInTests(RunCase):
     def test_a_cast_picture_the_run_makes_leaves_the_finished_shots(self):
@@ -300,26 +325,6 @@ class FilmSizeTests(RunCase):
 class PictureFirstTests(RunCase):
     """A shot whose picture would be another one now gets its picture first and then the clip made from it."""
 
-    def on(self, p):
-        """The run to its end: the app makes the pictures and the clips itself, and no writer is asked for anything."""
-        self.assertFalse([s["id"] for s in rest.plan(p, film_state(p, self.folder(p)))["steps"] if s.get("writes")])
-        p, view = self.run_on(p)
-        self.assertEqual(view.before_nudge, (rest.COMPLETE, None), view.next_step)
-        return p
-
-    def older(self, p, change=lambda q: None, **settings):
-        """The film's takes as they were saved before a picture was noted, with ``change`` made then too."""
-        def strip(q, _folder):
-            for shot in q.shots:
-                take = shot.active()
-                take.settings = {**{k: v for k, v in take.settings.items() if k not in NEWER_NOTES}, **settings}
-            change(q)
-
-        return self.store.mutate(p.id, None, strip, "test", reversible=False)
-
-    def changed(self, p, index=1, **fields):
-        return self.op(p, "edit_shot", shotId=p.shots[index].id, **fields)
-
     def test_new_words_for_the_picture(self):
         p = self.film_of()
         before = [s.active() for s in p.shots]
@@ -470,11 +475,6 @@ class PictureFirstTests(RunCase):
                 p = self.on(p)
                 self.assertEqual(self.starts, [("still", numbers, False), ("clip", numbers, False)], (before, change))
                 self.assertEqual((self.stale(p), self.unsure(p)), ([], []))
-
-    def unsure(self, p):
-        """The shots whose row says that the picture may not match the words."""
-        listed = guide.build(p, compute_timeline(p), self.folder(p))["unsurePictures"]
-        return [n for n, s in enumerate(p.shots, start=1) if s.id in listed]
 
     def test_a_picture_nobody_can_vouch_for_is_said_until_the_person_decides(self):
         """QA 2 C: changed before the update, its picture stays, and the screen says that it may not match."""

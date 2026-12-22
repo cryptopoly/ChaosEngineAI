@@ -18,7 +18,7 @@ class EngineLost(RuntimeError):
         self.log = log
 
 
-def _has_ended(engine: Any, wait: float) -> bool:
+def has_ended(engine: Any, wait: float = 0.0) -> bool:
     worker = getattr(engine, "worker", None)  # MLX
     if worker is not None:
         return not worker.is_alive()
@@ -41,7 +41,7 @@ def forget_ended_engine(runtime: Any, *, wait: float = 0.0) -> tuple[str, str] |
     keeps it only for the clean-up after a process that is already gone (nothing to stop, nothing to wait for), and
     unlike ``unload_model`` leaves a load that is queued behind it alone."""
     info, engine = runtime.loaded_model, runtime.engine
-    if info is None or not _has_ended(engine, wait):
+    if info is None or not has_ended(engine, wait):
         return None
     log = _read_text_tail(getattr(engine, "log_path", None))
     if not runtime._load_lock.acquire(blocking=False):  # noqa: SLF001

@@ -52,7 +52,7 @@ from backend_service.inference._constants import (
     MLX_LOAD_TIMEOUT_SECONDS,
     WORKSPACE_ROOT,
 )
-from backend_service.inference._ended_engine import forget_ended_engine
+from backend_service.inference._ended_engine import forget_ended_engine, has_ended
 from backend_service.inference.base import (
     BackendCapabilities,
     BaseInferenceEngine,
@@ -1418,8 +1418,17 @@ class RuntimeController:
             moe_cpu_layers=moe_cpu_layers,
             vision=vision,
         )
-        if pool_key in self._warm_pool:
-            cached_engine, cached_info = self._warm_pool.pop(pool_key)
+        cached = self._warm_pool.pop(pool_key, None)
+        if cached is not None and has_ended(cached[0]):
+            # Its process ended by itself, before it was parked or since: nothing is loaded in it, so load anew.
+            try:
+                cached[0].unload_model()
+            except Exception:
+                pass
+            _events.emit_unloaded(self.events, cached[1], "error")
+            cached = None
+        if cached is not None:
+            cached_engine, cached_info = cached
             self._purge_warm_entries_for_identity(requested_identity)
             self._park_active_engine_or_unload(
                 requested_identity=requested_identity,

@@ -275,7 +275,7 @@ class MusicWorker:
             self._last_used = time.monotonic()
         try:
             self._send({"id": request_id, "cmd": cmd, **payload})
-            return self._wait(request_id, replies, timeout, payload.get("job"), on_event, cancel_check, stall_limits)
+            return self._wait(request_id, replies, timeout, payload.get("job"), on_event, cancel_check, stall_limits, heavy)
         finally:
             if touch:
                 self._last_used = time.monotonic()
@@ -293,6 +293,7 @@ class MusicWorker:
         on_event: Callable[[dict[str, Any]], None] | None,
         cancel_check: Callable[[], bool] | None,
         stall: dict[str, float] | None = None,
+        heavy: bool = True,
     ) -> dict[str, Any]:
         deadline = time.monotonic() + timeout
         cancel_sent_at: float | None = None
@@ -312,7 +313,8 @@ class MusicWorker:
                 self.stop()
                 raise MusicCancelled("Cancelled; the music worker was stopped because the job did not end in time.")
             if now > deadline:
-                self.stop()
+                if heavy or not self.busy():  # a late status answer never ends a job, which has its own limits
+                    self.stop()
                 raise MusicWorkerError(f"The music worker did not answer within {int(timeout)} s.")
             try:
                 line = replies.get(timeout=_POLL_S)

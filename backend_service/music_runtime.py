@@ -301,8 +301,10 @@ def loaded_model(variant: dict[str, Any] | None = None) -> str | None:
 def load(model_id: str | None) -> dict[str, Any]:
     variant = resolve_variant(model_id)
     _prepare(variant)
-    reply = _worker_for(variant).request("load", timeout=_load_timeout(variant), engine=variant["engine"],
-                                         model=variant["engineModel"], lm=None)
+    worker = _worker_for(variant)
+    with worker.job():  # busy while its process still starts
+        reply = worker.request("load", timeout=_load_timeout(variant), engine=variant["engine"],
+                               model=variant["engineModel"], lm=None)
     return {"model": variant["id"], "engineModel": variant["engineModel"], "loadSeconds": reply.get("load_s"),
             "footprintGb": reply.get("footprint_gb"), "stepHook": reply.get("step_hook"), "device": reply.get("device")}
 
@@ -326,7 +328,8 @@ def unload() -> dict[str, Any]:
         raise MusicBusy("Music or a sound is being made, or a model is loading. Cancel it first, then unload.")
     was_running = any(worker.running() for worker in workers)
     for worker in workers:
-        worker.stop()
+        if not worker.busy():  # a job can start while another worker is being stopped
+            worker.stop()
     return {"stopped": was_running}
 
 

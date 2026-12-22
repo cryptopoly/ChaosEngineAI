@@ -530,6 +530,7 @@ Both are pinned in ``release-constraints.txt``.
 | Uvicorn | 0.44.0 | <https://github.com/Kludex/uvicorn> | BSD-3-Clause |
 | pypdf | 6.21.4 | <https://github.com/py-pdf/pypdf> | BSD-3-Clause |
 | python-multipart | 0.0.31 | <https://github.com/Kludex/python-multipart> | Apache 2.0 |
+| PyYAML | 6.0.3 | <https://github.com/yaml/pyyaml> | MIT |
 
 Versions are the pins in ``release-constraints.txt``; each wheel's licence file ships in its
 ``*.dist-info`` folder in the runtime's ``site-packages``.

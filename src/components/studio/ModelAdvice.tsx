@@ -8,7 +8,7 @@
 import { useTranslation } from "react-i18next";
 import type { AdviceJob, ModelAdvicePick, PictureInput } from "../../types";
 import { formatGb } from "../RunEstimateStrip";
-import { adviceBeforeText, adviceLicenceText, adviceOf, pictureInputText } from "./adviceText";
+import { adviceBeforeText, adviceFitText, adviceLicenceText, adviceOf, pictureInputText } from "./adviceText";
 import "./studio.css";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
@@ -94,7 +94,7 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
           </span>
           <span>
             {pick.reason}
-            {pick.tight ? ` ${t("advice.tight", { defaultValue: "A tight fit on this computer: close other apps first." })}` : ""}
+            {adviceFitText(tf, pick)}
             {licence ? ` ${licence}` : ""}
           </span>
         </p>
@@ -111,6 +111,7 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
             {other.installed
               ? t("advice.installedOther", { model: other.name, reason: other.reason, defaultValue: "{model}. {reason}" })
               : t("advice.notInstalled", { model: other.name, reason: other.reason, defaultValue: "{model}, not installed. {reason}" })}
+            {adviceFitText(tf, other)}
             {otherLicence ? ` ${otherLicence}` : ""}
             {otherBefore ? ` ${otherBefore}` : ""}
           </span>

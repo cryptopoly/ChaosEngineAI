@@ -1526,7 +1526,9 @@
     "gated": "ダウンロードの前に、Hugging Face で利用規約に同意してください。",
     "extraLeftOut": "{max, plural, other {最初の # 枚の画像だけを使います。このモデルはそれ以上受け取れません。}}",
     "endLeftOut": "{model} はクリップを画像で終えられないため、終了画像は使われません。",
-    "removeEndPicture": "終了画像を外す"
+    "removeEndPicture": "終了画像を外す",
+    "slow": "グラフィックカードがなくても動きますが、時間がかかります。",
+    "tooLarge": "このコンピューターには大きすぎる可能性"
   },
   "sizePresets": {
     "aspect": "アスペクト比",
@@ -2509,7 +2511,8 @@
       "actionVideoModels": "動画モデルを開く",
       "actionImageModels": "画像モデルを開く",
       "actionVideoTools": "動画ツールをインストール",
-      "engineMissing": "このショットのモデルを動かすエンジンがインストールされていません。"
+      "engineMissing": "このショットのモデルを動かすエンジンがインストールされていません。",
+      "modelTooLarge": "ダウンロード済みのモデルはこのコンピューターにはおそらく大きすぎるため、「自動」では選ばれません。それでも使うには「概要」の「モデル」で選ぶか、小さいモデルを入手してください。"
     },
     "quality": {
       "tag": "ドラフト {size}",
@@ -3207,13 +3210,14 @@
   },
   "waitingModel": {
     "imageStudio": "画像スタジオを開く",
-    "videoStudio": "動画スタジオを開く"
+    "videoStudio": "動画スタジオを開く",
+    "tooLarge": "{name} はダウンロード済みですが、このコンピューターにはおそらく大きすぎます。約 {need} GB が必要で、ここでモデルが使えるのは約 {usable} GB です。「自動」では選ばれません。「概要」の「モデル」で、この映画用に選ぶことはできます。"
   },
   "emptyPick": {
     "pictures": "このコンピューターに十分収まる画像モデルはありません。",
     "clips": "このコンピューターに十分収まる動画モデルはありません。",
-    "engine": "{model} なら収まります。{reason}",
-    "least": "必要なメモリが最も少ないのは {model}（約 {size}）です。小さいサイズなら動くかもしれませんが、動かないこともあります。"
+    "engine": "{model} はそれより少なく、約 {size} です。{reason}",
+    "least": "ここで使えるモデルのうち必要なメモリが最も少ないのは {model} で、約 {size} です。このコンピューターでモデルが使えるのは約 {usable} です。"
   },
   "runningElsewhere": {
     "title": "生成中",

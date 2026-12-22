@@ -13,6 +13,7 @@ interface Advised {
   advice?: ModelAdvicePick[];
   availableLocally?: boolean;
   engineMissing?: EngineMissing | null;
+  fit?: { status: string } | null;
 }
 
 /** "Takes pictures: keeps a character's look (up to 4)", "Starts from a picture", "Words only: ...". */
@@ -80,7 +81,9 @@ export function adviceOptionLabel(t: TFn, name: string, row: Advised, jobs: read
       : t("advice.fasterOption", { name, defaultValue: "{name} (faster)" });
   return row.availableLocally && row.engineMissing
     ? `${label} · ${t("engineMissing.needs", { engine: row.engineMissing.name, defaultValue: "Needs {engine}" })}`
-    : label;
+    : row.availableLocally && row.fit?.status === "wont-fit"
+      ? `${label} · ${t("advice.tooLarge", { defaultValue: "Probably too large here" })}`
+      : label;
 }
 
 /** "FLUX Kommunity licence: limits commercial use." or null when the licence is open. */
@@ -89,6 +92,14 @@ export function adviceLicenceText(t: TFn, pick: ModelAdvicePick): string | null 
   return pick.licence.commercial === "no"
     ? t("advice.licenceNo", { licence: pick.licence.name, defaultValue: "{licence}: no commercial use." })
     : t("advice.licenceLimited", { licence: pick.licence.name, defaultValue: "{licence}: limits commercial use." });
+}
+
+/** " A tight fit on this computer: ..." for a pick that leaves little memory, and that it is slow without a graphics
+ * card; empty for one that fits with room to spare. */
+export function adviceFitText(t: TFn, pick: ModelAdvicePick): string {
+  if (!pick.tight) return "";
+  const tight = t("advice.tight", { defaultValue: "A tight fit on this computer: close other apps first." });
+  return ` ${tight}${pick.slow ? ` ${t("advice.slow", { defaultValue: "It works without a graphics card, but slowly." })}` : ""}`;
 }
 
 /** What to know before getting a model: its terms to accept on Hugging Face, and the engine its download brings (or,

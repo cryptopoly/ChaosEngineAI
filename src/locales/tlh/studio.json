@@ -1526,7 +1526,9 @@
     "gated": null,
     "extraLeftOut": null,
     "endLeftOut": null,
-    "removeEndPicture": null
+    "removeEndPicture": null,
+    "slow": null,
+    "tooLarge": null
   },
   "sizePresets": {
     "aspect": "chen",
@@ -2509,7 +2511,8 @@
       "actionVideoModels": null,
       "actionImageModels": null,
       "actionVideoTools": null,
-      "engineMissing": null
+      "engineMissing": null,
+      "modelTooLarge": null
     },
     "quality": {
       "tag": null,
@@ -3207,7 +3210,8 @@
   },
   "waitingModel": {
     "imageStudio": null,
-    "videoStudio": null
+    "videoStudio": null,
+    "tooLarge": null
   },
   "emptyPick": {
     "pictures": null,

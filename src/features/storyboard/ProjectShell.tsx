@@ -41,6 +41,7 @@ import { ProjectShellHeader } from "./ProjectShellHeader";
 import { useStoryboard } from "./useStoryboard";
 import { useStoryboardRender } from "./useStoryboardRender";
 import { UnsavedTextContext } from "./unsavedText";
+import { refusalText } from "./WaitingModelHelp";
 import { undoKeyAction } from "./undoKeys";
 
 /** The app tabs a project can send the user to: model pages, Setup (in Settings) and Upscale. */
@@ -311,7 +312,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
       <>
         {story.error ? (
           <div className="callout error" role="alert">
-            <p>{story.error}</p>
+            <p>{refusalText(story.error, ready)}</p>
           </div>
         ) : null}
         {Screen ? (

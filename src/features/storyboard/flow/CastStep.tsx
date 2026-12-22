@@ -108,7 +108,7 @@ export function CastStep({ story, project, deps }: FlowStepProps) {
         </div>
       ) : (
         characters.map((reference) => (
-          <RefCard key={reference.id} story={story} project={project} reference={reference} kind="character" onOwnPicture={setOwnFor} noWriter={noWriter}
+          <RefCard key={reference.id} story={story} project={project} reference={reference} kind="character" onOwnPicture={setOwnFor} noWriter={noWriter} onOpenAppTab={deps.onOpenAppTab}
             primary={reference.id === firstToMake} inNoShot={outOfShots.has(reference.id)} voiceNoFit={noFit[reference.id] ?? null} />
         ))
       )}
@@ -124,7 +124,7 @@ export function CastStep({ story, project, deps }: FlowStepProps) {
         </p>
       </section>
       {places.map((reference) => (
-        <RefCard key={reference.id} story={story} project={project} reference={reference} kind="place" onOwnPicture={setOwnFor} noWriter={noWriter} />
+        <RefCard key={reference.id} story={story} project={project} reference={reference} kind="place" onOwnPicture={setOwnFor} noWriter={noWriter} onOpenAppTab={deps.onOpenAppTab} />
       ))}
       {owning ? (
         <ReferenceImagePicker

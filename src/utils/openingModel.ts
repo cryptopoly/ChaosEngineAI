@@ -34,8 +34,8 @@ export function openingModel<T extends Row>(
   return recommended(runs) ?? runs[0] ?? recommended(rows) ?? emptyPick(rows, jobs)?.least ?? null;
 }
 
-/** Why no model is recommended: `blocked`, the smallest that would fit but runs on an engine the app cannot install here,
- * and `least`, the one that needs the least memory among those that can be used. */
+/** Why no model is recommended: `least`, the one that needs the least memory among those that can be used, and `blocked`,
+ * the smallest that takes less and would fit but runs on an engine the app cannot install here. */
 export interface EmptyPick<T> {
   blocked: T | null;
   least: T | null;
@@ -49,5 +49,7 @@ export function emptyPick<T extends Row>(rows: readonly T[], jobs: readonly Advi
   const off = (row: T) => Boolean(row.engineMissing && !row.engineMissing.installable);
   const open = sized.filter((row) => !off(row));
   if (sized.length === 0 || open.some((row) => row.fit!.status === "fits")) return null;
-  return { blocked: sized.find((row) => off(row) && row.fit!.status !== "wont-fit") ?? null, least: open[0] ?? null };
+  const least = open[0] ?? null;
+  const less = (row: T) => least === null || row.fit!.needGb! < least.fit!.needGb!;
+  return { blocked: sized.find((row) => off(row) && row.fit!.status !== "wont-fit" && less(row)) ?? null, least };
 }

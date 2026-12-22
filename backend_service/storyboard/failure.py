@@ -17,6 +17,8 @@ FAILURES: dict[str, tuple[str, str]] = {
     "out-of-memory": ("There was not enough free memory to make this shot at this size.", "smaller-size"),
     "model-missing": ("The model this shot needs is not installed.", "open-models"),
     "engine-missing": ("The engine this shot's model runs on is not installed.", "open-models"),
+    "model-too-large": ("The downloaded model is probably too large for this computer, so Automatic leaves it out. Choose "
+                        "it in Project settings to use it anyway, or get a smaller one.", "open-models"),
     "lipsync-model": ("The project's video model cannot lip-sync this shot's vocal.", "open-models"),
     "download-blocked": ("The model could not be downloaded (it may need its licence accepted, or the "
                          "connection is down).", "open-models"),
@@ -48,6 +50,7 @@ _PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
                           "403 client error", "connection error", "could not connect", "offline mode",
                           "failed to resolve", "max retries exceeded")),
     ("engine-missing", (" engine, which is not installed",)),  # before "is not installed": the model itself is here
+    ("model-too-large", ("it is probably too large for this computer",)),  # ``bridge_models.waiting_reason``
     ("model-missing", ("is not installed", "not installed locally", "is not an installed", "no image model is installed",
                        "no video model is installed", "unknown image model", "unknown video model",
                        "model files are missing")),

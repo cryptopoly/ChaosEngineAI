@@ -313,9 +313,9 @@ def _project_variant(request: Request, kind: str, model: str | None) -> tuple[di
     state = request.app.state.chaosengine
     picked = bridge_models.default_model(state, kind) if model is None else None
     if model is None and picked is None:
-        waiting = bridge_models.downloaded_without_engine(state, kind)
+        waiting = bridge_models.nothing_automatic(state, kind)
         if waiting:
-            return None, f"No {kind} model can run yet. {waiting[0]} is downloaded. {waiting[1]}"
+            return None, waiting
         return None, f"No {kind} model is installed. Install one under {area} > Models to see an estimate."
     try:
         # The pick just made goes in, so the catalogue and the memory are not read again to make it a second time.
@@ -344,7 +344,7 @@ def _final_model(request: Request, project: Any) -> str | None:
         if look and look.get("pictureUse") == "look":
             return str(look["id"])
     picked = bridge_models.quality_model(state, "image")
-    return str(picked["id"]) if picked else None
+    return str(picked["id"]) if picked else project.defaults.imageModel  # nothing else here: the film's own, if named
 
 
 def _draft_variant(request: Request, project: Any, image: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -411,7 +411,8 @@ def still_models(request: Request, width: int = Query(1280, ge=64, le=4096),
 
     state = request.app.state.chaosengine
     rows = []
-    for row in bridge_models.installed_models(state, "image"):
+    # The too large ones too (``fit``: ``wont-fit``): a person may choose one, Automatic never does.
+    for row in [*bridge_models.installed_models(state, "image"), *bridge_models.too_large_models(state, "image")]:
         variant = _find_image_variant(str(row["id"])) or {}
         rows.append({"id": row["id"], "name": row["name"], "fit": row.get("fit"),
                      "territoryRestricted": bool(row.get("territoryRestricted")),
@@ -503,16 +504,26 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
 
     out["room"] = verdict(request.app.state.chaosengine, out.get("peakGb"))
     out["waiting"] = _waiting(request, project, image=bool(why_image), video=bool(why_video))
+    out["tooLarge"] = _too_large(request, image=project.defaults.imageModel and image, video=project.defaults.videoModel and video)
     return out
 
 
 def _waiting(request: Request, project: Any, **unusable: bool) -> dict[str, Any]:
-    """Per kind no model can run for, the one on the disk that waits for its engine, for the screens to say so."""
+    """Per kind no model is used for, the one on the disk and why (``waiting_model``), for the screens to say so."""
     from backend_service.mcp_bridge.models import waiting_model
 
     found = {kind: waiting_model(request.app.state.chaosengine, kind, film_model_id(request, project, kind))
              for kind, off in unusable.items() if off}
     return {kind: waiting for kind, waiting in found.items() if waiting}
+
+
+def _too_large(request: Request, **chosen: dict[str, Any] | None) -> dict[str, Any]:
+    """Per kind, ``{needGb, usableGb}`` of a model chosen for the film that is probably too large here: it is used, and the
+    screens say so."""
+    from backend_service.mcp_bridge.models import too_large_model
+
+    found = {kind: too_large_model(request.app.state.chaosengine, kind, variant["id"]) for kind, variant in chosen.items() if variant}
+    return {kind: figures for kind, figures in found.items() if figures}
 
 
 @router.get("/api/storyboard/projects/{project_id}/batches/{batch_id}")

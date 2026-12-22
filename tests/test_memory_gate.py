@@ -6,6 +6,7 @@ without false-positive blocks during normal operation.
 """
 
 import unittest
+from unittest import mock
 
 from backend_service.helpers.memory_gate import (
     gate_chat_generation,
@@ -273,6 +274,26 @@ class ModelMemoryTests(unittest.TestCase):
 
         ti2v = next(v for f in VIDEO_MODEL_FAMILIES for v in f["variants"] if v["repo"] == "Wan-AI/Wan2.2-TI2V-5B-Diffusers")
         self.assertLess(model_memory_gb(ti2v, apple_silicon=False), 30.0)
+
+    def test_without_a_card_the_gate_asks_for_the_catalogues_figure(self):
+        """FLUX.1 Dev GGUF asked for 6.8 GB where the Models page said 31.1: a run at 20 GB free would have swapped."""
+        from backend_service.catalog import IMAGE_MODEL_FAMILIES, VIDEO_MODEL_FAMILIES
+        from backend_service.helpers import fit, hardware_class, render_need
+        from backend_service.helpers.memory_gate import gate_image_generation, model_memory_gb
+
+        pc = hardware_class.hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 48})
+        with mock.patch("platform.system", return_value="Linux"), \
+                mock.patch.object(hardware_class, "host_hardware_class", return_value=pc):
+            for kind, families in (("image", IMAGE_MODEL_FAMILIES), ("video", VIDEO_MODEL_FAMILIES)):
+                for row in (v for f in families for v in f["variants"]):
+                    shown = fit.variant_fit(row, kind, pc)["needGb"]
+                    if shown is not None:
+                        self.assertEqual(round(model_memory_gb(row), 1), shown, row["id"])
+            dev = next(v for f in IMAGE_MODEL_FAMILIES for v in f["variants"] if v["id"] == "black-forest-labs/FLUX.1-dev-gguf-q4ks")
+            self.assertEqual(model_memory_gb(dev), 31.1)
+            refused = gate_image_generation(20.0, 40.0, **render_need.image_terms(dev, 1024, 1024))
+            self.assertIsNone(gate_image_generation(36.0, 40.0, **render_need.image_terms(dev, 1024, 1024)))
+        self.assertEqual(refused["code"], "memory_gate_image_model_too_large")
 
     def test_video_model_too_large_is_refused(self):
         result = gate_video_generation(available_gb=30.0, pressure_percent=40.0, model_gb=48.0, model_name="LTX-2.3")

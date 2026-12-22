@@ -130,7 +130,7 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await showExperimentalTabs(page);
       await goTo(page, "Images", "Studio");
       const note = page.getByTestId("empty-pick");
-      await expect(note).toContainText("No picture model here fits this computer well. Qwen-Image-2.1 needs the least memory, about 10 GB", { timeout: 20_000 });
+      await expect(note).toContainText("No picture model here fits this computer well. Qwen-Image-2.1 asks for the least memory of those you can use here: about 10 GB, and a model can use about 8 GB on this computer.", { timeout: 20_000 });
       await expect(page.locator(".image-callout").filter({ hasText: "Qwen-Image-2.1 is not installed locally" })).toBeVisible();
       await note.scrollIntoViewIfNeeded();
       await shot(page, "image-studio-nothing-fits");
@@ -138,7 +138,7 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await page.getByRole("button", { name: "Open Image Models" }).click();
       await expect(page.getByRole("heading", { name: "Image Models" }).first()).toBeVisible();
       await goTo(page, "Video", "Studio");
-      await expect(note).toContainText("No clip model here fits this computer well. Wan 2.1 T2V 1.3B needs the least memory, about 10 GB", { timeout: 20_000 });
+      await expect(note).toContainText("No clip model here fits this computer well. Wan 2.1 T2V 1.3B asks for the least memory of those you can use here: about 10 GB, and a model can use about 8 GB on this computer.", { timeout: 20_000 });
       await note.scrollIntoViewIfNeeded();
       await shot(page, "video-studio-nothing-fits");
     });
@@ -427,6 +427,9 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
         await op("add_reference", { kind: "style", name: "", description: "foggy blue dawn, soft light" });
         await op("add_reference", { kind: "character", name: "Ada", description: "a keeper in a yellow coat" });
         await op("edit_project", { defaults: { imageModel: "advice/klein", finalImageModel: "advice/klein", videoModel: "advice/ltx" } });
+        // The second shot needs no picture, so Clips has one to make.
+        const made = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json();
+        await op("edit_shot", { shotId: made.project.shots[1].id, startFrom: "text" });
         await mockImages(page, { kleinInstalled: true }, (rows) => Object.assign(rows[1], { engine: "mflux", engineMissing: MFLUX_GAP }));
         await mockVideos(page);
         await page.route("**/api/video/catalog", async (route: Route) => {
@@ -449,8 +452,12 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
         expect(asked.ok(), await asked.text()).toBeTruthy();
         const estimate = await asked.json();
         await page.route(`${film}/estimate`, async (route: Route) => {
+          const what = String(route.request().postDataJSON()?.what);
           await route.fulfill({ json: { ...estimate, seconds: null, stillSeconds: null, clipSeconds: null, waiting: { image: KLEIN_WAITS, video: LTX_WAITS },
-            missing: ["The project's image model, FLUX 3 Image Klein, cannot run yet. It needs the mflux engine, which is not installed. Install it from Image Studio."] } });
+            missing: [
+              ...(what.includes("clip") ? [] : ["The project's image model, FLUX 3 Image Klein, cannot run yet. It needs the mflux engine, which is not installed. Install it from Image Studio."]),
+              ...(what.includes("still") ? [] : ["The project's video model, LTX-2.5 · distilled 4-bit, cannot run yet. It needs the LTX-2.3 MLX engine, which is not installed. Install it from Video Studio."]),
+            ] } });
         });
         await page.route(`${film}/candidates/estimate**`, (route: Route) =>
           route.fulfill({ json: { estimate: null, missing: [`${KLEIN_WAITS.name} is downloaded.`], waiting: KLEIN_WAITS } }));
@@ -485,11 +492,15 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
         await eventually(page.locator("[data-flow-step=cast]")).toContainText(KLEIN_SENTENCE);
         await page.getByText(KLEIN_SENTENCE).first().scrollIntoViewIfNeeded();
         await screen("cast");
-        for (const step of ["Shots", "Pictures", "Clips", "Timeline"] as const) {
+        for (const [step, sentence, studio] of [["Shots"], ["Pictures", KLEIN_SENTENCE, "Open Image Studio"], ["Clips", LTX_SENTENCE, "Open Video Studio"], ["Timeline"]] as const) {
           await openProjectTab(page, step);
-          const reason = page.getByText(/It needs the mflux engine/).first();
-          if (step === "Pictures") await eventually(reason).toBeVisible();
-          if (await reason.isVisible()) await reason.scrollIntoViewIfNeeded();
+          if (sentence) {
+            // Once, in the app's own words, with the button beside it; the buttons that are off have it as their tooltip.
+            await eventually(page.getByText(sentence)).toHaveCount(1);
+            await eventually(page.getByRole("button", { name: studio })).toHaveCount(1);
+            await page.getByText(sentence).scrollIntoViewIfNeeded();
+          }
+          await expect(page.locator("body")).not.toContainText("cannot run yet");
           await screen(step.toLowerCase());
         }
 
@@ -507,4 +518,64 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
       });
     });
   }
+}
+
+// The model on the disk is probably too large here: Automatic leaves it out and every screen says so; the clip model was
+// chosen for the film, so it is used with the Studios' warning.
+const FIGURES = { needGb: 60.2, usableGb: 48 };
+const KLEIN_LEFT_OUT = { id: "advice/klein", name: "FLUX 3 Image Klein", tooLarge: FIGURES };
+const LEFT_OUT = "FLUX 3 Image Klein is downloaded, but it is probably too large for this computer: it takes about 60.2 GB, and a model can use about 48 GB here.";
+const WARNED = "This model needs about 60.2 GB at its recommended size, and a model can use about 48 GB here.";
+
+for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 }]) {
+  test.describe(`a film with models that are probably too large, ${viewport.width} x ${viewport.height}`, () => {
+    test.use({ viewport });
+    test.setTimeout(300_000);
+
+    test("says that one is downloaded and can be chosen, and warns about the one that was", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Large Film ${viewport.width}`, shots: 2, prompt: "a lighthouse at dawn" });
+      const made = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json();
+      const words = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, { headers, data: { revision: made.project.revision, op: "edit_shot", args: { shotId: made.project.shots[1].id, startFrom: "text" } } });
+      expect(words.ok(), await words.text()).toBeTruthy();
+      await mockImages(page, { kleinInstalled: true }, (rows) => Object.assign(rows[1], { fit: { ...(rows[1].fit as object), status: "wont-fit", ...FIGURES } }));
+      await mockVideos(page);
+      const film = `**/api/storyboard/projects/${project.id}`;
+      await page.route(`${film}/lead/ready`, (route: Route) => route.fulfill({ json: { ...READY, canStart: false, lines: [
+        { id: "pictures", level: "stop", code: "too-large", model: KLEIN_LEFT_OUT.name, modelId: KLEIN_LEFT_OUT.id, waiting: KLEIN_LEFT_OUT },
+        { id: "clips", level: "warn", code: "safe", model: "LTX-Video", modelId: "advice/ltx", tooLarge: FIGURES },
+        READY.lines[2],
+      ] } }));
+      const asked = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/estimate`, { headers, data: { what: "both" } });
+      expect(asked.ok(), await asked.text()).toBeTruthy();
+      const estimate = await asked.json();
+      await page.route(`${film}/estimate`, async (route: Route) => {
+        const clips = String(route.request().postDataJSON()?.what).includes("clip");
+        await route.fulfill({ json: { ...estimate, seconds: null, stillSeconds: null, clipSeconds: clips ? 80 : null, tooLong: null,
+          waiting: { image: KLEIN_LEFT_OUT }, tooLarge: { video: FIGURES },
+          missing: clips ? [] : ["No image model here fits this computer well. FLUX 3 Image Klein is downloaded."] } });
+      });
+      await openProject(page, project.name, "Overview");
+      await eventually(page.getByTestId("waiting-pictures")).toContainText(LEFT_OUT);
+      await eventually(page.getByTestId("too-large-clips")).toContainText(WARNED);
+      await eventually(page.getByRole("region", { name: "Models" }).locator("option", { hasText: "FLUX 3 Image Klein" }).first()).toContainText("Probably too large here");
+      await page.getByTestId("waiting-pictures").scrollIntoViewIfNeeded();
+      await shot(page, "film-large-models");
+      for (const [step, sentence] of [["Pictures", LEFT_OUT], ["Clips", WARNED]] as const) {
+        await openProjectTab(page, step);
+        await eventually(page.getByText(sentence)).toHaveCount(1);
+        await page.getByText(sentence).scrollIntoViewIfNeeded();
+        const make = page.getByRole("button", { name: /^Make a (picture|clip) for the 1 shot/ });
+        await eventually(make).toBeEnabled({ enabled: step === "Clips" });
+        await shot(page, `film-large-${step.toLowerCase()}`);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), step).toBeLessThanOrEqual(0);
+        await expect(page.locator("body")).not.toContainText(/model is installed|not installed/i);
+      }
+      await page.locator(".project-shell__actions").getByRole("button", { name: /Do the rest for me/ }).click();
+      const dialog = page.getByTestId("rest-dialog");
+      await eventually(dialog).toContainText(LEFT_OUT);
+      await eventually(dialog).toContainText(`LTX-Video: ${WARNED}`);
+      await dialog.getByText(LEFT_OUT).scrollIntoViewIfNeeded();
+      await shot(page, "film-large-do-the-rest");
+    });
+  });
 }

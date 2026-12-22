@@ -1085,6 +1085,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cudaOnly": True,
                 # transformer 10.17 + Qwen3.5 text encoder 16.79 + VAE 0.25 GB (Hub file list, 2026-11-19).
                 "sizeGb": 27.2,
+                # Without a card in half precision too, the VAE in full (moss_image.PRECISION), and 4.5 GB to work in.
+                "runtimeFootprintCpuGb": 32.0,
                 # RTX 4090, 2026-11-19: 23.0 GB peak on the card at 1024 px with 0.8 GB of desktop (4-bit encoder).
                 "runtimeFootprintCudaGb": 22.2,
                 "footprintBasis": "measured",
@@ -1093,7 +1095,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cfgOverride": 3.0,
                 "recommendedResolution": "1024x1024",
                 "note": (
-                    "NVIDIA GPUs. 5B MOSS-Image with the settings of its model card (50 steps, guidance 3). On cards "
+                    "5B MOSS-Image with the settings of its model card (50 steps, guidance 3). For NVIDIA GPUs; without one "
+                    "it runs on the processor, slowly, in about 32 GB of memory (worked out, not measured). On cards "
                     "below 36 GB the 9B text encoder loads in 4-bit so everything stays on the card (bf16 on bigger "
                     "cards is untested here). 27 GB download. Apache 2.0."
                 ),
@@ -1199,6 +1202,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cudaOnly": True,
                 # transformer 11.10 + Qwen3-VL-4B text encoder 8.88 + VAE 0.34 GB (Hub file list, 2026-11-19).
                 "sizeGb": 20.3,
+                # Without a card in half precision too, the VAE in full (flux3_modular.PRECISION), and 4.5 GB to work in.
+                "runtimeFootprintCpuGb": 25.2,
                 # RTX 4090, 2026-11-19: 20.6 GB peak on the card at 1536 px with about 0.6 GB of desktop (the text
                 # encoder visits the card only to read the prompt: flux3_modular.place_on_cuda).
                 "runtimeFootprintCudaGb": 20.0,
@@ -1212,8 +1217,9 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "authorSteps": 16,
                 "recommendedResolution": "1024x1024",
                 "note": (
-                    "NVIDIA GPUs. The distilled 5.6B FLUX 3 Klein through diffusers: text to image (editing from "
-                    "reference pictures is not offered on this engine yet; the Mac row has it). No guidance or "
+                    "The distilled 5.6B FLUX 3 Klein through diffusers: text to image (editing from "
+                    "reference pictures is not offered on this engine yet; the Mac row has it). For NVIDIA GPUs; without "
+                    "one it runs on the processor, slowly, in about 25 GB of memory (worked out, not measured). No guidance or "
                     "negative prompt. BFL's 9B prompt upsampler is not run, so write a full scene "
                     "description rather than a few words. 20 GB download in bf16; on a card below about 28 GB the "
                     "text encoder waits in system RAM between prompts (cards below 24 GB untested). Gated: accept the FLUX "

@@ -387,6 +387,7 @@ export type StoryboardFailureCode =
   | "out-of-memory"
   | "model-missing"
   | "engine-missing"
+  | "model-too-large"
   | "lipsync-model"
   | "download-blocked"
   | "video-tools-missing"

@@ -36,6 +36,7 @@ import { ClipRow, type ClipRowProps } from "../../clips/ClipRow";
 import { SizeSwitch } from "../../clips/SizeSwitch";
 import { PicturesStep } from "../../PicturesStep";
 import type { FlowStepProps } from "../../stepProps";
+import { StepModelNote } from "../../../WaitingModelHelp";
 import { PictureRow, type PictureRowProps } from "../PictureRow";
 
 type El = ReactElement<Record<string, unknown>>;
@@ -135,7 +136,8 @@ describe("the Pictures step", () => {
       const make = button(m.tree(), "Make a picture");
       expect(make.props.disabled).toBe(true);
       expect(make.props.title).toBe("No image model is installed.");
-      expect(text(m.tree().props.children as ReactNode)).toContain("No image model is installed.");
+      const [note] = all(m.tree(), (el) => el.type === StepModelNote);
+      expect(note.props).toMatchObject({ kind: "image", reason: "No image model is installed." });
       const row = all(m.tree(), (el) => el.type === PictureRow)[1].props as unknown as PictureRowProps;
       expect(row.hold).toBeNull();
       expect(row.makeOff).toBe("No image model is installed.");

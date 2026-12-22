@@ -1526,7 +1526,9 @@
     "gated": "내려받기 전에 Hugging Face에서 약관에 동의하세요.",
     "extraLeftOut": "{max, plural, other {처음 #장만 사용됩니다. 이 모델은 그 이상 받지 않습니다.}}",
     "endLeftOut": "{model}은(는) 클립을 이미지로 끝낼 수 없으므로 끝 이미지는 제외됩니다.",
-    "removeEndPicture": "끝 이미지 제거"
+    "removeEndPicture": "끝 이미지 제거",
+    "slow": "그래픽 카드 없이도 작동하지만 느립니다.",
+    "tooLarge": "여기서는 너무 클 수 있음"
   },
   "sizePresets": {
     "aspect": "종횡비",
@@ -2509,7 +2511,8 @@
       "actionVideoModels": "비디오 모델 열기",
       "actionImageModels": "이미지 모델 열기",
       "actionVideoTools": "비디오 도구 설치",
-      "engineMissing": "이 컷의 모델이 실행되는 엔진이 설치되어 있지 않습니다."
+      "engineMissing": "이 컷의 모델이 실행되는 엔진이 설치되어 있지 않습니다.",
+      "modelTooLarge": "다운로드된 모델이 이 컴퓨터에는 너무 클 수 있어 '자동'이 사용하지 않습니다. 그래도 쓰려면 '개요'의 '모델'에서 선택하거나 더 작은 모델을 받으세요."
     },
     "quality": {
       "tag": "초안 {size}",
@@ -3207,13 +3210,14 @@
   },
   "waitingModel": {
     "imageStudio": "이미지 스튜디오 열기",
-    "videoStudio": "비디오 스튜디오 열기"
+    "videoStudio": "비디오 스튜디오 열기",
+    "tooLarge": "{name}은(는) 다운로드되어 있지만 이 컴퓨터에는 너무 클 수 있습니다. 약 {need} GB가 필요하고, 여기서 모델이 쓸 수 있는 메모리는 약 {usable} GB입니다. '자동'은 이 모델을 쓰지 않습니다. 그래도 '개요'의 '모델'에서 영화에 쓰도록 선택할 수 있습니다."
   },
   "emptyPick": {
     "pictures": "이 컴퓨터에 잘 맞는 이미지 모델이 없습니다.",
     "clips": "이 컴퓨터에 잘 맞는 비디오 모델이 없습니다.",
-    "engine": "{model}은(는) 맞습니다. {reason}",
-    "least": "{model}이(가) 메모리를 가장 적게 씁니다(약 {size}). 작은 크기에서는 실행될 수도 있고, 아예 안 될 수도 있습니다."
+    "engine": "{model}은(는) 더 적은 약 {size}를 씁니다. {reason}",
+    "least": "여기서 쓸 수 있는 모델 중 {model}이(가) 메모리를 가장 적게 씁니다. 약 {size}가 필요하고, 이 컴퓨터에서 모델이 쓸 수 있는 메모리는 약 {usable}입니다."
   },
   "runningElsewhere": {
     "title": "지금 생성 중",

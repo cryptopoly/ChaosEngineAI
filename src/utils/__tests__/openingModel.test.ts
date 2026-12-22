@@ -15,6 +15,8 @@ describe("a computer no model fits well", () => {
   it("names the one an engine keeps away, and the least demanding one that can be used", () => {
     expect(emptyPick(small, JOBS)).toMatchObject({ blocked: { id: "turbo" }, least: { id: "sdxl" } });
     expect(emptyPick(small.slice(0, 2), JOBS)).toMatchObject({ blocked: null, least: { id: "sdxl" } });
+    // One that takes more than the one that can be used is no help.
+    expect(emptyPick([small[1], row("big", 12, "tight", { engineMissing: SDCPP_MISSING })], JOBS)).toMatchObject({ blocked: null, least: { id: "sdxl" } });
     // An engine the app installs is no reason: such a model is recommended with its engine.
     expect(emptyPick([row("a", 9, "tight", { engineMissing: MFLUX_MISSING })], JOBS)).toMatchObject({ blocked: null, least: { id: "a" } });
   });

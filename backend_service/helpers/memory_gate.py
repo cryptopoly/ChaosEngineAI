@@ -162,12 +162,20 @@ def model_memory_gb(variant: dict[str, Any], *, apple_silicon: bool | None = Non
     On Apple Silicon the catalog's MPS runtime footprint (or the generic one)
     is the measured or estimated peak. Elsewhere the weights pass through
     system RAM on their way to the GPU, so the larger of the download size
-    and the runtime footprint is used. ``None`` when the row has neither.
+    and the runtime footprint is used. Without a graphics card the model runs
+    in system RAM: the figure is the one the Models page shows (``helpers.fit``).
+    ``None`` when the row has neither.
     """
     if apple_silicon is None:
         import platform
 
         apple_silicon = platform.system() == "Darwin" and platform.machine() in ("arm64", "aarch64")
+        if not apple_silicon:
+            from backend_service.helpers import fit, hardware_class
+
+            hardware = hardware_class.host_hardware_class()
+            if hardware.kind == "cpu":
+                return fit.media_need_gb(variant, hardware)
 
     def number(key: str) -> float | None:
         value = variant.get(key)

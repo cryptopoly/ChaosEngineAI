@@ -1526,7 +1526,9 @@
     "gated": "Accept its terms on Hugging Face before the download.",
     "extraLeftOut": "{max, plural, one {Only the first picture is used: this model takes one.} other {Only the first # pictures are used: this model takes no more.}}",
     "endLeftOut": "{model} cannot end a clip on a picture, so your end picture is left out.",
-    "removeEndPicture": "Remove the end picture"
+    "removeEndPicture": "Remove the end picture",
+    "slow": "It works without a graphics card, but slowly.",
+    "tooLarge": "Probably too large here"
   },
   "sizePresets": {
     "aspect": "Aspect ratio",
@@ -2509,7 +2511,8 @@
       "actionVideoModels": "Open Video Models",
       "actionImageModels": "Open Image Models",
       "actionVideoTools": "Install video tools",
-      "engineMissing": "The engine this shot's model runs on is not installed."
+      "engineMissing": "The engine this shot's model runs on is not installed.",
+      "modelTooLarge": "The downloaded model is probably too large for this computer, so Automatic leaves it out. Choose it under Models on Overview to use it anyway, or get a smaller one."
     },
     "quality": {
       "tag": "Draft {size}",
@@ -3207,13 +3210,14 @@
   },
   "waitingModel": {
     "imageStudio": "Open Image Studio",
-    "videoStudio": "Open Video Studio"
+    "videoStudio": "Open Video Studio",
+    "tooLarge": "{name} is downloaded, but it is probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here. Automatic leaves it out. You can still choose it for the film, under Models on Overview."
   },
   "emptyPick": {
     "pictures": "No picture model here fits this computer well.",
     "clips": "No clip model here fits this computer well.",
-    "engine": "{model} would fit. {reason}",
-    "least": "{model} needs the least memory, about {size}: it may run at a small size, or not at all."
+    "engine": "{model} takes less, about {size}. {reason}",
+    "least": "{model} asks for the least memory of those you can use here: about {size}, and a model can use about {usable} on this computer."
   },
   "runningElsewhere": {
     "title": "Generating now",

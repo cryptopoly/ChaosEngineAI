@@ -1526,7 +1526,9 @@
     "gated": "Acepta sus términos en Hugging Face antes de la descarga.",
     "extraLeftOut": "{max, plural, one {Solo se usa la primera imagen: este modelo admite una.} other {Solo se usan las primeras # imágenes: este modelo no admite más.}}",
     "endLeftOut": "{model} no puede terminar un clip en una imagen, así que tu imagen final se deja fuera.",
-    "removeEndPicture": "Quitar la imagen final"
+    "removeEndPicture": "Quitar la imagen final",
+    "slow": "Funciona sin tarjeta gráfica, pero despacio.",
+    "tooLarge": "Quizá demasiado grande aquí"
   },
   "sizePresets": {
     "aspect": "Relación de aspecto",
@@ -2509,7 +2511,8 @@
       "actionVideoModels": "Abrir Modelos de video",
       "actionImageModels": "Abrir Modelos de imagen",
       "actionVideoTools": "Instalar herramientas de video",
-      "engineMissing": "El motor del modelo de este plano no está instalado."
+      "engineMissing": "El motor del modelo de este plano no está instalado.",
+      "modelTooLarge": "El modelo descargado probablemente es demasiado grande para este equipo, así que «Automático» lo deja fuera. Elígelo en Modelos, en Resumen, para usarlo de todos modos, o consigue uno más pequeño."
     },
     "quality": {
       "tag": "Borrador {size}",
@@ -3207,13 +3210,14 @@
   },
   "waitingModel": {
     "imageStudio": "Abrir Estudio de imagen",
-    "videoStudio": "Abrir Estudio de video"
+    "videoStudio": "Abrir Estudio de video",
+    "tooLarge": "{name} está descargado, pero probablemente es demasiado grande para este equipo: necesita unos {need} GB, y aquí un modelo puede usar unos {usable} GB. «Automático» lo deja fuera. Aun así puedes elegirlo para la película, en Modelos, en Resumen."
   },
   "emptyPick": {
     "pictures": "Ningún modelo de imagen se ajusta bien a este equipo.",
     "clips": "Ningún modelo de clips se ajusta bien a este equipo.",
-    "engine": "{model} se ajustaría. {reason}",
-    "least": "{model} es el que menos memoria necesita, unos {size}: puede que funcione a un tamaño pequeño, o que no funcione."
+    "engine": "{model} pide menos, unos {size}. {reason}",
+    "least": "De los que puedes usar aquí, {model} es el que menos memoria pide: unos {size}, y en este equipo un modelo puede usar unos {usable}."
   },
   "runningElsewhere": {
     "title": "Generando ahora",

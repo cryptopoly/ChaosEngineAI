@@ -1526,7 +1526,9 @@
     "gated": "下載前，請先在 Hugging Face 接受其條款。",
     "extraLeftOut": "{max, plural, other {只使用前 # 張圖片：此模型最多接收這麼多。}}",
     "endLeftOut": "{model} 無法讓片段以圖片結束，因此您的結束圖片會被忽略。",
-    "removeEndPicture": "移除結束圖片"
+    "removeEndPicture": "移除結束圖片",
+    "slow": "沒有顯示卡也能執行，但速度較慢。",
+    "tooLarge": "對這台電腦可能過大"
   },
   "sizePresets": {
     "aspect": "長寬比",
@@ -2509,7 +2511,8 @@
       "actionVideoModels": "開啟影片模型",
       "actionImageModels": "開啟影像模型",
       "actionVideoTools": "安裝影片工具",
-      "engineMissing": "此鏡頭所用模型的引擎尚未安裝。"
+      "engineMissing": "此鏡頭所用模型的引擎尚未安裝。",
+      "modelTooLarge": "已下載的模型對這台電腦來說可能過大，因此「自動」不會使用它。若仍要使用，請在「總覽」的「模型」下選擇它，或取得較小的模型。"
     },
     "quality": {
       "tag": "草稿 {size}",
@@ -3207,13 +3210,14 @@
   },
   "waitingModel": {
     "imageStudio": "開啟影像工作室",
-    "videoStudio": "開啟影片工作室"
+    "videoStudio": "開啟影片工作室",
+    "tooLarge": "{name} 已下載，但對這台電腦來說可能過大：它約需 {need} GB，而此處模型可用記憶體約為 {usable} GB。「自動」不會使用它。您仍可在「總覽」的「模型」下為影片選擇它。"
   },
   "emptyPick": {
     "pictures": "這裡沒有適合這台電腦的圖片模型。",
     "clips": "這裡沒有適合這台電腦的影片模型。",
-    "engine": "{model} 本可適合。{reason}",
-    "least": "{model} 需要的記憶體最少，約 {size}：小尺寸下也許能執行，也可能無法執行。"
+    "engine": "{model} 需要的更少，約 {size}。{reason}",
+    "least": "在此處可用的模型中，{model} 需要的記憶體最少：約 {size}，而這台電腦上模型可用記憶體約為 {usable}。"
   },
   "runningElsewhere": {
     "title": "正在生成",

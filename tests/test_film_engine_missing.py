@@ -99,7 +99,113 @@ class FilmWithoutItsEngineTests(StoryboardRouteCase):
                         str(refused.exception))
 
 
+TOO_LARGE = {"fit": {"status": "wont-fit", "needGb": 60.2, "usableGb": 48.0}}
+BIG_IMAGE = {**IMAGE, **TOO_LARGE, "id": "Tongyi-MAI/Z-Image-Turbo", "name": "Z-Image Turbo", "repo": "Tongyi-MAI/Z-Image-Turbo",
+             "engine": "diffusers"}
+BIG_VIDEO = {**VIDEO, **TOO_LARGE, "id": "Lightricks/LTX-Video", "name": "LTX-Video", "repo": "Lightricks/LTX-Video",
+             "runtime": "diffusers"}
+FIGURES = {"needGb": 60.2, "usableGb": 48.0}
+
+
+class FilmWithATooLargeModelTests(StoryboardRouteCase):
+    """A model on the disk is never called "not installed". Automatic leaves one that is too large on paper alone and says
+    so; one the person chose for the film is used, with the figures."""
+
+    def setUp(self):
+        super().setUp()
+        self.rows = {"image": [BIG_IMAGE], "video": [BIG_VIDEO]}
+        patch = mock.patch.object(bridge_models, "_families",
+                                  side_effect=lambda _s, kind: [{"name": "F", "variants": self.rows.get(kind, [])}])
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
+
+    def choose(self, pid, data, **models):
+        return self.op(pid, data["project"]["revision"], "edit_project", {"defaults": models})
+
+    def assertSaysTooLarge(self, text, name):
+        for part in (f"{name} is downloaded", "probably too large for this computer", "60.2 GB", "48 GB", "choose it"):
+            self.assertIn(part, text)
+        self.assertNotIn("installed", text)
+
+    def test_automatic_leaves_it_out_and_says_that_it_can_be_chosen(self):
+        from backend_service.mcp_bridge import tools
+
+        pid, data = self.create()
+        lines = {line["id"]: line for line in self.get(f"/projects/{pid}/lead/ready")["lines"]}
+        for line_id, row in (("pictures", BIG_IMAGE), ("clips", BIG_VIDEO)):
+            self.assertEqual((lines[line_id]["level"], lines[line_id]["code"], lines[line_id]["model"]), ("stop", "too-large", row["name"]))
+            self.assertEqual(lines[line_id]["waiting"], {"id": row["id"], "name": row["name"], "tooLarge": FIGURES})
+        estimate = self.post(f"/projects/{pid}/estimate", {"what": "both"})
+        self.assertEqual({kind: w["tooLarge"] for kind, w in estimate["waiting"].items()}, {"image": FIGURES, "video": FIGURES})
+        for text, row in zip(estimate["missing"], (BIG_IMAGE, BIG_VIDEO), strict=True):
+            self.assertSaysTooLarge(text, row["name"])
+        style = self.op(pid, data["project"]["revision"], "add_reference", {"kind": "style", "description": "puppets"})
+        price = self.get(f"/projects/{pid}/candidates/estimate", refId=style["project"]["references"]["styles"][0]["id"], count=4)
+        self.assertSaysTooLarge(price["missing"][0], "Z-Image Turbo")
+        self.assertEqual(price["waiting"]["tooLarge"], FIGURES)
+        ctx = SimpleNamespace(app=self.request.app)
+        with self.assertRaises(tools.ToolError) as refused:
+            tools._pick_variant(ctx, "image", None)
+        self.assertSaysTooLarge(str(refused.exception), "Z-Image Turbo")
+        listed = tools.list_models(ctx, {"kind": "image"})
+        self.assertEqual((listed["ids"], [row["id"] for row in listed["tooLarge"]]), ([], [BIG_IMAGE["id"]]))
+        self.assertSaysTooLarge(listed["hint"], "Z-Image Turbo")
+        # The lead takes a film's models from the same answer: nothing until the person chooses one.
+        from backend_service.lead.guard import project_models
+        self.assertEqual(project_models(self.request, pid)("image"), [])
+
+    def test_chosen_for_the_film_it_is_used_everywhere(self):
+        from backend_service.lead.guard import project_models
+        from backend_service.lead.ready import pin_models
+        from backend_service.routes import storyboard
+        from backend_service.tools import studio_gate, studio_tiers
+
+        pid, data = self.create()
+        # Only the picture model is named: the final pass has no other model to take, so it uses the same one.
+        self.choose(pid, data, imageModel=BIG_IMAGE["id"], videoModel=BIG_VIDEO["id"])
+        ready = self.get(f"/projects/{pid}/lead/ready")
+        lines = {line["id"]: line for line in ready["lines"]}
+        self.assertEqual((lines["pictures"]["level"], lines["pictures"]["modelId"], lines["pictures"]["tooLarge"]),
+                         ("warn", BIG_IMAGE["id"], FIGURES))
+        self.assertEqual(lines["pictures"]["finalModelId"], BIG_IMAGE["id"])
+        self.assertEqual((lines["clips"]["modelId"], lines["clips"]["tooLarge"]), (BIG_VIDEO["id"], FIGURES))
+        self.assertNotEqual(lines["clips"]["level"], "ok")
+        estimate = self.post(f"/projects/{pid}/estimate", {"what": "both"})
+        self.assertEqual((estimate["missing"], estimate["waiting"]), ([], {}))
+        self.assertEqual(estimate["tooLarge"], {"image": FIGURES, "video": FIGURES})
+        self.assertEqual((estimate["imageModel"], estimate["videoModel"]), ("Z-Image Turbo", "LTX-Video"))
+        self.assertEqual(project_models(self.request, pid)("image"), [BIG_IMAGE["id"]])
+        project = storyboard.get_store().load(pid)
+        self.assertEqual(pin_models(self.request, project), {"finalImageModel": BIG_IMAGE["id"]})
+        self.assertEqual(studio_tiers.variant_for("generate_image", BIG_IMAGE["id"], object())["id"], BIG_IMAGE["id"])
+        self.assertEqual(studio_gate._model_row(object(), "image", BIG_IMAGE["id"])["id"], BIG_IMAGE["id"])
+        listed = self.get("/still-models")
+        self.assertEqual(([(r["id"], r["fit"]) for r in listed["models"]], listed["fast"]), ([(BIG_IMAGE["id"], "wont-fit")], None))
+
+    def test_a_model_that_fits_is_what_automatic_takes(self):
+        self.rows["image"] = [BIG_IMAGE, {**BIG_IMAGE, "id": "stabilityai/stable-diffusion-xl-base-1.0", "name": "SDXL",
+                                          "repo": "stabilityai/stable-diffusion-xl-base-1.0", "fit": {"status": "tight"}}]
+        pid, _data = self.create()
+        lines = {line["id"]: line for line in self.get(f"/projects/{pid}/lead/ready")["lines"]}
+        self.assertEqual((lines["pictures"]["modelId"], lines["pictures"].get("tooLarge")), ("stabilityai/stable-diffusion-xl-base-1.0", None))
+
+    def test_a_chosen_model_that_is_not_on_the_disk_is_still_not_installed(self):
+        pid, data = self.create()
+        self.choose(pid, data, imageModel="black-forest-labs/FLUX.1-dev")
+        lines = {line["id"]: line for line in self.get(f"/projects/{pid}/lead/ready")["lines"]}
+        self.assertEqual(lines["pictures"]["code"], "not-installed")
+
+
 class FailedShotTests(StoryboardRouteCase):
+    def test_a_shot_that_failed_because_only_a_too_large_model_is_there_says_so(self):
+        rows = [{"name": "F", "variants": [BIG_IMAGE]}]
+        with mock.patch.object(bridge_models, "_families", return_value=rows):
+            text = bridge_models.nothing_automatic(None, "image")
+        got = failure.result_failure(BatchResult(shotId="s1", kind="still", state="failed", error=text))
+        self.assertEqual((got["code"], got["action"]), ("model-too-large", "open-models"))
+        self.assertNotIn("not installed", got["message"])
+
     def test_a_shot_that_failed_for_its_engine_says_so(self):
         """Its text has "is not installed" in it, which read as "The model this shot needs is not installed."."""
         with mock.patch.object(engine_presence, "installed", return_value=False):

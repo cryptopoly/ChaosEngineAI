@@ -101,6 +101,8 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
         return true;
       } catch (err) {
         setError(message(err));
+        // Refused for its model: the price says which one and why, in the app's language.
+        if (refId) priceCandidates(projectId, refId, n).then(setPrice, () => undefined);
         return false;
       }
     },

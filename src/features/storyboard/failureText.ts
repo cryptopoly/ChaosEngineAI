@@ -9,7 +9,7 @@ import type { StoryboardFailure, StoryboardFailureAction, StoryboardFailureCode,
 import { sizeText, type TFn } from "./qualityText";
 
 export const FAILURE_CODES: readonly StoryboardFailureCode[] = [
-  "out-of-memory", "model-missing", "engine-missing", "lipsync-model", "download-blocked", "video-tools-missing", "size-over-cap",
+  "out-of-memory", "model-missing", "engine-missing", "model-too-large", "lipsync-model", "download-blocked", "video-tools-missing", "size-over-cap",
   "references-unsupported", "no-prompt", "disk-full", "cancelled", "unknown",
 ];
 export const FAILURE_ACTIONS: readonly StoryboardFailureAction[] = [
@@ -29,6 +29,8 @@ export function failureSentence(t: TFn, failure: FailureLike | null | undefined)
       return failure.engine
         ? t("engineMissing.notInstalled", { engine: failure.engine, defaultValue: "This model runs on the {engine} engine, which is not installed yet." })
         : t("board.failure.engineMissing", { defaultValue: "The engine this shot's model runs on is not installed." });
+    case "model-too-large":
+      return t("board.failure.modelTooLarge", { defaultValue: "The downloaded model is probably too large for this computer, so Automatic leaves it out. Choose it under Models on Overview to use it anyway, or get a smaller one." });
     case "lipsync-model":
       return t("board.failure.lipsyncModel", { defaultValue: "The video model in this project cannot lip-sync this shot's vocal." });
     case "download-blocked":

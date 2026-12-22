@@ -131,6 +131,49 @@ class RepairTests(_UnpackedRuntime):
         self.assertEqual(_tree(self.venv), before)
         self.assertFalse(mflux_engine.is_installed())
 
+    def _repair_with(self, script: str) -> None:
+        """A repair whose Python is this shell script: called with ``-m venv --upgrade``, then as ``bin/python -c``."""
+        python = self.tmp / "scripted-python"
+        python.write_text(f"#!/bin/sh\nVENV='{self.venv}'\n{script}\n", encoding="utf-8")
+        python.chmod(0o755)
+        with mock.patch.object(addon_python, "lasting_python", return_value=str(python)), \
+                self.assertLogs(addon_python.logger, "WARNING"):
+            addon_python.repair_addon_venvs()
+
+    def test_a_repair_that_fails_after_its_upgrade_puts_the_venv_back_too(self) -> None:
+        self._prune()
+        before = _tree(self.venv)
+        self._repair_with(
+            '[ "$1" = -m ] || exit 3\n'
+            "echo 'command = python3 -m venv --without-pip --upgrade /venv' > \"$VENV/pyvenv.cfg\""
+        )
+        self.assertEqual(_tree(self.venv), before)
+
+    def test_a_repair_that_fails_leaves_an_install_that_replaced_the_venv_alone(self) -> None:
+        # The install uses the same lasting Python, so its links have the repair's target. In the second round the
+        # upgrade writes its lines over the install's.
+        self._prune()
+        installed = self.tmp / "installed"
+        shutil.copytree(self.venv, installed, symlinks=True)
+        for link in (installed / "bin").glob("python*"):
+            if os.path.isabs(os.readlink(link)):
+                link.unlink()
+                link.symlink_to(self.tmp / "scripted-python")
+        for options in ("", "--without-pip --upgrade "):
+            with self.subTest(options):
+                (installed / "pyvenv.cfg").write_text(f"command = python3 -m venv {options}/venv\n", encoding="utf-8")
+                shutil.rmtree(self.venv)
+                self._build(self.old)
+                self._repair_with(f"rm -rf \"$VENV\"; cp -R '{installed}' \"$VENV\"; exit 3")
+                self.assertEqual(_tree(self.venv), _tree(installed))
+
+    def test_a_repair_that_fails_leaves_an_install_that_kept_the_links_alone(self) -> None:
+        # ``python -m venv`` over a venv keeps the links it finds, so this install runs on the one the repair set.
+        self._prune()
+        self._repair_with("echo 'command = python3 -m venv /venv' > \"$VENV/pyvenv.cfg\"; exit 3")
+        self.assertEqual((self.venv / "pyvenv.cfg").read_text(encoding="utf-8"), "command = python3 -m venv /venv\n")
+        self.assertTrue((self.venv / "bin" / "python").exists())
+
     def test_a_source_checkout_changes_no_venv(self) -> None:
         self._prune()
         before = _tree(self.venv)

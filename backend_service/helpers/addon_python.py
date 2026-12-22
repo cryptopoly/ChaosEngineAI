@@ -88,9 +88,11 @@ def _repair(venv: Path, python: str) -> None:
         for link in (venv / "bin").glob("python*")
         if link.is_symlink() and os.path.isabs(os.readlink(link))
     }
+    new_links: dict[Path, tuple[int, int]] = {}
     try:
         for link in old_links:
             _point(link, python)
+            new_links[link] = _identity(link)
         # venv's own upgrade rewrites pyvenv.cfg, but leaves a link it finds, even a dead one: hence the lines above.
         for command in (
             [python, "-m", "venv", "--upgrade", "--without-pip", str(venv)],
@@ -101,9 +103,24 @@ def _repair(venv: Path, python: str) -> None:
     except (OSError, subprocess.SubprocessError):
         logger.warning("%s could not be repaired", venv.name, exc_info=True)
         with suppress(OSError):
-            for link, target in old_links.items():
-                _point(link, target)
-            config.write_bytes(old_config)
+            # The links of an install that started meanwhile must not go dead again.
+            if _is_untouched(config, old_config, new_links):
+                for link in new_links:
+                    _point(link, old_links[link])
+                config.write_bytes(old_config)
+
+
+def _is_untouched(config: Path, old_config: bytes, new_links: dict[Path, tuple[int, int]]) -> bool:
+    """Whether no install has started on the venv since the repair did. An install writes pyvenv.cfg anew, also when
+    it keeps the links it finds; the repair's own upgrade names itself in that file."""
+    text = config.read_bytes()
+    return (text == old_config or b" --upgrade " in text) and all(_identity(link) == new for link, new in new_links.items())
+
+
+def _identity(link: Path) -> tuple[int, int]:
+    """Tells a link from another one with the same target."""
+    info = link.lstat()
+    return info.st_ino, info.st_mtime_ns
 
 
 def _point(link: Path, target: str) -> None:

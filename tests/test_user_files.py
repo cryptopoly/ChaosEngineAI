@@ -173,6 +173,30 @@ class ManyChatsTests(_Folder):
         self.assertEqual(notice(1999), [("many-chats-1", 1999)])
         self.assertEqual(notice(2000), [("many-chats-2", 2000)])
 
+    def test_a_save_turns_only_the_changed_chat_into_text_and_misses_no_change(self):
+        path = self.dir / "chat-sessions.json"
+        chats = [{"id": f"c{i}", "title": "T", "messages": [{"role": "user", "text": f"m{i}", "metrics": {"tokS": 1.5}}]}
+                 for i in range(5)]
+        persistence._save_chat_sessions(chats, path)
+        changes = [
+            lambda: chats[1]["messages"].append({"role": "assistant", "text": "answer"}),
+            lambda: chats[2]["messages"][0].update(text="edited"),
+            lambda: chats[2]["messages"][0]["metrics"].update(tokS=2.5),
+            lambda: chats[3]["messages"][0].setdefault("variants", []).append({"text": "other"}),
+            lambda: chats[3]["messages"][0]["variants"][0].pop("text"),
+            lambda: chats[1]["messages"].pop(),
+            lambda: chats.insert(0, chats.pop(4)),
+            lambda: chats.pop(1),
+        ]
+        for index, change in enumerate(changes):
+            change()
+            with mock.patch.object(persistence.json, "dumps", wraps=json.dumps) as dumps:
+                persistence._save_chat_sessions(chats, path)
+            self.assertEqual(dumps.call_count, 1 if index < 6 else 0, index)
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), chats)
+        persistence._save_chat_sessions([], path)
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8")), [])
+
 
 if __name__ == "__main__":
     unittest.main()

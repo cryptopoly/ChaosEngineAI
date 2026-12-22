@@ -73,6 +73,8 @@ export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = fa
     const waitsForShots = noLength || rows.some((row) => row.figure.why === "no-shots");
     const noModel = rows.some((row) => row.figure.why === "no-model");
     const waiting = [...new Map(rows.flatMap(({ figure }) => (figure.waiting ? [[figure.waiting.id, figure.waiting]] : []))).values()];
+    const onlyMusic = rows.every((row) => row.figure.why !== "no-model" || row.id === "music");
+    const waitTimes = t("flow.overview.time.waitTimes", { defaultValue: "Not known yet. The times show here once the models are timed or estimated." });
     return (
       <section className="flow-card" aria-labelledby="flow-overview-time">
         <div className="flow-card__head">
@@ -84,8 +86,8 @@ export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = fa
               ? t("flow.overview.time.waitLength", { defaultValue: "The times show here once the film has a length and its shots are written." })
               : t("flow.overview.time.waitShots", { defaultValue: "The times show here once the shots are written." })
             : noModel
-              ? waiting.length ? waiting.map(waitingText).join(" ") : t("flow.overview.time.waitModel", { defaultValue: "Not known yet: no picture or clip model is installed. The times show here once one is." })
-              : t("flow.overview.time.waitTimes", { defaultValue: "Not known yet. The times show here once the models are timed or estimated." })}
+              ? waiting.length ? waiting.map(waitingText).join(" ") : onlyMusic ? waitTimes : t("flow.overview.time.waitModel", { defaultValue: "Not known yet: no picture or clip model is installed. The times show here once one is." })
+              : waitTimes}
         </p>
       </section>
     );

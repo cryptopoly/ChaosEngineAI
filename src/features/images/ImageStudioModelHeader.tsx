@@ -145,7 +145,8 @@ export function ImageStudioModelHeader({
         onSwitch={onSelectedImageModelIdChange}
         quiet
       />
-      <EmptyPickNote kind="image" rows={rows} jobs={["pictures", "pictures-look"]} onOpenModels={onGetModel} />
+      {/* With nothing installed the callout below has the button. */}
+      <EmptyPickNote kind="image" rows={rows} jobs={["pictures", "pictures-look"]} onOpenModels={hasInstalledImageModels ? onGetModel : undefined} />
       <MfluxEngineBanner
         modelNeedsMflux={Boolean(selectedImageVariant?.runtime?.toLowerCase().includes("mflux"))}
         install={mfluxInstall}

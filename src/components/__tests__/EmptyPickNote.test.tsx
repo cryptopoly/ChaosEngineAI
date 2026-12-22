@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ModelFit } from "../../types/models";
 import { EmptyPickNote } from "../studio/EmptyPickNote";
+import { engineMissingText } from "../studio/engineText";
 import { SDCPP_MISSING } from "../models/__tests__/fixtures";
 
 const fit = (status: ModelFit["status"], needGb: number) => ({ status, needGb, usableGb: 7, headroomPct: null, reason: "", basis: "measured" }) as ModelFit;
@@ -15,9 +16,9 @@ describe("why a Studio recommends no model", () => {
   });
 
   it("names the engine that keeps a fitting model away", () => {
-    const turbo = { id: "turbo", name: "Turbo", fit: fit("fits", 5.5), engineMissing: { ...SDCPP_MISSING, noBuild: true } };
+    const turbo = { id: "turbo", name: "Turbo", fit: fit("fits", 5.5), engineMissing: SDCPP_MISSING };
     const html = renderToStaticMarkup(<EmptyPickNote kind="video" rows={[sdxl, turbo]} jobs={["clip-from-words"]} />);
-    expect(html).toContain("No clip model here fits this computer well. Turbo would fit. This model runs on stable-diffusion.cpp, which has no build for this computer.");
+    expect(html).toContain(`No clip model here fits this computer well. Turbo would fit. ${engineMissingText(SDCPP_MISSING)}`);
     expect(html).not.toContain("<button");
   });
 

@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Page, Route } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { mockMusic } from "./audioUpscaleMocks";
-import { API_BASE, TOKEN, goTo, goToProjects, openNewProjectDialog, openProject, seedProject, SHOTS_DIR, showExperimentalTabs } from "./helpers";
+import { API_BASE, TOKEN, goTo, goToProjects, openNewProjectDialog, openProject, openProjectTab, seedProject, SHOTS_DIR, showExperimentalTabs } from "./helpers";
 import { mockVideoStudio } from "./videoMocks";
 import { mockVoiceApi } from "./voiceMocks";
 
@@ -75,7 +75,7 @@ async function mockImages(page: Page, world: { kleinInstalled: boolean } = { kle
 
 const START = "The best open model for clips on the public boards that this app runs, and it starts from your picture.";
 
-async function mockVideos(page: Page): Promise<void> {
+async function mockVideos(page: Page, change?: (rows: Row[]) => void): Promise<void> {
   await mockVideoStudio(page, { host: "pc", installed: [], clips: 0 });
   // Registered after the shared mock, so this catalogue is the one served.
   await page.route("**/api/video/catalog", async (route: Route) => {
@@ -85,6 +85,7 @@ async function mockVideos(page: Page): Promise<void> {
     const wan = clone(template, "advice/wan", "Wan 2.1 T2V 1.3B", true, { acceptsImageInput: false, acceptsEndImage: false, pictureInput: takes("none", 0) });
     const ltx = clone(template, "advice/ltx", "LTX-2.5 · distilled 4-bit", true, { acceptsImageInput: true, acceptsEndImage: true, pictureInput: takes("start", 2, true) });
     ltx.advice = [pick("clip-from-picture", "best", ltx, START), pick("clip-from-words", "best", ltx, START)];
+    change?.([wan, ltx]);
     body.families = [{ ...body.families[0], id: "advice", name: "Video models", variants: [wan, ltx], defaultVariantId: "advice/wan" }];
     await route.fulfill({ response, json: body });
   });
@@ -120,6 +121,26 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await expect(offer.getByRole("button", { name: "Download model" })).toBeVisible({ timeout: 20_000 });
       await expect(page.locator(".image-studio__model .model-advice")).toContainText("Recommended");
       await shot(page, "image-studio-nothing-installed");
+    });
+
+    test("a computer no model fits well: both Studios say so, what comes closest, and the way to the models (M7)", async ({ page }) => {
+      const tooBig = (needGb: number) => ({ availableLocally: false, hasLocalData: false, advice: [], fit: { ...FITS, status: "wont-fit", needGb, usableGb: 8, headroomPct: 0 } });
+      await mockImages(page, { kleinInstalled: false }, (rows) => rows.forEach((row, i) => Object.assign(row, tooBig(18 - 4 * i))));
+      await mockVideos(page, (rows) => rows.forEach((row, i) => Object.assign(row, tooBig(10 + 9 * i))));
+      await showExperimentalTabs(page);
+      await goTo(page, "Images", "Studio");
+      const note = page.getByTestId("empty-pick");
+      await expect(note).toContainText("No picture model here fits this computer well. Qwen-Image-2.1 needs the least memory, about 10 GB", { timeout: 20_000 });
+      await expect(page.locator(".image-callout").filter({ hasText: "Qwen-Image-2.1 is not installed locally" })).toBeVisible();
+      await note.scrollIntoViewIfNeeded();
+      await shot(page, "image-studio-nothing-fits");
+      // One button, the callout's: nothing is installed.
+      await page.getByRole("button", { name: "Open Image Models" }).click();
+      await expect(page.getByRole("heading", { name: "Image Models" }).first()).toBeVisible();
+      await goTo(page, "Video", "Studio");
+      await expect(note).toContainText("No clip model here fits this computer well. Wan 2.1 T2V 1.3B needs the least memory, about 10 GB", { timeout: 20_000 });
+      await note.scrollIntoViewIfNeeded();
+      await shot(page, "video-studio-nothing-fits");
     });
 
     test("Image Studio: the picture line, the recommended mark, and the notice for a words-only model", async ({ page }) => {
@@ -376,4 +397,96 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 1100, height: 760
       await expect.poll(() => edits.some((d) => d.imageModel === "advice/klein")).toBe(true);
     });
   });
+}
+
+// M1: the film's models are on the disk and their engines are not. Every screen of the film says that, in the engine
+// check's words, and never that no model is installed; the button leads to what helps. The backend here has none of
+// these models, so its answers are given what a computer that has them adds.
+const MFLUX_GAP = { engine: "mflux", name: "mflux", installable: true, noBuild: false, downloadGb: 1.3, message: "" };
+const MLX_GAP = { engine: "ltx2-mlx", name: "LTX-2.3 MLX", installable: true, noBuild: false, downloadGb: 1, message: "" };
+const KLEIN_WAITS = { id: "advice/klein", name: "FLUX 3 Image Klein", engineMissing: MFLUX_GAP };
+const LTX_WAITS = { id: "advice/ltx", name: "LTX-2.5 · distilled 4-bit", engineMissing: MLX_GAP };
+const KLEIN_SENTENCE = "FLUX 3 Image Klein: This model runs on the mflux engine, which is not installed yet.";
+const LTX_SENTENCE = "LTX-2.5 · distilled 4-bit: This model runs on the LTX-2.3 MLX engine, which is not installed yet.";
+
+for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 }]) {
+  for (const theme of ["dark", "light"] as const) {
+    test.describe(`a film whose models wait for their engines, ${theme}, ${viewport.width} x ${viewport.height}`, () => {
+      test.use({ viewport });
+      test.setTimeout(120_000);
+
+      test("Overview, Style and Do the rest give the reason and the way to the engine (M1)", async ({ page, request }) => {
+        const project = await seedProject(request, { name: `Waiting Film ${theme} ${viewport.width}`, shots: 2, prompt: "a lighthouse at dawn" });
+        const op = async (name: string, args: Record<string, unknown>) => {
+          const loaded = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json();
+          const saved = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, { headers, data: { revision: loaded.project.revision, op: name, args } });
+          expect(saved.ok(), await saved.text()).toBeTruthy();
+        };
+        await op("add_reference", { kind: "style", name: "", description: "foggy blue dawn, soft light" });
+        await op("edit_project", { defaults: { imageModel: "advice/klein", finalImageModel: "advice/klein", videoModel: "advice/ltx" } });
+        await mockImages(page, { kleinInstalled: true }, (rows) => Object.assign(rows[1], { engine: "mflux", engineMissing: MFLUX_GAP }));
+        await mockVideos(page);
+        await page.route("**/api/video/catalog", async (route: Route) => {
+          const response = await route.fetch();
+          const body = await response.json();
+          const template = body.families.flatMap((family: { variants: Row[] }) => family.variants).find((row: Row) => row.id === "Wan-AI/Wan2.1-T2V-1.3B-Diffusers");
+          const row = clone(template, "advice/ltx", "LTX-2.5 · distilled 4-bit", true, { acceptsImageInput: true, pictureInput: takes("start", 2, true), engineMissing: MLX_GAP });
+          row.advice = [pick("clip-from-picture", "best", row, START)];
+          body.families = [{ ...body.families[0], id: "advice", name: "Video models", variants: [row], defaultVariantId: "advice/ltx" }];
+          await route.fulfill({ response, json: body });
+        });
+        const film = `**/api/storyboard/projects/${project.id}`;
+        await page.route(`${film}/lead/ready`, (route: Route) => route.fulfill({ json: { ...READY, canStart: false, lines: [
+          { id: "pictures", level: "stop", code: "engine-missing", model: KLEIN_WAITS.name, modelId: KLEIN_WAITS.id, waiting: KLEIN_WAITS },
+          { id: "clips", level: "stop", code: "engine-missing", model: LTX_WAITS.name, modelId: LTX_WAITS.id, waiting: LTX_WAITS },
+          READY.lines[2],
+        ] } }));
+        await page.route(`${film}/estimate`, async (route: Route) => {
+          const response = await route.fetch();
+          const body = await response.json();
+          await route.fulfill({ response, json: { ...body, seconds: null, stillSeconds: null, clipSeconds: null, waiting: { image: KLEIN_WAITS, video: LTX_WAITS } } });
+        });
+        await page.route(`${film}/candidates/estimate**`, (route: Route) =>
+          route.fulfill({ json: { estimate: null, missing: [`${KLEIN_WAITS.name} is downloaded.`], waiting: KLEIN_WAITS } }));
+
+        const screen = async (name: string) => {
+          // The page as the Light setting draws it, without changing the setting the other specs share.
+          await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
+          await shot(page, `film-engine-${name}-${theme}`);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), name).toBeLessThanOrEqual(0);
+          await expect(page.locator("body")).not.toContainText(/no (picture|clip|image|video|picture or clip) model (is installed|can run)/i);
+        };
+
+        await openProject(page, project.name, "Overview");
+        const models = page.getByRole("region", { name: "Models" });
+        await expect(page.getByTestId("waiting-pictures")).toContainText(KLEIN_SENTENCE, { timeout: 20_000 });
+        await expect(page.getByTestId("waiting-clips")).toContainText(LTX_SENTENCE);
+        await expect(models.locator("option", { hasText: "FLUX 3 Image Klein" }).first()).toHaveText("FLUX 3 Image Klein (recommended) · Needs mflux");
+        await expect(models.locator("option", { hasText: "LTX-2.5" }).first()).toHaveText("LTX-2.5 · distilled 4-bit (recommended) · Needs LTX-2.3 MLX");
+        await page.getByTestId("waiting-pictures").scrollIntoViewIfNeeded();
+        await screen("models");
+        const times = page.getByRole("region", { name: "What it takes" });
+        await times.scrollIntoViewIfNeeded();
+        await expect(times).toContainText(`${KLEIN_SENTENCE} ${LTX_SENTENCE}`);
+        await screen("times");
+
+        await openProjectTab(page, "Style");
+        await expect(page.locator("[data-flow-step=style]")).toContainText(KLEIN_SENTENCE);
+        await page.getByText(KLEIN_SENTENCE).first().scrollIntoViewIfNeeded();
+        await screen("style");
+
+        await page.locator(".project-shell__actions").getByRole("button", { name: /Do the rest for me/ }).click();
+        const dialog = page.getByTestId("rest-dialog");
+        await expect(dialog).toContainText(KLEIN_SENTENCE);
+        await expect(dialog).toContainText(LTX_SENTENCE);
+        await expect(dialog.getByRole("button", { name: /^Get a (picture|clip) model$/ })).toHaveCount(0);
+        await expect(dialog.getByRole("button", { name: "Start", exact: true })).toBeDisabled();
+        await dialog.getByText(KLEIN_SENTENCE).scrollIntoViewIfNeeded();
+        await screen("do-the-rest");
+        // The button opens the Studio on that model, where its engine is installed.
+        await dialog.getByRole("button", { name: "Open Image Studio" }).click();
+        await expect(page.locator(".image-studio__model select").first()).toHaveValue("advice/klein", { timeout: 20_000 });
+      });
+    });
+  }
 }

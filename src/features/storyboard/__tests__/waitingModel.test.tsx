@@ -8,6 +8,7 @@ import type { StoryboardEstimate } from "../../../api/storyboard";
 import type { LeadReady } from "../../../api/storyboardLead";
 import { MFLUX_MISSING, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
 import { adviceOptionLabel } from "../../../components/studio/adviceText";
+import { engineMissingText } from "../../../components/studio/engineText";
 import type { StoryboardProject, WaitingModel } from "../../../types";
 import { failureSentence } from "../failureText";
 import { TimeLine } from "../flow/style/FlowParts";
@@ -24,7 +25,7 @@ const t = (_key: string, options: Record<string, unknown> = {}) =>
 const klein: WaitingModel = { id: "org/klein-mflux", name: "Klein", engineMissing: MFLUX_MISSING };
 const ltx: WaitingModel = { id: "org/ltx-gguf", name: "LTX-2.5", engineMissing: SDCPP_MISSING };
 const KLEIN_WAITS = "Klein: This model runs on the mflux engine, which is not installed yet.";
-const LTX_WAITS = "LTX-2.5: This model runs on stable-diffusion.cpp, which this copy of ChaosEngineAI does not include, so it cannot be used here.";
+const LTX_WAITS = `LTX-2.5: ${engineMissingText(SDCPP_MISSING)}`;
 const NONE_INSTALLED = /(No|no) (picture|clip|picture or clip|image) model is installed/;
 
 const ready = {
@@ -67,6 +68,15 @@ describe("a film's model that waits for its engine", () => {
     const picturesKnown = table(estimate({ stillSeconds: 40 }));
     expect(picturesKnown).toMatch(/data-row="draftClips">((?!<\/tr>).)*stable-diffusion.cpp engine not installed/);
     for (const html of [nothingKnown, picturesKnown]) expect(html).not.toMatch(/no model installed|model is installed/);
+  });
+
+  it("Overview says nothing about picture and clip models before it knows, whatever the music", () => {
+    const html = renderToStaticMarkup(
+      <TimeTable draftSize={null} fullSize={{ width: 1280, height: 720 }} musicModel={null}
+        rows={timeRows({ shots: 2, seconds: 10, musicSeconds: 10, music: "no-model", pictures: null, draftClips: null, fullClips: null })} />,
+    );
+    expect(html).toContain("Not known yet. The times show here once the models are timed or estimated.");
+    expect(html).not.toMatch(NONE_INSTALLED);
   });
 
   it("Style and Cast say it where the time would be", () => {

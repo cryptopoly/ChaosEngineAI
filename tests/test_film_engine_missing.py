@@ -73,6 +73,22 @@ class FilmWithoutItsEngineTests(StoryboardRouteCase):
         self.absent = set()
         self.assertEqual(self.post(f"/projects/{pid}/estimate", {"what": "both"})["waiting"], {})
 
+    def test_each_engine_missing_on_its_own_stops_only_its_models(self):
+        """Every engine in turn, over the real catalogue with every model on the disk."""
+        from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES
+        from backend_service.catalog.video_models import VIDEO_MODEL_FAMILIES
+
+        catalogue = {kind: [{**row, **_ON_DISK} for family in families for row in family["variants"]]
+                     for kind, families in (("image", IMAGE_MODEL_FAMILIES), ("video", VIDEO_MODEL_FAMILIES))}
+        with mock.patch.object(bridge_models, "_families", side_effect=lambda _s, kind: [{"name": "F", "variants": catalogue[kind]}]):
+            for engine in engine_presence.ENGINES:
+                self.absent = {engine}
+                for kind, rows in catalogue.items():
+                    waits = {row["id"] for row in rows if bridge_models.waiting_model(None, kind, row["id"])}
+                    self.assertEqual(waits, {row["id"] for row in rows if engine_presence.engine_of(row) == engine}, engine)
+                    if waits:
+                        self.assertEqual(bridge_models.waiting_model(None, kind)["engineMissing"]["engine"], engine)
+
     def test_the_agent_is_told_what_is_missing(self):
         from backend_service.mcp_bridge import tools
 

@@ -442,6 +442,25 @@ server.serve_forever()
         self.assertIsNone(self.engine.process)
         self.assertIsNone(forget_ended_engine(self.controller))
 
+    def test_a_load_that_ends_during_the_look_keeps_its_model(self):
+        """The load gave the lock back after the ended engine was seen and before the clean-up took it."""
+        for case, loaded in (("another model", mock.Mock(name="loaded")), ("the same one, on a new engine", self.info)):
+            with self.subTest(case):
+                ended, new = mock.Mock(worker=None), mock.Mock(worker=None)
+                ended.process.poll.return_value = -9
+                self.controller.engine, self.controller.loaded_model = ended, self.info
+                self.controller._loaded_key = "the new load"
+
+                def read_the_log(_path):
+                    self.controller.engine, self.controller.loaded_model = new, loaded
+                    return "killed"
+
+                with mock.patch("backend_service.inference._ended_engine._read_text_tail", read_the_log):
+                    self.assertIsNone(forget_ended_engine(self.controller))
+                self.assertEqual((self.controller.engine, self.controller.loaded_model, self.controller._loaded_key),
+                                 (new, loaded, "the new load"))
+                new.unload_model.assert_not_called()
+
     def test_dead_while_nobody_chats(self):
         self.crash_after(0)
         self.assertEqual(self.client.get("/api/runtime").json()["loadedModel"]["name"], "Tide 8B")

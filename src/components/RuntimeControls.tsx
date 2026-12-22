@@ -54,6 +54,8 @@ interface RuntimeControlsProps {
     outdated?: boolean;
     available: boolean;
     modelSupported: boolean;
+    /** Set when an install is there whose Python is gone. */
+    reason?: string | null;
   };
   onInstallMtplx?: () => void;
   installingMtplx?: boolean;

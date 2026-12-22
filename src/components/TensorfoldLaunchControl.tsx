@@ -51,6 +51,11 @@ export function TensorfoldLaunchControl({
   const native = launch.native === true;
   const exclusive = support.tier === "exclusive";
   const shortfall = tensorfoldMemoryShortfall(support, totalMemoryGb);
+  const pythonGone = !available && launch.reason
+    ? t("tensorfold.pythonGone", {
+        defaultValue: "TensorFold no longer works: the Python it was installed with is gone. Click Install TensorFold to set it up again.",
+      })
+    : null;
 
   // A finished install is the moment the user asked for exact drafts, so
   // turn them on once; they can untick it afterwards and it stays off.
@@ -129,6 +134,7 @@ export function TensorfoldLaunchControl({
           i
         </button>
       </div>
+      {pythonGone && !installing ? <p className="warning-text" style={{ margin: "4px 0" }}>{pythonGone}</p> : null}
       {shortfall && support.minMemoryGb ? (
         <p className="warning-text" style={{ margin: "4px 0" }}>
           {t("tensorfold.memoryShortfall", {
@@ -188,7 +194,7 @@ export function TensorfoldLaunchControl({
                 ? t("tensorfold.statusNotInstalledNative", {
                     defaultValue: "Not installed. Click Install TensorFold: it downloads and checks the native binary and reads your GPU and driver first, and says why if this machine cannot run it.",
                   })
-                : t("tensorfold.statusNotInstalled", {
+                : pythonGone ?? t("tensorfold.statusNotInstalled", {
                     defaultValue: "Not installed. Click Install TensorFold to set up its separate environment.",
                   })}
             </span>

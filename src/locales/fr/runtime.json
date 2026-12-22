@@ -196,7 +196,8 @@
       "failed": "La liste des familles n'a pas pu être lue.",
       "reading": "Lecture de la liste…",
       "none": "Le TensorFold installé ne signale aucune famille."
-    }
+    },
+    "pythonGone": "TensorFold ne fonctionne plus : le Python avec lequel il a été installé a disparu. Cliquez sur Installer TensorFold pour le configurer à nouveau."
   },
   "strategyRole": {
     "memorySaverTitle": "Réduit le cache KV pour que les longs contextes tiennent dans moins de mémoire. La génération est plus lente qu'avec Natif.",
@@ -214,7 +215,8 @@
     "statusLabel": "Statut :",
     "statusInstalled": "Installé — actif lorsque le décodage spéculatif est activé.",
     "statusNotInstalled": "Non installé. Cliquez sur Installer MTPLX pour configurer le venv isolé (~500 Mo).",
-    "statusOutdated": "La version installée est trop ancienne pour les modèles MTPLX actuels. Cliquez sur Installer MTPLX pour mettre à jour l'environnement virtuel isolé (environ 500 Mo)."
+    "statusOutdated": "La version installée est trop ancienne pour les modèles MTPLX actuels. Cliquez sur Installer MTPLX pour mettre à jour l'environnement virtuel isolé (environ 500 Mo).",
+    "pythonGone": "MTPLX ne fonctionne plus : le Python avec lequel il a été installé a disparu. Cliquez sur Installer MTPLX pour le configurer à nouveau."
   },
   "ggufMtp": {
     "tooltip": "Décodage spéculatif GGUF MTP : utilise les têtes MTP intégrées du modèle via llama.cpp --spec-type draft-mtp pour une génération ~1,8–2,2× plus rapide sans perte de qualité.",

@@ -22,6 +22,7 @@ from types import ModuleType
 from typing import Any
 from unittest import mock
 
+import psutil
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -31,7 +32,7 @@ from backend_service.helpers.pack_install_job import PackInstallJob
 from backend_service.inference import capabilities
 from backend_service.inference.base import BackendCapabilities
 from backend_service.routes.setup import ltx2, mflux, mtplx, tensorfold
-from backend_service.routes.setup._script_install_job import ScriptInstallJob
+from backend_service.routes.setup._script_install_job import ScriptInstallJob, run_install_script
 
 
 _POPEN = subprocess.Popen  # the real one, also while a test has its stand-in there
@@ -88,6 +89,27 @@ class SharedJobTests(unittest.TestCase):
                     job.finish("Ready.")
                 self.assertEqual([status for status in seen if not status["running"]], [job.to_dict()])
                 self.assertEqual((job.phase, job.error, job.message), (end, str(stop) if stop else None, "" if stop else "Ready."))
+
+
+    @unittest.skipIf(os.name == "nt", "the scripts run under bash, on a Mac")
+    def test_a_script_install_reads_as_ended_only_when_all_of_the_end_is_there(self) -> None:
+        seen: list[dict[str, Any]] = []
+
+        class Watched(type(mflux._JOB)):
+            def __setattr__(self, name: str, value: Any) -> None:
+                super().__setattr__(name, value)
+                if "attempts" in self.__dict__:
+                    seen.append(self.to_dict())
+
+        for body, end, error in (("echo OK", "done", None), ("echo FAIL:broken", "error", "broken")):
+            with self.subTest(end), tempfile.TemporaryDirectory() as folder:
+                script = Path(folder) / "install.sh"
+                script.write_text(f"echo PHASE:verifying\n{body}\n", encoding="utf-8")
+                job = Watched(phase="preflight")
+                seen.clear()
+                run_install_script(job, script, Path(folder), Path(folder) / "the.version")
+                self.assertEqual([status for status in seen if status["done"]], [job.to_dict()])
+                self.assertEqual((job.phase, job.error, bool(job.message), len(job.attempts)), (end, error, end == "done", 1))
 
 
 # ---------------------------------------------------------------------------
@@ -222,12 +244,14 @@ class ScriptInstallTests(_Box):
                         **failed, "attempts": 3, "packageIndex": 3, "percent": 50.0})
 
     def test_a_long_output_keeps_its_last_lines(self) -> None:
-        self._prepare(SCRIPTS[0], "echo PHASE:preflight\nseq -f 'a line of some length, number %g' 1 500")
-        self._start()
-        output = "\n".join(f"a line of some length, number {n}" for n in range(101, 501))[-8000:]
-        self.assert_becomes(self._status, {
-            **self._running(1, [self._attempt("preflight", output)]), "phase": "done", "percent": 100.0, "finishedAt": True, "done": True,
-            "message": f"mflux installed ready in {self.venv}"})
+        for words, kept in (("a line of some length, number ", 8000), ("", None)):  # short ones: 400 lines of them
+            with self.subTest(words):
+                self._prepare(SCRIPTS[0], f"echo PHASE:preflight\nseq -f '{words}%g' 1 500")
+                self._start()
+                output = "\n".join(f"{words}{n}" for n in range(101, 501))[-kept if kept else 0:]
+                self.assert_becomes(self._status, {
+                    **self._running(1, [self._attempt("preflight", output)]), "phase": "done", "percent": 100.0, "finishedAt": True,
+                    "done": True, "message": f"mflux installed ready in {self.venv}"})
 
     def test_a_script_that_cannot_be_started(self) -> None:
         for row in SCRIPTS:
@@ -307,6 +331,18 @@ class ScriptInstallTests(_Box):
                         "message": f"{row.title} installed ready in {self.venv}"})
                     self.assertEqual((self.at / "runs").read_text(), "run\n")
 
+    def test_the_picture_and_clip_engines_end_without_that_look(self) -> None:
+        """It reads what the chat engines can do, waits for a check of them that runs, and changes nothing for these two."""
+        with mock.patch.object(capabilities, "refresh_install_detection") as look:
+            for row in SCRIPTS[:2]:
+                with self.subTest(row.title):
+                    self._prepare(row, "echo PHASE:preflight")
+                    self._start()
+                    self.assert_becomes(self._status, {
+                        **self._running(1, [self._attempt("preflight")]), "phase": "done", "percent": 100.0, "finishedAt": True,
+                        "done": True, "message": f"{row.title} installed ready in {self.venv}"})
+                    look.assert_not_called()
+
 
 # ---------------------------------------------------------------------------
 # Packs
@@ -323,6 +359,12 @@ code, _, said = (at / ("go-" + step)).read_text(encoding="utf-8").partition(" ")
 print(said, flush=True)
 sys.exit(int(code))
 """
+# The same, once it has started a program of its own that holds the output open, as pip does for a build.
+_WITH_A_CHILD = """
+import pathlib, subprocess, sys
+child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"])
+(pathlib.Path(sys.argv[1]) / "child").write_text(str(child.pid))
+""" + _STAND_IN
 
 
 @dataclass(frozen=True)
@@ -363,6 +405,7 @@ class PackInstallTests(_Box):
         self.round = 0
         self.addCleanup(self._stop_all)
         self.children: list[subprocess.Popen] = []
+        self.stand_in = _STAND_IN
 
     def _stop_all(self) -> None:
         for child in self.children:
@@ -402,7 +445,7 @@ class PackInstallTests(_Box):
             if "venv" in command:
                 module.venv_python().parent.mkdir(parents=True)
                 module.venv_python().touch()
-            child = _POPEN([sys.executable, "-c", _STAND_IN, str(self.at), str(len(self.commands))], **options)
+            child = _POPEN([sys.executable, "-c", self.stand_in, str(self.at), str(len(self.commands))], **options)
             self.children.append(child)
             return child
 
@@ -525,6 +568,19 @@ class PackInstallTests(_Box):
                 self.assert_becomes(self._status, cancelled)
                 self.assertIsNotNone(self.children[-1].poll())
                 self.assertEqual((len(self.commands), pack.module._JOB.process), (step, None))
+
+    def test_a_cancel_also_stops_what_the_command_started(self) -> None:
+        """Before, that lived on: it kept the output open, so the job read as running until it was done by itself."""
+        self.stand_in = _WITH_A_CHILD
+        for name in PACKS:
+            with self.subTest(name):
+                pack = self._prepare(name)
+                at, _log = self._until(1)
+                child = psutil.Process(int((self.at / "child").read_text()))
+                self.addCleanup(lambda child=child: child.is_running() and child.kill())
+                pack.module.cancel_install()
+                self.assert_becomes(self._status, self._ended(at, "cancelled", error="Install cancelled."))
+                self.assertIn(child, psutil.wait_procs([child], timeout=60)[0])
 
     def test_a_cancel_while_a_command_is_being_started_stops_it_too(self) -> None:
         for name in PACKS:

@@ -362,7 +362,7 @@ class RouteTests(unittest.TestCase):
         local.start()
         self.addCleanup(local.stop)
         gpu = mock.patch.multiple("backend_service.helpers.gpu", get_device_vram_total_gb=lambda: 23.99,
-                                  get_device_vram_free_gb=lambda: 22.4)
+                                  get_device_vram_free_gb=lambda **_: 22.4)
         gpu.start()
         self.addCleanup(gpu.stop)
         ram = mock.patch("backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(45.0, 30.0))

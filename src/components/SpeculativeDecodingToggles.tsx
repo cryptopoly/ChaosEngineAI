@@ -38,7 +38,7 @@ interface SpeculativeDecodingTogglesProps {
   tensorfoldJob?: TensorfoldJobState | null;
   totalMemoryGb: number;
   isAppleSilicon: boolean;
-  mtplxInfo?: { outdated?: boolean; available: boolean; modelSupported: boolean };
+  mtplxInfo?: { outdated?: boolean; available: boolean; modelSupported: boolean; reason?: string | null };
   onInstallMtplx?: () => void;
   installingMtplx?: boolean;
   mtplxJob?: MtplxJobState | null;
@@ -85,6 +85,11 @@ export function SpeculativeDecodingToggles({
   const dflashAvailable = dflashSupport.enabled;
   const dflashUnavailableReason = dflashSupport.reason;
   const ddtreeAvailable = dflashSupport.ddtreeAvailable;
+  const mtplxPythonGone = !mtplxInfo?.available && mtplxInfo?.reason
+    ? t("mtplx.pythonGone", {
+        defaultValue: "MTPLX no longer works: the Python it was installed with is gone. Click Install MTPLX to set it up again.",
+      })
+    : null;
   return (
     <>
         {/* FU-034 (2026-05-10): hide the DFlash toggle entirely when the
@@ -298,6 +303,9 @@ export function SpeculativeDecodingToggles({
             </button>
           </div>
         ) : null}
+        {isAppleSilicon && mtplxInfo?.modelSupported && !tensorfoldActive && mtplxPythonGone && !installingMtplx ? (
+          <p className="warning-text" style={{ margin: "4px 0" }}>{mtplxPythonGone}</p>
+        ) : null}
         {/* Show terminal during install + on error. Hide on "done" so a
             completed install doesn't keep re-appearing on every modal open
             — capabilities probe already surfaces the installed state via
@@ -330,7 +338,7 @@ export function SpeculativeDecodingToggles({
                   ? t("mtplx.statusInstalled", { defaultValue: "Installed — active when speculative decoding is ticked." })
                   : mtplxInfo.outdated
                     ? t("mtplx.statusOutdated", { defaultValue: "Installed version is too old for current MTPLX models. Click Install MTPLX to update the isolated venv (~500 MB)." })
-                    : t("mtplx.statusNotInstalled", { defaultValue: "Not installed. Click Install MTPLX to set up the isolated venv (~500 MB)." })}
+                    : mtplxPythonGone ?? t("mtplx.statusNotInstalled", { defaultValue: "Not installed. Click Install MTPLX to set up the isolated venv (~500 MB)." })}
               </span>
             </div>
           </div>

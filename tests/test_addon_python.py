@@ -17,7 +17,8 @@ from unittest import mock
 from backend_service import ltx2_mlx_runtime
 from backend_service.helpers import addon_python
 from backend_service.image_runtime import mflux_engine
-from backend_service.inference import capabilities
+from backend_service.inference import capabilities, mtplx_engine, tensorfold_engine
+from backend_service.inference.base import BackendCapabilities
 from backend_service.routes.setup import ltx2, mflux, mtplx, tensorfold
 
 PYTHON_FOLDER = f"python{sys.version_info[0]}.{sys.version_info[1]}"
@@ -240,6 +241,26 @@ class NotInstalledTests(unittest.TestCase):
             (Path(tmp) / "bin").mkdir()
             (Path(tmp) / "bin" / "python").symlink_to(Path(tmp) / "gone")
             self.assertIsNone(tensorfold.tensorfold_status()["reason"])
+
+    @unittest.skipIf(os.name == "nt", "Apple Silicon only")
+    def test_both_engines_tell_a_python_that_is_gone_from_an_install_that_never_was(self) -> None:
+        nothing = BackendCapabilities(pythonExecutable=sys.executable, mlxAvailable=True, mlxLmAvailable=True, mlxUsable=True)
+        arguments = dict.fromkeys((
+            "model_ref", "model_name", "canonical_repo", "source", "backend", "path", "runtime_target", "cache_strategy", "cache_bits",
+            "fp16_layers", "fused_attention", "fit_model_in_memory", "context_tokens"))
+        for name, engine, binary in (("MTPLX", mtplx_engine.MtplxEngine(nothing), "_mtplx_bin"),
+                                     ("TensorFold", tensorfold_engine.TensorFoldEngine(nothing), "_tensorfold_bin")):
+            with tempfile.TemporaryDirectory() as tmp, \
+                    mock.patch.object(sys.modules[type(engine).__module__], f"_{name.upper()}_VENV", Path(tmp)):
+                starts = (lambda: engine.load_model(**arguments), getattr(engine, binary))
+                for start in starts:
+                    with self.subTest(f"{name} never installed"), self.assertRaisesRegex(RuntimeError, f"^{name} is not installed"):
+                        start()
+                (Path(tmp) / "bin").mkdir()
+                (Path(tmp) / "bin" / "python").symlink_to(Path(tmp) / "gone")
+                for start in starts:
+                    with self.subTest(f"{name}: its Python is gone"), self.assertRaisesRegex(RuntimeError, f"^{name} no longer works: the Python"):
+                        start()
 
     def test_the_repair_knows_the_folder_of_every_engine(self) -> None:
         folders = {

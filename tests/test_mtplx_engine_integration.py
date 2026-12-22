@@ -13,6 +13,7 @@ import os
 import stat
 import subprocess
 import sys
+import tempfile
 import textwrap
 import unittest
 from pathlib import Path
@@ -476,6 +477,21 @@ class MtplxEngineControllerFallbackTests(unittest.TestCase):
             else:
                 with self.assertRaisesRegex(RuntimeError, "packed for MTPLX 3"):
                     controller._select_engine(**select, speculative_decoding=True)
+
+    @unittest.skipIf(os.name == "nt", "Apple Silicon only")
+    def test_a_pack_only_mtplx_reads_names_the_python_that_is_gone(self) -> None:
+        from backend_service.inference import controller as controller_module
+
+        repo = "Youssofal/Qwen4-35B-A3B-MTPLX-Bare-Speed"
+        controller = controller_module.RuntimeController()
+        controller.capabilities = BackendCapabilities(
+            pythonExecutable=sys.executable, mlxAvailable=True, mlxLmAvailable=True, mlxUsable=True, mtplxAvailable=False)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(controller_module, "_MTPLX_VENV", Path(tmp)):
+            (Path(tmp) / "bin").mkdir()
+            (Path(tmp) / "bin" / "python").symlink_to(Path(tmp) / "gone")
+            with self.assertRaisesRegex(RuntimeError, "^MTPLX no longer works: the Python it was installed with is gone"):
+                controller._select_engine(backend="mlx", runtime_target=None, path=None, model_ref=repo, canonical_repo=repo,
+                                          speculative_decoding=True)
 
     def test_controller_select_engine_skips_mtplx_when_speculative_off(self) -> None:
         from backend_service.inference.controller import RuntimeController

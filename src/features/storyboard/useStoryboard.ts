@@ -263,26 +263,31 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   const undo = useCallback(() => mutate((id, rev) => undoStoryboard(id, rev)), [mutate]);
   const redo = useCallback(async () => void (await mutate((id, rev) => redoStoryboard(id, rev))), [mutate]);
 
+  // In the same queue as the changes (FE-19): a start sent before the one ahead of it was answered went out at an old
+  // revision, which the backend refuses, and its late answer could take the run waiting behind it off the screen.
   const startBatch = useCallback(
-    async (what: StoryboardBatchWhat, shotIds?: string[], force = false, draft: boolean | null = false, extra?: { count?: VariationCount; takeId?: string }) => {
-      const id = idRef.current;
-      const current = projectRef.current;
-      if (!id || !current) return false;
-      try {
-        const started = await startStoryboardBatch(id, { revision: current.revision, what, shotIds, force, draft, ...extra });
-        // A run started while another runs waits its turn (`queued`): the bar keeps following the running one, and
-        // the project is read again so it counts the run waiting.
-        const shown = batchRef.current;
-        const behind = isBatchRunning(shown) && shown?.id !== started.batch.id && started.batch.state === "queued";
-        if (!behind) setBatch(started.batch);
-        projectRef.current = { ...current, revision: started.revision };
-        setError(null);
-        if (behind) void reload();
-        return true;
-      } catch (err) {
-        await handleFailure(err);
-        return false;
-      }
+    (what: StoryboardBatchWhat, shotIds?: string[], force = false, draft: boolean | null = false, extra?: { count?: VariationCount; takeId?: string }) => {
+      const task = queue.current.then(async () => {
+        const id = idRef.current;
+        const current = projectRef.current;
+        if (!id || !current) return false;
+        try {
+          const started = await startStoryboardBatch(id, { revision: current.revision, what, shotIds, force, draft, ...extra });
+          // A run started while another runs waits its turn (`queued`): the bar keeps following the running one, and
+          // the project is read again, whatever is shown, so it follows the running one and counts the run waiting.
+          const waits = started.batch.state === "queued";
+          if (!waits || !isBatchRunning(batchRef.current)) setBatch(started.batch);
+          projectRef.current = { ...current, revision: started.revision };
+          setError(null);
+          if (waits) void reload();
+          return true;
+        } catch (err) {
+          await handleFailure(err);
+          return false;
+        }
+      });
+      queue.current = task.catch(() => false);
+      return task;
     },
     [handleFailure, reload],
   );

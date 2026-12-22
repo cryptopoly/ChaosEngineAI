@@ -1,0 +1,257 @@
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import type { Locator, Page, Route } from "@playwright/test";
+import { test, expect } from "./fixtures";
+import { API_BASE, TOKEN, goToProjects, openApp, openNewProjectDialog, openProject, openTab, seedProject, SHOTS_DIR, showExperimentalTabs } from "./helpers";
+import { mockVideoStudio } from "./videoMocks";
+
+// Install for stable-diffusion.cpp where a model needs it (D0297): Image and Video Studio, both Models pages, the
+// upscaler and a film's models. Each names the download and the free space before the click; one install is followed
+// on all of them; and the screens go on without a restart. The backend's answers are scripted: nothing is downloaded.
+
+const SHOTS = process.env.SDCPP_SHOTS ?? path.join(SHOTS_DIR, "sdcpp-screens");
+const SIZE = 48_775_825;
+const SPACE = 243_879_125;
+const OFFER = "Downloads 48.8 MB and needs 244 MB of free disk space.";
+const PIXEL = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#7a5c8c"/></svg>');
+
+type Row = Record<string, unknown>;
+type Theme = "dark" | "light";
+const cors = { "access-control-allow-origin": "*" };
+const FITS = { status: "fits", needGb: 9, usableGb: 48, headroomPct: 80, reason: "About 9 GB while it runs", basis: "measured" };
+const idle = { phase: "idle", running: false, cancelling: false, bytesDone: 0, bytesTotal: 0, errorCode: null, error: null, startedAt: 0, finishedAt: 0 };
+
+/** The one state every mocked answer follows: the program is there, or why it is not. */
+function world(buildFor: boolean) {
+  const none = {
+    source: null, path: null, installed: false, removable: false, unusedBuild: false, installedBuild: null, pinnedBuild: 1278, updateAvailable: false,
+    ownBuildOutdated: null, brokenOwnBuild: null, canInstall: buildFor, reasonCode: buildFor ? null : "macTooOld", reason: buildFor ? null : "It needs macOS 26.",
+    kind: buildFor ? "metal" : null, downloadBytes: buildFor ? SIZE : null, diskBytes: buildFor ? SPACE : null, buildScript: "scripts/build-sdcpp.sh", job: idle,
+  };
+  const states = {
+    none,
+    downloading: { ...none, job: { ...idle, phase: "downloading", running: true, bytesDone: 12_000_000, bytesTotal: SIZE } },
+    installed: { ...none, source: "installed", path: "/x/sd-cli", installed: true, removable: true, installedBuild: 1278, job: { ...idle, phase: "done" } },
+  };
+  return {
+    states,
+    now: states.none as typeof states.none | typeof states.installed,
+    asked: [] as string[],
+    gap() {
+      return this.now.installed ? null : {
+        engine: "sdcpp", name: "stable-diffusion.cpp", installable: buildFor, reasonCode: none.reasonCode,
+        downloadGb: buildFor ? SIZE / 1e9 : null, diskGb: buildFor ? SPACE / 1e9 : null, message: "",
+      };
+    },
+  };
+}
+type World = ReturnType<typeof world>;
+
+function rows(template: Row, w: World, kind: "image" | "video"): Row[] {
+  const gap = w.gap();
+  const make = (id: string, name: string, onDisk: boolean, extra: Row): Row => {
+    const row: Row = {
+      ...template, id, repo: id, name, availableLocally: onDisk, hasLocalData: onDisk, localStatusReason: null, gated: false, territoryGate: null, engine: "sdcpp",
+      engineDevice: "mps", engineMissing: gap, fit: FITS, advice: [], slowOn: [], licence: null, sizeGb: 8, coreWeightsGb: 8, onDiskGb: 8, repoSizeGb: 8,
+      runtimeFootprintGb: 9, runtimeFootprintMpsGb: 9, runtimeFootprintCudaGb: 9, runtimeFootprintCpuGb: 9, ...extra,
+    };
+    if (extra.jobs && !(gap && !gap.installable)) {
+      row.advice = (extra.jobs as string[]).map((job) => ({
+        job, pick: "best", id, name, reason: "The best open model for this.", thin: false, tight: false, installed: onDisk, sizeGb: 8, gated: false, seconds: 30, licence: null, engineMissing: gap,
+      }));
+    }
+    return row;
+  };
+  if (kind === "image") {
+    const takes = { pictureInput: { use: "look", count: 4, endFrame: false, soundGuide: false }, maxReferenceImages: 4, maxSide: 4096, maxPixels: null, defaultSteps: null, recommendedSettings: null };
+    return [make("sd/klein", "Klein GGUF", true, { ...takes, jobs: ["pictures", "pictures-look"] }), make("sd/qwen", "Qwen GGUF", false, takes)];
+  }
+  const starts = { pictureInput: { use: "start", count: 1, endFrame: false, soundGuide: false }, acceptsImageInput: true };
+  return [make("sd/clips", "Clips GGUF", true, { ...starts, jobs: ["clip-from-picture", "clip-from-words"] })];
+}
+
+async function mockScreens(page: Page, w: World, theme: Theme): Promise<void> {
+  await page.addInitScript((value) => window.localStorage.setItem("chaosengine.theme.v1", value), theme);
+  await showExperimentalTabs(page);
+  await mockVideoStudio(page, { host: "mac", installed: [], clips: 0 });
+  await page.route("**/api/workspace", async (route: Route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.settings = { ...body.settings, theme };
+    body.system = { ...body.system, platform: "Darwin", arch: "arm64", gpuVramTotalGb: null, totalMemoryGb: 64 };
+    await route.fulfill({ response, json: body });
+  });
+  for (const [kind, address, id] of [["image", "**/api/images/catalog", "sd/klein"], ["video", "**/api/video/catalog", "sd/clips"]] as const) {
+    await page.route(address, async (route: Route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      const all = body.families.flatMap((family: { variants: Row[] }) => family.variants) as Row[];
+      const template = all.find((row) => (kind === "image" ? !row.engine && !row.gated : row.id === "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"))!;
+      body.families = [{ ...body.families[0], id: "sd", name: "GGUF models", variants: rows(template, w, kind), defaultVariantId: id }];
+      if (kind === "image") body.latest = [];
+      await route.fulfill({ response, json: body });
+    });
+  }
+  const ready = { realGenerationAvailable: true, message: "ready", device: null, expectedDevice: "mps", missingDependencies: [], deviceMemoryGb: 48 };
+  await page.route("**/api/images/runtime", (route) => route.fulfill({ json: { runtime: { activeEngine: "diffusers", ...ready } } }));
+  await page.route("**/api/images/outputs", (route) => route.fulfill({ json: { outputs: [{
+    artifactId: "one", modelId: "sd/klein", modelName: "Klein GGUF", prompt: "A lighthouse at dusk", width: 1024, height: 1024, steps: 8, guidance: 1, seed: 7,
+    createdAt: new Date(Date.UTC(2026, 11, 1)).toISOString(), durationSeconds: 6, previewUrl: PIXEL, imagePath: "/pictures/one.png",
+  }] } }));
+  await page.route("**/api/images/upscale", (route) => route.fulfill({ json: {
+    model: { id: "k/sr", name: "Kandinsky ImageSR 2.0", provider: "Kandinsky Lab", repo: "k/sr", link: "https://huggingface.co/k/sr", licence: null, scales: [2, 4], sizeGb: 5 },
+    installed: true, engineAvailable: w.now.installed, engineReason: null, engineMissing: w.gap(), maxOutputPixels: 67_108_864, maxOutputSide: 8192,
+  }, headers: cors }));
+  await page.route("**/api/setup/sdcpp**", async (route) => {
+    if (route.request().method() === "OPTIONS") return route.continue();
+    if (route.request().method() === "POST") {
+      w.asked.push(new URL(route.request().url()).pathname);
+      w.now = w.states.downloading;
+    }
+    await route.fulfill({ json: w.now, headers: cors });
+  });
+}
+
+const install = (inside: Page | Locator) => inside.getByRole("button", { name: "Install (48.8 MB)" });
+
+/** The screen offers the install, or gives the reason; nothing sticks out to the right; and a picture of it. */
+async function expectNotice(page: Page, inside: Page | Locator, offers: boolean, name: string): Promise<void> {
+  await expectOffer(page, inside.locator(".engine-missing").first(), offers, name);
+}
+async function expectOffer(page: Page, notice: Locator, offers: boolean, name: string): Promise<void> {
+  await expect(notice, name).toBeVisible({ timeout: 20_000 });
+  if (offers) {
+    await expect(notice, name).toContainText(OFFER);
+    await expect(install(notice), name).toBeVisible();
+  } else {
+    await expect(notice, name).toContainText("The ready-made build needs macOS 26 or newer.");
+    await expect(install(notice), name).toHaveCount(0);
+  }
+  await notice.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), name).toBeLessThanOrEqual(0);
+  const box = (await notice.boundingBox())!;
+  expect(box.x + box.width, name).toBeLessThanOrEqual(page.viewportSize()!.width);
+  mkdirSync(SHOTS, { recursive: true });
+  await page.mouse.move(0, 0);
+  await page.screenshot({ path: path.join(SHOTS, `${name}.png`), animations: "disabled" });
+}
+
+async function openDetails(page: Page, id: string): Promise<Locator> {
+  const row = page.locator(`[data-model-id="${id}"]`);
+  await expect(row).toBeVisible({ timeout: 20_000 });
+  const toggle = row.locator("[aria-expanded]").first();
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  return row;
+}
+
+/** Every screen in turn, from the page that is open. */
+async function eachScreen(page: Page, offers: boolean, tag: string): Promise<void> {
+  await openTab(page, "Images", "Models");
+  await expectOffer(page, await openDetails(page, "sd/klein"), offers, `image-models-${tag}`);
+  await openTab(page, "Video", "Studio");
+  await expectNotice(page, page.locator(".video-studio"), offers, `video-studio-${tag}`);
+  await openTab(page, "Video", "Models");
+  await expectOffer(page, await openDetails(page, "sd/clips"), offers, `video-models-${tag}`);
+  await openTab(page, "Images", "Studio");
+  await expectNotice(page, page.locator(".image-studio__model"), offers, `image-studio-${tag}`);
+  await page.locator(".studio-result").getByRole("button", { name: "Upscale this" }).click();
+  const upscaler = page.getByRole("dialog", { name: "Upscale an image" });
+  await expectNotice(page, upscaler, offers, `upscaler-${tag}`);
+  await upscaler.getByRole("button", { name: "Close" }).click();
+}
+
+const SIZES = [{ width: 1400, height: 920 }, { width: 1100, height: 760 }, { width: 375, height: 812 }];
+for (const viewport of SIZES) {
+  for (const theme of ["dark", "light"] as const) {
+    test.describe(`stable-diffusion.cpp at ${viewport.width} px, ${theme}`, () => {
+      test.use({ viewport });
+      test.setTimeout(180_000);
+      const tag = `${viewport.width}-${theme}`;
+
+      test("each screen offers the install, one click counts for all, and they go on without a restart", async ({ page }) => {
+        const w = world(true);
+        await mockScreens(page, w, theme);
+        await openApp(page);
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        await eachScreen(page, true, tag);
+
+        // Image Studio is open. One click there, and the others follow the same install.
+        const generate = page.getByRole("button", { name: "Generate image" });
+        await page.locator(".studio-shell textarea").first().fill("A lighthouse at dusk");
+        await expect(generate).toBeDisabled();
+        await install(page.locator(".image-studio__model")).click();
+        const progress = page.getByText("Downloading: 12 MB of 48.8 MB").first();
+        await expect(progress).toBeVisible();
+        await openTab(page, "Video", "Studio");
+        await expect(progress).toBeVisible();
+        w.now = w.states.installed;
+        await expect(page.locator(".video-studio .engine-missing")).toHaveCount(0);
+        await expect(page.locator(".video-studio")).not.toContainText("engine not installed");
+        await openTab(page, "Images", "Studio");
+        await expect(page.locator(".engine-missing")).toHaveCount(0);
+        await expect(generate).toBeEnabled();
+        await page.locator(".studio-result").getByRole("button", { name: "Upscale this" }).click();
+        await expect(page.getByRole("dialog", { name: "Upscale an image" }).locator(".engine-missing")).toHaveCount(0);
+        expect(w.asked).toEqual(["/api/setup/sdcpp/install"]);
+      });
+
+      test("a film's models offer it too, chosen or on Automatic", async ({ page, request }) => {
+        const w = world(true);
+        const project = await seedProject(request, { name: `Engine Film ${tag}` });
+        await mockScreens(page, w, theme);
+        await goToProjects(page);
+        const dialog = await openNewProjectDialog(page);
+        await dialog.getByText("Models", { exact: true }).click();
+        await expect(dialog).toContainText("Klein GGUF is the recommended model here. It runs on the stable-diffusion.cpp engine, which is not installed yet.");
+        await expectNotice(page, dialog, true, `new-project-automatic-${tag}`);
+        await dialog.locator("label", { hasText: "Pictures" }).locator("select").selectOption("sd/klein");
+        await expect(dialog).toContainText("This model runs on the stable-diffusion.cpp engine, which is not installed yet.");
+        await page.keyboard.press("Escape");
+
+        await openProject(page, project.name, "Overview");
+        const models = page.getByRole("region", { name: "Models" });
+        await expectNotice(page, models, true, `film-models-${tag}`);
+        await install(models).first().click();
+        w.now = w.states.installed;
+        await expect(models.locator(".engine-missing")).toHaveCount(0);
+      });
+    });
+  }
+
+  test(`with no build for the computer at ${viewport.width} px: the reason on each screen, no button, no recommendation`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize(viewport);
+    await mockScreens(page, world(false), "dark");
+    await openApp(page);
+    await eachScreen(page, false, `no-build-${viewport.width}`);
+    await openTab(page, "Images", "Models");
+    await expect(page.locator('[data-model-id="sd/qwen"]').getByRole("button", { name: "Download model" })).toBeDisabled();
+    await expect(page.locator("main")).not.toContainText("Recommended");
+  });
+}
+
+test("Download of a model that needs it starts both", async ({ page }) => {
+  const w = world(true);
+  await mockScreens(page, w, "dark");
+  const downloads: string[] = [];
+  await page.route("**/api/images/download", (route) => {
+    if (route.request().method() === "OPTIONS") return route.continue();
+    downloads.push(route.request().postDataJSON().repo);
+    return route.fulfill({ json: { download: { repo: "sd/qwen", state: "downloading", progress: 0, downloadedGb: 0, totalGb: 8, error: null } }, headers: cors });
+  });
+  await openApp(page);
+  await openTab(page, "Images", "Models");
+  const row = page.locator('[data-model-id="sd/qwen"]');
+  await expect(row).toContainText("Also installs stable-diffusion.cpp");
+  await row.getByRole("button", { name: "Download model" }).click();
+  await expect.poll(() => w.asked).toEqual(["/api/setup/sdcpp/install"]);
+  expect(downloads).toEqual(["sd/qwen"]);
+});
+
+test.afterAll(async ({ request }) => {
+  const headers = { Authorization: `Bearer ${TOKEN}` };
+  const { projects } = await (await request.get(`${API_BASE}/api/storyboard/projects`, { headers })).json();
+  for (const project of projects.filter((p: { name: string }) => p.name.startsWith("Engine Film"))) {
+    await request.delete(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers });
+  }
+});

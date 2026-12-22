@@ -325,9 +325,10 @@ def _project_variant(request: Request, kind: str, model: str | None) -> tuple[di
         # The pick just made goes in, so the catalogue and the memory are not read again to make it a second time.
         return _pick_variant(make_context(request), kind, model or str((picked or {}).get("id") or "") or None), None
     except ToolError:
-        waiting = bridge_models.downloaded_without_engine(state, kind, model)
+        waiting = bridge_models.waiting_model(state, kind, model)
         if waiting:
-            return None, f"The project's {kind} model, {waiting[0]}, cannot run yet. {waiting[1]}"
+            return None, (f"The project's {kind} model, {waiting['name']}, cannot run{'' if waiting.get('absent') else ' yet'}. "
+                          f"{bridge_models.waiting_reason(waiting)}")
         return None, f"The project's {kind} model ({model}) is not installed. Install it under {area} > Models, or pick another in Project settings."
 
 
@@ -525,7 +526,8 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
 
 
 def _waiting(request: Request, project: Any, **unusable: bool) -> dict[str, Any]:
-    """Per kind no model is used for, the one on the disk and why (``waiting_model``), for the screens to say so."""
+    """Per kind no model is used for, the one on the disk or chosen for the film and why (``waiting_model``), for the
+    screens to say so."""
     from backend_service.mcp_bridge.models import waiting_model
 
     found = {kind: waiting_model(request.app.state.chaosengine, kind, film_model_id(request, project, kind))

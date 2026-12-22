@@ -63,12 +63,19 @@ def make_music(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
 
     if int(args.get("variations", 1)) not in (1, 2, 4):
         raise ToolError("variations must be 1, 2 or 4.")
-    installed = {str(r["id"]) for r in bridge_models.installed_models(ctx.app.state.chaosengine, "music")}
+    state = ctx.app.state.chaosengine
     model = args.get("model")
-    if model and model not in installed:
+    if model and bridge_models.named_model(state, "music", str(model)) is None:
+        unusable = bridge_models.downloaded_without_engine(state, "music", str(model))
+        if unusable:
+            raise ToolError(f"{unusable[0]} is downloaded. {unusable[1]}")
+        installed = {str(r["id"]) for r in bridge_models.installed_models(state, "music")}
         raise ToolError(f"'{model}' is not an installed music model. Installed: {', '.join(sorted(installed)) or 'none'}.")
     if not model:  # the plan card names the same one; with none ready, the default's own reason is the error below
-        model = (bridge_models.music_model(ctx.app.state.chaosengine, bool(args.get("instrumental"))) or {}).get("id")
+        model = (bridge_models.music_model(state, bool(args.get("instrumental"))) or {}).get("id")
+        too_large = None if model else bridge_models.nothing_automatic(state, "music")
+        if too_large:
+            raise ToolError(too_large)
     try:
         variant = music_runtime.resolve_variant(model)
     except ValueError as exc:

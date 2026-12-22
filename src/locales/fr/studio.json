@@ -3208,7 +3208,10 @@
     "videoStudio": "Ouvrir le Studio vidéo",
     "tooLarge": "{name} est téléchargé, mais probablement trop grand pour cet ordinateur : il demande environ {need} Go, et un modèle peut utiliser environ {usable} Go ici. « Automatique » l’écarte. Vous pouvez tout de même le choisir pour le film, sous Modèles dans la Vue d’ensemble.",
     "alsoTooLarge": "{engine} Il est aussi probablement trop grand pour cet ordinateur : il lui faut environ {need} Go, et un modèle peut utiliser environ {usable} Go ici. « Automatique » ne le prendrait donc pas.",
-    "overTotal": "{name} est téléchargé, mais ne peut pas fonctionner sur cet ordinateur : il demande environ {need} Go, plus que toute sa mémoire. Choisissez un modèle plus petit."
+    "overTotal": "{name} est téléchargé, mais ne peut pas fonctionner sur cet ordinateur : il demande environ {need} Go, plus que toute sa mémoire. Choisissez un modèle plus petit.",
+    "notOffered": "Ce film utilise {name}, qui n’est plus proposé sur cet ordinateur. Choisissez un autre modèle pour le film, sous Modèles dans la Vue d’ensemble.",
+    "notInstalled": "Ce film utilise {name}, qui n’est pas installé. Installez-le ou choisissez un autre modèle pour le film, sous Modèles dans la Vue d’ensemble.",
+    "notOfferedShort": "N’est plus proposé"
   },
   "emptyPick": {
     "pictures": "Aucun modèle d’image ne convient bien à cet ordinateur.",
@@ -4062,7 +4065,8 @@
         "narratorNote": "Lit les répliques sans personnage. La voix de chaque personnage se règle dans Distribution.",
         "openVoice": "Ouvrir les modèles de voix",
         "getModel": null,
-        "getModelFor": null
+        "getModelFor": null,
+        "notOffered": "{name} (n’est plus proposé)"
       },
       "time": {
         "picturesWhat": "{n, plural, one {# image} other {# images}}, une par plan",

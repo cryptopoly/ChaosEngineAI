@@ -161,13 +161,14 @@ def lead_recommended(state: Any) -> dict[str, Any] | None:
 
 
 def _no_model(state: Any, line_id: str, kind: str, chosen: str | None) -> dict[str, Any]:
-    """The line of a kind no model is used for: none installed, the chosen one not installed, or one on the disk that
-    waits for its engine or is probably too large for Automatic to take (``waiting``, ``waiting_model``)."""
+    """The line of a kind no model is used for: none installed, or (``waiting``, ``waiting_model``) the chosen one not
+    installed or not offered any more, or one on the disk that waits for its engine or is probably too large for Automatic
+    to take."""
     from backend_service.mcp_bridge.models import waiting_model
 
     waiting = waiting_model(state, kind, chosen)
     if waiting:
-        return {"id": line_id, "level": "stop", "code": "engine-missing" if waiting.get("engineMissing") else "too-large",
+        return {"id": line_id, "level": "stop", "code": waiting.get("absent") or ("engine-missing" if waiting.get("engineMissing") else "too-large"),
                 "model": waiting["name"],
                 "modelId": waiting["id"], "waiting": waiting}
     return {"id": line_id, "level": "stop", "code": "missing" if chosen is None else "not-installed", "model": chosen}

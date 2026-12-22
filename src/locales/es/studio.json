@@ -3208,7 +3208,10 @@
     "videoStudio": "Abrir Estudio de video",
     "tooLarge": "{name} está descargado, pero probablemente es demasiado grande para este equipo: necesita unos {need} GB, y aquí un modelo puede usar unos {usable} GB. «Automático» lo deja fuera. Aun así puedes elegirlo para la película, en Modelos, en Resumen.",
     "alsoTooLarge": "{engine} Además, probablemente es demasiado grande para este equipo: necesita unos {need} GB, y aquí un modelo puede usar unos {usable} GB, así que «Automático» no lo elegiría.",
-    "overTotal": "{name} está descargado, pero no puede ejecutarse en este equipo: necesita unos {need} GB, más que toda su memoria. Elige un modelo más pequeño."
+    "overTotal": "{name} está descargado, pero no puede ejecutarse en este equipo: necesita unos {need} GB, más que toda su memoria. Elige un modelo más pequeño.",
+    "notOffered": "Esta película usa {name}, que ya no se ofrece en este ordenador. Elige otro modelo para la película, en Modelos, en Resumen.",
+    "notInstalled": "Esta película usa {name}, que no está instalado. Instálalo o elige otro modelo para la película, en Modelos, en Resumen.",
+    "notOfferedShort": "Ya no se ofrece"
   },
   "emptyPick": {
     "pictures": "Ningún modelo de imagen se ajusta bien a este equipo.",
@@ -4062,7 +4065,8 @@
         "narratorNote": "Lee las frases que no tienen hablante. La voz propia de cada personaje se fija en Reparto.",
         "openVoice": "Abrir modelos de voz",
         "getModel": null,
-        "getModelFor": null
+        "getModelFor": null,
+        "notOffered": "{name} (ya no se ofrece)"
       },
       "time": {
         "picturesWhat": "{n, plural, one {# imagen} other {# imágenes}}, una por plano",

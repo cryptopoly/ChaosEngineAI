@@ -69,7 +69,8 @@ export interface LeadReadyLine {
   code: string;
   model?: string | null;
   modelId?: string | null;
-  /** `engine-missing`, `too-large`: the model is on the disk and waits for its engine, or Automatic leaves it out. */
+  /** `engine-missing`, `too-large`: the model is on the disk and waits for its engine, or Automatic leaves it out.
+   * `not-offered`, `not-installed`: the film names a model that is not on the disk. */
   waiting?: WaitingModel;
   /** The model chosen for the film is probably too large here; it is used. */
   tooLarge?: TooLarge | null;

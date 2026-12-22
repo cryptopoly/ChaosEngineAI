@@ -3208,7 +3208,10 @@
     "videoStudio": "Open Video Studio",
     "tooLarge": "{name} is downloaded, but it is probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here. Automatic leaves it out. You can still choose it for the film, under Models on Overview.",
     "alsoTooLarge": "{engine} It is also probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here, so Automatic would not take it.",
-    "overTotal": "{name} is downloaded, but it cannot run on this computer: it takes about {need} GB, more than all of its memory. Choose a smaller model."
+    "overTotal": "{name} is downloaded, but it cannot run on this computer: it takes about {need} GB, more than all of its memory. Choose a smaller model.",
+    "notOffered": "This film uses {name}, which is no longer offered on this computer. Choose another model for the film, under Models on Overview.",
+    "notInstalled": "This film uses {name}, which is not installed. Install it, or choose another model for the film, under Models on Overview.",
+    "notOfferedShort": "No longer offered"
   },
   "emptyPick": {
     "pictures": "No picture model here fits this computer well.",
@@ -4062,7 +4065,8 @@
         "narratorNote": "Reads the lines that have no speaker. Each character's own voice is set on Cast.",
         "openVoice": "Open Voice Models",
         "getModel": "Get a model",
-        "getModelFor": "Get a model for {kind}"
+        "getModelFor": "Get a model for {kind}",
+        "notOffered": "{name} (no longer offered)"
       },
       "time": {
         "picturesWhat": "{n, plural, one {# picture} other {# pictures}}, one a shot",

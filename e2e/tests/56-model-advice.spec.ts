@@ -273,6 +273,22 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await shot(page, "images-cannot-run");
     });
 
+    test("a computer without a graphics card: both Studios say that it will be slow, and no time (M3)", async ({ page }) => {
+      const slow = (rows: Row[]) => rows.forEach((row) => Object.assign(row, { estimatedGenerationSeconds: null, estimatedGenerationSecondsCuda: null, fit: { ...FITS, onProcessor: true } }));
+      await mockImages(page, { kleinInstalled: true }, slow);
+      await mockVideos(page, slow);
+      await showExperimentalTabs(page);
+      for (const [tab, picker, id] of [["Images", ".image-studio__model select", "advice/klein"], ["Video", ".video-studio__picker select", "advice/ltx"]] as const) {
+        await goTo(page, tab, "Studio");
+        await page.locator(picker).first().selectOption(id);
+        const strip = page.locator(".run-estimate");
+        await expect(strip).toContainText("Slow without a graphics card; the time is not known", { timeout: 20_000 });
+        await expect(strip).not.toContainText(/About \d+ (s|min)/i);
+        await strip.scrollIntoViewIfNeeded();
+        await shot(page, `${tab.toLowerCase()}-no-card`);
+      }
+    });
+
     test("Video Studio: starts from a picture or words only, and the recommended model first", async ({ page }) => {
       await mockVideos(page);
       await showExperimentalTabs(page);
@@ -633,6 +649,65 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
       await eventually(dialog).toContainText(`LTX-Video: ${WARNED}`);
       await dialog.getByText(LEFT_OUT).scrollIntoViewIfNeeded();
       await shot(page, "film-large-do-the-rest");
+    });
+  });
+}
+
+// The backend's own answers: the film names a picture model that is not in the catalogue any more and a clip model that
+// is not on the disk, while others are.
+const GONE = "This film uses Old-Picture-1, which is no longer offered on this computer. Choose another model for the film, under Models on Overview.";
+const NOT_HERE = "This film uses LTX-Video, which is not installed. Install it, or choose another model for the film, under Models on Overview.";
+
+for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 }]) {
+  test.describe(`a film whose model left the catalogue, ${viewport.width} x ${viewport.height}`, () => {
+    test.use({ viewport });
+    test.setTimeout(300_000);
+
+    test("every screen says so by the model's name, and none that no model is installed (M1)", async ({ page, request }) => {
+      const project = await seedProject(request, { name: `Old Film ${viewport.width}`, shots: 2, prompt: "a lighthouse at dawn" });
+      const op = async (name: string, args: Record<string, unknown>) => {
+        const loaded = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json();
+        const saved = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, { headers, data: { revision: loaded.project.revision, op: name, args } });
+        expect(saved.ok(), await saved.text()).toBeTruthy();
+        return (await saved.json()).project;
+      };
+      const made = await op("edit_project", { defaults: { imageModel: "some-maker/Old-Picture-1", finalImageModel: "some-maker/Old-Picture-1", videoModel: "Lightricks/LTX-Video" } });
+      await op("edit_shot", { shotId: made.shots[1].id, startFrom: "text" });
+      await op("add_reference", { kind: "style", name: "", description: "foggy blue dawn, soft light" });
+      await mockImages(page);
+      await mockVideos(page, (rows) => Object.assign(rows[0], { id: "Lightricks/LTX-Video", name: "LTX-Video", availableLocally: false, hasLocalData: false }));
+      const screen = async (name: string) => {
+        await shot(page, `film-gone-${name}`);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), name).toBeLessThanOrEqual(0);
+        await expect(page.locator("body")).not.toContainText(/no (picture|clip|image|video|picture or clip) model (is installed|can run)|some-maker|Lightricks\//i);
+      };
+      await openProject(page, project.name, "Overview");
+      const models = page.getByRole("region", { name: "Models" });
+      await eventually(page.getByTestId("waiting-pictures")).toContainText(GONE);
+      await eventually(page.getByTestId("waiting-clips")).toContainText(NOT_HERE);
+      const picker = models.getByLabel("Pictures");
+      await expect(picker).toBeEnabled();
+      await expect(picker.locator("option:checked")).toHaveText("Old-Picture-1 (no longer offered)");
+      await expect(picker.locator("option", { hasText: "Iris-3B Turbo" })).toHaveCount(1); // another to pick
+      await expect(models.getByLabel("Clips").locator("option:checked")).toHaveText("LTX-Video (not installed)");
+      await page.getByTestId("waiting-pictures").scrollIntoViewIfNeeded();
+      await screen("models");
+      await eventually(page.getByRole("region", { name: "What it takes" })).toContainText(GONE);
+      await openProjectTab(page, "Style");
+      await eventually(page.locator("[data-flow-step=style]")).toContainText(GONE);
+      await screen("style");
+      for (const [step, sentence] of [["Pictures", GONE], ["Clips", NOT_HERE]] as const) {
+        await openProjectTab(page, step);
+        await eventually(page.getByText(sentence)).toHaveCount(1);
+        await page.getByText(sentence).scrollIntoViewIfNeeded();
+        await screen(step.toLowerCase());
+      }
+      await page.locator(".project-shell__actions").getByRole("button", { name: /Do the rest for me/ }).click();
+      const dialog = page.getByTestId("rest-dialog");
+      await eventually(dialog).toContainText(GONE);
+      await eventually(dialog).toContainText(NOT_HERE);
+      await dialog.getByText(GONE).scrollIntoViewIfNeeded();
+      await screen("do-the-rest");
     });
   });
 }

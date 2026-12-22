@@ -1,7 +1,8 @@
 /**
- * A film's model that is on the disk but is not used: it waits for its engine, or it is probably too large here and
- * Automatic leaves it out (`waiting_model` in `mcp_bridge/models.py`). The one place for what every film screen says
- * about it and for the button that helps, and for the warning about a too large model that was chosen for the film.
+ * A film's model that is not used: it is on the disk and waits for its engine, or is probably too large here and
+ * Automatic leaves it out, or the film names one that is not on the disk (`waiting_model` in `mcp_bridge/models.py`).
+ * The one place for what every film screen says about it and for the button that helps, and for the warning about a too
+ * large model that was chosen for the film.
  */
 import i18next from "i18next";
 import { useTranslation } from "react-i18next";
@@ -18,6 +19,11 @@ const named = (name: string, reason: string): string =>
 
 /** "LTX-2.5: This model runs on the LTX-2.3 MLX engine, which is not installed yet.", and its size when that is a second reason. */
 export function waitingText(model: WaitingModel): string {
+  if (model.absent) {
+    return model.absent === "not-offered"
+      ? i18next.t("studio:waitingModel.notOffered", { name: model.name, defaultValue: "This film uses {name}, which is no longer offered on this computer. Choose another model for the film, under Models on Overview." })
+      : i18next.t("studio:waitingModel.notInstalled", { name: model.name, defaultValue: "This film uses {name}, which is not installed. Install it, or choose another model for the film, under Models on Overview." });
+  }
   if (model.tooLarge?.overTotal) {
     return i18next.t("studio:waitingModel.overTotal", {
       name: model.name, need: model.tooLarge.needGb ?? "?",
@@ -64,6 +70,11 @@ export function refusalText(error: string, ready: LeadReady | null | undefined):
 
 /** The same in a few words, for a table: "mflux engine not installed". */
 export function waitingStatus(model: WaitingModel): string {
+  if (model.absent) {
+    return model.absent === "not-offered"
+      ? i18next.t("studio:waitingModel.notOfferedShort", { defaultValue: "No longer offered" })
+      : i18next.t("studio:statusLine.notInstalled", { defaultValue: "Not installed" });
+  }
   return model.engineMissing
     ? engineStatusText(model.engineMissing)
     : i18next.t("studio:advice.tooLarge", { defaultValue: "Probably too large here" });
@@ -101,8 +112,8 @@ export function StepModelNote({ estimate, kind, reason, onOpenAppTab, runAnyway 
   );
 }
 
-/** Under a film's model picker: the chosen model is probably too large, or the chosen or Automatic model waits for an
- * engine whose Install button is in its Studio (the other engines have a notice of their own there,
+/** Under a film's model picker: the chosen model is probably too large or is not on the disk, or the chosen or Automatic
+ * model waits for an engine whose Install button is in its Studio (the other engines have a notice of their own there,
  * `EngineMissingNotice`, which says nothing about its size), or Automatic leaves the one on the disk out. */
 export function WaitingModelNote({ ready, line, onOpenAppTab }: { ready: LeadReady | null | undefined; line: "pictures" | "clips"; onOpenAppTab?: OpenAppTab }) {
   const facts = ready?.lines.find((entry) => entry.id === line);
@@ -112,7 +123,8 @@ export function WaitingModelNote({ ready, line, onOpenAppTab }: { ready: LeadRea
   return (
     <div className="callout warning" role="status" data-testid={`waiting-${line}`}>
       <p>{waitingText(model)}</p>
-      <div><WaitingModelHelp model={model} kind={line === "pictures" ? "image" : "video"} onOpenAppTab={onOpenAppTab} /></div>
+      {/* Another model is chosen right here in the picker above, and the row has its own way to get one. */}
+      {model.absent ? null : <div><WaitingModelHelp model={model} kind={line === "pictures" ? "image" : "video"} onOpenAppTab={onOpenAppTab} /></div>}
     </div>
   );
 }

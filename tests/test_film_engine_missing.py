@@ -230,3 +230,140 @@ class FilmWithATooLargeModelTests(StoryboardRouteCase):
         self.assertEqual(studio_gate.clean_overrides(plan, chosen, object()), chosen)
         with self.assertRaisesRegex(ValueError, "not an installed image model"):
             studio_gate.clean_overrides(plan, {"c1": {"model": "org/none"}}, object())
+
+
+class FilmWithAModelThatIsNotHereTests(StoryboardRouteCase):
+    """The film names a model that is not on the disk: it left the catalogue, or was removed. Every answer says that of
+    this film's model, by its name, and never that no model is installed: others are."""
+
+    OLD = "some-maker/Old-Picture-1"
+
+    def setUp(self):
+        super().setUp()
+        rows = {"image": [{**BIG_IMAGE, "fit": {"status": "fits"}}],
+                "video": [{**BIG_VIDEO, "fit": {"status": "fits"}},
+                          {**BIG_VIDEO, "id": "org/removed", "name": "Removed Clips", "availableLocally": False}]}
+        patch = mock.patch.object(bridge_models, "_families", side_effect=lambda _s, kind: [{"name": "F", "variants": rows.get(kind, [])}])
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
+
+    def test_every_answer_names_it_and_says_what_happened_to_it(self):
+        from backend_service.mcp_bridge import tools
+        from backend_service.storyboard import candidates
+        from backend_service.storyboard.store import default_store
+
+        pid, data = self.create()
+        self.op(pid, data["project"]["revision"], "edit_project",
+                {"defaults": {"imageModel": self.OLD, "finalImageModel": self.OLD, "videoModel": "org/removed"}})
+        lines = {line["id"]: line for line in self.get(f"/projects/{pid}/lead/ready")["lines"]}
+        estimate = self.post(f"/projects/{pid}/estimate", {"what": "both"})
+        old = {"id": self.OLD, "name": "Old-Picture-1", "absent": "not-offered"}
+        removed = {"id": "org/removed", "name": "Removed Clips", "absent": "not-installed"}
+        self.assertEqual((estimate["waiting"], lines["pictures"]["waiting"], lines["clips"]["waiting"]),
+                         ({"image": old, "video": removed}, old, removed))
+        self.assertEqual([(lines[i]["level"], lines[i]["code"], lines[i]["model"]) for i in ("pictures", "clips")],
+                         [("stop", "not-offered", "Old-Picture-1"), ("stop", "not-installed", "Removed Clips")])
+        self.assertEqual(estimate["missing"], [
+            "The project's image model, Old-Picture-1, cannot run. It is no longer offered on this computer. Choose another one for the film.",
+            "The project's video model, Removed Clips, cannot run. It is not installed. Install it, or choose another one for the film."])
+        self.assertEqual([failure.classify(text) for text in estimate["missing"]], ["model-missing"] * 2)
+        # An agent that names it is told what is installed, never that it is downloaded.
+        with self.assertRaisesRegex(tools.ToolError, "'some-maker/Old-Picture-1' is not an installed image model. Installed: Tongyi-MAI/Z-Image-Turbo"):
+            tools._pick_variant(SimpleNamespace(app=self.request.app), "image", self.OLD)
+        # Style and Cast price their pictures with the same model.
+        self.op(pid, self.get(f"/projects/{pid}")["project"]["revision"], "add_reference", {"kind": "style", "name": "", "description": "wood"})
+        project = default_store().load(pid)
+        with mock.patch.object(candidates, "plan", side_effect=candidates.NoPictureModel("none")):
+            priced = candidates.price(self.request, project, project.references.styles[0].id, 4)
+        self.assertEqual((priced["waiting"], priced["missing"]),
+                         (old, ["This film uses Old-Picture-1. It is no longer offered on this computer. Choose another one for the film."]))
+
+    def test_automatic_and_a_model_that_can_run_wait_for_nothing(self):
+        for model in (None, BIG_IMAGE["id"]):
+            self.assertIsNone(bridge_models.waiting_model(None, "image", model))
+
+
+class FilmWithAModelThatLacksItsEngineAndIsTooLargeTests(StoryboardRouteCase):
+    """Both at once: it fell between the two checks, and every screen said that no model is installed."""
+
+    def setUp(self):
+        super().setUp()
+        self.rows = {"image": [{**IMAGE, **TOO_LARGE}], "video": [{**VIDEO, **TOO_LARGE}]}
+        for patch in (
+            mock.patch.object(bridge_models, "_families",
+                              side_effect=lambda _s, kind: [{"name": "F", "variants": self.rows.get(kind, [])}]),
+            mock.patch.object(engine_presence, "installed", side_effect=lambda name: name not in {"sdcpp", "ltx2-mlx"}),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def assertSaysBoth(self, text, row, engine):
+        self.assertIn(row["name"], text)
+        self.assertLess(text.index(f"It needs the {engine} engine, which is not installed."),
+                        text.index("It is also probably too large for this computer: it takes about 60.2 GB"), text)
+        self.assertNotIn("model is installed", text)
+
+    def test_every_answer_gives_both_reasons_the_engine_first(self):
+        from backend_service.mcp_bridge import tools
+
+        ctx = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
+        pid, data = self.create()
+        for chosen in (False, True):
+            if chosen:
+                self.op(pid, data["project"]["revision"], "edit_project",
+                        {"defaults": {"imageModel": IMAGE["id"], "videoModel": VIDEO["id"]}})
+            lines = {line["id"]: line for line in self.get(f"/projects/{pid}/lead/ready")["lines"]}
+            estimate = self.post(f"/projects/{pid}/estimate", {"what": "both"})
+            for kind, line_id, row, engine, key, text in (
+                ("image", "pictures", IMAGE, "stable-diffusion.cpp", "sdcpp", estimate["missing"][0]),
+                ("video", "clips", VIDEO, "LTX-2.3 MLX", "ltx2-mlx", estimate["missing"][1]),
+            ):
+                line = lines[line_id]
+                self.assertEqual((line["code"], line["modelId"]), ("engine-missing", row["id"]))
+                for waiting in (line["waiting"], estimate["waiting"][kind]):
+                    self.assertEqual((waiting["engineMissing"]["engine"], waiting["tooLarge"]), (key, FIGURES))
+                self.assertSaysBoth(text, row, engine)
+        for model in (None, IMAGE["id"]):
+            with self.assertRaises(tools.ToolError) as refused:
+                tools._pick_variant(ctx, "image", model)
+            self.assertSaysBoth(str(refused.exception), IMAGE, "stable-diffusion.cpp")
+        self.assertSaysBoth(tools.list_models(ctx, {"kind": "video"})["hint"], VIDEO, "LTX-2.3 MLX")
+        text = bridge_models.nothing_automatic(None, "image")
+        self.assertEqual(failure.classify(text), "engine-missing")
+
+    def test_the_model_named_is_the_one_nearest_to_running(self):
+        """An engine to install, before a model to choose oneself, before both; among too large ones the smallest."""
+        def large(name, need, engine):
+            return {**IMAGE, "id": name, "name": name, "engine": engine, "fit": {"status": "wont-fit", "needGb": need, "usableGb": 48.0}}
+
+        both, both_less = large("both", 90.0, "sdcpp"), large("both-less", 70.0, "sdcpp")
+        big, big_less = large("big", 80.0, "diffusers"), large("big-less", 60.0, "diffusers")
+        order = [both, both_less, big, big_less, {**IMAGE, "id": "waits", "name": "waits"}]
+        for expected in ("waits", "big-less", "big", "both-less", "both"):
+            self.rows["image"] = order
+            waiting = bridge_models.waiting_model(None, "image")
+            self.assertEqual(waiting["id"], expected)
+            self.assertEqual(("engineMissing" in waiting, "tooLarge" in waiting), ("big" not in expected, expected != "waits"))
+            order = [row for row in order if row["id"] != expected]
+
+
+class FailedShotTests(StoryboardRouteCase):
+    def test_a_shot_that_failed_because_only_a_too_large_model_is_there_says_so(self):
+        rows = [{"name": "F", "variants": [BIG_IMAGE]}]
+        with mock.patch.object(bridge_models, "_families", return_value=rows):
+            text = bridge_models.nothing_automatic(None, "image")
+        got = failure.result_failure(BatchResult(shotId="s1", kind="still", state="failed", error=text))
+        self.assertEqual((got["code"], got["action"]), ("model-too-large", "open-models"))
+        self.assertNotIn("not installed", got["message"])
+
+    def test_a_shot_that_failed_for_its_engine_says_so(self):
+        """Its text has "is not installed" in it, which read as "The model this shot needs is not installed."."""
+        with mock.patch.object(engine_presence, "installed", return_value=False):
+            for row, engine in ((IMAGE, "stable-diffusion.cpp"), (VIDEO, "LTX-2.3 MLX")):
+                gate = engine_presence.missing_engine(row)["message"]
+                for text in (gate, f"No image model can run yet. {row['name']} is downloaded. {gate}"):
+                    got = failure.result_failure(BatchResult(shotId="s1", kind="clip", state="failed", error=text))
+                    self.assertEqual((got["code"], got["action"], got["engine"]), ("engine-missing", "open-models", engine))
+        plain = failure.result_failure(BatchResult(shotId="s1", kind="clip", state="failed", error="Wan is not installed locally."))
+        self.assertEqual((plain["code"], plain.get("engine")), ("model-missing", None))

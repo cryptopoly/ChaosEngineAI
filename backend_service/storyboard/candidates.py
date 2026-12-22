@@ -201,7 +201,7 @@ def price(request: Any, project: Project, ref_id: str, count: int, model: str | 
     modelName, width, height, references, note, estimate, missing, waiting}``; ``missing`` names a picture model to
     install when none can run, or says why the one on the disk is not used (``waiting``: ``waiting_model``).
     ``ValueError`` for an unknown reference."""
-    from backend_service.mcp_bridge.models import waiting_model, waiting_reason
+    from backend_service.mcp_bridge.models import waiting_model, waiting_sentence
     from backend_service.storyboard.store import default_store
 
     kind = kind_of(project, ref_id)
@@ -214,7 +214,7 @@ def price(request: Any, project: Project, ref_id: str, count: int, model: str | 
     except NoPictureModel:
         # Like the batch estimate: no picture model is an answer, not an error (a plain sentence in ``missing``).
         waiting = waiting_model(request.app.state.chaosengine, "image", candidate_make.model_id(request, project, model))
-        reason = f"{waiting['name']} is downloaded. {waiting_reason(waiting)}" if waiting else NO_MODEL_SENTENCE
+        reason = waiting_sentence(waiting) if waiting else NO_MODEL_SENTENCE
         return {"count": job.count, "model": None, "modelName": None, "width": None, "height": None, "references": [],
                 "note": None, "estimate": None, "missing": [reason], "waiting": waiting}
     return {**job.model_dump(mode="json", include={"model", "modelName", "width", "height", "references", "note",

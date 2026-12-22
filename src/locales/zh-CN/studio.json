@@ -3208,7 +3208,10 @@
     "videoStudio": "打开视频工作室",
     "tooLarge": "{name} 已下载，但对这台电脑来说可能过大：它约需 {need} GB，而此处模型可用内存约为 {usable} GB。“自动”不会使用它。您仍可在“概览”的“模型”下为影片选择它。",
     "alsoTooLarge": "{engine}此外，它对这台电脑来说可能过大：约需 {need} GB，而此处模型可用内存约为 {usable} GB，因此“自动”不会使用它。",
-    "overTotal": "{name} 已下载，但无法在这台电脑上运行：它约需 {need} GB，超过了全部内存。请选择更小的模型。"
+    "overTotal": "{name} 已下载，但无法在这台电脑上运行：它约需 {need} GB，超过了全部内存。请选择更小的模型。",
+    "notOffered": "这部影片使用 {name}，但此电脑上已不再提供该模型。请在“概览”的“模型”中为影片选择其他模型。",
+    "notInstalled": "这部影片使用 {name}，但该模型尚未安装。请安装它，或在“概览”的“模型”中为影片选择其他模型。",
+    "notOfferedShort": "不再提供"
   },
   "emptyPick": {
     "pictures": "这里没有适合这台电脑的图片模型。",
@@ -4062,7 +4065,8 @@
         "narratorNote": "朗读没有说话人的台词。每个角色自己的声音在角色中设置。",
         "openVoice": "打开声音模型",
         "getModel": null,
-        "getModelFor": null
+        "getModelFor": null,
+        "notOffered": "{name}（不再提供）"
       },
       "time": {
         "picturesWhat": "{n, plural, other {# 张画面}}，每个镜头一张",

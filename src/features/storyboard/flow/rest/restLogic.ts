@@ -132,7 +132,7 @@ export type RestProblem =
   | { kind: "writerNotLoaded"; model: string | null }
   | { kind: "noPictures" }
   | { kind: "noClips" }
-  /** The model is on the disk, its engine is not installed. */
+  /** Why the model that is on the disk, or that the film names, is not used. */
   | { kind: "waiting"; media: "image" | "video"; model: WaitingModel };
 
 /** What stops the run before it starts: a model a step left needs, or its engine, is not installed (or the writer is not
@@ -154,8 +154,8 @@ export function restProblems(
   const [picture, clip] = [needs.pictures ? waiting("pictures") : null, needs.clips ? waiting("clips") : null];
   if (picture) out.push({ kind: "waiting", media: "image", model: picture });
   if (clip) out.push({ kind: "waiting", media: "video", model: clip });
-  if (needs.pictures && missing("pictures")) out.push({ kind: "noPictures" });
-  if (needs.clips && missing("clips")) out.push({ kind: "noClips" });
+  if (needs.pictures && !picture && missing("pictures")) out.push({ kind: "noPictures" });
+  if (needs.clips && !clip && missing("clips")) out.push({ kind: "noClips" });
   return out;
 }
 

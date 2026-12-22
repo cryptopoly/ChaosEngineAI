@@ -24,6 +24,20 @@ export function imageVariantEngineMissing(
   return Boolean(variant.engineMissing) || (Boolean(variant.nunchakuRepo) && nunchakuAvailable === false);
 }
 
+/**
+ * The size a run is made at with Preview on, as the backend works it out: 512 px on the long edge, then raised to
+ * the model's smallest side (``_apply_draft_resolution`` and ``_apply_min_side`` in app.py).
+ */
+export function previewSize(width: number, height: number, minSide?: number | null): { width: number; height: number } {
+  const scale = 512 / Math.max(width, height);
+  const drafted = (side: number) => (scale >= 1 ? side : Math.max(256, Math.floor(Math.round(side * scale) / 8) * 8));
+  const size = { width: drafted(width), height: drafted(height) };
+  const raise = (minSide ?? 0) / Math.min(size.width, size.height);
+  if (raise <= 1) return size;
+  const raised = (side: number) => Math.round((side * raise) / 16) * 16;
+  return { width: raised(size.width), height: raised(size.height) };
+}
+
 /** The row Image Studio opens on (see ``openingModel``), else the first family's default. */
 export function defaultImageVariantFor(
   families: ImageModelFamily[],

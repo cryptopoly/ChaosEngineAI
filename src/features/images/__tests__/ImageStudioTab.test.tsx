@@ -402,6 +402,21 @@ describe("Image Studio quality presets follow the model (M4)", () => {
   });
 });
 
+describe("Image Studio time estimate with Preview on (M20)", () => {
+  const seconds = (html: string) => html.match(/About [^<]*/)?.[0];
+  const row = { estimatedGenerationSeconds: 400, estimateRef: { width: 1024, height: 1024, frames: 1, steps: 20 } };
+
+  it("is the smaller run's, not the full size's", () => {
+    const full = render({ imageSteps: 20 }, row);
+    const preview = render({ imageSteps: 20, imageDraftMode: true }, row);
+    expect(seconds(full)).toBeTruthy();
+    expect(seconds(preview)).not.toBe(seconds(full));
+    expect(seconds(preview)).toBe(seconds(render({ imageSteps: 20, imageWidth: 512, imageHeight: 512 }, row)));
+    // A model with a smallest side runs at that side, Preview or not.
+    expect(seconds(render({ imageSteps: 20, imageDraftMode: true }, { ...row, minSide: 1024 }))).toBe(seconds(full));
+  });
+});
+
 describe("Image Studio pictures and the chosen model", () => {
   const pictures = [0, 1].map((n) => ({ path: `/pictures/ada-${n}.png`, name: `ada-${n}.png` }));
 

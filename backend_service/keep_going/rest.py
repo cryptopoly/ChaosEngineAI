@@ -114,13 +114,14 @@ def _untied(project: Any) -> dict[str, list[str]]:
 
 
 def _unseen(project: Any) -> dict[str, list[str]]:
-    """Per shot id with no picture yet, the every-shot characters its words do not show (``cast.unseen``, B1570)."""
+    """Per shot id with no picture yet, the every-shot characters its words do not show (``cast.unseen``, B1570). Not a
+    shot whose files are gone: it was made with the cast it has (ST-7)."""
     from backend_service.storyboard.cast import unseen
     from backend_service.storyboard.stages import has_picture
 
     out: dict[str, list[str]] = {}
     for shot in project.shots:
-        if not has_picture(shot):
+        if not has_picture(shot) and shot.status != "missing":
             left = unseen(project, shot)
             if left:
                 out[shot.id] = left

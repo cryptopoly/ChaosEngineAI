@@ -188,6 +188,7 @@ test("ST-7: a shot whose files are gone says so and can be made again; a clip th
   await openProject(page, film.name, "Pictures");
   const pictures = page.locator("#project-panel-pictures");
   await expect(pictures.getByText("3 of 4 shots have a picked picture.")).toBeVisible();
+  await expect(rail(page)).toContainText("Pictures3 of 4"); // the step bar counts as the card does
   await expect(pictures.getByText("File missing", { exact: true })).toHaveCount(2);
   await expect(pictures.locator("[data-shot-row]").nth(2).getByText("File missing", { exact: true })).toBeVisible();
   await pictures.locator("[data-shot-row]").nth(3).scrollIntoViewIfNeeded(); // a picture is asked for as it comes near

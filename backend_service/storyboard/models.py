@@ -12,7 +12,7 @@ import re
 import secrets
 from typing import Annotated, Any, Literal, Union
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PrivateAttr, model_validator
 
 SCHEMA_VERSION = 4
 MAX_SHOTS = 500
@@ -408,6 +408,9 @@ class Shot(_Model):
     lines: list[SpokenLine] = Field(default_factory=list, max_length=MAX_LINES)  # said aloud in the shot (B1489)
     # B1491: the film plays this shot's own sound even though music was found in it (``clip_sound.music_muted``).
     keepClipMusic: bool = False
+    # The file of the picture in use is gone (ST-7): set by ``store.check_media`` whenever a project is read or changed,
+    # never saved or sent.
+    _picture_gone: bool = PrivateAttr(default=False)
 
     def take(self, take_id: str | None) -> Take | None:
         return next((t for t in self.takes if t.id == take_id), None) if take_id else None

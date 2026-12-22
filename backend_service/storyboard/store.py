@@ -302,6 +302,7 @@ def check_media(project: Project, folder: Path) -> None:
     plays its clip, so a lost picture beside a clip that is there takes nothing out of the film (ST-7)."""
     for shot in project.shots:
         take = shot.active()
+        shot._picture_gone = bool(take and take.still and not has_file(folder, take.still))  # noqa: SLF001
         playing = (take.clip or take.still) if take else None
         if playing and not has_file(folder, playing):
             shot.status = "missing"
@@ -574,10 +575,11 @@ class ProjectStore:
             change(project, folder)
             for index, shot in enumerate(project.shots):
                 shot.order = index
+            # Re-validate the whole project: a change must not leave it in a state a load would refuse. Before the files
+            # are checked, since a rebuilt shot no longer knows that its picture is gone (ST-7).
+            project = Project.model_validate(dump(project))
             check_media(project, folder)
             deps.apply_stale(project)
-            # Re-validate the whole project: a change must not leave it in a state a load would refuse.
-            project = Project.model_validate(dump(project))
             return self._commit(project, folder, before, op, reversible)
 
     def _commit(self, project: Project, folder: Path, before: dict[str, Any], op: str, reversible: bool,

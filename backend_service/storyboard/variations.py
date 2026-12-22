@@ -92,7 +92,7 @@ def _why_not(shot: Shot, what: str, take_id: str | None = None) -> str | None:
             if take_id:
                 return "That take of shot {n} has no picture. Pick a take that has one."
             return "Shot {n} has no picture yet. Make its picture first, then ask for more clips."
-        if shot.status == "missing" and take is shot.active() and not take.clip:
+        if shot.status == "missing" and take is shot.active() and shot._picture_gone:  # noqa: SLF001
             return "Shot {n}'s picture file is missing. Make its picture again first."
     return None
 

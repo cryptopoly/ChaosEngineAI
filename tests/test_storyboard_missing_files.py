@@ -2,17 +2,23 @@
 
 from __future__ import annotations
 
+import json
 import time
 from unittest import mock
 
 import backend_service.mcp_bridge.tools  # noqa: F401 - loads storyboard_tools, which start_clips reads
 from backend_service.keep_going import rest
 from backend_service.keep_going.adapters import StoryboardAdapter
+from backend_service.keep_going.shot_list import checks_due
+from backend_service.storyboard import guide, stages
+from backend_service.storyboard import store as store_module
 from backend_service.storyboard import variations
 from backend_service.storyboard.batch import Batch, BatchRefused
+from backend_service.storyboard.models import dump
 from backend_service.storyboard.timeline import shot_ready
 from tests.storyboard_fixtures import FakeGenerators, fake_mp4
 from tests.test_do_the_rest import RestCase
+from tests.test_storyboard_routes import H, StoryboardRouteCase
 
 
 class LostCase(RestCase):
@@ -159,3 +165,90 @@ class LostInDoTheRest(LostCase):
         self.assertEqual(view.before_nudge[0], "step_failed")
         self.assertIn("The picture of shot 1 cannot be found.", view.before_nudge[1])
         self.assertIn("make none of it again by yourself", self.film(project).next_step(""))
+
+
+class StepBarAgrees(LostCase):
+    """The step bar, the run and the Pictures card count a lost picture the same way (ST-7)."""
+
+    def film_of(self, project):
+        return self.op(project, "set_flow", styleSkipped=True, castSkipped=True)
+
+    def count(self, project):
+        bar = guide.build(project, folder=self.folder(project))["stages"]["stages"]
+        step = next(s for s in bar if s["id"] == "pictures")
+        return step["short"]["n"], step["short"]["total"], step["status"]
+
+    def lost(self, *kinds):
+        return self.lose(self.make(self.film_of(self.new(shots=2)), "both" if "clip" in kinds else "still"), *kinds)
+
+    def test_a_lost_picture_is_not_counted_and_is_again_when_its_file_returns(self):
+        for kinds in (("still",), ("still", "clip")):
+            project = self.lost(*kinds)
+            self.assertEqual(self.count(project), (1, 2, "in-progress"), kinds)
+            self.assertEqual(self.film(project).lost_pictures, [1], kinds)
+            for kind in kinds:
+                (self.folder(project) / getattr(project.shots[0].active(), kind)).write_bytes(b"back")
+            project = self.store.load(project.id)
+            self.assertEqual(self.count(project), (2, 2, "done"), kinds)
+            self.assertEqual(self.film(project).lost_pictures, [], kinds)
+
+    def test_a_lost_clip_or_a_picture_whose_clip_is_there_changes_no_count(self):
+        for kind in ("clip", "still"):
+            project = self.lose(self.make(self.film_of(self.new(shots=2))), kind)
+            self.assertEqual(self.count(project), (2, 2, "done"), kind)
+
+    def test_an_edit_an_undo_and_a_redo_keep_the_count(self):
+        project = self.lost("still", "clip")
+        project = self.op(project, "edit_shot", shotId=project.shots[1].id, title="A new name")
+        self.assertEqual((self.count(project), self.film(project).lost_pictures), ((1, 2, "in-progress"), [1]))
+        project = self.store.undo(project.id, project.revision)
+        self.assertEqual((self.count(project), self.film(project).lost_pictures), ((1, 2, "in-progress"), [1]))
+        project = self.store.redo(project.id, project.revision)
+        self.assertEqual((self.count(project), self.film(project).lost_pictures), ((1, 2, "in-progress"), [1]))
+
+    def test_it_is_never_saved_nor_sent(self):
+        project = self.lost("still", "clip")
+        fields = set(dump(project.shots[0]))
+        project = self.op(project, "edit_shot", shotId=project.shots[1].id, title="A new name")
+        saved = json.loads((self.folder(project) / "project.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(saved["shots"][0]), fields)
+        self.assertFalse([f for f in fields if f.startswith("_") or "gone" in f.lower()])
+        self.assertNotIn("picture_gone", json.dumps(saved) + json.dumps(dump(project)) + project.model_dump_json())
+
+    def test_a_run_leaves_the_words_and_the_cast_of_a_lost_shot_alone(self):
+        project = self.new(shots=2)
+        project = self.op(self.op(project, "set_flow", styleSkipped=True), "add_reference", kind="character", name="Mara",
+                          description="A keeper", inEveryShot=True)
+        project = self.lose(self.lose(self.make(project, "still"), "still"), "still", shot=1)
+        self.assertEqual(rest._unseen(project), {})  # noqa: SLF001 - her name is not in the words; the pictures had her
+        with mock.patch.object(rest, "checks_to_fix", return_value=[{"code": "equal-run"}]):
+            self.assertFalse(checks_due(project, lambda: True))  # a film that was made is not a new one
+
+    def test_the_lead_is_not_told_to_make_a_lost_picture_for_a_clip(self):
+        project = self.lost("still")
+        project = self.op(project, "add_reference", kind="character", name="Mara", description="A keeper", inEveryShot=True)
+        self.assertFalse(stages.clip_needs_picture(project, project.shots[0]))
+
+
+class ApiAnswers(StoryboardRouteCase):
+    def test_every_answer_has_the_count_and_not_the_private_fact(self):
+        pid, _data = self.create(shots=2)
+        store = store_module.default_store()
+        g = FakeGenerators(self.src)
+        batch = Batch(store, pid, "both", g.make_still, g.make_clip, g.unload, g.last_frame)
+        batch.start(store.load(pid).revision)
+        batch.run()
+        project = store.load(pid)
+        take = project.shots[0].active()
+        for rel in (take.still, take.clip):
+            (store.folder(pid) / rel).unlink()
+        url = f"/api/storyboard/projects/{pid}"
+        edit = {"revision": project.revision, "op": "edit_shot", "args": {"shotId": project.shots[1].id, "title": "New"}}
+        answers = [self.client.get(url, headers=H), self.client.post(f"{url}/ops", json=edit, headers=H)]
+        for path in ("undo", "redo"):
+            answers.append(self.client.post(f"{url}/{path}", json={"revision": answers[-1].json()["project"]["revision"]}, headers=H))
+        for answer in answers:
+            self.assertEqual(answer.status_code, 200, answer.text)
+            self.assertNotIn("picture_gone", answer.text)
+            step = next(s for s in answer.json()["guide"]["stages"]["stages"] if s["id"] == "pictures")
+            self.assertEqual((step["short"]["n"], step["short"]["total"]), (1, 2))

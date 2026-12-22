@@ -371,7 +371,6 @@ def _render_state(folder: Path, newest_change: float) -> tuple[str, str | None, 
 def film_state(project: Any, folder: Path) -> FilmState:
     """Read one loaded project (``storyboard.models.Project``) and its folder."""
     from backend_service.storyboard.batch_queue import superseded
-    from backend_service.storyboard.store import has_file
 
     shots = sorted(project.shots, key=lambda s: s.order)
     state = FilmState(project_id=project.id, name=project.name, revision=project.revision, shots=len(shots),
@@ -386,7 +385,7 @@ def film_state(project: Any, folder: Path) -> FilmState:
             state.no_prompt.append(number)
         if shot.status == "missing":
             state.missing_files.append(number)
-            has_picture = bool(take and take.still and has_file(folder, take.still))
+            has_picture = bool(take and take.still and not shot._picture_gone)  # noqa: SLF001
             left = left or has_picture
             if shot.startFrom == "upload" or take and take.clip and take.origin == "upload":
                 state.lost_footage.append(number)

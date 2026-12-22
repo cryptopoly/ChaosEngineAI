@@ -406,6 +406,8 @@ const MFLUX_GAP = { engine: "mflux", name: "mflux", installable: true, noBuild: 
 const MLX_GAP = { engine: "ltx2-mlx", name: "LTX-2.3 MLX", installable: true, noBuild: false, downloadGb: 1, message: "" };
 const KLEIN_WAITS = { id: "advice/klein", name: "FLUX 3 Image Klein", engineMissing: MFLUX_GAP };
 const LTX_WAITS = { id: "advice/ltx", name: "LTX-2.5 · distilled 4-bit", engineMissing: MLX_GAP };
+// Each wait ends when the text is there; on a very busy computer that takes longer than the usual 5 s.
+const eventually = expect.configure({ timeout: 60_000 });
 const KLEIN_SENTENCE = "FLUX 3 Image Klein: This model runs on the mflux engine, which is not installed yet.";
 const LTX_SENTENCE = "LTX-2.5 · distilled 4-bit: This model runs on the LTX-2.3 MLX engine, which is not installed yet.";
 
@@ -413,7 +415,7 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
   for (const theme of ["dark", "light"] as const) {
     test.describe(`a film whose models wait for their engines, ${theme}, ${viewport.width} x ${viewport.height}`, () => {
       test.use({ viewport });
-      test.setTimeout(120_000);
+      test.setTimeout(300_000);
 
       test("Overview, Style and Do the rest give the reason and the way to the engine (M1)", async ({ page, request }) => {
         const project = await seedProject(request, { name: `Waiting Film ${theme} ${viewport.width}`, shots: 2, prompt: "a lighthouse at dawn" });
@@ -442,10 +444,12 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
           { id: "clips", level: "stop", code: "engine-missing", model: LTX_WAITS.name, modelId: LTX_WAITS.id, waiting: LTX_WAITS },
           READY.lines[2],
         ] } }));
+        // Asked once here, not by every screen: the answer is the same and the backend may be slow.
+        const asked = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/estimate`, { headers, data: { what: "both" } });
+        expect(asked.ok(), await asked.text()).toBeTruthy();
+        const estimate = await asked.json();
         await page.route(`${film}/estimate`, async (route: Route) => {
-          const response = await route.fetch();
-          const body = await response.json();
-          await route.fulfill({ response, json: { ...body, seconds: null, stillSeconds: null, clipSeconds: null, waiting: { image: KLEIN_WAITS, video: LTX_WAITS },
+          await route.fulfill({ json: { ...estimate, seconds: null, stillSeconds: null, clipSeconds: null, waiting: { image: KLEIN_WAITS, video: LTX_WAITS },
             missing: ["The project's image model, FLUX 3 Image Klein, cannot run yet. It needs the mflux engine, which is not installed. Install it from Image Studio."] } });
         });
         await page.route(`${film}/candidates/estimate**`, (route: Route) =>
@@ -461,45 +465,45 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
 
         await openProject(page, project.name, "Overview");
         const models = page.getByRole("region", { name: "Models" });
-        await expect(page.getByTestId("waiting-pictures")).toContainText(KLEIN_SENTENCE, { timeout: 20_000 });
-        await expect(page.getByTestId("waiting-clips")).toContainText(LTX_SENTENCE);
-        await expect(models.locator("option", { hasText: "FLUX 3 Image Klein" }).first()).toHaveText("FLUX 3 Image Klein (recommended) · Needs mflux");
-        await expect(models.locator("option", { hasText: "LTX-2.5" }).first()).toHaveText("LTX-2.5 · distilled 4-bit (recommended) · Needs LTX-2.3 MLX");
+        await eventually(page.getByTestId("waiting-pictures")).toContainText(KLEIN_SENTENCE);
+        await eventually(page.getByTestId("waiting-clips")).toContainText(LTX_SENTENCE);
+        await eventually(models.locator("option", { hasText: "FLUX 3 Image Klein" }).first()).toHaveText("FLUX 3 Image Klein (recommended) · Needs mflux");
+        await eventually(models.locator("option", { hasText: "LTX-2.5" }).first()).toHaveText("LTX-2.5 · distilled 4-bit (recommended) · Needs LTX-2.3 MLX");
         await page.getByTestId("waiting-pictures").scrollIntoViewIfNeeded();
         await screen("models");
         const times = page.getByRole("region", { name: "What it takes" });
         await times.scrollIntoViewIfNeeded();
-        await expect(times).toContainText(`${KLEIN_SENTENCE} ${LTX_SENTENCE}`);
+        await eventually(times).toContainText(`${KLEIN_SENTENCE} ${LTX_SENTENCE}`);
         await screen("times");
 
         await openProjectTab(page, "Style");
-        await expect(page.locator("[data-flow-step=style]")).toContainText(KLEIN_SENTENCE);
+        await eventually(page.locator("[data-flow-step=style]")).toContainText(KLEIN_SENTENCE);
         await page.getByText(KLEIN_SENTENCE).first().scrollIntoViewIfNeeded();
         await screen("style");
 
         await openProjectTab(page, "Cast");
-        await expect(page.locator("[data-flow-step=cast]")).toContainText(KLEIN_SENTENCE);
+        await eventually(page.locator("[data-flow-step=cast]")).toContainText(KLEIN_SENTENCE);
         await page.getByText(KLEIN_SENTENCE).first().scrollIntoViewIfNeeded();
         await screen("cast");
         for (const step of ["Shots", "Pictures", "Clips", "Timeline"] as const) {
           await openProjectTab(page, step);
           const reason = page.getByText(/It needs the mflux engine/).first();
-          if (step === "Pictures") await expect(reason).toBeVisible();
+          if (step === "Pictures") await eventually(reason).toBeVisible();
           if (await reason.isVisible()) await reason.scrollIntoViewIfNeeded();
           await screen(step.toLowerCase());
         }
 
         await page.locator(".project-shell__actions").getByRole("button", { name: /Do the rest for me/ }).click();
         const dialog = page.getByTestId("rest-dialog");
-        await expect(dialog).toContainText(KLEIN_SENTENCE);
-        await expect(dialog).toContainText(LTX_SENTENCE);
-        await expect(dialog.getByRole("button", { name: /^Get a (picture|clip) model$/ })).toHaveCount(0);
-        await expect(dialog.getByRole("button", { name: "Start", exact: true })).toBeDisabled();
+        await eventually(dialog).toContainText(KLEIN_SENTENCE);
+        await eventually(dialog).toContainText(LTX_SENTENCE);
+        await eventually(dialog.getByRole("button", { name: /^Get a (picture|clip) model$/ })).toHaveCount(0);
+        await eventually(dialog.getByRole("button", { name: "Start", exact: true })).toBeDisabled();
         await dialog.getByText(KLEIN_SENTENCE).scrollIntoViewIfNeeded();
         await screen("do-the-rest");
         // The button opens the Studio on that model, where its engine is installed.
         await dialog.getByRole("button", { name: "Open Image Studio" }).click();
-        await expect(page.locator(".image-studio__model select").first()).toHaveValue("advice/klein", { timeout: 20_000 });
+        await eventually(page.locator(".image-studio__model select").first()).toHaveValue("advice/klein");
       });
     });
   }

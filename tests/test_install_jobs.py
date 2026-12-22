@@ -221,6 +221,14 @@ class ScriptInstallTests(_Box):
                     self.assert_becomes(lambda: {**self._status(), "attempts": len(self._status()["attempts"])}, {
                         **failed, "attempts": 3, "packageIndex": 3, "percent": 50.0})
 
+    def test_a_long_output_keeps_its_last_lines(self) -> None:
+        self._prepare(SCRIPTS[0], "echo PHASE:preflight\nseq -f 'a line of some length, number %g' 1 500")
+        self._start()
+        output = "\n".join(f"a line of some length, number {n}" for n in range(101, 501))[-8000:]
+        self.assert_becomes(self._status, {
+            **self._running(1, [self._attempt("preflight", output)]), "phase": "done", "percent": 100.0, "finishedAt": True, "done": True,
+            "message": f"mflux installed ready in {self.venv}"})
+
     def test_a_script_that_cannot_be_started(self) -> None:
         for row in SCRIPTS:
             with self.subTest(row.title):
@@ -496,6 +504,15 @@ class PackInstallTests(_Box):
                 self.checked.set()
                 self.assert_becomes(lambda: {"phase": self._status()["phase"], "startedAt": 1, "finishedAt": self._status()["finishedAt"]},
                                     {"phase": "cancelled", "startedAt": True, "finishedAt": True})
+
+    def test_a_long_output_keeps_its_last_lines(self) -> None:
+        for name in PACKS:
+            with self.subTest(name):
+                pack = self._prepare(name)
+                at, _log = self._until(1)
+                self._go(1, "\n".join(f"line {n}" for n in range(500)), code=1)
+                self.assert_becomes(self._status, self._ended(at, "error", error=mock.ANY, log=[f"line {n}" for n in range(460, 500)]))
+                self.assertEqual(len(pack.module._JOB.log), 400)
 
     def test_a_cancel_stops_the_command_that_runs(self) -> None:
         for name in PACKS:

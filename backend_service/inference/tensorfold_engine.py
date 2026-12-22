@@ -39,6 +39,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.addon_python import python_gone_reason
 from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.inference._constants import MLX_LOAD_TIMEOUT_SECONDS
 from backend_service.reasoning_split import ThinkingTokenFilter
@@ -83,8 +84,12 @@ _TENSORFOLD_VENV = Path.home() / ".chaosengine" / "tensorfold-venv"
 # lane's 120 s. Cancelling closes the connection, which the server notices.
 _REQUEST_TIMEOUT_SECONDS = 900.0
 _HEALTH_POLL_SECONDS = 1.0
-_NOT_INSTALLED = "TensorFold is not installed. Install it from the launch settings or the Setup tab."
 _SERVER_LOG_PREFIX = "[tensorfold]"
+
+
+def _not_installed() -> str:
+    return python_gone_reason("TensorFold", _TENSORFOLD_VENV) or (
+        "TensorFold is not installed. Install it from the launch settings or the Setup tab.")
 
 
 class _ReplyBudgetError(RuntimeError):
@@ -224,7 +229,7 @@ class TensorFoldEngine(BaseInferenceEngine):
             sibling = Path(self.capabilities.tensorfoldPythonPath).parent / "tensorfold"
             if sibling.exists():
                 return str(sibling)
-        raise RuntimeError(_NOT_INSTALLED)
+        raise RuntimeError(_not_installed())
 
     def _cleanup_process(self) -> None:
         if self.process is not None and self.process.poll() is None:
@@ -361,7 +366,7 @@ class TensorFoldEngine(BaseInferenceEngine):
         progress_callback: Callable[[dict[str, Any]], None] | None = None,
     ) -> LoadedModelInfo:
         if not self.capabilities.tensorfoldAvailable:
-            raise RuntimeError(_NOT_INSTALLED)
+            raise RuntimeError(_not_installed())
 
         self.unload_model()
         binary = self._tensorfold_bin()

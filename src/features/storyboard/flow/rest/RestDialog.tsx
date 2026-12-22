@@ -143,6 +143,16 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
   const { t } = useTranslation("studio");
   const dialog = useRef<HTMLDivElement>(null);
   useDialogFocus(dialog, { onEscape: onCancel });
+  // A button that goes away while it has the keyboard (Install, once it is done) hands it on: to Start, or to the heading
+  // until Start is possible.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const start = useRef<HTMLButtonElement>(null);
+  const focused = useRef<Element | null>(null);
+  useEffect(() => {
+    const has = document.activeElement;
+    const gone = focused.current !== null && !focused.current.isConnected && (has === null || has === document.body);
+    if (gone || (has !== null && has === heading.current)) (start.current && !start.current.disabled ? start : heading).current?.focus();
+  });
   const musicSeconds = musicSecondsFor(project.shots.map((shot) => shot.seconds), project.plan?.filmSeconds ?? null);
   const rows = useMemo(() => restRows(rest, project, musicSeconds), [rest, project, musicSeconds]);
   const inClip = rest?.steps.find((step) => step.id === "timeline")?.inClip ?? 0;
@@ -273,9 +283,10 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
   const title = t("flow.doTheRest", { defaultValue: "Do the rest for me" });
   return (
     <div className="modal-overlay" onMouseDown={(event) => event.target === event.currentTarget && onCancel()}>
-      <div ref={dialog} className="modal-content flow-rest-dialog" role="dialog" aria-modal="true" aria-labelledby="flow-rest-dialog-title" data-testid="rest-dialog">
+      <div ref={dialog} className="modal-content flow-rest-dialog" role="dialog" aria-modal="true" aria-labelledby="flow-rest-dialog-title" data-testid="rest-dialog"
+        onFocus={(event) => { focused.current = event.target; }} onBlur={() => { focused.current = null; }}>
         <div className="modal-header">
-          <h3 id="flow-rest-dialog-title">{title}</h3>
+          <h3 id="flow-rest-dialog-title" ref={heading} tabIndex={-1}>{title}</h3>
         </div>
         <div className="modal-body">
           {rows.length === 0 ? (
@@ -330,7 +341,7 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
             {t("storyboard.cancel", { defaultValue: "Cancel" })}
           </button>
           {rows.length ? (
-            <button type="button" className="primary-button" disabled={busy || problems.length > 0} onClick={onStart}
+            <button ref={start} type="button" className="primary-button" disabled={busy || problems.length > 0} onClick={onStart}
               data-autofocus={problems.length ? undefined : ""}>
               {t("flow.rest.dialog.start", { defaultValue: "Start" })}
             </button>

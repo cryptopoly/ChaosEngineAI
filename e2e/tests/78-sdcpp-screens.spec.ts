@@ -220,16 +220,22 @@ for (const viewport of SIZES) {
         await goToProjects(page);
         const dialog = await openNewProjectDialog(page);
         await dialog.getByText("Models", { exact: true }).click();
-        await expect(dialog).toContainText("Klein GGUF is the recommended model here. It runs on the stable-diffusion.cpp engine, which is not installed yet.");
+        // Pictures and clips wait for the same program: said once, with one button, on Automatic and with a choice.
+        const BOTH = "Klein GGUF and Clips GGUF run on the stable-diffusion.cpp engine, which is not installed yet.";
+        await expect(dialog).toContainText(BOTH);
         await expectNotice(page, dialog, true, `new-project-automatic-${tag}`);
         await dialog.locator("label", { hasText: "Pictures" }).locator("select").selectOption("sd/klein");
-        await expect(dialog).toContainText("This model runs on the stable-diffusion.cpp engine, which is not installed yet.");
+        await expect(dialog).toContainText(BOTH);
+        await expect(install(dialog)).toHaveCount(1);
+        await expect(dialog.locator(".engine-missing")).toHaveCount(1);
         await page.keyboard.press("Escape");
 
         await openProject(page, project.name, "Overview");
         const models = page.getByRole("region", { name: "Models" });
+        await expect(models).toContainText(BOTH, { timeout: 20_000 });
         await expectNotice(page, models, true, `film-models-${tag}`);
-        await install(models).first().click();
+        await expect(install(models)).toHaveCount(1);
+        await install(models).click();
         await expect(models.getByText("Downloading: 12 MB of 48.8 MB").first()).toBeVisible();
         w.now = w.states.installed;
         await expect(models.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
@@ -266,21 +272,23 @@ for (const viewport of SIZES) {
         await expect(problems).toBeVisible({ timeout: 20_000 });
         await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme); // the mocked chat brings its own settings
         await expectOffer(page, problems, true, `do-the-rest-${tag}`);
-        for (const name of ["Klein GGUF", "Clips GGUF"]) {
-          await expect(problems).toContainText(`${name}: This model runs on the stable-diffusion.cpp engine, which is not installed yet.`);
-        }
+        await expect(problems).toContainText("Klein GGUF and Clips GGUF run on the stable-diffusion.cpp engine, which is not installed yet.");
+        await expect(problems.getByText(/not installed yet/)).toHaveCount(1);
         await expect(dialog).not.toContainText(/No (picture|clip) model is installed/);
         await expect(problems.getByRole("button")).toHaveCount(1);
         const start = dialog.getByRole("button", { name: "Start", exact: true });
         await expect(start).toBeDisabled();
         const pictures = dialog.locator('[data-step="pictures"]');
         await expect(pictures).toContainText("time not known");
-        await install(problems).click();
+        await install(problems).focus();
+        await page.keyboard.press("Enter");
         await expect(problems.getByText("Downloading: 12 MB of 48.8 MB")).toBeVisible();
+        await expect(problems.getByRole("button", { name: "Cancel" })).toBeFocused();
         await page.screenshot({ path: path.join(SHOTS, `do-the-rest-running-${tag}.png`), animations: "disabled" });
         w.now = w.states.installed;
         await expect(problems).toHaveCount(0, { timeout: 20_000 });
         await expect(start).toBeEnabled();
+        await expect(start).toBeFocused(); // the button that had the keyboard is gone
         await expect(pictures).toContainText("about 40 s, estimated"); // the times are worked out again too
       });
     });
@@ -430,12 +438,22 @@ test("between the install and the new lists each screen says that the engine is 
   hold = null;
   await installAt(problems);
   await expectChecked(problems, "do-the-rest");
+  // The button that had the keyboard is gone and Start is not possible yet: the dialog's heading.
+  await expect(page.getByTestId("rest-dialog").getByRole("heading", { name: "Do the rest for me" })).toBeFocused();
   w.lists = "still";
   answer();
   await expect(problems).toContainText("but the app still does not find it for this model.", { timeout: 20_000 });
   w.lists = "now";
   await problems.getByRole("button", { name: "Check again" }).click();
   await expect(problems.getByText(/stable-diffusion/)).toHaveCount(0, { timeout: 20_000 });
+
+  // The keyboard stays where the person put it meanwhile.
+  await installAt(problems);
+  const close = page.getByTestId("rest-dialog").locator(".modal-footer").getByRole("button", { name: "Cancel" });
+  await close.focus();
+  answer();
+  await expect(problems.getByText(/stable-diffusion/)).toHaveCount(0, { timeout: 20_000 });
+  await expect(close).toBeFocused();
 });
 
 test("Download of a model that needs it starts both", async ({ page }) => {

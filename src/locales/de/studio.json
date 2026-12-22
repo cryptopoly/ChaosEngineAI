@@ -2198,7 +2198,7 @@
         "pickLabel": "Zu ladendes Chat-Modell",
         "using": "Der Autor: {name}",
         "vision": "· liest deine Bilder",
-        "leadHas": "Die Projektleitung hat das Chat-Modell. Es ist wieder frei, wenn sie fertig ist."
+        "leadHas": "„Den Rest erledigen“ nutzt gerade das Chat-Modell. Es ist wieder frei, wenn der Lauf fertig ist."
       },
       "proposal": {
         "confirmTitle": "Die Shots ersetzen?",
@@ -2680,7 +2680,7 @@
       "methodNeedsAddon": "Das Hochskalieren-Add-on ist nicht installiert, daher startet der Export mit dieser Auswahl nicht. Installiere es oder wähle Standarddehnung.",
       "methodOpenUpscale": "Reiter „Hochskalieren“ öffnen",
       "anyway": "Trotzdem exportieren",
-      "whyLead": "Export ist aus, bis die Projektleitung fertig ist.",
+      "whyLead": "Export ist aus, bis „Den Rest erledigen“ fertig ist.",
       "shape": "Format",
       "shapeLine": "{shape} · {width} × {height} px, wie in der Übersicht eingestellt.",
       "changeShape": "In einem anderen Format exportieren",
@@ -3556,7 +3556,7 @@
       "renderingEta": "{what} wird erstellt · noch etwa {minutes} min.",
       "rendering": "{what} wird erstellt.",
       "renderingPlain": "Ein Render läuft.",
-      "resting": "Die Projektleitung ruht.",
+      "resting": "Der Autor ruht.",
       "thinking": "Nächster Schritt wird ausgearbeitet…",
       "question": "Hat eine Frage an dich.",
       "finished": "Der Film ist fertig.",
@@ -3566,7 +3566,6 @@
       "stop": "Stoppen",
       "lines": "{inClip, plural, one {# Zeile wird in ihrem Clip} other {# Zeilen werden in ihren Clips}} von den Personen im Bild gesprochen; {voice, plural, =0 {keine Zeile spricht eine Stimme.} one {# spricht eine Stimme.} other {# spricht eine Stimme.}}"
     },
-    "name": "Leitung",
     "pause": {
       "short": {
         "other": "Pausiert.",
@@ -3580,7 +3579,7 @@
         "declined": "Pausiert: du hast den Plan abgelehnt.",
         "unanswered": "Pausiert: Ein Plan blieb unbeantwortet.",
         "long": "Pausiert: Sie hat sehr lange gearbeitet.",
-        "stuck": "Pausiert: Die Projektleitung hängt fest.",
+        "stuck": "Pausiert: Der Autor hängt fest.",
         "owner": "Pausiert: Es braucht deine Entscheidung.",
         "stalled": "Pausiert: Ein Render bewegt sich nicht mehr.",
         "failed": "Pausiert: Das Chat-Modell ist fehlgeschlagen.",
@@ -3596,11 +3595,11 @@
       }
     },
     "hold": {
-      "making": "Die Projektleitung erstellt {what}.",
-      "rendering": "Die Projektleitung hat einen Render laufen.",
-      "waiting": "Die Projektleitung wartet in der Übersicht auf dein OK.",
-      "working": "Die Projektleitung arbeitet.",
-      "note": "Solange die Projektleitung arbeitet, sind Erstellen, Exportieren und das Laden eines Chat-Modells aus. Text, Reihenfolge und Besetzung kannst du weiter bearbeiten."
+      "making": "„Den Rest erledigen“ erstellt {what}.",
+      "rendering": "„Den Rest erledigen“ hat einen Render laufen.",
+      "waiting": "„Den Rest erledigen“ wartet in der Übersicht auf dein OK.",
+      "working": "„Den Rest erledigen“ arbeitet.",
+      "note": "Solange „Den Rest erledigen“ arbeitet, sind Erstellen, Exportieren und das Laden eines Chat-Modells aus. Text, Reihenfolge und Besetzung kannst du weiter bearbeiten."
     },
     "what": {
       "pictures": "die Bilder",
@@ -3903,7 +3902,7 @@
       "needBrief": "Schreibe zuerst unter Überblick ein paar Worte zum Film.",
       "writingShots": "Die Shots werden geschrieben…",
       "add": "Shot hinzufügen",
-      "kept": "Die Projektleitung hat {n, plural, one {# Shot} other {# Shots}} für diesen Film geschrieben.",
+      "kept": "Der Autor hat {n, plural, one {# Shot} other {# Shots}} für diesen Film geschrieben.",
       "keptUse": "Verwenden",
       "keptDrop": "Verwerfen",
       "landedRedo": "Neue Shots: {n, plural, one {# Shot} other {# Shots}}, {seconds} s. Ändere sie nach Belieben; Rückgängig bringt die alten zurück.",
@@ -3922,7 +3921,7 @@
       "uncastAdd": "{count, plural, one {{names} zur Besetzung hinzufügen} other {Zur Besetzung hinzufügen}}",
       "clipMade": null,
       "whyBrief": null,
-      "whyLead": null,
+      "whyLead": "„Den Rest erledigen“ läuft",
       "whyWriter": null,
       "redoAsk": "Alle Shots neu schreiben?",
       "redoLoses": "Was für die jetzigen Shots erstellt wurde, verlässt den Film mit ihnen: {pictures, plural, =0 {kein Bild} one {# Bild} other {# Bilder}} und {clips, plural, =0 {kein Clip} one {# Clip} other {# Clips}}. Rückgängig bringt alles zurück."
@@ -4318,7 +4317,7 @@
       "doingPlain": "Erledige den Rest",
       "stop": "Stoppen",
       "nothingLeft": "Jeder Schritt vor dem Export ist erledigt.",
-      "leadAtWork": "Die Leitung arbeitet gerade an diesem Film.",
+      "leadAtWork": "„Den Rest erledigen“ arbeitet gerade an diesem Film.",
       "title": "Erledigt die noch offenen Schritte der Reihe nach und nimmt jeweils das erste Bild. Hält vor dem Export an.",
       "writerPick": "Wahl des Autors",
       "writerPickTitle": "Gewählt von „Mach den Rest für mich“. Wähle ein anderes, um es zu ändern.",
@@ -4375,7 +4374,7 @@
       "needsBrief": "Schreibe zuerst das Briefing in der Übersicht: Der Rest entsteht daraus.",
       "whyBrief": null,
       "whyDone": null,
-      "whyLead": null
+      "whyLead": "„Den Rest erledigen“ läuft"
     },
     "run": {
       "makingPictures": "Bilder werden erstellt",
@@ -4501,7 +4500,7 @@
       "remake": null
     },
     "make": {
-      "whyLead": null,
+      "whyLead": "„Den Rest erledigen“ läuft",
       "whyLocked": null
     }
   },

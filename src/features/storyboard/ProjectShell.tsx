@@ -263,6 +263,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   const runCard = project && !editorProject && leadState.state !== "idle" && leadState.state !== "setup" && runKey !== dismissed ? (
     <div className="project-shell__run-card">
       <LeadStatusLine status={leadState} run={lead.lead?.run ?? null} pause={pause} facts={pauseFacts} busy={lead.busy || story.busy}
+        step={lead.lead?.rest?.current ? stageNames[lead.lead.rest.current] : null}
         onStop={() => void lead.stop()} onCarryOn={() => void carryOn()}
         error={carryRefused ? lead.error : null} writerLoaded={Boolean(deps.chat?.loadedChatModel)}
         onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} onGet={() => deps.onOpenAppTab?.("chat-models")}

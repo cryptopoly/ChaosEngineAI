@@ -78,7 +78,7 @@ export function ClipRow(props: ClipRowProps) {
   const off = makeOff ?? locked;
   // Why Variations is off, in a few words on the row (STUDIO-11).
   const moreWhy = makeOff !== null
-    ? makeOff === hold ? t("flow.make.whyLead", { defaultValue: "The lead is at work" }) : t("flow.clips.more.whyModel", { defaultValue: "Needs a clip model" })
+    ? makeOff === hold ? t("flow.make.whyLead", { defaultValue: "Do the rest is running" }) : t("flow.clips.more.whyModel", { defaultValue: "Needs a clip model" })
     : locked ? t("flow.make.whyLocked", { defaultValue: "The shot is locked" }) : null;
   const sizeOff = hold ?? locked;
   const can = canMakeClip(shot);

@@ -202,13 +202,13 @@ for (const size of SIZES) {
       const posts: string[] = [];
       await mockLead(page, project.id, current, posts);
       await openProject(page, project.name, "Pictures");
-      await expect(statusLine(page)).toContainText("Making clip 2 of 3 · about 6 min left. The lead is resting.");
+      await expect(statusLine(page)).toContainText("Making clip 2 of 3 · about 6 min left. The writer is resting.");
       await expect(statusLine(page)).toContainText("Keeps going by itself · 5 h 40 min left.");
       await expect(header(page)).toContainText("Doing the rest · Clips");
       // A screen reader is told the sentence alone: the minutes left and the buttons are outside the live region.
       const said = statusLine(page).locator("[aria-live]");
       await expect(said).toHaveCount(1);
-      await expect(said).toHaveText("Do the rest · Making clip 2 of 3. The lead is resting.");
+      await expect(said).toHaveText("Do the rest · Making clip 2 of 3. The writer is resting.");
       await stepLineKept(page);
       await noLead(page);
       expect(await sideways(page)).toBeLessThanOrEqual(0);
@@ -312,12 +312,12 @@ for (const size of SIZES) {
       await mockLead(page, project.id, current);
       await openProject(page, project.name, "Pictures");
       const note = page.locator(".lead-hold-note");
-      await expect(note).toContainText("While the lead works, making, exporting and loading a chat model are off.");
+      await expect(note).toContainText("While Do the rest works, making, exporting and loading a chat model are off.");
       const pictures = page.locator("#project-panel-pictures");
       // Making is off, with the lead's reason as the title; a shot's editor still opens, so editing stays possible.
       const more = pictures.getByRole("button", { name: "More pictures" }).first();
       await expect(more).toBeDisabled();
-      await expect(more).toHaveAttribute("title", "The lead is making clip 2 of 3.");
+      await expect(more).toHaveAttribute("title", "Do the rest is making clip 2 of 3.");
       await expect(pictures.getByRole("button", { name: "More settings" }).first()).toBeEnabled();
       await expect(pictures.getByRole("button", { name: "Write the words" })).toBeEnabled();
       await shoot(page, `${size.name}-hold-drafts`);
@@ -326,7 +326,7 @@ for (const size of SIZES) {
       // The chat model is only put down for the render: no amber notice, no Load.
       await openProjectTab(page, "Shots");
       await expect(page.getByText("No chat model is loaded.")).toHaveCount(0);
-      await expect(page.locator(".plan-model")).toContainText("The lead has the chat model.");
+      await expect(page.locator(".plan-model")).toContainText("Do the rest is using the chat model.");
       await expect(page.getByRole("button", { name: "Redo all shots" })).toBeDisabled();
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-hold-shots`);

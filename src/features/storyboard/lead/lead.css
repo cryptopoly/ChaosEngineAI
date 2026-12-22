@@ -27,6 +27,17 @@
 .lead-status__grant {
   opacity: 0.75;
 }
+/* ST-9: what went wrong, under the sentence and its buttons. A long error keeps to two lines; its tooltip has it all. */
+.lead-status__details {
+  flex-basis: 100%;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+}
 
 .lead-hold-note {
   margin: 0;

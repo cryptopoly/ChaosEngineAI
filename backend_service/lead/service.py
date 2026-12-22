@@ -25,7 +25,7 @@ _ONE_LEAD = threading.Lock()
 _WATCHED: set[tuple[int, str]] = set()  # (app state, thread) with a thread waiting to send what was kept
 KEPT_POLL_SECONDS = 0.5
 NO_MODEL = "No chat model is loaded. Load one first: it is the writer."
-NOT_STARTED = "Start the lead on Overview first."
+NOT_STARTED = "Press Do the rest for me in this project first."
 
 
 class LeadError(Exception):
@@ -121,7 +121,7 @@ def _refuse_second_lead(controller: Any, sid: str) -> None:
 
     for other in (controller.working_lead(), *filter(lead.is_lead, running_turns())):
         if other is not None and other != sid:
-            raise LeadError("The lead of another project is working. Stop it there first: one lead works at a time.")
+            raise LeadError("Do the rest is working on another project. Stop it there first: it works on one film at a time.")
 
 
 def start(app_request: Any, project: Any, *, grant: str, hours: float, job: str = "lead") -> None:
@@ -159,7 +159,7 @@ def _start(app_request: Any, project: Any, grant: str, hours: float, job: str = 
         run = None
     ensure(state, project)
     if run is not None and run.state in ("running", "waiting", "armed") and run.adapter != adapter:
-        raise LeadError("The lead is at work on this film. Stop it first.")
+        raise LeadError("A run is already at work on this film. Stop it first.")
     if run is not None and run.state == "stopped" and run.adapter != adapter:
         controller.forget(sid)  # the other job's run: this one starts afresh on the same thread
         run = None

@@ -2198,7 +2198,7 @@
         "pickLabel": "Modelo de chat que cargar",
         "using": "El guionista: {name}",
         "vision": "· lee tus imágenes",
-        "leadHas": "El líder tiene el modelo de chat. Queda libre otra vez cuando el líder termina."
+        "leadHas": "«Hacer el resto» está usando el modelo de chat. Queda libre otra vez cuando termine."
       },
       "proposal": {
         "confirmTitle": "¿Reemplazar los planos?",
@@ -2680,7 +2680,7 @@
       "methodNeedsAddon": "El complemento Escalar no está instalado, así que la exportación no se iniciará con esta opción. Instálalo, o elige Estiramiento estándar.",
       "methodOpenUpscale": "Abrir la pestaña Escalar",
       "anyway": "Exportar de todos modos",
-      "whyLead": "Exportar está desactivado hasta que el líder termine.",
+      "whyLead": "Exportar está desactivado hasta que «Hacer el resto» termine.",
       "shape": "Formato",
       "shapeLine": "{shape} · {width} × {height} px, según lo fijado en Resumen.",
       "changeShape": "Exportar en otro formato",
@@ -3556,7 +3556,7 @@
       "renderingEta": "Haciendo {what} · quedan unos {minutes} min.",
       "rendering": "Haciendo {what}.",
       "renderingPlain": "Hay un render en marcha.",
-      "resting": "El líder está descansando.",
+      "resting": "El escritor está descansando.",
       "thinking": "Pensando el siguiente paso…",
       "question": "Tiene una pregunta para ti.",
       "finished": "La película está terminada.",
@@ -3566,7 +3566,6 @@
       "stop": "Detener",
       "lines": "{inClip, plural, one {# línea se dice en su clip} other {# líneas se dicen en sus clips}} por las personas de la imagen; {voice, plural, =0 {ninguna la lee una voz.} one {# la lee una voz.} other {# las lee una voz.}}"
     },
-    "name": "Líder",
     "pause": {
       "short": {
         "other": "En pausa.",
@@ -3580,7 +3579,7 @@
         "declined": "En pausa: rechazaste el plan.",
         "unanswered": "En pausa: un plan quedó sin respuesta.",
         "long": "En pausa: lleva trabajando mucho tiempo.",
-        "stuck": "En pausa: el líder está atascado.",
+        "stuck": "En pausa: el escritor está atascado.",
         "owner": "En pausa: necesita tu decisión.",
         "stalled": "En pausa: un render dejó de avanzar.",
         "failed": "En pausa: falló el modelo de chat.",
@@ -3596,11 +3595,11 @@
       }
     },
     "hold": {
-      "making": "El líder está haciendo {what}.",
-      "rendering": "El líder tiene un render en marcha.",
-      "waiting": "El líder espera tu visto bueno en Resumen.",
-      "working": "El líder está trabajando.",
-      "note": "Mientras el líder trabaja, no se puede hacer, exportar ni cargar un modelo de chat. Aún puedes editar el texto, el orden y el reparto."
+      "making": "«Hacer el resto» está haciendo {what}.",
+      "rendering": "«Hacer el resto» tiene un render en marcha.",
+      "waiting": "«Hacer el resto» espera tu visto bueno en Resumen.",
+      "working": "«Hacer el resto» está trabajando.",
+      "note": "Mientras «Hacer el resto» trabaja, no se puede hacer, exportar ni cargar un modelo de chat. Aún puedes editar el texto, el orden y el reparto."
     },
     "what": {
       "pictures": "las imágenes",
@@ -3903,7 +3902,7 @@
       "needBrief": "Primero escribe unas palabras sobre la película en Resumen.",
       "writingShots": "Escribiendo los planos…",
       "add": "Añadir un plano",
-      "kept": "El director del proyecto escribió {n, plural, one {# plano} other {# planos}} para esta película.",
+      "kept": "El escritor escribió {n, plural, one {# plano} other {# planos}} para esta película.",
       "keptUse": "Usarlos",
       "keptDrop": "Descartar",
       "landedRedo": "Planos nuevos: {n, plural, one {# plano} other {# planos}}, {seconds} s. Cambia los que quieras; Deshacer recupera los anteriores.",
@@ -3922,7 +3921,7 @@
       "uncastAdd": "{count, plural, one {Añadir a {names} al reparto} other {Añadirlos al reparto}}",
       "clipMade": null,
       "whyBrief": null,
-      "whyLead": null,
+      "whyLead": "«Hacer el resto» está en marcha",
       "whyWriter": null,
       "redoAsk": "¿Escribir de nuevo todos los planos?",
       "redoLoses": "Lo que se hizo para los planos actuales sale de la película con ellos: {pictures, plural, =0 {ninguna imagen} one {# imagen} other {# imágenes}} y {clips, plural, =0 {ningún clip} one {# clip} other {# clips}}. Deshacer lo recupera todo."
@@ -4318,7 +4317,7 @@
       "doingPlain": "Haciendo el resto",
       "stop": "Detener",
       "nothingLeft": "Todos los pasos antes de Exportar están hechos.",
-      "leadAtWork": "El líder está trabajando en esta película.",
+      "leadAtWork": "«Hacer el resto» está trabajando en esta película.",
       "title": "Hace los pasos que faltan, en orden, y toma la primera imagen de cada uno. Se detiene antes de Exportar.",
       "writerPick": "Elección del escritor",
       "writerPickTitle": "Elegido por «Haz el resto por mí». Elige otro para cambiarlo.",
@@ -4375,7 +4374,7 @@
       "needsBrief": "Escribe primero el briefing en Resumen: el resto se crea a partir de él.",
       "whyBrief": null,
       "whyDone": null,
-      "whyLead": null
+      "whyLead": "«Hacer el resto» está en marcha"
     },
     "run": {
       "makingPictures": "Generando imágenes",
@@ -4501,7 +4500,7 @@
       "remake": null
     },
     "make": {
-      "whyLead": null,
+      "whyLead": "«Hacer el resto» está en marcha",
       "whyLocked": null
     }
   },

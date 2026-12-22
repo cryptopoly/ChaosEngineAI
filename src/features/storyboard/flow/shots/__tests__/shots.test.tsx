@@ -197,7 +197,7 @@ describe("Shots step screen", () => {
   it("a kept list from the project lead can be used or discarded", () => {
     const p = project({ proposal: { shots: [{ title: "A", stillPrompt: "a", motionPrompt: "", seconds: 5 }], note: "", model: "m", seconds: 1, sawPictures: false } });
     const html = step(p);
-    expect(html).toContain("The project lead wrote 1 shot for this film.");
+    expect(html).toContain("The writer wrote 1 shot for this film.");
     expect(html).toContain("Use them");
   });
 

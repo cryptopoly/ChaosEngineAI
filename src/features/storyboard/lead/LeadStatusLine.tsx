@@ -18,7 +18,7 @@ import "./lead.css";
 
 type T = ReturnType<typeof useTranslation>["t"];
 
-/** The sentence after "Lead ·". */
+/** The sentence after "Do the rest ·". */
 export function leadSentence(t: T, status: LeadStatus, pause: LeadPause | null, facts: PauseFacts): string {
   switch (status.state) {
     case "setup":
@@ -36,7 +36,7 @@ export function leadSentence(t: T, status: LeadStatus, pause: LeadPause | null, 
           ? t("lead.status.renderingEta", { defaultValue: "Making {what} · about {minutes} min left.", what: making, minutes })
           : t("lead.status.rendering", { defaultValue: "Making {what}.", what: making })
         : t("lead.status.renderingPlain", { defaultValue: "A render is running." });
-      return status.resting ? `${what} ${t("lead.status.resting", { defaultValue: "The lead is resting." })}` : what;
+      return status.resting ? `${what} ${t("lead.status.resting", { defaultValue: "The writer is resting." })}` : what;
     }
     case "thinking":
       return t("lead.status.thinking", { defaultValue: "Working out the next step…" });
@@ -59,6 +59,8 @@ export interface LeadStatusLineProps {
   run: KeepGoingRun | null;
   /** Why the run is paused and what solves it. */
   pause: LeadPause | null;
+  /** The name of the step a stopped run stopped on. */
+  step?: string | null;
   facts: PauseFacts;
   busy: boolean;
   onStop: () => void;
@@ -115,15 +117,15 @@ export function noteText(t: T, note: LeadNote): string {
  * step, and this says what "Do the rest" (or an older lead run) is doing, with one button that solves a pause.
  */
 export function LeadStatusLine({
-  status, run, pause, facts, busy, onStop, onCarryOn, onExport, onUseSize, onReload, onGet, onDismiss,
+  status, run, pause, step = null, facts, busy, onStop, onCarryOn, onExport, onUseSize, onReload, onGet, onDismiss,
   picks = [], notes = [], stepNames, onStep, lines, error = null, writerLoaded = true,
 }: LeadStatusLineProps) {
   const { t } = useTranslation("studio");
   const left = run?.grant?.mode === "auto" ? formatTimeLeft(run.grant.secondsLeft) : null;
   const stoppable = status.active || status.state === "thinking" || status.state === "rendering" || status.state === "approval";
-  const name = run?.job === "rest" || !run
-    ? t("flow.rest.name", { defaultValue: "Do the rest" })
-    : t("lead.name", { defaultValue: "Lead" });
+  const halted = status.state === "paused" || status.state === "blocked" || status.state === "question";
+  const name = t("flow.rest.name", { defaultValue: "Do the rest" });
+  const where = halted && step ? ` · ${step}` : "";
   // What a screen reader is told when the state changes: the sentence, without the minutes left. The time and the
   // buttons are outside the live region, so a minute passing is not read out again.
   const said = leadSentence(t, { ...status, etaSeconds: null }, pause, facts);
@@ -146,13 +148,13 @@ export function LeadStatusLine({
   if (error && !writerLoaded && button?.onClick === onCarryOn) {
     button = { label: t("lead.pause.fix.load", { defaultValue: "Load the chat model" }), onClick: onReload };
   }
-  const stopped = status.state === "paused" || status.state === "blocked" || status.state === "finished" || status.state === "question";
+  const stopped = halted || status.state === "finished";
   return (
     <div className={`stage-rail__panel lead-status lead-status--${status.state}`} data-testid="lead-status">
-      <p className="sr-only" role="status" aria-live="polite">{`${name} · ${said}`}</p>
+      <p className="sr-only" role="status" aria-live="polite">{`${name}${where} · ${said}`}</p>
       <p className="stage-rail__message">
         <strong>{name}</strong>
-        {" · "}
+        {`${where} · `}
         {leadSentence(t, status, pause, facts)}
         {left && status.active ? (
           <span className="lead-status__grant">
@@ -189,6 +191,9 @@ export function LeadStatusLine({
           </button>
         ) : null}
       </span>
+      {halted && pause?.details ? (
+        <p className="muted-text lead-status__details" data-testid="run-details" title={pause.details}>{pause.details}</p>
+      ) : null}
       {stopped && (picks.length > 0 || notes.length > 0) ? (
         <ul className="lead-status__notes" aria-label={t("lead.notes.title", { defaultValue: "Notes" })} data-testid="run-notes">
           {picks.map((pick) => {

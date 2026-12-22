@@ -171,7 +171,7 @@ export function ShotsStep({ story, project, timeline, guide, deps, onTab, onOpen
   // Why the writer's buttons are off, said beside them in a few words (STUDIO-1); the tooltip keeps the sentence.
   const whyId = useId();
   const writerWhy = hold !== null
-    ? t("flow.shots.whyLead", { defaultValue: "The lead is at work" })
+    ? t("flow.shots.whyLead", { defaultValue: "Do the rest is running" })
     : noWriter !== null
       ? t("flow.shots.whyWriter", { defaultValue: "Needs a chat model" })
       : noBrief
@@ -222,7 +222,7 @@ export function ShotsStep({ story, project, timeline, guide, deps, onTab, onOpen
 
         {kept && kept.shots.length > 0 ? (
           <div className="flow-shots__callout flow-shots__kept" role="status">
-            <p>{t("flow.shots.kept", { defaultValue: "The project lead wrote {n, plural, one {# shot} other {# shots}} for this film.", n: kept.shots.length })}</p>
+            <p>{t("flow.shots.kept", { defaultValue: "The writer wrote {n, plural, one {# shot} other {# shots}} for this film.", n: kept.shots.length })}</p>
             <div className="flow-shots__actions">
               <button type="button" className="primary-button small-button" disabled={story.busy}
                 onClick={() => replace("kept")}>

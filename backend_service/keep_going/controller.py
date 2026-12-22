@@ -247,7 +247,7 @@ class KeepGoing:
             if run.state in ACTIVE:
                 return run
             if not can_resume(run):
-                raise ValueError("This run cannot be carried on. Start the lead again from its project.")
+                raise ValueError("This run cannot be carried on. Press Do the rest for me in its project.")
             now = self.clock()
             run.state = "running"
             run.cap = clamp_cap(cap) if cap is not None else run.cap

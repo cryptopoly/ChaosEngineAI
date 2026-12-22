@@ -16,7 +16,7 @@ export interface PauseFacts {
   minutes?: number;
 }
 
-/** The status line: after "Lead ·". */
+/** The status line: after "Do the rest · Clips ·". */
 export function pauseShort(t: T, pause: LeadPause, facts: PauseFacts): string {
   const size = sizeName(facts.size);
   switch (pause.kind) {
@@ -35,7 +35,7 @@ export function pauseShort(t: T, pause: LeadPause, facts: PauseFacts): string {
     case "declined": return t("lead.pause.short.declined", { defaultValue: "Paused: you declined the plan." });
     case "unanswered": return t("lead.pause.short.unanswered", { defaultValue: "Paused: a plan was not answered." });
     case "long": return t("lead.pause.short.long", { defaultValue: "Paused: it has worked for a long while." });
-    case "stuck": return t("lead.pause.short.stuck", { defaultValue: "Paused: the lead is stuck." });
+    case "stuck": return t("lead.pause.short.stuck", { defaultValue: "Paused: the writer is stuck." });
     case "owner": return t("lead.pause.short.owner", { defaultValue: "Paused: it needs your decision." });
     case "stalled": return t("lead.pause.short.stalled", { defaultValue: "Paused: a render stopped moving." });
     case "failed": return t("lead.pause.short.failed", { defaultValue: "Paused: the chat model failed." });

@@ -2198,7 +2198,7 @@
         "pickLabel": "Modèle de discussion à charger",
         "using": "Le scénariste : {name}",
         "vision": "· lit vos images",
-        "leadHas": "Le chef de projet a le modèle de chat. Il est de nouveau libre quand le chef de projet a terminé."
+        "leadHas": "« Faire le reste » utilise le modèle de chat. Il sera de nouveau libre à la fin."
       },
       "proposal": {
         "confirmTitle": "Remplacer les plans ?",
@@ -2680,7 +2680,7 @@
       "methodNeedsAddon": "Le module complémentaire Agrandir n'est pas installé, l'export ne démarrera donc pas avec ce choix. Installez-le, ou choisissez Étirement standard.",
       "methodOpenUpscale": "Ouvrir l'onglet Agrandir",
       "anyway": "Exporter quand même",
-      "whyLead": "L’export est désactivé tant que le chef de projet n’a pas terminé.",
+      "whyLead": "L’export est désactivé tant que « Faire le reste » n’a pas terminé.",
       "shape": "Format",
       "shapeLine": "{shape} · {width} × {height} px, comme réglé dans la Vue d'ensemble.",
       "changeShape": "Exporter dans un autre format",
@@ -3556,7 +3556,7 @@
       "renderingEta": "Création de {what} · environ {minutes} min restantes.",
       "rendering": "Création de {what}.",
       "renderingPlain": "Un rendu est en cours.",
-      "resting": "Le chef de projet se repose.",
+      "resting": "L’auteur se repose.",
       "thinking": "Détermine la prochaine étape…",
       "question": "A une question pour vous.",
       "finished": "Le film est terminé.",
@@ -3566,7 +3566,6 @@
       "stop": "Arrêter",
       "lines": "{inClip, plural, one {# réplique est dite dans son clip} other {# répliques sont dites dans leurs clips}} par les personnes à l'image ; {voice, plural, =0 {aucune n'est lue par une voix.} one {# est lue par une voix.} other {# sont lues par une voix.}}"
     },
-    "name": "Chef",
     "pause": {
       "short": {
         "other": "En pause.",
@@ -3580,7 +3579,7 @@
         "declined": "En pause : vous avez refusé le plan.",
         "unanswered": "En pause : un plan est resté sans réponse.",
         "long": "En pause : il travaille depuis très longtemps.",
-        "stuck": "En pause : le chef de projet est bloqué.",
+        "stuck": "En pause : l’auteur est bloqué.",
         "owner": "En pause : il a besoin de votre décision.",
         "stalled": "En pause : un rendu ne progresse plus.",
         "failed": "En pause : le modèle de chat a échoué.",
@@ -3596,11 +3595,11 @@
       }
     },
     "hold": {
-      "making": "Le chef de projet crée {what}.",
-      "rendering": "Le chef de projet a un rendu en cours.",
-      "waiting": "Le chef de projet attend votre accord dans Vue d’ensemble.",
-      "working": "Le chef de projet travaille.",
-      "note": "Pendant que le chef de projet travaille, créer, exporter et charger un modèle de chat sont désactivés. Vous pouvez toujours modifier le texte, l’ordre et la distribution."
+      "making": "« Faire le reste » crée {what}.",
+      "rendering": "« Faire le reste » a un rendu en cours.",
+      "waiting": "« Faire le reste » attend votre accord dans Vue d’ensemble.",
+      "working": "« Faire le reste » travaille.",
+      "note": "Pendant que « Faire le reste » travaille, créer, exporter et charger un modèle de chat sont désactivés. Vous pouvez toujours modifier le texte, l’ordre et la distribution."
     },
     "what": {
       "pictures": "les images",
@@ -3903,7 +3902,7 @@
       "needBrief": "Écrivez d’abord quelques mots sur le film dans Aperçu.",
       "writingShots": "Écriture des plans…",
       "add": "Ajouter un plan",
-      "kept": "Le responsable du projet a écrit {n, plural, one {# plan} other {# plans}} pour ce film.",
+      "kept": "L’auteur a écrit {n, plural, one {# plan} other {# plans}} pour ce film.",
       "keptUse": "Les utiliser",
       "keptDrop": "Abandonner",
       "landedRedo": "Nouveaux plans : {n, plural, one {# plan} other {# plans}}, {seconds} s. Modifiez-les à votre guise ; Annuler ramène les anciens.",
@@ -3922,7 +3921,7 @@
       "uncastAdd": "{count, plural, one {Ajouter {names} à la distribution} other {Les ajouter à la distribution}}",
       "clipMade": null,
       "whyBrief": null,
-      "whyLead": null,
+      "whyLead": "« Faire le reste » est en cours",
       "whyWriter": null,
       "redoAsk": "Réécrire tous les plans ?",
       "redoLoses": "Ce qui a été créé pour les plans actuels quitte le film avec eux : {pictures, plural, =0 {aucune image} one {# image} other {# images}} et {clips, plural, =0 {aucun clip} one {# clip} other {# clips}}. Annuler ramène tout."
@@ -4318,7 +4317,7 @@
       "doingPlain": "Fait le reste",
       "stop": "Arrêter",
       "nothingLeft": "Toutes les étapes avant l’export sont faites.",
-      "leadAtWork": "Le chef travaille sur ce film.",
+      "leadAtWork": "« Faire le reste » travaille sur ce film.",
       "title": "Fait les étapes pas encore faites, dans l’ordre, et prend la première image de chacune. S’arrête avant l’export.",
       "writerPick": "Choix de l’auteur",
       "writerPickTitle": "Choisi par « Fais le reste pour moi ». Choisissez-en un autre pour le changer.",
@@ -4375,7 +4374,7 @@
       "needsBrief": "Écrivez d'abord le brief dans la Vue d'ensemble : le reste en découle.",
       "whyBrief": null,
       "whyDone": null,
-      "whyLead": null
+      "whyLead": "« Faire le reste » est en cours"
     },
     "run": {
       "makingPictures": "Création des images",
@@ -4501,7 +4500,7 @@
       "remake": null
     },
     "make": {
-      "whyLead": null,
+      "whyLead": "« Faire le reste » est en cours",
       "whyLocked": null
     }
   },

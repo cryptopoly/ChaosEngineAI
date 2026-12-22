@@ -16,14 +16,14 @@ import { RunBar } from "../RunBar";
 const t = ((_key: string, options: Record<string, unknown>) =>
   String(options.defaultValue).replace(/\{(\w+)\}/g, (_m, name: string) => String(options[name] ?? ""))) as never;
 const status = (state: LeadStatus["state"], extra: Partial<LeadStatus> = {}): LeadStatus => ({ state, resting: false, active: true, ...extra });
-const MAKING = "The lead is making clip 2 of 4.";
+const MAKING = "Do the rest is making clip 2 of 4.";
 
 describe("what the lead's state holds", () => {
   it("holds while it renders, works or waits for an OK, and not otherwise", () => {
     expect(holdReason(t, leadHold(status("rendering", { jobWhat: { step: "clips", n: 2, total: 4 }, resting: true })))).toBe(MAKING);
-    expect(holdReason(t, leadHold(status("rendering")))).toBe("The lead has a render running.");
-    expect(holdReason(t, leadHold(status("thinking")))).toBe("The lead is working.");
-    expect(holdReason(t, leadHold(status("approval")))).toBe("The lead is waiting for your OK on Overview.");
+    expect(holdReason(t, leadHold(status("rendering")))).toBe("Do the rest has a render running.");
+    expect(holdReason(t, leadHold(status("thinking")))).toBe("Do the rest is working.");
+    expect(holdReason(t, leadHold(status("approval")))).toBe("Do the rest is waiting for your OK on Overview.");
     for (const state of ["idle", "setup", "paused", "blocked", "question", "finished"] as const) {
       expect(leadHold(status(state, { active: false }))).toBeNull();
     }
@@ -45,7 +45,7 @@ describe("buttons that start heavy work while the lead holds the project", () =>
 
   it("the run bar's buttons are off with the reason, and the reason is text on the tab", () => {
     const held = bar(MAKING);
-    expect(held).toContain('<p class="lead-hold-note" role="note">While the lead works, making, exporting and loading a chat model are off.');
+    expect(held).toContain('<p class="lead-hold-note" role="note">While Do the rest works, making, exporting and loading a chat model are off.');
     const buttons = held.match(/<button[^>]*>/g) ?? [];
     expect(buttons.length).toBeGreaterThan(1);
     for (const button of buttons) {
@@ -67,7 +67,7 @@ describe("buttons that start heavy work while the lead holds the project", () =>
     expect(held).not.toContain("No chat model is loaded.");
     expect(held).not.toContain("callout warning");
     expect(held).not.toContain(">Load<");
-    expect(held).toContain("The lead has the chat model. It is free again when the lead is done.");
+    expect(held).toContain("Do the rest is using the chat model. It is free again when the run is done.");
     expect(model(null)).toContain("No chat model is loaded.");
   });
 });

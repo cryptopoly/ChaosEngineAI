@@ -679,7 +679,7 @@ class NeverStartedTests(Harness):
                 self.state.runtime.loaded_model = loaded
                 answer = self.client.post(f"{self.lead}/message", json={"text": "Hello"})
                 self.assertEqual(answer.status_code, 409)
-                self.assertIn("Start the lead on Overview first", answer.text)
+                self.assertIn("Press Do the rest for me in this project first", answer.text)
                 self.assertEqual(self.state.chat_sessions, [])
 
     def test_a_started_lead_with_no_model_loaded_says_that(self):

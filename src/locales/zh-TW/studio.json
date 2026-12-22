@@ -2198,7 +2198,7 @@
         "pickLabel": "要載入的對話模型",
         "using": "編劇：{name}",
         "vision": "· 會讀取您的圖片",
-        "leadHas": "負責人正在使用對話模型。負責人完成後，它會再次空出。"
+        "leadHas": "「完成剩下的」正在使用對話模型。執行結束後，它會再次空出。"
       },
       "proposal": {
         "confirmTitle": "要取代鏡頭嗎?",
@@ -2680,7 +2680,7 @@
       "methodNeedsAddon": "放大附加元件尚未安裝，因此選擇此項時無法開始匯出。請安裝它，或改選「標準拉伸」。",
       "methodOpenUpscale": "開啟「放大」頁籤",
       "anyway": "仍然匯出",
-      "whyLead": "負責人完成前，無法匯出。",
+      "whyLead": "「完成剩下的」結束前，無法匯出。",
       "shape": "畫面比例",
       "shapeLine": "{shape} · {width} × {height} px,依總覽中的設定。",
       "changeShape": "以其他畫面比例匯出",
@@ -3556,7 +3556,7 @@
       "renderingEta": "正在製作 {what} · 約剩 {minutes} 分鐘。",
       "rendering": "正在製作 {what}。",
       "renderingPlain": "正在轉譯。",
-      "resting": "負責人在休息。",
+      "resting": "寫作助手在休息。",
       "thinking": "正在想下一步…",
       "question": "有一個問題要問您。",
       "finished": "影片已完成。",
@@ -3566,7 +3566,6 @@
       "stop": "停止",
       "lines": "畫面中的人物在片段裡說出 {inClip} 句台詞，語音朗讀 {voice} 句。"
     },
-    "name": "負責人",
     "pause": {
       "short": {
         "other": "已暫停。",
@@ -3580,7 +3579,7 @@
         "declined": "已暫停：您拒絕了計畫。",
         "unanswered": "已暫停：有計畫沒有得到回答。",
         "long": "已暫停：它已工作很長時間。",
-        "stuck": "已暫停：負責人卡住了。",
+        "stuck": "已暫停：寫作助手卡住了。",
         "owner": "已暫停：需要您來決定。",
         "stalled": "已暫停：轉譯停止了。",
         "failed": "已暫停：對話模型失敗了。",
@@ -3596,11 +3595,11 @@
       }
     },
     "hold": {
-      "making": "負責人正在製作 {what}。",
-      "rendering": "負責人有一個轉譯正在執行。",
-      "waiting": "負責人正在總覽中等您同意。",
-      "working": "負責人正在工作。",
-      "note": "負責人工作期間，無法製作、匯出與載入對話模型。您仍可編輯文字、順序與角色。"
+      "making": "「完成剩下的」正在製作 {what}。",
+      "rendering": "「完成剩下的」有一個轉譯正在執行。",
+      "waiting": "「完成剩下的」正在總覽中等您同意。",
+      "working": "「完成剩下的」正在工作。",
+      "note": "「完成剩下的」工作期間，無法製作、匯出與載入對話模型。您仍可編輯文字、順序與角色。"
     },
     "what": {
       "pictures": "圖片",
@@ -3903,7 +3902,7 @@
       "needBrief": "請先在概覽中寫幾句關於影片的話。",
       "writingShots": "正在寫鏡頭…",
       "add": "新增鏡頭",
-      "kept": "專案主導為這部影片寫了 {n} 個鏡頭。",
+      "kept": "寫作助手為這部影片寫了 {n} 個鏡頭。",
       "keptUse": "使用",
       "keptDrop": "捨棄",
       "landedRedo": "新鏡頭：{n} 個，{seconds} 秒。可隨意修改；復原會找回原來的鏡頭。",
@@ -3922,7 +3921,7 @@
       "uncastAdd": "{count, plural, other {加入角色}}",
       "clipMade": null,
       "whyBrief": null,
-      "whyLead": null,
+      "whyLead": "「完成剩下的」正在執行",
       "whyWriter": null,
       "redoAsk": "要重寫所有鏡頭嗎？",
       "redoLoses": "為現有鏡頭製作的內容會隨它們一起離開影片：{pictures} 張圖片和 {clips} 個片段。復原可全部找回。"
@@ -4318,7 +4317,7 @@
       "doingPlain": "正在完成剩下的",
       "stop": "停止",
       "nothingLeft": "匯出之前的每個步驟都已完成。",
-      "leadAtWork": "負責人正在製作這部影片。",
+      "leadAtWork": "「完成剩下的」正在製作這部影片。",
       "title": "依序完成尚未完成的步驟，每一步選第一張圖。在匯出前停下。",
       "writerPick": "寫作助手的選擇",
       "writerPickTitle": "由「剩下的交給我」選定。選擇另一個即可變更。",
@@ -4375,7 +4374,7 @@
       "needsBrief": "請先在總覽中寫簡報:其餘內容都由它產生。",
       "whyBrief": null,
       "whyDone": null,
-      "whyLead": null
+      "whyLead": "「完成剩下的」正在執行"
     },
     "run": {
       "makingPictures": "正在製作畫面",
@@ -4501,7 +4500,7 @@
       "remake": null
     },
     "make": {
-      "whyLead": null,
+      "whyLead": "「完成剩下的」正在執行",
       "whyLocked": null
     }
   },

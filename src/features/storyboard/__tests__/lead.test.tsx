@@ -6,6 +6,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { LeadReady, LeadSnapshot } from "../../../api/storyboardLead";
+import studioWords from "../../../locales/en/studio.json";
 import type { ChatMessage, KeepGoingRun, StoryboardProject, StudioPlan } from "../../../types";
 import { leadPause } from "../lead/leadPause";
 import { pauseShort } from "../lead/leadPauseText";
@@ -108,12 +109,12 @@ describe("the run's status card", () => {
   }
   const rest = (over: Partial<KeepGoingRun> = {}) => run({ job: "rest", ...over } as Partial<KeepGoingRun>);
 
-  it("working: the sentence and Stop, named for Do the rest (an older lead run keeps its name)", () => {
+  it("working: the sentence and Stop, named for Do the rest (an older version's run too)", () => {
     const html = line(snapshot({ run: rest(), turn: { running: true, plans: [], partial: null } }));
     expect(html).toContain("<strong>Do the rest</strong>");
     expect(html).toContain("Working out the next step");
     expect(html).toContain(">Stop<");
-    expect(line(snapshot({ run: run(), turn: { running: true, plans: [], partial: null } }))).toContain("<strong>Lead</strong>");
+    expect(line(snapshot({ run: run(), turn: { running: true, plans: [], partial: null } }))).toContain("<strong>Do the rest</strong>");
   });
 
   it("rendering says the writer is resting, with the time left and how long it keeps going", () => {
@@ -121,7 +122,7 @@ describe("the run's status card", () => {
       run: rest({ phase: "gpu_swap", grant: { mode: "auto", until: 9, secondsLeft: 5 * 3600 + 40 * 60 } }), resting: true,
       job: { id: "j", label: "render", state: "running", progress: { phase: "clip 2 of 4", etaSeconds: 380 } } as never,
     }));
-    expect(html).toContain("Making clip 2 of 4 · about 6 min left. The lead is resting.");
+    expect(html).toContain("Making clip 2 of 4 · about 6 min left. The writer is resting.");
     expect(html).toContain("Keeps going by itself · 5 h 40 min left.");
     expect(html).toContain(">Stop<");
   });
@@ -132,7 +133,7 @@ describe("the run's status card", () => {
       job: { id: "j", label: "render", state: "running", progress: { phase: "clip 2 of 4", etaSeconds: 380 } } as never,
     }));
     const live = html.match(/<p class="sr-only" role="status" aria-live="polite">(.*?)<\/p>/)?.[1] ?? "";
-    expect(live).toBe("Do the rest · Making clip 2 of 4. The lead is resting.");
+    expect(live).toBe("Do the rest · Making clip 2 of 4. The writer is resting.");
     expect(html.match(/aria-live/g)).toHaveLength(1);
   });
 
@@ -167,7 +168,7 @@ describe("the run's status card", () => {
     expect(line(snapshot({ run: rest(), turn: { running: true, plans: [], partial: null } }), ready(), true, 1, vi.fn())).not.toContain('aria-label="Dismiss"');
   });
 
-  it("a pause has the one button that solves it, and no raw error on the card", () => {
+  it("a pause has the one button that solves it, and no words meant for the model on the card", () => {
     const stopped = (stopCode: string, stopDetail: string | null, r = ready(), loaded = true, installed = 1) =>
       line(snapshot({ run: rest({ state: "stopped", stopCode, stopDetail, turnRunning: false }) }), r, loaded, installed);
     const wontfit = ready({ lines: [{ id: "clips", level: "stop", code: "wontfit", model: "Wan", fitsAt: "720p" }] });
@@ -178,7 +179,7 @@ describe("the run's status card", () => {
     const reload = stopped("gpu_reload_failed", "RuntimeError: [metal] Command buffer execution failed", ready(), false);
     expect(reload).toContain("Paused: the chat model did not load again.");
     expect(reload).toContain(">Load the model again<");
-    expect(reload).not.toContain("RuntimeError");
+    expect(reload).toMatch(/data-testid="run-details"[^>]*>RuntimeError: \[metal\]/);
     // No render unloaded it (design review B1): never "after the render".
     const notLoaded = stopped("model_unavailable", "no model", ready(), false, 2);
     expect(notLoaded).toContain("Paused: the chat model is not loaded.");
@@ -191,6 +192,45 @@ describe("the run's status card", () => {
       expect(stopped(code, "x")).not.toMatch(/nudge|turns in a row|limit|\d+ of \d+/i);
     }
   });
+});
+
+describe("what stopped a run is on its card (ST-9)", () => {
+  const card = (stopCode: string, stopDetail: string | null, step: string | null) => {
+    const snap = snapshot({ run: run({ job: "rest", state: "stopped", stopCode, stopDetail, turnRunning: false } as Partial<KeepGoingRun>) });
+    return renderToStaticMarkup(
+      <LeadStatusLine status={leadStatus(snap, true)} run={snap.run} busy={false} pause={leadPause(snap.run, ready(), true, 1)} step={step}
+        facts={{ size: "720p" }} onStop={vi.fn()} onCarryOn={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()} />,
+    );
+  };
+
+  it("names the step and says what went wrong under the sentence", () => {
+    const step = card("step_failed", "Some clips could not be made. Check them on the Clips step.", "Clips");
+    expect(step).toContain("<strong>Do the rest</strong> · Clips · Paused: a step could not be done.");
+    expect(step).toMatch(/data-testid="run-details"[^>]*>Some clips could not be made\. Check them on the Clips step\.</);
+    expect(step).toContain('aria-live="polite">Do the rest · Clips · Paused: a step could not be done.</p>');
+    expect(card("turn_failed", "The model ran out of memory", "Shots")).toContain(">The model ran out of memory<");
+    expect(card("asked_owner", "Is the dragon red or green?", "Shots")).toContain(">Is the dragon red or green?<");
+    expect(card("no_progress", null, "Shots")).toContain("Do the rest</strong> · Shots · Paused: the writer is stuck.");
+  });
+
+  it("says nothing more when there is nothing to say, or once the run is done", () => {
+    expect(card("user_stopped", null, null)).not.toContain("run-details");
+    expect(card("needs_owner", "storyboard_project edit: you may not change them", "Shots")).not.toContain("you may not");
+    expect(card("complete_rest", null, "Clips")).toContain("<strong>Do the rest</strong> · Everything before Export is done.");
+  });
+});
+
+it("no word on the Studio screens speaks of a lead at work: it is Do the rest, or the writer (ST-9)", () => {
+  const found: string[] = [];
+  const walk = (node: unknown, at: string) => {
+    if (typeof node === "string") {
+      if (/\b(the|project) leads?\b/i.test(node)) found.push(`${at}: ${node}`);
+    } else if (node && typeof node === "object") {
+      for (const [key, value] of Object.entries(node)) walk(value, at ? `${at}.${key}` : key);
+    }
+  };
+  walk(studioWords, "");
+  expect(found).toEqual([]);
 });
 
 describe("why the lead is paused, in the owner's words", () => {

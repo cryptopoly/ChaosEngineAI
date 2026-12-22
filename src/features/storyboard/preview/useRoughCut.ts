@@ -44,12 +44,16 @@ const READY_S = 3;
 const BEHIND_S = 0.5;
 /** Files fetched at a time. */
 const FETCHES = 3;
+/** How long after the last lost file a playing film asks for the lost ones again. */
+const RETRY_MS = 5000;
+/** The same for a play or a seek: a drag along the ruler is many seeks, and must not be as many requests. */
+const PRESS_RETRY_MS = 1000;
 
 /** The files the next seconds need. */
 export interface RoughCutLoad {
   done: number;
   total: number;
-  /** Project files that could not be read: their part plays blank or silent. */
+  /** Project files that could not be read, for good or so far: their part plays blank or silent. */
   failed: string[];
 }
 
@@ -110,10 +114,15 @@ function audioContextClass(): AudioCtor | null {
   return w.AudioContext ?? w.webkitAudioContext ?? null;
 }
 
-async function fetchProjectFile(projectId: string, rel: string): Promise<Blob> {
-  const response = await apiFetch(storyboardFilePath(projectId, rel), { method: "GET" });
-  if (!response.ok) throw new Error(`${rel}: ${response.status}`);
-  return await response.blob();
+/** A file's bytes; "failed" when it is not there to read, "lost" when no answer came or the server is in trouble. */
+async function fetchProjectFile(projectId: string, rel: string): Promise<Blob | "failed" | "lost"> {
+  try {
+    const response = await apiFetch(storyboardFilePath(projectId, rel), { method: "GET" });
+    if (response.ok) return await response.blob();
+    return response.status >= 500 ? "lost" : "failed";
+  } catch {
+    return "lost";
+  }
 }
 
 export interface RoughCutHooks {
@@ -123,10 +132,11 @@ export interface RoughCutHooks {
   aheadS?: number;
 }
 
-type FileState = "pending" | "done" | "failed";
+/** "failed" is for good. A "lost" file is asked for again: "pending" after a press, and "again" by a film that plays on meanwhile. */
+type FileState = "pending" | "done" | "failed" | "lost" | "again";
 
-/** Read, or known not to be readable: nothing more to wait for. */
-const settled = (state: FileState | undefined) => state === "done" || state === "failed";
+/** Play does not wait for it: it is read, or it could not be. */
+const settled = (state: FileState | undefined) => state !== undefined && state !== "pending";
 
 export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHooks = {}): UseRoughCutResult {
   const { aheadS } = hooks;
@@ -140,6 +150,9 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
   const buffers = useRef(new Map<string, AudioBuffer>());
   const fileState = useRef(new Map<string, FileState>());
   const fetching = useRef(0);
+  /** Files whose last answer was not the file: named on the screen until they are read. */
+  const missing = useRef(new Set<string>());
+  const lostAt = useRef(-Infinity);
   const mounted = useRef(true);
   const layers = useRef(new Map<string, HTMLElement>());
   const ctxRef = useRef<AudioContext | null>(null);
@@ -196,49 +209,61 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
   const report = useCallback(() => {
     const need = near(timeRef.current, READY_S);
     const done = need.filter((file) => settled(fileState.current.get(file.rel))).length;
-    const failed = filesBetween(cut, 0, cut.total).map((file) => file.rel).filter((rel) => fileState.current.get(rel) === "failed");
+    const failed = filesBetween(cut, 0, cut.total).map((file) => file.rel).filter((rel) => missing.current.has(rel));
     setLoad({ done, total: need.length, failed });
-    setWaiting(done < need.length);
+    // A film that plays waits for nothing, and a paused one only for the picture at the playhead.
+    const awaited = asked.current ? need : near(timeRef.current, 0).filter((file) => file.url);
+    setWaiting(!anchor.current && awaited.some((file) => !settled(fileState.current.get(file.rel))));
     if (done === need.length) setReady(true);
   }, [cut, near]);
 
   /** Fetch one file, and decode the sound of a clip or an audio file. */
   const readFile = useCallback(async (file: CutFile): Promise<FileState> => {
+    const blob = await fetchProjectFile(projectId, file.rel);
+    if (typeof blob === "string") return blob;
+    if (!mounted.current) return "failed";
+    if (file.url) urls.current.set(file.rel, URL.createObjectURL(blob));
+    const ctx = ctxRef.current;
+    if (!file.decode || !ctx) return "done";
     try {
-      const blob = await fetchProjectFile(projectId, file.rel);
-      if (!mounted.current) return "failed";
-      if (file.url) urls.current.set(file.rel, URL.createObjectURL(blob));
-      const ctx = ctxRef.current;
-      if (!file.decode || !ctx) return "done";
-      try {
-        buffers.current.set(file.rel, await ctx.decodeAudioData(await blob.arrayBuffer()));
-      } catch {
-        // A clip with no sound track: its shot is silent, which is what the export does too.
-        if (!file.url) return "failed";
-      }
-      return "done";
+      buffers.current.set(file.rel, await ctx.decodeAudioData(await blob.arrayBuffer()));
     } catch {
-      return "failed";
+      // A clip with no sound track: its shot is silent, which is what the export does too.
+      if (!file.url) return "failed";
     }
+    return "done";
   }, [projectId]);
 
-  /** Start on what is not here yet, the next seconds first. */
+  /** Start on what is not here yet, the next seconds first, and on lost files once the pause since the last loss is over. */
   const arrived = useRef<(rel: string) => void>(() => undefined);
   const fetchAhead = useCallback(() => {
     const t = timeRef.current;
+    const retry = performance.now() - lostAt.current >= RETRY_MS;
     for (const file of [...near(t, READY_S), ...(aheadS === undefined ? filesBetween(cut, 0, cut.total) : near(t, aheadS))]) {
       if (fetching.current >= FETCHES) return;
-      if (fileState.current.has(file.rel)) continue;
+      const known = fileState.current.get(file.rel);
+      if (known && !(known === "lost" && retry)) continue;
       fetching.current += 1;
-      fileState.current.set(file.rel, "pending");
+      fileState.current.set(file.rel, known ? "again" : "pending");
       void readFile(file).then((state) => {
         fetching.current -= 1;
         if (!mounted.current) return;
         fileState.current.set(file.rel, state);
+        if (state === "done") missing.current.delete(file.rel);
+        else missing.current.add(file.rel);
+        if (state === "lost") lostAt.current = performance.now();
         arrived.current(file.rel);
       });
     }
   }, [cut, near, aheadS, readFile]);
+
+  /** A press asks for the lost files as if they were new, so play waits for their answer. */
+  const forgetLost = useCallback(() => {
+    if (performance.now() - lostAt.current < PRESS_RETRY_MS) return;
+    fileState.current.forEach((state, rel) => {
+      if (state === "lost") fileState.current.delete(rel);
+    });
+  }, []);
 
   const latency = useCallback((): number => {
     const ctx = ctxRef.current as (AudioContext & { outputLatency?: number }) | null;
@@ -383,7 +408,8 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
     setPlaying(false);
     setTimeS(t);
     paint(t, false);
-  }, [cut.total, clockNow, paint, stopSounds]);
+    report();
+  }, [cut.total, clockNow, paint, report, stopSounds]);
 
   const playFrom = useCallback(
     (from: number) => {
@@ -425,8 +451,9 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
 
   const play = useCallback(() => {
     if (!ready || cut.total <= 0) return;
+    forgetLost();
     playFrom(timeRef.current);
-  }, [ready, cut.total, playFrom]);
+  }, [ready, cut.total, forgetLost, playFrom]);
 
   const toggle = useCallback(() => {
     if (asked.current) pause();
@@ -436,6 +463,7 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
   const seek = useCallback(
     (to: number) => {
       const t = Math.max(0, Math.min(cut.total, to));
+      forgetLost();
       if (asked.current) {
         playFrom(t);
         return;
@@ -446,7 +474,7 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
       fetchAhead();
       report();
     },
-    [cut.total, fetchAhead, paint, playFrom, report],
+    [cut.total, fetchAhead, forgetLost, paint, playFrom, report],
   );
 
   // The frame loop: picture follows the clock; the readout catches up a few times a second. A timer runs

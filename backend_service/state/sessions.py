@@ -355,7 +355,7 @@ def _write_variant(
     with state._lock:
         kept_on = next((m for m in session.get("messages") or [] if m.get("id") == target.get("id")), None)
         if kept_on is None or not any(s is session for s in state.chat_sessions):
-            raise ValueError("The reply this belongs to was deleted meanwhile.")
+            raise ValueError("The reply this belongs to is no longer in this chat.")
         kept_on["variants"] = [*(kept_on.get("variants") or []), {
             "modelRef": model_ref,
             "modelName": model_name,
@@ -425,7 +425,7 @@ def add_message_variant(
                     f"Loaded runtime is {loaded.ref}, but variant requested {model_ref}. "
                     "Load the desired model first via My Models, then retry."
                 )
-            counted.begin(session_id)
+            counted.begin()  # for no chat: a Retry in this one need not wait for it, and nobody can stop it
 
         return _write_variant(
             state, session, target,
@@ -488,7 +488,7 @@ def delve_message(
             # ask the model to delve into it.
             history.append({"role": "user", "text": user_prompt})
             history.append({"role": "assistant", "text": str(target.get("text") or "")})
-            counted.begin(session_id)
+            counted.begin()  # for no chat: a Retry in this one need not wait for it, and nobody can stop it
 
         return _write_variant(
             state, session, target,

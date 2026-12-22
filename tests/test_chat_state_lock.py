@@ -148,6 +148,19 @@ class SlowRegenerateTests(_Lock):
         self.assertEqual([answer().status_code for answer in answers], [200, 200])
         self.assertEqual(len(self.saved()[1]["variants"]), 2)
 
+    def test_neither_stands_in_the_way_of_a_retry(self):
+        """No Stop is offered for them, so "wait for it or stop it" left the user waiting for one that hangs."""
+        for path in ("variants", "delve/1"):
+            with self.subTest(path):
+                question, reply = (m["id"] for m in self.messages())
+                self.runtime.writing = gate = self.gate()
+                answer = self.in_background("POST", f"/api/chat/sessions/{self.session_id}/{path}", json=VARIANT)
+                self.assertTrue(gate.started.wait(WAIT))
+                self.assertTrue(self.stream("first", replaces=[question, reply])[-1].get("done"))
+                gate.go.set()
+                self.assertEqual((answer().status_code, "no longer in this chat" in answer().text), (400, True))
+                self.assertEqual([m["role"] for m in self.saved()], ["user", "assistant"])
+
     def test_a_thread_that_changed_meanwhile_gets_it_on_the_same_message(self):
         self.stream("second")
         self.runtime.writing = gate = self.gate()

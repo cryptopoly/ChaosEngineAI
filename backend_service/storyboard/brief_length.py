@@ -123,6 +123,19 @@ _HALF_MINUTE = re.compile(
     rf"(?:half[\s-]+a[\s-]+minute|half[\s-]+minute|halbe[nr]?\s+minute|halbminütig{_L}*|demie?[\s-]minute"
     rf"|(?<!\by )medio\s+minuto|(?<!\be )meio\s+minuto|пол[\s-]?минуты|полуминутн{_L}*)(?!{_L})", re.I)
 _MIN_SEC = re.compile(rf"(?<![^\W_])(?<![.,])(\d{{1,2}})\s*m\s*(\d{{1,2}})\s*s(?!{_L})", re.I)
+# A full-width comma, or a colon, after a title or a shape that ends in a figure ("速度与激情7，30秒", "EP3：40秒", "16:9，30秒")
+# gets a space, so it is no part of a number. Not where it may be one: "1，40分", "1．5分", a clock ("1：30", "7:10分",
+# "片长1:30分钟") and "1:40秒".
+_WIDE_COMMA = re.compile(
+    rf"，(?!\d\d\s*(?:[分분]|min))|(?<=\d\d)，|(?<=[:：]\d)，|(?:(?<={_L}\d)|(?<={_L}\s\d))，(?=10)|(?<!\d)．|(?<=\d{4})．"
+    r"|．(?=\d\d\s*[秒초s])")
+_TITLE = r"[^\W\d_长長度约約]"
+_TITLE_1 = rf"(?<={_TITLE}\d)|(?<={_TITLE}\d\d)"
+_TITLE_END = rf"(?:{_TITLE_1}|(?<={_TITLE}\s\d)|(?<={_TITLE}\s\d\d)|(?<=[:：]\d)|(?<=[:：]\d\d))"
+_TITLE_COLON = re.compile(
+    r"(?<=\d)[:：](?=\d(?![\d:：]))|(?<=\d{4})[:：](?=\d)|(?<=\d)：(?=\d+\s*[秒초s])"
+    rf"|{_TITLE_END}(?:[:：](?=\d+\s*(?:[秒초]|分[钟鐘間]))|：(?=\d+\s*[分분]))"
+    rf"|(?:{_TITLE_1})[:：](?=\d+\s*[ms]|\d[:：])")
 _RU_ADJECTIVE = re.compile(rf"(?<!{_L})({_ATOM}|одно)(?=(?:минутн|секундн))", re.I)
 
 
@@ -150,8 +163,8 @@ def _korean(m: re.Match[str]) -> str:
 def _in_figures(brief: str) -> str:
     """The brief with its number words before a unit as digits, and halves of a minute in seconds."""
     text = re.sub(r"(\d)\s*½", r"\1.5", brief).replace("½", "0.5")
-    text = re.sub(r"(?<![^\d：:]\d)(?<!^\d)，", "， ", text)  # "9：16，30秒", "2026，40秒": no decimal comma
-    text = unicodedata.normalize("NFKC", text)
+    text = re.sub("[^，．：]+", lambda m: unicodedata.normalize("NFKC", m.group()), text)
+    text = unicodedata.normalize("NFKC", _TITLE_COLON.sub(r"\g<0> ", _WIDE_COMMA.sub(r"\g<0> ", text)))
     text = re.sub(r"(\d)\s+1/2(?![\d/])", r"\1.5", text)
     text = re.sub(r"(?<![\d/.,])1/2(?![\d/])", "0.5", text)
     text = _MIN_SEC.sub(r"\1 min \2 s", _NOT_LENGTH.sub(" ", text))
@@ -185,7 +198,7 @@ _CLOCK = re.compile(
     rf"{_START}(\d{{1,2}})(?:\s*:|\s*['’′]\s*(?=[0-5]\d))([0-5]\d)(?:\s*(?:''|’’|′′|[\"”]))?(?![^\W_]|:)"
     rf"(\s*(?:minutes?|mins?|minuten?|minutos?|минут{_L}*|мин)(?!{_L}))?", re.I)
 _NO_CLOCK = re.compile(
-    rf"\s*(?:[ap]\.?\s?m\b|uhr|o'clock|h\b|in the (?:morning|afternoon|evening)|에(?!{_L}))", re.I)
+    rf"\s*(?:s(?:ec(?:ond)?s?)?(?!{_L})|[ap]\.?\s?m\b|uhr|o'clock|h\b|in the (?:morning|afternoon|evening)|에(?!{_L}))", re.I)
 _LENGTH_CUE = re.compile(
     rf"(?:(?<!{_L})(?:runs?|lasts?|running(?: time)?|runtime|length|duration|dauert|länge|laufzeit|dure|durée|dura"
     rf"|duración|duração|длительность|длина|длится|продолжительность)[\s:=]+(?:(?:of|for|is|de|von)\s+)?"
@@ -260,9 +273,11 @@ def film_seconds(brief: str) -> float | None:
                 return None  # a film of hours is not made here
             continue
         amount = 1 if figure is None else _amount(figure)
-        # "two hundred seconds", "one point five minutes", and "1.30 min", which is 1:30 to some and 1.3 to others.
-        if amount is None or _POINT_BEFORE.search(before) or (
-                minutes and re.search(r"[.,](?!25|50|75)\d\d$", figure or "")):
+        # "two hundred seconds", "one point five minutes", "1.30 min", which is 1:30 to some and 1.3 to others, and
+        # "7,30秒", where the comma may end a title.
+        unsure = (re.search(r"[.,](?!25|50|75)\d\d$" if minutes else r",\d\d$", figure or "")
+                  or (cjk and "," in (figure or "")))
+        if amount is None or _POINT_BEFORE.search(before) or unsure:
             return None
         seconds = (amount + (0 if not half else 0.25 if re.search("quart|cuarto", half, re.I) else 0.5)) * (60 if minutes else 1)
         more = False

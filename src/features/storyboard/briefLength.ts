@@ -107,12 +107,24 @@ const HALF_MINUTE = new RegExp(
 );
 const RU_ADJECTIVE = new RegExp(`(?<!\\p{L})(${ATOM}|одно)(?=(?:минутн|секундн))`, "giu");
 
+// A full-width comma, or a colon, after a title or a shape that ends in a figure ("速度与激情7，30秒", "EP3：40秒", "16:9，30秒")
+// gets a space, so it is no part of a number. Not where it may be one: "1，40分", "1．5分", a clock ("1：30", "7:10分",
+// "片长1:30分钟") and "1:40秒".
+const WIDE_COMMA = /，(?!\d\d\s*(?:[分분]|min))|(?<=\d\d|[:：]\d)，|(?<=\p{L}\s?\d)，(?=10)|(?<!\d)．|(?<=\d{4})．|．(?=\d\d\s*[秒초s])/gu;
+const TITLE_END = "(?<=(?:[^\\P{L}长長度约約]\\s?|[:：])\\d{1,2})";
+const TITLE_COLON = new RegExp(
+  "(?<=\\d)[:：](?=\\d(?![\\d:：]))|(?<=\\d{4})[:：](?=\\d)|(?<=\\d)：(?=\\d+\\s*[秒초s])"
+  + `|${TITLE_END}(?:[:：](?=\\d+\\s*(?:[秒초]|分[钟鐘間]))|：(?=\\d+\\s*[分분]))`
+  + "|(?<=[^\\P{L}长長度约約]\\d{1,2})[:：](?=\\d+\\s*[ms]|\\d[:：])",
+  "gu",
+);
+
 /** The brief with its number words before a unit as digits, and halves of a minute in seconds. */
 function inFigures(brief: string): string {
   return brief
     .replace(/(\d)\s*½/g, "$1.5").replace(/½/g, "0.5")
-    .replace(/(?<![^\d：:]\d)(?<!^\d)，/g, "， ") // "9：16，30秒", "2026，40秒": no decimal comma
-    .normalize("NFKC")
+    .replace(/[^，．：]+/g, (part) => part.normalize("NFKC"))
+    .replace(WIDE_COMMA, "$& ").replace(TITLE_COLON, "$& ").normalize("NFKC")
     .replace(/(\d)\s+1\/2(?![\d/])/g, "$1.5").replace(/(?<![\d/.,])1\/2(?![\d/])/g, "0.5")
     .replace(NOT_LENGTH, " ")
     .replace(/(?<![\p{L}\p{N}.,])(\d{1,2})\s*m\s*(\d{1,2})\s*s(?!\p{L})/giu, "$1 min $2 s")
@@ -154,7 +166,7 @@ const CLOCK = new RegExp(
   + "(\\s*(?:minutes?|mins?|minuten?|minutos?|минут\\p{L}*|мин)(?!\\p{L}))?",
   "giu",
 );
-const NO_CLOCK = /^\s*(?:[ap]\.?\s?m\b|uhr|o'clock|h\b|in the (?:morning|afternoon|evening)|에(?!\p{L}))/iu;
+const NO_CLOCK = /^\s*(?:s(?:ec(?:ond)?s?)?(?!\p{L})|[ap]\.?\s?m\b|uhr|o'clock|h\b|in the (?:morning|afternoon|evening)|에(?!\p{L}))/iu;
 const LENGTH_CUE = new RegExp(
   "(?:(?<!\\p{L})(?:runs?|lasts?|running(?: time)?|runtime|length|duration|dauert|länge|laufzeit|dure|durée|dura|duración|duração|длительность|длина|длится|продолжительность)[\\s:=]+(?:(?:of|for|is|de|von)\\s+)?"
   + `|(?:長さ|尺|时长|時長|长度|長度|길이|분량)[はが是는은:\\s]*|(?<!\\p{L})(?:${FILM_WORDS})[\\s,:(–-]+(?:(?:of|von|mit|de|на|в)\\s+)?|(?:${CJK_FILM_WORDS})[\\s,、:(]*)$`,
@@ -225,8 +237,10 @@ export function briefSeconds(brief: string): number | null {
       continue;
     }
     const amount = figure === undefined ? 1 : amountOf(figure);
-    // "two hundred seconds", "one point five minutes", and "1.30 min", which is 1:30 to some and 1.3 to others.
-    if (Number.isNaN(amount) || POINT_BEFORE.test(before) || (minutes && /[.,](?!25|50|75)\d\d$/.test(figure ?? ""))) return null;
+    // "two hundred seconds", "one point five minutes", "1.30 min", which is 1:30 to some and 1.3 to others, and "7,30秒",
+    // where the comma may end a title.
+    const unsure = (minutes ? /[.,](?!25|50|75)\d\d$/ : /,\d\d$/).test(figure ?? "") || (m[5] && figure?.includes(","));
+    if (Number.isNaN(amount) || POINT_BEFORE.test(before) || unsure) return null;
     let seconds = (amount + (!half ? 0 : QUARTER.test(half) ? 0.25 : 0.5)) * (minutes ? 60 : 1);
     let more = false;
     if (minutes && !half) {

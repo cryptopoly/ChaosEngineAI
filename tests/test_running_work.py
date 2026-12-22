@@ -60,10 +60,9 @@ STARTS = {
         mlx_video_wan_installer:_run_convert video_upscale.quality_addon:start_install video_upscale.quality_addon:_run
         routes.setup.embedding_model:start_install_embedding_model routes.setup.ffmpeg:_start routes.setup.gpu_bundle:start_install_gpu_bundle
         routes.setup.lipsync_score:install_lipsync_score routes.setup.llama_cuda:start_llama_cuda_install
-        routes.setup.ltx2:start_ltx2_install routes.setup.ltx2:_job_worker routes.setup.mflux:start_mflux_install routes.setup.mflux:_job_worker
-        routes.setup.mtplx:start_mtplx_install routes.setup.mtplx:_job_worker routes.setup.splash:start_install
-        routes.setup.system_install:start_job routes.setup.system_install:_run
-        routes.setup.tensorfold:start_tensorfold_install routes.setup.tensorfold:_job_worker routes.setup.tensorfold_native:start_install
+        routes.setup._script_install_job:ScriptInstallJob.start routes.setup._script_install_job:run_install_script
+        routes.setup.splash:start_install routes.setup.system_install:start_job routes.setup.system_install:_run
+        routes.setup.tensorfold_native:start_install
         routes.setup.torch_upgrade:start_upgrade_torch routes.setup.video_upscale:install_video_upscale
         routes.setup.vllm_venv:start_install_vllm routes.setup.vllm_venv:_run routes.setup.vllm_wsl:start_install_vllm_wsl
         routes.setup.wan_install:start_install_mlx_video_wan""",

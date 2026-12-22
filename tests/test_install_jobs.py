@@ -26,7 +26,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend_service import music_acemusic_env, music_env, music_sound_env, voice_env
+from backend_service.helpers import running_work
 from backend_service.routes.setup import ltx2, mflux, mtplx, tensorfold
+from backend_service.routes.setup._script_install_job import ScriptInstallJob
 
 
 _POPEN = subprocess.Popen  # the real one, also while a test has its stand-in there
@@ -53,6 +55,15 @@ class _Box(unittest.TestCase):
         while (seen := plain(read())) != expected and time.monotonic() < deadline:
             time.sleep(0.01)
         self.assertEqual(seen, expected)
+
+
+class SharedJobTests(unittest.TestCase):
+    def test_every_install_on_a_shared_job_is_on_the_list_a_restart_reads(self) -> None:
+        """tests/test_running_work.py sees where a thread starts: for these that is one place, whatever is installed."""
+        listed = {module for module, _ in running_work.INSTALL_JOBS.values()}
+        built = {job.__module__ for job in ScriptInstallJob.__subclasses__()}
+        self.assertEqual(len(built), 4)
+        self.assertEqual(built - listed, set())
 
 
 # ---------------------------------------------------------------------------

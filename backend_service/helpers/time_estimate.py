@@ -132,3 +132,11 @@ def variant_seconds(
         steps,
         fixed=default_fixed(kind, variant.get("engine")),
     )
+
+
+def curve_seconds(variant: dict[str, Any] | None, kind: str, width: Any, height: Any, frames: Any = 1,
+                  steps: Any = None) -> float | None:
+    """``variant_seconds`` for comparing two sizes of a model, or two models, never for a time that is shown: where none is
+    known for this kind of computer, the row's time on a card or a Mac still says how much longer one takes than the other."""
+    known = variant_seconds(variant, kind, width, height, frames, steps)
+    return known if known is not None else variant_seconds(variant, kind, width, height, frames, steps, hardware_kind="cuda")

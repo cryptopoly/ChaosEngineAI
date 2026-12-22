@@ -355,7 +355,7 @@ def _final_model(request: Request, project: Any) -> str | None:
 def _draft_variant(request: Request, project: Any, image: dict[str, Any] | None) -> dict[str, Any] | None:
     """The still model for drafts: the fastest installed one when it beats the project's model at this size,
     else the project's own. A draft is for speed; the final pass uses the quality model."""
-    from backend_service.helpers.time_estimate import variant_seconds
+    from backend_service.helpers.time_estimate import curve_seconds
     from backend_service.mcp_bridge import models as bridge_models
 
     from backend_service.lead.guard import LEAD_PROJECT
@@ -378,8 +378,8 @@ def _draft_variant(request: Request, project: Any, image: dict[str, Any] | None)
         if picture_slots(image) > 0 and picture_slots(fast_variant) == 0:
             return image  # a draft keeps the cast's pictures: the quicker model would take them as words only
     w, h = project.defaults.width, project.defaults.height
-    fast_s = variant_seconds(fast_variant, "image", w, h)
-    own_s = variant_seconds(image, "image", w, h) if image is not None else None
+    fast_s = curve_seconds(fast_variant, "image", w, h)
+    own_s = curve_seconds(image, "image", w, h) if image is not None else None
     if fast_s is not None and (image is None or (own_s is not None and fast_s < own_s)):
         return fast_variant
     return image  # a time that is not known for either model changes nothing

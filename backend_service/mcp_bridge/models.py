@@ -429,10 +429,9 @@ def default_model(state: Any, kind: str) -> dict[str, Any] | None:
             return min(timed, key=lambda r: r["secondsPerStill"])  # min keeps the first of equal times
         # No time is known for this kind of computer: the times taken on a card still order the models by speed.
         from backend_service.helpers.images import _find_image_variant
-        from backend_service.helpers.time_estimate import variant_seconds
+        from backend_service.helpers.time_estimate import curve_seconds
 
-        order = {r["id"]: variant_seconds(_find_image_variant(str(r["id"])), "image", *STILL_RANK_SIZE, hardware_kind="cuda")
-                 for r in rows}
+        order = {r["id"]: curve_seconds(_find_image_variant(str(r["id"])), "image", *STILL_RANK_SIZE) for r in rows}
         if any(order.values()):
             return min(rows, key=lambda r: order[r["id"]] or float("inf"))
     return rows[0] if rows else None

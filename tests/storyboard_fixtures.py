@@ -4,6 +4,7 @@ import itertools
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from backend_service.storyboard.ops import run_op
 from backend_service.storyboard.store import ProjectStore
@@ -55,8 +56,23 @@ class FakeGenerators:
         return png(self.src / f"last-{next(_COUNTER)}.png")
 
 
+def on_a_mac(case: unittest.TestCase) -> None:
+    """The kind of computer the catalogue's plain times were taken on. The ones CI runs on have no graphics card, and there
+    the app shows no time (``time_estimate.catalog_seconds_for_host``)."""
+    on_computer(case, platform="darwin", arch="arm64", totalMemoryGb=64)
+
+
+def on_computer(case: unittest.TestCase, **facts) -> None:
+    from backend_service.helpers import hardware_class as hc
+
+    patch = mock.patch.object(hc, "host_hardware_class", return_value=hc.hardware_class(facts))
+    patch.start()
+    case.addCleanup(patch.stop)
+
+
 class StoreCase(unittest.TestCase):
     def setUp(self):
+        on_a_mac(self)
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name)

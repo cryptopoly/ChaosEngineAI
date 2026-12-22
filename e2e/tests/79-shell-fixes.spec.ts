@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
+import { mockChat } from "./chatMocks";
 import { goTo, openApp, primaryNav } from "./helpers";
 
 // Fixes from the shell and chat review (SC-9 onwards). Mock data only: nothing is scanned, loaded or downloaded.
@@ -109,4 +110,27 @@ test.describe("Restart asks first when work would be lost (SC-11)", () => {
       await expect(dialog).toHaveCount(0);
     });
   }
+});
+
+test.describe("Chat header's Export menu (SC-14, SC-19)", () => {
+  test("Escape and a click elsewhere close it", async ({ page }) => {
+    await mockChat(page);
+    await goTo(page, "Chat", "Chat");
+    const menu = page.locator(".thread-export-menu");
+    const summary = menu.locator("summary");
+    const items = menu.locator(".thread-export-menu__content");
+    await summary.click();
+    await expect(items).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(items).toBeHidden();
+    await expect(summary).toBeFocused();
+    await summary.click();
+    await page.getByRole("heading", { name: "Chats", exact: true }).click(); // takes no focus, so nothing is blurred
+    await expect(items).toBeHidden();
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    await expect(items).toBeVisible();
+    for (let i = 0; i < 4; i += 1) await page.keyboard.press("Tab"); // past the three formats
+    await expect(items).toBeHidden();
+  });
 });

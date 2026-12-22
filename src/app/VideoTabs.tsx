@@ -1,4 +1,3 @@
-import { getVideoCatalog } from "../api";
 import { VideoModelsPage } from "../features/video/VideoModelsPage";
 import { VideoStudioTab } from "../features/video/VideoStudioTab";
 import { VideoGalleryTab } from "../features/video/VideoGalleryTab";
@@ -51,7 +50,7 @@ export function VideoModelsView({ ctx }: { ctx: AppTabContext }) {
       onDeleteVideoDownload={(repo) => void videoState.handleDeleteVideoDownload(repo)}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
       onRevealPath={(path) => void handleRevealPath(path)}
-      onTerritoryGateChanged={() => void getVideoCatalog().then((r) => videoState.setVideoCatalog(r.families)).catch(() => undefined)}
+      onTerritoryGateChanged={() => void videoState.refreshVideoData()}
     />
   );
 }

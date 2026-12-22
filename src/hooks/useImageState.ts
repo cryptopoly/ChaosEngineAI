@@ -403,7 +403,11 @@ export function useImageState(
     }
   }, []);
 
+  // Two reads can be under way at once: an answer that was asked for before the one on the screen is out of date.
+  const catalogRead = useRef({ asked: 0, shown: 0 });
+
   async function refreshImageData() {
+    const turn = ++catalogRead.current.asked;
     // The outputs show as soon as they arrive: the catalog takes seconds on a cold start, and until it came the
     // gallery said there were no images yet (B1394).
     const outputsRequest = getImageOutputs().then((value) => {
@@ -422,7 +426,8 @@ export function useImageState(
       (result): result is PromiseRejectedResult => result.status === "rejected",
     );
 
-    if (catalog.status === "fulfilled") {
+    if (catalog.status === "fulfilled" && turn > catalogRead.current.shown) {
+      catalogRead.current.shown = turn;
       setImageCatalog(catalog.value.families);
       setLatestImageDiscoverResults(catalog.value.latest ?? []);
     }
@@ -452,7 +457,10 @@ export function useImageState(
   const mfluxInstall = useMfluxInstall(refreshImageData);
   const sdcppChanges = useSdcppChanges();
   useEffect(() => {
-    if (sdcppChanges) void refreshImageData();
+    if (!sdcppChanges) return;
+    // What was asked for before may still say that it is missing. On a cold start it is better than nothing.
+    if (catalogRead.current.shown) catalogRead.current.shown = catalogRead.current.asked;
+    void refreshImageData();
   }, [sdcppChanges]);
 
   function handleImageDownload(repo: string, modelId?: string): Promise<void> {

@@ -474,7 +474,11 @@ export function useVideoState(
     }
   }, []);
 
+  // Two reads can be under way at once: an answer that was asked for before the one on the screen is out of date.
+  const catalogRead = useRef({ asked: 0, shown: 0 });
+
   async function refreshVideoData() {
+    const turn = ++catalogRead.current.asked;
     // The outputs show as soon as they arrive, not after the slower catalog (B1394, as in the image gallery).
     const outputsRequest = getVideoOutputs().then((value) => {
       setVideoOutputs(value);
@@ -499,7 +503,8 @@ export function useVideoState(
       (result): result is PromiseRejectedResult => result.status === "rejected",
     );
 
-    if (catalog.status === "fulfilled") {
+    if (catalog.status === "fulfilled" && turn > catalogRead.current.shown) {
+      catalogRead.current.shown = turn;
       setVideoCatalog(catalog.value.families);
       setLatestVideoDiscoverResults(catalog.value.latest ?? []);
     }
@@ -537,7 +542,10 @@ export function useVideoState(
   const ltx2Install = useLtx2Install(refreshVideoData);
   const sdcppChanges = useSdcppChanges();
   useEffect(() => {
-    if (sdcppChanges) void refreshVideoData();
+    if (!sdcppChanges) return;
+    // What was asked for before may still say that it is missing. On a cold start it is better than nothing.
+    if (catalogRead.current.shown) catalogRead.current.shown = catalogRead.current.asked;
+    void refreshVideoData();
   }, [sdcppChanges]);
 
   async function handleVideoDownload(repo: string, modelId?: string) {
@@ -829,7 +837,6 @@ export function useVideoState(
     videoCatalog,
     videoCatalogSettled,
     videoCatalogWithLatest,
-    setVideoCatalog,
     latestVideoDiscoverResults,
     setLatestVideoDiscoverResults,
     videoDiscoverTaskFilter,

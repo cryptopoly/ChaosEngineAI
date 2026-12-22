@@ -331,6 +331,16 @@ class ScriptInstallTests(_Box):
                         "message": f"{row.title} installed ready in {self.venv}"})
                     self.assertEqual((self.at / "runs").read_text(), "run\n")
 
+    def test_the_picture_and_clip_engines_end_without_that_look(self) -> None:
+        """It reads what the chat engines can do, waits for a check of them that runs, and changes nothing for these two."""
+        with mock.patch.object(capabilities, "refresh_install_detection") as look:
+            for row in SCRIPTS[:2]:
+                with self.subTest(row.title):
+                    self._prepare(row, "echo PHASE:verifying")
+                    self._start()
+                    self.assert_becomes(lambda: self._status()["phase"], "done")
+                    look.assert_not_called()
+
 
 # ---------------------------------------------------------------------------
 # Packs

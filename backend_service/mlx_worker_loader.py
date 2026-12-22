@@ -28,8 +28,8 @@ def resolve_local_snapshot(target: str) -> str:
     """
     try:
         candidate = Path(target).expanduser()
-        # ``is_absolute``, not a leading "/": a Windows path (C:\...) is absolute too.
-        if candidate.is_absolute() or target.startswith("~") or candidate.exists():
+        # Both: on Windows ``C:\...`` has no leading "/", and "/tmp/x" is not absolute (it has no drive).
+        if candidate.is_absolute() or target.startswith(("/", "~")) or candidate.exists():
             return str(candidate)
     except Exception:
         pass

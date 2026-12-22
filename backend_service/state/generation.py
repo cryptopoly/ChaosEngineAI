@@ -36,6 +36,7 @@ from backend_service.inference.base import GenerationResult
 from backend_service.state.metrics import speculative_profile
 from backend_service.models import GenerateRequest, LoadModelRequest
 from backend_service.state.replies import (
+    STILL_WORKING_SECONDS,
     Failure,
     ReplyCount,
     StreamingReply as StreamingResponse,
@@ -955,19 +956,6 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
 
         llama_path_guard = _RunawayGuard()
 
-        # Phase 2.0.5-C: tok/s floor monitor. After the model has
-        # produced output for a 30-second window, check the rolling
-        # decode rate. Falling below 0.3 tok/s for that long usually
-        # means thermal throttle, GPU stall, or a corrupted model
-        # state — none of which recovers on its own. Abort with a
-        # diagnostic so the user can switch model / cool down /
-        # restart the worker.
-        TOKS_FLOOR_WINDOW_S = 30.0
-        TOKS_FLOOR_MIN = 0.3
-        window_started_at: float | None = None
-        window_tokens = 0
-        stall_triggered = False
-
         # Phase 2.0.5-G: in-stream panic monitor. While a generation
         # is in flight, sample memory every PANIC_SAMPLE_INTERVAL_S
         # and emit a `panic` SSE event when free RAM crosses the
@@ -1160,28 +1148,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                             runaway_loop_reason = str(guard_exc)
                             cancelled = True
                             break
-                        # Phase 2.0.5-C: tok/s floor sampling. Each
-                        # chunk roughly maps to one token from the
-                        # SSE stream; chunk count is a workable proxy.
                         now = time.perf_counter()
-                        if window_started_at is None:
-                            window_started_at = now
-                            window_tokens = 0
-                        window_tokens += 1
-                        if now - window_started_at >= TOKS_FLOOR_WINDOW_S:
-                            rate = window_tokens / max(1e-6, now - window_started_at)
-                            if rate < TOKS_FLOOR_MIN:
-                                stall_triggered = True
-                                cancelled = True
-                                runaway_loop_reason = (
-                                    f"Decode stalled at {rate:.2f} tok/s "
-                                    f"for {TOKS_FLOOR_WINDOW_S:.0f}s — "
-                                    "likely thermal throttle, GPU stall, "
-                                    "or worker deadlock. Aborting."
-                                )
-                                break
-                            window_started_at = now
-                            window_tokens = 0
                         # Phase 2.0.5-G + I: panic + thermal monitors.
                         # Sampled at PANIC_SAMPLE_INTERVAL_S together to
                         # keep subprocess / psutil cost bounded. Each
@@ -1290,8 +1257,6 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         cut: dict[str, Any] | None = None
         if failure is not None:
             cut = {"reason": "failed", "detail": failure.text}
-        elif stall_triggered:
-            cut = {"reason": "failed", "detail": runaway_loop_reason}
         elif runaway_triggered:
             cut = {"reason": "runaway"}
         elif cancelled:
@@ -1395,7 +1360,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             if cancelled:
                 done_payload["cancelled"] = True
             turn_result["assistant"] = assistant_message
-            turn_result["cancelled"] = cancelled and not runaway_triggered and not stall_triggered
+            turn_result["cancelled"] = cancelled and not runaway_triggered
         yield f"data: {json.dumps(done_payload)}\n\n"
         # Closed last: an engine may take a while to let go of a stopped reply, and the text above is saved by then.
         if hasattr(engine_stream, "close"):
@@ -1452,7 +1417,8 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         gone.set()  # a Keep going nudge: nobody relays this turn's frames
     turn_started(session_id_for_cancel)
     frames = on_own_thread(_turn_frames(), name=f"chat-turn-{session_id_for_cancel}", gone=gone,
-                           stopped=_cancel_requested, finished=_turn_finished if is_studio else None)
+                           stopped=_cancel_requested, finished=_turn_finished if is_studio else None,
+                           still_working=STILL_WORKING_SECONDS)
     if background:
         return None
     return StreamingResponse(

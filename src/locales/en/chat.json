@@ -223,6 +223,11 @@
       "draftAcceptance": "Draft acceptance",
       "avgTokens": "{value} avg tokens",
       "draftModel": "Draft model"
+    },
+    "cut": {
+      "stopped": "Stopped",
+      "failed": "Cut off: the model stopped responding",
+      "runaway": "Cut off: the reply did not come to an end"
     }
   },
   "htmlChallenge": {
@@ -654,5 +659,13 @@
     "ddtree": "DDTree {value}",
     "vision": "Vision",
     "seed": "seed {value}"
+  },
+  "engineStopped": {
+    "message": "{name} stopped working and is no longer loaded.",
+    "loadAgain": "Load again"
+  },
+  "replyFailed": {
+    "silent": "Nothing came from the model for a long time, so the reply was ended.",
+    "cut": "The connection to the backend closed before the reply was finished."
   }
 }

@@ -25,6 +25,7 @@ from backend_service.inference._ended_engine import forget_ended_engine
 from backend_service.inference._reply_stop import ReplyStopped, stop_asked
 from backend_service.inference.jsonrpc import JsonRpcProcess
 from backend_service.state import ChaosEngineState
+from backend_service.state.replies import STILL_WORKING_FRAME
 from backend_service.tools import studio_gate
 from tests.test_backend_service import FakeRuntime, fake_library, fake_system_snapshot, make_test_client
 
@@ -111,6 +112,33 @@ class _Base(unittest.TestCase):
         response = self.client.post("/api/chat/generate/stream",
                                     json={"sessionId": self.session_id, "prompt": prompt, **fields})
         return [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: {")]
+
+
+class StillWorkingTests(_Base):
+    """BC-03: while a reply says nothing yet, the page hears that the backend is still at it."""
+
+    def test_a_long_prompt_sends_signs_of_life_and_then_the_reply(self):
+        self.runtime.words = 2
+        self.runtime.hold = threading.Event()
+        threading.Timer(1.0, self.runtime.hold.set).start()
+        with mock.patch("backend_service.state.generation.STILL_WORKING_SECONDS", 0.2):
+            text = self.client.post("/api/chat/generate/stream", json={"sessionId": self.session_id, "prompt": "hi"}).text
+        signs = text.count(STILL_WORKING_FRAME)
+        self.assertGreaterEqual(signs, 3)
+        first_word = text.index("word0")
+        self.assertEqual(text[:first_word].count(STILL_WORKING_FRAME), signs)
+        self.assertIn('"done": true', text)
+        self.assertEqual(self.messages()[-1]["text"], "word0 word1 ")
+
+    def test_a_very_slow_reply_is_not_cut_off(self):
+        """A word every 40 s or so, by a clock that runs 2000 times too fast. It was ended for being that slow."""
+        self.runtime.words = 5
+        clock = mock.Mock(wraps=time, perf_counter=lambda: time.perf_counter() * 2000)
+        with mock.patch("backend_service.state.generation.time", clock):
+            last = self.stream()[-1]
+        self.assertTrue(last.get("done"))
+        self.assertNotIn("cut", self.messages()[-1])
+        self.assertEqual(self.messages()[-1]["text"], "word0 word1 word2 word3 word4 ")
 
 
 class DroppedConnectionTests(_Base):

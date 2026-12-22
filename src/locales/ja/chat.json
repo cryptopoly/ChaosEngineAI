@@ -223,6 +223,11 @@
       "draftAcceptance": "ドラフトの採用率",
       "avgTokens": "平均 {value} トークン",
       "draftModel": "ドラフトモデル"
+    },
+    "cut": {
+      "stopped": "停止しました",
+      "failed": "途中で切れました: モデルが応答しなくなりました",
+      "runaway": "途中で切りました: 返答が終わりませんでした"
     }
   },
   "htmlChallenge": {
@@ -654,5 +659,13 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": "{name} の動作が停止し、読み込みが解除されました。",
+    "loadAgain": "もう一度読み込む"
+  },
+  "replyFailed": {
+    "silent": "モデルから長い間何も届かなかったため、返答を終了しました。",
+    "cut": "返答が終わる前にバックエンドとの接続が切れました。"
   }
 }

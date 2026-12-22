@@ -13,6 +13,7 @@ from collections.abc import Iterator
 from typing import Any
 
 from backend_service.helpers.request_guards import llama_error
+from backend_service.inference._constants import MID_REPLY_SILENCE_SECONDS
 from backend_service.inference._ended_engine import EngineLost
 
 # What a request to a local server can raise besides HTTPError: URLError, a refused or reset connection and a timeout
@@ -52,7 +53,7 @@ class ReplyStream:
         self._failure: RuntimeError | None = None
 
     def __iter__(self) -> Iterator[dict[str, Any]]:
-        finished = False
+        finished = begun = False
         try:
             for raw_line in self._response:
                 field, _, data = raw_line.decode("utf-8", errors="ignore").strip().partition(":")
@@ -72,18 +73,38 @@ class ReplyStream:
                     return
                 if any(choice.get("finish_reason") for choice in chunk.get("choices") or []):
                     finished = True
+                if not begun and _has_output(chunk):
+                    begun = True
+                    self._wait_at_most(MID_REPLY_SILENCE_SECONDS)
                 yield chunk
         except CONNECTION_ERRORS as exc:
-            if not finished:
+            if begun and not finished and isinstance(exc, TimeoutError):
+                self._failure = RuntimeError(
+                    f"{self._server} stopped in the middle of the reply: nothing came for "
+                    f"{MID_REPLY_SILENCE_SECONDS / 60:.0f} minutes."
+                )
+            elif not finished:
                 self._failure = connection_failure(exc, self._server, streaming=True)
             return
         if not finished:
             self._failure = _cut(self._server)
 
+    def _wait_at_most(self, seconds: float) -> None:
+        """urllib keeps one time limit for the whole stream and offers no way to change it, so this goes to its socket.
+        Where that is not found, the longer limit stays."""
+        connection = getattr(getattr(getattr(self._response, "fp", None), "raw", None), "_sock", None)
+        if hasattr(connection, "settimeout"):
+            connection.settimeout(seconds)
+
     def check(self) -> None:
         """Raise the failure that ended the stream, if one did."""
         if self._failure is not None:
             raise self._failure
+
+
+def _has_output(chunk: dict[str, Any]) -> bool:
+    deltas = [choice.get("delta") or {} for choice in chunk.get("choices") or []]
+    return any(delta.get(key) for delta in deltas for key in ("content", "reasoning_content", "reasoning", "tool_calls"))
 
 
 def _json(text: str) -> Any:

@@ -41,6 +41,7 @@ from typing import Any, Callable, Iterator
 
 from backend_service.inference._constants import (
     DEFAULT_MLX_TIMEOUT_SECONDS,
+    STREAM_READ_TIMEOUT_SECONDS,
     WORKSPACE_ROOT,
 )
 from backend_service.inference._reply_stop import ReplyStopped, stop_asked
@@ -64,7 +65,8 @@ class _Worker:
         self._turn = Condition(Lock())
         # The queue of the request whose turn it is: responses, a line that is not JSON as it came, None at the end.
         self._answers: Queue[dict[str, Any] | str | None] | None = None
-        self._patience = 0.0
+        # How long the worker may be silent before its first line of the answer, and after each line.
+        self._patience = self._patience_after = 0.0
         self._heard = 0.0
         self._stderr_tail = bytearray()
         self._stderr_thread = Thread(target=self._pump_stderr, daemon=True)
@@ -77,6 +79,7 @@ class _Worker:
             for line in self.process.stdout:
                 self._heard = time.monotonic()
                 with self._turn:
+                    self._patience = self._patience_after
                     if self._answers is None:
                         continue  # nobody asked
                     try:
@@ -128,8 +131,9 @@ class _Worker:
         if answers is not None:
             answers.put(None)
 
-    def ask(self, payload: dict[str, Any], *, patience: float) -> Queue[dict[str, Any] | str | None]:
-        """Wait for this request's turn, write it, and return the queue its answer comes in on."""
+    def ask(self, payload: dict[str, Any], *, first: float, after: float) -> Queue[dict[str, Any] | str | None]:
+        """Wait for this request's turn, write it, and return the queue its answer comes in on. ``first`` and
+        ``after``: how long the worker may take for the first line of the answer and for each one after it."""
         answers: Queue[dict[str, Any] | str | None] = Queue()
         with self._turn:
             while self.ended is None and self._answers is not None:
@@ -141,7 +145,8 @@ class _Worker:
                 self._turn.wait(_TURN_CHECK_SECONDS)
             if self.ended is not None:
                 raise RuntimeError(self.ended)
-            self._answers, self._patience, self._heard = answers, patience, time.monotonic()
+            self._answers, self._heard = answers, time.monotonic()
+            self._patience, self._patience_after = first, after
         # Written outside the condition: a long prompt can fill the pipe before the worker reads it.
         assert self.process.stdin is not None
         self.process.stdin.write(json.dumps(payload) + "\n")
@@ -253,12 +258,18 @@ class JsonRpcProcess:
 
     def stream_request(self, payload: dict[str, Any]) -> Iterator[dict[str, Any]]:
         """The lines of the answer. A caller may stop reading at any point: the worker cannot be interrupted, so it
-        writes the rest of the reply, which is thrown away, and the next request waits for that."""
-        return self._answers(self._running_worker(), payload, self.timeout)
+        writes the rest of the reply, which is thrown away, and the next request waits for that.
 
-    def _answers(self, worker: _Worker, payload: dict[str, Any], timeout: float) -> Iterator[dict[str, Any]]:
+        The worker says nothing while it reads the prompt, which can take many minutes on a modest Mac, so the first
+        line may take as long as a model server's (BC-03). A worker that dies meanwhile is noticed at once."""
+        return self._answers(self._running_worker(), payload, self.timeout,
+                             first=max(self.timeout, STREAM_READ_TIMEOUT_SECONDS))
+
+    def _answers(self, worker: _Worker, payload: dict[str, Any], timeout: float, *,
+                 first: float | None = None) -> Iterator[dict[str, Any]]:
+        after, timeout = timeout, timeout if first is None else first
         try:
-            answers = worker.ask(payload, patience=timeout)
+            answers = worker.ask(payload, first=timeout, after=after)
         except Empty:
             self._close(worker, f"Timed out waiting for the MLX worker after {timeout:.0f}s.")
             raise RuntimeError(worker.ended) from None
@@ -276,6 +287,7 @@ class JsonRpcProcess:
             if response is None:
                 self._close(worker, _UNLOADED)
                 raise RuntimeError(worker.ended)
+            timeout = after
 
             if isinstance(response, str):
                 self._close(worker, f"MLX worker returned invalid JSON: {response}")

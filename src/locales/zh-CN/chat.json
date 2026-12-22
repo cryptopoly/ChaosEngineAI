@@ -223,6 +223,11 @@
       "draftAcceptance": "草稿接受率",
       "avgTokens": "平均 {value} 个 token",
       "draftModel": "草稿模型"
+    },
+    "cut": {
+      "stopped": "已停止",
+      "failed": "已中断：模型停止响应",
+      "runaway": "已中断：回复一直没有结束"
     }
   },
   "htmlChallenge": {
@@ -654,5 +659,13 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": "{name} 已停止工作，不再处于加载状态。",
+    "loadAgain": "重新加载"
+  },
+  "replyFailed": {
+    "silent": "模型长时间没有返回任何内容，回复已结束。",
+    "cut": "回复完成之前，与后端的连接已关闭。"
   }
 }

@@ -36,6 +36,7 @@ import { tabViewFor } from "./app/tabViews";
 import { deriveModelSelections } from "./app/modelSelections";
 import { WorkspaceHeader } from "./app/WorkspaceHeader";
 import { StatusBanners } from "./app/StatusBanners";
+import { EngineStoppedBanner } from "./features/chat/EngineStoppedBanner";
 import { requestSettingsSection } from "./features/settings/settingsSection";
 import { backendOfflineKind, shellReportsBackendDown } from "./app/backendOffline";
 import { LaunchModalHost, GenerationModals } from "./app/AppModals";
@@ -1053,6 +1054,14 @@ export default function App() {
           backendInfo={tauriBackend}
           onRestartBackend={() => void settings.handleRestartServer()}
           restartBusy={busy}
+          engineStopped={chat.stoppedModel ? (
+            <EngineStoppedBanner
+              modelName={chat.stoppedModel.name}
+              busy={busy}
+              onLoadAgain={() => void chat.handleLoadStoppedModel()}
+              onDismiss={chat.dismissStoppedModel}
+            />
+          ) : null}
         />
 
         {sidebarPrefs.mode === "tabs" ? (

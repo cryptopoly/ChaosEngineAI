@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { chatErrorText } from "../features/chat/chatErrors";
-import { promptEvalTimeoutMs } from "./promptEvalWatchdog";
 import {
   addMessageVariant,
   cancelChatGeneration,
@@ -65,6 +65,8 @@ function readSamplerPayload(sessionId: string | null | undefined): Record<string
 export interface SendMessageOptions {
   /** Sent from a voice call: spoken-style answer, no thinking pass. */
   voice?: boolean;
+  /** A retry: the thread's messages before it, put back when the message is not taken. */
+  insteadOf?: ChatMessage[];
 }
 
 export const VOICE_CALL_PROMPT =
@@ -105,6 +107,7 @@ export function useChat(
   loadedModelCacheLabel: string,
   refreshWorkspace: (preferredChatId?: string) => Promise<unknown>,
 ) {
+  const { t } = useTranslation("chat");
   const [activeChatId, setActiveChatId] = useState("");
   const [threadTitleDraft, setThreadTitleDraft] = useState("");
   const [draftMessage, setDraftMessage] = useState("");
@@ -120,18 +123,21 @@ export function useChat(
   // a successful turn so the next plain message goes back to the
   // session default. Nulling pre-stream cancels also clears it.
   const [oneTurnOverride, setOneTurnOverride] = useState<WarmModel | null>(null);
-  // Phase 2.0.5-A: stuck prompt-eval watchdog. Fires if a generation lingers
-  // in `prompt_eval` past PROMPT_EVAL_TIMEOUT_MS without producing the first
-  // token — which usually means the model wedged on a too-long context, an
-  // OOM hang, or a thermal-throttled prefill. We cancel via the existing
-  // backend cancel endpoint and surface a diagnostic error to the user.
-  const promptEvalTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The thread whose reply this window just stopped. Its last message has no reply, but the page knows why, so it does
+  // not look for a turn that runs elsewhere.
+  const [stoppedSessionId, setStoppedSessionId] = useState<string | null>(null);
+  // A model whose engine ended by itself in the middle of a reply, and the thread that was using it.
+  const [stoppedModel, setStoppedModel] = useState<{ name: string; sessionId: string } | null>(null);
+  const loadedModelNow = workspace.runtime.loadedModel;
+  useEffect(() => {
+    if (loadedModelNow) setStoppedModel(null);
+  }, [loadedModelNow]);
 
   const sortedChatSessions = sortSessions(workspace.chatSessions).filter((session) => !isUnsavedEmptySession(session));
   const activeChat = workspace.chatSessions.find((session) => session.id === activeChatId) ?? sortedChatSessions[0];
   // S-J: a studio turn of this thread that runs on after a window reload: its waiting cards show again, the
   // thread counts as busy (Stop cancels it) and the reply is loaded when it is saved.
-  const detachedTurn = useDetachedTurn(activeChat, chatBusySessionId, (sessionId) => void refreshWorkspace(sessionId));
+  const detachedTurn = useDetachedTurn(activeChat, chatBusySessionId ?? stoppedSessionId, (sessionId) => void refreshWorkspace(sessionId));
   const busySessionId = chatBusySessionId ?? detachedTurn?.sessionId ?? null;
   const activeThinkingMode: ChatThinkingMode = activeChat?.thinkingMode === "auto" ? "auto" : "off";
   const activeRuntimeProfile = resolveChatRuntimeProfile(activeChat, launchSettings);
@@ -410,7 +416,18 @@ export function useChat(
   }
 
   async function handleLoadActiveThreadModel() {
-    const modelSelection = sessionModelPayload(activeChat);
+    await loadThreadModel(activeChat, activeRuntimeProfile);
+  }
+
+  /** "Load again" after the engine of a thread's model ended by itself. */
+  async function handleLoadStoppedModel() {
+    const session = workspace.chatSessions.find((item) => item.id === stoppedModel?.sessionId) ?? activeChat;
+    if (session) handleSetActiveChatId(session.id);
+    await loadThreadModel(session, resolveChatRuntimeProfile(session, launchSettings));
+  }
+
+  async function loadThreadModel(session: ChatSession | undefined, profile: typeof activeRuntimeProfile) {
+    const modelSelection = sessionModelPayload(session);
     if (!modelSelection) {
       setError("Choose a model for this thread before loading it.");
       return;
@@ -422,15 +439,15 @@ export function useChat(
       source: modelSelection.source,
       backend: modelSelection.backend,
       path: modelSelection.path,
-      cacheBits: activeRuntimeProfile.cacheBits,
-      fp16Layers: activeRuntimeProfile.fp16Layers,
-      fusedAttention: activeRuntimeProfile.fusedAttention,
-      cacheStrategy: activeRuntimeProfile.cacheStrategy,
-      fitModelInMemory: activeRuntimeProfile.fitModelInMemory,
-      contextTokens: activeRuntimeProfile.contextTokens,
-      speculativeDecoding: activeRuntimeProfile.speculativeDecoding,
-      treeBudget: activeRuntimeProfile.treeBudget,
-      vision: activeRuntimeProfile.vision,
+      cacheBits: profile.cacheBits,
+      fp16Layers: profile.fp16Layers,
+      fusedAttention: profile.fusedAttention,
+      cacheStrategy: profile.cacheStrategy,
+      fitModelInMemory: profile.fitModelInMemory,
+      contextTokens: profile.contextTokens,
+      speculativeDecoding: profile.speculativeDecoding,
+      treeBudget: profile.treeBudget,
+      vision: profile.vision,
       nextTab: "chat",
     });
   }
@@ -528,22 +545,35 @@ export function useChat(
     if (!activeChat) return;
     const messages = activeChat.messages;
     const target = messages[index];
-    if (!target || target.role !== "assistant") return;
+    if (!target || (target.role !== "assistant" && index !== messages.length - 1)) return;
 
-    let userIdx = index - 1;
+    let userIdx = target.role === "user" ? index : index - 1;
     while (userIdx >= 0 && messages[userIdx].role !== "user") userIdx--;
     if (userIdx < 0) return;
     const userText = messages[userIdx].text;
 
-    // Remove the user message + assistant response, then re-send.
-    // Pass the text directly to sendMessage to avoid state-timing races.
+    // Remove the user message + assistant response, in the saved thread too: the reply brings that thread back with it.
+    // Then re-send. Pass the text directly to sendMessage to avoid state-timing races.
+    if (!(await replaceMessages(activeChat.id, messages.slice(0, userIdx)))) return;
+    await sendMessage(userText, { insteadOf: messages });
+  }
+
+  async function replaceMessages(sessionId: string, messages: ChatMessage[]): Promise<boolean> {
+    try {
+      await updateSession(sessionId, { messages });
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : "Unknown error";
+      // A thread the backend has never seen (its first message was sent while it was away) has nothing saved to replace.
+      if (!/session not found/i.test(detail)) {
+        setError(chatErrorText(detail));
+        return false;
+      }
+    }
     setWorkspace((current) => ({
       ...current,
-      chatSessions: current.chatSessions.map((s) =>
-        s.id === activeChat.id ? { ...s, messages: s.messages.slice(0, userIdx) } : s,
-      ),
+      chatSessions: current.chatSessions.map((s) => (s.id === sessionId ? { ...s, messages } : s)),
     }));
-    await sendMessage(userText);
+    return true;
   }
 
   const DOC_EXTENSIONS = new Set([
@@ -633,9 +663,11 @@ export function useChat(
     const optimisticTurnAdded = Boolean(sendingSessionId);
     let streamStarted = false;
 
-    // The turn never started (its model did not load): the message goes back to the composer.
-    const takeBackTurn = () => {
-      if (optimisticTurnAdded && sendingSessionId) rollbackOptimisticTurnLocal(sendingSessionId, trimmed);
+    // The turn never started (its model did not load, or the backend did not take the message): the message goes back
+    // to the composer, and a retried reply back to its thread.
+    const takeBackTurn = (sessionId = optimisticTurnAdded ? sendingSessionId : null) => {
+      if (sessionId) rollbackOptimisticTurnLocal(sessionId, trimmed);
+      if (sessionId && options.insteadOf) void replaceMessages(sessionId, options.insteadOf);
       restoreComposer();
     };
 
@@ -649,6 +681,8 @@ export function useChat(
     setDraftMessage("");
     setPendingImages([]);
     setChatBusySessionId(sendingSessionId);
+    setStoppedSessionId(null);
+    setStoppedModel(null);
     setError(null);
 
     if (optimisticTurnAdded && sendingSessionId) {
@@ -841,6 +875,20 @@ export function useChat(
           }),
         }));
       };
+      /** The reply ends here without the backend's saved copy: what there is of it is marked as cut, and a bubble that
+       * is still empty goes. The user's message stays. */
+      const endBubble = (cut: NonNullable<ChatMessage["cut"]>) => {
+        if (!streamingChatId) return;
+        setWorkspace((current) => ({
+          ...current,
+          chatSessions: current.chatSessions.map((s) => {
+            const last = s.messages[s.messages.length - 1];
+            if (s.id !== streamingChatId || last?.role !== "assistant") return s;
+            const empty = !last.text && !last.reasoning && !last.toolCalls?.length && !last.studioPlans?.length;
+            return { ...s, messages: [...s.messages.slice(0, -1), ...(empty ? [] : [{ ...last, cut }])] };
+          }),
+        }));
+      };
       await generateChatStream(streamPayload, {
         onToolCallStart: (toolCall) => {
           patchStreamingAssistant((m) => ({ ...m, toolCalls: upsertToolCall(m.toolCalls, toolCall) }));
@@ -932,40 +980,6 @@ export function useChat(
         },
         onPhase: (phase, _ttftSeconds) => {
           if (!streamingChatId) return;
-
-          // Phase 2.0.5-A: stuck prompt-eval watchdog. Arm a timer when the
-          // backend announces prompt_eval. If the timer fires before the
-          // generating phase begins (60s), cancel the generation — the
-          // model is almost certainly hung on prefill.
-          if (phase === "prompt_eval") {
-            if (promptEvalTimeoutRef.current) {
-              clearTimeout(promptEvalTimeoutRef.current);
-              promptEvalTimeoutRef.current = null;
-            }
-            const timeoutMs = promptEvalTimeoutMs(streamPayload);
-            if (timeoutMs !== null) promptEvalTimeoutRef.current = setTimeout(() => {
-              promptEvalTimeoutRef.current = null;
-              setError(
-                "Prompt processing exceeded 60 seconds without producing a token. " +
-                "The model may be stuck on prefill (large context, OOM, or thermal throttle). " +
-                "Cancelling — try again with a shorter prompt or a smaller model.",
-              );
-              void cancelChatGeneration(streamingChatId).catch(() => {
-                // backend may already be done; client abort below still applies
-              });
-              if (streamAbortRef.current) {
-                streamAbortRef.current.abort();
-                streamAbortRef.current = null;
-              }
-              setChatBusySessionId(null);
-            }, timeoutMs);
-          } else if (phase === "generating") {
-            if (promptEvalTimeoutRef.current) {
-              clearTimeout(promptEvalTimeoutRef.current);
-              promptEvalTimeoutRef.current = null;
-            }
-          }
-
           setWorkspace((current) => ({
             ...current,
             chatSessions: current.chatSessions.map((s) => {
@@ -1031,12 +1045,6 @@ export function useChat(
           }));
         },
         onDone: (response) => {
-          // Phase 2.0.5-A: clear the prompt-eval watchdog when generation
-          // completes naturally so a stale timer can't abort a follow-up turn.
-          if (promptEvalTimeoutRef.current) {
-            clearTimeout(promptEvalTimeoutRef.current);
-            promptEvalTimeoutRef.current = null;
-          }
           // Phase 2.12: clear the one-turn override now that this turn
           // has finished — next plain message reverts to the session
           // default. Preserves "one-turn" semantics.
@@ -1049,45 +1057,31 @@ export function useChat(
           );
           setActiveChatId(response.session.id);
         },
-        // Stopped by the user (the Stop button, or the backend saying so): not an error. A reply that had
-        // not produced any text yet leaves no empty bubble behind.
+        // Stopped by the user (the Stop button, or the backend saying so): not an error.
         onCancelled: () => {
-          if (promptEvalTimeoutRef.current) {
-            clearTimeout(promptEvalTimeoutRef.current);
-            promptEvalTimeoutRef.current = null;
-          }
-          if (streamingChatId) {
-            setWorkspace((current) => ({
-              ...current,
-              chatSessions: current.chatSessions.map((s) => {
-                if (s.id !== streamingChatId) return s;
-                const last = s.messages[s.messages.length - 1];
-                const empty = last?.role === "assistant" && !last.text && !last.reasoning && !(last.toolCalls?.length);
-                return empty ? { ...s, messages: s.messages.slice(0, -1) } : s;
-              }),
-            }));
-          }
+          endBubble({ reason: "stopped" });
         },
-        onError: (errMsg) => {
-          if (promptEvalTimeoutRef.current) {
-            clearTimeout(promptEvalTimeoutRef.current);
-            promptEvalTimeoutRef.current = null;
+        onError: (detail, failure) => {
+          if (failure.kind === "refused") {
+            setError(chatErrorText(detail));
+            takeBackTurn(streamingChatId);
+            return;
           }
-          setError(chatErrorText(errMsg));
-          if (streamingChatId) {
-            setWorkspace((current) => ({
-              ...current,
-              chatSessions: current.chatSessions.map((s) => {
-                if (s.id !== streamingChatId) return s;
-                let msgs = [...s.messages];
-                // Remove the empty assistant placeholder, but keep the user message
-                if (msgs.length > 0 && msgs[msgs.length - 1].role === "assistant" && !msgs[msgs.length - 1].text) {
-                  msgs = msgs.slice(0, -1);
-                }
-                return { ...s, messages: msgs };
-              }),
-            }));
+          const { session, runtime, modelStopped } = failure;
+          if (modelStopped && streamingChatId) setStoppedModel({ name: modelStopped, sessionId: streamingChatId });
+          else if (failure.kind === "silent") setError(t("replyFailed.silent", {
+            defaultValue: "Nothing came from the model for a long time, so the reply was ended.",
+          }));
+          else if (failure.kind === "cut") setError(t("replyFailed.cut", {
+            defaultValue: "The connection to the backend closed before the reply was finished.",
+          }));
+          else setError(chatErrorText(detail));
+          if (session) {
+            setWorkspace((current) => ({ ...current, chatSessions: upsertSession(current.chatSessions, session) }));
+          } else {
+            endBubble({ reason: "failed" });
           }
+          if (runtime) setWorkspace((current) => syncRuntime(current, runtime));
         },
       }, streamAbort);
     } catch (actionError) {
@@ -1133,12 +1127,6 @@ export function useChat(
   }
 
   function cancelGeneration() {
-    // Phase 2.0.5-A: clear watchdog so the manual cancel path doesn't race
-    // with the timeout firing.
-    if (promptEvalTimeoutRef.current) {
-      clearTimeout(promptEvalTimeoutRef.current);
-      promptEvalTimeoutRef.current = null;
-    }
     // First, ask the backend to flip the cancel flag for the active session
     // so the streaming loop stops generating tokens. Then abort the local
     // fetch so the client stops decoding remaining buffered output.
@@ -1149,6 +1137,7 @@ export function useChat(
       });
     }
     if (streamAbortRef.current) {
+      setStoppedSessionId(activeSessionId);
       streamAbortRef.current.abort();
       streamAbortRef.current = null;
     }
@@ -1188,6 +1177,9 @@ export function useChat(
     handleDeleteSession,
     handleSelectThreadModel,
     handleLoadActiveThreadModel,
+    stoppedModel,
+    dismissStoppedModel: () => setStoppedModel(null),
+    handleLoadStoppedModel,
     handleCopyMessage,
     handleAddVariant,
     handleDeleteMessage,

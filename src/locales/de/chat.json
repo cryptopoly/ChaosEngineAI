@@ -223,6 +223,11 @@
       "draftAcceptance": "Draft-Akzeptanz",
       "avgTokens": "{value} Ø Tokens",
       "draftModel": "Draft-Modell"
+    },
+    "cut": {
+      "stopped": "Gestoppt",
+      "failed": "Abgebrochen: Das Modell antwortet nicht mehr",
+      "runaway": "Abgebrochen: Die Antwort nahm kein Ende"
     }
   },
   "htmlChallenge": {
@@ -654,5 +659,13 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": "{name} hat aufgehört zu arbeiten und ist nicht mehr geladen.",
+    "loadAgain": "Erneut laden"
+  },
+  "replyFailed": {
+    "silent": "Vom Modell kam lange nichts, deshalb wurde die Antwort beendet.",
+    "cut": "Die Verbindung zum Backend wurde geschlossen, bevor die Antwort fertig war."
   }
 }

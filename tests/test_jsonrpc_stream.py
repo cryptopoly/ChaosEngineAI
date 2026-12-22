@@ -63,6 +63,7 @@ _SLOW_WORKER = textwrap.dedent(
         request = json.loads(line)
         print(request["name"], file=log, flush=True)
         if request["op"] == "stream":
+            time.sleep(request.get("read", 0))
             for i in range(request["n"]):
                 print(json.dumps({"ok": True, "chunk": {"text": f"{request['name']}{i}"}}), flush=True)
                 time.sleep(request["pause"])
@@ -199,6 +200,16 @@ class OneTurnAtATimeTests(unittest.TestCase):
         time.sleep(0.3)
         self.assertEqual(self.echo("second")["name"], "second")  # waited longer than its own limit
         self.assertEqual(len(first()), 8)
+
+    def test_a_long_prompt_is_not_silence_but_a_reply_that_stops_is(self) -> None:
+        """BC-03: the worker says nothing while it reads the prompt; the limit counts from its first line."""
+        self.worker.timeout = 0.6
+        reply = self.worker.stream_request({"op": "stream", "name": "long", "n": 2, "pause": 0, "read": 1.5})
+        waiting = self.in_thread(lambda: self.echo("behind it"))  # nor does it make one that waits give up
+        self.assertEqual(self.text(reply), ["long0", "long1"])
+        self.assertEqual(waiting()["name"], "behind it")
+        with self.assertRaisesRegex(RuntimeError, "Timed out"):
+            list(self.stream("stops", n=2, pause=60))
 
     def test_a_silent_worker_nobody_reads_is_given_up(self) -> None:
         self.worker.timeout = 1.0

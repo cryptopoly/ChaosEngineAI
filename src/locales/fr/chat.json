@@ -223,6 +223,11 @@
       "draftAcceptance": "Acceptation du brouillon",
       "avgTokens": "{value} tokens en moyenne",
       "draftModel": "Modèle brouillon"
+    },
+    "cut": {
+      "stopped": "Arrêtée",
+      "failed": "Interrompue : le modèle ne répond plus",
+      "runaway": "Interrompue : la réponse n'en finissait pas"
     }
   },
   "htmlChallenge": {
@@ -654,5 +659,13 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": "{name} a cessé de fonctionner et n'est plus chargé.",
+    "loadAgain": "Recharger"
+  },
+  "replyFailed": {
+    "silent": "Le modèle n'a rien envoyé pendant longtemps, la réponse a donc été arrêtée.",
+    "cut": "La connexion au backend s'est fermée avant la fin de la réponse."
   }
 }

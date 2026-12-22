@@ -214,6 +214,8 @@ export interface ChatMessage {
   metrics?: import("../types").GenerationMetrics | null;
   toolCalls?: ToolCallInfo[];
   citations?: CitationInfo[];
+  /** The reply is not whole: the user stopped it, it failed, or it ran on and was ended. Absent on a finished one. */
+  cut?: { reason: "stopped" | "failed" | "runaway"; detail?: string } | null;
   /** D-60: plan cards shown in this turn (studio tools). */
   studioPlans?: StudioPlan[];
   /** FU-191: a message the app wrote for a Keep going run (shown apart from the user's own messages). */

@@ -47,14 +47,21 @@ class ReplyCount:
         self.end()
 
 
+# A chat reply sends this while it has nothing else to say, so the page can tell a model that still reads the prompt
+# (or loads, or waits for a tool) from a backend that is gone. A comment line, which every reader of events skips.
+STILL_WORKING_FRAME = ": still working\n\n"
+STILL_WORKING_SECONDS = 10.0
+
+
 def on_own_thread(frames: Iterator[str], *, name: str, gone: threading.Event, stopped: Callable[[], bool],
-                  finished: Callable[[], None] | None = None) -> Iterator[str]:
+                  finished: Callable[[], None] | None = None, still_working: float | None = None) -> Iterator[str]:
     """Make ``frames`` on a thread of their own, starting now, and return the frames for the response to send.
 
     The reader can go away at any moment (Stop, a closed window, a lost connection). That sets ``gone`` and nothing
     else: ``frames`` always runs to its end here, so its saving and its clean-up happen once, and never in the server's
     event loop, which is where a dropped response would otherwise close it. ``stopped`` says whether the reply is still
     wanted, for an engine that lets it wait behind another one. ``finished`` runs after the last frame.
+    ``still_working``: send ``STILL_WORKING_FRAME`` after this many seconds without a frame.
     """
     ready: queue.Queue[str | None] = queue.Queue()
 
@@ -73,7 +80,14 @@ def on_own_thread(frames: Iterator[str], *, name: str, gone: threading.Event, st
 
     def relay() -> Iterator[str]:
         try:
-            while (frame := ready.get()) is not None:
+            while True:
+                try:
+                    frame = ready.get(timeout=still_working)
+                except queue.Empty:
+                    yield STILL_WORKING_FRAME
+                    continue
+                if frame is None:
+                    return
                 yield frame
         finally:
             gone.set()

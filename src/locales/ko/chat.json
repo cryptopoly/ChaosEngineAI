@@ -223,6 +223,11 @@
       "draftAcceptance": "드래프트 수락률",
       "avgTokens": "평균 토큰 {value}개",
       "draftModel": "드래프트 모델"
+    },
+    "cut": {
+      "stopped": "중지됨",
+      "failed": "중단됨: 모델이 응답을 멈췄습니다",
+      "runaway": "중단됨: 답변이 끝나지 않았습니다"
     }
   },
   "htmlChallenge": {
@@ -654,5 +659,13 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": "{name}의 작동이 멈춰 더 이상 로드되어 있지 않습니다.",
+    "loadAgain": "다시 로드"
+  },
+  "replyFailed": {
+    "silent": "모델에서 오랫동안 아무것도 오지 않아 답변을 종료했습니다.",
+    "cut": "답변이 끝나기 전에 백엔드와의 연결이 닫혔습니다."
   }
 }

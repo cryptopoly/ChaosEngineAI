@@ -222,7 +222,8 @@ export function ChatThread({
                     {message.role === "assistant" && message.text.trim() ? (
                       <ReadAloudButton ownerId={`${activeChat?.id ?? "chat"}-${index}`} text={message.text} />
                     ) : null}
-                    {message.role === "assistant" ? (
+                    {/* Also on the user's last message when no reply came: it was stopped, or failed before a word. */}
+                    {message.role === "assistant" || (index === activeChat.messages.length - 1 && !message.keepGoing) ? (
                       <button
                         type="button"
                         className="message-action-btn"
@@ -356,6 +357,15 @@ export function ChatThread({
               ) : (
                 <p className="message-text">{message.keepGoing ? nudgeBody(message.text) : message.text}</p>
               )}
+              {message.role === "assistant" && message.cut ? (
+                <small className="message-meta" title={message.cut.detail}>
+                  {message.cut.reason === "stopped"
+                    ? t("thread.cut.stopped", { defaultValue: "Stopped" })
+                    : message.cut.reason === "runaway"
+                      ? t("thread.cut.runaway", { defaultValue: "Cut off: the reply did not come to an end" })
+                      : t("thread.cut.failed", { defaultValue: "Cut off: the model stopped responding" })}
+                </small>
+              ) : null}
               {message.studioPlans?.length ? (
                 <div className="studio-plan-stack">
                   {message.studioPlans.map((plan) => (

@@ -223,6 +223,11 @@
       "draftAcceptance": "Aceptación del borrador",
       "avgTokens": "{value} tokens promedio",
       "draftModel": "Modelo borrador"
+    },
+    "cut": {
+      "stopped": "Detenida",
+      "failed": "Interrumpida: el modelo dejó de responder",
+      "runaway": "Interrumpida: la respuesta no terminaba nunca"
     }
   },
   "htmlChallenge": {
@@ -654,5 +659,13 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": "{name} dejó de funcionar y ya no está cargado.",
+    "loadAgain": "Volver a cargar"
+  },
+  "replyFailed": {
+    "silent": "El modelo no envió nada durante mucho tiempo, así que se terminó la respuesta.",
+    "cut": "La conexión con el backend se cerró antes de que terminara la respuesta."
   }
 }

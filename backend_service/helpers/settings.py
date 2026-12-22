@@ -3,16 +3,17 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.persistence import keep_unread, read_user_json, unreadable_name
 from backend_service.helpers.secret_store import (
     holds_secrets,
     keep_secrets_in,
-    read_secrets,
     save_split,
-    when_free,
+    secrets_path,
     with_secrets,
 )
 
@@ -61,13 +62,7 @@ def _int_or_zero(value: Any) -> int:
 
 def _load_data_location(bootstrap_path: Path, bootstrap_dir: Path) -> Path:
     """Read the bootstrap pointer file. Falls back to ``bootstrap_dir``."""
-    if not bootstrap_path.exists():
-        return bootstrap_dir
-    try:
-        payload = json.loads(bootstrap_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return bootstrap_dir
-    raw = payload.get("dataDirectory") if isinstance(payload, dict) else None
+    raw = (read_user_json(bootstrap_path, dict) or {}).get("dataDirectory")
     if not isinstance(raw, str) or not raw.strip():
         return bootstrap_dir
     try:
@@ -139,8 +134,6 @@ def _migrate_data_directory(old: Path, new: Path) -> dict[str, Any]:
     writability via a probe file. Raises ``RuntimeError`` if ``new`` is not
     writable.
     """
-    import shutil
-
     old = Path(os.path.expanduser(str(old))).resolve()
     new = Path(os.path.expanduser(str(new))).resolve()
     try:
@@ -451,10 +444,17 @@ def _load_remote_providers(entries: list[Any]) -> list[dict[str, str]]:
 
 def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, Any]:
     settings = _default_settings(default_port, data_dir)
-    secrets = read_secrets(path)
-    try:
-        payload = json.loads(when_free(lambda: path.read_text(encoding="utf-8")))
-    except (OSError, json.JSONDecodeError):
+    secrets = read_user_json(secrets_path(path), dict) or {}
+    there = path.exists()
+    payload = read_user_json(path, dict)
+    if payload is None:
+        if there and not path.exists() and secrets.get("remoteProviderKeys"):
+            # Just set aside as damaged. The next save keeps only the keys of providers it knows, and those are in
+            # that file, so their keys are kept beside it.
+            try:
+                shutil.copy2(secrets_path(path), unreadable_name(secrets_path(path)))
+            except OSError:
+                pass
         if not secrets:
             return settings
         payload = {}
@@ -536,4 +536,6 @@ def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, A
 
 
 def _save_settings(settings: dict[str, Any], path: Path) -> None:
+    keep_unread(path)
+    keep_unread(secrets_path(path))
     save_split(settings, path)

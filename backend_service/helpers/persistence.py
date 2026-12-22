@@ -3,13 +3,17 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.hf_cache_paths import model_directory_root
 from backend_service.helpers.secret_store import when_free
 
-MAX_CHAT_SESSIONS = 200
+# Every chat is kept (BC-10); past this many the app says that it gets slower. Each reply saves the whole file and
+# each refresh sends every chat to the window: with 12 messages a chat, 8 ms and 3 MB at 200 chats, 38 ms and 15 MB
+# at 1,000, 270 ms and 75 MB at 5,000.
+MANY_CHATS = 1000
 MAX_BENCHMARK_RUNS = 48
 LEGACY_SEEDED_CHAT_IDS = {"ui-direction", "model-shortlist"}
 LEGACY_SEEDED_BENCHMARK_IDS = {"baseline", "native-34", "native-36", "native-44"}
@@ -27,6 +31,89 @@ def write_json_atomic(path: Path, payload: Any, *, indent: int | None = 2) -> No
     except OSError:
         pass
     when_free(lambda: os.replace(tmp, path))
+
+
+# The user's files another program held when they were read. They are still whole, so nothing may be written over them.
+_BUSY: set[Path] = set()
+_READ_WAIT_S = 0.1
+_UNREADABLE = ".unreadable-"
+
+
+def read_user_json(path: Path, expected: type, *, attempts: int = 20) -> Any:
+    """What a file of the user's holds, or ``None`` when it is missing or cannot be read (BC-05).
+
+    A file another program holds is tried again for about two seconds, then remembered in ``_BUSY``. A damaged one
+    is renamed (``set_aside``) so the next save cannot write over it. ``data_notices`` tells the user about both.
+    """
+    for attempt in range(attempts):
+        if attempt:
+            time.sleep(_READ_WAIT_S)
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            _BUSY.discard(path)
+            return None
+        except OSError:
+            damaged = False
+            continue
+        except ValueError:  # no JSON, or no UTF-8
+            damaged = True
+            if attempt:  # read twice: a sync tool may have been half way through writing it
+                break
+            continue
+        if isinstance(payload, expected):
+            _BUSY.discard(path)
+            return payload
+        damaged = True
+        break
+    if damaged:
+        try:
+            set_aside(path)
+            return None
+        except OSError:
+            pass
+    _BUSY.add(path)
+    return None
+
+
+def unreadable_name(path: Path) -> Path:
+    """A free ``<name>.unreadable-<time>.json`` beside ``path``."""
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    kept = path.with_name(f"{path.stem}{_UNREADABLE}{stamp}{path.suffix}")
+    count = 2
+    while kept.exists():
+        kept = path.with_name(f"{path.stem}{_UNREADABLE}{stamp}-{count}{path.suffix}")
+        count += 1
+    return kept
+
+
+def set_aside(path: Path) -> None:
+    """Rename a file that cannot be read, so nothing is written over it."""
+    kept = unreadable_name(path)
+    when_free(lambda: os.rename(path, kept))
+    _BUSY.discard(path)
+
+
+def keep_unread(path: Path) -> None:
+    """Call before writing a file of the user's: one that could not be read is set aside, never written over."""
+    if path in _BUSY and path.exists():
+        set_aside(path)
+
+
+def data_notices(*folders: Path, chats: int = 0) -> list[dict[str, Any]]:
+    """What the user should know about their own files in ``folders``: the ones that could not be read, and
+    a number of saved ``chats`` that slows the app (said again at each further thousand)."""
+    kept = [
+        {"id": path.name, "kind": "unreadable", "file": path.name.split(_UNREADABLE)[0] + path.suffix, "path": str(path)}
+        for folder in dict.fromkeys(folders)
+        for path in sorted(folder.glob(f"*{_UNREADABLE}*"))
+    ]
+    busy = [
+        {"id": f"busy-{path.name}", "kind": "busy", "file": path.name, "path": str(path)}
+        for path in sorted(_BUSY) if path.parent in folders
+    ]
+    many = [{"id": f"many-chats-{chats // MANY_CHATS}", "kind": "manyChats", "count": chats}] if chats > MANY_CHATS else []
+    return kept + busy + many
 
 
 def _default_chat_variant() -> dict[str, Any]:
@@ -50,20 +137,9 @@ def _session_has_persistable_content(session: dict[str, Any]) -> bool:
 
 
 def _load_benchmark_runs(path: Path) -> list[dict[str, Any]]:
-    if not path.exists():
-        return []
-
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return []
-
-    if not isinstance(payload, list):
-        return []
-
     valid_runs = [
         item
-        for item in payload
+        for item in read_user_json(path, list) or []
         if isinstance(item, dict)
         and item.get("id")
         and item.get("label")
@@ -73,56 +149,43 @@ def _load_benchmark_runs(path: Path) -> list[dict[str, Any]]:
 
 
 def _save_benchmark_runs(runs: list[dict[str, Any]], path: Path) -> None:
+    keep_unread(path)
     write_json_atomic(path, runs[:MAX_BENCHMARK_RUNS])
 
 
-def _within_cap(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The newest ``MAX_CHAT_SESSIONS`` chats. A project lead's threads take no place and stay while their project does."""
-    from backend_service.lead import hidden
-
-    chats = [s for s in sessions if not hidden(s.get("id"))]
-    dropped = {id(s) for s in chats[MAX_CHAT_SESSIONS:]}
-    return [s for s in sessions if id(s) not in dropped]
-
-
-def _load_chat_sessions(path: Path) -> list[dict[str, Any]]:
-    if not path.exists():
-        return []
-
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return []
-
-    if not isinstance(payload, list):
-        return []
-
-    valid = [
+def _load_chat_sessions(path: Path, *, attempts: int = 20) -> list[dict[str, Any]]:
+    return [
         s
-        for s in payload
+        for s in read_user_json(path, list, attempts=attempts) or []
         if isinstance(s, dict)
         and s.get("id")
         and s.get("title")
         and s.get("id") not in LEGACY_SEEDED_CHAT_IDS
         and _session_has_persistable_content(s)
     ]
-    return _within_cap(valid)
+
+
+def _bring_back_chats(sessions: list[dict[str, Any]], path: Path) -> None:
+    """Add the chats of a file that was held by another program at start, so the save below keeps them.
+
+    Into the caller's own list, so the app shows them again too. Raises while the file still cannot be read.
+    """
+    earlier = _load_chat_sessions(path, attempts=1)
+    if path in _BUSY:
+        raise OSError(f"{path} still cannot be read, so nothing was written over it")
+    known = {session.get("id") for session in sessions}
+    sessions.extend(session for session in earlier if session["id"] not in known)
 
 
 def _save_chat_sessions(sessions: list[dict[str, Any]], path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
+    if path in _BUSY:
+        _bring_back_chats(sessions, path)
     persistable_sessions = [
         session
         for session in sessions
         if isinstance(session, dict) and _session_has_persistable_content(session)
     ]
-    tmp.write_text(json.dumps(_within_cap(persistable_sessions), indent=2, default=str), encoding="utf-8")
-    try:
-        tmp.chmod(0o600)
-    except OSError:
-        pass
-    os.replace(str(tmp), str(path))
+    write_json_atomic(path, persistable_sessions, indent=None)  # indenting more than doubles the time
 
 
 def _library_cache_fingerprint(model_directories: list[dict[str, Any]]) -> dict[str, float]:

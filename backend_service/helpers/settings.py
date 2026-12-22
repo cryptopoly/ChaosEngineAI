@@ -357,10 +357,14 @@ class HeldSettings(dict[str, Any]):
         self.held = held
         self._began = began
         self._read_again = read_again
+        self._picked: str | None = None
 
-    def carry_to(self, settings: dict[str, Any]) -> HeldSettings:
-        """``settings``, made from these, which still have to be joined with the file."""
-        return HeldSettings(settings, self.held, self._began, self._read_again)
+    def carry_to(self, settings: dict[str, Any], asked: set[str]) -> HeldSettings:
+        """``settings``, made from these with what was ``asked`` for, which still have to be joined with the file."""
+        carried = HeldSettings(settings, self.held, self._began, self._read_again)
+        if len(asked) == 1:  # a form sends everything it shows; one setting on its own was picked
+            carried._picked = next(iter(asked))
+        return carried
 
     def join(self) -> None:
         if not self.held:
@@ -369,6 +373,8 @@ class HeldSettings(dict[str, Any]):
         if isinstance(saved, HeldSettings):
             raise HeldFileError(saved.held[0])
         joined = _with_changes(self._began, dict(self), saved)
+        if self._picked in self and not isinstance(self[self._picked], (dict, list)):
+            joined[self._picked] = self[self._picked]  # also when it is the default that stood in for the file's value
         # A key belongs to the address it was saved for: one whose address changed since has to be typed again.
         typed = {p["id"]: p for p in self["remoteProviders"]}
         before = {p["id"]: p for p in saved["remoteProviders"]}

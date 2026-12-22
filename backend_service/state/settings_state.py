@@ -292,7 +292,7 @@ def update_settings(
             next_settings["favoriteModelRefs"] = cleaned_favs
 
         if isinstance(state.settings, HeldSettings):  # refused here while the file is locked, before anything is moved
-            next_settings = state.settings.carry_to(next_settings)
+            next_settings = state.settings.carry_to(next_settings, set(request.model_dump(exclude_none=True)))
             next_settings.join()
 
         data_migration: dict[str, Any] | None = None

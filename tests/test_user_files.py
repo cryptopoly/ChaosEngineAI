@@ -80,6 +80,23 @@ class _Locks(_Folder):
 
         return mock.patch.object(Path, "read_text", read_text)
 
+    def _client(self):
+        """The real app on this folder's files, with a made-up model loaded."""
+        from fastapi.testclient import TestClient
+
+        from backend_service.app import create_app
+        from backend_service.state import ChaosEngineState
+        from tests.test_backend_service import FakeRuntime, fake_library, fake_system_snapshot
+
+        state = ChaosEngineState(
+            system_snapshot_provider=fake_system_snapshot, library_provider=fake_library,
+            settings_path=self.dir / "settings.json", benchmarks_path=self.dir / "benchmark-history.json",
+            chat_sessions_path=self.chats,
+        )
+        state.runtime = FakeRuntime()
+        state.runtime.load_model(model_ref="org/loaded", backend="mlx")
+        return TestClient(create_app(state=state, api_token="t"), headers={"Authorization": "Bearer t"})
+
 
 class UnreadableFileTests(_Locks):
     """BC-05: a chat or settings file that cannot be read is kept, and the user is told."""
@@ -285,20 +302,9 @@ class UnreadableFileTests(_Locks):
         self.assertEqual(registry.get(old["id"])["title"], "Old")
 
     def test_the_running_app_refuses_a_change_while_locked_and_joins_it_after(self):
-        from fastapi.testclient import TestClient
-
-        from backend_service.app import create_app
-        from backend_service.state import ChaosEngineState
-        from tests.test_backend_service import FakeRuntime, fake_library, fake_system_snapshot
-
         path = self._saved_settings()
         with mock.patch.dict("os.environ"), self._locked(path, 10_000):
-            state = ChaosEngineState(
-                system_snapshot_provider=fake_system_snapshot, library_provider=fake_library, settings_path=path,
-                benchmarks_path=self.dir / "benchmark-history.json", chat_sessions_path=self.chats,
-            )
-            state.runtime = FakeRuntime()
-            client = TestClient(create_app(state=state, api_token="t"), headers={"Authorization": "Bearer t"})
+            client = self._client()
             kinds = lambda: [(n["kind"], n.get("file")) for n in client.get("/api/settings/storage/notices").json()["notices"]]
             self.assertEqual(kinds(), [("busy", "settings.json")])
             refused = client.patch("/api/settings", json={"musicEmbedTag": False})
@@ -310,6 +316,20 @@ class UnreadableFileTests(_Locks):
             shown = client.get("/api/settings").json()["settings"]
         self.assertEqual((shown["theme"], shown["musicEmbedTag"], shown["remoteProviders"][0]["hasApiKey"]), ("light", False, True))
         self.assertEqual((self._on_disk(path)[0]["theme"], kinds()), ("light", []))
+
+    def test_a_setting_picked_on_its_own_counts_even_when_it_is_the_one_shown(self):
+        """The defaults are shown for a locked file, so picking one of them looks like no change."""
+        form = {"requireApiAuth": True, "allowRemoteConnections": False, "preferredServerPort": 8876}
+        for sent, theme in (({"theme": "dark"}, "dark"), ({"theme": "dark", **form}, "light"), ({"theme": None}, "light")):
+            with self.subTest(sent=sent), mock.patch.dict("os.environ"):
+                path = self._saved_settings()
+                public = {**self._on_disk(path)[0], "requireApiAuth": False}
+                path.write_text(json.dumps(public), encoding="utf-8")
+                with self._locked(path, 10_000):
+                    client = self._client()
+                self.assertEqual(client.patch("/api/settings", json=sent).status_code, 200)
+                now = self._on_disk(path)[0]
+                self.assertEqual((now["theme"], now["requireApiAuth"]), (theme, False))
 
     def test_unreadable_keys_are_not_written_over(self):
         from backend_service.helpers.settings import _load_settings, _save_settings
@@ -427,23 +447,6 @@ class ChatOpenedAgainWhileLockedTests(_Locks):
                 self.assertEqual([m.get("variants") for m in joined["messages"] if m["text"] == "Go on"],
                                  [held[-1].get("variants")])
 
-    def _app(self):
-        """The real app, started while the chats are locked."""
-        from fastapi.testclient import TestClient
-
-        from backend_service.app import create_app
-        from backend_service.state import ChaosEngineState
-        from tests.test_backend_service import FakeRuntime, fake_library, fake_system_snapshot
-
-        state = ChaosEngineState(
-            system_snapshot_provider=fake_system_snapshot, library_provider=fake_library,
-            settings_path=self.dir / "settings.json", benchmarks_path=self.dir / "benchmark-history.json",
-            chat_sessions_path=self.chats,
-        )
-        state.runtime = FakeRuntime()
-        state.runtime.load_model(model_ref="org/loaded", backend="mlx")
-        return state, TestClient(create_app(state=state, api_token="t"), headers={"Authorization": "Bearer t"})
-
     def _on_disk_texts(self, sid: str = "s1") -> list[str]:
         threads = [s for s in json.loads(self.chats.read_text(encoding="utf-8")) if s["id"] == sid]
         self.assertEqual(len(threads), 1)
@@ -453,7 +456,8 @@ class ChatOpenedAgainWhileLockedTests(_Locks):
         self.chats.write_text(json.dumps([self.PLAIN]), encoding="utf-8")
         with mock.patch.dict("os.environ"):
             with self._locked(self.chats, 10_000):
-                state, client = self._app()
+                client = self._client()
+                state = client.app.state.chaosengine
                 self.assertEqual(client.post("/api/chat/generate", json={"sessionId": "s1", "prompt": "One"}).status_code, 200)
             self.assertEqual(self._on_disk_texts(), ["Where to?", "Lisbon."])
             self.assertEqual(client.post("/api/chat/generate", json={"sessionId": "s1", "prompt": "Two"}).status_code, 200)
@@ -469,7 +473,8 @@ class ChatOpenedAgainWhileLockedTests(_Locks):
         with mock.patch.dict("os.environ"):
             lock.start()
             self.addCleanup(mock.patch.stopall)
-            state, client = self._app()
+            client = self._client()
+            state = client.app.state.chaosengine
             real = state.runtime.stream_generate
 
             def stream(**kwargs):
@@ -496,7 +501,8 @@ class ChatOpenedAgainWhileLockedTests(_Locks):
             with self.subTest(refused=refused), mock.patch.dict("os.environ"):
                 self.chats.write_text(json.dumps([saved]), encoding="utf-8")
                 with self._locked(self.chats, 10_000):
-                    state, client = self._app()
+                    client = self._client()
+                    state = client.app.state.chaosengine
                     if refused:
                         service.ensure(state, project)["kept"] = [said("user", "And rain", 4)]
                 thread = service.ensure(state, project)

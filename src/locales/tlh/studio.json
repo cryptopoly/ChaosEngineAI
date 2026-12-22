@@ -3542,13 +3542,15 @@
   "lead": {
     "backToFilm": null,
     "notes": {
-      "title": null,
       "castWords": null,
       "castNotMade": null,
       "tries": null,
       "failed": null,
       "picks": null,
-      "noMusicGet": null
+      "noMusicGet": null,
+      "picksTitle": null,
+      "pickOn": null,
+      "count": null
     },
     "status": {
       "setup": null,
@@ -3564,9 +3566,10 @@
       "export": null,
       "carrying": null,
       "stop": null,
-      "lines": null
+      "lines": null,
+      "finishing": null,
+      "drafts": null
     },
-    "name": null,
     "pause": {
       "short": {
         "other": null,
@@ -3923,7 +3926,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "redoAsk": null,
+      "redoLoses": null
     },
     "timeline": {
       "automatic": null,
@@ -4501,6 +4506,16 @@
     "make": {
       "whyLead": null,
       "whyLocked": null
+    },
+    "missing": {
+      "badge": null,
+      "find": null,
+      "picture": null,
+      "makePicture": null,
+      "clip": null,
+      "makeClip": null,
+      "both": null,
+      "footage": null
     }
   },
   "colourFinish": {

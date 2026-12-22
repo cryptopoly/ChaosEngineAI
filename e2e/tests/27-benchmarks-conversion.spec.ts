@@ -116,6 +116,16 @@ async function noSidewaysScroll(page: Page) {
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
+/** FE-5: the result dialogs were plain boxes: no dialog role, and Tab walked out into the page behind. */
+async function expectDialogKeepsFocus(page: Page, name: string) {
+  const dialog = page.getByRole("dialog", { name });
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  for (const key of ["Tab", "Tab", "Shift+Tab", "Tab"]) {
+    await page.keyboard.press(key);
+    expect(await dialog.evaluate((el) => el.contains(document.activeElement)), `${key} left the dialog`).toBe(true);
+  }
+}
+
 async function shot(page: Page, name: string) {
   // At 375 px the nav drawer slides shut after a tab is chosen; wait for it so the page is what is captured.
   const menu = page.locator(".sidebar-menu-button");
@@ -447,12 +457,19 @@ test("Benchmark run: the dialog shows the run's own progress, a percentage only 
   await expect(modal.locator(".live-progress__phase--active")).toContainText("12 of 100 questions, 5 correct");
   await expect(bar).toHaveAttribute("aria-valuenow", "12");
   await shot(page, "27-benchmark-progress");
+  await expectDialogKeepsFocus(page, "Running benchmark");
+  await page.keyboard.press("Escape"); // a running benchmark keeps its dialog, with its Cancel button
+  await expect(modal).toBeVisible();
 
   snapshot = progress("benchmark", { phase: "saving" });
   await expect(modal.locator(".live-progress__phase--active")).toContainText("Saving the result");
   await expect(bar).not.toHaveAttribute("aria-valuenow", /.*/);
   release();
   await expect(modal.getByRole("heading", { name: "Benchmark complete" })).toBeVisible();
+  await expectDialogKeepsFocus(page, "Benchmark complete");
+  await page.keyboard.press("Escape");
+  await expect(modal).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Run benchmark/ })).toBeFocused();
 });
 
 test("Benchmark run: a throughput run says it cannot count tokens while it generates", async ({ page }) => {
@@ -727,8 +744,15 @@ test("Conversion: the dialog shows the converter's own progress, bytes written a
   await expect(active).toContainText("1.00 GB written, about 2.0 GB expected (estimate)");
   await expect(bar).not.toHaveAttribute("aria-valuenow", /.*/);
   await shot(page, "27-conversion-progress");
+  await expectDialogKeepsFocus(page, "Converting model");
+  await page.keyboard.press("Escape"); // a running conversion keeps its dialog, with its Cancel button
+  await expect(modal).toBeVisible();
   await modal.getByRole("button", { name: "Cancel conversion" }).click();
   await expect(modal).toContainText("Conversion cancelled");
+  await expectDialogKeepsFocus(page, "Conversion failed");
+  await page.keyboard.press("Escape");
+  await expect(modal).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Convert to MLX" })).toBeFocused();
 });
 
 test("Conversion at 375 px: no sideways scroll", async ({ page }) => {

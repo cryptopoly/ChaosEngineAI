@@ -1,3 +1,4 @@
+import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
 import { PerformancePreview } from "../../components/PerformancePreview";
@@ -8,6 +9,7 @@ import { SliderField } from "../../components/SliderField";
 import type { ConversionResult, LibraryItem, ModelVariant, NativeBackendStatus, PreviewMetrics } from "../../types";
 import { number, sizeLabel, libraryItemFormat } from "../../utils";
 import { conversionDialogPhase, conversionPhaseIds, conversionProgressNumbers } from "../../utils/jobProgress";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useGenerationProgress } from "../../hooks/useGenerationProgress";
 
 export interface ConversionDraft {
@@ -84,6 +86,13 @@ export function ConversionTab({
   onRevealPath,
 }: ConversionTabProps) {
   const { t } = useTranslation("common");
+  // Focus stays in the dialog; Escape closes it once the conversion is over, a running one keeps its Cancel button (FE-5).
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useDialogFocus(dialogRef, {
+    active: showConversionModal,
+    onEscape: busyAction === "Converting model..." ? undefined : () => onShowConversionModalChange(false),
+  });
   // The converter's own progress: its phase, files downloaded, bytes written. Nothing in the dialog is timed.
   const conversionProgress = useGenerationProgress("conversion", busyAction === "Converting model..." && Boolean(conversionStartedAt));
   const conversionPhaseLabels: Record<string, string> = {
@@ -496,9 +505,9 @@ export function ConversionTab({
 
       {showConversionModal ? (
         <div className="modal-overlay conversion-result-modal">
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+          <div ref={dialogRef} className="modal-content" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>
+              <h3 id={titleId}>
                 {busyAction === "Converting model..."
                   ? t("conversionTab.modal.titleConverting", { defaultValue: "Converting model" })
                   : conversionError

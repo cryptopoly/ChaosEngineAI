@@ -36,6 +36,20 @@ export function fontStack(family: string | null | undefined): string | undefined
   return clean ? `"${clean}", var(--font-latin)` : undefined;
 }
 
+/** Says so when files of the film could not be read (the player asks again for the ones it may still get). */
+export function RoughCutFailed({ failed }: { failed: string[] }) {
+  const { t } = useTranslation("studio");
+  if (!failed.length) return null;
+  return (
+    <p className="callout warning" role="alert">
+      {t("board.preview.failed", {
+        defaultValue: "{n, plural, one {# file could not be read; its part plays blank or silent.} other {# files could not be read; their parts play blank or silent.}}",
+        n: failed.length,
+      })}
+    </p>
+  );
+}
+
 export function RoughCutStage({ cut, player, width, height, caption, captionLook, current, shotLabel, className, target }: RoughCutStageProps) {
   const { t } = useTranslation("studio");
   const { timeS, ready, waiting, load } = player;

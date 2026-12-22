@@ -466,6 +466,8 @@ export interface MtplxStatus {
   version: string | null;
   installedAt: string | null;
   venvPath: string | null;
+  /** Why an install that is there does not count: an app update took the Python it was made with. */
+  reason?: string | null;
 }
 
 export async function getMtplxStatus(): Promise<MtplxStatus> {
@@ -529,6 +531,8 @@ export interface TensorfoldStatus {
   extras?: TensorfoldExtra[];
   /** False off Apple Silicon: the Mac engine cannot run there. */
   supported: boolean;
+  /** As for ``MtplxStatus``. */
+  reason?: string | null;
   /** The native binary only: what its `capabilities --json` serves, joined to the app's rows (B0168). */
   families?: TensorfoldFamilyReport[];
 }

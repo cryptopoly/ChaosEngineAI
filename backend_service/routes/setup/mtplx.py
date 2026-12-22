@@ -31,6 +31,7 @@ _INSTALL_SCRIPT = Path(__file__).parents[3] / "scripts" / "install-mtplx.sh"
 class _MtplxJobState(ScriptInstallJob):
     JOB_ID = "mtplx-install"
     ENGINE = "MTPLX"
+    RUNS_CHAT = True
 
 
 _JOB = _MtplxJobState()

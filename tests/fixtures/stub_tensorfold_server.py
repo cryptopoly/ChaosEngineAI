@@ -25,7 +25,9 @@ import json
 import os
 import sys
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
+
+from local_http import LocalHTTPServer  # beside this script
 
 _REPLY_CHUNKS = ["stub", "-tensorfold", " says", " hi"]
 _CONTEXT_WINDOW = 1000
@@ -285,7 +287,7 @@ def _serve(args: argparse.Namespace) -> None:
                 },
                 handle,
             )
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), _Handler)
+    server = LocalHTTPServer(("127.0.0.1", args.port), _Handler)
     print(f"[tensorfold] serving {_STATE['name']} on 127.0.0.1:{args.port}", flush=True)
     try:
         server.serve_forever(poll_interval=0.1)

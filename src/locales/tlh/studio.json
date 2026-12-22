@@ -398,7 +398,7 @@
     "prompt": {
       "label": "QIn",
       "placeholder": "jajlo' Sor ngeng 'engDaq puvbogh jan mIllogh vIH...",
-      "ltxShortWarning": "QIn nI' (~50-100 mu') lo'lu'chugh QaQ law' LTX-Video. QIn run (\\\"cartoon llama eating straw\\\") yajchu'be' yab 'ej ghoSHa'. vang yIghItlh wa'DIch, ghIq De' leghlaHbogh, wov, mIllogh jan vIH je yIchel. 'e' chup Lightricks.",
+      "ltxShortWarning": "QIn nI' (~50-100 mu') lo'lu'chugh QaQ law' LTX-Video. QIn run (\"cartoon llama eating straw\") yajchu'be' yab 'ej ghoSHa'. vang yIghItlh wa'DIch, ghIq De' leghlaHbogh, wov, mIllogh jan vIH je yIchel. 'e' chup Lightricks.",
       "soundHint": "wab chenmoH je yabvam, 'ej QInlIj tlha' wab. yIDel: chuchDaq qam wab, SorDaq SuS, jonta' wab 'eS."
     },
     "negativePrompt": {

@@ -17,7 +17,9 @@ import argparse
 import json
 import sys
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
+
+from local_http import LocalHTTPServer  # beside this script
 
 
 _FAKE_REPLY = "stub-mtplx says hi"
@@ -129,7 +131,7 @@ def _serve(port: int, *, fail_mode: str | None = None) -> None:
         sys.exit(2)
     if fail_mode == "delay":
         time.sleep(0.5)
-    server = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
+    server = LocalHTTPServer(("127.0.0.1", port), _Handler)
     try:
         server.serve_forever(poll_interval=0.1)
     finally:

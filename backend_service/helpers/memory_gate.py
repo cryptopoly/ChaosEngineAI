@@ -498,19 +498,24 @@ def _libsystem() -> Any:
     return ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
 
 
-def _memorystatus_level() -> int | None:
-    """``kern.memorystatus_level`` in percent (Darwin only); None when it cannot be read."""
+def macos_sysctl(name: str) -> int | None:
+    """A whole number the macOS kernel keeps, asked by call and not by a program; None when it cannot be read."""
     try:
         import ctypes
 
-        value = ctypes.c_int(0)
+        value = ctypes.c_int64(0)  # room for both sizes; a 32-bit answer fills the low half
         size = ctypes.c_size_t(ctypes.sizeof(value))
         failed = _libsystem().sysctlbyname(
-            b"kern.memorystatus_level", ctypes.byref(value), ctypes.byref(size), None, ctypes.c_size_t(0),
+            name.encode(), ctypes.byref(value), ctypes.byref(size), None, ctypes.c_size_t(0),
         )
         return None if failed else value.value
     except Exception:
         return None
+
+
+def _memorystatus_level() -> int | None:
+    """``kern.memorystatus_level`` in percent (Darwin only); None when it cannot be read."""
+    return macos_sysctl("kern.memorystatus_level")
 
 
 _PROC_PPID_ONLY = 6  # sys/proc_info.h: list the processes whose parent is the given one
@@ -530,6 +535,20 @@ def _macos_direct_children(pid: int) -> list[int]:
     if size <= 0 and ctypes.get_errno():
         raise OSError(ctypes.get_errno(), "proc_listpids")
     return [child for child in pids[:max(0, size) // ctypes.sizeof(ctypes.c_int)] if child > 0]
+
+
+def direct_child_pids(pid: int) -> list[int]:
+    """The processes ``pid`` started itself, without what those started. Asked as in ``child_pids``, for the same cost."""
+    import sys
+
+    if sys.platform == "darwin":
+        try:
+            return _macos_direct_children(pid)
+        except Exception:  # noqa: BLE001 - psutil below still knows
+            pass
+    import psutil
+
+    return [child.pid for child in psutil.Process(pid).children(recursive=False)]
 
 
 def child_pids(pid: int) -> list[int]:

@@ -38,6 +38,7 @@ from typing import TYPE_CHECKING, Any
 from fastapi import HTTPException
 
 from backend_service.helpers.formatting import _parse_context_label
+from backend_service.inference._ended_engine import forget_ended_engine
 from backend_service.model_resolution import infer_hf_repo_from_local_path, looks_like_repo_id, names_a_location
 from backend_service.models import ConvertModelRequest, LoadModelRequest
 
@@ -248,6 +249,8 @@ def load_model(
             )
         exclusive_memory_load = bool(speculative_decoding and resolved_backend == "mlx")
 
+        # A model whose engine died since the last status poll is not loaded: "the same model again" loads it.
+        forget_ended_engine(state.runtime)
         same_loaded_model = (
             state.runtime.loaded_model is not None
             and (

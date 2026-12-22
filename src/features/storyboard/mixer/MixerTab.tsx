@@ -55,7 +55,7 @@ import {
   type LaneId,
 } from "./timelineGeometry";
 import { Transport } from "./Transport";
-import { RoughCutStage } from "../preview/RoughCutStage";
+import { RoughCutFailed, RoughCutStage } from "../preview/RoughCutStage";
 import { captionAt, pieceIndexAt, type CutPiece } from "../preview/roughCutLogic";
 import { useMixerRoughCut } from "./useMixerRoughCut";
 import "./mixerCut.css";
@@ -683,6 +683,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
                     </button>
                   </div>
                 ) : null}
+                {onCut ? <RoughCutFailed failed={cutPlayer.load.failed} /> : null}
                 {leftOut > 0 ? (
                   <p className="muted-text mixer__note">
                     {t("mixer.leftOut", {

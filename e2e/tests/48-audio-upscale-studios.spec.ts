@@ -61,10 +61,10 @@ test.describe("Music and Sounds", () => {
 
 const VOICES = ["qwen3-tts-0.6b", "qwen3-tts-custom-0.6b", "qwen3-tts-custom-1.7b", "qwen3-tts-design-1.7b"];
 
-async function openVoice(page: Page): Promise<void> {
+async function openVoice(page: Page, speakVoice = "qwen3:Ryan"): Promise<void> {
   await showExperimentalTabs(page);
   await mockHost(page, "pc");
-  await mockVoiceApi(page, { installed: VOICES, clones: [ADA], ready: true, speakVoice: "qwen3:Ryan" });
+  await mockVoiceApi(page, { installed: VOICES, clones: [ADA], ready: true, speakVoice });
   await goTo(page, "Voice", "Studio");
   await expect(page.locator('main [role="tab"]').first()).toBeVisible({ timeout: 20_000 });
 }
@@ -87,6 +87,89 @@ test.describe("Voice Studio", () => {
     await expect(page.locator(".voice-setup-panel--ready")).toHaveAttribute("open", "");
     await expect(page.getByText("Quick speech", { exact: true })).toBeVisible();
   });
+
+  for (const [width, height] of [[1400, 920], [1100, 760]]) {
+    test(`${width} x ${height}: Generate stays in view under a longer form, with what stops it and why a run failed (M10)`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await openVoice(page, "design"); // a voice from a description: the form is taller than the window
+      await page.route("**/api/voice/speak", (route) => route.fulfill({ status: 500, json: { detail: "The voice model stopped." } }));
+      await page.locator('main [role="tab"]', { hasText: /^Speak/ }).click();
+      const generate = page.getByRole("button", { name: "Generate audio" });
+      const seen = async () => {
+        await expect(generate).toBeInViewport({ ratio: 1 });
+        // In view and not covered: a click in its middle lands on it.
+        const top = await generate.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        });
+        expect(top).toBe(true);
+      };
+      await seen();
+      await page.locator("#disclosure-speak-advanced summary").click();
+      const scroller = page.locator(".workspace-content-frame");
+      await scroller.evaluate((el) => el.scrollTo(0, 0));
+      const long = await scroller.evaluate((el) => el.scrollHeight - el.clientHeight);
+      expect(long).toBeGreaterThan(40); // the page does scroll, so the button is only in view because it is pinned
+      await seen();
+      await expect(page.getByText("Describe the voice you want before generating.")).toBeInViewport({ ratio: 1 });
+
+      await page.getByLabel("Text to speak").fill("Hello world.");
+      await page.getByLabel("Describe the voice").fill("A calm, clear voice.");
+      await scroller.evaluate((el) => el.scrollTo(0, 0));
+      await generate.click();
+      await expect(page.locator(".voice-speak-split .voice-error")).toBeInViewport({ ratio: 1 });
+      await seen();
+      await scroller.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+      await seen();
+    });
+  }
+
+  /** Tabs from the text box to the end of the form and names each control that stops under the pinned strip, or outside the page. */
+  async function coveredStops(page: Page): Promise<{ stops: number; covered: string[] }> {
+    await page.locator(".workspace-content-frame").evaluate((el) => el.scrollTo(0, 0));
+    await page.getByLabel("Text to speak").focus();
+    const covered: string[] = [];
+    for (let stops = 1; stops < 40; stops += 1) {
+      const stop = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        const strip = document.querySelector(".voice-speak__generate")!;
+        const frame = document.querySelector(".workspace-content-frame")!;
+        const box = el.getBoundingClientRect();
+        return {
+          done: strip.contains(el) || !document.querySelector(".voice-speak-split")!.contains(el), // Generate may be off
+          clear: box.bottom <= strip.getBoundingClientRect().top + 1 && box.top >= frame.getBoundingClientRect().top - 1,
+          name: `${el.tagName} ${(el.getAttribute("aria-label") ?? el.textContent ?? "").slice(0, 30)}`,
+        };
+      });
+      if (stop.done) return { stops, covered };
+      if (!stop.clear) covered.push(stop.name);
+      await page.keyboard.press("Tab");
+    }
+    throw new Error("Tab never left the form");
+  }
+
+  for (const [width, height, voice] of [[1100, 760, "qwen3:Ryan"], [1100, 760, `clone:${ADA.id}`], [375, 800, "design"]] as const) {
+    test(`${width} x ${height}, ${voice}: Tab never stops on a control under the pinned Generate strip (M10)`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await openVoice(page, voice);
+      await page.route("**/api/voice/speak", (route) => route.fulfill({ status: 500, json: { detail: "The voice model stopped. ".repeat(12) } }));
+      await page.locator('main [role="tab"]', { hasText: /^Speak/ }).click();
+      await page.getByLabel("Text to speak").fill("Hello world.");
+      const plain = await coveredStops(page);
+      expect(plain.stops).toBeGreaterThan(4);
+      expect(plain.covered).toEqual([]);
+
+      // A failed run makes the strip taller, and its open details taller still.
+      if (voice === "design") await page.getByLabel("Describe the voice").fill("A calm, clear voice.");
+      const strip = page.locator(".voice-speak__generate");
+      const before = (await strip.boundingBox())!.height;
+      await page.getByRole("button", { name: "Generate audio" }).click();
+      await strip.locator(".voice-error").waitFor();
+      if (await strip.locator("details").count()) await strip.locator("details summary").click();
+      expect((await strip.boundingBox())!.height).toBeGreaterThan(before + 20);
+      expect((await coveredStops(page)).covered).toEqual([]);
+    });
+  }
 
   test("Advanced keeps pitch and seed, says what is set, and Reset puts it back", async ({ page }) => {
     await openVoice(page);

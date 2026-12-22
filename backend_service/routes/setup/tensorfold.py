@@ -40,6 +40,7 @@ _INSTALL_SCRIPT = Path(__file__).parents[3] / "scripts" / "install-tensorfold.sh
 class _TensorfoldJobState(ScriptInstallJob):
     JOB_ID = "tensorfold-install"
     ENGINE = "TensorFold"
+    RUNS_CHAT = True
 
     extras: list[str] = field(default_factory=list)
 

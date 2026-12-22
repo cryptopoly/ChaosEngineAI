@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
+import { confirmRestart } from "../server/restartConfirm";
 import { DataFolderPanel } from "./DataFolderPanel";
 import { folderExample } from "./folderExample";
 import { ModelStoragePanel } from "./ModelStoragePanel";
@@ -52,6 +53,9 @@ export function StorageSection({
 }: StorageSectionProps) {
   const { t } = useTranslation("common");
   const { notes, run } = useSaveNotes();
+  // Every restart from this section asks first when work is running (SC-11). A path saved before a "no" stays saved:
+  // both panels then say it waits for the restart and offer it again.
+  const restart = () => void confirmRestart().then((yes) => { if (yes) onRestartServer(); });
   // Read again after a restart: it can bring another data folder, or something to say about the files in it.
   const { state: storage, refresh: refreshStorage } = useStorageNotices(backendOnline && !busyAction);
 
@@ -85,7 +89,7 @@ export function StorageSection({
           storage={storage}
           onRefresh={refreshStorage}
           onPickFolder={onPickFolder}
-          onRestartServer={onRestartServer}
+          onRestartServer={restart}
           busyAction={busyAction}
         />
         <Panel
@@ -168,7 +172,7 @@ export function StorageSection({
         </Panel>
         <ModelStoragePanel
           backendOnline={backendOnline}
-          onRestartServer={onRestartServer}
+          onRestartServer={restart}
           busyAction={busyAction}
           onPickDirectory={onPickDirectory}
           platform={platform}

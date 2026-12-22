@@ -898,8 +898,13 @@ class ChaosEngineBackendTests(unittest.TestCase):
     @mock.patch("backend_service.state.downloads.threading.Thread")
     @mock.patch("backend_service.helpers.huggingface._hf_repo_downloaded_bytes", return_value=0)
     @mock.patch("backend_service.helpers.huggingface._hf_repo_preflight_size_gb", return_value=74.9)
+    @mock.patch(
+        "backend_service.helpers.huggingface._hub_repo_files",
+        side_effect=lambda repo: {"repo": repo, "files": [], "allFiles": []},
+    )
     def test_model_download_preflight_sets_live_size_before_starting(
         self,
+        _hub_files,
         _preflight_size,
         _downloaded_bytes,
         thread_cls,
@@ -919,8 +924,13 @@ class ChaosEngineBackendTests(unittest.TestCase):
     @mock.patch("backend_service.state.downloads._spawn_snapshot_download")
     @mock.patch("backend_service.helpers.huggingface._hf_repo_downloaded_bytes", return_value=0)
     @mock.patch("backend_service.helpers.huggingface._hf_repo_preflight_size_gb", return_value=66.99)
+    @mock.patch(
+        "backend_service.helpers.huggingface._hub_repo_files",
+        side_effect=lambda repo: {"repo": repo, "files": [], "allFiles": []},
+    )
     def test_model_download_disables_hf_xet_for_snapshot_download(
         self,
+        _hub_files,
         _preflight_size,
         _downloaded_bytes,
         spawn_download,

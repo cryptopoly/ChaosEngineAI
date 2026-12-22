@@ -111,20 +111,31 @@ def _resolve_sd_binary() -> Path | None:
     return resolve_program()
 
 
+# Back end -> its library beside a shared build, and text a static build carries. In order of preference.
+_SD_BACK_ENDS = {
+    "cuda": (("ggml-cuda.dll", "libggml-cuda.so"), b"ggml_backend_cuda"),
+    "vulkan": (("ggml-vulkan.dll", "libggml-vulkan.so"), b"ggml_vulkan"),
+}
 _SD_DEVICE_CACHE: dict[tuple[str, int, int], str] = {}
 _SD_DEVICE_NAME_CACHE: dict[str, str | None] = {}
 
 
 def sd_binary_device(binary: Path) -> str:
-    """The back end the ``sd`` binary was built with: ``mps`` on a Mac (Metal build), ``cuda`` when it carries
-    ggml's CUDA back end, else ``cpu``.
+    """The back end the ``sd`` binary was built with: ``mps`` on a Mac (Metal build), ``cuda`` or ``vulkan`` when it
+    carries that ggml back end (CUDA first), else ``cpu``.
 
     Every non-Mac host used to read ``cuda``, so a CPU-only Windows build was labelled as a GPU one (RTX 4090,
-    2026-11-19). A static build has the CUDA back end inside the binary; a shared build has ``ggml-cuda`` beside it.
-    Read once per path, size and modification time (the CUDA build is about 100 MB).
+    2026-11-19). The build the app installed recorded its kind (D0297). Any other is read: a static build has the
+    back end inside the binary; a shared build has ``ggml-cuda`` or ``ggml-vulkan`` beside it. Read once per path,
+    size and modification time (the CUDA build is about 100 MB).
     """
     if platform.system() == "Darwin":
         return "mps"
+    from backend_service.sdcpp_release import install_root, program_name, read_record
+
+    record = read_record()
+    if record and binary == install_root() / record["folder"] / program_name() and record.get("kind") in _SD_BACK_ENDS:
+        return record["kind"]
     try:
         stat = binary.stat()
     except OSError:
@@ -133,18 +144,15 @@ def sd_binary_device(binary: Path) -> str:
     cached = _SD_DEVICE_CACHE.get(key)
     if cached:
         return cached
-    device = "cpu"
-    if any((binary.parent / name).exists() for name in ("ggml-cuda.dll", "libggml-cuda.so")):
-        device = "cuda"
-    else:
-        import mmap
+    import mmap
 
-        try:
-            with open(binary, "rb") as handle, mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
-                if data.find(b"ggml_backend_cuda") != -1:
-                    device = "cuda"
-        except (OSError, ValueError):
-            device = "cpu"
+    try:
+        with open(binary, "rb") as handle, mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
+            device = next((name for name, (libraries, marker) in _SD_BACK_ENDS.items()
+                           if any((binary.parent / library).exists() for library in libraries)
+                           or data.find(marker) != -1), "cpu")
+    except (OSError, ValueError):
+        device = "cpu"
     _SD_DEVICE_CACHE[key] = device
     return device
 

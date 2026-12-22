@@ -204,6 +204,42 @@ class SdCppImageEngineProbeTests(unittest.TestCase):
         probe = self._probe_fake_binary(b"nothing here", sibling="ggml-cuda.dll")
         self.assertEqual(probe["device"], "cuda")
 
+    def test_vulkan_build_is_not_labelled_cpu(self):
+        """D0297: the published Linux build and most Windows ones run on Vulkan; they used to read "cpu"."""
+        for payload, sibling in (
+            (b"nothing here", "ggml-vulkan.dll"),
+            (b"nothing here", "libggml-vulkan.so"),
+            (b"ggml_vulkan: device lost on %s", None),  # a static build of one's own
+        ):
+            with self.subTest(sibling=sibling):
+                probe = self._probe_fake_binary(payload, sibling=sibling)
+                self.assertEqual(probe["device"], "vulkan")
+                self.assertIsNone(probe["deviceName"])
+
+    def test_a_build_with_cuda_and_vulkan_reports_cuda(self):
+        probe = self._probe_fake_binary(b"ggml_backend_cuda_init", sibling="ggml-vulkan.dll")
+        self.assertEqual(probe["device"], "cuda")
+
+    def test_the_installed_build_reports_the_kind_it_was_installed_as(self):
+        """D0297: install.json names the back end, for the picture engine's probe and the clip engine's."""
+        import tempfile
+
+        from backend_service import sdcpp_release, sdcpp_video_runtime
+
+        for kind in ("vulkan", "cuda"):
+            sdcpp_video_runtime._SD_DEVICE_CACHE.clear()
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as home, \
+                 patch.dict("os.environ", {"HOME": home, "USERPROFILE": home, "CHAOSENGINE_SDCPP_BIN": ""}), \
+                 patch("backend_service.sdcpp_video_runtime.platform.system", return_value="Linux"), \
+                 patch("backend_service.sdcpp_video_runtime.sd_device_name", return_value=None):
+                folder = sdcpp_release.install_root() / "some-build"
+                folder.mkdir(parents=True)
+                (folder / sdcpp_release.program_name()).write_bytes(b"nothing here")
+                sdcpp_release.write_record(folder, kind)
+                self.assertEqual(SdCppImageEngine().probe()["device"], kind)
+                status = sdcpp_video_runtime.SdCppVideoEngine().probe()
+                self.assertEqual((status.device, status.expectedDevice), (kind, kind))
+
     def test_mac_build_reports_mps(self):
         probe = self._probe_fake_binary(b"ggml_backend_cpu_init", system="Darwin")
         self.assertEqual(probe["device"], "mps")

@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from backend_service.storyboard import longrun
+from backend_service.storyboard.media import make_dir
 from backend_service.storyboard.models import new_id
 
 MANIFEST_VERSION = 1
@@ -200,8 +201,8 @@ class RenderManager:
         result: Any = None
         try:
             out_dir, work = Path(job.plan["out_path"]).parent, Path(job.plan["work_dir"])
-            out_dir.mkdir(parents=True, exist_ok=True)
-            work.mkdir(parents=True, exist_ok=True)
+            make_dir(out_dir.parent, out_dir.name)
+            make_dir(work.parent.parent, f"{work.parent.name}/{work.name}")
             assemble.remove_leftovers(work, out_dir)  # what a killed render left half-written
             job.shots = _intermediates(job.plan)
             job.save()

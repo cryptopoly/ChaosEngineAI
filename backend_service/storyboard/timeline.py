@@ -22,6 +22,7 @@ from typing import Any
 
 from backend_service.storyboard.clip_lines import speech_spans
 from backend_service.storyboard.clip_sound import native_db
+from backend_service.storyboard.media import make_dir
 from backend_service.storyboard.models import Project, Shot
 
 MIN_SHOT_SECONDS = 0.04
@@ -307,7 +308,7 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
     cue_list = captions_module.cues(project, compute_timeline(project, ready_only=True))
     srt_text = captions_module.to_srt(captions_module.shifted(cue_list, lead))
     if srt_text and project.export.captionsBurn:
-        work_dir.mkdir(parents=True, exist_ok=True)
+        make_dir(folder, "cache/render")
         captions_srt = work_dir / "captions.srt"
         captions_srt.write_text(srt_text, encoding="utf-8")
     if srt_text and project.export.captionsSrt and not preview:

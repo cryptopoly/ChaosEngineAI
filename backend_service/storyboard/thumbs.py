@@ -15,6 +15,8 @@ import hashlib
 import uuid
 from pathlib import Path
 
+from backend_service.storyboard.media import make_dir
+
 THUMB_SIZES = (128, 256, 512)
 
 
@@ -28,7 +30,7 @@ def thumbnail(folder: Path, real: Path, size: int) -> Path:
     out = folder / "cache" / "thumbs" / f"{key}.jpg"
     if out.is_file():
         return out
-    out.parent.mkdir(parents=True, exist_ok=True)
+    make_dir(folder, "cache/thumbs")
     tmp = out.with_name(f"{out.stem}.{uuid.uuid4().hex[:12]}.part")  # this writer's own
     try:
         with Image.open(real) as img:

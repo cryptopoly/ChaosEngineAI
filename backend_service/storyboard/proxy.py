@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.storyboard import ffmpeg_bin
-from backend_service.storyboard.media import MediaError, inside
+from backend_service.storyboard.media import MediaError, inside, make_dir
 from backend_service.storyboard.models import Project
 
 PROXY_DIR = "cache/proxies"
@@ -148,7 +148,7 @@ def proxies(project: Project, folder: Path, make: bool = True) -> dict[str, dict
             out[take.clip] = {"state": "ready", "proxy": f"{PROXY_DIR}/{path.name}"}
             continue
         if make:
-            target.mkdir(parents=True, exist_ok=True)
+            make_dir(folder, PROXY_DIR)
             _queue(src, path)
         with _lock:
             state = _state.get(str(path), "pending" if make else "none")

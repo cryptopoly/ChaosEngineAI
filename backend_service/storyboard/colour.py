@@ -275,7 +275,10 @@ class Finisher:
         except (OSError, ValueError, KeyError, TypeError):
             rgb = sample_rgb(self.exe, shot.video, still=shot.still, start=shot.trim_in, end=shot.trim_out)
             found = Stats.of(rgb)
-            self.stats_dir.mkdir(parents=True, exist_ok=True)
+            try:
+                self.stats_dir.mkdir(exist_ok=True)
+            except FileNotFoundError:
+                return found  # the project was deleted while its clip was read: nothing to keep
             part = cached.with_name(f"{key}.{uuid.uuid4().hex[:8]}.part")  # a reader never sees half a file
             part.write_text(json.dumps({"mean": found.mean, "std": found.std}), encoding="utf-8")
             try:

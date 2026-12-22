@@ -548,9 +548,12 @@ class ProjectStore:
                 raise StoreError(f"Could not delete the project: project.json is in use ({exc.strerror or exc}). "
                                  "Close what is using it and try again.") from exc
             failed: list[str] = []
-            # Count files only: their folders then fail to go too (``rmdir`` of a non-empty folder).
-            shutil.rmtree(folder, onerror=lambda fn, path, info: None if getattr(fn, "__name__", "") == "rmdir"
-                          else failed.append(Path(path).name))
+            for _ in range(3):  # again when a file landed in it meanwhile (a preview copy, a waveform)
+                # Count files only: their folders then fail to go too (``rmdir`` of a non-empty folder).
+                shutil.rmtree(folder, onerror=lambda fn, path, info: None if getattr(fn, "__name__", "") == "rmdir"
+                              else failed.append(Path(path).name))
+                if failed or not folder.exists():
+                    break
         result: dict[str, Any] = {"deleted": project_id, "leftover": len(failed)}
         if failed:
             result["message"] = (f"The project was deleted, but {len(failed)} file(s) could not be removed "

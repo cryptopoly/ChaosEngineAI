@@ -20,7 +20,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from backend_service.storyboard.media import inside
+from backend_service.storyboard.media import inside, make_dir
 from backend_service.storyboard.models import Project
 from backend_service.storyboard.timeline import compute_timeline
 
@@ -136,7 +136,7 @@ def write_otio(project: Project, folder: Path) -> tuple[Path, list[str]]:
 
     document, warnings = build_otio(project, folder)
     target = folder / "exports" / f"{_slug(project.name)}.otio"
-    target.parent.mkdir(parents=True, exist_ok=True)
+    make_dir(folder, "exports")
     tmp = target.with_name(f".{target.name}.tmp")
     tmp.write_text(json.dumps(document, indent=2, ensure_ascii=False), encoding="utf-8")
     tmp.replace(target)

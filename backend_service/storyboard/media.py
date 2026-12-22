@@ -156,6 +156,23 @@ def _link_or_copy(src: Path, dest: Path) -> None:
     os.replace(tmp, dest)
 
 
+def make_dir(folder: Path, sub: str) -> Path:
+    """``folder/sub`` in a project, made when it is not there. Never the project's own folder: work still going when its
+    project was deleted must not write it again, and gets ``ProjectNotFound``."""
+    path = folder
+    try:
+        for part in sub.split("/"):
+            path = path / part
+            path.mkdir(exist_ok=True)
+    except FileNotFoundError:
+        if folder.is_dir():
+            raise  # a path too long for Windows
+        from backend_service.storyboard.store import ProjectNotFound  # the store imports this module
+
+        raise ProjectNotFound(f"Unknown project '{folder.name}'.") from None
+    return path
+
+
 def _media_dest(folder: Path, rel_dest: str) -> Path:
     dest = inside(folder, rel_dest, must_exist=False)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -173,9 +190,7 @@ def ingest(folder: Path, src: Path, rel_dest: str) -> str:
 
 def stage(folder: Path, src: Path) -> Path:
     """Link or copy ``src`` into ``folder/cache/incoming`` (the slow part of an import, done without the lock)."""
-    incoming = folder / "cache" / "incoming"
-    incoming.mkdir(parents=True, exist_ok=True)
-    dest = incoming / f"{os.urandom(8).hex()}{src.suffix.lower()}"
+    dest = make_dir(folder, "cache/incoming") / f"{os.urandom(8).hex()}{src.suffix.lower()}"
     _link_or_copy(src, dest)
     return dest
 
@@ -192,9 +207,7 @@ def fit_picture(folder: Path, src: Path, width: int, height: int) -> Path | None
             if img.width < width or img.height < height or (img.width, img.height) == (width, height):
                 return None
             small = ImageOps.fit(img, (width, height), Image.Resampling.LANCZOS)
-            incoming = folder / "cache" / "incoming"
-            incoming.mkdir(parents=True, exist_ok=True)
-            dest = incoming / f"{os.urandom(8).hex()}.png"
+            dest = make_dir(folder, "cache/incoming") / f"{os.urandom(8).hex()}.png"
             small.save(dest)
             return dest
     except (OSError, ValueError):

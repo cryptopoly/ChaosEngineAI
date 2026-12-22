@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from backend_service.storyboard import ffmpeg_bin
-from backend_service.storyboard.media import sha256_file
+from backend_service.storyboard.media import make_dir, sha256_file
 
 SAMPLE_RATE = 8000
 MIN_BUCKETS = 32
@@ -141,10 +141,10 @@ def peaks_for(folder: Path, path: Path, buckets: int) -> dict[str, Any]:
         pass
     result = compute_peaks(path, buckets)
     try:
-        cache_dir.mkdir(parents=True, exist_ok=True)
+        make_dir(folder, "cache/peaks")
         tmp = cache_file.with_name(cache_file.name + ".part")
         tmp.write_text(json.dumps(result, separators=(",", ":")), encoding="utf-8")
         tmp.replace(cache_file)
-    except OSError:
-        pass  # a read-only cache only costs a re-decode next time
+    except (OSError, ValueError):
+        pass  # a read-only cache only costs a re-decode next time; a project deleted meanwhile needs none
     return result

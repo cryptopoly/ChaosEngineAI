@@ -1,0 +1,270 @@
+"""stable-diffusion.cpp: the published build the app can install, who can use it, and which ``sd`` program runs (D0297).
+
+The app's release bundles carry no ``sd``. Upstream publishes prebuilt archives of the commit the build scripts are
+pinned to, so the app installs that one on request (``routes/setup/sdcpp.py``) into
+``~/.chaosengine/stable-diffusion.cpp/<release>-<kind>/``. A person's own build stays where the scripts put it, in
+``~/.chaosengine/bin``, and is never touched.
+
+Bumping the pin: ``REF`` must equal ``SDCPP_REF`` in ``scripts/build-sdcpp.sh`` (a test compares them). Then set
+``BUILD`` to the number in the release's tag, copy every archive's name, size and digest from that release
+(``gh api repos/leejet/stable-diffusion.cpp/releases/tags/<RELEASE>``; the Mac archive's name carries the build
+machine's macOS version, so it changes), and read the limits below again in upstream's ``.github/workflows/build.yml``
+at that commit. ``scripts/check-upstreams.py`` compares names, sizes and digests with the release.
+"""
+
+from __future__ import annotations
+
+import ctypes
+import json
+import os
+import platform
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+REF = "f5917dd27b6297f65683d1d8aaabf1990dc21e60"
+BUILD = 1278
+RELEASE = f"master-{BUILD}-{REF[:7]}"
+RELEASE_BASE = "https://github.com/leejet/stable-diffusion.cpp/releases/download"
+
+# The Mac archive's programs carry "minos 26.0" (``otool -l``): upstream builds on GitHub's macOS 26 machine and sets
+# no older target, so an older macOS refuses to start them.
+MIN_MACOS = (26, 0)
+# The Linux archives are built on Ubuntu 24.04 (``runs-on`` in build.yml), whose C library is glibc 2.39.
+MIN_GLIBC = (2, 39)
+# The oldest card in the CUDA archive (``CMAKE_CUDA_ARCHITECTURES`` in build.yml starts at 61: GeForce GTX 10 series).
+MIN_COMPUTE = (6, 1)
+# The CUDA archive is built with CUDA 12.8.1, whose release notes ask for this driver on Windows (table 2, CUDA 12.x).
+MIN_NVIDIA_DRIVER = (528, 33)
+
+
+@dataclass(frozen=True)
+class Archive:
+    name: str
+    size: int
+    sha256: str
+
+    @property
+    def url(self) -> str:
+        return f"{RELEASE_BASE}/{RELEASE}/{self.name}"
+
+
+@dataclass(frozen=True)
+class Build:
+    kind: str  # "metal", "cuda" or "vulkan"
+    device: str  # how ``sd-cli --list-devices`` names this build's graphics devices
+    archives: tuple[Archive, ...]
+
+    @property
+    def download_bytes(self) -> int:
+        return sum(archive.size for archive in self.archives)
+
+
+MAC = Build("metal", "MTL", (
+    Archive(f"sd-master-{REF[:7]}-bin-Darwin-macOS-26.7.3-arm64.zip", 48_775_825,
+            "05071a13729682d422b4b7db38640715442d67c74b4dce0fd2d3a03729f145a7"),
+))
+WINDOWS_CUDA = Build("cuda", "CUDA", (
+    Archive(f"sd-master-{REF[:7]}-bin-win-cuda12-x64.zip", 445_938_425,
+            "dc814cb8bdb7e07225e1d354fdcf4dc281617fe4c1f56cad241c31aa18afd420"),
+    Archive("cudart-sd-bin-win-cu12-x64.zip", 563_452_046,
+            "fe20366827d357c00797eebb58244dddab7fd9a348d70090c3871004c320f38d"),
+))
+WINDOWS_VULKAN = Build("vulkan", "Vulkan", (
+    Archive(f"sd-master-{REF[:7]}-bin-win-vulkan-x64.zip", 32_800_677,
+            "0c2b339282763ffcaba16ea177e5176fb6cb11f3370c48610bb255f7c234afc4"),
+))
+LINUX_VULKAN = Build("vulkan", "Vulkan", (
+    Archive(f"sd-master-{REF[:7]}-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip", 48_700_400,
+            "428d3af2dd36176cfc1201e48bbeda56a3cf86f67bf5a2b02e23abfa270a8974"),
+))
+BUILDS = (MAC, WINDOWS_CUDA, WINDOWS_VULKAN, LINUX_VULKAN)
+
+# Why there is no build for a computer, by code. The screens have their own words for each code.
+REASONS: dict[str, str] = {
+    "macTooOld": "The ready-made build of stable-diffusion.cpp needs macOS 26 or newer.",
+    "macIntel": "The ready-made build of stable-diffusion.cpp is for Macs with Apple silicon.",
+    "windowsArm": "There is no ready-made build of stable-diffusion.cpp for Windows on ARM.",
+    "linuxArm": "There is no ready-made build of stable-diffusion.cpp for Linux on ARM.",
+    "linuxTooOld": "The ready-made build of stable-diffusion.cpp needs a newer Linux system: glibc 2.39, as in "
+                   "Ubuntu 24.04, Debian 13 or Fedora 40.",
+    "noVulkanWindows": "The ready-made build of stable-diffusion.cpp needs a graphics driver with Vulkan, and none was "
+                       "found. Install or update the driver of your graphics card.",
+    "noVulkanLinux": "The ready-made build of stable-diffusion.cpp needs the Vulkan library, and it was not found. It is "
+                     "the package libvulkan1 on Ubuntu and Debian, vulkan-loader on Fedora.",
+    "unsupported": "There is no ready-made build of stable-diffusion.cpp for this computer.",
+}
+
+
+# ---------------------------------------------------------------------------
+# Which build this computer can use
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Host:
+    system: str  # sys.platform
+    machine: str  # platform.machine(), lower case
+    macos: tuple[int, ...] = ()
+    glibc: tuple[int, ...] = ()  # empty when the C library is another one
+    vulkan: bool = False
+    nvidia: tuple[tuple[int, ...], tuple[int, ...]] | None = None  # (compute capability, driver version)
+
+
+def _version(text: str | None) -> tuple[int, ...]:
+    return tuple(int(part) for part in re.findall(r"\d+", text or ""))
+
+
+def _glibc() -> tuple[int, ...]:
+    try:
+        name, _, version = (os.confstr("CS_GNU_LIBC_VERSION") or "").partition(" ")
+    except (AttributeError, OSError, ValueError):
+        return ()
+    return _version(version) if name == "glibc" else ()
+
+
+def _has_vulkan() -> bool:
+    """Whether the Vulkan loader is there. Graphics drivers put it on Windows, the distribution's package on Linux."""
+    if sys.platform == "win32":
+        return (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "vulkan-1.dll").is_file()
+    try:
+        ctypes.CDLL("libvulkan.so.1")
+    except OSError:
+        return False
+    return True
+
+
+_NVIDIA: list[tuple[tuple[int, ...], tuple[int, ...]]] = []
+
+
+def _nvidia() -> tuple[tuple[int, ...], tuple[int, ...]] | None:
+    """The card's compute capability and driver version, asked from nvidia-smi once per process."""
+    if not _NVIDIA:
+        from backend_service.inference._tensorfold_native import read_gpu  # noqa: PLC0415
+
+        gpu = read_gpu()
+        if gpu is None:
+            return None
+        _NVIDIA.append((_version(gpu.compute_capability), _version(gpu.driver_version)))
+    return _NVIDIA[0]
+
+
+def read_host() -> Host:
+    machine = platform.machine().lower()
+    if sys.platform == "darwin":
+        macos = _version(platform.mac_ver()[0])
+        # macOS 26 calls itself 16 to a Python that was built with an older SDK; there was no other macOS 16.
+        return Host("darwin", machine, macos=(26, *macos[1:]) if macos[:1] == (16,) else macos)
+    if sys.platform == "win32":
+        return Host("win32", machine, vulkan=_has_vulkan(), nvidia=_nvidia())
+    if sys.platform.startswith("linux"):
+        return Host("linux", machine, glibc=_glibc(), vulkan=_has_vulkan())
+    return Host(sys.platform, machine)
+
+
+def choose(host: Host) -> tuple[Build | None, str | None]:
+    """``(build, None)`` for a computer the published archives run on, else ``(None, a code of REASONS)``."""
+    x86 = host.machine in ("x86_64", "amd64")
+    if host.system == "darwin":
+        if host.machine != "arm64":
+            return None, "macIntel"
+        return (MAC, None) if host.macos >= MIN_MACOS else (None, "macTooOld")
+    if host.system == "win32":
+        if not x86:
+            return None, "windowsArm"
+        if host.nvidia and host.nvidia[0] >= MIN_COMPUTE and host.nvidia[1] >= MIN_NVIDIA_DRIVER:
+            return WINDOWS_CUDA, None
+        return (WINDOWS_VULKAN, None) if host.vulkan else (None, "noVulkanWindows")
+    if host.system == "linux":
+        if not x86:
+            return None, "linuxArm"
+        if host.glibc < MIN_GLIBC:
+            return None, "linuxTooOld"
+        return (LINUX_VULKAN, None) if host.vulkan else (None, "noVulkanLinux")
+    return None, "unsupported"
+
+
+# ---------------------------------------------------------------------------
+# What is installed, and which program runs
+# ---------------------------------------------------------------------------
+
+
+def _home() -> Path | None:
+    # Windows has no HOME in a normal session.
+    home = os.environ.get("HOME") or os.environ.get("USERPROFILE")
+    return Path(home) if home else None
+
+
+def install_root() -> Path:
+    return (_home() or Path.home()) / ".chaosengine" / "stable-diffusion.cpp"
+
+
+def program_name() -> str:
+    return "sd-cli.exe" if os.name == "nt" else "sd-cli"
+
+
+def read_record() -> dict[str, Any] | None:
+    """What the app installed: ``folder``, ``build``, ``release`` and ``kind``; None when nothing usable is recorded."""
+    if _home() is None:
+        return None
+    try:
+        record = json.loads((install_root() / "install.json").read_text(encoding="utf-8"))
+        folder = record["folder"]
+        usable = Path(folder).name == folder and (install_root() / folder / program_name()).is_file()
+        return record if usable and isinstance(record["build"], int) else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def write_record(folder: Path, kind: str) -> None:
+    path = install_root() / "install.json"
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps({"folder": folder.name, "build": BUILD, "release": RELEASE, "kind": kind}, indent=2),
+                    encoding="utf-8")
+    temp.replace(path)
+
+
+def own_build() -> Path | None:
+    """The program the build scripts put into ``~/.chaosengine/bin``."""
+    home = _home()
+    for name in ("sd.exe", "sd") if home else ():
+        path = home / ".chaosengine" / "bin" / name
+        if path.exists():
+            return path
+    return None
+
+
+def own_build_outdated(own: Path) -> int | None:
+    """The own build's number when it is older than a model in the catalogue needs, else None."""
+    from backend_service.sdcpp_image_runtime import _MIN_SD_BUILDS, sd_build_number  # noqa: PLC0415
+
+    number = sd_build_number(own)
+    return number if number is not None and number < max(_MIN_SD_BUILDS.values(), default=0) else None
+
+
+def resolve() -> tuple[str, Path] | None:
+    """``(source, program)`` for the ``sd`` every picture, clip and upscale runs on, or None.
+
+    1. ``bundled``: ``CHAOSENGINE_SDCPP_BIN``, set by a person or by the desktop shell for a copy inside the app.
+    2. ``own``: a person's own build, which may be faster here (CUDA on Linux), unless it is too old for a model in
+       the catalogue and the installed one is newer.
+    3. ``installed``: the build the app installed.
+    """
+    own = own_build()
+    named = os.environ.get("CHAOSENGINE_SDCPP_BIN")
+    # Run from source, the desktop shell names the own build in the variable: that is still the own build.
+    if named and Path(named).exists() and not (own and os.path.samefile(named, own)):
+        return "bundled", Path(named)
+    record = read_record()
+    if own:
+        outdated = own_build_outdated(own) if record else None
+        if outdated is None or outdated >= record["build"]:
+            return "own", own
+    return ("installed", install_root() / record["folder"] / program_name()) if record else None
+
+
+def resolve_program() -> Path | None:
+    found = resolve()
+    return found[1] if found else None

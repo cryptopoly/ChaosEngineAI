@@ -67,6 +67,11 @@ Both builds compile in two header libraries that llama.cpp vendors; their MIT no
 - **Usage:** Cross-platform image and video generation lane (FLUX.1, Qwen-Image-2.1
   and the Wan GGUF rows). The MIT permission notice above applies to it, with the
   copyright holder named here.
+- **Downloaded on request:** the release bundles carry no `sd`. The Install button (Settings > Accelerators) downloads
+  upstream's own build of the pinned commit, release `master-1278-f5917dd`, checked against the SHA-256 digests in
+  `backend_service/sdcpp_release.py`, into `~/.chaosengine/stable-diffusion.cpp`, and keeps the licence texts that come
+  with it: ggml (MIT), libwebp and libwebm (BSD 3-Clause), BoringSSL (Mac, Windows) or OpenSSL (Linux) (Apache 2.0) and,
+  in the CUDA build, NVIDIA CUTLASS (BSD 3-Clause).
 - **Pinned commit:** `f5917dd` (build 1278), `SDCPP_REF` in `scripts/build-sdcpp.sh`. The upscale script in
   `backend_service/sdcpp_upscale_runtime.py` is adapted from its `dgl-templates/kandinsky_imagesr/upscale.dgl` (MIT).
 
@@ -80,7 +85,9 @@ redistributable if shipped with the application, the EULA is kept with them and 
 its own. The build can fetch them from NVIDIA's portable redistributable archives (sha256 checked against NVIDIA's
 redistrib JSON). The build copies the EULA text from the toolkit beside `sd.exe` as `NVIDIA-CUDA-EULA.txt`, and
 `stage-runtime.mjs` stages it into the runtime's `licenses/` folder with the DLLs (a staged DLL without it is a
-manifest warning). Release CI does not build `sd`, so the CI bundles carry none.
+manifest warning). Release CI does not build `sd`, so the CI bundles carry none. On Windows with a supported NVIDIA card
+the Install button downloads the same three CUDA 12 libraries from the stable-diffusion.cpp release
+(`cudart-sd-bin-win-cu12-x64.zip`), straight from its authors to the user's computer.
 
 #### MiniMax H3 weights (user-downloaded, never bundled)
 

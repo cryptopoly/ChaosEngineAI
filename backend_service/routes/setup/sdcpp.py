@@ -1,0 +1,307 @@
+"""stable-diffusion.cpp: install, cancel and remove the published build (D0297).
+
+A thread downloads the pinned archives for this computer (``sdcpp_release``: a file of the wrong size or SHA-256 is
+not kept), unpacks them beside the build in use, starts the program and asks it for a graphics card, and only then
+records the new folder in ``install.json``. Until that write the previous install stays the one that runs, so a
+failed or cancelled install changes nothing. A cancelled download carries on where it stopped the next time.
+"""
+
+from __future__ import annotations
+
+import errno
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter, HTTPException
+
+from backend_service import sdcpp_release as release
+from backend_service.routes.setup.tensorfold_native import InstallError, safe_extract, sha256_file
+from backend_service.video_upscale.quality_addon import InstallCancelled, download_file
+
+router = APIRouter()
+
+# The archives stay on the disk until they are unpacked, and unpack to about twice their size.
+_DISK_FACTOR = 3
+# A first start can be slow: a virus scanner reads the files, a Mac compiles its shaders.
+_START_TIMEOUT_S = 180
+_DLL_NOT_FOUND = 0xC0000135  # Windows' exit code for a program whose libraries are missing
+_NO_VISUAL_CPP = "Windows lacks the Microsoft Visual C++ runtime this program needs."
+
+
+class SdcppInstallError(InstallError):
+    """``code`` picks the screens' own words for it; the message is the English detail."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+@dataclass
+class _Job:
+    phase: str = "idle"  # idle | downloading | unpacking | checking | done | error | cancelled
+    bytes_done: int = 0
+    bytes_total: int = 0
+    error_code: str | None = None
+    error: str | None = None
+    started_at: float = 0.0
+    finished_at: float = 0.0
+    cancel: threading.Event = field(default_factory=threading.Event)
+
+    def running(self) -> bool:
+        return self.phase in ("downloading", "unpacking", "checking")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"phase": self.phase, "running": self.running(), "cancelling": self.running() and self.cancel.is_set(),
+                "bytesDone": self.bytes_done, "bytesTotal": self.bytes_total,
+                "errorCode": self.error_code, "error": self.error,
+                "startedAt": self.started_at, "finishedAt": self.finished_at}
+
+
+_JOB = _Job()
+_LOCK = threading.Lock()
+
+
+# ---------------------------------------------------------------------------
+# The steps
+# ---------------------------------------------------------------------------
+
+
+def _open(request: urllib.request.Request, timeout: float) -> Any:
+    from backend_service.helpers.hub_http import ssl_context  # noqa: PLC0415
+
+    return urllib.request.urlopen(request, timeout=timeout, context=ssl_context())  # noqa: S310 - the pinned address
+
+
+def _disk_error(root: Path, needed: int) -> SdcppInstallError:
+    return SdcppInstallError("disk", f"There is not enough free disk space: about {needed / 1e9:.1f} GB is needed in {root}.")
+
+
+def _fetch(build: release.Build, root: Path) -> list[Path]:
+    downloads = root / "downloads"
+    needed = build.download_bytes * _DISK_FACTOR
+    if shutil.disk_usage(root).free < needed:
+        raise _disk_error(root, needed)
+    files: list[Path] = []
+    before = 0
+    for archive in build.archives:
+        target = downloads / archive.name
+
+        def on_bytes(count: int, before: int = before) -> None:
+            _JOB.bytes_done = before + count
+
+        # One of two archives can be complete already, from an install cancelled during the other.
+        if not (target.is_file() and sha256_file(target) == archive.sha256):
+            try:
+                download_file(archive.url, target, archive.size, archive.sha256,
+                              opener=_open, on_bytes=on_bytes, cancel=_JOB.cancel)
+            except RuntimeError as exc:
+                cause = exc.__cause__
+                if isinstance(cause, OSError) and cause.errno == errno.ENOSPC:
+                    raise _disk_error(root, needed) from exc
+                # A cause is a connection that failed; without one the file came down and is not the pinned one.
+                raise SdcppInstallError("network" if cause else "checksum", str(exc)) from exc
+        before += archive.size
+        _JOB.bytes_done = before
+        files.append(target)
+    return files
+
+
+def _keep(name: str) -> bool:
+    """The program, its libraries and the licence texts; upstream's web server and its start scripts are not used."""
+    return name == release.program_name() or name.endswith((".dll", ".dylib", ".txt")) or ".so" in name
+
+
+def _unpack(archives: list[Path], folder: Path) -> None:
+    """Everything the program needs side by side in ``folder``, which is where it looks for its libraries."""
+    for archive in archives:
+        unpacked = folder / "unpacked"
+        safe_extract(archive, unpacked)
+        for path in list(unpacked.rglob("*")):
+            if path.is_file() and _keep(path.name):
+                path.replace(folder / path.name)
+        shutil.rmtree(unpacked, ignore_errors=True)
+    program = folder / release.program_name()
+    if not program.is_file():
+        raise SdcppInstallError("archive", f"The download holds no {release.program_name()}.")
+    program.chmod(program.stat().st_mode | 0o755)
+
+
+def _run(program: Path, flag: str) -> subprocess.CompletedProcess[str]:
+    try:
+        return subprocess.run([str(program), flag], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              timeout=_START_TIMEOUT_S, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise SdcppInstallError("start", f"The program did not start ({exc}).") from exc
+
+
+def check_program(folder: Path, build: release.Build) -> None:
+    """Start the program: it must be the pinned commit and find a graphics card, or the install is given up."""
+    program = folder / release.program_name()
+    for flag in ("--version", "--list-devices"):
+        result = _run(program, flag)
+        output = f"{result.stdout}\n{result.stderr}".strip()
+        if result.returncode != 0:
+            missing = re.search(r"error while loading shared libraries: ([^\s:]+)", output)
+            if result.returncode & 0xFFFFFFFF == _DLL_NOT_FOUND:
+                raise SdcppInstallError("visualCpp", _NO_VISUAL_CPP)
+            if missing:
+                raise SdcppInstallError("library", f"This system lacks {missing.group(1)}, which the program needs.")
+            raise SdcppInstallError("start", f"The program did not start (exit code {result.returncode}). {output[-400:]}")
+        if flag == "--version" and release.REF[:7] not in output:
+            raise SdcppInstallError("start", f"The program is not build {release.BUILD}: it says {output[:200]!r}.")
+    # One "name<TAB>description" line per device. The archives load the processor and graphics parts as separate
+    # libraries, and one that cannot be loaded is only missing from this list.
+    devices = [line for line in result.stdout.splitlines() if "\t" in line]
+    if not any(line.startswith("CPU") for line in devices):
+        if sys.platform == "win32":
+            raise SdcppInstallError("visualCpp", _NO_VISUAL_CPP)
+        raise SdcppInstallError("library", "A library its processor part needs is missing, most likely libgomp.so.1. " + output[-400:])
+    if not any(line.startswith(build.device) for line in devices):
+        raise SdcppInstallError("noGpu", "The program started but found no graphics card it can use. " + output[-400:])
+
+
+def _busy() -> bool:
+    """Whether a picture, clip or upscale is being made, which starts the program again for every picture."""
+    from backend_service.progress import IMAGE_PROGRESS, VIDEO_PROGRESS  # noqa: PLC0415
+
+    return bool(IMAGE_PROGRESS.snapshot()["active"] or VIDEO_PROGRESS.snapshot()["active"])
+
+
+def _tidy(root: Path, keep: Path) -> None:
+    """Remove the archives and every older build. Left for the next install while something is being made, or when
+    Windows holds a file."""
+    if _busy():
+        return
+    for path in root.iterdir():
+        if path.is_dir() and path != keep:
+            shutil.rmtree(path, ignore_errors=True)
+
+
+def _install() -> None:
+    build, reason = release.choose(release.read_host())
+    if build is None:
+        raise SdcppInstallError("unsupported", release.REASONS[reason or "unsupported"])
+    _JOB.bytes_total = build.download_bytes
+    root = release.install_root()
+    root.mkdir(parents=True, exist_ok=True)
+
+    def step(phase: str) -> None:
+        if _JOB.cancel.is_set():
+            raise InstallCancelled("Install cancelled.")
+        _JOB.phase = phase
+
+    archives = _fetch(build, root)
+    name = f"{release.RELEASE}-{build.kind}"
+    folder, number = root / name, 2
+    while folder.exists():  # a reinstall goes beside the one in use, which may be running
+        folder, number = root / f"{name}-{number}", number + 1
+    folder.mkdir()
+    try:
+        step("unpacking")
+        _unpack(archives, folder)
+        step("checking")
+        check_program(folder, build)
+        step("checking")  # a cancel during the check
+        release.write_record(folder, build.kind)
+    except BaseException:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise
+    _tidy(root, folder)
+
+
+def _worker() -> None:
+    try:
+        _install()
+        _JOB.phase = "done"
+    except InstallCancelled:
+        _JOB.phase = "cancelled"
+    except Exception as exc:  # noqa: BLE001 - shown on the screen
+        if isinstance(exc, OSError) and exc.errno == errno.ENOSPC:
+            exc = _disk_error(release.install_root(), _JOB.bytes_total * _DISK_FACTOR)
+        # ``safe_extract`` raises a plain InstallError for an archive it will not unpack.
+        code = getattr(exc, "code", None) or ("archive" if isinstance(exc, InstallError) else "other")
+        _JOB.error_code, _JOB.error = str(code), str(exc) or type(exc).__name__
+        _JOB.phase = "error"
+    finally:
+        _JOB.finished_at = time.time()
+
+
+# ---------------------------------------------------------------------------
+# Routes
+# ---------------------------------------------------------------------------
+
+
+def status() -> dict[str, Any]:
+    build, reason = release.choose(release.read_host())
+    record = release.read_record()
+    found = release.resolve()
+    own = release.own_build()
+    return {
+        # What runs now: "bundled", "own" (a person's own build), "installed" (by this button), or nothing.
+        "source": found[0] if found else None,
+        "path": str(found[1]) if found else None,
+        "installed": record is not None,
+        # Something of this installer is on the disk, if only a download that was cut short.
+        "removable": record is not None or any((release.install_root() / "downloads").glob("*")),
+        "installedBuild": record["build"] if record else None,
+        "pinnedBuild": release.BUILD,
+        "updateAvailable": bool(build and record and record["build"] < release.BUILD),
+        "ownBuildOutdated": release.own_build_outdated(own) if own else None,
+        "canInstall": build is not None,
+        "reasonCode": reason,
+        "reason": release.REASONS[reason] if reason else None,
+        "kind": build.kind if build else None,
+        "downloadBytes": build.download_bytes if build else None,
+        # The other way, for people who have the app's source.
+        "buildScript": "scripts\\build-sdcpp.ps1" if sys.platform == "win32" else "scripts/build-sdcpp.sh",
+        "job": _JOB.to_dict(),
+    }
+
+
+@router.get("/api/setup/sdcpp")
+def get_sdcpp_status() -> dict[str, Any]:
+    return status()
+
+
+@router.post("/api/setup/sdcpp/install")
+def install_sdcpp() -> dict[str, Any]:
+    """Start the install; while one runs, a second call changes nothing and answers with the running one."""
+    with _LOCK:
+        if not _JOB.running():
+            _JOB.__init__()  # type: ignore[misc]
+            _JOB.phase, _JOB.started_at = "downloading", time.time()
+            threading.Thread(target=_worker, name="sdcpp-install", daemon=True).start()
+    return status()
+
+
+@router.post("/api/setup/sdcpp/cancel")
+def cancel_sdcpp_install() -> dict[str, Any]:
+    _JOB.cancel.set()
+    return status()
+
+
+@router.delete("/api/setup/sdcpp")
+def remove_sdcpp() -> dict[str, Any]:
+    """Remove what this installer put on the disk; a person's own build is somewhere else and stays."""
+    with _LOCK:
+        if _JOB.running():
+            raise HTTPException(status_code=409, detail="stable-diffusion.cpp is being installed. Cancel that first.")
+        if _busy():
+            raise HTTPException(status_code=409, detail="A picture or clip is being made. Try again when it is done.")
+        root = release.install_root()
+        try:
+            (root / "install.json").unlink(missing_ok=True)
+            if root.is_dir():
+                shutil.rmtree(root)
+        except OSError as exc:
+            raise HTTPException(status_code=409, detail=f"Some files could not be removed: {exc}") from exc
+        _JOB.__init__()  # type: ignore[misc]
+    return status()

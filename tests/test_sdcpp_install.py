@@ -1,0 +1,458 @@
+"""stable-diffusion.cpp's Install button (D0297): the pin, each computer's build, the install and what can go wrong
+with it, and which program runs afterwards. Archives here are small made-up ones; nothing is downloaded."""
+
+from __future__ import annotations
+
+import errno
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+import threading
+import time
+import unittest
+import zipfile
+from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import mock
+from urllib.error import URLError
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from backend_service import sdcpp_image_runtime, sdcpp_release as release, sdcpp_upscale_runtime, sdcpp_video_runtime
+from backend_service.progress import IMAGE_PROGRESS
+from backend_service.routes.setup import sdcpp
+
+ROOT = Path(__file__).resolve().parent.parent
+MAC = release.Host("darwin", "arm64", macos=(26, 0))
+WINDOWS = release.Host("win32", "amd64", vulkan=True)
+LINUX = release.Host("linux", "x86_64", glibc=(2, 39), vulkan=True)
+
+
+def zipped(files: dict[str, bytes]) -> bytes:
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as bundle:
+        for name, content in files.items():
+            bundle.writestr(name, content)
+    return data.getvalue()
+
+
+class PinTests(unittest.TestCase):
+    def test_the_archives_are_those_of_the_commit_the_scripts_build(self) -> None:
+        spec = importlib.util.spec_from_file_location("check_upstreams", ROOT / "scripts" / "check-upstreams.py")
+        upstreams = importlib.util.module_from_spec(spec)
+        sys.modules["check_upstreams"] = upstreams
+        spec.loader.exec_module(upstreams)
+        self.assertEqual(release.REF, upstreams.read_pin("scripts/build-sdcpp.sh", upstreams.SDCPP_PIN_PATTERN))
+        # A new REF renames every archive, so its old digests would only fail on a user's computer: this line is
+        # changed together with them.
+        self.assertEqual(release.RELEASE, "master-1278-f5917dd", "copy names, sizes and digests from the new release")
+
+    def test_every_archive_has_a_digest_and_an_https_address(self) -> None:
+        archives = [archive for build in release.BUILDS for archive in build.archives]
+        self.assertEqual(len(archives), 5)
+        self.assertEqual(len({archive.sha256 for archive in archives}), 5)
+        for archive in archives:
+            self.assertRegex(archive.sha256, r"^[0-9a-f]{64}$")
+            self.assertTrue(archive.url.startswith("https://github.com/leejet/stable-diffusion.cpp/releases/download/"))
+            self.assertTrue(release.REF[:7] in archive.name or archive.name.startswith("cudart-"), archive.name)
+
+    def test_the_notices_name_the_same_build(self) -> None:
+        notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+        self.assertIn(f"`{release.REF[:7]}` (build {release.BUILD})", notices)
+
+
+class ChoiceTests(unittest.TestCase):
+    def test_each_computer(self) -> None:
+        rtx = ((8, 9), (610, 12))
+        cases = [
+            (MAC, release.MAC, None),
+            (replace(MAC, macos=(27, 4)), release.MAC, None),
+            (replace(MAC, macos=(15, 7, 2)), None, "macTooOld"),
+            (replace(MAC, machine="x86_64"), None, "macIntel"),
+            (replace(WINDOWS, nvidia=rtx), release.WINDOWS_CUDA, None),
+            (replace(WINDOWS, nvidia=((6, 1), (528, 33))), release.WINDOWS_CUDA, None),
+            (replace(WINDOWS, nvidia=((5, 2), (582, 0))), release.WINDOWS_VULKAN, None),  # a card before the GTX 10 series
+            (replace(WINDOWS, nvidia=((8, 6), (527, 41))), release.WINDOWS_VULKAN, None),  # an old driver
+            (WINDOWS, release.WINDOWS_VULKAN, None),
+            (replace(WINDOWS, vulkan=False), None, "noVulkanWindows"),
+            (replace(WINDOWS, machine="arm64"), None, "windowsArm"),
+            (LINUX, release.LINUX_VULKAN, None),
+            (replace(LINUX, glibc=(2, 38)), None, "linuxTooOld"),
+            (replace(LINUX, glibc=()), None, "linuxTooOld"),
+            (replace(LINUX, vulkan=False), None, "noVulkanLinux"),
+            (replace(LINUX, machine="aarch64"), None, "linuxArm"),
+            (release.Host("freebsd14", "amd64"), None, "unsupported"),
+        ]
+        for host, build, reason in cases:
+            with self.subTest(host=host):
+                self.assertEqual(release.choose(host), (build, reason))
+                if reason:
+                    self.assertTrue(release.REASONS[reason])
+
+    def test_this_computer_is_read(self) -> None:
+        host = release.read_host()
+        self.assertEqual(host.system, "linux" if sys.platform.startswith("linux") else sys.platform)
+        self.assertTrue(host.machine)
+        if sys.platform == "darwin":
+            self.assertGreaterEqual(host.macos, (11,))
+
+    def test_macos_26_under_its_other_name(self) -> None:
+        with mock.patch.object(release.sys, "platform", "darwin"), \
+             mock.patch.object(release.platform, "machine", return_value="arm64"):
+            for told, build in (("16.1", release.MAC), ("26.1", release.MAC), ("15.7.2", None)):
+                with mock.patch.object(release.platform, "mac_ver", return_value=(told, ("", "", ""), "arm64")):
+                    self.assertEqual(release.choose(release.read_host())[0], build, told)
+
+
+class Net:
+    """Stands in for GitHub: serves ``files`` by name, honours Range, and calls ``on_block`` before each block."""
+
+    def __init__(self, files: dict[str, bytes]) -> None:
+        self.files = files
+        self.asked: list[tuple[str, str | None]] = []
+        self.on_block = lambda: None
+        self.error: Exception | None = None
+
+    def __call__(self, request, timeout):  # noqa: ANN001 - the signature of sdcpp._open
+        name = request.full_url.rsplit("/", 1)[-1]
+        wanted = request.get_header("Range")
+        self.asked.append((name, wanted))
+        if self.error:
+            raise self.error
+        start = int(re.search(r"\d+", wanted).group()) if wanted else 0
+        body, net = io.BytesIO(self.files[name][start:]), self
+
+        class Response:
+            status = 206 if wanted else 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def read(self, _size: int) -> bytes:
+                net.on_block()
+                return body.read(64)
+
+        return Response()
+
+
+VERSION = f"stable-diffusion.cpp version unknown, commit {release.REF[:7]}"
+
+
+class InstallCase(unittest.TestCase):
+    """A throwaway home on a computer that gets ``release.MAC`` cut down to a made-up archive."""
+
+    host = MAC
+    device = "MTL0\tA graphics card"
+
+    def setUp(self) -> None:
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.home = Path(folder.name)
+        self.root = self.home / ".chaosengine" / "stable-diffusion.cpp"
+        environ = {k: v for k, v in os.environ.items() if k not in ("CHAOSENGINE_SDCPP_BIN", "USERPROFILE")}
+        self.patch(mock.patch.dict(os.environ, {**environ, "HOME": str(self.home)}, clear=True))
+        self.patch(mock.patch.object(release, "read_host", lambda: self.host))
+        self.net = Net({})
+        self.patch(mock.patch.object(sdcpp, "_open", self.net))
+        self.answers = {"--version": (0, VERSION), "--list-devices": (0, f"{self.device}\nCPU\tA processor\n")}
+        self.patch(mock.patch.object(sdcpp, "_run", self.run_program))
+        sdcpp._JOB.__init__()
+        self.addCleanup(sdcpp._JOB.__init__)
+        self.addCleanup(IMAGE_PROGRESS.finish)
+        self.program = release.program_name()
+        self.publish({self.program: b"new", "libstable-diffusion.dylib": b"lib", "sd-server": b"no", "start-server.sh": b"no",
+                      "ggml.txt": b"MIT", "stable-diffusion.cpp.txt": b"MIT"})
+        app = FastAPI()
+        app.include_router(sdcpp.router)
+        self.client = TestClient(app)
+
+    def patch(self, patcher) -> None:  # noqa: ANN001
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def run_program(self, program: Path, flag: str) -> subprocess.CompletedProcess[str]:
+        code, text = self.answers[flag]
+        return subprocess.CompletedProcess([str(program), flag], code, text if code == 0 else "", "" if code == 0 else text)
+
+    def publish(self, *archives: dict[str, bytes], digest: str | None = None) -> None:
+        """Make ``choose`` offer these archives on this computer."""
+        built = []
+        for index, files in enumerate(archives):
+            data = zipped(files)
+            self.net.files[f"part{index}.zip"] = data
+            built.append(release.Archive(f"part{index}.zip", len(data), digest or hashlib.sha256(data).hexdigest()))
+        build = release.Build("metal", "MTL", tuple(built))
+        self.patch(mock.patch.object(release, "choose", lambda _host: (build, None)))
+
+    def install(self) -> dict:
+        self.assertEqual(self.client.post("/api/setup/sdcpp/install").status_code, 200)
+        return self.wait()
+
+    def wait(self) -> dict:
+        deadline = time.time() + 20
+        while time.time() < deadline:
+            state = self.client.get("/api/setup/sdcpp").json()
+            if not state["job"]["running"]:
+                return state
+            time.sleep(0.01)
+        self.fail("the install did not end")
+
+    def older_install(self, build: int = 1200) -> Path:
+        """What an earlier version of the app installed."""
+        folder = self.root / f"master-{build}-0000000-metal"
+        folder.mkdir(parents=True)
+        (folder / self.program).write_bytes(b"old")
+        (self.root / "install.json").write_text(json.dumps(
+            {"folder": folder.name, "build": build, "release": folder.name[:-6], "kind": "metal"}), encoding="utf-8")
+        return folder / self.program
+
+    def assert_failed(self, state: dict, code: str) -> None:
+        self.assertEqual((state["job"]["phase"], state["job"]["errorCode"]), ("error", code), state["job"])
+        self.assertTrue(state["job"]["error"])
+
+
+class InstallTests(InstallCase):
+    def test_an_install_is_what_runs_afterwards(self) -> None:
+        before = self.client.get("/api/setup/sdcpp").json()
+        self.assertEqual((before["source"], before["installed"], before["canInstall"], before["removable"]), (None, False, True, False))
+        self.assertEqual(before["downloadBytes"], len(self.net.files["part0.zip"]))
+        state = self.install()
+        self.assertEqual(state["job"]["phase"], "done", state["job"])
+        self.assertEqual((state["source"], state["installedBuild"], state["updateAvailable"]), ("installed", release.BUILD, False))
+        program = self.root / f"{release.RELEASE}-metal" / self.program
+        self.assertEqual(sorted(p.name for p in program.parent.iterdir()),
+                         sorted([self.program, "libstable-diffusion.dylib", "ggml.txt", "stable-diffusion.cpp.txt"]))
+        if os.name != "nt":
+            self.assertTrue(program.stat().st_mode & stat.S_IXUSR)
+        self.assertEqual(sorted(p.name for p in self.root.iterdir()), sorted([program.parent.name, "install.json"]))
+        for runtime in (sdcpp_image_runtime, sdcpp_video_runtime, sdcpp_upscale_runtime):
+            self.assertEqual(runtime._resolve_sd_binary(), program)
+
+    def test_the_cuda_runtime_lands_beside_the_program_even_from_a_folder(self) -> None:
+        self.publish({self.program: b"new", "ggml-cuda.dll": b"1"}, {"cudart/cudart64_12.dll": b"2"})
+        self.assertEqual(self.install()["job"]["phase"], "done")
+        folder = release.resolve_program().parent
+        self.assertTrue((folder / "cudart64_12.dll").is_file() and (folder / "ggml-cuda.dll").is_file())
+
+    def test_a_wrong_digest_keeps_nothing(self) -> None:
+        old = self.older_install()
+        self.publish({self.program: b"tampered"}, digest="0" * 64)
+        state = self.install()
+        self.assert_failed(state, "checksum")
+        self.assertEqual(release.resolve_program(), old)
+        self.assertEqual(list((self.root / "downloads").iterdir()), [])
+
+    def test_a_path_that_leaves_the_folder_is_refused(self) -> None:
+        old = self.older_install()
+        for trick in ("../../evil.txt", "/evil.txt", "a/../../../evil.txt"):
+            with self.subTest(trick=trick):
+                self.publish({self.program: b"new", trick: b"evil"})
+                self.assert_failed(self.install(), "archive")
+                self.assertEqual(list(self.home.rglob("evil.txt")), [])
+                self.assertFalse(Path("/evil.txt").exists())
+                self.assertEqual(release.resolve_program(), old)
+
+    def test_an_archive_without_the_program(self) -> None:
+        self.publish({"readme.txt": b"hello"})
+        self.assert_failed(self.install(), "archive")
+        self.assertIsNone(release.resolve_program())
+
+    def test_a_full_disk_is_said_before_anything_is_downloaded(self) -> None:
+        with mock.patch.object(sdcpp.shutil, "disk_usage", return_value=mock.Mock(free=10)):
+            self.assert_failed(self.install(), "disk")
+        self.assertEqual(self.net.asked, [])
+
+    def test_a_disk_that_fills_up_on_the_way(self) -> None:
+        full = OSError(errno.ENOSPC, "No space left on device")
+        self.net.on_block = mock.Mock(side_effect=full)
+        self.assert_failed(self.install(), "disk")
+        self.net.on_block = lambda: None
+        with mock.patch.object(sdcpp, "safe_extract", side_effect=full):
+            self.assert_failed(self.install(), "disk")
+
+    def test_no_connection_and_try_again(self) -> None:
+        old = self.older_install()
+        self.net.error = URLError(OSError("nodename nor servname provided"))
+        self.assert_failed(self.install(), "network")
+        self.assertEqual(release.resolve_program(), old)
+        self.net.error = None
+        self.assertEqual(self.install()["job"]["phase"], "done")
+        self.assertFalse(old.exists())
+
+    def test_cancel_keeps_the_previous_one_and_the_next_install_carries_on(self) -> None:
+        old = self.older_install()
+        blocks = []
+
+        def third_block_cancels() -> None:
+            blocks.append(1)
+            if len(blocks) == 3:
+                self.assertTrue(self.client.post("/api/setup/sdcpp/cancel").json()["job"]["cancelling"])
+
+        self.net.on_block = third_block_cancels
+        state = self.install()
+        self.assertEqual((state["job"]["phase"], state["job"]["errorCode"], state["removable"]), ("cancelled", None, True))
+        self.assertEqual(release.resolve_program(), old)
+        self.net.on_block = lambda: None
+        self.assertEqual(self.install()["job"]["phase"], "done")
+        self.assertEqual([wanted for _name, wanted in self.net.asked], [None, "bytes=128-"])
+
+    def test_cancel_during_the_check_records_nothing(self) -> None:
+        old = self.older_install()
+
+        def cancel_then_answer(program: Path, flag: str):
+            self.client.post("/api/setup/sdcpp/cancel")
+            return self.run_program(program, flag)
+
+        with mock.patch.object(sdcpp, "_run", cancel_then_answer):
+            self.assertEqual(self.install()["job"]["phase"], "cancelled")
+        self.assertEqual(release.resolve_program(), old)
+        self.assertFalse((self.root / f"{release.RELEASE}-metal").exists())
+
+    def test_a_second_install_at_once_joins_the_first(self) -> None:
+        go = threading.Event()
+        self.net.on_block = lambda: go.wait(10)
+        first = self.client.post("/api/setup/sdcpp/install").json()
+        second = self.client.post("/api/setup/sdcpp/install").json()
+        self.assertTrue(first["job"]["running"] and second["job"]["running"])
+        self.assertEqual(first["job"]["startedAt"], second["job"]["startedAt"])
+        self.assertEqual(self.client.delete("/api/setup/sdcpp").status_code, 409)
+        go.set()
+        self.assertEqual(self.wait()["job"]["phase"], "done")
+        self.assertEqual(len(self.net.asked), 1)
+
+    def test_a_program_that_does_not_work_here_is_not_recorded(self) -> None:
+        old = self.older_install()
+        cases = [
+            ("start", "--version", (-9, "")),
+            ("start", "--version", (0, "stable-diffusion.cpp version unknown, commit 1234567")),
+            ("visualCpp", "--version", (0xC0000135, "")),
+            ("library", "--version", (127, "sd-cli: error while loading shared libraries: libfoo.so.1: cannot open")),
+            ("noGpu", "--list-devices", (0, "CPU\tA processor\n")),
+        ]
+        for code, flag, answer in cases:
+            with self.subTest(code=code, answer=answer):
+                kept = dict(self.answers)
+                self.answers[flag] = answer
+                self.assert_failed(self.install(), code)
+                self.answers = kept
+                self.assertEqual(release.resolve_program(), old)
+        self.answers["--list-devices"] = (0, f"{self.device}\n")  # its processor part could not be loaded
+        for platform, code in (("win32", "visualCpp"), ("linux", "library")):
+            with self.subTest(platform=platform), mock.patch.object(sdcpp.sys, "platform", platform):
+                self.assert_failed(self.install(), code)
+
+    @unittest.skipIf(os.name == "nt", "a shell script stands in for the program")
+    def test_the_unpacked_program_is_really_started(self) -> None:
+        script = f"#!/bin/sh\n[ \"$1\" = --version ] && echo 'commit {release.REF[:7]}' || printf 'MTL0\\tA card\\nCPU\\tA chip\\n'\n"
+        self.publish({"sd-cli": script.encode()})
+        with mock.patch.object(sdcpp, "_run", REAL_RUN):
+            self.assertEqual(self.install()["job"]["phase"], "done")
+
+    def test_a_computer_without_a_build_gets_the_reason_and_no_download(self) -> None:
+        with mock.patch.object(release, "choose", lambda _host: (None, "macTooOld")):
+            state = self.client.get("/api/setup/sdcpp").json()
+            self.assertEqual((state["canInstall"], state["reasonCode"], state["downloadBytes"]), (False, "macTooOld", None))
+            self.assertIn("macOS 26", state["reason"])
+            self.assert_failed(self.install(), "unsupported")
+        self.assertEqual(self.net.asked, [])
+
+    def test_an_older_install_runs_until_it_is_updated(self) -> None:
+        old = self.older_install()
+        state = self.client.get("/api/setup/sdcpp").json()
+        self.assertEqual((state["source"], state["installedBuild"], state["updateAvailable"]), ("installed", 1200, True))
+        self.assertEqual(release.resolve_program(), old)
+        self.assertFalse(self.install()["updateAvailable"])
+        self.assertFalse(old.exists())
+
+    def test_a_build_in_use_is_left_alone_until_the_next_install(self) -> None:
+        self.install()
+        first = release.resolve_program()
+        IMAGE_PROGRESS.begin(run_label="a batch", total_steps=4)
+        self.assertEqual(self.client.delete("/api/setup/sdcpp").status_code, 409)
+        self.install()
+        second = release.resolve_program()
+        self.assertNotEqual(first, second)
+        self.assertTrue(first.is_file())
+        IMAGE_PROGRESS.finish()
+        self.install()
+        self.assertFalse(first.exists() or second.exists())
+
+    def test_remove_takes_only_what_was_installed(self) -> None:
+        self.install()
+        own = self.home / ".chaosengine" / "bin" / "sd"
+        own.parent.mkdir()
+        own.write_bytes(b"mine")
+        with mock.patch.object(release, "own_build_outdated", return_value=None):
+            state = self.client.delete("/api/setup/sdcpp").json()
+        self.assertEqual((state["installed"], state["removable"], state["source"]), (False, False, "own"))
+        self.assertFalse(self.root.exists())
+        self.assertTrue(own.is_file())
+
+
+REAL_RUN = sdcpp._run
+
+
+class WhichProgramRunsTests(InstallCase):
+    def own(self) -> Path:
+        path = self.home / ".chaosengine" / "bin" / "sd"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"mine")
+        return path
+
+    def number(self, value: int | None):  # noqa: ANN202
+        return mock.patch.object(sdcpp_image_runtime, "sd_build_number", return_value=value)
+
+    def test_order(self) -> None:
+        self.assertIsNone(release.resolve())
+        installed = self.older_install(1250)
+        self.assertEqual(release.resolve(), ("installed", installed))
+        own = self.own()
+        with self.number(1243):
+            self.assertEqual(release.resolve(), ("own", own))
+        with self.number(None):  # it does not say: it is let through, as before
+            self.assertEqual(release.resolve(), ("own", own))
+        named = self.home / "sd-elsewhere"
+        named.write_bytes(b"x")
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_SDCPP_BIN": str(named)}):
+            self.assertEqual(release.resolve(), ("bundled", named))
+
+    def test_an_outdated_own_build_gives_way_to_a_newer_install_only(self) -> None:
+        oldest_needed = max(sdcpp_image_runtime._MIN_SD_BUILDS.values())
+        own = self.own()
+        with self.number(oldest_needed - 14):
+            self.assertEqual(release.resolve(), ("own", own))  # nothing else is there
+            self.assertEqual(self.client.get("/api/setup/sdcpp").json()["ownBuildOutdated"], oldest_needed - 14)
+            older = self.older_install(oldest_needed - 20)
+            self.assertEqual(release.resolve(), ("own", own))
+            self.install()
+            self.assertEqual(release.resolve()[0], "installed")
+            self.assertFalse(older.exists())
+            # Run from source, the desktop shell names the own build in the variable.
+            with mock.patch.dict(os.environ, {"CHAOSENGINE_SDCPP_BIN": str(own)}):
+                self.assertEqual(release.resolve()[0], "installed")
+
+    def test_a_record_that_points_elsewhere_or_at_nothing_counts_as_not_installed(self) -> None:
+        self.older_install()
+        record = self.root / "install.json"
+        data = json.loads(record.read_text())
+        (self.home / self.program).write_bytes(b"x")
+        for folder in ("../..", "gone", "", 7):
+            record.write_text(json.dumps({**data, "folder": folder}))
+            self.assertIsNone(release.resolve(), folder)
+        record.write_text("not json")
+        self.assertIsNone(release.resolve())
+
+
+if __name__ == "__main__":
+    unittest.main()

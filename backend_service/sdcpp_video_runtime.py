@@ -105,29 +105,10 @@ def _is_sdcpp_video_repo(repo: str | None) -> bool:
 
 
 def _resolve_sd_binary() -> Path | None:
-    """Resolve the staged ``sd`` binary path.
+    """The ``sd`` program to run (``sdcpp_release.resolve`` has the order), the same for pictures and clips."""
+    from backend_service.sdcpp_release import resolve_program
 
-    The Tauri shell sets ``CHAOSENGINE_SDCPP_BIN`` to the staged path
-    (extracted from the runtime archive on packaged builds, or resolved
-    via ``resolve_sd_cpp`` in dev). Falls back to ``~/.chaosengine/bin/sd``
-    so locally-built binaries work without env wiring.
-    """
-    env_path = os.environ.get("CHAOSENGINE_SDCPP_BIN")
-    if env_path:
-        candidate = Path(env_path)
-        if candidate.exists():
-            return candidate
-
-    # Windows has no HOME in a normal session and names the binary ``sd.exe`` (found on the RTX 4090, 2026-11-19:
-    # only CHAOSENGINE_SDCPP_BIN located a Windows build).
-    home = os.environ.get("HOME") or os.environ.get("USERPROFILE")
-    if home:
-        for name in ("sd.exe", "sd"):
-            managed = Path(home) / ".chaosengine" / "bin" / name
-            if managed.exists():
-                return managed
-
-    return None
+    return resolve_program()
 
 
 _SD_DEVICE_CACHE: dict[tuple[str, int, int], str] = {}

@@ -37,7 +37,7 @@ export function runningWorkLines(work: RunningWork): string[] {
 let asking = false;
 
 /**
- * Whether to go on with a restart of the backend (Server, and Settings > Diagnostics). Asks when a reply, a job, a
+ * Whether to go on with a restart of the backend (Server, and Settings > Storage and Diagnostics). Asks when a reply, a job, a
  * download or an install is running, with what would be lost, and when that cannot be read; otherwise answers yes at once.
  * A second press while it checks or asks answers no: the first one decides.
  */

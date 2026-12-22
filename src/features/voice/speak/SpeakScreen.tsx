@@ -69,6 +69,7 @@ export function SpeakScreen({
   const { t, i18n } = useTranslation("studio");
   const { settings, runtime } = useVoice();
   const textRef = useRef<HTMLTextAreaElement | null>(null);
+  const stripRef = useRef<HTMLDivElement | null>(null);
   const [designModelKey, setDesignModelKey] = useState("");
   const [language, setLanguage] = useState("");
   const [expression, setExpression] = useState<number | null>(null);
@@ -94,6 +95,22 @@ export function SpeakScreen({
   const sample = useVoiceSample(speed);
 
   useEffect(() => () => clipsRef.current.forEach((clip) => URL.revokeObjectURL(clip.url)), []);
+
+  // The strip with Generate covers the end of the page. The page keeps that much free below what has the focus, or Tab
+  // would stop on a control nobody can see (M10). Measured: an error or a longer language makes the strip taller.
+  useEffect(() => {
+    const strip = stripRef.current;
+    const page = strip?.closest<HTMLElement>(".workspace-content-frame");
+    if (!strip || !page) return;
+    const fit = () => page.style.setProperty("scroll-padding-bottom", `${strip.offsetHeight + 8}px`);
+    fit();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+    observer?.observe(strip);
+    return () => {
+      observer?.disconnect();
+      page.style.removeProperty("scroll-padding-bottom");
+    };
+  }, []);
 
   useEffect(() => {
     if (textRequest) setText(textRequest.text);
@@ -397,39 +414,39 @@ export function SpeakScreen({
                 onDownload={(key) => void catalog.download(key)}
                 onManage={onTabChange ? () => onTabChange("voice-models") : undefined}
               />
-
-              {shortSample && note.model ? (
-                <p className="voice-error" role="alert">
-                  {t("voice.speak.sampleTooShort", {
-                    defaultValue: "{name} needs a voice sample of at least {min} seconds; this one is {secs}. Pick another cloning model.",
-                    name: note.model.name,
-                    min: note.model.minReferenceS ?? 0,
-                    secs: (voice?.durationS ?? 0).toFixed(1),
-                  })}
-                </p>
-              ) : null}
-              {tooLong ? (
-                <p className="voice-error" role="alert">
-                  {t("voice.speak.cloneTooLong", {
-                    defaultValue: "This is too long for one cloned-voice clip. Shorten it to {max} characters.",
-                    max: MAX_REQUEST_CHARS.toLocaleString(),
-                  })}
-                </p>
-              ) : null}
-              {designing && !style.trim() ? (
-                <p className="muted-text voice-speak__hint">
-                  {t("voice.speak.describeFirst", { defaultValue: "Describe the voice you want before generating." })}
-                </p>
-              ) : null}
-              {error ? <SpeakError error={error} onAction={errorHandler(error)} /> : null}
-              {notes.map((line) => (
-                <p key={line} className="muted-text voice-speak__hint">
-                  {line}
-                </p>
-              ))}
             </div>
           </div>
-          <div className="studio-shell__estimate voice-speak__generate">
+          <div ref={stripRef} className="studio-shell__estimate voice-speak__generate">
+            {/* What stops a run, and what the last one said, stay beside the button that is always in view (M10). */}
+            {shortSample && note.model ? (
+              <p className="voice-error" role="alert">
+                {t("voice.speak.sampleTooShort", {
+                  defaultValue: "{name} needs a voice sample of at least {min} seconds; this one is {secs}. Pick another cloning model.",
+                  name: note.model.name,
+                  min: note.model.minReferenceS ?? 0,
+                  secs: (voice?.durationS ?? 0).toFixed(1),
+                })}
+              </p>
+            ) : null}
+            {tooLong ? (
+              <p className="voice-error" role="alert">
+                {t("voice.speak.cloneTooLong", {
+                  defaultValue: "This is too long for one cloned-voice clip. Shorten it to {max} characters.",
+                  max: MAX_REQUEST_CHARS.toLocaleString(),
+                })}
+              </p>
+            ) : null}
+            {designing && !style.trim() ? (
+              <p className="muted-text voice-speak__hint">
+                {t("voice.speak.describeFirst", { defaultValue: "Describe the voice you want before generating." })}
+              </p>
+            ) : null}
+            {error ? <SpeakError error={error} onAction={errorHandler(error)} /> : null}
+            {notes.map((line) => (
+              <p key={line} className="muted-text voice-speak__hint">
+                {line}
+              </p>
+            ))}
             <div className="button-row">
               {progress ? (
                 <>

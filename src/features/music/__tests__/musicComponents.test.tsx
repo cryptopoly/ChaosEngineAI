@@ -8,6 +8,7 @@ import { buildMusicEntries, measuredSpeed, musicEntryMatchesQuery } from "../../
 import type { UseMusicState } from "../../../hooks/useMusicState";
 import { INITIAL_GENERATION, classifyMusicError, defaultForm, generationReducer } from "../musicLogic";
 import { LibraryPlayer, MusicLibraryTab } from "../MusicLibraryTab";
+import { MusicListsFailed } from "../musicLists";
 import { MusicModelsPage, platformsForHost } from "../MusicModelsPage";
 import { setFilmReturn } from "../../storyboard/filmReturn";
 import { MusicPackBanner } from "../MusicPackBanner";
@@ -260,11 +261,36 @@ describe("MusicModelsPage", () => {
     // Opened from anywhere else, the page's own pick.
     expect(render(music)).toContain("Download ACE-Step 1.5 turbo");
   });
+
+  it("says it is loading before the catalog has answered, and that there are none only after", () => {
+    const loading = render(fakeMusic({ families: [], catalogLoaded: false }));
+    expect(loading).toContain("Loading the music models…");
+    expect(loading).not.toContain("No music models in the catalog yet.");
+    const none = render(fakeMusic({ families: [] }));
+    expect(none).toContain("No music models in the catalog yet.");
+    expect(none).not.toContain("Loading the music models…");
+  });
+
+  it("says when the lists could not be read, with Try again", () => {
+    const html = renderToStaticMarkup(<p><MusicListsFailed retrying={false} onRetry={noop} /></p>);
+    expect(html).toMatch(/role="alert">The music models could not be loaded\.<.*<button[^>]*>Try again</);
+    const again = renderToStaticMarkup(<p><MusicListsFailed retrying onRetry={noop} /></p>);
+    expect(again).toMatch(/role="status">Loading the music models…<.*<button[^>]*aria-disabled="true"[^>]*>Try again</);
+    expect(again).not.toContain("could not be loaded");
+  });
 });
 
 describe("MusicStudioTab", () => {
   const render = (music: UseMusicState, backendOnline = true) =>
     renderToStaticMarkup(<MusicStudioTab music={music} backendOnline={backendOnline} onTabChange={noop} />);
+
+  it("says it is loading until the catalog and the runtime have both answered", () => {
+    for (const missing of [{ families: [], variants: [], selectedVariant: null, catalogLoaded: false, hasInstalledModel: false }, { runtime: null }]) {
+      const html = render(fakeMusic(missing));
+      expect(html).toContain("Loading the music models…");
+      expect(html).not.toContain("Describe the music");
+    }
+  });
 
   it("says it is waiting when the backend is offline, with no form", () => {
     const html = render(fakeMusic(), false);

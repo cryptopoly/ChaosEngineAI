@@ -17,6 +17,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
+_ENDED = ("idle", "done", "error", "cancelled")
+
 
 @dataclass
 class PackInstallJob:
@@ -36,14 +38,14 @@ class PackInstallJob:
 
     @property
     def running(self) -> bool:
-        return self.phase not in ("idle", "done", "error", "cancelled")
+        return self.phase not in _ENDED
 
     def to_dict(self) -> dict[str, Any]:
-        phases = list(self.PHASES)
+        phase, phases = self.phase, list(self.PHASES)  # read first: the end is set last, when all the rest is there
         return {
-            "phase": self.phase,
-            "phaseLabel": self.PHASES.get(self.phase, self.phase),
-            "phaseIndex": phases.index(self.phase) + 1 if self.phase in phases else 0,
+            "phase": phase,
+            "phaseLabel": self.PHASES.get(phase, phase),
+            "phaseIndex": phases.index(phase) + 1 if phase in phases else 0,
             "phaseTotal": len(phases),
             "percent": round(self.percent, 1),
             "message": self.message,
@@ -51,7 +53,7 @@ class PackInstallJob:
             "log": self.log[-40:],
             "startedAt": self.started_at,
             "finishedAt": self.finished_at,
-            "running": self.running,
+            "running": phase not in _ENDED,
         }
 
     def start(self, install: Callable[..., None], *args: Any, **fields: Any) -> None:
@@ -80,7 +82,7 @@ class PackInstallJob:
         self.message = self.PHASES[phase]
 
     def finish(self, message: str) -> None:
-        self.phase, self.percent, self.message = "done", 100.0, message
+        self.percent, self.message = 100.0, message
 
     def run(self, command: list[str], env: dict[str, str], name: str | None = None, **options: Any) -> str:
         """Run one command, its output streamed into the log; returns the output. ``name`` is what an error calls it."""
@@ -109,16 +111,16 @@ class PackInstallJob:
 
     @contextmanager
     def steps(self) -> Iterator[None]:
-        """Around the steps of an install: what stops them becomes the end of the job, with its reason."""
+        """Around the steps of an install: how they end becomes the end of the job, with its reason."""
         try:
             yield
+            outcome = "done"
         except InterruptedError as exc:
-            self.phase, self.error = "cancelled", str(exc)
+            outcome, self.error = "cancelled", str(exc)
         except Exception as exc:  # noqa: BLE001 - shown to the user with the log
-            self.phase, self.error = "error", str(exc)
-        finally:
-            self.finished_at = time.time()
-            self.process = None
+            outcome, self.error = "error", str(exc)
+        self.process, self.finished_at = None, time.time()
+        self.phase = outcome  # last: from here on the next install may have the record
 
 
 def reported_versions(output: str, pack: str) -> dict[str, Any]:

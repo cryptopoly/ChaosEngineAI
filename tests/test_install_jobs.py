@@ -68,6 +68,27 @@ class SharedJobTests(unittest.TestCase):
         self.assertGreaterEqual(len(built), 8)
         self.assertEqual(built - listed, set())
 
+    def test_a_pack_reads_as_ended_only_when_all_of_the_end_is_there(self) -> None:
+        """The page stops asking at the first "not running", and the next install may then have the record."""
+        seen: list[dict[str, Any]] = []
+
+        class Watched(type(music_env._JOB)):
+            def __setattr__(self, name: str, value: Any) -> None:
+                super().__setattr__(name, value)
+                if name != "process" and "process" in self.__dict__:
+                    seen.append(self.to_dict())
+
+        for stop, end in ((None, "done"), (InterruptedError("stopped"), "cancelled"), (RuntimeError("broken"), "error")):
+            with self.subTest(end):
+                seen.clear()
+                job = Watched(phase="verifying", percent=80.0)
+                with job.steps():
+                    if stop:
+                        raise stop
+                    job.finish("Ready.")
+                self.assertEqual([status for status in seen if not status["running"]], [job.to_dict()])
+                self.assertEqual((job.phase, job.error, job.message), (end, str(stop) if stop else None, "" if stop else "Ready."))
+
 
 # ---------------------------------------------------------------------------
 # Script installers

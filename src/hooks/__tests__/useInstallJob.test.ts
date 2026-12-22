@@ -524,6 +524,20 @@ describe.each(CASES)("the $name install", ({ start, status, use, readsByItself, 
     await page.close();
   });
 
+  it("a late answer about what is installed, asked before the end, does not offer the install again", async () => {
+    backend.job = RUNNING;
+    backend.statusMs = 4000;
+    const page = await openPage();
+    backend.statusMs = 0;
+    backend.finish();
+    await pass(POLL_MS + 20);
+    expect(page.now.status?.installed).toBe(true);
+    await pass(4000);
+    expect(page.now.status?.installed).toBe(true);
+    expect(page.renders.filter(offers)).toEqual([]);
+    await page.close();
+  });
+
   it("forgets why an install could not start when the page asks again and the backend answers", async () => {
     if (readsByItself) return; // covered below, with the app's word that the backend is back
     const page = await openPage();

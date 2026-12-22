@@ -81,6 +81,8 @@ export function useInstallJob<Job extends InstallJob, Status, Args extends unkno
   /** The install the page gave up on, as it was seen last. */
   const lost = useRef<Job | null>(null);
   const stopAsking = useRef<() => void>(() => undefined);
+  /** Installs that ended here: an answer about what is installed from before an end is out of date. */
+  const ends = useRef(0);
 
   useEffect(() => {
     open.current = true;
@@ -114,9 +116,11 @@ export function useInstallJob<Job extends InstallJob, Status, Args extends unkno
   }), []);
 
   const readStatus = useCallback(async (jobKnown?: Promise<boolean>) => {
+    const before = ends.current;
     try {
       const next = await source.readStatus();
       if (jobKnown && !(await jobKnown)) return;
+      if (ends.current !== before) return;
       setStatus(next);
     } catch {
       // best-effort: the page keeps what it knew
@@ -134,6 +138,7 @@ export function useInstallJob<Job extends InstallJob, Status, Args extends unkno
       fail(notAnsweringText());
     };
     const finish = async () => {
+      ends.current += 1;
       const installed = await ask(source.readStatus);
       if (installed) setStatus(installed);
       try {

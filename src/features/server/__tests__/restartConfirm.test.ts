@@ -5,13 +5,14 @@ import { confirmRestart, runningWorkLines } from "../restartConfirm";
 
 vi.mock("../../../api/models", () => ({ getRunningWork: vi.fn() }));
 
-const idle: RunningWork = { replies: 0, jobs: [], waiting: 0, downloads: [], installs: [] };
+const idle: RunningWork = { replies: 0, jobs: [], waiting: 0, downloads: [], installs: [], unchecked: [] };
 const busy: RunningWork = {
   replies: 2,
   jobs: [{ kind: "image", label: "Qwen-Image 2.1", step: 4, totalSteps: 40 }, { kind: "voice", label: "speech", step: 0, totalSteps: 0 }],
   waiting: 1,
   downloads: ["Qwen/Qwen3-8B-GGUF"],
   installs: ["gpuRuntime", "vLLM (WSL)"],
+  unchecked: [],
 };
 
 describe("the question before a restart (SC-11)", () => {
@@ -39,6 +40,26 @@ describe("the question before a restart (SC-11)", () => {
       "Install: GPU runtime",
       "Install: vLLM (WSL)",
     ]);
+  });
+
+  it("names a film export, a project's run, a model load and Keep going, with or without a detail", () => {
+    const job = (kind: string, label = "", step = 0, totalSteps = 0) => ({ kind, label, step, totalSteps });
+    expect(runningWorkLines({ ...idle, jobs: [job("filmExport", "harbour.mp4, 42%"), job("shots", "", 2, 8), job("load"), job("load", "Qwen3-8B"), job("keepGoing")], installs: ["musicCopy"] })).toEqual([
+      "Film export: harbour.mp4, 42%",
+      "Studio Projects, shots: step 2 of 8",
+      "Loading model",
+      "Loading model: Qwen3-8B",
+      "Keep going",
+      "Install: copy of the music weights",
+    ]);
+  });
+
+  it("asks when one record could not be read, also with nothing else running", async () => {
+    vi.mocked(getRunningWork).mockResolvedValue({ ...idle, unchecked: ["modelMove"] });
+    const result = confirmRestart();
+    await vi.waitFor(() => expect(asked?.message).toContain("• More may be running: the app could not check everything"));
+    answerConfirm(asked!.id, false);
+    await expect(result).resolves.toBe(false);
   });
 
   it.each([[true], [false]])("asks while work is running, and the answer decides (%s)", async (answer) => {

@@ -9,10 +9,10 @@ export function runningWorkLines(work: RunningWork): string[] {
       ? i18next.t("common:serverTab.engineBusy.step", { defaultValue: "step {step} of {total}", step: Math.min(job.step, job.totalSteps), total: job.totalSteps })
       : "";
     return i18next.t("common:serverTab.restartConfirm.job", {
-      defaultValue: "{kind, select, image {Image} video {Video} music {Music or sound} voice {Voice} upscale {Upscale} benchmark {Benchmark} conversion {Conversion} other {Job}}: {detail}",
+      defaultValue: "{kind, select, image {Image} video {Video} music {Music or sound} voice {Voice} upscale {Upscale} benchmark {Benchmark} conversion {Conversion} filmExport {Film export} shots {Studio Projects, shots} castPictures {Studio Projects, cast pictures} spokenLines {Studio Projects, spoken lines} ambience {Studio Projects, ambience} load {Loading model} keepGoing {Keep going} other {Job}}: {detail}",
       kind: job.kind,
       detail: [job.label, step].filter(Boolean).join(", "),
-    });
+    }).replace(/\s*[:：]\s*$/, ""); // no label and no steps
   });
   if (work.waiting > 0) {
     lines.push(i18next.t("common:serverTab.restartConfirm.waiting", { defaultValue: "{count, plural, one {# job} other {# jobs}} waiting to start", count: work.waiting }));
@@ -26,10 +26,13 @@ export function runningWorkLines(work: RunningWork): string[] {
   for (const name of work.installs) {
     lines.push(i18next.t("common:serverTab.restartConfirm.install", {
       // A space opens each arm: "{{" would be read as a value to fill in.
-      defaultValue: "Install:{name, select, gpuRuntime { GPU runtime} embeddingModel { document search model} lipSyncScore { lip sync score} videoUpscale { video upscale} voice { voice} music { music} sounds { sounds} modelMove { model folder being moved} pythonPackage { Python package} other { {other}}}",
+      defaultValue: "Install:{name, select, gpuRuntime { GPU runtime} embeddingModel { document search model} lipSyncScore { lip sync score} videoUpscale { video upscale} voice { voice} music { music} musicCopy { copy of the music weights} sounds { sounds} modelMove { model folder being moved} pythonPackage { Python package} other { {other}}}",
       name,
       other: name,
     }));
+  }
+  if (work.unchecked.length > 0) {
+    lines.push(i18next.t("common:serverTab.restartConfirm.unchecked", { defaultValue: "More may be running: the app could not check everything" }));
   }
   return lines;
 }
@@ -37,7 +40,7 @@ export function runningWorkLines(work: RunningWork): string[] {
 let asking = false;
 
 /**
- * Whether to go on with a restart of the backend (Server, and Settings > Diagnostics). Asks when a reply, a render, a
+ * Whether to go on with a restart of the backend (Server, and Settings > Diagnostics). Asks when a reply, a job, a
  * download or an install is running, with what would be lost, and when that cannot be read; otherwise answers yes at once.
  * A second press while it checks or asks answers no: the first one decides.
  */
@@ -71,7 +74,7 @@ async function askToRestart(): Promise<boolean> {
   if (lines.length === 0) return true;
   return appConfirmAction(
     i18next.t("common:serverTab.restartConfirm.body", {
-      defaultValue: "A restart ends this work:\n{list}\n\nWhat a reply or a job has made so far is lost. Downloads and installs have to be started again.",
+      defaultValue: "A restart ends this work:\n{list}\n\nWhat is not finished is lost or has to be started again. Finished pictures, clips and files stay.",
       list: lines.map((line) => `• ${line}`).join("\n"),
     }),
     "stop",

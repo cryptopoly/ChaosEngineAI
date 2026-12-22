@@ -324,13 +324,14 @@
     },
     "restartConfirm": {
       "title": "Redémarrer le serveur ?",
-      "body": "Un redémarrage met fin à ce travail :\n{list}\n\nCe qu'une réponse ou une tâche a déjà produit est perdu. Les téléchargements et les installations sont à relancer.",
+      "body": "Un redémarrage met fin à ce travail :\n{list}\n\nCe qui n'est pas terminé est perdu ou à relancer. Les images, clips et fichiers terminés sont conservés.",
       "unknown": "L'application n'a pas pu vérifier ce qui est en cours. Un redémarrage met fin à toute réponse, tout rendu, tout téléchargement ou toute installation non terminés.",
-      "job": "{kind, select, image {Image} video {Vidéo} music {Musique ou son} voice {Voix} upscale {Agrandissement} benchmark {Benchmark} conversion {Conversion} other {Tâche}} : {detail}",
+      "job": "{kind, select, image {Image} video {Vidéo} music {Musique ou son} voice {Voix} upscale {Agrandissement} benchmark {Benchmark} conversion {Conversion} filmExport {Export du film} shots {Projets du Studio, plans} castPictures {Projets du Studio, images de la distribution} spokenLines {Projets du Studio, répliques parlées} ambience {Projets du Studio, ambiance} load {Chargement du modèle} keepGoing {Continuer} other {Tâche}} : {detail}",
       "waiting": "{count, plural, one {# tâche} other {# tâches}} en attente",
       "replies": "{count, plural, one {# réponse de chat ou d'API} other {# réponses de chat ou d'API}}",
       "download": "Téléchargement : {name}",
-      "install": "Installation :{name, select, gpuRuntime { environnement GPU} embeddingModel { modèle de recherche dans les documents} lipSyncScore { score de synchronisation labiale} videoUpscale { agrandissement vidéo} voice { voix} music { musique} sounds { sons} modelMove { déplacement du dossier des modèles} pythonPackage { paquet Python} other { {other}}}"
+      "install": "Installation :{name, select, gpuRuntime { environnement GPU} embeddingModel { modèle de recherche dans les documents} lipSyncScore { score de synchronisation labiale} videoUpscale { agrandissement vidéo} voice { voix} music { musique} musicCopy { copie des poids de musique} sounds { sons} modelMove { déplacement du dossier des modèles} pythonPackage { paquet Python} other { {other}}}",
+      "unchecked": "D'autres tâches sont peut-être en cours : l'application n'a pas pu tout vérifier"
     }
   },
   "serverActivity": {

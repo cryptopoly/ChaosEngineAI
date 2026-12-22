@@ -68,7 +68,7 @@ test.describe("Scan again on Chat > Models (SC-9)", () => {
 });
 
 test.describe("Restart asks first when work would be lost (SC-11)", () => {
-  const idle = { replies: 0, jobs: [], waiting: 0, downloads: [], installs: [] };
+  const idle = { replies: 0, jobs: [], waiting: 0, downloads: [], installs: [], unchecked: [] };
 
   /** Counts restarts without ending the test's own backend. */
   async function mockRestart(page: Page) {
@@ -88,13 +88,13 @@ test.describe("Restart asks first when work would be lost (SC-11)", () => {
   ]) {
     test(place.name, async ({ page }) => {
       const world = await mockRestart(page);
-      world.work = { ...idle, replies: 1, jobs: [{ kind: "image", label: "Qwen-Image 2.1", step: 4, totalSteps: 40 }], downloads: ["Qwen/Qwen3-8B-GGUF"], installs: ["gpuRuntime"] };
+      world.work = { ...idle, replies: 1, jobs: [{ kind: "image", label: "Qwen-Image 2.1", step: 4, totalSteps: 40 }, { kind: "filmExport", label: "harbour.mp4, 42%", step: 0, totalSteps: 0 }], downloads: ["Qwen/Qwen3-8B-GGUF"], installs: ["gpuRuntime"] };
       await place.open(page);
       const restart = page.getByRole("button", { name: place.button, exact: true });
       const dialog = page.getByRole("alertdialog");
       await restart.click();
       await expect(dialog).toContainText("Image: Qwen-Image 2.1, step 4 of 40");
-      for (const line of ["1 chat or API reply", "Download: Qwen/Qwen3-8B-GGUF", "Install: GPU runtime"]) await expect(dialog).toContainText(line);
+      for (const line of ["Film export: harbour.mp4, 42%", "1 chat or API reply", "Download: Qwen/Qwen3-8B-GGUF", "Install: GPU runtime"]) await expect(dialog).toContainText(line);
       await dialog.getByRole("button", { name: "Cancel" }).click();
       expect(world.restarts).toBe(0);
 

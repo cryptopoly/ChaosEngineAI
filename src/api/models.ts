@@ -113,6 +113,8 @@ export interface RunningWork {
   waiting: number;
   downloads: string[];
   installs: string[];
+  /** Records the backend could not read: work may be running there. */
+  unchecked: string[];
 }
 
 /** What a restart of the backend would end. */

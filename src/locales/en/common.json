@@ -324,13 +324,14 @@
     },
     "restartConfirm": {
       "title": "Restart the server?",
-      "body": "A restart ends this work:\n{list}\n\nWhat a reply or a job has made so far is lost. Downloads and installs have to be started again.",
+      "body": "A restart ends this work:\n{list}\n\nWhat is not finished is lost or has to be started again. Finished pictures, clips and files stay.",
       "unknown": "The app could not check what is running. A restart ends any reply, render, download or install that is not finished.",
-      "job": "{kind, select, image {Image} video {Video} music {Music or sound} voice {Voice} upscale {Upscale} benchmark {Benchmark} conversion {Conversion} other {Job}}: {detail}",
+      "job": "{kind, select, image {Image} video {Video} music {Music or sound} voice {Voice} upscale {Upscale} benchmark {Benchmark} conversion {Conversion} filmExport {Film export} shots {Studio Projects, shots} castPictures {Studio Projects, cast pictures} spokenLines {Studio Projects, spoken lines} ambience {Studio Projects, ambience} load {Loading model} keepGoing {Keep going} other {Job}}: {detail}",
       "waiting": "{count, plural, one {# job} other {# jobs}} waiting to start",
       "replies": "{count, plural, one {# chat or API reply} other {# chat or API replies}}",
       "download": "Download: {name}",
-      "install": "Install:{name, select, gpuRuntime { GPU runtime} embeddingModel { document search model} lipSyncScore { lip sync score} videoUpscale { video upscale} voice { voice} music { music} sounds { sounds} modelMove { model folder being moved} pythonPackage { Python package} other { {other}}}"
+      "install": "Install:{name, select, gpuRuntime { GPU runtime} embeddingModel { document search model} lipSyncScore { lip sync score} videoUpscale { video upscale} voice { voice} music { music} musicCopy { copy of the music weights} sounds { sounds} modelMove { model folder being moved} pythonPackage { Python package} other { {other}}}",
+      "unchecked": "More may be running: the app could not check everything"
     }
   },
   "serverActivity": {

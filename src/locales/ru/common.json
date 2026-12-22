@@ -324,13 +324,14 @@
     },
     "restartConfirm": {
       "title": "Перезапустить сервер?",
-      "body": "Перезапуск прервёт эту работу:\n{list}\n\nТо, что ответ или задание успели сделать, пропадёт. Загрузки и установки придётся запустить снова.",
+      "body": "Перезапуск прервёт эту работу:\n{list}\n\nНезавершённое пропадёт или его придётся запустить снова. Готовые изображения, клипы и файлы останутся.",
       "unknown": "Не удалось проверить, что сейчас выполняется. Перезапуск прервёт любой незавершённый ответ, рендер, загрузку или установку.",
-      "job": "{kind, select, image {Изображение} video {Видео} music {Музыка или звук} voice {Голос} upscale {Увеличение} benchmark {Тест скорости} conversion {Конвертация} other {Задание}}: {detail}",
+      "job": "{kind, select, image {Изображение} video {Видео} music {Музыка или звук} voice {Голос} upscale {Увеличение} benchmark {Тест скорости} conversion {Конвертация} filmExport {Экспорт фильма} shots {Проекты Studio, шоты} castPictures {Проекты Studio, изображения персонажей} spokenLines {Проекты Studio, реплики} ambience {Проекты Studio, фон} load {Загрузка модели} keepGoing {Продолжать} other {Задание}}: {detail}",
       "waiting": "Ожидают запуска: {count}",
       "replies": "Ответы в чате или API: {count}",
       "download": "Загрузка: {name}",
-      "install": "Установка:{name, select, gpuRuntime { среда GPU} embeddingModel { модель поиска по документам} lipSyncScore { оценка синхронности губ} videoUpscale { увеличение видео} voice { голос} music { музыка} sounds { звуки} modelMove { перенос папки моделей} pythonPackage { пакет Python} other { {other}}}"
+      "install": "Установка:{name, select, gpuRuntime { среда GPU} embeddingModel { модель поиска по документам} lipSyncScore { оценка синхронности губ} videoUpscale { увеличение видео} voice { голос} music { музыка} musicCopy { копия весов для музыки} sounds { звуки} modelMove { перенос папки моделей} pythonPackage { пакет Python} other { {other}}}",
+      "unchecked": "Возможно, выполняется что-то ещё: проверить удалось не всё"
     }
   },
   "serverActivity": {

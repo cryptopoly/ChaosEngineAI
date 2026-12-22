@@ -330,7 +330,8 @@
       "waiting": null,
       "replies": null,
       "download": null,
-      "install": null
+      "install": null,
+      "unchecked": null
     }
   },
   "serverActivity": {

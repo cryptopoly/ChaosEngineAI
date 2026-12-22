@@ -9,13 +9,14 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ShotCheckNote } from "../../../../api/storyboardChecks";
 import { reworkStoryboardShot, type StoryboardRework } from "../../../../api/storyboardPlan";
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, MinusIcon, PlusIcon } from "../../../../components/icons/ActionIcons";
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, MinusIcon, PlusIcon, UnlockIcon } from "../../../../components/icons/ActionIcons";
 import type { StoryboardProject, StoryboardShot } from "../../../../types";
 import { OffReason } from "../../OffReason";
 import { ProjectImage } from "../../ProjectMedia";
 import { activeTakeOf } from "../../storyboardLogic";
 import { failureOf } from "../../usePlan";
 import type { UseStoryboardResult } from "../../useStoryboard";
+import { makingSlots } from "../pictures/makingLogic";
 import { useTypedText, type TextOp } from "../useTypedText";
 import { ShotChecks } from "./ShotChecks";
 import { ExtendIcon, PenIcon, WarnIcon } from "./ShotsIcons";
@@ -97,6 +98,9 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
   const rewriteWhy = writing || locked ? null : hold !== null
     ? t("flow.shots.whyLead", { defaultValue: "The lead is at work" })
     : noWriter !== null ? t("flow.shots.whyWriter", { defaultValue: "Needs a chat model" }) : null;
+  const runs = [story.batch, ...(story.waitingRuns ?? [])];
+  const making = [...makingSlots(runs, shot, "still"), ...makingSlots(runs, shot, "clip")].some((slot) => slot.state !== "paused");
+  const heldBy = hold ?? (making ? t("flow.timeline.heldByBatch", { defaultValue: "Wait for the shots being made." }) : null);
   const setSeconds = (value: number) => void story.op("edit_shot", { shotId: shot.id, seconds: Math.round(value * 10) / 10 });
 
   return (
@@ -139,7 +143,18 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
               {t("flow.shots.clipMade", { defaultValue: "clip {n} s", n: madeSeconds })}
             </span>
           ) : null}
-          {locked ? <span className="badge muted">{t("flow.shots.locked", { defaultValue: "Locked" })}</span> : null}
+          {locked ? (
+            <>
+              <span className="badge muted">{t("flow.shots.locked", { defaultValue: "Locked" })}</span>
+              {/* The one place a shot is unlocked (FE-1): the other steps send people here. */}
+              <button type="button" className="secondary-button small-button" disabled={heldBy !== null} aria-describedby={heldBy ? `${whyId}-lock` : undefined}
+                onClick={() => void story.op("lock", { shotId: shot.id, locked: false })}>
+                <UnlockIcon width={14} height={14} />
+                {t("board.shot.unlock", { defaultValue: "Unlock this shot" })}
+              </button>
+              <OffReason id={`${whyId}-lock`} text={heldBy} />
+            </>
+          ) : null}
         </div>
         {title.notice}
         <ShotChecks story={story} project={project} notes={notes} onRewrite={(ask) => void rewrite(ask)}

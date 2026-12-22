@@ -443,6 +443,16 @@ test("takes: a shot's picture is in the film, its clip is missing; locking it le
   await expect(page.getByText("1 shot without a clip is locked.")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Make a clip for/ })).toHaveCount(0);
   await expect(page.locator("[data-shot-row]").first()).toContainText("Shot 1 is locked. Unlock it in Shots to make clips.");
+
+  // Shots unlocks it, by keyboard, while the shot's words stay closed (FE-1); Clips then offers its clip again.
+  await openProjectTab(page, "Shots");
+  await expect(page.getByLabel("What we see in shot 1")).toBeDisabled();
+  await page.getByRole("button", { name: "Unlock this shot" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("What we see in shot 1")).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Unlock this shot" })).toHaveCount(0);
+  await openProjectTab(page, "Clips");
+  await expect(page.getByRole("button", { name: "Make a clip for the 1 shot without one" })).toBeEnabled();
 });
 
 test("no video model installed: Make is held and says why (FU-474)", async ({ page, request }) => {

@@ -7,7 +7,11 @@ import {
 } from "../api";
 import { notStartedJob, useInstallJob } from "./useInstallJob";
 
-const LTX2 = { start: startLtx2Install, readJob: getLtx2InstallStatus, readStatus: getLtx2Status };
+const LTX2 = {
+  start: () => startLtx2Install(),
+  readJob: () => getLtx2InstallStatus(),
+  readStatus: () => getLtx2Status(),
+};
 
 export interface UseLtx2InstallReturn {
   ltx2Job: Ltx2JobState | null;

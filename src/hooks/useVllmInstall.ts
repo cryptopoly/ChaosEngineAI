@@ -4,9 +4,9 @@ import { getVllmInstallStatus, getVllmStatus, startVllmInstall, type VllmJobStat
 import { useInstallJob } from "./useInstallJob";
 
 const VLLM = {
-  start: startVllmInstall,
-  readJob: getVllmInstallStatus,
-  readStatus: getVllmStatus,
+  start: () => startVllmInstall(),
+  readJob: () => getVllmInstallStatus(),
+  readStatus: () => getVllmStatus(),
   showFinished: true,
 };
 

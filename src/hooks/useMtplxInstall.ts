@@ -7,7 +7,11 @@ import {
 } from "../api";
 import { notStartedJob, useInstallJob } from "./useInstallJob";
 
-const MTPLX = { start: startMtplxInstall, readJob: getMtplxInstallStatus, readStatus: getMtplxStatus };
+const MTPLX = {
+  start: () => startMtplxInstall(),
+  readJob: () => getMtplxInstallStatus(),
+  readStatus: () => getMtplxStatus(),
+};
 
 export interface UseMtplxInstallReturn {
   mtplxJob: MtplxJobState | null;

@@ -7,7 +7,11 @@ import {
 } from "../api";
 import { notStartedJob, useInstallJob } from "./useInstallJob";
 
-const MFLUX = { start: startMfluxInstall, readJob: getMfluxInstallStatus, readStatus: getMfluxStatus };
+const MFLUX = {
+  start: () => startMfluxInstall(),
+  readJob: () => getMfluxInstallStatus(),
+  readStatus: () => getMfluxStatus(),
+};
 
 export interface UseMfluxInstallReturn {
   mfluxJob: MfluxJobState | null;

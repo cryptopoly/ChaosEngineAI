@@ -10,9 +10,9 @@ import {
 import { useInstallJob } from "./useInstallJob";
 
 const LLAMA_CUDA = {
-  start: startLlamaCudaInstall,
-  readJob: getLlamaCudaInstallStatus,
-  readStatus: getLlamaCudaStatus,
+  start: () => startLlamaCudaInstall(),
+  readJob: () => getLlamaCudaInstallStatus(),
+  readStatus: () => getLlamaCudaStatus(),
 };
 
 export interface UseLlamaCudaInstallReturn {

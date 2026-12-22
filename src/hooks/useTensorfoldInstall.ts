@@ -9,9 +9,9 @@ import {
 import { notStartedJob, useInstallJob } from "./useInstallJob";
 
 const TENSORFOLD = {
-  start: startTensorfoldInstall,
-  readJob: getTensorfoldInstallStatus,
-  readStatus: getTensorfoldStatus,
+  start: (extras?: TensorfoldExtra[]) => startTensorfoldInstall(extras),
+  readJob: () => getTensorfoldInstallStatus(),
+  readStatus: () => getTensorfoldStatus(),
 };
 
 export interface UseTensorfoldInstallReturn {

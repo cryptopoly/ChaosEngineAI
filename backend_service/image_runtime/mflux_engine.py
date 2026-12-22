@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.addon_python import python_is_gone
 from backend_service.helpers.stop_on_cancel import stop_on_cancel
 from backend_service.image_runtime.placeholder_engine import _resolve_base_seed
 from backend_service.image_runtime.types import (
@@ -160,8 +161,10 @@ def _apple_silicon() -> bool:
 
 
 def is_installed() -> bool:
-    """Cheap check: the version file is written only after the install verified."""
-    return MFLUX_VERSION_FILE.exists() and (MFLUX_VENV_DIR / "bin" / "mflux-generate").exists()
+    """Cheap check: the version file is written only after the install verified, and the venv's Python is still there."""
+    return MFLUX_VERSION_FILE.exists() and all(
+        (MFLUX_VENV_DIR / "bin" / name).exists() for name in ("python", "mflux-generate")
+    )
 
 
 def read_version() -> str | None:
@@ -255,7 +258,10 @@ class MfluxImageEngine:
             return {
                 "available": False,
                 "reason": (
-                    "mflux is not installed. Install the MLX image engine from the "
+                    "mflux no longer works: the Python it was installed with is gone. "
+                    "Install it again from the Image Studio."
+                    if python_is_gone(MFLUX_VENV_DIR)
+                    else "mflux is not installed. Install the MLX image engine from the "
                     "Image Studio to run this model natively."
                 ),
             }

@@ -34,6 +34,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.addon_python import python_is_gone
 from backend_service.helpers.stop_on_cancel import stop_on_cancel
 from backend_service.video_runtime.types import (
     GeneratedVideo,
@@ -166,8 +167,10 @@ def _apple_silicon() -> bool:
 
 
 def is_installed() -> bool:
-    """Cheap check: the version file is written only after the install verified."""
-    return LTX2_VERSION_FILE.exists() and (LTX2_VENV_DIR / "bin" / "ltx-2-mlx").exists()
+    """Cheap check: the version file is written only after the install verified, and the venv's Python is still there."""
+    return LTX2_VERSION_FILE.exists() and all(
+        (LTX2_VENV_DIR / "bin" / name).exists() for name in ("python", "ltx-2-mlx")
+    )
 
 
 def read_version() -> str | None:
@@ -318,7 +321,12 @@ class Ltx2MlxVideoEngine:
             return VideoRuntimeStatus(
                 activeEngine="ltx2-mlx",
                 realGenerationAvailable=False,
-                message="The LTX-2.3 MLX engine is not installed. Install it from the Video Studio to run this model.",
+                message=(
+                    "The LTX-2.3 MLX engine no longer works: the Python it was installed with is gone. "
+                    "Install it again from the Video Studio."
+                    if python_is_gone(LTX2_VENV_DIR)
+                    else "The LTX-2.3 MLX engine is not installed. Install it from the Video Studio to run this model."
+                ),
             )
         return VideoRuntimeStatus(
             activeEngine="ltx2-mlx",

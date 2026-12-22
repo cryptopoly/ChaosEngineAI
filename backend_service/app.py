@@ -779,7 +779,10 @@ def _reconcile_storyboards() -> None:
 
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
+    from backend_service.helpers.addon_python import repair_addon_venvs
+
     threading.Thread(target=_reconcile_storyboards, name="storyboard-reconcile", daemon=True).start()
+    threading.Thread(target=repair_addon_venvs, name="addon-python-repair", daemon=True).start()
     yield
 
 

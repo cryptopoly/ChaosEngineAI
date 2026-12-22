@@ -270,15 +270,18 @@ class WorkerState:
 
 def _read_requests(requests: SimpleQueue[dict[str, Any] | Exception | None]) -> None:
     """Stdin, read all the time: a cancel must arrive while a request runs. ``None`` at the end of it."""
-    for raw_line in sys.stdin:
-        line = raw_line.strip()
-        if not line:
-            continue
+    for raw_line in sys.stdin.buffer:  # bytes: a line that is no text must not end the reading
         try:
+            line = raw_line.decode("utf-8").strip()
+            if not line:
+                continue
             request = json.loads(line)
             if request.get("op") == "cancel":
                 _cancel.ask(request["id"])
                 continue
+        except UnicodeDecodeError as exc:  # nothing the app wrote, so nobody waits for an answer
+            print(f"An input line was skipped: {exc}", file=sys.stderr, flush=True)
+            continue
         except Exception as exc:  # answered like a request that failed
             request = exc
         requests.put(request)

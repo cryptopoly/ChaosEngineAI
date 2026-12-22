@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import inspect
+import io
 import json
 import os
 import sys
@@ -13,6 +14,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from queue import Queue
 from types import SimpleNamespace
 from unittest import mock
 
@@ -142,9 +144,52 @@ class StoppedReplyTests(_WithWorker):
             next(self.stream("next", n=1))
         self.assertEqual(heard, [True, False])
 
+    def test_then_another_chats_reply_is_no_stopped_one(self) -> None:
+        """The stopped reply ends and a third request gets the next turn: "finishing the stopped reply" is over then."""
+        self.assertEqual(self.worker.request({"op": "generate", "name": "first"})["name"], "first")
+        worker, heard = self.worker._worker, []
+
+        def running(answers, left=None) -> None:
+            with worker._turn:
+                worker._answers, worker._left = answers, left
+                worker._heard, worker._patience = time.monotonic(), 60.0
+
+        def ask() -> None:
+            with stoppable(lambda: False, heard.append):
+                worker.ask({"op": "generate", "name": "next"}, first=60, after=60)
+
+        stopped = Queue()
+        running(stopped, left=stopped)
+        waits = threading.Thread(target=ask, daemon=True)
+        waits.start()
+        for answers, expected in ((None, [True]), (Queue(), [True, False])):
+            if answers is not None:
+                running(answers, left=stopped)
+            deadline = time.monotonic() + 5
+            while heard != expected and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertEqual(heard, expected)
+        self.assertTrue(waits.is_alive())
+        running(None)
+        waits.join(5)
+        self.assertEqual((waits.is_alive(), heard), (False, [True, False]))
+
+    def test_an_input_line_that_is_no_text_is_skipped_and_logged(self) -> None:
+        """It ended the thread that reads, so the worker answered nothing any more."""
+        answered: list = []
+        lines = b"\xff\xfe\x80 not text\n\n" + json.dumps({"op": "generate", "id": 1}).encode() + b"\n"
+        with mock.patch.object(sys, "stdin", io.TextIOWrapper(io.BytesIO(lines), encoding="utf-8")), \
+                mock.patch.object(sys, "stderr", io.StringIO()) as log, \
+                mock.patch.object(mlx_worker, "WorkerState", lambda: SimpleNamespace(handle=lambda request: request["id"])), \
+                mock.patch.object(mlx_worker, "_emit", answered.append), \
+                mock.patch.object(mlx_worker, "Thread", _RunNow):
+            mlx_worker.serve()
+        self.assertEqual([a.get("result") for a in answered], [1])
+        self.assertIn("skipped", log.getvalue())
+
     def test_a_cancel_ends_the_request_it_names_and_no_other(self) -> None:
         def lines(*requests):
-            return [json.dumps(r) + "\n" for r in requests]
+            return SimpleNamespace(buffer=[json.dumps(r).encode() + b"\n" for r in requests])
 
         self.addCleanup(cancel._asked.clear)
         stream = {"op": "stream_generate", "n": 3}

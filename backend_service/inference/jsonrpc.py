@@ -185,9 +185,9 @@ class _Worker:
             # may be ending this worker, which takes ``_turn``.
             if waited and stop_asked():
                 raise ReplyStopped("Stopped while waiting for the model to finish another reply.")
-            if waited and not behind and self._left is not None and self._left is self._answers:
-                behind = True
-                behind_stopped_reply(True)
+            if waited and behind != (self._left is not None and self._left is self._answers):
+                behind = not behind
+                behind_stopped_reply(behind)
             with self._turn:
                 if self.ended is not None:
                     raise RuntimeError(self.ended)

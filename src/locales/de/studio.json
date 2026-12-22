@@ -2458,7 +2458,13 @@
         "note": "Deine Worte bleiben im Feld und werden gespeichert. Der andere Text:",
         "use": "Diesen Text verwenden",
         "keepMine": "Meinen behalten"
-      }
+      },
+      "changed": "Der Text wurde geändert, seit du deinen geschrieben hast.",
+      "left": "Die Seite wurde geschlossen, bevor er gespeichert war.",
+      "tooLong": "Er ist zu lang: Höchstens {n, number} Zeichen passen.",
+      "tooMany": "Hier sind schon {n}, mehr geht nicht.",
+      "now": "Jetzt",
+      "yours": "Deiner, nicht gespeichert"
     },
     "chip": {
       "noCharacterTitle": "In diesem Shot ist keine Figur, daher wird sein Bild ohne Figur erstellt. Öffne den Shot, um eine hinzuzufügen.",
@@ -4267,7 +4273,8 @@
       "goClips": "Zu den Clips",
       "noWordsNote": "{n, plural, one {Shot {shots} hat noch keinen Text, daher lässt Erzeugen ihn aus.} other {Die Shots {shots} haben noch keinen Text, daher lässt Erzeugen sie aus.}}",
       "lockedNote": "{n, plural, one {# gesperrter Shot hat kein Bild: Erzeugen lässt ihn aus.} other {# gesperrte Shots haben kein Bild: Erzeugen lässt sie aus.}}",
-      "writeWords": "Text schreiben"
+      "writeWords": "Text schreiben",
+      "referencesOnTop": "Stil- und Besetzungsbilder, die noch fehlen, kommen dazu."
     },
     "clips": {
       "row": {

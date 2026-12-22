@@ -2458,7 +2458,13 @@
         "note": "Vos mots restent dans le champ et sont enregistrés. L’autre texte :",
         "use": "Utiliser ce texte",
         "keepMine": "Garder le mien"
-      }
+      },
+      "changed": "Le texte a changé depuis que vous avez écrit le vôtre.",
+      "left": "La page s'est fermée avant l'enregistrement.",
+      "tooLong": "Il est trop long : {n, number} caractères au maximum.",
+      "tooMany": "Il y en a déjà {n} ici, le maximum possible.",
+      "now": "Maintenant",
+      "yours": "Le vôtre, non enregistré"
     },
     "chip": {
       "noCharacterTitle": "Aucun personnage n'est dans ce plan, son image est donc créée sans personnage. Ouvrez le plan pour en ajouter un.",
@@ -4267,7 +4273,8 @@
       "goClips": "Aller à Clips",
       "noWordsNote": "{n, plural, one {Le plan {shots} n’a pas encore de texte : Créer le laisse de côté.} other {Les plans {shots} n’ont pas encore de texte : Créer les laisse de côté.}}",
       "lockedNote": "{n, plural, one {# plan verrouillé n’a pas d’image : Créer le laisse de côté.} other {# plans verrouillés n’ont pas d’image : Créer les laisse de côté.}}",
-      "writeWords": "Écrire le texte"
+      "writeWords": "Écrire le texte",
+      "referencesOnTop": "Les images de style et de distribution encore à faire s’ajoutent."
     },
     "clips": {
       "row": {

@@ -2458,7 +2458,13 @@
         "note": "Your words stay in the field and are saved. The other text:",
         "use": "Use this text",
         "keepMine": "Keep mine"
-      }
+      },
+      "changed": "The text has changed since you typed yours.",
+      "left": "The page closed before it was saved.",
+      "tooLong": "It is too long: at most {n, number} characters fit.",
+      "tooMany": "There are already {n} here, the most there can be.",
+      "now": "Now",
+      "yours": "Yours, not saved"
     },
     "chip": {
       "noCharacterTitle": "No character is in this shot, so its picture is made without one. Open the shot to add one.",
@@ -4267,7 +4273,8 @@
       "goClips": "Go to Clips",
       "noWordsNote": "{n, plural, one {Shot {shots} has no words yet, so Make leaves it out.} other {Shots {shots} have no words yet, so Make leaves them out.}}",
       "lockedNote": "{n, plural, one {# locked shot has no picture: Make leaves it out.} other {# locked shots have no picture: Make leaves them out.}}",
-      "writeWords": "Write the words"
+      "writeWords": "Write the words",
+      "referencesOnTop": "Style and cast pictures still to make come on top."
     },
     "clips": {
       "row": {

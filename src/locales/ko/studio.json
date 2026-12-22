@@ -2458,7 +2458,13 @@
         "note": "입력한 글은 칸에 그대로 남아 저장됩니다. 다른 글:",
         "use": "이 글 사용",
         "keepMine": "내 글 유지"
-      }
+      },
+      "changed": "입력한 뒤에 이 글이 바뀌었습니다.",
+      "left": "저장되기 전에 페이지가 닫혔습니다.",
+      "tooLong": "너무 깁니다. 최대 {n, number}자까지 들어갑니다.",
+      "tooMany": "여기에는 이미 {n}개가 있으며, 이것이 최대입니다.",
+      "now": "현재",
+      "yours": "내 글, 저장 안 됨"
     },
     "chip": {
       "noCharacterTitle": "이 컷에는 등장인물이 없어서 인물 없이 이미지를 만듭니다. 컷을 열어 추가하세요.",
@@ -4267,7 +4273,8 @@
       "goClips": "클립으로 이동",
       "noWordsNote": "{n, plural, other {샷 {shots}에는 아직 글이 없어 만들기에서 빠집니다.}}",
       "lockedNote": "{n, plural, other {잠긴 샷 #개에 이미지가 없어 만들기에서 빠집니다.}}",
-      "writeWords": "글 쓰기"
+      "writeWords": "글 쓰기",
+      "referencesOnTop": "아직 만들지 않은 스타일과 출연진 이미지의 시간은 따로 더해집니다."
     },
     "clips": {
       "row": {

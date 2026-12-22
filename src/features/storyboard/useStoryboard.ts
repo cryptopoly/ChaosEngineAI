@@ -236,6 +236,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
           if (rethrow && kind !== "conflict") throw err;
           // Read by a field whose save this was, right after the change resolves false (useUnsavedText).
           unsaved.lastFailure = kind === "conflict" ? "conflict" : "failed";
+          unsaved.lastReason = err instanceof StoryboardApiError && err.status > 0 ? err.message : null;
           await handleFailure(err, quiet);
           return false;
         } finally {

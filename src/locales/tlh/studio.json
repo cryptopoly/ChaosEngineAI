@@ -2458,7 +2458,13 @@
         "note": null,
         "use": null,
         "keepMine": null
-      }
+      },
+      "changed": null,
+      "left": null,
+      "tooLong": null,
+      "tooMany": null,
+      "now": null,
+      "yours": null
     },
     "chip": {
       "noCharacterTitle": null,
@@ -4267,7 +4273,8 @@
       "goClips": null,
       "noWordsNote": null,
       "lockedNote": null,
-      "writeWords": null
+      "writeWords": null,
+      "referencesOnTop": null
     },
     "clips": {
       "row": {

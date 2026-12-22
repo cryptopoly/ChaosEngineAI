@@ -41,6 +41,7 @@ function NumberField({ label, value, min, max, step, suffix, disabled, draftKey,
   useEffect(() => setText(String(value)), [value]);
   const unsaved = useUnsavedText(draftKey, {
     text,
+    saved: String(value),
     dirty: text !== String(value),
     send: (typed) => onCommit(Number(typed)),
     restore: setText,

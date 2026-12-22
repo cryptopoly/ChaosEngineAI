@@ -7,13 +7,15 @@
  */
 import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { createUnsavedTextStore, trackSave, UnsavedTextContext, type SaveResult, type UnsavedEntry, type UnsavedTextStore } from "./unsavedText";
+import { createUnsavedTextStore, sameWords, trackSave, UnsavedTextContext, type SaveResult, type UnsavedEntry, type UnsavedTextStore } from "./unsavedText";
 import "./unsaved.css";
 
 export interface UnsavedTextOptions {
   /** What the field shows now. */
   text: string;
-  /** True while the field holds typing that was not sent yet. */
+  /** The project's text. */
+  saved: string;
+  /** True while the field holds typing that the project does not. */
   dirty: boolean;
   /** Sends `text` the way the field saves (an op, or the parent's callback); a promise of whether it landed. */
   send: (text: string) => SaveResult;
@@ -46,17 +48,20 @@ export function useUnsavedText(key: string, options: UnsavedTextOptions): Unsave
   const subscribe = useCallback((listener: () => void) => store.subscribe(listener), [store]);
   const read = useCallback(() => store.get(key), [store, key]);
   const kept = useSyncExternalStore(subscribe, read, read);
+  const { saved } = options;
   // A save that was on its way when the page went landed after all.
-  const landed = Boolean(kept?.text) && !options.dirty && kept?.text === options.text;
-  const entry = landed ? null : kept;
+  const landed = kept !== null && kept.kind !== "sending" && sameWords(kept.text, saved);
+  const changed = kept?.base !== undefined && !sameWords(kept.base, saved);
+  const entry = !kept || landed || kept.kind === "sending" ? null : changed ? { ...kept, kind: "changed" as const } : kept;
 
   const live = useRef(options);
   live.current = options;
   // Unsent typing in a field that goes away (no blur came first): keep it for when the field is back.
   useEffect(() => {
     const leave = () => {
-      const { dirty, text } = live.current;
-      if (dirty && !store.get(key)) store.set(key, { text, kind: "failed" });
+      const { dirty, text, saved: base } = live.current;
+      const had = store.get(key);
+      if (dirty && !(had && sameWords(had.text, text))) store.set(key, { text, kind: "left", base });
     };
     window.addEventListener("pagehide", leave);
     return () => {
@@ -68,7 +73,7 @@ export function useUnsavedText(key: string, options: UnsavedTextOptions): Unsave
     if (landed) store.set(key, null);
   }, [landed, store, key]);
 
-  const track = useCallback((text: string, result: SaveResult) => trackSave(store, key, text, result), [store, key]);
+  const track = useCallback((text: string, result: SaveResult) => trackSave(store, key, text, result, live.current.saved), [store, key]);
   const save = useCallback((text: string) => track(text, live.current.send(text)), [track]);
   const putBack = useCallback(
     (text: string) => {
@@ -83,24 +88,48 @@ export function useUnsavedText(key: string, options: UnsavedTextOptions): Unsave
     save,
     track,
     entry,
-    notice: entry ? <UnsavedTextNotice entry={entry} onPutBack={() => putBack(entry.text)} onDismiss={dismiss} /> : null,
+    notice: entry ? <UnsavedTextNotice entry={entry} now={saved} onPutBack={() => putBack(entry.text)} onDismiss={dismiss} /> : null,
   };
 }
 
-export function UnsavedTextNotice({ entry, onPutBack, onDismiss }: { entry: UnsavedEntry; onPutBack: () => void; onDismiss: () => void }) {
+export function UnsavedTextNotice({ entry, now, onPutBack, onDismiss }: {
+  entry: UnsavedEntry;
+  /** The project's text, shown beside words that were typed over another one. */
+  now?: string;
+  onPutBack: () => void;
+  onDismiss: () => void;
+}) {
   const { t } = useTranslation("studio");
-  const conflict = entry.kind === "conflict";
+  const changed = entry.kind === "changed";
+  const conflict = changed || entry.kind === "conflict";
+  // The backend's own words for a text or a list over its limit are for programs.
+  const [, most, of] = /at most (\d+) (characters|items)/.exec(entry.reason ?? "") ?? [];
+  const why = changed
+    ? t("board.unsaved.changed", { defaultValue: "The text has changed since you typed yours." })
+    : entry.kind === "conflict"
+      ? t("board.unsaved.conflict", { defaultValue: "It changed elsewhere first; the field shows the latest." })
+      : entry.kind === "left"
+        ? t("board.unsaved.left", { defaultValue: "The page closed before it was saved." })
+        : of === "characters"
+          ? t("board.unsaved.tooLong", { defaultValue: "It is too long: at most {n, number} characters fit.", n: Number(most) })
+          : of === "items"
+            ? t("board.unsaved.tooMany", { defaultValue: "There are already {n} here, the most there can be.", n: Number(most) })
+            : entry.reason || t("board.unsaved.failed", { defaultValue: "The backend did not answer." });
+  const empty = t("board.unsaved.empty", { defaultValue: "(empty)" });
   return (
     <div className="unsaved-text" role="status">
       <p className="unsaved-text__head">
         <strong>{t("board.unsaved.title", { defaultValue: "Your text was not saved" })}</strong>{" "}
-        <span className="muted-text">
-          {conflict
-            ? t("board.unsaved.conflict", { defaultValue: "It changed elsewhere first; the field shows the latest." })
-            : t("board.unsaved.failed", { defaultValue: "The backend did not answer." })}
-        </span>
+        <span className="muted-text">{why}</span>
       </p>
-      <blockquote className="unsaved-text__text">{entry.text || t("board.unsaved.empty", { defaultValue: "(empty)" })}</blockquote>
+      {changed ? (
+        <>
+          <span className="eyebrow">{t("board.unsaved.now", { defaultValue: "Now" })}</span>
+          <blockquote className="unsaved-text__text">{now || empty}</blockquote>
+          <span className="eyebrow">{t("board.unsaved.yours", { defaultValue: "Yours, not saved" })}</span>
+        </>
+      ) : null}
+      <blockquote className="unsaved-text__text">{entry.text || empty}</blockquote>
       <div className="unsaved-text__actions">
         <button type="button" className="secondary-button" onClick={onPutBack}>
           {conflict ? t("board.unsaved.putBack", { defaultValue: "Put it back" }) : t("board.unsaved.retry", { defaultValue: "Retry" })}

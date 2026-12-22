@@ -60,6 +60,7 @@ function LoudnessField({ value, disabled, onCommit }: { value: number | null; di
   useEffect(() => setText(value == null ? "" : String(value)), [value]);
   const unsaved = useUnsavedText("export:loudness", {
     text,
+    saved: value == null ? "" : String(value),
     dirty: text !== (value == null ? "" : String(value)),
     send: (typed) => onCommit(typed === "" ? null : Number(typed)),
     restore: setText,

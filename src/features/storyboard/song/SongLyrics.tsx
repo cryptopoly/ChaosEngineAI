@@ -49,7 +49,8 @@ export function SongLyrics({ story, song, projectId, filmSeconds }: SongLyricsPr
 
   const unsaved = useUnsavedText("song:lyrics", {
     text,
-    dirty: !sameLines(lyricsToLines(text), saved.current),
+    saved: song.lyrics.join("\n"),
+    dirty: !sameLines(lyricsToLines(text), song.lyrics),
     send: (value) => story.op("edit_song", { lyrics: lyricsToLines(value) }),
     restore: setText,
   });

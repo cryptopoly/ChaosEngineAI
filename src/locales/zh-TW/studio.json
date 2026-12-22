@@ -2458,7 +2458,13 @@
         "note": "您寫的內容會留在輸入框裡並儲存。另一份文字：",
         "use": "使用這段文字",
         "keepMine": "保留我的"
-      }
+      },
+      "changed": "您寫完之後，這段文字已有改動。",
+      "left": "頁面在儲存之前就關閉了。",
+      "tooLong": "文字太長：最多 {n, number} 個字元。",
+      "tooMany": "這裡已有 {n} 個，已達上限。",
+      "now": "現在",
+      "yours": "您的，未儲存"
     },
     "chip": {
       "noCharacterTitle": "此鏡頭中沒有角色，所以畫面會在沒有角色的情況下產生。開啟鏡頭即可新增。",
@@ -4267,7 +4273,8 @@
       "goClips": "前往片段",
       "noWordsNote": "{n, plural, other {鏡頭 {shots} 還沒有文字，所以製作時會略過。}}",
       "lockedNote": "{n, plural, other {# 個已鎖定的鏡頭沒有圖片，製作時會略過。}}",
-      "writeWords": "寫文字"
+      "writeWords": "寫文字",
+      "referencesOnTop": "尚未製作的風格和角色圖片另計時間。"
     },
     "clips": {
       "row": {

@@ -35,7 +35,7 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
         basis={run.estimateBasis}
         risk={variant ? run.videoRiskShown : "safe"}
         busy={run.busyAdvice}
-        ack={{ checked: run.dangerOverrideAck, onChange: (checked) => run.setDangerAck({ key: run.dangerKey, checked }) }}
+        ack={generationSafety.cannotRun ? undefined : { checked: run.dangerOverrideAck, onChange: (checked) => run.setDangerAck({ key: run.dangerKey, checked }) }}
         memoryTitle={variant ? run.capacityLine : undefined}
         action={
           <button
@@ -43,7 +43,7 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
             type="button"
             disabled={run.generationDisabled}
             title={run.generateTitle}
-            onClick={() => p.onGenerateVideo()}
+            onClick={() => p.onGenerateVideo({ runAnyway: run.dangerOverrideAck })}
           >
             {run.generateButtonLabel}
           </button>

@@ -138,7 +138,7 @@ export function ImageStudioView({ ctx }: { ctx: AppTabContext }) {
       onActiveTabChange={setActiveTab}
       onOpenImageStudio={imgState.openImageStudio}
       onOpenImageGallery={imgState.openImageGallery}
-      onSubmitImageGeneration={() => void imgState.submitImageGeneration()}
+      onSubmitImageGeneration={(options) => void imgState.submitImageGeneration(undefined, options)}
       onApplyImageRatioPreset={imgState.applyImageRatioPreset}
       onApplyImageQuality={imgState.applyImageQuality}
       onPreloadImageModel={(variant) => void imgState.handlePreloadImageModel(variant)}

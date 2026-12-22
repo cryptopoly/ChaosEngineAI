@@ -180,6 +180,7 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
       });
     }
   }
+  if (generateDisabledReason === null && generationSafety.cannotRun) generateDisabledReason = generationSafety.reason;
   if (generateDisabledReason === null && dangerBlocked(generationSafety.riskLevel, dangerOverrideAck)) {
     generateDisabledReason = t("videoStudio.disabled.dangerLevel", {
       defaultValue:

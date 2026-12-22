@@ -150,6 +150,12 @@ describe("a film's model that is probably too large for this computer", () => {
     expect(modelsMissingReason(priced)).toBeNull();
     expect(renderToStaticMarkup(<StepModelNote estimate={priced} kind="image" reason={null} />)).toContain(`FLUX.1 Dev: ${WARNED}`);
     expect(renderToStaticMarkup(<StepModelNote estimate={priced} kind="video" reason={null} />)).toBe("");
+    const yes = { accepted: () => true, accept: vi.fn() };
+    const box = renderToStaticMarkup(<StepModelNote estimate={priced} kind="image" reason={null} runAnyway={yes} />);
+    expect(box).toContain('type="checkbox" checked=""');
+    expect(box).toContain("Run anyway. I accept that the backend may crash.");
+    // Nothing to say yes to while Make is off.
+    expect(renderToStaticMarkup(<StepModelNote estimate={priced} kind="image" reason="Not now" runAnyway={yes} />)).not.toContain("checkbox");
     const chosen = line({ level: "warn", code: "keeps-look", tooLarge: figures });
     expect(renderToStaticMarkup(<WaitingModelNote ready={chosen} line="pictures" />)).toContain(WARNED);
     const film = { id: "p1", revision: 1, defaults: {}, shots: [], references: { characters: [], places: [], styles: [] } } as unknown as StoryboardProject;
@@ -161,6 +167,16 @@ describe("a film's model that is probably too large for this computer", () => {
     );
     expect(rest).toContain(`FLUX.1 Dev: ${WARNED}`);
     expect(rest).not.toMatch(/<button[^>]*disabled=""[^>]*>Start<\/button>/);
+  });
+
+  it("larger than all the memory: it cannot run, and no screen says that it can be chosen anyway", () => {
+    const over: WaitingModel = { ...flux, tooLarge: { needGb: 90.2, usableGb: 48, overTotal: true } };
+    const said = "FLUX.1 Dev is downloaded, but it cannot run on this computer: it takes about 90.2 GB, more than all of its memory. Choose a smaller model.";
+    const priced = estimate({ missing: ["The project's image model, FLUX.1 Dev, cannot run yet."], waiting: { image: over } });
+    expect(modelsMissingReason(priced)).toBe(said);
+    const html = renderToStaticMarkup(<WaitingModelNote ready={line({ waiting: over })} line="pictures" onOpenAppTab={vi.fn()} />);
+    expect(html).toContain(said);
+    expect(html).toContain(">Get a picture model<");
   });
 
   it("without its engine too: both reasons, the engine first, with the way to install it", () => {

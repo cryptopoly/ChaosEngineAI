@@ -152,6 +152,16 @@ describe("Image Studio loading feedback", () => {
 });
 
 describe("Image Studio danger gate", () => {
+  it("offers no tick box for a model larger than all the memory: the backend refuses it whatever the person says", () => {
+    const fit = { status: "wont-fit" as const, needGb: 90, usableGb: 48, headroomPct: -88, reason: "", basis: "estimated" as const };
+    expect(render({}, { fit })).toContain("Run anyway");
+    const html = render({}, { fit: { ...fit, overTotal: true } });
+    expect(html).not.toContain("Run anyway");
+    expect(html).not.toContain("Likely to crash");
+    expect(generateButton(html)).toContain("disabled");
+    expect(html).toContain("This model needs about 90 GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model.");
+  });
+
   it("keeps Generate off at danger level until the box is ticked", () => {
     const html = render({ imageWidth: 8192, imageHeight: 8192, hostSystem: CUDA_PC, imageRuntimeStatus: runtime({ deviceMemoryGb: 8 }) });
     expect(html).toContain("Run anyway");

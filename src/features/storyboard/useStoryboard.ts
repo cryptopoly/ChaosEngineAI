@@ -83,6 +83,9 @@ export interface UseStoryboardResult {
     /** Variations (`more-stills` / `more-clips`): how many per shot, and the take whose picture clips start from. */
     extra?: { count?: VariationCount; takeId?: string },
   ) => Promise<boolean>;
+  /** "Run anyway" for the film's too large picture or clip model: every run started here carries it, until the film
+   * gets another model. */
+  runAnyway?: { accepted: (kind: "image" | "video") => boolean; accept: (kind: "image" | "video", yes: boolean) => void };
   /** Storyboard runs of this project waiting for the running one to end (variations queue as whole runs). */
   waitingBatches?: number;
   /** Those runs: the Variations panel shows their steps as placeholders. */
@@ -263,13 +266,30 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   const undo = useCallback(() => mutate((id, rev) => undoStoryboard(id, rev)), [mutate]);
   const redo = useCallback(async () => void (await mutate((id, rev) => redoStoryboard(id, rev))), [mutate]);
 
+  // The film's own model each yes was given for: another model needs its own.
+  const [yes, setYes] = useState<Partial<Record<"image" | "video", string | null>>>({});
+  const yesRef = useRef(yes);
+  yesRef.current = yes;
+  const accepted = useCallback((kind: "image" | "video") => {
+    const model = projectRef.current?.defaults[`${kind}Model`];
+    return Boolean(model) && yesRef.current[kind] === model;
+  }, []);
+  const accept = useCallback((kind: "image" | "video", on: boolean) => {
+    const model = projectRef.current?.defaults[`${kind}Model`] ?? null;
+    setYes((current) => ({ ...current, [kind]: on ? model : null }));
+  }, []);
+
   const startBatch = useCallback(
     async (what: StoryboardBatchWhat, shotIds?: string[], force = false, draft: boolean | null = false, extra?: { count?: VariationCount; takeId?: string }) => {
       const id = idRef.current;
       const current = projectRef.current;
       if (!id || !current) return false;
       try {
-        const started = await startStoryboardBatch(id, { revision: current.revision, what, shotIds, force, draft, ...extra });
+        const started = await startStoryboardBatch(id, {
+          revision: current.revision, what, shotIds, force, draft, ...extra, runAnyway: (["image", "video"] as const).filter((kind) => accepted(kind)
+            // A final pass makes its pictures with the film's final model, which this yes was not given for.
+            && !(kind === "image" && what === "final" && current.defaults.finalImageModel)),
+        });
         // A run started while another runs waits its turn (`queued`): the bar keeps following the running one, and
         // the project is read again so it counts the run waiting.
         const shown = batchRef.current;
@@ -284,7 +304,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
         return false;
       }
     },
-    [handleFailure, reload],
+    [accepted, handleFailure, reload],
   );
 
   // Runs asked to cancel while they wait: off the bar at once, before the next read shows them cancelled.
@@ -418,6 +438,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     undo,
     redo,
     startBatch,
+    runAnyway: { accepted, accept },
     waitingBatches: waiting.length,
     waitingRuns: waiting,
     cancelBatch,

@@ -438,7 +438,7 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
             seconds={variantSeconds(selectedImageVariant, "image", { ...runSize, steps: runSteps })}
             basis={groups.estimateBasis}
             busyAdvice={busyAdvice}
-            onSubmit={() => onSubmitImageGeneration()}
+            onSubmit={() => onSubmitImageGeneration({ runAnyway: dangerOverrideAck })}
           />
         }
         results={

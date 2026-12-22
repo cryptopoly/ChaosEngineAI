@@ -602,6 +602,8 @@ def variant_fit(
     }
     if offload is not None:
         result["offload"] = offload
+    if kind != "chat" and need > hardware.total_gb and (hardware.kind != "cuda" or hardware.unified):
+        result["overTotal"] = True  # more than all the memory there is: the check before a run never lets it start
     if slow:
         result["slow"] = True  # it runs on the processor, in most of the memory: the advice says so
     return result

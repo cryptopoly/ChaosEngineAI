@@ -233,6 +233,46 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await shot(page, "image-models-engine-missing");
     });
 
+    test("Run anyway: the box unlocks Generate and goes with that request; a model above all the memory has no box (M3)", async ({ page }) => {
+      const tooBig = (needGb: number, extra: Row = {}) => ({ ...FITS, status: "wont-fit", needGb, usableGb: 48, headroomPct: 0, ...extra });
+      await mockImages(page, { kleinInstalled: true }, (rows) => {
+        Object.assign(rows[0], { fit: tooBig(200, { overTotal: true }) });
+        Object.assign(rows[1], { fit: tooBig(60) });
+      });
+      await mockVideos(page, (rows) => Object.assign(rows[1], { fit: tooBig(60) }));
+      const sent: Row[] = [];
+      for (const kind of ["images", "video"]) {
+        await page.route(`**/api/${kind}/generate`, (route: Route) => {
+          sent.push(route.request().postDataJSON());
+          return route.fulfill({ status: 503, json: { detail: "Stopped by the test." } });
+        });
+      }
+      await showExperimentalTabs(page);
+      const yes = page.getByLabel("Run anyway. I accept that the backend may crash.");
+      for (const [tab, button, picker, id] of [
+        ["Images", "Generate image", ".image-studio__model select", "advice/klein"],
+        ["Video", "Generate video", ".video-studio__picker select", "advice/ltx"],
+      ] as const) {
+        await goTo(page, tab, "Studio");
+        await page.locator(picker).first().selectOption(id);
+        await page.locator(".studio-shell textarea").first().fill("A red cube on a table");
+        const generate = page.getByRole("button", { name: button });
+        await expect(generate).toBeDisabled({ timeout: 20_000 });
+        await yes.check();
+        await shot(page, `${tab.toLowerCase()}-run-anyway`);
+        const before = sent.length;
+        await generate.click();
+        await expect.poll(() => sent.length).toBe(before + 1);
+        expect(sent[before]).toMatchObject({ modelId: id, runAnyway: true });
+      }
+      await goTo(page, "Images", "Studio");
+      await page.locator(".image-studio__model select").first().selectOption("advice/iris");
+      await expect(page.locator(".studio-shell")).toContainText("This model needs about 200 GB, more than all the memory of this computer, so it cannot run here.");
+      await expect(yes).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Generate image" })).toBeDisabled();
+      await shot(page, "images-cannot-run");
+    });
+
     test("Video Studio: starts from a picture or words only, and the recommended model first", async ({ page }) => {
       await mockVideos(page);
       await showExperimentalTabs(page);
@@ -535,6 +575,9 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
     test("says that one is downloaded and can be chosen, and warns about the one that was", async ({ page, request }) => {
       const project = await seedProject(request, { name: `Large Film ${viewport.width}`, shots: 2, prompt: "a lighthouse at dawn" });
       const made = await (await request.get(`${API_BASE}/api/storyboard/projects/${project.id}`, { headers })).json();
+      const chosen = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, { headers, data: { revision: made.project.revision, op: "edit_project", args: { defaults: { videoModel: "advice/ltx" } } } });
+      expect(chosen.ok(), await chosen.text()).toBeTruthy();
+      made.project.revision += 1;
       const words = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, { headers, data: { revision: made.project.revision, op: "edit_shot", args: { shotId: made.project.shots[1].id, startFrom: "text" } } });
       expect(words.ok(), await words.text()).toBeTruthy();
       await mockImages(page, { kleinInstalled: true }, (rows) => Object.assign(rows[1], { fit: { ...(rows[1].fit as object), status: "wont-fit", ...FIGURES } }));
@@ -570,8 +613,22 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
         expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), step).toBeLessThanOrEqual(0);
         await expect(page.locator("body")).not.toContainText(/model is installed|not installed/i);
       }
-      await page.locator(".project-shell__actions").getByRole("button", { name: /Do the rest for me/ }).click();
+      // Clips is open: the person's yes goes with the run it starts.
+      const started: Row[] = [];
+      await page.route(`${film}/batches`, (route: Route) => {
+        started.push(route.request().postDataJSON());
+        return route.fulfill({ status: 503, json: { detail: "Stopped by the test." } });
+      });
       const dialog = page.getByTestId("rest-dialog");
+      const yes = page.getByLabel("Run anyway. I accept that the backend may crash.");
+      await page.getByRole("button", { name: /^Make a clip for the 1 shot/ }).click();
+      await expect.poll(() => started.length).toBe(1);
+      expect(started[0]).not.toHaveProperty("runAnyway");
+      await yes.check();
+      await page.getByRole("button", { name: /^Make a clip for the 1 shot/ }).click();
+      await expect.poll(() => started.length).toBe(2);
+      expect(started[1]).toMatchObject({ what: "clip", runAnyway: ["video"] });
+      await page.locator(".project-shell__actions").getByRole("button", { name: /Do the rest for me/ }).click();
       await eventually(dialog).toContainText(LEFT_OUT);
       await eventually(dialog).toContainText(`LTX-Video: ${WARNED}`);
       await dialog.getByText(LEFT_OUT).scrollIntoViewIfNeeded();

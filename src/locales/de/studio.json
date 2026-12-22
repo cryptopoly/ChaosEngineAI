@@ -3206,7 +3206,8 @@
     "imageStudio": "Bildstudio öffnen",
     "videoStudio": "Videostudio öffnen",
     "tooLarge": "{name} ist heruntergeladen, aber wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ lässt es aus. Du kannst es trotzdem für den Film wählen, unter „Modelle“ in der Übersicht.",
-    "alsoTooLarge": "{engine} Außerdem ist es wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ würde es daher nicht nehmen."
+    "alsoTooLarge": "{engine} Außerdem ist es wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ würde es daher nicht nehmen.",
+    "overTotal": "{name} ist heruntergeladen, kann auf diesem Computer aber nicht laufen: Es braucht etwa {need} GB, mehr als der gesamte Arbeitsspeicher. Wähle ein kleineres Modell."
   },
   "emptyPick": {
     "pictures": "Kein Bildmodell hier passt gut auf diesen Computer.",
@@ -4608,7 +4609,8 @@
   "memoryCheck": {
     "caution": "Dieser Lauf braucht etwa {peak} GB von den {free} GB, die ein Modell hier nutzen kann. Er kann langsam sein; schließe vorher andere Apps.",
     "modelTooLarge": "Dieses Modell braucht bei seiner empfohlenen Größe etwa {need} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf kann fehlschlagen oder sehr langsam sein; ein kleineres Modell passt besser.",
-    "runTooLarge": "Diese Einstellungen brauchen etwa {peak} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf schlägt wahrscheinlich fehl; bei seiner empfohlenen Größe braucht dieses Modell etwa {need} GB."
+    "runTooLarge": "Diese Einstellungen brauchen etwa {peak} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf schlägt wahrscheinlich fehl; bei seiner empfohlenen Größe braucht dieses Modell etwa {need} GB.",
+    "overTotal": "Dieses Modell braucht etwa {need} GB, mehr als der gesamte Arbeitsspeicher dieses Computers. Es kann hier nicht laufen. Wähle ein kleineres Modell."
   },
   "engineMissing": {
     "named": "{name}: {reason}",

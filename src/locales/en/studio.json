@@ -3206,7 +3206,8 @@
     "imageStudio": "Open Image Studio",
     "videoStudio": "Open Video Studio",
     "tooLarge": "{name} is downloaded, but it is probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here. Automatic leaves it out. You can still choose it for the film, under Models on Overview.",
-    "alsoTooLarge": "{engine} It is also probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here, so Automatic would not take it."
+    "alsoTooLarge": "{engine} It is also probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here, so Automatic would not take it.",
+    "overTotal": "{name} is downloaded, but it cannot run on this computer: it takes about {need} GB, more than all of its memory. Choose a smaller model."
   },
   "emptyPick": {
     "pictures": "No picture model here fits this computer well.",
@@ -4608,7 +4609,8 @@
   "memoryCheck": {
     "caution": "This run needs about {peak} GB of the {free} GB a model can use here. It may be slow; close other apps first.",
     "modelTooLarge": "This model needs about {need} GB at its recommended size, and a model can use about {free} GB here. The run may fail or be very slow; a smaller model will work better.",
-    "runTooLarge": "These settings need about {peak} GB, and a model can use about {free} GB here. The run is likely to fail; at its recommended size this model needs about {need} GB."
+    "runTooLarge": "These settings need about {peak} GB, and a model can use about {free} GB here. The run is likely to fail; at its recommended size this model needs about {need} GB.",
+    "overTotal": "This model needs about {need} GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model."
   },
   "engineMissing": {
     "named": "{name}: {reason}",

@@ -122,6 +122,38 @@ def _fitting_size(
     return max(256, int(width * scale) // 64 * 64), max(256, int(height * scale) // 64 * 64)
 
 
+def total_memory_gb() -> float:
+    """All the memory this computer has, in GB."""
+    import psutil
+
+    return psutil.virtual_memory().total / (1024 ** 3)
+
+
+def _model_refusal(*, code: str, label: str, noun: str, purpose: str, close: str, need_gb: float, available_gb: float,
+                   total_gb: float | None, run_anyway: bool) -> dict[str, Any] | None:
+    """Refusal for a model whose own figure is above the free memory. A yes lifts it (``run_anyway``), except for one
+    larger than all the memory there is: that ends in a killed backend or a frozen computer."""
+    if available_gb >= need_gb:
+        return None
+    if total_gb is not None and need_gb > total_gb:
+        return {
+            "code": code,
+            "message": (
+                f"{label} needs about {need_gb:.0f} GB of free memory {purpose}, and this computer has {total_gb:.0f} GB "
+                f"in all, so it cannot run here. Pick a smaller or quantized {noun} model."
+            ),
+        }
+    if run_anyway:
+        return None
+    return {
+        "code": code,
+        "message": (
+            f"{label} needs about {need_gb:.0f} GB of free memory {purpose}, but only {available_gb:.1f} GB is "
+            f"available. {close} pick a smaller or quantized {noun} model."
+        ),
+    }
+
+
 def _size_refusal(
     *,
     code: str,
@@ -137,10 +169,16 @@ def _size_refusal(
     frames: int | None,
     reference_frames: int | None,
     memory_name: str = "memory",
+    total_gb: float | None = None,
+    run_anyway: bool = False,
 ) -> dict[str, Any] | None:
-    """Refusal for a size that does not fit in the free memory, or None when it does."""
+    """Refusal for a size that does not fit in the free memory, or None when it does (``run_anyway`` and ``total_gb`` as
+    in ``_model_refusal``)."""
     need_gb = load_gb + extra_gb
     if extra_gb <= 0 or available_gb >= need_gb:
+        return None
+    over_total = total_gb is not None and need_gb > total_gb
+    if run_anyway and not over_total:
         return None
     fit_w, fit_h = _fitting_size(
         width, height,
@@ -160,8 +198,11 @@ def _size_refusal(
     return {
         "code": code,
         "message": (
-            f"A {width}x{height} {noun} with {label} needs {need_text}, but only {available_gb:.1f} GB "
-            f"is available. Try {fit_w}x{fit_h} or smaller, or close other apps and unload models."
+            f"A {width}x{height} {noun} with {label} needs {need_text}, "
+            + (f"and this computer has {total_gb:.0f} GB in all. Try {fit_w}x{fit_h} or smaller."
+               if over_total else
+               f"but only {available_gb:.1f} GB is available. Try {fit_w}x{fit_h} or smaller, or close other apps and "
+               "unload models.")
         ),
     }
 
@@ -259,6 +300,8 @@ def gate_image_generation(
     headroom: float = IMAGE_MODEL_HEADROOM,
     size_available_gb: float | None = None,
     reuse_resident: bool = False,
+    total_gb: float | None = None,
+    run_anyway: bool = False,
 ) -> dict[str, Any] | None:
     """Pre-flight check for image generation. Returns refusal or None.
 
@@ -284,18 +327,18 @@ def gate_image_generation(
     ``size_available_gb`` is the free GPU memory on a CUDA host: the size term is then judged
     against it (the extra memory a large size needs lives on the card, not in system RAM) and the
     model's own load is left to the card's offload modes.
+    ``run_anyway`` is the person's yes to this one run: it lifts the two estimates of what the run takes (the model's
+    figure and the size's extra), which may be too high. It never lifts the floor of free memory, the pressure ceiling,
+    or a run that takes more than all of ``total_gb``: past those the computer itself stops working. (A full graphics
+    card is an error the run survives, so the size's extra there is not held to a total.)
     """
-    if model_gb and available_gb < model_gb * headroom:
-        label = model_name or "This image model"
-        return {
-            "code": "memory_gate_image_model_too_large",
-            "message": (
-                f"{label} needs about {model_gb * headroom:.0f} GB "
-                f"of free memory to load, but only {available_gb:.1f} GB is "
-                "available. Close other apps, or pick a smaller or quantized "
-                "image model."
-            ),
-        }
+    refusal = _model_refusal(
+        code="memory_gate_image_model_too_large", label=model_name or "This image model", noun="image", purpose="to load",
+        close="Close other apps, or", need_gb=(model_gb or 0.0) * headroom, available_gb=available_gb, total_gb=total_gb,
+        run_anyway=run_anyway,
+    ) if model_gb else None
+    if refusal is not None:
+        return refusal
     if width and height and reference_pixels:
         refusal = _size_refusal(
             code="memory_gate_image_size_too_large",
@@ -313,6 +356,8 @@ def gate_image_generation(
             frames=None,
             reference_frames=None,
             memory_name="GPU memory" if size_available_gb is not None else "memory",
+            total_gb=None if size_available_gb is not None else total_gb,
+            run_anyway=run_anyway,
         )
         if refusal is not None:
             return refusal
@@ -354,6 +399,8 @@ def gate_video_generation(
     footprint_gb: float | None = None,
     size_available_gb: float | None = None,
     reuse_resident: bool = False,
+    total_gb: float | None = None,
+    run_anyway: bool = False,
 ) -> dict[str, Any] | None:
     """Pre-flight check for video generation. Returns refusal or None.
 
@@ -368,19 +415,15 @@ def gate_video_generation(
     that does not fit is refused before loading, as for images. The size
     arguments work as for images; a clip longer than ``reference_frames``
     scales the extra memory for a size above the reference by the length ratio.
-    ``size_available_gb`` works as for images (free GPU memory on a CUDA host).
+    ``size_available_gb`` works as for images (free GPU memory on a CUDA host), and so do ``total_gb`` and ``run_anyway``.
     """
-    if model_gb and available_gb < model_gb * VIDEO_MODEL_HEADROOM:
-        label = model_name or "This video model"
-        return {
-            "code": "memory_gate_video_model_too_large",
-            "message": (
-                f"{label} needs about {model_gb * VIDEO_MODEL_HEADROOM:.0f} GB "
-                f"of free memory to run, but only {available_gb:.1f} GB is "
-                "available. Close other apps or unload the chat model, or pick "
-                "a smaller or quantized video model."
-            ),
-        }
+    refusal = _model_refusal(
+        code="memory_gate_video_model_too_large", label=model_name or "This video model", noun="video", purpose="to run",
+        close="Close other apps or unload the chat model, or", need_gb=(model_gb or 0.0) * VIDEO_MODEL_HEADROOM,
+        available_gb=available_gb, total_gb=total_gb, run_anyway=run_anyway,
+    ) if model_gb else None
+    if refusal is not None:
+        return refusal
     if width and height and reference_pixels:
         refusal = _size_refusal(
             code="memory_gate_video_size_too_large",
@@ -399,6 +442,8 @@ def gate_video_generation(
             frames=frames,
             reference_frames=reference_frames,
             memory_name="GPU memory" if size_available_gb is not None else "memory",
+            total_gb=None if size_available_gb is not None else total_gb,
+            run_anyway=run_anyway,
         )
         if refusal is not None:
             return refusal

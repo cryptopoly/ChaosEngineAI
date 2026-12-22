@@ -25,12 +25,12 @@ export function ImageStudioSafetyCallout({ imageSafety, imageBusy, onApplySafe, 
               role="alert"
             >
               <p>
-                <strong>
+                {imageSafety.cannotRun ? null : <><strong>
                   {imageSafety.riskLevel === "danger"
                     ? t("imageStudio.safety.dangerTitle", { defaultValue: "Likely to crash the backend" })
                     : t("imageStudio.safety.warningTitle", { defaultValue: "Heads up — may struggle on this device" })}
                   :
-                </strong>{" "}
+                </strong>{" "}</>}
                 {imageSafety.reason}
               </p>
               {imageSafety.modelFootprintGb > 0 ? (

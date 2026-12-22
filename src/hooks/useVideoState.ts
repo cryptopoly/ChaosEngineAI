@@ -584,7 +584,8 @@ export function useVideoState(
   }
 
   // ── Generation handlers ─────────────────────────────────────
-  async function handleVideoGenerate() {
+  /** ``runAnyway``: the person ticked "Run anyway" for these settings. */
+  async function handleVideoGenerate({ runAnyway = false }: { runAnyway?: boolean } = {}) {
     if (!selectedVideoVariant) {
       setError("Pick a video model before generating.");
       return;
@@ -676,6 +677,7 @@ export function useVideoState(
       // so the backend skips the strategy lookup entirely.
       cacheStrategy: videoCacheStrategy === "none" ? null : videoCacheStrategy,
       cacheRelL1Thresh: videoCacheRelL1Thresh,
+      ...(runAnyway ? { runAnyway } : {}),
     };
     Object.assign(payload, lipSyncPayloadFields(Boolean(selectedVideoVariant.lipSync), videoLipSync));
 

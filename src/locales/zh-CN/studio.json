@@ -3206,7 +3206,8 @@
     "imageStudio": "打开图像工作室",
     "videoStudio": "打开视频工作室",
     "tooLarge": "{name} 已下载，但对这台电脑来说可能过大：它约需 {need} GB，而此处模型可用内存约为 {usable} GB。“自动”不会使用它。您仍可在“概览”的“模型”下为影片选择它。",
-    "alsoTooLarge": "{engine}此外，它对这台电脑来说可能过大：约需 {need} GB，而此处模型可用内存约为 {usable} GB，因此“自动”不会使用它。"
+    "alsoTooLarge": "{engine}此外，它对这台电脑来说可能过大：约需 {need} GB，而此处模型可用内存约为 {usable} GB，因此“自动”不会使用它。",
+    "overTotal": "{name} 已下载，但无法在这台电脑上运行：它约需 {need} GB，超过了全部内存。请选择更小的模型。"
   },
   "emptyPick": {
     "pictures": "这里没有适合这台电脑的图片模型。",
@@ -4608,7 +4609,8 @@
   "memoryCheck": {
     "caution": "此次运行约需 {peak} GB，而此处模型可用内存为 {free} GB。可能会较慢；请先关闭其他应用。",
     "modelTooLarge": "此模型在推荐尺寸下约需 {need} GB，而此处模型可用内存约为 {free} GB。运行可能失败或非常慢；更小的模型效果会更好。",
-    "runTooLarge": "这些设置约需 {peak} GB，而此处模型可用内存约为 {free} GB。运行很可能失败；此模型在推荐尺寸下约需 {need} GB。"
+    "runTooLarge": "这些设置约需 {peak} GB，而此处模型可用内存约为 {free} GB。运行很可能失败；此模型在推荐尺寸下约需 {need} GB。",
+    "overTotal": "此模型约需 {need} GB，超过了这台电脑的全部内存，因此无法在此运行。请选择更小的模型。"
   },
   "engineMissing": {
     "named": "{name}：{reason}",

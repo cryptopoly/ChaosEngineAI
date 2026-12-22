@@ -16,6 +16,8 @@ export interface ModelFit {
   headroomPct: number | null;
   reason: string;
   basis: "measured" | "estimated";
+  /** It needs more than all the memory of this computer: the check before a run refuses it, whatever the person says. */
+  overTotal?: boolean;
   /** A mixture of experts that fits a discrete card with some experts in system RAM (FU-550). */
   offload?: {
     cpuMoeLayers: number | null;

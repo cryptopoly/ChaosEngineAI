@@ -281,6 +281,8 @@ export interface ImageGenerationPayload {
   /** FU-024: FP8 layerwise casting (CUDA SM 8.9+ Ada/Hopper/Blackwell).
    * Halves transformer VRAM. No-op on non-CUDA / pre-Ada GPUs. */
   fp8LayerwiseCasting?: boolean;
+  /** The person's "Run anyway" for this one run: the backend's memory estimate then does not stop it. */
+  runAnyway?: boolean;
 }
 
 export interface ImageRuntimeStatus {

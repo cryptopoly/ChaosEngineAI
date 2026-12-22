@@ -521,6 +521,7 @@ export function useImageState(
     });
   }
 
+  /** ``runAnyway``: the person ticked "Run anyway" for these settings; it holds for this one run. */
   async function submitImageGeneration(overrides?: {
     modelId?: string;
     prompt?: string;
@@ -534,7 +535,7 @@ export function useImageState(
     seed?: number | null;
     referenceImages?: InputImage[];
     imageStrength?: number;
-  }) {
+  }, { runAnyway = false }: { runAnyway?: boolean } = {}) {
     const modelId = overrides?.modelId ?? selectedImageModelId;
     const prompt = (overrides?.prompt ?? imagePrompt).trim();
     if (!modelId) { setError("Choose an image model first."); return; }
@@ -602,6 +603,7 @@ export function useImageState(
         cfgDecay: imageCfgDecay,
         previewVae: imagePreviewVae,
         fp8LayerwiseCasting: imageFp8LayerwiseCasting,
+        ...(runAnyway ? { runAnyway } : {}),
       });
       setImageOutputs((current) => withNewOutputs(response.artifacts, current));
       if (response.runtime) setImageRuntimeStatus(response.runtime);

@@ -183,6 +183,30 @@ class FilmWithATooLargeModelTests(StoryboardRouteCase):
         listed = self.get("/still-models")
         self.assertEqual(([(r["id"], r["fit"]) for r in listed["models"]], listed["fast"]), ([(BIG_IMAGE["id"], "wont-fit")], None))
 
+    def test_one_larger_than_all_the_memory_cannot_run_and_says_so_whoever_chose_it(self):
+        """The memory gate refuses it whatever the person says, so no screen offers to run it anyway."""
+        from backend_service.mcp_bridge import tools
+
+        over = {**TOO_LARGE["fit"], "needGb": 90.2, "overTotal": True}
+        missing_engine = {**IMAGE, "id": BIG_IMAGE["id"], "name": BIG_IMAGE["name"], "engine": "sdcpp", "fit": over}
+        pid, data = self.create()
+        for row, chosen in (({**BIG_IMAGE, "fit": over}, None), (missing_engine, None), (missing_engine, BIG_IMAGE["id"]),
+                            ({**BIG_IMAGE, "fit": over}, BIG_IMAGE["id"])):
+            self.rows["image"] = [row]
+            data = self.choose(pid, data, imageModel=chosen)
+            with mock.patch.object(engine_presence, "installed", side_effect=lambda name: name != "sdcpp"):
+                lines = {line["id"]: line for line in self.get(f"/projects/{pid}/lead/ready")["lines"]}
+                estimate = self.post(f"/projects/{pid}/estimate", {"what": "both"})
+                with self.assertRaises(tools.ToolError) as refused:
+                    tools._pick_variant(SimpleNamespace(app=self.request.app), "image", chosen)
+            self.assertEqual((lines["pictures"]["level"], lines["pictures"]["code"]), ("stop", "too-large"))
+            waiting = {"id": row["id"], "name": row["name"], "tooLarge": {**FIGURES, "needGb": 90.2, "overTotal": True}}
+            self.assertEqual((lines["pictures"]["waiting"], estimate["waiting"]["image"]), (waiting, waiting))
+            for text in (estimate["missing"][0], str(refused.exception)):
+                self.assertIn("It takes about 90.2 GB, more than all the memory of this computer, so it cannot run here.", text)
+                self.assertNotIn("anyway", text)
+                self.assertNotIn("installed", text)
+
     def test_a_model_that_fits_is_what_automatic_takes(self):
         self.rows["image"] = [BIG_IMAGE, {**BIG_IMAGE, "id": "stabilityai/stable-diffusion-xl-base-1.0", "name": "SDXL",
                                           "repo": "stabilityai/stable-diffusion-xl-base-1.0", "fit": {"status": "tight"}}]

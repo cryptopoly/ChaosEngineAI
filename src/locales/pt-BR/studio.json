@@ -3206,7 +3206,8 @@
     "imageStudio": "Abrir Estúdio de imagem",
     "videoStudio": "Abrir Estúdio de vídeo",
     "tooLarge": "{name} está baixado, mas provavelmente é grande demais para este computador: ele precisa de cerca de {need} GB, e aqui um modelo pode usar cerca de {usable} GB. “Automático” o deixa de fora. Você ainda pode escolhê-lo para o filme, em Modelos, na Visão geral.",
-    "alsoTooLarge": "{engine} Ele também provavelmente é grande demais para este computador: precisa de cerca de {need} GB, e um modelo pode usar cerca de {usable} GB aqui; por isso o “Automático” não o escolheria."
+    "alsoTooLarge": "{engine} Ele também provavelmente é grande demais para este computador: precisa de cerca de {need} GB, e um modelo pode usar cerca de {usable} GB aqui; por isso o “Automático” não o escolheria.",
+    "overTotal": "{name} está baixado, mas não pode rodar neste computador: precisa de cerca de {need} GB, mais do que toda a memória dele. Escolha um modelo menor."
   },
   "emptyPick": {
     "pictures": "Nenhum modelo de imagem se ajusta bem a este computador.",
@@ -4608,7 +4609,8 @@
   "memoryCheck": {
     "caution": "Esta execução precisa de cerca de {peak} GB dos {free} GB que um modelo pode usar aqui. Pode ficar lenta; feche outros aplicativos antes.",
     "modelTooLarge": "Este modelo precisa de cerca de {need} GB no tamanho recomendado, e aqui um modelo pode usar cerca de {free} GB. A execução pode falhar ou ser muito lenta; um modelo menor funciona melhor.",
-    "runTooLarge": "Estas configurações precisam de cerca de {peak} GB, e aqui um modelo pode usar cerca de {free} GB. É provável que a execução falhe; no tamanho recomendado este modelo precisa de cerca de {need} GB."
+    "runTooLarge": "Estas configurações precisam de cerca de {peak} GB, e aqui um modelo pode usar cerca de {free} GB. É provável que a execução falhe; no tamanho recomendado este modelo precisa de cerca de {need} GB.",
+    "overTotal": "Este modelo precisa de cerca de {need} GB, mais do que toda a memória deste computador, portanto não pode rodar aqui. Escolha um modelo menor."
   },
   "engineMissing": {
     "named": "{name}: {reason}",

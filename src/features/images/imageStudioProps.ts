@@ -74,7 +74,8 @@ export interface ImageStudioTabProps {
   onActiveTabChange: (tab: TabRequest) => void;
   onOpenImageStudio: (modelId?: string) => void;
   onOpenImageGallery: (modelId?: string) => void;
-  onSubmitImageGeneration: () => void;
+  /** ``runAnyway``: the person ticked "Run anyway" for these settings. */
+  onSubmitImageGeneration: (options?: { runAnyway?: boolean }) => void;
   onApplyImageRatioPreset: (presetId: (typeof IMAGE_RATIO_PRESETS)[number]["id"]) => void;
   onApplyImageQuality: (presetId: ImageQualityPreset) => void;
   imageDraftMode: boolean;

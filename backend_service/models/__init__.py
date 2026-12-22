@@ -435,6 +435,9 @@ class ImageGenerationRequest(BaseModel):
     # only (Ada / Hopper / Blackwell). Family-correct fp8 dtype picked
     # by the runtime: E5M2 for HunyuanVideo, E4M3 elsewhere.
     fp8LayerwiseCasting: bool = Field(default=False)
+    # The person's "Run anyway" for this one run: the memory gate then lets it start although its estimate is above the
+    # free memory (``helpers.memory_gate``). It lifts no other check.
+    runAnyway: bool = Field(default=False)
 
 
 class ImageRuntimePreloadRequest(BaseModel):
@@ -523,6 +526,8 @@ class VideoGenerationRequest(BaseModel):
     nunchakuFile: str | None = Field(default=None, min_length=1, max_length=200)
     # FU-024 FP8 layerwise casting (CUDA SM 8.9+ Ada/Hopper/Blackwell).
     fp8LayerwiseCasting: bool = Field(default=False)
+    # The person's "Run anyway" for this one run, as for images.
+    runAnyway: bool = Field(default=False)
     # Image-to-video (LTX-2 only): a local image file the clip starts on, and
     # optionally one it ends on. ``imageStrength`` 1.0 follows the image
     # closely, lower lets the model move away from it.

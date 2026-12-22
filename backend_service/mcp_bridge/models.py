@@ -143,7 +143,8 @@ def waiting_model(state: Any, kind: str, model: str | None = None) -> dict[str, 
 
     * ``engineMissing``: the row's engine is not installed;
     * ``tooLarge`` (``{needGb, usableGb}``): it is probably too large for this computer, so Automatic leaves it out.
-      The person can still choose it for the film, and then it is used (``too_large_model``).
+      The person can still choose it for the film, and then it is used (``too_large_model``). With ``overTotal`` it
+      takes more than all the memory there is and cannot run whoever chose it, so its engine is not mentioned.
 
     Of the one named ``model``, or without a name of the one nearest to running: one that only waits for its engine,
     then the least of the too large ones, then the least of those with both. None when there is none. Every film screen
@@ -157,8 +158,10 @@ def waiting_model(state: Any, kind: str, model: str | None = None) -> dict[str, 
         for variant in family.get("variants") or []:
             if not variant.get("availableLocally") or (model is not None and variant.get("id") != model):
                 continue
-            gap, large = missing_engine(variant), (variant.get("fit") or {}).get("status") == "wont-fit"
-            if not gap and (not large or model is not None or not _text_to_media(variant, kind)):
+            gap, large, over = missing_engine(variant), _is_too_large(variant), _is_over_total(variant)
+            if over:
+                gap = None
+            elif not gap and (not large or model is not None or not _text_to_media(variant, kind)):
                 continue  # it can be used: by Automatic, or because the person named it
             waiting = {"id": variant.get("id"), "name": str(variant.get("name") or variant.get("id"))}
             if gap:
@@ -166,13 +169,21 @@ def waiting_model(state: Any, kind: str, model: str | None = None) -> dict[str, 
             if large:
                 waiting["tooLarge"] = _figures(variant)
             need = _figures(variant)["needGb"] if large else 0
-            found.append(((large + (large and bool(gap)), need is None, need or 0), waiting))
+            found.append(((large + (large and bool(gap)) + 2 * over, need is None, need or 0), waiting))
     return min(found, key=lambda entry: entry[0])[1] if found else None
+
+
+def _is_too_large(variant: dict[str, Any]) -> bool:
+    return (variant.get("fit") or {}).get("status") == "wont-fit"
+
+
+def _is_over_total(variant: dict[str, Any]) -> bool:
+    return bool((variant.get("fit") or {}).get("overTotal"))
 
 
 def _figures(variant: dict[str, Any]) -> dict[str, Any]:
     fit = variant.get("fit") or {}
-    return {"needGb": fit.get("needGb"), "usableGb": fit.get("usableGb")}
+    return {"needGb": fit.get("needGb"), "usableGb": fit.get("usableGb"), **({"overTotal": True} if fit.get("overTotal") else {})}
 
 
 def too_large_model(state: Any, kind: str, model: str | None) -> dict[str, Any] | None:
@@ -190,6 +201,8 @@ def waiting_reason(waiting: dict[str, Any]) -> str:
     if not large:
         return engine
     need, usable = large["needGb"], large["usableGb"]
+    if large.get("overTotal"):
+        return f"It takes about {need:g} GB, more than all the memory of this computer, so it cannot run here."
     figures = f": it takes about {need:g} GB, and a model can use about {usable:g} GB here" if need and usable else ""
     return (f"{engine + ' ' if engine else ''}It is {'also ' if engine else ''}probably too large for this computer{figures}. "
             "Automatic leaves it out, but you can choose it yourself anyway.")
@@ -212,7 +225,7 @@ def downloaded_without_engine(state: Any, kind: str, model: str) -> tuple[str, s
 
 def _downloaded_variants(state: Any, kind: str, too_large: bool = True) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     """``(family, variant)`` for every image or video row on the disk whose engine is present: the ones probably too large
-    for this computer, or with ``too_large`` false the others."""
+    for this computer (not one larger than all its memory, which cannot run), or with ``too_large`` false the others."""
     return [
         (family, variant)
         for family in _families(state, kind)
@@ -220,7 +233,8 @@ def _downloaded_variants(state: Any, kind: str, too_large: bool = True) -> list[
         if variant.get("availableLocally")
         and engine_missing(variant) is None
         and _text_to_media(variant, kind)
-        and ((variant.get("fit") or {}).get("status") == "wont-fit") is too_large
+        and _is_too_large(variant) is too_large
+        and not _is_over_total(variant)
     ]
 
 

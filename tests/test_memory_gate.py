@@ -160,6 +160,52 @@ class GateVideoGenerationTests(unittest.TestCase):
         self.assertEqual(result["code"], "memory_gate_video_high_pressure")
 
 
+class RunAnywayGateTests(unittest.TestCase):
+    """The person's "Run anyway": it lifts the two estimates of what the run takes and nothing else."""
+
+    GATES = ((gate_image_generation, "image"), (gate_video_generation, "video"))
+
+    def gate(self, gate, available=30.0, pressure=40.0, **over):
+        terms = {"model_gb": 37.0, "model_name": "Big", "width": 1024, "height": 1024, "reference_pixels": 1024 * 1024,
+                 "total_gb": 48.0, "run_anyway": True, **over}
+        return gate(available, pressure, **terms)
+
+    def test_a_yes_lifts_the_models_and_the_sizes_estimate(self):
+        for gate, kind in self.GATES:
+            with self.subTest(kind):
+                self.assertEqual(self.gate(gate, run_anyway=False)["code"], f"memory_gate_{kind}_model_too_large")
+                self.assertIsNone(self.gate(gate))
+                large = {"model_gb": 25.0, "width": 2048, "height": 2048}
+                self.assertEqual(self.gate(gate, run_anyway=False, **large)["code"], f"memory_gate_{kind}_size_too_large")
+                self.assertIsNone(self.gate(gate, **large))
+
+    def test_a_yes_never_lifts_what_protects_the_computer(self):
+        for gate, kind in self.GATES:
+            with self.subTest(kind):
+                self.assertEqual(self.gate(gate, available=3.0)["code"], f"memory_gate_{kind}_low_available")
+                self.assertEqual(self.gate(gate, pressure=97.0)["code"], f"memory_gate_{kind}_high_pressure")
+
+    def test_a_size_that_takes_more_than_all_the_memory_never_starts_unless_it_is_the_cards_own(self):
+        huge = {"model_gb": 25.0, "width": 4096, "height": 4096}
+        for gate, kind in self.GATES:
+            with self.subTest(kind):
+                refused = self.gate(gate, **huge)
+                self.assertEqual(refused["code"], f"memory_gate_{kind}_size_too_large")
+                self.assertRegex(refused["message"], r"48 GB in all\. Try \d+x\d+ or smaller\.$")
+                self.assertEqual(self.gate(gate, run_anyway=False, size_available_gb=8.0, **huge)["code"], refused["code"])
+                self.assertIsNone(self.gate(gate, size_available_gb=8.0, **huge))
+
+    def test_a_model_larger_than_all_the_memory_never_starts_and_says_so(self):
+        for gate, kind in self.GATES:
+            for run_anyway in (True, False):
+                with self.subTest(kind, run_anyway=run_anyway):
+                    refused = self.gate(gate, model_gb=60.0, run_anyway=run_anyway)
+                    self.assertEqual(refused["code"], f"memory_gate_{kind}_model_too_large")
+                    self.assertRegex(refused["message"], "about 6[06] GB of free memory")
+                    self.assertIn("48 GB in all", refused["message"])
+                    self.assertNotIn("Close other apps", refused["message"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

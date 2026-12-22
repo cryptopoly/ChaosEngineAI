@@ -147,7 +147,7 @@ def cpu_load_refusal(needed_gb: float, available_gb: float, nvidia_present: bool
         else " Pick a smaller or quantised variant, or use a machine with a GPU."
     )
     return (
-        f"This image model needs about {needed_gb / CPU_LOAD_SHARE:.1f} GB of free RAM to load on the CPU and only "
+        f"This model needs about {needed_gb / CPU_LOAD_SHARE:.1f} GB of free RAM to load on the CPU and only "
         f"{available_gb:.1f} GB is free.{hint}"
     )
 

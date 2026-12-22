@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 import secrets
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Sequence
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
@@ -55,6 +55,8 @@ class BatchRequest(_Body):
     draft: bool | None = None
     count: int | None = None  # variations: 1, 2 or 4 a shot (checked in ``variations.check_request``, a 400 that says so)
     takeId: str | None = Field(None, max_length=64)  # more-clips, one shot: the take whose picture the clips start from
+    # The person's "Run anyway" for the film's too large picture or clip model, for this run only.
+    runAnyway: list[Literal["image", "video"]] = Field(default_factory=list, max_length=2)
 
 
 class RenderRequest(_Body):
@@ -144,9 +146,9 @@ def _guard(fn: Any, *args: Any, **kwargs: Any) -> Any:
 # ---- shared with the agent tools ----
 def start_batch(request: Request, project_id: str, revision: int | None, what: str,
                 shot_ids: list[str] | None, force: bool, draft: bool | None = False,
-                count: int | None = None, take_id: str | None = None) -> Any:
+                count: int | None = None, take_id: str | None = None, run_anyway: Sequence[str] = ()) -> Any:
     draft = draft if what.startswith("more-") else bool(draft)  # only a variation reads None (the size rule)
-    batch = build_batch(request, project_id, what, shot_ids, force, draft, count, take_id)
+    batch = build_batch(request, project_id, what, shot_ids, force, draft, count, take_id, run_anyway=run_anyway)
     batch.start(revision)
     batch.start_thread()
     return batch
@@ -154,7 +156,7 @@ def start_batch(request: Request, project_id: str, revision: int | None, what: s
 
 def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str] | None, force: bool,
                 draft: bool | None = False, count: int | None = None, take_id: str | None = None,
-                batch_id: str | None = None) -> Any:
+                batch_id: str | None = None, run_anyway: Sequence[str] = ()) -> Any:
     """A batch wired to the studio generators and priced for the project's models, not yet started (``start`` for a
     new batch, ``resume`` for a paused one: ``batch_id`` is the paused record's id, which the generators tag their
     heavy-queue tickets with, so the batch's Cancel finds them)."""
@@ -178,6 +180,7 @@ def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str
                   # A redo keeps the pass of the take it redoes, so a draft take is redone at the draft size.
                   draft_sizes=_draft_sizes(project, draft_image, video) if draft or what.startswith(("redo-", "more-")) else None,
                   final_image_model=str(final_image["id"]) if final_image else None)
+    batch.run_anyway = tuple(run_anyway)
     if batch_id is not None:
         batch.id = batch_id
     wiring = studio_generators(request, batch.id, folder)
@@ -300,7 +303,7 @@ def redo(project_id: str, body: RevisionOnly) -> dict[str, Any]:
 @router.post("/api/storyboard/projects/{project_id}/batches")
 def create_batch(request: Request, project_id: str, body: BatchRequest) -> dict[str, Any]:
     batch = _guard(start_batch, request, project_id, body.revision, body.what, body.shotIds, body.force, body.draft,
-                   body.count, body.takeId)
+                   body.count, body.takeId, body.runAnyway)
     return {"batchId": batch.id, **_batch_info(project_id, batch.id)}
 
 

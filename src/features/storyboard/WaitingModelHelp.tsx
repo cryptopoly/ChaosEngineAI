@@ -11,12 +11,19 @@ import { engineMissingText, engineStatusText } from "../../components/studio/eng
 import type { StoryboardEstimate } from "../../api/storyboard";
 import type { TooLarge, WaitingModel } from "../../types";
 import type { ProjectAppTab } from "./ProjectShell";
+import type { UseStoryboardResult } from "./useStoryboard";
 
 const named = (name: string, reason: string): string =>
   i18next.t("studio:engineMissing.named", { name, reason, defaultValue: "{name}: {reason}" });
 
 /** "LTX-2.5: This model runs on the LTX-2.3 MLX engine, which is not installed yet.", and its size when that is a second reason. */
 export function waitingText(model: WaitingModel): string {
+  if (model.tooLarge?.overTotal) {
+    return i18next.t("studio:waitingModel.overTotal", {
+      name: model.name, need: model.tooLarge.needGb ?? "?",
+      defaultValue: "{name} is downloaded, but it cannot run on this computer: it takes about {need} GB, more than all of its memory. Choose a smaller model.",
+    });
+  }
   if (model.engineMissing) {
     const engine = engineMissingText(model.engineMissing);
     return named(model.name, model.tooLarge
@@ -73,8 +80,9 @@ export function tooLargeText({ needGb, usableGb }: TooLarge, name?: string | nul
 }
 
 /** On a step's own card: why its Make is off (`reason`), with the button that helps, or that the chosen model is probably
- * too large. */
-export function StepModelNote({ estimate, kind, reason, onOpenAppTab }: { estimate: StoryboardEstimate | null | undefined; kind: "image" | "video"; reason: string | null; onOpenAppTab?: OpenAppTab }) {
+ * too large, with the Studios' "Run anyway": without it the check before each run can still stop it. */
+export function StepModelNote({ estimate, kind, reason, onOpenAppTab, runAnyway }: { estimate: StoryboardEstimate | null | undefined; kind: "image" | "video"; reason: string | null; onOpenAppTab?: OpenAppTab; runAnyway?: UseStoryboardResult["runAnyway"] }) {
+  const { t } = useTranslation("studio");
   const waiting = estimate?.waiting?.[kind];
   const large = estimate?.tooLarge?.[kind];
   const text = reason ?? (large ? tooLargeText(large, kind === "image" ? estimate?.imageModel : estimate?.videoModel) : null);
@@ -83,6 +91,12 @@ export function StepModelNote({ estimate, kind, reason, onOpenAppTab }: { estima
     <div className="callout warning" role="note">
       <p>{text}</p>
       {waiting ? <div><WaitingModelHelp model={waiting} kind={kind} onOpenAppTab={onOpenAppTab} /></div> : null}
+      {runAnyway && !reason ? (
+        <label className="check-row">
+          <input type="checkbox" checked={runAnyway.accepted(kind)} onChange={(event) => runAnyway.accept(kind, event.target.checked)} />
+          {t("estimate.dangerAck", { defaultValue: "Run anyway. I accept that the backend may crash." })}
+        </label>
+      ) : null}
     </div>
   );
 }

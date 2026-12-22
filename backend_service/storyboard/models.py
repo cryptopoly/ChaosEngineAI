@@ -644,6 +644,7 @@ class BatchRecord(_Model):
     what: Literal["still", "clip", "both", "final", "redo-clip", "redo-still", "more-stills", "more-clips"]
     force: bool = False
     draft: bool = False  # a "Make drafts" run: the fast model at a smaller size
+    runAnyway: list[Literal["image", "video"]] = Field(default_factory=list, max_length=2)  # the person's "Run anyway"
     # paused: stopped between two steps (Pause, or the app stopped while it ran); its queued results are the
     # steps a resume runs. interrupted: stopped with nothing left it can resume (S3).
     state: BatchState = "queued"

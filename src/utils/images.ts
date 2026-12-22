@@ -266,6 +266,8 @@ export interface ImageGenerationSafety {
   modelFootprintGb: number;
   deviceMemoryGb: number;
   exceedsDevice: boolean;
+  /** The model takes more than all the memory of this computer, at any size: "Run anyway" is not offered, the backend refuses it too. */
+  cannotRun?: boolean;
   effectiveDevice: ImageEffectiveDevice;
   effectiveDeviceWasInferred: boolean;
   reason: string | null;
@@ -543,6 +545,7 @@ function assessImageGenerationSafetyForBudget(opts: {
       modelFootprintGb: fit.needGb,
       deviceMemoryGb: totalMemoryGb,
       exceedsDevice: judged.peakGb > freeGb,
+      cannotRun: Boolean(fit.overTotal),
       effectiveDevice,
       effectiveDeviceWasInferred,
       reason: fitReason(fit, judged, freeGb),

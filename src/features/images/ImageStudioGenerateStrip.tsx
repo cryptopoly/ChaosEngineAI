@@ -44,7 +44,7 @@ export function ImageStudioGenerateStrip({
   onSubmit,
 }: ImageStudioGenerateStripProps) {
   const { t } = useTranslation("studio");
-  const imageGenerateBlockedByDanger = dangerBlocked(imageSafety.riskLevel, dangerOverrideAck);
+  const imageGenerateBlockedByDanger = Boolean(imageSafety.cannotRun) || dangerBlocked(imageSafety.riskLevel, dangerOverrideAck);
   // No real model, engine or runtime: Generate stays off and says why, as in Video Studio (the backend refuses too).
   const imageNotReadyReason: string | null = !selectedImageVariant || imageBusy
     ? null
@@ -62,6 +62,8 @@ export function ImageStudioGenerateStrip({
     imageBusy || !selectedImageVariant || imageGenerateBlockedByDanger || imageNotReadyReason !== null;
   const imageGenerateTitle = imageNotReadyReason
     ? imageNotReadyReason
+    : imageSafety.cannotRun
+    ? imageSafety.reason ?? undefined
     : imageGenerateBlockedByDanger
     ? t("imageStudio.generateTitle.dangerBlocked", {
         defaultValue: "Danger-level configuration — tick the acknowledgement in the run estimate to proceed.",
@@ -83,7 +85,7 @@ export function ImageStudioGenerateStrip({
         basis={basis}
         risk={selectedImageVariant ? imageRiskShown : "safe"}
         busy={busyAdvice}
-        ack={{ checked: dangerOverrideAck, onChange: onAckChange }}
+        ack={imageSafety.cannotRun ? undefined : { checked: dangerOverrideAck, onChange: onAckChange }}
         action={
           <button
             className="primary-button"

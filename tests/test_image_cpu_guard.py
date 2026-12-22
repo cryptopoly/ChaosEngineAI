@@ -217,7 +217,7 @@ class LoadIsCheckedTests(unittest.TestCase):
         dev, name = "black-forest-labs/FLUX.1-dev", "flux1-dev-Q4_K_S.gguf"
         self.assertTrue(self._load(dev, 40.0, gguf=name)["loaded"])
         fallback = self._load(dev, 40.0, gguf=name, gguf_loads=False)
-        self.assertIn("GGUF load failed. This image model needs", fallback["error"])
+        self.assertIn("GGUF load failed. This model needs", fallback["error"])
         self.assertFalse(fallback["loaded"])
 
 

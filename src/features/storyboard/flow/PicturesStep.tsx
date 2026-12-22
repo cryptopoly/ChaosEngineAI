@@ -112,7 +112,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
           ) : null}
           {/* All made: the heading and its bar say so already (STUDIO-9). */}
         </ProgressLine>
-        <StepModelNote estimate={estimates.picture} kind="image" reason={noModel} onOpenAppTab={deps.onOpenAppTab} />
+        <StepModelNote estimate={estimates.picture} kind="image" reason={noModel} onOpenAppTab={deps.onOpenAppTab} runAnyway={story.runAnyway} />
         {noWords.length > 0 ? (
           <div className="flow-make__notice" role="note">
             <span>

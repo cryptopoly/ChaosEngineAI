@@ -107,7 +107,8 @@ export interface VideoStudioTabProps {
   onVideoDownload: (repo: string, modelId?: string) => void;
   /** The LTX-2.3 engine's install, started here or by a download on the Models page. */
   ltx2Install: UseLtx2InstallReturn;
-  onGenerateVideo: () => void;
+  /** ``runAnyway``: the person ticked "Run anyway" for these settings. */
+  onGenerateVideo: (options?: { runAnyway?: boolean }) => void;
   onOpenExternalUrl: (url: string) => void;
   onRestartServer: () => void;
   onInstallVideoOutputDeps: (packages?: readonly string[]) => Promise<InstallResult>;

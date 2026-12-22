@@ -71,6 +71,13 @@ def _variant(request: Any, kind: str, model: str | None) -> dict[str, Any]:
         raise RuntimeError(str(exc)) from exc
 
 
+def _run_anyway(batch_id: str, kind: str) -> bool:
+    """Whether the person said "Run anyway" for this half when they started the batch (``BatchRequest.runAnyway``)."""
+    from backend_service.storyboard.batch import BATCHES
+
+    return kind in getattr(BATCHES.get(batch_id), "run_anyway", ())
+
+
 def _is_draft(batch_id: str, shot_id: str) -> bool:
     """Whether the running batch makes this shot in the draft pass (a redo keeps the pass of the take it redoes)."""
     from backend_service.storyboard.batch import BATCHES
@@ -109,6 +116,8 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         fields["prompt"] = prompt[:4000]  # the request's limit: a long shot prompt plus the cast and style words
         if paths:
             fields["referenceImagePaths"] = paths
+        if _run_anyway(batch_id, "image"):
+            fields["runAnyway"] = True
         body = ImageGenerationRequest(**fields)
         try:
             with HEAVY_JOBS.slot("image", "storyboard", batch_turn.job_label(project, shot, "still"), batch=batch_id), \
@@ -201,6 +210,8 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         quick = fast_steps(variant) if _is_draft(batch_id, shot.id) and not shot.vocalClip else None
         if quick is not None:
             fields["steps"] = quick
+        if _run_anyway(batch_id, "video"):
+            fields["runAnyway"] = True
         body = VideoGenerationRequest(**fields)
         try:
             with HEAVY_JOBS.slot("video", "storyboard", batch_turn.job_label(project, shot, "clip"), batch=batch_id), \

@@ -481,7 +481,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
         gridTemplate={MODELS_ROW_GRID}
         renderRow={renderRow}
         emptyCatalog={
-          lists.state === "failed" ? <MusicListsFailed onRetry={lists.retry} />
+          lists.state === "failed" ? <MusicListsFailed retrying={lists.retrying} onRetry={lists.retry} />
             : lists.state === "loading" ? t("musicStudio.loading", { defaultValue: "Loading the music models…" })
               : t("musicModels.empty.catalog", { defaultValue: "No music models in the catalog yet." })
         }

@@ -134,3 +134,8 @@
 .music-lists__retry {
   margin-top: 8px;
 }
+/* While it tries again the button stays, with the focus on it. */
+.music-lists__retry .secondary-button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}

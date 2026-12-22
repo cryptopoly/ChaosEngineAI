@@ -272,8 +272,11 @@ describe("MusicModelsPage", () => {
   });
 
   it("says when the lists could not be read, with Try again", () => {
-    const html = renderToStaticMarkup(<p><MusicListsFailed onRetry={noop} /></p>);
+    const html = renderToStaticMarkup(<p><MusicListsFailed retrying={false} onRetry={noop} /></p>);
     expect(html).toMatch(/role="alert">The music models could not be loaded\.<.*<button[^>]*>Try again</);
+    const again = renderToStaticMarkup(<p><MusicListsFailed retrying onRetry={noop} /></p>);
+    expect(again).toMatch(/role="status">Loading the music models…<.*<button[^>]*aria-disabled="true"[^>]*>Try again</);
+    expect(again).not.toContain("could not be loaded");
   });
 });
 

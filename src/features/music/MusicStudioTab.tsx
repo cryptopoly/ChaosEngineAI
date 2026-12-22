@@ -159,7 +159,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
             header={header}
             inputs={
               <div className="empty-state music-studio__empty">
-                <p className="muted-text"><MusicListsFailed onRetry={lists.retry} /></p>
+                <p className="muted-text"><MusicListsFailed retrying={lists.retrying} onRetry={lists.retry} /></p>
               </div>
             }
           />

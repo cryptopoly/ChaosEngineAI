@@ -10,29 +10,35 @@ import "./musicStudio.css";
 export type MusicListsState = "loading" | "failed" | "ready";
 
 export function useMusicLists(ready: boolean, backendOnline: boolean, refreshMusicData: () => Promise<unknown>) {
-  const [failed, setFailed] = useState(false);
+  const [step, setStep] = useState<"loading" | "failed" | "retrying">("loading");
   useEffect(() => {
-    if (!backendOnline || ready) setFailed(false); // the next start of the backend is a new try
-    if (!backendOnline || ready || failed) return undefined;
+    if (!backendOnline || ready) setStep("loading"); // the next start of the backend is a new try
+    if (!backendOnline || ready || step === "failed") return undefined;
     let left = false;
     // It settles once every list has answered or failed, and never says which: a list still missing then has failed.
-    void refreshMusicData().finally(() => { if (!left) setFailed(true); });
+    void refreshMusicData().finally(() => { if (!left) setStep("failed"); });
     return () => { left = true; };
-  }, [backendOnline, ready, failed, refreshMusicData]);
-  const retry = useCallback(() => setFailed(false), []);
-  const state: MusicListsState = ready ? "ready" : failed ? "failed" : "loading";
-  return { state, retry };
+  }, [backendOnline, ready, step, refreshMusicData]);
+  const retry = useCallback(() => setStep("retrying"), []);
+  // A new try stays "failed" until the lists are there, so the button that was pressed keeps its place and the focus.
+  const state: MusicListsState = ready ? "ready" : step === "loading" ? "loading" : "failed";
+  return { state, retrying: step === "retrying", retry };
 }
 
 /** The sentence and the button for a list that could not be read; it goes inside a paragraph. */
-export function MusicListsFailed({ onRetry }: { onRetry: () => void }) {
+export function MusicListsFailed({ retrying, onRetry }: { retrying: boolean; onRetry: () => void }) {
   const { t } = useTranslation("errors");
+  const { t: tStudio } = useTranslation("studio");
   const { t: tCommon } = useTranslation("common");
   return (
     <>
-      <span role="alert">{t("musicModelsFailed", { defaultValue: "The music models could not be loaded." })}</span>
+      {retrying ? (
+        <span role="status">{tStudio("musicStudio.loading", { defaultValue: "Loading the music models…" })}</span>
+      ) : (
+        <span role="alert">{t("musicModelsFailed", { defaultValue: "The music models could not be loaded." })}</span>
+      )}
       <span className="button-row music-lists__retry">
-        <button type="button" className="secondary-button" onClick={onRetry}>
+        <button type="button" className="secondary-button" aria-disabled={retrying} onClick={retrying ? undefined : onRetry}>
           {tCommon("actions.tryAgain", { defaultValue: "Try again" })}
         </button>
       </span>

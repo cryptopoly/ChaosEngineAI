@@ -39,9 +39,24 @@ test("Music Models: loading, then failed with Try again, then the list", async (
   await page.waitForTimeout(2500);
   expect(catalog.asked).toBe(asked);
 
+  // A second failure leaves the keyboard where it was: on the button that was pressed.
+  const again = list.getByRole("button", { name: "Try again" });
   catalog.answer = "wait";
-  await list.getByRole("button", { name: "Try again" }).click();
+  await again.focus();
+  await page.keyboard.press("Enter");
   await expect(list).toContainText("Loading the music models…");
+  await expect(again).toBeFocused();
+  await page.keyboard.press("Enter"); // one try at a time
+  catalog.answer = "fail";
+  catalog.release();
+  await expect(list.getByRole("alert").filter({ hasText: FAILED })).toBeVisible();
+  await expect(again).toBeFocused();
+  expect(catalog.asked).toBe(asked + 1);
+
+  catalog.answer = "wait";
+  await again.click();
+  await expect(list).toContainText("Loading the music models…");
+  await expect(list).not.toContainText(FAILED);
   catalog.answer = "ok";
   catalog.release();
   await expect(list).toContainText("ACE-Step 1.5 turbo");

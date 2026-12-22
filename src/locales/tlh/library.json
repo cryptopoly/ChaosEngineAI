@@ -484,7 +484,13 @@
       },
       "favourite": null,
       "searchPlaceholderHub": null,
-      "newThreadShort": null
+      "newThreadShort": null,
+      "scan": {
+        "again": null,
+        "running": null,
+        "done": null,
+        "away": null
+      }
     },
     "hub": {
       "readme": {

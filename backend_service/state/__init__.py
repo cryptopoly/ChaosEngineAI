@@ -97,6 +97,7 @@ from backend_service.helpers.persistence import (
     _save_library_cache,
     MAX_BENCHMARK_RUNS,
 )
+from backend_service.helpers.hf_cache_paths import model_directory_root
 from backend_service.model_resolution import (
     infer_hf_repo_from_local_path,
     looks_like_repo_id,
@@ -120,6 +121,15 @@ from backend_service.helpers.network import (
 )
 
 _routing_log = logging.getLogger(__name__)
+
+
+def _folder_reachable(path: str) -> bool:
+    """Whether a model folder can be opened now: not when it is missing, or on a drive that is unplugged."""
+    try:
+        with os.scandir(path):
+            return True
+    except OSError:
+        return False
 
 
 def _path_key(path: str) -> tuple[Path, ...]:
@@ -259,13 +269,15 @@ class ChaosEngineState:
                 directories_snapshot = [dict(item) for item in self.settings["modelDirectories"]]
             fingerprint = _library_cache_fingerprint(directories_snapshot)
             library = _discover_local_models(directories_snapshot)
+            away = self._entries_of_away_folders(directories_snapshot)
             with self._lock:
+                # A newer scan started meanwhile: that one says when it is done.
                 if generation == self._library_scan_generation:
-                    self._library_cache = (time.time(), library)
+                    self._library_cache = (time.time(), library + away)
                     self._library_fingerprint = fingerprint
-                    self._persist_library_cache(library, fingerprint)
-                self._library_scan_done.set()
-                self._library_scan_started = False
+                    self._persist_library_cache(library + away, fingerprint)
+                    self._library_scan_done.set()
+                    self._library_scan_started = False
             return library
         if self._library_cache is not None:
             return self._filter_vanished_library_entries(self._library_cache[1])
@@ -280,18 +292,48 @@ class ChaosEngineState:
         # disappear from /api/workspace + load lookups without waiting for
         # the next full rescan. Cheap: library is capped at 500 entries,
         # ~sub-millisecond on local disks. Kicks a background rescan if
-        # anything was pruned so the persisted cache catches up.
+        # anything was pruned so the persisted cache catches up. Entries of a
+        # folder that is away as a whole (an unplugged drive) are left out
+        # too but stay in the cache, so they are back when the folder is.
         kept: list[dict[str, Any]] = []
         pruned = 0
+        reachable: dict[str, bool] = {}
         for entry in entries:
             path = entry.get("path")
             if path and not os.path.exists(path):
-                pruned += 1
+                root = str(entry.get("directoryPath") or "")
+                if root not in reachable:
+                    reachable[root] = not root or _folder_reachable(root)
+                pruned += reachable[root]
                 continue
             kept.append(entry)
         if pruned:
             self._kick_library_scan(force=True)
         return kept
+
+    def _entries_of_away_folders(self, directories: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """What the last scan found in the enabled folders that cannot be opened now, for the next cache."""
+        roots = {str(model_directory_root(item)) for item in directories if item.get("enabled", True)}
+        away = {root for root in roots if not _folder_reachable(root)}
+        if not away:
+            return []
+        if self._library_cache is not None:
+            cached = self._library_cache[1]
+        else:  # dropped when the folders change; the file still holds the last scan
+            cached = (_load_library_cache(self._library_cache_path) or {}).get("items") or []
+        return [e for e in cached if e.get("directoryPath") in away and not os.path.exists(str(e.get("path") or ""))]
+
+    def rescan_library(self) -> bool:
+        """Look through the model folders again in the background; the list found last is served meanwhile. False
+        when a scan runs already. ``libraryStatus`` reads "scanning" until the scan ends, whoever started it."""
+        if self._library_provider is not None:
+            return False
+        with self._lock:
+            self._library_scan_done.clear()
+            if self._library_scan_started:
+                return False
+            self._kick_library_scan()
+        return True
 
     def _persist_library_cache(
         self,
@@ -343,6 +385,7 @@ class ChaosEngineState:
         try:
             fingerprint = _library_cache_fingerprint(directories_snapshot)
             library = _discover_local_models(directories_snapshot)
+            away = self._entries_of_away_folders(directories_snapshot)
         except Exception as exc:
             self.add_log("library", "error", f"Library scan failed: {exc}")
             with self._lock:
@@ -353,10 +396,10 @@ class ChaosEngineState:
         with self._lock:
             if generation != self._library_scan_generation:
                 return
-            self._library_cache = (time.time(), library)
+            self._library_cache = (time.time(), library + away)
             self._library_fingerprint = fingerprint
             self._library_scan_started = False
-            self._persist_library_cache(library, fingerprint)
+            self._persist_library_cache(library + away, fingerprint)
             self._library_scan_done.set()
         self.add_log("library", "info", f"Discovered {len(library)} local model entries.")
         self.add_activity(
@@ -368,7 +411,14 @@ class ChaosEngineState:
         )
 
     def _settings_payload(self, library: list[dict[str, Any]]) -> dict[str, Any]:
-        return _settings.settings_payload(self, library)
+        payload = _settings.settings_payload(self, library)
+        # Models found in a folder that cannot be opened now: not listed, so the folder says how many (SC-9).
+        cached = (self._library_cache or (0.0, []))[1]
+        for folder in payload["modelDirectories"]:
+            root = str(model_directory_root(folder))
+            held = sum(1 for item in cached if item.get("directoryPath") == root) if folder.get("enabled", True) else 0
+            folder["awayModelCount"] = held if held and not _folder_reachable(root) else 0
+        return payload
 
     def _system_snapshot(self) -> dict[str, Any]:
         try:

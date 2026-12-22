@@ -40,6 +40,7 @@ import type { HubSearchState } from "../../hooks/useHubSearch";
 import { sizeLabel } from "../../utils";
 import { hasDedicatedGpu } from "../dashboard/chatPick";
 import { ChatModelRow, type ChatLaunchAction } from "./ChatModelRow";
+import { LibraryScan, type LibraryScanProps } from "./LibraryScan";
 import { chatFilterGroups } from "./chatFilters";
 import { chatSortOptions } from "./chatSort";
 import { HUB_GRID, HUB_GRID_NARROW, useHubTable } from "./hub/useHubTable";
@@ -56,6 +57,8 @@ export interface ChatModelsPageProps {
   /** The chat library (``isChatLibraryItem``). */
   library: LibraryItem[];
   activeDownloads: Record<string, DownloadStatus>;
+  /** "Scan again", and the folders that cannot be opened now. */
+  scan: Omit<LibraryScanProps, "library">;
 
   searchInput: string;
   onSearchInputChange: (value: string) => void;
@@ -109,6 +112,7 @@ export function ChatModelsPage({
   families,
   library,
   activeDownloads,
+  scan,
   searchInput,
   onSearchInputChange,
   hub,
@@ -304,6 +308,7 @@ export function ChatModelsPage({
               <p>{shareNotice.text}</p>
             </div>
           ) : null}
+          <LibraryScan library={library} {...scan} />
           <ImportModelsPanel />
         </div>
       }

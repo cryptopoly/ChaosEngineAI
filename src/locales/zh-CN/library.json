@@ -484,7 +484,13 @@
       },
       "favourite": "收藏",
       "searchPlaceholderHub": "在此和 Hugging Face 上搜索模型，或粘贴 owner/repo 或 huggingface.co 链接...",
-      "newThreadShort": null
+      "newThreadShort": null,
+      "scan": {
+        "again": "重新扫描",
+        "running": "正在扫描...",
+        "done": "扫描完成：磁盘上有 {total} 个聊天模型，新增 {added} 个，{gone} 个已不存在。",
+        "away": "现在无法打开 {folder}，因此之前在其中找到的 {count} 个模型未列出。请重新连接该驱动器，或在设置中更改文件夹。"
+      }
     },
     "hub": {
       "readme": {

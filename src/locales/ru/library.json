@@ -484,7 +484,13 @@
       },
       "favourite": "Избранное",
       "searchPlaceholderHub": "Ищите модели здесь и на Hugging Face или вставьте owner/repo или ссылку huggingface.co...",
-      "newThreadShort": null
+      "newThreadShort": null,
+      "scan": {
+        "again": "Искать снова",
+        "running": "Идёт поиск...",
+        "done": "Поиск завершён. Моделей для чата на диске: {total}, новых: {added}, больше не найдено: {gone}.",
+        "away": "Папку {folder} сейчас не открыть, поэтому найденные в ней раньше модели ({count}) не показаны. Подключите диск снова или измените папку в настройках."
+      }
     },
     "hub": {
       "readme": {

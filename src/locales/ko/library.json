@@ -484,7 +484,13 @@
       },
       "favourite": "즐겨찾기",
       "searchPlaceholderHub": "여기와 Hugging Face에서 모델을 검색하거나 owner/repo 또는 huggingface.co 링크를 붙여 넣으세요...",
-      "newThreadShort": null
+      "newThreadShort": null,
+      "scan": {
+        "again": "다시 검색",
+        "running": "검색 중...",
+        "done": "검색 완료: 디스크의 채팅 모델 {total}개, 새로 찾음 {added}개, 더 이상 없음 {gone}개.",
+        "away": "지금 {folder} 폴더를 열 수 없어 이전에 그곳에서 찾은 모델 {count}개가 목록에 나오지 않습니다. 드라이브를 다시 연결하거나 설정에서 폴더를 바꾸세요."
+      }
     },
     "hub": {
       "readme": {

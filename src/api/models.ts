@@ -102,6 +102,11 @@ export interface DeleteDownloadResult {
   state: "deleted" | "not_found";
 }
 
+/** Look through the model folders again. Answers at once; ``workspace.libraryStatus`` says when the scan has ended. */
+export async function rescanLibrary(): Promise<{ libraryStatus: "scanning" | "ready"; started: boolean }> {
+  return await postJson("/api/models/rescan");
+}
+
 /** ``file`` picks one quant of a GGUF repo; without it the backend resumes the saved pick or the usual files. */
 export async function downloadModel(repo: string, file?: string): Promise<DownloadStatus> {
   const result = await postJson<{ download: DownloadStatus }>("/api/models/download", file ? { repo, file } : { repo });

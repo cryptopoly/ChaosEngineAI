@@ -484,7 +484,13 @@
       },
       "favourite": "Favorit",
       "searchPlaceholderHub": "Suche Modelle hier und auf Hugging Face oder füge owner/repo oder einen huggingface.co-Link ein...",
-      "newThreadShort": null
+      "newThreadShort": null,
+      "scan": {
+        "again": "Erneut suchen",
+        "running": "Suche läuft...",
+        "done": "Suche beendet: {total, plural, one {# Chatmodell} other {# Chatmodelle}} auf der Festplatte, {added} neu, {gone} nicht mehr da.",
+        "away": "{folder} lässt sich gerade nicht öffnen. {count, plural, one {Das # Modell, das dort gefunden wurde, fehlt} other {Die # Modelle, die dort gefunden wurden, fehlen}} deshalb in der Liste. Schließ das Laufwerk wieder an oder ändere den Ordner in den Einstellungen."
+      }
     },
     "hub": {
       "readme": {

@@ -325,6 +325,15 @@ def download_model(request: Request, body: DownloadModelRequest) -> dict[str, An
     return {"download": state.start_download(body.repo, allow_patterns=stt_repo_allow_patterns(body.repo), **picked)}
 
 
+@router.post("/api/models/rescan")
+def rescan_library(request: Request) -> dict[str, Any]:
+    """Look through the model folders again (SC-9). Answers at once; the workspace's ``libraryStatus`` says when the
+    scan has ended. ``started`` is false when a scan was running already, which is then the one to wait for."""
+    state = request.app.state.chaosengine
+    started = state.rescan_library()
+    return {"libraryStatus": "ready" if state._library_scan_done.is_set() else "scanning", "started": started}
+
+
 @router.get("/api/models/download/status")
 def download_status(request: Request) -> dict[str, Any]:
     state = request.app.state.chaosengine

@@ -484,7 +484,13 @@
       },
       "favourite": "お気に入り",
       "searchPlaceholderHub": "ここと Hugging Face でモデルを検索、または owner/repo か huggingface.co のリンクを貼り付け...",
-      "newThreadShort": null
+      "newThreadShort": null,
+      "scan": {
+        "again": "もう一度スキャン",
+        "running": "スキャン中...",
+        "done": "スキャン完了: ディスク上のチャットモデル {total} 個、新規 {added} 個、見つからなくなったもの {gone} 個。",
+        "away": "{folder} を今は開けないため、以前そこで見つかった {count} 個のモデルは一覧に表示されません。ドライブを接続し直すか、設定でフォルダーを変更してください。"
+      }
     },
     "hub": {
       "readme": {

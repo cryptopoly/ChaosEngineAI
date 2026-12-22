@@ -484,7 +484,13 @@
       },
       "favourite": "Favourite",
       "searchPlaceholderHub": "Search models here and on Hugging Face, or paste owner/repo or a huggingface.co link...",
-      "newThreadShort": "Chat"
+      "newThreadShort": "Chat",
+      "scan": {
+        "again": "Scan again",
+        "running": "Scanning...",
+        "done": "Scan finished: {total, plural, one {# chat model} other {# chat models}} on disk, {added} new, {gone} no longer there.",
+        "away": "{folder} cannot be opened now, so the {count, plural, one {# model} other {# models}} found there before {count, plural, one {is} other {are}} not listed. Connect the drive again, or change the folder in Settings."
+      }
     },
     "hub": {
       "readme": {

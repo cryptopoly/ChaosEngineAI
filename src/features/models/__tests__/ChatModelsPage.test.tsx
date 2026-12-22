@@ -28,6 +28,7 @@ function render(overrides: Partial<ChatModelsPageProps> = {}): string {
     families: [],
     library: [],
     activeDownloads: {},
+    scan: { status: "ready", folders: [], onRescan: async () => undefined },
     searchInput: "",
     onSearchInputChange: vi.fn(),
     hub: makeHubState(),

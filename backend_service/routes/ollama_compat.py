@@ -35,13 +35,13 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
-from starlette.responses import StreamingResponse
 
 from backend_service.models import (
     OpenAIChatCompletionRequest,
     OpenAIEmbeddingsRequest,
     OpenAIMessage,
 )
+from backend_service.state.replies import StreamingReply
 
 router = APIRouter()
 
@@ -178,7 +178,7 @@ async def _iter_sse_events(body_iterator) -> Any:
                     yield line[len("data:"):].strip()
 
 
-def _ollama_stream(openai_response: StreamingResponse, *, model: str, mode: str) -> StreamingResponse:
+def _ollama_stream(openai_response: StreamingReply, *, model: str, mode: str) -> StreamingReply:
     """Wrap an OpenAI SSE StreamingResponse as native-API NDJSON.
 
     ``mode`` is ``"chat"`` (emit ``message.content`` deltas) or
@@ -236,7 +236,7 @@ def _ollama_stream(openai_response: StreamingResponse, *, model: str, mode: str)
                 }
             yield json.dumps(final) + "\n"
 
-    return StreamingResponse(ndjson(), media_type="application/x-ndjson")
+    return StreamingReply(ndjson(), gone=openai_response.gone, media_type="application/x-ndjson")
 
 
 # --------------------------------------------------------------------------
@@ -305,7 +305,7 @@ def ollama_chat(request: Request, body: OllamaChatRequest):
     )
     result = state.openai_chat_completion(oai_req)
     model_label = body.model or "chaosengine"
-    if isinstance(result, StreamingResponse):
+    if isinstance(result, StreamingReply):
         return _ollama_stream(result, model=model_label, mode="chat")
     # Non-streaming dict → single native chat object.
     choice = (result.get("choices") or [{}])[0]
@@ -339,7 +339,7 @@ def ollama_generate(request: Request, body: OllamaGenerateRequest):
     )
     result = state.openai_chat_completion(oai_req)
     model_label = body.model or "chaosengine"
-    if isinstance(result, StreamingResponse):
+    if isinstance(result, StreamingReply):
         return _ollama_stream(result, model=model_label, mode="generate")
     choice = (result.get("choices") or [{}])[0]
     msg = choice.get("message") or {}

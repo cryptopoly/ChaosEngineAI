@@ -12,10 +12,16 @@ and segfaulty if it cohabits with PyTorch in the same address space).
 - ``close()`` — graceful terminate, escalate to SIGKILL after 5 s.
 - ``is_alive()`` — for health probes.
 
-Stdout reads run on a daemon ``Thread`` so the request-side timeout
-fires precisely instead of blocking on a slow line. ``_lock`` serialises
-requests so two callers can't interleave their JSON-RPC traffic on the
-same pipe.
+The worker answers one request at a time, in the order they were written. So
+each request waits for its turn, gets its own queue of lines, and the thread
+that reads stdout ends the turn when the last line of the answer is in. Nobody
+holds a lock while reading: a caller that stops reading, or that asks the
+worker something else in the middle of a reply, can neither block the others
+nor receive their lines.
+
+Everything that belongs to one process is in ``_Worker``. A request keeps to
+the worker it was made for: after ``close()`` it fails, and never reaches the
+next process.
 
 Stderr is read all the time too, keeping only its last part for the error
 text. Left unread, a worker that prints more than the pipe holds (64 KB)
@@ -28,17 +34,119 @@ from __future__ import annotations
 
 import json
 import subprocess
+import time
 from queue import Empty, Queue
-from threading import Lock, Thread
+from threading import Condition, Lock, Thread
 from typing import Any, Callable, Iterator
 
 from backend_service.inference._constants import (
     DEFAULT_MLX_TIMEOUT_SECONDS,
     WORKSPACE_ROOT,
 )
+from backend_service.inference._reply_stop import ReplyStopped, stop_asked
 
 
 _STDERR_TAIL_BYTES = 16 * 1024
+_TURN_CHECK_SECONDS = 0.25  # how often a request that waits for its turn looks whether it was stopped
+_UNLOADED = "The model was unloaded before the reply was finished."
+
+
+def _ends_the_answer(response: dict[str, Any]) -> bool:
+    return not response.get("ok", False) or bool(response.get("done")) or "result" in response
+
+
+class _Worker:
+    """One worker process, its pipes, and whose turn it is."""
+
+    def __init__(self, process: subprocess.Popen[str]) -> None:
+        self.process = process
+        self.ended: str | None = None  # why no more answers will come
+        self._turn = Condition(Lock())
+        # The queue of the request whose turn it is: responses, a line that is not JSON as it came, None at the end.
+        self._answers: Queue[dict[str, Any] | str | None] | None = None
+        self._patience = 0.0
+        self._heard = 0.0
+        self._stderr_tail = bytearray()
+        self._stderr_thread = Thread(target=self._pump_stderr, daemon=True)
+        self._stderr_thread.start()
+        Thread(target=self._pump_stdout, daemon=True).start()
+
+    def _pump_stdout(self) -> None:
+        assert self.process.stdout is not None
+        try:
+            for line in self.process.stdout:
+                self._heard = time.monotonic()
+                with self._turn:
+                    if self._answers is None:
+                        continue  # nobody asked
+                    try:
+                        response = json.loads(line)
+                    except json.JSONDecodeError:
+                        self._answers.put(line.rstrip("\n"))
+                        continue
+                    self._answers.put(response)
+                    if _ends_the_answer(response):
+                        self._answers = None
+                        self._turn.notify_all()
+        except (OSError, ValueError):  # closed under us
+            pass
+        self.end(None if self.ended else f"MLX worker exited unexpectedly: {self._exit_detail()}")
+
+    def _pump_stderr(self) -> None:
+        # Bytes, not text: one undecodable character must not end this thread.
+        assert self.process.stderr is not None
+        try:
+            while chunk := self.process.stderr.buffer.read1(65536):
+                self._stderr_tail += chunk
+                del self._stderr_tail[:-_STDERR_TAIL_BYTES]
+        except (OSError, ValueError):  # closed under us
+            pass
+
+    def _exit_detail(self) -> str:
+        """What the worker last printed to stderr, or how it ended; call it once the worker has ended."""
+        self._stderr_thread.join(timeout=2)
+        stderr = bytes(self._stderr_tail).decode("utf-8", "replace").strip()
+        if stderr:
+            return stderr
+        try:
+            return_code = self.process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            return_code = None
+        if return_code == -9:
+            return (
+                "worker was SIGKILLed by the OS. This usually means memory pressure "
+                "during MLX model load or startup."
+            )
+        return f"worker exited with code {return_code}"
+
+    def end(self, why: str | None) -> None:
+        """No more answers: the request being answered and every one that waits fail now, with the first reason given."""
+        with self._turn:
+            self.ended = self.ended or why
+            answers, self._answers = self._answers, None
+            self._turn.notify_all()
+        if answers is not None:
+            answers.put(None)
+
+    def ask(self, payload: dict[str, Any], *, patience: float) -> Queue[dict[str, Any] | str | None]:
+        """Wait for this request's turn, write it, and return the queue its answer comes in on."""
+        answers: Queue[dict[str, Any] | str | None] = Queue()
+        with self._turn:
+            while self.ended is None and self._answers is not None:
+                if stop_asked():
+                    raise ReplyStopped("Stopped while waiting for the model to finish another reply.")
+                # The caller whose turn it is may have stopped reading, so its time limit is kept here too.
+                if time.monotonic() - self._heard > self._patience:
+                    raise Empty
+                self._turn.wait(_TURN_CHECK_SECONDS)
+            if self.ended is not None:
+                raise RuntimeError(self.ended)
+            self._answers, self._patience, self._heard = answers, patience, time.monotonic()
+        # Written outside the condition: a long prompt can fill the pipe before the worker reads it.
+        assert self.process.stdin is not None
+        self.process.stdin.write(json.dumps(payload) + "\n")
+        self.process.stdin.flush()
+        return answers
 
 
 class JsonRpcProcess:
@@ -46,61 +154,35 @@ class JsonRpcProcess:
         self.command = command
         self.timeout = timeout
         self.process: subprocess.Popen[str] | None = None
-        self._stdout_queue: Queue[str | None] = Queue()
-        self._reader_thread: Thread | None = None
-        self._stderr_tail = bytearray()
-        self._stderr_thread: Thread | None = None
-        self._lock = Lock()
-
-    def _pump_stdout(self) -> None:
-        assert self.process is not None and self.process.stdout is not None
-        for line in self.process.stdout:
-            self._stdout_queue.put(line.rstrip("\n"))
-        self._stdout_queue.put(None)
-
-    @staticmethod
-    def _pump_stderr(stream: Any, tail: bytearray) -> None:
-        # Bytes, not text: one undecodable character must not end this thread.
-        try:
-            while chunk := stream.read1(65536):
-                tail += chunk
-                del tail[:-_STDERR_TAIL_BYTES]
-        except (OSError, ValueError):  # closed under us
-            pass
-
-    def _stderr_text(self) -> str:
-        """The last part of what the worker printed to stderr; call it once the worker has ended."""
-        if self._stderr_thread is not None:
-            self._stderr_thread.join(timeout=2)
-        return bytes(self._stderr_tail).decode("utf-8", "replace").strip()
+        self._worker: _Worker | None = None
+        self._lock = Lock()  # held only to start or to let go of a worker
 
     def start(self) -> None:
-        if self.process is not None and self.process.poll() is None:
-            return
+        self._running_worker()
 
-        self.process = subprocess.Popen(
-            self.command,
-            cwd=str(WORKSPACE_ROOT),
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            bufsize=1,
-        )
-        self._stdout_queue = Queue()
-        self._reader_thread = Thread(target=self._pump_stdout, daemon=True)
-        self._reader_thread.start()
-        self._stderr_tail = bytearray()
-        self._stderr_thread = Thread(
-            target=self._pump_stderr, args=(self.process.stderr.buffer, self._stderr_tail), daemon=True,
-        )
-        self._stderr_thread.start()
+    def _running_worker(self) -> _Worker:
+        with self._lock:
+            if self._worker is None or self._worker.ended is not None or self._worker.process.poll() is not None:
+                self.process = subprocess.Popen(
+                    self.command,
+                    cwd=str(WORKSPACE_ROOT),
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    bufsize=1,
+                )
+                self._worker = _Worker(self.process)
+            return self._worker
 
     def close(self, *, force: bool = False) -> None:
-        if self.process is None:
+        self._close(self._worker, _UNLOADED, force=force)
+
+    def _close(self, worker: _Worker | None, why: str, *, force: bool = False) -> None:
+        if worker is None:
             return
 
-        # Capture + null the reference up-front so a TimeoutExpired below
+        # Let go of the worker up-front so a TimeoutExpired below
         # cannot leave us with a half-closed engine pointing at a dying
         # PID. The MLX HTML-challenge dual-load bug came from exactly that
         # path: ``wait(timeout=5)`` raised on a 47 GB unmap, the exception
@@ -108,9 +190,13 @@ class JsonRpcProcess:
         # never got nulled, and the next load spawned a second worker
         # while the first was still resident. Mirrors the pattern in
         # ``LlamaCppEngine._cleanup_process``.
-        process = self.process
-        self.process = None
+        with self._lock:
+            if self._worker is worker:
+                self._worker = None
+                self.process = None
+        worker.end(why)
 
+        process = worker.process
         try:
             if process.stdin is not None and process.poll() is None:
                 process.stdin.close()
@@ -139,17 +225,6 @@ class JsonRpcProcess:
         """Return True if the worker process is running."""
         return self.process is not None and self.process.poll() is None
 
-    @staticmethod
-    def _exit_detail(stderr: str, return_code: int | None) -> str:
-        if stderr:
-            return stderr
-        if return_code == -9:
-            return (
-                "worker was SIGKILLed by the OS. This usually means memory pressure "
-                "during MLX model load or startup."
-            )
-        return f"worker exited with code {return_code}"
-
     def request(self, payload: dict[str, Any], *, timeout: float | None = None) -> dict[str, Any]:
         return self.request_with_progress(payload, on_progress=None, timeout=timeout)
 
@@ -160,126 +235,55 @@ class JsonRpcProcess:
         *,
         timeout: float | None = None,
     ) -> dict[str, Any]:
-        effective_timeout = timeout if timeout is not None else self.timeout
-        with self._lock:
-            self.start()
-            assert self.process is not None and self.process.stdin is not None
+        for response in self._answers(self._running_worker(), payload, timeout if timeout is not None else self.timeout):
+            # Intermediate progress message — keep reading.
+            if "result" not in response and "progress" in response:
+                if on_progress is not None:
+                    try:
+                        on_progress(response.get("progress") or {})
+                    except Exception:
+                        pass
+                continue
 
-            try:
-                self.process.stdin.write(json.dumps(payload) + "\n")
-                self.process.stdin.flush()
-            except OSError as exc:
-                self.close()
-                raise RuntimeError(f"Native worker stdin failed: {exc}") from exc
-
-            while True:
-                try:
-                    line = self._stdout_queue.get(timeout=effective_timeout)
-                except Empty as exc:
-                    self.close()
-                    raise RuntimeError(
-                        f"Timed out waiting for the MLX worker after {effective_timeout:.0f}s."
-                    ) from exc
-
-                if line is None:
-                    stderr = self._stderr_text()
-                    return_code = self.process.poll() if self.process else None
-                    self.close()
-                    detail = self._exit_detail(stderr, return_code)
-                    raise RuntimeError(f"MLX worker exited unexpectedly: {detail}")
-
-                try:
-                    response = json.loads(line)
-                except json.JSONDecodeError as exc:
-                    self.close()
-                    raise RuntimeError(f"MLX worker returned invalid JSON: {line}") from exc
-
-                if not response.get("ok", False):
-                    raise RuntimeError(str(response.get("error") or "MLX worker returned an unknown error."))
-
-                # Intermediate progress message — keep reading.
-                if "result" not in response and "progress" in response:
-                    if on_progress is not None:
-                        try:
-                            on_progress(response.get("progress") or {})
-                        except Exception:
-                            pass
-                    continue
-
-                result = response.get("result")
-                if not isinstance(result, dict):
-                    raise RuntimeError("MLX worker returned an invalid result payload.")
-                return result
+            result = response.get("result")
+            if not isinstance(result, dict):
+                break
+            return result
+        raise RuntimeError("MLX worker returned an invalid result payload.")
 
     def stream_request(self, payload: dict[str, Any]) -> Iterator[dict[str, Any]]:
-        with self._lock:
-            self.start()
-            assert self.process is not None and self.process.stdin is not None
+        """The lines of the answer. A caller may stop reading at any point: the worker cannot be interrupted, so it
+        writes the rest of the reply, which is thrown away, and the next request waits for that."""
+        return self._answers(self._running_worker(), payload, self.timeout)
 
-            try:
-                self.process.stdin.write(json.dumps(payload) + "\n")
-                self.process.stdin.flush()
-            except OSError as exc:
-                self.close()
-                raise RuntimeError(f"Native worker stdin failed: {exc}") from exc
+    def _answers(self, worker: _Worker, payload: dict[str, Any], timeout: float) -> Iterator[dict[str, Any]]:
+        try:
+            answers = worker.ask(payload, patience=timeout)
+        except Empty:
+            self._close(worker, f"Timed out waiting for the MLX worker after {timeout:.0f}s.")
+            raise RuntimeError(worker.ended) from None
+        except (OSError, ValueError) as exc:  # ValueError: stdin was closed under us
+            self._close(worker, f"Native worker stdin failed: {exc}")
+            raise RuntimeError(worker.ended) from exc
 
-        for response in self._stream_responses():
-            try:
-                yield response
-            except GeneratorExit:
-                # The consumer stopped early (runaway guard, a client that
-                # disconnected). The worker cannot be interrupted and keeps
-                # writing this reply; left in the queue, those lines were read
-                # as the answer to the next request ("invalid result payload").
-                if not response.get("done"):
-                    self._drain_abandoned_stream()
-                raise
-            if response.get("done"):
-                return
-
-    def _drain_abandoned_stream(self) -> None:
-        """Discard the rest of an abandoned stream, up to its ``done`` line."""
-        while self.process is not None:
-            try:
-                line = self._stdout_queue.get(timeout=self.timeout)
-            except Empty:
-                self.close()
-                return
-            if line is None:
-                self.close()
-                return
-            try:
-                response = json.loads(line)
-            except json.JSONDecodeError:
-                self.close()
-                return
-            if response.get("done") or not response.get("ok", False):
-                return
-
-    def _stream_responses(self) -> Iterator[dict[str, Any]]:
         while True:
             try:
-                line = self._stdout_queue.get(timeout=self.timeout)
+                response = answers.get(timeout=timeout)
             except Empty as exc:
-                self.close()
-                raise RuntimeError("Timed out waiting for the MLX worker.") from exc
+                self._close(worker, f"Timed out waiting for the MLX worker after {timeout:.0f}s.")
+                raise RuntimeError(worker.ended) from exc
 
-            if line is None:
-                stderr = self._stderr_text()
-                return_code = self.process.poll() if self.process else None
-                self.close()
-                detail = self._exit_detail(stderr, return_code)
-                raise RuntimeError(f"MLX worker exited unexpectedly: {detail}")
+            if response is None:
+                self._close(worker, _UNLOADED)
+                raise RuntimeError(worker.ended)
 
-            try:
-                response = json.loads(line)
-            except json.JSONDecodeError as exc:
-                self.close()
-                raise RuntimeError(f"MLX worker returned invalid JSON: {line}") from exc
+            if isinstance(response, str):
+                self._close(worker, f"MLX worker returned invalid JSON: {response}")
+                raise RuntimeError(worker.ended)
 
             if not response.get("ok", False):
                 raise RuntimeError(str(response.get("error") or "MLX worker returned an unknown error."))
 
             yield response
-            if response.get("done"):
+            if _ends_the_answer(response):
                 return

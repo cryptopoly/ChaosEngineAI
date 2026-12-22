@@ -22,13 +22,13 @@ Extracted as part of the v0.8.0 Phase 1a-6 refactor.
 from __future__ import annotations
 
 import json
+import threading
 import time
 import types
 import uuid
 from typing import TYPE_CHECKING, Any
 
 from fastapi import HTTPException
-from starlette.responses import StreamingResponse
 
 from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.models import (
@@ -36,6 +36,7 @@ from backend_service.models import (
     OpenAIChatCompletionRequest,
     OpenAIEmbeddingsRequest,
 )
+from backend_service.state.replies import ReplyCount, StreamingReply, error_text, on_own_thread
 
 
 if TYPE_CHECKING:
@@ -216,7 +217,18 @@ def _reply_tool_calls(result: Any, tools: list[dict[str, Any]] | None) -> tuple[
 
 def openai_chat_completion(
     state: ChaosEngineState, request: OpenAIChatCompletionRequest
-) -> dict[str, Any] | StreamingResponse:
+) -> dict[str, Any] | StreamingReply:
+    counted = ReplyCount(state)
+    try:
+        return _chat_completion(state, request, counted)
+    except BaseException:  # a stream that started lowers the count itself when it ends
+        counted.end()
+        raise
+
+
+def _chat_completion(
+    state: ChaosEngineState, request: OpenAIChatCompletionRequest, counted: ReplyCount
+) -> dict[str, Any] | StreamingReply:
     if not request.messages:
         raise HTTPException(status_code=400, detail="At least one message is required.")
     if _model_keys(request.model) & {LOADED_MODEL_ALIAS}:
@@ -314,7 +326,7 @@ def openai_chat_completion(
         except RuntimeError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
 
-        state.active_requests += 1
+        counted.begin()
         model_ref = target_info.ref
         model_tag = target_info.name
         completion_id = f"chatcmpl-{uuid.uuid4().hex[:24]}"
@@ -371,6 +383,8 @@ def openai_chat_completion(
                 oai_json_schema = schema_obj
 
     if request.stream:
+        gone = threading.Event()  # the client closed the stream: stop writing for it
+
         def _stream_chunks():
             stream_start = time.perf_counter()
             with state._lock:
@@ -399,6 +413,8 @@ def openai_chat_completion(
                     samplers=oai_samplers or None,
                     json_schema=oai_json_schema,
                 ):
+                    if gone.is_set():
+                        break
                     if chunk.text and request.tools:
                         # A call may sit in the text (the MLX path), so with tools the text is held and
                         # sent once the calls are known (FU-258).
@@ -457,14 +473,15 @@ def openai_chat_completion(
                         }
                         yield f"data: {json.dumps(done_chunk)}\n\n"
                 yield "data: [DONE]\n\n"
-            except RuntimeError as exc:
-                with state._lock:
-                    state.add_log("server", "error", f"[{model_tag}] Streaming failed: {exc}")
+            except Exception as exc:  # not only RuntimeError: an engine can also lose its connection
+                if not gone.is_set():
+                    with state._lock:
+                        state.add_log("server", "error", f"[{model_tag}] Streaming failed: {error_text(exc)}")
             finally:
                 elapsed = round(time.perf_counter() - stream_start, 2)
                 tok_s = round(token_count / elapsed, 1) if elapsed > 0 else 0
                 with state._lock:
-                    state.active_requests = max(0, state.active_requests - 1)
+                    counted.end()
                     state.requests_served += 1
                     state.add_log(
                         "server", "info",
@@ -472,8 +489,9 @@ def openai_chat_completion(
                         f"({tok_s} tok/s{f', {prompt_tokens} prompt tokens' if prompt_tokens else ''}).",
                     )
 
-        return StreamingResponse(
-            _stream_chunks(),
+        return StreamingReply(
+            on_own_thread(_stream_chunks(), name=f"api-reply-{completion_id}", gone=gone, stopped=gone.is_set),
+            gone=gone,
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "Connection": "keep-alive"},
         )
@@ -494,11 +512,11 @@ def openai_chat_completion(
             samplers=oai_samplers or None,
             json_schema=oai_json_schema,
         )
-    except RuntimeError as exc:
+    except Exception as exc:  # not only RuntimeError: an engine can also lose its connection
         with state._lock:
-            state.active_requests = max(0, state.active_requests - 1)
-            state.add_log("server", "error", f"[{model_tag}] Generation failed: {exc}")
-        raise HTTPException(status_code=400 if isinstance(exc, RequestNotUsable) else 500, detail=str(exc)) from exc
+            state.add_log("server", "error", f"[{model_tag}] Generation failed: {error_text(exc)}")
+        raise HTTPException(status_code=400 if isinstance(exc, RequestNotUsable) else 500,
+                            detail=error_text(exc)) from exc
 
     gen_elapsed = round(time.perf_counter() - gen_start, 2)
     message: dict[str, Any] = {"role": "assistant", "content": result.text}
@@ -508,7 +526,7 @@ def openai_chat_completion(
         message = {"role": "assistant", "content": visible or None, "tool_calls": calls}
         finish_reason = "tool_calls"
     with state._lock:
-        state.active_requests = max(0, state.active_requests - 1)
+        counted.end()
         state.requests_served += 1
         state.add_log(
             "server", "info",

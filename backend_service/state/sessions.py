@@ -51,6 +51,7 @@ from backend_service.state._helpers import (
 )
 from backend_service.state.documents import session_docs_dir
 from backend_service.state.replies import ReplyCount, reply_failure, with_unanswered_joined
+from backend_service.state.turns import give_message_ids
 
 
 if TYPE_CHECKING:
@@ -160,6 +161,7 @@ def promote_session(state: ChaosEngineState, session: dict[str, Any]) -> None:
 def persist_sessions(state: ChaosEngineState) -> None:
     from backend_service.app import _save_chat_sessions
 
+    give_message_ids(state.chat_sessions)
     failed_before = getattr(state, "_chats_unsaved", False)
     try:
         _save_chat_sessions(state.chat_sessions, state._chat_sessions_path)
@@ -311,20 +313,10 @@ def _reply_and_its_prompt(
     return session, target, messages[message_index - 1], messages[: message_index - 1]
 
 
-def _same_message(session: dict[str, Any], target: dict[str, Any], index: int) -> dict[str, Any] | None:
-    """``target`` in the chat as it is now: itself, or its copy when the app sent the thread back meanwhile."""
-    messages = session.get("messages") or []
-    if any(m is target for m in messages):
-        return target
-    copies = [n for n, m in enumerate(messages) if all(m.get(k) == target.get(k) for k in ("role", "text", "createdAt"))]
-    return messages[index if index in copies else copies[0]] if copies else None
-
-
 def _write_variant(
     state: ChaosEngineState,
     session: dict[str, Any],
     target: dict[str, Any],
-    message_index: int,
     *,
     what: str,
     model_ref: str,
@@ -357,7 +349,7 @@ def _write_variant(
     )
     metrics.update({"model": model_name, "modelRef": model_ref, **(more_metrics or {})})
     with state._lock:
-        kept_on = _same_message(session, target, message_index)
+        kept_on = next((m for m in session.get("messages") or [] if m.get("id") == target.get("id")), None)
         if kept_on is None or not any(s is session for s in state.chat_sessions):
             raise ValueError("The reply this belongs to was deleted meanwhile.")
         kept_on["variants"] = [*(kept_on.get("variants") or []), {
@@ -429,10 +421,10 @@ def add_message_variant(
                     f"Loaded runtime is {loaded.ref}, but variant requested {model_ref}. "
                     "Load the desired model first via My Models, then retry."
                 )
-            counted.begin()
+            counted.begin(session_id)
 
         return _write_variant(
-            state, session, target, message_index,
+            state, session, target,
             what="Variant",
             model_ref=model_ref,
             model_name=model_name,
@@ -491,10 +483,10 @@ def delve_message(
             # ask the model to delve into it.
             history.append({"role": "user", "text": user_prompt})
             history.append({"role": "assistant", "text": str(target.get("text") or "")})
-            counted.begin()
+            counted.begin(session_id)
 
         return _write_variant(
-            state, session, target, message_index,
+            state, session, target,
             what="Delve",
             model_ref=loaded.ref,
             model_name="Delve critique",

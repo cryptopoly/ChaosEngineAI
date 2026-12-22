@@ -21,30 +21,41 @@ class ReplyCount:
     """One reply being written. ``begin`` raises ``active_requests``; leaving the block or ``end`` lowers it, once.
 
     A render waits for this count before it unloads the chat model, so one reply that forgets to lower it makes every
-    later render wait for half an hour (BC-01).
+    later render wait for half an hour (BC-01). ``begin`` names the chat the reply is for, when it is for one;
+    ``stopped`` says whether the user has stopped it (see ``reply_running``).
     """
 
-    def __init__(self, state: Any) -> None:
+    def __init__(self, state: Any, stopped: Callable[[], bool] = lambda: False) -> None:
         self._state = state
         self._counted = False
+        self.session_id: str | None = None
+        self.stopped = stopped
 
-    def begin(self) -> None:
+    def begin(self, session_id: str | None = None) -> None:
         with self._state._lock:  # noqa: SLF001
             if not self._counted:
-                self._counted = True
+                self._counted, self.session_id = True, session_id
                 self._state.active_requests += 1
+                self._state.__dict__.setdefault("_replies_running", []).append(self)
 
     def end(self) -> None:
         with self._state._lock:  # noqa: SLF001
             if self._counted:
                 self._counted = False
                 self._state.active_requests = max(0, self._state.active_requests - 1)
+                self._state._replies_running.remove(self)  # noqa: SLF001
 
     def __enter__(self) -> "ReplyCount":
         return self
 
     def __exit__(self, *exc: Any) -> None:
         self.end()
+
+
+def reply_running(state: Any, session_id: str) -> bool:
+    """A reply is being written in this chat, and nobody has stopped it (state lock held)."""
+    return any(reply.session_id == session_id and not reply.stopped()
+               for reply in state.__dict__.get("_replies_running", ()))
 
 
 class TurnStop:
@@ -56,6 +67,7 @@ class TurnStop:
         self.event = threading.Event()
         self._state = state
         self._session_id: str | None = None
+        self._was_asked = False
 
     def begin(self, session_id: str) -> None:
         with self._state._lock:  # noqa: SLF001
@@ -71,11 +83,13 @@ class TurnStop:
         return self._session_id is not None and self._state._chat_turn_stops.get(self._session_id) is self  # noqa: SLF001
 
     def asked(self) -> bool:
-        return self.event.is_set() or (self._in_force() and self._state.is_chat_cancel_requested(self._session_id))
+        return self.event.is_set() or self._was_asked or (
+            self._in_force() and self._state.is_chat_cancel_requested(self._session_id))
 
     def end(self) -> None:
         with self._state._lock:  # noqa: SLF001
             if self._in_force():  # else the flag is a newer turn's
+                self._was_asked = self._state.is_chat_cancel_requested(self._session_id)
                 del self._state._chat_turn_stops[self._session_id]  # noqa: SLF001
                 self._state.clear_chat_cancel(self._session_id)
 

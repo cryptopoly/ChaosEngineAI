@@ -28,6 +28,7 @@ from backend_service.state import metrics as _metrics
 from backend_service.state import openai_compat as _openai
 from backend_service.state import payloads as _payloads
 from backend_service.state import sessions as _sessions
+from backend_service.state.turns import give_message_ids as _give_message_ids
 from backend_service.state import settings_state as _settings
 from backend_service.state._helpers import (
     _CATALOG_REF_ALIASES,
@@ -197,6 +198,7 @@ class ChaosEngineState:
         self._video_runtime: "VideoRuntimeManager | None" = None
         self._chat_sessions_path = chat_sessions_path if chat_sessions_path is not None else CHAT_SESSIONS_PATH
         loaded_sessions = _load_chat_sessions(self._chat_sessions_path)
+        _give_message_ids(loaded_sessions)
         self.chat_sessions = loaded_sessions
         if self._normalize_auto_generated_session_titles():
             self._persist_sessions()

@@ -122,6 +122,11 @@ class GenerateRequest(BaseModel):
     sessionId: str | None = None
     title: str | None = None
     prompt: str = Field(min_length=1)
+    # The new message's id, chosen by the client so that it knows it at once; the reply gets the same with "-reply".
+    messageId: str | None = Field(default=None, min_length=1, max_length=64)
+    # Retry: the id of the message this one is sent instead of. That message and all after it go when the new reply
+    # is there to take their place, and stay when it never comes.
+    replaceFrom: str | None = Field(default=None, min_length=1, max_length=80)
     images: list[str] | None = None  # base64-encoded images
     modelRef: str | None = None
     modelName: str | None = None

@@ -11,8 +11,8 @@ Two helpers lifted out of ``state/__init__.py``:
 * ``generate_stream`` — SSE streaming version. Same profile cascade
   + RAG injection, then yields ``phase`` / ``token`` /
   ``reasoning`` / ``toolCallStart`` / ``toolCallResult`` / ``done``
-  events. Ships with five guards (memory pre-flight, output-length
-  runaway, repetition / loop, tok/s floor, in-stream panic + thermal)
+  events. Ships with four guards (memory pre-flight, output-length
+  runaway, repetition / loop, in-stream panic + thermal)
   that abort or surface warnings without wedging the UI.
 
 Both take the ``ChaosEngineState`` instance as the first argument so
@@ -47,6 +47,7 @@ from backend_service.state.replies import (
     with_unanswered_joined,
 )
 from backend_service.state.sessions import unsaved_notice
+from backend_service.state.turns import NO_WORDS, Turn, refuse_impossible_retry
 from backend_service.state._helpers import (
     _build_history_with_reasoning,
     _owner_only,
@@ -125,31 +126,11 @@ def _keep_going_start_guard(state: Any, session_id: str | None, user_turn: bool)
         raise
 
 
-def _answer_lead_with_reason(state: Any, session: dict[str, Any], prompt: str, reason: str) -> None:
-    """What an owner wrote to their project lead got no answer (state lock held): the reason is the reply, since that
-    thread always alternates. In a plain chat the message stays as it is, without a reply."""
-    messages = session["messages"]
-    if not messages or messages[-1].get("role") != "user" or messages[-1].get("text") != prompt:
-        return
-    messages.append({"role": "assistant", "text": f"(No answer: {reason})", "metrics": None,
-                     "createdAt": int(time.time() * 1000)})
-
-
 def _still_there(state: Any, session: dict[str, Any]) -> dict[str, Any]:
     """``session`` after slow work outside the state lock (now held again), refused when the chat was deleted meanwhile."""
     if not any(item is session for item in state.chat_sessions):
         raise HTTPException(status_code=404, detail="Session not found.")
     return session
-
-
-def _own_reply_index(messages: list[dict[str, Any]], user_message: dict[str, Any]) -> int:
-    """Where a turn's reply goes: right after its own message, found by its words when the client has sent the thread
-    back meanwhile (a deleted message), else at the end."""
-    own = next((n for n, m in enumerate(messages) if m is user_message), None)
-    if own is None:
-        own = next((n for n in reversed(range(len(messages)))
-                    if messages[n].get("role") == "user" and messages[n].get("text") == user_message["text"]), None)
-    return len(messages) if own is None else own + 1
 
 
 def _apply_canonical_hint(state: Any, hint: str | None) -> None:
@@ -203,6 +184,7 @@ def generate(state: ChaosEngineState, request: GenerateRequest) -> dict[str, Any
 
 
 def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyCount) -> dict[str, Any]:
+    refuse_impossible_retry(state, request.sessionId, request.replaceFrom)
     # FU-194: a message sent here stops an active Keep going run, as on the streaming path. This path has no
     # Studio tools, so it never carries a run on.
     from backend_service import keep_going as _keep_going
@@ -212,8 +194,9 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
     # The state lock is held to read and to write the chat, never while the model loads, the documents are searched or
     # the reply is written (BC-07). The count goes up first, so that no render unloads the model in between.
     with state._lock:
+        refuse_impossible_retry(state, request.sessionId, request.replaceFrom)  # nothing began since, and nothing can now
         session = state._ensure_session(request.sessionId, request.title)
-        counted.begin()
+        counted.begin(session["id"])
         launch_preferences = state._launch_preferences()
         effective_model_ref = request.modelRef or session.get("modelRef")
         effective_model_name = request.modelName or session.get("model")
@@ -318,7 +301,8 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
 
     with state._lock:
         session = _still_there(state, session)
-        thread, engine_prompt = with_unanswered_joined(session["messages"], request.prompt)
+        turn = Turn(session, request.prompt, message_id=request.messageId, replace_from=request.replaceFrom)
+        thread, engine_prompt = with_unanswered_joined(turn.earlier, request.prompt)
         history = _build_history_with_reasoning(
             thread,
             # Don't replay prior <think> reasoning — upstream chat templates
@@ -334,9 +318,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
                 tool_tokens=tool_block_tokens(None, request.availableTools) if request.enableTools else 0,
             ),
         )
-        user_message: dict[str, Any] = {"role": "user", "text": request.prompt, "metrics": None,
-                                        "createdAt": int(time.time() * 1000)}
-        session["messages"].append(user_message)
+        turn.begin()
         session["updatedAt"] = state._time_label()
         # Phase 2.12: if `oneTurnOverride` is set, skip persisting the
         # active runtime's model identity onto the session so the
@@ -452,10 +434,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
     except Exception as exc:  # not only RuntimeError: an engine can also lose its connection or answer nonsense
         failure = reply_failure(state, exc)
         with state._lock:
-            own = _own_reply_index(session["messages"], user_message)  # just after it
-            if own and session["messages"][own - 1].get("text") == request.prompt and (
-                    session["messages"][own - 1].get("role") == "user"):
-                del session["messages"][own - 1]
+            if turn.take_back():
                 session["updatedAt"] = state._time_label()
                 state._persist_sessions()
             state.add_log("chat", "error", f"[{model_tag}] Generation failed: {failure.text}")
@@ -479,7 +458,9 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
             assistant_message["toolCalls"] = tool_call_payloads
         if rag_citations:
             assistant_message["citations"] = rag_citations
-        session["messages"].insert(_own_reply_index(session["messages"], user_message), assistant_message)
+        if turn.replaces is not None and not result.text.strip():
+            raise HTTPException(status_code=500, detail=NO_WORDS)
+        turn.answer(assistant_message)
         session["updatedAt"] = state._time_label()
         state._promote_session(session)
         state.add_log(
@@ -537,7 +518,8 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
     ``keep_going`` marks a Keep going nudge (FU-191: run id, nudge number, cap, abort event, approval end);
     ``background`` runs a Studio turn on its thread without a response to relay (returns None).
     """
-    counted, stop = ReplyCount(state), TurnStop(state)
+    stop, kg_abort = TurnStop(state), (keep_going or {}).get("abort")
+    counted = ReplyCount(state, stopped=lambda: stop.asked() or bool(kg_abort and kg_abort.is_set()))
     try:
         return _start_stream(state, request, counted, stop, app_request, keep_going, background)
     except BaseException:  # the turn never started; from its start on, its own thread does this
@@ -565,6 +547,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         own = launch_fields(state.runtime.loaded_model) or {}
         request = request.model_copy(update={k: v for k, v in own.items()
                                              if v is not None and k in type(request).model_fields})
+    refuse_impossible_retry(state, request.sessionId, request.replaceFrom)
     # FU-191: a message the user sent stops an active Keep going run, or carries on one that asked a question.
     # Called before the state lock: the controller never waits on it while holding its own.
     if keep_going is None:
@@ -578,8 +561,9 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
     # The state lock is held to read and to write the chat, never while the model loads, the documents are searched or
     # the reply is written (BC-07). The count goes up first, so that no render unloads the model in between.
     with state._lock:
+        refuse_impossible_retry(state, request.sessionId, request.replaceFrom)  # nothing began since, and nothing can now
         session = state._ensure_session(request.sessionId, request.title)
-        counted.begin()
+        counted.begin(session["id"])
         stop.begin(session["id"])  # before the load, so that Stop during it is seen
         launch_preferences = state._launch_preferences()
         effective_model_ref = request.modelRef or session.get("modelRef")
@@ -679,8 +663,9 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         session = _still_there(state, session)
         afresh = keep_going is not None and keep_going.get("afresh")
         # Kept so the window can be cut again once the turn's tools and full system prompt are known (B0231).
+        turn = Turn(session, request.prompt, message_id=request.messageId, replace_from=request.replaceFrom)
         history_messages, engine_prompt = with_unanswered_joined(
-            _owner_only(session["messages"]) if afresh else session["messages"], request.prompt)
+            _owner_only(turn.earlier) if afresh else turn.earlier, request.prompt)
         history = _build_history_with_reasoning(
             history_messages,
             # Don't replay prior <think> reasoning — upstream chat templates
@@ -695,12 +680,10 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                 prompt=request.prompt,
             ),
         )
-        user_message: dict[str, Any] = {"role": "user", "text": request.prompt, "metrics": None,
-                                        "createdAt": int(time.time() * 1000)}
         if keep_going is not None:  # shown in the thread as the app's message, not the user's
-            user_message["keepGoing"] = {"runId": keep_going.get("runId"), "nudge": keep_going.get("nudge"),
+            turn.message["keepGoing"] = {"runId": keep_going.get("runId"), "nudge": keep_going.get("nudge"),
                                          "cap": keep_going.get("cap"), "why": keep_going.get("why")}
-        session["messages"].append(user_message)
+        turn.begin()
         session["updatedAt"] = state._time_label()
         # Phase 2.12: if `oneTurnOverride` is set, skip persisting the
         # active runtime's model identity onto the session so the
@@ -870,9 +853,11 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                                    "max_iterations": False}
 
     def _keep_unanswered(reason: str) -> None:
-        """The turn gave no answer (state lock held): the message stays in the thread and is saved."""
-        if owner_to_lead:
-            _answer_lead_with_reason(chaosengine, session, request.prompt, reason)
+        """The turn gave no answer (state lock held): the message stays in the thread and is saved. In a project lead's
+        thread, which always alternates, the reason is the reply. A message sent again changes nothing (Retry)."""
+        if owner_to_lead and turn.replaces is None:
+            turn.answer({"role": "assistant", "text": f"(No answer: {reason})", "metrics": None,
+                         "createdAt": int(time.time() * 1000)})
         counted.end()
         session["updatedAt"] = chaosengine._time_label()
         chaosengine._promote_session(session)
@@ -997,7 +982,12 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         _COALESCE_CHARS = 24
         _COALESCE_SECS = 0.05
         _coalesce_tokens = not (request.logprobs and int(request.logprobs) > 0)
-        _tok: dict[str, Any] = {"buf": [], "chars": 0, "started": 0.0}
+        _tok: dict[str, Any] = {"buf": [], "chars": 0, "started": 0.0, "words_sent": False}
+
+        def _flush_due() -> bool:
+            """The first words go out at once, so that the page knows as soon as this does that the reply has some."""
+            return (_tok["chars"] >= _COALESCE_CHARS or time.perf_counter() - _tok["started"] >= _COALESCE_SECS
+                    or (not _tok["words_sent"] and bool(full_text.strip())))
 
         def _flush_tokens() -> str:
             if not _tok["buf"]:
@@ -1006,6 +996,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             _tok["buf"] = []
             _tok["chars"] = 0
             _tok["started"] = 0.0
+            _tok["words_sent"] = bool(full_text.strip())
             return f"data: {json.dumps({'token': merged})}\n\n"
 
         try:
@@ -1040,10 +1031,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                                 _tok["started"] = time.perf_counter()
                             _tok["buf"].append(event["token"])
                             _tok["chars"] += len(event["token"])
-                            if (
-                                _tok["chars"] >= _COALESCE_CHARS
-                                or time.perf_counter() - _tok["started"] >= _COALESCE_SECS
-                            ):
+                            if _flush_due():
                                 _f = _flush_tokens()
                                 if _f:
                                     yield _f
@@ -1074,7 +1062,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                     elif "tool_call_progress" in event:
                         yield f"data: {json.dumps({'toolCallProgress': event['tool_call_progress']})}\n\n"
                     elif "studio_plan" in event:
-                        # Leave prompt_eval: the app's 60 s prefill watchdog must not cancel a plan the user is reading.
+                        # Leave prompt_eval: the page must not say the prompt is being read next to a plan to answer.
                         phase_event = _maybe_emit_generating_phase()
                         if phase_event:
                             yield phase_event
@@ -1130,10 +1118,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                                 _tok["started"] = time.perf_counter()
                             _tok["buf"].append(chunk.text)
                             _tok["chars"] += len(chunk.text)
-                            if (
-                                _tok["chars"] >= _COALESCE_CHARS
-                                or time.perf_counter() - _tok["started"] >= _COALESCE_SECS
-                            ):
+                            if _flush_due():
                                 _f = _flush_tokens()
                                 if _f:
                                     yield _f
@@ -1268,8 +1253,13 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             cut = {"reason": "runaway"}
         elif cancelled:
             cut = {"reason": "stopped"}
-        has_reply = bool(full_text or full_reasoning or agent_tool_calls
-                         or (studio_gate is not None and studio_gate.resolved))
+        did_something = bool(agent_tool_calls or (studio_gate is not None and studio_gate.resolved))
+        has_reply = bool(full_text or full_reasoning or did_something)
+        if turn.replaces is not None:  # only a reply with words, or a whole one that did something, replaces another
+            has_reply = bool(full_text.strip()) or (cut is None and did_something)
+            if not has_reply and cut is None:
+                failure = Failure(NO_WORDS)
+                turn_result["error"] = failure.text
         if failure is not None and not has_reply:
             with chaosengine._lock:
                 _keep_unanswered(failure.text)
@@ -1344,9 +1334,10 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                 assistant_message["cut"] = cut
             # Right after its own message: a newer one may have arrived while this turn was still stopping, and it
             # keeps its own reply. Stopped before anything was written: the message stays without a reply, as in the
-            # window that stopped it (a project lead's thread always alternates, so there it is kept).
-            if has_reply or not cancelled or studio_gate is not None:
-                session["messages"].insert(_own_reply_index(session["messages"], user_message), assistant_message)
+            # window that stopped it (a project lead's thread always alternates, so there it is kept). A message sent
+            # again has the old reply then.
+            if has_reply or (turn.replaces is None and (not cancelled or studio_gate is not None)):
+                turn.answer(assistant_message)
             session["updatedAt"] = chaosengine._time_label()
             chaosengine._promote_session(session)
             if failure is None:

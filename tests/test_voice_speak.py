@@ -325,7 +325,7 @@ class AudioTests(unittest.TestCase):
 class RenderTests(unittest.TestCase):
     def test_text_is_tidied_and_cut_into_chunks_for_every_model(self) -> None:
         text = "# Title\n\nSee [the docs](https://x.y/z). " + "A sentence about speech. " * 40 + "\n\n```py\nprint(1)\n```"
-        chunks = voice_speak.chunk_text(text)
+        chunks = voice_speak.prepare_text(text)[0]
         self.assertGreater(len(chunks), 1)
         self.assertTrue(all(len(c) <= voice_speak.CHUNK_CHARS for c in chunks))
         joined = " ".join(chunks)

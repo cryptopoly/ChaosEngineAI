@@ -9,7 +9,7 @@
 #   OK             — emitted on clean exit
 #   FAIL:<msg>     — emitted before a non-zero exit
 #
-# The backend worker (routes/setup/mtplx.py) reads these markers to drive
+# The backend worker (routes/setup/_script_install_job.py) reads these markers to drive
 # the InstallLogPanel phases without scraping pip output.
 
 set -euo pipefail
@@ -46,12 +46,12 @@ phase "preflight"
 
 PYTHON="${PYTHON:-python3}"
 
-ARCH=$(${PYTHON} -c "import platform; print(platform.machine())" 2>/dev/null || true)
+ARCH=$("${PYTHON}" -c "import platform; print(platform.machine())" 2>/dev/null || true)
 if [[ "${ARCH}" != "arm64" ]]; then
     fail "MTPLX requires native arm64 Python (got: ${ARCH:-unknown}). Make sure you are not running under Rosetta."
 fi
 
-PY_VER=$(${PYTHON} -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>/dev/null || true)
+PY_VER=$("${PYTHON}" -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>/dev/null || true)
 PY_MAJ=$(echo "${PY_VER}" | cut -d. -f1)
 PY_MIN=$(echo "${PY_VER}" | cut -d. -f2)
 if [[ "${PY_MAJ}" -lt 3 ]] || { [[ "${PY_MAJ}" -eq 3 ]] && [[ "${PY_MIN}" -lt 11 ]]; }; then
@@ -73,7 +73,7 @@ if [[ -d "${VENV_DIR}" ]]; then
 fi
 
 log "Creating venv at ${VENV_DIR}"
-${PYTHON} -m venv "${VENV_DIR}"
+"${PYTHON}" -m venv "${VENV_DIR}"
 log "Upgrading pip"
 "${VENV_DIR}/bin/pip" install --quiet --upgrade pip
 

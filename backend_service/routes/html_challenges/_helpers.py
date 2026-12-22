@@ -21,6 +21,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
+from backend_service.helpers.atomic_file import write_atomic
 from backend_service.helpers.chat_room import uses_chat_model
 from backend_service.routes.compare import CompareModelRequest
 
@@ -226,17 +227,12 @@ def _write_model_settings(folder: Path, manifest: dict[str, Any]) -> None:
         lines.extend(_sampler_summary(slot))
 
     settings_path = folder / str(manifest.get("settingsFilename") or "model-settings.txt")
-    tmp = settings_path.with_suffix(".tmp")
-    tmp.write_text("\n".join(lines).strip() + "\n", encoding="utf-8")
-    os.replace(str(tmp), str(settings_path))
+    write_atomic(settings_path, "\n".join(lines).strip() + "\n")
 
 
 def _write_manifest(folder: Path, manifest: dict[str, Any]) -> None:
     _write_model_settings(folder, manifest)
-    path = folder / "manifest.json"
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    os.replace(str(tmp), str(path))
+    write_atomic(folder / "manifest.json", json.dumps(manifest, indent=2))
 
 
 def _read_manifest(challenge_id: str) -> dict[str, Any]:

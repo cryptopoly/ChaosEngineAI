@@ -484,7 +484,14 @@
       },
       "favourite": "Favorito",
       "searchPlaceholderHub": "Procure modelos aqui e no Hugging Face, ou cole owner/repo ou um link huggingface.co...",
-      "newThreadShort": null
+      "newThreadShort": null,
+      "scan": {
+        "again": "Procurar de novo",
+        "running": "Procurando...",
+        "done": "Busca concluída: {total, plural, one {# modelo de chat} other {# modelos de chat}} no disco, {added} a mais, {gone} a menos.",
+        "away": "Não é possível abrir {folder} agora, então {count, plural, one {o modelo encontrado lá não aparece} other {os # modelos encontrados lá não aparecem}} na lista. Conecte a unidade de novo ou mude a pasta em Configurações."
+      },
+      "subtitleSearch": "{shown} de {total, plural, one {# modelo} other {# modelos}} aqui · {hub, plural, one {# repositório} other {# repositórios}} no Hugging Face · instalados: {installed} · {size} em disco"
     },
     "hub": {
       "readme": {
@@ -504,7 +511,7 @@
         "quant": "Quantização",
         "fileSize": "Tamanho do arquivo",
         "memory": "Memória necessária",
-        "fit": "Neste PC",
+        "fit": "Neste computador",
         "downloads": "Downloads",
         "likes": "Curtidas",
         "updated": "Atualizado",
@@ -575,10 +582,10 @@
         "kind": "Tipo",
         "runs": "Hardware",
         "anyHardware": "Qualquer",
-        "runsHere": "Roda neste PC"
+        "runsHere": "Roda neste computador"
       },
       "section": {
-        "local": "Neste PC e no catálogo",
+        "local": "Neste computador e no catálogo",
         "hub": "Hugging Face"
       },
       "searching": "Buscando...",
@@ -587,7 +594,12 @@
       "localStill": "Os modelos instalados e do catálogo continuam listados acima.",
       "nothingLeft": "Nenhum outro resultado do Hugging Face passa pelos filtros atuais.",
       "nothing": "O Hugging Face não tem nenhum modelo de linguagem para esta busca.",
-      "more": "Mostrar mais do Hugging Face"
+      "more": "Mostrar mais do Hugging Face",
+      "unfit": {
+        "title": "Baixar {name} mesmo assim?",
+        "body": "{reason}\n\nO download ocupa {size} em disco.",
+        "confirm": "Baixar mesmo assim"
+      }
     }
   },
   "hubStats": {

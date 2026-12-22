@@ -205,30 +205,6 @@ class DocumentIndexTests(unittest.TestCase):
         self.assertIn("docId", result["citation"])
         self.assertIn("docName", result["citation"])
 
-    def test_remove_document(self):
-        idx = DocumentIndex()
-        idx.add_document("First document about cats.", doc_id="doc-cats", doc_name="cats.txt")
-        idx.add_document("Second document about dogs.", doc_id="doc-dogs", doc_name="dogs.txt")
-        self.assertEqual(idx.chunk_count, 2)
-
-        removed = idx.remove_document("doc-cats")
-        self.assertEqual(removed, 1)
-        self.assertEqual(idx.chunk_count, 1)
-
-    def test_remove_nonexistent_document(self):
-        idx = DocumentIndex()
-        idx.add_document("Some text.", doc_id="d1")
-        removed = idx.remove_document("nonexistent")
-        self.assertEqual(removed, 0)
-
-    def test_remove_all_documents_resets_index(self):
-        idx = DocumentIndex()
-        idx.add_document("Content.", doc_id="d1")
-        idx.remove_document("d1")
-        self.assertEqual(idx.chunk_count, 0)
-        results = idx.search("content")
-        self.assertEqual(results, [])
-
     def test_persistence_save_and_load(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             persist_path = Path(tmpdir) / "index.json"

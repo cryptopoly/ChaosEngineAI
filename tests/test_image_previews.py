@@ -85,7 +85,9 @@ class PictureAddressTests(unittest.TestCase):
         for index in range(5):
             self.save(f"old-{index}")
         made = self.save("img-new")
-        with mock.patch("backend_service.routes.images._generate_image_artifacts", return_value=([made], {"activeEngine": "x"})):
+        # Free memory of its own: the check before a run would otherwise ask the computer the test runs on.
+        with mock.patch("backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(256.0, 10.0)), \
+                mock.patch("backend_service.routes.images._generate_image_artifacts", return_value=([made], {"activeEngine": "x"})):
             response = self.client.post("/api/images/generate", headers=self.auth, json={
                 "modelId": "black-forest-labs/FLUX.1-schnell", "prompt": "x", "width": 512, "height": 512, "steps": 4, "guidance": 3.5})
         self.assertEqual(response.status_code, 200, response.text)

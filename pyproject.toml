@@ -55,6 +55,8 @@ desktop = [
     "pypdf>=6.21.4",
     "psutil>=5.9.0",
     "python-multipart>=0.0.31",
+    # Reads the front matter of an imported skill (backend_service/skills/importer.py).
+    "pyyaml>=6.0",
     "uvicorn>=0.30.0",
     # Storyboard reads fonts, thumbnails and style colours on a fresh install, before any GPU runtime exists.
     "numpy>=1.26.0",

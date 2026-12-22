@@ -64,12 +64,6 @@ class PyramidAttentionBroadcastStrategy(CacheStrategy):
     def applies_to(self) -> frozenset[str]:
         return frozenset({"image", "video"})
 
-    def recommended_thresholds(self) -> dict[str, float]:
-        # Slider repurposed as skip_range. Image DiTs run shorter
-        # schedules where larger skips bite harder; video DiTs tolerate
-        # bigger intervals.
-        return {"image": 2.0, "video": 3.0}
-
     def apply_diffusers_hook(
         self,
         pipeline: Any,

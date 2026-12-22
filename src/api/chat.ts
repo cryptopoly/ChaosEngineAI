@@ -13,6 +13,7 @@
  */
 
 import { apiFetch, fetchJson, patchJson, postJson, readErrorDetail } from "./index";
+import { WHOLE_REPLY_MS, watchForSilence } from "./replySilence";
 import type {
   BusyAdvice,
   ChatSession,
@@ -43,6 +44,8 @@ export async function addMessageVariant(
   sessionId: string,
   payload: {
     messageIndex: number;
+    /** Goes before the position: more may be saved than this window shows. The same for a review and a fork. */
+    messageId: string;
     modelRef: string;
     modelName: string;
     canonicalRepo?: string | null;
@@ -56,7 +59,7 @@ export async function addMessageVariant(
   const result = await postJson<CreateSessionResponse>(
     `/api/chat/sessions/${encodeURIComponent(sessionId)}/variants`,
     payload,
-    300000,
+    WHOLE_REPLY_MS,
   );
   return result.session;
 }
@@ -70,11 +73,12 @@ export async function addMessageVariant(
 export async function delveMessage(
   sessionId: string,
   messageIndex: number,
+  messageId: string,
 ): Promise<ChatSession> {
   const result = await postJson<CreateSessionResponse>(
     `/api/chat/sessions/${encodeURIComponent(sessionId)}/delve/${messageIndex}`,
-    {},
-    300000,
+    { messageId },
+    WHOLE_REPLY_MS,
   );
   return result.session;
 }
@@ -88,11 +92,12 @@ export async function delveMessage(
 export async function forkChatSession(
   sourceSessionId: string,
   forkAtMessageIndex: number,
+  messageId: string,
   title?: string,
 ): Promise<ChatSession> {
   const result = await postJson<CreateSessionResponse>(
     `/api/chat/sessions/${encodeURIComponent(sourceSessionId)}/fork`,
-    { forkAtMessageIndex, title },
+    { forkAtMessageIndex, messageId, title },
   );
   return result.session;
 }
@@ -116,10 +121,24 @@ export async function deleteSession(sessionId: string): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function generateChat(payload: GeneratePayload): Promise<GenerateResponse> {
-  return await postJson<GenerateResponse>("/api/chat/generate", payload, 300000);
+  return await postJson<GenerateResponse>("/api/chat/generate", payload, WHOLE_REPLY_MS);
 }
 
-export type ChatStreamPhase = "prompt_eval" | "generating";
+export type ChatStreamPhase = "prompt_eval" | "finishing_stopped" | "generating";
+
+/** Why a streamed reply failed, for what the page does next. */
+export interface ReplyFailure {
+  /**
+   * "refused": the message was not taken, nothing of it is saved. "failed": the backend says why. "cut": the stream
+   * closed before the reply ended. "silent": nothing came for too long.
+   */
+  kind: "refused" | "failed" | "cut" | "silent";
+  /** The model whose engine ended by itself, so it is no longer loaded. */
+  modelStopped?: string;
+  /** The thread and the runtime as they are now, when the backend could still say. */
+  session?: ChatSession;
+  runtime?: GenerateResponse["runtime"];
+}
 
 export interface StreamCallbacks {
   onToken: (token: string) => void;
@@ -132,6 +151,8 @@ export interface StreamCallbacks {
    * `ttftSeconds` measurement) the moment the model produces its first
    * token or reasoning fragment. Use this to render an explicit
    * "Processing prompt..." indicator instead of a blank flashing cursor.
+   * `finishing_stopped` comes while the model still ends a stopped reply,
+   * and the phase from before it again when that is over.
    */
   onPhase?: (phase: ChatStreamPhase, ttftSeconds?: number) => void;
   /**
@@ -166,8 +187,10 @@ export interface StreamCallbacks {
   /** D-60: the model asked for renders; the plan card waits for the user's click. */
   onStudioPlan?: (plan: StudioPlan) => void;
   onStudioPlanResolved?: (plan: StudioPlan) => void;
+  /** The chats cannot be written to disk (it may be full). Said once, with the reply that met it first. */
+  onNotSaved?: () => void;
   onDone: (response: GenerateResponse) => void;
-  onError: (error: string) => void;
+  onError: (error: string, failure: ReplyFailure) => void;
 }
 
 /** Busy-machine advice for loading a model of this size (or starting a Studio job); null when unreadable.
@@ -207,13 +230,14 @@ export async function generateChatStream(
   abortSignal?: AbortController,
 ): Promise<void> {
   const controller = abortSignal ?? new AbortController();
-  // The Stop button aborts this same controller, so an abort alone does not mean the 5 minutes ran out.
+  // The Stop button aborts this same controller, so an abort alone does not mean the time ran out.
   let timedOut = false;
-  const onTimeout = () => {
+  const silence = watchForSilence(() => {
     timedOut = true;
     controller.abort();
-  };
-  const timer = setTimeout(onTimeout, 300000);
+  });
+  let taken = false; // the backend took the message
+  let ended = false; // the reply said how it ended
 
   try {
     const response = await apiFetch("/api/chat/generate/stream", {
@@ -233,13 +257,15 @@ export async function generateChatStream(
             : JSON.stringify(errorBody.detail);
         }
       } catch { /* ignore */ }
-      callbacks.onError(detail);
+      callbacks.onError(detail, { kind: "refused" });
       return;
     }
+    taken = true;
+    silence.heard(false);
 
     const reader = response.body?.getReader();
     if (!reader) {
-      callbacks.onError("Streaming not supported");
+      callbacks.onError("Streaming not supported", { kind: "cut" });
       return;
     }
 
@@ -255,17 +281,26 @@ export async function generateChatStream(
       buffer = lines.pop() ?? "";
 
       for (const line of lines) {
+        if (line.startsWith(":")) silence.stillWorking();
         if (!line.startsWith("data: ")) continue;
         const jsonStr = line.slice(6).trim();
         if (!jsonStr) continue;
 
         try {
           const event = JSON.parse(jsonStr);
+          silence.heard(Boolean(event.token || event.reasoning || event.reasoningDone || event.tokenLogprobs));
+          if (event.notSaved) callbacks.onNotSaved?.();
           if (event.error) {
             const errDetail = typeof event.error === "string"
               ? event.error
               : event.error?.detail ?? event.error?.message ?? JSON.stringify(event.error);
-            callbacks.onError(errDetail);
+            ended = true;
+            callbacks.onError(errDetail, {
+              kind: "failed",
+              modelStopped: typeof event.modelStopped === "string" ? event.modelStopped : undefined,
+              session: event.session ?? undefined,
+              runtime: event.runtime ?? undefined,
+            });
             return;
           }
           if (event.token) {
@@ -281,6 +316,7 @@ export async function generateChatStream(
             callbacks.onAdvice?.(event.advice as BusyAdvice);
           }
           if (event.cancelled) {
+            ended = true;
             callbacks.onCancelled?.();
           }
           if (event.toolCallStart && typeof event.toolCallStart === "object") {
@@ -318,7 +354,7 @@ export async function generateChatStream(
           if (event.studioPlanResolved && Array.isArray(event.studioPlanResolved.items)) {
             callbacks.onStudioPlanResolved?.(event.studioPlanResolved as StudioPlan);
           }
-          if (event.phase === "prompt_eval" || event.phase === "generating") {
+          if (event.phase === "prompt_eval" || event.phase === "finishing_stopped" || event.phase === "generating") {
             const ttft = typeof event.ttftSeconds === "number" ? event.ttftSeconds : undefined;
             callbacks.onPhase?.(event.phase, ttft);
           }
@@ -340,6 +376,7 @@ export async function generateChatStream(
             callbacks.onTokenLogprobs?.(event.tokenLogprobs);
           }
           if (event.done) {
+            ended = true;
             callbacks.onDone({
               session: event.session,
               assistant: event.assistant,
@@ -351,16 +388,19 @@ export async function generateChatStream(
         }
       }
     }
+    // A backend that dies, or a proxy that gives up, closes the stream like this: the reply is not whole (SC-5).
+    if (!ended) callbacks.onError("The stream closed early", { kind: "cut" });
   } catch (err) {
+    if (ended) return; // the connection broke after the reply had ended
     if (err instanceof DOMException && err.name === "AbortError") {
       // Stop used to land here too and every stopped reply raised "Chat error: Streaming timed out".
-      if (timedOut) callbacks.onError("Streaming timed out");
+      if (timedOut) callbacks.onError("Streaming timed out", { kind: "silent" });
       else callbacks.onCancelled?.();
     } else {
-      callbacks.onError(err instanceof Error ? err.message : "Unknown streaming error");
+      callbacks.onError(err instanceof Error ? err.message : "Unknown streaming error", { kind: taken ? "cut" : "refused" });
     }
   } finally {
-    clearTimeout(timer);
+    silence.stop();
   }
 }
 

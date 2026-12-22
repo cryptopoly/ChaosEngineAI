@@ -35,13 +35,13 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
-from starlette.responses import StreamingResponse
 
 from backend_service.models import (
     OpenAIChatCompletionRequest,
     OpenAIEmbeddingsRequest,
     OpenAIMessage,
 )
+from backend_service.state.replies import StreamingReply
 
 router = APIRouter()
 
@@ -65,6 +65,7 @@ class OllamaGenerateRequest(BaseModel):
     model: str | None = None
     prompt: str = ""
     system: str | None = None
+    images: list[str] | None = None
     stream: bool = True
     options: dict[str, Any] | None = None
     format: Any = None
@@ -110,6 +111,61 @@ def _format_to_response_format(fmt: Any) -> dict[str, Any] | None:
     return None
 
 
+def _openai_messages(messages: list[dict[str, Any]]) -> list[OpenAIMessage]:
+    """The native API's messages as OpenAI ones: ``images`` (bare base64) become picture parts, and tool calls and
+    their results, which carry no ids there, get ids that pair them in order."""
+    out: list[OpenAIMessage] = []
+    waiting: list[tuple[str, str]] = []  # (id, name) of the calls that have no result yet
+    for n, message in enumerate(messages):
+        role = str(message.get("role", "user"))
+        content: Any = message.get("content", "")
+        fields: dict[str, Any] = {}
+        if message.get("images"):
+            content = [{"type": "text", "text": str(content or "")}] + [
+                {"type": "image_url", "image_url": {
+                    "url": image if str(image).startswith("data:") else f"data:image/png;base64,{image}"}}
+                for image in message["images"]
+            ]
+        if role == "assistant" and message.get("tool_calls"):
+            calls = []
+            for k, call in enumerate(message["tool_calls"]):
+                function = call.get("function") or {}
+                arguments = function.get("arguments")
+                calls.append({"id": str(call.get("id") or f"call_{n}_{k}"), "type": "function", "function": {
+                    "name": str(function.get("name") or ""),
+                    "arguments": arguments if isinstance(arguments, str) else json.dumps(arguments or {}),
+                }})
+            fields["tool_calls"] = calls
+            waiting = [(call["id"], call["function"]["name"]) for call in calls]
+        elif role == "tool":
+            name = message.get("tool_name") or message.get("name")
+            answered = next((w for w in waiting if name and w[1] == name), waiting[0] if waiting else None)
+            if answered is not None:
+                waiting.remove(answered)
+            fields["tool_call_id"] = message.get("tool_call_id") or (answered[0] if answered else None)
+        out.append(OpenAIMessage(role=role, content=content, **fields))
+    return out
+
+
+def _native_tool_calls(calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """OpenAI tool calls in the native shape: the arguments are an object, not JSON in a string."""
+    out = []
+    for call in calls:
+        function = call.get("function") or {}
+        arguments = function.get("arguments")
+        if isinstance(arguments, str):
+            try:
+                arguments = json.loads(arguments)
+            except json.JSONDecodeError:
+                arguments = {"raw": arguments}
+        out.append({"function": {"name": function.get("name", ""), "arguments": arguments or {}}})
+    return out
+
+
+def _done_reason(finish_reason: str | None) -> str:
+    return "stop" if finish_reason in (None, "tool_calls") else finish_reason  # it has no reason of its own for calls
+
+
 def _build_openai_request(
     *,
     model: str | None,
@@ -128,7 +184,7 @@ def _build_openai_request(
     opts = options or {}
     kwargs: dict[str, Any] = {
         "model": model,
-        "messages": [OpenAIMessage(role=str(m.get("role", "user")), content=m.get("content", "")) for m in messages],
+        "messages": _openai_messages(messages),
         "stream": stream,
     }
     if "temperature" in opts and opts["temperature"] is not None:
@@ -178,65 +234,45 @@ async def _iter_sse_events(body_iterator) -> Any:
                     yield line[len("data:"):].strip()
 
 
-def _ollama_stream(openai_response: StreamingResponse, *, model: str, mode: str) -> StreamingResponse:
+def _ollama_stream(openai_response: StreamingReply, *, model: str, mode: str) -> StreamingReply:
     """Wrap an OpenAI SSE StreamingResponse as native-API NDJSON.
 
     ``mode`` is ``"chat"`` (emit ``message.content`` deltas) or
     ``"generate"`` (emit ``response`` deltas).
     """
 
+    def line(content: str, **extra: Any) -> str:
+        body = {"model": model, "created_at": _now_rfc3339(), "done": False}
+        if mode == "chat":
+            calls = extra.pop("tool_calls", None)
+            body["message"] = {"role": "assistant", "content": content, **({"tool_calls": calls} if calls else {})}
+        else:
+            body["response"] = content
+        return json.dumps({**body, **extra}) + "\n"
+
     async def ndjson():
         finish_reason = "stop"
-        try:
-            async for payload in _iter_sse_events(openai_response.body_iterator):
-                if payload == "[DONE]":
-                    break
-                try:
-                    obj = json.loads(payload)
-                except json.JSONDecodeError:
-                    continue
-                choice = (obj.get("choices") or [{}])[0]
-                delta = choice.get("delta") or {}
-                content = delta.get("content")
-                if choice.get("finish_reason"):
-                    finish_reason = choice["finish_reason"]
-                if content:
-                    if mode == "chat":
-                        line = {
-                            "model": model,
-                            "created_at": _now_rfc3339(),
-                            "message": {"role": "assistant", "content": content},
-                            "done": False,
-                        }
-                    else:
-                        line = {
-                            "model": model,
-                            "created_at": _now_rfc3339(),
-                            "response": content,
-                            "done": False,
-                        }
-                    yield json.dumps(line) + "\n"
-        finally:
-            if mode == "chat":
-                final = {
-                    "model": model,
-                    "created_at": _now_rfc3339(),
-                    "message": {"role": "assistant", "content": ""},
-                    "done": True,
-                    "done_reason": finish_reason,
-                }
-            else:
-                final = {
-                    "model": model,
-                    "created_at": _now_rfc3339(),
-                    "response": "",
-                    "done": True,
-                    "done_reason": finish_reason,
-                    "context": [],
-                }
-            yield json.dumps(final) + "\n"
+        async for payload in _iter_sse_events(openai_response.body_iterator):
+            if payload == "[DONE]":
+                break
+            try:
+                obj = json.loads(payload)
+            except json.JSONDecodeError:
+                continue
+            if obj.get("error"):  # no "done" line after it: the reply is not whole
+                yield json.dumps({"error": str(obj["error"].get("message") or "The reply failed.")}) + "\n"
+                return
+            choice = (obj.get("choices") or [{}])[0]
+            delta = choice.get("delta") or {}
+            if choice.get("finish_reason"):
+                finish_reason = choice["finish_reason"]
+            if delta.get("content"):
+                yield line(delta["content"])
+            if delta.get("tool_calls"):
+                yield line("", tool_calls=_native_tool_calls(delta["tool_calls"]))
+        yield line("", done=True, done_reason=_done_reason(finish_reason), **({} if mode == "chat" else {"context": []}))
 
-    return StreamingResponse(ndjson(), media_type="application/x-ndjson")
+    return StreamingReply(ndjson(), gone=openai_response.gone, media_type="application/x-ndjson")
 
 
 # --------------------------------------------------------------------------
@@ -305,7 +341,7 @@ def ollama_chat(request: Request, body: OllamaChatRequest):
     )
     result = state.openai_chat_completion(oai_req)
     model_label = body.model or "chaosengine"
-    if isinstance(result, StreamingResponse):
+    if isinstance(result, StreamingReply):
         return _ollama_stream(result, model=model_label, mode="chat")
     # Non-streaming dict → single native chat object.
     choice = (result.get("choices") or [{}])[0]
@@ -314,9 +350,13 @@ def ollama_chat(request: Request, body: OllamaChatRequest):
     return {
         "model": result.get("model", model_label),
         "created_at": _now_rfc3339(),
-        "message": {"role": "assistant", "content": msg.get("content", "")},
+        "message": {
+            "role": "assistant",
+            "content": msg.get("content") or "",
+            **({"tool_calls": _native_tool_calls(msg["tool_calls"])} if msg.get("tool_calls") else {}),
+        },
         "done": True,
-        "done_reason": choice.get("finish_reason", "stop"),
+        "done_reason": _done_reason(choice.get("finish_reason")),
         "prompt_eval_count": usage.get("prompt_tokens", 0),
         "eval_count": usage.get("completion_tokens", 0),
     }
@@ -328,7 +368,7 @@ def ollama_generate(request: Request, body: OllamaGenerateRequest):
     messages: list[dict[str, Any]] = []
     if body.system:
         messages.append({"role": "system", "content": body.system})
-    messages.append({"role": "user", "content": body.prompt})
+    messages.append({"role": "user", "content": body.prompt, "images": body.images})
     oai_req = _build_openai_request(
         model=body.model,
         messages=messages,
@@ -339,7 +379,7 @@ def ollama_generate(request: Request, body: OllamaGenerateRequest):
     )
     result = state.openai_chat_completion(oai_req)
     model_label = body.model or "chaosengine"
-    if isinstance(result, StreamingResponse):
+    if isinstance(result, StreamingReply):
         return _ollama_stream(result, model=model_label, mode="generate")
     choice = (result.get("choices") or [{}])[0]
     msg = choice.get("message") or {}

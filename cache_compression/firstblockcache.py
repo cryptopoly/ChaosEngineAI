@@ -70,10 +70,6 @@ class FirstBlockCacheStrategy(CacheStrategy):
     def applies_to(self) -> frozenset[str]:
         return frozenset({"image", "video"})
 
-    def recommended_thresholds(self) -> dict[str, float]:
-        """UI hints for the threshold slider per domain."""
-        return {"image": 0.12, "video": 0.08}
-
     def apply_diffusers_hook(
         self,
         pipeline: Any,

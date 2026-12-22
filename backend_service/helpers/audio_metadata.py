@@ -11,10 +11,11 @@ best effort: a failure leaves the file as it was.
 from __future__ import annotations
 
 import json
-import os
 import struct
 from pathlib import Path
 from typing import Any
+
+from backend_service.helpers.atomic_file import write_atomic
 
 COMMENT_PREFIX = "chaosengine:"
 _FLAC_MAGIC = b"fLaC"
@@ -101,13 +102,10 @@ def embed_flac_tags(path: Path, settings: dict[str, Any] | None, encoder: str, t
         last = 0x80 if index == len(kept) - 1 else 0
         out += bytes([last | kind]) + len(body).to_bytes(3, "big") + body
     out += data[audio_at:]
-    tmp = path.with_name(path.name + ".tag")
     try:
-        tmp.write_bytes(bytes(out))
-        os.replace(tmp, path)
+        write_atomic(path, bytes(out))
         return True
     except OSError:
-        tmp.unlink(missing_ok=True)
         return False
 
 

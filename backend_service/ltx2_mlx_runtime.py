@@ -34,6 +34,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.addon_python import python_is_gone
+from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
 from backend_service.video_runtime.types import (
     GeneratedVideo,
     VideoGenerationConfig,
@@ -165,8 +167,10 @@ def _apple_silicon() -> bool:
 
 
 def is_installed() -> bool:
-    """Cheap check: the version file is written only after the install verified."""
-    return LTX2_VERSION_FILE.exists() and (LTX2_VENV_DIR / "bin" / "ltx-2-mlx").exists()
+    """Cheap check: the version file is written only after the install verified, and the venv's Python is still there."""
+    return LTX2_VERSION_FILE.exists() and all(
+        (LTX2_VENV_DIR / "bin" / name).exists() for name in ("python", "ltx-2-mlx")
+    )
 
 
 def read_version() -> str | None:
@@ -317,7 +321,12 @@ class Ltx2MlxVideoEngine:
             return VideoRuntimeStatus(
                 activeEngine="ltx2-mlx",
                 realGenerationAvailable=False,
-                message="The LTX-2.3 MLX engine is not installed. Install it from the Video Studio to run this model.",
+                message=(
+                    "The LTX-2.3 MLX engine no longer works: the Python it was installed with is gone. "
+                    "Install it again from the Video Studio."
+                    if python_is_gone(LTX2_VENV_DIR)
+                    else "The LTX-2.3 MLX engine is not installed. Install it from the Video Studio to run this model."
+                ),
             )
         return VideoRuntimeStatus(
             activeEngine="ltx2-mlx",
@@ -490,22 +499,18 @@ class Ltx2MlxVideoEngine:
         self._cli_timings = None
         try:
             assert proc.stdout is not None
-            # tqdm redraws with carriage returns; text mode turns those into lines.
-            for line in proc.stdout:
-                stripped = line.rstrip()
-                if not stripped:
-                    continue
-                if first_line_at is None:
-                    first_line_at = time.perf_counter()
-                parser.feed(stripped)
-                if VIDEO_PROGRESS.is_cancelled():
-                    proc.terminate()
-                    try:
-                        proc.wait(timeout=5)
-                    except subprocess.TimeoutExpired:
-                        proc.kill()
-                    raise GenerationCancelled("Video generation cancelled by user")
-            code = proc.wait()
+            with stop_on_cancel(proc, VIDEO_PROGRESS.is_cancelled):
+                # tqdm redraws with carriage returns; text mode turns those into lines.
+                for line in proc.stdout:
+                    stripped = line.rstrip()
+                    if not stripped:
+                        continue
+                    if first_line_at is None:
+                        first_line_at = time.perf_counter()
+                    parser.feed(stripped)
+                code = proc.wait()
+            if cancelled_without_result(VIDEO_PROGRESS.is_cancelled, code, output):
+                raise GenerationCancelled("Video generation cancelled by user")
         except BaseException:
             if proc.poll() is None:
                 proc.kill()

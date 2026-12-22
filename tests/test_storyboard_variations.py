@@ -837,6 +837,7 @@ class ClockAndLabelTests(VariationCase):
         fast = {**IMAGE, "name": "Fast One", "estimatedGenerationSeconds": 2.0}
         batch = self.batch(p, Makers(self.src), "more-stills", count=1, draft_sizes=DRAFT)
         batch.start(p.revision)
+        self.addCleanup(batch._finish, "cancelled")  # nothing runs it, so it would stay a run in progress
         batch.use_models(slow, VIDEO, fast)
         info = batch.progress()
         self.assertEqual(info["etaBasis"], "catalog")
@@ -867,7 +868,7 @@ class ClockAndLabelTests(VariationCase):
         p = self.new(shots=1)
         gens = Makers(self.src, after=lambda n: time.sleep(0.2))
         _, p = self.run_batch(p, gens, "still")
-        self.assertGreaterEqual(p.shots[0].active().settings["stillSeconds"], 0.2)
+        self.assertGreaterEqual(p.shots[0].active().settings["stillSeconds"], 0.15)  # Windows' clock ticks every 16 ms
         self.assertNotIn("stillClock", p.shots[0].active().settings)  # may include a wait: not marked
         batch_turn.slot_held()  # outside a step: nothing to time, and no error
 

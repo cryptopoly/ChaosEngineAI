@@ -1,18 +1,30 @@
 """Settings: data location, user preferences, model directories."""
 from __future__ import annotations
 
-import json
+import copy
 import os
+import shutil
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.data_folder import finish_move, migrate_data_directory as _migrate_data_directory  # noqa: F401
+from backend_service.helpers.hf_cache_paths import publish_model_directories
+from backend_service.helpers.persistence import (
+    _READ_AGAIN,
+    HeldFileError,
+    is_busy,
+    read_user_json,
+    take_busy,
+    unreadable_name,
+    write_json_atomic,
+)
 from backend_service.helpers.secret_store import (
     holds_secrets,
     keep_secrets_in,
-    read_secrets,
     save_split,
-    when_free,
+    secrets_path,
     with_secrets,
 )
 
@@ -49,6 +61,8 @@ DEFAULT_LAUNCH_PREFERENCES = {
     "fp16Layers": 0,
     "fusedAttention": False,
     "fitModelInMemory": True,
+    "speculativeDecoding": False,
+    "treeBudget": 0,
     "vision": False,
 }
 
@@ -61,13 +75,7 @@ def _int_or_zero(value: Any) -> int:
 
 def _load_data_location(bootstrap_path: Path, bootstrap_dir: Path) -> Path:
     """Read the bootstrap pointer file. Falls back to ``bootstrap_dir``."""
-    if not bootstrap_path.exists():
-        return bootstrap_dir
-    try:
-        payload = json.loads(bootstrap_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return bootstrap_dir
-    raw = payload.get("dataDirectory") if isinstance(payload, dict) else None
+    raw = (read_user_json(bootstrap_path, dict) or {}).get("dataDirectory")
     if not isinstance(raw, str) or not raw.strip():
         return bootstrap_dir
     try:
@@ -78,124 +86,7 @@ def _load_data_location(bootstrap_path: Path, bootstrap_dir: Path) -> Path:
 
 def _save_data_location(target: Path) -> None:
     """Write the bootstrap pointer atomically. ``target`` must be resolved."""
-    bootstrap_dir = Path.home() / ".chaosengine"
-    bootstrap_dir.mkdir(parents=True, exist_ok=True)
-    bootstrap_path = bootstrap_dir / ".location.json"
-    tmp = bootstrap_path.with_suffix(".tmp")
-    tmp.write_text(
-        json.dumps({"dataDirectory": str(target)}, indent=2),
-        encoding="utf-8",
-    )
-    try:
-        tmp.chmod(0o600)
-    except OSError:
-        pass
-    os.replace(str(tmp), str(bootstrap_path))
-
-
-# Small state the user made, copied when the data folder moves. ``secrets.json`` and ``agent_access.json`` are
-# left out on purpose: they stay in the profile folder, never in a folder that may be synced.
-_MOVED_FILES = (
-    "settings.json",
-    "benchmark-history.json",
-    "chat-sessions.json",
-    "workspaces.json",
-    "licence-gate.json",
-    "licence-gate-audit.jsonl",
-)
-_MOVED_FOLDERS = ("documents", "workspaces", "html-challenges")
-# Film projects are copied with their media (``project.json`` points into ``media/`` by relative path, so a project
-# without it breaks, D0170) but without the render cache and exports, which can be made again.
-_STORYBOARDS = "storyboards"
-_STORYBOARD_SKIPPED = ("cache", "exports")
-# Generated media and model files: too big to copy, so they stay in the old folder and the summary names them.
-_MEDIA_FOLDERS = ("images", "videos", "agent-inbox", "imported-models", "embeddings")
-
-
-def _left_behind(old: Path) -> list[str]:
-    """The media folders under ``old`` that a move does not copy (each film project's cache and exports among them)."""
-    left = [str(old / name) for name in _MEDIA_FOLDERS if (old / name).is_dir()]
-    storyboards = old / _STORYBOARDS
-    for project in sorted(storyboards.iterdir()) if storyboards.is_dir() else ():
-        left.extend(str(project / name) for name in _STORYBOARD_SKIPPED if (project / name).is_dir())
-    return left
-
-
-def _without_storyboard_media(src: Path) -> Any:
-    """A ``copytree`` ignore that drops each project's cache and exports folders (its media is kept)."""
-
-    def ignore(folder: str, names: list[str]) -> list[str]:
-        return [n for n in names if n in _STORYBOARD_SKIPPED] if Path(folder).parent == src else []
-
-    return ignore
-
-
-def _migrate_data_directory(old: Path, new: Path) -> dict[str, Any]:
-    """Copy the small state files and folders from ``old`` to ``new``.
-
-    Generated media and model files are not copied: ``leftBehind`` lists the
-    folders that stay in ``old``. Idempotent: skips entries that already exist
-    at the destination. Never deletes anything from ``old``. Validates
-    writability via a probe file. Raises ``RuntimeError`` if ``new`` is not
-    writable.
-    """
-    import shutil
-
-    old = Path(os.path.expanduser(str(old))).resolve()
-    new = Path(os.path.expanduser(str(new))).resolve()
-    try:
-        new.mkdir(parents=True, exist_ok=True)
-    except OSError as exc:
-        raise RuntimeError(f"Cannot create data directory {new}: {exc}") from exc
-
-    probe = new / ".chaosengine-write-probe"
-    try:
-        probe.write_text("ok", encoding="utf-8")
-        probe.unlink()
-    except OSError as exc:
-        raise RuntimeError(f"Data directory {new} is not writable: {exc}") from exc
-
-    summary: dict[str, Any] = {
-        "copied": [],
-        "skipped": [],
-        "leftBehind": [],
-        "from": str(old),
-        "to": str(new),
-    }
-    if old == new:
-        return summary
-
-    for name in _MOVED_FILES:
-        src = old / name
-        dst = new / name
-        if not src.exists():
-            continue
-        if dst.exists():
-            summary["skipped"].append(name)
-            continue
-        try:
-            shutil.copy2(src, dst)
-            summary["copied"].append(name)
-        except OSError as exc:
-            raise RuntimeError(f"Failed to copy {name}: {exc}") from exc
-
-    for name in (*_MOVED_FOLDERS, _STORYBOARDS):
-        src = old / name
-        dst = new / name
-        if not src.is_dir():
-            continue
-        if dst.exists():
-            summary["skipped"].append(f"{name}/")
-            continue
-        ignore = _without_storyboard_media(src) if name == _STORYBOARDS else None
-        try:
-            shutil.copytree(str(src), str(dst), ignore=ignore)
-            summary["copied"].append(f"{name}/")
-        except OSError as exc:
-            raise RuntimeError(f"Failed to copy {name}/: {exc}") from exc
-
-    summary["leftBehind"] = _left_behind(old)
-    return summary
+    write_json_atomic(Path.home() / ".chaosengine" / ".location.json", {"dataDirectory": str(target)})
 
 
 class DataLocation:
@@ -212,11 +103,15 @@ class DataLocation:
         self.bootstrap_path: Path = self.bootstrap_dir / ".location.json"
         self.bootstrap_dir.mkdir(parents=True, exist_ok=True)
         self.data_dir: Path = _load_data_location(self.bootstrap_path, self.bootstrap_dir)
+        # The chosen folder when it cannot be reached (a drive that is not connected): the app then opens the
+        # default one, and ``data_notices`` says so.
+        self.missing_dir: Path | None = None
         try:
             self.data_dir.mkdir(parents=True, exist_ok=True)
         except OSError:
-            self.data_dir = self.bootstrap_dir
+            self.missing_dir, self.data_dir = self.data_dir, self.bootstrap_dir
             self.data_dir.mkdir(parents=True, exist_ok=True)
+        finish_move(self.data_dir)
         # API keys stay in the user profile even when the data folder moves.
         keep_secrets_in(self.settings_path, self.bootstrap_dir)
 
@@ -402,6 +297,7 @@ def _normalize_launch_preferences(payload: dict[str, Any] | None) -> dict[str, A
         "maxTokens": (1, 32768),
         "cacheBits": (0, 8),
         "fp16Layers": (0, 16),
+        "treeBudget": (0, 64),
     }
     for key, (minimum, maximum) in integer_fields.items():
         if key in payload:
@@ -419,7 +315,7 @@ def _normalize_launch_preferences(payload: dict[str, Any] | None) -> dict[str, A
         except (TypeError, ValueError):
             pass
 
-    for key in ("fusedAttention", "fitModelInMemory", "vision"):
+    for key in ("fusedAttention", "fitModelInMemory", "speculativeDecoding", "vision"):
         if key in payload:
             result[key] = bool(payload[key])
 
@@ -449,12 +345,99 @@ def _load_remote_providers(entries: list[Any]) -> list[dict[str, str]]:
     return providers
 
 
-def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, Any]:
+class HeldSettings(dict[str, Any]):
+    """Settings read while another program held the file, or the one with the keys: defaults stand in for it.
+
+    A save then reads the file again and puts only what changed since over what it holds, or is refused.
+    """
+
+    def __init__(self, settings: dict[str, Any], held: list[Path], began: dict[str, Any],
+                 read_again: Callable[[], dict[str, Any]]) -> None:
+        super().__init__(settings)
+        self.held = held
+        self._began = began
+        self._read_again = read_again
+        self._picked: str | None = None
+
+    def carry_to(self, settings: dict[str, Any], asked: set[str]) -> HeldSettings:
+        """``settings``, made from these with what was ``asked`` for, which still have to be joined with the file."""
+        carried = HeldSettings(settings, self.held, self._began, self._read_again)
+        if len(asked) == 1:  # a form sends everything it shows; one setting on its own was picked
+            carried._picked = next(iter(asked))
+        return carried
+
+    def join(self) -> None:
+        if not self.held:
+            return
+        saved = self._read_again()
+        if isinstance(saved, HeldSettings):
+            raise HeldFileError(saved.held[0])
+        joined = _with_changes(self._began, dict(self), saved)
+        if self._picked in self and not isinstance(self[self._picked], (dict, list)):
+            joined[self._picked] = self[self._picked]  # also when it is the default that stood in for the file's value
+        # A key belongs to the address it was saved for: one whose address changed since has to be typed again.
+        typed = {p["id"]: p for p in self["remoteProviders"]}
+        before = {p["id"]: p for p in saved["remoteProviders"]}
+        for provider in joined["remoteProviders"]:
+            old, new = before.get(provider["id"]), typed.get(provider["id"])
+            if old and new and not new.get("apiKey") and provider["apiBase"] != old["apiBase"]:
+                provider["apiKey"] = ""
+        for name in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"):  # reading the file again set these to the token in it
+            if joined["huggingFaceToken"]:
+                os.environ[name] = joined["huggingFaceToken"]
+            elif saved["huggingFaceToken"]:
+                os.environ.pop(name, None)
+        self.clear()
+        self.update(joined)
+        self.held = []
+        publish_model_directories(self["modelDirectories"])
+
+
+def _by_key(value: Any) -> dict[Any, Any] | None:
+    """The entries of a dict, or of a list by their id (or, for a list of names, by themselves)."""
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, list):
+        return {item.get("id") if isinstance(item, dict) else str(item): item for item in value}
+    return None
+
+
+def _with_changes(began: Any, now: Any, saved: Any) -> Any:
+    """``saved`` with what changed from ``began`` to ``now`` put over it: single fields, and single entries of a list."""
+    a, b, c = _by_key(began), _by_key(now), _by_key(saved)
+    if a is None or b is None or c is None:
+        return now
+    joined = dict(c)
+    for key in [*a, *(key for key in b if key not in a)]:
+        if key not in b:
+            joined.pop(key, None)
+        elif key not in a or a[key] != b[key]:
+            joined[key] = _with_changes(a.get(key), b[key], c.get(key))
+    return joined if isinstance(now, dict) else list(joined.values())
+
+
+def _load_settings(path: Path, default_port: int, data_dir: Path, *, attempts: int = 20) -> dict[str, Any]:
+    settings = _read_settings(path, default_port, data_dir, attempts)
+    held = take_busy(path, secrets_path(path))
+    if not held:
+        return settings
+    return HeldSettings(settings, held, copy.deepcopy(settings),
+                        lambda: _load_settings(path, default_port, data_dir, attempts=_READ_AGAIN))
+
+
+def _read_settings(path: Path, default_port: int, data_dir: Path, attempts: int) -> dict[str, Any]:
     settings = _default_settings(default_port, data_dir)
-    secrets = read_secrets(path)
-    try:
-        payload = json.loads(when_free(lambda: path.read_text(encoding="utf-8")))
-    except (OSError, json.JSONDecodeError):
+    secrets = read_user_json(secrets_path(path), dict, attempts=attempts) or {}
+    there = path.exists()
+    payload = read_user_json(path, dict, attempts=attempts)
+    if payload is None:
+        if there and not path.exists() and secrets.get("remoteProviderKeys"):
+            # Just set aside as damaged. The next save keeps only the keys of providers it knows, and those are in
+            # that file, so their keys are kept beside it.
+            try:
+                shutil.copy2(secrets_path(path), unreadable_name(secrets_path(path)))
+            except OSError:
+                pass
         if not secrets:
             return settings
         payload = {}
@@ -526,7 +509,7 @@ def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, A
         if cleaned in {"system", "12h", "24h"}:
             settings["clockFormat"] = cleaned
 
-    if keys_in_settings_file:  # saved by an earlier build: move them out now
+    if keys_in_settings_file and not is_busy(secrets_path(path)):  # saved by an earlier build: move them out now
         try:
             _save_settings(settings, path)
         except OSError:
@@ -536,4 +519,6 @@ def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, A
 
 
 def _save_settings(settings: dict[str, Any], path: Path) -> None:
+    if isinstance(settings, HeldSettings):
+        settings.join()
     save_split(settings, path)

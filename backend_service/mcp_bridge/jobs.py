@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from backend_service.helpers.atomic_file import write_atomic
 from backend_service.helpers.job_queue import HEAVY_JOBS
 from backend_service.progress import GenerationCancelled, IMAGE_PROGRESS, MUSIC_PROGRESS, VIDEO_PROGRESS
 
@@ -182,9 +183,7 @@ class JobStore:
             return
         try:
             directory.mkdir(parents=True, exist_ok=True)
-            tmp = directory / f"{job.id}.tmp"
-            tmp.write_text(json.dumps(job.record(), default=str), encoding="utf-8")
-            os.replace(tmp, directory / f"{job.id}.json")
+            write_atomic(directory / f"{job.id}.json", json.dumps(job.record(), default=str))
         except OSError:
             pass  # a record that cannot be written only costs restart-safety
 

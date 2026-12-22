@@ -2,18 +2,19 @@
 /**
  * Pre-build quality gate for ChaosEngineAI.
  *
- * Cross-platform port of pre-build-check.sh. Runs the same 7 checks
- * (Python tests, TS tests, tsc, NOTICES grep, cache-strategy probe,
- * upstream commit comparison, binary availability) on macOS, Linux,
- * and Windows by leaning on Node's stdlib + spawn().
+ * Python tests, TS tests, tsc, NOTICES grep, cache-strategy probe,
+ * pins and versions, dependency audit, binaries and locales, on macOS,
+ * Linux and Windows by leaning on Node's stdlib + spawn().
+ * pre-build-check.sh runs this file, then adds the upstream freshness
+ * report, the draft-mtp probe and the E2E smoke.
  *
  * Usage:
  *   node scripts/pre-build-check.mjs
- *   npm run pre-build-check         # if wired into package.json
+ *   npm run pre-build-check
  *
  * Exit code 0 = all gates passed, 1 = at least one failure.
  *
- * Behaviour parity with the .sh version:
+ * Behaviour:
  *  - PASS / FAIL / WARN per check, summary at the end
  *  - FAIL is blocking; WARN is informational (e.g. turbo binary
  *    missing)
@@ -102,14 +103,13 @@ function venvPython() {
   return candidates.find((p) => existsSync(p)) ?? (isWin ? "python" : "python3");
 }
 
-/** Locate npm. On Windows it's npm.cmd; on Unix it's npm. */
-function npmCommand() {
-  return platform() === "win32" ? "npm.cmd" : "npm";
-}
-
-/** Locate npx. Same shape as npm. */
-function npxCommand() {
-  return platform() === "win32" ? "npx.cmd" : "npx";
+/**
+ * A tool of node_modules, run with this Node. Not through npm.cmd or
+ * npx.cmd: Node refuses to start a .cmd file without a shell on Windows
+ * (EINVAL), so both checks failed there.
+ */
+function runNodeTool(file, args) {
+  return run(process.execPath, [path.join(REPO_ROOT, "node_modules", ...file), ...args]);
 }
 
 console.log("=== ChaosEngineAI Pre-Build Checks ===\n");
@@ -131,9 +131,7 @@ console.log();
 // ------------------------------------------------------------------
 console.log("[2/9] TypeScript tests...");
 {
-  // The vitest config defaults to watch mode in TTY; --run forces a
-  // single CI-friendly pass.
-  const result = run(npmCommand(), ["test", "--", "--run"]);
+  const result = runNodeTool(["vitest", "vitest.mjs"], ["run"]);  // what `npm test` runs
   if (result.ok) pass("TypeScript tests");
   else fail("TypeScript tests — see output above");
 }
@@ -144,7 +142,7 @@ console.log();
 // ------------------------------------------------------------------
 console.log("[3/9] TypeScript type checking...");
 {
-  const result = run(npxCommand(), ["tsc", "--noEmit"]);
+  const result = runNodeTool(["typescript", "bin", "tsc"], ["--noEmit"]);
   if (result.ok) pass("TypeScript types");
   else fail("TypeScript type errors — see output above");
 }
@@ -165,6 +163,8 @@ console.log("[4/9] Licence notices...");
       "llama-cpp-turboquant",
       "dflash-mlx",
       "turboquant",
+      "mtplx",
+      "mlx-video",
       "imageio-ffmpeg",
       "ACE-Step-1.5",
       "pytorch-wavelets",

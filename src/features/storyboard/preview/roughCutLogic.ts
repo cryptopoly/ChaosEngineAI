@@ -416,6 +416,27 @@ export function mediaFiles(cut: RoughCut): { videos: string[]; stills: string[];
   return { videos: [...videos], stills: [...stills], audio: [...audio] };
 }
 
+/** A project file the player reads: shown from an object URL, decoded for its sound, or both. */
+export interface CutFile {
+  rel: string;
+  url: boolean;
+  decode: boolean;
+}
+
+/** The files the film uses between two of its seconds, each in film order. */
+export function filesBetween(cut: RoughCut, from: number, to: number): CutFile[] {
+  const files = mediaFiles({
+    ...cut,
+    pieces: cut.pieces.filter((piece) => piece.start <= to && piece.end > from),
+    sounds: cut.sounds.filter((sound) => sound.start <= to && sound.start + sound.duration > from),
+  });
+  return [
+    ...files.audio.map((rel) => ({ rel, url: false, decode: true })),
+    ...files.videos.map((rel) => ({ rel, url: true, decode: true })),
+    ...files.stills.map((rel) => ({ rel, url: true, decode: false })),
+  ];
+}
+
 /**
  * How a playing video element follows the film clock: it plays at its shot's speed and is only moved
  * (a seek) when it is more than a frame or two off. Rate nudges were tried and dropped: each rate change

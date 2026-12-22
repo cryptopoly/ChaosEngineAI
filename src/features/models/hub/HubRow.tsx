@@ -17,6 +17,7 @@ import {
 import { ModelsTableContext } from "../../../components/models/modelsTableContext";
 import type { HubModel, HubRepoDetail } from "../../../types";
 import { HubRepoPanel } from "./HubRepoPanel";
+import { downloadIfWanted } from "./downloadGuard";
 import { chosenQuant, downloadFileFor, formatCount, gbText, relativeAge, rowFit } from "./hubData";
 import type { HubSearchState } from "../../../hooks/useHubSearch";
 
@@ -134,6 +135,10 @@ export function HubRow({
     { availableLocally: installed, hasLocalData: false, installedByRuntime: false, loaded: false },
     { download },
   );
+  // A paused or failed download goes on with the files it started with, unless another size was picked since.
+  const file = downloadFileFor(status.state, quant?.file, picked, download?.file);
+  const resuming = file === undefined && (status.state === "paused" || status.state === "failed");
+  const bytes = quant?.downloadBytes ?? detail?.whole?.bytes;
   // Read, and nothing in it can be fetched as one size: no Download button (the menu opens it on Hugging Face).
   const nothingToFetch = Boolean(detail && !detail.error && !quant && !detail.whole);
   const gated = model.gated ? <span className="badge muted">{t("models.hub.gated", { defaultValue: "Gated" })}</span> : null;
@@ -165,8 +170,13 @@ export function HubRow({
       status={status}
       canDownload={!nothingToFetch}
       labels={quant ? { download: t("models.hub.downloadQuantAria", { defaultValue: "Download {quant}", quant: quant.label }) } : undefined}
-      // A paused or failed download goes on with the files it started with, unless another size was picked since.
-      onDownload={() => onDownload(model.repo, downloadFileFor(status.state, quant?.file, picked, download?.file))}
+      onDownload={() =>
+        void downloadIfWanted(
+          { name: quant ? `${model.name} ${quant.label}` : model.name, size: bytes ? gbText(bytes) : "", fit: resuming ? null : rowFit(detail, quant) },
+          t,
+          () => onDownload(model.repo, file),
+        )
+      }
       onPause={() => onPause(model.repo)}
       onCancel={() => onCancel(model.repo)}
       launch={launch}

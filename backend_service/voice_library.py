@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service import voice_env
+from backend_service.helpers.atomic_file import write_atomic
 
 _ID_PATTERN = re.compile(r"^\d+_[0-9a-f]{8}$")
 AUDIO_EXTENSIONS = {
@@ -59,10 +60,7 @@ def _meta_path(item_id: str) -> Path:
 
 
 def _write(meta: dict[str, Any]) -> None:
-    path = _meta_path(meta["id"])
-    tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(meta), encoding="utf-8")
-    tmp.replace(path)
+    write_atomic(_meta_path(meta["id"]), json.dumps(meta))
 
 
 def _title_from(text: str, fallback: str) -> str:

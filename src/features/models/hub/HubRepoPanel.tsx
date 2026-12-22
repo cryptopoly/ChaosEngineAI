@@ -10,6 +10,7 @@ import type { DownloadStatus } from "../../../api";
 import { FitBadge, readFit, type Fit } from "../../../components/models";
 import type { HubModel, HubQuant, HubReadme, HubRepoDetail } from "../../../types";
 import { HubReadmePanel } from "./HubReadme";
+import { downloadIfWanted, unfitReason } from "./downloadGuard";
 import { chosenQuant, formatCount, gbText, relativeAge, rowFit } from "./hubData";
 import "./hub.css";
 
@@ -102,7 +103,7 @@ function QuantTable({
         <span>{t("models.hub.column.quant", { defaultValue: "Quant" })}</span>
         <span>{t("models.hub.column.fileSize", { defaultValue: "File size" })}</span>
         <span>{t("models.hub.column.memory", { defaultValue: "Memory needed" })}</span>
-        <span>{t("models.hub.column.fit", { defaultValue: "On this PC" })}</span>
+        <span>{t("models.hub.column.fit", { defaultValue: "On this computer" })}</span>
       </div>
       {quants.map((quant) => {
         const fit = readFit(quant.fit);
@@ -211,6 +212,8 @@ export function HubRepoPanel({
   const downloading = download?.state === "downloading";
   const paused = download?.state === "cancelled";
   const fit = rowFit(detail, quant);
+  const unfit = unfitReason(fit, t);
+  const name = repo.split("/").pop() ?? repo;
 
   let sizes: ReactNode;
   if (!detail) {
@@ -237,13 +240,20 @@ export function HubRepoPanel({
           ) : null}
         </p>
         <QuantTable repo={repo} quants={detail.quants} selected={quant.file} onPick={onPick} />
+        {unfit ? <p className="hub-panel__unfit">{unfit}</p> : null}
         <div className="button-row">
           <button
             type="button"
-            className="primary-button"
+            className={unfit ? "secondary-button" : "primary-button"}
             data-testid="hub-download-quant"
             disabled={downloading || quant.downloaded}
-            onClick={() => onDownload(repo, quant.file)}
+            onClick={() =>
+              void downloadIfWanted(
+                { name: `${name} ${quant.label}`, size: gbText(quant.downloadBytes), fit: sameAsPaused ? null : fit },
+                t,
+                () => onDownload(repo, quant.file),
+              )
+            }
           >
             {quant.downloaded
               ? t("models.hub.quantOnDisk", { defaultValue: "{quant} is on disk", quant: quant.label })
@@ -275,9 +285,17 @@ export function HubRepoPanel({
             {t("models.hub.noSizes", { defaultValue: "No size in this repository can be downloaded on its own. See Files, or open it on Hugging Face." })}
           </p>
         )}
+        {unfit ? <p className="hub-panel__unfit">{unfit}</p> : null}
         <div className="button-row">
           {whole ? (
-            <button type="button" className="primary-button" disabled={downloading || whole.downloaded} onClick={() => onDownload(repo)}>
+            <button
+              type="button"
+              className={unfit ? "secondary-button" : "primary-button"}
+              disabled={downloading || whole.downloaded}
+              onClick={() =>
+                void downloadIfWanted({ name, size: gbText(whole.bytes), fit: paused ? null : fit }, t, () => onDownload(repo))
+              }
+            >
               {whole.downloaded
                 ? t("models.status.installed", { defaultValue: "Installed" })
                 : t("models.hub.downloadWhole", { defaultValue: "Download · {size}", size: gbText(whole.bytes) })}

@@ -38,6 +38,9 @@ ensure_ca_bundle()
 # Imported only after the guard: the extras overlay is already on sys.path in packaged builds, and a
 # half-replaced overlay copy of pydantic_core (Windows file locks during a GPU-runtime install) made
 # `from fastapi import ...` crash before the guard could move it aside.
+from collections.abc import Collection  # noqa: E402
+from urllib.parse import urlsplit  # noqa: E402
+
 from fastapi import FastAPI, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from starlette.responses import JSONResponse  # noqa: E402
@@ -393,6 +396,25 @@ def _is_allowed_host_header(hostname: str | None) -> bool:
         return False
 
 
+def _is_from_another_website(request: Request, allowed_origins: Collection[str]) -> bool:
+    """BC-26: a browser sent this request for a page that is neither the app's nor one served from this computer.
+
+    Browsers name the page in ``Origin`` on every cross-site POST. Programs outside a browser send none, and one that
+    shows its own pages has its own scheme (``app://``, ``vscode-webview://``), which no website can have. ``null``
+    is a sandboxed frame, which any website can make.
+    """
+    origin = request.headers.get("origin", "").strip()
+    if not origin or origin in allowed_origins:
+        return False
+    try:
+        page = urlsplit(origin.lower())
+        if origin != "null" and page.scheme not in ("http", "https"):
+            return False
+        return page.netloc != request.headers.get("host", "").lower() and not _is_allowed_host_header(page.hostname)
+    except ValueError:
+        return True
+
+
 def _extract_auth_token(request: Request) -> str:
     authorization = request.headers.get("authorization", "").strip()
     if authorization.lower().startswith("bearer "):
@@ -743,7 +765,10 @@ def _reconcile_storyboards() -> None:
 
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
+    from backend_service.helpers.addon_python import repair_addon_venvs
+
     threading.Thread(target=_reconcile_storyboards, name="storyboard-reconcile", daemon=True).start()
+    threading.Thread(target=repair_addon_venvs, name="addon-python-repair", daemon=True).start()
     yield
 
 
@@ -851,8 +876,18 @@ def create_app(
             # _require_agent); the app-token check here would refuse every agent token over HTTP.
             or path in AGENT_FILE_PATHS
             or not (path.startswith("/api/") or path.startswith("/v1/"))
-            or not getattr(app.state, "chaosengine_require_api_auth", True)
         ):
+            return await call_next(request)
+
+        if not getattr(app.state, "chaosengine_require_api_auth", True):
+            if _is_from_another_website(request, allowed_origins):
+                return JSONResponse(
+                    status_code=403,
+                    content={
+                        "detail": "Requests from other websites are refused. To let a site in, add its origin to "
+                        "CHAOSENGINE_ALLOWED_ORIGINS.",
+                    },
+                )
             return await call_next(request)
 
         provided_token = _extract_auth_token(request)

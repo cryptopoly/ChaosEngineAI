@@ -70,9 +70,13 @@
     "polls": null
   },
   "attachments": {
-    "image": "mIllogh yIchel",
-    "imageTooLarge": "10MB rav mIllogh",
-    "unsupported": null
+    "unsupported": null,
+    "pictureOrDocument": null,
+    "documentOnly": null,
+    "noVision": null,
+    "tooLarge": null,
+    "unreadable": null,
+    "noThread": null
   },
   "header": {
     "expandChatList": "ja'chuq tetlh yIcha'",
@@ -175,9 +179,16 @@
   "thread": {
     "copyMessageTooltip": "QIn yIqon",
     "retryTooltip": "jang yInIDqa'",
+    "retryNoQuestionTooltip": null,
+    "retryConfirm": {
+      "title": null,
+      "text": null,
+      "confirm": null
+    },
     "forkTooltip": "naDev ja'chuq chu' yItagh",
     "delveTooltip": "yInuDqa': QInvam yIlaDqa', yIQIj, 'ej jang Dub yIchup",
     "deleteMessageTooltip": "QIn yIQaw'",
+    "replyingTooltip": null,
     "loadExactSettingsTooltip": "jangvamvaD lo'lu'ta'bogh yab wIv je tIchu'",
     "roleAgent": "Duy",
     "roleUser": "lo'wI'",
@@ -223,6 +234,11 @@
       "draftAcceptance": null,
       "avgTokens": "{value} token motlh",
       "draftModel": "yab nung"
+    },
+    "cut": {
+      "stopped": null,
+      "failed": null,
+      "runaway": null
     }
   },
   "htmlChallenge": {
@@ -392,7 +408,8 @@
   },
   "promptPhase": {
     "processingPrompt": "QIn laDlI'",
-    "generating": "chenmoHlI'"
+    "generating": "chenmoHlI'",
+    "finishingStopped": null
   },
   "slashCommands": {
     "menuAriaLabel": "ra' tetlh (/)"
@@ -654,5 +671,14 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": null,
+    "loadAgain": null
+  },
+  "replyFailed": {
+    "silent": null,
+    "cut": null,
+    "notSaved": null
   }
 }

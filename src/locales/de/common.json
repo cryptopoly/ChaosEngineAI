@@ -235,7 +235,7 @@
     },
     "loadModel": "Modell laden",
     "restart": "Neu starten",
-    "test": "Test",
+    "test": "Testbefehle",
     "apiKey": "API-Schlüssel",
     "apiKeyHint": "Erforderlich als Authorization: Bearer … bei jedem /v1- und /api-Aufruf.",
     "waitingForBackend": "(warte auf Backend…)",
@@ -321,6 +321,17 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": "Server neu starten?",
+      "body": "Ein Neustart beendet diese Arbeit:\n{list}\n\nWas noch nicht fertig ist, geht verloren oder muss neu gestartet werden. Fertige Bilder, Clips und Dateien bleiben.",
+      "unknown": "Die App konnte nicht alles prüfen, was vielleicht gerade läuft. Ein Neustart beendet jede Antwort, jedes Rendern, jeden Download und jede Installation, die noch nicht fertig sind.",
+      "job": "{kind, select, image {Bild} video {Video} music {Musik oder Klang} voice {Stimme} upscale {Hochskalierung} benchmark {Benchmark} conversion {Konvertierung} filmExport {Filmexport} shots {Studio-Projekte, Shots} castPictures {Studio-Projekte, Bilder der Besetzung} spokenLines {Studio-Projekte, gesprochene Zeilen} ambience {Studio-Projekte, Atmo} load {Modell wird geladen} keepGoing {Weitermachen} other {Auftrag}}: {detail}",
+      "waiting": "{count, plural, one {# Auftrag wartet} other {# Aufträge warten}} auf den Start",
+      "replies": "{count, plural, one {# Chat- oder API-Antwort} other {# Chat- oder API-Antworten}}",
+      "download": "Download: {name}",
+      "install": "Installation:{name, select, gpuRuntime { GPU-Laufzeit} embeddingModel { Modell für die Dokumentsuche} lipSyncScore { Bewertung der Lippensynchronität} videoUpscale { Video-Hochskalierung} voice { Stimme} music { Musik} musicCopy { Kopie der Musikgewichte} sounds { Klänge} modelMove { Modellordner wird verschoben} pythonPackage { Python-Paket} other { {other}}}",
+      "unchecked": "Vielleicht läuft noch mehr: Die App konnte nicht alles prüfen"
     }
   },
   "serverActivity": {
@@ -1014,7 +1025,19 @@
       "subtitle": "Hier speichert ChaosEngineAI Chats, Einstellungen, Benchmark-Läufe, Dokumente, Arbeitsbereiche, Prompts und Filmprojekte. Wähle einen Cloud-synchronisierten Ordner (Dropbox, iCloud), um sie zu sichern oder auf mehreren Rechnern zu teilen. API-Schlüssel und das Agenten-Zugriffstoken bleiben in deinem Benutzerprofil.",
       "browseButton": "Durchsuchen...",
       "resetButton": "Auf Standard zurücksetzen",
-      "helpText": null
+      "helpText": null,
+      "looking": "Ordner wird geprüft...",
+      "inUse": "Dieser Ordner wird bereits verwendet.",
+      "otherProgram": "Dieser Ordner enthält Dateien eines anderen Programms unter Namen, die die App verwendet ({items}). Wähle einen leeren Ordner oder lege darin einen neuen an.",
+      "found": "Dieser Ordner enthält bereits App-Daten ({count, plural, =0 {keine Chats} one {# Chat} other {# Chats}}). Welche Chats und Einstellungen soll die App verwenden? Sie werden nicht vermischt. Filmprojekte und HTML-Challenges beider Ordner werden zusammen angezeigt. Nichts wird gelöscht.",
+      "keepCurrent": "Die Daten, die ich jetzt sehe. Was sie in jenem Ordner ersetzen, wird dort in einen Ordner „replaced“ verschoben.",
+      "keepExisting": "Die Daten in jenem Ordner. Was ich jetzt sehe, bleibt in {path}; nur was jenem Ordner fehlt, wird dorthin kopiert.",
+      "whatHappens": "Deine Daten werden jetzt dorthin kopiert, und die App öffnet sie nach dem Neustart. Chats und Änderungen vor dem Neustart werden ebenfalls übernommen. Die alten Kopien bleiben in {path}.",
+      "whatHappensExisting": "Die App öffnet jene Daten nach dem Neustart. Chats, die du vor dem Neustart schreibst, bleiben in {path}.",
+      "next": "Ab dem nächsten Start verwendet die App diesen Ordner. Chats und Änderungen bis dahin werden übernommen:",
+      "nextExisting": "Ab dem nächsten Start verwendet die App die Daten in diesem Ordner. Chats, die du bis dahin schreibst, bleiben in {path}:",
+      "stay": "Beim aktuellen Ordner bleiben",
+      "foundFilms": "{count, plural, one {Dieser Ordner enthält bereits # Filmprojekt. Es wird zusammen mit deinen angezeigt.} other {Dieser Ordner enthält bereits # Filmprojekte. Sie werden zusammen mit deinen angezeigt.}}"
     },
     "deliveryFolders": {
       "title": "Ausgabeordner",
@@ -1362,13 +1385,16 @@
     "from": "Von: {path}",
     "to": "Nach: {path}",
     "copied": "Kopiert: {items}",
-    "skipped": "Übersprungen (am Ziel bereits vorhanden): {items}",
+    "skipped": "Nicht ersetzt, weil der neue Ordner sie bereits hat: {items}",
     "leftBehind": "Nicht kopiert: Generierte Bilder und Videos, Film-Exporte und Render-Caches, Agenten-Uploads und Modelldateien bleiben im alten Ordner. Kopiere diese Ordner selbst, wenn du sie am neuen Ort haben möchtest:",
     "notNow": "Jetzt nicht",
     "restarting": "Backend wird neu gestartet...",
     "notBackOnline": "Das Backend ist nach dem Neustart nicht wieder online gegangen.",
     "failed": "Backend konnte nicht neu gestartet werden.",
-    "confirm": "OK, jetzt neu starten"
+    "confirm": "OK, jetzt neu starten",
+    "replaced": "Die Daten, die im neuen Ordner lagen, sind hier aufbewahrt:",
+    "chatsStay": "Der neue Ordner hat eigene Chats, deshalb zeigt die App nach dem Neustart diese an. Deine aktuellen Chats und alle, die du vor dem Neustart schreibst, bleiben im alten Ordner. Nichts wird gelöscht.",
+    "untilRestart": "Chats und Änderungen vor dem Neustart werden ebenfalls übernommen. Die alten Kopien bleiben, wo sie sind."
   },
   "wslBridgePanel": {
     "title": "WSL2-vLLM-Brücke",
@@ -1421,13 +1447,15 @@
       "copying": "Wird kopiert",
       "cleanup": "Alte Kopie wird entfernt",
       "done": "Fertig",
-      "error": "Fehlgeschlagen"
+      "error": "Fehlgeschlagen",
+      "verifying": "Kopien werden geprüft",
+      "saving": "Neuer Pfad wird gespeichert",
+      "cancelled": "Abgebrochen"
     },
     "pathSaved": "Pfad gespeichert.",
     "resetDoneRestart": "Auf Standard zurückgesetzt. Starte das Backend neu, um den Standardort zu verwenden.",
     "resetDone": "Auf Standard zurückgesetzt.",
     "destinationRequired": "Lege zuerst einen Zielpfad fest (oben eintippen oder „Durchsuchen“ verwenden).",
-    "moveConfirm": "{size} an Modellen von {from} nach {to} verschieben?\n\nDer Quellordner wird nach erfolgreichem Kopieren gelöscht. Auf einer drehenden HDD kann das bei 100 GB 15–45 Min. dauern.\n\nBeende vor dem Start alle laufenden Generierungen.",
     "reading": "Speicherinfos werden gelesen...",
     "loading": "Speicherinfos werden geladen...",
     "backendOffline": "Das Backend antwortet nicht, daher lässt sich der Speicher nicht ändern. Die Angaben erscheinen, sobald das Backend wieder da ist.",
@@ -1447,7 +1475,26 @@
     "filesProgress": "{copied} / {total} Dateien",
     "restartBackend": "Backend neu starten",
     "sharedDir": "Freigegebener Modellordner",
-    "sharedHint": "Wird von „Mit freigegebenem Ordner verknüpfen“ verwendet, das ein GGUF hier unter <publisher>/<model>/ verlinkt, ohne es zu kopieren. Lege ihn auf dasselbe Laufwerk wie deine Modelle."
+    "sharedHint": "Wird von „Mit freigegebenem Ordner verknüpfen“ verwendet, das ein GGUF hier unter <publisher>/<model>/ verlinkt, ohne es zu kopieren. Lege ihn auf dasselbe Laufwerk wie deine Modelle.",
+    "moveError": {
+      "noSpace": "Am neuen Ort ist nicht genug Speicherplatz frei.",
+      "changed": "Die Modelle haben sich während des Kopierens geändert. Warte, bis Downloads und andere Programme, die sie verwenden, fertig sind, und verschiebe dann erneut.",
+      "conflict": "Der neue Ordner enthält bereits andere Versionen dieser Modelle. Wähle einen leeren Ordner.",
+      "noLinks": "Das Laufwerk kann die Verknüpfungen nicht speichern, aus denen der Modellordner besteht (exFAT und manche Netzlaufwerke können das nicht). Wähle einen Ordner auf einem anderen Laufwerk.",
+      "other": "Das Verschieben wurde angehalten."
+    },
+    "moveConfirmDelete": "{size} an Modellen von {from} nach {to} verschieben?\n\nDie Modelle werden kopiert, und jede Kopie wird geprüft. Erst dann werden die alten Kopien in {from} endgültig gelöscht. Geht etwas schief oder brichst du ab, wird nichts gelöscht.\n\nAuf einer drehenden HDD kann das bei 100 GB 15–45 Min. dauern. Downloads warten, bis du das Backend neu gestartet hast.",
+    "moveConfirmKeep": "{size} an Modellen von {from} nach {to} kopieren und ab dem nächsten Start den neuen Ordner verwenden?\n\nJede Kopie wird geprüft. Die alten Kopien bleiben, die Modelle belegen den Platz also doppelt, bis du sie selbst löschst.\n\nAuf einer drehenden HDD kann das bei 100 GB 15–45 Min. dauern. Downloads warten, bis du das Backend neu gestartet hast.",
+    "deleteOld": "Alte Kopien löschen, sobald jede neue geprüft ist",
+    "cancelling": "Wird abgebrochen...",
+    "moveDone": "{size} an Modellen liegen in {path}. Starte das Backend neu, um sie dort zu verwenden; Downloads warten bis dahin.",
+    "oldKept": "Die alten Kopien liegen noch in {path}.",
+    "oldLeft": "Die alten Kopien wurden gelöscht, außer diesen in {path}, weil sie sich geändert haben, in Benutzung waren, hinter einer Verknüpfung liegen oder eine Verknüpfung in deinem freigegebenen Modellordner auf sie zeigt:",
+    "oldLeftMore": "und {count, number} weitere",
+    "oldDeleted": "Die alten Kopien in {path} wurden gelöscht.",
+    "nothingDeleted": "Es wurde nichts gelöscht, und die App verwendet weiterhin den alten Ordner. Wenn du erneut an denselben Ort verschiebst, geht es mit dem bereits Kopierten weiter.",
+    "notMoved": "Diese Dateien und Ordner sind keine Hugging-Face-Downloads und wurden deshalb nicht verschoben. Sie liegen weiterhin in {path}. Falls es Modelle sind, füge diesen Ordner unter „Modellverzeichnisse“ hinzu, damit die App sie weiterhin findet:",
+    "moveConfirmShared": "{from} ist der gemeinsame Hugging-Face-Ordner. Andere Programme auf diesem Computer, die ihn nutzen, finden diese Modelle dann nicht mehr und laden sie eventuell erneut herunter."
   },
   "acceleratorCard": {
     "platform": {
@@ -1610,5 +1657,23 @@
       "appliesTo": null,
       "sizeOnDiskLabel": null
     }
+  },
+  "dataNotices": {
+    "title": "Einige deiner Daten werden nicht angezeigt",
+    "findAgain": "Du findest diesen Hinweis auch in den Einstellungen unter „Speicher“.",
+    "understood": "OK",
+    "file": {
+      "chats": "Die Datei mit deinen Chats",
+      "settings": "Die Datei mit deinen Einstellungen",
+      "workspaces": "Die Datei mit deinen Arbeitsbereichen",
+      "benchmarks": "Die Datei mit deinen Benchmark-Ergebnissen"
+    },
+    "unreadable": "{file} ist beschädigt und konnte nicht gelesen werden, deshalb hat die App eine neue begonnen. Deine wurde nicht gelöscht. Sie liegt hier:",
+    "busy": "{file} wird von einem anderen Programm verwendet oder lässt sich nicht öffnen, deshalb wird ihr Inhalt nicht angezeigt. Sie wurde nicht überschrieben. Schließe das Programm (zum Beispiel ein Sync- oder Backup-Tool): Der Inhalt kommt mit deiner nächsten Änderung zurück oder wenn du die App neu startest. Bis dahin wird nicht gespeichert, was du änderst.",
+    "missingFolder": "Dein Datenordner ist nicht erreichbar, deshalb hat die App den Standardordner geöffnet. Deine Chats und Einstellungen liegen weiterhin in deinem eigenen Ordner: Schließe das Laufwerk an und starte die App neu. Was du bis dahin schreibst, bleibt im Standardordner.",
+    "unfinishedMove": "Der Datenordner wurde geändert, aber was du zwischen der Änderung und dem Neustart geschrieben hast, konnte nicht übernommen werden. Es liegt noch im alten Ordner:",
+    "manyChats": "Du hast {count, number} Chats. Ab etwa 1.000 wird die App langsamer. Kein Chat wird automatisch entfernt: Lösche die, die du nicht mehr brauchst, damit es schneller geht.",
+    "oldModels": "Deine Modelle wurden verschoben, aber die App wurde beendet, während sie die alten Kopien löschte. Was davon übrig ist, nutzt die App nicht mehr. Es liegt noch in diesem Ordner:",
+    "titleOldModels": "Alte Kopien deiner Modelle sind übrig"
   }
 }

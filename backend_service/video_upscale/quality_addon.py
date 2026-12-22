@@ -40,6 +40,8 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Callable
 
 from backend_service.catalog.video_upscale_models import QUALITY_MODEL_ID, find_quality_model, hf_file_url
+from backend_service.helpers.atomic_file import when_free, write_atomic
+from backend_service.helpers.pack_install_job import reported_versions
 
 FLASHVSR_REPO = "https://github.com/OpenImagingLab/FlashVSR_Plus"
 FLASHVSR_REF = "b515ffc6dba57fdc9ad84c66cadd87d05f27590a"
@@ -317,7 +319,7 @@ def download_file(url: str, target: Path, size: int, sha256: str, *, opener: Cal
         part.unlink(missing_ok=True)
         what = f"{have} bytes, expected {size}" if have != size else "a different SHA-256 than the pinned one"
         raise RuntimeError(f"{target.name} came down as {what}; nothing was kept.")
-    os.replace(part, target)
+    when_free(lambda: os.replace(part, target))
 
 
 def _verified() -> set[str]:
@@ -338,7 +340,7 @@ def _remember_verified(sha256: str) -> None:
     data = _read_json(path)
     data["verified"] = sorted(set(data.get("verified", [])) | {sha256})
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    write_atomic(path, json.dumps(data, indent=1))
 
 
 def weight_present(entry: dict[str, Any]) -> bool:
@@ -423,11 +425,11 @@ def installed() -> bool:
 
 
 def _write_marker(versions: dict[str, Any]) -> None:
-    _marker_path().write_text(json.dumps({
+    write_atomic(_marker_path(), json.dumps({
         "schema": _SCHEMA, "ref": FLASHVSR_REF, "revision": row()["revision"], "model": QUALITY_MODEL_ID,
         "weightsVerified": sorted(e["sha256"] for e in row()["files"]),
         "installedAt": time.strftime("%Y-%m-%dT%H:%M:%S"), **{k: str(v) for k, v in versions.items()},
-    }, indent=1), encoding="utf-8")
+    }, indent=1))
 
 
 def disk_mb() -> float:
@@ -520,6 +522,8 @@ def _run(command: list[str], timeout: float = _PIP_TIMEOUT_S) -> str:
     process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                text=True, encoding="utf-8", errors="replace", env=_child_env())
     _JOB.process = process
+    if _JOB.cancel.is_set():  # asked for while the command was being started, when there was nothing to end yet
+        cancel_install()
     lines: list[str] = []
     # A watchdog, not a check per output line: a pip that hangs without printing never reaches the loop body.
     timed_out = threading.Event()
@@ -565,17 +569,6 @@ def _fetch_archive(url: str, opener: Callable[..., Any] | None = None) -> bytes:
     if len(data) > CODE_ARCHIVE_MAX_BYTES:
         raise RuntimeError("The FlashVSR+ code archive is far larger than expected; nothing was kept.")
     return data
-
-
-def _versions_from(output: str) -> dict[str, Any]:
-    for line in reversed(output.splitlines()):
-        try:
-            found = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(found, dict):
-            return found
-    raise RuntimeError("The quality upscaler check printed no versions.")
 
 
 def _run_install(opener: Callable[..., Any] | None = None) -> None:
@@ -630,7 +623,7 @@ def _run_install(opener: Callable[..., Any] | None = None) -> None:
         _JOB.bytes_done = _JOB.bytes_total
 
         _JOB.phase = "check"
-        _write_marker(_versions_from(_run(check_command(), timeout=_CHECK_TIMEOUT_S)))
+        _write_marker(reported_versions(_run(check_command(), timeout=_CHECK_TIMEOUT_S), "quality upscaler"))
         _JOB.phase = "done"
     except InstallCancelled as exc:
         _JOB.phase, _JOB.error = "cancelled", str(exc)

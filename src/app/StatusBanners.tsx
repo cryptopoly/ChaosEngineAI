@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { GpuBanner } from "./GpuBanner";
 import { backendOfflineKind, canRestartBackend } from "./backendOffline";
@@ -24,6 +25,7 @@ export function StatusBanners({
   backendInfo = null,
   onRestartBackend,
   restartBusy = false,
+  engineStopped = null,
 }: {
   gpuStatus: ReturnType<typeof useGpuStatus>;
   cudaTorchResult: CudaTorch["cudaTorchResult"];
@@ -43,6 +45,8 @@ export function StatusBanners({
   onRestartBackend?: () => void;
   /** Another action (a restart among them) is running. */
   restartBusy?: boolean;
+  /** The chat model's engine ended by itself: the notice with its "Load again". */
+  engineStopped?: ReactNode;
 }) {
   const { t: tCommon } = useTranslation("common");
   return (
@@ -61,6 +65,7 @@ export function StatusBanners({
       {backendOffline ? (
         <BackendOfflineBanner info={backendInfo} onRestart={onRestartBackend} busy={restartBusy} />
       ) : null}
+      {engineStopped}
       {error ? (
         <div className="notice-banner error-banner" role="alert">
           <span>{error}</span>

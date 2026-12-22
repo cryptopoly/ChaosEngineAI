@@ -128,6 +128,14 @@ def busy_advice_route(
     return {"advice": current_advice(footprintGb, reclaim)}
 
 
+@router.get("/api/running-work")
+def running_work_route(request: Request) -> dict[str, Any]:
+    """The replies, jobs, downloads and installs running now, for the question before a restart (SC-11)."""
+    from backend_service.helpers.running_work import running_work
+
+    return running_work(request.app.state.chaosengine)
+
+
 def _reclaimable_chat_ram_gb(request: Request) -> float:
     try:
         return request.app.state.chaosengine.runtime.reclaimable_ram_bytes() / 1024 ** 3
@@ -160,10 +168,7 @@ def load_model(request: Request, body: LoadModelRequest) -> dict[str, Any]:
 
 @router.post("/api/models/load/cancel")
 def cancel_model_load(request: Request) -> dict[str, Any]:
-    """Stop the model load in flight; its own request then answers "Model load cancelled."
-
-    Takes no state lock: a load started by a chat turn holds it until it ends.
-    """
+    """Stop the model load in flight; its own request then answers "Model load cancelled." It never waits for the load."""
     return {"cancelled": request.app.state.chaosengine.runtime.cancel_load()}
 
 
@@ -179,8 +184,8 @@ async def unload_model(request: Request) -> dict[str, Any]:
                 ref = payload.get("ref")
     except Exception:
         ref = None
-    # Off the event loop: it waits for the state lock, and a load or another job can hold that lock, which
-    # froze every request (health, cancel buttons) until it was released.
+    # Off the event loop: it waits for a load in progress and for the engine's process to end, which froze every
+    # request (health, cancel buttons) meanwhile.
     runtime = await run_in_threadpool(state.unload_model, ref=ref)
     return {"runtime": runtime}
 
@@ -229,14 +234,12 @@ def conversion_progress() -> dict[str, Any]:
     """
     from backend_service.progress import CONVERSION_PROGRESS
 
-    # No state lock: the convert request holds it until it returns.
     return {"progress": CONVERSION_PROGRESS.snapshot()}
 
 
 @router.post("/api/models/convert/cancel")
 def cancel_conversion(request: Request) -> dict[str, Any]:
     """Stop the conversion that is running. The waiting convert request then answers 400 "Conversion cancelled"."""
-    # No state lock and no log line here: the convert request holds the state lock until it returns.
     return {"cancelled": bool(request.app.state.chaosengine.runtime.cancel_conversion())}
 
 
@@ -323,6 +326,15 @@ def download_model(request: Request, body: DownloadModelRequest) -> dict[str, An
     # ``file`` picks one quant of a GGUF repo; it is checked against the repo's own file list.
     picked = {"model_file": body.file} if body.file else {}
     return {"download": state.start_download(body.repo, allow_patterns=stt_repo_allow_patterns(body.repo), **picked)}
+
+
+@router.post("/api/models/rescan")
+def rescan_library(request: Request) -> dict[str, Any]:
+    """Look through the model folders again (SC-9). Answers at once; the workspace's ``libraryStatus`` says when the
+    scan has ended. ``started`` is false when a scan was running already, which is then the one to wait for."""
+    state = request.app.state.chaosengine
+    started = state.rescan_library()
+    return {"libraryStatus": "ready" if state._library_scan_done.is_set() else "scanning", "started": started}
 
 
 @router.get("/api/models/download/status")

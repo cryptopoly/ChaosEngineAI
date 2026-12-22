@@ -72,6 +72,8 @@ export function BenchmarkModelPicker({
         speculativeDecoding: benchmarkDraft.speculativeDecoding,
         treeBudget: benchmarkDraft.treeBudget,
         kvBudget: benchmarkDraft.kvBudget,
+        moeCpuLayers: benchmarkDraft.moeCpuLayers,
+        moeCpuLayersFor: benchmarkDraft.moeCpuLayersFor,
         vision: benchmarkDraft.vision ?? false,
       }}
       preview={preview}

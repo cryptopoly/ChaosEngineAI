@@ -65,8 +65,6 @@ exposes:
 
 - **Built-in tools:** `web_search`, `calculator`, `code_executor`,
   `file_reader`.
-- **MCP servers:** any local Model Context Protocol stdio server registered
-  in Settings is automatically callable.
 
 Tool results render in dedicated cards above the assistant text — tables,
 code blocks, markdown, or inline image previews depending on the tool's

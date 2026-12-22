@@ -761,6 +761,7 @@ export {
 } from "./chat";
 export type {
   ChatStreamPhase,
+  ReplyFailure,
   SessionDocument,
   StreamCallbacks,
   KeepGoingGrant,

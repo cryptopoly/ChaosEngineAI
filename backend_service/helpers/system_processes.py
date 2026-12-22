@@ -1,18 +1,13 @@
 """System process inspection — Activity Monitor-style memory + LLM scan.
 
-Two-step approach for memory accounting:
+``_describe_process`` names one process and says what it holds: on macOS the
+physical footprint (``memory_gate.process_footprint_bytes``), the figure
+Activity Monitor and ``top`` show. ``psutil``'s ``rss`` misses the Metal GPU
+memory of MLX models, and is the figure on Linux and Windows.
 
-1. ``_get_top_memory_map`` shells out to macOS ``top`` for an
-   Activity-Monitor-accurate per-PID footprint. ``psutil``'s ``rss``
-   misses Metal GPU memory used by MLX models — ``top`` reports the
-   full footprint that matches the user's system monitor.
-2. ``_describe_process`` uses ``psutil`` for naming / cmdline / CPU and
-   falls back to the rss reading when ``top`` doesn't return a value
-   (Linux / Windows).
-
-``_list_llm_processes`` walks ``psutil.process_iter`` filtering by
-LLM-related keywords (``mlx_worker``, ``llama-server``, ``llama-cli``)
-and returns up to ``limit`` rows ranked by memory + CPU.
+``_list_llm_processes`` finds the running model programs by LLM-related
+keywords (``mlx_worker``, ``llama-server``, ``llama-cli``) and returns up to
+``limit`` rows ranked by memory + CPU.
 
 Extracted from ``backend_service/helpers/system.py`` as part of the
 v0.8.0 refactor. Re-exported from ``helpers.system`` so existing
@@ -31,6 +26,7 @@ from typing import Any
 import psutil
 
 from backend_service.helpers.formatting import _bytes_to_gb
+from backend_service.helpers.memory_gate import process_footprint_bytes
 
 
 def _parse_top_mem_value(mem_str: str) -> float | None:
@@ -83,21 +79,6 @@ def _get_top_memory_map() -> dict[int, float]:
         return {}
 
 
-_TOP_CACHE: tuple[float, dict[int, float]] | None = None
-_TOP_CACHE_SECONDS = 5.0
-
-
-def _cached_top_memory_map() -> dict[int, float]:
-    """``_get_top_memory_map`` reused for a few seconds: the UI polls every few seconds."""
-    global _TOP_CACHE
-    now = time.monotonic()
-    if _TOP_CACHE is not None and now - _TOP_CACHE[0] < _TOP_CACHE_SECONDS:
-        return _TOP_CACHE[1]
-    mem = _get_top_memory_map()
-    _TOP_CACHE = (now, mem)
-    return mem
-
-
 def _get_top_memory_for_pid(pid: int) -> float | None:
     """Query a single PID via macOS `top` for a more reliable live footprint."""
     if platform.system() != "Darwin":
@@ -135,7 +116,6 @@ def _describe_process(
     *,
     kind_hint: str | None = None,
     owner_hint: str | None = None,
-    top_mem: dict[int, float] | None = None,
 ) -> dict[str, Any] | None:
     """Describe a single process for dashboard display.
 
@@ -170,15 +150,13 @@ def _describe_process(
     elif kind_hint:
         kind = kind_hint
 
-    try:
-        rss_gb = _bytes_to_gb(process.memory_info().rss)
-    except (psutil.Error, AttributeError, OSError):
-        rss_gb = 0.0
-    mem_map = top_mem if top_mem is not None else (_get_top_memory_map() if platform.system() == "Darwin" else {})
-    top_mem_gb = mem_map.get(int(pid))
-    if platform.system() == "Darwin" and (top_mem_gb is None or top_mem_gb <= 0):
-        top_mem_gb = _get_top_memory_for_pid(int(pid))
-    mem_gb = round(top_mem_gb if top_mem_gb is not None and top_mem_gb > 0 else rss_gb, 1)
+    held = process_footprint_bytes(int(pid))  # 0 off macOS
+    if not held:
+        try:
+            held = process.memory_info().rss
+        except (psutil.Error, AttributeError, OSError):
+            held = 0
+    mem_gb = round(_bytes_to_gb(held), 1)
 
     try:
         cpu_percent = round(float(process.cpu_percent() or 0.0), 1)
@@ -206,8 +184,18 @@ def _describe_process(
 
 SCAN_ATTRS = ("pid", "name", "cmdline")
 
+# Reading every command line on the machine is the dear part of a UI poll (0.19 s of CPU with 1,300 processes), so the
+# model programs found are kept this long. What each of them holds and does is read anew every time.
+_SCAN_SECONDS = 10.0
+_LAST_SCAN: tuple[float, list[psutil.Process]] | None = None
 
-def _list_llm_processes(limit: int = 12) -> list[dict[str, Any]]:
+
+def _model_processes() -> list[psutil.Process]:
+    """The model programs running on this machine; one started elsewhere can take ten seconds to appear."""
+    global _LAST_SCAN
+    now = time.monotonic()
+    if _LAST_SCAN is not None and now - _LAST_SCAN[0] < _SCAN_SECONDS:
+        return [process for process in _LAST_SCAN[1] if process.is_running()]
     # Process-name keywords that indicate an LLM-related process.
     # Intentionally excludes the desktop app name itself, which is too broad
     # and can match the shell/UI process instead of the actual model worker.
@@ -219,12 +207,7 @@ def _list_llm_processes(limit: int = 12) -> list[dict[str, Any]]:
     # anywhere else is a path or a prompt of some other program, which listed
     # unrelated tools here.
     cmdline_markers = ("backend_service.mlx_worker", "mlx_worker", "llama-server", "llama-cli")
-    # Real memory from top (includes GPU/Metal memory on macOS). Asked for only once
-    # a model process is found: top costs 0.7 s, and with no model loaded (the
-    # common case, and every launch) the scan used to pay it for nothing.
-    top_mem: dict[int, float] | None = None
-
-    matches: list[dict[str, Any]] = []
+    found: list[psutil.Process] = []
     try:
         # Only what the filter reads. ``_describe_process`` fetches memory and CPU for
         # the few matches. Asking for memory_info / cpu_percent here opened every
@@ -232,32 +215,32 @@ def _list_llm_processes(limit: int = 12) -> list[dict[str, Any]]:
         # holding the GIL on each UI poll of /api/workspace and slowing a running
         # image or video generation by 13 to 16 % (FU-173).
         for process in psutil.process_iter(SCAN_ATTRS):
-            try:
-                name = (process.info.get("name") or "").lower()
-                cmdline_parts = process.info.get("cmdline") or []
-                # Words with spaces are prose (a prompt), never a module or a binary.
-                cmdline = " ".join(part for part in cmdline_parts[:3] if " " not in part).lower()
-
-                # Check if this is an LLM process by name
-                is_llm = any(keyword in name for keyword in name_keywords)
-                if not is_llm:
-                    is_llm = any(marker in cmdline for marker in cmdline_markers)
-                pid = process.info["pid"]
-
-                if not is_llm:
-                    continue
-
-                if top_mem is None:
-                    top_mem = _cached_top_memory_map() if platform.system() == "Darwin" else {}
-                described = _describe_process(pid, top_mem=top_mem)
-                if described is not None:
-                    matches.append(described)
-            except (psutil.NoSuchProcess, psutil.AccessDenied, PermissionError, OSError, SystemError):
-                continue
+            name = (process.info.get("name") or "").lower()
+            cmdline_parts = process.info.get("cmdline") or []
+            # Words with spaces are prose (a prompt), never a module or a binary.
+            cmdline = " ".join(part for part in cmdline_parts[:3] if " " not in part).lower()
+            # Check if this is an LLM process by name
+            is_llm = any(keyword in name for keyword in name_keywords)
+            if not is_llm:
+                is_llm = any(marker in cmdline for marker in cmdline_markers)
+            if is_llm:
+                found.append(process)
     # SystemError: on macOS psutil's C reader can fail on a process that changes while it is read
     # ("proc_cmdline returned a result with an exception set"); the scan must not take the snapshot down.
     except (psutil.Error, PermissionError, OSError, SystemError):
         return []
+    _LAST_SCAN = (now, found)
+    return found
 
+
+def _list_llm_processes(limit: int = 12) -> list[dict[str, Any]]:
+    matches: list[dict[str, Any]] = []
+    for process in _model_processes():
+        try:
+            described = _describe_process(process.pid)
+        except (psutil.Error, PermissionError, OSError, SystemError):
+            continue
+        if described is not None:
+            matches.append(described)
     matches.sort(key=lambda item: (item["memoryGb"], item["cpuPercent"]), reverse=True)
     return matches[:limit]

@@ -235,7 +235,7 @@
     },
     "loadModel": "yab yIchu'",
     "restart": "yItaghqa'",
-    "test": "yIwaH",
+    "test": null,
     "apiKey": "API key",
     "apiKeyHint": "/v1 /api je tlhob Hoch Authorization: Bearer … poQlu'.",
     "waitingForBackend": "(qoD pat loStaH…)",
@@ -321,6 +321,17 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": null,
+      "body": null,
+      "unknown": null,
+      "job": null,
+      "waiting": null,
+      "replies": null,
+      "download": null,
+      "install": null,
+      "unchecked": null
     }
   },
   "serverActivity": {
@@ -1014,7 +1025,19 @@
       "subtitle": null,
       "browseButton": "yInej...",
       "resetButton": "motlh yIchoHqa'",
-      "helpText": null
+      "helpText": null,
+      "looking": null,
+      "inUse": null,
+      "otherProgram": null,
+      "found": null,
+      "keepCurrent": null,
+      "keepExisting": null,
+      "whatHappens": null,
+      "whatHappensExisting": null,
+      "next": null,
+      "nextExisting": null,
+      "stay": null,
+      "foundFilms": null
     },
     "deliveryFolders": {
       "title": "ngoD nav ghom",
@@ -1362,13 +1385,16 @@
     "from": "vo': {path}",
     "to": "Daq: {path}",
     "copied": "qonlu'ta': {items}",
-    "skipped": "teqlu'ta' (ngoQDaq tu'lu'ta'): {items}",
+    "skipped": null,
     "leftBehind": null,
     "notNow": "DaHbe'",
     "restarting": "qoD pat taghqa'lI'...",
     "notBackOnline": "taghqa'pu'DI' Qapqa'be' qoD pat.",
     "failed": "qoD pat taghqa'laHbe'lu'.",
-    "confirm": "lu', DaH yItaghqa'"
+    "confirm": "lu', DaH yItaghqa'",
+    "replaced": null,
+    "chatsStay": null,
+    "untilRestart": null
   },
   "wslBridgePanel": {
     "title": "WSL2 vLLM He",
@@ -1421,13 +1447,15 @@
       "copying": "qonlI'",
       "cleanup": "velqa' ngo' teqlI'",
       "done": "rIn",
-      "error": "luj"
+      "error": "luj",
+      "verifying": null,
+      "saving": null,
+      "cancelled": null
     },
     "pathSaved": "He pollu'ta'.",
     "resetDoneRestart": "motlh choHqa'lu'ta'. Daq motlh lo'meH qoD pat yItaghqa'.",
     "resetDone": "motlh choHqa'lu'ta'.",
     "destinationRequired": "ngoQ He yIlan (yIghItlh pagh Dung yInej).",
-    "moveConfirm": "{from}vo' {to}Daq yab {size} DavIHmoH'a'?\n\nqon Qapla'pu'DI' Hal Qaw'lu'. HDD jIrbogh 100 GBvaD 15-45 tup nI'laH.\n\nDataghpa' chenmoH QaptaHbogh Hoch yImev.",
     "reading": "polmeH Daq De' laDlI'...",
     "loading": "polmeH Daq De' qemlI'...",
     "backendOffline": null,
@@ -1447,7 +1475,26 @@
     "filesProgress": "{copied} / {total} nav",
     "restartBackend": "qoD pat yItaghqa'",
     "sharedDir": null,
-    "sharedHint": null
+    "sharedHint": null,
+    "moveError": {
+      "noSpace": null,
+      "changed": null,
+      "conflict": null,
+      "noLinks": null,
+      "other": null
+    },
+    "moveConfirmDelete": null,
+    "moveConfirmKeep": null,
+    "deleteOld": null,
+    "cancelling": null,
+    "moveDone": null,
+    "oldKept": null,
+    "oldLeft": null,
+    "oldLeftMore": null,
+    "oldDeleted": null,
+    "nothingDeleted": null,
+    "notMoved": null,
+    "moveConfirmShared": null
   },
   "acceleratorCard": {
     "platform": {
@@ -1610,5 +1657,23 @@
       "appliesTo": null,
       "sizeOnDiskLabel": null
     }
+  },
+  "dataNotices": {
+    "title": null,
+    "findAgain": null,
+    "understood": null,
+    "file": {
+      "chats": null,
+      "settings": null,
+      "workspaces": null,
+      "benchmarks": null
+    },
+    "unreadable": null,
+    "busy": null,
+    "missingFolder": null,
+    "unfinishedMove": null,
+    "manyChats": null,
+    "oldModels": null,
+    "titleOldModels": null
   }
 }

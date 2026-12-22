@@ -70,9 +70,13 @@
     "polls": "{count, plural, other {# 回の確認}}"
   },
   "attachments": {
-    "image": "画像を添付",
-    "imageTooLarge": "画像は 10MB 以下にしてください",
-    "unsupported": "{name} は、このチャットで読み取れないファイルです"
+    "unsupported": "{name} は、このチャットで読み取れないファイルです。",
+    "pictureOrDocument": "画像または文書を添付",
+    "documentOnly": "文書を添付（このモデルは画像を読み取れません）",
+    "noVision": "{name} は画像ですが、このモデルは画像を読み取れません。文書を添付するか、画像対応のモデルを読み込んでください。",
+    "tooLarge": "{name} は大きすぎます。画像は {picture} MB、文書は {document} MB までです。",
+    "unreadable": "{name} を読み取れませんでした。もう一度ドロップするか、クリップのボタンを使ってください。",
+    "noThread": "新しいスレッドを開始できませんでした。ファイルは保持され、次に開くスレッドに添付されます。"
   },
   "header": {
     "expandChatList": "チャットリストを展開",
@@ -175,9 +179,16 @@
   "thread": {
     "copyMessageTooltip": "メッセージをコピー",
     "retryTooltip": "応答を再試行",
+    "retryNoQuestionTooltip": "この返信の質問は削除されているため、もう一度質問することはできません。",
+    "retryConfirm": {
+      "title": "この返信を書き直しますか？",
+      "text": "新しい返信が始まると、この後のメッセージ{count, plural, other {#件}}も削除されます。その前に停止すれば、すべてそのまま残ります。",
+      "confirm": "再試行"
+    },
     "forkTooltip": "ここから分岐(新しいスレッドを作成)",
     "delveTooltip": "深掘り — 批評家の目で読み直し、改訂された回答を提案",
     "deleteMessageTooltip": "メッセージを削除",
+    "replyingTooltip": "ここでは返信を作成中です。終わるまで待つか、先に停止してください。",
     "loadExactSettingsTooltip": "この応答に使用された正確なモデルとランタイム設定を読み込む",
     "roleAgent": "エージェント",
     "roleUser": "ユーザー",
@@ -223,6 +234,11 @@
       "draftAcceptance": "ドラフトの採用率",
       "avgTokens": "平均 {value} トークン",
       "draftModel": "ドラフトモデル"
+    },
+    "cut": {
+      "stopped": "停止しました",
+      "failed": "途中で切れました: モデルが応答しなくなりました",
+      "runaway": "途中で切りました: 返答が終わりませんでした"
     }
   },
   "htmlChallenge": {
@@ -392,7 +408,8 @@
   },
   "promptPhase": {
     "processingPrompt": "プロンプトを処理中",
-    "generating": "生成中"
+    "generating": "生成中",
+    "finishingStopped": "停止した返信を終了しています"
   },
   "slashCommands": {
     "menuAriaLabel": "スラッシュコマンド"
@@ -654,5 +671,14 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": "{name} の動作が停止し、読み込みが解除されました。",
+    "loadAgain": "もう一度読み込む"
+  },
+  "replyFailed": {
+    "silent": "モデルから長い間何も届かなかったため、返答を終了しました。",
+    "cut": "返答が終わる前にバックエンドとの接続が切れました。",
+    "notSaved": "チャットを保存できません。ディスクがいっぱいの可能性があります。アプリを閉じる前に空き容量を増やしてください。"
   }
 }

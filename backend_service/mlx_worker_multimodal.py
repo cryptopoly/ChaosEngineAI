@@ -11,7 +11,7 @@ Five pieces lifted out of ``WorkerState``:
   ``temperature`` / ``top_p`` / ``max_tokens`` kwargs mlx-vlm's
   ``generate`` / ``stream_generate`` accept.
 * ``generate_multimodal`` — synchronous mlx-vlm path: decode any images,
-  run ``mlx_vlm.generate``, apply the thinking-token filter, return the
+  run ``mlx_vlm.stream_generate``, apply the thinking-token filter, return the
   text-only response shape.
 * ``stream_generate_multimodal`` — streaming mlx-vlm path: emits chunks
   via the same ``_emit`` JSON protocol the text-only path uses so the
@@ -29,6 +29,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from backend_service import mlx_worker_cancel as _cancel
 from backend_service.mlx_worker_io import _emit
 from backend_service.mlx_worker_prompt import _fallback_chat_prompt
 from backend_service.mlx_worker_request import (
@@ -169,11 +170,11 @@ def generate_multimodal(
     request: dict[str, Any],
 ) -> dict[str, Any]:
     """Synchronous mlx-vlm generation. Decodes any attached images,
-    runs ``mlx_vlm.generate``, applies the thinking-token filter,
-    and returns the same response shape as ``_generate_standard``.
+    runs ``mlx_vlm.stream_generate`` to its end, applies the thinking-token
+    filter, and returns the same response shape as ``_generate_standard``.
     """
     try:
-        from mlx_vlm import generate as vlm_generate  # type: ignore[import-untyped]
+        from mlx_vlm import stream_generate as vlm_stream  # type: ignore[import-untyped]
     except ImportError as exc:
         raise RuntimeError(
             f"mlx-vlm is not installed but a multimodal model is loaded: {exc}. "
@@ -190,15 +191,21 @@ def generate_multimodal(
             processor, config, tokenizer, request, num_images=len(image_paths)
         )
         if image_paths:
-            result = vlm_generate(
-                model, processor, prompt_text, image=image_paths, **kwargs,
-            )
-        else:
-            result = vlm_generate(
-                model, processor, prompt_text, **kwargs,
-            )
+            kwargs["image"] = image_paths
+        # What ``mlx_vlm.generate`` does, with a way out. A stop is only seen between two tokens: mlx-vlm reports
+        # nothing while it reads the prompt.
+        result: Any = None
+        text_parts: list[str] = []
+        for result in vlm_stream(model, processor, prompt_text, **kwargs):
+            if not getattr(result, "is_draft", False):
+                text_parts.append(getattr(result, "text", None) or "")
+            if _cancel.asked():
+                break
 
-    raw_text = getattr(result, "text", None) or str(result)
+    raw_text = "".join(text_parts)
+    clean_output = getattr(processor, "clean_output", None)
+    if callable(clean_output):
+        raw_text = clean_output(raw_text)
     thinking_mode = request.get("thinkingMode") or "off"
     open_tag, close_tag = reasoning_delimiters_for(loaded_model_ref)
     think_filter = ThinkingTokenFilter(
@@ -219,7 +226,7 @@ def generate_multimodal(
 
     return {
         "text": text,
-        "finishReason": getattr(result, "finish_reason", None) or "stop",
+        "finishReason": "cancelled" if _cancel.asked() else getattr(result, "finish_reason", None) or "stop",
         "promptTokens": int(getattr(result, "prompt_tokens", 0) or 0),
         "completionTokens": int(getattr(result, "generation_tokens", 0) or 0),
         "totalTokens": int(
@@ -291,6 +298,8 @@ def stream_generate_multimodal(
 
         for chunk in stream:
             last_chunk = chunk
+            if _cancel.asked():
+                break
             chunk_text = chunk if isinstance(chunk, str) else (
                 getattr(chunk, "text", None) or ""
             )
@@ -314,7 +323,7 @@ def stream_generate_multimodal(
         "ok": True,
         "done": True,
         "result": {
-            "finishReason": getattr(last_chunk, "finish_reason", None) or "stop",
+            "finishReason": "cancelled" if _cancel.asked() else getattr(last_chunk, "finish_reason", None) or "stop",
             "promptTokens": int(getattr(last_chunk, "prompt_tokens", 0) or 0),
             "completionTokens": int(
                 getattr(last_chunk, "generation_tokens", 0) or completion_tokens

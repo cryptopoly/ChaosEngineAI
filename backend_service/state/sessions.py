@@ -7,7 +7,8 @@ full session-and-message lifecycle:
   from the loaded model, falling back to the first non-broken library
   entry, then to the catalog default chat variant.
 * ``promote_session`` — move a session to the top of the recency list.
-* ``persist_sessions`` — best-effort write of the session list to disk.
+* ``persist_sessions`` — write the session list to disk; ``unsaved_notice``
+  tells the user once when that fails.
 * ``unique_session_title`` + ``auto_session_title`` +
   ``normalize_auto_generated_session_titles`` — title disambiguation
   helpers (``Foo`` / ``Foo (2)`` / ``Foo (3)``…).
@@ -21,7 +22,7 @@ full session-and-message lifecycle:
 * ``fork_session`` (Phase 2.4) — branch a thread at a specific
   message; the fork carries the parent's runtime profile + linkage.
 * ``update_session`` — apply a settings/title patch.
-* ``delete_session`` — remove from the list + persist.
+* ``delete_session`` — remove from the list + persist, with its documents.
 
 All take the ``ChaosEngineState`` instance as the first argument so
 the class methods stay 1-3 line wrappers.
@@ -32,6 +33,7 @@ Extracted as part of the v0.8.0 Phase 1a-9 refactor.
 from __future__ import annotations
 
 import copy
+import shutil
 import time
 import uuid
 from typing import TYPE_CHECKING, Any
@@ -47,6 +49,9 @@ from backend_service.state._helpers import (
     _title_from_prompt,
     _title_variant_pattern,
 )
+from backend_service.state.documents import session_docs_dir
+from backend_service.state.replies import ReplyCount, reply_failure, with_unanswered_joined
+from backend_service.state.turns import delete_message, give_message_ids, named_place
 
 
 if TYPE_CHECKING:
@@ -156,10 +161,29 @@ def promote_session(state: ChaosEngineState, session: dict[str, Any]) -> None:
 def persist_sessions(state: ChaosEngineState) -> None:
     from backend_service.app import _save_chat_sessions
 
+    give_message_ids(state.chat_sessions)
+    failed_before = getattr(state, "_chats_unsaved", False)
     try:
         _save_chat_sessions(state.chat_sessions, state._chat_sessions_path)
-    except OSError:
-        pass  # Non-critical -- don't crash if disk is full
+        if give_message_ids(state.chat_sessions):  # the save has just joined chats from a file that was locked
+            _save_chat_sessions(state.chat_sessions, state._chat_sessions_path)
+    except OSError as exc:  # a full disk, most likely: the chat goes on, and the user hears of it once
+        give_message_ids(state.chat_sessions)
+        if not failed_before:
+            state._chats_unsaved = state._chats_unsaved_untold = True
+            state.add_log("chat", "error", f"Chats cannot be saved to {state._chat_sessions_path}: {exc}. Changes since "
+                                           "then are lost when the app closes, unless a later save works.")
+        return
+    if failed_before:
+        state._chats_unsaved = state._chats_unsaved_untold = False
+        state.add_log("chat", "info", "Chats are saved again.")
+
+
+def unsaved_notice(state: ChaosEngineState) -> dict[str, bool]:
+    """``{"notSaved": True}`` for the next reply's last event when chats cannot be saved, once until that changes."""
+    untold = getattr(state, "_chats_unsaved_untold", False)
+    state._chats_unsaved_untold = False
+    return {"notSaved": True} if untold else {}
 
 
 def unique_session_title(
@@ -271,6 +295,79 @@ def create_session(state: ChaosEngineState, title: str | None = None) -> dict[st
         return ensure_session(state, title=title)
 
 
+def _reply_and_its_prompt(
+    state: ChaosEngineState, session_id: str, message_index: int, message_id: str | None, *, only_for: str, not_first: str,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+    """The chat, its reply ``message_id`` (without one: at ``message_index``), the message before that and the turns before both (state lock held)."""
+    session = next((s for s in state.chat_sessions if s.get("id") == session_id), None)
+    if session is None:
+        raise ValueError(f"Session not found: {session_id}")
+    messages = session.get("messages") or []
+    message_index = named_place(messages, message_id, message_index)
+    if message_index < 0 or message_index >= len(messages):
+        raise ValueError(
+            f"message_index {message_index} out of range "
+            f"(session has {len(messages)} messages)"
+        )
+    target = messages[message_index]
+    if target.get("role") != "assistant":
+        raise ValueError(f"{only_for} (message {message_index} role: {target.get('role')})")
+    if message_index == 0:
+        raise ValueError(not_first)
+    return session, target, messages[message_index - 1], messages[: message_index - 1]
+
+
+def _write_variant(
+    state: ChaosEngineState,
+    session: dict[str, Any],
+    target: dict[str, Any],
+    *,
+    what: str,
+    model_ref: str,
+    model_name: str,
+    more_metrics: dict[str, Any] | None = None,
+    **ask: Any,
+) -> dict[str, Any]:
+    """Have the loaded model answer ``ask`` and keep the answer as a variant of ``target``. The state lock is taken only
+    for the second part (BC-07), so the chat may have changed by then. Returns a copy of the chat."""
+    started_at = time.perf_counter()
+    try:
+        result = state.runtime.generate(**ask)
+    except Exception as exc:  # not only RuntimeError: an engine can also lose its connection or answer nonsense
+        failure = reply_failure(state, exc)
+        state.add_log("chat", "error", f"{what} generation failed: {failure.text}")
+        raise ValueError(failure.text if failure.stopped_model else f"{what} generation failed: {failure.text}") from exc
+    elapsed = round(time.perf_counter() - started_at, 2)
+
+    metrics = state._stream_assistant_metrics_payload(
+        final_chunk=type("Chunk", (), {
+            "finish_reason": result.finishReason,
+            "prompt_tokens": result.promptTokens,
+            "completion_tokens": result.completionTokens,
+            "tok_s": result.tokS,
+            "runtime_note": result.runtimeNote,
+            "dflash_acceptance_rate": getattr(result, "dflashAcceptanceRate", None),
+        })(),
+        tok_s=result.tokS,
+        response_seconds=elapsed,
+    )
+    metrics.update({"model": model_name, "modelRef": model_ref, **(more_metrics or {})})
+    with state._lock:
+        kept_on = next((m for m in session.get("messages") or [] if m.get("id") == target.get("id")), None)
+        if kept_on is None or not any(s is session for s in state.chat_sessions):
+            raise ValueError("The reply this belongs to is no longer in this chat.")
+        kept_on["variants"] = [*(kept_on.get("variants") or []), {
+            "modelRef": model_ref,
+            "modelName": model_name,
+            "text": result.text,
+            "metrics": metrics,
+            "generatedAt": state._time_label(),
+        }]
+        session["updatedAt"] = state._time_label()
+        persist_sessions(state)
+        return copy.deepcopy(session)
+
+
 def add_message_variant(
     state: ChaosEngineState,
     session_id: str,
@@ -283,6 +380,7 @@ def add_message_variant(
     backend: str,
     max_tokens: int,
     temperature: float,
+    message_id: str | None = None,
 ) -> dict[str, Any]:
     """Phase 2.5: generate a sibling variant of an assistant message.
 
@@ -302,94 +400,45 @@ def add_message_variant(
     Returns the updated session dict so the frontend can replace
     its local copy in one round-trip.
     """
-    with state._lock:
-        session = next(
-            (s for s in state.chat_sessions if s.get("id") == session_id),
-            None,
+    with ReplyCount(state) as counted:
+        with state._lock:
+            session, target, user_msg, earlier = _reply_and_its_prompt(
+                state, session_id, message_index, message_id,
+                only_for="Variants can only be added to assistant messages",
+                not_first="Cannot add a variant to the first message — no prompt available",
+            )
+            if user_msg.get("role") != "user":
+                raise ValueError(
+                    f"Variant prompt must come from the user message before it, got role {user_msg.get('role')}"
+                )
+            thread, prompt = with_unanswered_joined(earlier, str(user_msg.get("text") or ""))
+            history = _build_history_with_reasoning(thread, preserve_reasoning=False)
+
+            loaded = state.runtime.loaded_model
+            if loaded is None:
+                raise ValueError("Load the override model before requesting a variant")
+            # Sanity check the runtime is the requested model. We don't
+            # auto-reload because the user explicitly wants to compare
+            # against an already-warm choice.
+            if loaded.ref != model_ref and loaded.runtimeTarget != model_ref:
+                raise ValueError(
+                    f"Loaded runtime is {loaded.ref}, but variant requested {model_ref}. "
+                    "Load the desired model first via My Models, then retry."
+                )
+            counted.begin()  # for no chat: a Retry in this one need not wait for it, and nobody can stop it
+
+        return _write_variant(
+            state, session, target,
+            what="Variant",
+            model_ref=model_ref,
+            model_name=model_name,
+            more_metrics={"canonicalRepo": canonical_repo, "modelSource": source, "modelPath": path, "backend": backend},
+            prompt=prompt,
+            history=history,
+            system_prompt=_compose_chat_system_prompt(None),
+            max_tokens=max_tokens,
+            temperature=temperature,
         )
-        if session is None:
-            raise ValueError(f"Session not found: {session_id}")
-        messages = session.get("messages") or []
-        if message_index < 0 or message_index >= len(messages):
-            raise ValueError(
-                f"message_index {message_index} out of range "
-                f"(session has {len(messages)} messages)"
-            )
-        target = messages[message_index]
-        if target.get("role") != "assistant":
-            raise ValueError(
-                f"Variants can only be added to assistant messages "
-                f"(message {message_index} role: {target.get('role')})"
-            )
-        if message_index == 0:
-            raise ValueError("Cannot add a variant to the first message — no prompt available")
-        user_msg = messages[message_index - 1]
-        if user_msg.get("role") != "user":
-            raise ValueError(
-                f"Variant prompt must come from a user message at index "
-                f"{message_index - 1}, got role {user_msg.get('role')}"
-            )
-        history = _build_history_with_reasoning(
-            messages[: message_index - 1],
-            preserve_reasoning=False,
-        )
-        user_prompt = str(user_msg.get("text") or "")
-
-        if state.runtime.loaded_model is None:
-            raise ValueError("Load the override model before requesting a variant")
-        loaded = state.runtime.loaded_model
-        # Sanity check the runtime is the requested model. We don't
-        # auto-reload because the user explicitly wants to compare
-        # against an already-warm choice.
-        if loaded.ref != model_ref and loaded.runtimeTarget != model_ref:
-            raise ValueError(
-                f"Loaded runtime is {loaded.ref}, but variant requested {model_ref}. "
-                "Load the desired model first via My Models, then retry."
-            )
-
-        started_at = time.perf_counter()
-        try:
-            result = state.runtime.generate(
-                prompt=user_prompt,
-                history=history,
-                system_prompt=_compose_chat_system_prompt(None),
-                max_tokens=max_tokens,
-                temperature=temperature,
-            )
-        except RuntimeError as exc:
-            raise ValueError(f"Variant generation failed: {exc}") from exc
-        elapsed = round(time.perf_counter() - started_at, 2)
-
-        metrics = state._stream_assistant_metrics_payload(
-            final_chunk=type("Chunk", (), {
-                "finish_reason": result.finishReason,
-                "prompt_tokens": result.promptTokens,
-                "completion_tokens": result.completionTokens,
-                "tok_s": result.tokS,
-                "runtime_note": result.runtimeNote,
-                "dflash_acceptance_rate": getattr(result, "dflashAcceptanceRate", None),
-            })(),
-            tok_s=result.tokS,
-            response_seconds=elapsed,
-        )
-        metrics["model"] = model_name
-        metrics["modelRef"] = model_ref
-        metrics["canonicalRepo"] = canonical_repo
-        metrics["modelSource"] = source
-        metrics["modelPath"] = path
-        metrics["backend"] = backend
-
-        variant = {
-            "modelRef": model_ref,
-            "modelName": model_name,
-            "text": result.text,
-            "metrics": metrics,
-            "generatedAt": state._time_label(),
-        }
-        target.setdefault("variants", []).append(variant)
-        session["updatedAt"] = state._time_label()
-        persist_sessions(state)
-        return session
 
 
 def delve_message(
@@ -398,6 +447,7 @@ def delve_message(
     message_index: int,
     max_tokens: int = 1024,
     temperature: float = 0.5,
+    message_id: str | None = None,
 ) -> dict[str, Any]:
     """Phase 3.6: re-process an assistant message with a critique system
     prompt and attach the result as a variant.
@@ -411,99 +461,49 @@ def delve_message(
     Like add_message_variant, requires the model to already be
     loaded (no auto-reload).
     """
-    with state._lock:
-        session = next(
-            (s for s in state.chat_sessions if s.get("id") == session_id),
-            None,
-        )
-        if session is None:
-            raise ValueError(f"Session not found: {session_id}")
-        messages = session.get("messages") or []
-        if message_index < 0 or message_index >= len(messages):
-            raise ValueError(
-                f"message_index {message_index} out of range "
-                f"(session has {len(messages)} messages)"
+    # Build the critique-mode system prompt. We deliberately ask
+    # for both critique + improved answer in one pass so the
+    # variant card renders something the user can drop straight
+    # back into the thread if they like the result.
+    critique_system = (
+        "You are a careful reviewer. Read the prior assistant answer with a "
+        "critic's eye. First, list any factual errors, missing context, or "
+        "misleading claims under a 'Critique:' heading. Then, under a 'Revised "
+        "answer:' heading, write a corrected response that fixes the issues "
+        "you identified. Be concise."
+    )
+    with ReplyCount(state) as counted:
+        with state._lock:
+            session, target, user_msg, earlier = _reply_and_its_prompt(
+                state, session_id, message_index, message_id,
+                only_for="Delve only works on assistant messages",
+                not_first="Cannot delve on the first message — no prompt available",
             )
-        target = messages[message_index]
-        if target.get("role") != "assistant":
-            raise ValueError(
-                f"Delve only works on assistant messages "
-                f"(message {message_index} role: {target.get('role')})"
-            )
-        if message_index == 0:
-            raise ValueError("Cannot delve on the first message — no prompt available")
-        user_msg = messages[message_index - 1]
-        user_prompt = str(user_msg.get("text") or "")
-        original_answer = str(target.get("text") or "")
+            loaded = state.runtime.loaded_model
+            if loaded is None:
+                raise ValueError("Load a model before requesting a Delve pass")
+            thread, user_prompt = with_unanswered_joined(earlier, str(user_msg.get("text") or ""))
+            history = _build_history_with_reasoning(thread, preserve_reasoning=False)
+            # Append the user prompt + original answer as context, then
+            # ask the model to delve into it.
+            history.append({"role": "user", "text": user_prompt})
+            history.append({"role": "assistant", "text": str(target.get("text") or "")})
+            counted.begin()  # for no chat: a Retry in this one need not wait for it, and nobody can stop it
 
-        if state.runtime.loaded_model is None:
-            raise ValueError("Load a model before requesting a Delve pass")
-        loaded = state.runtime.loaded_model
-
-        # Build the critique-mode system prompt. We deliberately ask
-        # for both critique + improved answer in one pass so the
-        # variant card renders something the user can drop straight
-        # back into the thread if they like the result.
-        critique_system = (
-            "You are a careful reviewer. Read the prior assistant answer with a "
-            "critic's eye. First, list any factual errors, missing context, or "
-            "misleading claims under a 'Critique:' heading. Then, under a 'Revised "
-            "answer:' heading, write a corrected response that fixes the issues "
-            "you identified. Be concise."
+        return _write_variant(
+            state, session, target,
+            what="Delve",
+            model_ref=loaded.ref,
+            model_name="Delve critique",
+            prompt=(
+                "Apply the Critique / Revised answer treatment to the assistant's "
+                "previous response."
+            ),
+            history=history,
+            system_prompt=critique_system,
+            max_tokens=max_tokens,
+            temperature=temperature,
         )
-
-        history = _build_history_with_reasoning(
-            messages[: message_index - 1],
-            preserve_reasoning=False,
-        )
-        # Append the user prompt + original answer as context, then
-        # ask the model to delve into it.
-        history.append({"role": "user", "text": user_prompt})
-        history.append({"role": "assistant", "text": original_answer})
-        delve_prompt = (
-            "Apply the Critique / Revised answer treatment to the assistant's "
-            "previous response."
-        )
-
-        started_at = time.perf_counter()
-        try:
-            result = state.runtime.generate(
-                prompt=delve_prompt,
-                history=history,
-                system_prompt=critique_system,
-                max_tokens=max_tokens,
-                temperature=temperature,
-            )
-        except RuntimeError as exc:
-            raise ValueError(f"Delve generation failed: {exc}") from exc
-        elapsed = round(time.perf_counter() - started_at, 2)
-
-        metrics = state._stream_assistant_metrics_payload(
-            final_chunk=type("Chunk", (), {
-                "finish_reason": result.finishReason,
-                "prompt_tokens": result.promptTokens,
-                "completion_tokens": result.completionTokens,
-                "tok_s": result.tokS,
-                "runtime_note": result.runtimeNote,
-                "dflash_acceptance_rate": getattr(result, "dflashAcceptanceRate", None),
-            })(),
-            tok_s=result.tokS,
-            response_seconds=elapsed,
-        )
-        metrics["model"] = "Delve critique"
-        metrics["modelRef"] = loaded.ref
-
-        variant = {
-            "modelRef": loaded.ref,
-            "modelName": "Delve critique",
-            "text": result.text,
-            "metrics": metrics,
-            "generatedAt": state._time_label(),
-        }
-        target.setdefault("variants", []).append(variant)
-        session["updatedAt"] = state._time_label()
-        persist_sessions(state)
-        return session
 
 
 def fork_session(
@@ -511,6 +511,7 @@ def fork_session(
     source_session_id: str,
     fork_at_message_index: int,
     title: str | None = None,
+    message_id: str | None = None,
 ) -> dict[str, Any]:
     """Phase 2.4: branch a thread at a specific message.
 
@@ -533,6 +534,7 @@ def fork_session(
         if source is None:
             raise ValueError(f"Source session not found: {source_session_id}")
         messages = source.get("messages") or []
+        fork_at_message_index = named_place(messages, message_id, fork_at_message_index)
         if fork_at_message_index < 0 or fork_at_message_index >= len(messages):
             raise ValueError(
                 f"fork_at_message_index {fork_at_message_index} out of range "
@@ -585,7 +587,9 @@ def update_session(
     state: ChaosEngineState, session_id: str, request: UpdateSessionRequest
 ) -> dict[str, Any]:
     with state._lock:
-        session = ensure_session(state, session_id=session_id)
+        session = next((s for s in state.chat_sessions if s.get("id") == session_id), None)
+        if session is None:
+            raise HTTPException(status_code=404, detail="Session not found.")
         fields_set = getattr(request, "model_fields_set", set())
         if request.title is not None and request.title.strip():
             session["title"] = request.title.strip()
@@ -628,11 +632,13 @@ def update_session(
             session["workspaceId"] = request.workspaceId or None
         if request.messages is not None:
             session["messages"] = request.messages
+        if request.deleteMessage is not None:
+            delete_message(state, session, request.deleteMessage)
         session["updatedAt"] = state._time_label()
         promote_session(state, session)
         state.add_activity("Thread updated", session["title"])
         persist_sessions(state)
-        return session
+        return copy.deepcopy(session)  # the thread may change while this one is sent
 
 
 def delete_session(state: ChaosEngineState, session_id: str) -> dict[str, Any]:
@@ -643,4 +649,11 @@ def delete_session(state: ChaosEngineState, session_id: str) -> dict[str, Any]:
         state.chat_sessions = [s for s in state.chat_sessions if s.get("id") != session_id]
         state.add_log("chat", "info", f"Session deleted: {target.get('title', session_id)}")
         persist_sessions(state)
-        return {"deleted": session_id}
+    # The files the user attached to the chat, and the text taken from them.
+    folder = session_docs_dir(state, session_id)
+    if folder.is_dir():
+        try:
+            shutil.rmtree(folder)
+        except OSError as exc:
+            state.add_log("chat", "warning", f"The documents of a deleted chat are still in {folder}: {exc}")
+    return {"deleted": session_id}

@@ -90,8 +90,12 @@ export interface SettingsUpdateResponse {
   migrationSummary?: {
     copied: string[];
     skipped: string[];
+    /** Of ``skipped``: the new folder's own data, which the app uses after the restart. */
+    kept?: string[];
     /** Media and model folders not copied: they stay in the old data folder. */
     leftBehind?: string[];
+    /** The folder at the new place that the data found there was moved into. */
+    replaced?: string | null;
     from: string;
     to: string;
   };

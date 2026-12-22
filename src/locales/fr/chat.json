@@ -70,9 +70,13 @@
     "polls": "{count, plural, one {# vérification} other {# vérifications}}"
   },
   "attachments": {
-    "image": "Joindre une image",
-    "imageTooLarge": "L'image doit faire moins de 10 Mo",
-    "unsupported": "{name} n’est pas un fichier que ce chat peut lire"
+    "unsupported": "{name} n’est pas un fichier que ce chat peut lire.",
+    "pictureOrDocument": "Joindre une image ou un document",
+    "documentOnly": "Joindre un document (ce modèle ne voit pas les images)",
+    "noVision": "{name} est une image, et ce modèle ne voit pas les images. Joignez un document ou chargez un modèle avec vision.",
+    "tooLarge": "{name} est trop volumineux : une image peut faire jusqu’à {picture} Mo et un document jusqu’à {document} Mo.",
+    "unreadable": "Impossible de lire {name}. Déposez-le à nouveau ou utilisez le trombone.",
+    "noThread": "Impossible de démarrer un nouveau fil. Vos fichiers sont conservés et seront joints au prochain fil que vous ouvrirez."
   },
   "header": {
     "expandChatList": "Déplier la liste des discussions",
@@ -175,9 +179,16 @@
   "thread": {
     "copyMessageTooltip": "Copier le message",
     "retryTooltip": "Réessayer la réponse",
+    "retryNoQuestionTooltip": "La question de cette réponse a été supprimée, elle ne peut donc pas être posée à nouveau.",
+    "retryConfirm": {
+      "title": "Réécrire cette réponse ?",
+      "text": "{count, plural, one {Le message qui la suit disparaît} other {Les # messages qui la suivent disparaissent}} aussi dès que la nouvelle réponse a commencé. Si vous arrêtez avant, tout est conservé.",
+      "confirm": "Réessayer"
+    },
     "forkTooltip": "Brancher depuis ici (crée un nouveau fil)",
     "delveTooltip": "Approfondir — relire avec un œil critique et proposer une réponse révisée",
     "deleteMessageTooltip": "Supprimer le message",
+    "replyingTooltip": "Une réponse est en cours d'écriture ici. Attendez-la ou arrêtez-la d'abord.",
     "loadExactSettingsTooltip": "Charger le modèle exact et les paramètres d'exécution utilisés pour cette réponse",
     "roleAgent": "Agent",
     "roleUser": "Utilisateur",
@@ -223,6 +234,11 @@
       "draftAcceptance": "Acceptation du brouillon",
       "avgTokens": "{value} tokens en moyenne",
       "draftModel": "Modèle brouillon"
+    },
+    "cut": {
+      "stopped": "Arrêtée",
+      "failed": "Interrompue : le modèle ne répond plus",
+      "runaway": "Interrompue : la réponse n'en finissait pas"
     }
   },
   "htmlChallenge": {
@@ -392,7 +408,8 @@
   },
   "promptPhase": {
     "processingPrompt": "Traitement de l'invite",
-    "generating": "Génération"
+    "generating": "Génération",
+    "finishingStopped": "Fin de la réponse arrêtée"
   },
   "slashCommands": {
     "menuAriaLabel": "Commandes slash"
@@ -654,5 +671,14 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": "{name} a cessé de fonctionner et n'est plus chargé.",
+    "loadAgain": "Recharger"
+  },
+  "replyFailed": {
+    "silent": "Le modèle n'a rien envoyé pendant longtemps, la réponse a donc été arrêtée.",
+    "cut": "La connexion au backend s'est fermée avant la fin de la réponse.",
+    "notSaved": "Vos discussions ne peuvent pas être enregistrées. Le disque est peut-être plein. Libérez de l'espace avant de fermer l'application."
   }
 }

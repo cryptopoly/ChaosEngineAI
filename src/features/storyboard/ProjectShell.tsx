@@ -35,7 +35,7 @@ import { leadStatus } from "./lead/leadStatus";
 import { useLead } from "./lead/useLead";
 import type { PlanChatDeps } from "./planChatDeps";
 import type { ModelChoice } from "./ProjectDefaultsPanel";
-import { isMusicVideo, normalizeProjectTab, setProjectName, shownTab, type ProjectTabId } from "./projectRoute";
+import { isMusicVideo, MusicVideoListProvider, normalizeProjectTab, setProjectName, shownTab, useMusicVideoList, type ProjectTabId } from "./projectRoute";
 import { ProjectSettingsPopover } from "./ProjectSettingsPopover";
 import { ProjectShellHeader } from "./ProjectShellHeader";
 import { useStoryboard } from "./useStoryboard";
@@ -109,6 +109,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   const editorProject = Boolean(project?.editor);
   const guide = useGuide(project, backendOnline, rawStory.guide);
   const musicVideo = isMusicVideo(projectId);
+  const songStage = useMusicVideoList(project);
   const [focusShotId, setFocusShotId] = useState<string | null>(null);
   // The stage picked on the navigation row: its sentence and button show while its tab is open.
   // B1576: a music video opened on Shots starts on its Song stage (both live on the Shots tab).
@@ -241,7 +242,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   useEffect(() => {
     if (leave) onBack();
   }, [leave, onBack]);
-  const rail = state === "ready" && project && guide && !editorProject ? railStages(guide.stages, { musicVideo }) : null;
+  const rail = state === "ready" && project && guide && !editorProject ? railStages(guide.stages, { musicVideo, songStage }) : null;
   const items = navItems(rail, editorProject);
   const selected = selectedNavItem(items, tab, picked);
   const shown = rail ? shownStage(rail, selected?.kind === "stage" ? selected.rail.stage.id : null) : null;
@@ -330,6 +331,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   return (
     <UnsavedTextContext.Provider value={story.unsaved ?? null}>
       <LeadHoldProvider value={holdText}>
+      <MusicVideoListProvider value={songStage}>
       <div className="content-grid storyboard-page">
         <section className="panel span-2 project-shell" ref={shellRoot}>
           <ProjectShellHeader
@@ -398,6 +400,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
           onCancel={() => setFormatAsk(null)}
         />
       ) : null}
+      </MusicVideoListProvider>
       </LeadHoldProvider>
     </UnsavedTextContext.Provider>
   );

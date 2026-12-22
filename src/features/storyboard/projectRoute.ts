@@ -9,7 +9,9 @@
  * through a window event. The old single "open project" key is read once and migrated. Projects started from the
  * Music video template are remembered here too, so their stage rail leads with the Song stage.
  */
-import { useCallback, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { getStoryboardShotTemplates } from "../../api/storyboardPlan";
+import type { StoryboardProject } from "../../types";
 
 export const PROJECT_TABS = ["overview", "style", "cast", "shots", "pictures", "clips", "timeline", "export", "freestyle", "editor"] as const;
 export type ProjectTabId = (typeof PROJECT_TABS)[number];
@@ -190,6 +192,37 @@ export function markMusicVideo(projectId: string): void {
 export function isMusicVideo(projectId: string | null | undefined): boolean {
   return Boolean(projectId) && readMusicVideos().includes(projectId as string);
 }
+
+/**
+ * Whether the film's shot list is a music video's (ST-2): picked on Overview, or what Automatic reads from the brief
+ * ("a music video for my song"). The project itself says so, so its Song stage shows on any computer and however the
+ * film was started. Automatic's answer is the backend's, asked again only when the brief changes.
+ */
+export function useMusicVideoList(project: Pick<StoryboardProject, "id" | "plan" | "song"> | null | undefined): boolean {
+  const pick = project?.plan?.template ?? "auto";
+  const brief = project?.plan?.brief?.trim() ?? "";
+  const ask = project && pick === "auto" && brief && !project.song ? project.id : null;
+  const [automatic, setAutomatic] = useState(false);
+  useEffect(() => {
+    if (!ask) {
+      setAutomatic(false);
+      return;
+    }
+    let live = true;
+    getStoryboardShotTemplates(ask)
+      .then((info) => live && setAutomatic(info.used === "music-video"))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [ask, brief]);
+  return pick === "music-video" || automatic;
+}
+
+const MusicVideoListContext = createContext(false);
+/** The shell gives its answer to the steps under it. */
+export const MusicVideoListProvider = MusicVideoListContext.Provider;
+export const useIsMusicVideoList = (): boolean => useContext(MusicVideoListContext);
 
 // ---- the open project's name, for the page header ----
 const names = new Map<string, string>();

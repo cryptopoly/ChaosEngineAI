@@ -8,7 +8,8 @@ import type {
   StoryboardStageStatus,
   StoryboardStages,
 } from "../../../../types";
-import { isMusicVideo, isProjectTab, markMusicVideo, MUSIC_VIDEO_KEY, PROJECT_TABS } from "../../projectRoute";
+import { mountHook } from "../../__tests__/hookRunner";
+import { isMusicVideo, isProjectTab, markMusicVideo, MUSIC_VIDEO_KEY, PROJECT_TABS, useMusicVideoList } from "../../projectRoute";
 import { PROJECT_TEMPLATES, templateById } from "../../projectTemplates";
 import { scoreLine } from "../ScoreAction";
 import { batchArgs, batchRuns, currentStage, destinationOf, focusSongSection, normalizeStageId, opensSongSection, railStages, shownStage, STAGE_IDS, visibleStages } from "../stageLogic";
@@ -176,6 +177,41 @@ describe("which stages show", () => {
     expect(currentStage(block)).toBe("pictures");
     const attached = filmStages("pictures", { song: { applies: true, status: "done" } });
     expect(currentStage(attached, { musicVideo: true })).toBe("pictures");
+  });
+});
+
+describe("a music video by its shot list (ST-2)", () => {
+  it("shows Song and Lip sync without leading with Song", () => {
+    const block = filmStages("pictures");
+    expect(visibleStages(block.stages, { songStage: true }).map((s) => s.id)).toEqual(expect.arrayContaining(["song", "lipsync"]));
+    expect(currentStage(block, { songStage: true })).toBe("pictures");
+  });
+
+  it("is the pick on Overview, else what the backend reads from the brief, asked once per brief", async () => {
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (String(url).endsWith("/api/storyboard/projects/p1/shot-templates")) asked.push(String(url));
+      return new Response(JSON.stringify({ used: "music-video" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+    const film = (plan: Record<string, unknown>, song: unknown = null) => ({ id: "p1", plan, song }) as unknown as StoryboardProject;
+    let project: StoryboardProject | null = null;
+    const hook = mountHook(() => useMusicVideoList(project));
+    expect(hook.now).toBe(false);
+    project = film({ template: "music-video", brief: "" });
+    hook.rerender();
+    expect(hook.now).toBe(true);
+    project = film({ template: "none", brief: "A music video for my song" });
+    hook.rerender();
+    expect(hook.now).toBe(false);
+    expect(asked).toEqual([]);
+    project = film({ template: "auto", brief: "A music video for my song" });
+    hook.rerender();
+    await vi.waitFor(() => expect(hook.now).toBe(true));
+    project = film({ template: "auto", brief: "A music video for my song" });
+    hook.rerender();
+    expect(asked).toHaveLength(1);
+    hook.unmount();
+    vi.unstubAllGlobals();
   });
 });
 

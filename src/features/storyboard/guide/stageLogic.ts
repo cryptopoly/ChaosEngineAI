@@ -216,15 +216,18 @@ export interface RailStage {
 export interface RailOptions {
   /** The project was started as a music video: the Song stage shows (and leads) before a song is attached. */
   musicVideo?: boolean;
+  /** The film's shot list is a music video's (ST-2): the Song stage shows, without leading. */
+  songStage?: boolean;
 }
 
 /**
  * The steps the bar shows. A step whose `applies` is false is hidden (no song: Song and Lip sync), so a film without
- * a song reads Overview, Style, Cast, Shots, Pictures, Clips, Timeline, Export. A music video start shows Song and Lip
- * sync before the song is attached.
+ * a song reads Overview, Style, Cast, Shots, Pictures, Clips, Timeline, Export. A music video (started as one, or by its
+ * shot list) shows Song and Lip sync before the song is attached.
  */
 export function visibleStages(stages: StoryboardStage[], options: RailOptions = {}): StoryboardStage[] {
-  return stages.filter((stage) => stage.applies || (options.musicVideo === true && (stage.id === "song" || stage.id === "lipsync")));
+  const song = options.musicVideo === true || options.songStage === true;
+  return stages.filter((stage) => stage.applies || (song && (stage.id === "song" || stage.id === "lipsync")));
 }
 
 /** The current stage: the backend's, except that a music video start leads with Song until a song is attached. */

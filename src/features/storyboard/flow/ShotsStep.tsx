@@ -16,7 +16,7 @@ import { filmLength, lengthsDiffer, shotMadeSeconds } from "../filmLength";
 import { OffReason } from "../OffReason";
 import { PlanModelBar } from "../PlanModelBar";
 import { planOf } from "../planLogic";
-import { isMusicVideo } from "../projectRoute";
+import { isMusicVideo, useIsMusicVideoList } from "../projectRoute";
 import { SongPanel } from "../song/SongPanel";
 import { failureOf, usePlanStatus } from "../usePlan";
 import { notesByShot } from "./shots/checksLogic";
@@ -68,7 +68,8 @@ export function ShotsStep({ story, project, timeline, guide, deps, onTab, onOpen
   const noWriter = writerMissing(status !== null, chatModel !== null, (chat.chatModels ?? []).length > 0, t);
   const canAsk = noWriter === null && hold === null;
   const cap = shotCapOf(status?.shotCap);
-  const withSong = songShown(project, guide);
+  const songList = useIsMusicVideoList();
+  const withSong = songList || songShown(project, guide);
   const target = project.song ? null : plan.filmSeconds;
   const [writing, setWriting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);

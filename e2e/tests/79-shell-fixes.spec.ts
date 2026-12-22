@@ -158,6 +158,37 @@ test.describe("Restart asks first when work would be lost (SC-11)", () => {
     await dialog.getByRole("button", { name: "Restart" }).click();
     await expect.poll(() => world.restarts).toBe(1);
   });
+
+  test("Settings > Storage: a cleared model folder still offers the restart it waits for", async ({ page }) => {
+    const world = await mockRestart(page);
+    world.work = { ...idle, replies: 1 };
+    const move = { phase: "idle", percent: 0, bytesCopied: 0, bytesTotal: 0, done: false, errorCode: null, error: null, notMoved: [] };
+    const storage = {
+      configuredPath: "/old", effectivePath: "/old", effectiveHubPath: "/old/hub", defaultPath: "/default", lmstudioDir: "",
+      currentHubSizeBytes: 0, currentFreeBytes: 5e9, moveJob: move as Record<string, unknown>,
+    };
+    await page.route("**/api/settings/storage", (route) => {
+      if (route.request().method() === "GET") return route.fulfill({ json: storage });
+      storage.configuredPath = "";
+      return route.fulfill({ json: { configuredPath: "", restartRequired: true } });
+    });
+    await page.route("**/api/settings/storage/notices", (route) =>
+      route.fulfill({ json: { dataFolder: { path: "/data", isDefault: true, nextPath: null, nextBringsChats: false }, notices: [] } }));
+    await openTop(page, "Settings");
+    await page.locator(".settings-subtab-bar [role=tab]", { hasText: "Storage" }).click();
+    const dialog = page.getByRole("alertdialog");
+    const button = page.getByRole("button", { name: "Restart backend now" });
+    await expect(page.getByLabel("Override path (requires restart)")).toHaveValue("/old");
+    await expect(button).toHaveCount(0);
+    await page.getByLabel("Override path (requires restart)").fill("");
+    await page.getByRole("button", { name: "Save and restart" }).click();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.getByText("Path saved.")).toBeVisible();
+    await button.click();
+    await dialog.getByRole("button", { name: "Restart" }).click();
+    await expect.poll(() => world.restarts).toBe(1);
+    await expect(button).toHaveCount(0, { timeout: 20_000 }); // restarted: nothing waits any more
+  });
 });
 
 test.describe("Chat header's Export menu (SC-14, SC-19)", () => {

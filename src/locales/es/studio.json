@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "Rápido, equilibrado — 20-30 pasos"
+        "hint": "Rápido, equilibrado"
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "Fotogramas por segundo para reproducción. 24 es cinematográfico, 30 es más suave. No afecta el coste de generación — solo la velocidad de reproducción del clip.",
       "steps": "Pasos",
-      "stepsTooltip": "Pasos de denoising — cuántas pasadas hace el modelo para limpiar el ruido y convertirlo en imagen. Más = más nítido y coherente, pero linealmente más lento. 20 es calidad borrador, 30 es estándar, 50+ es alta calidad con retornos decrecientes.",
+      "stepsTooltip": "Pasos de denoising — cuántas pasadas hace el modelo para limpiar el ruido y convertirlo en imagen. Más = más nítido y coherente, pero linealmente más lento. Cada modelo empieza con el número de pasos que usan sus autores.",
       "guidance": "Guidance",
       "guidanceTooltip": "Qué tan fuertemente el modelo sigue tu prompt. Demasiado bajo = ignora el prompt; demasiado alto = salida rígida o distorsionada. Recomendado: LTX-Video ≈ 3, Wan ≈ 5, HunyuanVideo ≈ 6. La dirección 'negativa' del prompt viene del Prompt negativo de arriba.",
       "guidanceLtxWarning": "LTX-Video es un modelo flow-matching — CFG por encima de ~3,5 sobresatura y produce salida borrosa / arcoíris. Baja a 3 para los resultados más limpios.",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "Borrador",
-        "sub": "20 pasos"
+        "label": "Borrador"
       },
       "standard": {
-        "label": "Estándar",
-        "sub": "30 pasos"
+        "label": "Estándar"
       },
       "high": {
-        "label": "Alta",
-        "sub": "40 pasos"
-      },
-      "max": {
-        "label": "Máx.",
-        "sub": "50 pasos"
+        "label": "Alta"
       }
     },
     "sound": {

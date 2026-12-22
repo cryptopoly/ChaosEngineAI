@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "Rapide, équilibré — 20-30 étapes"
+        "hint": "Rapide, équilibré"
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "Images par seconde à la lecture. 24 est cinématographique, 30 est plus fluide. N'affecte pas le coût de génération — uniquement la vitesse de lecture du clip.",
       "steps": "Étapes",
-      "stepsTooltip": "Étapes de débruitage — combien de passes le modèle effectue pour transformer le bruit en image. Plus = plus net et plus cohérent, mais linéairement plus lent. 20 est une qualité brouillon, 30 est standard, 50+ est haute qualité avec rendements décroissants.",
+      "stepsTooltip": "Étapes de débruitage — combien de passes le modèle effectue pour transformer le bruit en image. Plus = plus net et plus cohérent, mais linéairement plus lent. Chaque modèle démarre au nombre d'étapes utilisé par ses auteurs.",
       "guidance": "Guidance",
       "guidanceTooltip": "Avec quelle force le modèle suit votre invite. Trop bas = ignore l'invite ; trop haut = sortie rigide ou déformée. Recommandé : LTX-Video ≈ 3, Wan ≈ 5, HunyuanVideo ≈ 6. La direction « négative » de l'invite vient de l'invite négative ci-dessus.",
       "guidanceLtxWarning": "LTX-Video est un modèle flow-matching — un CFG supérieur à ~3,5 sursature et produit une sortie floue / arc-en-ciel. Baissez à 3 pour les résultats les plus propres.",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "Brouillon",
-        "sub": "20 étapes"
+        "label": "Brouillon"
       },
       "standard": {
-        "label": "Standard",
-        "sub": "30 étapes"
+        "label": "Standard"
       },
       "high": {
-        "label": "Élevée",
-        "sub": "40 étapes"
-      },
-      "max": {
-        "label": "Max",
-        "sub": "50 étapes"
+        "label": "Élevée"
       }
     },
     "sound": {

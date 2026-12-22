@@ -20,6 +20,7 @@ import {
 import {
   applyQualityPreset,
   applyRatioPreset,
+  imageRunSteps,
   openGallery,
   openStudio,
   resetGalleryFilters,
@@ -341,7 +342,7 @@ export function useImageState(
     setSelectedImageModelId(preferred?.id ?? "");
   }, [imageCatalog, selectedImageModelId, latestImageDiscoverResults, nunchakuAvailable]);
 
-  // FU-472: a distilled row starts at its own steps and guidance when it is picked. Reopening a saved
+  // FU-472: a row starts at its own steps and guidance when it is picked. Reopening a saved
   // image keeps that image's settings (hydrateImageFormFromArtifact sets the skip flag).
   const skipVariantStepsRef = useRef(false);
   const previousHadOwnStepsRef = useRef(false);
@@ -459,7 +460,7 @@ export function useImageState(
   }
 
   function applyImageQuality(presetId: ImageQualityPreset) {
-    applyQualityPreset(presetId, { setImageQualityPreset, setImageSteps, setImageGuidance });
+    applyQualityPreset(presetId, selectedImageVariant, { setImageQualityPreset, setImageSteps, setImageGuidance });
   }
 
   function openImageStudio(modelId?: string) {
@@ -546,7 +547,7 @@ export function useImageState(
       modelName: selectedVariantForRequest?.name ?? "Image model",
       prompt,
       batchSize: overrides?.batchSize ?? imageBatchSize,
-      steps: overrides?.steps ?? imageSteps,
+      steps: imageRunSteps(selectedVariantForRequest, overrides?.steps ?? imageSteps, imageSampler),
       needsPipelineLoad: requestNeedsPipelineLoad,
     });
     setImageBusyLabel(

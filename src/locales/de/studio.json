@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "Schnell, ausgewogen — 20-30 Schritte"
+        "hint": "Schnell, ausgewogen"
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "Bilder pro Sekunde bei der Wiedergabe. 24 ist cinematisch, 30 ist flüssiger. Beeinflusst nicht die Generierungskosten — nur, wie schnell der Clip abgespielt wird.",
       "steps": "Schritte",
-      "stepsTooltip": "Entrauschungs-Schritte — wie viele Durchgänge das Modell macht, um Rauschen zu einem Bild zu bereinigen. Mehr = schärfer und kohärenter, aber linear langsamer. 20 ist Entwurfsqualität, 30 ist Standard, 50+ ist hohe Qualität mit abnehmendem Ertrag.",
+      "stepsTooltip": "Entrauschungs-Schritte — wie viele Durchgänge das Modell macht, um Rauschen zu einem Bild zu bereinigen. Mehr = schärfer und kohärenter, aber linear langsamer. Jedes Modell startet mit der Schrittzahl seiner Entwickler.",
       "guidance": "Guidance",
       "guidanceTooltip": "Wie stark das Modell deinem Prompt folgt. Zu niedrig = ignoriert den Prompt; zu hoch = starre oder verzerrte Ausgabe. Empfohlen: LTX-Video ≈ 3, Wan ≈ 5, HunyuanVideo ≈ 6. Die „negative“ Richtung des Prompts kommt aus dem Negativen Prompt oben.",
       "guidanceLtxWarning": "LTX-Video ist ein Flow-Matching-Modell — CFG über ~3,5 übersättigt und erzeugt verschwommene / regenbogenartige Ausgaben. Senke auf 3 für die saubersten Ergebnisse.",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "Entwurf",
-        "sub": "20 Schritte"
+        "label": "Entwurf"
       },
       "standard": {
-        "label": "Standard",
-        "sub": "30 Schritte"
+        "label": "Standard"
       },
       "high": {
-        "label": "Hoch",
-        "sub": "40 Schritte"
-      },
-      "max": {
-        "label": "Max",
-        "sub": "50 Schritte"
+        "label": "Hoch"
       }
     },
     "sound": {

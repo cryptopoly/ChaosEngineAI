@@ -12,7 +12,8 @@ import { recommendationRows } from "../../components/recommendedSettings";
 import { IMAGE_CACHE_STRATEGIES } from "../../constants";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import { VideoStudioExpertCache } from "./VideoStudioExpertCache";
-import { QUALITY_PRESETS, type VideoQualityPreset, displayNumber, onNumericBlur, onNumericChange } from "./videoStudioConstants";
+import { FALLBACK_STEP_PRESETS, QUALITY_PRESET_LABELS, displayNumber, onNumericBlur, onNumericChange } from "./videoStudioConstants";
+import { offeredStepPresets } from "../../utils/stepPresets";
 import type { VideoStudioTabProps } from "./videoStudioProps";
 
 export function VideoStudioExpert({ p, m }: { p: VideoStudioTabProps; m: VideoStudioModel }) {
@@ -39,6 +40,7 @@ export function VideoStudioExpert({ p, m }: { p: VideoStudioTabProps; m: VideoSt
   } = p;
   const {
     fixedSampler,
+    fixedSteps,
     fastPreviewSibling,
     fastPreviewActive,
     showCudaControls,
@@ -128,7 +130,7 @@ export function VideoStudioExpert({ p, m }: { p: VideoStudioTabProps; m: VideoSt
         </div>
       ) : null}
 
-      {!fixedSampler ? (
+      {!fixedSteps ? (
         <div className="preset-row">
           <span className="preset-row-label">
             {t("video.qualityPreset", { defaultValue: "Quality preset" })}
@@ -137,8 +139,8 @@ export function VideoStudioExpert({ p, m }: { p: VideoStudioTabProps; m: VideoSt
                 "Sets the denoising step count. More steps = sharper frames + longer generation time. Frame count (clip length) and guidance stay as set — presets don't touch them.",
             })} />
           </span>
-          {(Object.keys(QUALITY_PRESETS) as VideoQualityPreset[]).map((key) => {
-            const preset = QUALITY_PRESETS[key];
+          {offeredStepPresets(selectedVideoVariant?.stepPresets ?? FALLBACK_STEP_PRESETS).map((preset) => {
+            const { key, label } = QUALITY_PRESET_LABELS[preset.id];
             const active = videoSteps === preset.steps;
             return (
               <button
@@ -149,8 +151,10 @@ export function VideoStudioExpert({ p, m }: { p: VideoStudioTabProps; m: VideoSt
                   onVideoStepsChange(preset.steps);
                 }}
               >
-                <span className="preset-pill-label">{t(`videoStudio.quality.${key}.label`, { defaultValue: preset.label })}</span>
-                <span className="preset-pill-sub">{t(`videoStudio.quality.${key}.sub`, { defaultValue: preset.sub })}</span>
+                <span className="preset-pill-label">{t(`videoStudio.quality.${key}.label`, { defaultValue: label })}</span>
+                <span className="preset-pill-sub">
+                  {t("video.modal.stepsCount", { defaultValue: "{count, plural, one {# step} other {# steps}}", count: preset.steps })}
+                </span>
               </button>
             );
           })}
@@ -158,13 +162,13 @@ export function VideoStudioExpert({ p, m }: { p: VideoStudioTabProps; m: VideoSt
       ) : null}
 
       <div className="field-grid image-field-grid">
-        {!fixedSampler ? (
+        {!fixedSteps ? (
           <label>
             <span className="inline-label-text">
               {t("videoStudio.fields.steps", { defaultValue: "Steps" })}
               <InfoTooltip text={t("videoStudio.fields.stepsTooltip", {
                 defaultValue:
-                  "Denoising steps — how many passes the model makes to clean up noise into an image. More = sharper and more coherent, but linearly slower. 20 is draft quality, 30 is standard, 50+ is high quality with diminishing returns.",
+                  "Denoising steps — how many passes the model makes to clean up noise into an image. More = sharper and more coherent, but linearly slower. Each model starts at the number its makers use.",
               })} />
             </span>
             <div className="slider-number-row">
@@ -188,7 +192,7 @@ export function VideoStudioExpert({ p, m }: { p: VideoStudioTabProps; m: VideoSt
             </div>
           </label>
         ) : null}
-        {!fixedSampler ? (
+        {!fixedSteps ? (
           <label>
             <span className="inline-label-text">
               {t("videoStudio.fields.guidance", { defaultValue: "Guidance" })}

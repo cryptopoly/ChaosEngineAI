@@ -143,6 +143,8 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
   const fixedSampler = Boolean(
     selectedVideoVariant?.fixedSampler || selectedVideoVariant?.runtime?.toLowerCase().includes("ltx-2-mlx"),
   );
+  // The engine sets steps and guidance itself (the distilled LTX rows on every engine), so neither is offered.
+  const fixedSteps = fixedSampler || Boolean(selectedVideoVariant?.fixedSteps);
   const ltx2DevSibling = selectedVideoFamily?.variants.find(
     (variant) => variant.repo === selectedVideoVariant?.repo.replace(/-distilled$/i, "-dev"),
   ) ?? null;
@@ -239,8 +241,8 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
       height: (value) => onVideoHeightChange(clampStudioSide(value, { maxSide: videoMaxSide }, 480)),
       numFrames: onVideoNumFramesChange,
       fps: onVideoFpsChange,
-      steps: fixedSampler ? undefined : onVideoStepsChange,
-      guidance: fixedSampler ? undefined : onVideoGuidanceChange,
+      steps: fixedSteps ? undefined : onVideoStepsChange,
+      guidance: fixedSteps ? undefined : onVideoGuidanceChange,
       cfgDecay: fixedSampler ? undefined : onVideoCfgDecayChange,
       previewVae: fixedSampler ? undefined : onVideoPreviewVaeChange,
       cacheStrategy: showVideoDiffusionCache
@@ -252,7 +254,7 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
       fp8LayerwiseCasting: showCudaControls && !fixedSampler ? onVideoFp8LayerwiseCastingChange : undefined,
     };
   }, [
-    availableCacheStrategies, videoMaxSide, fixedSampler, showVideoDiffusionCache, showCudaControls,
+    availableCacheStrategies, videoMaxSide, fixedSampler, fixedSteps, showVideoDiffusionCache, showCudaControls,
     onVideoWidthChange, onVideoHeightChange, onVideoNumFramesChange, onVideoFpsChange,
     onVideoStepsChange, onVideoGuidanceChange, onVideoCfgDecayChange, onVideoPreviewVaeChange,
     onVideoCacheStrategyChange, onVideoCacheRelL1ThreshChange, onVideoFp8LayerwiseCastingChange,
@@ -322,6 +324,7 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
     isMlxVideoVariant,
     isLtx2DistilledVariant,
     fixedSampler,
+    fixedSteps,
     ltx2DevSibling,
     selectedRepo,
     isWanRepo,

@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "快速、均衡 — 20-30 步"
+        "hint": "快速、均衡"
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "播放的每秒帧数。24 是电影感,30 更流畅。不影响生成成本 — 只影响片段的播放速度。",
       "steps": "步数",
-      "stepsTooltip": "去噪步数 — 模型清理噪声为图像所做的 pass 次数。越多 = 越清晰、越一致,但线性变慢。20 是草稿质量,30 是标准,50+ 是高质量但收益递减。",
+      "stepsTooltip": "去噪步数 — 模型清理噪声为图像所做的 pass 次数。越多 = 越清晰、越一致,但线性变慢。每个模型默认使用其作者采用的步数。",
       "guidance": "引导",
       "guidanceTooltip": "模型遵循提示词的强度。过低 = 忽略提示词;过高 = 输出僵硬或失真。推荐:LTX-Video ≈ 3、Wan ≈ 5、HunyuanVideo ≈ 6。提示词的\"反向\"方向来自上方的反向提示词。",
       "guidanceLtxWarning": "LTX-Video 是流匹配模型 — CFG 超过约 3.5 会导致过饱和并产生模糊 / 彩虹色输出。降低至 3 以获得最干净的结果。",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "草稿",
-        "sub": "20 步"
+        "label": "草稿"
       },
       "standard": {
-        "label": "标准",
-        "sub": "30 步"
+        "label": "标准"
       },
       "high": {
-        "label": "高",
-        "sub": "40 步"
-      },
-      "max": {
-        "label": "最高",
-        "sub": "50 步"
+        "label": "高"
       }
     },
     "sound": {

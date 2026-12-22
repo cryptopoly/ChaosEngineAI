@@ -68,7 +68,9 @@ from backend_service.helpers.system import (
     _build_system_snapshot as _build_system_snapshot_impl,
     _resolve_app_version,
 )
+from backend_service.helpers.step_presets import run_guidance, run_steps
 from backend_service.helpers.images import (
+    _image_variant_inputs,
     _load_image_outputs as _load_image_outputs_impl,
     _save_image_artifact as _save_image_artifact_impl,
     _find_image_output as _find_image_output_impl,
@@ -508,27 +510,16 @@ def _generate_image_artifacts(
     _require_engine(variant, ImageRuntimeUnavailableError)
     logger = logging.getLogger("chaosengine.images")
     effective_width, effective_height, size_note = _resolve_image_size(request, variant)
+    effective_steps = run_steps(variant, request)
     logger.info("Generating image: model=%s repo=%s size=%dx%d steps=%d draft=%s",
-                variant.get("name"), variant.get("repo"), effective_width, effective_height, request.steps, request.draftMode)
+                variant.get("name"), variant.get("repo"), effective_width, effective_height, effective_steps, request.draftMode)
     runtime_manager = runtime_manager or ImageRuntimeManager()
-    # FU-019: variant-declared defaults override schema defaults only
-    # when the user hasn't moved the slider. Schema defaults (24 steps,
-    # CFG 5.5) come from ImageGenerationRequest in models/__init__.py.
-    SCHEMA_DEFAULT_STEPS = 24
-    SCHEMA_DEFAULT_GUIDANCE = 5.5
-    effective_steps = request.steps
-    effective_guidance = request.guidance
-    variant_default_steps = variant.get("defaultSteps")
-    variant_cfg_override = variant.get("cfgOverride")
-    if variant_default_steps is not None and request.steps == SCHEMA_DEFAULT_STEPS:
-        effective_steps = int(variant_default_steps)
-    if variant_cfg_override is not None and abs(request.guidance - SCHEMA_DEFAULT_GUIDANCE) < 1e-3:
-        effective_guidance = float(variant_cfg_override)
+    effective_guidance = run_guidance(variant, request, bool(_image_variant_inputs(variant)["acceptsGuidance"]))
 
     steps_note = distilled_steps_note(
         str(variant.get("name") or "This model"),
         effective_steps,
-        int(variant_default_steps) if variant_default_steps is not None else None,
+        max(int(variant["defaultSteps"]), int(variant.get("authorSteps") or 0)) if variant.get("defaultSteps") else None,
     )
     if steps_note:
         size_note = " ".join(part for part in (size_note, steps_note) if part)
@@ -560,12 +551,9 @@ def _generate_image_artifacts(
             cacheRelL1Thresh=request.cacheRelL1Thresh,
             cfgDecay=request.cfgDecay,
             previewVae=request.previewVae,
-            # FU-019: variant-declared LoRA + step / guidance overrides.
-            # When the catalog variant pins a Hyper-SD / FLUX-Turbo /
+            # FU-019: when the catalog variant pins a Hyper-SD / FLUX-Turbo /
             # lightx2v LoRA, the engine fuses it into the pipeline at
-            # load time. ``defaultSteps`` / ``cfgOverride`` substitute
-            # only when the user kept the schema defaults — explicit
-            # slider tweaks survive untouched.
+            # load time.
             loraRepo=(variant.get("loraRepo") or None),
             loraFile=(variant.get("loraFile") or None),
             loraScale=(variant.get("loraScale") if variant.get("loraScale") is not None else None),
@@ -646,6 +634,8 @@ def _generate_video_artifact(
     )
     video_frames, frame_snap_note = align_video_frames(str(variant["repo"]), request.numFrames)
     request_notes = [note for note in (size_snap_note, frame_snap_note) if note]
+    effective_steps = run_steps(variant, request)
+    effective_guidance = run_guidance(variant, request)
     logger.info(
         "Generating video: model=%s repo=%s size=%dx%d frames=%d steps=%d",
         variant.get("name"),
@@ -653,23 +643,8 @@ def _generate_video_artifact(
         video_width,
         video_height,
         video_frames,
-        request.steps,
+        effective_steps,
     )
-
-    # FU-019: variant-declared step / CFG defaults override schema
-    # defaults only when the user kept the schema defaults — explicit
-    # slider movement on the frontend is preserved untouched. The
-    # video schema default is steps=50 (see VideoGenerationRequest).
-    SCHEMA_DEFAULT_STEPS = 50
-    SCHEMA_DEFAULT_GUIDANCE = 3.0
-    effective_steps = request.steps
-    effective_guidance = request.guidance
-    variant_default_steps = variant.get("defaultSteps")
-    variant_cfg_override = variant.get("cfgOverride")
-    if variant_default_steps is not None and request.steps == SCHEMA_DEFAULT_STEPS:
-        effective_steps = int(variant_default_steps)
-    if variant_cfg_override is not None and abs(request.guidance - SCHEMA_DEFAULT_GUIDANCE) < 1e-3:
-        effective_guidance = float(variant_cfg_override)
 
     video, runtime_status = runtime_manager.generate(
         VideoGenerationConfig(
@@ -734,8 +709,8 @@ def _generate_video_artifact(
         "height": video.height,
         "numFrames": video.frameCount,
         "fps": video.fps,
-        "steps": video.effectiveSteps if video.effectiveSteps is not None else request.steps,
-        "guidance": video.effectiveGuidance if video.effectiveGuidance is not None else request.guidance,
+        "steps": video.effectiveSteps if video.effectiveSteps is not None else effective_steps,
+        "guidance": video.effectiveGuidance if video.effectiveGuidance is not None else effective_guidance,
         "seed": video.seed,
         "createdAt": created_at,
         "durationSeconds": video.durationSeconds,

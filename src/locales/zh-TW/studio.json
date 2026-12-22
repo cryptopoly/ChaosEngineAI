@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "快速、均衡 — 20-30 步"
+        "hint": "快速、均衡"
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "播放每秒幀數。24 為電影感,30 較流暢。不影響生成成本 — 僅影響片段的播放速度。",
       "steps": "步數",
-      "stepsTooltip": "去噪步數 — 模型清理雜訊形成影像的次數。越多 = 越銳利且連貫,但線性變慢。20 為草稿品質,30 為標準,50+ 為高品質但邊際效益遞減。",
+      "stepsTooltip": "去噪步數 — 模型清理雜訊形成影像的次數。越多 = 越銳利且連貫,但線性變慢。每個模型預設使用其作者採用的步數。",
       "guidance": "引導",
       "guidanceTooltip": "模型遵循提示詞的強度。過低 = 忽略提示詞;過高 = 僵硬或失真的輸出。建議值:LTX-Video 約 3、Wan 約 5、HunyuanVideo 約 6。提示詞的「反向」方向來自上方的反向提示詞。",
       "guidanceLtxWarning": "LTX-Video 是 flow-matching 模型 — CFG 高於約 3.5 會過度飽和,產生模糊 / 彩虹色輸出。降至 3 以取得最乾淨的結果。",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "草稿",
-        "sub": "20 步"
+        "label": "草稿"
       },
       "standard": {
-        "label": "標準",
-        "sub": "30 步"
+        "label": "標準"
       },
       "high": {
-        "label": "高",
-        "sub": "40 步"
-      },
-      "max": {
-        "label": "最高",
-        "sub": "50 步"
+        "label": "高"
       }
     },
     "sound": {

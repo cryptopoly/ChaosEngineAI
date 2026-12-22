@@ -35,6 +35,7 @@ import "./imageStudio.css";
 import { assessImageGenerationSafety } from "../../utils/images";
 import { IMAGE_ASPECTS, nearestAspect, nearestMegapixels } from "../../utils/sizePresets";
 import { modelsPageRequest } from "../../constants/tabRedirects";
+import { imageRunSteps } from "../image/studioPresets";
 
 import type { ImageStudioTabProps } from "./imageStudioProps";
 
@@ -141,11 +142,12 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
 
   const model = useImageStudioModel(props);
   const {
-    installedCatalog, hasInstalledImageModels, variantEngine, bannerRuntimeStatus, selectedQuality,
+    installedCatalog, hasInstalledImageModels, variantEngine, bannerRuntimeStatus, stepPresets, fixedSteps,
     selectedImageDownload, selectedImageDownloadComplete, safetyInput, imageSafety, availableImageCacheStrategies,
     externalImageEngine, showSampler, showDiffusionCache, acceptsGuidance, showCfgDecay, showPreviewVae, showFp8,
     imageMaxSide, imageMinSide, imageSizeLimit,
   } = model;
+  const runSteps = imageRunSteps(selectedImageVariant, imageSteps, imageSampler);
   const labels = imageStudioLabels(t, availableImageCacheStrategies);
   const { qualityLabelFor, qualityHintFor, samplerLabelFor, samplerHintFor, cacheStrategyLabelFor, cacheStrategyHintFor } = labels;
 
@@ -285,7 +287,8 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
               sizeLimit={imageSizeLimit}
               sizeOffers={sizeOffers}
               sizeOffReason={sizeOffReason}
-              qualityId={selectedQuality.id}
+              stepPresets={stepPresets}
+              runSteps={runSteps}
               onApplyImageQuality={onApplyImageQuality}
               qualityLabelFor={qualityLabelFor}
               qualityHintFor={qualityHintFor}
@@ -383,7 +386,9 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
                     <MediaStudioBoosters selectedVariant={selectedImageVariant} nativeBackends={nativeBackends} hostSystem={hostSystem} />
                   ) : null
                 }
+                fixedSteps={fixedSteps}
                 imageSteps={imageSteps}
+                runSteps={runSteps}
                 onImageStepsChange={onImageStepsChange}
                 acceptsGuidance={acceptsGuidance}
                 imageGuidance={imageGuidance}
@@ -426,7 +431,7 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
             imageRiskShown={imageRiskShown}
             dangerOverrideAck={dangerOverrideAck}
             onAckChange={(checked) => setDangerAck({ key: dangerKey, checked })}
-            seconds={variantSeconds(selectedImageVariant, "image", { width: imageWidth, height: imageHeight, steps: imageSteps })}
+            seconds={variantSeconds(selectedImageVariant, "image", { width: imageWidth, height: imageHeight, steps: runSteps })}
             basis={groups.estimateBasis}
             busyAdvice={busyAdvice}
             onSubmit={() => onSubmitImageGeneration()}

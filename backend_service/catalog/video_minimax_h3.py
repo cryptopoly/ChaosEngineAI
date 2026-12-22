@@ -99,6 +99,7 @@ MINIMAX_H3_FAMILY: dict[str, Any] = {
             "draftMinSide": 480,
             "defaultDurationSeconds": 2.0,
             "defaultSteps": 20,  # sd.cpp's default; the author's example passes no step count
+            "fastSteps": 20,  # nothing says fewer hold up, so a draft keeps them
             "cfgOverride": 1.0,
             # No estimatedGenerationSeconds and no estimateRef: nothing was measured, so the strip shows no time.
             "note": (

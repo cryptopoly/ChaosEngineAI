@@ -43,6 +43,7 @@ import {
   videoDiscoverFamilyMatchesQuery,
   videoDiscoverVariantMatchesQuery,
   videoDownloadRepos,
+  videoRunSteps,
   videoRuntimeErrorStatus,
   videoVariantMatchesDiscoverFilters,
 } from "../utils";
@@ -347,9 +348,7 @@ export function useVideoState(
     setVideoHeight(h);
     setVideoNumFrames(defaultNumFramesFor(selectedVideoVariant.defaultDurationSeconds, DEFAULT_VIDEO_FPS));
     setVideoFps(DEFAULT_VIDEO_FPS);
-    // Distilled rows declare the few steps and the guidance they were trained for; without this the
-    // Studio sent 30 steps at guidance 5 and the backend (which only substitutes schema defaults)
-    // ran a 4-step model for 30.
+    // Every catalogue row names the steps and the guidance its makers ask for.
     setVideoSteps(selectedVideoVariant.defaultSteps ?? DEFAULT_VIDEO_STEPS);
     setVideoGuidance(selectedVideoVariant.cfgOverride ?? recommendedGuidanceForRepo(selectedVideoVariant.repo));
     setVideoNegativePrompt(DEFAULT_VIDEO_NEGATIVE_PROMPT);
@@ -692,7 +691,7 @@ export function useVideoState(
       prompt: trimmedPrompt,
       numFrames: safeNumFrames,
       fps: safeFps,
-      steps: safeSteps,
+      steps: videoRunSteps(findVideoVariantById(videoCatalog, fastPreviewTarget) ?? selectedVideoVariant, safeSteps),
       needsPipelineLoad: willLoadPipeline,
     });
     setVideoBusyLabel(

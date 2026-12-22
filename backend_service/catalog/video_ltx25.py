@@ -62,6 +62,10 @@ _COMMON: dict[str, Any] = {
     "gatedLicenceUrl": f"https://huggingface.co/{LTX25_REPO}",
     "licence": licences.LTX_2_X_COMMUNITY,
     "sizeGb": 71.1,
+    # Lightricks' distilled schedule: 8 steps, no guidance (it sets both itself).
+    "defaultSteps": 8,
+    "cfgOverride": 1.0,
+    "fixedSteps": True,
     "recommendedResolution": "768x512",
     "defaultDurationSeconds": 4.0,
     "downloadFiles": LTX25_DOWNLOAD_FILES,

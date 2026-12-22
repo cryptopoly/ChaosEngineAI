@@ -6,8 +6,7 @@ diffusers import lives here:
 - ``_VIDEO_MODEL_FOOTPRINT_BF16_GB`` + ``_GGUF_QUANT_MULTIPLIERS`` +
   ``_estimate_model_footprint_gb`` (cheap pre-load size estimate)
 - ``_should_apply_memory_savers`` (slicing / tiling gate)
-- ``_SCHEDULER_CLASSES`` + ``_align_wan_num_frames`` +
-  ``_resolve_video_defaults`` (per-model parameter substitution)
+- ``_SCHEDULER_CLASSES`` + ``_align_wan_num_frames``
 - ``_interpolate_frames`` (linear-blend frame interpolator — placeholder
   until RIFE weights ship)
 - ``_CORE_DEPS`` / ``_VIDEO_OUTPUT_DEPS`` / ``_VIDEO_MODEL_DEPS`` +
@@ -21,12 +20,6 @@ from __future__ import annotations
 import importlib.util
 import os
 from typing import Any
-
-from backend_service.video_runtime.repos import (
-    _REQUEST_DEFAULT_GUIDANCE,
-    _REQUEST_DEFAULT_STEPS,
-    _VIDEO_PIPELINE_DEFAULTS,
-)
 
 
 # Rough bf16 footprint for the full pipeline (transformer + VAE + text
@@ -255,36 +248,6 @@ def _align_wan_num_frames(repo: str, requested: int) -> tuple[int, str | None]:
             f"Aligned num_frames {requested} → {aligned} (Wan requires 4k+1)."
         )
     return aligned, None
-
-
-def _resolve_video_defaults(
-    repo: str, requested_steps: int, requested_guidance: float
-) -> dict[str, Any]:
-    """Substitute per-model sweet-spot values when the user kept schema defaults.
-
-    Heuristic: if the request matches the schema defaults exactly (50 steps,
-    CFG 3.0) we treat it as "user did not dial this in" and substitute the
-    upstream-recommended values. Any explicit deviation is preserved.
-
-    Returns the resolved dict with ``steps``, ``guidance``, ``scheduler``,
-    and ``substituted`` (True when at least one value was rewritten).
-    """
-    overrides = _VIDEO_PIPELINE_DEFAULTS.get(repo, {})
-    resolved_steps = requested_steps
-    resolved_guidance = requested_guidance
-    substituted = False
-    if requested_steps == _REQUEST_DEFAULT_STEPS and "steps" in overrides:
-        resolved_steps = int(overrides["steps"])
-        substituted = substituted or resolved_steps != requested_steps
-    if requested_guidance == _REQUEST_DEFAULT_GUIDANCE and "guidance" in overrides:
-        resolved_guidance = float(overrides["guidance"])
-        substituted = substituted or resolved_guidance != requested_guidance
-    return {
-        "steps": resolved_steps,
-        "guidance": resolved_guidance,
-        "scheduler": overrides.get("scheduler"),
-        "substituted": substituted,
-    }
 
 
 def _interpolate_frames(frames: list[Any], factor: int) -> list[Any]:

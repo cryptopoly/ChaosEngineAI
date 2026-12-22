@@ -1,10 +1,10 @@
 // Review B (v0.10.0) follow-ups: download sizes (D-108, FU-471), Studio estimates and defaults (FU-472, FU-475),
 // the default image row (FU-478) and Make without a model (FU-474).
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { cautionCoveredByFit, type Fit } from "../../components/models/fit";
 import { imageSizeSortKey } from "../../components/models/adapters/image";
 import { videoSizeSortKey } from "../../components/models/adapters/video";
-import { stepsForPickedVariant } from "../../features/image/studioPresets";
+import { applyQualityPreset, imageRunSteps, stepsForPickedVariant } from "../../features/image/studioPresets";
 import { modelsMissingReason } from "../../features/storyboard/storyboardLogic";
 import { defaultNumFramesFor } from "../../hooks/videoStateDefaults";
 import type { ImageModelFamily, ImageModelVariant } from "../../types/image";
@@ -66,6 +66,26 @@ describe("one verdict per row (FU-472)", () => {
 describe("a distilled row starts at its own steps (FU-472)", () => {
   it("applies FLUX 3 Klein's 8 steps and guidance 1, not the Balanced preset's 24", () => {
     expect(stepsForPickedVariant({ defaultSteps: 8, cfgOverride: 1.0 }, "balanced", false)).toEqual({ steps: 8, guidance: 1 });
+  });
+  it("keeps the quality the user chose, in the new model's own steps (M4)", () => {
+    const dev = { defaultSteps: 50, cfgOverride: 3.5, stepPresets: { fast: 25, balanced: 50, quality: 75 } };
+    expect(stepsForPickedVariant(dev, "balanced", true)).toEqual({ steps: 50, guidance: 3.5 });
+    expect(stepsForPickedVariant(dev, "fast", true)).toEqual({ steps: 25, guidance: 3.5 });
+  });
+  it("sets a preset's steps from the model and leaves its guidance alone", () => {
+    const set = { setImageQualityPreset: vi.fn(), setImageSteps: vi.fn(), setImageGuidance: vi.fn() };
+    applyQualityPreset("quality", { defaultSteps: 8, stepPresets: { fast: 8, balanced: 8, quality: 16 } }, set);
+    expect(set.setImageSteps).toHaveBeenCalledWith(16);
+    expect(set.setImageGuidance).not.toHaveBeenCalled();
+    applyQualityPreset("quality", {}, set); // a Hub repo with no catalogue row
+    expect(set.setImageSteps).toHaveBeenLastCalledWith(36);
+    expect(set.setImageGuidance).toHaveBeenCalledWith(7);
+  });
+  it("runs an Align Your Steps sampler's own ten steps only where the backend uses the sampler", () => {
+    expect(imageRunSteps({ repo: "stabilityai/stable-diffusion-xl-base-1.0" }, 40, "ays_dpmpp_2m_sdxl")).toBe(10);
+    expect(imageRunSteps({ repo: "stabilityai/stable-diffusion-xl-base-1.0" }, 40, "default")).toBe(40);
+    expect(imageRunSteps({ repo: "black-forest-labs/FLUX.1-dev" }, 50, "ays_dpmpp_2m_sdxl")).toBe(50);
+    expect(imageRunSteps({ repo: "x/y", engine: "mflux" }, 8, "ays_dpmpp_2m_sdxl")).toBe(8);
   });
   it("goes back to the preset after a distilled row, and otherwise leaves the user's steps alone", () => {
     expect(stepsForPickedVariant({}, "balanced", true)).toEqual({ steps: 24, guidance: 6 });

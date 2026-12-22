@@ -20,6 +20,11 @@ export function findVideoVariantById(families: VideoModelFamily[], variantId: st
   return null;
 }
 
+/** The steps that run: a model whose engine sets the count itself (`fixedSteps`) keeps its own. */
+export function videoRunSteps(variant: VideoModelVariant | null | undefined, steps: number): number {
+  return variant?.fixedSteps ? variant.defaultSteps ?? steps : steps;
+}
+
 export function findVideoVariantByRepo(
   families: VideoModelFamily[],
   repo: string | null | undefined,

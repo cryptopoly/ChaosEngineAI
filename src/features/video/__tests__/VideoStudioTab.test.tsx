@@ -291,6 +291,46 @@ describe("Video Studio fixed-schedule models", () => {
   });
 });
 
+describe("Video Studio quality presets follow the model (M4)", () => {
+  const presets = (html: string) =>
+    [...html.matchAll(/preset-pill (active)?"><span class="preset-pill-label">([^<]+)<\/span><span class="preset-pill-sub">(\d+ steps)</g)]
+      .map(([, on, label, steps]) => `${label} ${steps}${on ? " *" : ""}`);
+  const wan = { defaultSteps: 50, cfgOverride: 5, stepPresets: { fast: 20, balanced: 50, quality: 75 } };
+
+  it("offers the model's own count, a quicker and a slower one", () => {
+    expect(presets(render({ videoSteps: 50 }, wan).replace(/preset-pill"/g, 'preset-pill "'))).toEqual(["Draft 20 steps", "Standard 50 steps *", "High 75 steps"]);
+  });
+
+  it("shows one preset where all would run the same count, and none where the engine sets it", () => {
+    const causvid = { defaultSteps: 4, cfgOverride: 1, stepPresets: { fast: 4, balanced: 4, quality: 4 } };
+    expect(presets(render({ videoSteps: 4 }, causvid))).toEqual(["Standard 4 steps *"]);
+    const distilled = render({ videoSteps: 8 }, { ...causvid, defaultSteps: 8, fixedSteps: true });
+    expect(presets(distilled)).toEqual([]);
+    expect(distilled).not.toContain("How strongly the model follows your prompt");
+  });
+
+  it("prices the quick sibling when Fast preview is on", () => {
+    const estimate = (fast: boolean) => {
+      const ref = { width: 832, height: 480, frames: 33, fixed: 0 };
+      const dev = makeVideoVariant({
+        id: "dev", availableLocally: true, defaultSteps: 40, fastPreviewSiblingId: "quick",
+        estimatedGenerationSeconds: 400, estimateRef: { ...ref, steps: 40 },
+      });
+      const quick = makeVideoVariant({
+        id: "quick", availableLocally: true, defaultSteps: 8, fixedSteps: true,
+        estimatedGenerationSeconds: 80, estimateRef: { ...ref, steps: 8 },
+      });
+      const family = makeVideoFamily({}, [dev, quick]);
+      const html = render({
+        videoCatalog: [family], selectedVideoFamily: family, selectedVideoVariant: dev, selectedVideoModelId: "dev",
+        videoSteps: 40, videoFps: 24, videoFastPreview: fast,
+      });
+      return html.slice(html.indexOf('class="studio-shell__estimate"')).match(/~?[\d.]+ (?:min|s)\b/)?.[0];
+    };
+    expect([estimate(false), estimate(true)]).toEqual(["6 min", "1 min"]);
+  });
+});
+
 describe("Video Studio start and end image pickers", () => {
   it("shows no picture picker for a model without image input", () => {
     const html = render({}, { acceptsImageInput: false, acceptsEndImage: false });

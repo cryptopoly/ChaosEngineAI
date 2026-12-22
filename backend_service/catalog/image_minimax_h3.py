@@ -85,6 +85,7 @@ MINIMAX_H3_IMAGE_FAMILY: dict[str, Any] = {
             ],
             "defaultSteps": 6,
             "cfgOverride": 1.0,
+            "fixedSteps": True,  # the engine runs its own schedule, whatever the request says
             "link": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image",
             "runtime": "stable-diffusion.cpp (subprocess)",
             "styleTags": ["photoreal", "typography", "detailed", "gguf", "untested"],

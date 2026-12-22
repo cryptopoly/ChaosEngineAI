@@ -29,6 +29,13 @@ def _refused_without_its_engine(h: Any, row: dict[str, Any]) -> str | None:
     return f"{row.get('id')} needs {name}, which is missing, but Generate answered HTTP {code}: {_detail(body)[:200]}"
 
 
+def _step_presets_wrong(row: dict[str, Any]) -> bool:
+    """Whether the row leaves the steps or guidance it runs unsaid, or its quality presets do not follow its own count."""
+    presets = row.get("stepPresets") or {}
+    counts = [presets.get(name) or 0 for name in ("fast", "balanced", "quality")]
+    return not (row.get("cfgOverride") and counts[1] and counts[1] == row.get("defaultSteps") and counts == sorted(counts) and counts[0] > 0)
+
+
 def advice_and_picture_inputs(h: Any) -> tuple[str, str, dict[str, Any]]:
     picks: dict[str, str] = {}
     without_engine: dict[str, dict[str, Any]] = {}
@@ -51,6 +58,8 @@ def advice_and_picture_inputs(h: Any) -> tuple[str, str, dict[str, Any]]:
                         return "fail", f"{row.get('id')}: the start picture flag disagrees with the advice", {}
                 gap = row.get("engineMissing")
                 if kind in _USES:
+                    if _step_presets_wrong(row):
+                        return "fail", f"{row.get('id')}: the quality presets do not follow the model's own steps and guidance", {}
                     if "engineMissing" not in row:
                         return "fail", f"{row.get('id')} does not say whether its engine is installed", {}
                     if gap and not (str(gap.get("name") or "") and str(gap.get("message") or "")):

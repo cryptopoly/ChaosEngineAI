@@ -72,48 +72,9 @@ _ENTRIES: tuple[_Entry, ...] = (
     # ---- Image, diffusers -------------------------------------------------------------
     _Entry(
         "image",
-        ("black-forest-labs/FLUX.1-dev", "black-forest-labs/FLUX.1-dev-gguf-*", "black-forest-labs/FLUX.1-dev-nunchaku-int4"),
-        {"steps": 28, "guidance": 3.5},
-        {
-            "steps": "28 steps is the diffusers FLUX pipeline default for FLUX.1-dev.",
-            "guidance": "3.5 is the guidance the FLUX.1-dev model card uses.",
-        },
-    ),
-    _Entry(
-        "image",
         ("black-forest-labs/FLUX.1-dev", "black-forest-labs/FLUX.1-dev-gguf-*"),
         {"cacheStrategy": "fbcache", "cacheThreshold": 0.12},
         {"cacheStrategy": _FBCACHE_IMAGE, "cacheThreshold": _FBCACHE_IMAGE},
-    ),
-    _Entry(
-        "image",
-        ("black-forest-labs/FLUX.1-schnell", "black-forest-labs/FLUX.1-schnell-gguf-*", "black-forest-labs/FLUX.1-schnell-mflux"),
-        {"steps": 4},
-        {"steps": "FLUX.1-schnell is distilled to 4 steps (model card); more steps cost time and do not help."},
-    ),
-    _Entry(
-        "image",
-        ("black-forest-labs/FLUX.1-dev-mflux",),
-        {"guidance": 3.5},
-        {"guidance": "3.5 is the guidance the FLUX.1-dev model card uses."},
-    ),
-    _Entry(
-        "image",
-        ("stabilityai/stable-diffusion-3.5-medium",),
-        {"steps": 40, "guidance": 4.5},
-        {
-            "steps": "40 steps is the Stability AI model card setting for SD 3.5 Medium.",
-            "guidance": "4.5 is the guidance the SD 3.5 Medium model card uses.",
-        },
-    ),
-    _Entry(
-        "image",
-        ("stabilityai/stable-diffusion-3.5-large-turbo",),
-        {"steps": 4, "guidance": 1.0},
-        {
-            "steps": "SD 3.5 Large Turbo is distilled to 4 steps (model card).",
-            "guidance": "The model card runs Turbo without guidance; 1.0 turns it off and halves the work per step.",
-        },
     ),
     _Entry(
         "image",
@@ -122,33 +83,6 @@ _ENTRIES: tuple[_Entry, ...] = (
         {
             "sampler": "NVIDIA's Align Your Steps schedule for SDXL keeps detail at 10 steps where Karras and Euler look soft (FU-020).",
             "steps": "The Align Your Steps schedule has 10 steps.",
-        },
-    ),
-    _Entry(
-        "image",
-        ("lightx2v/Qwen-Image-Lightning",),
-        {"steps": 8, "guidance": 1.0},
-        {
-            "steps": "Qwen-Image-Lightning is distilled to 8 steps; the Studio's 24 would take three times as long.",
-            "guidance": "Lightning runs at guidance 1.0 (no classifier-free guidance).",
-        },
-    ),
-    _Entry(
-        "image",
-        ("Tongyi-MAI/Z-Image-Turbo",),
-        {"steps": 9, "guidance": 1.0},
-        {
-            "steps": "Z-Image-Turbo is distilled for 9 steps (8 transformer passes, model card).",
-            "guidance": "The model card runs Turbo without guidance; 1.0 turns it off.",
-        },
-    ),
-    _Entry(
-        "image",
-        ("black-forest-labs/FLUX.2-klein-4B",),
-        {"steps": 4, "guidance": 1.0},
-        {
-            "steps": "FLUX.2 klein 4B is distilled to 4 steps (model card).",
-            "guidance": "The distilled klein runs at guidance 1.0 (model card).",
         },
     ),
     _Entry(
@@ -163,9 +97,8 @@ _ENTRIES: tuple[_Entry, ...] = (
     _Entry(
         "image",
         ("speridlabs/iris-3b-mflux",),
-        {"steps": 4, "width": 1024, "height": 1024},
+        {"width": 1024, "height": 1024},
         {
-            "steps": "Iris-3B Turbo is distilled to 4 steps; 24 steps gave the same image (FU-124).",
             "width": "1024 px is Iris-3B's native size; it paints pixels directly, so 512 px comes out blocky.",
             "height": "1024 px is Iris-3B's native size.",
         },
@@ -173,9 +106,8 @@ _ENTRIES: tuple[_Entry, ...] = (
     _Entry(
         "image",
         ("Qwen/Qwen-Image-2.1-Turbo-mflux",),
-        {"steps": 8, "width": 1024, "height": 1024},
+        {"width": 1024, "height": 1024},
         {
-            "steps": "Qwen-Image-2.1 Turbo is distilled to 8 steps (model card).",
             "width": "1024 px is the size the model is tuned for.",
             "height": "1024 px is the size the model is tuned for.",
         },
@@ -183,9 +115,8 @@ _ENTRIES: tuple[_Entry, ...] = (
     _Entry(
         "image",
         ("Qwen/Qwen-Image-2.1-mflux", "Qwen/Qwen-Image-2.1-mflux-q8"),
-        {"steps": 40, "width": 1024, "height": 1024},
+        {"width": 1024, "height": 1024},
         {
-            "steps": "40 steps is the catalog setting for the base model.",
             "width": "1024 px is the size the model is tuned for.",
             "height": "1024 px is the size the model is tuned for.",
         },
@@ -193,12 +124,8 @@ _ENTRIES: tuple[_Entry, ...] = (
     _Entry(
         "image",
         ("black-forest-labs/flux-3-image-klein-mflux",),
-        {"steps": 8, "width": 1024, "height": 1024},
+        {"width": 1024, "height": 1024},
         {
-            "steps": (
-                "The Studio starts at 8: it looked the same as the maker's 16 on three test prompts and took about "
-                "half the time."
-            ),
             "width": "1024 px is the size the model is tuned for.",
             "height": "1024 px is the size the model is tuned for.",
         },
@@ -237,9 +164,8 @@ _ENTRIES: tuple[_Entry, ...] = (
     _Entry(
         "video",
         ("Lightricks/LTX-Video", "Lightricks/LTX-Video-gguf-*"),
-        {"steps": 30, "guidance": 3.0, "cfgDecay": True, "cacheStrategy": "fbcache", "cacheThreshold": 0.08},
+        {"cfgDecay": True, "cacheStrategy": "fbcache", "cacheThreshold": 0.08},
         {
-            "steps": "30 steps is the Lightricks model card setting.",
             "guidance": "LTX-Video is flow-matching; guidance above about 3.5 over-saturates (Lightricks card: 3).",
             "cfgDecay": _CFG_DECAY_VIDEO,
             "cacheStrategy": _FBCACHE_VIDEO,
@@ -249,10 +175,8 @@ _ENTRIES: tuple[_Entry, ...] = (
     _Entry(
         "video",
         ("Wan-AI/Wan2.1-T2V-1.3B-Diffusers", "Wan-AI/Wan2.1-T2V-14B-Diffusers", "samuelchristlie/Wan2.1-T2V-1.3B-GGUF-*", "city96/Wan2.1-T2V-14B-gguf-*"),
-        {"steps": 30, "guidance": 5.0, "cfgDecay": True, "cacheStrategy": "fbcache", "cacheThreshold": 0.08},
+        {"cfgDecay": True, "cacheStrategy": "fbcache", "cacheThreshold": 0.08},
         {
-            "steps": "30 steps is the app's tuned Wan default (the model card uses 50 for its showcase clips).",
-            "guidance": "5.0 is the guidance on the Wan-AI model card.",
             "cfgDecay": _CFG_DECAY_VIDEO,
             "cacheStrategy": _FBCACHE_VIDEO,
             "cacheThreshold": _FBCACHE_VIDEO,
@@ -267,10 +191,8 @@ _ENTRIES: tuple[_Entry, ...] = (
     _Entry(
         "video",
         ("Wan-AI/Wan2.2-T2V-A14B-Diffusers",),
-        {"steps": 30, "guidance": 4.0, "cfgDecay": True, "cacheStrategy": "fbcache", "cacheThreshold": 0.08},
+        {"cfgDecay": True, "cacheStrategy": "fbcache", "cacheThreshold": 0.08},
         {
-            "steps": "30 steps is the app's tuned Wan default.",
-            "guidance": "4.0 is the guidance on the Wan 2.2 A14B model card (the Studio's 5.0 runs hotter).",
             "cfgDecay": _CFG_DECAY_VIDEO,
             "cacheStrategy": _FBCACHE_VIDEO,
             "cacheThreshold": _FBCACHE_VIDEO,
@@ -279,10 +201,8 @@ _ENTRIES: tuple[_Entry, ...] = (
     _Entry(
         "video",
         ("hunyuanvideo-community/HunyuanVideo",),
-        {"steps": 50, "guidance": 6.0, "cfgDecay": True, "cacheStrategy": "fbcache", "cacheThreshold": 0.08},
+        {"cfgDecay": True, "cacheStrategy": "fbcache", "cacheThreshold": 0.08},
         {
-            "steps": "50 steps is the Tencent model card setting.",
-            "guidance": "6.0 is the guidance on the HunyuanVideo model card.",
             "cfgDecay": _CFG_DECAY_VIDEO,
             "cacheStrategy": _FBCACHE_VIDEO,
             "cacheThreshold": _FBCACHE_VIDEO,
@@ -301,25 +221,18 @@ _ENTRIES: tuple[_Entry, ...] = (
     ),
     _Entry(
         "video",
-        ("THUDM/CogVideoX-2b",),
-        {"steps": 50, "guidance": 6.0, "cacheStrategy": "fbcache", "cacheThreshold": 0.08},
+        ("THUDM/CogVideoX-2b", "THUDM/CogVideoX-5b", "THUDM/CogVideoX1.5-5B"),
+        {"cacheStrategy": "fbcache", "cacheThreshold": 0.08},
         {
-            "steps": "50 steps is the THUDM model card setting.",
-            "guidance": "6.0 is the guidance on the CogVideoX-2b model card.",
             "cacheStrategy": _FBCACHE_VIDEO,
             "cacheThreshold": _FBCACHE_VIDEO,
         },
     ),
     _Entry(
         "video",
-        ("THUDM/CogVideoX-5b", "THUDM/CogVideoX1.5-5B"),
-        {"steps": 50, "guidance": 7.0, "cacheStrategy": "fbcache", "cacheThreshold": 0.08},
-        {
-            "steps": "50 steps is the THUDM model card setting.",
-            "guidance": "7.0 is the guidance on the CogVideoX 5B model cards.",
-            "cacheStrategy": _FBCACHE_VIDEO,
-            "cacheThreshold": _FBCACHE_VIDEO,
-        },
+        ("leejet/MiniMax-H3-GGUF~*",),
+        {},
+        {"steps": "20 steps is the engine's own count; the model's authors name none."},
     ),
     _Entry(
         "video",

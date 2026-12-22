@@ -67,7 +67,7 @@ export function useImageStudioGroups(props: GroupProps, { t, model, labels, acti
     imageNegativePrompt, onImageNegativePromptChange, imageReferences, imageReferenceStrength, onImageReferenceStrengthChange,
   } = props;
   const {
-    availableImageCacheStrategies, acceptsGuidance, imageMaxSide, imageMinSide, imageSizeLimit,
+    availableImageCacheStrategies, acceptsGuidance, fixedSteps, imageMaxSide, imageMinSide, imageSizeLimit,
     showSampler, showDiffusionCache, showCfgDecay, showPreviewVae, showFp8, defaultSteps, defaultGuidance,
   } = model;
   const { samplerLabelFor, cacheStrategyLabelFor } = labels;
@@ -77,7 +77,7 @@ export function useImageStudioGroups(props: GroupProps, { t, model, labels, acti
   const recommendationAppliers = useMemo<RecommendationAppliers>(() => {
     const allowedCache = new Set(availableImageCacheStrategies.map((strategy) => strategy.id as string));
     return {
-      steps: onImageStepsChange,
+      steps: fixedSteps ? undefined : onImageStepsChange,
       guidance: acceptsGuidance ? onImageGuidanceChange : undefined,
       width: (value) => onImageWidthChange(clampStudioSide(value, { maxSide: imageMaxSide, minSide: imageMinSide }, 1024)),
       height: (value) => onImageHeightChange(clampStudioSide(value, { maxSide: imageMaxSide, minSide: imageMinSide }, 1024)),
@@ -100,7 +100,7 @@ export function useImageStudioGroups(props: GroupProps, { t, model, labels, acti
       fp8LayerwiseCasting: showFp8 ? onImageFp8LayerwiseCastingChange : undefined,
     };
   }, [
-    availableImageCacheStrategies, acceptsGuidance, imageMaxSide, imageMinSide, showSampler,
+    availableImageCacheStrategies, acceptsGuidance, fixedSteps, imageMaxSide, imageMinSide, showSampler,
     showDiffusionCache, showCfgDecay, showPreviewVae, showFp8, onImageStepsChange,
     onImageGuidanceChange, onImageWidthChange, onImageHeightChange, onApplyImageQuality,
     onImageSamplerChange, onImageCacheStrategyChange, onImageCacheRelL1ThreshChange,

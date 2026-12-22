@@ -12,6 +12,7 @@ from e2e_phases.model_advice import advice_and_picture_inputs  # noqa: E402
 
 LOOK = {"use": "look", "count": 4, "endFrame": False, "soundGuide": False}
 NONE = {"use": "none", "count": 0, "endFrame": False, "soundGuide": False}
+STEPS = {"defaultSteps": 50, "cfgOverride": 3.5, "stepPresets": {"fast": 25, "balanced": 50, "quality": 75}}
 START = {"use": "start", "count": 2, "endFrame": True, "soundGuide": False}
 
 
@@ -23,16 +24,16 @@ def catalogues():
     limited = {"name": "Community", "commercial": "limited"}
     return {
         "/api/images/catalog": {"families": [{"variants": [
-            {"id": "klein", "pictureInput": LOOK, "engineMissing": None, "maxReferenceImages": 4, "fit": {"status": "fits"}, "licence": limited,
+            {"id": "klein", "pictureInput": LOOK, "engineMissing": None, **STEPS, "maxReferenceImages": 4, "fit": {"status": "fits"}, "licence": limited,
              "advice": [pick("pictures-look", licence=limited), pick("pictures", "faster", licence=limited)]},
-            {"id": "qwen", "pictureInput": NONE, "engineMissing": None, "maxReferenceImages": 0, "fit": {"status": "tight"},
+            {"id": "qwen", "pictureInput": NONE, "engineMissing": None, **STEPS, "maxReferenceImages": 0, "fit": {"status": "tight"},
              "advice": [pick("pictures")]},
-            {"id": "iris", "pictureInput": NONE, "engineMissing": None, "maxReferenceImages": 0, "fit": {"status": "fits"}},
+            {"id": "iris", "pictureInput": NONE, "engineMissing": None, **STEPS, "maxReferenceImages": 0, "fit": {"status": "fits"}},
         ]}]},
         "/api/video/catalog": {"families": [{"variants": [
-            {"id": "ltx", "pictureInput": START, "engineMissing": None, "acceptsImageInput": True, "fit": {"status": "fits"},
+            {"id": "ltx", "pictureInput": START, "engineMissing": None, **STEPS, "acceptsImageInput": True, "fit": {"status": "fits"},
              "advice": [pick("clip-from-picture"), pick("clip-from-words")]},
-            {"id": "wan", "pictureInput": NONE, "engineMissing": None, "acceptsImageInput": False, "fit": {"status": "fits"}},
+            {"id": "wan", "pictureInput": NONE, "engineMissing": None, **STEPS, "acceptsImageInput": False, "fit": {"status": "fits"}},
         ]}]},
         "/api/music/catalog": {"families": [{"variants": [{"id": "ace", "fit": {"status": "fits"}, "advice": [pick("song")]}]}]},
         "/api/voice/models": {"models": [
@@ -81,6 +82,11 @@ class ModelAdviceCheckTests(unittest.TestCase):
         status, reason, _ = self.run_check(lambda p: self.images(p)[2].pop("pictureInput"))
         self.assertEqual(status, "fail")
         self.assertIn("iris does not say what pictures it takes", reason)
+
+    def test_quality_presets_must_follow_the_models_own_steps(self):
+        for change in ({"stepPresets": {"fast": 12, "balanced": 24, "quality": 36}}, {"stepPresets": None}, {"cfgOverride": None}):
+            status, reason, _ = self.run_check(lambda p, change=change: self.images(p)[2].update(change))
+            self.assertEqual((status, reason), ("fail", "iris: the quality presets do not follow the model's own steps and guidance"))
 
     def test_two_best_picks_for_one_job(self):
         status, reason, _ = self.run_check(lambda p: self.images(p)[2].update(advice=[pick("pictures")]))

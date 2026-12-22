@@ -1,3 +1,4 @@
+import type { StepPresetId, StepPresets } from "../../utils/stepPresets";
 import type React from "react";
 
 
@@ -33,23 +34,19 @@ export function isLtx2DistilledRepo(repo: string | null | undefined): boolean {
 }
 
 
-// Quality presets: common starting points for the denoising step count.
+// Quality presets: the model's own denoising step count, fewer or more (``stepPresets`` on its catalogue row).
 // Frames are deliberately not part of the preset — frame count controls
 // clip LENGTH, not image quality, and bundling it into "Draft/High/Max"
 // confused users into thinking shorter clips were lower quality. Guidance
-// is also omitted because the parent hook sets it per-model (LTX wants 3,
-// Hunyuan wants 6, others 5) and presets shouldn't overwrite that.
-export type VideoQualityPreset = "draft" | "standard" | "high" | "max";
-
-export const QUALITY_PRESETS: Record<
-  VideoQualityPreset,
-  { label: string; sub: string; steps: number }
-> = {
-  draft: { label: "Draft", sub: "20 steps", steps: 20 },
-  standard: { label: "Standard", sub: "30 steps", steps: 30 },
-  high: { label: "High", sub: "40 steps", steps: 40 },
-  max: { label: "Max", sub: "50 steps", steps: 50 },
+// is also omitted because each model has its own and presets shouldn't overwrite that.
+export const QUALITY_PRESET_LABELS: Record<StepPresetId, { key: string; label: string }> = {
+  fast: { key: "draft", label: "Draft" },
+  balanced: { key: "standard", label: "Standard" },
+  quality: { key: "high", label: "High" },
 };
+
+/** For a model that names no step count of its own (a Hub repo with no catalogue row). */
+export const FALLBACK_STEP_PRESETS: StepPresets = { fast: 20, balanced: 30, quality: 40 };
 
 // Numeric input handling that tolerates transient empty states during editing.
 // The naive pattern ``onChange={e => setValue(Number(e.target.value) || fallback)}``

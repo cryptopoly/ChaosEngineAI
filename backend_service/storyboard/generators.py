@@ -1,6 +1,6 @@
 """The real still and clip generators a storyboard batch uses, wired to the Studio code paths.
 
-They build requests the way the agent tools do (``mcp_bridge.tools`` model pick and recommended settings,
+They build requests the way the agent tools do (``mcp_bridge.tools`` model pick, the row's own steps and guidance,
 the model's frame rule) and call the shared ``_generate_image_locked`` / ``_generate_video_locked`` inside
 a heavy-queue slot with source ``storyboard`` and the batch id, so a Studio Cancel never touches a batch
 and the batch's own Cancel reaches its running and waiting tickets. Heavy imports stay inside the calls.
@@ -14,6 +14,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Callable
 
+from backend_service.helpers.step_presets import fast_steps
 from backend_service.storyboard import batch_turn, media
 from backend_service.storyboard.automatic import film_model_id
 from backend_service.storyboard.ffmpeg_bin import PROTOCOLS
@@ -70,6 +71,14 @@ def _variant(request: Any, kind: str, model: str | None) -> dict[str, Any]:
         raise RuntimeError(str(exc)) from exc
 
 
+def _is_draft(batch_id: str, shot_id: str) -> bool:
+    """Whether the running batch makes this shot in the draft pass (a redo keeps the pass of the take it redoes)."""
+    from backend_service.storyboard.batch import BATCHES
+
+    batch = BATCHES.get(batch_id)
+    return batch is not None and batch._pass(shot_id) == "draft"
+
+
 def _readable(exc: Exception) -> RuntimeError:
     detail = getattr(exc, "detail", None)  # HTTPException from the shared route code
     if isinstance(detail, dict):  # the localized envelope (i18n.localized_detail): its text, not the dict (B1464)
@@ -84,7 +93,6 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
     def make_still(shot: Shot, project: Project) -> tuple[str, dict[str, Any]]:
         from fastapi import HTTPException
 
-        from backend_service.mcp_bridge.tools import _recommended
         from backend_service.models import ImageGenerationRequest
         from backend_service.helpers.provenance import provenance
         from backend_service.routes.images import _generate_image_locked
@@ -93,14 +101,10 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         if not prompt:
             raise RuntimeError("the shot has no still prompt")
         variant = _variant(request, "image", film_model_id(request, project, "image"))
-        settings = _recommended(variant)
         fields: dict[str, Any] = {"modelId": variant["id"], "prompt": prompt,
                                   "width": project.defaults.width, "height": project.defaults.height}
         if shot.seed is not None:
             fields["seed"] = shot.seed
-        for key in ("steps", "guidance"):
-            if settings.get(key) is not None:
-                fields[key] = settings[key]
         paths, prompt, cast_mode, cast_note, style_mode = still_references(project, shot, folder, variant, prompt)
         fields["prompt"] = prompt[:4000]  # the request's limit: a long shot prompt plus the cast and style words
         if paths:
@@ -121,7 +125,7 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
             name = variant.get("name") or variant.get("id")
             raise RuntimeError(f"{name} could not run here, so no still was made." + (f" {note}" if note else ""))
         info = {"model": art.get("modelName") or variant.get("name"), "seed": art.get("seed"),
-                "steps": body.steps, "width": art.get("width"), "height": art.get("height"), "stillRefs": len(paths)}
+                "steps": art.get("steps", body.steps), "width": art.get("width"), "height": art.get("height"), "stillRefs": len(paths)}
         if style_mode != "none":
             info["style"] = style_mode  # S15: the project's style went in as reference pictures or as words
         if cast_mode != "none":
@@ -134,7 +138,6 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         from fastapi import HTTPException
 
         from backend_service.helpers.generation_limits import shot_clip_frames
-        from backend_service.mcp_bridge.tools import _recommended
         from backend_service.models import VideoGenerationRequest
         from backend_service.helpers.media_input import start_frame_support
         from backend_service.helpers.provenance import provenance
@@ -153,7 +156,6 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
             prompt, said = clip_lines.with_lines(project, shot, prompt)
         if not said:
             prompt = apply_scene_sound(shot, variant, prompt)
-        settings = _recommended(variant)
         fps = project.defaults.fps
         repo = str(variant.get("repo") or "")
         # The clip must cover the whole shot and is trimmed back to it (the timeline caps a made take at the shot's
@@ -193,9 +195,11 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
             raise RuntimeError(_no_image_input(variant))  # never a silent text-to-video for a shot that asked for an image
         if shot.seed is not None:
             fields["seed"] = shot.seed
-        for key in ("steps", "guidance"):
-            if settings.get(key) is not None:
-                fields[key] = settings[key]
+        # Steps and guidance are left out, so the row's own run (``helpers.step_presets``). Only a draft clip asks for
+        # fewer: it is a quick look, while a picture stays in the film and lip sync has its own settings.
+        quick = fast_steps(variant) if _is_draft(batch_id, shot.id) and not shot.vocalClip else None
+        if quick is not None:
+            fields["steps"] = quick
         body = VideoGenerationRequest(**fields)
         try:
             with HEAVY_JOBS.slot("video", "storyboard", batch_turn.job_label(project, shot, "clip"), batch=batch_id), \
@@ -207,7 +211,7 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         art = result["artifact"]
         n, rate = art.get("numFrames") or frames, art.get("fps") or fps
         info = {"model": art.get("modelName") or variant.get("name"), "seed": art.get("seed"),
-                "frames": n, "fps": rate, "width": art.get("width"), "height": art.get("height")}
+                "steps": art.get("steps", body.steps), "frames": n, "fps": rate, "width": art.get("width"), "height": art.get("height")}
         out = {"settings": info, "measuredSeconds": round(n / rate, 4) if rate else None}
         others = [{"path": str(a["videoPath"]), "seed": a.get("seed")}
                   for a in result.get("otherArtifacts") or [] if isinstance(a, dict) and a.get("videoPath")]

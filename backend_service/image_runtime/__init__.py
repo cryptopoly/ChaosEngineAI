@@ -313,14 +313,6 @@ class DiffusersTextToImageEngine:
             lowered_repo = config.repo.lower()
             if "flux" in lowered_repo:
                 kwargs.pop("negative_prompt", None)
-            # Distilled checkpoints are trained for a handful of steps; more only
-            # over-bakes the picture. The guided FLUX.1 / FLUX.2 dev models run
-            # the steps the user asked for.
-            if any(tag in lowered_repo for tag in ("schnell", "klein")) and "base" not in lowered_repo:
-                kwargs["num_inference_steps"] = min(config.steps, 8)
-            if "turbo" in lowered_repo:
-                kwargs["num_inference_steps"] = min(config.steps, 8)
-                kwargs["guidance_scale"] = min(config.guidance, 2.5)
 
             # Wire the diffusers per-step callback so the UI sees the bar move
             # in lockstep with denoising, which is the bulk of the wall time on
@@ -339,8 +331,7 @@ class DiffusersTextToImageEngine:
                 PHASE_DIFFUSING,
                 message=self._diffuse_message(config),
             )
-            # Re-publish the totalSteps in case ``num_inference_steps`` was
-            # clamped above (Flux/Turbo cap at 8).
+            # Re-publish the totalSteps: an Align Your Steps sampler runs its own count.
             IMAGE_PROGRESS.set_step(0, total=max(1, total_steps))
 
             # TeaCache / other diffusion cache strategies hook here: the

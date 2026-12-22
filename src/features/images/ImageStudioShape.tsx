@@ -1,13 +1,14 @@
 /**
  * Image Studio's first-row choices: shape (six common aspect ratios, the rest behind "More"), size (only the
- * megapixel steps the model and this computer can run, D0174) and the quality tier with the Preview switch.
+ * megapixel steps the model and this computer can run, D0174) and the quality preset (the model's own step count,
+ * fewer or more) with the Preview switch.
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IMAGE_QUALITY_PRESETS } from "../../constants";
 import type { ImageQualityPreset } from "../../types";
 import { IMAGE_ASPECTS, fitsLimit, nearestAspect, nearestMegapixels, sizeForPixels, type Aspect, type SizeLimit } from "../../utils/sizePresets";
 import { shapeUse } from "../../utils/shapeUse";
+import { offeredStepPresets, type StepPresets } from "../../utils/stepPresets";
 import { splitAspects, splitSizeOffers, type SizeOffer } from "./imageStudioSizes";
 
 export interface ImageStudioShapeProps {
@@ -19,7 +20,9 @@ export interface ImageStudioShapeProps {
   sizeOffers: SizeOffer[];
   /** Why a shape button is off at the current size. */
   sizeOffReason: (size: { width: number; height: number }) => string;
-  qualityId: ImageQualityPreset;
+  /** The model's step count per quality preset, and the count that runs now. */
+  stepPresets: StepPresets;
+  runSteps: number;
   onApplyImageQuality: (presetId: ImageQualityPreset) => void;
   qualityLabelFor: (id: string) => string;
   qualityHintFor: (id: string) => string;
@@ -34,7 +37,8 @@ export function ImageStudioShape({
   sizeLimit,
   sizeOffers,
   sizeOffReason,
-  qualityId,
+  stepPresets,
+  runSteps,
   onApplyImageQuality,
   qualityLabelFor,
   qualityHintFor,
@@ -43,6 +47,8 @@ export function ImageStudioShape({
 }: ImageStudioShapeProps) {
   const { t } = useTranslation("studio");
   const [moreOpen, setMoreOpen] = useState(false);
+  const stepsText = (count: number): string =>
+    t("image.modal.stepsCount", { defaultValue: "{count, plural, one {# step} other {# steps}}", count });
   const { common, more } = splitAspects();
   const activeAspect = nearestAspect(imageWidth, imageHeight, IMAGE_ASPECTS);
   const activeMegapixels = nearestMegapixels(imageWidth, imageHeight);
@@ -145,18 +151,19 @@ export function ImageStudioShape({
           >
             {t("image.previewLabel", { defaultValue: "Preview" })}
           </button>
-          {IMAGE_QUALITY_PRESETS.map((preset) => (
+          {offeredStepPresets(stepPresets).map((preset) => (
             <button
               key={preset.id}
-              className={qualityId === preset.id ? "segment active" : "segment"}
+              className={runSteps === preset.steps ? "segment active" : "segment"}
               type="button"
-              aria-pressed={qualityId === preset.id}
-              title={qualityHintFor(preset.id)}
+              aria-pressed={runSteps === preset.steps}
+              title={`${qualityHintFor(preset.id)} · ${stepsText(preset.steps)}`}
               onClick={() => onApplyImageQuality(preset.id)}
             >
               {qualityLabelFor(preset.id)}
             </button>
           ))}
+          <span className="muted-text image-studio__size-now" data-testid="image-run-steps">{stepsText(runSteps)}</span>
         </div>
       </div>
     </div>

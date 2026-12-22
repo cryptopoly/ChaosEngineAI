@@ -352,7 +352,7 @@ describe("Image Studio closed groups (D0175)", () => {
   });
 
   it("takes a distilled model's own steps as its default", () => {
-    const html = render({ imageSteps: 4, imageGuidance: 6, imageCfgDecay: false }, { defaultSteps: 4 });
+    const html = render({ imageSteps: 4, imageGuidance: 6, imageCfgDecay: false }, { defaultSteps: 4, stepPresets: { fast: 4, balanced: 4, quality: 4 } });
     expect(html).not.toContain("disclosure__changed");
   });
 
@@ -366,6 +366,39 @@ describe("Image Studio closed groups (D0175)", () => {
     expect(html).toContain("Apply recommended");
     expect(html.match(/type="number" min="1" max="100"/g)).toHaveLength(1);
     expect(html).not.toContain("Recommended for this machine");
+  });
+});
+
+describe("Image Studio quality presets follow the model (M4)", () => {
+  const dev = { defaultSteps: 50, cfgOverride: 3.5, stepPresets: { fast: 25, balanced: 50, quality: 75 } };
+  const presets = (html: string) =>
+    [...html.matchAll(/aria-pressed="(true|false)" title="[^"]*?· (\d+ steps)">([^<]+)</g)].map(([, on, steps, label]) => `${label} ${steps}${on === "true" ? " *" : ""}`);
+  const runs = (html: string) => html.match(/data-testid="image-run-steps">([^<]*)</)?.[1];
+
+  it("says how many steps each one runs, and marks the one in use", () => {
+    const html = render({ imageSteps: 50, imageGuidance: 3.5 }, dev);
+    expect(presets(html)).toEqual(["Fast 25 steps", "Balanced 50 steps *", "High quality 75 steps"]);
+    expect(runs(html)).toBe("50 steps");
+    expect(presets(render({ imageSteps: 31, imageGuidance: 3.5 }, dev)).filter((line) => line.endsWith("*"))).toEqual([]);
+  });
+
+  it("shows one preset where two would run the same count", () => {
+    const klein = { defaultSteps: 8, cfgOverride: 1, stepPresets: { fast: 8, balanced: 8, quality: 16 } };
+    expect(presets(render({ imageSteps: 8 }, klein))).toEqual(["Balanced 8 steps *", "High quality 16 steps"]);
+  });
+
+  it("offers no step count where the engine sets it itself", () => {
+    const iris = { engine: "mflux", defaultSteps: 4, cfgOverride: 1, fixedSteps: true, acceptsGuidance: false, stepPresets: { fast: 4, balanced: 4, quality: 4 } };
+    const html = render({ imageSteps: 4 }, iris);
+    expect(runs(html)).toBe("4 steps");
+    expect(html).not.toMatch(/type="number" min="1" max="100"/);
+  });
+
+  it("shows the ten steps of an Align Your Steps sampler, whatever the field said", () => {
+    const sdxl = { repo: "stabilityai/stable-diffusion-xl-base-1.0", defaultSteps: 40, cfgOverride: 5, stepPresets: { fast: 20, balanced: 40, quality: 60 } };
+    const html = render({ imageSteps: 40, imageSampler: "ays_dpmpp_2m_sdxl" }, sdxl);
+    expect(runs(html)).toBe("10 steps");
+    expect(html).toMatch(/max="100"[^>]*disabled=""[^>]*value="10"/);
   });
 });
 

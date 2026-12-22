@@ -30,9 +30,12 @@ export interface VideoModelVariant {
   fixedSampler?: boolean;
   /** Set on rows that can lip-sync a start still to a vocal, with the measured figures the estimate uses (FU-372). */
   lipSync?: import("../features/video/lipSyncLogic").LipSyncBlock | null;
-  /** Few-step distilled rows (CausVid, lightx2v, LTX distilled): the steps and guidance the Studio starts from. */
+  /** The steps and guidance the model's authors ask for: what the Studio starts from. */
   defaultSteps?: number | null;
   cfgOverride?: number | null;
+  /** The quality presets of the row, from its own count; and whether its engine sets steps and guidance itself (M4). */
+  stepPresets?: import("../utils/stepPresets").StepPresets | null;
+  fixedSteps?: boolean;
   id: string;
   familyId: string;
   name: string;

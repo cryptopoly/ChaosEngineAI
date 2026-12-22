@@ -14,6 +14,8 @@ import json
 import re
 from typing import Any
 
+from backend_service.helpers.step_presets import step_presets
+
 TIERS = ("draft", "standard", "final")
 DEFAULT_TIER = "standard"
 SINGLE_RENDERS = ("generate_image", "generate_video")
@@ -75,13 +77,22 @@ def tier_size(tier: str, variant: dict[str, Any]) -> tuple[int, int] | None:
     return (_multiple_of_64(width * scale), _multiple_of_64(height * scale))
 
 
+def tier_steps(tier: str, kind: str, variant: dict[str, Any]) -> int | None:
+    """The tier's step count, None for a row that names none. A draft clip takes the Fast count (a draft picture keeps
+    the row's own, as in a film) and Final is never below the count the model's authors use."""
+    presets = step_presets(variant)
+    if presets is None:
+        return None
+    if tier == "draft" and kind == "video":
+        return presets["fast"]
+    return max(presets["balanced"], int(variant.get("authorSteps") or 0)) if tier == "final" else presets["balanced"]
+
+
 def tier_settings(tier: str, kind: str, variant: dict[str, Any]) -> dict[str, Any]:
     """What the tier sets for a variant: ``width``, ``height``, ``fps`` (clips) and ``steps`` (None when unknown)."""
-    from backend_service.mcp_bridge.tools import _recommended
-
     size = tier_size(tier, variant)
     settings: dict[str, Any] = {"width": size[0] if size else None, "height": size[1] if size else None,
-                                "steps": _recommended(variant).get("steps")}
+                                "steps": tier_steps(tier, kind, variant)}
     if kind == "video":
         settings["fps"] = _FPS
     return settings
@@ -91,8 +102,8 @@ def apply_tier(tier: str, name: str, args: dict[str, Any], variant: dict[str, An
     """``args`` as the tier lets them run, and a note for each value brought down or filled in.
 
     Draft and Final name their size even when the call gave none; Standard leaves a call without a size to the
-    handler, which uses the recommended size. A size with more pixels than the tier's, an fps above the tier's and
-    steps above the recommended count are brought to the tier.
+    handler, which uses the recommended size. A call without steps gets the tier's count when that is not the row's
+    own. A size with more pixels than the tier's, an fps above the tier's and steps above the tier's are brought to it.
     """
     if name not in SINGLE_RENDERS or variant is None or tier not in TIERS:
         return args, []
@@ -113,6 +124,9 @@ def apply_tier(tier: str, name: str, args: dict[str, Any], variant: dict[str, An
     steps = settings.get("steps")
     if steps is not None and isinstance(out.get("steps"), (int, float)) and out["steps"] > steps:
         notes.append(f"{label} quality: steps {out['steps']} brought to {steps}.")
+        out["steps"] = steps
+    elif steps is not None and out.get("steps") is None and steps != tier_steps("standard", kind, variant):
+        notes.append(f"{label} quality: {steps} steps.")
         out["steps"] = steps
     if kind == "video" and isinstance(out.get("fps"), (int, float)) and out["fps"] > settings["fps"]:
         notes.append(f"{label} quality: {out['fps']} fps brought to {settings['fps']}.")

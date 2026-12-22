@@ -74,9 +74,12 @@ export interface ImageModelVariant {
   engine?: string | null;
   /** False when the variant's engine has no guidance / negative-prompt input; the Studio hides it. */
   acceptsGuidance?: boolean;
-  /** Distilled or few-step rows: the steps and guidance the Studio starts from when the row is picked (FU-472). */
+  /** The steps and guidance the model's authors ask for: what the Studio starts from when the row is picked (FU-472). */
   defaultSteps?: number | null;
   cfgOverride?: number | null;
+  /** The quality presets of the row, from its own count; and whether its engine sets steps and guidance itself (M4). */
+  stepPresets?: import("../utils/stepPresets").StepPresets | null;
+  fixedSteps?: boolean;
   /** Reference images the variant takes (0 = none). 1 = a start image with a strength; more = edit / re-draw. */
   maxReferenceImages?: number;
   acceptsNegativePrompt?: boolean;

@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Locator, Page, Route } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { API_BASE, TOKEN, goToProjects, openApp, openNewProjectDialog, openProject, openTab, seedProject, SHOTS_DIR, showExperimentalTabs } from "./helpers";
+import { mockChat } from "./chatMocks";
 import { mockVideoStudio } from "./videoMocks";
 
 // Install for stable-diffusion.cpp where a model needs it (D0297): Image and Video Studio, both Models pages, the
@@ -37,6 +38,10 @@ function world(buildFor: boolean) {
     states,
     now: states.none as typeof states.none | typeof states.installed,
     asked: [] as string[],
+    /** An AMD or Intel card on Linux: it runs on Vulkan, and nothing reports the card's own memory. */
+    amd: false,
+    /** The recommended picture model runs without this engine. */
+    otherRecommended: false,
     gap() {
       return this.now.installed ? null : {
         engine: "sdcpp", name: "stable-diffusion.cpp", installable: buildFor, reasonCode: none.reasonCode,
@@ -52,7 +57,7 @@ function rows(template: Row, w: World, kind: "image" | "video"): Row[] {
   const make = (id: string, name: string, onDisk: boolean, extra: Row): Row => {
     const row: Row = {
       ...template, id, repo: id, name, availableLocally: onDisk, hasLocalData: onDisk, localStatusReason: null, gated: false, territoryGate: null, engine: "sdcpp",
-      engineDevice: "mps", engineMissing: gap, fit: FITS, advice: [], slowOn: [], licence: null, sizeGb: 8, coreWeightsGb: 8, onDiskGb: 8, repoSizeGb: 8,
+      engineDevice: w.amd ? "vulkan" : "mps", engineMissing: gap, fit: FITS, advice: [], slowOn: [], licence: null, sizeGb: 8, coreWeightsGb: 8, onDiskGb: 8, repoSizeGb: 8,
       runtimeFootprintGb: 9, runtimeFootprintMpsGb: 9, runtimeFootprintCudaGb: 9, runtimeFootprintCpuGb: 9, ...extra,
     };
     if (extra.jobs && !(gap && !gap.installable)) {
@@ -64,7 +69,13 @@ function rows(template: Row, w: World, kind: "image" | "video"): Row[] {
   };
   if (kind === "image") {
     const takes = { pictureInput: { use: "look", count: 4, endFrame: false, soundGuide: false }, maxReferenceImages: 4, maxSide: 4096, maxPixels: null, defaultSteps: null, recommendedSettings: null };
-    return [make("sd/klein", "Klein GGUF", true, { ...takes, jobs: ["pictures", "pictures-look"] }), make("sd/qwen", "Qwen GGUF", false, takes)];
+    const jobs = ["pictures", "pictures-look"];
+    if (w.otherRecommended) {
+      const plain = make("sd/plain", "Plain", true, { ...takes, jobs });
+      const advice = (plain.advice as Row[]).map((pick) => ({ ...pick, engineMissing: null }));
+      return [make("sd/klein", "Klein GGUF", true, takes), { ...plain, engine: "diffusers", engineMissing: null, advice }];
+    }
+    return [make("sd/klein", "Klein GGUF", true, { ...takes, jobs }), make("sd/qwen", "Qwen GGUF", false, takes)];
   }
   const starts = { pictureInput: { use: "start", count: 1, endFrame: false, soundGuide: false }, acceptsImageInput: true };
   return [make("sd/clips", "Clips GGUF", true, { ...starts, jobs: ["clip-from-picture", "clip-from-words"] })];
@@ -78,7 +89,7 @@ async function mockScreens(page: Page, w: World, theme: Theme): Promise<void> {
     const response = await route.fetch();
     const body = await response.json();
     body.settings = { ...body.settings, theme };
-    body.system = { ...body.system, platform: "Darwin", arch: "arm64", gpuVramTotalGb: null, totalMemoryGb: 64 };
+    body.system = { ...body.system, platform: w.amd ? "Linux" : "Darwin", arch: w.amd ? "x86_64" : "arm64", gpuVramTotalGb: null, totalMemoryGb: 64 };
     await route.fulfill({ response, json: body });
   });
   for (const [kind, address, id] of [["image", "**/api/images/catalog", "sd/klein"], ["video", "**/api/video/catalog", "sd/clips"]] as const) {
@@ -92,7 +103,10 @@ async function mockScreens(page: Page, w: World, theme: Theme): Promise<void> {
       await route.fulfill({ response, json: body });
     });
   }
-  const ready = { realGenerationAvailable: true, message: "ready", device: null, expectedDevice: "mps", missingDependencies: [], deviceMemoryGb: 48 };
+  const ready = {
+    realGenerationAvailable: true, message: "ready", device: null, expectedDevice: w.amd ? "cpu" : "mps", missingDependencies: [], deviceMemoryGb: w.amd ? null : 48,
+  };
+  if (w.amd) await page.route("**/api/video/runtime", (route) => route.fulfill({ json: { runtime: { activeEngine: "diffusers", ...ready } } }));
   await page.route("**/api/images/runtime", (route) => route.fulfill({ json: { runtime: { activeEngine: "diffusers", ...ready } } }));
   await page.route("**/api/images/outputs", (route) => route.fulfill({ json: { outputs: [{
     artifactId: "one", modelId: "sd/klein", modelName: "Klein GGUF", prompt: "A lighthouse at dusk", width: 1024, height: 1024, steps: 8, guidance: 1, seed: 7,
@@ -216,8 +230,90 @@ for (const viewport of SIZES) {
         w.now = w.states.installed;
         await expect(models.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
       });
+
+      test("Do the rest for me names the engine it waits for, has its button once, and goes on after the install", async ({ page, request }) => {
+        const w = world(true);
+        const project = await seedProject(request, { name: `Engine Film rest ${tag}`, shots: 2, prompt: "A lighthouse at dusk" });
+        await mockScreens(page, w, theme);
+        await mockChat(page, { host: "mac", thread: false });
+        await page.route(`**/api/storyboard/projects/${project.id}/lead/ready`, (route) => {
+          const line = (id: string, modelId: string, name: string) => ({
+            id, model: name, modelId,
+            ...(w.gap() ? { level: "stop", code: "engine-missing", waiting: { id: modelId, name, engineMissing: w.gap() } } : { level: "ok", code: "safe" }),
+          });
+          return route.fulfill({ json: {
+            lines: [line("pictures", "sd/klein", "Klein GGUF"), line("clips", "sd/clips", "Clips GGUF"), { id: "music", level: "ok", code: "ok", model: "ACE-Step 1.5" }],
+            resolutions: {}, roomGb: 24, lookModels: [], canStart: !w.gap(),
+          } });
+        });
+        // Asked once here, not by every screen: the backend may be slow.
+        const asked = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/estimate`, { headers: { Authorization: `Bearer ${TOKEN}` }, data: { what: "both" } });
+        expect(asked.ok(), await asked.text()).toBeTruthy();
+        const estimate = await asked.json();
+        await page.route(`**/api/storyboard/projects/${project.id}/estimate`, (route) => {
+          if (route.request().method() === "OPTIONS") return route.continue();
+          const seconds = w.gap() ? null : 40;
+          return route.fulfill({ json: { ...estimate, seconds, stillSeconds: seconds, clipSeconds: seconds, basis: "estimated" }, headers: cors });
+        });
+        await openProject(page, project.name, "Overview");
+        await page.locator(".project-shell__actions").getByRole("button", { name: /Do the rest for me/ }).click();
+        const dialog = page.getByTestId("rest-dialog");
+        const problems = dialog.locator(".flow-rest-dialog__problems");
+        await expect(problems).toBeVisible({ timeout: 20_000 });
+        await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme); // the mocked chat brings its own settings
+        await expectOffer(page, problems, true, `do-the-rest-${tag}`);
+        for (const name of ["Klein GGUF", "Clips GGUF"]) {
+          await expect(problems).toContainText(`${name}: This model runs on the stable-diffusion.cpp engine, which is not installed yet.`);
+        }
+        await expect(dialog).not.toContainText(/No (picture|clip) model is installed/);
+        await expect(problems.getByRole("button")).toHaveCount(1);
+        const start = dialog.getByRole("button", { name: "Start", exact: true });
+        await expect(start).toBeDisabled();
+        const pictures = dialog.locator('[data-step="pictures"]');
+        await expect(pictures).toContainText("time not known");
+        await install(problems).click();
+        await expect(problems.getByText("Downloading: 12 MB of 48.8 MB")).toBeVisible();
+        await page.screenshot({ path: path.join(SHOTS, `do-the-rest-running-${tag}.png`), animations: "disabled" });
+        w.now = w.states.installed;
+        await expect(problems).toHaveCount(0, { timeout: 20_000 });
+        await expect(start).toBeEnabled();
+        await expect(pictures).toContainText("about 40 s, estimated"); // the times are worked out again too
+      });
     });
   }
+
+  test(`a graphics card whose memory is not known, at ${viewport.width} px: both Studios say so, with no total and no green`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize(viewport);
+    const w = Object.assign(world(true), { amd: true });
+    w.now = w.states.installed;
+    await mockScreens(page, w, "dark");
+    await openApp(page);
+    for (const [area, shot] of [["Images", "image"], ["Video", "video"]] as const) {
+      await openTab(page, area, "Studio");
+      const strip = page.locator(".run-estimate");
+      await expect(strip).toContainText("The app cannot read how much memory your graphics card has, so this may not fit.", { timeout: 20_000 });
+      const memory = strip.locator(".run-estimate__item--memory");
+      await expect(memory).toHaveText(/^Peak \d+(\.\d)? GB$/);
+      const colours = await memory.evaluate((element) => [getComputedStyle(element).color, getComputedStyle(element.parentElement!).color]);
+      expect(colours[0]).toBe(colours[1]);
+      await strip.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: path.join(SHOTS, `card-memory-${shot}-${viewport.width}.png`), animations: "disabled" });
+    }
+  });
+
+  test(`Automatic at ${viewport.width} px: a downloaded model that waits is named quietly though another one is recommended`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await mockScreens(page, Object.assign(world(true), { otherRecommended: true }), "dark");
+    await goToProjects(page);
+    const dialog = await openNewProjectDialog(page);
+    await dialog.getByText("Models", { exact: true }).click();
+    const line = dialog.locator(".engine-missing", { hasText: "Klein GGUF" });
+    await expectOffer(page, line, true, `new-project-quiet-${viewport.width}`);
+    await expect(line).toHaveClass("muted-text engine-missing");
+    await expect(install(line)).toHaveClass("secondary-button");
+    await expect(line).toContainText("Klein GGUF: This model runs on the stable-diffusion.cpp engine, which is not installed yet.");
+  });
 
   test(`with no build for the computer at ${viewport.width} px: the reason on each screen, no button, no recommendation`, async ({ page }) => {
     test.setTimeout(180_000);
@@ -230,6 +326,29 @@ for (const viewport of SIZES) {
     await expect(page.locator("main")).not.toContainText("Recommended");
   });
 }
+
+test("a second window follows an install that the first one started, and asks for nothing itself", async ({ page }) => {
+  const w = world(true);
+  await mockScreens(page, w, "dark");
+  await openApp(page);
+  await openTab(page, "Images", "Studio");
+  const notice = page.locator(".image-studio__model .engine-missing");
+  await expect(install(notice)).toBeVisible({ timeout: 20_000 });
+  const toFront = () => page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  w.now = w.states.downloading; // in the first window
+  await toFront();
+  await expect(notice).toContainText("Downloading: 12 MB of 48.8 MB");
+  w.now = w.states.installed;
+  await expect(page.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
+  // The same for one that was not looked at until the install had ended, and for a removal.
+  w.now = w.states.none;
+  await toFront();
+  await expect(install(notice)).toBeVisible({ timeout: 20_000 });
+  w.now = w.states.installed;
+  await toFront();
+  await expect(page.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
+  expect(w.asked).toEqual([]);
+});
 
 test("Download of a model that needs it starts both", async ({ page }) => {
   const w = world(true);

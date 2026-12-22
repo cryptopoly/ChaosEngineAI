@@ -14,14 +14,14 @@ export const HAS_OWN_BANNER: ReadonlySet<string> = new Set(["mflux", "ltx2-mlx",
 
 /** Which build is there and cannot be used, and the Install button where the app can install one. ``quiet``: only while
  * an install runs or after it failed. */
-export function SdcppHelp({ installable, quiet = false }: { installable: boolean; quiet?: boolean }) {
+export function SdcppHelp({ installable, quiet = false, secondary }: { installable: boolean; quiet?: boolean; secondary?: boolean }) {
   const installer = useSdcppInstall();
   const { status } = installer;
   if (!status || (quiet && !status.job.running && status.job.phase !== "error" && status.job.phase !== "cancelled")) return null;
   return (
     <>
       <SdcppUnusable status={status} />
-      {installable ? <SdcppInstaller installer={installer} /> : null}
+      {installable ? <SdcppInstaller installer={installer} secondary={secondary} /> : null}
     </>
   );
 }
@@ -34,7 +34,7 @@ export function EngineMissingNotice({ gap, text, quiet = false }: { gap: EngineM
   return (
     <div className={`${quiet ? "muted-text" : "callout warning"} engine-missing`}>
       <p role="status">{text ?? engineMissingText(gap)}</p>
-      {gap.engine === "sdcpp" ? <SdcppHelp installable={gap.installable} /> : null}
+      {gap.engine === "sdcpp" ? <SdcppHelp installable={gap.installable} secondary={quiet} /> : null}
     </div>
   );
 }

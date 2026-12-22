@@ -59,7 +59,8 @@ export function SdcppUnusable({ status }: { status: SdcppStatus }) {
   );
 }
 
-export function SdcppInstaller({ installer }: { installer: UseSdcppInstallReturn }) {
+/** ``secondary``: the button is not the main one of its place. */
+export function SdcppInstaller({ installer, secondary = false }: { installer: UseSdcppInstallReturn; secondary?: boolean }) {
   const { t } = useTranslation("common");
   const { status, requestError, busy, install, cancel } = installer;
   if (!status) return null;
@@ -121,7 +122,7 @@ export function SdcppInstaller({ installer }: { installer: UseSdcppInstallReturn
       <div className="button-row">
         <button
           type="button"
-          className={running ? "secondary-button" : "primary-button"}
+          className={running || secondary ? "secondary-button" : "primary-button"}
           aria-disabled={waiting || undefined}
           style={waiting ? { opacity: 0.4, cursor: "not-allowed" } : undefined}
           onClick={waiting ? undefined : running ? cancel : install}

@@ -2,7 +2,7 @@
 ``real_sound`` makes one real Stable Audio 3 clip on CUDA when the sounds pack and its weights are there, and
 ``ace_music`` one real ACE Music song when its pack and weights are.
 
-Called from ``phase_11`` in ``scripts/e2e_test_suite.py`` as ``check(call, runtime)`` where ``call(method, path,
+Called from ``phase_11.py`` as ``check(call, runtime)`` where ``call(method, path,
 payload)`` returns ``(status, json)`` against ``/api/music``. Three paths:
 
 * Apple Silicon: lane ``mlx``, no reason, no code.

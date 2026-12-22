@@ -12,7 +12,7 @@ API, on a throw-away project with two shots (the first holds two imported pictur
 
 Should a request that must be refused start a batch instead, the check cancels it and fails. The project is deleted.
 
-Called from ``phase_10`` in ``scripts/e2e_test_suite.py`` as ``check(call, tmp)``, where ``call(method, path,
+Called from ``phase_10.py`` as ``check(call, tmp)``, where ``call(method, path,
 payload)`` talks to ``/api/storyboard`` and ``tmp`` is a folder the backend can read. ``tests/test_e2e_shot_variations.py``
 runs it against an in-process app.
 """

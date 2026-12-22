@@ -141,6 +141,9 @@ describe("What it takes", () => {
     expect(html.match(/>Measured</g)).toHaveLength(2);
     expect(html).toContain(">Estimated<");
     expect(html).toContain("All of it");
+    expect(html).not.toContain("come on top");
+    const left = renderToStaticMarkup(<TimeTable rows={rows} referencesLeft draftSize={null} fullSize={{ width: 1920, height: 1080 }} musicModel={null} />);
+    expect(left).toContain("Style and cast pictures still to make come on top.");
   });
 });
 

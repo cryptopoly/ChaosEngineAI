@@ -10,7 +10,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 import * as api from "../../../../../api";
 import * as planApi from "../../../../../api/storyboardPlan";
 import { mountHook } from "../../../__tests__/hookRunner";
-import { estimatePlanned, filmMusicSeconds, filmSecondsOf, plannedShots, priceMusic } from "../../overview/filmPrice";
+import { estimatePlanned, filmMusicSeconds, filmSecondsOf, plannedShots, priceMusic, referencesLeft } from "../../overview/filmPrice";
 import * as timelineApi from "../../timeline/timelineApi";
 import { useFilmTimes } from "../../overview/useFilmTimes";
 import { priceRow, restTotal, useRestTimes } from "../RestDialog";
@@ -38,6 +38,16 @@ function routes() {
 afterEach(() => vi.restoreAllMocks());
 
 describe("one price for a film with no shot written", () => {
+  it("says when style or cast pictures are still to make: the steps Do the rest lists beside the pictures", () => {
+    const made = { name: "Mara", description: "", images: ["a.png"] };
+    const refs = (styles: unknown[], characters: unknown[]) => film({ references: { styles, characters, places: [] } } as never);
+    expect(referencesLeft(film())).toBe(true);
+    expect(referencesLeft(refs([made], [made]))).toBe(false);
+    expect(referencesLeft(refs([made], [made, { ...made, images: [] }]))).toBe(true);
+    expect(referencesLeft(refs([{ ...made, images: [] }], [made]))).toBe(true);
+    expect(referencesLeft(film({ flow: { styleSkipped: true, castSkipped: true } } as never))).toBe(false);
+  });
+
   it("counts the shots its template lays out, else its length, else none", () => {
     const slots = [{ seconds: 3 }, { seconds: 2 }, { seconds: 4 }];
     expect(plannedShots(film(), slots)).toEqual({ shots: 3, seconds: 3, refs: 2 });

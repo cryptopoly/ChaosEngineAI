@@ -45,6 +45,14 @@ export function plannedShots(project: StoryboardProject, slots: ReadonlyArray<{ 
   return { shots, seconds: Math.min(60, Math.max(0.5, film / shots)), refs: Math.min(8, cast || style) };
 }
 
+/** Style or cast pictures are still to be made. The pictures' time leaves them out on every screen; "Do the rest for
+ * me" lists them as steps of their own. */
+export function referencesLeft(project: StoryboardProject): boolean {
+  const cast = project.references.characters.filter((ref) => ref.name.trim() || ref.description.trim() || ref.images.length);
+  const style = !project.flow?.styleSkipped && !(project.references.styles ?? []).some((ref) => ref.images.length);
+  return style || (cast.length ? cast.some((ref) => !ref.images.length) : !project.flow?.castSkipped);
+}
+
 /** The film's length: its shots', else the length asked, else the planned shots'; null when nothing says. */
 export function filmSecondsOf(project: StoryboardProject, planned: PlannedShots | null): number | null {
   const shots = project.shots.reduce((sum, shot) => sum + shot.seconds, 0);

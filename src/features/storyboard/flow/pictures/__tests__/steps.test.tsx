@@ -105,6 +105,7 @@ describe("the Pictures step", () => {
     const time = all(m.tree(), (el) => typeof el.props.what === "string")[0].props as { what: string; figure: unknown };
     expect(time.what).toBe("1 picture with Picture model");
     expect(time.figure).toEqual({ seconds: 30, measured: true });
+    expect(text(m.tree() as ReactNode)).toContain("Style and cast pictures still to make come on top.");
   });
 
   it("Variations sends more-stills at full size with the count picked on the row", () => {

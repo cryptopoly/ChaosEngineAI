@@ -20,9 +20,11 @@ export interface TimeTableProps {
   loading?: boolean;
   /** No shot is written yet: how many the times are for. */
   planned?: number;
+  /** Style or cast pictures are still to be made (`filmPrice.referencesLeft`). */
+  referencesLeft?: boolean;
 }
 
-export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = false, loading = false, planned }: TimeTableProps) {
+export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = false, loading = false, planned, referencesLeft = false }: TimeTableProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const totals = timeTotals(rows);
@@ -129,6 +131,7 @@ export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = fa
           {t("flow.overview.time.planned", { defaultValue: "No shot is written yet: the times are for {n, plural, one {# planned shot} other {# planned shots}}.", n: planned })}
         </p>
       ) : null}
+      {referencesLeft ? <p className="muted-text">{t("flow.pictures.referencesOnTop", { defaultValue: "Style and cast pictures still to make come on top." })}</p> : null}
       <p className="muted-text">
         {t("flow.overview.time.note", { defaultValue: "Measured: from the takes this project already made on this computer. Estimated: worked out, not yet timed here." })}
         {musicEstimated ? ` ${t("flow.overview.time.musicNote", { defaultValue: "Music times come from the model's own figures." })}` : ""}

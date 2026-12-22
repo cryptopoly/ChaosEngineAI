@@ -129,18 +129,35 @@ def set_aside(path: Path) -> None:
     _BUSY.discard(path)
 
 
-def bring_back(items: list[dict[str, Any]], path: Path, load: Callable[..., list[dict[str, Any]]]) -> None:
+# The entries made while their file was held, by id, as they were at the first save that was refused.
+_BEGAN: dict[Path, dict[Any, dict[str, Any]]] = {}
+
+
+def bring_back(items: list[dict[str, Any]], path: Path, load: Callable[..., list[dict[str, Any]]],
+               join: Callable[[dict[str, Any], dict[str, Any], dict[str, Any] | None], None] | None = None) -> None:
     """Before a save: add the entries of a file that was held when it was first read, so the save keeps them.
 
-    Into the caller's own list, so the app shows them again too. Refuses the save while the file still cannot be read.
+    Into the caller's own list, so the app shows them again too. An entry that has the id of a saved one is given to
+    ``join`` with it, and with what it was when it was made (``None``: just now). Refuses the save while the file still
+    cannot be read.
     """
     if path not in _BUSY:
         return
     earlier = load(path, attempts=_READ_AGAIN)
     if path in _BUSY:
+        if join is not None:
+            began = _BEGAN.setdefault(path, {})
+            for item in items:
+                if item["id"] not in began:
+                    began[item["id"]] = _plain_copy(item)
         raise HeldFileError(path)
-    known = {item.get("id") for item in items}
-    items.extend(item for item in earlier if item["id"] not in known)
+    began = _BEGAN.pop(path, {})
+    here = {item.get("id"): item for item in items}
+    for saved in earlier:
+        if saved["id"] not in here:
+            items.append(saved)
+        elif join is not None:
+            join(here[saved["id"]], saved, began.get(saved["id"]))
 
 
 def data_notices(*folders: Path, chats: int = 0, held: Iterable[Path] = ()) -> list[dict[str, Any]]:
@@ -227,9 +244,56 @@ def _plain_copy(value: Any) -> Any:
     return value
 
 
+# A chat's model and how it is loaded go together: half of one chat's and half of another's would load nothing.
+_LAUNCH_FIELDS = frozenset({
+    "model", "modelRef", "canonicalRepo", "modelSource", "modelPath", "modelBackend", "cacheLabel", "cacheStrategy",
+    "cacheBits", "fp16Layers", "fusedAttention", "fitModelInMemory", "contextTokens", "speculativeDecoding",
+    "dflashDraftModel", "treeBudget",
+})
+_CHAT_LISTS = ("messages", "documents", "kept")
+
+
+def _join_chat(chat: dict[str, Any], saved: dict[str, Any], began: dict[str, Any] | None) -> None:
+    """Put a saved chat under the one opened with its id while the file was held (a film's lead thread, or a chat a
+    window still shows). In the app's own objects, since a turn may be running in them. The saved messages go first;
+    a saved name or setting stays unless the chat changed it since it ``began``."""
+    changed = {key for key in chat if began is not None and chat[key] != began.get(key)}
+    if changed & _LAUNCH_FIELDS:
+        changed |= _LAUNCH_FIELDS & chat.keys()
+    if _named_by_the_app(chat):
+        changed.discard("title")
+    for key in _CHAT_LISTS:
+        if saved.get(key):
+            now = chat.setdefault(key, [])
+            now[:] = _saved_first(saved[key], now)
+    chat.update({key: value for key, value in saved.items() if key not in changed and key not in _CHAT_LISTS})
+
+
+def _saved_first(saved: list[dict[str, Any]], now: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Both lists, an entry that is in both once and as it is now."""
+    def same(one: dict[str, Any], other: dict[str, Any]) -> bool:
+        if one.get("id") and other.get("id"):
+            return one["id"] == other["id"]
+        return all(one.get(key) == other.get(key) for key in ("role", "text", "createdAt"))
+
+    left, joined = list(now), []
+    for entry in saved:
+        at = next((n for n, other in enumerate(left) if same(entry, other)), None)
+        joined.append(entry if at is None else left.pop(at))
+    return joined + left
+
+
+def _named_by_the_app(chat: dict[str, Any]) -> bool:
+    """Whether the chat has the name the app makes from its first message."""
+    from backend_service.state._helpers import _title_from_prompt, _title_variant_pattern  # noqa: PLC0415
+
+    first = next((message.get("text") for message in chat["messages"] if message.get("role") == "user"), None)
+    return bool(_title_variant_pattern(_title_from_prompt(first)).match(str(chat["title"])))
+
+
 def _save_chat_sessions(sessions: list[dict[str, Any]], path: Path) -> None:
     global _SAVED_CHATS
-    bring_back(sessions, path, _load_chat_sessions)
+    bring_back(sessions, path, _load_chat_sessions, _join_chat)
     persistable_sessions = [
         session
         for session in sessions

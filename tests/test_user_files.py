@@ -56,9 +56,7 @@ class CrashDuringASaveTests(_Folder):
                 self.assertEqual(module.load_settings()[key], 7)
 
 
-class UnreadableFileTests(_Folder):
-    """BC-05: a chat or settings file that cannot be read is kept, and the user is told."""
-
+class _Locks(_Folder):
     def setUp(self):
         super().setUp()
         self.chats = self.dir / "chat-sessions.json"
@@ -81,6 +79,10 @@ class UnreadableFileTests(_Folder):
             return real(target, *args, **kwargs)
 
         return mock.patch.object(Path, "read_text", read_text)
+
+
+class UnreadableFileTests(_Locks):
+    """BC-05: a chat or settings file that cannot be read is kept, and the user is told."""
 
     def test_damaged_chats_survive_the_next_save(self):
         for content in (b'[{"id": "a", "title": "a"', b"\xff\xfe\x00broken", b"", b'{"not": "a list"}'):
@@ -327,6 +329,185 @@ class UnreadableFileTests(_Folder):
         self.assertEqual(_load_data_location(pointer, self.dir), self.dir)
         self.assertEqual(sorted(n["file"] for n in persistence.data_notices(self.dir)),
                          [".location.json", "benchmark-history.json"])
+
+
+def said(role: str, text: str, at: int | None = None, **extra) -> dict:
+    return {"role": role, "text": text, **({"createdAt": at} if at else {}), **extra}
+
+
+class ChatOpenedAgainWhileLockedTests(_Locks):
+    """BC-05: a chat opened under an id the locked file already has (a film's lead thread, or a chat a window still
+    shows) is joined with the saved one: no message is lost and none is there twice."""
+
+    SAVED = {"id": "s1", "title": "Trip", "pinned": True, "thinkingMode": "auto", "modelRef": "org/saved",
+             "modelBackend": "gguf", "contextTokens": 8192, "documents": [{"id": "d1"}, {"id": "d2"}],
+             "messages": [said("user", "Where to?", 1), said("assistant", "Lisbon.", 2)]}
+    PLAIN = {"id": "s1", "title": "Trip", "messages": SAVED["messages"]}  # it runs on the model that is loaded
+
+    def _refused(self, *chats: dict, saved: dict | None = None) -> list[dict]:
+        """The running app's chats, made while the file with ``saved`` was locked; their first save was refused."""
+        self.chats.write_text(json.dumps([saved or self.SAVED, chat("other")]), encoding="utf-8")
+        with self._locked(self.chats, 10_000):
+            sessions = persistence._load_chat_sessions(self.chats)
+            sessions.extend(chats)
+            with self.assertRaises(persistence.HeldFileError):
+                persistence._save_chat_sessions(sessions, self.chats)
+        return sessions
+
+    @staticmethod
+    def _opened(**extra) -> dict:
+        return {"id": "s1", "title": "New chat", "pinned": False, "thinkingMode": "off", "modelRef": "org/loaded",
+                "modelBackend": "mlx", "contextTokens": 32768, "messages": [], **extra}
+
+    def _joined(self, sessions: list[dict]) -> dict:
+        persistence._save_chat_sessions(sessions, self.chats)
+        self.assertEqual(persistence._load_chat_sessions(self.chats), sessions)
+        self.assertEqual([s["id"] for s in sessions], ["s1", "other"])
+        return sessions[0]
+
+    def test_the_saved_messages_come_first_in_the_objects_the_app_holds(self):
+        opened = self._opened()
+        messages = opened["messages"]
+        sessions = self._refused(opened)
+        question = said("user", "And then?", 3)
+        messages.append(question)  # a turn has begun
+        joined = self._joined(sessions)
+        self.assertIs(joined, opened)
+        self.assertIs(joined["messages"], messages)
+        self.assertTrue(any(m is question for m in messages))
+        self.assertEqual([m["text"] for m in messages], ["Where to?", "Lisbon.", "And then?"])
+        self.assertEqual({k: joined[k] for k in self.SAVED if k != "messages"},
+                         {k: v for k, v in self.SAVED.items() if k != "messages"})
+        messages.append(said("assistant", "Porto.", 4))
+        self.assertEqual([m["text"] for m in self._joined(sessions)["messages"]],
+                         ["Where to?", "Lisbon.", "And then?", "Porto."])
+
+    def test_a_chat_opened_as_the_lock_ends_gets_everything_at_its_first_save(self):
+        self.chats.write_text(json.dumps([self.SAVED, chat("other")]), encoding="utf-8")
+        with self._locked(self.chats, 10_000):
+            sessions = persistence._load_chat_sessions(self.chats)
+        sessions.append(self._opened())
+        self.assertEqual(self._joined(sessions), self.SAVED)
+
+    def test_what_was_changed_in_the_new_thread_stays(self):
+        opened = self._opened()
+        sessions = self._refused(opened)
+        opened.update(title="Summer", thinkingMode="low", modelRef="org/picked", documents=[{"id": "d3"}])
+        opened["messages"].append(said("user", "And then?", 3))
+        joined = self._joined(sessions)
+        self.assertEqual((joined["title"], joined["thinkingMode"], joined["pinned"]), ("Summer", "low", True))
+        # A model goes with how it is loaded: half of the saved one's would load nothing.
+        self.assertEqual((joined["modelRef"], joined["modelBackend"], joined["contextTokens"]), ("org/picked", "mlx", 32768))
+        self.assertEqual([d["id"] for d in joined["documents"]], ["d1", "d2", "d3"])
+
+    def test_a_name_the_app_made_from_the_new_message_does_not_replace_the_saved_one(self):
+        for made in ("plan a trip to Rome", "plan a trip to Rome (2)"):
+            opened = self._opened()
+            sessions = self._refused(opened)
+            opened["title"] = made
+            opened["messages"].append(said("user", "Can you plan a trip to Rome", 3))
+            self.assertEqual(self._joined(sessions)["title"], "Trip", made)
+
+    def test_no_message_is_there_twice_and_a_repeated_one_is_kept(self):
+        """A window that was open before the restart sends the whole thread back."""
+        first = [said("user", "Hi"), said("assistant", "Hello."), said("user", "Hi"), said("assistant", "Yes?"),
+                 said("user", "Go on", 5, id="m4")]
+        for held, expected in (
+            ([*first, said("user", "Hi", 9)], ["Hi", "Hello.", "Hi", "Yes?", "Go on", "Hi"]),
+            ([first[0], first[1], first[4]], ["Hi", "Hello.", "Hi", "Yes?", "Go on"]),
+            ([said("user", "Hi", 9)], ["Hi", "Hello.", "Hi", "Yes?", "Go on", "Hi"]),
+            ([said("user", "Go on", 5, id="m4", variants=["b"])], ["Hi", "Hello.", "Hi", "Yes?", "Go on"]),
+        ):
+            with self.subTest(held=held):
+                opened = self._opened()
+                sessions = self._refused(opened, saved={**self.SAVED, "messages": first})
+                opened["messages"] = json.loads(json.dumps(held))
+                joined = self._joined(sessions)
+                self.assertEqual([m["text"] for m in joined["messages"]], expected)
+                self.assertEqual([m.get("variants") for m in joined["messages"] if m["text"] == "Go on"],
+                                 [held[-1].get("variants")])
+
+    def _app(self):
+        """The real app, started while the chats are locked."""
+        from fastapi.testclient import TestClient
+
+        from backend_service.app import create_app
+        from backend_service.state import ChaosEngineState
+        from tests.test_backend_service import FakeRuntime, fake_library, fake_system_snapshot
+
+        state = ChaosEngineState(
+            system_snapshot_provider=fake_system_snapshot, library_provider=fake_library,
+            settings_path=self.dir / "settings.json", benchmarks_path=self.dir / "benchmark-history.json",
+            chat_sessions_path=self.chats,
+        )
+        state.runtime = FakeRuntime()
+        state.runtime.load_model(model_ref="org/loaded", backend="mlx")
+        return state, TestClient(create_app(state=state, api_token="t"), headers={"Authorization": "Bearer t"})
+
+    def _on_disk_texts(self, sid: str = "s1") -> list[str]:
+        threads = [s for s in json.loads(self.chats.read_text(encoding="utf-8")) if s["id"] == sid]
+        self.assertEqual(len(threads), 1)
+        return [m["text"] for m in threads[0]["messages"]]
+
+    def test_the_next_turn_reads_the_saved_messages(self):
+        self.chats.write_text(json.dumps([self.PLAIN]), encoding="utf-8")
+        with mock.patch.dict("os.environ"):
+            with self._locked(self.chats, 10_000):
+                state, client = self._app()
+                self.assertEqual(client.post("/api/chat/generate", json={"sessionId": "s1", "prompt": "One"}).status_code, 200)
+            self.assertEqual(self._on_disk_texts(), ["Where to?", "Lisbon."])
+            self.assertEqual(client.post("/api/chat/generate", json={"sessionId": "s1", "prompt": "Two"}).status_code, 200)
+        reply = state.chat_sessions[0]["messages"][-1]["text"]
+        self.assertEqual([m["text"] for m in state.runtime.last_generate_kwargs["history"]],
+                         ["Where to?", "Lisbon.", "One", reply])
+        self.assertEqual(self._on_disk_texts(), ["Where to?", "Lisbon.", "One", reply, "Two", reply])
+        self.assertEqual(state.chat_sessions[0]["title"], "Trip")
+
+    def test_a_lock_that_ends_while_a_reply_is_written(self):
+        self.chats.write_text(json.dumps([self.PLAIN]), encoding="utf-8")
+        lock = self._locked(self.chats, 10_000)
+        with mock.patch.dict("os.environ"):
+            lock.start()
+            self.addCleanup(mock.patch.stopall)
+            state, client = self._app()
+            real = state.runtime.stream_generate
+
+            def stream(**kwargs):
+                lock.stop()
+                with state._lock:
+                    state._persist_sessions()  # another chat was saved meanwhile
+                self.assertEqual(self._on_disk_texts(), ["Where to?", "Lisbon.", "One"])
+                yield from real(**kwargs)
+
+            with mock.patch.object(state.runtime, "stream_generate", stream):
+                answer = client.post("/api/chat/generate/stream", json={"sessionId": "s1", "prompt": "One"})
+            self.assertEqual(answer.status_code, 200, answer.text)
+        self.assertEqual(self._on_disk_texts(), ["Where to?", "Lisbon.", "One", "Streaming compare output."])
+
+    def test_a_films_lead_thread_keeps_its_messages_and_what_the_lead_has_not_read(self):
+        from types import SimpleNamespace
+
+        from backend_service.lead import service
+
+        project = SimpleNamespace(id="p1", name="Film")
+        waiting = said("user", "Make it darker", 3)
+        saved = {"id": "lead-p1", "title": "Film", "messages": self.SAVED["messages"], "kept": [waiting]}
+        for refused in (False, True):
+            with self.subTest(refused=refused), mock.patch.dict("os.environ"):
+                self.chats.write_text(json.dumps([saved]), encoding="utf-8")
+                with self._locked(self.chats, 10_000):
+                    state, client = self._app()
+                    if refused:
+                        service.ensure(state, project)["kept"] = [said("user", "And rain", 4)]
+                thread = service.ensure(state, project)
+                app_request = SimpleNamespace(app=client.app)
+                with mock.patch("backend_service.lead.guard.project_models", return_value=lambda kind: ["org/x"]), \
+                        mock.patch.object(state, "generate_stream", side_effect=lambda request, **_: state._ensure_session(request.sessionId)):
+                    self.assertTrue(service._send(app_request, "lead-p1", thread, "Go on"))
+                self.assertEqual(self._on_disk_texts("lead-p1"), ["Where to?", "Lisbon."])
+                self.assertIs(service.find(state, "lead-p1"), thread)
+                # In the thread before the turn was made up, it went with it; otherwise it is still to be sent.
+                self.assertEqual(thread.get("kept") or [], [waiting] if refused else [])
 
 
 class NamelessChatTests(_Folder):

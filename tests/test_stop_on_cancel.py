@@ -14,6 +14,7 @@ from unittest import mock
 import psutil
 
 from backend_service.image_runtime.mflux_engine import MfluxImageEngine
+from backend_service.image_runtime.types import ImageGenerationConfig
 from backend_service.ltx2_mlx_runtime import Ltx2MlxVideoEngine
 from backend_service.mlx_video_runtime import MlxVideoEngine
 from backend_service.progress import IMAGE_PROGRESS, VIDEO_PROGRESS, GenerationCancelled
@@ -59,6 +60,17 @@ open(sys.argv[1], "w").write(str(os.getpid()))
 print("saving", flush=True)
 os.close(1); os.close(2)
 time.sleep(60)
+"""
+# Writes its file (argv[1], unless that is empty), notes its start in argv[2], and ends well once argv[3] appears.
+FINISHES_WHILE_CANCELLED = """
+import os, sys, time
+open(sys.argv[2], "a").write("started\\n")
+if sys.argv[1]:
+    open(sys.argv[1], "wb").write(b"the result")
+print("saved", flush=True)
+open(sys.argv[3] + ".ready", "w").close()
+while not os.path.exists(sys.argv[3]):
+    time.sleep(0.01)
 """
 
 
@@ -135,6 +147,76 @@ class StopOnCancelTests(unittest.TestCase):
         for name, progress, run in ENGINES:
             with self.subTest(name):
                 self.assertLess(self._cancel_run(progress, run, CLOSES_ITS_OUTPUT), 1.5)
+
+    def _cancelled_as_it_ends(self, progress, run, *, writes: bool = True):
+        """``run(argv, output)`` with a program that has written its file and exits 0, Cancel pressed in between."""
+        out, starts, go = self.tmp / "out.mp4", self.tmp / "starts", self.tmp / "go"
+        for file in (out, starts, go, Path(f"{go}.ready")):
+            file.unlink(missing_ok=True)
+
+        def cancel_once_saved() -> None:
+            deadline = time.monotonic() + 20
+            while time.monotonic() < deadline and not Path(f"{go}.ready").exists():
+                time.sleep(0.01)
+            progress.request_cancel()
+            go.touch()
+
+        canceller = threading.Thread(target=cancel_once_saved)
+        # The watcher looks once at the start and not again, so the program is gone before the cancel can stop it.
+        with mock.patch("backend_service.helpers.stop_on_cancel.CHECK_EVERY_S", 30):
+            canceller.start()
+            try:
+                return run([sys.executable, "-c", FINISHES_WHILE_CANCELLED, str(out) if writes else "", str(starts), str(go)], out)
+            finally:
+                canceller.join()
+
+    def test_a_result_that_was_already_saved_is_kept(self) -> None:
+        for name, progress, run in ENGINES:
+            with self.subTest(name):
+                progress.begin(total_steps=1)
+                try:
+                    self._cancelled_as_it_ends(progress, run)
+                finally:
+                    progress.finish()
+                self.assertEqual((self.tmp / "out.mp4").read_bytes(), b"the result")
+
+    def test_a_cancelled_program_that_ends_well_without_a_file_is_cancelled(self) -> None:
+        for name, progress, run in ENGINES:
+            with self.subTest(name):
+                progress.begin(total_steps=1)
+                try:
+                    with self.assertRaises(GenerationCancelled):
+                        self._cancelled_as_it_ends(progress, run, writes=False)
+                finally:
+                    progress.finish()
+
+    def test_a_batch_cancelled_after_its_first_picture_keeps_that_one_and_starts_no_other(self) -> None:
+        config = ImageGenerationConfig(
+            modelId="m", modelName="Model", repo="black-forest-labs/FLUX.1-dev", prompt="p", negativePrompt="",
+            width=64, height=64, steps=1, guidance=1.0, batchSize=3, seed=7, ggufRepo="repo", ggufFile="m.gguf",
+        )
+
+        def sdcpp(argv, out):
+            engine = SdCppImageEngine()
+            with mock.patch.object(engine, "_resolve_gguf_path", return_value="m.gguf"), \
+                    mock.patch.object(engine, "_resolve_aux_paths", return_value={}), \
+                    mock.patch("backend_service.sdcpp_image_runtime._resolve_sd_binary", return_value=Path("sd")), \
+                    mock.patch("backend_service.sdcpp_image_runtime.outdated_binary_message", return_value=None), \
+                    mock.patch.object(engine, "_build_cli_args", side_effect=lambda **k: [*argv[:3], str(k["output_path"]), *argv[4:]]):
+                return engine.generate(config)
+
+        def mflux(argv, out):
+            engine = MfluxImageEngine()
+            with mock.patch.object(engine, "probe", return_value={"available": True, "version": "0.25.0"}), \
+                    mock.patch("backend_service.image_runtime.mflux_engine.warm_worker_wanted", return_value=False), \
+                    mock.patch.object(engine, "_build_command", side_effect=lambda *a, **k: [*argv[:3], str(k["output_path"]), *argv[4:]]):
+                return engine.generate(config)
+
+        for name, generate in (("sd.cpp", sdcpp), ("mflux", mflux)):
+            with self.subTest(name):
+                images = self._cancelled_as_it_ends(IMAGE_PROGRESS, generate)
+                self.assertEqual([(image.seed, image.bytes) for image in images], [(7, b"the result")])
+                self.assertEqual((self.tmp / "starts").read_text().splitlines(), ["started"])
 
     def test_a_run_that_is_not_cancelled_leaves_no_thread(self) -> None:
         script = "import sys; print('step 1/1'); open(sys.argv[1], 'wb').write(b'x')"

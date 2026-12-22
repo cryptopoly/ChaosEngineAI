@@ -12,6 +12,7 @@ import threading
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
+from pathlib import Path
 
 import psutil
 
@@ -24,7 +25,7 @@ KILL_AFTER_S = 5.0
 def stop_on_cancel(proc: subprocess.Popen[str], is_cancelled: Callable[[], bool]) -> Iterator[None]:
     """Read ``proc``'s output and wait for it inside this block; a cancel ends it, and what it started.
 
-    The read and the wait then return as for any program that ended, so check the flag again after the block.
+    The read and the wait then return as for any program that ended, so ask ``cancelled_without_result`` after the block.
     """
     finished = threading.Event()
 
@@ -41,6 +42,12 @@ def stop_on_cancel(proc: subprocess.Popen[str], is_cancelled: Callable[[], bool]
     finally:
         finished.set()
         watcher.join()
+
+
+def cancelled_without_result(is_cancelled: Callable[[], bool], returncode: int, output: Path) -> bool:
+    """Whether the run counts as cancelled. A program that had saved its file and ended well when Cancel came is not:
+    the minutes it took are spent, so its result is kept."""
+    return is_cancelled() and (returncode != 0 or not output.exists())
 
 
 def _stop(proc: subprocess.Popen[str]) -> None:

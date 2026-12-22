@@ -35,7 +35,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.addon_python import python_is_gone
-from backend_service.helpers.stop_on_cancel import stop_on_cancel
+from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
 from backend_service.video_runtime.types import (
     GeneratedVideo,
     VideoGenerationConfig,
@@ -509,7 +509,7 @@ class Ltx2MlxVideoEngine:
                         first_line_at = time.perf_counter()
                     parser.feed(stripped)
                 code = proc.wait()
-            if VIDEO_PROGRESS.is_cancelled():
+            if cancelled_without_result(VIDEO_PROGRESS.is_cancelled, code, output):
                 raise GenerationCancelled("Video generation cancelled by user")
         except BaseException:
             if proc.poll() is None:

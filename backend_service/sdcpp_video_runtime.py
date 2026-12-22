@@ -36,7 +36,7 @@ from typing import Any
 
 from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
 from backend_service.helpers.sdcpp_progress import parse_step
-from backend_service.helpers.stop_on_cancel import stop_on_cancel
+from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
 from backend_service.sdcpp_image_runtime import missing_binary_message
 from backend_service.video_runtime import (
     GeneratedVideo,
@@ -552,7 +552,7 @@ class SdCppVideoEngine:
                         VIDEO_PROGRESS.set_step(parsed[0], total=parsed[1])
 
                 rc = proc.wait()
-            if VIDEO_PROGRESS.is_cancelled():
+            if cancelled_without_result(VIDEO_PROGRESS.is_cancelled, rc, output_path):
                 raise GenerationCancelled("Video generation cancelled by user")
         except BaseException:
             if proc.poll() is None:

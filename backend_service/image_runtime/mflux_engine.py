@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.addon_python import python_is_gone
-from backend_service.helpers.stop_on_cancel import stop_on_cancel
+from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
 from backend_service.image_runtime.placeholder_engine import _resolve_base_seed
 from backend_service.image_runtime.types import (
     GeneratedImage,
@@ -301,8 +301,12 @@ class MfluxImageEngine:
         batch: int,
         images: list[GeneratedImage],
     ) -> None:
+        from backend_service.progress import IMAGE_PROGRESS
+
         use_worker = warm_worker_wanted()
         for index in range(batch):
+            if images and IMAGE_PROGRESS.is_cancelled():
+                break  # Cancel came as the last one was saved: keep what is done, start no other
             seed = base_seed + index
             started = time.perf_counter()
             fallback: str | None = None
@@ -485,7 +489,7 @@ class MfluxImageEngine:
                     if peak:
                         peak_gb = float(peak.group(1))
                 code = proc.wait()
-            if IMAGE_PROGRESS.is_cancelled():
+            if cancelled_without_result(IMAGE_PROGRESS.is_cancelled, code, output_path):
                 raise GenerationCancelled("Image generation cancelled by user")
         except BaseException:
             if proc.poll() is None:

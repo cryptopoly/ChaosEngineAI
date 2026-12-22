@@ -39,7 +39,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Protocol
 
-from backend_service.helpers.stop_on_cancel import stop_on_cancel
+from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
 from backend_service.video_runtime import (
     GeneratedVideo,
     VideoGenerationConfig,
@@ -67,6 +67,9 @@ _LTX2_SUPPORTED_REPOS: frozenset[str] = frozenset({
 # their assertions don't break. Callers that want the full dynamic
 # (LTX-2 + converted-Wan) view should use ``supported_repos()``.
 _SUPPORTED_REPOS: frozenset[str] = _LTX2_SUPPORTED_REPOS
+
+# The clip, in the run's own folder.
+_OUTPUT_NAME = "out.mp4"
 
 
 # Maps repo prefix → mlx-video MODULE path (NOT the console-script alias).
@@ -514,7 +517,7 @@ class MlxVideoEngine:
 
         workspace = Path(tempfile.mkdtemp(prefix="mlx-video-run-"))
         try:
-            output_path = workspace / "out.mp4"
+            output_path = workspace / _OUTPUT_NAME
             resolved_seed = _resolve_video_seed(config.seed)
             run_config = replace(config, seed=resolved_seed)
             snap_note: str | None = None
@@ -702,7 +705,7 @@ class MlxVideoEngine:
         """Spawn the subprocess and stream stdout into the progress sink.
 
         On cancel the child is stopped (see ``stop_on_cancel``) and
-        ``GenerationCancelled`` is raised.
+        ``GenerationCancelled`` is raised, unless its clip was saved by then.
         """
         from backend_service.progress import VIDEO_PROGRESS, GenerationCancelled
 
@@ -745,8 +748,8 @@ class MlxVideoEngine:
                     # resetting to a sentinel like 0.5 would make the bar
                     # jitter back to the middle on every non-step line.
                     on_progress("diffusing", stripped[:120], fraction)
-                process.wait()
-            if VIDEO_PROGRESS.is_cancelled():
+                return_code = process.wait()
+            if cancelled_without_result(VIDEO_PROGRESS.is_cancelled, return_code, workspace / _OUTPUT_NAME):
                 raise GenerationCancelled("Video generation cancelled by user")
         except BaseException:
             if process.poll() is None:

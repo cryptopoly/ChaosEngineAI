@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from backend_service.helpers.sdcpp_progress import parse_step
-from backend_service.helpers.stop_on_cancel import stop_on_cancel
+from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
 from backend_service.image_runtime import (
     GeneratedImage,
     ImageGenerationConfig,
@@ -314,6 +314,8 @@ class SdCppImageEngine:
             # given pipeline. Each iteration gets its own seed so the user
             # sees a real variation set rather than four copies.
             for index in range(batch):
+                if out_images and IMAGE_PROGRESS.is_cancelled():
+                    break  # Cancel came as the last one was saved: keep what is done, start no other
                 seed = base_seed + index
                 with tempfile.TemporaryDirectory(prefix="chaosengine-sdcpp-img-") as tmpdir:
                     output_path = Path(tmpdir) / f"sdcpp-{seed}.png"
@@ -518,7 +520,7 @@ class SdCppImageEngine:
                         IMAGE_PROGRESS.set_phase(PHASE_DECODING, message="Decoding pixels")
 
                 rc = proc.wait()
-            if IMAGE_PROGRESS.is_cancelled():
+            if cancelled_without_result(IMAGE_PROGRESS.is_cancelled, rc, output_path):
                 raise GenerationCancelled("Image generation cancelled by user")
         except BaseException:
             if proc.poll() is None:

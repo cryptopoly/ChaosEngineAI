@@ -3,7 +3,7 @@
 One ``WarmWorker`` per engine (mflux, ltx-2-mlx). It starts the worker script in the engine's own venv,
 sends JSON lines, routes each reply and event to its request (a reader thread), cancels a job (the
 cancel flag first, a kill ``hard_cancel_after_s`` later) and kills a worker that stops answering.
-Modelled on ``music_client.py``.
+``music_client.MusicWorker`` is this class with the music packs and without the keep-warm policy.
 
 Keep-warm policy, without settings:
 
@@ -62,6 +62,10 @@ def total_memory_gb() -> float:
 
 
 class WarmWorker:
+    # What a failed and a cancelled request raise.
+    error: type[WarmWorkerError] = WarmWorkerError
+    cancelled: type[WarmWorkerCancelled] = WarmWorkerCancelled
+
     def __init__(
         self,
         *,
@@ -71,47 +75,53 @@ class WarmWorker:
         env: Callable[[], dict[str, str]],
         log_path: Path,
         hard_cancel_after_s: float = 10.0,
+        cwd: Path | None = None,
+        keep_warm_policy: bool = True,
     ) -> None:
+        """``keep_warm_policy=False``: only the idle stop applies, the caller frees the worker for other work itself."""
         self.name, self.kind = name, kind
         self._command, self._env, self._log_path = command, env, log_path
         self.hard_cancel_after_s = hard_cancel_after_s
+        self._cwd, self._keep_warm_policy = cwd, keep_warm_policy
         self.idle_minutes = IDLE_MINUTES
         self._process: subprocess.Popen[str] | None = None
-        # Set by the reader thread when a worker's output stream closes (the process is gone). On Windows
+        # The process whose output stream closed (it is gone), set by the reader thread. On Windows
         # ``Popen.poll()`` can still read ``None`` for a worker that called ``os._exit``, so stream-close is
         # the reliable death signal: without it ``_ensure_started`` would reuse a dead process and the next
         # write would raise ``OSError 22``.
-        self._crashed = False
+        self._crashed: subprocess.Popen[str] | None = None
         self._start_lock = threading.Lock()
         self._write_lock = threading.Lock()
         self._pending: dict[Any, queue.Queue[dict[str, Any]]] = {}
         self._pending_lock = threading.Lock()
         self._ids = itertools.count(1)
-        self._in_flight = 0
+        self._heavy = 0  # requests in flight that use the engine (a status poll does not count)
         self._last_used = time.monotonic()
         self._watching = False
         self.last_stop_reason: str | None = None
-        register(self)
+        if keep_warm_policy:
+            register(self)
 
     # -- lifecycle -----------------------------------------------------
 
     @property
     def pid(self) -> int | None:
         process = self._process
-        return process.pid if process is not None and process.poll() is None else None
+        gone = process is None or process is self._crashed or process.poll() is not None
+        return None if gone else process.pid
 
     def running(self) -> bool:
         return self.pid is not None
 
     def busy(self) -> bool:
+        """A model load or a generation is running in the worker."""
         with self._pending_lock:
-            return self._in_flight > 0
+            return self._heavy > 0
 
     def _ensure_started(self) -> None:
         with self._start_lock:
-            if self._process is not None and self._process.poll() is None and not self._crashed:
+            if self.running():
                 return
-            self._crashed = False
             self._kill()
             self._log_path.parent.mkdir(parents=True, exist_ok=True)
             log = open(self._log_path, "a", encoding="utf-8")  # noqa: SIM115 - owned by the process
@@ -130,11 +140,12 @@ class WarmWorker:
                     encoding="utf-8",
                     bufsize=1,
                     env=self._env(),
+                    cwd=self._cwd,
                 )
             except OSError as exc:
                 with self._pending_lock:
                     self._pending.pop(None, None)
-                raise WarmWorkerError(f"The {self.name} worker did not start: {exc}") from exc
+                raise self.error(f"The {self.name} worker did not start: {exc}") from exc
             finally:
                 log.close()
             threading.Thread(target=self._read, args=(self._process,), daemon=True).start()
@@ -146,7 +157,7 @@ class WarmWorker:
                 self._pending.pop(None, None)
             if not line or not line.get("ready"):
                 self._kill()
-                raise WarmWorkerError(f"The {self.name} worker did not start. See {self._log_path}.")
+                raise self.error(f"The {self.name} worker did not start. See {self._log_path}.")
             self._last_used = time.monotonic()
             if not self._watching:
                 self._watching = True
@@ -167,10 +178,9 @@ class WarmWorker:
         with self._pending_lock:
             if self._process is not process and self._process is not None:
                 return
-            if self._process is process:
-                # The stream closed, so this worker is gone; mark it so the next request restarts it
-                # instead of reusing a dead process whose ``poll()`` may still read ``None`` on Windows.
-                self._crashed = True
+            # The stream closed, so this worker is gone; mark it so the next request restarts it
+            # instead of reusing a dead process whose ``poll()`` may still read ``None`` on Windows.
+            self._crashed = process
             waiting = list(self._pending.values())
         for target in waiting:
             target.put(_CLOSED)
@@ -224,26 +234,29 @@ class WarmWorker:
     def _watch(self) -> None:
         while True:
             time.sleep(_WATCH_S)
-            if not self.running():
-                continue
-            if self.idle_expired():
-                self.stop(f"idle for {self.idle_minutes:g} minutes")
-            elif not self.busy() and memory_is_low():
-                self.stop("free memory ran low")
+            self._watch_once()
+
+    def _watch_once(self) -> None:
+        if not self.running():
+            return
+        if self.idle_expired():
+            self.stop(f"idle for {self.idle_minutes:g} minutes")
+        elif self._keep_warm_policy and not self.busy() and memory_is_low():
+            self.stop("free memory ran low")
 
     # -- requests ------------------------------------------------------
 
     def _send(self, payload: dict[str, Any]) -> None:
         process = self._process
         if process is None or process.stdin is None:
-            raise WarmWorkerError(f"The {self.name} worker is not running.")
+            raise self.error(f"The {self.name} worker is not running.")
         try:
             with self._write_lock:
                 process.stdin.write(json.dumps(payload) + "\n")
                 process.stdin.flush()
         except (OSError, ValueError) as exc:
             self.stop("its pipe broke")
-            raise WarmWorkerError(f"The {self.name} worker stopped: {exc}") from exc
+            raise self.error(f"The {self.name} worker stopped: {exc}") from exc
 
     def request(
         self,
@@ -253,32 +266,39 @@ class WarmWorker:
         on_event: Callable[[dict[str, Any]], None] | None = None,
         cancel_check: Callable[[], bool] | None = None,
         start: bool = True,
+        touch: bool = True,
         stall_s: float | None = None,
+        stall_limits: dict[str, float] | None = None,
         **payload: Any,
     ) -> dict[str, Any]:
         """Send one command and wait for its final reply; events go to ``on_event``.
 
         ``cancel_check`` is polled while waiting: when it turns true a ``cancel`` is sent for the job, and
         the worker is killed if the job has not ended ``hard_cancel_after_s`` later. ``stall_s`` kills the
-        worker when no event has arrived for that long.
+        worker when no event has arrived for that long; ``stall_limits`` does so per stage (stage -> seconds,
+        with ``default``; ``load`` until the first stage). ``touch=False`` leaves the idle clock alone.
         """
         if start:
             self._ensure_started()
         elif not self.running():
-            raise WarmWorkerError(f"The {self.name} worker is not running.")
+            raise self.error(f"The {self.name} worker is not running.")
         request_id = next(self._ids)
         replies: queue.Queue[dict[str, Any]] = queue.Queue()
+        heavy = cmd not in ("status", "ping")
+        limits = stall_limits or ({"default": stall_s} if stall_s is not None else None)
         with self._pending_lock:
             self._pending[request_id] = replies
-            self._in_flight += 1
-        self._last_used = time.monotonic()
+            self._heavy += heavy
+        if touch:
+            self._last_used = time.monotonic()
         try:
             self._send({"id": request_id, "cmd": cmd, **payload})
-            return self._wait(replies, timeout, payload.get("job"), on_event, cancel_check, stall_s)
+            return self._wait(replies, timeout, payload.get("job"), on_event, cancel_check, limits, heavy)
         finally:
-            self._last_used = time.monotonic()
+            if touch:
+                self._last_used = time.monotonic()
             with self._pending_lock:
-                self._in_flight -= 1
+                self._heavy -= heavy
                 self._pending.pop(request_id, None)
 
     def _wait(
@@ -288,46 +308,54 @@ class WarmWorker:
         job: Any,
         on_event: Callable[[dict[str, Any]], None] | None,
         cancel_check: Callable[[], bool] | None,
-        stall_s: float | None,
+        stall_limits: dict[str, float] | None,
+        heavy: bool,
     ) -> dict[str, Any]:
         deadline = time.monotonic() + timeout
         cancel_sent_at: float | None = None
-        last_event = time.monotonic()
+        last_event, stage = time.monotonic(), "load"
         while True:
             now = time.monotonic()
-            if stall_s is not None and cancel_sent_at is None and now - last_event > stall_s:
-                self.stop("it stalled")
-                raise WarmWorkerError(f"The {self.name} worker stopped: no progress for {int(stall_s)} s. See {self._log_path}.")
+            if stall_limits is not None and cancel_sent_at is None:
+                limit = stall_limits.get(stage, stall_limits.get("default", timeout))
+                if now - last_event > limit:
+                    self.stop("it stalled")
+                    raise self.error(f"The {self.name} worker stopped: no progress for {int(limit)} s ({stage}). See {self._log_path}.")
             if cancel_check is not None and cancel_sent_at is None and cancel_check():
                 cancel_sent_at = now
                 if job:
                     try:
                         self._send({"id": next(self._ids), "cmd": "cancel", "job": str(job)})
                     except WarmWorkerError:
-                        pass
+                        pass  # the worker is gone already; this loop sees it
             if cancel_sent_at is not None and now - cancel_sent_at > self.hard_cancel_after_s:
                 self.stop("a cancelled job did not end in time")
-                raise WarmWorkerCancelled("Cancelled; the worker was stopped because the job did not end in time.")
+                raise self.cancelled(f"Cancelled; the {self.name} worker was stopped because the job did not end in time.")
             if now > deadline:
-                self.stop("it did not answer in time")
-                raise WarmWorkerError(f"The {self.name} worker did not answer within {int(timeout)} s.")
+                if heavy or not self.busy():  # a late status answer never ends a job, which has its own limits
+                    self.stop("it did not answer in time")
+                raise self.error(f"The {self.name} worker did not answer within {int(timeout)} s.")
             try:
                 line = replies.get(timeout=_POLL_S)
             except queue.Empty:
                 continue
             if line is _CLOSED or line.get("__closed__"):
                 if cancel_sent_at is not None:
-                    raise WarmWorkerCancelled("Cancelled.")
-                raise WarmWorkerError(f"The {self.name} worker exited. See {self._log_path}.")
+                    raise self.cancelled("Cancelled.")
+                raise self.error(f"The {self.name} worker exited. See {self._log_path}.")
             if line.get("event"):
                 last_event = time.monotonic()
+                if line.get("event") == "stage":
+                    stage = str(line.get("stage") or stage)
+                elif line.get("event") == "step":
+                    stage = "diffusion"
                 if on_event is not None:
                     on_event(line)
                 continue
             if line.get("cancelled"):
-                raise WarmWorkerCancelled("Cancelled.")
+                raise self.cancelled("Cancelled.")
             if not line.get("ok"):
-                raise WarmWorkerError(str(line.get("error") or f"The {self.name} request failed."))
+                raise self.error(str(line.get("error") or f"The {self.name} request failed."))
             return line
 
     def after_job(self, reply: dict[str, Any]) -> None:
@@ -338,10 +366,11 @@ class WarmWorker:
             self.stop_if_idle(f"its {footprint:.0f} GB footprint is over half of this Mac's memory")
 
     def status(self) -> dict[str, Any] | None:
+        """The worker's own status, or ``None`` when it is not running (never starts it, nor keeps it warm)."""
         if not self.running():
             return None
         try:
-            return self.request("status", timeout=5.0, start=False)
+            return self.request("status", timeout=5.0, start=False, touch=False)
         except WarmWorkerError:
             return None
 

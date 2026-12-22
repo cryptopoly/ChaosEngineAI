@@ -135,7 +135,7 @@ def _glibc() -> tuple[int, ...]:
     return _version(version) if name == "glibc" else ()
 
 
-def _has_vulkan() -> bool:
+def has_vulkan() -> bool:
     """Whether the Vulkan loader is there. Graphics drivers put it on Windows, the distribution's package on Linux."""
     if sys.platform == "win32":
         return (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "vulkan-1.dll").is_file()
@@ -179,9 +179,9 @@ def read_host() -> Host:
         # macOS 26 calls itself 16 to a Python that was built with an older SDK; there was no other macOS 16.
         return Host("darwin", machine, macos=(26, *macos[1:]) if macos[:1] == (16,) else macos)
     if sys.platform == "win32":
-        return Host("win32", machine, vulkan=_has_vulkan(), nvidia=_nvidia())
+        return Host("win32", machine, vulkan=has_vulkan(), nvidia=_nvidia())
     if sys.platform.startswith("linux"):
-        return Host("linux", machine, glibc=_glibc(), vulkan=_has_vulkan())
+        return Host("linux", machine, glibc=_glibc(), vulkan=has_vulkan())
     return Host(sys.platform, machine)
 
 

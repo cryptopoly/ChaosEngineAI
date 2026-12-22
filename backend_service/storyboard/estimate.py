@@ -267,6 +267,7 @@ def estimate(
     ``planned_refs`` prices every picture with that many reference pictures (shots not written yet, whose cast
     pictures may not exist yet)."""
     from backend_service.helpers.fit import variant_fit
+    from backend_service.helpers.time_estimate import catalog_seconds_for_host
 
     steps = plan_steps(project, what, shot_ids, count, take_id)
     stills = [shot for shot, kind in steps if kind == "still"]
@@ -295,7 +296,7 @@ def estimate(
             part = scaled
         else:
             measured_all = False
-            catalog = variant.get("estimatedGenerationSeconds")
+            catalog = catalog_seconds_for_host(variant)
             if not isinstance(catalog, (int, float)) or catalog <= 0:
                 seconds, parts[kind] = None, None
                 continue

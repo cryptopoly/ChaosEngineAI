@@ -16,6 +16,7 @@ from backend_service.helpers import engine_presence, model_advice
 from backend_service.helpers.hardware_class import hardware_class
 from backend_service.mcp_bridge import models as bridge_models
 from backend_service.mcp_bridge import tools as bridge_tools
+from tests.storyboard_fixtures import StoreCase
 
 MACS = (16, 18, 24, 32, 36, 48, 64, 96, 128, 192)
 CARDS = (8, 10, 12, 16, 20, 24, 32, 48)
@@ -207,6 +208,111 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual(rows["dgrauet/ltx-2.5-mlx-q4"]["engineMissing"]["engine"], "ltx2-mlx")
         self.assertIsNone(rows["Wan-AI/Wan2.1-T2V-1.3B-Diffusers"]["engineMissing"])
         self.assertTrue(all(row["engineMissing"] is None for row in self.rows().values()))
+
+
+class VulkanTests(unittest.TestCase):
+    """D0297: the ready-made build of a PC with an AMD or Intel card, and of every Linux PC, runs on Vulkan. What was
+    timed and measured on an NVIDIA card with CUDA does not hold there."""
+
+    TURBO = "unsloth/Qwen-Image-2.1-Turbo-GGUF-q4km"
+    FIGURES = ("estimatedGenerationSeconds", "estimatedGenerationSecondsCuda", "runtimeFootprintCudaGb", "runtimeFootprintGb",
+               "footprintBasis", "footprintMeasuredOn", "fit", "recommendedSettings")
+
+    def rows(self, machine, host, program=None):
+        """Both catalogues on that computer. ``program`` is the device of an ``sd`` that is there; none by default."""
+        from backend_service.helpers.images import _image_model_payloads
+        from backend_service.helpers.video import _video_model_payloads
+
+        found = ("own", Path("sd")) if program else None
+        with on(host), mock.patch.object(sdcpp_release, "resolve", return_value=found), \
+                mock.patch("backend_service.sdcpp_video_runtime.sd_binary_device", return_value=program), \
+                mock.patch("backend_service.helpers.images.is_apple_silicon", return_value=machine.kind == "apple"), \
+                mock.patch("backend_service.helpers.video.is_apple_silicon", return_value=machine.kind == "apple"):
+            families = _image_model_payloads([], machine, live=False) + _video_model_payloads([], machine, live=False)
+        return {v["id"]: v for f in families for v in f["variants"]}
+
+    def test_the_device_is_that_of_the_program_in_use_else_of_the_build_the_app_would_install(self):
+        for host, device in ((MAC, "mps"), (WINDOWS, "cuda"), (OTHER_CARD, "vulkan"), (OLD_MAC, None)):
+            with self.subTest(host=host), on(host), mock.patch.object(sdcpp_release, "resolve", return_value=None):
+                self.assertEqual(engine_presence.sdcpp_device(), device)
+        with on(OTHER_CARD), mock.patch.object(sdcpp_release, "resolve", return_value=("own", Path("sd"))), \
+                mock.patch("backend_service.sdcpp_video_runtime.sd_binary_device", return_value="cpu"):
+            self.assertEqual(engine_presence.sdcpp_device(), "cpu")
+
+    def test_no_figure_of_an_nvidia_card_is_shown_for_a_vulkan_build(self):
+        linux = sdcpp_release.Host("linux", "x86_64", glibc=(2, 39), vulkan=True)
+        pc = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 64, "vulkanGraphics": True})
+        for machine, host in ((pc, OTHER_CARD), (MACHINES["NVIDIA 24 GB"], linux)):
+            for program in (None, "vulkan"):  # before and after the install
+                with self.subTest(machine=machine.label, program=program):
+                    rows = self.rows(machine, host, program)
+                    sd = [row for row in rows.values() if engine_presence.engine_of(row) == "sdcpp"]
+                    self.assertGreaterEqual(len(sd), 6)
+                    for row in sd:
+                        self.assertEqual(row["engineDevice"], "vulkan", row["id"])
+                        self.assertIsNone(row.get("estimatedGenerationSeconds"), row["id"])
+                        self.assertIsNone(row.get("estimatedGenerationSecondsCuda"), row["id"])
+                        self.assertEqual((row["fit"]["basis"], row.get("footprintMeasuredOn")), ("estimated", None), row["id"])
+                        settings = (row["recommendedSettings"] or {}).get("settings") or {}
+                        self.assertNotEqual(settings.get("width"), 512, row["id"])
+                        self.assertNotIn("CPU only", str(row["recommendedSettings"]))
+                    # The card's peak is still the best guess: 1.3 times the download would say 5.5 GB for it.
+                    self.assertEqual((rows[self.TURBO]["runtimeFootprintGb"], rows[self.TURBO].get("runtimeFootprintCudaGb")), (14.5, None))
+                    self.assertEqual(rows[self.TURBO]["fit"]["needGb"], 14.5)
+
+    def test_other_engines_and_other_computers_keep_their_figures(self):
+        pc = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 64})
+        vulkan, cpu = self.rows(pc, OTHER_CARD, "vulkan"), self.rows(pc, OTHER_CARD, "cpu")
+        for ident, row in vulkan.items():
+            if engine_presence.engine_of(row) != "sdcpp":
+                self.assertEqual({k: row.get(k) for k in self.FIGURES}, {k: cpu[ident].get(k) for k in self.FIGURES}, ident)
+                self.assertNotIn("engineDevice", row)
+        self.assertEqual(cpu[self.TURBO]["recommendedSettings"]["settings"]["width"], 512)
+        card = self.rows(MACHINES["NVIDIA 24 GB"], WINDOWS)
+        self.assertEqual((card[self.TURBO]["estimatedGenerationSeconds"], card[self.TURBO]["runtimeFootprintCudaGb"]), (7.5, 14.5))
+        self.assertEqual(card[self.TURBO]["fit"]["basis"], "measured")
+        self.assertEqual(card["leejet/Qwen-Image-2.1-GGUF-q4k"]["estimatedGenerationSeconds"], 21.0)
+
+    def test_a_film_and_the_agent_get_no_time_of_an_nvidia_card_either(self):
+        """They work from the catalogue's own row, not from the payload."""
+        from backend_service.helpers.time_estimate import variant_seconds
+
+        with mock.patch.object(sdcpp_release, "resolve", return_value=None):
+            for host, known in ((WINDOWS, True), (OTHER_CARD, False)):
+                with self.subTest(host=host), on(host):
+                    self.assertEqual(variant_seconds(ROWS[self.TURBO], "image", 1024, 1024) is not None, known)
+                    self.assertIsNotNone(variant_seconds(ROWS["black-forest-labs/FLUX.1-dev"], "image", 1024, 1024))
+        from backend_service.helpers.fit import variant_fit
+
+        pc = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 64, "vulkanGraphics": True})
+        self.assertEqual(variant_fit(dict(ROWS[self.TURBO]), "image", pc)["needGb"], 14.5)  # as the Studio says
+
+    def test_that_pc_is_not_called_cpu_only(self):
+        facts = {"platform": "win32", "arch": "amd64", "totalMemoryGb": 32}
+        plain, graphics = hardware_class(facts), hardware_class({**facts, "vulkanGraphics": True})
+        self.assertEqual((plain.label, graphics.label), ("CPU only, 32 GB RAM", "Vulkan graphics, 32 GB RAM"))
+        self.assertEqual((graphics.kind, graphics.bucket, graphics.usable_gb), (plain.kind, plain.bucket, plain.usable_gb))
+        from backend_service.helpers import hardware_class as module
+
+        for system, vram, loader, expected in (("win32", None, True, True), ("linux", None, True, True), ("linux", None, False, False),
+                                               ("win32", 24.0, True, False), ("darwin", None, True, False)):
+            with self.subTest(system=system, vram=vram, loader=loader), mock.patch.object(module.sys, "platform", system), \
+                    mock.patch.object(sdcpp_release, "has_vulkan", return_value=loader):
+                self.assertIs(module.vulkan_graphics(vram), expected)
+
+
+class FilmTimeTests(StoreCase):
+    def test_the_film_price_has_no_time_for_a_vulkan_build(self):
+        from backend_service.storyboard.estimate import estimate
+
+        project = self.new(shots=2)
+        turbo = ROWS[VulkanTests.TURBO]
+        with mock.patch.object(sdcpp_release, "resolve", return_value=None):
+            for host, known in ((WINDOWS, True), (OTHER_CARD, False)):
+                with self.subTest(host=host), on(host):
+                    told = estimate(project, self.folder(project), what="still", image_variant=turbo, video_variant=None, missing=[],
+                                    hardware=MACHINES["NVIDIA 24 GB"])
+                    self.assertEqual((told["stills"], told["seconds"] is not None), (2, known))
 
 
 class PicksForTheUserTests(unittest.TestCase):

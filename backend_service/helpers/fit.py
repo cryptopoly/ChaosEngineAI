@@ -410,7 +410,10 @@ def _media_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[
         warm = warm_footprint_gb(variant)
         if warm:
             return warm, f"Peak memory {warm:.1f} GB (measured, with the model kept loaded between pictures)", "measured"
-    for key in _MEDIA_FOOTPRINT_KEYS.get(hardware.kind, _MEDIA_FOOTPRINT_KEYS["cpu"]):
+    keys = _MEDIA_FOOTPRINT_KEYS.get(hardware.kind, _MEDIA_FOOTPRINT_KEYS["cpu"])
+    if hardware.kind == "cpu" and variant.get("engine") == "sdcpp":
+        keys += ("runtimeFootprintCudaGb",)  # the same program and files on a PC with another card (D0297)
+    for key in keys:
         value = _positive(variant.get(key))
         if value is None:
             continue

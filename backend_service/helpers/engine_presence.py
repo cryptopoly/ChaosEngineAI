@@ -136,6 +136,42 @@ def mark_missing_engines(families: list[dict[str, Any]], missing: Any = None) ->
     return families
 
 
+def sdcpp_device() -> str | None:
+    """What stable-diffusion.cpp computes on here: ``mps``, ``cuda``, ``vulkan`` or ``cpu`` of the program in use, else
+    of the build the app would install; None when there is neither."""
+    from backend_service import sdcpp_release
+
+    found = sdcpp_release.resolve()
+    if found:
+        from backend_service.sdcpp_video_runtime import sd_binary_device
+
+        return sd_binary_device(found[1])
+    build, _code = sdcpp_release.choose(sdcpp_release.read_host())
+    return {"metal": "mps"}.get(build.kind, build.kind) if build else None
+
+
+def on_vulkan(variant: dict[str, Any]) -> bool:
+    """Whether this row runs on Vulkan here, where nothing timed or measured with CUDA holds."""
+    return engine_of(variant) == "sdcpp" and sdcpp_device() == "vulkan"
+
+
+def mark_engine_device(families: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Set ``engineDevice`` (``sdcpp_device``) on every stable-diffusion.cpp row of these payload families. On Vulkan the
+    row also loses its times, and its NVIDIA memory figure becomes the estimate: it is the peak of the same program and
+    files, far nearer than what the download's size suggests."""
+    rows = [v for f in families for v in f.get("variants") or [] if engine_of(v) == "sdcpp"]
+    device = sdcpp_device() if rows else None
+    for variant in rows:
+        variant["engineDevice"] = device
+        if device != "vulkan":
+            continue
+        variant.update(estimatedGenerationSeconds=None, estimatedGenerationSecondsCuda=None)
+        if variant.get("footprintMeasuredOn") == "cuda":
+            variant.update(runtimeFootprintGb=variant.get("runtimeFootprintGb") or variant.get("runtimeFootprintCudaGb"),
+                           runtimeFootprintCudaGb=None, footprintBasis="estimated", footprintMeasuredOn=None)
+    return families
+
+
 def cannot_be_installed(variant: dict[str, Any]) -> bool:
     """True for a marked row that no recommendation may name: its engine is missing and the app cannot install it."""
     gap = variant.get("engineMissing")

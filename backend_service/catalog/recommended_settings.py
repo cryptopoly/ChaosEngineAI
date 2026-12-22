@@ -42,6 +42,8 @@ class _Entry:
             return False
         if self.hardware != "*" and self.hardware not in {hardware.kind, hardware.bucket}:
             return False
+        if self.hardware == "cpu" and variant.get("engineDevice") == "vulkan":
+            return False  # this row's engine uses the graphics card of a PC the other engines run on the CPU of (D0297)
         if self.below_usable_gb is not None and hardware.usable_gb >= self.below_usable_gb:
             return False
         return True

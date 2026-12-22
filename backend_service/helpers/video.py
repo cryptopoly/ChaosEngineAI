@@ -194,9 +194,10 @@ def _video_model_payloads(
         families.append(payload)
     families = filter_mlx_only_families(families, on_apple_silicon=is_apple_silicon())
     # ``engineMissing`` on every variant first (M1): the best fit and the advice read it.
-    from backend_service.helpers.engine_presence import mark_missing_engines
+    from backend_service.helpers.engine_presence import mark_engine_device, mark_missing_engines
 
     mark_missing_engines(families)
+    mark_engine_device(families)
     # Hardware fit: ``fit`` on every variant, ``bestFitVariantId`` on every family.
     families = annotate_fit(families, "video", hardware)
     from backend_service.helpers.model_advice import annotate_advice

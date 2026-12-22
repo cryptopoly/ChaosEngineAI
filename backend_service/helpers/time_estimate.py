@@ -95,7 +95,13 @@ def scaled_seconds(
 
 def catalog_seconds_for_host(variant: dict[str, Any], hardware_kind: str | None = None) -> Any:
     """The row's catalog figure for this machine: ``estimatedGenerationSecondsCuda`` on an NVIDIA GPU when the
-    row has one (a cross-platform row's plain figure may come from a Mac), else ``estimatedGenerationSeconds``."""
+    row has one (a cross-platform row's plain figure may come from a Mac), else ``estimatedGenerationSeconds``. With no
+    ``hardware_kind`` it is asked for the computer the app runs on, where a Vulkan build has no known time."""
+    if hardware_kind is None:
+        from backend_service.helpers.engine_presence import on_vulkan
+
+        if on_vulkan(variant):
+            return None
     plain = variant.get("estimatedGenerationSeconds")
     cuda = variant.get("estimatedGenerationSecondsCuda")
     if _positive(cuda) is None:

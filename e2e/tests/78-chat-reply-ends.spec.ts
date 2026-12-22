@@ -16,6 +16,8 @@ async function scriptStream(page: Page, refuse: boolean | "later" = false) {
     const encoder = new TextEncoder();
     const w = window as unknown as Record<string, unknown>;
     w.__sent = [];
+    const streams: Array<(events: unknown[], close: boolean) => void> = [];
+    w.__push = (events: unknown[], close: boolean, stream: number) => streams.at(stream)?.(events, close);
     window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
       if (!url.includes("/api/chat/generate/stream")) return original(input, init);
@@ -26,17 +28,19 @@ async function scriptStream(page: Page, refuse: boolean | "later" = false) {
       let controller: ReadableStreamDefaultController<Uint8Array>;
       const body = new ReadableStream<Uint8Array>({ start: (c) => { controller = c; } });
       init?.signal?.addEventListener("abort", () => controller.error(new DOMException("aborted", "AbortError")));
-      w.__push = (events: unknown[], close: boolean) => {
+      streams.push((events, close) => {
         for (const event of events) controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
         if (close) controller.close();
-      };
+      });
       return Promise.resolve(new Response(body, { status: 200, headers: { "Content-Type": "text/event-stream" } }));
     };
   }, refuse);
 }
 
-const push = (page: Page, events: unknown[], close = false) =>
-  page.evaluate(([list, end]) => (window as unknown as { __push: (e: unknown[], c: boolean) => void }).__push(list as unknown[], end as boolean), [events, close] as const);
+/** ``stream``: which reply, the newest one by default. */
+const push = (page: Page, events: unknown[], close = false, stream = -1) =>
+  page.evaluate(([list, end, n]) => (window as unknown as { __push: (e: unknown[], c: boolean, n: number) => void })
+    .__push(list as unknown[], end as boolean, n as number), [events, close, stream] as const);
 const sentBodies = (page: Page) => page.evaluate(() => (window as unknown as { __sent: Array<{ prompt: string; replaces?: string[]; messageId?: string }> }).__sent);
 const sent = async (page: Page) => (await sentBodies(page)).map((body) => body.prompt);
 
@@ -44,6 +48,7 @@ const sent = async (page: Page) => (await sentBodies(page)).map((body) => body.p
 async function openChat(page: Page, world: ChatWorld = {}, { refuse = false, turnRuns = false }: { refuse?: boolean | "later"; turnRuns?: boolean } = {}) {
   const saves: unknown[][] = [];
   await scriptStream(page, refuse);
+  world.sameSettings = true;
   await mockChat(page, world);
   await page.route("**/api/chat/sessions/session-phase5", async (route) => {
     const patch = route.request().postDataJSON() as { messages?: unknown[] };
@@ -52,7 +57,6 @@ async function openChat(page: Page, world: ChatWorld = {}, { refuse = false, tur
   });
   await page.route("**/api/chat/generate/*/cancel", (route) => route.fulfill({ json: { sessionId: "session-phase5", cancelled: true, wasActive: true } }));
   await page.route("**/api/chat/studio/sessions/*/turn", (route) => route.fulfill({ json: { running: turnRuns, plans: [] } }));
-  await page.goto("/");
   await goTo(page, "Chat", "Chat");
   await expect(page.getByText("Day 1").first()).toBeVisible();
   return saves;
@@ -294,4 +298,38 @@ test("a cut reply still says so after a reload; a finished one says nothing", as
     { role: "assistant", text: "Behind the", metrics: null, cut: { reason: "stopped" } }] } });
   await expect(bubbles(page).last().locator(".message-meta", { hasText: "Stopped" })).toBeVisible();
   await expect(bubbles(page).nth(1)).not.toContainText("Stopped");
+});
+
+test("a Retry in one chat keeps its Stop when the reply in another chat ends, and that chat stays open", async ({ page }) => {
+  const other = { ...savedThread("pc"), id: "session-other", title: "Boat hire", messages: [
+    { id: "b1", role: "user", text: "What does a boat cost?", metrics: null },
+    { id: "b1-reply", role: "assistant", text: "About ninety a day.", metrics: null }] };
+  await openChat(page, { otherThreads: [other] });
+  const cancelled: string[] = [];
+  await page.route("**/api/chat/generate/*/cancel", (route) => {
+    cancelled.push(route.request().url().split("/generate/")[1].split("/")[0]);
+    return route.fulfill({ json: { cancelled: true, wasActive: true } });
+  });
+  const stop = page.getByRole("button", { name: "Stop", exact: true });
+  await send(page);
+  await expect.poll(() => sent(page)).toHaveLength(1);
+  await push(page, [{ token: "Behind the " }]);
+
+  await page.getByRole("button", { name: /^Boat hire/ }).click();
+  await bubbles(page).last().getByRole("button", { name: "Retry response" }).click();
+  await expect.poll(async () => (await sentBodies(page)).map((body) => body.replaces)).toEqual([undefined, ["b1", "b1-reply"]]);
+  await push(page, [{ token: "Eighty " }]);
+  await expect(bubbles(page).last()).toContainText("Eighty");
+
+  await push(page, [{ done: true, assistant: {}, runtime: loadedModel("pc"), session: savedThread("pc", { messages: [
+    ...SAVED, { id: "x", role: "user", text: QUESTION }, { id: "x-reply", role: "assistant", text: "Behind the net loft.", metrics: null }] }) }], true, 0);
+  await push(page, [{ token: "a day." }]);
+  await expect(bubbles(page).last()).toContainText("Eighty a day.");
+  await stop.click();
+  await expect(bubbles(page).last().locator(".message-meta", { hasText: "Stopped" })).toBeVisible();
+  await expect(stop).toHaveCount(0);
+  expect(cancelled).toEqual(["session-other"]);
+
+  await page.getByRole("button", { name: /^Trip plan/ }).click();
+  await expect(bubbles(page).last()).toContainText("Behind the net loft.");
 });

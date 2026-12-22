@@ -93,6 +93,10 @@ export interface ChatWorld {
   capabilities?: Record<string, boolean>;
   warmModels?: Array<{ ref: string; name: string; engine: string }>;
   threadOverrides?: Record<string, unknown>;
+  otherThreads?: Array<Record<string, unknown>>;
+  /** The launch settings are what the model was loaded with. Otherwise a sent message loads it again first, and then
+   * waits for the real backend's whole workspace. */
+  sameSettings?: boolean;
 }
 
 export async function mockChat(page: Page, world: ChatWorld = {}): Promise<void> {
@@ -112,7 +116,8 @@ export async function mockChat(page: Page, world: ChatWorld = {}): Promise<void>
       : { ...body.system, platform: "Windows", arch: "x86_64", gpuVramTotalGb: 24 };
     if (world.loaded !== false) body.runtime = { ...body.runtime, ...loadedModel(host, world.capabilities) };
     if (world.warmModels) body.runtime.warmModels = world.warmModels;
-    body.chatSessions = world.thread === false ? [] : [savedThread(host, world.threadOverrides)];
+    if (world.sameSettings) body.settings.launchPreferences = { ...body.settings.launchPreferences, contextTokens: 8192 };
+    body.chatSessions = [...(world.thread === false ? [] : [savedThread(host, world.threadOverrides)]), ...(world.otherThreads ?? [])];
     runtime = body.runtime;
     await route.fulfill({ response, json: body });
   });

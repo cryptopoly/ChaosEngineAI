@@ -286,6 +286,20 @@ def _tidy() -> None:
             _delete_archives(root)
 
 
+def _works_already(build: release.Build, root: Path) -> bool:
+    """Whether the pinned build for this computer is installed and passes the check of a new one. Another window, or a
+    copy of the app, may have installed it since the screen that asks was drawn. One that did not start when the app
+    asked is installed again: that answer is kept, so it would still count as broken."""
+    record = release.usable_record()
+    if record is None or (record.get("release"), record.get("kind")) != (release.RELEASE, build.kind):
+        return False
+    try:
+        check_program(root / record["folder"], build)
+    except SdcppInstallError:  # damaged since: installed again
+        return False
+    return True
+
+
 def _install() -> None:
     build, reason = release.choose(release.read_host())
     if build is None:
@@ -299,6 +313,10 @@ def _install() -> None:
             raise InstallCancelled("Install cancelled.")
         _JOB.phase = phase
 
+    step("checking")
+    if _works_already(build, root):
+        return
+    step("downloading")
     _fetch(build, root)
     name = f"{release.RELEASE}-{build.kind}"
     folder, number = root / name, 2

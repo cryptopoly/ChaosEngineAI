@@ -274,7 +274,8 @@ class InstallTests(InstallCase):
     def test_an_install_is_what_runs_afterwards(self) -> None:
         before = self.client.get("/api/setup/sdcpp").json()
         self.assertEqual((before["source"], before["installed"], before["canInstall"], before["removable"]), (None, False, True, False))
-        self.assertEqual(before["downloadBytes"], len(self.net.files["part0.zip"]))
+        size = len(self.net.files["part0.zip"])
+        self.assertEqual((before["downloadBytes"], before["diskBytes"]), (size, release.DISK_FACTOR * size))
         state = self.install()
         self.assertEqual(state["job"]["phase"], "done", state["job"])
         self.assertEqual((state["source"], state["installedBuild"], state["updateAvailable"]), ("installed", release.BUILD, False))
@@ -466,9 +467,39 @@ class InstallTests(InstallCase):
         self.assertFalse(self.install()["updateAvailable"])
         self.assertNotEqual(release.resolve_program(), old)
 
-    def test_the_older_build_and_the_archives_go_once_nothing_is_being_made(self) -> None:
+    def test_a_build_that_works_is_not_downloaded_again(self) -> None:
+        """The button in a window that was drawn before another one installed it."""
         self.install()
-        first = release.resolve_program()
+        program, asked = release.resolve_program(), len(self.net.asked)
+        state = self.install()
+        self.assertEqual((state["job"]["phase"], state["source"], state["installed"]), ("done", "installed", True))
+        self.assertEqual((release.resolve_program(), len(self.net.asked)), (program, asked))
+        self.assertEqual([path.name for path in self.root.glob("master-*")], [program.parent.name])
+
+    def test_a_broken_build_or_one_for_another_card_is_installed_anew(self) -> None:
+        self.install()
+        for name, spoil in (("no graphics card found", lambda: self.answers.update({"--list-devices": (0, "CPU\tA processor\n")})),
+                            ("a library is gone", lambda: self.answers.update({"--version": (127, "error while loading shared libraries: libx.so: gone")}))):
+            with self.subTest(name):
+                before, asked, good = release.resolve_program(), len(self.net.asked), dict(self.answers)
+                spoil()
+                real = sdcpp._fetch
+
+                def fetch_a_good_one(build: release.Build, root: Path) -> None:
+                    self.answers.update(good)
+                    real(build, root)
+
+                with mock.patch.object(sdcpp, "_fetch", fetch_a_good_one):
+                    self.assertEqual(self.install()["job"]["phase"], "done")
+                self.assertNotEqual(release.resolve_program(), before)
+                self.assertEqual(len(self.net.asked), asked + 1)
+        other_card = release.Build("vulkan", "MTL", release.choose(None)[0].archives)
+        with mock.patch.object(release, "choose", lambda _host: (other_card, None)):
+            self.assertEqual(self.install()["job"]["phase"], "done")
+        self.assertEqual(release.read_record()["kind"], "vulkan")
+
+    def test_the_older_build_and_the_archives_go_once_nothing_is_being_made(self) -> None:
+        first = self.older_install()
         IMAGE_PROGRESS.begin(run_label="a batch", total_steps=4)
         self.assertEqual(self.client.delete("/api/setup/sdcpp").status_code, 409)
         self.install()

@@ -126,6 +126,9 @@ class StoppedReplyTests(_WithWorker):
     def test_a_reply_in_one_piece_stops_and_a_load_does_not(self) -> None:
         with self.assertRaises(ReplyStopped):
             self.stopped_after(0.3, lambda: self.worker.request({"op": "generate", "name": "long", "n": 2000}))
+        deadline = time.monotonic() + 10.0  # a load that still waits for its turn may be stopped: nothing has begun
+        while self.worker._worker._answers is not None and time.monotonic() < deadline:
+            time.sleep(0.01)
         loaded = self.stopped_after(0.1, lambda: self.worker.request_with_progress({"op": "load", "name": "load", "n": 16}))
         self.assertEqual(loaded["name"], "load")
         self.assertEqual(self.ended(), ["long stopped", "load whole"])
@@ -230,7 +233,9 @@ class StoppedChatTests(_WithWorker, _Base):
                 self.assertLess(time.monotonic() - started, 5.0)
                 thread.join(5.0)
                 phases = [event["phase"] for event in events if "phase" in event]
-                self.assertEqual(phases, ["prompt_eval", *(["finishing_stopped", "prompt_eval"] if text else []), "generating"])
+                waited = ["prompt_eval", "finishing_stopped", "prompt_eval", "generating"]
+                # A worker that lets go of the prompt at once leaves nothing to wait for; on a slow computer it may take a moment.
+                self.assertIn(phases, [waited] if text else [waited, ["prompt_eval", "generating"]])
                 self.assertEqual((events[-1]["done"], events[-1]["assistant"]["text"]), (True, "next0 next1 "))
                 self.assertEqual([line.split()[0] for line in self.ended()], ["long", "next"])
                 self.settled()

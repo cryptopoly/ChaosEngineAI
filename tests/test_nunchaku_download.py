@@ -339,5 +339,32 @@ class NunchakuFallbackNoteTests(unittest.TestCase):
         self.assertNotIn("local_files_only", note)
 
 
+class NunchakuFigureTests(unittest.TestCase):
+    """The rows' memory on the card holds the INT4 weights and the T5 together, because the loader leaves Nunchaku's own
+    offloading off. A loader that switches it on needs a new figure (it takes less, and smaller cards could run it)."""
+
+    def test_the_figure_goes_with_the_way_the_loader_loads_it(self) -> None:
+        from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES
+        from backend_service.helpers.fit import variant_fit
+        from backend_service.helpers.hardware_class import hardware_class
+        from backend_service.image_runtime import transformer_loaders
+
+        load = mock.Mock()
+        fake = types.ModuleType("nunchaku")
+        fake.NunchakuFluxTransformer2dModel = SimpleNamespace(from_pretrained=load)
+        with mock.patch("backend_service.inference.accelerators.nunchaku_available", return_value=True), \
+             mock.patch.dict(sys.modules, {"nunchaku": fake}), mock.patch("huggingface_hub.snapshot_download", return_value="pack"):
+            transformer_loaders.try_load_nunchaku_transformer(SCHNELL, SCHNELL_PACK, None, SimpleNamespace(bfloat16="bf16"))
+        load.assert_called_once_with("pack", torch_dtype="bf16")  # no offload=True, no device_map
+        transformer_gb, t5_gb = 6.75, 9.5
+        rows = [v for f in IMAGE_MODEL_FAMILIES for v in f["variants"] if v.get("nunchakuRepo")]
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.assertGreaterEqual(row["runtimeFootprintCudaGb"], transformer_gb + t5_gb)
+            fits = {gb: variant_fit(row, "image", hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 64, "gpuVramTotalGb": gb}))["status"]
+                    for gb in (6, 8, 10, 12, 24)}
+            self.assertEqual(fits, {6: "wont-fit", 8: "wont-fit", 10: "wont-fit", 12: "wont-fit", 24: "fits"})
+
+
 if __name__ == "__main__":
     unittest.main()

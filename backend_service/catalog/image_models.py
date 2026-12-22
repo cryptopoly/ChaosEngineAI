@@ -469,6 +469,11 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "sizeGb": 16.7,
                 "runtimeFootprintGb": 8.7,  # unchanged estimate (the old 6.7 GB size x 1.3), not measured
                 # Schnell's figures, measured on its row, not here: the same INT4 transformer size, text encoders and VAE.
+                # This is what the card holds with the offloading the app switches on (``enable_model_cpu_offload``), so a
+                # card with 6 to 12 GB cannot run it: ``from_pretrained`` puts the 6.8 GB of INT4 weights on the card, in
+                # Nunchaku's own module that this offloading does not move (its transformer_flux.py), and they stay there
+                # while the 9.5 GB T5 has its turn. Only Nunchaku's ``offload=True`` takes them off, and the loader does
+                # not pass it.
                 "runtimeFootprintCudaGb": 16.5,
                 "fullGpuFootprintGb": 21.0,
                 # Black Forest Labs' card: 50 steps, guidance 3.5.

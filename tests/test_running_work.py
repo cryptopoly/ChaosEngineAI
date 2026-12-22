@@ -71,7 +71,7 @@ STARTS = {
         inference.jsonrpc:JsonRpcProcess.start inference.llama_cpp_engine:LlamaCppEngine.load_model inference.mtplx_engine:MtplxEngine.load_model
         inference.splash_engine:SplashEngine.load_model inference.tensorfold_engine:TensorFoldEngine.load_model
         inference.tensorfold_native_engine:TensorFoldNativeEngine.load_model inference.vllm_venv_engine:VllmVenvEngine.load_model
-        inference.vllm_wsl_engine:VllmWslEngine.load_model mcp.client:McpClient.start
+        inference.vllm_wsl_engine:VllmWslEngine.load_model
         music_acemusic_client:AceMusicService.__init__ music_acemusic_client:AceMusicService._load
         music_client:MusicWorker.__init__ music_client:MusicWorker._ensure_started
         voice_client:VoiceWorker.__init__ voice_client:VoiceWorker._start warm_worker_client:WarmWorker._ensure_started""",

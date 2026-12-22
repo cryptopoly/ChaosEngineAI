@@ -8,10 +8,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from backend_service.i18n import localized_detail
-from backend_service.helpers.finetuning import (
-    list_adapters,
-    prepare_dataset,
-)
+from backend_service.helpers.finetuning import list_adapters
 
 router = APIRouter(prefix="/api", tags=["finetuning"])
 

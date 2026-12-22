@@ -8,7 +8,7 @@ through the registry, and injects results back into the conversation.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 
@@ -80,10 +80,7 @@ class BaseTool(ABC):
 
     @property
     def provenance(self) -> str:
-        """Phase 2.10: where this tool came from. Built-ins return
-        ``"builtin"``; MCP-adapted tools override to ``"mcp:<server>"``.
-        Surfaced via /api/tools so the UI can render a source badge.
-        """
+        """Where this tool came from, for /api/tools. Every tool here is built in."""
         return "builtin"
 
     def openai_schema(self) -> dict[str, Any]:
@@ -103,10 +100,6 @@ class ToolRegistry:
 
     def __init__(self) -> None:
         self._tools: dict[str, BaseTool] = {}
-        # Phase 2.10: keep MCP-sourced tools in a parallel set so we
-        # can refresh them (re-spawn server, swap configs) without
-        # disturbing the built-in registrations.
-        self._mcp_tool_names: set[str] = set()
 
     def register(self, tool: BaseTool) -> None:
         self._tools[tool.name] = tool
@@ -138,20 +131,6 @@ class ToolRegistry:
         for cls in tool_classes:
             instance = cls()
             self.register(instance)
-
-    def replace_mcp_tools(self, tools: list[BaseTool]) -> None:
-        """Phase 2.10: swap the registry's MCP-sourced tools.
-
-        Drops every previously-registered MCP tool and registers the
-        provided list. Built-in tools are untouched. Called whenever
-        the user updates `mcpServers` in settings or the app starts up.
-        """
-        for stale in list(self._mcp_tool_names):
-            self._tools.pop(stale, None)
-        self._mcp_tool_names.clear()
-        for tool in tools:
-            self.register(tool)
-            self._mcp_tool_names.add(tool.name)
 
 
 # Module-level singleton

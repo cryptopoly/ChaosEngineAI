@@ -1,10 +1,10 @@
 """Runaway-generation detection shared across MLX worker and llama.cpp paths.
 
 Phase 2.0.5-F: the MLX worker has had a `RunawayGuard` for a while that
-catches three failure modes — repeated identical lines, near-duplicate
-reasoning loops, and raw thinking-heading dumps. The llama.cpp streaming
-path didn't have an equivalent, so a runaway on a GGUF model could fill the
-context buffer and pin the host until the user noticed.
+catches two failure modes — repeated identical lines and near-duplicate
+reasoning loops. The llama.cpp streaming path didn't have an equivalent,
+so a runaway on a GGUF model could fill the context buffer and pin the
+host until the user noticed.
 
 Moved here so both backends can import the same implementation. The
 `mlx_worker` module re-exports it for backward compatibility with existing
@@ -14,11 +14,6 @@ imports.
 from __future__ import annotations
 
 import re
-
-from backend_service.reasoning_split import RAW_REASONING_HEADING_RE
-
-
-_RAW_THINKING_HEADING_RE = RAW_REASONING_HEADING_RE
 
 _REASONING_LINE_RE = re.compile(
     r"^\s*(?:"
@@ -33,10 +28,9 @@ _REASONING_LINE_RE = re.compile(
 class RunawayGuard:
     """Detect and abort runaway generation loops in streamed output.
 
-    Catches three failure modes:
+    Catches two failure modes:
     1. Repeated identical lines (e.g. "Wait, I will write 'Qwen3.5'." x100)
     2. Near-duplicate reasoning loops (lines starting with "Wait," / "Okay," etc.)
-    3. Raw thinking-heading dumps (e.g. "Thinking Process:" at generation start)
 
     Raises ``RuntimeError`` when a runaway is detected.
     """
@@ -55,18 +49,10 @@ class RunawayGuard:
         self._last_line: str | None = None
         self._repeat_count = 0
         self._reasoning_streak = 0
-        self._total_chars = 0
-        self._thinking_heading_seen = False
 
     def feed(self, text: str) -> None:
         """Feed a chunk of streamed text. Raises on detected runaway."""
-        self._total_chars += len(text)
         self._buffer += text
-
-        # Check for raw thinking heading at the start of generation
-        if not self._thinking_heading_seen and self._total_chars < 200:
-            if _RAW_THINKING_HEADING_RE.search(self._buffer):
-                self._thinking_heading_seen = True
 
         # Check for repeated / reasoning lines
         while "\n" in self._buffer:
@@ -77,10 +63,6 @@ class RunawayGuard:
         if self._buffer:
             self._check_line(self._buffer)
             self._buffer = ""
-
-    @property
-    def saw_thinking_heading(self) -> bool:
-        return self._thinking_heading_seen
 
     def _check_line(self, line: str) -> None:
         normalized = " ".join(line.strip().lower().split())

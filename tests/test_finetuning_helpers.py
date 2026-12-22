@@ -1,4 +1,4 @@
-"""Adapter discovery and the dataset helper behind the Fine-Tuning tab (backend_service/helpers/finetuning.py)."""
+"""Adapter discovery behind the Fine-Tuning tab (backend_service/helpers/finetuning.py)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend_service.helpers.finetuning import _read_adapter_meta, list_adapters, prepare_dataset
+from backend_service.helpers.finetuning import _read_adapter_meta, list_adapters
 from backend_service.routes import finetuning as finetuning_routes
 
 
@@ -103,27 +103,6 @@ class AdapterMetaTests(unittest.TestCase):
     def test_adapters_route_runs_off_the_event_loop(self) -> None:
         # The scan walks the whole model cache (seconds on a large one); a coroutine route would stall every request.
         self.assertFalse(inspect.iscoroutinefunction(finetuning_routes.get_adapters))
-
-
-class PrepareDatasetTests(unittest.TestCase):
-    def test_prompt_completion_rows_become_text_with_a_split(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            source = Path(tmp) / "raw.jsonl"
-            rows = [{"prompt": f"q{i}", "completion": f"a{i}"} for i in range(10)]
-            source.write_text("".join(json.dumps(r) + "\n" for r in rows) + "not json\n\n", encoding="utf-8")
-            stats = prepare_dataset(source, Path(tmp) / "out")
-            self.assertEqual((stats["total_records"], stats["train_records"], stats["valid_records"]), (10, 9, 1))
-            first = json.loads((Path(tmp) / "out" / "train.jsonl").read_text(encoding="utf-8").splitlines()[0])
-            self.assertEqual(first, {"text": "q0\na0"})
-
-    def test_empty_or_missing_dataset_is_refused(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises(FileNotFoundError):
-                prepare_dataset(Path(tmp) / "none.jsonl", Path(tmp) / "out")
-            empty = Path(tmp) / "empty.jsonl"
-            empty.write_text('{"other": 1}\n', encoding="utf-8")
-            with self.assertRaises(ValueError):
-                prepare_dataset(empty, Path(tmp) / "out")
 
 
 if __name__ == "__main__":

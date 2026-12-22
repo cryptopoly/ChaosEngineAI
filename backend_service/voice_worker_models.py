@@ -27,8 +27,6 @@ import sys
 from pathlib import Path
 from typing import Any, Callable
 
-FAMILIES = ("chatterbox-turbo", "chatterbox", "voxcpm2", "orpheus")
-
 # Repos the loaders fetch by name. Only these are redirected; one missing from the request's map is refused.
 COMPANION_IDS = frozenset({
     "mlx-community/S3TokenizerV2",

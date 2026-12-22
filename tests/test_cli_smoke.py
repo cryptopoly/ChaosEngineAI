@@ -315,6 +315,45 @@ class CLILoadTests(unittest.TestCase):
         self.assertIn("load failed", err.getvalue())
 
 
+class CLICudaTorchInstallTests(unittest.TestCase):
+    """The install request answers when pip is done: the CLI waits for it and prints that answer (SB-17)."""
+
+    def _run(self, argv: list[str], answer) -> tuple[int, str, str, list[tuple[str, float]]]:
+        calls: list[tuple[str, float]] = []
+
+        def _opener(req, timeout=None):
+            calls.append((req.full_url.split("/api/", 1)[1], timeout))
+            if isinstance(answer, Exception):
+                raise answer
+            return _FakeResp(json.dumps(answer).encode("utf-8"))
+
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(cli.urllib.request, "urlopen", _opener), \
+                mock.patch.object(sys, "stdout", out), mock.patch.object(sys, "stderr", err):
+            try:
+                rc = cli.main(argv)
+            except SystemExit as exc:
+                rc = exc.code
+        return rc, out.getvalue(), err.getvalue(), [c for c in calls if c[0].startswith("setup/")]
+
+    def test_waits_as_long_as_the_app_and_prints_its_answer(self) -> None:
+        answer = {"ok": True, "indexUrl": "https://download.pytorch.org/whl/cu126", "requiresRestart": True}
+        for argv in (["cuda-torch-install"], ["cuda-torch-install", "--wait"]):
+            rc, out, _err, calls = self._run(argv, answer)
+            self.assertEqual((rc, json.loads(out)), (0, answer))
+            self.assertEqual(calls, [("setup/install-cuda-torch", 900.0)])  # src/api/setup.ts installCudaTorch: 900000 ms
+
+    def test_a_failed_install_is_printed_and_exits_1(self) -> None:
+        answer = {"ok": False, "output": "No matching distribution", "noWheelForPython": True}
+        rc, out, _err, _calls = self._run(["cuda-torch-install"], answer)
+        self.assertEqual((rc, json.loads(out)), (1, answer))
+
+    def test_no_answer_in_time_is_a_plain_error(self) -> None:
+        rc, out, err, calls = self._run(["cuda-torch-install", "--timeout", "5"], TimeoutError("timed out"))
+        self.assertEqual((rc, out, calls[0][1]), (1, "", 5.0))
+        self.assertIn("No answer after 5 s", json.loads(err)["error"])
+
+
 class CLIPromptTests(unittest.TestCase):
     def test_prompt_non_streaming_prints_text_and_metrics(self) -> None:
         # Real /api/chat/generate shape: { session, runtime, assistant: { text, metrics } }

@@ -137,9 +137,6 @@ class WorkspaceRegistry:
                     pass
             return True
 
-    def workspace_dir(self, workspace_id: str) -> Path:
-        return self._dir / workspace_id
-
     @staticmethod
     def _now_label() -> str:
         return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

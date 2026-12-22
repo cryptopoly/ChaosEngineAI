@@ -513,11 +513,6 @@ def build_plan(
 # Render
 # ---------------------------------------------------------------------------
 
-def chunk_text(text: str, plan: Plan | None = None) -> list[str]:
-    """Clean markdown and code out of ``text`` and cut it into sentences (``prepare_text`` without the notes)."""
-    return prepare_text(text, plan)[0]
-
-
 TAGS_SKIPPED = "Sound tags such as [laugh] work with Chatterbox-Turbo and Orpheus; this voice skipped them."
 
 

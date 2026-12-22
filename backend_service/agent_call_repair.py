@@ -23,7 +23,6 @@ from typing import Any, Collection
 from backend_service import agent_lfm_calls
 
 _OPEN = re.compile(r"<tool_call>\s*", re.IGNORECASE)
-_CLOSE = re.compile(r"\s*</tool_call>", re.IGNORECASE)
 _CALL_START = re.compile(r'\{\s*"name"\s*:\s*"([^"\\]{1,128})"')
 _FENCE = re.compile(r"```.*?(?:```|\Z)", re.DOTALL)
 _XML_NAME = re.compile(r"<function=([^>\n]{1,128})>")

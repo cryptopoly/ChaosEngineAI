@@ -254,7 +254,8 @@ export async function redoStoryboard(projectId: string, revision: number): Promi
 export async function startStoryboardBatch(
   projectId: string,
   options: {
-    revision: number; what?: StoryboardBatchWhat; shotIds?: string[]; force?: boolean;
+    /** Null starts it for the project as it is now, whatever its revision. */
+    revision: number | null; what?: StoryboardBatchWhat; shotIds?: string[]; force?: boolean;
     /** Variations: null or absent makes them at the size of what they vary; true / false asks for draft / full size. */
     draft?: boolean | null;
     /** Variations only: how many per shot. */

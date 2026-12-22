@@ -108,9 +108,6 @@ function message(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-/** How often a start is asked while the project changes under it. */
-const START_TRIES = 6;
-
 /** State for one project. The project shell is keyed by the id, so a different project gets a fresh hook. */
 export function useStoryboard(enabled: boolean, projectId: string | null): UseStoryboardResult {
   const [project, setProject] = useState<StoryboardProject | null>(null);
@@ -274,28 +271,29 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   // In the same queue as the changes (FE-19): a start sent before the one ahead of it was answered went out at an old
   // revision, which the backend refuses, and its late answer could take the run waiting behind it off the screen.
   // The run in front saves what it makes, which raises the revision too: a start refused only for that is asked again
-  // for the project the answer came with.
+  // for the project as it is then, whatever its revision. The start names its shots, and the backend says what of them
+  // cannot be made, so it lands or says why; with a revision each time, slow answers lost it (QA 2 E).
   const startBatch = useCallback(
     (what: StoryboardBatchWhat, shotIds?: string[], force = false, draft: boolean | null = false, extra?: { count?: VariationCount; takeId?: string }) => {
       setError(null);
       const task = queue.current.then(async () => {
         const id = idRef.current;
-        for (let tries = 1; ; tries += 1) {
+        for (let again = false; ; again = true) {
           const current = projectRef.current;
           if (!id || !current || idRef.current !== id) return false;
           try {
-            const started = await startStoryboardBatch(id, { revision: current.revision, what, shotIds, force, draft, ...extra });
+            const started = await startStoryboardBatch(id, { revision: again ? null : current.revision, what, shotIds, force, draft, ...extra });
             // A run started while another runs waits its turn (`queued`): the bar keeps following the running one, and
             // the project is read again, whatever is shown, so it follows the running one and counts the run waiting.
             const waits = started.batch.state === "queued";
             if (!waits || !isBatchRunning(batchRef.current)) setBatch(started.batch);
             const shown = projectRef.current;
             if (shown && shown.revision < started.revision) projectRef.current = { ...shown, revision: started.revision };
-            if (waits || tries > 1) void reload();
+            if (waits || again) void reload();
             return true;
           } catch (err) {
             const failure = classifyFailure(err);
-            if (failure.kind !== "conflict" || tries === START_TRIES) {
+            if (failure.kind !== "conflict" || again) {
               await handleFailure(err);
               return false;
             }

@@ -68,12 +68,12 @@ export function ModelStoragePanel({
     }
   }, [backendOnline]);
 
+  // Again after a restart: the folder in use, and a finished move, are then no longer what is on screen.
+  const restarting = busyAction === "Restarting server...";
   useEffect(() => {
-    if (backendOnline && snapshot === null) {
-      void refresh();
-    }
+    if (backendOnline && !restarting) void refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [backendOnline]);
+  }, [backendOnline, restarting]);
 
   const moveJob = snapshot?.moveJob;
   const moveActive = moveJob !== undefined && isMoveActive(moveJob);
@@ -82,8 +82,10 @@ export function ModelStoragePanel({
   // without the user having to click refresh.
   useMoveJobPoll(moveActive, (job) => {
     setSnapshot((prev) => (prev ? { ...prev, moveJob: job } : prev));
-    // The finished move saved the new path itself.
-    if (job.phase === "done") void refresh();
+    if (job.phase !== "done") return;
+    // The finished move saved the new path itself: the field takes it as it was saved.
+    setDraftPath("");
+    void refresh();
   });
 
   async function handleBrowse() {

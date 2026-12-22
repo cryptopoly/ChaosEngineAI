@@ -131,9 +131,10 @@ test("BC-04: the move says what is deleted, can be cancelled, and explains a sto
   };
   let job: Record<string, unknown> = idle;
   const asked: Record<string, unknown>[] = [];
+  let configuredPath = "";
   await page.route("**/api/settings/storage", (route) => route.fulfill({
     json: {
-      configuredPath: "", effectivePath: "/old", effectiveHubPath: "/old/hub", defaultPath: "/old", lmstudioDir: "",
+      configuredPath, effectivePath: "/old", effectiveHubPath: "/old/hub", defaultPath: "/old", lmstudioDir: "",
       currentHubSizeBytes: 40e9, currentFreeBytes: 5e9, moveJob: job,
     },
   }));
@@ -174,4 +175,18 @@ test("BC-04: the move says what is deleted, can be cancelled, and explains a sto
   await expect(status).toContainText("Nothing was deleted");
   await status.scrollIntoViewIfNeeded();
   await shot(page, "move-no-space");
+
+  await start.click();
+  await answerAppConfirm(page, true);
+  await expect(status).toContainText("25.0%");
+  configuredPath = "/disk/new";
+  job = { ...copying, phase: "done", percent: 100, bytesCopied: 40e9, done: true };
+  await expect(status).toContainText("The old copies in /old/hub were deleted.");
+  await expect(page.getByLabel("Override path (requires restart)")).toHaveValue("/disk/new");
+  await expect(start).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Restart backend/ })).toHaveCount(1);
+  // After the restart nothing of the move is left on screen.
+  job = idle;
+  await status.getByRole("button", { name: "Restart backend" }).click();
+  await expect(status).toHaveCount(0, { timeout: 15_000 });
 });

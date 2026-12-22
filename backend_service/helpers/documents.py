@@ -414,34 +414,3 @@ class DocumentIndex:
                 self._fitted = True
         except (json.JSONDecodeError, OSError):
             pass
-
-
-# =========================================================================
-# Backward compatibility — keep old functions available for state.py
-# =========================================================================
-
-def _retrieve_relevant_chunks(prompt: str, chunks: list[dict], top_k: int = 5) -> list[dict]:
-    """Legacy keyword-only retrieval. Used by state.py's _retrieve_session_context."""
-    if not chunks:
-        return []
-
-    # Build a temporary index for this session's chunks
-    index = DocumentIndex()
-    for chunk in chunks:
-        text = chunk.get("text", "")
-        source = chunk.get("source", "doc")
-        if text:
-            index._chunks.append(text)
-            index._citations.append(Citation(
-                doc_id=source,
-                doc_name=source,
-                chunk_index=len(index._chunks) - 1,
-            ))
-
-    if index._chunks:
-        index._vectoriser.fit(index._chunks)
-        index._bm25.fit(index._chunks)
-        index._fitted = True
-
-    results = index.search(prompt, top_k=top_k)
-    return [{"text": r["text"], "source": r["citation"]["docName"]} for r in results]

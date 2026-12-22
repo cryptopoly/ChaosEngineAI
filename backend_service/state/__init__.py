@@ -109,7 +109,6 @@ from backend_service.helpers.documents import (
     _sanitize_filename,
     _extract_text_from_file,
     _chunk_text,
-    _retrieve_relevant_chunks,
 )
 from backend_service.helpers.formatting import (
     _context_label,

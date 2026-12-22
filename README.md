@@ -59,7 +59,6 @@ ChaosEngineAI is a desktop control plane for running large language models local
 - ⚖️ **Compare mode** to stream the same prompt through two models side-by-side with separate runtime settings and metrics
 - 🧪 **HTML Challenge** — side-by-side HTML generation across 2-4 models with per-slot thinking mode, reasoning effort, and seed; sandboxed live previews, automated HTML validation, persistent history, retry + repair flows
 - 🧰 **Sampler controls** in the composer — `top_p`, `top_k`, `min_p`, `repeat_penalty`, `seed`, `mirostat`, `reasoning_effort`, JSON-schema constrained output
-- 🧷 **MCP client** — stdio JSON-RPC tool adapter so any local MCP server is callable from chat
 - 📚 **Workspace knowledge stacks** — shared RAG corpus across sessions via `llama-embedding` + cosine retrieval
 - 🗂️ **Prompts in Chat**: a Prompts panel beside the composer with built-in starter templates, search, tags, categories, fill-form variables, insert into the message or use as the system prompt, and save the message you typed as a template
 - 🖼️ **Image Models** page: every image model, installed or not, with its size, memory need on your machine, and one-click download
@@ -121,7 +120,7 @@ ChaosEngineAI is a desktop control plane for running large language models local
 - Substrate routing inspector + per-turn host strip surface engine, binary, CPU / GPU / RAM / temperature alongside tok/s and TTFT
 - KV strategy chip in composer for per-turn cache override (native / turboquant / triattention) without touching launch settings
 - Delve mode — critic-pass on assistant messages
-- Tool-augmented conversations with `web_search`, `calculator`, `code_executor`, `file_reader`, plus stdio MCP client (JSON-RPC) so any local MCP server is callable from chat. Tool results render as table / code / markdown / image based on the returned shape.
+- Tool-augmented conversations with `web_search`, `calculator`, `code_executor`, `file_reader`. Tool results render as table / code / markdown / image based on the returned shape.
 - Side-by-side compare mode that streams the same prompt through two models with independent runtime settings and metrics
 - HTML Challenge — 2-4 model slots, each with own thinking mode + reasoning effort + seed, all answering the same prompt with sandboxed live HTML previews, automated `valid` / `partial` / `script-error` / `blank-render` / `no-html` validation, persistent history, plus retry + repair flows
 - OpenAI-compatible local server with full sampler-chain + embeddings parity (`top_p`, `top_k`, `min_p`, `repeat_penalty`, `seed`, `mirostat`, `reasoning_effort`, `json_schema`)

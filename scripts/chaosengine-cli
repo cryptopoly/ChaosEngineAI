@@ -42,6 +42,7 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import subprocess
@@ -166,6 +167,8 @@ def _request(
         status = exc.code
     except urllib.error.URLError as exc:
         return 0, str(exc.reason)
+    except (ConnectionError, http.client.HTTPException) as exc:  # the backend went away before it answered
+        return 0, str(exc) or type(exc).__name__
     try:
         return status, json.loads(raw)
     except json.JSONDecodeError:

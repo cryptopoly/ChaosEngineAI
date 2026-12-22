@@ -353,6 +353,12 @@ class CLICudaTorchInstallTests(unittest.TestCase):
         self.assertEqual((rc, out, calls[0][1]), (1, "", 5.0))
         self.assertIn("No answer after 5 s", json.loads(err)["error"])
 
+    def test_a_backend_that_goes_away_is_a_plain_error(self) -> None:
+        gone = cli.http.client.RemoteDisconnected("Remote end closed connection without response")
+        rc, out, err, _calls = self._run(["cuda-torch-install"], gone)
+        self.assertEqual((rc, out), (1, ""))
+        self.assertIn("Remote end closed connection", json.loads(err)["error"])
+
 
 class CLIPromptTests(unittest.TestCase):
     def test_prompt_non_streaming_prints_text_and_metrics(self) -> None:

@@ -107,8 +107,8 @@ MINIMAX_H3_IMAGE_FAMILY: dict[str, Any] = {
                 "Commercial use above US$1 million a year, or offering it to others as a service, needs written "
                 "permission from MiniMax, and a commercial product must show \"MiniMax-H3-Image\". The first run "
                 "also fetches the MiniMax H3 text encoder (18.2 GB, shared with the MiniMax H3 video row) and the "
-                "VAE (1.2 GB). Runs a fixed six-step schedule with no guidance. Not tested by the maintainers and "
-                "not yet run on a Mac: memory is estimated from the file sizes and there is no time estimate. "
+                "VAE (1.2 GB). Runs a fixed six-step schedule with no guidance. Not tested by the "
+                "maintainers: memory is estimated from the file sizes and there is no time estimate. "
                 "Needs an sd binary with MiniMax-H3-Image support (sd.cpp b3319c0 or newer); release builds may "
                 "not include one. " + H3_IMAGE_NOTICE
             ),

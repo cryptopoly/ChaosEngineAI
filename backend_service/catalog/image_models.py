@@ -758,9 +758,9 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # No estimatedGenerationSeconds and no estimateRef: nothing was run, so the strip shows no time.
                 "note": (
                     "NVIDIA GPUs. 7B Qwen-Image-2.1 in bf16 through diffusers, the settings of its model card (40 "
-                    "steps, no guidance). A 24 GB card runs it with CPU offload. 33 GB download. Not run in this app "
-                    "yet: memory is estimated from the file sizes and there is no time estimate. Qwen Research "
-                    "licence: non-commercial use only."
+                    "steps, no guidance). A 24 GB card runs it with CPU offload. 33 GB download. The memory "
+                    "figure is estimated from the file sizes, and there is no time estimate. Qwen Research licence: "
+                    "non-commercial use only."
                 ),
                 "releaseDate": "2026-09",
             },
@@ -1409,8 +1409,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "recommendedResolution": "1024x1024",
         "note": (
             "fal's Turbo distillation of FLUX.2 Dev — 8-step Turbo Alpha "
-            "matches the base 25-step quality. Tracked for catalog refresh "
-            "(FU-019 catalog round)."
+            "matches the base 25-step quality."
         ),
         "gated": False,
         "licence": licences.with_url(licences.FLUX_2_NC, "https://huggingface.co/fal/FLUX.2-dev-Turbo"),

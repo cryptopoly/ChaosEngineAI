@@ -138,8 +138,8 @@ LTX25_NVIDIA_FAMILY: dict[str, Any] = {
             "note": (
                 "Distilled LTX-2.5 at full precision: stereo sound, 8 steps, no guidance. About 76 GB in memory "
                 "(estimate): for 80 GB NVIDIA cards and unified-memory machines such as the DGX Spark. Smaller "
-                "cards should use the 4-bit row. Takes a start picture and an end picture. Memory and speed are "
-                "not measured. " + LICENCE_NOTE
+                "cards should use the 4-bit row. Takes a start picture and an end picture. "
+                + LICENCE_NOTE
             ),
         },
     ],

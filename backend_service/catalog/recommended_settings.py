@@ -57,15 +57,14 @@ class _Measurement:
     reasons: dict[str, str] = field(default_factory=dict)
 
 
-_FBCACHE_IMAGE = "First Block Cache at 0.12 skips repeated transformer work between similar steps: about 1.8x faster on FLUX.1-dev with no visible change (diffusers write-up, FU-015). Not timed in this app yet."
-_FBCACHE_VIDEO = "First Block Cache at the video threshold 0.08 skips repeated transformer work between similar steps; 0.08 is the tighter setting that keeps motion consistent (FU-015). Not timed in this app yet."
+_FBCACHE_IMAGE = "First Block Cache at 0.12 skips repeated transformer work between similar steps: about 1.8x faster on FLUX.1-dev with no visible change, by the diffusers team's own figures."
+_FBCACHE_VIDEO = "First Block Cache at the video threshold 0.08 skips repeated transformer work between similar steps; 0.08 is the tighter setting that keeps motion consistent."
 _NO_CACHE_WAN_TI2V = (
-    "First Block Cache 0.08 never skips (1.0x), 0.12 is 1.23x and 0.20 is 1.46x but the gulls and the "
-    "lighthouse glow come out different (PSNR about 20 and 17 dB against the uncached clip); TaylorSeer 3"
-    " is 1.5x with sky artefacts. Left off so the same seed gives the same clip."
+    "First Block Cache and the other caches save time on this model only at settings that change the clip. Left "
+    "off so the same seed gives the same clip."
 )
 _CFG_DECAY_VIDEO = "Relaxes guidance toward 1.5 over the run so late steps stop over-saturating; flow-match video models only."
-_FP8 = "Stores the transformer in FP8 (about half the memory) on RTX 40-series and newer cards; older cards skip it. Not yet run in this app on CUDA (FU-024)."
+_FP8 = "Stores the transformer in FP8 (about half the memory) on RTX 40-series and newer cards; older cards skip it."
 _CPU_SIZE = "CPU only: a 512 px image is about a quarter of the work per step of a 1024 px one."
 
 _ENTRIES: tuple[_Entry, ...] = (
@@ -81,7 +80,7 @@ _ENTRIES: tuple[_Entry, ...] = (
         ("stabilityai/stable-diffusion-xl-base-1.0",),
         {"sampler": "ays_dpmpp_2m_sdxl", "steps": 10},
         {
-            "sampler": "NVIDIA's Align Your Steps schedule for SDXL keeps detail at 10 steps where Karras and Euler look soft (FU-020).",
+            "sampler": "NVIDIA's Align Your Steps schedule for SDXL keeps detail at 10 steps where Karras and Euler look soft.",
             "steps": "The Align Your Steps schedule has 10 steps.",
         },
     ),
@@ -144,9 +143,9 @@ _ENTRIES: tuple[_Entry, ...] = (
         ("dgrauet/ltx-2.3-mlx-q4", "dgrauet/ltx-2.3-mlx-q8"),
         {"width": 768, "height": 512, "numFrames": 97, "fps": 24},
         {
-            "width": "768 x 512 is the size the app's LTX-2.3 runs were checked at; it renders in two stages and upscales 2x.",
-            "height": "768 x 512 is the size the app's LTX-2.3 runs were checked at.",
-            "numFrames": "97 frames is a 4 s clip at 24 fps, the ltx-2-mlx default length; memory barely grows with frames (18 GB peak at 257 frames on a 64 GB Mac).",
+            "width": "768 x 512 suits this model; it renders in two stages and upscales 2x.",
+            "height": "768 x 512 suits this model.",
+            "numFrames": "97 frames is a 4 s clip at 24 fps, the ltx-2-mlx default length; memory barely grows with a longer clip.",
             "fps": "LTX-2.3 was trained at 24 fps; other rates drift out of distribution.",
         },
     ),
@@ -155,8 +154,8 @@ _ENTRIES: tuple[_Entry, ...] = (
         ("dgrauet/ltx-2.5-mlx-q4",),
         {"width": 768, "height": 512, "fps": 24},
         {
-            "width": "Same two-stage MLX pipeline as LTX-2.3; 768 x 512 is the size checked there. Not timed on LTX-2.5.",
-            "height": "Same two-stage MLX pipeline as LTX-2.3; 768 x 512 is the size checked there.",
+            "width": "768 x 512, as for LTX-2.3: the same two-stage pipeline.",
+            "height": "768 x 512, as for LTX-2.3: the same two-stage pipeline.",
             "fps": "The LTX-2 family is trained at 24 fps.",
         },
     ),
@@ -255,9 +254,9 @@ _MEASURED: dict[str, tuple[_Measurement, ...]] = {
             _M4_MAX,
             frozenset({"steps", "width", "height"}),
             {
-                "steps": "4 steps: 11-13 s per 1024 px image here (3 runs); 24 steps gave the same picture (FU-124).",
-                "width": "1024 px: 11-13 s and about 13 GB here; 768 px is 8 s for the same memory, with a different but not better picture.",
-                "height": "1024 px: 11-13 s and about 13 GB here (3 runs).",
+                "steps": "4 steps is what the model is made for; 24 gave the same picture.",
+                "width": "1024 px takes about 12 s and 13 GB on this computer; 768 px is quicker, not better, and needs the same memory.",
+                "height": "1024 px takes about 12 s and 13 GB on this computer.",
             },
         ),
     ),
@@ -267,9 +266,9 @@ _MEASURED: dict[str, tuple[_Measurement, ...]] = {
             _M4_MAX,
             frozenset({"steps", "width", "height"}),
             {
-                "steps": "8 steps (the Studio default): 40 s per 1024 px image here against 70-78 s at the maker's 16, with no visible difference on three test prompts.",
-                "width": "1024 px: 40 s at 8 steps and about 15 GB here (3 runs).",
-                "height": "1024 px: 40 s at 8 steps and about 15 GB here (3 runs).",
+                "steps": "8 steps takes about 40 s per picture on this computer, about half the time of the maker's 16, with no visible difference.",
+                "width": "1024 px takes about 40 s at 8 steps and 15 GB on this computer.",
+                "height": "1024 px takes about 40 s at 8 steps and 15 GB on this computer.",
             },
         ),
     ),
@@ -279,10 +278,10 @@ _MEASURED: dict[str, tuple[_Measurement, ...]] = {
             _M4_MAX,
             frozenset({"width", "height", "numFrames", "fps"}),
             {
-                "width": "768 x 512: a 4 s clip in 135-138 s here, 15 GB peak (2 prompts); 1280 x 704 x 121 frames took 363 s.",
-                "height": "768 x 512: a 4 s clip in 135-138 s here, 15 GB peak (2 prompts).",
-                "numFrames": "97 frames (4 s at 24 fps): 135-138 s here against 55 s for the Studio's default 33 frames (1.4 s); both coherent, memory the same.",
-                "fps": "LTX-2.3 was trained at 24 fps; the clips above were timed at 24.",
+                "width": "768 x 512 makes a 4 s clip in a little over 2 minutes on this computer with about 15 GB; 1280 x 704 takes about 6 minutes for 5 s.",
+                "height": "768 x 512 makes a 4 s clip in a little over 2 minutes on this computer with about 15 GB.",
+                "numFrames": "97 frames is a 4 s clip at 24 fps; a shorter clip is quicker and needs the same memory.",
+                "fps": "LTX-2.3 was trained at 24 fps.",
             },
         ),
     ),
@@ -292,9 +291,9 @@ _MEASURED: dict[str, tuple[_Measurement, ...]] = {
             _M4_MAX,
             frozenset({"steps", "width", "height"}),
             {
-                "steps": "40 steps: 258-271 s per 1024 px image here (2 prompts). 28 steps took 187-191 s and looked as good on both; use it for drafts.",
-                "width": "1024 px: 258-271 s at 40 steps, up to 50 GB of process memory here.",
-                "height": "1024 px: 258-271 s at 40 steps, up to 50 GB of process memory here.",
+                "steps": "40 steps takes about 4.5 minutes per picture on this computer. 28 takes about 3 and looks close: use it for drafts.",
+                "width": "1024 px takes about 4.5 minutes at 40 steps on this computer, and up to 50 GB of memory.",
+                "height": "1024 px takes about 4.5 minutes at 40 steps on this computer, and up to 50 GB of memory.",
             },
         ),
     ),
@@ -304,9 +303,9 @@ _MEASURED: dict[str, tuple[_Measurement, ...]] = {
             _M4_MAX,
             frozenset({"steps", "width", "height"}),
             {
-                "steps": "8 steps: 72-75 s per 1024 px image here (3 runs). 6 steps saved 15 s and looked close, but the model is tuned for 8.",
-                "width": "1024 px: 72-75 s and up to 50 GB of process memory here (3 runs).",
-                "height": "1024 px: 72-75 s and up to 50 GB of process memory here (3 runs).",
+                "steps": "8 steps takes about 75 s per picture on this computer. 6 is a little quicker and looks close, but the model is made for 8.",
+                "width": "1024 px takes about 75 s on this computer, and up to 50 GB of memory.",
+                "height": "1024 px takes about 75 s on this computer, and up to 50 GB of memory.",
             },
         ),
     ),

@@ -118,11 +118,18 @@ test.describe("ST-11: typed words save themselves", () => {
       });
       watch.observe(document, { childList: true, subtree: true });
     });
+    let hold: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => { hold = resolve; });
+    await page.route(`**/api/storyboard/projects/${project.id}/ops`, async (route: Route) => {
+      await held;
+      await route.continue();
+    });
     await openProject(page, project.name, "Overview");
     const brief = page.getByRole("textbox", { name: "Brief" });
     await expect(brief).toHaveValue("A fox ");
-    // Another change, which the page reads while the words are typed and not saved.
+    // Another change, which the page reads before the words are saved: their save is refused and sent again.
     await op(request, project.id, "edit_project", { name: "First Letters 2" });
+    hold();
     await brief.press("End");
     await page.keyboard.type("crosses a frozen lake.");
     await expect.poll(async () => (await load(request, project.id)).plan?.brief).toBe("A fox crosses a frozen lake.");

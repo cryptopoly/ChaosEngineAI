@@ -399,7 +399,7 @@ export function ModelLaunchModal({
               selectedModelName={selectedOption?.model}
               visionProjector={selectedOption?.visionProjector === true}
               turboInstalled={turboInstalled}
-              mtplxInfo={mtplxSystemInfo ? { available: mtplxSystemInfo.available, outdated: mtplxSystemInfo.outdated, modelSupported: mtplxModelSupported } : undefined}
+              mtplxInfo={mtplxSystemInfo ? { available: mtplxSystemInfo.available, outdated: mtplxSystemInfo.outdated, modelSupported: mtplxModelSupported, reason: mtplxSystemInfo.reason } : undefined}
               onInstallMtplx={onInstallMtplx}
               installingMtplx={installingMtplx}
               mtplxJob={mtplxJob}

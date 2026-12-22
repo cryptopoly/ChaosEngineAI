@@ -332,6 +332,23 @@ class TensorFoldSnapshotTests(unittest.TestCase):
         self.assertIn("Nanbeige/Nanbeige4.3-33B-INT4", info["exclusiveModels"])
         self.assertEqual(info["minMemoryGb"]["BobClawblaw/MiniMax-M3.1-Flash-MLX-mix34"], 256)
 
+    @unittest.skipIf(sys.platform == "win32", "Apple Silicon only")
+    def test_the_snapshot_says_when_an_engines_python_is_gone(self) -> None:
+        from backend_service.helpers.system import _build_system_snapshot
+        from backend_service.inference import _tensorfold_native
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(caps_module, "_MTPLX_VENV", Path(tmp)), mock.patch.object(caps_module, "_TENSORFOLD_VENV", Path(tmp)), \
+                mock.patch.object(_tensorfold_native, "uses_native_engine", lambda: False), \
+                mock.patch.object(caps_module, "_detect_tensorfold_native", return_value=(False, None, None)) as native:
+            reasons = lambda: [_build_system_snapshot("0", time.time())[engine]["reason"] for engine in ("mtplx", "tensorfold")]
+            self.assertEqual(reasons(), [None, None])  # never installed
+            (Path(tmp) / "bin").mkdir()
+            (Path(tmp) / "bin" / "python").symlink_to(Path(tmp) / "gone")
+            self.assertEqual([reason.split(":")[0] for reason in reasons()], ["MTPLX no longer works", "TensorFold no longer works"])
+            native.return_value = (True, "/x/tensorfold", "1.2.7")  # serves the models without that Python
+            self.assertIsNone(reasons()[1])
+
     def test_native_snapshot_lists_the_native_registry(self) -> None:
         from backend_service.helpers.system import _build_system_snapshot
         from backend_service.inference import _tensorfold_native

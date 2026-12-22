@@ -196,7 +196,8 @@
       "failed": "계열 목록을 읽을 수 없습니다.",
       "reading": "목록 읽는 중…",
       "none": "설치된 TensorFold가 보고한 계열이 없습니다."
-    }
+    },
+    "pythonGone": "TensorFold이(가) 더 이상 작동하지 않습니다. 설치할 때 쓴 Python이 없어졌습니다. TensorFold 설치를 클릭하여 다시 설정하세요."
   },
   "strategyRole": {
     "memorySaverTitle": "KV cache를 줄여 긴 컨텍스트가 더 적은 메모리에 들어가도록 합니다. 생성 속도는 네이티브보다 느립니다.",
@@ -214,7 +215,8 @@
     "statusLabel": "상태:",
     "statusInstalled": "설치됨 — 추측 디코딩을 켜면 활성화됩니다.",
     "statusNotInstalled": "설치되지 않았습니다. MTPLX 설치를 클릭하여 격리 venv(~500 MB)를 구성하세요.",
-    "statusOutdated": "설치된 버전이 현재 MTPLX 모델에 비해 너무 오래되었습니다. MTPLX 설치를 클릭해 분리된 venv를 업데이트하세요 (약 500 MB)."
+    "statusOutdated": "설치된 버전이 현재 MTPLX 모델에 비해 너무 오래되었습니다. MTPLX 설치를 클릭해 분리된 venv를 업데이트하세요 (약 500 MB).",
+    "pythonGone": "MTPLX이(가) 더 이상 작동하지 않습니다. 설치할 때 쓴 Python이 없어졌습니다. MTPLX 설치를 클릭하여 다시 설정하세요."
   },
   "ggufMtp": {
     "tooltip": "GGUF MTP 추측 디코딩: llama.cpp --spec-type draft-mtp로 모델에 내장된 MTP 헤드를 사용해 품질 손실 없이 약 1.8–2.2배 빠르게 생성합니다.",

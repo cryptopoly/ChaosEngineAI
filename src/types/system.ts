@@ -109,6 +109,8 @@ export interface SystemStats {
     /** A venv from before MTPLX 3.1.0 exists: the Install button rebuilds it. */
     outdated?: boolean;
     supportedModels: string[];
+    /** Set when an install is there that no longer works: an app update took the Python it was made with. */
+    reason?: string | null;
   };
   // TensorFold engine (exact speculative decoding, Apple Silicon). The repo
   // lists come from the backend registry so the launch settings and the
@@ -125,6 +127,8 @@ export interface SystemStats {
     minMemoryGb?: Record<string, number>;
     /** "native" on CUDA hosts (TensorFold 1.x binary); absent for the Mac Python engine. */
     engine?: "native";
+    /** As for ``mtplx``. */
+    reason?: string | null;
   };
   runningLlmProcesses: Array<{
     pid: number;

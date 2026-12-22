@@ -85,6 +85,12 @@ class SelectEngineTests(unittest.TestCase):
             (Path(tmp) / "bin" / "python").symlink_to(Path(tmp) / "gone")
             with self.assertRaisesRegex(RuntimeError, "TensorFold no longer works: the Python"):
                 _select(_controller(tensorfold=False), _COMMUNITY, backend="tensorfold")
+            with self.assertRaises(RuntimeError) as ctx:  # a model no other engine loads, without being asked for it
+                _select(_controller(tensorfold=False), _FLASH)
+        message = str(ctx.exception)
+        self.assertIn("runs only on TensorFold. TensorFold no longer works: the Python", message)
+        self.assertNotIn("not installed", message)
+        self.assertIn("128 GB", message)
 
     def test_explicit_backend_refuses_gguf(self) -> None:
         with self.assertRaises(RuntimeError) as ctx:

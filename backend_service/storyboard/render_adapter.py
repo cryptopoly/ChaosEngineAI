@@ -23,7 +23,7 @@ from typing import Any, Callable
 
 from backend_service.helpers.atomic_file import write_atomic
 from backend_service.storyboard import longrun
-from backend_service.storyboard.media import MediaError, check_there, make_dir, writing
+from backend_service.storyboard.media import REFUSED, MediaError, check_there, make_dir, writing
 from backend_service.storyboard.models import new_id
 
 MANIFEST_VERSION = 1
@@ -239,6 +239,8 @@ class RenderManager:
             try:
                 write_atomic(target, str(sidecar["text"]))
                 job.extras.append(f"exports/{target.name}")
+            except PermissionError:
+                job.warnings.append(f"The caption file could not be written. {REFUSED}")
             except OSError as exc:
                 job.warnings.append(f"The caption file could not be written: {exc}")
 

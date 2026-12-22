@@ -224,6 +224,16 @@ class WriterTests(StoreCase):
         manifest = self.at / "cache" / "render" / "manifest-export.json"
         self.assertEqual(json.loads(manifest.read_text(encoding="utf-8"))["state"], "running")  # nothing was written later
 
+    def test_a_caption_file_the_system_refuses_is_said_plainly_and_the_film_stands(self):
+        exports = self.at / "exports"
+        job = RenderJob(self.project.id, {"out_path": str(exports / "film.mp4"), "work_dir": str(self.at / "cache" / "render"),
+                                          "shots": [], "sidecar_srt": {"path": str(exports / "film.srt"), "text": "1"}})
+        refused = PermissionError(13, "Permission denied", str(exports / "film.srt"))
+        with mock.patch("backend_service.storyboard.render_adapter.render", lambda *_a: job.out_path.write_bytes(b"x")), \
+                mock.patch("backend_service.storyboard.render_adapter.write_atomic", side_effect=refused):
+            RenderManager()._run(job)
+        self.assertEqual((job.state, job.warnings), ("done", [f"The caption file could not be written. {media.REFUSED}"]))
+
     @unittest.skipIf(os.name == "nt" or getattr(os, "geteuid", lambda: 0)() == 0, "file permissions do not refuse here")
     def test_a_folder_that_refuses_new_files_is_said_plainly(self):
         self.with_texts()

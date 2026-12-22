@@ -1,22 +1,6 @@
 import type { LibraryItem, ModelFamily, ModelVariant } from "../types";
 import { flattenVariants } from "./models";
-
-export function tokenSet(value: string): string[] {
-  return value
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((token) => token.length >= 3 && !["gguf", "mlx", "bf16", "fp8", "instruct", "community"].includes(token));
-}
-
-function paramScaleTokens(value: string): Set<string> {
-  const tokens = new Set<string>();
-  const pattern = /(^|[^a-z0-9])(\d+(?:\.\d+)?)b(?=$|[^a-z0-9])/gi;
-  for (const match of value.matchAll(pattern)) {
-    const token = match[2]?.toLowerCase();
-    if (token) tokens.add(`${token}b`);
-  }
-  return tokens;
-}
+import { identityOfNames, isSameModel, rowIdentity, type ModelIdentity, type RowIdentity } from "./modelIdentity";
 
 export function normalizeQuantizationLabel(value: string | null | undefined): string {
   return (value ?? "").toLowerCase().replace(/[\s-]+/g, "");
@@ -24,7 +8,7 @@ export function normalizeQuantizationLabel(value: string | null | undefined): st
 
 export function inferQuantizationLabel(text: string): string | null {
   const lowered = text.toLowerCase();
-  const qMatch = lowered.match(/\b(q\d(?:_[a-z0-9]+)*)\b/);
+  const qMatch = lowered.match(/\b(i?q\d(?:_[a-z0-9]+)*)\b/);
   if (qMatch) return qMatch[1].toUpperCase();
   const bitMatch = lowered.match(/\b(\d+)[-_ ]?bit\b/);
   if (bitMatch) return `${bitMatch[1]}-bit`;
@@ -43,7 +27,7 @@ export function libraryItemSourceKind(item: LibraryItem): string {
 
 export function inferHfRepoFromLocalPath(path: string | null | undefined): string | null {
   if (!path) return null;
-  const match = path.match(/models--([^/]+(?:--[^/]+)+)/);
+  const match = path.match(/models--([^/\\]+)/);
   if (!match) return null;
   const repo = match[1].replace(/--/g, "/").replace(/^\/+|\/+$/g, "");
   return repo || null;
@@ -162,71 +146,61 @@ export function libraryItemBackend(item: LibraryItem, matchedVariant?: ModelVari
   return "mlx";
 }
 
+interface ItemNames {
+  /** The Hugging Face repository a cache folder holds. */
+  repo: string | null;
+  /** The file or folder and the folder it sits in, or the repository's own name, in lower case. */
+  names: string[];
+  model: ModelIdentity | null;
+}
+
+// Every item is compared with every catalogue row, so each is read once.
+const itemNames = new WeakMap<LibraryItem, ItemNames>();
+const rowIdentities = new WeakMap<ModelVariant, RowIdentity>();
+
+function namesOfItem(item: LibraryItem): ItemNames {
+  let known = itemNames.get(item);
+  if (!known) {
+    const repo = inferHfRepoFromLocalPath(item.path)?.toLowerCase() ?? null;
+    const folders = item.path.toLowerCase().split(/[\\/]+/).filter(Boolean).slice(-2).reverse();
+    const own = item.name.toLowerCase().split("/").pop() ?? "";
+    const names = (repo ? [repo.split("/").pop() ?? ""] : [folders[0] ?? "", own, folders[1] ?? ""])
+      .map((name) => name.replace(/\.(gguf|safetensors)$/, ""));
+    known = { repo, names, model: identityOfNames(names) };
+    itemNames.set(item, known);
+  }
+  return known;
+}
+
+function identityOfRow(variant: ModelVariant): RowIdentity {
+  let known = rowIdentities.get(variant);
+  if (!known) rowIdentities.set(variant, known = rowIdentity(variant));
+  return known;
+}
+
+/**
+ * How well a model on disk fits a catalogue row; 0 when it is another model. A wrong match is worse than none: the
+ * row's size, badges, text and even its repository are then shown for, or loaded with, the wrong model (SC-6). So the
+ * names must agree (`modelIdentity.ts`); format and quantization only choose between rows of the same model.
+ */
 export function libraryVariantMatchScore(item: LibraryItem, variant: ModelVariant): number {
-  const haystack = `${item.name} ${item.path}`.toLowerCase();
-  let score = 0;
-  const exactCandidates = [variant.id, variant.repo, variant.name, variant.link]
-    .map((value) => value.toLowerCase())
-    .filter(Boolean);
-  const namedExactly = exactCandidates.some((candidate) => haystack.includes(candidate));
-  if (namedExactly) {
-    score += 80;
-  }
+  const { repo, names, model } = namesOfItem(item);
+  const sameRepo = repo === variant.repo.toLowerCase();
+  if (!sameRepo && (!model || !isSameModel(model, identityOfRow(variant)))) return 0;
 
-  const compactCandidates = exactCandidates
-    .flatMap((candidate) => [candidate.split("/").pop() ?? "", candidate.replace(/\//g, "-")])
-    .filter(Boolean);
-  const namedByFile = compactCandidates.some((candidate) => haystack.includes(candidate));
-  if (namedByFile) {
-    score += 40;
-  }
-
-  // A Hugging Face cache folder names the repo it holds. When that name is not this variant's (not the
-  // same repo, and not the same model name under another uploader), the two are different models however
-  // many words, sizes and formats they share. Without this, half of a real library matched some other
-  // catalogue row: mlx-community/Qwen3-0.6B-4bit took the repo of Qwen3.8 Flash Next (58 points from
-  // "qwen", "4bit", MLX and 4-bit alone), that repo went to the backend as the model's own, and the load
-  // was refused with "Qwen3.8 Flash Next runs only on TensorFold". A file outside the cache has no repo
-  // in its path, so the looser match stays for it.
-  if (!namedExactly && !namedByFile && inferHfRepoFromLocalPath(item.path)) {
-    return 0;
-  }
-
-  const itemScaleTokens = paramScaleTokens(haystack);
-  const variantScaleTokens = paramScaleTokens(`${variant.repo} ${variant.name}`);
-  if (itemScaleTokens.size > 0 && variantScaleTokens.size > 0) {
-    const sameScale = [...itemScaleTokens].some((token) => variantScaleTokens.has(token));
-    // Different parameter scales are different models (a 0.6B file is not the 27B row of the same family).
-    if (!sameScale) return 0;
-    score += 18;
-  }
-
-  const hits = tokenSet(`${variant.repo} ${variant.name}`).filter((token) => haystack.includes(token));
-  score += hits.length * 6;
-  // Format and quantization alone are not a match: without a shared name a 0.6B GGUF picked up a 39.8B row's size.
-  if (hits.length === 0 && score < 40) {
-    return 0;
-  }
+  let score = 40;
+  if (sameRepo) score += 80;
+  if (names.includes(variant.repo.toLowerCase().split("/").pop() ?? "")) score += 40;
 
   const itemFormat = libraryItemFormat(item).toLowerCase();
-  if (itemFormat && variant.format) {
-    if (variant.format.toLowerCase() === itemFormat) score += 14;
-    else if ((item.format ?? "").toLowerCase() !== "hf cache") score -= 6;
-  }
+  const variantFormat = variant.format.toLowerCase();
+  if (variantFormat === itemFormat) score += 14;
+  // A GGUF is not the MLX build of the same model; a base repository's row stands for every build of it.
+  else if (!sameRepo && itemFormat !== "unknown" && (variantFormat === "gguf" || variantFormat === "mlx")) return 0;
 
   const itemQuant = normalizeQuantizationLabel(libraryItemQuantization(item));
-  const variantQuant = normalizeQuantizationLabel(variant.quantization);
-  if (itemQuant && variantQuant) {
-    score += itemQuant === variantQuant ? 18 : -8;
-  }
-
-  if (haystack.includes("gguf")) {
-    score += variant.format === "GGUF" ? 8 : -4;
-  }
-  if (haystack.includes("mlx")) {
-    score += variant.format === "MLX" ? 8 : -4;
-  }
-
+  // The row may say more: "UD-Q4_K_M", "Q4_0 (QAT)".
+  if (itemQuant) score += normalizeQuantizationLabel(variant.quantization).includes(itemQuant) ? 18 : -8;
   return score;
 }
 
@@ -238,7 +212,7 @@ export function findLibraryItemForVariant(library: LibraryItem[], variant: Model
       best = { item, score };
     }
   }
-  return best && best.score >= 12 ? best.item : null;
+  return best && best.score > 0 ? best.item : null;
 }
 
 export function findCatalogVariantForLibraryItem(families: ModelFamily[], item: LibraryItem): ModelVariant | null {
@@ -249,7 +223,7 @@ export function findCatalogVariantForLibraryItem(families: ModelFamily[], item: 
       best = { variant, score };
     }
   }
-  return best && best.score >= 12 ? best.variant : null;
+  return best && best.score > 0 ? best.variant : null;
 }
 
 function roundGb(value: number): number {

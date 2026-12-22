@@ -64,6 +64,13 @@ test.describe("Scan again on Chat > Models (SC-9)", () => {
     await expect(page.locator(".chat-models-tools")).toContainText(
       "/Volumes/Models cannot be opened now, so the 12 models found there before are not listed.",
     );
+    // The notice stands clear of the button above it and of what follows.
+    const gaps = await page.locator(".chat-models-tools").evaluate((tools) => {
+      const parts = [...tools.children, tools.nextElementSibling].filter((part) => part?.getClientRects().length);
+      return parts.slice(1).map((part, i) => part!.getBoundingClientRect().top - parts[i]!.getBoundingClientRect().bottom);
+    });
+    expect(gaps.length).toBeGreaterThan(1);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(8);
   });
 });
 

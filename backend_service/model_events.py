@@ -55,13 +55,40 @@ _REDACTIONS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bsk-[A-Za-z0-9_-]{8,}"), "sk-***"),
     (re.compile(r"(?i)(--(?:api[-_]key|hf[-_]token|token|password|secret)(?:=|\s+))(\S+)"), r"\1***"),
     (re.compile(r"(?i)\b((?:[A-Z0-9_]*(?:token|api_key|apikey|password|secret))=)([^&\s\"']+)"), r"\1***"),
-    (
-        re.compile(
-            r"(?:~|/)[^\s\"':]*?(?:/huggingface/token|/\.netrc|/\.ssh/[^\s\"':]+|\.pem|/[^\s\"'/:]+\.key)(?=$|[\s\"':,)])"
-        ),
-        "<secret path>",
-    ),
+    (re.compile(r"\b(gh[pousr]_|github_pat_)[A-Za-z0-9_]{8,}"), r"\1***"),
+    (re.compile(r"(?i)(X-Amz-(?:Signature|Credential)=)([^&\s\"']+)"), r"\1***"),
+    # The password of an address with a user part (``http://me:secret@host``), never a port or a package's ``@``.
+    (re.compile(r"(://[^\s/?#:@\"']{0,256}:)[^\s/?#\"']+(?=@)"), r"\1***"),
 )
+# ``api_key: x``, ``"api_key": "x"``, ``api-key=x``, ``password: x``: in quotes up to the closing one, else one word.
+_NAMED_SECRETS = tuple(re.compile(r"(?i)((?:api[_-]?key|password)\\?[\"']?[ \t]{0,4}[:=][ \t]{0,4})" + value) for value in (
+    r"""(\\["'])((?:[^"'\\\n]|\\(?!["']))+)""",  # inside a quoted text: \"x\"
+    r'''(")((?:[^"\\\n]|\\.)+)''',
+    r"""(')((?:[^'\\\n]|\\.)+)""",
+    r"""()([^\s"'\\&]+)""",
+))
+# What a message says about such a value rather than the value itself: "password: required".
+_ABOUT_A_VALUE = frozenset(
+    "required missing invalid incorrect wrong empty expired needed unset not no none null true false must is was the str string".split())
+_PATH_START = re.compile(r"[~/]")
+_PATH = re.compile(r"[~/][^\s\"':]*")
+_SECRET_PATH_END = re.compile(
+    r"(?:/huggingface/token|/\.netrc|/\.ssh/[^\s\"':]+|\.pem|/[^\s\"'/:]+\.key)(?=$|[\s\"':,)])")
+
+
+def _hide_named(match: re.Match[str]) -> str:
+    name, quote, value = match.groups()
+    return match.group() if value.strip(" .,;:!)").lower() in _ABOUT_A_VALUE else f"{name}{quote}***"
+
+
+def _hide_paths(match: re.Match[str]) -> str:
+    """One word that starts as a path, read once from the left (a search from each of its slashes took a minute on a
+    long line)."""
+    text, out, done = match.group(), "", 0
+    while (start := _PATH_START.search(text, done)) and (end := _SECRET_PATH_END.search(text, start.start() + 1)):
+        out += text[done:start.start()] + "<secret path>"
+        done = end.end()
+    return out + text[done:]
 
 
 def redact(text: str) -> str:
@@ -72,7 +99,9 @@ def redact(text: str) -> str:
         text = text.replace(_HOME, "~")
     for pattern, replacement in _REDACTIONS:
         text = pattern.sub(replacement, text)
-    return text
+    for pattern in _NAMED_SECRETS:
+        text = pattern.sub(_hide_named, text)
+    return _PATH.sub(_hide_paths, text)
 
 
 def _redact_value(value: Any) -> Any:

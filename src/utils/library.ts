@@ -1,6 +1,6 @@
 import type { LibraryItem, ModelFamily, ModelVariant } from "../types";
 import { flattenVariants } from "./models";
-import { identityOfNames, isSameModel, rowIdentity, type ModelIdentity, type RowIdentity } from "./modelIdentity";
+import { identityOfNames, isSameModel, modelIdentity, rowIdentity, saysAllOf, type ModelIdentity, type RowIdentity } from "./modelIdentity";
 
 export function normalizeQuantizationLabel(value: string | null | undefined): string {
   return (value ?? "").toLowerCase().replace(/[\s-]+/g, "");
@@ -149,9 +149,13 @@ export function libraryItemBackend(item: LibraryItem, matchedVariant?: ModelVari
 interface ItemNames {
   /** The Hugging Face repository a cache folder holds. */
   repo: string | null;
+  /** The path with forward slashes, in lower case and with one at its end. */
+  path: string;
   /** The file or folder and the folder it sits in, or the repository's own name, in lower case. */
   names: string[];
   model: ModelIdentity | null;
+  /** The folder says all the file does and more, so it tells which build this is. */
+  folderKnown: boolean;
 }
 
 // Every item is compared with every catalogue row, so each is read once.
@@ -166,7 +170,11 @@ function namesOfItem(item: LibraryItem): ItemNames {
     const own = item.name.toLowerCase().split("/").pop() ?? "";
     const names = (repo ? [repo.split("/").pop() ?? ""] : [folders[0] ?? "", own, folders[1] ?? ""])
       .map((name) => name.replace(/\.(gguf|safetensors)$/, ""));
-    known = { repo, names, model: identityOfNames(names) };
+    known = {
+      repo, names, model: identityOfNames(names),
+      path: `${item.path.toLowerCase().replace(/\\/g, "/")}/`,
+      folderKnown: saysAllOf(modelIdentity(names[2] ?? ""), modelIdentity(names[0])),
+    };
     itemNames.set(item, known);
   }
   return known;
@@ -184,12 +192,17 @@ function identityOfRow(variant: ModelVariant): RowIdentity {
  * names must agree (`modelIdentity.ts`); format and quantization only choose between rows of the same model.
  */
 export function libraryVariantMatchScore(item: LibraryItem, variant: ModelVariant): number {
-  const { repo, names, model } = namesOfItem(item);
-  const sameRepo = repo === variant.repo.toLowerCase();
-  if (!sameRepo && (!model || !isSameModel(model, identityOfRow(variant)))) return 0;
+  const { repo, names, model, path, folderKnown } = namesOfItem(item);
+  const rowRepo = variant.repo.toLowerCase();
+  const sameRepo = repo ? repo === rowRepo : path.includes(`/${rowRepo}/`) || names.includes(rowRepo.replace("/", "_"));
+  const rowFile = variant.ggufFile?.toLowerCase().split("/").pop();
+  const sameFile = !repo && rowFile !== undefined && names.includes(rowFile.replace(/\.gguf$/, ""));
+  // A row's own file can leave out what its repository says ("MTP"); with nothing else to go by, it is that row's.
+  if (!sameRepo && !(sameFile && !folderKnown) && (!model || !isSameModel(model, identityOfRow(variant)))) return 0;
 
   let score = 40;
   if (sameRepo) score += 80;
+  if (sameFile) score += 30;
   if (names.includes(variant.repo.toLowerCase().split("/").pop() ?? "")) score += 40;
 
   const itemFormat = libraryItemFormat(item).toLowerCase();
@@ -197,6 +210,9 @@ export function libraryVariantMatchScore(item: LibraryItem, variant: ModelVarian
   if (variantFormat === itemFormat) score += 14;
   // A GGUF is not the MLX build of the same model; a base repository's row stands for every build of it.
   else if (!sameRepo && itemFormat !== "unknown" && (variantFormat === "gguf" || variantFormat === "mlx")) return 0;
+  else if (variant.quantization !== "BF16") score -= 4; // one packed build of it: the base's own row goes first
+  // Weights trained for 4-bit are not the ones every other build is made from.
+  if (rowRepo.includes("qat") !== names.some((name) => name.includes("qat"))) score -= 16;
 
   const itemQuant = normalizeQuantizationLabel(libraryItemQuantization(item));
   // The row may say more: "UD-Q4_K_M", "Q4_0 (QAT)".

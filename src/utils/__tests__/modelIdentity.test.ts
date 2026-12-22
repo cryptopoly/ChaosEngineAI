@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { findCatalogVariantForLibraryItem, findLibraryItemForVariant } from "../library";
+import { findCatalogVariantForLibraryItem, findLibraryItemForVariant, libraryVariantMatchScore } from "../library";
+import { PUBLISHERS } from "../modelIdentity";
 import type { LibraryItem, ModelFamily, ModelVariant } from "../../types";
 
 declare const require: (id: string) => unknown;
@@ -14,7 +15,7 @@ const ROWS: ModelVariant[] = readFileSync(new URL("../../../backend_service/cata
     return {
       id: block.split('"')[0], familyId: "", name: text("name"), repo: text("repo"), link: "", sizeGb: 0,
       paramsB: Number(block.match(/"paramsB": ([\d.]+)/)![1]), format: text("format"), quantization: text("quantization"),
-      capabilities: [], note: "", contextWindow: "", estimatedMemoryGb: null, estimatedCompressedMemoryGb: null,
+      ggufFile: block.match(/"ggufFile": "([^"]*)"/)?.[1], capabilities: [], note: "", contextWindow: "", estimatedMemoryGb: null, estimatedCompressedMemoryGb: null,
       availableLocally: false, launchMode: "direct", backend: text("backend"),
     } as ModelVariant;
   });
@@ -34,15 +35,48 @@ describe("which catalogue row a model on disk is (SC-6)", () => {
     expect(ROWS.length).toBeGreaterThan(150);
   });
 
-  it("every catalogue row is found by its own repository, in the cache and as a plain folder", () => {
+  const kindOf = (row: ModelVariant) => (row.format === "GGUF" ? "gguf" : row.format === "MLX" ? "mlx" : "hf");
+  const owner = (row: ModelVariant) => row.repo.split("/")[0];
+  const base = (row: ModelVariant) => row.repo.split("/")[1];
+  const file = (row: ModelVariant) => row.ggufFile?.split("/").pop();
+  const hasHeads = (row: ModelVariant) => /mtp/i.test(row.repo);
+
+  it("every catalogue row is found by its own repository: in the cache, and as a folder that names its publisher", () => {
     for (const row of ROWS) {
-      const kind = row.format === "GGUF" ? "gguf" : row.format === "MLX" ? "mlx" : "hf";
-      const cached = item(`/hub/models--${row.repo.replace("/", "--")}`, kind);
+      const cached = item(`/hub/models--${row.repo.replace("/", "--")}`, kindOf(row));
       expect(findCatalogVariantForLibraryItem(FAMILIES, cached)?.repo, row.id).toBe(row.repo);
       expect(findLibraryItemForVariant([cached], row), row.id).toBe(cached);
-      const folder = item(`/models/${row.repo}`, kind);
-      expect(findCatalogVariantForLibraryItem(FAMILIES, folder)?.repo.split("/")[1], row.id).toBe(row.repo.split("/")[1]);
+      expect(matched(`/models/${row.repo}`, kindOf(row)), row.id).toBe(row.repo);
+      expect(matched(`/models/${owner(row)}_${base(row)}`, kindOf(row)), row.id).toBe(row.repo);
+      if (row.ggufFile) expect(matched(`/models/${row.repo}/${row.ggufFile}`, "gguf"), row.id).toBe(row.repo);
     }
+  });
+
+  it("and by its name or its file alone, where only a row with the very same name may come first", () => {
+    for (const row of ROWS) {
+      const byFolder = findCatalogVariantForLibraryItem(FAMILIES, item(`/models/${base(row)}`, kindOf(row)))!;
+      expect(base(byFolder), row.id).toBe(base(row));
+      if (!row.ggufFile) continue;
+      for (const path of [`/models/${file(row)}`, `/Users/me/Downloads/${file(row)}`, `/models/${base(row)}/${file(row)}`]) {
+        const found = findCatalogVariantForLibraryItem(FAMILIES, item(path, "gguf"))!;
+        expect([file(found), hasHeads(found)], path).toEqual([file(row), hasHeads(row)]);
+      }
+    }
+  });
+
+  it("no row's own names fit a row of another size, or one with prediction heads the row does not have", () => {
+    for (const row of ROWS) {
+      const names = [`/models/${base(row)}`, `/models/${owner(row)}_${base(row)}`, ...(row.ggufFile ? [`/models/${base(row)}/${file(row)}`] : [])];
+      for (const other of ROWS) {
+        if (!names.some((path) => libraryVariantMatchScore(item(path, kindOf(row)), other) > 0)) continue;
+        expect(hasHeads(other), `${row.id} fits ${other.id}`).toBe(hasHeads(row));
+        if (row.paramsB && other.paramsB) expect(Math.abs(row.paramsB - other.paramsB) / row.paramsB, `${row.id} fits ${other.id}`).toBeLessThan(0.1);
+      }
+    }
+  });
+
+  it("knows every publisher of the catalogue, and no more: add a new one to PUBLISHERS", () => {
+    expect([...PUBLISHERS].sort()).toEqual([...new Set(ROWS.map((row) => owner(row).toLowerCase()))].sort());
   });
 
   // Names as people's folders have them: [path, kind, the row's repository or null for a model the catalogue lacks].
@@ -88,6 +122,13 @@ describe("which catalogue row a model on disk is (SC-6)", () => {
     ["/hub/models--mlx-community--Qwen3-0.6B-4bit", "mlx", null],
     ["/hub/models--huihui-ai--Qwen3.6-27B-abliterated", "hf", null],
     ["/models/flint-7b-Q4_K_M.gguf", "gguf", null],
+    // What stands before an underscore is dropped only when it is a publisher.
+    ["/models/abliterated_Qwen3.6-27B-Q4_K_M.gguf", "gguf", null],
+    ["/models/Ternary_Bonsai-27B-Q1_0.gguf", "gguf", null],
+    ["/models/google_gemma-3-12b-it-Q4_K_M.gguf", "gguf", null],
+    // No prediction heads in the name: not the row that has them.
+    ["/hub/models--mlx-community--Qwen4-35B-A3B-4bit", "mlx", null],
+    ["/models/Qwen3.8-Flash-Next-4bit", "mlx", null],
     // The same model under other names: uploader folders, prefixes, quantizations, split files, MLX folders.
     ["/models/lmstudio-community/Qwen3.8-27B-GGUF/Qwen3.8-27B-Q4_K_M.gguf", "gguf", "lmstudio-community/Qwen3.8-27B-GGUF"],
     ["/models/bartowski/Qwen_Qwen3.8-27B-GGUF/Qwen_Qwen3.8-27B-Q8_0.gguf", "gguf", "ggml-org/Qwen3.8-27B-GGUF"],
@@ -111,6 +152,42 @@ describe("which catalogue row a model on disk is (SC-6)", () => {
     ["/models/Qwen3.8-27B-8bit", "mlx", "mlx-community/Qwen3.8-27B-8bit"],
     ["/models/mlx/Llama-3.3-70B-Instruct-4bit", "mlx", "mlx-community/Llama-3.3-70B-Instruct-4bit"],
     ["/hub/models--mlx-community--Qwen3.6-27B-6bit", "mlx", "mlx-community/Qwen3.6-27B-4bit"],
+    // publisher_model, as many GGUF files are named.
+    ["/models/LiquidAI_LFM2.5-24B-A2B-Q4_K_M.gguf", "gguf", "LiquidAI/LFM2.5-24B-A2B-GGUF"],
+    ["/models/LiquidAI_LFM3-1.7B-Q8_0.gguf", "gguf", "LiquidAI/LFM3-1.7B-GGUF"],
+    ["/models/MiniMaxAI_MiniMax-M2.7-Q4_K_M.gguf", "gguf", "unsloth/MiniMax-M2.7-GGUF"],
+    ["/models/MiniMaxAI_MiniMax-M3-Q4_K_M.gguf", "gguf", "unsloth/MiniMax-M3-GGUF"],
+    ["/models/XHToken_Spark-X2.6-4B-Q8_0.gguf", "gguf", "XHToken/Spark-X2.6-4B"],
+    ["/models/deepreinforce-ai_Ornith-1.0-9B-Q4_K_M.gguf", "gguf", "deepreinforce-ai/Ornith-1.0-9B-GGUF"],
+    ["/models/deepreinforce-ai_Ornith-1.0-35B-Q8_0.gguf", "gguf", "deepreinforce-ai/Ornith-1.0-35B-GGUF"],
+    ["/models/moonshotai_Kimi-K2.6-Q4_K_M.gguf", "gguf", "unsloth/Kimi-K2.6-GGUF"],
+    ["/models/openbmb_MiniCPM5-15B-A2.5B-Q4_K_M.gguf", "gguf", "openbmb/MiniCPM5-15B-A2.5B-GGUF"],
+    ["/models/openbmb_MiniCPM5-2B-Q8_0.gguf", "gguf", "openbmb/MiniCPM5-2B-GGUF"],
+    ["/models/ornith-ai_Ornith-1.5-9B-Q4_K_M.gguf", "gguf", "ornith-ai/Ornith-1.5-9B-GGUF"],
+    ["/models/ornith-ai_Ornith-1.5-35B-A3B-Q4_K_M.gguf", "gguf", "ornith-ai/Ornith-1.5-35B-A3B-GGUF"],
+    ["/models/prism-ml_Bonsai-8B-Q1_0.gguf", "gguf", "prism-ml/Bonsai-8B-gguf"],
+    ["/models/prism-ml_Bonsai-27B-Q1_0.gguf", "gguf", "lmstudio-community/Bonsai-27B-GGUF"],
+    ["/models/prism-ml_Ternary-Bonsai-2-27B-Q2_0.gguf", "gguf", "prism-ml/Ternary-Bonsai-2-27B-gguf"],
+    ["/models/prism-ml_Ternary-Bonsai-2.5-27B-Q2_0.gguf", "gguf", "prism-ml/Ternary-Bonsai-2.5-27B-GGUF"],
+    ["/models/velaia_Kolibri-1-Q3_K_M.gguf", "gguf", "bartowski/Kolibri-1-GGUF"],
+    ["/models/velaia_Kolibri-1-4bit", "mlx", "velaia/Kolibri-1-MLX-4bit"],
+    ["/models/zai-org_GLM-5-Q4_K_M.gguf", "gguf", "zai-org/GLM-5"],
+    ["/models/zai-org_GLM-5.1-Q4_K_M.gguf", "gguf", "unsloth/GLM-5.1-GGUF"],
+    ["/models/qwen_3.6_27b_q4_k_m.gguf", "gguf", "lmstudio-community/Qwen3.6-27B-GGUF"],
+    ["/models/google_gemma-4-12B-it-Q4_K_M.gguf", "gguf", "google/gemma-4-12B-it"],
+    ["/models/Nanbeige_Nanbeige4.3-33B-Q4_K_M.gguf", "gguf", "Nanbeige/Nanbeige4.3-33B"],
+    // Other packagings.
+    ["/models/Muse-Glimmer-30B-KQuant-17GB-Q4_K_M.gguf", "gguf", "meta-models/Muse-Glimmer-30B-GGUF"],
+    ["/models/Muse-Glimmer-30B-KQuant-Q5_K_M.gguf", "gguf", "meta-models/Muse-Glimmer-30B-GGUF"],
+    ["/models/mlx-community/Qwen3.6-27B-4bit-DWQ", "mlx", "mlx-community/Qwen3.6-27B-4bit"],
+    ["/hub/models--unsloth--Qwen3.6-27B-bnb-4bit", "hf", "Qwen/Qwen3.6-27B"],
+    // With and without prediction heads.
+    ["/models/Qwen3.6-27B-Q8_0.gguf", "gguf", "ggml-org/Qwen3.6-27B-GGUF"],
+    ["/models/Qwen3.6-27B-MTP-Q4_K_M.gguf", "gguf", "ggml-org/Qwen3.6-27B-MTP-GGUF"],
+    ["/models/unsloth/Qwen3.6-35B-A3B-GGUF/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf", "gguf", "lmstudio-community/Qwen3.6-35B-A3B-GGUF"],
+    ["/models/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf", "gguf", "unsloth/Qwen3.6-35B-A3B-MTP-GGUF"],
+    ["/models/Qwen3.8-27B-MTPLX", "mlx", "Youssofal/Qwen3.8-27B-MTPLX-Optimized-Speed"],
+    ["C:\\Users\\me\\models\\unsloth\\Qwen3.6-35B-A3B-MTP-GGUF\\Qwen3.6-35B-A3B-UD-IQ4_XS.gguf", "gguf", "unsloth/Qwen3.6-35B-A3B-MTP-GGUF"],
     ["C:\\Users\\me\\models\\Qwen3.5-9B-GGUF\\Qwen3.5-9B-Q4_K_M.gguf", "gguf", "lmstudio-community/Qwen3.5-9B-GGUF"],
     ["C:\\Users\\me\\.cache\\huggingface\\hub\\models--unsloth--GLM-5.1-GGUF\\snapshots\\abc", "gguf", "unsloth/GLM-5.1-GGUF"],
   ];

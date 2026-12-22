@@ -11,13 +11,25 @@ export interface ModelIdentity {
   scale: string;
 }
 
-/** Packaging, chat tuning (left out of file names as often as not) and publishers. */
+/** Packaging, chat tuning (left out of file names as often as not) and makers named inside the model's name ("Meta-Llama"). */
 const IGNORED_WORDS = new Set([
-  "gguf", "ggml", "mlx", "safetensors", "model", "models", "hf", "ud", "imatrix", "qat", "awq", "gptq", "mtp", "mtplx",
+  "gguf", "ggml", "mlx", "safetensors", "model", "models", "hf", "ud", "imatrix", "qat", "awq", "gptq", "kquant", "dwq", "bnb",
   "optimized", "bare", "speed", "gsq", "rco", "tensorfold", "official",
   "instruct", "it", "chat",
-  "community", "lmstudio", "nvidia", "google", "meta", "microsoft", "mistralai", "openai", "ibm", "recursivesi", "v",
+  "community", "lmstudio", "nvidia", "google", "meta", "microsoft", "mistralai", "openai", "ibm", "v",
 ]);
+
+/** Whose repositories the catalogue lists (its test compares the two): "publisher_model" is how many files are named. */
+export const PUBLISHERS = new Set([
+  "bartowski", "bobclawblaw", "deepreinforce-ai", "ggml-org", "google", "ibm-granite",
+  "ista-daslab", "liquidai", "lmstudio-community", "meta-llama", "meta-models", "microsoft",
+  "minimaxai", "mistralai", "mlx-community", "moonshotai", "nanbeige", "nvidia",
+  "openbmb", "ornith-ai", "prism-ml", "qwen", "recursivesi", "tensorfold",
+  "unsloth", "velaia", "vontra", "xhtoken", "youssofal", "zai-org",
+]);
+
+/** Prediction heads baked into the weights. A build without them is another row: it cannot do what the row offers. */
+const MTP_WORDS = ["mtp", "mtplx"];
 
 const PACKAGING = [
   // Q4_K_M, IQ4_XS, DQ3_K_M, TQ2_0, Q8
@@ -34,6 +46,8 @@ const SCALE = /(?<![a-z0-9.])e?\d+(?:\.\d+)?b(?![a-z0-9])/g;
 export function modelIdentity(name: string): ModelIdentity {
   // Brackets in a catalogue name hold remarks: "(24 GB card)".
   let rest = name.toLowerCase().replace(/\([^)]*\)/g, " ");
+  const [, publisher, own] = rest.match(/^([^_]+)_([a-z].*)$/) ?? []; // not "qwen_3.6": there it is the model's own name
+  if (PUBLISHERS.has(publisher)) rest = own;
   for (const pattern of PACKAGING) rest = rest.replace(pattern, " ");
   const scales = new Set(rest.match(SCALE) ?? []);
   const words = rest.replace(SCALE, " ").match(/[a-z]+|\d+(?:\.\d+)*/g) ?? [];
@@ -43,7 +57,7 @@ export function modelIdentity(name: string): ModelIdentity {
   };
 }
 
-function saysAllOf(outer: ModelIdentity, inner: ModelIdentity): boolean {
+export function saysAllOf(outer: ModelIdentity, inner: ModelIdentity): boolean {
   const words = new Set(outer.words.split(" "));
   return inner.words.split(" ").every((word) => words.has(word)) && (!inner.scale || outer.scale === inner.scale);
 }
@@ -69,7 +83,10 @@ export interface RowIdentity {
 }
 
 export function rowIdentity(row: { repo: string; name: string; paramsB: number }): RowIdentity {
-  return { repo: modelIdentity(row.repo.split("/").pop() ?? ""), name: modelIdentity(row.name), paramsB: row.paramsB };
+  const repo = modelIdentity(row.repo.split("/").pop() ?? "");
+  // The name people read often leaves the heads out or in brackets.
+  const heads = MTP_WORDS.filter((word) => repo.words.split(" ").includes(word));
+  return { repo, name: modelIdentity([row.name, ...heads].join(" ")), paramsB: row.paramsB };
 }
 
 export function isSameModel(model: ModelIdentity, row: RowIdentity): boolean {

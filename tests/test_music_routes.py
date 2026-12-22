@@ -13,6 +13,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from backend_service import music_client, music_env, music_runtime
@@ -357,6 +358,22 @@ class MusicRouteTests(_RouteBox):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(answers, [409, False])
         self.assertFalse(self.worker.busy())
+
+    def test_unload_says_nothing_stopped_when_the_only_worker_got_a_job_meanwhile(self) -> None:
+        self.worker.request("ping")
+        job = self.worker.job()
+
+        def busy() -> bool:  # the sounds worker is asked after the music worker answered "idle": a song starts here
+            sounds.busy = lambda: False
+            job.__enter__()
+            return False
+
+        sounds = SimpleNamespace(busy=busy, running=lambda: False, stop=lambda: None, stop_if_idle=lambda: False)
+        with mock.patch.object(music_client, "get_sound_worker", lambda: sounds):
+            self.assertEqual(music_runtime.unload(), {"stopped": False})
+        self.assertTrue(self.worker.running())
+        job.__exit__(None, None, None)
+        self.assertEqual(music_runtime.unload(), {"stopped": True})
 
     def test_a_song_replaces_a_warm_worker_that_got_stuck_before_it(self) -> None:
         self.worker.request("load", model="acestep-v15-turbo")

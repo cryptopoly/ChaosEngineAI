@@ -335,11 +335,8 @@ def unload() -> dict[str, Any]:
     workers = (get_worker(), get_sound_worker(), get_service())
     if any(worker.busy() for worker in workers):
         raise MusicBusy("Music or a sound is being made, or a model is loading. Cancel it first, then unload.")
-    was_running = any(worker.running() for worker in workers)
-    for worker in workers:
-        if not worker.busy():  # a job can start while another worker is being stopped
-            worker.stop()
-    return {"stopped": was_running}
+    stopped = [worker.stop_if_idle() for worker in workers]  # a job can start while another worker is being stopped
+    return {"stopped": any(stopped)}
 
 
 def free_idle_worker(state: Any = None, why: str = "another job", keep: str | None = None) -> bool:

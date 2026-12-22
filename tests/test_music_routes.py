@@ -330,6 +330,23 @@ class MusicRouteTests(_RouteBox):
         self.assertTrue(self.worker.running())
         self.assertTrue(self.client.post("/api/music/unload").json()["stopped"])  # idle: unload works
 
+    def test_unload_between_the_load_and_the_song_is_refused(self) -> None:
+        # The load has answered and the song is not asked for yet: the job still has the worker.
+        real, answers = self.worker.request, []
+
+        def request(cmd, *args, **kwargs):
+            reply = real(cmd, *args, **kwargs)
+            if cmd == "load":
+                answers.append(self.client.post("/api/music/unload").status_code)
+                answers.append(self.worker.stop_if_idle())
+            return reply
+
+        with mock.patch.object(self.worker, "request", request):
+            response = self.client.post("/api/music/generate", json=INSTRUMENTAL)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(answers, [409, False])
+        self.assertFalse(self.worker.busy())
+
     def test_install_and_download_routes(self) -> None:
         with mock.patch.object(music_env, "start_install", return_value={"phase": "preflight"}):
             self.assertEqual(self.client.post("/api/music/install").json()["phase"], "preflight")

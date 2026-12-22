@@ -515,54 +515,55 @@ def generate(
         elif event.get("event") == "device" and event.get("device") == "cpu":
             progress.set_warning("cpu-fallback" if event.get("fallback") else "cpu")
 
-    status = worker.status()
-    if not status or status.get("model") != variant["engineModel"]:
-        if progress is not None:
-            progress.set_phase("load", _load_message(variant))
-        worker.request("load", timeout=_load_timeout(variant), cancel_check=cancel_check, engine=variant["engine"],
-                       model=variant["engineModel"], lm=None)
-    job = f"mus_{uuid.uuid4().hex[:12]}"
-    out_dir = music_env.tmp_dir() / job
-    defaults = variant.get("defaultSettings") or {}
-    try:
-        reply = worker.request(
-            "generate",
-            timeout=generate_timeout_s(seconds, variations, variant["id"]),
-            stall_limits=stall_limits(seconds, variations, variant["id"]),
-            on_event=on_event,
-            cancel_check=cancel_check,
-            job=job,
-            engine=variant["engine"],
-            model=variant["engineModel"],
-            task="text2music",
-            caption=request.get("caption") or "",
-            lyrics="[Instrumental]" if request.get("instrumental") else (request.get("lyrics") or ""),
-            instrumental=bool(request.get("instrumental")),
-            vocal_language=request.get("vocalLanguage") or defaults.get("vocalLanguage") or "en",
-            seconds=seconds,
-            bpm=request.get("bpm"),
-            key=request.get("key"),
-            time_signature=request.get("timeSignature"),
-            seed=seed,
-            variations=variations,
-            steps=int(defaults.get("steps") or 8),
-            shift=float(defaults.get("shift") or 3.0),
-            planner=False,
-            write_score=bool(defaults.get("writeScore")),  # ACE Music only: the score before the song
-            src_audio=None,
-            reference_audio=None,
-            cover_strength=None,
-            repaint=None,
-            out_dir=str(out_dir.resolve()),
-            format="flac24",
-            normalize_peak_db=defaults.get("normalizePeakDb", -1.0),
-        )
-        if progress is not None:
-            progress.set_phase("save", PHASE_MESSAGES["save"])
-        tag = embed_tag_enabled()
-        items = [_save_track(t, i, variant, request, reply, tag) for i, t in enumerate(reply.get("tracks") or [])]
-    finally:
-        shutil.rmtree(out_dir, ignore_errors=True)
+    with worker.job():
+        status = worker.status()
+        if not status or status.get("model") != variant["engineModel"]:
+            if progress is not None:
+                progress.set_phase("load", _load_message(variant))
+            worker.request("load", timeout=_load_timeout(variant), cancel_check=cancel_check, engine=variant["engine"],
+                           model=variant["engineModel"], lm=None)
+        job = f"mus_{uuid.uuid4().hex[:12]}"
+        out_dir = music_env.tmp_dir() / job
+        defaults = variant.get("defaultSettings") or {}
+        try:
+            reply = worker.request(
+                "generate",
+                timeout=generate_timeout_s(seconds, variations, variant["id"]),
+                stall_limits=stall_limits(seconds, variations, variant["id"]),
+                on_event=on_event,
+                cancel_check=cancel_check,
+                job=job,
+                engine=variant["engine"],
+                model=variant["engineModel"],
+                task="text2music",
+                caption=request.get("caption") or "",
+                lyrics="[Instrumental]" if request.get("instrumental") else (request.get("lyrics") or ""),
+                instrumental=bool(request.get("instrumental")),
+                vocal_language=request.get("vocalLanguage") or defaults.get("vocalLanguage") or "en",
+                seconds=seconds,
+                bpm=request.get("bpm"),
+                key=request.get("key"),
+                time_signature=request.get("timeSignature"),
+                seed=seed,
+                variations=variations,
+                steps=int(defaults.get("steps") or 8),
+                shift=float(defaults.get("shift") or 3.0),
+                planner=False,
+                write_score=bool(defaults.get("writeScore")),  # ACE Music only: the score before the song
+                src_audio=None,
+                reference_audio=None,
+                cover_strength=None,
+                repaint=None,
+                out_dir=str(out_dir.resolve()),
+                format="flac24",
+                normalize_peak_db=defaults.get("normalizePeakDb", -1.0),
+            )
+            if progress is not None:
+                progress.set_phase("save", PHASE_MESSAGES["save"])
+            tag = embed_tag_enabled()
+            items = [_save_track(t, i, variant, request, reply, tag) for i, t in enumerate(reply.get("tracks") or [])]
+        finally:
+            shutil.rmtree(out_dir, ignore_errors=True)
     return {
         "items": items,
         "seed": seed,
@@ -668,43 +669,44 @@ def generate_sound(
         elif event.get("event") == "step":
             progress.set_step(int(event.get("step") or 0), int(event.get("total") or 0))
 
-    status = worker.status()
-    if not status or status.get("model") != variant["engineModel"]:
-        if progress is not None:
-            progress.set_phase("load", PHASE_MESSAGES["load"])
-        worker.request("load", timeout=LOAD_TIMEOUT_S, cancel_check=cancel_check, engine=variant["engine"],
-                       model=variant["engineModel"], lm=None)
-    job = f"snd_{uuid.uuid4().hex[:12]}"
-    out_dir = music_env.tmp_dir() / job
-    try:
-        reply = worker.request(
-            "generate",
-            timeout=generate_timeout_s(seconds, variations, variant["id"], steps),
-            stall_limits=stall_limits(seconds, variations, variant["id"], steps),
-            on_event=on_event,
-            cancel_check=cancel_check,
-            job=job,
-            engine=variant["engine"],
-            model=variant["engineModel"],
-            task="text2sound",
-            caption=request.get("caption") or "",
-            seconds=seconds,
-            loop=bool(request.get("loop")),
-            seed=seed,
-            variations=variations,
-            steps=steps,
-            cfg_scale=float(defaults.get("cfgScale") or 1.0),
-            sampler=str(defaults.get("sampler") or "pingpong"),
-            out_dir=str(out_dir.resolve()),
-            format="flac24",
-            normalize_peak_db=defaults.get("normalizePeakDb", -1.0),
-        )
-        if progress is not None:
-            progress.set_phase("save", PHASE_MESSAGES["save"])
-        tag = embed_tag_enabled()
-        items = [_save_sound(t, i, variant, request, reply, tag) for i, t in enumerate(reply.get("tracks") or [])]
-    finally:
-        shutil.rmtree(out_dir, ignore_errors=True)
+    with worker.job():
+        status = worker.status()
+        if not status or status.get("model") != variant["engineModel"]:
+            if progress is not None:
+                progress.set_phase("load", PHASE_MESSAGES["load"])
+            worker.request("load", timeout=LOAD_TIMEOUT_S, cancel_check=cancel_check, engine=variant["engine"],
+                           model=variant["engineModel"], lm=None)
+        job = f"snd_{uuid.uuid4().hex[:12]}"
+        out_dir = music_env.tmp_dir() / job
+        try:
+            reply = worker.request(
+                "generate",
+                timeout=generate_timeout_s(seconds, variations, variant["id"], steps),
+                stall_limits=stall_limits(seconds, variations, variant["id"], steps),
+                on_event=on_event,
+                cancel_check=cancel_check,
+                job=job,
+                engine=variant["engine"],
+                model=variant["engineModel"],
+                task="text2sound",
+                caption=request.get("caption") or "",
+                seconds=seconds,
+                loop=bool(request.get("loop")),
+                seed=seed,
+                variations=variations,
+                steps=steps,
+                cfg_scale=float(defaults.get("cfgScale") or 1.0),
+                sampler=str(defaults.get("sampler") or "pingpong"),
+                out_dir=str(out_dir.resolve()),
+                format="flac24",
+                normalize_peak_db=defaults.get("normalizePeakDb", -1.0),
+            )
+            if progress is not None:
+                progress.set_phase("save", PHASE_MESSAGES["save"])
+            tag = embed_tag_enabled()
+            items = [_save_sound(t, i, variant, request, reply, tag) for i, t in enumerate(reply.get("tracks") or [])]
+        finally:
+            shutil.rmtree(out_dir, ignore_errors=True)
     return {
         "items": items,
         "seed": seed,

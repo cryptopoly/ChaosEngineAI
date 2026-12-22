@@ -13,6 +13,7 @@ stopped after ``idle_minutes`` without use, which frees all of its memory.
 from __future__ import annotations
 
 import atexit
+import contextlib
 import itertools
 import json
 import queue
@@ -20,7 +21,7 @@ import subprocess
 import threading
 import time
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 from backend_service import music_env
 
@@ -200,6 +201,19 @@ class MusicWorker:
         """A model load or a generation is running in the worker."""
         with self._pending_lock:
             return self._heavy > 0
+
+    @contextlib.contextmanager
+    def job(self) -> Iterator[None]:
+        """Busy from a job's load to its end, so nothing stops the worker between the two requests."""
+        with self._pending_lock:
+            self._in_flight += 1
+            self._heavy += 1
+        try:
+            yield
+        finally:
+            with self._pending_lock:
+                self._in_flight -= 1
+                self._heavy -= 1
 
     def _idle_watch(self) -> None:
         while True:

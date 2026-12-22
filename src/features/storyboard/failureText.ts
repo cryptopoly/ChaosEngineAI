@@ -9,14 +9,14 @@ import type { StoryboardFailure, StoryboardFailureAction, StoryboardFailureCode,
 import { sizeText, type TFn } from "./qualityText";
 
 export const FAILURE_CODES: readonly StoryboardFailureCode[] = [
-  "out-of-memory", "model-missing", "lipsync-model", "download-blocked", "video-tools-missing", "size-over-cap",
+  "out-of-memory", "model-missing", "engine-missing", "lipsync-model", "download-blocked", "video-tools-missing", "size-over-cap",
   "references-unsupported", "no-prompt", "disk-full", "cancelled", "unknown",
 ];
 export const FAILURE_ACTIONS: readonly StoryboardFailureAction[] = [
   "smaller-size", "open-models", "install-video-tools", "edit-shot", "free-disk", "retry",
 ];
 
-type FailureLike = Pick<StoryboardFailure, "code" | "kind"> & { message?: string; action?: StoryboardFailureAction | string };
+type FailureLike = Pick<StoryboardFailure, "code" | "kind" | "engine"> & { message?: string; action?: StoryboardFailureAction | string };
 
 /** The plain sentence for a failure. */
 export function failureSentence(t: TFn, failure: FailureLike | null | undefined): string {
@@ -25,6 +25,10 @@ export function failureSentence(t: TFn, failure: FailureLike | null | undefined)
       return t("board.failure.outOfMemory", { defaultValue: "There was not enough free memory to make this shot at this size." });
     case "model-missing":
       return t("board.failure.modelMissing", { defaultValue: "The model this shot needs is not installed." });
+    case "engine-missing":
+      return failure.engine
+        ? t("engineMissing.notInstalled", { engine: failure.engine, defaultValue: "This model runs on the {engine} engine, which is not installed yet." })
+        : t("board.failure.engineMissing", { defaultValue: "The engine this shot's model runs on is not installed." });
     case "lipsync-model":
       return t("board.failure.lipsyncModel", { defaultValue: "The video model in this project cannot lip-sync this shot's vocal." });
     case "download-blocked":

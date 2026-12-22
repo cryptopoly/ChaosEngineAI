@@ -2502,7 +2502,8 @@
       "actionSmallerTitle": "メモリの少なくて済む小さいサイズでこのショットを作り直します。ドラフトになるので、あとで最終用に選んでください。",
       "actionVideoModels": "動画モデルを開く",
       "actionImageModels": "画像モデルを開く",
-      "actionVideoTools": "動画ツールをインストール"
+      "actionVideoTools": "動画ツールをインストール",
+      "engineMissing": "このショットのモデルを動かすエンジンがインストールされていません。"
     },
     "quality": {
       "tag": "ドラフト {size}",
@@ -4605,5 +4606,9 @@
     "needs": "{engine} が必要",
     "alsoInstalls": "{engine} も入ります",
     "noBuild": "このモデルは {engine} で動きますが、このコンピューター向けのビルドがありません。Apple シリコン搭載の macOS 26 以降、または x86_64 プロセッサーの Windows か Linux が必要です。"
+  },
+  "waitingModel": {
+    "imageStudio": "画像スタジオを開く",
+    "videoStudio": "動画スタジオを開く"
   }
 }

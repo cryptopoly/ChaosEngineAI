@@ -9,7 +9,7 @@ import type { EngineMissing } from "../types";
 import { engineBlockedText, engineComesWithText, engineMissingText } from "./studio/engineText";
 
 /** mflux, LTX-2.3 and mlx-video have a banner with an Install button in their Studio. */
-const HAS_OWN_BANNER: ReadonlySet<string> = new Set(["mflux", "ltx2-mlx", "mlx-video"]);
+export const HAS_OWN_BANNER: ReadonlySet<string> = new Set(["mflux", "ltx2-mlx", "mlx-video"]);
 
 /** The upscaler's engine, for its dialog: the status it reads says only that the engine is missing. */
 export const UPSCALER_ENGINE: EngineMissing = {

@@ -2502,7 +2502,8 @@
       "actionSmallerTitle": "Vuelve a crear este plano a un tamaño menor que necesita menos memoria. Pasa a ser un borrador; elígelo para el final más adelante.",
       "actionVideoModels": "Abrir Modelos de video",
       "actionImageModels": "Abrir Modelos de imagen",
-      "actionVideoTools": "Instalar herramientas de video"
+      "actionVideoTools": "Instalar herramientas de video",
+      "engineMissing": "El motor del modelo de este plano no está instalado."
     },
     "quality": {
       "tag": "Borrador {size}",
@@ -4605,5 +4606,9 @@
     "needs": "Necesita {engine}",
     "alsoInstalls": "También instala {engine}",
     "noBuild": "Este modelo funciona con {engine}, que no tiene versión para este ordenador. Necesita macOS 26 o posterior en Apple Silicon, o Windows o Linux en un procesador x86_64."
+  },
+  "waitingModel": {
+    "imageStudio": "Abrir Estudio de imagen",
+    "videoStudio": "Abrir Estudio de video"
   }
 }

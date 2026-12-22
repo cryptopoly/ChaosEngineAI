@@ -1,0 +1,95 @@
+/**
+ * M1: a film whose model is on the disk but whose engine is not says so on every screen, in the words of the one engine
+ * check, and never that no model is installed. Rendered with the real English texts.
+ */
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import type { StoryboardEstimate } from "../../../api/storyboard";
+import type { LeadReady } from "../../../api/storyboardLead";
+import { MFLUX_MISSING, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
+import { adviceOptionLabel } from "../../../components/studio/adviceText";
+import type { StoryboardProject, WaitingModel } from "../../../types";
+import { failureSentence } from "../failureText";
+import { TimeLine } from "../flow/style/FlowParts";
+import { RestDialog } from "../flow/rest/RestDialog";
+import { TimeTable } from "../flow/overview/TimeTable";
+import { timeRows } from "../flow/overview/overviewLogic";
+import { WaitingModelNote } from "../WaitingModelHelp";
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
+
+const t = (_key: string, options: Record<string, unknown> = {}) =>
+  String(options.defaultValue).replace(/\{(\w+)\}/g, (_m, name: string) => String(options[name]));
+
+const klein: WaitingModel = { id: "org/klein-mflux", name: "Klein", engineMissing: MFLUX_MISSING };
+const ltx: WaitingModel = { id: "org/ltx-gguf", name: "LTX-2.5", engineMissing: SDCPP_MISSING };
+const KLEIN_WAITS = "Klein: This model runs on the mflux engine, which is not installed yet.";
+const LTX_WAITS = "LTX-2.5: This model runs on stable-diffusion.cpp, which this copy of ChaosEngineAI does not include, so it cannot be used here.";
+const NONE_INSTALLED = /(No|no) (picture|clip|picture or clip|image) model is installed/;
+
+const ready = {
+  resolutions: {}, roomGb: 24, lookModels: [], canStart: false,
+  lines: [
+    { id: "pictures", level: "stop", code: "engine-missing", model: "Klein", modelId: klein.id, waiting: klein },
+    { id: "clips", level: "stop", code: "engine-missing", model: "LTX-2.5", modelId: ltx.id, waiting: ltx },
+  ],
+} as unknown as LeadReady;
+
+const estimate = (over: Partial<StoryboardEstimate>) =>
+  ({ what: "both", stills: 2, clips: 2, seconds: null, missing: ["No image model can run yet."], waiting: { image: klein, video: ltx }, ...over }) as StoryboardEstimate;
+
+describe("a film's model that waits for its engine", () => {
+  it("Do the rest gives the reason and the way that helps: the engine's Studio, or another model", () => {
+    const film = { id: "p1", revision: 1, defaults: {}, shots: [], references: { characters: [], places: [], styles: [] } } as unknown as StoryboardProject;
+    const html = renderToStaticMarkup(
+      <RestDialog project={film} ready={ready} chat={{ loadedChatModel: "Qwen", chatModels: [{ key: "q", label: "Qwen" }] }} hours={2}
+        rest={{ current: "pictures", steps: [{ id: "pictures", state: "todo" }, { id: "clips", state: "todo" }] }}
+        stepNames={{ style: "Style", cast: "Cast", shots: "Shots", pictures: "Pictures", clips: "Clips", timeline: "Timeline" }}
+        onOpenAppTab={vi.fn()} onStart={vi.fn()} onCancel={vi.fn()} />,
+    );
+    expect(html).toContain(KLEIN_WAITS);
+    expect(html).toContain(">Open Image Studio<");
+    expect(html).toContain(LTX_WAITS);
+    expect(html).toContain(">Get a clip model<"); // its engine cannot be installed here
+    expect(html).not.toContain("Get a picture model");
+    expect(html).not.toMatch(NONE_INSTALLED);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Start<\/button>/);
+  });
+
+  it("Overview's times say it instead of a model to install", () => {
+    const table = (pictures: StoryboardEstimate) => renderToStaticMarkup(
+      <TimeTable draftSize={null} fullSize={{ width: 1280, height: 720 }} musicModel="none"
+        rows={timeRows({ shots: 2, seconds: 10, musicSeconds: 10, music: "none", pictures, draftClips: estimate({}), fullClips: estimate({}) })} />,
+    );
+    const nothingKnown = table(estimate({}));
+    expect(nothingKnown).toContain(KLEIN_WAITS);
+    expect(nothingKnown.split(LTX_WAITS)).toHaveLength(2); // once, though two lines wait for it
+    const picturesKnown = table(estimate({ stillSeconds: 40 }));
+    expect(picturesKnown).toMatch(/data-row="draftClips">((?!<\/tr>).)*stable-diffusion.cpp engine not installed/);
+    for (const html of [nothingKnown, picturesKnown]) expect(html).not.toMatch(/no model installed|model is installed/);
+  });
+
+  it("Style and Cast say it where the time would be", () => {
+    const html = renderToStaticMarkup(<TimeLine estimate={null} count={4} missing={["Klein is downloaded."]} waiting={klein} />);
+    expect(html).toContain(KLEIN_WAITS);
+    expect(html).not.toContain("Klein is downloaded.");
+  });
+
+  it("a failed shot names the engine", () => {
+    expect(failureSentence(t, { code: "engine-missing", kind: "clip", engine: "LTX-2.3 MLX" })).toBe("This model runs on the LTX-2.3 MLX engine, which is not installed yet.");
+    expect(failureSentence(t, { code: "engine-missing", kind: "clip" })).toBe("The engine this shot's model runs on is not installed.");
+  });
+
+  it("the pickers mark it, recommended or not, and Overview says it under the picker with the way to its engine", () => {
+    const row = { id: ltx.id, availableLocally: true, engineMissing: SDCPP_MISSING };
+    const recommended = { ...row, advice: [{ job: "clip-from-picture", pick: "best", id: ltx.id } as never] };
+    expect(adviceOptionLabel(t, "LTX-2.5", row, ["clip-from-picture"])).toBe("LTX-2.5 · Needs stable-diffusion.cpp");
+    expect(adviceOptionLabel(t, "LTX-2.5", recommended, ["clip-from-picture"])).toBe("LTX-2.5 (recommended) · Needs stable-diffusion.cpp");
+    // Not on the disk: its download brings the engine.
+    expect(adviceOptionLabel(t, "LTX-2.5", { ...recommended, availableLocally: false }, ["clip-from-picture"])).toBe("LTX-2.5 (recommended)");
+    const note = renderToStaticMarkup(<WaitingModelNote ready={ready} line="pictures" onOpenAppTab={vi.fn()} />);
+    expect(note).toContain(KLEIN_WAITS);
+    expect(note).toContain(">Open Image Studio<");
+    expect(renderToStaticMarkup(<WaitingModelNote ready={null} line="pictures" />)).toBe("");
+  });
+});

@@ -3,7 +3,7 @@
  * runs in the backend, so nothing here streams: the screen polls `fetchLead` for the thread, the turn in progress,
  * the run and the job that is rendering.
  */
-import type { ModelAdvicePick, PictureInput } from "../types";
+import type { ModelAdvicePick, PictureInput, WaitingModel } from "../types";
 import type { ChatMessage, KeepGoingRun, StudioJob, StudioPlan, ToolCallInfo } from "../types";
 import { request } from "./storyboard";
 
@@ -69,6 +69,8 @@ export interface LeadReadyLine {
   code: string;
   model?: string | null;
   modelId?: string | null;
+  /** `engine-missing`: the model is on the disk and waits for its engine. */
+  waiting?: WaitingModel;
   finalModel?: string | null;
   /** The catalogue's pick for this line's job on this computer, installed or not; null when nothing can do it. */
   recommended?: ModelAdvicePick | null;

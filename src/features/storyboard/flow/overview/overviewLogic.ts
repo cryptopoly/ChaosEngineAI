@@ -5,7 +5,7 @@
  * computer; music is always Estimated (its figures were timed on another computer). A line with no figure says why.
  */
 import type { StoryboardEstimate } from "../../../../api/storyboard";
-import type { StoryboardQuality } from "../../../../types";
+import type { StoryboardQuality, WaitingModel } from "../../../../types";
 import { LENGTH_CHOICES, lengthLabel } from "../../planLogic";
 
 /** A film's length, as `Plan.filmSeconds` allows it. */
@@ -53,6 +53,8 @@ export interface TimeFigure {
   measured: boolean;
   /** Why there is no figure. */
   why?: "no-shots" | "no-model" | "none";
+  /** "no-model": the one on the disk that waits for its engine, if there is one. */
+  waiting?: WaitingModel;
 }
 
 export type TimeRowId = "pictures" | "draftClips" | "fullClips" | "music";
@@ -83,7 +85,7 @@ function fromEstimate(estimate: StoryboardEstimate | null, part: "stillSeconds" 
   if (shots === 0) return { seconds: null, measured: false, why: "no-shots" };
   if (!estimate) return { seconds: null, measured: false };
   const seconds = estimate[part] ?? null;
-  if (seconds == null) return { seconds: null, measured: false, why: estimate.missing.length ? "no-model" : undefined };
+  if (seconds == null) return { seconds: null, measured: false, why: estimate.missing.length ? "no-model" : undefined, waiting: estimate.waiting?.[part === "stillSeconds" ? "image" : "video"] };
   return { seconds, measured: estimate.basis === "measured" };
 }
 

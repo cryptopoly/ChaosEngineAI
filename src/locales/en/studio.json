@@ -2502,7 +2502,8 @@
       "actionSmallerTitle": "Makes this shot again at a smaller size that needs less memory. It becomes a draft; choose it for final later.",
       "actionVideoModels": "Open Video Models",
       "actionImageModels": "Open Image Models",
-      "actionVideoTools": "Install video tools"
+      "actionVideoTools": "Install video tools",
+      "engineMissing": "The engine this shot's model runs on is not installed."
     },
     "quality": {
       "tag": "Draft {size}",
@@ -4605,5 +4606,9 @@
     "needs": "Needs {engine}",
     "alsoInstalls": "Also installs {engine}",
     "noBuild": "This model runs on {engine}, which has no build for this computer. It needs macOS 26 or newer on Apple Silicon, or Windows or Linux on an x86_64 processor."
+  },
+  "waitingModel": {
+    "imageStudio": "Open Image Studio",
+    "videoStudio": "Open Video Studio"
   }
 }

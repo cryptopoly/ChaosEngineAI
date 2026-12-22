@@ -2502,7 +2502,8 @@
       "actionSmallerTitle": "以更小、占用内存更少的尺寸重新制作此镜头。它会变成草稿；之后再选入定稿。",
       "actionVideoModels": "打开视频模型",
       "actionImageModels": "打开图像模型",
-      "actionVideoTools": "安装视频工具"
+      "actionVideoTools": "安装视频工具",
+      "engineMissing": "此镜头所用模型的引擎尚未安装。"
     },
     "quality": {
       "tag": "草稿 {size}",
@@ -4605,5 +4606,9 @@
     "needs": "需要 {engine}",
     "alsoInstalls": "同时安装 {engine}",
     "noBuild": "此模型需要 {engine}，但它没有适用于这台电脑的版本。它需要搭载 Apple 芯片且系统为 macOS 26 或更高版本的 Mac，或使用 x86_64 处理器的 Windows 或 Linux 电脑。"
+  },
+  "waitingModel": {
+    "imageStudio": "打开图像工作室",
+    "videoStudio": "打开视频工作室"
   }
 }

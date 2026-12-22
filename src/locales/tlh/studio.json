@@ -2502,7 +2502,8 @@
       "actionSmallerTitle": null,
       "actionVideoModels": null,
       "actionImageModels": null,
-      "actionVideoTools": null
+      "actionVideoTools": null,
+      "engineMissing": null
     },
     "quality": {
       "tag": null,
@@ -4605,5 +4606,9 @@
     "needs": null,
     "alsoInstalls": null,
     "noBuild": null
+  },
+  "waitingModel": {
+    "imageStudio": null,
+    "videoStudio": null
   }
 }

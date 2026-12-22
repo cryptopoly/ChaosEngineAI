@@ -2502,7 +2502,8 @@
       "actionSmallerTitle": "Refaz este plano em um tamanho menor, que usa menos memória. Ele vira um rascunho; escolha-o para o final depois.",
       "actionVideoModels": "Abrir modelos de vídeo",
       "actionImageModels": "Abrir modelos de imagens",
-      "actionVideoTools": "Instalar ferramentas de vídeo"
+      "actionVideoTools": "Instalar ferramentas de vídeo",
+      "engineMissing": "O motor do modelo deste plano não está instalado."
     },
     "quality": {
       "tag": "Rascunho {size}",
@@ -4605,5 +4606,9 @@
     "needs": "Precisa do {engine}",
     "alsoInstalls": "Também instala {engine}",
     "noBuild": "Este modelo funciona com {engine}, que não tem versão para este computador. É preciso macOS 26 ou mais recente em Apple Silicon, ou Windows ou Linux em um processador x86_64."
+  },
+  "waitingModel": {
+    "imageStudio": "Abrir Estúdio de imagem",
+    "videoStudio": "Abrir Estúdio de vídeo"
   }
 }

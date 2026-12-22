@@ -7,6 +7,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { LeadReady } from "../../../../api/storyboardLead";
 import type { MusicModelVariant, StoryboardProject } from "../../../../types";
 import { audioChoices, isReady, useAudioModels } from "./audioModels";
 import { hasCast } from "../../castLock";
@@ -17,6 +18,7 @@ import type { ProjectAppTab } from "../../ProjectShell";
 import { useStillModels } from "../../useStillModels";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { VoicePicker } from "../../VoicePicker";
+import { WaitingModelNote } from "../../WaitingModelHelp";
 import { Icon } from "./icons";
 
 export interface ModelsCardProps {
@@ -26,13 +28,15 @@ export interface ModelsCardProps {
   videoModels: ModelChoice[];
   chat: PlanChatDeps;
   onOpenAppTab?: (tab: ProjectAppTab, search?: string) => void;
+  /** The ready check: which model waits for its engine. */
+  ready?: LeadReady | null;
   /** Changes when the header's Project settings asks for the models: the card comes into view. */
   openRequest?: number;
   /** False while the lead's "Before we start" list is on screen: it carries the words-only notice already. */
   adviceNotice?: boolean;
 }
 
-export function ModelsCard({ story, project, imageModels, videoModels, chat, onOpenAppTab, openRequest, adviceNotice = true }: ModelsCardProps) {
+export function ModelsCard({ story, project, imageModels, videoModels, chat, onOpenAppTab, ready, openRequest, adviceNotice = true }: ModelsCardProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const d = project.defaults;
@@ -130,6 +134,7 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
           automaticLabel={pictures.automaticLabel ?? (imageModels.length === 0 ? noneYet : undefined)} secondsOf={secondsOf} hint={pictures.hint} />
         <FilmModelAdvice kind="image" automaticHint={false} value={d.imageModel} cast={cast} notice={adviceNotice}
           onPick={(id) => set({ imageModel: id, finalImageModel: id })} />
+        <WaitingModelNote ready={ready} line="pictures" onOpenAppTab={onOpenAppTab} />
         {imageModels.length === 0 ? getModel("image-models", kinds.pictures) : null}
       </div>
 
@@ -138,6 +143,7 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
           value={d.videoModel} choices={videoModels} disabled={busy} onChange={(id) => set({ videoModel: id })}
           automaticLabel={videoModels.length === 0 ? noneYet : undefined} />
         <FilmModelAdvice kind="video" value={d.videoModel} notice={adviceNotice} onPick={(id) => set({ videoModel: id })} />
+        <WaitingModelNote ready={ready} line="clips" onOpenAppTab={onOpenAppTab} />
         {videoModels.length === 0 ? getModel("video-models", kinds.clips) : null}
       </div>
 

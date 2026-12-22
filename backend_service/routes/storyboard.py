@@ -502,7 +502,17 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
     from backend_service.helpers.chat_room import verdict
 
     out["room"] = verdict(request.app.state.chaosengine, out.get("peakGb"))
+    out["waiting"] = _waiting(request, project, image=bool(why_image), video=bool(why_video))
     return out
+
+
+def _waiting(request: Request, project: Any, **unusable: bool) -> dict[str, Any]:
+    """Per kind no model can run for, the one on the disk that waits for its engine, for the screens to say so."""
+    from backend_service.mcp_bridge.models import waiting_model
+
+    found = {kind: waiting_model(request.app.state.chaosengine, kind, film_model_id(request, project, kind))
+             for kind, off in unusable.items() if off}
+    return {kind: waiting for kind, waiting in found.items() if waiting}
 
 
 @router.get("/api/storyboard/projects/{project_id}/batches/{batch_id}")

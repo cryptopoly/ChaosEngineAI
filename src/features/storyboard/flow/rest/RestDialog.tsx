@@ -17,6 +17,7 @@ import { priceCandidates } from "../style/candidatesApi";
 import { formatSeconds } from "../style/flowRefsLogic";
 import { linesSecondsPer, restProblems, restRows, restVoiceNames, type RestProblem, type RestRow } from "./restLogic";
 import { getAmbience } from "../../sound/soundApi";
+import { WaitingModelHelp, waitingText } from "../../WaitingModelHelp";
 import { useVoiceList } from "../../useVoiceList";
 import { getLinesState } from "../../voices/voicesApi";
 
@@ -35,7 +36,7 @@ export interface RestDialogProps {
   /** Hours the run's renders are approved for. */
   hours: number;
   busy?: boolean;
-  onOpenAppTab?: (tab: ProjectAppTab) => void;
+  onOpenAppTab?: (tab: ProjectAppTab, search?: string) => void;
   onStart: () => void;
   onCancel: () => void;
   /** The estimate routes (tests). */
@@ -257,6 +258,8 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
         return <>{t("flow.rest.dialog.noPictures", { defaultValue: "No picture model is installed." })} {get("image-models", t("flow.rest.dialog.getPictures", { defaultValue: "Get a picture model" }))}</>;
       case "noClips":
         return <>{t("flow.rest.dialog.noClips", { defaultValue: "No clip model is installed." })} {get("video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" }))}</>;
+      case "waiting":
+        return <>{waitingText(p.model)} <WaitingModelHelp model={p.model} kind={p.media} onOpenAppTab={onOpenAppTab} /></>;
     }
   }
 

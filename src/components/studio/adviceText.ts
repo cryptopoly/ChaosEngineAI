@@ -3,7 +3,7 @@
  * catalogue recommends for a job on this computer, and the picker order that puts it first. The facts come from
  * the backend (`pictureInput` and `advice` on each catalogue row); nothing here names a model.
  */
-import type { AdviceJob, ModelAdvicePick, PictureInput } from "../../types";
+import type { AdviceJob, EngineMissing, ModelAdvicePick, PictureInput } from "../../types";
 import { engineComesWithText, engineMissingText } from "./engineText";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
@@ -11,6 +11,8 @@ type TFn = (key: string, options: Record<string, unknown>) => string;
 interface Advised {
   id: string;
   advice?: ModelAdvicePick[];
+  availableLocally?: boolean;
+  engineMissing?: EngineMissing | null;
 }
 
 /** "Takes pictures: keeps a character's look (up to 4)", "Starts from a picture", "Words only: ...". */
@@ -67,13 +69,18 @@ export function recommendedFamiliesFirst<F extends { variants: Advised[] }>(fami
   return sorted.map((family, index) => ({ family, index })).sort((a, b) => weight(a.family) - weight(b.family) || a.index - b.index).map((entry) => entry.family);
 }
 
-/** A picker option's text: the name, marked when it is the recommended or the faster pick. */
+/** A picker option's text: the name, marked when it is the recommended or the faster pick, and when the model is on the
+ * disk but cannot be used until its engine is installed. */
 export function adviceOptionLabel(t: TFn, name: string, row: Advised, jobs: readonly AdviceJob[]): string {
   const pick = adviceOf(row, jobs);
-  if (pick === null) return name;
-  return pick.pick === "best"
-    ? t("advice.recommendedOption", { name, defaultValue: "{name} (recommended)" })
-    : t("advice.fasterOption", { name, defaultValue: "{name} (faster)" });
+  const label = pick === null
+    ? name
+    : pick.pick === "best"
+      ? t("advice.recommendedOption", { name, defaultValue: "{name} (recommended)" })
+      : t("advice.fasterOption", { name, defaultValue: "{name} (faster)" });
+  return row.availableLocally && row.engineMissing
+    ? `${label} · ${t("engineMissing.needs", { engine: row.engineMissing.name, defaultValue: "Needs {engine}" })}`
+    : label;
 }
 
 /** "FLUX Kommunity licence: limits commercial use." or null when the licence is open. */

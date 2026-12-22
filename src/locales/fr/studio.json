@@ -2502,7 +2502,8 @@
       "actionSmallerTitle": "Recrée ce plan à une taille plus petite qui demande moins de mémoire. Il devient un brouillon ; choisissez-le pour le final plus tard.",
       "actionVideoModels": "Ouvrir Modèles vidéo",
       "actionImageModels": "Ouvrir Modèles image",
-      "actionVideoTools": "Installer les outils vidéo"
+      "actionVideoTools": "Installer les outils vidéo",
+      "engineMissing": "Le moteur du modèle de ce plan n’est pas installé."
     },
     "quality": {
       "tag": "Brouillon {size}",
@@ -4605,5 +4606,9 @@
     "needs": "Nécessite {engine}",
     "alsoInstalls": "Installe aussi {engine}",
     "noBuild": "Ce modèle fonctionne avec {engine}, qui n'existe pas en version pour cet ordinateur. Il faut macOS 26 ou plus récent sur Apple Silicon, ou Windows ou Linux sur un processeur x86_64."
+  },
+  "waitingModel": {
+    "imageStudio": "Ouvrir le Studio image",
+    "videoStudio": "Ouvrir le Studio vidéo"
   }
 }

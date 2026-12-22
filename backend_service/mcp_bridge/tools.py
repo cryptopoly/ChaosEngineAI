@@ -258,7 +258,7 @@ def _pick_variant(ctx: Any, kind: str, model: str | None) -> dict[str, Any]:
         missing_engine = bridge_models.downloaded_without_engine(_state(ctx), kind, model)
         if missing_engine:
             # The weights are on disk; saying "not installed" sent people to download them again.
-            raise ToolError(f"'{model}' is downloaded, but it cannot run here. {missing_engine[1]}")
+            raise ToolError(f"{missing_engine[0]} is downloaded, but it cannot run here. {missing_engine[1]}")
         raise ToolError(
             f"'{model}' is not an installed {kind} model. Installed: {', '.join(sorted(installed)) or 'none'}."
         )

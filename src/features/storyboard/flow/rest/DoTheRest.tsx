@@ -28,7 +28,7 @@ export interface DoTheRestProps {
   project: StoryboardProject | null;
   ready: LeadReady | null;
   chat: PlanChatDeps;
-  onOpenAppTab?: (tab: ProjectAppTab) => void;
+  onOpenAppTab?: (tab: ProjectAppTab, search?: string) => void;
 }
 
 /** The writer's state in the header: the loaded chat model, or "No writer". */

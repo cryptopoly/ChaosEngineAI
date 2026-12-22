@@ -353,7 +353,7 @@ def _merge_item(key: str, current: dict[str, Any], target: dict[str, Any], other
             continue  # changed since by work that is not undoable; keep it
         merged[field] = json.loads(json.dumps(value))
     if key == "shots":
-        _replay_basis(merged, target, other)
+        _replay_notes(merged, target, other)
         known = {t["id"] for t in merged.get("takes", [])}
         merged["takes"] = merged.get("takes", []) + [json.loads(json.dumps(t)) for t in target.get("takes", []) if t["id"] not in known]
         ids = {t["id"] for t in merged["takes"]}
@@ -362,15 +362,23 @@ def _merge_item(key: str, current: dict[str, Any], target: dict[str, Any], other
     return merged
 
 
-def _replay_basis(merged: dict[str, Any], target: dict[str, Any], other: dict[str, Any] | None) -> None:
-    """A change that kept takes fresh wrote what they were made from anew (``deps.name_models``): its Undo or Redo puts
-    that back too, or the shots would read as changed."""
-    was = {t["id"]: t.get("basis") for t in target.get("takes", [])}
-    left = {t["id"]: t.get("basis") for t in (other or {}).get("takes", [])}
+def _replay_notes(merged: dict[str, Any], target: dict[str, Any], other: dict[str, Any] | None) -> None:
+    """A change that kept takes fresh wrote what they and their pictures were made from anew (``deps.kept_fresh``), and
+    a pick says that a picture is right (``deps.note_pick``): Undo or Redo puts that back too, or the shots would read
+    as changed. What was written since stays, except on a pick: only the app's own writes come after it there."""
+    was = {t["id"]: t for t in target.get("takes", [])}
+    left = {t["id"]: t for t in (other or {}).get("takes", [])}
     for take in merged.get("takes", []):
-        i = take["id"]
-        if i in was and i in left and was[i] != left[i] and take.get("basis") == left[i]:
-            take["basis"] = was[i]
+        then, now = was.get(take["id"]), left.get(take["id"])
+        if then is None or now is None:
+            continue
+        if then.get("basis") != now.get("basis") and take.get("basis") == now.get("basis"):
+            take["basis"] = then.get("basis")
+        then, now, notes = then.get("settings") or {}, now.get("settings") or {}, take.setdefault("settings", {})
+        for key in deps.TAKE_NOTES:
+            if then.get(key) != now.get(key) and (key == "stillPicked" or notes.get(key) == now.get(key)):
+                notes.pop(key, None)
+                notes.update({key: then[key]} if key in then else {})
 
 
 def _apply_side(data: dict[str, Any], side: dict[str, Any], other: dict[str, Any] | None = None,

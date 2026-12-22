@@ -37,7 +37,7 @@ INSTALL_JOBS: dict[str, tuple[str, str]] = {
     "music": ("backend_service.music_env", "_JOB"),
     "ACE Music": ("backend_service.music_acemusic_env", "_JOB"),
     "sounds": ("backend_service.music_sound_env", "_JOB"),
-    "modelMove": ("backend_service.routes.storage", "_MOVE_JOB"),
+    "modelMove": ("backend_service.helpers.model_move", "JOB"),
 }
 
 _ENDED = ("idle", "done", "error", "failed", "cancelled")

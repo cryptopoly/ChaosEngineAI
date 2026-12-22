@@ -53,8 +53,8 @@ STARTS = {
         video_upscale.jobs:UpscaleJobs.start video_upscale.pipeline:process_segment video_upscale.quality_worker:process_segment
         inference.controller:RuntimeController._run_converter inference.controller:RuntimeController._run_quality_probe
         inference.conversion_progress:run_watched
-        state.downloads:start_download state._helpers:_spawn_snapshot_download voice_clone:start_download voice_kokoro_onnx:start_download
-        music_weight_copy:start routes.storage:start_model_move
+        state.downloads:_start_reserved state._helpers:_spawn_snapshot_download voice_clone:start_download voice_kokoro_onnx:start_download
+        music_weight_copy:start helpers.model_move:start
         voice_env:start_install voice_env:_run voice_env:_install_watermark music_env:start_install music_env:_run
         music_acemusic_env:start_install music_acemusic_env:_run music_sound_env:start_install music_sound_env:_run
         mlx_video_wan_installer:_run_convert video_upscale.quality_addon:start_install video_upscale.quality_addon:_run
@@ -81,6 +81,7 @@ STARTS = {
     "watches, measures or reads ahead: done again when it is next needed": """
         app:_lifespan app:_watch_parent_and_exit helpers.chat_room:ChatRoom._watch helpers.gguf_header:_schedule_flush
         helpers.hardware_class:_metal_info helpers.hf_stats:refresh_in_background helpers.step_watchdog:StepWatchdog.__enter__
+        helpers.stop_on_cancel:stop_on_cancel
         inference.controller:RuntimeController.start_capability_probe mcp_bridge.progress:stream model_events:ModelEventLog._ensure_writer
         routes.diagnostics:_cached_dir_size state.__init__:ChaosEngineState._announce_backend_readiness_when_known
         state.__init__:ChaosEngineState._kick_library_scan storyboard.batch:_look_unless_stopped storyboard.look_check:studio_look_later

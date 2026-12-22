@@ -6,6 +6,8 @@ import importlib
 import os
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,13 +16,15 @@ from unittest import mock
 from fastapi.testclient import TestClient
 
 from backend_service.app import create_app
+from backend_service.storyboard.batch import Batch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 MODELS = {"image": {"id": "org/stills", "name": "Stills"}, "video": {"id": "org/clips", "name": "Clips"}}
 
 
 class StudioRunCheckTests(unittest.TestCase):
-    def run_check(self, which, *patches):
+    def run_check(self, which, *patches, late=0.0):
+        """``late``: seconds each request takes on its way, so that what the app does in the background goes on."""
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name) / "storyboards"
@@ -35,6 +39,7 @@ class StudioRunCheckTests(unittest.TestCase):
             client = TestClient(create_app(api_token="t"))
 
             def http(method, path, *, body=None, content_type=None, timeout=0):
+                time.sleep(late)
                 headers = {"Authorization": "Bearer t", **({"Content-Type": content_type} if content_type else {})}
                 response = client.request(method, path, content=body, headers=headers)
                 return response.status_code, response.content
@@ -50,6 +55,13 @@ class StudioRunCheckTests(unittest.TestCase):
         return (mock.patch("backend_service.storyboard.automatic.film_model_id", lambda request, project, kind: None),
                 mock.patch("backend_service.routes.storyboard._project_variant", lambda request, kind, model: (MODELS[kind], None)))
 
+    def stale_naming(self):
+        """The models named as Start wrote them before ST-1: every shot turns stale, so a run starts."""
+        def plain(project, named, names=None):
+            project.defaults = project.defaults.model_copy(update=named)
+
+        return mock.patch("backend_service.storyboard.deps.name_models", plain)
+
     def test_start_names_the_models_and_keeps_the_film(self):
         status, reason, detail = self.run_check("start", *self.models())
         self.assertEqual((status, reason), ("pass", ""))
@@ -60,11 +72,21 @@ class StudioRunCheckTests(unittest.TestCase):
         self.assertEqual((status, reason, detail["named"]), ("pass", "", {}))
 
     def test_start_fails_when_naming_the_models_makes_the_film_stale(self):
-        def plain(project, named, names=None):  # as Start wrote them before ST-1
-            project.defaults = project.defaults.model_copy(update=named)
-
-        status, reason, _ = self.run_check("start", *self.models(), mock.patch("backend_service.storyboard.deps.name_models", plain))
+        status, reason, _ = self.run_check("start", *self.models(), self.stale_naming())
         self.assertEqual(status, "fail", reason)
+
+    def test_start_deletes_its_film_after_the_pictures_it_should_not_have_started(self):
+        making, run = threading.Event(), Batch.run
+
+        def slow(batch):  # still at its first picture when the check comes to delete the film
+            making.set()
+            time.sleep(1.5)
+            run(batch)
+
+        status, reason, _ = self.run_check("start", *self.models(), self.stale_naming(), mock.patch.object(Batch, "run", slow),
+                                           late=0.2)
+        self.assertEqual(status, "fail", reason)
+        self.assertTrue(making.is_set())
 
     def test_stop_and_carry_on(self):
         status, reason, detail = self.run_check("stop")

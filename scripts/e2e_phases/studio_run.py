@@ -92,6 +92,9 @@ def start(suite: Any):
         if code != 200 or ((lead or {}).get("rest") or {"current": "?"}).get("current") is not None:
             return "fail", f"every step of the made film should be done: HTTP {code} {(lead or {}).get('rest')}", {}
         code, answer = api.call("POST", f"{base}/start", {"grant": "auto", "hours": 1, "job": "rest"})
+        if code == 200:  # it should not have: end the run first, since a project at work can't be deleted
+            api.call("POST", f"{base}/stop")
+            _run_until(api, base, _ended)
         after = _reload(api)
         named = {k: after["defaults"].get(k) for k in ("imageModel", "videoModel") if after["defaults"].get(k)}
         if code != 409 or "is done" not in str(answer):

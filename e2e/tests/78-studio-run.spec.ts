@@ -1,0 +1,191 @@
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import type { APIRequestContext, Page, Route } from "@playwright/test";
+import { test, expect } from "./fixtures";
+import { API_BASE, TOKEN, openProject, openProjectTab, seedProject } from "./helpers";
+import { loadFilm, mockVariationRuns, op, sampleFilm } from "./variationsMocks";
+
+// Full review, Studio Projects and Do the rest: what the owner sees while a run works on the film and after it.
+// ST-2: the Song stage shows for every film whose shot list is a music video's, however it was started.
+// ST-3: while Do the rest holds the project, its own Stop is the one way to stop.
+// ST-5: no second Make while a run started by hand works.
+// ST-8: Redo all shots asks first when pictures or clips would leave the film.
+// The run's backend has no model, so a run at work is served by route mocks of the project's batches and of the run's
+// snapshot, as in spec 55.
+
+const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
+// Screenshots, both themes at both desktop widths, when E2E_SHOTS_DIR is set; otherwise nowhere.
+const shotsDir = process.env.E2E_SHOTS_DIR;
+
+async function look(page: Page, name: string): Promise<void> {
+  if (!shotsDir) return;
+  mkdirSync(shotsDir, { recursive: true });
+  const size = page.viewportSize();
+  for (const width of [1100, 1400]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
+      await page.screenshot({ path: path.join(shotsDir, `${name}-${width}-${theme}.png`), animations: "disabled" });
+    }
+  }
+  if (size) await page.setViewportSize(size);
+}
+
+async function edit(request: APIRequestContext, id: string, name: string, args: Record<string, unknown>) {
+  const url = `${API_BASE}/api/storyboard/projects/${id}`;
+  const { project } = (await (await request.get(url, { headers })).json()) as { project: { revision: number } };
+  const done = await request.post(`${url}/ops`, { headers, data: { revision: project.revision, op: name, args } });
+  expect(done.ok(), `${name} -> ${done.status()} ${await done.text()}`).toBeTruthy();
+}
+
+type Batch = Record<string, unknown> & { id: string; state: string };
+
+const batchOf = (shotIds: string[], kind: "still" | "clip", state: string, over: Record<string, unknown> = {}): Batch => ({
+  id: "b-run", what: kind, force: false, draft: false, state, createdAt: Date.now() / 1000, finishedAt: null, pauseReason: state === "paused" ? "user" : null,
+  results: shotIds.map((shotId, i) => ({ shotId, kind, state: i === 0 && state === "running" ? "running" : "queued", takeId: null, error: null })),
+  ...over,
+});
+
+/** The project's payload carries `current.batch` as its newest batch, and its status route answers with it. */
+async function mockBatch(page: Page, id: string, current: { batch: Batch }) {
+  const base = `/api/storyboard/projects/${id}`;
+  await page.route(new RegExp(`${base}(/ops)?$`), async (route: Route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as { project?: { batches: unknown[] } };
+    if (body.project) body.project.batches = [...body.project.batches, current.batch];
+    await route.fulfill({ response, json: body });
+  });
+  await page.route(new RegExp(`${base}/batches/${current.batch.id}$`), async (route: Route) => {
+    const film = await loadFilm(page.request, id);
+    await route.fulfill({ json: { batch: current.batch, revision: film.revision, progress: null } });
+  });
+}
+
+const STEPS = ["style", "cast", "shots", "pictures", "clips", "timeline"];
+const restAt = (current: string | null, making = false) => ({
+  current, making, steps: STEPS.map((step) => ({ id: step, state: current !== null && STEPS.indexOf(step) >= STEPS.indexOf(current) ? "todo" : "done" })),
+});
+const run = (over: Record<string, unknown> = {}) => ({
+  runId: "kg-1", sessionId: "lead-x", state: "waiting", phase: "waiting_job", nudges: 2, cap: 20, goal: "g", projectId: "x",
+  startedAt: 1, updatedAt: 2, noProgress: 0, stopCode: null, stopReason: null, stopDetail: null, stoppedAt: null,
+  resumable: true, gpuMode: "auto", turnRunning: false, pendingPlans: 0, messageCount: 2, job: "rest",
+  grant: { mode: "auto", until: 9, secondsLeft: 5400 }, lastGrant: null, ...over,
+});
+
+/** Serve the run's snapshot; `current.snapshot` can change while the page is open. Returns the posts it got. */
+async function mockRun(page: Page, id: string, current: { snapshot: Record<string, unknown> }): Promise<string[]> {
+  const posts: string[] = [];
+  await page.route(`**/api/storyboard/projects/${id}/lead**`, async (route: Route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith("/ready")) return route.fallback();
+    if (route.request().method() === "POST") posts.push(url.pathname.split("/lead/")[1] ?? "");
+    await route.fulfill({ json: {
+      projectId: id, sessionId: `lead-${id}`, messageCount: 2, messages: [], resting: false, job: null, notes: [], kept: [],
+      turn: { running: false, plans: [], partial: null }, run: null, rest: restAt("clips"), ...current.snapshot,
+    } });
+  });
+  return posts;
+}
+
+const rail = (page: Page) => page.getByRole("tablist", { name: "Project" });
+const card = (page: Page) => page.locator(".project-shell__run-card");
+
+test.use({ viewport: { width: 1400, height: 900 }, colorScheme: "dark" });
+
+test("ST-2: a film whose brief or shot list is a music video's has the Song stage, however it was started", async ({ page, request }) => {
+  const film = await seedProject(request, { name: "Song Stage Film", shots: 1, prompt: "a singer on a roof" });
+  await openProject(page, film.name, "Shots");
+  await expect(rail(page).getByRole("tab", { name: /^Song/ })).toHaveCount(0);
+  // The brief says so: Automatic's shot list is a music video's, so the stage and the section where the song goes show.
+  await edit(request, film.id, "set_plan", { brief: "A music video for my song about the sea", filmSeconds: 60 });
+  await page.reload();
+  await expect(rail(page).getByRole("tab", { name: /^Song/ })).toBeVisible();
+  await rail(page).getByRole("tab", { name: /^Song/ }).click();
+  await expect(page.getByRole("region", { name: "Song" }).getByRole("button", { name: "Attach" })).toBeVisible();
+  await look(page, "st2-song-stage");
+  // Another brief takes it away again, and picking the Music video shot list brings it back.
+  await edit(request, film.id, "set_plan", { brief: "A short film about the sea", filmSeconds: 60 });
+  await page.reload();
+  await expect(rail(page).getByRole("tab", { name: /^Shots/ })).toBeVisible();
+  await expect(rail(page).getByRole("tab", { name: /^Song/ })).toHaveCount(0);
+  await edit(request, film.id, "set_plan", { template: "music-video" });
+  await page.reload();
+  await expect(rail(page).getByRole("tab", { name: /^Song/ })).toBeVisible();
+});
+
+test("ST-3: while Do the rest works, its Stop is the one way to stop", async ({ page, request }) => {
+  const film = await sampleFilm(request, "One Stop Film");
+  const ids = film.shots.map((s) => s.id);
+  const batch = { batch: batchOf(ids, "still", "running") };
+  const current = { snapshot: { run: run(), rest: restAt("pictures", true) } as Record<string, unknown> };
+  await mockBatch(page, film.id, batch);
+  const posts = await mockRun(page, film.id, current);
+  await openProject(page, film.name, "Pictures");
+  const bar = page.locator("#project-panel-pictures .batch-bar");
+  await expect(bar).toContainText("Making pictures");
+  await expect(card(page).getByRole("button", { name: "Stop", exact: true })).toBeVisible();
+  await expect(bar.getByRole("button")).toHaveCount(0);
+  await look(page, "st3-run-works");
+  await card(page).getByRole("button", { name: "Stop", exact: true }).click();
+  await expect.poll(() => posts).toContain("stop");
+  // The run is over and the pictures it had started wait: their bar has its buttons again.
+  batch.batch = batchOf(ids, "still", "paused");
+  current.snapshot = {
+    run: run({ state: "stopped", phase: "stopped", stopCode: "user_stopped", stoppedAt: 3, grant: null, lastGrant: { mode: "auto", hours: 2 } }),
+    rest: restAt("pictures"),
+  };
+  await expect(card(page)).toContainText("Paused: you stopped it.", { timeout: 15_000 });
+  await expect(bar.getByRole("button", { name: "Resume" })).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Stop the rest" })).toBeVisible();
+});
+
+test("ST-5: no second Make while a run started by hand works", async ({ page, request }) => {
+  const film = await seedProject(request, { name: "One Make Film", shots: 3, prompt: "a boat at night" });
+  const ids = (await loadFilm(request, film.id)).shots.map((s) => s.id);
+  const batch = { batch: batchOf(ids, "still", "running") };
+  await mockBatch(page, film.id, batch);
+  await openProject(page, film.name, "Pictures");
+  const panel = page.locator("#project-panel-pictures");
+  await expect(panel.locator(".batch-bar")).toContainText("Making pictures");
+  await expect(panel.getByText("0 of 3 shots have a picked picture.")).toBeVisible();
+  await expect(panel.getByRole("button", { name: /^Make a picture for/ })).toHaveCount(0);
+  await look(page, "st5-run-by-hand");
+  batch.batch = batchOf(ids, "still", "cancelled", { finishedAt: Date.now() / 1000 });
+  await expect(panel.getByRole("button", { name: "Make a picture for the 3 shots without one" })).toBeVisible({ timeout: 15_000 });
+});
+
+test("ST-8: Redo all shots asks first, with what leaves the film, and only then writes", async ({ page, request }) => {
+  const film = await sampleFilm(request, "Redo Asks Film");
+  await edit(request, film.id, "set_plan", { brief: "A lighthouse keeper and a storm", filmSeconds: 20 });
+  await page.route("**/plan/status", async (route) => {
+    const real = await route.fetch();
+    await route.fulfill({ json: { ...(await real.json()), chatModel: { name: "Mock Writer 8B", ref: "mock/writer", vision: false } } });
+  });
+  let asked = 0;
+  await page.route("**/plan/propose", (route) => {
+    asked += 1;
+    return route.fulfill({ json: {
+      model: "Mock Writer 8B", seconds: 1, sawPictures: false, note: "", shotCap: 10, capReason: "model", total: 10, fitted: 0,
+      shots: [{ title: "The storm", stillPrompt: "Waves break on the rocks", motionPrompt: "Spray rises", seconds: 10, referenceImages: [], castOut: [] }],
+    } });
+  });
+  await openProject(page, film.name, "Shots");
+  const redo = page.getByRole("button", { name: "Redo all shots" }).first();
+  await expect(redo).toBeEnabled({ timeout: 20_000 });
+  await redo.click();
+  const dialog = page.getByRole("alertdialog", { name: "Write every shot again?" });
+  await expect(dialog).toContainText("4 pictures and 4 clips");
+  await look(page, "st8-redo-asks");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(asked).toBe(0);
+  expect((await loadFilm(request, film.id)).shots).toHaveLength(4);
+  await redo.click();
+  await dialog.getByRole("button", { name: "Redo all shots" }).click();
+  await expect(page.locator(".flow-shot")).toHaveCount(1);
+  expect(asked).toBe(1);
+  // With nothing made there is nothing to lose, so it does not ask.
+  await page.getByRole("button", { name: "Redo all shots" }).first().click();
+  await expect.poll(() => asked).toBe(2);
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+});

@@ -3923,7 +3923,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "redoAsk": "重写所有镜头？",
+      "redoLoses": "为现有镜头制作的内容会随它们一起离开影片：{pictures} 张图片和 {clips} 个片段。撤销可全部恢复。"
     },
     "timeline": {
       "automatic": "自动",

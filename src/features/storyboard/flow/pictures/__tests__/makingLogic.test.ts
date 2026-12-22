@@ -8,6 +8,7 @@ import {
   canMakeClip,
   clipChoices,
   hasPictureInFilm,
+  madeCounts,
   makingSlots,
   missingClipIds,
   missingPictureIds,
@@ -54,6 +55,13 @@ describe("pictures of a shot", () => {
       shot([], { id: "f", startFrom: "upload" }),
     ];
     expect(missingPictureIds(shots)).toEqual(["a"]);
+  });
+});
+
+describe("what goes when every shot is written again (ST-8)", () => {
+  it("counts each picture once and every clip, over all the shots", () => {
+    expect(madeCounts([fourTakes(), shot([take("t9", 1, "q", null)], { id: "b" }), shot([], { id: "c" })])).toEqual({ pictures: 4, clips: 3 });
+    expect(madeCounts([shot([])])).toEqual({ pictures: 0, clips: 0 });
   });
 });
 

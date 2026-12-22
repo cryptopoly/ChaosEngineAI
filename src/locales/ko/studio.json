@@ -3923,7 +3923,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "redoAsk": "모든 샷을 다시 쓸까요?",
+      "redoLoses": "지금 샷에 맞춰 만든 것도 함께 영화에서 빠집니다: 이미지 {pictures}개, 클립 {clips}개. 실행 취소하면 모두 돌아옵니다."
     },
     "timeline": {
       "automatic": "자동",

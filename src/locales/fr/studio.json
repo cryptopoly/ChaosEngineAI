@@ -3923,7 +3923,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "redoAsk": "Réécrire tous les plans ?",
+      "redoLoses": "Ce qui a été créé pour les plans actuels quitte le film avec eux : {pictures, plural, =0 {aucune image} one {# image} other {# images}} et {clips, plural, =0 {aucun clip} one {# clip} other {# clips}}. Annuler ramène tout."
     },
     "timeline": {
       "automatic": "Automatique",

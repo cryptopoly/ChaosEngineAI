@@ -3923,7 +3923,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "redoAsk": "Escrever todos os planos de novo?",
+      "redoLoses": "O que foi feito para os planos atuais sai do filme com eles: {pictures, plural, =0 {nenhuma imagem} one {# imagem} other {# imagens}} e {clips, plural, =0 {nenhum clipe} one {# clipe} other {# clipes}}. Desfazer traz tudo de volta."
     },
     "timeline": {
       "automatic": "Automático",

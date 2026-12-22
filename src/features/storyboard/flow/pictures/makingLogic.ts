@@ -165,6 +165,14 @@ export function clipChoices(shot: StoryboardShot, quality?: Pick<StoryboardQuali
     }));
 }
 
+/** Every picture and clip made for these shots: what leaves the film when they are written again (ST-8). */
+export function madeCounts(shots: readonly StoryboardShot[]): { pictures: number; clips: number } {
+  return shots.reduce(
+    (sum, shot) => ({ pictures: sum.pictures + pictureChoices(shot).length, clips: sum.clips + clipChoices(shot).length }),
+    { pictures: 0, clips: 0 },
+  );
+}
+
 /** The size a shot's clips are made at. */
 export function shotSize(shot: Pick<StoryboardShot, "clipSize">): SizeKind {
   return shot.clipSize ?? "draft";

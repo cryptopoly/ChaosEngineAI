@@ -3923,7 +3923,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "redoAsk": "Переписать все шоты?",
+      "redoLoses": "Всё, что создано для нынешних шотов, уйдёт из фильма вместе с ними: {pictures, plural, =0 {нет картинок} one {# картинка} few {# картинки} many {# картинок} other {# картинки}} и {clips, plural, =0 {нет клипов} one {# клип} few {# клипа} many {# клипов} other {# клипа}}. «Отменить» вернёт всё."
     },
     "timeline": {
       "automatic": "Автоматически",

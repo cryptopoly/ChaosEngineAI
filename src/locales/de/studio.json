@@ -3923,7 +3923,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "redoAsk": "Alle Shots neu schreiben?",
+      "redoLoses": "Was für die jetzigen Shots erstellt wurde, verlässt den Film mit ihnen: {pictures, plural, =0 {kein Bild} one {# Bild} other {# Bilder}} und {clips, plural, =0 {kein Clip} one {# Clip} other {# Clips}}. Rückgängig bringt alles zurück."
     },
     "timeline": {
       "automatic": "Automatisch",

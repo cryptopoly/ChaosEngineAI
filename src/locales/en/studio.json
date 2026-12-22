@@ -3923,7 +3923,9 @@
       "clipMade": "clip {n} s",
       "whyBrief": "Write the brief on Overview first",
       "whyLead": "The lead is at work",
-      "whyWriter": "Needs a chat model"
+      "whyWriter": "Needs a chat model",
+      "redoAsk": "Write every shot again?",
+      "redoLoses": "What was made for the shots you have leaves the film with them: {pictures, plural, =0 {no picture} one {# picture} other {# pictures}} and {clips, plural, =0 {no clip} one {# clip} other {# clips}}. Undo brings everything back."
     },
     "timeline": {
       "automatic": "Automatic",

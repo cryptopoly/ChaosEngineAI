@@ -3923,7 +3923,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "redoAsk": "すべてのショットを書き直しますか？",
+      "redoLoses": "今のショットのために作ったものも一緒に映画から外れます: 画像 {pictures} 枚、クリップ {clips} 件。元に戻すとすべて戻ります。"
     },
     "timeline": {
       "automatic": "自動",

@@ -3,7 +3,8 @@
  * the save is refused (another window changed the project first, or the backend did not answer) the text is kept
  * per field, so the field can show the latest and still offer the user's own words back. The store lives with the
  * open project (`useStoryboard`), so a field that unmounts (the tab hides while the backend is away) finds its text
- * again when it comes back. Nothing typed is replaced without a way back.
+ * again when it comes back; a copy in this browser's storage does the same after a reload. Nothing typed is replaced
+ * without a way back.
  */
 import { createContext } from "react";
 
@@ -22,8 +23,30 @@ export interface UnsavedTextStore {
   lastFailure: UnsavedKind | null;
 }
 
-export function createUnsavedTextStore(): UnsavedTextStore {
-  const entries = new Map<string, UnsavedEntry>();
+const STORAGE_KEY = "chaosengine.studio.unsavedText";
+
+/** Per project and field; empty when this browser has no storage. */
+function readKept(): Record<string, Record<string, UnsavedEntry>> {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export function createUnsavedTextStore(projectId?: string | null): UnsavedTextStore {
+  const entries = new Map<string, UnsavedEntry>(Object.entries((projectId && readKept()[projectId]) || {}));
+  const keep = () => {
+    if (!projectId) return;
+    const { [projectId]: _before, ...others } = readKept();
+    const kept = entries.size > 0 ? { ...others, [projectId]: Object.fromEntries(entries) } : others;
+    try {
+      if (Object.keys(kept).length > 0) localStorage.setItem(STORAGE_KEY, JSON.stringify(kept));
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Full or switched off: the text is still here until the page goes.
+    }
+  };
   const listeners = new Set<() => void>();
   const store: UnsavedTextStore = {
     get: (key) => entries.get(key) ?? null,
@@ -33,6 +56,7 @@ export function createUnsavedTextStore(): UnsavedTextStore {
       if (entry && before && entry.text === before.text && entry.kind === before.kind) return;
       if (entry) entries.set(key, entry);
       else entries.delete(key);
+      keep();
       for (const listener of Array.from(listeners)) listener();
     },
     subscribe: (listener) => {

@@ -137,7 +137,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   batchRef.current = batch;
   const [batchProgress, setBatchProgress] = useState<JobProgress | StoryboardPausedProgress | null>(null);
   const [pausing, setPausing] = useState(false);
-  const [unsaved] = useState(createUnsavedTextStore);
+  const [unsaved] = useState(() => createUnsavedTextStore(projectId));
 
   const projectRef = useRef<StoryboardProject | null>(null);
   const idRef = useRef<string | null>(projectId);

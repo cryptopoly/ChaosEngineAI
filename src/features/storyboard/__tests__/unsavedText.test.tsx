@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { StoryboardProject, StoryboardShot } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
@@ -8,7 +8,8 @@ import { CaptionsPanel } from "../mixer/CaptionsPanel";
 import { PlanShotRow } from "../PlanShotRow";
 import { SongRuler } from "../song/SongRuler";
 import { createUnsavedTextStore, trackSave, UnsavedTextContext, type UnsavedTextStore } from "../unsavedText";
-import { UnsavedTextNotice } from "../useUnsavedText";
+import { UnsavedTextNotice, useUnsavedText } from "../useUnsavedText";
+import { mountHook } from "./hookRunner";
 import type { UseStoryboardResult } from "../useStoryboard";
 
 const noop = () => undefined;
@@ -85,6 +86,32 @@ describe("unsaved text store (S-O)", () => {
     await flush();
     expect(store.get("a")?.text).toBe("one");
     expect(store.get("b")).toBeNull();
+  });
+});
+
+describe("a reload", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("keeps what was typed and not saved, per project, until it is saved or given up", () => {
+    const storage = new Map<string, string>();
+    const page = new EventTarget();
+    vi.stubGlobal("window", page);
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, text: string) => storage.set(key, text),
+      removeItem: (key: string) => storage.delete(key),
+    });
+    const field = (store: UnsavedTextStore, value: string, text = value) => mountHook(() =>
+      useUnsavedText("card:s1:title", { text, dirty: text !== value, send: () => Promise.resolve(true), restore: noop, store }));
+
+    field(createUnsavedTextStore("p1"), "Door", "The red door");
+    page.dispatchEvent(new Event("pagehide"));
+    expect(field(createUnsavedTextStore("p2"), "Door").now.entry).toBeNull(); // another film's
+    const after = field(createUnsavedTextStore("p1"), "Door");
+    expect(after.now.entry).toEqual({ text: "The red door", kind: "failed" });
+
+    // It was on its way and arrived after all: nothing to put back.
+    expect(field(createUnsavedTextStore("p1"), "The red door").now.entry).toBeNull();
+    expect(storage.size).toBe(0);
   });
 });
 

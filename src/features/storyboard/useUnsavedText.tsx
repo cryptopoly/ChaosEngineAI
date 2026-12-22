@@ -3,7 +3,7 @@
  * `save(text)` sends through the field's own `send` and follows the answer; `notice` is the field's "Your text was
  * not saved" line with the text and "Put it back" (after a conflict) or "Retry" (the backend did not answer), which
  * puts the text back in the field and saves it again. A field that goes away with unsaved typing (the tab hides
- * while the backend is away) leaves its text in the project's store and finds it when it comes back.
+ * while the backend is away, the page reloads) leaves its text in the project's store and finds it when it comes back.
  */
 import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -36,7 +36,7 @@ export interface UnsavedText {
 /** The open project's store, or one of the caller's own outside a project (tests, a lone panel). */
 export function useUnsavedStore(): UnsavedTextStore {
   const shared = useContext(UnsavedTextContext);
-  const [own] = useState(createUnsavedTextStore);
+  const [own] = useState(() => createUnsavedTextStore());
   return shared ?? own;
 }
 
@@ -45,18 +45,28 @@ export function useUnsavedText(key: string, options: UnsavedTextOptions): Unsave
   const store = options.store ?? fallback;
   const subscribe = useCallback((listener: () => void) => store.subscribe(listener), [store]);
   const read = useCallback(() => store.get(key), [store, key]);
-  const entry = useSyncExternalStore(subscribe, read, read);
+  const kept = useSyncExternalStore(subscribe, read, read);
+  // A save that was on its way when the page went landed after all.
+  const landed = Boolean(kept?.text) && !options.dirty && kept?.text === options.text;
+  const entry = landed ? null : kept;
 
   const live = useRef(options);
   live.current = options;
   // Unsent typing in a field that goes away (no blur came first): keep it for when the field is back.
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const leave = () => {
       const { dirty, text } = live.current;
       if (dirty && !store.get(key)) store.set(key, { text, kind: "failed" });
-    },
-    [store, key],
-  );
+    };
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, [store, key]);
+  useEffect(() => {
+    if (landed) store.set(key, null);
+  }, [landed, store, key]);
 
   const track = useCallback((text: string, result: SaveResult) => trackSave(store, key, text, result), [store, key]);
   const save = useCallback((text: string) => track(text, live.current.send(text)), [track]);

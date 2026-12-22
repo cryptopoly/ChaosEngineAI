@@ -44,8 +44,12 @@ class InstallLaunchTests(unittest.TestCase):
         from pathlib import Path
 
         root = Path(__file__).resolve().parents[1] / "backend_service" / "routes" / "setup"
-        for name in ("ltx2.py", "mflux.py", "mtplx.py", "tensorfold.py", "_install_helpers.py"):
+        for name in ("_script_install_job.py", "_install_helpers.py"):
             self.assertIn("with_homebrew_path(", (root / name).read_text(encoding="utf-8"), name)
+        for name in ("ltx2.py", "mflux.py", "mtplx.py", "tensorfold.py"):
+            text = (root / name).read_text(encoding="utf-8")
+            self.assertIn("run_install_script(", text, name)
+            self.assertNotIn("Popen(", text, name)
         init = (root / "__init__.py").read_text(encoding="utf-8")
         self.assertEqual(init.count("env=with_homebrew_path()"), 1)
         # system-package installs (brew, the llama-server-turbo build) run through the background job module

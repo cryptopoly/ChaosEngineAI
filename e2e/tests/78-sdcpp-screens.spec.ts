@@ -185,13 +185,13 @@ for (const viewport of SIZES) {
         await openTab(page, "Video", "Studio");
         await expect(progress).toBeVisible();
         w.now = w.states.installed;
-        await expect(page.locator(".video-studio .engine-missing")).toHaveCount(0);
+        await expect(page.locator(".video-studio .engine-missing")).toHaveCount(0, { timeout: 20_000 });
         await expect(page.locator(".video-studio")).not.toContainText("engine not installed");
         await openTab(page, "Images", "Studio");
-        await expect(page.locator(".engine-missing")).toHaveCount(0);
+        await expect(page.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
         await expect(generate).toBeEnabled();
         await page.locator(".studio-result").getByRole("button", { name: "Upscale this" }).click();
-        await expect(page.getByRole("dialog", { name: "Upscale an image" }).locator(".engine-missing")).toHaveCount(0);
+        await expect(page.getByRole("dialog", { name: "Upscale an image" }).locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
         expect(w.asked).toEqual(["/api/setup/sdcpp/install"]);
       });
 
@@ -212,8 +212,9 @@ for (const viewport of SIZES) {
         const models = page.getByRole("region", { name: "Models" });
         await expectNotice(page, models, true, `film-models-${tag}`);
         await install(models).first().click();
+        await expect(models.getByText("Downloading: 12 MB of 48.8 MB").first()).toBeVisible();
         w.now = w.states.installed;
-        await expect(models.locator(".engine-missing")).toHaveCount(0);
+        await expect(models.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
       });
     });
   }

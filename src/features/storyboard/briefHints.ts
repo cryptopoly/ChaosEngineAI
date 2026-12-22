@@ -1,10 +1,10 @@
 /**
  * What a brief says about the film, read from its words: a name, a shape, a resolution and a length. The start card
  * uses it to name the new project and pick its format; nothing here asks a model. No React, so the rules are
- * unit-tested directly. The name's rules are in `briefName.ts`. `briefSeconds` mirrors `target_seconds` in
- * `backend_service/keep_going/project_state.py`; both are held to `tests/fixtures/brief_length_cases.json`.
+ * unit-tested directly. The name's rules are in `briefName.ts`, the length's in `briefLength.ts`.
  */
 import type { StoryboardExportPreset, StoryboardOpArgs, StoryboardResolution } from "../../types";
+import { MAX_PLAN_SECONDS, MIN_PLAN_SECONDS, briefSeconds } from "./briefLength";
 import { briefName } from "./briefName";
 import { DEFAULT_FPS, DEFAULT_RESOLUTION, newProjectDefaults } from "./formatLogic";
 
@@ -91,31 +91,9 @@ export function briefResolution(brief: string): StoryboardResolution | null {
   return firstNamed(brief, SIZES);
 }
 
-const WORD_NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
-const LENGTH = new RegExp(`\\b(\\d+(?:\\.\\d+)?|${Object.keys(WORD_NUMBERS).join("|")})\\s*-?\\s*(minutes?|mins?|seconds?|secs?|s)\\b`, "gi");
-// A decade is not a length: "in the 1980s", "the '70s", "late 90s", "a 90s-style advert".
-const DECADE = /\b\d{4}s\b|(?:\b(?:the|early|mid|late)[\s-]+|['’])\d0s\b|\b\d0s[\s-]*(?:style|styled|era|inspired|themed|look|feel|vibe|aesthetic|music|fashion|nostalgia)\b/gi;
-/** A shorter figure is a shot's length, not the film's. */
-const MIN_FILM_SECONDS = 15;
-
-/** The film length the brief asks for, in seconds: the largest figure of 15 s or more, or null when it names none. */
-export function briefSeconds(brief: string): number | null {
-  let best: number | null = null;
-  for (const match of brief.replace(DECADE, " ").matchAll(LENGTH)) {
-    const number = match[1].toLowerCase();
-    const value = number in WORD_NUMBERS ? WORD_NUMBERS[number] : Number(number);
-    const seconds = match[2].toLowerCase().startsWith("min") ? value * 60 : value;
-    if (seconds >= MIN_FILM_SECONDS && (best === null || seconds > best)) best = seconds;
-  }
-  return best;
-}
-
 export function briefHints(brief: string): BriefHints {
   return { name: briefName(brief), aspect: briefAspect(brief), resolution: briefResolution(brief), seconds: briefSeconds(brief) };
 }
-
-/** `set_plan` takes a length of 5 to 600 s; a longer one named in the brief is left for the person to set. */
-const MAX_PLAN_SECONDS = 600;
 
 /**
  * What Start makes from a brief: the project's name, its format (16:9, 720p and 24 fps unless the brief names a
@@ -127,6 +105,6 @@ export function startProject(brief: string): { name: string; defaults: Record<st
   return {
     name: hints.name,
     defaults: newProjectDefaults(hints.aspect ?? "16:9", hints.resolution ?? DEFAULT_RESOLUTION, DEFAULT_FPS),
-    plan: { brief: text, ...(hints.seconds !== null && hints.seconds <= MAX_PLAN_SECONDS ? { filmSeconds: hints.seconds } : {}) },
+    plan: { brief: text, ...(hints.seconds !== null && hints.seconds >= MIN_PLAN_SECONDS && hints.seconds <= MAX_PLAN_SECONDS ? { filmSeconds: hints.seconds } : {}) },
   };
 }

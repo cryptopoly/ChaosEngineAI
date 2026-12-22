@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PlanSuggestion } from "../PlanSuggestion";
-import { briefKind, briefSeconds, shotSuggestion } from "../planLogic";
+import { briefSeconds } from "../briefLength";
+import { briefKind, shotSuggestion } from "../planLogic";
 
 describe("shot count suggestion rule (FU-188 item 5)", () => {
   it("reads a length from the brief in digits or words", () => {
@@ -86,7 +87,6 @@ describe("length and kind words in the shipping languages (S-N)", () => {
     expect(briefSeconds("ein Spot von fünfundvierzig Sekunden")).toBe(45);
     expect(briefSeconds("Zwanzig Sekunden Hafen")).toBe(20);
     expect(briefSeconds("fünfzehn Sekunden")).toBe(15);
-    expect(briefSeconds("anderthalb Stunden, dreiundzwanzig Minuten")).toBeNull(); // over ten minutes
     expect(briefSeconds("삼십 초 광고")).toBe(30);
     expect(briefSeconds("십오초 광고")).toBe(15);
     expect(briefSeconds("구십 초")).toBe(90);

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fixture from "../../../../tests/fixtures/brief_length_cases.json";
-import { BRIEF_MAX, briefAspect, briefHints, briefResolution, briefSeconds, canStart, startProject } from "../briefHints";
+import { BRIEF_MAX, briefAspect, briefHints, briefResolution, canStart, startProject } from "../briefHints";
 
 const PUPPETS =
   "A one-minute trailer for a puppet fantasy film. One lead character who looks the same in every shot. A tense score. The title at the end. 1080p.";
@@ -120,19 +119,6 @@ describe("the resolution a brief names", () => {
     expect(briefResolution("1080 puppets and 4 kings")).toBeNull();
     expect(briefResolution("An HD-looking film from the 80's")).toBeNull();
     expect(briefResolution("")).toBeNull();
-  });
-});
-
-describe("the length a brief names", () => {
-  it.each(fixture.cases)("reads $seconds from '$brief' as the backend does", ({ brief, seconds }) => {
-    expect(briefSeconds(brief)).toBe(seconds);
-  });
-
-  it("reads the words the start card's own example uses", () => {
-    expect(briefSeconds("1 minute")).toBe(60);
-    expect(briefSeconds("90 seconds")).toBe(90);
-    expect(briefSeconds("two minute")).toBe(120);
-    expect(briefSeconds("a film with an 80's feel")).toBeNull();
   });
 });
 

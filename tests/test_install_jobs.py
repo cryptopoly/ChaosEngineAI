@@ -440,6 +440,8 @@ class PackInstallTests(_Box):
             module.program().touch()
 
         def popen(command: list[str], **options: Any) -> subprocess.Popen:
+            if threading.current_thread().name == "backend-readiness":  # an app of an earlier test, still starting
+                return _POPEN(command, **options)
             self.commands.append(command)
             self.options.append(options)
             if "venv" in command:

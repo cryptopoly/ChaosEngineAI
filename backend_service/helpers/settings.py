@@ -5,10 +5,12 @@ import copy
 import os
 import shutil
 import sys
+import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import remove_leftovers
 from backend_service.helpers.data_folder import finish_move, migrate_data_directory as _migrate_data_directory  # noqa: F401
 from backend_service.helpers.hf_cache_paths import publish_model_directories
 from backend_service.helpers.persistence import (
@@ -114,6 +116,7 @@ class DataLocation:
         finish_move(self.data_dir)
         # API keys stay in the user profile even when the data folder moves.
         keep_secrets_in(self.settings_path, self.bootstrap_dir)
+        threading.Thread(target=remove_leftovers, args=({self.data_dir, self.bootstrap_dir},), name="save-leftovers", daemon=True).start()
 
     @property
     def settings_path(self) -> Path:

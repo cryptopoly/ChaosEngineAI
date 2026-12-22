@@ -18,10 +18,12 @@ export interface EngineMissing {
   name: string;
   /** The app can install it; the model then stays recommended and its download brings the engine. */
   installable: boolean;
-  /** Its maker publishes no build for this computer, so the app cannot install it here. */
-  noBuild?: boolean;
+  /** Why this computer has no build of it (a key of `sdcppReasonText`), when that is why the app cannot install it. */
+  reasonCode?: string | null;
   /** What the installer downloads, GB, when known. */
   downloadGb: number | null;
+  /** The free disk space the installer asks for, GB, when known. */
+  diskGb?: number | null;
   /** The backend's sentence, as an API caller gets it. */
   message: string;
 }

@@ -535,10 +535,14 @@
       "appleMlx": "Apple Silicon (MLX)",
       "cpuDetected": "CPU (обнаружен)",
       "gpu": "GPU",
-      "gpuDetected": "GPU (обнаружен)"
+      "gpuDetected": "GPU (обнаружен)",
+      "vulkan": "Видеокарта Vulkan"
     },
     "ltx2": {
       "engineMessage": "Эта модель работает на собственном движке MLX (ltx-2-mlx) на GPU Apple, со звуком."
+    },
+    "sdcpp": {
+      "engineMessage": "Эта модель работает на stable-diffusion.cpp."
     },
     "lipSync": {
       "title": "Вокал для синхронизации губ",
@@ -3509,7 +3513,8 @@
     "cancelledBody": "Вы отменили это увеличение. Изображение не сохранено.",
     "cancel": "Отменить увеличение",
     "madeFrom": "{scale}x от {width} x {height}",
-    "engineMissing": "Увеличение работает на {engine}, которого нет в этой копии ChaosEngineAI, поэтому здесь его использовать нельзя.",
+    "engineMissing": "Увеличение работает на движке {engine}, который ещё не установлен.",
+    "engineNoBuild": "Увеличение работает на {engine}, который приложение не может установить на этом компьютере. {reason}",
     "engineDetails": null
   },
   "viewer": {
@@ -4600,10 +4605,12 @@
     "manual": "Эта модель работает на {engine}, который нужно настроить вручную: ChaosEngineAI не может его установить.",
     "notIncluded": "Эта модель работает на {engine}, которого нет в этой копии ChaosEngineAI, поэтому здесь её использовать нельзя.",
     "comesWithSized": "Вместе с загрузкой установится и движок {engine} (около {size}).",
+    "comesWithSpace": "Вместе с загрузкой установится и движок {engine} ({size}, на диске нужно свободное место: {space}).",
+    "recommendedWaits": "{model}: рекомендуемая модель для этого компьютера. Она работает на движке {engine}, который ещё не установлен.",
     "comesWith": "Вместе с загрузкой установится и движок {engine}.",
     "status": "Движок {engine} не установлен",
     "needs": "Нужен {engine}",
     "alsoInstalls": "Установит и {engine}",
-    "noBuild": "Эта модель работает на {engine}, но сборки для этого компьютера нет. Нужна macOS 26 или новее на Apple Silicon либо Windows или Linux на процессоре x86_64."
+    "noBuild": "Эта модель работает на {engine}, который приложение не может установить на этом компьютере. {reason}"
   }
 }

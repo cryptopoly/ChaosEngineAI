@@ -22,6 +22,8 @@ export interface SdcppStatus {
   path: string | null;
   installed: boolean;
   removable: boolean;
+  /** Whole builds are on the disk, but the record of which one to use is gone or damaged: Remove deletes them too. */
+  unusedBuild: boolean;
   installedBuild: number | null;
   pinnedBuild: number;
   updateAvailable: boolean;
@@ -34,6 +36,8 @@ export interface SdcppStatus {
   reason: string | null;
   kind: "metal" | "cuda" | "vulkan" | null;
   downloadBytes: number | null;
+  /** The free disk space an install asks for. */
+  diskBytes: number | null;
   buildScript: string;
   job: SdcppJob;
 }

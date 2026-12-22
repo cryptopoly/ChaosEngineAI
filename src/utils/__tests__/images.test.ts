@@ -284,6 +284,19 @@ describe("assessImageGenerationSafety() for mflux and sd.cpp", () => {
   });
 });
 
+describe("assessImageGenerationSafety() on a Vulkan build of stable-diffusion.cpp (D0297)", () => {
+  const row = { width: 1024, height: 1024, engine: "sdcpp", deviceMemoryGb: 32, runtimeFootprintGb: 14.5, runtimeFootprintCpuGb: 40 };
+
+  it("is a graphics card, not the processor and not a guess, with the computer's memory as its careful budget", () => {
+    const safe = assessImageGenerationSafety({ ...row, device: "vulkan" });
+    expect(safe).toMatchObject({ effectiveDevice: "vulkan", effectiveDeviceWasInferred: false });
+    const tight = assessImageGenerationSafety({ ...row, device: "vulkan", deviceMemoryGb: 16 });
+    expect(tight.riskLevel).not.toBe("safe");
+    expect(tight.reason).toContain("this GPU");
+    expect(assessImageGenerationSafety({ ...row, device: "vulkan", deviceMemoryGb: null }).deviceMemoryGb).toBe(8);
+  });
+});
+
 describe("assessImageGenerationSafety() with a chat model loaded", () => {
   const base = {
     width: 1024, height: 1024, device: "mps", deviceMemoryGb: 64,

@@ -535,10 +535,14 @@
       "appleMlx": "Apple Silicon (MLX)",
       "cpuDetected": "CPU (detected)",
       "gpu": "GPU",
-      "gpuDetected": "GPU (detected)"
+      "gpuDetected": "GPU (detected)",
+      "vulkan": "Vulkan graphics"
     },
     "ltx2": {
       "engineMessage": "This model runs on its own MLX engine (ltx-2-mlx) on the Apple GPU, with sound."
+    },
+    "sdcpp": {
+      "engineMessage": "This model runs on stable-diffusion.cpp."
     },
     "lipSync": {
       "title": "Vocal for lip sync",
@@ -3509,7 +3513,8 @@
     "cancelledBody": "You cancelled this upscale. No image was saved.",
     "cancel": "Cancel upscale",
     "madeFrom": "{scale}x of {width} x {height}",
-    "engineMissing": "Upscaling runs on {engine}, which this copy of ChaosEngineAI does not include, so it cannot be used here.",
+    "engineMissing": "Upscaling runs on the {engine} engine, which is not installed yet.",
+    "engineNoBuild": "Upscaling runs on {engine}, which the app cannot install on this computer. {reason}",
     "engineDetails": "Details"
   },
   "viewer": {
@@ -4600,10 +4605,12 @@
     "manual": "This model runs on {engine}, which needs a manual set-up: ChaosEngineAI cannot install it.",
     "notIncluded": "This model runs on {engine}, which this copy of ChaosEngineAI does not include, so it cannot be used here.",
     "comesWithSized": "The download also installs its {engine} engine (about {size}).",
+    "comesWithSpace": "The download also installs its {engine} engine ({size}, which needs {space} of free disk space).",
+    "recommendedWaits": "{model} is the recommended model here. It runs on the {engine} engine, which is not installed yet.",
     "comesWith": "The download also installs its {engine} engine.",
     "status": "{engine} engine not installed",
     "needs": "Needs {engine}",
     "alsoInstalls": "Also installs {engine}",
-    "noBuild": "This model runs on {engine}, which has no build for this computer. It needs macOS 26 or newer on Apple Silicon, or Windows or Linux on an x86_64 processor."
+    "noBuild": "This model runs on {engine}, which the app cannot install on this computer. {reason}"
   }
 }

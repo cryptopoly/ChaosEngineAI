@@ -1,54 +1,88 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 import { cancelSdcppInstall, getSdcppStatus, removeSdcpp, startSdcppInstall, type SdcppStatus } from "../api/sdcpp";
 
 const POLL_INTERVAL_MS = 1000;
 
-export interface UseSdcppInstallReturn {
+interface SdcppState {
   /** Null until the backend has answered. */
   status: SdcppStatus | null;
   /** A request that failed before any job could say why. */
   requestError: string | null;
   busy: boolean;
+}
+
+export interface UseSdcppInstallReturn extends SdcppState {
   install: () => void;
   cancel: () => void;
   remove: () => void;
 }
 
-/** stable-diffusion.cpp's status and install job; asks again only while an install runs, whoever started it. */
-export function useSdcppInstall(backendOnline: boolean): UseSdcppInstallReturn {
-  const [status, setStatus] = useState<SdcppStatus | null>(null);
-  const [requestError, setRequestError] = useState<string | null>(null);
-  const [asking, setAsking] = useState(false);
-  const running = status?.job.running ?? false;
+// One status and one job for the whole app: the button is on several screens, and a model's Download starts it too.
+let state: SdcppState = { status: null, requestError: null, busy: false };
+let timer: ReturnType<typeof setInterval> | null = null;
+// Goes up with every start, cancel and removal: a status that was asked for before is out of date when it arrives.
+let asks = 0;
+let programs = 0;
+const listeners = new Set<() => void>();
 
+const inUse = (status: SdcppStatus) => `${status.source} ${status.path}`;
+
+function set(change: Partial<SdcppState>) {
+  if (state.status && change.status && inUse(state.status) !== inUse(change.status)) programs += 1;
+  state = { ...state, ...change };
+  // Ask again only while an install runs, whoever started it.
+  if (state.status?.job.running && timer === null) {
+    timer = setInterval(read, POLL_INTERVAL_MS);
+  } else if (!state.status?.job.running && timer !== null) {
+    clearInterval(timer);
+    timer = null;
+  }
+  for (const listener of listeners) listener();
+}
+
+function read() {
+  const asked = asks;
+  getSdcppStatus().then((status) => { if (asked === asks) set({ status }); }).catch(() => undefined);
+}
+
+async function ask(request: () => Promise<SdcppStatus>): Promise<void> {
+  asks += 1;
+  set({ busy: true, requestError: null });
+  try {
+    const status = await request();
+    asks += 1;
+    set({ status, busy: false });
+  } catch (err) {
+    set({ requestError: err instanceof Error ? err.message : String(err), busy: false });
+    throw err;
+  }
+}
+
+/** Start the install; one that runs already goes on. Rejects when the request itself fails. */
+export const installSdcpp = () => ask(startSdcppInstall);
+
+const actions = {
+  install: () => void installSdcpp().catch(() => undefined),
+  cancel: () => void ask(cancelSdcppInstall).catch(() => undefined),
+  remove: () => void ask(removeSdcpp).catch(() => undefined),
+};
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+/** stable-diffusion.cpp's status and install job, read when a screen that shows it opens. */
+export function useSdcppInstall(backendOnline = true): UseSdcppInstallReturn {
+  const current = useSyncExternalStore(subscribe, () => state, () => state);
   useEffect(() => {
-    if (!backendOnline) return;
-    let current = true;
-    const read = () => {
-      getSdcppStatus().then((next) => { if (current) setStatus(next); }).catch(() => undefined);
-    };
-    if (!running) {
-      read();
-      return () => { current = false; };
-    }
-    const timer = window.setInterval(read, POLL_INTERVAL_MS);
-    return () => { current = false; window.clearInterval(timer); };
-  }, [backendOnline, running]);
+    if (backendOnline) read();
+  }, [backendOnline]);
+  return { ...current, ...actions };
+}
 
-  const ask = useCallback((request: () => Promise<SdcppStatus>) => {
-    setAsking(true);
-    setRequestError(null);
-    request()
-      .then(setStatus)
-      .catch((err: unknown) => setRequestError(err instanceof Error ? err.message : String(err)))
-      .finally(() => setAsking(false));
-  }, []);
-
-  return {
-    status, requestError, busy: asking,
-    install: useCallback(() => ask(startSdcppInstall), [ask]),
-    cancel: useCallback(() => ask(cancelSdcppInstall), [ask]),
-    remove: useCallback(() => ask(removeSdcpp), [ask]),
-  };
+/** Goes up when another program is in use than before: for an effect that reads what a missing engine changes. */
+export function useSdcppChanges(): number {
+  return useSyncExternalStore(subscribe, () => programs, () => programs);
 }

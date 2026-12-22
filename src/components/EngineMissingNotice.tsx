@@ -1,28 +1,35 @@
 /**
- * Says that the chosen model's engine is missing, for an engine without an install banner of its own.
- *
- * D0297: an Install button for stable-diffusion.cpp goes here, under the sentence, and nowhere else: every screen
- * that needs it shows this notice (both Studios, the rows of both Models pages, the upscaler).
+ * Says that the chosen model's engine is missing, for an engine without an install banner of its own, with the Install
+ * button for stable-diffusion.cpp (D0297). Every screen that needs it shows this notice: both Studios, the rows of both
+ * Models pages, the upscaler and a film's models.
  */
 import { useTranslation } from "react-i18next";
+import { useSdcppInstall } from "../hooks/useSdcppInstall";
 import type { EngineMissing } from "../types";
+import { SdcppInstaller } from "./SdcppInstaller";
 import { engineBlockedText, engineComesWithText, engineMissingText } from "./studio/engineText";
 
 /** mflux, LTX-2.3 and mlx-video have a banner with an Install button in their Studio. */
 const HAS_OWN_BANNER: ReadonlySet<string> = new Set(["mflux", "ltx2-mlx", "mlx-video"]);
 
-/** The upscaler's engine, for its dialog: the status it reads says only that the engine is missing. */
-export const UPSCALER_ENGINE: EngineMissing = {
-  engine: "sdcpp", name: "stable-diffusion.cpp", installable: false, downloadGb: null, message: "",
-};
+/** The Install button, where the app can install the engine. ``quiet``: only while an install runs or after it failed. */
+function EngineInstaller({ quiet = false }: { quiet?: boolean }) {
+  const installer = useSdcppInstall();
+  const phase = installer.status?.job.phase;
+  if (quiet && !installer.status?.job.running && phase !== "error" && phase !== "cancelled") return null;
+  return <SdcppInstaller installer={installer} />;
+}
 
-/** ``text`` replaces the sentence where "this model" would be unclear (the upscaler). */
+const canInstallHere = (gap: EngineMissing) => gap.engine === "sdcpp" && gap.installable;
+
+/** ``text`` replaces the sentence where "this model" would be unclear (the upscaler, a film's Automatic). */
 export function EngineMissingNotice({ gap, text }: { gap: EngineMissing | null | undefined; text?: string }) {
   useTranslation("studio");
   if (!gap || HAS_OWN_BANNER.has(gap.engine)) return null;
   return (
-    <div className="callout warning engine-missing" role="status">
-      <p>{text ?? engineMissingText(gap)}</p>
+    <div className="callout warning engine-missing">
+      <p role="status">{text ?? engineMissingText(gap)}</p>
+      {canInstallHere(gap) ? <EngineInstaller /> : null}
     </div>
   );
 }
@@ -41,9 +48,14 @@ export function EngineMissingBadge({ gap, installed }: { gap: EngineMissing | nu
   );
 }
 
-/** The same in full, in a row's details. */
+/** The same in full, in a row's details. The Install button is for a model on the disk: a download brings its engine. */
 export function EngineMissingDetail({ gap, installed }: { gap: EngineMissing | null | undefined; installed: boolean }) {
   useTranslation("studio");
   if (!gap) return null;
-  return <p className="models-card__note">{(installed ? null : engineComesWithText(gap)) ?? engineMissingText(gap)}</p>;
+  return (
+    <>
+      <p className="models-card__note">{(installed ? null : engineComesWithText(gap)) ?? engineMissingText(gap)}</p>
+      {canInstallHere(gap) ? <EngineInstaller quiet={!installed} /> : null}
+    </>
+  );
 }

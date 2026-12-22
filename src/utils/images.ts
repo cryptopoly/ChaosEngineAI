@@ -258,7 +258,9 @@ export function imageDiscoverMemoryEstimate(variant: ImageModelVariant): ImageDi
 // allowance because swapping makes "will it finish?" much less predictable.
 
 export type ImageGenerationRiskLevel = "safe" | "caution" | "danger";
-export type ImageEffectiveDevice = "mps" | "cuda" | "cpu";
+/** ``vulkan`` is a graphics card without CUDA, which only stable-diffusion.cpp runs on (D0297). The app does not know
+ * that card's own memory, so its budget is the careful one of the processor. */
+export type ImageEffectiveDevice = "mps" | "cuda" | "vulkan" | "cpu";
 
 export interface ImageGenerationSafety {
   riskLevel: ImageGenerationRiskLevel;
@@ -467,13 +469,16 @@ function assessImageGenerationSafetyForBudget(opts: {
   const isCuda = normalised.startsWith("cuda");
   const isCpu = normalised === "cpu";
   const isMps = normalised === "mps";
+  const isVulkan = normalised === "vulkan";
   let effectiveDevice: ImageEffectiveDevice = isCuda
     ? "cuda"
     : isCpu
       ? "cpu"
       : isMps
         ? "mps"
-        : inferDeviceFromHostPlatform();
+        : isVulkan
+          ? "vulkan"
+          : inferDeviceFromHostPlatform();
   if (engine === "mflux") {
     // MLX runs on the Apple GPU whatever the diffusers device probe says.
     effectiveDevice = "mps";
@@ -481,12 +486,12 @@ function assessImageGenerationSafetyForBudget(opts: {
     // Only the diffusers pipeline sends Qwen-Image to the CPU on a Mac.
     effectiveDevice = "cpu";
   }
-  const effectiveDeviceWasInferred = !isCuda && !isCpu && !isMps;
+  const effectiveDeviceWasInferred = !isCuda && !isCpu && !isMps && !isVulkan;
 
   const fallback =
     effectiveDevice === "cuda"
       ? DEFAULT_CUDA_MEMORY_GB
-      : effectiveDevice === "cpu"
+      : effectiveDevice === "cpu" || effectiveDevice === "vulkan"
         ? DEFAULT_CPU_MEMORY_GB
         : DEFAULT_MPS_MEMORY_GB;
   const totalMemoryGb =
@@ -577,7 +582,7 @@ function assessImageGenerationSafetyForBudget(opts: {
 
   const fmt = (g: number) => (g >= 10 ? g.toFixed(0) : g.toFixed(1));
   const platform =
-    effectiveDevice === "cuda"
+    effectiveDevice === "cuda" || effectiveDevice === "vulkan"
       ? "this GPU"
       : effectiveDevice === "cpu"
         ? "CPU generation"

@@ -1546,7 +1546,9 @@
     "remove": "Remove the downloaded build",
     "removePartial": "Delete the unfinished download",
     "retry": "Try again ({size})",
+    "space": "Downloads {size} and needs {space} of free disk space.",
     "title": "stable-diffusion.cpp",
+    "unusedBuild": "A downloaded build is on the disk, but the note of which one to use is missing or damaged, so the app does not use it. Install it again, or remove it.",
     "update": "Update ({size})"
   },
   "terms": {

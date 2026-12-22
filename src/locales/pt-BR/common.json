@@ -1546,7 +1546,9 @@
     "remove": "Remover a versão baixada",
     "removePartial": "Excluir o download incompleto",
     "retry": "Tentar de novo ({size})",
+    "space": "Baixa {size} e precisa de {space} de espaço livre no disco.",
     "title": "stable-diffusion.cpp",
+    "unusedBuild": "Há uma versão baixada no disco, mas o registro de qual delas usar está faltando ou danificado, então o app não a usa. Instale de novo ou remova.",
     "update": "Atualizar ({size})"
   },
   "terms": {

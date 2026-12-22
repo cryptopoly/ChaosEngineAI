@@ -535,10 +535,14 @@
       "appleMlx": "Apple Silicon (MLX)",
       "cpuDetected": "CPU (detectada)",
       "gpu": "GPU",
-      "gpuDetected": "GPU (detectada)"
+      "gpuDetected": "GPU (detectada)",
+      "vulkan": "Gráfica Vulkan"
     },
     "ltx2": {
       "engineMessage": "Este modelo funciona con su propio motor MLX (ltx-2-mlx) en la GPU de Apple, con sonido."
+    },
+    "sdcpp": {
+      "engineMessage": "Este modelo funciona con stable-diffusion.cpp."
     },
     "lipSync": {
       "title": "Voz para sincronía labial",
@@ -3509,7 +3513,8 @@
     "cancelledBody": "Cancelaste este escalado. No se guardó ninguna imagen.",
     "cancel": "Cancelar escalado",
     "madeFrom": "{scale}x de {width} x {height}",
-    "engineMissing": "La ampliación funciona con {engine}, que esta copia de ChaosEngineAI no incluye, así que aquí no se puede usar.",
+    "engineMissing": "La ampliación funciona con el motor {engine}, que aún no está instalado.",
+    "engineNoBuild": "La ampliación funciona con {engine}, que la app no puede instalar en este ordenador. {reason}",
     "engineDetails": null
   },
   "viewer": {
@@ -4600,10 +4605,12 @@
     "manual": "Este modelo funciona con {engine}, que hay que configurar a mano: ChaosEngineAI no puede instalarlo.",
     "notIncluded": "Este modelo funciona con {engine}, que esta copia de ChaosEngineAI no incluye, así que aquí no se puede usar.",
     "comesWithSized": "La descarga también instala su motor {engine} (unos {size}).",
+    "comesWithSpace": "La descarga también instala su motor {engine} ({size}; necesita {space} de espacio libre en el disco).",
+    "recommendedWaits": "{model} es el modelo recomendado aquí. Funciona con el motor {engine}, que aún no está instalado.",
     "comesWith": "La descarga también instala su motor {engine}.",
     "status": "Motor {engine} no instalado",
     "needs": "Necesita {engine}",
     "alsoInstalls": "También instala {engine}",
-    "noBuild": "Este modelo funciona con {engine}, que no tiene versión para este ordenador. Necesita macOS 26 o posterior en Apple Silicon, o Windows o Linux en un procesador x86_64."
+    "noBuild": "Este modelo funciona con {engine}, que la app no puede instalar en este ordenador. {reason}"
   }
 }

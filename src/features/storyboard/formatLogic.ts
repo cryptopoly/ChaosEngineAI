@@ -141,7 +141,7 @@ export function resolutionFit(
     width: run.width,
     height: run.height,
     numFrames: Math.max(8, Math.round(HINT_CLIP_SECONDS * fps)),
-    device: ctx.device,
+    device: model.engineDevice ?? ctx.device,
     deviceMemoryGb: ctx.deviceMemoryGb,
     baseModelFootprintGb: model.sizeGb,
     runtimeFootprintGb: model.runtimeFootprintGb,

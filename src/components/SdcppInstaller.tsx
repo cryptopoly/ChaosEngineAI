@@ -1,42 +1,14 @@
 /**
  * The Install button for stable-diffusion.cpp (D0297) with everything around it: the download's size, its progress and
- * Cancel, a plain error with Try again, or why this computer has no ready-made build. Used by the Setup card, and meant
- * for every screen that says this engine is missing.
+ * Cancel, a plain error with Try again, or why this computer has no ready-made build. In Settings > Accelerators, and on
+ * every screen that says this engine is missing (``EngineMissingNotice``).
  */
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
-import type { SdcppStatus } from "../api/sdcpp";
 import type { UseSdcppInstallReturn } from "../hooks/useSdcppInstall";
 import { formatBytes } from "../utils/format";
-
-/** Why there is no ready-made build for this computer. */
-function reasonText(status: SdcppStatus, t: TFunction<"common">): string {
-  switch (status.reasonCode) {
-    case "macTooOld":
-      return t("sdcpp.reason.macTooOld", { defaultValue: "The ready-made build needs macOS 26 or newer." });
-    case "macIntel":
-      return t("sdcpp.reason.macIntel", { defaultValue: "The app installs the ready-made build only on Macs with Apple silicon, and only when the app itself does not run through Rosetta." });
-    case "windowsArm":
-      return t("sdcpp.reason.windowsArm", { defaultValue: "There is no ready-made build for Windows on ARM." });
-    case "linuxArm":
-      return t("sdcpp.reason.linuxArm", { defaultValue: "There is no ready-made build for Linux on ARM." });
-    case "linuxTooOld":
-      return t("sdcpp.reason.linuxTooOld", {
-        defaultValue: "The ready-made build needs a newer Linux system: glibc 2.39, as in Ubuntu 24.04, Debian 13 or Fedora 40.",
-      });
-    case "noVulkanWindows":
-      return t("sdcpp.reason.noVulkanWindows", {
-        defaultValue: "The ready-made build needs a graphics driver with Vulkan, and none was found. Install or update the driver of your graphics card.",
-      });
-    case "noVulkanLinux":
-      return t("sdcpp.reason.noVulkanLinux", {
-        defaultValue: "The ready-made build needs the Vulkan library, and it was not found. It is the package libvulkan1 on Ubuntu and Debian, vulkan-loader on Fedora.",
-      });
-    default:
-      return t("sdcpp.reason.unsupported", { defaultValue: "There is no ready-made build for this computer." });
-  }
-}
+import { sdcppReasonText } from "./studio/engineText";
 
 /** What went wrong and what to do about it; the backend's own words go below it as a detail. */
 function errorText(code: string | null, t: TFunction<"common">): string {
@@ -72,7 +44,7 @@ export function SdcppInstaller({ installer }: { installer: UseSdcppInstallReturn
   if (!running && !status.canInstall) {
     return (
       <p className="muted-text">
-        {reasonText(status, t)}{" "}
+        {sdcppReasonText(status.reasonCode)}{" "}
         {t("sdcpp.buildYourself", { script: status.buildScript, defaultValue: "If you have the app's source code, {script} builds it." })}
       </p>
     );
@@ -114,6 +86,11 @@ export function SdcppInstaller({ installer }: { installer: UseSdcppInstallReturn
       {job.phase === "cancelled" ? (
         <p className="muted-text" role="status">
           {t("sdcpp.cancelled", { defaultValue: "The install was cancelled. Installing again carries on where the download stopped." })}
+        </p>
+      ) : null}
+      {!running && status.diskBytes ? (
+        <p className="muted-text">
+          {t("sdcpp.space", { size, space: formatBytes(status.diskBytes), defaultValue: "Downloads {size} and needs {space} of free disk space." })}
         </p>
       ) : null}
       <div className="button-row">

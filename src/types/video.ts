@@ -44,6 +44,9 @@ export interface VideoModelVariant {
   ggufRepo?: string | null;
   ggufFile?: string | null;
   textEncoderRepo?: string | null;
+  /** ``sdcpp`` for a row that runs on stable-diffusion.cpp, and what that computes on here. */
+  engine?: string | null;
+  engineDevice?: string | null;
   link: string;
   runtime: string;
   styleTags: string[];

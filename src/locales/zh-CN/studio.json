@@ -535,10 +535,14 @@
       "appleMlx": "Apple 芯片（MLX）",
       "cpuDetected": "CPU（已检测到）",
       "gpu": "GPU",
-      "gpuDetected": "GPU（已检测到）"
+      "gpuDetected": "GPU（已检测到）",
+      "vulkan": "Vulkan 显卡"
     },
     "ltx2": {
       "engineMessage": "此模型在 Apple GPU 上通过自己的 MLX 引擎（ltx-2-mlx）运行，并带有声音。"
+    },
+    "sdcpp": {
+      "engineMessage": "此模型在 stable-diffusion.cpp 上运行。"
     },
     "lipSync": {
       "title": "用于口型同步的人声",
@@ -3509,7 +3513,8 @@
     "cancelledBody": "你取消了此次放大。没有保存图像。",
     "cancel": "取消放大",
     "madeFrom": "{width} x {height} 的 {scale} 倍",
-    "engineMissing": "放大功能在 {engine} 上运行，而这份 ChaosEngineAI 不包含它，因此无法在此使用。",
+    "engineMissing": "放大功能在 {engine} 引擎上运行，该引擎尚未安装。",
+    "engineNoBuild": "放大功能在 {engine} 上运行，而应用无法在这台电脑上安装它。{reason}",
     "engineDetails": null
   },
   "viewer": {
@@ -4600,10 +4605,12 @@
     "manual": "此模型在 {engine} 上运行，需要手动设置：ChaosEngineAI 无法安装它。",
     "notIncluded": "此模型在 {engine} 上运行，而这份 ChaosEngineAI 不包含它，因此无法在此使用。",
     "comesWithSized": "下载时还会安装它的 {engine} 引擎（约 {size}）。",
+    "comesWithSpace": "下载时还会安装它的 {engine} 引擎（{size}，需要 {space} 的磁盘可用空间）。",
+    "recommendedWaits": "{model} 是这里推荐的模型。它在 {engine} 引擎上运行，该引擎尚未安装。",
     "comesWith": "下载时还会安装它的 {engine} 引擎。",
     "status": "{engine} 引擎未安装",
     "needs": "需要 {engine}",
     "alsoInstalls": "同时安装 {engine}",
-    "noBuild": "此模型需要 {engine}，但它没有适用于这台电脑的版本。它需要搭载 Apple 芯片且系统为 macOS 26 或更高版本的 Mac，或使用 x86_64 处理器的 Windows 或 Linux 电脑。"
+    "noBuild": "此模型在 {engine} 上运行，而应用无法在这台电脑上安装它。{reason}"
   }
 }

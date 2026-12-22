@@ -1,6 +1,7 @@
 import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { EMPTY_LIP_SYNC, lipSyncPayloadFields, type LipSyncInput } from "../features/video/lipSyncLogic";
 import { useLtx2Install } from "./useLtx2Install";
+import { installSdcpp, useSdcppChanges } from "./useSdcppInstall";
 import { usePromptReminder } from "./usePromptReminder";
 import {
   cancelVideoGeneration,
@@ -534,6 +535,10 @@ export function useVideoState(
   // ── Download handlers ───────────────────────────────────────
   // One install job for the whole app: a download on the Models page starts it, the Studio's banner shows it.
   const ltx2Install = useLtx2Install(refreshVideoData);
+  const sdcppChanges = useSdcppChanges();
+  useEffect(() => {
+    if (sdcppChanges) void refreshVideoData();
+  }, [sdcppChanges]);
 
   async function handleVideoDownload(repo: string, modelId?: string) {
     // The engine the row runs on comes with its download (M11).
@@ -542,6 +547,8 @@ export function useVideoState(
       ltx2Install.handleInstallLtx2().catch((err) => setError(err instanceof Error ? err.message : String(err)));
     } else if (gap?.engine === "mlx-video" && !installingMlxVideo) {
       void handleInstallMlxVideo();
+    } else if (gap?.engine === "sdcpp" && gap.installable) {
+      installSdcpp().catch((err) => setError(err instanceof Error ? err.message : String(err)));
     }
     return handleVideoDownloadAction(repo, modelId, {
       setActiveVideoDownloads,
@@ -598,7 +605,8 @@ export function useVideoState(
       setError("Restart the backend to activate the newly installed GPU runtime before generating video.");
       return;
     }
-    if (!videoRuntimeStatus.realGenerationAvailable) {
+    // stable-diffusion.cpp is a program of its own: a clip on it needs no PyTorch.
+    if (!videoRuntimeStatus.realGenerationAvailable && selectedVideoVariant.engine !== "sdcpp") {
       setError(videoRuntimeStatus.message || "Video runtime is not ready.");
       return;
     }

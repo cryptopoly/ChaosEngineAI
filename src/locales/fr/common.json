@@ -1546,7 +1546,9 @@
     "remove": "Supprimer la version téléchargée",
     "removePartial": "Supprimer le téléchargement inachevé",
     "retry": "Réessayer ({size})",
+    "space": "Télécharge {size} et demande {space} d’espace disque libre.",
     "title": "stable-diffusion.cpp",
+    "unusedBuild": "Une version téléchargée est sur le disque, mais la note qui indique laquelle utiliser manque ou est endommagée : l’application ne l’utilise donc pas. Réinstallez-la ou supprimez-la.",
     "update": "Mettre à jour ({size})"
   },
   "terms": {

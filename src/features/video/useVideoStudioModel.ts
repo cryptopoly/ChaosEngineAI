@@ -305,7 +305,17 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
           ...mlxVideoStatus,
           deviceMemoryGb: mlxVideoStatus.deviceMemoryGb ?? videoRuntimeStatus.deviceMemoryGb,
         }
-      : videoRuntimeStatus;
+      : selectedVideoVariant?.engine === "sdcpp"
+        ? {
+            // Its own program: the state of PyTorch says nothing about it, and ``engineMissing`` says when it is not here.
+            ...videoRuntimeStatus,
+            activeEngine: "stable-diffusion.cpp",
+            device: selectedVideoVariant.engineDevice ?? videoRuntimeStatus.device,
+            realGenerationAvailable: true,
+            torchInstallWarning: null,
+            message: t("videoStudio.sdcpp.engineMessage", { defaultValue: "This model runs on stable-diffusion.cpp." }),
+          }
+        : videoRuntimeStatus;
 
   return {
     ...installs,

@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { FilmAdviceContext, FilmModelAdvice, type FilmAdvice } from "../FilmModelAdvice";
+import { SDCPP_INSTALLABLE } from "../../../components/models/__tests__/fixtures";
+import { FilmAdviceContext, FilmModelAdvice, type AdvisedModel, type FilmAdvice } from "../FilmModelAdvice";
 import type { ModelAdvicePick, PictureInput } from "../../../types";
 
 const takes = (use: PictureInput["use"], count = 0): PictureInput => ({ use, count, endFrame: false, soundGuide: false });
@@ -22,9 +23,9 @@ const advice: FilmAdvice = {
   onGet: () => undefined,
 };
 
-function render(props: Partial<Parameters<typeof FilmModelAdvice>[0]> & { kind: "image" | "video"; value: string | null }) {
+function render(props: Partial<Parameters<typeof FilmModelAdvice>[0]> & { kind: "image" | "video"; value: string | null }, films = advice) {
   return renderToStaticMarkup(
-    <FilmAdviceContext.Provider value={advice}>
+    <FilmAdviceContext.Provider value={films}>
       <FilmModelAdvice onPick={() => undefined} {...props} />
     </FilmAdviceContext.Provider>,
   );
@@ -66,6 +67,23 @@ describe("a film's model picker", () => {
     expect(html).toContain("Klein. Keeps a character&#x27;s look from up to 4 pictures.");
     expect(html.match(/<button/g)).toHaveLength(1);
     expect(html).toContain(">Switch to Klein</button>");
+  });
+
+  it("a model that waits for an engine the app can install says so, chosen or on Automatic (D0297)", () => {
+    const waiting = (row: AdvisedModel): AdvisedModel => ({
+      ...row, engineMissing: SDCPP_INSTALLABLE, advice: row.advice?.map((entry) => ({ ...entry, engineMissing: SDCPP_INSTALLABLE })),
+    });
+    const films = (over: Partial<FilmAdvice>) => ({ ...advice, ...over });
+    const klein = films({ image: [advice.image[0], waiting(advice.image[1]), advice.image[2]] });
+    expect(render({ kind: "image", value: "klein" }, klein)).toContain("This model runs on the stable-diffusion.cpp engine, which is not installed yet.");
+    for (const automaticHint of [true, false]) {
+      expect(render({ kind: "image", value: null, automaticHint }, klein)).toContain("Klein is the recommended model here. It runs on the stable-diffusion.cpp engine, which is not installed yet.");
+    }
+    expect(render({ kind: "image", value: "iris" }, films({ image: [waiting(advice.image[0]), advice.image[1]] }))).toContain("engine-missing");
+    // Not on the disk: its download brings the engine, and the way to get it is on another picker line.
+    const away = films({ image: [{ ...klein.image[1], advice: [pick({ installed: false, engineMissing: SDCPP_INSTALLABLE })] }] });
+    expect(render({ kind: "image", value: null, automaticHint: false }, away)).toBe("");
+    expect(render({ kind: "image", value: null })).not.toContain("engine-missing");
   });
 
   it("Automatic says how it chooses, unless the picker already does", () => {

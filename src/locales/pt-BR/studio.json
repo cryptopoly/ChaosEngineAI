@@ -535,10 +535,14 @@
       "appleMlx": "Apple Silicon (MLX)",
       "cpuDetected": "CPU (detectada)",
       "gpu": "GPU",
-      "gpuDetected": "GPU (detectada)"
+      "gpuDetected": "GPU (detectada)",
+      "vulkan": "Placa de vídeo Vulkan"
     },
     "ltx2": {
       "engineMessage": "Este modelo roda em seu próprio mecanismo MLX (ltx-2-mlx) na GPU da Apple, com som."
+    },
+    "sdcpp": {
+      "engineMessage": "Este modelo roda no stable-diffusion.cpp."
     },
     "lipSync": {
       "title": "Vocal para sincronia labial",
@@ -3509,7 +3513,8 @@
     "cancelledBody": "Você cancelou esta ampliação. Nenhuma imagem foi salva.",
     "cancel": "Cancelar ampliação",
     "madeFrom": "{scale}x de {width} x {height}",
-    "engineMissing": "A ampliação roda no {engine}, que esta cópia do ChaosEngineAI não inclui, então não pode ser usada aqui.",
+    "engineMissing": "A ampliação roda no motor {engine}, que ainda não está instalado.",
+    "engineNoBuild": "A ampliação roda no {engine}, que o app não consegue instalar neste computador. {reason}",
     "engineDetails": null
   },
   "viewer": {
@@ -4600,10 +4605,12 @@
     "manual": "Este modelo roda no {engine}, que precisa ser configurado manualmente: o ChaosEngineAI não consegue instalá-lo.",
     "notIncluded": "Este modelo roda no {engine}, que esta cópia do ChaosEngineAI não inclui, então não pode ser usado aqui.",
     "comesWithSized": "O download também instala o motor {engine} (cerca de {size}).",
+    "comesWithSpace": "O download também instala o motor {engine} ({size}; precisa de {space} de espaço livre no disco).",
+    "recommendedWaits": "{model} é o modelo recomendado aqui. Ele roda no motor {engine}, que ainda não está instalado.",
     "comesWith": "O download também instala o motor {engine}.",
     "status": "Motor {engine} não instalado",
     "needs": "Precisa do {engine}",
     "alsoInstalls": "Também instala {engine}",
-    "noBuild": "Este modelo funciona com {engine}, que não tem versão para este computador. É preciso macOS 26 ou mais recente em Apple Silicon, ou Windows ou Linux em um processador x86_64."
+    "noBuild": "Este modelo roda no {engine}, que o app não consegue instalar neste computador. {reason}"
   }
 }

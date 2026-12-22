@@ -535,10 +535,14 @@
       "appleMlx": "Apple シリコン（MLX）",
       "cpuDetected": "CPU（検出済み）",
       "gpu": "GPU",
-      "gpuDetected": "GPU（検出済み）"
+      "gpuDetected": "GPU（検出済み）",
+      "vulkan": "Vulkan グラフィックス"
     },
     "ltx2": {
       "engineMessage": "このモデルは Apple GPU 上の専用 MLX エンジン（ltx-2-mlx）で動作し、音声付きで生成します。"
+    },
+    "sdcpp": {
+      "engineMessage": "このモデルは stable-diffusion.cpp で動きます。"
     },
     "lipSync": {
       "title": "リップシンク用ボーカル",
@@ -3509,7 +3513,8 @@
     "cancelledBody": "このアップスケールをキャンセルしました。画像は保存されていません。",
     "cancel": "アップスケールをキャンセル",
     "madeFrom": "{width} x {height} の {scale} 倍",
-    "engineMissing": "拡大処理は {engine} で動きますが、この ChaosEngineAI には含まれていないため、ここでは使えません。",
+    "engineMissing": "拡大処理は {engine} エンジンで動きますが、まだインストールされていません。",
+    "engineNoBuild": "拡大処理は {engine} で動きますが、このコンピューターにはアプリからインストールできません。{reason}",
     "engineDetails": null
   },
   "viewer": {
@@ -4600,10 +4605,12 @@
     "manual": "このモデルは {engine} で動きます。手動での準備が必要で、ChaosEngineAI からはインストールできません。",
     "notIncluded": "このモデルは {engine} で動きますが、この ChaosEngineAI には含まれていないため、ここでは使えません。",
     "comesWithSized": "ダウンロードと同時に {engine} エンジンもインストールされます（約 {size}）。",
+    "comesWithSpace": "ダウンロードと同時に {engine} エンジンもインストールされます（{size}、ディスクの空き容量が {space} 必要です）。",
+    "recommendedWaits": "ここでのおすすめモデルは {model} です。{engine} エンジンで動きますが、まだインストールされていません。",
     "comesWith": "ダウンロードと同時に {engine} エンジンもインストールされます。",
     "status": "{engine} エンジン未インストール",
     "needs": "{engine} が必要",
     "alsoInstalls": "{engine} も入ります",
-    "noBuild": "このモデルは {engine} で動きますが、このコンピューター向けのビルドがありません。Apple シリコン搭載の macOS 26 以降、または x86_64 プロセッサーの Windows か Linux が必要です。"
+    "noBuild": "このモデルは {engine} で動きますが、このコンピューターにはアプリからインストールできません。{reason}"
   }
 }

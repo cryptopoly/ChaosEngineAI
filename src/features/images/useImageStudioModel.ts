@@ -89,7 +89,7 @@ export function useImageStudioModel({
       ? {
           ...imageRuntimeStatus,
           activeEngine: variantEngine === "mflux" ? "mflux" : "stable-diffusion.cpp",
-          device: variantEngine === "mflux" ? "mlx" : imageRuntimeStatus.device,
+          device: variantEngine === "mflux" ? "mlx" : selectedImageVariant?.engineDevice ?? imageRuntimeStatus.device,
           expectedDevice: variantEngine === "mflux" ? "mlx" : imageRuntimeStatus.expectedDevice,
         }
       : imageRuntimeStatus;
@@ -129,7 +129,7 @@ export function useImageStudioModel({
   // calibration points.
   const safetyInput = useMemo(
     () => ({
-      device: imageRuntimeStatus.device ?? imageRuntimeStatus.expectedDevice,
+      device: selectedImageVariant?.engineDevice ?? imageRuntimeStatus.device ?? imageRuntimeStatus.expectedDevice,
       deviceMemoryGb: imageRuntimeStatus.deviceMemoryGb,
       baseModelFootprintGb: selectedImageVariant
         ? imageVariantSizeForMemoryEstimate(selectedImageVariant)
@@ -156,6 +156,7 @@ export function useImageStudioModel({
       selectedImageVariant?.repo,
       selectedImageVariant?.ggufFile,
       selectedImageVariant?.engine,
+      selectedImageVariant?.engineDevice,
       selectedImageVariant?.fit,
       selectedImageVariant?.recommendedResolution,
       selectedImageVariant?.sizeGb,

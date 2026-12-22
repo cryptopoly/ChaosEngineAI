@@ -63,11 +63,18 @@ export function SdcppPanel({ backendOnline }: { backendOnline: boolean }) {
             })}
           </p>
         ) : null}
+        {status.unusedBuild ? (
+          <p className="muted-text" style={{ margin: "0 0 8px" }}>
+            {t("sdcpp.unusedBuild", {
+              defaultValue: "A downloaded build is on the disk, but the note of which one to use is missing or damaged, so the app does not use it. Install it again, or remove it.",
+            })}
+          </p>
+        ) : null}
         {offer ? <SdcppInstaller installer={installer} /> : requestError ? <p className="error-text" role="alert">{requestError}</p> : null}
         {status.removable && !status.job.running ? (
           <div className="button-row" style={{ marginTop: 8 }}>
             <button type="button" className="secondary-button" disabled={busy} onClick={remove}>
-              {status.installed
+              {status.installed || status.unusedBuild
                 ? t("sdcpp.remove", { defaultValue: "Remove the downloaded build" })
                 : t("sdcpp.removePartial", { defaultValue: "Delete the unfinished download" })}
             </button>

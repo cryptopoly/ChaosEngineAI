@@ -37,6 +37,7 @@ import {
 import { makerUnusableText } from "../components/studio/engineText";
 import { useImageUpscale } from "./useImageUpscale";
 import { useMfluxInstall } from "./useMfluxInstall";
+import { installSdcpp, useSdcppChanges } from "./useSdcppInstall";
 import { usePromptReminder } from "./usePromptReminder";
 import { IMAGE_RATIO_PRESETS, IMAGE_QUALITY_PRESETS } from "../constants";
 import {
@@ -449,12 +450,18 @@ export function useImageState(
 
   // One install job for the whole app: a download on the Models page starts it, the Studio's banner shows it.
   const mfluxInstall = useMfluxInstall(refreshImageData);
+  const sdcppChanges = useSdcppChanges();
+  useEffect(() => {
+    if (sdcppChanges) void refreshImageData();
+  }, [sdcppChanges]);
 
   function handleImageDownload(repo: string, modelId?: string): Promise<void> {
     // The engine the row runs on comes with its download (M11).
     const gap = modelId ? findImageVariantById(imageCatalog, modelId)?.engineMissing : null;
     if (gap?.engine === "mflux" && !mfluxInstall.installingMflux) {
       mfluxInstall.handleInstallMflux().catch((err) => setError(err instanceof Error ? err.message : String(err)));
+    } else if (gap?.engine === "sdcpp" && gap.installable) {
+      installSdcpp().catch((err) => setError(err instanceof Error ? err.message : String(err)));
     }
     return startImageDownload(repo, { setActiveImageDownloads, setError, refreshImageData });
   }

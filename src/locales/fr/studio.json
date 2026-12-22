@@ -535,10 +535,14 @@
       "appleMlx": "Apple Silicon (MLX)",
       "cpuDetected": "CPU (détecté)",
       "gpu": "GPU",
-      "gpuDetected": "GPU (détecté)"
+      "gpuDetected": "GPU (détecté)",
+      "vulkan": "Carte graphique Vulkan"
     },
     "ltx2": {
       "engineMessage": "Ce modèle fonctionne sur son propre moteur MLX (ltx-2-mlx) sur le GPU Apple, avec le son."
+    },
+    "sdcpp": {
+      "engineMessage": "Ce modèle fonctionne avec stable-diffusion.cpp."
     },
     "lipSync": {
       "title": "Voix pour la synchro labiale",
@@ -3509,7 +3513,8 @@
     "cancelledBody": "Vous avez annulé cet agrandissement. Aucune image n’a été enregistrée.",
     "cancel": "Annuler l’agrandissement",
     "madeFrom": "{scale}x de {width} x {height}",
-    "engineMissing": "L’agrandissement fonctionne avec {engine}, que cette copie de ChaosEngineAI ne contient pas : il est inutilisable ici.",
+    "engineMissing": "L’agrandissement fonctionne avec le moteur {engine}, qui n’est pas encore installé.",
+    "engineNoBuild": "L’agrandissement fonctionne avec {engine}, que l’application ne peut pas installer sur cet ordinateur. {reason}",
     "engineDetails": null
   },
   "viewer": {
@@ -4600,10 +4605,12 @@
     "manual": "Ce modèle fonctionne avec {engine}, à configurer à la main : ChaosEngineAI ne peut pas l’installer.",
     "notIncluded": "Ce modèle fonctionne avec {engine}, que cette copie de ChaosEngineAI ne contient pas : il est inutilisable ici.",
     "comesWithSized": "Le téléchargement installe aussi son moteur {engine} (environ {size}).",
+    "comesWithSpace": "Le téléchargement installe aussi son moteur {engine} ({size}, avec {space} d’espace disque libre nécessaire).",
+    "recommendedWaits": "{model} est le modèle recommandé ici. Il fonctionne avec le moteur {engine}, qui n’est pas encore installé.",
     "comesWith": "Le téléchargement installe aussi son moteur {engine}.",
     "status": "Moteur {engine} non installé",
     "needs": "Nécessite {engine}",
     "alsoInstalls": "Installe aussi {engine}",
-    "noBuild": "Ce modèle fonctionne avec {engine}, qui n'existe pas en version pour cet ordinateur. Il faut macOS 26 ou plus récent sur Apple Silicon, ou Windows ou Linux sur un processeur x86_64."
+    "noBuild": "Ce modèle fonctionne avec {engine}, que l’application ne peut pas installer sur cet ordinateur. {reason}"
   }
 }

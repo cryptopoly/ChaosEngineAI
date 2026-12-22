@@ -1,8 +1,20 @@
+import type { SdcppJob, SdcppStatus } from "../../../api/sdcpp";
 import type { ImageModelFamily, ImageModelVariant } from "../../../types";
 
-/** An engine the catalogue marks as missing: one the app cannot install, and one it can. */
+/** An engine the catalogue marks as missing: one the app cannot install on this computer, and ones it can. */
 export const SDCPP_MISSING = {
-  engine: "sdcpp", name: "stable-diffusion.cpp", installable: false, downloadGb: null, message: "Needs stable-diffusion.cpp.",
+  engine: "sdcpp", name: "stable-diffusion.cpp", installable: false, reasonCode: "macTooOld", downloadGb: null, diskGb: null,
+  message: "Needs stable-diffusion.cpp.",
+};
+export const SDCPP_INSTALLABLE = { ...SDCPP_MISSING, installable: true, reasonCode: null, downloadGb: 0.048776, diskGb: 0.243879 };
+export const SDCPP_JOB: SdcppJob = {
+  phase: "idle", running: false, cancelling: false, bytesDone: 0, bytesTotal: 0, errorCode: null, error: null, startedAt: 0, finishedAt: 0,
+};
+/** The answer of GET /api/setup/sdcpp on a computer where nothing is installed yet and the app has a build for it. */
+export const SDCPP_STATUS: SdcppStatus = {
+  source: null, path: null, installed: false, removable: false, unusedBuild: false, installedBuild: null, pinnedBuild: 1278, updateAvailable: false,
+  ownBuildOutdated: null, brokenOwnBuild: null, canInstall: true, reasonCode: null, reason: null, kind: "metal", downloadBytes: 48_775_825, diskBytes: 243_879_125,
+  buildScript: "scripts/build-sdcpp.sh", job: SDCPP_JOB,
 };
 export const MFLUX_MISSING = { engine: "mflux", name: "mflux", installable: true, downloadGb: 1.3, message: "Needs mflux." };
 export const LTX2_MISSING = { engine: "ltx2-mlx", name: "LTX-2.3 MLX", installable: true, downloadGb: 1, message: "Needs LTX-2.3 MLX." };

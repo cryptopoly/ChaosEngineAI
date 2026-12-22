@@ -318,7 +318,8 @@ export function videoRuntimeErrorStatus(error: unknown): VideoRuntimeStatus {
 
 export type VideoGenerationRiskLevel = "safe" | "caution" | "danger";
 
-export type VideoEffectiveDevice = "mps" | "cuda" | "cpu";
+/** ``vulkan`` as in ``ImageEffectiveDevice``. */
+export type VideoEffectiveDevice = "mps" | "cuda" | "vulkan" | "cpu";
 
 export interface VideoGenerationSafety {
   riskLevel: VideoGenerationRiskLevel;
@@ -421,7 +422,7 @@ const EFFECTIVE_HEAD_SLAB_MULTIPLIER = 8;
 /** Bytes per element for the attention compute path. MPS/CUDA run fp16/bf16,
  * CPU stays in fp32. Matters because the peak-memory estimate we show the
  * user should track what actually gets allocated. */
-function bytesPerElementForDevice(device: "mps" | "cuda" | "cpu"): number {
+function bytesPerElementForDevice(device: VideoEffectiveDevice): number {
   if (device === "cpu") return 4;
   return 2;
 }
@@ -431,7 +432,7 @@ function bytesPerElementForDevice(device: "mps" | "cuda" | "cpu"): number {
  * practice only ~50% of unified memory on MPS is realistically free for the
  * attention peak. CUDA has a dedicated pool, so we reserve only a small
  * driver/runtime carveout rather than treating 30% of VRAM as unavailable. */
-function effectiveMemoryBudgetGb(totalGb: number, device: "mps" | "cuda" | "cpu"): number {
+function effectiveMemoryBudgetGb(totalGb: number, device: VideoEffectiveDevice): number {
   if (device === "cuda") return totalGb * 0.95;
   // Apple Silicon's Metal ``recommendedMaxWorkingSetSize`` is ~75% of
   // unified memory by default — that's the actual ceiling. Earlier
@@ -454,7 +455,7 @@ function effectiveMemoryBudgetGb(totalGb: number, device: "mps" | "cuda" | "cpu"
  * right trade-off: we'd rather the user dial down than silently crash. */
 function estimatePeakAttentionBytes(
   latentTokens: number,
-  device: "mps" | "cuda" | "cpu",
+  device: VideoEffectiveDevice,
 ): number {
   const bytesPerElement = bytesPerElementForDevice(device);
   return latentTokens * latentTokens * bytesPerElement * EFFECTIVE_HEAD_SLAB_MULTIPLIER;
@@ -474,7 +475,7 @@ function estimatePeakAttentionBytes(
  * because dedicated VRAM + better allocator reuse; CPU sits in between. */
 function estimateResidentModelGb(
   baseFootprintGb: number,
-  device: "mps" | "cuda" | "cpu",
+  device: VideoEffectiveDevice,
 ): number {
   if (!(baseFootprintGb > 0) || !Number.isFinite(baseFootprintGb)) return 0;
   const factor = device === "mps" ? 1.4 : device === "cpu" ? 1.3 : 1.05;
@@ -747,6 +748,7 @@ function assessVideoGenerationSafetyForBudget(opts: {
   const isCuda = normalisedDevice.startsWith("cuda");
   const isCpu = normalisedDevice === "cpu";
   const isMps = normalisedDevice === "mps";
+  const isVulkan = normalisedDevice === "vulkan";
   // When the backend hasn't told us (probe failed, sidecar dead, "Failed to
   // fetch"), we used to default to "mps" unconditionally. That was wrong on
   // Windows / Linux — a user on an RTX 4090 saw their 24 GB card warned
@@ -759,13 +761,15 @@ function assessVideoGenerationSafetyForBudget(opts: {
       ? "cpu"
       : isMps
         ? "mps"
-        : inferDeviceFromHostPlatform();
-  const effectiveDeviceWasInferred = !isCuda && !isCpu && !isMps;
+        : isVulkan
+          ? "vulkan"
+          : inferDeviceFromHostPlatform();
+  const effectiveDeviceWasInferred = !isCuda && !isCpu && !isMps && !isVulkan;
 
   const fallbackMemory =
     effectiveDevice === "cuda"
       ? DEFAULT_CUDA_MEMORY_GB
-      : effectiveDevice === "cpu"
+      : effectiveDevice === "cpu" || effectiveDevice === "vulkan"
         ? DEFAULT_CPU_MEMORY_GB
         : DEFAULT_MPS_MEMORY_GB;
   const totalMemoryGb =
@@ -923,7 +927,7 @@ function assessVideoGenerationSafetyForBudget(opts: {
 
   const fmt = (g: number) => (g >= 10 ? g.toFixed(0) : g.toFixed(1));
   const platform =
-    effectiveDevice === "cuda"
+    effectiveDevice === "cuda" || effectiveDevice === "vulkan"
       ? "this GPU"
       : effectiveDevice === "cpu"
         ? "CPU generation"

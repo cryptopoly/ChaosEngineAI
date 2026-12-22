@@ -137,7 +137,7 @@ function pcLtxRow(template: Record<string, unknown>, installed: boolean) {
 }
 
 /** The backend's mark on the LTX-2.3 MLX rows while their engine is not installed. */
-const LTX_ENGINE_GAP = { engine: "ltx2-mlx", name: "LTX-2.3 MLX", installable: true, noBuild: false, downloadGb: 1, message: "" };
+const LTX_ENGINE_GAP = { engine: "ltx2-mlx", name: "LTX-2.3 MLX", installable: true, downloadGb: 1, message: "" };
 
 export async function mockVideoStudio(page: Page, world: VideoWorld = {}): Promise<{ fileRequests: Set<string>; fileRequestLog: string[] }> {
   const host = world.host ?? "pc";

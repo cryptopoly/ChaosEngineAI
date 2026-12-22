@@ -5,7 +5,7 @@ import type { VideoModelVariant, VideoRuntimeStatus } from "../../../types";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import { CUDA_PC, MAC, makeVideoFamily, makeVideoVariant } from "../../../components/models/__tests__/videoFixtures";
-import { LTX2_MISSING, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
+import { LTX2_MISSING, SDCPP_INSTALLABLE, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
 import { VideoStudioTab, type VideoStudioTabProps } from "../VideoStudioTab";
 import { videoMenuItems } from "../videoMenu";
 import { capacityLine, deviceLabel } from "../videoCapacity";
@@ -386,6 +386,7 @@ describe("capacity line", () => {
   it("names the device the backend reported, and tags a guess as detected", () => {
     expect(deviceLabel(t, facts)).toBe("GPU");
     expect(deviceLabel(t, { ...facts, device: "mps", effectiveDevice: "mps" })).toBe("Apple Silicon");
+    expect(deviceLabel(t, { ...facts, device: "vulkan", effectiveDevice: "vulkan" })).toBe("Vulkan graphics");
     expect(deviceLabel(t, { ...facts, device: "mlx", activeEngine: "mlx-video" })).toBe("Apple Silicon (MLX)");
     expect(deviceLabel(t, { ...facts, device: null })).toBe("GPU (detected)");
     expect(deviceLabel(t, { ...facts, device: null, effectiveDevice: "cpu" })).toBe("CPU (detected)");
@@ -474,6 +475,19 @@ describe("Video Studio on the split shell (D0173 to D0175)", () => {
       const button = missing.match(/<button[^>]*>Download model<\/button>/)?.[0] ?? "";
       expect(button.includes("disabled"), gap.engine).toBe(!gap.installable);
     }
+  });
+
+  it("a model on stable-diffusion.cpp needs no PyTorch: it is ready once that program is there (D0297)", () => {
+    const noTorch = { videoRuntimeStatus: runtime({ realGenerationAvailable: false, device: null, deviceMemoryGb: 128, expectedDevice: "cpu", message: "PyTorch is not installed." }) };
+    const ready = render(noTorch, { engine: "sdcpp", engineDevice: "vulkan" });
+    expect(generateButton(ready)).not.toContain("disabled");
+    expect(ready).not.toContain("Clips need the video engine");
+    expect(ready).toContain("Device: vulkan");
+    // Another model still says what is missing.
+    expect(generateButton(render(noTorch))).toContain("disabled");
+    const gap = render(noTorch, { engine: "sdcpp", engineDevice: "vulkan", engineMissing: SDCPP_INSTALLABLE });
+    expect(gap).toContain("stable-diffusion.cpp engine not installed");
+    expect(gap).not.toContain("Real engine ready");
   });
 
   it("offers a Download on the status line for a model that is not on disk", () => {

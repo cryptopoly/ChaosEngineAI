@@ -8,7 +8,7 @@ import type { VideoEffectiveDevice } from "../../utils";
 type TFn = (key: string, options: Record<string, unknown>) => string;
 
 export interface CapacityFacts {
-  /** Device the backend reported ("mps", "cuda", "cpu", "mlx" ...), when it did. */
+  /** Device the backend reported ("mps", "cuda", "vulkan", "cpu", "mlx" ...), when it did. */
   device: string | null | undefined;
   activeEngine: string | null | undefined;
   /** What the safety helper settled on when the backend reported nothing. */
@@ -34,6 +34,8 @@ export function deviceLabel(t: TFn, facts: Pick<CapacityFacts, "device" | "activ
   if (facts.activeEngine === "mlx-video") return t("videoStudio.device.appleMlx", { defaultValue: "Apple Silicon (MLX)" });
   if (reported.startsWith("CUDA")) return t("videoStudio.device.gpu", { defaultValue: "GPU" });
   if (reported === "MPS") return t("videoStudio.device.apple", { defaultValue: "Apple Silicon" });
+  // Not "GPU": the memory named beside it is the computer's, since the app does not know that card's own.
+  if (reported === "VULKAN") return t("videoStudio.device.vulkan", { defaultValue: "Vulkan graphics" });
   return reported;
 }
 

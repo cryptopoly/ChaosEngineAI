@@ -535,10 +535,14 @@
       "appleMlx": "Apple Silicon (MLX)",
       "cpuDetected": "CPU (tu'lu'ta')",
       "gpu": "GPU",
-      "gpuDetected": "GPU (tu'lu'ta')"
+      "gpuDetected": "GPU (tu'lu'ta')",
+      "vulkan": null
     },
     "ltx2": {
       "engineMessage": "MLX jonta' le'Daj (ltx-2-mlx) lo' yabvam Apple GPUDaq, wab je."
+    },
+    "sdcpp": {
+      "engineMessage": null
     },
     "lipSync": {
       "title": null,
@@ -3510,6 +3514,7 @@
     "cancel": null,
     "madeFrom": null,
     "engineMissing": null,
+    "engineNoBuild": null,
     "engineDetails": null
   },
   "viewer": {
@@ -4600,6 +4605,8 @@
     "manual": null,
     "notIncluded": null,
     "comesWithSized": null,
+    "comesWithSpace": null,
+    "recommendedWaits": null,
     "comesWith": null,
     "status": null,
     "needs": null,

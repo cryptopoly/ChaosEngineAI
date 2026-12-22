@@ -4,9 +4,38 @@
  */
 import i18next from "i18next";
 import type { EngineMissing } from "../../types";
+import { formatBytes } from "../../utils/format";
 import { formatGb } from "../RunEstimateStrip";
 
 const studio = (key: string, options: Record<string, unknown>): string => i18next.t(`studio:${key}`, options) as string;
+
+/** Why this computer has no ready-made build of stable-diffusion.cpp (``REASONS`` in ``sdcpp_release.py``). */
+export function sdcppReasonText(code: string | null | undefined): string {
+  switch (code) {
+    case "macTooOld":
+      return i18next.t("common:sdcpp.reason.macTooOld", { defaultValue: "The ready-made build needs macOS 26 or newer." });
+    case "macIntel":
+      return i18next.t("common:sdcpp.reason.macIntel", { defaultValue: "The app installs the ready-made build only on Macs with Apple silicon, and only when the app itself does not run through Rosetta." });
+    case "windowsArm":
+      return i18next.t("common:sdcpp.reason.windowsArm", { defaultValue: "There is no ready-made build for Windows on ARM." });
+    case "linuxArm":
+      return i18next.t("common:sdcpp.reason.linuxArm", { defaultValue: "There is no ready-made build for Linux on ARM." });
+    case "linuxTooOld":
+      return i18next.t("common:sdcpp.reason.linuxTooOld", {
+        defaultValue: "The ready-made build needs a newer Linux system: glibc 2.39, as in Ubuntu 24.04, Debian 13 or Fedora 40.",
+      });
+    case "noVulkanWindows":
+      return i18next.t("common:sdcpp.reason.noVulkanWindows", {
+        defaultValue: "The ready-made build needs a graphics driver with Vulkan, and none was found. Install or update the driver of your graphics card.",
+      });
+    case "noVulkanLinux":
+      return i18next.t("common:sdcpp.reason.noVulkanLinux", {
+        defaultValue: "The ready-made build needs the Vulkan library, and it was not found. It is the package libvulkan1 on Ubuntu and Debian, vulkan-loader on Fedora.",
+      });
+    default:
+      return i18next.t("common:sdcpp.reason.unsupported", { defaultValue: "There is no ready-made build for this computer." });
+  }
+}
 
 /** Why the model cannot run yet: under Generate, on a row that is off, and as a tooltip. */
 export function engineMissingText(gap: EngineMissing): string {
@@ -16,11 +45,11 @@ export function engineMissingText(gap: EngineMissing): string {
       defaultValue: "This model runs on the {engine} engine, which is not installed yet.",
     });
   }
-  if (gap.noBuild) {
+  if (gap.reasonCode) {
     return i18next.t("studio:engineMissing.noBuild", {
       engine: gap.name,
-      defaultValue:
-        "This model runs on {engine}, which has no build for this computer. It needs macOS 26 or newer on Apple Silicon, or Windows or Linux on an x86_64 processor.",
+      reason: sdcppReasonText(gap.reasonCode),
+      defaultValue: "This model runs on {engine}, which the app cannot install on this computer. {reason}",
     });
   }
   if (gap.engine === "nunchaku") {
@@ -43,6 +72,14 @@ export function engineBlockedText(gap: EngineMissing | null | undefined): string
 /** What a download brings besides the model, or null: "Also installs its mflux engine (about 1.3 GB)." */
 export function engineComesWithText(gap: EngineMissing | null | undefined): string | null {
   if (!gap?.installable) return null;
+  if (gap.downloadGb && gap.diskGb) {
+    return i18next.t("studio:engineMissing.comesWithSpace", {
+      engine: gap.name,
+      size: formatBytes(gap.downloadGb * 1e9),
+      space: formatBytes(gap.diskGb * 1e9),
+      defaultValue: "The download also installs its {engine} engine ({size}, which needs {space} of free disk space).",
+    });
+  }
   return gap.downloadGb
     ? i18next.t("studio:engineMissing.comesWithSized", {
         engine: gap.name,

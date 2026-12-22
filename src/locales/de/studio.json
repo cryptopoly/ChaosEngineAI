@@ -535,10 +535,14 @@
       "appleMlx": "Apple Silicon (MLX)",
       "cpuDetected": "CPU (erkannt)",
       "gpu": "GPU",
-      "gpuDetected": "GPU (erkannt)"
+      "gpuDetected": "GPU (erkannt)",
+      "vulkan": "Vulkan-Grafik"
     },
     "ltx2": {
       "engineMessage": "Dieses Modell läuft mit einer eigenen MLX-Engine (ltx-2-mlx) auf der Apple-GPU, mit Ton."
+    },
+    "sdcpp": {
+      "engineMessage": "Dieses Modell läuft mit stable-diffusion.cpp."
     },
     "lipSync": {
       "title": "Gesang für Lippensynchronisation",
@@ -3509,7 +3513,8 @@
     "cancelledBody": "Du hast dieses Hochskalieren abgebrochen. Es wurde kein Bild gespeichert.",
     "cancel": "Hochskalieren abbrechen",
     "madeFrom": "{scale}x von {width} x {height}",
-    "engineMissing": "Das Hochskalieren läuft mit {engine}, das in dieser Ausgabe von ChaosEngineAI nicht enthalten ist. Es kann hier nicht verwendet werden.",
+    "engineMissing": "Das Hochskalieren läuft mit der Engine {engine}, die noch nicht installiert ist.",
+    "engineNoBuild": "Das Hochskalieren läuft mit {engine}, das die App auf diesem Computer nicht installieren kann. {reason}",
     "engineDetails": null
   },
   "viewer": {
@@ -4600,10 +4605,12 @@
     "manual": "Dieses Modell läuft mit {engine}, das von Hand eingerichtet werden muss: ChaosEngineAI kann es nicht installieren.",
     "notIncluded": "Dieses Modell läuft mit {engine}, das in dieser Ausgabe von ChaosEngineAI nicht enthalten ist. Es kann hier nicht verwendet werden.",
     "comesWithSized": "Der Download installiert auch die Engine {engine} (etwa {size}).",
+    "comesWithSpace": "Der Download installiert auch die Engine {engine} ({size}, dafür müssen {space} Speicherplatz frei sein).",
+    "recommendedWaits": "{model} ist hier das empfohlene Modell. Es läuft mit der Engine {engine}, die noch nicht installiert ist.",
     "comesWith": "Der Download installiert auch die Engine {engine}.",
     "status": "Engine {engine} nicht installiert",
     "needs": "Benötigt {engine}",
     "alsoInstalls": "Installiert auch {engine}",
-    "noBuild": "Dieses Modell läuft mit {engine}, für das es keine Version für diesen Computer gibt. Nötig sind macOS 26 oder neuer auf Apple Silicon oder Windows bzw. Linux auf einem x86_64-Prozessor."
+    "noBuild": "Dieses Modell läuft mit {engine}, das die App auf diesem Computer nicht installieren kann. {reason}"
   }
 }

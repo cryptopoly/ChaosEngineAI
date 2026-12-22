@@ -1546,7 +1546,9 @@
     "remove": "移除已下載的組建",
     "removePartial": "刪除未完成的下載",
     "retry": "再試一次（{size}）",
+    "space": "需下載 {size}，並需要 {space} 的磁碟可用空間。",
     "title": "stable-diffusion.cpp",
+    "unusedBuild": "磁碟上有已下載的組建，但記錄該使用哪一個的檔案遺失或已損壞，因此應用程式沒有使用它。請重新安裝或將其移除。",
     "update": "更新（{size}）"
   },
   "terms": {

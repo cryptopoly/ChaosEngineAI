@@ -1546,7 +1546,9 @@
     "remove": "Heruntergeladenen Build entfernen",
     "removePartial": "Unfertigen Download löschen",
     "retry": "Noch einmal versuchen ({size})",
+    "space": "Lädt {size} herunter und braucht {space} freien Speicherplatz.",
     "title": "stable-diffusion.cpp",
+    "unusedBuild": "Ein heruntergeladener Build liegt auf der Festplatte, aber der Eintrag, welcher verwendet werden soll, fehlt oder ist beschädigt. Deshalb verwendet die App ihn nicht. Installiere ihn noch einmal oder entferne ihn.",
     "update": "Aktualisieren ({size})"
   },
   "terms": {

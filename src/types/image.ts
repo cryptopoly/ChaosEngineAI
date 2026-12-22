@@ -72,6 +72,8 @@ export interface ImageModelVariant {
   /** ``mflux`` or ``sdcpp`` for variants that run outside the diffusers
    * pipeline; absent for diffusers. */
   engine?: string | null;
+  /** What stable-diffusion.cpp computes on here (``mps``, ``cuda``, ``vulkan``, ``cpu``), on the rows that run on it. */
+  engineDevice?: string | null;
   /** False when the variant's engine has no guidance / negative-prompt input; the Studio hides it. */
   acceptsGuidance?: boolean;
   /** The steps and guidance the model's authors ask for: what the Studio starts from when the row is picked (FU-472). */
@@ -233,6 +235,7 @@ export interface ImageUpscaleStatus {
   installed: boolean;
   engineAvailable: boolean;
   engineReason?: string | null;
+  engineMissing?: import("./advice").EngineMissing | null;
   maxOutputPixels: number;
   maxOutputSide: number;
 }

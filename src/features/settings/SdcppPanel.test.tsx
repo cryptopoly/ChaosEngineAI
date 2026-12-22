@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import type { SdcppJob, SdcppStatus } from "../../api/sdcpp";
+import { SDCPP_JOB, SDCPP_STATUS } from "../../components/models/__tests__/fixtures";
 import type { UseSdcppInstallReturn } from "../../hooks/useSdcppInstall";
 
 const hook: { value: Partial<UseSdcppInstallReturn> } = { value: {} };
@@ -11,17 +12,8 @@ vi.mock("../../hooks/useSdcppInstall", () => ({
 
 import { SdcppPanel } from "./SdcppPanel";
 
-const JOB: SdcppJob = {
-  phase: "idle", running: false, cancelling: false, bytesDone: 0, bytesTotal: 0, errorCode: null, error: null, startedAt: 0, finishedAt: 0,
-};
-const STATUS: SdcppStatus = {
-  source: null, path: null, installed: false, removable: false, installedBuild: null, pinnedBuild: 1278, updateAvailable: false,
-  ownBuildOutdated: null, brokenOwnBuild: null, canInstall: true, reasonCode: null, reason: null, kind: "metal", downloadBytes: 48_775_825,
-  buildScript: "scripts/build-sdcpp.sh", job: JOB,
-};
-
 function render(status: Partial<SdcppStatus> | null, job: Partial<SdcppJob> = {}, rest: Partial<UseSdcppInstallReturn> = {}): string {
-  hook.value = { ...rest, status: status && { ...STATUS, ...status, job: { ...JOB, ...job } } };
+  hook.value = { ...rest, status: status && { ...SDCPP_STATUS, ...status, job: { ...SDCPP_JOB, ...job } } };
   return renderToStaticMarkup(<SdcppPanel backendOnline />);
 }
 const buttons = (html: string) => [...html.matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map((match) => match[1]);
@@ -34,7 +26,16 @@ describe("SdcppPanel", () => {
   it("offers the install with its size where nothing is installed", () => {
     const html = render({});
     expect(html).toContain("Not installed.");
+    expect(html).toContain("Downloads 48.8 MB and needs 244 MB of free disk space.");
     expect(buttons(html)).toEqual(["Install (48.8 MB)"]);
+  });
+
+  it("says that Remove deletes a whole build when the record of it is damaged", () => {
+    const html = render({ removable: true, unusedBuild: true });
+    expect(html).toContain("A downloaded build is on the disk");
+    expect(buttons(html)).toEqual(["Install (48.8 MB)", "Remove the downloaded build"]);
+    // An install that was cut short is no such build.
+    expect(render({ removable: true })).not.toContain("A downloaded build is on the disk");
   });
 
   it("shows how far the download is, with Cancel and no second Install", () => {

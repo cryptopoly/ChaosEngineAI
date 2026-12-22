@@ -62,7 +62,7 @@
     "recommendedTarget": "ngoQ chuplu'bogh",
     "currentRuntime": "jonta' DaH",
     "modelLoadedVia": "{model} chu'lu'ta'; {engine} lo'lu'.",
-    "noModelHint": "wej yab chu'lu'. ja'chuqDaq yab yIwIv, pagh ja'chuq > yabDaq qorDu' chu' yInej."
+    "noModelHint": null
   },
   "activityFeed": {
     "title": "wanI' tetlh",

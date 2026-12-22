@@ -235,7 +235,7 @@
     },
     "loadModel": "Загрузить модель",
     "restart": "Перезапустить",
-    "test": "Тест",
+    "test": "Команды для проверки",
     "apiKey": "API-ключ",
     "apiKeyHint": "Требуется как Authorization: Bearer … в каждом запросе /v1 и /api.",
     "waitingForBackend": "(ожидание бэкенда…)",
@@ -321,6 +321,17 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": "Перезапустить сервер?",
+      "body": "Перезапуск прервёт эту работу:\n{list}\n\nНезавершённое пропадёт или его придётся запустить снова. Готовые изображения, клипы и файлы останутся.",
+      "unknown": "Не удалось проверить всё, что сейчас может выполняться. Перезапуск прервёт любой незавершённый ответ, рендер, загрузку или установку.",
+      "job": "{kind, select, image {Изображение} video {Видео} music {Музыка или звук} voice {Голос} upscale {Увеличение} benchmark {Тест скорости} conversion {Конвертация} filmExport {Экспорт фильма} shots {Проекты Studio, шоты} castPictures {Проекты Studio, изображения персонажей} spokenLines {Проекты Studio, реплики} ambience {Проекты Studio, фон} load {Загрузка модели} keepGoing {Продолжать} other {Задание}}: {detail}",
+      "waiting": "Ожидают запуска: {count}",
+      "replies": "Ответы в чате или API: {count}",
+      "download": "Загрузка: {name}",
+      "install": "Установка:{name, select, gpuRuntime { среда GPU} embeddingModel { модель поиска по документам} lipSyncScore { оценка синхронности губ} videoUpscale { увеличение видео} voice { голос} music { музыка} musicCopy { копия весов для музыки} sounds { звуки} modelMove { перенос папки моделей} pythonPackage { пакет Python} other { {other}}}",
+      "unchecked": "Возможно, выполняется что-то ещё: проверить удалось не всё"
     }
   },
   "serverActivity": {

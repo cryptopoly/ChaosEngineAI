@@ -329,6 +329,7 @@ class EngineTests(_WorkerCase):
 
 class CliTimingTests(unittest.TestCase):
     def test_the_cli_split_is_read_off_the_bar(self) -> None:
+        self.addCleanup(IMAGE_PROGRESS.finish)  # reading a step marks it as running; nobody else ends it here
         tmp = Path(tempfile.mkdtemp())
         try:
             out = tmp / "o.png"

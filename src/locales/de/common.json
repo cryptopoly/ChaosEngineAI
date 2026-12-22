@@ -235,7 +235,7 @@
     },
     "loadModel": "Modell laden",
     "restart": "Neu starten",
-    "test": "Test",
+    "test": "Testbefehle",
     "apiKey": "API-Schlüssel",
     "apiKeyHint": "Erforderlich als Authorization: Bearer … bei jedem /v1- und /api-Aufruf.",
     "waitingForBackend": "(warte auf Backend…)",
@@ -321,6 +321,17 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": "Server neu starten?",
+      "body": "Ein Neustart beendet diese Arbeit:\n{list}\n\nWas noch nicht fertig ist, geht verloren oder muss neu gestartet werden. Fertige Bilder, Clips und Dateien bleiben.",
+      "unknown": "Die App konnte nicht alles prüfen, was vielleicht gerade läuft. Ein Neustart beendet jede Antwort, jedes Rendern, jeden Download und jede Installation, die noch nicht fertig sind.",
+      "job": "{kind, select, image {Bild} video {Video} music {Musik oder Klang} voice {Stimme} upscale {Hochskalierung} benchmark {Benchmark} conversion {Konvertierung} filmExport {Filmexport} shots {Studio-Projekte, Shots} castPictures {Studio-Projekte, Bilder der Besetzung} spokenLines {Studio-Projekte, gesprochene Zeilen} ambience {Studio-Projekte, Atmo} load {Modell wird geladen} keepGoing {Weitermachen} other {Auftrag}}: {detail}",
+      "waiting": "{count, plural, one {# Auftrag wartet} other {# Aufträge warten}} auf den Start",
+      "replies": "{count, plural, one {# Chat- oder API-Antwort} other {# Chat- oder API-Antworten}}",
+      "download": "Download: {name}",
+      "install": "Installation:{name, select, gpuRuntime { GPU-Laufzeit} embeddingModel { Modell für die Dokumentsuche} lipSyncScore { Bewertung der Lippensynchronität} videoUpscale { Video-Hochskalierung} voice { Stimme} music { Musik} musicCopy { Kopie der Musikgewichte} sounds { Klänge} modelMove { Modellordner wird verschoben} pythonPackage { Python-Paket} other { {other}}}",
+      "unchecked": "Vielleicht läuft noch mehr: Die App konnte nicht alles prüfen"
     }
   },
   "serverActivity": {

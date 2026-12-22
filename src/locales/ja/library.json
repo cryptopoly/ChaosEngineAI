@@ -484,7 +484,14 @@
       },
       "favourite": "お気に入り",
       "searchPlaceholderHub": "ここと Hugging Face でモデルを検索、または owner/repo か huggingface.co のリンクを貼り付け...",
-      "newThreadShort": null
+      "newThreadShort": null,
+      "scan": {
+        "again": "もう一度スキャン",
+        "running": "スキャン中...",
+        "done": "スキャン完了: ディスク上のチャットモデル {total} 個、新規 {added} 個、見つからなくなったもの {gone} 個。",
+        "away": "{folder} を今は開けないため、以前そこで見つかった {count} 個のモデルは一覧に表示されません。ドライブを接続し直すか、設定でフォルダーを変更してください。"
+      },
+      "subtitleSearch": "ここでは {total} 個のモデル中 {shown} 個 · Hugging Face のリポジトリ {hub} 件 · インストール済み {installed} 個 · ディスク使用量 {size}"
     },
     "hub": {
       "readme": {
@@ -504,7 +511,7 @@
         "quant": "量子化",
         "fileSize": "ファイルサイズ",
         "memory": "必要なメモリ",
-        "fit": "この PC",
+        "fit": "このコンピューター",
         "downloads": "ダウンロード数",
         "likes": "いいね",
         "updated": "更新日",
@@ -575,10 +582,10 @@
         "kind": "種類",
         "runs": "ハードウェア",
         "anyHardware": "すべて",
-        "runsHere": "この PC で動作"
+        "runsHere": "このコンピューターで動作"
       },
       "section": {
-        "local": "この PC とカタログ内",
+        "local": "このコンピューターとカタログ内",
         "hub": "Hugging Face"
       },
       "searching": "検索中...",
@@ -587,7 +594,12 @@
       "localStill": "インストール済みモデルとカタログのモデルは、引き続き上に表示されます。",
       "nothingLeft": "現在のフィルターを通る Hugging Face の結果は、ほかにありません。",
       "nothing": "この検索に該当する言語モデルは Hugging Face にありません。",
-      "more": "Hugging Face の結果をさらに表示"
+      "more": "Hugging Face の結果をさらに表示",
+      "unfit": {
+        "title": "それでも {name} をダウンロードしますか?",
+        "body": "{reason}\n\nダウンロードには {size} のディスク容量が必要です。",
+        "confirm": "それでもダウンロード"
+      }
     }
   },
   "hubStats": {

@@ -16,6 +16,7 @@ from backend_service.image_runtime.transformer_loaders import (
     full_gpu_need_gb,
     should_use_model_cpu_offload,
 )
+from backend_service.progress import IMAGE_PROGRESS
 
 SCHNELL = "black-forest-labs/FLUX.1-schnell"
 DEV = "black-forest-labs/FLUX.1-dev"
@@ -185,6 +186,7 @@ class EnsurePipelineOffloadTests(unittest.TestCase):
 
         snap = tempfile.TemporaryDirectory()
         self.addCleanup(snap.cleanup)
+        self.addCleanup(IMAGE_PROGRESS.finish)  # a load marks a picture as being made; the route that ends it is not here
         (Path(snap.name) / "transformer").mkdir()
         if standard_transformer:  # an older full download still has the bf16 transformer to fall back to
             (Path(snap.name) / "transformer" / "model.safetensors").write_bytes(b"")

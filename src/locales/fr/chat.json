@@ -70,9 +70,13 @@
     "polls": "{count, plural, one {# vérification} other {# vérifications}}"
   },
   "attachments": {
-    "image": "Joindre une image",
-    "imageTooLarge": "L'image doit faire moins de 10 Mo",
-    "unsupported": "{name} n’est pas un fichier que ce chat peut lire"
+    "unsupported": "{name} n’est pas un fichier que ce chat peut lire.",
+    "pictureOrDocument": "Joindre une image ou un document",
+    "documentOnly": "Joindre un document (ce modèle ne voit pas les images)",
+    "noVision": "{name} est une image, et ce modèle ne voit pas les images. Joignez un document ou chargez un modèle avec vision.",
+    "tooLarge": "{name} est trop volumineux : une image peut faire jusqu’à {picture} Mo et un document jusqu’à {document} Mo.",
+    "unreadable": "Impossible de lire {name}. Déposez-le à nouveau ou utilisez le trombone.",
+    "noThread": "Impossible de démarrer un nouveau fil. Vos fichiers sont conservés et seront joints au prochain fil que vous ouvrirez."
   },
   "header": {
     "expandChatList": "Déplier la liste des discussions",

@@ -126,9 +126,9 @@ Reload the model after adding one.
 **Image input.** Only checkpoints that ship a vision tower can read images; today
 that is `Vontra/Qwen3.8-27B-MLX-4bit` (the registry's `vision` flag). With the
 extra installed the server starts with `--vision`, the model reports image
-support, and the chat composer offers *Attach image*. TensorFold has to be what
-serves the model, so for this checkpoint keep TensorFold ticked in the launch
-settings. Limits worth knowing:
+support, and the chat composer's paperclip takes pictures as well as documents.
+TensorFold has to be what serves the model, so for this checkpoint keep TensorFold
+ticked in the launch settings. Limits worth knowing:
 
 - JPEG, PNG or WebP only, up to four images per request (10 MiB each); anything
   else is refused with TensorFold's own reason.

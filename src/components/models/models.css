@@ -107,6 +107,15 @@
 .models-page__intro:empty {
   display: none;
 }
+/* Chat > Models: Scan again, what it says, and the import panel, one below the other. */
+.chat-models-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chat-models-tools > .import-models-panel {
+  margin: 0;
+}
 
 /* ---- Row: name and one line of what it is for, size, fit, status, one action and a menu ---- */
 .models-table .media-model-name small.models-card__purpose {

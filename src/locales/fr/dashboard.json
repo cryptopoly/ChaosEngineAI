@@ -62,7 +62,7 @@
     "recommendedTarget": "Cible recommandée",
     "currentRuntime": "Environnement d'exécution actuel",
     "modelLoadedVia": "{model} chargé via {engine}.",
-    "noModelHint": "Aucun modèle chargé pour l'instant. Choisissez un modèle de thread dans Discussion ou parcourez une famille plus récente dans Discussion > Modèles."
+    "noModelHint": "Aucun modèle chargé pour l'instant. Chargez-en un avec le bouton du modèle sous la zone de message dans Discussion, ou cherchez-en un autre dans Discussion > Modèles."
   },
   "activityFeed": {
     "title": "Flux d'activité",

@@ -78,6 +78,7 @@ class ProbeTests(unittest.TestCase):
     def _install(self) -> None:
         (self.venv / "bin").mkdir(parents=True)
         (self.venv / "bin" / "mflux-generate").write_text("")
+        (self.venv / "bin" / "python").write_text("")
         self.version_file.parent.mkdir(parents=True)
         self.version_file.write_text("0.20.0\n2026-10-02T00:00:00Z\n0.20.0\n")
 
@@ -295,6 +296,7 @@ class SetupRouteTests(unittest.TestCase):
     def test_status_when_installed(self) -> None:
         (self.venv / "bin").mkdir(parents=True)
         (self.venv / "bin" / "mflux-generate").write_text("")
+        (self.venv / "bin" / "python").write_text("")
         self.version_file.parent.mkdir(parents=True)
         self.version_file.write_text("0.20.0\n2026-10-02T00:00:00Z\n0.20.0\n")
         status = self.client.get("/api/setup/mflux-status").json()

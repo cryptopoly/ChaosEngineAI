@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from backend_service.helpers.sdcpp_progress import parse_step
+from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
 from backend_service.image_runtime import (
     GeneratedImage,
     ImageGenerationConfig,
@@ -313,6 +314,8 @@ class SdCppImageEngine:
             # given pipeline. Each iteration gets its own seed so the user
             # sees a real variation set rather than four copies.
             for index in range(batch):
+                if out_images and IMAGE_PROGRESS.is_cancelled():
+                    break  # Cancel came as the last one was saved: keep what is done, start no other
                 seed = base_seed + index
                 with tempfile.TemporaryDirectory(prefix="chaosengine-sdcpp-img-") as tmpdir:
                     output_path = Path(tmpdir) / f"sdcpp-{seed}.png"
@@ -496,34 +499,29 @@ class SdCppImageEngine:
             if stdout is None:
                 proc.wait()
                 raise RuntimeError("sd.cpp subprocess produced no stdout.")
-            for line in stdout:
-                stripped = line.rstrip()
-                last_lines.append(stripped)
-                if len(last_lines) > _LAST_OUTPUT_LINES:
-                    last_lines.pop(0)
+            with stop_on_cancel(proc, IMAGE_PROGRESS.is_cancelled):
+                for line in stdout:
+                    stripped = line.rstrip()
+                    last_lines.append(stripped)
+                    if len(last_lines) > _LAST_OUTPUT_LINES:
+                        last_lines.pop(0)
 
-                parsed = None if on_line else parse_step(stripped)
-                if on_line:
-                    on_line(stripped)
-                elif parsed:
-                    step, total = parsed
-                    if step <= 1:
-                        IMAGE_PROGRESS.set_phase(PHASE_DIFFUSING, message="Diffusing")
-                    IMAGE_PROGRESS.set_step(step, total=total)
-                elif ("decoding" in stripped and "latents" in stripped) or "sample completed in" in stripped:
-                    # Builds before master-1204 print "decoding N latents"; since then the executor logs
-                    # "sample completed in X s" when sampling ends and the VAE decode starts.
-                    IMAGE_PROGRESS.set_phase(PHASE_DECODING, message="Decoding pixels")
+                    parsed = None if on_line else parse_step(stripped)
+                    if on_line:
+                        on_line(stripped)
+                    elif parsed:
+                        step, total = parsed
+                        if step <= 1:
+                            IMAGE_PROGRESS.set_phase(PHASE_DIFFUSING, message="Diffusing")
+                        IMAGE_PROGRESS.set_step(step, total=total)
+                    elif ("decoding" in stripped and "latents" in stripped) or "sample completed in" in stripped:
+                        # Builds before master-1204 print "decoding N latents"; since then the executor logs
+                        # "sample completed in X s" when sampling ends and the VAE decode starts.
+                        IMAGE_PROGRESS.set_phase(PHASE_DECODING, message="Decoding pixels")
 
-                if IMAGE_PROGRESS.is_cancelled():
-                    proc.terminate()
-                    try:
-                        proc.wait(timeout=5)
-                    except subprocess.TimeoutExpired:
-                        proc.kill()
-                    raise GenerationCancelled("Image generation cancelled by user")
-
-            rc = proc.wait()
+                rc = proc.wait()
+            if cancelled_without_result(IMAGE_PROGRESS.is_cancelled, rc, output_path):
+                raise GenerationCancelled("Image generation cancelled by user")
         except BaseException:
             if proc.poll() is None:
                 proc.kill()

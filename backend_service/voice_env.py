@@ -259,9 +259,12 @@ def _base_python() -> str:
     """The interpreter the voice venv is built from.
 
     A venv points at its base interpreter. The packaged app's Python lives in
-    a temporary extraction folder whose name changes with every app version,
-    so a venv built on it would break at the next update. That interpreter is
-    relocatable (about 55 MB), so it is copied to a stable folder first.
+    the unpacked runtime, whose folder changes with every app version, so a
+    venv built on it would break at the next update. That interpreter is
+    relocatable (about 55 MB), so it is copied to a stable folder first: once,
+    under a file lock that also holds between two copies of the app and that
+    the system lets go of when a process dies. The rename comes last, so a copy
+    cut short is never used and the next caller makes it again.
     """
     base = Path(sys.base_prefix)
     if "chaosengine-embedded-runtime" not in str(base):
@@ -269,10 +272,15 @@ def _base_python() -> str:
     version = ".".join(map(str, sys.version_info[:3]))
     stable = Path.home() / ".chaosengine" / "voice-python" / version
     if not stable.exists():
-        partial = stable.with_name(stable.name + ".partial")
-        shutil.rmtree(partial, ignore_errors=True)
-        shutil.copytree(base, partial, symlinks=True)
-        partial.rename(stable)
+        from filelock import FileLock
+
+        stable.parent.mkdir(parents=True, exist_ok=True)
+        with FileLock(stable.with_name(stable.name + ".lock")):
+            if not stable.exists():  # another caller may have made it meanwhile
+                partial = stable.with_name(stable.name + ".partial")
+                shutil.rmtree(partial, ignore_errors=True)
+                shutil.copytree(base, partial, symlinks=True)
+                partial.rename(stable)
     for candidate in (stable / "bin" / "python3", stable / "python.exe"):
         if candidate.exists():
             return str(candidate)

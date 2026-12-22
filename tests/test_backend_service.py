@@ -635,6 +635,63 @@ class ChaosEngineBackendTests(unittest.TestCase):
         response = client.post("/api/chat/sessions", json={"title": "Allowed"})
         self.assertIn(response.status_code, (200, 201))
 
+    def _open_client(self, **env: str) -> TestClient:
+        """A client of a backend with API auth switched off, asking by its loopback address."""
+        state = ChaosEngineState(
+            system_snapshot_provider=fake_system_snapshot,
+            library_provider=fake_library,
+            settings_path=self.settings_path,
+            benchmarks_path=self.benchmarks_path,
+            chat_sessions_path=self.chat_sessions_path,
+        )
+        state.runtime = FakeRuntime()
+        state.settings["requireApiAuth"] = False
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_DEV": "", "CHAOSENGINE_ALLOWED_ORIGINS": "", **env}):
+            app = create_app(state=state, api_token=TEST_API_TOKEN)
+        return TestClient(app, base_url="http://127.0.0.1:8876")
+
+    def test_with_auth_off_another_website_is_refused(self):
+        # BC-26: a page the user visits could unload the model or stop the server with a POST that has no body.
+        client = self._open_client()
+        for origin in (
+            "https://example.com",
+            "http://example.com:8876",
+            "http://127.0.0.1.example.com",
+            "http://localhost.example.com",
+            "http://192.168.1.77:3000",
+            "null",  # a sandboxed frame on any website
+            "http://[::1",
+        ):
+            for method, path in (("POST", "/api/models/unload"), ("GET", "/api/workspace"), ("GET", "/v1/models")):
+                response = client.request(method, path, headers={"Origin": origin})
+                self.assertEqual(response.status_code, 403, (origin, path))
+                self.assertNotIn("access-control-allow-origin", response.headers)
+
+    def test_with_auth_off_the_app_and_other_programs_still_get_in(self):
+        client = self._open_client()
+        for headers in (
+            {},  # curl, the CLI, SDKs, a web chat front end's own server
+            {"Origin": "tauri://localhost"},
+            {"Origin": "http://tauri.localhost"},
+            {"Origin": "http://127.0.0.1:8876"},  # the backend's own pages (/docs)
+            {"Origin": "http://localhost:5174"},  # the dev server, and other pages of this computer
+            {"Origin": "http://[::1]:3000"},
+            {"Origin": "vscode-webview://0a1b2c"},  # a program's own page: no website has these schemes
+            {"Origin": "chrome-extension://abcdef"},
+        ):
+            self.assertEqual(client.post("/api/models/unload", headers=headers).status_code, 200, headers)
+        allowed = self._open_client(CHAOSENGINE_ALLOWED_ORIGINS="https://chat.example.com")
+        response = allowed.post("/api/models/unload", headers={"Origin": "https://chat.example.com"})
+        self.assertEqual(response.status_code, 200)
+
+    def test_with_auth_off_and_remote_access_a_page_of_this_server_gets_in(self):
+        client = self._open_client()
+        client.app.state.chaosengine_check_host = False
+        own = client.post("http://192.168.1.20:8876/api/models/unload", headers={"Origin": "http://192.168.1.20:8876"})
+        self.assertEqual(own.status_code, 200)
+        other = client.post("http://192.168.1.20:8876/api/models/unload", headers={"Origin": "https://example.com"})
+        self.assertEqual(other.status_code, 403)
+
     def test_require_api_auth_hot_applies_after_settings_update(self):
         state = ChaosEngineState(
             system_snapshot_provider=fake_system_snapshot,

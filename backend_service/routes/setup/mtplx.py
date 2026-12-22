@@ -98,6 +98,7 @@ def _is_installed() -> bool:
 
 def _job_worker() -> None:
     """Run install-mtplx.sh and stream output into job state."""
+    from backend_service.helpers.addon_python import installer_env
     from backend_service.helpers.homebrew_path import with_homebrew_path
     from backend_service.inference._utils import _isolated_child_env
 
@@ -135,7 +136,7 @@ def _job_worker() -> None:
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1,
-            env=with_homebrew_path(_isolated_child_env()),
+            env=with_homebrew_path(_isolated_child_env(installer_env())),
         )
 
         for raw_line in proc.stdout:  # type: ignore[union-attr]

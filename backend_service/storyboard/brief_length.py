@@ -105,11 +105,15 @@ _KO_WORD = re.compile(
     rf"|({_KO_DIGIT})(?=\s*분\s*(?:짜리|반(?!{_L})|(?:[0-9]+|[일이삼사오육칠팔구십]+)\s*초)))")
 
 # ---- rewriting ----
+# Where a figure can start: not after a Latin or Cyrillic letter ("mp4s") or inside a number ("1,40", ".5"). A comma, a
+# colon or a full stop that ends words is no part of one: "一只狐狸，40秒" and "广告：15秒" have "," and ":" after NFKC.
+_START = rf"(?<![{_LATIN}\d])(?<!\d[.,:])(?<!(?!\.)[\W\d_]\.)(?<!^\.)"
 # Not lengths: a decade ("in the 1980s", "the '70s", "the 80s and 90s", "a 90s-style advert", "los 80s"; read as one, the
-# lead was told the film was 1980 s long and asked for hundreds of shots), an age ("in her 30s", but not "our 30s ad")
-# and a time of day ("8点30分", "7時10分", "8시 5분").
+# lead was told the film was 1980 s long and asked for hundreds of shots), an age ("in her 30s", "the over 60s",
+# but not "our 30s ad") and a time of day ("8点30分", "7時10分", "8시 5분").
 _NOT_LENGTH = re.compile(
-    r"\b\d{4}s\b|(?:\b(?:the|early|mid|late|los|os|años|anos|estilo)[\s-]+|['’]|\b(?:his|her|their|my|your|our|its|sus|seus)[\s-]+"
+    r"\b\d{4}s\b|(?:\bover-|\b(?:the[\s-]+over|the|early|mid|late|los|os|años|anos|estilo)[\s-]+|['’]"
+    r"|\b(?:his|her|their|my|your|our|its|sus|seus)[\s-]+"
     r"(?!\d0s[\s-]+(?:ads?|adverts?|films?|movie|videos?|trailer|teaser|spots?|clips?|commercial|promo)\b))"
     r"\d0s(?:(?:\s*[,/–-]\s*|\s+(?:and|or|to|y|e)\s+)\d0s)*\b"
     r"|\b\d0s[\s-]*(?:style|styled|era|inspired|themed|look|feel|vibe|aesthetic|music|fashion|nostalgia|stil)\b"
@@ -145,7 +149,9 @@ def _korean(m: re.Match[str]) -> str:
 
 def _in_figures(brief: str) -> str:
     """The brief with its number words before a unit as digits, and halves of a minute in seconds."""
-    text = unicodedata.normalize("NFKC", re.sub(r"(\d)\s*½", r"\1.5", brief).replace("½", "0.5"))
+    text = re.sub(r"(\d)\s*½", r"\1.5", brief).replace("½", "0.5")
+    text = re.sub(r"(?<![^\d：:]\d)(?<!^\d)，", "， ", text)  # "9：16，30秒", "2026，40秒": no decimal comma
+    text = unicodedata.normalize("NFKC", text)
     text = re.sub(r"(\d)\s+1/2(?![\d/])", r"\1.5", text)
     text = re.sub(r"(?<![\d/.,])1/2(?![\d/])", "0.5", text)
     text = _MIN_SEC.sub(r"\1 min \2 s", _NOT_LENGTH.sub(" ", text))
@@ -176,7 +182,7 @@ _SHOTS_BEFORE = re.compile(rf"(?<!{_L})(?:{_SHOT_WORDS})\s+(?:of|von|à|de|по)
 
 # ---- "1:30" ----
 _CLOCK = re.compile(
-    rf"(?<![{_LATIN}\d.,:])(\d{{1,2}})(?:\s*:|\s*['’′]\s*(?=[0-5]\d))([0-5]\d)(?:\s*(?:''|’’|′′|[\"”]))?(?![^\W_]|:)"
+    rf"{_START}(\d{{1,2}})(?:\s*:|\s*['’′]\s*(?=[0-5]\d))([0-5]\d)(?:\s*(?:''|’’|′′|[\"”]))?(?![^\W_]|:)"
     rf"(\s*(?:minutes?|mins?|minuten?|minutos?|минут{_L}*|мин)(?!{_L}))?", re.I)
 _NO_CLOCK = re.compile(
     rf"\s*(?:[ap]\.?\s?m\b|uhr|o'clock|h\b|in the (?:morning|afternoon|evening)|에(?!{_L}))", re.I)
@@ -206,11 +212,12 @@ def _clocks_in_seconds(text: str) -> str:
 _SECONDS = rf"seconds?|secs?|s|sekunden?|sek|sekündig{_L}*|secondes?|segundos?|seg|секунд{_L}*|сек"
 _MINUTES = rf"minutes?|mins?|minuten?|minütig{_L}*|minutos?|минут{_L}*|мин"
 _HOURS = rf"hours?|hrs?|h|stunden?|heures?|horas?|час{_L}*"
-# "三分之一", "三分の一" and "3분의 1" are a third, "一分一秒" is every moment.
-_CJK_UNITS = (r"秒|分钟|分鐘|分間|分(?!之|の[一二三四五六七八九\d]|一秒)|초|분(?!의\s*[\d일이삼사오])|小时|小時|時間|시간")
-# Digits may follow a CJK letter ("一个1分钟"), not a Latin or Cyrillic one ("mp4s"); number words stand alone.
-_NUMBER = rf"(?<![{_LATIN}\d.,:])[0-9]+(?:[.,][0-9]+)?|(?<![^\W_]){_SPELLED}"
-_HALF = (r"[\s-]+(?:and[\s-]+a[\s-]+half|et[\s-]+demie?|y[\s-]+medi[oa]|e[\s-]+mei[oa]|с[\s-]+половиной)"
+# "三分之一", "三分の一" and "3분의 1" are a third, "一分一秒" is every moment, "1分間に30回" a rate.
+_CJK_UNITS = (r"秒|分钟|分鐘|分間(?!に\s*\d)|分(?!之|間に\s*\d|の[一二三四五六七八九\d]|一秒)|초|분(?!의\s*[\d일이삼사오])|小时|小時|時間|시간")
+# Digits may follow a CJK letter ("一个1分钟"); number words stand alone.
+_NUMBER = rf"{_START}[0-9]+(?:[.,][0-9]+)?|(?<![^\W_]){_SPELLED}"
+_HALF = (r"[\s-]+(?:and[\s-]+a[\s-]+(?:half|quarter)|et[\s-]+(?:demie?|(?:un[\s-]+)?quart)"
+         r"|y[\s-]+(?:medi[oa]|(?:un[\s-]+)?cuarto)|e[\s-]+(?:mei[oa]|(?:um[\s-]+)?quarto)|с[\s-]+половиной)"
          rf"(?!{_L})")
 _CJK_HALF = rf"半[钟鐘]?|\s*반(?=[\W\d_]|$|짜리|의|동안|정도|길이|분량)"
 _LENGTH = re.compile(
@@ -257,7 +264,7 @@ def film_seconds(brief: str) -> float | None:
         if amount is None or _POINT_BEFORE.search(before) or (
                 minutes and re.search(r"[.,](?!25|50|75)\d\d$", figure or "")):
             return None
-        seconds = (amount + (0.5 if half else 0)) * (60 if minutes else 1)
+        seconds = (amount + (0 if not half else 0.25 if re.search("quart|cuarto", half, re.I) else 0.5)) * (60 if minutes else 1)
         more = False
         if minutes and not half:
             rest = text[end:]

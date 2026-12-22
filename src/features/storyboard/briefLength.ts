@@ -93,10 +93,13 @@ const KO_WORD = new RegExp(
 );
 
 // ---- rewriting ----
+// Where a figure can start: not after a Latin or Cyrillic letter ("mp4s") or inside a number ("1,40", ".5"). A comma, a
+// colon or a full stop that ends words is no part of one: "一只狐狸，40秒" and "广告：15秒" have "," and ":" after NFKC.
+const START = "(?<![\\p{Script=Latin}\\p{Script=Cyrillic}\\p{N}])(?<!\\d[.,:])(?<!(?!\\.)\\P{L}\\.)(?<!^\\.)";
 // Not lengths: a decade ("in the 1980s", "the '70s", "the 80s and 90s", "a 90s-style advert", "los 80s"), an age ("in
-// her 30s", but not "our 30s ad") and a time of day ("8点30分", "7時10分", "8시 5분").
+// her 30s", "the over 60s", but not "our 30s ad") and a time of day ("8点30分", "7時10分", "8시 5분").
 const NOT_LENGTH =
-  /\b\d{4}s\b|(?:\b(?:the|early|mid|late|los|os|años|anos|estilo)[\s-]+|['’]|\b(?:his|her|their|my|your|our|its|sus|seus)[\s-]+(?!\d0s[\s-]+(?:ads?|adverts?|films?|movie|videos?|trailer|teaser|spots?|clips?|commercial|promo)\b))\d0s(?:(?:\s*[,/–-]\s*|\s+(?:and|or|to|y|e)\s+)\d0s)*\b|\b\d0s[\s-]*(?:style|styled|era|inspired|themed|look|feel|vibe|aesthetic|music|fashion|nostalgia|stil)\b|\d{1,2}\s*[点點時时시]\s*\d{1,2}\s*[分분]/gi;
+  /\b\d{4}s\b|(?:\bover-|\b(?:the[\s-]+over|the|early|mid|late|los|os|años|anos|estilo)[\s-]+|['’]|\b(?:his|her|their|my|your|our|its|sus|seus)[\s-]+(?!\d0s[\s-]+(?:ads?|adverts?|films?|movie|videos?|trailer|teaser|spots?|clips?|commercial|promo)\b))\d0s(?:(?:\s*[,/–-]\s*|\s+(?:and|or|to|y|e)\s+)\d0s)*\b|\b\d0s[\s-]*(?:style|styled|era|inspired|themed|look|feel|vibe|aesthetic|music|fashion|nostalgia|stil)\b|\d{1,2}\s*[点點時时시]\s*\d{1,2}\s*[分분]/gi;
 const HALF_MINUTE = new RegExp(
   "(?<!\\p{L})(?<!and a )(?<!and-a-)(?<!und eine )"
   + "(?:half[\\s-]+a[\\s-]+minute|half[\\s-]+minute|halbe[nr]?\\s+minute|halbminütig\\p{L}*|demie?[\\s-]minute|(?<!\\by )medio\\s+minuto|(?<!\\be )meio\\s+minuto|пол[\\s-]?минуты|полуминутн\\p{L}*)(?!\\p{L})",
@@ -107,7 +110,9 @@ const RU_ADJECTIVE = new RegExp(`(?<!\\p{L})(${ATOM}|одно)(?=(?:минутн
 /** The brief with its number words before a unit as digits, and halves of a minute in seconds. */
 function inFigures(brief: string): string {
   return brief
-    .replace(/(\d)\s*½/g, "$1.5").replace(/½/g, "0.5").normalize("NFKC")
+    .replace(/(\d)\s*½/g, "$1.5").replace(/½/g, "0.5")
+    .replace(/(?<![^\d：:]\d)(?<!^\d)，/g, "， ") // "9：16，30秒", "2026，40秒": no decimal comma
+    .normalize("NFKC")
     .replace(/(\d)\s+1\/2(?![\d/])/g, "$1.5").replace(/(?<![\d/.,])1\/2(?![\d/])/g, "0.5")
     .replace(NOT_LENGTH, " ")
     .replace(/(?<![\p{L}\p{N}.,])(\d{1,2})\s*m\s*(\d{1,2})\s*s(?!\p{L})/giu, "$1 min $2 s")
@@ -144,7 +149,11 @@ const SHOTS_AFTER = new RegExp(`^[\\s-]*(?:${SHOT_WORDS}|each|per|jeweils|chacun
 const SHOTS_BEFORE = new RegExp(`(?<!\\p{L})(?:${SHOT_WORDS})\\s+(?:of|von|à|de|по)\\s+$`, "iu");
 
 // ---- "1:30" ----
-const CLOCK = /(?<![\p{Script=Latin}\p{Script=Cyrillic}\p{N}.,:])(\d{1,2})(?:\s*:|\s*['’′]\s*(?=[0-5]\d))([0-5]\d)(?:\s*(?:''|’’|′′|["”]))?(?![\p{L}\p{N}:])(\s*(?:minutes?|mins?|minuten?|minutos?|минут\p{L}*|мин)(?!\p{L}))?/giu;
+const CLOCK = new RegExp(
+  `${START}(\\d{1,2})(?:\\s*:|\\s*['’′]\\s*(?=[0-5]\\d))([0-5]\\d)(?:\\s*(?:''|’’|′′|["”]))?(?![\\p{L}\\p{N}:])`
+  + "(\\s*(?:minutes?|mins?|minuten?|minutos?|минут\\p{L}*|мин)(?!\\p{L}))?",
+  "giu",
+);
 const NO_CLOCK = /^\s*(?:[ap]\.?\s?m\b|uhr|o'clock|h\b|in the (?:morning|afternoon|evening)|에(?!\p{L}))/iu;
 const LENGTH_CUE = new RegExp(
   "(?:(?<!\\p{L})(?:runs?|lasts?|running(?: time)?|runtime|length|duration|dauert|länge|laufzeit|dure|durée|dura|duración|duração|длительность|длина|длится|продолжительность)[\\s:=]+(?:(?:of|for|is|de|von)\\s+)?"
@@ -169,11 +178,12 @@ function clocksInSeconds(text: string): string {
 const SECOND_UNITS = "seconds?|secs?|s|sekunden?|sek|sekündig\\p{L}*|secondes?|segundos?|seg|секунд\\p{L}*|сек";
 const MINUTE_UNITS = "minutes?|mins?|minuten?|minütig\\p{L}*|minutos?|минут\\p{L}*|мин";
 const HOUR_UNITS = "hours?|hrs?|h|stunden?|heures?|horas?|час\\p{L}*";
-// "三分之一", "三分の一" and "3분의 1" are a third, "一分一秒" is every moment.
-const CJK_UNITS = "秒|分钟|分鐘|分間|分(?!之|の[一二三四五六七八九\\d]|一秒)|초|분(?!의\\s*[\\d일이삼사오])|小时|小時|時間|시간";
-// Digits may follow a CJK letter ("一个1分钟"), not a Latin or Cyrillic one ("mp4s"); number words stand alone.
-const NUMBER = `(?<![\\p{Script=Latin}\\p{Script=Cyrillic}\\p{N}.,:])\\d+(?:[.,]\\d+)?|(?<![\\p{L}\\p{N}])${SPELLED}`;
-const HALF = "[\\s-]+(?:and[\\s-]+a[\\s-]+half|et[\\s-]+demie?|y[\\s-]+medi[oa]|e[\\s-]+mei[oa]|с[\\s-]+половиной)(?!\\p{L})";
+// "三分之一", "三分の一" and "3분의 1" are a third, "一分一秒" is every moment, "1分間に30回" a rate.
+const CJK_UNITS = "秒|分钟|分鐘|分間(?!に\\s*\\d)|分(?!之|間に\\s*\\d|の[一二三四五六七八九\\d]|一秒)|초|분(?!의\\s*[\\d일이삼사오])|小时|小時|時間|시간";
+// Digits may follow a CJK letter ("一个1分钟"); number words stand alone.
+const NUMBER = `${START}\\d+(?:[.,]\\d+)?|(?<![\\p{L}\\p{N}])${SPELLED}`;
+const HALF = "[\\s-]+(?:and[\\s-]+a[\\s-]+(?:half|quarter)|et[\\s-]+(?:demie?|(?:un[\\s-]+)?quart)|y[\\s-]+(?:medi[oa]|(?:un[\\s-]+)?cuarto)|e[\\s-]+(?:mei[oa]|(?:um[\\s-]+)?quarto)|с[\\s-]+половиной)(?!\\p{L})";
+const QUARTER = /quart|cuarto/i;
 const CJK_HALF = "半[钟鐘]?|\\s*반(?=\\P{L}|$|짜리|의|동안|정도|길이|분량)";
 const LENGTH = new RegExp(
   `(${NUMBER})(${HALF})?(?:[\\s-]*(${SECOND_UNITS}|${MINUTE_UNITS}|${HOUR_UNITS})(?!\\p{L})(${HALF})?|\\s*(${CJK_UNITS})(${CJK_HALF})?)`
@@ -217,7 +227,7 @@ export function briefSeconds(brief: string): number | null {
     const amount = figure === undefined ? 1 : amountOf(figure);
     // "two hundred seconds", "one point five minutes", and "1.30 min", which is 1:30 to some and 1.3 to others.
     if (Number.isNaN(amount) || POINT_BEFORE.test(before) || (minutes && /[.,](?!25|50|75)\d\d$/.test(figure ?? ""))) return null;
-    let seconds = (amount + (half ? 0.5 : 0)) * (minutes ? 60 : 1);
+    let seconds = (amount + (!half ? 0 : QUARTER.test(half) ? 0.25 : 0.5)) * (minutes ? 60 : 1);
     let more = false;
     if (minutes && !half) {
       const rest = text.slice(end).replace(/^\./, (dot) => (/^(?:min|мин)$/i.test(unit) ? " " : dot));

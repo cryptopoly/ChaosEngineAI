@@ -73,7 +73,7 @@ class ShotVariationsCheckTests(unittest.TestCase):
         self.assertIn("more-clips: steps 1 and 1", reason)
 
     def test_phase_10_runs_the_check(self):
-        source = (SCRIPTS / "e2e_test_suite.py").read_text(encoding="utf-8")
+        source = (SCRIPTS / "e2e_phases" / "phase_10.py").read_text(encoding="utf-8")
         self.assertIn("from e2e_phases.shot_variations import check", source)
         self.assertIn('("Storyboard: shot variations", _variations)', source)
         self.assertIn("shot_variations.py", (SCRIPTS.parent / "docs" / "E2E_TESTING.md").read_text(encoding="utf-8"))

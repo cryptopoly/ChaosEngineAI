@@ -48,6 +48,17 @@ or no FLUX weights are on disk.
 
 Checks for features of the Windows / RTX 4090 pass live in `scripts/e2e_phases/rtx4090_pass.py` and run inside phases 0, 1, 4, 5, 6, 7, 8 and 11 (audit: `screens/review-archive/test-coverage-2026-11-20.md` in the private ProjectHub); `tests/test_e2e_rtx4090_checks.py` holds their own logic.
 
+## Where the checks live
+
+`scripts/e2e_test_suite.py` holds the driver, the shared helpers (`_cli_json`,
+`_voice_http`, `_check`, the capability probe) and phases 2, 3, 6 and 7. The
+other phases are in `scripts/e2e_phases/`: each file has `run(cap, suite)`,
+where `suite` is the suite module, and the suite's `phase_N` only calls it.
+Phases 0 to 11 use `phase_NN.py`; phase 1 keeps the MLX checks in
+`phase_01.py` and the other engines in `phase_01_engines.py`, and phase 8 keeps
+the speech model checks in `phase_08_speech.py`. Add a check to the phase's own
+file.
+
 ## Pass criteria
 
 Concrete, not "feels right":

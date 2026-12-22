@@ -15,14 +15,18 @@ from backend_service.keep_going import rest
 from backend_service.keep_going.project_state import film_state
 from backend_service.keep_going.rest import RestAdapter
 from backend_service.lead.guard import LEAD_PROJECT, LeadGuard
+from backend_service.storyboard import deps, guide, quality
 from backend_service.storyboard.batch import Batch
 from backend_service.storyboard.models import BatchRecord, BatchResult
 from backend_service.storyboard.quality import half_size
+from backend_service.storyboard.timeline import compute_timeline
 from tests.storyboard_fixtures import png
 from tests.test_lead_start_fresh import DRAFT, FreshCase
 from tests.test_storyboard_variations import Makers
 
 SMALL = {"width": 1280, "height": 720}
+LARGE = {"width": 1920, "height": 1080}
+NEWER_NOTES = ("stillFrom", "stillPicked", "stillUnsure", "film", "imageModel", "videoModel")  # not in a film saved before
 
 
 class RunCase(FreshCase):
@@ -239,7 +243,7 @@ class PictureFirstTests(RunCase):
         def strip(q, _folder):
             for shot in q.shots:
                 take = shot.active()
-                take.settings = {**{k: v for k, v in take.settings.items() if k not in ("stillBasis", "stillSetting")}, **settings}
+                take.settings = {**{k: v for k, v in take.settings.items() if k not in NEWER_NOTES}, **settings}
             change(q)
 
         return self.store.mutate(p.id, None, strip, "test", reversible=False)
@@ -384,6 +388,71 @@ class PictureFirstTests(RunCase):
             p = self.on(p)
             self.assertEqual((self.starts, p.shots[1].active().hashes["still"]), ([("clip", [2], False)], still), field)
 
+    def test_a_change_made_now_is_seen_whatever_was_changed_before_the_update(self):
+        """QA 2 B: the shot was stale already, so nothing was noted, and the new words were never drawn."""
+        for before in ("motionPrompt", "stillPrompt"):
+            for change in ({"stillPrompt": "a lighthouse in the snow"}, {"imageModel": "org/another"}):
+                p = self.older(self.film_of(2), lambda q, f=before: setattr(q.shots[1], f, "something else"),
+                               stillModel="Maker still", clipModel="Maker clip")
+                self.starts = []
+                p = self.changed(p, **change) if "stillPrompt" in change else self.op(p, "edit_project", defaults=change)
+                numbers = [2] if "stillPrompt" in change else [1, 2]
+                self.assertEqual(self.left(p)[0], numbers, (before, change))
+                p = self.on(p)
+                self.assertEqual(self.starts, [("still", numbers, False), ("clip", numbers, False)], (before, change))
+                self.assertEqual((self.stale(p), self.unsure(p)), ([], []))
+
+    def unsure(self, p):
+        """The shots whose row says that the picture may not match the words."""
+        listed = guide.build(p, compute_timeline(p), self.folder(p))["unsurePictures"]
+        return [n for n, s in enumerate(p.shots, start=1) if s.id in listed]
+
+    def test_a_picture_nobody_can_vouch_for_is_said_until_the_person_decides(self):
+        """QA 2 C: changed before the update, its picture stays, and the screen says that it may not match."""
+        old = self.older(self.film_of(3), lambda q: setattr(q.shots[1], "stillPrompt", "something else"))
+        self.assertEqual(self.unsure(old), [2])  # read before anything is saved
+        p = self.on(old)
+        self.assertEqual((self.starts, self.stale(p), self.unsure(p)), ([("clip", [2], False)], [], [2]))
+        kept = self.op(p, "pick_take", shotId=p.shots[1].id, takeId=p.shots[1].activeTake)  # Keep this picture
+        self.assertEqual((self.unsure(kept), self.stale(kept), self.left(kept)), ([], [], ([], [])))
+        self.assertEqual(self.left(self.changed(kept, stillPrompt="and another"))[0], [2])
+        kept = self.store.load(p.id)
+        made = self.run_batch(kept, Makers(self.src), "still", shot_ids=[kept.shots[1].id])[1]
+        self.assertEqual(self.unsure(made), [])
+
+    def test_a_picture_that_is_known_to_match_is_not_said(self):
+        self.assertEqual(self.unsure(self.older(self.film_of(2))), [])
+        video = lambda q: setattr(q, "defaults", q.defaults.model_copy(update={"videoModel": "org/another"}))  # noqa: E731
+        p = self.older(self.film_of(2), video)
+        self.assertEqual((self.stale(p), self.unsure(p)), ([1, 2], []))
+        p = self.on(self.changed(p, title="Another name"))
+        self.assertEqual(self.unsure(p), [])
+        image = lambda q: setattr(q, "defaults", q.defaults.model_copy(update={"imageModel": "org/another"}))  # noqa: E731
+        self.assertEqual(self.unsure(self.older(self.film_of(2), image)), [1, 2])
+
+    def test_a_picture_picked_again_after_the_change_is_right(self):
+        """QA 2 D: new words, a new picture, then the first one picked again: the run made a third."""
+        p = self.film_of(2)
+        first = p.shots[1].active()
+        p = self.changed(p, stillPrompt="a lighthouse in the snow")
+        p = self.run_batch(p, Makers(self.src), "still", shot_ids=[p.shots[1].id])[1]
+        self.assertNotEqual(p.shots[1].activeTake, first.id)
+        p = self.op(p, "pick_take", shotId=p.shots[1].id, takeId=first.id)
+        self.assertEqual(self.left(p)[0], [])
+        p = self.on(p)
+        self.assertNotIn("still", [what for what, _ids, _draft in self.starts])
+        self.assertEqual(p.shots[1].active().hashes["still"], first.hashes["still"])
+        for change, what in (({"motionPrompt": "she sits down"}, ["clip"]), ({"stillPrompt": "in the rain"}, ["still", "clip"])):
+            self.starts = []
+            p = self.on(self.changed(p, **change))
+            self.assertEqual([w for w, _ids, _draft in self.starts], what)
+
+    def test_a_pick_the_run_makes_says_nothing(self):
+        p = self.changed(self.film_of(2), stillPrompt="a lighthouse in the snow")
+        with deps.app_fills_in():
+            p = self.op(p, "pick_take", shotId=p.shots[1].id, takeId=p.shots[1].activeTake)
+        self.assertEqual(self.left(p)[0], [2])
+
     def test_undo_is_a_first_change_too(self):
         p = self.film_of(2)
         p = self.changed(p, stillPrompt="a lighthouse in the snow")
@@ -391,21 +460,21 @@ class PictureFirstTests(RunCase):
         p = self.store.undo(p.id, p.revision)  # the words of before, under the picture of the snow
         self.assertEqual((self.stale(p), self.left(p)[0]), ([2], [2]))
 
-    def test_a_picture_whose_model_nobody_knows_is_kept_when_a_model_is_named(self):
-        """An older take recorded only the model used last, its clip's."""
+    def test_a_picture_whose_model_nobody_knows_is_made_again_when_the_person_names_one(self):
+        """An older take recorded only the model used last, its clip's. The model the run names itself changes nothing."""
         p = self.older(self.film_of(2), stillModel=None, clipModel=None, model="Clips")
-        stills = [s.active().hashes["still"] for s in p.shots]
-        p = self.op(p, "edit_project", defaults={"imageModel": "org/another"})
+        self.assertEqual((self.left(self.press_start(p)), self.unsure(p)), (([], []), []))
+        p = self.op(self.store.load(p.id), "edit_project", defaults={"imageModel": "org/another"})
         self.assertEqual(self.stale(p), [1, 2])
         p = self.on(p)
-        self.assertEqual((self.starts, [s.active().hashes["still"] for s in p.shots]), ([("clip", [1, 2], False)], stills))
+        self.assertEqual(self.starts, [("still", [1, 2], False), ("clip", [1, 2], False)])
 
     def test_the_note_is_no_change_of_the_persons(self):
         p = self.older(self.film_of(2))
         p = self.changed(p, title="Another name")
         entry = self.store._history_entry(self.folder(p), p.revision)  # noqa: SLF001
         self.assertEqual(list(entry["before"]["shots"]["items"]), [p.shots[1].id])  # not every shot that got its note
-        self.assertIn("stillBasis", p.shots[0].active().settings)
+        self.assertIn("stillFrom", p.shots[0].active().settings)
 
     def test_a_picture_that_cannot_be_made_stops_the_run_once(self):
         p = self.changed(self.film_of(2), stillPrompt="a lighthouse in the snow")

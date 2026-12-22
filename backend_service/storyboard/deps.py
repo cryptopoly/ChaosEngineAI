@@ -196,48 +196,100 @@ def _model_stands(take: Take, half: str, was: Any, now: Any) -> bool:
     return own is not None and (not own or own in (now, _model_name(half, now)))
 
 
-def _picture_from(project: Project, shot: Shot, take: Take) -> dict[str, Any]:
-    """The part of ``_made_from`` that the picture is made from: not the movement, the length or the lines."""
+def _same_shape(size: tuple[int, int], other: tuple[int, int]) -> bool:
+    """Two film sizes are one shape (854 x 480 is 16:9 too): a picture or clip made for one fills the other."""
+    return abs(size[0] * other[1] / (size[1] * other[0]) - 1) < 0.02
+
+
+def _picture_note(project: Project, shot: Shot, take: Take) -> str:
+    """The film's size, and a hash of what the picture is made from: not the movement, the length or the lines."""
     made = _made_from(project, shot, take)
-    return {"still": shot.stillPrompt or shot.title, "size": made["defaults"][:2],
-            **{key: made.get(key) for key in ("seed", "startFrom", "refs", "style")}}
+    d = project.defaults
+    return f"{d.width}x{d.height} " + _hash({"still": shot.stillPrompt or shot.title,
+                                             **{key: made.get(key) for key in ("seed", "startFrom", "refs", "style")}})
+
+
+def _note_holds(project: Project, shot: Shot, take: Take, note: Any) -> bool:
+    """What the picture is made from is as it was at ``note``, and the film has the same shape."""
+    then, now = (str(x or "").split(" ") for x in (note, _picture_note(project, shot, take)))
+    return then[-1] == now[-1] and _same_shape(*(tuple(map(int, x[0].split("x"))) for x in (then, now)))  # type: ignore[arg-type]
+
+
+# What a take holds about its picture: a clip made from the picture keeps these (``batch._STILL_KEYS``).
+STILL_NOTES = ("stillFrom", "stillSetting", "stillPicked", "stillUnsure")
 
 
 def note_still(project: Project, shot: Shot, take: Take) -> None:
     """Write what the picture of ``take``, just made, was made from: a clip made from it later keeps the note, so a
     change can be told apart that needs a new picture from one that only needs a new clip (``picture_behind``)."""
-    take.settings = {**take.settings, "stillBasis": _hash(_picture_from(project, shot, take)),
-                     "stillSetting": project.defaults.imageModel or ""}
+    take.settings = {**{k: v for k, v in take.settings.items() if k not in STILL_NOTES},
+                     "stillFrom": _picture_note(project, shot, take), "stillSetting": project.defaults.imageModel or ""}
+
+
+def note_pick(project: Project, shot: Shot, take: Take) -> None:
+    """The person picked this take: its picture is right for the words and the picture model as they are now, whatever
+    it was made from, until one of them changes."""
+    if take.still and not filling_in(project.id):
+        take.settings = {**take.settings, "stillPicked": f"{_picture_note(project, shot, take)} {project.defaults.imageModel or ''}"}
 
 
 def note_older_stills(project: Project) -> None:
-    """Note the picture of each take from before pictures were noted that is fresh: called before a change is saved,
-    so the app knows from then on whether a change is one of the picture. A take that is stale by now stays without a
-    note: nobody knows what changed."""
+    """Note the picture of each take from before pictures were noted, as things are before the change about to be saved:
+    from then on every change of the person is seen. ``stillUnsure`` marks one that may not match by now, since
+    something changed before the update and nobody knows what (``picture_unsure``)."""
     for shot in project.shots:
         for take in shot.takes:
-            if take.still and "stillBasis" not in (take.settings or {}) and _own_model(take, "still") != "" \
-                    and is_fresh(project, shot, take):
+            if take.still and "stillFrom" not in (take.settings or {}) and _own_model(take, "still") != "":
+                known = take.basis is None or _picture_known(project, shot, take)
                 note_still(project, shot, take)
+                if not known:
+                    take.settings["stillUnsure"] = True
+
+
+def _picture_known(project: Project, shot: Shot, take: Take) -> bool:
+    """The fingerprint of the whole take says that its picture matches the words and the picture model."""
+    models = models_in(project, shot, take)
+    return models is not None and _model_stands(take, "still", models[0], project.defaults.imageModel)
+
+
+def _picked(project: Project, shot: Shot, take: Take) -> bool:
+    size, made, model = [*str((take.settings or {}).get("stillPicked") or "").split(" ", 2), "", ""][:3]
+    return bool(made) and project.defaults.imageModel in (None, model) and _note_holds(project, shot, take, f"{size} {made}")
 
 
 def _still_stands(project: Project, shot: Shot, take: Take) -> bool:
     noted = take.settings or {}
-    was = noted.get("stillSetting") or None
-    unknown = was is None and _own_model(take, "still") is None  # made on Automatic by a model nobody noted
-    return (noted.get("stillBasis") == _hash(_picture_from(project, shot, take))
-            and (unknown or _model_stands(take, "still", was, project.defaults.imageModel)))
+    return _picked(project, shot, take) or (
+        "stillFrom" in noted and _note_holds(project, shot, take, noted["stillFrom"])
+        and _model_stands(take, "still", noted.get("stillSetting") or None, project.defaults.imageModel))
+
+
+def _made_here(shot: Shot, take: Take | None) -> bool:
+    """The shot is made from a picture of its own, and a model of the app made the one ``take`` has."""
+    return shot.startFrom == "generate" and take is not None and bool(take.still) and _own_model(take, "still") != ""
 
 
 def picture_behind(project: Project, shot: Shot, take: Take | None = None) -> bool:
     """The app knows that what the picture of ``take`` (else the take in use), made here, was made from has changed:
     a new picture comes first, then the clip. A stale take with no note of its picture keeps it."""
     take = take or shot.active()
-    if shot.startFrom != "generate" or take is None or not take.still or _own_model(take, "still") == "":
+    if take is None or not _made_here(shot, take):
         return False
     if take.basis is not None and is_fresh(project, shot, take):
         return False  # also a clip the person made from the picture as it is
-    return "stillBasis" in (take.settings or {}) and not _still_stands(project, shot, take)
+    return "stillFrom" in (take.settings or {}) and not _still_stands(project, shot, take)
+
+
+def picture_unsure(project: Project, shot: Shot) -> bool:
+    """The picture in use may not match the shot's words or the picture model: they may have changed before the app
+    noted what a picture was made from. The person makes a new one or keeps it (a pick, ``note_pick``)."""
+    take = shot.active()
+    if take is None or take.basis is None or shot._picture_gone or not _made_here(shot, take):  # noqa: SLF001
+        return False
+    if _picked(project, shot, take) or picture_behind(project, shot, take):
+        return False
+    noted = take.settings or {}
+    return bool(noted.get("stillUnsure")) if "stillFrom" in noted else not _picture_known(project, shot, take)
 
 
 # The app is filling something in by itself in this context (``app_fills_in``): the store then keeps finished shots.
@@ -278,7 +330,9 @@ def kept_fresh(project: Project) -> Iterator[None]:
         shot = project.shot(shot_id)
         take = shot.take(take_id) if shot is not None else None
         if take is not None and not _still_stands(project, shot, take) and own(shot, take) == before:  # type: ignore[arg-type]
+            unsure = {k: v for k, v in take.settings.items() if k == "stillUnsure"}
             note_still(project, shot, take)  # type: ignore[arg-type]
+            take.settings.update(unsure)
     for shot_id, take_id, models, before in fresh:
         shot = project.shot(shot_id)
         take = shot.take(take_id) if shot is not None else None

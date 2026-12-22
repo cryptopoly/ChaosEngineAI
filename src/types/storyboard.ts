@@ -701,6 +701,8 @@ export interface StoryboardGuide {
   lines?: StoryboardLinesLate;
   /** Shots whose clip was made from words alone while the film has cast or style pictures (B1525 fix D). */
   noPicture?: string[];
+  /** Shots of an older film whose picture may not match the words or the picture model any more (`deps.picture_unsure`). */
+  unsurePictures?: string[];
   /** D0260: shots whose clip was heard not to say its lines, even after one remake. */
   unheard?: string[];
   /** B1548: what an export of the film now would write, to compare with the key an export recorded. */

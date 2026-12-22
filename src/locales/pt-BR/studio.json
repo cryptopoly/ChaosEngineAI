@@ -4177,7 +4177,8 @@
         "uncast": "{names} {count, plural, one {aparece em {n, plural, one {# plano} other {# planos}} e não está no elenco} other {aparecem em {n, plural, one {# plano} other {# planos}} e não estão no elenco}}, então um rosto pode mudar de um plano para outro.",
         "castInNoShot": "{name} não está em nenhum plano.",
         "noPicture": "{n, plural, one {O plano {shots} tem um clipe feito só com palavras, sem imagem do plano,} other {Os planos {shots} têm clipes feitos só com palavras, sem imagem do plano,}} então as imagens do elenco e do estilo não foram usadas ali: rostos e lugares podem mudar. Faça as imagens deles e depois refaça os clipes.",
-        "unheard": "{n, plural, one {O plano {shots} talvez não diga suas falas:} other {Os planos {shots} talvez não digam suas falas:}} o clipe foi feito duas vezes e as palavras ainda não foram ouvidas direito. Em Clipes, leia com uma voz ou refaça o clipe."
+        "unheard": "{n, plural, one {O plano {shots} talvez não diga suas falas:} other {Os planos {shots} talvez não digam suas falas:}} o clipe foi feito duas vezes e as palavras ainda não foram ouvidas direito. Em Clipes, leia com uma voz ou refaça o clipe.",
+        "unsurePictures": "{n, plural, one {A imagem do plano {shots} pode não combinar com as palavras dele ou com o modelo de imagem.} other {As imagens dos planos {shots} podem não combinar com as palavras deles ou com o modelo de imagem.}} Em Imagens, faça uma nova ou mantenha a atual."
       },
       "level": {
         "stop": "Impede a exportação:",
@@ -4211,7 +4212,9 @@
         "takes": "Todas as {n} tomadas",
         "retry": "Tentar novamente",
         "words": "Editar as palavras",
-        "allTakes": "Todas as imagens e clipes ({n})"
+        "allTakes": "Todas as imagens e clipes ({n})",
+        "unsure": "Esta imagem pode não combinar com as palavras do plano ou com o modelo de imagem: eles podem ter mudado depois que ela foi feita.",
+        "keep": "Manter esta imagem"
       },
       "goShots": "Ir para Planos",
       "tile": {

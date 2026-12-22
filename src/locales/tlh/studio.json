@@ -4177,7 +4177,8 @@
         "uncast": null,
         "castInNoShot": null,
         "noPicture": null,
-        "unheard": null
+        "unheard": null,
+        "unsurePictures": null
       },
       "level": {
         "stop": null,
@@ -4211,7 +4212,9 @@
         "takes": null,
         "retry": null,
         "words": null,
-        "allTakes": null
+        "allTakes": null,
+        "unsure": null,
+        "keep": null
       },
       "goShots": null,
       "tile": {

@@ -55,10 +55,10 @@ const button = (tree: unknown, label: string) => all(tree, (el) => el.type === "
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const quality = { target: { width: 1280, height: 720 }, takes: {} } as unknown as StoryboardQuality;
 
-function mount(Step: typeof PicturesStep, shots: StoryboardShot[]) {
+function mount(Step: typeof PicturesStep, shots: StoryboardShot[], guide: Partial<StoryboardGuide> = {}) {
   const story = { op: vi.fn(async () => true), startBatch: vi.fn(async () => true), batch: null, waitingRuns: [], busy: false };
   const props = {
-    story, project: { ...project(shots), references: { styles: [], characters: [], places: [] } }, guide: { quality, failures: [] } as unknown as StoryboardGuide,
+    story, project: { ...project(shots), references: { styles: [], characters: [], places: [] } }, guide: { quality, failures: [], ...guide } as unknown as StoryboardGuide,
     deps: {}, onTab: vi.fn(), onOpenShot: vi.fn(), focus: { shotId: null, onFocused: vi.fn(), editRequest: null, onEditRequestHandled: vi.fn() },
   } as unknown as FlowStepProps;
   const mounted = mountHook(() => Step(props) as El);
@@ -134,6 +134,21 @@ describe("the Pictures step", () => {
     expect(files.asked).toEqual([stillOf(shots[0]), stillOf(shots[1])]);
     (button(m.tree(), "Make a picture for the 1 shot without one").props.onClick as () => void)();
     expect(m.story.startBatch).toHaveBeenCalledWith("still", ["b"], false, false);
+  });
+
+  it("a picture that may not match the words says so, and is made again or kept (an older film)", () => {
+    const m = mount(PicturesStep, [whole("a"), whole("b")], { unsurePictures: ["b"] });
+    const [sure, unsure] = all(m.tree(), (el) => el.type === PictureRow).map((el) => el.props as unknown as PictureRowProps);
+    const words = "This picture may not match the shot's words or the picture model";
+    expect(renderToStaticMarkup(<PictureRow {...sure} />)).not.toContain(words);
+    const row = (more: Partial<PictureRowProps> = {}) => renderToStaticMarkup(<PictureRow {...unsure} {...more} />).replace(/&#x27;/g, "'");
+    expect(row()).toContain(words);
+    expect(row()).toMatch(/>Make a new picture<\/button>[^]*>Keep this picture<\/button>/);
+    expect(row({ slots: [{ key: "x", state: "running" }] as unknown as PictureRowProps["slots"] })).not.toContain(words); // a new one is on its way
+    unsure.onRetry();
+    expect(m.story.startBatch).toHaveBeenCalledWith("still", ["b"], false, false);
+    unsure.onKeep?.();
+    expect(m.story.op).toHaveBeenCalledWith("pick_take", { shotId: "b", takeId: "b-t" });
   });
 
   it("the row says the file is missing, and makes a new picture or finds the file", () => {

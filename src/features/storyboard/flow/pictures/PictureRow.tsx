@@ -45,6 +45,10 @@ export interface PictureRowProps {
   noClock?: boolean;
   /** The shot lost its clip, and its picture's file is gone too (ST-7, `useLostPictures`). */
   pictureLost?: boolean;
+  /** The picture may not match the words or the picture model (`guide.unsurePictures`, a film from before they were noted). */
+  unsure?: boolean;
+  /** The person says that the picture is right as it is. */
+  onKeep?: () => void;
 }
 
 export function PictureRow(props: PictureRowProps) {
@@ -144,6 +148,17 @@ export function PictureRow(props: PictureRowProps) {
               {t("flow.missing.makePicture", { defaultValue: "Make a new picture" })}
             </button>
           </LostNote>
+        ) : null}
+        {props.unsure && !lost && slots.length === 0 ? (
+          <div className="callout warning flow-make__notice" role="note">
+            <span>{t("flow.pictures.row.unsure", { defaultValue: "This picture may not match the shot's words or the picture model: they may have changed after it was made." })}</span>
+            <button type="button" className="secondary-button" disabled={off !== null || busy || !words} title={off ?? undefined} onClick={props.onRetry}>
+              {t("flow.missing.makePicture", { defaultValue: "Make a new picture" })}
+            </button>
+            <button type="button" className="secondary-button" disabled={hold !== null || busy} title={hold ?? undefined} onClick={props.onKeep}>
+              {t("flow.pictures.row.keep", { defaultValue: "Keep this picture" })}
+            </button>
+          </div>
         ) : null}
         {failure ? (
           <div className="callout warning flow-make__notice" role="note">

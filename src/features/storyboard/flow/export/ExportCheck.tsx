@@ -209,6 +209,16 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
           })}
         </>
       );
+    case "unsurePictures":
+      return (
+        <>
+          {t("flow.export.line.unsurePictures", {
+            defaultValue: "{n, plural, one {The picture of shot {shots} may not match its words or the picture model.} other {The pictures of shots {shots} may not match their words or the picture model.}} On Pictures, make a new one or keep it.",
+            n: line.numbers.length,
+            shots: line.numbers.join(", "),
+          })}
+        </>
+      );
     case "unheard":
       return (
         <>

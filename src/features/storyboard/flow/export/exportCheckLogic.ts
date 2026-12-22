@@ -34,6 +34,8 @@ export type FlowLine =
   | { id: "linesLate"; pastShot: string[]; pastEnd: number; cutSeconds: number }
   /** Shots whose clip came from words alone while the film has cast or style pictures (B1525 fix D, `guide.noPicture`). */
   | { id: "noPicture"; shotIds: string[]; numbers: number[] }
+  /** Shots whose picture may not match the words or the picture model (`guide.unsurePictures`, an older film). */
+  | { id: "unsurePictures"; shotIds: string[]; numbers: number[] }
   /** Shots whose clip was heard not to say its lines, even after one remake (D0260, `guide.unheard`). */
   | { id: "unheard"; shotIds: string[]; numbers: number[] };
 
@@ -77,7 +79,7 @@ function stage(guide: Pick<StoryboardGuide, "stages"> | null, id: StoryboardStag
 export function flowLines(
   project: Pick<StoryboardProject, "name" | "shots" | "plan" | "song" | "references" | "export">,
   timeline: Pick<StoryboardTimeline, "total" | "shots">,
-  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length" | "lines" | "noPicture" | "unheard"> | null,
+  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length" | "lines" | "noPicture" | "unsurePictures" | "unheard"> | null,
 ): FlowLine[] {
   const lines: FlowLine[] = [];
   const shots = project.shots.length;
@@ -98,6 +100,10 @@ export function flowLines(
   const noPicture = (guide?.noPicture ?? []).filter((id) => project.shots.some((shot) => shot.id === id));
   if (noPicture.length > 0) {
     lines.push({ id: "noPicture", shotIds: noPicture, numbers: noPicture.map((id) => project.shots.findIndex((shot) => shot.id === id) + 1) });
+  }
+  const unsure = (guide?.unsurePictures ?? []).filter((id) => project.shots.some((shot) => shot.id === id));
+  if (unsure.length > 0) {
+    lines.push({ id: "unsurePictures", shotIds: unsure, numbers: unsure.map((id) => project.shots.findIndex((shot) => shot.id === id) + 1) });
   }
   const unheard = (guide?.unheard ?? []).filter((id) => project.shots.some((shot) => shot.id === id));
   if (unheard.length > 0) {
@@ -145,6 +151,7 @@ function flowLevel(line: FlowLine): CheckLevel {
     case "drafts":
     case "linesLate":
     case "noPicture":
+    case "unsurePictures":
     case "unheard":
       return "warn";
     case "length":
@@ -169,6 +176,7 @@ function flowFix(line: FlowLine, level: CheckLevel): ReadinessFix | null {
     case "linesLate":
       return { kind: "plan", tab: "shots", shotId: null };
     case "noPicture":
+    case "unsurePictures":
       return { kind: "storyboard", tab: "pictures", shotId: null };
     case "unheard":
       return { kind: "clips", tab: "clips", shotId: line.shotIds[0] ?? null };

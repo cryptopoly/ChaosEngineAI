@@ -243,6 +243,19 @@ describe("spoken lines that run late (D0257)", () => {
   });
 });
 
+describe("pictures of an older film that may not match the words", () => {
+  it("names the shots, with the way to Pictures", () => {
+    const g = { ...guide(), unsurePictures: ["b"] } as unknown as StoryboardGuide;
+    const lines = checkList(g.readiness, flowLines(project, timeline, g), []);
+    expect(ids(lines)).toContain("warn:unsurePictures");
+    const html = renderToStaticMarkup(<ExportCheck project={project} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />);
+    expect(html).toContain("The picture of shot 2 may not match its words or the picture model. On Pictures, make a new one or keep it.");
+    expect(html).toMatch(/data-code="unsurePictures"[^]*?Go to Pictures/);
+    const sure = { ...guide(), unsurePictures: [] } as unknown as StoryboardGuide;
+    expect(ids(checkList(sure.readiness, flowLines(project, timeline, sure), []))).not.toContain("warn:unsurePictures");
+  });
+});
+
 describe("clips made without their shot picture (B1525 fix D)", () => {
   it("warns with Go to Pictures and never says the cast or style look holds", () => {
     const g = { ...guide(), noPicture: ["a", "c"] } as unknown as StoryboardGuide;

@@ -4177,7 +4177,8 @@
         "uncast": "{names} {count, plural, one {est nommé dans {n, plural, one {# plan} other {# plans}} et n’est pas dans la distribution} other {sont nommés dans {n, plural, one {# plan} other {# plans}} et ne sont pas dans la distribution}}, un visage peut donc changer d’un plan à l’autre.",
         "castInNoShot": "{name} n’est dans aucun plan.",
         "noPicture": "{n, plural, one {Le plan {shots} a un clip fait à partir des mots seuls, sans image du plan,} other {Les plans {shots} ont des clips faits à partir des mots seuls, sans image du plan,}} donc les images des personnages et du style n’y ont pas servi : visages et lieux peuvent changer. Faites leurs images, puis refaites leurs clips.",
-        "unheard": "{n, plural, one {Le plan {shots} ne dit peut-être pas ses répliques :} other {Les plans {shots} ne disent peut-être pas leurs répliques :}} le clip a été fait deux fois et ses mots n'ont toujours pas été bien entendus. Dans Clips, faites-les lire par une voix ou refaites le clip."
+        "unheard": "{n, plural, one {Le plan {shots} ne dit peut-être pas ses répliques :} other {Les plans {shots} ne disent peut-être pas leurs répliques :}} le clip a été fait deux fois et ses mots n'ont toujours pas été bien entendus. Dans Clips, faites-les lire par une voix ou refaites le clip.",
+        "unsurePictures": "{n, plural, one {L’image du plan {shots} ne correspond peut-être pas à ses mots ou au modèle d’image.} other {Les images des plans {shots} ne correspondent peut-être pas à leurs mots ou au modèle d’image.}} Dans Images, créez-en une nouvelle ou gardez-la."
       },
       "level": {
         "stop": "Bloque l’export :",
@@ -4211,7 +4212,9 @@
         "takes": "Les {n} prises",
         "retry": "Réessayer",
         "words": "Modifier les mots",
-        "allTakes": "Toutes les images et clips ({n})"
+        "allTakes": "Toutes les images et clips ({n})",
+        "unsure": "Cette image ne correspond peut-être pas aux mots du plan ou au modèle d’image : ils ont pu changer après sa création.",
+        "keep": "Garder cette image"
       },
       "goShots": "Aller à Plans",
       "tile": {

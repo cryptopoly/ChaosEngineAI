@@ -154,6 +154,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
             slots={makingSlots(runs, shot, "still")} failure={failure}
             count={counts[shot.id] ?? defaultPictureCount(project, shot)} onCount={(n) => setCounts((c) => ({ ...c, [shot.id]: n }))}
             perPicture={each} hold={hold} makeOff={off} busy={story.busy} noClock={clockInBar} pictureLost={gone.has(shot.id)}
+            unsure={guide?.unsurePictures?.includes(shot.id)} onKeep={() => void story.op("pick_take", { shotId: shot.id, takeId: shot.activeTake ?? "" })}
             notice={notice ? (
               <div className="flow-make__notice" role="status">
                 <span className="muted-text">{notice.text}</span>

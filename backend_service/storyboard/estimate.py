@@ -8,10 +8,11 @@ its default clip length to the shot's length. Peak memory is the model's catalog
 (``helpers.fit``), the larger of the image and the video model, since a batch unloads one before the other. Disk
 is the average size of this project's own stills and clips times the count; without any yet it is unknown.
 ``basis`` is ``measured`` only when every time came from this machine; a missing model is named, never guessed.
-Measured times count only for takes of the same pass (S6): a small draft never prices a full still. Times taken
+Measured times count only for takes made at about the size asked (ST-13), so a small draft never prices a full still
+and Clips, Export and the Overview give one figure for the same clips. Times taken
 once the heavy slot was held are preferred; of older ones, which may include a wait in the queue, the shortest. ``passes``
 prices both passes at once, drafts (fast model, draft size) and the final pass on the kept shots (quality model).
-With no take of the same pass, the project's takes with the same model at another size (a final pass after drafts)
+With no take at that size, the project's takes with the same model at another size (a final pass after drafts)
 are scaled to the size asked by the row's own curve (``_scaled_takes``), not by the catalog figure alone. ``tooLong``
 names the clips that do not fit the computer's memory at that size (``lead.ready.film_memory_gb``, the figure the
 shot list's length cap reads) and the longest length that does.
@@ -32,7 +33,8 @@ from typing import Any
 from backend_service.helpers.time_estimate import variant_seconds
 from backend_service.storyboard import variations
 from backend_service.storyboard.batch import clip_outdated, needs_final, needs_work, still_only
-from backend_service.storyboard.models import Project, Shot
+from backend_service.storyboard.models import Project, Shot, Take
+from backend_service.storyboard.quality import _half
 
 
 # Each reference picture a still model draws from adds about one picture's time: the model reads it as picture tokens
@@ -112,22 +114,46 @@ def _clip_seconds(variant: dict[str, Any], shot: Shot, width: int, height: int, 
     return variant_seconds(variant, "video", width, height, frames)
 
 
-def _measured(project: Project, kind: str, model_name: str | None, render_pass: str = "final",
-              by_size: dict[str, tuple[int, int]] | None = None, refs: dict[str, int] | None = None) -> list[float]:
-    """Seconds per still with no reference picture, or per second of clip, from takes of this pass this project made
-    with ``model_name`` (``refs``: each shot's reference pictures now, for a take that recorded none).
+SAME_SIZE = 0.1  # a take counts as made at a size when its area is within this share of it (a model rounds to its grid)
 
-    With ``by_size`` (the draft sizes) a take counts by the size it recorded for that half, draft or full, not by the
-    pass it is marked (a clip made at the draft size on a full still is marked final); one that recorded no size
-    counts by its pass. Times taken from when the heavy slot was held (``{kind}Clock`` "slot") are used when there
-    are any. Older times may include the wait behind other jobs in the queue, which only ever adds time, so of those
-    only the shortest is used."""
+
+def _made_size(kind: str, variant: dict[str, Any], size: tuple[int, int]) -> tuple[int, int]:
+    """The size this model really makes for ``size``: its own grid, and its smallest side for a picture."""
+    from backend_service.helpers.generation_limits import normalize_image_size, size_limits
+    from backend_service.helpers.render_need import video_render_size
+
+    try:
+        if kind == "clip":
+            return video_render_size(variant, size[0], size[1], None)[:2]
+        limits = size_limits(variant)
+        return normalize_image_size(size[0], size[1], min_side=limits.min_side, **limits.as_kwargs())[:2]
+    except Exception:  # noqa: BLE001 - the size as asked
+        return size
+
+
+def _at_size(take: Take, kind: str, render_pass: str, size: tuple[int, int]) -> bool:
+    """Whether that half of the take was made at about ``size``, by the size it recorded and not the pass it is marked
+    (a clip made at the draft size on a full picture was marked final). One that recorded no size counts by its pass."""
+    made = _half(take.settings or {}, kind, last=kind == "clip" or not take.clip)
+    if made is None:
+        return (take.renderPass == "draft") == (render_pass == "draft")
+    want = size[0] * size[1]
+    return abs(made["width"] * made["height"] - want) <= SAME_SIZE * want
+
+
+def _measured(project: Project, kind: str, model_name: str | None, render_pass: str, size: tuple[int, int],
+              refs: dict[str, int] | None = None) -> list[float]:
+    """Seconds per still with no reference picture, or per second of clip, from the takes this project made with
+    ``model_name`` at about ``size``, the size the model makes (``_at_size``; ``refs``: each shot's reference pictures
+    now, for a take that recorded none).
+
+    Times taken from when the heavy slot was held (``{kind}Clock`` "slot") are used when there are any. Older times may
+    include the wait behind other jobs in the queue, which only ever adds time, so of those only the shortest is used."""
     timed: list[float] = []
     older: list[float] = []
     for shot in project.shots:
         for take in shot.takes:
-            made_draft = variations.half_is_draft(project, take, kind, by_size) if by_size else None
-            if (take.renderPass == "draft" if made_draft is None else made_draft) != (render_pass == "draft"):
+            if not _at_size(take, kind, render_pass, size):
                 continue
             settings = take.settings or {}
             took = settings.get(f"{kind}Seconds")
@@ -262,8 +288,8 @@ def estimate(
 ) -> dict[str, Any]:
     """The estimate for one batch. ``missing`` holds plain sentences about models that are not installed.
 
-    ``render_pass`` picks which measured takes count; ``sizes`` ({"still"|"clip": (w, h)}) prices a draft size;
-    ``by_size`` (the draft sizes) counts a measured take by the size its half was made at, not its pass (variations);
+    ``render_pass`` says which takes with no recorded size count; ``sizes`` ({"still"|"clip": (w, h)}) prices a draft size;
+    ``by_size`` is no longer read: every take counts by the size it was made at (``batch.py`` still passes it);
     ``planned_refs`` prices every picture with that many reference pictures (shots not written yet, whose cast
     pictures may not exist yet)."""
     from backend_service.helpers.fit import variant_fit
@@ -284,9 +310,10 @@ def estimate(
             continue
         refs = ({s.id: planned_refs if planned_refs is not None else still_refs(project, s, folder, variant)
                  for s in project.shots} if kind == "still" else None)
-        rates = _measured(project, kind, variant.get("name"), render_pass, by_size, refs)
         size = (sizes or {}).get(kind) or (project.defaults.width, project.defaults.height)
-        scaled = None if rates or by_size else _scaled_takes(project, kind, variant, shots, size, project.defaults.fps, refs)
+        made = _made_size(kind, variant, size)
+        rates = _measured(project, kind, variant.get("name"), render_pass, made, refs)
+        scaled = None if rates else _scaled_takes(project, kind, variant, shots, made, project.defaults.fps, refs)
         if rates:
             rate = statistics.median(rates)
             part = rate * _weight(shots, refs) if kind == "still" else sum(rate * shot.seconds for shot in shots)

@@ -171,6 +171,83 @@ class ReferencePictureTests(StoreCase):
         self.assertEqual(out["seconds"], 40.0)
 
 
+class OnePriceTests(StoreCase):
+    """ST-13: the same clips read "about 44 min" on Clips and "about 2 min" on Export. One rule prices both: this
+    project's own times at about that size, else its own times scaled by the row's curve, else the catalogue."""
+
+    CURVE = {**VIDEO, "repo": "dgrauet/ltx-2.5-mlx-q4", "estimatedGenerationSeconds": 136.0, "estimateRef": {
+        "width": 768, "height": 512, "frames": 97, "steps": 8, "fixed": 0.15, "quad": 240000, "ignoresSteps": True}}
+    SIZES = {"still": (640, 368), "clip": (640, 352)}
+
+    def film(self, takes):
+        """Two 5 s shots with pictures at 1280 x 720; the first has one clip per (seconds, width, height, pass) in
+        ``takes``."""
+        p = self.new(shots=2)
+        a = p.shots[0].id
+        p = self.op(p, "import_take", shotId=p.shots[1].id, still=str(png(self.src / "s.png")))
+        for n, _ in enumerate(takes):
+            p = self.op(p, "import_take", shotId=a, still=str(png(self.src / f"s{n}.png")),
+                        clip=str(fake_mp4(self.src / f"c{n}.mp4")))
+        project = self.store.load(p.id)
+        project.defaults.width, project.defaults.height, project.defaults.fps = 1280, 720, 24
+        for shot in project.shots:
+            shot.seconds = 5.0
+        for take, (took, width, height, made) in zip(project.shot(a).takes, takes):
+            take.renderPass, take.measuredSeconds = made, 5.0
+            take.settings = {"clipSeconds": took, "clipModel": "Vid One", "clipWidth": width, "clipHeight": height,
+                             "frames": 121, "clipClock": "slot"}
+        return project
+
+    def both(self, project, variant):
+        from backend_service.storyboard import variations
+
+        ids = [s.id for s in project.shots]
+        export = estimate(project, self.folder(project), what="clip", shot_ids=ids, image_variant=None,
+                          video_variant=variant, missing=[], hardware=HW)
+        clips = variations.estimate(project, self.folder(project), what="more-clips", shot_ids=ids, count=1,
+                                    take_id=None, draft=False, image=None, draft_image=None, video=variant,
+                                    sizes=self.SIZES, hardware=HW)
+        return export, clips
+
+    def test_clips_and_export_price_the_same_full_size_clips_alike(self):
+        from backend_service.helpers.time_estimate import variant_seconds
+
+        made = 0.5 * variant_seconds(self.CURVE, "video", 640, 352, 121)  # this computer: half the catalogue's time
+        for marked in ("draft", "final"):  # a draft-size clip on a full-size picture was once marked final
+            with self.subTest(marked=marked):
+                export, clips = self.both(self.film([(made, 640, 352, marked)]), self.CURVE)
+                self.assertEqual(export["seconds"], clips["seconds"])
+                self.assertAlmostEqual(export["seconds"], 2 * 0.5 * variant_seconds(self.CURVE, "video", 1280, 704, 121),
+                                       delta=1.0)
+                self.assertTrue(export["fromTakes"] and clips["fromTakes"])
+
+    def test_a_clip_already_made_at_this_size_prices_it_whatever_its_mark(self):
+        for marked in ("draft", "final"):
+            with self.subTest(marked=marked):
+                export, clips = self.both(self.film([(30.0, 640, 352, "draft"), (200.0, 1280, 704, marked)]), self.CURVE)
+                self.assertEqual((export["seconds"], export["basis"]), (400.0, "measured"))
+                self.assertEqual((clips["seconds"], clips["basis"]), (400.0, "measured"))
+
+    def test_a_film_made_larger_is_not_priced_at_its_old_size(self):
+        project = self.film([(200.0, 1280, 704, "final")])
+        project.defaults.width, project.defaults.height = 1920, 1080
+        export, clips = self.both(project, self.CURVE)
+        self.assertGreater(export["seconds"], 2 * 200.0 * 2)
+        self.assertEqual(export["seconds"], clips["seconds"])
+
+    def test_a_picture_model_with_a_smallest_side_is_measured_at_the_size_it_really_makes(self):
+        image = {**IMAGE, "minSide": 768, "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 4}}
+        p = self.new(shots=2)
+        p = self.op(p, "import_take", shotId=p.shots[0].id, still=str(png(self.src / "s.png")))
+        project = self.store.load(p.id)
+        project.defaults.width, project.defaults.height = 832, 480
+        project.shots[0].active().settings = {"stillSeconds": 7.0, "stillModel": "Img One", "stillWidth": 1328,
+                                              "stillHeight": 768, "stillClock": "slot", "stillRefs": 0}
+        out = estimate(project, self.folder(p), what="still", shot_ids=[project.shots[1].id], image_variant=image,
+                       video_variant=None, missing=[], hardware=HW)
+        self.assertEqual((out["seconds"], out["basis"]), (7.0, "measured"))
+
+
 class EstimateRouteTests(StoryboardRouteCase):
     def test_no_model_installed_answers_with_what_is_missing(self):
         from unittest import mock

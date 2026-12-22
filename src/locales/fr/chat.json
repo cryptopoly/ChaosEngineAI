@@ -666,6 +666,7 @@
   },
   "replyFailed": {
     "silent": "Le modèle n'a rien envoyé pendant longtemps, la réponse a donc été arrêtée.",
-    "cut": "La connexion au backend s'est fermée avant la fin de la réponse."
+    "cut": "La connexion au backend s'est fermée avant la fin de la réponse.",
+    "notSaved": "Vos discussions ne peuvent pas être enregistrées. Le disque est peut-être plein. Libérez de l'espace avant de fermer l'application."
   }
 }

@@ -45,6 +45,7 @@ from backend_service.state.replies import (
     reply_failure,
     with_unanswered_joined,
 )
+from backend_service.state.sessions import unsaved_notice
 from backend_service.state._helpers import (
     _build_history_with_reasoning,
     _owner_only,
@@ -1266,11 +1267,12 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         if failure is not None and not has_reply:
             with chaosengine._lock:
                 _keep_unanswered(failure.text)
-                error_payload = {**failure.frame(), "session": session, "runtime": chaosengine.runtime.status(
+                last_frame = json.dumps({**failure.frame(), **unsaved_notice(chaosengine), "session": session,
+                                         "runtime": chaosengine.runtime.status(
                     active_requests=chaosengine.active_requests,
                     requests_served=chaosengine.requests_served,
-                )}
-            yield f"data: {json.dumps(error_payload)}\n\n"
+                )})
+            yield f"data: {last_frame}\n\n"
             return
 
         if cancelled:
@@ -1350,6 +1352,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
 
             done_payload = {
                 **(failure.frame() if failure is not None else {"done": True}),
+                **unsaved_notice(chaosengine),
                 "session": session,
                 "assistant": assistant_message,
                 "runtime": chaosengine.runtime.status(
@@ -1359,9 +1362,10 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             }
             if cancelled:
                 done_payload["cancelled"] = True
+            last_frame = json.dumps(done_payload)  # here, since the thread may change as soon as the lock is free
             turn_result["assistant"] = assistant_message
             turn_result["cancelled"] = cancelled and not runaway_triggered
-        yield f"data: {json.dumps(done_payload)}\n\n"
+        yield f"data: {last_frame}\n\n"
         # Closed last: an engine may take a while to let go of a stopped reply, and the text above is saved by then.
         if hasattr(engine_stream, "close"):
             engine_stream.close()

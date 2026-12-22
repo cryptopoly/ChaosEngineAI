@@ -666,6 +666,7 @@
   },
   "replyFailed": {
     "silent": "Vom Modell kam lange nichts, deshalb wurde die Antwort beendet.",
-    "cut": "Die Verbindung zum Backend wurde geschlossen, bevor die Antwort fertig war."
+    "cut": "Die Verbindung zum Backend wurde geschlossen, bevor die Antwort fertig war.",
+    "notSaved": "Deine Chats können nicht gespeichert werden. Vielleicht ist die Festplatte voll. Schaffe Platz, bevor du die App schließt."
   }
 }

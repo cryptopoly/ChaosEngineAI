@@ -666,6 +666,7 @@
   },
   "replyFailed": {
     "silent": "Nothing came from the model for a long time, so the reply was ended.",
-    "cut": "The connection to the backend closed before the reply was finished."
+    "cut": "The connection to the backend closed before the reply was finished.",
+    "notSaved": "Your chats cannot be saved. The disk may be full. Free some space before you close the app."
   }
 }

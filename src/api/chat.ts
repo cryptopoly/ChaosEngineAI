@@ -181,6 +181,8 @@ export interface StreamCallbacks {
   /** D-60: the model asked for renders; the plan card waits for the user's click. */
   onStudioPlan?: (plan: StudioPlan) => void;
   onStudioPlanResolved?: (plan: StudioPlan) => void;
+  /** The chats cannot be written to disk (it may be full). Said once, with the reply that met it first. */
+  onNotSaved?: () => void;
   onDone: (response: GenerateResponse) => void;
   onError: (error: string, failure: ReplyFailure) => void;
 }
@@ -281,6 +283,7 @@ export async function generateChatStream(
         try {
           const event = JSON.parse(jsonStr);
           silence.heard(Boolean(event.token || event.reasoning || event.reasoningDone || event.tokenLogprobs));
+          if (event.notSaved) callbacks.onNotSaved?.();
           if (event.error) {
             const errDetail = typeof event.error === "string"
               ? event.error

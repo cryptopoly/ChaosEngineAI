@@ -1057,6 +1057,11 @@ export function useChat(
           );
           setActiveChatId(response.session.id);
         },
+        onNotSaved: () => {
+          setError(t("replyFailed.notSaved", {
+            defaultValue: "Your chats cannot be saved. The disk may be full. Free some space before you close the app.",
+          }));
+        },
         // Stopped by the user (the Stop button, or the backend saying so): not an error.
         onCancelled: () => {
           endBubble({ reason: "stopped" });

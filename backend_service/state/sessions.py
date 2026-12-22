@@ -7,7 +7,8 @@ full session-and-message lifecycle:
   from the loaded model, falling back to the first non-broken library
   entry, then to the catalog default chat variant.
 * ``promote_session`` — move a session to the top of the recency list.
-* ``persist_sessions`` — best-effort write of the session list to disk.
+* ``persist_sessions`` — write the session list to disk; ``unsaved_notice``
+  tells the user once when that fails.
 * ``unique_session_title`` + ``auto_session_title`` +
   ``normalize_auto_generated_session_titles`` — title disambiguation
   helpers (``Foo`` / ``Foo (2)`` / ``Foo (3)``…).
@@ -21,7 +22,7 @@ full session-and-message lifecycle:
 * ``fork_session`` (Phase 2.4) — branch a thread at a specific
   message; the fork carries the parent's runtime profile + linkage.
 * ``update_session`` — apply a settings/title patch.
-* ``delete_session`` — remove from the list + persist.
+* ``delete_session`` — remove from the list + persist, with its documents.
 
 All take the ``ChaosEngineState`` instance as the first argument so
 the class methods stay 1-3 line wrappers.
@@ -32,6 +33,7 @@ Extracted as part of the v0.8.0 Phase 1a-9 refactor.
 from __future__ import annotations
 
 import copy
+import shutil
 import time
 import uuid
 from typing import TYPE_CHECKING, Any
@@ -47,6 +49,7 @@ from backend_service.state._helpers import (
     _title_from_prompt,
     _title_variant_pattern,
 )
+from backend_service.state.documents import session_docs_dir
 
 
 if TYPE_CHECKING:
@@ -156,10 +159,25 @@ def promote_session(state: ChaosEngineState, session: dict[str, Any]) -> None:
 def persist_sessions(state: ChaosEngineState) -> None:
     from backend_service.app import _save_chat_sessions
 
+    failed_before = getattr(state, "_chats_unsaved", False)
     try:
         _save_chat_sessions(state.chat_sessions, state._chat_sessions_path)
-    except OSError:
-        pass  # Non-critical -- don't crash if disk is full
+    except OSError as exc:  # a full disk, most likely: the chat goes on, and the user hears of it once
+        if not failed_before:
+            state._chats_unsaved = state._chats_unsaved_untold = True
+            state.add_log("chat", "error", f"Chats cannot be saved to {state._chat_sessions_path}: {exc}. Changes since "
+                                           "then are lost when the app closes, unless a later save works.")
+        return
+    if failed_before:
+        state._chats_unsaved = state._chats_unsaved_untold = False
+        state.add_log("chat", "info", "Chats are saved again.")
+
+
+def unsaved_notice(state: ChaosEngineState) -> dict[str, bool]:
+    """``{"notSaved": True}`` for the next reply's last event when chats cannot be saved, once until that changes."""
+    untold = getattr(state, "_chats_unsaved_untold", False)
+    state._chats_unsaved_untold = False
+    return {"notSaved": True} if untold else {}
 
 
 def unique_session_title(
@@ -585,7 +603,9 @@ def update_session(
     state: ChaosEngineState, session_id: str, request: UpdateSessionRequest
 ) -> dict[str, Any]:
     with state._lock:
-        session = ensure_session(state, session_id=session_id)
+        session = next((s for s in state.chat_sessions if s.get("id") == session_id), None)
+        if session is None:
+            raise HTTPException(status_code=404, detail="Session not found.")
         fields_set = getattr(request, "model_fields_set", set())
         if request.title is not None and request.title.strip():
             session["title"] = request.title.strip()
@@ -643,4 +663,11 @@ def delete_session(state: ChaosEngineState, session_id: str) -> dict[str, Any]:
         state.chat_sessions = [s for s in state.chat_sessions if s.get("id") != session_id]
         state.add_log("chat", "info", f"Session deleted: {target.get('title', session_id)}")
         persist_sessions(state)
-        return {"deleted": session_id}
+    # The files the user attached to the chat, and the text taken from them.
+    folder = session_docs_dir(state, session_id)
+    if folder.is_dir():
+        try:
+            shutil.rmtree(folder)
+        except OSError as exc:
+            state.add_log("chat", "warning", f"The documents of a deleted chat are still in {folder}: {exc}")
+    return {"deleted": session_id}

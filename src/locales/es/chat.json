@@ -666,6 +666,7 @@
   },
   "replyFailed": {
     "silent": "El modelo no envió nada durante mucho tiempo, así que se terminó la respuesta.",
-    "cut": "La conexión con el backend se cerró antes de que terminara la respuesta."
+    "cut": "La conexión con el backend se cerró antes de que terminara la respuesta.",
+    "notSaved": "No se pueden guardar tus chats. Puede que el disco esté lleno. Libera espacio antes de cerrar la aplicación."
   }
 }

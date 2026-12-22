@@ -6,7 +6,9 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 
 import { makeImageFamily, makeImageVariant, MFLUX_MISSING, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
 import { imageMenuItems } from "../imageMenu";
+import { ImageStudioSafetyCallout } from "../ImageStudioSafetyCallout";
 import { ImageStudioTab, type ImageStudioTabProps } from "../ImageStudioTab";
+import { assessImageGenerationSafety } from "../../../utils/images";
 
 const noop = () => undefined;
 const NO_INSTALL = { mfluxJob: null, mfluxStatus: null, installingMflux: false, handleInstallMflux: async () => undefined, refreshMfluxStatus: async () => undefined };
@@ -264,6 +266,17 @@ describe("Image Studio layout (D0173)", () => {
     const at = order.map((mark) => html.indexOf(mark));
     expect(at.every((index) => index >= 0), String(at)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+
+  it("the memory warning names no total for a graphics card whose memory cannot be read", () => {
+    const warning = (deviceMemoryGb: number | null) => {
+      const imageSafety = assessImageGenerationSafety({ width: 1536, height: 1536, engine: "sdcpp", device: "vulkan", deviceMemoryGb, runtimeFootprintGb: 14.5 });
+      expect(imageSafety.riskLevel).not.toBe("safe");
+      return renderToStaticMarkup(<ImageStudioSafetyCallout imageSafety={imageSafety} imageBusy={false} onApplySafe={noop} onBrowseSmaller={noop} />);
+    };
+    expect(warning(16)).toMatch(/Model ≈ 1\d GB · this run peak ≈ \d+ GB of ~16 GB total\./);
+    expect(warning(null)).toContain("callout");
+    expect(warning(null)).not.toContain("this run peak");
   });
 
   it("leaves an unknown disk figure out of the cost strip", () => {

@@ -168,6 +168,12 @@ class RunningWorkTests(unittest.TestCase):
                 with mock.patch.object(type(record_of), "to_dict", return_value=record):
                     self.assertNotIn(name, installs())
 
+    def test_every_installer_that_starts_work_has_its_record_on_the_list(self) -> None:
+        """The record that a line of ``STARTS`` promises: without it a restart ends the install without a word."""
+        started = {name.split(":")[0] for names in STARTS.values() for name in names.split() if name.startswith("routes.setup.")}
+        listed = {module.removeprefix("backend_service.") for module, _ in rw.INSTALL_JOBS.values()}
+        self.assertEqual(started - listed, {"routes.setup.system_install"})  # ``_other_installs`` reads its records
+
     def test_a_package_installed_inside_a_request_is_seen_through_its_process(self) -> None:
         child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", "pip", "install"])
         try:

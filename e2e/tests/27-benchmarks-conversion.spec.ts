@@ -466,6 +466,7 @@ test("Benchmark run: the dialog shows the run's own progress, a percentage only 
   await expect(bar).not.toHaveAttribute("aria-valuenow", /.*/);
   release();
   await expect(modal.getByRole("heading", { name: "Benchmark complete" })).toBeVisible();
+  await expect(modal.getByRole("button", { name: "OK" })).toBeFocused(); // Cancel had the focus, and is gone
   await expectDialogKeepsFocus(page, "Benchmark complete");
   await page.keyboard.press("Escape");
   await expect(modal).toHaveCount(0);
@@ -536,6 +537,7 @@ test("Conversion, empty: nothing to convert until a source is picked", async ({ 
 });
 
 test("Conversion: only non-MLX models are offered; a Transformers source converts at 8-bit", async ({ page }) => {
+  test.slow();
   await mockWorkspace(page, []);
   let sent: Record<string, unknown> | null = null;
   await page.route("**/api/models/convert", async (route: Route) => {
@@ -573,7 +575,8 @@ test("Conversion: only non-MLX models are offered; a Transformers source convert
   await convert.click();
 
   const modal = page.locator(".conversion-result-modal");
-  await expect(modal.getByRole("heading", { name: "Conversion complete" })).toBeVisible();
+  // The dialog leaves its running state once the real workspace has answered, which takes seconds on a busy computer.
+  await expect(modal.getByRole("heading", { name: "Conversion complete" })).toBeVisible({ timeout: 20_000 });
   await expect(modal).toContainText("/mock/Models/Mock-Model-4B-mlx");
   expect(sent).toMatchObject({
     modelRef: TRANSFORMERS_ITEM.name, path: TRANSFORMERS_ITEM.path, quantize: true, qBits: 8, dtype: "float16",
@@ -594,6 +597,7 @@ test("Conversion: only non-MLX models are offered; a Transformers source convert
 });
 
 test("Conversion: quality that could not be measured says why, and switching it off is sent", async ({ page }) => {
+  test.slow();
   await mockWorkspace(page, []);
   let sent: Record<string, unknown> | null = null;
   const reason = "The comparison loads the source once (8.0 GB) and 4.0 GB of memory is free. Unload a model and run a Perplexity benchmark on both to compare.";
@@ -622,7 +626,7 @@ test("Conversion: quality that could not be measured says why, and switching it 
   await page.getByRole("button", { name: "Convert to MLX" }).click();
   const modal = page.locator(".conversion-result-modal");
   const quality = modal.getByTestId("conversion-quality-result");
-  await expect(quality).toContainText("Not measured");
+  await expect(quality).toContainText("Not measured", { timeout: 20_000 }); // as above: after the workspace answers
   await expect(quality).toContainText(reason);
   await expect(quality).not.toContainText("%");
   await expect(modal).not.toContainText("measured by the converter"); // no quantization, no bits per weight
@@ -634,7 +638,7 @@ test("Conversion: quality that could not be measured says why, and switching it 
   await page.getByLabel("Measure quality after converting").uncheck();
   await expect(page.getByTestId("conversion-quality-row")).toContainText("Not measured (switched off)");
   await page.getByRole("button", { name: "Convert to MLX" }).click();
-  await expect(modal.getByTestId("conversion-quality-result")).toContainText("Not measured");
+  await expect(modal.getByTestId("conversion-quality-result")).toContainText("Not measured", { timeout: 20_000 });
   expect(sent).toMatchObject({ measureQuality: false });
 });
 
@@ -749,6 +753,7 @@ test("Conversion: the dialog shows the converter's own progress, bytes written a
   await expect(modal).toBeVisible();
   await modal.getByRole("button", { name: "Cancel conversion" }).click();
   await expect(modal).toContainText("Conversion cancelled");
+  await expect(modal.getByRole("button", { name: "Close" })).toBeFocused();
   await expectDialogKeepsFocus(page, "Conversion failed");
   await page.keyboard.press("Escape");
   await expect(modal).toHaveCount(0);

@@ -8,6 +8,7 @@ import { ModelPicker } from "../../components/ModelPicker";
 import { SliderField } from "../../components/SliderField";
 import type { ConversionResult, LibraryItem, ModelVariant, NativeBackendStatus, PreviewMetrics } from "../../types";
 import { number, sizeLabel, libraryItemFormat } from "../../utils";
+import { focusOnMount } from "../../utils/focusOnMount";
 import { conversionDialogPhase, conversionPhaseIds, conversionProgressNumbers } from "../../utils/jobProgress";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useGenerationProgress } from "../../hooks/useGenerationProgress";
@@ -630,6 +631,7 @@ export function ConversionTab({
             {busyAction !== "Converting model..." ? (
               <div className="modal-footer">
                 <button
+                  ref={focusOnMount}
                   className="primary-button"
                   type="button"
                   onClick={() => onShowConversionModalChange(false)}

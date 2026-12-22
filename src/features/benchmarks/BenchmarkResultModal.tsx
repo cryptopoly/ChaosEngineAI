@@ -2,6 +2,7 @@ import { useId, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { LiveProgress, type LiveProgressPhase } from "../../components/LiveProgress";
 import type { BenchmarkCancelOutcome, BenchmarkRunPayload } from "../../types";
+import { focusOnMount } from "../../utils/focusOnMount";
 import { benchmarkPhaseIds, countedItems } from "../../utils/jobProgress";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useGenerationProgress } from "../../hooks/useGenerationProgress";
@@ -164,6 +165,7 @@ export function BenchmarkResultModal({
         {busyAction !== "Running benchmark..." ? (
           <div className="modal-footer">
             <button
+              ref={focusOnMount}
               className="primary-button"
               type="button"
               onClick={() => onShowBenchmarkModalChange(false)}

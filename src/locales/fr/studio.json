@@ -2437,7 +2437,6 @@
         "review": "Vous vérifiez d'abord le découpage ; rien n'est encore créé.",
         "cutAgain": "Redécouper la chanson"
       },
-      "cutSongIntoShots": "Découper la chanson en plans",
       "lipSyncRange": "Un plan de {min} s ou plus peut être en synchro labiale. Son clip dure de {clipMin} à {clipMax} s : un plan de moins de {clipMin} s reçoit du silence pour le remplir.",
       "noteRough": "Le tempo, les temps et les sections sont estimés à partir des attaques et du volume ; vérifiez-les à l'oreille et modifiez les sections si besoin.",
       "noteHint": "Le tempo est celui auquel le morceau de la bibliothèque musicale a été créé ; les temps y sont placés.",

@@ -45,7 +45,6 @@ export function SongPanel({ story, project, onOpenShot }: SongPanelProps) {
   const [vocalsProblem, setVocalsProblem] = useState<string | null>(null);
   const { coverage, show } = useSongCoverage(project.id, project.revision, Boolean(song), story.guide);
   const review = useRef<HTMLDivElement>(null);
-  const panel = useRef<HTMLElement>(null);
 
   async function attach(source: { libraryId: string } | { path: string }, lyrics = "") {
     if (!story.call) return;
@@ -125,7 +124,7 @@ export function SongPanel({ story, project, onOpenShot }: SongPanelProps) {
   const busy = story.busy || working !== null;
   const lipSyncShown = answer === "yes" || coverageInUse(coverage);
   return (
-    <section className="song-panel" aria-labelledby="song-panel-title" ref={panel}>
+    <section className="song-panel" aria-labelledby="song-panel-title">
       <div className="plan-section-head">
         <div>
           <h3 id="song-panel-title" tabIndex={-1}>{t("board.song.title", { defaultValue: "Song" })}</h3>
@@ -228,10 +227,6 @@ export function SongPanel({ story, project, onOpenShot }: SongPanelProps) {
             song={song}
             projectId={project.id}
             filmSeconds={totalSeconds(project.shots)}
-            onCutPlan={() =>
-              answer ? void cut() : panel.current?.querySelector<HTMLElement>('input[name="sing-on-screen"]')?.focus()
-            }
-            cutDisabled={working !== null}
           />
         </>
       )}

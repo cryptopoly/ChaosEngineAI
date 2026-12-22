@@ -77,7 +77,7 @@ test("Shots: 19 shots are 19 named rows; Tab goes from a shot's title to its len
   await expect(page.getByLabel("What we see in shot 3")).toBeFocused();
 });
 
-test("Song longer than the film: the note and Cut the song into shots beside Time the lyrics; Use the song's length", async ({ page, request }) => {
+test("Song longer than the film: the note beside Time the lyrics, one button that cuts; Use the song's length", async ({ page, request }) => {
   test.setTimeout(90_000);
   const film = await planned(request, "Song longer", 2);
   const length = await post(request, `/api/storyboard/projects/${film.id}/ops`, { revision: film.revision, op: "set_plan", args: { filmSeconds: 15 } });
@@ -87,12 +87,10 @@ test("Song longer than the film: the note and Cut the song into shots beside Tim
 
   const longer = page.locator(".song-lyrics__longer");
   await expect(longer).toContainText("The song runs 0:30; the shots add up to 0:08.");
-  // Unanswered, the button takes the focus to the one question (47ab8504); answered, it cuts.
-  await longer.getByRole("button", { name: "Cut the song into shots" }).click();
-  const question = page.getByRole("group", { name: "Does someone sing on screen?" });
-  await expect(question.getByRole("radio").first()).toBeFocused();
-  await question.getByRole("radio", { name: /^No, pictures only/ }).check();
-  await longer.getByRole("button", { name: "Cut the song into shots" }).click();
+  const cut = page.getByRole("button", { name: "Cut the song into shots" });
+  await expect(cut).toHaveCount(1); // the question's own (ST-22)
+  await page.getByRole("group", { name: "Does someone sing on screen?" }).getByRole("radio", { name: /^No, pictures only/ }).check();
+  await cut.click();
   await expect(page.locator("#cut-plan-title")).toBeVisible({ timeout: 30_000 });
 
   // The Length chip says 15 s, the song 30 s: Overview offers the song's length (the Plan tab did before the step flow).

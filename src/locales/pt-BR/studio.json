@@ -2437,7 +2437,6 @@
         "review": "Você revisa o corte antes; nada é criado ainda.",
         "cutAgain": "Cortar a música de novo"
       },
-      "cutSongIntoShots": "Cortar a música em planos",
       "lipSyncRange": "Um plano de {min} s ou mais pode ter sincronia labial. O clipe dele dura de {clipMin} a {clipMax} s: um plano mais curto que {clipMin} s recebe silêncio para completar.",
       "noteRough": "O andamento, as batidas e as seções são estimados a partir dos ataques e do volume; confira de ouvido e edite as seções se precisar.",
       "noteHint": "O andamento é o da faixa da biblioteca de música em que ela foi criada; as batidas são colocadas sobre ele.",

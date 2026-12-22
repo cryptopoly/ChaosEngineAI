@@ -3205,7 +3205,8 @@
   "waitingModel": {
     "imageStudio": "打开图像工作室",
     "videoStudio": "打开视频工作室",
-    "tooLarge": "{name} 已下载，但对这台电脑来说可能过大：它约需 {need} GB，而此处模型可用内存约为 {usable} GB。“自动”不会使用它。您仍可在“概览”的“模型”下为影片选择它。"
+    "tooLarge": "{name} 已下载，但对这台电脑来说可能过大：它约需 {need} GB，而此处模型可用内存约为 {usable} GB。“自动”不会使用它。您仍可在“概览”的“模型”下为影片选择它。",
+    "alsoTooLarge": "{engine}此外，它对这台电脑来说可能过大：约需 {need} GB，而此处模型可用内存约为 {usable} GB，因此“自动”不会使用它。"
   },
   "emptyPick": {
     "pictures": "这里没有适合这台电脑的图片模型。",

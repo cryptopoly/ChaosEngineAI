@@ -139,32 +139,35 @@ def engine_missing(variant: dict[str, Any]) -> str | None:
 
 
 def waiting_model(state: Any, kind: str, model: str | None = None) -> dict[str, Any] | None:
-    """Why no model of this kind is used although one is on the disk: ``{id, name}`` with
+    """Why no model of this kind is used although one is on the disk: ``{id, name}`` with one of these, or both:
 
-    * ``engineMissing``: the row's engine is not installed; the one named ``model``, or without a name the first the user
-      could run after an install;
-    * ``tooLarge`` (``{needGb, usableGb}``, only without a name): it is probably too large for this computer, so
-      Automatic leaves it out. The person can still choose it for the film, and then it is used (``too_large_model``).
+    * ``engineMissing``: the row's engine is not installed;
+    * ``tooLarge`` (``{needGb, usableGb}``): it is probably too large for this computer, so Automatic leaves it out.
+      The person can still choose it for the film, and then it is used (``too_large_model``).
 
-    None when there is none. Every film screen and agent answer that says so takes its reason from here."""
+    Of the one named ``model``, or without a name of the one nearest to running: one that only waits for its engine,
+    then the least of the too large ones, then the least of those with both. None when there is none. Every film screen
+    and agent answer that says so takes its reason from here."""
     from backend_service.helpers.engine_presence import missing_engine
 
     if kind not in ("image", "video"):
         return None
+    found: list[tuple[tuple[int, bool, float], dict[str, Any]]] = []
     for family in _families(state, kind):
         for variant in family.get("variants") or []:
             if not variant.get("availableLocally") or (model is not None and variant.get("id") != model):
                 continue
-            if model is None and (variant.get("fit") or {}).get("status") == "wont-fit":
-                continue
-            gap = missing_engine(variant)
+            gap, large = missing_engine(variant), (variant.get("fit") or {}).get("status") == "wont-fit"
+            if not gap and (not large or model is not None or not _text_to_media(variant, kind)):
+                continue  # it can be used: by Automatic, or because the person named it
+            waiting = {"id": variant.get("id"), "name": str(variant.get("name") or variant.get("id"))}
             if gap:
-                return {"id": variant.get("id"), "name": str(variant.get("name") or variant.get("id")), "engineMissing": gap}
-    large = [variant for _, variant in _downloaded_variants(state, kind)] if model is None else []
-    if not large:
-        return None
-    least = min(large, key=lambda v: (v["fit"].get("needGb") is None, v["fit"].get("needGb") or 0))
-    return {"id": least.get("id"), "name": str(least.get("name") or least.get("id")), "tooLarge": _figures(least)}
+                waiting["engineMissing"] = gap
+            if large:
+                waiting["tooLarge"] = _figures(variant)
+            need = _figures(variant)["needGb"] if large else 0
+            found.append(((large + (large and bool(gap)), need is None, need or 0), waiting))
+    return min(found, key=lambda entry: entry[0])[1] if found else None
 
 
 def _figures(variant: dict[str, Any]) -> dict[str, Any]:
@@ -181,13 +184,15 @@ def too_large_model(state: Any, kind: str, model: str | None) -> dict[str, Any] 
 
 
 def waiting_reason(waiting: dict[str, Any]) -> str:
-    """The sentence of a ``waiting_model`` that follows "<name> is downloaded."."""
-    if waiting.get("engineMissing"):
-        return str(waiting["engineMissing"]["message"])
-    need, usable = waiting["tooLarge"]["needGb"], waiting["tooLarge"]["usableGb"]
+    """What follows "<name> is downloaded." for a ``waiting_model``: what it lacks first, then its size."""
+    engine = str(waiting["engineMissing"]["message"]) if waiting.get("engineMissing") else ""
+    large = waiting.get("tooLarge")
+    if not large:
+        return engine
+    need, usable = large["needGb"], large["usableGb"]
     figures = f": it takes about {need:g} GB, and a model can use about {usable:g} GB here" if need and usable else ""
-    return (f"It is probably too large for this computer{figures}. Automatic leaves it out, but you can choose it yourself "
-            "anyway.")
+    return (f"{engine + ' ' if engine else ''}It is {'also ' if engine else ''}probably too large for this computer{figures}. "
+            "Automatic leaves it out, but you can choose it yourself anyway.")
 
 
 def nothing_automatic(state: Any, kind: str) -> str | None:

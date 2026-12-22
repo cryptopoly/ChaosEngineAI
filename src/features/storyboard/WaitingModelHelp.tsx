@@ -15,9 +15,17 @@ import type { ProjectAppTab } from "./ProjectShell";
 const named = (name: string, reason: string): string =>
   i18next.t("studio:engineMissing.named", { name, reason, defaultValue: "{name}: {reason}" });
 
-/** "LTX-2.5: This model runs on the LTX-2.3 MLX engine, which is not installed yet." */
+/** "LTX-2.5: This model runs on the LTX-2.3 MLX engine, which is not installed yet.", and its size when that is a second reason. */
 export function waitingText(model: WaitingModel): string {
-  if (model.engineMissing) return named(model.name, engineMissingText(model.engineMissing));
+  if (model.engineMissing) {
+    const engine = engineMissingText(model.engineMissing);
+    return named(model.name, model.tooLarge
+      ? i18next.t("studio:waitingModel.alsoTooLarge", {
+          engine, need: model.tooLarge.needGb ?? "?", usable: model.tooLarge.usableGb ?? "?",
+          defaultValue: "{engine} It is also probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here, so Automatic would not take it.",
+        })
+      : engine);
+  }
   return i18next.t("studio:waitingModel.tooLarge", {
     name: model.name, need: model.tooLarge?.needGb ?? "?", usable: model.tooLarge?.usableGb ?? "?",
     defaultValue: "{name} is downloaded, but it is probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here. Automatic leaves it out. You can still choose it for the film, under Models on Overview.",
@@ -81,12 +89,12 @@ export function StepModelNote({ estimate, kind, reason, onOpenAppTab }: { estima
 
 /** Under a film's model picker: the chosen model is probably too large, or the chosen or Automatic model waits for an
  * engine whose Install button is in its Studio (the other engines have a notice of their own there,
- * `EngineMissingNotice`), or Automatic leaves the one on the disk out. */
+ * `EngineMissingNotice`, which says nothing about its size), or Automatic leaves the one on the disk out. */
 export function WaitingModelNote({ ready, line, onOpenAppTab }: { ready: LeadReady | null | undefined; line: "pictures" | "clips"; onOpenAppTab?: OpenAppTab }) {
   const facts = ready?.lines.find((entry) => entry.id === line);
   if (facts?.tooLarge) return <p className="callout warning" role="status" data-testid={`too-large-${line}`}>{tooLargeText(facts.tooLarge)}</p>;
   const model = facts?.waiting;
-  if (!model || (model.engineMissing && !HAS_OWN_BANNER.has(model.engineMissing.engine))) return null;
+  if (!model || (model.engineMissing && !model.tooLarge && !HAS_OWN_BANNER.has(model.engineMissing.engine))) return null;
   return (
     <div className="callout warning" role="status" data-testid={`waiting-${line}`}>
       <p>{waitingText(model)}</p>

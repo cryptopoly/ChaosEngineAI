@@ -3205,7 +3205,8 @@
   "waitingModel": {
     "imageStudio": "Abrir Estudio de imagen",
     "videoStudio": "Abrir Estudio de video",
-    "tooLarge": "{name} está descargado, pero probablemente es demasiado grande para este equipo: necesita unos {need} GB, y aquí un modelo puede usar unos {usable} GB. «Automático» lo deja fuera. Aun así puedes elegirlo para la película, en Modelos, en Resumen."
+    "tooLarge": "{name} está descargado, pero probablemente es demasiado grande para este equipo: necesita unos {need} GB, y aquí un modelo puede usar unos {usable} GB. «Automático» lo deja fuera. Aun así puedes elegirlo para la película, en Modelos, en Resumen.",
+    "alsoTooLarge": "{engine} Además, probablemente es demasiado grande para este equipo: necesita unos {need} GB, y aquí un modelo puede usar unos {usable} GB, así que «Automático» no lo elegiría."
   },
   "emptyPick": {
     "pictures": "Ningún modelo de imagen se ajusta bien a este equipo.",

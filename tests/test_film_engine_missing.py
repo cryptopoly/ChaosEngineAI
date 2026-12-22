@@ -197,6 +197,70 @@ class FilmWithATooLargeModelTests(StoryboardRouteCase):
         self.assertEqual(lines["pictures"]["code"], "not-installed")
 
 
+class FilmWithAModelThatLacksItsEngineAndIsTooLargeTests(StoryboardRouteCase):
+    """Both at once: it fell between the two checks, and every screen said that no model is installed."""
+
+    def setUp(self):
+        super().setUp()
+        self.rows = {"image": [{**IMAGE, **TOO_LARGE}], "video": [{**VIDEO, **TOO_LARGE}]}
+        for patch in (
+            mock.patch.object(bridge_models, "_families",
+                              side_effect=lambda _s, kind: [{"name": "F", "variants": self.rows.get(kind, [])}]),
+            mock.patch.object(engine_presence, "installed", side_effect=lambda name: name not in {"sdcpp", "ltx2-mlx"}),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def assertSaysBoth(self, text, row, engine):
+        self.assertIn(row["name"], text)
+        self.assertLess(text.index(f"It needs the {engine} engine, which is not installed."),
+                        text.index("It is also probably too large for this computer: it takes about 60.2 GB"), text)
+        self.assertNotIn("model is installed", text)
+
+    def test_every_answer_gives_both_reasons_the_engine_first(self):
+        from backend_service.mcp_bridge import tools
+
+        ctx = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
+        pid, data = self.create()
+        for chosen in (False, True):
+            if chosen:
+                self.op(pid, data["project"]["revision"], "edit_project",
+                        {"defaults": {"imageModel": IMAGE["id"], "videoModel": VIDEO["id"]}})
+            lines = {line["id"]: line for line in self.get(f"/projects/{pid}/lead/ready")["lines"]}
+            estimate = self.post(f"/projects/{pid}/estimate", {"what": "both"})
+            for kind, line_id, row, engine, key, text in (
+                ("image", "pictures", IMAGE, "stable-diffusion.cpp", "sdcpp", estimate["missing"][0]),
+                ("video", "clips", VIDEO, "LTX-2.3 MLX", "ltx2-mlx", estimate["missing"][1]),
+            ):
+                line = lines[line_id]
+                self.assertEqual((line["code"], line["modelId"]), ("engine-missing", row["id"]))
+                for waiting in (line["waiting"], estimate["waiting"][kind]):
+                    self.assertEqual((waiting["engineMissing"]["engine"], waiting["tooLarge"]), (key, FIGURES))
+                self.assertSaysBoth(text, row, engine)
+        for model in (None, IMAGE["id"]):
+            with self.assertRaises(tools.ToolError) as refused:
+                tools._pick_variant(ctx, "image", model)
+            self.assertSaysBoth(str(refused.exception), IMAGE, "stable-diffusion.cpp")
+        self.assertSaysBoth(tools.list_models(ctx, {"kind": "video"})["hint"], VIDEO, "LTX-2.3 MLX")
+        text = bridge_models.nothing_automatic(None, "image")
+        self.assertEqual(failure.classify(text), "engine-missing")
+
+    def test_the_model_named_is_the_one_nearest_to_running(self):
+        """An engine to install, before a model to choose oneself, before both; among too large ones the smallest."""
+        def large(name, need, engine):
+            return {**IMAGE, "id": name, "name": name, "engine": engine, "fit": {"status": "wont-fit", "needGb": need, "usableGb": 48.0}}
+
+        both, both_less = large("both", 90.0, "sdcpp"), large("both-less", 70.0, "sdcpp")
+        big, big_less = large("big", 80.0, "diffusers"), large("big-less", 60.0, "diffusers")
+        order = [both, both_less, big, big_less, {**IMAGE, "id": "waits", "name": "waits"}]
+        for expected in ("waits", "big-less", "big", "both-less", "both"):
+            self.rows["image"] = order
+            waiting = bridge_models.waiting_model(None, "image")
+            self.assertEqual(waiting["id"], expected)
+            self.assertEqual(("engineMissing" in waiting, "tooLarge" in waiting), ("big" not in expected, expected != "waits"))
+            order = [row for row in order if row["id"] != expected]
+
+
 class FailedShotTests(StoryboardRouteCase):
     def test_a_shot_that_failed_because_only_a_too_large_model_is_there_says_so(self):
         rows = [{"name": "F", "variants": [BIG_IMAGE]}]

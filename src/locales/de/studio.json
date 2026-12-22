@@ -3205,7 +3205,8 @@
   "waitingModel": {
     "imageStudio": "Bildstudio öffnen",
     "videoStudio": "Videostudio öffnen",
-    "tooLarge": "{name} ist heruntergeladen, aber wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ lässt es aus. Du kannst es trotzdem für den Film wählen, unter „Modelle“ in der Übersicht."
+    "tooLarge": "{name} ist heruntergeladen, aber wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ lässt es aus. Du kannst es trotzdem für den Film wählen, unter „Modelle“ in der Übersicht.",
+    "alsoTooLarge": "{engine} Außerdem ist es wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ würde es daher nicht nehmen."
   },
   "emptyPick": {
     "pictures": "Kein Bildmodell hier passt gut auf diesen Computer.",

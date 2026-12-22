@@ -163,6 +163,23 @@ describe("a film's model that is probably too large for this computer", () => {
     expect(rest).not.toMatch(/<button[^>]*disabled=""[^>]*>Start<\/button>/);
   });
 
+  it("without its engine too: both reasons, the engine first, with the way to install it", () => {
+    for (const [engine, button] of [[MFLUX_MISSING, "Open Image Studio"], [SDCPP_MISSING, "Get a picture model"]] as const) {
+      const both: WaitingModel = { ...flux, engineMissing: engine };
+      const said = `FLUX.1 Dev: ${engineMissingText(engine)} It is also probably too large for this computer: it takes about 60.2 GB, and a model can use about 48 GB here, so Automatic would not take it.`;
+      const priced = estimate({ missing: ["No image model can run yet. FLUX.1 Dev is downloaded."], waiting: { image: both } });
+      expect(modelsMissingReason(priced)).toBe(said);
+      for (const html of [
+        renderToStaticMarkup(<StepModelNote estimate={priced} kind="image" reason={modelsMissingReason(priced)} onOpenAppTab={vi.fn()} />),
+        renderToStaticMarkup(<WaitingModelNote ready={line({ code: "engine-missing", waiting: both })} line="pictures" onOpenAppTab={vi.fn()} />),
+        renderToStaticMarkup(<TimeLine estimate={null} count={4} waiting={both} onOpenAppTab={vi.fn()} />),
+      ]) {
+        expect(html).toContain(said);
+        expect(html).toContain(`>${button}<`);
+      }
+    }
+  });
+
   it("the pickers mark it", () => {
     const row = { id: flux.id, availableLocally: true, fit: { status: "wont-fit" } };
     expect(adviceOptionLabel(t, "FLUX.1 Dev", row, ["pictures-look"])).toBe("FLUX.1 Dev · Probably too large here");

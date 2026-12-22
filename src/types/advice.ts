@@ -33,7 +33,7 @@ export interface TooLarge {
 }
 
 /** A model that is on the disk and not used for the film (backend `mcp_bridge/models.py`, `waiting_model`): it waits for
- * its engine, or it is probably too large here, so Automatic leaves it out. */
+ * its engine, or it is probably too large here, so Automatic leaves it out, or both. */
 export interface WaitingModel {
   id: string;
   name: string;

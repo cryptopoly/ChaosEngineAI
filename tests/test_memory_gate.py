@@ -482,7 +482,9 @@ class ChildPidsTests(unittest.TestCase):
         """A child that has a child of its own; returns the child's pid."""
         import subprocess
 
-        script = ("import subprocess, sys; p = subprocess.Popen([sys.executable, '-c', 'import sys; sys.stdin.read()'],"
+        # The grandchild says when it runs: a virtual environment's Python on Windows is two processes, the second a moment later.
+        script = ("import subprocess, sys; p = subprocess.Popen([sys.executable, '-c',"
+                  "'import sys; print(\\'runs\\', flush=True); sys.stdin.read()'],"
                   "stdin=subprocess.PIPE); print(p.pid, flush=True); sys.stdin.read()")
         child = subprocess.Popen([sys.executable, "-c", script], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
@@ -492,7 +494,8 @@ class ChildPidsTests(unittest.TestCase):
             child.stdout.close()
 
         self.addCleanup(end)
-        self.grandchild = int(child.stdout.readline())
+        said = {child.stdout.readline().strip(), child.stdout.readline().strip()}
+        self.grandchild = int((said - {"runs"}).pop())
         return child.pid
 
     def test_finds_children_and_their_children_as_psutil_does(self):

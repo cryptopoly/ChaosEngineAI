@@ -41,7 +41,7 @@ Quick links to the key surfaces:
 | Chat | `POST /api/chat/generate`, `POST /api/chat/generate/stream`, `POST /api/chat/compare`, `POST /api/chat/sessions` |
 | HTML Challenge | `GET/POST /api/chat/html-challenges`, `POST .../slots/{slot_id}/repair`, `POST .../slots/{slot_id}/retry` |
 | OpenAI shim | `POST /v1/chat/completions`, `GET /v1/models`, `POST /v1/embeddings` |
-| Image | `POST /api/images/generate`, `GET /api/images/progress`, `GET /api/images/outputs`, `GET /api/images/catalog`, `GET /api/images/library` |
+| Image | `POST /api/images/generate`, `GET /api/images/progress`, `GET /api/images/outputs`, `GET /api/images/outputs/{id}/preview?size=640\|2048`, `GET /api/images/outputs/{id}/file`, `GET /api/images/catalog`, `GET /api/images/library` |
 | Video | `POST /api/video/generate`, `GET /api/video/progress`, `GET /api/video/outputs`, `GET /api/video/catalog`, `GET /api/video/mlx-runtime` |
 | Setup | `POST /api/setup/install-mtplx`, `POST /api/setup/install-tensorfold`, `POST /api/setup/install-mlx-video-wan`, `POST /api/setup/refresh-capabilities` |
 | Diagnostics | `GET /api/diagnostics/snapshot`, `GET /api/diagnostics/log-tail`, `POST /api/diagnostics/reextract-runtime` |

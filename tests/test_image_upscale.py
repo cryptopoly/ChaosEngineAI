@@ -25,7 +25,7 @@ from backend_service.routes import image_upscale as route
 
 # Stands in for ``sd``: reads the script, prints one sampling bar per tile, writes the upscaled picture.
 _FAKE_SD = '''
-import json, re, sys
+import json, re, sys, time
 from PIL import Image
 script = open(sys.argv[sys.argv.index("--script") + 1], encoding="utf-8").read()
 value = lambda name: json.loads(re.search(rf"^    {name} = (.+)$", script, re.M).group(1))
@@ -35,6 +35,7 @@ for _ in range(TILES):
 if EXIT:
     print("ggml: out of memory", flush=True)
     sys.exit(EXIT)
+time.sleep(WORKS_FOR)
 with Image.open(value("input_path")) as image:
     assert image.mode == "RGB"
     image.resize((image.width * value("factor"), image.height * value("factor"))).save(value("output_path"))
@@ -81,12 +82,12 @@ class _WithFakeSd(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.dir = Path(self.tmp.name)
-        self.tiles, self.exit = 1, 0
+        self.tiles, self.exit, self.works_for = 1, 0, 0
         popen = runtime.SdCppImageEngine._run_subprocess
 
         def run(engine, *, args, **kwargs):
             self.args = list(args)
-            code = _FAKE_SD.replace("TILES", str(self.tiles)).replace("EXIT", str(self.exit))
+            code = _FAKE_SD.replace("TILES", str(self.tiles)).replace("EXIT", str(self.exit)).replace("WORKS_FOR", str(self.works_for))
             return popen(engine, args=[sys.executable, "-c", code, *args[1:]], **kwargs)
 
         for patcher in (
@@ -128,7 +129,7 @@ class RunTests(_WithFakeSd):
         self.assertEqual(image.getchannel("A").getextrema(), (0, 0))
 
     def test_cancel_stops_the_run(self):
-        self.tiles = 5
+        self.tiles, self.works_for = 5, 60
         with mock.patch.object(IMAGE_PROGRESS, "is_cancelled", return_value=True):
             with self.assertRaises(GenerationCancelled):
                 runtime.SdCppUpscaler().upscale(self.picture(), 2, model_name="M")
@@ -170,23 +171,6 @@ class DownloadTests(unittest.TestCase):
 
         self.assertNotIn(UPSCALE_REPO, {v["repo"] for f in IMAGE_MODEL_FAMILIES for v in f["variants"]})
         self.assertEqual(upscale_variants()[0]["licence"]["commercial"], "yes")
-
-
-class PreviewTests(unittest.TestCase):
-    def test_a_very_large_picture_is_shown_through_a_smaller_copy(self):
-        import base64
-
-        from backend_service.helpers import image_artifacts
-
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "big.png"
-            Image.effect_noise((2600, 1300), 80).convert("RGB").save(path)
-            self.assertTrue(image_artifacts._preview_data_url_from_image_path(str(path)).startswith("data:image/png"))
-            with mock.patch.object(image_artifacts, "_PREVIEW_FULL_MAX_BYTES", 1000):
-                url = image_artifacts._preview_data_url_from_image_path(str(path))
-            self.assertTrue(url.startswith("data:image/webp;base64,"))
-            with Image.open(io.BytesIO(base64.b64decode(url.split(",", 1)[1]))) as small:
-                self.assertEqual(small.size, (2048, 1024))
 
 
 class MemoryTests(unittest.TestCase):
@@ -245,7 +229,7 @@ class RouteTests(_WithFakeSd):
         self.assertEqual(settings["upscale"]["sourceName"], "holiday.png")
         self.assertNotIn(str(self.dir), json.dumps(settings))  # the file travels; folder names must not
         self.assertEqual(source.read_bytes(), before)
-        self.assertEqual(response.json()["outputs"][0]["artifactId"], saved["artifactId"])
+        self.assertNotIn("outputs", response.json())  # the answer stays small however many pictures are saved
         self.state.image_runtime.unload.assert_called_once()
 
     def test_a_saved_picture_keeps_its_prompt_and_project(self):
@@ -285,6 +269,7 @@ class RouteTests(_WithFakeSd):
         self.assertIn("not downloaded", response.json()["detail"]["message"])
 
     def test_cancel_answers_like_a_cancelled_generation(self):
+        self.works_for = 60
         with mock.patch.object(IMAGE_PROGRESS, "is_cancelled", return_value=True):
             response = self.post(path=str(self.picture()))
         self.assertEqual((response.status_code, response.json()["detail"]["message"]), (409, "cancelled"))

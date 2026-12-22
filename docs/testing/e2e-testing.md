@@ -191,5 +191,5 @@ When a new feature ships, the procedure is:
 
 Discoverability is the key invariant — if a feature ships without an E2E
 check, future "is the app still working?" runs are silently incomplete.
-The CLAUDE.md "Build Checklist" section enforces this gate before
-release.
+The "New feature gate" in CLAUDE.md and the release checklist
+(`docs/agents/release-checklist.md`) enforce this.

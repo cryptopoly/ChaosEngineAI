@@ -5,6 +5,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { OutputImage } from "../../components/OutputImage";
 import type { ImageOutputArtifact, StoryboardProject, StoryboardShot, VideoOutputArtifact } from "../../types";
 import { projectTakeChoices, splitGallery } from "./importFootage";
 import { PathField } from "./PathField";
@@ -38,7 +39,7 @@ function StillTiles({ items, busy, onPick }: { items: ImageOutputArtifact[]; bus
           disabled={busy}
           onClick={() => onPick(item.imagePath as string)}
         >
-          <img src={item.previewUrl} alt={item.prompt} className="input-image-thumb" />
+          <OutputImage src={item.previewUrl} alt={item.prompt} className="input-image-thumb" />
         </button>
       ))}
     </div>

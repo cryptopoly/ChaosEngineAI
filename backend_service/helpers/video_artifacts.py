@@ -18,7 +18,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.output_files import media_beside, metadata_to_delete, saved_path
 from backend_service.helpers.video_audio import mp4_has_audio_file
+
+_CLIP_TYPES = (".mp4", ".webm", ".mov")
 
 
 def _video_output_directory(video_outputs_dir: Path, created_at: str | None = None) -> Path:
@@ -136,7 +139,8 @@ def _load_video_outputs(video_outputs_dir: Path) -> list[dict[str, Any]]:
             continue
         if not isinstance(payload, dict):
             continue
-        outputs.append(_hydrate_video_artifact({**payload, "metadataPath": str(metadata_path)}))
+        clip = saved_path(metadata_path, payload.get("videoPath"), _CLIP_TYPES, ".mp4", video_outputs_dir)
+        outputs.append(_hydrate_video_artifact({**payload, "videoPath": clip, "metadataPath": str(metadata_path)}))
     outputs.sort(key=lambda item: str(item.get("createdAt") or ""), reverse=True)
     return outputs
 
@@ -149,24 +153,14 @@ def _find_video_output(artifact_id: str, video_outputs_dir: Path) -> dict[str, A
 
 
 def _delete_video_output(artifact_id: str, video_outputs_dir: Path) -> bool:
-    if not video_outputs_dir.exists():
+    shown = _find_video_output(artifact_id, video_outputs_dir) if artifact_id else None
+    metadata_path = metadata_to_delete(artifact_id, shown, video_outputs_dir)
+    if metadata_path is None:
         return False
-    found = False
-    for metadata_path in video_outputs_dir.rglob(f"{artifact_id}.json"):
-        found = True
-        video_path = metadata_path.with_suffix(".mp4")
+    named = shown.get("videoPath") if shown else None
+    for path in (metadata_path, media_beside(metadata_path, named, _CLIP_TYPES, ".mp4")):
         try:
-            payload = json.loads(metadata_path.read_text(encoding="utf-8"))
-            if isinstance(payload, dict) and payload.get("videoPath"):
-                video_path = Path(str(payload["videoPath"]))
-        except (OSError, json.JSONDecodeError):
-            pass
-        try:
-            metadata_path.unlink(missing_ok=True)
+            path.unlink(missing_ok=True)
         except OSError:
             pass
-        try:
-            video_path.unlink(missing_ok=True)
-        except OSError:
-            pass
-    return found
+    return True

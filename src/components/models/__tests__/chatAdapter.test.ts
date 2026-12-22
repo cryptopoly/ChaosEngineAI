@@ -61,8 +61,6 @@ describe("chat join rule (R1)", () => {
   });
 
   it("lists a local model with no catalog match as its own installed row", () => {
-    // Not GGUF: the fuzzy score gives any GGUF folder 14 points against any
-    // GGUF variant (format alone), which is why rule 2 also needs identity.
     const item = makeLibraryItem({
       name: "my-private-finetune",
       path: "/Users/dan/AI_Models/private/my-private-finetune",
@@ -100,7 +98,7 @@ describe("chat join rule (R1)", () => {
     expect(row.source.modifiedAt).toBe(NOW);
   });
 
-  it("keeps a fuzzy match without a confirmed identity as two rows, so the catalog row never claims to be installed", () => {
+  it("keeps a name match without a confirmed identity as two rows, so the catalog row never claims to be installed", () => {
     const item = makeLibraryItem({
       name: "Qwen3-4B-Instruct-GGUF",
       path: "/Users/dan/AI_Models/other/Qwen3-4B-Instruct-GGUF",

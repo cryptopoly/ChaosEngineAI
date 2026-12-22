@@ -2,8 +2,8 @@
  * Chat catalog + local library → Models page entries (FU-129, R1).
  *
  * The old Discover tab listed catalog variants; the old My Models tab
- * listed the disk scan, joined to the catalog by a fuzzy name match
- * (``libraryVariantMatchScore``, threshold 12). One page needs one join
+ * listed the disk scan, joined to the catalog by comparing the names
+ * (``libraryVariantMatchScore``, 0 = another model). One page needs one join
  * rule, so a model is never listed twice and never dropped:
  *
  *   1. Every catalog variant is a row ("catalog" row).
@@ -65,9 +65,6 @@ import { isTensorfoldRepo } from "../../tensorfoldSupport";
 import { readBestFitVariantId, readVariantFit } from "../fit";
 import type { ModelEntry } from "../modelEntry";
 
-/** Same threshold as ``findLibraryItemForVariant`` / ``findCatalogVariantForLibraryItem``. */
-export const CHAT_MATCH_THRESHOLD = 12;
-
 export type ChatRowKind = "catalog" | "library" | "download";
 
 export interface ChatRowSource {
@@ -116,7 +113,7 @@ export interface ChatEntryContext {
   /** For download rows; defaults to ``Date.now()``. */
   now?: number;
   /** ``prepareChatJoin(families, library)`` computed from the same arrays,
-   * so a page can memoise the fuzzy match apart from download polling. */
+   * so a page can memoise the name match apart from download polling. */
   join?: ChatJoin;
 }
 
@@ -314,7 +311,7 @@ export function makeChatAccelPredicate(compat: ChatAccelCompat): (entry: ChatMod
           return (isGguf && compat.turboInstalled) || (isMlx && compat.turboquantMlxAvailable);
         case "mtplx":
           // Baked-in MTP heads: match the folder's own name only, never the
-          // fuzzy catalog match (it would attach unrelated repacks).
+          // catalog match (a repack of the same model can lack the heads).
           if (!isMlx) return false;
           return overlaps([item.name], mtplxKeys);
         case "tensorfold":
@@ -344,9 +341,9 @@ export function makeChatAccelPredicate(compat: ChatAccelCompat): (entry: ChatMod
 // ── Join ──────────────────────────────────────────────────────────────
 
 export interface ChatJoin {
-  /** Best catalog variant of each library item (score >= threshold). */
+  /** Best catalog variant of each library item, when one is the same model. */
   bestVariantOfItem: Map<LibraryItem, ModelVariant>;
-  /** Best library item of each catalog variant (score >= threshold). */
+  /** Best library item of each catalog variant, when one is the same model. */
   bestItemOfVariant: Map<ModelVariant, LibraryItem>;
 }
 
@@ -373,8 +370,8 @@ export function matchLibraryToCatalog(library: LibraryItem[], variants: ModelVar
       }
     }
   }
-  for (const [item, score] of itemBest) if (score < CHAT_MATCH_THRESHOLD) bestVariantOfItem.delete(item);
-  for (const [variant, score] of variantBest) if (score < CHAT_MATCH_THRESHOLD) bestItemOfVariant.delete(variant);
+  for (const [item, score] of itemBest) if (score <= 0) bestVariantOfItem.delete(item);
+  for (const [variant, score] of variantBest) if (score <= 0) bestItemOfVariant.delete(variant);
   return { bestVariantOfItem, bestItemOfVariant };
 }
 
@@ -394,7 +391,7 @@ function isRealItem(item: LibraryItem): boolean {
   return !item.path.startsWith("download://");
 }
 
-/** The fuzzy match of every local model against the catalog (the costly
+/** The name match of every local model against the catalog (the costly
  * part of ``buildChatEntries``). */
 export function prepareChatJoin(families: ModelFamily[], library: LibraryItem[]): ChatJoin {
   return matchLibraryToCatalog(library.filter(isRealItem), flattenCatalog(families).variants);

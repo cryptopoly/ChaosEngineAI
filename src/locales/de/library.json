@@ -484,7 +484,14 @@
       },
       "favourite": "Favorit",
       "searchPlaceholderHub": "Suche Modelle hier und auf Hugging Face oder füge owner/repo oder einen huggingface.co-Link ein...",
-      "newThreadShort": null
+      "newThreadShort": null,
+      "scan": {
+        "again": "Erneut suchen",
+        "running": "Suche läuft...",
+        "done": "Suche beendet: {total, plural, one {# Chatmodell} other {# Chatmodelle}} auf der Festplatte, {added} neu, {gone} nicht mehr da.",
+        "away": "{folder} lässt sich gerade nicht öffnen. {count, plural, one {Das # Modell, das dort gefunden wurde, fehlt} other {Die # Modelle, die dort gefunden wurden, fehlen}} deshalb in der Liste. Schließ das Laufwerk wieder an oder ändere den Ordner in den Einstellungen."
+      },
+      "subtitleSearch": "{shown} von {total, plural, one {# Modell} other {# Modellen}} hier · {hub, plural, one {# Repository} other {# Repositorys}} auf Hugging Face · {installed} installiert · {size} auf der Festplatte"
     },
     "hub": {
       "readme": {
@@ -504,7 +511,7 @@
         "quant": "Quant",
         "fileSize": "Dateigröße",
         "memory": "Benötigter Speicher",
-        "fit": "Auf diesem PC",
+        "fit": "Auf diesem Computer",
         "downloads": "Downloads",
         "likes": "Likes",
         "updated": "Aktualisiert",
@@ -575,10 +582,10 @@
         "kind": "Art",
         "runs": "Hardware",
         "anyHardware": "Alle",
-        "runsHere": "Läuft auf diesem PC"
+        "runsHere": "Läuft auf diesem Computer"
       },
       "section": {
-        "local": "Auf diesem PC und im Katalog",
+        "local": "Auf diesem Computer und im Katalog",
         "hub": "Hugging Face"
       },
       "searching": "Suche läuft...",
@@ -587,7 +594,12 @@
       "localStill": "Installierte und Katalogmodelle stehen weiterhin oben.",
       "nothingLeft": "Kein weiteres Hugging-Face-Ergebnis erfüllt die aktuellen Filter.",
       "nothing": "Hugging Face hat kein Sprachmodell für diese Suche.",
-      "more": "Mehr von Hugging Face anzeigen"
+      "more": "Mehr von Hugging Face anzeigen",
+      "unfit": {
+        "title": "{name} trotzdem herunterladen?",
+        "body": "{reason}\n\nDer Download belegt {size} auf der Festplatte.",
+        "confirm": "Trotzdem herunterladen"
+      }
     }
   },
   "hubStats": {

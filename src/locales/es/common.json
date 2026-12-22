@@ -235,7 +235,7 @@
     },
     "loadModel": "Cargar modelo",
     "restart": "Reiniciar",
-    "test": "Probar",
+    "test": "Comandos de prueba",
     "apiKey": "Clave de API",
     "apiKeyHint": "Necesaria como Authorization: Bearer … en cada llamada a /v1 y /api.",
     "waitingForBackend": "(esperando al backend…)",
@@ -321,6 +321,17 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": "¿Reiniciar el servidor?",
+      "body": "Un reinicio termina este trabajo:\n{list}\n\nLo que no esté acabado se pierde o hay que volver a iniciarlo. Las imágenes, los clips y los archivos acabados se conservan.",
+      "unknown": "La aplicación no ha podido comprobar todo lo que puede estar en marcha. Un reinicio termina cualquier respuesta, render, descarga o instalación sin acabar.",
+      "job": "{kind, select, image {Imagen} video {Vídeo} music {Música o sonido} voice {Voz} upscale {Ampliación} benchmark {Benchmark} conversion {Conversión} filmExport {Exportación de la película} shots {Proyectos de estudio, planos} castPictures {Proyectos de estudio, imágenes del reparto} spokenLines {Proyectos de estudio, frases habladas} ambience {Proyectos de estudio, ambiente} load {Cargando modelo} keepGoing {Seguir avanzando} other {Trabajo}}: {detail}",
+      "waiting": "{count, plural, one {# trabajo} other {# trabajos}} en espera",
+      "replies": "{count, plural, one {# respuesta de chat o API} other {# respuestas de chat o API}}",
+      "download": "Descarga: {name}",
+      "install": "Instalación:{name, select, gpuRuntime { entorno de GPU} embeddingModel { modelo de búsqueda en documentos} lipSyncScore { puntuación de sincronía labial} videoUpscale { ampliación de vídeo} voice { voz} music { música} musicCopy { copia de los pesos de música} sounds { sonidos} modelMove { carpeta de modelos que se está moviendo} pythonPackage { paquete de Python} other { {other}}}",
+      "unchecked": "Puede haber más en marcha: la aplicación no ha podido comprobarlo todo"
     }
   },
   "serverActivity": {
@@ -803,6 +814,9 @@
     "more": "Más acciones",
     "upscaledFrom": "Escalada {scale}x desde {width} x {height}"
   },
+  "outputImage": {
+    "failed": "No se pudo mostrar esta imagen."
+  },
   "benchmarkScatter": {
     "emptyState": "Ejecuta algunos benchmarks para llenar el gráfico de dispersión.",
     "xAxisLabel": "Caché (GB) →",
@@ -1011,7 +1025,19 @@
       "subtitle": "Dónde guarda ChaosEngineAI los chats, la configuración, las ejecuciones de benchmark, los documentos, los espacios de trabajo, los prompts y los proyectos de película. Cámbialo a una carpeta sincronizada en la nube (Dropbox, iCloud) para hacer copias de seguridad o compartir entre equipos. Las claves de API y el token de acceso del agente permanecen en tu perfil de usuario.",
       "browseButton": "Examinar...",
       "resetButton": "Restablecer al predeterminado",
-      "helpText": null
+      "helpText": null,
+      "looking": "Revisando la carpeta...",
+      "inUse": "Esta es la carpeta en uso ahora.",
+      "otherProgram": "Esta carpeta contiene archivos de otro programa con nombres que usa la aplicación ({items}). Elige una carpeta vacía o crea una nueva dentro.",
+      "found": "Esta carpeta ya contiene datos de la aplicación ({count, plural, =0 {ningún chat} one {# chat} other {# chats}}). ¿Qué chats y ajustes debe usar la aplicación? No se mezclan. Los proyectos de película y los retos HTML de ambas carpetas se muestran juntos. No se elimina nada.",
+      "keepCurrent": "Los datos que veo ahora. Lo que sustituyen en esa carpeta se mueve allí a una carpeta «replaced».",
+      "keepExisting": "Los datos de esa carpeta. Lo que veo ahora se queda en {path}; allí solo se copia lo que a esa carpeta le falta.",
+      "whatHappens": "Tus datos se copian allí ahora y la aplicación los abre tras el reinicio. Los chats y cambios que hagas antes del reinicio también se llevan. Las copias antiguas se quedan en {path}.",
+      "whatHappensExisting": "La aplicación abre esos datos tras el reinicio. Los chats que escribas antes del reinicio se quedan en {path}.",
+      "next": "Desde el próximo inicio la aplicación usa esta carpeta. Los chats y cambios que hagas hasta entonces también se llevan:",
+      "nextExisting": "Desde el próximo inicio la aplicación usa los datos de esta carpeta. Los chats que escribas hasta entonces se quedan en {path}:",
+      "stay": "Seguir en la carpeta actual",
+      "foundFilms": "{count, plural, one {Esa carpeta ya contiene # proyecto de película. Se mostrará junto con los tuyos.} other {Esa carpeta ya contiene # proyectos de película. Se mostrarán junto con los tuyos.}}"
     },
     "deliveryFolders": {
       "title": "Carpetas de entrega",
@@ -1359,13 +1385,16 @@
     "from": "Desde: {path}",
     "to": "A: {path}",
     "copied": "Copiado: {items}",
-    "skipped": "Omitido (ya existe en el destino): {items}",
+    "skipped": "No se sustituyen porque la carpeta nueva ya los tiene: {items}",
     "leftBehind": "No se copian: las imágenes y videos generados, las exportaciones de película y las cachés de render, las subidas del agente y los archivos de modelos permanecen en la carpeta anterior. Copia estas carpetas tú mismo si las quieres en la nueva ubicación:",
     "notNow": "Ahora no",
     "restarting": "Reiniciando el backend...",
     "notBackOnline": "El backend no volvió a estar en línea tras el reinicio.",
     "failed": "No se pudo reiniciar el backend.",
-    "confirm": "De acuerdo, reiniciar ahora"
+    "confirm": "De acuerdo, reiniciar ahora",
+    "replaced": "Los datos que había en la carpeta nueva se guardan aquí:",
+    "chatsStay": "La carpeta nueva tiene sus propios chats, así que la aplicación mostrará esos tras el reinicio. Tus chats actuales, y los que escribas antes del reinicio, se quedan en la carpeta antigua. No se elimina nada.",
+    "untilRestart": "Los chats y cambios que hagas antes del reinicio también se llevan. Las copias antiguas se quedan donde están."
   },
   "wslBridgePanel": {
     "title": "Puente WSL2 vLLM",
@@ -1418,13 +1447,15 @@
       "copying": "Copiando",
       "cleanup": "Eliminando la copia antigua",
       "done": "Listo",
-      "error": "Error"
+      "error": "Error",
+      "verifying": "Comprobando las copias",
+      "saving": "Guardando la nueva ruta",
+      "cancelled": "Cancelado"
     },
     "pathSaved": "Ruta guardada.",
     "resetDoneRestart": "Restablecido a los valores por defecto. Reinicia el backend para usar la ubicación por defecto.",
     "resetDone": "Restablecido a los valores por defecto.",
     "destinationRequired": "Define primero una ruta de destino (escríbela o usa Examinar arriba).",
-    "moveConfirm": "¿Mover {size} de modelos de {from} a {to}?\n\nEl árbol de origen se eliminará tras una copia correcta. En un HDD mecánico puede tardar de 15 a 45 min para 100 GB.\n\nCierra cualquier generación en curso antes de empezar.",
     "reading": "Leyendo la información de almacenamiento...",
     "loading": "Cargando la información de almacenamiento...",
     "backendOffline": "El backend no responde, así que no se puede cambiar el almacenamiento. Se rellenará cuando el backend vuelva.",
@@ -1444,7 +1475,26 @@
     "filesProgress": "{copied} / {total} archivos",
     "restartBackend": "Reiniciar el backend",
     "sharedDir": "Carpeta de modelos compartida",
-    "sharedHint": "La usa Enlazar a la carpeta compartida, que enlaza aquí un GGUF en <publisher>/<model>/ sin copiarlo. Mantenla en la misma unidad que tus modelos."
+    "sharedHint": "La usa Enlazar a la carpeta compartida, que enlaza aquí un GGUF en <publisher>/<model>/ sin copiarlo. Mantenla en la misma unidad que tus modelos.",
+    "moveError": {
+      "noSpace": "No hay suficiente espacio libre en el nuevo lugar.",
+      "changed": "Los modelos cambiaron mientras se copiaban. Deja que terminen las descargas y otros programas que los usen y vuelve a mover.",
+      "conflict": "La carpeta nueva ya contiene otras versiones de estos modelos. Elige una carpeta vacía.",
+      "noLinks": "La unidad no puede guardar los enlaces de los que se compone la carpeta de modelos (exFAT y algunas unidades de red no pueden). Elige una carpeta en otra unidad.",
+      "other": "El traslado se detuvo."
+    },
+    "moveConfirmDelete": "¿Mover {size} de modelos de {from} a {to}?\n\nLos modelos se copian y se comprueba cada copia. Solo entonces se eliminan definitivamente las copias antiguas de {from}. Si algo falla, o cancelas, no se elimina nada.\n\nEn un HDD mecánico puede tardar de 15 a 45 min para 100 GB. Las descargas esperan hasta que reinicies el backend.",
+    "moveConfirmKeep": "¿Copiar {size} de modelos de {from} a {to} y usar la carpeta nueva desde el próximo inicio?\n\nSe comprueba cada copia. Las copias antiguas se quedan, así que los modelos ocupan el doble hasta que las elimines tú mismo.\n\nEn un HDD mecánico puede tardar de 15 a 45 min para 100 GB. Las descargas esperan hasta que reinicies el backend.",
+    "deleteOld": "Eliminar las copias antiguas cuando se hayan comprobado todas las nuevas",
+    "cancelling": "Cancelando...",
+    "moveDone": "{size} de modelos están en {path}. Reinicia el backend para usarlos allí; las descargas esperan hasta entonces.",
+    "oldKept": "Las copias antiguas siguen en {path}.",
+    "oldLeft": "Las copias antiguas se eliminaron, salvo estas en {path}, porque cambiaron, estaban en uso, están detrás de un enlace o un enlace de tu carpeta de modelos compartida apunta a ellas:",
+    "oldLeftMore": "y {count, number} más",
+    "oldDeleted": "Las copias antiguas de {path} se eliminaron.",
+    "nothingDeleted": "No se eliminó nada y la aplicación sigue usando la carpeta antigua. Si vuelves a mover al mismo lugar, continúa a partir de lo ya copiado.",
+    "notMoved": "Estos elementos no son descargas de Hugging Face, así que no se movieron. Siguen en {path}. Si son modelos, añade esa carpeta en Directorios de modelos para que la aplicación los siga encontrando:",
+    "moveConfirmShared": "{from} es la carpeta compartida de Hugging Face. Otros programas de este equipo que la usan ya no encontrarán estos modelos y puede que los descarguen de nuevo."
   },
   "acceleratorCard": {
     "platform": {
@@ -1607,5 +1657,23 @@
       "appliesTo": null,
       "sizeOnDiskLabel": null
     }
+  },
+  "dataNotices": {
+    "title": "Algunos de tus datos no se muestran",
+    "findAgain": "Puedes volver a leer esto en Preferencias, en Almacenamiento.",
+    "understood": "Aceptar",
+    "file": {
+      "chats": "El archivo con tus chats",
+      "settings": "El archivo con tus ajustes",
+      "workspaces": "El archivo con tus espacios de trabajo",
+      "benchmarks": "El archivo con tus resultados de benchmark"
+    },
+    "unreadable": "{file} está dañado y no se pudo leer, así que la aplicación empezó uno nuevo. El tuyo no se eliminó. Se guarda aquí:",
+    "busy": "{file} está en uso por otro programa o no se puede abrir, así que su contenido no se muestra. No se escribió nada encima. Cierra ese programa (una herramienta de sincronización o copia de seguridad, por ejemplo): el contenido vuelve con tu próximo cambio o al reiniciar la aplicación. Hasta entonces, lo que cambies no se guarda.",
+    "missingFolder": "No se puede acceder a tu carpeta de datos, así que la aplicación abrió la carpeta predeterminada. Tus chats y ajustes siguen en tu propia carpeta: conecta su unidad y reinicia la aplicación. Lo que escribas hasta entonces se queda en la carpeta predeterminada.",
+    "unfinishedMove": "Se cambió la carpeta de datos, pero no se pudo llevar lo que escribiste entre el cambio y el reinicio. Sigue en la carpeta antigua:",
+    "manyChats": "Tienes {count, number} chats. Con más de unos 1000 la aplicación va más lenta. Nunca se elimina ningún chat por ti: borra los que ya no necesites para que vaya más rápido.",
+    "oldModels": "Tus modelos se movieron, pero la aplicación se cerró mientras eliminaba las copias antiguas. La aplicación ya no usa lo que queda de ellas. Sigue en esta carpeta:",
+    "titleOldModels": "Quedan copias antiguas de tus modelos"
   }
 }

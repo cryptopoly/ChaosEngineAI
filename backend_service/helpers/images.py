@@ -33,8 +33,6 @@ from backend_service.helpers.image_artifacts import (
     _hydrate_image_artifact,
     _image_output_directory,
     _load_image_outputs,
-    _placeholder_image_data_url,
-    _preview_data_url_from_image_path,
     _save_image_artifact,
     _stable_image_hash,
 )

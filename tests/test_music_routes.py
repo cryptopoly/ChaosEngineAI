@@ -316,7 +316,7 @@ class MusicRouteTests(_RouteBox):
         thread = threading.Thread(target=make)
         thread.start()
         deadline = time.monotonic() + 30
-        while not self.worker.busy() and time.monotonic() < deadline:
+        while not MUSIC_PROGRESS.snapshot()["step"] and time.monotonic() < deadline:  # past the load, in the song
             time.sleep(0.05)
         try:
             self.assertTrue(self.worker.busy())
@@ -325,10 +325,38 @@ class MusicRouteTests(_RouteBox):
             self.assertIn("Cancel it first", response.json()["detail"])
         finally:
             gate.touch()
-        thread.join(timeout=30)
+        thread.join(timeout=120)
         self.assertEqual(result.get("status"), 200)  # not reported as "worker exited"
         self.assertTrue(self.worker.running())
         self.assertTrue(self.client.post("/api/music/unload").json()["stopped"])  # idle: unload works
+
+    def test_unload_while_the_load_route_starts_the_worker_is_refused(self) -> None:
+        real, answers = self.worker._ensure_started, []
+
+        def start():
+            answers.append(self.client.post("/api/music/unload").status_code)
+            real()
+
+        with mock.patch.object(self.worker, "_ensure_started", start):
+            self.assertEqual(self.client.post("/api/music/preload", json={}).status_code, 200)
+        self.assertEqual(answers, [409])
+
+    def test_unload_between_the_load_and_the_song_is_refused(self) -> None:
+        # The load has answered and the song is not asked for yet: the job still has the worker.
+        real, answers = self.worker.request, []
+
+        def request(cmd, *args, **kwargs):
+            reply = real(cmd, *args, **kwargs)
+            if cmd == "load":
+                answers.append(self.client.post("/api/music/unload").status_code)
+                answers.append(self.worker.stop_if_idle())
+            return reply
+
+        with mock.patch.object(self.worker, "request", request):
+            response = self.client.post("/api/music/generate", json=INSTRUMENTAL)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(answers, [409, False])
+        self.assertFalse(self.worker.busy())
 
     def test_install_and_download_routes(self) -> None:
         with mock.patch.object(music_env, "start_install", return_value={"phase": "preflight"}):

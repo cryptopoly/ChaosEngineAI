@@ -637,8 +637,15 @@
     "empty": {
       "firstGeneration": "No images yet. Images you generate in Image Studio are saved here.",
       "noMatches": "No saved images match the current filters yet. Try broadening the search or clearing one of the filters.",
-      "openStudio": "Open Studio"
+      "openStudio": "Open Studio",
+      "loading": "Loading your saved images...",
+      "failed": "Your saved images could not be loaded."
     }
+  },
+  "savedPictures": {
+    "gone": "Made with {names}, which can no longer be found on this computer. The other settings are in the form, but the result will look different.",
+    "goneNoVariation": "No new picture was made: this one used {names}, which can no longer be found on this computer. The other settings are in the form.",
+    "modelNotUsable": "{name}, which made this picture, is not installed or cannot run here, so its settings were not applied."
   },
   "videoGallery": {
     "subtitle": {
@@ -652,7 +659,9 @@
     "empty": {
       "body": "No video outputs yet. Load a model in the Studio and generate a clip — finished renders will land here.",
       "noMatches": "No saved clip matches the search and filters.",
-      "openStudio": "Open Video Studio"
+      "openStudio": "Open Video Studio",
+      "loading": "Loading your saved clips...",
+      "failed": "Your saved clips could not be loaded."
     },
     "card": {
       "loadError": "Could not load video.",

@@ -42,6 +42,8 @@ export function SliderField(props: SliderFieldProps) {
       <input
         className="slider-input"
         type="range"
+        aria-label={props.label}
+        aria-valuetext={displayValue}
         min={props.min}
         max={props.max}
         step={props.step}

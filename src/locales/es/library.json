@@ -484,7 +484,14 @@
       },
       "favourite": "Favorito",
       "searchPlaceholderHub": "Busca modelos aquí y en Hugging Face, o pega owner/repo o un enlace de huggingface.co...",
-      "newThreadShort": null
+      "newThreadShort": null,
+      "scan": {
+        "again": "Volver a buscar",
+        "running": "Buscando...",
+        "done": "Búsqueda terminada: {total, plural, one {# modelo de chat} other {# modelos de chat}} en disco, {added} nuevos, {gone} que ya no están.",
+        "away": "Ahora no se puede abrir {folder}, así que no {count, plural, one {aparece el modelo que se encontró} other {aparecen los # modelos que se encontraron}} allí. Vuelve a conectar la unidad o cambia la carpeta en Configuración."
+      },
+      "subtitleSearch": "{shown} de {total, plural, one {# modelo} other {# modelos}} aquí · {hub, plural, one {# repositorio} other {# repositorios}} en Hugging Face · instalados: {installed} · {size} en disco"
     },
     "hub": {
       "readme": {
@@ -504,7 +511,7 @@
         "quant": "Cuantización",
         "fileSize": "Tamaño del archivo",
         "memory": "Memoria necesaria",
-        "fit": "En este PC",
+        "fit": "En este equipo",
         "downloads": "Descargas",
         "likes": "Me gusta",
         "updated": "Actualizado",
@@ -575,10 +582,10 @@
         "kind": "Tipo",
         "runs": "Hardware",
         "anyHardware": "Cualquiera",
-        "runsHere": "Se ejecuta en este PC"
+        "runsHere": "Funciona en este equipo"
       },
       "section": {
-        "local": "En este PC y en el catálogo",
+        "local": "En este equipo y en el catálogo",
         "hub": "Hugging Face"
       },
       "searching": "Buscando...",
@@ -587,7 +594,12 @@
       "localStill": "Los modelos instalados y del catálogo siguen listados arriba.",
       "nothingLeft": "Ningún otro resultado de Hugging Face pasa los filtros actuales.",
       "nothing": "Hugging Face no tiene ningún modelo de lenguaje para esta búsqueda.",
-      "more": "Mostrar más de Hugging Face"
+      "more": "Mostrar más de Hugging Face",
+      "unfit": {
+        "title": "¿Descargar {name} de todos modos?",
+        "body": "{reason}\n\nLa descarga ocupa {size} en disco.",
+        "confirm": "Descargar de todos modos"
+      }
     }
   },
   "hubStats": {

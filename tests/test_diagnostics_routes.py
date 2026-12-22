@@ -203,6 +203,54 @@ class DiagnosticsReextractTests(unittest.TestCase):
         self.assertIsNone(body["error"])
         self.assertEqual(body["path"], str(fake_path))
 
+    def test_reextract_removes_the_runtime_this_backend_runs_from(self):
+        """BC-06: the data folder's runtime, or the temp folder's when the data folder could not be written."""
+        from unittest import mock
+        import backend_service.routes.diagnostics as diag
+
+        parent = Path(self.tempdir.name) / "anywhere" / "chaosengine-embedded-runtime"
+        home = parent / "darwin-aarch64-1a2b3c4d" / "python" / "home"
+        home.mkdir(parents=True)
+        with mock.patch.object(diag.sys, "prefix", str(home)):
+            body = self.client.post("/api/diagnostics/reextract-runtime").json()
+        self.assertEqual((body["path"], body["deleted"], body["error"]), (str(parent), True, None))
+        self.assertFalse(parent.exists())
+
+    def test_a_backend_outside_a_runtime_names_the_apps_data_folder(self):
+        from unittest import mock
+        import backend_service.routes.diagnostics as diag
+
+        with mock.patch.object(diag, "_user_data_base", return_value=Path("base")):
+            self.assertEqual(diag._runtime_extraction_root(), Path("base/ChaosEngineAI/chaosengine-embedded-runtime"))
+
+    def test_a_locked_file_still_leads_to_a_fresh_unpack(self):
+        """Windows cannot delete the Python this backend runs on. Without its marker the shell unpacks again."""
+        from unittest import mock
+        import backend_service.routes.diagnostics as diag
+
+        parent = Path(self.tempdir.name) / "chaosengine-embedded-runtime"
+        build = parent / "windows-x86_64-1a2b3c4d"
+        build.mkdir(parents=True)
+        marker = build / ".extraction-complete"
+        marker.write_text("{}")
+        (build / "python.exe").write_text("x")
+        locked = PermissionError(13, "in use")
+
+        def rmtree(_path, ignore_errors=False, **_kwargs):
+            if not ignore_errors:
+                raise locked
+
+        with mock.patch.object(diag, "_runtime_extraction_root", return_value=parent), \
+             mock.patch.object(diag.shutil, "rmtree", side_effect=rmtree):
+            body = self.client.post("/api/diagnostics/reextract-runtime").json()
+            self.assertEqual((body["deleted"], body["error"]), (True, None))
+            self.assertFalse(marker.exists())
+            marker.write_text("{}")
+            with mock.patch.object(Path, "unlink", side_effect=locked):
+                body = self.client.post("/api/diagnostics/reextract-runtime").json()
+        self.assertFalse(body["deleted"])
+        self.assertIn("in use", body["error"])
+
 
 if __name__ == "__main__":
     unittest.main()

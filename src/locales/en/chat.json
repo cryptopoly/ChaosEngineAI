@@ -70,9 +70,13 @@
     "polls": "{count, plural, one {# check} other {# checks}}"
   },
   "attachments": {
-    "image": "Attach image",
-    "imageTooLarge": "Image must be under 10MB",
-    "unsupported": "{name} is not a file this chat can read"
+    "unsupported": "{name} is not a file this chat can read.",
+    "pictureOrDocument": "Attach a picture or a document",
+    "documentOnly": "Attach a document (this model cannot see pictures)",
+    "noVision": "{name} is a picture, and this model cannot see pictures. Attach a document, or load a model with vision.",
+    "tooLarge": "{name} is too large: a picture can be up to {picture} MB and a document up to {document} MB.",
+    "unreadable": "{name} could not be read. Drop it again, or use the paperclip.",
+    "noThread": "A new thread could not be started. Your files are kept and are attached to the next thread you open."
   },
   "header": {
     "expandChatList": "Expand chat list",

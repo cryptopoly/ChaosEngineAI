@@ -484,7 +484,14 @@
       },
       "favourite": null,
       "searchPlaceholderHub": null,
-      "newThreadShort": null
+      "newThreadShort": null,
+      "scan": {
+        "again": null,
+        "running": null,
+        "done": null,
+        "away": null
+      },
+      "subtitleSearch": null
     },
     "hub": {
       "readme": {
@@ -587,7 +594,12 @@
       "localStill": null,
       "nothingLeft": null,
       "nothing": null,
-      "more": null
+      "more": null,
+      "unfit": {
+        "title": null,
+        "body": null,
+        "confirm": null
+      }
     }
   },
   "hubStats": {

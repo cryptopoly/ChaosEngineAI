@@ -47,6 +47,12 @@ def absent(*names):
     return mock.patch.object(engine_presence, "installed", side_effect=lambda name: name not in names)
 
 
+def cannot_install(engine):
+    """This computer has no build of that engine, whatever the app can install elsewhere."""
+    gap = engine_presence._gap
+    return mock.patch.object(engine_presence, "_gap", side_effect=lambda name: gap(name) | ({"installable": False} if name == engine else {}))
+
+
 class EngineOfARowTests(unittest.TestCase):
     def test_every_row_of_another_program_names_it(self):
         self.assertEqual(engine_presence.engine_of(ROWS["leejet/Qwen-Image-2.1-GGUF-q4k"]), "sdcpp")
@@ -136,12 +142,14 @@ class AdviceTests(unittest.TestCase):
         for gb, model in ((6, None), (8, None), (10, "stabilityai/stable-diffusion-xl-base-1.0"),
                           (12, "black-forest-labs/FLUX.1-dev-gguf-q4ks")):
             card = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 64, "gpuVramTotalGb": gb})
-            best = picks_on(card, missing={"sdcpp"})["pictures"]["best"]
+            with cannot_install("sdcpp"):
+                best = picks_on(card, missing={"sdcpp"})["pictures"]["best"]
             self.assertEqual(best and best["id"], model, f"NVIDIA {gb} GB")
         for gb, picture, clip in ((24, None, None), (32, "stabilityai/stable-diffusion-xl-base-1.0", None),
                                   (64, "black-forest-labs/flux-3-image-klein", "Lightricks/LTX-Video")):
             pc = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": gb})
-            picks = picks_on(pc, missing=FIXED)
+            with cannot_install("sdcpp"):
+                picks = picks_on(pc, missing=FIXED)
             for job, model in (("pictures", picture), ("clip-from-words", clip), ("clip-from-picture", None)):
                 best = picks[job]["best"]
                 self.assertEqual(best and best["id"], model, f"PC {gb} GB, {job}")
@@ -313,11 +321,10 @@ class DownloadsTests(unittest.TestCase):
         return self.client.post(path, json=body)
 
     def test_a_model_whose_engine_the_app_cannot_install_is_not_downloaded(self):
-        reason = engine_presence.ENGINES["sdcpp"].action
+        reason = engine_presence._gap("sdcpp")["message"]
         clip = next(v for f in VIDEO_MODEL_FAMILIES for v in f["variants"]
                     if engine_presence.engine_of(v) == "sdcpp")
-        cannot = mock.patch.object(engine_presence, "can_install", return_value=(False, reason))
-        with absent("sdcpp"), cannot, mock.patch("backend_service.licence_gate.require_variant"):
+        with absent("sdcpp"), cannot_install("sdcpp"), mock.patch("backend_service.licence_gate.require_variant"):
             for path, body in (
                 (self.IMAGE, {"repo": "leejet/Qwen-Image-2.1-GGUF"}),
                 (self.VIDEO, {"repo": clip["repo"], "modelId": clip["id"]}),

@@ -169,7 +169,7 @@ export function ChatModelsPage({
     [t],
   );
 
-  // The fuzzy match is the costly part; it only depends on the catalog
+  // The name match is the costly part; it only depends on the catalog
   // and the disk scan, not on download polling.
   const join = useMemo(() => prepareChatJoin(families, library), [families, library]);
   const entries = useMemo(

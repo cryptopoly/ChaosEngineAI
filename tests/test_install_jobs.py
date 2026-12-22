@@ -336,9 +336,11 @@ class ScriptInstallTests(_Box):
         with mock.patch.object(capabilities, "refresh_install_detection") as look:
             for row in SCRIPTS[:2]:
                 with self.subTest(row.title):
-                    self._prepare(row, "echo PHASE:verifying")
+                    self._prepare(row, "echo PHASE:preflight")
                     self._start()
-                    self.assert_becomes(lambda: self._status()["phase"], "done")
+                    self.assert_becomes(self._status, {
+                        **self._running(1, [self._attempt("preflight")]), "phase": "done", "percent": 100.0, "finishedAt": True,
+                        "done": True, "message": f"{row.title} installed ready in {self.venv}"})
                     look.assert_not_called()
 
 

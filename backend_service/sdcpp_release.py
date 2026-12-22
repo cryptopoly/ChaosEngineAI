@@ -237,6 +237,13 @@ def own_build() -> Path | None:
     return None
 
 
+def own_build_starts(own: Path) -> bool:
+    """Whether the own build can run here. The program is started once per file (``sd_starts``)."""
+    from backend_service.sdcpp_image_runtime import sd_starts  # noqa: PLC0415
+
+    return sd_starts(own)
+
+
 def own_build_outdated(own: Path) -> int | None:
     """The own build's number when it is older than a model in the catalogue needs, else None."""
     from backend_service.sdcpp_image_runtime import _MIN_SD_BUILDS, sd_build_number  # noqa: PLC0415
@@ -249,8 +256,8 @@ def resolve() -> tuple[str, Path] | None:
     """``(source, program)`` for the ``sd`` every picture, clip and upscale runs on, or None.
 
     1. ``bundled``: ``CHAOSENGINE_SDCPP_BIN``, set by a person or by the desktop shell for a copy inside the app.
-    2. ``own``: a person's own build, which may be faster here (CUDA on Linux), unless it is too old for a model in
-       the catalogue and the installed one is newer.
+    2. ``own``: a person's own build, which may be faster here (CUDA on Linux), unless it cannot run, or is too old
+       for a model in the catalogue and the installed one is newer.
     3. ``installed``: the build the app installed.
     """
     own = own_build()
@@ -259,7 +266,7 @@ def resolve() -> tuple[str, Path] | None:
     if named and Path(named).exists() and not (own and os.path.samefile(named, own)):
         return "bundled", Path(named)
     record = read_record()
-    if own:
+    if own and own_build_starts(own):
         outdated = own_build_outdated(own) if record else None
         if outdated is None or outdated >= record["build"]:
             return "own", own

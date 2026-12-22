@@ -317,6 +317,7 @@ def status() -> dict[str, Any]:
     record = release.read_record()
     found = release.resolve()
     own = release.own_build()
+    broken = own is not None and not release.own_build_starts(own)
     return {
         # What runs now: "bundled", "own" (a person's own build), "installed" (by this button), or nothing.
         "source": found[0] if found else None,
@@ -327,7 +328,9 @@ def status() -> dict[str, Any]:
         "installedBuild": record["build"] if record else None,
         "pinnedBuild": release.BUILD,
         "updateAvailable": bool(build and record and record["build"] < release.BUILD),
-        "ownBuildOutdated": release.own_build_outdated(own) if own else None,
+        "ownBuildOutdated": release.own_build_outdated(own) if own and not broken else None,
+        # Its path when it cannot run here, so it is not the one in use.
+        "brokenOwnBuild": str(own) if broken else None,
         "canInstall": build is not None,
         "reasonCode": reason,
         "reason": release.REASONS[reason] if reason else None,

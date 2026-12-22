@@ -132,7 +132,8 @@ class SdCppImageResolveBinaryTests(unittest.TestCase):
             binary = Path(tmp) / ".chaosengine" / "bin" / "sd.exe"
             binary.parent.mkdir(parents=True)
             binary.write_text("")
-            with patch.dict(os.environ, {"USERPROFILE": tmp}, clear=False):
+            with patch.dict(os.environ, {"USERPROFILE": tmp}, clear=False), \
+                 patch("backend_service.sdcpp_image_runtime._sd_version", return_value=(0, None)):
                 os.environ.pop("CHAOSENGINE_SDCPP_BIN", None)
                 os.environ.pop("HOME", None)
                 self.assertEqual(_resolve_sd_binary(), binary)

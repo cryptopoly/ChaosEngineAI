@@ -498,7 +498,7 @@ class InstallTests(InstallCase):
         own = self.home / ".chaosengine" / "bin" / "sd"
         own.parent.mkdir()
         own.write_bytes(b"mine")
-        with mock.patch.object(release, "own_build_outdated", return_value=None):
+        with mock.patch.object(sdcpp_image_runtime, "_sd_version", return_value=(0, None)):
             state = self.client.delete("/api/setup/sdcpp").json()
         self.assertEqual((state["installed"], state["removable"], state["source"]), (False, False, "own"))
         self.assertFalse(self.root.exists())
@@ -515,8 +515,9 @@ class WhichProgramRunsTests(InstallCase):
         path.write_bytes(b"mine")
         return path
 
-    def number(self, value: int | None):  # noqa: ANN202
-        return mock.patch.object(sdcpp_image_runtime, "sd_build_number", return_value=value)
+    def number(self, value: int | None, code: int = 0):  # noqa: ANN202
+        """What the own build answers to ``--version``."""
+        return mock.patch.object(sdcpp_image_runtime, "_sd_version", return_value=(code, value))
 
     def test_order(self) -> None:
         self.assertIsNone(release.resolve())
@@ -546,6 +547,41 @@ class WhichProgramRunsTests(InstallCase):
             # Run from source, the desktop shell names the own build in the variable.
             with mock.patch.dict(os.environ, {"CHAOSENGINE_SDCPP_BIN": str(own)}):
                 self.assertEqual(release.resolve()[0], "installed")
+
+    def test_an_own_build_that_cannot_run_gives_way_and_the_card_offers_the_install(self) -> None:
+        own = self.own()
+        for code in (-6, 127, 0xC0000135, 126):  # killed at its start, a library is missing (Linux, Windows), not executable
+            with self.subTest(code=code), self.number(None, code):
+                self.assertIsNone(release.resolve())
+                state = self.client.get("/api/setup/sdcpp").json()
+                self.assertEqual((state["source"], state["brokenOwnBuild"], state["ownBuildOutdated"]), (None, str(own), None))
+        installed = self.older_install()
+        with self.number(None, 127):
+            self.assertEqual(release.resolve(), ("installed", installed))
+            with mock.patch.dict(os.environ, {"CHAOSENGINE_SDCPP_BIN": str(own)}):  # named by the desktop shell
+                self.assertEqual(release.resolve(), ("installed", installed))
+        for code in (0, 1, None):  # an old build that does not know --version, and one that was too slow to answer
+            with self.subTest(code=code), self.number(None, code):
+                self.assertEqual(release.resolve(), ("own", own))
+                self.assertIsNone(self.client.get("/api/setup/sdcpp").json()["brokenOwnBuild"])
+
+    @unittest.skipIf(os.name == "nt", "shell scripts stand in for the program")
+    def test_the_own_build_is_started_once(self) -> None:
+        own = self.own()
+        count = self.home / "starts"
+        for script, runs in ((f"#!/bin/sh\necho x >> '{count}'\nexit 127\n", False), (f"#!/bin/sh\necho x >> '{count}'\n", True)):
+            count.write_text("")
+            own.write_text(script)
+            own.chmod(0o755)
+            os.utime(own, (1_700_000_000 + runs, 1_700_000_000 + runs))
+            for _ in range(3):
+                self.assertEqual(release.resolve() is not None, runs)
+            self.assertEqual(count.read_text(), "x\n")
+        own.chmod(0o644)
+        os.utime(own, (1_700_000_009, 1_700_000_009))
+        self.assertIsNone(release.resolve())
+        own.chmod(0o755)
+        self.assertEqual(release.resolve(), ("own", own))  # made executable: seen without a restart
 
     def test_a_record_that_points_elsewhere_or_at_nothing_counts_as_not_installed(self) -> None:
         self.older_install()

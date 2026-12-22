@@ -6,7 +6,7 @@ import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import type { LeadReady } from "../../api/storyboardLead";
 import { HAS_OWN_BANNER, SdcppHelp } from "../../components/EngineMissingNotice";
-import { engineMissingText } from "../../components/studio/engineText";
+import { engineMissingBothText, engineMissingText } from "../../components/studio/engineText";
 import { useSdcppCheck } from "../../hooks/useSdcppInstall";
 import type { WaitingModel } from "../../types";
 import type { ProjectAppTab } from "./ProjectShell";
@@ -17,6 +17,13 @@ const named = (name: string, reason: string): string =>
 /** "LTX-2.5: This model runs on the LTX-2.3 MLX engine, which is not installed yet." */
 export function waitingText(model: WaitingModel): string {
   return named(model.name, engineMissingText(model.engineMissing));
+}
+
+/** The same for a picture and a clip model that wait for one program: said once where one sentence does. Null when they
+ * wait for different ones. */
+export function waitingBothText(pictures: WaitingModel, clips: WaitingModel): string | null {
+  if (pictures.engineMissing.engine !== clips.engineMissing.engine) return null;
+  return engineMissingBothText(pictures.name, clips.name, clips.engineMissing) ?? `${waitingText(pictures)} ${waitingText(clips)}`;
 }
 
 /** Whether the Install button itself can stand here: stable-diffusion.cpp's works on every screen. */
@@ -41,17 +48,18 @@ export function WaitingModelHelp({ model, kind, onOpenAppTab }: { model: Waiting
   return <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab, search)}>{label}</button>;
 }
 
-/** What the model waits for, said at once, and after an install politely, with the button that helps below it, which is
- * not part of what is said; ``help`` false: the button stands below, for another model too. */
-export function WaitingModelLine({ model, kind, help = true, onOpenAppTab }: { model: WaitingModel; kind: "image" | "video"; help?: boolean; onOpenAppTab?: OpenAppTab }) {
+/** What the model waits for, said at once, and after an install politely, with what helps beside it, which is not part of
+ * what is said. ``pictures``: the film's picture model, when it waits for the same program as this clip model. */
+export function WaitingModelLine({ model, kind, pictures, onOpenAppTab }: { model: WaitingModel; kind: "image" | "video"; pictures?: WaitingModel; onOpenAppTab?: OpenAppTab }) {
   const check = useSdcppCheck(model.engineMissing, model.id);
   return (
     <>
       <span>
-        <span role="alert">{check ? null : waitingText(model)}</span>
-        <span role="status">{check ? named(model.name, engineMissingText(model.engineMissing, check)) : null}</span>
+        <span role="alert">{check ? null : (pictures && waitingBothText(pictures, model)) ?? waitingText(model)}</span>
+        <span role="status">{check ? engineMissingText(model.engineMissing, check) : null}</span>
       </span>
-      {help ? <WaitingModelHelp model={model} kind={kind} onOpenAppTab={onOpenAppTab} /> : null}
+      {pictures && !installsHere(model) ? <WaitingModelHelp model={pictures} kind="image" onOpenAppTab={onOpenAppTab} /> : null}
+      <WaitingModelHelp model={model} kind={kind} onOpenAppTab={onOpenAppTab} />
     </>
   );
 }

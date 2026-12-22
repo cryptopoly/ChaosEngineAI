@@ -4630,6 +4630,8 @@
     "checking": "{engine} エンジンはインストール済みです。アプリが確認しています…",
     "still": "{engine} エンジンはインストール済みですが、このモデル用にはまだ見つかりません。もう一度確認するか、アプリを再起動してください。",
     "statusNotReady": "{engine} エンジンの準備中",
-    "checkAgain": "もう一度確認"
+    "checkAgain": "もう一度確認",
+    "both": "{pictures} と {clips} は {engine} エンジンで動きますが、まだインストールされていません。",
+    "bothNoBuild": "{pictures} と {clips} は {engine} で動きますが、このコンピューターにはアプリからインストールできません。{reason}"
   }
 }

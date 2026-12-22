@@ -87,6 +87,24 @@ export function engineMissingText(gap: EngineMissing, check: SdcppCheck = null):
   });
 }
 
+/** The same said once for a film's picture and clip models that wait for the same engine; null where each needs its own
+ * sentence. */
+export function engineMissingBothText(pictures: string, clips: string, gap: EngineMissing): string | null {
+  if (gap.minBuild) return null;
+  if (gap.installable) {
+    return i18next.t("studio:engineMissing.both", {
+      pictures, clips, engine: gap.name,
+      defaultValue: "{pictures} and {clips} run on the {engine} engine, which is not installed yet.",
+    });
+  }
+  return gap.reasonCode
+    ? i18next.t("studio:engineMissing.bothNoBuild", {
+        pictures, clips, engine: gap.name, reason: sdcppReasonText(gap.reasonCode),
+        defaultValue: "{pictures} and {clips} run on {engine}, which the app cannot install on this computer. {reason}",
+      })
+    : null;
+}
+
 /** Why Download and Generate are off for a row, or null: an engine the app can install comes with the download. */
 export function engineBlockedText(gap: EngineMissing | null | undefined): string | null {
   return gap && !gap.installable ? engineMissingText(gap) : null;

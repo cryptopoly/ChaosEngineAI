@@ -76,10 +76,21 @@ describe("a film's model that waits for its engine", () => {
     for (const [pictures, clips] of [[gguf("Klein"), gguf("LTX-2.5")], [gguf("Klein"), null], [null, gguf("LTX-2.5")]]) {
       const html = show(pictures, clips);
       expect(html.match(/>Install \(48\.8 MB\)</g)).toHaveLength(1);
-      for (const model of [pictures, clips]) if (model) expect(html).toContain(`${model.name}: This model runs on the stable-diffusion.cpp engine, which is not installed yet.`);
+      expect(html).toContain(pictures && clips
+        ? "Klein and LTX-2.5 run on the stable-diffusion.cpp engine, which is not installed yet."
+        : `${(pictures ?? clips)!.name}: This model runs on the stable-diffusion.cpp engine, which is not installed yet.`);
+      expect(html.match(/not installed yet/g)).toHaveLength(1);
       expect(html).not.toMatch(/Open (Image|Video) Studio|Get a/);
       expect(html).not.toMatch(NONE_INSTALLED);
     }
+
+    // No build for the computer: the reason once, and the way to another model of each kind.
+    const none = (name: string): WaitingModel => ({ id: name, name, engineMissing: SDCPP_MISSING });
+    const noBuild = show(none("Klein"), none("LTX-2.5"));
+    expect(noBuild).toContain("Klein and LTX-2.5 run on stable-diffusion.cpp, which the app cannot install on this computer.");
+    expect(noBuild.match(/needs macOS 26/g)).toHaveLength(1);
+    expect(noBuild).toContain(">Get a picture model<");
+    expect(noBuild).toContain(">Get a clip model<");
 
     // The problems are said at once; the progress of the install is not said again with every figure.
     vi.useFakeTimers();
@@ -94,7 +105,7 @@ describe("a film's model that waits for its engine", () => {
         said.push(liveText(html));
       }
       expect(said[1]).toEqual(said[0]);
-      expect(said[0].join(" ")).toContain("Klein: This model runs on");
+      expect(said[0].join(" ")).toContain("Klein and LTX-2.5 run on");
       expect(said[0]).toContain("Installing stable-diffusion.cpp.");
       expect(said[0].join(" ")).not.toMatch(/Downloading|Cancel/);
     } finally {

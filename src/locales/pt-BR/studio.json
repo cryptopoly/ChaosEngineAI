@@ -4630,6 +4630,8 @@
     "checking": "O motor {engine} está instalado. O app está verificando…",
     "still": "O motor {engine} está instalado, mas o app ainda não o encontra para este modelo. Verifique de novo ou reinicie o app.",
     "statusNotReady": "Motor {engine} ainda não está pronto",
-    "checkAgain": "Verificar de novo"
+    "checkAgain": "Verificar de novo",
+    "both": "{pictures} e {clips} rodam no motor {engine}, que ainda não está instalado.",
+    "bothNoBuild": "{pictures} e {clips} rodam no {engine}, que o app não consegue instalar neste computador. {reason}"
   }
 }

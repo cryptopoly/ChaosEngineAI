@@ -4630,6 +4630,8 @@
     "checking": "{engine} 引擎已安裝。應用程式正在檢查它…",
     "still": "{engine} 引擎已安裝，但應用程式仍未為此模型找到它。請重新檢查，或重新啟動應用程式。",
     "statusNotReady": "{engine} 引擎尚未就緒",
-    "checkAgain": "重新檢查"
+    "checkAgain": "重新檢查",
+    "both": "{pictures} 和 {clips} 在 {engine} 引擎上執行，該引擎尚未安裝。",
+    "bothNoBuild": "{pictures} 和 {clips} 在 {engine} 上執行，而應用程式無法在這台電腦上安裝它。{reason}"
   }
 }

@@ -4630,6 +4630,8 @@
     "checking": "Die Engine {engine} ist installiert. Die App prüft sie gerade…",
     "still": "Die Engine {engine} ist installiert, aber die App findet sie für dieses Modell noch nicht. Prüfe es noch einmal oder starte die App neu.",
     "statusNotReady": "Engine {engine} noch nicht bereit",
-    "checkAgain": "Noch einmal prüfen"
+    "checkAgain": "Noch einmal prüfen",
+    "both": "{pictures} und {clips} laufen mit der Engine {engine}, die noch nicht installiert ist.",
+    "bothNoBuild": "{pictures} und {clips} laufen mit {engine}, das die App auf diesem Computer nicht installieren kann. {reason}"
   }
 }

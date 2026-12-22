@@ -4630,6 +4630,8 @@
     "checking": "The {engine} engine is installed. The app is checking it now…",
     "still": "The {engine} engine is installed, but the app still does not find it for this model. Check again, or restart the app.",
     "statusNotReady": "{engine} engine not ready yet",
-    "checkAgain": "Check again"
+    "checkAgain": "Check again",
+    "both": "{pictures} and {clips} run on the {engine} engine, which is not installed yet.",
+    "bothNoBuild": "{pictures} and {clips} run on {engine}, which the app cannot install on this computer. {reason}"
   }
 }

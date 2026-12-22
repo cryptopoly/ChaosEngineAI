@@ -132,7 +132,7 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
           value={d.imageModel} choices={imageModels} disabled={busy}
           onChange={(id) => set({ imageModel: id, finalImageModel: id })}
           automaticLabel={pictures.automaticLabel ?? (imageModels.length === 0 ? noneYet : undefined)} secondsOf={secondsOf} hint={pictures.hint} />
-        <FilmModelAdvice kind="image" automaticHint={false} value={d.imageModel} cast={cast} notice={adviceNotice}
+        <FilmModelAdvice kind="image" automaticHint={false} value={d.imageModel} other={d.videoModel} cast={cast} notice={adviceNotice}
           onPick={(id) => set({ imageModel: id, finalImageModel: id })} />
         <WaitingModelNote ready={ready} line="pictures" onOpenAppTab={onOpenAppTab} />
         {imageModels.length === 0 ? getModel("image-models", kinds.pictures) : null}
@@ -142,7 +142,7 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
         <ModelSelect icon={<Icon name="video" />} label={kinds.clips}
           value={d.videoModel} choices={videoModels} disabled={busy} onChange={(id) => set({ videoModel: id })}
           automaticLabel={videoModels.length === 0 ? noneYet : undefined} />
-        <FilmModelAdvice kind="video" value={d.videoModel} notice={adviceNotice} onPick={(id) => set({ videoModel: id })} />
+        <FilmModelAdvice kind="video" value={d.videoModel} other={d.imageModel} notice={adviceNotice} onPick={(id) => set({ videoModel: id })} />
         <WaitingModelNote ready={ready} line="clips" onOpenAppTab={onOpenAppTab} />
         {videoModels.length === 0 ? getModel("video-models", kinds.clips) : null}
       </div>

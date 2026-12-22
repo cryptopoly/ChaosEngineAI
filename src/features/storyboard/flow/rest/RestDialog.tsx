@@ -18,7 +18,7 @@ import { priceCandidates } from "../style/candidatesApi";
 import { formatSeconds } from "../style/flowRefsLogic";
 import { linesSecondsPer, restProblems, restRows, restVoiceNames, type RestProblem, type RestRow } from "./restLogic";
 import { getAmbience } from "../../sound/soundApi";
-import { installsHere, WaitingModelLine } from "../../WaitingModelHelp";
+import { waitingBothText, WaitingModelLine } from "../../WaitingModelHelp";
 import { useVoiceList } from "../../useVoiceList";
 import { getLinesState } from "../../voices/voicesApi";
 
@@ -165,6 +165,9 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
   const problems = restProblems(rows, {
     chatLoaded: Boolean(chat.loadedChatModel), chatInstalled: chatModels.length, preferredChat: writerChoice?.label ?? null, ready,
   });
+  // Pictures and clips can wait for the same program: the line for the clips then says it for both.
+  const waits = problems.filter((p) => p.kind === "waiting");
+  const sharing = waits.length === 2 && waitingBothText(waits[0].model, waits[1].model) ? waits[0] : null;
   const line = (id: "pictures" | "clips" | "music") => ready?.lines.find((l) => l.id === id)?.model ?? null;
   const none = t("flow.rest.dialog.none", { defaultValue: "none" });
   // The voices and the sound model, when the steps left speak lines or make ambience (polish review M8).
@@ -263,11 +266,7 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
       case "noClips":
         return <>{say(t("flow.rest.dialog.noClips", { defaultValue: "No clip model is installed." }))} {get("video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" }))}</>;
       case "waiting":
-        // Pictures and clips can wait for the same program: one Install button, under the last of the two.
-        return (
-          <WaitingModelLine model={p.model} kind={p.media} onOpenAppTab={onOpenAppTab}
-            help={!(installsHere(p.model) && problems.some((other) => other.kind === "waiting" && other.media === "video" && p.media === "image" && installsHere(other.model)))} />
-        );
+        return <WaitingModelLine model={p.model} kind={p.media} pictures={p.media === "video" ? sharing?.model : undefined} onOpenAppTab={onOpenAppTab} />;
     }
   }
 
@@ -320,7 +319,7 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
               </p>
               {problems.length ? (
                 <ul className="flow-rest-dialog__problems">
-                  {problems.map((p) => <li key={p.kind === "waiting" ? p.media : p.kind}>{problem(p)}</li>)}
+                  {problems.filter((p) => p !== sharing).map((p) => <li key={p.kind === "waiting" ? p.media : p.kind}>{problem(p)}</li>)}
                 </ul>
               ) : null}
             </>

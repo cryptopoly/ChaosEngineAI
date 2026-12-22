@@ -4630,6 +4630,8 @@
     "checking": null,
     "still": null,
     "statusNotReady": null,
-    "checkAgain": null
+    "checkAgain": null,
+    "both": null,
+    "bothNoBuild": null
   }
 }

@@ -21,6 +21,21 @@ async function saved(request: APIRequestContext, id: string) {
 const film = (page: Page) => page.getByRole("region", { name: "Your film" });
 const models = (page: Page) => page.getByRole("region", { name: "Models" });
 
+// What a save may take on a busy computer.
+const SLOW = { timeout: 30_000 };
+test.setTimeout(240_000);
+
+/**
+ * "What it takes" once the estimates have answered: it says "Working it out…" until then. That always ends, since a
+ * request gives up after 60 s; on a busy computer the answers took 12 s to over 30 s.
+ */
+async function whatItTakes(page: Page) {
+  const time = page.getByRole("region", { name: "What it takes" });
+  await expect(time).toBeVisible();
+  await expect(time.getByText("Working it out…")).toHaveCount(0, { timeout: 75_000 });
+  return time;
+}
+
 test.describe("Overview", () => {
   test.use({ viewport: { width: 1400, height: 920 } });
 
@@ -34,21 +49,21 @@ test.describe("Overview", () => {
 
     await card.getByRole("textbox", { name: "Name" }).fill("Fox on the Lake");
     await card.getByRole("textbox", { name: "Name" }).press("Enter");
-    await expect.poll(async () => (await saved(request, project.id)).name).toBe("Fox on the Lake");
+    await expect.poll(async () => (await saved(request, project.id)).name, SLOW).toBe("Fox on the Lake");
 
     const brief = card.getByRole("textbox", { name: "Brief" });
     await brief.fill("A fox crosses a frozen lake at dawn.");
     await expect(brief).toHaveValue("A fox crosses a frozen lake at dawn.");
     await brief.blur();
-    // Until the save is in, the project has the brief from before: longer than the usual 5 s on a busy computer.
-    await expect.poll(async () => (await saved(request, project.id)).plan.brief, { timeout: 30_000 }).toBe("A fox crosses a frozen lake at dawn.");
+    // Until the save is in, the project has the brief from before.
+    await expect.poll(async () => (await saved(request, project.id)).plan.brief, SLOW).toBe("A fox crosses a frozen lake at dawn.");
 
     const lengths = card.getByRole("group", { name: "Length" });
     for (const label of ["15 s", "30 s", "45 s", "1 min", "1 min 30 s", "2 min", "3 min", "5 min", "Other"]) {
       await expect(lengths.getByRole("button", { name: label, exact: true })).toBeVisible();
     }
     await lengths.getByRole("button", { name: "45 s", exact: true }).click();
-    await expect.poll(async () => (await saved(request, project.id)).plan.filmSeconds).toBe(45);
+    await expect.poll(async () => (await saved(request, project.id)).plan.filmSeconds, SLOW).toBe(45);
     await expect(lengths.getByRole("button", { name: "45 s", exact: true })).toHaveAttribute("aria-pressed", "true");
     await lengths.getByRole("button", { name: "Other", exact: true }).click();
     const other = card.getByRole("spinbutton", { name: "Length in seconds, 5 to 600" });
@@ -59,7 +74,7 @@ test.describe("Overview", () => {
     expect((await saved(request, project.id)).plan.filmSeconds).toBe(45);
     await other.fill("75");
     await other.press("Enter");
-    await expect.poll(async () => (await saved(request, project.id)).plan.filmSeconds).toBe(75);
+    await expect.poll(async () => (await saved(request, project.id)).plan.filmSeconds, SLOW).toBe(75);
 
     // The same five sizes New project offers (review m4).
     await expect(card.getByRole("radiogroup", { name: "Size" }).getByRole("radio")).toHaveCount(5);
@@ -91,7 +106,7 @@ test.describe("Overview", () => {
     await card.getByRole("button", { name: "Tidy it up for me" }).click();
     await offer.getByRole("button", { name: "Use this" }).click();
     await expect(brief).toHaveValue(tidied);
-    await expect.poll(async () => (await saved(request, project.id)).plan.brief).toBe(tidied);
+    await expect.poll(async () => (await saved(request, project.id)).plan.brief, SLOW).toBe(tidied);
   });
 
   test("Models: one row for every kind; No music and Clip sound only save to the project", async ({ page, request }) => {
@@ -101,13 +116,13 @@ test.describe("Overview", () => {
     for (const label of ["Writer", "Pictures", "Clips", "Music", "Effects"]) await expect(card.getByRole("combobox", { name: label })).toBeVisible();
     await expect(card.getByRole("button", { name: "Change voice" })).toBeVisible();
     await card.getByRole("combobox", { name: "Music" }).selectOption({ label: "No music" });
-    await expect.poll(async () => (await saved(request, project.id)).defaults.musicModel).toBe("none");
+    await expect.poll(async () => (await saved(request, project.id)).defaults.musicModel, SLOW).toBe("none");
     await expect(card).toContainText("The film has no music.");
     await card.getByRole("combobox", { name: "Effects" }).selectOption({ label: "Clip sound only" });
-    await expect.poll(async () => (await saved(request, project.id)).defaults.soundModel).toBe("none");
+    await expect.poll(async () => (await saved(request, project.id)).defaults.soundModel, SLOW).toBe("none");
     // What it takes follows: no music adds nothing.
     // With nothing known yet the card is one sentence (STUDIO-7); once a time is known the music line says so.
-    const time = page.getByRole("region", { name: "What it takes" });
+    const time = await whatItTakes(page);
     await expect(time.locator('[data-row="music"]').or(time.getByTestId("time-unknown"))).toBeVisible();
     if (await time.locator('[data-row="music"]').count()) await expect(time.locator('[data-row="music"]')).toContainText("No music, as chosen");
   });
@@ -115,7 +130,7 @@ test.describe("Overview", () => {
   test("What it takes: four lines and the totals, each time Measured or Estimated or saying why it is not known", async ({ page, request }) => {
     const project = await seedProject(request, { name: "Flow Times Film", shots: 2, prompt: "a lighthouse at dusk" });
     await openProject(page, project.name, "Overview");
-    const time = page.getByRole("region", { name: "What it takes" });
+    const time = await whatItTakes(page);
     // Nothing known yet (no picture or clip model in this run): one sentence that says why, not a table of "Not known"
     // lines (STUDIO-7). The lines are checked whenever a time is known.
     await expect(time.locator('[data-row="pictures"]').or(time.getByTestId("time-unknown"))).toBeVisible();
@@ -123,7 +138,7 @@ test.describe("Overview", () => {
       await expect(time.getByTestId("time-unknown")).toContainText(/^Not known yet/);
       const empty = await seedProject(request, { name: "Flow Times Empty" });
       await openProject(page, empty.name, "Overview");
-      await expect(page.getByRole("region", { name: "What it takes" }).getByTestId("time-unknown")).toContainText(/once the film has a length/);
+      await expect((await whatItTakes(page)).getByTestId("time-unknown")).toContainText(/once the film has a length/);
       return;
     }
     for (const row of ["pictures", "draftClips", "fullClips", "music", "total-draft", "total-full"]) await expect(time.locator(`[data-row="${row}"]`)).toBeVisible();
@@ -137,7 +152,7 @@ test.describe("Overview", () => {
     const empty = await seedProject(request, { name: "Flow Times Empty" });
     await openProject(page, empty.name, "Overview");
     // Nothing known yet: one sentence instead of a table of lines that each wait (STUDIO-7).
-    await expect(page.getByRole("region", { name: "What it takes" }).getByTestId("time-unknown")).toContainText(/once the film has a length/);
+    await expect((await whatItTakes(page)).getByTestId("time-unknown")).toContainText(/once the film has a length/);
   });
 });
 

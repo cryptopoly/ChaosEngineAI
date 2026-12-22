@@ -4396,7 +4396,10 @@
       "pausedBoth": "Bilder und Clips pausiert",
       "pausedPicturesCount": "{done} von {total} Bildern fertig, {left} offen",
       "pausedClipsCount": "{done} von {total} Clips fertig, {left} offen",
-      "toMake": "{n} offen"
+      "toMake": "{n} offen",
+      "lost": "Die Dateien der Shots fehlen, daher geht es nicht weiter. Hol die Dateien zurück, oder entferne den Lauf und erstelle sie bei jedem Shot neu.",
+      "clear": "Entfernen",
+      "clearTitle": "Entfernt diesen Lauf. Was fertig ist, bleibt."
     },
     "lines": {
       "failed": "Die Zeilen konnten nicht gesprochen werden.",

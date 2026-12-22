@@ -4396,7 +4396,10 @@
       "pausedBoth": "Pictures and clips paused",
       "pausedPicturesCount": "{done} of {total} pictures made, {left} to make",
       "pausedClipsCount": "{done} of {total} clips made, {left} to make",
-      "toMake": "{n} to make"
+      "toMake": "{n} to make",
+      "lost": "The files of its shots cannot be found, so it cannot go on. Bring the files back, or clear it and make them again on each shot.",
+      "clear": "Clear",
+      "clearTitle": "Removes this run. What is made stays."
     },
     "lines": {
       "failed": "The lines could not be spoken.",

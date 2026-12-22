@@ -180,7 +180,8 @@ export function followedBatch(
   const waiting = batches.find((b) => b.state === "queued");
   if (waiting) return waiting;
   const latest = batches[batches.length - 1] ?? null;
-  const gone = (b: StoryboardBatchRecord | null | undefined) => !!b && !!shots && isBatchPaused(b) && variationSourcesGone(b, shots);
+  const gone = (b: StoryboardBatchRecord | null | undefined) =>
+    !!b && !!shots && isBatchPaused(b) && variationSourcesGone(b, shots) && !runLostFiles(b, shots);
   if (isBatchPaused(latest) && !gone(latest)) return latest;
   const kept = same ?? current;
   return gone(kept) ? null : kept;
@@ -207,6 +208,21 @@ export function variationSourcesGone(
       const source = shot.takes.find((t) => t.id === r.fromTake);
       return !source?.still;
     });
+}
+
+/**
+ * A paused run that cannot carry on because the files of its shots are lost (ST-7): every shot it still has to make is
+ * gone or lost its files, as the backend's `superseded` reads it, and at least one lost them. Its bar says so and
+ * offers to clear it; once the files are back it can be resumed again.
+ */
+export function runLostFiles(
+  batch: StoryboardBatchRecord | null | undefined,
+  shots: readonly Pick<StoryboardShot, "id" | "takes" | "startFrom" | "status">[],
+): boolean {
+  if (!batch || !isBatchPaused(batch)) return false;
+  const left = batch.results.filter((r) => r.state === "queued").map((r) => shots.find((s) => s.id === r.shotId));
+  return left.some((s) => s?.status === "missing")
+    && (variationSourcesGone(batch, shots) || left.every((s) => !s || s.startFrom === "upload" || s.status === "missing"));
 }
 
 /** Live runs of the project other than the one followed: they wait their turn ("1 more run waiting"). */

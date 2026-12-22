@@ -14,7 +14,8 @@ import { OffReason } from "../../OffReason";
 import { PausedBatchBar, pausedCounts, pausedTitle } from "../../PausedBatchBar";
 import { ProjectImage, useProjectFileUrl } from "../../ProjectMedia";
 import type { TFn } from "../../qualityText";
-import { isBatchRunning } from "../../storyboardLogic";
+import { useRunKeepsBatch } from "../../lead/LeadHold";
+import { isBatchRunning, runLostFiles } from "../../storyboardLogic";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { motionAllowed } from "../../variations/VariationTile";
 import { VARIATION_CHOICES, type MakingSlot, type RefChip, type TimeFigure } from "./makingLogic";
@@ -242,11 +243,12 @@ export function MoreTile({
  * The running or paused run: where it is, Pause, Resume and Stop; nothing when no run is live. It shows in full only
  * on its own step (`batchStep`: Pictures while it has pictures to make, else Clips); on the other step it is one line
  * that names it and opens its step (review M2), unless a run of this step waits behind it. A paused run is that one
- * line too while "Do the rest" holds the project (ST-3): that run carries it on.
+ * line too while "Do the rest" holds the project (ST-3), or stopped and carries it on from its card (ST-24).
  */
 export function RunStrip({ story, hold, step, onTab }: { story: UseStoryboardResult; hold: string | null; step?: "pictures" | "clips"; onTab?: (tab: "pictures" | "clips") => void }) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
+  const kept = useRunKeepsBatch();
   const batch = story.batch;
   const live = batch && (isBatchRunning(batch) || (batch.state === "paused" && story.resumeBatch));
   if (!batch || !live) return null;
@@ -254,7 +256,8 @@ export function RunStrip({ story, hold, step, onTab }: { story: UseStoryboardRes
   // A run of this step waiting behind it keeps the full bar here: its count and its Cancel are on it.
   const waitingHere = (story.waitingRuns ?? []).some((run) => run && batchStep(run) === step);
   const paused = batch.state === "paused";
-  if ((step && own !== step && !waitingHere) || (paused && hold !== null)) {
+  const lost = runLostFiles(batch, story.project?.shots ?? []);
+  if ((step && own !== step && !waitingHere) || (paused && (hold !== null || (kept && !lost)))) {
     const { left } = pausedCounts(batch, null);
     const text = paused ? `${pausedTitle(tf, batch)}: ${t("flow.run.toMake", { defaultValue: "{n} to make", n: left })}` : batchTitle(tf, batch);
     const names = { pictures: t("flow.step.pictures", { defaultValue: "Pictures" }), clips: t("flow.step.clips", { defaultValue: "Clips" }) };
@@ -280,7 +283,7 @@ export function RunStrip({ story, hold, step, onTab }: { story: UseStoryboardRes
   }
   return (
     <div className="run-bar run-bar--running">
-      <PausedBatchBar batch={batch} progress={story.batchProgress ?? null} busy={story.busy} hold={hold}
+      <PausedBatchBar batch={batch} progress={story.batchProgress ?? null} busy={story.busy} hold={hold} lost={lost}
         onResume={() => void story.resumeBatch?.()} onCancel={() => void story.cancelBatch()} />
     </div>
   );

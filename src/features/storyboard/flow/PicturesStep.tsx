@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import type { VariationCount } from "../../../types";
 import { useLeadHold } from "../lead/LeadHold";
 import type { TFn } from "../qualityText";
-import { isBatchRunning, modelsMissingReason } from "../storyboardLogic";
+import { isBatchRunning, modelsMissingReason, runLostFiles } from "../storyboardLogic";
 import {
   defaultPictureCount,
   hasAnyPicture,
@@ -56,10 +56,12 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
   });
   const each = perPicture(estimates.picture);
   const model = estimates.picture?.imageModel ?? null;
-  const runs = [story.batch, ...(story.waitingRuns ?? [])];
+  // A paused run whose shots lost their files only waits to be cleared: nothing is on its way, and Make is free.
+  const batch = runLostFiles(story.batch, shots) ? null : story.batch;
+  const runs = [batch, ...(story.waitingRuns ?? [])];
   // A live run has the one clock: its bar's time left. The card and the rows show none while it is (review M3).
   // Its bar carries it on too (Resume): a second Make beside it would make the same pictures twice (ST-5).
-  const clockInBar = isBatchRunning(story.batch) || story.batch?.state === "paused";
+  const clockInBar = isBatchRunning(batch) || batch?.state === "paused";
   const noModel = modelsMissingReason(estimates.picture);
   const off = hold ?? noModel;
   // Shots that still need a picture but that Make leaves out: no words yet, or locked.

@@ -4396,7 +4396,10 @@
       "pausedBoth": "画像とクリップは一時停止中",
       "pausedPicturesCount": "{total} 枚中 {done} 枚作成済み、残り {left} 枚",
       "pausedClipsCount": "{total} 本中 {done} 本作成済み、残り {left} 本",
-      "toMake": "残り {n}"
+      "toMake": "残り {n}",
+      "lost": "ショットのファイルが見つからないため、続行できません。ファイルを元に戻すか、クリアして各ショットで作り直してください。",
+      "clear": "クリア",
+      "clearTitle": "この実行を取り除きます。できたものは残ります。"
     },
     "lines": {
       "failed": "セリフを話せませんでした。",

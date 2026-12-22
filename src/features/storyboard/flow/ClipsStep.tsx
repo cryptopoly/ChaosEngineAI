@@ -11,7 +11,7 @@ import type { StoryboardTooLong } from "../../../api/storyboard";
 import type { StoryboardShot, VariationCount } from "../../../types";
 import { useLeadHold } from "../lead/LeadHold";
 import type { TFn } from "../qualityText";
-import { isBatchRunning, modelsMissingReason } from "../storyboardLogic";
+import { isBatchRunning, modelsMissingReason, runLostFiles } from "../storyboardLogic";
 import { ClipRow } from "./clips/ClipRow";
 import { SizeSwitch } from "./clips/SizeSwitch";
 import {
@@ -79,10 +79,12 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   const smallTime = sumTimes(small.map((id) => perFull.get(id)));
   const inFilm = shots.filter(hasClipInFilm).length;
   const noPicture = shots.filter((s) => makesPicture(s) && !pickedPicture(s, gone)).length;
-  const runs = [story.batch, ...(story.waitingRuns ?? [])];
+  // A paused run whose shots lost their files only waits to be cleared: nothing is on its way, and Make is free.
+  const batch = runLostFiles(story.batch, shots) ? null : story.batch;
+  const runs = [batch, ...(story.waitingRuns ?? [])];
   // A live run has the one clock: its bar's time left. The card and the rows show none while it is (review M3).
   // Its bar carries it on too (Resume): a second Make beside it would make the same clips twice (ST-5).
-  const clockInBar = isBatchRunning(story.batch) || story.batch?.state === "paused";
+  const clockInBar = isBatchRunning(batch) || batch?.state === "paused";
   const target = quality?.target;
   const draftSize = quality?.draftClipSize ?? quality?.draftSize;
   const shape = (target ? { "--flow-ratio": `${target.width} / ${target.height}` } : {}) as CSSProperties;

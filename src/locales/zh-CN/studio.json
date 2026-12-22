@@ -4396,7 +4396,10 @@
       "pausedBoth": "画面和片段已暂停",
       "pausedPicturesCount": "已完成 {done} / {total} 张画面，还要做 {left} 张",
       "pausedClipsCount": "已完成 {done} / {total} 个片段，还要做 {left} 个",
-      "toMake": "还要做 {n} 个"
+      "toMake": "还要做 {n} 个",
+      "lost": "找不到其镜头的文件，因此无法继续。请找回这些文件，或清除这次运行，再在每个镜头上重新制作。",
+      "clear": "清除",
+      "clearTitle": "移除这次运行。已做好的保留。"
     },
     "lines": {
       "failed": "无法说出台词。",

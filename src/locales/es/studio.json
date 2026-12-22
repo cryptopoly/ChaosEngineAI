@@ -4396,7 +4396,10 @@
       "pausedBoth": "Imágenes y clips en pausa",
       "pausedPicturesCount": "{done} de {total} imágenes hechas, faltan {left}",
       "pausedClipsCount": "{done} de {total} clips hechos, faltan {left}",
-      "toMake": "faltan {n}"
+      "toMake": "faltan {n}",
+      "lost": "Faltan los archivos de los planos, así que la tanda no puede seguir. Recupera los archivos, o quita la tanda y vuelve a hacerlos en cada plano.",
+      "clear": "Quitar",
+      "clearTitle": "Quita esta tanda. Lo hecho se queda."
     },
     "lines": {
       "failed": "No se pudieron decir las frases.",

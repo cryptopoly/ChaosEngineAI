@@ -4396,7 +4396,10 @@
       "pausedBoth": null,
       "pausedPicturesCount": null,
       "pausedClipsCount": null,
-      "toMake": null
+      "toMake": null,
+      "lost": null,
+      "clear": null,
+      "clearTitle": null
     },
     "lines": {
       "failed": null,

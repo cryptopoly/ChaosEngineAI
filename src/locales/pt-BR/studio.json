@@ -4396,7 +4396,10 @@
       "pausedBoth": "Imagens e clipes pausados",
       "pausedPicturesCount": "{done} de {total} imagens feitas, faltam {left}",
       "pausedClipsCount": "{done} de {total} clipes feitos, faltam {left}",
-      "toMake": "faltam {n}"
+      "toMake": "faltam {n}",
+      "lost": "Os arquivos dos planos estão ausentes, então a execução não pode continuar. Recupere os arquivos, ou limpe a execução e faça-os de novo em cada plano.",
+      "clear": "Limpar",
+      "clearTitle": "Limpa esta execução. O que foi feito fica."
     },
     "lines": {
       "failed": "Não foi possível dizer as falas.",

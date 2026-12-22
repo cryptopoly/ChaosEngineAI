@@ -25,8 +25,8 @@ import { StagePanel } from "./guide/StagePanel";
 import { useStageNames } from "./guide/StageRail";
 import { railStages, shownStage } from "./guide/stageLogic";
 import { useGuide } from "./guide/useGuide";
-import { leadHold } from "./lead/leadGate";
-import { holdReason, LeadHoldNote, LeadHoldProvider } from "./lead/LeadHold";
+import { leadHold, runKeepsBatch } from "./lead/leadGate";
+import { holdReason, LeadHoldNote, LeadHoldProvider, RunKeepsBatchProvider } from "./lead/LeadHold";
 import { leadPause } from "./lead/leadPause";
 import { useLeadReady } from "./lead/useLeadReady";
 import { LeadStatusLine } from "./lead/LeadStatusLine";
@@ -336,6 +336,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   return (
     <UnsavedTextContext.Provider value={story.unsaved ?? null}>
       <LeadHoldProvider value={holdText}>
+      <RunKeepsBatchProvider value={runCard !== null && runKeepsBatch(leadState, lead.lead?.run, pause, story.batch)}>
       <MusicVideoListProvider value={songStage}>
       <div className="content-grid storyboard-page">
         <section className="panel span-2 project-shell" ref={shellRoot}>
@@ -406,6 +407,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
         />
       ) : null}
       </MusicVideoListProvider>
+      </RunKeepsBatchProvider>
       </LeadHoldProvider>
     </UnsavedTextContext.Provider>
   );

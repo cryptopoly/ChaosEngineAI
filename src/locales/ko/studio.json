@@ -4396,7 +4396,10 @@
       "pausedBoth": "이미지와 클립 일시 정지됨",
       "pausedPicturesCount": "이미지 {total}개 중 {done}개 완료, {left}개 남음",
       "pausedClipsCount": "클립 {total}개 중 {done}개 완료, {left}개 남음",
-      "toMake": "{n}개 남음"
+      "toMake": "{n}개 남음",
+      "lost": "샷의 파일을 찾을 수 없어 계속할 수 없습니다. 파일을 되돌려 놓거나, 이 실행을 지우고 각 샷에서 다시 만드세요.",
+      "clear": "지우기",
+      "clearTitle": "이 실행을 지웁니다. 만든 것은 남습니다."
     },
     "lines": {
       "failed": "대사를 말할 수 없습니다.",

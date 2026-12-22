@@ -18,6 +18,13 @@ export function useLeadHold(): string | null {
   return useContext(LeadHoldContext);
 }
 
+/** Whether the stopped run's card carries on the batch it was making (`runKeepsBatch`, ST-24). */
+const RunKeepsBatchContext = createContext(false);
+export const RunKeepsBatchProvider = RunKeepsBatchContext.Provider;
+export function useRunKeepsBatch(): boolean {
+  return useContext(RunKeepsBatchContext);
+}
+
 export function holdReason(t: TFunction<"studio">, hold: LeadHold | null): string | null {
   if (!hold) return null;
   const what = jobWhatText(t as never, hold.what);

@@ -8,7 +8,7 @@
 import { useTranslation } from "react-i18next";
 import { JobProgressLine } from "../../components/JobProgressLine";
 import type { JobProgress, StoryboardBatchRecord } from "../../types";
-import { useLeadHold } from "./lead/LeadHold";
+import { useLeadHold, useRunKeepsBatch } from "./lead/LeadHold";
 import { batchProgress, isVariationBatch, type BatchProgress } from "./storyboardLogic";
 import { variationStepName } from "./variations/variationsLogic";
 import "./pause.css";
@@ -92,7 +92,8 @@ export function BatchBar({
   onCancelWaiting?: () => void;
 }) {
   const { t } = useTranslation("studio");
-  const held = useLeadHold() !== null;
+  const kept = useRunKeepsBatch();
+  const held = useLeadHold() !== null || kept;
   const progress = batchProgress(batch);
   const total = progress?.total ?? 0;
   const done = progress?.done ?? 0;

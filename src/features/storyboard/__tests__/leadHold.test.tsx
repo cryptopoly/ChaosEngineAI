@@ -1,11 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { StoryboardEstimate } from "../../../api/storyboard";
+import type { KeepGoingRun, StoryboardBatchRecord } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import { holdReason, LeadHoldNote, LeadHoldProvider } from "../lead/LeadHold";
-import { leadHold } from "../lead/leadGate";
+import { leadHold, runKeepsBatch } from "../lead/leadGate";
+import type { LeadPause } from "../lead/leadPause";
 import type { LeadStatus } from "../lead/leadStatus";
 import { PlanModelBar } from "../PlanModelBar";
 import { RunBar } from "../RunBar";
@@ -27,6 +29,29 @@ describe("what the lead's state holds", () => {
     for (const state of ["idle", "setup", "paused", "blocked", "question", "finished"] as const) {
       expect(leadHold(status(state, { active: false }))).toBeNull();
     }
+  });
+});
+
+describe("the paused batch of a stopped run (ST-24)", () => {
+  const stopped = { stoppedAt: 1000 } as KeepGoingRun;
+  const carryOn = { kind: "stopped", fix: "carryOn", details: null } as LeadPause;
+  const batch = (over: Partial<StoryboardBatchRecord> = {}) => ({ id: "b1", state: "paused", createdAt: 900, ...over }) as StoryboardBatchRecord;
+  const paused = status("paused", { active: false });
+
+  it("is the card's when the run was making it: Carry on goes on with it", () => {
+    expect(runKeepsBatch(paused, stopped, carryOn, batch())).toBe(true);
+    expect(runKeepsBatch(paused, stopped, carryOn, batch({ createdAt: 1002 }))).toBe(true); // it was starting when Stop was pressed
+    expect(runKeepsBatch({ ...paused, finishing: true }, stopped, carryOn, batch({ state: "running" }))).toBe(true);
+  });
+
+  it("is the owner's own when it started later, when no run stopped, or when the card offers something else", () => {
+    expect(runKeepsBatch(paused, stopped, carryOn, batch({ createdAt: 1100 }))).toBe(false);
+    expect(runKeepsBatch(paused, stopped, carryOn, batch({ resumedAt: 1100 }))).toBe(false);
+    expect(runKeepsBatch(paused, stopped, carryOn, batch({ state: "running" }))).toBe(false);
+    expect(runKeepsBatch(status("idle", { active: false }), null, null, batch())).toBe(false);
+    expect(runKeepsBatch(status("finished", { active: false }), stopped, carryOn, batch())).toBe(false);
+    expect(runKeepsBatch(paused, stopped, { ...carryOn, kind: "size", fix: "useSize" }, batch())).toBe(false);
+    expect(runKeepsBatch(paused, stopped, carryOn, null)).toBe(false);
   });
 });
 

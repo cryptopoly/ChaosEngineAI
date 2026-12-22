@@ -14,7 +14,8 @@ from backend_service.storyboard import guide, stages
 from backend_service.storyboard import store as store_module
 from backend_service.storyboard import variations
 from backend_service.storyboard.batch import Batch, BatchRefused
-from backend_service.storyboard.models import dump
+from backend_service.storyboard.batch_queue import cancel_paused, superseded
+from backend_service.storyboard.models import BatchRecord, BatchResult, dump
 from backend_service.storyboard.timeline import shot_ready
 from tests.storyboard_fixtures import FakeGenerators, fake_mp4
 from tests.test_do_the_rest import RestCase
@@ -85,6 +86,19 @@ class LostFileTests(LostCase):
         with self.assertRaises(BatchRefused) as caught:
             self.make(project, "more-clips", shot_ids=[project.shots[0].id], count=1)
         self.assertEqual(str(caught.exception), "Shot 1's picture file is missing. Make its picture again first.")
+
+    def test_a_paused_run_whose_shots_lost_their_files_can_be_cleared(self):
+        project = self.make(self.new(shots=2))
+        ids = [s.id for s in project.shots]
+        record = BatchRecord(id="b_lost", what="clip", state="paused",
+                             results=[BatchResult(shotId=i, kind="clip", state="queued") for i in ids])
+        self.store.mutate(project.id, None, lambda p, _f: p.batches.append(record), "seed", reversible=False)
+        self.lose(project, "still", "clip", shot=0)
+        project = self.lose(project, "still", "clip", shot=1)
+        self.assertEqual([s.status for s in project.shots], ["missing", "missing"])
+        self.assertTrue(superseded(project, project.batches[-1]))  # nothing to resume: its bar offers Clear
+        cancel_paused(self.store, project.id, record.id)
+        self.assertEqual(self.store.load(project.id).batches[-1].state, "cancelled")
 
     def test_a_new_picture_and_then_a_clip_bring_the_shot_back(self):
         project = self.lose(self.make(self.new(shots=1)), "still", "clip")

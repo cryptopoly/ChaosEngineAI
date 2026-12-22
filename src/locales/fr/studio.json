@@ -4396,7 +4396,10 @@
       "pausedBoth": "Images et clips en pause",
       "pausedPicturesCount": "{done} images sur {total} faites, {left} à faire",
       "pausedClipsCount": "{done} clips sur {total} faits, {left} à faire",
-      "toMake": "{n} à faire"
+      "toMake": "{n} à faire",
+      "lost": "Les fichiers des plans sont introuvables, la série ne peut pas continuer. Remettez les fichiers en place, ou effacez la série et refaites-les dans chaque plan.",
+      "clear": "Effacer",
+      "clearTitle": "Efface cette série. Ce qui est fait reste."
     },
     "lines": {
       "failed": "Les répliques n'ont pas pu être dites.",

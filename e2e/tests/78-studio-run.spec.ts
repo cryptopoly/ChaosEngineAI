@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, unlinkSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
 import { pythonBin } from "../playwright.config";
@@ -12,9 +12,11 @@ import { loadFilm, mockVariationRuns, op, sampleFilm, type Film } from "./variat
 // ST-1: Start on a film with finished clips names the models and makes nothing again.
 // ST-2: the Song stage shows for every film whose shot list is a music video's, however it was started.
 // ST-3: while Do the rest holds the project, its own Stop is the one way to stop.
-// ST-4: after Stop the screen says what is still being finished, then that the run is paused.
+// ST-4, ST-24: after Stop the screen says what is still being finished, then that the run is paused; Carry on is on its
+// card alone. ST-9: a long error on that card is one line that opens on a click.
 // ST-5: no second Make while a run started by hand works.
 // ST-7: a shot whose files are gone says so on its row and can be made again; a clip that is there stays in the film.
+// A paused run with only such shots left says so and can be cleared.
 // ST-8: Redo all shots asks first when pictures or clips would leave the film.
 // ST-10, ST-16, ST-17, ST-18, ST-24: the finished run's card is small, counts what is there and has the one bright button.
 // ST-26: Tab goes through the project's header in the order it is drawn.
@@ -208,20 +210,64 @@ test("ST-3: while Do the rest works, its Stop is the one way to stop", async ({ 
   await expect(bar.getByRole("button")).toHaveCount(0);
   await look(page, "st3-run-works");
   // Stop: the picture being made is finished first, and both the card and the bar say so.
-  const stopped = run({ state: "stopped", phase: "stopped", stopCode: "user_stopped", stoppedAt: 3, grant: null, lastGrant: { mode: "auto", hours: 2 } });
+  const stopped = run({ state: "stopped", phase: "stopped", stopCode: "user_stopped", stoppedAt: Date.now() / 1000, grant: null, lastGrant: { mode: "auto", hours: 2 } });
   current.snapshot = { run: stopped, rest: restAt("pictures", true), finishing: true };
   await card(page).getByRole("button", { name: "Stop", exact: true }).click();
   await expect.poll(() => posts).toContain("stop");
   await expect(card(page)).toContainText("Stopping. What is being made now is finished first; nothing starts after it.");
-  await expect(bar.getByRole("button", { name: "Pausing after this step…" })).toBeDisabled();
+  await expect(bar.getByRole("button")).toHaveCount(0);
   await look(page, "st4-stopping");
-  // The run is over and the pictures it had started wait: their bar has its buttons again.
+  // The run is over and the pictures it had started wait: its Carry on goes on with them, so their line has no button.
   batch.batch = batchOf(ids, "still", "paused");
   current.snapshot = { run: stopped, rest: restAt("pictures"), finishing: false };
   await expect(card(page)).toContainText("Paused: you stopped it.", { timeout: 15_000 });
+  const panel = page.locator("#project-panel-pictures");
+  await expect(panel.locator(".flow-run-link")).toContainText("Pictures paused: 4 to make");
+  await expect(page.getByRole("button", { name: /^(Resume|Stop the rest)$/ })).toHaveCount(0);
+  await expect(page.locator(".project-shell .primary-button:visible")).toHaveText(["Carry on"]);
+  await look(page, "st4-paused");
+  // The card put away: the run's bar has its buttons again, so there is always a way on.
+  await card(page).getByRole("button", { name: "Dismiss" }).click();
   await expect(bar.getByRole("button", { name: "Resume" })).toBeVisible();
   await expect(bar.getByRole("button", { name: "Stop the rest" })).toBeVisible();
-  await look(page, "st4-paused");
+});
+
+test("ST-7: a paused run whose shots lost their files says so and can be cleared", async ({ page, request }) => {
+  const film = await sampleFilm(request, "Lost Run Film");
+  const file = savedAt(film);
+  const saved = JSON.parse(readFileSync(file, "utf-8")) as { batches: unknown[] };
+  const left = film.shots.slice(0, 2);
+  saved.batches.push({ ...batchOf(left.map((s) => s.id), "clip", "paused"), pausedAt: Date.now() / 1000 });
+  writeFileSync(file, JSON.stringify(saved));
+  for (const index of [0, 1]) for (const kind of ["still", "clip"] as const) lose(film, index, kind);
+  await openProject(page, film.name, "Clips");
+  const bar = page.locator("#project-panel-clips .batch-bar");
+  await expect(bar).toContainText("The files of its shots cannot be found, so it cannot go on.");
+  await expect(bar.getByRole("button")).toHaveText(["Clear"]);
+  await expect(page.locator("#project-panel-clips [data-shot-row]").first()).toContainText("Make the picture again first.");
+  await look(page, "st7-lost-run");
+  await bar.getByRole("button", { name: "Clear" }).click();
+  await expect(bar).toHaveCount(0);
+  await expect.poll(async () => (JSON.parse(readFileSync(file, "utf-8")) as { batches: Array<{ state: string }> }).batches.at(-1)?.state).toBe("cancelled");
+});
+
+test("ST-9: a long error on the run's card is one line that opens on a click", async ({ page, request }) => {
+  const film = await seedProject(request, { name: "Long Error Film", shots: 1 });
+  const error = `RuntimeError: ${"the clip model stopped while it was loading its weights, ".repeat(6)}out of memory`;
+  await mockRun(page, film.id, { snapshot: { run: run({ state: "stopped", phase: "stopped", stopCode: "step_failed", stopDetail: error, stoppedAt: 3, grant: null }) } });
+  await openProject(page, film.name, "Clips");
+  const line = page.getByTestId("run-details");
+  await expect(line).toHaveText(error);
+  const summary = line.locator("summary");
+  const height = async () => (await summary.boundingBox())!.height;
+  const closed = await height();
+  expect(closed).toBeLessThan(30);
+  await look(page, "st9-long-error");
+  await summary.click();
+  expect(await height()).toBeGreaterThan(closed * 1.8);
+  await look(page, "st9-long-error-open");
+  await summary.click();
+  expect(await height()).toBe(closed);
 });
 
 test("ST-5: no second Make while a run started by hand works", async ({ page, request }) => {

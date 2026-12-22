@@ -54,6 +54,7 @@ from backend_service.keep_going.project_state import (
     no_music_model,
     says_no_music,
 )
+from backend_service.storyboard.deps import app_fills_in
 
 ADAPTER = "rest"
 ORDER = ("style", "cast", "shots", "pictures", "clips", "timeline")
@@ -128,6 +129,35 @@ def _unseen(project: Any) -> dict[str, list[str]]:
     return out
 
 
+def _made(shot: Any) -> bool:
+    take = shot.active()
+    return take is not None and bool(take.clip)
+
+
+def _to_write(project: Any, film: FilmState) -> list[int]:
+    """The shots with no words for their picture that nothing is made of yet: the run writes no made shot again
+    (D0303)."""
+    from backend_service.storyboard.stages import has_no_words
+
+    out = []
+    for n, shot in enumerate(sorted(project.shots, key=lambda s: s.order), start=1):
+        take = shot.active()
+        if (n in film.no_prompt or shot.startFrom != "upload" and has_no_words(shot)) \
+                and not (take is not None and (take.still or take.clip)):
+            out.append(n)
+    return out
+
+
+def _shots_due(project: Any, film: FilmState) -> bool:
+    """The writer has something to do on the shots step: the shots themselves, words for one, or the film's length
+    while a shot with no clip yet can still change it."""
+    from backend_service.storyboard.stages import _shots
+
+    if not project.shots or _to_write(project, film):
+        return True
+    return _shots(project)["status"] == "in-progress" and not all(_made(s) for s in project.shots)
+
+
 def _cast_to_tie(project: Any) -> bool:
     return bool(_untied(project) or _unseen(project))
 
@@ -142,7 +172,8 @@ def tie_cast(store: Any, project_id: str) -> None:
             shot.referenceImages = [*shot.referenceImages, *untied.get(shot.id, [])]
             shot.castOut = [*shot.castOut, *(i for i in out.get(shot.id, []) if i not in shot.castOut)]
 
-    store.mutate(project_id, None, change, "tie_cast")
+    with app_fills_in():
+        store.mutate(project_id, None, change, "tie_cast")
 
 
 # What the lead may not do yet while the run is on a step (the flow's order): no shot before the style and cast
@@ -185,7 +216,31 @@ def _off_plan(step: str, name: str) -> str | None:
     return OFF_PLAN_REFUSED.format(step=step, tool=name, wants=wants)
 
 
-def order_refusal(step: str | None, name: str, args: dict[str, Any]) -> str | None:
+# D0303: the run leaves finished shots as they are, so its lead writes none of them again.
+MADE_REFUSED = ("Not this one: shot {n} is made, and this run leaves finished shots as they are. Change only the shots "
+                "you were sent, or end your turn.")
+_REMAKES = ("redo", "end_image", "vocal")  # actions after which a made shot is to be made again
+_REMAKING_FIELDS = ("stillPrompt", "motionPrompt", "seconds", "seed", "startFrom", "lines")
+
+
+def _made_refusal(project_id: str | None, args: dict[str, Any]) -> str | None:
+    action, fields = str(args.get("action") or ""), args.get("fields") or {}
+    if not project_id or not (action in _REMAKES or action == "edit" and ("lines" in args or any(k in fields for k in _REMAKING_FIELDS))):
+        return None
+    from backend_service.storyboard.store import default_store
+
+    try:
+        project = default_store().load(project_id)
+    except Exception:  # noqa: BLE001 - a project that cannot be read: the tool says so
+        return None
+    shots = sorted(project.shots, key=lambda s: s.order)
+    number = next((n for n, s in enumerate(shots, start=1) if s.id == args.get("shot_id")), None)
+    if number is None or not _made(shots[number - 1]) or shots[number - 1].status != "done" or shots[number - 1].redo:
+        return None
+    return MADE_REFUSED.format(n=number)
+
+
+def order_refusal(step: str | None, name: str, args: dict[str, Any], project_id: str | None = None) -> str | None:
     """Why the lead may not make this call on ``step`` of the run (None: it may, or no run is on)."""
     if step is None:
         return None
@@ -198,7 +253,7 @@ def order_refusal(step: str | None, name: str, args: dict[str, Any]) -> str | No
         return PICTURES_FIRST_REFUSED
     if name == "storyboard_shot" and str(args.get("action") or "") in ("add", "import") and step in _BEFORE_SHOTS:
         return ORDER_REFUSED.format(step=step)
-    return None
+    return _made_refusal(project_id, args) if name == "storyboard_shot" else None
 
 
 def _clips_left(film: FilmState) -> list[int]:
@@ -366,8 +421,6 @@ def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | Non
     """``{"steps": [{"id", "state"}], "current": step id or None}``; ``state`` is ``done``, ``skipped`` or ``todo``.
     ``current`` is the first ``todo``: where the run is, or starts. ``can_write``: a chat model is loaded to write a
     cast for a film with none (absent: none is)."""
-    from backend_service.storyboard.stages import _shots
-
     states: dict[str, str] = {}
     styles = project.references.styles
     states["style"] = ("done" if any(s.has_picture() for s in styles)
@@ -377,8 +430,7 @@ def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | Non
         states["cast"] = "todo" if _cast_left(project) else "done"
     else:
         states["cast"] = "todo" if cast_to_write(project, can_write) else "skipped"
-    states["shots"] = ("done" if _shots(project)["status"] == "done" and not film.no_prompt and not _cast_to_tie(project)
-                       else "todo")
+    states["shots"] = "todo" if _shots_due(project, film) or _cast_to_tie(project) else "done"
     states["pictures"] = "done" if project.shots and not _pictures_left(project) else "todo"
     # A shot's clip is counted as left only once the shot has its picture (``needs_clip``): while pictures are left,
     # so are the clips made from them.
@@ -481,7 +533,8 @@ def pick_first(store: Any, project_id: str, ref_id: str) -> None:
         if ref is not None and ref.candidates and not ref.has_picture():
             writer_pick(p, folder, ref_id, ref.candidates[0].id)
 
-    store.mutate(project_id, None, change, "pick_candidate")
+    with app_fills_in():  # no finished shot is made again for it (D0303)
+        store.mutate(project_id, None, change, "pick_candidate")
 
 
 def suggest_cast(app_request: Any, project: Any, folder: Any) -> list[dict[str, Any]]:
@@ -502,7 +555,8 @@ def add_cast(store: Any, project_id: str, characters: list[dict[str, Any]]) -> N
     from backend_service.storyboard.ops import run_op
 
     if characters:
-        run_op(store, project_id, store.load(project_id).revision, "add_characters", {"characters": characters[:12]})
+        with app_fills_in():
+            run_op(store, project_id, store.load(project_id).revision, "add_characters", {"characters": characters[:12]})
 
 
 def start_candidates(app_request: Any, project: Any, ref_id: str) -> None:
@@ -607,11 +661,19 @@ def _lines_failed(project_id: str) -> str | None:
 _CLIPS_STARTED: dict[str, list[str]] = {}  # project id -> the clip batches this run started (B1525 fix C)
 
 
+def _full_clip(project: Any, shot: Any) -> bool:
+    """The shot's clip in the film, or the last one it had, is a full-size one: it is never replaced by a draft."""
+    from backend_service.storyboard.quality import half_size
+
+    take = next((t for t in [shot.active(), *reversed(shot.takes)] if t is not None and t.clip), None)
+    return take is not None and half_size(project, take, "clip") == "full"
+
+
 def start_clips(app_request: Any, store: Any, project_id: str) -> None:
-    """Start the clips left the way the lead's ``storyboard_generate what "clip"`` does (each shot at its clip size,
-    ``_clip_size_runs``): no writing is needed once the pictures are made, so the writer that stepped aside for the
-    pictures stays out (B1525 fix C). The batch refits the lines first (D0257)."""
-    from backend_service.mcp_bridge.storyboard_tools import _clip_size_runs
+    """Start the clips left, each shot at its clip size as the lead's ``storyboard_generate what "clip"`` does, but a
+    full-size clip is made again at full size (``clipSize`` starts as draft): no writing is needed once the pictures
+    are made, so the writer that stepped aside for the pictures stays out (B1525 fix C). The batch refits the lines
+    first (D0257)."""
     from backend_service.routes.storyboard import start_batch
 
     project = store.load(project_id)
@@ -619,13 +681,14 @@ def start_clips(app_request: Any, store: Any, project_id: str) -> None:
     from backend_service.storyboard.stages import clip_needs_picture
 
     # A shot that should start from its own picture and has none waits for it (B1525 fix D).
-    wanted = [shots[n - 1].id for n in _clips_left(film_state(project, store.folder(project_id)))
+    wanted = [shots[n - 1] for n in _clips_left(film_state(project, store.folder(project_id)))
               if 0 < n <= len(shots) and not shots[n - 1].locked and not clip_needs_picture(project, shots[n - 1])]
     if not wanted:
         raise ValueError("No clip is left to make: every shot with a picture has its clip, or is locked.")
-    ids = []
-    for what, shot_ids, draft in _clip_size_runs(project_id, "clip", wanted, False) or []:
-        ids.append(start_batch(app_request, project_id, None, what, shot_ids, False, draft).id)
+    small = [s.id for s in wanted if s.clipSize == "draft" and not _full_clip(project, s)]
+    full = [s.id for s in wanted if s.id not in small]
+    ids = [start_batch(app_request, project_id, None, "clip", shot_ids, False, draft).id
+           for shot_ids, draft in ((small, True), (full, False)) if shot_ids]
     with _LOCK:
         _CLIPS_STARTED[project_id] = ids
 
@@ -1010,24 +1073,19 @@ class RestAdapter:
             return (f"Write the film's shots from the brief: storyboard_shot add with project_id {pid}, one per shot, "
                     "fields {title, stillPrompt (what we see), motionPrompt (what moves, the camera, the sounds heard; "
                     f"never music), seconds}}.{length}{names}{_lines_hint(project)}")
-        if film.no_prompt:
-            song = _song_slots(project, film.no_prompt)
+        blank = _to_write(project, film)
+        if blank:
+            song = _song_slots(project, blank)
             if song:
                 return song
-            return (f"Write the picture for shot {_numbers(film.no_prompt)}{film._ids(film.no_prompt)}: storyboard_shot "  # noqa: SLF001
+            return (f"Write the picture for shot {_numbers(blank)}{film._ids(blank)}: storyboard_shot "  # noqa: SLF001
                     f"edit with project_id {pid}, the shot_id and fields {{stillPrompt, motionPrompt}}, in the story "
                     "of the brief.")
-        blank = [n for n, s in enumerate(sorted(project.shots, key=lambda s: s.order), start=1)
-                 if s.startFrom == "generate" and not (s.stillPrompt or s.title).strip()]
-        song = _song_slots(project, blank) if blank else None
-        if song:
-            return song
-        if blank:
-            return (f"Write the picture for shot {_numbers(blank)}{film._ids(blank)}: storyboard_shot edit with "  # noqa: SLF001
-                    f"project_id {pid} and fields {{stillPrompt, motionPrompt}}.")
+        left = [n for n, s in enumerate(sorted(project.shots, key=lambda s: s.order), start=1) if not _made(s)]
+        only = f" Change only shot {_numbers(left)}: the others are made." if len(left) < len(project.shots) else ""
         return (f"The shots run {film.seconds:.0f} s and the film is {round(target or 0)} s: make them add up within "
                 f"a second, with storyboard_shot edit fields.seconds (0.5 to 60 s, a clip is at most about 10 s) or "
-                f"storyboard_shot add for more of the story (project_id {pid}).{_line_floors(project)}{names}")
+                f"storyboard_shot add for more of the story (project_id {pid}).{only}{_line_floors(project)}{names}")
 
 
 SONG_SLOTS = 10  # shots of a film cut to its song asked for in one nudge, each with its song time and lyric (B1568)

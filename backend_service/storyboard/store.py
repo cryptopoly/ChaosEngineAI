@@ -21,6 +21,7 @@ import shutil
 import tempfile
 import threading
 import time
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any, Callable
 
@@ -575,7 +576,8 @@ class ProjectStore:
             if expected_revision is not None and project.revision != expected_revision:
                 raise RevisionConflict(project)
             before = dump(project)
-            change(project, folder)
+            with deps.kept_fresh(project) if deps.filling_in(project_id) else nullcontext():
+                change(project, folder)
             for index, shot in enumerate(project.shots):
                 shot.order = index
             # Re-validate the whole project: a change must not leave it in a state a load would refuse. Before the files

@@ -15,6 +15,7 @@ fills in by itself (models, cast, style) makes nothing stale (D0303, ``kept_fres
 
 from __future__ import annotations
 
+import contextvars
 import hashlib
 import itertools
 import json
@@ -182,6 +183,27 @@ def is_fresh(project: Project, shot: Shot, take: Take) -> bool:
         if own is None or (own and own not in (now, _model_name(half, now))):
             return False
     return True
+
+
+# The app is filling something in by itself in this context (``app_fills_in``): the store then keeps finished shots.
+_FILLS_IN: contextvars.ContextVar[bool] = contextvars.ContextVar("storyboard_app_fills_in", default=False)
+
+
+@contextmanager
+def app_fills_in() -> Iterator[None]:
+    """Changes saved in here are the app's own, not the person's: they make no finished shot stale (D0303)."""
+    token = _FILLS_IN.set(True)
+    try:
+        yield
+    finally:
+        _FILLS_IN.reset(token)
+
+
+def filling_in(project_id: str) -> bool:
+    """A change saved now is the app's own: a step of Do the rest, or a tool call of the lead while it drives it."""
+    from backend_service.lead.guard import in_rest_run
+
+    return _FILLS_IN.get() or in_rest_run(project_id)
 
 
 @contextmanager

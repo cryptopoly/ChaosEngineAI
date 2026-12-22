@@ -1652,7 +1652,7 @@
       "benchmarks": "Die Datei mit deinen Benchmark-Ergebnissen"
     },
     "unreadable": "{file} ist beschädigt und konnte nicht gelesen werden, deshalb hat die App eine neue begonnen. Deine wurde nicht gelöscht. Sie liegt hier:",
-    "busy": "{file} wird von einem anderen Programm verwendet, deshalb wird ihr Inhalt nicht angezeigt. Sie wurde nicht überschrieben. Schließe das Programm (zum Beispiel ein Sync- oder Backup-Tool) und starte die App neu.",
+    "busy": "{file} wird von einem anderen Programm verwendet oder lässt sich nicht öffnen, deshalb wird ihr Inhalt nicht angezeigt. Sie wurde nicht überschrieben. Schließe das Programm (zum Beispiel ein Sync- oder Backup-Tool): Der Inhalt kommt mit deiner nächsten Änderung zurück oder wenn du die App neu startest. Bis dahin wird nicht gespeichert, was du änderst.",
     "missingFolder": "Dein Datenordner ist nicht erreichbar, deshalb hat die App den Standardordner geöffnet. Deine Chats und Einstellungen liegen weiterhin in deinem eigenen Ordner: Schließe das Laufwerk an und starte die App neu. Was du bis dahin schreibst, bleibt im Standardordner.",
     "unfinishedMove": "Der Datenordner wurde geändert, aber was du zwischen der Änderung und dem Neustart geschrieben hast, konnte nicht übernommen werden. Es liegt noch im alten Ordner:",
     "manyChats": "Du hast {count, number} Chats. Ab etwa 1.000 wird die App langsamer. Kein Chat wird automatisch entfernt: Lösche die, die du nicht mehr brauchst, damit es schneller geht."

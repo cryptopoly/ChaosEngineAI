@@ -1,14 +1,25 @@
 """Settings: data location, user preferences, model directories."""
 from __future__ import annotations
 
+import copy
 import os
 import shutil
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.data_folder import finish_move, migrate_data_directory as _migrate_data_directory  # noqa: F401
-from backend_service.helpers.persistence import keep_unread, read_user_json, unreadable_name, write_json_atomic
+from backend_service.helpers.hf_cache_paths import publish_model_directories
+from backend_service.helpers.persistence import (
+    _READ_AGAIN,
+    HeldFileError,
+    is_busy,
+    read_user_json,
+    take_busy,
+    unreadable_name,
+    write_json_atomic,
+)
 from backend_service.helpers.secret_store import (
     holds_secrets,
     keep_secrets_in,
@@ -334,11 +345,85 @@ def _load_remote_providers(entries: list[Any]) -> list[dict[str, str]]:
     return providers
 
 
-def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, Any]:
+class HeldSettings(dict[str, Any]):
+    """Settings read while another program held the file, or the one with the keys: defaults stand in for it.
+
+    A save then reads the file again and puts only what changed since over what it holds, or is refused.
+    """
+
+    def __init__(self, settings: dict[str, Any], held: list[Path], began: dict[str, Any],
+                 read_again: Callable[[], dict[str, Any]]) -> None:
+        super().__init__(settings)
+        self.held = held
+        self._began = began
+        self._read_again = read_again
+
+    def carry_to(self, settings: dict[str, Any]) -> HeldSettings:
+        """``settings``, made from these, which still have to be joined with the file."""
+        return HeldSettings(settings, self.held, self._began, self._read_again)
+
+    def join(self) -> None:
+        if not self.held:
+            return
+        saved = self._read_again()
+        if isinstance(saved, HeldSettings):
+            raise HeldFileError(saved.held[0])
+        joined = _with_changes(self._began, dict(self), saved)
+        # A key belongs to the address it was saved for: one whose address changed since has to be typed again.
+        typed = {p["id"]: p for p in self["remoteProviders"]}
+        before = {p["id"]: p for p in saved["remoteProviders"]}
+        for provider in joined["remoteProviders"]:
+            old, new = before.get(provider["id"]), typed.get(provider["id"])
+            if old and new and not new.get("apiKey") and provider["apiBase"] != old["apiBase"]:
+                provider["apiKey"] = ""
+        for name in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"):  # reading the file again set these to the token in it
+            if joined["huggingFaceToken"]:
+                os.environ[name] = joined["huggingFaceToken"]
+            elif saved["huggingFaceToken"]:
+                os.environ.pop(name, None)
+        self.clear()
+        self.update(joined)
+        self.held = []
+        publish_model_directories(self["modelDirectories"])
+
+
+def _by_key(value: Any) -> dict[Any, Any] | None:
+    """The entries of a dict, or of a list by their id (or, for a list of names, by themselves)."""
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, list):
+        return {item.get("id") if isinstance(item, dict) else str(item): item for item in value}
+    return None
+
+
+def _with_changes(began: Any, now: Any, saved: Any) -> Any:
+    """``saved`` with what changed from ``began`` to ``now`` put over it: single fields, and single entries of a list."""
+    a, b, c = _by_key(began), _by_key(now), _by_key(saved)
+    if a is None or b is None or c is None:
+        return now
+    joined = dict(c)
+    for key in [*a, *(key for key in b if key not in a)]:
+        if key not in b:
+            joined.pop(key, None)
+        elif key not in a or a[key] != b[key]:
+            joined[key] = _with_changes(a.get(key), b[key], c.get(key))
+    return joined if isinstance(now, dict) else list(joined.values())
+
+
+def _load_settings(path: Path, default_port: int, data_dir: Path, *, attempts: int = 20) -> dict[str, Any]:
+    settings = _read_settings(path, default_port, data_dir, attempts)
+    held = take_busy(path, secrets_path(path))
+    if not held:
+        return settings
+    return HeldSettings(settings, held, copy.deepcopy(settings),
+                        lambda: _load_settings(path, default_port, data_dir, attempts=_READ_AGAIN))
+
+
+def _read_settings(path: Path, default_port: int, data_dir: Path, attempts: int) -> dict[str, Any]:
     settings = _default_settings(default_port, data_dir)
-    secrets = read_user_json(secrets_path(path), dict) or {}
+    secrets = read_user_json(secrets_path(path), dict, attempts=attempts) or {}
     there = path.exists()
-    payload = read_user_json(path, dict)
+    payload = read_user_json(path, dict, attempts=attempts)
     if payload is None:
         if there and not path.exists() and secrets.get("remoteProviderKeys"):
             # Just set aside as damaged. The next save keeps only the keys of providers it knows, and those are in
@@ -418,7 +503,7 @@ def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, A
         if cleaned in {"system", "12h", "24h"}:
             settings["clockFormat"] = cleaned
 
-    if keys_in_settings_file:  # saved by an earlier build: move them out now
+    if keys_in_settings_file and not is_busy(secrets_path(path)):  # saved by an earlier build: move them out now
         try:
             _save_settings(settings, path)
         except OSError:
@@ -428,6 +513,6 @@ def _load_settings(path: Path, default_port: int, data_dir: Path) -> dict[str, A
 
 
 def _save_settings(settings: dict[str, Any], path: Path) -> None:
-    keep_unread(path)
-    keep_unread(secrets_path(path))
+    if isinstance(settings, HeldSettings):
+        settings.join()
     save_split(settings, path)

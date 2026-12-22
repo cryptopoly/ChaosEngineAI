@@ -4,8 +4,11 @@ from __future__ import annotations
 import json
 import os
 import time
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
+
+from fastapi import HTTPException
 
 from backend_service.helpers.hf_cache_paths import model_directory_root
 from backend_service.helpers.secret_store import when_free
@@ -37,10 +40,25 @@ def _write_text_atomic(path: Path, text: str) -> None:
     when_free(lambda: os.replace(tmp, path))
 
 
-# The user's files another program held when they were read. They are still whole, so nothing may be written over them.
+# The user's files another program held when they were read. They are still whole, so nothing may be written over them:
+# the next save reads them again, and puts only what changed since over what they hold.
 _BUSY: set[Path] = set()
 _READ_WAIT_S = 0.1
+_READ_AGAIN = 2  # before a save: long enough to tell a half-written file from a damaged one
 _UNREADABLE = ".unreadable-"
+
+
+class HeldFileError(HTTPException, OSError):
+    """A save refused because the file still cannot be read: what is in it would be lost. A request answers 409; code
+    that saves on its own meets the ``OSError`` it expects of a file."""
+
+    def __init__(self, path: Path) -> None:
+        super().__init__(status_code=409, detail=(
+            f"{path} is in use by another program or cannot be opened, so this was not saved. Nothing was written over "
+            "it. Close that program (a sync or backup tool, for example) and try again."))
+
+    def __str__(self) -> str:
+        return str(self.detail)
 
 
 def read_user_json(path: Path, expected: type | tuple[type, ...], *, attempts: int = 20) -> Any:
@@ -49,6 +67,7 @@ def read_user_json(path: Path, expected: type | tuple[type, ...], *, attempts: i
     A file another program holds is tried again for about two seconds, then remembered in ``_BUSY``. A damaged one
     is renamed (``set_aside``) so the next save cannot write over it. ``data_notices`` tells the user about both.
     """
+    bad_reads = 0
     for attempt in range(attempts):
         if attempt:
             time.sleep(_READ_WAIT_S)
@@ -58,19 +77,18 @@ def read_user_json(path: Path, expected: type | tuple[type, ...], *, attempts: i
             _BUSY.discard(path)
             return None
         except OSError:
-            damaged = False
             continue
         except ValueError:  # no JSON, or no UTF-8
-            damaged = True
-            if attempt:  # read twice: a sync tool may have been half way through writing it
+            bad_reads += 1
+            if bad_reads == 2:  # read twice: a sync tool may have been half way through writing it
                 break
             continue
         if isinstance(payload, expected):
             _BUSY.discard(path)
             return payload
-        damaged = True
+        bad_reads = 2
         break
-    if damaged:
+    if bad_reads == 2:
         try:
             set_aside(path)
             return None
@@ -96,6 +114,13 @@ def is_busy(path: Path) -> bool:
     return path in _BUSY
 
 
+def take_busy(*paths: Path) -> list[Path]:
+    """The ones of ``paths`` that are busy, which from here on are the caller's to remember and to tell about."""
+    held = [path for path in paths if path in _BUSY]
+    _BUSY.difference_update(held)
+    return held
+
+
 def set_aside(path: Path) -> None:
     """Rename a file that cannot be read, so nothing is written over it."""
     kept = unreadable_name(path)
@@ -103,15 +128,24 @@ def set_aside(path: Path) -> None:
     _BUSY.discard(path)
 
 
-def keep_unread(path: Path) -> None:
-    """Call before writing a file of the user's: one that could not be read is set aside, never written over."""
-    if path in _BUSY and path.exists():
-        set_aside(path)
+def bring_back(items: list[dict[str, Any]], path: Path, load: Callable[..., list[dict[str, Any]]]) -> None:
+    """Before a save: add the entries of a file that was held when it was first read, so the save keeps them.
+
+    Into the caller's own list, so the app shows them again too. Refuses the save while the file still cannot be read.
+    """
+    if path not in _BUSY:
+        return
+    earlier = load(path, attempts=_READ_AGAIN)
+    if path in _BUSY:
+        raise HeldFileError(path)
+    known = {item.get("id") for item in items}
+    items.extend(item for item in earlier if item["id"] not in known)
 
 
-def data_notices(*folders: Path, chats: int = 0) -> list[dict[str, Any]]:
-    """What the user should know about their own files in ``folders``: the ones that could not be read, and
-    a number of saved ``chats`` that slows the app (said again at each further thousand)."""
+def data_notices(*folders: Path, chats: int = 0, held: Iterable[Path] = ()) -> list[dict[str, Any]]:
+    """What the user should know about their own files in ``folders``: the ones that could not be read (``held`` are
+    those the caller knows of), and a number of saved ``chats`` that slows the app (said again at each further
+    thousand)."""
     kept = [
         {"id": path.name, "kind": "unreadable", "file": path.name.split(_UNREADABLE)[0] + path.suffix, "path": str(path)}
         for folder in dict.fromkeys(folders)
@@ -119,7 +153,7 @@ def data_notices(*folders: Path, chats: int = 0) -> list[dict[str, Any]]:
     ]
     busy = [
         {"id": f"busy-{path.name}", "kind": "busy", "file": path.name, "path": str(path)}
-        for path in sorted(_BUSY) if path.parent in folders
+        for path in sorted({*(path for path in _BUSY if path.parent in folders), *held})
     ]
     many = [{"id": f"many-chats-{chats // MANY_CHATS}", "kind": "manyChats", "count": chats}] if chats > MANY_CHATS else []
     return kept + busy + many
@@ -145,10 +179,10 @@ def _session_has_persistable_content(session: dict[str, Any]) -> bool:
     return bool(session.get("kept"))  # an owner's message their project lead has not read yet
 
 
-def _load_benchmark_runs(path: Path) -> list[dict[str, Any]]:
+def _load_benchmark_runs(path: Path, *, attempts: int = 20) -> list[dict[str, Any]]:
     valid_runs = [
         item
-        for item in read_user_json(path, list) or []
+        for item in read_user_json(path, list, attempts=attempts) or []
         if isinstance(item, dict)
         and item.get("id")
         and item.get("label")
@@ -158,7 +192,7 @@ def _load_benchmark_runs(path: Path) -> list[dict[str, Any]]:
 
 
 def _save_benchmark_runs(runs: list[dict[str, Any]], path: Path) -> None:
-    keep_unread(path)
+    bring_back(runs, path, _load_benchmark_runs)
     write_json_atomic(path, runs[:MAX_BENCHMARK_RUNS])
 
 
@@ -172,18 +206,6 @@ def _load_chat_sessions(path: Path, *, attempts: int = 20) -> list[dict[str, Any
         and s.get("id") not in LEGACY_SEEDED_CHAT_IDS
         and _session_has_persistable_content(s)
     ]
-
-
-def _bring_back_chats(sessions: list[dict[str, Any]], path: Path) -> None:
-    """Add the chats of a file that was held by another program at start, so the save below keeps them.
-
-    Into the caller's own list, so the app shows them again too. Raises while the file still cannot be read.
-    """
-    earlier = _load_chat_sessions(path, attempts=1)
-    if path in _BUSY:
-        raise OSError(f"{path} still cannot be read, so nothing was written over it")
-    known = {session.get("id") for session in sessions}
-    sessions.extend(session for session in earlier if session["id"] not in known)
 
 
 # Each saved chat as it was at its last save, and its JSON text then. A reply changes one chat, and turning all of them
@@ -202,8 +224,7 @@ def _plain_copy(value: Any) -> Any:
 
 def _save_chat_sessions(sessions: list[dict[str, Any]], path: Path) -> None:
     global _SAVED_CHATS
-    if path in _BUSY:
-        _bring_back_chats(sessions, path)
+    bring_back(sessions, path, _load_chat_sessions)
     persistable_sessions = [
         session
         for session in sessions

@@ -1652,7 +1652,7 @@
       "benchmarks": "The file with your benchmark results"
     },
     "unreadable": "{file} is damaged and could not be read, so the app started a new one. Yours was not deleted. It is kept here:",
-    "busy": "{file} is in use by another program, so what is in it is not shown. Nothing was written over it. Close that program (a sync or backup tool, for example) and restart the app.",
+    "busy": "{file} is in use by another program or cannot be opened, so what is in it is not shown. Nothing was written over it. Close that program (a sync or backup tool, for example): what is in the file comes back with your next change, or when you restart the app. Until then, what you change is not saved.",
     "missingFolder": "Your data folder cannot be reached, so the app opened the default folder instead. Your chats and settings are still in your own folder: connect its drive and restart the app. What you write until then stays in the default folder.",
     "unfinishedMove": "The data folder was changed, but what you wrote between the change and the restart could not be brought over. It is still in the old folder:",
     "manyChats": "You have {count, number} chats. With more than about 1,000 the app gets slower. No chat is ever removed for you: delete the ones you no longer need to make it faster."

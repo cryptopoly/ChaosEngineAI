@@ -52,7 +52,7 @@ export function DataNoticeText({ notice }: { notice: DataNotice }) {
     case "busy":
       return (
         <>
-          <p>{t("dataNotices.busy", { file: file(notice.file), defaultValue: "{file} is in use by another program, so what is in it is not shown. Nothing was written over it. Close that program (a sync or backup tool, for example) and restart the app." })}</p>
+          <p>{t("dataNotices.busy", { file: file(notice.file), defaultValue: "{file} is in use by another program or cannot be opened, so what is in it is not shown. Nothing was written over it. Close that program (a sync or backup tool, for example): what is in the file comes back with your next change, or when you restart the app. Until then, what you change is not saved." })}</p>
           <p className="mono-text">{notice.path}</p>
         </>
       );

@@ -1652,7 +1652,7 @@
       "benchmarks": "Le fichier de vos résultats de benchmark"
     },
     "unreadable": "{file} est endommagé et n'a pas pu être lu : l'application en a commencé un nouveau. Le vôtre n'a pas été supprimé. Il est conservé ici :",
-    "busy": "{file} est utilisé par un autre programme : son contenu n'est donc pas affiché. Rien n'a été écrit par-dessus. Fermez ce programme (un outil de synchronisation ou de sauvegarde, par exemple) et redémarrez l'application.",
+    "busy": "{file} est utilisé par un autre programme ou ne peut pas être ouvert : son contenu n'est donc pas affiché. Rien n'a été écrit par-dessus. Fermez ce programme (un outil de synchronisation ou de sauvegarde, par exemple) : le contenu revient à votre prochaine modification ou au redémarrage de l'application. D'ici là, vos modifications ne sont pas enregistrées.",
     "missingFolder": "Votre dossier de données est inaccessible : l'application a ouvert le dossier par défaut. Vos chats et paramètres sont toujours dans votre propre dossier : connectez son disque et redémarrez l'application. Ce que vous écrivez d'ici là reste dans le dossier par défaut.",
     "unfinishedMove": "Le dossier de données a été changé, mais ce que vous avez écrit entre le changement et le redémarrage n'a pas pu être repris. Cela se trouve toujours dans l'ancien dossier :",
     "manyChats": "Vous avez {count, number} chats. Au-delà d'environ 1 000, l'application ralentit. Aucun chat n'est jamais supprimé à votre place : supprimez ceux dont vous n'avez plus besoin pour aller plus vite."

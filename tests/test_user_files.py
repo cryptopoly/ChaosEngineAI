@@ -135,6 +135,180 @@ class UnreadableFileTests(_Folder):
         self.assertEqual([json.loads(p.read_text(encoding="utf-8"))["remoteProviderKeys"] for p in self._kept("secrets")],
                          [{"p": "k"}])
 
+    PROVIDER = {"id": "p", "label": "Mine", "apiBase": "https://example.com/v1", "apiKey": "k-secret", "model": "m"}
+
+    def _saved_settings(self) -> Path:
+        """A settings file and a key file as the app left them, both different from the defaults."""
+        from backend_service.helpers.settings import _load_settings, _save_settings
+
+        path = self.dir / "settings.json"
+        settings = _load_settings(path, 8876, self.dir)
+        settings.update(
+            theme="light", hfCachePath=str(self.dir / "models"), favoriteModelRefs=["a/one", "a/two"], huggingFaceToken="hf_mine",
+            modelDirectories=[{"id": "mine", "label": "Mine", "path": str(self.dir), "enabled": True, "source": "user"}],
+            remoteProviders=[dict(self.PROVIDER)],
+        )
+        _save_settings(settings, path)
+        return path
+
+    def _on_disk(self, path: Path) -> tuple[dict, dict]:
+        return tuple(json.loads(p.read_text(encoding="utf-8")) for p in (path, path.with_name("secrets.json")))
+
+    def test_settings_locked_only_at_start_come_back_with_the_changes_since(self):
+        from backend_service.helpers.settings import _load_settings, _save_settings
+
+        for name in ("settings.json", "secrets.json"):
+            with self.subTest(locked=name), mock.patch.dict("os.environ"):
+                path = self._saved_settings()
+                want, keys = self._on_disk(path)
+                files = {p: p.read_bytes() for p in (path, path.with_name("secrets.json"))}
+                with self._locked(self.dir / name, 10_000):
+                    settings = _load_settings(path, 8876, self.dir)
+                    settings["musicEmbedTag"] = False
+                    settings["favoriteModelRefs"] = [*settings["favoriteModelRefs"], "a/new"]
+                    with self.assertRaises(persistence.HeldFileError) as refused:
+                        _save_settings(settings, path)
+                    self.assertIn(name, str(refused.exception))
+                    self.assertIn("Nothing was written over it", str(refused.exception))
+                self.assertEqual({p: p.read_bytes() for p in files}, files)
+                _save_settings(settings, path)
+                want = {**want, "musicEmbedTag": False, "favoriteModelRefs": ["a/one", "a/two", "a/new"]}
+                self.assertEqual(self._on_disk(path), (want, keys))
+                # The app itself shows them again too, and the file was never renamed.
+                self.assertEqual((settings["theme"], settings["huggingFaceToken"], settings["remoteProviders"][0]["apiKey"]),
+                                 ("light", "hf_mine", "k-secret"))
+                self.assertEqual(self._kept("settings") + self._kept("secrets"), [])
+                settings["theme"] = "dark"  # from now on a plain save
+                _save_settings(settings, path)
+                self.assertEqual(self._on_disk(path)[0]["theme"], "dark")
+
+    def test_a_list_changed_while_the_settings_were_locked_loses_no_entry(self):
+        from backend_service.helpers.settings import _load_settings, _save_settings
+
+        path = self._saved_settings()
+        with mock.patch.dict("os.environ"):
+            with self._locked(path, 10_000):
+                settings = _load_settings(path, 8876, self.dir)
+            usual = settings["modelDirectories"][0]["id"]
+            settings["remoteProviders"] = [{**self.PROVIDER, "id": "new", "apiKey": "k-new"}]
+            settings["modelDirectories"] = settings["modelDirectories"][1:] + [
+                {"id": "added", "label": "Added", "path": str(self.dir / "x"), "enabled": True, "source": "user"}]
+            _save_settings(settings, path)
+        public, keys = self._on_disk(path)
+        self.assertEqual([p["id"] for p in public["remoteProviders"]], ["p", "new"])
+        self.assertEqual(keys, {"huggingFaceToken": "hf_mine", "remoteProviderKeys": {"p": "k-secret", "new": "k-new"}})
+        self.assertEqual([d["id"] for d in public["modelDirectories"]], ["mine", "added"])
+        self.assertNotIn(usual, [d["id"] for d in public["modelDirectories"]])
+
+    def test_a_saved_key_is_never_joined_to_another_address(self):
+        from backend_service.helpers.settings import _load_settings, _save_settings
+
+        path = self._saved_settings()
+        with mock.patch.dict("os.environ"):
+            with self._locked(path.with_name("secrets.json"), 10_000):
+                settings = _load_settings(path, 8876, self.dir)
+            settings["remoteProviders"] = [{**settings["remoteProviders"][0], "apiBase": "https://other.example/v1"}]
+            _save_settings(settings, path)
+        self.assertEqual(self._on_disk(path)[1]["remoteProviderKeys"], {})
+
+    def test_settings_found_damaged_after_the_lock_are_set_aside(self):
+        from backend_service.helpers.settings import _load_settings, _save_settings
+
+        path = self._saved_settings()
+        with mock.patch.dict("os.environ"):
+            with self._locked(path, 10_000):
+                settings = _load_settings(path, 8876, self.dir)
+            path.write_text("{ damaged", encoding="utf-8")
+            settings["theme"] = "light"
+            _save_settings(settings, path)
+        self.assertEqual([p.read_text(encoding="utf-8") for p in self._kept("settings")], ["{ damaged"])
+        self.assertEqual(self._on_disk(path)[0]["theme"], "light")
+
+    def test_a_reader_that_finds_the_settings_locked_changes_nothing_for_the_app(self):
+        """The output folder is read from the file while the app runs: a lock then is no reason to join anything."""
+        from backend_service.helpers.settings import _load_settings, _save_settings
+
+        path = self._saved_settings()
+        with mock.patch.dict("os.environ"):
+            settings = _load_settings(path, 8876, self.dir)
+            with self._locked(path, 10_000):
+                _load_settings(path, 8876, self.dir)
+            self.assertEqual(persistence.data_notices(self.dir), [])
+            settings["theme"] = "dark"  # the default, chosen now
+            _save_settings(settings, path)
+        self.assertEqual(self._on_disk(path)[0]["theme"], "dark")
+        self.assertEqual(self._kept("settings"), [])
+
+    def test_one_half_written_read_after_a_lock_is_not_called_damage(self):
+        persistence._save_chat_sessions([chat("a")], self.chats)
+        real, answers = Path.read_text, [PermissionError(13, "in use"), '[{"id": "a", "ti']
+
+        def read_text(target, *args, **kwargs):
+            answer = answers.pop(0) if target == self.chats and answers else None
+            if isinstance(answer, OSError):
+                raise answer
+            return answer if answer is not None else real(target, *args, **kwargs)
+
+        with mock.patch.object(Path, "read_text", read_text):
+            self.assertEqual([s["id"] for s in persistence._load_chat_sessions(self.chats)], ["a"])
+        self.assertEqual(self._kept("chat-sessions"), [])
+
+    def test_benchmark_results_locked_only_at_start_come_back(self):
+        path = self.dir / "benchmark-history.json"
+        persistence._save_benchmark_runs([{"id": "b1", "label": "one"}, {"id": "b2", "label": "two"}], path)
+        before = path.read_bytes()
+        with self._locked(path, 10_000):
+            runs = persistence._load_benchmark_runs(path)
+            self.assertEqual([n["kind"] for n in persistence.data_notices(self.dir)], ["busy"])
+            runs.insert(0, {"id": "b3", "label": "three"})
+            with self.assertRaises(persistence.HeldFileError):
+                persistence._save_benchmark_runs(runs, path)
+            self.assertEqual(path.read_bytes(), before)
+        persistence._save_benchmark_runs(runs, path)
+        self.assertEqual([r["id"] for r in persistence._load_benchmark_runs(path)], ["b3", "b1", "b2"])
+        self.assertEqual([r["id"] for r in runs], ["b3", "b1", "b2"])
+        self.assertEqual((self._kept("benchmark-history"), persistence.data_notices(self.dir)), ([], []))
+
+    def test_workspaces_locked_only_at_start_come_back(self):
+        from backend_service.helpers.workspaces import WorkspaceRegistry
+
+        path = self.dir / "workspaces.json"
+        old = WorkspaceRegistry(path, self.dir / "workspaces").create("Old")
+        with self._locked(path, 10_000):
+            registry = WorkspaceRegistry(path, self.dir / "workspaces")
+            with self.assertRaises(persistence.HeldFileError):
+                registry.create("New")
+        registry.create("Newer")
+        self.assertEqual(sorted(w["title"] for w in WorkspaceRegistry(path, self.dir / "workspaces").list_all()), ["Newer", "Old"])
+        self.assertEqual(registry.get(old["id"])["title"], "Old")
+
+    def test_the_running_app_refuses_a_change_while_locked_and_joins_it_after(self):
+        from fastapi.testclient import TestClient
+
+        from backend_service.app import create_app
+        from backend_service.state import ChaosEngineState
+        from tests.test_backend_service import FakeRuntime, fake_library, fake_system_snapshot
+
+        path = self._saved_settings()
+        with mock.patch.dict("os.environ"), self._locked(path, 10_000):
+            state = ChaosEngineState(
+                system_snapshot_provider=fake_system_snapshot, library_provider=fake_library, settings_path=path,
+                benchmarks_path=self.dir / "benchmark-history.json", chat_sessions_path=self.chats,
+            )
+            state.runtime = FakeRuntime()
+            client = TestClient(create_app(state=state, api_token="t"), headers={"Authorization": "Bearer t"})
+            kinds = lambda: [(n["kind"], n.get("file")) for n in client.get("/api/settings/storage/notices").json()["notices"]]
+            self.assertEqual(kinds(), [("busy", "settings.json")])
+            refused = client.patch("/api/settings", json={"musicEmbedTag": False})
+            self.assertEqual(refused.status_code, 409, refused.text)
+            self.assertIn("settings.json", str(refused.json()["detail"]))
+            self.assertEqual(client.post("/api/settings/lmstudio-dir", json={"path": ""}).status_code, 409)
+        with mock.patch.dict("os.environ"):
+            self.assertEqual(client.patch("/api/settings", json={"musicEmbedTag": False}).status_code, 200)
+            shown = client.get("/api/settings").json()["settings"]
+        self.assertEqual((shown["theme"], shown["musicEmbedTag"], shown["remoteProviders"][0]["hasApiKey"]), ("light", False, True))
+        self.assertEqual((self._on_disk(path)[0]["theme"], kinds()), ("light", []))
+
     def test_unreadable_keys_are_not_written_over(self):
         from backend_service.helpers.settings import _load_settings, _save_settings
 

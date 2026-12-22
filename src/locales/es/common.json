@@ -1652,7 +1652,7 @@
       "benchmarks": "El archivo con tus resultados de benchmark"
     },
     "unreadable": "{file} está dañado y no se pudo leer, así que la aplicación empezó uno nuevo. El tuyo no se eliminó. Se guarda aquí:",
-    "busy": "{file} está en uso por otro programa, así que su contenido no se muestra. No se escribió nada encima. Cierra ese programa (una herramienta de sincronización o copia de seguridad, por ejemplo) y reinicia la aplicación.",
+    "busy": "{file} está en uso por otro programa o no se puede abrir, así que su contenido no se muestra. No se escribió nada encima. Cierra ese programa (una herramienta de sincronización o copia de seguridad, por ejemplo): el contenido vuelve con tu próximo cambio o al reiniciar la aplicación. Hasta entonces, lo que cambies no se guarda.",
     "missingFolder": "No se puede acceder a tu carpeta de datos, así que la aplicación abrió la carpeta predeterminada. Tus chats y ajustes siguen en tu propia carpeta: conecta su unidad y reinicia la aplicación. Lo que escribas hasta entonces se queda en la carpeta predeterminada.",
     "unfinishedMove": "Se cambió la carpeta de datos, pero no se pudo llevar lo que escribiste entre el cambio y el reinicio. Sigue en la carpeta antigua:",
     "manyChats": "Tienes {count, number} chats. Con más de unos 1000 la aplicación va más lenta. Nunca se elimina ningún chat por ti: borra los que ya no necesites para que vaya más rápido."

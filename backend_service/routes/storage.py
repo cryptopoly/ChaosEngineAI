@@ -395,7 +395,7 @@ def storage_notices(request: Request) -> dict[str, Any]:
     ones that could not be read, a data folder that is not there, a very long chat list."""
     from backend_service.app import DATA_LOCATION
     from backend_service.helpers.persistence import data_notices
-    from backend_service.helpers.settings import _load_data_location
+    from backend_service.helpers.settings import HeldSettings, _load_data_location
     from backend_service.lead import visible
 
     state = request.app.state.chaosengine
@@ -414,5 +414,6 @@ def storage_notices(request: Request) -> dict[str, Any]:
     }, "notices": [
         *([{"id": f"missing-{missing}", "kind": "missingFolder", "path": str(missing)}] if missing else []),
         *data_folder.UNFINISHED,
-        *data_notices(*folders, chats=len(visible(state.chat_sessions))),
+        *data_notices(*folders, chats=len(visible(state.chat_sessions)),
+                      held=state.settings.held if isinstance(state.settings, HeldSettings) else ()),
     ]}

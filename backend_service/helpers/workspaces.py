@@ -24,7 +24,7 @@ from pathlib import Path
 from threading import RLock
 from typing import Any
 
-from backend_service.helpers.persistence import is_busy, read_user_json, write_json_atomic
+from backend_service.helpers.persistence import _READ_AGAIN, HeldFileError, is_busy, read_user_json, write_json_atomic
 
 
 class WorkspaceRegistry:
@@ -39,9 +39,9 @@ class WorkspaceRegistry:
 
     # -- Persistence --------------------------------------------------
 
-    def load(self) -> None:
+    def load(self, *, attempts: int = 20) -> None:
         with self._lock:
-            raw = read_user_json(self._path, (list, dict))
+            raw = read_user_json(self._path, (list, dict), attempts=attempts)
             if isinstance(raw, list):
                 self._workspaces = {
                     str(entry.get("id")): entry
@@ -59,7 +59,7 @@ class WorkspaceRegistry:
     def save(self) -> None:
         with self._lock:
             if is_busy(self._path):
-                raise OSError(f"{self._path} is held by another program, so nothing was written over it. Try again.")
+                raise HeldFileError(self._path)
             write_json_atomic(self._path, list(self._workspaces.values()))
 
     # -- CRUD ---------------------------------------------------------
@@ -85,6 +85,10 @@ class WorkspaceRegistry:
             "updatedAt": now,
         }
         with self._lock:
+            if is_busy(self._path):  # held when it was first read, so the list is still empty: bring it back first
+                self.load(attempts=_READ_AGAIN)
+                if is_busy(self._path):
+                    raise HeldFileError(self._path)
             self._workspaces[workspace_id] = entry
             self.save()
             (self._dir / workspace_id).mkdir(parents=True, exist_ok=True)

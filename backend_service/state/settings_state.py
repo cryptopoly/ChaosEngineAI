@@ -30,6 +30,7 @@ from fastapi import HTTPException
 from backend_service.helpers.hf_cache_paths import model_directory_root, publish_model_directories
 from backend_service.helpers.secret_store import keep_secrets_in
 from backend_service.helpers.settings import (
+    HeldSettings,
     _migrate_data_directory,
     _normalize_launch_preferences,
     _normalize_model_directories,
@@ -307,6 +308,8 @@ def update_settings(
                     except RuntimeError as exc:
                         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+        if isinstance(state.settings, HeldSettings):
+            next_settings = state.settings.carry_to(next_settings)
         _save_settings(next_settings, state._settings_path)
         if data_migration is not None and "settings.json" in data_migration.get("copied", []):
             # The copy was taken before this save: write it again so changes saved with the move are not lost on

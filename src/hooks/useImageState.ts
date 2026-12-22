@@ -30,6 +30,7 @@ import {
   hydrateFormFromArtifact,
   useSameImageSettings,
   varyImageSeed,
+  withNewOutputs,
 } from "../features/image/galleryActions";
 
 import { useImageUpscale } from "./useImageUpscale";
@@ -70,6 +71,7 @@ import type {
 } from "../types/image";
 import { compareDiscoverVariants } from "../utils";
 import type { InputImage } from "../components/InputImagePicker";
+import { loadFailed, loadStarted, type OutputsLoad } from "../utils/outputsLoad";
 
 // Human-friendly label for the GPU bundle install progress. Picks the most
 // actionable sentence from the job state so the "Installing..." text in
@@ -136,6 +138,7 @@ export function useImageState(
   const [imageUseRandomSeed, setImageUseRandomSeed] = useState(true);
   const [imageSeedInput, setImageSeedInput] = useState("");
   const [imageOutputs, setImageOutputs] = useState<ImageOutputArtifact[]>([]);
+  const [imageOutputsLoad, setImageOutputsLoad] = useState<OutputsLoad>("loading");
   const [imageGallerySearchInput, setImageGallerySearchInput] = useState("");
   const deferredImageGallerySearch = useDeferredValue(imageGallerySearchInput);
   const [imageGalleryModelFilter, setImageGalleryModelFilter] = useState<string>("all");
@@ -383,10 +386,13 @@ export function useImageState(
 
   /** The outputs alone, for an open gallery (B1463): no catalogue, runtime or download requests. */
   const refreshImageOutputs = useCallback(async () => {
+    setImageOutputsLoad(loadStarted);
     try {
       setImageOutputs(await getImageOutputs());
+      setImageOutputsLoad("ready");
     } catch {
       // A background read: the gallery keeps what it shows.
+      setImageOutputsLoad(loadFailed);
     }
   }, []);
 
@@ -395,8 +401,10 @@ export function useImageState(
     // gallery said there were no images yet (B1394).
     const outputsRequest = getImageOutputs().then((value) => {
       setImageOutputs(value);
+      setImageOutputsLoad("ready");
       return value;
     });
+    outputsRequest.catch(() => setImageOutputsLoad(loadFailed));
     const [catalog, outputs, statuses, runtime] = await Promise.allSettled([
       getImageCatalog(),
       outputsRequest,
@@ -473,7 +481,7 @@ export function useImageState(
 
   function hydrateImageFormFromArtifact(artifact: ImageOutputArtifact, randomizeSeed = false) {
     if (artifact.modelId !== selectedImageVariant?.id) skipVariantStepsRef.current = true;
-    hydrateFormFromArtifact(artifact, randomizeSeed, {
+    return hydrateFormFromArtifact(artifact, randomizeSeed, {
       setSelectedImageModelId,
       setImagePrompt,
       setImageNegativePrompt,
@@ -487,6 +495,10 @@ export function useImageState(
       setImageUseRandomSeed,
       setImageSeedInput,
       openImageStudio,
+      imageOutputs,
+      setImageReferences,
+      setImageReferenceStrength,
+      setError,
     });
   }
 
@@ -501,6 +513,8 @@ export function useImageState(
     batchSize?: number;
     qualityPreset?: ImageQualityPreset;
     seed?: number | null;
+    referenceImages?: InputImage[];
+    imageStrength?: number;
   }) {
     const modelId = overrides?.modelId ?? selectedImageModelId;
     const prompt = (overrides?.prompt ?? imagePrompt).trim();
@@ -520,7 +534,7 @@ export function useImageState(
       findImageVariantById(imageCatalog, modelId) ??
       (selectedImageVariant?.id === modelId ? selectedImageVariant : null);
     const referenceLimit = selectedVariantForRequest?.maxReferenceImages ?? 0;
-    const referencePaths = imageReferences.slice(0, referenceLimit).map((image) => image.path);
+    const referencePaths = (overrides?.referenceImages ?? imageReferences).slice(0, referenceLimit).map((image) => image.path);
     const requestNeedsPipelineLoad =
       !!selectedVariantForRequest &&
       selectedVariantForRequest.availableLocally &&
@@ -556,7 +570,7 @@ export function useImageState(
         guidance: overrides?.guidance ?? imageGuidance,
         batchSize: overrides?.batchSize ?? imageBatchSize,
         referenceImagePaths: referencePaths.length > 0 ? referencePaths : undefined,
-        imageStrength: referencePaths.length > 0 && referenceLimit === 1 ? imageReferenceStrength : undefined,
+        imageStrength: referencePaths.length > 0 && referenceLimit === 1 ? overrides?.imageStrength ?? imageReferenceStrength : undefined,
         qualityPreset: overrides?.qualityPreset ?? imageQualityPreset,
         draftMode: imageDraftMode,
         sampler: imageSampler === "default" ? null : imageSampler,
@@ -570,7 +584,7 @@ export function useImageState(
         previewVae: imagePreviewVae,
         fp8LayerwiseCasting: imageFp8LayerwiseCasting,
       });
-      setImageOutputs(response.outputs);
+      setImageOutputs((current) => withNewOutputs(response.artifacts, current));
       if (response.runtime) setImageRuntimeStatus(response.runtime);
       setImageGenerationArtifacts(response.artifacts);
       setSelectedImageGenerationArtifactId(response.artifacts[0]?.artifactId ?? null);
@@ -746,6 +760,7 @@ export function useImageState(
     return varyImageSeed(artifact, {
       imageQualityPreset,
       hydrateFormFromArtifact: hydrateImageFormFromArtifact,
+      setShowImageGenerationModal,
       submitImageGeneration,
     });
   }
@@ -830,6 +845,7 @@ export function useImageState(
     setImageSeedInput,
     imageOutputs,
     setImageOutputs,
+    imageOutputsLoad,
     imageGallerySearchInput,
     setImageGallerySearchInput,
     imageGalleryModelFilter,

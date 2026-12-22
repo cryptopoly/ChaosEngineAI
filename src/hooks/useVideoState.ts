@@ -59,6 +59,7 @@ import type { VideoDiscoverTaskFilter } from "../types/video";
 import type { DiscoverSort } from "../types/image";
 import { compareDiscoverVariants } from "../utils";
 import type { InputImage } from "../components/InputImagePicker";
+import { loadFailed, loadStarted, type OutputsLoad } from "../utils/outputsLoad";
 import {
   DEFAULT_VIDEO_FPS,
   DEFAULT_VIDEO_GUIDANCE,
@@ -179,6 +180,7 @@ export function useVideoState(
   const [gpuBundleJob, setGpuBundleJob] = useState<GpuBundleJobState | null>(null);
   const [activeVideoDownloads, setActiveVideoDownloads] = useState<Record<string, DownloadStatus>>({});
   const [videoOutputs, setVideoOutputs] = useState<VideoOutputArtifact[]>([]);
+  const [videoOutputsLoad, setVideoOutputsLoad] = useState<OutputsLoad>("loading");
   // Modal state — mirrors useImageState's image-generation modal lifecycle.
   // Opening the modal as soon as ``handleVideoGenerate`` runs lets the user
   // watch the real-time progress bar instead of staring at the studio form
@@ -462,10 +464,13 @@ export function useVideoState(
   // ── Data fetching ───────────────────────────────────────────
   /** The outputs alone, for an open gallery (B1463): no catalogue, runtime or download requests. */
   const refreshVideoOutputs = useCallback(async () => {
+    setVideoOutputsLoad(loadStarted);
     try {
       setVideoOutputs(await getVideoOutputs());
+      setVideoOutputsLoad("ready");
     } catch {
       // A background read: the gallery keeps what it shows.
+      setVideoOutputsLoad(loadFailed);
     }
   }, []);
 
@@ -473,8 +478,10 @@ export function useVideoState(
     // The outputs show as soon as they arrive, not after the slower catalog (B1394, as in the image gallery).
     const outputsRequest = getVideoOutputs().then((value) => {
       setVideoOutputs(value);
+      setVideoOutputsLoad("ready");
       return value;
     });
+    outputsRequest.catch(() => setVideoOutputsLoad(loadFailed));
     const [catalog, statuses, runtime, outputs, mlxVideo, gpuBundle] = await Promise.allSettled([
       getVideoCatalog(),
       getVideoDownloadStatus(),
@@ -871,6 +878,7 @@ export function useVideoState(
     setActiveVideoDownloads,
     videoOutputs,
     setVideoOutputs,
+    videoOutputsLoad,
     // Computed
     videoVariants,
     selectedVideoVariant,

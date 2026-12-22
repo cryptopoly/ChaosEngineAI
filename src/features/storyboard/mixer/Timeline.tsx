@@ -4,7 +4,7 @@
  * `--timeline-w`): their pixel values come from the zoom level and the project's times, so they cannot
  * be classes. Everything else is classes on the shared tokens.
  */
-import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
+import { memo, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { PlusIcon } from "../../../components/icons/ActionIcons";
 import { WaveformCanvas } from "../../../components/WaveformCanvas";
@@ -142,7 +142,8 @@ function ClipWave({ projectId, model, pxPerSecond }: { projectId: string; model:
   );
 }
 
-export function TimelineClip(props: TimelineClipProps) {
+/** Drawn again only when one of its own props changes: the playhead moves ten times a second and is none of them. */
+export const TimelineClip = memo(function TimelineClip(props: TimelineClipProps) {
   const { projectId, model, laneLabel, pxPerSecond, selected, onSelect, onCommit, onRelink, onKeyDown } = props;
   const { t } = useTranslation("studio");
   const drag = useRef<{ mode: DragMode; x: number; moved: boolean } | null>(null);
@@ -299,7 +300,7 @@ export function TimelineClip(props: TimelineClipProps) {
       ) : null}
     </div>
   );
-}
+});
 
 // ---- one lane ----
 export interface TimelineLaneProps {
@@ -433,8 +434,8 @@ export interface TimelineProps {
   /** Present when the clips carry a song: the Shot sound lane header says it is muted and offers the switch. */
   clipSound?: ClipSoundSwitchProps;
   scrollRef?: Ref<HTMLDivElement>;
-  /** The element that carries `--playhead-x`, so the playing screen can move the line without a render. */
-  innerRef?: Ref<HTMLDivElement>;
+  /** The playhead line, which carries `--playhead-x`, so the playing screen can move it without a render. */
+  playheadRef?: Ref<HTMLDivElement>;
   /** The Timeline step's Title lane (the end title after the last shot); absent on the old Mixer. */
   titleLane?: TitleLaneProps;
 }
@@ -457,9 +458,8 @@ export function Timeline(props: TimelineProps) {
     <div className="timeline" aria-label={t("mixer.timeline", { defaultValue: "Timeline" })}>
       <div className="timeline__scroll" ref={props.scrollRef}>
         <div
-          ref={props.innerRef}
           className="timeline__inner"
-          style={{ "--timeline-w": widthPx, "--playhead-x": playheadS * pxPerSecond } as CSSProperties /* track width and playhead: computed from time and zoom */}
+          style={{ "--timeline-w": widthPx } as CSSProperties /* track width: computed from time and zoom */}
           onClick={(event) => {
             if (event.target === event.currentTarget || (event.target as HTMLElement).classList.contains("timeline__track")) {
               props.onClearSelection();
@@ -493,7 +493,13 @@ export function Timeline(props: TimelineProps) {
             />
           ))}
           {props.titleLane ? <TitleLane title={props.titleLane} pxPerSecond={pxPerSecond} /> : null}
-          <div className="timeline__playhead" aria-hidden="true" />
+          {/* The position is set here and not on the timeline: every block would inherit it and be styled anew each frame. */}
+          <div
+            ref={props.playheadRef}
+            className="timeline__playhead"
+            aria-hidden="true"
+            style={{ "--playhead-x": playheadS * pxPerSecond } as CSSProperties /* playhead: computed from time and zoom */}
+          />
         </div>
       </div>
     </div>

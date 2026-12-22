@@ -307,7 +307,7 @@ export function ChatTab({
     const wasBusy = busyBeforeRef.current;
     busyBeforeRef.current = chatBusySessionId;
     if (!voice.settings.autoRead || !voice.runtime?.ttsAvailable || callOpen) return;
-    if (!wasBusy || chatBusySessionId !== null || !activeChat || wasBusy !== activeChat.id) return;
+    if (!wasBusy || !activeChat || wasBusy !== activeChat.id || chatBusySessionId === activeChat.id) return;
     const index = activeChat.messages.length - 1;
     const last = activeChat.messages[index];
     if (last?.role === "assistant" && last.text.trim()) {

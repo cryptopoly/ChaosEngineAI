@@ -89,8 +89,13 @@ export function RefStrip({ projectId, refs, label }: { projectId: string; refs: 
   );
 }
 
-function HoverClip({ projectId, take, playing }: { projectId: string; take: StoryboardTake; playing: boolean }) {
-  const url = useProjectFileUrl(projectId, take.clip, take.hashes.clip);
+/** `still` is the picture shown until the clip first plays; without one the clip is fetched at once for its first frame. */
+function HoverClip({ projectId, take, still, playing }: { projectId: string; take: StoryboardTake; still: string | null; playing: boolean }) {
+  const [asked, setAsked] = useState(false);
+  if (playing && !asked) setAsked(true);
+  const url = useProjectFileUrl(projectId, asked || !still ? take.clip : null, take.hashes.clip);
+  const holder = useRef<HTMLSpanElement>(null);
+  const picture = useProjectFileUrl(projectId, still, take.hashes.still, { thumb: 256, target: holder });
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const node = video.current;
@@ -101,14 +106,17 @@ function HoverClip({ projectId, take, playing }: { projectId: string; take: Stor
       node.currentTime = 0.1;
     }
   }, [playing, url]);
-  if (!url) return <span className="project-media-empty flow-tile__media" aria-hidden="true" />;
-  return <video ref={video} className="flow-tile__media" src={`${url}#t=0.1`} muted loop playsInline preload="metadata" aria-hidden="true" />;
+  if (!url && picture) return <img className="flow-tile__media" src={picture} alt="" />;
+  if (!url) return <span ref={holder} className="project-media-empty flow-tile__media" aria-hidden="true" />;
+  return <video ref={video} className="flow-tile__media" src={`${url}#t=0.1`} poster={picture ?? undefined} muted loop playsInline preload="metadata" aria-hidden="true" />;
 }
 
 export interface FlowTileProps {
   projectId: string;
   take: StoryboardTake;
   kind: "picture" | "clip";
+  /** A clip: the picture it was made from, shown until the clip first plays. None when the take holds another one now. */
+  still?: string | null;
   /** "Picture 2", "Clip 1 · from picture 2". */
   name: string;
   picked: boolean;
@@ -132,7 +140,7 @@ export function FileMissing() {
 }
 
 /** A picture or a clip: a click picks it for the film; the corner opens it large. A clip plays muted on hover. */
-export function FlowTile({ projectId, take, kind, name, picked, lost = false, badges, disabled, disabledTitle, onPick, onOpen, tools, caption = false }: FlowTileProps) {
+export function FlowTile({ projectId, take, kind, still = null, name, picked, lost = false, badges, disabled, disabledTitle, onPick, onOpen, tools, caption = false }: FlowTileProps) {
   const { t } = useTranslation("studio");
   const [playing, setPlaying] = useState(false);
   const [gone, setGone] = useState(false); // the picture's own file, also when the film plays the clip made from it
@@ -145,7 +153,7 @@ export function FlowTile({ projectId, take, kind, name, picked, lost = false, ba
   );
   const frame = (
     <>
-      {kind === "clip" ? <HoverClip projectId={projectId} take={take} playing={playing} /> : <ProjectImage projectId={projectId} rel={take.still} version={take.hashes.still} className="flow-tile__media" thumb={256} onGone={setGone} />}
+      {kind === "clip" ? <HoverClip projectId={projectId} take={take} still={still} playing={playing} /> : <ProjectImage projectId={projectId} rel={take.still} version={take.hashes.still} className="flow-tile__media" thumb={256} onGone={setGone} />}
       <button
         type="button"
         className="flow-tile__hit"

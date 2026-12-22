@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
+from backend_service.helpers.atomic_file import write_atomic
 from backend_service.storyboard.media import make_dir, writing
 from backend_service.storyboard.models import Project
 from backend_service.storyboard.timeline import Timeline
@@ -156,10 +157,8 @@ def write_srt(project: Project, folder: Path, items: list[Cue]) -> Path:
 
     text = to_srt(items)
     target = make_dir(folder, "exports") / f"{_slug(project.name)}-captions.srt"
-    tmp = target.with_name(f".{target.name}.tmp")
     with writing(folder):
-        tmp.write_text(text, encoding="utf-8")
-        tmp.replace(target)
+        write_atomic(target, text)
     return target
 
 

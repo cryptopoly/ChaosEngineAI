@@ -10,7 +10,6 @@ measures 4.0417 s and not the rounded container duration.
 
 from __future__ import annotations
 
-import hashlib
 import os
 import re
 import shutil
@@ -20,6 +19,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
+from backend_service.helpers.atomic_file import sha256_file
 from backend_service.storyboard.ffmpeg_bin import PROTOCOLS
 from backend_service.storyboard.models import check_rel_path
 
@@ -132,14 +132,6 @@ def read_file(path: Path) -> bytes:
                 raise
             time.sleep(REPLACE_WAIT_S)
     raise AssertionError("unreachable")
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def _link_or_copy(src: Path, dest: Path) -> None:

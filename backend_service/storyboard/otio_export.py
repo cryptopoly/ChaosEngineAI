@@ -20,6 +20,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import write_atomic
 from backend_service.storyboard.media import inside, make_dir, writing
 from backend_service.storyboard.models import Project
 from backend_service.storyboard.timeline import compute_timeline
@@ -136,8 +137,6 @@ def write_otio(project: Project, folder: Path) -> tuple[Path, list[str]]:
 
     document, warnings = build_otio(project, folder)
     target = make_dir(folder, "exports") / f"{_slug(project.name)}.otio"
-    tmp = target.with_name(f".{target.name}.tmp")
     with writing(folder):
-        tmp.write_text(json.dumps(document, indent=2, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(target)
+        write_atomic(target, json.dumps(document, indent=2, ensure_ascii=False))
     return target, warnings

@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 from typing import Any, Iterable
 
+from backend_service.helpers.atomic_file import write_atomic
 from backend_service.storyboard import ffmpeg_bin
 from backend_service.storyboard.media import make_dir, sha256_file
 
@@ -142,9 +143,7 @@ def peaks_for(folder: Path, path: Path, buckets: int) -> dict[str, Any]:
     result = compute_peaks(path, buckets)
     try:
         make_dir(folder, "cache/peaks")
-        tmp = cache_file.with_name(cache_file.name + ".part")
-        tmp.write_text(json.dumps(result, separators=(",", ":")), encoding="utf-8")
-        tmp.replace(cache_file)
+        write_atomic(cache_file, json.dumps(result, separators=(",", ":")))
     except (OSError, ValueError):
         pass  # a read-only cache only costs a re-decode next time; a project deleted meanwhile needs none
     return result

@@ -31,6 +31,7 @@ import { WriterPick } from "../rest/DoTheRest";
 import { isWriterPick } from "../rest/restLogic";
 import { ClipMusicNote } from "../../sound/ClipMusicNote";
 import { ClipLinesNote } from "../../voices/ClipLinesNote";
+import { clipBehind } from "../../variations/variationsLogic";
 import { ClipLookNote } from "./ClipLookNote";
 
 export interface ClipRowProps {
@@ -134,7 +135,7 @@ export function ClipRow(props: ClipRowProps) {
     body = (
       <div className="flow-make__tiles">
         {clips.map((clip) => (
-          <FlowTile key={clip.take.id} projectId={project.id} take={clip.take} kind="clip" name={clipName(clip)} picked={clip.picked} lost={lost.clip && clip.picked} caption
+          <FlowTile key={clip.take.id} projectId={project.id} take={clip.take} kind="clip" still={clipBehind(clip.take) ? null : clip.take.still} name={clipName(clip)} picked={clip.picked} lost={lost.clip && clip.picked} caption
             disabled={busy || hold !== null} disabledTitle={hold ?? undefined}
             badges={<>
               {clip.size === "draft"

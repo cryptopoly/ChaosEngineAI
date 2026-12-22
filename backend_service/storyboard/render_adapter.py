@@ -16,12 +16,12 @@ with a system banner (``longrun``).
 from __future__ import annotations
 
 import json
-import os
 import threading
 import time
 from pathlib import Path
 from typing import Any, Callable
 
+from backend_service.helpers.atomic_file import write_atomic
 from backend_service.storyboard import longrun
 from backend_service.storyboard.media import MediaError, check_there, make_dir, writing
 from backend_service.storyboard.models import new_id
@@ -56,12 +56,10 @@ def _intermediates(plan: dict[str, Any]) -> list[str]:
 
 
 def _atomic_json(path: Path, data: dict[str, Any]) -> None:
-    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     try:
-        tmp.write_text(json.dumps(data), encoding="utf-8")
-        os.replace(tmp, path)
+        write_atomic(path, json.dumps(data))
     except OSError:
-        tmp.unlink(missing_ok=True)
+        pass  # the render goes on; its next save tries again
 
 
 class RenderJob:
@@ -238,13 +236,10 @@ class RenderManager:
         if sidecar:
             target = Path(sidecar["path"])
             check_there(target.parent.parent)
-            tmp = target.with_name(f".{target.name}.{os.getpid()}.tmp")
             try:
-                tmp.write_text(str(sidecar["text"]), encoding="utf-8")
-                os.replace(tmp, target)
+                write_atomic(target, str(sidecar["text"]))
                 job.extras.append(f"exports/{target.name}")
             except OSError as exc:
-                tmp.unlink(missing_ok=True)
                 job.warnings.append(f"The caption file could not be written: {exc}")
 
     @staticmethod

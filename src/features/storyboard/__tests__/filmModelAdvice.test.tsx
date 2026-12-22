@@ -109,6 +109,15 @@ describe("a film's model picker", () => {
     expect(automatic(iris, { ...advice.image[1], advice: [pick({ engineMissing: MFLUX_MISSING })] })).toContain("Iris: This model runs");
   });
 
+  it("a chosen model that is probably too large as well gives both reasons over one Install; one that cannot run here gets none", () => {
+    const klein = (over: Partial<AdvisedModel>): FilmAdvice => ({ ...advice, image: [advice.image[0], { ...advice.image[1], availableLocally: true, engineMissing: SDCPP_INSTALLABLE, ...over }] });
+    const large = { status: "wont-fit", needGb: 60.2, usableGb: 48 };
+    const html = render({ kind: "image", value: "klein" }, klein({ fit: large }));
+    expect(html).toContain("Klein: This model runs on the stable-diffusion.cpp engine, which is not installed yet. It is also probably too large for this computer: it takes about 60.2 GB");
+    expect(html.match(/>Install \(/g)).toHaveLength(1);
+    expect(render({ kind: "image", value: "klein" }, klein({ fit: { ...large, overTotal: true } }))).not.toContain("engine-missing");
+  });
+
   describe("pictures and clips that wait for the same program (one dialog, one Install button)", () => {
     const gapped = (row: AdvisedModel, gap: EngineMissing): AdvisedModel => ({
       ...row, availableLocally: true, engineMissing: gap, advice: row.advice?.map((entry) => ({ ...entry, engineMissing: gap })),
@@ -154,6 +163,14 @@ describe("a film's model picker", () => {
       expect(aged[1]).toContain("Klein: This model needs stable-diffusion.cpp build 1218 or newer.");
       expect(aged[1]).toContain("LTX: This model needs stable-diffusion.cpp build 1220 or newer.");
       expect([installs(aged[0]), installs(aged[1])]).toEqual([0, 1]);
+    });
+
+    it("one that is also too large keeps its own sentence beside the other's, over one button", () => {
+      const large = { ...gapped(ltx, SDCPP_INSTALLABLE), fit: { status: "wont-fit", needGb: 60.2, usableGb: 48 } };
+      const [pictures, clips] = both({ image: [iris, gapped(klein, SDCPP_INSTALLABLE)], video: [wan, large] }, "klein", "ltx");
+      expect(clips).toContain("Klein: This model runs on the stable-diffusion.cpp engine, which is not installed yet. LTX: This model runs");
+      expect(clips).toContain("It is also probably too large for this computer: it takes about 60.2 GB");
+      expect([installs(pictures), installs(clips)]).toEqual([0, 1]);
     });
 
     it("one that waits alone, or for another program, keeps its own place", () => {

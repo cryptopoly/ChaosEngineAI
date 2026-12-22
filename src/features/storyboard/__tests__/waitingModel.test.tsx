@@ -15,6 +15,7 @@ import type { StoryboardProject, WaitingModel } from "../../../types";
 import { failureSentence } from "../failureText";
 import { TimeLine } from "../flow/style/FlowParts";
 import { RestDialog } from "../flow/rest/RestDialog";
+import { ModelsCard } from "../flow/overview/ModelsCard";
 import { TimeTable } from "../flow/overview/TimeTable";
 import { timeRows } from "../flow/overview/overviewLogic";
 import { missingLines, modelsMissingReason } from "../storyboardLogic";
@@ -252,6 +253,12 @@ describe("a film's model that is probably too large for this computer", () => {
     expect(modelsMissingReason(priced)).toBeNull();
     expect(renderToStaticMarkup(<StepModelNote estimate={priced} kind="image" reason={null} />)).toContain(`FLUX.1 Dev: ${WARNED}`);
     expect(renderToStaticMarkup(<StepModelNote estimate={priced} kind="video" reason={null} />)).toBe("");
+    const yes = { accepted: () => true, accept: vi.fn() };
+    const box = renderToStaticMarkup(<StepModelNote estimate={priced} kind="image" reason={null} runAnyway={yes} />);
+    expect(box).toContain('type="checkbox" checked=""');
+    expect(box).toContain("Run anyway. I accept that the backend may crash.");
+    // Nothing to say yes to while Make is off.
+    expect(renderToStaticMarkup(<StepModelNote estimate={priced} kind="image" reason="Not now" runAnyway={yes} />)).not.toContain("checkbox");
     const chosen = line({ level: "warn", code: "keeps-look", tooLarge: figures });
     expect(renderToStaticMarkup(<WaitingModelNote ready={chosen} line="pictures" />)).toContain(WARNED);
     const film = { id: "p1", revision: 1, defaults: {}, shots: [], references: { characters: [], places: [], styles: [] } } as unknown as StoryboardProject;
@@ -265,9 +272,96 @@ describe("a film's model that is probably too large for this computer", () => {
     expect(rest).not.toMatch(/<button[^>]*disabled=""[^>]*>Start<\/button>/);
   });
 
+  it("larger than all the memory: it cannot run, and no screen says that it can be chosen anyway", () => {
+    const over: WaitingModel = { ...flux, tooLarge: { needGb: 90.2, usableGb: 48, overTotal: true } };
+    const said = "FLUX.1 Dev is downloaded, but it cannot run on this computer: it takes about 90.2 GB, more than all of its memory. Choose a smaller model.";
+    const priced = estimate({ missing: ["The project's image model, FLUX.1 Dev, cannot run yet."], waiting: { image: over } });
+    expect(modelsMissingReason(priced)).toBe(said);
+    const html = renderToStaticMarkup(<WaitingModelNote ready={line({ waiting: over })} line="pictures" onOpenAppTab={vi.fn()} />);
+    expect(html).toContain(said);
+    expect(html).toContain(">Get a picture model<");
+  });
+
+  it("without its engine too: both reasons, the engine first, with the way to install it", () => {
+    for (const [engine, button] of [[MFLUX_MISSING, "Open Image Studio"], [SDCPP_MISSING, "Get a picture model"]] as const) {
+      const both: WaitingModel = { ...flux, engineMissing: engine };
+      const said = `FLUX.1 Dev: ${engineMissingText(engine)} It is also probably too large for this computer: it takes about 60.2 GB, and a model can use about 48 GB here, so Automatic would not take it.`;
+      const priced = estimate({ missing: ["No image model can run yet. FLUX.1 Dev is downloaded."], waiting: { image: both } });
+      expect(modelsMissingReason(priced)).toBe(said);
+      for (const html of [
+        renderToStaticMarkup(<StepModelNote estimate={priced} kind="image" reason={modelsMissingReason(priced)} onOpenAppTab={vi.fn()} />),
+        renderToStaticMarkup(<WaitingModelNote ready={line({ code: "engine-missing", waiting: both })} line="pictures" onOpenAppTab={vi.fn()} />),
+        renderToStaticMarkup(<TimeLine estimate={null} count={4} waiting={both} onOpenAppTab={vi.fn()} />),
+      ]) {
+        expect(html).toContain(said);
+        expect(html).toContain(`>${button}<`);
+      }
+      // Chosen for the film: the picker's own notice says both for an engine without a banner of its own (FilmModelAdvice).
+      const chosen = renderToStaticMarkup(<WaitingModelNote ready={line({ code: "engine-missing", waiting: both })} line="pictures" chosen onOpenAppTab={vi.fn()} />);
+      expect(chosen.includes(said)).toBe(engine === MFLUX_MISSING);
+    }
+  });
+
   it("the pickers mark it", () => {
     const row = { id: flux.id, availableLocally: true, fit: { status: "wont-fit" } };
     expect(adviceOptionLabel(t, "FLUX.1 Dev", row, ["pictures-look"])).toBe("FLUX.1 Dev · Probably too large here");
     expect(adviceOptionLabel(t, "FLUX.1 Dev", { ...row, availableLocally: false }, ["pictures-look"])).toBe("FLUX.1 Dev");
+  });
+});
+
+describe("a film whose model is not on this computer", () => {
+  const lost: WaitingModel = { id: "org/Old-Picture-1", name: "Old-Picture-1", absent: "not-offered" };
+  const removed: WaitingModel = { id: "org/ltx-gguf", name: "LTX-2.5", absent: "not-installed" };
+  const LOST = "This film uses Old-Picture-1, which is no longer offered on this computer. Choose another model for the film, under Models on Overview.";
+  const REMOVED = "This film uses LTX-2.5, which is not installed. Install it, or choose another model for the film, under Models on Overview.";
+  const lines = {
+    ...ready,
+    lines: [
+      { id: "pictures", level: "stop", code: "not-offered", model: lost.name, modelId: lost.id, waiting: lost },
+      { id: "clips", level: "stop", code: "not-installed", model: removed.name, modelId: removed.id, waiting: removed },
+    ],
+  } as unknown as LeadReady;
+  const film = {
+    id: "p1", revision: 1, defaults: { imageModel: lost.id, videoModel: removed.id, width: 1280, height: 720 }, shots: [],
+    references: { characters: [], places: [], styles: [] },
+  } as unknown as StoryboardProject;
+
+  it("Overview names it, never by its raw id, and does not say that none is installed", () => {
+    const priced = estimate({ missing: ["The film's image model, Old-Picture-1, is no longer offered."], waiting: { image: lost, video: removed } });
+    const table = renderToStaticMarkup(
+      <TimeTable draftSize={null} fullSize={{ width: 1280, height: 720 }} musicModel="none"
+        rows={timeRows({ shots: 2, seconds: 10, musicSeconds: 10, music: "none", pictures: priced, draftClips: priced, fullClips: priced })} />,
+    );
+    const card = renderToStaticMarkup(
+      <ModelsCard story={{ busy: false, op: vi.fn() } as never} project={film} ready={lines} chat={{ chatModels: [] } as never} onOpenAppTab={vi.fn()}
+        imageModels={[{ id: "org/other", name: "Other" }]} videoModels={[{ id: "org/clip", name: "Clip" }]} />,
+    );
+    for (const html of [table, card]) {
+      expect(html).toContain(LOST);
+      expect(html).toContain(REMOVED);
+      expect(html).not.toMatch(NONE_INSTALLED);
+      expect(html.replace(/value="[^"]*"/g, "")).not.toContain(lost.id);
+    }
+    expect(card).toContain(">Old-Picture-1 (no longer offered)</option>");
+    expect(card).toContain(">Other</option>"); // the picker to choose another with is right there
+    // One way to get a model, under the one that can be downloaded.
+    expect(card).not.toContain('data-testid="get-model-image-models"');
+    expect(card).toContain('data-testid="get-model-video-models"');
+    expect(card).not.toMatch(/Get a (picture|clip) model/);
+  });
+
+  it("the times, the steps and Do the rest say it once, in the app's language", () => {
+    const priced = estimate({ stillSeconds: null, missing: ["The film's image model, Old-Picture-1, is no longer offered."], waiting: { image: lost } });
+    expect(modelsMissingReason(priced)).toBe(LOST);
+    expect(refusalText("The film's image model, Old-Picture-1, is no longer offered.", lines)).toBe(LOST);
+    const html = renderToStaticMarkup(
+      <RestDialog project={film} ready={lines} chat={{ loadedChatModel: "Qwen", chatModels: [{ key: "q", label: "Qwen" }] }} hours={2}
+        rest={{ current: "pictures", steps: [{ id: "pictures", state: "todo" }, { id: "clips", state: "todo" }] }}
+        stepNames={{ style: "Style", cast: "Cast", shots: "Shots", pictures: "Pictures", clips: "Clips", timeline: "Timeline" }}
+        onOpenAppTab={vi.fn()} onStart={vi.fn()} onCancel={vi.fn()} />,
+    );
+    expect(html.split(LOST)).toHaveLength(2);
+    expect(html.split(REMOVED)).toHaveLength(2);
+    expect(html).not.toMatch(NONE_INSTALLED);
   });
 });

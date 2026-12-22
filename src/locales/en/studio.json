@@ -1577,7 +1577,8 @@
     },
     "unknownChip": "Estimate: unknown until the first run",
     "scaled": "Estimated from the measured run",
-    "scaledTitle": "Scaled from a timed run at the model's default settings; not timed at these settings."
+    "scaledTitle": "Scaled from a timed run at the model's default settings; not timed at these settings.",
+    "onProcessor": "Slow without a graphics card; the time is not known"
   },
   "disclosure": {
     "options": "Options",
@@ -3211,7 +3212,12 @@
   "waitingModel": {
     "imageStudio": "Open Image Studio",
     "videoStudio": "Open Video Studio",
-    "tooLarge": "{name} is downloaded, but it is probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here. Automatic leaves it out. You can still choose it for the film, under Models on Overview."
+    "tooLarge": "{name} is downloaded, but it is probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here. Automatic leaves it out. You can still choose it for the film, under Models on Overview.",
+    "alsoTooLarge": "{engine} It is also probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here, so Automatic would not take it.",
+    "overTotal": "{name} is downloaded, but it cannot run on this computer: it takes about {need} GB, more than all of its memory. Choose a smaller model.",
+    "notOffered": "This film uses {name}, which is no longer offered on this computer. Choose another model for the film, under Models on Overview.",
+    "notInstalled": "This film uses {name}, which is not installed. Install it, or choose another model for the film, under Models on Overview.",
+    "notOfferedShort": "No longer offered"
   },
   "emptyPick": {
     "pictures": "No picture model here fits this computer well.",
@@ -4066,7 +4072,8 @@
         "narratorNote": "Reads the lines that have no speaker. Each character's own voice is set on Cast.",
         "openVoice": "Open Voice Models",
         "getModel": "Get a model",
-        "getModelFor": "Get a model for {kind}"
+        "getModelFor": "Get a model for {kind}",
+        "notOffered": "{name} (no longer offered)"
       },
       "time": {
         "picturesWhat": "{n, plural, one {# picture} other {# pictures}}, one a shot",
@@ -4614,7 +4621,8 @@
   "memoryCheck": {
     "caution": "This run needs about {peak} GB of the {free} GB a model can use here. It may be slow; close other apps first.",
     "modelTooLarge": "This model needs about {need} GB at its recommended size, and a model can use about {free} GB here. The run may fail or be very slow; a smaller model will work better.",
-    "runTooLarge": "These settings need about {peak} GB, and a model can use about {free} GB here. The run is likely to fail; at its recommended size this model needs about {need} GB."
+    "runTooLarge": "These settings need about {peak} GB, and a model can use about {free} GB here. The run is likely to fail; at its recommended size this model needs about {need} GB.",
+    "overTotal": "This model needs about {need} GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model."
   },
   "engineMissing": {
     "named": "{name}: {reason}",

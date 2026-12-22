@@ -128,6 +128,11 @@ describe("storyboard api client", () => {
       shotIds: ["s_1"],
       force: false,
     });
+    await startStoryboardBatch("abc", { revision: 4, what: "still", runAnyway: ["image"] });
+    const last = () => fetchMock.mock.calls[fetchMock.mock.calls.length - 1]?.[1]?.body as string;
+    expect(JSON.parse(last()).runAnyway).toEqual(["image"]);
+    await startStoryboardBatch("abc", { revision: 4, what: "still", runAnyway: [] });
+    expect(last()).not.toContain("runAnyway");
     await startStoryboardBatch("abc", { revision: 4, what: "still", draft: true });
     expect(JSON.parse(fetchMock.mock.calls[fetchMock.mock.calls.length - 1]?.[1]?.body as string)).toEqual({
       revision: 4,

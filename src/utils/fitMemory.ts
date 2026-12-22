@@ -8,7 +8,7 @@
 import i18next from "i18next";
 import type { ModelFit } from "../types/models";
 
-export type MemoryFit = Pick<ModelFit, "status" | "needGb" | "usableGb">;
+export type MemoryFit = Pick<ModelFit, "status" | "needGb" | "usableGb" | "overTotal">;
 
 /** The backend's limit for "tight" (``TIGHT_MAX_SHARE`` in ``helpers/fit.py``): above it a run is likely to fail. */
 const DANGER_SHARE = 0.92;
@@ -46,6 +46,12 @@ export function fitReason(fit: MemoryFit & { needGb: number }, judged: FitJudgem
   if (judged.riskLevel === "safe") return null;
   const gb = (value: number) => (value >= 10 ? value.toFixed(0) : value.toFixed(1));
   const figures = { peak: gb(judged.peakGb), need: gb(fit.needGb), free: gb(freeGb) };
+  if (fit.overTotal) {
+    return i18next.t("studio:memoryCheck.overTotal", {
+      ...figures,
+      defaultValue: "This model needs about {need} GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model.",
+    });
+  }
   if (judged.riskLevel === "caution") {
     return i18next.t("studio:memoryCheck.caution", {
       ...figures,

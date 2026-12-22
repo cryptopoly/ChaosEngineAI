@@ -29,7 +29,7 @@ def _maths() -> tuple[str, str, dict[str, Any]]:
     if cpu_load_refusal(8, 16, False) is not None:
         return "fail", "8 GB of weights on 16 GB free were refused", {}
     big = cpu_load_refusal(60, 25, False)
-    if not big or "60.0 GB" not in big or "25.0 GB" not in big:
+    if not big or "66.7 GB" not in big or "25.0 GB" not in big:
         return "fail", f"60 GB of weights on 25 GB free: {big!r}", {}
     gpu = cpu_load_refusal(60, 25, True)
     if not gpu or "GPU runtime" not in gpu:

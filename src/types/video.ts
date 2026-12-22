@@ -247,6 +247,8 @@ export interface VideoGenerationPayload {
   /** Absolute image paths; only for variants with ``acceptsImageInput``. */
   startImagePath?: string;
   endImagePath?: string;
+  /** The person's "Run anyway" for this one run: the backend's memory estimate then does not stop it. */
+  runAnyway?: boolean;
   modelId: string;
   prompt: string;
   negativePrompt?: string;

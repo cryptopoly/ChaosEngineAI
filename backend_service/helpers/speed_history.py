@@ -53,35 +53,13 @@ def _median_of_recent(matched: list[tuple[str, float]]) -> float | None:
     return round(median(tok for _, tok in matched[:_MAX_SAMPLES]), 1)
 
 
-def measured_decode_tok_s(
-    chat_sessions: Iterable[dict[str, Any]],
-    benchmark_runs: Iterable[dict[str, Any]],
-    *,
-    model_path: str | None,
-    model_repo: str | None,
-    strategy: str,
-) -> float | None:
-    """Median tok/s of recent real runs of this model with ``strategy``, or None."""
-    keys = {k for k in (model_path, model_repo) if k}
-    if not keys:
-        return None
-    matched: list[tuple[str, float]] = []
-    for when, record in _samples(chat_sessions, benchmark_runs):
-        if not keys & {record.get(field) for field in _IDENTITY_FIELDS}:
-            continue
-        tok_s = _plain_decode_speed(record, strategy)
-        if tok_s is not None:
-            matched.append((str(when), tok_s))
-    return _median_of_recent(matched)
-
-
 def decode_speed_by_model(
     chat_sessions: Iterable[dict[str, Any]],
     benchmark_runs: Iterable[dict[str, Any]],
     *,
     strategy: str,
 ) -> dict[str, float]:
-    """``measured_decode_tok_s`` for every model at once, keyed by each name a run was recorded under.
+    """Median tok/s of recent real runs with ``strategy``, keyed by each name a run was recorded under.
 
     One pass over the history, for callers that ask about a whole catalogue: asking per model reads every
     message of every chat once per model.

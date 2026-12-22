@@ -66,6 +66,9 @@ DEFAULT_CHAT_CONTEXT_TOKENS = 8192
 CHAT_RUNTIME_SHARE = 0.10
 # Image / video pipelines hold more than the checkpoint (text encoder, VAE, activations).
 MEDIA_SIZE_FACTOR = 1.3
+# The same without a graphics card, where PyTorch runs in full precision: twice a half-precision download, and room to work.
+# stable-diffusion.cpp keeps the file as it is.
+CPU_MEDIA_SIZE_FACTOR = 2.3
 # Decode reads the cache for a typical turn, not the whole window (see helpers.cache).
 _SPEED_KV_TOKENS = 2048
 # Share of a diffusers pipeline's full footprint that is on a discrete card at once under model CPU offload (one
@@ -449,9 +452,10 @@ def _media_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[
     size = _positive(variant.get("sizeGb"))
     if size is None:
         return None
+    factor = CPU_MEDIA_SIZE_FACTOR if hardware.kind == "cpu" and variant.get("engine") != "sdcpp" else MEDIA_SIZE_FACTOR
     return (
-        size * MEDIA_SIZE_FACTOR,
-        f"Estimated from the {size:.1f} GB download (x{MEDIA_SIZE_FACTOR:g} for the pipeline)",
+        size * factor,
+        f"Estimated from the {size:.1f} GB download (x{factor:g} for the pipeline)",
         "estimated",
     )
 
@@ -579,7 +583,7 @@ def variant_fit(
         if status == "wont-fit" and usable < most and need <= most + _SHARE_EPSILON:
             status = "tight"
         usable, slow = most, status == "tight"
-        if slow:
+        if status != "wont-fit":
             reason += ". Works without a graphics card, but slowly"
     offload: dict[str, Any] | None = None
     if kind == "chat" and status == "wont-fit" and hardware.kind == "cuda" and not hardware.unified:
@@ -601,8 +605,12 @@ def variant_fit(
     }
     if offload is not None:
         result["offload"] = offload
+    if kind != "chat" and need > hardware.total_gb and (hardware.kind != "cuda" or hardware.unified):
+        result["overTotal"] = True  # more than all the memory there is: the check before a run never lets it start
     if slow:
         result["slow"] = True  # it runs on the processor, in most of the memory: the advice says so
+    if kind != "chat" and _without_card(hardware):
+        result["onProcessor"] = True  # no time is known for such a computer: the Studios say that it will be slow
     return result
 
 

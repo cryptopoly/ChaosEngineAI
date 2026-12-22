@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from backend_service.mlx_worker_cancel import check as check_cancelled
 from backend_service.mlx_worker_prompt import (
     _build_prompt_text,
     _merge_runtime_notes,
@@ -112,6 +113,7 @@ def generate_dflash(state: WorkerState, request: dict[str, Any]) -> dict[str, An
         prompt_tokens_override=prompt_tokens,
         runtime_context=runtime_context,
     ):
+        check_cancelled()  # upstream has an event for each step of the prompt reading too
         if isinstance(event, SummaryEvent):
             summary = event
             continue
@@ -264,6 +266,7 @@ def generate_ddtree(state: WorkerState, request: dict[str, Any]) -> dict[str, An
         max_new_tokens=int(request.get("maxTokens") or 256),
         tree_budget=state.tree_budget,
         stop_token_ids=stop_ids,
+        on_step=check_cancelled,
     )
 
     # Decode output tokens

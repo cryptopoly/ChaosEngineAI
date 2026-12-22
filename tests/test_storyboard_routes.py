@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from backend_service.app import create_app
 from backend_service.mcp_bridge import files
 from backend_service.storyboard import store as store_module
-from tests.storyboard_fixtures import FakeGenerators, fake_mp4, png
+from tests.storyboard_fixtures import FakeGenerators, fake_mp4, on_a_mac, png
 
 H = {"Authorization": "Bearer app-token"}
 
@@ -28,6 +28,7 @@ def fake_wiring(gens):
 
 class StoryboardRouteCase(unittest.TestCase):
     def setUp(self):
+        on_a_mac(self)
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name)

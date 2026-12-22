@@ -252,6 +252,17 @@ class AdviceTests(unittest.TestCase):
                 self.assertEqual([p["id"] for p in left.values() if engine_presence.engine_of(ROWS.get(p["id"]) or {}) == "sdcpp"], [])
                 self.assertEqual([p["engineMissing"] for p in left.values() if p["engineMissing"]], [])
 
+    def test_a_computer_without_a_card_gets_picks_that_need_no_install(self):
+        linux = sdcpp_release.Host("linux", "x86_64", glibc=(2, 39), vulkan=False)
+        for host, facts in ((replace(OTHER_CARD, vulkan=False), {"platform": "win32", "arch": "amd64"}),
+                            (linux, {"platform": "linux", "arch": "x86_64"})):
+            with self.subTest(facts["platform"]), on(host):
+                machine = hardware_class({"totalMemoryGb": 64, **facts})
+                self.assertEqual((machine.label, sdcpp_release.choose(host)[0]), ("CPU only, 64 GB RAM", None))
+                picks = picked(picks_on(machine, missing={"sdcpp"}))
+                self.assertTrue(picks)
+                self.assertEqual([p["id"] for p in picks.values() if p["engineMissing"] or engine_presence.engine_of(ROWS.get(p["id"]) or {}) == "sdcpp"], [])
+
     def test_the_family_best_fit_skips_it_too(self):
         from backend_service.helpers.fit import annotate_fit
 
@@ -377,7 +388,9 @@ class VulkanTests(unittest.TestCase):
 
         self.assertEqual((media_usable_gb(plain), media_usable_gb(graphics)), (24.0, 19.2))
         between = {"id": "x", "runtimeFootprintCpuGb": 22.0}
-        self.assertEqual([variant_fit(between, "image", pc)["status"] for pc in (plain, graphics)], ["tight", "wont-fit"])
+        fits = [variant_fit(between, "image", pc) for pc in (plain, graphics)]
+        self.assertEqual([fit["status"] for fit in fits], ["tight", "wont-fit"])
+        self.assertEqual([fit.get("onProcessor") for fit in fits], [True, None])  # "Slow without a graphics card" is not said there
         from backend_service.helpers import hardware_class as module
 
         for system, vram, loader, expected in (("win32", None, True, True), ("linux", None, True, True), ("linux", None, False, False),
@@ -484,6 +497,36 @@ class PicksForTheUserTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in told["models"]], ["black-forest-labs/flux-3-image-klein"])
         self.assertEqual(told["models"][0]["fit"], "tight")
         self.assertIn("without a graphics card, but slowly", told["models"][0]["fitReason"])
+
+    def test_the_agent_recommends_what_the_studios_recommend(self):
+        """It listed the best fit of each family, newest first: at 48 GB without a card the agent said SDXL and the
+        Studio FLUX 3 Klein."""
+        from backend_service.catalog import VIDEO_MODEL_FAMILIES
+        from backend_service.helpers.fit import annotate_fit
+        from backend_service.helpers.model_advice import advice_for, jobs_for
+
+        pcs = [({"platform": "win32", "arch": "amd64", "totalMemoryGb": gb}, ("sdcpp",)) for gb in (32, 48, 64, 128)]
+        macs = [({"platform": "darwin", "arch": "arm64", "totalMemoryGb": gb}, ()) for gb in (16, 36, 64, 128)]
+        for facts, missing in pcs + macs:
+            here = hardware_class(facts)
+            for kind, catalogue in (("image", IMAGE_MODEL_FAMILIES), ("video", VIDEO_MODEL_FAMILIES)):
+                with absent(*missing):
+                    families = engine_presence.mark_missing_engines([copy.deepcopy(f) for f in catalogue])
+                annotate_fit(families, kind, here)
+                with self.subTest(facts, kind=kind), mock.patch.object(bridge_models, "_families", return_value=families), \
+                        mock.patch("backend_service.helpers.hardware_class.host_hardware_class", return_value=here):
+                    told = bridge_models.recommend(object(), kind, limit=10)
+                    picks = advice_for(kind, families)
+                    best = [picks[job]["best"]["id"] for job in jobs_for(kind) if picks[job]["best"]]
+                    faster = [picks[job]["faster"]["id"] for job in jobs_for(kind) if picks[job]["faster"]]
+                    self.assertEqual([r["id"] for r in told["models"]], list(dict.fromkeys([*best, *faster])))
+                    # The best one is on the disk already: it is named, not left out without a word.
+                    for family in families:
+                        for variant in family["variants"]:
+                            variant["availableLocally"] = bool(best) and variant["id"] == best[0]
+                    again = bridge_models.recommend(object(), kind, limit=10)
+                    self.assertNotIn(best[0] if best else None, [r["id"] for r in again["models"]])
+                    self.assertEqual("installed already" in again.get("note", ""), bool(best))
 
     def test_the_ready_check_names_the_engine(self):
         from backend_service.routes import storyboard

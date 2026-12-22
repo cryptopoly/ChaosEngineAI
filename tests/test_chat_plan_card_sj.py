@@ -79,12 +79,12 @@ class PlanCardStreamTests(unittest.TestCase):
     def new_session(self):
         return lead_session(self)  # a lead's thread: the only kind with the studio tools (D0230)
 
-    def open_stream(self, session_id, prompt):
+    def open_stream(self, session_id, prompt, **fields):
         from backend_service.state import generation
 
         captured = {}
         with mock.patch.object(generation, "StreamingResponse", lambda body, **kw: captured.setdefault("body", body)):
-            self.state.generate_stream(generation.GenerateRequest(sessionId=session_id, prompt=prompt),
+            self.state.generate_stream(generation.GenerateRequest(sessionId=session_id, prompt=prompt, **fields),
                                        app_request=SimpleNamespace(app=self.client.app))
         body = captured["body"]
         for chunk in body:
@@ -173,6 +173,22 @@ class PlanCardStreamTests(unittest.TestCase):
         listed = next(s for s in saved_sessions(self.client) if s["id"] == session["id"])
         self.assertEqual(listed["messages"][-1]["text"], "Queued.")
         self.assertEqual(listed["title"], "Paint a rose")
+
+    def test_a_message_sent_again_does_not_go_on_without_its_window(self):
+        """The reloaded window shows the old reply, so it would never see the card, and the chat would stay busy."""
+        session = self.new_session()
+        self.runtime.replies = [result("I made one.")]
+        self.client.post("/api/chat/generate/stream",
+                         json={"sessionId": session["id"], "prompt": "Paint a rose", "messageId": "q"})
+        before = saved_sessions(self.client)
+        self.runtime.replies = [result("", [call("generate_image", {"prompt": "rose"}, "c1")]), result("Queued.")]
+        self.open_stream(session["id"], "Paint a rose", replaces=["q", "q-reply"]).close()
+        deadline = time.monotonic() + 5
+        while studio_gate.turn_running(session["id"]) and time.monotonic() < deadline:
+            time.sleep(0.02)
+        self.assertFalse(studio_gate.turn_running(session["id"]))
+        messages = {s["id"]: s["messages"] for s in saved_sessions(self.client)}
+        self.assertEqual(messages, {s["id"]: s["messages"] for s in before})
 
 
 if __name__ == "__main__":

@@ -22,6 +22,7 @@ import os
 import time
 from typing import Any
 
+from backend_service import mlx_worker_cancel
 from backend_service.mlx_worker_io import emit_progress
 
 
@@ -39,12 +40,11 @@ CANCELLED_MESSAGE = "Benchmark cancelled."
 def raise_if_cancelled(request: dict[str, Any]) -> None:
     """Stop between two items when the app has asked for it.
 
-    The worker reads one request at a time from stdin, so a cancel cannot
-    arrive as a message while an eval runs. The app names a file in the
-    request (``cancelFile``) and creates it to cancel; the model stays loaded.
+    The app names a file in the request (``cancelFile``) and creates it to
+    cancel; a cancel message for the request counts too. The model stays loaded.
     """
     cancel_file = request.get("cancelFile")
-    if cancel_file and os.path.exists(str(cancel_file)):
+    if mlx_worker_cancel.asked() or (cancel_file and os.path.exists(str(cancel_file))):
         raise RuntimeError(CANCELLED_MESSAGE)
 
 

@@ -8,10 +8,11 @@ run in background threads and are polled. Files are served only from inside a pr
 
 from __future__ import annotations
 
+import functools
 import re
 import secrets
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Callable, Literal, Sequence
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
@@ -55,6 +56,8 @@ class BatchRequest(_Body):
     draft: bool | None = None
     count: int | None = None  # variations: 1, 2 or 4 a shot (checked in ``variations.check_request``, a 400 that says so)
     takeId: str | None = Field(None, max_length=64)  # more-clips, one shot: the take whose picture the clips start from
+    # The person's "Run anyway" for the film's too large picture or clip model, for this run only.
+    runAnyway: list[Literal["image", "video"]] = Field(default_factory=list, max_length=2)
 
 
 class RenderRequest(_Body):
@@ -144,9 +147,9 @@ def _guard(fn: Any, *args: Any, **kwargs: Any) -> Any:
 # ---- shared with the agent tools ----
 def start_batch(request: Request, project_id: str, revision: int | None, what: str,
                 shot_ids: list[str] | None, force: bool, draft: bool | None = False,
-                count: int | None = None, take_id: str | None = None) -> Any:
+                count: int | None = None, take_id: str | None = None, run_anyway: Sequence[str] = ()) -> Any:
     draft = draft if what.startswith("more-") else bool(draft)  # only a variation reads None (the size rule)
-    batch = build_batch(request, project_id, what, shot_ids, force, draft, count, take_id)
+    batch = build_batch(request, project_id, what, shot_ids, force, draft, count, take_id, run_anyway=run_anyway)
     batch.start(revision)
     batch.start_thread()
     return batch
@@ -154,7 +157,7 @@ def start_batch(request: Request, project_id: str, revision: int | None, what: s
 
 def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str] | None, force: bool,
                 draft: bool | None = False, count: int | None = None, take_id: str | None = None,
-                batch_id: str | None = None) -> Any:
+                batch_id: str | None = None, run_anyway: Sequence[str] = ()) -> Any:
     """A batch wired to the studio generators and priced for the project's models, not yet started (``start`` for a
     new batch, ``resume`` for a paused one: ``batch_id`` is the paused record's id, which the generators tag their
     heavy-queue tickets with, so the batch's Cancel finds them)."""
@@ -178,6 +181,7 @@ def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str
                   # A redo keeps the pass of the take it redoes, so a draft take is redone at the draft size.
                   draft_sizes=_draft_sizes(project, draft_image, video) if draft or what.startswith(("redo-", "more-")) else None,
                   final_image_model=str(final_image["id"]) if final_image else None)
+    batch.run_anyway = tuple(run_anyway)
     if batch_id is not None:
         batch.id = batch_id
     wiring = studio_generators(request, batch.id, folder)
@@ -300,7 +304,7 @@ def redo(project_id: str, body: RevisionOnly) -> dict[str, Any]:
 @router.post("/api/storyboard/projects/{project_id}/batches")
 def create_batch(request: Request, project_id: str, body: BatchRequest) -> dict[str, Any]:
     batch = _guard(start_batch, request, project_id, body.revision, body.what, body.shotIds, body.force, body.draft,
-                   body.count, body.takeId)
+                   body.count, body.takeId, body.runAnyway)
     return {"batchId": batch.id, **_batch_info(project_id, batch.id)}
 
 
@@ -321,9 +325,10 @@ def _project_variant(request: Request, kind: str, model: str | None) -> tuple[di
         # The pick just made goes in, so the catalogue and the memory are not read again to make it a second time.
         return _pick_variant(make_context(request), kind, model or str((picked or {}).get("id") or "") or None), None
     except ToolError:
-        waiting = bridge_models.downloaded_without_engine(state, kind, model)
+        waiting = bridge_models.waiting_model(state, kind, model)
         if waiting:
-            return None, f"The project's {kind} model, {waiting[0]}, cannot run yet. {waiting[1]}"
+            return None, (f"The project's {kind} model, {waiting['name']}, cannot run{'' if waiting.get('absent') else ' yet'}. "
+                          f"{bridge_models.waiting_reason(waiting)}")
         return None, f"The project's {kind} model ({model}) is not installed. Install it under {area} > Models, or pick another in Project settings."
 
 
@@ -350,7 +355,7 @@ def _final_model(request: Request, project: Any) -> str | None:
 def _draft_variant(request: Request, project: Any, image: dict[str, Any] | None) -> dict[str, Any] | None:
     """The still model for drafts: the fastest installed one when it beats the project's model at this size,
     else the project's own. A draft is for speed; the final pass uses the quality model."""
-    from backend_service.helpers.time_estimate import variant_seconds
+    from backend_service.helpers.time_estimate import curve_seconds
     from backend_service.mcp_bridge import models as bridge_models
 
     from backend_service.lead.guard import LEAD_PROJECT
@@ -373,8 +378,8 @@ def _draft_variant(request: Request, project: Any, image: dict[str, Any] | None)
         if picture_slots(image) > 0 and picture_slots(fast_variant) == 0:
             return image  # a draft keeps the cast's pictures: the quicker model would take them as words only
     w, h = project.defaults.width, project.defaults.height
-    fast_s = variant_seconds(fast_variant, "image", w, h)
-    own_s = variant_seconds(image, "image", w, h) if image is not None else None
+    fast_s = curve_seconds(fast_variant, "image", w, h)
+    own_s = curve_seconds(image, "image", w, h) if image is not None else None
     if fast_s is not None and (image is None or (own_s is not None and fast_s < own_s)):
         return fast_variant
     return image  # a time that is not known for either model changes nothing
@@ -446,7 +451,19 @@ def _planned(request: Request, project: Any, planned: PlannedShots) -> tuple[Any
     return copy, [s.id for s in copy.shots], min(planned.refs, picture_slots(image))
 
 
+def _reads_catalogue_once(handler: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(handler)
+    def run(*args: Any, **kwargs: Any) -> Any:
+        from backend_service.mcp_bridge.models import one_catalogue
+
+        with one_catalogue():
+            return handler(*args, **kwargs)
+
+    return run
+
+
 @router.post("/api/storyboard/projects/{project_id}/estimate")
+@_reads_catalogue_once
 def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> dict[str, Any]:
     """Time, peak memory and disk for a batch of shots (what Make would run), from this project's measured takes
     or the catalog. Never fails for a missing model: ``missing`` says what to install.
@@ -509,7 +526,8 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
 
 
 def _waiting(request: Request, project: Any, **unusable: bool) -> dict[str, Any]:
-    """Per kind no model is used for, the one on the disk and why (``waiting_model``), for the screens to say so."""
+    """Per kind no model is used for, the one on the disk or chosen for the film and why (``waiting_model``), for the
+    screens to say so."""
     from backend_service.mcp_bridge.models import waiting_model
 
     found = {kind: waiting_model(request.app.state.chaosengine, kind, film_model_id(request, project, kind))

@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse
 
 from backend_service.i18n import localized_detail
 from backend_service.helpers.hf_errors import missing_model_files_message
+from backend_service.helpers.huggingface import _hf_repo_snapshot_dir
 from backend_service.helpers.video import (
     _VIDEO_MLX_TEXT_ENCODER_ALLOW_PATTERNS,
     _find_video_variant,
@@ -180,6 +181,28 @@ def _whole_need(variant: dict[str, Any], body: VideoGenerationRequest | None) ->
         return None
 
 
+def _cpu_clip_refusal(variant: dict[str, Any], available_gb: float) -> str | None:
+    """Why the weights of this clip model cannot be loaded on a computer without a graphics card, or None. The picture
+    loader has this check of its own; a clip's load has none, and one that does not fit ends the whole backend."""
+    from types import SimpleNamespace
+
+    from backend_service.helpers.engine_presence import engine_of
+    from backend_service.helpers.gpu import nvidia_gpu_present
+    from backend_service.helpers.hardware_class import host_hardware_class
+    from backend_service.image_runtime import device
+    from backend_service.image_runtime.transformer_loaders import cached_gguf_path
+    from backend_service.video_runtime.transformer_loaders import preferred_torch_dtype
+
+    root = _hf_repo_snapshot_dir(str(variant.get("repo") or ""))
+    if host_hardware_class().kind != "cpu" or engine_of(variant) is not None or root is None:
+        return None
+    # The loader's own choice for the processor, asked with the names of the types: this needs no torch.
+    dtype = preferred_torch_dtype(SimpleNamespace(float32="float32", float16="float16", bfloat16="bfloat16"), "cpu")
+    gguf = variant.get("ggufFile") and cached_gguf_path(str(variant.get("ggufRepo") or variant["repo"]), str(variant["ggufFile"]))
+    held = device.cpu_held_gb(root, {"default": dtype}, transformer_file=gguf or None)
+    return device.cpu_load_refusal(held, available_gb, nvidia_gpu_present())
+
+
 def _video_memory_gate(
     request: Request,
     variant: dict[str, Any],
@@ -199,7 +222,9 @@ def _video_memory_gate(
     """
     state = request.app.state.chaosengine
 
-    def memory_refusal(credit_gb: float = 0.0) -> tuple[dict[str, Any] | None, float, float]:
+    yes = body is not None and body.runAnyway
+
+    def memory_refusal(credit_gb: float = 0.0, run_anyway: bool = False) -> tuple[dict[str, Any] | None, float, float]:
         """The gate now, or with ``credit_gb`` more counted as free (what the chat model would give back)."""
         from backend_service.helpers.memory_gate import (
             adjust_for_resident,
@@ -208,6 +233,7 @@ def _video_memory_gate(
             gate_video_generation,
             model_memory_gb,
             snapshot_memory_signals,
+            total_memory_gb,
         )
         from backend_service.helpers.render_need import video_render_size, video_terms
         from backend_service.helpers.video import _find_video_variant_by_repo
@@ -238,11 +264,16 @@ def _video_memory_gate(
                           from_picture=bool(body is not None and (body.startImagePath or body.endImagePath))),
             size_available_gb=resident["size_available_gb"],
             reuse_resident=resident["reuse"],
+            total_gb=total_memory_gb(),
+            run_anyway=run_anyway,
         )
+        if refused is None and run_anyway and not resident["reuse"]:
+            held = _cpu_clip_refusal(variant, available_gb)
+            refused = {"code": "memory_gate_video_model_too_large", "message": held} if held else None
         return refused, available_gb, pressure_percent
 
     try:
-        refusal, available_gb, pressure_percent = memory_refusal()
+        refusal, available_gb, pressure_percent = memory_refusal(run_anyway=yes)
     except Exception as gate_exc:
         state.add_log("video", "warning", f"Memory gate skipped: {gate_exc}")
         return
@@ -250,7 +281,7 @@ def _video_memory_gate(
     from backend_service.helpers.chat_room import make_room
 
     if make_room(state, lambda credit: memory_refusal(credit)[0], need_gb=_whole_need(variant, body)):
-        refusal, available_gb, pressure_percent = memory_refusal()
+        refusal, available_gb, pressure_percent = memory_refusal(run_anyway=yes)
     if refusal is not None:
         state.add_log(
             "video", "warning",

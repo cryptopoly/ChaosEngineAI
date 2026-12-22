@@ -38,6 +38,8 @@ export function PromptPhaseIndicator({ phase }: PromptPhaseIndicatorProps) {
   const label =
     phase === "prompt_eval"
       ? t("promptPhase.processingPrompt", { defaultValue: "Processing prompt" })
+      : phase === "finishing_stopped"
+      ? t("promptPhase.finishingStopped", { defaultValue: "Finishing the stopped reply" })
       : t("promptPhase.generating", { defaultValue: "Generating" });
   const className = `prompt-phase-indicator prompt-phase-indicator--${phase}`;
 

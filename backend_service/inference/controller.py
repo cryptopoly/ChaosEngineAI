@@ -31,6 +31,7 @@ from backend_service.reasoning_split import (
     ThinkingTokenFilter,
     strip_thinking_tokens as _strip_thinking_tokens,
 )
+from backend_service.helpers.addon_python import python_gone_reason
 from backend_service.helpers.text_gguf import shared_table_for
 from backend_service.helpers.request_guards import (
     SCHEMA_FALLBACK_NOTE,
@@ -51,6 +52,7 @@ from backend_service.inference._constants import (
     MLX_LOAD_TIMEOUT_SECONDS,
     WORKSPACE_ROOT,
 )
+from backend_service.inference._ended_engine import forget_ended_engine
 from backend_service.inference.base import (
     BackendCapabilities,
     BaseInferenceEngine,
@@ -82,6 +84,8 @@ from backend_service.inference.binaries import (
     llama_install_hint,
 )
 from backend_service.inference.capabilities import (
+    _MTPLX_VENV,
+    _TENSORFOLD_VENV,
     _capability_cache,
     _capability_lock,
     _initial_backend_capabilities,
@@ -789,7 +793,7 @@ class RuntimeController:
                 f"{match.family.title} is not served by TensorFold 1.x. It needs the older Python "
                 "TensorFold install (0.6.6), which is not installed."
             )
-        return (
+        return python_gone_reason("TensorFold", _TENSORFOLD_VENV) or (
             "TensorFold backend requested but not installed. "
             "Install it from the launch settings or the Setup tab."
         )
@@ -869,6 +873,9 @@ class RuntimeController:
                 if match.family.min_memory_gb
                 else ""
             )
+            gone = python_gone_reason("TensorFold", _TENSORFOLD_VENV)
+            if gone:
+                raise RuntimeError(f"{match.family.title} runs only on TensorFold. {gone}{needs}")
             raise RuntimeError(
                 f"{match.family.title} runs only on TensorFold, which is not installed. "
                 f"Install it from the launch settings or the Setup tab, then load the model again.{needs}"
@@ -972,10 +979,10 @@ class RuntimeController:
         # Before TensorFold, whose family match also reads the model type: these packs are MTPLX's own format.
         if hint in {"mlx", "auto", "mtplx"} and is_mtplx_only(canonical_repo, model_ref, target):
             if not self.capabilities.mtplxAvailable:
-                raise RuntimeError(
+                raise RuntimeError(python_gone_reason("MTPLX", _MTPLX_VENV) or (
                     "This model is packed for MTPLX 3 and no other engine loads it. It needs an Apple silicon Mac "
                     "with MTPLX installed or updated from the launch settings."
-                )
+                ))
             return MtplxEngine(self.capabilities)
         tensorfold = self._select_tensorfold(
             hint=hint,
@@ -2252,6 +2259,7 @@ class RuntimeController:
         return False
 
     def status(self, *, active_requests: int = 0, requests_served: int = 0) -> dict[str, Any]:
+        forget_ended_engine(self)
         # A load moves engines between the warm pool and the active slot, and for a moment a worker it is about to use
         # is in neither, so this poll would stop it (SC-3). Every load and unload cleans up by itself at its end.
         if not self._load_or_unload_running():

@@ -46,7 +46,7 @@ export function ImageStudioGenerateStrip({
 }: ImageStudioGenerateStripProps) {
   const { t } = useTranslation("studio");
   const engineCheck = useSdcppCheck(selectedImageVariant?.engineMissing, selectedImageVariant?.id);
-  const imageGenerateBlockedByDanger = dangerBlocked(imageSafety.riskLevel, dangerOverrideAck);
+  const imageGenerateBlockedByDanger = Boolean(imageSafety.cannotRun) || dangerBlocked(imageSafety.riskLevel, dangerOverrideAck);
   // No real model, engine or runtime: Generate stays off and says why, as in Video Studio (the backend refuses too).
   const imageNotReadyReason: string | null = !selectedImageVariant || imageBusy
     ? null
@@ -64,6 +64,8 @@ export function ImageStudioGenerateStrip({
     imageBusy || !selectedImageVariant || imageGenerateBlockedByDanger || imageNotReadyReason !== null;
   const imageGenerateTitle = imageNotReadyReason
     ? imageNotReadyReason
+    : imageSafety.cannotRun
+    ? imageSafety.reason ?? undefined
     : imageGenerateBlockedByDanger
     ? t("imageStudio.generateTitle.dangerBlocked", {
         defaultValue: "Danger-level configuration — tick the acknowledgement in the run estimate to proceed.",
@@ -78,6 +80,7 @@ export function ImageStudioGenerateStrip({
     <>
       <RunEstimateStrip
         hideUnknown
+        onProcessor={selectedImageVariant?.fit?.onProcessor}
         seconds={seconds}
         peakGb={selectedImageVariant && imageSafety.modelFootprintGb > 0 ? imageSafety.estimatedPeakGb : null}
         totalGb={selectedImageVariant && imageSafety.modelFootprintGb > 0 ? imageSafety.deviceMemoryGb : null}
@@ -86,7 +89,7 @@ export function ImageStudioGenerateStrip({
         risk={selectedImageVariant ? imageRiskShown : "safe"}
         cardMemoryUnknown={imageSafety.cardMemoryUnknown}
         busy={busyAdvice}
-        ack={{ checked: dangerOverrideAck, onChange: onAckChange }}
+        ack={imageSafety.cannotRun ? undefined : { checked: dangerOverrideAck, onChange: onAckChange }}
         action={
           <button
             className="primary-button"

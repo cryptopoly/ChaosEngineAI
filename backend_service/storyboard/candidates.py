@@ -122,7 +122,7 @@ def measured_ratios(project: Project, variant: dict[str, Any] | None, name: str 
     """For each of this project's candidates made with this model: its seconds over the catalogue's time at its size
     with its reference pictures counted (``estimate.reference_factor``), so a figure for any size and any number of
     references is that time there times the median. Empty when the row has no catalogue time."""
-    from backend_service.helpers.time_estimate import variant_seconds
+    from backend_service.helpers.time_estimate import curve_seconds
     from backend_service.storyboard.estimate import reference_factor
 
     name = name or (variant or {}).get("name")
@@ -132,7 +132,7 @@ def measured_ratios(project: Project, variant: dict[str, Any] | None, name: str 
         for c in ref.candidates:
             if not (c.seconds and name and c.model == name and kind):
                 continue
-            there = variant_seconds(variant, "image", *candidate_make.size(project, kind))
+            there = curve_seconds(variant, "image", *candidate_make.size(project, kind))
             if there:
                 out.append(float(c.seconds) / (there * reference_factor(len(c.references))))
     return out
@@ -143,11 +143,11 @@ def estimate(project: Project, variant: dict[str, Any] | None, count: int, width
     """The time for ``count`` candidates made with ``refs`` reference pictures: this project's candidates made with
     this model (measured), scaled to this size and number of references, else the catalogue figure at this size
     (estimated); None when neither is known. A reference picture adds about a picture's time (``reference_factor``)."""
-    from backend_service.helpers.time_estimate import variant_seconds
+    from backend_service.helpers.time_estimate import curve_seconds, variant_seconds
     from backend_service.storyboard.estimate import reference_factor
 
     name = model_name or (variant or {}).get("name")
-    here = variant_seconds(variant, "image", width, height)
+    here = curve_seconds(variant, "image", width, height)
     ratios = measured_ratios(project, variant, name) if here else []
     times = [c.seconds / reference_factor(len(c.references)) for r in project.references.all() for c in r.candidates
              if c.seconds and name and c.model == name]
@@ -155,7 +155,7 @@ def estimate(project: Project, variant: dict[str, Any] | None, count: int, width
         per, basis = float(statistics.median(ratios)) * here, "measured"
     elif times:
         per, basis = float(statistics.median(times)), "measured"
-    elif here:
+    elif here and variant_seconds(variant, "image", width, height):
         per, basis = float(here), "estimated"
     else:
         return None
@@ -201,7 +201,7 @@ def price(request: Any, project: Project, ref_id: str, count: int, model: str | 
     modelName, width, height, references, note, estimate, missing, waiting}``; ``missing`` names a picture model to
     install when none can run, or says why the one on the disk is not used (``waiting``: ``waiting_model``).
     ``ValueError`` for an unknown reference."""
-    from backend_service.mcp_bridge.models import waiting_model, waiting_reason
+    from backend_service.mcp_bridge.models import waiting_model, waiting_sentence
     from backend_service.storyboard.store import default_store
 
     kind = kind_of(project, ref_id)
@@ -214,7 +214,7 @@ def price(request: Any, project: Project, ref_id: str, count: int, model: str | 
     except NoPictureModel:
         # Like the batch estimate: no picture model is an answer, not an error (a plain sentence in ``missing``).
         waiting = waiting_model(request.app.state.chaosengine, "image", candidate_make.model_id(request, project, model))
-        reason = f"{waiting['name']} is downloaded. {waiting_reason(waiting)}" if waiting else NO_MODEL_SENTENCE
+        reason = waiting_sentence(waiting) if waiting else NO_MODEL_SENTENCE
         return {"count": job.count, "model": None, "modelName": None, "width": None, "height": None, "references": [],
                 "note": None, "estimate": None, "missing": [reason], "waiting": waiting}
     return {**job.model_dump(mode="json", include={"model", "modelName", "width", "height", "references", "note",

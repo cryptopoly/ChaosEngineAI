@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.persistence import write_json_atomic
-from backend_service.helpers.secret_store import when_free
+from backend_service.helpers.atomic_file import when_free
 
 # Small state the user made. ``secrets.json`` and ``agent_access.json`` are left out on purpose: they stay in the
 # profile folder, never in a folder that may be synced.

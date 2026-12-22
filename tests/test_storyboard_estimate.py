@@ -184,6 +184,21 @@ class EstimateRouteTests(StoryboardRouteCase):
         self.assertTrue(any("image model" in line for line in out["missing"]), out["missing"])
         self.assertTrue(any("video model" in line for line in out["missing"]), out["missing"])
 
+    def test_the_catalogue_is_read_once_for_each_kind(self):
+        from unittest import mock
+
+        from backend_service.helpers import images, video
+
+        pid, _data = self.create(shots=2)
+        for named in ({}, {"imageModel": "black-forest-labs/FLUX.1-dev", "videoModel": "Lightricks/LTX-Video"}):
+            self.op(pid, self.get(f"/projects/{pid}")["project"]["revision"], "edit_project", {"defaults": named})
+            with mock.patch.object(images, "_image_model_payloads", wraps=images._image_model_payloads) as pictures, \
+                    mock.patch.object(video, "_video_model_payloads", wraps=video._video_model_payloads) as clips:
+                self.post(f"/projects/{pid}/estimate", {"what": "both"})
+                self.assertEqual((pictures.call_count, clips.call_count), (1, 1))
+                self.post(f"/projects/{pid}/estimate", {"what": "both"})  # each estimate reads it anew
+                self.assertEqual((pictures.call_count, clips.call_count), (2, 2))
+
     def test_shots_not_written_yet_are_priced_with_their_reference_pictures(self):
         """Run 2, film B: Do the rest's dialog read "about 9 s" for 8 minutes, as the shots were not written yet."""
         from unittest import mock

@@ -6,12 +6,36 @@
 import { useEffect, useState } from "react";
 import type { JobProgress } from "../types";
 
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * One formatter per locale and options: building one takes far longer than using it, and the chat list and the
+ * thread format every row on every render (PF-4). A formatter keeps the time zone it was built in, so the zone's
+ * offset is part of the key and a computer that changes zone gets a new one.
+ */
 function safeFormat(locale: string, options: Intl.DateTimeFormatOptions, date: Date): string {
-  try {
-    return new Intl.DateTimeFormat(locale || undefined, options).format(date);
-  } catch {
-    return new Intl.DateTimeFormat(undefined, options).format(date);
+  const key = `${locale}|${date.getTimezoneOffset()}|${JSON.stringify(options)}`;
+  let format = dateFormats.get(key);
+  if (!format) {
+    try {
+      format = new Intl.DateTimeFormat(locale || undefined, options);
+    } catch {
+      format = new Intl.DateTimeFormat(undefined, options);
+    }
+    dateFormats.set(key, format);
   }
+  return format.format(date);
+}
+
+const relativeFormats = new Map<string, Intl.RelativeTimeFormat>();
+
+function relativeFormat(locale: string): Intl.RelativeTimeFormat {
+  let format = relativeFormats.get(locale);
+  if (!format) {
+    format = new Intl.RelativeTimeFormat(locale || undefined, { numeric: "auto" });
+    relativeFormats.set(locale, format);
+  }
+  return format;
 }
 
 export function isValidTime(ms: unknown): ms is number {
@@ -50,7 +74,7 @@ export function formatThreadTime(ms: number, locale: string, now: number = Date.
   const days = Math.round((startOfDay(today) - startOfDay(date)) / 86_400_000);
   if (days > 0 && days < 31) {
     try {
-      const rtf = new Intl.RelativeTimeFormat(locale || undefined, { numeric: "auto" });
+      const rtf = relativeFormat(locale);
       return days < 7 ? rtf.format(-days, "day") : rtf.format(-Math.floor(days / 7), "week");
     } catch {
       // fall through to the date

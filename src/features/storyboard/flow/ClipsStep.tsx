@@ -191,7 +191,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
           ) : null}
         </div>
         {/* A size that does not fit is said below, with the length that does. */}
-        <StepModelNote estimate={overFull || overDraft ? null : estimates.draft ?? estimates.full} kind="video" reason={noModel} onOpenAppTab={deps.onOpenAppTab} />
+        <StepModelNote estimate={overFull || overDraft ? null : estimates.draft ?? estimates.full} kind="video" reason={noModel} onOpenAppTab={deps.onOpenAppTab} runAnyway={story.runAnyway} />
         {missing.length > 0 && !clockInBar ? (
           <TimeLine figure={missingTime} basis={basisText(tf, missingTime)}
             what={model

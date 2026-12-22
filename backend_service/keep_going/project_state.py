@@ -394,10 +394,13 @@ def film_state(project: Any, folder: Path) -> FilmState:
 def no_music_model() -> str | None:
     """Why ``make_music`` cannot run on this computer now, or None when it can."""
     try:
-        from backend_service.mcp_bridge.models import music_model
+        from backend_service.mcp_bridge.models import music_model, waiting_model, waiting_sentence
         from backend_service.music_runtime import readiness_error, resolve_variant
 
-        return None if music_model(None, instrumental=True) else readiness_error(resolve_variant(None))
+        if music_model(None, instrumental=True):
+            return None
+        waiting = waiting_model(None, "music")  # on the disk, but too large: nothing takes it by itself
+        return waiting_sentence(waiting) if waiting else readiness_error(resolve_variant(None))
     except Exception:  # noqa: BLE001 - unknown: the tool's own error says it
         return None
 

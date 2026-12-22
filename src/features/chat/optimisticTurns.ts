@@ -7,7 +7,8 @@
  *
  * * ``appendOptimisticTurn`` — push a user message + an empty assistant
  *   message in ``prompt_eval`` phase. Renders before the first SSE event
- *   so the typing indicator shows immediately on send.
+ *   so the typing indicator shows immediately on send. A retry passes the
+ *   messages before it, which is all that stays on screen meanwhile.
  * * ``replaceOptimisticAssistant`` — fill the empty assistant turn with
  *   the final text once the stream completes. Falls back to appending a
  *   fresh user/assistant pair if the optimistic turn was already
@@ -15,22 +16,34 @@
  * * ``rollbackOptimisticTurn`` — drop the empty optimistic pair when
  *   the stream errors before producing any text.
  *
+ * The pair is found by the message's id, which the backend uses too (the
+ * reply's is the same with ``-reply``).
+ *
  * Extracted from ``src/hooks/useChat.ts`` as part of the v0.8.0 Phase
  * 2c-4 refactor. The hook now thin-wraps each one.
  */
 
 import type { Dispatch, SetStateAction } from "react";
-import type { ChatSession, WorkspaceData } from "../../types";
+import type { ChatMessage, ChatSession, WorkspaceData } from "../../types";
 import { titleFromPrompt } from "../../utils/chat";
 
 
 type WorkspaceSetter = Dispatch<SetStateAction<WorkspaceData>>;
 
 
+/** An id for a new message. Not ``crypto.randomUUID``, which a page opened over plain http from another computer lacks. */
+export function newMessageId(): string {
+  const random = crypto.getRandomValues(new Uint32Array(3));
+  return `${Date.now().toString(36)}-${Array.from(random, (part) => part.toString(36)).join("")}`;
+}
+
+
 export function appendOptimisticTurn(
   setWorkspace: WorkspaceSetter,
   sessionId: string,
   prompt: string,
+  messageId: string,
+  before?: ChatMessage[],
 ): void {
   const updatedAt = new Date().toLocaleString();
   setWorkspace((current) => ({
@@ -46,9 +59,10 @@ export function appendOptimisticTurn(
               : session.title,
             updatedAt,
             messages: [
-              ...session.messages,
-              { role: "user" as const, text: prompt, metrics: null, createdAt: Date.now() },
+              ...(before ?? session.messages),
+              { id: messageId, role: "user" as const, text: prompt, metrics: null, createdAt: Date.now() },
               {
+                id: `${messageId}-reply`,
                 role: "assistant" as const,
                 text: "",
                 reasoning: "",
@@ -81,10 +95,19 @@ function isUntitledFirstTurn(session: ChatSession): boolean {
 }
 
 
+/** The last two messages are this turn's, and nothing was written of its reply yet. */
+function endsWithEmptyTurn(messages: ChatMessage[], messageId: string): boolean {
+  const last = messages[messages.length - 1];
+  return last?.role === "assistant" && !last.text && !last.metrics && messages[messages.length - 2]?.id === messageId;
+}
+
+
+/** For a message the backend never got: its two bubbles have no id, since no thread but this one has them. */
 export function replaceOptimisticAssistant(
   setWorkspace: WorkspaceSetter,
   sessionId: string,
   prompt: string,
+  messageId: string,
   text: string,
 ): void {
   const updatedAt = new Date().toLocaleString();
@@ -92,21 +115,12 @@ export function replaceOptimisticAssistant(
     ...current,
     chatSessions: current.chatSessions.map((session) => {
       if (session.id !== sessionId) return session;
-      const messages = [...session.messages];
-      const last = messages[messages.length - 1];
-      const previous = messages[messages.length - 2];
-      if (
-        last?.role === "assistant" &&
-        !last.text &&
-        !last.metrics &&
-        previous?.role === "user" &&
-        previous.text === prompt
-      ) {
-        messages[messages.length - 1] = { ...last, text };
-      } else {
-        messages.push({ role: "user", text: prompt, metrics: null });
-        messages.push({ role: "assistant", text, metrics: null });
-      }
+      const before = endsWithEmptyTurn(session.messages, messageId) ? session.messages.slice(0, -2) : session.messages;
+      const messages: ChatMessage[] = [
+        ...before,
+        { role: "user", text: prompt, metrics: null, createdAt: Date.now() },
+        { role: "assistant", text, metrics: null },
+      ];
       return { ...session, updatedAt, messages };
     }),
   }));
@@ -116,26 +130,15 @@ export function replaceOptimisticAssistant(
 export function rollbackOptimisticTurn(
   setWorkspace: WorkspaceSetter,
   sessionId: string,
-  prompt: string,
+  messageId: string,
 ): void {
   setWorkspace((current) => ({
     ...current,
-    chatSessions: current.chatSessions.map((session) => {
-      if (session.id !== sessionId) return session;
-      const messages = [...session.messages];
-      const last = messages[messages.length - 1];
-      const previous = messages[messages.length - 2];
-      if (
-        last?.role === "assistant" &&
-        !last.text &&
-        !last.metrics &&
-        previous?.role === "user" &&
-        previous.text === prompt
-      ) {
-        return { ...session, messages: messages.slice(0, -2) };
-      }
-      return session;
-    }),
+    chatSessions: current.chatSessions.map((session) =>
+      session.id === sessionId && endsWithEmptyTurn(session.messages, messageId)
+        ? { ...session, messages: session.messages.slice(0, -2) }
+        : session,
+    ),
   }));
 }
 

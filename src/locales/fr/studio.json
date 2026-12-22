@@ -1577,7 +1577,8 @@
     },
     "unknownChip": "Estimation : inconnue avant la première exécution",
     "scaled": "Estimé d'après l'exécution mesurée",
-    "scaledTitle": "Calculé à partir d'une exécution chronométrée avec les réglages par défaut du modèle ; non chronométré avec ces réglages."
+    "scaledTitle": "Calculé à partir d'une exécution chronométrée avec les réglages par défaut du modèle ; non chronométré avec ces réglages.",
+    "onProcessor": "Lent sans carte graphique ; durée inconnue"
   },
   "disclosure": {
     "options": "Options",
@@ -3211,7 +3212,12 @@
   "waitingModel": {
     "imageStudio": "Ouvrir le Studio image",
     "videoStudio": "Ouvrir le Studio vidéo",
-    "tooLarge": "{name} est téléchargé, mais probablement trop grand pour cet ordinateur : il demande environ {need} Go, et un modèle peut utiliser environ {usable} Go ici. « Automatique » l’écarte. Vous pouvez tout de même le choisir pour le film, sous Modèles dans la Vue d’ensemble."
+    "tooLarge": "{name} est téléchargé, mais probablement trop grand pour cet ordinateur : il demande environ {need} Go, et un modèle peut utiliser environ {usable} Go ici. « Automatique » l’écarte. Vous pouvez tout de même le choisir pour le film, sous Modèles dans la Vue d’ensemble.",
+    "alsoTooLarge": "{engine} Il est aussi probablement trop grand pour cet ordinateur : il lui faut environ {need} Go, et un modèle peut utiliser environ {usable} Go ici. « Automatique » ne le prendrait donc pas.",
+    "overTotal": "{name} est téléchargé, mais ne peut pas fonctionner sur cet ordinateur : il demande environ {need} Go, plus que toute sa mémoire. Choisissez un modèle plus petit.",
+    "notOffered": "Ce film utilise {name}, qui n’est plus proposé sur cet ordinateur. Choisissez un autre modèle pour le film, sous Modèles dans la Vue d’ensemble.",
+    "notInstalled": "Ce film utilise {name}, qui n’est pas installé. Installez-le ou choisissez un autre modèle pour le film, sous Modèles dans la Vue d’ensemble.",
+    "notOfferedShort": "N’est plus proposé"
   },
   "emptyPick": {
     "pictures": "Aucun modèle d’image ne convient bien à cet ordinateur.",
@@ -4066,7 +4072,8 @@
         "narratorNote": "Lit les répliques sans personnage. La voix de chaque personnage se règle dans Distribution.",
         "openVoice": "Ouvrir les modèles de voix",
         "getModel": null,
-        "getModelFor": null
+        "getModelFor": null,
+        "notOffered": "{name} (n’est plus proposé)"
       },
       "time": {
         "picturesWhat": "{n, plural, one {# image} other {# images}}, une par plan",
@@ -4614,7 +4621,8 @@
   "memoryCheck": {
     "caution": "Cette génération demande environ {peak} Go sur les {free} Go qu’un modèle peut utiliser ici. Elle peut être lente ; fermez d’abord les autres applications.",
     "modelTooLarge": "Ce modèle demande environ {need} Go à sa taille recommandée, et un modèle peut utiliser environ {free} Go ici. La génération peut échouer ou être très lente ; un modèle plus petit conviendra mieux.",
-    "runTooLarge": "Ces réglages demandent environ {peak} Go, et un modèle peut utiliser environ {free} Go ici. La génération risque fort d’échouer ; à sa taille recommandée, ce modèle demande environ {need} Go."
+    "runTooLarge": "Ces réglages demandent environ {peak} Go, et un modèle peut utiliser environ {free} Go ici. La génération risque fort d’échouer ; à sa taille recommandée, ce modèle demande environ {need} Go.",
+    "overTotal": "Ce modèle demande environ {need} Go, plus que toute la mémoire de cet ordinateur : il ne peut pas fonctionner ici. Choisissez un modèle plus petit."
   },
   "engineMissing": {
     "named": "{name} : {reason}",

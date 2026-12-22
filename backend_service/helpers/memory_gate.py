@@ -18,10 +18,19 @@ Decision factors:
 If either signal trips its limit, refuse with a structured message the UI
 can render verbatim. Callers receive `None` on success or a dict with `code`
 and `message`.
+
+How old a reading can be: system memory (``available_memory_gb``,
+``snapshot_memory_signals``) is read anew for every caller and never kept, so
+no gate judges an old figure. That is affordable because macOS is asked by
+system call; it started a program and walked every process on the machine for
+each reading before. Free GPU memory (``cuda_free_vram_gb``) is kept for two
+seconds unless the caller asks for ``fresh``.
 """
 
 from __future__ import annotations
 
+import functools
+import os
 from typing import Any
 
 
@@ -44,7 +53,8 @@ CHAT_MAX_PRESSURE_PERCENT = 98.0
 # strained enough that an OOM during inference would wedge the laptop.
 IMAGE_MIN_AVAILABLE_GB = 4.0
 # Weights are mapped into memory twice while a pipeline loads, so a model
-# needs more free memory than its on-disk size.
+# needs more free memory than its on-disk size. A figure that is a whole peak
+# is asked for as the screens show it (``render_need.image_terms``).
 IMAGE_MODEL_HEADROOM = 1.1
 IMAGE_MAX_PRESSURE_PERCENT = 95.0
 
@@ -112,6 +122,38 @@ def _fitting_size(
     return max(256, int(width * scale) // 64 * 64), max(256, int(height * scale) // 64 * 64)
 
 
+def total_memory_gb() -> float:
+    """All the memory this computer has, in GB."""
+    import psutil
+
+    return psutil.virtual_memory().total / (1024 ** 3)
+
+
+def _model_refusal(*, code: str, label: str, noun: str, purpose: str, close: str, need_gb: float, available_gb: float,
+                   total_gb: float | None, run_anyway: bool) -> dict[str, Any] | None:
+    """Refusal for a model whose own figure is above the free memory. A yes lifts it (``run_anyway``), except for one
+    larger than all the memory there is: that ends in a killed backend or a frozen computer."""
+    if available_gb >= need_gb:
+        return None
+    if total_gb is not None and need_gb > total_gb:
+        return {
+            "code": code,
+            "message": (
+                f"{label} needs about {need_gb:.0f} GB of free memory {purpose}, and this computer has {total_gb:.0f} GB "
+                f"in all, so it cannot run here. Pick a smaller or quantized {noun} model."
+            ),
+        }
+    if run_anyway:
+        return None
+    return {
+        "code": code,
+        "message": (
+            f"{label} needs about {need_gb:.0f} GB of free memory {purpose}, but only {available_gb:.1f} GB is "
+            f"available. {close} pick a smaller or quantized {noun} model."
+        ),
+    }
+
+
 def _size_refusal(
     *,
     code: str,
@@ -127,10 +169,16 @@ def _size_refusal(
     frames: int | None,
     reference_frames: int | None,
     memory_name: str = "memory",
+    total_gb: float | None = None,
+    run_anyway: bool = False,
 ) -> dict[str, Any] | None:
-    """Refusal for a size that does not fit in the free memory, or None when it does."""
+    """Refusal for a size that does not fit in the free memory, or None when it does (``run_anyway`` and ``total_gb`` as
+    in ``_model_refusal``)."""
     need_gb = load_gb + extra_gb
     if extra_gb <= 0 or available_gb >= need_gb:
+        return None
+    over_total = total_gb is not None and need_gb > total_gb
+    if run_anyway and not over_total:
         return None
     fit_w, fit_h = _fitting_size(
         width, height,
@@ -150,8 +198,11 @@ def _size_refusal(
     return {
         "code": code,
         "message": (
-            f"A {width}x{height} {noun} with {label} needs {need_text}, but only {available_gb:.1f} GB "
-            f"is available. Try {fit_w}x{fit_h} or smaller, or close other apps and unload models."
+            f"A {width}x{height} {noun} with {label} needs {need_text}, "
+            + (f"and this computer has {total_gb:.0f} GB in all. Try {fit_w}x{fit_h} or smaller."
+               if over_total else
+               f"but only {available_gb:.1f} GB is available. Try {fit_w}x{fit_h} or smaller, or close other apps and "
+               "unload models.")
         ),
     }
 
@@ -249,6 +300,8 @@ def gate_image_generation(
     headroom: float = IMAGE_MODEL_HEADROOM,
     size_available_gb: float | None = None,
     reuse_resident: bool = False,
+    total_gb: float | None = None,
+    run_anyway: bool = False,
 ) -> dict[str, Any] | None:
     """Pre-flight check for image generation. Returns refusal or None.
 
@@ -274,18 +327,18 @@ def gate_image_generation(
     ``size_available_gb`` is the free GPU memory on a CUDA host: the size term is then judged
     against it (the extra memory a large size needs lives on the card, not in system RAM) and the
     model's own load is left to the card's offload modes.
+    ``run_anyway`` is the person's yes to this one run: it lifts the two estimates of what the run takes (the model's
+    figure and the size's extra), which may be too high. It never lifts the floor of free memory, the pressure ceiling,
+    or a run that takes more than all of ``total_gb``: past those the computer itself stops working. (A full graphics
+    card is an error the run survives, so the size's extra there is not held to a total.)
     """
-    if model_gb and available_gb < model_gb * headroom:
-        label = model_name or "This image model"
-        return {
-            "code": "memory_gate_image_model_too_large",
-            "message": (
-                f"{label} needs about {model_gb * headroom:.0f} GB "
-                f"of free memory to load, but only {available_gb:.1f} GB is "
-                "available. Close other apps, or pick a smaller or quantized "
-                "image model."
-            ),
-        }
+    refusal = _model_refusal(
+        code="memory_gate_image_model_too_large", label=model_name or "This image model", noun="image", purpose="to load",
+        close="Close other apps, or", need_gb=(model_gb or 0.0) * headroom, available_gb=available_gb, total_gb=total_gb,
+        run_anyway=run_anyway,
+    ) if model_gb else None
+    if refusal is not None:
+        return refusal
     if width and height and reference_pixels:
         refusal = _size_refusal(
             code="memory_gate_image_size_too_large",
@@ -303,6 +356,8 @@ def gate_image_generation(
             frames=None,
             reference_frames=None,
             memory_name="GPU memory" if size_available_gb is not None else "memory",
+            total_gb=None if size_available_gb is not None else total_gb,
+            run_anyway=run_anyway,
         )
         if refusal is not None:
             return refusal
@@ -344,6 +399,8 @@ def gate_video_generation(
     footprint_gb: float | None = None,
     size_available_gb: float | None = None,
     reuse_resident: bool = False,
+    total_gb: float | None = None,
+    run_anyway: bool = False,
 ) -> dict[str, Any] | None:
     """Pre-flight check for video generation. Returns refusal or None.
 
@@ -358,19 +415,15 @@ def gate_video_generation(
     that does not fit is refused before loading, as for images. The size
     arguments work as for images; a clip longer than ``reference_frames``
     scales the extra memory for a size above the reference by the length ratio.
-    ``size_available_gb`` works as for images (free GPU memory on a CUDA host).
+    ``size_available_gb`` works as for images (free GPU memory on a CUDA host), and so do ``total_gb`` and ``run_anyway``.
     """
-    if model_gb and available_gb < model_gb * VIDEO_MODEL_HEADROOM:
-        label = model_name or "This video model"
-        return {
-            "code": "memory_gate_video_model_too_large",
-            "message": (
-                f"{label} needs about {model_gb * VIDEO_MODEL_HEADROOM:.0f} GB "
-                f"of free memory to run, but only {available_gb:.1f} GB is "
-                "available. Close other apps or unload the chat model, or pick "
-                "a smaller or quantized video model."
-            ),
-        }
+    refusal = _model_refusal(
+        code="memory_gate_video_model_too_large", label=model_name or "This video model", noun="video", purpose="to run",
+        close="Close other apps or unload the chat model, or", need_gb=(model_gb or 0.0) * VIDEO_MODEL_HEADROOM,
+        available_gb=available_gb, total_gb=total_gb, run_anyway=run_anyway,
+    ) if model_gb else None
+    if refusal is not None:
+        return refusal
     if width and height and reference_pixels:
         refusal = _size_refusal(
             code="memory_gate_video_size_too_large",
@@ -389,6 +442,8 @@ def gate_video_generation(
             frames=frames,
             reference_frames=reference_frames,
             memory_name="GPU memory" if size_available_gb is not None else "memory",
+            total_gb=None if size_available_gb is not None else total_gb,
+            run_anyway=run_anyway,
         )
         if refusal is not None:
             return refusal
@@ -479,33 +534,89 @@ def _macos_reclaimable_gb(total_bytes: int) -> float | None:
     Mac that the OS would hand over without a swap. ``kern.memorystatus_level``
     is the percentage the OS uses for its own memory-pressure decisions.
     """
-    import subprocess
     import sys
 
     if sys.platform != "darwin":
         return None
-    try:
-        result = subprocess.run(
-            ["sysctl", "-n", "kern.memorystatus_level"],
-            capture_output=True, text=True, timeout=2, check=True,
-        )
-        level = float(result.stdout.strip())
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return None
-    if not 0.0 < level <= 100.0:
+    level = _memorystatus_level()
+    if level is None or not 0 < level <= 100:
         return None
     return total_bytes * level / 100.0 / (1024 ** 3)
+
+
+@functools.lru_cache(maxsize=1)
+def _libsystem() -> Any:
+    """macOS's C library (Darwin only)."""
+    import ctypes
+
+    return ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
+
+
+def _memorystatus_level() -> int | None:
+    """``kern.memorystatus_level`` in percent (Darwin only); None when it cannot be read."""
+    try:
+        import ctypes
+
+        value = ctypes.c_int(0)
+        size = ctypes.c_size_t(ctypes.sizeof(value))
+        failed = _libsystem().sysctlbyname(
+            b"kern.memorystatus_level", ctypes.byref(value), ctypes.byref(size), None, ctypes.c_size_t(0),
+        )
+        return None if failed else value.value
+    except Exception:
+        return None
+
+
+_PROC_PPID_ONLY = 6  # sys/proc_info.h: list the processes whose parent is the given one
+_MAX_CHILDREN = 4096
+
+
+def _macos_direct_children(pid: int) -> list[int]:
+    """The processes ``pid`` started, asked of the kernel in one call. Raises OSError when it cannot answer."""
+    import ctypes
+
+    pids = (ctypes.c_int * _MAX_CHILDREN)()
+    ctypes.set_errno(0)
+    size = _libsystem().proc_listpids(
+        ctypes.c_uint32(_PROC_PPID_ONLY), ctypes.c_uint32(pid), ctypes.byref(pids), ctypes.c_int(ctypes.sizeof(pids)),
+    )
+    # 0 is "no children" as well as "failed"; only errno tells them apart.
+    if size <= 0 and ctypes.get_errno():
+        raise OSError(ctypes.get_errno(), "proc_listpids")
+    return [child for child in pids[:max(0, size) // ctypes.sizeof(ctypes.c_int)] if child > 0]
+
+
+def child_pids(pid: int) -> list[int]:
+    """Every process below ``pid``, its children's children too.
+
+    ``psutil`` asks each process on the machine for its parent to answer this (64 ms of CPU with 1,300 processes,
+    against 0.5 ms), so on macOS the kernel is asked instead; ``psutil`` answers elsewhere, and when that fails.
+    """
+    import sys
+
+    if sys.platform == "darwin":
+        try:
+            found: list[int] = []
+            to_ask = [pid]
+            while to_ask:
+                fresh = [child for child in _macos_direct_children(to_ask.pop()) if child not in found]
+                found += fresh
+                to_ask += fresh
+            return found
+        except Exception:  # noqa: BLE001 - psutil below still knows
+            pass
+    import psutil
+
+    return [child.pid for child in psutil.Process(pid).children(recursive=True)]
 
 
 def _worker_footprint_gb() -> float:
     """Physical footprint of this backend's child processes (model workers and servers), in GB."""
     try:
-        import psutil
-
-        children = psutil.Process().children(recursive=True)
+        children = child_pids(os.getpid())
     except Exception:
         return 0.0
-    return sum(process_footprint_bytes(child.pid) for child in children) / (1024 ** 3)
+    return sum(process_footprint_bytes(pid) for pid in children) / (1024 ** 3)
 
 
 def available_memory_gb(total_bytes: int, psutil_available_bytes: int) -> float:
@@ -559,10 +670,9 @@ def process_footprint_bytes(pid: int) -> int:
     try:
         import ctypes
 
-        libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
         # rusage_info_v2: a 16-byte uuid, then uint64 fields; ri_phys_footprint is the eighth.
         buffer = (ctypes.c_uint64 * 32)()
-        if libc.proc_pid_rusage(ctypes.c_int(pid), ctypes.c_int(2), ctypes.byref(buffer)) != 0:
+        if _libsystem().proc_pid_rusage(ctypes.c_int(pid), ctypes.c_int(2), ctypes.byref(buffer)) != 0:
             return 0
         return int(buffer[2 + 7])
     except Exception:

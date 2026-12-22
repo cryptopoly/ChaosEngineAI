@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { StoryboardEstimate } from "../../../api/storyboard";
+import { MFLUX_MISSING } from "../../../components/models/__tests__/fixtures";
 import { RunBar, type RunBarProps } from "../RunBar";
 
 const noop = () => undefined;
@@ -27,6 +28,15 @@ describe("Storyboard run bar", () => {
     expect(html).toContain("No video model is installed.");
     expect(html).toMatch(/class="primary-button" disabled="" title="No video model is installed.">Make 3 missing</);
     expect(html).toMatch(/disabled="" title="No video model is installed.">Make all unlocked</);
+  });
+
+  it("says why a model on the disk is not used in the app's language, in the list and on the buttons", () => {
+    const klein = { id: "org/klein", name: "Klein", engineMissing: MFLUX_MISSING };
+    const html = bar({ estimate: estimate({ seconds: null, peakGb: null, missing: ["No image model can run yet. Klein is downloaded."], waiting: { image: klein } }) });
+    const line = "Klein: This model runs on the mflux engine, which is not installed yet.";
+    expect(html).toContain(`<li class="muted-text">${line}</li>`);
+    expect(html).toContain(`title="${line}"`);
+    expect(html).not.toContain("is downloaded");
   });
 
   it("holds Make drafts too while a model is missing", () => {

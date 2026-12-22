@@ -112,16 +112,6 @@ class RunawayGuardTests(unittest.TestCase):
         guard.feed("Wait, I will write 'Qwen3.5'. Let me try again.\n")
         guard.flush()  # Should not raise — count reset on different line
 
-    def test_detects_thinking_heading(self):
-        guard = RunawayGuard()
-        guard.feed("Thinking Process:\n")
-        self.assertTrue(guard.saw_thinking_heading)
-
-    def test_no_thinking_heading_in_normal_text(self):
-        guard = RunawayGuard()
-        guard.feed("Hello! I can help you with that.\n")
-        self.assertFalse(guard.saw_thinking_heading)
-
     def test_detects_reasoning_loop(self):
         guard = RunawayGuard(max_reasoning_lines=10)
         with self.assertRaises(RuntimeError) as ctx:
@@ -849,10 +839,10 @@ class MultimodalGenerationTests(unittest.TestCase):
     These tests cover the helper plumbing in ``WorkerState``:
     - ``_decode_images_to_paths`` materialises base64 images to temp files
     - ``_vlm_generate_kwargs`` forwards temperature + top_p
-    - ``_generate_multimodal`` calls ``mlx_vlm.generate`` with image paths
+    - ``_generate_multimodal`` calls ``mlx_vlm.stream_generate`` with image paths
     - ``_stream_generate_multimodal`` emits chunks via ``_emit``
 
-    The actual mlx_vlm.generate / stream_generate calls are mocked so the
+    The actual mlx_vlm.stream_generate calls are mocked so the
     tests run without loading a real VLM (they're 5-15 GB on disk).
     """
 
@@ -933,23 +923,25 @@ class MultimodalGenerationTests(unittest.TestCase):
         self.assertNotIn("temperature", kwargs)
         self.assertNotIn("top_p", kwargs)
 
-    def test_generate_multimodal_passes_image_paths_to_vlm_generate(self):
+    def test_generate_multimodal_passes_image_paths_to_mlx_vlm(self):
         import base64
         import sys
 
         worker = self._make_worker_with_multimodal()
 
-        # Stub mlx_vlm.generate to capture invocation.
+        # Stub mlx_vlm.stream_generate to capture invocation.
         captured = {}
 
-        def _fake_generate(model, processor, prompt, image=None, **kwargs):
+        def _fake_stream(model, processor, prompt, image=None, **kwargs):
             captured["model"] = model
             captured["processor"] = processor
             captured["prompt"] = prompt
             captured["image"] = image
             captured["kwargs"] = kwargs
-            return SimpleNamespace(
-                text="Final answer about the cat.",
+            yield SimpleNamespace(text="Final answer ", finish_reason=None)
+            yield SimpleNamespace(text="a block still being denoised", is_draft=True)
+            yield SimpleNamespace(
+                text="about the cat.",
                 finish_reason="stop",
                 prompt_tokens=10,
                 generation_tokens=8,
@@ -959,7 +951,7 @@ class MultimodalGenerationTests(unittest.TestCase):
             )
 
         # Stub mlx_vlm module hierarchy. Falls back to existing if installed.
-        fake_mlx_vlm = SimpleNamespace(generate=_fake_generate)
+        fake_mlx_vlm = SimpleNamespace(stream_generate=_fake_stream)
         fake_prompt_utils = SimpleNamespace(
             apply_chat_template=lambda processor, config, messages, **kw: "RENDERED"
         )
@@ -997,11 +989,11 @@ class MultimodalGenerationTests(unittest.TestCase):
 
         captured = {}
 
-        def _fake_generate(model, processor, prompt, image=None, **kwargs):
+        def _fake_stream(model, processor, prompt, image=None, **kwargs):
             captured["image"] = image
-            return SimpleNamespace(text="Hi.")
+            yield SimpleNamespace(text="Hi.")
 
-        fake_mlx_vlm = SimpleNamespace(generate=_fake_generate)
+        fake_mlx_vlm = SimpleNamespace(stream_generate=_fake_stream)
         fake_prompt_utils = SimpleNamespace(
             apply_chat_template=lambda *args, **kw: "PROMPT"
         )

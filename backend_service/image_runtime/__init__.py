@@ -82,6 +82,7 @@ from backend_service.image_runtime.transformer_loaders import (
     preferred_execution_device,
     preferred_torch_dtype,
     should_use_model_cpu_offload,
+    cached_gguf_path,
     try_load_gguf_transformer,
     try_load_int8wo_flux_transformer,
     try_load_nf4_flux_transformer,
@@ -704,15 +705,13 @@ class DiffusersTextToImageEngine:
             device = self._preferred_execution_device(repo, detected_device)
             own_loader = flux3_modular if is_flux3_modular_repo(repo) else moss_image if is_moss_repo(repo) else None
             if device == "cpu":
-                from backend_service.helpers.gpu import nvidia_gpu_present
-                from backend_service.helpers.memory_gate import snapshot_memory_signals
-
-                refusal = cpu_load_refusal(
-                    cpu_held_gb(local_root, own_loader.PRECISION if own_loader else None),
-                    snapshot_memory_signals()[0], nvidia_gpu_present(),
+                # What the loader below asks for, by name: each part's, or one type for the whole pipeline.
+                cpu_precision = own_loader.PRECISION if own_loader else {
+                    "default": str(self._preferred_torch_dtype(torch, repo, device)).rsplit(".", 1)[-1],
+                }
+                self._check_cpu_load(
+                    local_root, cpu_precision, cached_gguf_path(gguf_repo or repo, gguf_file) if gguf_file else None,
                 )
-                if refusal:
-                    raise RuntimeError(refusal)
             if own_loader is not None:
                 # FLUX.3 ships a modular pipeline only, MOSS-Image a pipeline in its own code (vendored here): each
                 # has its own loader and placement.
@@ -774,6 +773,9 @@ class DiffusersTextToImageEngine:
                 )
                 if quantized_transformer is not None:
                     pipeline_kwargs["transformer"] = quantized_transformer
+                elif device == "cpu":
+                    # The pipeline would load its own full transformer instead: count that one before it does.
+                    self._check_cpu_load(local_root, cpu_precision, None, gguf_note)
                 if gguf_note:
                     IMAGE_PROGRESS.set_phase(PHASE_LOADING, message=gguf_note)
             # FU-023 Nunchaku / SVDQuant — preferred path on CUDA when the
@@ -1048,6 +1050,19 @@ class DiffusersTextToImageEngine:
                     mps_backend()
             except Exception:
                 pass
+
+    def _check_cpu_load(
+        self, root: Path, precision: dict[str, str], transformer_file: Path | None, note: str | None = None,
+    ) -> None:
+        """Stop a load on the processor whose weights do not fit in the free RAM (``cpu_load_refusal``)."""
+        from backend_service.helpers.gpu import nvidia_gpu_present
+        from backend_service.helpers.memory_gate import snapshot_memory_signals
+
+        refusal = cpu_load_refusal(
+            cpu_held_gb(root, precision, transformer_file=transformer_file), snapshot_memory_signals()[0], nvidia_gpu_present(),
+        )
+        if refusal:
+            raise RuntimeError(f"{note} {refusal}" if note else refusal)
 
     def _preferred_torch_dtype(
         self,

@@ -261,6 +261,23 @@ describe("Video Studio shapes", () => {
 });
 
 describe("Video Studio danger gate", () => {
+  it("on the processor it says that the run will be slow, with no time", () => {
+    const fit = { status: "tight" as const, needGb: 30, usableGb: 48, headroomPct: 37, reason: "", basis: "estimated" as const, onProcessor: true };
+    const html = render({}, { fit, estimatedGenerationSeconds: null });
+    expect(html).toContain("Slow without a graphics card; the time is not known");
+    expect(html).not.toMatch(/About \d+ (s|min)/);
+  });
+
+  it("offers no tick box for a model larger than all the memory: the backend refuses it whatever the person says", () => {
+    const fit = { status: "wont-fit" as const, needGb: 90, usableGb: 48, headroomPct: -88, reason: "", basis: "estimated" as const };
+    expect(render({}, { fit })).toContain("Run anyway");
+    const html = render({}, { fit: { ...fit, overTotal: true } });
+    expect(html).not.toContain("Run anyway");
+    expect(html).not.toContain("Likely to crash");
+    expect(generateButton(html)).toContain("disabled");
+    expect(html).toContain("This model needs about 90 GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model.");
+  });
+
   // 4K x 161 frames on a 24 GB card is past the safe envelope for any model
   const heavy = { videoWidth: 3840, videoHeight: 2160, videoNumFrames: 161 };
 

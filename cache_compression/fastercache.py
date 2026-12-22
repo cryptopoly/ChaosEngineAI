@@ -64,9 +64,6 @@ class FasterCacheStrategy(CacheStrategy):
     def applies_to(self) -> frozenset[str]:
         return frozenset({"image", "video"})
 
-    def recommended_thresholds(self) -> dict[str, float]:
-        return {"image": 2.0, "video": 2.0}
-
     def apply_diffusers_hook(
         self,
         pipeline: Any,

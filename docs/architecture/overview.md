@@ -30,7 +30,6 @@ ChaosEngineAI is three cooperating processes joined by HTTP:
 │  ├─ catalog/       — curated text / image / video lists │
 │  ├─ helpers/       — system stats, settings, persist    │
 │  ├─ rag/           — workspace knowledge stack          │
-│  ├─ mcp/           — stdio JSON-RPC tool client         │
 │  └─ tools/         — built-in agent tools               │
 └─────────────────────────────────────────────────────────┘
                           │

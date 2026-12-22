@@ -284,7 +284,7 @@ class GenerateLosslessTests(unittest.TestCase):
             logits = self.model(mx.array([[token]]), cache=cache)[0, -1]
         return tokens
 
-    def _run(self, budget, prompt, count, *, stop=None):
+    def _run(self, budget, prompt, count, *, stop=None, **options):
         from backend_service import ddtree
 
         reference = self._greedy(prompt, count + 16)
@@ -314,6 +314,7 @@ class GenerateLosslessTests(unittest.TestCase):
                 max_new_tokens=count,
                 tree_budget=budget,
                 stop_token_ids=stop,
+                **options,
             )
         return result, reference, compacted
 
@@ -333,6 +334,24 @@ class GenerateLosslessTests(unittest.TestCase):
         # The oracle ranks the true token second at some depths, so wider
         # trees must accept paths that leave the flat top-1 order.
         self.assertGreater(off_chain, 0)
+
+    def test_on_step_can_end_the_run_at_the_prompt_and_at_every_cycle(self):
+        class Stopped(BaseException):
+            pass
+
+        steps = 0
+
+        def on_step():
+            nonlocal steps
+            steps += 1
+            if steps == stop_at:
+                raise Stopped
+
+        prompt = [5, 9, 13, 2, 40, 41, 7, 8, 3]
+        for stop_at in (1, 3):  # the only part of the prompt; the second cycle
+            with self.subTest(stop_at=stop_at), self.assertRaises(Stopped):
+                steps = 0
+                self._run(8, prompt, 60, on_step=on_step)
 
     def test_stops_at_a_stop_token(self):
         prompt = [5, 9, 13, 2, 40, 41, 7, 8, 3]

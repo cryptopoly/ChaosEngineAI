@@ -50,10 +50,10 @@ _PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
                           "403 client error", "connection error", "could not connect", "offline mode",
                           "failed to resolve", "max retries exceeded")),
     ("engine-missing", (" engine, which is not installed",)),  # before "is not installed": the model itself is here
-    ("model-too-large", ("it is probably too large for this computer",)),  # ``bridge_models.waiting_reason``
+    ("model-too-large", ("it is probably too large for this computer", "more than all the memory of this computer")),  # ``bridge_models.waiting_reason``
     ("model-missing", ("is not installed", "not installed locally", "is not an installed", "no image model is installed",
                        "no video model is installed", "unknown image model", "unknown video model",
-                       "model files are missing")),
+                       "model files are missing", "no longer offered on this computer")),
     ("size-over-cap", ("allows at most", "larger than the model", "exceeds the model", "too large for this model",
                        "maximum size")),
     ("no-prompt", ("has no still prompt", "has no motion prompt")),

@@ -263,13 +263,16 @@ export async function startStoryboardBatch(
     count?: VariationCount;
     /** `more-clips` on one shot: the take whose picture the clips start from (default: the take in use). */
     takeId?: string;
+    /** The person's "Run anyway" for the film's too large picture or clip model, for this run only. */
+    runAnyway?: ("image" | "video")[];
   },
 ): Promise<StoryboardBatchStatus & { batchId: string }> {
-  const { revision, what = "both", shotIds, force = false, draft = false, count, takeId } = options;
+  const { revision, what = "both", shotIds, force = false, draft = false, count, takeId, runAnyway } = options;
   const variation = what === "more-stills" || what === "more-clips";
   const size = variation ? (typeof draft === "boolean" ? { draft } : {}) : draft ? { draft } : {};
   return await request("POST", `${base(projectId)}/batches`, {
     revision, what, shotIds: shotIds ?? null, force, ...size, ...(count ? { count } : {}), ...(takeId ? { takeId } : {}),
+    ...(runAnyway?.length ? { runAnyway } : {}),
   });
 }
 

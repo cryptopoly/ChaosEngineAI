@@ -298,6 +298,7 @@ class Batch:
         self.make_still, self.make_clip, self.unload = make_still, make_clip, unload
         self.last_frame, self.stop_running = last_frame, stop_running
         self.shot_ids, self.force = shot_ids, force
+        self.run_anyway: tuple[str, ...] = ()  # "image" / "video": the person's "Run anyway" for that model, this run only
         # Passes (S6): drafts are made at ``draft_sizes`` ({"still"|"clip": (w, h)}); a final pass uses the quality model.
         self.draft, self.draft_sizes, self.final_image_model = draft, dict(draft_sizes or {}), final_image_model
         self.draft_image_model = draft_image_model  # a draft still uses this (fast) model when set, else the project's
@@ -451,6 +452,7 @@ class Batch:
                     self._shot_pass[shot_id] = shot.active().renderPass  # type: ignore[union-attr]
             draft = all(r.draft for r in results if r.state == "queued") if self.variation else bool(self.draft)
             record = BatchRecord(id=self.id, what=self.what, force=self.force, draft=draft,  # type: ignore[arg-type]
+                                 runAnyway=list(self.run_anyway),  # type: ignore[arg-type]
                                  state="queued" if batch_turn.busy(self.project_id) else "running",
                                  createdAt=time.time(), results=results)
             kept = keep_records(p.batches + [record], p)

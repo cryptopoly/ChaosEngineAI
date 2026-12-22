@@ -268,6 +268,8 @@ export interface ImageGenerationSafety {
   modelFootprintGb: number;
   deviceMemoryGb: number;
   exceedsDevice: boolean;
+  /** The model takes more than all the memory of this computer, at any size: "Run anyway" is not offered, the backend refuses it too. */
+  cannotRun?: boolean;
   effectiveDevice: ImageEffectiveDevice;
   effectiveDeviceWasInferred: boolean;
   /** An AMD or Intel graphics card: no reading of its own memory, and `deviceMemoryGb` is only a stand-in. */
@@ -552,6 +554,7 @@ function assessImageGenerationSafetyForBudget(opts: {
       modelFootprintGb: fit.needGb,
       deviceMemoryGb: totalMemoryGb,
       exceedsDevice: judged.peakGb > freeGb,
+      cannotRun: Boolean(fit.overTotal),
       effectiveDevice,
       effectiveDeviceWasInferred,
       cardMemoryUnknown,

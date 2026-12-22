@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   formatClock,
   formatDuration,
   formatFullTime,
+  formatThreadTime,
   isValidTime,
   liveElapsedSeconds,
   progressFacts,
@@ -10,6 +11,9 @@ import {
 
 // Built from local parts so the expected text does not depend on the machine's time zone.
 const at = (y: number, mo: number, d: number, h: number, mi: number, s = 0) => new Date(y, mo - 1, d, h, mi, s).getTime();
+
+// The tests run in Node; the app's own TypeScript settings know only the browser.
+declare const process: { env: Record<string, string | undefined> };
 
 describe("formatClock", () => {
   const now = at(2026, 11, 9, 12, 0);
@@ -96,5 +100,61 @@ describe("progressFacts", () => {
     expect(progressFacts({ elapsedSeconds: 30 }).etaSeconds).toBeNull();
     expect(progressFacts(null).etaSeconds).toBeNull();
     expect(progressFacts({ etaSeconds: -3 }).etaSeconds).toBeNull();
+  });
+});
+
+describe("formatters are kept (PF-4)", () => {
+  const { DateTimeFormat, RelativeTimeFormat } = Intl;
+  afterEach(() => Object.assign(Intl, { DateTimeFormat, RelativeTimeFormat }));
+
+  it("a long chat list builds one formatter per locale and options, not one per row", () => {
+    const now = at(2026, 11, 20, 12, 0); // the 17 days before it cross no clock change
+    const built = { dates: 0, relative: 0 };
+    Object.assign(Intl, {
+      DateTimeFormat: class extends DateTimeFormat {
+        constructor(...args: ConstructorParameters<typeof DateTimeFormat>) {
+          super(...args);
+          built.dates += 1;
+        }
+      },
+      RelativeTimeFormat: class extends RelativeTimeFormat {
+        constructor(...args: ConstructorParameters<typeof RelativeTimeFormat>) {
+          super(...args);
+          built.relative += 1;
+        }
+      },
+    });
+    const render = () => {
+      for (let row = 0; row < 200; row++) {
+        formatThreadTime(now - row * 7_200_000, "nl", now);
+        formatFullTime(now - row * 7_200_000, "nl");
+        formatClock(now - row * 7_200_000, "nl", now);
+      }
+    };
+    render();
+    expect(built).toEqual({ dates: 3, relative: 1 }); // the clock, the date with it, the tooltip
+    render();
+    expect(built).toEqual({ dates: 3, relative: 1 });
+  });
+
+  it("each locale keeps its own", () => {
+    const ms = at(2026, 11, 9, 7, 31, 42);
+    expect(formatFullTime(ms, "de")).toContain("Montag");
+    expect(formatFullTime(ms, "en-GB")).toContain("Monday");
+    expect(formatFullTime(ms, "de")).toContain("Montag");
+  });
+
+  it("follows a computer that changes time zone while the app is open", () => {
+    const zone = process.env.TZ;
+    const noon = Date.UTC(2026, 6, 1, 12, 0);
+    try {
+      process.env.TZ = "Europe/London";
+      expect(formatClock(noon, "en-GB", noon)).toBe("13:00");
+      process.env.TZ = "Asia/Tokyo";
+      expect(formatClock(noon, "en-GB", noon)).toBe("21:00");
+    } finally {
+      if (zone === undefined) delete process.env.TZ;
+      else process.env.TZ = zone;
+    }
   });
 });

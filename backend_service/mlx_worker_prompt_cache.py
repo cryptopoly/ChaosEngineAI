@@ -37,6 +37,8 @@ from __future__ import annotations
 from collections import namedtuple
 from typing import Any
 
+from backend_service.mlx_worker_cancel import check as check_cancelled
+
 # cache:         object passed to stream_generate as prompt_cache
 # prompt_feed:   what to pass as the `prompt` arg (suffix token list on a
 #                reuse hit, full token list on a fresh native cache, or the
@@ -142,6 +144,7 @@ def _prefill(model: Any, cache: list[Any], tokens: list[int]) -> None:
     import mlx.core as mx  # noqa: PLC0415
 
     for start in range(0, len(tokens), _PREFILL_STEP):
+        check_cancelled()
         chunk = mx.array(tokens[start:start + _PREFILL_STEP])
         model(chunk[None], cache=cache)
         mx.eval([layer.state for layer in cache])

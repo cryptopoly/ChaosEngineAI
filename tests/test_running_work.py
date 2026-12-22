@@ -43,7 +43,7 @@ def unfinished(**fields):
 # in the first group, or its name below with the reason why nothing is lost.
 STARTS = {
     "running_work names it: its own record, the shared job slot, a progress tracker, or the reply it belongs to": """
-        agent:_run_tool_call_live state.generation:generate_stream state.generation:_keep_going_start_guard
+        agent:_run_tool_call_live state.replies:on_own_thread state.generation:_keep_going_start_guard
         keep_going.controller:KeepGoing._app_step keep_going.controller:KeepGoing._dispatch keep_going.controller:KeepGoing._schedule
         keep_going.rest:start_music mcp_bridge.jobs:JobStore.submit
         storyboard.ambience:start storyboard.assemble:_run storyboard.batch:Batch.start_thread storyboard.candidates:start
@@ -55,28 +55,27 @@ STARTS = {
         inference.conversion_progress:run_watched
         state.downloads:_start_reserved state._helpers:_spawn_snapshot_download voice_clone:start_download voice_kokoro_onnx:start_download
         music_weight_copy:start helpers.model_move:start
-        voice_env:start_install voice_env:_run voice_env:_install_watermark music_env:start_install music_env:_run
-        music_acemusic_env:start_install music_acemusic_env:_run music_sound_env:start_install music_sound_env:_run
+        helpers.pack_install_job:PackInstallJob.start helpers.pack_install_job:PackInstallJob.run voice_env:_install_watermark
         mlx_video_wan_installer:_run_convert video_upscale.quality_addon:start_install video_upscale.quality_addon:_run
         routes.setup.embedding_model:start_install_embedding_model routes.setup.ffmpeg:_start routes.setup.gpu_bundle:start_install_gpu_bundle
         routes.setup.lipsync_score:install_lipsync_score routes.setup.llama_cuda:start_llama_cuda_install
-        routes.setup.ltx2:start_ltx2_install routes.setup.ltx2:_job_worker routes.setup.mflux:start_mflux_install routes.setup.mflux:_job_worker
-        routes.setup.mtplx:start_mtplx_install routes.setup.mtplx:_job_worker routes.setup.splash:start_install
-        routes.setup.sdcpp:install_sdcpp routes.setup.system_install:start_job routes.setup.system_install:_run
-        routes.setup.tensorfold:start_tensorfold_install routes.setup.tensorfold:_job_worker routes.setup.tensorfold_native:start_install
+        routes.setup._script_install_job:ScriptInstallJob.start routes.setup._script_install_job:run_install_script
+        routes.setup.sdcpp:install_sdcpp routes.setup.splash:start_install routes.setup.system_install:start_job routes.setup.system_install:_run
+        routes.setup.tensorfold_native:start_install
         routes.setup.torch_upgrade:start_upgrade_torch routes.setup.video_upscale:install_video_upscale
         routes.setup.vllm_venv:start_install_vllm routes.setup.vllm_venv:_run routes.setup.vllm_wsl:start_install_vllm_wsl
         routes.setup.wan_install:start_install_mlx_video_wan""",
     "a loaded engine or worker: its load and what it makes are named, between them it only waits": """
-        inference.jsonrpc:JsonRpcProcess.start inference.llama_cpp_engine:LlamaCppEngine.load_model inference.mtplx_engine:MtplxEngine.load_model
+        inference.jsonrpc:JsonRpcProcess._running_worker inference.jsonrpc:_Worker.__init__
+        inference.llama_cpp_engine:LlamaCppEngine.load_model inference.mtplx_engine:MtplxEngine.load_model
         inference.splash_engine:SplashEngine.load_model inference.tensorfold_engine:TensorFoldEngine.load_model
         inference.tensorfold_native_engine:TensorFoldNativeEngine.load_model inference.vllm_venv_engine:VllmVenvEngine.load_model
-        inference.vllm_wsl_engine:VllmWslEngine.load_model mcp.client:McpClient.start
+        inference.vllm_wsl_engine:VllmWslEngine.load_model
         music_acemusic_client:AceMusicService.__init__ music_acemusic_client:AceMusicService._load
         music_client:MusicWorker.__init__ music_client:MusicWorker._ensure_started
         voice_client:VoiceWorker.__init__ voice_client:VoiceWorker._start warm_worker_client:WarmWorker._ensure_started""",
     "runs inside a worker process, not in the backend": """
-        mlx_worker_lifecycle:load_model music_worker:PeakSampler.__init__ music_worker:main voice_worker_torch:_ensure_server
+        mlx_worker:serve mlx_worker_lifecycle:load_model music_worker:PeakSampler.__init__ music_worker:main voice_worker_torch:_ensure_server
         warm_worker_base:PeakSampler.__init__ warm_worker_base:serve""",
     "watches, measures or reads ahead: done again when it is next needed": """
         app:_lifespan app:_watch_parent_and_exit helpers.chat_room:ChatRoom._watch helpers.gguf_header:_schedule_flush
@@ -172,7 +171,14 @@ class RunningWorkTests(unittest.TestCase):
         """The record that a line of ``STARTS`` promises: without it a restart ends the install without a word."""
         started = {name.split(":")[0] for names in STARTS.values() for name in names.split() if name.startswith("routes.setup.")}
         listed = {module.removeprefix("backend_service.") for module, _ in rw.INSTALL_JOBS.values()}
-        self.assertEqual(started - listed, {"routes.setup.system_install"})  # ``_other_installs`` reads its records
+        # ``_other_installs`` reads the records of the first; of the second each engine keeps its own.
+        self.assertEqual(started - listed, {"routes.setup.system_install", "routes.setup._script_install_job"})
+        importlib.import_module("backend_service.routes.setup")
+        from backend_service.routes.setup._script_install_job import ScriptInstallJob
+
+        engines = {job.__module__.removeprefix("backend_service.") for job in ScriptInstallJob.__subclasses__()}
+        self.assertEqual(len(engines), 4)
+        self.assertEqual(engines - listed, set())
 
     def test_a_package_installed_inside_a_request_is_seen_through_its_process(self) -> None:
         child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", "pip", "install"])

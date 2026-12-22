@@ -705,7 +705,7 @@ class CatalogPayloadTests(unittest.TestCase):
                 fit = variant["fit"]
                 # ``offload``: a mixture of experts that fits a discrete card with experts in system RAM (FU-550).
                 # ``machineStatus``: a gated row with no token saved keeps what the machine says (f1a03091).
-                self.assertEqual(set(fit) - {"offload", "machineStatus"}, FIT_KEYS, f"{label} {variant['id']}")
+                self.assertEqual(set(fit) - {"offload", "machineStatus", "slow", "onProcessor", "overTotal"}, FIT_KEYS, f"{label} {variant['id']}")
                 if "offload" in fit:
                     self.assertEqual(fit["status"], "tight", f"{label} {variant['id']}")
                 self.assertIn(fit["status"], STATUSES)
@@ -865,6 +865,23 @@ class RoutePayloadTests(unittest.TestCase):
             payload = self.client.get("/api/models/search", params={"q": "gemma"}).json()
         self.assertTrue(payload["results"])
         self.assertTrue(all("fit" in v for f in payload["results"] for v in f["variants"]))
+
+
+class OverTotalTests(unittest.TestCase):
+    """A picture or clip model that needs more than all the memory it can live in: nothing offers to run it anyway."""
+
+    def test_only_where_the_memory_is_shared_with_the_rest_of_the_computer(self):
+        row = {"id": "a/b", "repo": "a/b", "name": "B", "runtimeFootprintGb": 60.0}
+        for system, machine, over in (
+            ({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 64}, None, None),
+            ({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 48}, None, True),
+            ({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 48}, None, True),
+            # A card's own memory: the app moves parts to and from system memory, and a full card is an error, not a crash.
+            ({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 48, "gpuVramTotalGb": 24}, None, None),
+        ):
+            with self.subTest(system=system):
+                fit = variant_fit(row, "image", hardware_class(system))
+                self.assertEqual((fit["status"], fit.get("overTotal")), ("wont-fit", over))
 
 
 if __name__ == "__main__":

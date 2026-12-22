@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { EngineMissingNotice, HAS_OWN_BANNER } from "../../components/EngineMissingNotice";
 import { ModelAdviceLine, WordsOnlyNotice } from "../../components/studio/ModelAdvice";
 import { recommendedFor } from "../../components/studio/adviceText";
-import type { AdviceJob, EngineMissing, ModelAdvicePick, PictureInput } from "../../types";
+import type { AdviceJob, EngineMissing, ModelAdvicePick, PictureInput, TooLarge } from "../../types";
 import { waitingBothText, waitingText } from "./WaitingModelHelp";
 
 /** A catalogue row as the advice reads it. */
@@ -26,7 +26,7 @@ export interface AdvisedModel {
   advice?: ModelAdvicePick[];
   engineMissing?: EngineMissing | null;
   availableLocally?: boolean;
-  fit?: { status: string } | null;
+  fit?: ({ status: string } & Partial<TooLarge>) | null;
 }
 
 export interface FilmAdvice {
@@ -62,7 +62,10 @@ function waitingFor(rows: AdvisedModel[], job: AdviceJob, value: string | null) 
   const waits = (gap: EngineMissing | null | undefined): gap is EngineMissing => Boolean(gap && !HAS_OWN_BANNER.has(gap.engine));
   if (value) {
     const chosen = rows.find((row) => row.id === value);
-    return chosen && waits(chosen.engineMissing) ? { id: chosen.id, name: chosen.name, engineMissing: chosen.engineMissing, as: "chosen" as const } : null;
+    if (!chosen || !waits(chosen.engineMissing) || chosen.fit?.overTotal) return null; // the engine would not help
+    const { needGb = null, usableGb = null } = chosen.fit ?? {};
+    const tooLarge = chosen.fit?.status === "wont-fit" ? { needGb, usableGb } : undefined;
+    return { id: chosen.id, name: chosen.name, engineMissing: chosen.engineMissing, tooLarge, as: "chosen" as const };
   }
   const recommended = recommendedFor(rows, job);
   if (recommended?.installed && waits(recommended.engineMissing)) {
@@ -89,7 +92,7 @@ export function FilmModelAdvice({ kind, value, other, cast = false, notice = tru
       quiet={mine.as === "other" && (!both || theirs?.as === "other")}
       gap={mine.engineMissing}
       text={both ?? (mine.as === "chosen"
-        ? undefined
+        ? mine.tooLarge ? waitingText(mine) : undefined
         : mine.as === "recommended" && !mine.engineMissing.minBuild
           ? t("engineMissing.recommendedWaits", {
               model: mine.name,

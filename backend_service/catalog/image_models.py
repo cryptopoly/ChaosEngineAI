@@ -469,6 +469,11 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "sizeGb": 16.7,
                 "runtimeFootprintGb": 8.7,  # unchanged estimate (the old 6.7 GB size x 1.3), not measured
                 # Schnell's figures, measured on its row, not here: the same INT4 transformer size, text encoders and VAE.
+                # This is what the card holds with the offloading the app switches on (``enable_model_cpu_offload``), so a
+                # card with 6 to 12 GB cannot run it: ``from_pretrained`` puts the 6.8 GB of INT4 weights on the card, in
+                # Nunchaku's own module that this offloading does not move (its transformer_flux.py), and they stay there
+                # while the 9.5 GB T5 has its turn. Only Nunchaku's ``offload=True`` takes them off, and the loader does
+                # not pass it.
                 "runtimeFootprintCudaGb": 16.5,
                 "fullGpuFootprintGb": 21.0,
                 # Black Forest Labs' card: 50 steps, guidance 3.5.
@@ -585,6 +590,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2img"],
                 "sizeGb": 13.1,
                 "runtimeFootprintCudaGb": 9.0,  # half precision there: 6.9 GB of weights and about 2 GB to work in
+                "runtimeFootprintCpuGb": 18.4,  # 13.9 GB of weights in full precision, as the files are
                 # Stability AI's card: 40 steps; guidance 5 is the pipeline's own default.
                 "defaultSteps": 40,
                 "cfgOverride": 5.0,
@@ -897,6 +903,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "fast", "general"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 33.0,
+                "runtimeFootprintCpuGb": 45.5,  # 41 GB of weights in full precision; the transformer's file already is
                 # Tongyi-MAI's card: 9 steps (8 passes), guidance 0. The app's "off" is 1; its engine passes this
                 # pipeline 0 for it (guidance_for_pipeline), since Z-Image turns guidance on above 0.
                 "defaultSteps": 9,
@@ -1096,7 +1103,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "recommendedResolution": "1024x1024",
                 "note": (
                     "5B MOSS-Image with the settings of its model card (50 steps, guidance 3). For NVIDIA GPUs; without one "
-                    "it runs on the processor, slowly, in about 32 GB of memory (worked out, not measured). On cards "
+                    "it runs on the processor, slowly, in about 32 GB of memory (an estimate). On cards "
                     "below 36 GB the 9B text encoder loads in 4-bit so everything stays on the card (bf16 on bigger "
                     "cards is untested here). 27 GB download. Apache 2.0."
                 ),
@@ -1219,7 +1226,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "note": (
                     "The distilled 5.6B FLUX 3 Klein through diffusers: text to image (editing from "
                     "reference pictures is not offered on this engine yet; the Mac row has it). For NVIDIA GPUs; without "
-                    "one it runs on the processor, slowly, in about 25 GB of memory (worked out, not measured). No guidance or "
+                    "one it runs on the processor, slowly, in about 25 GB of memory (an estimate). No guidance or "
                     "negative prompt. BFL's 9B prompt upsampler is not run, so write a full scene "
                     "description rather than a few words. 20 GB download in bf16; on a card below about 28 GB the "
                     "text encoder waits in system RAM between prompts (cards below 24 GB untested). Gated: accept the FLUX "
@@ -1297,7 +1304,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 29.43,
         "runtimeFootprintGb": 24.0,
         "runtimeFootprintMpsGb": 32.0,
-        "runtimeFootprintCpuGb": 36.0,
+        "runtimeFootprintCpuGb": 67.7,
         "coreWeightsGb": 29.43,
         "repoSizeGb": 29.47,
         "recommendedResolution": "1024x1024",
@@ -1317,7 +1324,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 29.43,
         "runtimeFootprintGb": 24.0,
         "runtimeFootprintMpsGb": 32.0,
-        "runtimeFootprintCpuGb": 36.0,
+        "runtimeFootprintCpuGb": 67.7,
         "coreWeightsGb": 29.43,
         "repoSizeGb": 29.47,
         "recommendedResolution": "1024x1024",
@@ -1337,7 +1344,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 48.09,
         "runtimeFootprintGb": 48.0,
         "runtimeFootprintMpsGb": 55.0,
-        "runtimeFootprintCpuGb": 60.0,
+        "runtimeFootprintCpuGb": 107.8,
         "coreWeightsGb": 48.09,
         "repoSizeGb": 48.11,
         "recommendedResolution": "1024x1024",
@@ -1357,7 +1364,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 112.8,  # diffusers folders only; see the curated FLUX.2 Dev row
         "runtimeFootprintGb": 65.0,
         "runtimeFootprintMpsGb": 78.0,
-        "runtimeFootprintCpuGb": 90.0,
+        "runtimeFootprintCpuGb": 230.1,
         "recommendedResolution": "1024x1024",
         "note": "Tracked FLUX.2 generation-and-editing release.",
         "gated": True,
@@ -1375,7 +1382,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 49.23,
         "runtimeFootprintGb": 49.0,
         "runtimeFootprintMpsGb": 55.0,
-        "runtimeFootprintCpuGb": 64.0,
+        "runtimeFootprintCpuGb": 73.9,
         "coreWeightsGb": 49.23,
         "repoSizeGb": 49.26,
         "recommendedResolution": "1024x1024",
@@ -1400,7 +1407,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 14.5,
         "runtimeFootprintGb": 13.0,
         "runtimeFootprintMpsGb": 16.0,
-        "runtimeFootprintCpuGb": 22.0,
+        "runtimeFootprintCpuGb": 36.5,
         "coreWeightsGb": 14.5,
         "repoSizeGb": 14.6,
         "recommendedResolution": "1024x1024",
@@ -1422,7 +1429,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 49.5,
         "runtimeFootprintGb": 50.0,
         "runtimeFootprintMpsGb": 60.0,
-        "runtimeFootprintCpuGb": 70.0,
+        "runtimeFootprintCpuGb": 230.1,
         "coreWeightsGb": 49.5,
         "repoSizeGb": 49.6,
         "recommendedResolution": "1024x1024",
@@ -1445,7 +1452,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 30.58,
         "runtimeFootprintGb": 16.0,
         "runtimeFootprintMpsGb": 20.0,
-        "runtimeFootprintCpuGb": 24.0,
+        "runtimeFootprintCpuGb": 45.5,
         "coreWeightsGb": 30.58,
         "repoSizeGb": 30.64,
         "recommendedResolution": "1024x1024",
@@ -1465,7 +1472,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 19.11,
         "runtimeFootprintGb": 22.0,
         "runtimeFootprintMpsGb": 24.0,
-        "runtimeFootprintCpuGb": 30.0,
+        "runtimeFootprintCpuGb": 45.6,
         "coreWeightsGb": 19.11,
         "repoSizeGb": 19.14,
         "recommendedResolution": "1024x1024",
@@ -1485,7 +1492,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 57.7,
         "runtimeFootprintGb": 58.0,
         "runtimeFootprintMpsGb": 72.0,
-        "runtimeFootprintCpuGb": 72.0,
+        "runtimeFootprintCpuGb": 119.9,
         "recommendedResolution": "1024x1024",
         "note": "Tracked newer Qwen image editing release with improved consistency.",
         "gated": False,
@@ -1503,7 +1510,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 57.7,
         "runtimeFootprintGb": 58.0,
         "runtimeFootprintMpsGb": 72.0,
-        "runtimeFootprintCpuGb": 72.0,
+        "runtimeFootprintCpuGb": 119.9,
         "recommendedResolution": "1024x1024",
         "note": "Tracked diffusers-native Qwen image generation family.",
         "gated": False,
@@ -1527,7 +1534,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 57.7,
         "runtimeFootprintGb": 58.0,
         "runtimeFootprintMpsGb": 72.0,
-        "runtimeFootprintCpuGb": 72.0,
+        "runtimeFootprintCpuGb": 119.9,
         "recommendedResolution": "1024x1024",
         "note": (
             "December 2025 Qwen-Image refresh with stronger prompt "
@@ -1549,7 +1556,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 57.7,
         "runtimeFootprintGb": 58.0,
         "runtimeFootprintMpsGb": 72.0,
-        "runtimeFootprintCpuGb": 72.0,
+        "runtimeFootprintCpuGb": 119.9,
         "recommendedResolution": "1024x1024",
         "note": "Tracked Qwen edit lane so Image Discover can surface newer editing-capable models too.",
         "gated": False,
@@ -1567,7 +1574,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 47.2,
         "runtimeFootprintGb": 58.0,
         "runtimeFootprintMpsGb": 62.0,
-        "runtimeFootprintCpuGb": 70.0,
+        "runtimeFootprintCpuGb": 95.6,
         "recommendedResolution": "1024x1024",
         "note": "Tracked larger open-image generation lane from the HiDream family.",
         "gated": False,
@@ -1585,7 +1592,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 35.8,
         "runtimeFootprintGb": 40.0,
         "runtimeFootprintMpsGb": 45.0,
-        "runtimeFootprintCpuGb": 52.0,
+        "runtimeFootprintCpuGb": 75.2,
         "recommendedResolution": "1024x1024",
         "note": "Tracked unified generation-and-editing lane from the GLM image family.",
         "gated": False,
@@ -1602,7 +1609,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 7.7,
         "runtimeFootprintGb": 8.0,
         "runtimeFootprintMpsGb": 10.0,
-        "runtimeFootprintCpuGb": 12.0,
+        "runtimeFootprintCpuGb": 18.6,
         "recommendedResolution": "1024x1024",
         "note": "Tracked smaller Sana Sprint lane for faster local image generation.",
         "gated": False,
@@ -1620,7 +1627,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "sizeGb": 9.74,
         "runtimeFootprintGb": 10.0,
         "runtimeFootprintMpsGb": 12.0,
-        "runtimeFootprintCpuGb": 15.0,
+        "runtimeFootprintCpuGb": 22.7,
         "recommendedResolution": "1024x1024",
         "note": "Tracked larger Sana Sprint lane with a better quality-to-speed balance.",
         "gated": False,

@@ -20,7 +20,7 @@ cannot score sibling branches in a single pass.
 from __future__ import annotations
 
 from contextlib import contextmanager
-from typing import Any, Iterator, Optional, Sequence
+from typing import Any, Callable, Iterator, Optional, Sequence
 
 import numpy as np
 
@@ -191,9 +191,11 @@ def prefill_with_capture(
     input_ids: Any,
     capture_layer_ids: set[int],
     step: int = 2048,
+    on_step: Callable[[], None] = lambda: None,
 ) -> tuple[Any, dict[int, Any]]:
     """Causal prefill in chunks. Returns the last position's logits ``(1, V)``
-    and the captured hidden states for every prompt position."""
+    and the captured hidden states for every prompt position. ``on_step`` is
+    called before each chunk; it may raise to stop the run."""
     import mlx.core as mx
     from mlx_lm.models.base import create_attention_mask
 
@@ -202,6 +204,7 @@ def prefill_with_capture(
     layers = list(text_model.layers)
     hidden = None
     for chunk_start in range(0, total, max(1, int(step))):
+        on_step()
         chunk = input_ids[:, chunk_start:chunk_start + step]
         hidden = text_model.embed_tokens(chunk)
         if 0 in pieces:

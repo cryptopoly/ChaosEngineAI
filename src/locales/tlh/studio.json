@@ -1577,7 +1577,8 @@
     },
     "unknownChip": "noH: wa'DIch chu'pa' Sovbe'lu'",
     "scaled": null,
-    "scaledTitle": null
+    "scaledTitle": null,
+    "onProcessor": null
   },
   "disclosure": {
     "options": "wIvmey",
@@ -3211,7 +3212,12 @@
   "waitingModel": {
     "imageStudio": null,
     "videoStudio": null,
-    "tooLarge": null
+    "tooLarge": null,
+    "alsoTooLarge": null,
+    "overTotal": null,
+    "notOffered": null,
+    "notInstalled": null,
+    "notOfferedShort": null
   },
   "emptyPick": {
     "pictures": null,
@@ -4066,7 +4072,8 @@
         "narratorNote": null,
         "openVoice": null,
         "getModel": null,
-        "getModelFor": null
+        "getModelFor": null,
+        "notOffered": null
       },
       "time": {
         "picturesWhat": null,
@@ -4614,7 +4621,8 @@
   "memoryCheck": {
     "caution": null,
     "modelTooLarge": null,
-    "runTooLarge": null
+    "runTooLarge": null,
+    "overTotal": null
   },
   "engineMissing": {
     "named": null,

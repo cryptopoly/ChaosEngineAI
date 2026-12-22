@@ -35,13 +35,18 @@ export interface EngineMissing {
 export interface TooLarge {
   needGb: number | null;
   usableGb: number | null;
+  /** It needs more than all the memory of this computer, so it cannot run, whoever chose it. */
+  overTotal?: boolean;
 }
 
-/** A model that is on the disk and not used for the film (backend `mcp_bridge/models.py`, `waiting_model`): it waits for
- * its engine, or it is probably too large here, so Automatic leaves it out. */
+/** A model that is not used for the film (backend `mcp_bridge/models.py`, `waiting_model`): it is on the disk and waits
+ * for its engine, or is probably too large here, so Automatic leaves it out, or both; or the film names one that is not
+ * on the disk (`absent`). */
 export interface WaitingModel {
   id: string;
   name: string;
+  /** Chosen for the film: the app has no such model on this computer any more, or it is not downloaded. */
+  absent?: "not-offered" | "not-installed";
   engineMissing?: EngineMissing;
   tooLarge?: TooLarge;
 }

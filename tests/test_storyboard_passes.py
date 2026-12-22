@@ -7,7 +7,7 @@ from backend_service.storyboard.batch import Batch, BatchRefused, draft_size
 from backend_service.storyboard.estimate import estimate, plan_steps
 from backend_service.storyboard.models import Project, Take
 from backend_service.storyboard.store import RevisionConflict
-from tests.storyboard_fixtures import FakeGenerators, StoreCase
+from tests.storyboard_fixtures import FakeGenerators, StoreCase, on_computer
 from tests.test_storyboard_routes import StoryboardRouteCase, fake_wiring
 
 HW = SimpleNamespace(kind="apple", bucket="apple-64", label="Apple Silicon, 64 GB", total_gb=64.0, usable_gb=48.0)
@@ -324,6 +324,21 @@ class PassRouteTests(StoryboardRouteCase):
                                                          "draft": True})["batchId"]
             self.wait(lambda: self.get(f"/projects/{pid}/batches/{bid}")["batch"]["state"] == "done")
         self.assertEqual(gens.seen[0][3:], (1280, 720))
+
+    def test_a_draft_still_takes_the_quicker_model_where_no_time_is_known(self):
+        """A computer without a card shows no time, and the times taken elsewhere still say which model is quicker."""
+        from backend_service.mcp_bridge import models as bridge_models
+        from backend_service.routes import storyboard as routes
+
+        on_computer(self, platform="linux", arch="x86_64", totalMemoryGb=64)
+        pid, data = self.create(shots=1)
+        project = Project.model_validate(self.op(pid, data["project"]["revision"], "edit_project", {"defaults": {"imageModel": "slow"}})["project"])
+        with mock.patch.object(routes, "_project_variant", side_effect=self._variants), \
+                mock.patch.object(bridge_models, "default_model", lambda state, kind: {"id": "fast"}):
+            self.assertEqual(routes._draft_variant(SimpleNamespace(app=self.client.app), project, {**SLOW})["id"], FAST["id"])
+        with mock.patch.object(bridge_models, "installed_models", return_value=[{"id": "qwen", "name": "Qwen", "fit": "fits"}]), \
+                mock.patch("backend_service.helpers.images._find_image_variant", return_value=SLOW):
+            self.assertIsNone(self.get("/still-models")["models"][0]["secondsPerStill"])
 
     def test_estimate_keeps_its_old_fields_and_adds_the_passes(self):
         pid, _ = self.create(shots=2)

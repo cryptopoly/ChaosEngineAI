@@ -29,6 +29,7 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
       */}
       <RunEstimateStrip
         hideUnknown
+        onProcessor={variant?.fit?.onProcessor}
         seconds={variantSeconds(runs, "video", { width: p.videoWidth, height: p.videoHeight, frames: p.videoNumFrames, steps: videoRunSteps(runs, p.videoSteps) })}
         peakGb={variant ? generationSafety.estimatedPeakGb : null}
         totalGb={variant ? generationSafety.deviceMemoryGb : null}
@@ -36,7 +37,7 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
         basis={run.estimateBasis}
         risk={variant ? run.videoRiskShown : "safe"}
         busy={run.busyAdvice}
-        ack={{ checked: run.dangerOverrideAck, onChange: (checked) => run.setDangerAck({ key: run.dangerKey, checked }) }}
+        ack={generationSafety.cannotRun ? undefined : { checked: run.dangerOverrideAck, onChange: (checked) => run.setDangerAck({ key: run.dangerKey, checked }) }}
         memoryTitle={variant && !cardMemoryUnknown ? run.capacityLine : undefined}
         cardMemoryUnknown={cardMemoryUnknown}
         action={
@@ -45,7 +46,7 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
             type="button"
             disabled={run.generationDisabled}
             title={run.generateTitle}
-            onClick={() => p.onGenerateVideo()}
+            onClick={() => p.onGenerateVideo({ runAnyway: run.dangerOverrideAck })}
           >
             {run.generateButtonLabel}
           </button>

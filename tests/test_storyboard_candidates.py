@@ -26,7 +26,7 @@ from backend_service.storyboard import automatic, batch_turn, candidate_make, ca
 from backend_service.storyboard.candidates import CandidateRequest
 from backend_service.storyboard.ops import OpError
 from backend_service.storyboard.planner import PlanError
-from tests.storyboard_fixtures import StoreCase, png
+from tests.storyboard_fixtures import StoreCase, on_computer, png
 from tests.test_storyboard_plan import MFLUX, SDCPP, FakeRuntime, fake_state
 
 H = {"Authorization": "Bearer app-token"}
@@ -241,6 +241,23 @@ class JobTests(CandidateCase):
                          {"seconds": 80.0, "perPicture": 40.0, "basis": "measured"})
         made_elara.seconds = 60.0  # with one: 30 s a picture without; the median of 20 and 30 is 25
         self.assertEqual(candidates.price(SimpleNamespace(), p, style, 1)["estimate"]["perPicture"], 25.0)
+
+
+class TimeWithoutACardTests(StoreCase):
+    def test_no_time_until_a_picture_was_made_here_and_then_scaled_by_the_rows_curve(self):
+        """Every catalogue time was taken on a card or a Mac: it says how much longer a larger picture takes, not how long."""
+        from backend_service.storyboard.models import Candidate
+
+        on_computer(self, platform="linux", arch="x86_64", totalMemoryGb=64)
+        row = {"id": "img", "name": "Img One", "estimatedGenerationSeconds": 5.0,
+               "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 8}}
+        p = self.op(self.new(), "add_reference", kind="character", name="Mara")
+        self.assertIsNone(candidates.estimate(p, row, 4, 1024, 1024))
+        p.references.characters[0].candidates.append(Candidate(id="c1", path="media/refs/x/c1.png", model="Img One", seconds=300.0))
+        same = candidates.estimate(p, row, 1, *candidate_make.size(p, "character"))
+        larger = candidates.estimate(p, row, 1, 2048, 2048)
+        self.assertEqual((same["seconds"], same["basis"]), (300.0, "measured"))
+        self.assertGreater(larger["seconds"], 600.0)
 
 
 class RealMakerTests(StoreCase):

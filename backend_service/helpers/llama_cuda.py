@@ -14,7 +14,6 @@ bundled build. Archives are checked against the sha256 published with the releas
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import platform
@@ -29,6 +28,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 from typing import Callable
+
+from backend_service.helpers.atomic_file import sha256_file
 
 # Must match LLAMA_CPP_TAG in scripts/stage-runtime.mjs (a test checks).
 LLAMA_CPP_TAG = "b13549"
@@ -182,14 +183,6 @@ def expected_sha256(name: str, tag: str, fetch: Callable[[str], dict[str, str]] 
     """The published sha256 for ``name`` (pinned table for the pinned tag, else the release), or None."""
     pinned = _PINNED_SHA256.get(name) if tag == LLAMA_CPP_TAG else None
     return pinned or fetch(tag).get(name)
-
-
-def sha256_of(path: Path) -> str:
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def server_name() -> str:
@@ -481,7 +474,7 @@ def install(
             archive = work / name
             _download(url, archive, lambda done, total, n=name: progress(n, done, total))
             expected = expected_sha256(name, tag)
-            actual = sha256_of(archive)
+            actual = sha256_file(archive)
             if expected is None:
                 log(f"No published sha256 for {name}; recorded {actual[:12]} without a comparison")
                 verified[name] = False

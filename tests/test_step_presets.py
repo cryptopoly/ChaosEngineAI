@@ -17,6 +17,7 @@ from unittest import mock
 from backend_service import app as app_module
 from backend_service.catalog import IMAGE_MODEL_FAMILIES, VIDEO_MODEL_FAMILIES
 from backend_service.models import ImageGenerationRequest, VideoGenerationRequest
+from tests.storyboard_fixtures import on_a_mac
 
 IMAGES = [v for f in IMAGE_MODEL_FAMILIES for v in f["variants"]]
 VIDEOS = [v for f in VIDEO_MODEL_FAMILIES for v in f["variants"]]
@@ -367,6 +368,7 @@ class ChatTierTests(unittest.TestCase):
         self.assertEqual(self._apply("standard", "generate_image", klein, steps=16)[0]["steps"], 8)
 
     def test_the_card_prices_the_count_that_runs(self) -> None:
+        on_a_mac(self)
         from backend_service.helpers.time_estimate import variant_seconds
         from backend_service.tools import studio_gate
 

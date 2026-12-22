@@ -1577,7 +1577,8 @@
     },
     "unknownChip": "Schätzung: unbekannt bis zum ersten Lauf",
     "scaled": "Aus dem gemessenen Lauf geschätzt",
-    "scaledTitle": "Aus einem zeitgemessenen Lauf mit den Standardeinstellungen des Modells hochgerechnet; nicht mit diesen Einstellungen gemessen."
+    "scaledTitle": "Aus einem zeitgemessenen Lauf mit den Standardeinstellungen des Modells hochgerechnet; nicht mit diesen Einstellungen gemessen.",
+    "onProcessor": "Langsam ohne Grafikkarte; die Dauer ist nicht bekannt"
   },
   "disclosure": {
     "options": "Optionen",
@@ -3211,7 +3212,12 @@
   "waitingModel": {
     "imageStudio": "Bildstudio öffnen",
     "videoStudio": "Videostudio öffnen",
-    "tooLarge": "{name} ist heruntergeladen, aber wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ lässt es aus. Du kannst es trotzdem für den Film wählen, unter „Modelle“ in der Übersicht."
+    "tooLarge": "{name} ist heruntergeladen, aber wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ lässt es aus. Du kannst es trotzdem für den Film wählen, unter „Modelle“ in der Übersicht.",
+    "alsoTooLarge": "{engine} Außerdem ist es wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ würde es daher nicht nehmen.",
+    "overTotal": "{name} ist heruntergeladen, kann auf diesem Computer aber nicht laufen: Es braucht etwa {need} GB, mehr als der gesamte Arbeitsspeicher. Wähle ein kleineres Modell.",
+    "notOffered": "Dieser Film nutzt {name}. Dieses Modell wird auf diesem Computer nicht mehr angeboten. Wähle unter „Modelle“ in der Übersicht ein anderes für den Film.",
+    "notInstalled": "Dieser Film nutzt {name}. Dieses Modell ist nicht installiert. Installiere es oder wähle unter „Modelle“ in der Übersicht ein anderes für den Film.",
+    "notOfferedShort": "Nicht mehr angeboten"
   },
   "emptyPick": {
     "pictures": "Kein Bildmodell hier passt gut auf diesen Computer.",
@@ -4066,7 +4072,8 @@
         "narratorNote": "Liest die Zeilen ohne Sprecher. Die eigene Stimme jeder Figur wird unter Besetzung festgelegt.",
         "openVoice": "Stimmmodelle öffnen",
         "getModel": null,
-        "getModelFor": null
+        "getModelFor": null,
+        "notOffered": "{name} (nicht mehr angeboten)"
       },
       "time": {
         "picturesWhat": "{n, plural, one {# Bild} other {# Bilder}}, eines pro Shot",
@@ -4614,7 +4621,8 @@
   "memoryCheck": {
     "caution": "Dieser Lauf braucht etwa {peak} GB von den {free} GB, die ein Modell hier nutzen kann. Er kann langsam sein; schließe vorher andere Apps.",
     "modelTooLarge": "Dieses Modell braucht bei seiner empfohlenen Größe etwa {need} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf kann fehlschlagen oder sehr langsam sein; ein kleineres Modell passt besser.",
-    "runTooLarge": "Diese Einstellungen brauchen etwa {peak} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf schlägt wahrscheinlich fehl; bei seiner empfohlenen Größe braucht dieses Modell etwa {need} GB."
+    "runTooLarge": "Diese Einstellungen brauchen etwa {peak} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf schlägt wahrscheinlich fehl; bei seiner empfohlenen Größe braucht dieses Modell etwa {need} GB.",
+    "overTotal": "Dieses Modell braucht etwa {need} GB, mehr als der gesamte Arbeitsspeicher dieses Computers. Es kann hier nicht laufen. Wähle ein kleineres Modell."
   },
   "engineMissing": {
     "named": "{name}: {reason}",

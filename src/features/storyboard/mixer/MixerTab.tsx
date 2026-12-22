@@ -153,7 +153,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
   const playheadRef = useRef(0);
   const readoutAt = useRef(0);
   const ppsRef = useRef(0);
-  const timelineInner = useRef<HTMLDivElement>(null);
+  const playheadLine = useRef<HTMLDivElement>(null);
   const previewOwned = useRef<string | null>(null);
   const startedRevision = useRef<number | null>(null);
 
@@ -240,7 +240,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
    */
   const movePlayhead = useCallback((timeS: number, immediate: boolean) => {
     playheadRef.current = timeS;
-    timelineInner.current?.style.setProperty("--playhead-x", String(timeS * ppsRef.current));
+    playheadLine.current?.style.setProperty("--playhead-x", String(timeS * ppsRef.current));
     const now = performance.now();
     if (immediate || readoutDue(readoutAt.current, now)) {
       readoutAt.current = now;
@@ -510,6 +510,23 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
     }
   }
 
+  // The blocks get the same handlers on every render, so the ten renders a second of a playing film leave them alone.
+  const clipActions = useRef({ selectModel, commitClip });
+  clipActions.current = { selectModel, commitClip };
+  const clipHandlers = useMemo(
+    () => ({
+      onSelect: (model: ClipModel) => clipActions.current.selectModel(model),
+      onCommit: (model: ClipModel, commit: ClipCommit) => clipActions.current.commitClip(model, commit),
+      onRelink: (model: ClipModel) => setRelinkId(model.id),
+      onKeyDown: (event: ReactKeyboardEvent<HTMLElement>, model: ClipModel) => {
+        if (event.key !== "Enter" || event.target !== event.currentTarget) return;
+        event.preventDefault();
+        clipActions.current.selectModel(model);
+      },
+    }),
+    [],
+  );
+
   async function addAudio(lane: AudioLaneId, picked: { path: string; name?: string }, cloned: boolean) {
     selectNew.current = project.audio.length;
     const ok = await story.op("add_audio", addAudioArgs(lane, picked, playheadRef.current, spans, cloned));
@@ -730,15 +747,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
               laneLabels={laneLabels}
               selectedId={selection?.id ?? null}
               selectedType={selection?.type ?? null}
-              onSelect={selectModel}
-              onCommit={commitClip}
-              onRelink={(model) => setRelinkId(model.id)}
-              onKeyDown={(event, model) => {
-                if (event.key === "Enter" && event.target === event.currentTarget) {
-                  event.preventDefault();
-                  selectModel(model);
-                }
-              }}
+              {...clipHandlers}
               onAdd={(lane) => setAddLane((current) => (current === lane ? null : lane))}
               onSeek={seek}
               onClearSelection={() => setSelection(null)}
@@ -755,7 +764,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
                   : undefined
               }
               scrollRef={scroller}
-              innerRef={timelineInner}
+              playheadRef={playheadLine}
               titleLane={flow?.titleLane}
             />
             <div className="mixer__links">

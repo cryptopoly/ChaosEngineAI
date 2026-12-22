@@ -375,7 +375,7 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
     # and can wedge the desktop entirely. A model that is not resident yet
     # must also fit in free memory. Gate failure (psutil error) never
     # blocks legitimate work; logged + skipped.
-    def memory_refusal(credit_gb: float = 0.0) -> tuple[dict[str, Any] | None, float, float]:
+    def memory_refusal(credit_gb: float = 0.0, run_anyway: bool = False) -> tuple[dict[str, Any] | None, float, float]:
         """The gate now, or with ``credit_gb`` more counted as free (what the chat model would give back)."""
         from backend_service.helpers.images import _find_image_variant_by_repo
         from backend_service.helpers.memory_gate import (
@@ -385,6 +385,7 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
             gate_image_generation,
             model_memory_gb,
             snapshot_memory_signals,
+            total_memory_gb,
         )
         from backend_service.helpers.render_need import image_terms
 
@@ -412,20 +413,23 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
             **image_terms(variant, render_width, render_height, resident=resident),
             size_available_gb=adjusted["size_available_gb"],
             reuse_resident=adjusted["reuse"],
+            total_gb=total_memory_gb(),
+            run_anyway=run_anyway,
         )
         return refused, available_gb, pressure_percent
 
     refusal = None
     available_gb = pressure_percent = 0.0
     try:
-        refusal, available_gb, pressure_percent = memory_refusal()
+        refusal, available_gb, pressure_percent = memory_refusal(run_anyway=body.runAnyway)
     except Exception as gate_exc:
         state.add_log("images", "warning", f"Memory gate skipped: {gate_exc}")
-    # B1462: a project's or an agent's render gets the memory the chat model holds, unless both fit comfortably.
+    # B1462: a project's or an agent's render gets the memory the chat model holds, unless both fit comfortably. A yes
+    # to a run that is short of memory does not change that, so the chat model still steps aside for it.
     from backend_service.helpers.chat_room import make_room
 
     if make_room(state, lambda credit: memory_refusal(credit)[0], need_gb=_whole_need(variant, body)):
-        refusal, available_gb, pressure_percent = memory_refusal()
+        refusal, available_gb, pressure_percent = memory_refusal(run_anyway=body.runAnyway)
     if refusal is not None:
         state.add_log(
             "images", "warning",

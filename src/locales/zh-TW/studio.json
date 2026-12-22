@@ -3542,13 +3542,15 @@
   "lead": {
     "backToFilm": "返回 {film}",
     "notes": {
-      "title": "備註",
       "castWords": "{n, plural, other {# 張圖片}}是在沒有角色圖片的情況下製作的：影像模型無法使用角色圖片。",
       "castNotMade": "{n, plural, other {# 張圖片}}是在角色圖片之前製作的，因此角色只以文字形式加入。",
       "tries": "鏡頭 {shot} 嘗試了 {tries} 次。",
       "failed": "{n, plural, other {鏡頭 {list} 失敗}}，仍需查看。",
       "picks": "{step}：{n, plural, other {寫作助手的選擇 # 項}}",
-      "noMusicGet": "影片沒有音樂：這台電腦上還沒有能產生音樂的模型。請在「音樂」中取得音樂模型及其資源包。"
+      "noMusicGet": "影片沒有音樂：這台電腦上還沒有能產生音樂的模型。請在「音樂」中取得音樂模型及其資源包。",
+      "picksTitle": "寫作助手的選擇：",
+      "pickOn": "{step}（{n}）",
+      "count": "{n, plural, other {# 則備註}}"
     },
     "status": {
       "setup": "正在等您檢查設定。",
@@ -3565,7 +3567,8 @@
       "carrying": "自行繼續 · 還剩 {hours} 小時 {minutes} 分鐘。",
       "stop": "停止",
       "lines": "畫面中的人物在片段裡說出 {inClip} 句台詞，語音朗讀 {voice} 句。",
-      "finishing": "正在停止。會先完成正在製作的內容，之後不再開始新的。"
+      "finishing": "正在停止。會先完成正在製作的內容，之後不再開始新的。",
+      "drafts": "{n, plural, other {# 個片段是草稿尺寸。可以在「匯出」中按完整尺寸重做。}}"
     },
     "pause": {
       "short": {

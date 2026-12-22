@@ -18,6 +18,7 @@ import { formatPatch, type VideoFitSource } from "./formatLogic";
 import { shotsFormatOutdates } from "./storyboardLogic";
 import { FLOW_STEP_SCREENS } from "./flow";
 import { DoTheRest, WriterChip } from "./flow/rest/DoTheRest";
+import { hasClipInFilm } from "./flow/pictures/makingLogic";
 import { restHours } from "./flow/rest/restLogic";
 import { navItemId, navItems, neighbours, selectedNavItem, VIEW_TABS, type NavItem } from "./guide/navLogic";
 import { StagePanel } from "./guide/StagePanel";
@@ -28,9 +29,8 @@ import { leadHold } from "./lead/leadGate";
 import { holdReason, LeadHoldNote, LeadHoldProvider } from "./lead/LeadHold";
 import { leadPause } from "./lead/leadPause";
 import { useLeadReady } from "./lead/useLeadReady";
-import { allLines, linesInClip } from "./voices/voicesLogic";
 import { LeadStatusLine } from "./lead/LeadStatusLine";
-import { readDismissed, writeDismissed, writerPicksByStep } from "./lead/runNotes";
+import { readDismissed, runLines, writeDismissed, writerPicksByStep } from "./lead/runNotes";
 import { leadStatus } from "./lead/leadStatus";
 import { useLead } from "./lead/useLead";
 import type { PlanChatDeps } from "./planChatDeps";
@@ -268,15 +268,17 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
         step={lead.lead?.rest?.current ? stageNames[lead.lead.rest.current] : null}
         onStop={() => void lead.stop()} onCarryOn={() => void carryOn()}
         error={carryRefused ? lead.error : null} writerLoaded={Boolean(deps.chat?.loadedChatModel)}
-        onExport={() => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} onGet={() => deps.onOpenAppTab?.("chat-models")}
+        onExport={tab === "export" ? null : () => onTab("export")} onUseSize={useSize} onReload={reloadChatModel} onGet={() => deps.onOpenAppTab?.("chat-models")}
         onDismiss={() => {
           setDismissed(runKey);
           if (runKey) writeDismissed(project.id, runKey);
         }}
         picks={writerPicksByStep(project)} notes={lead.lead?.notes ?? []} stepNames={stageNames} onStep={(step) => onTab(step)}
-        lines={{ inClip: linesInClip(project), voice: allLines(project).length - linesInClip(project) }} />
+        lines={runLines(project, leadState.state === "finished")}
+        draftClips={project.shots.filter((shot) => hasClipInFilm(shot) && guide?.quality.draftShots.includes(shot.id)).length} />
     </div>
   ) : null;
+  const cardActs = runCard !== null && (leadState.state === "finished" ? tab !== "export" : ["question", "paused", "blocked"].includes(leadState.state));
   // The step line: the stage's own sentence, its place (Step n of 8) and Back and Next.
   // Not on the Board or the Editor (STUDIO-18): the rail already marks the current step, and the line pushed the view down.
   const stepLine = shown && project && guide && !onView ? (
@@ -284,7 +286,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
       position={shownItem && !onView ? { number: stageItems.indexOf(shownItem) + 1, count: stageItems.length } : null}
       prev={around.prev && !onView ? { label: stepLabel(around.prev), onClick: () => around.prev && goTo(around.prev) } : null}
       next={around.next && !onView ? { label: stepLabel(around.next), onClick: () => around.next && goTo(around.next) } : null}
-      view={onView && shownItem ? { label: stepLabel(shownItem), onClick: () => goTo(shownItem) } : null} />
+      view={onView && shownItem ? { label: stepLabel(shownItem), onClick: () => goTo(shownItem) } : null} cardActs={cardActs} />
   ) : null;
   let body: React.ReactNode;
   if (state === "offline") {

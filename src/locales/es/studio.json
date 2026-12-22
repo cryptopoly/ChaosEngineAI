@@ -3542,13 +3542,15 @@
   "lead": {
     "backToFilm": "Volver a {film}",
     "notes": {
-      "title": "Notas",
       "castWords": "{n, plural, one {# imagen se hizo} other {# imágenes se hicieron}} sin la imagen del reparto: el modelo de imágenes no puede usar una.",
       "castNotMade": "{n, plural, one {# imagen se hizo} other {# imágenes se hicieron}} antes de la imagen del reparto, así que el reparto entró solo como palabras.",
       "tries": "El plano {shot} necesitó {tries} intentos.",
       "failed": "{n, plural, one {El plano {list} falló y aún necesita revisión.} other {Los planos {list} fallaron y aún necesitan revisión.}}",
       "picks": "{n, plural, one {# elección del escritor} other {# elecciones del escritor}} en {step}",
-      "noMusicGet": "La película no tiene música: nada en este equipo puede hacerla todavía. Consigue un modelo de música y su paquete en Música."
+      "noMusicGet": "La película no tiene música: nada en este equipo puede hacerla todavía. Consigue un modelo de música y su paquete en Música.",
+      "picksTitle": "Elecciones del escritor:",
+      "pickOn": "{step} ({n})",
+      "count": "{n, plural, one {# nota} other {# notas}}"
     },
     "status": {
       "setup": "Esperando a que revises los ajustes.",
@@ -3565,7 +3567,8 @@
       "carrying": "Sigue solo · quedan {hours} h {minutes} min.",
       "stop": "Detener",
       "lines": "{inClip, plural, one {# línea se dice en su clip} other {# líneas se dicen en sus clips}} por las personas de la imagen; {voice, plural, =0 {ninguna la lee una voz.} one {# la lee una voz.} other {# las lee una voz.}}",
-      "finishing": "Deteniendo. Primero se termina lo que se está haciendo; después no empieza nada más."
+      "finishing": "Deteniendo. Primero se termina lo que se está haciendo; después no empieza nada más.",
+      "drafts": "{n, plural, one {# clip tiene tamaño de borrador. En Exportar puedes volver a hacerlo a tamaño completo.} other {# clips tienen tamaño de borrador. En Exportar puedes volver a hacerlos a tamaño completo.}}"
     },
     "pause": {
       "short": {

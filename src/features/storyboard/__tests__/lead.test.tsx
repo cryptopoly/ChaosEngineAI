@@ -5,7 +5,7 @@
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { LeadReady, LeadSnapshot } from "../../../api/storyboardLead";
+import type { LeadNote, LeadReady, LeadSnapshot } from "../../../api/storyboardLead";
 import studioWords from "../../../locales/en/studio.json";
 import type { ChatMessage, KeepGoingRun, StoryboardProject, StudioPlan } from "../../../types";
 import { leadPause } from "../lead/leadPause";
@@ -14,7 +14,7 @@ import { jobWhat, jobWhatText } from "../lead/jobWhat";
 import { leadStatus, minutesLeft } from "../lead/leadStatus";
 import { restControl } from "../flow/rest/restLogic";
 import { LeadStatusLine } from "../lead/LeadStatusLine";
-import { readDismissed, writeDismissed, writerPicksByStep } from "../lead/runNotes";
+import { readDismissed, runLines, writeDismissed, writerPicksByStep } from "../lead/runNotes";
 import { leadIsBusy, restKey } from "../lead/useLead";
 import { cardStatus } from "../useStoryboardProjects";
 
@@ -386,8 +386,12 @@ describe("a stopped run's notes in its card", () => {
         picks={writerPicksByStep(project)} stepNames={names} onStep={onStep}
         notes={[{ code: "cast-words", shots: 3, why: "model" }, { code: "cast-words", shots: 2, why: "not-made" }, { code: "tries", shot: 2, tries: 3 }, { code: "failed", shots: [4] }, { code: "no-music" }]} />,
     );
-    expect(html).toContain('<button type="button" class="lead-link">2 Writer&#x27;s picks on Cast</button>');
-    expect(html).toContain(">1 Writer&#x27;s pick on Style<");
+    // ST-17: the picks share one line, each a short link that says the rest in its tooltip; the notes are folded.
+    const picks = html.slice(html.indexOf('data-testid="run-picks"'), html.indexOf("</p>", html.indexOf('data-testid="run-picks"')));
+    expect(picks).toContain("Writer&#x27;s picks:");
+    expect(picks).toContain('title="2 Writer&#x27;s picks on Cast">Cast (2)</button>');
+    expect(picks).toContain(">Style (1)</button>");
+    expect(html).toContain("<summary>5 notes</summary>");
     expect(html).toContain("3 pictures were made without the cast picture: the pictures model cannot use one.");
     // Run 2 bug 4: a picture made before the cast picture existed is not blamed on the pictures model.
     expect(html).toContain("2 pictures were made before the cast picture, so the cast went in as words only.");
@@ -401,6 +405,53 @@ describe("a stopped run's notes in its card", () => {
         onStop={vi.fn()} onCarryOn={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()}
         picks={writerPicksByStep(project)} stepNames={names} onStep={onStep} />,
     )).not.toContain("run-notes");
+  });
+
+  it("keeps the notes open when a shot failed, and folded otherwise (ST-17)", () => {
+    const finished = snapshot({ run: run({ state: "stopped", stopCode: "complete_rest", turnRunning: false }) });
+    const notes = (list: LeadNote[]) => renderToStaticMarkup(
+      <LeadStatusLine status={leadStatus(finished, true)} run={finished.run} busy={false} pause={null} facts={{ size: "720p" }}
+        onStop={vi.fn()} onCarryOn={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()} notes={list} />,
+    ).match(/<details[^>]*>/)?.[0];
+    expect(notes([{ code: "tries", shot: 2, tries: 3 }])).not.toContain("open");
+    expect(notes([{ code: "tries", shot: 2, tries: 3 }, { code: "failed", shots: [4] }])).toContain("open");
+  });
+
+  it("has no Export button on the Export step, where it would do nothing (ST-16)", () => {
+    const finished = snapshot({ run: run({ state: "stopped", stopCode: "complete_rest", turnRunning: false }) });
+    const html = (onExport: (() => void) | null) => renderToStaticMarkup(
+      <LeadStatusLine status={leadStatus(finished, true)} run={finished.run} busy={false} pause={null} facts={{ size: "720p" }}
+        onStop={vi.fn()} onCarryOn={vi.fn()} onExport={onExport} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()} />,
+    );
+    expect(html(vi.fn())).toContain(">Export</button>");
+    expect(html(null)).not.toContain(">Export</button>");
+    expect(html(null)).toContain("Everything before Export is done.");
+  });
+
+  it("says how many clips are draft size, once finished (ST-18)", () => {
+    const html = (state: "running" | "stopped", draftClips: number) => {
+      const snap = snapshot({ run: run({ state, stopCode: state === "stopped" ? "complete_rest" : null, turnRunning: false }) });
+      return renderToStaticMarkup(
+        <LeadStatusLine status={leadStatus(snap, true)} run={snap.run} busy={false} pause={null} facts={{ size: "720p" }} draftClips={draftClips}
+          onStop={vi.fn()} onCarryOn={vi.fn()} onExport={vi.fn()} onUseSize={vi.fn()} onReload={vi.fn()} onGet={vi.fn()} />,
+      );
+    };
+    expect(html("stopped", 7)).toContain("7 clips are draft size. Export can make them again at full size.");
+    expect(html("stopped", 1)).toContain("1 clip is draft size. Export can make it again at full size.");
+    expect(html("stopped", 0)).not.toContain("draft size");
+    expect(html("running", 7)).not.toContain("draft size");
+  });
+
+  it("counts as spoken only the lines that have their sound, once finished (ST-10)", () => {
+    const line = (id: string, over = {}) => ({ id, text: "Hello.", speaker: null, clipId: null, voiceUsed: null, ...over });
+    const film = {
+      defaults: { voice: "v" }, references: { styles: [], characters: [], places: [] },
+      audio: [{ id: "a1", status: "ok" }, { id: "a2", status: "missing" }],
+      shots: [{ id: "s1", order: 0, takes: [], activeTake: null, referenceImages: [], startFrom: "generate", castOut: [],
+        lines: [line("l1", { clipId: "a1", voiceUsed: "v" }), line("l2", { clipId: "a2", voiceUsed: "v" }), line("l3"), line("l4", { clipId: "a1", voiceUsed: "old" })] }],
+    } as unknown as StoryboardProject;
+    expect(runLines(film, false)).toEqual({ inClip: 0, voice: 4 }); // what the run will speak
+    expect(runLines(film, true)).toEqual({ inClip: 0, voice: 2 });
   });
 
   it("remembers a put-away card per project, for that run", () => {

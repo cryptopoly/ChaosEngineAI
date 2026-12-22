@@ -48,12 +48,31 @@
   font-size: 0.88rem;
 }
 
+/* ST-17: the picks on one line, the notes folded under it. */
+.lead-status__picks {
+  flex-basis: 100%;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
 .lead-status__notes {
   flex-basis: 100%;
-  margin: 6px 0 0;
+}
+.lead-status__notes > summary {
+  width: fit-content;
+  padding: 4px 0;
+  cursor: pointer;
+}
+.lead-status__notes > ul {
+  margin: 0;
   padding-left: 18px;
   display: grid;
   gap: 2px;
+}
+.lead-status__picks,
+.lead-status__notes {
   color: var(--muted-strong);
   font-size: 0.88rem;
 }

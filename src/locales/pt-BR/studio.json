@@ -3542,13 +3542,15 @@
   "lead": {
     "backToFilm": "Voltar para {film}",
     "notes": {
-      "title": "Notas",
       "castWords": "{n, plural, one {# imagem foi feita} other {# imagens foram feitas}} sem a imagem do elenco: o modelo de imagens não pode usar uma.",
       "castNotMade": "{n, plural, one {# imagem foi feita} other {# imagens foram feitas}} antes da imagem do elenco, então o elenco entrou só como palavras.",
       "tries": "O plano {shot} levou {tries} tentativas.",
       "failed": "{n, plural, one {O plano {list} falhou e ainda precisa de uma olhada.} other {Os planos {list} falharam e ainda precisam de uma olhada.}}",
       "picks": "{n, plural, one {# escolha do roteirista} other {# escolhas do roteirista}} em {step}",
-      "noMusicGet": "O filme não tem música: nada neste computador consegue fazê-la ainda. Obtenha um modelo de música e o pacote dele em Música."
+      "noMusicGet": "O filme não tem música: nada neste computador consegue fazê-la ainda. Obtenha um modelo de música e o pacote dele em Música.",
+      "picksTitle": "Escolhas do roteirista:",
+      "pickOn": "{step} ({n})",
+      "count": "{n, plural, one {# nota} other {# notas}}"
     },
     "status": {
       "setup": "Esperando você verificar a configuração.",
@@ -3565,7 +3567,8 @@
       "carrying": "Continua sozinho · faltam {hours} h {minutes} min.",
       "stop": "Parar",
       "lines": "{inClip, plural, one {# fala é dita no seu clipe} other {# falas são ditas nos seus clipes}} pelas pessoas na imagem; {voice, plural, =0 {nenhuma é lida por uma voz.} one {# é lida por uma voz.} other {# são lidas por uma voz.}}",
-      "finishing": "Parando. O que está sendo feito agora é concluído primeiro; nada começa depois."
+      "finishing": "Parando. O que está sendo feito agora é concluído primeiro; nada começa depois.",
+      "drafts": "{n, plural, one {# clipe está em tamanho de rascunho. Em Exportar você pode refazê-lo em tamanho cheio.} other {# clipes estão em tamanho de rascunho. Em Exportar você pode refazê-los em tamanho cheio.}}"
     },
     "pause": {
       "short": {

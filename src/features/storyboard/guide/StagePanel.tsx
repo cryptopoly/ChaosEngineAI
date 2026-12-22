@@ -38,9 +38,11 @@ export interface StagePanelProps {
   /** On a view (the Board, the Editor; review m19): the line names the current step with one button that opens it,
    * and has no Back, Next or the step's own button, which would act from a screen that is not the step. */
   view?: { label: string; onClick: () => void } | null;
+  /** The run's card under the line has a button of its own (Carry on, Export): the line has no bright one (ST-24). */
+  cardActs?: boolean;
 }
 
-export function StagePanel({ shown, guide, project, timeline, story, onTab, currentTab, position, prev, next, view }: StagePanelProps) {
+export function StagePanel({ shown, guide, project, timeline, story, onTab, currentTab, position, prev, next, view, cardActs = false }: StagePanelProps) {
   const { t } = useTranslation("studio");
   const { names } = useStageNames();
   const action = shown.stage.action ?? null;
@@ -156,7 +158,7 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
           ) : null}
           {next ? (
             // One bright button a step (review M4): Next once the step is done, else the step's own action.
-            <button type="button" className={`${shown.stage.status === "done" ? "primary-button" : "secondary-button"} stage-rail__next`} onClick={next.onClick}>
+            <button type="button" className={`${shown.stage.status === "done" && !cardActs ? "primary-button" : "secondary-button"} stage-rail__next`} onClick={next.onClick}>
               {t("flow.line.next", { defaultValue: "Next: {step}", step: next.label })}
             </button>
           ) : null}
@@ -165,7 +167,7 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
       {view ? null : action === "make-score" ? (
         <ScoreAction projectId={project.id} revision={project.revision} heldBy={hold ?? (running ? t("guide.score.batch", { defaultValue: "Wait for the shots being made." }) : null)} onMade={() => story.reload?.()} />
       ) : action && !opensOpenTab && !sameMake ? (
-        <button type="button" className="primary-button stage-rail__button" disabled={disabled} title={(startsWork ? hold : null) ?? noModel ?? undefined} onClick={act}>
+        <button type="button" className={`${cardActs ? "secondary-button" : "primary-button"} stage-rail__button`} disabled={disabled} title={(startsWork ? hold : null) ?? noModel ?? undefined} onClick={act}>
           {buttons[action] ?? names[shown.stage.id]}
         </button>
       ) : null}

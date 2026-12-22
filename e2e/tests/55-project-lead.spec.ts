@@ -290,14 +290,16 @@ for (const size of SIZES) {
       await expect(statusLine(page)).toContainText("Everything before Export is done.");
       await expect(doTheRest(page)).toBeDisabled();
       const notes = card(page).getByTestId("run-notes");
+      await notes.getByText("2 notes").click(); // folded (ST-17)
       await expect(notes).toContainText("2 pictures were made without the cast picture: the pictures model cannot use one.");
       await expect(notes).toContainText("Shot 1 took 3 tries.");
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-card-finished`);
-      await notes.getByRole("button", { name: "1 Writer's pick on Pictures" }).click();
+      await card(page).getByTestId("run-picks").getByRole("button", { name: "Pictures (1)" }).click();
       await expect(page.locator("#project-panel-pictures")).toBeVisible();
       await card(page).getByRole("button", { name: "Export" }).click();
       await expect(page.locator("#project-panel-export")).toBeVisible();
+      await expect(card(page).getByRole("button", { name: "Export" })).toHaveCount(0); // it is open (ST-16)
       // Put away: it stays away for this run after a reload.
       await card(page).getByRole("button", { name: "Dismiss" }).click();
       await expect(card(page)).toHaveCount(0);

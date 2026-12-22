@@ -3542,13 +3542,15 @@
   "lead": {
     "backToFilm": "Zurück zu {film}",
     "notes": {
-      "title": "Notizen",
       "castWords": "{n, plural, one {# Bild wurde} other {# Bilder wurden}} ohne das Besetzungsbild erstellt: Das Bildmodell kann keins nutzen.",
       "castNotMade": "{n, plural, one {# Bild wurde} other {# Bilder wurden}} vor dem Besetzungsbild erstellt, daher ging die Besetzung nur als Worte ein.",
       "tries": "Shot {shot} brauchte {tries} Versuche.",
       "failed": "{n, plural, one {Shot {list} ist fehlgeschlagen} other {Shots {list} sind fehlgeschlagen}} und {n, plural, one {braucht} other {brauchen}} noch einen Blick.",
       "picks": "{n, plural, one {# Wahl des Autors} other {# Wahlen des Autors}} bei {step}",
-      "noMusicGet": "Der Film hat keine Musik: Nichts auf diesem Computer kann sie bisher machen. Hol dir in Musik ein Musikmodell und sein Paket."
+      "noMusicGet": "Der Film hat keine Musik: Nichts auf diesem Computer kann sie bisher machen. Hol dir in Musik ein Musikmodell und sein Paket.",
+      "picksTitle": "Wahlen des Autors:",
+      "pickOn": "{step} ({n})",
+      "count": "{n, plural, one {# Notiz} other {# Notizen}}"
     },
     "status": {
       "setup": "Wartet darauf, dass du die Einrichtung prüfst.",
@@ -3565,7 +3567,8 @@
       "carrying": "Macht von selbst weiter · noch {hours} h {minutes} min.",
       "stop": "Stoppen",
       "lines": "{inClip, plural, one {# Zeile wird in ihrem Clip} other {# Zeilen werden in ihren Clips}} von den Personen im Bild gesprochen; {voice, plural, =0 {keine Zeile spricht eine Stimme.} one {# spricht eine Stimme.} other {# spricht eine Stimme.}}",
-      "finishing": "Wird angehalten. Was gerade erstellt wird, wird noch fertig; danach startet nichts mehr."
+      "finishing": "Wird angehalten. Was gerade erstellt wird, wird noch fertig; danach startet nichts mehr.",
+      "drafts": "{n, plural, one {# Clip hat Entwurfsgröße. Unter „Export“ kannst du ihn in voller Größe neu erstellen.} other {# Clips haben Entwurfsgröße. Unter „Export“ kannst du sie in voller Größe neu erstellen.}}"
     },
     "pause": {
       "short": {

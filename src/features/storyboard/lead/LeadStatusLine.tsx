@@ -1,8 +1,8 @@
 /**
  * The run's status card (D0230, design review M6): under the step line on every project tab while "Do the rest" (or
  * an older lead run) works or has stopped. Written by the app from the run and the job queue; one button. Once the run
- * has stopped or finished it lists its notes: the Writer's picks per step, each a link to its step, and what the run
- * noticed.
+ * has stopped or finished it lists the Writer's picks per step on one line, each a link to its step, and folds what the
+ * run noticed (ST-17).
  */
 import { useTranslation } from "react-i18next";
 import type { LeadNote, RestStepId } from "../../../api/storyboardLead";
@@ -69,7 +69,8 @@ export interface LeadStatusLineProps {
   onStop: () => void;
   /** Carry on where the run stopped. */
   onCarryOn: () => void;
-  onExport: () => void;
+  /** Opens Export; null on the Export step, where it would do nothing (ST-16). */
+  onExport: (() => void) | null;
   /** A pause's own fix, done from the card: the size that fits, the chat model loaded, a chat model to get. */
   onUseSize: (resolution: string) => void;
   onReload: () => void;
@@ -83,6 +84,8 @@ export interface LeadStatusLineProps {
   onStep?: (step: RestStepId) => void;
   /** D0260: the film's lines said in their clips and spoken by a voice, said while a run goes and once it ends. */
   lines?: { inClip: number; voice: number };
+  /** The clips in the film that are draft size, said once the run has finished (ST-18). */
+  draftClips?: number;
   /** B1572: why the last Carry on was refused (the backend's sentence), shown on the card instead of nowhere. */
   error?: string | null;
   /** Whether the writer (the chat model) is loaded: a refused Carry on then offers to load it. */
@@ -121,7 +124,7 @@ export function noteText(t: T, note: LeadNote): string {
  */
 export function LeadStatusLine({
   status, run, pause, step = null, facts, busy, onStop, onCarryOn, onExport, onUseSize, onReload, onGet, onDismiss,
-  picks = [], notes = [], stepNames, onStep, lines, error = null, writerLoaded = true,
+  picks = [], notes = [], stepNames, onStep, lines, draftClips = 0, error = null, writerLoaded = true,
 }: LeadStatusLineProps) {
   const { t } = useTranslation("studio");
   const left = run?.grant?.mode === "auto" ? formatTimeLeft(run.grant.secondsLeft) : null;
@@ -144,7 +147,7 @@ export function LeadStatusLine({
         : pause?.fix === "reload"
           ? { label: pause.kind === "notLoaded" ? t("lead.pause.fix.load", { defaultValue: "Load the chat model" }) : t("lead.pause.fix.reload", { defaultValue: "Load the model again" }), onClick: onReload }
           : { label: t("lead.status.carryOn", { defaultValue: "Carry on" }), onClick: onCarryOn };
-  } else if (status.state === "finished") {
+  } else if (status.state === "finished" && onExport) {
     button = { label: t("lead.status.export", { defaultValue: "Export" }), onClick: onExport };
   }
   // B1572: a Carry on refused for want of a writer offers to load it; Carry on comes back once it is loaded.
@@ -179,6 +182,14 @@ export function LeadStatusLine({
           })}
         </p>
       ) : null}
+      {status.state === "finished" && draftClips > 0 ? (
+        <p className="muted-text lead-status__lines" data-testid="run-drafts">
+          {t("lead.status.drafts", {
+            defaultValue: "{n, plural, one {# clip is draft size. Export can make it again at full size.} other {# clips are draft size. Export can make them again at full size.}}",
+            n: draftClips,
+          })}
+        </p>
+      ) : null}
       <span className="lead-status__buttons">
         {button ? (
           <button type="button" className="primary-button stage-rail__button" disabled={busy} onClick={button.onClick}>{button.label}</button>
@@ -197,22 +208,30 @@ export function LeadStatusLine({
       {halted && pause?.details ? (
         <p className="muted-text lead-status__details" data-testid="run-details" title={pause.details}>{pause.details}</p>
       ) : null}
-      {stopped && (picks.length > 0 || notes.length > 0) ? (
-        <ul className="lead-status__notes" aria-label={t("lead.notes.title", { defaultValue: "Notes" })} data-testid="run-notes">
+      {stopped && picks.length > 0 ? (
+        <p className="lead-status__picks" data-testid="run-picks">
+          {t("lead.notes.picksTitle", { defaultValue: "Writer's picks:" })}
           {picks.map((pick) => {
             const step = stepNames?.[pick.step] ?? pick.step;
-            const text = t("lead.notes.picks", {
+            const text = t("lead.notes.pickOn", { defaultValue: "{step} ({n})", step, n: pick.n });
+            const title = t("lead.notes.picks", {
               defaultValue: "{n, plural, one {# Writer's pick} other {# Writer's picks}} on {step}",
               n: pick.n, step,
             });
-            return (
-              <li key={pick.step}>
-                {onStep ? <button type="button" className="lead-link" onClick={() => onStep(pick.step)}>{text}</button> : text}
-              </li>
-            );
+            return onStep
+              ? <button key={pick.step} type="button" className="lead-link" onClick={() => onStep(pick.step)} title={title}>{text}</button>
+              : <span key={pick.step} title={title}>{text}</span>;
           })}
-          {notes.map((note, index) => <li key={`note-${index}`}>{noteText(t, note)}</li>)}
-        </ul>
+        </p>
+      ) : null}
+      {stopped && notes.length > 0 ? (
+        // Folded, so the card stays small on every step; open when a shot failed, which needs the owner.
+        <details className="lead-status__notes" data-testid="run-notes" open={notes.some((note) => note.code === "failed")}>
+          <summary>{t("lead.notes.count", { defaultValue: "{n, plural, one {# note} other {# notes}}", n: notes.length })}</summary>
+          <ul>
+            {notes.map((note, index) => <li key={`note-${index}`}>{noteText(t, note)}</li>)}
+          </ul>
+        </details>
       ) : null}
     </div>
   );

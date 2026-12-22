@@ -12,6 +12,7 @@ import { loadFilm, mockVariationRuns, op, sampleFilm, type Film } from "./variat
 // ST-5: no second Make while a run started by hand works.
 // ST-7: a shot whose files are gone says so on its row and can be made again; a clip that is there stays in the film.
 // ST-8: Redo all shots asks first when pictures or clips would leave the film.
+// ST-10, ST-16, ST-17, ST-18, ST-24: the finished run's card is small, counts what is there and has the one bright button.
 // ST-26: Tab goes through the project's header in the order it is drawn.
 // The run's backend has no model, so a run at work is served by route mocks of the project's batches and of the run's
 // snapshot, as in spec 55.
@@ -280,4 +281,38 @@ test("ST-26: Tab goes through the header as it is drawn: settings and Undo, then
     expect(names.join(" | "), `${width}`).toMatch(/Projects.*Project settings.*Undo.*Pictures.*Back: Shots.*Next: Clips/);
     expect(tops, `${width}`).toEqual([...tops].sort((a, b) => a - b));
   }
+});
+
+test("ST-10, 16, 17, 18, 24: the finished run's card is small, counts what is there and has the one bright button", async ({ page, request }) => {
+  const film = await sampleFilm(request, "Finished Card Film");
+  // Two spoken lines, none with a sound: no voice fits, so the run left them silent.
+  for (const [i, text] of ["The light is out.", "Then row faster."].entries()) await op(request, film, "set_lines", { shotId: film.shots[i].id, lines: [{ text }] });
+  const picks = (await loadFilm(request, film.id)).shots.map((s) => s.activeTake);
+  await page.route(new RegExp(`/api/storyboard/projects/${film.id}$`), async (route: Route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    const response = await route.fetch();
+    const body = (await response.json()) as { project: { flow?: Record<string, unknown> }; guide: { quality: { draftShots: string[] } } };
+    body.project.flow = { ...(body.project.flow ?? {}), writerPicks: picks };
+    body.guide.quality.draftShots = film.shots.slice(0, 3).map((s) => s.id);
+    await route.fulfill({ response, json: body });
+  });
+  const notes = [{ code: "cast-words", shots: 2 }, ...film.shots.map((_, i) => ({ code: "tries", shot: i + 1, tries: 3 }))];
+  await mockRun(page, film.id, { snapshot: { run: run({ state: "stopped", phase: "stopped", stopCode: "complete_rest", stoppedAt: 3, grant: null }), rest: restAt(null), notes } });
+  await openProject(page, film.name, "Clips");
+  await expect(card(page)).toContainText("Everything before Export is done.");
+  await expect(card(page)).toContainText("3 clips are draft size. Export can make them again at full size.");
+  await expect(card(page).getByTestId("run-lines")).toHaveCount(0); // no line is spoken, so none is counted
+  await expect(card(page).getByTestId("run-picks")).toHaveText("Writer's picks:Pictures (4)Clips (4)");
+  await expect(card(page).getByText("Shot 1 took 3 tries.")).toBeHidden();
+  await look(page, "st17-finished-folded");
+  await card(page).getByText("5 notes").click();
+  await expect(card(page).getByText("Shot 1 took 3 tries.")).toBeVisible();
+  await look(page, "st17-finished-open");
+  const top = page.locator(".project-shell__top");
+  await expect(top.locator(".primary-button")).toHaveText(["Export"]);
+  await card(page).getByRole("button", { name: "Export", exact: true }).click();
+  await expect(page.locator("#project-panel-export")).toBeVisible();
+  await expect(card(page)).toContainText("Everything before Export is done.");
+  await expect(card(page).getByRole("button", { name: "Export", exact: true })).toHaveCount(0);
+  await look(page, "st16-on-export");
 });

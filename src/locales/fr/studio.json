@@ -3542,13 +3542,15 @@
   "lead": {
     "backToFilm": "Retour à {film}",
     "notes": {
-      "title": "Notes",
       "castWords": "{n, plural, one {# image a été créée} other {# images ont été créées}} sans l’image de distribution : le modèle d’image ne peut pas en utiliser.",
       "castNotMade": "{n, plural, one {# image a été créée} other {# images ont été créées}} avant l’image de distribution : la distribution n’est entrée qu’en mots.",
       "tries": "Le plan {shot} a demandé {tries} essais.",
       "failed": "{n, plural, one {Le plan {list} a échoué} other {Les plans {list} ont échoué}} et demande encore un coup d’œil.",
       "picks": "{n, plural, one {# choix de l’auteur} other {# choix de l’auteur}} dans {step}",
-      "noMusicGet": "Le film n’a pas de musique : rien sur cet ordinateur ne peut encore en faire. Obtenez un modèle de musique et son pack dans Musique."
+      "noMusicGet": "Le film n’a pas de musique : rien sur cet ordinateur ne peut encore en faire. Obtenez un modèle de musique et son pack dans Musique.",
+      "picksTitle": "Choix de l’auteur :",
+      "pickOn": "{step} ({n})",
+      "count": "{n, plural, one {# note} other {# notes}}"
     },
     "status": {
       "setup": "Attend que vous vérifiiez la configuration.",
@@ -3565,7 +3567,8 @@
       "carrying": "Continue seul · {hours} h {minutes} min restantes.",
       "stop": "Arrêter",
       "lines": "{inClip, plural, one {# réplique est dite dans son clip} other {# répliques sont dites dans leurs clips}} par les personnes à l'image ; {voice, plural, =0 {aucune n'est lue par une voix.} one {# est lue par une voix.} other {# sont lues par une voix.}}",
-      "finishing": "Arrêt en cours. Ce qui est en train d’être créé est terminé d’abord ; rien ne commence ensuite."
+      "finishing": "Arrêt en cours. Ce qui est en train d’être créé est terminé d’abord ; rien ne commence ensuite.",
+      "drafts": "{n, plural, one {# clip est à la taille brouillon. L’étape Export peut le refaire en taille finale.} other {# clips sont à la taille brouillon. L’étape Export peut les refaire en taille finale.}}"
     },
     "pause": {
       "short": {

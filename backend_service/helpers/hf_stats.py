@@ -18,6 +18,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from backend_service.helpers.atomic_file import write_atomic
+
 logger = logging.getLogger(__name__)
 
 STATS_FILENAME = "hf-stats.json"
@@ -124,9 +126,7 @@ def refresh_stats(
     stats["unavailable"] = [repo for repo in failed if repo not in stats["repos"]] if streak == 0 else stats.get("unavailable", [])
     stats["fetchedAt"] = (now or datetime.now(timezone.utc)).isoformat()
     target.parent.mkdir(parents=True, exist_ok=True)
-    temp = target.with_suffix(".tmp")
-    temp.write_text(json.dumps(stats), encoding="utf-8")
-    temp.replace(target)
+    write_atomic(target, json.dumps(stats))
     return True
 
 

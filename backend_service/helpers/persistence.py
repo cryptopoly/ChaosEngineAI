@@ -11,8 +11,8 @@ from typing import Any
 
 from fastapi import HTTPException
 
+from backend_service.helpers.atomic_file import when_free, write_atomic
 from backend_service.helpers.hf_cache_paths import model_directory_root
-from backend_service.helpers.secret_store import when_free
 
 # Every chat is kept (BC-10); past this many the app says that it gets slower. Each reply saves the whole file and
 # each refresh sends every chat to the window: with 12 messages a chat, 8 ms and 3 MB at 200 chats, 38 ms and 15 MB
@@ -26,19 +26,13 @@ LIBRARY_CACHE_VERSION = 13  # 13: Iris-3B, Ideogram, MiniMax-H3, upscalers, Orph
 
 
 def write_json_atomic(path: Path, payload: Any, *, indent: int | None = 2) -> None:
-    """Write beside the file, then swap it in, so a crash part way leaves the old file whole. One writer at a time."""
+    """Write beside the file, then swap it in, so a crash part way leaves the old file whole."""
     _write_text_atomic(path, json.dumps(payload, indent=indent, default=str))
 
 
 def _write_text_atomic(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(text, encoding="utf-8")
-    try:
-        tmp.chmod(0o600)
-    except OSError:
-        pass
-    when_free(lambda: os.replace(tmp, path))
+    write_atomic(path, text, private=True)
 
 
 # The user's files another program held when they were read. They are still whole, so nothing may be written over them:
@@ -375,6 +369,4 @@ def _save_library_cache(
         "fingerprint": fingerprint,
         "items": items,
     }
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
-    os.replace(str(tmp), str(path))
+    write_atomic(path, json.dumps(payload, indent=2, default=str))

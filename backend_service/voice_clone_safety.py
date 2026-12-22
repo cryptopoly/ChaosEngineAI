@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service import voice_env
+from backend_service.helpers.atomic_file import sha256_file  # noqa: F401 - voice_clone calls it here
 
 TAG_PREFIX = "chaosengine:"
 _LOOPBACK = {"127.0.0.1", "::1", "localhost", "testclient"}
@@ -232,11 +233,3 @@ def audit(event: str, **fields: Any) -> None:
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as handle:
-        for block in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()

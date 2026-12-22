@@ -16,7 +16,6 @@ Setup page offers the engine where it works and says why where it does not.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import shutil
@@ -33,6 +32,7 @@ from typing import Any, Callable
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from backend_service.helpers.atomic_file import sha256_file, write_atomic
 from backend_service.inference import _tensorfold_native as native
 
 router = APIRouter()
@@ -79,14 +79,6 @@ _JOB_LOCK = threading.Lock()
 
 class InstallError(RuntimeError):
     """A refusal or failure the user can read."""
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def safe_extract(archive: Path, dest: Path) -> None:
@@ -158,9 +150,7 @@ def record_install(*, version: str, binary: Path, platform: str, sha256: str | N
         "source": source,
         "installedAt": time.strftime("%Y-%m-%dT%H:%M:%S"),
     }
-    temp = native.install_record_path().with_suffix(".tmp")
-    temp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    temp.replace(native.install_record_path())
+    write_atomic(native.install_record_path(), json.dumps(payload, indent=2))
 
 
 def finish_install(binary: Path, *, platform: str, sha256: str | None, source: str, fallback_version: str) -> native.NativeCapabilities:

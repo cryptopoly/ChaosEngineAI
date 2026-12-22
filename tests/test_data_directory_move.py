@@ -146,9 +146,14 @@ class DataFolderChangeTests(unittest.TestCase):
     def _notices(self) -> list[dict]:
         return self.client.get("/api/settings/storage/notices").json()["notices"]
 
+    def _folder(self) -> dict:
+        return self.client.get("/api/settings/storage/notices").json()["dataFolder"]
+
     def test_what_is_written_before_the_restart_comes_along(self):
         self.assertIsNone(self._check(self.new)["existing"])
+        self.assertEqual(self._folder(), {"path": str(self.old), "isDefault": True, "nextPath": None, "nextBringsChats": False})
         self.assertTrue(self._change(self.new).json()["restartRequired"])
+        self.assertEqual((self._folder()["nextPath"], self._folder()["nextBringsChats"]), (str(self.new), True))
         # "Not now": the app goes on in the old folder.
         _write(self.old / "chat-sessions.json", _chats("two", "one"))
         _write(self.old / "documents" / "two" / "b.txt", "b")
@@ -157,6 +162,7 @@ class DataFolderChangeTests(unittest.TestCase):
         _write(self.old / "storyboards" / "p2" / "project.json", "p2")
         _write(self.old / "workspaces.json", "[]")
         self.assertEqual(self._start_app().data_dir, self.new)
+        self.assertEqual(self._folder(), {"path": str(self.new), "isDefault": False, "nextPath": None, "nextBringsChats": False})
         self.assertEqual(self._shown(), ["two", "one"])
         for rel, text in (("documents/two/b.txt", "b"), ("documents/one/more.txt", "more"), ("documents/one/a.txt", "a"),
                           ("storyboards/p1/project.json", "p1 v2"), ("storyboards/p2/project.json", "p2"),
@@ -214,6 +220,7 @@ class DataFolderChangeTests(unittest.TestCase):
     def test_existing_data_wins_and_the_current_stays_in_the_old_folder(self):
         self._used_before()
         self.assertEqual(self._change(self.new, keep="existing").status_code, 200)
+        self.assertEqual((self._folder()["nextPath"], self._folder()["nextBringsChats"]), (str(self.new), False))
         _write(self.old / "chat-sessions.json", _chats("two", "one"))
         self._start_app()
         self.assertEqual(self._shown(), ["x", "y"])
@@ -236,6 +243,7 @@ class DataFolderChangeTests(unittest.TestCase):
     def test_choosing_the_folder_in_use_calls_the_move_off(self):
         self._change(self.new)
         self.assertFalse(self._change(self.old).json()["restartRequired"])
+        self.assertIsNone(self._folder()["nextPath"])
         self.assertEqual(self._start_app().data_dir, self.old)
         self.assertEqual(self._change(self.old).json(), {"restartRequired": False, "migrationSummary": None})
         self.assertFalse((self.new / data_folder._NOTE).exists())

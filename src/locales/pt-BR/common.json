@@ -1011,7 +1011,18 @@
       "subtitle": "Onde o ChaosEngineAI guarda conversas, configurações, execuções de benchmark, documentos, workspaces, prompts e projetos de filme. Mude para uma pasta sincronizada na nuvem (Dropbox, iCloud) para fazer backup ou compartilhar entre máquinas. As chaves de API e o token de acesso do agente ficam no seu perfil de usuário.",
       "browseButton": "Navegar...",
       "resetButton": "Restaurar padrão",
-      "helpText": null
+      "helpText": null,
+      "looking": "Verificando a pasta...",
+      "inUse": "Esta é a pasta em uso agora.",
+      "otherProgram": "Esta pasta contém arquivos de outro programa com nomes que o app usa ({items}). Escolha uma pasta vazia ou crie uma nova dentro dela.",
+      "found": "Esta pasta já contém dados do app ({count, plural, =0 {nenhum chat} one {# chat} other {# chats}}). Quais dados o app deve usar? Os dois não são misturados e nada é excluído.",
+      "keepCurrent": "Os dados que vejo agora. O que eles substituem naquela pasta é movido para uma pasta \"replaced\" lá.",
+      "keepExisting": "Os dados daquela pasta. O que vejo agora fica em {path}; só o que falta naquela pasta é copiado para ela.",
+      "whatHappens": "Seus dados são copiados para lá agora, e o app os abre após o reinício. Chats e alterações feitos antes do reinício também são levados. As cópias antigas ficam em {path}.",
+      "whatHappensExisting": "O app abre aqueles dados após o reinício. Os chats que você escrever antes do reinício ficam em {path}.",
+      "next": "A partir do próximo início o app usa esta pasta. Chats e alterações feitos até lá também são levados:",
+      "nextExisting": "A partir do próximo início o app usa os dados desta pasta. Os chats que você escrever até lá ficam em {path}:",
+      "stay": "Continuar na pasta atual"
     },
     "deliveryFolders": {
       "title": "Pastas de entrega",
@@ -1359,13 +1370,16 @@
     "from": "De: {path}",
     "to": "Para: {path}",
     "copied": "Copiado: {items}",
-    "skipped": "Ignorado (já existe no destino): {items}",
+    "skipped": "Não substituídos, porque a nova pasta já os tem: {items}",
     "leftBehind": "Não copiados: imagens e vídeos gerados, exportações de filme e caches de renderização, envios do agente e arquivos de modelo ficam na pasta antiga. Copie essas pastas você mesmo se quiser tê-las no novo local:",
     "notNow": "Agora não",
     "restarting": "Reiniciando o backend...",
     "notBackOnline": "O backend não voltou a ficar online após a reinicialização.",
     "failed": "Falha ao reiniciar o backend.",
-    "confirm": "OK, reiniciar agora"
+    "confirm": "OK, reiniciar agora",
+    "replaced": "Os dados que estavam na nova pasta estão guardados aqui:",
+    "chatsStay": "A nova pasta tem seus próprios chats, então o app mostrará esses após o reinício. Seus chats atuais, e os que você escrever antes do reinício, ficam na pasta antiga. Nada é excluído.",
+    "untilRestart": "Chats e alterações feitos antes do reinício também são levados. As cópias antigas ficam onde estão."
   },
   "wslBridgePanel": {
     "title": "Ponte WSL2 para vLLM",
@@ -1418,13 +1432,15 @@
       "copying": "Copiando",
       "cleanup": "Removendo a cópia antiga",
       "done": "Concluído",
-      "error": "Falhou"
+      "error": "Falhou",
+      "verifying": "Verificando as cópias",
+      "saving": "Salvando o novo caminho",
+      "cancelled": "Cancelado"
     },
     "pathSaved": "Caminho salvo.",
     "resetDoneRestart": "Redefinido para o padrão. Reinicie o backend para usar o local padrão.",
     "resetDone": "Redefinido para o padrão.",
     "destinationRequired": "Defina primeiro um caminho de destino (digite ou use Navegar acima).",
-    "moveConfirm": "Mover {size} de modelos de {from} para {to}?\n\nA árvore de origem será excluída após uma cópia bem-sucedida. Em um HDD giratório, isso pode levar de 15 a 45 min para 100 GB.\n\nFeche todas as gerações em andamento antes de começar.",
     "reading": "Lendo informações de armazenamento...",
     "loading": "Carregando informações de armazenamento...",
     "backendOffline": "O backend não está respondendo, então o armazenamento não pode ser alterado. Aparece quando o backend voltar.",
@@ -1444,7 +1460,24 @@
     "filesProgress": "{copied} / {total} arquivos",
     "restartBackend": "Reiniciar backend",
     "sharedDir": "Pasta de modelos compartilhada",
-    "sharedHint": "Usada por Vincular à pasta compartilhada, que vincula um GGUF a <publisher>/<model>/ aqui sem copiá-lo. Mantenha-a na mesma unidade dos seus modelos."
+    "sharedHint": "Usada por Vincular à pasta compartilhada, que vincula um GGUF a <publisher>/<model>/ aqui sem copiá-lo. Mantenha-a na mesma unidade dos seus modelos.",
+    "moveError": {
+      "noSpace": "Não há espaço livre suficiente no novo local.",
+      "changed": "Os modelos mudaram enquanto eram copiados. Deixe terminar os downloads e outros programas que os usam e mova novamente.",
+      "conflict": "A nova pasta já contém outras versões destes modelos. Escolha uma pasta vazia.",
+      "noLinks": "A unidade não consegue guardar os links de que a pasta de modelos é feita (exFAT e algumas unidades de rede não conseguem). Escolha uma pasta em outra unidade.",
+      "other": "A movimentação parou."
+    },
+    "moveConfirmDelete": "Mover {size} de modelos de {from} para {to}?\n\nOs modelos são copiados e cada cópia é verificada. Só então as cópias antigas em {from} são excluídas definitivamente. Se algo der errado, ou se você cancelar, nada é excluído.\n\nEm um HDD giratório, isso pode levar de 15 a 45 min para 100 GB. Os downloads aguardam até você reiniciar o backend.",
+    "moveConfirmKeep": "Copiar {size} de modelos de {from} para {to} e usar a nova pasta a partir do próximo início?\n\nCada cópia é verificada. As cópias antigas ficam, então os modelos ocupam o dobro do espaço até você mesmo excluí-las.\n\nEm um HDD giratório, isso pode levar de 15 a 45 min para 100 GB. Os downloads aguardam até você reiniciar o backend.",
+    "deleteOld": "Excluir as cópias antigas depois que todas as novas forem verificadas",
+    "cancelling": "Cancelando...",
+    "moveDone": "{size} de modelos estão em {path}. Reinicie o backend para usá-los lá; os downloads aguardam até então.",
+    "oldKept": "As cópias antigas ainda estão em {path}.",
+    "oldLeft": "As cópias antigas foram excluídas, exceto estas em {path}, porque mudaram, estavam em uso ou ficam atrás de um link:",
+    "oldLeftMore": "e mais {count, number}",
+    "oldDeleted": "As cópias antigas em {path} foram excluídas.",
+    "nothingDeleted": "Nada foi excluído, e o app ainda usa a pasta antiga. Se você mover novamente para o mesmo lugar, continua a partir do que já foi copiado."
   },
   "acceleratorCard": {
     "platform": {
@@ -1607,5 +1640,21 @@
       "appliesTo": null,
       "sizeOnDiskLabel": null
     }
+  },
+  "dataNotices": {
+    "title": "Alguns dos seus dados não estão sendo exibidos",
+    "findAgain": "Você pode ler isto de novo em Preferências, em Armazenamento.",
+    "understood": "OK",
+    "file": {
+      "chats": "O arquivo com seus chats",
+      "settings": "O arquivo com suas configurações",
+      "workspaces": "O arquivo com seus espaços de trabalho",
+      "benchmarks": "O arquivo com seus resultados de benchmark"
+    },
+    "unreadable": "{file} está danificado e não pôde ser lido, então o app começou um novo. O seu não foi excluído. Ele está guardado aqui:",
+    "busy": "{file} está em uso por outro programa, então o conteúdo não é exibido. Nada foi gravado por cima. Feche esse programa (uma ferramenta de sincronização ou backup, por exemplo) e reinicie o app.",
+    "missingFolder": "Sua pasta de dados não pode ser acessada, então o app abriu a pasta padrão. Seus chats e configurações continuam na sua própria pasta: conecte a unidade dela e reinicie o app. O que você escrever até lá fica na pasta padrão.",
+    "unfinishedMove": "A pasta de dados foi alterada, mas o que você escreveu entre a alteração e o reinício não pôde ser levado. Continua na pasta antiga:",
+    "manyChats": "Você tem {count, number} chats. Com mais de cerca de 1.000, o app fica mais lento. O app nunca remove chats por conta própria: exclua os de que não precisa mais para ficar mais rápido."
   }
 }

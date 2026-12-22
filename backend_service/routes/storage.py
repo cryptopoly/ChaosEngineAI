@@ -391,16 +391,27 @@ def change_data_folder(request: Request, body: DataFolderRequest) -> dict[str, A
 
 @router.get("/api/settings/storage/notices")
 def storage_notices(request: Request) -> dict[str, Any]:
-    """Files of the user's that could not be read, a data folder that is not there, and a very long chat list."""
+    """The data folder in use and the one from the next start, and what the user should know about their own files:
+    ones that could not be read, a data folder that is not there, a very long chat list."""
     from backend_service.app import DATA_LOCATION
     from backend_service.helpers.persistence import data_notices
+    from backend_service.helpers.settings import _load_data_location
     from backend_service.lead import visible
 
     state = request.app.state.chaosengine
+    current = DATA_LOCATION.data_dir.resolve()
     folders = (state._settings_path.parent, state._chat_sessions_path.parent, DATA_LOCATION.data_dir,
                DATA_LOCATION.bootstrap_dir)
     missing = DATA_LOCATION.missing_dir
-    return {"notices": [
+    following = _load_data_location(DATA_LOCATION.bootstrap_path, DATA_LOCATION.bootstrap_dir).resolve()
+    moving = following != current and not missing
+    return {"dataFolder": {
+        "path": str(current),
+        "isDefault": current == DATA_LOCATION.bootstrap_dir.resolve(),
+        # Another folder was chosen and the app has not been restarted since.
+        "nextPath": str(following) if moving else None,
+        "nextBringsChats": moving and data_folder.brings_chats(current, following),
+    }, "notices": [
         *([{"id": f"missing-{missing}", "kind": "missingFolder", "path": str(missing)}] if missing else []),
         *data_folder.UNFINISHED,
         *data_notices(*folders, chats=len(visible(state.chat_sessions))),

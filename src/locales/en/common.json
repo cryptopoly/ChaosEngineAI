@@ -1011,7 +1011,18 @@
       "subtitle": "Where ChaosEngineAI stores chats, settings, benchmark runs, documents, workspaces, prompts and film projects. Change to a cloud-synced folder (Dropbox, iCloud) to back up or share across machines. API keys and the agent access token stay in your user profile.",
       "browseButton": "Browse...",
       "resetButton": "Reset to default",
-      "helpText": "Changes take effect after the backend restarts. Chats, settings, documents, workspaces, prompts and film projects (with their clips) are copied to the new place; the old files are left in place. Generated images and videos, film exports and model files are not copied: they stay in the old folder, which is listed here after the restart."
+      "helpText": "Changes take effect after the backend restarts. Chats, settings, documents, workspaces, prompts and film projects (with their clips) are copied to the new place; the old files are left in place. Generated images and videos, film exports and model files are not copied: they stay in the old folder, which is listed here after the restart.",
+      "looking": "Looking at the folder...",
+      "inUse": "This is the folder in use now.",
+      "otherProgram": "This folder holds files of another program under names the app uses ({items}). Choose an empty folder, or make a new one inside it.",
+      "found": "This folder already holds app data ({count, plural, =0 {no chats} one {# chat} other {# chats}}). Which data should the app use? The two are not mixed, and nothing is deleted.",
+      "keepCurrent": "The data I see now. What it replaces in that folder is moved into a \"replaced\" folder there.",
+      "keepExisting": "The data in that folder. What I see now stays in {path}; only what that folder does not have is copied to it.",
+      "whatHappens": "Your data is copied there now, and the app opens it after the restart. Chats and changes you make before the restart are brought over too. The old copies stay in {path}.",
+      "whatHappensExisting": "The app opens that data after the restart. Chats you write before the restart stay in {path}.",
+      "next": "From the next start the app uses this folder. Chats and changes you make until then are brought over:",
+      "nextExisting": "From the next start the app uses the data in this folder. Chats you write until then stay in {path}:",
+      "stay": "Stay in the current folder"
     },
     "deliveryFolders": {
       "title": "Delivery folders",
@@ -1359,13 +1370,16 @@
     "from": "From: {path}",
     "to": "To: {path}",
     "copied": "Copied: {items}",
-    "skipped": "Skipped (already present at destination): {items}",
+    "skipped": "Not replaced, because the new folder already has them: {items}",
     "leftBehind": "Not copied: generated images and videos, film exports and render caches, agent uploads and model files stay in the old folder. Copy these folders yourself if you want them in the new place:",
     "notNow": "Not now",
     "restarting": "Restarting backend...",
     "notBackOnline": "Backend did not come back online after restart.",
     "failed": "Failed to restart backend.",
-    "confirm": "OK, restart now"
+    "confirm": "OK, restart now",
+    "replaced": "The data that was in the new folder is kept here:",
+    "chatsStay": "The new folder has chats of its own, so the app shows those after the restart. Your current chats, and any you write before the restart, stay in the old folder. Nothing is deleted.",
+    "untilRestart": "Chats and changes you make before the restart are brought over too. The old copies stay where they are."
   },
   "wslBridgePanel": {
     "title": "WSL2 vLLM bridge",
@@ -1418,13 +1432,15 @@
       "copying": "Copying",
       "cleanup": "Removing old copy",
       "done": "Done",
-      "error": "Failed"
+      "error": "Failed",
+      "verifying": "Checking the copies",
+      "saving": "Saving the new path",
+      "cancelled": "Cancelled"
     },
     "pathSaved": "Path saved.",
     "resetDoneRestart": "Reset to default. Restart the backend to use the default location.",
     "resetDone": "Reset to default.",
     "destinationRequired": "Set a destination path first (type or Browse above).",
-    "moveConfirm": "Move {size} of models from {from} to {to}?\n\nThe source tree will be deleted after a successful copy. On a spinning HDD this can take 15-45 min for 100 GB.\n\nClose any running generations before starting.",
     "reading": "Reading storage info...",
     "loading": "Loading storage info...",
     "backendOffline": "The backend is not answering, so storage cannot be changed. It fills in when the backend is back.",
@@ -1444,7 +1460,24 @@
     "filesProgress": "{copied} / {total} files",
     "restartBackend": "Restart backend",
     "sharedDir": "Shared models folder",
-    "sharedHint": "Used by Link to shared folder, which links a GGUF into <publisher>/<model>/ here without copying it. Keep it on the same drive as your models."
+    "sharedHint": "Used by Link to shared folder, which links a GGUF into <publisher>/<model>/ here without copying it. Keep it on the same drive as your models.",
+    "moveError": {
+      "noSpace": "There is not enough free space at the new place.",
+      "changed": "The models changed while they were being copied. Let downloads and other programs that use them finish, then move again.",
+      "conflict": "The new folder already holds other versions of these models. Choose an empty folder.",
+      "noLinks": "The drive cannot hold the links the model folder is built from (exFAT and some network drives cannot). Choose a folder on another drive.",
+      "other": "The move stopped."
+    },
+    "moveConfirmDelete": "Move {size} of models from {from} to {to}?\n\nThe models are copied and every copy is checked. Only then are the old copies in {from} deleted for good. If anything goes wrong, or you cancel, nothing is deleted.\n\nOn a spinning HDD this can take 15-45 min for 100 GB. Downloads wait until you have restarted the backend.",
+    "moveConfirmKeep": "Copy {size} of models from {from} to {to}, and use the new folder from the next start?\n\nEvery copy is checked. The old copies stay, so the models take up the space twice until you delete them yourself.\n\nOn a spinning HDD this can take 15-45 min for 100 GB. Downloads wait until you have restarted the backend.",
+    "deleteOld": "Delete the old copies once every new one has been checked",
+    "cancelling": "Cancelling...",
+    "moveDone": "{size} of models are in {path}. Restart the backend to use them there; downloads wait until then.",
+    "oldKept": "The old copies are still in {path}.",
+    "oldLeft": "The old copies were deleted, except for these in {path}, because they changed, were in use or lie behind a link:",
+    "oldLeftMore": "and {count, number} more",
+    "oldDeleted": "The old copies in {path} were deleted.",
+    "nothingDeleted": "Nothing was deleted, and the app still uses the old folder. If you move again to the same place, it goes on from what was copied."
   },
   "acceleratorCard": {
     "platform": {
@@ -1607,5 +1640,21 @@
       "appliesTo": "Wan 2.1 1.3B, long generations with a per-model stats file",
       "sizeOnDiskLabel": "Several GB with PyTorch (Linux or WSL2 only)"
     }
+  },
+  "dataNotices": {
+    "title": "Some of your data is not shown",
+    "findAgain": "You can read this again in Settings, under Storage.",
+    "understood": "OK",
+    "file": {
+      "chats": "The file with your chats",
+      "settings": "The file with your settings",
+      "workspaces": "The file with your workspaces",
+      "benchmarks": "The file with your benchmark results"
+    },
+    "unreadable": "{file} is damaged and could not be read, so the app started a new one. Yours was not deleted. It is kept here:",
+    "busy": "{file} is in use by another program, so what is in it is not shown. Nothing was written over it. Close that program (a sync or backup tool, for example) and restart the app.",
+    "missingFolder": "Your data folder cannot be reached, so the app opened the default folder instead. Your chats and settings are still in your own folder: connect its drive and restart the app. What you write until then stays in the default folder.",
+    "unfinishedMove": "The data folder was changed, but what you wrote between the change and the restart could not be brought over. It is still in the old folder:",
+    "manyChats": "You have {count, number} chats. With more than about 1,000 the app gets slower. No chat is ever removed for you: delete the ones you no longer need to make it faster."
   }
 }

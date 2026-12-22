@@ -121,6 +121,11 @@ def _read_note(new: Path, old: Path) -> dict[str, dict[str, str]]:
         return {}
 
 
+def brings_chats(old: Path, new: Path) -> bool:
+    """True when chats written to ``old`` before the next start end up in ``new``; false when ``new`` keeps its own."""
+    return "chat-sessions.json" in _read_note(new, old) or not (new / "chat-sessions.json").exists()
+
+
 def drop_note(folder: Path) -> None:
     """Forget an unfinished move into ``folder``: the user went back to the folder in use."""
     (folder / _NOTE).unlink(missing_ok=True)
@@ -261,7 +266,7 @@ def migrate_data_directory(old: Path, new: Path, *, replace: bool = False) -> di
         raise RuntimeError(f"Data directory {new} is not writable: {exc}") from exc
 
     summary: dict[str, Any] = {
-        "copied": [], "skipped": [], "leftBehind": [], "replaced": None, "from": str(old), "to": str(new),
+        "copied": [], "skipped": [], "kept": [], "leftBehind": [], "replaced": None, "from": str(old), "to": str(new),
     }
     if old == new:
         return summary
@@ -272,6 +277,8 @@ def migrate_data_directory(old: Path, new: Path, *, replace: bool = False) -> di
     write_json_atomic(new / _NOTE, {"from": str(old), "copied": done["note"]})
     for key in done["copied"]:
         _add_once(summary["copied"], key)
+    for key in done["kept"]:  # the new folder's own, which the app will use; ``skipped`` also counts what was the same
+        _add_once(summary["kept"], key)
     for key in done["kept"] + [key for key in done["note"] if key not in done["copied"]]:
         _add_once(summary["skipped"], key)
     summary["replaced"] = done["replaced"]

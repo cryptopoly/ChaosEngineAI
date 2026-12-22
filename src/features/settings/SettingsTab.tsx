@@ -173,6 +173,7 @@ export function SettingsTab({
       backendOnline={backendOnline}
       onRestartServer={onRestartServer}
       busyAction={busyAction}
+      platform={hostSystem?.platform}
     />
   );
 

@@ -30,6 +30,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable
 
+from backend_service.helpers.atomic_file import write_atomic
 from backend_service.video_upscale.engine import UpscaleError, check_target
 
 if TYPE_CHECKING:  # numpy is not in the release bundle, and the backend imports this module at start-up
@@ -328,9 +329,7 @@ class Manifest:
 
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_name(f".{self.path.name}.{os.getpid()}.tmp")
-        tmp.write_text(json.dumps(self.data), encoding="utf-8")
-        os.replace(tmp, self.path)
+        write_atomic(self.path, json.dumps(self.data))
 
 
 def read_manifest(work: Path) -> dict[str, Any] | None:

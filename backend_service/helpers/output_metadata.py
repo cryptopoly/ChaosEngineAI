@@ -16,6 +16,8 @@ import zlib
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import when_free
+
 PNG_KEYWORD = "chaosengine"
 _PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -154,7 +156,7 @@ def embed_mp4_settings(path: Path, settings: dict[str, Any]) -> bool:
         )
         if result.returncode != 0 or not tmp.exists() or tmp.stat().st_size == 0:
             return False
-        os.replace(tmp, path)
+        when_free(lambda: os.replace(tmp, path))
         return True
     except (OSError, subprocess.SubprocessError):
         return False

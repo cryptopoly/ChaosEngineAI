@@ -7,31 +7,12 @@ app's own settings, beside the file for any other. Still plain text; only its pl
 from __future__ import annotations
 
 import json
-import os
-import tempfile
-import time
-from collections.abc import Callable
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import Any
+
+from backend_service.helpers.atomic_file import when_free, write_atomic
 
 SECRETS_NAME = "secrets.json"
-
-# Windows refuses to replace a file another thread or program has open, and to open one being replaced.
-_BUSY_ATTEMPTS = 40
-_BUSY_WAIT_S = 0.05
-
-_T = TypeVar("_T")
-
-
-def when_free(action: Callable[[], _T]) -> _T:
-    """``action()``, tried again for about two seconds while the file is busy."""
-    for attempt in range(_BUSY_ATTEMPTS - 1):
-        try:
-            return action()
-        except PermissionError:
-            time.sleep(_BUSY_WAIT_S)
-    return action()
-
 
 # Settings files whose keys live elsewhere than beside them.
 _HOMES: dict[Path, Path] = {}
@@ -82,20 +63,7 @@ def with_secrets(payload: dict[str, Any], secrets: dict[str, Any]) -> dict[str, 
 def write_json_private(path: Path, payload: dict[str, Any]) -> None:
     """Atomic write, readable by the owner only where the file system supports it."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    # A name of its own: two saves at once must not write into, or rename away, each other's file.
-    handle, name = tempfile.mkstemp(prefix=f".{path.stem}-", suffix=".tmp", dir=path.parent)
-    tmp = Path(name)
-    try:
-        with os.fdopen(handle, "w", encoding="utf-8") as stream:
-            stream.write(json.dumps(payload, indent=2))
-        try:
-            tmp.chmod(0o600)
-        except OSError:
-            pass
-        when_free(lambda: os.replace(name, str(path)))
-    except BaseException:
-        tmp.unlink(missing_ok=True)
-        raise
+    write_atomic(path, json.dumps(payload, indent=2), private=True)
 
 
 def save_split(settings: dict[str, Any], settings_path: Path) -> None:

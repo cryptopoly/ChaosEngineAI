@@ -20,12 +20,14 @@ libsndfile, LGPL-2.1); cffi MIT.
 from __future__ import annotations
 
 import hashlib
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Callable
 
+from backend_service.helpers.atomic_file import sha256_file, when_free
 from backend_service.runtime_paths import backend_import_paths
 
 # Checked on the RTX 4090 (Windows, Python 3.12) on 2026-11-23: a research take scored the same as in the tools venv.
@@ -101,14 +103,6 @@ def install_commands(python: str) -> list[list[str]]:
     ]
 
 
-def sha256_of(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
 def download_face_model(target: Path, opener: Callable[..., Any] | None = None) -> None:
     """Fetch the face model to ``target`` (via a ``.part`` file) and keep it only when its SHA-256 matches the pin."""
     if opener is None:
@@ -129,7 +123,7 @@ def download_face_model(target: Path, opener: Callable[..., Any] | None = None) 
     if digest.hexdigest() != FACE_MODEL_SHA256:
         part.unlink(missing_ok=True)
         raise RuntimeError("The face model download does not match its pinned SHA-256; nothing was kept.")
-    part.replace(target)
+    when_free(lambda: os.replace(part, target))
 
 
 def install(progress: Callable[[str], None], python: str | None = None,
@@ -148,7 +142,7 @@ def install(progress: Callable[[str], None], python: str | None = None,
         last = (run.stderr or run.stdout or "").strip().splitlines()[-1:] or ["no output"]
         raise RuntimeError(f"pip could not install the sync-score packages: {last[0][:240]}")
     progress("model")
-    if not model_installed() or sha256_of(face_model_path()) != FACE_MODEL_SHA256:
+    if not model_installed() or sha256_file(face_model_path()) != FACE_MODEL_SHA256:
         download_face_model(face_model_path(), opener)
     progress("check")
     run = runner(check, capture_output=True, text=True, timeout=300)

@@ -23,6 +23,8 @@ import time
 from pathlib import Path
 from typing import Any, Iterable
 
+from backend_service.helpers.atomic_file import write_atomic
+
 # The release switch (D0099: on since 2026-12-18; each user is responsible for following the licence).
 H3_RELEASED = True
 
@@ -185,9 +187,7 @@ def _read() -> dict[str, Any]:
 def _write(data: dict[str, Any]) -> None:
     path = _path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(path)
+    write_atomic(path, json.dumps(data, indent=2, ensure_ascii=False))
 
 
 def _audit(event: str, **fields: Any) -> None:

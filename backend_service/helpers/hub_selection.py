@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import glob
 import json
-import os
 import shutil
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import write_atomic
 from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir
 
 NOTE_NAME = "chaosengine-selection.json"
@@ -142,9 +142,7 @@ def read(repo: str) -> dict[str, Any] | None:
 def write(repo: str, selection: dict[str, Any]) -> None:
     repo_dir = _hf_repo_cache_dir(repo)
     repo_dir.mkdir(parents=True, exist_ok=True)
-    temporary = repo_dir / f"{NOTE_NAME}.tmp"
-    temporary.write_text(json.dumps(selection, indent=2), encoding="utf-8")
-    os.replace(temporary, repo_dir / NOTE_NAME)
+    write_atomic(repo_dir / NOTE_NAME, json.dumps(selection, indent=2))
 
 
 def forget(repo: str) -> None:

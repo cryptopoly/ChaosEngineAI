@@ -125,7 +125,8 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
             name = variant.get("name") or variant.get("id")
             raise RuntimeError(f"{name} could not run here, so no still was made." + (f" {note}" if note else ""))
         info = {"model": art.get("modelName") or variant.get("name"), "seed": art.get("seed"),
-                "steps": art.get("steps", body.steps), "width": art.get("width"), "height": art.get("height"), "stillRefs": len(paths)}
+                "steps": art.get("steps"), "stillSteps": art.get("steps"), "stillRefs": len(paths),
+                "width": art.get("width"), "height": art.get("height")}
         if style_mode != "none":
             info["style"] = style_mode  # S15: the project's style went in as reference pictures or as words
         if cast_mode != "none":
@@ -211,7 +212,7 @@ def studio_generators(request: Any, batch_id: str, folder: Path) -> dict[str, Ca
         art = result["artifact"]
         n, rate = art.get("numFrames") or frames, art.get("fps") or fps
         info = {"model": art.get("modelName") or variant.get("name"), "seed": art.get("seed"),
-                "steps": art.get("steps", body.steps), "frames": n, "fps": rate, "width": art.get("width"), "height": art.get("height")}
+                "clipSteps": art.get("steps"), "frames": n, "fps": rate, "width": art.get("width"), "height": art.get("height")}
         out = {"settings": info, "measuredSeconds": round(n / rate, 4) if rate else None}
         others = [{"path": str(a["videoPath"]), "seed": a.get("seed")}
                   for a in result.get("otherArtifacts") or [] if isinstance(a, dict) and a.get("videoPath")]

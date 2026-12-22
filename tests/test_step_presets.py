@@ -181,12 +181,14 @@ class FilmTests(unittest.TestCase):
         self.still = self.folder / "still.png"
         self.still.write_bytes(b"x")
 
-    def _made(self, half, variant, draft, **shot_fields):
-        """(the request's own steps or None, the steps the take records) for one shot."""
+    def _made(self, half, variant, draft, says=True, still=None, **shot_fields):
+        """(the request's own steps or None, the steps the take records) for one shot. ``says`` False: an engine whose
+        result names no step count."""
         from backend_service.storyboard import batch, generators
         from backend_service.storyboard.models import Project, Shot
 
-        shot = Shot(id="s1", seconds=3, stillPrompt="a harbour", motionPrompt="waves", startFrom="text", **shot_fields)
+        shot = Shot(**{"id": "s1", "seconds": 3, "stillPrompt": "a harbour", "motionPrompt": "waves", "startFrom": "text",
+                       **shot_fields})
         project = Project(id="0123456789abcdef", name="Film", shots=[shot])
         seen = []
 
@@ -196,6 +198,8 @@ class FilmTests(unittest.TestCase):
                 rows = IMAGES if kind == "image" else VIDEOS
                 art = {"steps": (body.steps if "steps" in body.model_fields_set else row(rows, body.modelId)["defaultSteps"]),
                        "imagePath": "a.png", "videoPath": "a.mp4", "numFrames": 73, "fps": 24}
+                if not says:
+                    del art["steps"]
                 return {"artifacts": [art], "artifact": art}
             return locked
 
@@ -205,9 +209,10 @@ class FilmTests(unittest.TestCase):
                 mock.patch("backend_service.routes.images._generate_image_locked", side_effect=ran("image")), \
                 mock.patch("backend_service.routes.video._generate_video_locked", side_effect=ran("video")):
             wiring = generators.studio_generators(SimpleNamespace(), "b1", self.folder)
-            _, info = wiring["make_still"](shot, project) if half == "still" else wiring["make_clip"](shot, project, None)
+            _, info = wiring["make_still"](shot, project) if half == "still" else wiring["make_clip"](shot, project, still)
         asked = seen[0].steps if "steps" in seen[0].model_fields_set else None
-        return asked, info["settings"]["steps"]
+        self.assertNotIn("steps" if half == "clip" else "clipSteps", info["settings"])  # a bare "steps" is the still's
+        return asked, info["settings"][f"{half}Steps"]
 
     def test_a_draft_clip_is_quick_and_a_full_size_clip_runs_the_row(self) -> None:
         wan = row(VIDEOS, WAN22)
@@ -219,19 +224,30 @@ class FilmTests(unittest.TestCase):
         self.assertEqual(self._made("still", dev, draft=True), (None, 50))
         self.assertEqual(self._made("still", dev, draft=False), (None, 50))
 
+    def test_a_lip_sync_clip_records_its_own_count_in_a_draft_too(self) -> None:
+        (self.folder / "media").mkdir()
+        (self.folder / "media" / "vocal.wav").write_bytes(b"x")
+        made = self._made("clip", row(VIDEOS, LTX_DISTILLED), draft=True, still=self.still, startFrom="generate", vocalClip="media/vocal.wav")
+        self.assertEqual(made, (None, 8))
+
+    def test_an_engine_that_names_no_count_records_none(self) -> None:
+        self.assertEqual(self._made("still", row(IMAGES, "black-forest-labs/FLUX.1-dev"), draft=False, says=False), (None, None))
+        self.assertEqual(self._made("clip", row(VIDEOS, WAN22), draft=False, says=False), (None, None))
+
     def test_a_take_made_before_the_change_stays_fresh(self) -> None:
         """A take that ran 20 steps, or an older one that recorded none, is not out of date because a row now runs 50."""
         from backend_service.storyboard import deps
         from backend_service.storyboard.models import Project, Shot, Take
 
-        for settings in ({"clipModel": "Wan 2.2", "steps": 20}, {"clipModel": "Wan 2.2"}):
+        for settings in ({"clipModel": "Wan 2.2", "stillSteps": 8, "clipSteps": 20}, {"clipModel": "Wan 2.2", "steps": 20},
+                         {"clipModel": "Wan 2.2"}):
             shot = Shot(id="s1", seconds=3, stillPrompt="a harbour", motionPrompt="waves")
             project = Project(id="0123456789abcdef", name="Film", shots=[shot])
             basis = deps.fingerprint(project, shot)
             shot.takes = [Take(id="t1", clip="media/s1/t1/clip.mp4", settings=settings, basis=basis)]
             shot.activeTake = "t1"
             self.assertEqual(deps.fingerprint(project, shot), basis)
-            shot.takes[0].settings["steps"] = 50
+            shot.takes[0].settings.update(steps=50, stillSteps=50, clipSteps=50)
             self.assertEqual(deps.fingerprint(project, shot), basis)
 
 

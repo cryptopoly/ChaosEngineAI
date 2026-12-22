@@ -166,8 +166,8 @@ class StopTests(StopCase):
             self.start_clips(req, store, pid)
 
         self.adapt._clip_starter = starter  # noqa: SLF001
-        self.gens.go.release(3)
         self.begin(project)
+        self.gens.go.release(3)  # only now: the first clip may be in the making, no other
         self.ended()
         self.assertLessEqual(len(self.gens.made()), 1)
         self.assertEqual(self.states(project.id)[-1], "paused")

@@ -1594,6 +1594,7 @@
     "removePartial": "删除未完成的下载",
     "retry": "重试（{size}）",
     "space": "需下载 {size}，并需要 {space} 的磁盘可用空间。",
+    "started": "正在安装 stable-diffusion.cpp。",
     "title": "stable-diffusion.cpp",
     "unusedBuild": "磁盘上有已下载的构建，但应用无法使用它：它已损坏，或无法在这台电脑上启动。请重新安装或将其移除。",
     "update": "更新（{size}）"

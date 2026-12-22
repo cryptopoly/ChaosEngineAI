@@ -1594,6 +1594,7 @@
     "removePartial": "途中までのダウンロードを削除",
     "retry": "もう一度試す（{size}）",
     "space": "ダウンロードは {size}、ディスクの空き容量が {space} 必要です。",
+    "started": "stable-diffusion.cpp をインストールしています。",
     "title": "stable-diffusion.cpp",
     "unusedBuild": "ダウンロードしたビルドはディスクにありますが、壊れているか、このコンピューターで起動しないため、アプリは使えません。もう一度インストールするか、削除してください。",
     "update": "更新（{size}）"

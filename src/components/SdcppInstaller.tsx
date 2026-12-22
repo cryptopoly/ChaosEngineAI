@@ -86,12 +86,31 @@ export function SdcppInstaller({ installer, secondary = false }: { installer: Us
         ? t("sdcpp.phase.unpacking", { defaultValue: "Unpacking…" })
         : t("sdcpp.phase.checking", { defaultValue: "Checking that it runs on this computer…" });
   const failed = job.phase === "error";
+  const cancelled = job.phase === "cancelled";
+  const ended = failed || cancelled || requestError !== null;
   const size = formatBytes(status.downloadBytes ?? 0);
   // One button for Install and Cancel, and ``aria-disabled`` while it waits: a button that is replaced or ``disabled``
   // loses the keyboard focus.
   const waiting = busy || (running && job.cancelling);
   return (
     <>
+      {/* All that a screen reader is told by itself: the start, a failure and a cancel, not each figure. It is there
+          before it says something, or that is not heard. The end is the screen's own sentence. */}
+      <div role="status" className={ended ? undefined : "sr-only"}>
+        {running && !ended ? t("sdcpp.started", { defaultValue: "Installing stable-diffusion.cpp." }) : null}
+        {failed ? (
+          <>
+            <p className="error-text">{errorText(job.errorCode, t)}</p>
+            {job.error ? <p className="muted-text">{job.error}</p> : null}
+          </>
+        ) : null}
+        {requestError ? <p className="error-text">{requestError}</p> : null}
+        {cancelled ? (
+          <p className="muted-text">
+            {t("sdcpp.cancelled", { defaultValue: "The install was cancelled. Installing again carries on where the download stopped." })}
+          </p>
+        ) : null}
+      </div>
       {running ? (
         <div className="video-upscale-install__progress">
           <progress
@@ -101,18 +120,6 @@ export function SdcppInstaller({ installer, secondary = false }: { installer: Us
           />
           <span className="muted-text">{phase}</span>
         </div>
-      ) : null}
-      {failed ? (
-        <div role="alert">
-          <p className="error-text">{errorText(job.errorCode, t)}</p>
-          {job.error ? <p className="muted-text">{job.error}</p> : null}
-        </div>
-      ) : null}
-      {requestError ? <p className="error-text" role="alert">{requestError}</p> : null}
-      {job.phase === "cancelled" ? (
-        <p className="muted-text" role="status">
-          {t("sdcpp.cancelled", { defaultValue: "The install was cancelled. Installing again carries on where the download stopped." })}
-        </p>
       ) : null}
       {!running && status.diskBytes ? (
         <p className="muted-text">

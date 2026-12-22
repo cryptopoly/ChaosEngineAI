@@ -1594,6 +1594,7 @@
     "removePartial": "Delete the unfinished download",
     "retry": "Try again ({size})",
     "space": "Downloads {size} and needs {space} of free disk space.",
+    "started": "Installing stable-diffusion.cpp.",
     "title": "stable-diffusion.cpp",
     "unusedBuild": "A downloaded build is on the disk, but the app cannot use it: it is damaged or does not start on this computer. Install it again, or remove it.",
     "update": "Update ({size})"

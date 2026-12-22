@@ -9,6 +9,7 @@ import type { LeadReady } from "../../../api/storyboardLead";
 import { MFLUX_MISSING, SDCPP_INSTALLABLE, SDCPP_MISSING, SDCPP_STATUS } from "../../../components/models/__tests__/fixtures";
 import { adviceOptionLabel } from "../../../components/studio/adviceText";
 import { engineMissingText } from "../../../components/studio/engineText";
+import { liveText } from "../../../components/models/__tests__/liveText";
 import { installSdcpp } from "../../../hooks/useSdcppInstall";
 import type { StoryboardProject, WaitingModel } from "../../../types";
 import { failureSentence } from "../failureText";
@@ -19,7 +20,8 @@ import { timeRows } from "../flow/overview/overviewLogic";
 import { WaitingModelNote } from "../WaitingModelHelp";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
-vi.mock("../../../api/sdcpp", () => ({ startSdcppInstall: () => Promise.resolve(SDCPP_STATUS) }));
+const engine = vi.hoisted(() => ({ start: vi.fn() }));
+vi.mock("../../../api/sdcpp", () => ({ startSdcppInstall: engine.start, getSdcppStatus: engine.start }));
 
 const t = (_key: string, options: Record<string, unknown> = {}) =>
   String(options.defaultValue).replace(/\{(\w+)\}/g, (_m, name: string) => String(options[name]));
@@ -61,6 +63,7 @@ describe("a film's model that waits for its engine", () => {
 
   it("Do the rest has the Install button itself for stable-diffusion.cpp, once though pictures and clips wait for it", async () => {
     const film = { id: "p1", revision: 1, defaults: {}, shots: [], references: { characters: [], places: [], styles: [] } } as unknown as StoryboardProject;
+    engine.start.mockResolvedValue(SDCPP_STATUS);
     await installSdcpp(); // the button shows once the app knows the download's size
     const gguf = (name: string): WaitingModel => ({ id: name, name, engineMissing: SDCPP_INSTALLABLE });
     const show = (pictures: WaitingModel | null, clips: WaitingModel | null) => renderToStaticMarkup(
@@ -76,6 +79,28 @@ describe("a film's model that waits for its engine", () => {
       for (const model of [pictures, clips]) if (model) expect(html).toContain(`${model.name}: This model runs on the stable-diffusion.cpp engine, which is not installed yet.`);
       expect(html).not.toMatch(/Open (Image|Video) Studio|Get a/);
       expect(html).not.toMatch(NONE_INSTALLED);
+    }
+
+    // The problems are said at once; the progress of the install is not said again with every figure.
+    vi.useFakeTimers();
+    try {
+      const running = (bytesDone: number) => ({ ...SDCPP_STATUS, job: { ...SDCPP_STATUS.job, phase: "downloading", running: true, bytesDone, bytesTotal: 4e6 } });
+      const said: string[][] = [];
+      for (const bytesDone of [1e6, 2e6]) {
+        engine.start.mockResolvedValue(running(bytesDone));
+        await installSdcpp();
+        const html = show(gguf("Klein"), gguf("LTX-2.5"));
+        expect(html).toContain(`Downloading: ${bytesDone / 1e6} MB of 4 MB`);
+        said.push(liveText(html));
+      }
+      expect(said[1]).toEqual(said[0]);
+      expect(said[0].join(" ")).toContain("Klein: This model runs on");
+      expect(said[0]).toContain("Installing stable-diffusion.cpp.");
+      expect(said[0].join(" ")).not.toMatch(/Downloading|Cancel/);
+    } finally {
+      engine.start.mockResolvedValue(SDCPP_STATUS);
+      await installSdcpp(); // ends the asking
+      vi.useRealTimers();
     }
   });
 

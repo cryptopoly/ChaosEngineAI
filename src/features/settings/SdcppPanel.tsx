@@ -51,7 +51,7 @@ export function SdcppPanel({ backendOnline }: { backendOnline: boolean }) {
         </p>
       </header>
       <div style={{ marginTop: 10, fontSize: "0.84rem" }}>
-        <p className="muted-text" style={{ margin: "0 0 8px" }}>{inUse}</p>
+        <p className="muted-text" role="status" style={{ margin: "0 0 8px" }}>{inUse}</p>
         <SdcppUnusable status={status} />
         {offer ? <SdcppInstaller installer={installer} /> : requestError ? <p className="error-text" role="alert">{requestError}</p> : null}
         {status.removable && !status.job.running ? (

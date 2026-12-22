@@ -41,10 +41,19 @@ export function WaitingModelHelp({ model, kind, onOpenAppTab }: { model: Waiting
   return <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab, search)}>{label}</button>;
 }
 
-/** What the model waits for and the button that helps; ``help`` false: the button stands below, for another model too. */
+/** What the model waits for, said at once, and after an install politely, with the button that helps below it, which is
+ * not part of what is said; ``help`` false: the button stands below, for another model too. */
 export function WaitingModelLine({ model, kind, help = true, onOpenAppTab }: { model: WaitingModel; kind: "image" | "video"; help?: boolean; onOpenAppTab?: OpenAppTab }) {
   const check = useSdcppCheck(model.engineMissing, model.id);
-  return <>{check ? named(model.name, engineMissingText(model.engineMissing, check)) : waitingText(model)} {help ? <WaitingModelHelp model={model} kind={kind} onOpenAppTab={onOpenAppTab} /> : null}</>;
+  return (
+    <>
+      <span>
+        <span role="alert">{check ? null : waitingText(model)}</span>
+        <span role="status">{check ? named(model.name, engineMissingText(model.engineMissing, check)) : null}</span>
+      </span>
+      {help ? <WaitingModelHelp model={model} kind={kind} onOpenAppTab={onOpenAppTab} /> : null}
+    </>
+  );
 }
 
 /** Under a film's model picker: the chosen or Automatic model waits for an engine whose Install button is in its Studio.

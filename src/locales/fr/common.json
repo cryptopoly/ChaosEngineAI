@@ -1594,6 +1594,7 @@
     "removePartial": "Supprimer le téléchargement inachevé",
     "retry": "Réessayer ({size})",
     "space": "Télécharge {size} et demande {space} d’espace disque libre.",
+    "started": "Installation de stable-diffusion.cpp en cours.",
     "title": "stable-diffusion.cpp",
     "unusedBuild": "Une version téléchargée est sur le disque, mais l’application ne peut pas l’utiliser : elle est endommagée ou ne démarre pas sur cet ordinateur. Réinstallez-la ou supprimez-la.",
     "update": "Mettre à jour ({size})"

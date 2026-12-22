@@ -1594,6 +1594,7 @@
     "removePartial": "완료되지 않은 다운로드 삭제",
     "retry": "다시 시도 ({size})",
     "space": "{size}를 다운로드하며 디스크 여유 공간이 {space} 필요합니다.",
+    "started": "stable-diffusion.cpp를 설치하는 중입니다.",
     "title": "stable-diffusion.cpp",
     "unusedBuild": "다운로드한 빌드가 디스크에 있지만 손상되었거나 이 컴퓨터에서 시작되지 않아 앱이 사용할 수 없습니다. 다시 설치하거나 제거하세요.",
     "update": "업데이트 ({size})"

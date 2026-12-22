@@ -139,6 +139,8 @@ async function expectOffer(page: Page, notice: Locator, offers: boolean, name: s
   if (offers) {
     await expect(notice, name).toContainText(OFFER);
     await expect(install(notice), name).toBeVisible();
+    // A screen reader is not told the whole box again with every figure of the download.
+    await expect(install(notice).locator('xpath=ancestor::*[@role="alert" or @role="status" or @aria-live]'), name).toHaveCount(0);
   } else {
     await expect(notice, name).toContainText("The ready-made build needs macOS 26 or newer.");
     await expect(install(notice), name).toHaveCount(0);

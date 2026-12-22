@@ -1594,6 +1594,7 @@
     "removePartial": "Unfertigen Download löschen",
     "retry": "Noch einmal versuchen ({size})",
     "space": "Lädt {size} herunter und braucht {space} freien Speicherplatz.",
+    "started": "stable-diffusion.cpp wird installiert.",
     "title": "stable-diffusion.cpp",
     "unusedBuild": "Ein heruntergeladener Build liegt auf der Festplatte, aber die App kann ihn nicht verwenden: Er ist beschädigt oder startet auf diesem Computer nicht. Installiere ihn noch einmal oder entferne ihn.",
     "update": "Aktualisieren ({size})"

@@ -1594,6 +1594,7 @@
     "removePartial": "Excluir o download incompleto",
     "retry": "Tentar de novo ({size})",
     "space": "Baixa {size} e precisa de {space} de espaço livre no disco.",
+    "started": "Instalando o stable-diffusion.cpp.",
     "title": "stable-diffusion.cpp",
     "unusedBuild": "Há uma versão baixada no disco, mas o app não consegue usá-la: ela está danificada ou não inicia neste computador. Instale de novo ou remova.",
     "update": "Atualizar ({size})"

@@ -238,17 +238,19 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
       : t("flow.rest.dialog.estimated", { defaultValue: "about {time}, estimated", time: formatSeconds(time.seconds) });
   }
 
+  // The words alone are an alert: an Install button's progress, read out with every figure, would drown them.
+  const say = (words: string) => <span role="alert">{words}</span>;
   function problem(p: RestProblem) {
     const get = (tab: ProjectAppTab, label: string) => onOpenAppTab ? (
       <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab)}>{label}</button>
     ) : null;
     switch (p.kind) {
       case "noWriter":
-        return <>{t("flow.rest.dialog.noWriter", { defaultValue: "No chat model is installed. The writer needs one." })} {get("chat-models", t("flow.rest.dialog.getWriter", { defaultValue: "Get a chat model" }))}</>;
+        return <>{say(t("flow.rest.dialog.noWriter", { defaultValue: "No chat model is installed. The writer needs one." }))} {get("chat-models", t("flow.rest.dialog.getWriter", { defaultValue: "Get a chat model" }))}</>;
       case "writerNotLoaded":
         return (
           <>
-            {t("flow.rest.dialog.writerNotLoaded", { defaultValue: "The writer is not loaded." })}{" "}
+            {say(t("flow.rest.dialog.writerNotLoaded", { defaultValue: "The writer is not loaded." }))}{" "}
             {writerChoice && chat.onLoadChatModel ? (
               <button type="button" className="secondary-button" onClick={() => void chat.onLoadChatModel?.(writerChoice.key)}>
                 {t("flow.rest.dialog.load", { defaultValue: "Load {model}", model: writerChoice.label })}
@@ -257,9 +259,9 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
           </>
         );
       case "noPictures":
-        return <>{t("flow.rest.dialog.noPictures", { defaultValue: "No picture model is installed." })} {get("image-models", t("flow.rest.dialog.getPictures", { defaultValue: "Get a picture model" }))}</>;
+        return <>{say(t("flow.rest.dialog.noPictures", { defaultValue: "No picture model is installed." }))} {get("image-models", t("flow.rest.dialog.getPictures", { defaultValue: "Get a picture model" }))}</>;
       case "noClips":
-        return <>{t("flow.rest.dialog.noClips", { defaultValue: "No clip model is installed." })} {get("video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" }))}</>;
+        return <>{say(t("flow.rest.dialog.noClips", { defaultValue: "No clip model is installed." }))} {get("video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" }))}</>;
       case "waiting":
         // Pictures and clips can wait for the same program: one Install button, under the last of the two.
         return (
@@ -317,7 +319,7 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
                 })}
               </p>
               {problems.length ? (
-                <ul className="flow-rest-dialog__problems" role="alert">
+                <ul className="flow-rest-dialog__problems">
                   {problems.map((p) => <li key={p.kind === "waiting" ? p.media : p.kind}>{problem(p)}</li>)}
                 </ul>
               ) : null}

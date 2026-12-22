@@ -6,6 +6,7 @@ import type { EngineMissing } from "../../types";
 import { engineMissingText, engineStatusText } from "../studio/engineText";
 import { mountHook } from "../../features/storyboard/__tests__/hookRunner";
 import { MFLUX_MISSING, SDCPP_INSTALLABLE, SDCPP_JOB, SDCPP_MISSING, SDCPP_STATUS } from "../models/__tests__/fixtures";
+import { liveText } from "../models/__tests__/liveText";
 
 const api = {
   getSdcppStatus: vi.fn<() => Promise<SdcppStatus>>(),
@@ -112,6 +113,27 @@ describe("the Install button where a model's engine is missing (D0297)", () => {
     api.getSdcppStatus.mockResolvedValueOnce(answer({ phase: "error", errorCode: "network", error: "timed out" }));
     await vi.advanceTimersByTimeAsync(1000);
     expect(buttons(detail(false))).toEqual(["Try again (48.8 MB)"]);
+  });
+});
+
+describe("what a screen reader is told", () => {
+  it("the start, a failure and a cancel, politely, and never the figures, which change every second", async () => {
+    const { store, EngineMissingNotice, EngineMissingDetail } = await fresh();
+    const told = async (status: SdcppStatus) => {
+      api.startSdcppInstall.mockResolvedValueOnce(status);
+      await store.installSdcpp();
+      const html = renderToStaticMarkup(<EngineMissingNotice gap={SDCPP_INSTALLABLE} />);
+      expect(html).not.toMatch(/role="alert"|aria-live/);
+      return liveText(html);
+    };
+    const missing = "This model runs on the stable-diffusion.cpp engine, which is not installed yet.";
+    expect(await told(answer())).toEqual([missing, ""]); // there before it says something
+    for (const bytesDone of [1e6, 2e6]) expect(await told(answer({ phase: "downloading", running: true, bytesDone, bytesTotal: 4e6 }))).toEqual([missing, "Installing stable-diffusion.cpp."]);
+    for (const phase of ["unpacking", "checking"] as const) expect(await told(answer({ phase, running: true }))).toEqual([missing, "Installing stable-diffusion.cpp."]);
+    expect((await told(answer({ phase: "error", errorCode: "network", error: "timed out" })))[1]).toMatch(/^The download failed\..*timed out$/);
+    expect((await told(answer({ phase: "cancelled" })))[1]).toMatch(/^The install was cancelled\./);
+    expect(await told(DONE)).toEqual(["The stable-diffusion.cpp engine is installed. The app is checking it now…"]);
+    expect(liveText(renderToStaticMarkup(<EngineMissingDetail gap={SDCPP_INSTALLABLE} installed />))).toEqual(["The stable-diffusion.cpp engine is installed. The app is checking it now…"]);
   });
 });
 

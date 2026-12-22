@@ -72,7 +72,7 @@ export function EngineMissingDetail({ gap, installed }: { gap: EngineMissing | n
   if (!gap) return null;
   return (
     <>
-      <p className="models-card__note">{(installed || check ? null : engineComesWithText(gap)) ?? engineMissingText(gap, check)}</p>
+      <p className="models-card__note" role="status">{(installed || check ? null : engineComesWithText(gap)) ?? engineMissingText(gap, check)}</p>
       {gap.engine === "sdcpp" ? <SdcppHelp gap={gap} quiet={!installed} /> : null}
     </>
   );

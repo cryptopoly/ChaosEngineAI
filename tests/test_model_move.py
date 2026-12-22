@@ -134,6 +134,23 @@ class ModelMoveTests(unittest.TestCase):
         self.assertEqual(tree(self.hub), before)
         self.assertEqual(self._saved(), str(self.new))
 
+    def test_only_repo_folders_move_and_the_rest_is_named(self):
+        """A person's own files in the folder are not the app's to move, and never to delete."""
+        make_repo(self.hub, "datasets--org--d", {"d.json": b"[]"})
+        mine = {"my-model.gguf": b"gguf", "holiday photos/1.jpg": b"jpg", "notes.txt": b"mine", "models-old/x.bin": b"x"}
+        for name, content in mine.items():
+            (self.hub / name).parent.mkdir(exist_ok=True)
+            (self.hub / name).write_bytes(content)
+        (self.hub / "version.txt").write_text("1")  # Hugging Face's own marker: neither moved nor worth a word
+        (self.hub / "models--org--a" / "snapshots" / COMMIT / "mine.gguf").symlink_to(self.hub / "my-model.gguf")
+        job = self._move()
+        self.assertEqual((job["phase"], job["leftBehind"]), ("done", []))
+        self.assertEqual(job["notMoved"], ["holiday photos", "models-old", "my-model.gguf", "notes.txt"])
+        self.assertEqual({name: (self.hub / name).read_bytes() for name in mine}, mine)
+        self.assertEqual(sorted(os.listdir(self.dest)), ["datasets--org--d", "models--org--a", "models--org--b"])
+        # A link of a model to one of them still leads there.
+        self.assertEqual((self.dest / "models--org--a/snapshots" / COMMIT / "mine.gguf").read_bytes(), b"gguf")
+
     def test_a_folder_that_is_itself_the_hub_keeps_everything_that_is_no_model(self):
         flat = self.root / "ai"
         shutil.copytree(self.hub, flat, symlinks=True)
@@ -143,6 +160,7 @@ class ModelMoveTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {"HF_HOME": str(flat), "HF_HUB_CACHE": str(flat)}):  # as the shell sets them
             self.assertEqual(self._move()["phase"], "done")
         self.assertEqual(sorted(os.listdir(flat)), [".locks", "holiday photos", "notes.txt"])
+        self.assertEqual(model_move.JOB.notMoved, ["holiday photos", "notes.txt"])
         self.assertEqual(sorted(os.listdir(self.dest)), ["models--org--a", "models--org--b"])
 
     # -- links -----------------------------------------------------------------

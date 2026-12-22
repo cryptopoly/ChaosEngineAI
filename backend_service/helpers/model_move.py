@@ -25,10 +25,8 @@ _CHUNK = 8 * 1024 * 1024
 _HEADROOM = 1_000_000_000  # left free on the new drive
 _PARTIAL = ".moving"
 _JUNCTION = 0xA0000003  # a Windows folder junction: ``os.walk`` and ``rmtree`` go through it, this module does not
-_REPO_PREFIXES = ("models--", "datasets--", "spaces--")
-_NOT_MODELS = {
-    ".locks", ".DS_Store", "CACHEDIR.TAG", "Thumbs.db", "desktop.ini", "version.txt", "version_diffusers_cache.txt",
-}
+_REPO_PREFIXES = ("models--", "datasets--", "spaces--", "kernels--")
+_MARKERS = {"CACHEDIR.TAG", "Thumbs.db", "desktop.ini", "version.txt", "version_diffusers_cache.txt"}
 _WORKING = ("preflight", "copying", "verifying", "saving", "cleanup")
 
 
@@ -61,13 +59,16 @@ class MoveJob:
     # The old copies were to be deleted; the ones that were not (changed since, or in use) are named in ``leftBehind``.
     deleteSource: bool = False
     leftBehind: list[str] = field(default_factory=list)
+    # What else is in the old folder: not from Hugging Face, so neither copied nor deleted.
+    notMoved: list[str] = field(default_factory=list)
     startedAt: float = 0.0
     finishedAt: float = 0.0
     done: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         percent = min(100.0, self.bytesCopied / self.bytesTotal * 100.0) if self.bytesTotal > 0 else 0.0
-        return {**vars(self), "leftBehind": list(self.leftBehind), "percent": round(percent, 1)}
+        return {**vars(self), "leftBehind": list(self.leftBehind), "notMoved": list(self.notMoved),
+                "percent": round(percent, 1)}
 
 
 JOB = MoveJob()
@@ -167,6 +168,7 @@ def _move(job: MoveJob, source: Path, home: Path, dest: Path, save: Callable[[],
     source_is_link = source.exists() and _entry(str(source)).kind == "link"
     old, new = str(source.resolve()), str(dest.resolve())
     names = _names(old)
+    job.notMoved = _others(old)
     plan = _scan(old, names)
     links = {rel: _link_text(old, names, rel, entry.link) for rel, entry in plan.items() if entry.kind == "link"}
     files = [entry for entry in plan.values() if entry.kind == "file"]
@@ -256,13 +258,15 @@ def _entry(path: str) -> Entry:
 
 
 def _names(hub: str) -> list[str]:
-    """What in the hub folder is a model. A folder the user chose as the hub itself can hold anything, so there only
-    the Hugging Face repo folders count."""
-    if not os.path.isdir(hub):
-        return []
-    own = os.path.basename(hub) == "hub"
-    return sorted(name for name in os.listdir(hub)
-                  if name not in _NOT_MODELS and (own or name.startswith(_REPO_PREFIXES)))
+    """The Hugging Face repo folders in the hub folder, which is all the app and Hugging Face itself put there. A
+    person can keep files of their own beside them."""
+    return sorted(name for name in os.listdir(hub) if name.startswith(_REPO_PREFIXES)) if os.path.isdir(hub) else []
+
+
+def _others(hub: str) -> list[str]:
+    """What else is there, without the small files that caches and file managers leave."""
+    return sorted(name for name in os.listdir(hub) if not name.startswith((*_REPO_PREFIXES, "."))
+                  and name not in _MARKERS) if os.path.isdir(hub) else []
 
 
 def _scan(hub: str, names: list[str]) -> dict[str, Entry]:

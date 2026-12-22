@@ -1477,7 +1477,8 @@
     "oldLeft": "As cópias antigas foram excluídas, exceto estas em {path}, porque mudaram, estavam em uso ou ficam atrás de um link:",
     "oldLeftMore": "e mais {count, number}",
     "oldDeleted": "As cópias antigas em {path} foram excluídas.",
-    "nothingDeleted": "Nada foi excluído, e o app ainda usa a pasta antiga. Se você mover novamente para o mesmo lugar, continua a partir do que já foi copiado."
+    "nothingDeleted": "Nada foi excluído, e o app ainda usa a pasta antiga. Se você mover novamente para o mesmo lugar, continua a partir do que já foi copiado.",
+    "notMoved": "Estes itens não são downloads do Hugging Face, por isso não foram movidos. Continuam em {path}. Se forem modelos, adicione essa pasta em Diretórios de modelos para que o app continue a encontrá-los:"
   },
   "acceleratorCard": {
     "platform": {

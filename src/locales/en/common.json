@@ -1477,7 +1477,8 @@
     "oldLeft": "The old copies were deleted, except for these in {path}, because they changed, were in use or lie behind a link:",
     "oldLeftMore": "and {count, number} more",
     "oldDeleted": "The old copies in {path} were deleted.",
-    "nothingDeleted": "Nothing was deleted, and the app still uses the old folder. If you move again to the same place, it goes on from what was copied."
+    "nothingDeleted": "Nothing was deleted, and the app still uses the old folder. If you move again to the same place, it goes on from what was copied.",
+    "notMoved": "These are not Hugging Face downloads, so they were not moved. They are still in {path}. If they are models, add that folder under Model directories so the app still finds them:"
   },
   "acceleratorCard": {
     "platform": {

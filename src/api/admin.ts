@@ -183,6 +183,8 @@ export interface ModelMoveJobState {
   deleteSource: boolean;
   /** Old copies that were to be deleted and were not: changed since, or in use. */
   leftBehind: string[];
+  /** What else the old folder holds. It is not from Hugging Face, so it was neither copied nor deleted. */
+  notMoved: string[];
   startedAt: number;
   finishedAt: number;
   done: boolean;

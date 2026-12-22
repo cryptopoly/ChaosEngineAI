@@ -1477,7 +1477,8 @@
     "oldLeft": "Les anciennes copies ont été supprimées, sauf celles-ci dans {path}, car elles ont changé, étaient utilisées ou se trouvent derrière un lien :",
     "oldLeftMore": "et {count, number} de plus",
     "oldDeleted": "Les anciennes copies dans {path} ont été supprimées.",
-    "nothingDeleted": "Rien n'a été supprimé et l'application utilise toujours l'ancien dossier. Si vous relancez le déplacement vers le même endroit, il reprend à partir de ce qui a été copié."
+    "nothingDeleted": "Rien n'a été supprimé et l'application utilise toujours l'ancien dossier. Si vous relancez le déplacement vers le même endroit, il reprend à partir de ce qui a été copié.",
+    "notMoved": "Ces éléments ne sont pas des téléchargements Hugging Face : ils n'ont donc pas été déplacés. Ils se trouvent toujours dans {path}. S'il s'agit de modèles, ajoutez ce dossier sous Répertoires de modèles pour que l'application les trouve encore :"
   },
   "acceleratorCard": {
     "platform": {

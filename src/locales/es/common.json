@@ -1477,7 +1477,8 @@
     "oldLeft": "Las copias antiguas se eliminaron, salvo estas en {path}, porque cambiaron, estaban en uso o están detrás de un enlace:",
     "oldLeftMore": "y {count, number} más",
     "oldDeleted": "Las copias antiguas de {path} se eliminaron.",
-    "nothingDeleted": "No se eliminó nada y la aplicación sigue usando la carpeta antigua. Si vuelves a mover al mismo lugar, continúa a partir de lo ya copiado."
+    "nothingDeleted": "No se eliminó nada y la aplicación sigue usando la carpeta antigua. Si vuelves a mover al mismo lugar, continúa a partir de lo ya copiado.",
+    "notMoved": "Estos elementos no son descargas de Hugging Face, así que no se movieron. Siguen en {path}. Si son modelos, añade esa carpeta en Directorios de modelos para que la aplicación los siga encontrando:"
   },
   "acceleratorCard": {
     "platform": {

@@ -26,7 +26,7 @@ class DataSafetyCheckTests(unittest.TestCase):
             status, reason, detail = self.check.kept_and_moved()
             self.assertEqual(status, "pass", reason)
             self.assertEqual(os.listdir(home), [])
-        self.assertEqual(detail["filesMoved"], 7)
+        self.assertEqual(detail["filesMoved"], 6)
 
     def test_the_backend_it_starts_gets_no_folder_of_the_users(self):
         users = {"HF_HUB_CACHE": "/users/hub", "HUGGINGFACE_HUB_CACHE": "/users/hub", "XDG_CACHE_HOME": "/users/cache",

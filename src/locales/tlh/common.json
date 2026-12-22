@@ -1477,7 +1477,8 @@
     "oldLeft": null,
     "oldLeftMore": null,
     "oldDeleted": null,
-    "nothingDeleted": null
+    "nothingDeleted": null,
+    "notMoved": null
   },
   "acceleratorCard": {
     "platform": {

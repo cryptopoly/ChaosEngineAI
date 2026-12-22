@@ -7,9 +7,9 @@ No model is loaded and nothing is downloaded; the "models" are a few hundred kil
 
 * **chat file**: ``chat-sessions.json`` is damaged before the start. A new chat is then saved, and the damaged file must
   still be there, byte for byte, under a new name that ``GET /api/settings/storage/notices`` reports.
-* **model move**: two models laid out as the Hugging Face cache lays them out, and a file of the user's beside them, move
-  to a new folder. Every file must arrive with the same bytes, a link must still be a link, and the old copies must be
-  gone.
+* **model move**: two models laid out as the Hugging Face cache lays them out move to a new folder. Every file must
+  arrive with the same bytes, a link must still be a link, and the old copies must be gone. A file of the user's beside
+  the models is neither moved nor deleted, and the answer names it.
 
 ``kept_and_moved(h)`` takes the suite module and returns ``(status, reason, detail)``.
 """
@@ -154,6 +154,7 @@ def _scenario(call: Any, backend: Any, base: Path, data: Path, hub: Path, log: P
 
     # 2. The model folder.
     before = _files(hub)
+    mine = {"my-notes.txt": before.pop("my-notes.txt")}
     target = base / "new models"
     call("POST", "/api/settings/storage/move", {"destinationPath": str(target), "deleteSourceAfter": True})
     give_up = time.monotonic() + MOVE_TIMEOUT_S
@@ -167,6 +168,6 @@ def _scenario(call: Any, backend: Any, base: Path, data: Path, hub: Path, log: P
     if after != before:
         wrong = sorted(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
         return "fail", f"these files are not the same after the move: {wrong}", {}
-    if _files(hub):
-        return "fail", f"the old copies are still there: {sorted(_files(hub))}", {}
+    if _files(hub) != mine or job["notMoved"] != ["my-notes.txt"]:
+        return "fail", f"the old folder should hold only the user's own file: {sorted(_files(hub))}, named {job['notMoved']}", {}
     return "pass", "", {"kept": kept[0].name, "filesMoved": len(after), "links": sum(link for link, _ in after.values())}

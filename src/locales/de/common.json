@@ -1477,7 +1477,8 @@
     "oldLeft": "Die alten Kopien wurden gelöscht, außer diesen in {path}, weil sie sich geändert haben, in Benutzung waren oder hinter einer Verknüpfung liegen:",
     "oldLeftMore": "und {count, number} weitere",
     "oldDeleted": "Die alten Kopien in {path} wurden gelöscht.",
-    "nothingDeleted": "Es wurde nichts gelöscht, und die App verwendet weiterhin den alten Ordner. Wenn du erneut an denselben Ort verschiebst, geht es mit dem bereits Kopierten weiter."
+    "nothingDeleted": "Es wurde nichts gelöscht, und die App verwendet weiterhin den alten Ordner. Wenn du erneut an denselben Ort verschiebst, geht es mit dem bereits Kopierten weiter.",
+    "notMoved": "Diese Dateien und Ordner sind keine Hugging-Face-Downloads und wurden deshalb nicht verschoben. Sie liegen weiterhin in {path}. Falls es Modelle sind, füge diesen Ordner unter „Modellverzeichnisse“ hinzu, damit die App sie weiterhin findet:"
   },
   "acceleratorCard": {
     "platform": {

@@ -84,6 +84,18 @@ export function useMoveJobPoll(
   }, [active]);
 }
 
+function Names({ names }: { names: string[] }) {
+  const { t } = useTranslation("common");
+  return (
+    <>
+      {names.slice(0, 10).map((name) => <p className="mono-text" key={name}>{name}</p>)}
+      {names.length > 10 ? (
+        <p>{t("modelStoragePanel.oldLeftMore", { count: names.length - 10, defaultValue: "and {count, number} more" })}</p>
+      ) : null}
+    </>
+  );
+}
+
 export function ModelMoveStatus({ job, onJob, onRestartServer, busyAction }: {
   job: ModelMoveJobState;
   onJob: (job: ModelMoveJobState) => void;
@@ -148,14 +160,17 @@ export function ModelMoveStatus({ job, onJob, onRestartServer, busyAction }: {
           ) : job.leftBehind.length > 0 ? (
             <>
               <p>{t("modelStoragePanel.oldLeft", { path: job.sourcePath ?? "", defaultValue: "The old copies were deleted, except for these in {path}, because they changed, were in use or lie behind a link:" })}</p>
-              {job.leftBehind.slice(0, 10).map((name) => <p className="mono-text" key={name}>{name}</p>)}
-              {job.leftBehind.length > 10 ? (
-                <p>{t("modelStoragePanel.oldLeftMore", { count: job.leftBehind.length - 10, defaultValue: "and {count, number} more" })}</p>
-              ) : null}
+              <Names names={job.leftBehind} />
             </>
           ) : (
             <p>{t("modelStoragePanel.oldDeleted", { path: job.sourcePath ?? "", defaultValue: "The old copies in {path} were deleted." })}</p>
           )}
+          {job.notMoved.length > 0 ? (
+            <div data-testid="model-move-not-moved">
+              <p>{t("modelStoragePanel.notMoved", { path: job.sourcePath ?? "", defaultValue: "These are not Hugging Face downloads, so they were not moved. They are still in {path}. If they are models, add that folder under Model directories so the app still finds them:" })}</p>
+              <Names names={job.notMoved} />
+            </div>
+          ) : null}
           <div className="button-row">
             <button className="secondary-button" type="button" onClick={() => onRestartServer()} disabled={Boolean(busyAction)}>
               {busyAction === "Restarting server..."

@@ -12,7 +12,7 @@ import { ModelMoveStatus, isMoveActive } from "../ModelMoveStatus";
 const JOB: ModelMoveJobState = {
   id: "m1", phase: "copying", message: "raw backend text", sourcePath: "/old/hub", destinationPath: "/new/hub",
   bytesTotal: 2 * 1024 ** 3, bytesCopied: 1024 ** 3, percent: 50, filesTotal: 4, filesCopied: 2, currentEntry: "models--a--b",
-  error: null, errorCode: null, deleteSource: true, leftBehind: [], startedAt: 1, finishedAt: 0, done: false,
+  error: null, errorCode: null, deleteSource: true, leftBehind: [], notMoved: [], startedAt: 1, finishedAt: 0, done: false,
 };
 
 const move = (job: Partial<ModelMoveJobState>) =>
@@ -34,6 +34,14 @@ describe("The model move", () => {
     expect(left).toContain("models--x--9<");
     expect(left).not.toContain("models--x--10<");
     expect(left).toContain("and 2 more");
+  });
+
+  it("names the user's own files that stayed in the old folder", () => {
+    expect(move({ phase: "done" })).not.toContain("not Hugging Face downloads");
+    const html = move({ phase: "done", notMoved: ["holiday photos", ...Array.from({ length: 10 }, (_, i) => `f${i}`)] });
+    expect(html).toContain("They are still in /old/hub");
+    expect(html).toContain("holiday photos<");
+    expect(html).toContain("and 1 more");
   });
 
   it("says that nothing was deleted after a failure or a cancel, with the reason", () => {

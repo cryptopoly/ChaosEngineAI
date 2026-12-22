@@ -1477,7 +1477,8 @@
     "oldLeft": "舊副本已刪除，但 {path} 中的以下內容除外，因為它們已變更、正在使用或位於連結之後：",
     "oldLeftMore": "以及另外 {count, number} 個",
     "oldDeleted": "{path} 中的舊副本已刪除。",
-    "nothingDeleted": "未刪除任何內容，應用程式仍使用舊資料夾。如果再次移動到同一位置，會從已複製的內容繼續。"
+    "nothingDeleted": "未刪除任何內容，應用程式仍使用舊資料夾。如果再次移動到同一位置，會從已複製的內容繼續。",
+    "notMoved": "以下內容不是從 Hugging Face 下載的，因此沒有移動，仍在 {path} 中。如果它們是模型，請在「模型目錄」中加入該資料夾，讓應用程式仍能找到它們："
   },
   "acceleratorCard": {
     "platform": {

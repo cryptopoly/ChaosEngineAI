@@ -122,7 +122,7 @@ test("BC-05, BC-10: a damaged chat file is said at the start, once, and again in
 test("BC-04: the move says what is deleted, can be cancelled, and explains a stop", async ({ page }) => {
   const idle = {
     id: "", phase: "idle", message: "", sourcePath: null, destinationPath: null, bytesTotal: 0, bytesCopied: 0, percent: 0,
-    filesTotal: 0, filesCopied: 0, currentEntry: null, error: null, errorCode: null, deleteSource: false, leftBehind: [],
+    filesTotal: 0, filesCopied: 0, currentEntry: null, error: null, errorCode: null, deleteSource: false, leftBehind: [], notMoved: [],
     startedAt: 0, finishedAt: 0, done: false,
   };
   const copying = {
@@ -180,8 +180,9 @@ test("BC-04: the move says what is deleted, can be cancelled, and explains a sto
   await answerAppConfirm(page, true);
   await expect(status).toContainText("25.0%");
   configuredPath = "/disk/new";
-  job = { ...copying, phase: "done", percent: 100, bytesCopied: 40e9, done: true };
+  job = { ...copying, phase: "done", percent: 100, bytesCopied: 40e9, notMoved: ["my-model.gguf"], done: true };
   await expect(status).toContainText("The old copies in /old/hub were deleted.");
+  await expect(status.getByTestId("model-move-not-moved")).toContainText("my-model.gguf");
   await expect(page.getByLabel("Override path (requires restart)")).toHaveValue("/disk/new");
   await expect(start).toHaveCount(0);
   // The backend still looks at the old folder: nothing about the folder can be changed before the restart.

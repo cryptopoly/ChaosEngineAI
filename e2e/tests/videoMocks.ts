@@ -128,12 +128,16 @@ function pcLtxRow(template: Record<string, unknown>, installed: boolean) {
     maxSide: 1280,
     maxPixels: 1280 * 720,
     nativeSide: 768,
+    engineMissing: null, // diffusers, whatever the Mac row it is built from lacks on the backend's own computer
     fit: { status: "tight", needGb: 22.5, usableGb: 24, headroomPct: 6, reason: "Peak memory 22.5 GB (measured)", basis: "measured" },
     availableLocally: installed,
     hasLocalData: installed,
     localStatusReason: null,
   };
 }
+
+/** The backend's mark on the LTX-2.3 MLX rows while their engine is not installed. */
+const LTX_ENGINE_GAP = { engine: "ltx2-mlx", name: "LTX-2.3 MLX", installable: true, noBuild: false, downloadGb: 1, message: "" };
 
 export async function mockVideoStudio(page: Page, world: VideoWorld = {}): Promise<{ fileRequests: Set<string>; fileRequestLog: string[] }> {
   const host = world.host ?? "pc";
@@ -204,6 +208,9 @@ export async function mockVideoStudio(page: Page, world: VideoWorld = {}): Promi
         defaultVariantId: LTX_MAC,
         variants: [macLtxRow(template, installed.has(LTX_MAC))],
       });
+    }
+    for (const variant of body.families.flatMap((family: { variants: Record<string, unknown>[] }) => family.variants)) {
+      if (variant.id === LTX_MAC) variant.engineMissing = world.ltx2Installed === false ? LTX_ENGINE_GAP : null;
     }
     await route.fulfill({ response, json: body });
   });

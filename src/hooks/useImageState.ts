@@ -34,6 +34,7 @@ import {
   withNewOutputs,
 } from "../features/image/galleryActions";
 
+import { makerUnusableText } from "../components/studio/engineText";
 import { useImageUpscale } from "./useImageUpscale";
 import { useMfluxInstall } from "./useMfluxInstall";
 import { usePromptReminder } from "./usePromptReminder";
@@ -496,7 +497,7 @@ export function useImageState(
     const maker = findImageVariantById(imageCatalog, artifact.modelId)
       ?? latestImageDiscoverResults.find((variant) => variant.id === artifact.modelId);
     return hydrateFormFromArtifact(artifact, randomizeSeed, {
-      makerUsable: imageVariantUsable(maker, nunchakuAvailable),
+      makerUnusable: imageVariantUsable(maker, nunchakuAvailable) ? null : makerUnusableText("picture", artifact.modelName, maker),
       setSelectedImageModelId: (id) => {
         if (id !== selectedImageVariant?.id) skipVariantStepsRef.current = true;
         setSelectedImageModelId(id);

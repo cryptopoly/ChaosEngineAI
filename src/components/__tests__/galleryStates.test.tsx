@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import { ImageGalleryTab, type ImageGalleryTabProps } from "../../features/images/ImageGalleryTab";
-import { installedMaker } from "../../features/video/reuseClip";
+import { installedMaker, makerMissingText } from "../../features/video/reuseClip";
 import { VideoGalleryTab, type VideoGalleryTabProps } from "../../features/video/VideoGalleryTab";
+import { makerUnusableText } from "../studio/engineText";
 import type { ImageOutputArtifact, VideoModelFamily, VideoOutputArtifact } from "../../types";
 
 const noop = () => undefined;
@@ -72,6 +73,32 @@ describe("a gallery that is loading, failed or empty says which (M8)", () => {
   });
 });
 
+const ltxGap = { engine: "ltx2-mlx", name: "LTX-2.3 MLX", installable: true };
+const sdGap = { engine: "sdcpp", name: "stable-diffusion.cpp", installable: false, downloadGb: null, message: "" };
+
+describe("a model that cannot be used: the message says what to do", () => {
+  it("not installed, or not in the app's list any more: the Models page", () => {
+    const clipText = "Wan 2.1, which made this clip, is not installed, so its settings were not applied. Look for it in Video > Models.";
+    expect(makerMissingText(catalog(false), clip)).toBe(clipText);
+    expect(makerMissingText([], clip)).toBe(clipText);
+    expect(makerMissingText(catalog(false, ltxGap), clip), "its download brings the engine").toBe(clipText);
+    expect(makerUnusableText("picture", "M", { availableLocally: false })).toBe(
+      "M, which made this picture, is not installed, so its settings were not applied. Look for it in Images > Models.",
+    );
+  });
+
+  it("its engine is missing: where to install it, or that it cannot be used here", () => {
+    expect(makerMissingText(catalog(true, ltxGap), clip)).toBe(
+      "Wan 2.1, which made this clip, needs the LTX-2.3 MLX engine, which is not installed. Choose the model in Video Studio to install the engine.",
+    );
+    for (const availableLocally of [true, false]) {
+      expect(makerUnusableText("picture", "M", { availableLocally, engineMissing: sdGap })).toBe(
+        "M: This model runs on stable-diffusion.cpp, which this copy of ChaosEngineAI does not include, so it cannot be used here.",
+      );
+    }
+  });
+});
+
 describe("a clip's settings from the Video Gallery (M12)", () => {
   it("is the card's first button, in the Image Gallery's words, once the models are known", () => {
     const html = videos({ videoOutputs: [clip], videoCatalog: catalog(true) });
@@ -84,6 +111,6 @@ describe("a clip's settings from the Video Gallery (M12)", () => {
     expect(installedMaker(catalog(true), clip)?.id).toBe("wan");
     expect(installedMaker(catalog(false), clip)).toBeNull();
     expect(installedMaker([], clip)).toBeNull();
-    expect(installedMaker(catalog(true, { engine: "ltx2-mlx", name: "LTX-2.3 MLX", installable: true }), clip)).toBeNull();
+    expect(installedMaker(catalog(true, ltxGap), clip)).toBeNull();
   });
 });

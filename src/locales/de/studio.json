@@ -598,7 +598,8 @@
       "useSettings": "Einstellungen verwenden",
       "empty": "Deine Clips erscheinen hier. Schreibe einen Prompt und drücke Video generieren.",
       "emptyNoModel": "Deine Clips erscheinen hier, sobald ein Videomodell installiert ist.",
-      "modelNotInstalled": "{name}, womit dieser Clip erzeugt wurde, ist nicht installiert oder läuft hier nicht, daher wurden die Einstellungen nicht übernommen."
+      "modelNotInstalled": "{name}, womit dieser Clip erzeugt wurde, ist nicht installiert, daher wurden die Einstellungen nicht übernommen. Suche es unter Video > Modelle.",
+      "modelNeedsEngine": "{name}, womit dieser Clip erzeugt wurde, braucht die Engine {engine}, die nicht installiert ist. Wähle das Modell im Videostudio, um die Engine zu installieren."
     }
   },
   "imageGallery": {
@@ -638,7 +639,8 @@
   "savedPictures": {
     "gone": "Erstellt mit {names}, auf diesem Computer nicht mehr zu finden. Die anderen Einstellungen stehen im Formular, das Ergebnis wird aber anders aussehen.",
     "goneNoVariation": "Es wurde kein neues Bild erstellt: Dieses nutzte {names}, auf diesem Computer nicht mehr zu finden. Die anderen Einstellungen stehen im Formular.",
-    "modelNotUsable": "{name}, womit dieses Bild erzeugt wurde, ist nicht installiert oder läuft hier nicht, daher wurden die Einstellungen nicht übernommen."
+    "modelNotInstalled": "{name}, womit dieses Bild erzeugt wurde, ist nicht installiert, daher wurden die Einstellungen nicht übernommen. Suche es unter Bilder > Modelle.",
+    "modelNeedsEngine": "{name}, womit dieses Bild erzeugt wurde, braucht die Engine {engine}, die nicht installiert ist. Wähle das Modell im Bildstudio, um die Engine zu installieren."
   },
   "videoGallery": {
     "subtitle": {
@@ -4593,6 +4595,7 @@
     "runTooLarge": "Diese Einstellungen brauchen etwa {peak} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf schlägt wahrscheinlich fehl; bei seiner empfohlenen Größe braucht dieses Modell etwa {need} GB."
   },
   "engineMissing": {
+    "named": "{name}: {reason}",
     "notInstalled": "Dieses Modell läuft mit der Engine {engine}, die noch nicht installiert ist.",
     "manual": "Dieses Modell läuft mit {engine}, das von Hand eingerichtet werden muss: ChaosEngineAI kann es nicht installieren.",
     "notIncluded": "Dieses Modell läuft mit {engine}, das in dieser Ausgabe von ChaosEngineAI nicht enthalten ist. Es kann hier nicht verwendet werden.",

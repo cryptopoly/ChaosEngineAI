@@ -598,7 +598,8 @@
       "useSettings": "설정 사용",
       "empty": "만든 클립이 여기에 표시됩니다. 프롬프트를 입력하고 비디오 생성을 누르세요.",
       "emptyNoModel": "비디오 모델을 설치하면 만든 클립이 여기에 표시됩니다.",
-      "modelNotInstalled": "이 클립을 만든 {name}이(가) 설치되어 있지 않거나 여기서 실행할 수 없어 설정이 적용되지 않았습니다."
+      "modelNotInstalled": "이 클립을 만든 {name}이(가) 설치되어 있지 않아 설정이 적용되지 않았습니다. 비디오 > 모델에서 찾아보세요.",
+      "modelNeedsEngine": "이 클립을 만든 {name}에는 {engine} 엔진이 필요하지만 설치되어 있지 않습니다. 비디오 스튜디오에서 이 모델을 선택하면 엔진을 설치할 수 있습니다."
     }
   },
   "imageGallery": {
@@ -638,7 +639,8 @@
   "savedPictures": {
     "gone": "만들 때 사용한 {names}을(를) 이 컴퓨터에서 더 이상 찾을 수 없습니다. 다른 설정은 양식에 입력했지만 결과는 달라집니다.",
     "goneNoVariation": "새 이미지를 만들지 않았습니다. 이 이미지에 사용한 {names}을(를) 이 컴퓨터에서 더 이상 찾을 수 없습니다. 다른 설정은 양식에 입력했습니다.",
-    "modelNotUsable": "이 이미지를 만든 {name}이(가) 설치되어 있지 않거나 여기서 실행할 수 없어 설정이 적용되지 않았습니다."
+    "modelNotInstalled": "이 이미지를 만든 {name}이(가) 설치되어 있지 않아 설정이 적용되지 않았습니다. 이미지 > 모델에서 찾아보세요.",
+    "modelNeedsEngine": "이 이미지를 만든 {name}에는 {engine} 엔진이 필요하지만 설치되어 있지 않습니다. 이미지 스튜디오에서 이 모델을 선택하면 엔진을 설치할 수 있습니다."
   },
   "videoGallery": {
     "subtitle": {
@@ -4593,6 +4595,7 @@
     "runTooLarge": "이 설정에는 약 {peak} GB가 필요하지만 여기서 모델이 쓸 수 있는 메모리는 약 {free} GB입니다. 실패할 가능성이 큽니다. 권장 크기라면 이 모델에는 약 {need} GB가 필요합니다."
   },
   "engineMissing": {
+    "named": "{name}: {reason}",
     "notInstalled": "이 모델은 {engine} 엔진에서 실행되며, 이 엔진은 아직 설치되지 않았습니다.",
     "manual": "이 모델은 {engine}에서 실행되며 직접 설정해야 합니다. ChaosEngineAI는 이를 설치할 수 없습니다.",
     "notIncluded": "이 모델은 {engine}에서 실행되는데, 이 ChaosEngineAI에는 포함되어 있지 않아 여기서는 사용할 수 없습니다.",

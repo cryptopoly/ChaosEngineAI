@@ -17,7 +17,7 @@ import type { SendItem } from "../storyboard/sendToStoryboardLogic";
 import { useSendToStoryboard } from "../storyboard/useSendToStoryboard";
 import { modelsPageRequest, type TabRequest } from "../../constants/tabRedirects";
 import { requestUpscale, type UpscaleSource } from "../videoupscale/upscaleSource";
-import { installedMaker, requestClipSettings } from "./reuseClip";
+import { installedMaker, makerMissingText, requestClipSettings } from "./reuseClip";
 import { VideoGalleryCard } from "./VideoGalleryCard";
 
 export interface VideoGalleryTabProps {
@@ -247,14 +247,7 @@ export function VideoGalleryTab({
                     onRevealPath={onRevealPath}
                     onDelete={onDeleteVideoArtifact}
                     onUseSettings={videoCatalog.length > 0 ? () => useClipSettings(artifact) : undefined}
-                    notice={
-                      makerMissingId === artifact.artifactId
-                        ? tStudio("videoStudio.result.modelNotInstalled", {
-                            defaultValue: "{name}, which made this clip, is not installed or cannot run here, so its settings were not applied.",
-                            name: artifact.modelName,
-                          })
-                        : undefined
-                    }
+                    notice={makerMissingId === artifact.artifactId ? makerMissingText(videoCatalog, artifact) : undefined}
                     onUpscale={() => {
                       requestUpscale(upscaleSourceOf(artifact));
                       onActiveTabChange("video-upscale");

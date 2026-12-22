@@ -598,7 +598,8 @@
       "useSettings": null,
       "empty": null,
       "emptyNoModel": null,
-      "modelNotInstalled": null
+      "modelNotInstalled": null,
+      "modelNeedsEngine": null
     }
   },
   "imageGallery": {
@@ -638,7 +639,8 @@
   "savedPictures": {
     "gone": null,
     "goneNoVariation": null,
-    "modelNotUsable": null
+    "modelNotInstalled": null,
+    "modelNeedsEngine": null
   },
   "videoGallery": {
     "subtitle": {
@@ -4593,6 +4595,7 @@
     "runTooLarge": null
   },
   "engineMissing": {
+    "named": null,
     "notInstalled": null,
     "manual": null,
     "notIncluded": null,

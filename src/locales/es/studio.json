@@ -598,7 +598,8 @@
       "useSettings": "Usar ajustes",
       "empty": "Tus clips aparecen aquí. Escribe un prompt y pulsa Generar video.",
       "emptyNoModel": "Tus clips aparecen aquí cuando haya un modelo de video instalado.",
-      "modelNotInstalled": "{name}, que creó este clip, no está instalado o no puede ejecutarse aquí, así que no se aplicaron sus ajustes."
+      "modelNotInstalled": "{name}, que creó este clip, no está instalado, así que no se aplicaron sus ajustes. Búscalo en Video > Modelos.",
+      "modelNeedsEngine": "{name}, que creó este clip, necesita el motor {engine}, que no está instalado. Elige el modelo en el Estudio de video para instalar el motor."
     }
   },
   "imageGallery": {
@@ -638,7 +639,8 @@
   "savedPictures": {
     "gone": "Se creó con {names}, que ya no se encuentra en este equipo. Los demás ajustes están en el formulario, pero el resultado será distinto.",
     "goneNoVariation": "No se creó ninguna imagen nueva: esta usó {names}, que ya no se encuentra en este equipo. Los demás ajustes están en el formulario.",
-    "modelNotUsable": "{name}, que creó esta imagen, no está instalado o no puede ejecutarse aquí, así que no se aplicaron sus ajustes."
+    "modelNotInstalled": "{name}, que creó esta imagen, no está instalado, así que no se aplicaron sus ajustes. Búscalo en Imágenes > Modelos.",
+    "modelNeedsEngine": "{name}, que creó esta imagen, necesita el motor {engine}, que no está instalado. Elige el modelo en el Estudio de imagen para instalar el motor."
   },
   "videoGallery": {
     "subtitle": {
@@ -4593,6 +4595,7 @@
     "runTooLarge": "Estos ajustes necesitan unos {peak} GB, y aquí un modelo puede usar unos {free} GB. Es probable que la ejecución falle; en su tamaño recomendado este modelo necesita unos {need} GB."
   },
   "engineMissing": {
+    "named": "{name}: {reason}",
     "notInstalled": "Este modelo funciona con el motor {engine}, que aún no está instalado.",
     "manual": "Este modelo funciona con {engine}, que hay que configurar a mano: ChaosEngineAI no puede instalarlo.",
     "notIncluded": "Este modelo funciona con {engine}, que esta copia de ChaosEngineAI no incluye, así que aquí no se puede usar.",

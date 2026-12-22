@@ -598,7 +598,8 @@
       "useSettings": "使用設定",
       "empty": "你的片段會顯示在這裡。輸入提示詞，然後按「生成影片」。",
       "emptyNoModel": "安裝影片模型後，你的片段會顯示在這裡。",
-      "modelNotInstalled": "生成此片段的 {name} 未安裝或無法在此執行，因此未套用其設定。"
+      "modelNotInstalled": "生成此片段的 {name} 未安裝，因此未套用其設定。請在「影片 > 模型」中尋找。",
+      "modelNeedsEngine": "生成此片段的 {name} 需要 {engine} 引擎，該引擎尚未安裝。請在影片工作室中選擇該模型來安裝引擎。"
     }
   },
   "imageGallery": {
@@ -638,7 +639,8 @@
   "savedPictures": {
     "gone": "生成時使用了 {names}，但在這台電腦上已找不到。其他設定已填入表單，但結果會有所不同。",
     "goneNoVariation": "未生成新圖片：這張圖片使用了 {names}，但在這台電腦上已找不到。其他設定已填入表單。",
-    "modelNotUsable": "生成此圖片的 {name} 未安裝或無法在此執行，因此未套用其設定。"
+    "modelNotInstalled": "生成此圖片的 {name} 未安裝，因此未套用其設定。請在「影像 > 模型」中尋找。",
+    "modelNeedsEngine": "生成此圖片的 {name} 需要 {engine} 引擎，該引擎尚未安裝。請在影像工作室中選擇該模型來安裝引擎。"
   },
   "videoGallery": {
     "subtitle": {
@@ -4593,6 +4595,7 @@
     "runTooLarge": "這些設定約需 {peak} GB，而此處模型可用記憶體約為 {free} GB。執行很可能失敗；此模型在建議尺寸下約需 {need} GB。"
   },
   "engineMissing": {
+    "named": "{name}：{reason}",
     "notInstalled": "此模型在 {engine} 引擎上執行，該引擎尚未安裝。",
     "manual": "此模型在 {engine} 上執行，需要手動設定：ChaosEngineAI 無法安裝它。",
     "notIncluded": "此模型在 {engine} 上執行，而這份 ChaosEngineAI 不包含它，因此無法在此使用。",

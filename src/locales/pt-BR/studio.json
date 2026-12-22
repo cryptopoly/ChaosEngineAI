@@ -598,7 +598,8 @@
       "useSettings": "Usar configurações",
       "empty": "Seus clipes aparecem aqui. Escreva um prompt e pressione Gerar vídeo.",
       "emptyNoModel": "Seus clipes aparecem aqui quando um modelo de vídeo estiver instalado.",
-      "modelNotInstalled": "{name}, que criou este clipe, não está instalado ou não pode ser executado aqui, então suas configurações não foram aplicadas."
+      "modelNotInstalled": "{name}, que criou este clipe, não está instalado, então suas configurações não foram aplicadas. Procure-o em Vídeo > Modelos.",
+      "modelNeedsEngine": "{name}, que criou este clipe, precisa do motor {engine}, que não está instalado. Escolha o modelo no Estúdio de vídeo para instalar o motor."
     }
   },
   "imageGallery": {
@@ -638,7 +639,8 @@
   "savedPictures": {
     "gone": "Criado com {names}, que não foi mais encontrado neste computador. As outras configurações estão no formulário, mas o resultado será diferente.",
     "goneNoVariation": "Nenhuma imagem nova foi criada: esta usou {names}, que não foi mais encontrado neste computador. As outras configurações estão no formulário.",
-    "modelNotUsable": "{name}, que criou esta imagem, não está instalado ou não pode ser executado aqui, então suas configurações não foram aplicadas."
+    "modelNotInstalled": "{name}, que criou esta imagem, não está instalado, então suas configurações não foram aplicadas. Procure-o em Imagens > Modelos.",
+    "modelNeedsEngine": "{name}, que criou esta imagem, precisa do motor {engine}, que não está instalado. Escolha o modelo no Estúdio de imagem para instalar o motor."
   },
   "videoGallery": {
     "subtitle": {
@@ -4593,6 +4595,7 @@
     "runTooLarge": "Estas configurações precisam de cerca de {peak} GB, e aqui um modelo pode usar cerca de {free} GB. É provável que a execução falhe; no tamanho recomendado este modelo precisa de cerca de {need} GB."
   },
   "engineMissing": {
+    "named": "{name}: {reason}",
     "notInstalled": "Este modelo roda no motor {engine}, que ainda não está instalado.",
     "manual": "Este modelo roda no {engine}, que precisa ser configurado manualmente: o ChaosEngineAI não consegue instalá-lo.",
     "notIncluded": "Este modelo roda no {engine}, que esta cópia do ChaosEngineAI não inclui, então não pode ser usado aqui.",

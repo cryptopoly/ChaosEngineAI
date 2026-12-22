@@ -14,7 +14,7 @@ import type { VideoOutputArtifact } from "../../types";
 import { number } from "../../utils";
 import { savedPictures } from "../image/savedPictures";
 import { requestUpscale } from "../videoupscale/upscaleSource";
-import { clearClipSettings, installedMaker, peekClipSettings } from "./reuseClip";
+import { clearClipSettings, installedMaker, makerMissingText, peekClipSettings } from "./reuseClip";
 import type { VideoStudioTabProps } from "./videoStudioProps";
 import { useVideoPoster } from "./useVideoPoster";
 
@@ -156,14 +156,7 @@ export function VideoStudioResult({ p, hasModels }: { p: VideoStudioTabProps; ha
   function useSettings(artifact: VideoOutputArtifact) {
     if (artifact.modelId === p.selectedVideoVariant?.id) return void apply(artifact);
     const maker = installedMaker(p.videoCatalog, artifact);
-    if (!maker) {
-      return setNote(
-        t("videoStudio.result.modelNotInstalled", {
-          defaultValue: "{name}, which made this clip, is not installed or cannot run here, so its settings were not applied.",
-          name: artifact.modelName,
-        }),
-      );
-    }
+    if (!maker) return setNote(makerMissingText(p.videoCatalog, artifact));
     setPending(artifact);
     p.onSelectedVideoModelIdChange(maker.id);
   }

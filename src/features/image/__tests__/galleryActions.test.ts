@@ -26,7 +26,7 @@ function form(imageOutputs: ImageOutputArtifact[] = []) {
   };
   const noop = () => undefined;
   const deps = {
-    makerUsable: true,
+    makerUnusable: null as string | null,
     setSelectedImageModelId: (id: string) => { state.model = id; }, setImagePrompt: (text: string) => { state.prompt = text; }, setImageNegativePrompt: noop, setImageWidth: noop, setImageHeight: noop,
     setImageSteps: noop, setImageGuidance: noop, setImageBatchSize: noop, setImageRatioId: noop, setImageQualityPreset: noop,
     setImageUseRandomSeed: noop, setImageSeedInput: noop,
@@ -94,17 +94,17 @@ describe("Use same settings brings back the pictures a result was made from (M6)
 describe("a picture whose model is no longer here", () => {
   it("says so and leaves the form, the model and the page alone", async () => {
     const { state, deps } = form();
-    const given = await hydrateFormFromArtifact(picture("a", { modelName: "Old model" }), false, { ...deps, makerUsable: false });
+    const given = await hydrateFormFromArtifact(picture("a", { modelName: "Old model" }), false, { ...deps, makerUnusable: "Old model is not here." });
     expect(given).toBeNull();
     expect(state).toMatchObject({ prompt: "typed", model: "picked", studioOpened: 0, references: [{ path: "/stale.png", name: "stale.png" }] });
-    expect(state.error).toBe("Old model, which made this picture, is not installed or cannot run here, so its settings were not applied.");
+    expect(state.error).toBe("Old model is not here.");
   });
 
   it("starts no Vary seed run with another model", async () => {
-    const { submit, closeDialog, state } = await vary(picture("a", { modelName: "Old model" }), false);
+    const { submit, closeDialog, state } = await vary(picture("a", { modelName: "Old model" }), "Old model is not here.");
     expect(submit).not.toHaveBeenCalled();
     expect(closeDialog).toHaveBeenCalledWith(false);
-    expect(state.error).toMatch(/^Old model, /);
+    expect(state.error).toBe("Old model is not here.");
   });
 });
 
@@ -120,13 +120,13 @@ describe("which models can be used now", () => {
   });
 });
 
-const vary = async (artifact: ImageOutputArtifact, makerUsable = true) => {
+const vary = async (artifact: ImageOutputArtifact, makerUnusable: string | null = null) => {
   const { state, deps } = form();
   const submit = vi.fn().mockResolvedValue(undefined);
   const closeDialog = vi.fn();
   await varyImageSeed(artifact, {
     imageQualityPreset: "balanced",
-    hydrateFormFromArtifact: (item, randomize) => hydrateFormFromArtifact(item, randomize, { ...deps, makerUsable }),
+    hydrateFormFromArtifact: (item, randomize) => hydrateFormFromArtifact(item, randomize, { ...deps, makerUnusable }),
     setShowImageGenerationModal: closeDialog,
     submitImageGeneration: submit,
   });

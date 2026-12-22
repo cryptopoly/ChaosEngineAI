@@ -598,7 +598,8 @@
       "useSettings": "Utiliser les réglages",
       "empty": "Vos clips s'affichent ici. Écrivez une invite et appuyez sur Générer la vidéo.",
       "emptyNoModel": "Vos clips s'affichent ici dès qu'un modèle vidéo est installé.",
-      "modelNotInstalled": "{name}, qui a créé ce clip, n'est pas installé ou ne peut pas fonctionner ici, donc ses réglages n'ont pas été appliqués."
+      "modelNotInstalled": "{name}, qui a créé ce clip, n'est pas installé, donc ses réglages n'ont pas été appliqués. Cherchez-le dans Vidéo > Modèles.",
+      "modelNeedsEngine": "{name}, qui a créé ce clip, a besoin du moteur {engine}, qui n'est pas installé. Choisissez le modèle dans le Studio vidéo pour installer le moteur."
     }
   },
   "imageGallery": {
@@ -638,7 +639,8 @@
   "savedPictures": {
     "gone": "Créé avec {names}, introuvable désormais sur cet ordinateur. Les autres réglages sont dans le formulaire, mais le résultat sera différent.",
     "goneNoVariation": "Aucune nouvelle image n'a été créée : celle-ci utilisait {names}, introuvable désormais sur cet ordinateur. Les autres réglages sont dans le formulaire.",
-    "modelNotUsable": "{name}, qui a créé cette image, n'est pas installé ou ne peut pas fonctionner ici, donc ses réglages n'ont pas été appliqués."
+    "modelNotInstalled": "{name}, qui a créé cette image, n'est pas installé, donc ses réglages n'ont pas été appliqués. Cherchez-le dans Images > Modèles.",
+    "modelNeedsEngine": "{name}, qui a créé cette image, a besoin du moteur {engine}, qui n'est pas installé. Choisissez le modèle dans le Studio image pour installer le moteur."
   },
   "videoGallery": {
     "subtitle": {
@@ -4593,6 +4595,7 @@
     "runTooLarge": "Ces réglages demandent environ {peak} Go, et un modèle peut utiliser environ {free} Go ici. La génération risque fort d’échouer ; à sa taille recommandée, ce modèle demande environ {need} Go."
   },
   "engineMissing": {
+    "named": "{name} : {reason}",
     "notInstalled": "Ce modèle fonctionne avec le moteur {engine}, qui n’est pas encore installé.",
     "manual": "Ce modèle fonctionne avec {engine}, à configurer à la main : ChaosEngineAI ne peut pas l’installer.",
     "notIncluded": "Ce modèle fonctionne avec {engine}, que cette copie de ChaosEngineAI ne contient pas : il est inutilisable ici.",

@@ -598,7 +598,8 @@
       "useSettings": "Use settings",
       "empty": "Your clips show here. Write a prompt and press Generate video.",
       "emptyNoModel": "Your clips show here once a video model is installed.",
-      "modelNotInstalled": "{name}, which made this clip, is not installed or cannot run here, so its settings were not applied."
+      "modelNotInstalled": "{name}, which made this clip, is not installed, so its settings were not applied. Look for it in Video > Models.",
+      "modelNeedsEngine": "{name}, which made this clip, needs the {engine} engine, which is not installed. Choose the model in Video Studio to install the engine."
     }
   },
   "imageGallery": {
@@ -638,7 +639,8 @@
   "savedPictures": {
     "gone": "Made with {names}, which can no longer be found on this computer. The other settings are in the form, but the result will look different.",
     "goneNoVariation": "No new picture was made: this one used {names}, which can no longer be found on this computer. The other settings are in the form.",
-    "modelNotUsable": "{name}, which made this picture, is not installed or cannot run here, so its settings were not applied."
+    "modelNotInstalled": "{name}, which made this picture, is not installed, so its settings were not applied. Look for it in Images > Models.",
+    "modelNeedsEngine": "{name}, which made this picture, needs the {engine} engine, which is not installed. Choose the model in Image Studio to install the engine."
   },
   "videoGallery": {
     "subtitle": {
@@ -4593,6 +4595,7 @@
     "runTooLarge": "These settings need about {peak} GB, and a model can use about {free} GB here. The run is likely to fail; at its recommended size this model needs about {need} GB."
   },
   "engineMissing": {
+    "named": "{name}: {reason}",
     "notInstalled": "This model runs on the {engine} engine, which is not installed yet.",
     "manual": "This model runs on {engine}, which needs a manual set-up: ChaosEngineAI cannot install it.",
     "notIncluded": "This model runs on {engine}, which this copy of ChaosEngineAI does not include, so it cannot be used here.",

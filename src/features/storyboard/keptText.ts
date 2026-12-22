@@ -12,8 +12,12 @@ export interface Words {
   over: string;
   /** Sent even when newer words follow, so Undo has them. */
   pinned?: boolean;
-  /** Left by a page that is gone, or given up while on their way: saved only over the text they were typed over. */
+  /** Left by a page that is gone: saved only over the text they were typed over. */
   left?: boolean;
+  /** Given up while on their way: not sent again, and this, the project's own text, is put back if they land. */
+  given?: string;
+  /** Not the person's words but the text put back over those. */
+  back?: boolean;
 }
 
 function keptIn<T>(storageKey: string) {

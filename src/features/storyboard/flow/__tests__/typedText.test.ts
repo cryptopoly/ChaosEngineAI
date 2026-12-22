@@ -728,7 +728,105 @@ describe("the page goes away", () => {
     while (at.waiting.length) await at.answer();
     expect(at.server.text).toBe("theirs");
     expect(at.text).toBe("theirs");
-    expect(at.notice!.props.entry).toEqual({ text: "mine", kind: "changed" });
+    expect(at.notice).toBeNull();
+    expect(kept()).toBeNull();
+  });
+
+  /** "mine" was refused, is on its way again, and is given up. */
+  async function discardedOnItsWay() {
+    const at = openWindow();
+    await at.type("mine");
+    await at.leave();
+    await at.answer("failed");
+    await at.wait(RETRY_MS[0]);
+    expect(at.waiting).toHaveLength(1);
+    at.notice!.props.onDismiss();
+    await at.wait(0);
+    expect(at.text).toBe("old");
+    expect(at.notice).toBeNull();
+    return at;
+  }
+
+  it.each<[string, Answer, string[]]>([
+    ["lands after all: the project's text is put back over it", "ok", ["old", "mine", "old"]],
+    ["is refused, since the try before it had landed: put back too", { elsewhere: "mine" }, ["old", "mine", "old"]],
+    ["is refused because of another change: it is not sent again", "other field", ["old"]],
+    ["gets no answer: it is not sent again", "failed", ["old"]],
+  ])("words given up while their own save is on its way, and it %s", async (_what, how, held) => {
+    const at = await discardedOnItsWay();
+    await at.answer(how);
+    await at.leave();
+    for (let i = 0; i < 5; i += 1) {
+      while (at.waiting.length) await at.answer();
+      await at.wait(20_000);
+    }
+    expect(at.server.held).toEqual(held);
+    expect(at.text).toBe("old");
+    expect(at.notice).toBeNull();
+    expect(kept()).toBeNull();
+  });
+
+  it("words given up on their way: a text from elsewhere simply shows, with no word of theirs in the field", async () => {
+    const at = await discardedOnItsWay();
+    await at.elsewhere("theirs");
+    expect(at.text).toBe("theirs");
+    expect(at.notice).toBeNull();
+    await at.answer("other field");
+    await at.wait(60_000);
+    expect(at.text).toBe("theirs");
+    expect(at.server.held).toEqual(["old", "theirs"]);
+    expect(kept()).toBeNull();
+  });
+
+  it("words given up on their way land, and a text from elsewhere comes before the project's is put back: it stays, and nothing is offered", async () => {
+    const at = await discardedOnItsWay();
+    await at.answer();
+    expect(at.ops[at.ops.length - 1]).toBe("old");
+    await at.answer({ elsewhere: "theirs" });
+    expect(at.text).toBe("theirs");
+    expect(at.notice).toBeNull();
+    await at.wait(60_000);
+    expect(at.server.held).toEqual(["old", "mine", "theirs"]);
+    expect(at.text).toBe("theirs");
+    expect(at.notice).toBeNull();
+    expect(kept()).toBeNull();
+  });
+
+  it("words given up on their way land as the page goes: the next one puts the project's text back, or leaves a newer one", async () => {
+    const at = await discardedOnItsWay();
+    at.closeStep();
+    const storage = new Map(page.storage);
+    const landed = backend("mine");
+    const next = openWindow(landed);
+    await next.wait(0);
+    await next.answer();
+    expect(landed.held).toEqual(["mine", "old"]);
+    expect(kept()).toBeNull();
+    for (const text of ["old", "theirs"]) {
+      page.storage = new Map(storage);
+      const other = openWindow(backend(text));
+      await other.wait(60_000);
+      expect(other.ops).toEqual([]);
+      expect(other.text).toBe(text);
+      expect(other.notice).toBeNull();
+      expect(kept()).toBeNull();
+    }
+  });
+
+  it("typing on after giving words up on their way: the new words are saved, also when they are the same", async () => {
+    for (const [text, how] of [["new", "ok"], ["new", "other field"], ["mine", "ok"], ["mine", "other field"]] as const) {
+      const at = await discardedOnItsWay();
+      await at.type(text);
+      await at.leave();
+      await at.answer(how);
+      for (let i = 0; i < 5; i += 1) {
+        while (at.waiting.length) await at.answer();
+        await at.wait(20_000);
+      }
+      expect(at.server.text).toBe(text);
+      expect(at.text).toBe(text);
+      expect(kept()).toBeNull();
+    }
   });
 
   it("words offered stay offered when more is typed and that save lands as the page goes", async () => {

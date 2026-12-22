@@ -1,6 +1,6 @@
 /**
  * ST-11: two windows of a project and an agent change one text at random, saves are answered late, refused or lost,
- * and pages are loaded again in between. In the end every text a person typed is in the project's history or offered
+ * and pages are loaded or opened again in between. In the end every text a person typed is in the project's history or offered
  * under the field, unless that person typed on from it or gave it up.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -117,6 +117,16 @@ async function play(seed: number) {
     } else if (roll < 0.86) {
       log.push(`${at.name} reads`);
       at.read();
+    } else if (roll < 0.89) {
+      const how: Answer = chance(0.5) ? "ok" : chance(0.5) ? "away" : "lost";
+      log.push(`${at.name} leaves for the list and opens the project again${at.waiting.length > 0 ? `, its save gets ${how}` : ""}`);
+      const stopped = at.typed.stop();
+      while (at.waiting.length > 0) {
+        at.waiting.shift()!(how);
+        await vi.advanceTimersByTimeAsync(0);
+      }
+      await stopped;
+      pages[i] = open(at.name, at.own);
     } else if (roll < 0.93) {
       const arrives = chance(0.3);
       const landed = at.waiting.length > 0 && chance(0.3);
@@ -202,7 +212,7 @@ describe("two windows, an agent and a backend that comes and goes", () => {
     vi.unstubAllGlobals();
   });
 
-  it(`loses no word in ${GAMES} games`, async () => {
+  it(`loses no word in ${GAMES} games`, { timeout: 60_000 }, async () => {
     for (let seed = 1; seed <= GAMES; seed += 1) {
       localStorage.clear();
       vi.clearAllTimers();

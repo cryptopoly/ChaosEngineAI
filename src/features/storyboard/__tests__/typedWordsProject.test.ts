@@ -8,7 +8,7 @@ vi.mock("../../../api", async (original) => ({ ...(await original<object>()), ..
 const card = { id: "p1", name: "Film", project: { id: "p1", name: "Film", revision: 3, batches: [], shots: [] } };
 vi.mock("../useStoryboardProjects", () => ({ useStoryboardProjects: () => ({ cards: [card], loading: false, error: null, refresh: async () => undefined }) }));
 
-import { StoryboardApiError } from "../../../api";
+import { StoryboardApiError, StoryboardRevisionConflict } from "../../../api";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { ProjectCard } from "../ProjectCard";
 import { ProjectListTab } from "../ProjectListTab";
@@ -83,6 +83,126 @@ describe("typed words of a project", () => {
     await flush();
     expect(api.deleteStoryboardProject).toHaveBeenCalledWith("p1", 3);
     for (const key of [TYPED, UNSAVED]) expect(Object.keys(JSON.parse(storage.get(key)!))).toEqual(["p2"]);
+    list.unmount();
+  });
+});
+
+describe("a project left for the list and opened again in the same window", () => {
+  const BRIEF = "overview:brief";
+  const kept = () => JSON.parse(storage.get(TYPED)!) as Record<string, unknown>;
+
+  /** The backend's project: a save is refused when it comes from an older one; `away`: no save is answered. */
+  function backend() {
+    const at = { brief: "old", revision: 5, away: true, saves: [] as string[] };
+    api.getStoryboardProject.mockImplementation(async () => payload(at.revision, at.brief));
+    api.runStoryboardOp.mockImplementation(async (_id: string, revision: number, _op: string, { brief }: { brief: string }) => {
+      if (at.away) throw new Error("no answer");
+      if (revision !== at.revision) throw new StoryboardRevisionConflict("Changed", payload(at.revision, at.brief).project as never);
+      at.saves.push(brief);
+      at.brief = brief;
+      at.revision += 1;
+      return payload(at.revision, at.brief);
+    });
+    return at;
+  }
+  async function open() {
+    const hook = mountHook(() => useStoryboard(true, "p1"));
+    await flush();
+    hook.now.typed!.attach(BRIEF, hook.now.project!.plan!.brief, {});
+    return hook;
+  }
+  /** Leave for the list: the field goes with its words in it. */
+  function leave(hook: Awaited<ReturnType<typeof open>>) {
+    hook.now.typed!.leave(BRIEF);
+    hook.unmount();
+  }
+
+  it("words given up are not saved by what the project left running", async () => {
+    const at = backend();
+    const first = await open();
+    first.now.typed!.type(BRIEF, "mine");
+    leave(first);
+    await flush();
+    const second = await open();
+    expect(second.now.typed!.read(BRIEF)).toMatchObject({ text: "mine", failed: true });
+    second.now.typed!.discard(BRIEF);
+    expect(second.now.typed!.read(BRIEF)).toBeNull();
+    at.away = false;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(at.saves).toEqual([]);
+    expect(kept()).not.toHaveProperty("p1");
+    second.unmount();
+  });
+
+  it("a save still on its way is waited for, so words given up are not in it", async () => {
+    const at = backend();
+    at.away = false;
+    const first = await open();
+    const take = api.runStoryboardOp.getMockImplementation()!;
+    let arrive = () => undefined as void;
+    api.runStoryboardOp.mockImplementationOnce((...args: unknown[]) => new Promise((resolve) => { arrive = () => resolve(take(...args)); }));
+    first.now.typed!.type(BRIEF, "mine");
+    leave(first);
+    await flush();
+    const second = mountHook(() => useStoryboard(true, "p1"));
+    await flush();
+    expect(second.now.project).toBeNull();
+    arrive();
+    await flush();
+    expect(second.now.project!.plan!.brief).toBe("mine");
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(at.saves).toEqual(["mine"]);
+    expect(second.now.typed!.read(BRIEF)).toBeNull();
+    expect(kept()).not.toHaveProperty("p1");
+    second.unmount();
+  });
+
+  it("words not saved yet are saved, once, by the project as it is open now", async () => {
+    const at = backend();
+    const first = await open();
+    first.now.typed!.type(BRIEF, "mine");
+    leave(first);
+    await flush();
+    const second = await open();
+    at.away = false;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(at.saves).toEqual(["mine"]);
+    expect(second.now.project!.plan!.brief).toBe("mine"); // not only in the one that was left
+    expect(second.now.typed!.read(BRIEF)).toMatchObject({ text: "mine", failed: false, old: null });
+    expect(kept()).not.toHaveProperty("p1");
+    second.unmount();
+  });
+
+  it("words not saved yet are still saved while the list is open", async () => {
+    const at = backend();
+    const first = await open();
+    first.now.typed!.type(BRIEF, "mine");
+    leave(first);
+    await flush();
+    at.away = false;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(at.saves).toEqual(["mine"]);
+    expect(kept()).not.toHaveProperty("p1");
+  });
+
+  it("deleted from the list, its words do not come back into the storage", async () => {
+    backend();
+    const first = await open();
+    first.now.typed!.type(BRIEF, "mine");
+    leave(first);
+    await flush();
+    expect(kept()).toHaveProperty("p1");
+    vi.stubGlobal("document", Object.assign(new EventTarget(), { querySelector: () => null }));
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+    const list = mountHook(() => ProjectListTab({ backendOnline: true, onOpenProject: () => undefined }));
+    find(list.now, ProjectCard).onDelete();
+    await flush();
+    find(list.now, ConfirmDialog).onConfirm();
+    await flush();
+    const sent = api.runStoryboardOp.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(api.runStoryboardOp.mock.calls.length).toBe(sent);
+    expect(kept()).not.toHaveProperty("p1");
     list.unmount();
   });
 });

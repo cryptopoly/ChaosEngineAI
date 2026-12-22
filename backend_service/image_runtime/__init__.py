@@ -36,8 +36,8 @@ from backend_service.progress import (
 from backend_service.image_runtime.device import (
     _guess_expected_device,
     _resolve_image_python as _resolve_image_python_impl,
+    cpu_held_gb,
     cpu_load_refusal,
-    snapshot_weights_gb,
 )
 from backend_service.image_runtime.mflux_engine import (
     MfluxImageEngine,
@@ -702,25 +702,22 @@ class DiffusersTextToImageEngine:
                 raise RuntimeError(validation_error)
             detected_device = self._detect_device(torch)
             device = self._preferred_execution_device(repo, detected_device)
+            own_loader = flux3_modular if is_flux3_modular_repo(repo) else moss_image if is_moss_repo(repo) else None
             if device == "cpu":
                 from backend_service.helpers.gpu import nvidia_gpu_present
                 from backend_service.helpers.memory_gate import snapshot_memory_signals
 
                 refusal = cpu_load_refusal(
-                    snapshot_weights_gb(local_root), snapshot_memory_signals()[0], nvidia_gpu_present(),
+                    cpu_held_gb(local_root, own_loader.PRECISION if own_loader else None),
+                    snapshot_memory_signals()[0], nvidia_gpu_present(),
                 )
                 if refusal:
                     raise RuntimeError(refusal)
-            own_loader = (
-                flux3_modular.load_pipeline if is_flux3_modular_repo(repo)
-                else moss_image.load_pipeline if is_moss_repo(repo)
-                else None
-            )
             if own_loader is not None:
                 # FLUX.3 ships a modular pipeline only, MOSS-Image a pipeline in its own code (vendored here): each
                 # has its own loader and placement.
                 self._load_notes = []
-                pipeline, notes = own_loader(local_path, torch, device)
+                pipeline, notes = own_loader.load_pipeline(local_path, torch, device)
                 self._load_notes.extend(notes)
                 self._pipeline = pipeline
                 self._torch = torch

@@ -23,6 +23,9 @@ FLUX3_MODULAR_REPOS: dict[str, bool] = {
 # Components the modular index lists that this app does not load (the prompt upsampler lives in another repo).
 UNUSED_COMPONENTS = frozenset({"prompt_upsampler", "prompt_upsampler_processor"})
 
+# The precision each part is loaded in, on the processor too (``default``: every part not named). The check before a
+# processor load counts by it (``device.cpu_held_gb``).
+PRECISION = {"vae": "float32", "default": "bfloat16"}
 
 # Free GPU memory the transformer and VAE need beside their weights. Measured on an RTX 4090 at 1024 px, bf16: with
 # the 8.9 GB text encoder left on the card the VAE decode spilled into shared memory and took 6 s (0.3 s otherwise)
@@ -87,7 +90,7 @@ def load_pipeline(local_path: str, torch: Any, device: str) -> tuple[Any, list[s
         names=names,
         pretrained_model_name_or_path=local_path,
         local_files_only=True,
-        dtype={"vae": torch.float32, "default": torch.bfloat16},
+        dtype={part: getattr(torch, dtype) for part, dtype in PRECISION.items()},
     )
     notes = ["Prompt sent as typed (the FLUX.3 prompt upsampler is not run: write a full scene description)."]
     vae = getattr(pipeline, "vae", None)

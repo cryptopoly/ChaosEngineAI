@@ -63,24 +63,26 @@ def _guess_expected_device() -> str | None:
     return "cpu"
 
 
-def snapshot_weights_gb(root: Path) -> float:
-    """On-disk size of the weight files in a local snapshot, in GB."""
+def cpu_held_gb(root: Path, precision: dict[str, str] | None = None) -> float:
+    """What a snapshot's weights take in RAM on the processor, in GB.
+
+    CPU runs hold the weights as fp32, so a 16-bit snapshot takes twice its size on disk. A model with a loader of its
+    own says how that loads each part (``precision``: part folder to dtype name, ``default`` for the rest): a part kept
+    in half precision counts once.
+    """
     total = 0
     try:
         for path in root.rglob("*"):
             if path.suffix in (".safetensors", ".gguf", ".bin") and path.is_file():
-                total += path.stat().st_size
+                dtype = (precision or {}).get(path.relative_to(root).parts[0]) or (precision or {}).get("default")
+                total += path.stat().st_size * (1 if dtype in ("bfloat16", "float16") else 2)
     except OSError:
         pass
     return total / (1024 ** 3)
 
 
-def cpu_load_refusal(weights_gb: float, available_gb: float, nvidia_present: bool) -> str | None:
-    """Refuse a CPU image load that cannot fit in RAM, instead of letting the kernel kill the backend.
-
-    CPU runs hold the weights as fp32, so a 16-bit snapshot needs about twice its size on disk.
-    """
-    needed_gb = weights_gb * 2
+def cpu_load_refusal(needed_gb: float, available_gb: float, nvidia_present: bool) -> str | None:
+    """Refuse a CPU image load that cannot fit in RAM (``cpu_held_gb``), instead of letting the kernel kill the backend."""
     if needed_gb <= available_gb * 0.9:
         return None
     hint = (

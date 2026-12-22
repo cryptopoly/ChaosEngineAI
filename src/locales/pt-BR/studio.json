@@ -2505,7 +2505,8 @@
       "actionVideoModels": "Abrir modelos de vídeo",
       "actionImageModels": "Abrir modelos de imagens",
       "actionVideoTools": "Instalar ferramentas de vídeo",
-      "engineMissing": "O motor do modelo deste plano não está instalado."
+      "engineMissing": "O motor do modelo deste plano não está instalado.",
+      "modelTooLarge": "O modelo baixado provavelmente é grande demais para este computador, então “Automático” o deixa de fora. Escolha-o em Modelos, na Visão geral, para usá-lo mesmo assim, ou baixe um menor."
     },
     "quality": {
       "tag": "Rascunho {size}",
@@ -3203,7 +3204,8 @@
   },
   "waitingModel": {
     "imageStudio": "Abrir Estúdio de imagem",
-    "videoStudio": "Abrir Estúdio de vídeo"
+    "videoStudio": "Abrir Estúdio de vídeo",
+    "tooLarge": "{name} está baixado, mas provavelmente é grande demais para este computador: ele precisa de cerca de {need} GB, e aqui um modelo pode usar cerca de {usable} GB. “Automático” o deixa de fora. Você ainda pode escolhê-lo para o filme, em Modelos, na Visão geral."
   },
   "emptyPick": {
     "pictures": "Nenhum modelo de imagem se ajusta bem a este computador.",

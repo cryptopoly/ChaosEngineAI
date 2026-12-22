@@ -35,6 +35,7 @@ import { basisText, ProgressLine, RunStrip, TimeLine } from "./pictures/parts";
 import { ShotOverlays, useShotRequests, type Overlay } from "./pictures/ShotOverlays";
 import { useFlowEstimates } from "./pictures/useFlowEstimates";
 import type { FlowStepProps } from "./stepProps";
+import { StepModelNote } from "../WaitingModelHelp";
 
 /** The shots of a "does not fit" answer that are set to this size, by number, and the longest length that fits. */
 export function tooLongAt(tooLong: StoryboardTooLong | null | undefined, shots: readonly StoryboardShot[], size: SizeKind) {
@@ -189,7 +190,8 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
             </>
           ) : null}
         </div>
-        {noModel ? <p className="callout warning" role="note">{noModel}</p> : null}
+        {/* A size that does not fit is said below, with the length that does. */}
+        <StepModelNote estimate={overFull || overDraft ? null : estimates.draft ?? estimates.full} kind="video" reason={noModel} onOpenAppTab={deps.onOpenAppTab} />
         {missing.length > 0 && !clockInBar ? (
           <TimeLine figure={missingTime} basis={basisText(tf, missingTime)}
             what={model

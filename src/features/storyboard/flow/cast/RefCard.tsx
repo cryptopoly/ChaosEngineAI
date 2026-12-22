@@ -21,6 +21,7 @@ import { useWriter } from "../style/useWriter";
 import { useRefWords } from "./useRefWords";
 import { CharacterVoice } from "../../voices/CharacterVoice";
 import type { VoiceNoFit } from "../../voices/voicesApi";
+import type { FlowStepProps } from "../stepProps";
 
 export interface RefCardProps {
   story: UseStoryboardResult;
@@ -36,9 +37,10 @@ export interface RefCardProps {
   inNoShot?: boolean;
   /** Characters only: no voice here fits them (bug N), from the Cast step's lines state. */
   voiceNoFit?: VoiceNoFit | null;
+  onOpenAppTab?: FlowStepProps["deps"]["onOpenAppTab"];
 }
 
-export function RefCard({ story, project, reference, kind, onOwnPicture, noWriter = null, primary = false, inNoShot = false, voiceNoFit = null }: RefCardProps) {
+export function RefCard({ story, project, reference, kind, onOwnPicture, noWriter = null, primary = false, inNoShot = false, voiceNoFit = null, onOpenAppTab }: RefCardProps) {
   const { t } = useTranslation("studio");
   const [count, setCount] = useState<number>(DEFAULT_COUNT);
   const name = useRefWords(reference.name, reference.id);
@@ -152,7 +154,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
           <div className="flow-refs__actions">
             {/* The same How many control as Style's (review m13). */}
             <CountChips value={count} onChange={setCount} label={t("flow.style.howMany", { defaultValue: "How many" })} />
-            <button type="button" className={primary ? "primary-button" : "secondary-button"} disabled={!look.value.trim() || job.active || full} onClick={() => void make()}>
+            <button type="button" className={primary ? "primary-button" : "secondary-button"} disabled={!look.value.trim() || job.active || full || Boolean(job.price?.waiting)} onClick={() => void make()}>
               <ImageIcon />
               {made
                 ? t("flow.style.makeMore", { defaultValue: "Make {count} more", count })
@@ -164,9 +166,9 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
               </button>
             ) : null}
           </div>
-          <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} waiting={job.price?.waiting} />
+          <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} waiting={job.price?.waiting} onOpenAppTab={onOpenAppTab} />
           {full ? <Callout tone="warn">{t("flow.style.full", { defaultValue: "This one keeps up to 40 pictures. Clear the others first." })}</Callout> : null}
-          {job.error ? <Callout tone="error">{job.error}</Callout> : null}
+          {job.error && !job.price?.waiting ? <Callout tone="error">{job.error}</Callout> : null}
           {drop.problem ? <Callout tone="error">{drop.problem}</Callout> : null}
           {character ? (
             <label className="flow-refs__check">

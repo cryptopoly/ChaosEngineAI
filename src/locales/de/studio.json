@@ -2505,7 +2505,8 @@
       "actionVideoModels": "Videomodelle öffnen",
       "actionImageModels": "Bildmodelle öffnen",
       "actionVideoTools": "Videotools installieren",
-      "engineMissing": "Die Engine, mit der das Modell dieses Shots läuft, ist nicht installiert."
+      "engineMissing": "Die Engine, mit der das Modell dieses Shots läuft, ist nicht installiert.",
+      "modelTooLarge": "Das heruntergeladene Modell ist wahrscheinlich zu groß für diesen Computer, deshalb lässt „Automatisch“ es aus. Wähle es unter „Modelle“ in der Übersicht, um es trotzdem zu nutzen, oder hole dir ein kleineres."
     },
     "quality": {
       "tag": "Entwurf {size}",
@@ -3203,7 +3204,8 @@
   },
   "waitingModel": {
     "imageStudio": "Bildstudio öffnen",
-    "videoStudio": "Videostudio öffnen"
+    "videoStudio": "Videostudio öffnen",
+    "tooLarge": "{name} ist heruntergeladen, aber wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ lässt es aus. Du kannst es trotzdem für den Film wählen, unter „Modelle“ in der Übersicht."
   },
   "emptyPick": {
     "pictures": "Kein Bildmodell hier passt gut auf diesen Computer.",

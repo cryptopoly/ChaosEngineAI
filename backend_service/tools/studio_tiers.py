@@ -141,8 +141,7 @@ def variant_for(name: str, model: Any, state: Any) -> dict[str, Any] | None:
     kind = "image" if name == "generate_image" else "video"
     try:
         if model:
-            rows = bridge_models.installed_models(state, kind)
-            row = next((r for r in rows if str(r.get("id")) == str(model)), None)
+            row = bridge_models.named_model(state, kind, str(model))
         else:
             row = bridge_models.default_model(state, kind)
         if not row:

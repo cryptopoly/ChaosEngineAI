@@ -2505,7 +2505,8 @@
       "actionVideoModels": "打开视频模型",
       "actionImageModels": "打开图像模型",
       "actionVideoTools": "安装视频工具",
-      "engineMissing": "此镜头所用模型的引擎尚未安装。"
+      "engineMissing": "此镜头所用模型的引擎尚未安装。",
+      "modelTooLarge": "已下载的模型对这台电脑来说可能过大，因此“自动”不会使用它。若仍要使用，请在“概览”的“模型”下选择它，或获取更小的模型。"
     },
     "quality": {
       "tag": "草稿 {size}",
@@ -3203,7 +3204,8 @@
   },
   "waitingModel": {
     "imageStudio": "打开图像工作室",
-    "videoStudio": "打开视频工作室"
+    "videoStudio": "打开视频工作室",
+    "tooLarge": "{name} 已下载，但对这台电脑来说可能过大：它约需 {need} GB，而此处模型可用内存约为 {usable} GB。“自动”不会使用它。您仍可在“概览”的“模型”下为影片选择它。"
   },
   "emptyPick": {
     "pictures": "这里没有适合这台电脑的图片模型。",

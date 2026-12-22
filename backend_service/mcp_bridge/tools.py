@@ -220,10 +220,13 @@ def list_models(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     rows = bridge_models.installed_models(_state(ctx), args["kind"])
     # The ids first: each row is several hundred characters, and a chat's tool result is cut at about 1800.
     out: dict[str, Any] = {"kind": args["kind"], "ids": [str(r["id"]) for r in rows], "models": rows}
+    large = bridge_models.too_large_models(_state(ctx), args["kind"])
+    if large:  # apart from ``ids``: usable when the user asks for one, never the agent's own choice
+        out["tooLarge"] = [{"id": str(r["id"]), "name": r["name"], "why": r["fitReason"]} for r in large]
     if not rows:
-        waiting = bridge_models.downloaded_without_engine(_state(ctx), args["kind"])
+        waiting = bridge_models.nothing_automatic(_state(ctx), args["kind"])
         out["hint"] = (
-            f"No model of this kind can run yet. {waiting[0]} is downloaded. {waiting[1]} Tell the user."
+            f"{waiting} Tell the user."
             if waiting
             else "Nothing installed for this kind. Call recommend_models and tell the user what to download."
         )
@@ -242,9 +245,9 @@ def _pick_variant(ctx: Any, kind: str, model: str | None) -> dict[str, Any]:
     if not model:
         picked = bridge_models.default_model(_state(ctx), kind)
         if picked is None:
-            waiting = bridge_models.downloaded_without_engine(_state(ctx), kind)
+            waiting = bridge_models.nothing_automatic(_state(ctx), kind)
             if waiting:
-                raise ToolError(f"No {kind} model can run yet. {waiting[0]} is downloaded. {waiting[1]}")
+                raise ToolError(waiting)
             raise ToolError(
                 f"No {kind} model is installed. Call recommend_models with kind '{kind}' and tell the user "
                 "which to download from ChaosEngineAI > Models."
@@ -255,6 +258,10 @@ def _pick_variant(ctx: Any, kind: str, model: str | None) -> dict[str, Any]:
     if model not in installed:
         model = _id_for_model_name(rows, model)
     if model not in installed:
+        # One that is named is used although it is probably too large: the check before the run decides.
+        rows = [*rows, *bridge_models.too_large_models(_state(ctx), kind)]
+        model = _id_for_model_name(rows, model)
+    if model not in {str(r["id"]) for r in rows}:
         missing_engine = bridge_models.downloaded_without_engine(_state(ctx), kind, model)
         if missing_engine:
             # The weights are on disk; saying "not installed" sent people to download them again.

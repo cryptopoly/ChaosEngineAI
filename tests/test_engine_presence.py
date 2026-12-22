@@ -271,6 +271,24 @@ class PicksForTheUserTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in told["models"]], ["Qwen/Qwen-Image-2.1-mflux-q8"])
         self.assertIn("mflux", told["models"][0]["needsEngine"])
 
+    def test_the_agent_hears_of_the_tight_pick_when_nothing_fits_comfortably(self):
+        """The Studios recommend it (D0305); the agent said there was nothing to download."""
+        from backend_service.helpers.fit import annotate_fit
+
+        pc = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 48})
+        with absent("sdcpp"):
+            families = engine_presence.mark_missing_engines([copy.deepcopy(f) for f in IMAGE_MODEL_FAMILIES])
+        # Everything that fits comfortably is on the disk already.
+        annotate_fit(families, "image", pc)
+        for family in families:
+            family["variants"] = [v for v in family["variants"] if v["fit"]["status"] != "fits"]
+        with mock.patch.object(bridge_models, "_families", return_value=families), \
+                mock.patch("backend_service.helpers.hardware_class.host_hardware_class", return_value=pc):
+            told = bridge_models.recommend(object(), "image")
+        self.assertEqual([r["id"] for r in told["models"]], ["black-forest-labs/flux-3-image-klein"])
+        self.assertEqual(told["models"][0]["fit"], "tight")
+        self.assertIn("without a graphics card, but slowly", told["models"][0]["fitReason"])
+
     def test_the_ready_check_names_the_engine(self):
         from backend_service.routes import storyboard
 

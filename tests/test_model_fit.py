@@ -328,6 +328,14 @@ class MediaFootprintTests(unittest.TestCase):
         self.assertEqual(variant_fit(chat_variant(sizeGb=27.0), "chat", pc)["status"], "wont-fit")
         self.assertEqual(variant_fit(chat_variant(sizeGb=27.0), "chat", pc)["usableGb"], 28.8)
 
+    def test_a_film_is_planned_against_the_same_memory(self) -> None:
+        from backend_service.lead.ready import film_memory_gb
+
+        pc = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 48})
+        self.assertEqual(film_memory_gb(pc), 36.0)
+        mac = hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 48})
+        self.assertEqual(film_memory_gb(mac), round(mac.usable_gb, 1))
+
     def test_a_card_whose_memory_is_not_known_keeps_the_careful_rule(self):
         """A PC with an AMD or Intel card (its class says so): stable-diffusion.cpp runs on the card, not in all of the RAM."""
         vulkan = HardwareClass("cpu", "cpu", "Vulkan graphics, 48 GB RAM", 48.0, 28.8)

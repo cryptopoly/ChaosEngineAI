@@ -161,9 +161,8 @@ def _short(text: Any, limit: int = 160) -> str:
 def _model_row(state: Any, kind: str, model: str | None, instrumental: bool = False) -> dict[str, Any] | None:
     from backend_service.mcp_bridge import models as bridge_models
 
-    rows = bridge_models.installed_models(state, kind)
     if model:
-        return next((r for r in rows if str(r.get("id")) == str(model)), None)
+        return bridge_models.named_model(state, kind, str(model))
     if kind == "music":
         return bridge_models.music_model(state, instrumental)
     return bridge_models.default_model(state, kind)
@@ -418,7 +417,7 @@ def plan_item(tool_call: dict[str, Any], state: Any | None, tier: str | None = N
                     _price_settings(item, catalog_kind, row.get("id"), args)
                     if tier and name in ("generate_image", "generate_video"):
                         item["tierOptions"] = _tier_options(name, catalog_kind, row.get("id"), asked_args, state)
-                        item["modelOptions"] = _model_options(catalog_kind, state)
+                        item["modelOptions"] = _model_options(catalog_kind, state, row)
                         item["modelId"] = row.get("id")
                 item.update(_gate_memory(state, catalog_kind, row.get("id"), item,
                                          from_picture=bool(args.get("start_image") or args.get("end_image"))))
@@ -493,7 +492,7 @@ def clean_overrides(plan: PendingPlan, overrides: dict[str, dict[str, Any]], sta
             raise ValueError(f"Invalid Expert setting: {problem}.")
         if "model" in values and state is not None:
             kind = "image" if name == "generate_image" else "video"
-            if str(values["model"]) not in {str(r.get("id")) for r in bridge_models.installed_models(state, kind)}:
+            if bridge_models.named_model(state, kind, str(values["model"])) is None:
                 raise ValueError(f"'{values['model']}' is not an installed {kind} model.")
         if values:
             cleaned[call_id] = values
@@ -506,10 +505,13 @@ def price_call(name: str, args: dict[str, Any], state: Any | None) -> dict[str, 
     return {k: item.get(k) for k in ("model", "size", "frames", "fps", "steps", "estimatedSeconds", "peakGb")}
 
 
-def _model_options(kind: str, state: Any) -> list[dict[str, Any]]:
+def _model_options(kind: str, state: Any, current: dict[str, Any]) -> list[dict[str, Any]]:
     from backend_service.mcp_bridge import models as bridge_models
 
-    return [{"id": r.get("id"), "name": r.get("name") or r.get("id")} for r in bridge_models.installed_models(state, kind)]
+    rows = bridge_models.installed_models(state, kind)
+    if current.get("id") not in {r.get("id") for r in rows}:
+        rows = [current, *rows]  # asked for by name although it is probably too large
+    return [{"id": r.get("id"), "name": r.get("name") or r.get("id")} for r in rows]
 
 
 def _tier_options(name: str, kind: str, model_id: Any, args: dict[str, Any], state: Any) -> dict[str, Any]:

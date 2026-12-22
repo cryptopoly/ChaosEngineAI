@@ -30,6 +30,7 @@ import { PictureRow } from "./pictures/PictureRow";
 import { ShotOverlays, useShotRequests, type Overlay } from "./pictures/ShotOverlays";
 import { useFlowEstimates } from "./pictures/useFlowEstimates";
 import type { FlowStepProps } from "./stepProps";
+import { StepModelNote } from "../WaitingModelHelp";
 
 export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpenShot }: FlowStepProps) {
   const { t } = useTranslation("studio");
@@ -111,7 +112,7 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
           ) : null}
           {/* All made: the heading and its bar say so already (STUDIO-9). */}
         </ProgressLine>
-        {noModel ? <p className="callout warning" role="note">{noModel}</p> : null}
+        <StepModelNote estimate={estimates.picture} kind="image" reason={noModel} onOpenAppTab={deps.onOpenAppTab} />
         {noWords.length > 0 ? (
           <div className="flow-make__notice" role="note">
             <span>

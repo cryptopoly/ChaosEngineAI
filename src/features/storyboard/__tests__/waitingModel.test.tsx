@@ -15,7 +15,8 @@ import { TimeLine } from "../flow/style/FlowParts";
 import { RestDialog } from "../flow/rest/RestDialog";
 import { TimeTable } from "../flow/overview/TimeTable";
 import { timeRows } from "../flow/overview/overviewLogic";
-import { WaitingModelNote } from "../WaitingModelHelp";
+import { modelsMissingReason } from "../storyboardLogic";
+import { refusalText, StepModelNote, WaitingModelNote } from "../WaitingModelHelp";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
@@ -85,6 +86,21 @@ describe("a film's model that waits for its engine", () => {
     expect(html).not.toContain("Klein is downloaded.");
   });
 
+  it("Pictures and Clips say it once on their card, in the app's language, with the button that helps", () => {
+    const priced = estimate({ missing: ["The project's image model, Klein, cannot run yet. It needs the mflux engine."], waiting: { image: klein } });
+    const reason = modelsMissingReason(priced);
+    expect(reason).toBe(KLEIN_WAITS); // also the tooltip of every button that is off, on every screen
+    const html = renderToStaticMarkup(<StepModelNote estimate={priced} kind="image" reason={reason} onOpenAppTab={vi.fn()} />);
+    expect(html.split(KLEIN_WAITS)).toHaveLength(2);
+    expect(html).toContain(">Open Image Studio<");
+    expect(html).not.toContain("cannot run yet");
+    expect(refusalText("The project's image model, Klein, cannot run yet.", ready)).toBe(KLEIN_WAITS);
+    expect(refusalText("The disk is full.", ready)).toBe("The disk is full.");
+    // No model on the disk at all: the sentence as it is.
+    expect(modelsMissingReason(estimate({ missing: ["No image model is installed."], waiting: {} }))).toBe("No image model is installed.");
+    expect(renderToStaticMarkup(<StepModelNote estimate={estimate({ missing: [], waiting: {} })} kind="image" reason={null} />)).toBe("");
+  });
+
   it("a failed shot names the engine", () => {
     expect(failureSentence(t, { code: "engine-missing", kind: "clip", engine: "LTX-2.3 MLX" })).toBe("This model runs on the LTX-2.3 MLX engine, which is not installed yet.");
     expect(failureSentence(t, { code: "engine-missing", kind: "clip" })).toBe("The engine this shot's model runs on is not installed.");
@@ -101,5 +117,55 @@ describe("a film's model that waits for its engine", () => {
     expect(note).toContain(KLEIN_WAITS);
     expect(note).toContain(">Open Image Studio<");
     expect(renderToStaticMarkup(<WaitingModelNote ready={null} line="pictures" />)).toBe("");
+  });
+});
+
+describe("a film's model that is probably too large for this computer", () => {
+  const figures = { needGb: 60.2, usableGb: 48 };
+  const flux: WaitingModel = { id: "org/flux", name: "FLUX.1 Dev", tooLarge: figures };
+  const LEFT_OUT = /FLUX\.1 Dev is downloaded, but it is probably too large for this computer: it takes about 60\.2 GB, and a model can use about 48 GB here\..*You can still choose it for the film/;
+  const WARNED = "This model needs about 60.2 GB at its recommended size, and a model can use about 48 GB here.";
+  const line = (over: object) => ({ ...ready, lines: [{ id: "pictures", level: "stop", code: "too-large", model: "FLUX.1 Dev", ...over }] }) as unknown as LeadReady;
+
+  it("left on Automatic: every screen says that it is downloaded and can be chosen, never that none is installed", () => {
+    const priced = estimate({ missing: ["No image model here fits this computer well. FLUX.1 Dev is downloaded."], waiting: { image: flux } });
+    const note = renderToStaticMarkup(<StepModelNote estimate={priced} kind="image" reason={modelsMissingReason(priced)} onOpenAppTab={vi.fn()} />);
+    const picker = renderToStaticMarkup(<WaitingModelNote ready={line({ waiting: flux })} line="pictures" onOpenAppTab={vi.fn()} />);
+    const style = renderToStaticMarkup(<TimeLine estimate={null} count={4} waiting={flux} onOpenAppTab={vi.fn()} />);
+    for (const html of [note, picker, style]) {
+      expect(html).toMatch(LEFT_OUT);
+      expect(html).toContain(">Get a picture model<");
+      expect(html).not.toContain("installed");
+    }
+    const times = renderToStaticMarkup(
+      <TimeTable draftSize={null} fullSize={{ width: 1280, height: 720 }} musicModel="none"
+        rows={timeRows({ shots: 2, seconds: 10, musicSeconds: 10, music: "none", pictures: priced, draftClips: estimate({ clipSeconds: 40, waiting: {} }), fullClips: estimate({ clipSeconds: 90, waiting: {} }) })} />,
+    );
+    expect(times).toMatch(/data-row="pictures">((?!<\/tr>).)*Probably too large here/);
+    expect(failureSentence(t, { code: "model-too-large", kind: "still" })).toContain("Automatic leaves it out");
+  });
+
+  it("chosen for the film: it is used, with the Studios' warning", () => {
+    const priced = estimate({ missing: [], waiting: {}, tooLarge: { image: figures }, imageModel: "FLUX.1 Dev" });
+    expect(modelsMissingReason(priced)).toBeNull();
+    expect(renderToStaticMarkup(<StepModelNote estimate={priced} kind="image" reason={null} />)).toContain(`FLUX.1 Dev: ${WARNED}`);
+    expect(renderToStaticMarkup(<StepModelNote estimate={priced} kind="video" reason={null} />)).toBe("");
+    const chosen = line({ level: "warn", code: "keeps-look", tooLarge: figures });
+    expect(renderToStaticMarkup(<WaitingModelNote ready={chosen} line="pictures" />)).toContain(WARNED);
+    const film = { id: "p1", revision: 1, defaults: {}, shots: [], references: { characters: [], places: [], styles: [] } } as unknown as StoryboardProject;
+    const rest = renderToStaticMarkup(
+      <RestDialog project={film} ready={chosen} chat={{ loadedChatModel: "Qwen", chatModels: [{ key: "q", label: "Qwen" }] }} hours={2}
+        rest={{ current: "pictures", steps: [{ id: "pictures", state: "todo" }] }}
+        stepNames={{ style: "Style", cast: "Cast", shots: "Shots", pictures: "Pictures", clips: "Clips", timeline: "Timeline" }}
+        onOpenAppTab={vi.fn()} onStart={vi.fn()} onCancel={vi.fn()} />,
+    );
+    expect(rest).toContain(`FLUX.1 Dev: ${WARNED}`);
+    expect(rest).not.toMatch(/<button[^>]*disabled=""[^>]*>Start<\/button>/);
+  });
+
+  it("the pickers mark it", () => {
+    const row = { id: flux.id, availableLocally: true, fit: { status: "wont-fit" } };
+    expect(adviceOptionLabel(t, "FLUX.1 Dev", row, ["pictures-look"])).toBe("FLUX.1 Dev · Probably too large here");
+    expect(adviceOptionLabel(t, "FLUX.1 Dev", { ...row, availableLocally: false }, ["pictures-look"])).toBe("FLUX.1 Dev");
   });
 });

@@ -1,19 +1,26 @@
 /**
- * A film's model that is on the disk but waits for its engine (`waiting_model` in `mcp_bridge/models.py`): the one place
- * for what every film screen says about it, and for the button that helps.
+ * A film's model that is on the disk but is not used: it waits for its engine, or it is probably too large here and
+ * Automatic leaves it out (`waiting_model` in `mcp_bridge/models.py`). The one place for what every film screen says
+ * about it and for the button that helps, and for the warning about a too large model that was chosen for the film.
  */
 import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import type { LeadReady } from "../../api/storyboardLead";
 import { HAS_OWN_BANNER } from "../../components/EngineMissingNotice";
-import { engineMissingText } from "../../components/studio/engineText";
-import type { WaitingModel } from "../../types";
+import { engineMissingText, engineStatusText } from "../../components/studio/engineText";
+import type { StoryboardEstimate } from "../../api/storyboard";
+import type { TooLarge, WaitingModel } from "../../types";
 import type { ProjectAppTab } from "./ProjectShell";
+
+const named = (name: string, reason: string): string =>
+  i18next.t("studio:engineMissing.named", { name, reason, defaultValue: "{name}: {reason}" });
 
 /** "LTX-2.5: This model runs on the LTX-2.3 MLX engine, which is not installed yet." */
 export function waitingText(model: WaitingModel): string {
-  return i18next.t("studio:engineMissing.named", {
-    name: model.name, reason: engineMissingText(model.engineMissing), defaultValue: "{name}: {reason}",
+  if (model.engineMissing) return named(model.name, engineMissingText(model.engineMissing));
+  return i18next.t("studio:waitingModel.tooLarge", {
+    name: model.name, need: model.tooLarge?.needGb ?? "?", usable: model.tooLarge?.usableGb ?? "?",
+    defaultValue: "{name} is downloaded, but it is probably too large for this computer: it takes about {need} GB, and a model can use about {usable} GB here. Automatic leaves it out. You can still choose it for the film, under Models on Overview.",
   });
 }
 
@@ -24,7 +31,7 @@ export function WaitingModelHelp({ model, kind, onOpenAppTab }: { model: Waiting
   const { t } = useTranslation("studio");
   if (!onOpenAppTab) return null;
   const picture = kind === "image";
-  const [tab, label, search]: [ProjectAppTab, string, string?] = model.engineMissing.installable
+  const [tab, label, search]: [ProjectAppTab, string, string?] = model.engineMissing?.installable
     ? picture
       ? ["image-studio", t("waitingModel.imageStudio", { defaultValue: "Open Image Studio" }), model.id]
       : ["video-studio", t("waitingModel.videoStudio", { defaultValue: "Open Video Studio" }), model.id]
@@ -34,15 +41,56 @@ export function WaitingModelHelp({ model, kind, onOpenAppTab }: { model: Waiting
   return <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab, search)}>{label}</button>;
 }
 
-/** Under a film's model picker: the chosen or Automatic model waits for an engine whose Install button is in its Studio.
- * The other engines have a notice of their own there (`EngineMissingNotice`). */
+/** A refused start as the app says it: in its own language when it names a model that is on the disk and not used. */
+export function refusalText(error: string, ready: LeadReady | null | undefined): string {
+  const model = ready?.lines.map((line) => line.waiting).find((entry) => entry && error.includes(entry.name));
+  return model ? waitingText(model) : error;
+}
+
+/** The same in a few words, for a table: "mflux engine not installed". */
+export function waitingStatus(model: WaitingModel): string {
+  return model.engineMissing
+    ? engineStatusText(model.engineMissing)
+    : i18next.t("studio:advice.tooLarge", { defaultValue: "Probably too large here" });
+}
+
+/** The warning about a model that was chosen for the film although it is probably too large: the Studios' own, with the
+ * model's name where nothing beside it gives it. */
+export function tooLargeText({ needGb, usableGb }: TooLarge, name?: string | null): string {
+  const text = i18next.t("studio:memoryCheck.modelTooLarge", {
+    need: needGb ?? "?", free: usableGb ?? "?",
+    defaultValue: "This model needs about {need} GB at its recommended size, and a model can use about {free} GB here. The run may fail or be very slow; a smaller model will work better.",
+  });
+  return name ? named(name, text) : text;
+}
+
+/** On a step's own card: why its Make is off (`reason`), with the button that helps, or that the chosen model is probably
+ * too large. */
+export function StepModelNote({ estimate, kind, reason, onOpenAppTab }: { estimate: StoryboardEstimate | null | undefined; kind: "image" | "video"; reason: string | null; onOpenAppTab?: OpenAppTab }) {
+  const waiting = estimate?.waiting?.[kind];
+  const large = estimate?.tooLarge?.[kind];
+  const text = reason ?? (large ? tooLargeText(large, kind === "image" ? estimate?.imageModel : estimate?.videoModel) : null);
+  if (!text) return null;
+  return (
+    <div className="callout warning" role="note">
+      <p>{text}</p>
+      {waiting ? <div><WaitingModelHelp model={waiting} kind={kind} onOpenAppTab={onOpenAppTab} /></div> : null}
+    </div>
+  );
+}
+
+/** Under a film's model picker: the chosen model is probably too large, or the chosen or Automatic model waits for an
+ * engine whose Install button is in its Studio (the other engines have a notice of their own there,
+ * `EngineMissingNotice`), or Automatic leaves the one on the disk out. */
 export function WaitingModelNote({ ready, line, onOpenAppTab }: { ready: LeadReady | null | undefined; line: "pictures" | "clips"; onOpenAppTab?: OpenAppTab }) {
-  const model = ready?.lines.find((entry) => entry.id === line)?.waiting;
-  if (!model || !HAS_OWN_BANNER.has(model.engineMissing.engine)) return null;
+  const facts = ready?.lines.find((entry) => entry.id === line);
+  if (facts?.tooLarge) return <p className="callout warning" role="status" data-testid={`too-large-${line}`}>{tooLargeText(facts.tooLarge)}</p>;
+  const model = facts?.waiting;
+  if (!model || (model.engineMissing && !HAS_OWN_BANNER.has(model.engineMissing.engine))) return null;
   return (
     <div className="callout warning" role="status" data-testid={`waiting-${line}`}>
       <p>{waitingText(model)}</p>
-      <WaitingModelHelp model={model} kind={line === "pictures" ? "image" : "video"} onOpenAppTab={onOpenAppTab} />
+      <div><WaitingModelHelp model={model} kind={line === "pictures" ? "image" : "video"} onOpenAppTab={onOpenAppTab} /></div>
     </div>
   );
 }

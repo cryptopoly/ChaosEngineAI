@@ -15,9 +15,9 @@ import type { ProjectAppTab } from "../../ProjectShell";
 import { musicSecondsFor } from "../overview/overviewLogic";
 import { priceCandidates } from "../style/candidatesApi";
 import { formatSeconds } from "../style/flowRefsLogic";
-import { linesSecondsPer, restProblems, restRows, restVoiceNames, type RestProblem, type RestRow } from "./restLogic";
+import { linesSecondsPer, restNeeds, restProblems, restRows, restVoiceNames, type RestProblem, type RestRow } from "./restLogic";
 import { getAmbience } from "../../sound/soundApi";
-import { WaitingModelHelp, waitingText } from "../../WaitingModelHelp";
+import { tooLargeText, WaitingModelHelp, waitingText } from "../../WaitingModelHelp";
 import { useVoiceList } from "../../useVoiceList";
 import { getLinesState } from "../../voices/voicesApi";
 
@@ -163,6 +163,9 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
   const problems = restProblems(rows, {
     chatLoaded: Boolean(chat.loadedChatModel), chatInstalled: chatModels.length, preferredChat: writerChoice?.label ?? null, ready,
   });
+  const needs = restNeeds(rows);
+  // Chosen for the film although it is probably too large here: used, with the Studios' warning.
+  const tooLarge = (ready?.lines ?? []).filter((entry) => entry.tooLarge && entry.id !== "music" && needs[entry.id]);
   const line = (id: "pictures" | "clips" | "music") => ready?.lines.find((l) => l.id === id)?.model ?? null;
   const none = t("flow.rest.dialog.none", { defaultValue: "none" });
   // The voices and the sound model, when the steps left speak lines or make ambience (polish review M8).
@@ -310,6 +313,9 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
                   hours,
                 })}
               </p>
+              {tooLarge.map((entry) => (
+                <p key={entry.id} className="callout warning" role="note">{tooLargeText(entry.tooLarge!, entry.model)}</p>
+              ))}
               {problems.length ? (
                 <ul className="flow-rest-dialog__problems" role="alert">
                   {problems.map((p) => <li key={p.kind}>{problem(p)}</li>)}

@@ -28,6 +28,7 @@ import type {
   StoryboardPeaks,
   StoryboardProjectPayload,
   StoryboardRenderJob,
+  TooLarge,
   WaitingModel,
 } from "../types";
 
@@ -439,6 +440,8 @@ export interface StoryboardEstimate {
   missing: string[];
   /** Per kind in `missing`, the model on the disk that waits for its engine, if that is why. */
   waiting?: { image?: WaitingModel; video?: WaitingModel };
+  /** A model chosen for the film that is probably too large here: it is used, with a warning. */
+  tooLarge?: { image?: TooLarge; video?: TooLarge };
   imageModel: string | null;
   videoModel: string | null;
   stillSeconds?: number | null;

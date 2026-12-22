@@ -4,8 +4,7 @@
  * `overviewLogic.timeRows` from `useFilmTimes`.
  */
 import { useTranslation } from "react-i18next";
-import { waitingText } from "../../WaitingModelHelp";
-import { engineStatusText } from "../../../../components/studio/engineText";
+import { waitingStatus, waitingText } from "../../WaitingModelHelp";
 import { formatDuration } from "../../../../components/RunEstimateStrip";
 import { lengthText, timeTotals, type TimeFigure, type TimeRow } from "./overviewLogic";
 
@@ -104,7 +103,7 @@ export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = fa
             <tr key={row.id} data-row={row.id}>
               <th scope="row">{label(row)}</th>
               <td>{what(row)}</td>
-              <td className="flow-time-table__t">{row.figure.waiting ? engineStatusText(row.figure.waiting.engineMissing) : time(row.figure)}</td>
+              <td className="flow-time-table__t">{row.figure.waiting ? waitingStatus(row.figure.waiting) : time(row.figure)}</td>
               <td>{badge(row.figure)}</td>
             </tr>
           ))}

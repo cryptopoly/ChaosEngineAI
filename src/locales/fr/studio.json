@@ -2505,7 +2505,8 @@
       "actionVideoModels": "Ouvrir Modèles vidéo",
       "actionImageModels": "Ouvrir Modèles image",
       "actionVideoTools": "Installer les outils vidéo",
-      "engineMissing": "Le moteur du modèle de ce plan n’est pas installé."
+      "engineMissing": "Le moteur du modèle de ce plan n’est pas installé.",
+      "modelTooLarge": "Le modèle téléchargé est probablement trop grand pour cet ordinateur : « Automatique » l’écarte. Choisissez-le sous Modèles dans la Vue d’ensemble pour l’utiliser quand même, ou prenez-en un plus petit."
     },
     "quality": {
       "tag": "Brouillon {size}",
@@ -3203,7 +3204,8 @@
   },
   "waitingModel": {
     "imageStudio": "Ouvrir le Studio image",
-    "videoStudio": "Ouvrir le Studio vidéo"
+    "videoStudio": "Ouvrir le Studio vidéo",
+    "tooLarge": "{name} est téléchargé, mais probablement trop grand pour cet ordinateur : il demande environ {need} Go, et un modèle peut utiliser environ {usable} Go ici. « Automatique » l’écarte. Vous pouvez tout de même le choisir pour le film, sous Modèles dans la Vue d’ensemble."
   },
   "emptyPick": {
     "pictures": "Aucun modèle d’image ne convient bien à cet ordinateur.",

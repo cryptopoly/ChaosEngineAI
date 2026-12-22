@@ -7,7 +7,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardCandidate, StoryboardCandidateEstimate, StoryboardRefImage, WaitingModel } from "../../../../types";
 import { MediaViewer } from "../../MediaViewer";
-import { waitingText } from "../../WaitingModelHelp";
+import { WaitingModelHelp, waitingText } from "../../WaitingModelHelp";
 import { ProjectImage } from "../../ProjectMedia";
 import { ClockIcon, ExpandIcon, InfoIcon, PenIcon, WarnIcon } from "./FlowIcons";
 import { COUNTS, isOwn, timeFacts } from "./flowRefsLogic";
@@ -52,18 +52,19 @@ export function CountChips({ value, onChange, label, disabled }: { value: number
   );
 }
 
-export function TimeLine({ estimate, count, model, missing, waiting }: {
+export function TimeLine({ estimate, count, model, missing, waiting, onOpenAppTab }: {
   estimate: StoryboardCandidateEstimate | null | undefined;
   count: number;
   model?: string | null;
   /** The price's sentences when no picture model can run: said instead of a time. */
   missing?: string[];
-  /** The picture model that waits for its engine, when that is why none can run. */
+  /** The picture model on the disk that is not used, when that is why none can run. */
   waiting?: WaitingModel | null;
+  onOpenAppTab?: Parameters<typeof WaitingModelHelp>[0]["onOpenAppTab"];
 }) {
   const { t } = useTranslation("studio");
   const facts = timeFacts(estimate);
-  if (waiting) return <Callout tone="warn">{waitingText(waiting)}</Callout>;
+  if (waiting) return <Callout tone="warn">{waitingText(waiting)} <WaitingModelHelp model={waiting} kind="image" onOpenAppTab={onOpenAppTab} /></Callout>;
   if (missing && missing.length > 0) return <Callout tone="warn">{missing.join(" ")}</Callout>;
   return (
     <p className="flow-time-line">

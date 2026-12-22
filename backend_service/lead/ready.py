@@ -77,15 +77,16 @@ def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, 
 
 def film_memory_gb(hardware: Any = None) -> float | None:
     """The one memory figure a film is planned and priced against: what a model can occupy on this computer
-    (``hardware_class.usable_gb``, the total the project estimate shows). The shot list's length cap
+    (``fit.media_usable_gb``, the total the project estimate shows). The shot list's length cap
     (``longest_clip``) and the estimate's fit (``storyboard.estimate``) both read it, so a plan never proposes a shot
     the estimate then calls too big for the film's size. The render's own gate still checks what is free when it runs
     (the chat model steps aside for it). None when unknown."""
     try:
+        from backend_service.helpers.fit import media_usable_gb
         from backend_service.helpers.hardware_class import host_hardware_class
 
         hw = hardware or host_hardware_class()
-        return round(float(hw.usable_gb), 1) if hw.usable_gb > 0 else None
+        return round(float(media_usable_gb(hw)), 1) if hw.usable_gb > 0 else None
     except Exception:  # noqa: BLE001 - unknown: no cap, no fit mark
         return None
 
@@ -160,13 +161,14 @@ def lead_recommended(state: Any) -> dict[str, Any] | None:
 
 
 def _no_model(state: Any, line_id: str, kind: str, chosen: str | None) -> dict[str, Any]:
-    """The line of a kind no model can run for: none installed, the chosen one not installed, or on the disk and
-    waiting for its engine (``waiting``, what the engine check says)."""
+    """The line of a kind no model is used for: none installed, the chosen one not installed, or one on the disk that
+    waits for its engine or is probably too large for Automatic to take (``waiting``, ``waiting_model``)."""
     from backend_service.mcp_bridge.models import waiting_model
 
     waiting = waiting_model(state, kind, chosen)
     if waiting:
-        return {"id": line_id, "level": "stop", "code": "engine-missing", "model": waiting["name"],
+        return {"id": line_id, "level": "stop", "code": "engine-missing" if waiting.get("engineMissing") else "too-large",
+                "model": waiting["name"],
                 "modelId": waiting["id"], "waiting": waiting}
     return {"id": line_id, "level": "stop", "code": "missing" if chosen is None else "not-installed", "model": chosen}
 
@@ -192,11 +194,13 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
         lines.append({**_no_model(state, "pictures", "image", d.imageModel), **advice})
     else:
         keeps = _keeps_look(image)
-        lines.append({"id": "pictures", "level": "ok" if keeps else "warn", "code": "keeps-look" if keeps else "words-only",
+        # Chosen for the film although it is probably too large: used, with the figures (the run's own check decides).
+        large = bridge_models.too_large_model(state, "image", d.imageModel and image.get("id"))
+        lines.append({"id": "pictures", "level": "ok" if keeps and not large else "warn", "code": "keeps-look" if keeps else "words-only",
                       "model": image.get("name"), "modelId": image.get("id"),
                       "finalModel": (final or {}).get("name"), "finalModelId": (final or {}).get("id"),
                       "cast": [r.name for r in project.references.characters if r.name.strip()][:6],
-                      "pictureInput": picture_input(image, "image"), **advice})
+                      "pictureInput": picture_input(image, "image"), "tooLarge": large, **advice})
 
     room = room_gb(state)
     aside: bool | None = None
@@ -218,10 +222,11 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
         fallback = next((r for r in reversed(RESOLUTIONS) if fits.get(r, {}).get("level") == "safe"), None)
         takes = picture_input(video, "video")
         words_only = takes["use"] != "start"  # a shot's clip cannot start from its picture
-        lines.append({"id": "clips", "level": "warn" if words_only and level == "ok" else level, "code": own["level"],
+        large = bridge_models.too_large_model(state, "video", d.videoModel and video.get("id"))
+        lines.append({"id": "clips", "level": "warn" if (words_only or large) and level == "ok" else level, "code": own["level"],
                       "model": video.get("name"), "modelId": video.get("id"), "needGb": own["needGb"],
                       "fitsAt": fallback if level == "stop" else None, "wordsOnly": words_only,
-                      "pictureInput": takes, **advice})
+                      "pictureInput": takes, "tooLarge": large, **advice})
 
     try:
         music, score = bridge_models.music_model(state, instrumental=True), bridge_models.score_advice(state)

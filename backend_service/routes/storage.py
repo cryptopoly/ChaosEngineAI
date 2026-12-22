@@ -20,6 +20,13 @@ This module exposes:
 
 3. ``GET /api/settings/storage/move/status`` — snapshot of the running
    move's phase + byte progress. Safe to poll at 1 Hz.
+
+4. ``POST /api/settings/storage/data-folder`` (and ``/check`` before it) —
+   change where chats, settings and film projects are kept
+   (``helpers/data_folder.py``).
+
+5. ``GET /api/settings/storage/notices`` — what the user should know about
+   their own files, such as one that could not be read and was set aside.
 """
 
 from __future__ import annotations
@@ -27,13 +34,14 @@ from __future__ import annotations
 import os
 import shutil
 import sys
+import threading
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from backend_service.helpers import model_move
+from backend_service.helpers import data_folder, model_move
 from backend_service.i18n import localized_detail
 from backend_service.helpers.discovery import _path_size_bytes
 from backend_service.helpers.huggingface import _hf_hub_cache_root
@@ -310,3 +318,90 @@ def cancel_model_move() -> dict[str, Any]:
 def model_move_status() -> dict[str, Any]:
     """Snapshot of the running (or last-completed) move job. Safe to poll."""
     return model_move.JOB.to_dict()
+
+
+# ------------------------------------------------------------------
+# Data folder (chats, settings, documents, film projects)
+# ------------------------------------------------------------------
+
+
+class DataFolderRequest(BaseModel):
+    path: str  # empty for the default folder
+    # Which data the app opens after the restart when the folder holds app data already. The other stays on disk.
+    keep: Literal["current", "existing"] | None = None
+
+
+_DATA_FOLDER_LOCK = threading.Lock()
+
+
+def _data_folder_target(raw: str) -> Path:
+    from backend_service.app import DATA_LOCATION
+
+    return _validate_target_path(raw) if raw.strip() else DATA_LOCATION.bootstrap_dir.resolve()
+
+
+@router.post("/api/settings/storage/data-folder/check")
+def check_data_folder(body: DataFolderRequest) -> dict[str, Any]:
+    """What choosing this folder means: whether it is the one in use, and what app data it holds already."""
+    from backend_service.app import DATA_LOCATION
+
+    target, current = _data_folder_target(body.path), DATA_LOCATION.data_dir.resolve()
+    same = target == current
+    return {"path": str(target), "currentPath": str(current), "inUse": same,
+            "existing": None if same else data_folder.existing_data(current, target)}
+
+
+@router.post("/api/settings/storage/data-folder")
+def change_data_folder(request: Request, body: DataFolderRequest) -> dict[str, Any]:
+    """Copy the user's data to another folder and open that one from the next start. What the app writes to the old
+    folder until then is brought over at that start. Choosing the folder in use calls off a move not finished yet."""
+    from backend_service.app import DATA_LOCATION
+    from backend_service.helpers.settings import _load_data_location, _save_data_location
+
+    state = request.app.state.chaosengine
+    target, current = _data_folder_target(body.path), DATA_LOCATION.data_dir.resolve()
+    if not _DATA_FOLDER_LOCK.acquire(blocking=False):
+        raise HTTPException(status_code=409, detail=localized_detail(request, "The data folder is being changed already."))
+    try:
+        pending = _load_data_location(DATA_LOCATION.bootstrap_path, DATA_LOCATION.bootstrap_dir).resolve()
+        summary = None
+        if target != current:
+            existing = data_folder.existing_data(current, target)
+            if existing and not existing["isAppData"]:
+                raise HTTPException(status_code=409, detail=localized_detail(
+                    request, "This folder holds files of another program under names the app uses. Choose an empty "
+                             "folder, or make a new one inside it."))
+            if existing and body.keep is None:
+                raise HTTPException(status_code=409, detail=localized_detail(
+                    request, "This folder holds app data already. Choose which data to use."))
+            try:
+                summary = data_folder.migrate_data_directory(current, target, replace=body.keep == "current")
+            except RuntimeError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if target != pending:
+            _save_data_location(target)
+            if pending != current:
+                data_folder.drop_note(pending)
+    finally:
+        _DATA_FOLDER_LOCK.release()
+    if summary:
+        state.add_log("settings", "info", f"Data folder: {current} -> {target}, used from the next start.")
+    return {"restartRequired": summary is not None, "migrationSummary": summary}
+
+
+@router.get("/api/settings/storage/notices")
+def storage_notices(request: Request) -> dict[str, Any]:
+    """Files of the user's that could not be read, a data folder that is not there, and a very long chat list."""
+    from backend_service.app import DATA_LOCATION
+    from backend_service.helpers.persistence import data_notices
+    from backend_service.lead import visible
+
+    state = request.app.state.chaosengine
+    folders = (state._settings_path.parent, state._chat_sessions_path.parent, DATA_LOCATION.data_dir,
+               DATA_LOCATION.bootstrap_dir)
+    missing = DATA_LOCATION.missing_dir
+    return {"notices": [
+        *([{"id": f"missing-{missing}", "kind": "missingFolder", "path": str(missing)}] if missing else []),
+        *data_folder.UNFINISHED,
+        *data_notices(*folders, chats=len(visible(state.chat_sessions))),
+    ]}

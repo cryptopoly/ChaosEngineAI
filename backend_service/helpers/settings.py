@@ -1,14 +1,14 @@
 """Settings: data location, user preferences, model directories."""
 from __future__ import annotations
 
-import json
 import os
 import shutil
 import sys
 from pathlib import Path
 from typing import Any
 
-from backend_service.helpers.persistence import keep_unread, read_user_json, unreadable_name
+from backend_service.helpers.data_folder import finish_move, migrate_data_directory as _migrate_data_directory  # noqa: F401
+from backend_service.helpers.persistence import keep_unread, read_user_json, unreadable_name, write_json_atomic
 from backend_service.helpers.secret_store import (
     holds_secrets,
     keep_secrets_in,
@@ -75,122 +75,7 @@ def _load_data_location(bootstrap_path: Path, bootstrap_dir: Path) -> Path:
 
 def _save_data_location(target: Path) -> None:
     """Write the bootstrap pointer atomically. ``target`` must be resolved."""
-    bootstrap_dir = Path.home() / ".chaosengine"
-    bootstrap_dir.mkdir(parents=True, exist_ok=True)
-    bootstrap_path = bootstrap_dir / ".location.json"
-    tmp = bootstrap_path.with_suffix(".tmp")
-    tmp.write_text(
-        json.dumps({"dataDirectory": str(target)}, indent=2),
-        encoding="utf-8",
-    )
-    try:
-        tmp.chmod(0o600)
-    except OSError:
-        pass
-    os.replace(str(tmp), str(bootstrap_path))
-
-
-# Small state the user made, copied when the data folder moves. ``secrets.json`` and ``agent_access.json`` are
-# left out on purpose: they stay in the profile folder, never in a folder that may be synced.
-_MOVED_FILES = (
-    "settings.json",
-    "benchmark-history.json",
-    "chat-sessions.json",
-    "workspaces.json",
-    "licence-gate.json",
-    "licence-gate-audit.jsonl",
-)
-_MOVED_FOLDERS = ("documents", "workspaces", "html-challenges")
-# Film projects are copied with their media (``project.json`` points into ``media/`` by relative path, so a project
-# without it breaks, D0170) but without the render cache and exports, which can be made again.
-_STORYBOARDS = "storyboards"
-_STORYBOARD_SKIPPED = ("cache", "exports")
-# Generated media and model files: too big to copy, so they stay in the old folder and the summary names them.
-_MEDIA_FOLDERS = ("images", "videos", "agent-inbox", "imported-models", "embeddings")
-
-
-def _left_behind(old: Path) -> list[str]:
-    """The media folders under ``old`` that a move does not copy (each film project's cache and exports among them)."""
-    left = [str(old / name) for name in _MEDIA_FOLDERS if (old / name).is_dir()]
-    storyboards = old / _STORYBOARDS
-    for project in sorted(storyboards.iterdir()) if storyboards.is_dir() else ():
-        left.extend(str(project / name) for name in _STORYBOARD_SKIPPED if (project / name).is_dir())
-    return left
-
-
-def _without_storyboard_media(src: Path) -> Any:
-    """A ``copytree`` ignore that drops each project's cache and exports folders (its media is kept)."""
-
-    def ignore(folder: str, names: list[str]) -> list[str]:
-        return [n for n in names if n in _STORYBOARD_SKIPPED] if Path(folder).parent == src else []
-
-    return ignore
-
-
-def _migrate_data_directory(old: Path, new: Path) -> dict[str, Any]:
-    """Copy the small state files and folders from ``old`` to ``new``.
-
-    Generated media and model files are not copied: ``leftBehind`` lists the
-    folders that stay in ``old``. Idempotent: skips entries that already exist
-    at the destination. Never deletes anything from ``old``. Validates
-    writability via a probe file. Raises ``RuntimeError`` if ``new`` is not
-    writable.
-    """
-    old = Path(os.path.expanduser(str(old))).resolve()
-    new = Path(os.path.expanduser(str(new))).resolve()
-    try:
-        new.mkdir(parents=True, exist_ok=True)
-    except OSError as exc:
-        raise RuntimeError(f"Cannot create data directory {new}: {exc}") from exc
-
-    probe = new / ".chaosengine-write-probe"
-    try:
-        probe.write_text("ok", encoding="utf-8")
-        probe.unlink()
-    except OSError as exc:
-        raise RuntimeError(f"Data directory {new} is not writable: {exc}") from exc
-
-    summary: dict[str, Any] = {
-        "copied": [],
-        "skipped": [],
-        "leftBehind": [],
-        "from": str(old),
-        "to": str(new),
-    }
-    if old == new:
-        return summary
-
-    for name in _MOVED_FILES:
-        src = old / name
-        dst = new / name
-        if not src.exists():
-            continue
-        if dst.exists():
-            summary["skipped"].append(name)
-            continue
-        try:
-            shutil.copy2(src, dst)
-            summary["copied"].append(name)
-        except OSError as exc:
-            raise RuntimeError(f"Failed to copy {name}: {exc}") from exc
-
-    for name in (*_MOVED_FOLDERS, _STORYBOARDS):
-        src = old / name
-        dst = new / name
-        if not src.is_dir():
-            continue
-        if dst.exists():
-            summary["skipped"].append(f"{name}/")
-            continue
-        ignore = _without_storyboard_media(src) if name == _STORYBOARDS else None
-        try:
-            shutil.copytree(str(src), str(dst), ignore=ignore)
-            summary["copied"].append(f"{name}/")
-        except OSError as exc:
-            raise RuntimeError(f"Failed to copy {name}/: {exc}") from exc
-
-    summary["leftBehind"] = _left_behind(old)
-    return summary
+    write_json_atomic(Path.home() / ".chaosengine" / ".location.json", {"dataDirectory": str(target)})
 
 
 class DataLocation:
@@ -207,11 +92,15 @@ class DataLocation:
         self.bootstrap_path: Path = self.bootstrap_dir / ".location.json"
         self.bootstrap_dir.mkdir(parents=True, exist_ok=True)
         self.data_dir: Path = _load_data_location(self.bootstrap_path, self.bootstrap_dir)
+        # The chosen folder when it cannot be reached (a drive that is not connected): the app then opens the
+        # default one, and ``data_notices`` says so.
+        self.missing_dir: Path | None = None
         try:
             self.data_dir.mkdir(parents=True, exist_ok=True)
         except OSError:
-            self.data_dir = self.bootstrap_dir
+            self.missing_dir, self.data_dir = self.data_dir, self.bootstrap_dir
             self.data_dir.mkdir(parents=True, exist_ok=True)
+        finish_move(self.data_dir)
         # API keys stay in the user profile even when the data folder moves.
         keep_secrets_in(self.settings_path, self.bootstrap_dir)
 

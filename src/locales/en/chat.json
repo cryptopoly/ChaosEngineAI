@@ -137,7 +137,8 @@
       }
     },
     "renameThread": "Rename this thread",
-    "openChatList": "Show all chats"
+    "openChatList": "Show all chats",
+    "cancellingLoad": "Cancelling..."
   },
   "sidebar": {
     "title": "Chats",

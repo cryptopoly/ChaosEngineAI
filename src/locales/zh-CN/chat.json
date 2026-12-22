@@ -137,7 +137,8 @@
       }
     },
     "renameThread": null,
-    "openChatList": null
+    "openChatList": null,
+    "cancellingLoad": "正在取消..."
   },
   "sidebar": {
     "title": "对话",

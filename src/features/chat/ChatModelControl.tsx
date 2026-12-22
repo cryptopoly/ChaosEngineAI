@@ -52,6 +52,8 @@ export interface ChatModelControlProps {
   loadedModelCapabilities?: ModelCapabilities | null;
   serverLoading: ModelLoadingState | null;
   loadingModelName?: string | null;
+  /** A load is being cancelled, or the model unloaded: once is enough. */
+  endingLoad?: boolean;
   modelBusyLabel: string | null;
   busy: boolean;
   /** This thread's turn is running: no one-turn swap now. */
@@ -90,6 +92,7 @@ export function ChatModelControl({
   loadedModelCapabilities,
   serverLoading,
   loadingModelName = null,
+  endingLoad = false,
   modelBusyLabel,
   busy,
   turnBusy = false,
@@ -192,10 +195,13 @@ export function ChatModelControl({
         <button
           className="secondary-button composer-model__load"
           type="button"
+          disabled={endingLoad}
           title={t("header.cancelLoadTitle", { defaultValue: "Stop loading and free the memory" })}
           onClick={onUnloadModel}
         >
-          {t("header.cancelLoad", { defaultValue: "Cancel load" })}
+          {endingLoad
+            ? t("header.cancellingLoad", { defaultValue: "Cancelling..." })
+            : t("header.cancelLoad", { defaultValue: "Cancel load" })}
         </button>
       ) : null}
       {popover.open ? (
@@ -268,6 +274,7 @@ export function ChatModelControl({
               <button
                 className="secondary-button"
                 type="button"
+                disabled={endingLoad}
                 title={t("header.unloadTitle", { defaultValue: "Unload the model and free its memory" })}
                 onClick={onUnloadModel}
               >

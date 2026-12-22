@@ -137,7 +137,8 @@
       }
     },
     "renameThread": null,
-    "openChatList": null
+    "openChatList": null,
+    "cancellingLoad": "Cancelando..."
   },
   "sidebar": {
     "title": "Chats",

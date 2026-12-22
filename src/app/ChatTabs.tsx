@@ -17,6 +17,8 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
     busy,
     busyAction,
     loadingModelName,
+    endingLoad,
+    endLoad,
     activeThreadOption,
     libraryChatOptions,
     refreshWorkspace,
@@ -98,6 +100,7 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
       chatScrollRef={chatScrollRef}
       serverLoading={workspace.server.loading}
       loadingModelName={workspace.server.loading?.modelName ?? loadingModelName}
+      endingLoad={endingLoad}
       loadedModelRef={workspace.runtime.loadedModel?.ref}
       loadedModelCapabilities={workspace.runtime.loadedModel?.capabilities ?? null}
       loadedModelEngine={workspace.runtime.loadedModel?.engine ?? null}
@@ -117,7 +120,7 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
       onDeleteSession={handleDeleteSession}
       onRenameActiveThread={handleRenameActiveThread}
       onOpenModelSelector={openModelSelector}
-      onUnloadModel={() => void handleUnloadModel()}
+      onUnloadModel={() => void endLoad(() => handleUnloadModel())}
       onLoadModel={handleLoadModel}
       onChatFileDrop={chat.handleChatFileDrop}
       onReloadWithVision={reloadWithVision}

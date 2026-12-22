@@ -1,44 +1,64 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const loadModel = vi.hoisted(() => vi.fn());
+const { loadModel, getWorkspace } = vi.hoisted(() => ({ loadModel: vi.fn(), getWorkspace: vi.fn() }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
-vi.mock("../../api", async (original) => ({ ...(await original<object>()), loadModel }));
+vi.mock("../../api", async (original) => ({ ...(await original<object>()), loadModel, getWorkspace }));
 
-import { emptyLaunchPreferences } from "../../defaults";
-import { performLoadModel, type LoadModelDeps } from "../loadModelAction";
+import { emptyLaunchPreferences, emptyWorkspace } from "../../defaults";
+import type { WorkspaceData } from "../../types";
+import { performLoadModel } from "../loadModelAction";
 
 const payload = { modelRef: "org/tide", modelName: "Tide 8B" };
 
-function deps(refreshWorkspace: LoadModelDeps["refreshWorkspace"] = () => Promise.resolve()) {
+function deps() {
   return {
-    setError: vi.fn(), setBusyAction: vi.fn(), setLoadingModelName: vi.fn(), setWorkspace: vi.fn(),
-    refreshWorkspace: vi.fn(refreshWorkspace), setActiveTab: vi.fn(), launchSettings: emptyLaunchPreferences,
-    sanitizeSpeculativeForModel: () => ({ speculativeDecoding: false, treeBudget: 0 }), activeChatId: "s1",
+    setError: vi.fn(), setBusyAction: vi.fn(), setLoadingModelName: vi.fn(), setWorkspace: vi.fn(), setActiveTab: vi.fn(),
+    launchSettings: emptyLaunchPreferences, sanitizeSpeculativeForModel: () => ({ speculativeDecoding: false, treeBudget: 0 }),
   };
 }
 
 describe("performLoadModel", () => {
   beforeEach(() => {
     loadModel.mockReset();
+    getWorkspace.mockReset().mockResolvedValue(emptyWorkspace);
   });
 
   it("is done once the model is loaded, without waiting for the whole workspace", async () => {
     loadModel.mockResolvedValue({ loadedModel: { ref: "org/tide" } });
-    const never = deps(() => new Promise(() => undefined));
+    getWorkspace.mockReturnValue(new Promise(() => undefined));
+    const never = deps();
     await expect(performLoadModel(payload, never)).resolves.toMatchObject({ ok: true });
-    expect(never.refreshWorkspace).toHaveBeenCalledWith("s1");
+    expect(getWorkspace).toHaveBeenCalledTimes(1);
     expect(never.setBusyAction).toHaveBeenLastCalledWith(null);
   });
 
   it("does not call a loaded model failed when the workspace cannot be read after it", async () => {
     loadModel.mockResolvedValue({ loadedModel: { ref: "org/tide" } });
-    const late = deps(() => Promise.reject(new Error("The request timed out.")));
+    getWorkspace.mockRejectedValue(new Error("The request timed out."));
+    const late = deps();
     await expect(performLoadModel(payload, late)).resolves.toMatchObject({ ok: true });
     expect(late.setError.mock.calls).toEqual([[null]]);
   });
 
-  it("a cancelled load is not an error, and the model is not loaded (SC-15)", async () => {
-    loadModel.mockRejectedValue(new Error("Model load cancelled."));
+  it("a workspace read before a reply ended does not bring the chat of then back", async () => {
+    loadModel.mockResolvedValue({ loadedModel: { ref: "org/tide" } });
+    const chat = (text: string) => [{ id: "s1", messages: [{ role: "assistant", text }] }] as unknown as WorkspaceData["chatSessions"];
+    let shown: WorkspaceData = { ...emptyWorkspace, chatSessions: chat("The old reply.") };
+    let answer: (read: WorkspaceData) => void = () => undefined;
+    getWorkspace.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    const slow = deps();
+    slow.setWorkspace.mockImplementation((next: WorkspaceData | ((now: WorkspaceData) => WorkspaceData)) => {
+      shown = typeof next === "function" ? next(shown) : next;
+    });
+    await performLoadModel(payload, slow);
+    shown = { ...shown, chatSessions: chat("The new reply.") };
+    answer({ ...emptyWorkspace, libraryStatus: "ready", chatSessions: chat("The old reply.") });
+    await vi.waitFor(() => expect(shown.libraryStatus).toBe("ready"));
+    expect(shown.chatSessions[0].messages[0].text).toBe("The new reply.");
+  });
+
+  it.each(["Model load cancelled.", "A newer load request replaced this one."])("%s: not an error, and the model is not loaded (SC-15)", async (detail) => {
+    loadModel.mockRejectedValue(new Error(detail));
     const cancelled = deps();
     await expect(performLoadModel(payload, cancelled)).resolves.toMatchObject({ ok: false });
     expect(cancelled.setError.mock.calls).toEqual([[null]]);

@@ -137,7 +137,8 @@
       }
     },
     "renameThread": null,
-    "openChatList": null
+    "openChatList": null,
+    "cancellingLoad": "취소 중..."
   },
   "sidebar": {
     "title": "채팅",

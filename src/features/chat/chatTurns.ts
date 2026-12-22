@@ -13,8 +13,8 @@ export interface ChatTurn {
   retry: boolean;
   /** The reply's stream, once it is asked for. */
   stream: AbortController | null;
-  /** The message being sent has started a model load. There is no reply to stop yet, so Stop ends the load. */
-  loading: boolean;
+  /** The model load that the message being sent has started. There is no reply to stop yet, so Stop ends the load. */
+  loading: Promise<unknown> | null;
   stopping: boolean;
 }
 
@@ -25,7 +25,7 @@ export class ChatTurns {
   constructor(private readonly changed: (sessionIds: string[]) => void) {}
 
   begin(sessionId: string | null, retry: boolean): ChatTurn {
-    const turn: ChatTurn = { sessionId, retry, stream: null, loading: false, stopping: false };
+    const turn: ChatTurn = { sessionId, retry, stream: null, loading: null, stopping: false };
     this.running.push(turn);
     this.tell();
     return turn;
@@ -43,8 +43,9 @@ export class ChatTurns {
     this.tell();
   }
 
-  /** Stop the reply of this chat. True when this window streams it, or is about to. */
-  stop(sessionId: string): boolean {
+  /** Stop the reply of this chat. True when this window streams it, or is about to. ``endLoad`` ends the load it waits
+   * for, unless something else does already. */
+  stop(sessionId: string, endLoad: (send: () => Promise<unknown>) => unknown): boolean {
     const turn = this.running.find((item) => item.sessionId === sessionId);
     const stream = turn?.stream;
     // A retried message keeps its old reply unless the new one has words, and the backend knows whether it has: its last
@@ -56,7 +57,8 @@ export class ChatTurns {
     });
     if (!turn) return false;
     turn.stopping = true;
-    if (turn.loading) void cancelModelLoad().catch(() => undefined); // the load's own answer says what happened
+    const load = turn.loading;
+    if (load) void endLoad(() => cancelModelLoad().catch(() => undefined).then(() => load)); // its own answer says what happened
     if (waits) {
       setTimeout(() => stream?.abort(), RETRY_STOP_MS);
       return true;

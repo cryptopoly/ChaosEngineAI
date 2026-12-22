@@ -65,6 +65,7 @@ describe("ChatModelControl ready mark", () => {
     expect(html({ serverLoading: { modelName: "Model", stage: "loading", elapsedSeconds: 3, progress: null } })).toContain(">Cancel load</button>");
     expect(html({ loadedModelRef: "org/model" })).not.toContain("Cancel load");
     expect(html({})).not.toContain("Cancel load");
+    expect(html({ loadingModelName: "Model", endingLoad: true })).toMatch(/<button[^>]* disabled=""[^>]*>Cancelling\.\.\.<\/button>/);
   });
 
   it("names the model a one-turn swap sends the next message through", () => {

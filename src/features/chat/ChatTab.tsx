@@ -85,6 +85,7 @@ export interface ChatTabProps {
   loadedModelRef: string | undefined;
   loadedModelCapabilities?: ModelCapabilities | null;
   /** Phase 3.2 hotfix: engine name for the currently-loaded model.
+  endingLoad?: boolean;
    * Used by the KV strategy chip to filter strategies the substrate
    * can actually run. */
   loadedModelEngine?: string | null;
@@ -192,6 +193,7 @@ export function ChatTab({
   loadedModelRef,
   loadedModelCapabilities,
   loadedModelEngine,
+  endingLoad = false,
   engineLabel,
   launchSettings,
   warmModels,
@@ -549,6 +551,7 @@ export function ChatTab({
               onOneTurnOverrideChange={onOneTurnOverrideChange}
               onOpenModelSelector={onOpenModelSelector}
               onLoadModel={onLoadModel}
+              endingLoad={endingLoad}
               onUnloadModel={onUnloadModel}
             />
           }

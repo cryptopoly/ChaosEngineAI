@@ -13,7 +13,6 @@ export interface LoadModelDeps {
   /** The model a load started in this window is for. The workspace says which only when it is read again. */
   setLoadingModelName: (name: string | null) => void;
   setWorkspace: Dispatch<WorkspaceData>;
-  refreshWorkspace: (preferredChatId?: string) => Promise<unknown>;
   setActiveTab: (request: TabRequest) => void;
   launchSettings: LaunchPreferences;
   sanitizeSpeculativeForModel: (params: {
@@ -24,7 +23,6 @@ export interface LoadModelDeps {
     speculativeDecoding: boolean;
     treeBudget: number;
   }) => { speculativeDecoding: boolean; treeBudget: number };
-  activeChatId: string;
 }
 
 /** Load a model into the runtime; polls the workspace when the request times out. */
@@ -33,8 +31,8 @@ export async function performLoadModel(
   deps: LoadModelDeps,
 ): Promise<LoadModelActionResult> {
   const {
-    setError, setBusyAction, setLoadingModelName, setWorkspace, refreshWorkspace, setActiveTab,
-    launchSettings, sanitizeSpeculativeForModel, activeChatId,
+    setError, setBusyAction, setLoadingModelName, setWorkspace, setActiveTab,
+    launchSettings, sanitizeSpeculativeForModel,
   } = deps;
   setError(null);
   setBusyAction(payload.busyLabel ?? "Loading model...");
@@ -106,14 +104,17 @@ export async function performLoadModel(
     }
 
     if (loadSucceeded) {
-      // Not waited for: reading it all takes seconds, and the model is ready for the message that waits for it.
-      void refreshWorkspace(activeChatId || undefined).catch(() => undefined);
+      // Not waited for: reading it all takes seconds, and the model is ready for the message that waits for it. The
+      // reply to that message may end before this is read, so the chats stay as they are here.
+      void getWorkspace()
+        .then((ws) => setWorkspace((current) => ({ ...ws, chatSessions: current.chatSessions })))
+        .catch(() => undefined);
       if (payload.nextTab) setActiveTab(payload.nextTab);
       return { ok: true, runtime: loadedRuntime };
     } else {
       const detail = loadErrorMessage || "The model could not be loaded. Check the server logs for details.";
-      // Cancel load, here or in another window: that is what was asked for, not an error.
-      if (!detail.startsWith("Model load cancelled")) setError(`Failed to load ${payload.modelName ?? payload.modelRef}: ${detail}`);
+      // Cancel load, or another model loaded instead, here or in another window: that is what was asked for, not an error.
+      if (!/^(Model load cancelled|A newer load request replaced)/.test(detail)) setError(`Failed to load ${payload.modelName ?? payload.modelRef}: ${detail}`);
       return { ok: false, error: detail };
     }
   } catch (actionError) {

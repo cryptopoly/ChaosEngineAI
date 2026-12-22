@@ -113,6 +113,7 @@ export function useChat(
   launchCacheLabel: string,
   loadedModelCacheLabel: string,
   refreshWorkspace: (preferredChatId?: string) => Promise<unknown>,
+  endLoad: (send: () => Promise<unknown>) => unknown,
 ) {
   const { t } = useTranslation("chat");
   const [activeChatId, setActiveChatId] = useState("");
@@ -384,7 +385,7 @@ export function useChat(
         const remaining = workspace.chatSessions.filter((s) => s.id !== sessionId);
         setActiveChatId(remaining[0]?.id ?? "");
       }
-      if (busySessionIds.includes(sessionId)) turns.stop(sessionId); // nobody will read its reply
+      if (busySessionIds.includes(sessionId)) turns.stop(sessionId, endLoad); // nobody will read its reply
     } catch {
       setError("Failed to delete session.");
     }
@@ -638,9 +639,10 @@ export function useChat(
 
   /** Load the model a message needs. Stop ends the load, which then counts as not loaded, without an error. */
   async function loadForTurn(turn: ChatTurn, payload: Parameters<typeof handleLoadModel>[0]) {
-    turn.loading = true;
-    const result = await handleLoadModel(payload);
-    turn.loading = false;
+    const load = handleLoadModel(payload);
+    turn.loading = load;
+    const result = await load;
+    turn.loading = null;
     if (!turn.stopping) return result;
     setError(null);
     return { ...result, ok: false };
@@ -1155,7 +1157,7 @@ export function useChat(
   }
 
   function cancelGeneration() {
-    if (busySessionId && turns.stop(busySessionId)) setStoppedSessionId(busySessionId);
+    if (busySessionId && turns.stop(busySessionId, endLoad)) setStoppedSessionId(busySessionId);
   }
 
   return {

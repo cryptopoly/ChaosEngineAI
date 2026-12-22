@@ -14,16 +14,16 @@ imports keep working.
 from __future__ import annotations
 
 import base64
-import glob
 import itertools
 import json
-import re
 import urllib.parse
 from collections.abc import Iterator
 from datetime import datetime
 from html import escape as html_escape
 from pathlib import Path
 from typing import Any
+
+from backend_service.helpers.output_files import media_beside, metadata_files
 
 
 def _stable_image_hash(value: str) -> int:
@@ -206,13 +206,6 @@ def _read_metadata(metadata_path: Path) -> dict[str, Any] | None:
     return {**payload, "metadataPath": str(metadata_path)} if isinstance(payload, dict) else None
 
 
-def _metadata_files(artifact_id: str, image_outputs_dir: Path) -> list[Path]:
-    """The metadata files named after one picture. The id comes from an address, so ``*`` or ``..`` finds nothing."""
-    if not artifact_id or not image_outputs_dir.exists() or re.search(r'[\\/:*?"<>|\x00]', artifact_id):
-        return []
-    return list(image_outputs_dir.rglob(f"{glob.escape(artifact_id)}.json"))
-
-
 def _image_output_payloads(image_outputs_dir: Path) -> Iterator[dict[str, Any]]:
     for metadata_path in image_outputs_dir.rglob("*.json") if image_outputs_dir.exists() else []:
         payload = _read_metadata(metadata_path)
@@ -228,7 +221,7 @@ def _load_image_outputs(image_outputs_dir: Path) -> list[dict[str, Any]]:
 
 def _image_output_payload(artifact_id: str, image_outputs_dir: Path) -> dict[str, Any] | None:
     """One saved picture's metadata as stored, read from its own file: one picture must not cost the whole list."""
-    named = (_read_metadata(path) for path in _metadata_files(artifact_id, image_outputs_dir))
+    named = (_read_metadata(path) for path in metadata_files(artifact_id, image_outputs_dir))
     # Every file is read only for a metadata file that was renamed.
     for payload in itertools.chain(named, _image_output_payloads(image_outputs_dir)):
         if payload is not None and artifact_id and str(payload.get("artifactId") or "") == artifact_id:
@@ -242,19 +235,18 @@ def _find_image_output(artifact_id: str, image_outputs_dir: Path) -> dict[str, A
 
 
 def _delete_image_output(artifact_id: str, image_outputs_dir: Path) -> bool:
-    from backend_service.helpers.image_preview import forget_previews, picture_file
+    from backend_service.helpers.image_preview import PICTURE_TYPES, forget_previews
 
-    metadata_paths = _metadata_files(artifact_id, image_outputs_dir)
+    metadata_paths = metadata_files(artifact_id, image_outputs_dir)
     for metadata_path in metadata_paths:
         # Metadata that cannot be read or names no picture may still have its drawing beside it.
-        named = (_read_metadata(metadata_path) or {}).get("imagePath") or f"{artifact_id}.svg"
-        image_path = picture_file({"imagePath": named, "metadataPath": str(metadata_path)}, image_outputs_dir)
-        if image_path is not None:
-            forget_previews(image_path, image_outputs_dir)
+        named = (_read_metadata(metadata_path) or {}).get("imagePath")
+        image_path = media_beside(metadata_path, named, PICTURE_TYPES, ".svg")
+        if image_path.is_file():
+            forget_previews(image_path.resolve(), image_outputs_dir)
         for path in (metadata_path, image_path):
             try:
-                if path is not None:
-                    path.unlink(missing_ok=True)
+                path.unlink(missing_ok=True)
             except OSError:
                 pass
     return bool(metadata_paths)

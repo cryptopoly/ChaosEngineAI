@@ -490,6 +490,19 @@ class VideoRuntimeRouteTests(unittest.TestCase):
         self.assertEqual(self.client.delete("/api/video/outputs/clip-a").status_code, 200)
         self.assertEqual(list((app_module.VIDEO_OUTPUTS_DIR / ".cache" / "posters").glob("*.jpg")), [])
 
+    def test_an_id_that_is_a_pattern_reads_and_deletes_nothing(self):
+        day = app_module.VIDEO_OUTPUTS_DIR / "2026-12-05"
+        for clip_id in ("clip-a", "clip-b"):
+            self._save_clip(clip_id, day / f"{clip_id}.mp4")
+            (day / f"{clip_id}.mp4").write_bytes(b"clip")
+        for bad in ("*", "%3F", "clip-%3F", "[a-z]*", "%2E%2E", "..%5Cclip-a"):
+            for method, suffix in (("DELETE", ""), ("GET", ""), ("GET", "/file"), ("GET", "/poster")):
+                response = self.client.request(method, f"/api/video/outputs/{bad}{suffix}")
+                self.assertIn(response.status_code, (404, 405), f"{method} {bad}{suffix}")
+        self.assertEqual(len(list(day.iterdir())), 4)
+        self.assertEqual(self.client.delete("/api/video/outputs/clip-a").status_code, 200)
+        self.assertEqual({path.name for path in day.iterdir()}, {"clip-b.json", "clip-b.mp4"})
+
     def test_detail_names_the_start_and_end_pictures_that_are_gone(self):
         # M6: Use settings puts them back in the form, and says which one it could not.
         folder = app_module.VIDEO_OUTPUTS_DIR

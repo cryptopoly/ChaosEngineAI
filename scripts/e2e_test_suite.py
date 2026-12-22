@@ -789,6 +789,8 @@ def phase_6(cap: Capability) -> PhaseResult:
     phase.checks.append(_check("fu-056-capability-flags", _accelerator_flags))
     phase.checks.append(_check("vLLM and TriAttention refuse at once on native Windows",
                                lambda: _rtx4090.windows_install_refusal(sys.modules[__name__])))
+    from e2e_phases import sdcpp_install as _sdcpp_install
+    phase.checks.append(_check("Install button for stable-diffusion.cpp", lambda: _sdcpp_install.check(sys.modules[__name__])))
 
     fails = [c for c in phase.checks if c.status == "fail"]
     phase.status = "fail" if fails else "pass"

@@ -16,19 +16,16 @@ from pydantic import BaseModel, Field
 
 from backend_service.i18n import localized_detail
 from backend_service.helpers.workspaces import WorkspaceRegistry
+# Uploads change the same file under this lock, so every change here takes it too (BC-18).
+from backend_service.state.documents import _WORKSPACE_DOCS_LOCK
 
 router = APIRouter(prefix="/api/workspaces", tags=["workspaces"])
 
-_registry: WorkspaceRegistry | None = None
-
 
 def _get_registry(_request: Request) -> WorkspaceRegistry:
-    global _registry
-    if _registry is not None:
-        return _registry
+    """The list as it is on disk now: a kept copy missed the uploads and erased them at the next save."""
     from backend_service.app import WORKSPACES_PATH, WORKSPACES_DIR
-    _registry = WorkspaceRegistry(WORKSPACES_PATH, WORKSPACES_DIR)
-    return _registry
+    return WorkspaceRegistry(WORKSPACES_PATH, WORKSPACES_DIR)
 
 
 class WorkspaceRequest(BaseModel):
@@ -43,14 +40,13 @@ class WorkspaceUpdateRequest(BaseModel):
 
 @router.get("")
 def list_workspaces(request: Request) -> dict[str, Any]:
-    registry = _get_registry(request)
-    return {"workspaces": registry.list_all()}
+    return {"workspaces": _get_registry(request).list_all()}
 
 
 @router.post("")
 def create_workspace(request: Request, body: WorkspaceRequest) -> dict[str, Any]:
-    registry = _get_registry(request)
-    return {"workspace": registry.create(body.title, body.description)}
+    with _WORKSPACE_DOCS_LOCK:
+        return {"workspace": _get_registry(request).create(body.title, body.description)}
 
 
 @router.patch("/{workspace_id}")
@@ -59,8 +55,8 @@ def update_workspace(
     workspace_id: str,
     body: WorkspaceUpdateRequest,
 ) -> dict[str, Any]:
-    registry = _get_registry(request)
-    updated = registry.update(workspace_id, title=body.title, description=body.description)
+    with _WORKSPACE_DOCS_LOCK:
+        updated = _get_registry(request).update(workspace_id, title=body.title, description=body.description)
     if updated is None:
         raise HTTPException(
             status_code=404,
@@ -71,8 +67,9 @@ def update_workspace(
 
 @router.delete("/{workspace_id}")
 def delete_workspace(request: Request, workspace_id: str) -> dict[str, Any]:
-    registry = _get_registry(request)
-    if not registry.delete(workspace_id):
+    with _WORKSPACE_DOCS_LOCK:
+        deleted = _get_registry(request).delete(workspace_id)
+    if not deleted:
         raise HTTPException(
             status_code=404,
             detail=localized_detail(request, "Workspace not found"),
@@ -86,9 +83,7 @@ async def upload_workspace_document(
     workspace_id: str,
     file: UploadFile = File(...),
 ) -> dict[str, Any]:
-    registry = _get_registry(request)
-    workspace = registry.get(workspace_id)
-    if workspace is None:
+    if _get_registry(request).get(workspace_id) is None:
         raise HTTPException(
             status_code=404,
             detail=localized_detail(request, "Workspace not found"),
@@ -111,8 +106,7 @@ def delete_workspace_document(
     workspace_id: str,
     doc_id: str,
 ) -> dict[str, Any]:
-    registry = _get_registry(request)
-    if registry.get(workspace_id) is None:
+    if _get_registry(request).get(workspace_id) is None:
         raise HTTPException(
             status_code=404,
             detail=localized_detail(request, "Workspace not found"),

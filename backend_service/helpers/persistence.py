@@ -39,7 +39,7 @@ _READ_WAIT_S = 0.1
 _UNREADABLE = ".unreadable-"
 
 
-def read_user_json(path: Path, expected: type, *, attempts: int = 20) -> Any:
+def read_user_json(path: Path, expected: type | tuple[type, ...], *, attempts: int = 20) -> Any:
     """What a file of the user's holds, or ``None`` when it is missing or cannot be read (BC-05).
 
     A file another program holds is tried again for about two seconds, then remembered in ``_BUSY``. A damaged one
@@ -85,6 +85,11 @@ def unreadable_name(path: Path) -> Path:
         kept = path.with_name(f"{path.stem}{_UNREADABLE}{stamp}-{count}{path.suffix}")
         count += 1
     return kept
+
+
+def is_busy(path: Path) -> bool:
+    """True while the last read of this file failed because another program holds it."""
+    return path in _BUSY
 
 
 def set_aside(path: Path) -> None:

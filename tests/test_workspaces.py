@@ -74,6 +74,9 @@ class WorkspaceRegistryTests(unittest.TestCase):
         registry2 = WorkspaceRegistry(self.registry._path, self.registry._dir)
         # Corrupt file → empty registry rather than crash.
         self.assertEqual(registry2.list_all(), [])
+        registry2.create("New")
+        kept = list(self.registry._path.parent.glob("workspaces.unreadable-*"))
+        self.assertEqual([p.read_text(encoding="utf-8") for p in kept], ["not json"])
 
     def test_save_writes_valid_json_list(self):
         self.registry.create("A")

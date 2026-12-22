@@ -18,12 +18,13 @@ the workspace point at filenames.
 
 from __future__ import annotations
 
-import json
 import time
 import uuid
 from pathlib import Path
 from threading import RLock
 from typing import Any
+
+from backend_service.helpers.persistence import is_busy, read_user_json, write_json_atomic
 
 
 class WorkspaceRegistry:
@@ -40,14 +41,7 @@ class WorkspaceRegistry:
 
     def load(self) -> None:
         with self._lock:
-            if not self._path.is_file():
-                self._workspaces = {}
-                return
-            try:
-                raw = json.loads(self._path.read_text(encoding="utf-8"))
-            except (json.JSONDecodeError, OSError):
-                self._workspaces = {}
-                return
+            raw = read_user_json(self._path, (list, dict))
             if isinstance(raw, list):
                 self._workspaces = {
                     str(entry.get("id")): entry
@@ -64,12 +58,9 @@ class WorkspaceRegistry:
 
     def save(self) -> None:
         with self._lock:
-            self._path.parent.mkdir(parents=True, exist_ok=True)
-            payload = list(self._workspaces.values())
-            self._path.write_text(
-                json.dumps(payload, indent=2, ensure_ascii=False),
-                encoding="utf-8",
-            )
+            if is_busy(self._path):
+                raise OSError(f"{self._path} is held by another program, so nothing was written over it. Try again.")
+            write_json_atomic(self._path, list(self._workspaces.values()))
 
     # -- CRUD ---------------------------------------------------------
 

@@ -553,6 +553,7 @@ export function ChatTab({
           onCancelGeneration={onCancelGeneration}
           onClearDraft={onClearDraft}
           onChatFileDrop={onChatFileDrop}
+          onCreateSession={onCreateSession}
           onToggleTools={onToggleTools}
           onSetError={onSetError}
           onTemperatureOverrideChange={handleTemperatureOverrideChange}

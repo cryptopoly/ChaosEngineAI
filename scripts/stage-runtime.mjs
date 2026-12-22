@@ -132,8 +132,7 @@ function main() {
 
   copyTree(pythonHomeSource, pythonHomeDest);
   // CPython's own test suite (about 30 MB): nothing in the app imports it.
-  safeRmSync(path.join(pythonHomeDest, "lib", `python${pythonInfo.versionTag}`, "test"));
-  safeRmSync(path.join(pythonHomeDest, "Lib", "test"));
+  prunePythonTestSuite(pythonHomeDest, pythonInfo.versionTag);
   copyTree(sitePackagesSource, sitePackagesDest);
   pruneBundledProjectArtifacts();
 
@@ -745,6 +744,8 @@ function fetchLlamaRelease(tag) {
     ],
     { encoding: "utf8", input: token ? `header = "Authorization: Bearer ${token}"\n` : "" },
   );
+  // Some curl versions exit 0 on an HTTP error when --retry is set, and then print nothing.
+  if (!payload.trim()) throw new Error("GitHub sent no release data (see the curl error above)");
   return JSON.parse(payload);
 }
 
@@ -1404,6 +1405,12 @@ function shouldIgnorePath(currentPath) {
     base.endsWith(".o") ||
     base.endsWith(".a")
   );
+}
+
+function prunePythonTestSuite(home, versionTag) {
+  for (const stdlib of [path.join("lib", `python${versionTag}`), "Lib"]) {
+    safeRmSync(path.join(home, stdlib, "test"));
+  }
 }
 
 function pruneBundledProjectArtifacts() {

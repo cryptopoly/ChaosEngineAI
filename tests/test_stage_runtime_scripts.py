@@ -186,10 +186,44 @@ class BundledLlamaCppTests(unittest.TestCase):
                 sent = (Path(tmp) / "stdin").read_text(encoding="utf-8")
                 self.assertEqual(sent, f'header = "Authorization: Bearer {token}"\n' if token else "")
 
-    def test_a_release_build_stops_when_llama_cpp_is_missing(self) -> None:
-        release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-        self.assertNotIn("CHAOSENGINE_RELEASE_ALLOW_NO_LLAMA", release)
-        self.assertIn("GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}", release)
+    @unittest.skipIf(sys.platform == "win32" or not shutil.which("node"), "needs node and a POSIX shell")
+    def test_an_empty_answer_is_named_not_a_json_error(self) -> None:
+        stage = (ROOT / "scripts" / "stage-runtime.mjs").read_text(encoding="utf-8")
+        function = stage[stage.index("function fetchLlamaRelease(tag)"):stage.index("function llamaPlatformKey()")]
+        with tempfile.TemporaryDirectory() as tmp:
+            curl = Path(tmp) / "curl"
+            curl.write_text("#!/bin/sh\ncat > /dev/null\n", encoding="utf-8")
+            curl.chmod(0o755)
+            script = f'import {{ execFileSync }} from "node:child_process";\n{function}\ntry {{ fetchLlamaRelease("b1") }} catch (e) {{ console.log(e.message) }}'
+            env = {**os.environ, "PATH": f"{tmp}{os.pathsep}{os.environ['PATH']}"}
+            out = subprocess.run(["node", "--input-type=module", "-e", script], env=env, capture_output=True, text=True, check=True)
+        self.assertIn("GitHub sent no release data", out.stdout)
+
+    def test_packages_are_never_built_without_llama_cpp(self) -> None:
+        steps = {"release.yml": "Build & upload (tauri-action)", "build.yml": "Build Tauri app (Linux / Windows)"}
+        for workflow, name in steps.items():
+            text = (ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
+            self.assertNotIn("CHAOSENGINE_RELEASE_ALLOW_NO_LLAMA", text)
+            step = text.split(f"- name: {name}\n", 1)[1].split("- name:", 1)[0]
+            self.assertIn("GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}", step, workflow)
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_pythons_own_test_suite_is_left_out(self) -> None:
+        stage = (ROOT / "scripts" / "stage-runtime.mjs").read_text(encoding="utf-8")
+        function = stage[stage.index("function prunePythonTestSuite("):stage.index("function pruneBundledProjectArtifacts()")]
+        self.assertIn("prunePythonTestSuite(pythonHomeDest, pythonInfo.versionTag);", stage)
+        with tempfile.TemporaryDirectory() as tmp:
+            for kept_or_not in ("lib/python3.12/test", "lib/python3.12/unittest", "lib/python3.12/site-packages/x/test"):
+                (Path(tmp) / kept_or_not).mkdir(parents=True)
+            script = (
+                'import fs from "node:fs"; import path from "node:path";\n'
+                "const safeRmSync = (p) => fs.rmSync(p, { recursive: true, force: true });\n"
+                f"{function}\nprunePythonTestSuite(process.argv[1], '3.12');"
+            )
+            subprocess.run(["node", "--input-type=module", "-e", script, tmp], check=True)
+            self.assertFalse((Path(tmp) / "lib/python3.12/test").exists())
+            self.assertTrue((Path(tmp) / "lib/python3.12/unittest").exists())
+            self.assertTrue((Path(tmp) / "lib/python3.12/site-packages/x/test").exists())
 
 
 if __name__ == "__main__":

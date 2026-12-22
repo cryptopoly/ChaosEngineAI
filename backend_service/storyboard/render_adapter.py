@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from backend_service.storyboard import longrun
-from backend_service.storyboard.media import make_dir
+from backend_service.storyboard.media import MediaError, check_there, make_dir, writing
 from backend_service.storyboard.models import new_id
 
 MANIFEST_VERSION = 1
@@ -134,7 +134,7 @@ class RenderJob:
 
     def save(self) -> None:
         work = Path(self.plan["work_dir"])
-        if work.is_dir():
+        if work.is_dir() and (work.parent.parent / "project.json").is_file():  # not in what is left of a deleted project
             _atomic_json(manifest_path(work, self.preview), self.manifest())
             self._saved_at = time.monotonic()
 
@@ -197,6 +197,7 @@ class RenderManager:
     def _run(self, job: RenderJob) -> None:
         from backend_service.storyboard import assemble
         from backend_service.storyboard.media import scrub
+        from backend_service.storyboard.store import ProjectNotFound  # the store imports this module
 
         result: Any = None
         try:
@@ -206,7 +207,7 @@ class RenderManager:
             assemble.remove_leftovers(work, out_dir)  # what a killed render left half-written
             job.shots = _intermediates(job.plan)
             job.save()
-            with longrun.keep_awake("Rendering a Storyboard film"):
+            with longrun.keep_awake("Rendering a Storyboard film"), writing(out_dir.parent):
                 result = render(job.plan, job.progress, job.cancel_event)
             if job.cancel_event.is_set():
                 job.state = "cancelled"
@@ -219,7 +220,8 @@ class RenderManager:
             if job.cancel_event.is_set():
                 job.state = "cancelled"
             else:
-                job.state, job.error = "failed", scrub(f"{type(exc).__name__}: {exc}")
+                plain = isinstance(exc, (MediaError, ProjectNotFound))  # a sentence already
+                job.state, job.error = "failed", scrub(str(exc) if plain else f"{type(exc).__name__}: {exc}")
         finally:
             job.finished_at = time.time()
             job.save()
@@ -235,6 +237,7 @@ class RenderManager:
         sidecar = job.plan.get("sidecar_srt")
         if sidecar:
             target = Path(sidecar["path"])
+            check_there(target.parent.parent)
             tmp = target.with_name(f".{target.name}.{os.getpid()}.tmp")
             try:
                 tmp.write_text(str(sidecar["text"]), encoding="utf-8")

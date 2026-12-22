@@ -16,7 +16,9 @@ import re
 import shutil
 import subprocess
 import time
+from contextlib import contextmanager
 from pathlib import Path
+from typing import Iterator
 
 from backend_service.storyboard.ffmpeg_bin import PROTOCOLS
 from backend_service.storyboard.models import check_rel_path
@@ -156,20 +158,45 @@ def _link_or_copy(src: Path, dest: Path) -> None:
     os.replace(tmp, dest)
 
 
+REFUSED = ("The system refused a new file in this project's folder. Close other programs that have its files open, "
+           "check that the folder is not read-only, then try again.")
+
+
+def check_there(folder: Path) -> None:
+    """``ProjectNotFound`` when the project was deleted. Its ``project.json`` goes first: on Windows a file that is open
+    keeps the rest of the folder, and work still going must not write there."""
+    if not (folder / "project.json").is_file():
+        from backend_service.storyboard.store import ProjectNotFound  # the store imports this module
+
+        raise ProjectNotFound(f"Unknown project '{folder.name}'.")
+
+
+@contextmanager
+def writing(folder: Path) -> Iterator[None]:
+    """Writes into a project's folder: one the system refuses is a plain ``MediaError``, not a raw PermissionError."""
+    try:
+        yield
+    except PermissionError as exc:
+        refused = str(exc.filename or folder)
+        if not refused.startswith((str(folder), str(folder.resolve()))):
+            raise  # another file, such as a program that may not run
+        check_there(folder)
+        raise MediaError(REFUSED) from exc
+
+
 def make_dir(folder: Path, sub: str) -> Path:
     """``folder/sub`` in a project, made when it is not there. Never the project's own folder: work still going when its
     project was deleted must not write it again, and gets ``ProjectNotFound``."""
+    check_there(folder)
     path = folder
     try:
-        for part in sub.split("/"):
-            path = path / part
-            path.mkdir(exist_ok=True)
+        with writing(folder):
+            for part in sub.split("/"):
+                path = path / part
+                path.mkdir(exist_ok=True)
     except FileNotFoundError:
-        if folder.is_dir():
-            raise  # a path too long for Windows
-        from backend_service.storyboard.store import ProjectNotFound  # the store imports this module
-
-        raise ProjectNotFound(f"Unknown project '{folder.name}'.") from None
+        check_there(folder)
+        raise  # a path too long for Windows
     return path
 
 
@@ -191,7 +218,8 @@ def ingest(folder: Path, src: Path, rel_dest: str) -> str:
 def stage(folder: Path, src: Path) -> Path:
     """Link or copy ``src`` into ``folder/cache/incoming`` (the slow part of an import, done without the lock)."""
     dest = make_dir(folder, "cache/incoming") / f"{os.urandom(8).hex()}{src.suffix.lower()}"
-    _link_or_copy(src, dest)
+    with writing(folder):
+        _link_or_copy(src, dest)
     return dest
 
 

@@ -1,6 +1,8 @@
 """A deleted project stays deleted: work that was still going (waveform peaks, a preview copy, a picture for the Colour
 group, an import, a render about to start) never writes its folder again. The moment of the delete is set by hand."""
 
+import json
+import os
 import shutil
 import threading
 import unittest
@@ -10,10 +12,10 @@ from unittest import mock
 import numpy as np
 
 from backend_service.storyboard import (
-    captions, colour, colour_preview, media, ops, otio_export, peaks, proxy, thumbs, timeline)
+    bundle, captions, colour, colour_preview, media, ops, otio_export, peaks, proxy, thumbs, timeline)
 from backend_service.storyboard.ffmpeg_bin import FfmpegMissing, ffmpeg_exe
 from backend_service.storyboard.render_adapter import RenderJob, RenderManager
-from backend_service.storyboard.store import ProjectNotFound
+from backend_service.storyboard.store import PROJECT_FILE, ProjectNotFound
 from tests.storyboard_fixtures import StoreCase, fake_mp4, fake_wav, png
 from tests.test_storyboard_routes import H, StoryboardRouteCase
 
@@ -63,6 +65,26 @@ class WriterTests(StoreCase):
 
     def stays_gone(self):
         self.assertEqual(list(self.root.iterdir()), [])
+
+    def writers(self):
+        """Everything that writes into the project's folder while it is only read: (its name, the call)."""
+        project = self.op(self.project, "edit_project", export={"captionsBurn": True})
+        still = self.at.resolve() / project.shots[0].active().still
+        plan = {"out_path": str(self.at / "exports" / "film.mp4"), "work_dir": str(self.at / "cache" / "render"), "shots": []}
+
+        def render():
+            job = RenderJob(self.project.id, plan)
+            with mock.patch("backend_service.storyboard.render_adapter.render", lambda *_a: job.out_path.write_bytes(b"x")):
+                RenderManager()._run(job)
+            raise media.MediaError(job.error)
+
+        return [("captions", lambda: captions.write_srt(project, self.at, [])),
+                ("timeline file", lambda: otio_export.write_otio(project, self.at)),
+                ("captions of a film or preview", lambda: timeline.build_render_plan(project, True, self.at)),
+                ("small picture", lambda: thumbs.thumbnail(self.at, still, 128)),
+                ("stage", lambda: media.stage(self.at, self.src / "s.png")),
+                ("bundle", lambda: bundle.export_bundle(mock.Mock(load=lambda _i: project, folder=lambda _i: self.at), project.id)),
+                ("render", render)]
 
     def test_an_import(self):
         real = media.stage
@@ -135,6 +157,91 @@ class WriterTests(StoreCase):
         with mock.patch.object(colour, "sample_rgb", self.gone(np.zeros((4, 3)))):
             finisher.stats(shot)
         self.stays_gone()
+
+    def files(self):
+        return sorted(str(p.relative_to(self.at)) for p in self.at.rglob("*") if p.is_file())
+
+    def with_texts(self):
+        """Captions with words and a timeline that needs no real clip."""
+        for target, name, value in ((captions, "to_srt", "1\n"), (otio_export, "build_otio", ({}, []))):
+            patcher = mock.patch.object(target, name, return_value=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_a_deleted_project_whose_folder_an_open_file_keeps_gets_no_file(self):
+        """QA 2 F: Windows keeps the folder while a file in it is open; what is still going must not write there."""
+        self.with_texts()
+        writers = self.writers()
+        with mock.patch("backend_service.storyboard.store.shutil.rmtree"):  # nothing goes but project.json
+            self.store.delete(self.project.id, self.store.load(self.project.id).revision)
+        for sub in ("exports", "cache/render", "cache/thumbs", "cache/incoming"):
+            (self.at / sub).mkdir(parents=True, exist_ok=True)
+        before = self.files()
+        for name, write in writers:
+            with self.subTest(name), self.assertRaises(ValueError) as caught:
+                write()
+            self.assertIn("Unknown project", str(caught.exception), name)
+        self.assertEqual(self.files(), before)
+
+    def test_a_preview_copy_that_waited_its_turn_and_a_measured_colour(self):
+        (self.at / "cache" / "proxies").mkdir(parents=True, exist_ok=True)
+        work = self.at / "cache" / "render"
+        work.mkdir(parents=True, exist_ok=True)
+        (self.at / PROJECT_FILE).unlink()
+        before, out = self.files(), self.at / proxy.PROXY_DIR / "0-v1.mp4"
+        with mock.patch.object(proxy.ffmpeg_bin, "ffmpeg_exe", return_value="ffmpeg"), \
+                mock.patch.object(proxy.subprocess, "run") as run:
+            proxy._make(self.src / "c.mp4", out)  # noqa: SLF001
+        run.assert_not_called()
+        self.addCleanup(proxy._state.pop, str(out), None)  # noqa: SLF001
+        shot = mock.Mock(hash="h", trim_in=0.0, trim_out=None, still=False, video="v.mp4")
+        with mock.patch.object(colour, "sample_rgb", return_value=np.zeros((1, 2, 2, 3))), self.assertRaises(ProjectNotFound):
+            colour.Finisher(mock.Mock(), work, "ffmpeg", self.at).stats(shot)
+        self.assertEqual(self.files(), before)
+
+    def test_captions_still_being_written_when_the_project_goes(self):
+        def slow(_items):
+            with mock.patch("backend_service.storyboard.store.shutil.rmtree"):
+                self.gone("1\n")()
+            return "1\n"
+
+        with mock.patch.object(captions, "to_srt", slow), self.assertRaises(ProjectNotFound):
+            captions.write_srt(self.project, self.at, [])
+        self.assertFalse([f for f in self.files() if f.startswith("exports")])
+
+    def test_a_film_that_ends_after_its_project_went_writes_no_captions(self):
+        job = RenderJob(self.project.id, {"out_path": str(self.at / "exports" / "film.mp4"), "work_dir": str(self.at / "cache" / "render"),
+                                          "shots": [], "sidecar_srt": {"path": str(self.at / "exports" / "film.srt"), "text": "1"}})
+        (self.at / "cache" / "render").mkdir(parents=True, exist_ok=True)
+
+        def ends(*_args):
+            (self.at / PROJECT_FILE).unlink()
+            (self.at / "exports" / "film.mp4").write_bytes(b"x")
+
+        with mock.patch("backend_service.storyboard.render_adapter.render", ends):
+            RenderManager()._run(job)
+        self.assertEqual([f for f in self.files() if f.startswith("exports")], ["exports/film.mp4"])
+        manifest = self.at / "cache" / "render" / "manifest-export.json"
+        self.assertEqual(json.loads(manifest.read_text(encoding="utf-8"))["state"], "running")  # nothing was written later
+
+    @unittest.skipIf(os.name == "nt" or getattr(os, "geteuid", lambda: 0)() == 0, "file permissions do not refuse here")
+    def test_a_folder_that_refuses_new_files_is_said_plainly(self):
+        self.with_texts()
+        writers = self.writers()
+        folders = [self.at / sub for sub in ("exports", "cache/render", "cache/thumbs", "cache/incoming")]
+        for folder in folders:
+            folder.mkdir(parents=True, exist_ok=True)
+            folder.chmod(0o500)
+            self.addCleanup(folder.chmod, 0o700)
+        for name, write in writers:
+            with self.subTest(name), self.assertRaises(ValueError) as caught:
+                write()
+            self.assertEqual(str(caught.exception), media.REFUSED, name)
+        (self.at / "cache").chmod(0o500)  # and one that cannot get the folder itself
+        self.addCleanup((self.at / "cache").chmod, 0o700)
+        with self.assertRaises(ValueError) as caught:
+            media.make_dir(self.at, "cache/new")
+        self.assertEqual(str(caught.exception), media.REFUSED)
 
     def test_a_file_that_lands_while_the_folder_is_removed_goes_too(self):
         real, passes = shutil.rmtree, []

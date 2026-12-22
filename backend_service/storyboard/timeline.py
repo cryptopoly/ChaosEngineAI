@@ -22,7 +22,7 @@ from typing import Any
 
 from backend_service.storyboard.clip_lines import speech_spans
 from backend_service.storyboard.clip_sound import native_db
-from backend_service.storyboard.media import make_dir
+from backend_service.storyboard.media import make_dir, writing
 from backend_service.storyboard.models import Project, Shot
 
 MIN_SHOT_SECONDS = 0.04
@@ -310,7 +310,8 @@ def build_render_plan(project: Project, preview: bool, folder: Path | None = Non
     if srt_text and project.export.captionsBurn:
         make_dir(folder, "cache/render")
         captions_srt = work_dir / "captions.srt"
-        captions_srt.write_text(srt_text, encoding="utf-8")
+        with writing(folder):
+            captions_srt.write_text(srt_text, encoding="utf-8")
     if srt_text and project.export.captionsSrt and not preview:
         sidecar = {"path": str(folder / "exports" / f"{Path(name).stem}.srt"), "text": srt_text}
     from backend_service.storyboard.colour import plan_entries as colour_entries

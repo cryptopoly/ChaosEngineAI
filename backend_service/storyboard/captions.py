@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from backend_service.storyboard.media import make_dir
+from backend_service.storyboard.media import make_dir, writing
 from backend_service.storyboard.models import Project
 from backend_service.storyboard.timeline import Timeline
 
@@ -154,11 +154,12 @@ def write_srt(project: Project, folder: Path, items: list[Cue]) -> Path:
     """Write the cues as ``exports/<project name>-captions.srt`` (replacing the last one)."""
     from backend_service.storyboard.timeline import _slug
 
-    target = folder / "exports" / f"{_slug(project.name)}-captions.srt"
-    make_dir(folder, "exports")
+    text = to_srt(items)
+    target = make_dir(folder, "exports") / f"{_slug(project.name)}-captions.srt"
     tmp = target.with_name(f".{target.name}.tmp")
-    tmp.write_text(to_srt(items), encoding="utf-8")
-    tmp.replace(target)
+    with writing(folder):
+        tmp.write_text(text, encoding="utf-8")
+        tmp.replace(target)
     return target
 
 

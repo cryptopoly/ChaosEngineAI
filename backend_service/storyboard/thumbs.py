@@ -15,7 +15,7 @@ import hashlib
 import uuid
 from pathlib import Path
 
-from backend_service.storyboard.media import make_dir
+from backend_service.storyboard.media import make_dir, writing
 
 THUMB_SIZES = (128, 256, 512)
 
@@ -39,7 +39,8 @@ def thumbnail(folder: Path, real: Path, size: int) -> Path:
             if short > size:
                 scale = size / short
                 img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
-            img.convert("RGB").save(tmp, "JPEG", quality=82)
+            with writing(folder):
+                img.convert("RGB").save(tmp, "JPEG", quality=82)
         try:
             tmp.replace(out)
         except OSError:

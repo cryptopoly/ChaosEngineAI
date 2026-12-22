@@ -120,6 +120,7 @@ async function play(seed: number) {
     } else if (roll < 0.89) {
       const how: Answer = chance(0.5) ? "ok" : chance(0.5) ? "away" : "lost";
       log.push(`${at.name} leaves for the list and opens the project again${at.waiting.length > 0 ? `, its save gets ${how}` : ""}`);
+      at.typed.leave(ID);
       const stopped = at.typed.stop();
       while (at.waiting.length > 0) {
         at.waiting.shift()!(how);

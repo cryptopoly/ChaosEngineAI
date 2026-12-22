@@ -167,13 +167,13 @@ describe("one price for a film with no shot written", () => {
     between.unmount();
     await vi.advanceTimersByTimeAsync(600_000);
     expect(batch).toHaveBeenCalledTimes(3);
-    let fail = () => undefined as void;
-    batch.mockImplementation(() => new Promise((_, reject) => { fail = () => reject(new Error("no answer")); }));
+    const fail: Array<() => void> = [];
+    batch.mockImplementation(() => new Promise((_, reject) => { fail.push(() => reject(new Error("no answer"))); }));
     const out = open();
     await vi.advanceTimersByTimeAsync(1000);
     batch.mockRejectedValue(new Error("no answer"));
     out.unmount();
-    fail();
+    fail.forEach((one) => one());
     await vi.advanceTimersByTimeAsync(600_000);
     expect(batch).toHaveBeenCalledTimes(6);
   });

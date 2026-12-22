@@ -437,13 +437,8 @@ export function createTypedWords({ projectId, send, failure }: TypedWordsDeps) {
       } else f.old = f.old.slice(1);
       keep(id, f);
     }),
-    /** Another saver takes over: what is not saved is in the storage for it. Done once no save is on its way. */
+    /** Another saver takes over: what the fields left unsaved is in the storage for it. Done once no save is on its way. */
     async stop(): Promise<void> {
-      for (const [id, f] of fields) {
-        clearTimeout(f.timer);
-        line(f);
-        keep(id, f);
-      }
       stopped = true;
       for (const f of fields.values()) f.wake?.();
       await Promise.all(Array.from(fields.values(), (f) => f.sending));

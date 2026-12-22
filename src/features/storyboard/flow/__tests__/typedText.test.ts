@@ -829,6 +829,21 @@ describe("the page goes away", () => {
     }
   });
 
+  it("words offered are put back while other text waits: that text still waits, since it is in neither", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    page.window.dispatchEvent(new Event("pagehide"));
+    const next = openWindow({ ...backend("theirs"), revision: 9 });
+    await next.wait(0);
+    await next.type("theirs, and more");
+    await next.elsewhere("another");
+    expect(next.notice!.props.entry).toEqual({ text: "mine", kind: "changed" });
+    next.notice!.props.onPutBack();
+    await next.wait(0);
+    expect(next.text).toBe("mine");
+    expect(next.theirs).toEqual(["another"]);
+  });
+
   it("words offered stay offered when more is typed and that save lands as the page goes", async () => {
     const at = openWindow();
     await at.type("mine");

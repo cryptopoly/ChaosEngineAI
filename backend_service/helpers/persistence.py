@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.hf_cache_paths import model_directory_root
+from backend_service.helpers.secret_store import when_free
 
 MAX_CHAT_SESSIONS = 200
 MAX_BENCHMARK_RUNS = 48
@@ -14,6 +15,18 @@ LEGACY_SEEDED_CHAT_IDS = {"ui-direction", "model-shortlist"}
 LEGACY_SEEDED_BENCHMARK_IDS = {"baseline", "native-34", "native-36", "native-44"}
 
 LIBRARY_CACHE_VERSION = 13  # 13: Iris-3B, Ideogram, MiniMax-H3, upscalers, Orpheus and VoxCPM2 are not "text"; 12: Stable Audio and AudioSeal repos are "other"; 11: speech-output models (Chatterbox, S3Tokenizer, Qwen3-TTS) are "other"; 10: loadSizeGb in GiB; 9: imported models are listed one by one; 8: a moved Hugging Face cache is scanned; 7: ACE-Step music packs are "other"; 6: ONNX-only folders are "other"; 5: loadSizeGb (size of the one GGUF that loads)
+
+
+def write_json_atomic(path: Path, payload: Any, *, indent: int | None = 2) -> None:
+    """Write beside the file, then swap it in, so a crash part way leaves the old file whole. One writer at a time."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload, indent=indent, default=str), encoding="utf-8")
+    try:
+        tmp.chmod(0o600)
+    except OSError:
+        pass
+    when_free(lambda: os.replace(tmp, path))
 
 
 def _default_chat_variant() -> dict[str, Any]:
@@ -60,8 +73,7 @@ def _load_benchmark_runs(path: Path) -> list[dict[str, Any]]:
 
 
 def _save_benchmark_runs(runs: list[dict[str, Any]], path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(runs[:MAX_BENCHMARK_RUNS], indent=2), encoding="utf-8")
+    write_json_atomic(path, runs[:MAX_BENCHMARK_RUNS])
 
 
 def _within_cap(sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:

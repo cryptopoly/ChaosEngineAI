@@ -6,6 +6,7 @@ without false-positive blocks during normal operation.
 """
 
 import sys
+import re
 import unittest
 from unittest import mock
 
@@ -304,6 +305,32 @@ class ModelMemoryTests(unittest.TestCase):
             refused = gate_image_generation(20.0, 40.0, **render_need.image_terms(dev, 1024, 1024))
             self.assertIsNone(gate_image_generation(36.0, 40.0, **render_need.image_terms(dev, 1024, 1024)))
         self.assertEqual(refused["code"], "memory_gate_image_model_too_large")
+
+    def test_the_gate_asks_for_the_figure_the_screens_show(self):
+        """FLUX.1 Dev Q8 on a 48 GB computer: the Studio said 37 GB and the gate wanted 41, a tenth more that nothing showed."""
+        from backend_service.catalog import IMAGE_MODEL_FAMILIES
+        from backend_service.helpers import fit, hardware_class, render_need
+        from backend_service.helpers.memory_gate import gate_image_generation
+
+        rows = [v for f in IMAGE_MODEL_FAMILIES for v in f["variants"]]
+        pc = hardware_class.hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 48})
+        mac = hardware_class.hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 48})
+        for host, system, machine, judged in (
+            (pc, "Linux", "x86_64", rows),
+            (mac, "Darwin", "arm64", [v for v in rows if v.get("runtimeFootprintMpsGb") or v.get("runtimeFootprintGb")]),
+        ):
+            with mock.patch("platform.system", return_value=system), mock.patch("platform.machine", return_value=machine), \
+                    mock.patch.object(hardware_class, "host_hardware_class", return_value=host):
+                for row in judged:
+                    shown = fit.variant_fit(row, "image", host)["needGb"]
+                    if shown is None or shown < 5:
+                        continue
+                    terms = render_need.image_terms(row, 1024, 1024)
+                    with self.subTest(row=row["id"], host=host.kind):
+                        self.assertIsNone(gate_image_generation(shown + 0.06, 40.0, **terms))
+                        refused = gate_image_generation(shown - 0.06, 40.0, **terms)
+                        asked = float(re.search(r"about (\d+) GB", refused["message"]).group(1))
+                        self.assertAlmostEqual(asked, shown, delta=0.6)
 
     def test_video_model_too_large_is_refused(self):
         result = gate_video_generation(available_gb=30.0, pressure_percent=40.0, model_gb=48.0, model_name="LTX-2.3")

@@ -53,7 +53,8 @@ CHAT_MAX_PRESSURE_PERCENT = 98.0
 # strained enough that an OOM during inference would wedge the laptop.
 IMAGE_MIN_AVAILABLE_GB = 4.0
 # Weights are mapped into memory twice while a pipeline loads, so a model
-# needs more free memory than its on-disk size.
+# needs more free memory than its on-disk size. A figure that is a whole peak
+# is asked for as the screens show it (``render_need.image_terms``).
 IMAGE_MODEL_HEADROOM = 1.1
 IMAGE_MAX_PRESSURE_PERCENT = 95.0
 

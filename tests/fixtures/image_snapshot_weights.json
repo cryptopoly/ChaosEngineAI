@@ -1,0 +1,171 @@
+{
+"stabilityai/stable-diffusion-xl-base-1.0": {"index": "model_index.json", "parts": ["text_encoder", "text_encoder_2", "unet", "vae"], "files": [
+  ["sd_xl_base_1.0.safetensors", 6938078334, "F16"],
+  ["sd_xl_base_1.0_0.9vae.safetensors", 6938078334, "F16"],
+  ["sd_xl_offset_example-lora_1.0.safetensors", 49553604, "F16"],
+  ["text_encoder/model.fp16.safetensors", 246144152, "F16"],
+  ["text_encoder/model.safetensors", 492265168, "F32"],
+  ["text_encoder/openvino_model.bin", 492242672, null],
+  ["text_encoder_2/model.fp16.safetensors", 1389382176, "F16"],
+  ["text_encoder_2/model.safetensors", 2778702264, "F32"],
+  ["text_encoder_2/openvino_model.bin", 2778640120, null],
+  ["unet/diffusion_pytorch_model.fp16.safetensors", 5135149760, "F16"],
+  ["unet/diffusion_pytorch_model.safetensors", 10270077736, "F32"],
+  ["unet/openvino_model.bin", 10269856428, null],
+  ["vae/diffusion_pytorch_model.fp16.safetensors", 167335342, "F16"],
+  ["vae/diffusion_pytorch_model.safetensors", 334643268, "F32"],
+  ["vae_1_0/diffusion_pytorch_model.fp16.safetensors", 167335342, "F16"],
+  ["vae_1_0/diffusion_pytorch_model.safetensors", 334643268, "F32"],
+  ["vae_decoder/openvino_model.bin", 197961232, null],
+  ["vae_encoder/openvino_model.bin", 136655184, null]
+]},
+"Tongyi-MAI/Z-Image-Turbo": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["text_encoder/model-00001-of-00001.safetensors", 8044982000, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 24619690888, "F32"],
+  ["vae/diffusion_pytorch_model.safetensors", 167666902, "BF16"]
+]},
+"stabilityai/stable-diffusion-3.5-medium": {"index": "model_index.json", "parts": ["text_encoder", "text_encoder_2", "text_encoder_3", "transformer", "vae"], "files": [
+  ["sd3.5_medium.safetensors", 5107104286, "F16"],
+  ["text_encoder/model.fp16.safetensors", 247323896, "F16"],
+  ["text_encoder/model.safetensors", 247323896, "F16"],
+  ["text_encoder_2/model.fp16.safetensors", 1389382176, "F16"],
+  ["text_encoder_2/model.safetensors", 1389382176, "F16"],
+  ["text_encoder_3/model-00001-of-00001.safetensors", 9524648352, "F16"],
+  ["text_encoder_3/model.fp16-00001-of-00001.safetensors", 9524648352, "F16"],
+  ["text_encoders/clip_g.safetensors", 1389382176, "F16"],
+  ["text_encoders/clip_l.safetensors", 246144152, "F16"],
+  ["text_encoders/t5xxl_fp16.safetensors", 9787841024, "F16"],
+  ["text_encoders/t5xxl_fp8_e4m3fn.safetensors", 4893934904, "F16"],
+  ["transformer/diffusion_pytorch_model.safetensors", 4939433672, "F16"],
+  ["vae/diffusion_pytorch_model.safetensors", 167666902, "F16"]
+]},
+"stabilityai/stable-diffusion-3.5-large-turbo": {"index": "model_index.json", "parts": ["text_encoder", "text_encoder_2", "text_encoder_3", "transformer", "vae"], "files": [
+  ["sd3.5_large_turbo.safetensors", 16460374454, "F16"],
+  ["text_encoder/model.fp16.safetensors", 247323896, "F16"],
+  ["text_encoder/model.safetensors", 247323896, "F16"],
+  ["text_encoder_2/model.fp16.safetensors", 1389382176, "F16"],
+  ["text_encoder_2/model.safetensors", 1389382176, "F16"],
+  ["text_encoder_3/model-00001-of-00001.safetensors", 9524648352, "F16"],
+  ["text_encoder_3/model.fp16-00001-of-00001.safetensors", 9524648352, "F16"],
+  ["text_encoders/clip_g.safetensors", 1389382176, "F16"],
+  ["text_encoders/clip_l.safetensors", 246144152, "F16"],
+  ["text_encoders/t5xxl_fp16.safetensors", 9787841024, "F16"],
+  ["text_encoders/t5xxl_fp8_e4m3fn.safetensors", 4893934904, "F16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 16292705296, "F16"],
+  ["vae/diffusion_pytorch_model.safetensors", 167666902, "F16"]
+]},
+"black-forest-labs/FLUX.1-dev": {"index": "model_index.json", "parts": ["text_encoder", "text_encoder_2", "transformer", "vae"], "files": [
+  ["ae.safetensors", 335304388, "BF16"],
+  ["flux1-dev.safetensors", 23802932552, "BF16"],
+  ["text_encoder/model.safetensors", 246144352, "BF16"],
+  ["text_encoder_2/model-00001-of-00001.safetensors", 9524648584, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 23802954040, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 167666902, "BF16"]
+]},
+"black-forest-labs/FLUX.1-schnell": {"index": "model_index.json", "parts": ["text_encoder", "text_encoder_2", "transformer", "vae"], "files": [
+  ["ae.safetensors", 335304388, "BF16"],
+  ["flux1-schnell.safetensors", 23782506688, "BF16"],
+  ["text_encoder/model.safetensors", 246144352, "BF16"],
+  ["text_encoder_2/model-00001-of-00001.safetensors", 9524648584, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 23782494032, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 167666902, "BF16"]
+]},
+"black-forest-labs/FLUX.2-klein-4B": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["flux-2-klein-4b.safetensors", 7751105712, "BF16"],
+  ["text_encoder/model-00001-of-00001.safetensors", 8044981992, "BF16"],
+  ["transformer/diffusion_pytorch_model.safetensors", 7751109744, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 168120878, "BF16"]
+]},
+"OpenMOSS-Team/MOSS-Image-SFT": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["text_encoder/model-00001-of-00001.safetensors", 16785478992, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 10164664216, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 249521372, "F32"]
+]},
+"black-forest-labs/flux-3-image-klein": {"index": "modular_model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["ae.safetensors", 336211292, "BF16"],
+  ["model.safetensors", 11097404512, "BF16"],
+  ["text_encoder/model-00001-of-00001.safetensors", 8875719344, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 11097407416, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 336213556, "F32"],
+  ["variants/fp8r/model.safetensors", 6270949144, "BF16"],
+  ["variants/nvfp4/model.safetensors", 5277674144, "BF16"]
+]},
+"Qwen/Qwen-Image": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["text_encoder/model-00001-of-00001.safetensors", 16584414544, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 40861027880, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 253806966, "BF16"]
+]},
+"black-forest-labs/FLUX.2-dev": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["ae.safetensors", 336211292, "BF16"],
+  ["flux2-dev.safetensors", 64446596128, "BF16"],
+  ["text_encoder/model-00001-of-00001.safetensors", 48022800560, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 64446603128, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 336213556, "BF16"]
+]},
+"baidu/ERNIE-Image": {"index": "model_index.json", "parts": ["pe", "text_encoder", "transformer", "vae"], "files": [
+  ["pe/model.safetensors", 7663346520, "BF16"],
+  ["text_encoder/model.safetensors", 7698241104, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 16067025160, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 168120878, "BF16"]
+]},
+"baidu/ERNIE-Image-Turbo": {"index": "model_index.json", "parts": ["pe", "text_encoder", "transformer", "vae"], "files": [
+  ["pe/model.safetensors", 7663346520, "BF16"],
+  ["text_encoder/model.safetensors", 7698241104, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 16067025128, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 168120878, "BF16"]
+]},
+"NucleusAI/Nucleus-Image": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["text_encoder/model-00001-of-00001.safetensors", 17534339512, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 33845431384, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 253806966, "BF16"]
+]},
+"black-forest-labs/FLUX.2-klein-9B": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["flux-2-klein-9b.safetensors", 18157185168, "BF16"],
+  ["text_encoder/model-00001-of-00001.safetensors", 16381516824, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 18157190880, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 168120878, "BF16"]
+]},
+"Tongyi-MAI/Z-Image": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["text_encoder/model-00001-of-00001.safetensors", 8044982000, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 12309873872, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 167666902, "BF16"]
+]},
+"Qwen/Qwen-Image-Edit-2511": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["text_encoder/model-00001-of-00001.safetensors", 16584414544, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 40861028288, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 253806966, "BF16"]
+]},
+"Qwen/Qwen-Image-2512": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["text_encoder/model-00001-of-00001.safetensors", 16584414544, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 40861027880, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 253806966, "BF16"]
+]},
+"Qwen/Qwen-Image-Edit": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["text_encoder/model-00001-of-00001.safetensors", 16584414544, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 40861027880, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 253806966, "BF16"]
+]},
+"HiDream-ai/HiDream-I1-Full": {"index": "model_index.json", "parts": ["text_encoder", "text_encoder_2", "text_encoder_3", "transformer", "vae"], "files": [
+  ["text_encoder/model.safetensors", 495149872, "F32"],
+  ["text_encoder_2/model.safetensors", 2779424184, "F32"],
+  ["text_encoder_3/model-00001-of-00001.safetensors", 9524648584, "BF16"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 34211671184, "F16"],
+  ["vae/diffusion_pytorch_model.safetensors", 167666902, "BF16"]
+]},
+"zai-org/GLM-Image": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae", "vision_language_encoder"], "files": [
+  ["text_encoder/model.safetensors", 870643240, "F32"],
+  ["transformer/diffusion_pytorch_model-00001-of-00001.safetensors", 13853816640, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 812234342, "BF16"],
+  ["vision_language_encoder/model-00001-of-00001.safetensors", 20228613632, "BF16"]
+]},
+"Efficient-Large-Model/Sana_Sprint_0.6B_1024px_diffusers": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["text_encoder/model-00001-of-00001.safetensors", 5228715768, "BF16"],
+  ["transformer/diffusion_pytorch_model.safetensors", 1187078584, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 1249044836, "F32"]
+]},
+"Efficient-Large-Model/Sana_Sprint_1.6B_1024px_diffusers": {"index": "model_index.json", "parts": ["text_encoder", "transformer", "vae"], "files": [
+  ["text_encoder/model-00001-of-00001.safetensors", 5228715768, "BF16"],
+  ["transformer/diffusion_pytorch_model.safetensors", 3220530536, "BF16"],
+  ["vae/diffusion_pytorch_model.safetensors", 1249044836, "F32"]
+]}
+}

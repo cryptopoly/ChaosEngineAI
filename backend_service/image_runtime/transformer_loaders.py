@@ -25,6 +25,7 @@ so test surface + call sites are unchanged.
 from __future__ import annotations
 
 import importlib.util
+from pathlib import Path
 from typing import Any
 
 from backend_service.image_runtime.device import _windows_cuda_unavailable_message
@@ -178,6 +179,19 @@ def try_load_int8wo_flux_transformer(
             f"int8wo quantization failed ({type(exc).__name__}: {exc}) — "
             "falling back to bf16."
         )
+
+
+def cached_gguf_path(gguf_repo: str, gguf_file: str) -> Path | None:
+    """The GGUF on the disk that ``try_load_gguf_transformer`` opens, or None when it is not there."""
+    try:
+        from huggingface_hub import hf_hub_download  # type: ignore
+
+        from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
+        return Path(hf_hub_download(
+            repo_id=gguf_repo, filename=gguf_file, local_files_only=True, **hub_cache_kwargs(gguf_repo, gguf_file),
+        ))
+    except Exception:  # noqa: BLE001 - then the loader does not find it either
+        return None
 
 
 def try_load_gguf_transformer(

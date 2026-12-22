@@ -17,10 +17,15 @@ def image_terms(variant: dict[str, Any], width: int | None, height: int | None, 
     """The image gate's model and size arguments for ``variant`` at the size that will render."""
     from backend_service.helpers.fit import MEASURED_FOOTPRINTS
     from backend_service.helpers.generation_limits import reference_pixels
+    from backend_service.helpers.hardware_class import host_hardware_class
     from backend_service.helpers.memory_gate import IMAGE_MODEL_HEADROOM, model_memory_gb
 
-    # A footprint that is a measured process peak already includes the headroom.
-    measured = variant.get("id") in MEASURED_FOOTPRINTS or variant.get("footprintBasis") == "measured"
+    # The headroom is for a figure that is a download size. A whole peak already includes it, and is the figure the
+    # screens show: measured, worked out for a computer without a card, or the row's own for a Mac. An NVIDIA card's
+    # figure on the screens is its own memory; the gate judges the download's way through system memory there.
+    kind = host_hardware_class().kind
+    whole_peak = (variant.get("id") in MEASURED_FOOTPRINTS or variant.get("footprintBasis") == "measured" or kind == "cpu"
+                  or (kind == "apple" and bool(variant.get("runtimeFootprintMpsGb") or variant.get("runtimeFootprintGb"))))
     footprint = model_memory_gb(variant)
     return {
         "model_gb": None if resident else footprint,
@@ -29,7 +34,7 @@ def image_terms(variant: dict[str, Any], width: int | None, height: int | None, 
         "height": height,
         "reference_pixels": reference_pixels(variant),
         "footprint_gb": footprint,
-        "headroom": 1.0 if measured else IMAGE_MODEL_HEADROOM,
+        "headroom": 1.0 if whole_peak else IMAGE_MODEL_HEADROOM,
     }
 
 

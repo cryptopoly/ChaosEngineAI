@@ -40,10 +40,12 @@ function world(buildFor: boolean) {
     asked: [] as string[],
     /** An AMD or Intel card on Linux: it runs on Vulkan, and nothing reports the card's own memory. */
     amd: false,
+    /** The lists and the ready check still miss the engine after the install. */
+    lists: "now" as "now" | "still",
     /** The recommended picture model runs without this engine. */
     otherRecommended: false,
     gap() {
-      return this.now.installed ? null : {
+      return this.now.installed && this.lists !== "still" ? null : {
         engine: "sdcpp", name: "stable-diffusion.cpp", installable: buildFor, reasonCode: none.reasonCode,
         downloadGb: buildFor ? SIZE / 1e9 : null, diskGb: buildFor ? SPACE / 1e9 : null, message: "",
       };
@@ -348,6 +350,90 @@ test("a second window follows an install that the first one started, and asks fo
   await toFront();
   await expect(page.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
   expect(w.asked).toEqual([]);
+});
+
+test("between the install and the new lists each screen says that the engine is checked, with no button; then the reason", async ({ page, request }) => {
+  test.setTimeout(180_000);
+  const w = world(true);
+  const project = await seedProject(request, { name: "Engine Film waits", shots: 2, prompt: "A lighthouse at dusk" });
+  await mockScreens(page, w, "dark");
+  // The lists take as long as the test wants; the status of the install is at once there.
+  let answer = () => undefined as void;
+  let hold: Promise<void> | null = null;
+  const held = async (route: Route) => {
+    if (route.request().method() !== "OPTIONS") await hold;
+    await route.fallback();
+  };
+  for (const address of ["**/api/images/catalog", "**/api/video/catalog"]) await page.route(address, held);
+  await page.route(`**/api/storyboard/projects/${project.id}/lead/ready`, async (route) => {
+    await hold;
+    const waiting = (id: string, name: string) => w.gap() ? { level: "stop", code: "engine-missing", waiting: { id, name, engineMissing: w.gap() } } : { level: "ok", code: "safe" };
+    await route.fulfill({ json: {
+      lines: [
+        { id: "pictures", model: "Klein GGUF", modelId: "sd/klein", ...waiting("sd/klein", "Klein GGUF") },
+        { id: "clips", model: "Clips GGUF", modelId: "sd/clips", ...waiting("sd/clips", "Clips GGUF") },
+        { id: "music", level: "ok", code: "ok", model: "ACE-Step 1.5" },
+      ],
+      resolutions: {}, roomGb: 24, lookModels: [], canStart: !w.gap(),
+    } });
+  });
+  const CHECKED = "The stable-diffusion.cpp engine is installed. The app is checking it now…";
+  const expectChecked = async (place: Locator, shot: string) => {
+    await expect(place).toContainText(CHECKED, { timeout: 20_000 });
+    await expect(place).not.toContainText(/not installed|Downloads 48/);
+    await expect(place.getByRole("button", { name: /Install|Cancel|Update|again/ })).toHaveCount(0);
+    await page.screenshot({ path: path.join(SHOTS, `checking-${shot}.png`), animations: "disabled" });
+  };
+  const installAt = async (place: Locator) => {
+    w.now = w.states.none;
+    w.lists = "now";
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(install(place).first()).toBeVisible({ timeout: 20_000 });
+    await install(place).first().click();
+    await expect(place.getByText("Downloading: 12 MB of 48.8 MB").first()).toBeVisible();
+    hold = new Promise((resolve) => { answer = resolve; });
+    w.now = w.states.installed;
+  };
+
+  await openApp(page);
+  await openTab(page, "Images", "Studio");
+  const picker = page.locator(".image-studio__model");
+  await installAt(picker);
+  await expectChecked(picker, "image-studio");
+  answer();
+  await expect(picker.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
+
+  // The lists say the same after the install: the reason, and a way to check again.
+  await installAt(picker);
+  await expectChecked(picker, "image-studio-again");
+  w.lists = "still";
+  answer();
+  await expect(picker).toContainText("The stable-diffusion.cpp engine is installed, but the app still does not find it for this model. Check again, or restart the app.", { timeout: 20_000 });
+  await page.screenshot({ path: path.join(SHOTS, "checked-still-missing.png"), animations: "disabled" });
+  w.lists = "now";
+  await picker.getByRole("button", { name: "Check again" }).click();
+  await expect(picker.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
+
+  hold = null;
+  w.now = w.states.none;
+  await openProject(page, project.name, "Overview");
+  const models = page.getByRole("region", { name: "Models" });
+  await installAt(models);
+  await expectChecked(models, "film-models");
+  answer();
+  await expect(models.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
+
+  await page.locator(".project-shell__actions").getByRole("button", { name: /Do the rest for me/ }).click();
+  const problems = page.getByTestId("rest-dialog").locator(".flow-rest-dialog__problems");
+  hold = null;
+  await installAt(problems);
+  await expectChecked(problems, "do-the-rest");
+  w.lists = "still";
+  answer();
+  await expect(problems).toContainText("but the app still does not find it for this model.", { timeout: 20_000 });
+  w.lists = "now";
+  await problems.getByRole("button", { name: "Check again" }).click();
+  await expect(problems.getByText(/stable-diffusion/)).toHaveCount(0, { timeout: 20_000 });
 });
 
 test("Download of a model that needs it starts both", async ({ page }) => {

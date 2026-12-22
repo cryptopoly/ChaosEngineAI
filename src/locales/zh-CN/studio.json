@@ -4626,6 +4626,10 @@
     "alsoInstalls": "同时安装 {engine}",
     "noBuild": "此模型在 {engine} 上运行，而应用无法在这台电脑上安装它。{reason}",
     "outdated": "此模型需要 {engine} 构建 {needed} 或更新版本。当前使用的是构建 {build}。",
-    "statusOutdated": "{engine} 对此模型来说太旧"
+    "statusOutdated": "{engine} 对此模型来说太旧",
+    "checking": "{engine} 引擎已安装。应用正在检查它…",
+    "still": "{engine} 引擎已安装，但应用仍未为此模型找到它。请重新检查，或重启应用。",
+    "statusNotReady": "{engine} 引擎尚未就绪",
+    "checkAgain": "重新检查"
   }
 }

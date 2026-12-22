@@ -11,6 +11,7 @@ import { engineMissingText } from "../../components/studio/engineText";
 import { NO_ACK, ackKey, dangerBlocked, isAcked, type DangerAck } from "../../components/studioGating";
 import { runEstimateBasis } from "../../components/studioSummary";
 import { useBusyAdvice } from "../../hooks/useBusyAdvice";
+import { useSdcppCheck } from "../../hooks/useSdcppInstall";
 import { defaultNumFramesFor } from "../../hooks/videoStateDefaults";
 import { assessVideoGenerationSafety } from "../../utils";
 import { LIP_SYNC_MAX_SECONDS, LIP_SYNC_MIN_SECONDS, lipSyncClip } from "./lipSyncLogic";
@@ -50,6 +51,7 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
     selectedVideoRuntimeStatus,
   } = model;
   const { t } = useTranslation("studio");
+  const engineCheck = useSdcppCheck(selectedVideoVariant?.engineMissing, selectedVideoVariant?.id);
   // Opt-in acknowledgement that unlocks Generate when the safety heuristic
   // says "danger". We keep this behind an explicit checkbox because on
   // Apple Silicon an MPS kernel-panic can hard-reset the whole machine
@@ -83,7 +85,7 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
           name: selectedVideoVariant.name,
         })
       : selectedVideoVariant.engineMissing
-        ? engineMissingText(selectedVideoVariant.engineMissing)
+        ? engineMissingText(selectedVideoVariant.engineMissing, engineCheck)
       : gpuBundleRestartRequired
         ? t("videoStudio.disabled.restartRequired", {
             defaultValue: "Restart the backend to activate the newly installed GPU runtime before generating.",

@@ -77,6 +77,7 @@ export function FilmModelAdvice({ kind, value, cast = false, notice = true, auto
         ) : null}
         {recommended && recommendedWaits ? (
           <EngineMissingNotice
+            key={recommended.id}
             gap={recommendedWaits}
             text={t("engineMissing.recommendedWaits", {
               model: recommended.name,
@@ -86,7 +87,7 @@ export function FilmModelAdvice({ kind, value, cast = false, notice = true, auto
           />
         ) : null}
         {other?.engineMissing ? (
-          <EngineMissingNotice quiet gap={other.engineMissing} text={waitingText({ id: other.id, name: other.name, engineMissing: other.engineMissing })} />
+          <EngineMissingNotice key={other.id} quiet gap={other.engineMissing} text={waitingText({ id: other.id, name: other.name, engineMissing: other.engineMissing })} />
         ) : null}
       </>
     );
@@ -97,7 +98,7 @@ export function FilmModelAdvice({ kind, value, cast = false, notice = true, auto
     return (
       <>
         <ModelAdviceLine pictureInput={chosen.pictureInput} row={chosen} jobs={[job]} />
-        <EngineMissingNotice gap={chosen.engineMissing} />
+        <EngineMissingNotice key={chosen.id} gap={chosen.engineMissing} />
         <WordsOnlyNotice model={chosen.name} about={kind === "video" ? "shot" : cast ? "cast" : "film"} recommended={recommended} onSwitch={onPick} onGet={onGet} />
       </>
     );
@@ -105,7 +106,7 @@ export function FilmModelAdvice({ kind, value, cast = false, notice = true, auto
   return (
     <>
       <ModelAdviceLine pictureInput={chosen.pictureInput} row={chosen} jobs={[job]} suggest={recommended} onGet={onGet} onSwitch={onPick} offerInstalled />
-      <EngineMissingNotice gap={chosen.engineMissing} />
+      <EngineMissingNotice key={chosen.id} gap={chosen.engineMissing} />
     </>
   );
 }

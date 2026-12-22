@@ -6,7 +6,8 @@ import { SDCPP_JOB, SDCPP_STATUS } from "../../components/models/__tests__/fixtu
 import type { UseSdcppInstallReturn } from "../../hooks/useSdcppInstall";
 
 const hook: { value: Partial<UseSdcppInstallReturn> } = { value: {} };
-vi.mock("../../hooks/useSdcppInstall", () => ({
+vi.mock("../../hooks/useSdcppInstall", async (original) => ({
+  ...(await original<typeof import("../../hooks/useSdcppInstall")>()),
   useSdcppInstall: () => ({ status: null, requestError: null, busy: false, install: vi.fn(), cancel: vi.fn(), remove: vi.fn(), ...hook.value }),
 }));
 

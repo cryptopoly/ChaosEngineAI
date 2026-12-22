@@ -3,6 +3,7 @@
  * (``engineMissing`` on each catalogue row, ``helpers/engine_presence.py``); nothing here decides it.
  */
 import i18next from "i18next";
+import type { SdcppCheck } from "../../hooks/useSdcppInstall";
 import type { EngineMissing } from "../../types";
 import { formatBytes } from "../../utils/format";
 import { formatGb } from "../RunEstimateStrip";
@@ -37,8 +38,21 @@ export function sdcppReasonText(code: string | null | undefined): string {
   }
 }
 
-/** Why the model cannot run yet: under Generate, on a row that is off, and as a tooltip. */
-export function engineMissingText(gap: EngineMissing): string {
+/** Why the model cannot run yet: under Generate, on a row that is off, and as a tooltip. ``check``: the program is
+ * there by now (``useSdcppCheck``). */
+export function engineMissingText(gap: EngineMissing, check: SdcppCheck = null): string {
+  if (check === "checking") {
+    return i18next.t("studio:engineMissing.checking", {
+      engine: gap.name,
+      defaultValue: "The {engine} engine is installed. The app is checking it now…",
+    });
+  }
+  if (check === "still" && !gap.minBuild) {
+    return i18next.t("studio:engineMissing.still", {
+      engine: gap.name,
+      defaultValue: "The {engine} engine is installed, but the app still does not find it for this model. Check again, or restart the app.",
+    });
+  }
   if (gap.minBuild) {
     const outdated = i18next.t("studio:engineMissing.outdated", {
       engine: gap.name,
@@ -138,7 +152,8 @@ export function makerUnusableText(
 }
 
 /** The status line under a Studio's model picker: "mflux engine not installed". */
-export function engineStatusText(gap: EngineMissing): string {
+export function engineStatusText(gap: EngineMissing, check: SdcppCheck = null): string {
+  if (check) return i18next.t("studio:engineMissing.statusNotReady", { engine: gap.name, defaultValue: "{engine} engine not ready yet" });
   if (gap.minBuild) return i18next.t("studio:engineMissing.statusOutdated", { engine: gap.name, defaultValue: "{engine} is too old for this model" });
   return i18next.t("studio:engineMissing.status", { engine: gap.name, defaultValue: "{engine} engine not installed" });
 }

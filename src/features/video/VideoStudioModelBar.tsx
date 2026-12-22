@@ -11,6 +11,7 @@ import { EmptyPickNote } from "../../components/studio/EmptyPickNote";
 import { adviceOptionLabel, recommendedFamiliesFirst, recommendedFor } from "../../components/studio/adviceText";
 import { engineBlockedText, engineStatusText } from "../../components/studio/engineText";
 import { StudioStatusLine, type StudioModelState } from "../../components/studio/StudioStatusLine";
+import { useSdcppCheck } from "../../hooks/useSdcppInstall";
 import type { AdviceJob } from "../../types";
 import { modelsPageRequest } from "../../constants/tabRedirects";
 import { downloadProgressLabel, number, videoDownloadStatusForVariant, videoPrimarySizeLabel, videoSecondarySizeLabel } from "../../utils";
@@ -78,7 +79,7 @@ export function VideoStudioAttention({ p, m, onLtx2MissingChange }: SectionProps
   return (
     <>
       <Ltx2EngineBanner modelNeedsLtx2={m.ltx2MlxEngine} install={p.ltx2Install} onMissingChange={onLtx2MissingChange} />
-      <EngineMissingNotice gap={p.selectedVideoVariant?.engineMissing} />
+      <EngineMissingNotice key={p.selectedVideoVariant?.id} gap={p.selectedVideoVariant?.engineMissing} />
       <RuntimeBanner p={p} m={m} section="actions" />
     </>
   );
@@ -108,6 +109,7 @@ export function VideoStudioModelBar({
     gpuInactive: t("videoStudio.status.gpuInactive", { defaultValue: "GPU acceleration not active" }),
   };
   const engineGap = variant?.engineMissing ?? null;
+  const engineCheck = useSdcppCheck(engineGap, variant?.id);
   const downloadBlocked = engineBlockedText(engineGap);
   const state: StudioModelState = !m.isDownloaded || problem || engineGap ? "notInstalled" : p.selectedVideoLoaded ? "ready" : "loadsOnFirstRun";
   const label = m.isDownloading
@@ -119,7 +121,7 @@ export function VideoStudioModelBar({
       : problem
         ? problemLabel[problem]
         : engineGap
-          ? engineStatusText(engineGap)
+          ? engineStatusText(engineGap, engineCheck)
           : undefined;
   // The clip carries sound: the LTX-2 engines do, and the catalogue tags the rows that do.
   const makesSound = Boolean(variant && (m.ltx2MlxEngine || variant.styleTags?.includes("audio")));

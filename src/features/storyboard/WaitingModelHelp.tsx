@@ -7,14 +7,16 @@ import { useTranslation } from "react-i18next";
 import type { LeadReady } from "../../api/storyboardLead";
 import { HAS_OWN_BANNER, SdcppHelp } from "../../components/EngineMissingNotice";
 import { engineMissingText } from "../../components/studio/engineText";
+import { useSdcppCheck } from "../../hooks/useSdcppInstall";
 import type { WaitingModel } from "../../types";
 import type { ProjectAppTab } from "./ProjectShell";
 
+const named = (name: string, reason: string): string =>
+  i18next.t("studio:engineMissing.named", { name, reason, defaultValue: "{name}: {reason}" });
+
 /** "LTX-2.5: This model runs on the LTX-2.3 MLX engine, which is not installed yet." */
 export function waitingText(model: WaitingModel): string {
-  return i18next.t("studio:engineMissing.named", {
-    name: model.name, reason: engineMissingText(model.engineMissing), defaultValue: "{name}: {reason}",
-  });
+  return named(model.name, engineMissingText(model.engineMissing));
 }
 
 /** Whether the Install button itself can stand here: stable-diffusion.cpp's works on every screen. */
@@ -26,7 +28,7 @@ type OpenAppTab = (tab: ProjectAppTab, search?: string) => void;
  * another model, where the engine cannot be installed. */
 export function WaitingModelHelp({ model, kind, onOpenAppTab }: { model: WaitingModel; kind: "image" | "video"; onOpenAppTab?: OpenAppTab }) {
   const { t } = useTranslation("studio");
-  if (installsHere(model)) return <div className="waiting-model__install"><SdcppHelp installable /></div>;
+  if (installsHere(model)) return <div className="waiting-model__install"><SdcppHelp gap={model.engineMissing} /></div>;
   if (!onOpenAppTab) return null;
   const picture = kind === "image";
   const [tab, label, search]: [ProjectAppTab, string, string?] = model.engineMissing.installable
@@ -37,6 +39,12 @@ export function WaitingModelHelp({ model, kind, onOpenAppTab }: { model: Waiting
       ? ["image-models", t("flow.rest.dialog.getPictures", { defaultValue: "Get a picture model" })]
       : ["video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" })];
   return <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab, search)}>{label}</button>;
+}
+
+/** What the model waits for and the button that helps; ``help`` false: the button stands below, for another model too. */
+export function WaitingModelLine({ model, kind, help = true, onOpenAppTab }: { model: WaitingModel; kind: "image" | "video"; help?: boolean; onOpenAppTab?: OpenAppTab }) {
+  const check = useSdcppCheck(model.engineMissing, model.id);
+  return <>{check ? named(model.name, engineMissingText(model.engineMissing, check)) : waitingText(model)} {help ? <WaitingModelHelp model={model} kind={kind} onOpenAppTab={onOpenAppTab} /> : null}</>;
 }
 
 /** Under a film's model picker: the chosen or Automatic model waits for an engine whose Install button is in its Studio.

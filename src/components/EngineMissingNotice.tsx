@@ -4,7 +4,7 @@
  * Models pages, the upscaler and a film's models.
  */
 import { useTranslation } from "react-i18next";
-import { useSdcppInstall } from "../hooks/useSdcppInstall";
+import { recheckSdcpp, useSdcppCheck, useSdcppInstall } from "../hooks/useSdcppInstall";
 import type { EngineMissing } from "../types";
 import { SdcppInstaller, SdcppUnusable } from "./SdcppInstaller";
 import { engineBlockedText, engineComesWithText, engineMissingText } from "./studio/engineText";
@@ -12,16 +12,27 @@ import { engineBlockedText, engineComesWithText, engineMissingText } from "./stu
 /** mflux, LTX-2.3 and mlx-video have a banner with an Install button in their Studio. */
 export const HAS_OWN_BANNER: ReadonlySet<string> = new Set(["mflux", "ltx2-mlx", "mlx-video"]);
 
-/** Which build is there and cannot be used, and the Install button where the app can install one. ``quiet``: only while
- * an install runs or after it failed. */
-export function SdcppHelp({ installable, quiet = false, secondary }: { installable: boolean; quiet?: boolean; secondary?: boolean }) {
+/** Which build is there and cannot be used, and the Install button where the app can install one. After the install
+ * nothing, until the screen's own data is up to date; if that still misses the engine, a way to check again. ``quiet``:
+ * only while an install runs or after it failed. */
+export function SdcppHelp({ gap, quiet = false, secondary }: { gap: EngineMissing; quiet?: boolean; secondary?: boolean }) {
+  const { t } = useTranslation("studio");
   const installer = useSdcppInstall();
+  const check = useSdcppCheck(gap);
   const { status } = installer;
+  if (check === "checking") return null;
+  if (check === "still") {
+    return (
+      <div className="button-row">
+        <button type="button" className="secondary-button" onClick={recheckSdcpp}>{t("engineMissing.checkAgain", { defaultValue: "Check again" })}</button>
+      </div>
+    );
+  }
   if (!status || (quiet && !status.job.running && status.job.phase !== "error" && status.job.phase !== "cancelled")) return null;
   return (
     <>
       <SdcppUnusable status={status} />
-      {installable ? <SdcppInstaller installer={installer} secondary={secondary} /> : null}
+      {gap.installable ? <SdcppInstaller installer={installer} secondary={secondary} /> : null}
     </>
   );
 }
@@ -30,11 +41,12 @@ export function SdcppHelp({ installable, quiet = false, secondary }: { installab
  * plain line for a model that is not the one in use, instead of a warning. */
 export function EngineMissingNotice({ gap, text, quiet = false }: { gap: EngineMissing | null | undefined; text?: string; quiet?: boolean }) {
   useTranslation("studio");
+  const check = useSdcppCheck(gap);
   if (!gap || HAS_OWN_BANNER.has(gap.engine)) return null;
   return (
     <div className={`${quiet ? "muted-text" : "callout warning"} engine-missing`}>
-      <p role="status">{text ?? engineMissingText(gap)}</p>
-      {gap.engine === "sdcpp" ? <SdcppHelp installable={gap.installable} secondary={quiet} /> : null}
+      <p role="status">{(check ? null : text) ?? engineMissingText(gap, check)}</p>
+      {gap.engine === "sdcpp" ? <SdcppHelp gap={gap} secondary={quiet} /> : null}
     </div>
   );
 }
@@ -56,11 +68,12 @@ export function EngineMissingBadge({ gap, installed }: { gap: EngineMissing | nu
 /** The same in full, in a row's details. The Install button is for a model on the disk: a download brings its engine. */
 export function EngineMissingDetail({ gap, installed }: { gap: EngineMissing | null | undefined; installed: boolean }) {
   useTranslation("studio");
+  const check = useSdcppCheck(gap);
   if (!gap) return null;
   return (
     <>
-      <p className="models-card__note">{(installed ? null : engineComesWithText(gap)) ?? engineMissingText(gap)}</p>
-      {gap.engine === "sdcpp" ? <SdcppHelp installable={gap.installable} quiet={!installed} /> : null}
+      <p className="models-card__note">{(installed || check ? null : engineComesWithText(gap)) ?? engineMissingText(gap, check)}</p>
+      {gap.engine === "sdcpp" ? <SdcppHelp gap={gap} quiet={!installed} /> : null}
     </>
   );
 }

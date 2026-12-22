@@ -18,7 +18,7 @@ import { priceCandidates } from "../style/candidatesApi";
 import { formatSeconds } from "../style/flowRefsLogic";
 import { linesSecondsPer, restProblems, restRows, restVoiceNames, type RestProblem, type RestRow } from "./restLogic";
 import { getAmbience } from "../../sound/soundApi";
-import { installsHere, WaitingModelHelp, waitingText } from "../../WaitingModelHelp";
+import { installsHere, WaitingModelLine } from "../../WaitingModelHelp";
 import { useVoiceList } from "../../useVoiceList";
 import { getLinesState } from "../../voices/voicesApi";
 
@@ -263,12 +263,8 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
       case "waiting":
         // Pictures and clips can wait for the same program: one Install button, under the last of the two.
         return (
-          <>
-            {waitingText(p.model)}{" "}
-            {installsHere(p.model) && problems.some((other) => other.kind === "waiting" && other.media === "video" && p.media === "image" && installsHere(other.model))
-              ? null
-              : <WaitingModelHelp model={p.model} kind={p.media} onOpenAppTab={onOpenAppTab} />}
-          </>
+          <WaitingModelLine model={p.model} kind={p.media} onOpenAppTab={onOpenAppTab}
+            help={!(installsHere(p.model) && problems.some((other) => other.kind === "waiting" && other.media === "video" && p.media === "image" && installsHere(other.model)))} />
         );
     }
   }

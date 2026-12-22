@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { SdcppInstaller, SdcppUnusable } from "../../components/SdcppInstaller";
-import { useSdcppInstall } from "../../hooks/useSdcppInstall";
+import { installHelps, useSdcppInstall } from "../../hooks/useSdcppInstall";
 
 /**
  * Settings > Accelerators: stable-diffusion.cpp, which the GGUF picture and video models and the image upscaler run on
@@ -36,10 +36,7 @@ export function SdcppPanel({ backendOnline }: { backendOnline: boolean }) {
         return t("sdcpp.notInstalled", { defaultValue: "Not installed. Until it is, those models and the upscaler cannot run." });
     }
   })();
-  // An own or bundled copy stays the one that runs, so installing another beside it would change nothing.
-  const offer = status.job.running || status.source === null
-    || (status.source === "installed" && status.updateAvailable)
-    || (status.source === "own" && status.ownBuildOutdated !== null);
+  const offer = status.job.running || installHelps(status);
 
   return (
     <section className="accelerators-boost-pack" style={{ marginTop: 18 }}>

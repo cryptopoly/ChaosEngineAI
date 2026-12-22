@@ -4626,6 +4626,10 @@
     "alsoInstalls": "{engine} も入ります",
     "noBuild": "このモデルは {engine} で動きますが、このコンピューターにはアプリからインストールできません。{reason}",
     "outdated": "このモデルには {engine} のビルド {needed} 以降が必要です。使用中のものはビルド {build} です。",
-    "statusOutdated": "{engine} がこのモデルには古すぎます"
+    "statusOutdated": "{engine} がこのモデルには古すぎます",
+    "checking": "{engine} エンジンはインストール済みです。アプリが確認しています…",
+    "still": "{engine} エンジンはインストール済みですが、このモデル用にはまだ見つかりません。もう一度確認するか、アプリを再起動してください。",
+    "statusNotReady": "{engine} エンジンの準備中",
+    "checkAgain": "もう一度確認"
   }
 }

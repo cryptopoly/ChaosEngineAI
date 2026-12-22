@@ -4626,6 +4626,10 @@
     "alsoInstalls": "Installiert auch {engine}",
     "noBuild": "Dieses Modell läuft mit {engine}, das die App auf diesem Computer nicht installieren kann. {reason}",
     "outdated": "Dieses Modell braucht {engine} ab Build {needed}. Verwendet wird Build {build}.",
-    "statusOutdated": "{engine} ist zu alt für dieses Modell"
+    "statusOutdated": "{engine} ist zu alt für dieses Modell",
+    "checking": "Die Engine {engine} ist installiert. Die App prüft sie gerade…",
+    "still": "Die Engine {engine} ist installiert, aber die App findet sie für dieses Modell noch nicht. Prüfe es noch einmal oder starte die App neu.",
+    "statusNotReady": "Engine {engine} noch nicht bereit",
+    "checkAgain": "Noch einmal prüfen"
   }
 }

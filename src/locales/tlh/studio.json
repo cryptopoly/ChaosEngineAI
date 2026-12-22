@@ -4626,6 +4626,10 @@
     "alsoInstalls": null,
     "noBuild": null,
     "outdated": null,
-    "statusOutdated": null
+    "statusOutdated": null,
+    "checking": null,
+    "still": null,
+    "statusNotReady": null,
+    "checkAgain": null
   }
 }

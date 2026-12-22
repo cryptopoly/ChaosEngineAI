@@ -12,6 +12,7 @@ import { adviceOptionLabel, recommendedFamiliesFirst, recommendedFor } from "../
 import { engineStatusText } from "../../components/studio/engineText";
 import { StudioStatusLine } from "../../components/studio/StudioStatusLine";
 import type { UseMfluxInstallReturn } from "../../hooks/useMfluxInstall";
+import { useSdcppCheck } from "../../hooks/useSdcppInstall";
 import type { AdviceJob, ImageModelFamily, ImageModelVariant, ImageOutputArtifact, ModelAdvicePick } from "../../types";
 import { sizeLabel } from "../../utils";
 
@@ -65,12 +66,13 @@ export function ImageStudioModelHeader({
   const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
   const onDisk = Boolean(selectedImageVariant?.availableLocally) || selectedImageDownloadComplete;
   const engineGap = selectedImageVariant?.engineMissing ?? null;
+  const engineCheck = useSdcppCheck(engineGap, selectedImageVariant?.id);
   const statusLabel = imageBusy && selectedImageWillLoadOnGenerate
     ? t("imageStudio.badges.loadingIntoMemory", { defaultValue: "Loading into memory" })
     : !selectedImageVariant?.availableLocally && selectedImageDownloadComplete
       ? t("imageStudio.badges.downloaded", { defaultValue: "Downloaded" })
       : onDisk && engineGap
-        ? engineStatusText(engineGap)
+        ? engineStatusText(engineGap, engineCheck)
         : undefined;
 
   if (checking) {
@@ -151,7 +153,7 @@ export function ImageStudioModelHeader({
         modelNeedsMflux={Boolean(selectedImageVariant?.runtime?.toLowerCase().includes("mflux"))}
         install={mfluxInstall}
       />
-      <EngineMissingNotice gap={engineGap} />
+      <EngineMissingNotice key={selectedImageVariant?.id} gap={engineGap} />
       {runtimeNeedsAttention || !selectedImageVariant ? runtimeBanner : null}
     </div>
   );

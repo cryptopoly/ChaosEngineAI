@@ -2,7 +2,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SdcppJob, SdcppStatus } from "../../api/sdcpp";
-import { engineStatusText } from "../studio/engineText";
+import type { EngineMissing } from "../../types";
+import { engineMissingText, engineStatusText } from "../studio/engineText";
+import { mountHook } from "../../features/storyboard/__tests__/hookRunner";
 import { MFLUX_MISSING, SDCPP_INSTALLABLE, SDCPP_JOB, SDCPP_MISSING, SDCPP_STATUS } from "../models/__tests__/fixtures";
 
 const api = {
@@ -110,6 +112,106 @@ describe("the Install button where a model's engine is missing (D0297)", () => {
     api.getSdcppStatus.mockResolvedValueOnce(answer({ phase: "error", errorCode: "network", error: "timed out" }));
     await vi.advanceTimersByTimeAsync(1000);
     expect(buttons(detail(false))).toEqual(["Try again (48.8 MB)"]);
+  });
+});
+
+describe("after the install, until the screen has read its data again", () => {
+  async function installed() {
+    const app = await fresh();
+    api.startSdcppInstall.mockResolvedValueOnce(answer());
+    await app.store.installSdcpp();
+    api.getSdcppStatus.mockResolvedValue(DONE);
+    api.startSdcppInstall.mockResolvedValueOnce(DONE);
+    return app;
+  }
+
+  it("says that it is installed and being checked, with no button and no size", async () => {
+    const { store, EngineMissingNotice, EngineMissingDetail } = await installed();
+    await store.installSdcpp();
+    for (const screen of [
+      <EngineMissingNotice gap={SDCPP_INSTALLABLE} />,
+      <EngineMissingNotice gap={SDCPP_INSTALLABLE} text="Klein runs on it, which is not installed yet." />,
+      <EngineMissingDetail gap={SDCPP_INSTALLABLE} installed />,
+      <EngineMissingDetail gap={SDCPP_INSTALLABLE} installed={false} />,
+    ]) {
+      const html = renderToStaticMarkup(screen);
+      expect(html).toContain("The stable-diffusion.cpp engine is installed. The app is checking it now…");
+      expect(html).not.toMatch(/not installed|Downloads|also installs/);
+      expect(buttons(html)).toEqual([]);
+    }
+    expect(engineStatusText(SDCPP_INSTALLABLE, "checking")).toBe("stable-diffusion.cpp engine not ready yet");
+  });
+
+  it("gives the reason, and a way to check again, when the data read after the install still misses it", async () => {
+    const { store, changes } = await installed();
+    let gap = SDCPP_INSTALLABLE;
+    const screen = mountHook(() => store.useSdcppCheck(gap));
+    expect(screen.now).toBeNull();
+    await store.installSdcpp();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(screen.now).toBe("checking");
+    expect(api.getSdcppStatus).not.toHaveBeenCalled();
+    gap = { ...SDCPP_INSTALLABLE }; // the ready check answered, or the catalogue
+    screen.rerender();
+    expect(screen.now).toBe("still");
+    expect(engineMissingText(gap, "still")).toBe("The stable-diffusion.cpp engine is installed, but the app still does not find it for this model. Check again, or restart the app.");
+    expect(engineMissingText({ ...gap, build: 1213, minBuild: 1300 }, "still")).toContain("needs stable-diffusion.cpp build 1300 or newer");
+
+    const before = changes();
+    store.recheckSdcpp();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(changes()).toBe(before + 1); // every screen reads its data again
+    expect(screen.now).toBe("checking");
+    screen.unmount();
+  });
+
+  it("asks what became of the program when it is still missed: one that no longer starts has its reason and the button again", async () => {
+    const { store, EngineMissingNotice } = await installed();
+    let gap = SDCPP_INSTALLABLE;
+    const screen = mountHook(() => store.useSdcppCheck(gap));
+    await store.installSdcpp();
+    await vi.advanceTimersByTimeAsync(0);
+    api.getSdcppStatus.mockResolvedValueOnce(answer({ phase: "done" }, { unusedBuild: true, removable: true }));
+    gap = { ...SDCPP_INSTALLABLE };
+    screen.rerender();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(api.getSdcppStatus).toHaveBeenCalledTimes(1);
+    expect(screen.now).toBeNull();
+    const html = renderToStaticMarkup(<EngineMissingNotice gap={gap} />);
+    expect(html).toContain("it is damaged or does not start on this computer. Install it again, or remove it.");
+    expect(buttons(html)).toEqual(["Install (48.8 MB)"]);
+    screen.unmount();
+  });
+
+  it("does not check for ever: a request that failed ends it too, also on a screen that is opened later", async () => {
+    const { store } = await installed();
+    const screen = mountHook(() => store.useSdcppCheck(SDCPP_INSTALLABLE));
+    await store.installSdcpp();
+    await vi.advanceTimersByTimeAsync(store.CHECK_LIMIT_MS - 1);
+    expect(screen.now).toBe("checking");
+    await vi.advanceTimersByTimeAsync(1);
+    expect(screen.now).toBe("still");
+    const later = mountHook(() => store.useSdcppCheck(SDCPP_INSTALLABLE));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(later.now).toBe("still");
+    screen.unmount();
+    later.unmount();
+  });
+
+  it("is only about an install that helps: not an update, an own build that is too old, or a computer without a build", async () => {
+    const { store } = await fresh();
+    const check = async (over: Partial<SdcppStatus>, gap: EngineMissing = SDCPP_INSTALLABLE) => {
+      api.startSdcppInstall.mockResolvedValueOnce(answer({}, over));
+      await store.installSdcpp();
+      const screen = mountHook(() => store.useSdcppCheck(gap));
+      screen.unmount();
+      return screen.now;
+    };
+    expect(await check({ source: "installed", installed: true, path: "/x/sd", updateAvailable: true })).toBeNull();
+    expect(await check({ source: "own", path: "/y/sd", ownBuildOutdated: 1213 })).toBeNull();
+    expect(await check({ source: "bundled", path: "/z/sd" }, SDCPP_MISSING)).toBeNull();
+    expect(await check({ source: "own", path: "/y/sd" })).toBe("checking");
+    expect(await check({ source: "own", path: "/y/sd" }, MFLUX_MISSING)).toBeNull();
   });
 });
 

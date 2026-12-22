@@ -7,6 +7,7 @@ import { RunEstimateStrip, type EstimateBasis, type EstimateRisk } from "../../c
 import { engineMissingText } from "../../components/studio/engineText";
 import { dangerBlocked } from "../../components/studioGating";
 import type { useBusyAdvice } from "../../hooks/useBusyAdvice";
+import { useSdcppCheck } from "../../hooks/useSdcppInstall";
 import type { ImageModelVariant, ImageRuntimeStatus } from "../../types";
 import type { assessImageGenerationSafety } from "../../utils/images";
 
@@ -44,6 +45,7 @@ export function ImageStudioGenerateStrip({
   onSubmit,
 }: ImageStudioGenerateStripProps) {
   const { t } = useTranslation("studio");
+  const engineCheck = useSdcppCheck(selectedImageVariant?.engineMissing, selectedImageVariant?.id);
   const imageGenerateBlockedByDanger = dangerBlocked(imageSafety.riskLevel, dangerOverrideAck);
   // No real model, engine or runtime: Generate stays off and says why, as in Video Studio (the backend refuses too).
   const imageNotReadyReason: string | null = !selectedImageVariant || imageBusy
@@ -54,7 +56,7 @@ export function ImageStudioGenerateStrip({
           name: selectedImageVariant.name,
         })
       : selectedImageVariant.engineMissing
-        ? engineMissingText(selectedImageVariant.engineMissing)
+        ? engineMissingText(selectedImageVariant.engineMissing, engineCheck)
       : variantEngine !== "mflux" && variantEngine !== "sdcpp" && !imageRuntimeStatus.realGenerationAvailable
         ? (imageRuntimeStatus.message || t("imageStudio.disabled.runtimeNotReady", { defaultValue: "Image runtime is not ready." }))
         : null;

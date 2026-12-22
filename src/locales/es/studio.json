@@ -4626,6 +4626,10 @@
     "alsoInstalls": "También instala {engine}",
     "noBuild": "Este modelo funciona con {engine}, que la app no puede instalar en este ordenador. {reason}",
     "outdated": "Este modelo necesita {engine} build {needed} o posterior. El que se usa es el build {build}.",
-    "statusOutdated": "{engine} es demasiado antiguo para este modelo"
+    "statusOutdated": "{engine} es demasiado antiguo para este modelo",
+    "checking": "El motor {engine} está instalado. La app lo está comprobando…",
+    "still": "El motor {engine} está instalado, pero la app aún no lo encuentra para este modelo. Comprueba de nuevo o reinicia la app.",
+    "statusNotReady": "Motor {engine} aún no está listo",
+    "checkAgain": "Comprobar de nuevo"
   }
 }

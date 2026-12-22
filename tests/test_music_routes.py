@@ -121,6 +121,20 @@ class MusicRouteTests(_RouteBox):
         flac = (music_env.library_dir() / f"{item['id']}.flac").read_bytes()
         self.assertNotIn(b"secret line", flac)
 
+    def test_the_model_is_told_the_language_only_when_it_is_known(self) -> None:
+        real, sent = self.worker.request, []
+
+        def request(cmd, *args, **kwargs):
+            if cmd == "generate":
+                sent.append(kwargs["vocal_language"])
+            return real(cmd, *args, **kwargs)
+
+        song = {"caption": "chanson", "lyrics": "[verse]\nla mer est calme", "seconds": 20}
+        with mock.patch.object(self.worker, "request", request):
+            for body in (song, {**song, "vocalLanguage": "fr"}, INSTRUMENTAL):
+                self.assertEqual(self.client.post("/api/music/generate", json=body).status_code, 200)
+        self.assertEqual(sent, ["unknown", "fr", "unknown"])
+
     def test_validation_limits(self) -> None:
         bad = [
             {**INSTRUMENTAL, "caption": "x" * 513},

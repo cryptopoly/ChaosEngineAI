@@ -498,7 +498,7 @@ def generate(
     """Run one text-to-music request; returns the saved library items, the seed and the timings.
 
     ``request`` keys: model, caption, lyrics, instrumental, seconds, variations, bpm, key, seed,
-    vocalLanguage, timeSignature, title, source. ``progress`` is a ``ProgressTracker``.
+    vocalLanguage (of the lyrics, when known), timeSignature, title, source. ``progress`` is a ``ProgressTracker``.
     """
     from backend_service.music_client import generate_timeout_s, stall_limits
 
@@ -548,7 +548,7 @@ def generate(
                 caption=request.get("caption") or "",
                 lyrics="[Instrumental]" if request.get("instrumental") else (request.get("lyrics") or ""),
                 instrumental=bool(request.get("instrumental")),
-                vocal_language=request.get("vocalLanguage") or defaults.get("vocalLanguage") or "en",
+                vocal_language=request.get("vocalLanguage") or "unknown",  # ACE-Step's own default
                 seconds=seconds,
                 bpm=request.get("bpm"),
                 key=request.get("key"),

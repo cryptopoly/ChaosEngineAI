@@ -8,8 +8,8 @@
  *
  * * ``applyRatioPreset`` — flip the ratio dropdown + push the matching
  *   width/height into the form.
- * * ``applyQualityPreset`` — flip the quality dropdown + push the matching
- *   steps/guidance into the form.
+ * * ``applyQualityPreset`` — flip the quality choice + push the model's
+ *   step count for it into the form.
  * * ``openStudio`` — switch to the Image Studio tab, optionally selecting
  *   a model first; clears the global error banner so a stale error from
  *   another tab doesn't follow the user across.
@@ -22,7 +22,8 @@
  * Phase 2c-5 refactor. Pure setter calls — no async, no API.
  */
 
-import { IMAGE_RATIO_PRESETS, IMAGE_QUALITY_PRESETS } from "../../constants";
+import { IMAGE_AYS_STEPS, IMAGE_RATIO_PRESETS, IMAGE_QUALITY_PRESETS, isFlowMatchingRepo } from "../../constants";
+import type { StepPresets } from "../../utils/stepPresets";
 import type {
   ImageQualityPreset,
   TabId,
@@ -49,6 +50,30 @@ export function applyRatioPreset(presetId: RatioPresetId, deps: RatioDeps): void
   deps.setImageHeight(preset.height);
 }
 
+type StepsOf = {
+  defaultSteps?: number | null;
+  cfgOverride?: number | null;
+  stepPresets?: StepPresets | null;
+} | null | undefined;
+
+/** The step count behind each quality preset for this model; a model that names none gets the app's own counts. */
+export function imageStepPresets(variant: StepsOf): StepPresets {
+  if (variant?.stepPresets) return variant.stepPresets;
+  const own = (id: ImageQualityPreset) => IMAGE_QUALITY_PRESETS.find((item) => item.id === id)!.steps;
+  return { fast: own("fast"), balanced: own("balanced"), quality: own("quality") };
+}
+
+/** The steps that run: an Align Your Steps sampler has its own schedule, whatever the Steps field says. The models
+ * the backend runs without a sampler choice (another engine, flow matching) keep the field's count. */
+export function imageRunSteps(
+  variant: { repo: string; engine?: string | null } | null | undefined,
+  steps: number,
+  sampler: string | null | undefined,
+): number {
+  const ays = sampler?.startsWith("ays_") && variant && !variant.engine && !isFlowMatchingRepo(variant.repo);
+  return ays ? IMAGE_AYS_STEPS : steps;
+}
+
 interface QualityDeps {
   setImageQualityPreset: (id: ImageQualityPreset) => void;
   setImageSteps: (steps: number) => void;
@@ -57,30 +82,31 @@ interface QualityDeps {
 
 export function applyQualityPreset(
   presetId: ImageQualityPreset,
+  variant: StepsOf,
   deps: QualityDeps,
 ): void {
   const preset = IMAGE_QUALITY_PRESETS.find((item) => item.id === presetId);
   if (!preset) return;
   deps.setImageQualityPreset(presetId);
-  deps.setImageSteps(preset.steps);
-  deps.setImageGuidance(preset.guidance);
+  deps.setImageSteps(imageStepPresets(variant)[presetId]);
+  // Quality is a step count: the model keeps its own guidance (M4). Only a model that names none takes the preset's.
+  if (!variant?.stepPresets) deps.setImageGuidance(preset.guidance);
 }
 
 /**
- * FU-472: the steps and guidance to set when a row is picked. A distilled or few-step row (``defaultSteps`` in
- * the catalog: FLUX 3 Klein 8, schnell 4) starts at its own values; FLUX 3 Klein opened at the Balanced
- * preset's 24 steps (13 s) where 8 is recommended (7.0 s measured). A row without its own values goes back to
- * the quality preset when the previous row had set its own, and is otherwise left alone (``null``).
+ * FU-472: the steps and guidance to set when a row is picked: its own (``defaultSteps`` and ``cfgOverride`` in the
+ * catalog), at the quality the user chose. A row without its own values goes back to the quality preset when the
+ * previous row had set its own, and is otherwise left alone (``null``).
  */
 export function stepsForPickedVariant(
-  variant: { defaultSteps?: number | null; cfgOverride?: number | null } | null | undefined,
+  variant: StepsOf,
   presetId: ImageQualityPreset,
   previousHadOwnSteps: boolean,
 ): { steps: number; guidance: number | null } | null {
   const own = variant?.defaultSteps;
   if (typeof own === "number" && Number.isFinite(own) && own > 0) {
     const cfg = variant?.cfgOverride;
-    return { steps: own, guidance: typeof cfg === "number" && Number.isFinite(cfg) ? cfg : null };
+    return { steps: variant?.stepPresets?.[presetId] ?? own, guidance: typeof cfg === "number" && Number.isFinite(cfg) ? cfg : null };
   }
   if (!previousHadOwnSteps) return null;
   const preset = IMAGE_QUALITY_PRESETS.find((item) => item.id === presetId) ?? IMAGE_QUALITY_PRESETS[1];

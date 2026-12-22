@@ -1,6 +1,8 @@
 import i18next from "i18next";
 import type { ImageModelFamily, ImageModelVariant, ImageOutputArtifact } from "../types";
 import type { ImageDiscoverTaskFilter, ImageDiscoverAccessFilter, ImageGalleryOrientationFilter } from "../types/image";
+import { fitReason, judgeByFit, usableFit, type MemoryFit } from "./fitMemory";
+import { openingModel } from "./openingModel";
 import { budgetAfterResidentModels, inferDeviceFromHostPlatform, residentModelNote } from "./videos";
 
 export function flattenImageVariants(families: ImageModelFamily[]): ImageModelVariant[] {
@@ -12,23 +14,45 @@ export function defaultImageVariantForFamily(family?: ImageModelFamily | null): 
   return family.variants.find((variant) => variant.id === family.defaultVariantId) ?? family.variants[0] ?? null;
 }
 
-/** FU-478: true when the row's engine is known to be missing here: a Nunchaku row while the Nunchaku package
- * is not installed. ``nunchakuAvailable`` is ``null`` until the backend has said, which counts as not missing. */
+/** FU-478: true when the row's engine is known to be missing here: the backend's mark (M1), or a Nunchaku row
+ * while the Nunchaku package is not installed. ``nunchakuAvailable`` is ``null`` until the backend has said, which
+ * counts as not missing. */
 export function imageVariantEngineMissing(
-  variant: Pick<ImageModelVariant, "nunchakuRepo">,
+  variant: Pick<ImageModelVariant, "nunchakuRepo" | "engineMissing">,
   nunchakuAvailable: boolean | null,
 ): boolean {
-  return Boolean(variant.nunchakuRepo) && nunchakuAvailable === false;
+  return Boolean(variant.engineMissing) || (Boolean(variant.nunchakuRepo) && nunchakuAvailable === false);
 }
 
-/** The row Image Studio opens on: the first installed row that can run here, else the first family's default. */
+/**
+ * The size a run is made at with Preview on, as the backend works it out: 512 px on the long edge, then raised to
+ * the model's smallest side (``_apply_draft_resolution`` and ``_apply_min_side`` in app.py).
+ */
+export function previewSize(width: number, height: number, minSide?: number | null): { width: number; height: number } {
+  const scale = 512 / Math.max(width, height);
+  const drafted = (side: number) => (scale >= 1 ? side : Math.max(256, Math.floor(Math.round(side * scale) / 8) * 8));
+  const size = { width: drafted(width), height: drafted(height) };
+  const raise = (minSide ?? 0) / Math.min(size.width, size.height);
+  if (raise <= 1) return size;
+  const raised = (side: number) => Math.round((side * raise) / 16) * 16;
+  return { width: raised(size.width), height: raised(size.height) };
+}
+
+/** Whether pictures can be made with this row now: it is installed and what it runs on is here. The one place that says so. */
+export function imageVariantUsable(variant: ImageModelVariant | null | undefined, nunchakuAvailable: boolean | null): boolean {
+  return variant?.availableLocally === true && !imageVariantEngineMissing(variant, nunchakuAvailable);
+}
+
+/** The row Image Studio opens on (see ``openingModel``), else the first family's default. */
 export function defaultImageVariantFor(
   families: ImageModelFamily[],
   nunchakuAvailable: boolean | null,
 ): ImageModelVariant | null {
   return (
-    flattenImageVariants(families).find(
-      (variant) => variant.availableLocally && !imageVariantEngineMissing(variant, nunchakuAvailable),
+    openingModel(
+      flattenImageVariants(families),
+      ["pictures", "pictures-look"],
+      (variant) => imageVariantUsable(variant, nunchakuAvailable),
     ) ?? defaultImageVariantForFamily(families[0])
   );
 }
@@ -163,10 +187,12 @@ function parseRecommendedImageResolution(value: string | null | undefined): { wi
   return { width, height };
 }
 
+/** The size to estimate from when the backend sent no fit figure. The catalogue's size comes first (M3): the Hub's
+ * ``coreWeightsGb`` adds up every weights file in the repo, which is several copies of the same model for SDXL. */
 export function imageVariantSizeForMemoryEstimate(variant: ImageModelVariant): number {
   const candidates = [
-    variant.coreWeightsGb,
     variant.sizeGb,
+    variant.coreWeightsGb,
     variant.onDiskGb,
     variant.repoSizeGb,
   ];
@@ -344,15 +370,10 @@ function estimateResidentModelGb(
   const hasExplicitQuant = Boolean(ggufFile);
   if (flux && hasExplicitQuant) {
     // GGUF image variants quantize only the FLUX transformer. Diffusers still
-    // loads the base repo's text encoders + VAE, and on Apple Silicon the
-    // Python process includes Metal allocator/watermark overhead. A real
-    // FLUX.1 Dev Q4_K_M run on a 64 GB M-series Mac sits around 43 GB in
-    // Activity Monitor despite the GGUF transformer being ~7 GB, so include
-    // that fixed pipeline residency rather than showing the transformer size
-    // as if it were the whole model.
-    if (device === "mps") return baseGb + 34.5;
+    // loads the base repo's text encoders + VAE (9.9 GB), and a picture works
+    // in about 4.5 GB; the catalogue's FLUX.1 rows count the same.
     if (device === "cuda") return baseGb + 11.5;
-    return baseGb + 18;
+    return device === "mps" ? baseGb + 14.4 : baseGb + 18;
   }
   if (flux && !hasExplicitQuant) {
     // Mirrors image_runtime.py:
@@ -419,6 +440,9 @@ function assessImageGenerationSafetyForBudget(opts: {
   ggufFile?: string | null;
   /** Variant ``engine`` from the catalog (``mflux`` / ``sdcpp``); absent for diffusers. */
   engine?: string | null;
+  /** The backend's verdict on this model here, and the size it is for: when it has a figure, that figure is used. */
+  fit?: MemoryFit | null;
+  recommendedResolution?: string | null;
   /** GB already held by loaded chat models (runtime status ``residentModelGb``). */
   otherResidentGb?: number | null;
   /** How many chat models hold it (``residentModelCount``), for the note's wording. */
@@ -503,6 +527,28 @@ function assessImageGenerationSafetyForBudget(opts: {
       effectiveDeviceWasInferred,
       reason: null,
       suggestion: null,
+    };
+  }
+
+  const fit = usableFit(opts.fit);
+  if (fit) {
+    const recommended = parseRecommendedImageResolution(opts.recommendedResolution);
+    const workingGb = (w: number, h: number) => estimateActivationGb(w, h, effectiveDevice, engine, fit.needGb);
+    const growthGb = Math.max(0, workingGb(width, height) - workingGb(recommended.width, recommended.height));
+    const freeGb = budgetAfterResidentModels(fit.usableGb, opts.otherResidentGb);
+    const judged = judgeByFit(fit, growthGb, freeGb);
+    return {
+      riskLevel: judged.riskLevel,
+      estimatedPeakGb: judged.peakGb,
+      modelFootprintGb: fit.needGb,
+      deviceMemoryGb: totalMemoryGb,
+      exceedsDevice: judged.peakGb > freeGb,
+      effectiveDevice,
+      effectiveDeviceWasInferred,
+      reason: fitReason(fit, judged, freeGb),
+      suggestion: judged.riskLevel !== "safe" && growthGb > 0 && !judged.modelTooLarge
+        ? { ...recommended, label: `${recommended.width}×${recommended.height}` }
+        : null,
     };
   }
 

@@ -1,0 +1,30 @@
+/* A saved picture that is still on its way, or that cannot be shown. The class of the picture itself sets the size. */
+.output-image-wait,
+.output-image-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  color: var(--muted);
+  font-size: 0.84rem;
+  text-align: center;
+}
+.output-image-failed {
+  background: rgba(var(--tint-rgb), 0.04);
+}
+/* A card's preview is near black in both themes. */
+.gallery-card__preview > .output-image-wait,
+.gallery-card__preview > .output-image-failed {
+  color: #b8c0c8;
+}
+.output-image-failed > svg {
+  flex: 0 0 auto;
+}
+.output-image-wait.input-image-thumb,
+.output-image-failed.input-image-thumb {
+  width: 44px;
+  height: 44px;
+}

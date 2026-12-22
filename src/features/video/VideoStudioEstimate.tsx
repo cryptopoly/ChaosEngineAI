@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { RunEstimateStrip } from "../../components/RunEstimateStrip";
 import { SlowRowNote } from "../../components/SlowRowNote";
 import { variantSeconds } from "../../utils/timeEstimate";
+import { videoRunSteps } from "../../utils/videos";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import type { VideoStudioRun } from "./useVideoStudioRun";
 import { formatCapacityGb } from "./videoCapacity";
@@ -15,6 +16,8 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
   const { t } = useTranslation("studio");
   const variant = p.selectedVideoVariant;
   const { generationSafety } = run;
+  // Fast preview runs the quick sibling, not the chosen model.
+  const runs = m.fastPreviewActive ? m.fastPreviewSibling : variant;
 
   return (
     <>
@@ -25,7 +28,7 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
       */}
       <RunEstimateStrip
         hideUnknown
-        seconds={variantSeconds(variant, "video", { width: p.videoWidth, height: p.videoHeight, frames: p.videoNumFrames, steps: p.videoSteps })}
+        seconds={variantSeconds(runs, "video", { width: p.videoWidth, height: p.videoHeight, frames: p.videoNumFrames, steps: videoRunSteps(runs, p.videoSteps) })}
         peakGb={variant ? generationSafety.estimatedPeakGb : null}
         totalGb={variant ? generationSafety.deviceMemoryGb : null}
         diskMb={null}

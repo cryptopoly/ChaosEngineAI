@@ -1,4 +1,6 @@
 import i18next from "i18next";
+import { fitReason, judgeByFit, usableFit, type MemoryFit } from "./fitMemory";
+import { openingModel } from "./openingModel";
 import type { VideoModelFamily, VideoModelVariant, VideoRuntimeStatus } from "../types";
 import type { VideoDiscoverTaskFilter } from "../types/video";
 
@@ -11,12 +13,28 @@ export function defaultVideoVariantForFamily(family?: VideoModelFamily | null): 
   return family.variants.find((variant) => variant.id === family.defaultVariantId) ?? family.variants[0] ?? null;
 }
 
+/** Whether clips can be made with this row now: it is installed and what it runs on is here. The one place that says so. */
+export function videoVariantUsable(variant: VideoModelVariant | null | undefined): boolean {
+  return variant?.availableLocally === true && !variant.engineMissing;
+}
+
+/** The row Video Studio opens on (see ``openingModel``), else the first family's default. */
+export function defaultVideoVariantFor(families: VideoModelFamily[]): VideoModelVariant | null {
+  return openingModel(flattenVideoVariants(families), ["clip-from-words", "clip-from-picture"], videoVariantUsable)
+    ?? defaultVideoVariantForFamily(families[0]);
+}
+
 export function findVideoVariantById(families: VideoModelFamily[], variantId: string): VideoModelVariant | null {
   for (const family of families) {
     const match = family.variants.find((variant) => variant.id === variantId);
     if (match) return match;
   }
   return null;
+}
+
+/** The steps that run: a model whose engine sets the count itself (`fixedSteps`) keeps its own. */
+export function videoRunSteps(variant: VideoModelVariant | null | undefined, steps: number): number {
+  return variant?.fixedSteps ? variant.defaultSteps ?? steps : steps;
 }
 
 export function findVideoVariantByRepo(
@@ -520,6 +538,9 @@ function cudaVideoActivationGb(latentTokens: number): number {
   return (latentTokens / 1000) * CUDA_VIDEO_GB_PER_1K_TOKENS;
 }
 
+/** The share of a pipeline's figure still on the card while it denoises, when the runtime offloads by model. */
+const CUDA_OFFLOADED_SHARE = 0.55;
+
 /** True when the runtime would place this pipeline with model CPU offload on a card of ``budgetGb``. */
 function cudaOffloadsByModel(modelFootprintGb: number, budgetGb: number): boolean {
   return (
@@ -541,7 +562,7 @@ function estimateVideoRequestPeakGb(opts: {
     // Linear activation term (``cudaVideoActivationGb``): whole pipeline plus activations when it stays on the
     // card, one component at a time (0.55 of it) plus activations when the runtime offloads by model.
     return cudaOffloadsByModel(modelFootprintGb, cudaBudgetGb)
-      ? modelFootprintGb * 0.55 + attentionPeakGb
+      ? modelFootprintGb * CUDA_OFFLOADED_SHARE + attentionPeakGb
       : modelFootprintGb + attentionPeakGb;
   }
   if (device === "cuda" && hasRuntimeFootprintOverride && modelFootprintGb > 0) {
@@ -629,6 +650,36 @@ function ltxGrowthGb(latentTokens: number): number {
   return Math.max(0, latentTokens - LTX_REFERENCE_TOKENS) * LTX_GB_PER_TOKEN;
 }
 
+interface VideoClipSize {
+  width: number;
+  height: number;
+  numFrames: number;
+}
+
+function latentTokensOf(clip: VideoClipSize): number {
+  return Math.ceil(clip.width / 16) * Math.ceil(clip.height / 16) * Math.ceil(clip.numFrames / 4);
+}
+
+/** The clip made smaller until ``enough`` says stop (or nothing is left to take off). Fewer frames first (the
+ * biggest single lever), then the resolution in 64-px steps. Frames stay at ``(n - 1) % 4 == 0`` (Wan / LTX), so the
+ * suggestion can be applied as it is; duplicated from useVideoState's ``clampNumFrames`` so this has no hook import. */
+function smallerClip(clip: VideoClipSize, enough: (clip: VideoClipSize) => boolean): VideoClipSize {
+  let { width, height, numFrames } = clip;
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    if (enough({ width, height, numFrames })) break;
+    if (numFrames > 17) {
+      numFrames = Math.max(17, Math.floor(numFrames * 0.6));
+      numFrames -= (numFrames - 1) % 4;
+    } else if (width > 480 || height > 320) {
+      width = Math.max(480, Math.floor((width * 0.75) / 64) * 64);
+      height = Math.max(320, Math.floor((height * 0.75) / 64) * 64);
+    } else {
+      break;
+    }
+  }
+  return { width, height, numFrames };
+}
+
 export function assessVideoGenerationSafety(opts: Parameters<typeof assessVideoGenerationSafetyForBudget>[0]): VideoGenerationSafety {
   const result = assessVideoGenerationSafetyForBudget(opts);
   const note = result.reason ? residentModelNote(opts.otherResidentGb, opts.otherResidentCount) : null;
@@ -667,6 +718,10 @@ function assessVideoGenerationSafetyForBudget(opts: {
   otherResidentGb?: number | null;
   /** How many chat models hold it (``residentModelCount``), for the note's wording. */
   otherResidentCount?: number | null;
+  /** The backend's verdict on this model here, and the clip it is for: when it has a figure, that figure is used. */
+  fit?: MemoryFit | null;
+  recommendedResolution?: string | null;
+  recommendedFrames?: number | null;
   /** True for engines that do not run a full-size attention pass (ltx-2-mlx
    * denoises at half size, then tiles): the peak is the resident footprint, and
    * the diffusers attention heuristic would warn about 42 GB where 18 GB was
@@ -770,8 +825,7 @@ function assessVideoGenerationSafetyForBudget(opts: {
     };
   }
 
-  const latentTokens =
-    Math.ceil(width / 16) * Math.ceil(height / 16) * Math.ceil(numFrames / 4);
+  const latentTokens = latentTokensOf({ width, height, numFrames });
   const linearCuda = effectiveDevice === "cuda" && !opts.skipAttentionEstimate;
   const activationGb = (tokens: number): number => (
     opts.skipAttentionEstimate
@@ -780,6 +834,54 @@ function assessVideoGenerationSafetyForBudget(opts: {
         ? cudaVideoActivationGb(tokens)
         : estimatePeakAttentionBytes(tokens, effectiveDevice) / 1024 ** 3
   );
+  const judgedFit = usableFit(opts.fit);
+  if (judgedFit) {
+    const recommended = {
+      ...parseRecommendedVideoResolution(opts.recommendedResolution),
+      numFrames: opts.recommendedFrames ?? numFrames,
+    };
+    const nf4Gb = effectiveDevice === "cuda" && useNf4 ? nf4RuntimeFootprintForRepo(repo, judgedFit.needGb) : null;
+    const fit = nf4Gb == null ? judgedFit : { ...judgedFit, needGb: Math.min(judgedFit.needGb, nf4Gb) };
+    const freeGb = budgetAfterResidentModels(fit.usableGb, opts.otherResidentGb);
+    const offloads = linearCuda && cudaOffloadsByModel(fit.needGb, totalMemoryGb);
+    const judgeClip = (clip: VideoClipSize) => {
+      const workingGb = activationGb(latentTokensOf(clip));
+      let growthGb = workingGb - activationGb(latentTokensOf(recommended));
+      // With the model's parts moved on and off the card, the figure is the peak of its largest phase, and a larger
+      // clip adds to it only once the denoising itself takes more than that.
+      if (offloads && growthGb > 0) {
+        growthGb = Math.min(growthGb, Math.max(0, fit.needGb * CUDA_OFFLOADED_SHARE + workingGb - fit.needGb));
+      }
+      // A smaller clip frees memory on a graphics card (measured there). The memory check before a run on shared
+      // memory asks for the model's whole figure at any size, so it is not counted there.
+      return judgeByFit(fit, linearCuda ? growthGb : Math.max(0, growthGb), freeGb);
+    };
+    const clip = { width, height, numFrames };
+    const judged = judgeClip(clip);
+    let suggested: VideoClipSize | null = null;
+    if (judged.riskLevel !== "safe" && !judged.modelTooLarge) {
+      suggested = latentTokens > latentTokensOf(recommended) ? recommended : null;
+    } else if (judged.riskLevel !== "safe" && linearCuda) {
+      const smaller = smallerClip(clip, (next) => judgeClip(next).riskLevel !== "danger");
+      suggested = judgeClip(smaller).riskLevel === "danger" ? null : smaller;
+    }
+    return {
+      riskLevel: judged.riskLevel,
+      latentTokens,
+      estimatedPeakGb: judged.peakGb,
+      modelFootprintGb: fit.needGb,
+      deviceMemoryGb: totalMemoryGb,
+      exceedsDevice: judged.peakGb > freeGb,
+      effectiveDevice,
+      effectiveDeviceWasInferred,
+      reason: fitReason(fit, judged, freeGb),
+      suggestion: suggested && {
+        ...suggested,
+        label: `${suggested.width}×${suggested.height} · ${suggested.numFrames} frames`,
+      },
+    };
+  }
+
   const attentionPeakGb = activationGb(latentTokens);
   const estimatedPeakGb = estimateVideoRequestPeakGb({
     modelFootprintGb,
@@ -889,40 +991,16 @@ function assessVideoGenerationSafetyForBudget(opts: {
     };
   }
 
-  // Normal suggestion loop. Halve the frame count first (biggest single
-  // lever because latent seq length is linear in frames but the QK^T cost
-  // is quadratic in sequence length); if still over budget, nudge
-  // resolution down in 64-px steps. Snap frames to ``(n - 1) % 4 == 0``
-  // (Wan / LTX requirement) so the suggestion we hand back is directly
-  // applicable — duplicated from useVideoState's ``clampNumFrames`` rather
-  // than imported so this util has no hook dependency.
-  let suggestedFrames = numFrames;
-  let suggestedWidth = width;
-  let suggestedHeight = height;
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const tokens =
-      Math.ceil(suggestedWidth / 16)
-      * Math.ceil(suggestedHeight / 16)
-      * Math.ceil(suggestedFrames / 4);
+  const suggested = smallerClip({ width, height, numFrames }, (clip) => {
     const peakGb = estimateVideoRequestPeakGb({
       modelFootprintGb,
-      attentionPeakGb: activationGb(tokens),
+      attentionPeakGb: activationGb(latentTokensOf(clip)),
       device: effectiveDevice,
       hasRuntimeFootprintOverride,
       cudaBudgetGb: linearCuda ? budgetGb : undefined,
     });
-    if (peakGb / budgetGb < safeRatioTarget) break;
-    if (suggestedFrames > 17) {
-      suggestedFrames = Math.max(17, Math.floor(suggestedFrames * 0.6));
-      const remainder = (suggestedFrames - 1) % 4;
-      if (remainder !== 0) suggestedFrames = suggestedFrames - remainder;
-    } else if (suggestedWidth > 480 || suggestedHeight > 320) {
-      suggestedWidth = Math.max(480, Math.floor((suggestedWidth * 0.75) / 64) * 64);
-      suggestedHeight = Math.max(320, Math.floor((suggestedHeight * 0.75) / 64) * 64);
-    } else {
-      break;
-    }
-  }
+    return peakGb / budgetGb < safeRatioTarget;
+  });
 
   const breakdown =
     modelFootprintGb > 0
@@ -944,10 +1022,8 @@ function assessVideoGenerationSafetyForBudget(opts: {
     effectiveDeviceWasInferred,
     reason,
     suggestion: {
-      width: suggestedWidth,
-      height: suggestedHeight,
-      numFrames: suggestedFrames,
-      label: `${suggestedWidth}×${suggestedHeight} · ${suggestedFrames} frames`,
+      ...suggested,
+      label: `${suggested.width}×${suggested.height} · ${suggested.numFrames} frames`,
     },
   };
 }

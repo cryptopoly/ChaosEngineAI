@@ -157,16 +157,12 @@ class RoutingTests(unittest.TestCase):
             self.assertIn(repo, _NO_DIFFUSERS_PIPELINE)
 
     def test_kandinsky_pipeline_and_defaults(self) -> None:
-        from backend_service.video_runtime.repos import (
-            IMAGE_TO_VIDEO_REGISTRY,
-            PIPELINE_REGISTRY,
-            _VIDEO_PIPELINE_DEFAULTS,
-        )
+        from backend_service.video_runtime.repos import IMAGE_TO_VIDEO_REGISTRY, PIPELINE_REGISTRY
 
         self.assertEqual(PIPELINE_REGISTRY[KANDINSKY]["class_name"], "Kandinsky6TI2VAPipeline")
         self.assertEqual(IMAGE_TO_VIDEO_REGISTRY[KANDINSKY], {"class_name": "Kandinsky6TI2VAPipeline", "endImage": False})
-        self.assertEqual(_VIDEO_PIPELINE_DEFAULTS[KANDINSKY]["steps"], 10)
-        self.assertEqual(_VIDEO_PIPELINE_DEFAULTS[KANDINSKY]["guidance"], 1.0)
+        row = _variant(VIDEO_MODEL_FAMILIES, KANDINSKY)
+        self.assertEqual((row["defaultSteps"], row["cfgOverride"]), (10, 1.0))
 
     def test_flux3_studio_inputs(self) -> None:
         from backend_service.helpers.images import _image_variant_inputs

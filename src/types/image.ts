@@ -74,9 +74,12 @@ export interface ImageModelVariant {
   engine?: string | null;
   /** False when the variant's engine has no guidance / negative-prompt input; the Studio hides it. */
   acceptsGuidance?: boolean;
-  /** Distilled or few-step rows: the steps and guidance the Studio starts from when the row is picked (FU-472). */
+  /** The steps and guidance the model's authors ask for: what the Studio starts from when the row is picked (FU-472). */
   defaultSteps?: number | null;
   cfgOverride?: number | null;
+  /** The quality presets of the row, from its own count; and whether its engine sets steps and guidance itself (M4). */
+  stepPresets?: import("../utils/stepPresets").StepPresets | null;
+  fixedSteps?: boolean;
   /** Reference images the variant takes (0 = none). 1 = a start image with a strength; more = edit / re-draw. */
   maxReferenceImages?: number;
   acceptsNegativePrompt?: boolean;
@@ -141,6 +144,8 @@ export interface ImageModelVariant {
   pictureInput?: import("./advice").PictureInput;
   /** The jobs this row is the recommended (or the much faster) pick for on this computer. */
   advice?: import("./advice").ModelAdvicePick[];
+  /** Set while the program this row runs on is not installed (M1). */
+  engineMissing?: import("./advice").EngineMissing | null;
   /** Settings that work best for this model on this machine (Studio panel). */
   recommendedSettings?: RecommendedSettings | null;
   /** Largest allowed edge in px for this model; the Studio inputs clamp to it (default 4096). */
@@ -185,6 +190,7 @@ export interface ImageOutputArtifact {
   seed: number;
   createdAt: string;
   durationSeconds: number;
+  /** Where the picture is, not the picture: show it with `OutputImage`, which signs in and fetches it. */
   previewUrl: string;
   imagePath?: string | null;
   metadataPath?: string | null;
@@ -192,6 +198,9 @@ export interface ImageOutputArtifact {
   runtimeNote?: string | null;
   qualityPreset?: ImageQualityPreset | null;
   draftMode?: boolean | null;
+  /** The pictures it was made from, and how closely the first was followed (a model that takes one). */
+  referenceImagePaths?: string[] | null;
+  imageStrength?: number | null;
   /** Set on an upscaled picture: how much larger, and what it was made from. */
   upscale?: ImageUpscaleInfo | null;
   /** Set when a Storyboard batch made it: the project and shot it belongs to. */
@@ -300,6 +309,5 @@ export interface ImageRuntimeStatus {
 
 export interface ImageGenerationResponse {
   artifacts: ImageOutputArtifact[];
-  outputs: ImageOutputArtifact[];
   runtime?: ImageRuntimeStatus;
 }

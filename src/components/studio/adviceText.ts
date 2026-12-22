@@ -4,6 +4,7 @@
  * the backend (`pictureInput` and `advice` on each catalogue row); nothing here names a model.
  */
 import type { AdviceJob, ModelAdvicePick, PictureInput } from "../../types";
+import { engineComesWithText, engineMissingText } from "./engineText";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
 
@@ -83,8 +84,11 @@ export function adviceLicenceText(t: TFn, pick: ModelAdvicePick): string | null 
     : t("advice.licenceLimited", { licence: pick.licence.name, defaultValue: "{licence}: limits commercial use." });
 }
 
-/** "Accept its terms on Hugging Face before the download." for a model still to get whose files sit behind its terms. */
-export function adviceGatedText(t: TFn, pick: ModelAdvicePick): string | null {
-  if (!pick.gated || pick.installed) return null;
-  return t("advice.gated", { defaultValue: "Accept its terms on Hugging Face before the download." });
+/** What to know before getting a model: its terms to accept on Hugging Face, and the engine its download brings (or,
+ * for a model on disk, the engine it still needs). Null when there is nothing to say. */
+export function adviceBeforeText(t: TFn, pick: ModelAdvicePick): string | null {
+  const gap = pick.engineMissing;
+  const engine = gap ? (pick.installed ? null : engineComesWithText(gap)) ?? engineMissingText(gap) : null;
+  const terms = pick.gated && !pick.installed ? t("advice.gated", { defaultValue: "Accept its terms on Hugging Face before the download." }) : null;
+  return [terms, engine].filter(Boolean).join(" ") || null;
 }

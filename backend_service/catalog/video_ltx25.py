@@ -62,6 +62,10 @@ _COMMON: dict[str, Any] = {
     "gatedLicenceUrl": f"https://huggingface.co/{LTX25_REPO}",
     "licence": licences.LTX_2_X_COMMUNITY,
     "sizeGb": 71.1,
+    # Lightricks' distilled schedule: 8 steps, no guidance (it sets both itself).
+    "defaultSteps": 8,
+    "cfgOverride": 1.0,
+    "fixedSteps": True,
     "recommendedResolution": "768x512",
     "defaultDurationSeconds": 4.0,
     "downloadFiles": LTX25_DOWNLOAD_FILES,
@@ -134,8 +138,8 @@ LTX25_NVIDIA_FAMILY: dict[str, Any] = {
             "note": (
                 "Distilled LTX-2.5 at full precision: stereo sound, 8 steps, no guidance. About 76 GB in memory "
                 "(estimate): for 80 GB NVIDIA cards and unified-memory machines such as the DGX Spark. Smaller "
-                "cards should use the 4-bit row. Takes a start picture and an end picture. Memory and speed are "
-                "not measured. " + LICENCE_NOTE
+                "cards should use the 4-bit row. Takes a start picture and an end picture. "
+                + LICENCE_NOTE
             ),
         },
     ],

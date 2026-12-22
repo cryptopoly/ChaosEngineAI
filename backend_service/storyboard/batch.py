@@ -65,11 +65,14 @@ MakeClip = Callable[[Shot, Project, "Path | None"], GenResult]
 # ``stillWidth`` ... ``clipFps``: the size each half was made at (``quality.py``; ``width`` / ``height`` are the last half's).
 # ``stillClock`` / ``clipClock``: "slot" when that time started once the heavy slot was held (older times may include
 # the wait in the queue; the estimate prefers these). ``stillRefs``: how many reference pictures the still was made with.
+# ``stillSteps`` / ``clipSteps``: the steps that half really ran, left out when its engine did not say (``steps`` alone
+# is the still's, from before each half had its own). None of these is in the fingerprint.
 _SETTING_KEYS = ("model", "seed", "steps", "width", "height", "frames", "fps", "guidance", "stillSeconds", "clipSeconds",
                  "stillModel", "clipModel", "stillSeed", "clipSeed", "style", "cast", "castNote",
-                 "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock", "stillRefs")
+                 "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock", "stillRefs",
+                 "stillSteps", "clipSteps")
 # What a clip-only take keeps of the still, the style and cast it went in with among them (B1512: deps.fingerprint).
-_STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs", "style", "cast", "castNote")
+_STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs", "stillSteps", "style", "cast", "castNote")
 KEEP_BATCHES = 20
 _OPEN_STATES = ("queued", "running", "paused")  # a record still waiting, making or resumable: never pruned
 BATCHES: dict[str, "Batch"] = {}
@@ -222,7 +225,8 @@ def put_media(folder: Path, shot: Shot, take: Take, kind: str, path: Path, info:
     src = media.resolve_source(str(path), {"image"} if kind == "still" else {"video"})
     rel = f"media/{shot.id}/{take.id}/{kind}{src.suffix.lower()}"
     digest = media.ingest(folder, src, rel)
-    settings = {**take.settings, **_clean_settings(info.get("settings") or {})}
+    replaced = ("steps", "stillSteps") if kind == "still" else ("clipSteps",)  # never the count of the half this replaces
+    settings = {**{k: v for k, v in take.settings.items() if k not in replaced}, **_clean_settings(info.get("settings") or {})}
     if kind == "still":
         take.still, take.hashes = rel, {**take.hashes, "still": digest}
     else:

@@ -30,6 +30,14 @@ interface World {
   variant?: Record<string, unknown>;
 }
 
+/** What the backend says of the 9 GB row on the computer of the test; the one served is for the computer it runs on. */
+function fitOn(world: World) {
+  const usableGb = world.device === "mps" ? 51.8 : world.deviceMemoryGb ?? 24;
+  const share = 9 / usableGb;
+  const status = share <= 0.7 ? "fits" : share <= 0.92 ? "tight" : "wont-fit";
+  return { status, needGb: 9, usableGb, headroomPct: Math.round((1 - share) * 100), reason: "About 9 GB while it runs", basis: "estimated" };
+}
+
 /** One installed image model, a working runtime and, when asked, saved images. */
 async function mockImageWorld(page: Page, world: World = {}): Promise<void> {
   await page.route("**/api/workspace", async (route) => {
@@ -50,7 +58,7 @@ async function mockImageWorld(page: Page, world: World = {}): Promise<void> {
     for (const family of body.families ?? []) {
       for (const variant of family.variants ?? []) {
         if (done || variant.engine === "mflux" || variant.engine === "sdcpp" || variant.gated) continue;
-        Object.assign(variant, { availableLocally: true, hasLocalData: true, sizeGb: 6, coreWeightsGb: 6, onDiskGb: 6, repoSizeGb: 6, runtimeFootprintGb: 9, runtimeFootprintCudaGb: 9, runtimeFootprintMpsGb: 9, runtimeFootprintCpuGb: 9, maxSide: 4096, maxPixels: null, defaultSteps: null, recommendedSettings: null }, world.variant ?? {});
+        Object.assign(variant, { availableLocally: true, hasLocalData: true, sizeGb: 6, coreWeightsGb: 6, onDiskGb: 6, repoSizeGb: 6, runtimeFootprintGb: 9, runtimeFootprintCudaGb: 9, runtimeFootprintMpsGb: 9, runtimeFootprintCpuGb: 9, maxSide: 4096, maxPixels: null, defaultSteps: null, stepPresets: null, cfgOverride: null, acceptsGuidance: true, acceptsNegativePrompt: true, recommendedSettings: null, fit: fitOn(world) }, world.variant ?? {});
         done = true;
       }
     }
@@ -235,6 +243,16 @@ test("closed groups show their summary; a changed group shows the mark and Reset
   await options.locator("summary").click();
   await expect(options.getByRole("spinbutton", { name: "Images" })).toHaveValue("1");
   await expect(options.getByRole("textbox", { name: "Negative prompt" })).toHaveValue("");
+});
+
+test("the reminder to write a prompt goes away as soon as one is typed (M16)", async ({ page }) => {
+  await mockImageWorld(page);
+  await openStudio(page);
+  const reminder = page.getByText("Write a prompt before generating.");
+  await page.getByRole("button", { name: "Generate image" }).click();
+  await expect(reminder).toBeVisible();
+  await page.getByRole("textbox", { name: "Prompt", exact: true }).fill("A");
+  await expect(reminder).toHaveCount(0);
 });
 
 for (const [key, size] of Object.entries({ s: { width: 1100, height: 760 }, m: { width: 375, height: 812 } })) {

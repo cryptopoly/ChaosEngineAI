@@ -150,6 +150,7 @@ export function VideoStudioView({ ctx }: { ctx: AppTabContext }) {
       onPreloadVideoModel={(variant) => void videoState.handlePreloadVideoModel(variant)}
       onUnloadVideoModel={(variant) => void videoState.handleUnloadVideoModel(variant)}
       onVideoDownload={(repo, modelId) => void videoState.handleVideoDownload(repo, modelId)}
+      ltx2Install={videoState.ltx2Install}
       onGenerateVideo={() => void videoState.handleVideoGenerate()}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
       onRestartServer={() => void handleRestartServer()}
@@ -180,6 +181,9 @@ export function VideoGalleryView({ ctx }: { ctx: AppTabContext }) {
   return (
     <VideoGalleryTab
       videoOutputs={videoState.videoOutputs}
+      videoOutputsLoad={videoState.videoOutputsLoad}
+      onReloadVideoOutputs={() => void videoState.refreshVideoOutputs()}
+      videoCatalog={videoState.videoCatalog}
       imageOutputs={ctx.imgState.imageOutputs}
       videoBusy={videoState.videoBusy}
       onActiveTabChange={setActiveTab}

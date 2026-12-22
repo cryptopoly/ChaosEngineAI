@@ -1,7 +1,7 @@
 /**
  * Image gallery / artifact-driven action helpers.
  *
- * Four helpers pulled out of ``useImageState`` so the hook can stay
+ * Helpers pulled out of ``useImageState`` so the hook can stay
  * focused on selection + generation lifecycle. Each takes the setters /
  * callbacks it actually mutates as a deps object:
  *
@@ -10,13 +10,19 @@
  *   preset matches) back into the Studio form, then optionally jump to
  *   the Image Studio tab. ``randomizeSeed`` flips the form to "random
  *   each run" and clears the seed input — the entry-point for "Vary
- *   seed".
+ *   seed". Its reference pictures replace the form's (none clears them);
+ *   the promise gives them, or null when one is no longer on disk. When
+ *   the model that made it cannot be used here the form is left alone and
+ *   the page says why: another model would make another picture.
+ * * ``withNewOutputs`` — the gallery's list with just-made pictures first:
+ *   a run answers with its own pictures only, never the whole list.
  * * ``deleteArtifact`` — DELETE the saved output, prune the in-flight
  *   modal's artifact list, and shift the selected artifact id forward.
  *   When the modal becomes empty + idle the modal closes.
  * * ``varyImageSeed`` — full "Vary seed" flow: hydrates the form (with
  *   randomize=true), then submits a fresh generation with the artifact's
- *   knobs and a random seed. Picks the matching quality preset off the
+ *   knobs, its reference pictures and a random seed; no run starts when
+ *   one of those, or the model, is gone. Picks the matching quality preset off the
  *   artifact's steps + guidance to keep the dropdown honest.
  * * ``useSameImageSettings`` — load every form field from an artifact
  *   without submitting. Optionally closes the generation modal so the
@@ -27,16 +33,21 @@
  */
 
 import type { Dispatch, SetStateAction } from "react";
-import { deleteImageOutput } from "../../api";
+import i18next from "i18next";
+import { deleteImageOutput, getImageMissingPictures } from "../../api";
+import type { InputImage } from "../../components/InputImagePicker";
 import { IMAGE_QUALITY_PRESETS, IMAGE_RATIO_PRESETS } from "../../constants";
 import type {
   ImageOutputArtifact,
   ImageQualityPreset,
 } from "../../types";
+import { savedPictures } from "./savedPictures";
 
 type RatioPresetId = (typeof IMAGE_RATIO_PRESETS)[number]["id"];
 
 interface HydrateDeps {
+  /** Why the model that made the picture cannot be used here now (``makerUnusableText``), or null when it can. */
+  makerUnusable: string | null;
   setSelectedImageModelId: (id: string) => void;
   setImagePrompt: (text: string) => void;
   setImageNegativePrompt: (text: string) => void;
@@ -50,13 +61,23 @@ interface HydrateDeps {
   setImageUseRandomSeed: (random: boolean) => void;
   setImageSeedInput: (text: string) => void;
   openImageStudio: (modelId?: string) => void;
+  imageOutputs: ImageOutputArtifact[];
+  setImageReferences: (images: InputImage[]) => void;
+  setImageReferenceStrength: (strength: number) => void;
+  setError: (msg: string | null) => void;
 }
 
-export function hydrateFormFromArtifact(
+let latestReuse = 0;
+
+export async function hydrateFormFromArtifact(
   artifact: ImageOutputArtifact,
   randomizeSeed: boolean,
   deps: HydrateDeps,
-): void {
+): Promise<InputImage[] | null> {
+  if (deps.makerUnusable) {
+    deps.setError(deps.makerUnusable);
+    return null;
+  }
   deps.setSelectedImageModelId(artifact.modelId);
   deps.setImagePrompt(artifact.prompt);
   deps.setImageNegativePrompt(artifact.negativePrompt ?? "");
@@ -75,14 +96,43 @@ export function hydrateFormFromArtifact(
   if (qualityPreset) deps.setImageQualityPreset(qualityPreset.id);
   deps.setImageUseRandomSeed(randomizeSeed);
   deps.setImageSeedInput(randomizeSeed ? "" : String(artifact.seed));
+  deps.setImageReferences([]);
+  if (typeof artifact.imageStrength === "number") deps.setImageReferenceStrength(artifact.imageStrength);
   deps.openImageStudio(artifact.modelId);
+  const mine = ++latestReuse;
+  const { images, gone } = await savedPictures(
+    artifact.referenceImagePaths ?? [], deps.imageOutputs, () => getImageMissingPictures(artifact.artifactId),
+  );
+  // Another picture's settings were asked for meanwhile: the form is that one's now.
+  if (mine !== latestReuse) return gone.length === 0 ? images : null;
+  deps.setImageReferences(images);
+  if (gone.length === 0) return images;
+  const names = gone.join(", ");
+  deps.setError(
+    randomizeSeed
+      ? i18next.t("studio:savedPictures.goneNoVariation", {
+          names,
+          defaultValue: "No new picture was made: this one used {names}, which can no longer be found on this computer. The other settings are in the form.",
+        })
+      : i18next.t("studio:savedPictures.gone", {
+          names,
+          defaultValue: "Made with {names}, which can no longer be found on this computer. The other settings are in the form, but the result will look different.",
+        }),
+  );
+  return null;
+}
+
+/** ``current`` with the pictures a run just made in front. */
+export function withNewOutputs(made: ImageOutputArtifact[], current: ImageOutputArtifact[]): ImageOutputArtifact[] {
+  const ids = new Set(made.map((artifact) => artifact.artifactId));
+  return [...made, ...current.filter((artifact) => !ids.has(artifact.artifactId))];
 }
 
 interface DeleteArtifactDeps {
   imageGenerationArtifacts: ImageOutputArtifact[];
   showImageGenerationModal: boolean;
   imageBusy: boolean;
-  setImageOutputs: (outputs: ImageOutputArtifact[]) => void;
+  setImageOutputs: Dispatch<SetStateAction<ImageOutputArtifact[]>>;
   setImageGenerationArtifacts: (artifacts: ImageOutputArtifact[]) => void;
   setSelectedImageGenerationArtifactId: Dispatch<SetStateAction<string | null>>;
   setShowImageGenerationModal: (open: boolean) => void;
@@ -94,8 +144,12 @@ export async function deleteArtifact(
   deps: DeleteArtifactDeps,
 ): Promise<void> {
   try {
-    const response = await deleteImageOutput(artifactId);
-    deps.setImageOutputs(response.outputs);
+    await deleteImageOutput(artifactId);
+    // One entry, as the backend deletes one: a copied outputs folder shows the same id twice.
+    deps.setImageOutputs((current) => {
+      const at = current.findIndex((artifact) => artifact.artifactId === artifactId);
+      return current.filter((_, index) => index !== at);
+    });
     const nextArtifacts = deps.imageGenerationArtifacts.filter(
       (artifact) => artifact.artifactId !== artifactId,
     );
@@ -123,11 +177,14 @@ interface SubmitOverrides {
   batchSize?: number;
   qualityPreset?: ImageQualityPreset;
   seed?: number | null;
+  referenceImages?: InputImage[];
+  imageStrength?: number;
 }
 
 interface VarySeedDeps {
   imageQualityPreset: ImageQualityPreset;
-  hydrateFormFromArtifact: (artifact: ImageOutputArtifact, randomizeSeed: boolean) => void;
+  hydrateFormFromArtifact: (artifact: ImageOutputArtifact, randomizeSeed: boolean) => Promise<InputImage[] | null>;
+  setShowImageGenerationModal: (open: boolean) => void;
   submitImageGeneration: (overrides?: SubmitOverrides) => Promise<void>;
 }
 
@@ -139,7 +196,8 @@ export async function varyImageSeed(
     IMAGE_QUALITY_PRESETS.find(
       (preset) => preset.steps === artifact.steps && preset.guidance === artifact.guidance,
     )?.id ?? deps.imageQualityPreset;
-  deps.hydrateFormFromArtifact(artifact, true);
+  const referenceImages = await deps.hydrateFormFromArtifact(artifact, true);
+  if (referenceImages === null) return deps.setShowImageGenerationModal(false); // the page says what is gone
   await deps.submitImageGeneration({
     modelId: artifact.modelId,
     prompt: artifact.prompt,
@@ -151,11 +209,14 @@ export async function varyImageSeed(
     batchSize: 1,
     qualityPreset: matchedQualityPreset,
     seed: Math.floor(Math.random() * 2147483647),
+    // Always sent, so a picture left in the form is not used for a result that was made without one.
+    referenceImages,
+    imageStrength: artifact.imageStrength ?? undefined,
   });
 }
 
 interface UseSameSettingsDeps {
-  hydrateFormFromArtifact: (artifact: ImageOutputArtifact) => void;
+  hydrateFormFromArtifact: (artifact: ImageOutputArtifact) => Promise<InputImage[] | null>;
   setShowImageGenerationModal: (open: boolean) => void;
 }
 
@@ -164,6 +225,6 @@ export function useSameImageSettings(
   closeModal: boolean,
   deps: UseSameSettingsDeps,
 ): void {
-  deps.hydrateFormFromArtifact(artifact);
+  void deps.hydrateFormFromArtifact(artifact);
   if (closeModal) deps.setShowImageGenerationModal(false);
 }

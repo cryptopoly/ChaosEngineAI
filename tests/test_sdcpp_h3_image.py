@@ -76,7 +76,6 @@ class CatalogRowTests(unittest.TestCase):
         self.assertEqual(row["footprintBasis"], "estimated")
         note = row["note"].lower()
         self.assertIn("not tested by the maintainers", note)
-        self.assertIn("not yet run on a mac", note)
         self.assertIn("US$1 million", row["note"])
         self.assertIn(licence_gate.H3_IMAGE_NOTICE, row["note"])
 

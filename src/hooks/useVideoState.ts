@@ -1,5 +1,7 @@
 import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { EMPTY_LIP_SYNC, lipSyncPayloadFields, type LipSyncInput } from "../features/video/lipSyncLogic";
+import { useLtx2Install } from "./useLtx2Install";
+import { usePromptReminder } from "./usePromptReminder";
 import {
   cancelVideoGeneration,
   deleteVideoOutput,
@@ -35,7 +37,7 @@ import {
   handleUnloadVideoModel as handleUnloadVideoModelAction,
 } from "../features/video/modelLifecycle";
 import {
-  defaultVideoVariantForFamily,
+  defaultVideoVariantFor,
   findVideoVariantById,
   findVideoVariantByRepo,
   flattenVideoVariants,
@@ -43,6 +45,7 @@ import {
   videoDiscoverFamilyMatchesQuery,
   videoDiscoverVariantMatchesQuery,
   videoDownloadRepos,
+  videoRunSteps,
   videoRuntimeErrorStatus,
   videoVariantMatchesDiscoverFilters,
 } from "../utils";
@@ -59,6 +62,7 @@ import type { VideoDiscoverTaskFilter } from "../types/video";
 import type { DiscoverSort } from "../types/image";
 import { compareDiscoverVariants } from "../utils";
 import type { InputImage } from "../components/InputImagePicker";
+import { loadFailed, loadStarted, type OutputsLoad } from "../utils/outputsLoad";
 import {
   DEFAULT_VIDEO_FPS,
   DEFAULT_VIDEO_GUIDANCE,
@@ -91,6 +95,7 @@ export function useVideoState(
   const deferredVideoDiscoverSearch = useDeferredValue(videoDiscoverSearchInput);
   const [selectedVideoModelId, setSelectedVideoModelId] = useState("");
   const [videoPrompt, setVideoPrompt] = useState("");
+  const askForPrompt = usePromptReminder(videoPrompt, setError);
   const [videoNegativePrompt, setVideoNegativePrompt] = useState(DEFAULT_VIDEO_NEGATIVE_PROMPT);
   const [videoStartImage, setVideoStartImage] = useState<InputImage | null>(null);
   const [videoEndImage, setVideoEndImage] = useState<InputImage | null>(null);
@@ -179,6 +184,7 @@ export function useVideoState(
   const [gpuBundleJob, setGpuBundleJob] = useState<GpuBundleJobState | null>(null);
   const [activeVideoDownloads, setActiveVideoDownloads] = useState<Record<string, DownloadStatus>>({});
   const [videoOutputs, setVideoOutputs] = useState<VideoOutputArtifact[]>([]);
+  const [videoOutputsLoad, setVideoOutputsLoad] = useState<OutputsLoad>("loading");
   // Modal state — mirrors useImageState's image-generation modal lifecycle.
   // Opening the modal as soon as ``handleVideoGenerate`` runs lets the user
   // watch the real-time progress bar instead of staring at the studio form
@@ -324,10 +330,7 @@ export function useVideoState(
     const variants = flattenVideoVariants(videoCatalog);
     if (variants.some((variant) => variant.id === selectedVideoModelId)) return;
     if (latestVideoDiscoverResults.some((variant) => variant.id === selectedVideoModelId)) return;
-    const preferred =
-      variants.find((variant) => variant.availableLocally)
-      ?? defaultVideoVariantForFamily(videoCatalog[0]);
-    setSelectedVideoModelId(preferred?.id ?? "");
+    setSelectedVideoModelId(defaultVideoVariantFor(videoCatalog)?.id ?? "");
   }, [videoCatalog, selectedVideoModelId, latestVideoDiscoverResults]);
 
   // ── Reset generation knobs when the model changes ───────────
@@ -346,9 +349,7 @@ export function useVideoState(
     setVideoHeight(h);
     setVideoNumFrames(defaultNumFramesFor(selectedVideoVariant.defaultDurationSeconds, DEFAULT_VIDEO_FPS));
     setVideoFps(DEFAULT_VIDEO_FPS);
-    // Distilled rows declare the few steps and the guidance they were trained for; without this the
-    // Studio sent 30 steps at guidance 5 and the backend (which only substitutes schema defaults)
-    // ran a 4-step model for 30.
+    // Every catalogue row names the steps and the guidance its makers ask for.
     setVideoSteps(selectedVideoVariant.defaultSteps ?? DEFAULT_VIDEO_STEPS);
     setVideoGuidance(selectedVideoVariant.cfgOverride ?? recommendedGuidanceForRepo(selectedVideoVariant.repo));
     setVideoNegativePrompt(DEFAULT_VIDEO_NEGATIVE_PROMPT);
@@ -462,10 +463,13 @@ export function useVideoState(
   // ── Data fetching ───────────────────────────────────────────
   /** The outputs alone, for an open gallery (B1463): no catalogue, runtime or download requests. */
   const refreshVideoOutputs = useCallback(async () => {
+    setVideoOutputsLoad(loadStarted);
     try {
       setVideoOutputs(await getVideoOutputs());
+      setVideoOutputsLoad("ready");
     } catch {
       // A background read: the gallery keeps what it shows.
+      setVideoOutputsLoad(loadFailed);
     }
   }, []);
 
@@ -473,8 +477,10 @@ export function useVideoState(
     // The outputs show as soon as they arrive, not after the slower catalog (B1394, as in the image gallery).
     const outputsRequest = getVideoOutputs().then((value) => {
       setVideoOutputs(value);
+      setVideoOutputsLoad("ready");
       return value;
     });
+    outputsRequest.catch(() => setVideoOutputsLoad(loadFailed));
     const [catalog, statuses, runtime, outputs, mlxVideo, gpuBundle] = await Promise.allSettled([
       getVideoCatalog(),
       getVideoDownloadStatus(),
@@ -526,7 +532,17 @@ export function useVideoState(
   }
 
   // ── Download handlers ───────────────────────────────────────
+  // One install job for the whole app: a download on the Models page starts it, the Studio's banner shows it.
+  const ltx2Install = useLtx2Install(refreshVideoData);
+
   async function handleVideoDownload(repo: string, modelId?: string) {
+    // The engine the row runs on comes with its download (M11).
+    const gap = modelId ? findVideoVariantById(videoCatalog, modelId)?.engineMissing : null;
+    if (gap?.engine === "ltx2-mlx" && !ltx2Install.installingLtx2) {
+      ltx2Install.handleInstallLtx2().catch((err) => setError(err instanceof Error ? err.message : String(err)));
+    } else if (gap?.engine === "mlx-video" && !installingMlxVideo) {
+      void handleInstallMlxVideo();
+    }
     return handleVideoDownloadAction(repo, modelId, {
       setActiveVideoDownloads,
       setError,
@@ -588,7 +604,7 @@ export function useVideoState(
     }
     const trimmedPrompt = videoPrompt.trim();
     if (!trimmedPrompt) {
-      setError("Write a prompt before generating.");
+      askForPrompt();
       return;
     }
     const parsedSeed = videoUseRandomSeed ? null : Number(videoSeedInput);
@@ -681,7 +697,7 @@ export function useVideoState(
       prompt: trimmedPrompt,
       numFrames: safeNumFrames,
       fps: safeFps,
-      steps: safeSteps,
+      steps: videoRunSteps(findVideoVariantById(videoCatalog, fastPreviewTarget) ?? selectedVideoVariant, safeSteps),
       needsPipelineLoad: willLoadPipeline,
     });
     setVideoBusyLabel(
@@ -692,7 +708,9 @@ export function useVideoState(
     setError(null);
     try {
       const response = await generateVideo(payload);
+      // The answer carries the whole list, so the gallery's was read now even if an earlier read failed.
       setVideoOutputs(response.outputs);
+      setVideoOutputsLoad("ready");
       if (response.runtime) setVideoRuntimeStatus(response.runtime);
       setVideoGenerationArtifact(response.artifact);
     } catch (err) {
@@ -775,6 +793,7 @@ export function useVideoState(
     try {
       const { outputs } = await deleteVideoOutput(artifactId);
       setVideoOutputs(outputs);
+      setVideoOutputsLoad("ready");
       // If the user just deleted the clip currently rendered in the modal,
       // clear it. If the modal has nothing left to show and isn't busy,
       // close it so we don't leave an empty shell on screen.
@@ -871,6 +890,7 @@ export function useVideoState(
     setActiveVideoDownloads,
     videoOutputs,
     setVideoOutputs,
+    videoOutputsLoad,
     // Computed
     videoVariants,
     selectedVideoVariant,
@@ -902,6 +922,7 @@ export function useVideoState(
     installingMlxVideo,
     refreshMlxVideoStatus,
     handleInstallMlxVideo,
+    ltx2Install,
     openVideoStudio,
     gpuBundleJob,
   };
@@ -911,10 +932,13 @@ export function useVideoState(
   }
 
   async function handleInstallMlxVideo(): Promise<InstallResult> {
-    return handleInstallMlxVideoAction({
+    const result = await handleInstallMlxVideoAction({
       setInstallingMlxVideo,
       setMlxVideoStatus,
       setError,
     });
+    // The catalogue marks the rows whose engine is missing: read it again.
+    if (result.ok) void refreshVideoData();
+    return result;
   }
 }

@@ -4,9 +4,11 @@
  * user before a clip can be made (an engine to install, a restart) shows on the page under it.
  */
 import { useTranslation } from "react-i18next";
+import { EngineMissingNotice } from "../../components/EngineMissingNotice";
 import { Ltx2EngineBanner } from "../../components/Ltx2EngineBanner";
 import { ModelAdviceLine } from "../../components/studio/ModelAdvice";
 import { adviceOptionLabel, recommendedFamiliesFirst, recommendedFor } from "../../components/studio/adviceText";
+import { engineBlockedText, engineStatusText } from "../../components/studio/engineText";
 import { StudioStatusLine, type StudioModelState } from "../../components/studio/StudioStatusLine";
 import type { AdviceJob } from "../../types";
 import { modelsPageRequest } from "../../constants/tabRedirects";
@@ -74,7 +76,8 @@ function RuntimeBanner({ p, m, section }: SectionProps & { section: "facts" | "a
 export function VideoStudioAttention({ p, m, onLtx2MissingChange }: SectionProps & { onLtx2MissingChange?: (missing: boolean) => void }) {
   return (
     <>
-      <Ltx2EngineBanner modelNeedsLtx2={m.ltx2MlxEngine} onMissingChange={onLtx2MissingChange} />
+      <Ltx2EngineBanner modelNeedsLtx2={m.ltx2MlxEngine} install={p.ltx2Install} onMissingChange={onLtx2MissingChange} />
+      <EngineMissingNotice gap={p.selectedVideoVariant?.engineMissing} />
       <RuntimeBanner p={p} m={m} section="actions" />
     </>
   );
@@ -103,7 +106,9 @@ export function VideoStudioModelBar({
     mlxVideo: t("videoStudio.status.mlxVideoMissing", { defaultValue: "mlx-video engine not installed" }),
     gpuInactive: t("videoStudio.status.gpuInactive", { defaultValue: "GPU acceleration not active" }),
   };
-  const state: StudioModelState = !m.isDownloaded || problem ? "notInstalled" : p.selectedVideoLoaded ? "ready" : "loadsOnFirstRun";
+  const engineGap = variant?.engineMissing ?? null;
+  const downloadBlocked = engineBlockedText(engineGap);
+  const state: StudioModelState = !m.isDownloaded || problem || engineGap ? "notInstalled" : p.selectedVideoLoaded ? "ready" : "loadsOnFirstRun";
   const label = m.isDownloading
     ? downloadProgressLabel(m.downloadState)
     : !m.isDownloaded
@@ -112,7 +117,9 @@ export function VideoStudioModelBar({
         : undefined
       : problem
         ? problemLabel[problem]
-        : undefined;
+        : engineGap
+          ? engineStatusText(engineGap)
+          : undefined;
   // The clip carries sound: the LTX-2 engines do, and the catalogue tags the rows that do.
   const makesSound = Boolean(variant && (m.ltx2MlxEngine || variant.styleTags?.includes("audio")));
   // The advice is for the job in hand: a clip from the start picture once one is added, else a clip from words.
@@ -194,7 +201,8 @@ export function VideoStudioModelBar({
               <button
                 className="secondary-button small-button"
                 type="button"
-                disabled={!p.backendOnline}
+                disabled={!p.backendOnline || Boolean(downloadBlocked)}
+                title={downloadBlocked ?? undefined}
                 onClick={() => p.onVideoDownload(variant.repo, variant.id)}
               >
                 {t("videoStudio.actions.downloadModel", { defaultValue: "Download model" })}

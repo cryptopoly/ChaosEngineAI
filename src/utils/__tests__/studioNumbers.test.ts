@@ -1,17 +1,19 @@
 // Review B (v0.10.0) follow-ups: download sizes (D-108, FU-471), Studio estimates and defaults (FU-472, FU-475),
 // the default image row (FU-478) and Make without a model (FU-474).
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { cautionCoveredByFit, type Fit } from "../../components/models/fit";
 import { imageSizeSortKey } from "../../components/models/adapters/image";
 import { videoSizeSortKey } from "../../components/models/adapters/video";
-import { stepsForPickedVariant } from "../../features/image/studioPresets";
+import { applyQualityPreset, imageRunSteps, stepsForPickedVariant } from "../../features/image/studioPresets";
 import { modelsMissingReason } from "../../features/storyboard/storyboardLogic";
 import { defaultNumFramesFor } from "../../hooks/videoStateDefaults";
 import type { ImageModelFamily, ImageModelVariant } from "../../types/image";
+import type { AdviceJob, ModelAdvicePick, VideoModelFamily } from "../../types";
 import type { VideoModelVariant } from "../../types/video";
 import { compareDiscoverVariants } from "../discoverSort";
 import { imagePrimarySizeLabel, imageSecondarySizeLabel, videoPrimarySizeLabel, videoSecondarySizeLabel } from "../format";
 import { defaultImageVariantFor, imageVariantEngineMissing } from "../images";
+import { defaultVideoVariantFor } from "../videos";
 
 const image = (extra: Partial<ImageModelVariant>): ImageModelVariant => ({
   id: "row", familyId: "f", name: "Row", provider: "P", repo: "o/r", link: "", runtime: "diffusers", styleTags: [],
@@ -67,6 +69,26 @@ describe("a distilled row starts at its own steps (FU-472)", () => {
   it("applies FLUX 3 Klein's 8 steps and guidance 1, not the Balanced preset's 24", () => {
     expect(stepsForPickedVariant({ defaultSteps: 8, cfgOverride: 1.0 }, "balanced", false)).toEqual({ steps: 8, guidance: 1 });
   });
+  it("keeps the quality the user chose, in the new model's own steps (M4)", () => {
+    const dev = { defaultSteps: 50, cfgOverride: 3.5, stepPresets: { fast: 25, balanced: 50, quality: 75 } };
+    expect(stepsForPickedVariant(dev, "balanced", true)).toEqual({ steps: 50, guidance: 3.5 });
+    expect(stepsForPickedVariant(dev, "fast", true)).toEqual({ steps: 25, guidance: 3.5 });
+  });
+  it("sets a preset's steps from the model and leaves its guidance alone", () => {
+    const set = { setImageQualityPreset: vi.fn(), setImageSteps: vi.fn(), setImageGuidance: vi.fn() };
+    applyQualityPreset("quality", { defaultSteps: 8, stepPresets: { fast: 8, balanced: 8, quality: 16 } }, set);
+    expect(set.setImageSteps).toHaveBeenCalledWith(16);
+    expect(set.setImageGuidance).not.toHaveBeenCalled();
+    applyQualityPreset("quality", {}, set); // a Hub repo with no catalogue row
+    expect(set.setImageSteps).toHaveBeenLastCalledWith(36);
+    expect(set.setImageGuidance).toHaveBeenCalledWith(7);
+  });
+  it("runs an Align Your Steps sampler's own ten steps only where the backend uses the sampler", () => {
+    expect(imageRunSteps({ repo: "stabilityai/stable-diffusion-xl-base-1.0" }, 40, "ays_dpmpp_2m_sdxl")).toBe(10);
+    expect(imageRunSteps({ repo: "stabilityai/stable-diffusion-xl-base-1.0" }, 40, "default")).toBe(40);
+    expect(imageRunSteps({ repo: "black-forest-labs/FLUX.1-dev" }, 50, "ays_dpmpp_2m_sdxl")).toBe(50);
+    expect(imageRunSteps({ repo: "x/y", engine: "mflux" }, 8, "ays_dpmpp_2m_sdxl")).toBe(8);
+  });
   it("goes back to the preset after a distilled row, and otherwise leaves the user's steps alone", () => {
     expect(stepsForPickedVariant({}, "balanced", true)).toEqual({ steps: 24, guidance: 6 });
     expect(stepsForPickedVariant({}, "balanced", false)).toBeNull();
@@ -104,5 +126,38 @@ describe("Make without a model (FU-474)", () => {
       .toBe("No image model is installed. No video model is installed.");
     expect(modelsMissingReason({ missing: [] })).toBeNull();
     expect(modelsMissingReason(null)).toBeNull();
+  });
+});
+
+describe("the Studios open on the best recommended model (M7)", () => {
+  const pick = (job: AdviceJob, which: "best" | "faster" = "best") => [{ job, pick: which, id: "x", name: "X" }] as unknown as ModelAdvicePick[];
+  const row = (id: string, extra: Partial<ImageModelVariant> = {}) => image({ id, availableLocally: false, ...extra });
+  const family = (id: string, variants: ImageModelVariant[]) =>
+    ({ id, name: id, provider: "P", headline: "", summary: "", updatedLabel: "", badges: [], defaultVariantId: variants[0].id, variants }) as ImageModelFamily;
+  const opens = (...rows: ImageModelVariant[]) => defaultImageVariantFor([family("a", rows.slice(0, 1)), family("b", rows.slice(1))], null)?.id;
+  const here = { availableLocally: true };
+  const gap = { engine: "sdcpp", name: "stable-diffusion.cpp", installable: false, downloadGb: null, message: "" };
+
+  it("takes the recommended one over the first installed one", () => {
+    expect(opens(row("schnell", here), row("other", here), row("qwen", { ...here, advice: pick("pictures") }))).toBe("qwen");
+    expect(opens(row("schnell", here), row("quick", { ...here, advice: pick("pictures", "faster") }), row("qwen", { advice: pick("pictures") }))).toBe("quick");
+  });
+  it("puts pictures from words before keeping a look", () => {
+    expect(opens(row("klein", { ...here, advice: pick("pictures-look") }), row("qwen", { ...here, advice: pick("pictures") }))).toBe("qwen");
+  });
+  it("then takes the first installed one that can run here", () => {
+    const wontFit = { status: "wont-fit" } as unknown as Fit;
+    expect(opens(row("big", { ...here, fit: wontFit }), row("noEngine", { ...here, engineMissing: gap }), row("sdxl", here), row("qwen", { advice: pick("pictures") }))).toBe("sdxl");
+  });
+  it("offers the recommended one when nothing installed can run, and the first family's default with no advice", () => {
+    expect(opens(row("schnell"), row("qwen", { advice: pick("pictures") }))).toBe("qwen");
+    expect(opens(row("schnell"), row("sdxl"))).toBe("schnell");
+  });
+  it("does the same for clips", () => {
+    const clip = (id: string, extra: Partial<VideoModelVariant> = {}) => video({ id, availableLocally: false, ...extra });
+    const families = (...rows: VideoModelVariant[]) => [{ id: "v", name: "V", defaultVariantId: rows[0].id, variants: rows }] as unknown as VideoModelFamily[];
+    expect(defaultVideoVariantFor(families(clip("ltx", here), clip("wan", { ...here, advice: pick("clip-from-words") })))?.id).toBe("wan");
+    expect(defaultVideoVariantFor(families(clip("ltx"), clip("wan", { advice: pick("clip-from-words") })))?.id).toBe("wan");
+    expect(defaultVideoVariantFor(families(clip("ltx"), clip("wan")))?.id).toBe("ltx");
   });
 });

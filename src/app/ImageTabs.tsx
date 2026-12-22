@@ -39,7 +39,7 @@ export function ImageModelsView({ ctx }: { ctx: AppTabContext }) {
       hostSystem={workspace.system}
       onActiveTabChange={setActiveTab}
       onOpenImageStudio={imgState.openImageStudio}
-      onImageDownload={(repo) => void imgState.handleImageDownload(repo)}
+      onImageDownload={(repo, modelId) => void imgState.handleImageDownload(repo, modelId)}
       onCancelImageDownload={(repo) => void imgState.handleCancelImageDownload(repo)}
       onDeleteImageDownload={(repo) => void imgState.handleDeleteImageDownload(repo)}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
@@ -148,7 +148,8 @@ export function ImageStudioView({ ctx }: { ctx: AppTabContext }) {
       installingCudaTorch={installingCudaTorch}
       cudaTorchResult={cudaTorchRawResult}
       gpuBundleJob={imgState.gpuBundleJob}
-      onImageDownload={(repo) => void imgState.handleImageDownload(repo)}
+      onImageDownload={(repo, modelId) => void imgState.handleImageDownload(repo, modelId)}
+      mfluxInstall={imgState.mfluxInstall}
       onCancelImageDownload={(repo) => void imgState.handleCancelImageDownload(repo)}
       onDeleteImageDownload={(repo) => void imgState.handleDeleteImageDownload(repo)}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
@@ -174,6 +175,8 @@ export function ImageGalleryView({ ctx }: { ctx: AppTabContext }) {
   return (
     <ImageGalleryTab
       imageOutputs={imgState.imageOutputs}
+      imageOutputsLoad={imgState.imageOutputsLoad}
+      onReloadImageOutputs={() => void imgState.refreshImageOutputs()}
       videoOutputs={ctx.videoState.videoOutputs}
       filteredImageOutputs={imgState.filteredImageOutputs}
       imageCatalog={imgState.imageCatalog}

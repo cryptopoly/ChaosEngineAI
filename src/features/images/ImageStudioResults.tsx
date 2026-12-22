@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { upscaledFrom } from "../../components/ImageOutputCard";
+import { OutputImage } from "../../components/OutputImage";
 import { StudioResultArea } from "../../components/studio/StudioResultArea";
 import { summaryLine } from "../../components/studioSummary";
 import type { ImageModelFamily, ImageOutputArtifact } from "../../types";
@@ -53,7 +54,7 @@ export function ImageStudioResults({
   return (
     <StudioResultArea
       label={t("image.recentOutputsTitle", { defaultValue: "Recent outputs" })}
-      media={shown ? <img src={shown.previewUrl} alt={shown.prompt} /> : null}
+      media={shown ? <OutputImage src={shown.previewUrl} alt={shown.prompt} large /> : null}
       caption={
         shown
           ? summaryLine([
@@ -98,12 +99,13 @@ export function ImageStudioResults({
                       id: "use-settings",
                       label: tCommon("imageOutputCard.useSameSettings", { defaultValue: "Use same settings" }),
                       onSelect: () => onUseSameImageSettings(shown),
+                      disabled: imageCatalog.length === 0,
                     },
                     {
                       id: "vary",
                       label: tCommon("imageOutputCard.varySeed", { defaultValue: "Vary seed" }),
                       onSelect: () => onVaryImageSeed(shown),
-                      disabled: imageBusy,
+                      disabled: imageBusy || imageCatalog.length === 0,
                     },
                   ]),
               // Upscale this sits beside the result, as on Video Studio (MEDIA-16); it opens the same dialog.
@@ -118,7 +120,8 @@ export function ImageStudioResults({
               {
                 id: "open",
                 label: tCommon("imageOutputCard.open", { defaultValue: "Open" }),
-                onSelect: () => onOpenExternalUrl(shown.imagePath ?? shown.previewUrl),
+                onSelect: () => onOpenExternalUrl(shown.imagePath as string),
+                disabled: !shown.imagePath,
               },
             ]
           : []
@@ -131,7 +134,8 @@ export function ImageStudioResults({
               {
                 id: "reveal",
                 label: tCommon("imageOutputCard.reveal", { defaultValue: "Reveal" }),
-                onSelect: () => (shown.imagePath ? onRevealPath(shown.imagePath) : onOpenExternalUrl(shown.previewUrl)),
+                onSelect: () => onRevealPath(shown.imagePath as string),
+                disabled: !shown.imagePath,
               },
               {
                 id: "delete",
@@ -145,7 +149,7 @@ export function ImageStudioResults({
       recent={recentImageOutputs.map((artifact) => ({
         id: artifact.artifactId,
         label: artifact.prompt,
-        thumb: <img src={artifact.previewUrl} alt="" loading="lazy" />,
+        thumb: <OutputImage src={artifact.previewUrl} alt="" />,
       }))}
       selectedId={shown?.artifactId ?? null}
       onSelect={setPickedId}

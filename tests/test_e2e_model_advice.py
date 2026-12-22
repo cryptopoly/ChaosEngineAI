@@ -12,6 +12,7 @@ from e2e_phases.model_advice import advice_and_picture_inputs  # noqa: E402
 
 LOOK = {"use": "look", "count": 4, "endFrame": False, "soundGuide": False}
 NONE = {"use": "none", "count": 0, "endFrame": False, "soundGuide": False}
+STEPS = {"defaultSteps": 50, "cfgOverride": 3.5, "stepPresets": {"fast": 25, "balanced": 50, "quality": 75}}
 START = {"use": "start", "count": 2, "endFrame": True, "soundGuide": False}
 
 
@@ -23,16 +24,16 @@ def catalogues():
     limited = {"name": "Community", "commercial": "limited"}
     return {
         "/api/images/catalog": {"families": [{"variants": [
-            {"id": "klein", "pictureInput": LOOK, "maxReferenceImages": 4, "fit": {"status": "fits"}, "licence": limited,
+            {"id": "klein", "pictureInput": LOOK, "engineMissing": None, **STEPS, "maxReferenceImages": 4, "fit": {"status": "fits"}, "licence": limited,
              "advice": [pick("pictures-look", licence=limited), pick("pictures", "faster", licence=limited)]},
-            {"id": "qwen", "pictureInput": NONE, "maxReferenceImages": 0, "fit": {"status": "tight"},
+            {"id": "qwen", "pictureInput": NONE, "engineMissing": None, **STEPS, "maxReferenceImages": 0, "fit": {"status": "tight"},
              "advice": [pick("pictures")]},
-            {"id": "iris", "pictureInput": NONE, "maxReferenceImages": 0, "fit": {"status": "fits"}},
+            {"id": "iris", "pictureInput": NONE, "engineMissing": None, **STEPS, "maxReferenceImages": 0, "fit": {"status": "fits"}},
         ]}]},
         "/api/video/catalog": {"families": [{"variants": [
-            {"id": "ltx", "pictureInput": START, "acceptsImageInput": True, "fit": {"status": "fits"},
+            {"id": "ltx", "pictureInput": START, "engineMissing": None, **STEPS, "acceptsImageInput": True, "fit": {"status": "fits"},
              "advice": [pick("clip-from-picture"), pick("clip-from-words")]},
-            {"id": "wan", "pictureInput": NONE, "acceptsImageInput": False, "fit": {"status": "fits"}},
+            {"id": "wan", "pictureInput": NONE, "engineMissing": None, **STEPS, "acceptsImageInput": False, "fit": {"status": "fits"}},
         ]}]},
         "/api/music/catalog": {"families": [{"variants": [{"id": "ace", "fit": {"status": "fits"}, "advice": [pick("song")]}]}]},
         "/api/voice/models": {"models": [
@@ -55,6 +56,9 @@ class Suite:
     def _voice_http(self, method, path, body=None, content_type=None, timeout=60.0):
         if path not in self.payloads:
             return 404, b"{}"
+        if path == "/api/images/generate":
+            code, detail = self.payloads[path]
+            return code, json.dumps({"detail": detail}).encode("utf-8")
         return 200, json.dumps(self.payloads[path]).encode("utf-8")
 
 
@@ -79,9 +83,40 @@ class ModelAdviceCheckTests(unittest.TestCase):
         self.assertEqual(status, "fail")
         self.assertIn("iris does not say what pictures it takes", reason)
 
+    def test_quality_presets_must_follow_the_models_own_steps(self):
+        for change in ({"stepPresets": {"fast": 12, "balanced": 24, "quality": 36}}, {"stepPresets": None}, {"cfgOverride": None}):
+            status, reason, _ = self.run_check(lambda p, change=change: self.images(p)[2].update(change))
+            self.assertEqual((status, reason), ("fail", "iris: the quality presets do not follow the model's own steps and guidance"))
+
     def test_two_best_picks_for_one_job(self):
         status, reason, _ = self.run_check(lambda p: self.images(p)[2].update(advice=[pick("pictures")]))
         self.assertEqual((status, reason), ("fail", "two best picks for pictures"))
+
+    def test_a_pick_whose_engine_cannot_be_installed(self):
+        gap = {"engine": "sdcpp", "name": "stable-diffusion.cpp", "installable": False, "message": "It needs it."}
+        status, reason, _ = self.run_check(lambda p: self.images(p)[1].update(engineMissing=gap))
+        self.assertEqual(status, "fail")
+        self.assertIn("qwen is recommended, but its engine (stable-diffusion.cpp) cannot be installed here", reason)
+
+    def test_a_pick_that_hides_its_missing_engine(self):
+        gap = {"engine": "mflux", "name": "mflux", "installable": True, "message": "It needs it."}
+        status, reason, _ = self.run_check(lambda p: self.images(p)[1].update(engineMissing=gap))
+        self.assertEqual((status, reason), ("fail", "qwen: the pick does not say its engine is missing"))
+
+    def test_a_run_without_its_engine_is_refused_with_the_reason(self):
+        gap = {"engine": "sdcpp", "name": "stable-diffusion.cpp", "installable": False, "message": "It needs it."}
+
+        def answer(code, detail):
+            def change(payloads):
+                self.images(payloads)[2].update(engineMissing=gap)
+                payloads["/api/images/generate"] = (code, detail)
+            return self.run_check(change)
+
+        status, _, detail = answer(409, "Iris cannot run yet. It runs on stable-diffusion.cpp.")
+        self.assertEqual((status, detail["enginesMissing"]), ("pass", ["stable-diffusion.cpp"]))
+        self.assertEqual(answer(503, "Not enough memory free.")[0], "pass")
+        self.assertIn("Generate answered HTTP 200", answer(200, "")[1])
+        self.assertIn("Generate answered HTTP 409", answer(409, "Not ready.")[1])
 
     def test_a_pick_that_does_not_run_here(self):
         status, reason, _ = self.run_check(lambda p: self.images(p)[1].update(fit={"status": "wont-fit"}))

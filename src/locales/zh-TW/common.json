@@ -803,6 +803,9 @@
     "more": "更多操作",
     "upscaledFrom": "從 {width} x {height} 放大 {scale} 倍"
   },
+  "outputImage": {
+    "failed": "無法顯示此圖片。"
+  },
   "benchmarkScatter": {
     "emptyState": "執行一些基準測試以填入散布圖。",
     "xAxisLabel": "快取 (GB) →",

@@ -80,7 +80,9 @@ describe("ImageUpscaleDialog", () => {
 
   it("says why there is no engine in plain words, the raw reason under Details, and offers no download", () => {
     const markup = html({ status: { ...status, installed: false, engineAvailable: false, engineReason: "No sd binary." } });
-    expect(markup).toContain("The upscaler&#x27;s engine is missing from this install.");
+    expect(markup).toContain("Upscaling runs on stable-diffusion.cpp, which this copy of ChaosEngineAI does not include");
+    // Reinstalling does not help: no installer carries the engine (M1).
+    expect(markup).not.toMatch(/reinstall/i);
     expect(markup).toContain("No sd binary.");
     expect(markup).not.toContain(">Download</button>");
     expect(startDisabled(markup)).toBe(true);

@@ -18,6 +18,7 @@ from unittest import mock
 from fastapi.testclient import TestClient
 
 from backend_service.app import create_app
+from backend_service.helpers import image_preview, video_poster
 from backend_service.state import ChaosEngineState
 from backend_service.storyboard import store as store_module
 from backend_service.storyboard.models import BatchRecord
@@ -170,6 +171,26 @@ class DeleteTests(CleanupRouteCase):
         self.assertEqual([o["id"] for o in data["outputs"]], ["image:2026-11-01/keep-img.json"])
         saved = json.loads((self.base / "chat-sessions.json").read_text(encoding="utf-8"))
         self.assertEqual([s["id"] for s in saved], ["session-keep"])
+
+    def test_a_picture_and_a_clip_take_their_small_copies_with_them(self):
+        """Preview copies and posters are named from the file's size and date, so nothing could find them afterwards."""
+        copies = {}
+        for kind, folder, cache in (("image", self.image_dir, image_preview.cache_dir), ("video", self.video_dir, video_poster.poster_cache_dir)):
+            for name in ("goes", "stays"):
+                real = self.make_output(kind, f"{kind}-{name}").resolve()
+                named = (
+                    [image_preview._copy_path(real, folder, size) for size in image_preview.PREVIEW_SIZES]
+                    if kind == "image" else [video_poster.poster_path(real, folder)]
+                )
+                cache(folder).mkdir(parents=True, exist_ok=True)
+                for copy in named:
+                    copy.write_bytes(b"small")
+                copies[name] = [*copies.get(name, []), *named]
+        chosen = [row["id"] for row in self.items()["outputs"] if "goes" in row["id"]]
+        self.assertEqual(len(chosen), 2)
+        self.assertEqual(self.delete(outputs=chosen)["deleted"], 2)
+        self.assertEqual([copy for copy in copies["goes"] if copy.exists()], [])
+        self.assertTrue(all(copy.exists() for copy in copies["stays"]))
 
     def test_nothing_chosen_is_a_readable_400(self):
         self.assertIn("Nothing", self.delete(code=400)["detail"])

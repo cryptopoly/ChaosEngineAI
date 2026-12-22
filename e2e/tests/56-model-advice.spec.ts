@@ -33,7 +33,7 @@ function pick(job: string, which: "best" | "faster", row: Row, reason: string, l
 function clone(template: Row, id: string, name: string, installed: boolean, extra: Row = {}): Row {
   return {
     ...template, id, repo: id, name, availableLocally: installed, hasLocalData: installed, localStatusReason: null, gated: false,
-    territoryGate: null, fit: FITS, advice: [], slowOn: [], licence: null, ...extra,
+    territoryGate: null, engineMissing: null, fit: FITS, advice: [], slowOn: [], licence: null, ...extra,
   };
 }
 
@@ -51,12 +51,14 @@ function imageRows(template: Row, world: { kleinInstalled: boolean }) {
   return [iris, klein, qwen];
 }
 
-async function mockImages(page: Page, world: { kleinInstalled: boolean } = { kleinInstalled: true }): Promise<void> {
+async function mockImages(page: Page, world: { kleinInstalled: boolean } = { kleinInstalled: true }, change?: (rows: Row[]) => void): Promise<void> {
   await page.route("**/api/images/catalog", async (route: Route) => {
     const response = await route.fetch();
     const body = await response.json();
     const template = body.families.flatMap((family: { variants: Row[] }) => family.variants).find((row: Row) => !row.engine && !row.gated);
-    body.families = [{ ...body.families[0], id: "advice", name: "Image models", variants: imageRows(template, world), defaultVariantId: "advice/iris" }];
+    const rows = imageRows(template, world);
+    change?.(rows);
+    body.families = [{ ...body.families[0], id: "advice", name: "Image models", variants: rows, defaultVariantId: "advice/iris" }];
     body.latest = [];
     await route.fulfill({ response, json: body });
   });
@@ -99,6 +101,26 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
   test.describe(`model advice at ${viewport.width} x ${viewport.height}`, () => {
     test.use({ viewport });
     test.setTimeout(120_000);
+
+    test("the Studios open on the recommended model, not the first in the list (M7)", async ({ page }) => {
+      await mockImages(page);
+      await mockVideos(page);
+      await showExperimentalTabs(page);
+      await goTo(page, "Images", "Studio");
+      // Iris-3B is installed and listed first; FLUX 3 Klein is the recommended one that is installed.
+      await expect(page.locator(".image-studio__model select").first()).toHaveValue("advice/klein", { timeout: 20_000 });
+      await goTo(page, "Video", "Studio");
+      await expect(page.locator(".video-studio__picker select")).toHaveValue("advice/ltx", { timeout: 20_000 });
+    });
+
+    test("Image Studio offers the recommended model when nothing is installed (M7)", async ({ page }) => {
+      await mockImages(page, { kleinInstalled: false }, (rows) => rows.forEach((row) => Object.assign(row, { availableLocally: false, hasLocalData: false })));
+      await goTo(page, "Images", "Studio");
+      const offer = page.locator(".image-callout").filter({ hasText: "Qwen-Image-2.1 is not installed locally" });
+      await expect(offer.getByRole("button", { name: "Download model" })).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator(".image-studio__model .model-advice")).toContainText("Recommended");
+      await shot(page, "image-studio-nothing-installed");
+    });
 
     test("Image Studio: the picture line, the recommended mark, and the notice for a words-only model", async ({ page }) => {
       await mockImages(page);
@@ -157,6 +179,37 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await advice.getByRole("button", { name: /^Get / }).first().click();
       await expect(page.getByRole("heading", { name: "Image Models" }).first()).toBeVisible();
       expect(downloads).toEqual([]);
+    });
+
+    test("a model whose engine is missing: no Generate, no download it could not use, and a reason; it can still be deleted (M1)", async ({ page }) => {
+      const gap = { engine: "sdcpp", name: "stable-diffusion.cpp", installable: false, downloadGb: null, message: "" };
+      const comes = { engine: "mflux", name: "mflux", installable: true, downloadGb: 1.3, message: "" };
+      await mockImages(page, { kleinInstalled: false }, (rows) => {
+        Object.assign(rows[0], { engine: "sdcpp", engineMissing: gap });
+        Object.assign(rows[1], { engine: "sdcpp", engineMissing: gap, advice: [] });
+        Object.assign(rows[2], { engineMissing: comes, advice: [{ ...pick("pictures", "best", rows[2], BEST, NON_COMMERCIAL), engineMissing: comes }] });
+      });
+      await goTo(page, "Images", "Studio");
+      await expect(page.locator(".engine-missing")).toContainText("This model runs on stable-diffusion.cpp", { timeout: 20_000 });
+      await expect(page.locator(".image-studio__model .studio-status")).toContainText("stable-diffusion.cpp engine not installed");
+      const generate = page.getByRole("button", { name: "Generate image" });
+      await page.locator(".image-studio textarea, .studio-shell textarea").first().fill("A red cube on a table");
+      await expect(generate).toBeDisabled();
+      const advice = page.locator(".image-studio__model .model-advice").first();
+      await advice.locator("summary").click();
+      await expect(advice).toContainText("The download also installs its mflux engine (about 1.3 GB).");
+      await expect(page.locator("body")).not.toContainText(/reinstall/i);
+      await shot(page, "image-studio-engine-missing");
+
+      await goTo(page, "Images", "Models");
+      const row = (id: string) => page.locator(`[data-model-id="${id}"]`);
+      await expect(row("advice/klein").getByRole("button", { name: "Download model" })).toBeDisabled();
+      await expect(row("advice/klein")).toContainText("Needs stable-diffusion.cpp");
+      await expect(row("advice/iris").getByRole("button", { name: "Generate" })).toBeDisabled();
+      await row("advice/iris").locator('summary[aria-label="More actions"]').click();
+      await expect(row("advice/iris").getByRole("menuitem", { name: /^Delete model/ })).toBeEnabled();
+      await expect(row("advice/qwen")).toContainText("Also installs mflux");
+      await shot(page, "image-models-engine-missing");
     });
 
     test("Video Studio: starts from a picture or words only, and the recommended model first", async ({ page }) => {

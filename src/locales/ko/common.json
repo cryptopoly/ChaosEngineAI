@@ -803,6 +803,9 @@
     "more": "더 보기",
     "upscaledFrom": "{width} x {height}에서 {scale}배 업스케일"
   },
+  "outputImage": {
+    "failed": "이 이미지를 표시할 수 없습니다."
+  },
   "benchmarkScatter": {
     "emptyState": "산점도를 채우려면 벤치마크를 실행하세요.",
     "xAxisLabel": "캐시 (GB) →",

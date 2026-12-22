@@ -29,6 +29,7 @@ from typing import Any
 
 from backend_service.catalog.recommended_settings import _ENTRIES, _MEASURED, _Entry, _Measurement  # noqa: F401
 from backend_service.helpers.hardware_class import HardwareClass
+from backend_service.helpers.step_presets import FEW_STEPS, step_presets
 
 IMAGE_KEYS = (
     "steps", "guidance", "width", "height", "sampler", "qualityPreset",
@@ -134,34 +135,28 @@ def _cache_strategy_allowed(variant: dict[str, Any], kind: str, strategy: str) -
     return False
 
 
-
-_DISTILLED_STEPS_MAX = 8
-
-
 def _generic_entry(variant: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
-    """Catalog-declared tuned steps / guidance (``defaultSteps`` / ``cfgOverride``).
-
-    The Studios send their own step and guidance values, and the backend substitutes the
-    catalog ones only when those equal the request schema's defaults, so a distilled model
-    picked in the Studio can run at 24-30 steps and guidance 5-6 unless the user sets them.
-    """
+    """The row's own steps and guidance (``defaultSteps`` / ``cfgOverride``), which a run uses when nobody sets others."""
     settings: dict[str, Any] = {}
     reasons: dict[str, str] = {}
     name = str(variant.get("name") or "This model")
-    steps = variant.get("defaultSteps")
-    if isinstance(steps, (int, float)) and steps > 0:
-        settings["steps"] = int(steps)
-        if steps <= _DISTILLED_STEPS_MAX:
-            reasons["steps"] = f"{name} is distilled to {int(steps)} steps; more steps cost time in proportion and rarely look better."
+    presets = step_presets(variant)
+    if presets:
+        own, author = presets["balanced"], variant.get("authorSteps")
+        settings["steps"] = own
+        if author and author > own:
+            reasons["steps"] = f"Starts at {own}: side by side the pictures were as good as at the maker's {author}, which High quality runs."
+        elif own <= FEW_STEPS:
+            reasons["steps"] = f"{name} is made for {own} steps; more cost time in proportion and rarely look better."
         else:
-            reasons["steps"] = f"{int(steps)} steps is the catalog setting for {name}."
+            reasons["steps"] = f"{own} steps is what the model's authors use."
     guidance = variant.get("cfgOverride")
     if isinstance(guidance, (int, float)):
-        settings["guidance"] = max(1.0, float(guidance))
+        settings["guidance"] = float(guidance)
         if guidance <= 1.0:
             reasons["guidance"] = "Runs without classifier-free guidance; 1.0 keeps it off (higher values add a second pass per step on engines that run real guidance)."
         else:
-            reasons["guidance"] = f"{float(guidance):g} is the guidance the model card uses."
+            reasons["guidance"] = f"{float(guidance):g} is the guidance the model's authors use."
     return settings, reasons
 
 

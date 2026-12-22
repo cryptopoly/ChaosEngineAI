@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "Fast, balanced — 20-30 steps"
+        "hint": "Fast, balanced"
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "Frames per second for playback. 24 is cinematic, 30 is smoother. Doesn't affect generation cost — only how fast the clip plays back.",
       "steps": "Steps",
-      "stepsTooltip": "Denoising steps — how many passes the model makes to clean up noise into an image. More = sharper and more coherent, but linearly slower. 20 is draft quality, 30 is standard, 50+ is high quality with diminishing returns.",
+      "stepsTooltip": "Denoising steps — how many passes the model makes to clean up noise into an image. More = sharper and more coherent, but linearly slower. Each model starts at the number its makers use.",
       "guidance": "Guidance",
       "guidanceTooltip": "How strongly the model follows your prompt. Too low = ignores the prompt; too high = rigid or distorted output. Recommended: LTX-Video ≈ 3, Wan ≈ 5, HunyuanVideo ≈ 6. The prompt's 'negative' direction comes from the Negative prompt above.",
       "guidanceLtxWarning": "LTX-Video is a flow-matching model — CFG above ~3.5 over-saturates and produces blurred / rainbow output. Lower to 3 for the cleanest results.",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "Draft",
-        "sub": "20 steps"
+        "label": "Draft"
       },
       "standard": {
-        "label": "Standard",
-        "sub": "30 steps"
+        "label": "Standard"
       },
       "high": {
-        "label": "High",
-        "sub": "40 steps"
-      },
-      "max": {
-        "label": "Max",
-        "sub": "50 steps"
+        "label": "High"
       }
     },
     "sound": {
@@ -605,7 +598,8 @@
       "useSettings": "Use settings",
       "empty": "Your clips show here. Write a prompt and press Generate video.",
       "emptyNoModel": "Your clips show here once a video model is installed.",
-      "modelNotInstalled": "{name} made this clip and is not installed, so its settings were not applied."
+      "modelNotInstalled": "{name}, which made this clip, is not installed, so its settings were not applied. Look for it in Video > Models.",
+      "modelNeedsEngine": "{name}, which made this clip, needs the {engine} engine, which is not installed. Choose the model in Video Studio to install the engine."
     }
   },
   "imageGallery": {
@@ -637,8 +631,16 @@
     "empty": {
       "firstGeneration": "No images yet. Images you generate in Image Studio are saved here.",
       "noMatches": "No saved images match the current filters yet. Try broadening the search or clearing one of the filters.",
-      "openStudio": "Open Studio"
+      "openStudio": "Open Studio",
+      "loading": "Loading your saved images...",
+      "failed": "Your saved images could not be loaded."
     }
+  },
+  "savedPictures": {
+    "gone": "Made with {names}, which can no longer be found on this computer. The other settings are in the form, but the result will look different.",
+    "goneNoVariation": "No new picture was made: this one used {names}, which can no longer be found on this computer. The other settings are in the form.",
+    "modelNotInstalled": "{name}, which made this picture, is not installed, so its settings were not applied. Look for it in Images > Models.",
+    "modelNeedsEngine": "{name}, which made this picture, needs the {engine} engine, which is not installed. Choose the model in Image Studio to install the engine."
   },
   "videoGallery": {
     "subtitle": {
@@ -652,7 +654,9 @@
     "empty": {
       "body": "No video outputs yet. Load a model in the Studio and generate a clip — finished renders will land here.",
       "noMatches": "No saved clip matches the search and filters.",
-      "openStudio": "Open Video Studio"
+      "openStudio": "Open Video Studio",
+      "loading": "Loading your saved clips...",
+      "failed": "Your saved clips could not be loaded."
     },
     "card": {
       "loadError": "Could not load video.",
@@ -3505,7 +3509,7 @@
     "cancelledBody": "You cancelled this upscale. No image was saved.",
     "cancel": "Cancel upscale",
     "madeFrom": "{scale}x of {width} x {height}",
-    "engineMissing": "The upscaler's engine is missing from this install. Reinstalling the app puts it back.",
+    "engineMissing": "Upscaling runs on {engine}, which this copy of ChaosEngineAI does not include, so it cannot be used here.",
     "engineDetails": "Details"
   },
   "viewer": {
@@ -4584,5 +4588,22 @@
   "length": {
     "both": "{planned} s planned, {made} s made",
     "one": "{seconds} s"
+  },
+  "memoryCheck": {
+    "caution": "This run needs about {peak} GB of the {free} GB a model can use here. It may be slow; close other apps first.",
+    "modelTooLarge": "This model needs about {need} GB at its recommended size, and a model can use about {free} GB here. The run may fail or be very slow; a smaller model will work better.",
+    "runTooLarge": "These settings need about {peak} GB, and a model can use about {free} GB here. The run is likely to fail; at its recommended size this model needs about {need} GB."
+  },
+  "engineMissing": {
+    "named": "{name}: {reason}",
+    "notInstalled": "This model runs on the {engine} engine, which is not installed yet.",
+    "manual": "This model runs on {engine}, which needs a manual set-up: ChaosEngineAI cannot install it.",
+    "notIncluded": "This model runs on {engine}, which this copy of ChaosEngineAI does not include, so it cannot be used here.",
+    "comesWithSized": "The download also installs its {engine} engine (about {size}).",
+    "comesWith": "The download also installs its {engine} engine.",
+    "status": "{engine} engine not installed",
+    "needs": "Needs {engine}",
+    "alsoInstalls": "Also installs {engine}",
+    "noBuild": "This model runs on {engine}, which has no build for this computer. It needs macOS 26 or newer on Apple Silicon, or Windows or Linux on an x86_64 processor."
   }
 }

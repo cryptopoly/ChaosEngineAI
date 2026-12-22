@@ -221,7 +221,12 @@ def list_models(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     # The ids first: each row is several hundred characters, and a chat's tool result is cut at about 1800.
     out: dict[str, Any] = {"kind": args["kind"], "ids": [str(r["id"]) for r in rows], "models": rows}
     if not rows:
-        out["hint"] = "Nothing installed for this kind. Call recommend_models and tell the user what to download."
+        waiting = bridge_models.downloaded_without_engine(_state(ctx), args["kind"])
+        out["hint"] = (
+            f"No model of this kind can run yet. {waiting[0]} is downloaded. {waiting[1]} Tell the user."
+            if waiting
+            else "Nothing installed for this kind. Call recommend_models and tell the user what to download."
+        )
     return out
 
 
@@ -237,6 +242,9 @@ def _pick_variant(ctx: Any, kind: str, model: str | None) -> dict[str, Any]:
     if not model:
         picked = bridge_models.default_model(_state(ctx), kind)
         if picked is None:
+            waiting = bridge_models.downloaded_without_engine(_state(ctx), kind)
+            if waiting:
+                raise ToolError(f"No {kind} model can run yet. {waiting[0]} is downloaded. {waiting[1]}")
             raise ToolError(
                 f"No {kind} model is installed. Call recommend_models with kind '{kind}' and tell the user "
                 "which to download from ChaosEngineAI > Models."
@@ -250,7 +258,7 @@ def _pick_variant(ctx: Any, kind: str, model: str | None) -> dict[str, Any]:
         missing_engine = bridge_models.downloaded_without_engine(_state(ctx), kind, model)
         if missing_engine:
             # The weights are on disk; saying "not installed" sent people to download them again.
-            raise ToolError(f"'{model}' is downloaded, but it cannot run here: {missing_engine}")
+            raise ToolError(f"'{model}' is downloaded, but it cannot run here. {missing_engine[1]}")
         raise ToolError(
             f"'{model}' is not an installed {kind} model. Installed: {', '.join(sorted(installed)) or 'none'}."
         )

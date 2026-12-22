@@ -4,6 +4,7 @@
  */
 import { useTranslation } from "react-i18next";
 import { RunEstimateStrip, type EstimateBasis, type EstimateRisk } from "../../components/RunEstimateStrip";
+import { engineMissingText } from "../../components/studio/engineText";
 import { dangerBlocked } from "../../components/studioGating";
 import type { useBusyAdvice } from "../../hooks/useBusyAdvice";
 import type { ImageModelVariant, ImageRuntimeStatus } from "../../types";
@@ -44,7 +45,7 @@ export function ImageStudioGenerateStrip({
 }: ImageStudioGenerateStripProps) {
   const { t } = useTranslation("studio");
   const imageGenerateBlockedByDanger = dangerBlocked(imageSafety.riskLevel, dangerOverrideAck);
-  // No real model or runtime: Generate stays off and says why, as in Video Studio (the backend refuses too).
+  // No real model, engine or runtime: Generate stays off and says why, as in Video Studio (the backend refuses too).
   const imageNotReadyReason: string | null = !selectedImageVariant || imageBusy
     ? null
     : !(selectedImageVariant.availableLocally || selectedImageDownloadComplete)
@@ -52,6 +53,8 @@ export function ImageStudioGenerateStrip({
           defaultValue: "{name} is not installed locally yet. Download it from Images > Models.",
           name: selectedImageVariant.name,
         })
+      : selectedImageVariant.engineMissing
+        ? engineMissingText(selectedImageVariant.engineMissing)
       : variantEngine !== "mflux" && variantEngine !== "sdcpp" && !imageRuntimeStatus.realGenerationAvailable
         ? (imageRuntimeStatus.message || t("imageStudio.disabled.runtimeNotReady", { defaultValue: "Image runtime is not ready." }))
         : null;

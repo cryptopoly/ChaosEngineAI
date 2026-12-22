@@ -15,6 +15,7 @@ from unittest import mock
 from backend_service.catalog import IMAGE_MODEL_FAMILIES, MODEL_FAMILIES, VIDEO_MODEL_FAMILIES
 from backend_service.helpers import fit as fit_mod
 from backend_service.helpers import hardware_class as hc
+from backend_service.helpers.engine_presence import cannot_be_installed
 from backend_service.helpers.fit import (
     annotate_chat_families,
     best_fit_variant_id,
@@ -264,6 +265,25 @@ class MediaFootprintTests(unittest.TestCase):
         variant = media_variant(runtimeFootprintMpsGb=12.0, footprintBasis="measured")
         self.assertEqual(variant_fit(variant, "image", APPLE_64)["basis"], "measured")
         self.assertEqual(variant_fit(variant, "image", CUDA_24)["basis"], "estimated")
+
+    def test_a_flux_1_gguf_counts_the_text_encoders_that_load_with_it(self):
+        """M3: the GGUF is the transformer only. The fit said 8.8 GB where the pipeline holds 21 GB, so a 16 GB Mac was
+        offered it; the Studio said 43 GB, a figure from one computer."""
+        rows = {v["id"]: v for f in IMAGE_MODEL_FAMILIES for v in f["variants"]}
+        q4 = rows["black-forest-labs/FLUX.1-dev-gguf-q4ks"]
+        self.assertEqual(variant_fit(q4, "image", APPLE_64)["needGb"], q4["sizeGb"] + 9.9 + 4.5)
+        self.assertEqual(variant_fit(q4, "image", APPLE_16)["status"], "wont-fit")
+        # On a card one part at a time: the 9.5 GB text encoder is the largest.
+        self.assertEqual(variant_fit(q4, "image", CUDA_24)["needGb"], 11.0)
+        self.assertEqual(variant_fit(rows["black-forest-labs/FLUX.1-dev-gguf-q8"], "image", CUDA_24)["needGb"], 14.2)
+        # The full model is made 4-bit there, so a 24 GB card runs it.
+        self.assertEqual(variant_fit(rows["black-forest-labs/FLUX.1-dev"], "image", CUDA_24)["status"], "fits")
+
+    def test_stable_diffusion_runs_in_full_precision_on_a_mac(self):
+        rows = {v["id"]: v for f in IMAGE_MODEL_FAMILIES for v in f["variants"]}
+        medium = rows["stabilityai/stable-diffusion-3.5-medium"]
+        self.assertGreater(variant_fit(medium, "image", APPLE_64)["needGb"], 32)
+        self.assertLess(variant_fit(medium, "image", CUDA_24)["needGb"], 18)
 
     def test_every_measured_footprint_id_exists_in_a_catalog(self):
         known = set(IMAGE_MODEL_FAMILIES_BY_ID) | set(VIDEO_VARIANTS_BY_ID)
@@ -615,7 +635,7 @@ class CatalogPayloadTests(unittest.TestCase):
             best = family["bestFitVariantId"]
             if best is None:
                 self.assertFalse(
-                    [v for v in family["variants"] if v["fit"]["status"] == "fits"],
+                    [v for v in family["variants"] if v["fit"]["status"] == "fits" and not cannot_be_installed(v)],
                     f"{label} {family['id']} has fitting variants but no pick",
                 )
             else:

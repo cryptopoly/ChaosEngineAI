@@ -803,6 +803,9 @@
     "more": "Mais ações",
     "upscaledFrom": "Ampliada {scale}x a partir de {width} x {height}"
   },
+  "outputImage": {
+    "failed": "Não foi possível mostrar esta imagem."
+  },
   "benchmarkScatter": {
     "emptyState": "Execute alguns benchmarks para preencher o gráfico de dispersão.",
     "xAxisLabel": "Cache (GB) →",

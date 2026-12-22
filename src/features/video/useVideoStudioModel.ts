@@ -14,7 +14,7 @@ import {
   type RecommendationCurrent,
 } from "../../components/recommendedSettings";
 import type { VideoCacheStrategyId, VideoRuntimeStatus } from "../../types";
-import { defaultVideoVariantForFamily, videoDownloadStatusForVariant } from "../../utils";
+import { defaultVideoVariantFor, videoDownloadStatusForVariant } from "../../utils";
 import { hasNvidiaGpu, imageOrVideoVariantPlatformGate, isVariantCompatibleWithHost } from "../../utils/platform";
 import { VIDEO_ASPECTS, nearestAspect, nearestVideoResolution } from "../../utils/sizePresets";
 import { slowAlternativeName, slowRowInfo } from "../../utils/slowRows";
@@ -109,21 +109,13 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
   // doesn't match any ``<option>`` silently shows the first option
   // visually while React state stays stale, which produces the classic
   // "dropdown says Wan 2.2 but every derived field still says LTX"
-  // inconsistency after the previously-selected model is deleted.
+  // inconsistency after the previously-selected model is deleted. With
+  // nothing installed there is no dropdown to match, and any row will do.
   useEffect(() => {
-    if (selectedVideoModelId) {
-      const reachableFromDropdown = studioFamilies.some((family) =>
-        family.variants.some((variant) => variant.id === selectedVideoModelId),
-      );
-      if (reachableFromDropdown) return;
-    }
-    const installed = studioFamilies[0]?.variants[0];
-    if (installed?.id) {
-      onSelectedVideoModelIdChange(installed.id);
-      return;
-    }
-    const fallback = defaultVideoVariantForFamily(videoCatalog[0]);
-    if (fallback?.id) onSelectedVideoModelIdChange(fallback.id);
+    const listed = studioFamilies.length > 0 ? studioFamilies : videoCatalog;
+    if (listed.some((family) => family.variants.some((variant) => variant.id === selectedVideoModelId))) return;
+    const opening = defaultVideoVariantFor(listed);
+    if (opening?.id) onSelectedVideoModelIdChange(opening.id);
   }, [selectedVideoModelId, videoCatalog, studioFamilies, onSelectedVideoModelIdChange]);
 
   // The danger-override acknowledgement belongs to one configuration (see ``dangerKey``): a user who
@@ -143,6 +135,8 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
   const fixedSampler = Boolean(
     selectedVideoVariant?.fixedSampler || selectedVideoVariant?.runtime?.toLowerCase().includes("ltx-2-mlx"),
   );
+  // The engine sets steps and guidance itself (the distilled LTX rows on every engine), so neither is offered.
+  const fixedSteps = fixedSampler || Boolean(selectedVideoVariant?.fixedSteps);
   const ltx2DevSibling = selectedVideoFamily?.variants.find(
     (variant) => variant.repo === selectedVideoVariant?.repo.replace(/-distilled$/i, "-dev"),
   ) ?? null;
@@ -239,8 +233,8 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
       height: (value) => onVideoHeightChange(clampStudioSide(value, { maxSide: videoMaxSide }, 480)),
       numFrames: onVideoNumFramesChange,
       fps: onVideoFpsChange,
-      steps: fixedSampler ? undefined : onVideoStepsChange,
-      guidance: fixedSampler ? undefined : onVideoGuidanceChange,
+      steps: fixedSteps ? undefined : onVideoStepsChange,
+      guidance: fixedSteps ? undefined : onVideoGuidanceChange,
       cfgDecay: fixedSampler ? undefined : onVideoCfgDecayChange,
       previewVae: fixedSampler ? undefined : onVideoPreviewVaeChange,
       cacheStrategy: showVideoDiffusionCache
@@ -252,7 +246,7 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
       fp8LayerwiseCasting: showCudaControls && !fixedSampler ? onVideoFp8LayerwiseCastingChange : undefined,
     };
   }, [
-    availableCacheStrategies, videoMaxSide, fixedSampler, showVideoDiffusionCache, showCudaControls,
+    availableCacheStrategies, videoMaxSide, fixedSampler, fixedSteps, showVideoDiffusionCache, showCudaControls,
     onVideoWidthChange, onVideoHeightChange, onVideoNumFramesChange, onVideoFpsChange,
     onVideoStepsChange, onVideoGuidanceChange, onVideoCfgDecayChange, onVideoPreviewVaeChange,
     onVideoCacheStrategyChange, onVideoCacheRelL1ThreshChange, onVideoFp8LayerwiseCastingChange,
@@ -322,6 +316,7 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
     isMlxVideoVariant,
     isLtx2DistilledVariant,
     fixedSampler,
+    fixedSteps,
     ltx2DevSibling,
     selectedRepo,
     isWanRepo,

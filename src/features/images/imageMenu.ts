@@ -27,7 +27,7 @@ export function imageMenuItems(t: TFn, state: ImageMenuState, actions: ImageMenu
     { id: "model-card", label: t("studioKit.modelCard", { defaultValue: "Model card" }), onSelect: () => actions.openLink(selected.link) },
   ];
   if (!state.realGenerationAvailable) return items;
-  if (selected.availableLocally && !state.selectedLoaded) {
+  if (selected.availableLocally && !state.selectedLoaded && !selected.engineMissing) {
     items.push({
       id: "load",
       label: t("runtimeBanner.preloadModel", { defaultValue: "Preload model" }),

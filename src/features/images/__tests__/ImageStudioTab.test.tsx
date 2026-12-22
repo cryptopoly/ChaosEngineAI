@@ -4,11 +4,12 @@ import type { ImageModelVariant, ImageRuntimeStatus } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
-import { makeImageFamily, makeImageVariant } from "../../../components/models/__tests__/fixtures";
+import { makeImageFamily, makeImageVariant, MFLUX_MISSING, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
 import { imageMenuItems } from "../imageMenu";
 import { ImageStudioTab, type ImageStudioTabProps } from "../ImageStudioTab";
 
 const noop = () => undefined;
+const NO_INSTALL = { mfluxJob: null, mfluxStatus: null, installingMflux: false, handleInstallMflux: async () => undefined, refreshMfluxStatus: async () => undefined };
 const CUDA_PC = { platform: "Windows", arch: "x86_64", gpuVramTotalGb: 24 };
 
 function runtime(extra: Partial<ImageRuntimeStatus> = {}): ImageRuntimeStatus {
@@ -72,6 +73,7 @@ function props(overrides: Partial<ImageStudioTabProps> = {}, variant?: Partial<I
     onImageSeedInputChange: noop,
     imageOutputs: [],
     recentImageOutputs: [],
+    mfluxInstall: NO_INSTALL,
     onActiveTabChange: noop,
     onOpenImageStudio: noop,
     onOpenImageGallery: noop,
@@ -185,6 +187,32 @@ describe("Image Studio without a real model or runtime (D0166)", () => {
       expect(html, engine).not.toContain("Generate disabled");
       expect(generateButton(html), engine).not.toContain("No diffusers.");
     }
+  });
+});
+
+describe("Image Studio while the model's engine is missing (M1, M11)", () => {
+  const line = (html: string) => html.match(/<span class="studio-status__text"[^>]*>([^<]*)</)?.[1] ?? "";
+
+  it("keeps Generate off and says what is missing, for an engine it can install and one it cannot", () => {
+    for (const gap of [MFLUX_MISSING, SDCPP_MISSING]) {
+      const html = render({}, { engine: gap.engine as "mflux" | "sdcpp", engineMissing: gap });
+      expect(generateButton(html), gap.engine).toContain("disabled");
+      expect(html, gap.engine).toContain(`Generate disabled: This model runs on ${gap.installable ? "the " : ""}${gap.name}`);
+      expect(line(html), gap.engine).toContain(`${gap.name} engine not installed`);
+      expect(html).not.toMatch(/reinstall/i);
+    }
+    // Only the one without an install banner of its own gets the notice (where D0297's button would go).
+    expect(render({}, { engineMissing: SDCPP_MISSING })).toContain('class="callout warning engine-missing"');
+    expect(render({}, { engineMissing: MFLUX_MISSING })).not.toContain("engine-missing");
+  });
+
+  it("offers no download that could not be used, and says what a download brings with it", () => {
+    const button = (html: string) => html.match(/<button[^>]*>Download Model<\/button>/i)?.[0] ?? "";
+    const blocked = render({}, { availableLocally: false, engineMissing: SDCPP_MISSING });
+    expect(button(blocked)).toContain("disabled");
+    const brings = render({}, { availableLocally: false, engineMissing: MFLUX_MISSING });
+    expect(button(brings)).not.toContain("disabled");
+    expect(brings).toContain("The download also installs its mflux engine (about 1.3 GB).");
   });
 });
 
@@ -324,7 +352,7 @@ describe("Image Studio closed groups (D0175)", () => {
   });
 
   it("takes a distilled model's own steps as its default", () => {
-    const html = render({ imageSteps: 4, imageGuidance: 6, imageCfgDecay: false }, { defaultSteps: 4 });
+    const html = render({ imageSteps: 4, imageGuidance: 6, imageCfgDecay: false }, { defaultSteps: 4, stepPresets: { fast: 4, balanced: 4, quality: 4 } });
     expect(html).not.toContain("disclosure__changed");
   });
 
@@ -338,6 +366,54 @@ describe("Image Studio closed groups (D0175)", () => {
     expect(html).toContain("Apply recommended");
     expect(html.match(/type="number" min="1" max="100"/g)).toHaveLength(1);
     expect(html).not.toContain("Recommended for this machine");
+  });
+});
+
+describe("Image Studio quality presets follow the model (M4)", () => {
+  const dev = { defaultSteps: 50, cfgOverride: 3.5, stepPresets: { fast: 25, balanced: 50, quality: 75 } };
+  const presets = (html: string) =>
+    [...html.matchAll(/aria-pressed="(true|false)" title="[^"]*?· (\d+ steps)">([^<]+)</g)].map(([, on, steps, label]) => `${label} ${steps}${on === "true" ? " *" : ""}`);
+  const runs = (html: string) => html.match(/data-testid="image-run-steps">([^<]*)</)?.[1];
+
+  it("says how many steps each one runs, and marks the one in use", () => {
+    const html = render({ imageSteps: 50, imageGuidance: 3.5 }, dev);
+    expect(presets(html)).toEqual(["Fast 25 steps", "Balanced 50 steps *", "High quality 75 steps"]);
+    expect(runs(html)).toBe("50 steps");
+    expect(presets(render({ imageSteps: 31, imageGuidance: 3.5 }, dev)).filter((line) => line.endsWith("*"))).toEqual([]);
+  });
+
+  it("shows one preset where two would run the same count", () => {
+    const klein = { defaultSteps: 8, cfgOverride: 1, stepPresets: { fast: 8, balanced: 8, quality: 16 } };
+    expect(presets(render({ imageSteps: 8 }, klein))).toEqual(["Balanced 8 steps *", "High quality 16 steps"]);
+  });
+
+  it("offers no step count where the engine sets it itself", () => {
+    const iris = { engine: "mflux", defaultSteps: 4, cfgOverride: 1, fixedSteps: true, acceptsGuidance: false, stepPresets: { fast: 4, balanced: 4, quality: 4 } };
+    const html = render({ imageSteps: 4 }, iris);
+    expect(runs(html)).toBe("4 steps");
+    expect(html).not.toMatch(/type="number" min="1" max="100"/);
+  });
+
+  it("shows the ten steps of an Align Your Steps sampler, whatever the field said", () => {
+    const sdxl = { repo: "stabilityai/stable-diffusion-xl-base-1.0", defaultSteps: 40, cfgOverride: 5, stepPresets: { fast: 20, balanced: 40, quality: 60 } };
+    const html = render({ imageSteps: 40, imageSampler: "ays_dpmpp_2m_sdxl" }, sdxl);
+    expect(runs(html)).toBe("10 steps");
+    expect(html).toMatch(/max="100"[^>]*disabled=""[^>]*value="10"/);
+  });
+});
+
+describe("Image Studio time estimate with Preview on (M20)", () => {
+  const seconds = (html: string) => html.match(/About [^<]*/)?.[0];
+  const row = { estimatedGenerationSeconds: 400, estimateRef: { width: 1024, height: 1024, frames: 1, steps: 20 } };
+
+  it("is the smaller run's, not the full size's", () => {
+    const full = render({ imageSteps: 20 }, row);
+    const preview = render({ imageSteps: 20, imageDraftMode: true }, row);
+    expect(seconds(full)).toBeTruthy();
+    expect(seconds(preview)).not.toBe(seconds(full));
+    expect(seconds(preview)).toBe(seconds(render({ imageSteps: 20, imageWidth: 512, imageHeight: 512 }, row)));
+    // A model with a smallest side runs at that side, Preview or not.
+    expect(seconds(render({ imageSteps: 20, imageDraftMode: true }, { ...row, minSide: 1024 }))).toBe(seconds(full));
   });
 });
 

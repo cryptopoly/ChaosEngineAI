@@ -311,11 +311,19 @@ def _project_variant(request: Request, kind: str, model: str | None) -> tuple[di
 
     area = "Images" if kind == "image" else "Video"
     state = request.app.state.chaosengine
-    if model is None and bridge_models.default_model(state, kind) is None:
+    picked = bridge_models.default_model(state, kind) if model is None else None
+    if model is None and picked is None:
+        waiting = bridge_models.downloaded_without_engine(state, kind)
+        if waiting:
+            return None, f"No {kind} model can run yet. {waiting[0]} is downloaded. {waiting[1]}"
         return None, f"No {kind} model is installed. Install one under {area} > Models to see an estimate."
     try:
-        return _pick_variant(make_context(request), kind, model), None
+        # The pick just made goes in, so the catalogue and the memory are not read again to make it a second time.
+        return _pick_variant(make_context(request), kind, model or str((picked or {}).get("id") or "") or None), None
     except ToolError:
+        waiting = bridge_models.downloaded_without_engine(state, kind, model)
+        if waiting:
+            return None, f"The project's {kind} model, {waiting[0]}, cannot run yet. {waiting[1]}"
         return None, f"The project's {kind} model ({model}) is not installed. Install it under {area} > Models, or pick another in Project settings."
 
 

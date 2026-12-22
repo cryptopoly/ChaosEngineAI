@@ -21,8 +21,6 @@ export interface FormatFieldsProps {
   fps: number;
   disabled?: boolean;
   fit: VideoFitContext;
-  /** Fit marks worked out elsewhere (the lead's ready check, with the chat model unloaded): they replace the estimate. */
-  levels?: Partial<Record<string, FitLevel>>;
   /** Leave the Resolution row out: inside a project the size is chosen in one place, Film size on Overview. */
   noResolution?: boolean;
   onAspect: (aspect: StoryboardExportPreset) => void;
@@ -30,7 +28,7 @@ export interface FormatFieldsProps {
   onFps: (fps: number) => void;
 }
 
-export function FormatFields({ aspect, resolution, fps, disabled, fit, levels, noResolution, onAspect, onResolution, onFps }: FormatFieldsProps) {
+export function FormatFields({ aspect, resolution, fps, disabled, fit, noResolution, onAspect, onResolution, onFps }: FormatFieldsProps) {
   const { t } = useTranslation("studio");
   const levelLabel: Record<FitLevel, string | null> = {
     safe: t("storyProjects.format.fit.safe", { defaultValue: "Fits" }),
@@ -111,7 +109,7 @@ export function FormatFields({ aspect, resolution, fps, disabled, fit, levels, n
         <div className="preset-row" role="radiogroup" aria-label={t("storyProjects.dialog.resolution", { defaultValue: "Resolution" })}>
           {RESOLUTIONS.map((key) => {
             const pixels = sizeFor(aspect, key);
-            const label = levelLabel[levels?.[key] ?? resolutionFit(fit, aspect, key, fps).level];
+            const label = levelLabel[resolutionFit(fit, aspect, key, fps).level];
             return (
               <button
                 key={key}

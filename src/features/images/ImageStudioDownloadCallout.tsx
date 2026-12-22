@@ -5,13 +5,14 @@
  */
 import { useTranslation } from "react-i18next";
 import type { DownloadStatus } from "../../api";
+import { engineBlockedText, engineComesWithText } from "../../components/studio/engineText";
 import type { ImageModelVariant } from "../../types";
 import { downloadProgressLabel, formatImageAccessError, imageDownloadRepo, isGatedImageAccessError } from "../../utils";
 
 export interface ImageStudioDownloadCalloutProps {
   selectedImageVariant: ImageModelVariant;
   selectedImageDownload: DownloadStatus | undefined;
-  onImageDownload: (repo: string) => void;
+  onImageDownload: (repo: string, modelId?: string) => void;
   onCancelImageDownload: (repo: string) => void;
   onDeleteImageDownload: (repo: string) => void;
   onOpenExternalUrl: (url: string) => void;
@@ -33,6 +34,10 @@ export function ImageStudioDownloadCallout({
   const selectedImageDownloadFailed = selectedImageDownload?.state === "failed";
   const selectedImageFriendlyDownloadError = formatImageAccessError(selectedImageDownload?.error, selectedImageVariant);
   const selectedImageNeedsGatedAccess = isGatedImageAccessError(selectedImageDownload?.error);
+  // An engine that cannot be installed here: the download would be of no use, and the notice above says why (M1).
+  const blocked = engineBlockedText(selectedImageVariant.engineMissing);
+  const comesWith = engineComesWithText(selectedImageVariant.engineMissing);
+  const startDownload = () => onImageDownload(imageDownloadRepo(selectedImageVariant), selectedImageVariant.id);
   return (
             <div className="callout image-callout">
               <p>
@@ -59,6 +64,7 @@ export function ImageStudioDownloadCallout({
                         "{name} is not installed locally. Download it from the Models page to enable local generation.",
                       name: selectedImageVariant.name,
                     })}
+                {comesWith && !selectedImageDownloadComplete ? ` ${comesWith}` : ""}
               </p>
               {selectedImageDownloadFailed && selectedImageDownload?.error ? (
                 <>
@@ -95,7 +101,7 @@ export function ImageStudioDownloadCallout({
                 ) : selectedImageDownloadPaused ? (
                   <>
                     <span className="badge warning">{downloadProgressLabel(selectedImageDownload)}</span>
-                    <button className="secondary-button" type="button" onClick={() => onImageDownload(imageDownloadRepo(selectedImageVariant))}>
+                    <button className="secondary-button" type="button" disabled={Boolean(blocked)} title={blocked ?? undefined} onClick={startDownload}>
                       {t("imageStudio.download.resume", { defaultValue: "Resume" })}
                     </button>
                     <button className="secondary-button danger-button" type="button" onClick={() => onDeleteImageDownload(imageDownloadRepo(selectedImageVariant))}>
@@ -104,7 +110,7 @@ export function ImageStudioDownloadCallout({
                   </>
                 ) : selectedImageDownloadFailed ? (
                   <>
-                    <button className="secondary-button" type="button" onClick={() => onImageDownload(imageDownloadRepo(selectedImageVariant))}>
+                    <button className="secondary-button" type="button" disabled={Boolean(blocked)} title={blocked ?? undefined} onClick={startDownload}>
                       {t("imageStudio.download.retry", { defaultValue: "Retry download" })}
                     </button>
                     <button className="secondary-button danger-button" type="button" onClick={() => onDeleteImageDownload(imageDownloadRepo(selectedImageVariant))}>
@@ -115,7 +121,7 @@ export function ImageStudioDownloadCallout({
                   <span className="badge success">{t("imageStudio.download.complete", { defaultValue: "Download complete" })}</span>
                 ) : (
                   <>
-                    <button className="secondary-button" type="button" onClick={() => onImageDownload(imageDownloadRepo(selectedImageVariant))}>
+                    <button className="secondary-button" type="button" disabled={Boolean(blocked)} title={blocked ?? undefined} onClick={startDownload}>
                       {t("imageStudio.download.downloadModel", { defaultValue: "Download model" })}
                     </button>
                     {selectedImageVariant.hasLocalData ? (

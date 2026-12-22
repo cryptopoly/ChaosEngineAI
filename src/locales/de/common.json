@@ -803,6 +803,9 @@
     "more": "Weitere Aktionen",
     "upscaledFrom": "{scale}x hochskaliert von {width} x {height}"
   },
+  "outputImage": {
+    "failed": "Dieses Bild konnte nicht angezeigt werden."
+  },
   "benchmarkScatter": {
     "emptyState": "Führe einige Benchmarks aus, um das Streudiagramm zu füllen.",
     "xAxisLabel": "Cache (GB) →",

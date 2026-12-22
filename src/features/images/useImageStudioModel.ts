@@ -8,7 +8,8 @@ import { useEffect, useMemo } from "react";
 import { DEFAULT_MAX_SIDE, DEFAULT_MIN_SIDE, fitStudioSize } from "../../components/recommendedSettings";
 import { IMAGE_QUALITY_PRESETS, imageCacheStrategiesForRepo, isFlowMatchingRepo, isUnetImageRepo } from "../../constants";
 import { imageDownloadRepo } from "../../utils";
-import { assessImageGenerationSafety, imageVariantSizeForMemoryEstimate } from "../../utils/images";
+import { imageStepPresets } from "../image/studioPresets";
+import { assessImageGenerationSafety, defaultImageVariantFor, imageVariantSizeForMemoryEstimate } from "../../utils/images";
 import { hasNvidiaGpu, imageOrVideoVariantPlatformGate, isVariantCompatibleWithHost } from "../../utils/platform";
 import type { ImageStudioTabProps } from "./imageStudioProps";
 
@@ -96,32 +97,25 @@ export function useImageStudioModel({
 
   // If the currently-selected model is no longer in the installed list
   // (e.g. the user just deleted it, or the default picked an uninstalled
-  // variant), fall back to the first installed one so the dropdown stays
-  // in sync with what's on disk.
+  // variant), fall back to an installed one (the recommended one first) so
+  // the dropdown stays in sync with what's on disk.
   useEffect(() => {
     if (!hasInstalledImageModels) return;
     const stillInstalled = installedCatalog.some((family) =>
       family.variants.some((variant) => variant.id === selectedImageModelId),
     );
     if (!stillInstalled) {
-      const firstInstalled = installedCatalog[0].variants[0];
-      if (firstInstalled) {
-        onSelectedImageModelIdChange(firstInstalled.id);
-      }
+      const opening = defaultImageVariantFor(installedCatalog, null);
+      if (opening) onSelectedImageModelIdChange(opening.id);
     }
   }, [installedCatalog, hasInstalledImageModels, selectedImageModelId, onSelectedImageModelIdChange]);
 
-  const selectedQuality =
-    IMAGE_QUALITY_PRESETS.find((preset) => preset.id === imageQualityPreset) ?? IMAGE_QUALITY_PRESETS[1];
-  // What the Studio opens with for this model: a distilled row's own steps and guidance (FU-472), else the tier's.
-  const ownSteps = typeof selectedImageVariant?.defaultSteps === "number" && selectedImageVariant.defaultSteps > 0
-    ? selectedImageVariant.defaultSteps
-    : null;
-  const defaultSteps = ownSteps ?? selectedQuality.steps;
-  const defaultGuidance =
-    ownSteps !== null && typeof selectedImageVariant?.cfgOverride === "number" && Number.isFinite(selectedImageVariant.cfgOverride)
-      ? selectedImageVariant.cfgOverride
-      : selectedQuality.guidance;
+  // What the Studio opens with for this model: its own guidance, and its own steps at the chosen quality (FU-472, M4).
+  const stepPresets = imageStepPresets(selectedImageVariant);
+  const defaultSteps = stepPresets[imageQualityPreset] ?? stepPresets.balanced;
+  const defaultGuidance = selectedImageVariant?.cfgOverride
+    ?? (IMAGE_QUALITY_PRESETS.find((preset) => preset.id === imageQualityPreset) ?? IMAGE_QUALITY_PRESETS[1]).guidance;
+  const fixedSteps = Boolean(selectedImageVariant?.fixedSteps);
   // CUDA-only controls need an NVIDIA GPU: hidden on a Mac and on a PC without one.
   const showCudaControls = hostSystem ? hasNvidiaGpu(hostSystem) : !isAppleSiliconHost;
   const selectedImageDownload = selectedImageVariant ? activeImageDownloads[imageDownloadRepo(selectedImageVariant)] : undefined;
@@ -147,6 +141,8 @@ export function useImageStudioModel({
       repo: selectedImageVariant?.repo,
       ggufFile: selectedImageVariant?.ggufFile,
       engine: selectedImageVariant?.engine,
+      fit: selectedImageVariant?.fit,
+      recommendedResolution: selectedImageVariant?.recommendedResolution,
       otherResidentGb: residentChatModelGb,
       otherResidentCount: residentChatModelCount,
     }),
@@ -160,6 +156,8 @@ export function useImageStudioModel({
       selectedImageVariant?.repo,
       selectedImageVariant?.ggufFile,
       selectedImageVariant?.engine,
+      selectedImageVariant?.fit,
+      selectedImageVariant?.recommendedResolution,
       selectedImageVariant?.sizeGb,
       selectedImageVariant?.coreWeightsGb,
       selectedImageVariant?.onDiskGb,
@@ -223,7 +221,8 @@ export function useImageStudioModel({
     hasInstalledImageModels,
     variantEngine,
     bannerRuntimeStatus,
-    selectedQuality,
+    stepPresets,
+    fixedSteps,
     defaultSteps,
     defaultGuidance,
     selectedImageDownload,

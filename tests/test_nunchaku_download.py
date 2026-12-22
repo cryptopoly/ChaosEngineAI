@@ -221,7 +221,7 @@ class NunchakuInstalledTests(unittest.TestCase):
             self.assertIsNone(block(self.nunchaku, "completed"))
         self.assertIsNone(block(self.bf16, None), "only Nunchaku rows are checked here")
 
-    def test_files_on_disk_without_the_package_are_refused_with_the_way_to_install(self) -> None:
+    def test_files_on_disk_without_the_package_are_refused_with_what_is_missing(self) -> None:
         """FU-478: the load failed after it started, saying it fell back and then that it could not."""
         block = image_validation._nunchaku_generation_block
         _write_base_snapshot(self.base, with_transformer_weights=False)
@@ -231,8 +231,9 @@ class NunchakuInstalledTests(unittest.TestCase):
         (self.pack / "transformer_blocks.safetensors").write_bytes(b"0")
         with mock.patch("backend_service.inference.accelerators.nunchaku_available", return_value=False):
             reason = block(self.nunchaku, "completed")
-        self.assertIn("needs the Nunchaku package, which is not installed", reason)
-        self.assertIn("Performance boosters", reason)
+        self.assertIn("needs the Nunchaku engine, which is not installed", reason)
+        self.assertIn("manual set-up", reason)
+        self.assertNotIn("Install Nunchaku", reason, "the app has no installer for it (M1)")
         self.assertNotIn("Falling back", reason)
 
     def test_a_missing_download_points_to_image_models(self) -> None:

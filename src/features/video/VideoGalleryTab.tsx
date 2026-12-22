@@ -3,20 +3,30 @@ import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
 import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
+import { GalleryListWait } from "../../components/gallery/GalleryListWait";
 import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
+import { useGrowingList } from "../../components/gallery/useGrowingList";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
 import type { FilterChip } from "../../components/FilterChips";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { ALL_PROJECTS, filterByProject, projectOptions, untaggedCount, type ProjectTagged } from "../../utils/galleryProject";
 import { openProjectAt } from "../storyboard/projectRoute";
-import type { VideoOutputArtifact } from "../../types";
+import type { VideoModelFamily, VideoOutputArtifact } from "../../types";
+import type { OutputsLoad } from "../../utils/outputsLoad";
 import type { SendItem } from "../storyboard/sendToStoryboardLogic";
 import { useSendToStoryboard } from "../storyboard/useSendToStoryboard";
 import { modelsPageRequest, type TabRequest } from "../../constants/tabRedirects";
 import { requestUpscale, type UpscaleSource } from "../videoupscale/upscaleSource";
+import { installedMaker, makerMissingText, requestClipSettings } from "./reuseClip";
 import { VideoGalleryCard } from "./VideoGalleryCard";
 
 export interface VideoGalleryTabProps {
   videoOutputs: VideoOutputArtifact[];
+  /** How the read of `videoOutputs` stands: an empty list means "no clips yet" only once it was read. */
+  videoOutputsLoad?: OutputsLoad;
+  onReloadVideoOutputs?: () => void;
+  /** Which models are here; without it no card offers its settings. */
+  videoCatalog?: VideoModelFamily[];
   /** Saved stills, only to count a project's stills in its header. */
   imageOutputs?: ProjectTagged[];
   videoBusy: boolean;
@@ -45,6 +55,9 @@ export function searchAndSortClips(clips: VideoOutputArtifact[], query: string, 
 
 export function VideoGalleryTab({
   videoOutputs,
+  videoOutputsLoad = "ready",
+  onReloadVideoOutputs,
+  videoCatalog = [],
   imageOutputs = [],
   videoBusy,
   onActiveTabChange,
@@ -54,7 +67,12 @@ export function VideoGalleryTab({
 }: VideoGalleryTabProps) {
   const { t: tStudio, i18n } = useTranslation("studio");
   const [expandedArtifactId, setExpandedArtifactId] = useState<string | null>(null);
-  const [autoPlayVideos, setAutoPlayVideos] = useState(true);
+  /** The clip whose settings were asked for though its model is not installed. */
+  const [makerMissingId, setMakerMissingId] = useState<string | null>(null);
+  const reducedMotion = useReducedMotion();
+  /** Null until the person says: clips play by themselves unless the system asks for less movement. */
+  const [autoPlayChoice, setAutoPlayChoice] = useState<boolean | null>(null);
+  const autoPlayVideos = autoPlayChoice ?? !reducedMotion;
   const [layout, setLayout] = useState<GalleryLayout>("grid");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<VideoGallerySort>("newest");
@@ -68,7 +86,8 @@ export function VideoGalleryTab({
   const projects = useMemo(() => projectOptions(videoOutputs), [videoOutputs]);
   const picked = projects.find((project) => project.id === projectFilter) ?? null;
   const expandedArtifact = visibleOutputs.find((artifact) => artifact.artifactId === expandedArtifactId) ?? null;
-  const displayedArtifacts = expandedArtifact ? [expandedArtifact] : visibleOutputs;
+  const { shown, end } = useGrowingList(visibleOutputs);
+  const displayedArtifacts = expandedArtifact ? [expandedArtifact] : shown;
 
   useEffect(() => {
     if (expandedArtifactId && !videoOutputs.some((artifact) => artifact.artifactId === expandedArtifactId)) {
@@ -91,6 +110,12 @@ export function VideoGalleryTab({
     setQuery("");
   };
 
+  const useClipSettings = (artifact: VideoOutputArtifact) => {
+    if (!installedMaker(videoCatalog, artifact)) return setMakerMissingId(artifact.artifactId);
+    requestClipSettings(artifact);
+    onOpenVideoStudio(artifact.modelId);
+  };
+
   return (
     <div className="content-grid image-page-grid">
       <PageHeaderActions>
@@ -103,7 +128,7 @@ export function VideoGalleryTab({
       </PageHeaderActions>
       <Panel
         subtitle={
-          videoOutputs.length > 0
+          videoOutputs.length > 0 && videoOutputsLoad === "ready"
             ? tStudio("videoGallery.subtitle.count", {
                 defaultValue: "{count, plural, one {# saved clip} other {# saved clips}}",
                 count: videoOutputs.length,
@@ -147,7 +172,7 @@ export function VideoGalleryTab({
                 <input
                   type="checkbox"
                   checked={autoPlayVideos}
-                  onChange={(event) => setAutoPlayVideos(event.target.checked)}
+                  onChange={(event) => setAutoPlayChoice(event.target.checked)}
                 />
                 <span>{tStudio("videoGallery.actions.autoPlay", { defaultValue: "Auto-play" })}</span>
               </label>
@@ -168,7 +193,16 @@ export function VideoGalleryTab({
             }
           />
         ) : null}
-        {videoOutputs.length === 0 ? (
+        {videoOutputsLoad !== "ready" ? (
+          <GalleryListWait
+            load={videoOutputsLoad}
+            loading={tStudio("videoGallery.empty.loading", { defaultValue: "Loading your saved clips..." })}
+            failed={tStudio("videoGallery.empty.failed", { defaultValue: "Your saved clips could not be loaded." })}
+            above={videoOutputs.length > 0}
+            onRetry={onReloadVideoOutputs}
+          />
+        ) : null}
+        {videoOutputs.length === 0 && videoOutputsLoad !== "ready" ? null : videoOutputs.length === 0 ? (
           <div className="empty-state image-empty-state">
             <p>
               {tStudio("videoGallery.empty.body", {
@@ -199,7 +233,7 @@ export function VideoGalleryTab({
             {displayedArtifacts.map((artifact) => {
               const item = artifact.videoPath ? clipItem(artifact) : null;
               return (
-                <div role="listitem" key={artifact.artifactId}>
+                <div role="listitem" key={artifact.metadataPath ?? artifact.artifactId}>
                   <VideoGalleryCard
                     artifact={artifact}
                     videoBusy={videoBusy}
@@ -212,6 +246,8 @@ export function VideoGalleryTab({
                     }}
                     onRevealPath={onRevealPath}
                     onDelete={onDeleteVideoArtifact}
+                    onUseSettings={videoCatalog.length > 0 ? () => useClipSettings(artifact) : undefined}
+                    notice={makerMissingId === artifact.artifactId ? makerMissingText(videoCatalog, artifact) : undefined}
                     onUpscale={() => {
                       requestUpscale(upscaleSourceOf(artifact));
                       onActiveTabChange("video-upscale");
@@ -224,6 +260,7 @@ export function VideoGalleryTab({
             })}
           </div>
         )}
+        {end && !expandedArtifact ? <div ref={end} aria-hidden="true" /> : null}
       </Panel>
     </div>
   );

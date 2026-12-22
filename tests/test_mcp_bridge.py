@@ -361,7 +361,7 @@ class McpBridgeTests(unittest.TestCase):
         self.assertEqual(missing, ["b/diffusers-row"])
         self.assertEqual(present, ["a/int4-row", "b/diffusers-row"])
         self.assertIn("is downloaded, but it cannot run here", str(refused.exception))
-        self.assertIn("Nunchaku package", str(refused.exception))
+        self.assertIn("Nunchaku engine", str(refused.exception))
 
     def test_a_downloaded_sdcpp_row_without_the_sd_binary_says_the_engine_is_missing(self):
         """The weights are on disk, so "not an installed image model" sent people to download them again."""
@@ -382,7 +382,7 @@ class McpBridgeTests(unittest.TestCase):
             with self.assertRaises(ToolError) as unknown:
                 bridge_tools._pick_variant(ctx, "image", "c/not-downloaded")
         self.assertIn("is downloaded, but it cannot run here", str(missing_engine.exception))
-        self.assertIn("binary not staged", str(missing_engine.exception))
+        self.assertIn("stable-diffusion.cpp engine, which is not installed", str(missing_engine.exception))
         self.assertIn("is not an installed image model", str(unknown.exception))
 
     def test_cancel_queued_job(self):

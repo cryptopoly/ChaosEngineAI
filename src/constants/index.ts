@@ -17,6 +17,7 @@ export type { SidebarGroup } from "./sidebarGroups";
 export { CAPABILITY_META } from "./capabilities";
 export {
   IMAGE_RATIO_PRESETS,
+  IMAGE_AYS_STEPS,
   IMAGE_QUALITY_PRESETS,
   IMAGE_SAMPLERS,
   IMAGE_CACHE_STRATEGIES,

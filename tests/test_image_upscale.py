@@ -172,23 +172,6 @@ class DownloadTests(unittest.TestCase):
         self.assertEqual(upscale_variants()[0]["licence"]["commercial"], "yes")
 
 
-class PreviewTests(unittest.TestCase):
-    def test_a_very_large_picture_is_shown_through_a_smaller_copy(self):
-        import base64
-
-        from backend_service.helpers import image_artifacts
-
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "big.png"
-            Image.effect_noise((2600, 1300), 80).convert("RGB").save(path)
-            self.assertTrue(image_artifacts._preview_data_url_from_image_path(str(path)).startswith("data:image/png"))
-            with mock.patch.object(image_artifacts, "_PREVIEW_FULL_MAX_BYTES", 1000):
-                url = image_artifacts._preview_data_url_from_image_path(str(path))
-            self.assertTrue(url.startswith("data:image/webp;base64,"))
-            with Image.open(io.BytesIO(base64.b64decode(url.split(",", 1)[1]))) as small:
-                self.assertEqual(small.size, (2048, 1024))
-
-
 class MemoryTests(unittest.TestCase):
     def test_a_shared_memory_machine_needs_room_for_the_weights_too(self):
         self.assertIsNone(route.memory_refusal(1024, 1024, 2, 8.0, "cuda"))
@@ -245,7 +228,7 @@ class RouteTests(_WithFakeSd):
         self.assertEqual(settings["upscale"]["sourceName"], "holiday.png")
         self.assertNotIn(str(self.dir), json.dumps(settings))  # the file travels; folder names must not
         self.assertEqual(source.read_bytes(), before)
-        self.assertEqual(response.json()["outputs"][0]["artifactId"], saved["artifactId"])
+        self.assertNotIn("outputs", response.json())  # the answer stays small however many pictures are saved
         self.state.image_runtime.unload.assert_called_once()
 
     def test_a_saved_picture_keeps_its_prompt_and_project(self):

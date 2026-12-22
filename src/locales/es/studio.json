@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "Rápido, equilibrado — 20-30 pasos"
+        "hint": "Rápido, equilibrado"
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "Fotogramas por segundo para reproducción. 24 es cinematográfico, 30 es más suave. No afecta el coste de generación — solo la velocidad de reproducción del clip.",
       "steps": "Pasos",
-      "stepsTooltip": "Pasos de denoising — cuántas pasadas hace el modelo para limpiar el ruido y convertirlo en imagen. Más = más nítido y coherente, pero linealmente más lento. 20 es calidad borrador, 30 es estándar, 50+ es alta calidad con retornos decrecientes.",
+      "stepsTooltip": "Pasos de denoising — cuántas pasadas hace el modelo para limpiar el ruido y convertirlo en imagen. Más = más nítido y coherente, pero linealmente más lento. Cada modelo empieza con el número de pasos que usan sus autores.",
       "guidance": "Guidance",
       "guidanceTooltip": "Qué tan fuertemente el modelo sigue tu prompt. Demasiado bajo = ignora el prompt; demasiado alto = salida rígida o distorsionada. Recomendado: LTX-Video ≈ 3, Wan ≈ 5, HunyuanVideo ≈ 6. La dirección 'negativa' del prompt viene del Prompt negativo de arriba.",
       "guidanceLtxWarning": "LTX-Video es un modelo flow-matching — CFG por encima de ~3,5 sobresatura y produce salida borrosa / arcoíris. Baja a 3 para los resultados más limpios.",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "Borrador",
-        "sub": "20 pasos"
+        "label": "Borrador"
       },
       "standard": {
-        "label": "Estándar",
-        "sub": "30 pasos"
+        "label": "Estándar"
       },
       "high": {
-        "label": "Alta",
-        "sub": "40 pasos"
-      },
-      "max": {
-        "label": "Máx.",
-        "sub": "50 pasos"
+        "label": "Alta"
       }
     },
     "sound": {
@@ -605,7 +598,8 @@
       "useSettings": "Usar ajustes",
       "empty": "Tus clips aparecen aquí. Escribe un prompt y pulsa Generar video.",
       "emptyNoModel": "Tus clips aparecen aquí cuando haya un modelo de video instalado.",
-      "modelNotInstalled": "{name} creó este clip y no está instalado, así que no se aplicaron sus ajustes."
+      "modelNotInstalled": "{name}, que creó este clip, no está instalado, así que no se aplicaron sus ajustes. Búscalo en Video > Modelos.",
+      "modelNeedsEngine": "{name}, que creó este clip, necesita el motor {engine}, que no está instalado. Elige el modelo en el Estudio de video para instalar el motor."
     }
   },
   "imageGallery": {
@@ -637,8 +631,16 @@
     "empty": {
       "firstGeneration": "Aún no hay imágenes. Las imágenes que generes en el Estudio de imagen se guardan aquí.",
       "noMatches": "Aún no hay imágenes guardadas que coincidan con los filtros actuales. Intenta ampliar la búsqueda o limpiar alguno de los filtros.",
-      "openStudio": "Abrir Studio"
+      "openStudio": "Abrir Studio",
+      "loading": "Cargando tus imágenes guardadas...",
+      "failed": "No se pudieron cargar tus imágenes guardadas."
     }
+  },
+  "savedPictures": {
+    "gone": "Se creó con {names}, que ya no se encuentra en este equipo. Los demás ajustes están en el formulario, pero el resultado será distinto.",
+    "goneNoVariation": "No se creó ninguna imagen nueva: esta usó {names}, que ya no se encuentra en este equipo. Los demás ajustes están en el formulario.",
+    "modelNotInstalled": "{name}, que creó esta imagen, no está instalado, así que no se aplicaron sus ajustes. Búscalo en Imágenes > Modelos.",
+    "modelNeedsEngine": "{name}, que creó esta imagen, necesita el motor {engine}, que no está instalado. Elige el modelo en el Estudio de imagen para instalar el motor."
   },
   "videoGallery": {
     "subtitle": {
@@ -652,7 +654,9 @@
     "empty": {
       "body": "Aún no hay salidas de video. Carga un modelo en Studio y genera un clip — los renders terminados aparecerán aquí.",
       "noMatches": "Ningún clip guardado coincide con la búsqueda y los filtros.",
-      "openStudio": "Abrir Video Studio"
+      "openStudio": "Abrir Video Studio",
+      "loading": "Cargando tus clips guardados...",
+      "failed": "No se pudieron cargar tus clips guardados."
     },
     "card": {
       "loadError": "No se pudo cargar el video.",
@@ -3505,7 +3509,7 @@
     "cancelledBody": "Cancelaste este escalado. No se guardó ninguna imagen.",
     "cancel": "Cancelar escalado",
     "madeFrom": "{scale}x de {width} x {height}",
-    "engineMissing": null,
+    "engineMissing": "La ampliación funciona con {engine}, que esta copia de ChaosEngineAI no incluye, así que aquí no se puede usar.",
     "engineDetails": null
   },
   "viewer": {
@@ -4584,5 +4588,22 @@
   "length": {
     "both": null,
     "one": null
+  },
+  "memoryCheck": {
+    "caution": "Esta ejecución necesita unos {peak} GB de los {free} GB que un modelo puede usar aquí. Puede ir lenta; cierra antes otras aplicaciones.",
+    "modelTooLarge": "Este modelo necesita unos {need} GB en su tamaño recomendado, y aquí un modelo puede usar unos {free} GB. La ejecución puede fallar o ser muy lenta; un modelo más pequeño irá mejor.",
+    "runTooLarge": "Estos ajustes necesitan unos {peak} GB, y aquí un modelo puede usar unos {free} GB. Es probable que la ejecución falle; en su tamaño recomendado este modelo necesita unos {need} GB."
+  },
+  "engineMissing": {
+    "named": "{name}: {reason}",
+    "notInstalled": "Este modelo funciona con el motor {engine}, que aún no está instalado.",
+    "manual": "Este modelo funciona con {engine}, que hay que configurar a mano: ChaosEngineAI no puede instalarlo.",
+    "notIncluded": "Este modelo funciona con {engine}, que esta copia de ChaosEngineAI no incluye, así que aquí no se puede usar.",
+    "comesWithSized": "La descarga también instala su motor {engine} (unos {size}).",
+    "comesWith": "La descarga también instala su motor {engine}.",
+    "status": "Motor {engine} no instalado",
+    "needs": "Necesita {engine}",
+    "alsoInstalls": "También instala {engine}",
+    "noBuild": "Este modelo funciona con {engine}, que no tiene versión para este ordenador. Necesita macOS 26 o posterior en Apple Silicon, o Windows o Linux en un procesador x86_64."
   }
 }

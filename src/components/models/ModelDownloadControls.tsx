@@ -25,6 +25,9 @@ export interface ModelDownloadControlsProps {
   /** Nothing can run the model yet (FU-061): one disabled button. */
   trackedOnly?: boolean;
   trackedOnlyTitle?: string;
+  /** Why this computer cannot use the model at all (its engine cannot be installed): Download, Resume, Retry and the
+   * launch are off and say so. Its files can still be deleted. */
+  blocked?: string | null;
   /** Per-area label overrides ("Delete shared text encoder" on video...). */
   labels?: Partial<Record<DownloadActionKind, string>>;
   /** Download, Resume and Retry. */
@@ -128,6 +131,7 @@ export function ModelDownloadControls({
   status,
   trackedOnly,
   trackedOnlyTitle,
+  blocked,
   labels,
   onDownload,
   onPause,
@@ -179,6 +183,7 @@ export function ModelDownloadControls({
       })),
   ];
 
+  const downloadBlocked = Boolean(blocked) && buttonAction !== null && ["download", "resume", "retry"].includes(buttonAction.kind);
   const short = buttonAction ? SHORT_LABELS[buttonAction.kind] : undefined;
   return (
     <div className="media-model-actions model-download-controls">
@@ -186,9 +191,9 @@ export function ModelDownloadControls({
         <button
           type="button"
           className="primary-button model-row-action"
-          disabled={launch.disabled}
+          disabled={launch.disabled || Boolean(blocked)}
           aria-label={launch.label}
-          title={launch.title ?? launch.label}
+          title={blocked ?? launch.title ?? launch.label}
           onClick={launch.onClick}
         >
           <ModelActionIcon name={launch.icon} />
@@ -199,9 +204,13 @@ export function ModelDownloadControls({
         <button
           type="button"
           className="secondary-button model-row-action"
-          disabled={buttonAction.disabled}
+          disabled={buttonAction.disabled || downloadBlocked}
           aria-label={labelFor(buttonAction)}
-          title={buttonAction.kind === "trackedOnly" ? trackedOnlyTitle ?? labelFor(buttonAction) : labelFor(buttonAction)}
+          title={
+            buttonAction.kind === "trackedOnly"
+              ? trackedOnlyTitle ?? labelFor(buttonAction)
+              : downloadBlocked ? blocked ?? undefined : labelFor(buttonAction)
+          }
           data-action={buttonAction.kind}
           onClick={handlerFor(buttonAction.kind)}
         >

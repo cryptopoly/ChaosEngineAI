@@ -20,6 +20,7 @@ import {
 import {
   applyQualityPreset,
   applyRatioPreset,
+  imageRunSteps,
   openGallery,
   openStudio,
   resetGalleryFilters,
@@ -30,15 +31,20 @@ import {
   hydrateFormFromArtifact,
   useSameImageSettings,
   varyImageSeed,
+  withNewOutputs,
 } from "../features/image/galleryActions";
 
+import { makerUnusableText } from "../components/studio/engineText";
 import { useImageUpscale } from "./useImageUpscale";
+import { useMfluxInstall } from "./useMfluxInstall";
+import { usePromptReminder } from "./usePromptReminder";
 import { IMAGE_RATIO_PRESETS, IMAGE_QUALITY_PRESETS } from "../constants";
 import {
   flattenImageVariants,
   defaultImageVariantFor,
   findImageVariantById,
   imageVariantEngineMissing,
+  imageVariantUsable,
   findImageVariantByRepo,
   imageVariantMatchesDiscoverFilters,
   imageDiscoverVariantMatchesQuery,
@@ -70,6 +76,7 @@ import type {
 } from "../types/image";
 import { compareDiscoverVariants } from "../utils";
 import type { InputImage } from "../components/InputImagePicker";
+import { loadFailed, loadStarted, type OutputsLoad } from "../utils/outputsLoad";
 
 // Human-friendly label for the GPU bundle install progress. Picks the most
 // actionable sentence from the job state so the "Installing..." text in
@@ -97,6 +104,7 @@ export function useImageState(
   const deferredImageDiscoverSearch = useDeferredValue(imageDiscoverSearchInput);
   const [selectedImageModelId, setSelectedImageModelId] = useState("");
   const [imagePrompt, setImagePrompt] = useState("");
+  const askForPrompt = usePromptReminder(imagePrompt, setError);
   const [imageNegativePrompt, setImageNegativePrompt] = useState("");
   const [imageReferences, setImageReferences] = useState<InputImage[]>([]);
   const [imageReferenceStrength, setImageReferenceStrength] = useState(0.4);
@@ -136,6 +144,7 @@ export function useImageState(
   const [imageUseRandomSeed, setImageUseRandomSeed] = useState(true);
   const [imageSeedInput, setImageSeedInput] = useState("");
   const [imageOutputs, setImageOutputs] = useState<ImageOutputArtifact[]>([]);
+  const [imageOutputsLoad, setImageOutputsLoad] = useState<OutputsLoad>("loading");
   const [imageGallerySearchInput, setImageGallerySearchInput] = useState("");
   const deferredImageGallerySearch = useDeferredValue(imageGallerySearchInput);
   const [imageGalleryModelFilter, setImageGalleryModelFilter] = useState<string>("all");
@@ -340,7 +349,7 @@ export function useImageState(
     setSelectedImageModelId(preferred?.id ?? "");
   }, [imageCatalog, selectedImageModelId, latestImageDiscoverResults, nunchakuAvailable]);
 
-  // FU-472: a distilled row starts at its own steps and guidance when it is picked. Reopening a saved
+  // FU-472: a row starts at its own steps and guidance when it is picked. Reopening a saved
   // image keeps that image's settings (hydrateImageFormFromArtifact sets the skip flag).
   const skipVariantStepsRef = useRef(false);
   const previousHadOwnStepsRef = useRef(false);
@@ -383,10 +392,13 @@ export function useImageState(
 
   /** The outputs alone, for an open gallery (B1463): no catalogue, runtime or download requests. */
   const refreshImageOutputs = useCallback(async () => {
+    setImageOutputsLoad(loadStarted);
     try {
       setImageOutputs(await getImageOutputs());
+      setImageOutputsLoad("ready");
     } catch {
       // A background read: the gallery keeps what it shows.
+      setImageOutputsLoad(loadFailed);
     }
   }, []);
 
@@ -395,8 +407,10 @@ export function useImageState(
     // gallery said there were no images yet (B1394).
     const outputsRequest = getImageOutputs().then((value) => {
       setImageOutputs(value);
+      setImageOutputsLoad("ready");
       return value;
     });
+    outputsRequest.catch(() => setImageOutputsLoad(loadFailed));
     const [catalog, outputs, statuses, runtime] = await Promise.allSettled([
       getImageCatalog(),
       outputsRequest,
@@ -433,7 +447,15 @@ export function useImageState(
     }
   }
 
-  function handleImageDownload(repo: string): Promise<void> {
+  // One install job for the whole app: a download on the Models page starts it, the Studio's banner shows it.
+  const mfluxInstall = useMfluxInstall(refreshImageData);
+
+  function handleImageDownload(repo: string, modelId?: string): Promise<void> {
+    // The engine the row runs on comes with its download (M11).
+    const gap = modelId ? findImageVariantById(imageCatalog, modelId)?.engineMissing : null;
+    if (gap?.engine === "mflux" && !mfluxInstall.installingMflux) {
+      mfluxInstall.handleInstallMflux().catch((err) => setError(err instanceof Error ? err.message : String(err)));
+    }
     return startImageDownload(repo, { setActiveImageDownloads, setError, refreshImageData });
   }
 
@@ -450,7 +472,7 @@ export function useImageState(
   }
 
   function applyImageQuality(presetId: ImageQualityPreset) {
-    applyQualityPreset(presetId, { setImageQualityPreset, setImageSteps, setImageGuidance });
+    applyQualityPreset(presetId, selectedImageVariant, { setImageQualityPreset, setImageSteps, setImageGuidance });
   }
 
   function openImageStudio(modelId?: string) {
@@ -472,9 +494,14 @@ export function useImageState(
   }
 
   function hydrateImageFormFromArtifact(artifact: ImageOutputArtifact, randomizeSeed = false) {
-    if (artifact.modelId !== selectedImageVariant?.id) skipVariantStepsRef.current = true;
-    hydrateFormFromArtifact(artifact, randomizeSeed, {
-      setSelectedImageModelId,
+    const maker = findImageVariantById(imageCatalog, artifact.modelId)
+      ?? latestImageDiscoverResults.find((variant) => variant.id === artifact.modelId);
+    return hydrateFormFromArtifact(artifact, randomizeSeed, {
+      makerUnusable: imageVariantUsable(maker, nunchakuAvailable) ? null : makerUnusableText("picture", artifact.modelName, maker),
+      setSelectedImageModelId: (id) => {
+        if (id !== selectedImageVariant?.id) skipVariantStepsRef.current = true;
+        setSelectedImageModelId(id);
+      },
       setImagePrompt,
       setImageNegativePrompt,
       setImageWidth,
@@ -487,6 +514,10 @@ export function useImageState(
       setImageUseRandomSeed,
       setImageSeedInput,
       openImageStudio,
+      imageOutputs,
+      setImageReferences,
+      setImageReferenceStrength,
+      setError,
     });
   }
 
@@ -501,11 +532,13 @@ export function useImageState(
     batchSize?: number;
     qualityPreset?: ImageQualityPreset;
     seed?: number | null;
+    referenceImages?: InputImage[];
+    imageStrength?: number;
   }) {
     const modelId = overrides?.modelId ?? selectedImageModelId;
     const prompt = (overrides?.prompt ?? imagePrompt).trim();
     if (!modelId) { setError("Choose an image model first."); return; }
-    if (!prompt) { setError("Write a prompt before generating."); return; }
+    if (!prompt) { askForPrompt(); return; }
     const seed =
       overrides && "seed" in overrides
         ? overrides.seed ?? null
@@ -520,7 +553,7 @@ export function useImageState(
       findImageVariantById(imageCatalog, modelId) ??
       (selectedImageVariant?.id === modelId ? selectedImageVariant : null);
     const referenceLimit = selectedVariantForRequest?.maxReferenceImages ?? 0;
-    const referencePaths = imageReferences.slice(0, referenceLimit).map((image) => image.path);
+    const referencePaths = (overrides?.referenceImages ?? imageReferences).slice(0, referenceLimit).map((image) => image.path);
     const requestNeedsPipelineLoad =
       !!selectedVariantForRequest &&
       selectedVariantForRequest.availableLocally &&
@@ -537,7 +570,7 @@ export function useImageState(
       modelName: selectedVariantForRequest?.name ?? "Image model",
       prompt,
       batchSize: overrides?.batchSize ?? imageBatchSize,
-      steps: overrides?.steps ?? imageSteps,
+      steps: imageRunSteps(selectedVariantForRequest, overrides?.steps ?? imageSteps, imageSampler),
       needsPipelineLoad: requestNeedsPipelineLoad,
     });
     setImageBusyLabel(
@@ -556,7 +589,7 @@ export function useImageState(
         guidance: overrides?.guidance ?? imageGuidance,
         batchSize: overrides?.batchSize ?? imageBatchSize,
         referenceImagePaths: referencePaths.length > 0 ? referencePaths : undefined,
-        imageStrength: referencePaths.length > 0 && referenceLimit === 1 ? imageReferenceStrength : undefined,
+        imageStrength: referencePaths.length > 0 && referenceLimit === 1 ? overrides?.imageStrength ?? imageReferenceStrength : undefined,
         qualityPreset: overrides?.qualityPreset ?? imageQualityPreset,
         draftMode: imageDraftMode,
         sampler: imageSampler === "default" ? null : imageSampler,
@@ -570,7 +603,7 @@ export function useImageState(
         previewVae: imagePreviewVae,
         fp8LayerwiseCasting: imageFp8LayerwiseCasting,
       });
-      setImageOutputs(response.outputs);
+      setImageOutputs((current) => withNewOutputs(response.artifacts, current));
       if (response.runtime) setImageRuntimeStatus(response.runtime);
       setImageGenerationArtifacts(response.artifacts);
       setSelectedImageGenerationArtifactId(response.artifacts[0]?.artifactId ?? null);
@@ -746,6 +779,7 @@ export function useImageState(
     return varyImageSeed(artifact, {
       imageQualityPreset,
       hydrateFormFromArtifact: hydrateImageFormFromArtifact,
+      setShowImageGenerationModal,
       submitImageGeneration,
     });
   }
@@ -830,6 +864,7 @@ export function useImageState(
     setImageSeedInput,
     imageOutputs,
     setImageOutputs,
+    imageOutputsLoad,
     imageGallerySearchInput,
     setImageGallerySearchInput,
     imageGalleryModelFilter,
@@ -884,6 +919,7 @@ export function useImageState(
     refreshImageData,
     refreshImageOutputs,
     handleImageDownload,
+    mfluxInstall,
     handleCancelImageDownload,
     handleDeleteImageDownload,
     applyImageRatioPreset,

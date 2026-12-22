@@ -1,17 +1,20 @@
 /**
  * The Video Studio's result area (D0173): the latest saved clip beside the form, with Use settings,
  * Upscale and a menu, then the few clips before it and a way into the gallery. The clips are the
- * Video gallery's own list, so a clip made here shows as soon as it is saved.
+ * Video gallery's own list, so a clip made here shows as soon as it is saved. A clip whose settings
+ * were asked for in the gallery takes the stage too.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fetchVideoOutputBlobUrl } from "../../api";
+import { fetchVideoOutputBlobUrl, getVideoMissingPictures } from "../../api";
 import type { ActionMenuItem } from "../../components/ActionMenu";
 import { StudioResultArea } from "../../components/studio/StudioResultArea";
 import { summaryLine } from "../../components/studioSummary";
 import type { VideoOutputArtifact } from "../../types";
 import { number } from "../../utils";
+import { savedPictures } from "../image/savedPictures";
 import { requestUpscale } from "../videoupscale/upscaleSource";
+import { clearClipSettings, installedMaker, makerMissingText, peekClipSettings } from "./reuseClip";
 import type { VideoStudioTabProps } from "./videoStudioProps";
 import { useVideoPoster } from "./useVideoPoster";
 
@@ -100,20 +103,27 @@ function Thumb({ artifact }: { artifact: VideoOutputArtifact }) {
 
 export function VideoStudioResult({ p, hasModels }: { p: VideoStudioTabProps; hasModels: boolean }) {
   const { t } = useTranslation("studio");
-  const recent = (p.videoOutputs ?? []).slice(0, RECENT_CLIPS);
+  const clips = p.videoOutputs ?? [];
+  const recent = clips.slice(0, RECENT_CLIPS);
   const latestId = recent[0]?.artifactId ?? null;
   const [picked, setPicked] = useState<string | null>(null);
   // A clip that has just been saved takes the stage.
-  useEffect(() => setPicked(null), [latestId]);
-  const shown = recent.find((artifact) => artifact.artifactId === picked) ?? recent[0] ?? null;
+  const newest = useRef(latestId);
+  useEffect(() => {
+    if (newest.current !== latestId) setPicked(null);
+    newest.current = latestId;
+  }, [latestId]);
+  const shown = clips.find((artifact) => artifact.artifactId === picked) ?? recent[0] ?? null;
 
   // A clip's settings belong to the model that made it: Use settings switches to that model first,
   // and says so instead when the model is not installed.
-  const [missingModel, setMissingModel] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const [pending, setPending] = useState<VideoOutputArtifact | null>(null);
-  useEffect(() => setMissingModel(null), [shown?.artifactId, p.selectedVideoVariant?.id]);
+  useEffect(() => setNote(null), [shown?.artifactId, p.selectedVideoVariant?.id]);
 
-  function apply(artifact: VideoOutputArtifact) {
+  const applied = useRef(0);
+  async function apply(artifact: VideoOutputArtifact) {
+    const mine = ++applied.current;
     p.onVideoPromptChange(artifact.prompt);
     p.onVideoWidthChange(artifact.width);
     p.onVideoHeightChange(artifact.height);
@@ -124,22 +134,48 @@ export function VideoStudioResult({ p, hasModels }: { p: VideoStudioTabProps; ha
     p.onVideoStepsChange(artifact.steps);
     p.onVideoGuidanceChange(artifact.guidance);
     if (typeof artifact.negativePrompt === "string") p.onVideoNegativePromptChange(artifact.negativePrompt);
+    // Its start and end pictures, in place of any the form still holds (M6).
+    p.onVideoStartImageChange(null);
+    p.onVideoEndImageChange(null);
+    const { startImagePath, endImagePath } = artifact;
+    const { images, gone } = await savedPictures(
+      [startImagePath, endImagePath], p.imageGallery, () => getVideoMissingPictures(artifact.artifactId),
+    );
+    if (mine !== applied.current) return; // another clip's settings were asked for meanwhile
+    p.onVideoStartImageChange(images.find((image) => image.path === startImagePath) ?? null);
+    p.onVideoEndImageChange(images.find((image) => image.path === endImagePath) ?? null);
+    if (gone.length === 0) return;
+    setNote(
+      t("savedPictures.gone", {
+        names: gone.join(", "),
+        defaultValue: "Made with {names}, which can no longer be found on this computer. The other settings are in the form, but the result will look different.",
+      }),
+    );
   }
 
   function useSettings(artifact: VideoOutputArtifact) {
-    if (artifact.modelId === p.selectedVideoVariant?.id) return apply(artifact);
-    const maker = p.videoCatalog.flatMap((family) => family.variants).find((variant) => variant.id === artifact.modelId);
-    if (!maker?.availableLocally) return setMissingModel(artifact.modelName);
+    if (artifact.modelId === p.selectedVideoVariant?.id) return void apply(artifact);
+    const maker = installedMaker(p.videoCatalog, artifact);
+    if (!maker) return setNote(makerMissingText(p.videoCatalog, artifact));
     setPending(artifact);
     p.onSelectedVideoModelIdChange(maker.id);
   }
+
+  // A clip sent here from the gallery: it was opened with that clip's model, whose defaults go in first.
+  useEffect(() => {
+    const sent = peekClipSettings();
+    if (!sent) return;
+    clearClipSettings();
+    setPicked(sent.artifactId);
+    setPending(sent);
+  }, []);
 
   // Choosing a model puts that model's defaults in the form, so the clip's settings go in after them.
   const selectedId = p.selectedVideoVariant?.id;
   useEffect(() => {
     if (!pending || pending.modelId !== selectedId) return undefined;
     const timer = setTimeout(() => {
-      apply(pending);
+      void apply(pending);
       setPending(null);
     }, 0);
     return () => clearTimeout(timer);
@@ -194,14 +230,7 @@ export function VideoStudioResult({ p, hasModels }: { p: VideoStudioTabProps; ha
       }
       menu={menu}
       status={
-        missingModel ? (
-          <p className="muted-text video-studio__result-note" role="status">
-            {t("videoStudio.result.modelNotInstalled", {
-              defaultValue: "{name} made this clip and is not installed, so its settings were not applied.",
-              name: missingModel,
-            })}
-          </p>
-        ) : undefined
+        note ? <p className="muted-text video-studio__result-note" role="status">{note}</p> : undefined
       }
       recent={recent.map((artifact) => ({ id: artifact.artifactId, label: artifact.prompt, thumb: <Thumb artifact={artifact} /> }))}
       selectedId={shown?.artifactId ?? null}

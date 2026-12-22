@@ -531,7 +531,7 @@ def _price_settings(item: dict[str, Any], kind: str, model_id: Any, args: dict[s
     price keeps the catalogue figure and its "at the recommended size" note."""
     from backend_service.helpers.generation_limits import align_video_frames, parse_resolution
     from backend_service.helpers.time_estimate import variant_seconds
-    from backend_service.mcp_bridge.tools import _recommended
+    from backend_service.helpers.step_presets import own_steps
 
     if kind == "image":
         from backend_service.helpers.images import _find_image_variant as find
@@ -543,7 +543,7 @@ def _price_settings(item: dict[str, Any], kind: str, model_id: Any, args: dict[s
     size = parse_resolution(variant.get("recommendedResolution"))
     width = int(args.get("width") or (size[0] if size else 0))
     height = int(args.get("height") or (size[1] if size else 0))
-    steps = args.get("steps", _recommended(variant).get("steps"))
+    steps = own_steps(variant, args.get("steps"))
     frames = 1
     if kind == "video":
         fps = int(args.get("fps", 24))

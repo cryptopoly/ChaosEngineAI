@@ -122,7 +122,7 @@ def memory_refusal(width: int, height: int, scale: int, available_gb: float, dev
 
 
 def _upscale_locked(request: Request, body: ImageUpscaleRequest) -> dict[str, Any]:
-    from backend_service.app import _load_image_outputs, _save_image_artifact  # noqa: PLC0415
+    from backend_service.app import _save_image_artifact  # noqa: PLC0415
     from backend_service.helpers.image_validation import _image_repo_runtime_ready  # noqa: PLC0415
     from backend_service.helpers.memory_gate import snapshot_memory_signals  # noqa: PLC0415
     from backend_service.image_runtime import _release_gpu_speech  # noqa: PLC0415
@@ -205,4 +205,4 @@ def _upscale_locked(request: Request, body: ImageUpscaleRequest) -> dict[str, An
     })
     state.add_log("images", "info", f"Upscaled {source.name} to {result.width}x{result.height} in {result.duration_seconds}s.")
     state.add_activity("Image upscaled", f"{result.width}x{result.height}")
-    return {"artifacts": [saved], "outputs": _load_image_outputs(), "runtime": state.image_runtime.capabilities()}
+    return {"artifacts": [saved], "runtime": state.image_runtime.capabilities()}

@@ -452,7 +452,7 @@ class GateTests(unittest.TestCase):
     def test_plan_prices_the_settings_that_will_run_not_the_recommended_size(self):
         # FU-240: a 1280x720 clip was shown against the figure for the recommended size.
         variant = {"id": "v", "repo": "x/y", "defaultDurationSeconds": 4, "recommendedResolution": "768x512",
-                   "estimatedGenerationSeconds": 90,
+                   "defaultSteps": 30, "estimatedGenerationSeconds": 90,
                    "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 30, "fixed": 0.1}}
         row = {"id": "v", "name": "Clip model", "sizeGb": 20.0, "estimatedSeconds": 90,
                "recommendedResolution": "768x512"}

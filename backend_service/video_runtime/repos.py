@@ -1,8 +1,7 @@
 """Per-repo registries for the video runtime.
 
 Pure data + tiny lookup helpers — pipeline class, GGUF / NF4 transformer
-class, default-step / default-guidance / scheduler tables, and the
-default-step tables. Kept out of ``__init__.py`` so
+class and scheduler tables. Kept out of ``__init__.py`` so
 the engine + manager files don't drown in registry data.
 
 Extracted from ``video_runtime/__init__.py`` as part of the v0.8.0 refactor.
@@ -143,56 +142,19 @@ def _bnb_nf4_transformer_class_for_repo(repo: str) -> str | None:
     return _BNB_NF4_VIDEO_TRANSFORMER_CLASSES.get(repo)
 
 
-# Per-model sweet-spot inference defaults sourced from upstream model cards
-# and reference workflows. The schema-level defaults
-# (steps=50, guidance=3.0) are conservative blanks; without per-model
-# substitution a Wan 2.1 generation comes out grey/washed because CFG=3
-# is half the value the model was trained with. Values come from:
-#   - LTX-Video: Lightricks model card recommends 30 steps CFG 3 for the
-#     full model; distilled variants override to 8 steps CFG 1.
-#   - Wan 2.1 / 2.2: Wan-AI model card recommendations, Uni-PC
-#     scheduler with CFG 5.0 (2.1) or 4.0 (2.2 A14B; the card gives 4.0 and
-#     3.0 per expert and the pipeline reuses one value for both). Wan 2.2
-#     TI2V 5B uses the card's CFG 5.0: at 7.5 the clip came out over-bright
-#     with stripes and colour blocks, the longer the clip the worse it got
-#     (FU-122). The 2.1 and A14B values follow the cards and were not run
-#     here (no A14B weights; 2.1 was 6.0 and 7.5 before).
-#   - HunyuanVideo: tencent/HunyuanVideo recommends 50 steps CFG 6.
-#   - Mochi: genmo/mochi-1-preview defaults from upstream pipeline.
-#   - CogVideoX: THUDM model cards.
+# The scheduler a repo needs or was tuned with; a repo that is not here keeps its pipeline's own. Steps and guidance are
+# not here: the catalogue row names them and the request carries what runs (M4), so nothing is swapped in the engine.
 _VIDEO_PIPELINE_DEFAULTS: dict[str, dict[str, Any]] = {
     # LTX-Video pipeline calls ``set_timesteps(mu=...)`` which only
     # ``FlowMatchEulerDiscreteScheduler`` accepts. Older cached snapshots
     # have plain ``EulerDiscreteScheduler`` baked in, so force-swap on
     # every load to keep the pipeline call valid.
-    "Lightricks/LTX-Video": {"steps": 30, "guidance": 3.0, "scheduler": "flow-euler"},
-    "Wan-AI/Wan2.1-T2V-1.3B-Diffusers": {"steps": 30, "guidance": 5.0, "scheduler": "unipc"},
-    "Wan-AI/Wan2.1-T2V-14B-Diffusers": {"steps": 30, "guidance": 5.0, "scheduler": "unipc"},
-    "Wan-AI/Wan2.2-TI2V-5B-Diffusers": {"steps": 20, "guidance": 5.0, "scheduler": "unipc"},
-    "Wan-AI/Wan2.2-T2V-A14B-Diffusers": {"steps": 30, "guidance": 4.0, "scheduler": "unipc"},
-    "hunyuanvideo-community/HunyuanVideo": {"steps": 50, "guidance": 6.0, "scheduler": None},
-    "genmo/mochi-1-preview": {"steps": 64, "guidance": 4.5, "scheduler": None},
-    "THUDM/CogVideoX-2b": {"steps": 50, "guidance": 6.0, "scheduler": None},
-    "THUDM/CogVideoX-5b": {"steps": 50, "guidance": 7.0, "scheduler": None},
-    # CogVideoX 1.5 5B inherits the 5B defaults — refreshed weights but
-    # the same step / CFG sweet spot per upstream model card.
-    "THUDM/CogVideoX1.5-5B": {"steps": 50, "guidance": 7.0, "scheduler": None},
-    # LTX-2.3: the dev model runs 30 steps at CFG 3 (Lightricks card), the distilled one 8 steps at CFG 1 with its
-    # fixed sigma schedule. The scheduler is the pipeline's own flow-match Euler: never swapped.
-    **{
-        repo: ({"steps": 8, "guidance": 1.0, "scheduler": None} if distilled else {"steps": 30, "guidance": 3.0, "scheduler": None})
-        for repo, distilled in LTX2_DIFFUSERS_REPOS.items()
-    },
-    # Kandinsky 6.0 Lite distilled: 10 steps, guidance 1.0 (model card), its own PiFlow scheduler.
-    KANDINSKY6_LITE_REPO: {"steps": 10, "guidance": 1.0, "scheduler": None},
+    "Lightricks/LTX-Video": {"scheduler": "flow-euler"},
+    "Wan-AI/Wan2.1-T2V-1.3B-Diffusers": {"scheduler": "unipc"},
+    "Wan-AI/Wan2.1-T2V-14B-Diffusers": {"scheduler": "unipc"},
+    "Wan-AI/Wan2.2-TI2V-5B-Diffusers": {"scheduler": "unipc"},
+    "Wan-AI/Wan2.2-T2V-A14B-Diffusers": {"scheduler": "unipc"},
 }
-
-# Schema-level defaults — must mirror ``VideoGenerationRequest`` in
-# ``backend_service/models/__init__.py``. We only substitute model-tuned
-# values when the user kept the schema defaults, so explicit slider
-# tweaks survive untouched.
-_REQUEST_DEFAULT_STEPS = 50
-_REQUEST_DEFAULT_GUIDANCE = 3.0
 
 # Lightricks' recommended negative-prompt template for LTX-Video. Applied
 # only when the request's negativePrompt is empty (or the schema's softer

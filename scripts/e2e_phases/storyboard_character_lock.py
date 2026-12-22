@@ -238,7 +238,8 @@ def run(cap: Any, suite: Any):
             failed = [r for r in info["batch"]["results"] if r["state"] == "failed"]
             if failed:
                 text = str(failed[0].get("error") or "")
-                if "binary not staged" in text:  # the backend's own words for no sd binary
+                # The backend's own words for no sd binary (the second from builds before the engine gate, M1).
+                if "stable-diffusion.cpp engine, which is not installed" in text or "binary not staged" in text:
                     return None, text, info["batch"]
                 raise RuntimeError(f"a still failed: {text[:240]}")
             code, again = api("GET", f"/api/storyboard/projects/{project['id']}")

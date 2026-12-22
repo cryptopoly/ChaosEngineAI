@@ -30,9 +30,12 @@ export interface VideoModelVariant {
   fixedSampler?: boolean;
   /** Set on rows that can lip-sync a start still to a vocal, with the measured figures the estimate uses (FU-372). */
   lipSync?: import("../features/video/lipSyncLogic").LipSyncBlock | null;
-  /** Few-step distilled rows (CausVid, lightx2v, LTX distilled): the steps and guidance the Studio starts from. */
+  /** The steps and guidance the model's authors ask for: what the Studio starts from. */
   defaultSteps?: number | null;
   cfgOverride?: number | null;
+  /** The quality presets of the row, from its own count; and whether its engine sets steps and guidance itself (M4). */
+  stepPresets?: import("../utils/stepPresets").StepPresets | null;
+  fixedSteps?: boolean;
   id: string;
   familyId: string;
   name: string;
@@ -121,6 +124,8 @@ export interface VideoModelVariant {
   pictureInput?: import("./advice").PictureInput;
   /** The jobs this row is the recommended (or the much faster) pick for on this computer. */
   advice?: import("./advice").ModelAdvicePick[];
+  /** Set while the program this row runs on is not installed (M1). */
+  engineMissing?: import("./advice").EngineMissing | null;
   /** Settings that work best for this model on this machine (Studio panel). */
   recommendedSettings?: RecommendedSettings | null;
   /** Largest allowed edge in px for this model; the Studio inputs clamp to it (default 4096). */
@@ -221,6 +226,9 @@ export interface VideoOutputArtifact {
   videoExtension?: string | null;
   runtimeLabel?: string | null;
   runtimeNote?: string | null;
+  /** The pictures it starts and ends on. */
+  startImagePath?: string | null;
+  endImagePath?: string | null;
   /** True when the mp4 has an audio track (LTX-2 clips); older backends omit it. */
   hasAudio?: boolean;
   /** Set when a Storyboard batch made it: the project and shot it belongs to. */

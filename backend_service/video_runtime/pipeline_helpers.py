@@ -39,12 +39,12 @@ from backend_service.progress import GenerationCancelled, VIDEO_PROGRESS
 from backend_service.video_runtime.defaults import (
     _SCHEDULER_CLASSES,
     _align_wan_num_frames,
-    _resolve_video_defaults,
 )
 from backend_service.video_runtime.repos import (
     IMAGE_TO_VIDEO_REGISTRY,
     PIPELINE_REGISTRY,
     _LTX_DEFAULT_NEGATIVE_PROMPT,
+    _VIDEO_PIPELINE_DEFAULTS,
 )
 from backend_service.video_runtime.types import VideoGenerationConfig
 
@@ -52,7 +52,7 @@ from backend_service.video_runtime.types import VideoGenerationConfig
 def finalize_config(
     config: VideoGenerationConfig,
 ) -> tuple[VideoGenerationConfig, list[str]]:
-    """Apply per-model defaults + frame alignment + scheduler resolution.
+    """Frame alignment + scheduler resolution. Steps and guidance run as asked (M4).
 
     Centralised so VIDEO_PROGRESS, the cache strategy hook, and the
     pipeline invocation all see the same resolved values. Returns a
@@ -60,19 +60,7 @@ def finalize_config(
     publishes to the run log.
     """
     notes: list[str] = []
-    resolved = _resolve_video_defaults(config.repo, config.steps, config.guidance)
-    steps = int(resolved["steps"])
-    guidance = float(resolved["guidance"])
-    if resolved.get("substituted"):
-        # Name only what changed: "steps 30 → 30" read as a change that was not one.
-        changes = [
-            label for label, changed in (
-                (f"steps {config.steps} → {steps}", steps != config.steps),
-                (f"CFG {config.guidance} → {guidance}", guidance != config.guidance),
-            ) if changed
-        ]
-        if changes:
-            notes.append(f"Substituting model-tuned defaults for {config.modelName}: {', '.join(changes)}.")
+    steps, guidance = int(config.steps), float(config.guidance)
 
     aligned_frames, frame_note = _align_wan_num_frames(config.repo, config.numFrames)
     if frame_note:
@@ -82,7 +70,7 @@ def finalize_config(
     requested_scheduler = (config.scheduler or "").strip().lower() or None
     if requested_scheduler == "auto":
         requested_scheduler = None
-    scheduler = requested_scheduler or resolved.get("scheduler")
+    scheduler = requested_scheduler or _VIDEO_PIPELINE_DEFAULTS.get(config.repo, {}).get("scheduler")
     if scheduler and scheduler not in _SCHEDULER_CLASSES:
         notes.append(
             f"Unknown scheduler {scheduler!r} — keeping the pipeline default."

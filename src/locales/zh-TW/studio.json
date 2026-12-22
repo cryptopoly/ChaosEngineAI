@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "快速、均衡 — 20-30 步"
+        "hint": "快速、均衡"
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "播放每秒幀數。24 為電影感,30 較流暢。不影響生成成本 — 僅影響片段的播放速度。",
       "steps": "步數",
-      "stepsTooltip": "去噪步數 — 模型清理雜訊形成影像的次數。越多 = 越銳利且連貫,但線性變慢。20 為草稿品質,30 為標準,50+ 為高品質但邊際效益遞減。",
+      "stepsTooltip": "去噪步數 — 模型清理雜訊形成影像的次數。越多 = 越銳利且連貫,但線性變慢。每個模型預設使用其作者採用的步數。",
       "guidance": "引導",
       "guidanceTooltip": "模型遵循提示詞的強度。過低 = 忽略提示詞;過高 = 僵硬或失真的輸出。建議值:LTX-Video 約 3、Wan 約 5、HunyuanVideo 約 6。提示詞的「反向」方向來自上方的反向提示詞。",
       "guidanceLtxWarning": "LTX-Video 是 flow-matching 模型 — CFG 高於約 3.5 會過度飽和,產生模糊 / 彩虹色輸出。降至 3 以取得最乾淨的結果。",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "草稿",
-        "sub": "20 步"
+        "label": "草稿"
       },
       "standard": {
-        "label": "標準",
-        "sub": "30 步"
+        "label": "標準"
       },
       "high": {
-        "label": "高",
-        "sub": "40 步"
-      },
-      "max": {
-        "label": "最高",
-        "sub": "50 步"
+        "label": "高"
       }
     },
     "sound": {
@@ -605,7 +598,8 @@
       "useSettings": "使用設定",
       "empty": "你的片段會顯示在這裡。輸入提示詞，然後按「生成影片」。",
       "emptyNoModel": "安裝影片模型後，你的片段會顯示在這裡。",
-      "modelNotInstalled": "此片段由 {name} 生成，但它未安裝，因此未套用其設定。"
+      "modelNotInstalled": "生成此片段的 {name} 未安裝，因此未套用其設定。請在「影片 > 模型」中尋找。",
+      "modelNeedsEngine": "生成此片段的 {name} 需要 {engine} 引擎，該引擎尚未安裝。請在影片工作室中選擇該模型來安裝引擎。"
     }
   },
   "imageGallery": {
@@ -637,8 +631,16 @@
     "empty": {
       "firstGeneration": "尚無影像。你在影像工作室生成的影像會儲存在這裡。",
       "noMatches": "目前沒有已儲存影像符合篩選條件。請嘗試擴大搜尋範圍或清除其中一個篩選器。",
-      "openStudio": "開啟工作室"
+      "openStudio": "開啟工作室",
+      "loading": "正在載入已儲存的影像...",
+      "failed": "無法載入已儲存的影像。"
     }
+  },
+  "savedPictures": {
+    "gone": "生成時使用了 {names}，但在這台電腦上已找不到。其他設定已填入表單，但結果會有所不同。",
+    "goneNoVariation": "未生成新圖片：這張圖片使用了 {names}，但在這台電腦上已找不到。其他設定已填入表單。",
+    "modelNotInstalled": "生成此圖片的 {name} 未安裝，因此未套用其設定。請在「影像 > 模型」中尋找。",
+    "modelNeedsEngine": "生成此圖片的 {name} 需要 {engine} 引擎，該引擎尚未安裝。請在影像工作室中選擇該模型來安裝引擎。"
   },
   "videoGallery": {
     "subtitle": {
@@ -652,7 +654,9 @@
     "empty": {
       "body": "尚無影片輸出。在工作室中載入模型並生成片段 — 完成的渲染將顯示在此。",
       "noMatches": "沒有符合搜尋與篩選條件的已儲存片段。",
-      "openStudio": "開啟影片工作室"
+      "openStudio": "開啟影片工作室",
+      "loading": "正在載入已儲存的片段...",
+      "failed": "無法載入已儲存的片段。"
     },
     "card": {
       "loadError": "無法載入影片。",
@@ -3505,7 +3509,7 @@
     "cancelledBody": "您取消了這次放大。沒有儲存影像。",
     "cancel": "取消放大",
     "madeFrom": "{width} x {height} 的 {scale} 倍",
-    "engineMissing": null,
+    "engineMissing": "放大功能在 {engine} 上執行，而這份 ChaosEngineAI 不包含它，因此無法在此使用。",
     "engineDetails": null
   },
   "viewer": {
@@ -4584,5 +4588,22 @@
   "length": {
     "both": null,
     "one": null
+  },
+  "memoryCheck": {
+    "caution": "此次執行約需 {peak} GB，而此處模型可用記憶體為 {free} GB。可能會較慢；請先關閉其他應用程式。",
+    "modelTooLarge": "此模型在建議尺寸下約需 {need} GB，而此處模型可用記憶體約為 {free} GB。執行可能失敗或非常慢；較小的模型會更合適。",
+    "runTooLarge": "這些設定約需 {peak} GB，而此處模型可用記憶體約為 {free} GB。執行很可能失敗；此模型在建議尺寸下約需 {need} GB。"
+  },
+  "engineMissing": {
+    "named": "{name}：{reason}",
+    "notInstalled": "此模型在 {engine} 引擎上執行，該引擎尚未安裝。",
+    "manual": "此模型在 {engine} 上執行，需要手動設定：ChaosEngineAI 無法安裝它。",
+    "notIncluded": "此模型在 {engine} 上執行，而這份 ChaosEngineAI 不包含它，因此無法在此使用。",
+    "comesWithSized": "下載時還會安裝它的 {engine} 引擎（約 {size}）。",
+    "comesWith": "下載時還會安裝它的 {engine} 引擎。",
+    "status": "{engine} 引擎未安裝",
+    "needs": "需要 {engine}",
+    "alsoInstalls": "同時安裝 {engine}",
+    "noBuild": "此模型需要 {engine}，但它沒有適用於這台電腦的版本。它需要搭載 Apple 晶片且系統為 macOS 26 或更新版本的 Mac，或使用 x86_64 處理器的 Windows 或 Linux 電腦。"
   }
 }

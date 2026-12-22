@@ -895,11 +895,11 @@ class Flux1GuidanceDefaultsTests(unittest.TestCase):
     def test_dev_defaults_to_the_recommended_guidance_and_steps(self):
         variant = self._variant("leejet/FLUX.1-dev-gguf-q4k")
         self.assertEqual(variant["cfgOverride"], 3.5)
-        self.assertEqual(variant["defaultSteps"], 28)
+        self.assertEqual(variant["defaultSteps"], 50)
 
     def test_schnell_takes_no_guidance_and_four_steps(self):
         variant = self._variant("leejet/FLUX.1-schnell-gguf-q4k")
-        self.assertEqual(variant["cfgOverride"], 0.0)
+        self.assertEqual(variant["cfgOverride"], 1.0)  # no guidance: 1 is what runs (sd.cpp's cfg-scale 1)
         self.assertEqual(variant["defaultSteps"], 4)
 
 

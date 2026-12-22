@@ -1079,10 +1079,13 @@ def cmd_wan_inventory(args: argparse.Namespace) -> int:
 
 
 def cmd_cuda_torch_install(args: argparse.Namespace) -> int:
-    _hit_post(args, "/api/setup/install-cuda-torch", body={}, timeout=30.0)
-    if not args.wait:
-        return cmd_gpu_bundle_status(args)
-    return _poll_install(args, "/api/setup/install-gpu-bundle/status", label="cuda-torch")
+    # Unlike the other installs this request has no job to poll: it answers when pip is done.
+    try:
+        result = _hit_post(args, "/api/setup/install-cuda-torch", body={}, timeout=args.timeout)
+    except TimeoutError:
+        _die(f"No answer after {args.timeout:.0f} s. The backend may still be installing; see `server-logs`.")
+    _ok(result)
+    return 0 if result.get("ok") else 1
 
 
 def cmd_gpu_bundle_install(args: argparse.Namespace) -> int:
@@ -1892,7 +1895,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("wan-install"); s.add_argument("--repo", default=None); s.add_argument("--wait", action="store_true"); s.add_argument("--timeout", type=float, default=3600.0); s.set_defaults(func=cmd_wan_install)
     sub.add_parser("wan-status").set_defaults(func=cmd_wan_status)
     sub.add_parser("wan-inventory").set_defaults(func=cmd_wan_inventory)
-    s = sub.add_parser("cuda-torch-install"); s.add_argument("--wait", action="store_true"); s.add_argument("--timeout", type=float, default=1800.0); s.set_defaults(func=cmd_cuda_torch_install)
+    s = sub.add_parser("cuda-torch-install"); s.add_argument("--wait", action="store_true", help="accepted for old scripts; this command always waits"); s.add_argument("--timeout", type=float, default=900.0); s.set_defaults(func=cmd_cuda_torch_install)
     s = sub.add_parser("gpu-bundle-install"); s.add_argument("--wait", action="store_true"); s.add_argument("--timeout", type=float, default=1800.0); s.set_defaults(func=cmd_gpu_bundle_install)
     sub.add_parser("gpu-bundle-status").set_defaults(func=cmd_gpu_bundle_status)
     sub.add_parser("gpu-bundle-info").set_defaults(func=cmd_gpu_bundle_info)

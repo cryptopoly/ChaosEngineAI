@@ -6,9 +6,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { StoryboardEstimate } from "../../../api/storyboard";
 import type { LeadReady } from "../../../api/storyboardLead";
-import { MFLUX_MISSING, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
+import { MFLUX_MISSING, SDCPP_INSTALLABLE, SDCPP_MISSING, SDCPP_STATUS } from "../../../components/models/__tests__/fixtures";
 import { adviceOptionLabel } from "../../../components/studio/adviceText";
 import { engineMissingText } from "../../../components/studio/engineText";
+import { installSdcpp } from "../../../hooks/useSdcppInstall";
 import type { StoryboardProject, WaitingModel } from "../../../types";
 import { failureSentence } from "../failureText";
 import { TimeLine } from "../flow/style/FlowParts";
@@ -18,6 +19,7 @@ import { timeRows } from "../flow/overview/overviewLogic";
 import { WaitingModelNote } from "../WaitingModelHelp";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
+vi.mock("../../../api/sdcpp", () => ({ startSdcppInstall: () => Promise.resolve(SDCPP_STATUS) }));
 
 const t = (_key: string, options: Record<string, unknown> = {}) =>
   String(options.defaultValue).replace(/\{(\w+)\}/g, (_m, name: string) => String(options[name]));
@@ -55,6 +57,26 @@ describe("a film's model that waits for its engine", () => {
     expect(html).not.toContain("Get a picture model");
     expect(html).not.toMatch(NONE_INSTALLED);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Start<\/button>/);
+  });
+
+  it("Do the rest has the Install button itself for stable-diffusion.cpp, once though pictures and clips wait for it", async () => {
+    const film = { id: "p1", revision: 1, defaults: {}, shots: [], references: { characters: [], places: [], styles: [] } } as unknown as StoryboardProject;
+    await installSdcpp(); // the button shows once the app knows the download's size
+    const gguf = (name: string): WaitingModel => ({ id: name, name, engineMissing: SDCPP_INSTALLABLE });
+    const show = (pictures: WaitingModel | null, clips: WaitingModel | null) => renderToStaticMarkup(
+      <RestDialog project={film} chat={{ loadedChatModel: "Qwen", chatModels: [{ key: "q", label: "Qwen" }] }} hours={2}
+        ready={{ ...ready, lines: [{ ...ready.lines[0], waiting: pictures ?? undefined }, { ...ready.lines[1], waiting: clips ?? undefined }] }}
+        rest={{ current: "pictures", steps: [{ id: "pictures", state: "todo" }, { id: "clips", state: "todo" }] }}
+        stepNames={{ style: "Style", cast: "Cast", shots: "Shots", pictures: "Pictures", clips: "Clips", timeline: "Timeline" }}
+        onOpenAppTab={vi.fn()} onStart={vi.fn()} onCancel={vi.fn()} />,
+    );
+    for (const [pictures, clips] of [[gguf("Klein"), gguf("LTX-2.5")], [gguf("Klein"), null], [null, gguf("LTX-2.5")]]) {
+      const html = show(pictures, clips);
+      expect(html.match(/>Install \(48\.8 MB\)</g)).toHaveLength(1);
+      for (const model of [pictures, clips]) if (model) expect(html).toContain(`${model.name}: This model runs on the stable-diffusion.cpp engine, which is not installed yet.`);
+      expect(html).not.toMatch(/Open (Image|Video) Studio|Get a/);
+      expect(html).not.toMatch(NONE_INSTALLED);
+    }
   });
 
   it("Overview's times say it instead of a model to install", () => {

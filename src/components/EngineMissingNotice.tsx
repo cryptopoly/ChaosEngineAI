@@ -14,7 +14,7 @@ export const HAS_OWN_BANNER: ReadonlySet<string> = new Set(["mflux", "ltx2-mlx",
 
 /** Which build is there and cannot be used, and the Install button where the app can install one. ``quiet``: only while
  * an install runs or after it failed. */
-function SdcppHelp({ installable, quiet = false }: { installable: boolean; quiet?: boolean }) {
+export function SdcppHelp({ installable, quiet = false }: { installable: boolean; quiet?: boolean }) {
   const installer = useSdcppInstall();
   const { status } = installer;
   if (!status || (quiet && !status.job.running && status.job.phase !== "error" && status.job.phase !== "cancelled")) return null;
@@ -26,12 +26,13 @@ function SdcppHelp({ installable, quiet = false }: { installable: boolean; quiet
   );
 }
 
-/** ``text`` replaces the sentence where "this model" would be unclear (the upscaler, a film's Automatic). */
-export function EngineMissingNotice({ gap, text }: { gap: EngineMissing | null | undefined; text?: string }) {
+/** ``text`` replaces the sentence where "this model" would be unclear (the upscaler, a film's Automatic). ``quiet``: a
+ * plain line for a model that is not the one in use, instead of a warning. */
+export function EngineMissingNotice({ gap, text, quiet = false }: { gap: EngineMissing | null | undefined; text?: string; quiet?: boolean }) {
   useTranslation("studio");
   if (!gap || HAS_OWN_BANNER.has(gap.engine)) return null;
   return (
-    <div className="callout warning engine-missing">
+    <div className={`${quiet ? "muted-text" : "callout warning"} engine-missing`}>
       <p role="status">{text ?? engineMissingText(gap)}</p>
       {gap.engine === "sdcpp" ? <SdcppHelp installable={gap.installable} /> : null}
     </div>

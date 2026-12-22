@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { estimateMusicRun, estimateStoryboardBatch } from "../../../../api";
 import type { LeadReady, RestPlan, RestStepId } from "../../../../api/storyboardLead";
 import { useDialogFocus } from "../../../../hooks/useDialogFocus";
+import { useSdcppChanges } from "../../../../hooks/useSdcppInstall";
 import type { StoryboardProject } from "../../../../types";
 import type { PlanChatDeps } from "../../planChatDeps";
 import type { ProjectAppTab } from "../../ProjectShell";
@@ -17,7 +18,7 @@ import { priceCandidates } from "../style/candidatesApi";
 import { formatSeconds } from "../style/flowRefsLogic";
 import { linesSecondsPer, restProblems, restRows, restVoiceNames, type RestProblem, type RestRow } from "./restLogic";
 import { getAmbience } from "../../sound/soundApi";
-import { WaitingModelHelp, waitingText } from "../../WaitingModelHelp";
+import { installsHere, WaitingModelHelp, waitingText } from "../../WaitingModelHelp";
 import { useVoiceList } from "../../useVoiceList";
 import { getLinesState } from "../../voices/voicesApi";
 
@@ -146,6 +147,7 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
   const rows = useMemo(() => restRows(rest, project, musicSeconds), [rest, project, musicSeconds]);
   const inClip = rest?.steps.find((step) => step.id === "timeline")?.inClip ?? 0;
   const [times, setTimes] = useState<Array<RestTime | null> | null>(null);
+  const engineChanges = useSdcppChanges();
   useEffect(() => {
     let live = true;
     void Promise.all(rows.map((row) => price(row, project).catch(() => null))).then((got) => {
@@ -154,8 +156,8 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- priced once a project revision
-  }, [project.id, project.revision, rows.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- priced once a project revision, and when an engine came
+  }, [project.id, project.revision, rows.length, engineChanges]);
 
   const chatModels = chat.chatModels ?? [];
   const writerKey = project.defaults.chatModel ?? chat.preferredChatModel ?? null;
@@ -259,7 +261,15 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
       case "noClips":
         return <>{t("flow.rest.dialog.noClips", { defaultValue: "No clip model is installed." })} {get("video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" }))}</>;
       case "waiting":
-        return <>{waitingText(p.model)} <WaitingModelHelp model={p.model} kind={p.media} onOpenAppTab={onOpenAppTab} /></>;
+        // Pictures and clips can wait for the same program: one Install button, under the last of the two.
+        return (
+          <>
+            {waitingText(p.model)}{" "}
+            {installsHere(p.model) && problems.some((other) => other.kind === "waiting" && other.media === "video" && p.media === "image" && installsHere(other.model))
+              ? null
+              : <WaitingModelHelp model={p.model} kind={p.media} onOpenAppTab={onOpenAppTab} />}
+          </>
+        );
     }
   }
 
@@ -312,7 +322,7 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
               </p>
               {problems.length ? (
                 <ul className="flow-rest-dialog__problems" role="alert">
-                  {problems.map((p) => <li key={p.kind}>{problem(p)}</li>)}
+                  {problems.map((p) => <li key={p.kind === "waiting" ? p.media : p.kind}>{problem(p)}</li>)}
                 </ul>
               ) : null}
             </>

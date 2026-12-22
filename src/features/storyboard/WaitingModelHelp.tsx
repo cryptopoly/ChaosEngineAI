@@ -5,7 +5,7 @@
 import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import type { LeadReady } from "../../api/storyboardLead";
-import { HAS_OWN_BANNER } from "../../components/EngineMissingNotice";
+import { HAS_OWN_BANNER, SdcppHelp } from "../../components/EngineMissingNotice";
 import { engineMissingText } from "../../components/studio/engineText";
 import type { WaitingModel } from "../../types";
 import type { ProjectAppTab } from "./ProjectShell";
@@ -17,11 +17,16 @@ export function waitingText(model: WaitingModel): string {
   });
 }
 
+/** Whether the Install button itself can stand here: stable-diffusion.cpp's works on every screen. */
+export const installsHere = ({ engineMissing }: WaitingModel) => engineMissing.engine === "sdcpp" && engineMissing.installable;
+
 type OpenAppTab = (tab: ProjectAppTab, search?: string) => void;
 
-/** The way to the Install button, in the model's Studio; or to another model, where the engine cannot be installed. */
+/** stable-diffusion.cpp's Install button; for another engine the way to its button, in the model's Studio; or the way to
+ * another model, where the engine cannot be installed. */
 export function WaitingModelHelp({ model, kind, onOpenAppTab }: { model: WaitingModel; kind: "image" | "video"; onOpenAppTab?: OpenAppTab }) {
   const { t } = useTranslation("studio");
+  if (installsHere(model)) return <div className="waiting-model__install"><SdcppHelp installable /></div>;
   if (!onOpenAppTab) return null;
   const picture = kind === "image";
   const [tab, label, search]: [ProjectAppTab, string, string?] = model.engineMissing.installable

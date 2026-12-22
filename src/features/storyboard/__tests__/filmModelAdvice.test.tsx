@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { SDCPP_INSTALLABLE } from "../../../components/models/__tests__/fixtures";
+import { MFLUX_MISSING, SDCPP_INSTALLABLE } from "../../../components/models/__tests__/fixtures";
 import { FilmAdviceContext, FilmModelAdvice, type AdvisedModel, type FilmAdvice } from "../FilmModelAdvice";
 import type { ModelAdvicePick, PictureInput } from "../../../types";
 
@@ -84,6 +84,25 @@ describe("a film's model picker", () => {
     const away = films({ image: [{ ...klein.image[1], advice: [pick({ installed: false, engineMissing: SDCPP_INSTALLABLE })] }] });
     expect(render({ kind: "image", value: null, automaticHint: false }, away)).toBe("");
     expect(render({ kind: "image", value: null })).not.toContain("engine-missing");
+  });
+
+  it("on Automatic a downloaded model that is not the recommended one and waits for its engine gets a quiet line", () => {
+    const iris: AdvisedModel = { ...advice.image[0], availableLocally: true, engineMissing: SDCPP_INSTALLABLE };
+    const automatic = (...image: AdvisedModel[]) => render({ kind: "image", value: null, automaticHint: false }, { ...advice, image });
+    const html = automatic(iris, advice.image[1]);
+    expect(html).toContain('class="muted-text engine-missing"');
+    expect(html).toContain("Iris: This model runs on the stable-diffusion.cpp engine, which is not installed yet.");
+    expect(html).not.toContain("callout");
+    for (const quiet of [
+      { ...iris, availableLocally: false }, { ...iris, engineMissing: null }, { ...iris, engineMissing: MFLUX_MISSING },
+      { ...iris, fit: { status: "wont-fit" } }, // the engine would not help
+    ]) expect(automatic(quiet, advice.image[1])).toBe("");
+    // The recommended model waits for the same engine: it says it, once.
+    const klein = { ...advice.image[1], advice: [pick({ engineMissing: SDCPP_INSTALLABLE })] };
+    expect(automatic(iris, klein).match(/engine-missing/g)).toHaveLength(1);
+    expect(automatic(iris, klein)).toContain("Klein is the recommended model here.");
+    // Another engine's: this one's line stays, below it.
+    expect(automatic(iris, { ...advice.image[1], advice: [pick({ engineMissing: MFLUX_MISSING })] })).toContain("Iris: This model runs");
   });
 
   it("Automatic says how it chooses, unless the picker already does", () => {

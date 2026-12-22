@@ -87,6 +87,11 @@ def fingerprint(project: Project, shot: Shot, made: Take | None = None) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]
 
 
+def is_fresh(project: Project, shot: Shot, take: Take) -> bool:
+    """The take's fingerprint still matches: nothing it was made from has changed. False when it has none."""
+    return take.basis is not None and take.basis == fingerprint(project, shot, take)
+
+
 def _made_with(take: Take, names: dict[str, str | None]) -> bool:
     """The take's picture and clip were made with the models of these catalogue names (``imageModel``,
     ``videoModel``); a half it does not have cannot differ."""
@@ -106,7 +111,7 @@ def name_models(project: Project, named: dict[str, str], names: dict[str, str | 
     named = {k: v for k, v in named.items() if v and getattr(project.defaults, k) is None}
     if not named:
         return
-    fresh = [(s, t) for s in project.shots for t in s.takes if t.basis is not None and t.basis == fingerprint(project, s, t)]
+    fresh = [(s, t) for s in project.shots for t in s.takes if is_fresh(project, s, t)]
     project.defaults = project.defaults.model_copy(update=named)
     for shot, take in fresh:
         if names is None or _made_with(take, names):

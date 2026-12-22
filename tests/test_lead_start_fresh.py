@@ -13,8 +13,9 @@ from unittest import mock
 from backend_service.keep_going.project_state import film_state
 from backend_service.keep_going.rest import _clips_left, plan, tie_cast
 from backend_service.routes import storyboard_lead
-from backend_service.storyboard import deps
+from backend_service.storyboard import deps, guide, quality
 from backend_service.storyboard.store import PROJECT_FILE
+from backend_service.storyboard.timeline import compute_timeline
 from tests.test_storyboard_variations import Makers, VariationCase
 
 DRAFT = {"still": (640, 384), "clip": (640, 384)}
@@ -183,6 +184,83 @@ class NamedByHandTests(FreshCase):
     def test_the_same_model_with_a_new_size_is_stale(self):
         p = self.named(self.made(shots=2), imageModel="org/stills", videoModel="org/clips", fps=30)
         self.assertEqual(self.stale(p), [1, 2])
+
+
+WAN, LTX = "Wan-AI/Wan2.1-T2V-1.3B-Diffusers", "Lightricks/LTX-Video"
+
+
+class WanMakers(Makers):
+    """Clips at the size Wan 2.1 makes for a 480p film (848 x 480; LTX-Video makes 864 x 480), stills at the film's."""
+
+    def make_clip(self, shot, project, still):
+        path, info = super().make_clip(shot, project, still)
+        if project.defaults.width == 854:
+            info["settings"].update(width=848, height=480)
+        return path, info
+
+
+class SizeRuleTests(FreshCase):
+    """The guide's own "changed since it was made", by the size a take recorded (``quality``), never disagrees with the
+    fingerprint: a take made for this film's size and models is not called changed because the model now named makes
+    another size."""
+
+    def film(self, **kwargs):
+        p = self.op(self.new(shots=2), "edit_project", defaults={"width": 854, "height": 480, "fps": 24})
+        return self.run_batch(p, WanMakers(self.src), kwargs.pop("what", "both"), **kwargs)[1]
+
+    def start_with(self, p, video):
+        with mock.patch.dict(MODELS, {"video": {"id": video, "name": video}}):
+            return self.press_start(p)
+
+    def both(self, p):
+        """(changed by the fingerprint, changed by the size), and the clips step's own words."""
+        numbers = {s.id: n for n, s in enumerate(p.shots, start=1)}
+        clips = next(s for s in guide.build(p, compute_timeline(p), self.folder(p))["stages"]["stages"] if s["id"] == "clips")
+        return self.stale(p), [numbers[i] for i in quality.quality(p)["staleShots"]], clips["action"]
+
+    def test_automatic_picks_another_model_than_the_one_that_made_the_clips(self):
+        p = self.film()
+        self.assertEqual(self.both(p), ([], [], None))
+        p = self.start_with(p, LTX)
+        self.assertEqual(p.defaults.videoModel, LTX)
+        self.assertEqual(self.both(p), ([], [], None))
+
+    def test_a_variation_in_use(self):
+        p = self.film()
+        sid = p.shots[0].id
+        _, p = self.run_batch(p, WanMakers(self.src), "more-clips", shot_ids=[sid], count=2)
+        p = self.start_with(p, LTX)
+        for take in p.shots[0].takes:
+            p = self.op(p, "pick_take", shotId=sid, takeId=take.id)
+            self.assertEqual(self.both(p), ([], [], None), take.id)
+        self.assertFalse(any(t["clipStale"] for t in quality.quality(p)["takes"][sid].values()))
+
+    def test_a_real_change_of_size_is_still_a_change(self):
+        for named in (None, WAN, LTX):
+            p = self.film()
+            p = self.start_with(p, named) if named else p
+            p = self.op(p, "edit_project", defaults={"width": 1280, "height": 720})
+            self.assertEqual(self.both(p), ([1, 2], [1, 2], "remake-stale"), named)
+
+    def test_a_real_change_of_shape_is_still_a_change_for_drafts(self):
+        p = self.film(draft=True, draft_sizes={"still": (448, 256), "clip": (448, 256)})
+        self.assertEqual(self.both(p)[:2], ([], []))
+        p = self.op(self.start_with(p, LTX), "edit_project", defaults={"exportPreset": "9:16"})
+        self.assertEqual(self.both(p), ([1, 2], [1, 2], "remake-stale"))
+
+    def test_another_model_named_by_hand_is_still_a_change(self):
+        p = self.op(self.film(), "edit_project", defaults={"videoModel": LTX})
+        self.assertEqual(self.both(p), ([1, 2], [1, 2], "remake-stale"))
+
+    def test_an_older_take_with_no_fingerprint_keeps_the_size_rule(self):
+        p = self.start_with(self.film(), LTX)
+        path = self.folder(p) / PROJECT_FILE
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for shot in data["shots"]:
+            for take in shot["takes"]:
+                take["basis"] = None
+        path.write_text(json.dumps(data), encoding="utf-8")
+        self.assertEqual(self.both(self.store.load(p.id)), ([], [1, 2], "remake-stale"))
 
 
 if __name__ == "__main__":

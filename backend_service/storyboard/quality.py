@@ -4,7 +4,9 @@ Read from what the takes already store: ``renderPass`` (draft or final) and the 
 (``stillWidth`` / ``stillHeight``, ``clipWidth`` / ``clipHeight`` / ``clipFps``; takes made before those keys have
 only ``width`` / ``height`` / ``fps`` of the half made last). A half is ``stale`` for the current quality choice when
 it no longer matches the project's format: a final half at another size (or a clip at another frame rate), a draft
-half at another shape. An uploaded take has no recorded size and is never called stale here.
+half at another shape. An uploaded take has no recorded size and is never called stale here. A take whose
+fingerprint still matches (``deps.is_fresh``, which holds the film's size and rate) is not stale either: the model named
+for the film since may make another size than the one that made the take (ST-1).
 
 A model makes a project's size on its own grid (LTX-2.3 makes 1280 x 720 as 1248 x 704), so a final half counts as
 the right size when it matches either the project's size or the size the project's model makes for it (the helper
@@ -23,6 +25,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from backend_service.storyboard.deps import is_fresh
 from backend_service.storyboard.models import Project, Take
 
 SHAPE_TOLERANCE = 0.1  # a draft is half size on the model's grid (``batch.draft_size``); older drafts were 640 x 384
@@ -169,6 +172,10 @@ def quality(project: Project) -> dict[str, Any]:
     sizes = draft_sizes(project)
     for shot in project.shots:
         labels = {take.id: take_quality(project, take, aligned, sizes) for take in shot.takes}
+        for take in shot.takes:
+            label = labels[take.id]
+            if (label["stillStale"] or label["clipStale"]) and is_fresh(project, shot, take):
+                label["stillStale"] = label["clipStale"] = False
         if labels:
             takes[shot.id] = labels
         active = labels.get(shot.activeTake or "")

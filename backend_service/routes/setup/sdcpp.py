@@ -34,8 +34,6 @@ from backend_service.video_upscale.quality_addon import InstallCancelled, downlo
 
 router = APIRouter()
 
-# The archives stay on the disk while they are unpacked. The Mac one unpacks to 3.06 times its size, so 4.06 in all.
-_DISK_FACTOR = 5
 # A first start can be slow: a virus scanner reads the files, a Mac compiles its shaders.
 _START_TIMEOUT_S = 180
 # In every folder the installer makes. In ``downloads`` it holds the names of the archives, one per line, so those of an
@@ -101,7 +99,7 @@ def _fetch(build: release.Build, root: Path) -> None:
     # One of two archives can be complete already, from an install cancelled during the other.
     complete = [archive for archive in build.archives
                 if (downloads / archive.name).is_file() and sha256_file(downloads / archive.name) == archive.sha256]
-    needed = build.download_bytes * _DISK_FACTOR - sum(archive.size for archive in complete)
+    needed = build.disk_bytes - sum(archive.size for archive in complete)
     if shutil.disk_usage(root).free < needed:
         raise _disk_error(root, needed)
     before = 0
@@ -326,7 +324,7 @@ def _worker() -> None:
     except Exception as exc:  # noqa: BLE001 - shown on the screen
         if isinstance(exc, OSError) and exc.errno == errno.ENOSPC:
             # Unpacking: the archives themselves are there.
-            exc = _disk_error(release.install_root(), _JOB.bytes_total * (_DISK_FACTOR - 1))
+            exc = _disk_error(release.install_root(), _JOB.bytes_total * (release.DISK_FACTOR - 1))
         # ``safe_extract`` raises a plain InstallError for an archive it will not unpack.
         code = getattr(exc, "code", None) or ("archive" if isinstance(exc, InstallError) else "other")
         _JOB.error_code, _JOB.error = str(code), str(exc) or type(exc).__name__
@@ -371,6 +369,7 @@ def status() -> dict[str, Any]:
         "reason": release.REASONS[reason] if reason else None,
         "kind": build.kind if build else None,
         "downloadBytes": build.download_bytes if build else None,
+        "diskBytes": build.disk_bytes if build else None,
         # The other way, for people who have the app's source.
         "buildScript": "scripts\\build-sdcpp.ps1" if sys.platform == "win32" else "scripts/build-sdcpp.sh",
         "job": _JOB.to_dict(),

@@ -40,6 +40,9 @@ MIN_COMPUTE = (6, 1)
 # The CUDA archive is built with CUDA 12.8.1, whose release notes ask for this driver on Windows (table 2, CUDA 12.x).
 MIN_NVIDIA_DRIVER = (528, 33)
 
+# The archives stay on the disk while they are unpacked. The Mac one unpacks to 3.06 times its size, so 4.06 in all.
+DISK_FACTOR = 5
+
 
 @dataclass(frozen=True)
 class Archive:
@@ -61,6 +64,11 @@ class Build:
     @property
     def download_bytes(self) -> int:
         return sum(archive.size for archive in self.archives)
+
+    @property
+    def disk_bytes(self) -> int:
+        """Free space an install needs."""
+        return self.download_bytes * DISK_FACTOR
 
 
 MAC = Build("metal", "MTL", (

@@ -13,7 +13,6 @@ so its files can be deleted.
 from __future__ import annotations
 
 import logging
-import platform
 from dataclasses import dataclass
 from typing import Any
 
@@ -32,21 +31,14 @@ class Engine:
 
 
 ENGINES: dict[str, Engine] = {
-    # D0297: with an Install button, ``installable=True`` here is all that puts these models back in the
-    # recommendations of every computer that has a build (``can_install``); the button itself goes in
-    # ``src/components/EngineMissingNotice.tsx``.
-    "sdcpp": Engine("stable-diffusion.cpp", False, "This copy of ChaosEngineAI does not include it."),
+    # Whether this computer has a build, and how large it is, is ``sdcpp_release.choose``'s to say (D0297).
+    "sdcpp": Engine("stable-diffusion.cpp", True, "Press Install in Image Studio, Video Studio or Settings > Accelerators."),
     "mflux": Engine("mflux", True, "Install it from Image Studio.", 1.3),
     "ltx2-mlx": Engine("LTX-2.3 MLX", True, "Install it from Video Studio.", 1.0),
     "mlx-video": Engine("mlx-video", True, "Install it from Video Studio."),
     # Set up by hand (``_MANUAL_INSTALL_MESSAGES`` in routes/setup): there is no release the app could install.
     "nunchaku": Engine("Nunchaku", False, "It needs a manual set-up: ChaosEngineAI cannot install it."),
 }
-
-NO_BUILD = (
-    "There is no build of it for this computer: it needs macOS 26 or newer on Apple Silicon, or Windows or Linux on "
-    "an x86_64 processor."
-)
 
 
 def engine_of(variant: dict[str, Any]) -> str | None:
@@ -91,39 +83,41 @@ def installed(engine: str) -> bool:
     return True
 
 
-def _sdcpp_build_exists() -> bool:
-    """Whether stable-diffusion.cpp's release page has a build for this computer."""
-    system, machine = platform.system(), platform.machine().lower()
-    if system == "Darwin":
-        # Darwin 25 is macOS 26. The kernel's number, since macOS tells some older programs that 26 is "16".
-        return machine == "arm64" and int(platform.release().split(".")[0] or 0) >= 25
-    return system in ("Windows", "Linux") and machine in ("x86_64", "amd64")
+def _install_facts(engine: str) -> tuple[bool, str, dict[str, Any]]:
+    """Whether the app can install it here, what to tell the user, and the figures the screens show."""
+    facts = ENGINES[engine]
+    if engine != "sdcpp":
+        return facts.installable, facts.action, {"reasonCode": None, "downloadGb": facts.download_gb, "diskGb": None}
+    from backend_service import sdcpp_release
+
+    build, code = sdcpp_release.choose(sdcpp_release.read_host())
+    if build is None:
+        return False, sdcpp_release.REASONS[code], {"reasonCode": code, "downloadGb": None, "diskGb": None}
+    return True, facts.action, {"reasonCode": None, "downloadGb": build.download_bytes / 1e9, "diskGb": build.disk_bytes / 1e9}
 
 
 def can_install(engine: str) -> tuple[bool, str]:
     """Whether the app can install this engine on this computer, and what to tell the user: how, or why not."""
-    facts = ENGINES[engine]
-    if facts.installable and engine == "sdcpp" and not _sdcpp_build_exists():
-        return False, NO_BUILD
-    return facts.installable, facts.action
+    return _install_facts(engine)[:2]
 
 
 def _gap(engine: str) -> dict[str, Any]:
-    facts = ENGINES[engine]
-    installable, action = can_install(engine)
+    """What the screens are told about a missing engine. ``reasonCode`` says why this computer has no build (a key of
+    ``sdcpp_release.REASONS``, for which the screens have their own words); ``diskGb`` is the free space an install
+    asks for, where it is known."""
+    installable, action, figures = _install_facts(engine)
+    name = ENGINES[engine].name
     return {
         "engine": engine,
-        "name": facts.name,
+        "name": name,
         "installable": installable,
-        "noBuild": action == NO_BUILD,
-        "downloadGb": facts.download_gb,
-        "message": f"It needs the {facts.name} engine, which is not installed. {action}",
+        **figures,
+        "message": f"It needs the {name} engine, which is not installed. {action}",
     }
 
 
 def missing_engine(variant: dict[str, Any]) -> dict[str, Any] | None:
-    """What this row lacks to run (``engine``, ``name``, ``installable``, ``noBuild``, ``downloadGb``, ``message``),
-    or None."""
+    """What this row lacks to run (see ``_gap``), or None."""
     engine = engine_of(variant)
     return _gap(engine) if engine is not None and not installed(engine) else None
 
@@ -131,13 +125,14 @@ def missing_engine(variant: dict[str, Any]) -> dict[str, Any] | None:
 def mark_missing_engines(families: list[dict[str, Any]], missing: Any = None) -> list[dict[str, Any]]:
     """Set ``engineMissing`` (see ``missing_engine``, None when nothing is) on every row of these payload families and
     return them. Each engine is looked up once. ``missing`` names the absent engines instead of looking them up."""
-    known: dict[str, bool] = {} if missing is None else {name: name not in missing for name in ENGINES}
+    gaps: dict[str | None, dict[str, Any] | None] = {None: None}
     for family in families:
         for variant in family.get("variants") or []:
             engine = engine_of(variant)
-            if engine is not None and engine not in known:
-                known[engine] = installed(engine)
-            variant["engineMissing"] = _gap(engine) if engine is not None and not known[engine] else None
+            if engine not in gaps:
+                here = installed(engine) if missing is None else engine not in missing
+                gaps[engine] = None if here else _gap(engine)
+            variant["engineMissing"] = gaps[engine]
     return families
 
 

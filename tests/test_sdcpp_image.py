@@ -160,7 +160,7 @@ class SdCppImageEngineProbeTests(unittest.TestCase):
         ):
             probe = engine.probe()
         self.assertFalse(probe["available"])
-        self.assertIn("not staged", probe["reason"])
+        self.assertIn("not installed", probe["reason"])
 
     def test_probe_with_binary_reports_ready(self):
         engine = SdCppImageEngine()
@@ -315,7 +315,7 @@ class SdCppImageEngineGenerateTests(unittest.TestCase):
         ):
             with self.assertRaises(RuntimeError) as ctx:
                 engine.generate(config)
-        self.assertIn("not staged", str(ctx.exception).lower())
+        self.assertIn("not installed", str(ctx.exception).lower())
 
     def test_generate_raises_for_unsupported_repo(self):
         engine = SdCppImageEngine()
@@ -914,16 +914,29 @@ def tearDownModule():
 
 
 class MissingBinaryMessageTests(unittest.TestCase):
-    """FU-612: the message names the script for this OS and survives the Storyboard scrubber."""
+    """What to do about it on this computer, in words that survive the Storyboard scrubber (FU-612, D0297)."""
 
-    def test_names_the_script_for_this_platform_without_a_path(self) -> None:
+    def test_says_to_press_install_or_why_not_and_names_the_script(self) -> None:
+        from backend_service import sdcpp_release as release
         from backend_service.sdcpp_image_runtime import missing_binary_message
         from backend_service.storyboard.media import scrub
 
-        text = missing_binary_message()
-        self.assertIn("build-sdcpp.ps1" if os.name == "nt" else "build-sdcpp.sh", text)
-        self.assertIn("CHAOSENGINE_SDCPP_BIN", text)
-        self.assertEqual(scrub(text), text)
+        script = "build-sdcpp.ps1" if os.name == "nt" else "build-sdcpp.sh"
+        for host in (release.Host("darwin", "arm64", macos=(26, 0)), release.Host("win32", "amd64", vulkan=True)):
+            with self.subTest(host=host), patch.object(release, "read_host", return_value=host):
+                text = missing_binary_message()
+                self.assertIn("Press Install", text)
+                self.assertNotIn(script, text)
+                self.assertEqual(scrub(text), text)
+        for host in (release.Host("darwin", "arm64", macos=(15, 7)), release.Host("win32", "amd64"), release.Host("linux", "x86_64", glibc=(2, 35)),
+                     release.Host("linux", "aarch64"), release.Host("darwin", "x86_64"), release.Host("win32", "arm64")):
+            with self.subTest(host=host), patch.object(release, "read_host", return_value=host):
+                text = missing_binary_message()
+                self.assertNotIn("Press Install", text)
+                self.assertIn(release.REASONS[release.choose(host)[1]], text)
+                self.assertIn(script, text)
+                self.assertIn("CHAOSENGINE_SDCPP_BIN", text)
+                self.assertEqual(scrub(text), text)
 
 
 class SdCppReferenceImageTests(unittest.TestCase):

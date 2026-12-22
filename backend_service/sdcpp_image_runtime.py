@@ -46,15 +46,18 @@ _RUNTIME_LABEL = "stable-diffusion.cpp"
 
 
 def missing_binary_message() -> str:
-    """Why there is no ``sd`` to run, and how to get one on this machine (FU-612).
+    """That there is no ``sd`` to run, and how to get one on this machine (FU-612, D0297).
 
     No folder names or slashes: the Storyboard error scrubber would cut them down to a stub.
     """
-    build = "build-sdcpp.ps1" if os.name == "nt" else "build-sdcpp.sh"
-    return (
-        "stable-diffusion.cpp binary not staged. Run the "
-        f"{build} script in the scripts folder, or set CHAOSENGINE_SDCPP_BIN to an existing sd binary."
-    )
+    from backend_service.helpers.engine_presence import can_install
+
+    installable, how = can_install("sdcpp")
+    if not installable:
+        build = "build-sdcpp.ps1" if os.name == "nt" else "build-sdcpp.sh"
+        how += (f" If you have the app's source code, run the {build} script in its scripts folder, or set "
+                "CHAOSENGINE_SDCPP_BIN to an existing sd program.")
+    return f"stable-diffusion.cpp is not installed. {how}"
 
 
 # Repos sd.cpp's image lane supports natively. The Wan 2.1/2.2 video
@@ -184,11 +187,16 @@ def outdated_binary_message(binary: Path, repo: str, model_name: str) -> str | N
     build = sd_build_number(binary) if needed else None
     if not needed or build is None or build >= needed:
         return None
-    script = "update-sdcpp.ps1" if os.name == "nt" else "update-sdcpp.sh"
-    return (
-        f"{model_name} needs stable-diffusion.cpp build {needed} or newer, and this one is build {build}. "
-        f"Run the {script} script in the scripts folder to update it."
-    )
+    from backend_service import sdcpp_release
+    from backend_service.helpers.engine_presence import can_install
+
+    source, _path = sdcpp_release.resolve() or (None, None)
+    if source != "bundled" and can_install("sdcpp")[0]:  # an install does not replace the one CHAOSENGINE_SDCPP_BIN names
+        how = "Press Install or Update in Settings > Accelerators."
+    else:
+        script = "update-sdcpp.ps1" if os.name == "nt" else "update-sdcpp.sh"
+        how = f"Run the {script} script in the scripts folder to update it."
+    return f"{model_name} needs stable-diffusion.cpp build {needed} or newer, and this one is build {build}. {how}"
 
 
 def _fetch_file(repo: str, filename: str) -> str:

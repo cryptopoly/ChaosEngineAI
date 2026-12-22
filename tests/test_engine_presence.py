@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import copy
 import unittest
-from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+from backend_service import sdcpp_release
 from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES
 from backend_service.catalog.video_models import VIDEO_MODEL_FAMILIES
 from backend_service.helpers import engine_presence, model_advice
@@ -25,8 +25,28 @@ MACHINES = {
        for gb in CARDS},
 }
 ROWS = {v["id"]: v for families in (IMAGE_MODEL_FAMILIES, VIDEO_MODEL_FAMILIES) for f in families for v in f["variants"]}
-FIXED = {name for name, engine in engine_presence.ENGINES.items() if not engine.installable}
-INSTALLABLE = set(engine_presence.ENGINES) - FIXED
+INSTALLABLE = {name for name, engine in engine_presence.ENGINES.items() if engine.installable}
+FIXED = {"sdcpp", "nunchaku"}  # what the app cannot install on a computer that stable-diffusion.cpp has no build for
+MAC = sdcpp_release.Host("darwin", "arm64", macos=(26, 0))
+WINDOWS = sdcpp_release.Host("win32", "amd64", vulkan=True, nvidia=((8, 9), (610, 12)))
+OTHER_CARD = sdcpp_release.Host("win32", "amd64", vulkan=True)
+OLD_MAC = sdcpp_release.Host("darwin", "arm64", macos=(15, 7))
+
+
+def on(host):
+    """This computer, as ``sdcpp_release.choose`` is asked about it."""
+    return mock.patch.object(sdcpp_release, "read_host", return_value=host)
+
+
+HERE = on(MAC)  # never the computer the tests run on
+
+
+def setUpModule():
+    HERE.start()
+
+
+def tearDownModule():
+    HERE.stop()
 
 
 def picks_on(machine, **kwargs):
@@ -60,35 +80,42 @@ class EngineOfARowTests(unittest.TestCase):
         self.assertEqual({engine_presence.engine_of(v) for v in h3}, {"sdcpp"})
 
     def test_what_is_missing_says_whether_the_app_can_install_it(self):
-        with absent("sdcpp", "mflux"):
+        with absent("sdcpp", "mflux", "nunchaku"):
             sd = engine_presence.missing_engine(ROWS["leejet/Qwen-Image-2.1-GGUF-q4k"])
             mflux = engine_presence.missing_engine(ROWS["Qwen/Qwen-Image-2.1-mflux-q8"])
+            nunchaku = engine_presence.missing_engine(ROWS["black-forest-labs/FLUX.1-dev-nunchaku-int4"])
             self.assertIsNone(engine_presence.missing_engine(ROWS["dgrauet/ltx-2.5-mlx-q4"]))
-        self.assertEqual((sd["engine"], sd["name"], sd["installable"]), ("sdcpp", "stable-diffusion.cpp", False))
+        self.assertEqual((sd["engine"], sd["name"], sd["installable"]), ("sdcpp", "stable-diffusion.cpp", True))
         self.assertEqual((mflux["engine"], mflux["installable"], mflux["downloadGb"]), ("mflux", True, 1.3))
+        self.assertEqual((nunchaku["installable"], nunchaku["reasonCode"]), (False, None))
         for gap in (sd, mflux):
+            self.assertIn("Install", gap["message"])
             self.assertNotIn("einstall", gap["message"])  # reinstalling the app does not add an engine
 
+    def test_the_release_module_alone_says_whether_stable_diffusion_cpp_can_be_installed(self):
+        """D0297: the gate has no rule of its own about systems, processors or drivers."""
+        for host in (MAC, OLD_MAC, WINDOWS, OTHER_CARD, sdcpp_release.Host("win32", "amd64"), sdcpp_release.Host("win32", "arm64"),
+                     sdcpp_release.Host("linux", "x86_64", glibc=(2, 39), vulkan=True), sdcpp_release.Host("linux", "x86_64", glibc=(2, 35)),
+                     sdcpp_release.Host("linux", "aarch64"), sdcpp_release.Host("darwin", "x86_64"), sdcpp_release.Host("freebsd", "amd64")):
+            build, code = sdcpp_release.choose(host)
+            with self.subTest(host=host), on(host), absent("sdcpp"):
+                self.assertEqual(engine_presence.can_install("sdcpp")[0], build is not None)
+                gap = engine_presence.missing_engine(ROWS["leejet/Qwen-Image-2.1-GGUF-q4k"])
+                self.assertEqual((gap["installable"], gap["reasonCode"]), (build is not None, code))
+                if build:
+                    self.assertEqual((gap["downloadGb"], gap["diskGb"]), (build.download_bytes / 1e9, build.disk_bytes / 1e9))
+                else:
+                    self.assertEqual((gap["downloadGb"], gap["diskGb"]), (None, None))
+                    self.assertIn(sdcpp_release.REASONS[code], gap["message"])
+        with mock.patch.object(sdcpp_release, "choose", return_value=(sdcpp_release.MAC, None)), on(OLD_MAC):
+            self.assertTrue(engine_presence.can_install("sdcpp")[0])
 
-    def test_an_engine_with_an_installer_still_depends_on_the_computer(self):
-        """stable-diffusion.cpp's builds need macOS 26 on Apple Silicon, or Windows or Linux on x86_64 (D0297)."""
-        computers = (
-            ("Darwin", "arm64", "25.0.0", True), ("Darwin", "arm64", "27.4.0", True), ("Darwin", "arm64", "24.6.0", False),
-            ("Darwin", "x86_64", "25.0.0", False), ("Windows", "AMD64", "11", True), ("Windows", "ARM64", "11", False),
-            ("Linux", "x86_64", "6.8.0-generic", True), ("Linux", "aarch64", "6.8.0", False),
-        )
-        with_installer = replace(engine_presence.ENGINES["sdcpp"], installable=True, action="Install it here.")
-        for system, machine, release, fits in computers:
-            here = mock.patch.multiple(engine_presence.platform, system=lambda s=system: s, machine=lambda m=machine: m,
-                                       release=lambda r=release: r)
-            with self.subTest(system=system, machine=machine, release=release), here, absent("sdcpp"):
-                self.assertFalse(engine_presence.can_install("sdcpp")[0])  # no installer yet
-                with mock.patch.dict(engine_presence.ENGINES, sdcpp=with_installer):
-                    ok, reason = engine_presence.can_install("sdcpp")
-                    gap = engine_presence.missing_engine(ROWS["leejet/Qwen-Image-2.1-GGUF-q4k"])
-                self.assertEqual((ok, gap["installable"], gap["noBuild"]), (fits, fits, not fits))
-                self.assertEqual("macOS 26" in reason, not fits)
-                self.assertIn(reason, gap["message"])
+    def test_a_catalogue_asks_about_the_computer_once(self):
+        """On Windows the question starts nvidia-smi."""
+        families = [copy.deepcopy(f) for f in IMAGE_MODEL_FAMILIES]
+        with absent("sdcpp"), on(WINDOWS) as asked:
+            engine_presence.mark_missing_engines(families)
+        self.assertEqual(asked.call_count, 1)
 
 
 class AdviceTests(unittest.TestCase):
@@ -104,7 +131,8 @@ class AdviceTests(unittest.TestCase):
         changed = 0
         for name, machine in MACHINES.items():
             before = picked(picks_on(machine))
-            after = picked(picks_on(machine, missing=FIXED))
+            with on(OLD_MAC):
+                after = picked(picks_on(machine, missing=FIXED))
             for key, pick in after.items():
                 with self.subTest(machine=name, job=key):
                     self.assertNotIn(engine_presence.engine_of(ROWS.get(pick["id"]) or {}), FIXED)
@@ -127,13 +155,18 @@ class AdviceTests(unittest.TestCase):
             "NVIDIA 24 GB": "black-forest-labs/FLUX.2-klein-4B", "NVIDIA 32 GB": "black-forest-labs/flux-3-image-klein",
         }
         for name, model in expected.items():
-            best = picks_on(MACHINES[name], missing=FIXED)["pictures"]["best"]
+            with on(OLD_MAC):
+                best = picks_on(MACHINES[name], missing=FIXED)["pictures"]["best"]
             self.assertEqual(best and best["id"], model, name)
 
     def test_a_model_whose_engine_the_app_installs_stays_the_pick_and_says_so(self):
+        """The 18 computers get the picks they would get with every engine there, stable-diffusion.cpp's included."""
+        self.assertIn("sdcpp", INSTALLABLE)
+        self.assertEqual(len(MACHINES), 18)
         for name, machine in MACHINES.items():
             before = picked(picks_on(machine))
-            after = picked(picks_on(machine, missing=INSTALLABLE))
+            with on(MAC if machine.kind == "apple" else WINDOWS):
+                after = picked(picks_on(machine, missing=INSTALLABLE))
             self.assertEqual({k: p["id"] for k, p in before.items()}, {k: p["id"] for k, p in after.items()}, name)
             for key, pick in after.items():
                 engine = engine_presence.engine_of(ROWS.get(pick["id"]) or {})
@@ -143,7 +176,7 @@ class AdviceTests(unittest.TestCase):
         from backend_service.helpers.fit import annotate_fit
 
         families = [copy.deepcopy(f) for f in IMAGE_MODEL_FAMILIES]
-        with absent(*FIXED):
+        with absent(*FIXED), on(OLD_MAC):
             engine_presence.mark_missing_engines(families)
         annotate_fit(families, "image", MACHINES["NVIDIA 24 GB"])
         best = {f["bestFitVariantId"] for f in families} - {None}
@@ -165,7 +198,9 @@ class PayloadTests(unittest.TestCase):
     def test_each_row_says_what_it_lacks(self):
         rows = self.rows("sdcpp", "mflux", "ltx2-mlx")
         self.assertEqual(rows["leejet/flux-3-image-klein-GGUF-q8"]["engineMissing"]["engine"], "sdcpp")
-        self.assertEqual(rows["leejet/flux-3-image-klein-GGUF-q8"].get("advice"), None)
+        self.assertTrue(rows["leejet/flux-3-image-klein-GGUF-q8"]["engineMissing"]["installable"])
+        with on(OLD_MAC):
+            self.assertIsNone(self.rows("sdcpp")["leejet/flux-3-image-klein-GGUF-q8"].get("advice"))
         qwen = rows["Qwen/Qwen-Image-2.1-mflux-q8"]
         self.assertEqual(qwen["engineMissing"]["engine"], "mflux")
         self.assertEqual(qwen["advice"][0]["engineMissing"], qwen["engineMissing"])
@@ -233,7 +268,7 @@ class PicksForTheUserTests(unittest.TestCase):
     def test_the_agents_recommendations_follow_the_same_gate(self):
         rows = [{**row, "availableLocally": False, "releaseDate": "2026-10"} for row in
                 (self.image[0], {**self.plain, "id": "a/gguf", "engine": "sdcpp"})]
-        with absent("mflux", "sdcpp"):
+        with absent("mflux", "sdcpp"), on(OLD_MAC):
             families = engine_presence.mark_missing_engines([{"name": r["id"], "variants": [r]} for r in rows])
             with mock.patch.object(bridge_models, "_families", return_value=families):
                 told = bridge_models.recommend(object(), "image")

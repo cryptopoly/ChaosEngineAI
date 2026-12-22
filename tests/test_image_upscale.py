@@ -213,6 +213,17 @@ class RouteTests(_WithFakeSd):
         self.assertEqual((body["model"]["id"], body["model"]["scales"]), (UPSCALE_MODEL_ID, [2, 4]))
         self.assertTrue(body["installed"] and body["engineAvailable"])
 
+    def test_status_says_what_is_missing_and_whether_the_app_installs_it(self):
+        from backend_service import sdcpp_release as release
+
+        for host, ok in ((release.Host("darwin", "arm64", macos=(26, 0)), True), (release.Host("darwin", "arm64", macos=(15, 0)), False)):
+            with self.subTest(host=host), mock.patch.object(release, "read_host", return_value=host), \
+                    mock.patch.object(release, "resolve", return_value=None):
+                gap = self.client.get("/api/images/upscale").json()["engineMissing"]
+            self.assertEqual((gap["engine"], gap["installable"]), ("sdcpp", ok))
+        with mock.patch.object(release, "resolve", return_value=("installed", Path("sd"))):
+            self.assertIsNone(self.client.get("/api/images/upscale").json()["engineMissing"])
+
     def test_a_file_is_upscaled_saved_and_tagged(self):
         from backend_service.helpers.output_metadata import read_png_settings
 

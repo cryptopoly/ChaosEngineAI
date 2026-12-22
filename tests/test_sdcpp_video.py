@@ -193,7 +193,7 @@ class SdCppEngineGenerateTests(unittest.TestCase):
         ):
             with self.assertRaises(RuntimeError) as ctx:
                 engine.generate(config)
-        self.assertIn("not staged", str(ctx.exception).lower())
+        self.assertIn("not installed", str(ctx.exception).lower())
 
     def test_generate_raises_for_unsupported_repo(self):
         engine = SdCppVideoEngine()

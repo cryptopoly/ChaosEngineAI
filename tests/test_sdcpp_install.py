@@ -345,7 +345,7 @@ class InstallTests(InstallCase):
         downloads = self.root / "downloads"
         downloads.mkdir(parents=True)
         (downloads / "part1.zip").write_bytes(second)
-        needed = sdcpp._DISK_FACTOR * (len(first) + len(second)) - len(second)
+        needed = release.DISK_FACTOR * (len(first) + len(second)) - len(second)
         for free, phase in ((needed - 1, "error"), (needed, "done")):
             with self.subTest(free=free), mock.patch.object(sdcpp.shutil, "disk_usage", return_value=mock.Mock(free=free)):
                 self.assertEqual(self.install()["job"]["phase"], phase)

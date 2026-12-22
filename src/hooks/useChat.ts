@@ -460,24 +460,20 @@ export function useChat(
   }
 
   function handleDeleteMessage(index: number) {
-    // The thread on screen would be saved without the reply being written, and during a retry without what it replaces.
     if (!activeChat || busySessionId === activeChat.id) return;
-    const sessionId = activeChat.id;
-    const updatedMessages = activeChat.messages.filter((_, i) => i !== index);
-    setWorkspace((current) => ({
-      ...current,
-      chatSessions: current.chatSessions.map((s) =>
-        s.id === sessionId ? { ...s, messages: updatedMessages } : s,
-      ),
-    }));
-    void updateSession(sessionId, { messages: updatedMessages })
+    const { id } = activeChat.messages[index] ?? {};
+    if (!id) { // it never reached the backend, so only this window has it
+      showMessages(activeChat.id, activeChat.messages.filter((_, i) => i !== index));
+      return;
+    }
+    void updateSession(activeChat.id, { deleteMessage: id })
       .then((session) => {
         setWorkspace((current) => ({
           ...current,
-          chatSessions: upsertSession(current.chatSessions, session),
+          chatSessions: updateSessionCopy(current.chatSessions, session),
         }));
       })
-      .catch(() => {});
+      .catch((err) => setError(err instanceof Error ? err.message : "The message was not deleted"));
   }
 
   async function handleAddVariant(messageIndex: number, warm: WarmModel): Promise<void> {
@@ -808,7 +804,7 @@ export function useChat(
         title: threadTitleDraft.trim() || activeChat?.title,
         prompt: trimmed,
         messageId,
-        replaceFrom: retry?.thread[retry.index].id,
+        replaces: retry?.thread.slice(retry.index).flatMap((message) => message.id ?? []),
         images: pendingImagesSnapshot.length > 0 ? pendingImagesSnapshot : undefined,
         modelRef: useOverride ? overrideWarm!.ref : threadModel?.modelRef,
         modelName: useOverride ? overrideWarm!.name : threadModel?.modelName,

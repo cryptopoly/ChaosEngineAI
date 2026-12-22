@@ -51,7 +51,7 @@ from backend_service.state._helpers import (
 )
 from backend_service.state.documents import session_docs_dir
 from backend_service.state.replies import ReplyCount, reply_failure, with_unanswered_joined
-from backend_service.state.turns import give_message_ids
+from backend_service.state.turns import delete_message, give_message_ids
 
 
 if TYPE_CHECKING:
@@ -165,7 +165,10 @@ def persist_sessions(state: ChaosEngineState) -> None:
     failed_before = getattr(state, "_chats_unsaved", False)
     try:
         _save_chat_sessions(state.chat_sessions, state._chat_sessions_path)
+        if give_message_ids(state.chat_sessions):  # the save has just joined chats from a file that was locked
+            _save_chat_sessions(state.chat_sessions, state._chat_sessions_path)
     except OSError as exc:  # a full disk, most likely: the chat goes on, and the user hears of it once
+        give_message_ids(state.chat_sessions)
         if not failed_before:
             state._chats_unsaved = state._chats_unsaved_untold = True
             state.add_log("chat", "error", f"Chats cannot be saved to {state._chat_sessions_path}: {exc}. Changes since "
@@ -625,6 +628,8 @@ def update_session(
             session["workspaceId"] = request.workspaceId or None
         if request.messages is not None:
             session["messages"] = request.messages
+        if request.deleteMessage is not None:
+            delete_message(session, request.deleteMessage)
         session["updatedAt"] = state._time_label()
         promote_session(state, session)
         state.add_activity("Thread updated", session["title"])

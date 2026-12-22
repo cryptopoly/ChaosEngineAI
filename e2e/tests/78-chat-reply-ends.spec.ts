@@ -37,7 +37,7 @@ async function scriptStream(page: Page, refuse: boolean | "later" = false) {
 
 const push = (page: Page, events: unknown[], close = false) =>
   page.evaluate(([list, end]) => (window as unknown as { __push: (e: unknown[], c: boolean) => void }).__push(list as unknown[], end as boolean), [events, close] as const);
-const sentBodies = (page: Page) => page.evaluate(() => (window as unknown as { __sent: Array<{ prompt: string; replaceFrom?: string; messageId?: string }> }).__sent);
+const sentBodies = (page: Page) => page.evaluate(() => (window as unknown as { __sent: Array<{ prompt: string; replaces?: string[]; messageId?: string }> }).__sent);
 const sent = async (page: Page) => (await sentBodies(page)).map((body) => body.prompt);
 
 /** Open Chat with a loaded model and a saved thread. Returns the message lists the page saved, oldest first. */
@@ -112,7 +112,7 @@ test("a message whose reply failed before a word stays, and Retry sends it once 
 
   await bubbles(page).last().getByRole("button", { name: "Retry response" }).click();
   await expect.poll(() => sent(page)).toEqual([QUESTION, QUESTION]);
-  expect((await sentBodies(page)).map((body) => body.replaceFrom)).toEqual([undefined, "u1"]);
+  expect((await sentBodies(page)).map((body) => body.replaces)).toEqual([undefined, ["u1"]]);
   expect(saves).toEqual([]); // the backend puts the new one in its place, when there is a reply to it
   await expect(bubbles(page)).toHaveCount(4); // the message once, and the reply being made
 });
@@ -185,7 +185,7 @@ test("Retry on an earlier reply says how many messages go, and a stop before its
   // The backend's last event has the thread as it is saved.
   await retry(page, 1);
   await dialog(page).getByRole("button", { name: "Retry", exact: true }).click();
-  await expect.poll(async () => (await sentBodies(page)).map((body) => body.replaceFrom)).toEqual(["m0"]);
+  await expect.poll(async () => (await sentBodies(page)).map((body) => body.replaces)).toEqual([LONG.map((message) => message.id)]);
   await expect(bubbles(page)).toHaveCount(2);
   await push(page, [{ phase: "prompt_eval" }]);
   await page.getByRole("button", { name: "Stop", exact: true }).click();
@@ -211,7 +211,7 @@ test("a retried reply that breaks before a word leaves the old one, and one stop
   await openChat(page, { threadOverrides: { messages: LONG } });
   await retry(page, 7);
   await expect(dialog(page)).toHaveCount(0); // nothing comes after it
-  await expect.poll(async () => (await sentBodies(page)).map((body) => body.replaceFrom)).toEqual(["u3"]);
+  await expect.poll(async () => (await sentBodies(page)).map((body) => body.replaces)).toEqual([["u3", "u3-reply"]]);
   await push(page, [{ phase: "prompt_eval" }], true); // the connection closed
   await expect(banner(page)).toContainText("closed before the reply was finished");
   await expect(bubbles(page)).toHaveCount(8);
@@ -225,6 +225,32 @@ test("a retried reply that breaks before a word leaves the old one, and one stop
   await expect(bubbles(page).last().locator(".message-meta", { hasText: "Stopped" })).toBeVisible();
   await expect(bubbles(page)).toHaveCount(8);
   await expect(bubbles(page).last()).not.toContainText("Rest on day 5.");
+});
+
+test("deleting a message asks for that one only, and the page then shows the thread as it is saved", async ({ page }) => {
+  await openChat(page, { threadOverrides: { messages: LONG } });
+  // The backend has more than this page shows: another window wrote in the thread.
+  let saved = [{ id: "older", role: "user", text: "Which harbour is it?", metrics: null }, ...LONG];
+  const patches: Array<Record<string, unknown>> = [];
+  let fails = false;
+  await page.route("**/api/chat/sessions/session-phase5", async (route) => {
+    const patch = route.request().postDataJSON() as Record<string, unknown>;
+    patches.push(patch);
+    if (fails) return route.fulfill({ status: 500, json: { detail: "The disk is full." } });
+    saved = saved.filter((message) => message.id !== patch.deleteMessage);
+    await route.fulfill({ json: { session: savedThread("pc", { messages: saved }) } });
+  });
+  const remove = (index: number) => bubbles(page).nth(index).getByRole("button", { name: "Delete message" }).click();
+  await remove(1);
+  await expect(bubbles(page)).toHaveCount(8); // one less, and the one it did not know of
+  await expect(bubbles(page).first()).toContainText("Which harbour is it?");
+  await expect(page.getByText("Day 1")).toHaveCount(0);
+  expect(patches).toEqual([{ deleteMessage: "m1" }]);
+
+  fails = true;
+  await remove(7);
+  await expect(banner(page)).toContainText("The disk is full.");
+  await expect(bubbles(page).last()).toContainText("Rest on day 5.");
 });
 
 test("no Retry and no Delete in a thread while a reply is written in it", async ({ page }) => {

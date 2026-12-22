@@ -323,7 +323,8 @@ export interface UpdateSessionPayload {
   speculativeDecoding?: boolean | null;
   dflashDraftModel?: string | null;
   treeBudget?: number | null;
-  messages?: ChatMessage[];
+  /** The id of one message to delete. The whole thread is never sent: more may be saved than this window shows. */
+  deleteMessage?: string;
 }
 
 export interface GeneratePayload {
@@ -332,8 +333,9 @@ export interface GeneratePayload {
   prompt: string;
   /** The new message's id. */
   messageId?: string;
-  /** Retry: the message this one is sent instead of. It and all after it stay saved until the new reply has words. */
-  replaceFrom?: string;
+  /** Retry: the id of the message this one is sent instead of, then those of the ones after it that this window
+   * shows. They stay saved until the new reply has words; a message not listed stays for good. */
+  replaces?: string[];
   images?: string[];
   modelRef?: string;
   modelName?: string;

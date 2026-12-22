@@ -112,7 +112,10 @@ class UpdateSessionRequest(BaseModel):
     speculativeDecoding: bool | None = None
     treeBudget: int | None = None
     dflashDraftModel: str | None = None
+    # The whole thread, in place of what is saved. To remove one message name it in ``deleteMessage`` (its id): the
+    # thread may have messages the caller has not seen.
     messages: list[dict[str, Any]] | None = None
+    deleteMessage: str | None = None
     # Phase 3.7: assign / unassign a session to a workspace.
     # Pass empty string to clear; None leaves the value untouched.
     workspaceId: str | None = None
@@ -124,9 +127,9 @@ class GenerateRequest(BaseModel):
     prompt: str = Field(min_length=1)
     # The new message's id, chosen by the client so that it knows it at once; the reply gets the same with "-reply".
     messageId: str | None = Field(default=None, min_length=1, max_length=64)
-    # Retry: the id of the message this one is sent instead of. That message and all after it go when the new reply
-    # is there to take their place, and stay when it never comes.
-    replaceFrom: str | None = Field(default=None, min_length=1, max_length=80)
+    # Retry: the id of the message this one is sent instead of, then those of the messages after it that go with it.
+    # They go when the new reply is there to take their place, and stay when it never comes.
+    replaces: list[str] | None = None
     images: list[str] | None = None  # base64-encoded images
     modelRef: str | None = None
     modelName: str | None = None

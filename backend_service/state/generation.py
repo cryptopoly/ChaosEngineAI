@@ -184,7 +184,7 @@ def generate(state: ChaosEngineState, request: GenerateRequest) -> dict[str, Any
 
 
 def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyCount) -> dict[str, Any]:
-    refuse_impossible_retry(state, request.sessionId, request.replaceFrom)
+    refuse_impossible_retry(state, request.sessionId, request.replaces)
     # FU-194: a message sent here stops an active Keep going run, as on the streaming path. This path has no
     # Studio tools, so it never carries a run on.
     from backend_service import keep_going as _keep_going
@@ -194,7 +194,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
     # The state lock is held to read and to write the chat, never while the model loads, the documents are searched or
     # the reply is written (BC-07). The count goes up first, so that no render unloads the model in between.
     with state._lock:
-        refuse_impossible_retry(state, request.sessionId, request.replaceFrom)  # nothing began since, and nothing can now
+        refuse_impossible_retry(state, request.sessionId, request.replaces)  # nothing began since, and nothing can now
         session = state._ensure_session(request.sessionId, request.title)
         counted.begin(session["id"])
         launch_preferences = state._launch_preferences()
@@ -301,7 +301,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
 
     with state._lock:
         session = _still_there(state, session)
-        turn = Turn(session, request.prompt, message_id=request.messageId, replace_from=request.replaceFrom)
+        turn = Turn(session, request.prompt, message_id=request.messageId, replaces=request.replaces)
         thread, engine_prompt = with_unanswered_joined(turn.earlier, request.prompt)
         history = _build_history_with_reasoning(
             thread,
@@ -547,7 +547,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         own = launch_fields(state.runtime.loaded_model) or {}
         request = request.model_copy(update={k: v for k, v in own.items()
                                              if v is not None and k in type(request).model_fields})
-    refuse_impossible_retry(state, request.sessionId, request.replaceFrom)
+    refuse_impossible_retry(state, request.sessionId, request.replaces)
     # FU-191: a message the user sent stops an active Keep going run, or carries on one that asked a question.
     # Called before the state lock: the controller never waits on it while holding its own.
     if keep_going is None:
@@ -561,7 +561,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
     # The state lock is held to read and to write the chat, never while the model loads, the documents are searched or
     # the reply is written (BC-07). The count goes up first, so that no render unloads the model in between.
     with state._lock:
-        refuse_impossible_retry(state, request.sessionId, request.replaceFrom)  # nothing began since, and nothing can now
+        refuse_impossible_retry(state, request.sessionId, request.replaces)  # nothing began since, and nothing can now
         session = state._ensure_session(request.sessionId, request.title)
         counted.begin(session["id"])
         stop.begin(session["id"])  # before the load, so that Stop during it is seen
@@ -663,7 +663,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         session = _still_there(state, session)
         afresh = keep_going is not None and keep_going.get("afresh")
         # Kept so the window can be cut again once the turn's tools and full system prompt are known (B0231).
-        turn = Turn(session, request.prompt, message_id=request.messageId, replace_from=request.replaceFrom)
+        turn = Turn(session, request.prompt, message_id=request.messageId, replaces=request.replaces)
         history_messages, engine_prompt = with_unanswered_joined(
             _owner_only(turn.earlier) if afresh else turn.earlier, request.prompt)
         history = _build_history_with_reasoning(

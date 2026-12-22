@@ -96,6 +96,33 @@ describe("one price for a film with no shot written", () => {
     overview.unmount();
   });
 
+  it("asks again when the backend was too busy to answer, and says so only after the last try", async () => {
+    vi.useFakeTimers();
+    try {
+      const batch = routes();
+      const answers = batch.getMockImplementation()!;
+      batch.mockRejectedValue(new Error("Request timed out after 30s"));
+      const overview = mountHook(() => useFilmTimes("p1", 3, ["a", "b"], { shots: null, loading: false }, null));
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(overview.now).toBeNull(); // still "Working it out…", not "Not known yet"
+      batch.mockImplementation(answers);
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(overview.now).toMatchObject({ pictures: { stillSeconds: 60 }, draftClips: { clipSeconds: 120 }, fullClips: { clipSeconds: 400 } });
+      await vi.advanceTimersByTimeAsync(600_000);
+      expect(batch).toHaveBeenCalledTimes(6); // answered: not asked again
+      overview.unmount();
+
+      batch.mockClear().mockRejectedValue(new Error("no answer"));
+      const never = mountHook(() => useFilmTimes("p1", 3, ["a", "b"], { shots: null, loading: false }, null));
+      await vi.advanceTimersByTimeAsync(600_000);
+      expect(never.now).toEqual({ pictures: null, draftClips: null, fullClips: null, music: null });
+      expect(batch).toHaveBeenCalledTimes(12);
+      never.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("prices every shot of a film longer than one estimate takes", async () => {
     const batch = routes();
     const got = await estimatePlanned("p1", { shots: 90, seconds: 3, refs: 1 }, "still", false);

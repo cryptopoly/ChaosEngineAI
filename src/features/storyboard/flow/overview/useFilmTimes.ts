@@ -3,13 +3,16 @@
  * pictures of every shot with the film's picture model, every clip at the draft size and at the film's size
  * (`/estimate`, `estimate.py`), and the music for the film plus its fade-out tail. Before the shots are written the
  * planned ones are priced, by the same calls as the "Do the rest for me" dialog (`filmPrice.ts`). A request that
- * fails leaves its line unknown; nothing is guessed here.
+ * fails (a busy backend runs into the time limit) is made again; its line is unknown until then, and nothing is guessed.
  */
 import { useEffect, useState } from "react";
 import { estimateStoryboardBatch } from "../../../../api";
 import type { StoryboardEstimate } from "../../../../api/storyboard";
 import { ESTIMATE_DEBOUNCE_MS } from "../../useProjectEstimate";
 import { estimatePlanned, priceMusic, type PlannedShots } from "./filmPrice";
+
+/** The pauses before estimates that failed are asked for again; after the last try their lines stay unknown. */
+const RETRY_MS = [5000, 15000, 60000];
 
 export interface FilmTimes {
   pictures: StoryboardEstimate | null;
@@ -35,9 +38,14 @@ export function useFilmTimes(
   useEffect(() => {
     if (planned.loading) return;
     let live = true;
-    const timer = setTimeout(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const ask = (tries: number) => {
       const ids = key ? key.split(",") : [];
-      const quiet = <T,>(promise: Promise<T>) => promise.catch(() => null);
+      let failed = false;
+      const quiet = <T,>(promise: Promise<T>) => promise.catch(() => {
+        failed = true;
+        return null;
+      });
       const batch = (what: "still" | "clip", draft: boolean) => {
         if (ids.length) return quiet(estimateStoryboardBatch(projectId, { what, shotIds: ids, draft, ...(what === "still" ? { referencesMade: true } : {}) }));
         return plan ? quiet(estimatePlanned(projectId, plan, what, draft)) : null;
@@ -48,9 +56,13 @@ export function useFilmTimes(
         batch("clip", false),
         music ? priceMusic(projectId, music.model, music.seconds) : null,
       ]).then(([pictures, draftClips, fullClips, made]) => {
-        if (live) setTimes({ pictures, draftClips, fullClips, music: made });
+        if (!live) return;
+        const again = failed && tries < RETRY_MS.length;
+        if (again) timer = setTimeout(() => ask(tries + 1), RETRY_MS[tries]);
+        if (!again || pictures || draftClips || fullClips) setTimes({ pictures, draftClips, fullClips, music: made });
       });
-    }, ESTIMATE_DEBOUNCE_MS);
+    };
+    timer = setTimeout(() => ask(0), ESTIMATE_DEBOUNCE_MS);
     return () => {
       live = false;
       clearTimeout(timer);

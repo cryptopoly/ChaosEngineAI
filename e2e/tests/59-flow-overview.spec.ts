@@ -23,16 +23,16 @@ const models = (page: Page) => page.getByRole("region", { name: "Models" });
 
 // What a save may take on a busy computer.
 const SLOW = { timeout: 30_000 };
-test.setTimeout(240_000);
+test.setTimeout(300_000);
 
 /**
- * "What it takes" once the estimates have answered: it says "Working it out…" until then. That always ends, since a
- * request gives up after 60 s; on a busy computer the answers took 12 s to over 30 s.
+ * "What it takes" once the estimates have answered: it says "Working it out…" until then. On a busy computer
+ * they took 12 s to over 30 s, where a request gives up and is made again.
  */
 async function whatItTakes(page: Page) {
   const time = page.getByRole("region", { name: "What it takes" });
   await expect(time).toBeVisible();
-  await expect(time.getByText("Working it out…")).toHaveCount(0, { timeout: 75_000 });
+  await expect(time.getByText("Working it out…")).toHaveCount(0, { timeout: 120_000 });
   return time;
 }
 

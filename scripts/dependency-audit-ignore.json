@@ -1,4 +1,10 @@
 {
   "_comment": "Advisories we accept for now. One entry per advisory id (any alias works); a reason and an expires date (YYYY-MM-DD) are required, and an entry stops working on its date so the decision is revisited. scripts/audit-dependencies.py reads this file.",
-  "ignore": []
+  "ignore": [
+    {
+      "id": "GHSA-p9cj-vqc4-6qf6",
+      "reason": "transformers 5.20.2: the flaw is in the `transformers serve` web server, which the app never starts. The fix (5.25) needs huggingface_hub 2.x and a newer datasets; upgrade after v0.10.0.",
+      "expires": "2027-01-31"
+    }
+  ]
 }

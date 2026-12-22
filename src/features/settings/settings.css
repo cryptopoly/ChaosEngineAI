@@ -194,3 +194,28 @@
 .settings-layout .directory-row:has(.settings-save-note) {
   flex-wrap: wrap;
 }
+
+/* Storage: which data to use when the picked data folder holds some already. */
+.settings-layout .data-folder-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.settings-layout .data-folder-choice legend {
+  padding: 0 0 8px;
+}
+
+.settings-layout .data-folder-choice label.check-row {
+  align-items: flex-start;
+}
+
+.settings-layout .data-folder-choice input[type="radio"] {
+  flex: none;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}

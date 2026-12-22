@@ -11,6 +11,7 @@ song folder, so the Music Library keeps the only copy.
 from __future__ import annotations
 
 import atexit
+import contextlib
 import json
 import subprocess
 import threading
@@ -18,7 +19,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 from backend_service import music_acemusic_env as pack
 from backend_service.music_client import MusicCancelled, MusicWorkerError
@@ -109,6 +110,17 @@ class AceMusicService:
     def busy(self) -> bool:
         with self._count_lock:
             return self._heavy > 0
+
+    @contextlib.contextmanager
+    def job(self) -> Iterator[None]:
+        """As ``MusicWorker.job``."""
+        with self._count_lock:
+            self._heavy += 1
+        try:
+            yield
+        finally:
+            with self._count_lock:
+                self._heavy -= 1
 
     def stop(self) -> None:
         with self._lock:

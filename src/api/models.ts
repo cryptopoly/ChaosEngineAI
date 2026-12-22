@@ -102,6 +102,26 @@ export interface DeleteDownloadResult {
   state: "deleted" | "not_found";
 }
 
+/** Look through the model folders again. Answers at once; ``workspace.libraryStatus`` says when the scan has ended. */
+export async function rescanLibrary(): Promise<{ libraryStatus: "scanning" | "ready"; started: boolean }> {
+  return await postJson("/api/models/rescan");
+}
+
+export interface RunningWork {
+  replies: number;
+  jobs: Array<{ kind: string; label: string; step: number; totalSteps: number }>;
+  waiting: number;
+  downloads: string[];
+  installs: string[];
+  /** Records the backend could not read: work may be running there. */
+  unchecked: string[];
+}
+
+/** What a restart of the backend would end. */
+export async function getRunningWork(): Promise<RunningWork> {
+  return await fetchJson("/api/running-work", 5000);
+}
+
 /** ``file`` picks one quant of a GGUF repo; without it the backend resumes the saved pick or the usual files. */
 export async function downloadModel(repo: string, file?: string): Promise<DownloadStatus> {
   const result = await postJson<{ download: DownloadStatus }>("/api/models/download", file ? { repo, file } : { repo });

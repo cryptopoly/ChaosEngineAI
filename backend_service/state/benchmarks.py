@@ -272,7 +272,8 @@ def _run_benchmark(state: ChaosEngineState, request: BenchmarkRunRequest, run: _
         cache_bits=request.cacheBits, fp16_layers=request.fp16Layers, backend=effective_backend,
     )
 
-    if state._should_reload_for_profile(
+    moe_cpu_layers = request.moeCpuLayers if request.moeCpuLayersFor in (None, effective_model_ref) else None
+    if getattr(state.runtime.loaded_model, "requestedMoeCpuLayers", None) != moe_cpu_layers or state._should_reload_for_profile(
         model_ref=effective_model_ref,
         cache_bits=effective_cache_bits,
         fp16_layers=effective_fp16_layers,
@@ -281,7 +282,7 @@ def _run_benchmark(state: ChaosEngineState, request: BenchmarkRunRequest, run: _
         fit_model_in_memory=request.fitModelInMemory,
         context_tokens=request.contextTokens,
         speculative_decoding=request.speculativeDecoding,
-        tree_budget=0,
+        tree_budget=request.treeBudget,
     ):
         _raise_if_cancelled()
         run.loaded_by_benchmark = True
@@ -306,6 +307,8 @@ def _run_benchmark(state: ChaosEngineState, request: BenchmarkRunRequest, run: _
                 fitModelInMemory=request.fitModelInMemory,
                 contextTokens=request.contextTokens,
                 speculativeDecoding=request.speculativeDecoding,
+                treeBudget=request.treeBudget,
+                moeCpuLayers=moe_cpu_layers,
                 vision=request.vision,
             )
         )

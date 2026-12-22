@@ -6,7 +6,8 @@ file that mutates worker subprocess / file-system / network state. Skip on
 trivial typo fixes, doc-only edits, and one-line bug patches.
 
 The full canonical version lives in
-[`CLAUDE.md`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/CLAUDE.md);
+[`CLAUDE.md`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/CLAUDE.md)
+and [`docs/agents/code-quality.md`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/docs/agents/code-quality.md);
 this page is a human-readable mirror of the key points.
 
 ## Editorial rules
@@ -114,4 +115,4 @@ than third-party tools that expose them.
 - [Adding a feature](adding-a-feature.md) — the E2E coverage gate.
 - [Pre-build check](../testing/pre-build-check.md) — what blocks a release.
 - The canonical [`CLAUDE.md`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/CLAUDE.md)
-  — full architecture overview, build checklist, and follow-ups tracker.
+  — architecture overview, test rule, and links to the release checklist.

@@ -69,6 +69,14 @@
   font-size: 0.8rem;
 }
 
+/* Why the picked size is not for this computer, above its Download button. */
+.hub-panel__unfit {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--danger);
+  font-size: 0.84rem;
+}
+
 .hub-quants {
   position: relative;
   max-height: 320px;

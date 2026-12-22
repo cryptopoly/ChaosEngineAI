@@ -173,6 +173,7 @@ class Ltx2WorkerTests(unittest.TestCase):
 
 class OutputParserTests(unittest.TestCase):
     def test_the_split_from_phase_lines(self) -> None:
+        self.addCleanup(VIDEO_PROGRESS.finish)  # reading a step marks it as running; nobody else ends it here
         parser = ltx2.Ltx2OutputParser()
         for line in [
             "[Loading text encoder (Gemma)] ...",

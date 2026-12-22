@@ -14,11 +14,13 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::{Mutex, PoisonError};
 use tauri::{AppHandle, Manager};
 use tar::Archive;
 
 use crate::binaries::{find_in_path, resolve_candidate};
 use crate::env_setup::{apply_library_path, join_paths, prepend_env_paths};
+use crate::runtime_folders::{prune_stale_extractions_in_background, runtime_parents};
 
 
 #[derive(Clone, Deserialize)]
@@ -67,9 +69,9 @@ pub fn apply_embedded_runtime_env(command: &mut Command, runtime: &EmbeddedRunti
     // app-owned adapter modules in backend/ keep priority over same-named
     // upstream packages installed into extras.
     //
-    // The extras dir lives outside the ephemeral %TEMP% runtime extraction
-    // so it survives app updates — the installer re-extracts the bundled
-    // runtime from scratch on each launch, but never touches the extras tree.
+    // The extras dir lives outside the unpacked runtime so it survives app
+    // updates — each build unpacks its own runtime, but never touches the
+    // extras tree.
     // (CHAOSENGINE_EXTRAS_SITE_PACKAGES is already set by the caller so
     // the backend can target it for pip --target installs.)
     let extras_dir = chaosengine_extras_site_packages_for_python(
@@ -128,6 +130,11 @@ pub fn chaosengine_extras_root() -> Option<PathBuf> {
     // NSIS installer is told to leave this path alone via the empty
     // hooks in ``src-tauri/installer.nsh``; if anyone changes either
     // side the other MUST be kept in sync.
+    Some(app_data_root()?.join("extras"))
+}
+
+/// The app's own per-user data folder: ``%LOCALAPPDATA%\ChaosEngineAI`` and its macOS and Linux counterparts.
+pub fn app_data_root() -> Option<PathBuf> {
     let base = if cfg!(windows) {
         env::var_os("LOCALAPPDATA")
             .map(PathBuf::from)
@@ -138,9 +145,10 @@ pub fn chaosengine_extras_root() -> Option<PathBuf> {
     } else {
         env::var_os("XDG_DATA_HOME")
             .map(PathBuf::from)
+            .filter(|path| path.is_absolute()) // the XDG rule: an empty or relative value counts as unset
             .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".local").join("share")))
     }?;
-    Some(base.join("ChaosEngineAI").join("extras"))
+    Some(base.join("ChaosEngineAI"))
 }
 
 pub fn python_version_tag(raw: &str) -> Option<String> {
@@ -229,93 +237,6 @@ pub fn manifest_fingerprint(manifest_payload: &str) -> String {
     format!("{:08x}", hasher.finish() as u32)
 }
 
-/// Best-effort cleanup of the pre-0.6.2 unsuffixed extraction path
-/// (``chaosengine-embedded-runtime/<platform>/``). The new layout uses a
-/// manifest-hash suffix, so the old path is unambiguously stale after
-/// a 0.6.2+ install. Ignoring rmtree failures is fine — TEMP gets
-/// cleaned by the OS periodically, and leaving a dead directory in
-/// place doesn't affect correctness.
-pub fn cleanup_legacy_extraction_root() {
-    let legacy = env::temp_dir()
-        .join("chaosengine-embedded-runtime")
-        .join(current_platform_tag());
-    if legacy.exists() {
-        let _ = fs::remove_dir_all(&legacy);
-    }
-}
-
-/// Files whose being locked shows that a runtime folder belongs to a running app: its interpreter or llama-server.
-const RUNTIME_PROBE_FILES: [&str; 5] = [
-    "python/home/python.exe",
-    "python/home/bin/python3",
-    "python/bin/python3",
-    "bin/llama-server.exe",
-    "bin/llama-server",
-];
-
-/// True when a program from this extraction folder is running (or the files cannot be opened for writing, which is
-/// treated the same, so nothing in doubt is deleted). Windows refuses a write handle on a running exe, Unix answers
-/// ETXTBSY.
-fn extraction_in_use(dir: &Path) -> bool {
-    RUNTIME_PROBE_FILES.iter().any(|relative| {
-        let file = dir.join(relative);
-        file.is_file() && fs::OpenOptions::new().write(true).open(&file).is_err()
-    })
-}
-
-/// Delete the extraction folders of earlier builds next to ``current`` (each build unpacks into its own
-/// ``<platform>-<hash>`` folder and nothing removed the old ones: 4 GB across ten folders on one PC). Folders that
-/// are in use stay, and so does anything that cannot be removed. Returns what was removed.
-pub fn prune_stale_extractions(current: &Path) -> Vec<PathBuf> {
-    let mut removed = Vec::new();
-    let Some(parent) = current.parent() else {
-        return removed;
-    };
-    let prefix = format!("{}-", current_platform_tag());
-    let Ok(entries) = fs::read_dir(parent) else {
-        return removed;
-    };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        let name = entry.file_name().to_string_lossy().to_string();
-        if path == current || !path.is_dir() || !name.starts_with(&prefix) {
-            continue;
-        }
-        if name.contains(".partial-") && partial_may_be_in_progress(&path) {
-            continue;
-        }
-        if extraction_in_use(&path) {
-            debug_embedded(format!("keeping {} (in use)", path.display()));
-            continue;
-        }
-        if fs::remove_dir_all(&path).is_ok() {
-            removed.push(path);
-        }
-    }
-    removed
-}
-
-/// A ``.partial-<pid>`` folder touched in the last hour may belong to another copy of the app that is unpacking
-/// right now; older ones are leftovers of an interrupted first launch and are removed.
-fn partial_may_be_in_progress(dir: &Path) -> bool {
-    fs::metadata(dir)
-        .and_then(|meta| meta.modified())
-        .ok()
-        .and_then(|modified| modified.elapsed().ok())
-        .map_or(true, |age| age < std::time::Duration::from_secs(3600))
-}
-
-/// ``prune_stale_extractions`` off the startup path: deleting a few hundred MB per old build takes seconds.
-fn prune_stale_extractions_in_background(current: &Path) {
-    let current = current.to_path_buf();
-    std::thread::spawn(move || {
-        let removed = prune_stale_extractions(&current);
-        if !removed.is_empty() {
-            debug_embedded(format!("removed {} old runtime folder(s)", removed.len()));
-        }
-    });
-}
-
 pub fn embedded_debug_enabled() -> bool {
     env::var_os("CHAOSENGINE_DEBUG_EMBEDDED").is_some()
 }
@@ -343,13 +264,15 @@ pub fn embedded_resource_roots(app: &AppHandle) -> Vec<PathBuf> {
     roots
 }
 
-pub fn resolve_embedded_runtime(app: &AppHandle) -> Option<EmbeddedRuntime> {
+/// The unpacked runtime this build carries: ``None`` when it carries none (a development build), an error when it
+/// could not be unpacked anywhere.
+pub fn resolve_embedded_runtime(app: &AppHandle) -> Result<Option<EmbeddedRuntime>, String> {
     let tag = current_platform_tag();
     let candidates = embedded_resource_roots(app);
     for candidate in &candidates {
         debug_embedded(format!("checking resource root {}", candidate.display()));
     }
-    let (manifest_path, archive_path) = candidates
+    let Some((manifest_path, archive_path)) = candidates
         .into_iter()
         .map(|root| {
             (
@@ -357,7 +280,10 @@ pub fn resolve_embedded_runtime(app: &AppHandle) -> Option<EmbeddedRuntime> {
                 root.join(format!("runtime-{tag}.tar.gz")),
             )
         })
-        .find(|(manifest_path, archive_path)| manifest_path.exists() && archive_path.exists())?;
+        .find(|(manifest_path, archive_path)| manifest_path.exists() && archive_path.exists())
+    else {
+        return Ok(None);
+    };
     debug_embedded(format!(
         "using manifest {} and archive {}",
         manifest_path.display(),
@@ -371,7 +297,7 @@ pub fn resolve_embedded_runtime(app: &AppHandle) -> Option<EmbeddedRuntime> {
                 "failed to read manifest {}: {error}",
                 manifest_path.display()
             ));
-            return None;
+            return Ok(None);
         }
     };
     let manifest: EmbeddedRuntimeManifest = match serde_json::from_str(&manifest_payload) {
@@ -381,7 +307,7 @@ pub fn resolve_embedded_runtime(app: &AppHandle) -> Option<EmbeddedRuntime> {
                 "failed to parse manifest {}: {error}",
                 manifest_path.display()
             ));
-            return None;
+            return Ok(None);
         }
     };
     if manifest.mode.as_deref() == Some("development") {
@@ -391,16 +317,10 @@ pub fn resolve_embedded_runtime(app: &AppHandle) -> Option<EmbeddedRuntime> {
                 "development embedded runtime detected; preferring source workspace {}",
                 source_root.display()
             ));
-            return None;
+            return Ok(None);
         }
     }
-    let extracted_root = match ensure_embedded_runtime_extracted(app, &archive_path, &manifest_path) {
-        Ok(path) => path,
-        Err(error) => {
-            debug_embedded(error);
-            return None;
-        }
-    };
+    let extracted_root = ensure_embedded_runtime_extracted(app, &archive_path, &manifest_path)?;
     debug_embedded(format!("extracted runtime to {}", extracted_root.display()));
 
     let runtime = EmbeddedRuntime {
@@ -437,10 +357,10 @@ pub fn resolve_embedded_runtime(app: &AppHandle) -> Option<EmbeddedRuntime> {
 
     if runtime.backend_root.exists() && runtime.python_binary.exists() && runtime.python_home.exists() {
         debug_embedded("embedded runtime passed file existence checks");
-        Some(runtime)
+        Ok(Some(runtime))
     } else {
         debug_embedded("embedded runtime failed file existence checks");
-        None
+        Ok(None)
     }
 }
 
@@ -464,21 +384,45 @@ pub fn ensure_embedded_runtime_extracted(
     //
     // By hashing the manifest, each unique build lands in its own
     // directory. No path is ever overwritten — fresh extraction is
-    // always to a fresh dir. Old directories become orphans in %TEMP%
-    // but Windows / macOS clean TEMP periodically, and the legacy
-    // cleanup below handles the unsuffixed dir from earlier versions.
+    // always to a fresh dir. The directories of other builds are deleted
+    // afterwards, off the startup path.
     //
     // Hash is u64 via DefaultHasher, first 8 hex chars. That's 4B
     // possible values — collision chance for the handful of manifest
     // versions a user accumulates is negligible. Short keeps Windows
     // MAX_PATH headroom for deep ``site-packages`` paths.
     let fingerprint = manifest_fingerprint(&manifest_payload);
-    let extraction_root = env::temp_dir()
-        .join("chaosengine-embedded-runtime")
-        .join(format!("{}-{}", current_platform_tag(), fingerprint));
-    extract_runtime_archive(archive_path, &extraction_root, &manifest_payload)?;
-    prune_stale_extractions_in_background(&extraction_root);
+    let name = format!("{}-{}", current_platform_tag(), fingerprint);
+    let parents = runtime_parents();
+    // A restart the user asks for while the first launch still unpacks waits here for that unpack, which it needs
+    // too, instead of clearing the same partial folder.
+    static UNPACKING: Mutex<()> = Mutex::new(());
+    let _unpacking = UNPACKING.lock().unwrap_or_else(PoisonError::into_inner);
+    let extraction_root = extract_into_first_usable(&parents, &name, archive_path, &manifest_payload)?;
+    prune_stale_extractions_in_background(parents, &extraction_root);
     Ok(extraction_root)
+}
+
+/// Unpack into the first of ``parents`` that takes it: a data folder on a read-only or full disk must not keep the
+/// app from starting.
+fn extract_into_first_usable(
+    parents: &[PathBuf],
+    name: &str,
+    archive_path: &Path,
+    manifest_payload: &str,
+) -> Result<PathBuf, String> {
+    let mut errors = Vec::new();
+    for parent in parents {
+        let root = parent.join(name);
+        match extract_runtime_archive(archive_path, &root, manifest_payload) {
+            Ok(()) => return Ok(root),
+            Err(error) => {
+                debug_embedded(&error);
+                errors.push(error);
+            }
+        }
+    }
+    Err(errors.join("; "))
 }
 
 /// Written into the extraction folder only after the whole archive unpacked. The archive itself carries a
@@ -647,70 +591,6 @@ pub fn resolve_python_executable(workspace_root: &Path) -> Option<PathBuf> {
 }
 
 #[cfg(test)]
-mod prune_tests {
-    use super::*;
-
-    fn scratch(name: &str) -> PathBuf {
-        let root = env::temp_dir().join(format!("chaosengine-prune-test-{}-{name}", std::process::id()));
-        let _ = fs::remove_dir_all(&root);
-        fs::create_dir_all(&root).unwrap();
-        root
-    }
-
-    fn fake_runtime(root: &Path, suffix: &str) -> PathBuf {
-        let dir = root.join(format!("{}-{suffix}", current_platform_tag()));
-        fs::create_dir_all(dir.join("python/home")).unwrap();
-        fs::write(dir.join("manifest.json"), "{}").unwrap();
-        fs::write(dir.join("python/home/python.exe"), "x").unwrap();
-        dir
-    }
-
-    #[test]
-    fn old_builds_are_removed_and_the_current_one_stays() {
-        let root = scratch("old");
-        let current = fake_runtime(&root, "cccccccc");
-        let old_a = fake_runtime(&root, "aaaaaaaa");
-        let old_b = fake_runtime(&root, "bbbbbbbb");
-        let removed = prune_stale_extractions(&current);
-        assert_eq!(removed.len(), 2);
-        assert!(current.join("manifest.json").exists());
-        assert!(!old_a.exists() && !old_b.exists());
-        let _ = fs::remove_dir_all(&root);
-    }
-
-    #[test]
-    fn other_platforms_and_unrelated_folders_stay() {
-        let root = scratch("other");
-        let current = fake_runtime(&root, "cccccccc");
-        let other = root.join("someos-arch-aaaaaaaa");
-        let unrelated = root.join("notes");
-        fs::create_dir_all(&other).unwrap();
-        fs::create_dir_all(&unrelated).unwrap();
-        assert!(prune_stale_extractions(&current).is_empty());
-        assert!(other.exists() && unrelated.exists());
-        let _ = fs::remove_dir_all(&root);
-    }
-
-    #[test]
-    fn a_folder_whose_interpreter_cannot_be_opened_for_writing_is_kept() {
-        let root = scratch("busy");
-        let current = fake_runtime(&root, "cccccccc");
-        let busy = fake_runtime(&root, "dddddddd");
-        let python = busy.join("python/home/python.exe");
-        let mut permissions = fs::metadata(&python).unwrap().permissions();
-        permissions.set_readonly(true); // stands in for the sharing violation of a running exe
-        fs::set_permissions(&python, permissions).unwrap();
-        assert!(extraction_in_use(&busy));
-        assert!(prune_stale_extractions(&current).is_empty());
-        assert!(busy.exists());
-        let mut permissions = fs::metadata(&python).unwrap().permissions();
-        permissions.set_readonly(false);
-        fs::set_permissions(&python, permissions).unwrap();
-        let _ = fs::remove_dir_all(&root);
-    }
-}
-
-#[cfg(test)]
 mod extraction_tests {
     use super::*;
 
@@ -779,6 +659,42 @@ mod extraction_tests {
         assert!(extract_runtime_archive(&archive, &target, "{}").is_err());
         assert!(!target.exists());
         assert_eq!(fs::read_dir(&root).unwrap().count(), 1); // only the archive
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_data_folder_that_cannot_be_written_gives_way_to_the_next_place() {
+        let root = scratch("fallback");
+        let archive = root.join("runtime.tar.gz");
+        write_archive(&archive, "{}");
+        let blocked = root.join("blocked"); // a file where the folder should go fails like a read-only disk
+        fs::write(&blocked, "x").unwrap();
+        let parents = [blocked.join("runtimes"), root.join("temp")];
+        let used = extract_into_first_usable(&parents, "plat-aaaaaaaa", &archive, "{}").unwrap();
+        assert_eq!(used, root.join("temp/plat-aaaaaaaa"));
+
+        let error = extract_into_first_usable(&parents[..1], "plat-aaaaaaaa", &archive, "{}").unwrap_err();
+        assert!(error.contains("blocked"), "{error}");
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_finished_runtime_needs_neither_the_archive_nor_a_write() {
+        let root = scratch("finished");
+        let archive = root.join("runtime.tar.gz");
+        write_archive(&archive, "{}");
+        let parents = [root.join("data"), root.join("temp")];
+        let first = extract_into_first_usable(&parents, "plat-aaaaaaaa", &archive, "{}").unwrap();
+        fs::remove_file(&archive).unwrap();
+        let mut permissions = fs::metadata(&parents[0]).unwrap().permissions();
+        permissions.set_readonly(true);
+        fs::set_permissions(&parents[0], permissions.clone()).unwrap();
+        let again = extract_into_first_usable(&parents, "plat-aaaaaaaa", &archive, "{}");
+        #[allow(clippy::permissions_set_readonly_false)]
+        permissions.set_readonly(false);
+        fs::set_permissions(&parents[0], permissions).unwrap();
+        assert_eq!(again.unwrap(), first);
+        assert_eq!(first, root.join("data/plat-aaaaaaaa"));
         let _ = fs::remove_dir_all(&root);
     }
 

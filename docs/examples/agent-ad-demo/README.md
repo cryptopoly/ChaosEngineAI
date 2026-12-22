@@ -24,7 +24,8 @@ Voices with a British accent: `bm_george`, `bm_fable`, `bm_lewis`, `bm_daniel`, 
 - **Headless backend, no window.** With the UI closed, start it as a long-lived process (a plain background shell that
   exits will shut it down):
   `PYTHONPATH=<runtime>/python/site-packages <runtime>/python/home/bin/python3 -m backend_service.app` from the repo root,
-  where `<runtime>` is the `chaosengine-embedded-runtime/...` folder the app extracts under the temp directory.
+  where `<runtime>` is the `chaosengine-embedded-runtime/...` folder the app unpacks into its data folder
+  (on a Mac `~/Library/Application Support/ChaosEngineAI/`).
   The default port is 8876 (`CHAOSENGINE_PORT`). Bearer auth defaults to on; set `CHAOSENGINE_API_TOKEN` and send it,
   or `CHAOSENGINE_REQUIRE_AUTH=0` for local scripts. (On the author's Mac the calls worked with no token; why was not checked.)
 - **Response shapes that tripped the first script:** images return `{"artifacts": [...]}` and the picture is fetched from

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Dispatch, type ReactNode, type Ref, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { ComposerMicButton } from "../voice/ComposerMicButton";
 import type { ChatSession, ChatThinkingMode, LaunchPreferences, ModelCapabilities, SamplerOverrides, SystemStats } from "../../types";
@@ -8,7 +8,8 @@ import { ChatComposerDflashHint } from "./ChatComposerDflashHint";
 import { ChatComposerSettings } from "./ChatComposerSettings";
 import { ChatComposerThinking } from "./ChatComposerThinking";
 import "./chatComposer.css";
-import { CHAT_IMAGE_TYPES } from "../../utils/chatImageTypes";
+import { attachAccept, refusalText, sortAttachments, toFileList, type RefusedFile } from "./chatAttachments";
+import { useDesktopFileDrop } from "./useDesktopFileDrop";
 import { PaperclipIcon } from "../../components/icons/ActionIcons";
 
 /**
@@ -120,6 +121,10 @@ export interface ChatComposerProps {
   onCancelGeneration: () => void;
   onClearDraft: () => void;
   onChatFileDrop: (files: FileList) => void;
+  /** Takes files dropped on the message list the way the composer takes its own: checked, and with no thread one starts. */
+  attachRef?: Ref<(files: FileList) => void>;
+  /** Starts a thread, for a file attached before there is one. */
+  onCreateSession: () => void | string | Promise<void | string>;
   onToggleTools: (enabled: boolean) => void;
   onSetError: (msg: string | null) => void;
   onTemperatureOverrideChange: (value: number | null) => void;
@@ -173,6 +178,8 @@ export function ChatComposer({
   onCancelGeneration,
   onClearDraft,
   onChatFileDrop,
+  attachRef,
+  onCreateSession,
   onToggleTools,
   onSetError,
   onTemperatureOverrideChange,
@@ -201,8 +208,11 @@ export function ChatComposer({
   // affordances stay visible so the user isn't blocked from trying.
   const visionBlocked = visionBlocksSend(Boolean(onReloadWithVision), pendingImages.length);
   const canSend = canSendNow(loadedModelRef, modelLoading, chatBusySessionId) && !visionBlocked;
-  const showImageAttach = !loadedModelCapabilities || loadedModelCapabilities.supportsVision || Boolean(onReloadWithVision);
-  const attachLabel = t("attachments.image", { defaultValue: "Attach image" });
+  // Documents can always be attached; pictures only when the model can see them (SC-4).
+  const picturesAllowed = !loadedModelCapabilities || loadedModelCapabilities.supportsVision || Boolean(onReloadWithVision);
+  const attachLabel = picturesAllowed
+    ? t("attachments.pictureOrDocument", { defaultValue: "Attach a picture or a document" })
+    : t("attachments.documentOnly", { defaultValue: "Attach a document (this model cannot see pictures)" });
   const showToolsToggle = !loadedModelCapabilities || loadedModelCapabilities.supportsTools;
   const showThinkingControl = !loadedModelCapabilities || loadedModelCapabilities.supportsReasoning;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -223,8 +233,52 @@ export function ChatComposer({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [busy, draftMessage, imageCount, onCancelGeneration]);
+
+  // The drop handler works on the open thread. With none, the files wait here until the thread started for them is
+  // the open one, and are then handed over once.
+  const waitingFiles = useRef<File[]>([]);
+  const threadId = activeChat?.id;
+  useEffect(() => {
+    if (!threadId || waitingFiles.current.length === 0) return;
+    const files = waitingFiles.current;
+    waitingFiles.current = [];
+    onChatFileDrop(toFileList(files));
+    // Only when a thread opens: the handler is a new function on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [threadId]);
+
+  async function attachFiles(files: File[], alreadyRefused: RefusedFile[] = []) {
+    const { usable, refused } = sortAttachments(files, picturesAllowed);
+    const problems = [...alreadyRefused, ...refused];
+    if (problems.length > 0) onSetError(refusalText(problems, t));
+    if (usable.length === 0) return;
+    if (threadId) {
+      onChatFileDrop(toFileList(usable));
+      return;
+    }
+    waitingFiles.current = [...waitingFiles.current, ...usable];
+    try {
+      await onCreateSession();
+    } catch {
+      onSetError(t("attachments.noThread", {
+        defaultValue: "A new thread could not be started. Your files are kept and are attached to the next thread you open.",
+      }));
+    }
+  }
+
+  useImperativeHandle(attachRef, () => (files: FileList) => void attachFiles(Array.from(files)));
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  useDesktopFileDrop({
+    onScreen: () => document.querySelector('[aria-modal="true"], dialog[open]') === null,
+    picturesAllowed,
+    // The message list's own "drop here" outline, which a browser drag puts there.
+    onOver: (over) => rootRef.current?.closest(".chat-thread")?.querySelector(".message-list")?.classList.toggle("drag-over", over),
+    onFiles: (files, refused) => void attachFiles(files, refused),
+  });
+
   return (
-    <div className="composer">
+    <div className="composer" ref={rootRef}>
       {pendingImages.length > 0 ? (
         <div className="composer-image-previews">
           {pendingImages.map((img, i) => (
@@ -344,51 +398,30 @@ export function ChatComposer({
             const files = event.dataTransfer?.files;
             if (!files?.length) return;
             event.preventDefault();
-            void onChatFileDrop(files);
+            void attachFiles(Array.from(files));
           }}
           onDragOver={(event) => event.preventDefault()}
         />
       </div>
       <div className="button-row composer-button-row">
         <div className="composer-button-group composer-button-group--left">
-          {showImageAttach ? (
-            <label
-              className="secondary-button composer-attach-btn"
-              title={attachLabel}
-            >
-              {/* Visually hidden, not `hidden`: the input stays in the Tab order and the label shows its focus. */}
-              <input
-                type="file"
-                accept={CHAT_IMAGE_TYPES.join(",")}
-                multiple
-                className="sr-only"
-                aria-label={attachLabel}
-                onChange={(event) => {
-                  const files = event.target.files;
-                  if (!files) return;
-                  for (const file of Array.from(files)) {
-                    // The picker's filter is only a hint, so check the type too.
-                    if (!showImageAttach || !CHAT_IMAGE_TYPES.includes(file.type)) {
-                      onSetError(t("attachments.unsupported", { defaultValue: "{name} is not a file this chat can read", name: file.name }));
-                      continue;
-                    }
-                    if (file.size > 10 * 1024 * 1024) {
-                      onSetError(t("attachments.imageTooLarge", { defaultValue: "Image must be under 10MB" }));
-                      continue;
-                    }
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                      const b64 = (reader.result as string).split(",")[1];
-                      if (b64) onPendingImagesChange((prev) => [...prev, b64]);
-                    };
-                    reader.readAsDataURL(file);
-                  }
-                  event.target.value = "";
-                }}
-              />
-              <PaperclipIcon />
-            </label>
-          ) : null}
+          <label className="secondary-button composer-attach-btn" title={attachLabel}>
+            {/* Visually hidden, not `hidden`: the input stays in the Tab order and the label shows its focus. */}
+            <input
+              type="file"
+              accept={attachAccept(picturesAllowed)}
+              multiple
+              className="sr-only"
+              aria-label={attachLabel}
+              onChange={(event) => {
+                // Copied first: clearing the input, so the same file can be picked again, empties its list.
+                const files = Array.from(event.target.files ?? []);
+                event.target.value = "";
+                if (files.length > 0) void attachFiles(files);
+              }}
+            />
+            <PaperclipIcon />
+          </label>
           {modelControl}
           {showThinkingControl ? (
             <ChatComposerThinking

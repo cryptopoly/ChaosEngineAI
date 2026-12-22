@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 import time
 from threading import RLock
+from typing import Any
 
 from pathlib import Path
 
@@ -229,36 +230,38 @@ def _initial_backend_capabilities() -> BackendCapabilities:
     )
 
 
+# FU-068: cold ``mlx_lm + mlx + mlx_vlm`` import keeps creeping: 12.0 s (orig), 12.4 s (2026-05-25 v0.9.3), 17.5 s
+# solo (2026-06-02), and about 31 s under a sustained E2E run (concurrent model loads and thermal throttle), which
+# blew both a 20 s and a 30 s ceiling. 45 s clears that with headroom and still surfaces a wedged worker; a check that
+# ran past it gets one longer try, usually quicker because the files are in memory by then.
+_MLX_PROBE_TIMEOUTS_SECONDS = (45.0, 90.0)
+
+
+def _ask_mlx(python_executable: str) -> tuple[int, dict[str, Any] | None, str]:
+    """Run the MLX check. Its exit code, its answer (None when it gave none) and its error text.
+
+    No answer means it was killed, timed out or lost its output. That says nothing about MLX, and the result is kept
+    for the whole session, so it is asked once more before MLX is reported as missing. A kill can show as any exit
+    code: 0 when something else collected the process first, 1 on Windows.
+    """
+    for timeout in _MLX_PROBE_TIMEOUTS_SECONDS:
+        code, payload, message = _json_subprocess(
+            [python_executable, "-m", "backend_service.mlx_worker", "probe"], timeout=timeout
+        )
+        if payload is not None:
+            break
+    if payload is None and code == -1 and "timed out" in message:
+        message = "The MLX check did not finish in time. Loading an MLX model tries it again"
+    return code, payload, message
+
+
 def _probe_native_backends() -> BackendCapabilities:
     python_executable = _resolve_mlx_python()
     llama_server_path = _resolve_llama_server()
     llama_server_turbo_path = _resolve_llama_server_turbo()
     llama_cli_path = _resolve_llama_cli()
 
-    code, payload, message = _json_subprocess(
-        [python_executable, "-m", "backend_service.mlx_worker", "probe"],
-        # FU-068: cold ``mlx_lm + mlx + mlx_vlm`` import keeps creeping —
-        # 12.0 s (orig) → 12.4 s (2026-05-25 v0.9.3, → 20 s) → 17.5 s solo
-        # on M4 Max / Python 3.11 (2026-06-02). Under a sustained E2E run
-        # (whole suite ~3x slower from concurrent model loads + thermal
-        # throttle) the probe is re-issued per MLX cell and measured
-        # ~31 s, blowing both the 20 s and 30 s ceilings (different cell
-        # each time). 45 s clears the ~31 s loaded peak with headroom and
-        # is still bounded enough to surface a genuinely wedged worker.
-        # Follow-up: cache the capability probe so it isn't re-run per
-        # load under load (the real inefficiency behind the creep).
-        timeout=45.0,
-    )
-    if code < -1 and payload is None:
-        # Killed by a signal (-15 = SIGTERM) rather than failing: something
-        # outside the probe ended it, and the result is cached for the whole
-        # session, so one stray kill at launch would otherwise turn MLX off
-        # until the app restarts. -1 is the timeout sentinel and is not retried.
-        code, payload, message = _json_subprocess(
-            [python_executable, "-m", "backend_service.mlx_worker", "probe"],
-            timeout=45.0,
-        )
-
+    code, payload, message = _ask_mlx(python_executable)
     payload_missing = payload is None
     if payload is None:
         payload = {}

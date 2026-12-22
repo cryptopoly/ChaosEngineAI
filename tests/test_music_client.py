@@ -48,6 +48,26 @@ class MusicClientTests(unittest.TestCase):
         self.assertEqual(status["busy"], "mus_3")
         self.assertTrue(result["ok"])
 
+    def test_a_late_status_answer_does_not_end_a_job(self) -> None:
+        gate, result = self.box.root / "gate", {}
+        thread = threading.Thread(target=lambda: result.update(_generate(self.worker, self.box, "mus_3b", f"gate={gate}")))
+        thread.start()
+        try:
+            deadline = time.monotonic() + 30
+            while not self.worker.busy() and time.monotonic() < deadline:
+                time.sleep(0.02)
+            pid = self.worker.pid
+            with self.assertRaises(music_client.MusicWorkerError):
+                self.worker.request("status", timeout=-1.0, start=False, touch=False)
+            self.assertEqual(self.worker.pid, pid)
+        finally:
+            gate.touch()
+        thread.join(timeout=60)
+        self.assertTrue(result.get("ok"))
+        with self.assertRaises(music_client.MusicWorkerError):  # with no job, a worker that does not answer is stopped
+            self.worker.request("status", timeout=-1.0, start=False, touch=False)
+        self.assertFalse(self.worker.running())
+
     def test_status_never_starts_the_worker(self) -> None:
         self.assertIsNone(self.worker.status())
         self.assertIsNone(self.worker.pid)

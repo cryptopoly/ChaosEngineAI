@@ -135,7 +135,7 @@ export interface BenchmarkRunPayload {
   treeBudget: number;
   /** FU-002: TriAttention MLX kv_budget. Defaults to 2048 server-side. */
   kvBudget: number;
-  /** Shared with ``LaunchPreferences`` for the launch controls; benchmark loads use automatic (FU-550). */
+  /** Shared with ``LaunchPreferences``: the run uses the count only for the model it was chosen for (FU-550). */
   moeCpuLayers?: number | null;
   moeCpuLayersFor?: string | null;
   /** llama.cpp: load the GGUF's vision projector (--mmproj); shared with ``LaunchPreferences``. */

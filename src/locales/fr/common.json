@@ -235,7 +235,7 @@
     },
     "loadModel": "Charger le modèle",
     "restart": "Redémarrer",
-    "test": "Tester",
+    "test": "Commandes de test",
     "apiKey": "Clé API",
     "apiKeyHint": "Requise comme Authorization : Bearer … sur chaque appel /v1 et /api.",
     "waitingForBackend": "(en attente du backend…)",
@@ -321,6 +321,17 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": "Redémarrer le serveur ?",
+      "body": "Un redémarrage met fin à ce travail :\n{list}\n\nCe qui n'est pas terminé est perdu ou à relancer. Les images, clips et fichiers terminés sont conservés.",
+      "unknown": "L'application n'a pas pu vérifier tout ce qui est peut-être en cours. Un redémarrage met fin à toute réponse, tout rendu, tout téléchargement ou toute installation non terminés.",
+      "job": "{kind, select, image {Image} video {Vidéo} music {Musique ou son} voice {Voix} upscale {Agrandissement} benchmark {Benchmark} conversion {Conversion} filmExport {Export du film} shots {Projets du Studio, plans} castPictures {Projets du Studio, images de la distribution} spokenLines {Projets du Studio, répliques parlées} ambience {Projets du Studio, ambiance} load {Chargement du modèle} keepGoing {Continuer} other {Tâche}} : {detail}",
+      "waiting": "{count, plural, one {# tâche} other {# tâches}} en attente",
+      "replies": "{count, plural, one {# réponse de chat ou d'API} other {# réponses de chat ou d'API}}",
+      "download": "Téléchargement : {name}",
+      "install": "Installation :{name, select, gpuRuntime { environnement GPU} embeddingModel { modèle de recherche dans les documents} lipSyncScore { score de synchronisation labiale} videoUpscale { agrandissement vidéo} voice { voix} music { musique} musicCopy { copie des poids de musique} sounds { sons} modelMove { déplacement du dossier des modèles} pythonPackage { paquet Python} other { {other}}}",
+      "unchecked": "D'autres tâches sont peut-être en cours : l'application n'a pas pu tout vérifier"
     }
   },
   "serverActivity": {
@@ -1014,7 +1025,19 @@
       "subtitle": "Emplacement où ChaosEngineAI stocke les discussions, réglages, exécutions de benchmark, documents, espaces de travail, prompts et projets de film. Choisissez un dossier synchronisé dans le cloud (Dropbox, iCloud) pour sauvegarder ou partager entre machines. Les clés API et le jeton d'accès de l'agent restent dans votre profil utilisateur.",
       "browseButton": "Parcourir...",
       "resetButton": "Réinitialiser",
-      "helpText": null
+      "helpText": null,
+      "looking": "Examen du dossier...",
+      "inUse": "C'est le dossier utilisé actuellement.",
+      "otherProgram": "Ce dossier contient des fichiers d'un autre programme sous des noms que l'application utilise ({items}). Choisissez un dossier vide ou créez-en un nouveau à l'intérieur.",
+      "found": "Ce dossier contient déjà des données de l'application ({count, plural, =0 {aucun chat} one {# chat} other {# chats}}). Quels chats et réglages l'application doit-elle utiliser ? Ils ne sont pas mélangés. Les projets de film et les défis HTML des deux dossiers sont affichés ensemble. Rien n'est supprimé.",
+      "keepCurrent": "Les données que je vois maintenant. Ce qu'elles remplacent dans ce dossier y est déplacé dans un dossier « replaced ».",
+      "keepExisting": "Les données de ce dossier. Ce que je vois maintenant reste dans {path} ; seul ce qui manque à ce dossier y est copié.",
+      "whatHappens": "Vos données y sont copiées maintenant et l'application les ouvre après le redémarrage. Les chats et modifications faits avant le redémarrage sont repris aussi. Les anciennes copies restent dans {path}.",
+      "whatHappensExisting": "L'application ouvre ces données après le redémarrage. Les chats que vous écrivez avant le redémarrage restent dans {path}.",
+      "next": "À partir du prochain démarrage, l'application utilise ce dossier. Les chats et modifications faits d'ici là sont repris :",
+      "nextExisting": "À partir du prochain démarrage, l'application utilise les données de ce dossier. Les chats que vous écrivez d'ici là restent dans {path} :",
+      "stay": "Rester dans le dossier actuel",
+      "foundFilms": "{count, plural, one {Ce dossier contient déjà # projet de film. Il sera affiché avec les vôtres.} other {Ce dossier contient déjà # projets de film. Ils seront affichés avec les vôtres.}}"
     },
     "deliveryFolders": {
       "title": "Dossiers de livraison",
@@ -1362,13 +1385,16 @@
     "from": "De : {path}",
     "to": "Vers : {path}",
     "copied": "Copié : {items}",
-    "skipped": "Ignoré (déjà présent à la destination) : {items}",
+    "skipped": "Non remplacés, car le nouveau dossier les a déjà : {items}",
     "leftBehind": "Non copiés : les images et vidéos générées, les exports de film et caches de rendu, les envois de l'agent et les fichiers de modèles restent dans l'ancien dossier. Copiez ces dossiers vous-même si vous les voulez au nouvel emplacement :",
     "notNow": "Pas maintenant",
     "restarting": "Redémarrage du backend...",
     "notBackOnline": "Le backend n'est pas revenu en ligne après le redémarrage.",
     "failed": "Impossible de redémarrer le backend.",
-    "confirm": "OK, redémarrer maintenant"
+    "confirm": "OK, redémarrer maintenant",
+    "replaced": "Les données qui se trouvaient dans le nouveau dossier sont conservées ici :",
+    "chatsStay": "Le nouveau dossier a ses propres chats : l'application affichera ceux-là après le redémarrage. Vos chats actuels, et ceux que vous écrivez avant le redémarrage, restent dans l'ancien dossier. Rien n'est supprimé.",
+    "untilRestart": "Les chats et modifications faits avant le redémarrage sont repris aussi. Les anciennes copies restent où elles sont."
   },
   "wslBridgePanel": {
     "title": "Pont WSL2 vLLM",
@@ -1421,13 +1447,15 @@
       "copying": "Copie",
       "cleanup": "Suppression de l'ancienne copie",
       "done": "Terminé",
-      "error": "Échec"
+      "error": "Échec",
+      "verifying": "Vérification des copies",
+      "saving": "Enregistrement du nouveau chemin",
+      "cancelled": "Annulé"
     },
     "pathSaved": "Chemin enregistré.",
     "resetDoneRestart": "Rétabli par défaut. Redémarrez le backend pour utiliser l'emplacement par défaut.",
     "resetDone": "Rétabli par défaut.",
     "destinationRequired": "Définissez d'abord un chemin de destination (saisissez-le ou utilisez Parcourir ci-dessus).",
-    "moveConfirm": "Déplacer {size} de modèles de {from} vers {to} ?\n\nL'arborescence source sera supprimée après une copie réussie. Sur un disque dur mécanique, cela peut prendre 15-45 min pour 100 Go.\n\nFermez toutes les générations en cours avant de commencer.",
     "reading": "Lecture des informations de stockage...",
     "loading": "Chargement des informations de stockage...",
     "backendOffline": "Le backend ne répond pas, donc le stockage ne peut pas être modifié. Cela s'affichera quand le backend sera de retour.",
@@ -1447,7 +1475,26 @@
     "filesProgress": "{copied} / {total} fichiers",
     "restartBackend": "Redémarrer le backend",
     "sharedDir": "Dossier de modèles partagé",
-    "sharedHint": "Utilisé par Lier au dossier partagé, qui lie un GGUF dans <publisher>/<model>/ ici sans le copier. Gardez-le sur le même disque que vos modèles."
+    "sharedHint": "Utilisé par Lier au dossier partagé, qui lie un GGUF dans <publisher>/<model>/ ici sans le copier. Gardez-le sur le même disque que vos modèles.",
+    "moveError": {
+      "noSpace": "Il n'y a pas assez d'espace libre au nouvel emplacement.",
+      "changed": "Les modèles ont changé pendant la copie. Laissez se terminer les téléchargements et les autres programmes qui les utilisent, puis relancez le déplacement.",
+      "conflict": "Le nouveau dossier contient déjà d'autres versions de ces modèles. Choisissez un dossier vide.",
+      "noLinks": "Ce disque ne peut pas contenir les liens dont le dossier des modèles est fait (exFAT et certains lecteurs réseau ne le peuvent pas). Choisissez un dossier sur un autre disque.",
+      "other": "Le déplacement s'est arrêté."
+    },
+    "moveConfirmDelete": "Déplacer {size} de modèles de {from} vers {to} ?\n\nLes modèles sont copiés et chaque copie est vérifiée. Ce n'est qu'ensuite que les anciennes copies dans {from} sont supprimées définitivement. En cas de problème, ou si vous annulez, rien n'est supprimé.\n\nSur un disque dur mécanique, cela peut prendre 15-45 min pour 100 Go. Les téléchargements attendent que vous ayez redémarré le backend.",
+    "moveConfirmKeep": "Copier {size} de modèles de {from} vers {to} et utiliser le nouveau dossier dès le prochain démarrage ?\n\nChaque copie est vérifiée. Les anciennes copies restent : les modèles occupent donc deux fois la place jusqu'à ce que vous les supprimiez vous-même.\n\nSur un disque dur mécanique, cela peut prendre 15-45 min pour 100 Go. Les téléchargements attendent que vous ayez redémarré le backend.",
+    "deleteOld": "Supprimer les anciennes copies une fois toutes les nouvelles vérifiées",
+    "cancelling": "Annulation...",
+    "moveDone": "{size} de modèles se trouvent dans {path}. Redémarrez le backend pour les y utiliser ; les téléchargements attendent jusque-là.",
+    "oldKept": "Les anciennes copies sont toujours dans {path}.",
+    "oldLeft": "Les anciennes copies ont été supprimées, sauf celles-ci dans {path}, car elles ont changé, étaient utilisées, se trouvent derrière un lien ou un lien de votre dossier de modèles partagé mène à elles :",
+    "oldLeftMore": "et {count, number} de plus",
+    "oldDeleted": "Les anciennes copies dans {path} ont été supprimées.",
+    "nothingDeleted": "Rien n'a été supprimé et l'application utilise toujours l'ancien dossier. Si vous relancez le déplacement vers le même endroit, il reprend à partir de ce qui a été copié.",
+    "notMoved": "Ces éléments ne sont pas des téléchargements Hugging Face : ils n'ont donc pas été déplacés. Ils se trouvent toujours dans {path}. S'il s'agit de modèles, ajoutez ce dossier sous Répertoires de modèles pour que l'application les trouve encore :",
+    "moveConfirmShared": "{from} est le dossier Hugging Face partagé. Les autres programmes de cet ordinateur qui l'utilisent ne trouveront plus ces modèles et risquent de les télécharger à nouveau."
   },
   "acceleratorCard": {
     "platform": {
@@ -1659,5 +1706,23 @@
       "appliesTo": null,
       "sizeOnDiskLabel": null
     }
+  },
+  "dataNotices": {
+    "title": "Certaines de vos données ne sont pas affichées",
+    "findAgain": "Vous retrouverez ce message dans les Préférences, sous Stockage.",
+    "understood": "OK",
+    "file": {
+      "chats": "Le fichier de vos chats",
+      "settings": "Le fichier de vos paramètres",
+      "workspaces": "Le fichier de vos espaces de travail",
+      "benchmarks": "Le fichier de vos résultats de benchmark"
+    },
+    "unreadable": "{file} est endommagé et n'a pas pu être lu : l'application en a commencé un nouveau. Le vôtre n'a pas été supprimé. Il est conservé ici :",
+    "busy": "{file} est utilisé par un autre programme ou ne peut pas être ouvert : son contenu n'est donc pas affiché. Rien n'a été écrit par-dessus. Fermez ce programme (un outil de synchronisation ou de sauvegarde, par exemple) : le contenu revient à votre prochaine modification ou au redémarrage de l'application. D'ici là, vos modifications ne sont pas enregistrées.",
+    "missingFolder": "Votre dossier de données est inaccessible : l'application a ouvert le dossier par défaut. Vos chats et paramètres sont toujours dans votre propre dossier : connectez son disque et redémarrez l'application. Ce que vous écrivez d'ici là reste dans le dossier par défaut.",
+    "unfinishedMove": "Le dossier de données a été changé, mais ce que vous avez écrit entre le changement et le redémarrage n'a pas pu être repris. Cela se trouve toujours dans l'ancien dossier :",
+    "manyChats": "Vous avez {count, number} chats. Au-delà d'environ 1 000, l'application ralentit. Aucun chat n'est jamais supprimé à votre place : supprimez ceux dont vous n'avez plus besoin pour aller plus vite.",
+    "oldModels": "Vos modèles ont été déplacés, mais l'application a été fermée pendant qu'elle supprimait les anciennes copies. Elle n'utilise plus ce qu'il en reste. Cela se trouve toujours dans ce dossier :",
+    "titleOldModels": "Il reste d'anciennes copies de vos modèles"
   }
 }

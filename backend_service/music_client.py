@@ -13,6 +13,7 @@ stopped after ``idle_minutes`` without use, which frees all of its memory.
 from __future__ import annotations
 
 import atexit
+import contextlib
 import itertools
 import json
 import queue
@@ -20,7 +21,7 @@ import subprocess
 import threading
 import time
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 from backend_service import music_env
 
@@ -201,6 +202,19 @@ class MusicWorker:
         with self._pending_lock:
             return self._heavy > 0
 
+    @contextlib.contextmanager
+    def job(self) -> Iterator[None]:
+        """Busy from a job's load to its end, so nothing stops the worker between the two requests."""
+        with self._pending_lock:
+            self._in_flight += 1
+            self._heavy += 1
+        try:
+            yield
+        finally:
+            with self._pending_lock:
+                self._in_flight -= 1
+                self._heavy -= 1
+
     def _idle_watch(self) -> None:
         while True:
             time.sleep(30)
@@ -261,7 +275,7 @@ class MusicWorker:
             self._last_used = time.monotonic()
         try:
             self._send({"id": request_id, "cmd": cmd, **payload})
-            return self._wait(request_id, replies, timeout, payload.get("job"), on_event, cancel_check, stall_limits)
+            return self._wait(request_id, replies, timeout, payload.get("job"), on_event, cancel_check, stall_limits, heavy)
         finally:
             if touch:
                 self._last_used = time.monotonic()
@@ -279,6 +293,7 @@ class MusicWorker:
         on_event: Callable[[dict[str, Any]], None] | None,
         cancel_check: Callable[[], bool] | None,
         stall: dict[str, float] | None = None,
+        heavy: bool = True,
     ) -> dict[str, Any]:
         deadline = time.monotonic() + timeout
         cancel_sent_at: float | None = None
@@ -298,7 +313,8 @@ class MusicWorker:
                 self.stop()
                 raise MusicCancelled("Cancelled; the music worker was stopped because the job did not end in time.")
             if now > deadline:
-                self.stop()
+                if heavy or not self.busy():  # a late status answer never ends a job, which has its own limits
+                    self.stop()
                 raise MusicWorkerError(f"The music worker did not answer within {int(timeout)} s.")
             try:
                 line = replies.get(timeout=_POLL_S)

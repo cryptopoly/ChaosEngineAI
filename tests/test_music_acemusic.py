@@ -261,6 +261,17 @@ class ServiceClientTests(unittest.TestCase):
         with self.assertRaisesRegex(MusicWorkerError, "Out of memory"):
             self._generate()
 
+    def test_a_job_keeps_the_service_between_its_requests(self) -> None:
+        with self.service.job():
+            self.assertTrue(self.service.busy())
+            self.assertFalse(self.service.stop_if_idle())
+            self._generate()
+            self.assertTrue(self.service.busy())
+        self.assertFalse(self.service.busy())
+        with self.assertRaises(ValueError), self.service.job():
+            raise ValueError
+        self.assertTrue(self.service.stop_if_idle())
+
     def test_idle_service_is_stopped_after_its_minutes(self) -> None:
         self.service.idle_minutes = 1
         self.assertFalse(self.service.idle_expired())

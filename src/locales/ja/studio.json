@@ -4053,7 +4053,6 @@
         "draftClips": "下書きクリップ",
         "fullClips": "フルサイズのクリップ",
         "music": "音楽",
-        "noShots": "ショットが書かれたら",
         "noModel": "不明：モデルが未インストール",
         "unknown": "まだ不明",
         "measured": "実測",
@@ -4066,10 +4065,13 @@
         "note": "実測：このプロジェクトがこのコンピューターで作ったテイクから。推定：計算した値で、ここではまだ測っていません。",
         "musicNote": "音楽の時間はモデル自体の数値によるものです。",
         "noLength": "映画の長さが決まったら",
-        "waitLength": null,
+        "waitLength": "映画の長さが決まると、ここに時間が表示されます。",
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "pricing": "計算中…",
+        "atLeast": "少なくとも{time}",
+        "songMusic": "添付した曲を使用（作るものはありません）",
+        "planned": "ショットはまだ書かれていません。時間は予定の {n, plural, other {# ショット}}分です。"
       },
       "glance": {
         "title": "ここまでの映画",
@@ -4367,7 +4369,11 @@
         "voiceModel": "ボイス",
         "voicesPicked": "セリフを話すときに選ばれます",
         "soundModel": "サウンド",
-        "inClip": "{n} 本のセリフは、画面に映っている人物が自分の声でクリップ内で話します。音声で読み上げるのは、ナレーターのセリフと画面外のセリフだけです。"
+        "inClip": "{n} 本のセリフは、画面に映っている人物が自分の声でクリップ内で話します。音声で読み上げるのは、ナレーターのセリフと画面外のセリフだけです。",
+        "musicWorkPlain": "音楽を作って配置する",
+        "totalAtLeast": "少なくとも{time}",
+        "totalAtLeastPlus": "少なくとも{time}、ほかに執筆の時間",
+        "notCounted": "時間が不明のため含めていません：{steps}。"
       },
       "name": "残りの作業",
       "needsBrief": "まず概要でブリーフを書いてください。残りはそこから作られます。",

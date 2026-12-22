@@ -4053,7 +4053,6 @@
         "draftClips": "Clips brouillons",
         "fullClips": "Clips en taille finale",
         "music": "Musique",
-        "noShots": "Dès que les plans sont écrits",
         "noModel": "Inconnu : aucun modèle installé",
         "unknown": "Pas encore connu",
         "measured": "Mesuré",
@@ -4066,10 +4065,13 @@
         "note": "Mesuré : d’après les prises que ce projet a déjà faites sur cet ordinateur. Estimé : calculé, pas encore chronométré ici.",
         "musicNote": "Les durées de la musique viennent des chiffres du modèle.",
         "noLength": "Dès que le film a une durée",
-        "waitLength": null,
+        "waitLength": "Les durées s’affichent ici dès que le film a une longueur.",
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "pricing": "Calcul en cours…",
+        "atLeast": "au moins {time}",
+        "songMusic": "La chanson jointe : rien à faire",
+        "planned": "Aucun plan n’est encore écrit : les durées valent pour {n, plural, one {# plan prévu} other {# plans prévus}}."
       },
       "glance": {
         "title": "Le film jusqu’ici",
@@ -4367,7 +4369,11 @@
         "voiceModel": "Voix",
         "voicesPicked": "choisies quand les répliques sont dites",
         "soundModel": "Son",
-        "inClip": "{n, plural, one {# réplique est dite} other {# répliques sont dites}} dans les clips par les personnes à l'image, avec leur propre voix ; seules les répliques du narrateur et celles dites hors champ sont lues par une voix."
+        "inClip": "{n, plural, one {# réplique est dite} other {# répliques sont dites}} dans les clips par les personnes à l'image, avec leur propre voix ; seules les répliques du narrateur et celles dites hors champ sont lues par une voix.",
+        "musicWorkPlain": "fait la musique et la place",
+        "totalAtLeast": "au moins {time}",
+        "totalAtLeastPlus": "au moins {time}, plus l’écriture",
+        "notCounted": "Non compté, car la durée est inconnue : {steps}."
       },
       "name": "Faire le reste",
       "needsBrief": "Écrivez d'abord le brief dans la Vue d'ensemble : le reste en découle.",

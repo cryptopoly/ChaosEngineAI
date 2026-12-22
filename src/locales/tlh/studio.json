@@ -4053,7 +4053,6 @@
         "draftClips": null,
         "fullClips": null,
         "music": null,
-        "noShots": null,
         "noModel": null,
         "unknown": null,
         "measured": null,
@@ -4068,7 +4067,6 @@
         "noLength": null,
         "waitLength": null,
         "waitModel": null,
-        "waitShots": null,
         "waitTimes": null
       },
       "glance": {

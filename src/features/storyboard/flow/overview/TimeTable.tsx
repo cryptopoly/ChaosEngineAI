@@ -5,7 +5,7 @@
  */
 import { useTranslation } from "react-i18next";
 import { formatDuration } from "../../../../components/RunEstimateStrip";
-import { lengthText, timeTotals, type TimeFigure, type TimeRow } from "./overviewLogic";
+import { lengthText, nothingToMake, timeTotals, type TimeFigure, type TimeRow } from "./overviewLogic";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
 
@@ -16,15 +16,21 @@ export interface TimeTableProps {
   musicModel: string | null;
   /** No shot and no length yet: the clips and the music wait for a length instead of reading "0 s" and "10 s" (B1533 m13). */
   noLength?: boolean;
+  /** The times are still being worked out. */
+  loading?: boolean;
+  /** No shot is written yet: how many the times are for. */
+  planned?: number;
 }
 
-export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = false }: TimeTableProps) {
+export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = false, loading = false, planned }: TimeTableProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const totals = timeTotals(rows);
+  const music = rows.find((row) => row.id === "music")!.figure;
+  const musicEstimated = musicModel !== "none" && !nothingToMake(music) && !music.measured;
 
   const what = (row: TimeRow): string => {
-    if (noLength && row.id !== "pictures" && row.figure.why !== "none") {
+    if (noLength && row.id !== "pictures" && !nothingToMake(row.figure)) {
       return t("flow.overview.time.noLength", { defaultValue: "Once the film has a length" });
     }
     switch (row.id) {
@@ -39,6 +45,8 @@ export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = fa
       default:
         return row.figure.why === "none"
           ? t("flow.overview.time.noMusic", { defaultValue: "No music, as chosen" })
+          : row.figure.why === "song"
+          ? t("flow.overview.time.songMusic", { defaultValue: "The attached song: nothing to make" })
           : t("flow.overview.time.musicWhat", { defaultValue: "{length} of music, faded out at the end", length: lengthText(tf, row.count) });
     }
   };
@@ -49,26 +57,25 @@ export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = fa
     music: t("flow.overview.time.music", { defaultValue: "Music" }),
   })[row.id];
   const time = (figure: TimeFigure): string => {
-    if (figure.why === "none") return "-";
+    if (nothingToMake(figure)) return "-";
     if (figure.seconds == null) {
-      return figure.why === "no-shots"
-        ? t("flow.overview.time.noShots", { defaultValue: "Once the shots are written" })
-        : figure.why === "no-model"
-          ? t("flow.overview.time.noModel", { defaultValue: "Not known: no model installed" })
-          : t("flow.overview.time.unknown", { defaultValue: "Not known yet" });
+      return figure.why === "no-model"
+        ? t("flow.overview.time.noModel", { defaultValue: "Not known: no model installed" })
+        : t("flow.overview.time.unknown", { defaultValue: "Not known yet" });
     }
-    return figure.seconds === 0 ? "-" : formatDuration(tf, figure.seconds);
+    if (figure.seconds === 0) return "-";
+    const text = formatDuration(tf, figure.seconds);
+    return figure.partial ? t("flow.overview.time.atLeast", { defaultValue: "at least {time}", time: text }) : text;
   };
-  const badge = (figure: TimeFigure) => (figure.seconds == null || figure.why === "none" ? null : figure.measured ? (
+  const badge = (figure: TimeFigure) => (!figure.seconds || nothingToMake(figure) ? null : figure.measured ? (
     <span className="badge success">{t("flow.overview.time.measured", { defaultValue: "Measured" })}</span>
   ) : (
     <span className="badge muted">{t("flow.overview.time.estimated", { defaultValue: "Estimated" })}</span>
   ));
 
   // Nothing known yet (a new film, or no model installed): one sentence instead of a table of "Not known" (STUDIO-7).
-  const known = rows.some((row) => row.figure.seconds != null && row.figure.why !== "none");
+  const known = rows.some((row) => row.figure.seconds != null && !nothingToMake(row.figure));
   if (!known) {
-    const waitsForShots = noLength || rows.some((row) => row.figure.why === "no-shots");
     const noModel = rows.some((row) => row.figure.why === "no-model");
     return (
       <section className="flow-card" aria-labelledby="flow-overview-time">
@@ -76,10 +83,10 @@ export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = fa
           <h3 id="flow-overview-time">{t("flow.overview.time.title", { defaultValue: "What it takes" })}</h3>
         </div>
         <p className="muted-text" data-testid="time-unknown">
-          {waitsForShots
-            ? noLength
-              ? t("flow.overview.time.waitLength", { defaultValue: "The times show here once the film has a length and its shots are written." })
-              : t("flow.overview.time.waitShots", { defaultValue: "The times show here once the shots are written." })
+          {noLength
+            ? t("flow.overview.time.waitLength", { defaultValue: "The times show here once the film has a length." })
+            : loading
+            ? t("flow.overview.time.pricing", { defaultValue: "Working it out…" })
             : noModel
               ? t("flow.overview.time.waitModel", { defaultValue: "Not known yet: no picture or clip model is installed. The times show here once one is." })
               : t("flow.overview.time.waitTimes", { defaultValue: "Not known yet. The times show here once the models are timed or estimated." })}
@@ -117,9 +124,14 @@ export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = fa
           </tr>
         </tbody>
       </table>
+      {planned ? (
+        <p className="muted-text">
+          {t("flow.overview.time.planned", { defaultValue: "No shot is written yet: the times are for {n, plural, one {# planned shot} other {# planned shots}}.", n: planned })}
+        </p>
+      ) : null}
       <p className="muted-text">
         {t("flow.overview.time.note", { defaultValue: "Measured: from the takes this project already made on this computer. Estimated: worked out, not yet timed here." })}
-        {musicModel === "none" ? "" : ` ${t("flow.overview.time.musicNote", { defaultValue: "Music times come from the model's own figures." })}`}
+        {musicEstimated ? ` ${t("flow.overview.time.musicNote", { defaultValue: "Music times come from the model's own figures." })}` : ""}
       </p>
     </section>
   );

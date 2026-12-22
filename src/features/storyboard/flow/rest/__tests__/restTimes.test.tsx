@@ -1,0 +1,139 @@
+/**
+ * The times behind "Do the rest for me" and Overview: one price for one film (ST-12, ST-20), and rows that wait for
+ * their own times (ST-21). The estimate routes are stand-ins; the hooks run without a DOM.
+ */
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { StoryboardProject } from "../../../../../types";
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
+
+import * as api from "../../../../../api";
+import * as planApi from "../../../../../api/storyboardPlan";
+import { mountHook } from "../../../__tests__/hookRunner";
+import { estimatePlanned, filmMusicSeconds, filmSecondsOf, plannedShots, priceMusic } from "../../overview/filmPrice";
+import * as timelineApi from "../../timeline/timelineApi";
+import { useFilmTimes } from "../../overview/useFilmTimes";
+import { priceRow, restTotal, useRestTimes } from "../RestDialog";
+import { restRows, type RestRow } from "../restLogic";
+
+const film = (over: Record<string, unknown> = {}) => ({
+  id: "p1", revision: 3, shots: [], audio: [], plan: { brief: "A trailer about bees.", filmSeconds: null },
+  defaults: { musicModel: null }, references: { styles: [], characters: [], places: [] }, ...over,
+}) as unknown as StoryboardProject;
+
+const todo = { current: "style", steps: (["style", "cast", "shots", "pictures", "clips", "timeline"] as const).map((id) => ({ id, state: "todo" as const })) } as never;
+const settle = async (ms = 0) => { await new Promise((done) => setTimeout(done, ms)); };
+
+/** 30 s a picture, 60 s a draft clip, 200 s a full one, whatever the request; music 1.5 times its length. */
+function routes() {
+  vi.spyOn(timelineApi, "getScoreInfo").mockRejectedValue(new Error("offline"));
+  vi.spyOn(api, "estimateMusicRun").mockImplementation(async (_model, seconds) => ({ estimate: { seconds: seconds * 1.5 } }) as never);
+  return vi.spyOn(api, "estimateStoryboardBatch").mockImplementation(async (_pid, body) => {
+    const n = body.planned?.shots ?? body.shotIds?.length ?? 0;
+    const seconds = n * (body.what === "still" ? 30 : body.draft ? 60 : 200);
+    return { stills: n, clips: n, seconds, stillSeconds: seconds, clipSeconds: seconds, basis: "estimated", missing: [] } as never;
+  });
+}
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("one price for a film with no shot written", () => {
+  it("counts the shots its template lays out, else its length, else none", () => {
+    const slots = [{ seconds: 3 }, { seconds: 2 }, { seconds: 4 }];
+    expect(plannedShots(film(), slots)).toEqual({ shots: 3, seconds: 3, refs: 3 });
+    expect(plannedShots(film({ plan: { brief: "", filmSeconds: 20 } }))).toMatchObject({ shots: 4, seconds: 5 });
+    expect(plannedShots(film())).toBeNull();
+    expect(filmSecondsOf(film(), plannedShots(film(), slots))).toBe(9);
+    expect(filmMusicSeconds(film(), null)).toBeNull();
+    expect(filmMusicSeconds(film({ plan: { brief: "", filmSeconds: 20 } }), null)).toBe(30);
+  });
+
+  it("Overview and the dialog show the same pictures, clips and music", async () => {
+    routes();
+    const project = film({ plan: { brief: "", filmSeconds: 20 } });
+    const planned = plannedShots(project)!;
+    const music = filmMusicSeconds(project, planned)!;
+    const overview = mountHook(() => useFilmTimes("p1", 3, [], { shots: planned, loading: false }, { model: null, seconds: music }));
+    expect(overview.now).toBeNull();  // still working it out
+    await settle(500);
+    const rows = restRows(todo, project, music);
+    const times = await Promise.all(rows.map((row) => priceRow(row, project, planned)));
+    const of = (kind: RestRow["work"]["kind"]) => times[rows.findIndex((row) => row.work.kind === kind)]?.seconds;
+    expect([of("pictures"), of("clips"), of("music")]).toEqual([
+      overview.now?.pictures?.stillSeconds, overview.now?.draftClips?.clipSeconds, overview.now?.music?.seconds]);
+    expect([of("pictures"), of("clips"), of("music")]).toEqual([120, 240, 45]);
+    overview.unmount();
+  });
+
+  it("prices every shot of a film longer than one estimate takes", async () => {
+    const batch = routes();
+    const got = await estimatePlanned("p1", { shots: 90, seconds: 3, refs: 1 }, "still", false);
+    expect(batch).toHaveBeenCalledWith("p1", { what: "still", draft: false, planned: { shots: 60, seconds: 3, refs: 1 } });
+    expect([got.stills, got.stillSeconds]).toEqual([90, 2700]);
+  });
+
+  it("times the music from this computer's own runs, else from the model's figures with its load", async () => {
+    routes();
+    expect(await priceMusic("p1", "ace", 40)).toEqual({ seconds: 60, measured: false });
+    expect(api.estimateMusicRun).toHaveBeenCalledWith("ace", 40, 1, undefined, null, true);
+    const info = vi.spyOn(timelineApi, "getScoreInfo");
+    info.mockResolvedValue({ seconds: 20, model: { id: "flash", name: "Flash" }, estimate: { seconds: 25, coldSeconds: 5, basis: "measured", runs: 2 } } as never);
+    expect(await priceMusic("p1", null, 40)).toEqual({ seconds: 45, measured: true });
+    info.mockResolvedValue({ seconds: 20, model: { id: "flash", name: "Flash" }, estimate: { seconds: 25, basis: "estimated", runs: 0 } } as never);
+    await priceMusic("p1", null, 40);
+    expect(api.estimateMusicRun).toHaveBeenLastCalledWith("flash", 40, 1, undefined, null, true);  // the film's Automatic
+    info.mockResolvedValue({ seconds: 20, model: null, estimate: null } as never);
+    expect(await priceMusic("p1", null, 40)).toBeNull();
+  });
+});
+
+describe("the dialog with no length", () => {
+  it("leaves the pictures, the clips and the music out of the total, and says which (ST-12)", async () => {
+    routes();
+    const project = film();
+    const rows = restRows(todo, project, filmMusicSeconds(project, null));
+    const times = await Promise.all(rows.map((row) => priceRow(row, project, null)));
+    const total = restTotal(rows, times)!;
+    expect(total.unknown.map((row) => row.work.kind)).toEqual(["pictures", "clips", "music"]);
+    expect([total.seconds, total.writing]).toEqual([90, true]);  // the look's picture and two guessed cast pictures
+  });
+});
+
+describe("the rows' times (ST-21)", () => {
+  it("wait for their own, also when the steps left arrive after the dialog opened", async () => {
+    let answer: (() => void) | null = null;
+    const price = vi.fn(() => new Promise<{ seconds: number; measured: boolean }>((done) => { answer = () => done({ seconds: 5, measured: false }); }));
+    let rows: RestRow[] = [];
+    const project = film();
+    const hook = mountHook(() => useRestTimes(rows, project, null, false, price));
+    await settle();
+    expect(hook.now).toEqual([]);  // no step read yet: nothing to price
+    rows = [{ step: "pictures", work: { kind: "pictures", shotIds: ["a"] } }];
+    hook.rerender();
+    expect(hook.now).toBeNull();  // "working it out", not "time not known"
+    answer!();
+    await settle();
+    expect(hook.now).toEqual([{ seconds: 5, measured: false }]);
+    hook.unmount();
+  });
+});
+
+describe("the planned shots", () => {
+  it("are read once for a film with none written", async () => {
+    const { usePlannedShots } = await import("../../overview/filmPrice");
+    const read = vi.spyOn(planApi, "getStoryboardShotTemplates").mockResolvedValue({ slots: [{ seconds: 3 }, { seconds: 5 }] } as never);
+    const project = film();
+    const hook = mountHook(() => usePlannedShots(project));
+    expect(hook.now).toEqual({ planned: null, loading: true });
+    await settle();
+    expect(hook.now).toEqual({ planned: { shots: 2, seconds: 4, refs: 3 }, loading: false });
+    const written = mountHook(() => usePlannedShots(film({ shots: [{ id: "a", seconds: 4 }] })));
+    expect(written.now).toEqual({ planned: null, loading: false });
+    expect(read).toHaveBeenCalledTimes(1);
+    read.mockRejectedValue(new Error("offline"));
+    const offline = mountHook(() => usePlannedShots(film({ plan: { brief: "", filmSeconds: 10 } })));
+    await settle();
+    expect(offline.now).toMatchObject({ planned: { shots: 2, seconds: 5 }, loading: false });
+    [hook, written, offline].forEach((h) => h.unmount());
+  });
+});

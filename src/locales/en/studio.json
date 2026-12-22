@@ -4053,7 +4053,6 @@
         "draftClips": "Draft clips",
         "fullClips": "Full-size clips",
         "music": "Music",
-        "noShots": "Once the shots are written",
         "noModel": "Not known: no model installed",
         "unknown": "Not known yet",
         "measured": "Measured",
@@ -4066,10 +4065,13 @@
         "note": "Measured: from the takes this project already made on this computer. Estimated: worked out, not yet timed here.",
         "musicNote": "Music times come from the model's own figures.",
         "noLength": "Once the film has a length",
-        "waitLength": "The times show here once the film has a length and its shots are written.",
+        "waitLength": "The times show here once the film has a length.",
         "waitModel": "Not known yet: no picture or clip model is installed. The times show here once one is.",
-        "waitShots": "The times show here once the shots are written.",
-        "waitTimes": "Not known yet. The times show here once the models are timed or estimated."
+        "waitTimes": "Not known yet. The times show here once the models are timed or estimated.",
+        "pricing": "Working it out…",
+        "atLeast": "at least {time}",
+        "songMusic": "The attached song: nothing to make",
+        "planned": "No shot is written yet: the times are for {n, plural, one {# planned shot} other {# planned shots}}."
       },
       "glance": {
         "title": "The film so far",
@@ -4367,7 +4369,11 @@
         "voiceModel": "Voices",
         "voicesPicked": "picked when the lines are spoken",
         "soundModel": "Sound",
-        "inClip": "{n, plural, one {# line is said} other {# lines are said}} in the clips by the people in the picture, in their own voices; only the Narrator's lines and lines said off screen are spoken by a voice."
+        "inClip": "{n, plural, one {# line is said} other {# lines are said}} in the clips by the people in the picture, in their own voices; only the Narrator's lines and lines said off screen are spoken by a voice.",
+        "musicWorkPlain": "makes the music and places it",
+        "totalAtLeast": "at least {time}",
+        "totalAtLeastPlus": "at least {time}, plus the writing",
+        "notCounted": "Not counted, as the time is not known: {steps}."
       },
       "name": "Do the rest",
       "needsBrief": "Write the brief on Overview first: the rest is made from it.",

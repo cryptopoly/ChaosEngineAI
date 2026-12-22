@@ -4053,7 +4053,6 @@
         "draftClips": "Entwurfsclips",
         "fullClips": "Clips in voller Größe",
         "music": "Musik",
-        "noShots": "Sobald die Shots geschrieben sind",
         "noModel": "Unbekannt: kein Modell installiert",
         "unknown": "Noch unbekannt",
         "measured": "Gemessen",
@@ -4066,10 +4065,13 @@
         "note": "Gemessen: aus den Takes, die dieses Projekt auf diesem Computer schon gemacht hat. Geschätzt: berechnet, hier noch nicht gemessen.",
         "musicNote": "Die Musikzeiten stammen aus den Angaben des Modells.",
         "noLength": "Sobald der Film eine Länge hat",
-        "waitLength": null,
+        "waitLength": "Die Zeiten erscheinen hier, sobald der Film eine Länge hat.",
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "pricing": "Wird berechnet…",
+        "atLeast": "mindestens {time}",
+        "songMusic": "Der angehängte Song: nichts zu erstellen",
+        "planned": "Noch ist kein Shot geschrieben: Die Zeiten gelten für {n, plural, one {# geplanten Shot} other {# geplante Shots}}."
       },
       "glance": {
         "title": "Der Film bisher",
@@ -4367,7 +4369,11 @@
         "voiceModel": "Stimmen",
         "voicesPicked": "werden gewählt, wenn die Zeilen gesprochen werden",
         "soundModel": "Ton",
-        "inClip": "{n, plural, one {# Zeile wird} other {# Zeilen werden}} in den Clips von den Personen im Bild mit ihren eigenen Stimmen gesprochen; nur die Zeilen des Erzählers und Zeilen außerhalb des Bildes spricht eine Stimme."
+        "inClip": "{n, plural, one {# Zeile wird} other {# Zeilen werden}} in den Clips von den Personen im Bild mit ihren eigenen Stimmen gesprochen; nur die Zeilen des Erzählers und Zeilen außerhalb des Bildes spricht eine Stimme.",
+        "musicWorkPlain": "macht die Musik und legt sie an",
+        "totalAtLeast": "mindestens {time}",
+        "totalAtLeastPlus": "mindestens {time}, dazu das Schreiben",
+        "notCounted": "Nicht mitgezählt, da die Dauer unbekannt ist: {steps}."
       },
       "name": "Den Rest erledigen",
       "needsBrief": "Schreibe zuerst das Briefing in der Übersicht: Der Rest entsteht daraus.",

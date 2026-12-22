@@ -4053,7 +4053,6 @@
         "draftClips": "Clipes rascunho",
         "fullClips": "Clipes em tamanho cheio",
         "music": "Música",
-        "noShots": "Quando os planos estiverem escritos",
         "noModel": "Desconhecido: nenhum modelo instalado",
         "unknown": "Ainda não se sabe",
         "measured": "Medido",
@@ -4066,10 +4065,13 @@
         "note": "Medido: das tomadas que este projeto já fez neste computador. Estimado: calculado, ainda não cronometrado aqui.",
         "musicNote": "Os tempos da música vêm dos números do próprio modelo.",
         "noLength": "Assim que o filme tiver duração",
-        "waitLength": null,
+        "waitLength": "Os tempos aparecem aqui quando o filme tiver uma duração.",
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "pricing": "Calculando…",
+        "atLeast": "pelo menos {time}",
+        "songMusic": "A música anexada: nada a criar",
+        "planned": "Nenhum plano foi escrito ainda: os tempos valem para {n, plural, one {# plano previsto} other {# planos previstos}}."
       },
       "glance": {
         "title": "O filme até agora",
@@ -4367,7 +4369,11 @@
         "voiceModel": "Vozes",
         "voicesPicked": "escolhidas quando as falas forem ditas",
         "soundModel": "Som",
-        "inClip": "{n, plural, one {# fala é dita} other {# falas são ditas}} nos clipes pelas pessoas na imagem, com a própria voz; só as falas do narrador e as ditas fora de cena são lidas por uma voz."
+        "inClip": "{n, plural, one {# fala é dita} other {# falas são ditas}} nos clipes pelas pessoas na imagem, com a própria voz; só as falas do narrador e as ditas fora de cena são lidas por uma voz.",
+        "musicWorkPlain": "faz a música e a posiciona",
+        "totalAtLeast": "pelo menos {time}",
+        "totalAtLeastPlus": "pelo menos {time}, mais a escrita",
+        "notCounted": "Não contado, pois o tempo é desconhecido: {steps}."
       },
       "name": "Fazer o resto",
       "needsBrief": "Escreva primeiro o briefing em Visão geral: o resto é feito a partir dele.",

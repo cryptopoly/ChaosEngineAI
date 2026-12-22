@@ -4053,7 +4053,6 @@
         "draftClips": "草稿片段",
         "fullClips": "完整尺寸片段",
         "music": "音樂",
-        "noShots": "鏡頭寫好後",
         "noModel": "未知：沒有安裝模型",
         "unknown": "暫時未知",
         "measured": "實測",
@@ -4066,10 +4065,13 @@
         "note": "實測：來自本專案在這台電腦上已產生的鏡次。估算：推算得出，尚未在這裡計時。",
         "musicNote": "音樂的時間來自模型本身的數據。",
         "noLength": "影片有長度後",
-        "waitLength": null,
+        "waitLength": "影片有了長度後，這裡會顯示所需時間。",
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "pricing": "正在計算…",
+        "atLeast": "至少 {time}",
+        "songMusic": "使用附加的歌曲，無需產生",
+        "planned": "還沒有寫好的鏡頭：時間按計畫的 {n, plural, other {# 個鏡頭}}計算。"
       },
       "glance": {
         "title": "影片目前的樣子",
@@ -4367,7 +4369,11 @@
         "voiceModel": "聲音",
         "voicesPicked": "說台詞時選擇",
         "soundModel": "聲音",
-        "inClip": "{n} 句台詞由畫面中的人物用自己的聲音在片段裡說出；只有旁白和畫面外的台詞由語音朗讀。"
+        "inClip": "{n} 句台詞由畫面中的人物用自己的聲音在片段裡說出；只有旁白和畫面外的台詞由語音朗讀。",
+        "musicWorkPlain": "產生音樂並放好",
+        "totalAtLeast": "至少 {time}",
+        "totalAtLeastPlus": "至少 {time}，另加寫作時間",
+        "notCounted": "未計入（時間未知）：{steps}。"
       },
       "name": "完成剩下的",
       "needsBrief": "請先在總覽中寫簡報:其餘內容都由它產生。",

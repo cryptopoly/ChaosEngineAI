@@ -53,7 +53,8 @@ export type RestWork =
   | { kind: "writeShots"; filmSeconds: number | null; shots: number }
   | { kind: "pictures"; shotIds: string[] | null }
   | { kind: "clips"; draftIds: string[] | null; fullIds: string[] | null }
-  | { kind: "music"; seconds: number }
+  /** `seconds`: null while the film has no length. */
+  | { kind: "music"; seconds: number | null }
   /** B1489: the app speaks the lines left, each with its speaker's voice; `speech` says why it cannot here. */
   | { kind: "lines"; n: number; speech: string | null }
   /** B1491: the app makes one ambience bed per scene, with the sound model or cut from the scenes' own clip sound. */
@@ -69,7 +70,7 @@ type RefLike = Pick<StoryboardReference, "id" | "name" | "description" | "images
 const filled = (ref: RefLike) => Boolean(ref.name.trim() || ref.description.trim() || ref.images.length);
 
 /** The steps left, in order, with what each makes (`keep_going/rest.py` does the same reading). */
-export function restRows(rest: RestPlan | null | undefined, project: StoryboardProject, musicSeconds: number): RestRow[] {
+export function restRows(rest: RestPlan | null | undefined, project: StoryboardProject, musicSeconds: number | null): RestRow[] {
   const rows: RestRow[] = [];
   // The backend counts a shot's clip as left only once the shot has its picture: while the shots or the pictures are
   // still to make, the clips after them are listed too.

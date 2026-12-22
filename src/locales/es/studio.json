@@ -4053,7 +4053,6 @@
         "draftClips": "Clips borrador",
         "fullClips": "Clips a tamaño completo",
         "music": "Música",
-        "noShots": "Cuando estén escritos los planos",
         "noModel": "Desconocido: no hay modelo instalado",
         "unknown": "Aún no se sabe",
         "measured": "Medido",
@@ -4066,10 +4065,13 @@
         "note": "Medido: de las tomas que este proyecto ya hizo en este ordenador. Estimado: calculado, aún no cronometrado aquí.",
         "musicNote": "Los tiempos de la música vienen de las cifras del propio modelo.",
         "noLength": "Cuando la película tenga duración",
-        "waitLength": null,
+        "waitLength": "Los tiempos aparecen aquí cuando la película tenga una duración.",
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "pricing": "Calculando…",
+        "atLeast": "al menos {time}",
+        "songMusic": "La canción adjunta: nada que crear",
+        "planned": "Aún no hay ningún plano escrito: los tiempos son para {n, plural, one {# plano previsto} other {# planos previstos}}."
       },
       "glance": {
         "title": "La película hasta ahora",
@@ -4367,7 +4369,11 @@
         "voiceModel": "Voces",
         "voicesPicked": "se eligen cuando se dicen las frases",
         "soundModel": "Sonido",
-        "inClip": "{n, plural, one {# línea la dicen} other {# líneas las dicen}} en los clips las personas de la imagen, con su propia voz; solo las líneas del narrador y las dichas fuera de plano las lee una voz."
+        "inClip": "{n, plural, one {# línea la dicen} other {# líneas las dicen}} en los clips las personas de la imagen, con su propia voz; solo las líneas del narrador y las dichas fuera de plano las lee una voz.",
+        "musicWorkPlain": "hace la música y la coloca",
+        "totalAtLeast": "al menos {time}",
+        "totalAtLeastPlus": "al menos {time}, más la escritura",
+        "notCounted": "Sin contar, porque no se sabe el tiempo: {steps}."
       },
       "name": "Hacer el resto",
       "needsBrief": "Escribe primero el briefing en Resumen: el resto se crea a partir de él.",

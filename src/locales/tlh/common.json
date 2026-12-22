@@ -1521,6 +1521,7 @@
     "installedOlder": null,
     "notInstalled": null,
     "own": null,
+    "ownBroken": null,
     "ownOutdated": null,
     "phase": {
       "cancelling": null,

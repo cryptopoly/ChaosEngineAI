@@ -95,7 +95,7 @@ describe("action code to destination", () => {
     expect(destinationOf("make-clips")).toEqual({ kind: "batch", batch: "missing", tab: "clips" });
     expect(destinationOf("make-final")).toEqual({ kind: "batch", batch: "final", tab: "clips" });
     expect(destinationOf("remake-stale")).toEqual({ kind: "batch", batch: "stale", tab: "clips" });
-    expect(destinationOf("retry-failed")).toEqual({ kind: "batch", batch: "failed", tab: "pictures" });
+    expect(destinationOf("retry-failed")).toEqual({ kind: "batch", batch: "failed-pictures", tab: "pictures" });
     expect(destinationOf("retry-failed", "clips")).toEqual({ kind: "batch", batch: "failed", tab: "clips" });
   });
 });
@@ -153,9 +153,43 @@ describe("batch arguments", () => {
     expect(batchArgs("stale", project(shots), quality(["b"]))).toEqual({ what: "both", shotIds: ["a", "b"], force: false, draft: false });
   });
 
-  it("tries the failed shots again, like the card's Try again", () => {
-    expect(batchArgs("failed", project([shot("a", { status: "failed" }), shot("b")]), null)?.shotIds).toEqual(["a"]);
+  const pictured = (id: string, over: Partial<StoryboardShot> = {}) =>
+    made(id, "final", { takes: [{ id: `${id}-t`, still: "s.png", clip: null, hashes: {}, settings: {}, measuredSeconds: 4, createdAt: 0, origin: "generate", basis: null, renderPass: "final" }] as unknown as StoryboardShot["takes"], ...over });
+
+  it("Try them again on Pictures makes pictures only, and on Clips the clips at each shot's size (ST-6)", () => {
+    const shots = [
+      shot("a", { status: "failed" }), // its picture failed
+      pictured("b", { status: "failed", clipSize: "draft" }), // its clip failed
+      pictured("c", { status: "failed", clipSize: "full" }),
+      shot("d", { status: "failed", startFrom: "text", clipSize: "draft" }), // needs no picture: its clip failed
+      pictured("e", { status: "failed", locked: true }),
+      shot("f"),
+    ];
+    expect(destinationOf("retry-failed", "pictures")).toEqual({ kind: "batch", batch: "failed-pictures", tab: "pictures" });
+    expect(destinationOf("retry-failed", "clips")).toEqual({ kind: "batch", batch: "failed", tab: "clips" });
+    expect(batchRuns("failed-pictures", project(shots), null)).toEqual([{ what: "still", shotIds: ["a"], force: false, draft: false }]);
+    expect(batchRuns("failed", project(shots), null)).toEqual([
+      { what: "clip", shotIds: ["b", "d"], force: false, draft: true },
+      { what: "clip", shotIds: ["c"], force: false, draft: false },
+    ]);
     expect(batchArgs("failed", project([shot("b")]), null)).toBeNull();
+    expect(batchArgs("failed-pictures", project([shot("b")]), null)).toBeNull();
+  });
+
+  it("Make them again makes each changed shot at its own size, its picture first when that is behind too (ST-6)", () => {
+    const redone = made("b", "final", { status: "stale", clipSize: "draft" }); // only its clip is behind its picture
+    redone.takes[0] = { ...redone.takes[0], still: "s.png", clip: "c.mp4", hashes: { still: "new", clip: "c" }, settings: { clipStill: "old" } } as never;
+    const shots = [
+      made("a", "final", { status: "stale", clipSize: "draft" }),
+      redone,
+      made("c", "final", { status: "stale", clipSize: "full" }),
+      made("d", "final", { status: "stale", clipSize: "draft", startFrom: "previous-shot" }),
+    ];
+    expect(batchRuns("stale", project(shots), null)).toEqual([
+      { what: "still", shotIds: ["a"], force: false, draft: false },
+      { what: "clip", shotIds: ["a", "b", "d"], force: false, draft: true },
+      { what: "both", shotIds: ["c"], force: false, draft: false },
+    ]);
   });
 });
 

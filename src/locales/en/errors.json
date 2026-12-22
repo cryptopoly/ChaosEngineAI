@@ -18,5 +18,6 @@
     "noJsStack": "(no JS stack captured)",
     "componentStack": "Component stack",
     "hint": "Frontend errors also appear in the webview console (right-click → Inspect Element in release builds, or run the app with npm run dev). Backend logs are visible in the Diagnostics tab."
-  }
+  },
+  "musicModelsFailed": "The music models could not be loaded."
 }

@@ -3,7 +3,7 @@
  * strip pinned under it and the latest track on the right (D0173): the Music | Sounds switch, the model picker
  * and one status line, the description, the lyrics (songs only), the length and one action. Tempo, key,
  * variations and seed are in Options; the AI tag and the idle unload in Expert, each with Reset (D0175).
- * States: offline, loading, no pack or model, ready, queued, running, done, error.
+ * States: offline, loading, lists not read, no pack or model, ready, queued, running, done, error.
  */
 import { useEffect, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -43,6 +43,7 @@ import {
   type MusicMode,
   type TFn,
 } from "./musicLogic";
+import { MusicListsFailed, useMusicLists } from "./musicLists";
 import { unsupportedText } from "./musicUnsupported";
 import { MusicStudioHeader, musicReady } from "./MusicStudioHeader";
 import {
@@ -113,6 +114,11 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
   }
 
   const soundsMode = (music.soundVariant ? music.studioMode : "music") === "sounds";
+  const lists = useMusicLists(
+    music.catalogLoaded && Boolean(soundsMode ? runtime : modelRuntime),
+    backendOnline,
+    music.refreshMusicData,
+  );
   const header = <MusicStudioHeader music={music} fit={soundsMode ? music.sounds.estimate?.fit : estimate?.fit} onOpenExternalUrl={onOpenExternalUrl} onGetModel={() => onTabChange("music-models")} />;
   // Models and Library sit beside the page title, as on the other Studios.
   const headerActions = (
@@ -137,6 +143,25 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
             studioId="music-studio"
             header={header}
             inputs={<p className="muted-text">{t("musicStudio.offline", { defaultValue: "Waiting for the backend…" })}</p>}
+          />
+        </section>
+      </div>
+    );
+  }
+
+  if (lists.state === "failed") {
+    return (
+      <div className="content-grid music-page">
+        {headerActions}
+        <section className="panel panel-scroll span-2 music-studio">
+          <StudioShell
+            studioId="music-studio"
+            header={header}
+            inputs={
+              <div className="empty-state music-studio__empty">
+                <p className="muted-text"><MusicListsFailed onRetry={lists.retry} /></p>
+              </div>
+            }
           />
         </section>
       </div>

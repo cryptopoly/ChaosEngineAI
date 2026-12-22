@@ -18,5 +18,6 @@
     "noJsStack": "(JS stack tu'lu'be')",
     "componentStack": "Component stack",
     "hint": "webview consoleDaq je nargh HaSta Qagh (release buildDaq nIH yI'uy → Inspect Element, pagh npm run dev yIlo'). nuD 'echletDaq qoD pat QonoS DaleghlaH."
-  }
+  },
+  "musicModelsFailed": "QoQ yab qemlaHbe'."
 }

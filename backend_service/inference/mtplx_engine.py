@@ -39,6 +39,7 @@ from backend_service.inference._constants import (
     WORKSPACE_ROOT,
     non_stream_timeout_seconds,
 )
+from backend_service.inference._server_reply import CONNECTION_ERRORS, ReplyStream, connection_failure
 from backend_service.inference._utils import (
     _append_runtime_note,
     _find_open_port,
@@ -366,8 +367,8 @@ class MtplxEngine(BaseInferenceEngine):
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")
             raise RuntimeError(detail or str(exc)) from exc
-        except urllib.error.URLError as exc:
-            raise RuntimeError(str(exc.reason)) from exc
+        except CONNECTION_ERRORS as exc:
+            raise connection_failure(exc, "MTPLX", streaming=False) from exc
 
         elapsed = max(time.perf_counter() - started_at, 1e-6)
         choice = (response.get("choices") or [{}])[0]
@@ -444,8 +445,8 @@ class MtplxEngine(BaseInferenceEngine):
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")
             raise RuntimeError(detail or str(exc)) from exc
-        except urllib.error.URLError as exc:
-            raise RuntimeError(str(exc.reason)) from exc
+        except CONNECTION_ERRORS as exc:
+            raise connection_failure(exc, "MTPLX", streaming=True) from exc
 
         finish_reason = "stop"
         prompt_tokens = 0
@@ -456,19 +457,10 @@ class MtplxEngine(BaseInferenceEngine):
         think_filter = ThinkingTokenFilter(detect_raw_reasoning=(thinking_mode or "off") != "off")
         runaway_guard = RepeatedLineGuard()
         reasoning_open = False
+        stream = ReplyStream(resp, "MTPLX")
 
         try:
-            for raw_line in resp:
-                line = raw_line.decode("utf-8", errors="ignore").strip()
-                if not line or not line.startswith("data: "):
-                    continue
-                payload_str = line[len("data: "):]
-                if payload_str == "[DONE]":
-                    break
-                try:
-                    chunk = json.loads(payload_str)
-                except json.JSONDecodeError:
-                    continue
+            for chunk in stream:
                 choice = (chunk.get("choices") or [{}])[0]
                 delta = choice.get("delta") or {}
                 # FU-079: MTPLX's reasoning parser (qwen3 by default) moves
@@ -524,6 +516,7 @@ class MtplxEngine(BaseInferenceEngine):
             finish_reason = "stop"
         finally:
             resp.close()
+        stream.check()
 
         end_time = time.perf_counter()
         gen_elapsed = max(end_time - (first_token_time or stream_start), 1e-6)

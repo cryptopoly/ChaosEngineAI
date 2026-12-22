@@ -52,6 +52,7 @@ from backend_service.inference._constants import (
     WORKSPACE_ROOT,
     non_stream_timeout_seconds,
 )
+from backend_service.inference._server_reply import CONNECTION_ERRORS, ReplyStream, connection_failure
 from backend_service.inference._tensorfold_wire import _TOOL_CALL_BLOCK, _structured_calls
 from backend_service.inference._utils import (
     _append_runtime_note,
@@ -84,10 +85,6 @@ from backend_service.reasoning_split import (
 
 # How long a streaming reply may go without a byte from llama-server (prompt processing included).
 _STREAM_READ_TIMEOUT_SECONDS = STREAM_READ_TIMEOUT_SECONDS
-_STREAM_TIMEOUT_MESSAGE = (
-    "llama.cpp sent nothing for 30 minutes, so the reply was stopped. A very long prompt on a slow GPU or "
-    "the CPU can take that long to read; try a shorter prompt or a smaller context."
-)
 
 
 # Phase 2.2: keys forwarded as-is from `samplers` into the llama-server
@@ -1389,8 +1386,8 @@ class LlamaCppEngine(BaseInferenceEngine):
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")
             raise llama_error(detail, str(exc)) from exc
-        except urllib.error.URLError as exc:
-            raise RuntimeError(str(exc.reason)) from exc
+        except CONNECTION_ERRORS as exc:
+            raise connection_failure(exc, "llama.cpp", streaming=False) from exc
 
         elapsed = max(time.perf_counter() - started_at, 1e-6)
         choice = (response.get("choices") or [{}])[0]
@@ -1479,12 +1476,8 @@ class LlamaCppEngine(BaseInferenceEngine):
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")
             raise llama_error(detail, str(exc)) from exc
-        except TimeoutError as exc:
-            raise RuntimeError(_STREAM_TIMEOUT_MESSAGE) from exc
-        except urllib.error.URLError as exc:
-            if isinstance(exc.reason, TimeoutError):
-                raise RuntimeError(_STREAM_TIMEOUT_MESSAGE) from exc
-            raise RuntimeError(str(exc.reason)) from exc
+        except CONNECTION_ERRORS as exc:
+            raise connection_failure(exc, "llama.cpp", streaming=True) from exc
 
         finish_reason = "stop"
         prompt_tokens = 0
@@ -1503,18 +1496,9 @@ class LlamaCppEngine(BaseInferenceEngine):
         timings: Any = None
         # llama-server streams a call in pieces (``delta.tool_calls``: index, id, name, argument text): join them.
         call_parts: dict[int, dict[str, Any]] = {}
+        stream = ReplyStream(resp, "llama.cpp")
         try:
-            for raw_line in resp:
-                line = raw_line.decode("utf-8", errors="ignore").strip()
-                if not line or not line.startswith("data: "):
-                    continue
-                payload_str = line[len("data: "):]
-                if payload_str == "[DONE]":
-                    break
-                try:
-                    chunk = json.loads(payload_str)
-                except json.JSONDecodeError:
-                    continue
+            for chunk in stream:
                 choice = (chunk.get("choices") or [{}])[0]
                 delta = choice.get("delta") or {}
                 content = delta.get("content")
@@ -1598,10 +1582,9 @@ class LlamaCppEngine(BaseInferenceEngine):
         except RuntimeError as exc:
             runtime_note = _append_runtime_note(runtime_note, str(exc))
             finish_reason = "stop"
-        except TimeoutError as exc:
-            raise RuntimeError(_STREAM_TIMEOUT_MESSAGE) from exc
         finally:
             resp.close()
+        stream.check()
 
         # Measure generation speed from first token to completion
         end_time = time.perf_counter()

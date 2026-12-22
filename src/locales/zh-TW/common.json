@@ -1499,6 +1499,52 @@
     "reinstall": "重新安裝",
     "title": "聊天模型的 CUDA 版本（NVIDIA）"
   },
+  "sdcpp": {
+    "buildYourself": null,
+    "bundled": null,
+    "cancel": null,
+    "cancelled": null,
+    "description": null,
+    "error": {
+      "archive": null,
+      "checksum": null,
+      "disk": null,
+      "library": null,
+      "network": null,
+      "noGpu": null,
+      "other": null,
+      "start": null,
+      "visualCpp": null
+    },
+    "install": null,
+    "installed": null,
+    "installedOlder": null,
+    "notInstalled": null,
+    "own": null,
+    "ownOutdated": null,
+    "phase": {
+      "cancelling": null,
+      "checking": null,
+      "downloading": null,
+      "unpacking": null
+    },
+    "progress": null,
+    "reason": {
+      "linuxArm": null,
+      "linuxTooOld": null,
+      "macIntel": null,
+      "macTooOld": null,
+      "noVulkanLinux": null,
+      "noVulkanWindows": null,
+      "unsupported": null,
+      "windowsArm": null
+    },
+    "remove": null,
+    "removePartial": null,
+    "retry": null,
+    "title": null,
+    "update": null
+  },
   "terms": {
     "title": "使用條款",
     "intro": "開始之前請先閱讀。",

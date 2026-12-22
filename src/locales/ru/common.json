@@ -1499,6 +1499,52 @@
     "reinstall": "Переустановить",
     "title": "Версия CUDA для чат-моделей (NVIDIA)"
   },
+  "sdcpp": {
+    "buildYourself": null,
+    "bundled": null,
+    "cancel": null,
+    "cancelled": null,
+    "description": null,
+    "error": {
+      "archive": null,
+      "checksum": null,
+      "disk": null,
+      "library": null,
+      "network": null,
+      "noGpu": null,
+      "other": null,
+      "start": null,
+      "visualCpp": null
+    },
+    "install": null,
+    "installed": null,
+    "installedOlder": null,
+    "notInstalled": null,
+    "own": null,
+    "ownOutdated": null,
+    "phase": {
+      "cancelling": null,
+      "checking": null,
+      "downloading": null,
+      "unpacking": null
+    },
+    "progress": null,
+    "reason": {
+      "linuxArm": null,
+      "linuxTooOld": null,
+      "macIntel": null,
+      "macTooOld": null,
+      "noVulkanLinux": null,
+      "noVulkanWindows": null,
+      "unsupported": null,
+      "windowsArm": null
+    },
+    "remove": null,
+    "removePartial": null,
+    "retry": null,
+    "title": null,
+    "update": null
+  },
   "terms": {
     "title": "Условия использования",
     "intro": "Прочитайте это перед началом.",

@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 
 import { getVllmInstallStatus, getVllmStatus, startVllmInstall, type VllmJobState, type VllmStatus } from "../api";
+import { useInstallJob } from "./useInstallJob";
 
-const POLL_INTERVAL_MS = 1500;
+const VLLM = {
+  start: () => startVllmInstall(),
+  readJob: () => getVllmInstallStatus(),
+  readStatus: () => getVllmStatus(),
+  showFinished: true,
+};
 
 export interface UseVllmInstallReturn {
   status: VllmStatus | null;
@@ -14,51 +20,16 @@ export interface UseVllmInstallReturn {
 
 /** vLLM's own environment on Linux: what is installed, and the background job that installs it. */
 export function useVllmInstall(backendOnline: boolean): UseVllmInstallReturn {
-  const [status, setStatus] = useState<VllmStatus | null>(null);
-  const [job, setJob] = useState<VllmJobState | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [starting, setStarting] = useState(false);
-  const polling = job != null && !job.done && job.phase !== "idle";
+  const { job, status, installing, error, install: start, refresh } = useInstallJob(VLLM);
 
-  const refresh = useCallback(async () => {
-    try {
-      setStatus(await getVllmStatus());
-    } catch {
-      // Nothing shows without a status; the rest of the tab reports a backend that does not answer.
-    }
-  }, []);
-
+  // Reads again when the backend is back; an install started elsewhere (the Boost Pack row, the launch dialog) is
+  // picked up here.
   useEffect(() => {
-    if (!backendOnline) return;
-    void refresh();
-    // An install started elsewhere (the Boost Pack row, the launch dialog) is picked up here.
-    getVllmInstallStatus().then(setJob).catch(() => undefined);
+    if (backendOnline) void refresh();
   }, [backendOnline, refresh]);
 
-  useEffect(() => {
-    if (!polling) return;
-    const timer = window.setInterval(() => {
-      getVllmInstallStatus()
-        .then((next) => {
-          setJob(next);
-          if (next.done) void refresh();
-        })
-        .catch(() => undefined);
-    }, POLL_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [polling, refresh]);
+  // The panel shows `error`; nothing is left to catch.
+  const install = useCallback(() => start().catch(() => undefined), [start]);
 
-  const install = useCallback(async () => {
-    setStarting(true);
-    setError(null);
-    try {
-      setJob(await startVllmInstall());
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setStarting(false);
-    }
-  }, []);
-
-  return { status, job, error, running: polling || starting, install };
+  return { status, job, error, running: installing, install };
 }

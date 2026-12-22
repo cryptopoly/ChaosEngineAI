@@ -358,6 +358,18 @@ class MusicRouteTests(_RouteBox):
         self.assertEqual(answers, [409, False])
         self.assertFalse(self.worker.busy())
 
+    def test_a_song_replaces_a_warm_worker_that_got_stuck_before_it(self) -> None:
+        self.worker.request("load", model="acestep-v15-turbo")
+        stuck, real = self.worker.pid, self.worker.request
+
+        def request(cmd, *args, **kwargs):  # no status answer comes in time
+            return real(cmd, *args, **({**kwargs, "timeout": -1.0} if cmd == "status" else kwargs))
+
+        with mock.patch.object(self.worker, "request", request):
+            made = music_runtime.generate({**INSTRUMENTAL, "model": "ACE-Step/Ace-Step1.5"})
+        self.assertEqual(len(made["items"]), 1)
+        self.assertNotEqual(self.worker.pid, stuck)
+
     def test_install_and_download_routes(self) -> None:
         with mock.patch.object(music_env, "start_install", return_value={"phase": "preflight"}):
             self.assertEqual(self.client.post("/api/music/install").json()["phase"], "preflight")

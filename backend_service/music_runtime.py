@@ -293,6 +293,15 @@ def worker_status(variant: dict[str, Any] | None = None) -> dict[str, Any] | Non
     return (_worker_for(variant) if variant else get_worker()).status()
 
 
+def _status_for_job(worker: Any) -> dict[str, Any] | None:
+    """The worker's status at the start of a job. The job holds the one heavy slot, so a worker that does not answer
+    is stuck, not busy with another job: it is stopped, and the job's load starts a fresh one."""
+    status = worker.status()
+    if status is None:
+        worker.stop()
+    return status
+
+
 def loaded_model(variant: dict[str, Any] | None = None) -> str | None:
     status = worker_status(variant)
     return str(status["model"]) if status and status.get("model") else None
@@ -519,7 +528,7 @@ def generate(
             progress.set_warning("cpu-fallback" if event.get("fallback") else "cpu")
 
     with worker.job():
-        status = worker.status()
+        status = _status_for_job(worker)
         if not status or status.get("model") != variant["engineModel"]:
             if progress is not None:
                 progress.set_phase("load", _load_message(variant))
@@ -673,7 +682,7 @@ def generate_sound(
             progress.set_step(int(event.get("step") or 0), int(event.get("total") or 0))
 
     with worker.job():
-        status = worker.status()
+        status = _status_for_job(worker)
         if not status or status.get("model") != variant["engineModel"]:
             if progress is not None:
                 progress.set_phase("load", PHASE_MESSAGES["load"])

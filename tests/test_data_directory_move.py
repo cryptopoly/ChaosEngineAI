@@ -224,6 +224,31 @@ class DataFolderChangeTests(unittest.TestCase):
         self.assertEqual(sorted(os.listdir(self.new / "documents" / "one")), ["a.txt", "b.txt", "c.txt"])
         self.assertEqual(list(self.new.glob("replaced-*")), [])
 
+    def test_a_change_with_the_keys_locked_is_refused_before_anything_is_copied(self):
+        from backend_service.helpers import persistence
+
+        secrets = self.old / "secrets.json"
+        _write(secrets, json.dumps({"huggingFaceToken": "hf_mine", "remoteProviderKeys": {}}))
+        real = Path.read_text
+
+        def read_text(path, *args, **kwargs):
+            if path == secrets:
+                raise PermissionError(13, "used by another process", str(path))
+            return real(path, *args, **kwargs)
+
+        change = lambda: self.client.patch("/api/settings", json={"dataDirectory": str(self.new)})
+        with mock.patch.dict("os.environ"), mock.patch.object(persistence, "_READ_WAIT_S", 0):
+            with mock.patch.object(Path, "read_text", read_text):
+                self._start_app()
+                refused = change()
+                self.assertEqual(refused.status_code, 409, refused.text)
+                self.assertIn("secrets.json", refused.json()["detail"])
+            self.assertFalse(self.new.exists() and os.listdir(self.new))
+            self.assertEqual((self._folder()["path"], self._folder()["nextPath"]), (str(self.old), None))
+            self.assertTrue(change().json()["restartRequired"])
+            self.assertEqual(self._start_app().data_dir, self.new)
+        self.assertEqual(self.state.settings["huggingFaceToken"], "hf_mine")
+
     def test_a_folder_that_cannot_be_seen_takes_nothing_away(self):
         self._change(self.new)
         (self.old / "storyboards").rename(self.home / "elsewhere")

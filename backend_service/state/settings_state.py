@@ -291,6 +291,10 @@ def update_settings(
                 cleaned_favs.append(ref)
             next_settings["favoriteModelRefs"] = cleaned_favs
 
+        if isinstance(state.settings, HeldSettings):  # refused here while the file is locked, before anything is moved
+            next_settings = state.settings.carry_to(next_settings)
+            next_settings.join()
+
         data_migration: dict[str, Any] | None = None
         restart_required_for_data_dir = False
         if request.dataDirectory is not None:
@@ -313,8 +317,6 @@ def update_settings(
                     except RuntimeError as exc:
                         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-        if isinstance(state.settings, HeldSettings):
-            next_settings = state.settings.carry_to(next_settings)
         _save_settings(next_settings, state._settings_path)
         if data_migration is not None and "settings.json" in data_migration.get("copied", []):
             # The copy was taken before this save: write it again so changes saved with the move are not lost on

@@ -60,6 +60,29 @@ def still_refs(project: Project, shot: Shot, folder: Path, variant: dict[str, An
         return 0
 
 
+GUESSED_CAST = 2  # characters a film that names none yet is priced with (``filmPrice.ts`` before the shots are written)
+
+
+def coming_refs(project: Project, shot: Shot, variant: dict[str, Any] | None) -> int:
+    """How many reference pictures this shot's still will be made with once the style and cast pictures still to make
+    are there, as Overview and "Do the rest for me" make those first. A step the owner skipped makes none."""
+    from backend_service.storyboard.cast import effective_references
+    from backend_service.storyboard.generators import MAX_REFERENCE_PATHS
+    from backend_service.storyboard.style import picture_slots
+
+    refs = project.references
+    used = effective_references(project, shot)
+    cast = [r for r in refs.characters if not r.is_empty()]
+    guessed = 0 if cast or project.flow.castSkipped else GUESSED_CAST
+    coming = {r.id for r in cast if not project.flow.castSkipped} | {r.id for r in refs.styles if not project.flow.styleSkipped}
+    count = guessed + sum(len(r.images) or int(r.id in coming) for r in map(project.reference, used) if r is not None)
+    if not guessed and not any(r.images or r.id in coming for r in cast) and project.brand.styleUse == "auto":
+        # With a cast picture the style goes in as words (``style.style_mode``).
+        own = [r for r in refs.styles if r.id not in used]
+        count += sum(1 for r in own if r.images) or int(not project.flow.styleSkipped and len(own) == len(refs.styles))
+    return min(count, picture_slots(variant), MAX_REFERENCE_PATHS)
+
+
 def _take_refs(settings: dict[str, Any], shot: Shot, refs: dict[str, int] | None) -> int:
     recorded = settings.get("stillRefs")
     if isinstance(recorded, int) and not isinstance(recorded, bool) and recorded >= 0:
@@ -214,15 +237,17 @@ def _measured(project: Project, kind: str, variant: dict[str, Any], render_pass:
 
 
 def _scaled_takes(project: Project, kind: str, variant: dict[str, Any], shots: list[Shot], size: tuple[int, int],
-                  fps: int, refs: dict[str, int] | None = None, render_pass: str = "final") -> float | None:
+                  fps: int, refs: dict[str, int] | None = None, render_pass: str = "final",
+                  priced: dict[str, int] | None = None) -> float | None:
     """Seconds for ``shots`` from this project's takes with this model at the size each recorded, scaled to ``size``.
 
     Each take gives how this computer compares with the catalog curve at the size and steps it was made (its time over
     the curve's time there); the median of those, times the curve's time for each shot here, is the price. So the curve's
     shape (``helpers.time_estimate``, fitted per row: time grows faster than size x frames on large clips) does the
     scaling and the level comes from this machine. A final pass priced this way from its drafts (2026-12-15: drafts at
-    960x512 ran 21 % over the catalog) is never priced linearly. Stills count their reference pictures (``refs``), and
-    with no still of this model yet the project's candidate pictures give the level. None without either or a curve."""
+    960x512 ran 21 % over the catalog) is never priced linearly. Stills count their reference pictures (``refs``: a
+    shot's now, for a take that recorded none; ``priced``: the ones ``shots`` are priced with), and with no still of
+    this model yet the project's candidate pictures give the level. None without either or a curve."""
     from backend_service.helpers.time_estimate import variant_seconds as curve
 
     media = "image" if kind == "still" else "video"
@@ -257,7 +282,7 @@ def _scaled_takes(project: Project, kind: str, variant: dict[str, Any], shots: l
     width, height = size
     if kind == "still":
         here = curve(variant, "image", width, height, 1, _steps(variant, kind, render_pass))
-        return ratio * here * _weight(shots, refs) if here else None
+        return ratio * here * _weight(shots, priced) if here else None
     total = 0.0
     for shot in shots:
         here = _clip_seconds(variant, shot, width, height, fps, render_pass)
@@ -321,15 +346,14 @@ def estimate(
     sizes: dict[str, tuple[int, int]] | None = None,
     count: int = 1,
     take_id: str | None = None,
-    by_size: dict[str, tuple[int, int]] | None = None,
     planned_refs: int | None = None,
+    references_made: bool = False,
 ) -> dict[str, Any]:
     """The estimate for one batch. ``missing`` holds plain sentences about models that are not installed.
 
     ``render_pass`` says which takes with no recorded size count; ``sizes`` ({"still"|"clip": (w, h)}) prices a draft size;
-    ``by_size`` is no longer read: every take counts by the size it was made at (``batch.py`` still passes it);
     ``planned_refs`` prices every picture with that many reference pictures (shots not written yet, whose cast
-    pictures may not exist yet)."""
+    pictures may not exist yet); ``references_made`` prices them as made after the style and the cast (``coming_refs``)."""
     from backend_service.helpers.fit import variant_fit
 
     steps = plan_steps(project, what, shot_ids, count, take_id)
@@ -346,16 +370,18 @@ def estimate(
         if variant is None:
             seconds, measured_all, parts[kind] = None, False, None
             continue
-        refs = ({s.id: planned_refs if planned_refs is not None else still_refs(project, s, folder, variant)
-                 for s in project.shots} if kind == "still" else None)
+        refs = {s.id: still_refs(project, s, folder, variant) for s in project.shots} if kind == "still" else None
+        priced = refs
+        if refs is not None and (planned_refs is not None or references_made):
+            priced = {s.id: planned_refs if planned_refs is not None else coming_refs(project, s, variant) for s in shots}
         size = (sizes or {}).get(kind) or (project.defaults.width, project.defaults.height)
         made = _made_size(kind, variant, size)
         rates = _measured(project, kind, variant, render_pass, made, refs)
         scaled = None if rates else _scaled_takes(project, kind, variant, shots, made, project.defaults.fps, refs,
-                                                  render_pass)
+                                                  render_pass, priced)
         if rates:
             rate = statistics.median(rates)
-            part = rate * _weight(shots, refs) if kind == "still" else sum(rate * shot.seconds for shot in shots)
+            part = rate * _weight(shots, priced) if kind == "still" else sum(rate * shot.seconds for shot in shots)
         elif scaled is not None:
             measured_all, from_takes = False, True
             part = scaled
@@ -368,7 +394,7 @@ def estimate(
             width, height = (sizes or {}).get(kind) or (project.defaults.width, project.defaults.height)
             if kind == "still":
                 here = variant_seconds(variant, "image", width, height, 1, _steps(variant, kind, render_pass))
-                part = (here or float(catalog)) * _weight(shots, refs)
+                part = (here or float(catalog)) * _weight(shots, priced)
             else:
                 part = sum(_clip_seconds(variant, shot, width, height, project.defaults.fps, render_pass) or float(catalog)
                            for shot in shots)

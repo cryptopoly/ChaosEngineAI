@@ -77,7 +77,7 @@ export async function priceRow(row: RestRow, project: StoryboardProject, planned
     return add([await batch({ what: "still", planned: { shots: GUESSED_CAST, seconds: PLANNED_SHOT_SECONDS, refs } })]);
   }
   if (work.kind === "pictures") {
-    if (work.shotIds?.length) return add([await batch({ what: "still", shotIds: work.shotIds, draft: false })]);
+    if (work.shotIds?.length) return add([await batch({ what: "still", shotIds: work.shotIds, draft: false, referencesMade: true })]);
     return work.shotIds === null && planned ? add([await timed(estimatePlanned(project.id, planned, "still", false))]) : null;
   }
   if (work.kind === "clips") {

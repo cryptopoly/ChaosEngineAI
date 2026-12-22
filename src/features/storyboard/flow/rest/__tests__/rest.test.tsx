@@ -244,13 +244,13 @@ describe("the confirm dialog", () => {
       ...film, plan: { brief: "Ada and Felix take a swarm.", filmSeconds: 10 }, shots: [],
       references: { styles: [], characters: [], places: [] },
     } as unknown as StoryboardProject;
-    expect(plannedShots(bare)).toEqual({ shots: 2, seconds: 5, refs: 1 + GUESSED_CAST });
+    expect(plannedShots(bare)).toEqual({ shots: 2, seconds: 5, refs: GUESSED_CAST });
     const rows = restRows(allTodo, bare, 20);
     expect(rows.map((row) => row.work.kind)).toEqual(["describeStyle", "writeCast", "writeShots", "pictures", "clips", "music"]);
     const times = await Promise.all(rows.map((row) => priceRow(row, bare)));
     expect(times.map((time) => time?.seconds ?? null)).toEqual([40, 80, null, 80, 150, 72]);
-    expect(batch).toHaveBeenCalledWith("p1", { what: "still", draft: false, planned: { shots: 2, seconds: 5, refs: 3 } });
-    expect(batch).toHaveBeenCalledWith("p1", { what: "clip", draft: true, planned: { shots: 2, seconds: 5, refs: 3 } });
+    expect(batch).toHaveBeenCalledWith("p1", { what: "still", draft: false, planned: { shots: 2, seconds: 5, refs: 2 } });
+    expect(batch).toHaveBeenCalledWith("p1", { what: "clip", draft: true, planned: { shots: 2, seconds: 5, refs: 2 } });
     expect(music).toHaveBeenCalledWith("ace", 20, 1, undefined, null, true);
     expect(restTotal(rows, times)).toEqual({ seconds: 422, writing: true, unknown: [] });
     vi.restoreAllMocks();

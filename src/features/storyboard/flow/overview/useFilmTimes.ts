@@ -39,7 +39,7 @@ export function useFilmTimes(
       const ids = key ? key.split(",") : [];
       const quiet = <T,>(promise: Promise<T>) => promise.catch(() => null);
       const batch = (what: "still" | "clip", draft: boolean) => {
-        if (ids.length) return quiet(estimateStoryboardBatch(projectId, { what, shotIds: ids, draft }));
+        if (ids.length) return quiet(estimateStoryboardBatch(projectId, { what, shotIds: ids, draft, ...(what === "still" ? { referencesMade: true } : {}) }));
         return plan ? quiet(estimatePlanned(projectId, plan, what, draft)) : null;
       };
       void Promise.all([

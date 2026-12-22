@@ -549,7 +549,6 @@ class Batch:
                         self.store.load(self.project_id), self.store.folder(self.project_id), what=kind,
                         shot_ids=[shot_id], image_variant=image, video_variant=self._variants[1], missing=[],
                         render_pass="draft" if draft else "final", sizes=self.draft_sizes if draft else None,
-                        by_size=(self.draft_sizes or None) if self.variation else None,  # as the variation estimate
                     )
                     if isinstance(got.get("seconds"), (int, float)) and got["seconds"] > 0:
                         price = (float(got["seconds"]), "clips" if got.get("basis") == "measured" else "catalog")

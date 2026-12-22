@@ -84,6 +84,7 @@ class EstimateRequest(_Body):
     count: int | None = None
     takeId: str | None = Field(None, max_length=64)
     planned: PlannedShots | None = None  # priced in place of shotIds: the film's shots before they are written
+    referencesMade: bool = False  # price the pictures as made after the style and cast pictures still to make
 
 
 class ImportRequest(_Body):
@@ -479,7 +480,7 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
                        image_variant=final_image if body.what == "final" else (draft_image if draft else image),
                        video_variant=video, missing=missing,
                        render_pass="draft" if draft else "final", sizes=sizes if draft else None,
-                       planned_refs=planned_refs)
+                       planned_refs=planned_refs, references_made=body.referencesMade)
     out["passes"] = passes(project, folder, shot_ids=body.shotIds if body.what in ("still", "clip", "both") else None,
                            draft_variant=draft_image, final_variant=final_image, video_variant=video, draft_sizes=sizes)
     # "Make all unlocked" (a new take of every unlocked shot at the film's size), so its button can say its time.

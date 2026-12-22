@@ -149,6 +149,51 @@ class ReferencePictureTests(StoreCase):
                            video_variant=None, missing=[], hardware=HW)
         self.assertEqual(out["seconds"], 80.0)
 
+    def test_the_style_and_cast_still_to_make_count_once_they_are_made_first(self):
+        """QA of 5e5062a8: four pictures cost 475 s before the shots were written and 119 s after, with the style and
+        the cast still to make: Overview and Do the rest make those first."""
+        from unittest import mock
+
+        from backend_service.storyboard.estimate import coming_refs
+
+        def refs(p, slots=4, **skipped):
+            p = p.model_copy(deep=True, update={"flow": p.flow.model_copy(update=skipped)})
+            with mock.patch("backend_service.storyboard.style.picture_slots", return_value=slots):
+                return [coming_refs(p, shot, IMAGE) for shot in p.shots]
+
+        p = self.new(shots=2)
+        self.assertEqual(refs(p), [2, 2])  # nobody named yet: a cast of two, as before the shots are written
+        self.assertEqual(refs(p, slots=1), [1, 1])
+        self.assertEqual(refs(p, slots=0), [0, 0])
+        self.assertEqual(refs(p, castSkipped=True), [1, 1])  # the style picture alone
+        self.assertEqual(refs(p, castSkipped=True, styleSkipped=True), [0, 0])
+        p = self.op(p, "add_reference", kind="character", name="Mara", inEveryShot=True)
+        p = self.op(p, "add_reference", kind="character", name="Tom")
+        p = self.op(p, "add_reference", kind="style", description="carved wood, amber light")
+        tom = p.references.characters[1].id
+        p = self.op(p, "edit_shot", shotId=p.shots[1].id, referenceImages=[tom])
+        self.assertEqual(refs(p), [1, 2])  # who is in each shot; with a cast the style goes in as words
+        self.assertEqual(refs(p, castSkipped=True), [1, 1])
+
+        with mock.patch("backend_service.storyboard.style.picture_slots", return_value=4):
+            now = estimate(p, self.folder(p), what="still", image_variant=IMAGE, video_variant=None, missing=[], hardware=HW)
+            film = estimate(p, self.folder(p), what="still", image_variant=IMAGE, video_variant=None, missing=[],
+                            hardware=HW, references_made=True)
+        self.assertEqual((now["seconds"], film["seconds"]), (5.0 * 2, 5.0 * (2 + 3)))
+
+    def test_an_older_take_is_read_with_the_pictures_there_are_now(self):
+        from unittest import mock
+
+        p = self.new(shots=2)
+        a, b = p.shots[0].id, p.shots[1].id
+        p = self.op(p, "import_take", shotId=a, still=str(png(self.src / "s.png")))
+        project = self.store.load(p.id)
+        project.shot(a).active().settings = {"stillSeconds": 40.0, "stillModel": "Img One"}  # recorded no reference count
+        with mock.patch("backend_service.storyboard.style.picture_slots", return_value=1):
+            out = estimate(project, self.folder(p), what="still", shot_ids=[b], image_variant=IMAGE,
+                           video_variant=None, missing=[], hardware=HW, references_made=True)
+        self.assertEqual((out["seconds"], out["basis"]), (80.0, "measured"))
+
     def test_candidates_price_the_first_stills(self):
         p = self.new(shots=1)
         p = self.op(p, "add_reference", kind="character", name="Mara")
@@ -358,3 +403,17 @@ class EstimateRouteTests(StoryboardRouteCase):
         self.assertEqual((stills["stills"], stills["seconds"]), (3, 45.0))
         self.assertEqual((clips["clips"], clips["seconds"]), (3, 120.0))  # 3 clips of 4 s at the catalogue's 40 s
         self.assertEqual(self.get(f"/projects/{pid}")["project"]["shots"], [])  # the project itself is not changed
+
+    def test_the_pictures_cost_the_same_before_and_after_the_shots_are_written(self):
+        from unittest import mock
+
+        from backend_service.routes import storyboard as routes
+
+        pid, _data = self.create(shots=4)
+        variants = {"image": (IMAGE, None), "video": (VIDEO, None)}
+        with mock.patch.object(routes, "_project_variant", lambda request, kind, model: variants[kind]), \
+                mock.patch("backend_service.storyboard.style.picture_slots", return_value=4):
+            before = self.post(f"/projects/{pid}/estimate", {"what": "still", "planned": {"shots": 4, "seconds": 5, "refs": 2}})
+            after = self.post(f"/projects/{pid}/estimate", {"what": "still", "referencesMade": True})
+            now = self.post(f"/projects/{pid}/estimate", {"what": "still"})
+        self.assertEqual((before["seconds"], after["seconds"], now["seconds"]), (60.0, 60.0, 20.0))

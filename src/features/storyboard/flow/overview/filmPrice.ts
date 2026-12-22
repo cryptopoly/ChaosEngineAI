@@ -31,8 +31,9 @@ export interface PlannedShots {
 /**
  * The shots the film will have before they are written: the ones its shot list template lays out (`slots`; a music
  * video's are cut to its song), else its length in shots of about `PLANNED_SHOT_SECONDS`. Every picture is made with
- * the style picture and the whole cast as references (the estimate caps them at what the picture model takes). Null
- * when neither says how long the film is.
+ * the whole cast as references, or the style picture in a film with no cast (the estimate caps them at what the
+ * picture model takes, and counts written shots the same way: `estimate.coming_refs`). Null when neither says how
+ * long the film is.
  */
 export function plannedShots(project: StoryboardProject, slots: ReadonlyArray<{ seconds: number }> = []): PlannedShots | null {
   const film = slots.length ? slots.reduce((sum, slot) => sum + slot.seconds, 0) : project.plan?.filmSeconds ?? 0;
@@ -40,8 +41,8 @@ export function plannedShots(project: StoryboardProject, slots: ReadonlyArray<{ 
   const shots = slots.length || Math.max(1, Math.round(film / PLANNED_SHOT_SECONDS));
   const cast = project.references.characters.filter((ref) => ref.name.trim() || ref.description.trim() || ref.images.length).length
     || (project.flow?.castSkipped ? 0 : GUESSED_CAST);
-  const style = project.flow?.styleSkipped ? 0 : 1;
-  return { shots, seconds: Math.min(60, Math.max(0.5, film / shots)), refs: Math.min(8, style + cast) };
+  const style = project.flow?.styleSkipped || (project.brand?.styleUse ?? "auto") !== "auto" ? 0 : 1;
+  return { shots, seconds: Math.min(60, Math.max(0.5, film / shots)), refs: Math.min(8, cast || style) };
 }
 
 /** The film's length: its shots', else the length asked, else the planned shots'; null when nothing says. */

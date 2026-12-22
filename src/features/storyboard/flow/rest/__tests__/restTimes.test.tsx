@@ -40,12 +40,33 @@ afterEach(() => vi.restoreAllMocks());
 describe("one price for a film with no shot written", () => {
   it("counts the shots its template lays out, else its length, else none", () => {
     const slots = [{ seconds: 3 }, { seconds: 2 }, { seconds: 4 }];
-    expect(plannedShots(film(), slots)).toEqual({ shots: 3, seconds: 3, refs: 3 });
+    expect(plannedShots(film(), slots)).toEqual({ shots: 3, seconds: 3, refs: 2 });
     expect(plannedShots(film({ plan: { brief: "", filmSeconds: 20 } }))).toMatchObject({ shots: 4, seconds: 5 });
     expect(plannedShots(film())).toBeNull();
     expect(filmSecondsOf(film(), plannedShots(film(), slots))).toBe(9);
     expect(filmMusicSeconds(film(), null)).toBeNull();
     expect(filmMusicSeconds(film({ plan: { brief: "", filmSeconds: 20 } }), null)).toBe(30);
+  });
+
+  it("counts the pictures each one is made from: the cast, else the style alone (with a cast the style goes in as words)", () => {
+    const ten = { plan: { brief: "", filmSeconds: 10 } };
+    const refs = (over: Record<string, unknown>) => plannedShots(film({ ...ten, ...over }))!.refs;
+    const cast = { styles: [], places: [], characters: [{ name: "Ada", description: "", images: [] }] };
+    expect(refs({})).toBe(2);
+    expect(refs({ references: cast })).toBe(1);
+    expect(refs({ flow: { castSkipped: true } })).toBe(1);
+    expect(refs({ flow: { castSkipped: true }, brand: { styleUse: "words" } })).toBe(0);
+    expect(refs({ flow: { castSkipped: true, styleSkipped: true } })).toBe(0);
+  });
+
+  it("asks for written shots' pictures as they are once the style and the cast are made, on both screens", async () => {
+    const batch = routes();
+    const overview = mountHook(() => useFilmTimes("p1", 3, ["a", "b"], { shots: null, loading: false }, null));
+    await settle(500);
+    await priceRow({ step: "pictures", work: { kind: "pictures", shotIds: ["a", "b"] } } as RestRow, film());
+    const stills = batch.mock.calls.map(([, body]) => body).filter((body) => body.what === "still");
+    expect(stills).toEqual([1, 2].map(() => ({ what: "still", shotIds: ["a", "b"], draft: false, referencesMade: true })));
+    overview.unmount();
   });
 
   it("Overview and the dialog show the same pictures, clips and music", async () => {
@@ -126,7 +147,7 @@ describe("the planned shots", () => {
     const hook = mountHook(() => usePlannedShots(project));
     expect(hook.now).toEqual({ planned: null, loading: true });
     await settle();
-    expect(hook.now).toEqual({ planned: { shots: 2, seconds: 4, refs: 3 }, loading: false });
+    expect(hook.now).toEqual({ planned: { shots: 2, seconds: 4, refs: 2 }, loading: false });
     const written = mountHook(() => usePlannedShots(film({ shots: [{ id: "a", seconds: 4 }] })));
     expect(written.now).toEqual({ planned: null, loading: false });
     expect(read).toHaveBeenCalledTimes(1);

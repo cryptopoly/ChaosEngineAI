@@ -3,12 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 import type { ImageModelVariant, ImageRuntimeStatus } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
+const startSdcppInstall = vi.hoisted(() => vi.fn());
+vi.mock("../../../api/sdcpp", () => ({ startSdcppInstall }));
 
-import { makeImageFamily, makeImageVariant, MFLUX_MISSING, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
+import { makeImageFamily, makeImageVariant, MFLUX_MISSING, SDCPP_INSTALLABLE, SDCPP_MISSING, SDCPP_STATUS } from "../../../components/models/__tests__/fixtures";
 import { imageMenuItems } from "../imageMenu";
 import { ImageStudioSafetyCallout } from "../ImageStudioSafetyCallout";
 import { ImageStudioTab, type ImageStudioTabProps } from "../ImageStudioTab";
 import { assessImageGenerationSafety } from "../../../utils/images";
+import { installSdcpp } from "../../../hooks/useSdcppInstall";
 
 const noop = () => undefined;
 const NO_INSTALL = { mfluxJob: null, mfluxStatus: null, installingMflux: false, handleInstallMflux: async () => undefined, refreshMfluxStatus: async () => undefined };
@@ -223,6 +226,19 @@ describe("Image Studio while the model's engine is missing (M1, M11)", () => {
     // Only the one without an install banner of its own gets the notice (where D0297's button would go).
     expect(render({}, { engineMissing: SDCPP_MISSING })).toContain('class="callout warning engine-missing"');
     expect(render({}, { engineMissing: MFLUX_MISSING })).not.toContain("engine-missing");
+  });
+
+  it("installed while the page is open: Generate stays off until the model list is read again, and says that", async () => {
+    startSdcppInstall.mockResolvedValueOnce({ ...SDCPP_STATUS, source: "installed", path: "/sd-cli", installed: true });
+    await installSdcpp();
+    const html = render({}, { engine: "sdcpp", engineMissing: SDCPP_INSTALLABLE });
+    startSdcppInstall.mockResolvedValueOnce(SDCPP_STATUS); // for the other tests nothing is installed
+    await installSdcpp();
+    const CHECKING = "The stable-diffusion.cpp engine is installed. The app is checking it now…";
+    expect(html).toContain(`Generate disabled: ${CHECKING}`);
+    expect(generateButton(html)).toContain(`title="${CHECKING}"`);
+    expect(generateButton(html)).toContain("disabled");
+    expect(html).not.toContain("not installed");
   });
 
   it("offers no download that could not be used, and says what a download brings with it", () => {

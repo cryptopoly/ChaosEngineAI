@@ -3,13 +3,16 @@ import { describe, expect, it, vi } from "vitest";
 import type { VideoModelVariant, VideoRuntimeStatus } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
+const startSdcppInstall = vi.hoisted(() => vi.fn());
+vi.mock("../../../api/sdcpp", () => ({ startSdcppInstall }));
 
 import { CUDA_PC, MAC, makeVideoFamily, makeVideoVariant } from "../../../components/models/__tests__/videoFixtures";
-import { LTX2_MISSING, SDCPP_INSTALLABLE, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
+import { LTX2_MISSING, SDCPP_INSTALLABLE, SDCPP_MISSING, SDCPP_STATUS } from "../../../components/models/__tests__/fixtures";
 import { VideoStudioTab, type VideoStudioTabProps } from "../VideoStudioTab";
 import { videoMenuItems } from "../videoMenu";
 import { capacityLine, deviceLabel } from "../videoCapacity";
 import { DEFAULT_VIDEO_NEGATIVE_PROMPT } from "../../../hooks/videoStateDefaults";
+import { installSdcpp } from "../../../hooks/useSdcppInstall";
 
 const noop = () => undefined;
 const NO_INSTALL = { ltx2Job: null, ltx2Status: null, installingLtx2: false, handleInstallLtx2: async () => undefined, refreshLtx2Status: async () => undefined };
@@ -510,6 +513,18 @@ describe("Video Studio on the split shell (D0173 to D0175)", () => {
     expect(generateButton(render(noTorch))).toContain("disabled");
     const gap = render(noTorch, { engine: "sdcpp", engineDevice: "vulkan", engineMissing: SDCPP_INSTALLABLE });
     expect(gap).toContain("stable-diffusion.cpp engine not installed");
+  });
+
+  it("installed while the page is open: the status line and Generate say that the app is checking it (D0297)", async () => {
+    startSdcppInstall.mockResolvedValueOnce({ ...SDCPP_STATUS, source: "installed", path: "/sd-cli", installed: true });
+    await installSdcpp();
+    const html = render({}, { engine: "sdcpp", engineMissing: SDCPP_INSTALLABLE });
+    startSdcppInstall.mockResolvedValueOnce(SDCPP_STATUS); // for the other tests nothing is installed
+    await installSdcpp();
+    expect(html).toMatch(/<span class="studio-status__text"[^>]*>[^<]*stable-diffusion\.cpp engine not ready yet/);
+    expect(html).toContain("Generate disabled: The stable-diffusion.cpp engine is installed. The app is checking it now…");
+    expect(generateButton(html)).toContain("disabled");
+    expect(html).not.toContain("not installed");
   });
 
   it("offers a Download on the status line for a model that is not on disk", () => {

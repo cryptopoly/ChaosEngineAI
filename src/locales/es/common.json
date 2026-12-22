@@ -325,7 +325,7 @@
     "restartConfirm": {
       "title": "¿Reiniciar el servidor?",
       "body": "Un reinicio termina este trabajo:\n{list}\n\nLo que no esté acabado se pierde o hay que volver a iniciarlo. Las imágenes, los clips y los archivos acabados se conservan.",
-      "unknown": "La aplicación no ha podido comprobar qué está en marcha. Un reinicio termina cualquier respuesta, render, descarga o instalación sin acabar.",
+      "unknown": "La aplicación no ha podido comprobar todo lo que puede estar en marcha. Un reinicio termina cualquier respuesta, render, descarga o instalación sin acabar.",
       "job": "{kind, select, image {Imagen} video {Vídeo} music {Música o sonido} voice {Voz} upscale {Ampliación} benchmark {Benchmark} conversion {Conversión} filmExport {Exportación de la película} shots {Proyectos de estudio, planos} castPictures {Proyectos de estudio, imágenes del reparto} spokenLines {Proyectos de estudio, frases habladas} ambience {Proyectos de estudio, ambiente} load {Cargando modelo} keepGoing {Seguir avanzando} other {Trabajo}}: {detail}",
       "waiting": "{count, plural, one {# trabajo} other {# trabajos}} en espera",
       "replies": "{count, plural, one {# respuesta de chat o API} other {# respuestas de chat o API}}",

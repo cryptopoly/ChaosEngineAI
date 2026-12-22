@@ -54,10 +54,16 @@ describe("the question before a restart (SC-11)", () => {
     ]);
   });
 
-  it("asks when one record could not be read, also with nothing else running", async () => {
+  it("says that not everything could be checked, below what it found or, with nothing found, on its own", async () => {
+    vi.mocked(getRunningWork).mockResolvedValue({ ...busy, unchecked: ["modelMove"] });
+    let result = confirmRestart();
+    await vi.waitFor(() => expect(asked?.message).toContain("• Install: vLLM (WSL)\n• More may be running: the app could not check everything\n"));
+    answerConfirm(asked!.id, false);
+    await expect(result).resolves.toBe(false);
+
     vi.mocked(getRunningWork).mockResolvedValue({ ...idle, unchecked: ["modelMove"] });
-    const result = confirmRestart();
-    await vi.waitFor(() => expect(asked?.message).toContain("• More may be running: the app could not check everything"));
+    result = confirmRestart();
+    await vi.waitFor(() => expect(asked?.message).toMatch(/^The app could not check everything that may be running\. A restart ends any reply, .* not finished\.$/));
     answerConfirm(asked!.id, false);
     await expect(result).resolves.toBe(false);
   });
@@ -84,7 +90,7 @@ describe("the question before a restart (SC-11)", () => {
   it("asks when the check itself fails, instead of restarting", async () => {
     vi.mocked(getRunningWork).mockRejectedValue(new Error("timed out"));
     const result = confirmRestart();
-    await vi.waitFor(() => expect(asked?.message).toContain("could not check what is running"));
+    await vi.waitFor(() => expect(asked?.message).toContain("could not check everything that may be running"));
     answerConfirm(asked!.id, false);
     await expect(result).resolves.toBe(false);
   });

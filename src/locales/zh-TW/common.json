@@ -325,7 +325,7 @@
     "restartConfirm": {
       "title": "要重新啟動伺服器嗎？",
       "body": "重新啟動會結束以下工作：\n{list}\n\n未完成的內容會遺失或需要重新開始。已完成的圖片、片段和檔案會保留。",
-      "unknown": "應用程式無法檢查正在執行的內容。重新啟動會結束所有未完成的回覆、算圖、下載或安裝。",
+      "unknown": "應用程式無法檢查所有可能正在執行的內容。重新啟動會結束所有未完成的回覆、算圖、下載或安裝。",
       "job": "{kind, select, image {圖片} video {影片} music {音樂或音效} voice {語音} upscale {放大} benchmark {效能測試} conversion {轉換} filmExport {影片匯出} shots {工作室專案，鏡頭} castPictures {工作室專案，角色圖片} spokenLines {工作室專案，台詞} ambience {工作室專案，環境音} load {正在載入模型} keepGoing {持續進行} other {工作}}：{detail}",
       "waiting": "{count} 個工作等待開始",
       "replies": "{count} 個聊天或 API 回覆",

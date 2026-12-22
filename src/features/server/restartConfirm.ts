@@ -31,9 +31,6 @@ export function runningWorkLines(work: RunningWork): string[] {
       other: name,
     }));
   }
-  if (work.unchecked.length > 0) {
-    lines.push(i18next.t("common:serverTab.restartConfirm.unchecked", { defaultValue: "More may be running: the app could not check everything" }));
-  }
   return lines;
 }
 
@@ -59,19 +56,22 @@ async function askToRestart(): Promise<boolean> {
     title: i18next.t("common:serverTab.restartConfirm.title", { defaultValue: "Restart the server?" }),
     confirmLabel: i18next.t("common:serverTab.restart", { defaultValue: "Restart" }),
   };
-  let lines: string[];
-  try {
-    lines = runningWorkLines(await getRunningWork());
-  } catch {
+  const work = await getRunningWork().catch(() => null);
+  const lines = work ? runningWorkLines(work) : [];
+  const allChecked = work !== null && work.unchecked.length === 0;
+  if (lines.length === 0) {
+    if (allChecked) return true;
     return appConfirmAction(
       i18next.t("common:serverTab.restartConfirm.unknown", {
-        defaultValue: "The app could not check what is running. A restart ends any reply, render, download or install that is not finished.",
+        defaultValue: "The app could not check everything that may be running. A restart ends any reply, render, download or install that is not finished.",
       }),
       "stop",
       options,
     );
   }
-  if (lines.length === 0) return true;
+  if (!allChecked) {
+    lines.push(i18next.t("common:serverTab.restartConfirm.unchecked", { defaultValue: "More may be running: the app could not check everything" }));
+  }
   return appConfirmAction(
     i18next.t("common:serverTab.restartConfirm.body", {
       defaultValue: "A restart ends this work:\n{list}\n\nWhat is not finished is lost or has to be started again. Finished pictures, clips and files stay.",

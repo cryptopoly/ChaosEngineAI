@@ -325,7 +325,7 @@
     "restartConfirm": {
       "title": "要重启服务器吗？",
       "body": "重启会结束以下工作：\n{list}\n\n未完成的内容会丢失或需要重新开始。已完成的图片、片段和文件会保留。",
-      "unknown": "应用无法检查正在运行的内容。重启会结束所有未完成的回复、渲染、下载或安装。",
+      "unknown": "应用无法检查所有可能正在运行的内容。重启会结束所有未完成的回复、渲染、下载或安装。",
       "job": "{kind, select, image {图像} video {视频} music {音乐或音效} voice {语音} upscale {放大} benchmark {基准测试} conversion {转换} filmExport {影片导出} shots {工作室项目，镜头} castPictures {工作室项目，角色图片} spokenLines {工作室项目，台词} ambience {工作室项目，环境声} load {正在加载模型} keepGoing {继续推进} other {任务}}：{detail}",
       "waiting": "{count} 个任务等待开始",
       "replies": "{count} 个聊天或 API 回复",

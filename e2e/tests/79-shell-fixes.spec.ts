@@ -107,7 +107,7 @@ test.describe("Restart asks first when work would be lost (SC-11)", () => {
 
       world.work = null; // the check itself fails
       await restart.click();
-      await expect(dialog).toContainText("could not check what is running");
+      await expect(dialog).toContainText("could not check everything that may be running");
       await dialog.getByRole("button", { name: "Cancel" }).click();
       expect(world.restarts).toBe(0);
 

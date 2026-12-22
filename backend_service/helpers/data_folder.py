@@ -113,8 +113,9 @@ def _same(a: Path, b: Path, key: str) -> bool:
     return one.keys() == two.keys() and all(_same_file(a / rel, b / rel) for rel in one)
 
 
-def _read_note(new: Path, old: Path) -> dict[str, dict[str, str]]:
-    """The entries an unfinished move from ``old`` copied, each with its two stamps right after the copy."""
+def _read_note(new: Path, old: Path) -> dict[str, dict[str, Any]]:
+    """The entries an unfinished move from ``old`` copied, each with its two stamps right after the copy and the
+    ``files`` in it that the move wrote."""
     try:
         note = json.loads((new / _NOTE).read_text(encoding="utf-8"))
         return dict(note["copied"]) if Path(note["from"]) == old else {}
@@ -178,8 +179,9 @@ def _copy_entry(src: Path, dst: Path, key: str) -> None:
                     ignore=lambda folder, names: [n for n in names if n in skip] if Path(folder) == src else [])
 
 
-def _update_entry(src: Path, dst: Path, key: str) -> None:
-    """Write what changed in ``src`` over this move's own earlier copy, file by file."""
+def _update_entry(src: Path, dst: Path, key: str) -> list[str]:
+    """Write what changed in ``src`` over this move's own earlier copy, file by file. Returns those files."""
+    written = []
     for rel in _files(src, _skipped_in(key)):
         source, target = src / rel, dst / rel
         if _same_file(source, target):
@@ -188,6 +190,8 @@ def _update_entry(src: Path, dst: Path, key: str) -> None:
         partial = target.with_name(target.name + ".moving")
         shutil.copy2(source, partial)
         when_free(lambda: os.replace(partial, target))
+        written.append(rel)
+    return written
 
 
 def _bring(old: Path, new: Path, *, replace: bool) -> dict[str, Any]:
@@ -225,6 +229,7 @@ def _bring(old: Path, new: Path, *, replace: bool) -> dict[str, Any]:
     shutil.rmtree(staging, ignore_errors=True)
     replaced = new / f"replaced-{time.strftime('%Y%m%d-%H%M%S')}"
     renamed: list[tuple[Path, Path]] = []
+    wrote = {key: set(ours[key].get("files", [])) for key in (*updates, *unchanged) if key in ours}
 
     def rename(src: Path, dst: Path) -> None:
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -238,8 +243,13 @@ def _bring(old: Path, new: Path, *, replace: bool) -> dict[str, Any]:
             rename(new / key, replaced / key)
         for key in copies:
             rename(staging / key, new / key)
+            wrote[key] = set(_files(new / key, _skipped_in(key)))
         for key in updates:
-            _update_entry(old / key, new / key, key)
+            # A file deleted here since the copy, such as one document of a chat, is set aside too.
+            for rel in [rel for rel in wrote[key] if not os.path.lexists(old / key / rel)]:
+                rename(new / key / rel, replaced / key / rel)
+                wrote[key].remove(rel)
+            wrote[key].update(_update_entry(old / key, new / key, key))
     except (OSError, shutil.Error) as exc:
         for src, dst in reversed(renamed):
             os.rename(dst, src)
@@ -247,11 +257,12 @@ def _bring(old: Path, new: Path, *, replace: bool) -> dict[str, Any]:
     finally:
         shutil.rmtree(staging, ignore_errors=True)
     return {
-        "copied": copies + updates, "kept": kept, "replaced": str(replaced) if aside else None,
+        "copied": copies + updates, "kept": kept,
+        "replaced": str(replaced) if any(replaced in dst.parents for _, dst in renamed) else None,
         # Stamps of both sides, so the next start can tell what changed here since, and there.
         "note": {**{key: ours[key] for key in theirs},
-                 **{key: {"src": _stamp(old / key, key), "dst": _stamp(new / key, key)}
-                    for key in (*copies, *updates, *unchanged)}},
+                 **{key: {"src": _stamp(old / key, key), "dst": _stamp(new / key, key),
+                          "files": sorted(wrote.get(key, ()))} for key in (*copies, *updates, *unchanged)}},
     }
 
 

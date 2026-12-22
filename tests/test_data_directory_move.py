@@ -195,6 +195,35 @@ class DataFolderChangeTests(unittest.TestCase):
                          ["documents/one/a.txt", "storyboards/p2/project.json"])
         self.assertEqual(self._notices(), [])
 
+    def test_a_document_deleted_before_the_restart_does_not_stay_behind(self):
+        _write(self.old / "documents" / "one" / "b.txt", "b")
+        _write(self.old / "storyboards" / "p1" / "shots" / "s1.png", "s1")
+        self._change(self.new)
+        _write(self.old / "documents" / "one" / "c.txt", "c")
+        self._change(self.new)  # saved again: the note still knows what it wrote the first time
+        _write(self.new / "storyboards" / "p1" / "exports" / "film.mp4", "made there")
+        (self.old / "documents" / "one" / "b.txt").unlink()
+        (self.old / "documents" / "one" / "c.txt").unlink()
+        shutil.rmtree(self.old / "storyboards" / "p1" / "shots")
+        _write(self.old / "documents" / "one" / "d.txt", "d")
+        self._start_app()
+        self.assertEqual(sorted(os.listdir(self.new / "documents" / "one")), ["a.txt", "d.txt"])
+        files = lambda folder: sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file())
+        self.assertEqual(files(self.new / "storyboards" / "p1"), ["exports/film.mp4", "project.json"])
+        [aside] = self.new.glob("replaced-*")
+        self.assertEqual(files(aside), ["documents/one/b.txt", "documents/one/c.txt", "storyboards/p1/shots/s1.png"])
+
+    def test_a_file_the_move_did_not_write_stays(self):
+        _write(self.old / "documents" / "one" / "b.txt", "b")
+        for name in ("a", "b"):  # there before the move, the same as here
+            _write(self.new / "documents" / "one" / f"{name}.txt", name)
+        self._change(self.new)
+        (self.old / "documents" / "one" / "b.txt").unlink()
+        _write(self.old / "documents" / "one" / "c.txt", "c")
+        self._start_app()
+        self.assertEqual(sorted(os.listdir(self.new / "documents" / "one")), ["a.txt", "b.txt", "c.txt"])
+        self.assertEqual(list(self.new.glob("replaced-*")), [])
+
     def test_a_folder_that_cannot_be_seen_takes_nothing_away(self):
         self._change(self.new)
         (self.old / "storyboards").rename(self.home / "elsewhere")

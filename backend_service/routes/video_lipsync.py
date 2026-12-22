@@ -42,7 +42,7 @@ def _cuda_gate(request: Request, variant: dict[str, Any]) -> None:
     try:
         from backend_service.helpers.gpu import get_device_vram_free_gb, get_device_vram_total_gb
 
-        card, free = get_device_vram_total_gb(), get_device_vram_free_gb()
+        card, free = get_device_vram_total_gb(), get_device_vram_free_gb(fresh=True)
     except Exception:  # noqa: BLE001 - an unreadable GPU never blocks
         pass
     try:

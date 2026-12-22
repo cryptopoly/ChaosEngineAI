@@ -36,6 +36,7 @@ from typing import Any
 
 from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
 from backend_service.helpers.sdcpp_progress import parse_step
+from backend_service.helpers.stop_on_cancel import stop_on_cancel
 from backend_service.sdcpp_image_runtime import missing_binary_message
 from backend_service.video_runtime import (
     GeneratedVideo,
@@ -517,9 +518,8 @@ class SdCppVideoEngine:
         Uses ``stderr=STDOUT`` so the same parser sees both info-level
         progress lines and any error chatter. Tail of the output is kept
         in ``last_lines`` so a non-zero exit can include the last few
-        lines in the raised RuntimeError. Cancellation is cooperative:
-        we poll ``VIDEO_PROGRESS.is_cancelled()`` per stdout line and
-        terminate the child if a cancel comes in mid-run.
+        lines in the raised RuntimeError. A cancel stops the child at any
+        time (see ``stop_on_cancel``).
         """
         from backend_service.progress import VIDEO_PROGRESS, GenerationCancelled
 
@@ -540,25 +540,20 @@ class SdCppVideoEngine:
             if stdout is None:
                 proc.wait()
                 raise RuntimeError("sd.cpp subprocess produced no stdout.")
-            for line in stdout:
-                stripped = line.rstrip()
-                last_lines.append(stripped)
-                if len(last_lines) > _LAST_OUTPUT_LINES:
-                    last_lines.pop(0)
+            with stop_on_cancel(proc, VIDEO_PROGRESS.is_cancelled):
+                for line in stdout:
+                    stripped = line.rstrip()
+                    last_lines.append(stripped)
+                    if len(last_lines) > _LAST_OUTPUT_LINES:
+                        last_lines.pop(0)
 
-                parsed = parse_step(stripped)
-                if parsed:
-                    VIDEO_PROGRESS.set_step(parsed[0], total=parsed[1])
+                    parsed = parse_step(stripped)
+                    if parsed:
+                        VIDEO_PROGRESS.set_step(parsed[0], total=parsed[1])
 
-                if VIDEO_PROGRESS.is_cancelled():
-                    proc.terminate()
-                    try:
-                        proc.wait(timeout=5)
-                    except subprocess.TimeoutExpired:
-                        proc.kill()
-                    raise GenerationCancelled("Video generation cancelled by user")
-
-            rc = proc.wait()
+                rc = proc.wait()
+            if VIDEO_PROGRESS.is_cancelled():
+                raise GenerationCancelled("Video generation cancelled by user")
         except BaseException:
             if proc.poll() is None:
                 proc.kill()

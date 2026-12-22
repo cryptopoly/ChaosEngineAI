@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.stop_on_cancel import stop_on_cancel
 from backend_service.image_runtime.placeholder_engine import _resolve_base_seed
 from backend_service.image_runtime.types import (
     GeneratedImage,
@@ -457,33 +458,29 @@ class MfluxImageEngine:
         self._cli_timings = None
         try:
             assert proc.stdout is not None
-            # tqdm redraws with carriage returns; text mode turns those into lines.
-            for line in proc.stdout:
-                stripped = line.rstrip()
-                if not stripped:
-                    continue
-                tail.append(stripped)
-                del tail[:-_LAST_OUTPUT_LINES]
-                step = _STEP_RE.search(stripped)
-                if step:
-                    now = time.perf_counter()
-                    bar_start = bar_start if bar_start is not None else now
-                    if int(step.group(1)) >= int(step.group(2)) and bar_end is None:
-                        bar_end = now
-                    if int(step.group(1)) <= 1:
-                        IMAGE_PROGRESS.set_phase(PHASE_DIFFUSING, message="Diffusing")
-                    IMAGE_PROGRESS.set_step(int(step.group(1)), total=int(step.group(2)))
-                peak = _PEAK_RE.search(stripped)
-                if peak:
-                    peak_gb = float(peak.group(1))
-                if IMAGE_PROGRESS.is_cancelled():
-                    proc.terminate()
-                    try:
-                        proc.wait(timeout=5)
-                    except subprocess.TimeoutExpired:
-                        proc.kill()
-                    raise GenerationCancelled("Image generation cancelled by user")
-            code = proc.wait()
+            with stop_on_cancel(proc, IMAGE_PROGRESS.is_cancelled):
+                # tqdm redraws with carriage returns; text mode turns those into lines.
+                for line in proc.stdout:
+                    stripped = line.rstrip()
+                    if not stripped:
+                        continue
+                    tail.append(stripped)
+                    del tail[:-_LAST_OUTPUT_LINES]
+                    step = _STEP_RE.search(stripped)
+                    if step:
+                        now = time.perf_counter()
+                        bar_start = bar_start if bar_start is not None else now
+                        if int(step.group(1)) >= int(step.group(2)) and bar_end is None:
+                            bar_end = now
+                        if int(step.group(1)) <= 1:
+                            IMAGE_PROGRESS.set_phase(PHASE_DIFFUSING, message="Diffusing")
+                        IMAGE_PROGRESS.set_step(int(step.group(1)), total=int(step.group(2)))
+                    peak = _PEAK_RE.search(stripped)
+                    if peak:
+                        peak_gb = float(peak.group(1))
+                code = proc.wait()
+            if IMAGE_PROGRESS.is_cancelled():
+                raise GenerationCancelled("Image generation cancelled by user")
         except BaseException:
             if proc.poll() is None:
                 proc.kill()

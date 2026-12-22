@@ -39,6 +39,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Protocol
 
+from backend_service.helpers.stop_on_cancel import stop_on_cancel
 from backend_service.video_runtime import (
     GeneratedVideo,
     VideoGenerationConfig,
@@ -700,8 +701,7 @@ class MlxVideoEngine:
     ) -> None:
         """Spawn the subprocess and stream stdout into the progress sink.
 
-        Checks ``VIDEO_PROGRESS.is_cancelled()`` after each output line;
-        on cancel the child is terminated (killed after 5 s) and
+        On cancel the child is stopped (see ``stop_on_cancel``) and
         ``GenerationCancelled`` is raised.
         """
         from backend_service.progress import VIDEO_PROGRESS, GenerationCancelled
@@ -727,30 +727,27 @@ class MlxVideoEngine:
         max_tail_chars = 1500
         try:
             assert process.stdout is not None
-            for line in process.stdout:
-                if VIDEO_PROGRESS.is_cancelled():
-                    process.terminate()
-                    try:
-                        process.wait(timeout=5)
-                    except subprocess.TimeoutExpired:
-                        process.kill()
-                    raise GenerationCancelled("Video generation cancelled by user")
-                stripped = line.strip()
-                if stripped:
-                    tail_lines.append(stripped)
-                    # Bound memory: drop oldest lines once the running
-                    # tail exceeds max_tail_chars.
-                    while sum(len(l) for l in tail_lines) > max_tail_chars and len(tail_lines) > 1:
-                        tail_lines.pop(0)
-                if not on_progress or not stripped:
-                    continue
-                fraction = _parse_step_fraction(stripped)
-                # ``fraction is None`` = non-step output (loader chatter,
-                # warnings, mlx-video bookkeeping). Forward the line as a
-                # status message but leave the step counter untouched —
-                # resetting to a sentinel like 0.5 would make the bar
-                # jitter back to the middle on every non-step line.
-                on_progress("diffusing", stripped[:120], fraction)
+            with stop_on_cancel(process, VIDEO_PROGRESS.is_cancelled):
+                for line in process.stdout:
+                    stripped = line.strip()
+                    if stripped:
+                        tail_lines.append(stripped)
+                        # Bound memory: drop oldest lines once the running
+                        # tail exceeds max_tail_chars.
+                        while sum(len(l) for l in tail_lines) > max_tail_chars and len(tail_lines) > 1:
+                            tail_lines.pop(0)
+                    if not on_progress or not stripped:
+                        continue
+                    fraction = _parse_step_fraction(stripped)
+                    # ``fraction is None`` = non-step output (loader chatter,
+                    # warnings, mlx-video bookkeeping). Forward the line as a
+                    # status message but leave the step counter untouched —
+                    # resetting to a sentinel like 0.5 would make the bar
+                    # jitter back to the middle on every non-step line.
+                    on_progress("diffusing", stripped[:120], fraction)
+                process.wait()
+            if VIDEO_PROGRESS.is_cancelled():
+                raise GenerationCancelled("Video generation cancelled by user")
         except BaseException:
             if process.poll() is None:
                 process.kill()

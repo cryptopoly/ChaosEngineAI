@@ -1,6 +1,8 @@
 """Scan again (SC-9): it answers at once, runs one scan at a time and keeps what it found in a folder that is away."""
 
+import os
 import shutil
+import sys
 import tempfile
 import threading
 import time
@@ -150,6 +152,26 @@ class RescanTests(unittest.TestCase):
         shutil.move(str(parked), str(self.drive))
         self.assertEqual(self._names(), {"Qwen3-8B-Q4_K_M", "gemma-3-4b-it-Q4_K_M"})
         self.assertEqual(self._folder("drive")["awayModelCount"], 0)
+
+    @unittest.skipIf(sys.platform == "win32" or not getattr(os, "geteuid", lambda: 1)(), "needs a folder that refuses its list")
+    def test_models_of_a_folder_that_refuses_its_list_but_not_its_files_stay(self) -> None:
+        self.models.chmod(0o311)
+        both = {"Qwen3-8B-Q4_K_M", "gemma-3-4b-it-Q4_K_M"}
+        for _ in range(2):
+            self.assertTrue(self.state.rescan_library())
+            self._wait(self.state)
+            self.assertEqual(self._names(), both)
+            self.assertEqual(self._folder("drive")["awayModelCount"], 0)  # they are listed, so none is said to be missing
+        (self.models / "Qwen3-8B-Q4_K_M.gguf").unlink()
+        self.assertEqual((self._names(), self._folder("drive")["awayModelCount"]), ({"gemma-3-4b-it-Q4_K_M"}, 1))
+
+    def test_a_drive_that_goes_while_its_scan_ends_leaves_each_model_once(self) -> None:
+        with mock.patch("backend_service.state._folder_reachable", return_value=False):
+            self.assertTrue(self.state.rescan_library())
+            self._wait(self.state)
+        paths = [item["path"] for item in self.state._library_cache[1]]
+        self.assertEqual(len(paths), len(set(paths)))
+        self.assertEqual(len(paths), 2)
 
     def test_adding_another_folder_while_one_is_away_does_not_forget_it(self) -> None:
         shutil.rmtree(self.drive)

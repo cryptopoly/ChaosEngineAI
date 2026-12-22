@@ -269,7 +269,7 @@ class ChaosEngineState:
                 directories_snapshot = [dict(item) for item in self.settings["modelDirectories"]]
             fingerprint = _library_cache_fingerprint(directories_snapshot)
             library = _discover_local_models(directories_snapshot)
-            away = self._entries_of_away_folders(directories_snapshot)
+            away = self._entries_of_away_folders(directories_snapshot, library)
             with self._lock:
                 # A newer scan started meanwhile: that one says when it is done.
                 if generation == self._library_scan_generation:
@@ -311,8 +311,11 @@ class ChaosEngineState:
             self._kick_library_scan(force=True)
         return kept
 
-    def _entries_of_away_folders(self, directories: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        """What the last scan found in the enabled folders that cannot be opened now, for the next cache."""
+    def _entries_of_away_folders(
+        self, directories: list[dict[str, Any]], library: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        """What the last scan found in the enabled folders that cannot be opened now and this one (``library``) did
+        not, for the next cache. A folder can refuse its list and still give its files: those stay listed."""
         roots = {str(model_directory_root(item)) for item in directories if item.get("enabled", True)}
         away = {root for root in roots if not _folder_reachable(root)}
         if not away:
@@ -321,7 +324,8 @@ class ChaosEngineState:
             cached = self._library_cache[1]
         else:  # dropped when the folders change; the file still holds the last scan
             cached = (_load_library_cache(self._library_cache_path) or {}).get("items") or []
-        return [e for e in cached if e.get("directoryPath") in away and not os.path.exists(str(e.get("path") or ""))]
+        found = {e.get("path") for e in library}
+        return [e for e in cached if e.get("directoryPath") in away and e.get("path") not in found]
 
     def rescan_library(self) -> bool:
         """Look through the model folders again in the background; the list found last is served meanwhile. False
@@ -385,7 +389,7 @@ class ChaosEngineState:
         try:
             fingerprint = _library_cache_fingerprint(directories_snapshot)
             library = _discover_local_models(directories_snapshot)
-            away = self._entries_of_away_folders(directories_snapshot)
+            away = self._entries_of_away_folders(directories_snapshot, library)
         except Exception as exc:
             self.add_log("library", "error", f"Library scan failed: {exc}")
             with self._lock:
@@ -416,8 +420,9 @@ class ChaosEngineState:
         cached = (self._library_cache or (0.0, []))[1]
         for folder in payload["modelDirectories"]:
             root = str(model_directory_root(folder))
-            held = sum(1 for item in cached if item.get("directoryPath") == root) if folder.get("enabled", True) else 0
-            folder["awayModelCount"] = held if held and not _folder_reachable(root) else 0
+            held = [item for item in cached if item.get("directoryPath") == root] if folder.get("enabled", True) else []
+            away = bool(held) and not _folder_reachable(root)
+            folder["awayModelCount"] = sum(not os.path.exists(str(item.get("path") or "")) for item in held) if away else 0
         return payload
 
     def _system_snapshot(self) -> dict[str, Any]:

@@ -175,6 +175,7 @@
   "thread": {
     "copyMessageTooltip": "Copiar mensagem",
     "retryTooltip": "Tentar resposta novamente",
+    "retryNoQuestionTooltip": "A pergunta desta resposta foi excluída, por isso não pode ser feita de novo.",
     "retryConfirm": {
       "title": "Escrever esta resposta de novo?",
       "text": "{count, plural, one {A mensagem depois dela também sai} other {As # mensagens depois dela também saem}} assim que a nova resposta começar. Se você parar antes disso, tudo permanece.",

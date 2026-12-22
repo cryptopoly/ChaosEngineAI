@@ -175,6 +175,7 @@
   "thread": {
     "copyMessageTooltip": "Copier le message",
     "retryTooltip": "Réessayer la réponse",
+    "retryNoQuestionTooltip": "La question de cette réponse a été supprimée, elle ne peut donc pas être posée à nouveau.",
     "retryConfirm": {
       "title": "Réécrire cette réponse ?",
       "text": "{count, plural, one {Le message qui la suit disparaît} other {Les # messages qui la suivent disparaissent}} aussi dès que la nouvelle réponse a commencé. Si vous arrêtez avant, tout est conservé.",

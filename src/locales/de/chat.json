@@ -175,6 +175,7 @@
   "thread": {
     "copyMessageTooltip": "Nachricht kopieren",
     "retryTooltip": "Antwort wiederholen",
+    "retryNoQuestionTooltip": "Die Frage zu dieser Antwort wurde gelöscht und kann daher nicht noch einmal gestellt werden.",
     "retryConfirm": {
       "title": "Diese Antwort neu schreiben?",
       "text": "{count, plural, one {Die Nachricht danach wird} other {Die # Nachrichten danach werden}} ebenfalls entfernt, sobald die neue Antwort begonnen hat. Wenn du vorher stoppst, bleibt alles erhalten.",

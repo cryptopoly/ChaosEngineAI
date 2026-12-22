@@ -55,6 +55,18 @@ describe("Retry on a message that got no reply", () => {
   });
 });
 
+it("a reply whose question was deleted has no Retry, and says why", () => {
+  const button = (messages: ChatMessage[]) => {
+    const html = thread(messages);
+    return html.slice(0, html.lastIndexOf(RETRY)).split("<button").pop() ?? "";
+  };
+  const reply = { ...answered(), id: "q2-reply" };
+  expect(button([{ ...asked, id: "q2" }, reply])).not.toContain("disabled");
+  for (const before of [[], [{ ...asked, id: "q1" }]]) {
+    expect(button([...before, reply])).toMatch(/disabled="" title="The question for this reply was deleted/);
+  }
+});
+
 it("the notice of a stopped model is one sentence with Load again", () => {
   const html = renderToStaticMarkup(<EngineStoppedBanner modelName="Tide 8B" busy={false} onLoadAgain={noop} onDismiss={noop} />);
   expect(html).toContain("Tide 8B stopped working and is no longer loaded.");

@@ -175,6 +175,7 @@
   "thread": {
     "copyMessageTooltip": "QIn yIqon",
     "retryTooltip": "jang yInIDqa'",
+    "retryNoQuestionTooltip": null,
     "retryConfirm": {
       "title": null,
       "text": null,

@@ -175,6 +175,7 @@
   "thread": {
     "copyMessageTooltip": "複製訊息",
     "retryTooltip": "重試回應",
+    "retryNoQuestionTooltip": "這則回覆對應的問題已被刪除，因此無法重新提問。",
     "retryConfirm": {
       "title": "重新產生這則回覆？",
       "text": "新回覆開始後，其後的 {count, plural, other {# 則訊息}}也會被移除。如果在此之前停止，所有內容都會保留。",

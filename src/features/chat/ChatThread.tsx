@@ -17,7 +17,7 @@ import type { DetachedTurn } from "./detachedTurn";
 import { DetachedTurnBubble, ToolCallList } from "./DetachedTurnBubble";
 import { formatClock, formatFullTime, isValidTime } from "../../utils/chatTime";
 import type { ChatSession, ChatMessageVariant, LaunchPreferences, ModelLoadingState, WarmModel } from "../../types";
-import { number } from "../../utils";
+import { number, retryTurn } from "../../utils";
 import { VariantPickerButton } from "./VariantPickerButton";
 import { KeepGoingEyebrow } from "./ChatKeepGoing";
 import { nudgeBody } from "./keepGoing";
@@ -230,8 +230,12 @@ export function ChatThread({
                       <button
                         type="button"
                         className="message-action-btn"
-                        disabled={replying}
-                        title={replying ? waitTooltip : t("thread.retryTooltip", { defaultValue: "Retry response" })}
+                        disabled={replying || !retryTurn(activeChat.messages, index)}
+                        title={replying
+                          ? waitTooltip
+                          : retryTurn(activeChat.messages, index)
+                            ? t("thread.retryTooltip", { defaultValue: "Retry response" })
+                            : t("thread.retryNoQuestionTooltip", { defaultValue: "The question for this reply was deleted, so it cannot be asked again." })}
                       aria-label={t("thread.retryTooltip", { defaultValue: "Retry response" })}
                         onClick={() => void onRetryMessage(index)}
                       >

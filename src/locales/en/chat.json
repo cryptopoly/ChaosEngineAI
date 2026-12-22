@@ -175,6 +175,7 @@
   "thread": {
     "copyMessageTooltip": "Copy message",
     "retryTooltip": "Retry response",
+    "retryNoQuestionTooltip": "The question for this reply was deleted, so it cannot be asked again.",
     "retryConfirm": {
       "title": "Write this reply again?",
       "text": "{count, plural, one {The message after it goes} other {The # messages after it go}} too, once the new reply has begun. If you stop before that, everything stays.",

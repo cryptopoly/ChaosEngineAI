@@ -175,6 +175,7 @@
   "thread": {
     "copyMessageTooltip": "Copiar mensaje",
     "retryTooltip": "Reintentar respuesta",
+    "retryNoQuestionTooltip": "La pregunta de esta respuesta se eliminó, así que no se puede volver a hacer.",
     "retryConfirm": {
       "title": "¿Volver a escribir esta respuesta?",
       "text": "{count, plural, one {El mensaje posterior también se elimina} other {Los # mensajes posteriores también se eliminan}} en cuanto empieza la nueva respuesta. Si la detienes antes, todo se conserva.",

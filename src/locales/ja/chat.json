@@ -175,6 +175,7 @@
   "thread": {
     "copyMessageTooltip": "メッセージをコピー",
     "retryTooltip": "応答を再試行",
+    "retryNoQuestionTooltip": "この返信の質問は削除されているため、もう一度質問することはできません。",
     "retryConfirm": {
       "title": "この返信を書き直しますか？",
       "text": "新しい返信が始まると、この後のメッセージ{count, plural, other {#件}}も削除されます。その前に停止すれば、すべてそのまま残ります。",

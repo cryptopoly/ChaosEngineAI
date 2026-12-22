@@ -175,6 +175,7 @@
   "thread": {
     "copyMessageTooltip": "复制消息",
     "retryTooltip": "重试响应",
+    "retryNoQuestionTooltip": "这条回复对应的问题已被删除，因此无法重新提问。",
     "retryConfirm": {
       "title": "重新生成这条回复？",
       "text": "新回复开始后，其后的 {count, plural, other {# 条消息}}也会被移除。如果在此之前停止，所有内容都会保留。",

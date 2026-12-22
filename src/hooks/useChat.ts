@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { chatErrorText } from "../features/chat/chatErrors";
+import { ChatTurns, shownBusyChat, type ChatTurn } from "../features/chat/chatTurns";
 import {
   addMessageVariant,
-  cancelChatGeneration,
-  cancelModelLoad,
   checkBackend,
   createSession,
   deleteSession,
@@ -19,6 +18,7 @@ import {
 } from "../api";
 import {
   isUnsavedEmptySession,
+  retryTurn,
   updateSessionCopy,
   upsertSession,
   sortSessions,
@@ -72,9 +72,6 @@ export interface SendMessageOptions {
   retry?: { thread: ChatMessage[]; index: number };
 }
 
-/** How long Stop waits for the backend to say which reply a retried message keeps. */
-const RETRY_STOP_MS = 1000;
-
 export const VOICE_CALL_PROMPT =
   "You are talking with the user by voice and your reply will be read aloud. " +
   "Answer in short, natural spoken sentences. Do not use markdown, lists, tables, code blocks or emoji " +
@@ -117,15 +114,11 @@ export function useChat(
   const [activeChatId, setActiveChatId] = useState("");
   const [threadTitleDraft, setThreadTitleDraft] = useState("");
   const [draftMessage, setDraftMessage] = useState("");
-  const [chatBusySessionId, setChatBusySessionId] = useState<string | null>(null);
+  const [busySessionIds, setBusySessionIds] = useState<string[]>([]);
+  const [turns] = useState(() => new ChatTurns(setBusySessionIds));
   const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [enableTools, setEnableTools] = useState(false);
   const chatScrollRef = useRef<HTMLDivElement>(null);
-  const streamAbortRef = useRef<AbortController | null>(null);
-  // A retry's stream: Stop reads on until the backend has said how it ended, see cancelGeneration.
-  const retryStreamRef = useRef<{ abort: AbortController; stopping: boolean } | null>(null);
-  // A model load started by the message being sent: Stop has no reply to cancel yet, so it ends the load.
-  const turnLoadRef = useRef({ loading: false, stopped: false });
   // Phase 2.12: one-turn model override. Survives across re-renders so
   // the ChatComposer dropdown can pre-select; cleared in onDone after
   // a successful turn so the next plain message goes back to the
@@ -145,8 +138,9 @@ export function useChat(
   const activeChat = workspace.chatSessions.find((session) => session.id === activeChatId) ?? sortedChatSessions[0];
   // S-J: a studio turn of this thread that runs on after a window reload: its waiting cards show again, the
   // thread counts as busy (Stop cancels it) and the reply is loaded when it is saved.
-  const detachedTurn = useDetachedTurn(activeChat, chatBusySessionId ?? stoppedSessionId, (sessionId) => void refreshWorkspace(sessionId));
-  const busySessionId = chatBusySessionId ?? detachedTurn?.sessionId ?? null;
+  const ownStream = activeChat && busySessionIds.includes(activeChat.id) ? activeChat.id : stoppedSessionId;
+  const detachedTurn = useDetachedTurn(activeChat, ownStream, (sessionId) => void refreshWorkspace(sessionId));
+  const busySessionId = shownBusyChat(busySessionIds, activeChat?.id, detachedTurn?.sessionId);
   const activeThinkingMode: ChatThinkingMode = activeChat?.thinkingMode === "auto" ? "auto" : "off";
   const activeRuntimeProfile = resolveChatRuntimeProfile(activeChat, launchSettings);
   const activeRuntimeProfileMatchesLaunchSettings = (() => {
@@ -551,17 +545,11 @@ export function useChat(
   async function handleRetryMessage(index: number) {
     if (!activeChat || busySessionId === activeChat.id) return;
     const thread = activeChat.messages;
-    const target = thread[index];
-    if (!target || (target.role !== "assistant" && index !== thread.length - 1)) return;
-
-    let userIdx = target.role === "user" ? index : index - 1;
-    while (userIdx >= 0 && thread[userIdx].role !== "user") userIdx--;
-    if (userIdx < 0) return;
-
-    const later = thread.length - 1 - index;
-    if (later > 0 && !(await appConfirm(
+    const again = retryTurn(thread, index);
+    if (!again) return;
+    if (again.later > 0 && !(await appConfirm(
       t("thread.retryConfirm.text", {
-        count: later,
+        count: again.later,
         defaultValue: "{count, plural, one {The message after it goes} other {The # messages after it go}} too, once the new reply has begun. If you stop before that, everything stays.",
       }),
       {
@@ -571,7 +559,7 @@ export function useChat(
       },
     ))) return;
     // The text goes straight to sendMessage, which avoids state-timing races.
-    await sendMessage(thread[userIdx].text, { retry: { thread, index: userIdx } });
+    await sendMessage(thread[again.question].text, { retry: { thread, index: again.question } });
   }
 
   const DOC_EXTENSIONS = new Set([
@@ -621,12 +609,11 @@ export function useChat(
   }
 
   /** Load the model a message needs. Stop ends the load, which then counts as not loaded, without an error. */
-  async function loadForTurn(payload: Parameters<typeof handleLoadModel>[0]) {
-    turnLoadRef.current = { loading: true, stopped: false };
+  async function loadForTurn(turn: ChatTurn, payload: Parameters<typeof handleLoadModel>[0]) {
+    turn.loading = true;
     const result = await handleLoadModel(payload);
-    const { stopped } = turnLoadRef.current;
-    turnLoadRef.current = { loading: false, stopped: false };
-    if (!stopped) return result;
+    turn.loading = false;
+    if (!turn.stopping) return result;
     setError(null);
     return { ...result, ok: false };
   }
@@ -679,8 +666,8 @@ export function useChat(
 
     if (fromComposer) setDraftMessage("");
     if (!retry) setPendingImages([]);
-    setChatBusySessionId(sendingSessionId);
-    setStoppedSessionId(null);
+    const turn = turns.begin(sendingSessionId, Boolean(retry));
+    setStoppedSessionId((stopped) => (stopped === sendingSessionId ? null : stopped));
     setStoppedModel(null);
     setError(null);
 
@@ -745,7 +732,7 @@ export function useChat(
         setWorkspace((current) => ({ ...current, chatSessions: upsertSession(current.chatSessions, updatedSession) }));
         setActiveChatId(updatedSession.id);
       }
-      setChatBusySessionId(null);
+      turns.end(turn);
       return;
     }
 
@@ -754,7 +741,7 @@ export function useChat(
       const needsProfileReload = threadModelAlreadyLoaded && !activeRuntimeProfileMatchesLaunchSettings;
 
       if (shouldLoadThreadModel && threadModel) {
-        const loadResult = await loadForTurn({
+        const loadResult = await loadForTurn(turn, {
           modelRef: threadModel.modelRef,
           modelName: threadModel.modelName,
           canonicalRepo: threadModel.canonicalRepo,
@@ -777,7 +764,7 @@ export function useChat(
           return;
         }
       } else if (!workspace.runtime.loadedModel && defaultChatVariant) {
-        const loadResult = await loadForTurn({
+        const loadResult = await loadForTurn(turn, {
           modelRef: defaultChatVariant.id,
           modelName: defaultChatVariant.name,
           canonicalRepo: defaultChatVariant.repo,
@@ -794,7 +781,7 @@ export function useChat(
         setWorkspace((current) => ({ ...current, chatSessions: upsertSession(current.chatSessions, session) }));
         setActiveChatId(session.id);
         sessionId = session.id;
-        setChatBusySessionId(session.id);
+        turns.setSession(turn, session.id);
       }
 
       // Phase 2.12: when a warm-model override is selected for the next
@@ -862,9 +849,12 @@ export function useChat(
         appendOptimisticTurn(setWorkspace, streamingChatId, trimmed, messageId, retry?.thread.slice(0, retry.index));
       }
 
+      if (turn.stopping) { // before there was a stream to end
+        takeBackTurn(streamingChatId);
+        return;
+      }
       const streamAbort = new AbortController();
-      streamAbortRef.current = streamAbort;
-      retryStreamRef.current = retry ? { abort: streamAbort, stopping: false } : null;
+      turn.stream = streamAbort;
       streamStarted = true;
       let hasWords = false;
       const patchStreamingAssistant = (patch: (message: ChatMessage) => ChatMessage) => {
@@ -1065,7 +1055,8 @@ export function useChat(
               response.runtime,
             ),
           );
-          setActiveChatId(response.session.id);
+          // The person may have opened another chat meanwhile, and stays there.
+          setActiveChatId((current) => (current === streamingChatId ? response.session.id : current));
         },
         onNotSaved: () => {
           setError(t("replyFailed.notSaved", {
@@ -1103,8 +1094,6 @@ export function useChat(
       // Aborted by user — not a real error
       if (actionError instanceof DOMException && actionError.name === "AbortError") {
         if (!streamStarted) takeBackTurn();
-        setChatBusySessionId(null);
-        streamAbortRef.current = null;
         return;
       }
       if (!streamStarted) takeBackTurn();
@@ -1129,44 +1118,12 @@ export function useChat(
         }));
       }
     } finally {
-      setChatBusySessionId(null);
-      streamAbortRef.current = null;
-      retryStreamRef.current = null;
+      turns.end(turn);
     }
   }
 
   function cancelGeneration() {
-    // First, ask the backend to flip the cancel flag for the active session
-    // so the streaming loop stops generating tokens. Then abort the local
-    // fetch so the client stops decoding remaining buffered output.
-    const activeSessionId = busySessionId;
-    // A retried message keeps its old reply unless the new one has words, and the backend knows whether it has: its last
-    // event is waited for, a moment at most. A second click on Stop does not wait.
-    const retried = retryStreamRef.current;
-    const waits = retried !== null && !retried.stopping;
-    if (activeSessionId) {
-      void cancelChatGeneration(activeSessionId).catch(() => {
-        // Backend may already be done or unreachable; client-side abort still applies
-        if (waits) retried.abort.abort();
-      });
-    }
-    if (streamAbortRef.current) {
-      setStoppedSessionId(activeSessionId);
-      if (waits) {
-        retried.stopping = true;
-        window.setTimeout(() => retried.abort.abort(), RETRY_STOP_MS);
-        return;
-      }
-      streamAbortRef.current.abort();
-      streamAbortRef.current = null;
-    }
-    if (turnLoadRef.current.loading) {
-      turnLoadRef.current.stopped = true;
-      void cancelModelLoad().catch(() => {
-        // The load's own answer says what happened
-      });
-    }
-    setChatBusySessionId(null);
+    if (busySessionId && turns.stop(busySessionId)) setStoppedSessionId(busySessionId);
   }
 
   return {

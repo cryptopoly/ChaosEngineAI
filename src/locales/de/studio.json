@@ -3505,7 +3505,7 @@
     "cancelledBody": "Du hast dieses Hochskalieren abgebrochen. Es wurde kein Bild gespeichert.",
     "cancel": "Hochskalieren abbrechen",
     "madeFrom": "{scale}x von {width} x {height}",
-    "engineMissing": null,
+    "engineMissing": "Das Hochskalieren läuft mit {engine}, das in dieser Ausgabe von ChaosEngineAI nicht enthalten ist. Es kann hier nicht verwendet werden.",
     "engineDetails": null
   },
   "viewer": {
@@ -4589,5 +4589,15 @@
     "caution": "Dieser Lauf braucht etwa {peak} GB von den {free} GB, die ein Modell hier nutzen kann. Er kann langsam sein; schließe vorher andere Apps.",
     "modelTooLarge": "Dieses Modell braucht bei seiner empfohlenen Größe etwa {need} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf kann fehlschlagen oder sehr langsam sein; ein kleineres Modell passt besser.",
     "runTooLarge": "Diese Einstellungen brauchen etwa {peak} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf schlägt wahrscheinlich fehl; bei seiner empfohlenen Größe braucht dieses Modell etwa {need} GB."
+  },
+  "engineMissing": {
+    "notInstalled": "Dieses Modell läuft mit der Engine {engine}, die noch nicht installiert ist.",
+    "manual": "Dieses Modell läuft mit {engine}, das von Hand eingerichtet werden muss: ChaosEngineAI kann es nicht installieren.",
+    "notIncluded": "Dieses Modell läuft mit {engine}, das in dieser Ausgabe von ChaosEngineAI nicht enthalten ist. Es kann hier nicht verwendet werden.",
+    "comesWithSized": "Der Download installiert auch die Engine {engine} (etwa {size}).",
+    "comesWith": "Der Download installiert auch die Engine {engine}.",
+    "status": "Engine {engine} nicht installiert",
+    "needs": "Benötigt {engine}",
+    "alsoInstalls": "Installiert auch {engine}"
   }
 }

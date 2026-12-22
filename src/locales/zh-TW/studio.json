@@ -3505,7 +3505,7 @@
     "cancelledBody": "您取消了這次放大。沒有儲存影像。",
     "cancel": "取消放大",
     "madeFrom": "{width} x {height} 的 {scale} 倍",
-    "engineMissing": null,
+    "engineMissing": "放大功能在 {engine} 上執行，而這份 ChaosEngineAI 不包含它，因此無法在此使用。",
     "engineDetails": null
   },
   "viewer": {
@@ -4589,5 +4589,15 @@
     "caution": "此次執行約需 {peak} GB，而此處模型可用記憶體為 {free} GB。可能會較慢；請先關閉其他應用程式。",
     "modelTooLarge": "此模型在建議尺寸下約需 {need} GB，而此處模型可用記憶體約為 {free} GB。執行可能失敗或非常慢；較小的模型會更合適。",
     "runTooLarge": "這些設定約需 {peak} GB，而此處模型可用記憶體約為 {free} GB。執行很可能失敗；此模型在建議尺寸下約需 {need} GB。"
+  },
+  "engineMissing": {
+    "notInstalled": "此模型在 {engine} 引擎上執行，該引擎尚未安裝。",
+    "manual": "此模型在 {engine} 上執行，需要手動設定：ChaosEngineAI 無法安裝它。",
+    "notIncluded": "此模型在 {engine} 上執行，而這份 ChaosEngineAI 不包含它，因此無法在此使用。",
+    "comesWithSized": "下載時還會安裝它的 {engine} 引擎（約 {size}）。",
+    "comesWith": "下載時還會安裝它的 {engine} 引擎。",
+    "status": "{engine} 引擎未安裝",
+    "needs": "需要 {engine}",
+    "alsoInstalls": "同時安裝 {engine}"
   }
 }

@@ -3505,7 +3505,7 @@
     "cancelledBody": "Cancelaste este escalado. No se guardó ninguna imagen.",
     "cancel": "Cancelar escalado",
     "madeFrom": "{scale}x de {width} x {height}",
-    "engineMissing": null,
+    "engineMissing": "La ampliación funciona con {engine}, que esta copia de ChaosEngineAI no incluye, así que aquí no se puede usar.",
     "engineDetails": null
   },
   "viewer": {
@@ -4589,5 +4589,15 @@
     "caution": "Esta ejecución necesita unos {peak} GB de los {free} GB que un modelo puede usar aquí. Puede ir lenta; cierra antes otras aplicaciones.",
     "modelTooLarge": "Este modelo necesita unos {need} GB en su tamaño recomendado, y aquí un modelo puede usar unos {free} GB. La ejecución puede fallar o ser muy lenta; un modelo más pequeño irá mejor.",
     "runTooLarge": "Estos ajustes necesitan unos {peak} GB, y aquí un modelo puede usar unos {free} GB. Es probable que la ejecución falle; en su tamaño recomendado este modelo necesita unos {need} GB."
+  },
+  "engineMissing": {
+    "notInstalled": "Este modelo funciona con el motor {engine}, que aún no está instalado.",
+    "manual": "Este modelo funciona con {engine}, que hay que configurar a mano: ChaosEngineAI no puede instalarlo.",
+    "notIncluded": "Este modelo funciona con {engine}, que esta copia de ChaosEngineAI no incluye, así que aquí no se puede usar.",
+    "comesWithSized": "La descarga también instala su motor {engine} (unos {size}).",
+    "comesWith": "La descarga también instala su motor {engine}.",
+    "status": "Motor {engine} no instalado",
+    "needs": "Necesita {engine}",
+    "alsoInstalls": "También instala {engine}"
   }
 }

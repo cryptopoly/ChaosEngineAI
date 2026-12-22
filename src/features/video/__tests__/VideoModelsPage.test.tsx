@@ -11,6 +11,7 @@ import {
   makeVideoVariant,
   wan14bRows,
 } from "../../../components/models/__tests__/videoFixtures";
+import { LTX2_MISSING, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
 import { VideoModelsPage, type VideoModelsPageProps } from "../VideoModelsPage";
 
 function render(overrides: Partial<VideoModelsPageProps> = {}): string {
@@ -293,5 +294,29 @@ describe("VideoModelsPage", () => {
     const row = rowMarkup(render({ catalog: [family] }), "fits");
     expect(row).toContain("best-fit-ribbon");
     expect(row).toContain("fit-badge--fits");
+  });
+});
+
+describe("VideoModelsPage while a model's engine is missing (M1, M11)", () => {
+  const button = (row: string, label: string) => row.match(new RegExp(`<button[^>]*aria-label="${label}"[^>]*>`))?.[0] ?? "";
+
+  it("turns Download off with the reason for an engine the app cannot install", () => {
+    const row = rowMarkup(render({ catalog: [makeVideoFamily({}, [makeVideoVariant({ id: "gguf", engineMissing: SDCPP_MISSING })])] }), "gguf");
+    expect(button(row, "Download model")).toContain('disabled=""');
+    expect(button(row, "Download model")).toContain("This model runs on stable-diffusion.cpp");
+    expect(row).toContain("Needs stable-diffusion.cpp");
+  });
+
+  it("keeps a downloaded one in the list and lets it be deleted", () => {
+    const gguf = makeVideoVariant({ id: "gguf", availableLocally: true, hasLocalData: true, localPath: "/m/gguf", engineMissing: SDCPP_MISSING });
+    const row = rowMarkup(render({ catalog: [makeVideoFamily({}, [gguf])] }), "gguf");
+    expect(button(row, "Generate")).toContain('disabled=""');
+    expect(button(row, "Delete model")).not.toContain("disabled");
+  });
+
+  it("says that a download brings an engine the app can install, and leaves Download on", () => {
+    const row = rowMarkup(render({ catalog: [makeVideoFamily({}, [makeVideoVariant({ id: "mac", engineMissing: LTX2_MISSING })])] }), "mac");
+    expect(button(row, "Download model")).not.toContain("disabled");
+    expect(row).toContain("Also installs LTX-2.3 MLX");
   });
 });

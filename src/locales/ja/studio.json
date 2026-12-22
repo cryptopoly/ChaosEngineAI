@@ -3505,7 +3505,7 @@
     "cancelledBody": "このアップスケールをキャンセルしました。画像は保存されていません。",
     "cancel": "アップスケールをキャンセル",
     "madeFrom": "{width} x {height} の {scale} 倍",
-    "engineMissing": null,
+    "engineMissing": "拡大処理は {engine} で動きますが、この ChaosEngineAI には含まれていないため、ここでは使えません。",
     "engineDetails": null
   },
   "viewer": {
@@ -4589,5 +4589,15 @@
     "caution": "この実行には約 {peak} GB が必要で、ここでモデルが使えるのは {free} GB です。遅くなることがあります。先にほかのアプリを閉じてください。",
     "modelTooLarge": "このモデルは推奨サイズで約 {need} GB が必要ですが、ここでモデルが使えるのは約 {free} GB です。失敗するか、とても遅くなることがあります。小さいモデルのほうが適しています。",
     "runTooLarge": "この設定には約 {peak} GB が必要ですが、ここでモデルが使えるのは約 {free} GB です。失敗する可能性が高いです。推奨サイズならこのモデルに必要なのは約 {need} GB です。"
+  },
+  "engineMissing": {
+    "notInstalled": "このモデルは {engine} エンジンで動きますが、まだインストールされていません。",
+    "manual": "このモデルは {engine} で動きます。手動での準備が必要で、ChaosEngineAI からはインストールできません。",
+    "notIncluded": "このモデルは {engine} で動きますが、この ChaosEngineAI には含まれていないため、ここでは使えません。",
+    "comesWithSized": "ダウンロードと同時に {engine} エンジンもインストールされます（約 {size}）。",
+    "comesWith": "ダウンロードと同時に {engine} エンジンもインストールされます。",
+    "status": "{engine} エンジン未インストール",
+    "needs": "{engine} が必要",
+    "alsoInstalls": "{engine} も入ります"
   }
 }

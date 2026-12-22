@@ -4,11 +4,12 @@ import type { ImageModelVariant, ImageRuntimeStatus } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
-import { makeImageFamily, makeImageVariant } from "../../../components/models/__tests__/fixtures";
+import { makeImageFamily, makeImageVariant, MFLUX_MISSING, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
 import { imageMenuItems } from "../imageMenu";
 import { ImageStudioTab, type ImageStudioTabProps } from "../ImageStudioTab";
 
 const noop = () => undefined;
+const NO_INSTALL = { mfluxJob: null, mfluxStatus: null, installingMflux: false, handleInstallMflux: async () => undefined, refreshMfluxStatus: async () => undefined };
 const CUDA_PC = { platform: "Windows", arch: "x86_64", gpuVramTotalGb: 24 };
 
 function runtime(extra: Partial<ImageRuntimeStatus> = {}): ImageRuntimeStatus {
@@ -72,6 +73,7 @@ function props(overrides: Partial<ImageStudioTabProps> = {}, variant?: Partial<I
     onImageSeedInputChange: noop,
     imageOutputs: [],
     recentImageOutputs: [],
+    mfluxInstall: NO_INSTALL,
     onActiveTabChange: noop,
     onOpenImageStudio: noop,
     onOpenImageGallery: noop,
@@ -185,6 +187,32 @@ describe("Image Studio without a real model or runtime (D0166)", () => {
       expect(html, engine).not.toContain("Generate disabled");
       expect(generateButton(html), engine).not.toContain("No diffusers.");
     }
+  });
+});
+
+describe("Image Studio while the model's engine is missing (M1, M11)", () => {
+  const line = (html: string) => html.match(/<span class="studio-status__text"[^>]*>([^<]*)</)?.[1] ?? "";
+
+  it("keeps Generate off and says what is missing, for an engine it can install and one it cannot", () => {
+    for (const gap of [MFLUX_MISSING, SDCPP_MISSING]) {
+      const html = render({}, { engine: gap.engine as "mflux" | "sdcpp", engineMissing: gap });
+      expect(generateButton(html), gap.engine).toContain("disabled");
+      expect(html, gap.engine).toContain(`Generate disabled: This model runs on ${gap.installable ? "the " : ""}${gap.name}`);
+      expect(line(html), gap.engine).toContain(`${gap.name} engine not installed`);
+      expect(html).not.toMatch(/reinstall/i);
+    }
+    // Only the one without an install banner of its own gets the notice (where D0297's button would go).
+    expect(render({}, { engineMissing: SDCPP_MISSING })).toContain('class="callout warning engine-missing"');
+    expect(render({}, { engineMissing: MFLUX_MISSING })).not.toContain("engine-missing");
+  });
+
+  it("offers no download that could not be used, and says what a download brings with it", () => {
+    const button = (html: string) => html.match(/<button[^>]*>Download Model<\/button>/i)?.[0] ?? "";
+    const blocked = render({}, { availableLocally: false, engineMissing: SDCPP_MISSING });
+    expect(button(blocked)).toContain("disabled");
+    const brings = render({}, { availableLocally: false, engineMissing: MFLUX_MISSING });
+    expect(button(brings)).not.toContain("disabled");
+    expect(brings).toContain("The download also installs its mflux engine (about 1.3 GB).");
   });
 });
 

@@ -3505,7 +3505,7 @@
     "cancelledBody": "You cancelled this upscale. No image was saved.",
     "cancel": "Cancel upscale",
     "madeFrom": "{scale}x of {width} x {height}",
-    "engineMissing": "The upscaler's engine is missing from this install. Reinstalling the app puts it back.",
+    "engineMissing": "Upscaling runs on {engine}, which this copy of ChaosEngineAI does not include, so it cannot be used here.",
     "engineDetails": "Details"
   },
   "viewer": {
@@ -4589,5 +4589,15 @@
     "caution": "This run needs about {peak} GB of the {free} GB a model can use here. It may be slow; close other apps first.",
     "modelTooLarge": "This model needs about {need} GB at its recommended size, and a model can use about {free} GB here. The run may fail or be very slow; a smaller model will work better.",
     "runTooLarge": "These settings need about {peak} GB, and a model can use about {free} GB here. The run is likely to fail; at its recommended size this model needs about {need} GB."
+  },
+  "engineMissing": {
+    "notInstalled": "This model runs on the {engine} engine, which is not installed yet.",
+    "manual": "This model runs on {engine}, which needs a manual set-up: ChaosEngineAI cannot install it.",
+    "notIncluded": "This model runs on {engine}, which this copy of ChaosEngineAI does not include, so it cannot be used here.",
+    "comesWithSized": "The download also installs its {engine} engine (about {size}).",
+    "comesWith": "The download also installs its {engine} engine.",
+    "status": "{engine} engine not installed",
+    "needs": "Needs {engine}",
+    "alsoInstalls": "Also installs {engine}"
   }
 }

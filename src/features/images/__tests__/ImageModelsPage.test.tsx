@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { DownloadStatus } from "../../../api";
 import type { ImageModelFamily, ImageModelVariant } from "../../../types";
 import type { ModelAvailabilityFilter } from "../../../components/models";
-import { makeImageFamily, makeImageVariant } from "../../../components/models/__tests__/fixtures";
+import { makeImageFamily, makeImageVariant, MFLUX_MISSING, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
 import { ImageModelsPage, type ImageModelsPageProps } from "../ImageModelsPage";
 
 const MAC = { platform: "Darwin", arch: "arm64", gpuVramTotalGb: null };
@@ -209,5 +209,29 @@ describe("ImageModelsPage", () => {
     // Where it comes from is in the expanded row.
     expect(row).not.toContain("Black Forest Labs · FLUX");
     expect(row).toContain('aria-expanded="false"');
+  });
+});
+
+describe("ImageModelsPage while a model's engine is missing (M1, M11)", () => {
+  const button = (row: string, label: string) => row.match(new RegExp(`<button[^>]*aria-label="${label}"[^>]*>`))?.[0] ?? "";
+
+  it("turns Download off with the reason for an engine the app cannot install", () => {
+    const row = rowMarkup(render({ catalog: [makeImageFamily({}, [makeImageVariant({ id: "gguf", engineMissing: SDCPP_MISSING })])] }), "gguf");
+    expect(button(row, "Download model")).toContain('disabled=""');
+    expect(button(row, "Download model")).toContain("This model runs on stable-diffusion.cpp");
+    expect(row).toContain("Needs stable-diffusion.cpp");
+  });
+
+  it("keeps a downloaded one in the list and lets it be deleted", () => {
+    const gguf = makeImageVariant({ id: "gguf", availableLocally: true, hasLocalData: true, localPath: "/m/gguf", engineMissing: SDCPP_MISSING });
+    const row = rowMarkup(render({ catalog: [makeImageFamily({}, [gguf])] }), "gguf");
+    expect(button(row, "Generate")).toContain('disabled=""');
+    expect(button(row, "Delete model")).not.toContain("disabled");
+  });
+
+  it("says that a download brings an engine the app can install, and leaves Download on", () => {
+    const row = rowMarkup(render({ catalog: [makeImageFamily({}, [makeImageVariant({ id: "mac", engineMissing: MFLUX_MISSING })])] }), "mac");
+    expect(button(row, "Download model")).not.toContain("disabled");
+    expect(row).toContain("Also installs mflux");
   });
 });

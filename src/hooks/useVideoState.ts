@@ -59,6 +59,7 @@ import type { VideoDiscoverTaskFilter } from "../types/video";
 import type { DiscoverSort } from "../types/image";
 import { compareDiscoverVariants } from "../utils";
 import type { InputImage } from "../components/InputImagePicker";
+import { useLtx2Install } from "./useLtx2Install";
 import {
   DEFAULT_VIDEO_FPS,
   DEFAULT_VIDEO_GUIDANCE,
@@ -526,7 +527,17 @@ export function useVideoState(
   }
 
   // ── Download handlers ───────────────────────────────────────
+  // One install job for the whole app: a download on the Models page starts it, the Studio's banner shows it.
+  const ltx2Install = useLtx2Install(refreshVideoData);
+
   async function handleVideoDownload(repo: string, modelId?: string) {
+    // The engine the row runs on comes with its download (M11).
+    const gap = modelId ? findVideoVariantById(videoCatalog, modelId)?.engineMissing : null;
+    if (gap?.engine === "ltx2-mlx" && !ltx2Install.installingLtx2) {
+      ltx2Install.handleInstallLtx2().catch((err) => setError(err instanceof Error ? err.message : String(err)));
+    } else if (gap?.engine === "mlx-video" && !installingMlxVideo) {
+      void handleInstallMlxVideo();
+    }
     return handleVideoDownloadAction(repo, modelId, {
       setActiveVideoDownloads,
       setError,
@@ -902,6 +913,7 @@ export function useVideoState(
     installingMlxVideo,
     refreshMlxVideoStatus,
     handleInstallMlxVideo,
+    ltx2Install,
     openVideoStudio,
     gpuBundleJob,
   };
@@ -911,10 +923,13 @@ export function useVideoState(
   }
 
   async function handleInstallMlxVideo(): Promise<InstallResult> {
-    return handleInstallMlxVideoAction({
+    const result = await handleInstallMlxVideoAction({
       setInstallingMlxVideo,
       setMlxVideoStatus,
       setError,
     });
+    // The catalogue marks the rows whose engine is missing: read it again.
+    if (result.ok) void refreshVideoData();
+    return result;
   }
 }

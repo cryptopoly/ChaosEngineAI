@@ -2,22 +2,36 @@
 
 Every image and video row says what pictures it takes, in the form the screens read; a job has at most one best and
 one faster pick, each a row that runs on this computer, never a territory-limited one nor one whose engine is missing
-and cannot be installed from the app (M1); a row whose engine is missing says so, and the pick with it; a pick whose licence
+and cannot be installed from the app (M1); a row whose engine is missing says so, and the pick with it, and a picture
+asked of it is refused with the reason (no model runs); a pick whose licence
 limits commercial use names it; and the still-models list a film reads carries the same answer per row. The
-function takes the suite module ``h`` and returns ``(status, reason, detail)``; it only reads the catalogues.
+function takes the suite module ``h`` and returns ``(status, reason, detail)``; it makes nothing.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from e2e_phases.rtx4090_pass import _call
+from e2e_phases.rtx4090_pass import _call, _detail
 
 _USES = {"image": {"none", "look", "redraw"}, "video": {"none", "start"}}
 
 
+def _refused_without_its_engine(h: Any, row: dict[str, Any]) -> str | None:
+    """What is wrong with the answer to a picture asked of a row whose engine is missing, or None."""
+    code, body = _call(h, "POST", "/api/images/generate", {
+        "modelId": row.get("id"), "prompt": "A red cube on a table", "width": 512, "height": 512, "steps": 1,
+    }, timeout=60.0)
+    name = str(row["engineMissing"].get("name"))
+    # 503 is the memory gate, which answers first on a full computer.
+    if code == 503 or (code == 409 and name in _detail(body)):
+        return None
+    return f"{row.get('id')} needs {name}, which is missing, but Generate answered HTTP {code}: {_detail(body)[:200]}"
+
+
 def advice_and_picture_inputs(h: Any) -> tuple[str, str, dict[str, Any]]:
     picks: dict[str, str] = {}
+    without_engine: dict[str, dict[str, Any]] = {}
     for kind, route in (("image", "/api/images/catalog"), ("video", "/api/video/catalog"), ("music", "/api/music/catalog")):
         code, body = _call(h, "GET", route, timeout=60.0)
         if code != 200 or not isinstance(body, dict):
@@ -41,6 +55,8 @@ def advice_and_picture_inputs(h: Any) -> tuple[str, str, dict[str, Any]]:
                         return "fail", f"{row.get('id')} does not say whether its engine is installed", {}
                     if gap and not (str(gap.get("name") or "") and str(gap.get("message") or "")):
                         return "fail", f"{row.get('id')}: the missing engine is not named", {}
+                    if kind == "image" and gap and not row.get("territoryGate"):
+                        without_engine.setdefault(str(gap["name"]), row)
                 for pick in row.get("advice") or []:
                     if gap and not gap.get("installable"):
                         return "fail", f"{row.get('id')} is recommended, but its engine ({gap.get('name')}) cannot be installed here", {}
@@ -69,6 +85,10 @@ def advice_and_picture_inputs(h: Any) -> tuple[str, str, dict[str, Any]]:
         for job, which in seen:
             if which == "faster" and (job, "best") not in seen:
                 return "fail", f"{job} has a faster pick and no best one", {}
+    for row in without_engine.values():
+        problem = _refused_without_its_engine(h, row)
+        if problem:
+            return "fail", problem, {}
     # Voice Studio: the marks rest on the app's own defaults, so every one says its evidence is thin.
     code, body = _call(h, "GET", "/api/voice/models", timeout=60.0)
     if code != 200 or not isinstance(body, dict):
@@ -106,4 +126,4 @@ def advice_and_picture_inputs(h: Any) -> tuple[str, str, dict[str, Any]]:
     keeps = [model for model, row in rows.items() if row["pictureInput"]["use"] == "look"]
     if keeps and rows.get(str(body.get("fast")), {}).get("pictureInput", {}).get("use") != "look":
         return "fail", "a model that keeps a character's look is installed, but Automatic for a film with a cast picks another", {}
-    return "pass", "", {"picks": picks, "stillModelsThatKeepALook": len(keeps)}
+    return "pass", "", {"picks": picks, "stillModelsThatKeepALook": len(keeps), "enginesMissing": sorted(without_engine)}

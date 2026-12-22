@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Disclosure } from "../../components/Disclosure";
+import { EngineMissingNotice, UPSCALER_ENGINE } from "../../components/EngineMissingNotice";
 import { InputImagePicker } from "../../components/InputImagePicker";
 import { LicenceChip } from "../../components/LicenceChip";
 import type { ImageUpscale } from "../../hooks/useImageUpscale";
@@ -90,18 +91,20 @@ function OpenDialog({ upscale, gallery, imageBusy, onDownload, onCancelDownload,
           </div>
           {statusError ? <p className="error-text">{statusError}</p> : null}
           {status && !status.engineAvailable ? (
-            <div className="callout error">
-              <p>
-                {t("imageUpscale.engineMissing", {
-                  defaultValue: "The upscaler's engine is missing from this install. Reinstalling the app puts it back.",
+            <>
+              <EngineMissingNotice
+                gap={UPSCALER_ENGINE}
+                text={t("imageUpscale.engineMissing", {
+                  engine: UPSCALER_ENGINE.name,
+                  defaultValue: "Upscaling runs on {engine}, which this copy of ChaosEngineAI does not include, so it cannot be used here.",
                 })}
-              </p>
+              />
               {status.engineReason ? (
                 <Disclosure id="upscale-engine-reason" title={t("imageUpscale.engineDetails", { defaultValue: "Details" })}>
                   <p className="muted-text">{status.engineReason}</p>
                 </Disclosure>
               ) : null}
-            </div>
+            </>
           ) : null}
           {/* The download cannot help while the engine is missing: it is offered once the engine is there. */}
           {status && status.engineAvailable && !status.installed ? (

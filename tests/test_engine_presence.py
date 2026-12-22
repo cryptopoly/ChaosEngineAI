@@ -228,3 +228,23 @@ class ProbeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RunsWithoutTheEngineTests(unittest.TestCase):
+    def test_a_picture_and_a_clip_are_refused_with_the_reason_before_anything_loads(self):
+        from backend_service import app
+        from backend_service.image_runtime import ImageRuntimeUnavailableError
+        from backend_service.models import ImageGenerationRequest, VideoGenerationRequest
+
+        manager = mock.Mock()
+        with absent("sdcpp", "ltx2-mlx"):
+            # The class the image route answers with a plain 409.
+            with self.assertRaises(ImageRuntimeUnavailableError) as picture:
+                app._generate_image_artifacts(
+                    ImageGenerationRequest(modelId="x", prompt="x"), ROWS["leejet/Qwen-Image-2.1-GGUF-q4k"], manager)
+            with self.assertRaises(RuntimeError) as clip:
+                app._generate_video_artifact(
+                    VideoGenerationRequest(modelId="x", prompt="x"), ROWS["dgrauet/ltx-2.5-mlx-q4"], manager)
+        self.assertIn("stable-diffusion.cpp", str(picture.exception))
+        self.assertIn("LTX-2.3 MLX", str(clip.exception))
+        manager.generate.assert_not_called()

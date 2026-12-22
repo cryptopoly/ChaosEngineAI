@@ -16,6 +16,8 @@ import type { ImageModelFamily, ImageModelVariant } from "../../types";
 import type { DiscoverSort, ImageDiscoverAccessFilter, ImageDiscoverTaskFilter } from "../../types/image";
 import type { NativeBackendStatus } from "../../types/server";
 import type { TabRequest } from "../../constants/tabRedirects";
+import { EngineMissingBadge, EngineMissingDetail } from "../../components/EngineMissingNotice";
+import { engineBlockedText } from "../../components/studio/engineText";
 import { LicenceNote, TerritoryChip } from "../../components/LicenceChip";
 import { TerritoryGateNotice } from "../../components/TerritoryGateNotice";
 import {
@@ -72,7 +74,8 @@ export interface ImageModelsPageProps {
   hostSystem?: HostLike;
   onActiveTabChange: (tab: TabRequest) => void;
   onOpenImageStudio: (modelId?: string) => void;
-  onImageDownload: (repo: string) => void;
+  /** ``modelId`` tells the rows of one repo apart: it decides which engine the download brings (M11). */
+  onImageDownload: (repo: string, modelId?: string) => void;
   onCancelImageDownload: (repo: string) => void;
   onDeleteImageDownload: (repo: string) => void;
   onOpenExternalUrl: (url: string) => void;
@@ -312,6 +315,9 @@ export function ImageModelsPage({
     const license = variant.licence ? null : formatImageLicenseLabel(entry.license);
     const friendlyError = formatImageAccessError(download?.error, variant);
     const needsGatedAccess = isGatedImageAccessError(download?.error);
+    // Its engine is missing (M1). A row this computer cannot run anyway says that instead.
+    const engineGap = entry.hostCompatible ? variant.engineMissing ?? null : null;
+    const onDisk = status.state === "installed";
 
     const badges = (
       <>
@@ -331,8 +337,9 @@ export function ImageModelsPage({
     );
 
     const notices =
-      entry.trackedOnly || variant.licence?.territoryRestricted ? (
+      entry.trackedOnly || variant.licence?.territoryRestricted || engineGap ? (
         <>
+          <EngineMissingBadge gap={engineGap} installed={onDisk} />
           <TerritoryChip licence={variant.licence} />
           {entry.trackedOnly ? (
             <span className="badge muted" title={trackedOnlyTitle}>
@@ -371,7 +378,8 @@ export function ImageModelsPage({
         status={status}
         trackedOnly={entry.trackedOnly}
         trackedOnlyTitle={trackedOnlyTitle}
-        onDownload={() => onImageDownload(entry.downloadKey)}
+        blocked={engineBlockedText(engineGap)}
+        onDownload={() => onImageDownload(entry.downloadKey, entry.id)}
         onPause={() => onCancelImageDownload(download?.repo ?? entry.downloadKey)}
         onCancel={() => onDeleteImageDownload(entry.deleteTarget)}
         onDeleteModel={() => {
@@ -407,6 +415,7 @@ export function ImageModelsPage({
 
     const detail = () => (
       <>
+        <EngineMissingDetail gap={engineGap} installed={onDisk} />
         {entry.note ? <p className="models-card__note">{entry.note}</p> : null}
         <ModelDetailList
           items={[

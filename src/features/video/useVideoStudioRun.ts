@@ -7,6 +7,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cautionCoveredByFit, readVariantFit } from "../../components/models/fit";
 import { recommendationRows } from "../../components/recommendedSettings";
+import { engineMissingText } from "../../components/studio/engineText";
 import { NO_ACK, ackKey, dangerBlocked, isAcked, type DangerAck } from "../../components/studioGating";
 import { runEstimateBasis } from "../../components/studioSummary";
 import { useBusyAdvice } from "../../hooks/useBusyAdvice";
@@ -81,6 +82,8 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
           defaultValue: "{name} is not installed locally yet.",
           name: selectedVideoVariant.name,
         })
+      : selectedVideoVariant.engineMissing
+        ? engineMissingText(selectedVideoVariant.engineMissing)
       : gpuBundleRestartRequired
         ? t("videoStudio.disabled.restartRequired", {
             defaultValue: "Restart the backend to activate the newly installed GPU runtime before generating.",

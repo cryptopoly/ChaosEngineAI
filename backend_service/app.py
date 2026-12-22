@@ -488,13 +488,13 @@ def _resolve_image_size(
     return width, height, " ".join(size_notes)
 
 
-def _require_engine(variant: dict[str, Any]) -> None:
+def _require_engine(variant: dict[str, Any], error: type[RuntimeError] = RuntimeError) -> None:
     """Refuse a run whose engine is not installed, in the words the screens use (M1), before anything is loaded."""
     from backend_service.helpers.engine_presence import missing_engine
 
     gap = missing_engine(variant)
     if gap:
-        raise RuntimeError(f"{variant.get('name') or 'This model'} cannot run yet. {gap['message']}")
+        raise error(f"{variant.get('name') or 'This model'} cannot run yet. {gap['message']}")
 
 
 def _generate_image_artifacts(
@@ -503,9 +503,9 @@ def _generate_image_artifacts(
     runtime_manager: ImageRuntimeManager | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     import logging
-    from backend_service.image_runtime import ImageGenerationConfig, ImageRuntimeManager
+    from backend_service.image_runtime import ImageGenerationConfig, ImageRuntimeManager, ImageRuntimeUnavailableError
 
-    _require_engine(variant)
+    _require_engine(variant, ImageRuntimeUnavailableError)
     logger = logging.getLogger("chaosengine.images")
     effective_width, effective_height, size_note = _resolve_image_size(request, variant)
     logger.info("Generating image: model=%s repo=%s size=%dx%d steps=%d draft=%s",

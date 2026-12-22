@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useLtx2Install } from "../hooks/useLtx2Install";
+import type { UseLtx2InstallReturn } from "../hooks/useLtx2Install";
 import { InstallLogPanel } from "./InstallLogPanel";
 
 interface Ltx2EngineBannerProps {
   /** Only models that run on the LTX-2.3 MLX engine show the banner. */
   modelNeedsLtx2: boolean;
-  /** Called once an install finishes, so the caller can refresh its model list. */
-  onInstalled?: () => void | Promise<void>;
+  /** The one install job of the app (``useLtx2Install``): a download on the Models page can have started it. */
+  install: UseLtx2InstallReturn;
   /** Told whether the banner is showing (the engine is needed and missing), so a status line can say so too. */
   onMissingChange?: (missing: boolean) => void;
 }
@@ -18,9 +18,9 @@ interface Ltx2EngineBannerProps {
  * environment. Renders nothing when the model does not need it, the engine is
  * already there, or this machine cannot run it.
  */
-export function Ltx2EngineBanner({ modelNeedsLtx2, onInstalled, onMissingChange }: Ltx2EngineBannerProps) {
+export function Ltx2EngineBanner({ modelNeedsLtx2, install, onMissingChange }: Ltx2EngineBannerProps) {
   const { t } = useTranslation("studio");
-  const { ltx2Job, ltx2Status, installingLtx2, handleInstallLtx2, refreshLtx2Status } = useLtx2Install(onInstalled);
+  const { ltx2Job, ltx2Status, installingLtx2, handleInstallLtx2, refreshLtx2Status } = install;
 
   useEffect(() => {
     if (modelNeedsLtx2) void refreshLtx2Status();

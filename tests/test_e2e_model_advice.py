@@ -55,6 +55,9 @@ class Suite:
     def _voice_http(self, method, path, body=None, content_type=None, timeout=60.0):
         if path not in self.payloads:
             return 404, b"{}"
+        if path == "/api/images/generate":
+            code, detail = self.payloads[path]
+            return code, json.dumps({"detail": detail}).encode("utf-8")
         return 200, json.dumps(self.payloads[path]).encode("utf-8")
 
 
@@ -93,6 +96,21 @@ class ModelAdviceCheckTests(unittest.TestCase):
         gap = {"engine": "mflux", "name": "mflux", "installable": True, "message": "It needs it."}
         status, reason, _ = self.run_check(lambda p: self.images(p)[1].update(engineMissing=gap))
         self.assertEqual((status, reason), ("fail", "qwen: the pick does not say its engine is missing"))
+
+    def test_a_run_without_its_engine_is_refused_with_the_reason(self):
+        gap = {"engine": "sdcpp", "name": "stable-diffusion.cpp", "installable": False, "message": "It needs it."}
+
+        def answer(code, detail):
+            def change(payloads):
+                self.images(payloads)[2].update(engineMissing=gap)
+                payloads["/api/images/generate"] = (code, detail)
+            return self.run_check(change)
+
+        status, _, detail = answer(409, "Iris cannot run yet. It runs on stable-diffusion.cpp.")
+        self.assertEqual((status, detail["enginesMissing"]), ("pass", ["stable-diffusion.cpp"]))
+        self.assertEqual(answer(503, "Not enough memory free.")[0], "pass")
+        self.assertIn("Generate answered HTTP 200", answer(200, "")[1])
+        self.assertIn("Generate answered HTTP 409", answer(409, "Not ready.")[1])
 
     def test_a_pick_that_does_not_run_here(self):
         status, reason, _ = self.run_check(lambda p: self.images(p)[1].update(fit={"status": "wont-fit"}))

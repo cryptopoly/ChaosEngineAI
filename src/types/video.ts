@@ -121,6 +121,8 @@ export interface VideoModelVariant {
   pictureInput?: import("./advice").PictureInput;
   /** The jobs this row is the recommended (or the much faster) pick for on this computer. */
   advice?: import("./advice").ModelAdvicePick[];
+  /** Set while the program this row runs on is not installed (M1). */
+  engineMissing?: import("./advice").EngineMissing | null;
   /** Settings that work best for this model on this machine (Studio panel). */
   recommendedSettings?: RecommendedSettings | null;
   /** Largest allowed edge in px for this model; the Studio inputs clamp to it (default 4096). */

@@ -33,6 +33,7 @@ import {
 } from "../features/image/galleryActions";
 
 import { useImageUpscale } from "./useImageUpscale";
+import { useMfluxInstall } from "./useMfluxInstall";
 import { IMAGE_RATIO_PRESETS, IMAGE_QUALITY_PRESETS } from "../constants";
 import {
   flattenImageVariants,
@@ -433,7 +434,15 @@ export function useImageState(
     }
   }
 
-  function handleImageDownload(repo: string): Promise<void> {
+  // One install job for the whole app: a download on the Models page starts it, the Studio's banner shows it.
+  const mfluxInstall = useMfluxInstall(refreshImageData);
+
+  function handleImageDownload(repo: string, modelId?: string): Promise<void> {
+    // The engine the row runs on comes with its download (M11).
+    const gap = modelId ? findImageVariantById(imageCatalog, modelId)?.engineMissing : null;
+    if (gap?.engine === "mflux" && !mfluxInstall.installingMflux) {
+      mfluxInstall.handleInstallMflux().catch((err) => setError(err instanceof Error ? err.message : String(err)));
+    }
     return startImageDownload(repo, { setActiveImageDownloads, setError, refreshImageData });
   }
 
@@ -884,6 +893,7 @@ export function useImageState(
     refreshImageData,
     refreshImageOutputs,
     handleImageDownload,
+    mfluxInstall,
     handleCancelImageDownload,
     handleDeleteImageDownload,
     applyImageRatioPreset,

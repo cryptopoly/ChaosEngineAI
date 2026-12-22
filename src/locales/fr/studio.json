@@ -3505,7 +3505,7 @@
     "cancelledBody": "Vous avez annulé cet agrandissement. Aucune image n’a été enregistrée.",
     "cancel": "Annuler l’agrandissement",
     "madeFrom": "{scale}x de {width} x {height}",
-    "engineMissing": null,
+    "engineMissing": "L’agrandissement fonctionne avec {engine}, que cette copie de ChaosEngineAI ne contient pas : il est inutilisable ici.",
     "engineDetails": null
   },
   "viewer": {
@@ -4589,5 +4589,15 @@
     "caution": "Cette génération demande environ {peak} Go sur les {free} Go qu’un modèle peut utiliser ici. Elle peut être lente ; fermez d’abord les autres applications.",
     "modelTooLarge": "Ce modèle demande environ {need} Go à sa taille recommandée, et un modèle peut utiliser environ {free} Go ici. La génération peut échouer ou être très lente ; un modèle plus petit conviendra mieux.",
     "runTooLarge": "Ces réglages demandent environ {peak} Go, et un modèle peut utiliser environ {free} Go ici. La génération risque fort d’échouer ; à sa taille recommandée, ce modèle demande environ {need} Go."
+  },
+  "engineMissing": {
+    "notInstalled": "Ce modèle fonctionne avec le moteur {engine}, qui n’est pas encore installé.",
+    "manual": "Ce modèle fonctionne avec {engine}, à configurer à la main : ChaosEngineAI ne peut pas l’installer.",
+    "notIncluded": "Ce modèle fonctionne avec {engine}, que cette copie de ChaosEngineAI ne contient pas : il est inutilisable ici.",
+    "comesWithSized": "Le téléchargement installe aussi son moteur {engine} (environ {size}).",
+    "comesWith": "Le téléchargement installe aussi son moteur {engine}.",
+    "status": "Moteur {engine} non installé",
+    "needs": "Nécessite {engine}",
+    "alsoInstalls": "Installe aussi {engine}"
   }
 }

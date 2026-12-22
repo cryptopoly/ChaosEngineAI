@@ -272,6 +272,7 @@ export function ImageStudioTab(props: ImageStudioTabProps) {
             checking={modelsChecking}
             hasPictures={imageReferences.length > 0}
             onGetModel={() => onActiveTabChange(modelsPageRequest("image", "available"))}
+            mfluxInstall={props.mfluxInstall}
           />
         }
         inputs={<ImageStudioInputs {...props} hasInstalledImageModels={hasInstalledImageModels || modelsChecking} selectedImageDownload={selectedImageDownload} />}

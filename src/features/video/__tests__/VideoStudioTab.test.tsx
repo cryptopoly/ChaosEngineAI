@@ -5,12 +5,14 @@ import type { VideoModelVariant, VideoRuntimeStatus } from "../../../types";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 import { CUDA_PC, MAC, makeVideoFamily, makeVideoVariant } from "../../../components/models/__tests__/videoFixtures";
+import { LTX2_MISSING, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
 import { VideoStudioTab, type VideoStudioTabProps } from "../VideoStudioTab";
 import { videoMenuItems } from "../videoMenu";
 import { capacityLine, deviceLabel } from "../videoCapacity";
 import { DEFAULT_VIDEO_NEGATIVE_PROMPT } from "../../../hooks/videoStateDefaults";
 
 const noop = () => undefined;
+const NO_INSTALL = { ltx2Job: null, ltx2Status: null, installingLtx2: false, handleInstallLtx2: async () => undefined, refreshLtx2Status: async () => undefined };
 
 function runtime(extra: Partial<VideoRuntimeStatus> = {}): VideoRuntimeStatus {
   return {
@@ -78,6 +80,7 @@ function props(overrides: Partial<VideoStudioTabProps> = {}, variant?: Partial<V
     onVideoEnableLtxRefinerChange: noop,
     videoCfgDecay: true,
     onVideoCfgDecayChange: noop,
+    ltx2Install: NO_INSTALL,
     videoPreviewVae: false,
     onVideoPreviewVaeChange: noop,
     videoFp8LayerwiseCasting: false,
@@ -418,6 +421,19 @@ describe("Video Studio on the split shell (D0173 to D0175)", () => {
     const none = line(render({ selectedVideoLoaded: true, videoRuntimeStatus: runtime({ realGenerationAvailable: false, message: "No supported device." }) }));
     expect(none).toContain("Video engine not installed");
     expect(none).not.toContain("Ready");
+  });
+
+  it("keeps Generate off and says what is missing while the model's engine is not there (M1, M11)", () => {
+    for (const gap of [LTX2_MISSING, SDCPP_MISSING]) {
+      const html = render({}, { engineMissing: gap });
+      expect(generateButton(html), gap.engine).toContain("disabled");
+      expect(html, gap.engine).toContain(`Generate disabled: This model runs on ${gap.installable ? "the " : ""}${gap.name}`);
+      expect(html, gap.engine).toContain(`${gap.name} engine not installed`);
+      // A model still to download: only one whose engine can be had offers it.
+      const missing = render({}, { availableLocally: false, hasLocalData: true, engineMissing: gap });
+      const button = missing.match(/<button[^>]*>Download model<\/button>/)?.[0] ?? "";
+      expect(button.includes("disabled"), gap.engine).toBe(!gap.installable);
+    }
   });
 
   it("offers a Download on the status line for a model that is not on disk", () => {

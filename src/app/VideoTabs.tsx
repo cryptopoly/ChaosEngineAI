@@ -150,6 +150,7 @@ export function VideoStudioView({ ctx }: { ctx: AppTabContext }) {
       onPreloadVideoModel={(variant) => void videoState.handlePreloadVideoModel(variant)}
       onUnloadVideoModel={(variant) => void videoState.handleUnloadVideoModel(variant)}
       onVideoDownload={(repo, modelId) => void videoState.handleVideoDownload(repo, modelId)}
+      ltx2Install={videoState.ltx2Install}
       onGenerateVideo={() => void videoState.handleVideoGenerate()}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
       onRestartServer={() => void handleRestartServer()}

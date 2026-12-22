@@ -11,6 +11,19 @@ export interface PictureInput {
   soundGuide: boolean;
 }
 
+/** What a row lacks to run: the program its model runs on (backend `helpers/engine_presence.py`). */
+export interface EngineMissing {
+  /** `sdcpp`, `mflux`, `ltx2-mlx`, `mlx-video` or `nunchaku`. */
+  engine: string;
+  name: string;
+  /** The app can install it; the model then stays recommended and its download brings the engine. */
+  installable: boolean;
+  /** What the installer downloads, GB, when known. */
+  downloadGb: number | null;
+  /** The backend's sentence, as an API caller gets it. */
+  message: string;
+}
+
 /** A job the catalogue ranks models for (backend `catalog/advice.py`). */
 export type AdviceJob =
   | "pictures"
@@ -42,6 +55,8 @@ export interface ModelAdvicePick {
   installed: boolean;
   sizeGb?: number | null;
   gated: boolean;
+  /** Its engine is not installed yet; only one the app can install is ever recommended. */
+  engineMissing?: EngineMissing | null;
   /** On the best pick that fits: a better-ranked model that is only a tight fit on this computer. */
   better?: { id: string; name: string } | null;
   seconds?: number | null;

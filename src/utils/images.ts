@@ -13,13 +13,14 @@ export function defaultImageVariantForFamily(family?: ImageModelFamily | null): 
   return family.variants.find((variant) => variant.id === family.defaultVariantId) ?? family.variants[0] ?? null;
 }
 
-/** FU-478: true when the row's engine is known to be missing here: a Nunchaku row while the Nunchaku package
- * is not installed. ``nunchakuAvailable`` is ``null`` until the backend has said, which counts as not missing. */
+/** FU-478: true when the row's engine is known to be missing here: the backend's mark (M1), or a Nunchaku row
+ * while the Nunchaku package is not installed. ``nunchakuAvailable`` is ``null`` until the backend has said, which
+ * counts as not missing. */
 export function imageVariantEngineMissing(
-  variant: Pick<ImageModelVariant, "nunchakuRepo">,
+  variant: Pick<ImageModelVariant, "nunchakuRepo" | "engineMissing">,
   nunchakuAvailable: boolean | null,
 ): boolean {
-  return Boolean(variant.nunchakuRepo) && nunchakuAvailable === false;
+  return Boolean(variant.engineMissing) || (Boolean(variant.nunchakuRepo) && nunchakuAvailable === false);
 }
 
 /** The row Image Studio opens on: the first installed row that can run here, else the first family's default. */

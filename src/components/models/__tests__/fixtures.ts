@@ -1,5 +1,12 @@
 import type { ImageModelFamily, ImageModelVariant } from "../../../types";
 
+/** An engine the catalogue marks as missing: one the app cannot install, and one it can. */
+export const SDCPP_MISSING = {
+  engine: "sdcpp", name: "stable-diffusion.cpp", installable: false, downloadGb: null, message: "Needs stable-diffusion.cpp.",
+};
+export const MFLUX_MISSING = { engine: "mflux", name: "mflux", installable: true, downloadGb: 1.3, message: "Needs mflux." };
+export const LTX2_MISSING = { engine: "ltx2-mlx", name: "LTX-2.3 MLX", installable: true, downloadGb: 1, message: "Needs LTX-2.3 MLX." };
+
 export function makeImageVariant(overrides: Partial<ImageModelVariant> = {}): ImageModelVariant {
   return {
     id: "black-forest-labs/FLUX.1-schnell",

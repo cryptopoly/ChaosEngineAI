@@ -51,8 +51,33 @@ class Protocol:
             self.out.flush()
 
 
+def _windows_footprint_bytes() -> int | None:
+    """Working set of this process from ``GetProcessMemoryInfo`` (as ``music_worker``: no psutil in the venvs)."""
+    try:
+        from ctypes import wintypes
+
+        class Counters(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD)] + [
+                (name, ctypes.c_size_t) for name in (
+                    "PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage",
+                    "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage",
+                    "PrivateUsage")]
+
+        counters = Counters()
+        counters.cb = ctypes.sizeof(Counters)
+        kernel32 = ctypes.WinDLL("kernel32")
+        kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+        psapi = ctypes.WinDLL("psapi")
+        psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
+        if not psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+            return None
+        return int(counters.WorkingSetSize)
+    except (OSError, AttributeError, ValueError):
+        return None
+
+
 def footprint_gb() -> float | None:
-    """``phys_footprint`` on macOS (includes Metal buffers), else peak RSS; GB."""
+    """``phys_footprint`` on macOS (includes Metal buffers), the working set on Windows, else peak RSS; GB."""
     value: int | None = None
     if sys.platform == "darwin":
         try:
@@ -62,6 +87,8 @@ def footprint_gb() -> float | None:
                 value = int(buf[9])
         except (OSError, AttributeError):
             value = None
+    elif sys.platform == "win32":
+        value = _windows_footprint_bytes()
     if value is None:
         try:
             import resource

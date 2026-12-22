@@ -15,12 +15,13 @@ import threading
 import time
 import unittest
 import unittest.mock
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 import uvicorn
 
 from backend_service.app import create_app
+from tests.fixtures.local_http import LocalHTTPServer
 
 CLI = Path(__file__).resolve().parents[1] / "scripts" / "chaosengine-cli"
 TOKEN = "cli-test-token-7f3a"
@@ -69,7 +70,7 @@ class _StubHandler(BaseHTTPRequestHandler):
 class CliTokenStubTests(unittest.TestCase):
     def setUp(self):
         _StubHandler.seen = []
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), _StubHandler)
+        self.server = LocalHTTPServer(("127.0.0.1", 0), _StubHandler)
         self.port = self.server.server_address[1]
         thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         thread.start()

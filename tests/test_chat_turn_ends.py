@@ -344,7 +344,8 @@ class EndedEngineTests(_Base):
     """SC-5: llama-server crashed. The real controller and engine, and a small server in its place."""
 
     SERVER = """
-import http.server, os, sys
+import http.server, os, socket, sys
+socket.getfqdn = str  # no DNS question at the start (tests/fixtures/local_http.py)
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         self.rfile.read(int(self.headers["Content-Length"]))

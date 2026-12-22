@@ -134,16 +134,17 @@ export function FileMissing() {
 export function FlowTile({ projectId, take, kind, name, picked, lost = false, badges, disabled, disabledTitle, onPick, onOpen, tools, caption = false }: FlowTileProps) {
   const { t } = useTranslation("studio");
   const [playing, setPlaying] = useState(false);
+  const [gone, setGone] = useState(false); // the picture's own file, also when the film plays the clip made from it
   const play = (on: boolean) => setPlaying(on && kind === "clip" && motionAllowed());
   const marks = (
     <span className={caption ? "flow-tile__caption" : "flow-tile__badges"}>
-      {lost ? <FileMissing /> : picked ? <span className="badge accent">{t("flow.pictures.tile.inFilm", { defaultValue: "In the film" })}</span> : null}
+      {lost || gone ? <FileMissing /> : picked ? <span className="badge accent">{t("flow.pictures.tile.inFilm", { defaultValue: "In the film" })}</span> : null}
       {badges}
     </span>
   );
   const frame = (
     <>
-      {kind === "clip" ? <HoverClip projectId={projectId} take={take} playing={playing} /> : <ProjectImage projectId={projectId} rel={take.still} version={take.hashes.still} className="flow-tile__media" thumb={256} />}
+      {kind === "clip" ? <HoverClip projectId={projectId} take={take} playing={playing} /> : <ProjectImage projectId={projectId} rel={take.still} version={take.hashes.still} className="flow-tile__media" thumb={256} onGone={setGone} />}
       <button
         type="button"
         className="flow-tile__hit"

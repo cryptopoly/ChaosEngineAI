@@ -3,6 +3,7 @@
  * (a click picks one for the film), the ones on their way, "Make at full size" on a draft, and Variations: 1, 2 or 4
  * more clips from the picked picture at the shot's size, with what they take.
  */
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardFailure, StoryboardProject, StoryboardQuality, StoryboardShot, VariationCount } from "../../../../types";
 import { failureSentence } from "../../failureText";
@@ -78,6 +79,8 @@ export function ClipRow(props: ClipRowProps) {
   const tf = t as unknown as TFn;
   const title = shot.title || t("board.shot.untitled", { defaultValue: "Shot {n}", n: number });
   const clips = clipChoices(shot, quality);
+  // The picture's own file, looked for as it is shown: gone, no new clip can start from it (ST-7).
+  const [sourceGone, setSourceGone] = useState(false);
   const gone = new Set(props.pictureLost ? [shot.id] : []);
   const lost = lostFiles(shot, gone);
   const source = pickedPicture(shot, gone);
@@ -103,9 +106,9 @@ export function ClipRow(props: ClipRowProps) {
         {/* Small: the clip is what this step is about (STUDIO-10). */}
         <span className="flow-make__from">
           <span className="flow-make__source">
-            <ProjectImage projectId={project.id} rel={source.still} version={source.hashes.still} thumb={256} alt={t("flow.clips.row.sourceAlt", { defaultValue: "The picked picture" })} />
+            <ProjectImage projectId={project.id} rel={source.still} version={source.hashes.still} thumb={256} alt={t("flow.clips.row.sourceAlt", { defaultValue: "The picked picture" })} onGone={setSourceGone} />
           </span>
-          <span className="muted-text">{t("flow.clips.row.startsFrom", { defaultValue: "Starts from picture {n}.", n: sourceNumber ?? 1 })}</span>
+          {sourceGone ? <FileMissing /> : <span className="muted-text">{t("flow.clips.row.startsFrom", { defaultValue: "Starts from picture {n}.", n: sourceNumber ?? 1 })}</span>}
         </span>
       </>
     );
@@ -155,7 +158,8 @@ export function ClipRow(props: ClipRowProps) {
         {can ? (
           <MoreTile idBase={`clips-${shot.id}`} count={count} onCount={props.onCount}
             label={clips.some((c) => c.fromPicked) || (!makesPicture(shot) && clips.length > 0) ? t("flow.clips.more.again", { defaultValue: "More clips" }) : t("flow.clips.more.first", { defaultValue: "Make clips" })}
-            time={props.noClock ? "" : timeText(tf, timesN(perClip, count))} disabled={off !== null} title={off ?? undefined} why={moreWhy} onMake={props.onMore} />
+            time={props.noClock ? "" : timeText(tf, timesN(perClip, count))} disabled={off !== null || sourceGone} title={off ?? undefined}
+            why={moreWhy ?? (sourceGone ? t("flow.missing.badge", { defaultValue: "File missing" }) : null)} onMake={props.onMore} />
         ) : null}
       </div>
     );

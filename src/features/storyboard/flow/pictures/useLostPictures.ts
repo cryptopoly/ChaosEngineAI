@@ -4,8 +4,8 @@
  * again. Each such picture is looked for once; a film with no lost clip asks for nothing.
  */
 import { useEffect, useState } from "react";
-import { fetchStoryboardFileBlobUrl } from "../../../../api";
 import type { StoryboardProject } from "../../../../types";
+import { projectFileOrGone } from "../../ProjectMedia";
 import { activeTakeOf } from "../../storyboardLogic";
 import { lostFiles } from "./makingLogic";
 
@@ -19,21 +19,14 @@ export function useLostPictures(project: Pick<StoryboardProject, "id" | "shots">
   }));
   useEffect(() => {
     const pairs = JSON.parse(asked) as [string, string][];
-    if (pairs.length === 0) {
-      setGone(NONE);
-      return;
-    }
+    setGone(NONE);
     let live = true;
-    void Promise.all(pairs.map(async ([id, still]) => {
-      try {
-        URL.revokeObjectURL(await fetchStoryboardFileBlobUrl(project.id, still, 256));
-        return null;
-      } catch (error) {
-        return (error as { status?: number }).status === 404 ? id : null;
-      }
-    })).then((ids) => {
-      if (live) setGone(new Set(ids.filter((id): id is string => id !== null)));
-    });
+    for (const [id, still] of pairs) {
+      void projectFileOrGone(project.id, still, 256, () => live).then((url) => {
+        if (url) URL.revokeObjectURL(url);
+        else if (live) setGone((before) => new Set([...before, id]));
+      });
+    }
     return () => {
       live = false;
     };

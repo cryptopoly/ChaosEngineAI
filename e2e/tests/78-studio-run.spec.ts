@@ -177,9 +177,22 @@ test("ST-7: a shot whose files are gone says so and can be made again; a clip th
   lose(film, 1, "clip"); // both: the picture first
   lose(film, 1, "still");
   lose(film, 2, "still"); // only its picture: the film plays its clip as before
+  // The backend is away for the first look at a picture that is there: that is not a missing file.
+  let away = true;
+  const there = film.shots[3].takes.find((take) => take.id === film.shots[3].activeTake)!.still!;
+  await page.route((url) => url.href.includes("/files") && decodeURIComponent(url.href).includes(there), (route) => {
+    if (!away) return route.fallback();
+    away = false;
+    return route.fulfill({ status: 503, body: "" });
+  });
   await openProject(page, film.name, "Pictures");
   const pictures = page.locator("#project-panel-pictures");
   await expect(pictures.getByText("3 of 4 shots have a picked picture.")).toBeVisible();
+  await expect(pictures.getByText("File missing", { exact: true })).toHaveCount(2);
+  await expect(pictures.locator("[data-shot-row]").nth(2).getByText("File missing", { exact: true })).toBeVisible();
+  await pictures.locator("[data-shot-row]").nth(3).scrollIntoViewIfNeeded(); // a picture is asked for as it comes near
+  await expect(pictures.locator("[data-shot-row]").nth(3).locator("img")).toBeVisible({ timeout: 15_000 });
+  expect(away).toBe(false);
   const picture = pictures.locator("[data-shot-row]").nth(1);
   await expect(picture).toContainText("The file of this picture is missing.");
   await expect(picture.getByText("File missing", { exact: true })).toBeVisible();
@@ -194,7 +207,10 @@ test("ST-7: a shot whose files are gone says so and can be made again; a clip th
   await expect(clips.getByText("2 of 4 shots have a clip in the film.")).toBeVisible();
   const rows = clips.locator("[data-shot-row]");
   await expect(rows.nth(1)).toContainText("The files of this clip and its picture are missing. Make the picture again first.");
-  await expect(rows.nth(2)).not.toContainText("missing");
+  await expect(rows.nth(2)).not.toContainText("The file");
+  await rows.nth(2).scrollIntoViewIfNeeded();
+  await expect(rows.nth(2).getByText("File missing", { exact: true }).first()).toBeVisible(); // the picture it started from
+  await expect(rows.nth(2).getByRole("button", { name: "More clips" })).toBeDisabled();
   await look(page, "st7-clips");
   await expect(clips.getByRole("button", { name: "Make a clip for the 1 shot without one" })).toBeEnabled();
   await rows.nth(0).getByRole("button", { name: "Make a new clip" }).click();

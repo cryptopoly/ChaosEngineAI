@@ -163,6 +163,7 @@ fn restart_backend(app: &AppHandle) -> BackendRuntimeInfo {
 }
 
 #[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 struct RebuildLlamaCppResult {
     ok: bool,
     exit_code: Option<i32>,
@@ -328,6 +329,15 @@ mod command_tests {
         assert_async(stop_backend_sidecar);
         assert_async(restart_backend_sidecar);
         assert_async(|()| rebuild_llama_cpp());
+    }
+
+    #[test]
+    fn the_llama_cpp_rebuild_answers_in_the_names_the_page_reads() {
+        let result = RebuildLlamaCppResult { ok: false, exit_code: Some(2), output: "boom".into() };
+        assert_eq!(
+            serde_json::to_value(result).unwrap(),
+            serde_json::json!({ "ok": false, "exitCode": 2, "output": "boom" })
+        );
     }
 
     #[test]

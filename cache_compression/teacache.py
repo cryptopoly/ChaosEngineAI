@@ -45,14 +45,6 @@ from typing import Any
 from cache_compression import CacheStrategy
 
 
-# Rel-L1 thresholds → expected speedup (from upstream README tables).
-# Surfaced for UI + docs; enforcement lives in the caller.
-_RECOMMENDED_THRESHOLDS: dict[str, tuple[float, str]] = {
-    "conservative": (0.25, "~1.5× speedup, closest to baseline quality"),
-    "balanced":     (0.40, "~1.8× speedup, minor quality delta (default)"),
-    "aggressive":   (0.60, "~2.0× speedup, visible quality delta on long prompts"),
-}
-
 _DEFAULT_REL_L1_THRESH = 0.4
 
 # Pipeline-class-name → (patch_module, patch_function_name).
@@ -176,10 +168,6 @@ class TeaCacheStrategy(CacheStrategy):
 
     def default_rel_l1_thresh(self) -> float:
         return _DEFAULT_REL_L1_THRESH
-
-    def recommended_thresholds(self) -> dict[str, tuple[float, str]]:
-        """Threshold presets for UI pickers."""
-        return dict(_RECOMMENDED_THRESHOLDS)
 
     def supported_pipeline_classes(self) -> frozenset[str]:
         """Transformer class names with a vendored ``teacache_forward`` patch."""

@@ -69,12 +69,6 @@ class MagCacheStrategy(CacheStrategy):
     def applies_to(self) -> frozenset[str]:
         return frozenset({"image", "video"})
 
-    def recommended_thresholds(self) -> dict[str, float]:
-        # MagCache's main knob is the calibration ratio array, not a
-        # single threshold. The slider value is ignored by this adapter
-        # and the dispatcher passes through whatever the UI sends.
-        return {"image": 0.0, "video": 0.0}
-
     @staticmethod
     def _is_flux_pipeline(pipeline: Any) -> bool:
         cls_name = pipeline.__class__.__name__.lower()

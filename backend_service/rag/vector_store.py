@@ -58,19 +58,6 @@ class VectorStore:
         self._vectors = []
         self._dim = None
 
-    def remove_indices(self, indices: set[int]) -> None:
-        """Drop vectors at the given positions. Renumbers the rest.
-
-        Used when DocumentIndex.remove_document needs to drop a
-        document's chunks — both the chunk list and the vector list
-        must stay in lockstep.
-        """
-        if not indices:
-            return
-        self._vectors = [v for i, v in enumerate(self._vectors) if i not in indices]
-        if not self._vectors:
-            self._dim = None
-
     def search(self, query: list[float], top_k: int = 5) -> list[tuple[int, float]]:
         """Return (index, similarity) pairs for the top-k matches.
 

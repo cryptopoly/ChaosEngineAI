@@ -112,16 +112,6 @@ class RunawayGuardTests(unittest.TestCase):
         guard.feed("Wait, I will write 'Qwen3.5'. Let me try again.\n")
         guard.flush()  # Should not raise — count reset on different line
 
-    def test_detects_thinking_heading(self):
-        guard = RunawayGuard()
-        guard.feed("Thinking Process:\n")
-        self.assertTrue(guard.saw_thinking_heading)
-
-    def test_no_thinking_heading_in_normal_text(self):
-        guard = RunawayGuard()
-        guard.feed("Hello! I can help you with that.\n")
-        self.assertFalse(guard.saw_thinking_heading)
-
     def test_detects_reasoning_loop(self):
         guard = RunawayGuard(max_reasoning_lines=10)
         with self.assertRaises(RuntimeError) as ctx:

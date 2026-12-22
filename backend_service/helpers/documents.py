@@ -291,37 +291,6 @@ class DocumentIndex:
 
         return len(chunks)
 
-    def remove_document(self, doc_id: str) -> int:
-        """Remove all chunks for a document. Returns number removed."""
-        indices_to_remove = {
-            i for i, c in enumerate(self._citations) if c.doc_id == doc_id
-        }
-        if not indices_to_remove:
-            return 0
-
-        self._chunks = [c for i, c in enumerate(self._chunks) if i not in indices_to_remove]
-        self._citations = [c for i, c in enumerate(self._citations) if i not in indices_to_remove]
-
-        # Phase 2.6: keep the dense store in lockstep with chunks/citations.
-        if self._embeddings is not None:
-            self._embeddings.remove_indices(indices_to_remove)
-            if self._embeddings.size == 0:
-                self._embeddings = None
-
-        if self._chunks:
-            self._vectoriser.fit(self._chunks)
-            self._bm25.fit(self._chunks)
-            self._fitted = True
-        else:
-            self._vectoriser = TFIDFVectoriser()
-            self._bm25 = BM25Scorer()
-            self._fitted = False
-
-        if self._persist_path:
-            self._save()
-
-        return len(indices_to_remove)
-
     def search(
         self,
         query: str,

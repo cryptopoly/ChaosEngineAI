@@ -36,7 +36,7 @@ class WorkspaceRegistryTests(unittest.TestCase):
 
     def test_create_makes_workspace_subdir(self):
         ws = self.registry.create("Research")
-        self.assertTrue(self.registry.workspace_dir(ws["id"]).exists())
+        self.assertTrue((self.registry._dir / ws["id"]).exists())
 
     def test_persists_across_instances(self):
         ws = self.registry.create("Research")
@@ -60,7 +60,7 @@ class WorkspaceRegistryTests(unittest.TestCase):
     def test_delete_removes_entry_and_dir(self):
         ws = self.registry.create("Research")
         # Drop a file in the workspace dir to confirm cleanup.
-        target_dir = self.registry.workspace_dir(ws["id"])
+        target_dir = self.registry._dir / ws["id"]
         (target_dir / "doc.txt").write_text("hi", encoding="utf-8")
         self.assertTrue(self.registry.delete(ws["id"]))
         self.assertIsNone(self.registry.get(ws["id"]))

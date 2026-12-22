@@ -343,13 +343,6 @@ class FirstBlockCacheStrategyTests(unittest.TestCase):
         self.assertEqual(self.strategy.availability_badge(), "Ready")
         self.assertIsNone(self.strategy.availability_reason())
 
-    def test_fbcache_recommended_thresholds(self):
-        thresholds = self.strategy.recommended_thresholds()
-        self.assertIn("image", thresholds)
-        self.assertIn("video", thresholds)
-        # Image threshold is the diffusers-blog recommendation.
-        self.assertAlmostEqual(thresholds["image"], 0.12)
-
     def test_fbcache_apply_hook_raises_on_unet_pipeline(self):
         """UNet-based pipelines (SD1.5/SDXL) have no .transformer attribute."""
         unet_pipeline = SimpleNamespace(unet=object())
@@ -718,11 +711,6 @@ class TaylorSeerCacheStrategyTests(unittest.TestCase):
 
     def test_applies_to_image_and_video(self):
         self.assertEqual(self.strategy.applies_to(), frozenset({"image", "video"}))
-
-    def test_recommended_thresholds_present(self):
-        thresholds = self.strategy.recommended_thresholds()
-        self.assertIn("image", thresholds)
-        self.assertIn("video", thresholds)
 
     def test_apply_hook_raises_on_unet_pipeline(self):
         unet_pipeline = SimpleNamespace(unet=object())

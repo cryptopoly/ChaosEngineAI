@@ -3564,7 +3564,8 @@
       "export": "Export",
       "carrying": "Macht von selbst weiter · noch {hours} h {minutes} min.",
       "stop": "Stoppen",
-      "lines": "{inClip, plural, one {# Zeile wird in ihrem Clip} other {# Zeilen werden in ihren Clips}} von den Personen im Bild gesprochen; {voice, plural, =0 {keine Zeile spricht eine Stimme.} one {# spricht eine Stimme.} other {# spricht eine Stimme.}}"
+      "lines": "{inClip, plural, one {# Zeile wird in ihrem Clip} other {# Zeilen werden in ihren Clips}} von den Personen im Bild gesprochen; {voice, plural, =0 {keine Zeile spricht eine Stimme.} one {# spricht eine Stimme.} other {# spricht eine Stimme.}}",
+      "finishing": "Wird angehalten. Was gerade erstellt wird, wird noch fertig; danach startet nichts mehr."
     },
     "pause": {
       "short": {

@@ -8,6 +8,7 @@ import { loadFilm, mockVariationRuns, op, sampleFilm } from "./variationsMocks";
 // Full review, Studio Projects and Do the rest: what the owner sees while a run works on the film and after it.
 // ST-2: the Song stage shows for every film whose shot list is a music video's, however it was started.
 // ST-3: while Do the rest holds the project, its own Stop is the one way to stop.
+// ST-4: after Stop the screen says what is still being finished, then that the run is paused.
 // ST-5: no second Make while a run started by hand works.
 // ST-8: Redo all shots asks first when pictures or clips would leave the film.
 // The run's backend has no model, so a run at work is served by route mocks of the project's batches and of the run's
@@ -126,17 +127,21 @@ test("ST-3: while Do the rest works, its Stop is the one way to stop", async ({ 
   await expect(card(page).getByRole("button", { name: "Stop", exact: true })).toBeVisible();
   await expect(bar.getByRole("button")).toHaveCount(0);
   await look(page, "st3-run-works");
+  // Stop: the picture being made is finished first, and both the card and the bar say so.
+  const stopped = run({ state: "stopped", phase: "stopped", stopCode: "user_stopped", stoppedAt: 3, grant: null, lastGrant: { mode: "auto", hours: 2 } });
+  current.snapshot = { run: stopped, rest: restAt("pictures", true), finishing: true };
   await card(page).getByRole("button", { name: "Stop", exact: true }).click();
   await expect.poll(() => posts).toContain("stop");
+  await expect(card(page)).toContainText("Stopping. What is being made now is finished first; nothing starts after it.");
+  await expect(bar.getByRole("button", { name: "Pausing after this step…" })).toBeDisabled();
+  await look(page, "st4-stopping");
   // The run is over and the pictures it had started wait: their bar has its buttons again.
   batch.batch = batchOf(ids, "still", "paused");
-  current.snapshot = {
-    run: run({ state: "stopped", phase: "stopped", stopCode: "user_stopped", stoppedAt: 3, grant: null, lastGrant: { mode: "auto", hours: 2 } }),
-    rest: restAt("pictures"),
-  };
+  current.snapshot = { run: stopped, rest: restAt("pictures"), finishing: false };
   await expect(card(page)).toContainText("Paused: you stopped it.", { timeout: 15_000 });
   await expect(bar.getByRole("button", { name: "Resume" })).toBeVisible();
   await expect(bar.getByRole("button", { name: "Stop the rest" })).toBeVisible();
+  await look(page, "st4-paused");
 });
 
 test("ST-5: no second Make while a run started by hand works", async ({ page, request }) => {

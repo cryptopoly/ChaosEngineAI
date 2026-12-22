@@ -3564,7 +3564,8 @@
       "export": "Export",
       "carrying": "Keeps going by itself · {hours} h {minutes} min left.",
       "stop": "Stop",
-      "lines": "{inClip, plural, one {# line is said in its clip} other {# lines are said in their clips}} by the people in the picture; {voice, plural, =0 {no line is spoken by a voice.} one {# is spoken by a voice.} other {# are spoken by a voice.}}"
+      "lines": "{inClip, plural, one {# line is said in its clip} other {# lines are said in their clips}} by the people in the picture; {voice, plural, =0 {no line is spoken by a voice.} one {# is spoken by a voice.} other {# are spoken by a voice.}}",
+      "finishing": "Stopping. What is being made now is finished first; nothing starts after it."
     },
     "pause": {
       "short": {

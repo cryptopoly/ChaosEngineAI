@@ -39,6 +39,9 @@ export interface LeadSnapshot {
   notes: LeadNote[];
   /** "Do the rest for me": the steps it goes through, and the first one not done (null: all done or skipped). */
   rest?: RestPlan | null;
+  /** Stop was pressed and what was being made is not ready yet: it is kept, and nothing starts after it (ST-4).
+   *  Optional: older backends do not send it. */
+  finishing?: boolean;
 }
 
 export type RestStepId = "style" | "cast" | "shots" | "pictures" | "clips" | "timeline";

@@ -3564,7 +3564,8 @@
       "export": "Export",
       "carrying": "Continue seul · {hours} h {minutes} min restantes.",
       "stop": "Arrêter",
-      "lines": "{inClip, plural, one {# réplique est dite dans son clip} other {# répliques sont dites dans leurs clips}} par les personnes à l'image ; {voice, plural, =0 {aucune n'est lue par une voix.} one {# est lue par une voix.} other {# sont lues par une voix.}}"
+      "lines": "{inClip, plural, one {# réplique est dite dans son clip} other {# répliques sont dites dans leurs clips}} par les personnes à l'image ; {voice, plural, =0 {aucune n'est lue par une voix.} one {# est lue par une voix.} other {# sont lues par une voix.}}",
+      "finishing": "Arrêt en cours. Ce qui est en train d’être créé est terminé d’abord ; rien ne commence ensuite."
     },
     "pause": {
       "short": {

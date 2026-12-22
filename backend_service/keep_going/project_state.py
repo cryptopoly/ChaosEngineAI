@@ -381,8 +381,8 @@ def film_state(project: Any, folder: Path) -> FilmState:
     for batch in project.batches:
         if batch.state in ("queued", "running"):
             state.batch_running = True
-        elif batch.state == "paused" and not superseded(project, batch):
-            state.batch_paused = batch.id
+        elif batch.state == "paused" and state.batch_paused is None and not superseded(project, batch):
+            state.batch_paused = batch.id  # the oldest: pictures go before the clips made from them
     try:
         newest = max(newest, (folder / "project.json").stat().st_mtime)
     except OSError:

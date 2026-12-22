@@ -89,6 +89,8 @@ describe("the lead's state, worked out by the app", () => {
     expect(leadIsBusy(snapshot({ run: run({ state: "stopped" }) }))).toBe(false);
     expect(leadIsBusy(snapshot({ turn: { running: true, plans: [], partial: null } }))).toBe(true);
     expect(leadIsBusy(snapshot({ kept: [answer] }))).toBe(true);
+    // ST-4: read at the working pace until what Stop left in progress is ready.
+    expect(leadIsBusy(snapshot({ run: run({ state: "stopped" }), finishing: true }))).toBe(true);
   });
 
   it("an answer kept while the model is away: the question is answered, the render is what goes on", () => {
@@ -166,6 +168,15 @@ describe("the run's status card", () => {
       expect(stopped(code)).toContain('aria-label="Dismiss"');
     }
     expect(line(snapshot({ run: rest(), turn: { running: true, plans: [], partial: null } }), ready(), true, 1, vi.fn())).not.toContain('aria-label="Dismiss"');
+  });
+
+  it("after Stop it says what is still being finished, then that it is paused (ST-4)", () => {
+    const stopped = { run: rest({ state: "stopped", stopCode: "user_stopped" }) };
+    const html = line(snapshot({ ...stopped, finishing: true }));
+    expect(html).toContain("Stopping. What is being made now is finished first; nothing starts after it.");
+    expect(html).toContain(">Carry on<");
+    expect(html).not.toContain(">Stop<");
+    expect(line(snapshot(stopped))).toContain("Paused: you stopped it.");
   });
 
   it("a pause has the one button that solves it, and no words meant for the model on the card", () => {

@@ -3564,7 +3564,8 @@
       "export": "내보내기",
       "carrying": "스스로 계속하는 중 · {hours}시간 {minutes}분 남음.",
       "stop": "중지",
-      "lines": "화면 속 인물이 클립에서 말하는 대사 {inClip}개, 음성으로 읽는 대사 {voice}개."
+      "lines": "화면 속 인물이 클립에서 말하는 대사 {inClip}개, 음성으로 읽는 대사 {voice}개.",
+      "finishing": "중지하는 중입니다. 지금 만드는 것만 마무리하고, 그다음은 시작하지 않습니다."
     },
     "pause": {
       "short": {

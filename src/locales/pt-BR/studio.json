@@ -3564,7 +3564,8 @@
       "export": "Exportar",
       "carrying": "Continua sozinho · faltam {hours} h {minutes} min.",
       "stop": "Parar",
-      "lines": "{inClip, plural, one {# fala é dita no seu clipe} other {# falas são ditas nos seus clipes}} pelas pessoas na imagem; {voice, plural, =0 {nenhuma é lida por uma voz.} one {# é lida por uma voz.} other {# são lidas por uma voz.}}"
+      "lines": "{inClip, plural, one {# fala é dita no seu clipe} other {# falas são ditas nos seus clipes}} pelas pessoas na imagem; {voice, plural, =0 {nenhuma é lida por uma voz.} one {# é lida por uma voz.} other {# são lidas por uma voz.}}",
+      "finishing": "Parando. O que está sendo feito agora é concluído primeiro; nada começa depois."
     },
     "pause": {
       "short": {

@@ -15,7 +15,7 @@ export const LEAD_IDLE_POLL_MS = 10000;
 const RETRY_MS = 5000;
 
 export function leadIsBusy(lead: LeadSnapshot | null): boolean {
-  return Boolean(lead && (lead.turn.running || lead.kept?.length || (lead.run && lead.run.state !== "stopped")));
+  return Boolean(lead && (lead.turn.running || lead.kept?.length || lead.finishing || (lead.run && lead.run.state !== "stopped")));
 }
 
 /**

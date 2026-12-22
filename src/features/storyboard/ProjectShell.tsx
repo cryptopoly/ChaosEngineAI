@@ -124,7 +124,9 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   // While the lead works or renders, nothing else heavy starts in this project (D0230): the buttons read the reason
   // and turn themselves off, and a start that slips through does nothing.
   const holdText = holdReason(t, leadHold(leadState));
-  const story = holdText ? { ...rawStory, startBatch: async () => false, resumeBatch: async () => false } : rawStory;
+  const story = holdText
+    ? { ...rawStory, startBatch: async () => false, resumeBatch: async () => false }
+    : leadState.finishing ? { ...rawStory, pausing: true } : rawStory;  // Stop pauses the run's batch after its step (ST-4)
   const render = holdText ? { ...rawRender, start: async () => false } : rawRender;
   // The ready check (the models and what fits), read again when the format, a model or the chat model changes.
   const d = project?.defaults;

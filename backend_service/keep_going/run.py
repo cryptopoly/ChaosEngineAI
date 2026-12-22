@@ -137,6 +137,7 @@ class Run:
     turn_pending: bool = False
     dispatching: bool = False
     waiting_thread: bool = False
+    halting: bool = False  # stopped by the owner in the middle of a turn: what its last call starts stops too
     nudge_why: str = "stopped"
     abort: threading.Event = field(default_factory=threading.Event)
     app_request: Any = None

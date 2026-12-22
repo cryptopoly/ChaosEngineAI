@@ -44,6 +44,7 @@ import threading
 from pathlib import Path
 from typing import Any, Callable
 
+from backend_service.keep_going import rest_stop
 from backend_service.keep_going.adapters import View
 from backend_service.keep_going.project_state import (
     FILM_SPARE_SECONDS,
@@ -639,7 +640,7 @@ def _clips_failed(project: Any) -> str | None:
         _CLIPS_STARTED.pop(project.id, None)  # Carry on tries again
     if any(b.state == "cancelled" for b in records):
         return "The clips were stopped."
-    if any(b.state in ("failed", "paused") for b in records):
+    if any(b.state == "failed" for b in records):
         return "Some clips could not be made. Check them on the Clips step."
     return None
 
@@ -762,8 +763,8 @@ class RestAdapter:
                 return False
             refs = (_unpicked_styles(project) if current == "style" else []) + _cast_left(project)
             return any(_words(r) and not r.candidates for r in refs)
-        if current == "clips":  # the app starts the clips itself once the pictures are made (B1525 fix C)
-            return not film.batch_paused
+        if current == "clips" or (current == "pictures" and film.batch_paused):
+            return True  # the app starts the clips itself (B1525 fix C) and carries on with a paused batch (ST-4)
         if current == "timeline":
             step = steps["steps"][-1]
             return bool((step.get("lines") and not step.get("speech")) or step.get("ambience")
@@ -780,6 +781,10 @@ class RestAdapter:
         except Exception:  # noqa: BLE001 - an unreadable project: the read says what is wrong
             return False
         return plan(project, film, self._can_make, self._can_write, self._can_speak, self._sound_check)["current"] is None
+
+    def halt(self, project_id: str) -> None:
+        """The owner pressed Stop: the app's own work ends after the step being made (ST-4)."""
+        rest_stop.halt(project_id)
 
     def busy(self, project_id: str | None) -> bool:
         if not project_id:
@@ -836,6 +841,8 @@ class RestAdapter:
                 return View(**base, **own)
 
 
+        if current in ("pictures", "clips") and film.batch_paused:  # Carry on: only its steps left are made (ST-4)
+            return View(**base, act=lambda req: rest_stop.resume_paused(req, self.store(), project.id, film.batch_paused))
         if current == "pictures" and checks_to_fix(project, self._can_write):
             return View(**base, act=lambda req: fix_checks(req, self.store(), project.id, self._can_write,
                                                            self._rewrite))
@@ -845,7 +852,7 @@ class RestAdapter:
             grow = lengths(project)
             if grow:
                 return View(**base, act=lambda _req: fit_to_lines(self.store(), project.id, grow))
-        if current == "clips" and not film.batch_paused:  # no writing needed: the app starts them (B1525 fix C)
+        if current == "clips":  # no writing needed: the app starts them (B1525 fix C)
             error = _clips_failed(project)
             if error:
                 return View(**base, before_nudge=(FAILED, error))

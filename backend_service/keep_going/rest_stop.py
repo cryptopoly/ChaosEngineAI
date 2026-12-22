@@ -1,0 +1,72 @@
+"""Stop and Carry on for "Do the rest for me" (ST-4): the app's own work of a run stops after the step being made,
+and Carry on goes on from there.
+
+Stop pauses every batch of the project (its steps left stay on the record, also across a restart) and drops what the
+candidate pictures, the spoken lines and the ambience have not made yet: the next run makes only what is missing.
+The picture, clip, line or bed being made now is finished and kept, and so is the music (one take).
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+def _batches(project_id: str) -> list[Any]:
+    from backend_service.storyboard.batch import _BATCHES_LOCK, BATCHES
+
+    with _BATCHES_LOCK:
+        return [b for b in BATCHES.values() if b.project_id == project_id and not b.done.is_set()]
+
+
+def _jobs(project_id: str) -> list[tuple[Any, Any]]:
+    """(module, run) of the project's jobs that have not ended: candidate pictures, spoken lines, ambience."""
+    from backend_service.storyboard import ambience, candidates, spoken
+
+    out = []
+    for module in (candidates, spoken, ambience):
+        with module._LOCK:  # noqa: SLF001
+            out += [(module, r) for r in module.JOBS.values() if r.job.projectId == project_id and not r.done.is_set()]
+    return out
+
+
+def halt(project_id: str) -> None:
+    """Nothing new starts for the project after the step being made. Not a failure: the marks a failed step leaves
+    are dropped, so Carry on makes what is left instead of saying it was stopped."""
+    from backend_service.keep_going import rest
+
+    with rest._LOCK:  # noqa: SLF001
+        for marks in (rest._CLIPS_STARTED, rest._LINES_STARTED, rest._AMBIENCE_STARTED):  # noqa: SLF001
+            marks.pop(project_id, None)
+        for key in [k for k in rest._STARTED if k[0] == project_id]:  # noqa: SLF001
+            rest._STARTED.pop(key, None)  # noqa: SLF001
+    for batch in _batches(project_id):
+        batch.pause()
+    for module, run in _jobs(project_id):
+        module.cancel(run.job.id)
+
+
+def ending(project_id: str) -> bool:
+    """Something ``halt`` stopped is still being finished."""
+    from backend_service.keep_going.rest import _music_running
+
+    return (any(b.pause_event.is_set() for b in _batches(project_id))
+            or any(run.cancel_event.is_set() for _module, run in _jobs(project_id)) or _music_running(project_id))
+
+
+def resume_paused(app_request: Any, store: Any, project_id: str, batch_id: str) -> None:
+    """Carry on with the paused batch: its steps left only, never one that is made."""
+    from backend_service.keep_going import rest
+    from backend_service.routes.storyboard_long import resume_batch
+    from backend_service.storyboard.batch import _CLIP_WHATS, BatchRefused
+    from backend_service.storyboard.batch_queue import NOTHING_TO_RESUME, cancel_paused
+
+    try:
+        batch = resume_batch(app_request, project_id, batch_id, None)
+    except BatchRefused as exc:
+        if str(exc) != NOTHING_TO_RESUME:
+            raise
+        cancel_paused(store, project_id, batch_id)  # its shots are gone or locked: the run goes on without it
+        return
+    if batch.what in _CLIP_WHATS:  # a clip that fails now stops the run, as one of a batch it started
+        with rest._LOCK:  # noqa: SLF001
+            rest._CLIPS_STARTED[project_id] = [batch_id]  # noqa: SLF001

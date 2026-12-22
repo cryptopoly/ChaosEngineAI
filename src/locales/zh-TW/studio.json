@@ -3564,7 +3564,8 @@
       "export": "匯出",
       "carrying": "自行繼續 · 還剩 {hours} 小時 {minutes} 分鐘。",
       "stop": "停止",
-      "lines": "畫面中的人物在片段裡說出 {inClip} 句台詞，語音朗讀 {voice} 句。"
+      "lines": "畫面中的人物在片段裡說出 {inClip} 句台詞，語音朗讀 {voice} 句。",
+      "finishing": "正在停止。會先完成正在製作的內容，之後不再開始新的。"
     },
     "pause": {
       "short": {

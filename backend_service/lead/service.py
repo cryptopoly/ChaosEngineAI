@@ -102,7 +102,17 @@ def snapshot(state: Any, project: Any, have: int | None = None) -> dict[str, Any
         "job": _running_job(),
         "notes": notes(project) if str((run or {}).get("stopCode") or "").startswith("complete") else [],
         "rest": _rest_plan(project, state),  # "Do the rest for me": the steps left, for the header
+        "finishing": _finishing(state, sid, project.id),
     }
+
+
+def _finishing(state: Any, sid: str, project_id: str) -> bool:
+    """The owner stopped the run and what it was making is not ready yet (ST-4)."""
+    from backend_service.keep_going.rest_stop import ending
+
+    run = _controller(state).get(sid)
+    return bool(run is not None and run.state == "stopped" and run.stop_code == "user_stopped"
+                and (run.dispatching or ending(project_id)))
 
 
 def _rest_plan(project: Any, state: Any = None) -> dict[str, Any] | None:
@@ -132,7 +142,7 @@ def start(app_request: Any, project: Any, *, grant: str, hours: float, job: str 
 
 
 NOTHING_LEFT = "Every step before Export is done. Check the film and export it."
-APP_STEPS = ("style", "cast", "timeline")  # the rest's steps the app does by itself, with no writer
+APP_STEPS = ("style", "cast", "clips", "timeline")  # the rest's steps the app does by itself, with no writer
 FINISHED = ("complete", "complete_no_project", "complete_rest")
 
 
@@ -147,8 +157,8 @@ def _start(app_request: Any, project: Any, grant: str, hours: float, job: str = 
     rest = _rest_plan(project, state) if adapter == "rest" else None
     if rest is not None and rest["current"] is None:
         raise LeadError(NOTHING_LEFT)
-    # The rest's style and cast picks and its sound step (lines, ambience and music, all made by the app) need no chat
-    # model; the writing does. A run that will need the writer later is refused now, before it picks anything (design
+    # The rest's style and cast picks, its clips and its sound step (lines, ambience and music) are all made by the app
+    # and need no chat model; the writing does. A run that will need the writer later is refused now, before it picks anything (design
     # review B1). B1572: Carry on with only the sound step left ran nothing and said nothing for want of a writer.
     own_steps = rest is not None and all(s["state"] != "todo" or s["id"] in APP_STEPS for s in rest["steps"])
     if state.runtime.loaded_model is None and not chat_room.away(state) and not own_steps:
@@ -176,7 +186,8 @@ def _start(app_request: Any, project: Any, grant: str, hours: float, job: str = 
 
 
 def stop(state: Any, project_id: str) -> None:
-    """Stop: the run ends and the turn in progress is cancelled. A render that is running finishes."""
+    """Stop: the run ends and the turn in progress is cancelled. The picture, clip or sound being made is finished;
+    nothing after it starts (``keep_going/rest_stop.py``)."""
     sid = lead.session_id_for(project_id)
     controller = _controller(state)
     controller.stop(sid, "user_stopped")

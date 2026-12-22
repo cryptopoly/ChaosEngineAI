@@ -48,6 +48,9 @@ export function leadSentence(t: T, status: LeadStatus, pause: LeadPause | null, 
         : t("lead.status.finished", { defaultValue: "The film is finished." });
     case "paused":
     case "blocked":
+      if (status.finishing) {
+        return t("lead.status.finishing", { defaultValue: "Stopping. What is being made now is finished first; nothing starts after it." });
+      }
       return pause ? pauseShort(t, pause, facts) : t("lead.pause.short.other", { defaultValue: "Paused." });
     default:
       return "";

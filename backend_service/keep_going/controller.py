@@ -213,9 +213,23 @@ class KeepGoing:
                 return run
             turn_pending = run.turn_pending
             self._stop_locked(run, code, detail)
+            run.halting = turn_pending and code == "user_stopped"
         if cancel_turn and turn_pending and self.hooks.turn_running(session_id):
             self.hooks.cancel_turn(session_id)
+        self._halt_stopped(run)
         return run
+
+    def _halt_stopped(self, run: Run) -> None:
+        """The owner stopped the run (ST-4): the app's own work for it (its adapter's ``halt``) ends after the step
+        being made. Called again once a step or a turn that was under way ends: it may have started a batch since."""
+        with self._lock:
+            stopped = run.state == "stopped" and run.stop_code == "user_stopped"
+        halt = getattr(self.adapters(run.adapter), "halt", None) if stopped and run.project_id else None
+        if halt is not None:
+            try:
+                halt(run.project_id)
+            except Exception as exc:  # noqa: BLE001 - the run is stopped all the same
+                self.hooks.log("warning", f"Keep going: the work of chat {run.session_id} could not be stopped: {exc}")
 
     def regrant(self, session_id: str, *, grant_mode: str, hours: Any = DEFAULT_GRANT_HOURS) -> Run | None:
         """The owner chose again how renders are approved while the run goes on ("Approve and carry on")."""
@@ -265,7 +279,7 @@ class KeepGoing:
             run.kept_grant = None
             run.app_request = app_request or run.app_request
             run.abort = threading.Event()
-            run.turn_pending = False
+            run.turn_pending = run.halting = False
             run.nudge_why = "resume"
             run.last_error = None  # from before the pause: the project's state below says what is missing now
             run.snapshot = None
@@ -379,6 +393,14 @@ class KeepGoing:
         """A Studio turn of this chat ended (saved or failed). Decide: stop with a reason, wait, or nudge."""
         sid = outcome.session_id
         run_id = outcome.extra.get("runId")
+        with self._lock:
+            run = self._runs.get(sid)
+            late = run is not None and run.halting
+            if late:
+                run.halting = False
+        if late:  # stopped in this turn: a render its last call started stops too
+            self._halt_stopped(run)
+            return
         with self._lock:
             run = self._runs.get(sid)
             if run is None or run.state != "running" or not run.turn_pending:
@@ -618,6 +640,11 @@ class KeepGoing:
                 error = str(getattr(exc, "detail", None) or exc) or type(exc).__name__
         with self._lock:
             run.dispatching = False
+            going = run.state in ("running", "waiting") and self._runs.get(session_id) is run
+        if not going:
+            self._halt_stopped(run)  # stopped while the step started
+            return
+        with self._lock:
             if run.state not in ("running", "waiting") or self._runs.get(session_id) is not run:
                 return
             if view.before_nudge is not None:

@@ -3564,7 +3564,8 @@
       "export": "Exportar",
       "carrying": "Sigue solo · quedan {hours} h {minutes} min.",
       "stop": "Detener",
-      "lines": "{inClip, plural, one {# línea se dice en su clip} other {# líneas se dicen en sus clips}} por las personas de la imagen; {voice, plural, =0 {ninguna la lee una voz.} one {# la lee una voz.} other {# las lee una voz.}}"
+      "lines": "{inClip, plural, one {# línea se dice en su clip} other {# líneas se dicen en sus clips}} por las personas de la imagen; {voice, plural, =0 {ninguna la lee una voz.} one {# la lee una voz.} other {# las lee una voz.}}",
+      "finishing": "Deteniendo. Primero se termina lo que se está haciendo; después no empieza nada más."
     },
     "pause": {
       "short": {

@@ -47,6 +47,7 @@ def run_swap(ctrl: Any, session_id: str) -> None:
                 job_ids.append(job_id)
             if error:
                 errors.append(f"{name}: {error}")
+        ctrl._halt_stopped(run)  # stopped while a render started
         while job_ids and _active(ctrl, run):
             states = {str(getattr(j, "id", "")): getattr(j, "state", "") for j in ctrl.hooks.chat_jobs()}
             if all(states.get(j) in FINISHED or j not in states for j in job_ids):

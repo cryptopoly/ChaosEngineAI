@@ -11,7 +11,6 @@ import logging
 import os
 import subprocess
 import sys
-import threading
 from contextlib import suppress
 from pathlib import Path
 
@@ -19,7 +18,6 @@ logger = logging.getLogger(__name__)
 
 ADDON_VENVS = ("mflux-venv", "ltx2-venv", "mtplx-venv", "tensorfold-venv")
 _UNPACKED_RUNTIME = "chaosengine-embedded-runtime"
-_COPY_LOCK = threading.Lock()
 
 
 def _on_unpacked_runtime() -> bool:
@@ -29,8 +27,7 @@ def _on_unpacked_runtime() -> bool:
 def lasting_python() -> str:
     from backend_service.voice_env import _base_python
 
-    with _COPY_LOCK:  # the first call copies it, and two copies at once would delete each other's files
-        return _base_python()
+    return _base_python()
 
 
 def installer_env() -> dict[str, str]:

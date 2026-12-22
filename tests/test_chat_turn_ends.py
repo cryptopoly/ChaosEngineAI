@@ -411,6 +411,20 @@ server.serve_forever()
         self.assertEqual([m["text"] for m in self.saved()], ["What is a tide?", "Tides are "])
         self.assertEqual(self.saved()[1]["cut"], {"reason": "failed", "detail": event["error"]})
 
+    def test_loading_the_same_model_again_after_it_died_loads_it(self):
+        self.crash_after(0)
+        self.info.path = self.tempdir.name
+        body = {"modelRef": "acme/tide-8b", "path": self.info.path, "source": "library", "backend": "gguf",
+                "contextTokens": 8192, "cacheStrategy": "native", "cacheBits": 0, "fp16Layers": 0,
+                "fusedAttention": False, "fitModelInMemory": True}
+        with mock.patch.object(self.controller, "load_model", return_value=self.info) as load:
+            self.assertEqual(self.client.post("/api/models/load", json=body).status_code, 200)
+            load.assert_not_called()  # it still runs
+            self.engine.process.kill()
+            self.engine.process.wait()
+            self.assertEqual(self.client.post("/api/models/load", json=body).status_code, 200)
+        load.assert_called_once()
+
     def test_marking_it_stopped_never_gets_in_the_way_of_a_load(self):
         """A status poll does this too, and a load that finds the lock taken for 0.2 s acts on it."""
         self.crash_after(0)

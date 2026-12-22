@@ -182,9 +182,12 @@ class RecommendTests(unittest.TestCase):
                 row(flux1, seconds=8.4, runtime="Stub diffusion pipeline")]
         self.assertIsNone(model_advice.recommend("pictures", rows, hardware_kind="apple")["faster"])
         self.assertEqual(model_advice.recommend("pictures", rows, hardware_kind="cuda")["faster"]["id"], KLEIN_GGUF)
-        mac_32 = hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 32})
-        faster = model_advice.picks_for_hardware(mac_32)["pictures"]["faster"]
-        self.assertTrue(faster is None or CATALOGUE["image"][faster["id"]].get("engine") in ("mflux", "sdcpp"), faster)
+        # With 32 and 36 GB that is the FLUX.1 Schnell build timed on a Mac (114 s against 520 s). The torch build ranked
+        # before it hid it while its figure left out the T5 text encoder and so read as a fit.
+        for gb in (32, 36):
+            picks = model_advice.picks_for_hardware(hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": gb}))["pictures"]
+            self.assertEqual((picks["best"]["id"], picks["faster"]["id"]), ("leejet/Qwen-Image-2.1-GGUF-q4k", "leejet/FLUX.1-schnell-gguf-q4k"))
+            self.assertEqual((picks["best"]["seconds"], picks["faster"]["seconds"], picks["faster"]["tight"]), (520.0, 114.0, False))
 
     def test_a_mac_time_does_not_count_on_an_nvidia_card(self):
         # B1486: on a card the faster pick compared a Mac figure (520 s) with a card figure (5.5 s).

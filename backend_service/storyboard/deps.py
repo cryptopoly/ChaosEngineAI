@@ -321,7 +321,7 @@ def _picture_made_for(project: Project, shot: Shot, take: Take) -> MadeFor | Non
     unsure = take.settings.get("stillUnsure")
     if unsure:
         plain = {k: v for k, v in take.settings.items() if k not in TAKE_NOTES}
-        take = take.model_copy(update={"basis": unsure.split(" ")[0], "settings": plain})
+        take = take.model_copy(update={"basis": str(unsure).split(" ")[0], "settings": plain})
     return models_in(project, shot, take)
 
 

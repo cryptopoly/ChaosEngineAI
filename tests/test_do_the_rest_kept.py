@@ -299,6 +299,11 @@ class UnsurePictureTests(RunCase):
         p = self.on(self.changed(p, motionPrompt="she turns around"))
         self.assertEqual((self.starts, self.unsure(p)), ([("clip", [2], False)], []))
 
+    def test_a_mark_that_holds_no_fingerprint_keeps_the_notice(self):
+        """As an earlier build of this branch wrote it."""
+        p = self.store.mutate(self.doubtful().id, None, lambda q, _f: q.shots[1].active().settings.update(stillUnsure=True), "test")
+        self.assertEqual(self.unsure(self.changed(p, 0, title="Another name")), [2])
+
     def test_a_lost_picture_is_lost_not_doubtful(self):
         p = self.doubtful()
         (self.folder(p) / p.shots[1].active().still).unlink()

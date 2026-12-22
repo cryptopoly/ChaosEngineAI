@@ -289,6 +289,13 @@ class InstallTests(InstallCase):
         for runtime in (sdcpp_image_runtime, sdcpp_video_runtime, sdcpp_upscale_runtime):
             self.assertEqual(runtime._resolve_sd_binary(), program)
 
+    def test_the_answer_to_the_click_has_the_size_of_the_download(self) -> None:
+        """The screens showed "0 B of 0 B" until the installer had chosen the build."""
+        size = len(self.net.files["part0.zip"])
+        with mock.patch.object(sdcpp.threading, "Thread"):  # it has not done anything yet
+            job = self.client.post("/api/setup/sdcpp/install").json()["job"]
+        self.assertEqual((job["phase"], job["bytesDone"], job["bytesTotal"]), ("downloading", 0, size))
+
     def test_the_cuda_runtime_lands_beside_the_program_even_from_a_folder(self) -> None:
         self.publish({self.program: b"new", "ggml-cuda.dll": b"1"}, {"cudart/cudart64_12.dll": b"2"})
         self.assertEqual(self.install()["job"]["phase"], "done")

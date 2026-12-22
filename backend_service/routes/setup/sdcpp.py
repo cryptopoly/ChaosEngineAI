@@ -304,7 +304,6 @@ def _install() -> None:
     build, reason = release.choose(release.read_host())
     if build is None:
         raise SdcppInstallError("unsupported", release.REASONS[reason or "unsupported"])
-    _JOB.bytes_total = build.download_bytes
     root = release.install_root()
     root.mkdir(parents=True, exist_ok=True)
 
@@ -413,10 +412,12 @@ def get_sdcpp_status() -> dict[str, Any]:
 @router.post("/api/setup/sdcpp/install")
 def install_sdcpp() -> dict[str, Any]:
     """Start the install; while one runs, a second call changes nothing and answers with the running one."""
+    build, _reason = release.choose(release.read_host())
     with _LOCK:
         if not _JOB.running():
             _JOB.__init__()  # type: ignore[misc]
             _JOB.phase, _JOB.started_at = "downloading", time.time()
+            _JOB.bytes_total = build.download_bytes if build else 0  # with the first answer: the screens show it
             threading.Thread(target=_worker, name="sdcpp-install", daemon=True).start()
     return status()
 

@@ -57,6 +57,7 @@ class DraftTimeLeftTests(unittest.TestCase):
                 mock.patch.object(bridge_models, "default_model", lambda state, kind: {"id": "fast"}):
             batch = routes.build_batch(request, pid, "still", None, False, draft=True)
             batch.start(data["project"]["revision"])
+            self.addCleanup(batch._finish, "cancelled")  # nothing runs it, so it would stay a run in progress
             shot_id = data["project"]["shots"][0]["id"]
             seconds, _ = batch._catalog_price(shot_id, "still")
         self.assertEqual(batch._variants[0]["id"], FAST["id"])

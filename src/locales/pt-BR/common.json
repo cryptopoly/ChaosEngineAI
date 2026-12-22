@@ -235,7 +235,7 @@
     },
     "loadModel": "Carregar modelo",
     "restart": "Reiniciar",
-    "test": "Testar",
+    "test": "Comandos de teste",
     "apiKey": "Chave da API",
     "apiKeyHint": "Obrigatório como Authorization: Bearer … em todas as chamadas /v1 e /api.",
     "waitingForBackend": "(aguardando o backend…)",
@@ -321,6 +321,17 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": "Reiniciar o servidor?",
+      "body": "Reiniciar encerra este trabalho:\n{list}\n\nO que não terminou se perde ou precisa ser iniciado de novo. Imagens, clipes e arquivos prontos são mantidos.",
+      "unknown": "O aplicativo não conseguiu verificar tudo o que pode estar em execução. Reiniciar encerra qualquer resposta, renderização, download ou instalação não concluída.",
+      "job": "{kind, select, image {Imagem} video {Vídeo} music {Música ou som} voice {Voz} upscale {Ampliação} benchmark {Benchmark} conversion {Conversão} filmExport {Exportação do filme} shots {Projetos de estúdio, planos} castPictures {Projetos de estúdio, imagens do elenco} spokenLines {Projetos de estúdio, falas} ambience {Projetos de estúdio, ambiente} load {Carregando modelo} keepGoing {Continuar} other {Tarefa}}: {detail}",
+      "waiting": "{count, plural, one {# tarefa} other {# tarefas}} na fila",
+      "replies": "{count, plural, one {# resposta de chat ou API} other {# respostas de chat ou API}}",
+      "download": "Download: {name}",
+      "install": "Instalação:{name, select, gpuRuntime { ambiente de GPU} embeddingModel { modelo de busca em documentos} lipSyncScore { pontuação de sincronia labial} videoUpscale { ampliação de vídeo} voice { voz} music { música} musicCopy { cópia dos pesos de música} sounds { sons} modelMove { pasta de modelos sendo movida} pythonPackage { pacote Python} other { {other}}}",
+      "unchecked": "Pode haver mais em execução: o aplicativo não conseguiu verificar tudo"
     }
   },
   "serverActivity": {

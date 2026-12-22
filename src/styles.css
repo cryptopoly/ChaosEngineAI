@@ -483,7 +483,6 @@ strong {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  opacity: 0.8;
   user-select: none;
 }
 

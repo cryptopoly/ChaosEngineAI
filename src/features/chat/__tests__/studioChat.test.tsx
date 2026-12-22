@@ -117,9 +117,10 @@ describe("Chat's Settings after the Studio tools moved to projects (D0230)", () 
     expect(html).not.toContain("chat-settings__changed");
   });
 
-  it("the attach button takes pictures only", () => {
+  it("the attach button takes pictures and documents, not songs", () => {
     const html = composer();
-    expect(html).toContain("Attach image");
+    expect(html).toContain("Attach a picture or a document");
+    expect(html).toContain(".pdf");
     expect(html).not.toContain(".mp3");
   });
 });

@@ -70,9 +70,13 @@
     "polls": "{count, plural, other {확인 #회}}"
   },
   "attachments": {
-    "image": "이미지 첨부",
-    "imageTooLarge": "이미지는 10MB 미만이어야 합니다",
-    "unsupported": "{name}은(는) 이 채팅에서 읽을 수 없는 파일입니다"
+    "unsupported": "{name}은(는) 이 채팅에서 읽을 수 없는 파일입니다.",
+    "pictureOrDocument": "이미지 또는 문서 첨부",
+    "documentOnly": "문서 첨부(이 모델은 이미지를 볼 수 없음)",
+    "noVision": "{name}은(는) 이미지인데 이 모델은 이미지를 볼 수 없습니다. 문서를 첨부하거나 비전 모델을 불러오세요.",
+    "tooLarge": "{name}이(가) 너무 큽니다. 이미지는 최대 {picture}MB, 문서는 최대 {document}MB까지 가능합니다.",
+    "unreadable": "{name}을(를) 읽을 수 없습니다. 다시 놓거나 클립 버튼을 사용하세요.",
+    "noThread": "새 스레드를 시작할 수 없습니다. 파일은 보관되며 다음에 여는 스레드에 첨부됩니다."
   },
   "header": {
     "expandChatList": "채팅 목록 펼치기",

@@ -100,6 +100,67 @@ function ThreadTitle({
   );
 }
 
+/** Saves the thread as a file. The menu closes on Escape, on a press outside it and when the keyboard leaves it (SC-14). */
+function ExportMenu({ chat }: { chat: ChatSession }) {
+  const { t } = useTranslation("chat");
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  const [open, setOpen] = useState(false);
+  const close = () => menuRef.current?.removeAttribute("open");
+  useEffect(() => {
+    if (!open) return;
+    const onPress = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) close();
+    };
+    document.addEventListener("pointerdown", onPress, true);
+    return () => document.removeEventListener("pointerdown", onPress, true);
+  }, [open]);
+  return (
+    <details
+      ref={menuRef}
+      className="thread-export-menu"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) close();
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !event.currentTarget.open) return;
+        event.preventDefault(); // the same key stops a reply
+        close();
+        event.currentTarget.querySelector("summary")?.focus();
+      }}
+    >
+      <summary
+        className="secondary-button thread-export-menu__summary"
+        title={t("header.exportThread", { defaultValue: "Export this thread" })}
+        aria-label={t("header.exportThread", { defaultValue: "Export this thread" })}
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>{t("header.export", { defaultValue: "Export" })}</span>
+      </summary>
+      <div className="thread-export-menu__content">
+        {(["md", "json", "txt"] as ExportFormat[]).map((fmt) => (
+          <button
+            key={fmt}
+            type="button"
+            className="thread-export-menu__item"
+            onClick={(event) => {
+              event.preventDefault();
+              downloadExport(chat, fmt);
+              close();
+            }}
+          >
+            {fmt === "md" ? "Markdown (.md)" : fmt === "json" ? "JSON (.json)" : "Plain text (.txt)"}
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 export function ChatHeader({
   activeChat,
   threadTitleDraft,
@@ -160,37 +221,7 @@ export function ChatHeader({
         </div>
         <div className="thread-toolbar-actions">
           {activeChat && activeChat.messages.length > 0 ? (
-            <details className="thread-export-menu">
-              <summary
-                className="secondary-button thread-export-menu__summary"
-                title={t("header.exportThread", { defaultValue: "Export this thread" })}
-                aria-label={t("header.exportThread", { defaultValue: "Export this thread" })}
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                <span>{t("header.export", { defaultValue: "Export" })}</span>
-              </summary>
-              <div className="thread-export-menu__content">
-                {(["md", "json", "txt"] as ExportFormat[]).map((fmt) => (
-                  <button
-                    key={fmt}
-                    type="button"
-                    className="thread-export-menu__item"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      downloadExport(activeChat, fmt);
-                      const details = (event.currentTarget.closest("details")) as HTMLDetailsElement | null;
-                      if (details) details.open = false;
-                    }}
-                  >
-                    {fmt === "md" ? "Markdown (.md)" : fmt === "json" ? "JSON (.json)" : "Plain text (.txt)"}
-                  </button>
-                ))}
-              </div>
-            </details>
+            <ExportMenu chat={activeChat} />
           ) : null}
           {onStartCall ? (
             <button

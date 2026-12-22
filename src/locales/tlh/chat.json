@@ -70,9 +70,13 @@
     "polls": null
   },
   "attachments": {
-    "image": "mIllogh yIchel",
-    "imageTooLarge": "10MB rav mIllogh",
-    "unsupported": null
+    "unsupported": null,
+    "pictureOrDocument": null,
+    "documentOnly": null,
+    "noVision": null,
+    "tooLarge": null,
+    "unreadable": null,
+    "noThread": null
   },
   "header": {
     "expandChatList": "ja'chuq tetlh yIcha'",

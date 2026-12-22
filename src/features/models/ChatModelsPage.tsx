@@ -40,6 +40,7 @@ import type { HubSearchState } from "../../hooks/useHubSearch";
 import { sizeLabel } from "../../utils";
 import { hasDedicatedGpu } from "../dashboard/chatPick";
 import { ChatModelRow, type ChatLaunchAction } from "./ChatModelRow";
+import { LibraryScan, type LibraryScanProps } from "./LibraryScan";
 import { chatFilterGroups } from "./chatFilters";
 import { chatSortOptions } from "./chatSort";
 import { HUB_GRID, HUB_GRID_NARROW, useHubTable } from "./hub/useHubTable";
@@ -56,6 +57,8 @@ export interface ChatModelsPageProps {
   /** The chat library (``isChatLibraryItem``). */
   library: LibraryItem[];
   activeDownloads: Record<string, DownloadStatus>;
+  /** "Scan again", and the folders that cannot be opened now. */
+  scan: Omit<LibraryScanProps, "library">;
 
   searchInput: string;
   onSearchInputChange: (value: string) => void;
@@ -109,6 +112,7 @@ export function ChatModelsPage({
   families,
   library,
   activeDownloads,
+  scan,
   searchInput,
   onSearchInputChange,
   hub,
@@ -165,7 +169,7 @@ export function ChatModelsPage({
     [t],
   );
 
-  // The fuzzy match is the costly part; it only depends on the catalog
+  // The name match is the costly part; it only depends on the catalog
   // and the disk scan, not on download polling.
   const join = useMemo(() => prepareChatJoin(families, library), [families, library]);
   const entries = useMemo(
@@ -287,16 +291,25 @@ export function ChatModelsPage({
   return (
     <ModelsPage<ChatModelEntry>
       className="chat-models-page"
-      subtitle={(counts) =>
-        t("models.chat.subtitle", {
-          defaultValue:
-            "{shown} of {total, plural, one {# model} other {# models}} · {installed} installed · {size} on disk · {dirs, plural, one {# directory} other {# directories}}",
-          ...counts,
-          // Nothing on disk is 0 GB, not "Unknown" (a word that also stayed English in every language).
-          size: libraryTotalSizeGb > 0 ? sizeLabel(libraryTotalSizeGb) : "0 GB",
-          dirs: enabledDirectoryCount,
-        })
-      }
+      subtitle={(counts) => {
+        // Nothing on disk is 0 GB, not "Unknown" (a word that also stayed English in every language).
+        const size = libraryTotalSizeGb > 0 ? sizeLabel(libraryTotalSizeGb) : "0 GB";
+        return searching && !hub.loading && !hub.error
+          ? t("models.chat.subtitleSearch", {
+              defaultValue:
+                "{shown} of {total, plural, one {# model} other {# models}} here · {hub, plural, one {# repository} other {# repositories}} on Hugging Face · {installed} installed · {size} on disk",
+              ...counts,
+              hub: hubTable.hubCount,
+              size,
+            })
+          : t("models.chat.subtitle", {
+              defaultValue:
+                "{shown} of {total, plural, one {# model} other {# models}} · {installed} installed · {size} on disk · {dirs, plural, one {# directory} other {# directories}}",
+              ...counts,
+              size,
+              dirs: enabledDirectoryCount,
+            });
+      }}
       beforeList={
         <div className="chat-models-tools">
           {shareNotice ? (
@@ -304,6 +317,7 @@ export function ChatModelsPage({
               <p>{shareNotice.text}</p>
             </div>
           ) : null}
+          <LibraryScan library={library} {...scan} />
           <ImportModelsPanel />
         </div>
       }

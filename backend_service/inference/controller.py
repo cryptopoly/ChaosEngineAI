@@ -163,6 +163,7 @@ def _cached_path_size_bytes(path: str) -> int:
 
 _MLX_PROBE_RETRIES = 2
 _MLX_PROBE_RETRY_DELAY_SECONDS = 3.0
+_MLX_PROBE_GIVE_UP_SECONDS = 120.0
 
 
 def _mlx_expected_on_this_host() -> bool:
@@ -257,6 +258,7 @@ class RuntimeController:
 
     def _capability_probe_worker(self, *, force: bool = False) -> None:
         try:
+            started = time.monotonic()
             capabilities = get_backend_capabilities(force=force)
             # One failed probe is kept for the whole session, and on a Mac that has
             # MLX it turned MLX off in the Dashboard and in model loading until a
@@ -264,6 +266,9 @@ class RuntimeController:
             # ``probing`` true meanwhile, so nothing announces the wrong answer).
             for _ in range(_MLX_PROBE_RETRIES):
                 if capabilities.mlxUsable or not _mlx_expected_on_this_host():
+                    break
+                # A check that hangs was already tried twice; loads wait for this, so do not start over.
+                if time.monotonic() - started > _MLX_PROBE_GIVE_UP_SECONDS:
                     break
                 time.sleep(_MLX_PROBE_RETRY_DELAY_SECONDS)
                 capabilities = get_backend_capabilities(force=True)
@@ -506,17 +511,22 @@ class RuntimeController:
         pruned: list[dict[str, Any]] = []
         for child in children:
             try:
-                cmdline = " ".join(child.cmdline()).lower()
+                arguments = [part.lower() for part in child.cmdline()]
+                cmdline = " ".join(arguments)
                 name = (child.name() or "").lower()
                 create_time = child.create_time()
             except Exception:
                 continue
 
-            is_mlx_worker = "backend_service.mlx_worker" in cmdline or "mlx_worker" in cmdline
-            is_llama = "llama-server" in name or "llama-server" in cmdline
+            # Only a server can be left behind. The app also starts these programs for a moment to ask something (the
+            # MLX check, a GGUF header, --help, --version, capabilities, device-check); each of those ends by itself
+            # or by its own timeout, and stopping one here turned MLX off (SC-3).
+            serves = "serve" in arguments
+            is_mlx_worker = "mlx_worker" in cmdline and serves
+            is_llama = ("llama-server" in name or "llama-server" in cmdline) and "--port" in arguments
             is_mtplx = "mtplx" in name or "/mtplx-venv/" in cmdline or " mtplx " in f" {cmdline} " or cmdline.endswith(" mtplx")
-            is_tensorfold = "/tensorfold-venv/" in cmdline or "tensorfold-native" in cmdline
-            is_splash = "/.chaosengine/splash/" in cmdline
+            is_tensorfold = ("/tensorfold-venv/" in cmdline or "tensorfold-native" in cmdline) and serves
+            is_splash = "/.chaosengine/splash/" in cmdline and serves
             # The Linux server only: the installer runs pip from the same environment.
             is_vllm = "vllm.entrypoints.cli.main" in cmdline
             if not (is_mlx_worker or is_llama or is_mtplx or is_tensorfold or is_splash or is_vllm):
@@ -2235,8 +2245,17 @@ class RuntimeController:
             "log": (completed.stdout or "").strip(),
         }
 
+    def _load_or_unload_running(self) -> bool:
+        if not self._load_lock.acquire(blocking=False):
+            return True
+        self._load_lock.release()
+        return False
+
     def status(self, *, active_requests: int = 0, requests_served: int = 0) -> dict[str, Any]:
-        self.prune_stale_backend_children()
+        # A load moves engines between the warm pool and the active slot, and for a moment a worker it is about to use
+        # is in neither, so this poll would stop it (SC-3). Every load and unload cleans up by itself at its end.
+        if not self._load_or_unload_running():
+            self.prune_stale_backend_children()
         self._expire_orphan_records()
         # Strip the internal monotonic timestamp before sending to the UI.
         public_orphans = [

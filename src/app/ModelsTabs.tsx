@@ -1,4 +1,5 @@
 import { updateSettings as updateSettingsApi } from "../api";
+import { rescanLibrary } from "../api/models";
 import { ChatModelsPage } from "../features/models/ChatModelsPage";
 import { ConversionTab } from "../features/conversion/ConversionTab";
 import type { AppTabContext } from "./context";
@@ -47,6 +48,11 @@ export function ChatModelsView({ ctx }: { ctx: AppTabContext }) {
       families={workspace.featuredModels}
       library={chatLibrary}
       activeDownloads={activeDownloads}
+      scan={{
+        status: workspace.libraryStatus,
+        folders: workspace.settings?.modelDirectories ?? [],
+        onRescan: () => rescanLibrary().then(() => refreshWorkspace()),
+      }}
       searchInput={searchInput}
       onSearchInputChange={setSearchInput}
       hub={hub}

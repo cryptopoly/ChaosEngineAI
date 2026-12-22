@@ -1627,6 +1627,13 @@ class CapabilityProbeRetryTests(unittest.TestCase):
         self.assertFalse(capabilities.mlxUsable)
         self.assertEqual(len(calls), 3)
 
+    def test_a_check_that_hung_is_not_started_over(self) -> None:
+        import backend_service.inference.controller as controller_module
+
+        with mock.patch.object(controller_module, "_MLX_PROBE_GIVE_UP_SECONDS", -1.0):
+            _capabilities, calls = self._run_worker([False, False, False])
+        self.assertEqual(calls, [False])
+
     def test_no_retry_where_mlx_is_not_expected(self) -> None:
         capabilities, calls = self._run_worker([False], expected=False)
         self.assertFalse(capabilities.mlxUsable)

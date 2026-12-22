@@ -128,6 +128,14 @@ def busy_advice_route(
     return {"advice": current_advice(footprintGb, reclaim)}
 
 
+@router.get("/api/running-work")
+def running_work_route(request: Request) -> dict[str, Any]:
+    """The replies, jobs, downloads and installs running now, for the question before a restart (SC-11)."""
+    from backend_service.helpers.running_work import running_work
+
+    return running_work(request.app.state.chaosengine)
+
+
 def _reclaimable_chat_ram_gb(request: Request) -> float:
     try:
         return request.app.state.chaosengine.runtime.reclaimable_ram_bytes() / 1024 ** 3
@@ -318,6 +326,15 @@ def download_model(request: Request, body: DownloadModelRequest) -> dict[str, An
     # ``file`` picks one quant of a GGUF repo; it is checked against the repo's own file list.
     picked = {"model_file": body.file} if body.file else {}
     return {"download": state.start_download(body.repo, allow_patterns=stt_repo_allow_patterns(body.repo), **picked)}
+
+
+@router.post("/api/models/rescan")
+def rescan_library(request: Request) -> dict[str, Any]:
+    """Look through the model folders again (SC-9). Answers at once; the workspace's ``libraryStatus`` says when the
+    scan has ended. ``started`` is false when a scan was running already, which is then the one to wait for."""
+    state = request.app.state.chaosengine
+    started = state.rescan_library()
+    return {"libraryStatus": "ready" if state._library_scan_done.is_set() else "scanning", "started": started}
 
 
 @router.get("/api/models/download/status")

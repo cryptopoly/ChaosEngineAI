@@ -70,9 +70,13 @@
     "polls": "{count, plural, one {# Prüfung} other {# Prüfungen}}"
   },
   "attachments": {
-    "image": "Bild anhängen",
-    "imageTooLarge": "Bild muss unter 10 MB sein",
-    "unsupported": "{name} ist keine Datei, die dieser Chat lesen kann"
+    "unsupported": "{name} ist keine Datei, die dieser Chat lesen kann.",
+    "pictureOrDocument": "Bild oder Dokument anhängen",
+    "documentOnly": "Dokument anhängen (dieses Modell kann keine Bilder sehen)",
+    "noVision": "{name} ist ein Bild, und dieses Modell kann keine Bilder sehen. Hänge ein Dokument an oder lade ein Modell mit Bildverständnis.",
+    "tooLarge": "{name} ist zu groß: Ein Bild darf bis zu {picture} MB und ein Dokument bis zu {document} MB groß sein.",
+    "unreadable": "{name} konnte nicht gelesen werden. Lege die Datei erneut ab oder nutze die Büroklammer.",
+    "noThread": "Ein neuer Thread konnte nicht gestartet werden. Deine Dateien bleiben erhalten und werden an den nächsten Thread angehängt, den du öffnest."
   },
   "header": {
     "expandChatList": "Chat-Liste ausklappen",

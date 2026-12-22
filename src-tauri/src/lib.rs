@@ -18,6 +18,7 @@ pub(crate) const BACKEND_POLL_INTERVAL: Duration = Duration::from_millis(200);
 
 mod settings;
 mod binaries;
+mod dropped_files;
 mod env_setup;
 mod runtime;
 mod runtime_folders;
@@ -446,6 +447,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .manage(dropped_files::DroppedFiles::default())
+        .on_window_event(dropped_files::remember)
         .setup(|app| {
             // FU-042: seed the rust-i18n active locale from the user's
             // persisted ``settings.locale`` *before* anything reads from
@@ -501,6 +504,7 @@ pub fn run() {
             restart_backend_sidecar,
             rebuild_llama_cpp,
             pick_directory,
+            dropped_files::read_dropped_file,
             set_app_locale
         ])
         .build(tauri::generate_context!())

@@ -235,7 +235,7 @@
     },
     "loadModel": "載入模型",
     "restart": "重新啟動",
-    "test": "測試",
+    "test": "測試命令",
     "apiKey": "API 金鑰",
     "apiKeyHint": "每個 /v1 與 /api 呼叫都必須在 Authorization: Bearer … 中提供。",
     "waitingForBackend": "(等待後端…)",
@@ -321,6 +321,17 @@
       "inUse": null,
       "lanHint": null,
       "save": null
+    },
+    "restartConfirm": {
+      "title": "要重新啟動伺服器嗎？",
+      "body": "重新啟動會結束以下工作：\n{list}\n\n未完成的內容會遺失或需要重新開始。已完成的圖片、片段和檔案會保留。",
+      "unknown": "應用程式無法檢查所有可能正在執行的內容。重新啟動會結束所有未完成的回覆、算圖、下載或安裝。",
+      "job": "{kind, select, image {圖片} video {影片} music {音樂或音效} voice {語音} upscale {放大} benchmark {效能測試} conversion {轉換} filmExport {影片匯出} shots {工作室專案，鏡頭} castPictures {工作室專案，角色圖片} spokenLines {工作室專案，台詞} ambience {工作室專案，環境音} load {正在載入模型} keepGoing {持續進行} other {工作}}：{detail}",
+      "waiting": "{count} 個工作等待開始",
+      "replies": "{count} 個聊天或 API 回覆",
+      "download": "下載：{name}",
+      "install": "安裝：{name, select, gpuRuntime { GPU 執行環境} embeddingModel { 文件搜尋模型} lipSyncScore { 對嘴評分} videoUpscale { 影片放大} voice { 語音} music { 音樂} musicCopy { 音樂權重的副本} sounds { 音效} modelMove { 正在移動模型資料夾} pythonPackage { Python 套件} other { {other}}}",
+      "unchecked": "可能還有其他工作在執行：應用程式無法檢查全部內容"
     }
   },
   "serverActivity": {

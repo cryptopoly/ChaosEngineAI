@@ -11,7 +11,7 @@ import type { StoryboardEstimate } from "../../../../api/storyboard";
 import { ESTIMATE_DEBOUNCE_MS } from "../../useProjectEstimate";
 import { estimatePlanned, priceMusic, type PlannedShots } from "./filmPrice";
 
-/** The pauses before estimates that failed are asked for again; after the last try their lines stay unknown. */
+/** The pauses before estimates that failed are asked for again; the last one repeats while the page is open and in view. */
 const RETRY_MS = [5000, 15000, 60000];
 
 export interface FilmTimes {
@@ -39,28 +39,36 @@ export function useFilmTimes(
     if (planned.loading) return;
     let live = true;
     let timer: ReturnType<typeof setTimeout>;
+    const known: FilmTimes = { pictures: null, draftClips: null, fullClips: null, music: null };
     const ask = (tries: number) => {
       const ids = key ? key.split(",") : [];
       let failed = false;
-      const quiet = <T,>(promise: Promise<T>) => promise.catch(() => {
-        failed = true;
-        return null;
-      });
+      const line = async <K extends keyof FilmTimes>(name: K, price: () => Promise<FilmTimes[K]> | FilmTimes[K]) => {
+        if (known[name]) return;
+        try {
+          known[name] = await price();
+        } catch {
+          failed = true;
+        }
+      };
       const batch = (what: "still" | "clip", draft: boolean) => {
-        if (ids.length) return quiet(estimateStoryboardBatch(projectId, { what, shotIds: ids, draft, ...(what === "still" ? { referencesMade: true } : {}) }));
-        return plan ? quiet(estimatePlanned(projectId, plan, what, draft)) : null;
+        if (ids.length) return estimateStoryboardBatch(projectId, { what, shotIds: ids, draft, ...(what === "still" ? { referencesMade: true } : {}) });
+        return plan ? estimatePlanned(projectId, plan, what, draft) : null;
       };
       void Promise.all([
-        batch("still", false),
-        batch("clip", true),
-        batch("clip", false),
-        music ? priceMusic(projectId, music.model, music.seconds) : null,
-      ]).then(([pictures, draftClips, fullClips, made]) => {
+        line("pictures", () => batch("still", false)),
+        line("draftClips", () => batch("clip", true)),
+        line("fullClips", () => batch("clip", false)),
+        line("music", () => (music ? priceMusic(projectId, music.model, music.seconds) : null)),
+      ]).then(() => {
         if (!live) return;
-        const again = failed && tries < RETRY_MS.length;
-        if (again) timer = setTimeout(() => ask(tries + 1), RETRY_MS[tries]);
-        if (!again || pictures || draftClips || fullClips) setTimes({ pictures, draftClips, fullClips, music: made });
+        if (failed) later(tries + 1);
+        if (!failed || tries >= RETRY_MS.length || Object.values(known).some(Boolean)) setTimes({ ...known });
       });
+    };
+    const later = (tries: number) => {
+      const hidden = () => typeof document !== "undefined" && document.visibilityState === "hidden";
+      timer = setTimeout(() => (hidden() ? later(tries) : ask(tries)), RETRY_MS[Math.min(tries, RETRY_MS.length) - 1]);
     };
     timer = setTimeout(() => ask(0), ESTIMATE_DEBOUNCE_MS);
     return () => {

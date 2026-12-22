@@ -96,7 +96,7 @@ export async function estimatePlanned(
   };
 }
 
-/** The time to make `seconds` of music with the project's music model; null when none can run or it is not known. */
+/** The time to make `seconds` of music with the project's music model; null when none can run, an error when the backend does not say. */
 export async function priceMusic(projectId: string, choice: string | null | undefined, seconds: number): Promise<{ seconds: number; measured: boolean } | null> {
   const info = await quiet(getScoreInfo(projectId));
   if (info && !info.model) return null;
@@ -105,6 +105,6 @@ export async function priceMusic(projectId: string, choice: string | null | unde
     const load = own.coldSeconds ?? 0;  // counted once, whatever the length
     return { seconds: ((own.seconds - load) * Math.round(seconds)) / info!.seconds + load, measured: true };
   }
-  const got = await quiet(estimateMusicRun(info?.model?.id ?? choice ?? null, Math.round(seconds), 1, undefined, null, true));
-  return got && got.estimate.seconds > 0 ? { seconds: got.estimate.seconds, measured: false } : null;
+  const got = await estimateMusicRun(info?.model?.id ?? choice ?? null, Math.round(seconds), 1, undefined, null, true);
+  return got.estimate.seconds > 0 ? { seconds: got.estimate.seconds, measured: false } : null;
 }

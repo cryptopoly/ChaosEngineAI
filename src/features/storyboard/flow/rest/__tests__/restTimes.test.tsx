@@ -35,7 +35,11 @@ function routes() {
   });
 }
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe("one price for a film with no shot written", () => {
   it("says when style or cast pictures are still to make: the steps Do the rest lists beside the pictures", () => {
@@ -96,31 +100,82 @@ describe("one price for a film with no shot written", () => {
     overview.unmount();
   });
 
-  it("asks again when the backend was too busy to answer, and says so only after the last try", async () => {
-    vi.useFakeTimers();
-    try {
-      const batch = routes();
-      const answers = batch.getMockImplementation()!;
-      batch.mockRejectedValue(new Error("Request timed out after 30s"));
-      const overview = mountHook(() => useFilmTimes("p1", 3, ["a", "b"], { shots: null, loading: false }, null));
-      await vi.advanceTimersByTimeAsync(1000);
-      expect(overview.now).toBeNull(); // still "Working it out…", not "Not known yet"
-      batch.mockImplementation(answers);
-      await vi.advanceTimersByTimeAsync(5000);
-      expect(overview.now).toMatchObject({ pictures: { stillSeconds: 60 }, draftClips: { clipSeconds: 120 }, fullClips: { clipSeconds: 400 } });
-      await vi.advanceTimersByTimeAsync(600_000);
-      expect(batch).toHaveBeenCalledTimes(6); // answered: not asked again
-      overview.unmount();
+  const open = (music: Parameters<typeof useFilmTimes>[4] = null) =>
+    mountHook(() => useFilmTimes("p1", 3, ["a", "b"], { shots: null, loading: false }, music));
 
-      batch.mockClear().mockRejectedValue(new Error("no answer"));
-      const never = mountHook(() => useFilmTimes("p1", 3, ["a", "b"], { shots: null, loading: false }, null));
-      await vi.advanceTimersByTimeAsync(600_000);
-      expect(never.now).toEqual({ pictures: null, draftClips: null, fullClips: null, music: null });
-      expect(batch).toHaveBeenCalledTimes(12);
-      never.unmount();
-    } finally {
-      vi.useRealTimers();
-    }
+  it("asks again when the backend was too busy to answer, and says so only after the fourth try", async () => {
+    vi.useFakeTimers();
+    const batch = routes();
+    const answers = batch.getMockImplementation()!;
+    batch.mockRejectedValue(new Error("Request timed out after 30s"));
+    const overview = open();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(overview.now).toBeNull(); // still "Working it out…", not "Not known yet"
+    batch.mockImplementation(answers);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(overview.now).toMatchObject({ pictures: { stillSeconds: 60 }, draftClips: { clipSeconds: 120 }, fullClips: { clipSeconds: 400 } });
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(batch).toHaveBeenCalledTimes(6); // answered: not asked again
+    overview.unmount();
+  });
+
+  it("goes on asking every minute while the page is open and in view, so a line is known once the backend answers", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("document", { visibilityState: "visible" });
+    const batch = routes();
+    const answers = batch.getMockImplementation()!;
+    batch.mockRejectedValue(new Error("no answer"));
+    const overview = open();
+    await vi.advanceTimersByTimeAsync(82_000);
+    expect(overview.now).toEqual({ pictures: null, draftClips: null, fullClips: null, music: null });
+    expect(batch).toHaveBeenCalledTimes(12);
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(batch).toHaveBeenCalledTimes(12 + 30);
+    vi.stubGlobal("document", { visibilityState: "hidden" });
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(batch).toHaveBeenCalledTimes(12 + 30);
+    vi.stubGlobal("document", { visibilityState: "visible" });
+    batch.mockImplementation(answers);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(overview.now).toMatchObject({ pictures: { stillSeconds: 60 }, fullClips: { clipSeconds: 400 } });
+    overview.unmount();
+  });
+
+  it("the music's time is asked for again too, by itself: the times that are known stay", async () => {
+    vi.useFakeTimers();
+    const batch = routes();
+    const music = vi.mocked(api.estimateMusicRun);
+    const answers = music.getMockImplementation()!;
+    music.mockRejectedValue(new Error("no answer"));
+    const overview = open({ model: null, seconds: 40 });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(overview.now).toMatchObject({ pictures: { stillSeconds: 60 }, music: null });
+    batch.mockRejectedValue(new Error("no answer"));
+    music.mockImplementation(answers);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(overview.now).toMatchObject({ pictures: { stillSeconds: 60 }, music: { seconds: 60 } });
+    expect(batch).toHaveBeenCalledTimes(3);
+    overview.unmount();
+  });
+
+  it("asks nothing once the page is left, between two tries or while one is out", async () => {
+    vi.useFakeTimers();
+    const batch = routes();
+    batch.mockRejectedValue(new Error("no answer"));
+    const between = open();
+    await vi.advanceTimersByTimeAsync(1000);
+    between.unmount();
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(batch).toHaveBeenCalledTimes(3);
+    let fail = () => undefined as void;
+    batch.mockImplementation(() => new Promise((_, reject) => { fail = () => reject(new Error("no answer")); }));
+    const out = open();
+    await vi.advanceTimersByTimeAsync(1000);
+    batch.mockRejectedValue(new Error("no answer"));
+    out.unmount();
+    fail();
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(batch).toHaveBeenCalledTimes(6);
   });
 
   it("prices every shot of a film longer than one estimate takes", async () => {

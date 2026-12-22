@@ -1,4 +1,3 @@
-import { useState, useCallback, useRef, useEffect } from "react";
 import {
   getMfluxInstallStatus,
   getMfluxStatus,
@@ -6,8 +5,9 @@ import {
   type MfluxJobState,
   type MfluxStatus,
 } from "../api";
+import { notStartedJob, useInstallJob } from "./useInstallJob";
 
-const POLL_INTERVAL_MS = 1500;
+const MFLUX = { start: startMfluxInstall, readJob: getMfluxInstallStatus, readStatus: getMfluxStatus };
 
 export interface UseMfluxInstallReturn {
   mfluxJob: MfluxJobState | null;
@@ -19,76 +19,15 @@ export interface UseMfluxInstallReturn {
 
 /**
  * Install flow for the mflux MLX image engine: POST starts the background
- * job, the hook polls it, and `onInstalled` runs once it finishes.
+ * job, the hook follows it, and `onInstalled` runs once it finishes.
  */
 export function useMfluxInstall(onInstalled?: () => void | Promise<void>): UseMfluxInstallReturn {
-  const [mfluxJob, setMfluxJob] = useState<MfluxJobState | null>(null);
-  const [mfluxStatus, setMfluxStatus] = useState<MfluxStatus | null>(null);
-  const [installingMflux, setInstallingMflux] = useState(false);
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const onInstalledRef = useRef(onInstalled);
-  onInstalledRef.current = onInstalled;
-
-  const stopPoll = useCallback(() => {
-    if (pollRef.current !== null) {
-      clearInterval(pollRef.current);
-      pollRef.current = null;
-    }
-  }, []);
-
-  const startPoll = useCallback(() => {
-    stopPoll();
-    pollRef.current = setInterval(async () => {
-      try {
-        const state = await getMfluxInstallStatus();
-        setMfluxJob(state);
-        if (state.done) {
-          stopPoll();
-          setInstallingMflux(false);
-          try {
-            setMfluxStatus(await getMfluxStatus());
-          } catch {
-            // best-effort
-          }
-          if (state.phase === "done") {
-            try {
-              await onInstalledRef.current?.();
-            } catch {
-              // best-effort: the next refresh picks the install up
-            }
-          }
-        }
-      } catch {
-        stopPoll();
-        setInstallingMflux(false);
-      }
-    }, POLL_INTERVAL_MS);
-  }, [stopPoll]);
-
-  const handleInstallMflux = useCallback(async () => {
-    setInstallingMflux(true);
-    try {
-      setMfluxJob(await startMfluxInstall());
-      startPoll();
-    } catch (err) {
-      setInstallingMflux(false);
-      throw err;
-    }
-  }, [startPoll]);
-
-  const refreshMfluxStatus = useCallback(async () => {
-    try {
-      setMfluxStatus(await getMfluxStatus());
-    } catch {
-      // best-effort
-    }
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      stopPoll();
-    };
-  }, [stopPoll]);
-
-  return { mfluxJob, mfluxStatus, installingMflux, handleInstallMflux, refreshMfluxStatus };
+  const { job, status, installing, error, install, refresh } = useInstallJob(MFLUX, onInstalled);
+  return {
+    mfluxJob: error ? notStartedJob(error) : job,
+    mfluxStatus: status,
+    installingMflux: installing,
+    handleInstallMflux: install,
+    refreshMfluxStatus: refresh,
+  };
 }

@@ -72,4 +72,41 @@ describe("followStatus", () => {
     await vi.advanceTimersByTimeAsync(500);
     expect(fetchStatus).toHaveBeenCalledTimes(calls);
   });
+
+  it("waits for the answer to the last request, so one long stall is one failure", async () => {
+    const fetchStatus = vi
+      .fn<() => Promise<{ running: boolean }>>()
+      .mockImplementationOnce(() => new Promise((_, reject) => setTimeout(() => reject(new Error("timed out")), 1000)))
+      .mockResolvedValue({ running: false });
+    const { seen, onGiveUp } = run(fetchStatus);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(fetchStatus).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(onGiveUp).not.toHaveBeenCalled();
+    expect(seen).toEqual([{ running: false }]);
+  });
+
+  it("rests while the window is hidden and asks at once when it shows", async () => {
+    const page = Object.assign(new EventTarget(), { visibilityState: "visible" });
+    vi.stubGlobal("document", page);
+    const show = (state: string) => {
+      page.visibilityState = state;
+      page.dispatchEvent(new Event("visibilitychange"));
+    };
+    const fetchStatus = vi.fn<() => Promise<{ running: boolean }>>().mockResolvedValue({ running: true });
+    const { stop } = run(fetchStatus);
+    await vi.advanceTimersByTimeAsync(250);
+    expect(fetchStatus).toHaveBeenCalledTimes(2);
+    show("hidden");
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(fetchStatus).toHaveBeenCalledTimes(2);
+    show("visible");
+    expect(fetchStatus).toHaveBeenCalledTimes(3);
+    stop();
+    show("hidden");
+    show("visible");
+    await vi.advanceTimersByTimeAsync(500);
+    expect(fetchStatus).toHaveBeenCalledTimes(3);
+    vi.unstubAllGlobals();
+  });
 });

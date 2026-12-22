@@ -1,5 +1,7 @@
 import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { EMPTY_LIP_SYNC, lipSyncPayloadFields, type LipSyncInput } from "../features/video/lipSyncLogic";
+import { useLtx2Install } from "./useLtx2Install";
+import { usePromptReminder } from "./usePromptReminder";
 import {
   cancelVideoGeneration,
   deleteVideoOutput,
@@ -60,8 +62,6 @@ import type { VideoDiscoverTaskFilter } from "../types/video";
 import type { DiscoverSort } from "../types/image";
 import { compareDiscoverVariants } from "../utils";
 import type { InputImage } from "../components/InputImagePicker";
-import { useLtx2Install } from "./useLtx2Install";
-import { usePromptReminder } from "./usePromptReminder";
 import {
   DEFAULT_VIDEO_FPS,
   DEFAULT_VIDEO_GUIDANCE,

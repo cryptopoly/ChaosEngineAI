@@ -363,3 +363,30 @@ describe("a file that did not come", () => {
     player.unmount();
   });
 });
+
+describe("the picture of a paused film", () => {
+  it("ends on the newest of quick steps, not on the first", () => {
+    class Video {
+      style = {};
+      paused = true;
+      seeking = false;
+      duration = 2;
+      onseeked: (() => void) | null = null;
+      private at = 0;
+      get currentTime() { return this.at; }
+      set currentTime(t: number) { Object.assign(this, { at: t, seeking: true }); }
+      arrive() { this.seeking = false; this.onseeked?.(); }
+    }
+    vi.stubGlobal("HTMLVideoElement", Video);
+    const player = mount(film(3));
+    const el = new Video();
+    player.now.registerLayer("s0", el as unknown as HTMLElement);
+    for (const t of [0.5, 0.54, 0.58]) player.now.seek(t);
+    expect(el.currentTime).toBe(0.5);
+    el.arrive();
+    expect(el.currentTime).toBe(0.58);
+    el.arrive();
+    expect(el.seeking).toBe(false);
+    player.unmount();
+  });
+});

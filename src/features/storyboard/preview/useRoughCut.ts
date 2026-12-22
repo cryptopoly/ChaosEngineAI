@@ -370,7 +370,14 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
         const wanted = sourceTimeAt(piece, t);
         if (!isPlaying) {
           if (!el.paused) el.pause();
-          if (Math.abs(el.currentTime - wanted) > 0.02 && !el.seeking) el.currentTime = wanted;
+          if (Math.abs(el.currentTime - wanted) > 0.02) {
+            if (!el.seeking) el.currentTime = wanted;
+            // Quick steps: it is still on its way to an earlier one, so it goes on to the newest from there.
+            else el.onseeked = () => {
+              el.onseeked = null;
+              if (!anchor.current) paint(timeRef.current, false);
+            };
+          }
           continue;
         }
         // At the end of its source the clip holds its last frame: play() there would start it over.

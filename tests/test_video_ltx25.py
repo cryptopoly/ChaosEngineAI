@@ -62,7 +62,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual((bf16["footprintBasis"], bf16["estimatedGenerationSecondsBasis"]), ("estimated", "estimated"))
         self.assertNotIn("footprintMeasuredOn", bf16)
         self.assertEqual(bf16["runtimeFootprintGb"], 76.0)
-        self.assertIn("Memory and speed are not measured", bf16["note"])
+        self.assertIn("About 76 GB in memory (estimate)", bf16["note"])
 
     def test_allow_patterns_are_the_distilled_pipeline(self) -> None:
         files = _rows()[LTX25_NF4_ID]["downloadFiles"]

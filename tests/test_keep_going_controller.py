@@ -569,6 +569,9 @@ class PersistenceTests(Base):
         """ST-9: the card shows the error as it came, so a token in it is hidden before it is saved, logged or shown."""
         token, word = "hf" + "_" + "Zq7" * 6, "hunter" + "2"
         self.begin()
+        self.finish(error=f"401 for {token}")  # one failed turn: tried again, and the error is kept with the run
+        self.assertEqual(self.state().last_error, ["chat", "401 for hf_***"])
+        self.assertNotIn(token[:12], self.path.read_text())
         self.ctrl.stop(SID, "turn_failed", "x" * 593 + f" {token} and password: {word}")
         status = self.ctrl.status(SID)
         self.assertTrue(status["stopDetail"].endswith(" hf_***"))

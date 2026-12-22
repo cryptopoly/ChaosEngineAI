@@ -11,6 +11,8 @@ from __future__ import annotations
 import time
 from typing import Any
 
+from backend_service.model_events import redact
+
 FINISHED = ("done", "failed", "cancelled", "interrupted")
 
 
@@ -73,7 +75,7 @@ def run_swap(ctrl: Any, session_id: str) -> None:
                 ctrl._save()
             else:
                 if errors:
-                    run.last_error = ["render", errors[-1]]
+                    run.last_error = ["render", redact(errors[-1])]
                 run.state = "running"
                 run.nudge_why = "swap_done"
                 ctrl._save()

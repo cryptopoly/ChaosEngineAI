@@ -444,7 +444,7 @@ class KeepGoing:
             run.turn_failures += 1
             if run.turn_failures >= TURN_FAILURE_LIMIT:
                 return "turn_failed", outcome.error
-            run.last_error = ["chat", outcome.error]
+            run.last_error = ["chat", redact(outcome.error)]
             run.nudge_why = "error"
             return None
         run.turn_failures = 0

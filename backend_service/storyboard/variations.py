@@ -269,6 +269,8 @@ def store_output(batch: "Batch", p: Project, folder: Path, shot_id: str, kind: s
         if _made_draft(p, source, "still", batch.draft_sizes):
             take.renderPass = "draft"  # either half at the draft size makes the take a draft
     put_media(folder, shot, take, kind, path, info)
+    if kind == "still":
+        deps.note_still(p, shot, take)
     shot.takes.append(take)
     deps.stamp(p, shot, take)  # as if it were picked: its own style and lines (B1512)
     if result is not None:

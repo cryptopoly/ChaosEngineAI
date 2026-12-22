@@ -69,7 +69,8 @@ _SETTING_KEYS = ("model", "seed", "steps", "width", "height", "frames", "fps", "
                  "stillModel", "clipModel", "stillSeed", "clipSeed", "style", "cast", "castNote",
                  "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock", "stillRefs")
 # What a clip-only take keeps of the still, the style and cast it went in with among them (B1512: deps.fingerprint).
-_STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs", "style", "cast", "castNote")
+_STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs", "style", "cast", "castNote",
+               "stillBasis", "stillSetting")  # deps.note_still
 KEEP_BATCHES = 20
 _OPEN_STATES = ("queued", "running", "paused")  # a record still waiting, making or resumable: never pruned
 BATCHES: dict[str, "Batch"] = {}
@@ -828,6 +829,8 @@ class Batch:
         if kind == "clip" and render_pass == "draft":
             take.renderPass = "draft"  # either half at the draft size makes the take a draft (as a variation's)
         put_media(folder, shot, take, kind, path, info)
+        if kind == "still":
+            deps.note_still(p, shot, take)
         if kind == "clip":
             other_takes(folder, shot, take, info)
         result = self._result(p, shot_id, kind)

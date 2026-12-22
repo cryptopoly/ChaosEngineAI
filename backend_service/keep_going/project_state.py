@@ -372,7 +372,7 @@ def _render_state(folder: Path, newest_change: float) -> tuple[str, str | None, 
 def film_state(project: Any, folder: Path) -> FilmState:
     """Read one loaded project (``storyboard.models.Project``) and its folder."""
     from backend_service.storyboard.batch_queue import superseded
-    from backend_service.storyboard.deps import brought_in
+    from backend_service.storyboard.deps import brought_in, picture_behind
 
     shots = sorted(project.shots, key=lambda s: s.order)
     state = FilmState(project_id=project.id, name=project.name, revision=project.revision, shots=len(shots),
@@ -396,7 +396,8 @@ def film_state(project: Any, folder: Path) -> FilmState:
             elif shot.startFrom == "generate" and take and take.still and not has_picture:
                 state.lost_pictures.append(number)
         elif shot.status in ("stale", "failed") or shot.redo:
-            state.needs_redo.append(number)
+            # A new picture first when the change is one of the picture, then the clip made from it.
+            (state.needs_still if not shot.locked and picture_behind(project, shot) else state.needs_redo).append(number)
         elif take is None or not take.still and not take.clip:
             (state.needs_still if shot.startFrom == "generate" else state.needs_clip).append(number)
         elif not take.clip:

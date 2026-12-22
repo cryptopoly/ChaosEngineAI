@@ -56,6 +56,35 @@ def ending(project_id: str) -> bool:
             or any(run.cancel_event.is_set() for _module, run in _jobs(project_id)) or _music_running(project_id))
 
 
+PICTURE_FIRST = "the picture changed since; it is made again first, then the clip"
+
+
+def _leave_out_behind(store: Any, project_id: str, batch_id: str) -> None:
+    """The clips left of the batch whose picture would be another one now are not made from the old one: the run makes
+    the picture, then the clip."""
+    from backend_service.storyboard.deps import picture_behind
+
+    def behind(project: Any) -> list[Any]:
+        record = next((b for b in project.batches if b.id == batch_id), None)
+        results = record.results if record is not None and record.what in ("clip", "both") else []
+        stills = {r.shotId: r for r in results if r.kind == "still"}
+        out = []
+        for step in results:
+            shot, still = project.shot(step.shotId), stills.get(step.shotId)
+            if step.kind != "clip" or step.state != "queued" or shot is None or still is not None and still.state == "queued":
+                continue
+            if picture_behind(project, shot, shot.take(still.takeId) if still is not None and still.takeId else None):
+                out.append(step)
+        return out
+
+    def change(project: Any, _folder: Any) -> None:
+        for step in behind(project):
+            step.state, step.error = "skipped", PICTURE_FIRST
+
+    if behind(store.load(project_id)):
+        store.mutate(project_id, None, change, "batch resume", reversible=False)
+
+
 def resume_paused(app_request: Any, store: Any, project_id: str, batch_id: str) -> None:
     """Carry on with the paused batch: its steps left only, never one that is made."""
     from backend_service.keep_going import rest
@@ -63,6 +92,7 @@ def resume_paused(app_request: Any, store: Any, project_id: str, batch_id: str) 
     from backend_service.storyboard.batch import _CLIP_WHATS, BatchRefused
     from backend_service.storyboard.batch_queue import NOTHING_TO_RESUME, cancel_paused
 
+    _leave_out_behind(store, project_id, batch_id)
     try:
         batch = resume_batch(app_request, project_id, batch_id, None)
     except BatchRefused as exc:

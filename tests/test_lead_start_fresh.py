@@ -91,7 +91,7 @@ class StartKeepsWorkTests(FreshCase):
         self.assertEqual(self.stale(p), [2])
         p = self.press_start(p)
         self.assert_named(p)
-        self.assertEqual((self.stale(p), self.left(p)[1]), ([2], [2]))
+        self.assertEqual((self.stale(p), self.left(p)), ([2], ([2], [])))  # its picture first, then the clip
 
     def test_a_film_saved_by_an_older_version(self):
         """An older file: takes that record no model for each half, and the older schema."""

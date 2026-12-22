@@ -87,10 +87,14 @@ def _cast_left(project: Any) -> list[Any]:
 
 
 def _pictures_left(project: Any) -> list[int]:
+    """The shots with no picture yet, and those whose picture would be another one now (its words, its cast, the size
+    or the picture model changed): the clip is then made from the new one."""
+    from backend_service.storyboard.deps import picture_behind
     from backend_service.storyboard.stages import has_picture
 
     shots = sorted(project.shots, key=lambda s: s.order)
-    return [n for n, shot in enumerate(shots, start=1) if not has_picture(shot) and shot.startFrom != "upload"]
+    return [n for n, shot in enumerate(shots, start=1) if shot.startFrom != "upload"
+            and (not has_picture(shot) or not shot.locked and picture_behind(project, shot))]
 
 
 def _untied(project: Any) -> dict[str, list[str]]:
@@ -447,6 +451,11 @@ def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | Non
     if beds:
         states["timeline"] = "todo"
     steps: list[dict[str, Any]] = [{"id": step, "state": states[step]} for step in ORDER]
+    if project.shots:  # what these two make, shot by shot, for the dialog: a clip made again keeps its size
+        pictures, shots = _pictures_left(project), sorted(project.shots, key=lambda s: s.order)
+        clips = [shots[n - 1] for n in sorted({*pictures, *_clips_left(film)}) if n <= len(shots) and not shots[n - 1].locked]
+        steps[ORDER.index("pictures")]["shotIds"] = [shots[n - 1].id for n in pictures]
+        steps[ORDER.index("clips")].update(zip(("draftIds", "fullIds"), _by_size(project, clips)))
     if lines:  # the sound step also speaks the lines (B1489): how many, whether music follows, why not when it cannot
         steps[-1].update({"lines": lines, "music": music_todo, "speech": no_speech})
     said = _in_clip(project)
@@ -670,6 +679,12 @@ def _full_clip(project: Any, shot: Any) -> bool:
     return take is not None and half_size(project, take, "clip") == "full"
 
 
+def _by_size(project: Any, shots: list[Any]) -> tuple[list[str], list[str]]:
+    """The ids of ``shots`` whose clip the run makes as a draft, and of those it makes at full size."""
+    small = [s.id for s in shots if s.clipSize == "draft" and not _full_clip(project, s)]
+    return small, [s.id for s in shots if s.id not in small]
+
+
 def start_clips(app_request: Any, store: Any, project_id: str) -> None:
     """Start the clips left, each shot at its clip size as the lead's ``storyboard_generate what "clip"`` does, but a
     full-size clip is made again at full size (``clipSize`` starts as draft): no writing is needed once the pictures
@@ -686,8 +701,7 @@ def start_clips(app_request: Any, store: Any, project_id: str) -> None:
               if 0 < n <= len(shots) and not shots[n - 1].locked and not clip_needs_picture(project, shots[n - 1])]
     if not wanted:
         raise ValueError("No clip is left to make: every shot with a picture has its clip, or is locked.")
-    small = [s.id for s in wanted if s.clipSize == "draft" and not _full_clip(project, s)]
-    full = [s.id for s in wanted if s.id not in small]
+    small, full = _by_size(project, wanted)
     ids = [start_batch(app_request, project_id, None, "clip", shot_ids, False, draft).id
            for shot_ids, draft in ((small, True), (full, False)) if shot_ids]
     with _LOCK:

@@ -12,8 +12,11 @@ from types import SimpleNamespace
 from unittest import mock
 
 from backend_service.keep_going import rest
+from backend_service.keep_going.project_state import film_state
 from backend_service.keep_going.rest import RestAdapter
 from backend_service.lead.guard import LEAD_PROJECT, LeadGuard
+from backend_service.storyboard.batch import Batch
+from backend_service.storyboard.models import BatchRecord, BatchResult
 from backend_service.storyboard.quality import half_size
 from tests.storyboard_fixtures import png
 from tests.test_lead_start_fresh import DRAFT, FreshCase
@@ -219,6 +222,156 @@ class FullSizeTests(RunCase):
         self.assertEqual(p.shots[0].status, "missing")
         p, _view = self.run_on(p)
         self.assertEqual((self.starts, self.sizes(p)), ([("clip", [1], False)], ["full"] * 2))
+
+
+class PictureFirstTests(RunCase):
+    """A shot whose picture would be another one now gets its picture first and then the clip made from it."""
+
+    def on(self, p):
+        """The run, with a writer that makes the pictures it is sent."""
+        for _ in range(6):
+            p, view = self.run_on(p)
+            if view.next_step is None or "shot picture" not in view.next_step:
+                self.assertEqual(view.before_nudge, (rest.COMPLETE, None), view.next_step)
+                return p
+            ids = [s.id for s in p.shots if s.id in view.next_step]
+            self.assertTrue(ids, view.next_step)
+            self.start_batch(None, p.id, None, "still", ids, False)
+            p = self.store.load(p.id)
+        self.fail("the pictures are asked for again and again")
+
+    def changed(self, p, index=1, **fields):
+        return self.op(p, "edit_shot", shotId=p.shots[index].id, **fields)
+
+    def test_new_words_for_the_picture(self):
+        p = self.film_of()
+        before = [s.active() for s in p.shots]
+        p = self.changed(p, stillPrompt="a lighthouse in the snow")
+        self.assertEqual(self.left(p)[0], [2])  # the lead's own run makes the picture first too
+        p = self.on(p)
+        self.assertEqual(self.starts, [("still", [2], False), ("clip", [2], False)])
+        take = p.shots[1].active()
+        self.assertNotEqual(take.hashes["still"], before[1].hashes["still"])
+        self.assertEqual(take.settings["clipStill"], take.hashes["still"])
+        self.assertEqual((self.stale(p), self.sizes(p)), ([], ["full"] * 3))
+        self.assertEqual([p.shots[n].activeTake for n in (0, 2)], [before[n].id for n in (0, 2)])
+
+    def test_another_picture_model(self):
+        p = self.film_of(2)
+        p = self.op(p, "edit_project", defaults={"imageModel": "org/another"})
+        self.assertEqual(self.stale(p), [1, 2])
+        p = self.on(p)
+        self.assertEqual(self.starts, [("still", [1, 2], False), ("clip", [1, 2], False)])
+        self.assertEqual(self.stale(p), [])
+
+    def test_new_words_for_the_movement_another_length_or_video_model_keep_the_picture(self):
+        for change in ({"motionPrompt": "she turns around"}, {"seconds": 5.5}, None):
+            p, self.starts = self.film_of(2), []
+            stills = [s.active().hashes["still"] for s in p.shots]
+            if change is None:
+                p = self.op(p, "edit_project", defaults={"videoModel": "org/another"})
+            else:
+                p = self.changed(p, 1, **change)
+            p = self.on(p)
+            self.assertEqual({what for what, _ids, _draft in self.starts}, {"clip"}, change)
+            self.assertEqual([s.active().hashes["still"] for s in p.shots], stills)
+
+    def test_a_clip_made_again_does_not_forget_what_its_picture_came_from(self):
+        p = self.changed(self.film_of(2), motionPrompt="she turns around")
+        p = self.on(p)
+        p = self.changed(p, motionPrompt="she sits down")
+        self.starts = []
+        p = self.on(p)
+        self.assertEqual(self.starts, [("clip", [2], False)])
+        p, self.starts = self.changed(p, stillPrompt="a lighthouse in the snow"), []
+        self.on(p)
+        self.assertEqual(self.starts, [("still", [2], False), ("clip", [2], False)])
+
+    def test_a_picture_with_no_clip_yet_whose_words_changed(self):
+        p = self.op(self.new(shots=2), "set_flow", styleSkipped=True)
+        p = self.op(p, "edit_project", defaults={"musicModel": "none"})
+        p = self.run_batch(p, Makers(self.src), "still")[1]
+        p = self.changed(p, 0, stillPrompt="a lighthouse in the snow")
+        p = self.on(p)
+        self.assertEqual(self.starts, [("still", [1], False), ("clip", [1, 2], True)])
+        self.assertEqual(self.stale(p), [])
+
+    def test_a_clip_left_of_a_stopped_run_waits_for_the_new_picture(self):
+        p = self.op(self.new(shots=2), "set_flow", styleSkipped=True)
+        p = self.op(p, "edit_project", defaults={"musicModel": "none"})
+        p = self.run_batch(p, Makers(self.src), "still")[1]
+
+        def paused(q, _folder):
+            q.batches.append(BatchRecord(id="b_left", what="clip", state="paused", createdAt=time.time(), results=[
+                BatchResult(shotId=s.id, kind="clip", state="queued") for s in q.shots]))
+
+        p = self.store.mutate(p.id, None, paused, "test", reversible=False)
+        p = self.changed(p, 0, stillPrompt="a lighthouse in the snow")
+        gens = Makers(self.src)
+
+        def resume(_request, pid, batch_id, revision):
+            batch = Batch(self.store, pid, "clip", gens.make_still, gens.make_clip)
+            batch.resume(batch_id, revision)
+            batch.run()
+            return batch
+
+        with mock.patch("backend_service.routes.storyboard_long.resume_batch", resume):
+            p = self.on(p)
+        self.assertEqual([(r.state, bool(r.error)) for r in p.batches[1].results], [("skipped", True), ("done", False)])
+        self.assertEqual(self.starts, [("still", [1], False), ("clip", [1], True)])
+        self.assertEqual(self.stale(p), [])
+
+    def test_the_dialog_hears_which_shots_and_sizes_are_made_again(self):
+        def steps(p):
+            read = {s["id"]: s for s in rest.plan(p, film_state(p, self.folder(p)))["steps"]}
+            return read["pictures"].get("shotIds"), read["clips"].get("draftIds"), read["clips"].get("fullIds")
+
+        p = self.film_of()
+        a, b, c = (s.id for s in p.shots)
+        self.assertEqual(steps(p), ([], [], []))
+        p = self.changed(self.changed(p, stillPrompt="a lighthouse in the snow"), 2, motionPrompt="she turns around")
+        self.assertEqual(steps(p), ([b], [], [b, c]))
+        p = self.op(p, "lock", shotId=b, locked=True)
+        self.assertEqual(steps(p), ([], [], [c]))
+        p = self.op(self.op(p, "lock", shotId=b, locked=False), "add_shot", title="New", stillPrompt="a new place")
+        self.assertEqual(steps(p), ([b, p.shots[3].id], [p.shots[3].id], [b, c]))
+
+    def test_a_locked_shot_and_a_picture_of_the_persons_own_are_left(self):
+        p = self.changed(self.film_of(2), stillPrompt="a lighthouse in the snow")
+        locked = self.op(p, "lock", shotId=p.shots[1].id, locked=True)
+        self.assertEqual(rest._pictures_left(locked), [])  # noqa: SLF001
+        p = self.film_of(2)
+        p = self.op(p, "import_take", shotId=p.shots[1].id, still=str(png(self.src / "own.png")))
+        p = self.on(p)
+        own = p.shots[1].active().hashes["still"]
+        p, self.starts = self.changed(p, stillPrompt="a lighthouse in the snow"), []
+        p = self.on(p)
+        self.assertEqual((self.starts, p.shots[1].active().hashes["still"]), ([("clip", [2], False)], own))
+
+    def test_what_the_run_fills_in_does_not_put_a_picture_behind(self):
+        """A character the run gives a picture, then new words for the movement: the clip alone is made again."""
+        p = self.film_of(2)
+        p = self.op(p, "add_reference", kind="character", name="Mara", description="a keeper", inEveryShot=True)
+        p = self.run_batch(p, Makers(self.src), "both", force=True, shot_ids=[s.id for s in p.shots])[1]
+        p = self.press_start(self.run_on(p)[0])
+        self.assertTrue(p.references.characters[0].has_picture())
+        p, self.starts = self.changed(p, motionPrompt="she turns around"), []
+        p = self.on(p)
+        self.assertEqual(self.starts, [("clip", [2], False)])
+
+    def test_a_take_from_before_the_picture_was_noted(self):
+        """Nobody knows which half its change touched: the picture is made again too."""
+        p = self.film_of(2)
+
+        def older(q, _folder):
+            for shot in q.shots:
+                take = shot.active()
+                take.settings = {k: v for k, v in take.settings.items() if k not in ("stillBasis", "stillSetting")}
+
+        p = self.store.mutate(p.id, None, older, "test", reversible=False)
+        self.assertEqual((self.stale(p), self.left(p)), ([], ([], [])))
+        p = self.on(self.changed(p, motionPrompt="she turns around"))
+        self.assertEqual(self.starts, [("still", [2], False), ("clip", [2], False)])
 
 
 if __name__ == "__main__":

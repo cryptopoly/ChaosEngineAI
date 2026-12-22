@@ -94,9 +94,13 @@ def _made_from(project: Project, shot: Shot, made: Take | None = None) -> dict[s
     return basis
 
 
-def _digest(basis: dict[str, Any], models: Models) -> str:
-    raw = json.dumps({**basis, "defaults": [*basis["defaults"], *models]}, sort_keys=True, separators=(",", ":"), default=str)
+def _hash(basis: dict[str, Any]) -> str:
+    raw = json.dumps(basis, sort_keys=True, separators=(",", ":"), default=str)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]
+
+
+def _digest(basis: dict[str, Any], models: Models) -> str:
+    return _hash({**basis, "defaults": [*basis["defaults"], *models]})
 
 
 def _named(project: Project) -> Models:
@@ -181,13 +185,48 @@ def is_fresh(project: Project, shot: Shot, take: Take) -> bool:
     models = models_in(project, shot, take)
     if models is None:
         return False
-    for half, was, now in zip(_HALF_MODEL, models, _named(project)):
-        if now is None or now == was:
-            continue
-        own = _own_model(take, half)
-        if own is None or (own and own not in (now, _model_name(half, now))):
-            return False
-    return True
+    return all(_model_stands(take, half, was, now) for half, was, now in zip(_HALF_MODEL, models, _named(project)))
+
+
+def _model_stands(take: Take, half: str, was: Any, now: Any) -> bool:
+    """The setting for this half's model, ``was`` when the take was made, is no other model for it ``now``."""
+    if now is None or now == was:
+        return True
+    own = _own_model(take, half)
+    return own is not None and (not own or own in (now, _model_name(half, now)))
+
+
+def _picture_from(project: Project, shot: Shot, take: Take) -> dict[str, Any]:
+    """The part of ``_made_from`` that the picture is made from: not the movement, the length or the lines."""
+    made = _made_from(project, shot, take)
+    return {"still": shot.stillPrompt or shot.title, "size": made["defaults"][:2],
+            **{key: made.get(key) for key in ("seed", "startFrom", "refs", "style")}}
+
+
+def note_still(project: Project, shot: Shot, take: Take) -> None:
+    """Write what the picture of ``take``, just made, was made from: a clip made from it later keeps the note, so a
+    change can be told apart that needs a new picture from one that only needs a new clip (``picture_behind``)."""
+    take.settings = {**take.settings, "stillBasis": _hash(_picture_from(project, shot, take)),
+                     "stillSetting": project.defaults.imageModel or ""}
+
+
+def _still_stands(project: Project, shot: Shot, take: Take) -> bool:
+    noted = take.settings or {}
+    return (noted.get("stillBasis") == _hash(_picture_from(project, shot, take))
+            and _model_stands(take, "still", noted.get("stillSetting") or None, project.defaults.imageModel))
+
+
+def picture_behind(project: Project, shot: Shot, take: Take | None = None) -> bool:
+    """The shot changed since ``take`` (else the take in use) and its picture, made here, would be another one now: it
+    comes first, then the clip. An older take did not note its picture, so any change counts."""
+    take = take or shot.active()
+    if shot.startFrom != "generate" or take is None or not take.still or _own_model(take, "still") == "":
+        return False
+    if take.basis is not None and is_fresh(project, shot, take):
+        return False  # also a clip the person made from the picture as it is
+    if "stillBasis" not in (take.settings or {}):
+        return take.basis is not None
+    return not _still_stands(project, shot, take)
 
 
 # The app is filling something in by itself in this context (``app_fills_in``): the store then keeps finished shots.
@@ -222,7 +261,13 @@ def kept_fresh(project: Project) -> Iterator[None]:
     named = _named(project)
     fresh = [(s.id, t.id, models_in(project, s, t), own(s, t)) for s in project.shots for t in s.takes
              if is_fresh(project, s, t)]
+    stills = [(s.id, t.id, own(s, t)) for s in project.shots for t in s.takes if _still_stands(project, s, t)]
     yield
+    for shot_id, take_id, before in stills:
+        shot = project.shot(shot_id)
+        take = shot.take(take_id) if shot is not None else None
+        if take is not None and not _still_stands(project, shot, take) and own(shot, take) == before:  # type: ignore[arg-type]
+            note_still(project, shot, take)  # type: ignore[arg-type]
     for shot_id, take_id, models, before in fresh:
         shot = project.shot(shot_id)
         take = shot.take(take_id) if shot is not None else None

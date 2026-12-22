@@ -18,5 +18,6 @@
     "noJsStack": "(kein JS-Stack erfasst)",
     "componentStack": "Komponenten-Stack",
     "hint": "Frontend-Fehler erscheinen auch in der Webview-Konsole (in Release-Builds Rechtsklick → Element untersuchen, oder die App mit npm run dev starten). Backend-Logs sind im Diagnose-Tab sichtbar."
-  }
+  },
+  "musicModelsFailed": "Die Musikmodelle konnten nicht geladen werden."
 }

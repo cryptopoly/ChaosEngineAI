@@ -33,6 +33,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.addon_python import python_gone_reason
 from backend_service.inference._constants import (
     DEFAULT_LLAMA_TIMEOUT_SECONDS,
     STREAM_READ_TIMEOUT_SECONDS,
@@ -71,6 +72,10 @@ _DRAFTER_FETCH_MARKER = "fetching block drafter"
 _DRAFTER_FETCH_LIMIT_SECONDS = 1800.0
 
 
+def _not_installed() -> str:
+    return python_gone_reason("MTPLX", _MTPLX_VENV) or "MTPLX is not installed. Install it from the Setup tab."
+
+
 class MtplxEngine(BaseInferenceEngine):
     engine_name = "mtplx"
     engine_label = "MTPLX (MTP speculative decoding)"
@@ -102,9 +107,7 @@ class MtplxEngine(BaseInferenceEngine):
             sibling = Path(self.capabilities.mtplxPythonPath).parent / "mtplx"
             if sibling.exists():
                 return str(sibling)
-        raise RuntimeError(
-            "MTPLX is not installed. Install it from the Setup tab."
-        )
+        raise RuntimeError(_not_installed())
 
     def _cleanup_process(self) -> None:
         if self.process is not None and self.process.poll() is None:
@@ -193,7 +196,7 @@ class MtplxEngine(BaseInferenceEngine):
         progress_callback: Callable[[dict[str, Any]], None] | None = None,
     ) -> LoadedModelInfo:
         if not self.capabilities.mtplxAvailable:
-            raise RuntimeError("MTPLX is not installed. Install it from the Setup tab.")
+            raise RuntimeError(_not_installed())
 
         self.unload_model()
 

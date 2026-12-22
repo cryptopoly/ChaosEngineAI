@@ -152,7 +152,7 @@ class AppSwap:
     def free_gb(self) -> float | None:
         from backend_service.helpers.memory_gate import cuda_free_vram_gb
 
-        cuda = cuda_free_vram_gb()
+        cuda = cuda_free_vram_gb(fresh=True)
         if cuda is not None:
             return cuda
         try:

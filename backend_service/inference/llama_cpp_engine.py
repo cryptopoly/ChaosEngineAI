@@ -546,7 +546,7 @@ def _auto_cpu_moe_layers(
         from dataclasses import replace
 
         layout = replace(layout, draft_bytes=draft_bytes)
-    free_gb = cuda_free_vram_gb()
+    free_gb = cuda_free_vram_gb(fresh=True)
     if free_gb is None:
         return None
     arch = read_kv_architecture(gguf)

@@ -75,9 +75,11 @@ class Harness(unittest.TestCase):
         run = keep_going.for_state(self.state).get(self.sid)
         if run is not None and run.state in ("armed", "running", "waiting"):
             keep_going.for_state(self.state).stop(self.sid)
-        deadline = time.monotonic() + 5
-        while studio_gate.turn_running(self.sid) and time.monotonic() < deadline:
-            time.sleep(0.05)
+        # A turn still going, or about to start, is another project's working lead to the next test (409).
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline and (
+                left := [t for t in threading.enumerate() if t.name.startswith(("keep-going-", "chat-turn-"))]):
+            left[0].join(0.2)
         self.models.stop()
         self.env.stop()
         self.tmp.cleanup()

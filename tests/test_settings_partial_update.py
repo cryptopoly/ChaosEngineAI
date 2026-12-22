@@ -1,6 +1,7 @@
 """A partial settings update keeps the settings it does not name, and saved favourites load back after a restart."""
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -43,6 +44,25 @@ class PartialSettingsUpdateTests(unittest.TestCase):
             self.assertEqual(settings["favoriteModelRefs"], ["org/a", "org/b"])
             self.assertEqual(settings["locale"], "de")
             self.assertEqual(again.get("/api/settings/storage").json()["lmstudioDir"], str(shared.resolve()))
+
+    def test_a_new_model_folder_or_none_asks_for_a_restart_when_the_shell_named_the_old_one(self):
+        """The shell starts the backend with HF_HOME, and at times HF_HUB_CACHE, set to the saved folder."""
+        with tempfile.TemporaryDirectory() as tmp:
+            old, new = Path(tmp).resolve() / "old", Path(tmp).resolve() / "new"
+            shell = {"HF_HOME": str(old)}
+            both = {**shell, "HF_HUB_CACHE": str(old / "hub")}
+            for case, live, path, expected in (
+                ("cleared", shell, "", True), ("cleared, both set", both, "", True),
+                ("a new folder", shell, str(new), True), ("a new folder, both set", both, str(new), True),
+                ("the same folder", both, str(old), False), ("cleared, none was set", {}, "", False),
+                ("a first folder", {}, str(new), True),
+            ):
+                with self.subTest(case), mock.patch.dict("os.environ", live):
+                    for name in {"HF_HOME", "HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE"} - set(live):
+                        os.environ.pop(name, None)
+                    client, _ = self._client(Path(tmp) / "settings.json")
+                    answer = client.post("/api/settings/storage", json={"hfCachePath": path}).json()
+                    self.assertIs(answer["restartRequired"], expected)
 
     @unittest.skipUnless(sys.platform == "win32", "a Windows drive path is only absolute on Windows")
     def test_a_windows_data_folder_is_accepted(self):

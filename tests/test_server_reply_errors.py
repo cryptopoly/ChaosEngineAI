@@ -19,6 +19,7 @@ from backend_service.inference.llama_cpp_engine import LlamaCppEngine
 from backend_service.inference.mtplx_engine import MtplxEngine
 from backend_service.inference.vllm_venv_engine import VllmVenvEngine
 from backend_service.inference.vllm_wsl_engine import VllmWslEngine
+from tests.fixtures.local_http import LocalHTTPServer
 
 _WORDS = "one two three "
 
@@ -101,7 +102,7 @@ _REQUEST = {"prompt": "hi", "history": [], "system_prompt": None, "max_tokens": 
 
 class ServerReplyErrorTests(unittest.TestCase):
     def setUp(self):
-        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _FakeServer)
+        self.server = LocalHTTPServer(("127.0.0.1", 0), _FakeServer)
         self.server.daemon_threads = True
         self.server.mode = ""
         self.server.over = threading.Event()

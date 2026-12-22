@@ -17,6 +17,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
+from backend_service.helpers.stop_on_cancel import _stop as end_with_children
+
 _ENDED = ("idle", "done", "error", "cancelled")
 
 
@@ -61,15 +63,12 @@ class PackInstallJob:
         self.__init__(phase="preflight", started_at=time.time(), **fields)  # type: ignore[misc]
         threading.Thread(target=install, args=args, daemon=True).start()
 
-    def end(self, process: subprocess.Popen) -> None:
-        process.terminate()
-
     def stop(self) -> dict[str, Any]:
-        """Ask the install to stop and end the command it runs now."""
+        """Ask the install to stop and end the command it runs now, with all that command started."""
         self.cancel.set()
         process = self.process
         if process is not None and process.poll() is None:
-            self.end(process)
+            end_with_children(process)
         return self.to_dict()
 
     def check_cancel(self) -> None:

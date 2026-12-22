@@ -15,6 +15,7 @@ from backend_service.inference import (
     _gguf_startup_fallback_note,
     _is_local_target,
 )
+from backend_service.model_event_hooks import model_fields
 from backend_service.state import _compose_chat_system_prompt
 
 
@@ -911,6 +912,31 @@ class RuntimeControllerWarmPoolTests(unittest.TestCase):
         self.assertEqual(loaded.contextTokens, 8192)
         self.assertEqual(engine_a.unload_calls, 0)
 
+    def test_a_warm_model_whose_engine_ended_is_loaded_anew(self):
+        """Before, the load handed back the dead engine and answered well, and the next status showed nothing loaded."""
+        for ended_while in ("active", "parked"):
+            with self.subTest(ended_while):
+                controller = self._controller()
+                controller.events = mock.Mock()
+                dead, other, fresh = DummyEngine("A"), DummyEngine("B"), DummyEngine("A again")
+                controller._select_engine = mock.Mock(side_effect=[dead, other, fresh])
+                ended = {"active": False, "parked": False}
+                dead.process = mock.Mock(poll=lambda: -9 if any(ended.values()) else None)
+
+                self._load(controller, "model-a", context_tokens=8192)
+                ended["active"] = ended_while == "active"
+                self._load(controller, "model-b", context_tokens=8192)
+                ended["parked"] = True
+                loaded = self._load(controller, "model-a", context_tokens=8192)
+
+                self.assertEqual((loaded.ref, loaded.runtimeNote), ("model-a", "A again"))
+                self.assertIs(controller.engine, fresh)
+                self.assertEqual(controller.status()["loadedModel"]["ref"], "model-a")
+                self.assertEqual((dead.unload_calls, other.unload_calls), (1, 0))
+                self.assertEqual([engine for engine, _info in controller._warm_pool.values()], [other])
+                self.assertIn(mock.call("unloaded", message=mock.ANY, data={"reason": "error"}, **model_fields(loaded)),
+                              controller.events.emit.call_args_list)
+
     def test_a_dropped_strategy_id_loads_and_reports_as_turboquant(self):
         controller = self._controller()
         controller._select_engine = mock.Mock(return_value=DummyEngine("A"))
@@ -1125,15 +1151,11 @@ class RuntimeControllerWarmPoolTests(unittest.TestCase):
 
         gib = 1024 ** 3
 
-        def proc(pid, rss, children=()):
-            return SimpleNamespace(pid=pid, memory_info=lambda: SimpleNamespace(rss=rss),
-                                   children=lambda recursive=False: list(children))
-
-        engine_proc = proc(2, int(1.6 * gib))
-        server = proc(1, int(0.3 * gib), [engine_proc])
+        resident = {1: int(0.3 * gib), 2: int(1.6 * gib)}
         footprints = {1: int(0.4 * gib), 2: 24 * gib}
         engine = SimpleNamespace(process_pid=lambda: 1)
-        with mock.patch("psutil.Process", return_value=server), \
+        with mock.patch("psutil.Process", lambda pid: SimpleNamespace(memory_info=lambda: SimpleNamespace(rss=resident[pid]))), \
+                mock.patch("backend_service.helpers.memory_gate.child_pids", {1: [2]}.get), \
                 mock.patch("backend_service.helpers.memory_gate.process_footprint_bytes", side_effect=footprints.get):
             self.assertEqual(RuntimeController._engine_resident_bytes(engine), int(0.4 * gib) + 24 * gib)
 
@@ -1242,10 +1264,8 @@ class RuntimeControllerOrphanWorkerTests(unittest.TestCase):
         orphan.name.return_value = "python"
         orphan.create_time.return_value = 0.0
 
-        parent = mock.Mock()
-        parent.children.return_value = [tracked, orphan]
-
-        with mock.patch("psutil.Process", return_value=parent):
+        with mock.patch("backend_service.helpers.memory_gate.direct_child_pids", return_value=[101, 202]), \
+                mock.patch("psutil.Process", side_effect={101: tracked, 202: orphan}.get):
             status = controller.status()
 
         tracked.terminate.assert_not_called()

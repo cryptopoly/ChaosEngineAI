@@ -27,6 +27,7 @@ class ScriptInstallJob:
 
     JOB_ID: ClassVar[str]
     ENGINE: ClassVar[str]  # as the user reads it
+    RUNS_CHAT: ClassVar[bool] = False  # chosen from the capabilities: they are read anew before the install ends
 
     phase: str = "idle"
     message: str = ""
@@ -146,7 +147,8 @@ def run_install_script(
         if process.wait() != 0 or job.error:
             raise RuntimeError(job.error or f"{script.name} exited with code {process.returncode}")
         push_attempt(ok=True)
-        _look_for_the_engine()
+        if job.RUNS_CHAT:
+            _look_for_the_engine()
         job.percent = 100.0
         job.message = f"{job.ENGINE} {read_version_file(version_file)[0] or 'installed'} ready in {venv_dir}"
         outcome = "done"

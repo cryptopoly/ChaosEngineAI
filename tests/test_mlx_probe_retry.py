@@ -13,6 +13,8 @@ import time
 import unittest
 from unittest import mock
 
+import psutil
+
 from backend_service.inference import capabilities
 
 _GOOD = {"mlxAvailable": True, "mlxLmAvailable": True, "mlxUsable": True, "message": None}
@@ -161,6 +163,29 @@ class CleanUpLeavesChecksAloneTests(unittest.TestCase):
         self.assertEqual([check.poll() for check in checks], [None] * len(checks))
         stopped = {record["pid"]: record["kind"] for record in controller._recent_orphaned_workers}
         self.assertEqual(stopped, strays)
+
+    def test_the_engine_a_known_server_started_lives(self) -> None:
+        """Splash's server starts the engine that holds the model: a child of it, not of the app."""
+        controller = self._controller()
+        engine = [sys.executable, "-c", "import os, sys; print(os.getpid(), flush=True); sys.stdin.read()",
+                  "/home/x/.chaosengine/splash/1.9.0/engine/splash", "serve"]
+        server = subprocess.Popen(
+            [sys.executable, "-c", f"import subprocess, sys; p = subprocess.Popen({engine!r}, stdin=subprocess.PIPE); "
+                                   "sys.stdin.read()", *self.STRAYS[3][1]],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+
+        def end() -> None:
+            server.stdin.close()  # ends the server, whose engine then loses its input and ends too
+            server.wait()
+            server.stdout.close()
+
+        self.addCleanup(end)
+        started = psutil.Process(int(server.stdout.readline()))  # said by the engine itself, so it runs its own program
+        with mock.patch.object(controller, "_tracked_process_pids", return_value={server.pid}):
+            controller.prune_stale_backend_children(grace_seconds=0.0)
+        self.assertEqual(controller._recent_orphaned_workers, [])
+        self.assertTrue(started.is_running())
+        self.assertIsNone(server.poll())
 
     def test_a_status_poll_during_a_load_leaves_the_worker_being_switched_to(self) -> None:
         # The load has taken the warm worker out of the pool and is still unloading the previous model.

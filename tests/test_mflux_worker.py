@@ -18,6 +18,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from backend_service import warm_worker_base
 from backend_service import warm_worker_client as wwc
 from backend_service.image_runtime import mflux_engine
 from backend_service.image_runtime.mflux_engine import MfluxImageEngine, WarmFallback
@@ -223,6 +224,16 @@ class PolicyTests(_WorkerCase):
             self.assertFalse(mflux_engine.warm_worker_wanted())
         with mock.patch.dict(os.environ, {"CHAOSENGINE_WARM_WORKERS": "1"}):
             self.assertTrue(wwc.warm_workers_enabled())
+
+
+class FootprintTests(unittest.TestCase):
+    def test_a_worker_reads_its_own_footprint_on_this_system(self) -> None:
+        self.assertGreater(warm_worker_base.footprint_gb() or 0.0, 0.0)  # was None on Windows (SB-20)
+
+    def test_windows_has_its_own_reading(self) -> None:
+        with mock.patch.object(warm_worker_base.sys, "platform", "win32"), \
+                mock.patch.object(warm_worker_base, "_windows_footprint_bytes", return_value=3_000_000_000):
+            self.assertEqual(warm_worker_base.footprint_gb(), 3.0)
 
 
 class WarmStartTests(unittest.TestCase):

@@ -196,7 +196,8 @@
       "failed": "无法读取系列列表。",
       "reading": "正在读取列表…",
       "none": "已安装的 TensorFold 未报告任何系列。"
-    }
+    },
+    "pythonGone": "TensorFold 已无法运行：安装时所用的 Python 已不存在。点击“安装 TensorFold”以重新设置。"
   },
   "strategyRole": {
     "memorySaverTitle": "压缩 KV 缓存，让长上下文占用更少内存。生成速度比原生慢。",
@@ -214,7 +215,8 @@
     "statusLabel": "状态:",
     "statusInstalled": "已安装 — 启用推测解码后生效。",
     "statusNotInstalled": "未安装。点击“安装 MTPLX”以设置独立 venv（约 500 MB）。",
-    "statusOutdated": "已安装版本过旧，无法运行当前 MTPLX 模型。点击“安装 MTPLX”即可更新隔离的虚拟环境（约 500 MB）。"
+    "statusOutdated": "已安装版本过旧，无法运行当前 MTPLX 模型。点击“安装 MTPLX”即可更新隔离的虚拟环境（约 500 MB）。",
+    "pythonGone": "MTPLX 已无法运行：安装时所用的 Python 已不存在。点击“安装 MTPLX”以重新设置。"
   },
   "ggufMtp": {
     "tooltip": "GGUF MTP 推测解码：通过 llama.cpp 的 --spec-type draft-mtp 使用模型内置的 MTP 头，在不损失质量的前提下将生成速度提升约 1.8-2.2 倍。",

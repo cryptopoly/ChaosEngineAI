@@ -8,7 +8,7 @@ import time
 import unittest
 from unittest import mock
 
-from backend_service import music_client
+from backend_service import music_client, warm_worker_client
 from tests.music_fakes import MusicSandbox
 
 
@@ -100,6 +100,37 @@ class MusicClientTests(unittest.TestCase):
         # The next request starts a fresh worker.
         self.assertTrue(_generate(self.worker, self.box, "mus_8")["ok"])
         self.assertNotEqual(self.worker.pid, pid_before)
+
+    def test_a_dead_worker_that_still_looks_alive_is_replaced(self) -> None:
+        # Windows: ``Popen.poll()`` can stay ``None`` after the process ended, so only its closed output tells (SB-06).
+        with self.assertRaisesRegex(music_client.MusicWorkerError, "exited"):
+            _generate(self.worker, self.box, "mus_12", "crash")
+        with mock.patch.object(self.worker._process, "poll", lambda: None):
+            self.assertFalse(self.worker.running())
+            self.assertIsNone(self.worker.status())
+            self.assertTrue(_generate(self.worker, self.box, "mus_13")["ok"])
+        self.assertTrue(self.worker.running())
+
+    def test_a_status_poll_does_not_keep_an_idle_worker(self) -> None:
+        self.worker.request("ping")
+        answers: list = []
+        poll = threading.Thread(target=lambda: answers.append(self.worker.status()))
+        with mock.patch.object(self.worker, "_send"):  # the poll gets no answer yet
+            poll.start()
+            deadline = time.monotonic() + 4
+            while not self.worker._pending and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertTrue(self.worker.stop_if_idle())
+            poll.join(timeout=30)
+        self.assertEqual(answers, [None])
+
+    def test_the_keep_warm_policy_leaves_music_to_its_own_rules(self) -> None:
+        # ``music_runtime.free_idle_worker`` frees it for other work, and a loaded model stays when memory runs low.
+        self.worker.request("ping")
+        self.assertNotIn(self.worker, warm_worker_client._WORKERS)
+        with mock.patch.object(warm_worker_client, "memory_is_low", return_value=True):
+            self.worker._watch_once()
+        self.assertTrue(self.worker.running())
 
     def test_a_timeout_kills_the_worker(self) -> None:
         with self.assertRaisesRegex(music_client.MusicWorkerError, "did not answer"):

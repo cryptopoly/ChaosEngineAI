@@ -201,6 +201,7 @@ export function BenchmarkRunTab({
               selectedModelRef={benchmarkOption?.modelRef}
               selectedCanonicalRepo={benchmarkOption?.canonicalRepo}
               selectedModelName={benchmarkOption?.model}
+              selectedMtpHeads={benchmarkOption?.mtpHeads}
               onInstallPackage={onInstallPackage}
               installingPackage={installingPackage}
               installLogs={installLogs}

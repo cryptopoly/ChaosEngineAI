@@ -129,3 +129,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* "Try again" under the line that says the music models could not be loaded (Studio and Models). */
+.music-lists__retry {
+  margin-top: 8px;
+}
+/* While it tries again the button stays, with the focus on it. */
+.music-lists__retry .secondary-button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}

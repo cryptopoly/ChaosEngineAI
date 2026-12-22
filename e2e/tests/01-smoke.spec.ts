@@ -1,4 +1,6 @@
+import path from "node:path";
 import { test, expect } from "./fixtures";
+import { API_BASE, RUN_HOME, TOKEN } from "./helpers";
 
 // The backend is started with a fresh HOME on every run (see playwright.config.ts),
 // so every test starts as a first launch.
@@ -33,4 +35,13 @@ test("accepting the terms closes the dialog and it stays closed after reload", a
   await page.reload();
   await expect(page.locator("aside.sidebar")).toBeVisible();
   await expect(terms).toBeHidden();
+});
+
+test("the run's backend looks for models in its own empty folder, whatever HF_HOME the shell has", async ({ request }) => {
+  const answer = await request.get(`${API_BASE}/api/settings/storage`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+  const storage = (await answer.json()) as { effectivePath: string; effectiveHubPath: string; currentHubSizeBytes: number };
+  const home = RUN_HOME + path.sep;
+  expect(storage.effectivePath.startsWith(home), storage.effectivePath).toBe(true);
+  expect(storage.effectiveHubPath.startsWith(home), storage.effectiveHubPath).toBe(true);
+  expect(storage.currentHubSizeBytes).toBe(0);
 });

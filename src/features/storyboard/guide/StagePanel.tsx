@@ -139,8 +139,9 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
         {" · "}
         {message}
       </p>
-      {/* The step's own card, with the Make, says why it is off and how to help it. */}
-      {(nothing ?? (sameMake ? null : noModel)) && !view ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
+      {/* The step's own card says why nothing can be made and how to help it, also when the line's button is another one
+          (Try them again, after a failed Make). */}
+      {(nothing ?? (destination?.tab === currentTab ? null : noModel)) && !view ? <p className="muted-text stage-rail__note" role="note">{nothing ?? noModel}</p> : null}
       {view ? (
         // A way back to the steps, not the view's own work (the Board's Order, review M4): not the bright button.
         <button type="button" className="secondary-button stage-rail__button stage-rail__open" onClick={view.onClick}>

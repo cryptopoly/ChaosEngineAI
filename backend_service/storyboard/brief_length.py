@@ -127,8 +127,8 @@ _MIN_SEC = re.compile(rf"(?<![^\W_])(?<![.,])(\d{{1,2}})\s*m\s*(\d{{1,2}})\s*s(?
 # gets a space, so it is no part of a number. Not where it may be one: "1，40分", "1．5分", a clock ("1：30", "7:10分",
 # "片长1:30分钟") and "1:40秒".
 _WIDE_COMMA = re.compile(
-    rf"，(?!\d\d\s*(?:[分분]|min))|(?<=\d\d)，|(?<=[:：]\d)，|(?:(?<={_L}\d)|(?<={_L}\s\d))，(?=10)|(?<!\d)．|(?<=\d{4})．"
-    r"|．(?=\d\d\s*[秒초s])")
+    rf"，(?!\d\d\s*(?:[分분]|min))|(?<=\d\d)，|(?<=[:：]\d)，|(?:(?<={_L}\d)|(?<={_L}\s\d))，(?=10)"
+    r"|(?<!\d)．|(?<=\d{4})．|．(?=\d\d\s*[秒초s])")
 _TITLE = r"[^\W\d_长長度约約]"
 _TITLE_1 = rf"(?<={_TITLE}\d)|(?<={_TITLE}\d\d)"
 _TITLE_END = rf"(?:{_TITLE_1}|(?<={_TITLE}\s\d)|(?<={_TITLE}\s\d\d)|(?<=[:：]\d)|(?<=[:：]\d\d))"

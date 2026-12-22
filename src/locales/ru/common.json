@@ -803,6 +803,9 @@
     "more": "Другие действия",
     "upscaledFrom": "Увеличено в {scale}x с {width} x {height}"
   },
+  "outputImage": {
+    "failed": "Не удалось показать это изображение."
+  },
   "benchmarkScatter": {
     "emptyState": "Запустите несколько бенчмарков, чтобы заполнить точечный график.",
     "xAxisLabel": "Кэш (ГБ) →",

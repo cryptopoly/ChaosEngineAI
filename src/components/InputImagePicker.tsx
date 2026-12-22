@@ -7,6 +7,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { OutputImage } from "./OutputImage";
 import type { ImageOutputArtifact } from "../types";
 
 export interface InputImage {
@@ -69,7 +70,7 @@ export function InputImagePicker({ label, hint, images, max, onChange, gallery, 
         <ul className="input-image-list">
           {images.map((image) => (
             <li key={image.path} className="input-image-item">
-              {image.previewUrl ? <img src={image.previewUrl} alt="" className="input-image-thumb" /> : null}
+              {image.previewUrl ? <OutputImage src={image.previewUrl} alt="" className="input-image-thumb" /> : null}
               <span className="input-image-name" title={image.path}>{image.name}</span>
               <button
                 type="button"
@@ -109,7 +110,7 @@ export function InputImagePicker({ label, hint, images, max, onChange, gallery, 
                 setGalleryOpen(false);
               }}
             >
-              <img src={item.previewUrl} alt={item.prompt} className="input-image-thumb" />
+              <OutputImage src={item.previewUrl} alt={item.prompt} className="input-image-thumb" />
             </button>
           ))}
         </div>

@@ -2,17 +2,18 @@
  * The image Upscale action: which picture the dialog is open on, whether the upscaler is installed, and the run.
  * A run is an image job like any other, so it fills the same progress dialog, and Cancel is the same button.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { getImageRuntime, getImageUpscaleStatus, upscaleImage } from "../api";
 import type { DownloadStatus } from "../api";
 import type { ImageGenerationRunInfo } from "../components/ImageGenerationModal";
+import { withNewOutputs } from "../features/image/galleryActions";
 import { upscaleSourceOf, type ImageUpscaleSource } from "../features/image/upscaleLogic";
 import type { ImageOutputArtifact, ImageRuntimeStatus, ImageUpscaleStatus } from "../types";
 
 export interface ImageUpscaleDeps {
   activeImageDownloads: Record<string, DownloadStatus>;
   setError: (message: string | null) => void;
-  setImageOutputs: (outputs: ImageOutputArtifact[]) => void;
+  setImageOutputs: Dispatch<SetStateAction<ImageOutputArtifact[]>>;
   setImageRuntimeStatus: (status: ImageRuntimeStatus) => void;
   setImageBusyLabel: (label: string | null) => void;
   setShowImageGenerationModal: (show: boolean) => void;
@@ -75,7 +76,7 @@ export function useImageUpscale(deps: ImageUpscaleDeps) {
       const response = await upscaleImage(
         source.artifactId ? { artifactId: source.artifactId, scale } : { path: source.path, scale },
       );
-      deps.setImageOutputs(response.outputs);
+      deps.setImageOutputs((current) => withNewOutputs(response.artifacts, current));
       if (response.runtime) deps.setImageRuntimeStatus(response.runtime);
       deps.setImageGenerationArtifacts(response.artifacts);
       deps.setSelectedImageGenerationArtifactId(response.artifacts[0]?.artifactId ?? null);

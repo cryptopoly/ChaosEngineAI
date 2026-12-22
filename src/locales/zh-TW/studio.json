@@ -637,8 +637,14 @@
     "empty": {
       "firstGeneration": "尚無影像。你在影像工作室生成的影像會儲存在這裡。",
       "noMatches": "目前沒有已儲存影像符合篩選條件。請嘗試擴大搜尋範圍或清除其中一個篩選器。",
-      "openStudio": "開啟工作室"
+      "openStudio": "開啟工作室",
+      "loading": "正在載入已儲存的影像...",
+      "failed": "無法載入已儲存的影像。"
     }
+  },
+  "savedPictures": {
+    "gone": "生成時使用了 {names}，但在這台電腦上已找不到。其他設定已填入表單，但結果會有所不同。",
+    "goneNoVariation": "未生成新圖片：這張圖片使用了 {names}，但在這台電腦上已找不到。其他設定已填入表單。"
   },
   "videoGallery": {
     "subtitle": {
@@ -652,7 +658,9 @@
     "empty": {
       "body": "尚無影片輸出。在工作室中載入模型並生成片段 — 完成的渲染將顯示在此。",
       "noMatches": "沒有符合搜尋與篩選條件的已儲存片段。",
-      "openStudio": "開啟影片工作室"
+      "openStudio": "開啟影片工作室",
+      "loading": "正在載入已儲存的片段...",
+      "failed": "無法載入已儲存的片段。"
     },
     "card": {
       "loadError": "無法載入影片。",

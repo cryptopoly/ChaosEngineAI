@@ -637,8 +637,14 @@
     "empty": {
       "firstGeneration": "Aún no hay imágenes. Las imágenes que generes en el Estudio de imagen se guardan aquí.",
       "noMatches": "Aún no hay imágenes guardadas que coincidan con los filtros actuales. Intenta ampliar la búsqueda o limpiar alguno de los filtros.",
-      "openStudio": "Abrir Studio"
+      "openStudio": "Abrir Studio",
+      "loading": "Cargando tus imágenes guardadas...",
+      "failed": "No se pudieron cargar tus imágenes guardadas."
     }
+  },
+  "savedPictures": {
+    "gone": "Se creó con {names}, que ya no se encuentra en este equipo. Los demás ajustes están en el formulario, pero el resultado será distinto.",
+    "goneNoVariation": "No se creó ninguna imagen nueva: esta usó {names}, que ya no se encuentra en este equipo. Los demás ajustes están en el formulario."
   },
   "videoGallery": {
     "subtitle": {
@@ -652,7 +658,9 @@
     "empty": {
       "body": "Aún no hay salidas de video. Carga un modelo en Studio y genera un clip — los renders terminados aparecerán aquí.",
       "noMatches": "Ningún clip guardado coincide con la búsqueda y los filtros.",
-      "openStudio": "Abrir Video Studio"
+      "openStudio": "Abrir Video Studio",
+      "loading": "Cargando tus clips guardados...",
+      "failed": "No se pudieron cargar tus clips guardados."
     },
     "card": {
       "loadError": "No se pudo cargar el video.",

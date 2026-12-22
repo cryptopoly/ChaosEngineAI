@@ -2,10 +2,11 @@
  * The film's name from its brief (D0230, ST-15): the first text in quotes, a title the brief gives ("a film called The
  * Last Light", "Title: ..."), else a short name from what the film is about. An opening that only says what is being
  * made ("A 20 second trailer about", "Ein 20-Sekunden-Trailer über", "20秒の予告編") is skipped: it is a description,
- * and the film's name is what a title card shows. No model and no React.
+ * and the film's name is what a title card shows. A name is a whole phrase: where the story does not come apart into
+ * one, the words for what is being made name the film. No model and no React.
  *
- * `isDescription` mirrors `is_description` in `backend_service/storyboard/brief_name.py`; both are held to
- * `tests/fixtures/brief_name_cases.json`. The word lists are in the app's languages, matched in lower case.
+ * `isDescription` and `givenTitle` mirror `is_description` and `given_title` in
+ * `backend_service/storyboard/brief_name.py`; both are held to `tests/fixtures/brief_name_cases.json`. The word lists are in the app's languages, matched in lower case.
  */
 
 /** A project name is one line of at most this many characters (`Line` in the backend's models). */
@@ -14,8 +15,10 @@ export const NAME_MAX = 200;
 const NAME_WORDS = 6;
 /** A name is six words, or up to this many when that is what it takes to reach the end of a phrase. */
 const NAME_REACH = 9;
+/** Where no phrase ends by then, one that ends after this many words is still a name. */
+const NAME_LONGEST = 12;
 /** Characters of a name in Chinese, Japanese or Korean. */
-const NAME_CHARS = 24;
+const NAME_CHARS = 40;
 /** Sentences of a brief read for its story. */
 const SENTENCES = 6;
 
@@ -59,12 +62,17 @@ const DEFINITE = list("the|le|la|les|el|los|las|der|die|das|os?");
 const GERMAN = list("ein|eine[nmrs]?|sekunden?|minuten?|kurz\\p{L}*|über");
 
 /** Words that open what the film is about, after what is being made. */
-const TOPIC = /^(?:about|on|for|of|where|in which|(?:that|which) (?:follows|shows|is about)|showing|following|featuring|starring|based on|über|von|für|in dem|in der|rund um|sur|pour|où|dans lequel|dans laquelle|à propos de|de|sobre|para|donde|en el que|en la que|acerca de|onde|em que|no qual|na qual|для|где|в котором|в которой)(?=\s|$)/u;
-/** Russian and its like put the noun in another case after these, so the word stays: "О лисе, которая крадёт луну". */
-const TOPIC_KEPT = /^(?:обо?|о|про)(?=\s|$)/u;
+const TOPIC = /^(?:about|on|for|of|where|in which|(?:that|which) (?:follows|shows|is about)|showing|following|featuring|starring|based on|über|für|sur|pour|où|dans lequel|dans laquelle|à propos de|de|sobre|para|donde|en el que|en la que|acerca de|onde|em que|no qual|na qual|где|в котором|в которой)(?=\s|$)/u;
+/** The words after these are in another case, so the word stays: "О лисе, которая крадёт луну", "Über den alten Leuchtturm". */
+const TOPIC_KEPT = /^(?:обо?|о|про|для|rund um|von|(?:über|für)(?=\s+\p{Ll}+en\s))(?=\s|$)/u;
+/** A German clause that puts its verb last: "in dem ein Fuchs den Mond stiehlt" is no name. */
+const CLAUSE = /^in (?:dem|der)(?=\s)/u;
+/** "Une vidéo du chat", "acerca del faro": the word and the article are one. */
+const JOINED = /^(?:à propos |acerca )?(du|des|del|do|da|dos|das)\s+/u;
+const JOINED_ARTICLE: Record<string, string> = { du: "le", des: "les", del: "el", do: "o", da: "a", dos: "os", das: "as" };
 /** Words that open what is in the film or how it is made. */
 const HOW = /^(?:with|in|at|from|by|that|which|who|mit|im|avec|en|dans|qui|con|que|com|em|с|в|на|котор\p{L}+)(?=\s|$)/u;
-const HAS = /^(?:with|mit|avec|con|com)\s+/u;
+const HAS = /^(?:with|avec|con|com)\s+/u;
 /** The owner's wishes for the film, not its story: "The title at the end", "One lead in every shot", "1080p". */
 const WISH = /(?:^|[^\p{L}\p{N}])(?:shots?|scenes?|characters?|score|music|soundtrack|titles?|voice(?:-?over)?|narrator|camera|captions?|subtitles|style|looks?|mood|tone|light(?:ing)?|colou?rs?|format|text|\d+[pk]|musik|titel|figur(?:en)?|szenen?|einstellung(?:en)?|stimme|untertitel|musique|titre|personnages?|plans?|voix|música|títulos?|personajes?|personage[mn]s?|planos?|voz|музык\p{L}*|титр\p{L}*|названи\p{L}*|персонаж\p{L}*|кадр\p{L}*|голос\p{L}*)(?=[^\p{L}\p{N}]|$)|音楽|タイトル|字幕|カット|音乐|音樂|标题|標題|镜头|鏡頭|음악|제목|자막|장면/u;
 
@@ -72,8 +80,10 @@ const WISH = /(?:^|[^\p{L}\p{N}])(?:shots?|scenes?|characters?|score|music|sound
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u;
 /** Never the end of a title: an advert, a trailer. */
 const C_ADVERT = /(?:広告|广告片?|廣告片?|광고|予告編|预告片|預告片|예고편|宣传片|宣傳片)$/u;
-const C_NOUN = "(?:予告編|予告|トレーラー|ティザー|短編映画|映画|短編|動画|ビデオ|ムービー|CM|広告|アニメ|映像|预告片|預告片|预告|預告|宣传片|宣傳片|微电影|微電影|短片|影片|视频|視頻|电影|電影|广告片?|廣告片?|动画片?|動畫片?|예고편|트레일러|티저|단편 ?영화|영화|단편|동영상|영상|비디오|광고|애니메이션|뮤직비디오)+";
-const C_LENGTH = "(?:[约約] ?|약 ?)?[\\d一二三四五六七八九十两兩半]+ ?(?:秒钟|秒鐘|秒間|秒|分钟|分鐘|分間|分|초|분)(?:짜리)?";
+const C_NOUN = "(?:予告編|予告|トレーラー|ティザー|短編映画|映画|短編|動画|ビデオ|ムービー|CM|広告|アニメ|映像|ドキュメンタリー|纪录片|紀錄片|다큐멘터리|预告片|預告片|预告|預告|宣传片|宣傳片|微电影|微電影|短片|影片|视频|視頻|电影|電影|广告片?|廣告片?|动画片?|動畫片?|예고편|트레일러|티저|단편 ?영화|영화|단편|동영상|영상|비디오|광고|애니메이션|뮤직비디오)+";
+// "20秒", "一分半", "1分30秒", "이십 초", "1분 반"; "이 분" alone is also "this person".
+const C_NUMBER = "(?:\\d+(?:[.,]\\d+)?|[一二三四五六七八九十百两兩半]+|[일이삼사오육칠팔구]?[십백][일이삼사오육칠팔구십]*|[일삼사오육칠팔구]|이(?= ?분 ?(?:짜리|반|[\\d일이삼사오육칠팔구십]+ ?초)))";
+const C_LENGTH = `(?:[约約] ?|약 ?)?${C_NUMBER} ?(?:秒钟|秒鐘|秒間|秒|分钟|分鐘|分間|分|초|분)(?:半[钟鐘]?| ?반)?(?: ?${C_NUMBER} ?[秒초][钟鐘間]?)?(?:짜리)?`;
 const C_LOOK = "(?:短い|縦型の?|横型の?|竖屏的?|豎屏的?|横屏的?|短的?|짧은|세로|가로)";
 const C_ASK = "[请請]?(?:帮我|幫我)?(?:制作|製作|做|拍|生成|创建|創建)?(?:一[部支段个個条條])?";
 const C_MADE = `(?:(?:${C_LOOK}|${C_LENGTH})[的の ]*)*${C_NOUN}`;
@@ -84,11 +94,15 @@ const C_ONLY = new RegExp(`^${C_ASK}(?:${C_MADE}|${C_LENGTH})${C_DONE}$`, "u");
 const C_TOPIC = [
   new RegExp(`^${C_ASK}(?:关于|關於|讲述|講述)(.+?)的${C_MADE}$`, "u"),
   new RegExp(`^(.+?)(?:についての?|に関する|を描[くい]た?)${C_MADE}${C_DONE}$`, "u"),
-  new RegExp(`^(.+?)(?:에 대한|에 관한|[을를] 다룬|[을를] 그린) ?${C_MADE}${C_DONE}$`, "u"),
+  new RegExp(`^(.+?)(?:에 대한|에 관한|[을를] (?:다룬|그린|담은)) ?${C_MADE}${C_DONE}$`, "u"),
   new RegExp(`^${C_ASK}(.+?)(?:的|の|의) ?${C_TIMED}${C_DONE}$`, "u"),
+  // With a word more about the film: "关于狐狸的温馨短片", "여우를 다룬 따뜻한 단편".
+  new RegExp(`^${C_ASK}(?:关于|關於|讲述|講述)(.+)的[^的]{1,8}?${C_MADE}$`, "u"),
+  new RegExp(`^(.+?)(?:についての?|に関する|を描[くい]た?)[^、。]{1,10}?${C_MADE}${C_DONE}$`, "u"),
+  new RegExp(`^(.+?)(?:에 대한|에 관한|[을를] (?:다룬|그린|담은)) (?:[가-힣]+ ){1,3}${C_MADE}${C_DONE}$`, "u"),
 ];
 /** "讲述一只狐狸偷走月亮的故事": the telling words around a story. */
-const C_TELLING = /^(?:关于|關於|讲述|講述|讲的是|講的是)|(?:的故事|の物語|の話| ?이야기)$/gu;
+const C_TELLING = /^(?:关于|關於|讲述|講述|讲的是|講的是)|(?:的故事|の物語|の話)$/gu;
 
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim().slice(0, NAME_MAX).trim();
 const bare = (text: string) => text.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
@@ -113,11 +127,16 @@ interface Opening {
 function endingAt(words: string[], end: number, says: boolean): Opening | null {
   const rest = words.slice(end).join(" ");
   const low = rest.toLowerCase();
-  if (!rest) return { end, says, story: "" };
+  if (!rest || CLAUSE.test(low)) return { end, says, story: "" };
   if (TOPIC_KEPT.test(low)) return { end, says, story: rest };
+  const joined = ROMANCE.test(bare(words[0])) ? JOINED.exec(low) : null;
+  if (joined) return { end, says, story: `${JOINED_ARTICLE[joined[1]]} ${rest.slice(joined[0].length)}` };
   const topic = TOPIC.exec(low);
-  if (topic) return { end, says, story: rest.slice(topic[0].length).trim().replace(/^(?:einen|einem|einer|eines|den|dem)\s+/iu, "") };
-  if (HOW.test(low)) return { end, says, story: HAS.test(low) && !WISH.test(low) ? rest.replace(/^\S+\s+/, "") : "" };
+  if (topic) return { end, says, story: rest.slice(topic[0].length).trim() };
+  if (HOW.test(low)) {
+    if (WISH.test(low)) return { end, says, story: "" };
+    return { end, says, story: HAS.test(low) ? rest.replace(/^\S+\s+/, "") : low.startsWith("mit ") ? rest : "" };
+  }
   if (!endsPhrase(words[end - 1])) return null;
   return { end, says, story: /^(?:der|die|das)\s/u.test(low) ? "" : rest };
 }
@@ -193,8 +212,11 @@ const QUOTED = [
   /(?:^|[\s(])'([^'\n]{2,})'(?=$|[\s).,;:!?])/,
 ];
 const LABELLED = /(?:^|[.。\n]\s*)(?:(?:working )?title|titel|titre|título|название|タイトル|标题|標題|片名|제목)\s*[:：]\s*([^\n.。!?！？;；]+)/iu;
-/** "a film called The Last Light": the words with capitals after it, with the small words between them. */
-const CALLED = /\p{L}[\s,]+(?:called|titled|entitled|namens|mit dem Titel|intitulée?|titulad[oa]|intitulad[oa]|llamad[oa]|chamad[oa]|под названием)\s+((?:\p{Lu}|\d)[^\s,.;:!?]*(?:\s+(?:\p{Ll}{1,3}\s+){0,2}(?:\p{Lu}|\d)[^\s,.;:!?]*)*)/u;
+/**
+ * "a film called The Last Light": the words with capitals after it, with the small words between them. Other languages
+ * write only the first with one ("ein Film namens Das letzte Licht"), so there it goes on to a comma or "about".
+ */
+const CALLED = /\p{L}[\s,]+(?:(?:called|titled|entitled)\s+((?:\p{Lu}|\d)[^\s,.;:!?]*(?:\s+(?:\p{Ll}{1,3}\s+){0,2}(?:\p{Lu}|\d)[^\s,.;:!?]*)*)|(?:namens|mit dem Titel|intitulée?|appelée?|titulad[oa]|intitulad[oa]|llamad[oa]|chamad[oa]|под названием)\s+((?:\p{Lu}|\d)[^\s,.;:!?]*(?:\s+(?!(?:über|für|mit|sur|pour|avec|sobre|para|con|com|обо?|о|про|для|со?)\s)[^\s,.;:!?]+){0,7}))/u;
 
 /** The title the brief gives, in quotes or by name; null when it gives none. */
 export function givenTitle(brief: string): string | null {
@@ -211,36 +233,82 @@ export function givenTitle(brief: string): string | null {
   const called = CALLED.exec(brief);
   if (!called) return null;
   const before = wordsOf(brief.slice(0, called.index + 1)).pop() ?? "";
-  return NOUN.test(lastPart(before)) ? oneLine(called[1]) : null;
+  return NOUN.test(lastPart(before)) ? oneLine(called[1] ?? called[2]) : null;
 }
 
-// Words that start the next part of a sentence: a longer opening is cut before one ("Rain on a tin roof at night" is
-// "Rain on a tin roof"). A name never ends on one of these or on an article.
-const LINKS = new Set([
-  "of", "for", "in", "on", "at", "by", "to", "from", "with", "without", "about", "and", "or", "but", "that", "which", "who", "where", "when",
-  "while", "as", "into", "over", "under", "after", "before",
-]);
-const ARTICLES = new Set(["a", "an", "the", "is", "are", "its", "his", "her", "my", "our", "their"]);
+/** Whether a card may show this name: the title the brief gives, or a name that says more than what is being made. */
+export const isTitle = (name: string, brief: string) =>
+  !isDescription(name) || oneLine(name).toLowerCase() === (givenTitle(brief) ?? "").toLowerCase();
 
-/** The opening words as a name that does not stop in the middle of a phrase. */
-function openingName(said: string[]): string {
+// Per language: words that start the next part of a sentence, where a long opening is cut ("Rain on a tin roof at night"
+// is "Rain on a tin roof"), articles, and helping words. A name never ends on one of the first two, nor, once cut, on
+// the third.
+const GRAMMAR = [
+  [
+    "of for in on at by to from with without about and or but that which who where when while as into over under after before through across along behind between during until past near around toward towards",
+    "a an the is are its his her my our their",
+    "was were be been has have had will would can could must should wants want tries try your this these some every very not",
+  ],
+  [
+    "von für in im am an auf aus bei beim mit nach ohne über um und oder aber dass als wenn während wo vor hinter unter zwischen durch gegen bis zum zur vom ins ans",
+    "ein eine einen einem einer eines der die das den dem des mein meine meinen meinem meiner sein seine seinen seinem seiner ihr ihre ihren ihrem ihrer unser unsere",
+    "kein keine keinen ist sind war hat haben wird werden will wollen kann können muss müssen soll darf sich nicht sehr zu",
+  ],
+  [
+    "de du des à au aux en dans sur sous avec sans pour par et ou mais qui que où dont quand comme vers chez entre pendant après avant depuis contre parmi",
+    "un une le la les ce cet cette ces son sa ses mon ma mes notre nos votre vos leur leurs",
+    "est sont était a ont va vont veut peut doit se ne pas très",
+  ],
+  [
+    "de del a al en con sin por para y e o u pero que quien donde cuando como sobre bajo entre desde hasta hacia durante tras contra mientras dentro",
+    "un una unos unas el la los las su sus mi mis este esta estos estas",
+    "es son está están era ha han va van quiere puede debe se no muy",
+  ],
+  [
+    "de do da dos das ao à aos às em no na nos nas num numa com sem por pelo pela para e ou mas que quem onde quando como sobre sob entre desde até durante contra enquanto dentro",
+    "um uma uns umas o a os as seu sua seus suas meu minha este esta esse essa",
+    "é são está estão era foi tem têm vai vão quer pode deve se não muito",
+  ],
+  [
+    "в во на с со из от до для по под над при про о об обо у к ко за через между без и или но а что где когда как пока чтобы который которая которое которые",
+    "его её ее их свой свою своей своего мой моя",
+    "не очень был была было хочет может должен должна",
+  ],
+].map((sets) => sets.map((source) => new Set(source.split(" "))));
+const isLink = (word: string, links: Set<string>) => links.has(bare(word)) || /^(?:d|qu|jusqu)['’]/.test(bare(word));
+
+/** The words of the brief's language: the one most of its small words are from. */
+function grammarOf(brief: string): Set<string>[] {
+  const all = brief.split(/\s+/).map(bare);
+  const counts = GRAMMAR.map(([links, articles]) => all.filter((word) => links.has(word) || articles.has(word)).length);
+  return GRAMMAR[counts.indexOf(Math.max(...counts))];
+}
+
+/** The opening words as a name that does not stop in the middle of a phrase; empty when no phrase ends in reach. */
+function openingName(said: string[], [links, articles, helpers]: Set<string>[]): string {
   // After two words or more, the end of a clause ends the name; after three, so does a comma.
   const stop = said.findIndex((word, i) => (i >= 1 && /[.;:!?]$/.test(word)) || (i >= 2 && word.endsWith(",")));
   let kept = stop < 0 ? said : said.slice(0, stop + 1);
+  let cut = 0;
   if (kept.length > NAME_WORDS) {
     // Too long for a name: cut before the last linking word in reach ("Two robots fall in love | on a rooftop").
-    let cut = 0;
-    for (let i = 3; i < Math.min(kept.length, NAME_REACH); i += 1) if (LINKS.has(bare(kept[i]))) cut = i;
-    if (cut || kept.length > NAME_REACH) kept = kept.slice(0, cut || NAME_WORDS);
+    for (let i = 3; i < Math.min(kept.length, NAME_REACH); i += 1) if (isLink(kept[i], links)) cut = i;
+    if (!cut && kept.length > NAME_REACH) cut = kept.findIndex((word, i) => i >= NAME_REACH && i <= NAME_LONGEST && isLink(word, links));
+    if (cut > 0) kept = kept.slice(0, cut);
+    else if (kept.length > NAME_LONGEST) return "";
   }
-  while (kept.length > 1 && (LINKS.has(bare(kept[kept.length - 1])) || ARTICLES.has(bare(kept[kept.length - 1])))) kept = kept.slice(0, -1);
+  const dangles = (word: string) => isLink(word, links) || articles.has(word) || (cut > 0 && helpers.has(word));
+  while (kept.length > 1 && dangles(bare(kept[kept.length - 1]))) kept = kept.slice(0, -1);
   return kept.join(" ");
 }
 
 const trimEnd = (name: string) => name.replace(/[\s.,;:!?。、，！？；：]+$/u, "") || name;
 const capital = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
-/** The first part of a Chinese, Japanese or Korean sentence that tells the story. */
+/** What is being made, inside a sentence whose story is too long for a name. */
+const C_KIND = new RegExp(`(?:一[部支段个個条條])?${C_MADE}`, "u");
+
+/** The first part of a Chinese, Japanese or Korean sentence that tells the story in few enough characters. */
 function storyInCjk(sentence: string, later: boolean): string {
   for (const part of sentence.split(/[，、,]\s*/u).map((piece) => piece.trim()).filter(Boolean)) {
     if (C_ONLY.test(part)) continue;
@@ -248,8 +316,6 @@ function storyInCjk(sentence: string, later: boolean): string {
     const story = (topic ?? part).replace(C_TELLING, "").trim();
     if (!story || ((later || part !== sentence) && !topic && WISH.test(part))) continue;
     if (story.length <= NAME_CHARS) return story;
-    const cut = story.slice(0, NAME_CHARS);
-    return cut.includes(" ") ? cut.slice(0, cut.lastIndexOf(" ")) : cut;
   }
   return "";
 }
@@ -257,11 +323,16 @@ function storyInCjk(sentence: string, later: boolean): string {
 /**
  * The project's name: the title the brief gives, else a short neutral name from the first words that tell the story,
  * cut where a clause ends or a linking word starts the next part, never ending on "a", "for" or the like. A brief that
- * only says what is being made keeps those words as its name (`isDescription` then keeps it off the title cards).
+ * only says what is being made, or whose story has no whole phrase short enough, is named by what is being made
+ * (`isDescription` then keeps that off the title cards); empty when it does not say that either.
  */
 export function briefName(brief: string): string {
   const title = givenTitle(brief);
   if (title) return title;
+  if (!bare(brief)) return oneLine(brief);
+  const grammar = grammarOf(brief);
+  const nameOf = (said: string[]) => trimEnd(oneLine(openingName(said, grammar)));
+  let made = "";
   // A line break ends a sentence unless a comma came before it; a figure's point or colon ("1.5", "16:9") does not.
   const sentences = brief.replace(/([^,\s])[^\S\n]*\n\s*/g, "$1. ").replace(/\s+/g, " ")
     .replace(/([.;:!?]) |([。！？；：]) ?| [–—-] /gu, "$1$2\n").split("\n").filter((part) => bare(part));
@@ -269,25 +340,24 @@ export function briefName(brief: string): string {
     if (CJK.test(sentence)) {
       const story = storyInCjk(sentence.replace(/[.!?;:。！？；：\s]+$/u, ""), index > 0);
       if (story) return oneLine(story);
+      made ||= C_KIND.exec(sentence)?.[0] ?? "";
       continue;
     }
     const words = wordsOf(sentence);
-    let found = inCapitals(words) ? null : opening(words);
-    let from = words;
-    if (found?.story) {
-      from = wordsOf(found.story);
-      const inner = opening(from); // "a trailer for a puppet fantasy film"
-      if (!inner) return oneLine(capital(trimEnd(openingName(from))));
-      if (inner.story) return oneLine(capital(trimEnd(openingName(wordsOf(inner.story)))));
-      found = inner;
+    const found = inCapitals(words) ? null : opening(words);
+    if (!found) {
+      const name = !words.every(isPlain) && (index === 0 || !WISH.test(sentence.toLowerCase())) ? nameOf(words) : "";
+      if (name) return index > 0 ? capital(name) : name;
+      continue;
     }
-    if (found) {
-      if (found.says) return oneLine(capital(trimEnd(from.slice(0, found.end).join(" "))));
-    } else if (!words.every(isPlain) && (index === 0 || !WISH.test(sentence.toLowerCase()))) {
-      const name = trimEnd(oneLine(openingName(words)));
-      return index > 0 ? capital(name) : name;
-    }
+    const about = wordsOf(found.story);
+    const inner = about.length ? opening(about) : null; // "a trailer for a puppet fantasy film"
+    const story = inner ? wordsOf(inner.story) : about;
+    const name = story.length ? nameOf(story) : "";
+    if (name) return capital(name);
+    const kind = inner?.says ? about.slice(0, inner.end) : words.slice(0, found.end);
+    if (inner?.says || (found.says && !about.length)) return capital(trimEnd(oneLine(kind.join(" "))));
+    made ||= trimEnd(oneLine(kind.join(" ")));
   }
-  const said = wordsOf(brief);
-  return trimEnd(oneLine(said.length ? openingName(said) : brief.trim().split(/\s+/).slice(0, NAME_WORDS).join(" ")));
+  return made || nameOf(wordsOf(brief));
 }

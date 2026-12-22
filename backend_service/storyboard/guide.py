@@ -63,9 +63,9 @@ def title_ask(project: Project) -> dict[str, Any] | None:
     a card shows it (``on``) or the brief asks for one, which stays off until there is a title. None when no card is
     concerned, it has its own words, or the brief gives the title."""
     from backend_service.keep_going.project_state import brief_title, wants_cards
-    from backend_service.storyboard.brief_name import is_description
+    from backend_service.storyboard.brief_name import is_title
 
-    if not is_description(project.name):
+    if is_title(project.name, project.plan.brief):
         return None
     wanted = [] if brief_title(project.plan.brief) else wants_cards(project.plan.brief)
     export = project.export

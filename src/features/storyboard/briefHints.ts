@@ -9,7 +9,7 @@ import { briefName } from "./briefName";
 import { DEFAULT_FPS, DEFAULT_RESOLUTION, newProjectDefaults } from "./formatLogic";
 
 export interface BriefHints {
-  /** The title the brief gives, else a short name from what the film is about (`briefName`). Empty for an empty brief. */
+  /** The title the brief gives, else a short name from what the film is about (`briefName`). Empty when it has no whole phrase for one. */
   name: string;
   /** Null when the brief names no shape. */
   aspect: StoryboardExportPreset | null;

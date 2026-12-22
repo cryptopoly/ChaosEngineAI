@@ -163,11 +163,11 @@ def _brief_cards(p: Project) -> None:
     turns none on while the only title is a description ("A 20 second trailer", ST-15): Overview and Export ask for a
     title then (``guide.title_ask``)."""
     from backend_service.keep_going.project_state import brief_title, wants_cards
-    from backend_service.storyboard.brief_name import is_description
+    from backend_service.storyboard.brief_name import is_title
 
     cards = wants_cards(p.plan.brief)
     title = brief_title(p.plan.brief)
-    if title is None and is_description(p.name):
+    if title is None and not is_title(p.name, p.plan.brief):
         return
     named = title if title and title.casefold() != p.name.strip().casefold() else None
     for card, text in (("titleCard", "titleText"), ("endCard", "endText")):

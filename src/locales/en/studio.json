@@ -3542,7 +3542,8 @@
       "offline": "Start is off until the app's engine answers.",
       "short": "Write a few more words to start."
     },
-    "openHint": "Opens the film's Overview with your words as its brief. Nothing renders until you ask."
+    "openHint": "Opens the film's Overview with your words as its brief. Nothing renders until you ask.",
+    "unnamed": "A film"
   },
   "lead": {
     "backToFilm": "Back to {film}",

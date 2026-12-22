@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import cases from "../../../../tests/fixtures/brief_name_cases.json";
-import { briefName, isDescription, NAME_MAX } from "../briefName";
+import { briefName, givenTitle, isDescription, NAME_MAX } from "../briefName";
 
 describe("names from the shared cases (ST-15, the backend reads the same file)", () => {
   it.each(cases.briefs.map((c) => [c.lang, c.brief, c] as const))("%s: %s", (_lang, _brief, c) => {
@@ -11,6 +11,10 @@ describe("names from the shared cases (ST-15, the backend reads the same file)",
   it("knows a description from a title", () => {
     expect(cases.descriptions.filter((name) => !isDescription(name))).toEqual([]);
     expect(cases.titles.filter((name) => isDescription(name))).toEqual([]);
+  });
+
+  it.each(cases.given)("the title given in '$brief' is $title", ({ brief, title }) => {
+    expect(givenTitle(brief)).toBe(title);
   });
 });
 
@@ -43,7 +47,7 @@ describe("the project's name from the brief", () => {
     expect(briefName("Three friends and the sea at night")).toBe("Three friends and the sea");
     expect(briefName("A lighthouse keeper finds a message in a bottle. 1080p, vertical.")).toBe("A lighthouse keeper finds a message");
     expect(briefName("A fox crosses a wide frozen lake, slowly, under a pale winter sun and nothing else moves")).toBe("A fox crosses a wide frozen lake");
-    expect(briefName("one two three four five six seven eight nine ten eleven")).toBe("one two three four five six");
+    expect(briefName("one two three four five six seven eight nine ten eleven")).toBe("one two three four five six seven eight nine ten eleven");
     expect(briefName("Rain on the")).toBe("Rain");
     expect(briefName("The")).toBe("The");
     expect(briefName("Tea shop advert.")).toBe("Tea shop advert");

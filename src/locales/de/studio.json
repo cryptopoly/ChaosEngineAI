@@ -3542,7 +3542,8 @@
       "offline": "Start ist aus, bis die Engine der App antwortet.",
       "short": "Schreibe noch ein paar Worte, um zu starten."
     },
-    "openHint": "Öffnet die Übersicht des Films mit deinem Text als Briefing. Nichts wird gerendert, bis du es willst."
+    "openHint": "Öffnet die Übersicht des Films mit deinem Text als Briefing. Nichts wird gerendert, bis du es willst.",
+    "unnamed": "Ein Film"
   },
   "lead": {
     "backToFilm": "Zurück zu {film}",

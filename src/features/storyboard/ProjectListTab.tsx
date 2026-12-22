@@ -104,7 +104,7 @@ export function ProjectListTab({ backendOnline, onOpenProject, videoFit, imageMo
     setStartError(null);
     try {
       const start = startProject(brief);
-      const made = await createStoryboardProject(start.name, start.defaults);
+      const made = await createStoryboardProject(start.name || t("startFilm.unnamed", { defaultValue: "A film" }), start.defaults);
       const { id, revision } = made.project;
       try {
         const saved = await runStoryboardOp(id, revision, "set_plan", start.plan);

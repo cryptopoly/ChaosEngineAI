@@ -3542,7 +3542,8 @@
       "offline": "Empezar está desactivado hasta que responda el motor de la app.",
       "short": "Escribe unas palabras más para empezar."
     },
-    "openHint": "Abre la Vista general de la película con tus palabras como brief. No se renderiza nada hasta que lo pidas."
+    "openHint": "Abre la Vista general de la película con tus palabras como brief. No se renderiza nada hasta que lo pidas.",
+    "unnamed": "Una película"
   },
   "lead": {
     "backToFilm": "Volver a {film}",

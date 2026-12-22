@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from backend_service.storyboard import guide
-from backend_service.storyboard.brief_name import is_description
+from backend_service.storyboard.brief_name import given_title, is_description
 from tests.storyboard_fixtures import StoreCase
 
 CASES = json.loads((Path(__file__).parent / "fixtures" / "brief_name_cases.json").read_text(encoding="utf-8"))
@@ -29,6 +29,12 @@ class DescriptionTests(unittest.TestCase):
         self.assertEqual([name for name in CASES["titles"] if is_description(name)], [])
 
 
+    def test_the_title_a_brief_gives(self):
+        for case in CASES["given"]:
+            with self.subTest(brief=case["brief"]):
+                self.assertEqual(given_title(case["brief"]), case["title"])
+
+
 class CardTests(StoreCase):
     def plan(self, name: str, brief: str = ENDING):
         project = self.op(self.new(), "edit_project", name=name)
@@ -45,6 +51,15 @@ class CardTests(StoreCase):
         self.assertTrue(project.export.endCard)
         self.assertEqual(project.export.endText, "")
         self.assertIsNone(guide.title_ask(project))
+
+    def test_a_title_the_brief_gives_goes_on_the_card_even_when_it_reads_like_a_description(self):
+        for name, brief in (("The Short", "A film called The Short. The title at the end."),
+                            ("Thirty Seconds", "'Thirty Seconds', a film about a fox. The title at the end.")):
+            with self.subTest(name=name):
+                project = self.plan(name, brief)
+                self.assertTrue(project.export.endCard)
+                self.assertIsNone(guide.title_ask(project))
+                self.assertEqual(guide.title_ask(self.plan(name)), {"cards": ["endCard"], "on": False})
 
     def test_the_briefs_own_title_is_used_whatever_the_project_is_called(self):
         project = self.plan("A 20 second trailer", 'A 20 second trailer. The title "The Moon Thief" at the end.')

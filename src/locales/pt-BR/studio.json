@@ -3542,7 +3542,8 @@
       "offline": "Começar fica desativado até o motor do app responder.",
       "short": "Escreva mais algumas palavras para começar."
     },
-    "openHint": "Abre a Visão geral do filme com suas palavras como briefing. Nada é renderizado até você pedir."
+    "openHint": "Abre a Visão geral do filme com suas palavras como briefing. Nada é renderizado até você pedir.",
+    "unnamed": "Um filme"
   },
   "lead": {
     "backToFilm": "Voltar para {film}",

@@ -3542,7 +3542,8 @@
       "offline": "Démarrer est désactivé tant que le moteur de l’app ne répond pas.",
       "short": "Écrivez encore quelques mots pour démarrer."
     },
-    "openHint": "Ouvre la Vue d’ensemble du film avec vos mots comme brief. Rien n’est rendu tant que vous ne le demandez pas."
+    "openHint": "Ouvre la Vue d’ensemble du film avec vos mots comme brief. Rien n’est rendu tant que vous ne le demandez pas.",
+    "unnamed": "Un film"
   },
   "lead": {
     "backToFilm": "Retour à {film}",

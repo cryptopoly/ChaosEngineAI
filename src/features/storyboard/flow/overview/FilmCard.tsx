@@ -13,7 +13,7 @@ import type { StoryboardProject } from "../../../../types";
 import { filmLength } from "../../filmLength";
 import { FormatFields } from "../../FormatFields";
 import { fitContext, formatPatch, type VideoFitSource } from "../../formatLogic";
-import { briefName, givenTitle, isDescription } from "../../briefName";
+import { briefName, givenTitle, isTitle } from "../../briefName";
 import { suggestedBrief } from "../../lead/briefSuggestion";
 import { LENGTH_CHOICES, planOf } from "../../planLogic";
 import { PlanSuggestion } from "../../PlanSuggestion";
@@ -53,7 +53,7 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
     // A card that waited for a title (ST-15) goes on with it, in the same Undo step.
     op: (text) => ["edit_project", {
       name: text,
-      ...(titleAsk && !titleAsk.on && !isDescription(text) ? { export: Object.fromEntries(titleAsk.cards.map((card) => [card, true])) } : {}),
+      ...(titleAsk && !titleAsk.on && isTitle(text, plan.brief) ? { export: Object.fromEntries(titleAsk.cards.map((card) => [card, true])) } : {}),
     }],
   });
   const briefField = useTypedText({ story, id: "overview:brief", value: plan.brief });

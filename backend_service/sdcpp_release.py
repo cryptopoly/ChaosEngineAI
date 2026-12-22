@@ -19,6 +19,7 @@ import json
 import os
 import platform
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -140,14 +141,24 @@ _NVIDIA: list[tuple[tuple[int, ...], tuple[int, ...]]] = []
 
 
 def _nvidia() -> tuple[tuple[int, ...], tuple[int, ...]] | None:
-    """The card's compute capability and driver version, asked from nvidia-smi once per process."""
+    """The compute capability and driver version of the card the program would use: it takes the one with the most memory
+    (upstream's docs/backend.md, "Automatic placement"). Remembered once a card is found; until then nvidia-smi is asked
+    each time, so a driver installed meanwhile is noticed."""
     if not _NVIDIA:
-        from backend_service.inference._tensorfold_native import read_gpu  # noqa: PLC0415
+        from backend_service.helpers.gpu import _SUBPROCESS_KWARGS  # noqa: PLC0415
 
-        gpu = read_gpu()
-        if gpu is None:
+        try:
+            answer = subprocess.run(
+                ["nvidia-smi", "--query-gpu=compute_cap,driver_version,memory.total", "--format=csv,noheader,nounits"],
+                capture_output=True, text=True, errors="replace", timeout=10, check=False, **_SUBPROCESS_KWARGS)
+        except (OSError, subprocess.SubprocessError):
             return None
-        _NVIDIA.append((_version(gpu.compute_capability), _version(gpu.driver_version)))
+        rows = [[_version(value) for value in line.split(",")] for line in answer.stdout.splitlines()]
+        cards = [(memory, compute, driver) for compute, driver, memory in (row for row in rows if len(row) == 3) if compute]
+        if not cards:
+            return None
+        _, compute, driver = max(cards)
+        _NVIDIA.append((compute, driver))
     return _NVIDIA[0]
 
 

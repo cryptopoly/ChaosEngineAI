@@ -104,6 +104,27 @@ class ChoiceTests(unittest.TestCase):
         if sys.platform == "darwin":
             self.assertGreaterEqual(host.macos, (11,))
 
+    def test_of_several_nvidia_cards_the_one_the_program_uses_decides(self) -> None:
+        """The program takes the card with the most memory, whatever nvidia-smi lists first."""
+        cases = [
+            ("5.0, 582.10, 2048\n8.9, 582.10, 24564\n", ((8, 9), (582, 10))),
+            ("8.9, 582.10, 8188\n5.2, 582.10, 12288\n", ((5, 2), (582, 10))),
+            ("5.2, 582.10, 24576\n8.9, 582.10, 24576\n", ((8, 9), (582, 10))),
+            ("[N/A], 582.10, [N/A]\n8.6, 582.10, 12288\n", ((8, 6), (582, 10))),
+            ("8.6, 582.10, 12288\n", ((8, 6), (582, 10))),
+            ("No devices were found\n", None),
+            ("", None),
+        ]
+        for listed, card in cases:
+            with self.subTest(listed=listed), mock.patch.object(release, "_NVIDIA", []), \
+                 mock.patch.object(release.subprocess, "run", return_value=mock.Mock(returncode=0, stdout=listed)) as run:
+                self.assertEqual(release._nvidia(), card)
+                self.assertEqual(release._nvidia(), card)
+                self.assertEqual(run.call_count, 1 if card else 2)  # a card is remembered, "none" is asked again
+        for failure in (OSError("no nvidia-smi"), release.subprocess.TimeoutExpired("nvidia-smi", 10)):
+            with mock.patch.object(release, "_NVIDIA", []), mock.patch.object(release.subprocess, "run", side_effect=failure):
+                self.assertIsNone(release._nvidia())
+
     def test_macos_26_under_its_other_name(self) -> None:
         with mock.patch.object(release.sys, "platform", "darwin"), \
              mock.patch.object(release.platform, "machine", return_value="arm64"):

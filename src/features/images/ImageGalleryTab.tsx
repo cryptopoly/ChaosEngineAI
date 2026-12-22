@@ -7,6 +7,7 @@ import { Panel } from "../../components/Panel";
 import { ImageOutputCard } from "../../components/ImageOutputCard";
 import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
+import { useGrowingList } from "../../components/gallery/useGrowingList";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
 import type { FilterChip } from "../../components/FilterChips";
 import type { SendItem } from "../storyboard/sendToStoryboardLogic";
@@ -99,6 +100,7 @@ export function ImageGalleryTab({
   const [layout, setLayout] = useState<GalleryLayout>("grid");
   const [projectFilter, setProjectFilter] = useState(ALL_PROJECTS);
   const filteredImageOutputs = filterByProject(hookFilteredImageOutputs, projectFilter);
+  const { shown, end } = useGrowingList(filteredImageOutputs);
   const projects = useMemo(() => projectOptions(imageOutputs), [imageOutputs]);
   const picked = projects.find((project) => project.id === projectFilter) ?? null;
   const onResetImageGalleryFilters = () => {
@@ -290,7 +292,7 @@ export function ImageGalleryTab({
           </div>
         ) : (
           <div className={`gallery-grid${layout === "list" ? " gallery-grid--list" : ""}`} role="list">
-            {filteredImageOutputs.map((artifact) => {
+            {shown.map((artifact) => {
               const item = artifact.imagePath ? imageItem(artifact) : null;
               return (
                 <div role="listitem" key={artifact.artifactId}>
@@ -322,6 +324,7 @@ export function ImageGalleryTab({
             })}
           </div>
         )}
+        {end ? <div ref={end} aria-hidden="true" /> : null}
       </Panel>
     </div>
   );

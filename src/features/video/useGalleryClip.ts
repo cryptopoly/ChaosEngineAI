@@ -7,24 +7,10 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { fetchVideoOutputBlobUrl } from "../../api";
+import { useNearScreen } from "../../hooks/useNearScreen";
 import { parkClip, unparkClip } from "./idleClips";
 
 const CLIP_UNMUTED_EVENT = "chaosengine:gallery-clip-unmuted";
-
-function useOnScreen(target: RefObject<Element | null>, rootMargin: string): boolean {
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const el = target.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setSeen(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver((entries) => setSeen(entries[entries.length - 1].isIntersecting), { rootMargin });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [target, rootMargin]);
-  return seen;
-}
 
 function onVisibilityChange(changed: () => void): () => void {
   document.addEventListener("visibilitychange", changed);
@@ -52,8 +38,8 @@ export interface GalleryClip {
 }
 
 export function useGalleryClip(artifactId: string, card: RefObject<HTMLElement | null>, autoPlay: boolean, expanded: boolean): GalleryClip {
-  const near = useOnScreen(card, "300px");
-  const inView = useOnScreen(card, "0px");
+  const near = useNearScreen(card);
+  const inView = useNearScreen(card, false);
   const windowShown = useSyncExternalStore(onVisibilityChange, () => document.visibilityState !== "hidden", () => true);
   const onScreen = inView && windowShown;
   const [asked, setAsked] = useState(false);

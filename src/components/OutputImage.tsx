@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchImagePreviewBlobUrl, type ImagePreviewSize } from "../api";
+import { useNearScreen } from "../hooks/useNearScreen";
 import "./outputImage.css";
 
 interface Shown {
@@ -15,24 +16,14 @@ interface Shown {
   failed: boolean;
 }
 
-function useOutputImage(address: string, size: ImagePreviewSize, target: RefObject<Element | null> | null) {
+function useOutputImage(address: string, large: boolean, target: RefObject<Element | null>) {
+  const size: ImagePreviewSize = large ? 2048 : 640;
   const remote = address.startsWith("/api/");
   const key = `${size} ${address}`;
   const [state, setState] = useState<Shown>({ key: "", url: null, failed: false });
   const settled = state.key === key;
-  const [near, setNear] = useState(target === null);
-  useEffect(() => {
-    const el = target?.current;
-    if (!el || settled || !remote) return undefined;
-    if (typeof IntersectionObserver === "undefined") {
-      setNear(true);
-      return undefined;
-    }
-    // Follows the card both ways until its picture is there, so pictures scrolled past do not hold up the ones on screen.
-    const seen = new IntersectionObserver((entries) => setNear(entries[entries.length - 1].isIntersecting), { rootMargin: "300px" });
-    seen.observe(el);
-    return () => seen.disconnect();
-  }, [target, settled, remote]);
+  // Watched both ways until its picture is there, so pictures scrolled past do not hold up the ones on screen.
+  const near = useNearScreen(target, true, remote && !large && !(settled && state.url)) || large;
   useEffect(() => {
     if (!remote || !near || settled) return undefined;
     const stop = new AbortController();
@@ -41,6 +32,10 @@ function useOutputImage(address: string, size: ImagePreviewSize, target: RefObje
       .catch(() => (stop.signal.aborted ? undefined : setState({ key, url: null, failed: true })));
     return () => stop.abort();
   }, [address, size, key, remote, near, settled]);
+  // One that could not be fetched is tried again when it next comes near.
+  useEffect(() => {
+    if (!near) setState((now) => (now.failed ? { ...now, key: "" } : now));
+  }, [near]);
   const made = state.url;
   useEffect(() => () => {
     if (made) URL.revokeObjectURL(made);
@@ -63,7 +58,7 @@ export interface OutputImageProps {
 export function OutputImage({ src, alt, className = "", large = false, explain = large }: OutputImageProps) {
   const { t } = useTranslation("common");
   const holder = useRef<HTMLSpanElement>(null);
-  const { url, failed } = useOutputImage(src, large ? 2048 : 640, large ? null : holder);
+  const { url, failed } = useOutputImage(src, large, holder);
   const [broken, setBroken] = useState<string | null>(null);
   if (url && broken !== url) {
     return <img src={url} alt={alt} className={className || undefined} loading={large ? undefined : "lazy"} onError={() => setBroken(url)} />;

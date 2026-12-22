@@ -8,7 +8,10 @@ import io
 import json
 import os
 import tempfile
+import threading
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
@@ -122,6 +125,26 @@ class PictureAddressTests(unittest.TestCase):
         self.assertEqual(len(self.cached()), 1)
         with mock.patch.object(image_preview, "_reduced", side_effect=AssertionError("made twice")):
             self.assertEqual(self.get("img-1/preview").content, response.content)
+
+    def test_a_fast_scroll_never_takes_every_server_thread(self):
+        # 2,000 pictures scrolled through asked for hundreds of copies at once, and nothing else was answered.
+        self.save()
+        running, most, lock = 0, 0, threading.Lock()
+
+        def slow(real, outputs, size):
+            nonlocal running, most
+            with lock:
+                running += 1
+                most = max(most, running)
+            time.sleep(0.05)
+            with lock:
+                running -= 1
+            return b"x", "image/webp"
+
+        with self.client, mock.patch.object(image_preview, "preview", slow), ThreadPoolExecutor(30) as pool:
+            answers = list(pool.map(lambda _: self.get("img-1/preview").status_code, range(30)))
+        self.assertEqual(set(answers), {200})
+        self.assertLessEqual(most, 4)
 
     def test_the_large_size_is_the_file_itself_until_it_is_very_large(self):
         data = Path(self.save()["imagePath"]).read_bytes()

@@ -3,7 +3,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+import anyio
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, Response
 
 from backend_service import licence_gate
@@ -519,12 +521,21 @@ def _saved_picture(request: Request, artifact_id: str) -> tuple[dict[str, Any], 
     return payload, outputs_dir, image_preview.picture_file(payload, outputs_dir)
 
 
+# A fast scroll asks for hundreds of pictures. A few are made at a time, off the threads that answer everything else.
+_PREVIEWS_AT_ONCE = anyio.CapacityLimiter(4)
+
+
 @router.get("/api/images/outputs/{artifact_id}/preview")
-def image_output_preview(request: Request, artifact_id: str, size: int = image_preview.PREVIEW_SIZES[0]) -> Response:
+async def image_output_preview(request: Request, artifact_id: str, size: int = image_preview.PREVIEW_SIZES[0]) -> Response:
     """The picture for the screen (``previewUrl``): at most ``size`` pixels a side, 640 for a card or 2048 for the
     large view. A picture that fits is sent as it is. One whose file is gone comes as a drawing with its prompt."""
     if size not in image_preview.PREVIEW_SIZES:
         raise HTTPException(status_code=400, detail=f"size is one of {', '.join(map(str, image_preview.PREVIEW_SIZES))}.")
+    async with _PREVIEWS_AT_ONCE:
+        return await run_in_threadpool(_preview_answer, request, artifact_id, size)
+
+
+def _preview_answer(request: Request, artifact_id: str, size: int) -> Response:
     payload, outputs_dir, real = _saved_picture(request, artifact_id)
     if real is None:
         data, kind = image_preview.stored_picture(payload) or (_placeholder_image_svg(payload).encode(), "image/svg+xml")

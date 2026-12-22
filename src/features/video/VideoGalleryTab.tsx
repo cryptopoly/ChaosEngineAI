@@ -4,6 +4,7 @@ import { Panel } from "../../components/Panel";
 import { PageHeaderActions } from "../../components/PageHeaderActions";
 import { ProjectFilter, ProjectHeader } from "../../components/ProjectFilter";
 import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
+import { useGrowingList } from "../../components/gallery/useGrowingList";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
 import type { FilterChip } from "../../components/FilterChips";
 import { ALL_PROJECTS, filterByProject, projectOptions, untaggedCount, type ProjectTagged } from "../../utils/galleryProject";
@@ -68,7 +69,8 @@ export function VideoGalleryTab({
   const projects = useMemo(() => projectOptions(videoOutputs), [videoOutputs]);
   const picked = projects.find((project) => project.id === projectFilter) ?? null;
   const expandedArtifact = visibleOutputs.find((artifact) => artifact.artifactId === expandedArtifactId) ?? null;
-  const displayedArtifacts = expandedArtifact ? [expandedArtifact] : visibleOutputs;
+  const { shown, end } = useGrowingList(visibleOutputs);
+  const displayedArtifacts = expandedArtifact ? [expandedArtifact] : shown;
 
   useEffect(() => {
     if (expandedArtifactId && !videoOutputs.some((artifact) => artifact.artifactId === expandedArtifactId)) {
@@ -224,6 +226,7 @@ export function VideoGalleryTab({
             })}
           </div>
         )}
+        {end && !expandedArtifact ? <div ref={end} aria-hidden="true" /> : null}
       </Panel>
     </div>
   );

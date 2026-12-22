@@ -15,7 +15,7 @@ vi.mock("../../../../api", async (original) => ({
 }));
 
 import { mountHook } from "../../__tests__/hookRunner";
-import { createTypedWords, RETRY_MS, SAVE_PAUSE_MS, type TextOp } from "../../typedWords";
+import { createTypedWords, fieldEdit, fieldText, RETRY_MS, SAVE_PAUSE_MS } from "../../typedWords";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { useTypedText, type TypedTextOptions } from "../useTypedText";
 
@@ -48,17 +48,17 @@ function openWindow(server = backend(), over: Partial<TypedTextOptions> = {}) {
     wasStale: () => stale,
     send: (build) => {
       const edit = build(project as never) as [string, { brief?: string; name?: string }] | null;
-      if (!edit) return Promise.resolve(false);
+      if (!edit) return Promise.resolve(null);
       const text = String(edit[1].brief ?? edit[1].name);
       ops.push(text);
-      return new Promise<boolean>((resolve) => {
+      return new Promise((resolve) => {
         waiting.push(async (how) => {
           stale = how !== "ok" && how !== "failed";
           if (how === "other field") server.revision += 1;
           else if (typeof how === "object") change(how.elsewhere);
           else if (how === "ok") change(text);
           if (how !== "failed") project = read();
-          resolve(how === "ok");
+          resolve(how === "ok" ? project as never : null);
           await vi.advanceTimersByTimeAsync(0);
           await draw();
         });
@@ -67,7 +67,7 @@ function openWindow(server = backend(), over: Partial<TypedTextOptions> = {}) {
   });
   const story = { projectId: "p 1", get project() { return project; }, reload: vi.fn(async () => undefined), typed } as unknown as UseStoryboardResult;
   const mount = () => mountHook(() => useTypedText({
-    story, id: "overview:brief", value: project.plan.brief, op: (brief) => ["set_plan", { brief }] as TextOp, ...over,
+    story, id: "overview:brief", value: project.plan.brief, ...over,
   }));
   let field: ReturnType<typeof mount> | null = mount();
   typed.see(project as never);
@@ -397,7 +397,7 @@ describe("the backend is away", () => {
     }
     await at.wait(60_000);
     expect(at.waiting).toHaveLength(0);
-    expect(JSON.parse(kept()!)["p 1"]["overview:brief"]).toEqual({ text: "mine", base: "old", op: ["set_plan", { brief: "mine" }] });
+    expect(JSON.parse(kept()!)["p 1"]["overview:brief"]).toEqual({ text: "mine", base: "old" });
     at.openStep();
     expect(at.text).toBe("mine");
     expect(at.notice).not.toBeNull();
@@ -422,6 +422,57 @@ describe("the backend is away", () => {
     expect(at.notice).toBeNull();
     expect(at.waiting).toHaveLength(0);
     expect(kept()).toBeNull();
+  });
+});
+
+describe("waiting for a save", () => {
+  it("gives the project once everything typed is in it, and null when a try did not get through", async () => {
+    const at = openWindow();
+    await at.type("one");
+    await at.wait(SAVE_PAUSE_MS);
+    await at.type("one two");
+    const answers: unknown[] = [];
+    void at.typed.save("overview:brief").then((project) => answers.push(project?.plan?.brief ?? null));
+    await at.answer("other field");
+    expect(answers).toEqual([]);
+    await at.wait(RETRY_MS[0]);
+    while (at.waiting.length) await at.answer();
+    expect(answers).toEqual(["one two"]);
+    await at.type("three");
+    void at.typed.save("overview:brief").then((project) => answers.push(project?.plan?.brief ?? null));
+    await at.answer("failed");
+    expect(answers).toEqual(["one two", null]);
+    page.storage.clear();
+    expect(await openWindow().typed.save("overview:brief")).not.toBeNull(); // nothing to save
+  });
+});
+
+describe("what a field's id stands for", () => {
+  const film = (styles: object[]) => ({
+    name: "Film", plan: { brief: "Bees" }, shots: [{ id: "s1", title: "Hive" }],
+    references: { characters: [{ id: "r1", name: "Ann" }], places: [], styles },
+  }) as never;
+
+  it("reads and edits the text it names; nothing once its shot or reference is gone", () => {
+    for (const [id, text, edit] of [
+      ["overview:name", "Film", ["edit_project", { name: "x" }]],
+      ["overview:brief", "Bees", ["set_plan", { brief: "x" }]],
+      ["shots:s1:title", "Hive", ["edit_shot", { shotId: "s1", title: "x" }]],
+      ["refs:r1:name", "Ann", ["edit_reference", { refId: "r1", name: "x" }]],
+      ["refs:r1:description", "", ["edit_reference", { refId: "r1", description: "x" }]],
+    ] as const) {
+      expect(fieldText(film([]), id)).toBe(text);
+      expect(fieldEdit(film([]), id, "x")).toEqual(edit);
+    }
+    expect(fieldText(film([]), "shots:gone:title")).toBeNull();
+    expect(fieldText(film([]), "refs:gone:name")).toBeNull();
+  });
+
+  it("the style's words make the style when the film has none, and edit the one that is there", () => {
+    expect(fieldText(film([]), "style:words")).toBe("");
+    expect(fieldEdit(film([]), "style:words", "wood")).toEqual(["add_reference", { kind: "style", name: "", description: "wood" }]);
+    expect(fieldText(film([{ id: "r9", description: "clay" }]), "style:words")).toBe("clay");
+    expect(fieldEdit(film([{ id: "r9" }]), "style:words", "wood")).toEqual(["edit_reference", { refId: "r9", description: "wood" }]);
   });
 });
 

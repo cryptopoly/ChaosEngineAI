@@ -160,6 +160,29 @@ test.describe("ST-11: typed words save themselves", () => {
     expect((await load(request, film.id)).plan?.brief).toBe("Gates of the old town.");
   });
 
+  test("the style's words and a character's look are saved when the step is left at once, over another change", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Look Film", shots: 1, prompt: "a gate" });
+    await op(request, film.id, "add_reference", { kind: "character", name: "Mara", description: "a keeper" });
+    await openProject(page, film.name, "Style");
+    const style = page.getByLabel("The style in words");
+    await style.click();
+    await op(request, film.id, "set_plan", { brief: "Gates." }); // this page has not read it
+    await page.keyboard.type("carved wood");
+    await openProjectTab(page, "Cast");
+    await expect.poll(async () => (await load(request, film.id)).references.styles?.map((ref) => ref.description)).toEqual(["carved wood"]);
+    const look = page.getByLabel("How they look");
+    await look.click();
+    await page.keyboard.press("End");
+    await op(request, film.id, "set_plan", { brief: "Gates of the old town." });
+    await page.keyboard.type(" in a red coat");
+    await openProjectTab(page, "Style");
+    await expect(style).toHaveValue("carved wood");
+    await expect.poll(async () => (await load(request, film.id)).references.characters[0].description).toBe("a keeper in a red coat");
+    await openProjectTab(page, "Cast");
+    await expect(look).toHaveValue("a keeper in a red coat");
+    expect((await load(request, film.id)).references.styles).toHaveLength(1);
+  });
+
   test("the backend away: the words outlive the step and a reload, and are saved once it answers", async ({ page, request }) => {
     const film = await seedProject(request, { name: "Typed Away Film", shots: 1, prompt: "a gate" });
     await openProject(page, film.name, "Shots");

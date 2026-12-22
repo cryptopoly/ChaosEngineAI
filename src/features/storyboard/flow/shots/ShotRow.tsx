@@ -17,7 +17,7 @@ import { activeTakeOf } from "../../storyboardLogic";
 import { failureOf } from "../../usePlan";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { makingSlots } from "../pictures/makingLogic";
-import { useTypedText, type TextOp } from "../useTypedText";
+import { useTypedText } from "../useTypedText";
 import { ShotChecks } from "./ShotChecks";
 import { ExtendIcon, PenIcon, WarnIcon } from "./ShotsIcons";
 import { castChoices, castIdsOf, movedOrder, noWordsYet, rewriteEdit, toggledCast } from "./shotsLogic";
@@ -47,10 +47,7 @@ type TextKey = "title" | "stillPrompt" | "motionPrompt";
 
 export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWriter = null, onModelMissing, notes = [], madeSeconds = null }: ShotRowProps) {
   const { t } = useTranslation("studio");
-  const typed = (key: TextKey) => ({
-    story, id: `shots:${shot.id}:${key}`, value: shot[key],
-    op: (text: string): TextOp => ["edit_shot", { shotId: shot.id, [key]: text }],
-  });
+  const typed = (key: TextKey) => ({ story, id: `shots:${shot.id}:${key}`, value: shot[key] });
   const title = useTypedText(typed("title"));
   const stillPrompt = useTypedText(typed("stillPrompt"));
   const motionPrompt = useTypedText(typed("motionPrompt"));

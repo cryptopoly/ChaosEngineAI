@@ -17,7 +17,8 @@ export interface UseCandidateJob {
   active: boolean;
   error: string | null;
   price: CandidatePrice | null;
-  start: (count: number, prompt: string) => Promise<boolean>;
+  /** `ref`: the reference, when it was made just now. */
+  start: (count: number, prompt: string, ref?: string) => Promise<boolean>;
   cancel: () => Promise<void>;
 }
 
@@ -89,11 +90,11 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
   }, [projectId, refId, count, finished]);
 
   const start = useCallback(
-    async (n: number, prompt: string) => {
-      if (!refId) return false;
+    async (n: number, prompt: string, ref = refId) => {
+      if (!ref) return false;
       setError(null);
       try {
-        const answer = await requestStoryboardCandidates(projectId, { refId, count: n, prompt });
+        const answer = await requestStoryboardCandidates(projectId, { refId: ref, count: n, prompt });
         made.current = 0;
         setJob(answer.job);
         return true;

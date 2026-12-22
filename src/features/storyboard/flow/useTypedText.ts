@@ -1,11 +1,12 @@
 /**
- * One text field of the open project (the name, the brief, a shot's words) that saves itself (ST-11). What happens to
- * the words is in `typedWords.ts`; here is what the field needs: its text, its handlers and the note under it. The
- * words are also saved when the page is hidden, and leave with it when it closes.
+ * One text field of the open project (the brief, a shot's words, a character's look) that saves itself (ST-11). What
+ * happens to the words is in `typedWords.ts`; here is what the field needs: its text, its handlers and the note under
+ * it. The words are also saved when the page is hidden, and leave with it when it closes.
  */
 import { createElement, useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type ReactNode } from "react";
 import { apiFetch } from "../../../api";
 import { createTypedWords, type FieldOptions, type TextOp } from "../typedWords";
+import type { StoryboardProject } from "../../../types";
 import type { UseStoryboardResult } from "../useStoryboard";
 import { UnsavedTextNotice } from "../useUnsavedText";
 import { OtherTextNotice } from "./OtherTextNotice";
@@ -24,8 +25,8 @@ export interface TypedText {
   text: string;
   /** The text that changed elsewhere, or that the words are not saved yet; null when neither. */
   notice: ReactNode;
-  /** Save now what is in the field. */
-  save: () => void;
+  /** Save now what is in the field. The project with it, or null when it did not get through. */
+  save: () => Promise<StoryboardProject | null>;
   /** Put this text in the field and save it. */
   put: (text: string) => void;
   field: {
@@ -54,7 +55,7 @@ function sendOnClose(story: UseStoryboardResult, [op, args]: TextOp): void {
 
 export function useTypedText({ story, id, value, op, clean, onPause }: TypedTextOptions): TypedText {
   // A field outside a project's page (a test) keeps its own words and saves nothing.
-  const [own] = useState(() => createTypedWords({ projectId: "", send: async () => false, wasStale: () => false }));
+  const [own] = useState(() => createTypedWords({ projectId: "", send: async () => null, wasStale: () => false }));
   const words = story.typed ?? own;
   const read = () => words.read(id);
   const state = useSyncExternalStore(words.subscribe, read, read);
@@ -70,7 +71,7 @@ export function useTypedText({ story, id, value, op, clean, onPause }: TypedText
   const unlanded = text !== value;
   useEffect(() => {
     if (!unlanded) return;
-    const hidden = () => document.visibilityState === "hidden" && words.save(id);
+    const hidden = () => void (document.visibilityState === "hidden" && words.save(id));
     const closing = () => words.closing(id, (edit) => sendOnClose(latest.current, edit));
     document.addEventListener("visibilitychange", hidden);
     window.addEventListener("pagehide", closing);

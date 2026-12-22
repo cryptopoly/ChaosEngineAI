@@ -32,7 +32,7 @@ import type {
 } from "../../types";
 import { createBusyGate, type BusyGate } from "./busyGate";
 import { classifyFailure, followedBatch, isBatchPaused, isBatchRunning, waitingRuns } from "./storyboardLogic";
-import { createTypedWords, type TextOp, type TypedWords } from "./typedWords";
+import { createTypedWords, type TypedWords, type TypedWordsDeps } from "./typedWords";
 import { createUnsavedTextStore, type UnsavedTextStore } from "./unsavedText";
 
 export const BATCH_POLL_MS = 1500;
@@ -265,11 +265,14 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   );
 
   // Typed words: a stale revision is no news to the person here, since `typed` reads the project and sends again.
-  const saveWords = useRef<(build: (project: StoryboardProject) => TextOp | null) => Promise<boolean>>(async () => false);
-  saveWords.current = (build) => mutate((id, revision, current) => {
-    const edit = build(current);
-    return edit ? runStoryboardOp(id, revision, edit[0], edit[1]) : null;
-  }, false, true);
+  const saveWords = useRef<TypedWordsDeps["send"]>(async () => null);
+  saveWords.current = async (build) => {
+    const landed = await mutate((id, revision, current) => {
+      const edit = build(current);
+      return edit ? runStoryboardOp(id, revision, edit[0], edit[1]) : null;
+    }, false, true);
+    return landed ? projectRef.current : null;
+  };
   const [typed] = useState(() => createTypedWords({
     projectId: projectId ?? "", send: (build) => saveWords.current(build), wasStale: () => unsaved.lastFailure === "conflict",
   }));

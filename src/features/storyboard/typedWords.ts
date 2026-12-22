@@ -1,7 +1,7 @@
 /**
- * Words typed into the open project's text fields (the name, the brief, a shot's words), from the first key until the
- * project holds them (ST-11). They live with the project (`useStoryboard`), not with the field, so a step that closes
- * does not end a save. The rules:
+ * Words typed into the open project's text fields (the name, the brief, a shot's words, the style's and the cast's),
+ * from the first key until the project holds them (ST-11). They live with the project (`useStoryboard`), not with the
+ * field, so a step that closes does not end a save. The rules:
  * - What a person types stays in the field and is saved, two seconds after the typing stops or when the field is left.
  * - Text that changed elsewhere meanwhile (another window, the lead) waits beside the field until the person takes it,
  *   keeps their own or leaves the project. Their words are saved on top of it, so Undo reaches both.
@@ -20,8 +20,8 @@ const STORAGE_KEY = "chaosengine.studio.typedWords";
 export type TextOp = { [K in StoryboardOpName]: [name: K, args: StoryboardOpArgs[K]] }[StoryboardOpName];
 
 export interface FieldOptions {
-  /** The edit that saves `text`. */
-  op: (text: string) => TextOp;
+  /** The edit that saves `text`, when it does more than set the text (`fieldEdit`). */
+  op?: (text: string) => TextOp;
   /** What of the typing is saved; null when it cannot be (an empty name), and leaving the field puts the saved text back. */
   clean?: (text: string) => string | null;
   /** False: no save on a pause, only when the field is left or the page goes. */
@@ -39,7 +39,6 @@ export interface FieldState {
 
 interface Words {
   text: string;
-  op: TextOp;
   /** Sent even when newer words follow, so Undo has them. */
   pinned?: boolean;
 }
@@ -61,13 +60,20 @@ interface Field {
   sending: boolean;
   running: boolean;
   wake?: () => void;
+  /** Who waits for the outbox to empty (`save`). */
+  waiting: Array<(project: StoryboardProject | null) => void>;
   state: FieldState | null;
 }
 
-/** The text a field's id stands for: "overview:name", "overview:brief", "shots:<shot>:<key>", "refs:<reference>:<key>". */
+/**
+ * The text a field's id stands for, or null when its shot or reference is gone. The ids: "overview:name",
+ * "overview:brief", "style:words" (the film's style, which may not be there yet), "shots:<shot>:<key>" and
+ * "refs:<reference>:<key>".
+ */
 export function fieldText(project: StoryboardProject, id: string): string | null {
   if (id === "overview:name") return project.name;
   if (id === "overview:brief") return project.plan?.brief ?? "";
+  if (id === "style:words") return project.references.styles?.[0]?.description ?? "";
   const [kind, owner, key] = id.split(":");
   const all: Array<{ id: string }> = kind === "shots"
     ? project.shots
@@ -76,7 +82,22 @@ export function fieldText(project: StoryboardProject, id: string): string | null
   return found ? String(found[key] ?? "") : null;
 }
 
-type Kept = Record<string, Record<string, { text: string; base: string; op: TextOp }>>;
+/** The edit that gives the field with this id this text. */
+export function fieldEdit(project: StoryboardProject, id: string, text: string): TextOp {
+  if (id === "overview:name") return ["edit_project", { name: text }];
+  if (id === "overview:brief") return ["set_plan", { brief: text }];
+  if (id === "style:words") {
+    const style = project.references.styles?.[0];
+    return style
+      ? ["edit_reference", { refId: style.id, description: text }]
+      : ["add_reference", { kind: "style", name: "", description: text }];
+  }
+  const [kind, owner, key] = id.split(":");
+  return kind === "shots" ? ["edit_shot", { shotId: owner, [key]: text }] : ["edit_reference", { refId: owner, [key]: text }];
+}
+
+/** Per project and field: the words, and the project's text they were typed over. */
+type Kept = Record<string, Record<string, { text: string; base: string }>>;
 
 function readKept(): Kept {
   try {
@@ -99,9 +120,9 @@ export interface TypedWordsDeps {
   projectId: string;
   /**
    * Sends what `build` makes of the newest project, in turn with the project's other changes; nothing when it makes
-   * null. True when it landed. A refused one has the server's project read before this resolves.
+   * null. The project with the edit in it, or null when it did not land; after a refusal the server's project was read.
    */
-  send: (build: (project: StoryboardProject) => TextOp | null) => Promise<boolean>;
+  send: (build: (project: StoryboardProject) => TextOp | null) => Promise<StoryboardProject | null>;
   /** Whether the last `send` was refused as a stale revision, and so the backend is there. */
   wasStale: () => boolean;
 }
@@ -111,7 +132,7 @@ export type TypedWords = ReturnType<typeof createTypedWords>;
 export function createTypedWords({ projectId, send, wasStale }: TypedWordsDeps) {
   const fields = new Map<string, Field>();
   const listeners = new Set<() => void>();
-  let revision = -1;
+  let project: StoryboardProject | null = null; // the newest one seen
 
   const wanted = (f: Field) => (f.options?.clean ? f.options.clean(f.text) : f.text);
   const newest = (f: Field): Words | undefined => f.outbox[f.outbox.length - 1];
@@ -138,7 +159,7 @@ export function createTypedWords({ projectId, send, wasStale }: TypedWordsDeps) 
     const kept = readKept();
     const words = newest(f);
     const mine = { ...kept[projectId] };
-    if (words) mine[id] = { text: words.text, base: f.base, op: words.op };
+    if (words) mine[id] = { text: words.text, base: f.base };
     else if (id in mine) delete mine[id];
     else return;
     if (Object.keys(mine).length > 0) kept[projectId] = mine;
@@ -147,12 +168,12 @@ export function createTypedWords({ projectId, send, wasStale }: TypedWordsDeps) 
   }
 
   /** The project was read: which fields' text changed elsewhere, and what that means for each. */
-  function see(project: StoryboardProject) {
-    if (project.revision < revision) return;
-    const opened = revision < 0;
-    revision = project.revision;
+  function see(next: StoryboardProject) {
+    if (project && next.revision < project.revision) return;
+    const opened = project === null;
+    project = next;
     for (const [id, f] of fields) {
-      const now = fieldText(project, id);
+      const now = fieldText(next, id);
       if (now === null) continue;
       if (now === f.base) {
         if (f.outbox.length > 0 && !f.failed) void run(id, f); // its shot is back
@@ -167,21 +188,21 @@ export function createTypedWords({ projectId, send, wasStale }: TypedWordsDeps) 
         if (f.typing) pause(id, f);
       }
     }
-    if (opened) unkeep(project);
+    if (opened) unkeep(next);
     changed();
   }
 
   /** Words a page that is gone left in the storage: back in their field, and saved. */
-  function unkeep(project: StoryboardProject) {
+  function unkeep(opened: StoryboardProject) {
     for (const [id, words] of Object.entries(readKept()[projectId] ?? {})) {
-      const now = fieldText(project, id);
+      const now = fieldText(opened, id);
       const f = fields.get(id) ?? add(id, now ?? "");
       if (now === null || now === words.text) {
         keep(id, f); // its shot is gone, or the words landed after all: out of the storage
         continue;
       }
       f.text = words.text;
-      f.outbox = [{ text: words.text, op: words.op }];
+      f.outbox = [{ text: words.text }];
       if (now !== words.base) f.theirs = [now];
       void run(id, f);
     }
@@ -190,7 +211,7 @@ export function createTypedWords({ projectId, send, wasStale }: TypedWordsDeps) 
   function add(id: string, value: string): Field {
     const f: Field = {
       options: null, value, base: value, text: value, theirs: [], failed: false, typing: false, composing: false,
-      outbox: [], sending: false, running: false, state: null,
+      outbox: [], sending: false, running: false, waiting: [], state: null,
     };
     fields.set(id, f);
     return f;
@@ -199,12 +220,18 @@ export function createTypedWords({ projectId, send, wasStale }: TypedWordsDeps) 
   /** Put what is in the field in line to be saved; it takes the place of older words that were not sent yet. */
   function line(f: Field, pinned = false) {
     const next = wanted(f);
-    if (next !== null && f.options && next !== last(f)) {
+    if (next !== null && next !== last(f)) {
       while (f.outbox.length > (f.sending ? 1 : 0) && !newest(f)?.pinned) f.outbox.pop();
-      if (next !== last(f)) f.outbox.push({ text: next, op: f.options.op(next) });
+      if (next !== last(f)) f.outbox.push({ text: next });
     }
     const words = newest(f);
     if (pinned && words) words.pinned = true;
+  }
+
+  const edit = (at: StoryboardProject, id: string, f: Field, words: Words) => f.options?.op?.(words.text) ?? fieldEdit(at, id, words.text);
+
+  function answer(f: Field, saved: StoryboardProject | null) {
+    for (const done of f.waiting.splice(0)) done(saved);
   }
 
   async function run(id: string, f: Field): Promise<void> {
@@ -217,15 +244,16 @@ export function createTypedWords({ projectId, send, wasStale }: TypedWordsDeps) 
       let gone = false;
       keep(id, f);
       f.sending = true;
-      const landed = await send((project) => {
-        see(project);
-        const now = fieldText(project, id);
+      const landed = await send((at) => {
+        see(at);
+        const now = fieldText(at, id);
         gone = now === null;
         there = now === words.text;
-        return gone || there ? null : words.op;
-      }).catch(() => false);
+        return gone || there ? null : edit(at, id, f, words);
+      }).catch(() => null);
       f.sending = false;
       if (landed || there) {
+        if (f.outbox.length === 1) answer(f, landed ?? project);
         f.outbox.shift();
         f.base = words.text;
         f.failed = false;
@@ -236,7 +264,10 @@ export function createTypedWords({ projectId, send, wasStale }: TypedWordsDeps) 
       }
       if (gone) break; // its shot was removed; an Undo brings the field back, and the words with it
       const tryAgain = tries < RETRY_MS.length;
-      if (!tryAgain || !wasStale()) f.failed = true;
+      if (!tryAgain || !wasStale()) {
+        f.failed = true;
+        answer(f, null);
+      }
       changed();
       if (!tryAgain) break;
       await new Promise<void>((resolve) => {
@@ -250,6 +281,7 @@ export function createTypedWords({ projectId, send, wasStale }: TypedWordsDeps) 
       tries += 1;
     }
     f.running = false;
+    answer(f, null);
   }
 
   function flush(id: string, f: Field) {
@@ -295,7 +327,15 @@ export function createTypedWords({ projectId, send, wasStale }: TypedWordsDeps) 
       f.composing = composing;
       pause(id, f);
     }),
-    save: (id: string) => on(id, (f) => flush(id, f)),
+    /** Save now what is in the field. The project with it, or null when it did not get through. */
+    save(id: string): Promise<StoryboardProject | null> {
+      on(id, (f) => {
+        flush(id, f);
+        f.wake?.();
+      });
+      const f = fields.get(id);
+      return f?.outbox.length ? new Promise((resolve) => f.waiting.push(resolve)) : Promise.resolve(project);
+    },
     /** The cursor left the field, or the field left the screen. */
     leave: (id: string) => on(id, (f) => {
       f.typing = false;
@@ -334,7 +374,7 @@ export function createTypedWords({ projectId, send, wasStale }: TypedWordsDeps) 
       line(f);
       keep(id, f);
       const words = newest(f);
-      if (words) post(words.op);
+      if (words && project) post(edit(project, id, f, words));
     }),
   };
 }

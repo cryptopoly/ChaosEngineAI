@@ -56,7 +56,7 @@ export function FilmCard({ story, project, ready, videoFit, onUseSize, onFormat 
       ...(titleAsk && !titleAsk.on && !isDescription(text) ? { export: Object.fromEntries(titleAsk.cards.map((card) => [card, true])) } : {}),
     }],
   });
-  const briefField = useTypedText({ story, id: "overview:brief", value: plan.brief, op: (text) => ["set_plan", { brief: text }] });
+  const briefField = useTypedText({ story, id: "overview:brief", value: plan.brief });
   const brief = briefField.text;
 
   // What the writer offers: a tidied brief, or for a project with none an old Studio chat's first message.

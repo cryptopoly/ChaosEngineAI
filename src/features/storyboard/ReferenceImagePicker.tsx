@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { uploadStoryboardPicture } from "../../api";
+import { OutputImage } from "../../components/OutputImage";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import type { ImageOutputArtifact, StoryboardProject } from "../../types";
 import { nextTabIndex } from "./projectShellLogic";
@@ -238,7 +239,7 @@ export function ReferenceImagePicker({ title, project, imageGallery, room, onPic
                           title={item.label}
                           onClick={() => void run(() => onPick(item.path))}
                         >
-                          <img src={item.previewUrl} alt="" />
+                          <OutputImage src={item.previewUrl} alt="" className="picker-grid__img" />
                         </button>
                       </li>
                     ))}

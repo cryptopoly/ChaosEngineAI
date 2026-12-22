@@ -185,6 +185,7 @@ export interface ImageOutputArtifact {
   seed: number;
   createdAt: string;
   durationSeconds: number;
+  /** Where the picture is, not the picture: show it with `OutputImage`, which signs in and fetches it. */
   previewUrl: string;
   imagePath?: string | null;
   metadataPath?: string | null;
@@ -192,6 +193,9 @@ export interface ImageOutputArtifact {
   runtimeNote?: string | null;
   qualityPreset?: ImageQualityPreset | null;
   draftMode?: boolean | null;
+  /** The pictures it was made from, and how closely the first was followed (a model that takes one). */
+  referenceImagePaths?: string[] | null;
+  imageStrength?: number | null;
   /** Set on an upscaled picture: how much larger, and what it was made from. */
   upscale?: ImageUpscaleInfo | null;
   /** Set when a Storyboard batch made it: the project and shot it belongs to. */
@@ -300,6 +304,5 @@ export interface ImageRuntimeStatus {
 
 export interface ImageGenerationResponse {
   artifacts: ImageOutputArtifact[];
-  outputs: ImageOutputArtifact[];
   runtime?: ImageRuntimeStatus;
 }

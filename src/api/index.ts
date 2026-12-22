@@ -587,11 +587,14 @@ export {
   getImageDownloadStatus,
   getImageGenerationProgress,
   getImageOutputs,
+  fetchImagePreviewBlobUrl,
+  getImageMissingPictures,
   getFinishedJobCount,
   getImageRuntime,
   preloadImageModel,
   unloadImageModel,
 } from "./image";
+export type { ImagePreviewSize } from "./image";
 
 export {
   cancelVideoDownload,
@@ -600,6 +603,7 @@ export {
   deleteVideoOutput,
   downloadVideoModel,
   fetchVideoOutputBlobUrl,
+  getVideoMissingPictures,
   fetchVideoPosterBlobUrl,
   generateVideo,
   getMlxVideoRuntime,

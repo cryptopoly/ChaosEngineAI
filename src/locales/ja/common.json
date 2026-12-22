@@ -803,6 +803,9 @@
     "more": "その他の操作",
     "upscaledFrom": "{width} x {height} から {scale} 倍にアップスケール"
   },
+  "outputImage": {
+    "failed": "この画像を表示できませんでした。"
+  },
   "benchmarkScatter": {
     "emptyState": "散布図を表示するには、いくつかベンチマークを実行してください。",
     "xAxisLabel": "キャッシュ (GB) →",

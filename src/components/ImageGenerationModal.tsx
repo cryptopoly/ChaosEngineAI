@@ -2,6 +2,7 @@ import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDialogFocus } from "../hooks/useDialogFocus";
 import { LiveProgress, type LiveProgressPhase } from "./LiveProgress";
+import { OutputImage } from "./OutputImage";
 import { number, findImageVariantById, formatImageTimestamp, formatImageAccessError, isGatedImageAccessError } from "../utils";
 import { useGenerationProgress } from "../hooks/useGenerationProgress";
 import type { ImageModelFamily, ImageModelVariant, ImageOutputArtifact, TabId } from "../types";
@@ -182,11 +183,7 @@ export function ImageGenerationModal({
           ) : activeArtifact ? (
             <div className="image-generation-result">
               <div className="image-generation-preview-shell">
-                <img
-                  src={activeArtifact.previewUrl}
-                  alt={activeArtifact.prompt}
-                  className="image-generation-preview"
-                />
+                <OutputImage src={activeArtifact.previewUrl} alt={activeArtifact.prompt} className="image-generation-preview" large />
                 {imageGenerationArtifacts.length > 1 ? (
                   <div className="image-generation-thumb-strip">
                     {imageGenerationArtifacts.map((artifact) => (
@@ -196,7 +193,7 @@ export function ImageGenerationModal({
                         type="button"
                         onClick={() => onSelectedImageGenerationArtifactIdChange(artifact.artifactId)}
                       >
-                        <img src={artifact.previewUrl} alt={artifact.prompt} />
+                        <OutputImage src={artifact.previewUrl} alt={artifact.prompt} />
                       </button>
                     ))}
                   </div>
@@ -284,14 +281,16 @@ export function ImageGenerationModal({
                   <button
                     className="secondary-button"
                     type="button"
-                    onClick={() => void onOpenExternalUrl(activeArtifact.imagePath ?? activeArtifact.previewUrl)}
+                    disabled={!activeArtifact.imagePath}
+                    onClick={() => void onOpenExternalUrl(activeArtifact.imagePath as string)}
                   >
                     {t("image.modal.open", { defaultValue: "Open" })}
                   </button>
                   <button
                     className="secondary-button"
                     type="button"
-                    onClick={() => activeArtifact.imagePath ? void onRevealPath(activeArtifact.imagePath) : void onOpenExternalUrl(activeArtifact.previewUrl)}
+                    disabled={!activeArtifact.imagePath}
+                    onClick={() => void onRevealPath(activeArtifact.imagePath as string)}
                   >
                     {t("image.modal.reveal", { defaultValue: "Reveal" })}
                   </button>

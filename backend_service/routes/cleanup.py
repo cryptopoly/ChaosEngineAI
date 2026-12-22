@@ -20,6 +20,8 @@ from typing import Annotated, Any
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from backend_service.helpers.image_preview import forget_previews
+from backend_service.helpers.video_poster import forget_poster
 from backend_service.storyboard import store as store_module
 from backend_service.storyboard.models import PROJECT_ID_RE
 
@@ -180,6 +182,7 @@ def _delete_thread(state: Any, thread_id: str, rows: dict[str, dict[str, Any]]) 
 @dataclass
 class _Output:
     row: dict[str, Any]
+    root: Path
     metadata: Path
     media: list[Path] = field(default_factory=list)
 
@@ -216,6 +219,7 @@ def _output_entries(kind: str, root: Path) -> dict[str, _Output]:
         entries[item_id] = _Output(
             row={"id": item_id, "kind": kind, "name": name, "bytes": size,
                  "createdAt": str(payload.get("createdAt") or "")},
+            root=root,
             metadata=metadata,
             media=media,
         )
@@ -228,6 +232,14 @@ def _output_roots() -> dict[str, Path]:
     return {"image": _current_image_outputs_dir(), "video": _current_video_outputs_dir()}
 
 
+def _forget_small_copies(entry: _Output) -> None:
+    """The gallery's preview copies or poster of the files about to go: named from a file's size and date, so this has
+    to come first."""
+    forget = forget_previews if entry.row["kind"] == "image" else forget_poster
+    for path in entry.media:
+        forget(path.resolve(), entry.root)
+
+
 def _delete_output(item_id: str, entries: dict[str, _Output]) -> dict[str, Any]:
     entry = entries.get(item_id)
     if entry is None:
@@ -235,6 +247,7 @@ def _delete_output(item_id: str, entries: dict[str, _Output]) -> dict[str, Any]:
     name = entry.row["name"]
     freed = 0
     try:
+        _forget_small_copies(entry)
         for path in [*entry.media, entry.metadata]:  # the metadata goes last: a failure leaves a retryable entry
             size = path.stat().st_size
             path.unlink()

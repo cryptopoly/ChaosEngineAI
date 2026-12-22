@@ -803,6 +803,9 @@
     "more": "latlh",
     "upscaledFrom": null
   },
+  "outputImage": {
+    "failed": null
+  },
   "benchmarkScatter": {
     "emptyState": "mIllogh tebmeH waH yIchu'.",
     "xAxisLabel": "cache (GB) →",

@@ -28,8 +28,8 @@ Voices with a British accent: `bm_george`, `bm_fable`, `bm_lewis`, `bm_daniel`, 
   (on a Mac `~/Library/Application Support/ChaosEngineAI/`).
   The default port is 8876 (`CHAOSENGINE_PORT`). Bearer auth defaults to on; set `CHAOSENGINE_API_TOKEN` and send it,
   or `CHAOSENGINE_REQUIRE_AUTH=0` for local scripts. (On the author's Mac the calls worked with no token; why was not checked.)
-- **Response shapes that tripped the first script:** images return `{"artifacts": [...]}` with a base64 `previewUrl`;
-  video returns `{"artifact": {...}}` and the file is fetched from `/api/video/outputs/{artifactId}/file`.
+- **Response shapes that tripped the first script:** images return `{"artifacts": [...]}` and the picture is fetched from
+  `/api/images/outputs/{artifactId}/file`; video returns `{"artifact": {...}}` and the file is fetched from `/api/video/outputs/{artifactId}/file`.
 - **Prompts that gave the wrong subject.** A "biting a burger" clip rendered a crumbly pastry; naming every layer and
   "the burger stays fully visible in frame" is the fix tried second.
 - **AI visuals are a poor fit for a "100% real, all homemade" brand.** Use them for concepts and storyboards; shoot the real

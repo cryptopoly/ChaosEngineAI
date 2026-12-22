@@ -3,7 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+import anyio
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, Response
 
 from backend_service import licence_gate
 from backend_service.i18n import localized_detail
@@ -23,7 +26,9 @@ from backend_service.helpers.images import (
     _image_download_repo_ids,
     _latest_image_model_payloads,
 )
+from backend_service.helpers import image_preview
 from backend_service.helpers.huggingface import _hf_repo_snapshot_dir
+from backend_service.helpers.image_artifacts import _image_output_payload, _placeholder_image_svg, missing_pictures
 from backend_service.helpers.image_validation import (
     _nunchaku_download_validation_error,
     _nunchaku_generation_block,
@@ -476,7 +481,7 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
         "Image generated",
         f"{variant['name']} \u00b7 {made.get('width') or body.width}x{made.get('height') or body.height}",
     )
-    return {"artifacts": artifacts, "outputs": _load_image_outputs(), "runtime": runtime}
+    return {"artifacts": artifacts, "runtime": runtime}
 
 
 @router.get("/api/images/outputs")
@@ -492,7 +497,70 @@ def image_output_detail(request: Request, artifact_id: str) -> dict[str, Any]:
             status_code=404,
             detail=localized_detail(request, f"Image output '{artifact_id}' not found."),
         )
-    return {"artifact": output}
+    return {"artifact": output, "missingPictures": missing_pictures(*(output["referenceImagePaths"] or []))}
+
+
+# A drawing (.svg) is a document of its own when opened by itself: it may load and run nothing.
+_PICTURE_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+}
+
+
+def _saved_picture(request: Request, artifact_id: str) -> tuple[dict[str, Any], Path, Path | None]:
+    """A saved picture's stored metadata, the outputs folder and its file (None when it is gone or outside it)."""
+    from backend_service.app import _current_image_outputs_dir
+
+    outputs_dir = _current_image_outputs_dir()
+    payload = _image_output_payload(artifact_id, outputs_dir)
+    if payload is None:
+        raise HTTPException(
+            status_code=404,
+            detail=localized_detail(request, f"Image output '{artifact_id}' not found."),
+        )
+    return payload, outputs_dir, image_preview.picture_file(payload, outputs_dir)
+
+
+# A fast scroll asks for hundreds of pictures. A few are made at a time, off the threads that answer everything else.
+_PREVIEWS_AT_ONCE = anyio.CapacityLimiter(4)
+
+
+@router.get("/api/images/outputs/{artifact_id}/preview")
+async def image_output_preview(request: Request, artifact_id: str, size: int = image_preview.PREVIEW_SIZES[0]) -> Response:
+    """The picture for the screen (``previewUrl``): at most ``size`` pixels a side, 640 for a card or 2048 for the
+    large view. A picture that fits is sent as it is. One whose file is gone comes as a drawing with its prompt."""
+    if size not in image_preview.PREVIEW_SIZES:
+        raise HTTPException(status_code=400, detail=f"size is one of {', '.join(map(str, image_preview.PREVIEW_SIZES))}.")
+    async with _PREVIEWS_AT_ONCE:
+        return await run_in_threadpool(_preview_answer, request, artifact_id, size)
+
+
+def _preview_answer(request: Request, artifact_id: str, size: int) -> Response:
+    payload, outputs_dir, real = _saved_picture(request, artifact_id)
+    if real is None:
+        data, kind = image_preview.stored_picture(payload) or (_placeholder_image_svg(payload).encode(), "image/svg+xml")
+        return Response(data, media_type=kind, headers={**_PICTURE_HEADERS, "Cache-Control": "no-store"})
+    shown = image_preview.preview(real, outputs_dir, size)
+    if shown is None:
+        raise HTTPException(status_code=404, detail=f"The picture file of '{artifact_id}' cannot be read.")
+    body, kind = shown
+    headers = {**_PICTURE_HEADERS, "Cache-Control": "private, max-age=86400"}
+    if isinstance(body, Path):
+        return FileResponse(body, media_type=kind, headers=headers)
+    return Response(body, media_type=kind, headers=headers)
+
+
+@router.get("/api/images/outputs/{artifact_id}/file")
+def image_output_file(request: Request, artifact_id: str) -> FileResponse:
+    """The saved picture itself, whole. 410 when the file was deleted, 404 when it is not in the outputs folder."""
+    payload, _, real = _saved_picture(request, artifact_id)
+    if real is None:
+        if payload["imagePath"] and not Path(payload["imagePath"]).exists():
+            raise HTTPException(status_code=410, detail=f"The picture file of '{artifact_id}' is missing from disk.")
+        raise HTTPException(status_code=404, detail=f"The outputs folder has no picture file for '{artifact_id}'.")
+    return FileResponse(
+        real, media_type=image_preview.PICTURE_TYPES[real.suffix.lower()], filename=real.name, headers=_PICTURE_HEADERS,
+    )
 
 
 @router.delete("/api/images/outputs/{artifact_id}")
@@ -505,4 +573,4 @@ def delete_image_output_endpoint(request: Request, artifact_id: str) -> dict[str
             detail=localized_detail(request, f"Image output '{artifact_id}' not found."),
         )
     state.add_log("images", "info", f"Deleted image output {artifact_id}.")
-    return {"deleted": artifact_id, "outputs": _load_image_outputs()}
+    return {"deleted": artifact_id}

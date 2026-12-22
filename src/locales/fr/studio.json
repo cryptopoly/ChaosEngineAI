@@ -3199,6 +3199,16 @@
       "error": "Impossible d'enregistrer votre confirmation : {message}"
     }
   },
+  "waitingModel": {
+    "imageStudio": "Ouvrir le Studio image",
+    "videoStudio": "Ouvrir le Studio vidéo"
+  },
+  "emptyPick": {
+    "pictures": "Aucun modèle d’image ne convient bien à cet ordinateur.",
+    "clips": "Aucun modèle de clip ne convient bien à cet ordinateur.",
+    "engine": "{model} conviendrait. {reason}",
+    "least": "{model} demande le moins de mémoire, environ {size} : il peut fonctionner à petite taille, ou pas du tout."
+  },
   "runningElsewhere": {
     "title": "Génération en cours",
     "image": "Une image",
@@ -4606,15 +4616,5 @@
     "needs": "Nécessite {engine}",
     "alsoInstalls": "Installe aussi {engine}",
     "noBuild": "Ce modèle fonctionne avec {engine}, qui n'existe pas en version pour cet ordinateur. Il faut macOS 26 ou plus récent sur Apple Silicon, ou Windows ou Linux sur un processeur x86_64."
-  },
-  "waitingModel": {
-    "imageStudio": "Ouvrir le Studio image",
-    "videoStudio": "Ouvrir le Studio vidéo"
-  },
-  "emptyPick": {
-    "pictures": "Aucun modèle d’image ne convient bien à cet ordinateur.",
-    "clips": "Aucun modèle de clip ne convient bien à cet ordinateur.",
-    "engine": "{model} conviendrait. {reason}",
-    "least": "{model} demande le moins de mémoire, environ {size} : il peut fonctionner à petite taille, ou pas du tout."
   }
 }

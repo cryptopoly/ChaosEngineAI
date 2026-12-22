@@ -3199,6 +3199,16 @@
       "error": null
     }
   },
+  "waitingModel": {
+    "imageStudio": null,
+    "videoStudio": null
+  },
+  "emptyPick": {
+    "pictures": null,
+    "clips": null,
+    "engine": null,
+    "least": null
+  },
   "runningElsewhere": {
     "title": null,
     "image": null,
@@ -4606,15 +4616,5 @@
     "needs": null,
     "alsoInstalls": null,
     "noBuild": null
-  },
-  "waitingModel": {
-    "imageStudio": null,
-    "videoStudio": null
-  },
-  "emptyPick": {
-    "pictures": null,
-    "clips": null,
-    "engine": null,
-    "least": null
   }
 }

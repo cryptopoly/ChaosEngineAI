@@ -3199,6 +3199,16 @@
       "error": "Deine Bestätigung konnte nicht gespeichert werden: {message}"
     }
   },
+  "waitingModel": {
+    "imageStudio": "Bildstudio öffnen",
+    "videoStudio": "Videostudio öffnen"
+  },
+  "emptyPick": {
+    "pictures": "Kein Bildmodell hier passt gut auf diesen Computer.",
+    "clips": "Kein Clipmodell hier passt gut auf diesen Computer.",
+    "engine": "{model} würde passen. {reason}",
+    "least": "{model} braucht am wenigsten Speicher, etwa {size}: Es läuft vielleicht in kleiner Größe, vielleicht gar nicht."
+  },
   "runningElsewhere": {
     "title": "Wird gerade erzeugt",
     "image": "Ein Bild",
@@ -4606,15 +4616,5 @@
     "needs": "Benötigt {engine}",
     "alsoInstalls": "Installiert auch {engine}",
     "noBuild": "Dieses Modell läuft mit {engine}, für das es keine Version für diesen Computer gibt. Nötig sind macOS 26 oder neuer auf Apple Silicon oder Windows bzw. Linux auf einem x86_64-Prozessor."
-  },
-  "waitingModel": {
-    "imageStudio": "Bildstudio öffnen",
-    "videoStudio": "Videostudio öffnen"
-  },
-  "emptyPick": {
-    "pictures": "Kein Bildmodell hier passt gut auf diesen Computer.",
-    "clips": "Kein Clipmodell hier passt gut auf diesen Computer.",
-    "engine": "{model} würde passen. {reason}",
-    "least": "{model} braucht am wenigsten Speicher, etwa {size}: Es läuft vielleicht in kleiner Größe, vielleicht gar nicht."
   }
 }

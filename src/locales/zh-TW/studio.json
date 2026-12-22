@@ -3199,6 +3199,16 @@
       "error": "無法儲存您的確認:{message}"
     }
   },
+  "waitingModel": {
+    "imageStudio": "開啟影像工作室",
+    "videoStudio": "開啟影片工作室"
+  },
+  "emptyPick": {
+    "pictures": "這裡沒有適合這台電腦的圖片模型。",
+    "clips": "這裡沒有適合這台電腦的影片模型。",
+    "engine": "{model} 本可適合。{reason}",
+    "least": "{model} 需要的記憶體最少，約 {size}：小尺寸下也許能執行，也可能無法執行。"
+  },
   "runningElsewhere": {
     "title": "正在生成",
     "image": "一張圖像",
@@ -4606,15 +4616,5 @@
     "needs": "需要 {engine}",
     "alsoInstalls": "同時安裝 {engine}",
     "noBuild": "此模型需要 {engine}，但它沒有適用於這台電腦的版本。它需要搭載 Apple 晶片且系統為 macOS 26 或更新版本的 Mac，或使用 x86_64 處理器的 Windows 或 Linux 電腦。"
-  },
-  "waitingModel": {
-    "imageStudio": "開啟影像工作室",
-    "videoStudio": "開啟影片工作室"
-  },
-  "emptyPick": {
-    "pictures": "這裡沒有適合這台電腦的圖片模型。",
-    "clips": "這裡沒有適合這台電腦的影片模型。",
-    "engine": "{model} 本可適合。{reason}",
-    "least": "{model} 需要的記憶體最少，約 {size}：小尺寸下也許能執行，也可能無法執行。"
   }
 }

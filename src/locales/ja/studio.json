@@ -3199,6 +3199,16 @@
       "error": "確定内容を保存できませんでした: {message}"
     }
   },
+  "waitingModel": {
+    "imageStudio": "画像スタジオを開く",
+    "videoStudio": "動画スタジオを開く"
+  },
+  "emptyPick": {
+    "pictures": "このコンピューターに十分収まる画像モデルはありません。",
+    "clips": "このコンピューターに十分収まる動画モデルはありません。",
+    "engine": "{model} なら収まります。{reason}",
+    "least": "必要なメモリが最も少ないのは {model}（約 {size}）です。小さいサイズなら動くかもしれませんが、動かないこともあります。"
+  },
   "runningElsewhere": {
     "title": "生成中",
     "image": "画像",
@@ -4606,15 +4616,5 @@
     "needs": "{engine} が必要",
     "alsoInstalls": "{engine} も入ります",
     "noBuild": "このモデルは {engine} で動きますが、このコンピューター向けのビルドがありません。Apple シリコン搭載の macOS 26 以降、または x86_64 プロセッサーの Windows か Linux が必要です。"
-  },
-  "waitingModel": {
-    "imageStudio": "画像スタジオを開く",
-    "videoStudio": "動画スタジオを開く"
-  },
-  "emptyPick": {
-    "pictures": "このコンピューターに十分収まる画像モデルはありません。",
-    "clips": "このコンピューターに十分収まる動画モデルはありません。",
-    "engine": "{model} なら収まります。{reason}",
-    "least": "必要なメモリが最も少ないのは {model}（約 {size}）です。小さいサイズなら動くかもしれませんが、動かないこともあります。"
   }
 }

@@ -3199,6 +3199,16 @@
       "error": "확인 내용을 저장할 수 없습니다: {message}"
     }
   },
+  "waitingModel": {
+    "imageStudio": "이미지 스튜디오 열기",
+    "videoStudio": "비디오 스튜디오 열기"
+  },
+  "emptyPick": {
+    "pictures": "이 컴퓨터에 잘 맞는 이미지 모델이 없습니다.",
+    "clips": "이 컴퓨터에 잘 맞는 비디오 모델이 없습니다.",
+    "engine": "{model}은(는) 맞습니다. {reason}",
+    "least": "{model}이(가) 메모리를 가장 적게 씁니다(약 {size}). 작은 크기에서는 실행될 수도 있고, 아예 안 될 수도 있습니다."
+  },
   "runningElsewhere": {
     "title": "지금 생성 중",
     "image": "이미지",
@@ -4606,15 +4616,5 @@
     "needs": "{engine} 필요",
     "alsoInstalls": "{engine}도 설치",
     "noBuild": "이 모델은 {engine}에서 실행되지만 이 컴퓨터용 빌드가 없습니다. Apple Silicon의 macOS 26 이상 또는 x86_64 프로세서의 Windows나 Linux가 필요합니다."
-  },
-  "waitingModel": {
-    "imageStudio": "이미지 스튜디오 열기",
-    "videoStudio": "비디오 스튜디오 열기"
-  },
-  "emptyPick": {
-    "pictures": "이 컴퓨터에 잘 맞는 이미지 모델이 없습니다.",
-    "clips": "이 컴퓨터에 잘 맞는 비디오 모델이 없습니다.",
-    "engine": "{model}은(는) 맞습니다. {reason}",
-    "least": "{model}이(가) 메모리를 가장 적게 씁니다(약 {size}). 작은 크기에서는 실행될 수도 있고, 아예 안 될 수도 있습니다."
   }
 }

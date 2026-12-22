@@ -3199,6 +3199,16 @@
       "error": "Não foi possível salvar sua confirmação: {message}"
     }
   },
+  "waitingModel": {
+    "imageStudio": "Abrir Estúdio de imagem",
+    "videoStudio": "Abrir Estúdio de vídeo"
+  },
+  "emptyPick": {
+    "pictures": "Nenhum modelo de imagem se ajusta bem a este computador.",
+    "clips": "Nenhum modelo de clipes se ajusta bem a este computador.",
+    "engine": "{model} se ajustaria. {reason}",
+    "least": "{model} é o que precisa de menos memória, cerca de {size}: pode funcionar em um tamanho pequeno, ou não funcionar."
+  },
   "runningElsewhere": {
     "title": "Gerando agora",
     "image": "Uma imagem",
@@ -4606,15 +4616,5 @@
     "needs": "Precisa do {engine}",
     "alsoInstalls": "Também instala {engine}",
     "noBuild": "Este modelo funciona com {engine}, que não tem versão para este computador. É preciso macOS 26 ou mais recente em Apple Silicon, ou Windows ou Linux em um processador x86_64."
-  },
-  "waitingModel": {
-    "imageStudio": "Abrir Estúdio de imagem",
-    "videoStudio": "Abrir Estúdio de vídeo"
-  },
-  "emptyPick": {
-    "pictures": "Nenhum modelo de imagem se ajusta bem a este computador.",
-    "clips": "Nenhum modelo de clipes se ajusta bem a este computador.",
-    "engine": "{model} se ajustaria. {reason}",
-    "least": "{model} é o que precisa de menos memória, cerca de {size}: pode funcionar em um tamanho pequeno, ou não funcionar."
   }
 }

@@ -4,9 +4,9 @@
  * `overviewLogic.timeRows` from `useFilmTimes`.
  */
 import { useTranslation } from "react-i18next";
-import { formatDuration } from "../../../../components/RunEstimateStrip";
-import { engineStatusText } from "../../../../components/studio/engineText";
 import { waitingText } from "../../WaitingModelHelp";
+import { engineStatusText } from "../../../../components/studio/engineText";
+import { formatDuration } from "../../../../components/RunEstimateStrip";
 import { lengthText, timeTotals, type TimeFigure, type TimeRow } from "./overviewLogic";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;

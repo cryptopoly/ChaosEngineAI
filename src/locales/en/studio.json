@@ -3199,6 +3199,16 @@
       "error": "Could not save your confirmation: {message}"
     }
   },
+  "waitingModel": {
+    "imageStudio": "Open Image Studio",
+    "videoStudio": "Open Video Studio"
+  },
+  "emptyPick": {
+    "pictures": "No picture model here fits this computer well.",
+    "clips": "No clip model here fits this computer well.",
+    "engine": "{model} would fit. {reason}",
+    "least": "{model} needs the least memory, about {size}: it may run at a small size, or not at all."
+  },
   "runningElsewhere": {
     "title": "Generating now",
     "image": "An image",
@@ -4606,15 +4616,5 @@
     "needs": "Needs {engine}",
     "alsoInstalls": "Also installs {engine}",
     "noBuild": "This model runs on {engine}, which has no build for this computer. It needs macOS 26 or newer on Apple Silicon, or Windows or Linux on an x86_64 processor."
-  },
-  "waitingModel": {
-    "imageStudio": "Open Image Studio",
-    "videoStudio": "Open Video Studio"
-  },
-  "emptyPick": {
-    "pictures": "No picture model here fits this computer well.",
-    "clips": "No clip model here fits this computer well.",
-    "engine": "{model} would fit. {reason}",
-    "least": "{model} needs the least memory, about {size}: it may run at a small size, or not at all."
   }
 }

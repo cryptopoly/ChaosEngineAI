@@ -49,12 +49,12 @@ export function otherLength(filmSeconds: number | null | undefined): number | nu
 
 /** One figure of the table: seconds (null: not known), and whether it was measured here. */
 export interface TimeFigure {
+  /** With no model to run: the one on the disk that waits for its engine, if there is one. */
+  waiting?: WaitingModel;
   seconds: number | null;
   measured: boolean;
   /** Why there is no figure. */
   why?: "no-shots" | "no-model" | "none";
-  /** "no-model": the one on the disk that waits for its engine, if there is one. */
-  waiting?: WaitingModel;
 }
 
 export type TimeRowId = "pictures" | "draftClips" | "fullClips" | "music";

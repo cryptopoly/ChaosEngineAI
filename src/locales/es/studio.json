@@ -4445,7 +4445,8 @@
         "pastEnd": "{n, plural, one {# línea hablada pasa} other {# líneas habladas pasan}} del final de la película, así que se cortan {seconds} s de voz. Acorta las líneas en Planos o vuelve a hacer esos clips: un clip rehecho se alarga para sus líneas, hasta 8 s.",
         "pastShot": "Las líneas {n, plural, one {de # plano pasan de su final} other {de # planos pasan de su final}} y se oyen sobre el plano siguiente. Acorta las líneas en Planos o vuelve a hacer esos clips: un clip rehecho se alarga para sus líneas, hasta 8 s."
       },
-      "inClip": "Dicha en el clip"
+      "inClip": "Dicha en el clip",
+      "said": "{who}: {words}"
     },
     "checks": {
       "label": "Antes de crearlo",

@@ -19,6 +19,8 @@ export interface TypedTextOptions extends FieldOptions {
   id: string;
   /** The text the project holds now. */
   value: string;
+  /** How the note shows a text of this field, when it is more than words. */
+  show?: (text: string) => string;
 }
 
 export interface TypedText {
@@ -27,6 +29,8 @@ export interface TypedText {
   notice: ReactNode;
   /** Save now what is in the field. The project with it, or null when it did not get through. */
   save: () => Promise<StoryboardProject | null>;
+  /** The person changed the text in the field to this. */
+  type: (text: string) => void;
   /** Put this text in the field and save it. */
   put: (text: string) => void;
   field: {
@@ -53,7 +57,7 @@ function sendOnClose(story: UseStoryboardResult, [op, args]: TextOp): void {
   }).then(after, () => undefined);
 }
 
-export function useTypedText({ story, id, value, op, clean, onPause }: TypedTextOptions): TypedText {
+export function useTypedText({ story, id, value, op, clean, onPause, show }: TypedTextOptions): TypedText {
   // A field outside a project's page (a test) keeps its own words and saves nothing.
   const [own] = useState(() => createTypedWords({ projectId: "", send: async () => null, wasStale: () => false }));
   const words = story.typed ?? own;
@@ -84,11 +88,12 @@ export function useTypedText({ story, id, value, op, clean, onPause }: TypedText
   return {
     text,
     notice: state?.failed
-      ? createElement(UnsavedTextNotice, { entry: { text, kind: "failed" }, onPutBack: words.retry, onDismiss: () => words.discard(id) })
+      ? createElement(UnsavedTextNotice, { entry: { text: show?.(text) ?? text, kind: "failed" }, onPutBack: words.retry, onDismiss: () => words.discard(id) })
       : state?.theirs.length
-        ? createElement(OtherTextNotice, { texts: state.theirs, onUse: (other) => words.put(id, other), onKeepMine: () => words.keepMine(id) })
+        ? createElement(OtherTextNotice, { texts: state.theirs, show, onUse: (other) => words.put(id, other), onKeepMine: () => words.keepMine(id) })
         : null,
     save: () => words.save(id),
+    type: (next) => words.type(id, next),
     put: (next) => words.put(id, next),
     field: {
       value: text,

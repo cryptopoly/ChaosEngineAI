@@ -13,7 +13,9 @@ const shotsDir = process.env.E2E_SHOTS_DIR;
 
 interface Film {
   id: string; revision: number; name: string; plan?: { brief?: string } | null; undoStack: unknown[];
-  shots: Array<{ id: string; title: string; stillPrompt: string; seconds: number }>;
+  shots: Array<{ id: string; title: string; stillPrompt: string; seconds: number; lines?: Array<{ id: string; speaker: string | null; text: string }> }>;
+  references: { characters: Array<{ id: string; description: string }>; styles?: Array<{ description: string }> };
+  export: { endText?: string; titleText?: string };
 }
 
 async function load(request: APIRequestContext, id: string): Promise<Film> {
@@ -202,6 +204,110 @@ test.describe("ST-11: typed words save themselves", () => {
     away = false;
     await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt, { timeout: 20_000 }).toBe("a gate in fog");
     await expect(page.locator(".unsaved-text")).toHaveCount(0);
+  });
+
+  test("spoken lines: a refused save is sent again, and leaves another window's line as it is", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Lines Film", shots: 1, prompt: "a gate" });
+    const shotId = (await load(request, film.id)).shots[0].id;
+    const mara = (await op(request, film.id, "add_reference", { kind: "character", name: "Mara", description: "a keeper" })).references.characters[0].id;
+    await op(request, film.id, "set_lines", { shotId, lines: [{ id: "l1", speaker: mara, text: "Who is there?" }] });
+    const said = async () => (await load(request, film.id)).shots[0].lines?.map((line) => [line.speaker, line.text]);
+    await openProject(page, film.name, "Shots");
+    const lines = page.getByTestId("shot-lines");
+    await lines.getByRole("textbox", { name: "Line 1 of shot 1" }).click();
+    await page.keyboard.press("End");
+    // This page has not read the other window's new line.
+    await op(request, film.id, "set_lines", { shotId, lines: [{ id: "l1", speaker: mara, text: "Who is there?" }, { id: "l2", speaker: "", text: "Only me." }] });
+    await page.keyboard.type(" Speak up.");
+    await openProjectTab(page, "Overview");
+    await expect.poll(said).toEqual([[mara, "Who is there? Speak up."], [null, "Only me."]]);
+    await openProjectTab(page, "Shots");
+    await expect(lines.getByRole("textbox")).toHaveCount(2);
+    await expect(page.locator(".unsaved-text")).toHaveCount(0);
+
+    // The same line changed in both: the typed one is saved, the other waits by name, and removing is a save too.
+    const second = lines.getByRole("textbox", { name: "Line 2 of shot 1" });
+    await second.click();
+    await page.keyboard.press("End");
+    await op(request, film.id, "set_lines", { shotId, lines: [{ id: "l1", speaker: mara, text: "Hello?" }, { id: "l2", speaker: mara, text: "It is me." }] });
+    await page.keyboard.type(" Open up.");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".unsaved-text")).toContainText("Mara: It is me.");
+    await expect.poll(said).toEqual([[mara, "Hello?"], [null, "Only me. Open up."]]);
+    await expect(second).toBeFocused();
+    await shoot(page, "lines-elsewhere");
+    await page.getByRole("button", { name: "Keep mine" }).click();
+    await op(request, film.id, "set_plan", { brief: "Gates." });
+    await lines.getByRole("button", { name: "Remove line 1" }).click();
+    await expect.poll(said).toEqual([[null, "Only me. Open up."]]);
+    await expect(lines.getByRole("textbox")).toHaveCount(1);
+  });
+
+  test("spoken lines and the end title: the backend away, they outlive the step and a reload, with who says it", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Lines Away Film", shots: 1, prompt: "a gate" });
+    const mara = (await op(request, film.id, "add_reference", { kind: "character", name: "Mara", description: "a keeper" })).references.characters[0].id;
+    await op(request, film.id, "edit_project", { export: { endCard: true } });
+    await openProject(page, film.name, "Shots");
+    let away = true;
+    await page.route(`**/api/storyboard/projects/${film.id}/ops`, (route: Route) => (away ? route.abort() : route.continue()));
+    const lines = page.getByTestId("shot-lines");
+    const words = lines.getByRole("textbox", { name: "Line 1 of shot 1" });
+    const who = lines.getByRole("combobox", { name: "Who says line 1" });
+    await lines.getByRole("button", { name: "Add a line" }).click();
+    await words.fill("Is the boat back?");
+    await who.selectOption({ label: "Mara" });
+    await openProjectTab(page, "Timeline");
+    const title = page.getByRole("region", { name: "Picture and sound together" }).getByRole("textbox", { name: "Title" });
+    await title.fill("The Gate");
+    await openProjectTab(page, "Shots");
+    await expect(words).toHaveValue("Is the boat back?");
+    await expect(who).toHaveValue(mara);
+    await expect(lines.locator(".unsaved-text")).toContainText("Mara: Is the boat back?");
+    await shoot(page, "lines-away");
+    // The request a closing page sends passes the route above by, so it is turned off here.
+    await page.evaluate(() => {
+      const real = window.fetch;
+      window.fetch = (input, init) => (init?.keepalive ? Promise.reject(new Error("away")) : real(input, init));
+    });
+    await page.reload();
+    await expect(words).toHaveValue("Is the boat back?");
+    await expect(who).toHaveValue(mara);
+    await openProjectTab(page, "Timeline");
+    await expect(title).toHaveValue("The Gate");
+    await title.scrollIntoViewIfNeeded();
+    await shoot(page, "end-title-away");
+    expect((await load(request, film.id)).shots[0].lines).toEqual([]);
+    away = false;
+    await expect.poll(async () => {
+      const now = await load(request, film.id);
+      return [now.export.endText, ...(now.shots[0].lines ?? []).map((line) => [line.speaker, line.text])];
+    }, { timeout: 20_000 }).toEqual(["The Gate", [mara, "Is the boat back?"]]);
+    await expect(page.locator(".unsaved-text")).toHaveCount(0);
+  });
+
+  test("a title card's words, which save on leaving the field: a reload while they are typed offers them again", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Card Film", shots: 1, prompt: "a gate" });
+    await op(request, film.id, "edit_project", { export: { titleCard: true } });
+    await openProject(page, film.name, "Export");
+    const cards = page.locator("#disclosure-export-brand");
+    const open = async () => {
+      if ((await cards.getAttribute("open")) === null) await cards.locator("summary").click();
+    };
+    const title = page.getByRole("textbox", { name: "Title card text" });
+    await open();
+    await title.fill("The Gate");
+    await page.reload();
+    await open();
+    const kept = page.locator(".unsaved-text");
+    await expect(kept).toContainText("The Gate");
+    await kept.getByRole("button", { name: "Retry" }).click();
+    await expect(title).toHaveValue("The Gate");
+    await expect(kept).toHaveCount(0);
+    await expect.poll(async () => (await load(request, film.id)).export.titleText).toBe("The Gate");
+    await page.reload();
+    await open();
+    await expect(title).toHaveValue("The Gate");
+    await expect(kept).toHaveCount(0);
   });
 
   test("a save that fails leaves the words in the field and says so", async ({ page, request }) => {

@@ -1,5 +1,6 @@
 /**
- * Words typed into the open project's text fields (the name, the brief, a shot's words, the style's and the cast's),
+ * Words typed into the open project's text fields (the name, the brief, a shot's words and spoken lines, the style's and
+ * the cast's, the end title),
  * from the first key until the project holds them (ST-11). They live with the project (`useStoryboard`), not with the
  * field, so a step that closes does not end a save. The rules:
  * - What a person types stays in the field and is saved, two seconds after the typing stops or when the field is left.
@@ -65,16 +66,40 @@ interface Field {
   state: FieldState | null;
 }
 
+/** A shot's spoken line as one text: who says it (a cast id, empty for the narrator) and the words; "" is no line. */
+export const lineText = (speaker: string | null | undefined, words: string) => `${speaker ?? ""}\n${words}`;
+
+export function lineParts(text: string): { speaker: string; words: string } {
+  const at = text.indexOf("\n");
+  return { speaker: text.slice(0, Math.max(at, 0)), words: text.slice(at + 1) };
+}
+
+/** An id for a line added here; a later one sorts after it. */
+export const newLineId = () => `new_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+
+/** `lines` with one more: the last, but before those added after it, since a save that is sent again lands late. */
+export function withLine<T extends { id: string }>(lines: readonly T[], line: T): T[] {
+  const later = lines.findIndex((other) => other.id.startsWith("new_") && other.id > line.id);
+  const at = later < 0 ? lines.length : later;
+  return [...lines.slice(0, at), line, ...lines.slice(at)];
+}
+
 /**
  * The text a field's id stands for, or null when its shot or reference is gone. The ids: "overview:name",
- * "overview:brief", "style:words" (the film's style, which may not be there yet), "shots:<shot>:<key>" and
- * "refs:<reference>:<key>".
+ * "overview:brief", "style:words" (the film's style, which may not be there yet), "export:endText",
+ * "shots:<shot>:<key>", "refs:<reference>:<key>" and "lines:<shot>:<line>" (`lineText`; the line may not be there yet).
  */
 export function fieldText(project: StoryboardProject, id: string): string | null {
   if (id === "overview:name") return project.name;
   if (id === "overview:brief") return project.plan?.brief ?? "";
   if (id === "style:words") return project.references.styles?.[0]?.description ?? "";
+  if (id === "export:endText") return project.export.endText ?? "";
   const [kind, owner, key] = id.split(":");
+  if (kind === "lines") {
+    const shot = project.shots.find((item) => item.id === owner);
+    const line = shot?.lines?.find((item) => item.id === key);
+    return line ? lineText(line.speaker, line.text) : shot ? "" : null;
+  }
   const all: Array<{ id: string }> = kind === "shots"
     ? project.shots
     : [...project.references.characters, ...(project.references.places ?? []), ...(project.references.styles ?? [])];
@@ -92,7 +117,20 @@ export function fieldEdit(project: StoryboardProject, id: string, text: string):
       ? ["edit_reference", { refId: style.id, description: text }]
       : ["add_reference", { kind: "style", name: "", description: text }];
   }
+  if (id === "export:endText") return ["edit_project", { export: { endText: text } }];
   const [kind, owner, key] = id.split(":");
+  if (kind === "lines") {
+    // The op takes the whole list: the shot's other lines go in it as they are now.
+    const now = (project.shots.find((item) => item.id === owner)?.lines ?? []).map((line) => ({ id: line.id, speaker: line.speaker ?? null, text: line.text }));
+    const { speaker, words } = lineParts(text);
+    const line = { id: key, speaker: project.references.characters.some((ref) => ref.id === speaker) ? speaker : null, text: words };
+    const lines = !words
+      ? now.filter((other) => other.id !== key)
+      : now.some((other) => other.id === key)
+        ? now.map((other) => (other.id === key ? line : other))
+        : withLine(now, line);
+    return ["set_lines", { shotId: owner, lines }];
+  }
   return kind === "shots" ? ["edit_shot", { shotId: owner, [key]: text }] : ["edit_reference", { refId: owner, [key]: text }];
 }
 
@@ -311,6 +349,10 @@ export function createTypedWords({ projectId, send, wasStale }: TypedWordsDeps) 
     },
     /** What the field shows when that is not simply the project's text; else null. */
     read: (id: string): FieldState | null => fields.get(id)?.state ?? null,
+    /** The fields whose id starts so and that show something else than the project's text: [rest of the id, text], as JSON. */
+    unsaved: (start: string): string => JSON.stringify(Array.from(fields)
+      .filter(([id, f]) => id.startsWith(start) && (f.text !== f.base || f.theirs.length > 0))
+      .map(([id, f]) => [id.slice(start.length), f.text])),
     /** The field is on screen with the project's text `value`; called as it draws. */
     attach(id: string, value: string, options: FieldOptions) {
       const f = fields.get(id) ?? add(id, value);

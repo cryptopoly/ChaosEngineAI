@@ -15,7 +15,7 @@ vi.mock("../../../../api", async (original) => ({
 }));
 
 import { mountHook } from "../../__tests__/hookRunner";
-import { createTypedWords, fieldEdit, fieldText, RETRY_MS, SAVE_PAUSE_MS } from "../../typedWords";
+import { createTypedWords, fieldEdit, fieldText, newLineId, RETRY_MS, SAVE_PAUSE_MS, withLine } from "../../typedWords";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { useTypedText, type TypedTextOptions } from "../useTypedText";
 
@@ -466,6 +466,34 @@ describe("what a field's id stands for", () => {
     }
     expect(fieldText(film([]), "shots:gone:title")).toBeNull();
     expect(fieldText(film([]), "refs:gone:name")).toBeNull();
+  });
+
+  it("a spoken line is who says it and its words; saving one leaves the shot's others as they are now", () => {
+    const lines = [{ id: "l1", speaker: "r1", text: "Who is there?", clipId: "a1" }, { id: "l2", speaker: null, text: "Only me." }];
+    const film = {
+      name: "Film", plan: { brief: "" }, shots: [{ id: "s1", lines }, { id: "s2" }], export: { endText: "Bees" },
+      references: { characters: [{ id: "r1", name: "Ann" }], places: [], styles: [] },
+    } as never;
+    const one = { id: "l1", speaker: "r1", text: "Who is there?" };
+    const two = { id: "l2", speaker: null, text: "Only me." };
+    expect(fieldText(film, "lines:s1:l1")).toBe("r1\nWho is there?");
+    expect(fieldText(film, "lines:s1:l2")).toBe("\nOnly me.");
+    expect(fieldText(film, "lines:s1:new")).toBe("");
+    expect(fieldText(film, "lines:gone:l1")).toBeNull();
+    expect(fieldEdit(film, "lines:s1:l2", "r1\nJust me.")).toEqual(["set_lines", { shotId: "s1", lines: [one, { id: "l2", speaker: "r1", text: "Just me." }] }]);
+    expect(fieldEdit(film, "lines:s1:new", "\nThe door opened.")).toEqual(["set_lines", { shotId: "s1", lines: [one, two, { id: "new", speaker: null, text: "The door opened." }] }]);
+    expect(fieldEdit(film, "lines:s2:new", "gone\nHello.")).toEqual(["set_lines", { shotId: "s2", lines: [{ id: "new", speaker: null, text: "Hello." }] }]); // no longer in the cast
+    expect(fieldEdit(film, "lines:s1:l1", "")).toEqual(["set_lines", { shotId: "s1", lines: [two] }]);
+    expect(fieldText(film, "export:endText")).toBe("Bees");
+    expect(fieldEdit(film, "export:endText", "The Hive")).toEqual(["edit_project", { export: { endText: "The Hive" } }]);
+  });
+
+  it("a line added earlier goes before the ones added after it, though its save lands later", () => {
+    const ids = (lines: Array<{ id: string }>) => lines.map((line) => line.id);
+    const had = [{ id: "l_9f" }, { id: "new_mb0002_x" }];
+    expect(ids(withLine(had, { id: "new_mb0001_z" }))).toEqual(["l_9f", "new_mb0001_z", "new_mb0002_x"]);
+    expect(ids(withLine(had, { id: "new_mb0003_a" }))).toEqual(["l_9f", "new_mb0002_x", "new_mb0003_a"]);
+    expect(newLineId()).toMatch(/^new_[a-z0-9]+_[a-z0-9]+$/);
   });
 
   it("the style's words make the style when the film has none, and edit the one that is there", () => {

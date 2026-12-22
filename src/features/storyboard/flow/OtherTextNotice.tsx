@@ -5,7 +5,13 @@
 import { useTranslation } from "react-i18next";
 import "../unsaved.css";
 
-export function OtherTextNotice({ texts, onUse, onKeepMine }: { texts: readonly string[]; onUse: (text: string) => void; onKeepMine: () => void }) {
+export function OtherTextNotice({ texts, show = (text) => text, onUse, onKeepMine }: {
+  texts: readonly string[];
+  /** A text as it reads. */
+  show?: (text: string) => string;
+  onUse: (text: string) => void;
+  onKeepMine: () => void;
+}) {
   const { t } = useTranslation("studio");
   return (
     <div className="unsaved-text" role="status">
@@ -17,7 +23,7 @@ export function OtherTextNotice({ texts, onUse, onKeepMine }: { texts: readonly 
       </p>
       {texts.map((text) => (
         <div key={text} className="unsaved-text__other">
-          <blockquote className="unsaved-text__text">{text || t("board.unsaved.empty", { defaultValue: "(empty)" })}</blockquote>
+          <blockquote className="unsaved-text__text">{show(text) || t("board.unsaved.empty", { defaultValue: "(empty)" })}</blockquote>
           <button type="button" className="secondary-button" onClick={() => onUse(text)}>
             {t("board.unsaved.other.use", { defaultValue: "Use this text" })}
           </button>

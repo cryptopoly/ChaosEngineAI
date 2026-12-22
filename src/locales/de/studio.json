@@ -4165,7 +4165,8 @@
         "uncast": "{names} {count, plural, one {wird in {n, plural, one {# Shot} other {# Shots}} genannt und ist nicht in der Besetzung} other {werden in {n, plural, one {# Shot} other {# Shots}} genannt und sind nicht in der Besetzung}}, daher kann sich ein Gesicht von Shot zu Shot ändern.",
         "castInNoShot": "{name} ist in keinem Shot.",
         "noPicture": "{n, plural, one {Shot {shots} hat einen Clip, der nur aus Worten entstand, ohne Bild des Shots,} other {Die Shots {shots} haben Clips, die nur aus Worten entstanden, ohne Bild des Shots,}} daher wurden die Bilder der Figuren und des Stils dort nicht genutzt: Gesichter und Orte können sich ändern. Erst die Bilder machen, dann die Clips neu.",
-        "unheard": "{n, plural, one {Shot {shots} spricht seine Zeilen vielleicht nicht:} other {Die Shots {shots} sprechen ihre Zeilen vielleicht nicht:}} der Clip wurde zweimal gemacht und seine Worte wurden trotzdem nicht richtig gehört. Unter Clips mit einer Stimme sprechen lassen oder den Clip neu machen."
+        "unheard": "{n, plural, one {Shot {shots} spricht seine Zeilen vielleicht nicht:} other {Die Shots {shots} sprechen ihre Zeilen vielleicht nicht:}} der Clip wurde zweimal gemacht und seine Worte wurden trotzdem nicht richtig gehört. Unter Clips mit einer Stimme sprechen lassen oder den Clip neu machen.",
+        "lengthCards": "Titel- und Schlusskarte: zusätzlich {length}."
       },
       "level": {
         "stop": "Hält den Export auf:",

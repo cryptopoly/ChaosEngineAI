@@ -4165,7 +4165,8 @@
         "uncast": "{names} {count, plural, one {aparece en {n, plural, one {# plano} other {# planos}} y no está en el reparto} other {aparecen en {n, plural, one {# plano} other {# planos}} y no están en el reparto}}, así que una cara puede cambiar de un plano a otro.",
         "castInNoShot": "{name} no está en ningún plano.",
         "noPicture": "{n, plural, one {El plano {shots} tiene un clip hecho solo con palabras, sin imagen del plano,} other {Los planos {shots} tienen clips hechos solo con palabras, sin imagen del plano,}} así que ahí no se usaron las imágenes del reparto ni del estilo: caras y lugares pueden cambiar. Haz sus imágenes y luego vuelve a hacer sus clips.",
-        "unheard": "{n, plural, one {Puede que el plano {shots} no diga sus líneas:} other {Puede que los planos {shots} no digan sus líneas:}} el clip se hizo dos veces y sus palabras seguían sin oírse bien. En Clips, haz que las lea una voz o rehaz el clip."
+        "unheard": "{n, plural, one {Puede que el plano {shots} no diga sus líneas:} other {Puede que los planos {shots} no digan sus líneas:}} el clip se hizo dos veces y sus palabras seguían sin oírse bien. En Clips, haz que las lea una voz o rehaz el clip.",
+        "lengthCards": "Los rótulos de inicio y final suman {length}."
       },
       "level": {
         "stop": "Impide la exportación:",

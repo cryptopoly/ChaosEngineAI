@@ -717,6 +717,8 @@ export interface StoryboardLinesLate {
 /** What an export writes now (ready shots plus the title and end cards), the shots' own seconds, and the length asked. */
 export interface StoryboardFilmLength {
   made: number;
+  /** The title and end cards' part of `made` (ST-14); optional for older fixtures. */
+  cards?: number;
   planned: number;
   asked: number | null;
   /** The shots the export leaves out: no playable clip yet. */

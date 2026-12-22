@@ -44,16 +44,17 @@ def exported(folder: Path | None) -> bool:
 def film_length(project: Project) -> dict[str, Any]:
     """The film's length three ways: ``made`` is what an export writes now (the shots with a playable clip or a held
     picture, joined as the render joins them, plus the title and end cards), ``planned`` the shots' own seconds (the
-    Shots step's total), ``asked`` the length on Overview (None with no length). ``leftOut`` lists the shots the
-    export leaves out for want of a clip."""
+    Shots step's total), ``asked`` the length on Overview (None with no length). ``cards`` is the cards' part of
+    ``made``: the length asked is the film's own, so it is compared without them (ST-14). ``leftOut`` lists the shots
+    the export leaves out for want of a clip."""
     from backend_service.storyboard.timeline import compute_timeline, shot_ready
 
     made = compute_timeline(project, ready_only=True)
     cards = 0.0
     if made.shots:
         cards = project.export.cardSeconds * (int(project.export.titleCard) + int(project.export.endCard))
-    return {"made": round(made.total + cards, 1), "planned": round(sum(float(s.seconds) for s in project.shots), 1),
-            "asked": project.plan.filmSeconds, "leftOut": [s.id for s in project.shots if not shot_ready(s)]}
+    return {"made": round(made.total + cards, 1), "cards": round(cards, 1),
+            "planned": round(sum(float(s.seconds) for s in project.shots), 1), "asked": project.plan.filmSeconds, "leftOut": [s.id for s in project.shots if not shot_ready(s)]}
 
 
 def film_key(project: Project) -> str:

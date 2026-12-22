@@ -19,8 +19,9 @@ export type FlowLine =
   | { id: "clips-ok"; n: number }
   | { id: "full-size"; width: number; height: number }
   | { id: "drafts"; shotIds: string[]; width: number; height: number }
-  /** `seconds` is what the export writes now, `planned` the shots' own seconds, `target` the length asked. */
-  | { id: "length"; seconds: number; planned: number; target: number; leftOut: number }
+  /** `seconds` is what the export writes now without its title cards, `cards` what those add, `planned` the shots' own
+   *  seconds, `target` the length asked. */
+  | { id: "length"; seconds: number; cards: number; planned: number; target: number; leftOut: number }
   /** `uploaded`: shots whose picture in the film is the owner's own, which no style picture made (review m10). */
   | { id: "style"; state: "picked" | "skipped" | "missing"; uploaded: number }
   /** `inShots` false: the character is in none of the shots, so its picture does not matter to the film (review M5). */
@@ -53,19 +54,23 @@ export const LENGTH_SLACK_SECONDS = 1;
 const tenth = (n: number) => Math.round(n * 10) / 10;
 
 /**
- * The film's length as the export writes it (`guide.length.made`: the shots with a clip, plus the cards), the shots'
- * own seconds as planned on Shots, and how many shots the export leaves out. Without the backend's figure (an older
- * fixture) the shots the timeline marks ready stand in.
+ * The film's length as the export writes it (`guide.length.made`, the shots with a clip) without the title cards,
+ * which the length asked never counted (ST-14); what the cards add; the shots' own seconds as planned on Shots; and
+ * how many shots the export leaves out. Without the backend's figure (an older fixture) the shots the timeline marks
+ * ready stand in.
  */
 export function filmLength(
   project: Pick<StoryboardProject, "shots">,
   timeline: Pick<StoryboardTimeline, "total" | "shots">,
   guide: Pick<StoryboardGuide, "length"> | null,
-): { seconds: number; planned: number; leftOut: number } {
+): { seconds: number; cards: number; planned: number; leftOut: number } {
   const planned = tenth(project.shots.reduce((sum, shot) => sum + (Number.isFinite(shot.seconds) ? shot.seconds : 0), 0));
-  if (guide?.length) return { seconds: tenth(guide.length.made), planned: tenth(guide.length.planned), leftOut: guide.length.leftOut.length };
+  if (guide?.length) {
+    const { made, cards = 0, leftOut } = guide.length;
+    return { seconds: tenth(made - cards), cards: tenth(cards), planned: tenth(guide.length.planned), leftOut: leftOut.length };
+  }
   const left = timeline.shots.filter((span) => !span.ready).length;
-  return { seconds: tenth(left > 0 ? exportedSeconds(timeline as StoryboardTimeline) : timeline.total), planned, leftOut: left };
+  return { seconds: tenth(left > 0 ? exportedSeconds(timeline as StoryboardTimeline) : timeline.total), cards: 0, planned, leftOut: left };
 }
 
 function stage(guide: Pick<StoryboardGuide, "stages"> | null, id: StoryboardStage["id"]): StoryboardStage | null {

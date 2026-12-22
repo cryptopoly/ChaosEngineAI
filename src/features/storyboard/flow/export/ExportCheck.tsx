@@ -150,16 +150,20 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
             : t("flow.export.line.fullTimeEstimated", { defaultValue: "Full size takes about {time} (estimated).", time: formatDuration(tf, fullTime.seconds) })}` : ""}
         </>
       );
-    case "length":
+    case "length": {
+      const cards = line.cards > 0
+        ? ` ${t("flow.export.line.lengthCards", { defaultValue: "Title and end cards add {length}.", length: lengthText(tf, line.cards) })}`
+        : "";
       if (line.leftOut > 0) {
         return <>{t("flow.export.line.lengthPart", {
           defaultValue: "The film runs {length} of the {planned} planned; {target} was asked. {n, plural, one {# shot has no clip yet and is left out.} other {# shots have no clip yet and are left out.}}",
           length: lengthText(tf, line.seconds), planned: lengthText(tf, line.planned), target: lengthText(tf, line.target), n: line.leftOut,
-        })}</>;
+        })}{cards}</>;
       }
       return Math.abs(line.seconds - line.target) <= 1
-        ? <>{t("flow.export.line.lengthOk", { defaultValue: "The film runs {length}, as asked.", length: lengthText(tf, line.seconds) })}</>
-        : <>{t("flow.export.line.lengthOff", { defaultValue: "The film runs {length}; {target} was asked.", length: lengthText(tf, line.seconds), target: lengthText(tf, line.target) })}</>;
+        ? <>{t("flow.export.line.lengthOk", { defaultValue: "The film runs {length}, as asked.", length: lengthText(tf, line.seconds) })}{cards}</>
+        : <>{t("flow.export.line.lengthOff", { defaultValue: "The film runs {length}; {target} was asked.", length: lengthText(tf, line.seconds), target: lengthText(tf, line.target) })}{cards}</>;
+    }
     case "style":
       return (
         <>

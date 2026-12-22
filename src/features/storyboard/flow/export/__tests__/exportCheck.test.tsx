@@ -177,7 +177,7 @@ describe("the film's length (review M3)", () => {
     const p = { ...project, plan: { brief: "", filmSeconds: 60 } } as unknown as StoryboardProject;
     const lines = checkList(g.readiness, flowLines(p, { ...timeline, total: 25 }, g), []);
     const length = lines.find((line) => line.source === "flow" && line.line.id === "length")!;
-    expect(length.source === "flow" && length.line).toEqual({ id: "length", seconds: 10, planned: 26, target: 60, leftOut: 3 });
+    expect(length.source === "flow" && length.line).toEqual({ id: "length", seconds: 10, cards: 0, planned: 26, target: 60, leftOut: 3 });
     expect(length.level).toBe("warn");
     expect(length.fix).toEqual({ kind: "clips", tab: "clips", shotId: null });
   });
@@ -186,7 +186,28 @@ describe("the film's length (review M3)", () => {
     const g = guide();
     const spans = { total: 12, shots: [{ id: "a", ready: true, duration: 4 }, { id: "b", ready: false, duration: 4 }, { id: "c", ready: true, duration: 4 }] };
     const lines = flowLines(project, spans as unknown as StoryboardTimeline, g);
-    expect(lines.find((line) => line.id === "length")).toEqual({ id: "length", seconds: 8, planned: 0, target: 12, leftOut: 1 });
+    expect(lines.find((line) => line.id === "length")).toEqual({ id: "length", seconds: 8, cards: 0, planned: 0, target: 12, leftOut: 1 });
+  });
+
+  it("compares the film without its title cards, and says what they add (ST-14)", () => {
+    const check = (made: number, cards: number) => {
+      const g = { ...guide(), length: { made, cards, planned: 20, asked: 20, leftOut: [] } } as StoryboardGuide;
+      const p = { ...project, plan: { brief: "", filmSeconds: 20 } } as unknown as StoryboardProject;
+      const lines = checkList(g.readiness, flowLines(p, timeline, g), []);
+      return {
+        line: lines.find((line) => line.source === "flow" && line.line.id === "length")!,
+        html: renderToStaticMarkup(<ExportCheck project={p} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />),
+      };
+    };
+    const asked = check(22, 2);
+    expect(asked.line.level).toBe("ok");
+    expect(asked.line.fix).toBeNull();
+    expect(asked.html).toContain("The film runs 20 s, as asked. Title and end cards add 2 s.");
+    // Two cards of 5 s on a film that is really too long: the shots' own length is what is wrong.
+    const long = check(34, 10);
+    expect(long.line.level).toBe("warn");
+    expect(long.html).toContain("The film runs 24 s; 20 s was asked. Title and end cards add 10 s.");
+    expect(check(20, 0).html).not.toContain("end cards add");
   });
 
   it("the card names the made, planned and asked lengths", () => {

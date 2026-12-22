@@ -133,6 +133,10 @@ async function mockScreens(page: Page, w: World, theme: Theme): Promise<void> {
 
 const install = (inside: Page | Locator) => inside.getByRole("button", { name: "Install (48.8 MB)" });
 
+/** The button that had the keyboard is gone: the heading above it has it, or the card where that has only a label. */
+const headed = (inside: Page | Locator, name: string, role: "heading" | "region" = "heading") =>
+  expect(inside.getByRole(role, { name, exact: true }), `the keyboard is on "${name}"`).toBeFocused();
+
 /** The screen offers the install, or gives the reason; nothing sticks out to the right; and a picture of it. */
 async function expectNotice(page: Page, inside: Page | Locator, offers: boolean, name: string): Promise<void> {
   await expectOffer(page, inside.locator(".engine-missing").first(), offers, name);
@@ -404,7 +408,8 @@ test("between the install and the new lists each screen says that the engine is 
     w.lists = "now";
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await expect(install(place).first()).toBeVisible({ timeout: 20_000 });
-    await install(place).first().click();
+    await install(place).first().focus();
+    await page.keyboard.press("Enter");
     await expect(place.getByText("Downloading: 12 MB of 48.8 MB").first()).toBeVisible();
     hold = new Promise((resolve) => { answer = resolve; });
     w.now = w.states.installed;
@@ -415,6 +420,7 @@ test("between the install and the new lists each screen says that the engine is 
   const picker = page.locator(".image-studio__model");
   await installAt(picker);
   await expectChecked(picker, "image-studio");
+  await headed(page, "Image Studio");
   answer();
   await expect(picker.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
 
@@ -426,8 +432,38 @@ test("between the install and the new lists each screen says that the engine is 
   await expect(picker).toContainText("The stable-diffusion.cpp engine is installed, but the app still does not find it for this model. Check again, or restart the app.", { timeout: 20_000 });
   await page.screenshot({ path: path.join(SHOTS, "checked-still-missing.png"), animations: "disabled" });
   w.lists = "now";
-  await picker.getByRole("button", { name: "Check again" }).click();
+  await picker.getByRole("button", { name: "Check again" }).focus();
+  await page.keyboard.press("Enter");
   await expect(picker.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
+  await headed(page, "Image Studio");
+
+  // The keyboard is somewhere else by then: it stays there.
+  await installAt(picker);
+  const prompt = page.locator(".studio-shell textarea").first();
+  await prompt.focus();
+  answer();
+  await expect(picker.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
+  await expect(prompt).toBeFocused();
+
+  hold = null;
+  await openTab(page, "Video", "Studio");
+  await installAt(page.locator(".video-studio"));
+  await expectChecked(page.locator(".video-studio"), "video-studio");
+  await headed(page, "Video Studio");
+  answer();
+  await expect(page.locator(".video-studio .engine-missing")).toHaveCount(0, { timeout: 20_000 });
+
+  hold = null;
+  w.now = w.states.none;
+  await goToProjects(page);
+  const dialog = await openNewProjectDialog(page);
+  await dialog.getByText("Models", { exact: true }).click();
+  await installAt(dialog.locator(".engine-missing"));
+  await expectChecked(dialog.locator(".engine-missing"), "new-project");
+  await headed(dialog, "New project");
+  answer();
+  await expect(dialog.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
+  await page.keyboard.press("Escape");
 
   hold = null;
   w.now = w.states.none;
@@ -435,6 +471,7 @@ test("between the install and the new lists each screen says that the engine is 
   const models = page.getByRole("region", { name: "Models" });
   await installAt(models);
   await expectChecked(models, "film-models");
+  await headed(models, "Models");
   answer();
   await expect(models.locator(".engine-missing")).toHaveCount(0, { timeout: 20_000 });
 
@@ -524,6 +561,19 @@ for (const [viewport, theme] of [[SIZES[0], "dark"], [SIZES[2], "light"]] as con
     for (const tab of ["Clips", "Cast", "Style", "Pictures"] as const) {
       await openProjectTab(page, tab);
       await expect(step.getByText(/stable-diffusion/)).toHaveCount(0, { timeout: 20_000 });
+    }
+    // The same by keyboard on each step: the button that had it goes away.
+    for (const [tab, name, role] of [["Style", "Style", "heading"], ["Cast", "Mara", "region"], ["Pictures", "Pictures", "region"], ["Clips", "Clips", "region"]] as const) {
+      w.now = w.states.none;
+      await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await openProjectTab(page, tab);
+      await install(step).focus();
+      await page.keyboard.press("Enter");
+      await expect(step.getByText("Downloading: 12 MB of 48.8 MB")).toBeVisible();
+      w.now = w.states.installed;
+      await expect(step.getByText(/stable-diffusion/)).toHaveCount(0, { timeout: 20_000 });
+      await headed(step, name, role);
+      await page.screenshot({ path: path.join(SHOTS, `step-${tab.toLowerCase()}-keyboard-${viewport.width}.png`), animations: "disabled" });
     }
   });
 }

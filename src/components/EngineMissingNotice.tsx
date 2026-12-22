@@ -4,6 +4,7 @@
  * Models pages, the upscaler and a film's models.
  */
 import { useTranslation } from "react-i18next";
+import { useFocusHandOn } from "../hooks/useFocusHandOn";
 import { recheckSdcpp, useSdcppCheck, useSdcppInstall } from "../hooks/useSdcppInstall";
 import type { EngineMissing } from "../types";
 import { SdcppInstaller, SdcppUnusable } from "./SdcppInstaller";
@@ -19,12 +20,13 @@ export function SdcppHelp({ gap, quiet = false, secondary }: { gap: EngineMissin
   const { t } = useTranslation("studio");
   const installer = useSdcppInstall();
   const check = useSdcppCheck(gap);
+  const handOn = useFocusHandOn();
   const { status } = installer;
   if (check === "checking") return null;
   if (check === "still") {
     return (
       <div className="button-row">
-        <button type="button" className="secondary-button" onClick={recheckSdcpp}>{t("engineMissing.checkAgain", { defaultValue: "Check again" })}</button>
+        <button ref={handOn} type="button" className="secondary-button" onClick={recheckSdcpp}>{t("engineMissing.checkAgain", { defaultValue: "Check again" })}</button>
       </div>
     );
   }

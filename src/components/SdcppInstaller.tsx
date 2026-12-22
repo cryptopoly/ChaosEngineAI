@@ -7,6 +7,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type { SdcppStatus } from "../api/sdcpp";
+import { useFocusHandOn } from "../hooks/useFocusHandOn";
 import type { UseSdcppInstallReturn } from "../hooks/useSdcppInstall";
 import { formatBytes } from "../utils/format";
 import { sdcppReasonText } from "./studio/engineText";
@@ -62,6 +63,7 @@ export function SdcppUnusable({ status }: { status: SdcppStatus }) {
 /** ``secondary``: the button is not the main one of its place. */
 export function SdcppInstaller({ installer, secondary = false }: { installer: UseSdcppInstallReturn; secondary?: boolean }) {
   const { t } = useTranslation("common");
+  const handOn = useFocusHandOn();
   const { status, requestError, busy, install, cancel } = installer;
   if (!status) return null;
   const { job } = status;
@@ -128,6 +130,7 @@ export function SdcppInstaller({ installer, secondary = false }: { installer: Us
       ) : null}
       <div className="button-row">
         <button
+          ref={handOn}
           type="button"
           className={running || secondary ? "secondary-button" : "primary-button"}
           aria-disabled={waiting || undefined}

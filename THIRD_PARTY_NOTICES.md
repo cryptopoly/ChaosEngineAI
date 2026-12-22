@@ -69,7 +69,7 @@ Both builds compile in two header libraries that llama.cpp vendors; their MIT no
   copyright holder named here.
 - **Downloaded on request:** the release bundles carry no `sd`. The Install button (Settings > Accelerators) downloads
   upstream's own build of the pinned commit, release `master-1278-f5917dd`, checked against the SHA-256 digests in
-  `backend_service/sdcpp_release.py`, into `~/.chaosengine/stable-diffusion.cpp`, and keeps the licence texts that come
+  `backend_service/sdcpp_release.py`, into `~/.chaosengine/sdcpp-installed-by-app`, and keeps the licence texts that come
   with it: ggml (MIT), libwebp and libwebm (BSD 3-Clause), BoringSSL (Mac, Windows) or OpenSSL (Linux) (Apache 2.0) and,
   in the CUDA build, NVIDIA CUTLASS (BSD 3-Clause).
 - **Pinned commit:** `f5917dd` (build 1278), `SDCPP_REF` in `scripts/build-sdcpp.sh`. The upscale script in

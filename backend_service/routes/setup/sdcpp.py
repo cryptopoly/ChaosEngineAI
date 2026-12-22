@@ -4,6 +4,9 @@ A thread downloads the pinned archives for this computer (``sdcpp_release``: a f
 not kept), unpacks them beside the build in use, starts the program and asks it for a graphics card, and only then
 records the new folder in ``install.json``. Until that write the previous install stays the one that runs, so a
 failed or cancelled install changes nothing. A cancelled download carries on where it stopped the next time.
+
+Only what the installer can prove it made is ever deleted: the folders that carry its marker, and the archives it noted
+in ``downloads``. Anything else in there is somebody's.
 """
 
 from __future__ import annotations
@@ -16,6 +19,7 @@ import sys
 import threading
 import time
 import urllib.request
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -32,6 +36,9 @@ router = APIRouter()
 _DISK_FACTOR = 3
 # A first start can be slow: a virus scanner reads the files, a Mac compiles its shaders.
 _START_TIMEOUT_S = 180
+# In every folder the installer makes. In ``downloads`` it holds the names of the archives, one per line, so those of an
+# earlier version of the app are known too.
+_MARKER = "made-by-chaosengineai.txt"
 _DLL_NOT_FOUND = 0xC0000135  # Windows' exit code for a program whose libraries are missing
 _NO_VISUAL_CPP = "Windows lacks the Microsoft Visual C++ runtime this program needs."
 
@@ -97,6 +104,7 @@ def _fetch(build: release.Build, root: Path) -> list[Path]:
         def on_bytes(count: int, before: int = before) -> None:
             _JOB.bytes_done = before + count
 
+        _note_archive(downloads, archive.name)
         # One of two archives can be complete already, from an install cancelled during the other.
         if not (target.is_file() and sha256_file(target) == archive.sha256):
             try:
@@ -175,14 +183,64 @@ def _busy() -> bool:
     return bool(IMAGE_PROGRESS.snapshot()["active"] or VIDEO_PROGRESS.snapshot()["active"])
 
 
-def _tidy(root: Path, keep: Path) -> None:
-    """Remove the archives and every older build. Left for the next install while something is being made, or when
-    Windows holds a file."""
+def _note_archive(downloads: Path, name: str) -> None:
+    downloads.mkdir(exist_ok=True)
+    noted = _noted_archives(downloads)
+    if name not in noted:
+        (downloads / _MARKER).write_text("\n".join([*noted, name]), encoding="utf-8")
+
+
+def _noted_archives(downloads: Path) -> list[str]:
+    try:
+        return [name for name in (downloads / _MARKER).read_text(encoding="utf-8").splitlines() if name]
+    except (OSError, ValueError):
+        return []
+
+
+def _archives(root: Path) -> list[Path]:
+    """The archives the installer fetched, whole or in part."""
+    downloads = root / "downloads"
+    files = [downloads / f"{name}{end}" for name in _noted_archives(downloads) for end in ("", ".part")]
+    return [path for path in files if path.parent == downloads and path.is_file()]
+
+
+def _folders(root: Path) -> list[Path]:
+    """The builds the installer unpacked, finished or not."""
+    return [path for path in root.glob("*") if not path.is_symlink() and path.name != "downloads" and (path / _MARKER).is_file()]
+
+
+def _delete_folder(folder: Path) -> None:
+    """The marker goes last: what cannot be deleted now (Windows holds a file in use) is still known the next time."""
+    for path in folder.iterdir():
+        if path.is_dir() and not path.is_symlink():
+            shutil.rmtree(path)
+        elif path.name != _MARKER:
+            path.unlink()
+    (folder / _MARKER).unlink(missing_ok=True)
+    folder.rmdir()
+
+
+def _delete_archives(root: Path) -> None:
+    for path in _archives(root):
+        path.unlink()
+    (root / "downloads" / _MARKER).unlink(missing_ok=True)
+    with suppress(OSError):  # not there, or it holds a file of somebody else
+        (root / "downloads").rmdir()
+
+
+def _tidy() -> None:
+    """Delete the builds that are not the installed one, and the archives once the pinned build is installed (until
+    then an install carries on from them). Not while something is being made: that may still start an older build."""
     if _busy():
         return
-    for path in root.iterdir():
-        if path.is_dir() and path != keep:
-            shutil.rmtree(path, ignore_errors=True)
+    root, record = release.install_root(), release.read_record()
+    for folder in _folders(root):
+        if record is None or folder.name != record["folder"]:
+            with suppress(OSError):
+                _delete_folder(folder)
+    if record and record.get("release") == release.RELEASE:
+        with suppress(OSError):
+            _delete_archives(root)
 
 
 def _install() -> None:
@@ -205,6 +263,7 @@ def _install() -> None:
         folder, number = root / f"{name}-{number}", number + 1
     folder.mkdir()
     try:
+        (folder / _MARKER).write_text("ChaosEngineAI made this folder and deletes it when it is no longer needed.\n", encoding="utf-8")
         step("unpacking")
         _unpack(archives, folder)
         step("checking")
@@ -212,9 +271,10 @@ def _install() -> None:
         step("checking")  # a cancel during the check
         release.write_record(folder, build.kind)
     except BaseException:
-        shutil.rmtree(folder, ignore_errors=True)
+        with suppress(OSError):
+            _delete_folder(folder)
         raise
-    _tidy(root, folder)
+    _tidy()
 
 
 def _worker() -> None:
@@ -240,6 +300,13 @@ def _worker() -> None:
 
 
 def status() -> dict[str, Any]:
+    if _LOCK.acquire(blocking=False):  # no install starts meanwhile
+        try:
+            if not _JOB.running():
+                _tidy()
+        finally:
+            _LOCK.release()
+    root = release.install_root()
     build, reason = release.choose(release.read_host())
     record = release.read_record()
     found = release.resolve()
@@ -250,7 +317,7 @@ def status() -> dict[str, Any]:
         "path": str(found[1]) if found else None,
         "installed": record is not None,
         # Something of this installer is on the disk, if only a download that was cut short.
-        "removable": record is not None or any((release.install_root() / "downloads").glob("*")),
+        "removable": bool(_folders(root) or _archives(root)),
         "installedBuild": record["build"] if record else None,
         "pinnedBuild": release.BUILD,
         "updateAvailable": bool(build and record and record["build"] < release.BUILD),
@@ -298,10 +365,14 @@ def remove_sdcpp() -> dict[str, Any]:
             raise HTTPException(status_code=409, detail="A picture or clip is being made. Try again when it is done.")
         root = release.install_root()
         try:
-            (root / "install.json").unlink(missing_ok=True)
-            if root.is_dir():
-                shutil.rmtree(root)
+            for name in ("install.json", "install.tmp"):
+                (root / name).unlink(missing_ok=True)
+            for folder in _folders(root):
+                _delete_folder(folder)
+            _delete_archives(root)
         except OSError as exc:
             raise HTTPException(status_code=409, detail=f"Some files could not be removed: {exc}") from exc
+        with suppress(OSError):  # it holds something of somebody else
+            root.rmdir()
         _JOB.__init__()  # type: ignore[misc]
     return status()

@@ -159,7 +159,7 @@ class InstallCase(unittest.TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.home = Path(folder.name)
-        self.root = self.home / ".chaosengine" / "stable-diffusion.cpp"
+        self.root = self.home / ".chaosengine" / "sdcpp-installed-by-app"
         environ = {k: v for k, v in os.environ.items() if k not in ("CHAOSENGINE_SDCPP_BIN", "USERPROFILE")}
         self.patch(mock.patch.dict(os.environ, {**environ, "HOME": str(self.home)}, clear=True))
         self.patch(mock.patch.object(release, "read_host", lambda: self.host))
@@ -213,6 +213,7 @@ class InstallCase(unittest.TestCase):
         folder = self.root / f"master-{build}-0000000-metal"
         folder.mkdir(parents=True)
         (folder / self.program).write_bytes(b"old")
+        (folder / sdcpp._MARKER).write_text("made by the app", encoding="utf-8")
         (self.root / "install.json").write_text(json.dumps(
             {"folder": folder.name, "build": build, "release": folder.name[:-6], "kind": "metal"}), encoding="utf-8")
         return folder / self.program
@@ -232,7 +233,8 @@ class InstallTests(InstallCase):
         self.assertEqual((state["source"], state["installedBuild"], state["updateAvailable"]), ("installed", release.BUILD, False))
         program = self.root / f"{release.RELEASE}-metal" / self.program
         self.assertEqual(sorted(p.name for p in program.parent.iterdir()),
-                         sorted([self.program, "libstable-diffusion.dylib", "ggml.txt", "stable-diffusion.cpp.txt"]))
+                         sorted([self.program, "libstable-diffusion.dylib", "ggml.txt", "stable-diffusion.cpp.txt",
+                                 sdcpp._MARKER]))
         if os.name != "nt":
             self.assertTrue(program.stat().st_mode & stat.S_IXUSR)
         self.assertEqual(sorted(p.name for p in self.root.iterdir()), sorted([program.parent.name, "install.json"]))
@@ -251,7 +253,7 @@ class InstallTests(InstallCase):
         state = self.install()
         self.assert_failed(state, "checksum")
         self.assertEqual(release.resolve_program(), old)
-        self.assertEqual(list((self.root / "downloads").iterdir()), [])
+        self.assertEqual([p.name for p in (self.root / "downloads").iterdir()], [sdcpp._MARKER])
 
     def test_a_path_that_leaves_the_folder_is_refused(self) -> None:
         old = self.older_install()
@@ -375,7 +377,7 @@ class InstallTests(InstallCase):
         self.assertFalse(self.install()["updateAvailable"])
         self.assertFalse(old.exists())
 
-    def test_a_build_in_use_is_left_alone_until_the_next_install(self) -> None:
+    def test_a_build_in_use_and_the_archives_go_once_nothing_is_being_made(self) -> None:
         self.install()
         first = release.resolve_program()
         IMAGE_PROGRESS.begin(run_label="a batch", total_steps=4)
@@ -383,10 +385,82 @@ class InstallTests(InstallCase):
         self.install()
         second = release.resolve_program()
         self.assertNotEqual(first, second)
-        self.assertTrue(first.is_file())
+        self.client.get("/api/setup/sdcpp")
+        self.assertTrue(first.is_file() and (self.root / "downloads" / "part0.zip").is_file())
         IMAGE_PROGRESS.finish()
+        self.client.get("/api/setup/sdcpp")
+        self.assertEqual(sorted(p.name for p in self.root.iterdir()), sorted([second.parent.name, "install.json"]))
+        self.assertEqual(release.resolve_program(), second)
+
+    def test_a_status_read_leaves_an_unfinished_download_and_a_running_install_alone(self) -> None:
+        old = self.older_install()
+        leftover = self.root / "master-1100-0000000-metal"  # an install that was killed
+        leftover.mkdir()
+        (leftover / sdcpp._MARKER).write_text("made by the app", encoding="utf-8")
+        go, parts = threading.Event(), []
+
+        def stop_after_two() -> None:
+            parts.append(1)
+            if len(parts) == 2:
+                self.client.get("/api/setup/sdcpp")
+                self.assertTrue(leftover.is_dir())
+                self.client.post("/api/setup/sdcpp/cancel")
+                go.set()
+
+        self.net.on_block = stop_after_two
+        self.assertEqual(self.install()["job"]["phase"], "cancelled")
+        self.assertTrue(go.is_set())
+        self.client.get("/api/setup/sdcpp")
+        self.assertTrue((self.root / "downloads" / "part0.zip.part").is_file() and old.is_file())
+        self.assertFalse(leftover.exists())
+
+    def test_nothing_the_installer_did_not_make_is_deleted(self) -> None:
+        """A person's ``git clone`` in ~/.chaosengine is called stable-diffusion.cpp, and may hold anything."""
+        clone = self.home / ".chaosengine" / "stable-diffusion.cpp"
+        files = [clone / "src" / "mine.cpp", clone / "build" / "bin" / "sd-cli", self.root / "notes.txt",
+                 self.root / "models" / "mine.gguf", self.root / "downloads" / "mine.zip", self.root / "downloads" / "b" / "c"]
+        for path in files:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"mine")
+        linked = self.root / "linked"
+        if os.name != "nt":
+            (clone / sdcpp._MARKER).write_text("not a folder of the installer: only linked to")
+            linked.symlink_to(clone, target_is_directory=True)
+        self.assertFalse(self.client.get("/api/setup/sdcpp").json()["removable"])
         self.install()
-        self.assertFalse(first.exists() or second.exists())
+        self.install()
+        self.assertTrue(self.client.get("/api/setup/sdcpp").json()["removable"])
+        state = self.client.delete("/api/setup/sdcpp").json()
+        self.assertEqual((state["installed"], state["removable"], state["source"]), (False, False, None))
+        for path in files:
+            self.assertEqual(path.read_bytes(), b"mine", path)
+        left = {"notes.txt", "models", "downloads", *(["linked"] if os.name != "nt" else [])}
+        self.assertEqual({p.name for p in self.root.iterdir()}, left)
+        self.assertEqual({p.name for p in (self.root / "downloads").iterdir()}, {"mine.zip", "b"})
+
+    def test_a_folder_that_could_not_be_deleted_is_deleted_later(self) -> None:
+        self.install()
+        real = Path.unlink
+
+        def held(path: Path, missing_ok: bool = False) -> None:
+            if path.name == self.program:
+                raise PermissionError(13, "The file is in use", str(path))
+            real(path, missing_ok=missing_ok)
+
+        with mock.patch.object(Path, "unlink", held):
+            self.assertEqual(self.client.delete("/api/setup/sdcpp").status_code, 409)
+        self.assertFalse(self.client.get("/api/setup/sdcpp").json()["installed"])
+        self.assertFalse(any(self.root.glob("master-*")))
+
+    def test_an_archive_of_an_earlier_version_is_deleted_too(self) -> None:
+        self.net.on_block = lambda: self.client.post("/api/setup/sdcpp/cancel") if len(self.net.asked) == 1 else None
+        self.net.files["old.zip"] = b"x" * 500
+        older = release.Build("metal", "MTL", (release.Archive("old.zip", 500, "0" * 64),))
+        with mock.patch.object(release, "choose", lambda _host: (older, None)):
+            self.assertEqual(self.install()["job"]["phase"], "cancelled")
+        self.assertTrue((self.root / "downloads" / "old.zip.part").is_file())
+        self.assertEqual(self.install()["job"]["phase"], "done")
+        self.assertFalse((self.root / "downloads").exists())
 
     def test_remove_takes_only_what_was_installed(self) -> None:
         self.install()

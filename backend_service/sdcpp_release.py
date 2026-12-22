@@ -2,7 +2,7 @@
 
 The app's release bundles carry no ``sd``. Upstream publishes prebuilt archives of the commit the build scripts are
 pinned to, so the app installs that one on request (``routes/setup/sdcpp.py``) into
-``~/.chaosengine/stable-diffusion.cpp/<release>-<kind>/``. A person's own build stays where the scripts put it, in
+``~/.chaosengine/sdcpp-installed-by-app/<release>-<kind>/``. A person's own build stays where the scripts put it, in
 ``~/.chaosengine/bin``, and is never touched.
 
 Bumping the pin: ``REF`` must equal ``SDCPP_REF`` in ``scripts/build-sdcpp.sh`` (a test compares them). Then set
@@ -198,7 +198,8 @@ def _home() -> Path | None:
 
 
 def install_root() -> Path:
-    return (_home() or Path.home()) / ".chaosengine" / "stable-diffusion.cpp"
+    # Not "stable-diffusion.cpp": that is what a person's own ``git clone`` in ~/.chaosengine is called.
+    return (_home() or Path.home()) / ".chaosengine" / "sdcpp-installed-by-app"
 
 
 def program_name() -> str:

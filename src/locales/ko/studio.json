@@ -3210,8 +3210,8 @@
   "emptyPick": {
     "pictures": "이 컴퓨터에 잘 맞는 이미지 모델이 없습니다.",
     "clips": "이 컴퓨터에 잘 맞는 비디오 모델이 없습니다.",
-    "engine": "{model}은(는) 맞습니다. {reason}",
-    "least": "{model}이(가) 메모리를 가장 적게 씁니다(약 {size}). 작은 크기에서는 실행될 수도 있고, 아예 안 될 수도 있습니다."
+    "engine": "{model}은(는) 더 적은 약 {size}를 씁니다. {reason}",
+    "least": "여기서 쓸 수 있는 모델 중 {model}이(가) 메모리를 가장 적게 씁니다. 약 {size}가 필요하고, 이 컴퓨터에서 모델이 쓸 수 있는 메모리는 약 {usable}입니다."
   },
   "runningElsewhere": {
     "title": "지금 생성 중",

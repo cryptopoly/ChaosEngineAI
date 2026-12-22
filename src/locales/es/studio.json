@@ -3210,8 +3210,8 @@
   "emptyPick": {
     "pictures": "Ningún modelo de imagen se ajusta bien a este equipo.",
     "clips": "Ningún modelo de clips se ajusta bien a este equipo.",
-    "engine": "{model} se ajustaría. {reason}",
-    "least": "{model} es el que menos memoria necesita, unos {size}: puede que funcione a un tamaño pequeño, o que no funcione."
+    "engine": "{model} pide menos, unos {size}. {reason}",
+    "least": "De los que puedes usar aquí, {model} es el que menos memoria pide: unos {size}, y en este equipo un modelo puede usar unos {usable}."
   },
   "runningElsewhere": {
     "title": "Generando ahora",

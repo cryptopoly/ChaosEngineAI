@@ -130,7 +130,7 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await showExperimentalTabs(page);
       await goTo(page, "Images", "Studio");
       const note = page.getByTestId("empty-pick");
-      await expect(note).toContainText("No picture model here fits this computer well. Qwen-Image-2.1 needs the least memory, about 10 GB", { timeout: 20_000 });
+      await expect(note).toContainText("No picture model here fits this computer well. Qwen-Image-2.1 asks for the least memory of those you can use here: about 10 GB, and a model can use about 8 GB on this computer.", { timeout: 20_000 });
       await expect(page.locator(".image-callout").filter({ hasText: "Qwen-Image-2.1 is not installed locally" })).toBeVisible();
       await note.scrollIntoViewIfNeeded();
       await shot(page, "image-studio-nothing-fits");
@@ -138,7 +138,7 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
       await page.getByRole("button", { name: "Open Image Models" }).click();
       await expect(page.getByRole("heading", { name: "Image Models" }).first()).toBeVisible();
       await goTo(page, "Video", "Studio");
-      await expect(note).toContainText("No clip model here fits this computer well. Wan 2.1 T2V 1.3B needs the least memory, about 10 GB", { timeout: 20_000 });
+      await expect(note).toContainText("No clip model here fits this computer well. Wan 2.1 T2V 1.3B asks for the least memory of those you can use here: about 10 GB, and a model can use about 8 GB on this computer.", { timeout: 20_000 });
       await note.scrollIntoViewIfNeeded();
       await shot(page, "video-studio-nothing-fits");
     });

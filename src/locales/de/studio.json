@@ -3210,8 +3210,8 @@
   "emptyPick": {
     "pictures": "Kein Bildmodell hier passt gut auf diesen Computer.",
     "clips": "Kein Clipmodell hier passt gut auf diesen Computer.",
-    "engine": "{model} würde passen. {reason}",
-    "least": "{model} braucht am wenigsten Speicher, etwa {size}: Es läuft vielleicht in kleiner Größe, vielleicht gar nicht."
+    "engine": "{model} braucht weniger, etwa {size}. {reason}",
+    "least": "{model} braucht von den hier nutzbaren Modellen am wenigsten Speicher: etwa {size}, und ein Modell kann auf diesem Computer etwa {usable} nutzen."
   },
   "runningElsewhere": {
     "title": "Wird gerade erzeugt",

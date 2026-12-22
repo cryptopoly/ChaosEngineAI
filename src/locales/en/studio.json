@@ -3210,8 +3210,8 @@
   "emptyPick": {
     "pictures": "No picture model here fits this computer well.",
     "clips": "No clip model here fits this computer well.",
-    "engine": "{model} would fit. {reason}",
-    "least": "{model} needs the least memory, about {size}: it may run at a small size, or not at all."
+    "engine": "{model} takes less, about {size}. {reason}",
+    "least": "{model} asks for the least memory of those you can use here: about {size}, and a model can use about {usable} on this computer."
   },
   "runningElsewhere": {
     "title": "Generating now",

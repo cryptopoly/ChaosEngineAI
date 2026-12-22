@@ -3210,8 +3210,8 @@
   "emptyPick": {
     "pictures": "這裡沒有適合這台電腦的圖片模型。",
     "clips": "這裡沒有適合這台電腦的影片模型。",
-    "engine": "{model} 本可適合。{reason}",
-    "least": "{model} 需要的記憶體最少，約 {size}：小尺寸下也許能執行，也可能無法執行。"
+    "engine": "{model} 需要的更少，約 {size}。{reason}",
+    "least": "在此處可用的模型中，{model} 需要的記憶體最少：約 {size}，而這台電腦上模型可用記憶體約為 {usable}。"
   },
   "runningElsewhere": {
     "title": "正在生成",

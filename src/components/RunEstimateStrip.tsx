@@ -85,8 +85,9 @@ export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb,
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const share = memoryRisk(peakGb, totalGb, risk);
-  // The page judged this run as one that fits (a model measured to fill nearly all the memory): not "may not fit".
-  const memoryBand = share === "danger" && risk !== "danger" ? "caution" : share;
+  // The page's own judgement leads: red when it says the run may fail and never for one it says fits (a model measured
+  // to fill nearly all the memory), and no green figure beside a warning.
+  const memoryBand = risk === "danger" ? "danger" : risk === "caution" || share !== "safe" ? "caution" : "safe";
 
   const timeText =
     seconds == null

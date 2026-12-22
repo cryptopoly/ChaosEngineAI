@@ -97,4 +97,12 @@ describe("RunEstimateStrip", () => {
     expect(memoryRisk(null, 64, "caution")).toBe("caution");
     expect(strip({ peakGb: 50 })).toContain("run-estimate__item--memory run-estimate__item--caution");
   });
+
+  it("never colours the figure against the page's own judgement", () => {
+    // 31.1 of 48 GB on a computer without a graphics card: under the 70 %, and the page says it is likely to crash.
+    expect(strip({ peakGb: 31.1, totalGb: 48, risk: "danger" })).toContain("run-estimate__item--memory run-estimate__item--danger");
+    expect(strip({ peakGb: 31.1, totalGb: 48, risk: "caution" })).toContain("run-estimate__item--memory run-estimate__item--caution");
+    expect(strip({ peakGb: 31.1, totalGb: 48, risk: "safe" })).toContain("run-estimate__item--memory run-estimate__item--safe");
+    expect(strip({ peakGb: 62, totalGb: 64, risk: "safe" })).toContain("run-estimate__item--memory run-estimate__item--caution");
+  });
 });

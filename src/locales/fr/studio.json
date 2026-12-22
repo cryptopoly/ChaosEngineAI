@@ -3210,8 +3210,8 @@
   "emptyPick": {
     "pictures": "Aucun modèle d’image ne convient bien à cet ordinateur.",
     "clips": "Aucun modèle de clip ne convient bien à cet ordinateur.",
-    "engine": "{model} conviendrait. {reason}",
-    "least": "{model} demande le moins de mémoire, environ {size} : il peut fonctionner à petite taille, ou pas du tout."
+    "engine": "{model} demande moins, environ {size}. {reason}",
+    "least": "Parmi les modèles utilisables ici, {model} demande le moins de mémoire : environ {size}, et un modèle peut utiliser environ {usable} sur cet ordinateur."
   },
   "runningElsewhere": {
     "title": "Génération en cours",

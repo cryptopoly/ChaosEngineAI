@@ -1,6 +1,6 @@
 /**
- * Why a Studio recommends no model on this computer, and what would help: an engine the app cannot install here, else the
- * model that needs the least memory (`emptyPick`). Renders nothing when one is recommended.
+ * Why a Studio recommends no model on this computer: what the least demanding one takes beside what a model can use here,
+ * and a smaller one whose engine cannot be used here (`emptyPick`). Renders nothing when one is recommended.
  */
 import { useTranslation } from "react-i18next";
 import type { AdviceJob, EngineMissing, ModelAdvicePick } from "../../types";
@@ -30,21 +30,25 @@ export function EmptyPickNote({ kind, rows, jobs, onOpenModels }: EmptyPickNoteP
   const empty = emptyPick(rows, jobs);
   if (!empty) return null;
   const { blocked, least } = empty;
+  const gb = (value: number) => formatGb(t as unknown as (key: string, options: Record<string, unknown>) => string, value);
   return (
     <div className="callout warning" data-testid="empty-pick">
       <p>
         {kind === "image"
           ? t("emptyPick.pictures", { defaultValue: "No picture model here fits this computer well." })
           : t("emptyPick.clips", { defaultValue: "No clip model here fits this computer well." })}{" "}
+        {least
+          ? t("emptyPick.least", {
+              model: least.name, size: gb(least.fit!.needGb!), usable: gb(least.fit!.usableGb),
+              defaultValue: "{model} asks for the least memory of those you can use here: about {size}, and a model can use about {usable} on this computer.",
+            })
+          : null}
         {blocked?.engineMissing
-          ? t("emptyPick.engine", { model: blocked.name, reason: engineMissingText(blocked.engineMissing), defaultValue: "{model} would fit. {reason}" })
-          : least
-            ? t("emptyPick.least", {
-                model: least.name,
-                size: formatGb(t as unknown as (key: string, options: Record<string, unknown>) => string, least.fit!.needGb!),
-                defaultValue: "{model} needs the least memory, about {size}: it may run at a small size, or not at all.",
-              })
-            : null}
+          ? ` ${t("emptyPick.engine", {
+              model: blocked.name, size: gb(blocked.fit!.needGb!), reason: engineMissingText(blocked.engineMissing),
+              defaultValue: "{model} takes less, about {size}. {reason}",
+            })}`
+          : null}
       </p>
       {onOpenModels ? (
         <button type="button" className="secondary-button" onClick={onOpenModels}>

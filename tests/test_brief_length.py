@@ -11,7 +11,7 @@ TABLE = json.loads((Path(__file__).parent / "fixtures" / "brief_length_cases.jso
 
 class BriefLengthTests(unittest.TestCase):
     def test_reads_each_brief_as_the_app_does(self):
-        for case in TABLE["cases"] + TABLE["languages"]:
+        for case in TABLE["cases"] + TABLE["languages"] + TABLE["compound"]:
             with self.subTest(brief=case["brief"]):
                 self.assertEqual(film_seconds(case["brief"]), case["seconds"])
 

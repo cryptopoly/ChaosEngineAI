@@ -5,7 +5,7 @@ import { briefSeconds } from "../briefLength";
 import { shotSuggestion } from "../planLogic";
 
 describe("the length a brief names (FE-3)", () => {
-  it.each([...fixture.cases, ...fixture.languages])("reads $seconds from '$brief' as the backend does", ({ brief, seconds }) => {
+  it.each([...fixture.cases, ...fixture.languages, ...fixture.compound])("reads $seconds from '$brief' as the backend does", ({ brief, seconds }) => {
     expect(briefSeconds(brief)).toBe(seconds);
   });
 

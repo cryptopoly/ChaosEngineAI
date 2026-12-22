@@ -68,6 +68,26 @@ describe("a larger run", () => {
   });
 });
 
+describe("a larger clip on a graphics card that moves the model's parts on and off it", () => {
+  const at = (row: { needGb: number; usableGb: number; recommended: [string, number] }, width: number, height: number, numFrames: number) =>
+    assessVideoGenerationSafety({
+      width, height, numFrames, device: "cuda:0", deviceMemoryGb: row.usableGb, fit: fit("tight", row.needGb, row.usableGb),
+      recommendedResolution: row.recommended[0], recommendedFrames: row.recommended[1],
+    });
+
+  it("adds nothing until its own work passes the model's peak: 720p stays on offer for LTX-2.3 on 24 GB", () => {
+    const ltx = { needGb: 22.5, usableGb: 24, recommended: ["768x512", 97] as [string, number] };
+    expect(at(ltx, 1280, 704, 97)).toMatchObject({ riskLevel: "caution", estimatedPeakGb: 22.5 });
+    expect(at(ltx, 1280, 704, 249).riskLevel).toBe("danger");
+  });
+
+  it("then grows with the clip, as measured for Wan 2.2 5B", () => {
+    const wan = { needGb: 17.6, usableGb: 24, recommended: ["1280x704", 121] as [string, number] };
+    expect(at(wan, 1280, 704, 193).estimatedPeakGb).toBeCloseTo(21.9, 0);
+    expect(at(wan, 1280, 704, 257).riskLevel).toBe("danger");
+  });
+});
+
 describe("a model that does not fit", () => {
   it("says so on a Mac at any size, with no smaller size to try", () => {
     const at = (size: number) => assessImageGenerationSafety({

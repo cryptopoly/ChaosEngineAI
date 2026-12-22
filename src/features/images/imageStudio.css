@@ -38,7 +38,8 @@
 .image-studio__more {
   color: var(--muted-strong);
 }
-.image-studio__size-now {
+.image-studio__size-now,
+.image-studio__steps-now {
   margin-left: 4px;
   font-size: 0.82rem;
 }

@@ -163,7 +163,7 @@ export function ImageStudioShape({
               {qualityLabelFor(preset.id)}
             </button>
           ))}
-          <span className="muted-text image-studio__size-now" data-testid="image-run-steps">{stepsText(runSteps)}</span>
+          <span className="muted-text image-studio__steps-now" data-testid="image-run-steps">{stepsText(runSteps)}</span>
         </div>
       </div>
     </div>

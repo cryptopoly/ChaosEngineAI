@@ -24,6 +24,14 @@ export const WAN_SMALL = "Wan-AI/Wan2.1-T2V-1.3B-Diffusers";
 export const WAN_22 = "Wan-AI/Wan2.2-TI2V-5B-Diffusers";
 export const LTX_MAC = "dgrauet/ltx-2.3-mlx-q4";
 
+/** What the backend says of the small Wan row on an NVIDIA card of this size (it runs offloaded on 16 GB). The one
+ * served is for the computer the backend of the test runs on. */
+const WAN_SMALL_FIT: Record<number, { status: string; needGb: number }> = {
+  12: { status: "wont-fit", needGb: 14 },
+  16: { status: "fits", needGb: 11.2 },
+  24: { status: "fits", needGb: 14 },
+};
+
 export function clip(i: number, extra: Record<string, unknown> = {}) {
   return {
     artifactId: `studio-clip-${i}`,
@@ -120,7 +128,7 @@ function pcLtxRow(template: Record<string, unknown>, installed: boolean) {
     maxSide: 1280,
     maxPixels: 1280 * 720,
     nativeSide: 768,
-    fit: { status: "fits", needGb: 22.5, usableGb: 22.5, headroomPct: 0, reason: "About 22.5 GB while it runs", basis: "measured" },
+    fit: { status: "tight", needGb: 22.5, usableGb: 24, headroomPct: 6, reason: "Peak memory 22.5 GB (measured)", basis: "measured" },
     availableLocally: installed,
     hasLocalData: installed,
     localStatusReason: null,
@@ -154,6 +162,8 @@ export async function mockVideoStudio(page: Page, world: VideoWorld = {}): Promi
           variant.hasLocalData = true;
           variant.localStatusReason = null;
         }
+        const onCard = host === "pc" && variant.id === WAN_SMALL ? WAN_SMALL_FIT[world.vramGb ?? 24] : null;
+        if (onCard) variant.fit = { ...variant.fit, ...onCard, usableGb: world.vramGb ?? 24 };
       }
     }
     if (host === "pc" && !template) {

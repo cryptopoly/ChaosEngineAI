@@ -116,7 +116,9 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
     test("Image Studio offers the recommended model when nothing is installed (M7)", async ({ page }) => {
       await mockImages(page, { kleinInstalled: false }, (rows) => rows.forEach((row) => Object.assign(row, { availableLocally: false, hasLocalData: false })));
       await goTo(page, "Images", "Studio");
-      await expect(page.locator(".image-studio__model")).toContainText("Qwen-Image-2.1", { timeout: 20_000 });
+      const offer = page.locator(".image-callout").filter({ hasText: "Qwen-Image-2.1 is not installed locally" });
+      await expect(offer.getByRole("button", { name: "Download model" })).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator(".image-studio__model .model-advice")).toContainText("Recommended");
       await shot(page, "image-studio-nothing-installed");
     });
 

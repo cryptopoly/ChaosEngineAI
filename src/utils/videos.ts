@@ -532,6 +532,9 @@ function cudaVideoActivationGb(latentTokens: number): number {
   return (latentTokens / 1000) * CUDA_VIDEO_GB_PER_1K_TOKENS;
 }
 
+/** The share of a pipeline's figure still on the card while it denoises, when the runtime offloads by model. */
+const CUDA_OFFLOADED_SHARE = 0.55;
+
 /** True when the runtime would place this pipeline with model CPU offload on a card of ``budgetGb``. */
 function cudaOffloadsByModel(modelFootprintGb: number, budgetGb: number): boolean {
   return (
@@ -553,7 +556,7 @@ function estimateVideoRequestPeakGb(opts: {
     // Linear activation term (``cudaVideoActivationGb``): whole pipeline plus activations when it stays on the
     // card, one component at a time (0.55 of it) plus activations when the runtime offloads by model.
     return cudaOffloadsByModel(modelFootprintGb, cudaBudgetGb)
-      ? modelFootprintGb * 0.55 + attentionPeakGb
+      ? modelFootprintGb * CUDA_OFFLOADED_SHARE + attentionPeakGb
       : modelFootprintGb + attentionPeakGb;
   }
   if (device === "cuda" && hasRuntimeFootprintOverride && modelFootprintGb > 0) {
@@ -834,8 +837,15 @@ function assessVideoGenerationSafetyForBudget(opts: {
     const nf4Gb = effectiveDevice === "cuda" && useNf4 ? nf4RuntimeFootprintForRepo(repo, judgedFit.needGb) : null;
     const fit = nf4Gb == null ? judgedFit : { ...judgedFit, needGb: Math.min(judgedFit.needGb, nf4Gb) };
     const freeGb = budgetAfterResidentModels(fit.usableGb, opts.otherResidentGb);
+    const offloads = linearCuda && cudaOffloadsByModel(fit.needGb, totalMemoryGb);
     const judgeClip = (clip: VideoClipSize) => {
-      const growthGb = activationGb(latentTokensOf(clip)) - activationGb(latentTokensOf(recommended));
+      const workingGb = activationGb(latentTokensOf(clip));
+      let growthGb = workingGb - activationGb(latentTokensOf(recommended));
+      // With the model's parts moved on and off the card, the figure is the peak of its largest phase, and a larger
+      // clip adds to it only once the denoising itself takes more than that.
+      if (offloads && growthGb > 0) {
+        growthGb = Math.min(growthGb, Math.max(0, fit.needGb * CUDA_OFFLOADED_SHARE + workingGb - fit.needGb));
+      }
       // A smaller clip frees memory on a graphics card (measured there). The memory check before a run on shared
       // memory asks for the model's whole figure at any size, so it is not counted there.
       return judgeByFit(fit, linearCuda ? growthGb : Math.max(0, growthGb), freeGb);

@@ -8,12 +8,10 @@ import sys
 import threading
 import time
 import uuid
-from collections.abc import Collection
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
-from urllib.parse import urlsplit
 
 # The desktop shell starts the backend with `python -m backend_service.app`, which runs this file as
 # `__main__`. Register it under its real name as well, so the `backend_service.app` imports that follow
@@ -40,6 +38,9 @@ ensure_ca_bundle()
 # Imported only after the guard: the extras overlay is already on sys.path in packaged builds, and a
 # half-replaced overlay copy of pydantic_core (Windows file locks during a GPU-runtime install) made
 # `from fastapi import ...` crash before the guard could move it aside.
+from collections.abc import Collection  # noqa: E402
+from urllib.parse import urlsplit  # noqa: E402
+
 from fastapi import FastAPI, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from starlette.responses import JSONResponse  # noqa: E402

@@ -12,7 +12,7 @@ export type MusicListsState = "loading" | "failed" | "ready";
 export function useMusicLists(ready: boolean, backendOnline: boolean, refreshMusicData: () => Promise<unknown>) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (!backendOnline) setFailed(false); // the next start of the backend is a new try
+    if (!backendOnline || ready) setFailed(false); // the next start of the backend is a new try
     if (!backendOnline || ready || failed) return undefined;
     let left = false;
     // It settles once every list has answered or failed, and never says which: a list still missing then has failed.

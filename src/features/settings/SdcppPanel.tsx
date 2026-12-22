@@ -37,7 +37,8 @@ export function SdcppPanel({ backendOnline }: { backendOnline: boolean }) {
     }
   })();
   // An own or bundled copy stays the one that runs, so installing another beside it would change nothing.
-  const offer = status.job.running || status.source === null || status.updateAvailable
+  const offer = status.job.running || status.source === null
+    || (status.source === "installed" && status.updateAvailable)
     || (status.source === "own" && status.ownBuildOutdated !== null);
 
   return (
@@ -54,6 +55,14 @@ export function SdcppPanel({ backendOnline }: { backendOnline: boolean }) {
       </header>
       <div style={{ marginTop: 10, fontSize: "0.84rem" }}>
         <p className="muted-text" style={{ margin: "0 0 8px" }}>{inUse}</p>
+        {status.brokenOwnBuild ? (
+          <p className="muted-text" style={{ margin: "0 0 8px" }}>
+            {t("sdcpp.ownBroken", {
+              path: status.brokenOwnBuild,
+              defaultValue: "Your own build in {path} does not start on this computer, so the app does not use it. It stays where it is.",
+            })}
+          </p>
+        ) : null}
         {offer ? <SdcppInstaller installer={installer} /> : requestError ? <p className="error-text" role="alert">{requestError}</p> : null}
         {status.removable && !status.job.running ? (
           <div className="button-row" style={{ marginTop: 8 }}>

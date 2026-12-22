@@ -9,7 +9,7 @@ const SIZE = 48_775_825;
 const idle = { phase: "idle", running: false, cancelling: false, bytesDone: 0, bytesTotal: 0, errorCode: null, error: null, startedAt: 0, finishedAt: 0 };
 const nothing = {
   source: null, path: null, installed: false, removable: false, installedBuild: null, pinnedBuild: 1278, updateAvailable: false,
-  ownBuildOutdated: null, canInstall: true, reasonCode: null, reason: null, kind: "metal", downloadBytes: SIZE,
+  ownBuildOutdated: null, brokenOwnBuild: null, canInstall: true, reasonCode: null, reason: null, kind: "metal", downloadBytes: SIZE,
   buildScript: "scripts/build-sdcpp.sh", job: idle,
 };
 
@@ -32,12 +32,16 @@ test("Install button for stable-diffusion.cpp: cancel, failure, try again, remov
   await (await primaryNav(page)).getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("tab", { name: "Accelerators" }).or(page.getByRole("button", { name: "Accelerators" })).first().click();
   const card = cardOf(page);
-  await card.getByRole("button", { name: "Install (48.8 MB)" }).click();
+  // With the keyboard: the focus stays on the button while it turns from Install to Cancel and back.
+  await card.getByRole("button", { name: "Install (48.8 MB)" }).focus();
+  await page.keyboard.press("Enter");
   await expect(card.getByText("Downloading: 12 MB of 48.8 MB")).toBeVisible();
   await expect(card.getByRole("progressbar")).toBeVisible();
+  await expect(card.getByRole("button", { name: "Cancel" })).toBeFocused();
 
-  await card.getByRole("button", { name: "Cancel" }).click();
+  await page.keyboard.press("Enter");
   await expect(card.getByText("The install was cancelled.")).toBeVisible();
+  await expect(card.getByRole("button", { name: /^Install/ })).toBeFocused();
 
   // The card asks again by itself while an install runs, and shows how it ended.
   await card.getByRole("button", { name: /^Install/ }).click();

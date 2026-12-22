@@ -27,6 +27,8 @@ export interface SdcppStatus {
   updateAvailable: boolean;
   /** The own build's number when a model in the catalogue needs a newer one. */
   ownBuildOutdated: number | null;
+  /** The own build's path when it cannot run on this computer, so it is not the one in use. */
+  brokenOwnBuild: string | null;
   canInstall: boolean;
   reasonCode: string | null;
   reason: string | null;

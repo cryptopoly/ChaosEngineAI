@@ -16,7 +16,7 @@ const JOB: SdcppJob = {
 };
 const STATUS: SdcppStatus = {
   source: null, path: null, installed: false, removable: false, installedBuild: null, pinnedBuild: 1278, updateAvailable: false,
-  ownBuildOutdated: null, canInstall: true, reasonCode: null, reason: null, kind: "metal", downloadBytes: 48_775_825,
+  ownBuildOutdated: null, brokenOwnBuild: null, canInstall: true, reasonCode: null, reason: null, kind: "metal", downloadBytes: 48_775_825,
   buildScript: "scripts/build-sdcpp.sh", job: JOB,
 };
 
@@ -43,7 +43,10 @@ describe("SdcppPanel", () => {
     expect(html).toMatch(/<progress[^>]*value="0.25"/);
     expect(buttons(html)).toEqual(["Cancel"]);
     expect(render({}, { phase: "checking", running: true })).toContain("Checking that it runs on this computer");
-    expect(render({}, { phase: "downloading", running: true, cancelling: true })).toMatch(/disabled=""[^>]*>Cancel/);
+    expect(render({}, { phase: "downloading", running: true, cancelling: true })).toMatch(/aria-disabled="true"[^>]*>Cancel/);
+    // Not ``disabled``: the browser takes the keyboard focus away from a button that is.
+    expect(render({}, {}, { busy: true })).toMatch(/<button[^>]*aria-disabled="true"[^>]*>Install/);
+    expect(render({}, {}, { busy: true })).not.toContain('disabled=""');
   });
 
   it("says plainly what went wrong, with the detail, and offers it again", () => {
@@ -83,5 +86,21 @@ describe("SdcppPanel", () => {
     const old = render({ ...own, ownBuildOutdated: 1204 });
     expect(old).toContain("your own build 1204");
     expect(buttons(old)).toEqual(["Install (48.8 MB)"]);
+  });
+
+  it("offers no Update of the installed build while a person's own build is the one in use", () => {
+    const both = { source: "own" as const, path: "/home/me/.chaosengine/bin/sd", installed: true, removable: true, installedBuild: 1200, updateAvailable: true };
+    expect(buttons(render(both))).toEqual(["Remove the downloaded build"]);
+    expect(buttons(render({ ...both, source: "bundled" }))).toEqual(["Remove the downloaded build"]);
+    expect(buttons(render({ ...both, ownBuildOutdated: 1204 }))).toEqual(["Update (48.8 MB)", "Remove the downloaded build"]);
+  });
+
+  it("says that an own build does not start, and offers the install", () => {
+    const broken = { brokenOwnBuild: "/home/me/.chaosengine/bin/sd" };
+    const html = render(broken);
+    expect(html).toContain("Your own build in /home/me/.chaosengine/bin/sd does not start on this computer");
+    expect(buttons(html)).toEqual(["Install (48.8 MB)"]);
+    expect(render({ ...broken, source: "installed", installed: true, installedBuild: 1278 })).toContain("does not start on this computer");
+    expect(render({})).not.toContain("does not start");
   });
 });

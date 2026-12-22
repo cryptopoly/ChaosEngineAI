@@ -16,7 +16,7 @@ function reasonText(status: SdcppStatus, t: TFunction<"common">): string {
     case "macTooOld":
       return t("sdcpp.reason.macTooOld", { defaultValue: "The ready-made build needs macOS 26 or newer." });
     case "macIntel":
-      return t("sdcpp.reason.macIntel", { defaultValue: "The ready-made build is for Macs with Apple silicon." });
+      return t("sdcpp.reason.macIntel", { defaultValue: "The app installs the ready-made build only on Macs with Apple silicon, and only when the app itself does not run through Rosetta." });
     case "windowsArm":
       return t("sdcpp.reason.windowsArm", { defaultValue: "There is no ready-made build for Windows on ARM." });
     case "linuxArm":
@@ -67,35 +67,9 @@ export function SdcppInstaller({ installer }: { installer: UseSdcppInstallReturn
   const { status, requestError, busy, install, cancel } = installer;
   if (!status) return null;
   const { job } = status;
+  const { running } = job;
 
-  if (job.running) {
-    const phase = job.cancelling
-      ? t("sdcpp.phase.cancelling", { defaultValue: "Cancelling…" })
-      : job.phase === "downloading"
-        ? t("sdcpp.phase.downloading", {
-            done: formatBytes(job.bytesDone), total: formatBytes(job.bytesTotal), defaultValue: "Downloading: {done} of {total}",
-          })
-        : job.phase === "unpacking"
-          ? t("sdcpp.phase.unpacking", { defaultValue: "Unpacking…" })
-          : t("sdcpp.phase.checking", { defaultValue: "Checking that it runs on this computer…" });
-    return (
-      <div className="video-upscale-install__progress">
-        <progress
-          max={1}
-          value={job.phase === "downloading" ? job.bytesDone / Math.max(1, job.bytesTotal) : undefined}
-          aria-label={t("sdcpp.progress", { defaultValue: "Install progress of stable-diffusion.cpp" })}
-        />
-        <span className="muted-text">{phase}</span>
-        <div className="button-row">
-          <button type="button" className="secondary-button" disabled={busy || job.cancelling} onClick={cancel}>
-            {t("sdcpp.cancel", { defaultValue: "Cancel" })}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (!status.canInstall) {
+  if (!running && !status.canInstall) {
     return (
       <p className="muted-text">
         {reasonText(status, t)}{" "}
@@ -104,10 +78,32 @@ export function SdcppInstaller({ installer }: { installer: UseSdcppInstallReturn
     );
   }
 
+  const phase = job.cancelling
+    ? t("sdcpp.phase.cancelling", { defaultValue: "Cancelling…" })
+    : job.phase === "downloading"
+      ? t("sdcpp.phase.downloading", {
+          done: formatBytes(job.bytesDone), total: formatBytes(job.bytesTotal), defaultValue: "Downloading: {done} of {total}",
+        })
+      : job.phase === "unpacking"
+        ? t("sdcpp.phase.unpacking", { defaultValue: "Unpacking…" })
+        : t("sdcpp.phase.checking", { defaultValue: "Checking that it runs on this computer…" });
   const failed = job.phase === "error";
   const size = formatBytes(status.downloadBytes ?? 0);
+  // One button for Install and Cancel, and ``aria-disabled`` while it waits: a button that is replaced or ``disabled``
+  // loses the keyboard focus.
+  const waiting = busy || (running && job.cancelling);
   return (
     <>
+      {running ? (
+        <div className="video-upscale-install__progress">
+          <progress
+            max={1}
+            value={job.phase === "downloading" ? job.bytesDone / Math.max(1, job.bytesTotal) : undefined}
+            aria-label={t("sdcpp.progress", { defaultValue: "Install progress of stable-diffusion.cpp" })}
+          />
+          <span className="muted-text">{phase}</span>
+        </div>
+      ) : null}
       {failed ? (
         <div role="alert">
           <p className="error-text">{errorText(job.errorCode, t)}</p>
@@ -121,12 +117,20 @@ export function SdcppInstaller({ installer }: { installer: UseSdcppInstallReturn
         </p>
       ) : null}
       <div className="button-row">
-        <button type="button" className="primary-button" disabled={busy} onClick={install}>
-          {failed
-            ? t("sdcpp.retry", { size, defaultValue: "Try again ({size})" })
-            : status.updateAvailable
-              ? t("sdcpp.update", { size, defaultValue: "Update ({size})" })
-              : t("sdcpp.install", { size, defaultValue: "Install ({size})" })}
+        <button
+          type="button"
+          className={running ? "secondary-button" : "primary-button"}
+          aria-disabled={waiting || undefined}
+          style={waiting ? { opacity: 0.4, cursor: "not-allowed" } : undefined}
+          onClick={waiting ? undefined : running ? cancel : install}
+        >
+          {running
+            ? t("sdcpp.cancel", { defaultValue: "Cancel" })
+            : failed
+              ? t("sdcpp.retry", { size, defaultValue: "Try again ({size})" })
+              : status.updateAvailable
+                ? t("sdcpp.update", { size, defaultValue: "Update ({size})" })
+                : t("sdcpp.install", { size, defaultValue: "Install ({size})" })}
         </button>
       </div>
     </>

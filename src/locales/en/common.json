@@ -1521,6 +1521,7 @@
     "installedOlder": "Installed: build {build}. This version of the app comes with build {pinned}; the installed one is used until you update.",
     "notInstalled": "Not installed. Until it is, those models and the upscaler cannot run.",
     "own": "In use: your own build in {path}.",
+    "ownBroken": "Your own build in {path} does not start on this computer, so the app does not use it. It stays where it is.",
     "ownOutdated": "In use: your own build {build} in {path}. Some models need a newer one. Install build {pinned} and the app uses that instead; yours stays where it is.",
     "phase": {
       "cancelling": "Cancelling…",
@@ -1532,7 +1533,7 @@
     "reason": {
       "linuxArm": "There is no ready-made build for Linux on ARM.",
       "linuxTooOld": "The ready-made build needs a newer Linux system: glibc 2.39, as in Ubuntu 24.04, Debian 13 or Fedora 40.",
-      "macIntel": "The ready-made build is for Macs with Apple silicon.",
+      "macIntel": "The app installs the ready-made build only on Macs with Apple silicon, and only when the app itself does not run through Rosetta.",
       "macTooOld": "The ready-made build needs macOS 26 or newer.",
       "noVulkanLinux": "The ready-made build needs the Vulkan library, and it was not found. It is the package libvulkan1 on Ubuntu and Debian, vulkan-loader on Fedora.",
       "noVulkanWindows": "The ready-made build needs a graphics driver with Vulkan, and none was found. Install or update the driver of your graphics card.",

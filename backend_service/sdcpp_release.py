@@ -86,7 +86,8 @@ BUILDS = (MAC, WINDOWS_CUDA, WINDOWS_VULKAN, LINUX_VULKAN)
 # Why there is no build for a computer, by code. The screens have their own words for each code.
 REASONS: dict[str, str] = {
     "macTooOld": "The ready-made build of stable-diffusion.cpp needs macOS 26 or newer.",
-    "macIntel": "The ready-made build of stable-diffusion.cpp is for Macs with Apple silicon.",
+    "macIntel": "The app installs the ready-made build of stable-diffusion.cpp only on Macs with Apple silicon, "
+                "and only when the app itself does not run through Rosetta.",
     "windowsArm": "There is no ready-made build of stable-diffusion.cpp for Windows on ARM.",
     "linuxArm": "There is no ready-made build of stable-diffusion.cpp for Linux on ARM.",
     "linuxTooOld": "The ready-made build of stable-diffusion.cpp needs a newer Linux system: glibc 2.39, as in "

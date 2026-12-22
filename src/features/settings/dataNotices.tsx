@@ -1,6 +1,6 @@
 /**
  * What the user should know about their own files (BC-05, BC-10): one that could not be read, a data folder that is
- * not there, a very long chat list. Settings > Storage lists all of them; ``DataNoticesDialog`` shows the ones that
+ * not there, old model copies a stopped move left, a very long chat list. Settings > Storage lists all of them; ``DataNoticesDialog`` shows the ones that
  * hide data when the app opens.
  */
 
@@ -67,6 +67,13 @@ export function DataNoticeText({ notice }: { notice: DataNotice }) {
       return (
         <>
           <p>{t("dataNotices.unfinishedMove", { defaultValue: "The data folder was changed, but what you wrote between the change and the restart could not be brought over. It is still in the old folder:" })}</p>
+          <p className="mono-text">{notice.path}</p>
+        </>
+      );
+    case "oldModels":
+      return (
+        <>
+          <p>{t("dataNotices.oldModels", { defaultValue: "Your models were moved, but the app was closed while it deleted the old copies. The app no longer uses what is left of them. It is still in this folder:" })}</p>
           <p className="mono-text">{notice.path}</p>
         </>
       );

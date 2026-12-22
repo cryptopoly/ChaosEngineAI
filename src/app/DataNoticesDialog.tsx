@@ -17,9 +17,11 @@ function dismissedIds(): string[] {
   }
 }
 
-/** The notices the user has to see at once: their data is not shown. A kept damaged file is said once. */
+const saidOnce = (notice: DataNotice) => notice.kind === "unreadable" || notice.kind === "oldModels";
+
+/** The notices the user has to see at once: their data is not shown. A kept damaged file and old model copies are said once. */
 export function noticesToShow(notices: DataNotice[], dismissed: string[]): DataNotice[] {
-  return notices.filter((notice) => notice.kind !== "manyChats" && !(notice.kind === "unreadable" && dismissed.includes(notice.id)));
+  return notices.filter((notice) => notice.kind !== "manyChats" && !(saidOnce(notice) && dismissed.includes(notice.id)));
 }
 
 /** Asks the backend once, when it first answers, and says what happened to the user's files (BC-05). */
@@ -52,7 +54,7 @@ export function DataNoticesDialog() {
 
   const close = () => {
     try {
-      const seen = notices.filter((notice) => notice.kind === "unreadable").map((notice) => notice.id);
+      const seen = notices.filter(saidOnce).map((notice) => notice.id);
       window.localStorage.setItem(DISMISSED_KEY, JSON.stringify([...new Set([...dismissedIds(), ...seen])]));
     } catch {
       // Without storage it is said again at the next start.
@@ -64,7 +66,13 @@ export function DataNoticesDialog() {
   return (
     <div className="modal-overlay">
       <div ref={dialogRef} className="modal-content" role="alertdialog" aria-modal="true" aria-labelledby={titleId} data-testid="data-notices">
-        <div className="modal-header"><h3 id={titleId}>{t("dataNotices.title", { defaultValue: "Some of your data is not shown" })}</h3></div>
+        <div className="modal-header">
+          <h3 id={titleId}>
+            {notices.every((notice) => notice.kind === "oldModels")
+              ? t("dataNotices.titleOldModels", { defaultValue: "Old copies of your models are left" })
+              : t("dataNotices.title", { defaultValue: "Some of your data is not shown" })}
+          </h3>
+        </div>
         <div className="modal-body">
           <div className="control-stack">
             {notices.map((notice) => <DataNoticeText key={notice.id} notice={notice} />)}

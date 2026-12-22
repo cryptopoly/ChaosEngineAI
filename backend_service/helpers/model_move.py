@@ -7,7 +7,9 @@ keeps using the old folder; pressing Move again goes on from the files already c
 """
 from __future__ import annotations
 
+import contextlib
 import errno
+import json
 import os
 import shutil
 import stat
@@ -19,6 +21,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from backend_service.helpers.hf_cache_paths import hub_dir_for_home
+from backend_service.helpers.persistence import write_json_atomic
 from backend_service.helpers.secret_store import when_free
 
 _CHUNK = 8 * 1024 * 1024
@@ -121,10 +124,25 @@ def overlaps(first: Path, second: Path) -> bool:
     return False
 
 
-def start(source: Path, home: Path, dest: Path, *, delete_source: bool, linked_from: list[Path],
+def stopped_in(marker: Path, hub: Path) -> str | None:
+    """The folder that still holds old copies because the app was stopped while it deleted them. ``hub`` is in use."""
+    if JOB.phase in _WORKING or not marker.exists():
+        return None
+    try:
+        old = str(json.loads(marker.read_text(encoding="utf-8"))["path"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if old != str(hub.resolve()) and _names(old):
+        return old
+    marker.unlink(missing_ok=True)
+    return None
+
+
+def start(source: Path, home: Path, dest: Path, *, delete_source: bool, linked_from: list[Path], marker: Path,
           save: Callable[[], None], log: Callable[[str, str], None]) -> MoveJob:
     """Move the hub folder ``source`` to ``dest``, the hub folder of ``home``. ``save`` makes ``home`` the app's
-    setting. The old copy of a model that a link in one of the folders ``linked_from`` leads to stays. A move that
+    setting. The old copy of a model that a link in one of the folders ``linked_from`` leads to stays. The file
+    ``marker`` is there while the old copies are deleted, so the next start can tell (``stopped_in``). A move that
     runs already is returned as it is. After a finished one ``source`` is the folder the models left, so another
     move has to wait for the restart."""
     global JOB
@@ -139,15 +157,15 @@ def start(source: Path, home: Path, dest: Path, *, delete_source: bool, linked_f
             sourcePath=str(source), destinationPath=str(dest), deleteSource=delete_source, startedAt=time.time(),
         )
         job = JOB
-    threading.Thread(target=_run, args=(job, source, home, dest, linked_from, save, log),
+    threading.Thread(target=_run, args=(job, source, home, dest, linked_from, marker, save, log),
                      name="chaosengine-model-move", daemon=True).start()
     return job
 
 
-def _run(job: MoveJob, source: Path, home: Path, dest: Path, linked_from: list[Path], save: Callable[[], None],
-         log: Callable[[str, str], None]) -> None:
+def _run(job: MoveJob, source: Path, home: Path, dest: Path, linked_from: list[Path], marker: Path,
+         save: Callable[[], None], log: Callable[[str, str], None]) -> None:
     try:
-        _move(job, source, home, dest, linked_from, save)
+        _move(job, source, home, dest, linked_from, marker, save)
         log("info", f"Model move finished: {job.message}")
     except _Cancelled:
         job.message = "Cancelled. Nothing was deleted and the app keeps using the old folder."
@@ -160,12 +178,14 @@ def _run(job: MoveJob, source: Path, home: Path, dest: Path, linked_from: list[P
         job.phase = "error"
         log("error", f"Model move stopped, nothing was deleted: {job.error}")
     finally:
+        with contextlib.suppress(OSError):
+            marker.unlink(missing_ok=True)
         job.currentEntry = None
         job.finishedAt = time.time()
         job.done = True
 
 
-def _move(job: MoveJob, source: Path, home: Path, dest: Path, linked_from: list[Path],
+def _move(job: MoveJob, source: Path, home: Path, dest: Path, linked_from: list[Path], marker: Path,
           save: Callable[[], None]) -> None:
     source_is_link = source.exists() and _entry(str(source)).kind == "link"
     old, new = str(source.resolve()), str(dest.resolve())
@@ -207,6 +227,8 @@ def _move(job: MoveJob, source: Path, home: Path, dest: Path, linked_from: list[
     with _LOCK:  # from here on a cancel is refused
         _raise_if_cancelled()
         job.phase, job.message = "saving", f"Setting {home} as the model folder"
+    if job.deleteSource and not source_is_link:
+        write_json_atomic(marker, {"path": old})
     save()
 
     if job.deleteSource and source_is_link:

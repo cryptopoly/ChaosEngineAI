@@ -61,6 +61,7 @@ const NOTICES: DataNotice[] = [
   { id: "b1", kind: "busy", file: "settings.json", path: "/data/settings.json" },
   { id: "m1", kind: "missingFolder", path: "/Volumes/gone" },
   { id: "f1", kind: "unfinishedMove", path: "/old" },
+  { id: "o1", kind: "oldModels", path: "/old/hub" },
   { id: "c1", kind: "manyChats", count: 1200 },
 ];
 
@@ -71,12 +72,14 @@ describe("Notices about the user's files", () => {
     expect(html).toContain("/data/chat-sessions.unreadable-1.json");
     expect(html).toContain("The file with your settings is in use");
     expect(html).toContain("/Volumes/gone");
+    expect(html).toContain("the app was closed while it deleted the old copies");
+    expect(html).toContain("/old/hub");
     expect(html).toContain("You have 1,200 chats");
   });
 
   it("open a window at the start only for data that is not shown, a kept damaged file only once", () => {
-    expect(noticesToShow(NOTICES, []).map((n) => n.id)).toEqual(["u1", "b1", "m1", "f1"]);
-    expect(noticesToShow(NOTICES, ["u1", "b1", "m1"]).map((n) => n.id)).toEqual(["b1", "m1", "f1"]);
+    expect(noticesToShow(NOTICES, []).map((n) => n.id)).toEqual(["u1", "b1", "m1", "f1", "o1"]);
+    expect(noticesToShow(NOTICES, ["u1", "b1", "m1", "o1"]).map((n) => n.id)).toEqual(["b1", "m1", "f1"]);
   });
 });
 

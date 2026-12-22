@@ -266,6 +266,9 @@ def update_storage_path(request: Request, body: UpdateStoragePath) -> dict[str, 
 # ------------------------------------------------------------------
 
 
+_MOVE_MARKER = "model-move.json"
+
+
 class StartMoveRequest(BaseModel):
     destinationPath: str
     # Delete the old copies once every one has been checked at the new place. Off unless the caller asks for it.
@@ -307,6 +310,7 @@ def start_model_move(request: Request, body: StartMoveRequest) -> dict[str, Any]
                 # Where Link to shared folder and the model import put links instead of copies.
                 linked_from=[*([Path(shared).expanduser()] if shared else []), *default_lmstudio_dirs(),
                              imported_dir(DOCUMENTS_DIR.parent)],
+                marker=state._settings_path.parent / _MOVE_MARKER,
                 save=lambda: state.update_settings(UpdateSettingsRequest(hfCachePath=str(dest_root))),
                 log=lambda level, message: state.add_log("settings", level, message),
             )
@@ -402,7 +406,8 @@ def change_data_folder(request: Request, body: DataFolderRequest) -> dict[str, A
 @router.get("/api/settings/storage/notices")
 def storage_notices(request: Request) -> dict[str, Any]:
     """The data folder in use and the one from the next start, and what the user should know about their own files:
-    ones that could not be read, a data folder that is not there, a very long chat list."""
+    ones that could not be read, a data folder that is not there, old model copies a stopped move left, a very long
+    chat list."""
     from backend_service.app import DATA_LOCATION
     from backend_service.helpers.persistence import data_notices
     from backend_service.helpers.settings import HeldSettings, _load_data_location
@@ -415,6 +420,7 @@ def storage_notices(request: Request) -> dict[str, Any]:
     missing = DATA_LOCATION.missing_dir
     following = _load_data_location(DATA_LOCATION.bootstrap_path, DATA_LOCATION.bootstrap_dir).resolve()
     moving = following != current and not missing
+    old_models = model_move.stopped_in(state._settings_path.parent / _MOVE_MARKER, _hf_hub_cache_root())
     return {"dataFolder": {
         "path": str(current),
         "isDefault": current == DATA_LOCATION.bootstrap_dir.resolve(),
@@ -424,6 +430,7 @@ def storage_notices(request: Request) -> dict[str, Any]:
     }, "notices": [
         *([{"id": f"missing-{missing}", "kind": "missingFolder", "path": str(missing)}] if missing else []),
         *data_folder.UNFINISHED,
+        *([{"id": f"old-models-{old_models}", "kind": "oldModels", "path": old_models}] if old_models else []),
         *data_notices(*folders, chats=len(visible(state.chat_sessions)),
                       held=state.settings.held if isinstance(state.settings, HeldSettings) else ()),
     ]}

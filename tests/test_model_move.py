@@ -437,6 +437,48 @@ class ModelMoveTests(unittest.TestCase):
             self.assertEqual(self._move()["phase"], "done")
         self.assertEqual((answers, self._saved()), ([409, 409], str(self.new)))
 
+    def _notices(self) -> list[dict]:
+        found = self.client.get("/api/settings/storage/notices").json()["notices"]
+        return [notice for notice in found if notice["kind"] == "oldModels"]
+
+    def test_old_copies_left_by_an_app_that_was_killed_are_named_at_the_next_start(self):
+        class Killed(BaseException):
+            """Stands for kill -9: nothing after it runs."""
+
+        real = model_move._delete
+
+        def stopped(old, plan):
+            real(old, {rel: entry for rel, entry in plan.items() if rel.startswith("models--org--a")})
+            self.assertEqual(self._notices(), [])  # the running move says it itself
+            raise Killed
+
+        def run(*args):
+            try:
+                model_move._move(*args[:-1])
+            except Killed:
+                model_move.JOB.done = True
+
+        with mock.patch.object(model_move, "_delete", stopped), mock.patch.object(model_move, "_run", run):
+            self._start()
+            self._finish()
+        # The next start: no job, and the new folder in use.
+        model_move.JOB = model_move.MoveJob()
+        with mock.patch.dict(os.environ, {"HF_HOME": str(self.new)}):
+            self.assertEqual([(n["path"], n["kind"]) for n in self._notices()], [(str(self.hub), "oldModels")])
+            shutil.rmtree(self.hub / "models--org--b")
+            self.assertEqual(self._notices(), [])
+        self.assertEqual(sorted(os.listdir(self.dest)), ["models--org--a", "models--org--b"])
+
+    def test_a_move_that_ends_leaves_no_word_for_the_next_start(self):
+        for target, delete, phase in ((self.new, False, "done"), (self.new, True, "done")):
+            self.assertEqual(self._move(target, delete)["phase"], phase)
+            self.assertEqual(list(self.root.glob("model-move*")), [])
+            self._reset()
+        make_repo(self.hub, "models--org--c", {"c.bin": b"c"})
+        with mock.patch.object(self.state, "update_settings", side_effect=OSError("disk full")):
+            self.assertEqual(self._move(self.root / "third")["phase"], "error")
+        self.assertEqual(list(self.root.glob("model-move*")), [])
+
     def test_after_a_failed_or_cancelled_move_the_folder_can_be_changed(self):
         with self._during_the_copy(lambda: self.client.post("/api/settings/storage/move/cancel")):
             self.assertEqual(self._move()["phase"], "cancelled")

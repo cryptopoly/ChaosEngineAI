@@ -131,6 +131,23 @@ test("BC-05, BC-10: a damaged chat file is said at the start, once, and again in
   await shot(page, "notices-in-settings");
 });
 
+test("BC-04: old copies left by a stopped move are said at the next start, once", async ({ page }) => {
+  await page.route("**/api/settings/storage/notices", (route) => route.fulfill({
+    json: {
+      dataFolder: { path: "/data", isDefault: false, nextPath: null, nextBringsChats: false },
+      notices: [{ id: "old-models-/old/hub", kind: "oldModels", path: "/old/hub" }],
+    },
+  }));
+  await page.goto("/");
+  const dialog = page.getByRole("alertdialog", { name: "Old copies of your models are left" });
+  await expect(dialog).toContainText("/old/hub");
+  await shot(page, "old-models");
+  await dialog.getByRole("button", { name: "OK" }).click();
+  await openStorage(page);
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId("data-notice-oldModels")).toContainText("/old/hub");
+});
+
 test("BC-04: the move says what is deleted, can be cancelled, and explains a stop", async ({ page }) => {
   const idle = {
     id: "", phase: "idle", message: "", sourcePath: null, destinationPath: null, bytesTotal: 0, bytesCopied: 0, percent: 0,

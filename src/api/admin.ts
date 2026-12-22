@@ -267,7 +267,7 @@ export interface DataFolderChange {
 
 export type DataNotice =
   | { id: string; kind: "unreadable" | "busy"; file: string; path: string }
-  | { id: string; kind: "missingFolder" | "unfinishedMove"; path: string }
+  | { id: string; kind: "missingFolder" | "unfinishedMove" | "oldModels"; path: string }
   | { id: string; kind: "manyChats"; count: number };
 
 export interface StorageNotices {

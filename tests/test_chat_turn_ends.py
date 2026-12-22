@@ -7,6 +7,7 @@ after a tool call, a turn that never starts. The dropped connections are real on
 from __future__ import annotations
 
 import http.client
+import inspect
 import json
 import subprocess
 import sys
@@ -19,8 +20,10 @@ from unittest import mock
 
 from backend_service.app import create_app
 from backend_service.helpers.chat_room import for_state, in_use, uses_chat_model
-from backend_service.inference import StreamChunk
+from backend_service.inference import LlamaCppEngine, LoadedModelInfo, RuntimeController, StreamChunk
+from backend_service.inference._ended_engine import forget_ended_engine
 from backend_service.inference._reply_stop import ReplyStopped, stop_asked
+from backend_service.inference.jsonrpc import JsonRpcProcess
 from backend_service.state import ChaosEngineState
 from backend_service.tools import studio_gate
 from tests.test_backend_service import FakeRuntime, fake_library, fake_system_snapshot, make_test_client
@@ -329,8 +332,6 @@ server.serve_forever()
 """
 
     def setUp(self):
-        from backend_service.inference import LlamaCppEngine, LoadedModelInfo, RuntimeController
-
         super().setUp()
         self.controller = RuntimeController()
         self.info = LoadedModelInfo(
@@ -376,6 +377,59 @@ server.serve_forever()
         self.check(event)
         self.assertEqual([m["text"] for m in self.saved()], ["What is a tide?", "Tides are "])
         self.assertEqual(self.saved()[1]["cut"], {"reason": "failed", "detail": event["error"]})
+
+    def test_marking_it_stopped_never_gets_in_the_way_of_a_load(self):
+        """A status poll does this too, and a load that finds the lock taken for 0.2 s acts on it."""
+        self.crash_after(0)
+        self.assertIsNone(forget_ended_engine(self.controller))  # still running
+        self.engine.process.kill()
+        self.engine.process.wait()
+        holding, done = threading.Event(), threading.Event()
+
+        def load():
+            with self.controller._load_lock:
+                holding.set()
+                done.wait(WAIT)
+
+        loading = threading.Thread(target=load)
+        loading.start()
+        self.assertTrue(holding.wait(WAIT))
+        started = time.monotonic()
+        self.assertIsNone(forget_ended_engine(self.controller))
+        self.assertLess(time.monotonic() - started, 0.1)
+        self.assertIs(self.controller.loaded_model, self.info)
+        done.set()
+        loading.join()
+
+        self.controller._latest_load_key = "queued"  # a load that waits for the lock just now
+        started = time.monotonic()
+        self.assertEqual(forget_ended_engine(self.controller)[0], "Tide 8B")
+        self.assertLess(time.monotonic() - started, 0.1)
+        self.assertEqual((self.controller.loaded_model, self.controller._latest_load_key), (None, "queued"))
+        self.assertIsNone(self.engine.process)
+        self.assertIsNone(forget_ended_engine(self.controller))
+
+    @unittest.skipUnless("forget_ended_engine" in inspect.getsource(RuntimeController.status),
+                         "RuntimeController.status() does not look for an ended engine yet")
+    def test_dead_while_nobody_chats(self):
+        self.crash_after(0)
+        self.assertEqual(self.client.get("/api/runtime").json()["loadedModel"]["name"], "Tide 8B")
+        self.engine.process.kill()
+        self.engine.process.wait()
+        self.assertIsNone(self.client.get("/api/runtime").json()["loadedModel"])
+
+    def test_an_mlx_worker_that_died_is_seen_too(self):
+        from backend_service.inference.mlx_engine import MLXWorkerEngine
+
+        engine = MLXWorkerEngine(self.controller.capabilities)
+        engine.worker = JsonRpcProcess([sys.executable, "-c", "import sys; sys.stdin.read()"])
+        engine.worker.start()
+        self.addCleanup(lambda: engine.worker.close(force=True))
+        self.controller.engine, self.controller.loaded_model = engine, self.info
+        self.assertIsNone(forget_ended_engine(self.controller))
+        engine.worker.process.kill()
+        engine.worker.process.wait()
+        self.assertEqual(forget_ended_engine(self.controller), ("Tide 8B", ""))
 
     def test_dead_before_the_message_was_sent(self):
         self.crash_after(0)

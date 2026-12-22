@@ -478,6 +478,11 @@ def _chat_completion(
                     failure = reply_failure(state, exc)
                     with state._lock:
                         state.add_log("server", "error", f"[{model_tag}] Streaming failed: {failure.text}")
+                    # OpenAI's own shape; no [DONE] after it, so no client takes the reply for a finished one (BC-16).
+                    bad_request = isinstance(exc, RequestNotUsable)
+                    error = {"message": failure.text, "type": "invalid_request_error" if bad_request else "server_error",
+                             "param": None, "code": None}
+                    yield f"data: {json.dumps({'error': error})}\n\n"
             finally:
                 elapsed = round(time.perf_counter() - stream_start, 2)
                 tok_s = round(token_count / elapsed, 1) if elapsed > 0 else 0

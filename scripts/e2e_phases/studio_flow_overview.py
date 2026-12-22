@@ -13,10 +13,13 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from e2e_phases.clean_up import removes_projects
+
 LENGTHS = (15, 30, 45, 60, 90, 120, 180, 300, 75)
 
 
-def check(suite: Any):
+@removes_projects
+def check(suite: Any, projects: list[str]):
     def api(method: str, path: str, payload: dict[str, Any] | None = None) -> tuple[int, Any]:
         body = json.dumps(payload).encode("utf-8") if payload is not None else None
         code, raw = suite._voice_http(method, path, body=body, content_type="application/json" if body else None, timeout=30.0)
@@ -31,6 +34,7 @@ def check(suite: Any):
     if code != 200 or not project:
         return "fail", f"could not make a project: HTTP {code} {made}", {}
     pid = project["id"]
+    projects.append(pid)
     try:
         d = project["defaults"]
         if d.get("musicModel") != "none" or "soundModel" not in d or "chatModel" not in d:
@@ -89,5 +93,3 @@ def check(suite: Any):
         return "pass", "", {"lengths": list(LENGTHS), "writerLoaded": bool(loaded), "clipSeconds": costs}
     except AssertionError as exc:
         return "fail", str(exc), {}
-    finally:
-        api("DELETE", f"/api/storyboard/projects/{pid}?revision={project['revision']}")

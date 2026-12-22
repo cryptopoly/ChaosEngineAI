@@ -1,0 +1,89 @@
+"""The E2E checks' clean-up: a project is deleted at its current revision, and one that stays fails the check."""
+
+import importlib
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+
+
+class CleanUpTests(unittest.TestCase):
+    def setUp(self):
+        if str(SCRIPTS) not in sys.path:
+            sys.path.insert(0, str(SCRIPTS))
+            self.addCleanup(sys.path.remove, str(SCRIPTS))
+        self.clean_up = importlib.import_module("e2e_phases.clean_up")
+        waits = mock.patch.object(self.clean_up, "WAIT_SECONDS", 0)
+        waits.start()
+        self.addCleanup(waits.stop)
+        self.revision = 7
+        self.stored = {"p1"}
+        self.refusals = 0  # deletes to refuse first, as a run that is still ending does
+        self.deletes = []
+
+    def http(self, method, path, *, body=None, content_type=None, timeout=0):
+        pid = path.split("/")[-1].split("?")[0]
+        if pid not in self.stored:
+            return 404, b"{}"
+        if method == "GET":
+            return 200, json.dumps({"project": {"revision": self.revision}}).encode("utf-8")
+        self.deletes.append(path)
+        if self.refusals:
+            self.refusals -= 1
+            self.revision += 1
+            return 409, b"{}"
+        if not path.endswith(f"?revision={self.revision}"):
+            return 422, b"{}"
+        self.stored.discard(pid)
+        return 200, b"{}"
+
+    def run_check(self, run):
+        return self.clean_up.removes_projects(run)(SimpleNamespace(_voice_http=self.http))
+
+    def test_a_passed_check_deletes_its_project(self):
+        self.assertEqual(self.run_check(lambda suite, made: made.append("p1") or ("pass", "", {"a": 1})), ("pass", "", {"a": 1}))
+        self.assertEqual((self.stored, self.deletes), (set(), ["/api/storyboard/projects/p1?revision=7"]))
+
+    def test_a_project_that_moved_on_is_read_again(self):
+        self.refusals = 2
+        self.assertEqual(self.run_check(lambda suite, made: made.append("p1") or ("pass", "", {}))[0], "pass")
+        self.assertEqual(self.stored, set())
+
+    def test_a_project_that_stays_fails_the_check(self):
+        self.refusals = 99
+        for before in (("pass", "", {}), ("skip", "not in this build", {})):
+            status, reason, _ = self.run_check(lambda suite, made: made.append("p1") or before)
+            self.assertEqual(status, "fail")
+            self.assertEqual(reason, "the test project p1 could not be deleted and is still in the library (HTTP 409)")
+
+    def test_a_failed_check_keeps_its_own_reason_first(self):
+        self.refusals = 99
+        _, reason, _ = self.run_check(lambda suite, made: made.append("p1") or ("fail", "wrong length", {}))
+        self.assertTrue(reason.startswith("wrong length; the test project p1 could not be deleted"), reason)
+
+    def test_a_check_that_breaks_still_deletes_and_fails(self):
+        def broken(suite, made):
+            made.append("p1")
+            raise RuntimeError("add_shot: HTTP 500")
+
+        self.assertEqual(self.run_check(broken), ("fail", "RuntimeError: add_shot: HTTP 500", {}))
+        self.assertEqual(self.stored, set())
+
+    def test_a_project_already_gone_is_fine(self):
+        self.assertEqual(self.run_check(lambda suite, made: made.append("gone") or ("pass", "", {}))[0], "pass")
+        self.assertEqual(self.deletes, [])
+
+    def test_no_check_deletes_a_project_without_its_revision(self):
+        bare = re.compile(r"""["']DELETE["'],\s*f?["']/api/storyboard/projects/\{[^}]*\}["']""")
+        found = [f"{path.name}: {line.strip()}" for path in [*(SCRIPTS / "e2e_phases").glob("*.py"), SCRIPTS / "e2e_test_suite.py"]
+                 for line in path.read_text(encoding="utf-8").splitlines() if bare.search(line)]
+        self.assertEqual(found, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

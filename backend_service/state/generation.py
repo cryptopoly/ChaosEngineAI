@@ -40,6 +40,7 @@ from backend_service.state.replies import (
     Failure,
     ReplyCount,
     StreamingReply as StreamingResponse,
+    TurnStop,
     error_text,
     on_own_thread,
     reply_failure,
@@ -118,8 +119,7 @@ def _keep_going_start_guard(state: Any, session_id: str | None, user_turn: bool)
             detail = str(getattr(exc, "detail", None) or exc) or "The model did not load."
             outcome = _keep_going.TurnOutcome(
                 session_id=session_id, error=detail, extra={"runId": None, "modelMissing": True})
-            # The controller is never called while the state lock is held (its own lock is taken first elsewhere),
-            # and this runs inside that lock: tell it from a thread that starts as the error leaves the lock.
+            # On a thread of its own: the message's answer is this error, and it does not wait for the controller.
             threading.Thread(target=_keep_going.on_turn_finished, args=(state, outcome), daemon=True,
                              name="keep-going-start-failed").start()
         raise
@@ -133,6 +133,13 @@ def _answer_lead_with_reason(state: Any, session: dict[str, Any], prompt: str, r
         return
     messages.append({"role": "assistant", "text": f"(No answer: {reason})", "metrics": None,
                      "createdAt": int(time.time() * 1000)})
+
+
+def _still_there(state: Any, session: dict[str, Any]) -> dict[str, Any]:
+    """``session`` after slow work outside the state lock (now held again), refused when the chat was deleted meanwhile."""
+    if not any(item is session for item in state.chat_sessions):
+        raise HTTPException(status_code=404, detail="Session not found.")
+    return session
 
 
 def _own_reply_index(messages: list[dict[str, Any]], user_message: dict[str, Any]) -> int:
@@ -202,8 +209,11 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
 
     _keep_going.on_user_turn(state, request.sessionId, request.model_dump(exclude_none=True), request.prompt,
                              plain=True)
+    # The state lock is held to read and to write the chat, never while the model loads, the documents are searched or
+    # the reply is written (BC-07). The count goes up first, so that no render unloads the model in between.
     with state._lock:
         session = state._ensure_session(request.sessionId, request.title)
+        counted.begin()
         launch_preferences = state._launch_preferences()
         effective_model_ref = request.modelRef or session.get("modelRef")
         effective_model_name = request.modelName or session.get("model")
@@ -277,34 +287,37 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
             tree_budget=desired_tree_budget,
         )
 
-        if effective_model_ref and should_reload_model:
-            _load_for_chat(
-                state,
-                LoadModelRequest(
-                    modelRef=effective_model_ref,
-                    modelName=effective_model_name,
-                    canonicalRepo=effective_canonical_repo,
-                    source=effective_source,
-                    backend=effective_backend,
-                    path=effective_path,
-                    cacheStrategy=desired_cache_strategy,
-                    cacheBits=desired_cache_bits,
-                    fp16Layers=desired_fp16_layers,
-                    fusedAttention=desired_fused_attention,
-                    fitModelInMemory=desired_fit_model,
-                    contextTokens=desired_context_tokens,
-                    speculativeDecoding=desired_speculative_decoding,
-                    treeBudget=desired_tree_budget,
-                    vision=_desired_vision(state, request, launch_preferences),
-                )
+    if effective_model_ref and should_reload_model:
+        _load_for_chat(
+            state,
+            LoadModelRequest(
+                modelRef=effective_model_ref,
+                modelName=effective_model_name,
+                canonicalRepo=effective_canonical_repo,
+                source=effective_source,
+                backend=effective_backend,
+                path=effective_path,
+                cacheStrategy=desired_cache_strategy,
+                cacheBits=desired_cache_bits,
+                fp16Layers=desired_fp16_layers,
+                fusedAttention=desired_fused_attention,
+                fitModelInMemory=desired_fit_model,
+                contextTokens=desired_context_tokens,
+                speculativeDecoding=desired_speculative_decoding,
+                treeBudget=desired_tree_budget,
+                vision=_desired_vision(state, request, launch_preferences),
             )
+        )
 
-        if state.runtime.loaded_model is None:
-            raise HTTPException(status_code=409, detail="Load a model before sending prompts.")
-        _refuse_images_without_vision(state, request)
+    loaded = state.runtime.loaded_model
+    if loaded is None:
+        raise HTTPException(status_code=409, detail="Load a model before sending prompts.")
+    _refuse_images_without_vision(state, request)
 
-        _apply_canonical_hint(state, effective_canonical_repo)
+    _apply_canonical_hint(state, effective_canonical_repo)
 
+    with state._lock:
+        session = _still_there(state, session)
         thread, engine_prompt = with_unanswered_joined(session["messages"], request.prompt)
         history = _build_history_with_reasoning(
             thread,
@@ -321,7 +334,9 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
                 tool_tokens=tool_block_tokens(None, request.availableTools) if request.enableTools else 0,
             ),
         )
-        session["messages"].append({"role": "user", "text": request.prompt, "metrics": None, "createdAt": int(time.time() * 1000)})
+        user_message: dict[str, Any] = {"role": "user", "text": request.prompt, "metrics": None,
+                                        "createdAt": int(time.time() * 1000)}
+        session["messages"].append(user_message)
         session["updatedAt"] = state._time_label()
         # Phase 2.12: if `oneTurnOverride` is set, skip persisting the
         # active runtime's model identity onto the session so the
@@ -330,28 +345,28 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
         # strategy, context, thinking mode) still updates so the
         # picked model's runtime profile is reflected on this turn.
         if not getattr(request, "oneTurnOverride", False):
-            session["model"] = state.runtime.loaded_model.name
-            session["modelRef"] = state.runtime.loaded_model.ref
-            session["canonicalRepo"] = state.runtime.loaded_model.canonicalRepo
-            session["modelSource"] = state.runtime.loaded_model.source
-            session["modelPath"] = state.runtime.loaded_model.path
-            session["modelBackend"] = state.runtime.loaded_model.backend
+            session["model"] = loaded.name
+            session["modelRef"] = loaded.ref
+            session["canonicalRepo"] = loaded.canonicalRepo
+            session["modelSource"] = loaded.source
+            session["modelPath"] = loaded.path
+            session["modelBackend"] = loaded.backend
         if not request.voiceTurn:  # a voice call's Thinking Off is for that turn only
             session["thinkingMode"] = effective_thinking_mode
         session["cacheLabel"] = state._cache_label(
-            cache_strategy=str(state.runtime.loaded_model.cacheStrategy),
-            bits=int(state.runtime.loaded_model.cacheBits),
-            fp16_layers=int(state.runtime.loaded_model.fp16Layers),
+            cache_strategy=str(loaded.cacheStrategy),
+            bits=int(loaded.cacheBits),
+            fp16_layers=int(loaded.fp16Layers),
         )
-        session["cacheStrategy"] = state.runtime.loaded_model.cacheStrategy
-        session["cacheBits"] = state.runtime.loaded_model.cacheBits
-        session["fp16Layers"] = state.runtime.loaded_model.fp16Layers
-        session["fusedAttention"] = state.runtime.loaded_model.fusedAttention
-        session["fitModelInMemory"] = state.runtime.loaded_model.fitModelInMemory
-        session["contextTokens"] = state.runtime.loaded_model.contextTokens
-        session["speculativeDecoding"] = state.runtime.loaded_model.speculativeDecoding
-        session["dflashDraftModel"] = state.runtime.loaded_model.dflashDraftModel
-        session["treeBudget"] = state.runtime.loaded_model.treeBudget
+        session["cacheStrategy"] = loaded.cacheStrategy
+        session["cacheBits"] = loaded.cacheBits
+        session["fp16Layers"] = loaded.fp16Layers
+        session["fusedAttention"] = loaded.fusedAttention
+        session["fitModelInMemory"] = loaded.fitModelInMemory
+        session["contextTokens"] = loaded.contextTokens
+        session["speculativeDecoding"] = loaded.speculativeDecoding
+        session["dflashDraftModel"] = loaded.dflashDraftModel
+        session["treeBudget"] = loaded.treeBudget
         if session["title"] == "New chat":
             requested_title = str(request.title or "").strip()
             session["title"] = (
@@ -359,22 +374,22 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
                 if requested_title and requested_title != "New chat"
                 else state._auto_session_title(request.prompt, exclude_session_id=session["id"])
             )
-        model_tag = state.runtime.loaded_model.name if state.runtime.loaded_model else "unknown"
+        model_tag = loaded.name
         msg_count = len(history) + 1
         state.add_log("chat", "info", f"[{model_tag}] Running chat completion on conversation with {msg_count} messages.")
         state.add_log("chat", "info", f"[{model_tag}] Generating response...")
-        counted.begin()
-        effective_system_prompt = _compose_chat_system_prompt(request.systemPrompt, effective_thinking_mode)
-        doc_context, rag_citations = state._retrieve_session_context(session["id"], request.prompt)
-        if doc_context:
-            rag_preamble = (
-                "You have access to the following document context retrieved from the user's uploaded files. "
-                "Use it to answer their questions when relevant.\n\n--- DOCUMENT CONTEXT ---\n"
-                + doc_context
-                + "\n--- END CONTEXT ---"
-            )
-            effective_system_prompt = (rag_preamble + "\n\n" + effective_system_prompt).strip()
-            state.add_log("chat", "info", f"[{model_tag}] Injected {len(doc_context)} chars of document context.")
+
+    effective_system_prompt = _compose_chat_system_prompt(request.systemPrompt, effective_thinking_mode)
+    doc_context, rag_citations = state._retrieve_session_context(session["id"], request.prompt)
+    if doc_context:
+        rag_preamble = (
+            "You have access to the following document context retrieved from the user's uploaded files. "
+            "Use it to answer their questions when relevant.\n\n--- DOCUMENT CONTEXT ---\n"
+            + doc_context
+            + "\n--- END CONTEXT ---"
+        )
+        effective_system_prompt = (rag_preamble + "\n\n" + effective_system_prompt).strip()
+        state.add_log("chat", "info", f"[{model_tag}] Injected {len(doc_context)} chars of document context.")
 
     gen_start = time.perf_counter()
     try:
@@ -437,10 +452,10 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
     except Exception as exc:  # not only RuntimeError: an engine can also lose its connection or answer nonsense
         failure = reply_failure(state, exc)
         with state._lock:
-            if (session["messages"]
-                    and session["messages"][-1].get("role") == "user"
-                    and session["messages"][-1].get("text") == request.prompt):
-                session["messages"].pop()
+            own = _own_reply_index(session["messages"], user_message)  # just after it
+            if own and session["messages"][own - 1].get("text") == request.prompt and (
+                    session["messages"][own - 1].get("role") == "user"):
+                del session["messages"][own - 1]
                 session["updatedAt"] = state._time_label()
                 state._persist_sessions()
             state.add_log("chat", "error", f"[{model_tag}] Generation failed: {failure.text}")
@@ -464,7 +479,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
             assistant_message["toolCalls"] = tool_call_payloads
         if rag_citations:
             assistant_message["citations"] = rag_citations
-        session["messages"].append(assistant_message)
+        session["messages"].insert(_own_reply_index(session["messages"], user_message), assistant_message)
         session["updatedAt"] = state._time_label()
         state._promote_session(session)
         state.add_log(
@@ -522,16 +537,17 @@ def generate_stream(state: ChaosEngineState, request: GenerateRequest, app_reque
     ``keep_going`` marks a Keep going nudge (FU-191: run id, nudge number, cap, abort event, approval end);
     ``background`` runs a Studio turn on its thread without a response to relay (returns None).
     """
-    counted = ReplyCount(state)
+    counted, stop = ReplyCount(state), TurnStop(state)
     try:
-        return _start_stream(state, request, counted, app_request, keep_going, background)
-    except BaseException:  # the turn never started; from its start on, its own thread lowers the count
+        return _start_stream(state, request, counted, stop, app_request, keep_going, background)
+    except BaseException:  # the turn never started; from its start on, its own thread does this
         counted.end()
+        stop.end()
         raise
 
 
-def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: ReplyCount, app_request: Any,
-                  keep_going: dict[str, Any] | None, background: bool):
+def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: ReplyCount, stop: TurnStop,
+                  app_request: Any, keep_going: dict[str, Any] | None, background: bool):
     from backend_service import lead as _lead
 
     lead_project = None
@@ -559,8 +575,12 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
     else:
         kg_auto_until = keep_going.get("autoUntil")
     kg_abort = keep_going.get("abort") if keep_going is not None else None
+    # The state lock is held to read and to write the chat, never while the model loads, the documents are searched or
+    # the reply is written (BC-07). The count goes up first, so that no render unloads the model in between.
     with state._lock:
         session = state._ensure_session(request.sessionId, request.title)
+        counted.begin()
+        stop.begin(session["id"])  # before the load, so that Stop during it is seen
         launch_preferences = state._launch_preferences()
         effective_model_ref = request.modelRef or session.get("modelRef")
         effective_model_name = request.modelName or session.get("model")
@@ -632,27 +652,31 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         )
         if lead_pid is not None and state.runtime.loaded_model is not None:
             should_reload = False  # D0230: the lead works with the chat model that is loaded, and never swaps it
-        with _keep_going_start_guard(state, request.sessionId, keep_going is None):
-            if effective_model_ref and should_reload:
-                _load_for_chat(state, session_id=request.sessionId, request=LoadModelRequest(
-                    modelRef=effective_model_ref, modelName=effective_model_name,
-                    canonicalRepo=effective_canonical_repo,
-                    source=effective_source, backend=effective_backend, path=effective_path,
-                    cacheStrategy=desired_cache_strategy, cacheBits=desired_cache_bits,
-                    fp16Layers=desired_fp16_layers,
-                    fusedAttention=desired_fused_attention,
-                    fitModelInMemory=desired_fit_model, contextTokens=desired_context_tokens,
-                    speculativeDecoding=desired_speculative_decoding,
-                    treeBudget=desired_tree_budget,
-                    vision=_desired_vision(state, request, launch_preferences),
-                ))
 
-            if state.runtime.loaded_model is None:
-                raise HTTPException(status_code=409, detail="Load a model before sending prompts.")
-            _refuse_images_without_vision(state, request)
+    with _keep_going_start_guard(state, request.sessionId, keep_going is None):
+        if effective_model_ref and should_reload:
+            _load_for_chat(state, session_id=request.sessionId, request=LoadModelRequest(
+                modelRef=effective_model_ref, modelName=effective_model_name,
+                canonicalRepo=effective_canonical_repo,
+                source=effective_source, backend=effective_backend, path=effective_path,
+                cacheStrategy=desired_cache_strategy, cacheBits=desired_cache_bits,
+                fp16Layers=desired_fp16_layers,
+                fusedAttention=desired_fused_attention,
+                fitModelInMemory=desired_fit_model, contextTokens=desired_context_tokens,
+                speculativeDecoding=desired_speculative_decoding,
+                treeBudget=desired_tree_budget,
+                vision=_desired_vision(state, request, launch_preferences),
+            ))
 
-        _apply_canonical_hint(state, effective_canonical_repo)
+        loaded = state.runtime.loaded_model
+        if loaded is None:
+            raise HTTPException(status_code=409, detail="Load a model before sending prompts.")
+        _refuse_images_without_vision(state, request)
 
+    _apply_canonical_hint(state, effective_canonical_repo)
+
+    with state._lock:
+        session = _still_there(state, session)
         afresh = keep_going is not None and keep_going.get("afresh")
         # Kept so the window can be cut again once the turn's tools and full system prompt are known (B0231).
         history_messages, engine_prompt = with_unanswered_joined(
@@ -685,28 +709,28 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         # strategy, context, thinking mode) still updates so the
         # picked model's runtime profile is reflected on this turn.
         if not getattr(request, "oneTurnOverride", False):
-            session["model"] = state.runtime.loaded_model.name
-            session["modelRef"] = state.runtime.loaded_model.ref
-            session["canonicalRepo"] = state.runtime.loaded_model.canonicalRepo
-            session["modelSource"] = state.runtime.loaded_model.source
-            session["modelPath"] = state.runtime.loaded_model.path
-            session["modelBackend"] = state.runtime.loaded_model.backend
+            session["model"] = loaded.name
+            session["modelRef"] = loaded.ref
+            session["canonicalRepo"] = loaded.canonicalRepo
+            session["modelSource"] = loaded.source
+            session["modelPath"] = loaded.path
+            session["modelBackend"] = loaded.backend
         if not request.voiceTurn:  # a voice call's Thinking Off is for that turn only
             session["thinkingMode"] = effective_thinking_mode
         session["cacheLabel"] = state._cache_label(
-            cache_strategy=str(state.runtime.loaded_model.cacheStrategy),
-            bits=int(state.runtime.loaded_model.cacheBits),
-            fp16_layers=int(state.runtime.loaded_model.fp16Layers),
+            cache_strategy=str(loaded.cacheStrategy),
+            bits=int(loaded.cacheBits),
+            fp16_layers=int(loaded.fp16Layers),
         )
-        session["cacheStrategy"] = state.runtime.loaded_model.cacheStrategy
-        session["cacheBits"] = state.runtime.loaded_model.cacheBits
-        session["fp16Layers"] = state.runtime.loaded_model.fp16Layers
-        session["fusedAttention"] = state.runtime.loaded_model.fusedAttention
-        session["fitModelInMemory"] = state.runtime.loaded_model.fitModelInMemory
-        session["contextTokens"] = state.runtime.loaded_model.contextTokens
-        session["speculativeDecoding"] = state.runtime.loaded_model.speculativeDecoding
-        session["dflashDraftModel"] = state.runtime.loaded_model.dflashDraftModel
-        session["treeBudget"] = state.runtime.loaded_model.treeBudget
+        session["cacheStrategy"] = loaded.cacheStrategy
+        session["cacheBits"] = loaded.cacheBits
+        session["fp16Layers"] = loaded.fp16Layers
+        session["fusedAttention"] = loaded.fusedAttention
+        session["fitModelInMemory"] = loaded.fitModelInMemory
+        session["contextTokens"] = loaded.contextTokens
+        session["speculativeDecoding"] = loaded.speculativeDecoding
+        session["dflashDraftModel"] = loaded.dflashDraftModel
+        session["treeBudget"] = loaded.treeBudget
         if session["title"] == "New chat":
             requested_title = str(request.title or "").strip()
             session["title"] = (
@@ -717,41 +741,41 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         # Saved now, not when the reply ends: a reload while the turn runs (or waits on a plan card) lists the
         # thread by its first message, not "New chat".
         state._persist_sessions()
-        model_tag = state.runtime.loaded_model.name
+        model_tag = loaded.name
         state.add_log("chat", "info", f"[{model_tag}] Streaming response...")
-        counted.begin()
-        # Hotfix (2026-05-01 v2): vision input has no working path
-        # on either runtime today. The MLX worker subprocess never
-        # wired images, and `_resolve_gguf_path` strips mmproj
-        # projector files so llama-server never gets `--mmproj`.
-        # Until mmproj wiring lands (Phase 2.6+ work), the
-        # `visionEnabled` flag on LoadedModelInfo stays False on
-        # every load and we strip + warn loudly here. The capability
-        # resolver also demotes vision via this same flag so the
-        # composer hides the attach button — this branch is the
-        # belt-and-braces for legacy clients that bypass the gate.
-        if request.images and not state.runtime.loaded_model.visionEnabled:
-            engine_label = state.runtime.loaded_model.engine or "current"
-            state.add_log(
-                "chat", "warning",
-                f"[{model_tag}] Stripped {len(request.images)} attached "
-                f"image(s): the {engine_label} runtime has no mmproj "
-                "vision projector wired up, so images would be silently "
-                "dropped and the model would hallucinate. Vision support "
-                "lands with the mmproj loader.",
-            )
-            request.images = None
-        effective_system_prompt = _compose_chat_system_prompt(request.systemPrompt, effective_thinking_mode)
-        doc_context, stream_rag_citations = state._retrieve_session_context(session["id"], request.prompt)
-        if doc_context:
-            rag_preamble = (
-                "You have access to the following document context retrieved from the user's uploaded files. "
-                "Use it to answer their questions when relevant.\n\n--- DOCUMENT CONTEXT ---\n"
-                + doc_context
-                + "\n--- END CONTEXT ---"
-            )
-            effective_system_prompt = (rag_preamble + "\n\n" + effective_system_prompt).strip()
-            state.add_log("chat", "info", f"[{model_tag}] Injected {len(doc_context)} chars of document context.")
+
+    # Hotfix (2026-05-01 v2): vision input has no working path
+    # on either runtime today. The MLX worker subprocess never
+    # wired images, and `_resolve_gguf_path` strips mmproj
+    # projector files so llama-server never gets `--mmproj`.
+    # Until mmproj wiring lands (Phase 2.6+ work), the
+    # `visionEnabled` flag on LoadedModelInfo stays False on
+    # every load and we strip + warn loudly here. The capability
+    # resolver also demotes vision via this same flag so the
+    # composer hides the attach button — this branch is the
+    # belt-and-braces for legacy clients that bypass the gate.
+    if request.images and not loaded.visionEnabled:
+        engine_label = loaded.engine or "current"
+        state.add_log(
+            "chat", "warning",
+            f"[{model_tag}] Stripped {len(request.images)} attached "
+            f"image(s): the {engine_label} runtime has no mmproj "
+            "vision projector wired up, so images would be silently "
+            "dropped and the model would hallucinate. Vision support "
+            "lands with the mmproj loader.",
+        )
+        request.images = None
+    effective_system_prompt = _compose_chat_system_prompt(request.systemPrompt, effective_thinking_mode)
+    doc_context, stream_rag_citations = state._retrieve_session_context(session["id"], request.prompt)
+    if doc_context:
+        rag_preamble = (
+            "You have access to the following document context retrieved from the user's uploaded files. "
+            "Use it to answer their questions when relevant.\n\n--- DOCUMENT CONTEXT ---\n"
+            + doc_context
+            + "\n--- END CONTEXT ---"
+        )
+        effective_system_prompt = (rag_preamble + "\n\n" + effective_system_prompt).strip()
+        state.add_log("chat", "info", f"[{model_tag}] Injected {len(doc_context)} chars of document context.")
 
     chaosengine = state
     owner_to_lead = lead_project is not None and keep_going is None
@@ -759,30 +783,10 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
     available_tools = request.availableTools
     gen_start = time.perf_counter()
     session_id_for_cancel = session["id"]
-    # This turn's own stop: set when its window is gone, or when Stop was asked and a newer turn of this chat takes over
-    # the chat's cancel flag before this one has seen it.
-    stop = threading.Event()
-    with state._lock:
-        turn_stops = state.__dict__.setdefault("_chat_turn_stops", {})
-        previous = turn_stops.get(session_id_for_cancel)
-        if previous is not None and chaosengine.is_chat_cancel_requested(session_id_for_cancel):
-            previous.set()
-        turn_stops[session_id_for_cancel] = stop
-        # Reset any stale cancellation flag from a prior turn so this fresh
-        # generation isn't aborted before it starts.
-        chaosengine.clear_chat_cancel(session_id_for_cancel)
-
-    def _forget_stop() -> None:
-        with state._lock:
-            if turn_stops.get(session_id_for_cancel) is stop:  # else the flag is a newer turn's
-                del turn_stops[session_id_for_cancel]
-                chaosengine.clear_chat_cancel(session_id_for_cancel)
 
     def _cancel_requested() -> bool:
         # Stop in the app, or (a Keep going nudge) the run ended meanwhile: the user's new message wins.
-        return (stop.is_set() or bool(kg_abort and kg_abort.is_set())
-                or (turn_stops.get(session_id_for_cancel) is stop
-                    and chaosengine.is_chat_cancel_requested(session_id_for_cancel)))
+        return bool(kg_abort and kg_abort.is_set()) or stop.asked()
 
     # D-60, D0230: studio tools for a project lead's turn, with the approve-the-plan gate and the lead's rules.
     studio_registry = None
@@ -1005,7 +1009,9 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             return f"data: {json.dumps({'token': merged})}\n\n"
 
         try:
-            if enable_tools:
+            if _cancel_requested():  # Stop while the model was loading or the documents were searched
+                cancelled = True
+            elif enable_tools:
                 from backend_service.agent import run_agent_loop_streaming
                 engine_stream = run_agent_loop_streaming(
                     generate_fn=chaosengine.runtime.generate,
@@ -1246,7 +1252,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                 turn_result["error"] = failure.text
                 chaosengine.add_log("chat", "error", f"[{model_tag}] Streaming failed: {failure.text}")
         finally:
-            _forget_stop()
+            stop.end()
 
         # Flush any tokens still buffered by the coalescer before the
         # terminal done / cancelled / error events (covers normal end + all breaks).
@@ -1267,7 +1273,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         if failure is not None and not has_reply:
             with chaosengine._lock:
                 _keep_unanswered(failure.text)
-                last_frame = json.dumps({**failure.frame(), **unsaved_notice(chaosengine), "session": session,
+                last_frame = json.dumps({**failure.frame(), "session": session,
                                          "runtime": chaosengine.runtime.status(
                     active_requests=chaosengine.active_requests,
                     requests_served=chaosengine.requests_served,
@@ -1351,8 +1357,8 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             chaosengine._persist_sessions()
 
             done_payload = {
-                **(failure.frame() if failure is not None else {"done": True}),
-                **unsaved_notice(chaosengine),
+                # A failure has its own message to show; that the chats are not saved comes with the next reply then.
+                **(failure.frame() if failure is not None else {"done": True, **unsaved_notice(chaosengine)}),
                 "session": session,
                 "assistant": assistant_message,
                 "runtime": chaosengine.runtime.status(
@@ -1393,7 +1399,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             yield f"data: {json.dumps({'error': error_text(exc)})}\n\n"
         finally:
             counted.end()
-            _forget_stop()
+            stop.end()
             turn_ended(session_id_for_cancel)
             studio_live.end(session_id_for_cancel, live)
 
@@ -1416,7 +1422,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                    "modelMissing": bool(error) and loaded is None},
         ))
 
-    gone = threading.Event() if is_studio else stop
+    gone = threading.Event() if is_studio else stop.event
     if background:
         gone.set()  # a Keep going nudge: nobody relays this turn's frames
     turn_started(session_id_for_cancel)

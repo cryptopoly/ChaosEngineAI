@@ -278,63 +278,63 @@ def _chat_completion(
 
     msg_count = len(request.messages)
 
-    with state._lock:
-        if not names_known_model(state, request.model):
-            raise ModelNotFound(str(request.model).strip())
-        if state.runtime.loaded_model is None:
-            from backend_service.state.generation import _refuse_while_chat_model_away
+    # Counted before the model loads, so that no render unloads it in between; the state lock is not held for the load.
+    counted.begin()
+    if not names_known_model(state, request.model):
+        raise ModelNotFound(str(request.model).strip())
+    if state.runtime.loaded_model is None:
+        from backend_service.state.generation import _refuse_while_chat_model_away
 
-            _refuse_while_chat_model_away(state)
-        launch_preferences = state._launch_preferences()
-        if state.runtime.loaded_model is None and request.model:
-            state.add_log(
-                "server", "info",
-                f"[{request.model}] Auto-loading model for /v1/chat/completions...",
-            )
-            # A model that is not on this machine (or fails to load) is the caller's 409, not a bare 500.
-            try:
-                state.load_model(
-                    LoadModelRequest(
-                        modelRef=request.model,
-                        modelName=request.model,
-                        canonicalRepo=state._resolve_canonical_repo(
-                            model_ref=request.model,
-                            path=None,
-                            canonical_repo=None,
-                        ),
-                        source="openai",
-                        backend="auto",
-                        cacheStrategy=launch_preferences["cacheStrategy"],
-                        cacheBits=launch_preferences["cacheBits"],
-                        fp16Layers=launch_preferences["fp16Layers"],
-                        fusedAttention=launch_preferences["fusedAttention"],
-                        fitModelInMemory=launch_preferences["fitModelInMemory"],
-                        contextTokens=launch_preferences["contextTokens"],
-                        vision=bool(launch_preferences.get("vision", False)),
-                    )
-                )
-            except RuntimeError as exc:
-                raise HTTPException(status_code=409, detail=str(exc)) from exc
-        if state.runtime.loaded_model is None:
-            raise HTTPException(
-                status_code=409,
-                detail="Load a model before calling /v1/chat/completions.",
-            )
-
-        try:
-            target_engine, target_info = state.runtime.get_engine_for_request(request.model)
-        except RuntimeError as exc:
-            raise HTTPException(status_code=409, detail=str(exc)) from exc
-
-        counted.begin()
-        model_ref = target_info.ref
-        model_tag = target_info.name
-        completion_id = f"chatcmpl-{uuid.uuid4().hex[:24]}"
-        created = int(time.time())
+        _refuse_while_chat_model_away(state)
+    launch_preferences = state._launch_preferences()
+    if state.runtime.loaded_model is None and request.model:
         state.add_log(
             "server", "info",
-            f"[{model_tag}] Running chat completion on conversation with {msg_count} messages.",
+            f"[{request.model}] Auto-loading model for /v1/chat/completions...",
         )
+        # A model that is not on this machine (or fails to load) is the caller's 409, not a bare 500.
+        try:
+            state.load_model(
+                LoadModelRequest(
+                    modelRef=request.model,
+                    modelName=request.model,
+                    canonicalRepo=state._resolve_canonical_repo(
+                        model_ref=request.model,
+                        path=None,
+                        canonical_repo=None,
+                    ),
+                    source="openai",
+                    backend="auto",
+                    cacheStrategy=launch_preferences["cacheStrategy"],
+                    cacheBits=launch_preferences["cacheBits"],
+                    fp16Layers=launch_preferences["fp16Layers"],
+                    fusedAttention=launch_preferences["fusedAttention"],
+                    fitModelInMemory=launch_preferences["fitModelInMemory"],
+                    contextTokens=launch_preferences["contextTokens"],
+                    vision=bool(launch_preferences.get("vision", False)),
+                )
+            )
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if state.runtime.loaded_model is None:
+        raise HTTPException(
+            status_code=409,
+            detail="Load a model before calling /v1/chat/completions.",
+        )
+
+    try:
+        target_engine, target_info = state.runtime.get_engine_for_request(request.model)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    model_ref = target_info.ref
+    model_tag = target_info.name
+    completion_id = f"chatcmpl-{uuid.uuid4().hex[:24]}"
+    created = int(time.time())
+    state.add_log(
+        "server", "info",
+        f"[{model_tag}] Running chat completion on conversation with {msg_count} messages.",
+    )
 
     # Phase 2.13: build a sampler dict from OpenAI-shaped fields. The
     # runtime accepts the same llama-server key names so we map field

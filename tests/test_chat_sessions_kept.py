@@ -60,8 +60,10 @@ class FullDiskTests(_Base):
         self.assertIsNone(self.stream()[-1].get("notSaved"))
         self.assertEqual(self.logged("Chats are saved again"), 1)
         self.assertEqual(len(self.saved()), 6)  # everything said meanwhile is there
-        self.runtime.fail_at = 0
         with mock.patch("backend_service.app._save_chat_sessions", side_effect=full):
+            self.runtime.fail_at = 0
+            self.assertIsNone(self.stream()[-1].get("notSaved"))  # a failed reply has its own message to show
+            self.runtime.fail_at = None
             self.assertTrue(self.stream()[-1].get("notSaved"))
 
 

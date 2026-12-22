@@ -219,7 +219,7 @@ describe("generateChatStream: Stop is not a timeout", () => {
 });
 
 /** Run a stream and keep what it reports. */
-function record(payload: Parameters<typeof generateChatStream>[0]) {
+function record(payload: Parameters<typeof generateChatStream>[0], more: { onNotSaved?: () => void } = {}) {
   const errors: Array<[string, ReplyFailure]> = [];
   let text = "";
   let cancelled = 0;
@@ -229,6 +229,7 @@ function record(payload: Parameters<typeof generateChatStream>[0]) {
     onDone: () => { done += 1; },
     onCancelled: () => { cancelled += 1; },
     onError: (message, failure) => errors.push([message, failure]),
+    ...more,
   });
   return { over, errors, text: () => text, cancelled: () => cancelled, done: () => done };
 }
@@ -348,6 +349,16 @@ describe("generateChatStream: how a reply failed (SC-5)", () => {
     expect(run.errors).toEqual([["Tide 8B stopped working.", {
       kind: "failed", modelStopped: "Tide 8B", session: { id: "s1" }, runtime: { state: "idle" },
     }]]);
+  });
+
+  it("says that the chats cannot be saved, and the reply is still a finished one (BC-23)", async () => {
+    vi.stubGlobal("fetch", makeFetchMock([{ done: true, notSaved: true, session: { id: "s1" } }]));
+    const onNotSaved = vi.fn();
+    const run = record({ prompt: "hi" }, { onNotSaved });
+    await run.over;
+    expect(onNotSaved).toHaveBeenCalledTimes(1);
+    expect(run.done()).toBe(1);
+    expect(run.errors).toEqual([]);
   });
 
   it("a message the backend did not take is told apart from one whose reply failed", async () => {

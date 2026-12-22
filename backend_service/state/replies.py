@@ -47,6 +47,39 @@ class ReplyCount:
         self.end()
 
 
+class TurnStop:
+    """One chat turn's own stop. ``event`` is set when its window is gone, or when Stop was asked and a newer turn of
+    the chat takes over the chat's cancel flag before this one has seen it. In force from ``begin``, which comes before
+    the turn loads its model, to ``end``."""
+
+    def __init__(self, state: Any) -> None:
+        self.event = threading.Event()
+        self._state = state
+        self._session_id: str | None = None
+
+    def begin(self, session_id: str) -> None:
+        with self._state._lock:  # noqa: SLF001
+            self._session_id = session_id
+            turns = self._state.__dict__.setdefault("_chat_turn_stops", {})
+            previous = turns.get(session_id)
+            if previous is not None and self._state.is_chat_cancel_requested(session_id):
+                previous.event.set()
+            turns[session_id] = self
+            self._state.clear_chat_cancel(session_id)  # a Stop meant for an earlier turn does not end this one
+
+    def _in_force(self) -> bool:
+        return self._session_id is not None and self._state._chat_turn_stops.get(self._session_id) is self  # noqa: SLF001
+
+    def asked(self) -> bool:
+        return self.event.is_set() or (self._in_force() and self._state.is_chat_cancel_requested(self._session_id))
+
+    def end(self) -> None:
+        with self._state._lock:  # noqa: SLF001
+            if self._in_force():  # else the flag is a newer turn's
+                del self._state._chat_turn_stops[self._session_id]  # noqa: SLF001
+                self._state.clear_chat_cancel(self._session_id)
+
+
 # A chat reply sends this while it has nothing else to say, so the page can tell a model that still reads the prompt
 # (or loads, or waits for a tool) from a backend that is gone. A comment line, which every reader of events skips.
 STILL_WORKING_FRAME = ": still working\n\n"

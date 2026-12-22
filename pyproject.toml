@@ -52,7 +52,7 @@ dflash-mlx = ["dflash-mlx @ git+https://github.com/bstnxbt/dflash-mlx.git@9ca002
 desktop = [
     "fastapi>=0.115.0",
     "huggingface-hub>=0.26.0",
-    "pypdf>=6.21.4",
+    "pypdf>=7.4.2",
     "psutil>=5.9.0",
     "python-multipart>=0.0.31",
     # Reads the front matter of an imported skill (backend_service/skills/importer.py).

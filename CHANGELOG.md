@@ -195,6 +195,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 ### Security
 
+- The PDF reader is pypdf 7.4.2: a crafted PDF could use up the memory in the earlier version (GHSA-vxwm-8m4v-3m2w). The app refuses an older one.
 - The WSL bridge runs bash with `--exec` (a command-injection fix); agent image, start-frame and audio inputs (lip sync and transcribe included) are held to upload handles and app outputs, so an agent cannot read another file on the machine; ffmpeg is given a protocol whitelist and zip members are checked by their stored name, refusing backslash paths and drive letters (security review 2026-11-20, FU-530 to FU-534).
 - Privacy: images and videos made from an input image carried the full local path, including the account name, in their embedded settings. They now carry the file name only.
 - Hugging Face library usage reporting is off by default (`HF_HUB_DISABLE_TELEMETRY=1`; set it to `0` to opt back in).

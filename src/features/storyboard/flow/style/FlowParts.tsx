@@ -10,6 +10,8 @@ import { MediaViewer } from "../../MediaViewer";
 import { ProjectImage } from "../../ProjectMedia";
 import { ClockIcon, ExpandIcon, InfoIcon, PenIcon, WarnIcon } from "./FlowIcons";
 import { COUNTS, isOwn, timeFacts } from "./flowRefsLogic";
+// The tile's own rules are the Pictures step's (FE-2).
+import "../pictures/making.css";
 import "./flowRefs.css";
 import { WriterPick } from "../rest/DoTheRest";
 
@@ -107,7 +109,7 @@ export interface CandidateTilesProps {
 export function CandidateTiles({ projectId, candidates, picked, pending, label, inUse, portrait, aspect, disabled, writerPicks, onPick }: CandidateTilesProps) {
   const { t } = useTranslation("studio");
   const [viewing, setViewing] = useState<number | null>(null);
-  const shape = aspect && !portrait ? ({ "--flow-ar": aspect } as CSSProperties) : undefined;
+  const shape = aspect && !portrait ? ({ "--flow-ratio": aspect } as CSSProperties) : undefined;
   const inUseName = t("flow.style.inUse", { defaultValue: "In the film" });
   const shown = [
     ...(inUse ? [{ rel: inUse.path, version: inUse.hash, label: inUseName }] : []),

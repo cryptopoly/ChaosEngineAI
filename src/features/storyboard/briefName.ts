@@ -22,11 +22,16 @@ const NAME_CHARS = 40;
 /** Sentences of a brief read for its story. */
 const SENTENCES = 6;
 
+/** The dot after "Mr", "Dr" or "St" ends no sentence: it is another character while a brief is read. */
+const TITLE_DOT = /(?<![\p{L}\p{N}])((?:[Mm]rs?|[Mm]s|[Mm]x|[Dd]ra?|[Ss]te?|[Pp]rof|[Ss]ra?|[Ss]rta|[Mm]t|[Ll]t|[Ss]gt|[Cc]apt|[Rr]ev|[Hh]r|[Mm]me|[Mm]lle|vs)(?=\.\s+\p{L})|M(?=\.\s+\p{Lu}))\./gu;
+const undotted = (brief: string) => brief.replace(TITLE_DOT, "$1\u2024");
+const dotted = (text: string) => text.replace(/\u2024/g, ".");
+
 const list = (source: string) => new RegExp(`^(?:${source})$`, "u");
 
 /** What is being made. */
 const NOUN = list(
-  "trailers?|teasers?|films?|movies?|videos?|clips?|adverts?|advertisements?|ads?|commercials?|promos?|reels?|shorts?|loops?|spots?|animations?|montage|documentary|explainer"
+  "trailers?|teasers?|films?|movies?|videos?|clipe?s?|adverts?|advertisements?|ads?|commercials?|promos?|reels?|shorts?|loops?|spots?|animations?|montage|documentary|explainer"
   + "|\\p{L}+(?:trailer|film|video|werbung|spot)s?|werbung|vorschau|dokumentation|annonce|vidéos?|métrages?|publicités?|pub|documentaire"
   + "|tráiler|avance|películas?|corto|cortometraje|vídeos?|anuncio|documental|animación|filmes?|curta|metragem|anúncio|comercial|documentário|animação|videoclipe?"
   + "|трейлер\\p{L}*|тизер\\p{L}*|\\p{L}*фильм\\p{L}*|\\p{L}*ролик\\p{L}*|видео|реклам[аы]|клип\\p{L}*|короткометражк\\p{L}*|анимаци\\p{L}*",
@@ -82,7 +87,7 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u;
 const C_ADVERT = /(?:広告|广告片?|廣告片?|광고|予告編|预告片|預告片|예고편|宣传片|宣傳片)$/u;
 const C_NOUN = "(?:予告編|予告|トレーラー|ティザー|短編映画|映画|短編|動画|ビデオ|ムービー|CM|広告|アニメ|映像|ドキュメンタリー|纪录片|紀錄片|다큐멘터리|预告片|預告片|预告|預告|宣传片|宣傳片|微电影|微電影|短片|影片|视频|視頻|电影|電影|广告片?|廣告片?|动画片?|動畫片?|예고편|트레일러|티저|단편 ?영화|영화|단편|동영상|영상|비디오|광고|애니메이션|뮤직비디오)+";
 // "20秒", "一分半", "1分30秒", "이십 초", "1분 반"; "이 분" alone is also "this person".
-const C_NUMBER = "(?:\\d+(?:[.,]\\d+)?|[一二三四五六七八九十百两兩半]+|[일이삼사오육칠팔구]?[십백][일이삼사오육칠팔구십]*|[일삼사오육칠팔구]|이(?= ?분 ?(?:짜리|반|[\\d일이삼사오육칠팔구십]+ ?초)))";
+const C_NUMBER = "(?:[\\d０-９]+(?:[.,][\\d０-９]+)?|[一二三四五六七八九十百两兩半]+|[일이삼사오육칠팔구]?[십백][일이삼사오육칠팔구십]*|[일삼사오육칠팔구]|이(?= ?분 ?(?:짜리|반|[\\d일이삼사오육칠팔구십]+ ?초)))";
 const C_LENGTH = `(?:[约約] ?|약 ?)?${C_NUMBER} ?(?:秒钟|秒鐘|秒間|秒|分钟|分鐘|分間|分|초|분)(?:半[钟鐘]?| ?반)?(?: ?${C_NUMBER} ?[秒초][钟鐘間]?)?(?:짜리)?`;
 const C_LOOK = "(?:短い|縦型の?|横型の?|竖屏的?|豎屏的?|横屏的?|短的?|짧은|세로|가로)";
 const C_ASK = "[请請]?(?:帮我|幫我)?(?:制作|製作|做|拍|生成|创建|創建)?(?:一[部支段个個条條])?";
@@ -220,6 +225,11 @@ const CALLED = /\p{L}[\s,]+(?:(?:called|titled|entitled)\s+((?:\p{Lu}|\d)[^\s,.;
 
 /** The title the brief gives, in quotes or by name; null when it gives none. */
 export function givenTitle(brief: string): string | null {
+  const title = titleIn(undotted(brief));
+  return title && dotted(title);
+}
+
+function titleIn(brief: string): string | null {
   let first: { at: number; text: string } | null = null;
   for (const pattern of QUOTED) {
     const match = pattern.exec(brief);
@@ -275,6 +285,8 @@ const GRAMMAR = [
     "не очень был была было хочет может должен должна",
   ],
 ].map((sets) => sets.map((source) => new Set(source.split(" "))));
+/** "of": after a word with a capital it goes on with a name ("Chuva de neon"). */
+const OF = list("of|de|del|du|des|do|da|dos|das|di");
 const isLink = (word: string, links: Set<string>) => links.has(bare(word)) || /^(?:d|qu|jusqu)['’]/.test(bare(word));
 
 /** The words of the brief's language: the one most of its small words are from. */
@@ -290,9 +302,10 @@ function openingName(said: string[], [links, articles, helpers]: Set<string>[]):
   const stop = said.findIndex((word, i) => (i >= 1 && /[.;:!?]$/.test(word)) || (i >= 2 && word.endsWith(",")));
   let kept = stop < 0 ? said : said.slice(0, stop + 1);
   let cut = 0;
+  const goesOn = (i: number) => OF.test(bare(kept[i])) && /^[^\p{L}]*\p{Lu}/u.test(kept[i - 1]);
   if (kept.length > NAME_WORDS) {
     // Too long for a name: cut before the last linking word in reach ("Two robots fall in love | on a rooftop").
-    for (let i = 3; i < Math.min(kept.length, NAME_REACH); i += 1) if (isLink(kept[i], links)) cut = i;
+    for (let i = 3; i < Math.min(kept.length, NAME_REACH); i += 1) if (isLink(kept[i], links) && !goesOn(i)) cut = i;
     if (!cut && kept.length > NAME_REACH) cut = kept.findIndex((word, i) => i >= NAME_REACH && i <= NAME_LONGEST && isLink(word, links));
     if (cut > 0) kept = kept.slice(0, cut);
     else if (kept.length > NAME_LONGEST) return "";
@@ -327,7 +340,11 @@ function storyInCjk(sentence: string, later: boolean): string {
  * (`isDescription` then keeps that off the title cards); empty when it does not say that either.
  */
 export function briefName(brief: string): string {
-  const title = givenTitle(brief);
+  return dotted(nameIn(undotted(brief)));
+}
+
+function nameIn(brief: string): string {
+  const title = titleIn(brief);
   if (title) return title;
   if (!bare(brief)) return oneLine(brief);
   const grammar = grammarOf(brief);

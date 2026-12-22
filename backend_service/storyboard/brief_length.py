@@ -105,10 +105,13 @@ _KO_WORD = re.compile(
     rf"|({_KO_DIGIT})(?=\s*분\s*(?:짜리|반(?!{_L})|(?:[0-9]+|[일이삼사오육칠팔구십]+)\s*초)))")
 
 # ---- rewriting ----
-# Not lengths: a decade ("in the 1980s", "the '70s", "late 90s", "a 90s-style advert", "los 80s"; read as one, the lead
-# was told the film was 1980 s long and asked for hundreds of shots) and a time of day ("8点30分", "7時10分", "8시 5분").
+# Not lengths: a decade ("in the 1980s", "the '70s", "the 80s and 90s", "a 90s-style advert", "los 80s"; read as one, the
+# lead was told the film was 1980 s long and asked for hundreds of shots), an age ("in her 30s", but not "our 30s ad")
+# and a time of day ("8点30分", "7時10分", "8시 5분").
 _NOT_LENGTH = re.compile(
-    r"\b\d{4}s\b|(?:\b(?:the|early|mid|late|los|os|años|anos|estilo)[\s-]+|['’])\d0s\b"
+    r"\b\d{4}s\b|(?:\b(?:the|early|mid|late|los|os|años|anos|estilo)[\s-]+|['’]|\b(?:his|her|their|my|your|our|its|sus|seus)[\s-]+"
+    r"(?!\d0s[\s-]+(?:ads?|adverts?|films?|movie|videos?|trailer|teaser|spots?|clips?|commercial|promo)\b))"
+    r"\d0s(?:(?:\s*[,/–-]\s*|\s+(?:and|or|to|y|e)\s+)\d0s)*\b"
     r"|\b\d0s[\s-]*(?:style|styled|era|inspired|themed|look|feel|vibe|aesthetic|music|fashion|nostalgia|stil)\b"
     r"|\d{1,2}\s*[点點時时시]\s*\d{1,2}\s*[分분]", re.I)
 _HALF_MINUTE = re.compile(

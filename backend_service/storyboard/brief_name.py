@@ -22,7 +22,7 @@ def _opens(source: str) -> re.Pattern[str]:
 
 
 NOUN = _list(  # what is being made
-    r"trailers?|teasers?|films?|movies?|videos?|clips?|adverts?|advertisements?|ads?|commercials?|promos?|reels?|shorts?|loops?|spots?|animations?|montage|documentary|explainer"
+    r"trailers?|teasers?|films?|movies?|videos?|clipe?s?|adverts?|advertisements?|ads?|commercials?|promos?|reels?|shorts?|loops?|spots?|animations?|montage|documentary|explainer"
     r"|@+(?:trailer|film|video|werbung|spot)s?|werbung|vorschau|dokumentation|annonce|vidéos?|métrages?|publicités?|pub|documentaire"
     r"|tráiler|avance|películas?|corto|cortometraje|vídeos?|anuncio|documental|animación|filmes?|curta|metragem|anúncio|comercial|documentário|animação|videoclipe?"
     r"|трейлер@*|тизер@*|@*фильм@*|@*ролик@*|видео|реклам[аы]|клип@*|короткометражк@*|анимаци@*")
@@ -172,12 +172,23 @@ _CALLED = re.compile(
     rf"\s+({_UPPER}[^\s,.;:!?]*(?:\s+(?!(?:über|für|mit|sur|pour|avec|sobre|para|con|com|обо?|о|про|для|со?)\s)[^\s,.;:!?]+){{0,7}}))")
 
 
+# The dot after "Mr", "Dr" or "St" ends no sentence: it is another character while a brief is read.
+_TITLE_DOT = re.compile(
+    r"(?<![^\W_])((?:[Mm]rs?|[Mm]s|[Mm]x|[Dd]ra?|[Ss]te?|[Pp]rof|[Ss]ra?|[Ss]rta|[Mm]t|[Ll]t|[Ss]gt|[Cc]apt|[Rr]ev|[Hh]r"
+    rf"|[Mm]me|[Mm]lle|vs)(?=\.\s+[^\W\d_])|M(?=\.\s+{_UPPER}))\.")
+
+
 def _one_line(text: str) -> str:
     return " ".join(text.split())[:200].strip()
 
 
 def given_title(brief: str) -> str | None:
     """The title the brief gives, in quotes or by name; None when it gives none."""
+    title = _title_in(_TITLE_DOT.sub("\\1\u2024", brief))
+    return title and title.replace("\u2024", ".")
+
+
+def _title_in(brief: str) -> str | None:
     quoted = [(m.start(), _one_line(m.group(1))) for m in (pattern.search(brief) for pattern in _QUOTED) if m]
     quoted = [found for found in quoted if found[1]]
     if quoted:

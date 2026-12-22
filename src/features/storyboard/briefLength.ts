@@ -93,10 +93,10 @@ const KO_WORD = new RegExp(
 );
 
 // ---- rewriting ----
-// Not lengths: a decade ("in the 1980s", "the '70s", "late 90s", "a 90s-style advert", "los 80s") and a time of day
-// ("8点30分", "7時10分", "8시 5분").
+// Not lengths: a decade ("in the 1980s", "the '70s", "the 80s and 90s", "a 90s-style advert", "los 80s"), an age ("in
+// her 30s", but not "our 30s ad") and a time of day ("8点30分", "7時10分", "8시 5분").
 const NOT_LENGTH =
-  /\b\d{4}s\b|(?:\b(?:the|early|mid|late|los|os|años|anos|estilo)[\s-]+|['’])\d0s\b|\b\d0s[\s-]*(?:style|styled|era|inspired|themed|look|feel|vibe|aesthetic|music|fashion|nostalgia|stil)\b|\d{1,2}\s*[点點時时시]\s*\d{1,2}\s*[分분]/gi;
+  /\b\d{4}s\b|(?:\b(?:the|early|mid|late|los|os|años|anos|estilo)[\s-]+|['’]|\b(?:his|her|their|my|your|our|its|sus|seus)[\s-]+(?!\d0s[\s-]+(?:ads?|adverts?|films?|movie|videos?|trailer|teaser|spots?|clips?|commercial|promo)\b))\d0s(?:(?:\s*[,/–-]\s*|\s+(?:and|or|to|y|e)\s+)\d0s)*\b|\b\d0s[\s-]*(?:style|styled|era|inspired|themed|look|feel|vibe|aesthetic|music|fashion|nostalgia|stil)\b|\d{1,2}\s*[点點時时시]\s*\d{1,2}\s*[分분]/gi;
 const HALF_MINUTE = new RegExp(
   "(?<!\\p{L})(?<!and a )(?<!and-a-)(?<!und eine )"
   + "(?:half[\\s-]+a[\\s-]+minute|half[\\s-]+minute|halbe[nr]?\\s+minute|halbminütig\\p{L}*|demie?[\\s-]minute|(?<!\\by )medio\\s+minuto|(?<!\\be )meio\\s+minuto|пол[\\s-]?минуты|полуминутн\\p{L}*)(?!\\p{L})",

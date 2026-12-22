@@ -78,6 +78,12 @@
     { "brief": "一个故事", "seconds": null }
   ],
   "compound": [
+    { "brief": "A trailer about a woman in her 30s", "seconds": null },
+    { "brief": "A 20 second advert for runners in their 20s and 30s", "seconds": 20 },
+    { "brief": "Music of the 80s and 90s", "seconds": null },
+    { "brief": "A man in his late 40s walks home, 1 minute", "seconds": 60 },
+    { "brief": "Put the new shoe in our 30s ad", "seconds": 30 },
+    { "brief": "５分の映画", "seconds": 300 },
     { "brief": "1 min 30 s", "seconds": 90 },
     { "brief": "1 min 30 s ad", "seconds": 90 },
     { "brief": "A 1 minute 30 second ad for a cafe", "seconds": 90 },

@@ -1865,7 +1865,7 @@
       "automaticFast": "自动：最快（{name}）",
       "automaticLook": "自动：保持角色外观（{name}）",
       "automaticQuality": "自动：最佳质量（{name}）",
-      "stillTime": "{name}：{width} x {height} 下每张静帧约 {time}"
+      "stillTime": "{name}：{width} × {height} 下每张静帧约 {time}"
     },
     "editor": {
       "discard": "放弃更改",
@@ -2047,10 +2047,10 @@
       "draftTimed": "制作草稿 · 约 {time}",
       "withClips": "带片段的草稿",
       "draftPer": "每个草稿约 {time}。",
-      "draftTitleChoose": "用 {model} 以 {width} x {height} 快速生成静帧。选出你喜欢的镜头加入定稿，然后运行定稿渲染。",
+      "draftTitleChoose": "用 {model} 以 {width} × {height} 快速生成静帧。选出你喜欢的镜头加入定稿，然后运行定稿渲染。",
       "finalChosenTimed": "对 {n, plural, other {# 个选定镜头}} 进行定稿渲染 · 约 {time}",
       "finalChosen": "对 {n, plural, other {# 个选定镜头}} 进行定稿渲染",
-      "finalChosenTitle": "用 {model} 以 {width} x {height} 重新制作每个选定的镜头，再用新静帧生成它的片段。",
+      "finalChosenTitle": "用 {model} 以 {width} × {height} 重新制作每个选定的镜头，再用新静帧生成它的片段。",
       "chooseHint": "在镜头上使用“选入定稿”，即可把它加入定稿渲染。"
     },
     "preview": {

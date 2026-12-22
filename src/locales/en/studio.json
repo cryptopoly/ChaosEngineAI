@@ -1865,7 +1865,7 @@
       "automaticFast": "Automatic: fastest ({name})",
       "automaticLook": "Automatic: keeps a character's look ({name})",
       "automaticQuality": "Automatic: best quality ({name})",
-      "stillTime": "{name}: about {time} per still at {width} x {height}"
+      "stillTime": "{name}: about {time} per still at {width} × {height}"
     },
     "editor": {
       "discard": "Discard changes",
@@ -2047,10 +2047,10 @@
       "draftTimed": "Make drafts · about {time}",
       "withClips": "Drafts with clips",
       "draftPer": "About {time} per draft.",
-      "draftTitleChoose": "Quick stills with {model} at {width} x {height}. Choose the shots you like for final, then run the final pass.",
+      "draftTitleChoose": "Quick stills with {model} at {width} × {height}. Choose the shots you like for final, then run the final pass.",
       "finalChosenTimed": "Final pass on {n, plural, one {# chosen shot} other {# chosen shots}} · about {time}",
       "finalChosen": "Final pass on {n, plural, one {# chosen shot} other {# chosen shots}}",
-      "finalChosenTitle": "Makes each chosen shot again with {model} at {width} x {height}, then its clip from the new still.",
+      "finalChosenTitle": "Makes each chosen shot again with {model} at {width} × {height}, then its clip from the new still.",
       "chooseHint": "Use Choose for final on a shot to put it in the final pass."
     },
     "preview": {

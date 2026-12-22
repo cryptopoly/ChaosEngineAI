@@ -47,7 +47,7 @@ export function takeSize(quality: StoryboardTakeQuality | null | undefined): Sto
 }
 
 export function sizeText(size: StoryboardSize): string {
-  return `${size.width} x ${size.height}`;
+  return `${size.width} × ${size.height}`;
 }
 
 export interface DraftTag {

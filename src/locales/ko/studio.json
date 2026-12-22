@@ -1865,7 +1865,7 @@
       "automaticFast": "자동: 가장 빠름 ({name})",
       "automaticLook": "자동: 캐릭터의 모습을 유지({name})",
       "automaticQuality": "자동: 최고 품질 ({name})",
-      "stillTime": "{name}: {width} x {height}에서 정지 이미지 1장당 약 {time}"
+      "stillTime": "{name}: {width} × {height}에서 정지 이미지 1장당 약 {time}"
     },
     "editor": {
       "discard": "변경 내용 버리기",
@@ -2047,10 +2047,10 @@
       "draftTimed": "초안 만들기 · 약 {time}",
       "withClips": "클립이 있는 초안",
       "draftPer": "초안 1개당 약 {time}.",
-      "draftTitleChoose": "{model} 모델을 사용해 {width} x {height} 크기의 빠른 정지 이미지를 만듭니다. 마음에 드는 컷을 최종용으로 선택한 다음 최종 패스를 실행하세요.",
+      "draftTitleChoose": "{model} 모델을 사용해 {width} × {height} 크기의 빠른 정지 이미지를 만듭니다. 마음에 드는 컷을 최종용으로 선택한 다음 최종 패스를 실행하세요.",
       "finalChosenTimed": "선택한 {n, plural, other {컷 #개}} 최종 패스 · 약 {time}",
       "finalChosen": "선택한 {n, plural, other {컷 #개}} 최종 패스",
-      "finalChosenTitle": "선택한 각 컷을 {model} 모델을 사용해 {width} x {height} 크기로 다시 만든 다음, 새 정지 이미지로 클립을 만듭니다.",
+      "finalChosenTitle": "선택한 각 컷을 {model} 모델을 사용해 {width} × {height} 크기로 다시 만든 다음, 새 정지 이미지로 클립을 만듭니다.",
       "chooseHint": "컷에서 ‘최종용으로 선택’을 사용하면 최종 패스에 포함됩니다."
     },
     "preview": {

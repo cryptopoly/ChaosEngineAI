@@ -1865,7 +1865,7 @@
       "automaticFast": "Automatisch: am schnellsten ({name})",
       "automaticLook": "Automatisch: behält das Aussehen einer Figur ({name})",
       "automaticQuality": "Automatisch: beste Qualität ({name})",
-      "stillTime": "{name}: etwa {time} pro Standbild bei {width} x {height}"
+      "stillTime": "{name}: etwa {time} pro Standbild bei {width} × {height}"
     },
     "editor": {
       "discard": "Änderungen verwerfen",
@@ -2047,10 +2047,10 @@
       "draftTimed": "Entwürfe erzeugen · etwa {time}",
       "withClips": "Entwürfe mit Clips",
       "draftPer": "Etwa {time} pro Entwurf.",
-      "draftTitleChoose": "Schnelle Standbilder mit {model} in {width} x {height}. Wähle die Shots, die dir gefallen, für Final aus und starte dann den finalen Durchlauf.",
+      "draftTitleChoose": "Schnelle Standbilder mit {model} in {width} × {height}. Wähle die Shots, die dir gefallen, für Final aus und starte dann den finalen Durchlauf.",
       "finalChosenTimed": "Finaler Durchlauf für {n, plural, one {# gewählten Shot} other {# gewählte Shots}} · etwa {time}",
       "finalChosen": "Finaler Durchlauf für {n, plural, one {# gewählten Shot} other {# gewählte Shots}}",
-      "finalChosenTitle": "Erstellt jeden gewählten Shot noch einmal mit {model} in {width} x {height}, danach seinen Clip aus dem neuen Standbild.",
+      "finalChosenTitle": "Erstellt jeden gewählten Shot noch einmal mit {model} in {width} × {height}, danach seinen Clip aus dem neuen Standbild.",
       "chooseHint": "Nutze „Für Final auswählen“ bei einem Shot, um ihn in den finalen Durchlauf zu nehmen."
     },
     "preview": {

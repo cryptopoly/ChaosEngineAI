@@ -1865,7 +1865,7 @@
       "automaticFast": "Automático: o mais rápido ({name})",
       "automaticLook": "Automático: mantém o visual de um personagem ({name})",
       "automaticQuality": "Automático: melhor qualidade ({name})",
-      "stillTime": "{name}: cerca de {time} por imagem em {width} x {height}"
+      "stillTime": "{name}: cerca de {time} por imagem em {width} × {height}"
     },
     "editor": {
       "discard": "Descartar alterações",
@@ -2047,10 +2047,10 @@
       "draftTimed": "Gerar rascunhos · cerca de {time}",
       "withClips": "Rascunhos com clipes",
       "draftPer": "Cerca de {time} por rascunho.",
-      "draftTitleChoose": "Imagens estáticas rápidas com {model} em {width} x {height}. Escolha os planos de que você gosta para o final e depois rode a passagem final.",
+      "draftTitleChoose": "Imagens estáticas rápidas com {model} em {width} × {height}. Escolha os planos de que você gosta para o final e depois rode a passagem final.",
       "finalChosenTimed": "Passagem final em {n, plural, one {# plano escolhido} other {# planos escolhidos}} · cerca de {time}",
       "finalChosen": "Passagem final em {n, plural, one {# plano escolhido} other {# planos escolhidos}}",
-      "finalChosenTitle": "Refaz cada plano escolhido com {model} em {width} x {height} e depois o clipe dele a partir da nova imagem estática.",
+      "finalChosenTitle": "Refaz cada plano escolhido com {model} em {width} × {height} e depois o clipe dele a partir da nova imagem estática.",
       "chooseHint": "Use “Escolher para o final” em um plano para incluí-lo na passagem final."
     },
     "preview": {

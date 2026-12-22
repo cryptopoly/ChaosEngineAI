@@ -88,7 +88,7 @@ describe("Storyboard run bar: draft and final passes", () => {
     const html = bar({ estimate: estimate({ passes }), kept: 1, finalShots: 1, onMakeDrafts: noop, onFinalPass: noop });
     expect(html).toContain("Make drafts · about 45 s");
     expect(html).toContain("Final pass on 1 chosen shot · about 8 min 20 s");
-    expect(html).toContain("Quick stills with Iris-3B Turbo at 1280 x 720");
+    expect(html).toContain("Quick stills with Iris-3B Turbo at 1280 × 720");
     expect(html).toContain("again with Qwen-Image 2.1");
     expect(html).not.toContain("Use Choose for final");
   });
@@ -131,18 +131,18 @@ describe("Run bar: what each way to make makes (review 2026-12-15)", () => {
         all: pass({ stills: 3, clips: 3, seconds: 900 }),
       } }),
     });
-    expect(html).toContain("2 stills with Img at 1920 x 1080; 3 clips with Vid at 1920 x 1080 · about 3 min 10 s");
-    expect(html).toContain("3 stills with Img at 1920 x 1080; 3 clips with Vid at 1920 x 1080 · about 15 min");
-    expect(html).toContain("2 stills with Best at 1920 x 1080; 2 clips with Vid at 1920 x 1080 · about 60 min");
+    expect(html).toContain("2 stills with Img at 1920 × 1080; 3 clips with Vid at 1920 × 1080 · about 3 min 10 s");
+    expect(html).toContain("3 stills with Img at 1920 × 1080; 3 clips with Vid at 1920 × 1080 · about 15 min");
+    expect(html).toContain("2 stills with Best at 1920 × 1080; 2 clips with Vid at 1920 × 1080 · about 60 min");
   });
 
   it("names the shots too long for memory and offers the longest length that fits", () => {
     const tooLong = { shots: [1, 2], shotIds: ["a", "b"], longest: 4, width: 1920, height: 1080 };
     const html = bar({ estimate: estimate({ tooLong }), onShorten: noop });
-    expect(html).toContain("Shots 1, 2 are too long to make at 1920 x 1080 on this computer: the longest clip that fits is 4 s.");
+    expect(html).toContain("Shots 1, 2 are too long to make at 1920 × 1080 on this computer: the longest clip that fits is 4 s.");
     expect(html).toContain("Shorten them to 4 s");
     const none = bar({ estimate: estimate({ tooLong: { ...tooLong, shots: [3], shotIds: ["c"], longest: null } }), onShorten: noop });
-    expect(none).toContain("Shot 3 does not fit at 1920 x 1080 on this computer at any length");
+    expect(none).toContain("Shot 3 does not fit at 1920 × 1080 on this computer at any length");
     expect(none).not.toContain("Shorten");
   });
 });

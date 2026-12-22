@@ -92,7 +92,7 @@ describe("Draft size on the rough cut (audit change 2)", () => {
 
   it("names the size in the draft marker, read from the take's settings", () => {
     const html = renderToStaticMarkup(<RoughCutPlayer project={sized} timeline={timeline} onClose={() => undefined} />);
-    expect(html).toContain("Shot 2 · Draft take · 640 x 384");
+    expect(html).toContain("Shot 2 · Draft take · 640 × 384");
     expect(html).toContain("Drafts are smaller than the film. Choose them for final");
   });
 
@@ -102,7 +102,7 @@ describe("Draft size on the rough cut (audit change 2)", () => {
       takes: { b: { t: { pass: "draft", draft: true, still: null, clip: { width: 704, height: 416 }, stillStale: false, clipStale: false } } },
     };
     const html = renderToStaticMarkup(<RoughCutPlayer project={sized} timeline={timeline} quality={quality} onClose={() => undefined} />);
-    expect(html).toContain("Shot 2 · Draft take · 704 x 416");
+    expect(html).toContain("Shot 2 · Draft take · 704 × 416");
   });
 
   it("puts the size on the draft chip over the picture, with a plain explanation", () => {
@@ -116,8 +116,8 @@ describe("Draft size on the rough cut (audit change 2)", () => {
           shotLabel={(p) => `Shot ${p.index + 1}`} target={target} />,
       );
     const html = stage(cut.pieces[1]);
-    expect(html).toContain(">Draft 640 x 384</span>");
-    expect(html).toContain("The film is 1280 x 720");
+    expect(html).toContain(">Draft 640 × 384</span>");
+    expect(html).toContain("The film is 1280 × 720");
     expect(stage(cut.pieces[0])).not.toContain("rough-cut__chip--draft");
   });
 });

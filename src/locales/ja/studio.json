@@ -1865,7 +1865,7 @@
       "automaticFast": "自動: 最速（{name}）",
       "automaticLook": "自動: キャラクターの見た目を保つ({name})",
       "automaticQuality": "自動: 最高品質（{name}）",
-      "stillTime": "{name}: {width} x {height} で静止画 1 枚あたり約 {time}"
+      "stillTime": "{name}: {width} × {height} で静止画 1 枚あたり約 {time}"
     },
     "editor": {
       "discard": "変更を破棄",
@@ -2047,10 +2047,10 @@
       "draftTimed": "ドラフトを作成 · 約 {time}",
       "withClips": "クリップ付きのドラフト",
       "draftPer": "ドラフト 1 件あたり約 {time}。",
-      "draftTitleChoose": "{model} で {width} x {height} の静止画をすばやく作ります。気に入ったショットを最終用に選び、最終パスを実行してください。",
+      "draftTitleChoose": "{model} で {width} × {height} の静止画をすばやく作ります。気に入ったショットを最終用に選び、最終パスを実行してください。",
       "finalChosenTimed": "選んだ {n, plural, other {# ショット}}の最終パス · 約 {time}",
       "finalChosen": "選んだ {n, plural, other {# ショット}}の最終パス",
-      "finalChosenTitle": "選んだ各ショットを {model} で {width} x {height} に作り直し、新しい静止画からクリップを作ります。",
+      "finalChosenTitle": "選んだ各ショットを {model} で {width} × {height} に作り直し、新しい静止画からクリップを作ります。",
       "chooseHint": "ショットで「最終用に選ぶ」を使うと、そのショットが最終パスに入ります。"
     },
     "preview": {

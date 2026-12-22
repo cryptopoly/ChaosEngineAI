@@ -1865,7 +1865,7 @@
       "automaticFast": "自動:最快({name})",
       "automaticLook": "自動：維持角色外觀（{name}）",
       "automaticQuality": "自動:最佳品質({name})",
-      "stillTime": "{name}:{width} x {height} 下每張靜態圖約 {time}"
+      "stillTime": "{name}:{width} × {height} 下每張靜態圖約 {time}"
     },
     "editor": {
       "discard": "捨棄變更",
@@ -2047,10 +2047,10 @@
       "draftTimed": "製作草稿 · 約 {time}",
       "withClips": "草稿與片段",
       "draftPer": "每份草稿約 {time}。",
-      "draftTitleChoose": "用 {model} 以 {width} x {height} 快速產生靜態圖。選出你喜歡的鏡頭加入最終輸出，然後執行最終輸出。",
+      "draftTitleChoose": "用 {model} 以 {width} × {height} 快速產生靜態圖。選出你喜歡的鏡頭加入最終輸出，然後執行最終輸出。",
       "finalChosenTimed": "對 {n, plural, other {# 個已選鏡頭}} 進行最終輸出 · 約 {time}",
       "finalChosen": "對 {n, plural, other {# 個已選鏡頭}} 進行最終輸出",
-      "finalChosenTitle": "用 {model} 以 {width} x {height} 重新製作每個已選鏡頭，再用新的靜態圖產生它的片段。",
+      "finalChosenTitle": "用 {model} 以 {width} × {height} 重新製作每個已選鏡頭，再用新的靜態圖產生它的片段。",
       "chooseHint": "在鏡頭上使用「選入最終輸出」，即可把它加入最終輸出。"
     },
     "preview": {

@@ -78,7 +78,7 @@ export function RoughCutPlayer({ project, timeline, quality, onClose }: RoughCut
     const piece = cut.pieces.find((p) => p.shotId === shotId) as CutPiece;
     const base = `${shotLabel(piece)} · ${stateLabel(state)}`;
     const size = state === "draft" ? draftTag(t as unknown as TFn, piece.quality, target)?.size : null;
-    return size ? `${base} · ${size.width} x ${size.height}` : base;
+    return size ? `${base} · ${size.width} × ${size.height}` : base;
   };
 
   function seekFromPointer(event: ReactPointerEvent<HTMLDivElement>) {

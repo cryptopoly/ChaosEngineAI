@@ -1865,7 +1865,7 @@
       "automaticFast": "Automatique : le plus rapide ({name})",
       "automaticLook": "Automatique : garde l’aspect d’un personnage ({name})",
       "automaticQuality": "Automatique : meilleure qualité ({name})",
-      "stillTime": "{name} : environ {time} par image fixe en {width} x {height}"
+      "stillTime": "{name} : environ {time} par image fixe en {width} × {height}"
     },
     "editor": {
       "discard": "Abandonner les modifications",
@@ -2047,10 +2047,10 @@
       "draftTimed": "Créer des brouillons · environ {time}",
       "withClips": "Brouillons avec clips",
       "draftPer": "Environ {time} par brouillon.",
-      "draftTitleChoose": "Images fixes rapides avec {model} en {width} x {height}. Choisissez pour le final les plans qui vous plaisent, puis lancez la passe finale.",
+      "draftTitleChoose": "Images fixes rapides avec {model} en {width} × {height}. Choisissez pour le final les plans qui vous plaisent, puis lancez la passe finale.",
       "finalChosenTimed": "Passe finale sur {n, plural, one {# plan choisi} other {# plans choisis}} · environ {time}",
       "finalChosen": "Passe finale sur {n, plural, one {# plan choisi} other {# plans choisis}}",
-      "finalChosenTitle": "Recrée chaque plan choisi avec {model} en {width} x {height}, puis son clip à partir de la nouvelle image fixe.",
+      "finalChosenTitle": "Recrée chaque plan choisi avec {model} en {width} × {height}, puis son clip à partir de la nouvelle image fixe.",
       "chooseHint": "Utilisez « Choisir pour le final » sur un plan pour l'inclure dans la passe finale."
     },
     "preview": {

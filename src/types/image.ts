@@ -304,6 +304,5 @@ export interface ImageRuntimeStatus {
 
 export interface ImageGenerationResponse {
   artifacts: ImageOutputArtifact[];
-  outputs: ImageOutputArtifact[];
   runtime?: ImageRuntimeStatus;
 }

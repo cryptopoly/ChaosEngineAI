@@ -490,6 +490,16 @@ class VideoRuntimeRouteTests(unittest.TestCase):
         self.assertEqual(self.client.delete("/api/video/outputs/clip-a").status_code, 200)
         self.assertEqual(list((app_module.VIDEO_OUTPUTS_DIR / ".cache" / "posters").glob("*.jpg")), [])
 
+    def test_detail_names_the_start_and_end_pictures_that_are_gone(self):
+        # M6: Use settings puts them back in the form, and says which one it could not.
+        folder = app_module.VIDEO_OUTPUTS_DIR
+        start, end = folder / "start.png", str(folder / "end.png")
+        start.write_bytes(b"x")
+        for clip_id, extra in (("clip-m", {"startImagePath": str(start), "endImagePath": end}), ("clip-n", {})):
+            (folder / f"{clip_id}.json").write_text(json.dumps({"artifactId": clip_id, **extra}), encoding="utf-8")
+        self.assertEqual(self.client.get("/api/video/outputs/clip-m").json()["missingPictures"], [end])
+        self.assertEqual(self.client.get("/api/video/outputs/clip-n?startImagePath=/etc/none").json()["missingPictures"], [])
+
     def test_poster_is_404_without_ffmpeg_for_unknown_clips_and_outside_the_outputs_folder(self):
         self.assertEqual(self.client.get("/api/video/outputs/nope/poster").status_code, 404)
 

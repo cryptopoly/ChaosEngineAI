@@ -394,7 +394,8 @@ def video_output_detail(artifact_id: str) -> dict[str, Any]:
     output = _find_video_output(artifact_id)
     if output is None:
         raise HTTPException(status_code=404, detail=f"Video output '{artifact_id}' not found.")
-    return {"artifact": output}
+    from backend_service.helpers.image_artifacts import missing_pictures
+    return {"artifact": output, "missingPictures": missing_pictures(output["startImagePath"], output["endImagePath"])}
 
 
 @router.get("/api/video/outputs/{artifact_id}/file")

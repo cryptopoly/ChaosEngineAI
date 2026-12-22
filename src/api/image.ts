@@ -139,8 +139,8 @@ export async function cancelImageGeneration(): Promise<{ cancelled: boolean }> {
   return await postJson<{ cancelled: boolean }>("/api/images/cancel", {}, 10000);
 }
 
-export async function deleteImageOutput(artifactId: string): Promise<{ deleted: string; outputs: ImageOutputArtifact[] }> {
-  return await deleteJson<{ deleted: string; outputs: ImageOutputArtifact[] }>(
+export async function deleteImageOutput(artifactId: string): Promise<{ deleted: string }> {
+  return await deleteJson<{ deleted: string }>(
     `/api/images/outputs/${encodeURIComponent(artifactId)}`,
   );
 }

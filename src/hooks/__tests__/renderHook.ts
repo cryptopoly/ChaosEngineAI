@@ -24,13 +24,22 @@ export async function setHidden(hidden: boolean): Promise<void> {
   await pass(0, () => page.dispatchEvent(new Event("visibilitychange")));
 }
 
-/** Moves the fake clock on (after `first`, a press on the page) and lets React take in what arrived. */
+/**
+ * Moves the fake clock on (after `first`, a press on the page) and lets React take in what arrived. React draws only
+ * when an `act` ends, so the time goes in small steps: a state that shows for a moment is drawn, and is in `renders`.
+ */
 export async function pass(ms: number, first?: () => void): Promise<void> {
   const { act } = await import("react-dom/test-utils");
-  await act(async () => {
-    first?.();
-    await vi.advanceTimersByTimeAsync(ms);
-  });
+  let left = ms;
+  do {
+    const step = Math.min(left, 50);
+    await act(async () => {
+      first?.();
+      first = undefined;
+      await vi.advanceTimersByTimeAsync(step);
+    });
+    left -= step;
+  } while (left > 0);
 }
 
 export interface RenderedHook<T> {

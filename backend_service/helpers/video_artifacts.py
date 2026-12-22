@@ -18,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from backend_service.helpers.output_files import media_beside, metadata_files
+from backend_service.helpers.output_files import media_beside, metadata_files, saved_path
 from backend_service.helpers.video_audio import mp4_has_audio_file
 
 _CLIP_TYPES = (".mp4", ".webm", ".mov")
@@ -139,7 +139,8 @@ def _load_video_outputs(video_outputs_dir: Path) -> list[dict[str, Any]]:
             continue
         if not isinstance(payload, dict):
             continue
-        outputs.append(_hydrate_video_artifact({**payload, "metadataPath": str(metadata_path)}))
+        clip = saved_path(metadata_path, payload.get("videoPath"), _CLIP_TYPES, ".mp4", video_outputs_dir)
+        outputs.append(_hydrate_video_artifact({**payload, "videoPath": clip, "metadataPath": str(metadata_path)}))
     outputs.sort(key=lambda item: str(item.get("createdAt") or ""), reverse=True)
     return outputs
 

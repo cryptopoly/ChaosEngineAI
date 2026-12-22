@@ -404,20 +404,21 @@ def video_output_file(artifact_id: str) -> FileResponse:
 
     The frontend wires this up as the ``src`` of an HTML5 <video> element —
     base64-encoding a video clip in the JSON payload is wasteful, especially
-    as clips easily exceed 10MB.
+    as clips easily exceed 10MB. 410 when the file was deleted, 404 when it is not in the outputs folder.
     """
-    from backend_service.app import _find_video_output
+    from backend_service.app import _current_video_outputs_dir, _find_video_output
+    from backend_service.helpers.video_poster import clip_inside_outputs
     output = _find_video_output(artifact_id)
     if output is None:
         raise HTTPException(status_code=404, detail=f"Video output '{artifact_id}' not found.")
     video_path = str(output.get("videoPath") or "")
-    if not video_path or not Path(video_path).exists():
-        raise HTTPException(
-            status_code=410,
-            detail=f"Video file for '{artifact_id}' is missing from disk.",
-        )
+    real = clip_inside_outputs(video_path, _current_video_outputs_dir())
+    if real is None:
+        if video_path and not Path(video_path).exists():
+            raise HTTPException(status_code=410, detail=f"Video file for '{artifact_id}' is missing from disk.")
+        raise HTTPException(status_code=404, detail=f"The outputs folder has no video file for '{artifact_id}'.")
     return FileResponse(
-        path=video_path,
+        path=real,
         media_type=str(output.get("videoMimeType") or "video/mp4"),
         filename=f"{artifact_id}.{output.get('videoExtension') or 'mp4'}",
     )

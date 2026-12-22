@@ -552,10 +552,12 @@ def _preview_answer(request: Request, artifact_id: str, size: int) -> Response:
 
 @router.get("/api/images/outputs/{artifact_id}/file")
 def image_output_file(request: Request, artifact_id: str) -> FileResponse:
-    """The saved picture itself, whole."""
-    _, _, real = _saved_picture(request, artifact_id)
+    """The saved picture itself, whole. 410 when the file was deleted, 404 when it is not in the outputs folder."""
+    payload, _, real = _saved_picture(request, artifact_id)
     if real is None:
-        raise HTTPException(status_code=410, detail=f"The picture file of '{artifact_id}' is missing from disk.")
+        if payload["imagePath"] and not Path(payload["imagePath"]).exists():
+            raise HTTPException(status_code=410, detail=f"The picture file of '{artifact_id}' is missing from disk.")
+        raise HTTPException(status_code=404, detail=f"The outputs folder has no picture file for '{artifact_id}'.")
     return FileResponse(
         real, media_type=image_preview.PICTURE_TYPES[real.suffix.lower()], filename=real.name, headers=_PICTURE_HEADERS,
     )

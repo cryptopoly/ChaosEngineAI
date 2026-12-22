@@ -201,24 +201,24 @@ class PictureAddressTests(unittest.TestCase):
     def test_a_path_outside_the_outputs_folder_is_never_sent(self):
         secret = self.dir / "secret.png"
         secret.write_bytes(_png(32, 32))
-        self.save()
+        Path(self.save()["imagePath"]).unlink()
         self.sidecar("img-1", imagePath=str(secret))
         for path in ("img-1/preview", "img-1/preview?size=2048"):
             self.assertNotIn(b"PNG", self.get(path).content[:8])
-        self.assertEqual(self.get("img-1/file").status_code, 410)
+        self.assertEqual(self.get("img-1/file").status_code, 404)
         if hasattr(os, "symlink") and os.name != "nt":
             link = self.outputs / "link.png"
             link.symlink_to(secret)
             self.sidecar("img-1", imagePath=str(link))
-            self.assertEqual(self.get("img-1/file").status_code, 410)
+            self.assertEqual(self.get("img-1/file").status_code, 404)
 
     def test_only_a_picture_file_is_sent(self):
-        self.save()
+        Path(self.save()["imagePath"]).unlink()
         note = self.outputs / "2026-12-01" / "note.txt"
         note.write_text("private")
         for bad in (str(note), str(self.outputs), "\0", str(self.sidecar("img-1"))):
             self.sidecar("img-1", imagePath=bad)
-            self.assertEqual(self.get("img-1/file").status_code, 410, bad)
+            self.assertEqual(self.get("img-1/file").status_code, 404, bad)
             self.assertNotIn(b"private", self.get("img-1/preview").content)
 
     def test_a_pattern_is_not_a_picture_id(self):

@@ -15,7 +15,6 @@ import base64
 import binascii
 import hashlib
 import io
-import re
 import urllib.parse
 import uuid
 from pathlib import Path
@@ -40,24 +39,15 @@ def cache_dir(image_outputs_dir: Path) -> Path:
 
 
 def picture_file(payload: dict[str, Any], image_outputs_dir: Path) -> Path | None:
-    """The saved picture as a resolved path, or None unless it is a picture inside the outputs folder.
-
-    A moved outputs folder leaves the old path in the metadata, so the file of that name beside it counts too.
-    """
-    named = str(payload.get("imagePath") or "")
-    if not named:
+    """The saved picture as a resolved path, or None unless it is a picture inside the outputs folder."""
+    if not payload.get("imagePath"):
         return None
-    candidates = [named]
-    if payload.get("metadataPath"):
-        candidates.append(str(Path(str(payload["metadataPath"])).parent / re.split(r"[\\/]", named)[-1]))
-    for candidate in candidates:
-        try:
-            real = Path(candidate).resolve()
-            if real.suffix.lower() in PICTURE_TYPES and real.is_relative_to(image_outputs_dir.resolve()) and real.is_file():
-                return real
-        except (OSError, RuntimeError, ValueError):  # ValueError: a null character in the path
-            continue
-    return None
+    try:
+        real = Path(str(payload["imagePath"])).resolve()
+        inside = real.suffix.lower() in PICTURE_TYPES and real.is_relative_to(image_outputs_dir.resolve()) and real.is_file()
+    except (OSError, RuntimeError, ValueError):
+        return None
+    return real if inside else None
 
 
 def stored_picture(payload: dict[str, Any]) -> tuple[bytes, str] | None:

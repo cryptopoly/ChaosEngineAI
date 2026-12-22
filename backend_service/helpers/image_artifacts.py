@@ -23,7 +23,7 @@ from html import escape as html_escape
 from pathlib import Path
 from typing import Any
 
-from backend_service.helpers.output_files import media_beside, metadata_files
+from backend_service.helpers.output_files import media_beside, metadata_files, saved_path
 
 
 def _stable_image_hash(value: str) -> int:
@@ -198,17 +198,22 @@ def _save_image_artifact(artifact: dict[str, Any], image_outputs_dir: Path) -> d
     return _hydrate_image_artifact(persisted)
 
 
-def _read_metadata(metadata_path: Path) -> dict[str, Any] | None:
+def _read_metadata(metadata_path: Path, image_outputs_dir: Path) -> dict[str, Any] | None:
+    from backend_service.helpers.image_preview import PICTURE_TYPES
+
     try:
         payload = json.loads(metadata_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    return {**payload, "metadataPath": str(metadata_path)} if isinstance(payload, dict) else None
+    if not isinstance(payload, dict):
+        return None
+    picture = saved_path(metadata_path, payload.get("imagePath"), PICTURE_TYPES, ".svg", image_outputs_dir)
+    return {**payload, "imagePath": picture, "metadataPath": str(metadata_path)}
 
 
 def _image_output_payloads(image_outputs_dir: Path) -> Iterator[dict[str, Any]]:
     for metadata_path in image_outputs_dir.rglob("*.json") if image_outputs_dir.exists() else []:
-        payload = _read_metadata(metadata_path)
+        payload = _read_metadata(metadata_path, image_outputs_dir)
         if payload is not None:
             yield payload
 
@@ -221,7 +226,7 @@ def _load_image_outputs(image_outputs_dir: Path) -> list[dict[str, Any]]:
 
 def _image_output_payload(artifact_id: str, image_outputs_dir: Path) -> dict[str, Any] | None:
     """One saved picture's metadata as stored, read from its own file: one picture must not cost the whole list."""
-    named = (_read_metadata(path) for path in metadata_files(artifact_id, image_outputs_dir))
+    named = (_read_metadata(path, image_outputs_dir) for path in metadata_files(artifact_id, image_outputs_dir))
     # Every file is read only for a metadata file that was renamed.
     for payload in itertools.chain(named, _image_output_payloads(image_outputs_dir)):
         if payload is not None and artifact_id and str(payload.get("artifactId") or "") == artifact_id:
@@ -240,7 +245,7 @@ def _delete_image_output(artifact_id: str, image_outputs_dir: Path) -> bool:
     metadata_paths = metadata_files(artifact_id, image_outputs_dir)
     for metadata_path in metadata_paths:
         # Metadata that cannot be read or names no picture may still have its drawing beside it.
-        named = (_read_metadata(metadata_path) or {}).get("imagePath")
+        named = (_read_metadata(metadata_path, image_outputs_dir) or {}).get("imagePath")
         image_path = media_beside(metadata_path, named, PICTURE_TYPES, ".svg")
         if image_path.is_file():
             forget_previews(image_path.resolve(), image_outputs_dir)

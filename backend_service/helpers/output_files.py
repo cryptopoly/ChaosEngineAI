@@ -1,7 +1,8 @@
 """Which files one saved picture or clip is made of: its metadata file and the media file saved beside it.
 
 Both are written together under the same name (``<day>/<id>.json`` and ``<day>/<id>.<type>``). The id comes from an
-address and the metadata is user data, so neither is ever used as a pattern or as a path to a file.
+address and the metadata is user data, so neither is ever used as a pattern, or as a path to a file outside the
+outputs folder.
 """
 
 from __future__ import annotations
@@ -23,3 +24,17 @@ def media_beside(metadata_path: Path, named: Any, types: Collection[str], defaul
     it still names the old folder, and a changed one could name any file."""
     suffix = Path(str(named or "")).suffix
     return metadata_path.with_suffix(suffix if suffix.lower() in types else default)
+
+
+def saved_path(metadata_path: Path, named: Any, types: Collection[str], default: str, outputs_dir: Path) -> str | None:
+    """Where a saved output's media file is: beside its metadata, else where the metadata says when that lies inside
+    the outputs folder (it may be gone from there), else None. A link is given as it is: resolve it before sending."""
+    beside = media_beside(metadata_path, named, types, default)
+    if beside.is_file():
+        return str(beside)
+    try:
+        path = Path(str(named or ""))
+        inside = path.suffix.lower() in types and path.resolve().is_relative_to(outputs_dir.resolve())
+    except (OSError, RuntimeError, ValueError):  # ValueError: a null character in the path
+        return None
+    return str(named) if inside else None

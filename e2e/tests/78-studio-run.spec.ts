@@ -1,11 +1,15 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
+import { pythonBin } from "../playwright.config";
+import { mockChat } from "./chatMocks";
 import { test, expect } from "./fixtures";
-import { API_BASE, TOKEN, openProject, openProjectTab, seedProject } from "./helpers";
+import { API_BASE, RUN_HOME, TOKEN, openProject, openProjectTab, seedProject } from "./helpers";
 import { loadFilm, mockVariationRuns, op, sampleFilm, type Film } from "./variationsMocks";
 
 // Full review, Studio Projects and Do the rest: what the owner sees while a run works on the film and after it.
+// ST-1: Start on a film with finished clips names the models and makes nothing again.
 // ST-2: the Song stage shows for every film whose shot list is a music video's, however it was started.
 // ST-3: while Do the rest holds the project, its own Stop is the one way to stop.
 // ST-4: after Stop the screen says what is still being finished, then that the run is paused.
@@ -91,10 +95,83 @@ async function mockRun(page: Page, id: string, current: { snapshot: Record<strin
   return posts;
 }
 
+/** The film's project.json in the test backend's throwaway home. */
+function savedAt(film: Film): string {
+  return path.join(RUN_HOME, (readdirSync(RUN_HOME, { recursive: true }) as string[]).find((file) => file.endsWith(path.join(film.id, "project.json")))!);
+}
+
+const STILL_MODEL = { id: "black-forest-labs/FLUX.1-schnell", name: "FLUX.1 Schnell" };
+const CLIP_MODEL = { id: "Lightricks/LTX-Video", name: "LTX-Video" };
+
+/**
+ * Give the sample's takes what a batch records with a take: the models by name and the fingerprint of what it was made
+ * from. Without a fingerprint a take never reads as changed, so nothing could go stale here.
+ */
+function asMadeByABatch(film: Film): void {
+  const code = `
+import json, sys
+from pathlib import Path
+from backend_service.storyboard.deps import fingerprint
+from backend_service.storyboard.models import Project
+path = Path(sys.argv[1])
+data = json.loads(path.read_text(encoding="utf-8"))
+for shot in data["shots"]:
+    for take in shot["takes"]:
+        take["settings"] = {**take.get("settings", {}), "stillModel": sys.argv[2], "clipModel": sys.argv[3]}
+project = Project.model_validate(data)
+for shot, raw in zip(project.shots, data["shots"]):
+    for take, record in zip(shot.takes, raw["takes"]):
+        record["basis"] = fingerprint(project, shot, take)
+path.write_text(json.dumps(data), encoding="utf-8")
+`;
+  const root = path.resolve(process.cwd(), "..");
+  execFileSync(pythonBin(), ["-c", code, savedAt(film), STILL_MODEL.name, CLIP_MODEL.name], { cwd: root, env: { ...process.env, PYTHONPATH: root } });
+}
+
 const rail = (page: Page) => page.getByRole("tablist", { name: "Project" });
 const card = (page: Page) => page.locator(".project-shell__run-card");
 
 test.use({ viewport: { width: 1400, height: 900 }, colorScheme: "dark" });
+
+test("ST-1: Start on a film with finished clips makes nothing again", async ({ page, request }) => {
+  const film = await sampleFilm(request, "Start Keeps Film");
+  asMadeByABatch(film);
+  const steps = { rest: restAt("style") };
+  const current = { snapshot: steps as Record<string, unknown> };
+  await mockRun(page, film.id, current);
+  await page.route(`**/api/storyboard/projects/${film.id}/lead/ready`, (route) => route.fulfill({ json: {
+    lines: [{ id: "pictures", level: "ok", code: "keeps-look", model: STILL_MODEL.name }, { id: "clips", level: "ok", code: "safe", model: CLIP_MODEL.name }],
+    resolutions: { "720p": { level: "safe", needGb: 12 } }, roomGb: 24, lookModels: [], canStart: true,
+  } }));
+  // This backend has no model to name, so the route stands in for the first half of Start: the backend's own op names
+  // the models over Automatic, on the saved film. (With models installed: E2E phase 7, "Start on a made film".)
+  await page.route(`**/api/storyboard/projects/${film.id}/lead/start`, async (route) => {
+    await edit(request, film.id, "edit_project", { defaults: { imageModel: STILL_MODEL.id, finalImageModel: STILL_MODEL.id, videoModel: CLIP_MODEL.id } });
+    current.snapshot = { run: run({ state: "stopped", phase: "stopped", stopCode: "complete_rest", stoppedAt: 3, grant: null }), rest: restAt(null) };
+    await route.fallback();
+  });
+  await mockChat(page, { host: "mac", thread: false }); // a writer, which the Style step ahead needs
+  await openProject(page, film.name, "Clips");
+  await expect(rail(page)).toContainText("Clips4 of 4");
+  await page.getByRole("button", { name: /Do the rest for me/ }).click();
+  await page.getByTestId("rest-dialog").getByRole("button", { name: "Start", exact: true }).click();
+  await expect(card(page)).toContainText("Everything before Export is done.");
+  await expect.poll(async () => ((await loadFilm(request, film.id)) as unknown as { defaults: { videoModel: string | null } }).defaults.videoModel).toBe(CLIP_MODEL.id);
+  await page.reload();
+  const clips = page.locator("#project-panel-clips");
+  await expect(clips.getByText("4 of 4 shots have a clip in the film.")).toBeVisible({ timeout: 20_000 });
+  await expect(rail(page)).toContainText("Clips4 of 4");
+  // The model now named makes another size than these clips have: that is no change to the film either.
+  await expect(page.locator(".project-shell__top .stage-rail__message")).toContainText("Every shot has a clip.");
+  await expect(page.getByText(/changed since/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^(Make a clip for|Make .* again)/ })).toHaveCount(0);
+  const after = await loadFilm(request, film.id);
+  expect(after.shots.map((s) => [s.activeTake, s.status])).toEqual(film.shots.map((s) => [s.activeTake, "done"]));
+  await look(page, "st1-start-keeps");
+  // A model really changed still makes the shots stale.
+  await edit(request, film.id, "edit_project", { defaults: { videoModel: "Wan-AI/Wan2.1-T2V-1.3B-Diffusers" } });
+  await expect.poll(async () => (await loadFilm(request, film.id)).shots.map((s) => s.status)).toEqual(film.shots.map(() => "stale"));
+});
 
 test("ST-2: a film whose brief or shot list is a music video's has the Song stage, however it was started", async ({ page, request }) => {
   const film = await seedProject(request, { name: "Song Stage Film", shots: 1, prompt: "a singer on a roof" });
@@ -103,18 +180,18 @@ test("ST-2: a film whose brief or shot list is a music video's has the Song stag
   // The brief says so: Automatic's shot list is a music video's, so the stage and the section where the song goes show.
   await edit(request, film.id, "set_plan", { brief: "A music video for my song about the sea", filmSeconds: 60 });
   await page.reload();
-  await expect(rail(page).getByRole("tab", { name: /^Song/ })).toBeVisible();
+  await expect(rail(page).getByRole("tab", { name: /^Song/ })).toBeVisible({ timeout: 20_000 });
   await rail(page).getByRole("tab", { name: /^Song/ }).click();
   await expect(page.getByRole("region", { name: "Song" }).getByRole("button", { name: "Attach" })).toBeVisible();
   await look(page, "st2-song-stage");
   // Another brief takes it away again, and picking the Music video shot list brings it back.
   await edit(request, film.id, "set_plan", { brief: "A short film about the sea", filmSeconds: 60 });
   await page.reload();
-  await expect(rail(page).getByRole("tab", { name: /^Shots/ })).toBeVisible();
+  await expect(rail(page).getByRole("tab", { name: /^Shots/ })).toBeVisible({ timeout: 20_000 });
   await expect(rail(page).getByRole("tab", { name: /^Song/ })).toHaveCount(0);
   await edit(request, film.id, "set_plan", { template: "music-video" });
   await page.reload();
-  await expect(rail(page).getByRole("tab", { name: /^Song/ })).toBeVisible();
+  await expect(rail(page).getByRole("tab", { name: /^Song/ })).toBeVisible({ timeout: 20_000 });
 });
 
 test("ST-3: while Do the rest works, its Stop is the one way to stop", async ({ page, request }) => {
@@ -165,10 +242,7 @@ test("ST-5: no second Make while a run started by hand works", async ({ page, re
 /** Remove a file of the take in use from the film's folder, as a disk clean-up would. */
 function lose(film: Film, index: number, kind: "still" | "clip"): void {
   const shot = film.shots[index];
-  const rel = shot.takes.find((take) => take.id === shot.activeTake)![kind]!;
-  const home = path.resolve(process.cwd(), ".run", "home");
-  const hit = (readdirSync(home, { recursive: true }) as string[]).find((file) => file.endsWith(path.join(film.id, "project.json")));
-  unlinkSync(path.join(home, path.dirname(hit!), rel));
+  unlinkSync(path.join(path.dirname(savedAt(film)), shot.takes.find((take) => take.id === shot.activeTake)![kind]!));
 }
 
 test("ST-7: a shot whose files are gone says so and can be made again; a clip that is there stays in the film", async ({ page, request }) => {

@@ -262,7 +262,7 @@ for (const size of SIZES) {
       current.state = "reloadFailed";
       await expect(statusLine(page)).toContainText("Paused: the chat model did not load again.", { timeout: 15_000 });
       await expect(card(page).getByRole("button", { name: "Load the model again" })).toBeVisible();
-      await expect(statusLine(page)).not.toContainText("RuntimeError");
+      await expect(statusLine(page)).toContainText("Command buffer execution failed: Insufficient Memory"); // why (ST-9)
 
       // No model and no render behind it: never "after the render" (design review B1), and the fix is to get one.
       current.state = "noModel";

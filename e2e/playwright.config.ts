@@ -13,7 +13,7 @@ const repoRoot = path.resolve(__dirname, "..");
 const home = path.join(__dirname, ".run", "home");
 
 
-function pythonBin(): string {
+export function pythonBin(): string {
   if (process.env.E2E_PYTHON) return process.env.E2E_PYTHON;
   // Walk up so a worktree under .claude/worktrees/ finds the main checkout's .venv.
   const rel = path.join(".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");

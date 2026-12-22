@@ -148,7 +148,7 @@ export function ChatThread({
         <div className="chat-studio-banner" role="note">
           <p>
             {t("studioChat.moved.text", {
-              defaultValue: "This chat used the Studio tools. They now work inside a project, where the project lead makes the film.",
+              defaultValue: "This chat used the Studio tools. They now work inside a project, where Do the rest for me makes the film.",
             })}
           </p>
           <button type="button" className="secondary-button"

@@ -583,7 +583,7 @@
       "running": "Cette réponse est encore en cours de génération. Elle s'affichera ici à la fin."
     },
     "moved": {
-      "text": "Ce chat a utilisé les outils du Studio. Ils fonctionnent désormais dans un projet, où le chef de projet réalise le film.",
+      "text": "Ce chat a utilisé les outils du Studio. Ils fonctionnent désormais dans un projet, où « Fais le reste pour moi » réalise le film.",
       "openProject": "Ouvrir son projet",
       "openProjects": "Ouvrir Projets"
     }

@@ -387,7 +387,7 @@ for (const size of SIZES) {
       await openApp(page);
       await openTab(page, "Chat", "Chat");
       const banner = page.locator(".chat-studio-banner");
-      await expect(banner).toContainText("This chat used the Studio tools. They now work inside a project, where the project lead makes the film.");
+      await expect(banner).toContainText("This chat used the Studio tools. They now work inside a project, where Do the rest for me makes the film.");
       await expect(page.locator(".message-bubble--keep-going")).toContainText("Next step: render the clips.");
       expect(await sideways(page)).toBeLessThanOrEqual(0);
       await shoot(page, `${size.name}-old-studio-thread`);

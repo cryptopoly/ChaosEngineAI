@@ -129,7 +129,7 @@
     "sectionMake": "作成",
     "sectionRun": "実行",
     "menuButton": "メニュー",
-    "leadWaiting": "{n, plural, other {プロジェクトリード # 件があなたを待っています}}",
+    "leadWaiting": "{n, plural, other {「残りの作業」があなたを待っています（# 件のプロジェクト）}}",
     "engineIdle": null,
     "openServer": null,
     "openDiagnostics": null

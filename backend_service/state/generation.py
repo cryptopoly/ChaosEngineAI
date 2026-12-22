@@ -69,8 +69,8 @@ def _refuse_swap_under_lead(state: Any, session_id: str | None) -> None:
     working = keep_going.for_state(state).working_lead()
     if working is not None:
         raise HTTPException(status_code=409, detail=(
-            f"A project lead is working with {state.runtime.loaded_model.name}, so another model cannot be loaded "
-            "now. Stop the lead in its project, or send this message with the model that is loaded."))
+            f"Do the rest is working with {state.runtime.loaded_model.name}, so another model cannot be loaded "
+            "now. Stop it in its project, or send this message with the model that is loaded."))
 
 
 def _load_for_chat(state: Any, request: LoadModelRequest, session_id: str | None = None) -> None:

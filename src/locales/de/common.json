@@ -129,7 +129,7 @@
     "sectionMake": "Erstellen",
     "sectionRun": "Ausführen",
     "menuButton": "Menü",
-    "leadWaiting": "{n, plural, one {Eine Projektleitung wartet auf dich} other {# Projektleitungen warten auf dich}}",
+    "leadWaiting": "{n, plural, one {„Den Rest erledigen“ wartet auf dich} other {„Den Rest erledigen“ wartet in # Projekten auf dich}}",
     "engineIdle": null,
     "openServer": null,
     "openDiagnostics": null

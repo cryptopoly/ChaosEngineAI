@@ -167,7 +167,7 @@ export function ImageGalleryTab({
         </button>
       </PageHeaderActions>
       <Panel
-        subtitle={imageOutputs.length > 0
+        subtitle={imageOutputs.length > 0 && imageOutputsLoad === "ready"
           ? tStudio("imageGallery.subtitle.count", {
               defaultValue:
                 "{filtered} of {total, plural, one {# saved output} other {# saved outputs}}",
@@ -270,14 +270,16 @@ export function ImageGalleryTab({
           />
         ) : null}
 
-        {imageOutputs.length === 0 && imageOutputsLoad !== "ready" ? (
+        {imageOutputsLoad !== "ready" ? (
           <GalleryListWait
             load={imageOutputsLoad}
             loading={tStudio("imageGallery.empty.loading", { defaultValue: "Loading your saved images..." })}
             failed={tStudio("imageGallery.empty.failed", { defaultValue: "Your saved images could not be loaded." })}
+            above={imageOutputs.length > 0}
             onRetry={onReloadImageOutputs}
           />
-        ) : filteredImageOutputs.length === 0 ? (
+        ) : null}
+        {imageOutputs.length === 0 && imageOutputsLoad !== "ready" ? null : filteredImageOutputs.length === 0 ? (
           <div className="empty-state image-empty-state">
             <div className="image-empty-state-copy">
               <p>

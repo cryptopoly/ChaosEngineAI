@@ -299,7 +299,7 @@ test("Image Gallery: loading, not readable and empty are three different states 
 const EDIT_MODEL = "mock/edit-model";
 
 /** One installed image model that takes two reference pictures; returns the generate requests. */
-async function mockEditModel(page: Page): Promise<Record<string, unknown>[]> {
+async function mockEditModel(page: Page, deviceMemoryGb = 24): Promise<Record<string, unknown>[]> {
   await page.route("**/api/images/catalog", async (route) => {
     const response = await route.fetch();
     const body = await response.json();
@@ -308,7 +308,7 @@ async function mockEditModel(page: Page): Promise<Record<string, unknown>[]> {
     await route.fulfill({ response, json: body });
   });
   await page.route("**/api/images/runtime", (route) =>
-    route.fulfill({ json: { runtime: { activeEngine: "diffusers", realGenerationAvailable: true, message: "ready", missingDependencies: [], deviceMemoryGb: 24 } } }));
+    route.fulfill({ json: { runtime: { activeEngine: "diffusers", realGenerationAvailable: true, message: "ready", missingDependencies: [], deviceMemoryGb } } }));
   const sent: Record<string, unknown>[] = [];
   await page.route("**/api/images/generate", (route) => {
     sent.push(route.request().postDataJSON());
@@ -379,6 +379,42 @@ test("Image Gallery: a picture whose model is gone says so and changes nothing (
   expect(sent).toHaveLength(0);
   await openTab(page, "Images", "Studio");
   await expect(page.getByRole("textbox", { name: "Prompt", exact: true })).toHaveValue("");
+});
+
+test("a gallery that could not be read still says so after one more is made, until a list was read (M8)", async ({ page }) => {
+  test.setTimeout(60_000);
+  await mockEditModel(page, 96);
+  await servePictures(page);
+  let readable = false;
+  await page.route("**/api/images/outputs", (route) =>
+    readable ? route.fulfill({ json: { outputs: [savedPicture(901), savedPicture(1)] } }) : route.fulfill({ status: 500, json: { detail: "no" } }));
+  await goTo(page, "Images", "Studio");
+  await page.getByRole("textbox", { name: "Prompt", exact: true }).fill("a pier");
+  await page.getByRole("button", { name: /^Generate/ }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+  await openTab(page, "Images", "Gallery");
+  const said = page.locator(".gallery-page").getByRole("alert");
+  await expect(page.locator(".image-output-card")).toHaveCount(1);
+  await expect(said).toContainText("Your saved images could not be loaded.");
+  await expect(page.getByText(/1 of 1 saved/)).toHaveCount(0);
+  readable = true;
+  await said.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator(".image-output-card")).toHaveCount(2);
+  await expect(said).toHaveCount(0);
+
+  // A clip's own answer carries every saved clip, so nothing is missing after it.
+  await mockVideoStudio(page, { host: "pc", installed: [WAN_SMALL], clips: 0 });
+  await page.route("**/api/video/outputs", (route) => route.fulfill({ status: 500, json: { detail: "no" } }));
+  await page.route("**/api/video/generate", (route) => route.fulfill({ json: { artifact: clip(1), outputs: [clip(1), clip(2)] } }));
+  await page.reload();
+  await goTo(page, "Video", "Studio");
+  await page.locator(".video-studio textarea").first().fill("a kite");
+  await page.getByRole("button", { name: "Generate video" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+  await openTab(page, "Video", "Gallery");
+  await expect(page.locator(".video-output-card")).toHaveCount(2);
+  await expect(page.getByText("2 saved clips")).toBeVisible();
+  await expect(said).toHaveCount(0);
 });
 
 test("Image Studio: From gallery shows more pictures twelve at a time (M18)", async ({ page }) => {

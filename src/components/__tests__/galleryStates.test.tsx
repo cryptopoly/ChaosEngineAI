@@ -46,8 +46,19 @@ describe("a gallery that is loading, failed or empty says which (M8)", () => {
     const empty = images({ imageOutputsLoad: "ready" });
     expect(empty).toContain("No images yet");
     expect(empty).not.toContain("Try again");
-    // A picture just made shows even when the older ones could not be read.
-    expect(images({ imageOutputsLoad: "failed", imageOutputs: [picture] })).toContain("a pier");
+  });
+
+  it("a picture or clip just made shows, and the warning stays until a list was read", () => {
+    for (const html of [images({ imageOutputsLoad: "failed", imageOutputs: [picture] }), videos({ videoOutputsLoad: "failed", videoOutputs: [clip] })]) {
+      expect(html).toMatch(/a pier|a kite/);
+      expect(html).toMatch(/Your saved (images|clips) could not be loaded\./);
+      expect(html).toContain("Try again");
+      expect(html, "one made is not all there are").not.toMatch(/1 of 1 saved|1 saved clip/);
+    }
+    const again = images({ imageOutputsLoad: "loading", imageOutputs: [picture] });
+    expect(again).toContain("Loading your saved images...");
+    expect(again).toContain("a pier");
+    expect(images({ imageOutputsLoad: "ready", imageOutputs: [picture] })).not.toContain("Try again");
   });
 
   it("clips", () => {

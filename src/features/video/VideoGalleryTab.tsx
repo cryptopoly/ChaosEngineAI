@@ -128,7 +128,7 @@ export function VideoGalleryTab({
       </PageHeaderActions>
       <Panel
         subtitle={
-          videoOutputs.length > 0
+          videoOutputs.length > 0 && videoOutputsLoad === "ready"
             ? tStudio("videoGallery.subtitle.count", {
                 defaultValue: "{count, plural, one {# saved clip} other {# saved clips}}",
                 count: videoOutputs.length,
@@ -193,14 +193,16 @@ export function VideoGalleryTab({
             }
           />
         ) : null}
-        {videoOutputs.length === 0 && videoOutputsLoad !== "ready" ? (
+        {videoOutputsLoad !== "ready" ? (
           <GalleryListWait
             load={videoOutputsLoad}
             loading={tStudio("videoGallery.empty.loading", { defaultValue: "Loading your saved clips..." })}
             failed={tStudio("videoGallery.empty.failed", { defaultValue: "Your saved clips could not be loaded." })}
+            above={videoOutputs.length > 0}
             onRetry={onReloadVideoOutputs}
           />
-        ) : videoOutputs.length === 0 ? (
+        ) : null}
+        {videoOutputs.length === 0 && videoOutputsLoad !== "ready" ? null : videoOutputs.length === 0 ? (
           <div className="empty-state image-empty-state">
             <p>
               {tStudio("videoGallery.empty.body", {

@@ -699,7 +699,9 @@ export function useVideoState(
     setError(null);
     try {
       const response = await generateVideo(payload);
+      // The answer carries the whole list, so the gallery's was read now even if an earlier read failed.
       setVideoOutputs(response.outputs);
+      setVideoOutputsLoad("ready");
       if (response.runtime) setVideoRuntimeStatus(response.runtime);
       setVideoGenerationArtifact(response.artifact);
     } catch (err) {
@@ -782,6 +784,7 @@ export function useVideoState(
     try {
       const { outputs } = await deleteVideoOutput(artifactId);
       setVideoOutputs(outputs);
+      setVideoOutputsLoad("ready");
       // If the user just deleted the clip currently rendered in the modal,
       // clear it. If the modal has nothing left to show and isn't busy,
       // close it so we don't leave an empty shell on screen.

@@ -85,7 +85,9 @@ def gate(need):
 def on_the_evidence_machine(case):
     """The figures below are those of a 64 GB Apple Silicon Mac: the test reads them the same on any machine."""
     from backend_service.helpers import memory_gate
+    from tests.storyboard_fixtures import on_a_mac
 
+    on_a_mac(case)
     footprint = memory_gate.model_memory_gb
     for patcher in (mock.patch("psutil.virtual_memory", return_value=SimpleNamespace(total=64 * GB, available=18 * GB)),
                     mock.patch.object(memory_gate, "model_memory_gb", lambda variant, **_: footprint(variant, apple_silicon=True))):

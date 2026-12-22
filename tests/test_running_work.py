@@ -113,8 +113,13 @@ def started_in_the_backend() -> set[str]:
 
 class RunningWorkTests(unittest.TestCase):
     def test_everything_that_starts_a_thread_or_a_process_is_on_the_list_or_has_its_reason(self) -> None:
-        known = {name for names in STARTS.values() for name in names.split()}
-        self.assertEqual(sorted(started_in_the_backend() - known), [], "work a restart may end, see STARTS")
+        """Not seen: work handed to a thread pool or to ``asyncio``, and ``subprocess.run`` and its kind, which wait for
+        the program inside a request or a thread that is itself listed."""
+        listed = [name for names in STARTS.values() for name in names.split()]
+        started = started_in_the_backend()
+        self.assertEqual(sorted(started - set(listed)), [], "work a restart may end, see STARTS")
+        self.assertEqual(sorted(set(listed) - started), [], "in STARTS, but it starts nothing now: renamed, moved or gone")
+        self.assertEqual(len(listed), len(set(listed)), "a name stands in STARTS twice")
 
     def test_nothing_running(self) -> None:
         self.assertFalse(in_use())

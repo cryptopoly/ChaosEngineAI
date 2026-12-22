@@ -262,6 +262,29 @@ class OneReplyAtATimeTests(_Thread):
         self.assertEqual([m["id"] for m in self.saved()][-3:], ["q3-reply", "q5", "q5-reply"])
 
 
+class RestartTests(_Thread):
+    def test_a_restart_would_end_each_of_them(self):
+        """A reply being written, one that was stopped and is not finished yet, and a Retry before its first word."""
+        def replies():
+            return self.client.get("/api/running-work").json()["replies"]
+
+        self.assertEqual(replies(), 0)
+        for stop, fields in ((False, {}), (True, {}), (False, {"replaces": self.shown_from(3)})):
+            with self.subTest(stop=stop, **fields):
+                self.runtime.hold = hold = threading.Event()
+                self.addCleanup(hold.set)
+                streams = self.runtime.streams
+                answer = self.in_background("question 3", **fields)
+                self.wait_until(lambda: self.runtime.streams > streams, "the engine")
+                if stop:
+                    self.cancel()
+                self.assertEqual(replies(), 1)
+                hold.set()
+                answer()
+                self.settled()
+                self.assertEqual(replies(), 0)
+
+
 class StoppedReplyThatEndsLateTests(_Thread):
     """Stop after the first words, and the engine is slow to let go. Meanwhile the window may show the saved chat again
     or what it was given of the reply, and the user asks once more. The newest reply takes the place, whichever of them

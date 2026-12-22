@@ -43,7 +43,7 @@ def unfinished(**fields):
 # in the first group, or its name below with the reason why nothing is lost.
 STARTS = {
     "running_work names it: its own record, the shared job slot, a progress tracker, or the reply it belongs to": """
-        agent:_run_tool_call_live state.generation:generate_stream state.generation:_keep_going_start_guard
+        agent:_run_tool_call_live state.replies:on_own_thread state.generation:_keep_going_start_guard
         keep_going.controller:KeepGoing._app_step keep_going.controller:KeepGoing._dispatch keep_going.controller:KeepGoing._schedule
         keep_going.rest:start_music mcp_bridge.jobs:JobStore.submit
         storyboard.ambience:start storyboard.assemble:_run storyboard.batch:Batch.start_thread storyboard.candidates:start
@@ -68,7 +68,8 @@ STARTS = {
         routes.setup.vllm_venv:start_install_vllm routes.setup.vllm_venv:_run routes.setup.vllm_wsl:start_install_vllm_wsl
         routes.setup.wan_install:start_install_mlx_video_wan""",
     "a loaded engine or worker: its load and what it makes are named, between them it only waits": """
-        inference.jsonrpc:JsonRpcProcess.start inference.llama_cpp_engine:LlamaCppEngine.load_model inference.mtplx_engine:MtplxEngine.load_model
+        inference.jsonrpc:JsonRpcProcess._running_worker inference.jsonrpc:_Worker.__init__
+        inference.llama_cpp_engine:LlamaCppEngine.load_model inference.mtplx_engine:MtplxEngine.load_model
         inference.splash_engine:SplashEngine.load_model inference.tensorfold_engine:TensorFoldEngine.load_model
         inference.tensorfold_native_engine:TensorFoldNativeEngine.load_model inference.vllm_venv_engine:VllmVenvEngine.load_model
         inference.vllm_wsl_engine:VllmWslEngine.load_model mcp.client:McpClient.start
@@ -76,7 +77,7 @@ STARTS = {
         music_client:MusicWorker.__init__ music_client:MusicWorker._ensure_started
         voice_client:VoiceWorker.__init__ voice_client:VoiceWorker._start warm_worker_client:WarmWorker._ensure_started""",
     "runs inside a worker process, not in the backend": """
-        mlx_worker_lifecycle:load_model music_worker:PeakSampler.__init__ music_worker:main voice_worker_torch:_ensure_server
+        mlx_worker:serve mlx_worker_lifecycle:load_model music_worker:PeakSampler.__init__ music_worker:main voice_worker_torch:_ensure_server
         warm_worker_base:PeakSampler.__init__ warm_worker_base:serve""",
     "watches, measures or reads ahead: done again when it is next needed": """
         app:_lifespan app:_watch_parent_and_exit helpers.chat_room:ChatRoom._watch helpers.gguf_header:_schedule_flush

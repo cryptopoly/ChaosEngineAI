@@ -7,7 +7,6 @@ after a tool call, a turn that never starts. The dropped connections are real on
 from __future__ import annotations
 
 import http.client
-import inspect
 import json
 import subprocess
 import sys
@@ -445,8 +444,6 @@ server.serve_forever()
         self.assertIsNone(self.engine.process)
         self.assertIsNone(forget_ended_engine(self.controller))
 
-    @unittest.skipUnless("forget_ended_engine" in inspect.getsource(RuntimeController.status),
-                         "RuntimeController.status() does not look for an ended engine yet")
     def test_dead_while_nobody_chats(self):
         self.crash_after(0)
         self.assertEqual(self.client.get("/api/runtime").json()["loadedModel"]["name"], "Tide 8B")

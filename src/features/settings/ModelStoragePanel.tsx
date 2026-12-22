@@ -140,8 +140,16 @@ export function ModelStoragePanel({
       return;
     }
     const values = { size: fmtBytes(snapshot.currentHubSizeBytes), from: snapshot.effectiveHubPath, to: target };
+    // The folder every Hugging Face program uses, or the one HF_HOME names for all of them. Not one chosen in this app.
+    const shared = !snapshot.configuredPath || snapshot.effectivePath === snapshot.defaultPath;
+    const others = deleteOld && shared
+      ? `\n\n${t("modelStoragePanel.moveConfirmShared", {
+        from: values.from,
+        defaultValue: "{from} is the shared Hugging Face folder. Other programs on this computer that use it will no longer find these models and may download them again.",
+      })}`
+      : "";
     const confirmed = await appConfirmAction(
-      deleteOld
+      (deleteOld
         ? t("modelStoragePanel.moveConfirmDelete", {
           ...values,
           defaultValue: "Move {size} of models from {from} to {to}?\n\nThe models are copied and every copy is checked. Only then are the old copies in {from} deleted for good. If anything goes wrong, or you cancel, nothing is deleted.\n\nOn a spinning HDD this can take 15-45 min for 100 GB. Downloads wait until you have restarted the backend.",
@@ -149,7 +157,7 @@ export function ModelStoragePanel({
         : t("modelStoragePanel.moveConfirmKeep", {
           ...values,
           defaultValue: "Copy {size} of models from {from} to {to}, and use the new folder from the next start?\n\nEvery copy is checked. The old copies stay, so the models take up the space twice until you delete them yourself.\n\nOn a spinning HDD this can take 15-45 min for 100 GB. Downloads wait until you have restarted the backend.",
-        }),
+        })) + others,
       "move",
     );
     if (!confirmed) return;

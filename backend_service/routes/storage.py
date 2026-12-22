@@ -276,9 +276,12 @@ class StartMoveRequest(BaseModel):
 def start_model_move(request: Request, body: StartMoveRequest) -> dict[str, Any]:
     """Move the models this backend uses to a new root and make it the setting. Answers at once with the job; poll
     ``/move/status``. While a move runs, this answers with that one."""
+    from backend_service.app import DOCUMENTS_DIR
+    from backend_service.helpers.model_import import default_lmstudio_dirs, imported_dir
     from backend_service.models import UpdateSettingsRequest
 
     state = request.app.state.chaosengine
+    shared = str(state.settings.get("lmstudioDir") or "").strip()
     dest_root = _validate_target_path(body.destinationPath)
     dest_hub = _hub_tree(dest_root)
     # The folder this process reads and writes, whatever path is saved for the next start.
@@ -301,6 +304,9 @@ def start_model_move(request: Request, body: StartMoveRequest) -> dict[str, Any]
         try:
             job = model_move.start(
                 source_hub, dest_root, dest_hub, delete_source=body.deleteSourceAfter,
+                # Where Link to shared folder and the model import put links instead of copies.
+                linked_from=[*([Path(shared).expanduser()] if shared else []), *default_lmstudio_dirs(),
+                             imported_dir(DOCUMENTS_DIR.parent)],
                 save=lambda: state.update_settings(UpdateSettingsRequest(hfCachePath=str(dest_root))),
                 log=lambda level, message: state.add_log("settings", level, message),
             )

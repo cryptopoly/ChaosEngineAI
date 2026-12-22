@@ -1474,11 +1474,12 @@
     "cancelling": "正在取消...",
     "moveDone": "{size} 的模型已在 {path} 中。重启后端即可在那里使用；在此之前下载会等待。",
     "oldKept": "旧副本仍在 {path} 中。",
-    "oldLeft": "旧副本已删除，但 {path} 中的以下内容除外，因为它们已更改、正在使用或位于链接之后：",
+    "oldLeft": "旧副本已删除，但 {path} 中的以下内容除外，因为它们已更改、正在使用、位于链接之后，或你的共享模型文件夹中有链接指向它们：",
     "oldLeftMore": "以及另外 {count, number} 个",
     "oldDeleted": "{path} 中的旧副本已删除。",
     "nothingDeleted": "未删除任何内容，应用仍使用旧文件夹。如果再次移动到同一位置，会从已复制的内容继续。",
-    "notMoved": "以下内容不是从 Hugging Face 下载的，因此没有移动，仍在 {path} 中。如果它们是模型，请在“模型目录”中添加该文件夹，以便应用继续找到它们："
+    "notMoved": "以下内容不是从 Hugging Face 下载的，因此没有移动，仍在 {path} 中。如果它们是模型，请在“模型目录”中添加该文件夹，以便应用继续找到它们：",
+    "moveConfirmShared": "{from} 是共享的 Hugging Face 文件夹。此电脑上使用该文件夹的其他程序将找不到这些模型，可能会重新下载。"
   },
   "acceleratorCard": {
     "platform": {

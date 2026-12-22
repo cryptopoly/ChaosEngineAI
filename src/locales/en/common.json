@@ -1474,11 +1474,12 @@
     "cancelling": "Cancelling...",
     "moveDone": "{size} of models are in {path}. Restart the backend to use them there; downloads wait until then.",
     "oldKept": "The old copies are still in {path}.",
-    "oldLeft": "The old copies were deleted, except for these in {path}, because they changed, were in use or lie behind a link:",
+    "oldLeft": "The old copies were deleted, except for these in {path}, because they changed, were in use, lie behind a link, or a link in your shared models folder leads to them:",
     "oldLeftMore": "and {count, number} more",
     "oldDeleted": "The old copies in {path} were deleted.",
     "nothingDeleted": "Nothing was deleted, and the app still uses the old folder. If you move again to the same place, it goes on from what was copied.",
-    "notMoved": "These are not Hugging Face downloads, so they were not moved. They are still in {path}. If they are models, add that folder under Model directories so the app still finds them:"
+    "notMoved": "These are not Hugging Face downloads, so they were not moved. They are still in {path}. If they are models, add that folder under Model directories so the app still finds them:",
+    "moveConfirmShared": "{from} is the shared Hugging Face folder. Other programs on this computer that use it will no longer find these models and may download them again."
   },
   "acceleratorCard": {
     "platform": {

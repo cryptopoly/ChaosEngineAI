@@ -155,6 +155,7 @@ test("BC-04: the move says what is deleted, can be cancelled, and explains a sto
   const start = page.getByRole("button", { name: "Move existing models to new path" });
   await start.click();
   await expect(page.getByText("deleted for good")).toBeVisible();
+  await expect(page.getByText("Other programs on this computer that use it will no longer find these models")).toBeVisible();
   await shot(page, "move-confirm");
   await answerAppConfirm(page, true);
   const status = page.getByTestId("model-move");
@@ -167,7 +168,9 @@ test("BC-04: the move says what is deleted, can be cancelled, and explains a sto
 
   await tick.uncheck();
   await start.click();
-  expect(await answerAppConfirm(page, true)).toContain("The old copies stay");
+  const keeps = await answerAppConfirm(page, true);
+  expect(keeps).toContain("The old copies stay");
+  expect(keeps).not.toContain("Other programs");
   await expect(status).toContainText("25.0%");
   expect(asked[1]).toEqual({ destinationPath: "/new", deleteSourceAfter: false });
   job = { ...copying, phase: "error", errorCode: "noSpace", error: "The new drive has 5.0 GB free and the move needs 41.0 GB.", done: true };

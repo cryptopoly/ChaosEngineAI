@@ -1474,11 +1474,12 @@
     "cancelling": "Cancelando...",
     "moveDone": "{size} de modelos estão em {path}. Reinicie o backend para usá-los lá; os downloads aguardam até então.",
     "oldKept": "As cópias antigas ainda estão em {path}.",
-    "oldLeft": "As cópias antigas foram excluídas, exceto estas em {path}, porque mudaram, estavam em uso ou ficam atrás de um link:",
+    "oldLeft": "As cópias antigas foram excluídas, exceto estas em {path}, porque mudaram, estavam em uso, ficam atrás de um link ou um link na sua pasta de modelos compartilhada aponta para elas:",
     "oldLeftMore": "e mais {count, number}",
     "oldDeleted": "As cópias antigas em {path} foram excluídas.",
     "nothingDeleted": "Nada foi excluído, e o app ainda usa a pasta antiga. Se você mover novamente para o mesmo lugar, continua a partir do que já foi copiado.",
-    "notMoved": "Estes itens não são downloads do Hugging Face, por isso não foram movidos. Continuam em {path}. Se forem modelos, adicione essa pasta em Diretórios de modelos para que o app continue a encontrá-los:"
+    "notMoved": "Estes itens não são downloads do Hugging Face, por isso não foram movidos. Continuam em {path}. Se forem modelos, adicione essa pasta em Diretórios de modelos para que o app continue a encontrá-los:",
+    "moveConfirmShared": "{from} é a pasta compartilhada do Hugging Face. Outros programas neste computador que a usam não encontrarão mais estes modelos e poderão baixá-los novamente."
   },
   "acceleratorCard": {
     "platform": {

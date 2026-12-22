@@ -159,7 +159,7 @@ export function ModelMoveStatus({ job, onJob, onRestartServer, busyAction }: {
             <p>{t("modelStoragePanel.oldKept", { path: job.sourcePath ?? "", defaultValue: "The old copies are still in {path}." })}</p>
           ) : job.leftBehind.length > 0 ? (
             <>
-              <p>{t("modelStoragePanel.oldLeft", { path: job.sourcePath ?? "", defaultValue: "The old copies were deleted, except for these in {path}, because they changed, were in use or lie behind a link:" })}</p>
+              <p>{t("modelStoragePanel.oldLeft", { path: job.sourcePath ?? "", defaultValue: "The old copies were deleted, except for these in {path}, because they changed, were in use, lie behind a link, or a link in your shared models folder leads to them:" })}</p>
               <Names names={job.leftBehind} />
             </>
           ) : (

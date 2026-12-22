@@ -151,6 +151,27 @@ class ModelMoveTests(unittest.TestCase):
         # A link of a model to one of them still leads there.
         self.assertEqual((self.dest / "models--org--a/snapshots" / COMMIT / "mine.gguf").read_bytes(), b"gguf")
 
+    def test_a_model_linked_into_the_shared_folder_can_still_be_read_there(self):
+        """On one drive that is a hard link, which keeps the file. Across drives it is a link to the old copy."""
+        shared = self.root / "shared"
+        self.assertEqual(self.client.post("/api/settings/lmstudio-dir", json={"path": str(shared)}).status_code, 200)
+        weights = self.hub / "models--org--b/snapshots" / COMMIT / "model.gguf"
+        for refuses, left in ((OSError("another drive"), ["models--org--b"]), (None, [])):
+            with self.subTest(left=left), mock.patch("os.link", side_effect=refuses, wraps=os.link):
+                answer = self.client.post("/api/models/share-lmstudio", json={"path": str(weights)}).json()["shared"]
+            self.assertEqual(answer["linkType"], "symlink" if refuses else "hardlink")
+            job = self._move()
+            self.assertEqual((job["phase"], job["leftBehind"]), ("done", left))
+            self.assertEqual(Path(answer["path"]).read_bytes(), b"g" * 9000)
+            self.assertEqual(sorted(name for name in os.listdir(self.hub) if name != ".locks"), left)
+            self.assertIn("models--org--b", os.listdir(self.dest))
+            # Once more from the start, with a hard link.
+            self._reset()
+            self.state.settings["hfCachePath"] = ""
+            for folder in (shared, self.new, self.hub):
+                shutil.rmtree(folder)
+            make_repo(self.hub, "models--org--b", {"model.gguf": b"g" * 9000})
+
     def test_a_folder_that_is_itself_the_hub_keeps_everything_that_is_no_model(self):
         flat = self.root / "ai"
         shutil.copytree(self.hub, flat, symlinks=True)

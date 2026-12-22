@@ -1474,11 +1474,12 @@
     "cancelling": "Annulation...",
     "moveDone": "{size} de modèles se trouvent dans {path}. Redémarrez le backend pour les y utiliser ; les téléchargements attendent jusque-là.",
     "oldKept": "Les anciennes copies sont toujours dans {path}.",
-    "oldLeft": "Les anciennes copies ont été supprimées, sauf celles-ci dans {path}, car elles ont changé, étaient utilisées ou se trouvent derrière un lien :",
+    "oldLeft": "Les anciennes copies ont été supprimées, sauf celles-ci dans {path}, car elles ont changé, étaient utilisées, se trouvent derrière un lien ou un lien de votre dossier de modèles partagé mène à elles :",
     "oldLeftMore": "et {count, number} de plus",
     "oldDeleted": "Les anciennes copies dans {path} ont été supprimées.",
     "nothingDeleted": "Rien n'a été supprimé et l'application utilise toujours l'ancien dossier. Si vous relancez le déplacement vers le même endroit, il reprend à partir de ce qui a été copié.",
-    "notMoved": "Ces éléments ne sont pas des téléchargements Hugging Face : ils n'ont donc pas été déplacés. Ils se trouvent toujours dans {path}. S'il s'agit de modèles, ajoutez ce dossier sous Répertoires de modèles pour que l'application les trouve encore :"
+    "notMoved": "Ces éléments ne sont pas des téléchargements Hugging Face : ils n'ont donc pas été déplacés. Ils se trouvent toujours dans {path}. S'il s'agit de modèles, ajoutez ce dossier sous Répertoires de modèles pour que l'application les trouve encore :",
+    "moveConfirmShared": "{from} est le dossier Hugging Face partagé. Les autres programmes de cet ordinateur qui l'utilisent ne trouveront plus ces modèles et risquent de les télécharger à nouveau."
   },
   "acceleratorCard": {
     "platform": {

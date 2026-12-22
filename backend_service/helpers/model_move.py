@@ -121,11 +121,12 @@ def overlaps(first: Path, second: Path) -> bool:
     return False
 
 
-def start(source: Path, home: Path, dest: Path, *, delete_source: bool, save: Callable[[], None],
-          log: Callable[[str, str], None]) -> MoveJob:
+def start(source: Path, home: Path, dest: Path, *, delete_source: bool, linked_from: list[Path],
+          save: Callable[[], None], log: Callable[[str, str], None]) -> MoveJob:
     """Move the hub folder ``source`` to ``dest``, the hub folder of ``home``. ``save`` makes ``home`` the app's
-    setting. A move that runs already is returned as it is. After a finished one ``source`` is the folder the models
-    left, so another move has to wait for the restart."""
+    setting. The old copy of a model that a link in one of the folders ``linked_from`` leads to stays. A move that
+    runs already is returned as it is. After a finished one ``source`` is the folder the models left, so another
+    move has to wait for the restart."""
     global JOB
     with _LOCK:
         if JOB.phase in _WORKING:
@@ -138,15 +139,15 @@ def start(source: Path, home: Path, dest: Path, *, delete_source: bool, save: Ca
             sourcePath=str(source), destinationPath=str(dest), deleteSource=delete_source, startedAt=time.time(),
         )
         job = JOB
-    threading.Thread(target=_run, args=(job, source, home, dest, save, log), name="chaosengine-model-move",
-                     daemon=True).start()
+    threading.Thread(target=_run, args=(job, source, home, dest, linked_from, save, log),
+                     name="chaosengine-model-move", daemon=True).start()
     return job
 
 
-def _run(job: MoveJob, source: Path, home: Path, dest: Path, save: Callable[[], None],
+def _run(job: MoveJob, source: Path, home: Path, dest: Path, linked_from: list[Path], save: Callable[[], None],
          log: Callable[[str, str], None]) -> None:
     try:
-        _move(job, source, home, dest, save)
+        _move(job, source, home, dest, linked_from, save)
         log("info", f"Model move finished: {job.message}")
     except _Cancelled:
         job.message = "Cancelled. Nothing was deleted and the app keeps using the old folder."
@@ -164,7 +165,8 @@ def _run(job: MoveJob, source: Path, home: Path, dest: Path, save: Callable[[], 
         job.done = True
 
 
-def _move(job: MoveJob, source: Path, home: Path, dest: Path, save: Callable[[], None]) -> None:
+def _move(job: MoveJob, source: Path, home: Path, dest: Path, linked_from: list[Path],
+          save: Callable[[], None]) -> None:
     source_is_link = source.exists() and _entry(str(source)).kind == "link"
     old, new = str(source.resolve()), str(dest.resolve())
     names = _names(old)
@@ -212,7 +214,9 @@ def _move(job: MoveJob, source: Path, home: Path, dest: Path, save: Callable[[],
         job.leftBehind = names
     elif job.deleteSource:
         job.phase, job.message = "cleanup", f"Deleting the old copies in {old}"
-        job.leftBehind = _delete(old, plan)
+        linked = _linked(old, linked_from)
+        rest = {rel: entry for rel, entry in plan.items() if rel.split(os.sep)[0] not in linked}
+        job.leftBehind = sorted([*linked.intersection(names), *_delete(old, rest)])
     job.message = f"{len(names):,} models and {job.bytesTotal / 1e9:.1f} GB are in {new}. Restart the backend to use them there."
     job.phase = "done"
 
@@ -400,6 +404,19 @@ def _verify(old: str, new: str, plan: dict[str, Entry], links: dict[str, str]) -
 
 
 # -- deleting --------------------------------------------------------------------
+
+
+def _linked(old: str, folders: list[Path]) -> set[str]:
+    """What in the old folder a link in one of ``folders`` leads to. Without the old copy that link would be dead."""
+    found: set[str] = set()
+    for folder in folders:
+        for where, dirs, files in os.walk(folder):
+            for path in (os.path.join(where, name) for name in dirs + files):
+                if os.path.islink(path):
+                    target = Path(_plain(os.path.realpath(path)))
+                    if target.is_relative_to(old):
+                        found.update(target.relative_to(old).parts[:1])
+    return found
 
 
 def _delete(old: str, plan: dict[str, Entry]) -> list[str]:

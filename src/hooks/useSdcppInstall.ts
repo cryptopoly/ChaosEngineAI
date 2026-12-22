@@ -26,10 +26,11 @@ let asks = 0;
 let programs = 0;
 const listeners = new Set<() => void>();
 
-const inUse = (status: SdcppStatus) => `${status.source} ${status.path}`;
+const inUse = (status: SdcppStatus | null) => `${status?.source ?? null} ${status?.path ?? null}`;
 
 function set(change: Partial<SdcppState>) {
-  if (state.status && change.status && inUse(state.status) !== inUse(change.status)) programs += 1;
+  // The first answer counts too: the catalogues may be older than an install in another window.
+  if (change.status && inUse(state.status) !== inUse(change.status)) programs += 1;
   state = { ...state, ...change };
   // Ask again only while an install runs, whoever started it.
   if (state.status?.job.running && timer === null) {
@@ -68,9 +69,25 @@ const actions = {
   remove: () => void ask(removeSdcpp).catch(() => undefined),
 };
 
-function subscribe(listener: () => void) {
+/** Another window may have installed or removed it, or be doing so: ask when this one comes to the front. */
+function onFront() {
+  if (document.visibilityState === "visible") read();
+}
+
+function watchFront(on: boolean) {
+  if (typeof window === "undefined") return;
+  const change = on ? "addEventListener" : "removeEventListener";
+  window[change]("focus", onFront);
+  document[change]("visibilitychange", onFront);
+}
+
+export function subscribe(listener: () => void) {
+  if (listeners.size === 0) watchFront(true);
   listeners.add(listener);
-  return () => void listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) watchFront(false);
+  };
 }
 
 /** stable-diffusion.cpp's status and install job, read when a screen that shows it opens. */

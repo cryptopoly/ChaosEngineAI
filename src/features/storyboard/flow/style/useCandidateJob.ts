@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { requestStoryboardCandidates } from "../../../../api";
+import { useSdcppChanges } from "../../../../hooks/useSdcppInstall";
 import type { StoryboardCandidateJob } from "../../../../types";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { cancelCandidateJob, getCandidateJob, listCandidateJobs, priceCandidates, type CandidatePrice } from "./candidatesApi";
@@ -75,8 +76,9 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
     };
   }, [active, jobId, projectId]);
 
-  // The price of the next go (model, size, time); read again when the count or a finished job changes it.
+  // The price of the next go (model, size, time); read again when the count, a finished job or an engine changes it.
   const finished = job && !active ? job.id : null;
+  const engineChanges = useSdcppChanges();
   useEffect(() => {
     if (!refId) return;
     let live = true;
@@ -86,7 +88,7 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
     return () => {
       live = false;
     };
-  }, [projectId, refId, count, finished]);
+  }, [projectId, refId, count, finished, engineChanges]);
 
   const start = useCallback(
     async (n: number, prompt: string) => {

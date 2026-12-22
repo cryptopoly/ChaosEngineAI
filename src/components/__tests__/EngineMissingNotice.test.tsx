@@ -31,7 +31,10 @@ beforeEach(() => {
   vi.useFakeTimers();
   for (const call of Object.values(api)) call.mockReset();
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe("the Install button where a model's engine is missing (D0297)", () => {
   it("names the size and the free space before the click, on every screen that shows the notice", async () => {
@@ -123,6 +126,49 @@ describe("one install for the whole app", () => {
     expect(changes()).toBe(1);
     await vi.advanceTimersByTimeAsync(10_000);
     expect(api.getSdcppStatus).toHaveBeenCalledTimes(2);
+    expect(changes()).toBe(1);
+  });
+
+  it("asks again when the window comes to the front, and follows an install that another window started", async () => {
+    const [window, document] = [new EventTarget(), Object.assign(new EventTarget(), { visibilityState: "visible" })];
+    vi.stubGlobal("window", window);
+    vi.stubGlobal("document", document);
+    const { store, changes, EngineMissingNotice } = await fresh();
+    const show = () => renderToStaticMarkup(<EngineMissingNotice gap={SDCPP_INSTALLABLE} />);
+    const [first, second] = [store.subscribe(() => undefined), store.subscribe(() => undefined)];
+    api.getSdcppStatus.mockResolvedValueOnce(answer());
+    window.dispatchEvent(new Event("focus"));
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(api.getSdcppStatus).toHaveBeenCalledTimes(1); // nothing runs: no asking on its own
+    expect(changes()).toBe(0);
+
+    document.visibilityState = "hidden";
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(api.getSdcppStatus).toHaveBeenCalledTimes(1);
+    api.getSdcppStatus.mockResolvedValueOnce(RUNNING).mockResolvedValue(DONE);
+    document.visibilityState = "visible";
+    document.dispatchEvent(new Event("visibilitychange"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(show()).toContain("Downloading: 1 MB of 4 MB");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(changes()).toBe(1);
+
+    first();
+    second();
+    api.getSdcppStatus.mockClear();
+    window.dispatchEvent(new Event("focus"));
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(api.getSdcppStatus).not.toHaveBeenCalled(); // no screen left that shows it
+  });
+
+  it("the first answer counts when the program is there: the lists may be older than another window's install", async () => {
+    vi.stubGlobal("window", new EventTarget());
+    vi.stubGlobal("document", Object.assign(new EventTarget(), { visibilityState: "visible" }));
+    const { store, changes } = await fresh();
+    store.subscribe(() => undefined);
+    api.getSdcppStatus.mockResolvedValue(DONE);
+    window.dispatchEvent(new Event("focus"));
+    await vi.advanceTimersByTimeAsync(0);
     expect(changes()).toBe(1);
   });
 

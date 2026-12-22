@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { estimateMusicRun, estimateStoryboardBatch } from "../../../../api";
 import type { StoryboardEstimate } from "../../../../api/storyboard";
+import { useSdcppChanges } from "../../../../hooks/useSdcppInstall";
 import { ESTIMATE_DEBOUNCE_MS } from "../../useProjectEstimate";
 
 export interface FilmTimes {
@@ -27,6 +28,7 @@ export function useFilmTimes(
 ): FilmTimes {
   const [times, setTimes] = useState<FilmTimes>(EMPTY);
   const key = shotIds.join(",");
+  const engineChanges = useSdcppChanges();
   const musicKey = music ? `${music.model ?? ""}@${Math.round(music.seconds)}` : "";
   useEffect(() => {
     let live = true;
@@ -48,6 +50,6 @@ export function useFilmTimes(
       clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- shotIds and music are read through their keys
-  }, [projectId, revision, key, musicKey]);
+  }, [projectId, revision, key, musicKey, engineChanges]);
   return times;
 }

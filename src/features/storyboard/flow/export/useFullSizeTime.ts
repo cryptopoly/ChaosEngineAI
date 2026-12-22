@@ -5,11 +5,13 @@
  */
 import { useEffect, useState } from "react";
 import { estimateStoryboardBatch } from "../../../../api";
+import { useSdcppChanges } from "../../../../hooks/useSdcppInstall";
 import { ESTIMATE_DEBOUNCE_MS } from "../../useProjectEstimate";
 
 export function useFullSizeTime(projectId: string, revision: number, shotIds: string[]): { seconds: number; measured: boolean } | null {
   const [time, setTime] = useState<{ key: string; value: { seconds: number; measured: boolean } | null } | null>(null);
   const key = `${revision}:${shotIds.join(",")}`;
+  const engineChanges = useSdcppChanges();
   useEffect(() => {
     if (!shotIds.length) return;
     let live = true;
@@ -25,6 +27,6 @@ export function useFullSizeTime(projectId: string, revision: number, shotIds: st
       live = false;
       clearTimeout(timer);
     };
-  }, [projectId, key]);
+  }, [projectId, key, engineChanges]);
   return shotIds.length && time?.key === key ? time.value : null;
 }

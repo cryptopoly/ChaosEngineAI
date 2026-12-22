@@ -40,11 +40,18 @@ export function mountHook<R>(hook: () => R) {
     useRef: (init: unknown) => cell(() => ({ value: { current: init } })).value,
     useCallback: (fn: unknown, deps: unknown[]) => memo(() => fn, deps),
     useMemo: memo,
+    useContext: (context: { _currentValue: unknown }) => context._currentValue,
+    useSyncExternalStore(subscribe: (changed: () => void) => () => void, read: () => unknown) {
+      const [, changed] = hooks.useState(0) as [number, (next: (n: number) => number) => void];
+      hooks.useEffect(() => subscribe(() => changed((n) => n + 1)), [subscribe]);
+      return read();
+    },
     useEffect(fn: () => unknown, deps?: unknown[]) {
       const c = cell(() => ({ effect: true }));
       if (!same(c.deps, deps)) c.next = fn;
       c.deps = deps;
     },
+    useLayoutEffect: (fn: () => unknown, deps?: unknown[]) => hooks.useEffect(fn, deps),
   };
   function render() {
     at = 0;

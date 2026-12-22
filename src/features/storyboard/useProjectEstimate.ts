@@ -1,11 +1,13 @@
 /**
  * The estimate for "Make missing" on the open project (D-65 phase 3), read again shortly after the project
- * changes (debounced), so a new shot or a picked take updates the run bar without a request per keystroke.
+ * changes (debounced), so a new shot or a picked take updates the run bar without a request per keystroke. Like every
+ * figure of a film it is read again when stable-diffusion.cpp was installed or removed (`useSdcppChanges`, D0297).
  * The answer also prices both passes (`passes`): drafts for these shots and the final pass on the kept ones.
  */
 import { useEffect, useState } from "react";
 import { estimateStoryboardBatch } from "../../api";
 import type { StoryboardEstimate } from "../../api/storyboard";
+import { useSdcppChanges } from "../../hooks/useSdcppInstall";
 import type { StoryboardBatchWhat } from "../../types";
 
 export const ESTIMATE_DEBOUNCE_MS = 400;
@@ -21,6 +23,7 @@ export function useProjectEstimate(
 ): StoryboardEstimate | null {
   const [estimate, setEstimate] = useState<StoryboardEstimate | null>(null);
   const key = shotIds.join(",");
+  const engineChanges = useSdcppChanges();
   useEffect(() => {
     if (!enabled) {
       setEstimate(null);
@@ -36,6 +39,6 @@ export function useProjectEstimate(
       live = false;
       clearTimeout(timer);
     };
-  }, [projectId, revision, key, enabled, what, draft]); // shotIds is read through key
+  }, [projectId, revision, key, enabled, what, draft, engineChanges]); // shotIds is read through key
   return estimate;
 }

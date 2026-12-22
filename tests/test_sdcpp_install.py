@@ -255,6 +255,34 @@ class InstallTests(InstallCase):
         self.assertEqual(release.resolve_program(), old)
         self.assertEqual([p.name for p in (self.root / "downloads").iterdir()], [sdcpp._MARKER])
 
+    def test_a_finished_archive_left_on_the_disk_is_used_only_when_it_is_the_pinned_one(self) -> None:
+        data = self.net.files["part0.zip"]
+        archive = self.root / "downloads" / "part0.zip"
+        archive.parent.mkdir(parents=True)
+        archive.write_bytes(data)
+        self.assertEqual(self.install()["job"]["phase"], "done")
+        self.assertEqual(self.net.asked, [])
+        self.client.delete("/api/setup/sdcpp")
+        archive.parent.mkdir(parents=True)
+        archive.write_bytes(data[:-1] + b"?")  # the same size
+        self.assertEqual(self.install()["job"]["phase"], "done")
+        self.assertEqual(self.net.asked, [("part0.zip", None)])
+
+    def test_an_archive_changed_after_its_download_is_not_unpacked(self) -> None:
+        old = self.older_install()
+        real = sdcpp._fetch
+
+        def fetch_then_change(build: release.Build, root: Path):  # noqa: ANN202
+            fetched = real(build, root)
+            (root / "downloads" / "part0.zip").write_bytes(zipped({self.program: b"another program"}))
+            return fetched
+
+        with mock.patch.object(sdcpp, "_fetch", fetch_then_change):
+            self.assert_failed(self.install(), "checksum")
+        self.assertEqual(release.resolve_program(), old)
+        self.assertFalse((self.root / f"{release.RELEASE}-metal").exists())
+        self.assertEqual(self.install()["job"]["phase"], "done")
+
     def test_a_path_that_leaves_the_folder_is_refused(self) -> None:
         old = self.older_install()
         for trick in ("../../evil.txt", "/evil.txt", "a/../../../evil.txt"):
@@ -274,6 +302,9 @@ class InstallTests(InstallCase):
         with mock.patch.object(sdcpp.shutil, "disk_usage", return_value=mock.Mock(free=10)):
             self.assert_failed(self.install(), "disk")
         self.assertEqual(self.net.asked, [])
+        # The Mac archive and what is in it together take 4.06 times the archive's size.
+        with mock.patch.object(sdcpp.shutil, "disk_usage", return_value=mock.Mock(free=4 * len(self.net.files["part0.zip"]))):
+            self.assert_failed(self.install(), "disk")
 
     def test_a_disk_that_fills_up_on_the_way(self) -> None:
         full = OSError(errno.ENOSPC, "No space left on device")

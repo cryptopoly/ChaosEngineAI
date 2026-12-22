@@ -12,6 +12,7 @@ in ``downloads``. Anything else in there is somebody's.
 from __future__ import annotations
 
 import errno
+import hashlib
 import re
 import shutil
 import subprocess
@@ -32,8 +33,8 @@ from backend_service.video_upscale.quality_addon import InstallCancelled, downlo
 
 router = APIRouter()
 
-# The archives stay on the disk until they are unpacked, and unpack to about twice their size.
-_DISK_FACTOR = 3
+# The archives stay on the disk while they are unpacked. The Mac one unpacks to 3.06 times its size, so 4.06 in all.
+_DISK_FACTOR = 5
 # A first start can be slow: a virus scanner reads the files, a Mac compiles its shaders.
 _START_TIMEOUT_S = 180
 # In every folder the installer makes. In ``downloads`` it holds the names of the archives, one per line, so those of an
@@ -91,12 +92,11 @@ def _disk_error(root: Path, needed: int) -> SdcppInstallError:
     return SdcppInstallError("disk", f"There is not enough free disk space: about {needed / 1e9:.1f} GB is needed in {root}.")
 
 
-def _fetch(build: release.Build, root: Path) -> list[Path]:
+def _fetch(build: release.Build, root: Path) -> None:
     downloads = root / "downloads"
     needed = build.download_bytes * _DISK_FACTOR
     if shutil.disk_usage(root).free < needed:
         raise _disk_error(root, needed)
-    files: list[Path] = []
     before = 0
     for archive in build.archives:
         target = downloads / archive.name
@@ -118,8 +118,6 @@ def _fetch(build: release.Build, root: Path) -> list[Path]:
                 raise SdcppInstallError("network" if cause else "checksum", str(exc)) from exc
         before += archive.size
         _JOB.bytes_done = before
-        files.append(target)
-    return files
 
 
 def _keep(name: str) -> bool:
@@ -127,11 +125,19 @@ def _keep(name: str) -> bool:
     return name == release.program_name() or name.endswith((".dll", ".dylib", ".txt")) or ".so" in name
 
 
-def _unpack(archives: list[Path], folder: Path) -> None:
+def _unpack(archives: tuple[release.Archive, ...], downloads: Path, folder: Path) -> None:
     """Everything the program needs side by side in ``folder``, which is where it looks for its libraries."""
     for archive in archives:
         unpacked = folder / "unpacked"
-        safe_extract(archive, unpacked)
+        with (downloads / archive.name).open("rb") as opened:
+            # Checked again on the open file that is unpacked: it may have been changed since its download.
+            digest = hashlib.sha256()
+            for block in iter(lambda: opened.read(1 << 20), b""):
+                digest.update(block)
+            if digest.hexdigest() != archive.sha256:
+                raise SdcppInstallError("checksum", f"{archive.name} was changed after its download; it was not unpacked.")
+            opened.seek(0)
+            safe_extract(opened, unpacked)  # a zip can be read from an open file
         for path in list(unpacked.rglob("*")):
             if path.is_file() and _keep(path.name):
                 path.replace(folder / path.name)
@@ -256,7 +262,7 @@ def _install() -> None:
             raise InstallCancelled("Install cancelled.")
         _JOB.phase = phase
 
-    archives = _fetch(build, root)
+    _fetch(build, root)
     name = f"{release.RELEASE}-{build.kind}"
     folder, number = root / name, 2
     while folder.exists():  # a reinstall goes beside the one in use, which may be running
@@ -265,7 +271,7 @@ def _install() -> None:
     try:
         (folder / _MARKER).write_text("ChaosEngineAI made this folder and deletes it when it is no longer needed.\n", encoding="utf-8")
         step("unpacking")
-        _unpack(archives, folder)
+        _unpack(build.archives, root / "downloads", folder)
         step("checking")
         check_program(folder, build)
         step("checking")  # a cancel during the check

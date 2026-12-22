@@ -10,21 +10,21 @@ const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
 /**
  * One formatter per locale and options: building one takes far longer than using it, and the chat list and the
- * thread format every row on every render (PF-4). A formatter keeps the time zone it was built in, so the zone's
- * offset is part of the key and a computer that changes zone gets a new one.
+ * thread format every row on every render (PF-4). A formatter keeps the time zone it was built in, so these are built
+ * in UTC and given the local wall clock as if it were UTC: `Date` follows a computer that changes zone, they need not.
  */
 function safeFormat(locale: string, options: Intl.DateTimeFormatOptions, date: Date): string {
-  const key = `${locale}|${date.getTimezoneOffset()}|${JSON.stringify(options)}`;
+  const key = `${locale}|${JSON.stringify(options)}`;
   let format = dateFormats.get(key);
   if (!format) {
     try {
-      format = new Intl.DateTimeFormat(locale || undefined, options);
+      format = new Intl.DateTimeFormat(locale || undefined, { ...options, timeZone: "UTC" });
     } catch {
-      format = new Intl.DateTimeFormat(undefined, options);
+      format = new Intl.DateTimeFormat(undefined, { ...options, timeZone: "UTC" });
     }
     dateFormats.set(key, format);
   }
-  return format.format(date);
+  return format.format(date.getTime() - date.getTimezoneOffset() * 60_000);
 }
 
 const relativeFormats = new Map<string, Intl.RelativeTimeFormat>();

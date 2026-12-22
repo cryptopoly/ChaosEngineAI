@@ -103,9 +103,9 @@ fn orphaned_pids(ps_output: &str, last_sidecar: Option<i32>) -> Vec<i32> {
     let mut pids: Vec<i32> = rows
         .iter()
         .filter(|row| {
-            let ours = in_app_folder(row.program()) || Some(row.pid) == last_sidecar;
-            (row.ppid == 1 && ours && (row.is_backend() || row.is_engine()))
-                || (Some(row.group) == left_by && row.is_engine())
+            let ours = in_app_folder(row.program()) && (row.is_backend() || row.is_engine());
+            let sidecar = Some(row.pid) == last_sidecar && row.is_backend();
+            (row.ppid == 1 && (ours || sidecar)) || (Some(row.group) == left_by && row.is_engine())
         })
         .map(|row| row.pid)
         .collect();
@@ -341,6 +341,7 @@ mod unix_tests {
                   \x20 706     1   706 /usr/bin/gedit /home/me/.chaosengine/logs/llama-server-8080.log\n";
         assert_eq!(orphaned_pids(ps, None), Vec::<i32>::new());
         assert_eq!(orphaned_pids(ps, Some(600)), Vec::<i32>::new());
+        assert_eq!(orphaned_pids(ps, Some(701)), Vec::<i32>::new()); // the sidecar's pid, used again since
     }
 
     #[test]

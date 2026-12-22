@@ -38,9 +38,8 @@ use crate::probe::{
 };
 use crate::runtime::{
     apply_embedded_runtime_env, chaosengine_extras_site_packages_for_python,
-    cleanup_legacy_extraction_root, ensure_extras_site_packages_for_python,
-    resolve_embedded_runtime, resolve_python_executable, resolve_workspace_root,
-    source_workspace_root,
+    ensure_extras_site_packages_for_python, resolve_embedded_runtime, resolve_python_executable,
+    resolve_workspace_root, source_workspace_root,
 };
 use crate::settings::{
     saved_allow_remote_connections, saved_backend_port, saved_hf_cache_path,
@@ -103,13 +102,12 @@ impl BackendManager {
     pub(crate) fn bootstrap(&self, app: &AppHandle) {
         let log_path;
         let port;
-        let embedded_runtime = resolve_embedded_runtime(app);
+        let (embedded_runtime, runtime_error) = match resolve_embedded_runtime(app) {
+            Ok(runtime) => (runtime, None),
+            Err(error) => (None, Some(error)),
+        };
         cleanup_orphaned_backends(read_managed_backend_lease(app).map(|lease| lease.pid));
         cleanup_stale_managed_backend(app);
-        // Remove the pre-0.6.2 unsuffixed extraction dir if it's still
-        // on disk from a previous install. Idempotent — once it's
-        // gone this is a no-op forever after.
-        cleanup_legacy_extraction_root();
 
         {
             let mut inner = self.inner.lock().expect("backend lock poisoned");
@@ -148,8 +146,13 @@ impl BackendManager {
                     Some(path) => path,
                     None => {
                         inner.startup_note_soft = false;
-                        inner.info.startup_error =
-                            Some("Could not locate the ChaosEngineAI backend workspace.".to_string());
+                        inner.info.startup_error = Some(match runtime_error {
+                            Some(error) => format!(
+                                "Could not unpack the app's Python runtime. Check that the disk has about 1 GB free \
+                                 and that the folder can be written to, then restart the app. {error}"
+                            ),
+                            None => "Could not locate the ChaosEngineAI backend workspace.".to_string(),
+                        });
                         return;
                     }
                 }

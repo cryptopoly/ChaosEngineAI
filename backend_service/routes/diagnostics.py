@@ -9,7 +9,7 @@ thread without piecing it together by hand.
 
 Design notes:
 - Purely READ-ONLY for the snapshot. ``/reextract-runtime`` is the one
-  action endpoint and it only deletes the ephemeral %TEMP% extraction;
+  action endpoint and it only deletes the unpacked runtime folder;
   the persistent ``extras/`` tree is not touched.
 - Redacts API tokens / HF tokens so users don't accidentally leak them.
 - Caps log tail + attempts list size so the snapshot stays paste-friendly.
@@ -33,6 +33,8 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
+
+from backend_service.runtime_paths import _user_data_base
 
 router = APIRouter()
 
@@ -421,13 +423,12 @@ def diagnostics_storage_children(request: Request, path: str) -> dict[str, Any]:
 
 @router.post("/api/diagnostics/reextract-runtime")
 def reextract_runtime(request: Request) -> dict[str, Any]:
-    """Delete the ephemeral embedded-runtime extraction cache.
+    """Delete the unpacked embedded runtimes.
 
     On the NEXT backend launch, the Tauri shell re-extracts the runtime
     tarball from scratch. Handy when the extraction tree is corrupted
     (e.g. a mid-install crash). Does not touch the persistent
-    ``extras/`` tree or any user data — just nukes the staging dir that
-    lives under ``%TEMP%``.
+    ``extras/`` tree or any user data.
 
     Returns the deleted path and whether the delete succeeded. Callers
     typically follow up with ``restart_backend_sidecar`` (the Tauri
@@ -437,14 +438,14 @@ def reextract_runtime(request: Request) -> dict[str, Any]:
     target = _runtime_extraction_root()
     deleted = False
     error: str | None = None
-    if target is None:
-        error = "Could not resolve the runtime extraction root on this platform."
-    elif not target.exists():
-        # Nothing to delete is a soft-success — next bootstrap extracts anyway.
-        deleted = False
-    else:
+    # Nothing to delete is a soft-success — next bootstrap extracts anyway.
+    if target.exists():
         try:
-            shutil.rmtree(target)
+            # The shell unpacks again wherever this marker is gone, over whatever is left. Windows keeps the files
+            # in use, the Python running this one among them.
+            for marker in target.glob("*/.extraction-complete"):
+                marker.unlink()
+            shutil.rmtree(target, ignore_errors=True)
             deleted = True
         except Exception as exc:  # noqa: BLE001 — surface any OS error verbatim
             error = f"{type(exc).__name__}: {exc}"
@@ -454,7 +455,7 @@ def reextract_runtime(request: Request) -> dict[str, Any]:
         f"Diagnostics re-extract requested: path={target} deleted={deleted} error={error}",
     )
     return {
-        "path": str(target) if target else None,
+        "path": str(target),
         "deleted": deleted,
         "error": error,
     }
@@ -977,24 +978,18 @@ def _read_log_tail(path: Path | None, max_lines: int) -> list[str]:
     return [line.rstrip("\r\n") for line in tail]
 
 
-def _runtime_extraction_root() -> Path | None:
-    """Parent directory that holds every Tauri runtime extraction.
+def _runtime_extraction_root() -> Path:
+    """Parent directory that holds every unpacked runtime (``runtime_folders.rs`` in the Tauri shell).
 
-    Kept as the PARENT (``chaosengine-embedded-runtime/``) rather than a
-    specific platform-tag subdir because after lib.rs switched to
-    manifest-hash-suffixed subdirs (``chaosengine-embedded-runtime/
-    windows-x86_64-<hash>/``), Python doesn't have access to the
-    manifest at runtime and can't compute the hash itself. The
-    Diagnostics 're-extract' button nukes the whole parent, which is
-    the right UX anyway — 'clear everything and re-extract on next
-    launch' matches the button's label.
+    Kept as the PARENT (``chaosengine-embedded-runtime/``) rather than one
+    build's ``<platform>-<hash>`` subdir: 'clear everything and re-extract
+    on next launch' matches the Diagnostics button's label. It is the one
+    this backend runs from: the app's data folder, or the temp folder when
+    that one could not be written.
     """
-    try:
-        import tempfile
-        base = Path(tempfile.gettempdir())
-    except Exception:
-        return None
-    return base / "chaosengine-embedded-runtime"
+    folder = "chaosengine-embedded-runtime"
+    own = next((parent for parent in Path(sys.prefix).parents if parent.name == folder), None)
+    return own or _user_data_base() / "ChaosEngineAI" / folder
 
 
 def _subprocess_kwargs() -> dict[str, Any]:

@@ -82,6 +82,7 @@ export function ImageStudioGenerateStrip({
         diskMb={null}
         basis={basis}
         risk={selectedImageVariant ? imageRiskShown : "safe"}
+        cardMemoryUnknown={imageSafety.cardMemoryUnknown}
         busy={busyAdvice}
         ack={{ checked: dangerOverrideAck, onChange: onAckChange }}
         action={

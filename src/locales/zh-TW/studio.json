@@ -1547,6 +1547,8 @@
     "time": "約 {time}",
     "timeUnknown": "時間：首次執行後才能知道",
     "memory": "峰值 {peak}，總共 {total}",
+    "memoryPeak": "峰值 {peak}",
+    "cardMemoryUnknown": "應用程式無法讀取顯示卡的記憶體容量，因此可能放不下。",
     "memoryUnknown": "記憶體：未估算",
     "disk": "寫入 {size}",
     "diskUnknown": "磁碟：未估算",

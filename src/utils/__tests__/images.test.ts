@@ -293,7 +293,12 @@ describe("assessImageGenerationSafety() on a Vulkan build of stable-diffusion.cp
     const tight = assessImageGenerationSafety({ ...row, device: "vulkan", deviceMemoryGb: 16 });
     expect(tight.riskLevel).not.toBe("safe");
     expect(tight.reason).toContain("this GPU");
-    expect(assessImageGenerationSafety({ ...row, device: "vulkan", deviceMemoryGb: null }).deviceMemoryGb).toBe(8);
+  });
+
+  it("says when the card's own memory is not known: an AMD or Intel card, not an NVIDIA one on Linux", () => {
+    expect(assessImageGenerationSafety({ ...row, device: "vulkan", deviceMemoryGb: null }).cardMemoryUnknown).toBe(true);
+    expect(assessImageGenerationSafety({ ...row, device: "vulkan", deviceMemoryGb: 24 }).cardMemoryUnknown).toBe(false);
+    expect(assessImageGenerationSafety({ ...row, device: "cpu", deviceMemoryGb: null }).cardMemoryUnknown).toBe(false);
   });
 });
 

@@ -1547,6 +1547,8 @@
     "time": "Unos {time}",
     "timeUnknown": "Tiempo: desconocido hasta la primera ejecución",
     "memory": "Pico de {peak} de {total}",
+    "memoryPeak": "Pico de {peak}",
+    "cardMemoryUnknown": "La app no puede leer cuánta memoria tiene tu tarjeta gráfica, así que puede que no quepa.",
     "memoryUnknown": "Memoria: sin estimar",
     "disk": "Escribe {size}",
     "diskUnknown": "Disco: sin estimar",

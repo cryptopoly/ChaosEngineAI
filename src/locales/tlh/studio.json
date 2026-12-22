@@ -1547,6 +1547,8 @@
     "time": "{time} loQ",
     "timeUnknown": "poH: wa'DIch chu'pa' Sovbe'lu'",
     "memory": "'aqroS {peak}, Hoch {total}",
+    "memoryPeak": null,
+    "cardMemoryUnknown": null,
     "memoryUnknown": "qawHaq: noHlu'be'",
     "disk": "{size} ghItlh",
     "diskUnknown": "polmeH Daq: noHlu'be'",

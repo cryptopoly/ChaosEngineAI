@@ -350,6 +350,8 @@ export interface VideoGenerationSafety {
    * than supplied by the backend. Lets the Studio mark the device label
    * as a guess (consistent with how it tags the memory fallback). */
   effectiveDeviceWasInferred: boolean;
+  /** An AMD or Intel graphics card: no reading of its own memory, and `deviceMemoryGb` is only a stand-in. */
+  cardMemoryUnknown: boolean;
   /** Plain-English reason — null only when riskLevel is "safe". */
   reason: string | null;
   /** Concrete fallback to drop the user back into the safe envelope. Null
@@ -765,6 +767,7 @@ function assessVideoGenerationSafetyForBudget(opts: {
           ? "vulkan"
           : inferDeviceFromHostPlatform();
   const effectiveDeviceWasInferred = !isCuda && !isCpu && !isMps && !isVulkan;
+  const cardMemoryUnknown = effectiveDevice === "vulkan" && !(deviceMemoryGb != null && deviceMemoryGb > 0);
 
   const fallbackMemory =
     effectiveDevice === "cuda"
@@ -824,6 +827,7 @@ function assessVideoGenerationSafetyForBudget(opts: {
       exceedsDevice: false,
       effectiveDevice,
       effectiveDeviceWasInferred,
+      cardMemoryUnknown,
       reason: null,
       suggestion: null,
     };
@@ -878,6 +882,7 @@ function assessVideoGenerationSafetyForBudget(opts: {
       exceedsDevice: judged.peakGb > freeGb,
       effectiveDevice,
       effectiveDeviceWasInferred,
+      cardMemoryUnknown,
       reason: fitReason(fit, judged, freeGb),
       suggestion: suggested && {
         ...suggested,
@@ -920,6 +925,7 @@ function assessVideoGenerationSafetyForBudget(opts: {
       exceedsDevice,
       effectiveDevice,
       effectiveDeviceWasInferred,
+      cardMemoryUnknown,
       reason: null,
       suggestion: null,
     };
@@ -990,6 +996,7 @@ function assessVideoGenerationSafetyForBudget(opts: {
       exceedsDevice,
       effectiveDevice,
       effectiveDeviceWasInferred,
+      cardMemoryUnknown,
       reason,
       suggestion: null,
     };
@@ -1024,6 +1031,7 @@ function assessVideoGenerationSafetyForBudget(opts: {
     exceedsDevice,
     effectiveDevice,
     effectiveDeviceWasInferred,
+    cardMemoryUnknown,
     reason,
     suggestion: {
       ...suggested,

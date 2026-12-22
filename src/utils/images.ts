@@ -270,6 +270,8 @@ export interface ImageGenerationSafety {
   exceedsDevice: boolean;
   effectiveDevice: ImageEffectiveDevice;
   effectiveDeviceWasInferred: boolean;
+  /** An AMD or Intel graphics card: no reading of its own memory, and `deviceMemoryGb` is only a stand-in. */
+  cardMemoryUnknown: boolean;
   reason: string | null;
   suggestion: { width: number; height: number; label: string } | null;
 }
@@ -487,6 +489,7 @@ function assessImageGenerationSafetyForBudget(opts: {
     effectiveDevice = "cpu";
   }
   const effectiveDeviceWasInferred = !isCuda && !isCpu && !isMps && !isVulkan;
+  const cardMemoryUnknown = effectiveDevice === "vulkan" && !(deviceMemoryGb != null && deviceMemoryGb > 0);
 
   const fallback =
     effectiveDevice === "cuda"
@@ -530,6 +533,7 @@ function assessImageGenerationSafetyForBudget(opts: {
       exceedsDevice: false,
       effectiveDevice,
       effectiveDeviceWasInferred,
+      cardMemoryUnknown,
       reason: null,
       suggestion: null,
     };
@@ -550,6 +554,7 @@ function assessImageGenerationSafetyForBudget(opts: {
       exceedsDevice: judged.peakGb > freeGb,
       effectiveDevice,
       effectiveDeviceWasInferred,
+      cardMemoryUnknown,
       reason: fitReason(fit, judged, freeGb),
       suggestion: judged.riskLevel !== "safe" && growthGb > 0 && !judged.modelTooLarge
         ? { ...recommended, label: `${recommended.width}×${recommended.height}` }
@@ -575,6 +580,7 @@ function assessImageGenerationSafetyForBudget(opts: {
       exceedsDevice,
       effectiveDevice,
       effectiveDeviceWasInferred,
+      cardMemoryUnknown,
       reason: null,
       suggestion: null,
     };
@@ -630,6 +636,7 @@ function assessImageGenerationSafetyForBudget(opts: {
       exceedsDevice,
       effectiveDevice,
       effectiveDeviceWasInferred,
+      cardMemoryUnknown,
       reason,
       suggestion: null,
     };
@@ -671,6 +678,7 @@ function assessImageGenerationSafetyForBudget(opts: {
     exceedsDevice,
     effectiveDevice,
     effectiveDeviceWasInferred,
+    cardMemoryUnknown,
     reason,
     suggestion: {
       width: suggestedWidth,

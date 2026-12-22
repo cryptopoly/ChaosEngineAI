@@ -32,6 +32,19 @@ describe("RunEstimateStrip", () => {
     expect(html).toContain("Make track");
   });
 
+  it("names no total and shows no green where the graphics card's own memory is not known", () => {
+    const html = strip({ peakGb: 11, totalGb: 8, cardMemoryUnknown: true });
+    expect(html).toContain("Peak 11 GB<");
+    expect(html).not.toContain("of 8 GB");
+    expect(html).toContain("run-estimate__item--unknown");
+    expect(html).not.toMatch(/item--(safe|caution|danger)/);
+    expect(html).toContain("The app cannot read how much memory your graphics card has, so this may not fit.");
+    // The page's own warning stays, and there is nothing to say before a model is chosen.
+    expect(strip({ peakGb: 60, totalGb: 8, risk: "danger", cardMemoryUnknown: true })).toContain("run-estimate__item--danger");
+    expect(strip({ peakGb: null, cardMemoryUnknown: true })).not.toContain("graphics card");
+    expect(strip()).not.toContain("graphics card");
+  });
+
   it("formats minutes and gigabytes of disk", () => {
     const html = strip({ seconds: 140, diskMb: 1500 });
     expect(html).toContain("About 2 min 20 s");

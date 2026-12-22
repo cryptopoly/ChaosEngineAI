@@ -1547,6 +1547,8 @@
     "time": "About {time}",
     "timeUnknown": "Time: unknown until the first run",
     "memory": "Peak {peak} of {total}",
+    "memoryPeak": "Peak {peak}",
+    "cardMemoryUnknown": "The app cannot read how much memory your graphics card has, so this may not fit.",
     "memoryUnknown": "Memory: not estimated",
     "disk": "Writes {size}",
     "diskUnknown": "Disk: not estimated",

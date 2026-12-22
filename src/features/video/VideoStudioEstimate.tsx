@@ -16,6 +16,7 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
   const { t } = useTranslation("studio");
   const variant = p.selectedVideoVariant;
   const { generationSafety } = run;
+  const { cardMemoryUnknown } = generationSafety;
   // Fast preview runs the quick sibling, not the chosen model.
   const runs = m.fastPreviewActive ? m.fastPreviewSibling : variant;
 
@@ -36,7 +37,8 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
         risk={variant ? run.videoRiskShown : "safe"}
         busy={run.busyAdvice}
         ack={{ checked: run.dangerOverrideAck, onChange: (checked) => run.setDangerAck({ key: run.dangerKey, checked }) }}
-        memoryTitle={variant ? run.capacityLine : undefined}
+        memoryTitle={variant && !cardMemoryUnknown ? run.capacityLine : undefined}
+        cardMemoryUnknown={cardMemoryUnknown}
         action={
           <button
             className="primary-button"
@@ -55,7 +57,7 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
           {p.videoBusyLabel}
         </p>
       ) : null}
-      {variant && !run.backendReportedMemory ? (
+      {variant && !run.backendReportedMemory && !cardMemoryUnknown ? (
         <p className="muted-text">
           {t("videoStudio.memory.defaultFallback", {
             defaultValue: "~{value} (default — restart backend for real detection)",

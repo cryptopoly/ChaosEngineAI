@@ -1547,6 +1547,8 @@
     "time": "約 {time}",
     "timeUnknown": "時間：初回の実行後にわかります",
     "memory": "ピーク {peak}（合計 {total}）",
+    "memoryPeak": "ピーク {peak}",
+    "cardMemoryUnknown": "グラフィックカードのメモリ容量を読み取れないため、収まらない可能性があります。",
     "memoryUnknown": "メモリ：未見積もり",
     "disk": "{size} を書き込み",
     "diskUnknown": "ディスク：未見積もり",

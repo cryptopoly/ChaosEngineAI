@@ -1547,6 +1547,8 @@
     "time": "Etwa {time}",
     "timeUnknown": "Zeit: unbekannt bis zum ersten Lauf",
     "memory": "Spitze {peak} von {total}",
+    "memoryPeak": "Spitze {peak}",
+    "cardMemoryUnknown": "Die App kann nicht auslesen, wie viel Speicher deine Grafikkarte hat. Es könnte also nicht hineinpassen.",
     "memoryUnknown": "Speicher: nicht geschätzt",
     "disk": "Schreibt {size}",
     "diskUnknown": "Festplatte: nicht geschätzt",

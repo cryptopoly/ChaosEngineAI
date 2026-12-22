@@ -1547,6 +1547,8 @@
     "time": "Cerca de {time}",
     "timeUnknown": "Tempo: desconhecido até a primeira execução",
     "memory": "Pico de {peak} de {total}",
+    "memoryPeak": "Pico de {peak}",
+    "cardMemoryUnknown": "O app não consegue ler quanta memória sua placa de vídeo tem, então isto pode não caber.",
     "memoryUnknown": "Memória: não estimada",
     "disk": "Grava {size}",
     "diskUnknown": "Disco: não estimado",

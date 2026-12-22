@@ -485,6 +485,10 @@ describe("Video Studio on the split shell (D0173 to D0175)", () => {
     expect(ready).toContain("Vulkan graphics · 128 GB total");
     expect(ready).toContain("Install mp4 encoder"); // its clips are written with it too
     expect(ready).not.toContain("Install tokenizers");
+    // An AMD or Intel card: its own memory is not known, so there is no total and nothing says that it fits.
+    const amd = render({ videoRuntimeStatus: { ...noTorch.videoRuntimeStatus, deviceMemoryGb: null } }, { engine: "sdcpp", engineDevice: "vulkan" });
+    expect(amd).toContain("The app cannot read how much memory your graphics card has, so this may not fit.");
+    expect(amd).not.toMatch(/of 8 GB|8 GB total|run-estimate__item--safe|restart backend/);
     // Another model still says what is missing.
     expect(generateButton(render(noTorch))).toContain("disabled");
     const gap = render(noTorch, { engine: "sdcpp", engineDevice: "vulkan", engineMissing: SDCPP_INSTALLABLE });

@@ -1547,6 +1547,8 @@
     "time": "약 {time}",
     "timeUnknown": "시간: 첫 실행 전에는 알 수 없음",
     "memory": "최대 {peak} / 전체 {total}",
+    "memoryPeak": "최대 {peak}",
+    "cardMemoryUnknown": "그래픽 카드의 메모리 용량을 읽을 수 없어 메모리가 부족할 수 있습니다.",
     "memoryUnknown": "메모리: 예상치 없음",
     "disk": "{size} 기록",
     "diskUnknown": "디스크: 예상치 없음",

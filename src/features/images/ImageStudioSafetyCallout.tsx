@@ -33,7 +33,7 @@ export function ImageStudioSafetyCallout({ imageSafety, imageBusy, onApplySafe, 
                 </strong>{" "}
                 {imageSafety.reason}
               </p>
-              {imageSafety.modelFootprintGb > 0 ? (
+              {imageSafety.modelFootprintGb > 0 && !imageSafety.cardMemoryUnknown ? (
                 <p className="muted-text">
                   {t("imageStudio.safety.resourceEstimate", {
                     defaultValue: "Model ≈ {model} · this run peak ≈ {peak} of ~{total} total.",

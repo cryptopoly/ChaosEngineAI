@@ -96,14 +96,15 @@ export function GainSlider({ label, value, onCommit }: GainSliderProps) {
   const [draft, setDraft] = useState(value);
   const shown = useRef(value);
   const sent = useRef(value);
+  const saving = useRef(0);
   const rest = useRef<ReturnType<typeof setTimeout>>();
   const move = (db: number) => {
     shown.current = db;
     setDraft(db);
   };
-  // The saved level, unless it was moved again since: that change is still to be sent.
+  // The saved level, unless it was moved again since: that change is still to be sent, or on its way.
   useEffect(() => {
-    if (shown.current !== sent.current) return;
+    if (saving.current > 0 || shown.current !== sent.current) return;
     sent.current = value;
     move(value);
   }, [value]);
@@ -111,9 +112,12 @@ export function GainSlider({ label, value, onCommit }: GainSliderProps) {
     clearTimeout(rest.current);
     if (shown.current === sent.current) return;
     const before = sent.current;
-    sent.current = shown.current;
-    void onCommit(shown.current).then((ok) => {
-      if (!ok) sent.current = before; // not saved: leaving the slider sends it again
+    const db = shown.current;
+    sent.current = db;
+    saving.current += 1;
+    void onCommit(db).then((ok) => {
+      saving.current -= 1;
+      if (!ok && sent.current === db) sent.current = before; // not saved: leaving the slider sends it again
     });
   };
   return (

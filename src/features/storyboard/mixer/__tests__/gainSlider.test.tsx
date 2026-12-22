@@ -18,10 +18,11 @@ function find(node: unknown, type: string): unknown {
 }
 
 afterEach(() => vi.useRealTimers());
+const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
 
 describe("a level changed while the film plays", () => {
   /** The slider over a project that saves what it is sent, or not. */
-  function slider(saves: (db: number) => boolean = () => true) {
+  function slider(saves: (db: number) => boolean | Promise<boolean> = () => true) {
     const world = { value: -6, sent: [] as number[] };
     const onCommit = async (db: number) => {
       world.sent.push(db);
@@ -67,6 +68,45 @@ describe("a level changed while the film plays", () => {
     vi.advanceTimersByTime(400);
     expect(world.sent).toEqual([-4.5, -4]);
     await saved(-4);
+    await saved(-6); // Undo
+    expect(input().value).toBe(-6);
+  });
+
+  it("keeps the presses made while earlier ones are still being saved", async () => {
+    const answers: Array<(ok: boolean) => void> = [];
+    const { world, input, to, saved } = slider(() => new Promise((resolve) => answers.push(resolve)));
+    const press = (db: number) => {
+      to(db);
+      input().onBlur();
+    };
+    press(-7);
+    press(-8);
+    await saved(-7);
+    answers[0](true);
+    await flush();
+    expect(input().value).toBe(-8); // not back to the level the first answer brought
+    await saved(-8);
+    answers[1](true);
+    await flush();
+    expect(world.sent).toEqual([-7, -8]);
+    await saved(-6); // Undo
+    expect(input().value).toBe(-6);
+  });
+
+  it("follows the project again when the first of two changes was not saved and the second was", async () => {
+    const answers: Array<(ok: boolean) => void> = [];
+    const { world, input, to, saved } = slider(() => new Promise((resolve) => answers.push(resolve)));
+    for (const db of [-7, -8]) {
+      to(db);
+      input().onBlur();
+    }
+    answers[0](false);
+    await flush();
+    await saved(-8);
+    answers[1](true);
+    await flush();
+    input().onBlur();
+    expect(world.sent).toEqual([-7, -8]); // it is saved: leaving the slider sends nothing
     await saved(-6); // Undo
     expect(input().value).toBe(-6);
   });

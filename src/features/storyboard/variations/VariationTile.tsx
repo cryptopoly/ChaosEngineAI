@@ -1,7 +1,8 @@
 /**
  * One tile of the Variations panel: a picture or a clip of the shot, its marks (In the film, New, Draft with its size,
  * Clip is behind) and what can be done with it (Use this, Discard, pick for Compare). A click opens it large. A clip
- * plays muted while the pointer is over it or it has focus, unless the system asks for reduced motion.
+ * plays muted while the pointer is over it or it has focus, unless the system asks for reduced motion; until then it
+ * shows its picture, and the clip itself is not fetched.
  * `PlaceholderTile` stands for a variation a running run has not made yet.
  */
 import { useEffect, useRef, useState } from "react";
@@ -20,8 +21,13 @@ export function motionAllowed(): boolean {
   return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function HoverClip({ projectId, take, playing }: { projectId: string; take: StoryboardTake; playing: boolean }) {
-  const url = useProjectFileUrl(projectId, take.clip, take.hashes.clip);
+/** `still` is the picture shown until the clip first plays; without one the clip is fetched at once for its first frame. */
+function HoverClip({ projectId, take, still, playing }: { projectId: string; take: StoryboardTake; still: string | null; playing: boolean }) {
+  const [asked, setAsked] = useState(false);
+  if (playing && !asked) setAsked(true);
+  const url = useProjectFileUrl(projectId, asked || !still ? take.clip : null, take.hashes.clip);
+  const holder = useRef<HTMLSpanElement>(null);
+  const picture = useProjectFileUrl(projectId, still, take.hashes.still, { thumb: 256, target: holder });
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const node = video.current;
@@ -33,8 +39,9 @@ function HoverClip({ projectId, take, playing }: { projectId: string; take: Stor
       node.currentTime = 0.1;
     }
   }, [playing, url]);
-  if (!url) return <span className="project-media-empty variation-tile__media" aria-hidden="true" />;
-  return <video ref={video} className="variation-tile__media" src={`${url}#t=0.1`} muted loop playsInline preload="metadata" aria-hidden="true" />;
+  if (!url && picture) return <img className="variation-tile__media" src={picture} alt="" />;
+  if (!url) return <span ref={holder} className="project-media-empty variation-tile__media" aria-hidden="true" />;
+  return <video ref={video} className="variation-tile__media" src={`${url}#t=0.1`} poster={picture ?? undefined} muted loop playsInline preload="metadata" aria-hidden="true" />;
 }
 
 export interface VariationTileProps {
@@ -94,7 +101,7 @@ export function VariationTile({ projectId, tile, name, fullName = name, quality,
         onClick={onOpen}
       >
         {clip ? (
-          <HoverClip projectId={projectId} take={take} playing={playing} />
+          <HoverClip projectId={projectId} take={take} still={tile.behind ? null : take.still} playing={playing} />
         ) : (
           <ProjectImage projectId={projectId} rel={take.still} version={take.hashes.still} className="variation-tile__media" thumb={256} />
         )}

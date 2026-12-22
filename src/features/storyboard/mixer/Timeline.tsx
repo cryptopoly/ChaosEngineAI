@@ -250,7 +250,7 @@ export const TimelineClip = memo(function TimelineClip(props: TimelineClipProps)
         />
       ) : null}
       {model.laneId === "picture" ? null : <ClipWave projectId={projectId} model={model} pxPerSecond={pxPerSecond} />}
-      {thumb?.kind === "still" ? <ProjectImage projectId={projectId} rel={thumb.path} className="timeline__thumb" /> : null}
+      {thumb?.kind === "still" ? <ProjectImage projectId={projectId} rel={thumb.path} className="timeline__thumb" thumb={128} /> : null}
       {model.duckRegions.map((region) => (
         <span
           key={`${region.from}-${region.to}`}

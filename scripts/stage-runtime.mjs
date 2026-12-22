@@ -131,6 +131,9 @@ function main() {
   );
 
   copyTree(pythonHomeSource, pythonHomeDest);
+  // CPython's own test suite (about 30 MB): nothing in the app imports it.
+  safeRmSync(path.join(pythonHomeDest, "lib", `python${pythonInfo.versionTag}`, "test"));
+  safeRmSync(path.join(pythonHomeDest, "Lib", "test"));
   copyTree(sitePackagesSource, sitePackagesDest);
   pruneBundledProjectArtifacts();
 
@@ -722,17 +725,25 @@ function attemptPrebuiltLlamaDownload() {
 }
 
 function fetchLlamaRelease(tag) {
+  // GitHub allows few anonymous API calls per address, and CI machines share addresses: the first
+  // v0.10.0 Mac bundle got a 403 here and came out without llama-server. CI passes its token. It goes
+  // to curl on stdin, never as an argument, because a failed command's text ends up in the manifest.
+  const token = (process.env.GITHUB_TOKEN || "").trim();
   const payload = execFileSync(
     "curl",
     [
       "-fsSL",
+      "--retry",
+      "3",
+      "--config",
+      "-",
       "-H",
       "User-Agent: ChaosEngineAI-build",
       "-H",
       "Accept: application/vnd.github+json",
       `https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/${encodeURIComponent(tag)}`,
     ],
-    { encoding: "utf8" },
+    { encoding: "utf8", input: token ? `header = "Authorization: Bearer ${token}"\n` : "" },
   );
   return JSON.parse(payload);
 }

@@ -7,7 +7,9 @@ of those Install buttons failed with "No such file" (found in the v0.9.3 bundle)
 """
 from __future__ import annotations
 
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -166,6 +168,28 @@ class BundledLlamaCppTests(unittest.TestCase):
         stage = (ROOT / "scripts" / "stage-runtime.mjs").read_text(encoding="utf-8")
         self.assertNotIn("releases/latest", stage)
         self.assertIn("releases/tags/", stage)
+
+    @unittest.skipIf(sys.platform == "win32" or not shutil.which("node"), "needs node and a POSIX shell")
+    def test_the_release_lookup_signs_in_without_showing_the_token(self) -> None:
+        stage = (ROOT / "scripts" / "stage-runtime.mjs").read_text(encoding="utf-8")
+        function = stage[stage.index("function fetchLlamaRelease(tag)"):stage.index("function llamaPlatformKey()")]
+        with tempfile.TemporaryDirectory() as tmp:
+            curl = Path(tmp) / "curl"
+            curl.write_text(f'#!/bin/sh\necho "$@" > "{tmp}/args"\ncat > "{tmp}/stdin"\necho \'{{"tag_name":"b1"}}\'\n', encoding="utf-8")
+            curl.chmod(0o755)
+            script = f'import {{ execFileSync }} from "node:child_process";\n{function}\nconsole.log(fetchLlamaRelease("b1").tag_name);'
+            for token in ("not-a-real-token", ""):
+                env = {**os.environ, "PATH": f"{tmp}{os.pathsep}{os.environ['PATH']}", "GITHUB_TOKEN": token}
+                out = subprocess.run(["node", "--input-type=module", "-e", script], env=env, capture_output=True, text=True, check=True)
+                self.assertEqual(out.stdout.strip(), "b1")
+                self.assertNotIn("Authorization", (Path(tmp) / "args").read_text(encoding="utf-8"))
+                sent = (Path(tmp) / "stdin").read_text(encoding="utf-8")
+                self.assertEqual(sent, f'header = "Authorization: Bearer {token}"\n' if token else "")
+
+    def test_a_release_build_stops_when_llama_cpp_is_missing(self) -> None:
+        release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+        self.assertNotIn("CHAOSENGINE_RELEASE_ALLOW_NO_LLAMA", release)
+        self.assertIn("GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}", release)
 
 
 if __name__ == "__main__":

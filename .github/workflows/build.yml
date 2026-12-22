@@ -321,6 +321,7 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CHAOSENGINE_RELEASE_ALLOW_NO_LLAMA: "1"
         run: npx tauri build --bundles ${{ matrix.bundle_targets }}
 

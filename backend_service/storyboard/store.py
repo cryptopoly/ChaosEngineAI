@@ -575,6 +575,7 @@ class ProjectStore:
             project = self.load(project_id)
             if expected_revision is not None and project.revision != expected_revision:
                 raise RevisionConflict(project)
+            deps.note_older_stills(project)
             before = dump(project)
             with deps.kept_fresh(project) if deps.filling_in(project_id) else nullcontext():
                 change(project, folder)
@@ -692,6 +693,7 @@ class ProjectStore:
                 raise StoreError("Nothing to undo." if undo else "Nothing to redo.")
             target = stack[-1]
             entry = self._history_entry(folder, target)
+            deps.note_older_stills(project)
             before = dump(project)
             data = dump(project)
             side, other = (entry["before"], entry["after"]) if undo else (entry["after"], entry["before"])

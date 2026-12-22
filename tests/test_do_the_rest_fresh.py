@@ -234,6 +234,16 @@ class PictureFirstTests(RunCase):
         self.assertEqual(view.before_nudge, (rest.COMPLETE, None), view.next_step)
         return p
 
+    def older(self, p, change=lambda q: None, **settings):
+        """The film's takes as they were saved before a picture was noted, with ``change`` made then too."""
+        def strip(q, _folder):
+            for shot in q.shots:
+                take = shot.active()
+                take.settings = {**{k: v for k, v in take.settings.items() if k not in ("stillBasis", "stillSetting")}, **settings}
+            change(q)
+
+        return self.store.mutate(p.id, None, strip, "test", reversible=False)
+
     def changed(self, p, index=1, **fields):
         return self.op(p, "edit_shot", shotId=p.shots[index].id, **fields)
 
@@ -352,6 +362,50 @@ class PictureFirstTests(RunCase):
         p, self.starts = self.changed(p, motionPrompt="she turns around"), []
         p = self.on(p)
         self.assertEqual(self.starts, [("clip", [2], False)])
+
+    def test_an_older_take_is_noted_before_its_first_change(self):
+        """Saved before pictures were noted and fresh: a new movement keeps the picture, new words make another."""
+        p = self.older(self.film_of(2))
+        self.assertEqual((self.stale(p), self.left(p)), ([], ([], [])))
+        still = p.shots[1].active().hashes["still"]
+        p = self.on(self.changed(p, motionPrompt="she turns around"))
+        self.assertEqual((self.starts, p.shots[1].active().hashes["still"]), ([("clip", [2], False)], still))
+        for words, first in (("snow", False), ("rain", True)):  # after the movement, and as the first change
+            p, self.starts = self.older(p) if first else p, []
+            p = self.on(self.changed(p, stillPrompt=f"a lighthouse in the {words}"))
+            self.assertEqual(self.starts, [("still", [2], False), ("clip", [2], False)])
+
+    def test_an_older_take_that_is_stale_already_keeps_its_picture(self):
+        """Nobody knows what changed, so the picture the person has is not replaced: only the clip is made."""
+        for field in ("motionPrompt", "stillPrompt"):
+            p, self.starts = self.older(self.film_of(2), lambda q, f=field: setattr(q.shots[1], f, "something else")), []
+            still = p.shots[1].active().hashes["still"]
+            self.assertEqual((self.stale(p), self.left(p)), ([2], ([], [2])))
+            p = self.on(p)
+            self.assertEqual((self.starts, p.shots[1].active().hashes["still"]), ([("clip", [2], False)], still), field)
+
+    def test_undo_is_a_first_change_too(self):
+        p = self.film_of(2)
+        p = self.changed(p, stillPrompt="a lighthouse in the snow")
+        p = self.older(self.run_batch(p, Makers(self.src), "both", shot_ids=[p.shots[1].id])[1])
+        p = self.store.undo(p.id, p.revision)  # the words of before, under the picture of the snow
+        self.assertEqual((self.stale(p), self.left(p)[0]), ([2], [2]))
+
+    def test_a_picture_whose_model_nobody_knows_is_kept_when_a_model_is_named(self):
+        """An older take recorded only the model used last, its clip's."""
+        p = self.older(self.film_of(2), stillModel=None, clipModel=None, model="Clips")
+        stills = [s.active().hashes["still"] for s in p.shots]
+        p = self.op(p, "edit_project", defaults={"imageModel": "org/another"})
+        self.assertEqual(self.stale(p), [1, 2])
+        p = self.on(p)
+        self.assertEqual((self.starts, [s.active().hashes["still"] for s in p.shots]), ([("clip", [1, 2], False)], stills))
+
+    def test_the_note_is_no_change_of_the_persons(self):
+        p = self.older(self.film_of(2))
+        p = self.changed(p, title="Another name")
+        entry = self.store._history_entry(self.folder(p), p.revision)  # noqa: SLF001
+        self.assertEqual(list(entry["before"]["shots"]["items"]), [p.shots[1].id])  # not every shot that got its note
+        self.assertIn("stillBasis", p.shots[0].active().settings)
 
     def test_a_picture_that_cannot_be_made_stops_the_run_once(self):
         p = self.changed(self.film_of(2), stillPrompt="a lighthouse in the snow")

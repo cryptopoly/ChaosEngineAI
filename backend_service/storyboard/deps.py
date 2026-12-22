@@ -210,23 +210,34 @@ def note_still(project: Project, shot: Shot, take: Take) -> None:
                      "stillSetting": project.defaults.imageModel or ""}
 
 
+def note_older_stills(project: Project) -> None:
+    """Note the picture of each take from before pictures were noted that is fresh: called before a change is saved,
+    so the app knows from then on whether a change is one of the picture. A take that is stale by now stays without a
+    note: nobody knows what changed."""
+    for shot in project.shots:
+        for take in shot.takes:
+            if take.still and "stillBasis" not in (take.settings or {}) and _own_model(take, "still") != "" \
+                    and is_fresh(project, shot, take):
+                note_still(project, shot, take)
+
+
 def _still_stands(project: Project, shot: Shot, take: Take) -> bool:
     noted = take.settings or {}
+    was = noted.get("stillSetting") or None
+    unknown = was is None and _own_model(take, "still") is None  # made on Automatic by a model nobody noted
     return (noted.get("stillBasis") == _hash(_picture_from(project, shot, take))
-            and _model_stands(take, "still", noted.get("stillSetting") or None, project.defaults.imageModel))
+            and (unknown or _model_stands(take, "still", was, project.defaults.imageModel)))
 
 
 def picture_behind(project: Project, shot: Shot, take: Take | None = None) -> bool:
-    """The shot changed since ``take`` (else the take in use) and its picture, made here, would be another one now: it
-    comes first, then the clip. An older take did not note its picture, so any change counts."""
+    """The app knows that what the picture of ``take`` (else the take in use), made here, was made from has changed:
+    a new picture comes first, then the clip. A stale take with no note of its picture keeps it."""
     take = take or shot.active()
     if shot.startFrom != "generate" or take is None or not take.still or _own_model(take, "still") == "":
         return False
     if take.basis is not None and is_fresh(project, shot, take):
         return False  # also a clip the person made from the picture as it is
-    if "stillBasis" not in (take.settings or {}):
-        return take.basis is not None
-    return not _still_stands(project, shot, take)
+    return "stillBasis" in (take.settings or {}) and not _still_stands(project, shot, take)
 
 
 # The app is filling something in by itself in this context (``app_fills_in``): the store then keeps finished shots.

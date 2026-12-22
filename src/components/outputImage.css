@@ -15,6 +15,11 @@
 .output-image-failed {
   background: rgba(var(--tint-rgb), 0.04);
 }
+/* A card's preview is near black in both themes. */
+.gallery-card__preview > .output-image-wait,
+.gallery-card__preview > .output-image-failed {
+  color: #b8c0c8;
+}
 .output-image-failed > svg {
   flex: 0 0 auto;
 }

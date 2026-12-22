@@ -247,7 +247,8 @@ export function ImageGenerationModal({
                   ) : (
                     <>
                       <span>{t("image.modal.stepsCount", { count: activeArtifact.steps, defaultValue: "{count, plural, one {# step} other {# steps}}" })}</span>
-                      <span>CFG {activeArtifact.guidance}</span>
+                      {/* 1 or less is no guidance: the model ignores it (M19). */}
+                      {activeArtifact.guidance > 1 ? <span>CFG {activeArtifact.guidance}</span> : null}
                       <span>{t("image.modal.seedValue", { seed: activeArtifact.seed, defaultValue: "Seed {seed}" })}</span>
                     </>
                   )}

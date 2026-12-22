@@ -38,6 +38,11 @@ export function previewSize(width: number, height: number, minSide?: number | nu
   return { width: raised(size.width), height: raised(size.height) };
 }
 
+/** Whether pictures can be made with this row now: it is installed and what it runs on is here. The one place that says so. */
+export function imageVariantUsable(variant: ImageModelVariant | null | undefined, nunchakuAvailable: boolean | null): boolean {
+  return variant?.availableLocally === true && !imageVariantEngineMissing(variant, nunchakuAvailable);
+}
+
 /** The row Image Studio opens on (see ``openingModel``), else the first family's default. */
 export function defaultImageVariantFor(
   families: ImageModelFamily[],

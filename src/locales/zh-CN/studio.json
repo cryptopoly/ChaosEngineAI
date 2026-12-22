@@ -630,8 +630,15 @@
     "empty": {
       "firstGeneration": "还没有图像。你在图像工作室中生成的图像会保存在这里。",
       "noMatches": "尚无与当前过滤器匹配的已保存图像。请尝试扩大搜索范围或清除其中一个过滤器。",
-      "openStudio": "打开工作室"
+      "openStudio": "打开工作室",
+      "loading": "正在加载已保存的图像...",
+      "failed": "无法加载已保存的图像。"
     }
+  },
+  "savedPictures": {
+    "gone": "生成时使用了 {names}，但在这台电脑上已找不到。其他设置已填入表单，但结果会有所不同。",
+    "goneNoVariation": "未生成新图片：这张图片使用了 {names}，但在这台电脑上已找不到。其他设置已填入表单。",
+    "modelNotUsable": "生成此图片的 {name} 未安装或无法在此运行，因此未应用其设置。"
   },
   "videoGallery": {
     "subtitle": {
@@ -645,7 +652,9 @@
     "empty": {
       "body": "尚无视频输出。在工作室中加载模型并生成片段 — 完成的渲染将出现在此处。",
       "noMatches": "没有符合搜索和筛选条件的已保存片段。",
-      "openStudio": "打开视频工作室"
+      "openStudio": "打开视频工作室",
+      "loading": "正在加载已保存的片段...",
+      "failed": "无法加载已保存的片段。"
     },
     "card": {
       "loadError": "无法加载视频。",

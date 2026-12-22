@@ -175,6 +175,8 @@ export function ImageGalleryView({ ctx }: { ctx: AppTabContext }) {
   return (
     <ImageGalleryTab
       imageOutputs={imgState.imageOutputs}
+      imageOutputsLoad={imgState.imageOutputsLoad}
+      onReloadImageOutputs={() => void imgState.refreshImageOutputs()}
       videoOutputs={ctx.videoState.videoOutputs}
       filteredImageOutputs={imgState.filteredImageOutputs}
       imageCatalog={imgState.imageCatalog}

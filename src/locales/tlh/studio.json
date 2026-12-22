@@ -630,8 +630,15 @@
     "empty": {
       "firstGeneration": "mIllogh vumpa'Daq QIn yIchenmoH vaj mIllogh wa'DIch pollu'.",
       "noMatches": "wej chevwI'vam lugh pollu'ta'bogh mIllogh. nej yItInmoH pagh chevwI' wa' yIchImmoH.",
-      "openStudio": "vumpa' yIpoSmoH"
+      "openStudio": "vumpa' yIpoSmoH",
+      "loading": null,
+      "failed": null
     }
+  },
+  "savedPictures": {
+    "gone": null,
+    "goneNoVariation": null,
+    "modelNotUsable": null
   },
   "videoGallery": {
     "subtitle": {
@@ -645,7 +652,9 @@
     "empty": {
       "body": "wej mIllogh vIH tu'lu'. vumpa'Daq yab yIchu' 'ej mIllogh vIH yIchenmoH; naDev nargh rInbogh mIllogh vIH.",
       "noMatches": null,
-      "openStudio": "mIllogh vIH vumpa' yIpoSmoH"
+      "openStudio": "mIllogh vIH vumpa' yIpoSmoH",
+      "loading": null,
+      "failed": null
     },
     "card": {
       "loadError": "mIllogh vIH qemlaHbe'lu'.",

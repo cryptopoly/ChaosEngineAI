@@ -8,7 +8,7 @@ Usage:
 Env: CHAOSENGINE_URL (default http://127.0.0.1:8876), CHAOSENGINE_API_TOKEN (sent as a Bearer token when set).
 Run one job at a time: each model load is large (LTX-2.5 q4 is about 17 GB resident).
 """
-import base64, json, os, sys, urllib.error, urllib.request
+import json, os, sys, urllib.error, urllib.request
 
 BASE = os.environ.get("CHAOSENGINE_URL", "http://127.0.0.1:8876")
 HEADERS = {"Content-Type": "application/json"}
@@ -26,8 +26,8 @@ def call(path, body=None, timeout=1800):
 
 def image(out, model, w, h, seed, prompt):
     r = json.loads(call("/api/images/generate", {"modelId": model, "prompt": prompt, "width": w, "height": h, "seed": seed, "steps": 4}))
-    art = r["artifacts"][0]  # key is "artifacts" (a list); the PNG comes back as a data URI in previewUrl
-    open(out, "wb").write(base64.b64decode(art["previewUrl"].split(",", 1)[1]))
+    aid = r["artifacts"][0]["artifactId"]  # key is "artifacts" (a list); the picture itself is fetched by its id
+    open(out, "wb").write(call(f"/api/images/outputs/{aid}/file"))
 
 
 def video(out, model, frames, seed, prompt):

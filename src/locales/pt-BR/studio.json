@@ -630,8 +630,15 @@
     "empty": {
       "firstGeneration": "Nenhuma imagem ainda. As imagens que você gerar no Estúdio de imagem são salvas aqui.",
       "noMatches": "Nenhuma imagem salva corresponde aos filtros atuais ainda. Tente ampliar a pesquisa ou limpar um dos filtros.",
-      "openStudio": "Abrir Estúdio"
+      "openStudio": "Abrir Estúdio",
+      "loading": "Carregando suas imagens salvas...",
+      "failed": "Não foi possível carregar suas imagens salvas."
     }
+  },
+  "savedPictures": {
+    "gone": "Criado com {names}, que não foi mais encontrado neste computador. As outras configurações estão no formulário, mas o resultado será diferente.",
+    "goneNoVariation": "Nenhuma imagem nova foi criada: esta usou {names}, que não foi mais encontrado neste computador. As outras configurações estão no formulário.",
+    "modelNotUsable": "{name}, que criou esta imagem, não está instalado ou não pode ser executado aqui, então suas configurações não foram aplicadas."
   },
   "videoGallery": {
     "subtitle": {
@@ -645,7 +652,9 @@
     "empty": {
       "body": "Nenhuma saída de vídeo ainda. Carregue um modelo no Estúdio e gere um clipe — renderizações concluídas aparecerão aqui.",
       "noMatches": "Nenhum clipe salvo corresponde à pesquisa e aos filtros.",
-      "openStudio": "Abrir Estúdio de vídeo"
+      "openStudio": "Abrir Estúdio de vídeo",
+      "loading": "Carregando seus clipes salvos...",
+      "failed": "Não foi possível carregar seus clipes salvos."
     },
     "card": {
       "loadError": "Não foi possível carregar o vídeo.",

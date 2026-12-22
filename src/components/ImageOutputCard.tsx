@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { ActionMenuItem } from "./ActionMenu";
 import { MediaLibraryCard } from "./MediaLibraryCard";
+import { OutputImage } from "./OutputImage";
 import { ProjectChip } from "./ProjectFilter";
 import type { ImageModelFamily, ImageOutputArtifact, ImageUpscaleInfo } from "../types";
 import {
@@ -57,6 +58,8 @@ export function ImageOutputCard({
   footer,
 }: ImageOutputCardProps) {
   const { t } = useTranslation("common");
+  // Until the models are read nobody can say whether this picture's own is here.
+  const modelsUnknown = imageCatalog.length === 0;
   const artifactVariant = findImageVariantById(imageCatalog, artifact.modelId);
   const friendlyRuntimeNote = formatImageAccessError(artifact.runtimeNote, artifactVariant);
   const artifactNeedsGatedAccess = isGatedImageAccessError(artifact.runtimeNote);
@@ -74,7 +77,7 @@ export function ImageOutputCard({
   return (
     <MediaLibraryCard
       className="image-output-card"
-      media={<img src={artifact.previewUrl} alt={artifact.prompt} className="image-output-preview" loading="lazy" />}
+      media={<OutputImage src={artifact.previewUrl} alt={artifact.prompt} className="image-output-preview" explain />}
       // Titled by what was asked for, cut to two lines; the model and engine are in the meta line (MEDIA-23).
       title={artifact.prompt ? <span className="gallery-card__prompt-title" title={artifact.prompt}>{artifact.prompt}</span> : artifact.modelName}
       meta={[artifact.prompt ? artifact.modelName : null, artifact.runtimeLabel, formatImageTimestamp(artifact.createdAt)].filter(Boolean).join(" · ")}
@@ -113,23 +116,26 @@ export function ImageOutputCard({
                 id: "use-settings",
                 label: t("imageOutputCard.useSameSettings", { defaultValue: "Use same settings" }),
                 onClick: () => onUseSameSettings(artifact),
+                disabled: modelsUnknown,
               },
               {
                 id: "vary-seed",
                 label: t("imageOutputCard.varySeed", { defaultValue: "Vary seed" }),
                 onClick: () => onVarySeed(artifact),
-                disabled: imageBusy,
+                disabled: imageBusy || modelsUnknown,
               },
             ]),
         {
           id: "open",
           label: t("imageOutputCard.open", { defaultValue: "Open" }),
-          onClick: () => onOpenExternalUrl(artifact.imagePath ?? artifact.previewUrl),
+          onClick: () => onOpenExternalUrl(artifact.imagePath as string),
+          disabled: !artifact.imagePath,
         },
         {
           id: "reveal",
           label: t("imageOutputCard.reveal", { defaultValue: "Reveal" }),
-          onClick: () => (artifact.imagePath ? onRevealPath(artifact.imagePath) : onOpenExternalUrl(artifact.previewUrl)),
+          onClick: () => onRevealPath(artifact.imagePath as string),
+          disabled: !artifact.imagePath,
         },
       ]}
       menu={[

@@ -803,6 +803,9 @@
     "more": "更多操作",
     "upscaledFrom": "从 {width} x {height} 放大 {scale} 倍"
   },
+  "outputImage": {
+    "failed": "无法显示此图片。"
+  },
   "benchmarkScatter": {
     "emptyState": "运行一些基准测试以填充散点图。",
     "xAxisLabel": "缓存 (GB) →",

@@ -803,6 +803,9 @@
     "more": "More actions",
     "upscaledFrom": "Upscaled {scale}x from {width} x {height}"
   },
+  "outputImage": {
+    "failed": "This picture could not be shown."
+  },
   "benchmarkScatter": {
     "emptyState": "Run some benchmarks to populate the scatter plot.",
     "xAxisLabel": "Cache (GB) →",

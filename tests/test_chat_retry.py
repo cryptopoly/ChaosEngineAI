@@ -9,6 +9,7 @@ import time
 import unittest
 from unittest import mock
 
+from backend_service.inference import StreamChunk
 from backend_service.state import generation
 from backend_service.state.replies import reply_running
 from backend_service.tools import studio_live
@@ -147,7 +148,7 @@ class RetryTests(_Thread):
         self.assertEqual((self.saved(), self.state.active_requests), (self.before, 0))
 
     def test_what_changes_meanwhile_is_respected(self):
-        """The question is deleted: its new reply has no place. A message that came later stays."""
+        """A message that came later stays. When all that the new reply should replace is gone, it goes to the end."""
         self.runtime.hold = threading.Event()
         answer = self.in_background("question 3", replaces=self.shown_from(3), messageId="new")
         self.wait_until(lambda: self.runtime.streams == 5, "the engine")
@@ -157,12 +158,12 @@ class RetryTests(_Thread):
         answer()
         self.assertEqual([m["id"] for m in self.saved()], ["q1", "q1-reply", "q2", "q2-reply", "new", "new-reply", "later"])
         self.runtime.hold = threading.Event()
-        answer = self.in_background("question 1", replaces=self.shown_from(1))
+        answer = self.in_background("question 1", replaces=self.shown_from(1), messageId="new1")
         self.wait_until(lambda: self.runtime.streams == 6, "the engine")
         self.client.patch(f"/api/chat/sessions/{self.session_id}", json={"messages": [{**later, "id": "newer"}]})
         self.runtime.hold.set()
         answer()
-        self.assertEqual([m["id"] for m in self.saved()], ["newer"])
+        self.assertEqual([m["id"] for m in self.saved()], ["newer", "new1", "new1-reply"])
 
     def test_a_message_the_window_did_not_show_stays(self):
         last = self.stream("question 1", replaces=["q1", "q1-reply", "q2"], messageId="new")[-1]
@@ -259,6 +260,116 @@ class OneReplyAtATimeTests(_Thread):
         stopped()
         self.settled()
         self.assertEqual([m["id"] for m in self.saved()][-3:], ["q3-reply", "q5", "q5-reply"])
+
+
+class StoppedReplyThatEndsLateTests(_Thread):
+    """Stop after the first words, and the engine is slow to let go. Meanwhile the window may show the saved chat again
+    or what it was given of the reply, and the user asks once more. The newest reply takes the place, whichever of them
+    ends first, and no other reply is lost."""
+
+    def retry(self, message_id, replaces, prompt="question 3"):
+        """Give the first word of a reply, then no more until the event returned is set."""
+        go, written = threading.Event(), threading.Event()
+        self.addCleanup(go.set)
+
+        def stream_generate(**kwargs):
+            yield StreamChunk(text=f"{message_id} ")
+            written.set()
+            go.wait(WAIT)
+            yield StreamChunk(text="more")
+            yield StreamChunk(done=True, finish_reason="stop")
+
+        with mock.patch.object(self.runtime, "stream_generate", stream_generate):
+            answer = self.in_background(prompt, replaces=replaces, messageId=message_id)
+            self.assertTrue(written.wait(WAIT))
+        return go, answer
+
+    def finish(self, turn):
+        go, answer = turn
+        go.set()
+        return answer()
+
+    def test_both_orders(self):
+        for shows, replaces in (("the saved chat", ["q3", "q3-reply"]), ("the stopped reply", ["one", "one-reply"])):
+            for order in ((0, 1), (1, 0)):
+                with self.subTest(shows=shows, order=order):
+                    self.client.patch(f"/api/chat/sessions/{self.session_id}", json={"messages": self.before})
+                    turns = [self.retry("one", ["q3", "q3-reply"])]
+                    self.cancel()
+                    turns.append(self.retry("two", replaces))
+                    for n in order:
+                        self.finish(turns[n])
+                    self.settled()
+                    self.assertEqual(self.saved()[:6], self.before[:6])
+                    self.assertEqual([(m["id"], m["text"]) for m in self.saved()[6:]],
+                                     [("two", "question 3"), ("two-reply", "two more")])
+
+    def test_a_third_one(self):
+        for names, order in (("q3", (0, 2, 1)), ("one", (0, 2, 1)), ("two", (0, 2, 1)), ("two", (2, 1, 0)), ("q3", (2, 0, 1))):
+            with self.subTest(names=names, order=order):
+                self.client.patch(f"/api/chat/sessions/{self.session_id}", json={"messages": self.before})
+                turns = []
+                for message_id in ("one", "two"):
+                    turns.append(self.retry(message_id, ["q3", "q3-reply"]))
+                    self.cancel()
+                if names == "one":  # shown once it is saved
+                    self.finish(turns[0])
+                turns.append(self.retry("three", [names, f"{names}-reply"]))
+                for n in order:
+                    self.finish(turns[n])
+                self.settled()
+                self.assertEqual([m["id"] for m in self.saved()[6:]], ["three", "three-reply"])
+
+    def test_the_newer_one_has_no_words(self):
+        """It replaces nothing, so what there was of the first one stays."""
+        first = self.retry("one", ["q3", "q3-reply"])
+        self.cancel()
+        self.runtime.fail_at = 0
+        self.assertIn("error", self.stream("question 3", replaces=["q3", "q3-reply"], messageId="two")[-1])
+        self.finish(first)
+        self.settled()
+        self.assertEqual([m["id"] for m in self.saved()[6:]], ["one", "one-reply"])
+
+    def test_the_retry_of_another_question_loses_neither(self):
+        for order in ((0, 1), (1, 0)):
+            with self.subTest(order=order):
+                self.client.patch(f"/api/chat/sessions/{self.session_id}", json={"messages": self.before})
+                turns = [self.retry("one", self.shown_from(1), "question 1")]
+                self.cancel()
+                turns.append(self.retry("two", self.shown_from(3)))
+                for n in order:
+                    self.finish(turns[n])
+                self.settled()
+                self.assertEqual([m["id"] for m in self.saved()], ["q0", "q0-reply", "one", "one-reply", "two", "two-reply"])
+
+    def test_what_is_deleted_before_it_is_saved_does_not_come_back(self):
+        for deleted, left in ((["one-reply"], ["one"]), (["one"], ["one-reply"]), (["one-reply", "one"], [])):
+            with self.subTest(deleted=deleted):
+                self.client.patch(f"/api/chat/sessions/{self.session_id}", json={"messages": self.before})
+                turn = self.retry("one", ["q3", "q3-reply"])
+                self.cancel()
+                for message_id in deleted:
+                    self.client.patch(f"/api/chat/sessions/{self.session_id}", json={"deleteMessage": message_id})
+                self.finish(turn)
+                self.settled()
+                self.assertEqual([m["id"] for m in self.saved()[6:]], left)
+
+    def test_the_same_for_a_new_message(self):
+        for deleted, left in ((["one-reply"], ["one"]), (["one"], ["one-reply"]), (["one", "one-reply"], [])):
+            with self.subTest(deleted=deleted):
+                self.client.patch(f"/api/chat/sessions/{self.session_id}", json={"messages": self.before})
+                turn = self.retry("one", None)
+                self.cancel()
+                for message_id in deleted:
+                    self.client.patch(f"/api/chat/sessions/{self.session_id}", json={"deleteMessage": message_id})
+                self.finish(turn)
+                self.settled()
+                self.assertEqual([m["id"] for m in self.saved()[8:]], left)
+
+    def test_a_reply_that_was_not_listed(self):
+        """The window did not show it: it goes with its question all the same."""
+        self.stream("question 3", replaces=["q3"], messageId="new")
+        self.assertEqual([m["id"] for m in self.saved()[5:]], ["q2-reply", "new", "new-reply"])
 
 
 class DeleteTests(_Thread):
@@ -394,7 +505,9 @@ class OwnPlaceTests(_Lock):
         thread = json.loads(json.dumps(self.messages()))
         for sent_back, ids in (
             (thread, ["a", "a-reply"]),  # as the app sends it: every message with its id
-            ([{**thread[-1], "id": "b"}], ["b"]),  # its message deleted, another one of the same words there
+            # Its message is gone, and another one of the same words is there: the reply is not that one's.
+            ([{**thread[-1], "id": "b"}, {"id": "b-reply", "role": "assistant", "text": "yes", "metrics": None}],
+             ["b", "b-reply", "c-reply"]),
         ):
             with self.subTest(ids=ids):
                 if not stopped.is_alive():
@@ -407,7 +520,7 @@ class OwnPlaceTests(_Lock):
                 stopped.join(WAIT)
                 self.settled()
                 self.assertEqual([m["id"] for m in self.saved()][-len(ids):], ids)
-        self.assertEqual(len(self.saved()), 1)
+        self.assertEqual(len(self.saved()), 3)
 
     def test_the_words_so_far_sent_back_by_the_app_are_not_kept_twice(self):
         self.runtime.words, self.runtime.pause = 40, 0.02

@@ -301,7 +301,8 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
 
     with state._lock:
         session = _still_there(state, session)
-        turn = Turn(session, request.prompt, message_id=request.messageId, replaces=request.replaces)
+        turn = Turn(state, counted, session, request.prompt, message_id=request.messageId,
+                    replaces=request.replaces)
         thread, engine_prompt = with_unanswered_joined(turn.earlier, request.prompt)
         history = _build_history_with_reasoning(
             thread,
@@ -663,7 +664,8 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         session = _still_there(state, session)
         afresh = keep_going is not None and keep_going.get("afresh")
         # Kept so the window can be cut again once the turn's tools and full system prompt are known (B0231).
-        turn = Turn(session, request.prompt, message_id=request.messageId, replaces=request.replaces)
+        turn = Turn(state, counted, session, request.prompt, message_id=request.messageId,
+                    replaces=request.replaces)
         history_messages, engine_prompt = with_unanswered_joined(
             _owner_only(turn.earlier) if afresh else turn.earlier, request.prompt)
         history = _build_history_with_reasoning(

@@ -633,7 +633,7 @@ def update_session(
         if request.messages is not None:
             session["messages"] = request.messages
         if request.deleteMessage is not None:
-            delete_message(session, request.deleteMessage)
+            delete_message(state, session, request.deleteMessage)
         session["updatedAt"] = state._time_label()
         promote_session(state, session)
         state.add_activity("Thread updated", session["title"])

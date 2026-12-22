@@ -22,7 +22,7 @@ class ReplyCount:
 
     A render waits for this count before it unloads the chat model, so one reply that forgets to lower it makes every
     later render wait for half an hour (BC-01). ``begin`` names the chat the reply is for, when it is for one;
-    ``stopped`` says whether the user has stopped it (see ``reply_running``).
+    ``stopped`` says whether the user has stopped it (see ``reply_running``), ``turn`` where it goes in the chat.
     """
 
     def __init__(self, state: Any, stopped: Callable[[], bool] = lambda: False) -> None:
@@ -30,6 +30,7 @@ class ReplyCount:
         self._counted = False
         self.session_id: str | None = None
         self.stopped = stopped
+        self.turn: Any = None
 
     def begin(self, session_id: str | None = None) -> None:
         with self._state._lock:  # noqa: SLF001
@@ -56,6 +57,12 @@ def reply_running(state: Any, session_id: str) -> bool:
     """A reply is being written in this chat, and nobody has stopped it (state lock held)."""
     return any(reply.session_id == session_id and not reply.stopped()
                for reply in state.__dict__.get("_replies_running", ()))
+
+
+def turns_running(state: Any, session_id: str) -> list[Any]:
+    """The turns of this chat that have not saved their reply yet, stopped ones too (state lock held)."""
+    return [reply.turn for reply in state.__dict__.get("_replies_running", ())
+            if reply.session_id == session_id and reply.turn is not None]
 
 
 class TurnStop:

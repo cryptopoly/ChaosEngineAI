@@ -7,6 +7,9 @@ id is its message's with ``-reply`` after it, so the app knows it before the rep
 A turn that sends a message again (Retry, ``replaces``) leaves the thread as it is until its reply is there to take
 the place of the old ones (chat-end QA 1). ``Turn`` is used with the state lock held.
 
+A stopped turn may still wait for its engine when the next one starts, and end before or after it. The newest reply to
+a question takes the place of the others, whichever ends first; no other reply is dropped (chat-end QA2 2).
+
 A window may show fewer messages than are saved, so it names by id the one it means, and those it removes or replaces;
 all else stays.
 """
@@ -19,7 +22,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
-from backend_service.state.replies import reply_running
+from backend_service.state.replies import ReplyCount, reply_running, turns_running
 
 _REPLY = "-reply"
 _GONE = "That message is no longer in this chat."
@@ -51,8 +54,10 @@ def give_message_ids(sessions: list[dict[str, Any]], *, just_read: bool = False)
     return given
 
 
-def delete_message(session: dict[str, Any], message_id: str) -> None:
-    """Remove this one message; nothing when it is gone already."""
+def delete_message(state: Any, session: dict[str, Any], message_id: str) -> None:
+    """Remove this one message; nothing when it is gone already. One that a turn has not saved yet is not saved."""
+    for turn in turns_running(state, session["id"]):
+        turn.deleted.add(message_id)
     at = _place(session["messages"], message_id)
     if at is not None:
         del session["messages"][at]
@@ -83,52 +88,74 @@ def refuse_impossible_retry(state: Any, session_id: str | None, replaces: list[s
         if reply_running(state, session["id"]):
             raise HTTPException(status_code=409, detail="A reply is still being written in this chat. Wait for it or "
                                                         "stop it, then try again.")
-        if _place(session["messages"], replaces[0]) is None:
+        if _place(session["messages"], replaces[0]) is None and not any(
+                turn.message["id"] == replaces[0] for turn in turns_running(state, session["id"])):
             raise HTTPException(status_code=409, detail=_GONE)
 
 
 class Turn:
-    """One message and its reply. ``earlier``: the messages before it, as the model reads them."""
+    """One message and its reply, which ``counted`` counts. ``earlier``: the messages before it, as the model reads them.
+    ``deleted``: what the user deleted while the turn runs."""
 
-    def __init__(self, session: dict[str, Any], prompt: str, *, message_id: str | None, replaces: list[str] | None) -> None:
+    def __init__(self, state: Any, counted: ReplyCount, session: dict[str, Any], prompt: str, *,
+                 message_id: str | None, replaces: list[str] | None) -> None:
         messages = session["messages"]
         self._session = session
-        self.replaces: set[str] | None = None
-        self.earlier: list[dict[str, Any]] = messages
-        if replaces:
-            at = _place(messages, replaces[0])
-            if at is None:
-                raise HTTPException(status_code=409, detail=_GONE)
-            self.earlier = messages[:at]
-            # Its reply too, listed or not: one that was stopped for this turn may be saved after this one began.
-            self.replaces = {*replaces, f"{replaces[0]}{_REPLY}"}
         taken = message_id is None or _place(messages, message_id) is not None
         self.message: dict[str, Any] = {
             "id": uuid.uuid4().hex if taken else message_id, "role": "user", "text": prompt, "metrics": None,
             "createdAt": int(time.time() * 1000)}
         self._reply_id = f"{self.message['id']}{_REPLY}"
+        self.deleted: set[str] = set()
+        self.replaces: set[str] | None = None
+        self.earlier: list[dict[str, Any]] = messages
+        self._question = {self.message["id"]}  # the ids its question has or had: a new one each time it is sent
+        self._older: list[Turn] = []  # stopped turns with the same question
+        self._outdated = False
+        if replaces:
+            self.replaces = set(replaces)
+            self._question.add(replaces[0])
+            for turn in reversed(turns_running(state, session["id"])):  # a newer one knows more of the ids
+                if self._question & turn._question:
+                    self._older.append(turn)
+                    self._question |= turn._question
+                    if replaces[0] == turn.message["id"]:  # shown in the window, and not in the place of these yet
+                        self.replaces |= turn.replaces or set()
+            # Each with its reply, listed or not: a stopped one may be saved after this turn began.
+            self.replaces |= {f"{question}{reply}" for question in self._question for reply in ("", _REPLY)}
+            at = self._first_replaced()
+            if at is None:
+                raise HTTPException(status_code=409, detail=_GONE)
+            self.earlier = messages[:at]
+        counted.turn = self
+
+    def _first_replaced(self) -> int | None:
+        return next((n for n, m in enumerate(self._session["messages"]) if m.get("id") in self.replaces), None)
 
     def begin(self) -> None:
         if self.replaces is None:
             self._session["messages"].append(self.message)
 
     def answer(self, reply: dict[str, Any]) -> None:
-        """Put the reply in its place. It is dropped when its message is gone: deleted, or sent again meanwhile."""
+        """Put the reply in its place, or at the end when that is gone. It is left out only when the user deleted it, or
+        asked again meanwhile and has the newer reply."""
         reply["id"] = self._reply_id
+        if self._outdated:
+            return
+        for turn in self._older:
+            turn._outdated = True
         messages = self._session["messages"]
         if self.replaces is not None:
-            at = next((n for n, m in enumerate(messages) if m.get("id") in self.replaces), None)
-            if at is not None:
-                kept = [m for m in messages[at:] if m.get("id") not in self.replaces]
-                messages[at:] = [self.message, reply, *kept]
-            return
-        own = _place(messages, self.message["id"])
-        if own is not None:
-            there = _place(messages, self._reply_id)  # what there was of it, when the app sent the thread back
-            if there is not None:
+            at = self._first_replaced()
+            at = len(messages) if at is None else at
+            kept = [m for m in messages[at:] if m.get("id") not in self.replaces]
+            messages[at:] = [*(m for m in (self.message, reply) if m["id"] not in self.deleted), *kept]
+        elif self._reply_id not in self.deleted:
+            own, there = _place(messages, self.message["id"]), _place(messages, self._reply_id)
+            if there is not None:  # what there was of it, when the app sent the thread back
                 messages[there] = reply
             else:
-                messages.insert(own + 1, reply)
+                messages.insert(len(messages) if own is None else own + 1, reply)
 
     def take_back(self) -> bool:
         """Remove the message again (a call that failed); True when that changed the thread."""

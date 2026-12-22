@@ -560,21 +560,6 @@ Versions are the pins in ``release-constraints.txt``; each wheel's licence file 
 - **Usage:** Keeps one copy of the desktop app running: a second launch
   focuses the open window (D0171).
 
-### fluent-bundle
-
-- **Upstream:** <https://github.com/projectfluent/fluent-rs>
-- **Licence:** Apache-2.0
-- **Usage:** Runtime ICU-equivalent for plural / select / select-ordinal
-  in Rust. Complements `rust-i18n` for dynamic strings (e.g. updater
-  progress with plural categories) that need runtime composition.
-
-### unic-langid
-
-- **Upstream:** <https://github.com/zbraniecki/unic-locale>
-- **Licence:** MIT / Apache-2.0 dual
-- **Usage:** BCP-47 language tag parsing for `fluent-bundle`. Listed
-  explicitly as a transitive dep with permissive licensing.
-
 ---
 
 ## Voice I/O (STT + TTS backends)

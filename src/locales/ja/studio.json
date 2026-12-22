@@ -3929,7 +3929,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "nowLocked": "ショット {n} はロックされています。",
+      "nowUnlocked": "ショット {n} のロックを解除しました。"
     },
     "timeline": {
       "automatic": "自動",

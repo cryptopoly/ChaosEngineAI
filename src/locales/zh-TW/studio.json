@@ -3929,7 +3929,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "nowLocked": "鏡頭 {n} 已鎖定。",
+      "nowUnlocked": "鏡頭 {n} 已解鎖。"
     },
     "timeline": {
       "automatic": "自動",

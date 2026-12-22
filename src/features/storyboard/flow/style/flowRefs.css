@@ -50,7 +50,8 @@
 .flow-ref--missing { padding: 4px 8px; color: var(--warning); border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
 
 /* The tile itself (its shape from --flow-ratio, the pick's ring, the label, "Making...") is in pictures/making.css. */
-.flow-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+/* A tile is at least 100 px tall, so three badges on lines of their own end above its name in a very wide film too. */
+.flow-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(170px, 100px * var(--flow-ratio, 16 / 9))), 1fr)); gap: 10px; }
 .flow-tiles--portrait { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
 .flow-tiles--portrait .flow-tile { aspect-ratio: 3 / 4; }
 .flow-tile__img, .flow-tile .project-media-empty { width: 100%; height: 100%; object-fit: cover; display: block; }

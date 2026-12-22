@@ -3929,7 +3929,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "nowLocked": "Шот {n} заблокирован.",
+      "nowUnlocked": "Шот {n} разблокирован."
     },
     "timeline": {
       "automatic": "Автоматически",

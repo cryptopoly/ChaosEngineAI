@@ -335,6 +335,41 @@ async function tileFilm(request: APIRequestContext, name: string, defaults: Reco
 }
 
 test.describe("FE-2, ST-23: picture tiles", () => {
+  test("a very wide film's small tiles keep all three badges off the picture's name", async ({ page, request }) => {
+    const film = await tileFilm(request, "Tiles very wide Film", { width: 1680, height: 720, exportPreset: "16:9", resolution: "720p" });
+    await page.route(`**/api/storyboard/projects/${film.id}`, async (route: Route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      const response = await route.fetch();
+      const body = (await response.json()) as { project: Record<string, unknown> };
+      body.project.flow = { ...((body.project.flow as object) ?? {}), writerPicks: film.picks };
+      await route.fulfill({ response, json: body });
+    });
+    await openProject(page, "Tiles very wide Film", "Style");
+    const tile = page.locator("[data-flow-step=style] .flow-tile[data-candidate]").first();
+    await expect(tile.locator(".flow-tile__badges > *")).toHaveCount(3);
+    const clear = async () => {
+      const name = await tile.locator(".flow-tile__label").evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect().top;
+      });
+      const lowest = await tile.locator(".flow-tile__badges > *").evaluateAll((all) => Math.max(...all.map((el) => el.getBoundingClientRect().bottom)));
+      expect(lowest, "the badges end above the name").toBeLessThanOrEqual(name + 0.5);
+    };
+    for (const width of [1400, 1100, 940, 700]) {
+      await page.setViewportSize({ width, height: 920 });
+      await clear();
+    }
+    await page.setViewportSize({ width: 1100, height: 920 });
+    await shoot(page, "tiles-very-wide-style");
+    // The longest wording in the app's languages.
+    await tile.getByTestId("writer-pick").evaluate((el) => { el.lastChild!.textContent = "Escolha do roteirista"; });
+    for (const width of [1400, 1100, 940]) {
+      await page.setViewportSize({ width, height: 920 });
+      await clear();
+    }
+  });
+
   const shapes = [
     { name: "tall", defaults: { width: 720, height: 1280, exportPreset: "9:16", resolution: "720p" }, ratio: 9 / 16 },
     { name: "square", defaults: { width: 720, height: 720, exportPreset: "1:1", resolution: "720p" }, ratio: 1 },

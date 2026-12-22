@@ -451,6 +451,15 @@ test("takes: a shot's picture is in the film, its clip is missing; locking it le
   await page.keyboard.press("Enter");
   await expect(page.getByLabel("What we see in shot 1")).toBeEnabled();
   await expect(page.getByRole("button", { name: "Unlock this shot" })).toHaveCount(0);
+  // The control keeps the focus, now to lock it again, and the change is said.
+  const again = page.getByRole("button", { name: "Lock this shot", exact: true });
+  await expect(again).toBeFocused();
+  await expect(page.locator("[data-shot-id]").first().getByRole("status").filter({ hasText: "Shot 1 is unlocked." })).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Unlock this shot" })).toBeFocused();
+  await expect(page.locator("[data-shot-id]").first().getByRole("status").filter({ hasText: "Shot 1 is locked." })).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  await expect(again).toBeFocused();
   await openProjectTab(page, "Clips");
   await expect(page.getByRole("button", { name: "Make a clip for the 1 shot without one" })).toBeEnabled();
 });

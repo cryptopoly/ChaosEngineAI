@@ -3929,7 +3929,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "nowLocked": "Le plan {n} est verrouillé.",
+      "nowUnlocked": "Le plan {n} est déverrouillé."
     },
     "timeline": {
       "automatic": "Automatique",

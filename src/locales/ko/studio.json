@@ -3929,7 +3929,9 @@
       "clipMade": null,
       "whyBrief": null,
       "whyLead": null,
-      "whyWriter": null
+      "whyWriter": null,
+      "nowLocked": "샷 {n}이(가) 잠겼습니다.",
+      "nowUnlocked": "샷 {n}의 잠금이 해제되었습니다."
     },
     "timeline": {
       "automatic": "자동",

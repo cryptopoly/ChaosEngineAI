@@ -3929,7 +3929,9 @@
       "clipMade": "clip {n} s",
       "whyBrief": "Write the brief on Overview first",
       "whyLead": "The lead is at work",
-      "whyWriter": "Needs a chat model"
+      "whyWriter": "Needs a chat model",
+      "nowLocked": "Shot {n} is locked.",
+      "nowUnlocked": "Shot {n} is unlocked."
     },
     "timeline": {
       "automatic": "Automatic",

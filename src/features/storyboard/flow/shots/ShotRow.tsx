@@ -9,7 +9,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ShotCheckNote } from "../../../../api/storyboardChecks";
 import { reworkStoryboardShot, type StoryboardRework } from "../../../../api/storyboardPlan";
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, MinusIcon, PlusIcon, UnlockIcon } from "../../../../components/icons/ActionIcons";
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, MinusIcon, PlusIcon, LockIcon, UnlockIcon } from "../../../../components/icons/ActionIcons";
 import type { StoryboardProject, StoryboardShot } from "../../../../types";
 import { OffReason } from "../../OffReason";
 import { ProjectImage } from "../../ProjectMedia";
@@ -98,6 +98,8 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
   const runs = [story.batch, ...(story.waitingRuns ?? [])];
   const making = [...makingSlots(runs, shot, "still"), ...makingSlots(runs, shot, "clip")].some((slot) => slot.state !== "paused");
   const heldBy = hold ?? (making ? t("flow.timeline.heldByBatch", { defaultValue: "Wait for the shots being made." }) : null);
+  // Once used, the lock's button stays as the way back, so the focus has somewhere to be, and the change is said.
+  const [lockUsed, setLockUsed] = useState(false);
   const setSeconds = (value: number) => void story.op("edit_shot", { shotId: shot.id, seconds: Math.round(value * 10) / 10 });
 
   return (
@@ -140,16 +142,24 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
               {t("flow.shots.clipMade", { defaultValue: "clip {n} s", n: madeSeconds })}
             </span>
           ) : null}
-          {locked ? (
+          {locked || lockUsed ? (
             <>
-              <span className="badge muted">{t("flow.shots.locked", { defaultValue: "Locked" })}</span>
+              {locked ? <span key="badge" className="badge muted">{t("flow.shots.locked", { defaultValue: "Locked" })}</span> : null}
               {/* The one place a shot is unlocked (FE-1): the other steps send people here. */}
               <button type="button" className="secondary-button small-button" disabled={heldBy !== null} aria-describedby={heldBy ? `${whyId}-lock` : undefined}
-                onClick={() => void story.op("lock", { shotId: shot.id, locked: false })}>
-                <UnlockIcon width={14} height={14} />
-                {t("board.shot.unlock", { defaultValue: "Unlock this shot" })}
+                onClick={() => {
+                  setLockUsed(true);
+                  void story.op("lock", { shotId: shot.id, locked: !locked });
+                }}>
+                {locked ? <UnlockIcon width={14} height={14} /> : <LockIcon width={14} height={14} />}
+                {locked ? t("board.shot.unlock", { defaultValue: "Unlock this shot" }) : t("board.shot.lock", { defaultValue: "Lock this shot" })}
               </button>
               <OffReason id={`${whyId}-lock`} text={heldBy} />
+              <span className="sr-only" role="status">
+                {!lockUsed ? null : locked
+                  ? t("flow.shots.nowLocked", { defaultValue: "Shot {n} is locked.", n: number })
+                  : t("flow.shots.nowUnlocked", { defaultValue: "Shot {n} is unlocked.", n: number })}
+              </span>
             </>
           ) : null}
         </div>

@@ -25,6 +25,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import write_atomic
+
 REF = "f5917dd27b6297f65683d1d8aaabf1990dc21e60"
 BUILD = 1278
 RELEASE = f"master-{BUILD}-{REF[:7]}"
@@ -241,11 +243,8 @@ def read_record() -> dict[str, Any] | None:
 
 
 def write_record(folder: Path, kind: str) -> None:
-    path = install_root() / "install.json"
-    temp = path.with_suffix(".tmp")
-    temp.write_text(json.dumps({"folder": folder.name, "build": BUILD, "release": RELEASE, "kind": kind}, indent=2),
-                    encoding="utf-8")
-    temp.replace(path)
+    write_atomic(install_root() / "install.json",
+                 json.dumps({"folder": folder.name, "build": BUILD, "release": RELEASE, "kind": kind}, indent=2))
 
 
 def own_build() -> Path | None:

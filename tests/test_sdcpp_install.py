@@ -16,6 +16,7 @@ import sys
 import threading
 import time
 import unittest
+import uuid
 import zipfile
 from dataclasses import replace
 from pathlib import Path
@@ -675,6 +676,7 @@ class InstallTests(InstallCase):
 
     def test_remove_takes_only_what_was_installed(self) -> None:
         self.install()
+        (self.root / f".install-{uuid.uuid4().hex}.tmp").write_text("{")  # a save of the record that was killed
         own = self.home / ".chaosengine" / "bin" / "sd"
         own.parent.mkdir()
         own.write_bytes(b"mine")

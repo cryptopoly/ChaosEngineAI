@@ -438,8 +438,8 @@ def remove_sdcpp() -> dict[str, Any]:
             raise HTTPException(status_code=409, detail="A picture or clip is being made. Try again when it is done.")
         root = release.install_root()
         try:
-            for name in ("install.json", "install.tmp"):
-                (root / name).unlink(missing_ok=True)
+            for path in (root / "install.json", *root.glob(".install-*.tmp")):  # with what a save that was killed left
+                path.unlink(missing_ok=True)
             for folder in _folders(root):
                 _delete_folder(folder)
             _delete_archives(root)

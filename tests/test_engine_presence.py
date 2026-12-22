@@ -208,6 +208,28 @@ class PicksForTheUserTests(unittest.TestCase):
                 hint = bridge_tools.list_models(self.ctx, {"kind": kind})["hint"]
                 self.assertIn(engine, hint)
 
+    def test_a_look_at_the_models_checks_each_fit_once(self):
+        """The catalogue carries the fit already. A second pass read the memory in use again for every warm row, in
+        each of the several looks a ready check or a time estimate takes."""
+        from collections import Counter
+
+        from backend_service.helpers import fit
+
+        checks: Counter[str] = Counter()
+
+        def counted(variant, kind, *args, **kwargs):
+            checks[variant["id"]] += 1
+            return fit_of(variant, kind, *args, **kwargs)
+
+        fit_of = fit.variant_fit
+        state = SimpleNamespace(_library=lambda: [])
+        for kind in ("image", "video"):
+            checks.clear()
+            with mock.patch.object(fit, "variant_fit", side_effect=counted):
+                rows = [v for f in bridge_models._families(state, kind) for v in f["variants"]]
+            self.assertTrue(rows and all(v["fit"]["status"] for v in rows))
+            self.assertEqual({v["id"]: checks[v["id"]] for v in rows if checks[v["id"]] != 1}, {})
+
     def test_the_agents_recommendations_follow_the_same_gate(self):
         rows = [{**row, "availableLocally": False, "releaseDate": "2026-10"} for row in
                 (self.image[0], {**self.plain, "id": "a/gguf", "engine": "sdcpp"})]

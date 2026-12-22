@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import json
+import sys
 import time
 from typing import Any, Callable
 
@@ -32,8 +33,8 @@ def delete_project(suite: Any, project_id: str) -> str | None:
 
 
 def removes_projects(run: Callable[[Any, list[str]], tuple[str, str, dict[str, Any]]]):
-    """``run(suite, made)`` adds each project's id to ``made``; they are deleted when it ends, however it ends. A
-    project that stays fails the check, after the check's own reason when it has one."""
+    """``run(suite, made)`` adds each project's id to ``made``; they are deleted when it ends, with a result, an
+    error or Ctrl+C. A project that stays fails the check, after the check's own reason when it has one."""
 
     @functools.wraps(run)
     def check(suite: Any) -> tuple[str, str, dict[str, Any]]:
@@ -42,6 +43,10 @@ def removes_projects(run: Callable[[Any, list[str]], tuple[str, str, dict[str, A
             status, reason, detail = run(suite, made)
         except Exception as exc:  # noqa: BLE001 - reported as the runner would, with what was left behind
             status, reason, detail = "fail", f"{type(exc).__name__}: {exc}", {}
+        except BaseException:  # Ctrl+C: the run stops, after its projects are gone
+            for why in filter(None, [delete_project(suite, project_id) for project_id in made]):
+                print(why, file=sys.stderr)
+            raise
         left = [why for why in (delete_project(suite, project_id) for project_id in made) if why]
         if left:
             return "fail", "; ".join(dict.fromkeys(([reason] if status == "fail" and reason else []) + left)), detail

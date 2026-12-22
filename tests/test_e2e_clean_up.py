@@ -1,6 +1,7 @@
 """The E2E checks' clean-up: a project is deleted at its current revision, and one that stays fails the check."""
 
 import importlib
+import io
 import json
 import re
 import sys
@@ -48,6 +49,20 @@ class CleanUpTests(unittest.TestCase):
     def test_a_passed_check_deletes_its_project(self):
         self.assertEqual(self.run_check(lambda suite, made: made.append("p1") or ("pass", "", {"a": 1})), ("pass", "", {"a": 1}))
         self.assertEqual((self.stored, self.deletes), (set(), ["/api/storyboard/projects/p1?revision=7"]))
+
+    def test_a_run_stopped_with_ctrl_c_deletes_its_project_and_still_stops(self):
+        def stopped(suite, made):
+            made.append("p1")
+            raise KeyboardInterrupt
+
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_check(stopped)
+        self.assertEqual(self.stored, set())
+
+        self.stored, self.refusals = {"p1"}, 99
+        with self.assertRaises(KeyboardInterrupt), mock.patch("sys.stderr", new=io.StringIO()) as said:
+            self.run_check(stopped)
+        self.assertIn("p1 could not be deleted", said.getvalue())
 
     def test_a_project_that_moved_on_is_read_again(self):
         self.refusals = 2

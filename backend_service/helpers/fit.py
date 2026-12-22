@@ -19,8 +19,9 @@ The number compared against the machine is the memory the model needs once loade
   with an ``offload`` entry when it fits with some experts in system RAM (``helpers.moe_offload``, FU-550).
 * Music: the catalog's measured generation peak (``helpers.music_fit``).
 * Image and video: the catalog's runtime footprint for this hardware (``runtimeFootprintMpsGb`` on a
-  Mac, ``runtimeFootprintCudaGb`` on an NVIDIA GPU, else ``runtimeFootprintGb``), falling back to the
-  download size x 1.3.
+  Mac, ``runtimeFootprintCudaGb`` on an NVIDIA GPU, ``runtimeFootprintCpuGb`` without a graphics card, else
+  ``runtimeFootprintGb``), falling back to the download size x 1.3. Without a graphics card such a model stays
+  ``tight`` up to ``media_usable_gb``, with ``slow`` set.
 
 ``basis`` is ``measured`` only for a footprint that was read from a run on Apple Silicon (the
 variants listed in ``MEASURED_FOOTPRINTS``, which mirror the "measured" comments in the catalogs, or
@@ -48,6 +49,12 @@ logger = logging.getLogger(__name__)
 FITS_MAX_SHARE = 0.70
 TIGHT_MAX_SHARE = 0.92
 _SHARE_EPSILON = 1e-9
+
+# Pictures and clips on a computer without a graphics card (D0305): quality first, people may wait. A model that takes more
+# than the shares above is ``tight``, not left out, up to all of the memory but the larger of these, which the system and
+# the app keep.
+NO_CARD_RESERVE_MIN_GB = 8.0
+NO_CARD_RESERVE_SHARE = 0.25
 
 # The Models list's chat estimate: native f16 cache at this context. It stays at 8K while the launch default is
 # 32K: the catalog's measuredGpuGb figures were taken at 8K, and without the model's real layout the parameter
@@ -140,6 +147,20 @@ def classify_share(need_gb: float, usable_gb: float) -> str:
     if share <= TIGHT_MAX_SHARE + _SHARE_EPSILON:
         return "tight"
     return "wont-fit"
+
+
+def _without_card(hardware: HardwareClass) -> bool:
+    """A computer whose models run on the processor. A PC with an AMD or Intel card is ``cpu`` too and its label says
+    "Vulkan graphics": stable-diffusion.cpp runs on that card, whose memory is not known, so it keeps the careful rule."""
+    return hardware.kind == "cpu" and not hardware.label.startswith("Vulkan")
+
+
+def media_usable_gb(hardware: HardwareClass) -> float:
+    """What a picture or clip model can use here: ``usable_gb``, and without a graphics card all but the reserve above."""
+    if not _without_card(hardware):
+        return hardware.usable_gb
+    reserve = max(NO_CARD_RESERVE_MIN_GB, hardware.total_gb * NO_CARD_RESERVE_SHARE)
+    return max(hardware.usable_gb, hardware.total_gb - reserve)
 
 
 # ---------------------------------------------------------------------------
@@ -432,6 +453,12 @@ def _media_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[
     )
 
 
+def media_need_gb(variant: dict[str, Any], hardware: HardwareClass) -> float | None:
+    """The memory a picture or clip model takes on this kind of computer, or None without a figure or a size."""
+    footprint = _media_footprint(variant, hardware)
+    return footprint[0] if footprint else None
+
+
 def _cuda_offload_need(variant: dict[str, Any], kind: str, need_gb: float) -> float | None:
     """GPU memory of a diffusers pipeline that the runtime places with model CPU offload on a discrete card, or
     None when it does not. The video runtime offloads any pipeline too big for the card's free memory; the image
@@ -493,10 +520,13 @@ def variant_fit(
         blocked = _unknown(hardware, str(variant["accessBlockedReason"]))
         # What the machine itself says, for the model advice: its pick must not move with a saved token or with
         # whether Hugging Face answered in time (the advice names the terms to accept instead).
-        blocked["machineStatus"] = variant_fit(
+        machine = variant_fit(
             {**variant, "accessBlockedReason": None}, kind, hardware,
             arch=arch, explicit_memory_gb=explicit_memory_gb, context_tokens=context_tokens, layout=layout,
-        )["status"]
+        )
+        blocked["machineStatus"] = machine["status"]
+        if machine.get("slow"):
+            blocked["slow"] = True
         return blocked
     usable = hardware.usable_gb
     if usable <= 0:
@@ -540,6 +570,14 @@ def variant_fit(
         # A peak that was measured on this kind of machine did run, so it cannot be "won't fit";
         # it is as tight as it gets (Qwen-Image-2.1 peaks at 46-50 GB of 51.8).
         status = "tight"
+    slow = False
+    if kind != "chat" and _without_card(hardware):
+        most = media_usable_gb(hardware)
+        if status == "wont-fit" and usable < most and need <= most + _SHARE_EPSILON:
+            status = "tight"
+        usable, slow = most, status == "tight"
+        if slow:
+            reason += ". Works without a graphics card, but slowly"
     offload: dict[str, Any] | None = None
     if kind == "chat" and status == "wont-fit" and hardware.kind == "cuda" and not hardware.unified:
         # A mixture of experts runs with some experts in system RAM (FU-550): "tight", never recommended over a
@@ -560,6 +598,8 @@ def variant_fit(
     }
     if offload is not None:
         result["offload"] = offload
+    if slow:
+        result["slow"] = True  # it runs on the processor, in most of the memory: the advice says so
     return result
 
 

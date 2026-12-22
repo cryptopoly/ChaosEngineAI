@@ -302,6 +302,46 @@ class MediaFootprintTests(unittest.TestCase):
                     self.assertEqual(variant_fit(variant, kind, pc[32])["status"], "wont-fit")
         self.assertEqual(ggufs, 14)
 
+    def test_without_a_card_a_large_picture_or_clip_model_is_tight_not_left_out(self):
+        """Quality first, people may wait (D0305): only above all memory but the larger of 8 GB and a quarter does one not
+        fit. Chat keeps to 60 %."""
+        def status(need, gb, kind="image"):
+            pc = hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": gb})
+            return variant_fit(media_variant(runtimeFootprintCpuGb=need), kind, pc)["status"]
+
+        for gb, comfortable, most in ((24, 10.0, 16.0), (32, 13.4, 24.0), (48, 20.1, 36.0), (64, 26.8, 48.0), (128, 53.7, 96.0)):
+            for kind in ("image", "video"):
+                with self.subTest(gb=gb, kind=kind):
+                    self.assertEqual([status(need, gb, kind) for need in (comfortable, comfortable + 0.2, most, most + 0.1)],
+                                     ["fits", "tight", "tight", "wont-fit"])
+        # Never narrower than before: 16 GB less 8 GB is below what already counted as tight there.
+        self.assertEqual([status(need, 16) for need in (8.8, 8.9)], ["tight", "wont-fit"])
+        self.assertEqual([status(need, 8) for need in (4.4, 4.5)], ["tight", "wont-fit"])
+        small = hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 16})
+        self.assertIs(variant_fit(media_variant(runtimeFootprintCpuGb=8.0), "image", small)["slow"], True)
+
+        pc = hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 48})
+        dev = variant_fit(IMAGE_MODEL_FAMILIES_BY_ID["black-forest-labs/FLUX.1-dev-gguf-q4ks"], "image", pc)
+        self.assertEqual((dev["status"], dev["usableGb"], dev["slow"]), ("tight", 36.0, True))
+        self.assertGreater(dev["headroomPct"], 0)
+        self.assertIn("without a graphics card, but slowly", dev["reason"])
+        self.assertEqual(variant_fit(chat_variant(sizeGb=27.0), "chat", pc)["status"], "wont-fit")
+        self.assertEqual(variant_fit(chat_variant(sizeGb=27.0), "chat", pc)["usableGb"], 28.8)
+
+    def test_a_card_whose_memory_is_not_known_keeps_the_careful_rule(self):
+        """A PC with an AMD or Intel card (its class says so): stable-diffusion.cpp runs on the card, not in all of the RAM."""
+        vulkan = HardwareClass("cpu", "cpu", "Vulkan graphics, 48 GB RAM", 48.0, 28.8)
+        fit = variant_fit(media_variant(runtimeFootprintCpuGb=31.1), "image", vulkan)
+        self.assertEqual((fit["status"], fit["usableGb"], fit.get("slow")), ("wont-fit", 28.8, None))
+
+    def test_ltx_2_takes_twice_its_half_precision_figure_without_a_card(self):
+        """PyTorch runs it in full precision there: 76 GB is what an 80 GB card holds, not what a 128 GB PC would need."""
+        pc = hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 128})
+        for variant_id in ("Lightricks/LTX-2.5-Diffusers", "diffusers/LTX-2.3-Distilled-Diffusers", "diffusers/LTX-2.3-Diffusers"):
+            fit = variant_fit(VIDEO_VARIANTS_BY_ID[variant_id], "video", pc)
+            self.assertGreater(fit["needGb"], 140, variant_id)
+            self.assertEqual(fit["status"], "wont-fit", variant_id)
+
     def test_a_4_bit_row_needs_an_nvidia_card(self):
         """bitsandbytes quantises on the card: without one the loader leaves the parts at full size."""
         rows = {**IMAGE_MODEL_FAMILIES_BY_ID, **VIDEO_VARIANTS_BY_ID}

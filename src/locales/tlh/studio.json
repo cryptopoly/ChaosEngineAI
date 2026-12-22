@@ -1522,7 +1522,9 @@
     "gated": null,
     "extraLeftOut": null,
     "endLeftOut": null,
-    "removeEndPicture": null
+    "removeEndPicture": null,
+    "slow": null,
+    "tooLarge": null
   },
   "sizePresets": {
     "aspect": "chen",

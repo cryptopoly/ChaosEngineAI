@@ -1522,7 +1522,9 @@
     "gated": "下載前，請先在 Hugging Face 接受其條款。",
     "extraLeftOut": "{max, plural, other {只使用前 # 張圖片：此模型最多接收這麼多。}}",
     "endLeftOut": "{model} 無法讓片段以圖片結束，因此您的結束圖片會被忽略。",
-    "removeEndPicture": "移除結束圖片"
+    "removeEndPicture": "移除結束圖片",
+    "slow": "沒有顯示卡也能執行，但速度較慢。",
+    "tooLarge": "對這台電腦可能過大"
   },
   "sizePresets": {
     "aspect": "長寬比",

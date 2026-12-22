@@ -1522,7 +1522,9 @@
     "gated": "Nimm vor dem Download die Bedingungen auf Hugging Face an.",
     "extraLeftOut": "{max, plural, one {Nur das erste Bild wird genutzt: Dieses Modell nimmt eines.} other {Nur die ersten # Bilder werden genutzt: Dieses Modell nimmt nicht mehr.}}",
     "endLeftOut": "{model} kann einen Clip nicht auf einem Bild enden lassen, daher bleibt dein Endbild unberücksichtigt.",
-    "removeEndPicture": "Endbild entfernen"
+    "removeEndPicture": "Endbild entfernen",
+    "slow": "Es läuft auch ohne Grafikkarte, aber langsam.",
+    "tooLarge": "Hier wohl zu groß"
   },
   "sizePresets": {
     "aspect": "Seitenverhältnis",

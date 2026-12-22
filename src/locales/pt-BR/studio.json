@@ -1522,7 +1522,9 @@
     "gated": "Aceite os termos dele no Hugging Face antes do download.",
     "extraLeftOut": "{max, plural, one {Só a primeira imagem é usada: este modelo aceita uma.} other {Só as primeiras # imagens são usadas: este modelo não aceita mais.}}",
     "endLeftOut": "{model} não pode terminar um clipe em uma imagem, então sua imagem final fica de fora.",
-    "removeEndPicture": "Remover a imagem final"
+    "removeEndPicture": "Remover a imagem final",
+    "slow": "Funciona sem placa de vídeo, mas devagar.",
+    "tooLarge": "Provavelmente grande demais aqui"
   },
   "sizePresets": {
     "aspect": "Proporção",

@@ -1522,7 +1522,9 @@
     "gated": "내려받기 전에 Hugging Face에서 약관에 동의하세요.",
     "extraLeftOut": "{max, plural, other {처음 #장만 사용됩니다. 이 모델은 그 이상 받지 않습니다.}}",
     "endLeftOut": "{model}은(는) 클립을 이미지로 끝낼 수 없으므로 끝 이미지는 제외됩니다.",
-    "removeEndPicture": "끝 이미지 제거"
+    "removeEndPicture": "끝 이미지 제거",
+    "slow": "그래픽 카드 없이도 작동하지만 느립니다.",
+    "tooLarge": "여기서는 너무 클 수 있음"
   },
   "sizePresets": {
     "aspect": "종횡비",

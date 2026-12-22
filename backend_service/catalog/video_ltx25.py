@@ -130,6 +130,8 @@ LTX25_NVIDIA_FAMILY: dict[str, Any] = {
             "name": "LTX-2.5 · distilled bf16 (diffusers)",
             "styleTags": ["general", "fast", "motion", "audio", "heavy"],
             "runtimeFootprintGb": 76.0,
+            # Without a card in full precision: twice the 71.1 GB of bf16 weights and 8 GB to work in.
+            "runtimeFootprintCpuGb": 150.2,
             "loadMemoryGb": 80.0,
             "footprintBasis": "estimated",
             "estimatedGenerationSeconds": 60.0,

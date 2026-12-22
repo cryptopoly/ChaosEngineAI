@@ -301,6 +301,8 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # pipeline needs about 76 GB in memory against ~100 GB on disk.
                 "sizeGb": 101.0,
                 "runtimeFootprintGb": 76.0,
+                # Without a card in full precision: the text encoder's 48.7 GB, twice the rest and 8 GB to work in.
+                "runtimeFootprintCpuGb": 161.3,
                 "loadMemoryGb": 80.0,
                 "footprintBasis": "estimated",
                 # Lightricks' distilled schedule: 8 steps, no guidance (it sets both itself).
@@ -335,6 +337,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cudaOnly": True,
                 "sizeGb": 101.3,
                 "runtimeFootprintGb": 76.0,
+                "runtimeFootprintCpuGb": 161.9,
                 "loadMemoryGb": 80.0,
                 "footprintBasis": "estimated",
                 # Lightricks' own pipelines (LTX_2_3_PARAMS): 30 steps, guidance 3.

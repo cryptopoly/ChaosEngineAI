@@ -26,11 +26,19 @@ export interface EngineMissing {
   message: string;
 }
 
-/** A film's model that is on the disk but waits for its engine (backend `mcp_bridge/models.py`, `waiting_model`). */
+/** What a model takes and what a model can use on this computer, of one that is probably too large here. */
+export interface TooLarge {
+  needGb: number | null;
+  usableGb: number | null;
+}
+
+/** A model that is on the disk and not used for the film (backend `mcp_bridge/models.py`, `waiting_model`): it waits for
+ * its engine, or it is probably too large here, so Automatic leaves it out. */
 export interface WaitingModel {
   id: string;
   name: string;
-  engineMissing: EngineMissing;
+  engineMissing?: EngineMissing;
+  tooLarge?: TooLarge;
 }
 
 /** A job the catalogue ranks models for (backend `catalog/advice.py`). */
@@ -61,6 +69,8 @@ export interface ModelAdvicePick {
   thin: boolean;
   /** It runs here, with little memory to spare. */
   tight: boolean;
+  /** Tight on a computer without a graphics card: it runs on the processor. */
+  slow?: boolean;
   installed: boolean;
   sizeGb?: number | null;
   gated: boolean;

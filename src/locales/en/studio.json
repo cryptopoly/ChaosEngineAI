@@ -1522,7 +1522,9 @@
     "gated": "Accept its terms on Hugging Face before the download.",
     "extraLeftOut": "{max, plural, one {Only the first picture is used: this model takes one.} other {Only the first # pictures are used: this model takes no more.}}",
     "endLeftOut": "{model} cannot end a clip on a picture, so your end picture is left out.",
-    "removeEndPicture": "Remove the end picture"
+    "removeEndPicture": "Remove the end picture",
+    "slow": "It works without a graphics card, but slowly.",
+    "tooLarge": "Probably too large here"
   },
   "sizePresets": {
     "aspect": "Aspect ratio",

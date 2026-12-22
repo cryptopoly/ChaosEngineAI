@@ -138,21 +138,28 @@ class AdviceTests(unittest.TestCase):
 
     def test_small_cards_and_pcs_without_a_card_get_what_runs_there(self):
         """Nunchaku by hand, no stable-diffusion.cpp: FLUX.1 Dev's 4-bit row takes 16.5 GB on the card, so it is no pick
-        below 20 GB. Without a card FLUX.1's text encoder alone is 19 GB, so a 32 GB PC gets a model that holds."""
+        below 20 GB. Without a card FLUX.1's text encoder alone is 19 GB, so a 32 GB PC gets a model that holds. With
+        nothing comfortable there, the best tight one is the pick and says that it is slow (D0305)."""
         for gb, model in ((6, None), (8, None), (10, "stabilityai/stable-diffusion-xl-base-1.0"),
                           (12, "black-forest-labs/FLUX.1-dev-gguf-q4ks")):
             card = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 64, "gpuVramTotalGb": gb})
             with cannot_install("sdcpp"):
                 best = picks_on(card, missing={"sdcpp"})["pictures"]["best"]
             self.assertEqual(best and best["id"], model, f"NVIDIA {gb} GB")
-        for gb, picture, clip in ((24, None, None), (32, "stabilityai/stable-diffusion-xl-base-1.0", None),
-                                  (64, "black-forest-labs/flux-3-image-klein", "Lightricks/LTX-Video")):
+        sdxl, klein, ltx, wan = ("stabilityai/stable-diffusion-xl-base-1.0", "black-forest-labs/flux-3-image-klein",
+                                 "Lightricks/LTX-Video", "Wan-AI/Wan2.2-TI2V-5B-Diffusers")
+        for gb, picture, clip, from_picture in (
+            (16, None, None, None), (24, None, None, None), (32, (sdxl, "slow"), None, None),
+            (48, (klein, "slow"), (ltx, "slow"), None), (64, (klein, ""), (ltx, "slow"), None),
+            (96, (klein, ""), (ltx, ""), (wan, "slow")), (128, (klein, ""), (ltx, ""), (wan, "")),
+        ):
             pc = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": gb})
             with cannot_install("sdcpp"):
                 picks = picks_on(pc, missing=FIXED)
-            for job, model in (("pictures", picture), ("clip-from-words", clip), ("clip-from-picture", None)):
+            for job, expected in (("pictures", picture), ("clip-from-words", clip), ("clip-from-picture", from_picture)):
                 best = picks[job]["best"]
-                self.assertEqual(best and best["id"], model, f"PC {gb} GB, {job}")
+                self.assertEqual(best and (best["id"], "slow" if best["slow"] else ""), expected, f"PC {gb} GB, {job}")
+                self.assertEqual(bool(best and best["slow"]), bool(best and best["tight"]))
 
     def test_a_model_whose_engine_the_app_installs_stays_the_pick_and_says_so(self):
         for name, machine in MACHINES.items():

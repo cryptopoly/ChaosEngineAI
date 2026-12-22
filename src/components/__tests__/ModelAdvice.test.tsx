@@ -86,7 +86,18 @@ describe("ModelAdviceLine", () => {
     expect(html).toContain('<span class="badge accent">Recommended</span>');
     expect(html).toContain("Keeps a character&#x27;s look from up to 4 pictures.");
     expect(html).toContain("A tight fit on this computer");
+    expect(html).not.toContain("slowly");
     expect(html).toContain("Community licence: limits commercial use.");
+  });
+
+  it("says that a tight pick is slow on a computer without a graphics card, also before it is downloaded", () => {
+    const slow = pick({ tight: true, slow: true });
+    const html = renderToStaticMarkup(<ModelAdviceLine pictureInput={input("look", 4)} row={{ id: "klein", advice: [slow] }} jobs={["pictures-look"]} />);
+    expect(html).toContain("close other apps first. It works without a graphics card, but slowly.");
+    const suggested = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("none")} row={iris} jobs={["pictures-look"]} suggest={{ ...slow, installed: false }} onGet={() => undefined} />,
+    );
+    expect(suggested).toContain("It works without a graphics card, but slowly.");
   });
 
   it("names a better-ranked model that is only a tight fit here, under the pick that fits", () => {

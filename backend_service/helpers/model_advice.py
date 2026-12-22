@@ -86,6 +86,7 @@ def _pick(row: dict[str, Any], rank: dict[str, Any], job: str, which: str, hardw
         "reason": rank["reason"],
         "thin": bool(rank.get("thin")),
         "tight": _status(row) == "tight",
+        "slow": bool((row.get("fit") or {}).get("slow")),  # without a graphics card, in most of the memory
         "installed": _installed(row),
         "sizeGb": row.get("sizeGb"),
         "gated": bool((licence or {}).get("gated")),
@@ -252,11 +253,14 @@ def picks_for_hardware(hardware: Any, missing: Iterable[str] = ()) -> dict[str, 
     from backend_service.catalog.video_models import VIDEO_MODEL_FAMILIES
     from backend_service.helpers.engine_presence import mark_missing_engines
     from backend_service.helpers.fit import annotate_fit
+    from backend_service.helpers.media_input import picture_input
     from backend_service.helpers.music import music_model_payloads
 
     out: dict[str, dict[str, Any]] = {}
     for kind, source in (("image", IMAGE_MODEL_FAMILIES), ("video", VIDEO_MODEL_FAMILIES)):
         families = annotate_fit(mark_missing_engines(copy.deepcopy(source), set(missing)), kind, hardware)
+        for variant in _variants(families):  # as the payloads carry it: what a stand-in can do is read from it
+            variant["pictureInput"] = picture_input(variant, kind)
         out.update(advice_for(kind, families, hardware.kind))
     out.update(advice_for("music", music_model_payloads(hardware), hardware.kind))
     return out

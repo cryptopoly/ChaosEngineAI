@@ -1522,7 +1522,9 @@
     "gated": "ダウンロードの前に、Hugging Face で利用規約に同意してください。",
     "extraLeftOut": "{max, plural, other {最初の # 枚の画像だけを使います。このモデルはそれ以上受け取れません。}}",
     "endLeftOut": "{model} はクリップを画像で終えられないため、終了画像は使われません。",
-    "removeEndPicture": "終了画像を外す"
+    "removeEndPicture": "終了画像を外す",
+    "slow": "グラフィックカードがなくても動きますが、時間がかかります。",
+    "tooLarge": "このコンピューターには大きすぎる可能性"
   },
   "sizePresets": {
     "aspect": "アスペクト比",

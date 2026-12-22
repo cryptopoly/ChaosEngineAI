@@ -438,24 +438,16 @@ class AdapterTests(RestCase):
         self.assertNotIn("shot 1 at least", view.next_step)
         self.assertIn("Change the other shots.", view.next_step)
 
-    def test_pictures_step_says_how_many_are_still_to_make(self):
-        # Check 17 Dec (bug O): "All seven stills are in" before any existed; the nudge states the app's own count.
-        project = self.op(self.new(shots=2), "set_flow", styleSkipped=True, castSkipped=True)
-        view = self.adapter().read(goal="", project_id=project.id)
-        self.assertIn("2 shot pictures are still to make, and only your call makes them", view.next_step)
-        project, _ = self.take(project, 0)
-        view = self.adapter().read(goal="", project_id=project.id, since=time.time() + 60)
-        self.assertIn("1 shot picture is still to make", view.next_step)
-
-    def test_the_pictures_are_the_leads_and_the_clips_the_apps(self):
-        # B1525 fix C: once the pictures are made the clips need no writing, so the app starts them itself.
+    def test_the_pictures_and_the_clips_are_the_apps(self):
+        # B1525 fix C: once the shots are written, their pictures and clips need no writing: the app starts them itself.
         project = self.op(self.new(shots=2), "set_flow", styleSkipped=True, castSkipped=True)
         started: list[str] = []
         adapter = RestAdapter(jobs=lambda pid: [], starter=lambda *a: None, can_make=can_make, store=self.store,
+                              picture_starter=lambda req, store, pid: started.append(f"pictures of {pid}"),
                               clip_starter=lambda req, store, pid: started.append(pid))
-        view = adapter.read(goal="", project_id=project.id)
-        self.assertIn('what "still"', view.next_step)
-        self.assertFalse(adapter.renders_next(project.id))  # the pictures: the lead's turn
+        self.assertTrue(adapter.renders_next(project.id))
+        adapter.read(goal="", project_id=project.id).act(None)
+        self.assertEqual([started.pop()], [f"pictures of {project.id}"])
         project, _ = self.take(project, 0)
         project, _ = self.take(project, 1)
         self.assertTrue(adapter.renders_next(project.id))  # the writer stays out between pictures and clips
@@ -473,7 +465,7 @@ class AdapterTests(RestCase):
 
         project = self.store.mutate(project.id, None, change, "test", reversible=False)
         with rest._LOCK:  # noqa: SLF001
-            rest._CLIPS_STARTED[project.id] = ["b1"]  # noqa: SLF001
+            rest._BATCHES_STARTED[project.id] = ["b1"]  # noqa: SLF001
         adapter = RestAdapter(jobs=lambda pid: [], starter=lambda *a: None, can_make=can_make, store=self.store,
                               clip_starter=lambda *a: None)
         view = adapter.read(goal="", project_id=project.id, since=time.time() + 60)
@@ -503,7 +495,7 @@ class AdapterTests(RestCase):
                 mock.patch("backend_service.mcp_bridge.storyboard_tools._store", return_value=self.store):
             rest.start_clips(None, self.store, project.id)
         self.assertEqual(calls, [("clip", [project.shots[0].id], True), ("clip", [project.shots[1].id], False)])
-        self.assertEqual(rest._CLIPS_STARTED[project.id], ["b1", "b2"])  # noqa: SLF001
+        self.assertEqual(rest._BATCHES_STARTED[project.id], ["b1", "b2"])  # noqa: SLF001
 
     def test_the_app_makes_the_music_after_the_lines_and_the_ambience(self):
         # B1525 fix C: the music needs no writing (the brief's words, as Make music on the Timeline), so the writer
@@ -626,13 +618,14 @@ class ControllerTests(RestCase):
         self.assertEqual((status["stopCode"], status["stopDetail"]), ("step_failed", "No picture model is installed."))
 
     def test_finished_after_a_turn_is_complete_rest_and_cannot_be_carried_on(self):
-        project = self.op(self.new(shots=1), "set_flow", styleSkipped=True)
+        project = self.op(self.new(), "set_flow", styleSkipped=True)
         project = self.op(project, "edit_project", defaults={"musicModel": "none"})
+        project = self.op(project, "add_shot", title="", stillPrompt="")
         sess = f"lead-{project.id}"
         self.ctrl.start(sess, grant_mode="auto", hours=2, app_request=object(), project_id=project.id,
                         goal="x", template={}, adapter="rest")
-        self.assertEqual(len(self.hooks.turns), 1)  # the pictures
-        with mock.patch.object(rest, "_clips_left", return_value=[]), \
+        self.assertEqual(len(self.hooks.turns), 1)  # the shot's words
+        with mock.patch.object(rest, "_clips_left", return_value=[]), mock.patch.object(rest, "_shots_due", return_value=False), \
                 mock.patch.object(rest, "_pictures_left", return_value=[]):
             self.ctrl.on_turn_finished(TurnOutcome(session_id=sess, assistant={"text": "Done.", "toolCalls": []},
                                                    extra={"runId": self.ctrl.get(sess).id}))
@@ -642,8 +635,9 @@ class ControllerTests(RestCase):
 
     def test_a_waiting_run_with_nothing_left_stops_at_once_while_the_writer_is_away(self):
         # Check 17 Dec: after the last step the run waited 2 min for the writer it no longer needed, then stopped.
-        project = self.op(self.new(shots=1), "set_flow", styleSkipped=True)
+        project = self.op(self.new(), "set_flow", styleSkipped=True)
         project = self.op(project, "edit_project", defaults={"musicModel": "none"})
+        project = self.op(project, "add_shot", title="", stillPrompt="")
         sess = f"lead-{project.id}"
         self.ctrl.start(sess, grant_mode="auto", hours=2, app_request=object(), project_id=project.id,
                         goal="x", template={}, adapter="rest")
@@ -651,8 +645,8 @@ class ControllerTests(RestCase):
         run = self.ctrl.get(sess)
         run.state, run.turn_pending = "waiting", False  # the turn ended and a render sent the writer away
         self.ctrl.poll_waiting()
-        self.assertEqual((run.state, len(self.hooks.turns)), ("waiting", 1))  # the pictures are left: it waits
-        with mock.patch.object(rest, "_clips_left", return_value=[]), \
+        self.assertEqual((run.state, len(self.hooks.turns)), ("waiting", 1))  # the shot's words are left: it waits
+        with mock.patch.object(rest, "_clips_left", return_value=[]), mock.patch.object(rest, "_shots_due", return_value=False), \
                 mock.patch.object(rest, "_pictures_left", return_value=[]):
             self.assertTrue(self.adapt.finished(project.id))
             self.ctrl.poll_waiting()
@@ -673,7 +667,7 @@ class OffPlanRenderTests(unittest.TestCase):
         self.assertIn("style step", text)
         self.assertIn("generate_image", text)
         self.assertIn("add_ref", text)
-        self.assertIn('what "still"', self.guard("pictures").check("generate_image", portrait).text)
+        self.assertIn("the app makes the shot pictures itself", self.guard("pictures").check("generate_image", portrait).text)
         for step in ("cast", "shots", "clips", "timeline"):
             for name in ("generate_image", "generate_video", "speak", "make_sound"):
                 self.assertIsNotNone(self.guard(step).check(name, {"prompt": "x"}), (step, name))
@@ -736,6 +730,11 @@ class ServiceTests(RestCase):
             with self.assertRaises(service.LeadError):
                 service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
             ctrl.start.assert_not_called()
+            # A look with no words yet: the writer's too, though every other step is the app's.
+            words = {"current": "style", "steps": [{"id": "style", "state": "todo", "writes": True}, {"id": "clips", "state": "todo"}]}
+            with mock.patch.object(service, "_rest_plan", return_value=words), self.assertRaises(service.LeadError):
+                service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
+            ctrl.start.assert_not_called()
             # Only picks left (the style and the cast): they need no chat model.
             picks_only = {"current": "style", "steps": [{"id": "style", "state": "todo"}, {"id": "cast", "state": "todo"},
                                                         {"id": "shots", "state": "done"}, {"id": "timeline", "state": "skipped"}]}
@@ -748,6 +747,11 @@ class ServiceTests(RestCase):
                                                            {"id": "timeline", "state": "todo", "ambience": 1}]}
             with mock.patch.object(service, "_rest_plan", return_value=sound_only):
                 service._start(request, project, "auto", 2, "rest")  # noqa: SLF001
+            ctrl.start.assert_called_once()
+            # Nor do pictures of shots that have their words.
+            ctrl.start.reset_mock()
+            written = self.op(self.new(shots=2), "set_flow", styleSkipped=True)
+            service._start(request, written, "auto", 2, "rest")  # noqa: SLF001
             ctrl.start.assert_called_once()
             # A run stopped on a full thread: Carry on starts a fresh thread, then a new run.
             full = SimpleNamespace(state="stopped", stop_code="context_full", adapter="rest")
@@ -838,8 +842,7 @@ class ClipsNeedPicturesTests(RestCase):
         project = self.clip_take(project, 0)
         self.assertFalse(has_picture(project.shots[0]))
         self.assertEqual(self.plan(project)["current"], "pictures")
-        view = self.adapter().read(goal="", project_id=project.id, since=time.time() + 60)
-        self.assertIn('what "still" (shots 1)', view.next_step)
+        self.assertEqual(rest._pictures_left(project), [1])  # noqa: SLF001
         self.assertEqual(build(project)["noPicture"], [project.shots[0].id])
         project = self.clip_take(project, 0, origin="upload")  # the owner's own clip is their footage
         self.assertTrue(has_picture(project.shots[0]))

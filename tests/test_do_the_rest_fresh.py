@@ -40,7 +40,7 @@ class RunCase(FreshCase):
         patcher = mock.patch("backend_service.mcp_bridge.storyboard_tools._store", lambda: self.store)
         patcher.start()
         self.addCleanup(patcher.stop)
-        self.addCleanup(rest._CLIPS_STARTED.clear)  # noqa: SLF001
+        self.addCleanup(rest._BATCHES_STARTED.clear)  # noqa: SLF001
         self.adapt = RestAdapter(jobs=lambda pid: [], starter=self.make_candidate, can_make=lambda: "none here",
                                  store=self.store)
 
@@ -228,17 +228,11 @@ class PictureFirstTests(RunCase):
     """A shot whose picture would be another one now gets its picture first and then the clip made from it."""
 
     def on(self, p):
-        """The run, with a writer that makes the pictures it is sent."""
-        for _ in range(6):
-            p, view = self.run_on(p)
-            if view.next_step is None or "shot picture" not in view.next_step:
-                self.assertEqual(view.before_nudge, (rest.COMPLETE, None), view.next_step)
-                return p
-            ids = [s.id for s in p.shots if s.id in view.next_step]
-            self.assertTrue(ids, view.next_step)
-            self.start_batch(None, p.id, None, "still", ids, False)
-            p = self.store.load(p.id)
-        self.fail("the pictures are asked for again and again")
+        """The run to its end: the app makes the pictures and the clips itself, and no writer is asked for anything."""
+        self.assertFalse([s["id"] for s in rest.plan(p, film_state(p, self.folder(p)))["steps"] if s.get("writes")])
+        p, view = self.run_on(p)
+        self.assertEqual(view.before_nudge, (rest.COMPLETE, None), view.next_step)
+        return p
 
     def changed(self, p, index=1, **fields):
         return self.op(p, "edit_shot", shotId=p.shots[index].id, **fields)
@@ -359,19 +353,56 @@ class PictureFirstTests(RunCase):
         p = self.on(p)
         self.assertEqual(self.starts, [("clip", [2], False)])
 
-    def test_a_take_from_before_the_picture_was_noted(self):
-        """Nobody knows which half its change touched: the picture is made again too."""
-        p = self.film_of(2)
+    def test_a_picture_that_cannot_be_made_stops_the_run_once(self):
+        p = self.changed(self.film_of(2), stillPrompt="a lighthouse in the snow")
+        with mock.patch.object(Makers, "make_still", side_effect=RuntimeError("no room")):
+            p, view = self.run_on(p)
+        self.assertEqual(view.before_nudge, (rest.FAILED, "Some pictures could not be made. Check them on the Pictures step."))
+        self.assertEqual([what for what, _ids, _draft in self.starts], ["still"])  # and no clip of the old picture
+        self.assertEqual(self.on(p).shots[1].status, "done")
 
-        def older(q, _folder):
-            for shot in q.shots:
-                take = shot.active()
-                take.settings = {k: v for k, v in take.settings.items() if k not in ("stillBasis", "stillSetting")}
+    def test_a_locked_shot_with_no_picture_is_said(self):
+        p = self.op(self.film_of(1), "add_shot", title="New", stillPrompt="a new place")
+        p = self.op(p, "lock", shotId=p.shots[1].id, locked=True)
+        view = self.adapt.read(goal="", project_id=p.id, since=time.time() + 60)
+        with self.assertRaisesRegex(ValueError, "locked"):
+            view.act(SimpleNamespace())
+        self.assertEqual(self.starts, [])
 
-        p = self.store.mutate(p.id, None, older, "test", reversible=False)
-        self.assertEqual((self.stale(p), self.left(p)), ([], ([], [])))
-        p = self.on(self.changed(p, motionPrompt="she turns around"))
-        self.assertEqual(self.starts, [("still", [2], False), ("clip", [2], False)])
+
+class WriterTests(RunCase):
+    """A chat model is asked for only when words have to be written."""
+
+    def writes(self, p, can_write=None):
+        return [s["id"] for s in rest.plan(p, film_state(p, self.folder(p)), can_write=can_write)["steps"] if s.get("writes")]
+
+    def test_pictures_from_words_that_are_there_need_no_writer(self):
+        p = self.op(self.new(shots=2), "set_flow", styleSkipped=True, castSkipped=True)
+        p = self.op(p, "edit_project", defaults={"musicModel": "none"})
+        self.assertEqual(self.writes(p), [])
+        self.assertTrue(self.adapt.renders_next(p.id))
+        p, view = self.run_on(p)
+        self.assertEqual((self.starts, view.before_nudge), ([("still", [1, 2], False), ("clip", [1, 2], True)], (rest.COMPLETE, None)))
+
+    def test_words_to_write_need_one(self):
+        p = self.new(shots=1)
+        self.assertEqual(self.writes(p), ["style"])  # a look nobody described
+        p = self.op(p, "add_reference", kind="style", name="Look", description="fog")
+        self.assertEqual(self.writes(p), [])
+        p = self.op(p, "add_reference", kind="character", name="Mara")
+        self.assertEqual(self.writes(p), ["cast"])
+        p = self.op(p, "edit_reference", refId=p.references.characters[0].id, description="a keeper")
+        self.assertEqual(self.writes(p), [])
+        self.assertEqual(self.writes(self.op(p, "add_shot", title="", stillPrompt="")), ["shots"])
+        self.assertEqual(self.writes(self.new()), ["style", "shots"])
+        self.assertEqual(self.writes(self.new(), lambda: True), ["style", "cast", "shots"])
+
+    def test_a_risky_shot_waits_for_the_writer_that_is_out(self):
+        """The shot list checks write such a shot again before its picture: the run does not go on without the writer."""
+        p = self.op(self.new(shots=1), "set_flow", styleSkipped=True, castSkipped=True)
+        self.assertTrue(self.adapt.renders_next(p.id))
+        p = self.op(p, "edit_shot", shotId=p.shots[0].id, stillPrompt="Two men in a fist fight, punching each other")
+        self.assertFalse(self.adapt.renders_next(p.id))
 
 
 if __name__ == "__main__":

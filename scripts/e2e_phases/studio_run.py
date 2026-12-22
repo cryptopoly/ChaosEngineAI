@@ -3,7 +3,8 @@ rendered and no turn of a model.
 
 ``start`` (ST-1): the sample film, its takes given the fingerprint a batch records, with nothing left before Export.
 Start names the models Automatic picks here (when any is installed) and answers that every step is done: no shot turns
-stale, no batch starts and the film keeps its takes. A model really changed by hand still makes the shots stale.
+stale, no batch starts and the film keeps its takes. A model really changed by hand still makes the shots stale, and
+new words for one shot's picture put that picture first among the steps left, none of which asks for a chat model.
 
 ``stop`` (ST-3, ST-4, ST-7): a film whose own footage is gone, which needs only the app's own steps, so it starts with
 no chat model: the run stops by itself, names the shot and makes nothing in its place. With the file back, Stop on the
@@ -108,6 +109,13 @@ def start(suite: Any):
         stale = [s["status"] for s in _reload(api)["shots"]]
         if set(stale) != {"stale"}:
             return "fail", f"another picture model should make the shots stale: {stale}", {}
+        api.op("edit_project", {"defaults": {"imageModel": named.get("imageModel")}})
+        shot = api.project["shots"][0]["id"]
+        api.op("edit_shot", {"shotId": shot, "stillPrompt": "the same place in deep snow"})
+        code, lead = api.call("GET", base)
+        steps = {s["id"]: s for s in ((lead or {}).get("rest") or {"steps": []})["steps"] if s["state"] == "todo"}
+        if (steps.get("pictures") or {}).get("shotIds") != [shot] or any(s.get("writes") for s in steps.values()):
+            return "fail", f"new words for one picture should make that one again, with no chat model: {steps}", {}
         return "pass", "", {"named": named, "shots": len(before)}
     except RuntimeError as exc:
         return "fail", str(exc), {}

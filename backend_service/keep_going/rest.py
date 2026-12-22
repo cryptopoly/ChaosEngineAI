@@ -6,11 +6,12 @@ in the flow's order: style, cast, shots, pictures, clips, music. It stops before
 
 What needs no writing the app does itself, between turns (``View.act``): it makes candidate pictures for a style or
 character that has words but none, and picks the FIRST candidate of each one with none picked, marked "Writer's pick"
-(``Flow.writerPicks``). What needs the writer (a style or a character in words, the shots) and what renders through
-the chat's own tools (pictures: approvals and the GPU swap stay the lead's) is a nudge to the lead. Once the pictures
-are made, the clips need no writing, so the app starts them itself (each shot at its clip size, as the lead's tool
-does), and after the lines and the ambience it makes the music itself from the brief's words, as the Timeline's Make
-music does (B1525 fix C): the writer that stepped aside for the last render stays out (``renders_next``).
+(``Flow.writerPicks``). What needs the writer (a style or a character in words, the shots) is a nudge to the lead, and
+only a film with such words to write needs a chat model (``writes`` on the plan's step). Once the shots are written,
+their pictures and then their clips need no writing, so the app starts them itself (pictures at full size, each clip at
+its shot's clip size, as the lead's tool does), and after the lines and the ambience it makes the music itself from the
+brief's words, as the Timeline's Make music does (B1525 fix C): the writer that stepped aside for the last render stays
+out (``renders_next``).
 The takes and the music the run made are marked "Writer's pick" too.
 
 A film with no cast (D0244): with a chat model loaded, the run asks the writer for the cast from the brief (the Cast
@@ -191,9 +192,8 @@ ORDER_REFUSED = ("Not yet: this run goes in order, and it is on the {step} step.
 # B1525 fix D: on the pictures step the lead said the stills were done and asked for clips; seven clips came from
 # words alone. The clips wait for the pictures; the app starts them itself once the pictures are made.
 PICTURES_FIRST_REFUSED = ("Not yet: this run is on the pictures step, and some shots have no picture. A clip made now "
-                          "would come from words alone and ignore the cast and style pictures. Make the stills you "
-                          'were sent (what "still"), wait for the job, and end your turn: the app makes the clips '
-                          "from those pictures itself.")
+                          "would come from words alone and ignore the cast and style pictures. End your turn: the app "
+                          "makes the pictures, then the clips from those pictures, itself.")
 _CLIP_KINDS = ("clip", "redo-clip", "more-clips")
 
 # B1525 fix K: on the style step the lead made two plain portraits the film never used, and the writer stayed loaded
@@ -207,7 +207,7 @@ _STEP_WANTS = {
     "cast": "each character in words (storyboard_project edit_ref with a description); the app makes the pictures "
             "itself",
     "shots": "the shots in words (storyboard_shot add or edit)",
-    "pictures": 'the shot pictures (storyboard_generate, what "still")',
+    "pictures": "nothing from you: the app makes the shot pictures itself from the shots' words",
     "clips": "nothing from you: the app makes the clips itself from the shot pictures",
     "timeline": "the film's music only (make_music, once), when the app sends you to it",
 }
@@ -424,8 +424,9 @@ def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | Non
          can_write: Callable[[], bool] | None = None, can_speak: Callable[[], str | None] | None = None,
          sound_check: Callable[[Any], tuple[Any, Any]] | None = None) -> dict[str, Any]:
     """``{"steps": [{"id", "state"}], "current": step id or None}``; ``state`` is ``done``, ``skipped`` or ``todo``.
-    ``current`` is the first ``todo``: where the run is, or starts. ``can_write``: a chat model is loaded to write a
-    cast for a film with none (absent: none is)."""
+    ``current`` is the first ``todo``: where the run is, or starts. ``writes`` on a step: words are missing there, so
+    it needs a chat model; every other step the app does alone. ``can_write``: a chat model is loaded to write a cast
+    for a film with none (absent: none is)."""
     states: dict[str, str] = {}
     styles = project.references.styles
     states["style"] = ("done" if any(s.has_picture() for s in styles)
@@ -450,7 +451,11 @@ def plan(project: Any, film: FilmState, can_make: Callable[[], str | None] | Non
     beds, beds_from = ambience_wanted(project, sound_check)
     if beds:
         states["timeline"] = "todo"
-    steps: list[dict[str, Any]] = [{"id": step, "state": states[step]} for step in ORDER]
+    writes = {"style": states["style"] == "todo" and not any(r.candidates or _words(r) for r in styles),
+              "cast": cast_to_write(project, can_write) or any(not (r.candidates or _words(r)) for r in _cast_left(project)),
+              "shots": _shots_due(project, film)}
+    steps: list[dict[str, Any]] = [{"id": step, "state": states[step], **({"writes": True} if writes.get(step) else {})}
+                                   for step in ORDER]
     if project.shots:  # what these two make, shot by shot, for the dialog: a clip made again keeps its size
         pictures, shots = _pictures_left(project), sorted(project.shots, key=lambda s: s.order)
         clips = [shots[n - 1] for n in sorted({*pictures, *_clips_left(film)}) if n <= len(shots) and not shots[n - 1].locked]
@@ -668,7 +673,7 @@ def _lines_failed(project_id: str) -> str | None:
     return "The spoken lines were stopped." if job.state == "cancelled" else (job.error or "The lines could not be spoken.")
 
 
-_CLIPS_STARTED: dict[str, list[str]] = {}  # project id -> the clip batches this run started (B1525 fix C)
+_BATCHES_STARTED: dict[str, list[str]] = {}  # project id -> the picture or clip batches this run started last
 
 
 def _full_clip(project: Any, shot: Any) -> bool:
@@ -683,6 +688,21 @@ def _by_size(project: Any, shots: list[Any]) -> tuple[list[str], list[str]]:
     """The ids of ``shots`` whose clip the run makes as a draft, and of those it makes at full size."""
     small = [s.id for s in shots if s.clipSize == "draft" and not _full_clip(project, s)]
     return small, [s.id for s in shots if s.id not in small]
+
+
+def start_pictures(app_request: Any, store: Any, project_id: str) -> None:
+    """Start the shot pictures left at full size, as the lead's ``storyboard_generate what "still"`` does: the words
+    are there (the shots step comes first), so no chat model is needed."""
+    from backend_service.routes.storyboard import start_batch
+
+    project = store.load(project_id)
+    shots = sorted(project.shots, key=lambda s: s.order)
+    ids = [shots[n - 1].id for n in _pictures_left(project) if not shots[n - 1].locked]
+    if not ids:
+        raise ValueError("Every shot left without a picture is locked. Unlock it, then carry on.")
+    batch = start_batch(app_request, project_id, None, "still", ids, False, False)
+    with _LOCK:
+        _BATCHES_STARTED[project_id] = [batch.id]
 
 
 def start_clips(app_request: Any, store: Any, project_id: str) -> None:
@@ -705,22 +725,25 @@ def start_clips(app_request: Any, store: Any, project_id: str) -> None:
     ids = [start_batch(app_request, project_id, None, "clip", shot_ids, False, draft).id
            for shot_ids, draft in ((small, True), (full, False)) if shot_ids]
     with _LOCK:
-        _CLIPS_STARTED[project_id] = ids
+        _BATCHES_STARTED[project_id] = ids
 
 
-def _clips_failed(project: Any) -> str | None:
-    """Why the clip batches this run started did not make every clip, once; None while they run or when they did."""
+def _batch_failed(project: Any) -> str | None:
+    """Why the batches this run started did not make every picture or clip, once; None while they run or when they
+    did."""
     with _LOCK:
-        mine = _CLIPS_STARTED.get(project.id)
+        mine = _BATCHES_STARTED.get(project.id)
     records = [b for b in project.batches if mine and b.id in mine]
     if not records or any(b.state in ("queued", "running") for b in records):
         return None
     with _LOCK:
-        _CLIPS_STARTED.pop(project.id, None)  # Carry on tries again
+        _BATCHES_STARTED.pop(project.id, None)  # Carry on tries again
+    stills = all(b.what == "still" for b in records)
     if any(b.state == "cancelled" for b in records):
-        return "The clips were stopped."
+        return "The pictures were stopped." if stills else "The clips were stopped."
     if any(b.state == "failed" for b in records):
-        return "Some clips could not be made. Check them on the Clips step."
+        return ("Some pictures could not be made. Check them on the Pictures step." if stills
+                else "Some clips could not be made. Check them on the Clips step.")
     return None
 
 
@@ -801,6 +824,7 @@ class RestAdapter:
                  sound_check: Callable[[Any], tuple[Any, Any]] | None = None,
                  ambience_starter: Callable[[Any, Any, str], None] | None = None,
                  template_writer: Callable[..., dict[str, Any]] | None = None,
+                 picture_starter: Callable[[Any, Any, str], None] | None = None,
                  clip_starter: Callable[[Any, Any, str], None] | None = None,
                  music_starter: Callable[[Any, Any, str], None] | None = None) -> None:
         self._loader = loader
@@ -818,6 +842,7 @@ class RestAdapter:
         self._sound_check = sound_check  # the sound model beds are made with (B1491); None: the real cached check
         self._ambience_starter = ambience_starter or start_ambience
         self._template_writer = template_writer  # the shots from a template (B1492); None: ``planner_template.propose``
+        self._picture_starter = picture_starter or start_pictures  # the shot pictures once the shots are written
         self._clip_starter = clip_starter or start_clips  # the clips once the pictures are made (B1525 fix C)
         self._music_starter = music_starter or start_music  # the music after the lines and the ambience
 
@@ -837,7 +862,8 @@ class RestAdapter:
 
     def renders_next(self, project_id: str | None) -> bool:
         """The run's next move is a render the app makes itself with no writing before it (B1525 run fix 11): a
-        candidate picture for a style or a character that has words and none yet, the clips once the pictures are made,
+        candidate picture for a style or a character that has words and none yet, the shot pictures once the shots are
+        written (unless the shot list checks have the writer rewrite one first), the clips once the pictures are made,
         the spoken lines, the ambience or the music (B1525 fix C).
         While it is, the chat model that stepped aside for the last render stays out (``helpers.chat_room``) and the
         run goes on without waiting for it, so back-to-back renders cost one unload and one reload. Read with the
@@ -856,8 +882,11 @@ class RestAdapter:
                 return False
             refs = (_unpicked_styles(project) if current == "style" else []) + _cast_left(project)
             return any(_words(r) and not r.candidates for r in refs)
-        if current == "clips" or (current == "pictures" and film.batch_paused):
-            return True  # the app starts the clips itself (B1525 fix C) and carries on with a paused batch (ST-4)
+        if current in ("pictures", "clips"):  # the app starts both itself and carries on with a paused batch (ST-4)
+            from backend_service.storyboard.shot_checks import RISKY
+
+            return bool(current == "clips" or film.batch_paused
+                        or not any(n["code"] in RISKY for n in checks_to_fix(project, writer)))
         if current == "timeline":
             step = steps["steps"][-1]
             return bool((step.get("lines") and not step.get("speech")) or step.get("ambience")
@@ -942,7 +971,7 @@ class RestAdapter:
             return View(**base, act=lambda req: rest_stop.resume_paused(req, self.store(), project.id, film.batch_paused))
         gone = film.files_gone() if current in ("pictures", "clips") else None
         if gone:  # a picture the person chose or their own footage is not replaced by the run (ST-7)
-            _clips_failed(project)  # the clips failed for this: not said again once the files are back
+            _batch_failed(project)  # the clips failed for this: not said again once the files are back
             return View(**base, before_nudge=(FAILED, gone))
         if current == "pictures" and checks_to_fix(project, self._can_write):
             return View(**base, act=lambda req: fix_checks(req, self.store(), project.id, self._can_write,
@@ -953,11 +982,11 @@ class RestAdapter:
             grow = lengths(project)
             if grow:
                 return View(**base, act=lambda _req: fit_to_lines(self.store(), project.id, grow))
-        if current == "clips":  # no writing needed: the app starts them (B1525 fix C)
-            error = _clips_failed(project)
+            error = _batch_failed(project)  # no writing needed: the app starts them (B1525 fix C)
             if error:
                 return View(**base, before_nudge=(FAILED, error))
-            return View(**base, act=lambda req: self._clip_starter(req, self.store(), project.id))
+            start = self._picture_starter if current == "pictures" else self._clip_starter
+            return View(**base, act=lambda req: start(req, self.store(), project.id))
         summary = self._summary(project, steps)
         return View(**base, summary=summary, next_step=self._next_step(project, film, current, jobs or [], since))
 
@@ -1069,13 +1098,6 @@ class RestAdapter:
                     "description. The app makes the picture from the words.")
         if step == "shots":
             return self._shots_step(project, film)
-        if step == "pictures":
-            numbers = _pictures_left(project)
-            # The app's own count, so a reply that says the stills are in (check 17 Dec, before any existed) is
-            # answered by the project, not believed: only this call makes them.
-            return (f"{len(numbers)} shot picture{'s are' if len(numbers) != 1 else ' is'} still to make, and only "
-                    f'your call makes them: storyboard_generate with project_id {pid}, what "still" (shots '
-                    f"{_numbers(numbers)}){film._ids(numbers)}, then wait_for_job.")  # noqa: SLF001
         if step == "clips":
             numbers = _clips_left(film)
             return (f'storyboard_generate with project_id {pid}, what "clip" (shots {_numbers(numbers)})'

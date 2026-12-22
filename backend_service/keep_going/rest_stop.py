@@ -37,7 +37,7 @@ def halt(project_id: str) -> None:
     from backend_service.keep_going import rest
 
     with rest._LOCK:  # noqa: SLF001
-        for marks in (rest._CLIPS_STARTED, rest._LINES_STARTED, rest._AMBIENCE_STARTED):  # noqa: SLF001
+        for marks in (rest._BATCHES_STARTED, rest._LINES_STARTED, rest._AMBIENCE_STARTED):  # noqa: SLF001
             marks.pop(project_id, None)
         for key in [k for k in rest._STARTED if k[0] == project_id]:  # noqa: SLF001
             rest._STARTED.pop(key, None)  # noqa: SLF001
@@ -100,6 +100,6 @@ def resume_paused(app_request: Any, store: Any, project_id: str, batch_id: str) 
             raise
         cancel_paused(store, project_id, batch_id)  # its shots are gone or locked: the run goes on without it
         return
-    if batch.what in _CLIP_WHATS:  # a clip that fails now stops the run, as one of a batch it started
+    if batch.what in ("still", *_CLIP_WHATS):  # one that fails now stops the run, as one of a batch it started
         with rest._LOCK:  # noqa: SLF001
-            rest._CLIPS_STARTED[project_id] = [batch_id]  # noqa: SLF001
+            rest._BATCHES_STARTED[project_id] = [batch_id]  # noqa: SLF001

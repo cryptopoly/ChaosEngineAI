@@ -76,7 +76,7 @@ class StopCase(RestCase):
                 batch = self.batch(pid, shot_ids=part)
                 batch.start(None)
                 batch.start_thread()
-                rest._CLIPS_STARTED.setdefault(pid, []).append(batch.id)  # noqa: SLF001
+                rest._BATCHES_STARTED.setdefault(pid, []).append(batch.id)  # noqa: SLF001
 
     def resume_batch(self, req, pid, batch_id, revision):
         record = next(b for b in self.store.load(pid).batches if b.id == batch_id)
@@ -151,7 +151,7 @@ class StopTests(StopCase):
         self.store.mutate(project.id, None, crashed, "test", reversible=False)
         self.store = self.adapt._store = ProjectStore(self.root)  # noqa: SLF001 - the app opens again
         self.assertEqual(self.store.load(project.id).batches[0].state, "paused")
-        rest._CLIPS_STARTED.clear()  # noqa: SLF001 - in memory only
+        rest._BATCHES_STARTED.clear()  # noqa: SLF001 - in memory only
         ctrl = self.controller()
         ctrl.resume(self.sid, grant_mode="auto", hours=2, app_request=object())
         self.ended()
@@ -175,20 +175,22 @@ class StopTests(StopCase):
 
     def test_a_batch_the_writers_cancelled_turn_started_is_stopped_too(self):
         project = self.op(self.new(shots=2), "set_flow", styleSkipped=True, castSkipped=True)
+        written = [s.id for s in project.shots]
+        project = self.op(project, "add_shot", title="", stillPrompt="")
         self.sid = f"lead-{project.id}"
         self.begin(project)
-        self.assertEqual(len(self.hooks.turns), 1)  # the pictures: the writer's turn
+        self.assertEqual(len(self.hooks.turns), 1)  # the third shot's words: the writer's turn
         self.hooks.running.add(self.sid)
         self.ctrl.stop(self.sid, "user_stopped")
         self.assertEqual(self.hooks.cancelled, [self.sid])
-        batch = self.batch(project.id, "still")  # its tool call was already under way
+        batch = self.batch(project.id, "still", shot_ids=written)  # its tool call was already under way
         batch.start(None)
         outcome = TurnOutcome(session_id=self.sid, cancelled=True, extra={"runId": self.ctrl.get(self.sid).id})
         self.ctrl.on_turn_finished(outcome)
         batch.run()
         self.assertEqual(self.states(project.id), ["paused"])
         # Said once: a batch the owner starts later is theirs.
-        own = self.batch(project.id, "still")
+        own = self.batch(project.id, "still", shot_ids=written)
         own.start(None)
         self.ctrl.on_turn_finished(outcome)
         self.assertFalse(own.pause_event.is_set())

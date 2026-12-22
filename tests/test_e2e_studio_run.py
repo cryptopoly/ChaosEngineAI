@@ -83,9 +83,8 @@ class StudioRunCheckTests(unittest.TestCase):
             time.sleep(1.5)
             run(batch)
 
-        clips_only = mock.patch("backend_service.storyboard.deps.picture_behind", return_value=False)  # no writer needed
-        status, reason, _ = self.run_check("start", *self.models(), self.stale_naming(), clips_only,
-                                           mock.patch.object(Batch, "run", slow), late=0.2)
+        status, reason, _ = self.run_check("start", *self.models(), self.stale_naming(), mock.patch.object(Batch, "run", slow),
+                                           late=0.2)
         self.assertEqual(status, "fail", reason)
         self.assertTrue(making.is_set())
 

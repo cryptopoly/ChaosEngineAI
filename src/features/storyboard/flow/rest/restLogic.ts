@@ -62,6 +62,8 @@ export type RestWork =
 export interface RestRow {
   step: RestStepId;
   work: RestWork;
+  /** Words are missing on the step: it needs the writer. */
+  writes?: boolean;
 }
 
 type RefLike = Pick<StoryboardReference, "id" | "name" | "description" | "images" | "candidates">;
@@ -118,14 +120,15 @@ export function restRows(rest: RestPlan | null | undefined, project: StoryboardP
       rows.push({ step: id, work: { kind: "music", seconds: musicSeconds } });
     }
   }
-  return rows;
+  const writing = new Set((rest?.steps ?? []).filter((step) => step.writes).map((step) => step.id));
+  return rows.map((row) => (writing.has(row.step) ? { ...row, writes: true } : row));
 }
 
-/** The kinds of model the steps left need: the writer for everything the app does not do itself. */
+/** The kinds of model the steps left need: the writer only for a step with words to write. */
 export function restNeeds(rows: readonly RestRow[]): { writer: boolean; pictures: boolean; clips: boolean } {
   const kinds = rows.map((row) => row.work.kind);
   return {
-    writer: kinds.some((kind) => kind !== "pick" && kind !== "make" && kind !== "lines" && kind !== "ambience"),
+    writer: rows.some((row) => row.writes),
     pictures: kinds.some((kind) => kind === "make" || kind === "describeStyle" || kind === "writeCast" || kind === "pictures"),
     clips: kinds.includes("clips"),
   };

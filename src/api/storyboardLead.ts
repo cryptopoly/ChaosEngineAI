@@ -50,6 +50,8 @@ export interface RestPlan {
   steps: Array<{
     id: RestStepId;
     state: "done" | "skipped" | "todo";
+    /** Words are missing on this step, so it needs the chat model; every other step the app does alone. */
+    writes?: boolean;
     /** The shots whose picture (`shotIds`) and clip (by size) the run makes, those made again among them. */
     shotIds?: string[];
     draftIds?: string[];

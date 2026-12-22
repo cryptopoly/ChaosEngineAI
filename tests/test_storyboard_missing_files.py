@@ -121,7 +121,7 @@ class LostInDoTheRest(LostCase):
                 mock.patch("backend_service.mcp_bridge.storyboard_tools._store", return_value=self.store):
             start.return_value.id = "b"
             rest.start_clips(None, self.store, project.id)
-        rest._CLIPS_STARTED.pop(project.id, None)  # noqa: SLF001
+        rest._BATCHES_STARTED.pop(project.id, None)  # noqa: SLF001
         return start.call_args.args[4]
 
     def read(self, project):
@@ -191,8 +191,8 @@ class LostInDoTheRest(LostCase):
         """The batch that failed with its files gone is not said again once they are back."""
         project = self.film_of(self.new(shots=2))
         project = self.make(project, "still")
-        rest._CLIPS_STARTED[project.id] = ["b_gone"]  # noqa: SLF001
-        self.addCleanup(rest._CLIPS_STARTED.pop, project.id, None)  # noqa: SLF001
+        rest._BATCHES_STARTED[project.id] = ["b_gone"]  # noqa: SLF001
+        self.addCleanup(rest._BATCHES_STARTED.pop, project.id, None)  # noqa: SLF001
 
         def failed(p, _folder):
             p.batches.append(BatchRecord(id="b_gone", what="clip", state="failed", results=[

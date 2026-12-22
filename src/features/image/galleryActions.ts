@@ -150,7 +150,11 @@ export async function deleteArtifact(
 ): Promise<void> {
   try {
     await deleteImageOutput(artifactId);
-    deps.setImageOutputs((current) => current.filter((artifact) => artifact.artifactId !== artifactId));
+    // One entry, as the backend deletes one: a copied outputs folder shows the same id twice.
+    deps.setImageOutputs((current) => {
+      const at = current.findIndex((artifact) => artifact.artifactId === artifactId);
+      return current.filter((_, index) => index !== at);
+    });
     const nextArtifacts = deps.imageGenerationArtifacts.filter(
       (artifact) => artifact.artifactId !== artifactId,
     );

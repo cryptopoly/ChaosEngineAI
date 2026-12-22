@@ -15,8 +15,8 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from backend_service.app import create_app
-from backend_service.helpers.image_artifacts import _delete_image_output, _save_image_artifact
-from backend_service.helpers.video_artifacts import _delete_video_output, _save_video_artifact
+from backend_service.helpers.image_artifacts import _delete_image_output, _find_image_output, _save_image_artifact
+from backend_service.helpers.video_artifacts import _delete_video_output, _find_video_output, _save_video_artifact
 from backend_service.routes.image_upscale import ImageUpscaleRequest, _source
 from backend_service.routes.video_upscale import resolve_input
 from backend_service.state import ChaosEngineState
@@ -94,6 +94,34 @@ class DeleteOneOutputTests(unittest.TestCase):
                     self.assertTrue(delete("a1", new.parent))
                     self.assertEqual(list(new.iterdir()), [])
                     self.assertTrue((old / "2026-12-01" / f"a1{ext}").is_file(), "the folder it was moved from is not touched")
+
+    def test_a_copied_folder_loses_one_copy_at_a_time(self):
+        """Two metadata files with one id: a delete takes the one that is shown, never both."""
+        for kind, delete, key, ext in KINDS:
+            with self.subTest(kind=kind):
+                root = self.saved(kind, key, ext)
+                shutil.copytree(root / "2026-12-01", root / "copy of 2026-12-01")
+                find = _find_video_output if kind == "video" else _find_image_output
+                folders = {f"{kind}/2026-12-01", f"{kind}/copy of 2026-12-01"}
+                for left in (1, 0):
+                    before = self.files()
+                    shown = Path(find("a1", root)["metadataPath"]).parent.relative_to(self.base).as_posix()
+                    self.assertIn(shown, folders)
+                    self.assertTrue(delete("a1", root))
+                    self.assertEqual(before - self.files(), {f"{shown}/a1.json", f"{shown}/a1{ext}"})
+                    self.assertEqual(len(list(root.rglob("a1.json"))), left)
+                self.assertFalse(delete("a1", root))
+
+    def test_a_copy_that_cannot_be_read_is_not_taken_for_the_shown_one(self):
+        for kind, delete, key, ext in KINDS:
+            with self.subTest(kind=kind):
+                root = self.saved(kind, key, ext)
+                for name in ("a copy", "z copy"):
+                    shutil.copytree(root / "2026-12-01", root / name)
+                    (root / name / "a1.json").write_text("{not json", encoding="utf-8")
+                before = self.files()
+                self.assertTrue(delete("a1", root))
+                self.assertEqual(before - self.files(), {f"{kind}/2026-12-01/a1.json", f"{kind}/2026-12-01/a1{ext}"})
 
     def test_every_type_a_clip_is_saved_as_goes(self):
         root = self.saved("video", "videoPath", ".webm")

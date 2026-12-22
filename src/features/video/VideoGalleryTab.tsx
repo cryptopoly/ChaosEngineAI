@@ -233,7 +233,7 @@ export function VideoGalleryTab({
             {displayedArtifacts.map((artifact) => {
               const item = artifact.videoPath ? clipItem(artifact) : null;
               return (
-                <div role="listitem" key={artifact.artifactId}>
+                <div role="listitem" key={artifact.metadataPath ?? artifact.artifactId}>
                   <VideoGalleryCard
                     artifact={artifact}
                     videoBusy={videoBusy}

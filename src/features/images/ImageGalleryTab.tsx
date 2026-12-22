@@ -311,7 +311,7 @@ export function ImageGalleryTab({
             {shown.map((artifact) => {
               const item = artifact.imagePath ? imageItem(artifact) : null;
               return (
-                <div role="listitem" key={artifact.artifactId}>
+                <div role="listitem" key={artifact.metadataPath ?? artifact.artifactId}>
                   <ImageOutputCard
                     artifact={artifact}
                     imageCatalog={imageCatalog}

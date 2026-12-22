@@ -162,15 +162,23 @@ describe("the gallery's list without the whole list in every answer (M2)", () =>
     expect(withNewOutputs([picture("c"), picture("b")], list).map((item) => item.artifactId)).toEqual(["c", "b", "a"]);
   });
 
-  it("takes a deleted picture out", async () => {
-    let list = [picture("b"), picture("a")];
-    await deleteArtifact("b", {
+  const listAfterDelete = async (list: ImageOutputArtifact[], id: string) => {
+    await deleteArtifact(id, {
       imageGenerationArtifacts: [], showImageGenerationModal: false, imageBusy: false,
       setImageOutputs: (next) => { list = typeof next === "function" ? next(list) : next; },
       setImageGenerationArtifacts: () => undefined, setSelectedImageGenerationArtifactId: () => undefined,
       setShowImageGenerationModal: () => undefined, setError: () => undefined,
     });
-    expect(list.map((item) => item.artifactId)).toEqual(["a"]);
+    return list;
+  };
+
+  it("takes a deleted picture out", async () => {
+    expect((await listAfterDelete([picture("b"), picture("a")], "b")).map((item) => item.artifactId)).toEqual(["a"]);
+  });
+
+  it("takes one out, as the backend does, when a copied folder shows the same picture twice", async () => {
+    const list = await listAfterDelete([picture("a", { metadataPath: "/out/1/a.json" }), picture("a", { metadataPath: "/out/2/a.json" })], "a");
+    expect(list.map((item) => item.metadataPath)).toEqual(["/out/2/a.json"]);
   });
 });
 

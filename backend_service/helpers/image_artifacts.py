@@ -23,7 +23,7 @@ from html import escape as html_escape
 from pathlib import Path
 from typing import Any
 
-from backend_service.helpers.output_files import media_beside, metadata_files, saved_path
+from backend_service.helpers.output_files import media_beside, metadata_files, metadata_to_delete, saved_path
 
 
 def _stable_image_hash(value: str) -> int:
@@ -242,16 +242,17 @@ def _find_image_output(artifact_id: str, image_outputs_dir: Path) -> dict[str, A
 def _delete_image_output(artifact_id: str, image_outputs_dir: Path) -> bool:
     from backend_service.helpers.image_preview import PICTURE_TYPES, forget_previews
 
-    metadata_paths = metadata_files(artifact_id, image_outputs_dir)
-    for metadata_path in metadata_paths:
-        # Metadata that cannot be read or names no picture may still have its drawing beside it.
-        named = (_read_metadata(metadata_path, image_outputs_dir) or {}).get("imagePath")
-        image_path = media_beside(metadata_path, named, PICTURE_TYPES, ".svg")
-        if image_path.is_file():
-            forget_previews(image_path.resolve(), image_outputs_dir)
-        for path in (metadata_path, image_path):
-            try:
-                path.unlink(missing_ok=True)
-            except OSError:
-                pass
-    return bool(metadata_paths)
+    shown = _image_output_payload(artifact_id, image_outputs_dir)
+    metadata_path = metadata_to_delete(artifact_id, shown, image_outputs_dir)
+    if metadata_path is None:
+        return False
+    # Metadata that cannot be read or names no picture may still have its drawing beside it.
+    image_path = media_beside(metadata_path, (shown or {}).get("imagePath"), PICTURE_TYPES, ".svg")
+    if image_path.is_file():
+        forget_previews(image_path.resolve(), image_outputs_dir)
+    for path in (metadata_path, image_path):
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            pass
+    return True

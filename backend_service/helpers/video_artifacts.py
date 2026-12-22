@@ -18,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from backend_service.helpers.output_files import media_beside, metadata_files, saved_path
+from backend_service.helpers.output_files import media_beside, metadata_to_delete, saved_path
 from backend_service.helpers.video_audio import mp4_has_audio_file
 
 _CLIP_TYPES = (".mp4", ".webm", ".mov")
@@ -153,16 +153,14 @@ def _find_video_output(artifact_id: str, video_outputs_dir: Path) -> dict[str, A
 
 
 def _delete_video_output(artifact_id: str, video_outputs_dir: Path) -> bool:
-    metadata_paths = metadata_files(artifact_id, video_outputs_dir)
-    for metadata_path in metadata_paths:
+    shown = _find_video_output(artifact_id, video_outputs_dir) if artifact_id else None
+    metadata_path = metadata_to_delete(artifact_id, shown, video_outputs_dir)
+    if metadata_path is None:
+        return False
+    named = shown.get("videoPath") if shown else None
+    for path in (metadata_path, media_beside(metadata_path, named, _CLIP_TYPES, ".mp4")):
         try:
-            payload = json.loads(metadata_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            payload = None
-        named = payload.get("videoPath") if isinstance(payload, dict) else None
-        for path in (metadata_path, media_beside(metadata_path, named, _CLIP_TYPES, ".mp4")):
-            try:
-                path.unlink(missing_ok=True)
-            except OSError:
-                pass
-    return bool(metadata_paths)
+            path.unlink(missing_ok=True)
+        except OSError:
+            pass
+    return True

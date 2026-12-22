@@ -19,6 +19,14 @@ def metadata_files(artifact_id: str, outputs_dir: Path) -> list[Path]:
     return [path for path in outputs_dir.rglob("*.json") if path.stem == artifact_id]
 
 
+def metadata_to_delete(artifact_id: str, shown: dict[str, Any] | None, outputs_dir: Path) -> Path | None:
+    """The one metadata file a delete is about. A folder copied inside the outputs folder holds the same ids again:
+    only the output ``shown`` under this id goes. With none shown, its metadata cannot be read."""
+    if shown is not None:
+        return Path(str(shown["metadataPath"]))
+    return next(iter(metadata_files(artifact_id, outputs_dir)), None)
+
+
 def media_beside(metadata_path: Path, named: Any, types: Collection[str], default: str) -> Path:
     """The media file saved with ``metadata_path``. Of the path the metadata names only the type counts: after a move
     it still names the old folder, and a changed one could name any file."""

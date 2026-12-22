@@ -563,7 +563,7 @@ test("Export tab: forced AI tag for a cloned voice, estimate strip, Film list an
   await expect(panel.getByText(/Upscaled from 1280 × 720 to 3840 × 2160 at export/)).toBeVisible();
   await upscale.getByRole("radio", { name: "Same size" }).click();
   await expect(panel.getByText(/Upscaled from/)).toHaveCount(0);
-  await expect(panel.getByText("Estimate: unknown until the first run")).toBeVisible();
+  await expect(panel.getByText(/until the first run/)).toHaveCount(0);
   // "Ready to export?" became Export's one check list, "Check" (studio flow, WP7).
   const ready = page.getByRole("region", { name: "Check" });
   await expect(ready.getByRole("heading", { name: "Check" })).toBeVisible();

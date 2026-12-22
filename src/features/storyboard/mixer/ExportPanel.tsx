@@ -192,8 +192,9 @@ export function ExportPanel(props: ExportPanelProps) {
       />
       {props.brand}
       <ExportExtras project={project} disabled={disabled || rendering} onAiLabel={props.onAiLabel} onCaptionOptions={props.onCaptionOptions} />
+      {/* An export's time is not known before or after a run, so the strip holds only the buttons (ST-19). */}
       <RunEstimateStrip
-          compactUnknown
+        hideUnknown
         seconds={null}
         peakGb={null}
         totalGb={null}

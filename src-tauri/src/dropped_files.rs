@@ -6,7 +6,7 @@
 
 use std::{
     collections::HashMap,
-    fs::{self, File, OpenOptions},
+    fs::{self, File, Metadata, OpenOptions},
     io::Read,
     path::{Path, PathBuf},
     sync::{Mutex, MutexGuard, PoisonError},
@@ -22,19 +22,29 @@ const PICTURE_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "gif", "webp", "bmp"
 const MAX_DOCUMENT_BYTES: u64 = 50 * 1024 * 1024;
 const MAX_PICTURE_BYTES: u64 = 10 * 1024 * 1024;
 
-/// The files of the last drop: the path the page was given, and the real file it named at that moment.
+/// The real file a dropped path named at that moment.
+struct Dropped {
+    path: PathBuf,
+    identity: (u64, u64),
+}
+
+/// The files of the last drop, by the path the page was given.
 #[derive(Default)]
-pub(crate) struct DroppedFiles(Mutex<HashMap<PathBuf, PathBuf>>);
+pub(crate) struct DroppedFiles(Mutex<HashMap<PathBuf, Dropped>>);
 
 impl DroppedFiles {
-    fn files(&self) -> MutexGuard<'_, HashMap<PathBuf, PathBuf>> {
+    fn files(&self) -> MutexGuard<'_, HashMap<PathBuf, Dropped>> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// A new drop replaces the one before it.
     fn record(&self, paths: &[PathBuf]) {
-        let resolved = paths.iter().filter_map(|path| Some((path.clone(), fs::canonicalize(path).ok()?))).collect();
-        *self.files() = resolved;
+        let resolve = |given: &PathBuf| {
+            let path = fs::canonicalize(given).ok()?;
+            let identity = identity(&fs::metadata(&path).ok()?);
+            Some((given.clone(), Dropped { path, identity }))
+        };
+        *self.files() = paths.iter().filter_map(resolve).collect();
     }
 
     /// The bytes of a dropped file. The error is a code the page turns into a sentence.
@@ -52,16 +62,34 @@ fn size_cap(path: &Path) -> Option<u64> {
     DOCUMENT_EXTENSIONS.contains(&extension.as_str()).then_some(MAX_DOCUMENT_BYTES)
 }
 
-fn read_unchanged(path: &Path, dropped: &Path) -> Result<Vec<u8>, &'static str> {
+/// Tells one file from another that is put in its place: its number on its disk. Windows gives that only through a
+/// system call of its own, so there it is when the file was made and last written.
+#[cfg(unix)]
+fn identity(info: &Metadata) -> (u64, u64) {
+    use std::os::unix::fs::MetadataExt;
+    (info.dev(), info.ino())
+}
+
+#[cfg(windows)]
+fn identity(info: &Metadata) -> (u64, u64) {
+    use std::os::windows::fs::MetadataExt;
+    (info.creation_time(), info.last_write_time())
+}
+
+fn read_unchanged(path: &Path, dropped: &Dropped) -> Result<Vec<u8>, &'static str> {
     // A link that was pointed somewhere else after the drop is not what the person dropped.
-    if fs::canonicalize(path).map_err(|_| "unreadable")? != dropped {
+    if fs::canonicalize(path).map_err(|_| "unreadable")? != dropped.path {
         return Err("changed");
     }
-    if !fs::metadata(dropped).map_err(|_| "unreadable")?.is_file() {
+    if !fs::metadata(&dropped.path).map_err(|_| "unreadable")?.is_file() {
         return Err("notAFile");
     }
-    let cap = size_cap(dropped).ok_or("unsupported")?;
-    let file = open_itself(dropped).map_err(|_| "unreadable")?;
+    let cap = size_cap(&dropped.path).ok_or("unsupported")?;
+    let file = open_itself(&dropped.path).map_err(|_| "unreadable")?;
+    // Asked of the open file, so nothing can be swapped in after the check.
+    if identity(&file.metadata().map_err(|_| "unreadable")?) != dropped.identity {
+        return Err("changed");
+    }
     read_capped(file, cap)
 }
 
@@ -198,6 +226,19 @@ mod tests {
         symlink(&secret, &notes).expect("link in its place");
         assert_eq!(dropped.read(&notes), Err("changed"));
         assert!(open_itself(&notes).is_err());
+    }
+
+    #[test]
+    fn another_file_put_in_its_place_after_the_drop_is_refused() {
+        let folder = Folder::new("renamed");
+        let notes = folder.file("notes.txt", "hello");
+        let dropped = drop_of(&[&notes]);
+        // Long enough for a file system that keeps times in steps (Windows goes by them).
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        let secret = folder.file("secret.txt", "secret");
+        fs::rename(&secret, &notes).expect("rename over it");
+        assert_eq!(dropped.read(&notes), Err("changed"));
+        assert_eq!(drop_of(&[&notes]).read(&notes), Ok(b"secret".to_vec()));
     }
 
     #[test]

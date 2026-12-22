@@ -87,6 +87,32 @@ def fingerprint(project: Project, shot: Shot, made: Take | None = None) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]
 
 
+def _made_with(take: Take, names: dict[str, str | None]) -> bool:
+    """The take's picture and clip were made with the models of these catalogue names (``imageModel``,
+    ``videoModel``); a half it does not have cannot differ."""
+    settings = take.settings or {}
+    for kind, key, file in (("still", "imageModel", take.still), ("clip", "videoModel", take.clip)):
+        if key in names and file:
+            made = settings.get(f"{kind}Model") or settings.get("model")
+            if made is None or made != names[key]:
+                return False
+    return True
+
+
+def name_models(project: Project, named: dict[str, str], names: dict[str, str | None] | None = None) -> None:
+    """Write model ids over the defaults still on Automatic, without making anything stale by it (ST-1): a take that
+    was fresh stays fresh, any take, so one picked later is too; a stale one stays stale. ``names``: the models were
+    chosen by hand, so only a take made with the models of these catalogue names stays fresh."""
+    named = {k: v for k, v in named.items() if v and getattr(project.defaults, k) is None}
+    if not named:
+        return
+    fresh = [(s, t) for s in project.shots for t in s.takes if t.basis is not None and t.basis == fingerprint(project, s, t)]
+    project.defaults = project.defaults.model_copy(update=named)
+    for shot, take in fresh:
+        if names is None or _made_with(take, names):
+            take.basis = fingerprint(project, shot, take)
+
+
 def clip_outdated(shot: Shot) -> bool:
     """The active take's clip was made from another still than the one the take now holds (after Redo still only).
 

@@ -82,17 +82,14 @@ def lead_start(request: Request, project_id: str, body: LeadStart) -> dict[str, 
     the run starts bound to the project and its brief: its first step is sent at once."""
     from backend_service.lead import service
     from backend_service.lead.ready import pin_models
-    from backend_service.storyboard import store as store_module
-    from backend_service.storyboard.ops import run_op
+    from backend_service.storyboard.deps import name_models
 
-    store = get_store()
     project = _project(project_id)
     named = pin_models(request, project)
     if named:
-        try:
-            project = run_op(store, project_id, project.revision, "edit_project", {"defaults": named})
-        except store_module.RevisionConflict as exc:
-            project = exc.current
+        # The app's own step, not an Undo: only a name is written, and what is made stays fresh (ST-1).
+        project = _guard(get_store().mutate, project_id, None, lambda p, folder: name_models(p, named), "name_models",
+                         reversible=False)
     try:
         service.start(request, project, grant=body.grant, hours=body.hours, job=body.job)
     except service.LeadError as exc:

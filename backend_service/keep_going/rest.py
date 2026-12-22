@@ -93,12 +93,16 @@ def _pictures_left(project: Any) -> list[int]:
 
 def _untied(project: Any) -> dict[str, list[str]]:
     """Per shot id, the cast characters its words name that are not in the shot (not ticked, not in every shot, and
-    not left out on purpose): the shot's picture would not use their picture."""
+    not left out on purpose): the shot's picture would not use their picture. A shot with a picture or a clip is left
+    as it is (ST-1): ticking a character there would make it stale, and the run would make it again."""
     from backend_service.storyboard.cast import effective_references
     from backend_service.storyboard.planner import mentioned
 
     out: dict[str, list[str]] = {}
     for shot in project.shots:
+        take = shot.active()
+        if take is not None and (take.still or take.clip):
+            continue
         raw = {"title": shot.title, "stillPrompt": shot.stillPrompt, "motionPrompt": shot.motionPrompt}
         have = set(effective_references(project, shot)) | set(shot.castOut)
         missing = [i for i in mentioned(project, raw) if i not in have]

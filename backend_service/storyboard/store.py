@@ -348,6 +348,7 @@ def _merge_item(key: str, current: dict[str, Any], target: dict[str, Any], other
             continue  # changed since by work that is not undoable; keep it
         merged[field] = json.loads(json.dumps(value))
     if key == "shots":
+        _replay_basis(merged, target, other)
         known = {t["id"] for t in merged.get("takes", [])}
         merged["takes"] = merged.get("takes", []) + [json.loads(json.dumps(t)) for t in target.get("takes", []) if t["id"] not in known]
         ids = {t["id"] for t in merged["takes"]}
@@ -356,13 +357,32 @@ def _merge_item(key: str, current: dict[str, Any], target: dict[str, Any], other
     return merged
 
 
+def _replay_basis(merged: dict[str, Any], target: dict[str, Any], other: dict[str, Any] | None) -> None:
+    """A change that kept takes fresh wrote what they were made from anew (``deps.name_models``): its Undo or Redo puts
+    that back too, or the shots would read as changed."""
+    was = {t["id"]: t.get("basis") for t in target.get("takes", [])}
+    left = {t["id"]: t.get("basis") for t in (other or {}).get("takes", [])}
+    for take in merged.get("takes", []):
+        i = take["id"]
+        if i in was and i in left and was[i] != left[i] and take.get("basis") == left[i]:
+            take["basis"] = was[i]
+
+
 def _apply_side(data: dict[str, Any], side: dict[str, Any], other: dict[str, Any] | None = None,
                 stash: dict[str, Any] | None = None) -> None:
     """Replay one side of a history entry onto ``data``. ``stash`` holds shots an undo removed, as they were."""
     other = other or {}
     for key in _TOP_KEYS:
-        if key in side:
-            data[key] = _keep_candidates(data.get(key), side[key], other.get(key)) if key == "references" else side[key]
+        if key not in side:
+            continue
+        if key == "references":
+            data[key] = _keep_candidates(data.get(key), side[key], other.get(key))
+        elif key == "defaults" and isinstance(data.get(key), dict) and isinstance(other.get(key), dict):
+            # Setting by setting, as an item's fields: the models a start named since (ST-1) stay named.
+            left = other[key]
+            data[key] = {**data[key], **{k: v for k, v in side[key].items() if v != left.get(k) and data[key].get(k) == left.get(k)}}
+        else:
+            data[key] = side[key]
     for key in _LIST_KEYS:
         if key not in side:
             continue

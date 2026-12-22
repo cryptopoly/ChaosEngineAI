@@ -344,6 +344,18 @@ def _seconds(folder: Path, rel: str) -> float | None:
 
 
 # ---- ops ----
+def _name_models(p: Project, change: dict[str, Any]) -> None:
+    """A model chosen by hand over Automatic: shots made with that very model stay fresh (ST-1)."""
+    from backend_service.helpers.images import _find_image_variant
+    from backend_service.helpers.video import _find_video_variant
+    from backend_service.storyboard.deps import name_models
+
+    find = {"imageModel": _find_image_variant, "videoModel": _find_video_variant}
+    named = {k: v for k, v in change.items() if k in find and isinstance(v, str) and getattr(p.defaults, k) is None}
+    if named and any(s.takes for s in p.shots):
+        name_models(p, named, {k: (find[k](v) or {}).get("name") for k, v in named.items()})
+
+
 def edit_project(p: Project, folder: Path, a: EditProject) -> None:
     if a.name is not None:
         p.name = a.name
@@ -352,6 +364,7 @@ def edit_project(p: Project, folder: Path, a: EditProject) -> None:
             from backend_service.storyboard.formats import apply_aliases
 
             change = apply_aliases(a.defaults)
+            _name_models(p, change)
             merged = {**p.defaults.model_dump(), **change}
             if ({"exportPreset", "resolution"} & change.keys()) and not {"width", "height"} <= change.keys():
                 merged.pop("width"), merged.pop("height")  # the new format decides the size

@@ -134,8 +134,9 @@ def sd_binary_device(binary: Path) -> str:
     from backend_service.sdcpp_release import install_root, program_name, read_record
 
     record = read_record()
-    if record and binary == install_root() / record["folder"] / program_name() and record.get("kind") in _SD_BACK_ENDS:
-        return record["kind"]
+    kind = record.get("kind") if record and binary == install_root() / record["folder"] / program_name() else None
+    if isinstance(kind, str) and kind in _SD_BACK_ENDS:
+        return kind
     try:
         stat = binary.stat()
     except OSError:
@@ -146,10 +147,11 @@ def sd_binary_device(binary: Path) -> str:
         return cached
     import mmap
 
+    folder = binary.resolve().parent  # a link: the libraries are beside the program it leads to
     try:
         with open(binary, "rb") as handle, mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
             device = next((name for name, (libraries, marker) in _SD_BACK_ENDS.items()
-                           if any((binary.parent / library).exists() for library in libraries)
+                           if any((folder / library).exists() for library in libraries)
                            or data.find(marker) != -1), "cpu")
     except (OSError, ValueError):
         device = "cpu"

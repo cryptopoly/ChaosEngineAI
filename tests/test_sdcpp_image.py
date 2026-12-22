@@ -16,6 +16,7 @@ import contextlib
 import dataclasses
 import os
 import subprocess
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -240,6 +241,38 @@ class SdCppImageEngineProbeTests(unittest.TestCase):
                 self.assertEqual(SdCppImageEngine().probe()["device"], kind)
                 status = sdcpp_video_runtime.SdCppVideoEngine().probe()
                 self.assertEqual((status.device, status.expectedDevice), (kind, kind))
+
+    def test_a_record_with_a_kind_that_is_no_text_is_ignored(self):
+        from backend_service import sdcpp_release, sdcpp_video_runtime
+
+        for kind in (["vulkan"], {"vulkan": 1}, 3, None):
+            sdcpp_video_runtime._SD_DEVICE_CACHE.clear()
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as home, \
+                 patch.dict("os.environ", {"HOME": home, "USERPROFILE": home}), \
+                 patch("backend_service.sdcpp_video_runtime.platform.system", return_value="Linux"):
+                folder = sdcpp_release.install_root() / "some-build"
+                folder.mkdir(parents=True)
+                program = folder / sdcpp_release.program_name()
+                program.write_bytes(b"nothing here")
+                (folder / "libggml-vulkan.so").write_bytes(b"x")
+                sdcpp_release.write_record(folder, kind)
+                self.assertEqual(sdcpp_video_runtime.sd_binary_device(program), "vulkan")
+
+    @unittest.skipIf(os.name == "nt", "a link needs a right of its own on Windows")
+    def test_a_link_to_a_shared_build_is_followed(self):
+        """~/.chaosengine/bin/sd may be a link into the build folder, where the libraries are."""
+        from backend_service import sdcpp_video_runtime
+
+        sdcpp_video_runtime._SD_DEVICE_CACHE.clear()
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch("backend_service.sdcpp_video_runtime.platform.system", return_value="Linux"):
+            build = Path(tmp) / "build"
+            build.mkdir()
+            (build / "sd-cli").write_bytes(b"nothing here")
+            (build / "libggml-cuda.so").write_bytes(b"x")
+            link = Path(tmp) / "sd"
+            link.symlink_to(build / "sd-cli")
+            self.assertEqual(sdcpp_video_runtime.sd_binary_device(link), "cuda")
 
     def test_mac_build_reports_mps(self):
         probe = self._probe_fake_binary(b"ggml_backend_cpu_init", system="Darwin")

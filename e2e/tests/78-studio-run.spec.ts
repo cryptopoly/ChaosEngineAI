@@ -12,6 +12,7 @@ import { loadFilm, mockVariationRuns, op, sampleFilm, type Film } from "./variat
 // ST-5: no second Make while a run started by hand works.
 // ST-7: a shot whose files are gone says so on its row and can be made again; a clip that is there stays in the film.
 // ST-8: Redo all shots asks first when pictures or clips would leave the film.
+// ST-26: Tab goes through the project's header in the order it is drawn.
 // The run's backend has no model, so a run at work is served by route mocks of the project's batches and of the run's
 // snapshot, as in spec 55.
 
@@ -235,4 +236,31 @@ test("ST-8: Redo all shots asks first, with what leaves the film, and only then 
   await page.getByRole("button", { name: "Redo all shots" }).first().click();
   await expect.poll(() => asked).toBe(2);
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
+});
+
+test("ST-26: Tab goes through the header as it is drawn: settings and Undo, then the steps, then the step line", async ({ page, request }) => {
+  const film = await sampleFilm(request, "Tab Order Film");
+  await edit(request, film.id, "edit_shot", { shotId: film.shots[0].id, title: "A new dawn" }); // so Undo is on
+  await openProject(page, film.name, "Pictures");
+  const header = page.locator(".project-shell__header");
+  await expect(header.getByRole("button", { name: "Undo" })).toBeEnabled();
+  for (const width of [375, 1100, 1400]) {
+    await page.setViewportSize({ width, height: 900 });
+    await header.locator(".project-shell__back").focus();
+    const tops: number[] = [];
+    const names: string[] = [];
+    for (;;) {
+      const at = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        const part = el.closest(".project-shell__actions, .stage-rail__row, .stage-rail__panel, .project-shell__back");
+        return el.closest(".project-shell__header") && part ? { top: part.getBoundingClientRect().top + window.scrollY, name: el.textContent ?? "" } : null;
+      });
+      if (!at) break;
+      tops.push(Math.round(at.top));
+      names.push(at.name);
+      await page.keyboard.press("Tab");
+    }
+    expect(names.join(" | "), `${width}`).toMatch(/Projects.*Project settings.*Undo.*Pictures.*Back: Shots.*Next: Clips/);
+    expect(tops, `${width}`).toEqual([...tops].sort((a, b) => a - b));
+  }
 });

@@ -23,8 +23,9 @@ ONE_PROJECT = "You lead one project, id {pid}. {what} Work on project {pid} only
 FORMAT_REFUSED = ("The film's size, shape, frame rate and models are the owner's and you may not change them "
                   "({what}). " + SAY_AND_STOP)
 TYPE_REFUSED = "'{arg}' must be {kind}, so this was not run. Send it again in the shape the tool asks for."
-MODEL_MISSING = ("The {kind} model this film is made with is not installed, and no other may be used instead. Ask the "
-                 "owner, in one sentence, to install it or to pick another in Project settings, then stop.")
+MODEL_MISSING = ("The {kind} model this film is made with, or the engine it runs on, is not installed, and no other model "
+                 "may be used instead. Ask the owner, in one sentence, to install what is missing or to pick another "
+                 "model in Project settings, then stop.")
 MODEL_REFUSED = ("This film is made with {own}, the owner's choice, so '{asked}' cannot be used. Leave model out "
                  "or use {own}. If {own} does not fit, " + SAY_AND_STOP[0].lower() + SAY_AND_STOP[1:])
 UNDO_REFUSED = "Undo and Redo are the owner's. Make the edit you want with storyboard_project edit or storyboard_shot."

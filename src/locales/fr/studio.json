@@ -2506,7 +2506,8 @@
       "actionSmallerTitle": "Recrée ce plan à une taille plus petite qui demande moins de mémoire. Il devient un brouillon ; choisissez-le pour le final plus tard.",
       "actionVideoModels": "Ouvrir Modèles vidéo",
       "actionImageModels": "Ouvrir Modèles image",
-      "actionVideoTools": "Installer les outils vidéo"
+      "actionVideoTools": "Installer les outils vidéo",
+      "engineMissing": "Le moteur du modèle de ce plan n’est pas installé."
     },
     "quality": {
       "tag": "Brouillon {size}",
@@ -3201,6 +3202,16 @@
       "confirm": "Confirmer",
       "error": "Impossible d'enregistrer votre confirmation : {message}"
     }
+  },
+  "waitingModel": {
+    "imageStudio": "Ouvrir le Studio image",
+    "videoStudio": "Ouvrir le Studio vidéo"
+  },
+  "emptyPick": {
+    "pictures": "Aucun modèle d’image ne convient bien à cet ordinateur.",
+    "clips": "Aucun modèle de clip ne convient bien à cet ordinateur.",
+    "engine": "{model} conviendrait. {reason}",
+    "least": "{model} demande le moins de mémoire, environ {size} : il peut fonctionner à petite taille, ou pas du tout."
   },
   "runningElsewhere": {
     "title": "Génération en cours",

@@ -31,6 +31,19 @@ def format_run_label(config: ImageGenerationConfig) -> str:
     return f"{config.modelName} · {config.width}x{config.height}"
 
 
+# Pipelines that turn guidance on above 0; the others do above 1 (tests/test_step_presets.py reads the rule from
+# diffusers).
+_GUIDED_ABOVE_ZERO = ("ZImage", "Krea2")
+
+
+def guidance_for_pipeline(pipeline: Any, guidance: float) -> float:
+    """``guidance`` as this pipeline means it: the app's 1 is "off", which Z-Image and Krea 2 are told with 0. At 1 they
+    would run a second pass a step, which the distilled Z-Image Turbo is not made for (its card says 0)."""
+    if guidance <= 1.0 and type(pipeline).__name__.startswith(_GUIDED_ABOVE_ZERO):
+        return 0.0
+    return guidance
+
+
 def build_pipeline_kwargs(
     config: ImageGenerationConfig,
     generator: Any,
@@ -41,7 +54,7 @@ def build_pipeline_kwargs(
         "width": config.width,
         "height": config.height,
         "num_inference_steps": config.steps,
-        "guidance_scale": config.guidance,
+        "guidance_scale": guidance_for_pipeline(pipeline, config.guidance),
         "num_images_per_prompt": config.batchSize,
         "generator": generator,
     }

@@ -169,8 +169,8 @@ def platform_gate(variant: dict[str, Any], kind: str) -> str:
         or "apple-silicon" in tags
     ):
         return "apple-silicon"
-    if "nunchaku" in runtime or "cuda" in tags:
-        return "cuda"
+    if "nunchaku" in runtime or "cuda" in tags or variant.get("loadQuantization") == "nf4" or "bnb-nf4" in repo:
+        return "cuda"  # bitsandbytes makes and runs the 4-bit parts on an NVIDIA card only
     return "any"
 
 

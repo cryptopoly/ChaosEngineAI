@@ -616,6 +616,11 @@ def download_video_model(request: Request, body: DownloadModelRequest) -> dict[s
         blocked = gated_access_reason(variant, available_locally=False, token=_hf_token_value())
         if blocked:
             raise HTTPException(status_code=403, detail=blocked)
+        from backend_service.helpers.engine_presence import download_refused
+
+        refused = download_refused([variant])
+        if refused:
+            raise HTTPException(status_code=409, detail=refused)
     if variant is not None and variant.get("ggufFile"):
         gguf_repo = str(variant.get("ggufRepo") or "")
         gguf_file = str(variant.get("ggufFile") or "")

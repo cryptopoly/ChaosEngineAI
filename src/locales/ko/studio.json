@@ -2506,7 +2506,8 @@
       "actionSmallerTitle": "메모리를 덜 쓰는 더 작은 크기로 이 컷을 다시 만듭니다. 초안이 되므로 나중에 최종용으로 선택하세요.",
       "actionVideoModels": "비디오 모델 열기",
       "actionImageModels": "이미지 모델 열기",
-      "actionVideoTools": "비디오 도구 설치"
+      "actionVideoTools": "비디오 도구 설치",
+      "engineMissing": "이 컷의 모델이 실행되는 엔진이 설치되어 있지 않습니다."
     },
     "quality": {
       "tag": "초안 {size}",
@@ -3201,6 +3202,16 @@
       "confirm": "확인",
       "error": "확인 내용을 저장할 수 없습니다: {message}"
     }
+  },
+  "waitingModel": {
+    "imageStudio": "이미지 스튜디오 열기",
+    "videoStudio": "비디오 스튜디오 열기"
+  },
+  "emptyPick": {
+    "pictures": "이 컴퓨터에 잘 맞는 이미지 모델이 없습니다.",
+    "clips": "이 컴퓨터에 잘 맞는 비디오 모델이 없습니다.",
+    "engine": "{model}은(는) 맞습니다. {reason}",
+    "least": "{model}이(가) 메모리를 가장 적게 씁니다(약 {size}). 작은 크기에서는 실행될 수도 있고, 아예 안 될 수도 있습니다."
   },
   "runningElsewhere": {
     "title": "지금 생성 중",

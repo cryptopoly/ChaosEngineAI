@@ -249,6 +249,15 @@ def image_library(request: Request) -> dict[str, Any]:
 def download_image_model(request: Request, body: DownloadModelRequest) -> dict[str, Any]:
     state = request.app.state.chaosengine
     _require_territory(repo=body.repo)
+    from backend_service.catalog import IMAGE_MODEL_FAMILIES
+    from backend_service.helpers.engine_presence import download_refused
+
+    refused = download_refused([
+        row for family in IMAGE_MODEL_FAMILIES for row in family["variants"]
+        if body.repo == (row.get("nunchakuRepo") or row["repo"])
+    ])
+    if refused:
+        raise HTTPException(status_code=409, detail=refused)
     # A Nunchaku variant downloads under its pack repo; the base repo's text encoders and VAE come along.
     if _nunchaku_variant_for_pack(body.repo) is not None:
         return {

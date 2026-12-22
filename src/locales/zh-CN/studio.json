@@ -2506,7 +2506,8 @@
       "actionSmallerTitle": "以更小、占用内存更少的尺寸重新制作此镜头。它会变成草稿；之后再选入定稿。",
       "actionVideoModels": "打开视频模型",
       "actionImageModels": "打开图像模型",
-      "actionVideoTools": "安装视频工具"
+      "actionVideoTools": "安装视频工具",
+      "engineMissing": "此镜头所用模型的引擎尚未安装。"
     },
     "quality": {
       "tag": "草稿 {size}",
@@ -3201,6 +3202,16 @@
       "confirm": "确认",
       "error": "无法保存你的确认：{message}"
     }
+  },
+  "waitingModel": {
+    "imageStudio": "打开图像工作室",
+    "videoStudio": "打开视频工作室"
+  },
+  "emptyPick": {
+    "pictures": "这里没有适合这台电脑的图片模型。",
+    "clips": "这里没有适合这台电脑的视频模型。",
+    "engine": "{model} 本可适合。{reason}",
+    "least": "{model} 需要的内存最少，约 {size}：小尺寸下也许能运行，也可能无法运行。"
   },
   "runningElsewhere": {
     "title": "正在生成",

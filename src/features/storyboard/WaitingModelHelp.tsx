@@ -1,0 +1,48 @@
+/**
+ * A film's model that is on the disk but waits for its engine (`waiting_model` in `mcp_bridge/models.py`): the one place
+ * for what every film screen says about it, and for the button that helps.
+ */
+import i18next from "i18next";
+import { useTranslation } from "react-i18next";
+import type { LeadReady } from "../../api/storyboardLead";
+import { HAS_OWN_BANNER } from "../../components/EngineMissingNotice";
+import { engineMissingText } from "../../components/studio/engineText";
+import type { WaitingModel } from "../../types";
+import type { ProjectAppTab } from "./ProjectShell";
+
+/** "LTX-2.5: This model runs on the LTX-2.3 MLX engine, which is not installed yet." */
+export function waitingText(model: WaitingModel): string {
+  return i18next.t("studio:engineMissing.named", {
+    name: model.name, reason: engineMissingText(model.engineMissing), defaultValue: "{name}: {reason}",
+  });
+}
+
+type OpenAppTab = (tab: ProjectAppTab, search?: string) => void;
+
+/** The way to the Install button, in the model's Studio; or to another model, where the engine cannot be installed. */
+export function WaitingModelHelp({ model, kind, onOpenAppTab }: { model: WaitingModel; kind: "image" | "video"; onOpenAppTab?: OpenAppTab }) {
+  const { t } = useTranslation("studio");
+  if (!onOpenAppTab) return null;
+  const picture = kind === "image";
+  const [tab, label, search]: [ProjectAppTab, string, string?] = model.engineMissing.installable
+    ? picture
+      ? ["image-studio", t("waitingModel.imageStudio", { defaultValue: "Open Image Studio" }), model.id]
+      : ["video-studio", t("waitingModel.videoStudio", { defaultValue: "Open Video Studio" }), model.id]
+    : picture
+      ? ["image-models", t("flow.rest.dialog.getPictures", { defaultValue: "Get a picture model" })]
+      : ["video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" })];
+  return <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab, search)}>{label}</button>;
+}
+
+/** Under a film's model picker: the chosen or Automatic model waits for an engine whose Install button is in its Studio.
+ * The other engines have a notice of their own there (`EngineMissingNotice`). */
+export function WaitingModelNote({ ready, line, onOpenAppTab }: { ready: LeadReady | null | undefined; line: "pictures" | "clips"; onOpenAppTab?: OpenAppTab }) {
+  const model = ready?.lines.find((entry) => entry.id === line)?.waiting;
+  if (!model || !HAS_OWN_BANNER.has(model.engineMissing.engine)) return null;
+  return (
+    <div className="callout warning" role="status" data-testid={`waiting-${line}`}>
+      <p>{waitingText(model)}</p>
+      <WaitingModelHelp model={model} kind={line === "pictures" ? "image" : "video"} onOpenAppTab={onOpenAppTab} />
+    </div>
+  );
+}

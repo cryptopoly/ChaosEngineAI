@@ -159,6 +159,18 @@ def lead_recommended(state: Any) -> dict[str, Any] | None:
     return None
 
 
+def _no_model(state: Any, line_id: str, kind: str, chosen: str | None) -> dict[str, Any]:
+    """The line of a kind no model can run for: none installed, the chosen one not installed, or on the disk and
+    waiting for its engine (``waiting``, what the engine check says)."""
+    from backend_service.mcp_bridge.models import waiting_model
+
+    waiting = waiting_model(state, kind, chosen)
+    if waiting:
+        return {"id": line_id, "level": "stop", "code": "engine-missing", "model": waiting["name"],
+                "modelId": waiting["id"], "waiting": waiting}
+    return {"id": line_id, "level": "stop", "code": "missing" if chosen is None else "not-installed", "model": chosen}
+
+
 def check(app_request: Any, project: Any) -> dict[str, Any]:
     from backend_service.helpers.media_input import picture_input
     from backend_service.mcp_bridge import models as bridge_models
@@ -177,8 +189,7 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
     # A film's shots share people and places, so its pictures job is always the one that keeps a look.
     advice = {"recommended": recommended(state, "image", "pictures-look")}
     if image is None:
-        lines.append({"id": "pictures", "level": "stop", "code": "missing" if d.imageModel is None else "not-installed",
-                      "model": d.imageModel, **advice})
+        lines.append({**_no_model(state, "pictures", "image", d.imageModel), **advice})
     else:
         keeps = _keeps_look(image)
         lines.append({"id": "pictures", "level": "ok" if keeps else "warn", "code": "keeps-look" if keeps else "words-only",
@@ -199,8 +210,7 @@ def check(app_request: Any, project: Any) -> dict[str, Any]:
             continue
         fits[resolution] = clip_fit(video, width, height, d.fps, room)
     if video is None:
-        lines.append({"id": "clips", "level": "stop", "code": "missing" if d.videoModel is None else "not-installed",
-                      "model": d.videoModel, **advice})
+        lines.append({**_no_model(state, "clips", "video", d.videoModel), **advice})
     else:
         own = clip_fit(video, d.width, d.height, d.fps, room)
         aside = steps_aside(state, own["needGb"])

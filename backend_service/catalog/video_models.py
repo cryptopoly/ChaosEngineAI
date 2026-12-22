@@ -14,6 +14,11 @@ from backend_service.catalog.video_minimax_h3 import MINIMAX_H3_FAMILY
 from backend_service.catalog import licences
 
 
+# ``runtimeFootprintCpuGb`` (a computer without an NVIDIA card, or an Intel Mac) is worked out and not measured: PyTorch
+# holds the whole pipeline in system memory there, in full precision, so everything but a GGUF transformer takes 4 bytes a
+# weight (counted from the files' headers on the Hub, 2026-12-22): the text encoder alone is 19.0 GB for LTX-Video and
+# CogVideoX and 22.7 GB for Wan. Added to it is what the clip works in: about 5 GB, 8 GB for the larger models.
+
 # D-44: rows that are slow on some kinds of machine. ``slowOn`` is a list of platform entries; the app
 # shows "Slow on this computer" with the reason when the current machine matches an entry, and shows
 # nothing otherwise. Rows stay listed and runnable; sizes, frames and defaults are untouched.
@@ -99,6 +104,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2video"],
                 "sizeGb": 2.0,
                 "runtimeFootprintGb": 10.0,
+                "runtimeFootprintCpuGb": 33.4,
                 # Lightricks' card: 30 steps; guidance 3 is the pipeline's own default.
                 "defaultSteps": 30,
                 "cfgOverride": 3.0,
@@ -126,6 +132,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2video"],
                 "sizeGb": 1.4,
                 "runtimeFootprintGb": 10.0,
+                "runtimeFootprintCpuGb": 27.1,
                 # Lightricks' card: 30 steps; guidance 3 is the pipeline's own default.
                 "defaultSteps": 30,
                 "cfgOverride": 3.0,
@@ -153,6 +160,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2video"],
                 "sizeGb": 1.7,
                 "runtimeFootprintGb": 10.0,
+                "runtimeFootprintCpuGb": 27.4,
                 # Lightricks' card: 30 steps; guidance 3 is the pipeline's own default.
                 "defaultSteps": 30,
                 "cfgOverride": 3.0,
@@ -180,6 +188,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2video"],
                 "sizeGb": 2.2,
                 "runtimeFootprintGb": 10.0,
+                "runtimeFootprintCpuGb": 27.9,
                 # Lightricks' card: 30 steps; guidance 3 is the pipeline's own default.
                 "defaultSteps": 30,
                 "cfgOverride": 3.0,
@@ -659,6 +668,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # Resident peak ~14 GB during text encoding (UMT5-XXL bf16);
                 # drops to ~4 GB during diffusion when encoder is freed.
                 "runtimeFootprintGb": 14.0,
+                "runtimeFootprintCpuGb": 36.9,
                 "runtimeFootprintMpsGb": 23.0,
                 # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
                 "defaultSteps": 50,
@@ -689,6 +699,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # 14B trans bf16 (~28 GB) + UMT5-XXL (~11 GB) peak.
                 # 24 GB CUDA needs NF4 (~7 GB trans → ~18 GB peak).
                 "runtimeFootprintGb": 39.0,
+                "runtimeFootprintCpuGb": 88.4,
                 # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
                 "defaultSteps": 50,
                 "cfgOverride": 5.0,
@@ -717,6 +728,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # ~0.9 GB GGUF transformer + ~14 GB shared UMT5-XXL/VAE base.
                 "sizeGb": 14.9,
                 "runtimeFootprintGb": 12.5,  # Q4_K_M trans (~0.9 GB) + UMT5 (~11 GB)
+                "runtimeFootprintCpuGb": 32.2,
                 "runtimeFootprintMpsGb": 21.5,
                 # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
                 "defaultSteps": 50,
@@ -745,6 +757,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2video"],
                 "sizeGb": 15.2,
                 "runtimeFootprintGb": 13.2,
+                "runtimeFootprintCpuGb": 32.4,
                 "runtimeFootprintMpsGb": 22.0,
                 # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
                 "defaultSteps": 50,
@@ -773,6 +786,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2video"],
                 "sizeGb": 15.5,
                 "runtimeFootprintGb": 13.8,
+                "runtimeFootprintCpuGb": 32.7,
                 "runtimeFootprintMpsGb": 22.5,
                 # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
                 "defaultSteps": 50,
@@ -803,6 +817,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # a 24 GB RTX 4090 with the text encoder offloaded.
                 "sizeGb": 24.1,
                 "runtimeFootprintGb": 18.0,
+                "runtimeFootprintCpuGb": 41.3,
                 "runtimeFootprintMpsGb": 27.0,
                 # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
                 "defaultSteps": 50,
@@ -831,6 +846,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2video"],
                 "sizeGb": 26.5,
                 "runtimeFootprintGb": 21.0,
+                "runtimeFootprintCpuGb": 43.7,
                 "runtimeFootprintMpsGb": 30.0,
                 # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
                 "defaultSteps": 50,
@@ -859,6 +875,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2video"],
                 "sizeGb": 29.9,
                 "runtimeFootprintGb": 25.0,
+                "runtimeFootprintCpuGb": 47.1,
                 "runtimeFootprintMpsGb": 34.0,
                 # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
                 "defaultSteps": 50,
@@ -895,6 +912,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2video"],
                 "sizeGb": 16.4,
                 "runtimeFootprintGb": 14.0,
+                "runtimeFootprintCpuGb": 36.9,
                 "runtimeFootprintMpsGb": 23.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 4.0,
@@ -930,6 +948,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2video"],
                 "sizeGb": 45.0,
                 "runtimeFootprintGb": 39.0,
+                "runtimeFootprintCpuGb": 88.4,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 5.0,
                 "note": (
@@ -979,6 +998,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # model card runs 720p at 24 fps on one 24 GB card (RTX 4090) with the text encoder offloaded.
                 "sizeGb": 34.2,
                 "runtimeFootprintGb": 22.0,
+                "runtimeFootprintCpuGb": 53.5,
                 # The transformer is fp32 on disk (~20 GB) and loads as bf16 (~10 GB): memory needed to load is not the
                 # 34 GB download size.
                 "loadMemoryGb": 24.0,
@@ -1030,6 +1050,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # bogus "needs 176 GB" warning, but the note flags that the
                 # offload mode is required.
                 "runtimeFootprintGb": 30.0,
+                "runtimeFootprintCpuGb": 145.5,
                 "runtimeFootprintMpsGb": 36.0,
                 # Wan-AI's card: 40 steps, guidance 4.
                 "defaultSteps": 40,
@@ -1082,6 +1103,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # transformer 6.4 + Qwen2.5-VL-7B text encoder 16.6 + CLIP-L 0.5 + video VAE 1.0 + audio VAE 1.7 +
                 # vocoder 0.5 GB (Hub file list, 2026-11-19).
                 "sizeGb": 26.7,
+                "runtimeFootprintCpuGb": 57.6,
                 # RTX 4090, 2026-11-19: 17.4 GB peak on the card (about 1 GB of it the desktop) at 864x480, 121
                 # frames, model CPU offload (the 27 GB pipeline is larger than the card).
                 "runtimeFootprintCudaGb": 17.0,
@@ -1140,6 +1162,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # Apple Silicon 64 GB+ Max/Ultra runs this comfortably with
                 # diffusers' enable_model_cpu_offload(); 24 GB CUDA needs NF4.
                 "runtimeFootprintGb": 34.0,
+                "runtimeFootprintCpuGb": 90.8,
                 # Tencent's card: 50 steps, embedded guidance 6.
                 "defaultSteps": 50,
                 "cfgOverride": 6.0,
@@ -1191,6 +1214,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # config that runs comfortably.
                 "sizeGb": 9.0,
                 "runtimeFootprintGb": 13.0,
+                "runtimeFootprintCpuGb": 31.7,
                 "runtimeFootprintCudaGb": 13.0,
                 "runtimeFootprintMpsGb": 15.0,
                 # THUDM's card: 50 steps, guidance 6.
@@ -1223,6 +1247,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # 24 GB CUDA cards from a config that fits.
                 "sizeGb": 18.0,
                 "runtimeFootprintGb": 18.0,
+                "runtimeFootprintCpuGb": 47.2,
                 "runtimeFootprintCudaGb": 18.0,
                 "runtimeFootprintMpsGb": 22.0,
                 # THUDM's card: 50 steps, guidance 6.
@@ -1259,6 +1284,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # spurious "would crash" on 24 GB CUDA cards.
                 "sizeGb": 18.5,
                 "runtimeFootprintGb": 19.0,
+                "runtimeFootprintCpuGb": 47.2,
                 "runtimeFootprintCudaGb": 19.0,
                 "runtimeFootprintMpsGb": 23.0,
                 # THUDM's card: 50 steps, guidance 6.

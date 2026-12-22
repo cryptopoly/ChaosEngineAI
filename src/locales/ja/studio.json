@@ -2506,7 +2506,8 @@
       "actionSmallerTitle": "メモリの少なくて済む小さいサイズでこのショットを作り直します。ドラフトになるので、あとで最終用に選んでください。",
       "actionVideoModels": "動画モデルを開く",
       "actionImageModels": "画像モデルを開く",
-      "actionVideoTools": "動画ツールをインストール"
+      "actionVideoTools": "動画ツールをインストール",
+      "engineMissing": "このショットのモデルを動かすエンジンがインストールされていません。"
     },
     "quality": {
       "tag": "ドラフト {size}",
@@ -3201,6 +3202,16 @@
       "confirm": "確定",
       "error": "確定内容を保存できませんでした: {message}"
     }
+  },
+  "waitingModel": {
+    "imageStudio": "画像スタジオを開く",
+    "videoStudio": "動画スタジオを開く"
+  },
+  "emptyPick": {
+    "pictures": "このコンピューターに十分収まる画像モデルはありません。",
+    "clips": "このコンピューターに十分収まる動画モデルはありません。",
+    "engine": "{model} なら収まります。{reason}",
+    "least": "必要なメモリが最も少ないのは {model}（約 {size}）です。小さいサイズなら動くかもしれませんが、動かないこともあります。"
   },
   "runningElsewhere": {
     "title": "生成中",

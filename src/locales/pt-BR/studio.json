@@ -2506,7 +2506,8 @@
       "actionSmallerTitle": "Refaz este plano em um tamanho menor, que usa menos memória. Ele vira um rascunho; escolha-o para o final depois.",
       "actionVideoModels": "Abrir modelos de vídeo",
       "actionImageModels": "Abrir modelos de imagens",
-      "actionVideoTools": "Instalar ferramentas de vídeo"
+      "actionVideoTools": "Instalar ferramentas de vídeo",
+      "engineMissing": "O motor do modelo deste plano não está instalado."
     },
     "quality": {
       "tag": "Rascunho {size}",
@@ -3201,6 +3202,16 @@
       "confirm": "Confirmar",
       "error": "Não foi possível salvar sua confirmação: {message}"
     }
+  },
+  "waitingModel": {
+    "imageStudio": "Abrir Estúdio de imagem",
+    "videoStudio": "Abrir Estúdio de vídeo"
+  },
+  "emptyPick": {
+    "pictures": "Nenhum modelo de imagem se ajusta bem a este computador.",
+    "clips": "Nenhum modelo de clipes se ajusta bem a este computador.",
+    "engine": "{model} se ajustaria. {reason}",
+    "least": "{model} é o que precisa de menos memória, cerca de {size}: pode funcionar em um tamanho pequeno, ou não funcionar."
   },
   "runningElsewhere": {
     "title": "Gerando agora",

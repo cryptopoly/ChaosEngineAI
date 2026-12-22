@@ -198,8 +198,10 @@ def plan(request: Any, project: Project, folder: Path, job: CandidateJob) -> tup
 
 def price(request: Any, project: Project, ref_id: str, count: int, model: str | None = None) -> dict[str, Any]:
     """What a job of ``count`` pictures of ``ref_id`` would use and take, before any words are written: ``{model,
-    modelName, width, height, references, note, estimate, missing}``; ``missing`` names a picture model to install
-    when none can run. ``ValueError`` for an unknown reference."""
+    modelName, width, height, references, note, estimate, missing, waiting}``; ``missing`` names a picture model to
+    install when none can run, or says which engine the one on the disk needs (``waiting``: ``waiting_model``).
+    ``ValueError`` for an unknown reference."""
+    from backend_service.mcp_bridge.models import waiting_model
     from backend_service.storyboard.store import default_store
 
     kind = kind_of(project, ref_id)
@@ -211,8 +213,10 @@ def price(request: Any, project: Project, ref_id: str, count: int, model: str | 
         job, _, _ = plan(request, project, default_store().folder(project.id), job)
     except NoPictureModel:
         # Like the batch estimate: no picture model is an answer, not an error (a plain sentence in ``missing``).
+        waiting = waiting_model(request.app.state.chaosengine, "image", candidate_make.model_id(request, project, model))
+        reason = f"{waiting['name']} is downloaded. {waiting['engineMissing']['message']}" if waiting else NO_MODEL_SENTENCE
         return {"count": job.count, "model": None, "modelName": None, "width": None, "height": None, "references": [],
-                "note": None, "estimate": None, "missing": [NO_MODEL_SENTENCE]}
+                "note": None, "estimate": None, "missing": [reason], "waiting": waiting}
     return {**job.model_dump(mode="json", include={"model", "modelName", "width", "height", "references", "note",
                                                    "estimate", "count"}), "missing": []}
 

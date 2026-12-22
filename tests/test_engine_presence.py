@@ -68,6 +68,12 @@ def absent(*names):
     return mock.patch.object(engine_presence, "installed", side_effect=lambda name: name not in names)
 
 
+def cannot_install(engine):
+    """This computer has no build of that engine, whatever the app can install elsewhere."""
+    gap = engine_presence._gap
+    return mock.patch.object(engine_presence, "_gap", side_effect=lambda name: gap(name) | ({"installable": False} if name == engine else {}))
+
+
 class EngineOfARowTests(unittest.TestCase):
     def test_every_row_of_another_program_names_it(self):
         self.assertEqual(engine_presence.engine_of(ROWS["leejet/Qwen-Image-2.1-GGUF-q4k"]), "sdcpp")
@@ -179,6 +185,24 @@ class AdviceTests(unittest.TestCase):
             with on(OLD_MAC):
                 best = picks_on(MACHINES[name], missing=FIXED)["pictures"]["best"]
             self.assertEqual(best and best["id"], model, name)
+
+    def test_small_cards_and_pcs_without_a_card_get_what_runs_there(self):
+        """Nunchaku by hand, no stable-diffusion.cpp: FLUX.1 Dev's 4-bit row takes 16.5 GB on the card, so it is no pick
+        below 20 GB. Without a card FLUX.1's text encoder alone is 19 GB, so a 32 GB PC gets a model that holds."""
+        for gb, model in ((6, None), (8, None), (10, "stabilityai/stable-diffusion-xl-base-1.0"),
+                          (12, "black-forest-labs/FLUX.1-dev-gguf-q4ks")):
+            card = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 64, "gpuVramTotalGb": gb})
+            with cannot_install("sdcpp"):
+                best = picks_on(card, missing={"sdcpp"})["pictures"]["best"]
+            self.assertEqual(best and best["id"], model, f"NVIDIA {gb} GB")
+        for gb, picture, clip in ((24, None, None), (32, "stabilityai/stable-diffusion-xl-base-1.0", None),
+                                  (64, "black-forest-labs/flux-3-image-klein", "Lightricks/LTX-Video")):
+            pc = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": gb})
+            with cannot_install("sdcpp"):
+                picks = picks_on(pc, missing=FIXED)
+            for job, model in (("pictures", picture), ("clip-from-words", clip), ("clip-from-picture", None)):
+                best = picks[job]["best"]
+                self.assertEqual(best and best["id"], model, f"PC {gb} GB, {job}")
 
     def test_a_model_whose_engine_the_app_installs_stays_the_pick_and_says_so(self):
         """The 18 computers get the picks they would get with every engine there, stable-diffusion.cpp's included."""
@@ -433,6 +457,52 @@ class ProbeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DownloadsTests(unittest.TestCase):
+    """The download routes refuse what the screens' Download button refuses, with the same reason."""
+
+    IMAGE = "/api/images/download"
+    VIDEO = "/api/video/download"
+
+    def setUp(self):
+        from tests.test_video_routes import make_client, restore_env
+
+        self.client, folder, before = make_client()
+        self.addCleanup(folder.cleanup)
+        self.addCleanup(restore_env, before)
+        self.started: list[str] = []
+        patcher = mock.patch.object(
+            self.client.app.state.chaosengine, "start_download",
+            side_effect=lambda repo, *args, **kwargs: self.started.append(repo) or {"repo": repo})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def ask(self, path, **body):
+        return self.client.post(path, json=body)
+
+    def test_a_model_whose_engine_the_app_cannot_install_is_not_downloaded(self):
+        reason = engine_presence._gap("sdcpp")["message"]
+        clip = next(v for f in VIDEO_MODEL_FAMILIES for v in f["variants"]
+                    if engine_presence.engine_of(v) == "sdcpp")
+        with absent("sdcpp"), cannot_install("sdcpp"), mock.patch("backend_service.licence_gate.require_variant"):
+            for path, body in (
+                (self.IMAGE, {"repo": "leejet/Qwen-Image-2.1-GGUF"}),
+                (self.VIDEO, {"repo": clip["repo"], "modelId": clip["id"]}),
+            ):
+                refused = self.ask(path, **body)
+                self.assertEqual(refused.status_code, 409, refused.text)
+                self.assertIn(reason, refused.text)
+        self.assertEqual(self.started, [])
+
+    def test_a_repo_another_model_runs_from_and_an_engine_the_app_installs_still_download(self):
+        with absent("mflux", "nunchaku"):
+            # The same weights serve the diffusers row.
+            self.assertEqual(self.ask(self.IMAGE, repo="black-forest-labs/FLUX.1-schnell").status_code, 200)
+            # One click brings mflux.
+            self.assertEqual(self.ask(self.IMAGE, repo="speridlabs/iris-3b").status_code, 200)
+            self.assertEqual(self.ask(self.IMAGE, repo="mit-han-lab/svdq-int4-flux.1-dev").status_code, 409)
+        self.assertEqual(self.started, ["black-forest-labs/FLUX.1-schnell", "speridlabs/iris-3b"])
 
 
 class RunsWithoutTheEngineTests(unittest.TestCase):

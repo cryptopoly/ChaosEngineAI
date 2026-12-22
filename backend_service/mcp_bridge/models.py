@@ -138,9 +138,12 @@ def engine_missing(variant: dict[str, Any]) -> str | None:
     return gap["message"] if gap else None
 
 
-def downloaded_without_engine(state: Any, kind: str, model: str | None = None) -> tuple[str, str] | None:
-    """``(name, reason)`` of an image or video row whose weights are on disk but whose engine is missing: the one
-    named ``model``, or without a name the first the user could run after an install. None when there is none."""
+def waiting_model(state: Any, kind: str, model: str | None = None) -> dict[str, Any] | None:
+    """``{id, name, engineMissing}`` of an image or video row whose weights are on disk but whose engine is missing: the
+    one named ``model``, or without a name the first the user could run after an install. None when there is none.
+    Every film screen and agent answer that says a model cannot run takes its reason from here."""
+    from backend_service.helpers.engine_presence import missing_engine
+
     if kind not in ("image", "video"):
         return None
     for family in _families(state, kind):
@@ -149,10 +152,16 @@ def downloaded_without_engine(state: Any, kind: str, model: str | None = None) -
                 continue
             if model is None and (variant.get("fit") or {}).get("status") == "wont-fit":
                 continue
-            reason = engine_missing(variant)
-            if reason:
-                return str(variant.get("name") or variant.get("id")), reason
+            gap = missing_engine(variant)
+            if gap:
+                return {"id": variant.get("id"), "name": str(variant.get("name") or variant.get("id")), "engineMissing": gap}
     return None
+
+
+def downloaded_without_engine(state: Any, kind: str, model: str | None = None) -> tuple[str, str] | None:
+    """``(name, reason)`` of ``waiting_model``, for a sentence."""
+    waiting = waiting_model(state, kind, model)
+    return (waiting["name"], waiting["engineMissing"]["message"]) if waiting else None
 
 
 def _installed_variants(state: Any, kind: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:

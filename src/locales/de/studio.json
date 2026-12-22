@@ -2506,7 +2506,8 @@
       "actionSmallerTitle": "Erstellt diesen Shot noch einmal in kleinerer Größe, die weniger Speicher braucht. Er wird zum Entwurf; wähle ihn später für Final aus.",
       "actionVideoModels": "Videomodelle öffnen",
       "actionImageModels": "Bildmodelle öffnen",
-      "actionVideoTools": "Videotools installieren"
+      "actionVideoTools": "Videotools installieren",
+      "engineMissing": "Die Engine, mit der das Modell dieses Shots läuft, ist nicht installiert."
     },
     "quality": {
       "tag": "Entwurf {size}",
@@ -3201,6 +3202,16 @@
       "confirm": "Bestätigen",
       "error": "Deine Bestätigung konnte nicht gespeichert werden: {message}"
     }
+  },
+  "waitingModel": {
+    "imageStudio": "Bildstudio öffnen",
+    "videoStudio": "Videostudio öffnen"
+  },
+  "emptyPick": {
+    "pictures": "Kein Bildmodell hier passt gut auf diesen Computer.",
+    "clips": "Kein Clipmodell hier passt gut auf diesen Computer.",
+    "engine": "{model} würde passen. {reason}",
+    "least": "{model} braucht am wenigsten Speicher, etwa {size}: Es läuft vielleicht in kleiner Größe, vielleicht gar nicht."
   },
   "runningElsewhere": {
     "title": "Wird gerade erzeugt",

@@ -246,7 +246,8 @@ class NunchakuRouteTests(unittest.TestCase):
     def test_download_of_the_pack_checks_both_parts_and_the_base_download_is_plain(self) -> None:
         state = mock.Mock()
         state.start_download.return_value = {"repo": SCHNELL_PACK}
-        image_routes.download_image_model(self._request(state), DownloadModelRequest(repo=SCHNELL_PACK))
+        with mock.patch("backend_service.inference.accelerators.nunchaku_available", return_value=True):
+            image_routes.download_image_model(self._request(state), DownloadModelRequest(repo=SCHNELL_PACK))
         state.start_download.assert_called_once_with(
             SCHNELL_PACK, validation_error_fn=image_validation._nunchaku_download_validation_error,
         )

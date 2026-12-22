@@ -2506,7 +2506,8 @@
       "actionSmallerTitle": "Makes this shot again at a smaller size that needs less memory. It becomes a draft; choose it for final later.",
       "actionVideoModels": "Open Video Models",
       "actionImageModels": "Open Image Models",
-      "actionVideoTools": "Install video tools"
+      "actionVideoTools": "Install video tools",
+      "engineMissing": "The engine this shot's model runs on is not installed."
     },
     "quality": {
       "tag": "Draft {size}",
@@ -3201,6 +3202,16 @@
       "confirm": "Confirm",
       "error": "Could not save your confirmation: {message}"
     }
+  },
+  "waitingModel": {
+    "imageStudio": "Open Image Studio",
+    "videoStudio": "Open Video Studio"
+  },
+  "emptyPick": {
+    "pictures": "No picture model here fits this computer well.",
+    "clips": "No clip model here fits this computer well.",
+    "engine": "{model} would fit. {reason}",
+    "least": "{model} needs the least memory, about {size}: it may run at a small size, or not at all."
   },
   "runningElsewhere": {
     "title": "Generating now",

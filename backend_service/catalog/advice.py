@@ -138,7 +138,7 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
         "ranks": [
             {
                 "models": ["black-forest-labs/flux-3-image-klein-mflux", "leejet/flux-3-image-klein-GGUF-q8"],
-                "reason": "Keeps a character's look from up to 4 pictures; the top-rated picture editing model that can here.",
+                "reason": "Keeps a character's look from up to 4 pictures; the top-rated picture editing model that does this here.",
                 "source": f"{_AA_EDIT}: Elo 1066, the highest of the models that take reference pictures here",
                 "checked": _CHECKED,
                 "thin": True,

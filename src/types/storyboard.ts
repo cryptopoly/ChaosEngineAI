@@ -386,6 +386,7 @@ export interface StoryboardBatchResult {
 export type StoryboardFailureCode =
   | "out-of-memory"
   | "model-missing"
+  | "engine-missing"
   | "lipsync-model"
   | "download-blocked"
   | "video-tools-missing"
@@ -409,6 +410,8 @@ export interface StoryboardFailure {
   action: StoryboardFailureAction;
   /** The raw error text. */
   error: string | null;
+  /** `engine-missing`: the engine's name. */
+  engine?: string;
   batchId?: string;
 }
 

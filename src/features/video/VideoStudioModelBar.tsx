@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { EngineMissingNotice } from "../../components/EngineMissingNotice";
 import { Ltx2EngineBanner } from "../../components/Ltx2EngineBanner";
 import { ModelAdviceLine } from "../../components/studio/ModelAdvice";
+import { EmptyPickNote } from "../../components/studio/EmptyPickNote";
 import { adviceOptionLabel, recommendedFamiliesFirst, recommendedFor } from "../../components/studio/adviceText";
 import { engineBlockedText, engineStatusText } from "../../components/studio/engineText";
 import { StudioStatusLine, type StudioModelState } from "../../components/studio/StudioStatusLine";
@@ -125,6 +126,7 @@ export function VideoStudioModelBar({
   // The advice is for the job in hand: a clip from the start picture once one is added, else a clip from words.
   const jobs: AdviceJob[] = [p.videoStartImage ? "clip-from-picture" : "clip-from-words"];
   const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
+  const rows = p.videoCatalog.flatMap((family) => family.variants);
 
   return (
     <div className="video-studio__model">
@@ -170,6 +172,9 @@ export function VideoStudioModelBar({
           </div>
         )}
       </label>
+      {/* With nothing installed the callout above has the button. */}
+      <EmptyPickNote kind="video" rows={rows} jobs={["clip-from-words", "clip-from-picture"]}
+        onOpenModels={m.hasAnyInstalled ? () => p.onActiveTabChange(modelsPageRequest("video", "available")) : undefined} />
 
       {variant && m.hasAnyInstalled ? (
         <ModelAdviceLine

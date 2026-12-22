@@ -28,6 +28,7 @@ import type {
   StoryboardPeaks,
   StoryboardProjectPayload,
   StoryboardRenderJob,
+  WaitingModel,
 } from "../types";
 
 export class StoryboardApiError extends Error {
@@ -436,6 +437,8 @@ export interface StoryboardEstimate {
   diskMb: number | null;
   basis: "measured" | "estimated" | null;
   missing: string[];
+  /** Per kind in `missing`, the model on the disk that waits for its engine, if that is why. */
+  waiting?: { image?: WaitingModel; video?: WaitingModel };
   imageModel: string | null;
   videoModel: string | null;
   stillSeconds?: number | null;

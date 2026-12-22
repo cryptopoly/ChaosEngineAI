@@ -31,6 +31,13 @@ export interface EngineMissing {
   message: string;
 }
 
+/** A film's model that is on the disk but waits for its engine (backend `mcp_bridge/models.py`, `waiting_model`). */
+export interface WaitingModel {
+  id: string;
+  name: string;
+  engineMissing: EngineMissing;
+}
+
 /** A job the catalogue ranks models for (backend `catalog/advice.py`). */
 export type AdviceJob =
   | "pictures"

@@ -10,7 +10,7 @@ import { SdcppInstaller, SdcppUnusable } from "./SdcppInstaller";
 import { engineBlockedText, engineComesWithText, engineMissingText } from "./studio/engineText";
 
 /** mflux, LTX-2.3 and mlx-video have a banner with an Install button in their Studio. */
-const HAS_OWN_BANNER: ReadonlySet<string> = new Set(["mflux", "ltx2-mlx", "mlx-video"]);
+export const HAS_OWN_BANNER: ReadonlySet<string> = new Set(["mflux", "ltx2-mlx", "mlx-video"]);
 
 /** Which build is there and cannot be used, and the Install button where the app can install one. ``quiet``: only while
  * an install runs or after it failed. */

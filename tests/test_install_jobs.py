@@ -208,6 +208,13 @@ class ScriptInstallTests(_Box):
                     self.assert_becomes(self._status, self._expected(
                         "error", error="no bash here", finishedAt=True, done=True, attempts=[self._attempt("preflight", ok=False)]))
 
+    def test_output_that_is_no_utf8_does_not_end_the_install(self) -> None:
+        self._prepare(SCRIPTS[0], "echo PHASE:preflight\nprintf 'caf\\351\\n'\necho after")
+        self._start()
+        self.assert_becomes(self._status, {
+            **self._running(1, [self._attempt("preflight", "caf\ufffd\nafter")]), "phase": "done", "percent": 100.0, "finishedAt": True,
+            "done": True, "message": f"mflux installed ready in {self.venv}"})
+
     def test_a_script_without_a_version_file_still_ends_well(self) -> None:
         for row in SCRIPTS:
             with self.subTest(row.title):

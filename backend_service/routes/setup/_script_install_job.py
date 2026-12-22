@@ -128,7 +128,8 @@ def run_install_script(
             ["bash", str(script)],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             bufsize=1,
             env=with_homebrew_path(_isolated_child_env(installer_env() | (env or {}))),
         )

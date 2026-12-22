@@ -144,6 +144,23 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   idRef.current = projectId;
 
+  // The film's own model each yes was given for: another model needs its own.
+  const [yes, setYes] = useState<Partial<Record<"image" | "video", string | null>>>({});
+  const yesRef = useRef(yes);
+  yesRef.current = yes;
+  const accepted = useCallback((kind: "image" | "video") => {
+    const model = projectRef.current?.defaults[`${kind}Model`];
+    return Boolean(model) && yesRef.current[kind] === model;
+  }, []);
+  const accept = useCallback((kind: "image" | "video", on: boolean) => {
+    const model = projectRef.current?.defaults[`${kind}Model`] ?? null;
+    setYes((current) => ({ ...current, [kind]: on ? model : null }));
+  }, []);
+  // The kinds a run of ``what`` makes with a model the yes was given for: a final pass makes its pictures with the
+  // film's final model, when it has one.
+  const yesFor = useCallback((what: StoryboardBatchWhat) => (["image", "video"] as const).filter((kind) =>
+    accepted(kind) && !(kind === "image" && what === "final" && projectRef.current?.defaults.finalImageModel)), [accepted]);
+
   const adopt = useCallback((payload: StoryboardProjectPayload) => {
     // A read that left before a save and arrives after it is older than what is shown: the next save would be refused.
     const shown = projectRef.current;
@@ -266,19 +283,6 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   const undo = useCallback(() => mutate((id, rev) => undoStoryboard(id, rev)), [mutate]);
   const redo = useCallback(async () => void (await mutate((id, rev) => redoStoryboard(id, rev))), [mutate]);
 
-  // The film's own model each yes was given for: another model needs its own.
-  const [yes, setYes] = useState<Partial<Record<"image" | "video", string | null>>>({});
-  const yesRef = useRef(yes);
-  yesRef.current = yes;
-  const accepted = useCallback((kind: "image" | "video") => {
-    const model = projectRef.current?.defaults[`${kind}Model`];
-    return Boolean(model) && yesRef.current[kind] === model;
-  }, []);
-  const accept = useCallback((kind: "image" | "video", on: boolean) => {
-    const model = projectRef.current?.defaults[`${kind}Model`] ?? null;
-    setYes((current) => ({ ...current, [kind]: on ? model : null }));
-  }, []);
-
   const startBatch = useCallback(
     async (what: StoryboardBatchWhat, shotIds?: string[], force = false, draft: boolean | null = false, extra?: { count?: VariationCount; takeId?: string }) => {
       const id = idRef.current;
@@ -286,9 +290,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       if (!id || !current) return false;
       try {
         const started = await startStoryboardBatch(id, {
-          revision: current.revision, what, shotIds, force, draft, ...extra, runAnyway: (["image", "video"] as const).filter((kind) => accepted(kind)
-            // A final pass makes its pictures with the film's final model, which this yes was not given for.
-            && !(kind === "image" && what === "final" && current.defaults.finalImageModel)),
+          revision: current.revision, what, shotIds, force, draft, ...extra, runAnyway: yesFor(what),
         });
         // A run started while another runs waits its turn (`queued`): the bar keeps following the running one, and
         // the project is read again so it counts the run waiting.
@@ -304,7 +306,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
         return false;
       }
     },
-    [accepted, handleFailure, reload],
+    [yesFor, handleFailure, reload],
   );
 
   // Runs asked to cancel while they wait: off the bar at once, before the next read shows them cancelled.

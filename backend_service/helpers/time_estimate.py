@@ -95,8 +95,7 @@ def scaled_seconds(
 
 def catalog_seconds_for_host(variant: dict[str, Any], hardware_kind: str | None = None) -> Any:
     """The row's catalog figure for this machine: ``estimatedGenerationSecondsCuda`` on an NVIDIA GPU when the
-    row has one (a cross-platform row's plain figure may come from a Mac), else ``estimatedGenerationSeconds``. None on a
-    computer without a card: no row was timed on one, and a figure from a card or a Mac says seconds for minutes."""
+    row has one (a cross-platform row's plain figure may come from a Mac), else ``estimatedGenerationSeconds``."""
     plain = variant.get("estimatedGenerationSeconds")
     cuda = variant.get("estimatedGenerationSecondsCuda")
     if hardware_kind is None:
@@ -106,7 +105,7 @@ def catalog_seconds_for_host(variant: dict[str, Any], hardware_kind: str | None 
             hardware_kind = host_hardware_class().kind
         except Exception:  # noqa: BLE001 - an estimate never fails the caller
             return plain
-    if hardware_kind == "cpu":
+    if hardware_kind == "cpu":  # no row was timed without a card: a figure from a card or a Mac says seconds for minutes
         return None
     return cuda if hardware_kind == "cuda" and _positive(cuda) is not None else plain
 

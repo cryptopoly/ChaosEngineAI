@@ -8,8 +8,8 @@ import { useComposerPopover } from "./composerPopover";
 /**
  * D0177: the model in the composer row. The name opens Select Model (click to change). The arrow beside it opens
  * the model details: whether it is ready, what it can do (the capability chips the thread header used to carry),
- * the launch summary, Unload or Cancel load, and "Send next via" for one turn through another warm model. A
- * thread whose model is not loaded gets its Load model button next to the name.
+ * the launch summary, Unload, and "Send next via" for one turn through another warm model. A thread whose model is
+ * not loaded gets its Load model button next to the name, and while a model loads Cancel load is there (SC-15).
  */
 const CAPABILITY_BADGES: Array<{
   flag: keyof ModelCapabilities;
@@ -51,6 +51,9 @@ export interface ChatModelControlProps {
   loadedModelName?: string | null;
   loadedModelCapabilities?: ModelCapabilities | null;
   serverLoading: ModelLoadingState | null;
+  loadingModelName?: string | null;
+  /** A load is being cancelled, or the model unloaded: once is enough. */
+  endingLoad?: boolean;
   modelBusyLabel: string | null;
   busy: boolean;
   /** This thread's turn is running: no one-turn swap now. */
@@ -88,6 +91,8 @@ export function ChatModelControl({
   loadedModelName = null,
   loadedModelCapabilities,
   serverLoading,
+  loadingModelName = null,
+  endingLoad = false,
   modelBusyLabel,
   busy,
   turnBusy = false,
@@ -100,8 +105,10 @@ export function ChatModelControl({
 }: ChatModelControlProps) {
   const { t } = useTranslation("chat");
   const popover = useComposerPopover();
-  const ready = Boolean(loadedModelRef) && activeChat?.modelRef === loadedModelRef;
-  const loading = Boolean(serverLoading || modelBusyLabel);
+  const loading = Boolean(serverLoading || modelBusyLabel || loadingModelName);
+  // SC-10: with no thread yet, or one without a model of its own, the message goes to the model that is loaded.
+  const ready = Boolean(loadedModelRef) && (activeChat?.modelRef ? activeChat.modelRef === loadedModelRef : !loading);
+  const modelName = (activeChat?.modelRef ? activeChat.model : null) ?? loadingModelName ?? loadedModelName ?? activeChat?.model;
   const needsLoad = !ready && !loading && Boolean(activeChat?.modelRef);
   const runtimeSummary = threadRuntimeSummary(activeChat);
   const otherLoaded = loadedModelRef && !ready ? loadedModelName ?? loadedModelRef : null;
@@ -144,7 +151,7 @@ export function ChatModelControl({
             <span className="busy-dot" aria-hidden="true" />
           ) : null}
           <span className="composer-model__name">
-            {activeChat?.model ?? t("header.selectModel", { defaultValue: "Select model" })}
+            {modelName ?? t("header.selectModel", { defaultValue: "Select model" })}
           </span>
           {oneTurnOverride ? (
             <span className="composer-model__next">
@@ -184,6 +191,19 @@ export function ChatModelControl({
             : t("header.loadModel", { defaultValue: "Load model" })}
         </button>
       ) : null}
+      {loading ? (
+        <button
+          className="secondary-button composer-model__load"
+          type="button"
+          disabled={endingLoad}
+          title={t("header.cancelLoadTitle", { defaultValue: "Stop loading and free the memory" })}
+          onClick={onUnloadModel}
+        >
+          {endingLoad
+            ? t("header.cancellingLoad", { defaultValue: "Cancelling..." })
+            : t("header.cancelLoad", { defaultValue: "Cancel load" })}
+        </button>
+      ) : null}
       {popover.open ? (
         <div
           ref={popover.panelRef}
@@ -193,7 +213,7 @@ export function ChatModelControl({
           aria-label={t("composer.model.details", { defaultValue: "Model details" })}
         >
           <div className="composer-model__head">
-            <strong>{activeChat?.model ?? loadedModelName ?? t("composer.model.none", { defaultValue: "No model selected" })}</strong>
+            <strong>{modelName ?? t("composer.model.none", { defaultValue: "No model selected" })}</strong>
             {ready ? (
               <span className="badge success">{t("header.ready", { defaultValue: "Ready" })}</span>
             ) : serverLoading ? (
@@ -250,20 +270,15 @@ export function ChatModelControl({
                 {t("header.loadModel", { defaultValue: "Load model" })}
               </button>
             ) : null}
-            {loadedModelRef || loading ? (
+            {loadedModelRef && !loading ? (
               <button
                 className="secondary-button"
                 type="button"
-                title={
-                  loading
-                    ? t("header.cancelLoadTitle", { defaultValue: "Stop loading and free the memory" })
-                    : t("header.unloadTitle", { defaultValue: "Unload the model and free its memory" })
-                }
+                disabled={endingLoad}
+                title={t("header.unloadTitle", { defaultValue: "Unload the model and free its memory" })}
                 onClick={onUnloadModel}
               >
-                {loading
-                  ? t("header.cancelLoad", { defaultValue: "Cancel load" })
-                  : t("header.unload", { defaultValue: "Unload" })}
+                {t("header.unload", { defaultValue: "Unload" })}
               </button>
             ) : null}
             <MidThreadSwapMenu

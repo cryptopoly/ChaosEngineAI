@@ -28,7 +28,9 @@
     },
     "visionOff": "이 모델은 비전이 켜져 있어야 이미지를 읽습니다. 비전이 꺼진 채 로드되어 이미지는 여기서 대기합니다.",
     "reloadWithVision": "비전을 켜고 다시 로드",
-    "messageLabel": "메시지"
+    "messageLabel": "메시지",
+    "otherChatWriting": "\"{title}\"에서 답변을 작성하는 중입니다. 끝나면 여기에서 보낼 수 있습니다.",
+    "goToChat": "해당 채팅으로 이동"
   },
   "thinkingMode": {
     "label": "사고",
@@ -135,7 +137,8 @@
       }
     },
     "renameThread": null,
-    "openChatList": null
+    "openChatList": null,
+    "cancellingLoad": "취소 중..."
   },
   "sidebar": {
     "title": "채팅",
@@ -158,8 +161,8 @@
     "unpinThread": null,
     "pinThread": null,
     "deleteThread": null,
-    "threadDeleted": null,
-    "undo": null
+    "threadDeleted": "\"{title}\" 삭제됨",
+    "undo": "실행 취소"
   },
   "swapMenu": {
     "clearOverride": "재정의 지우기",
@@ -233,13 +236,17 @@
       "treeBudget": "트리 예산",
       "draftAcceptance": "드래프트 수락률",
       "avgTokens": "평균 토큰 {value}개",
-      "draftModel": "드래프트 모델"
+      "draftModel": "드래프트 모델",
+      "note": "참고"
     },
     "cut": {
       "stopped": "중지됨",
       "failed": "중단됨: 모델이 응답을 멈췄습니다",
       "runaway": "중단됨: 답변이 끝나지 않았습니다"
-    }
+    },
+    "loadingModel": "{name} 로드 중...",
+    "messageDeleted": "메시지를 삭제했습니다",
+    "messageNotRestored": "메시지를 되돌리지 못했습니다."
   },
   "htmlChallenge": {
     "titlePlaceholder": "챌린지 제목",

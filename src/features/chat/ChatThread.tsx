@@ -8,7 +8,7 @@ import { PromptPhaseIndicator } from "../../components/PromptPhaseIndicator";
 import { ReasoningPanel } from "../../components/ReasoningPanel";
 import { RichMarkdown } from "../../components/RichMarkdown";
 import { AcceptedTokenOverlay } from "../../components/AcceptedTokenOverlay";
-import { ChatPerfStrip } from "../../components/ChatPerfStrip";
+import { buildContextChip, ChatPerfStrip } from "../../components/ChatPerfStrip";
 import { LogprobSummary } from "../../components/LogprobSummary";
 import { SubstrateRoutingBadge } from "../../components/SubstrateRoutingBadge";
 import { ChatEmptyStateBanner } from "./ChatEmptyStateBanner";
@@ -38,6 +38,7 @@ import {
   resolvedTreeBudget,
   runtimeOutcomeWarning,
 } from "./runtimeDetails";
+import "./chatThread.css";
 
 /**
  * Phase 2.1: extracted from ChatTab.tsx. Renders the streaming message
@@ -53,6 +54,7 @@ export interface ChatThreadProps {
   detachedTurn?: DetachedTurn | null;
   chatScrollRef: Ref<HTMLDivElement>;
   serverLoading: ModelLoadingState | null;
+  loadingModelName?: string | null;
   engineLabel: string;
   launchSettings: LaunchPreferences;
   busy: boolean;
@@ -104,6 +106,7 @@ export function ChatThread({
   detachedTurn = null,
   chatScrollRef,
   serverLoading,
+  loadingModelName = null,
   engineLabel,
   launchSettings,
   busy,
@@ -124,6 +127,7 @@ export function ChatThread({
   onOpenModels,
 }: ChatThreadProps) {
   const { t, i18n } = useTranslation("chat");
+  const { t: tCommon } = useTranslation("common");
   const oldStudio = oldStudioThread(activeChat?.messages);
   // Both would change the thread under the reply being written in it.
   const replying = activeChat !== undefined && chatBusySessionId === activeChat.id;
@@ -169,6 +173,11 @@ export function ChatThread({
       ) : null}
       {activeChat?.messages.length ? (
         activeChat.messages.map((message, index) => {
+          const cannotRetry = replying || !retryTurn(activeChat.messages, index);
+          const retryReason = replying
+            ? waitTooltip
+            : t("thread.retryNoQuestionTooltip", { defaultValue: "The question for this reply was deleted, so it cannot be asked again." });
+          const contextChip = message.metrics ? buildContextChip(message.metrics, tCommon) : null;
           const isStreamingMessage = chatBusySessionId === activeChat?.id && index === activeChat.messages.length - 1 && !message.metrics;
           const messageSpeculativeMode = message.metrics ? resolvedSpeculativeMode(message.metrics) : null;
           const messageDraftModel = message.metrics ? resolvedDraftModel(message.metrics) : null;
@@ -230,14 +239,11 @@ export function ChatThread({
                       <button
                         type="button"
                         className="message-action-btn"
-                        disabled={replying || !retryTurn(activeChat.messages, index)}
-                        title={replying
-                          ? waitTooltip
-                          : retryTurn(activeChat.messages, index)
-                            ? t("thread.retryTooltip", { defaultValue: "Retry response" })
-                            : t("thread.retryNoQuestionTooltip", { defaultValue: "The question for this reply was deleted, so it cannot be asked again." })}
+                        // Not ``disabled``: Tab would skip it, and the reason in its title with it.
+                        aria-disabled={cannotRetry}
+                        title={cannotRetry ? retryReason : t("thread.retryTooltip", { defaultValue: "Retry response" })}
                       aria-label={t("thread.retryTooltip", { defaultValue: "Retry response" })}
-                        onClick={() => void onRetryMessage(index)}
+                        onClick={cannotRetry ? undefined : () => void onRetryMessage(index)}
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <polyline points="23 4 23 10 17 10" />
@@ -289,10 +295,10 @@ export function ChatThread({
                     <button
                       type="button"
                       className="message-action-btn message-action-delete"
-                      disabled={replying}
+                      aria-disabled={replying}
                       title={replying ? waitTooltip : t("thread.deleteMessageTooltip", { defaultValue: "Delete message" })}
                       aria-label={t("thread.deleteMessageTooltip", { defaultValue: "Delete message" })}
-                      onClick={() => onDeleteMessage(index)}
+                      onClick={replying ? undefined : () => onDeleteMessage(index)}
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <polyline points="3 6 5 6 21 6" />
@@ -301,6 +307,8 @@ export function ChatThread({
                         <line x1="14" y1="11" x2="14" y2="17" />
                       </svg>
                     </button>
+                    {/* The title is for the mouse and a screen reader; this shows while the keyboard is on such a button. */}
+                    {cannotRetry ? <small className="message-action-reason" aria-hidden="true">{retryReason}</small> : null}
                   </div>
                 ) : null}
               </div>
@@ -398,12 +406,6 @@ export function ChatThread({
                   ))}
                 </div>
               ) : null}
-              {message.role === "assistant" && message.metrics ? (
-                <div className="message-runtime-strip">
-                  <SubstrateRoutingBadge metrics={message.metrics} />
-                  <ChatPerfStrip metrics={message.metrics} />
-                </div>
-              ) : null}
               {message.role === "assistant" && message.tokenLogprobs?.length ? (
                 <LogprobSummary entries={message.tokenLogprobs} />
               ) : null}
@@ -422,7 +424,15 @@ export function ChatThread({
                       {messageRuntimeWarning ? ` | ${messageRuntimeWarning}` : ""}
                       {" | "}{number(message.metrics.responseSeconds ?? 0)} s
                     </small>
+                    {/* Only once the context is nearly full: the person may want to start a new thread. */}
+                    {contextChip && contextChip.tone !== "default" ? (
+                      <span className={`perf-chip perf-chip--${contextChip.tone}`} title={contextChip.title}>{contextChip.label}</span>
+                    ) : null}
                   </summary>
+                  <div className="message-runtime-strip">
+                    <SubstrateRoutingBadge metrics={{ ...message.metrics, runtimeNote: null }} />
+                    <ChatPerfStrip metrics={message.metrics} />
+                  </div>
                   <div className="message-detail-grid">
                     <div>
                       <span className="eyebrow">{t("thread.details.model", { defaultValue: "Model" })}</span>
@@ -518,6 +528,12 @@ export function ChatThread({
                         <p>{messageDraftModel}</p>
                       </div>
                     ) : null}
+                    {message.metrics.runtimeNote ? (
+                      <div className="message-detail-grid__wide">
+                        <span className="eyebrow">{t("thread.details.note", { defaultValue: "Note" })}</span>
+                        <p>{message.metrics.runtimeNote}</p>
+                      </div>
+                    ) : null}
                   </div>
                   <button
                     className="secondary-button message-reload-settings"
@@ -563,13 +579,17 @@ export function ChatThread({
               hides during the active load — the ModelLoadingProgress
               bubble below conveys state and a "Load model" CTA next to
               a live progress bar reads as broken. */}
-          {!loadedModelRef && !serverLoading && onBrowseDiscover && onOpenModels ? (
+          {!loadedModelRef && !serverLoading && !loadingModelName && onBrowseDiscover && onOpenModels ? (
             <ChatEmptyStateBanner
               noChatModelsInstalled={noChatModelsInstalled}
               onBrowseDiscover={onBrowseDiscover}
               onOpenModels={onOpenModels}
             />
-          ) : !loadedModelRef ? null : (
+          ) : !loadedModelRef ? (
+            loadingModelName && !serverLoading
+              ? <p role="status">{t("thread.loadingModel", { name: loadingModelName, defaultValue: "Loading {name}..." })}</p>
+              : null
+          ) : (
             <p>{t("thread.emptyState", { defaultValue: "Send a message to start the conversation." })}</p>
           )}
         </div>

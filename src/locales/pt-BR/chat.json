@@ -28,7 +28,9 @@
     },
     "visionOff": "Este modelo só lê imagens com Visão ativada. Ele foi carregado com Visão desativada, então a imagem espera aqui.",
     "reloadWithVision": "Recarregar com Visão ativada",
-    "messageLabel": "Mensagem"
+    "messageLabel": "Mensagem",
+    "otherChatWriting": "\"{title}\" está escrevendo uma resposta. Você poderá enviar aqui quando ela terminar.",
+    "goToChat": "Ir para esse chat"
   },
   "thinkingMode": {
     "label": "Raciocínio",
@@ -135,7 +137,8 @@
       }
     },
     "renameThread": null,
-    "openChatList": null
+    "openChatList": null,
+    "cancellingLoad": "Cancelando..."
   },
   "sidebar": {
     "title": "Chats",
@@ -158,8 +161,8 @@
     "unpinThread": null,
     "pinThread": null,
     "deleteThread": null,
-    "threadDeleted": null,
-    "undo": null
+    "threadDeleted": "\"{title}\" foi excluída",
+    "undo": "Desfazer"
   },
   "swapMenu": {
     "clearOverride": "Limpar substituição",
@@ -233,13 +236,17 @@
       "treeBudget": "Orçamento da árvore",
       "draftAcceptance": "Aceitação do draft",
       "avgTokens": "{value} tokens em média",
-      "draftModel": "Modelo draft"
+      "draftModel": "Modelo draft",
+      "note": "Observação"
     },
     "cut": {
       "stopped": "Interrompida",
       "failed": "Cortada: o modelo parou de responder",
       "runaway": "Cortada: a resposta não tinha fim"
-    }
+    },
+    "loadingModel": "Carregando {name}...",
+    "messageDeleted": "Mensagem excluída",
+    "messageNotRestored": "Não foi possível restaurar a mensagem."
   },
   "htmlChallenge": {
     "titlePlaceholder": "Título do desafio",

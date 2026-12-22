@@ -816,7 +816,7 @@ class Batch:
                 # clip made the take a draft gives a full take when its clip is made at the full size).
                 from backend_service.storyboard.quality import half_size
 
-                take.renderPass = "draft" if half_size(p, old, "still") == "draft" else "final"  # type: ignore[arg-type]
+                take.renderPass = "draft" if half_size(p, shot, old, "still") == "draft" else "final"  # type: ignore[arg-type]
                 take.still, take.hashes = old.still, {"still": old.hashes["still"]} if "still" in old.hashes else {}  # type: ignore[union-attr]
                 take.settings = {k: v for k, v in old.settings.items() if k in _STILL_KEYS}  # type: ignore[union-attr]
             elif kind == "still" and self.what == "redo-still" and active is not None and active.clip:

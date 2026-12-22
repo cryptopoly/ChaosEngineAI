@@ -307,5 +307,11 @@ describe("the Clips step", () => {
     expect(html).toContain(">New clips<");
     expect(html).toContain('aria-label="New clips of shot 2"');
     expect(html).toContain("Full size</span>"); // the clip's own tile says the size it is
+    // Made at the full size of a smaller film (D0306): its size, and the way to a full-size one.
+    const label = { pass: "final", draft: false, still: null, clip: { width: 1280, height: 720 }, stillStale: false, clipStale: false, clipSize: "full", smaller: true } as const;
+    const smaller = renderToStaticMarkup(<ClipRow {...props} quality={{ ...quality, takes: { [s.id]: { t1: label } } } as never} />);
+    expect(smaller).toContain("1280 × 720</span>");
+    expect(smaller).toContain("Make at full size");
+    expect(html).not.toContain("Make at full size");
   });
 });

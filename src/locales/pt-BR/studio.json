@@ -4178,7 +4178,8 @@
         "castInNoShot": "{name} não está em nenhum plano.",
         "noPicture": "{n, plural, one {O plano {shots} tem um clipe feito só com palavras, sem imagem do plano,} other {Os planos {shots} têm clipes feitos só com palavras, sem imagem do plano,}} então as imagens do elenco e do estilo não foram usadas ali: rostos e lugares podem mudar. Faça as imagens deles e depois refaça os clipes.",
         "unheard": "{n, plural, one {O plano {shots} talvez não diga suas falas:} other {Os planos {shots} talvez não digam suas falas:}} o clipe foi feito duas vezes e as palavras ainda não foram ouvidas direito. Em Clipes, leia com uma voz ou refaça o clipe.",
-        "unsurePictures": "{n, plural, one {A imagem do plano {shots} pode não combinar com as palavras dele ou com o modelo de imagem.} other {As imagens dos planos {shots} podem não combinar com as palavras deles ou com o modelo de imagem.}} Em Imagens, faça uma nova ou mantenha a atual."
+        "unsurePictures": "{n, plural, one {A imagem do plano {shots} pode não combinar com as palavras dele ou com o modelo de imagem.} other {As imagens dos planos {shots} podem não combinar com as palavras deles ou com o modelo de imagem.}} Em Imagens, faça uma nova ou mantenha a atual.",
+        "smaller": "{n, plural, one {# clipe foi feito} other {# clipes foram feitos}} em {sizes}, antes de o filme passar para {width} × {height}. Faça-os em tamanho cheio ou exporte como estão."
       },
       "level": {
         "stop": "Impede a exportação:",

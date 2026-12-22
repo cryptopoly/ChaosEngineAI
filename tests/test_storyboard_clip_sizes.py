@@ -120,7 +120,7 @@ class ClipSizeTests(ClipSizeCase):
         project = self.run_batch(project, "both", [sid], draft=True)
         shot = project.shot(sid)
         shot.active().settings = {}
-        self.assertEqual(quality.take_quality(project, shot.active())["clipSize"], "draft")
+        self.assertEqual(quality.take_quality(project, shot, shot.active())["clipSize"], "draft")
         self.assertEqual(quality.size_of(project, None, (640, 384), "final"), "full")
 
     def test_a_draft_no_smaller_than_the_film_counts_by_pass(self):

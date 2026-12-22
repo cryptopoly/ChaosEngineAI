@@ -677,11 +677,12 @@ _BATCHES_STARTED: dict[str, list[str]] = {}  # project id -> the picture or clip
 
 
 def _full_clip(project: Any, shot: Any) -> bool:
-    """The shot's clip in the film, or the last one it had, is a full-size one: it is never replaced by a draft."""
-    from backend_service.storyboard.quality import half_size
+    """The shot's clip in the film, or the last one it had, is a full-size one, or larger than a draft would be: it is
+    never replaced by a draft (D0306)."""
+    from backend_service.storyboard.quality import outdoes_draft
 
     take = next((t for t in [shot.active(), *reversed(shot.takes)] if t is not None and t.clip), None)
-    return take is not None and half_size(project, take, "clip") == "full"
+    return take is not None and outdoes_draft(project, shot, take)
 
 
 def _by_size(project: Any, shots: list[Any]) -> tuple[list[str], list[str]]:

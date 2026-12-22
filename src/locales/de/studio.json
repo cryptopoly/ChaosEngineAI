@@ -4178,7 +4178,8 @@
         "castInNoShot": "{name} ist in keinem Shot.",
         "noPicture": "{n, plural, one {Shot {shots} hat einen Clip, der nur aus Worten entstand, ohne Bild des Shots,} other {Die Shots {shots} haben Clips, die nur aus Worten entstanden, ohne Bild des Shots,}} daher wurden die Bilder der Figuren und des Stils dort nicht genutzt: Gesichter und Orte können sich ändern. Erst die Bilder machen, dann die Clips neu.",
         "unheard": "{n, plural, one {Shot {shots} spricht seine Zeilen vielleicht nicht:} other {Die Shots {shots} sprechen ihre Zeilen vielleicht nicht:}} der Clip wurde zweimal gemacht und seine Worte wurden trotzdem nicht richtig gehört. Unter Clips mit einer Stimme sprechen lassen oder den Clip neu machen.",
-        "unsurePictures": "{n, plural, one {Das Bild von Shot {shots} passt vielleicht nicht zu seinen Worten oder zum Bildmodell.} other {Die Bilder der Shots {shots} passen vielleicht nicht zu ihren Worten oder zum Bildmodell.}} Erstelle unter Bilder ein neues oder behalte es."
+        "unsurePictures": "{n, plural, one {Das Bild von Shot {shots} passt vielleicht nicht zu seinen Worten oder zum Bildmodell.} other {Die Bilder der Shots {shots} passen vielleicht nicht zu ihren Worten oder zum Bildmodell.}} Erstelle unter Bilder ein neues oder behalte es.",
+        "smaller": "{n, plural, one {# Clip wurde} other {# Clips wurden}} in {sizes} erstellt, bevor der Film auf {width} × {height} gestellt wurde. Erstelle sie in voller Größe oder exportiere sie so, wie sie sind."
       },
       "level": {
         "stop": "Hält den Export auf:",

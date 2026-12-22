@@ -4178,7 +4178,8 @@
         "castInNoShot": null,
         "noPicture": null,
         "unheard": null,
-        "unsurePictures": null
+        "unsurePictures": null,
+        "smaller": null
       },
       "level": {
         "stop": null,

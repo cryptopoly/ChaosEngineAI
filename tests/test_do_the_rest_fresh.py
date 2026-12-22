@@ -78,7 +78,7 @@ class RunCase(FreshCase):
         return [s.activeTake for s in p.shots]
 
     def sizes(self, p):
-        return [half_size(p, s.active(), "clip") for s in p.shots]
+        return [half_size(p, s, s.active(), "clip") for s in p.shots]
 
     def assert_untouched(self, p, before):
         self.assertEqual((self.starts, self.takes(p), self.stale(p), {s.status for s in p.shots}),
@@ -226,6 +226,75 @@ class FullSizeTests(RunCase):
         self.assertEqual(p.shots[0].status, "missing")
         p, _view = self.run_on(p)
         self.assertEqual((self.starts, self.sizes(p)), ([("clip", [1], False)], ["full"] * 2))
+
+
+class FilmSizeTests(RunCase):
+    """QA 2 A: a film raised from 720p to 1080p. Its finished clips count, and none is replaced by a smaller one."""
+
+    def resized(self, p, **size):
+        return self.op(p, "edit_project", defaults=size)
+
+    def smaller(self, p):
+        return [(c["width"], c["height"]) for c in quality.quality(p)["smallerClips"]]
+
+    def test_another_size_of_the_same_shape_makes_nothing_again(self):
+        for size in (LARGE, {"width": 854, "height": 480}):
+            p, self.starts = self.film_of(2), []
+            before = self.takes(p)
+            p = self.resized(p, **size)
+            p, view = self.run_on(p)
+            self.assertEqual(view.before_nudge, (rest.COMPLETE, None))
+            self.assert_untouched(p, before)
+            self.assertEqual(self.smaller(p), [(1280, 720)] * 2 if size == LARGE else [])
+            self.assertEqual(self.smaller(self.resized(p, **SMALL)), [])
+
+    def test_a_film_raised_before_the_update(self):
+        p = self.film_of(2)
+        def raised(q, _folder):
+            for shot in q.shots:
+                shot.active().settings = {k: v for k, v in shot.active().settings.items() if k not in NEWER_NOTES}
+            q.defaults = q.defaults.model_copy(update={**LARGE, "resolution": "1080p"})
+        p = self.store.mutate(p.id, None, raised, "test", reversible=False)
+        before = self.takes(p)
+        self.assertEqual(self.smaller(p), [(1280, 720)] * 2)
+        p, _view = self.run_on(p)
+        self.assert_untouched(p, before)
+
+    def test_a_size_of_the_persons_own_is_noted_too(self):
+        p = self.resized(self.op(self.new(shots=1), "set_flow", styleSkipped=True), width=1000, height=562)
+        p = self.run_batch(self.resized(p, musicModel="none"), Makers(self.src), "both")[1]
+        def strip(q, _folder):
+            q.shots[0].active().settings = {k: v for k, v in q.shots[0].active().settings.items() if k not in NEWER_NOTES}
+        p = self.resized(self.store.mutate(p.id, None, strip, "test", reversible=False), **LARGE)
+        self.assertEqual((self.stale(p), self.smaller(p)), ([], [(1000, 562)]))
+
+    def test_what_changed_in_a_raised_film_is_made_at_full_size(self):
+        """1280 x 720 is nearer the 1080p film's draft than its size, but the draft is smaller than the clip there is."""
+        p = self.resized(self.film_of(2), **LARGE)
+        self.assertEqual(self.sizes(p), ["full"] * 2)
+        p = self.op(p, "edit_shot", shotId=p.shots[1].id, motionPrompt="she turns around")
+        p, _view = self.run_on(p)
+        self.assertEqual((self.starts, self.stale(p)), ([("clip", [2], False)], []))
+        self.assertEqual(self.smaller(p), [(1280, 720)])  # the other one
+
+    def test_another_shape_or_rate_is_still_a_change(self):
+        p = self.film_of(2)
+        for change in ({"exportPreset": "9:16"}, {"fps": 30}):
+            self.assertEqual(self.stale(self.op(self.store.load(p.id), "edit_project", defaults=change)), [1, 2])
+            p = self.store.load(p.id)
+            p = self.store.undo(p.id, p.revision)
+            self.assertEqual(self.stale(p), [])
+
+    def test_a_draft_goes_on_as_a_draft(self):
+        p = self.resized(self.film_of(1, draft=True, draft_sizes=DRAFT), **LARGE)
+        self.assertEqual((self.stale(p), self.smaller(p)), ([], []))  # Export's line for drafts names it
+        p = self.op(p, "edit_shot", shotId=p.shots[0].id, motionPrompt="she turns around")
+        self.run_on(p)
+        self.assertEqual(self.starts, [("clip", [1], True)])
+
+    def test_the_models_the_run_names_do_not_hide_the_size(self):
+        p = self.press_start(self.resized(self.film_of(2), **LARGE))
+        self.assertEqual((self.stale(p), self.smaller(p)), ([], [(1280, 720)] * 2))
 
 
 class PictureFirstTests(RunCase):

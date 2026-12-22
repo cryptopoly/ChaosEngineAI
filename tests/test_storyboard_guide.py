@@ -236,7 +236,9 @@ class QualityTests(StoreCase):
                          ("draft", True, {"width": 640, "height": 384}, {"width": 640, "height": 384, "fps": 24}))
         self.assertEqual(q["staleShots"], [])
         project = self.op(project, "edit_project", defaults={"width": 1920, "height": 1080})
-        self.assertEqual(quality.quality(project)["staleShots"], [b])  # the final take is the old size; the draft's shape holds
+        q = quality.quality(project)
+        self.assertEqual((q["staleShots"], q["draftShots"]), ([], [a]))  # another size of the film's shape is no change (D0306)
+        self.assertEqual(q["smallerClips"], [{"shotId": b, "width": 1280, "height": 720}])
         project = self.op(project, "edit_project", defaults={"exportPreset": "9:16"})
         self.assertEqual(set(quality.quality(project)["staleShots"]), {a, b})
 

@@ -139,10 +139,11 @@ export function ClipRow(props: ClipRowProps) {
             badges={<>
               {clip.size === "draft"
                 ? <span className="badge warning">{t("flow.clips.size.draft", { defaultValue: "Draft" })}</span>
+                : clip.smaller ? <span className="badge muted">{`${clip.smaller.width} × ${clip.smaller.height}`}</span>
                 : <span className="badge success">{t("flow.clips.size.full", { defaultValue: "Full size" })}</span>}
               {clip.picked && isWriterPick(project, clip.take.id) ? <WriterPick /> : null}
             </>}
-            tools={clip.size === "draft" && shot.startFrom !== "upload" ? (
+            tools={(clip.size === "draft" || clip.smaller) && shot.startFrom !== "upload" ? (
               <button type="button" className="secondary-button" disabled={off !== null} title={off ?? timeText(tf, perFullClip)} onClick={() => props.onFull(clip)}>
                 {t("flow.clips.tile.makeFull", { defaultValue: "Make at full size" })}
               </button>

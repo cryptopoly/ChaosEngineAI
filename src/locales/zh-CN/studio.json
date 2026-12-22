@@ -4178,7 +4178,8 @@
         "castInNoShot": "{name} 不在任何镜头里。",
         "noPicture": "{n, plural, other {镜头 {shots} 的片段没有镜头图片，仅凭文字生成，}}因此没有用到角色和风格图片：面孔和地点可能变化。请先生成图片，再重新生成片段。",
         "unheard": "镜头 {shots} 可能没有说出台词：片段已生成两次，台词仍未被正确听到。请在片段中改用语音朗读，或重新生成片段。",
-        "unsurePictures": "{n, plural, other {镜头 {shots} 的图片可能与文字或图片模型不符。}}请在“画面”步骤制作新图片，或保留现有的。"
+        "unsurePictures": "{n, plural, other {镜头 {shots} 的图片可能与文字或图片模型不符。}}请在“画面”步骤制作新图片，或保留现有的。",
+        "smaller": "{n, plural, other {# 个片段}}是在影片改为 {width} × {height} 之前以 {sizes} 制作的。可以按完整尺寸重做，也可以按原样导出。"
       },
       "level": {
         "stop": "会阻止导出：",

@@ -151,6 +151,8 @@ export interface ClipChoice {
   /** Made from the picked picture. */
   fromPicked: boolean;
   size: SizeKind;
+  /** Its own size when it was made at the full size of a smaller film (D0306), else null. */
+  smaller?: { width: number; height: number } | null;
 }
 
 /** A clip's size: the backend's label by size, else the recorded size against the draft size, else its pass. */
@@ -178,6 +180,7 @@ export function clipChoices(shot: StoryboardShot, quality?: Pick<StoryboardQuali
       picked: take.id === shot.activeTake,
       fromPicked: activeKey !== null && pictureKey(take) === activeKey,
       size: clipSizeOfTake(take, labels[take.id], quality),
+      smaller: labels[take.id]?.smaller ? labels[take.id].clip : null,
     }));
 }
 

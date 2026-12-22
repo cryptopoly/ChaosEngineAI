@@ -4,7 +4,7 @@
  * asked, the clip sizes, and the facts only the app knows (`exportReadiness.localLines`), as one list in the order
  * stops, worth fixing, fine, for your information. Draft-size clips are one line with "Make N at full size": the
  * shots whose active clip is a draft (`guide.quality.draftShots`, the size the clip really is), whatever their
- * `clipSize` says.
+ * `clipSize` says. Clips made at the full size of a smaller film are kept and named with their size (D0306).
  */
 import type { StoryboardGuide, StoryboardProject, StoryboardStage, StoryboardTimeline } from "../../../../types";
 import { fixForAction, type LocalLine, type ReadinessFix } from "../../exportReadiness";
@@ -19,6 +19,8 @@ export type FlowLine =
   | { id: "clips-ok"; n: number }
   | { id: "full-size"; width: number; height: number }
   | { id: "drafts"; shotIds: string[]; width: number; height: number }
+  /** Clips made when the film was smaller: `sizes` are theirs, `width` and `height` the film's. */
+  | { id: "smaller"; shotIds: string[]; sizes: string[]; width: number; height: number }
   /** `seconds` is what the export writes now, `planned` the shots' own seconds, `target` the length asked. */
   | { id: "length"; seconds: number; planned: number; target: number; leftOut: number }
   /** `uploaded`: shots whose picture in the film is the owner's own, which no style picture made (review m10). */
@@ -91,7 +93,12 @@ export function flowLines(
     // The size the clip model made the drafts at, not the draft picture size (real run 17 Dec: "640 × 368" for
     // 576 × 320 clips).
     if (drafts.length) lines.push({ id: "drafts", shotIds: drafts, ...(guide.quality.draftClipSize ?? guide.quality.draftSize) });
-    else lines.push({ id: "full-size", width: guide.quality.target.width, height: guide.quality.target.height });
+    const film = { width: guide.quality.target.width, height: guide.quality.target.height };
+    const smaller = (guide.quality.smallerClips ?? []).filter((clip) => ready.has(clip.shotId));
+    if (smaller.length) {
+      lines.push({ id: "smaller", shotIds: smaller.map((clip) => clip.shotId), sizes: [...new Set(smaller.map((clip) => `${clip.width} × ${clip.height}`))], ...film });
+    }
+    if (!drafts.length && !smaller.length) lines.push({ id: "full-size", ...film });
   }
   const late = guide?.lines;
   if (late && (late.pastEnd > 0 || late.pastShot.length > 0)) lines.push({ id: "linesLate", ...late });
@@ -149,6 +156,7 @@ function flowLevel(line: FlowLine): CheckLevel {
     case "full-size":
       return "ok";
     case "drafts":
+    case "smaller":
     case "linesLate":
     case "noPicture":
     case "unsurePictures":
@@ -191,7 +199,7 @@ function flowFix(line: FlowLine, level: CheckLevel): ReadinessFix | null {
     case "music":
       return { kind: "mixer", tab: "timeline", shotId: null };
     default:
-      return null; // drafts: the line has its own "Make N at full size"
+      return null; // drafts, smaller: the line has its own "Make N at full size"
   }
 }
 

@@ -181,8 +181,12 @@ def half_is_draft(project: Project, take: Take, kind: str, sizes: dict[str, tupl
     return size["width"] * size["height"] <= (draft[0] * draft[1] + full) / 2
 
 
-def _made_draft(project: Project, take: Take, kind: str, sizes: dict[str, tuple[int, int]] | None) -> bool:
-    known = half_is_draft(project, take, kind, sizes)
+def _made_draft(project: Project, shot: Shot, take: Take, kind: str, sizes: dict[str, tuple[int, int]] | None) -> bool:
+    """That half was a draft of the film as it was then: a clip made at the full size of a smaller film was none."""
+    from backend_service.storyboard.quality import draft_sizes, film_then
+
+    film = film_then(project, shot, take, kind)
+    known = half_is_draft(film, take, kind, sizes if film is project or not sizes else draft_sizes(film))
     return take.renderPass == "draft" if known is None else known
 
 
@@ -195,7 +199,7 @@ def rule_draft(project: Project, shot: Shot, what: str, source: Take | None,
         return True
     for kind in (("still",) if what == "more-stills" else ("clip", "still")):
         if getattr(take, kind):
-            return _made_draft(project, take, kind, sizes)
+            return _made_draft(project, shot, take, kind, sizes)
     return take.renderPass == "draft"
 
 
@@ -266,7 +270,7 @@ def store_output(batch: "Batch", p: Project, folder: Path, shot_id: str, kind: s
         take.still = source.still
         take.hashes = {"still": source.hashes["still"]} if "still" in source.hashes else {}
         take.settings = {k: v for k, v in source.settings.items() if k in _STILL_KEYS}
-        if _made_draft(p, source, "still", batch.draft_sizes):
+        if _made_draft(p, shot, source, "still", batch.draft_sizes):
             take.renderPass = "draft"  # either half at the draft size makes the take a draft
     put_media(folder, shot, take, kind, path, info)
     if kind == "still":

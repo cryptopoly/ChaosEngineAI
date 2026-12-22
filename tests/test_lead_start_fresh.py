@@ -303,12 +303,15 @@ class SizeRuleTests(FreshCase):
             self.assertEqual(self.both(p), ([], [], None), take.id)
         self.assertFalse(any(t["clipStale"] for t in quality.quality(p)["takes"][sid].values()))
 
-    def test_a_real_change_of_size_is_still_a_change(self):
+    def test_another_size_of_the_same_shape_keeps_the_clips_and_says_their_size(self):
+        """D0306. 854 x 480 and 1280 x 720 are both 16:9."""
         for named in (None, WAN, LTX):
             p = self.film()
             p = self.start_with(p, named) if named else p
             p = self.op(p, "edit_project", defaults={"width": 1280, "height": 720})
-            self.assertEqual(self.both(p), ([1, 2], [1, 2], "remake-stale"), named)
+            self.assertEqual(self.both(p), ([], [], None), named)
+            self.assertEqual([(c["width"], c["height"]) for c in quality.quality(p)["smallerClips"]],
+                             [(848, 480)] * 2, named)
 
     def test_a_real_change_of_shape_is_still_a_change_for_drafts(self):
         p = self.film(draft=True, draft_sizes={"still": (448, 256), "clip": (448, 256)})
@@ -318,9 +321,9 @@ class SizeRuleTests(FreshCase):
 
     def test_another_model_named_by_hand_is_still_a_change(self):
         p = self.op(self.film(), "edit_project", defaults={"videoModel": LTX})
-        self.assertEqual(self.both(p), ([1, 2], [1, 2], "remake-stale"))
+        self.assertEqual(self.both(p), ([1, 2], [], "remake-stale"))  # another model, not another size
 
-    def test_an_older_take_with_no_fingerprint_keeps_the_size_rule(self):
+    def test_an_older_take_with_no_fingerprint_goes_by_its_shape(self):
         p = self.start_with(self.film(), LTX)
         path = self.folder(p) / PROJECT_FILE
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -328,7 +331,9 @@ class SizeRuleTests(FreshCase):
             for take in shot["takes"]:
                 take["basis"] = None
         path.write_text(json.dumps(data), encoding="utf-8")
-        self.assertEqual(self.both(self.store.load(p.id)), ([], [1, 2], "remake-stale"))
+        p = self.store.load(p.id)
+        self.assertEqual(self.both(p), ([], [], None))
+        self.assertEqual(self.both(self.op(p, "edit_project", defaults={"exportPreset": "9:16"})), ([], [1, 2], "remake-stale"))
 
 
 if __name__ == "__main__":

@@ -250,7 +250,7 @@ export function VideoGalleryTab({
                     notice={
                       makerMissingId === artifact.artifactId
                         ? tStudio("videoStudio.result.modelNotInstalled", {
-                            defaultValue: "{name} made this clip and is not installed, so its settings were not applied.",
+                            defaultValue: "{name}, which made this clip, is not installed or cannot run here, so its settings were not applied.",
                             name: artifact.modelName,
                           })
                         : undefined

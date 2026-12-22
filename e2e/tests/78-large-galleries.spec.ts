@@ -448,7 +448,7 @@ test("Video Gallery: Use same settings opens the Studio with the clip's model, s
   await goTo(page, "Video", "Gallery");
   const cards = page.locator(".video-output-card");
   await cards.nth(0).getByRole("button", { name: "Use same settings" }).click();
-  await expect(cards.nth(0)).toContainText("Wan 2.2 TI2V 5B made this clip and is not installed, so its settings were not applied.");
+  await expect(cards.nth(0)).toContainText("Wan 2.2 TI2V 5B, which made this clip, is not installed or cannot run here, so its settings were not applied.");
 
   // Older than the four clips the Studio itself lists.
   await cards.filter({ hasText: "The seventh clip" }).getByRole("button", { name: "Use same settings" }).click();

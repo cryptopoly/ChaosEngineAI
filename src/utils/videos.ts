@@ -13,9 +13,15 @@ export function defaultVideoVariantForFamily(family?: VideoModelFamily | null): 
   return family.variants.find((variant) => variant.id === family.defaultVariantId) ?? family.variants[0] ?? null;
 }
 
+/** Whether clips can be made with this row now: it is installed and what it runs on is here. The one place that says so. */
+export function videoVariantUsable(variant: VideoModelVariant | null | undefined): boolean {
+  return variant?.availableLocally === true && !variant.engineMissing;
+}
+
 /** The row Video Studio opens on (see ``openingModel``), else the first family's default. */
 export function defaultVideoVariantFor(families: VideoModelFamily[]): VideoModelVariant | null {
-  return openingModel(flattenVideoVariants(families), ["clip-from-words", "clip-from-picture"]) ?? defaultVideoVariantForFamily(families[0]);
+  return openingModel(flattenVideoVariants(families), ["clip-from-words", "clip-from-picture"], videoVariantUsable)
+    ?? defaultVideoVariantForFamily(families[0]);
 }
 
 export function findVideoVariantById(families: VideoModelFamily[], variantId: string): VideoModelVariant | null {

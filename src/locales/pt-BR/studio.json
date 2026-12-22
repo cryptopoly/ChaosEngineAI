@@ -598,7 +598,7 @@
       "useSettings": "Usar configurações",
       "empty": "Seus clipes aparecem aqui. Escreva um prompt e pressione Gerar vídeo.",
       "emptyNoModel": "Seus clipes aparecem aqui quando um modelo de vídeo estiver instalado.",
-      "modelNotInstalled": "{name} criou este clipe e não está instalado, então suas configurações não foram aplicadas."
+      "modelNotInstalled": "{name}, que criou este clipe, não está instalado ou não pode ser executado aqui, então suas configurações não foram aplicadas."
     }
   },
   "imageGallery": {

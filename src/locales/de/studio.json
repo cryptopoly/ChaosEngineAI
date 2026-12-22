@@ -598,7 +598,7 @@
       "useSettings": "Einstellungen verwenden",
       "empty": "Deine Clips erscheinen hier. Schreibe einen Prompt und drücke Video generieren.",
       "emptyNoModel": "Deine Clips erscheinen hier, sobald ein Videomodell installiert ist.",
-      "modelNotInstalled": "{name} hat diesen Clip erzeugt und ist nicht installiert, daher wurden die Einstellungen nicht übernommen."
+      "modelNotInstalled": "{name}, womit dieser Clip erzeugt wurde, ist nicht installiert oder läuft hier nicht, daher wurden die Einstellungen nicht übernommen."
     }
   },
   "imageGallery": {

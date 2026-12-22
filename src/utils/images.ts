@@ -52,7 +52,7 @@ export function defaultImageVariantFor(
     openingModel(
       flattenImageVariants(families),
       ["pictures", "pictures-look"],
-      (variant) => imageVariantEngineMissing(variant, nunchakuAvailable),
+      (variant) => imageVariantUsable(variant, nunchakuAvailable),
     ) ?? defaultImageVariantForFamily(families[0])
   );
 }

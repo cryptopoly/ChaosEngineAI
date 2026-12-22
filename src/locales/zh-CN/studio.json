@@ -598,7 +598,7 @@
       "useSettings": "使用设置",
       "empty": "你的片段会显示在这里。写下提示词，然后点击“生成视频”。",
       "emptyNoModel": "安装视频模型后，你的片段会显示在这里。",
-      "modelNotInstalled": "此片段由 {name} 生成，但它未安装，因此未应用其设置。"
+      "modelNotInstalled": "生成此片段的 {name} 未安装或无法在此运行，因此未应用其设置。"
     }
   },
   "imageGallery": {

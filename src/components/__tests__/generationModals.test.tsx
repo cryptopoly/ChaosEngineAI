@@ -5,7 +5,7 @@ import type { VideoOutputArtifact } from "../../types/video";
 import { ImageGenerationModal } from "../ImageGenerationModal";
 import { VideoGenerationModal } from "../VideoGenerationModal";
 
-const made = { artifactId: "a", modelId: "m", modelName: "Model", prompt: "a lighthouse", width: 768, height: 512, steps: 8, seed: 1, durationSeconds: 5 };
+const made = { artifactId: "a", modelId: "m", modelName: "Model", prompt: "a lighthouse", width: 768, height: 512, steps: 8, seed: 1, durationSeconds: 5, previewUrl: "/api/images/outputs/a/preview" };
 
 const image = (guidance: number) => {
   const artifact = { ...made, guidance } as unknown as ImageOutputArtifact;

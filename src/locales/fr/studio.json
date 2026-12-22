@@ -598,7 +598,7 @@
       "useSettings": "Utiliser les réglages",
       "empty": "Vos clips s'affichent ici. Écrivez une invite et appuyez sur Générer la vidéo.",
       "emptyNoModel": "Vos clips s'affichent ici dès qu'un modèle vidéo est installé.",
-      "modelNotInstalled": "{name} a créé ce clip et n'est pas installé, donc ses réglages n'ont pas été appliqués."
+      "modelNotInstalled": "{name}, qui a créé ce clip, n'est pas installé ou ne peut pas fonctionner ici, donc ses réglages n'ont pas été appliqués."
     }
   },
   "imageGallery": {

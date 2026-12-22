@@ -160,7 +160,7 @@ test("Use settings switches to the model that made the clip, and says so when th
   await prompt.fill("my own prompt");
 
   await page.getByRole("button", { name: "Use settings" }).click();
-  await expect(page.locator(".video-studio__result-note")).toContainText("Wan 2.2 TI2V 5B made this clip and is not installed");
+  await expect(page.locator(".video-studio__result-note")).toContainText("Wan 2.2 TI2V 5B, which made this clip, is not installed");
   await expect(prompt).toHaveValue("my own prompt");
   await expect(picker).toHaveValue(WAN_SMALL);
 

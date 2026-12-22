@@ -598,7 +598,7 @@
       "useSettings": "Use settings",
       "empty": "Your clips show here. Write a prompt and press Generate video.",
       "emptyNoModel": "Your clips show here once a video model is installed.",
-      "modelNotInstalled": "{name} made this clip and is not installed, so its settings were not applied."
+      "modelNotInstalled": "{name}, which made this clip, is not installed or cannot run here, so its settings were not applied."
     }
   },
   "imageGallery": {

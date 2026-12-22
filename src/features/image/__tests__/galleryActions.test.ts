@@ -115,6 +115,7 @@ describe("which models can be used now", () => {
     expect(imageVariantUsable(variant({ availableLocally: false }), true)).toBe(false);
     expect(imageVariantUsable(variant({ nunchakuRepo: "pack" }), false)).toBe(false);
     expect(imageVariantUsable(variant({ nunchakuRepo: "pack" }), null)).toBe(true);
+    expect(imageVariantUsable(variant({ engineMissing: { engine: "sdcpp", name: "stable-diffusion.cpp", installable: false, downloadGb: null, message: "" } }), true)).toBe(false);
     expect(imageVariantUsable(null, true)).toBe(false);
   });
 });

@@ -43,7 +43,7 @@ function world(buildFor: boolean) {
     amd: false,
     /** The lists and the ready check still miss the engine after the install. */
     lists: "now" as "now" | "still",
-    /** The recommended picture model runs without this engine. */
+    /** The recommended picture model and the clip model run without this engine. */
     otherRecommended: false,
     gap() {
       return this.now.installed && this.lists !== "still" ? null : {
@@ -81,7 +81,9 @@ function rows(template: Row, w: World, kind: "image" | "video"): Row[] {
     return [make("sd/klein", "Klein GGUF", true, { ...takes, jobs }), make("sd/qwen", "Qwen GGUF", false, takes)];
   }
   const starts = { pictureInput: { use: "start", count: 1, endFrame: false, soundGuide: false }, acceptsImageInput: true };
-  return [make("sd/clips", "Clips GGUF", true, { ...starts, jobs: ["clip-from-picture", "clip-from-words"] })];
+  const clips = make("sd/clips", "Clips GGUF", true, { ...starts, jobs: ["clip-from-picture", "clip-from-words"] });
+  if (!w.otherRecommended) return [clips];
+  return [{ ...clips, engine: null, engineMissing: null, advice: (clips.advice as Row[]).map((pick) => ({ ...pick, engineMissing: null })) }];
 }
 
 async function mockScreens(page: Page, w: World, theme: Theme): Promise<void> {

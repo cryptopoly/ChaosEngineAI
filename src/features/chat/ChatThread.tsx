@@ -174,6 +174,9 @@ export function ChatThread({
       {activeChat?.messages.length ? (
         activeChat.messages.map((message, index) => {
           const cannotRetry = replying || !retryTurn(activeChat.messages, index);
+          const retryReason = replying
+            ? waitTooltip
+            : t("thread.retryNoQuestionTooltip", { defaultValue: "The question for this reply was deleted, so it cannot be asked again." });
           const contextChip = message.metrics ? buildContextChip(message.metrics, tCommon) : null;
           const isStreamingMessage = chatBusySessionId === activeChat?.id && index === activeChat.messages.length - 1 && !message.metrics;
           const messageSpeculativeMode = message.metrics ? resolvedSpeculativeMode(message.metrics) : null;
@@ -238,11 +241,7 @@ export function ChatThread({
                         className="message-action-btn"
                         // Not ``disabled``: Tab would skip it, and the reason in its title with it.
                         aria-disabled={cannotRetry}
-                        title={replying
-                          ? waitTooltip
-                          : retryTurn(activeChat.messages, index)
-                            ? t("thread.retryTooltip", { defaultValue: "Retry response" })
-                            : t("thread.retryNoQuestionTooltip", { defaultValue: "The question for this reply was deleted, so it cannot be asked again." })}
+                        title={cannotRetry ? retryReason : t("thread.retryTooltip", { defaultValue: "Retry response" })}
                       aria-label={t("thread.retryTooltip", { defaultValue: "Retry response" })}
                         onClick={cannotRetry ? undefined : () => void onRetryMessage(index)}
                       >
@@ -308,6 +307,8 @@ export function ChatThread({
                         <line x1="14" y1="11" x2="14" y2="17" />
                       </svg>
                     </button>
+                    {/* The title is for the mouse and a screen reader; this shows while the keyboard is on such a button. */}
+                    {cannotRetry ? <small className="message-action-reason" aria-hidden="true">{retryReason}</small> : null}
                   </div>
                 ) : null}
               </div>

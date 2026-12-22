@@ -111,6 +111,11 @@
   gap: 8px;
 }
 
+.composer-model__load {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 /* ---- Another chat's reply is being written: nothing can be sent from this one yet ---- */
 .composer-other-chat {
   display: flex;

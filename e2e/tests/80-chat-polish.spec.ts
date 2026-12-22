@@ -225,12 +225,13 @@ test.describe("wide window", () => {
   test("a Retry that cannot be used is reached with Tab and says why", async ({ page }) => {
     await openChat(page, { thread: false, otherThreads: [chat("session-1", "Trip", [answer("m0", "Behind the net loft.")])] });
     const retry = bubbles(page).last().getByRole("button", { name: "Retry response" });
+    await expect(bubbles(page).last().locator(".message-action-reason")).toBeHidden();
     await bubbles(page).last().getByRole("button", { name: "Copy message" }).focus();
     for (let n = 0; n < 3 && !(await retry.evaluate((el) => el === document.activeElement)); n += 1) await page.keyboard.press("Tab");
     await expect(retry).toBeFocused();
     await expect(retry).toBeDisabled();
     await expect(retry).toHaveAccessibleDescription(/The question for this reply was deleted/);
-    expect(await retry.evaluate((el) => getComputedStyle(el, "::after").content)).toContain("The question for this reply was deleted");
+    await expect(bubbles(page).last().locator(".message-action-reason")).toBeVisible();
     await page.keyboard.press("Enter");
     await page.keyboard.press("Space");
     expect(await sentBodies(page)).toEqual([]);

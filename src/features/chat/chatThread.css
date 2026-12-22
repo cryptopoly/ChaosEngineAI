@@ -1,7 +1,6 @@
 /* A message button that cannot be used now stays in the Tab order (aria-disabled), and says why: on hover by its title,
-   on keyboard focus by the same words beside it. */
+   on keyboard focus by the same words under the buttons (in the message, which would cut off a floating one). */
 .message-action-btn[aria-disabled="true"] {
-  position: relative;
   background: none;
   color: var(--muted);
   cursor: default;
@@ -11,23 +10,20 @@
   opacity: 0.4;
 }
 
-.message-action-btn[aria-disabled="true"]:focus-visible::after {
-  content: attr(title);
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: 5;
-  width: max-content;
-  max-width: 260px;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel);
-  color: var(--text);
-  font-size: 0.8rem;
-  line-height: 1.35;
-  text-align: left;
-  white-space: normal;
+.message-action-reason {
+  display: none;
+  flex-basis: 100%;
+  color: var(--muted-strong);
+  text-align: right;
+}
+
+.message-action-btn[aria-disabled="true"]:focus-visible ~ .message-action-reason {
+  display: block;
+}
+
+.message-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .message-detail-grid > .message-detail-grid__wide {
@@ -36,6 +32,11 @@
 
 .message-details > .message-runtime-strip {
   margin-top: 10px;
+}
+
+/* Opened, the strip has the same chip. */
+.message-details[open] > summary .perf-chip {
+  display: none;
 }
 
 /* Two notices at once (a deleted message, a deleted thread): the second one goes under the first. */

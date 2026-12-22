@@ -75,7 +75,7 @@ class SecretStoreTests(unittest.TestCase):
                 raise PermissionError(13, "in use")
             real(source, target)
 
-        with mock.patch("backend_service.helpers.secret_store.os.replace", side_effect=busy_once):
+        with mock.patch("backend_service.helpers.atomic_file.os.replace", side_effect=busy_once):
             _save_settings(self._settings(path), path)
         self.assertEqual(len(refused), 1)
         self.assertEqual(self._load(path)["huggingFaceToken"], TOKEN)

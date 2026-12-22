@@ -13,7 +13,7 @@
 #
 # Apple Silicon only; requires native arm64 Python 3.11-3.13.
 #
-# Structured progress lines, parsed by routes/setup/ltx2.py:
+# Structured progress lines, parsed by routes/setup/_script_install_job.py:
 #   PHASE:<name>   emitted before each phase starts
 #   OK             emitted on clean exit
 #   FAIL:<msg>     emitted before a non-zero exit

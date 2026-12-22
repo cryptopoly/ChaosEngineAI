@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -315,7 +316,7 @@ def load_model(
             if effective_canonical_repo is not None and state.runtime.loaded_model is not None:
                 state.runtime.loaded_model.canonicalRepo = effective_canonical_repo
             return state.runtime.status(active_requests=state.active_requests, requests_served=state.requests_served)
-        state._loading_state = {
+        loading = state._loading_state = {
             "modelName": display_name,
             "stage": "applying" if can_apply_profile_without_reload else "loading",
             "startedAt": time.time(),
@@ -364,26 +365,30 @@ def load_model(
             state.add_log("runtime", "info", f"Loading {display_name}...")
 
     def _on_load_progress(prog: dict[str, Any]) -> None:
+        # Never waits long: a render that unloads the model holds this lock while it waits for this very load to end.
+        if not state._lock.acquire(timeout=0.2):
+            return
         try:
-            with state._lock:
-                if state._loading_state is None:
-                    return
-                percent = prog.get("percent")
-                phase = prog.get("phase")
-                message = prog.get("message")
-                state._loading_state["progressPercent"] = percent
-                state._loading_state["progressPhase"] = phase
-                state._loading_state["progressMessage"] = message
-                state._loading_state["progress"] = percent
-                if message or phase:
-                    line = f"[{phase}] {message}" if phase and message else str(message or phase)
-                    tail = list(state._loading_state.get("recentLogLines") or [])
-                    tail.append(line)
-                    if len(tail) > 5:
-                        tail = tail[-5:]
-                    state._loading_state["recentLogLines"] = tail
+            if state._loading_state is not loading:  # over, or a newer load's
+                return
+            percent = prog.get("percent")
+            phase = prog.get("phase")
+            message = prog.get("message")
+            loading["progressPercent"] = percent
+            loading["progressPhase"] = phase
+            loading["progressMessage"] = message
+            loading["progress"] = percent
+            if message or phase:
+                line = f"[{phase}] {message}" if phase and message else str(message or phase)
+                tail = list(loading.get("recentLogLines") or [])
+                tail.append(line)
+                if len(tail) > 5:
+                    tail = tail[-5:]
+                loading["recentLogLines"] = tail
         except Exception:
             pass
+        finally:
+            state._lock.release()
 
     try:
         if can_apply_profile_without_reload:
@@ -429,11 +434,13 @@ def load_model(
             )
     except Exception:
         with state._lock:
-            state._loading_state = None
+            if state._loading_state is loading:
+                state._loading_state = None
         raise
 
     with state._lock:
-        state._loading_state = None
+        if state._loading_state is loading:
+            state._loading_state = None
         loaded.requestedContextTokens = requested_context_tokens
         loaded.requestedTreeBudget = tree_budget
         if context_raise_note:
@@ -449,38 +456,35 @@ def load_model(
 
 
 def unload_model(state: ChaosEngineState, ref: str | None = None, reason: str = "user") -> dict[str, Any]:
-    with state._lock:
-        if ref:
-            if state.runtime.loaded_model and ref in {
-                state.runtime.loaded_model.ref,
-                state.runtime.loaded_model.runtimeTarget,
-                state.runtime.loaded_model.path,
-                state.runtime.loaded_model.name,
-            }:
-                name = state.runtime.loaded_model.name
-                state.runtime.unload_model()
-                state.add_log("runtime", "info", f"Model unloaded: {name}.")
-                state.add_activity("Model unloaded", name)
-            else:
-                unloaded = state.runtime.unload_warm_model_by_ref(ref)
-                if unloaded:
-                    state.add_log("runtime", "info", f"Warm model unloaded: {ref}.")
-                    state.add_activity("Warm model unloaded", ref)
-                else:
-                    state.add_log("runtime", "info", f"Unload no-op: {ref} not found.")
+    # Without the state lock: an unload waits for the load in progress to end, and for the engine's process.
+    loaded = state.runtime.loaded_model
+    if ref:
+        if loaded and ref in {loaded.ref, loaded.runtimeTarget, loaded.path, loaded.name}:
+            state.runtime.unload_model()
+            state.add_log("runtime", "info", f"Model unloaded: {loaded.name}.")
+            state.add_activity("Model unloaded", loaded.name)
+        elif state.runtime.unload_warm_model_by_ref(ref):
+            state.add_log("runtime", "info", f"Warm model unloaded: {ref}.")
+            state.add_activity("Warm model unloaded", ref)
         else:
-            name = state.runtime.loaded_model.name if state.runtime.loaded_model else "No model"
-            if reason == "user":
-                state.runtime.unload_model()
-            else:
-                state.runtime.unload_model(reason)
-            state.add_log("runtime", "info", f"Model unloaded: {name}.")
-            state.add_activity("Model unloaded", name)
-        return state.runtime.status(active_requests=state.active_requests, requests_served=state.requests_served)
+            state.add_log("runtime", "info", f"Unload no-op: {ref} not found.")
+    else:
+        name = loaded.name if loaded else "No model"
+        if reason == "user":
+            state.runtime.unload_model()
+        else:
+            state.runtime.unload_model(reason)
+        state.add_log("runtime", "info", f"Model unloaded: {name}.")
+        state.add_activity("Model unloaded", name)
+    return state.runtime.status(active_requests=state.active_requests, requests_served=state.requests_served)
+
+
+# One conversion at a time: they share the runtime's progress and its Cancel, and each holds a whole model in memory.
+_CONVERTING = threading.Lock()
 
 
 def convert_model(state: ChaosEngineState, request: ConvertModelRequest) -> dict[str, Any]:
-    with state._lock:
+    with _CONVERTING:
         runtime_target, _ = state._resolve_model_target(
             model_ref=request.modelRef,
             path=request.path,
@@ -504,91 +508,91 @@ def convert_model(state: ChaosEngineState, request: ConvertModelRequest) -> dict
             f"Converted {conversion['sourceLabel']} to MLX at {conversion['outputPath']}.",
         )
         state.add_activity("Model converted", f"{conversion['sourceLabel']} -> {Path(conversion['outputPath']).name}")
-        return {
-            "conversion": conversion,
-            "library": state._library(force=True),
-            "runtime": state.runtime.status(active_requests=state.active_requests, requests_served=state.requests_served),
-        }
+    return {
+        "conversion": conversion,
+        "library": state._library(force=True),
+        "runtime": state.runtime.status(active_requests=state.active_requests, requests_served=state.requests_served),
+    }
 
 
 def reveal_model_path(state: ChaosEngineState, path: str) -> dict[str, Any]:
     from backend_service.helpers.discovery import _reveal_path_in_file_manager
 
-    with state._lock:
-        target = Path(path).expanduser()
-        _reveal_path_in_file_manager(target)
-        resolved = str(target.resolve())
-        state.add_log("library", "info", f"Revealed model path: {resolved}.")
-        return {"revealed": resolved}
+    target = Path(path).expanduser()
+    _reveal_path_in_file_manager(target)
+    resolved = str(target.resolve())
+    state.add_log("library", "info", f"Revealed model path: {resolved}.")
+    return {"revealed": resolved}
 
 
 def delete_model_path(state: ChaosEngineState, path: str) -> dict[str, Any]:
-    """Delete a local model file or directory on disk."""
-    with state._lock:
-        target = Path(path).expanduser()
-        try:
-            resolved = target.resolve(strict=True)
-        except (OSError, RuntimeError):
-            raise HTTPException(status_code=404, detail=f"Path not found: {path}")
+    """Delete a local model file or directory on disk. The state lock is not held meanwhile: a large model on a slow
+    disk takes a while, and the unload waits for its engine to end."""
+    target = Path(path).expanduser()
+    try:
+        resolved = target.resolve(strict=True)
+    except (OSError, RuntimeError):
+        raise HTTPException(status_code=404, detail=f"Path not found: {path}")
 
-        allowed = False
-        for directory in state.settings.get("modelDirectories", []):
-            if not directory.get("enabled", True):
-                continue
-            root_raw = str(directory.get("path") or "").strip()
-            if not root_raw:
-                continue
-            try:
-                root = Path(os.path.expanduser(root_raw)).resolve()
-            except (OSError, RuntimeError):
-                continue
-            if resolved == root:
-                raise HTTPException(
-                    status_code=400,
-                    detail=(
-                        "Refusing to delete a configured model directory. "
-                        "Only files/subdirectories inside it may be removed."
-                    ),
-                )
-            try:
-                resolved.relative_to(root)
-                allowed = True
-                break
-            except ValueError:
-                continue
-        if not allowed:
+    allowed = False
+    for directory in state.settings.get("modelDirectories", []):
+        if not directory.get("enabled", True):
+            continue
+        root_raw = str(directory.get("path") or "").strip()
+        if not root_raw:
+            continue
+        try:
+            root = Path(os.path.expanduser(root_raw)).resolve()
+        except (OSError, RuntimeError):
+            continue
+        if resolved == root:
             raise HTTPException(
                 status_code=400,
                 detail=(
-                    f"Refusing to delete {resolved}: not inside any "
-                    f"configured model directory."
+                    "Refusing to delete a configured model directory. "
+                    "Only files/subdirectories inside it may be removed."
                 ),
             )
-
         try:
-            loaded = getattr(state.runtime, "loaded_model", None)
-            if loaded and getattr(loaded, "path", None):
-                loaded_resolved = Path(str(loaded.path)).expanduser().resolve()
-                if loaded_resolved == resolved or loaded_resolved.is_relative_to(resolved):
-                    state.runtime.unload_model()
-        except (OSError, RuntimeError, AttributeError):
-            pass
+            resolved.relative_to(root)
+            allowed = True
+            break
+        except ValueError:
+            continue
+    if not allowed:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Refusing to delete {resolved}: not inside any "
+                f"configured model directory."
+            ),
+        )
 
-        try:
-            if resolved.is_dir() and not resolved.is_symlink():
-                import shutil as _shutil
-                _shutil.rmtree(resolved)
-            else:
-                resolved.unlink()
-        except OSError as exc:
-            raise HTTPException(
-                status_code=500,
-                detail=f"Failed to delete {resolved}: {exc}",
-            )
+    try:
+        loaded = getattr(state.runtime, "loaded_model", None)
+        if loaded and getattr(loaded, "path", None):
+            loaded_resolved = Path(str(loaded.path)).expanduser().resolve()
+            if loaded_resolved == resolved or loaded_resolved.is_relative_to(resolved):
+                state.runtime.unload_model()
+    except (OSError, RuntimeError, AttributeError):
+        pass
 
-        # A finished download record would keep the model "installed" in the app after its
-        # files are gone, so forget the ones whose Hugging Face cache folder was removed.
-        removed = str(resolved)
+    try:
+        if resolved.is_dir() and not resolved.is_symlink():
+            import shutil as _shutil
+            _shutil.rmtree(resolved)
+        else:
+            resolved.unlink()
+    except OSError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to delete {resolved}: {exc}",
+        )
+
+    # A finished download record would keep the model "installed" in the app after its
+    # files are gone, so forget the ones whose Hugging Face cache folder was removed.
+    removed = str(resolved)
+    with state._lock:
         for repo in list(state._downloads):
             record = state._downloads.get(repo) or {}
             if record.get("state") != "completed":
@@ -597,8 +601,8 @@ def delete_model_path(state: ChaosEngineState, path: str) -> dict[str, Any]:
             if cache_folder in removed or removed.rstrip("/").endswith(repo):
                 state._downloads.pop(repo, None)
 
-        state.add_log("library", "info", f"Deleted model at {resolved}.")
-        return {
-            "deleted": str(resolved),
-            "library": state._library(force=True),
-        }
+    state.add_log("library", "info", f"Deleted model at {resolved}.")
+    return {
+        "deleted": str(resolved),
+        "library": state._library(force=True),
+    }

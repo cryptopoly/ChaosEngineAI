@@ -26,15 +26,23 @@ class CrashDuringASaveTests(_Folder):
 
     def _half_written(self, save, path: Path):
         before = path.read_text(encoding="utf-8")
-        real = Path.write_text
+        files = sorted(path.parent.iterdir())
 
-        def dies(target, text, *args, **kwargs):
-            real(target, text[: len(text) // 2], *args, **kwargs)
-            raise OSError("the app was stopped")
+        def dies(*args, **kwargs):
+            stream = open(*args, **kwargs)
+            write = stream.write
 
-        with mock.patch.object(Path, "write_text", dies), self.assertRaises(OSError):
+            def half(text):
+                write(text[: len(text) // 2])
+                raise OSError("the app was stopped")
+
+            stream.write = half
+            return stream
+
+        with mock.patch("backend_service.helpers.atomic_file.open", dies, create=True), self.assertRaises(OSError):
             save()
         self.assertEqual(path.read_text(encoding="utf-8"), before)
+        self.assertEqual(sorted(path.parent.iterdir()), files)
 
     def test_benchmark_history(self):
         path = self.dir / "benchmark-history.json"

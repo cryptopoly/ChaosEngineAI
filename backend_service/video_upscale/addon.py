@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -26,6 +27,7 @@ from typing import Any, Callable
 from backend_service.catalog.video_upscale_models import (
     DEFAULT_MODEL_ID, VIDEO_UPSCALE_MODELS, find_model, offered_here, row_files,
 )
+from backend_service.helpers.atomic_file import when_free, write_atomic
 from backend_service.runtime_paths import backend_import_paths
 
 SPANDREL_VERSION = "0.4.2"
@@ -139,9 +141,9 @@ def _download_file(row: dict[str, Any], opener: Callable[..., Any] | None = None
     if row.get("sha256") and seen != row["sha256"]:
         part.unlink(missing_ok=True)
         raise RuntimeError(f"{row['file']} does not match its pinned SHA-256; nothing was kept.")
-    part.replace(target)
+    when_free(lambda: os.replace(part, target))
     hashes = {**_seen_hashes(), str(row["file"]): seen}
-    (addon_dir() / "weights.json").write_text(json.dumps(hashes, indent=1), encoding="utf-8")
+    write_atomic(addon_dir() / "weights.json", json.dumps(hashes, indent=1))
     return seen
 
 

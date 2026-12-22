@@ -41,6 +41,13 @@ def python_is_gone(venv: Path) -> bool:
     return python.is_symlink() and not python.exists()
 
 
+def python_gone_reason(engine: str, venv: Path) -> str | None:
+    """Why an install that is still on disk no longer counts: an app update took the Python it was made with."""
+    if not python_is_gone(venv):
+        return None
+    return f"{engine} no longer works: the Python it was installed with is gone. Install it again from the launch settings."
+
+
 def repair_addon_venvs() -> None:
     """Move the engines' venvs that need it onto the Python that stays: no download, and no venv is ever deleted.
 

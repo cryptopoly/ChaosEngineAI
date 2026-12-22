@@ -7,7 +7,7 @@ from unittest import mock
 from backend_service.helpers.bandwidth import apple_bandwidth, nvidia_bandwidth
 from backend_service.helpers.cache import compute_cache_preview, estimate_decode_tok_s
 from backend_service.helpers.model_arch import architecture_from_config
-from backend_service.helpers.speed_history import decode_speed_by_model, measured_decode_tok_s
+from backend_service.helpers.speed_history import decode_speed_by_model
 
 
 class BandwidthTableTests(unittest.TestCase):
@@ -75,7 +75,7 @@ def _chat(ref, tok_s, *, strategy="native", tokens=200, backend="mlx", spec=Fals
 
 class HistoryTests(unittest.TestCase):
     def _measured(self, sessions, runs=(), strategy="native", ref="org/model"):
-        return measured_decode_tok_s(sessions, runs, model_path=None, model_repo=ref, strategy=strategy)
+        return decode_speed_by_model(sessions, runs, strategy=strategy).get(ref)
 
     def test_median_of_matching_runs(self):
         sessions = [_chat("org/model", v) for v in (40, 50, 60)]
@@ -97,7 +97,7 @@ class HistoryTests(unittest.TestCase):
                  "backend": "mlx", "measuredAt": "2026-10-02"}]
         self.assertEqual(self._measured([_chat("org/model", 50)], runs), 52)
 
-    def test_one_pass_index_matches_the_per_model_answer(self):
+    def test_one_pass_answers_for_every_name_of_a_model(self):
         sessions = [
             _chat("org/model", 40), _chat("org/model", 50), _chat("org/model", 60),
             _chat("org/model", 48, backend="mock"), _chat("org/model", 900, tokens=5),
@@ -109,8 +109,6 @@ class HistoryTests(unittest.TestCase):
                  "cacheStrategy": "native", "completionTokens": 300, "backend": "llama.cpp",
                  "measuredAt": "2026-10-02"}]
         index = decode_speed_by_model(sessions, runs, strategy="native")
-        for ref in ("org/model", "org/other", "org/once", "/models/other", "org/none"):
-            self.assertEqual(index.get(ref), self._measured(sessions, runs, ref=ref), ref)
         self.assertEqual(index, {"org/model": 50, "org/other": 75})
 
     def test_catalogue_lookup_reads_the_history_once(self):

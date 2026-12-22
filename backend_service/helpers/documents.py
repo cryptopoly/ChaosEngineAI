@@ -291,37 +291,6 @@ class DocumentIndex:
 
         return len(chunks)
 
-    def remove_document(self, doc_id: str) -> int:
-        """Remove all chunks for a document. Returns number removed."""
-        indices_to_remove = {
-            i for i, c in enumerate(self._citations) if c.doc_id == doc_id
-        }
-        if not indices_to_remove:
-            return 0
-
-        self._chunks = [c for i, c in enumerate(self._chunks) if i not in indices_to_remove]
-        self._citations = [c for i, c in enumerate(self._citations) if i not in indices_to_remove]
-
-        # Phase 2.6: keep the dense store in lockstep with chunks/citations.
-        if self._embeddings is not None:
-            self._embeddings.remove_indices(indices_to_remove)
-            if self._embeddings.size == 0:
-                self._embeddings = None
-
-        if self._chunks:
-            self._vectoriser.fit(self._chunks)
-            self._bm25.fit(self._chunks)
-            self._fitted = True
-        else:
-            self._vectoriser = TFIDFVectoriser()
-            self._bm25 = BM25Scorer()
-            self._fitted = False
-
-        if self._persist_path:
-            self._save()
-
-        return len(indices_to_remove)
-
     def search(
         self,
         query: str,
@@ -445,34 +414,3 @@ class DocumentIndex:
                 self._fitted = True
         except (json.JSONDecodeError, OSError):
             pass
-
-
-# =========================================================================
-# Backward compatibility — keep old functions available for state.py
-# =========================================================================
-
-def _retrieve_relevant_chunks(prompt: str, chunks: list[dict], top_k: int = 5) -> list[dict]:
-    """Legacy keyword-only retrieval. Used by state.py's _retrieve_session_context."""
-    if not chunks:
-        return []
-
-    # Build a temporary index for this session's chunks
-    index = DocumentIndex()
-    for chunk in chunks:
-        text = chunk.get("text", "")
-        source = chunk.get("source", "doc")
-        if text:
-            index._chunks.append(text)
-            index._citations.append(Citation(
-                doc_id=source,
-                doc_name=source,
-                chunk_index=len(index._chunks) - 1,
-            ))
-
-    if index._chunks:
-        index._vectoriser.fit(index._chunks)
-        index._bm25.fit(index._chunks)
-        index._fitted = True
-
-    results = index.search(prompt, top_k=top_k)
-    return [{"text": r["text"], "source": r["citation"]["docName"]} for r in results]

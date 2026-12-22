@@ -179,9 +179,16 @@
   "thread": {
     "copyMessageTooltip": "Copiar mensaje",
     "retryTooltip": "Reintentar respuesta",
+    "retryNoQuestionTooltip": "La pregunta de esta respuesta se eliminó, así que no se puede volver a hacer.",
+    "retryConfirm": {
+      "title": "¿Volver a escribir esta respuesta?",
+      "text": "{count, plural, one {El mensaje posterior también se elimina} other {Los # mensajes posteriores también se eliminan}} en cuanto empieza la nueva respuesta. Si la detienes antes, todo se conserva.",
+      "confirm": "Reintentar"
+    },
     "forkTooltip": "Bifurcar desde aquí (crea un nuevo hilo)",
     "delveTooltip": "Profundizar — releer con ojo crítico y proponer una respuesta revisada",
     "deleteMessageTooltip": "Eliminar mensaje",
+    "replyingTooltip": "Aquí se está escribiendo una respuesta. Espera a que termine o detenla primero.",
     "loadExactSettingsTooltip": "Cargar el modelo exacto y la configuración de ejecución usados para esta respuesta",
     "roleAgent": "Agente",
     "roleUser": "Usuario",
@@ -227,6 +234,11 @@
       "draftAcceptance": "Aceptación del borrador",
       "avgTokens": "{value} tokens promedio",
       "draftModel": "Modelo borrador"
+    },
+    "cut": {
+      "stopped": "Detenida",
+      "failed": "Interrumpida: el modelo dejó de responder",
+      "runaway": "Interrumpida: la respuesta no terminaba nunca"
     }
   },
   "htmlChallenge": {
@@ -396,7 +408,8 @@
   },
   "promptPhase": {
     "processingPrompt": "Procesando indicación",
-    "generating": "Generando"
+    "generating": "Generando",
+    "finishingStopped": "Terminando la respuesta detenida"
   },
   "slashCommands": {
     "menuAriaLabel": "Comandos de barra"
@@ -658,5 +671,14 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": "{name} dejó de funcionar y ya no está cargado.",
+    "loadAgain": "Volver a cargar"
+  },
+  "replyFailed": {
+    "silent": "El modelo no envió nada durante mucho tiempo, así que se terminó la respuesta.",
+    "cut": "La conexión con el backend se cerró antes de que terminara la respuesta.",
+    "notSaved": "No se pueden guardar tus chats. Puede que el disco esté lleno. Libera espacio antes de cerrar la aplicación."
   }
 }

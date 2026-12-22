@@ -101,8 +101,7 @@ class ImageGenerationConfig:
     # sees the same result as not passing anything.
     cacheStrategy: str | None = None
     # Threshold knob for TeaCache-style rel-L1 caches. ``None`` means the
-    # strategy's default (0.4 for TeaCache → ~1.8× speedup). See
-    # ``TeaCacheStrategy.recommended_thresholds()`` for presets.
+    # strategy's default (0.4 for TeaCache → ~1.8× speedup).
     cacheRelL1Thresh: float | None = None
     # FU-021: CFG decay schedule, mirroring the video runtime knob. When
     # True and the model is flow-match (FLUX/SD3/Qwen-Image/Sana/HiDream),

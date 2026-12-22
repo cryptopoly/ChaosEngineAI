@@ -22,7 +22,7 @@ from typing import Any, NamedTuple
 
 from backend_service.helpers.hf_cache_paths import hub_dir_for_home
 from backend_service.helpers.persistence import write_json_atomic
-from backend_service.helpers.secret_store import when_free
+from backend_service.helpers.atomic_file import when_free
 
 _CHUNK = 8 * 1024 * 1024
 _HEADROOM = 1_000_000_000  # left free on the new drive

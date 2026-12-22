@@ -24,10 +24,8 @@
 // active tag in an atomic.  Calls from the React layer over IPC drive
 // it; see the `set_app_locale` Tauri command.
 //
-// For dynamic strings that need ICU plural/select (e.g. "{n, plural,
-// one {# minute remaining} other {# minutes remaining}}") use the
-// `fluent-bundle` path instead — rust-i18n's interpolation is
-// `%{name}`-style and doesn't handle Slavic plural categories.
+// rust-i18n's interpolation is `%{name}`-style and has no plural
+// categories, so a string that needs them belongs in the React layer.
 
 /// Set the active locale.  Accepts any string `rust-i18n` recognises;
 /// unknown tags silently fall back to the compiled-in fallback.

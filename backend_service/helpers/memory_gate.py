@@ -18,10 +18,19 @@ Decision factors:
 If either signal trips its limit, refuse with a structured message the UI
 can render verbatim. Callers receive `None` on success or a dict with `code`
 and `message`.
+
+How old a reading can be: system memory (``available_memory_gb``,
+``snapshot_memory_signals``) is read anew for every caller and never kept, so
+no gate judges an old figure. That is affordable because macOS is asked by
+system call; it started a program and walked every process on the machine for
+each reading before. Free GPU memory (``cuda_free_vram_gb``) is kept for two
+seconds unless the caller asks for ``fresh``.
 """
 
 from __future__ import annotations
 
+import functools
+import os
 from typing import Any
 
 
@@ -471,33 +480,89 @@ def _macos_reclaimable_gb(total_bytes: int) -> float | None:
     Mac that the OS would hand over without a swap. ``kern.memorystatus_level``
     is the percentage the OS uses for its own memory-pressure decisions.
     """
-    import subprocess
     import sys
 
     if sys.platform != "darwin":
         return None
-    try:
-        result = subprocess.run(
-            ["sysctl", "-n", "kern.memorystatus_level"],
-            capture_output=True, text=True, timeout=2, check=True,
-        )
-        level = float(result.stdout.strip())
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return None
-    if not 0.0 < level <= 100.0:
+    level = _memorystatus_level()
+    if level is None or not 0 < level <= 100:
         return None
     return total_bytes * level / 100.0 / (1024 ** 3)
+
+
+@functools.lru_cache(maxsize=1)
+def _libsystem() -> Any:
+    """macOS's C library (Darwin only)."""
+    import ctypes
+
+    return ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
+
+
+def _memorystatus_level() -> int | None:
+    """``kern.memorystatus_level`` in percent (Darwin only); None when it cannot be read."""
+    try:
+        import ctypes
+
+        value = ctypes.c_int(0)
+        size = ctypes.c_size_t(ctypes.sizeof(value))
+        failed = _libsystem().sysctlbyname(
+            b"kern.memorystatus_level", ctypes.byref(value), ctypes.byref(size), None, ctypes.c_size_t(0),
+        )
+        return None if failed else value.value
+    except Exception:
+        return None
+
+
+_PROC_PPID_ONLY = 6  # sys/proc_info.h: list the processes whose parent is the given one
+_MAX_CHILDREN = 4096
+
+
+def _macos_direct_children(pid: int) -> list[int]:
+    """The processes ``pid`` started, asked of the kernel in one call. Raises OSError when it cannot answer."""
+    import ctypes
+
+    pids = (ctypes.c_int * _MAX_CHILDREN)()
+    ctypes.set_errno(0)
+    size = _libsystem().proc_listpids(
+        ctypes.c_uint32(_PROC_PPID_ONLY), ctypes.c_uint32(pid), ctypes.byref(pids), ctypes.c_int(ctypes.sizeof(pids)),
+    )
+    # 0 is "no children" as well as "failed"; only errno tells them apart.
+    if size <= 0 and ctypes.get_errno():
+        raise OSError(ctypes.get_errno(), "proc_listpids")
+    return [child for child in pids[:max(0, size) // ctypes.sizeof(ctypes.c_int)] if child > 0]
+
+
+def child_pids(pid: int) -> list[int]:
+    """Every process below ``pid``, its children's children too.
+
+    ``psutil`` asks each process on the machine for its parent to answer this (64 ms of CPU with 1,300 processes,
+    against 0.5 ms), so on macOS the kernel is asked instead; ``psutil`` answers elsewhere, and when that fails.
+    """
+    import sys
+
+    if sys.platform == "darwin":
+        try:
+            found: list[int] = []
+            to_ask = [pid]
+            while to_ask:
+                fresh = [child for child in _macos_direct_children(to_ask.pop()) if child not in found]
+                found += fresh
+                to_ask += fresh
+            return found
+        except Exception:  # noqa: BLE001 - psutil below still knows
+            pass
+    import psutil
+
+    return [child.pid for child in psutil.Process(pid).children(recursive=True)]
 
 
 def _worker_footprint_gb() -> float:
     """Physical footprint of this backend's child processes (model workers and servers), in GB."""
     try:
-        import psutil
-
-        children = psutil.Process().children(recursive=True)
+        children = child_pids(os.getpid())
     except Exception:
         return 0.0
-    return sum(process_footprint_bytes(child.pid) for child in children) / (1024 ** 3)
+    return sum(process_footprint_bytes(pid) for pid in children) / (1024 ** 3)
 
 
 def available_memory_gb(total_bytes: int, psutil_available_bytes: int) -> float:
@@ -551,10 +616,9 @@ def process_footprint_bytes(pid: int) -> int:
     try:
         import ctypes
 
-        libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
         # rusage_info_v2: a 16-byte uuid, then uint64 fields; ri_phys_footprint is the eighth.
         buffer = (ctypes.c_uint64 * 32)()
-        if libc.proc_pid_rusage(ctypes.c_int(pid), ctypes.c_int(2), ctypes.byref(buffer)) != 0:
+        if _libsystem().proc_pid_rusage(ctypes.c_int(pid), ctypes.c_int(2), ctypes.byref(buffer)) != 0:
             return 0
         return int(buffer[2 + 7])
     except Exception:

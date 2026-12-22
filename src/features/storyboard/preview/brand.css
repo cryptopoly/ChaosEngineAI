@@ -118,3 +118,13 @@
   font-size: 0.9rem;
   text-align: center;
 }
+
+/* A jump to a part that has not loaded yet mostly takes a moment: the loading bar shows only when it takes longer. */
+.rough-cut__loading--waiting {
+  animation: rough-cut-waiting 0.3s step-end;
+}
+@keyframes rough-cut-waiting {
+  from {
+    visibility: hidden;
+  }
+}

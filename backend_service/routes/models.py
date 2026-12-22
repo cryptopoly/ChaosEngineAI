@@ -168,10 +168,7 @@ def load_model(request: Request, body: LoadModelRequest) -> dict[str, Any]:
 
 @router.post("/api/models/load/cancel")
 def cancel_model_load(request: Request) -> dict[str, Any]:
-    """Stop the model load in flight; its own request then answers "Model load cancelled."
-
-    Takes no state lock: a load started by a chat turn holds it until it ends.
-    """
+    """Stop the model load in flight; its own request then answers "Model load cancelled." It never waits for the load."""
     return {"cancelled": request.app.state.chaosengine.runtime.cancel_load()}
 
 
@@ -187,8 +184,8 @@ async def unload_model(request: Request) -> dict[str, Any]:
                 ref = payload.get("ref")
     except Exception:
         ref = None
-    # Off the event loop: it waits for the state lock, and a load or another job can hold that lock, which
-    # froze every request (health, cancel buttons) until it was released.
+    # Off the event loop: it waits for a load in progress and for the engine's process to end, which froze every
+    # request (health, cancel buttons) meanwhile.
     runtime = await run_in_threadpool(state.unload_model, ref=ref)
     return {"runtime": runtime}
 
@@ -237,14 +234,12 @@ def conversion_progress() -> dict[str, Any]:
     """
     from backend_service.progress import CONVERSION_PROGRESS
 
-    # No state lock: the convert request holds it until it returns.
     return {"progress": CONVERSION_PROGRESS.snapshot()}
 
 
 @router.post("/api/models/convert/cancel")
 def cancel_conversion(request: Request) -> dict[str, Any]:
     """Stop the conversion that is running. The waiting convert request then answers 400 "Conversion cancelled"."""
-    # No state lock and no log line here: the convert request holds the state lock until it returns.
     return {"cancelled": bool(request.app.state.chaosengine.runtime.cancel_conversion())}
 
 

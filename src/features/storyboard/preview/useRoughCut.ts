@@ -1,6 +1,7 @@
 /**
  * Plays a rough cut (S9) in the app. Every file is fetched once (the project files route needs the API
- * token, so as blobs). Sound is decoded and scheduled with Web Audio, sample-exact against the audio
+ * token, so as blobs), soonest needed first and only a stretch ahead of the playhead (`aheadS`); play waits
+ * where the next seconds are not here yet. Sound is decoded and scheduled with Web Audio, sample-exact against the audio
  * clock: the audio clips and each clip's own sound (at the shot's gain and speed), fades, music ducked
  * under voice. The audio clock is the film clock; the picture follows it: each shot has its own muted
  * <video> (or picture) layered on the stage, shown, faded and kept in step from an animation frame, with
@@ -14,11 +15,12 @@ import {
   DUCK_GAIN,
   duckWindows,
   envelopePoints,
-  mediaFiles,
+  filesBetween,
   soundStart,
   sourceTimeAt,
   videoCorrection,
   visibleAt,
+  type CutFile,
   type RoughCut,
 } from "./roughCutLogic";
 
@@ -34,7 +36,16 @@ const STEP_MS = 40;
 const START_AHEAD_S = 0.03;
 /** How long before its cut a hidden clip starts playing. */
 const PREROLL_S = 0.07;
+/** The film a long project loads ahead of the playhead: a window that keeps up with play and leaves the rest unread. */
+export const LOAD_AHEAD_S = 20;
+/** The seconds that must be here before play starts or goes on. */
+const READY_S = 3;
+/** The picture runs behind the sound by the output latency, so what was just heard is still needed. */
+const BEHIND_S = 0.5;
+/** Files fetched at a time. */
+const FETCHES = 3;
 
+/** The files the next seconds need. */
 export interface RoughCutLoad {
   done: number;
   total: number;
@@ -68,8 +79,12 @@ function summarise(samples: number[], seeks: number, latencyS: number): DriftSta
 }
 
 export interface UseRoughCutResult {
+  /** The start of the film has loaded; from then on it can play. */
   ready: boolean;
   load: RoughCutLoad;
+  /** The next seconds at the playhead are still loading: play waits for them. */
+  waiting: boolean;
+  /** Playing, or waiting to. */
   playing: boolean;
   /** Film seconds, updated about ten times a second while playing. */
   timeS: number;
@@ -101,52 +116,44 @@ async function fetchProjectFile(projectId: string, rel: string): Promise<Blob> {
   return await response.blob();
 }
 
-/** Run `work` over `items`, at most `limit` at a time. */
-async function pool<T>(items: T[], limit: number, work: (item: T) => Promise<void>): Promise<void> {
-  let next = 0;
-  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (next < items.length) {
-      const item = items[next++];
-      await work(item);
-    }
-  });
-  await Promise.all(runners);
-}
-
 export interface RoughCutHooks {
   /** Called when playing reaches the end of the film (the Mixer loops from here). */
   onEnded?: () => void;
+  /** Seconds of film to load ahead of the playhead; left out, the whole film loads (the Editor's strip draws its clips). */
+  aheadS?: number;
 }
 
-type FileJob = { rel: string; url: boolean; decode: boolean };
 type FileState = "pending" | "done" | "failed";
 
+/** Read, or known not to be readable: nothing more to wait for. */
+const settled = (state: FileState | undefined) => state === "done" || state === "failed";
+
 export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHooks = {}): UseRoughCutResult {
-  // The file list as a value: a new cut with the same files (an edit in the Mixer) fetches nothing again.
-  const filesKey = JSON.stringify(mediaFiles(cut));
-  const files = useMemo(() => JSON.parse(filesKey) as ReturnType<typeof mediaFiles>, [filesKey]);
-  const totalFiles = files.videos.length + files.stills.length + files.audio.length;
-  const [load, setLoad] = useState<RoughCutLoad>({ done: 0, total: totalFiles, failed: [] });
-  const [ready, setReady] = useState(totalFiles === 0);
+  const { aheadS } = hooks;
+  const [load, setLoad] = useState<RoughCutLoad>(() => ({ done: 0, total: filesBetween(cut, 0, READY_S).length, failed: [] }));
+  const [ready, setReady] = useState(load.total === 0);
+  const [waiting, setWaiting] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [timeS, setTimeS] = useState(0);
   const [drift, setDrift] = useState<DriftStats>(NO_DRIFT);
   const urls = useRef(new Map<string, string>());
   const buffers = useRef(new Map<string, AudioBuffer>());
   const fileState = useRef(new Map<string, FileState>());
-  const wanted = useRef<FileJob[]>([]);
+  const fetching = useRef(0);
   const mounted = useRef(true);
   const layers = useRef(new Map<string, HTMLElement>());
   const ctxRef = useRef<AudioContext | null>(null);
   const master = useRef<GainNode | null>(null);
   const running = useRef<AudioScheduledSourceNode[]>([]);
+  /** Where the clock and the film met when play last started; null while nothing moves. */
   const anchor = useRef<{ clock: number; film: number } | null>(null);
+  /** Play was asked for: the clock runs, or it waits for files. */
+  const asked = useRef(false);
   const timeRef = useRef(0);
   const readoutAt = useRef(0);
   const driftRef = useRef<{ samples: number[]; seeks: number }>({ samples: [], seeks: 0 });
   const hooksRef = useRef(hooks);
   hooksRef.current = hooks;
-  const [, bump] = useState(0);
 
   // The audio context lives as long as the player.
   useEffect(() => {
@@ -179,50 +186,59 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
     };
   }, []);
 
-  // Fetch every file the cut needs that is not here yet; decode the sound of clips and audio files.
-  useEffect(() => {
-    const jobs: FileJob[] = [
-      ...files.videos.map((rel) => ({ rel, url: true, decode: true })),
-      ...files.stills.map((rel) => ({ rel, url: true, decode: false })),
-      ...files.audio.map((rel) => ({ rel, url: false, decode: true })),
-    ];
-    wanted.current = jobs;
-    const report = () => {
-      if (!mounted.current) return;
-      const now = wanted.current;
-      const states = now.map((job) => fileState.current.get(job.rel) ?? "pending");
-      const done = states.filter((state) => state !== "pending").length;
-      setLoad({ done, total: now.length, failed: now.filter((_, i) => states[i] === "failed").map((job) => job.rel) });
-      setReady(done === now.length);
-    };
-    const fresh = jobs.filter((job) => !fileState.current.has(job.rel));
-    fresh.forEach((job) => fileState.current.set(job.rel, "pending"));
-    report();
-    if (!fresh.length) return;
-    void pool(fresh, 3, async (job) => {
-      let state: FileState = "done";
+  const near = useCallback((t: number, ahead: number) => filesBetween(cut, t - BEHIND_S, t + ahead), [cut]);
+  const here = useCallback(
+    (t: number, ahead: number) => near(t, ahead).every((file) => settled(fileState.current.get(file.rel))),
+    [near],
+  );
+
+  /** Tell the screen what the playhead waits for. */
+  const report = useCallback(() => {
+    const need = near(timeRef.current, READY_S);
+    const done = need.filter((file) => settled(fileState.current.get(file.rel))).length;
+    const failed = filesBetween(cut, 0, cut.total).map((file) => file.rel).filter((rel) => fileState.current.get(rel) === "failed");
+    setLoad({ done, total: need.length, failed });
+    setWaiting(done < need.length);
+    if (done === need.length) setReady(true);
+  }, [cut, near]);
+
+  /** Fetch one file, and decode the sound of a clip or an audio file. */
+  const readFile = useCallback(async (file: CutFile): Promise<FileState> => {
+    try {
+      const blob = await fetchProjectFile(projectId, file.rel);
+      if (!mounted.current) return "failed";
+      if (file.url) urls.current.set(file.rel, URL.createObjectURL(blob));
+      const ctx = ctxRef.current;
+      if (!file.decode || !ctx) return "done";
       try {
-        const blob = await fetchProjectFile(projectId, job.rel);
-        if (!mounted.current) return;
-        if (job.url) urls.current.set(job.rel, URL.createObjectURL(blob));
-        const ctx = ctxRef.current;
-        if (job.decode && ctx) {
-          try {
-            buffers.current.set(job.rel, await ctx.decodeAudioData(await blob.arrayBuffer()));
-          } catch {
-            // A clip with no sound track: its shot is silent, which is what the export does too.
-            if (!job.url) state = "failed";
-          }
-        }
+        buffers.current.set(file.rel, await ctx.decodeAudioData(await blob.arrayBuffer()));
       } catch {
-        state = "failed";
+        // A clip with no sound track: its shot is silent, which is what the export does too.
+        if (!file.url) return "failed";
       }
-      fileState.current.set(job.rel, state);
-      report();
-    }).then(() => {
-      if (mounted.current) bump((n) => n + 1);
-    });
-  }, [projectId, files]);
+      return "done";
+    } catch {
+      return "failed";
+    }
+  }, [projectId]);
+
+  /** Start on what is not here yet, the next seconds first. */
+  const arrived = useRef<(rel: string) => void>(() => undefined);
+  const fetchAhead = useCallback(() => {
+    const t = timeRef.current;
+    for (const file of [...near(t, READY_S), ...(aheadS === undefined ? filesBetween(cut, 0, cut.total) : near(t, aheadS))]) {
+      if (fetching.current >= FETCHES) return;
+      if (fileState.current.has(file.rel)) continue;
+      fetching.current += 1;
+      fileState.current.set(file.rel, "pending");
+      void readFile(file).then((state) => {
+        fetching.current -= 1;
+        if (!mounted.current) return;
+        fileState.current.set(file.rel, state);
+        arrived.current(file.rel);
+      });
+    }
+  }, [cut, near, aheadS, readFile]);
 
   const latency = useCallback((): number => {
     const ctx = ctxRef.current as (AudioContext & { outputLatency?: number }) | null;
@@ -251,8 +267,9 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
     running.current = [];
   }, []);
 
+  /** Schedule the sounds that are here, or `only` those of a file that just arrived. */
   const scheduleSounds = useCallback(
-    (from: number, startAt: number) => {
+    (from: number, startAt: number, only?: string) => {
       const ctx = ctxRef.current;
       const out = master.current;
       if (!ctx || !out) return;
@@ -260,7 +277,8 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
       const at = (filmS: number) => startAt + Math.max(0, filmS - from);
       for (const sound of cut.sounds) {
         const buffer = buffers.current.get(sound.path);
-        if (!buffer) continue;
+        // Not one that is still arriving: it is scheduled once, when `arrived` says so.
+        if (!buffer || fileState.current.get(sound.path) !== "done" || (only && sound.path !== only)) continue;
         const start = soundStart(sound, from, buffer.duration);
         if (!start || start.offset >= buffer.duration - 1e-3) continue;
         const source = ctx.createBufferSource();
@@ -359,6 +377,7 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
   const pause = useCallback(() => {
     const t = Math.min(cut.total, clockNow());
     anchor.current = null;
+    asked.current = false;
     stopSounds();
     timeRef.current = t;
     setPlaying(false);
@@ -370,18 +389,39 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
     (from: number) => {
       const start = from >= cut.total - 0.05 ? 0 : Math.max(0, from);
       stopSounds();
-      const ctx = ctxRef.current;
-      if (ctx && ctx.state !== "running") void ctx.resume().catch(() => undefined);
-      const clock = ctx ? ctx.currentTime + START_LEAD_S : performance.now() / 1000 + START_LEAD_S;
-      anchor.current = { clock, film: start };
+      anchor.current = null;
+      asked.current = true;
       timeRef.current = start;
-      driftRef.current = { samples: [], seeks: 0 };
-      scheduleSounds(start, clock);
       setPlaying(true);
       setTimeS(start);
+      fetchAhead();
+      // Asked for here and not once the files are in: a window lets sound start only from a press.
+      const ctx = ctxRef.current;
+      if (ctx && ctx.state !== "running") void ctx.resume().catch(() => undefined);
+      report();
+      if (!here(start, READY_S)) {
+        paint(start, false);
+        return; // `arrived` goes on from here
+      }
+      const clock = ctx ? ctx.currentTime + START_LEAD_S : performance.now() / 1000 + START_LEAD_S;
+      anchor.current = { clock, film: start };
+      driftRef.current = { samples: [], seeks: 0 };
+      scheduleSounds(start, clock);
     },
-    [cut.total, scheduleSounds, stopSounds],
+    [cut.total, fetchAhead, here, paint, report, scheduleSounds, stopSounds],
   );
+
+  // A file is here: its sound joins the film that plays, or play goes on if it was waiting for it.
+  arrived.current = (rel) => {
+    if (anchor.current) {
+      const ctx = ctxRef.current;
+      const from = clockNow() + START_LEAD_S;
+      if (ctx) scheduleSounds(from, anchor.current.clock + (from - anchor.current.film), rel);
+    }
+    fetchAhead();
+    if (asked.current && !anchor.current) playFrom(timeRef.current);
+    else report();
+  };
 
   const play = useCallback(() => {
     if (!ready || cut.total <= 0) return;
@@ -389,22 +429,24 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
   }, [ready, cut.total, playFrom]);
 
   const toggle = useCallback(() => {
-    if (anchor.current) pause();
+    if (asked.current) pause();
     else play();
   }, [pause, play]);
 
   const seek = useCallback(
     (to: number) => {
       const t = Math.max(0, Math.min(cut.total, to));
-      if (anchor.current) {
+      if (asked.current) {
         playFrom(t);
         return;
       }
       timeRef.current = t;
       setTimeS(t);
       paint(t, false);
+      fetchAhead();
+      report();
     },
-    [cut.total, paint, playFrom],
+    [cut.total, fetchAhead, paint, playFrom, report],
   );
 
   // The frame loop: picture follows the clock; the readout catches up a few times a second. A timer runs
@@ -421,6 +463,8 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
           timeRef.current = cut.total;
           setTimeS(cut.total);
           hooksRef.current.onEnded?.();
+        } else if (!here(heard, 0)) {
+          playFrom(heard); // the files did not keep up: stop here until the next seconds are in
         } else {
           timeRef.current = heard;
           paint(seen, true);
@@ -428,6 +472,7 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
           if (now - readoutAt.current >= READOUT_MS) {
             readoutAt.current = now;
             setTimeS(heard);
+            fetchAhead();
             setDrift(summarise(driftRef.current.samples, driftRef.current.seeks, latency()));
           }
         }
@@ -444,19 +489,18 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
       cancelAnimationFrame(frame);
       clearInterval(timer);
     };
-  }, [ready, cut.total, clockNow, latency, paint, pause]);
+  }, [ready, cut.total, clockNow, fetchAhead, here, latency, paint, pause, playFrom]);
 
-  // The film changed while it plays (an edit in the Mixer): carry on from here with the new cut.
-  const lastCut = useRef(cut);
+  // The film is new, or changed while it plays (an edit in the Mixer): load what it needs and carry on from here.
   useEffect(() => {
-    if (lastCut.current === cut) return;
-    lastCut.current = cut;
-    if (anchor.current) playFrom(Math.min(clockNow(), cut.total));
+    if (asked.current) playFrom(Math.min(clockNow(), cut.total));
     else {
       timeRef.current = Math.min(timeRef.current, cut.total);
       paint(timeRef.current, false);
+      fetchAhead();
+      report();
     }
-  }, [cut, clockNow, paint, playFrom]);
+  }, [cut, clockNow, fetchAhead, paint, playFrom, report]);
 
   // Stop the sound when the player goes away.
   useEffect(() => () => stopSounds(), [stopSounds]);
@@ -477,6 +521,7 @@ export function useRoughCut(projectId: string, cut: RoughCut, hooks: RoughCutHoo
   return {
     ready,
     load,
+    waiting,
     playing,
     timeS,
     now: () => (anchor.current ? clockNow() : timeRef.current),

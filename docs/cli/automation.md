@@ -104,8 +104,8 @@ WantedBy=multi-user.target
       path: backend.log
 ```
 
-The pre-build check (`scripts/pre-build-check.sh`) already gates the E2E
-smoke as phase 9 of 9.
+The pre-build check (`scripts/pre-build-check.sh`) already runs the E2E
+smoke as its last step.
 
 ## Retry + back-off
 

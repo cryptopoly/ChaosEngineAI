@@ -20,7 +20,7 @@ TOOL_ROUND = [
 ]
 
 
-class _Captured(Exception):
+class _Captured(BaseException):  # not an Exception: those are answered as an engine that failed
     pass
 
 

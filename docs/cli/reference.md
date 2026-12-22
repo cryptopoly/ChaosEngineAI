@@ -229,7 +229,7 @@ System / GPU probe
 | GET | `/api/system/gpu-status` | System Gpu Status |
 
 ### /api/tools
-Built-in + MCP tool registry
+Built-in tool registry
 
 | Method | Path | Operation |
 |---|---|---|

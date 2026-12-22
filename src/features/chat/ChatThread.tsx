@@ -17,7 +17,7 @@ import type { DetachedTurn } from "./detachedTurn";
 import { DetachedTurnBubble, ToolCallList } from "./DetachedTurnBubble";
 import { formatClock, formatFullTime, isValidTime } from "../../utils/chatTime";
 import type { ChatSession, ChatMessageVariant, LaunchPreferences, ModelLoadingState, WarmModel } from "../../types";
-import { number } from "../../utils";
+import { number, retryTurn } from "../../utils";
 import { VariantPickerButton } from "./VariantPickerButton";
 import { KeepGoingEyebrow } from "./ChatKeepGoing";
 import { nudgeBody } from "./keepGoing";
@@ -125,6 +125,9 @@ export function ChatThread({
 }: ChatThreadProps) {
   const { t, i18n } = useTranslation("chat");
   const oldStudio = oldStudioThread(activeChat?.messages);
+  // Both would change the thread under the reply being written in it.
+  const replying = activeChat !== undefined && chatBusySessionId === activeChat.id;
+  const waitTooltip = t("thread.replyingTooltip", { defaultValue: "A reply is being written here. Wait for it, or stop it first." });
   return (
     <div
       className="message-list message-scroll"
@@ -222,11 +225,17 @@ export function ChatThread({
                     {message.role === "assistant" && message.text.trim() ? (
                       <ReadAloudButton ownerId={`${activeChat?.id ?? "chat"}-${index}`} text={message.text} />
                     ) : null}
-                    {message.role === "assistant" ? (
+                    {/* Also on the user's last message when no reply came: it was stopped, or failed before a word. */}
+                    {message.role === "assistant" || (index === activeChat.messages.length - 1 && !message.keepGoing) ? (
                       <button
                         type="button"
                         className="message-action-btn"
-                        title={t("thread.retryTooltip", { defaultValue: "Retry response" })}
+                        disabled={replying || !retryTurn(activeChat.messages, index)}
+                        title={replying
+                          ? waitTooltip
+                          : retryTurn(activeChat.messages, index)
+                            ? t("thread.retryTooltip", { defaultValue: "Retry response" })
+                            : t("thread.retryNoQuestionTooltip", { defaultValue: "The question for this reply was deleted, so it cannot be asked again." })}
                       aria-label={t("thread.retryTooltip", { defaultValue: "Retry response" })}
                         onClick={() => void onRetryMessage(index)}
                       >
@@ -280,7 +289,8 @@ export function ChatThread({
                     <button
                       type="button"
                       className="message-action-btn message-action-delete"
-                      title={t("thread.deleteMessageTooltip", { defaultValue: "Delete message" })}
+                      disabled={replying}
+                      title={replying ? waitTooltip : t("thread.deleteMessageTooltip", { defaultValue: "Delete message" })}
                       aria-label={t("thread.deleteMessageTooltip", { defaultValue: "Delete message" })}
                       onClick={() => onDeleteMessage(index)}
                     >
@@ -356,6 +366,15 @@ export function ChatThread({
               ) : (
                 <p className="message-text">{message.keepGoing ? nudgeBody(message.text) : message.text}</p>
               )}
+              {message.role === "assistant" && message.cut ? (
+                <small className="message-meta" title={message.cut.detail}>
+                  {message.cut.reason === "stopped"
+                    ? t("thread.cut.stopped", { defaultValue: "Stopped" })
+                    : message.cut.reason === "runaway"
+                      ? t("thread.cut.runaway", { defaultValue: "Cut off: the reply did not come to an end" })
+                      : t("thread.cut.failed", { defaultValue: "Cut off: the model stopped responding" })}
+                </small>
+              ) : null}
               {message.studioPlans?.length ? (
                 <div className="studio-plan-stack">
                   {message.studioPlans.map((plan) => (

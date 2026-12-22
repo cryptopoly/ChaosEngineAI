@@ -522,6 +522,8 @@ class RedirectTests(unittest.TestCase):
                 FakeAutoTokenizer.from_pretrained("mlx-community/orpheus-3b-0.1-ft-bf16")
                 FakeAutoTokenizer.from_pretrained("/local/model")
                 self.assertEqual(FakeAutoTokenizer.loaded, [tmp, "/local/model"])
+                # Here, not only in tearDown: undone after the stand-ins are gone, it would leave them in huggingface_hub.
+                wm.remove_redirect()
 
     def test_the_worker_installs_the_redirect_before_loading(self) -> None:
         from backend_service import voice_worker

@@ -179,9 +179,16 @@
   "thread": {
     "copyMessageTooltip": "Copiar mensagem",
     "retryTooltip": "Tentar resposta novamente",
+    "retryNoQuestionTooltip": "A pergunta desta resposta foi excluída, por isso não pode ser feita de novo.",
+    "retryConfirm": {
+      "title": "Escrever esta resposta de novo?",
+      "text": "{count, plural, one {A mensagem depois dela também sai} other {As # mensagens depois dela também saem}} assim que a nova resposta começar. Se você parar antes disso, tudo permanece.",
+      "confirm": "Tentar novamente"
+    },
     "forkTooltip": "Ramificar daqui (cria uma nova thread)",
     "delveTooltip": "Aprofundar — reler com olhar crítico e propor uma resposta revisada",
     "deleteMessageTooltip": "Excluir mensagem",
+    "replyingTooltip": "Uma resposta está sendo escrita aqui. Espere por ela ou pare-a primeiro.",
     "loadExactSettingsTooltip": "Carregar o modelo exato e configurações de runtime usados para esta resposta",
     "roleAgent": "Agente",
     "roleUser": "Usuário",
@@ -227,6 +234,11 @@
       "draftAcceptance": "Aceitação do draft",
       "avgTokens": "{value} tokens em média",
       "draftModel": "Modelo draft"
+    },
+    "cut": {
+      "stopped": "Interrompida",
+      "failed": "Cortada: o modelo parou de responder",
+      "runaway": "Cortada: a resposta não tinha fim"
     }
   },
   "htmlChallenge": {
@@ -396,7 +408,8 @@
   },
   "promptPhase": {
     "processingPrompt": "Processando prompt",
-    "generating": "Gerando"
+    "generating": "Gerando",
+    "finishingStopped": "Finalizando a resposta interrompida"
   },
   "slashCommands": {
     "menuAriaLabel": "Comandos slash"
@@ -658,5 +671,14 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": "{name} parou de funcionar e não está mais carregado.",
+    "loadAgain": "Carregar novamente"
+  },
+  "replyFailed": {
+    "silent": "O modelo ficou muito tempo sem enviar nada, então a resposta foi encerrada.",
+    "cut": "A conexão com o backend foi fechada antes de a resposta terminar.",
+    "notSaved": "Não é possível salvar suas conversas. O disco pode estar cheio. Libere espaço antes de fechar o aplicativo."
   }
 }

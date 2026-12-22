@@ -9,7 +9,6 @@ folders (images, videos, voice library, music library, storyboard exports), neve
 
 from __future__ import annotations
 
-import hashlib
 import re
 import secrets
 import time
@@ -17,6 +16,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import sha256_file
 from backend_service.helpers.media_input import IMAGE_EXTENSIONS, MAX_INPUT_IMAGE_BYTES, InputImageError
 
 HANDLE_PREFIX = "upload:"
@@ -192,12 +192,9 @@ def download_info(path: str | Path) -> dict[str, Any] | None:
     real = fetchable(path)
     if real is None:
         return None
-    digest = hashlib.sha256()
-    with real.open("rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
+    digest = sha256_file(real)
     return {
         "url": "/api/agent/files?path=" + urllib.parse.quote(str(real), safe=""),
         "bytes": real.stat().st_size,
-        "sha256": digest.hexdigest(),
+        "sha256": digest,
     }

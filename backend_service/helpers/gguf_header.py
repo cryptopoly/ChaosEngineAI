@@ -17,6 +17,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import write_atomic
+
 STRING, ARRAY = 8, 9
 _SCALARS = {
     code: struct.Struct(fmt)
@@ -121,9 +123,7 @@ def flush_disk_cache() -> None:
     }
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_name(path.name + ".tmp")
-        tmp.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
-        os.replace(tmp, path)
+        write_atomic(path, json.dumps(payload, separators=(",", ":")))
     except (OSError, TypeError, ValueError):
         pass  # a cache that cannot be written only costs the next launch a re-read
 

@@ -1,18 +1,18 @@
 # Pre-build check
 
 `scripts/pre-build-check.sh` is the canonical gate that runs before every
-release. It bundles every automated check the project ships into a single
-9-phase sequence, prints a `PASS / FAIL / WARN` summary, and exits non-zero
-on any failure.
+release. It runs the nine shared checks, then its own three, prints a
+`PASS / FAIL / WARN` summary after each part, and exits non-zero on any
+failure.
 
 ```bash
 ./scripts/pre-build-check.sh
 ```
 
-A second runner — `scripts/pre-build-check.mjs` — invokes the same set
-from Node for the desktop release workflow. Both runners must stay in
-sync; the workflow gate runs the `.sh` form locally and the `.mjs` form
-from CI.
+The checks themselves are in `scripts/pre-build-check.mjs`, which also runs
+alone (`npm run pre-build-check`). The `.sh` runs that file, then the three
+checks only it has: the upstream freshness report, the draft-mtp probe of
+`llama-server`, and the E2E smoke.
 
 ## What each phase validates
 
@@ -57,7 +57,11 @@ and
 Fails if they've drifted (this caught a real bug — the dev `.venv` was
 on 0.1.5.1 while `npm run stage:runtime` was still bundling 0.1.4.1).
 
-### 7. Binary availability
+### 7. Dependency audit
+Asks osv.dev for known faults in the pinned Python, npm and Rust packages. No
+network is a `WARN`.
+
+### 8. Binary availability
 Confirms the bundled binaries exist or are resolvable:
 
 - `llama-server` (Homebrew or bundled)
@@ -66,13 +70,13 @@ Confirms the bundled binaries exist or are resolvable:
 - `sd` (stable-diffusion.cpp, when populated by
   `scripts/build-sdcpp.sh`)
 
-### 8. i18n locale validation
+### 9. i18n locale validation
 ```
 npm run i18n:validate
 ```
 Every locale parity check + ICU syntax compile + orphan key scan.
 
-### 9. E2E smoke
+### Only in the `.sh`: E2E smoke
 ```
 ./scripts/e2e_test_suite.py --smoke
 ```
@@ -82,7 +86,8 @@ snapshot reports `recentOrphanedWorkers == []`. Wall time: < 60 s.
 
 ## Output
 
-The script prints a summary at the end:
+The shared checks end with a summary like this one; the `.sh` prints a second
+one for its own three:
 
 ```
 === Summary ===
@@ -92,9 +97,9 @@ The script prints a summary at the end:
   PASS  Licence notices
   PASS  Cache strategy validation
   PASS  Upstream dependency check
+  PASS  Dependency audit
   PASS  Binary availability
   PASS  i18n locale validation
-  PASS  E2E smoke — all phases green
 
 9 passed, 0 failed, 0 warnings
 ```
@@ -111,8 +116,9 @@ flag issues that don't block a release but should be addressed soon.
 
 Some checks need state that may not exist in CI by default:
 
-- **E2E smoke** needs the backend running on `127.0.0.1:8876`. The
-  runner starts it as a side-effect for the duration of phase 9.
+- **E2E smoke** needs a backend running on `127.0.0.1:8876`, or on the
+  port in `CHAOSENGINE_PORT`. The script does not start one: without it
+  the smoke is a `WARN`.
 - **Cache strategy validation** needs the `turboquant`, `triattention`,
   etc. extras importable (or it'll downgrade to a `WARN` instead of
   asserting on the cache flags).
@@ -131,6 +137,6 @@ phase sections above).
 
 ## See also
 
-- [E2E testing](e2e-testing.md) — phase 9's contract.
+- [E2E testing](e2e-testing.md) — the smoke run's contract.
 - [Adding checks](adding-checks.md) — how to extend the E2E suite.
 - [Contributing → Adding a feature](../contributing/adding-a-feature.md).

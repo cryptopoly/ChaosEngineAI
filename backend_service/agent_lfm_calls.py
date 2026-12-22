@@ -95,13 +95,8 @@ def call_spans(text: str) -> list[tuple[dict[str, Any], int, int]]:
     ]
 
 
-def parse_calls(text: str) -> list[dict[str, Any]] | None:
-    """The calls in ``text`` in the OpenAI ``tool_calls`` shape, or None when it holds none."""
-    return [call for call, _start, _end in call_spans(text)] or None
-
-
 def strip_calls(text: str) -> str:
-    """``text`` without the blocks ``parse_calls`` reads; anything else, a broken block included, stays."""
+    """``text`` without the blocks ``call_spans`` reads; anything else, a broken block included, stays."""
     if OPEN not in text:
         return text
     blocks = _blocks(text)

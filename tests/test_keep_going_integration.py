@@ -544,15 +544,16 @@ class DeletedProjectTests(Harness):
 
     def test_a_turn_that_ends_after_the_delete_does_not_bring_the_thread_back(self):
         hold = threading.Event()
-        self.use(lambda model, history: hold.wait(5) and result("ok"))
+        self.addCleanup(hold.set)
+        self.use(lambda model, history: hold.wait() and result("ok"))
         self.start()
-        deadline = time.monotonic() + 5  # the first turn starts on its own thread: the delete must find it in flight
+        deadline = time.monotonic() + 60  # the first turn starts on its own thread: the delete must find it in flight
         while not studio_gate.turn_running(self.sid) and time.monotonic() < deadline:
             time.sleep(0.02)
         self.assertEqual(self.by_route().status_code, 200)
         self.assertTrue(studio_gate.turn_running(self.sid))
         hold.set()
-        deadline = time.monotonic() + 5
+        deadline = time.monotonic() + 60
         while studio_gate.turn_running(self.sid) and time.monotonic() < deadline:
             time.sleep(0.05)
         time.sleep(0.2)

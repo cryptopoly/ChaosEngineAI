@@ -64,9 +64,6 @@ class TaylorSeerCacheStrategy(CacheStrategy):
     def applies_to(self) -> frozenset[str]:
         return frozenset({"image", "video"})
 
-    def recommended_thresholds(self) -> dict[str, float]:
-        return {"image": 5.0, "video": 4.0}
-
     def apply_diffusers_hook(
         self,
         pipeline: Any,

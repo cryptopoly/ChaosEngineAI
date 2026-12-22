@@ -147,6 +147,25 @@ describe("when Start is offered", () => {
     expect(canStart("   ")).toBe(false);
     expect(canStart("A trailer")).toBe(false);
     expect(canStart("A puppet trailer")).toBe(true);
+    expect(canStart("tea & rain")).toBe(true);
+    expect(canStart("찻집 광고 영상")).toBe(true); // Korean has spaces
+    expect(canStart("찻집 광고")).toBe(false);
+  });
+
+  // Chinese and Japanese have no spaces between words; `null` is a browser that cannot split them.
+  it.each([["the browser's own word splitting", undefined], ["the fallback by characters", null]])("reads Chinese and Japanese with %s", (_name, segmenter) => {
+    for (const brief of [
+      "雨夜里的一家小茶馆", "一只狐狸穿过结冰的湖面。", // zh-CN
+      "雨夜裡的一家小茶館", "一隻狐狸穿過結冰的湖面。", // zh-TW
+      "雨の夜の小さな喫茶店", "キツネが凍った湖を渡る。", "10秒のコマーシャル、海と灯台", // ja
+    ]) expect([brief, canStart(brief, segmenter)]).toEqual([brief, true]);
+    for (const brief of ["茶馆", "预告片", "茶館", "預告片", "猫", "予告編", "コマーシャル", "ミュージックビデオ", "。。。！？", "、 。 ！ ？", "……"]) {
+      expect([brief, canStart(brief, segmenter)]).toEqual([brief, false]);
+    }
+  });
+
+  it("reads marks alone as no words, in any language", () => {
+    expect(canStart("! ? ... -")).toBe(false);
   });
 });
 

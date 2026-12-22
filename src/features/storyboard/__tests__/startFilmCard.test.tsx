@@ -36,6 +36,9 @@ describe("the start card (D0230)", () => {
     const short = card({ initialBrief: "Tea shop" });
     expect(short).toMatch(/<button[^>]*disabled=""[^>]*aria-describedby="start-film-why"[^>]*>Start</);
     expect(short).toContain('id="start-film-why">Write a few more words to start.</p>');
+    // Chinese and Japanese briefs have no spaces.
+    expect(card({ initialBrief: "雨夜里的一家小茶馆" })).not.toContain("start-film-why");
+    expect(card({ initialBrief: "預告片" })).toContain("start-film-why");
     // An empty box says nothing yet; a stopped engine does.
     expect(card()).not.toContain("start-film-why");
     expect(card({ offline: true })).toContain("Start is off until the app&#x27;s engine answers.");

@@ -24,13 +24,27 @@ export const BRIEF_MAX = 4000;
 /** Start waits for this many words. */
 const MIN_WORDS = 3;
 
-function words(text: string): string[] {
-  return text.trim().split(/\s+/).filter(Boolean);
+// Chinese and Japanese put no spaces between words, so what stands between two spaces there is split by the browser's
+// own word rules (`Intl.Segmenter`, not in this TypeScript lib). Without them: a run of katakana is one word, other
+// characters go in pairs, and letters or digits in between are one word.
+interface WordSegmenter { segment(text: string): Iterable<{ isWordLike?: boolean }> }
+const Segmenter = (Intl as { Segmenter?: new (locales: undefined, options: { granularity: "word" }) => WordSegmenter }).Segmenter;
+const browserSegmenter = Segmenter ? new Segmenter(undefined, { granularity: "word" }) : null;
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const ROUGH_WORDS =
+  /[\p{Script=Katakana}ー]+|[\p{Script=Han}\p{Script=Hiragana}]{1,2}|(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{N}])+/gu;
+
+function wordCount(text: string, segmenter: WordSegmenter | null): number {
+  if (!/[\p{L}\p{N}]/u.test(text)) return 0;
+  return text.trim().split(/\s+/).reduce((count, part) => {
+    if (!UNSPACED.test(part)) return count + 1;
+    return count + (segmenter ? [...segmenter.segment(part)].filter((word) => word.isWordLike).length : (part.match(ROUGH_WORDS) ?? []).length);
+  }, 0);
 }
 
 /** Whether the brief says enough to start from. */
-export function canStart(brief: string): boolean {
-  return words(brief).length >= MIN_WORDS;
+export function canStart(brief: string, segmenter: WordSegmenter | null = browserSegmenter): boolean {
+  return wordCount(brief, segmenter) >= MIN_WORDS;
 }
 
 // "Portrait", "landscape" and "square" are also plain words ("a portrait of a king", "the town square"), so they

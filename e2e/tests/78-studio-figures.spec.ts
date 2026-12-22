@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
 import { test, expect } from "./fixtures";
-import { API_BASE, TOKEN, openProject, openProjectTab, seedProject, writeFixtureMedia } from "./helpers";
+import { API_BASE, TOKEN, goToProjects, openProject, openProjectTab, seedProject, writeFixtureMedia } from "./helpers";
 
 // Full review, Studio: typed words save themselves (ST-11), and one job has one time on every screen (ST-12, ST-13,
 // ST-20). No model runs: the estimate route is stood in for with a price a picture and a clip.
@@ -197,6 +197,26 @@ test.describe("ST-12: one time for one job", () => {
     await expect(dialog).toContainText("All of it about 11 min, plus the writing");
     await shoot(page, "rest");
   });
+});
+
+test("Start takes a Chinese or a Japanese brief, which has no spaces, and waits on a single word", async ({ page, request }) => {
+  await goToProjects(page);
+  const brief = page.locator(".start-film__brief");
+  const start = page.locator(".start-film").getByRole("button", { name: "Start", exact: true });
+  for (const text of ["预告片", "預告片", "予告編", "。。。！？"]) {
+    await brief.fill(text);
+    await expect(start).toBeDisabled();
+  }
+  for (const text of ["一只狐狸穿过结冰的湖面。", "一隻狐狸穿過結冰的湖面。", "キツネが凍った湖を渡る。30秒の広告"]) {
+    await brief.fill(text);
+    await expect(start).toBeEnabled();
+  }
+  await start.click();
+  await expect(page.getByLabel("Brief")).toHaveValue("キツネが凍った湖を渡る。30秒の広告");
+  const list = (await (await request.get(`${API_BASE}/api/storyboard/projects`, { headers })).json()).projects as Array<{ id: string; name: string }>;
+  const films = await Promise.all(list.map((item) => load(request, item.id)));
+  const made = films.find((film) => film.plan?.brief?.startsWith("キツネ")) as (Film & { plan: { filmSeconds?: number } }) | undefined;
+  expect(made?.plan.filmSeconds).toBe(30);
 });
 
 // ---- the picture tiles ----

@@ -34,6 +34,8 @@ export interface TypedText {
   /** Put this text in the field and save it. */
   put: (text: string) => void;
   field: {
+    /** Keeps the cursor by the same words when a newer text comes in under it. */
+    ref: (el: HTMLInputElement | HTMLTextAreaElement | null) => void;
     value: string;
     onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
     onBlur: () => void;
@@ -57,9 +59,14 @@ function sendOnClose(story: UseStoryboardResult, [op, args]: TextOp): void {
   }).then(after, () => undefined);
 }
 
+/** Where a place in one text is in the next: the same, or as far from the end when what changed is before it. */
+function placeIn(at: number, before: string, after: string): number {
+  return after.startsWith(before.slice(0, at)) ? at : Math.max(0, after.length - (before.length - at));
+}
+
 export function useTypedText({ story, id, value, op, clean, onPause, show }: TypedTextOptions): TypedText {
   // A field outside a project's page (a test) keeps its own words and saves nothing.
-  const [own] = useState(() => createTypedWords({ projectId: "", send: async () => null, wasStale: () => false }));
+  const [own] = useState(() => createTypedWords({ projectId: "", send: async () => null, failure: () => ({ kind: null, reason: null }) }));
   const words = story.typed ?? own;
   const read = () => words.read(id);
   const state = useSyncExternalStore(words.subscribe, read, read);
@@ -85,10 +92,26 @@ export function useTypedText({ story, id, value, op, clean, onPause, show }: Typ
     };
   }, [unlanded, words, id]);
 
+  // The browser puts the cursor at the end of a value it is given; where it was is read before, and set again after.
+  const box = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  const el = box.current;
+  const cursor = el && document.activeElement === el ? { text: el.value, from: el.selectionStart ?? 0, to: el.selectionEnd ?? 0 } : null;
+  const ref = (next: HTMLInputElement | HTMLTextAreaElement | null) => {
+    box.current = next ?? box.current;
+    if (next && next === el && cursor && next.value !== cursor.text) {
+      next.setSelectionRange(placeIn(cursor.from, cursor.text, next.value), placeIn(cursor.to, cursor.text, next.value));
+    }
+  };
+
+  const shown = (one: string) => show?.(one) ?? one;
+  const old = state?.old ?? null;
+  const discard = () => words.discard(id);
   return {
     text,
     notice: state?.failed
-      ? createElement(UnsavedTextNotice, { entry: { text: show?.(text) ?? text, kind: "failed" }, onPutBack: words.retry, onDismiss: () => words.discard(id) })
+      ? createElement(UnsavedTextNotice, { entry: { text: shown(text), kind: "failed", reason: state.reason ?? undefined }, onPutBack: words.retry, onDismiss: discard })
+      : old !== null
+        ? createElement(UnsavedTextNotice, { entry: { text: shown(old), kind: "changed" }, now: shown(text), onPutBack: () => words.put(id, old), onDismiss: discard })
       : state?.theirs.length
         ? createElement(OtherTextNotice, { texts: state.theirs, show, onUse: (other) => words.put(id, other), onKeepMine: () => words.keepMine(id) })
         : null,
@@ -96,6 +119,7 @@ export function useTypedText({ story, id, value, op, clean, onPause, show }: Typ
     type: (next) => words.type(id, next),
     put: (next) => words.put(id, next),
     field: {
+      ref,
       value: text,
       onChange: (event) => words.type(id, event.target.value),
       onBlur: () => words.leave(id),

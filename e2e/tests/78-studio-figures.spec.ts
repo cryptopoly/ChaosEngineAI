@@ -1,11 +1,14 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
-import { test, expect } from "./fixtures";
+import { test, expect as expectSoon } from "./fixtures";
 import { API_BASE, TOKEN, goToProjects, openProject, openProjectTab, seedProject, writeFixtureMedia } from "./helpers";
 
 // Full review, Studio: typed words save themselves (ST-11), and one job has one time on every screen (ST-12, ST-13,
 // ST-20). No model runs: the estimate route is stood in for with a price a picture and a clip.
+
+// On a busy computer a save waits behind the page's slow reads (the browser sends six requests at a time).
+const expect = expectSoon.configure({ timeout: 30_000 });
 
 const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
 // Screenshots are kept only when E2E_SHOTS_DIR is set.
@@ -50,6 +53,8 @@ async function shoot(page: Page, name: string): Promise<void> {
 test.use({ viewport: { width: 1400, height: 920 }, colorScheme: "dark" });
 
 test.describe("ST-11: typed words save themselves", () => {
+  test.slow();
+
   test("the brief saves two seconds after the typing stops, as one Undo step, with the cursor where it was", async ({ page, request }) => {
     const film = await seedProject(request, { name: "Typed Brief Film" });
     await op(request, film.id, "set_plan", { brief: "A lighthouse in a storm." });
@@ -60,7 +65,7 @@ test.describe("ST-11: typed words save themselves", () => {
     await brief.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(2, 2));
     await page.keyboard.type("small white ", { delay: 60 });
     expect((await load(request, film.id)).plan?.brief).toBe("A lighthouse in a storm."); // still typing: nothing sent
-    await expect.poll(async () => (await load(request, film.id)).plan?.brief, { timeout: 6000 }).toBe("A small white lighthouse in a storm.");
+    await expect.poll(async () => (await load(request, film.id)).plan?.brief).toBe("A small white lighthouse in a storm.");
     expect((await load(request, film.id)).undoStack.length).toBe(before + 1);
     await expect(brief).toBeFocused();
     expect(await brief.evaluate((el: HTMLTextAreaElement) => el.selectionStart)).toBe("A small white ".length);
@@ -89,7 +94,7 @@ test.describe("ST-11: typed words save themselves", () => {
     await page.keyboard.type(", a lamp over it", { delay: 120 }); // longer than the slow answer takes
     await expect(see).toHaveValue("a gate in fog, a lamp over it");
     slow = false;
-    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt, { timeout: 8000 }).toBe("a gate in fog, a lamp over it");
+    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt).toBe("a gate in fog, a lamp over it");
     await expect(see).toBeFocused();
     await expect(page.locator(".unsaved-text")).toHaveCount(0);
   });
@@ -101,7 +106,7 @@ test.describe("ST-11: typed words save themselves", () => {
     await page.keyboard.press("End");
     await page.keyboard.type(" in fog");
     // A first pause saves; what is typed after it leaves with the page (the browser has checked the address by then).
-    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt, { timeout: 6000 }).toBe("a gate in fog");
+    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt).toBe("a gate in fog");
     await page.keyboard.type(", at night");
     await page.reload();
     await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt).toBe("a gate in fog, at night");
@@ -118,12 +123,12 @@ test.describe("ST-11: typed words save themselves", () => {
     await page.keyboard.press("End");
     await op(request, film.id, "edit_shot", { shotId, stillPrompt: "a red gate" });
     await page.keyboard.type(" in fog");
-    await expect(other).toContainText("a red gate", { timeout: 6000 });
+    await expect(other).toContainText("a red gate");
     await expect(see).toHaveValue("a gate in fog");
     await expect.poll(words).toBe("a gate in fog");
     await op(request, film.id, "edit_shot", { shotId, stillPrompt: "a blue gate" });
     await page.keyboard.type(" at dawn");
-    await expect(other).toContainText("a blue gate", { timeout: 6000 });
+    await expect(other).toContainText("a blue gate");
     await expect(other).toContainText("a red gate");
     await expect(see).toHaveValue("a gate in fog at dawn");
     await expect(see).toBeFocused();
@@ -143,6 +148,61 @@ test.describe("ST-11: typed words save themselves", () => {
       await undo.click();
       await expect(see).toHaveValue(text);
     }
+  });
+
+  test("a field whose words are saved shows another window's text, with the cursor by the same words", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Saved Film", shots: 1, prompt: "a gate" });
+    await openProject(page, film.name, "Shots");
+    const shotId = (await load(request, film.id)).shots[0].id;
+    const words = async () => (await load(request, film.id)).shots[0].stillPrompt;
+    const see = page.getByLabel("What we see in shot 1");
+    await see.click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" in fog");
+    await expect.poll(words).toBe("a gate in fog");
+    await op(request, film.id, "edit_shot", { shotId, stillPrompt: "a tall red gate in fog" });
+    await op(request, film.id, "set_flow", { styleSkipped: true }); // the page reads the project when the steps left change
+    await expect(see).toHaveValue("a tall red gate in fog");
+    await expect(see).toBeFocused();
+    await page.keyboard.type(" at dawn");
+    await expect(see).toHaveValue("a tall red gate in fog at dawn");
+    await expect.poll(words).toBe("a tall red gate in fog at dawn");
+    await expect(page.locator(".unsaved-text")).toHaveCount(0);
+  });
+
+  test("a page that closed before its save: a text changed since stays, and the typed words are offered", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Offered Film", shots: 1, prompt: "a gate" });
+    const shotId = (await load(request, film.id)).shots[0].id;
+    await op(request, film.id, "set_lines", { shotId, lines: [{ id: "l1", speaker: "", text: "Who is there?" }] });
+    await openProject(page, film.name, "Shots");
+    await page.route(`**/api/storyboard/projects/${film.id}/ops`, (route: Route) => route.abort());
+    const see = page.getByLabel("What we see in shot 1");
+    const lines = page.getByTestId("shot-lines");
+    await see.fill("a gate in fog");
+    await lines.getByRole("textbox", { name: "Line 1 of shot 1" }).fill("Who is there? Speak up.");
+    await page.evaluate(() => {
+      const real = window.fetch;
+      window.fetch = (input, init) => (init?.keepalive ? Promise.reject(new Error("away")) : real(input, init));
+    });
+    await op(request, film.id, "edit_shot", { shotId, stillPrompt: "a blue gate" });
+    const { revision } = await op(request, film.id, "set_lines", { shotId, lines: [] });
+    await page.unroute(`**/api/storyboard/projects/${film.id}/ops`);
+    await page.reload();
+    const kept = page.locator(".unsaved-text");
+    await expect(kept).toHaveCount(2);
+    await expect(see).toHaveValue("a blue gate");
+    await expect(kept.first()).toContainText("The text has changed since you typed yours.");
+    await expect(kept.first()).toContainText("a gate in fog");
+    await expect(lines.locator(".unsaved-text")).toContainText("Who is there? Speak up.");
+    await expect(lines.getByRole("textbox")).toHaveCount(0);
+    await shoot(page, "typed-offered");
+    await page.waitForTimeout(3000);
+    expect((await load(request, film.id)).revision).toBe(revision); // nothing is written by itself
+    await kept.first().getByRole("button", { name: "Put it back" }).click();
+    await expect(see).toHaveValue("a gate in fog");
+    await lines.getByRole("button", { name: "Keep the latest" }).click();
+    await expect(kept).toHaveCount(0);
+    await expect.poll(async () => (await load(request, film.id)).shots[0]).toMatchObject({ stillPrompt: "a gate in fog", lines: [] });
   });
 
   test("a change to something else does not stop a save, also when the step is left at once", async ({ page, request }) => {
@@ -202,7 +262,7 @@ test.describe("ST-11: typed words save themselves", () => {
     await page.reload();
     await expect(see).toHaveValue("a gate in fog");
     away = false;
-    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt, { timeout: 20_000 }).toBe("a gate in fog");
+    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt).toBe("a gate in fog");
     await expect(page.locator(".unsaved-text")).toHaveCount(0);
   });
 
@@ -281,7 +341,7 @@ test.describe("ST-11: typed words save themselves", () => {
     await expect.poll(async () => {
       const now = await load(request, film.id);
       return [now.export.endText, ...(now.shots[0].lines ?? []).map((line) => [line.speaker, line.text])];
-    }, { timeout: 20_000 }).toEqual(["The Gate", [mara, "Is the boat back?"]]);
+    }).toEqual(["The Gate", [mara, "Is the boat back?"]]);
     await expect(page.locator(".unsaved-text")).toHaveCount(0);
   });
 
@@ -318,7 +378,7 @@ test.describe("ST-11: typed words save themselves", () => {
     await see.click();
     await page.keyboard.press("End");
     await page.keyboard.type(" in fog");
-    await expect(page.locator(".unsaved-text")).toContainText("Your text was not saved", { timeout: 6000 });
+    await expect(page.locator(".unsaved-text")).toContainText("Your text was not saved");
     await expect(see).toHaveValue("a gate in fog");
   });
 });

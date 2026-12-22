@@ -20,7 +20,7 @@ import type { UseStoryboardResult } from "../../useStoryboard";
 import { useTypedText, type TypedTextOptions } from "../useTypedText";
 
 /** What the backend does with a save: takes it, is away, or refuses it because of a change to another field or to this one. */
-type Answer = "ok" | "failed" | "other field" | { elsewhere: string };
+type Answer = "ok" | "failed" | "other field" | { elsewhere: string } | { refused: string };
 interface Project { name: string; revision: number; plan: { brief: string }; shots: never[] }
 
 const kept = () => page.storage.get("chaosengine.studio.typedWords") ?? null;
@@ -36,7 +36,7 @@ function openWindow(server = backend(), over: Partial<TypedTextOptions> = {}) {
   let project = read();
   const ops: string[] = [];
   const waiting: Array<(how: Answer) => Promise<void>> = [];
-  let stale = false;
+  let failure: { kind: "conflict" | "failed" | null; reason: string | null } = { kind: null, reason: null };
   const change = (text: string) => { server.text = text; server.revision += 1; server.held.push(text); };
   const draw = async () => {
     typed.see(project as never);
@@ -45,7 +45,7 @@ function openWindow(server = backend(), over: Partial<TypedTextOptions> = {}) {
   };
   const typed = createTypedWords({
     projectId: "p 1",
-    wasStale: () => stale,
+    failure: () => failure,
     send: (build) => {
       const edit = build(project as never) as [string, { brief?: string; name?: string }] | null;
       if (!edit) return Promise.resolve(null);
@@ -53,11 +53,12 @@ function openWindow(server = backend(), over: Partial<TypedTextOptions> = {}) {
       ops.push(text);
       return new Promise((resolve) => {
         waiting.push(async (how) => {
-          stale = how !== "ok" && how !== "failed";
+          const refused = typeof how === "object" && "refused" in how ? how.refused : null;
+          failure = { kind: how === "ok" ? null : how === "failed" || refused ? "failed" : "conflict", reason: refused };
           if (how === "other field") server.revision += 1;
-          else if (typeof how === "object") change(how.elsewhere);
+          else if (typeof how === "object" && "elsewhere" in how) change(how.elsewhere);
           else if (how === "ok") change(text);
-          if (how !== "failed") project = read();
+          if (failure.kind !== "failed") project = read();
           resolve(how === "ok" ? project as never : null);
           await vi.advanceTimersByTimeAsync(0);
           await draw();
@@ -78,6 +79,7 @@ function openWindow(server = backend(), over: Partial<TypedTextOptions> = {}) {
     get theirs() { return this.notice?.props.texts ?? []; },
     get field() { return field!.now.field; },
     put: (text: string) => field!.now.put(text),
+    redraw: () => field!.rerender(),
     async type(text: string) {
       field!.now.field.onChange({ target: { value: text } } as never);
       await vi.advanceTimersByTimeAsync(0);
@@ -248,17 +250,69 @@ describe("this text changed elsewhere", () => {
     expect(at.theirs).toEqual(["theirs"]);
   });
 
-  it("after a pause that saved, with the cursor still in the field: the words are not replaced", async () => {
+  it("words that are saved are no longer the person's own: with the cursor still in the field the newer text shows", async () => {
     const at = openWindow();
     await at.type("mine");
     await at.wait(SAVE_PAUSE_MS);
     await at.answer();
     await at.elsewhere("theirs");
-    expect(at.text).toBe("mine");
-    expect(at.theirs).toEqual(["theirs"]);
+    expect(at.text).toBe("theirs");
+    expect(at.notice).toBeNull();
+    await at.wait(SAVE_PAUSE_MS * 2);
+    await at.leave();
+    expect(at.ops).toEqual(["mine"]);
+    expect(at.server.held).toEqual(["old", "mine", "theirs"]);
+  });
+
+  it("typing on in the newer text saves that, with nothing to choose", async () => {
+    const at = openWindow();
+    await at.type("mine");
     await at.wait(SAVE_PAUSE_MS);
     await at.answer();
-    expect(at.server.held).toEqual(["old", "mine", "theirs", "mine"]);
+    await at.elsewhere("theirs");
+    await at.type("theirs, and mine");
+    await at.wait(SAVE_PAUSE_MS);
+    await at.answer();
+    expect(at.server.held).toEqual(["old", "mine", "theirs", "theirs, and mine"]);
+    expect(at.notice).toBeNull();
+  });
+
+  it("a key typed over the older text before the newer one was read: both are there", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.wait(SAVE_PAUSE_MS);
+    await at.answer();
+    await at.type("mine, on");
+    await at.elsewhere("theirs");
+    expect(at.text).toBe("mine, on");
+    expect(at.theirs).toEqual(["theirs"]);
+  });
+
+  it("the cursor stays by the same words when a newer text comes in under it", async () => {
+    const at = openWindow(backend("a gate in fog"));
+    const box = { value: "a gate in fog", selectionStart: 6, selectionEnd: 6, setSelectionRange(from: number, to: number) { this.selectionStart = from; this.selectionEnd = to; } };
+    /** The browser: the new value is in the box with the cursor at its end when React hands the box over. */
+    const show = async (text: string) => {
+      const before = at.field.ref;
+      await at.elsewhere(text);
+      expect(at.text).toBe(text);
+      box.value = text;
+      box.setSelectionRange(text.length, text.length);
+      before(null);
+      at.field.ref(box as never);
+    };
+    at.field.ref(box as never);
+    (page.document as unknown as { activeElement: unknown }).activeElement = box;
+    at.redraw();
+    await show("a gate in fog, at dawn");
+    expect(box.selectionStart).toBe(6); // after "a gate"
+    at.redraw();
+    await show("a red gate in fog, at dawn");
+    expect(box.selectionStart).toBe("a red gate".length);
+    (page.document as unknown as { activeElement: unknown }).activeElement = null;
+    at.redraw();
+    await show("fog");
+    expect(box.selectionStart).toBe(3); // not in the field: left alone
   });
 
   it("twice in a row: neither side is lost, the newest first", async () => {
@@ -397,7 +451,7 @@ describe("the backend is away", () => {
     }
     await at.wait(60_000);
     expect(at.waiting).toHaveLength(0);
-    expect(JSON.parse(kept()!)["p 1"]["overview:brief"]).toEqual({ text: "mine", base: "old" });
+    expect(JSON.parse(kept()!)["p 1"]["overview:brief"]).toEqual({ text: "mine", over: ["old"] });
     at.openStep();
     expect(at.text).toBe("mine");
     expect(at.notice).not.toBeNull();
@@ -406,6 +460,17 @@ describe("the backend is away", () => {
     await at.answer();
     expect(at.server.text).toBe("mine");
     expect(kept()).toBeNull();
+  });
+
+  it("a save the backend refuses says why, not that it did not answer", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.leave();
+    await at.answer({ refused: "set_plan: brief: String should have at most 4000 characters" });
+    expect(at.notice!.props.entry).toEqual({ text: "mine", kind: "failed", reason: "set_plan: brief: String should have at most 4000 characters" });
+    await at.wait(RETRY_MS[0]);
+    await at.answer("failed");
+    expect(at.notice!.props.entry).toEqual({ text: "mine", kind: "failed" });
   });
 
   it("Discard my text shows the project's again", async () => {
@@ -542,16 +607,99 @@ describe("the page goes away", () => {
     expect(kept()).toBeNull();
   });
 
-  it("the text changed elsewhere before it opened again: both are there", async () => {
+  it("the text changed since: it stays, nothing is written, and the words are offered until the person decides", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    page.window.dispatchEvent(new Event("pagehide"));
+    Object.assign(at.server, { text: "theirs", revision: 9 });
+    let next = openWindow(at.server);
+    for (const _again of [1, 2]) { // also after a second reload
+      await next.wait(60_000);
+      expect(next.ops).toEqual([]);
+      expect(next.text).toBe("theirs");
+      expect(next.notice!.props.entry).toEqual({ text: "mine", kind: "changed" });
+      expect(next.notice!.props.now).toBe("theirs");
+      next = openWindow(at.server);
+    }
+    // New words are saved; the offer stays.
+    await next.type("theirs too");
+    await next.leave();
+    await next.answer();
+    expect(next.notice!.props.entry.text).toBe("mine");
+    expect(JSON.parse(kept()!)["p 1"]["overview:brief"]).toEqual({ old: "mine" });
+    next.notice!.props.onPutBack();
+    await next.wait(0);
+    await next.answer();
+    expect(next.server.text).toBe("mine");
+    expect(next.notice).toBeNull();
+    expect(kept()).toBeNull();
+  });
+
+  it("the text changed elsewhere while the save kept failing: also offered, though this page had read it", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.leave();
+    await at.answer("failed");
+    await at.elsewhere("theirs");
+    page.window.dispatchEvent(new Event("pagehide"));
+    const next = openWindow(at.server);
+    await next.wait(60_000);
+    expect(next.ops).toEqual([]);
+    expect(next.text).toBe("theirs");
+    expect(next.notice!.props.entry).toEqual({ text: "mine", kind: "changed" });
+  });
+
+  it("an earlier save of one's own that landed as the page went is no change: the words after it are saved", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.wait(SAVE_PAUSE_MS); // on its way
+    await at.type("mine, on");
+    page.window.dispatchEvent(new Event("pagehide"));
+    Object.assign(at.server, { text: "mine", revision: at.server.revision + 1 });
+    const next = openWindow(at.server);
+    await next.wait(0);
+    await next.answer();
+    expect(next.server.text).toBe("mine, on");
+    expect(next.notice).toBeNull();
+    expect(kept()).toBeNull();
+  });
+
+  it("Keep the latest gives the words up", async () => {
     const at = openWindow();
     await at.type("mine");
     page.window.dispatchEvent(new Event("pagehide"));
     Object.assign(at.server, { text: "theirs", revision: 9 });
     const next = openWindow(at.server);
     await next.wait(0);
-    await next.answer();
-    expect(next.text).toBe("mine");
-    expect(next.theirs).toEqual(["theirs"]);
+    next.notice!.props.onDismiss();
+    await next.wait(0);
+    expect(next.notice).toBeNull();
+    expect(next.text).toBe("theirs");
+    expect(next.ops).toEqual([]);
+    expect(kept()).toBeNull();
+  });
+
+  it("a line removed elsewhere is offered, not put back", () => {
+    page.storage.set("chaosengine.studio.typedWords", JSON.stringify({ p: { "lines:s1:l1": { text: "r1\nIs it back?", over: ["r1\nIs it"] } } }));
+    const send = vi.fn(async () => null);
+    const typed = createTypedWords({ projectId: "p", send, failure: () => ({ kind: null, reason: null }) });
+    typed.see({ revision: 1, shots: [{ id: "s1", lines: [] }], references: { characters: [] } } as never);
+    expect(send).not.toHaveBeenCalled();
+    expect(typed.read("lines:s1:l1")).toMatchObject({ text: "", old: "r1\nIs it back?" });
+    expect(typed.unsaved("lines:s1:")).toBe(JSON.stringify([["l1", ""]]));
+  });
+
+  it("a deleted project's words leave the storage, and stay out", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.leave();
+    await at.answer("failed");
+    expect(kept()).not.toBeNull();
+    at.typed.forget();
+    expect(kept()).toBeNull();
+    await at.wait(60_000);
+    expect(at.ops).toHaveLength(1);
+    expect(kept()).toBeNull();
   });
 
   it("words that arrived after all are not sent twice", async () => {

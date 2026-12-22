@@ -51,6 +51,7 @@ export function mountHook<R>(hook: () => R) {
       if (!same(c.deps, deps)) c.next = fn;
       c.deps = deps;
     },
+    useLayoutEffect: (fn: () => unknown, deps?: unknown[]) => hooks.useEffect(fn, deps),
   };
   function render() {
     at = 0;

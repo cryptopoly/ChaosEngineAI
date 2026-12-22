@@ -3,7 +3,7 @@
  * server returns (no optimistic updates), undo / redo, and batch polling. A 409 from a stale revision
  * adopts the project the server sent and raises a short notice instead of an error.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   StoryboardApiError,
   cancelStoryboardBatch,
@@ -275,11 +275,15 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     return landed ? projectRef.current : null;
   };
   const [typed] = useState(() => createTypedWords({
-    projectId: projectId ?? "", send: (build) => saveWords.current(build), wasStale: () => unsaved.lastFailure === "conflict",
+    projectId: projectId ?? "", send: (build) => saveWords.current(build), failure: () => ({ kind: unsaved.lastFailure, reason: unsaved.lastReason }),
   }));
-  useEffect(() => {
+  // With the drawing, not after it: a key pressed in between would be typed over a text `typed` does not know.
+  useLayoutEffect(() => {
     if (project) typed.see(project);
   }, [project, typed]);
+  useEffect(() => {
+    if (notFound) typed.forget();
+  }, [notFound, typed]);
   useEffect(() => {
     if (enabled) typed.retry(); // the backend is back
   }, [enabled, typed]);

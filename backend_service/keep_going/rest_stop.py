@@ -3,7 +3,8 @@ and Carry on goes on from there.
 
 Stop pauses every batch of the project (its steps left stay on the record, also across a restart) and drops what the
 candidate pictures, the spoken lines and the ambience have not made yet: the next run makes only what is missing.
-The picture, clip, line or bed being made now is finished and kept, and so is the music (one take).
+The picture, clip, line or bed being made now is finished and kept, and so is the music (one take). What only waits
+behind another job leaves the queue at once.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ def _jobs(project_id: str) -> list[tuple[Any, Any]]:
 def halt(project_id: str) -> None:
     """Nothing new starts for the project after the step being made. Not a failure: the marks a failed step leaves
     are dropped, so Carry on makes what is left instead of saying it was stopped."""
+    from backend_service.helpers.job_queue import HEAVY_JOBS
     from backend_service.keep_going import rest
 
     with rest._LOCK:  # noqa: SLF001
@@ -43,6 +45,7 @@ def halt(project_id: str) -> None:
         batch.pause()
     for module, run in _jobs(project_id):
         module.cancel(run.job.id)
+    HEAVY_JOBS.cancel_waiting(batch=rest.music_batch(project_id))
 
 
 def ending(project_id: str) -> bool:

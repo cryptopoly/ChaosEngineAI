@@ -10,11 +10,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+from backend_service.helpers.job_queue import HEAVY_JOBS
 from backend_service.keep_going import rest, rest_stop
 from backend_service.keep_going.controller import KeepGoing
 from backend_service.keep_going.nudge import TurnOutcome
 from backend_service.keep_going.rest import RestAdapter
-from backend_service.storyboard import ambience, candidates, spoken
+from backend_service.storyboard import ambience, batch_turn, candidates, spoken
 from backend_service.storyboard.batch import Batch
 from backend_service.storyboard.models import BatchRecord, BatchResult
 from backend_service.storyboard.store import ProjectStore
@@ -443,6 +444,146 @@ class MadeMeanwhileTests(StopCase):
         project = self.op(project, "add_shot", title="mine", startFrom="upload")
         project = self.carry_on(project)
         self.assertEqual(self.gens.made(), [project.shots[0].id, project.shots[2].id])
+
+
+class QueuedGenerators(SlowGenerators):
+    """Makes its clips in the shared heavy slot, as the studio's makers do."""
+
+    def make_clip(self, shot, project, still):
+        batch = batch_turn._STEP.batch  # noqa: SLF001
+        with HEAVY_JOBS.slot("video", "storyboard", batch_turn.job_label(project, shot, "clip"), batch=batch.id):
+            batch_turn.slot_held()
+            return super().make_clip(shot, project, still)
+
+
+class WaitingStepTests(StopCase):
+    """A step that only waits behind another job is taken out of the queue at once; the one being made is finished."""
+
+    def setUp(self):
+        super().setUp()
+        self.gens = QueuedGenerators(self.src)
+        self.gens.go.release(99)
+
+    def waits(self, count=1, batch=None):
+        for _ in range(500):
+            if len(HEAVY_JOBS.snapshot()["waiting"]) == count:
+                return
+            time.sleep(0.01)
+        self.fail((HEAVY_JOBS.snapshot(), batch and batch.record().results))
+
+    def test_stop_ends_at_once_and_carry_on_makes_the_clip(self):
+        project = self.film_with_pictures()
+        with HEAVY_JOBS.slot("video", "ui", "another film"):
+            self.begin(project)
+            self.waits()
+            self.ctrl.stop(self.sid, "user_stopped")
+            self.ended()
+            self.assertFalse(rest_stop.ending(project.id))
+            self.waits(0)
+            self.assertFalse(HEAVY_JOBS.held().stop_asked)
+        saved = self.store.load(project.id)
+        self.assertEqual([[r.state for r in b.results] for b in saved.batches], [["queued", "queued"], ["queued"]])
+        self.assertEqual((self.states(project.id), self.gens.made()), (["paused", "paused"], []))
+        self.assertEqual({s.status for s in saved.shots}, {"done"})  # their pictures
+        self.ctrl.resume(self.sid, grant_mode="auto", hours=2, app_request=object())
+        for _ in range(4):
+            self.ended()
+            self.ctrl.poll_waiting()
+        self.assertEqual(self.gens.made(), [s.id for s in project.shots])
+
+    def test_a_step_that_was_about_to_ask_for_its_turn_does_not(self):
+        project = self.film_with_pictures(1)
+        batch = self.batch(project.id)
+        batch.start(None)
+        with HEAVY_JOBS.slot("video", "ui", "another film"), \
+                mock.patch.object(batch, "_start_image", side_effect=lambda *a: batch.pause() and None):
+            batch.start_thread()
+            self.ended()
+        self.assertEqual((self.states(project.id), self.gens.made()), (["paused"], []))
+
+    def test_the_clip_being_made_is_not_asked_to_stop(self):
+        project = self.film_with_pictures(1)
+        self.gens.go = threading.Semaphore(0)
+        batch = self.batch(project.id)
+        batch.start(None)
+        batch.start_thread()
+        self.assertTrue(self.gens.started.acquire(timeout=10))
+        batch.pause()
+        self.assertFalse(HEAVY_JOBS._running.stop_asked)  # noqa: SLF001
+        self.gens.go.release()
+        self.ended()
+        self.assertTrue(self.store.load(project.id).shots[0].active().clip)
+
+    def test_a_clip_that_is_made_is_kept_when_its_check_or_its_second_try_waits(self):
+        for waiting in ("check", "second try"):
+            project = self.film_with_pictures(1)
+            made, other = [], threading.Event()
+
+            def make_clip(shot, p, still, made=made):
+                path, info = QueuedGenerators.make_clip(self.gens, shot, p, still)
+                made.append(path)
+                return path, {**info, "speech": {"lines": [{"id": "l_1", "text": "Hello there my friend"}]}}
+
+            def hear(_path, waiting=waiting):
+                if waiting == "check":
+                    self.other_job(other)
+                    with HEAVY_JOBS.slot("voice", "storyboard", "checking", batch=batch.id):
+                        self.fail("not after Stop")
+                self.other_job(other)
+                return {"text": "", "spans": []}
+
+            batch = self.batch(project.id)
+            batch.make_clip, batch.hear = make_clip, hear
+            batch.start(None)
+            batch.start_thread()
+            self.waits(1, batch)
+            batch.pause()
+            self.ended()
+            other.set()
+            take = self.store.load(project.id).shots[0].active()
+            self.assertEqual((len(made), bool(take.clip)), (1, True), waiting)
+            self.assertEqual(take.speech.ok, None if waiting == "check" else False)
+
+    def other_job(self, end):
+        """Another job takes the slot and keeps it until ``end``."""
+        got = threading.Event()
+
+        def run():
+            with HEAVY_JOBS.slot("video", "ui", "another film"):
+                got.set()
+                end.wait(10)
+
+        threading.Thread(target=run, daemon=True).start()
+        self.assertTrue(got.wait(10))
+
+    def test_music_that_only_waits_is_left_for_carry_on(self):
+        project = self.film_with_pictures(1)
+        made = []
+
+        def make(_request, _pid, *_a, **_kw):
+            with HEAVY_JOBS.slot("music", "ui", "Score"):
+                made.append(1)
+            return {"project": project}
+
+        with mock.patch("backend_service.storyboard.score.make", side_effect=make):
+            with HEAVY_JOBS.slot("video", "ui", "another film"):
+                rest.start_music(None, self.store, project.id)
+                self.waits()
+                rest_stop.halt(project.id)
+                self.waits(0)
+                for _ in range(500):
+                    if not rest_stop.ending(project.id):
+                        break
+                    time.sleep(0.01)
+                self.assertFalse(rest_stop.ending(project.id))
+            self.assertIsNone(rest._music_failed(project.id))  # noqa: SLF001 - Carry on makes it, with no "cancelled"
+            self.assertEqual(made, [])
+            rest.start_music(None, self.store, project.id)
+            for _ in range(500):
+                if not rest_stop.ending(project.id):
+                    break
+                time.sleep(0.01)
+        self.assertEqual(made, [1])
 
 
 del RestCase, can_make  # not collected here again

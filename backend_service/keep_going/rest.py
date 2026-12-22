@@ -710,13 +710,20 @@ def _clips_failed(project: Any) -> str | None:
     return None
 
 
-_MUSIC: dict[str, dict[str, Any]] = {}  # project id -> {"state": running | done | failed, "error"} (B1525 fix C)
+_MUSIC: dict[str, dict[str, Any]] = {}  # project id -> {"state": running | done | stopped | failed, "error"} (B1525 fix C)
+
+
+def music_batch(project_id: str) -> str:
+    """What the job queue knows the film's music by, so Stop finds it while it waits."""
+    return f"rest-music-{project_id}"
 
 
 def start_music(app_request: Any, store: Any, project_id: str) -> None:
     """Make the film's music the way the Timeline's Make music does (``score.make``: one take from the brief's words,
     put on the music lane), in a thread, and mark it the writer's pick. No writing first, so the writer that stepped
     aside for the lines and the ambience stays out (B1525 fix C)."""
+    from backend_service.helpers.job_queue import HEAVY_JOBS
+    from backend_service.progress import GenerationCancelled
     from backend_service.storyboard import score
 
     with _LOCK:
@@ -724,11 +731,15 @@ def start_music(app_request: Any, store: Any, project_id: str) -> None:
 
     def run() -> None:
         try:
-            project = score.make(app_request, project_id, 1, None, None, place=True)["project"]
+            label = f"Score for {store.load(project_id).name}"[:60]
+            with HEAVY_JOBS.slot("music", "ui", label, batch=music_batch(project_id)):  # ``score.make`` runs inside it
+                project = score.make(app_request, project_id, 1, None, None, place=True)["project"]
             made = [a.id for a in project.audio if a.kind == "music" and a.status == "ok"]
             if made:
                 mark(store, project_id, made)
             outcome: dict[str, Any] = {"state": "done", "error": None}
+        except GenerationCancelled:  # Stop, while it waited: nothing was made and nothing failed
+            outcome = {"state": "stopped", "error": None}
         except Exception as exc:  # noqa: BLE001 - said once by the next read
             detail = getattr(exc, "detail", None)
             if isinstance(detail, dict):

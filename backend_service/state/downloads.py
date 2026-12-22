@@ -88,6 +88,17 @@ def _companion_downloaded_bytes(repo: str) -> int:
     return sum(_hf_repo_downloaded_bytes(c_repo, c_patterns) for c_repo, c_patterns in _counted_companions(repo))
 
 
+def _stop_process(process: subprocess.Popen[str]) -> None:
+    if process.poll() is not None:
+        return
+    try:
+        process.terminate()
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=5)
+
+
 def start_download(
     state: ChaosEngineState,
     repo: str,
@@ -97,15 +108,6 @@ def start_download(
 ) -> dict[str, Any]:
     """Start (or resume) a repo download. ``model_file`` names one quant of a GGUF repo by its first part: only
     its parts, one projector and the matching drafters are fetched (``hub_selection``)."""
-    from backend_service.helpers.huggingface import (
-        _friendly_hf_download_error,
-        _hf_repo_downloaded_bytes,
-        _hf_repo_preflight_size_gb,
-        _hub_repo_files,
-    )
-    from backend_service.helpers.companions import companion_downloads
-    from backend_service.helpers.text_gguf import matched_size_bytes, text_repo_allow_patterns
-
     if not _HF_REPO_PATTERN.match(repo):
         raise HTTPException(
             status_code=400,
@@ -118,13 +120,76 @@ def start_download(
         licence_gate.require_repo(repo)
     except licence_gate.LicenceGateError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from None
-    if repo in state._downloads and state._downloads[repo].get("state") == "downloading":
-        if model_file and state._downloads[repo].get("file") != model_file:
-            raise HTTPException(
-                status_code=409,
-                detail="Another download from this repository is running. Pause it before picking a different file.",
-            )
-        return state._downloads[repo]
+    # The repo is taken before the slow Hub lookup, so a second request meanwhile starts no second download (BC-08).
+    download_token = uuid.uuid4().hex
+    with state._lock:
+        previous = state._downloads.get(repo)
+        if previous is not None and previous.get("state") == "downloading":
+            if model_file and previous.get("file") != model_file:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Another download from this repository is running. Pause it before picking a different file.",
+                )
+            return previous
+        state._downloads[repo] = {
+            "repo": repo,
+            "progress": 0.0,
+            "downloadedGb": 0.0,
+            "totalGb": None,
+            **(previous or {}),
+            "state": "downloading",
+            "error": None,
+            **({"file": model_file} if model_file else {}),
+        }
+        state._download_cancel[repo] = False
+        state._download_tokens[repo] = download_token
+    try:
+        return _start_reserved(state, repo, download_token, allow_patterns, validation_error_fn, model_file)
+    except BaseException:
+        with state._lock:
+            if state._download_tokens.get(repo) == download_token:
+                state._download_tokens.pop(repo, None)
+                state._download_cancel.pop(repo, None)
+                if previous is None:
+                    state._downloads.pop(repo, None)
+                else:
+                    state._downloads[repo] = previous
+        raise
+
+
+def _start_reserved(
+    state: ChaosEngineState,
+    repo: str,
+    download_token: str,
+    allow_patterns: list[str] | None,
+    validation_error_fn: Callable[[str], str | None] | None,
+    model_file: str | None,
+) -> dict[str, Any]:
+    """Size the download and start its worker. ``download_token`` holds the repo; a pause, a delete or a newer
+    start meanwhile takes it back, and then nothing starts."""
+    from backend_service.helpers.huggingface import (
+        _friendly_hf_download_error,
+        _hf_repo_downloaded_bytes,
+        _hf_repo_preflight_size_gb,
+        _hub_repo_files,
+    )
+    from backend_service.helpers.companions import companion_downloads
+    from backend_service.helpers.text_gguf import matched_size_bytes, text_repo_allow_patterns
+
+    def _stopped() -> bool:
+        with state._lock:
+            return state._download_cancel.get(repo, False) or state._download_tokens.get(repo) != download_token
+
+    def _stopped_record() -> dict[str, Any]:
+        """The record after a pause, a delete or a newer start took this download's place."""
+        with state._lock:
+            if state._download_tokens.get(repo) == download_token:
+                state._download_tokens.pop(repo, None)
+                state._download_cancel.pop(repo, None)
+            return state._downloads.get(repo) or {
+                "repo": repo, "state": "cancelled", "progress": 0.0, "downloadedGb": downloaded_gb,
+                "totalGb": total_gb, "error": None,
+            }
 
     # A video or image row that pins its files (LTX-2.5: 71 GB of a 162 GB repo, FLUX.2 Dev: 112.8 of 177.6 GB)
     # sizes the bar with the catalog's download size, never the cached Hub total of the whole repo. Catalog GB
@@ -161,6 +226,8 @@ def start_download(
             "error": friendly_error,
         }
         with state._lock:
+            if _stopped():
+                return _stopped_record()
             state._downloads[repo] = failed_status
             state._download_cancel.pop(repo, None)
             state._download_processes.pop(repo, None)
@@ -265,10 +332,7 @@ def start_download(
         initial_progress = min(0.99, downloaded_gb / float(total_gb))
     elif downloaded_gb > 0:
         initial_progress = 0.01
-    if selection is not None:
-        hub_selection.write(repo, selection)
-    download_token = uuid.uuid4().hex
-    state._downloads[repo] = {
+    record = {
         "repo": repo,
         "state": "downloading",
         "progress": initial_progress,
@@ -277,8 +341,12 @@ def start_download(
         "error": None,
         **({"file": selection["file"], "label": selection["label"]} if selection is not None else {}),
     }
-    state._download_cancel[repo] = False
-    state._download_tokens[repo] = download_token
+    with state._lock:
+        if _stopped():
+            return _stopped_record()
+        if selection is not None:
+            hub_selection.write(repo, selection)
+        state._downloads[repo] = record
     state.add_log(
         "library",
         "info",
@@ -308,6 +376,21 @@ def start_download(
                         current["progress"] = min(0.99, downloaded_gb_local / float(total))
                     elif downloaded_gb_local > 0:
                         current["progress"] = max(float(current.get("progress") or 0.0), 0.01)
+
+        def _mark_paused() -> None:
+            downloaded_gb_local = _bytes_to_gb(_scoped_downloaded_bytes())
+            with state._lock:
+                current = state._downloads.get(repo)
+                if current is None or state._download_tokens.get(repo) != download_token:
+                    return
+                current["state"] = "cancelled"
+                current["error"] = None
+                current["downloadedGb"] = downloaded_gb_local
+                total = current.get("totalGb")
+                if isinstance(total, (int, float)) and total > 0:
+                    current["progress"] = min(0.99, downloaded_gb_local / float(total))
+                elif downloaded_gb_local > 0:
+                    current["progress"] = max(float(current.get("progress") or 0.0), 0.01)
 
         monitor = threading.Thread(target=_progress_worker, daemon=True)
         monitor.start()
@@ -377,19 +460,8 @@ def start_download(
                         state._download_processes[repo] = process
 
                 while True:
-                    with state._lock:
-                        cancel_requested = state._download_cancel.get(repo, False)
-                        token_matches = state._download_tokens.get(repo) == download_token
-                    if not token_matches:
-                        return
-                    if cancel_requested:
-                        if process.poll() is None:
-                            try:
-                                process.terminate()
-                                process.wait(timeout=5)
-                            except subprocess.TimeoutExpired:
-                                process.kill()
-                                process.wait(timeout=5)
+                    if _stopped():
+                        _stop_process(process)
                         break
                     if process.poll() is not None:
                         break
@@ -398,24 +470,8 @@ def start_download(
             returncode = process.returncode if process.returncode is not None else process.wait()
             stderr_output = _read_text_tail(process_log_path)
 
-            with state._lock:
-                if state._download_tokens.get(repo) != download_token:
-                    return
-                cancelled = state._download_cancel.get(repo, False)
-            if cancelled:
-                downloaded_gb_local = _bytes_to_gb(_scoped_downloaded_bytes())
-                with state._lock:
-                    current = state._downloads.get(repo)
-                    if current is None or state._download_tokens.get(repo) != download_token:
-                        return
-                    current["state"] = "cancelled"
-                    current["error"] = None
-                    current["downloadedGb"] = downloaded_gb_local
-                    total = current.get("totalGb")
-                    if isinstance(total, (int, float)) and total > 0:
-                        current["progress"] = min(0.99, downloaded_gb_local / float(total))
-                    elif downloaded_gb_local > 0:
-                        current["progress"] = max(float(current.get("progress") or 0.0), 0.01)
+            if _stopped():
+                _mark_paused()
                 return
 
             if returncode != 0:
@@ -429,28 +485,26 @@ def start_download(
             for companion_repo, companion_patterns in companion_downloads(repo):
                 state.add_log("library", "info", f"Fetching {companion_repo} for {repo}")
                 with open(process_log_path, "a", encoding="utf-8", errors="replace") as process_log:
-                    companion_process = _spawn_snapshot_download(
+                    process = _spawn_snapshot_download(
                         companion_repo, env, process_log, allow_patterns=companion_patterns,
                     )
                     with state._lock:
                         if state._download_tokens.get(repo) == download_token:
-                            state._download_processes[repo] = companion_process
-                    while companion_process.poll() is None:
-                        with state._lock:
-                            if state._download_cancel.get(repo, False) or state._download_tokens.get(repo) != download_token:
-                                companion_process.terminate()
-                                break
+                            state._download_processes[repo] = process
+                    while process.poll() is None and not _stopped():
                         time.sleep(0.5)
-                if companion_process.wait() != 0:
-                    with state._lock:
-                        cancelled_now = state._download_cancel.get(repo, False)
-                    if not cancelled_now:
-                        # The model itself is complete; a missing companion costs the speed-up
-                        # or a download on first use.
-                        state.add_log(
-                            "library", "warning",
-                            f"Could not fetch {companion_repo}: {_read_text_tail(process_log_path)}",
-                        )
+                if _stopped():
+                    # Paused with these files still to come: "completed" here would never fetch them (BC-21).
+                    _stop_process(process)
+                    _mark_paused()
+                    return
+                if process.wait() != 0:
+                    # The model itself is complete; a missing companion costs the speed-up
+                    # or a download on first use.
+                    state.add_log(
+                        "library", "warning",
+                        f"Could not fetch {companion_repo}: {_read_text_tail(process_log_path)}",
+                    )
 
             # Image catalog validation first; fall through to video so
             # a successful video download isn't flagged for missing image
@@ -532,7 +586,7 @@ def start_download(
 
     t = threading.Thread(target=_download_worker, daemon=True)
     t.start()
-    return state._downloads[repo]
+    return record
 
 
 def download_status(state: ChaosEngineState) -> list[dict[str, Any]]:

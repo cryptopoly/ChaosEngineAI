@@ -23,16 +23,16 @@ def catalogues():
     limited = {"name": "Community", "commercial": "limited"}
     return {
         "/api/images/catalog": {"families": [{"variants": [
-            {"id": "klein", "pictureInput": LOOK, "maxReferenceImages": 4, "fit": {"status": "fits"}, "licence": limited,
+            {"id": "klein", "pictureInput": LOOK, "engineMissing": None, "maxReferenceImages": 4, "fit": {"status": "fits"}, "licence": limited,
              "advice": [pick("pictures-look", licence=limited), pick("pictures", "faster", licence=limited)]},
-            {"id": "qwen", "pictureInput": NONE, "maxReferenceImages": 0, "fit": {"status": "tight"},
+            {"id": "qwen", "pictureInput": NONE, "engineMissing": None, "maxReferenceImages": 0, "fit": {"status": "tight"},
              "advice": [pick("pictures")]},
-            {"id": "iris", "pictureInput": NONE, "maxReferenceImages": 0, "fit": {"status": "fits"}},
+            {"id": "iris", "pictureInput": NONE, "engineMissing": None, "maxReferenceImages": 0, "fit": {"status": "fits"}},
         ]}]},
         "/api/video/catalog": {"families": [{"variants": [
-            {"id": "ltx", "pictureInput": START, "acceptsImageInput": True, "fit": {"status": "fits"},
+            {"id": "ltx", "pictureInput": START, "engineMissing": None, "acceptsImageInput": True, "fit": {"status": "fits"},
              "advice": [pick("clip-from-picture"), pick("clip-from-words")]},
-            {"id": "wan", "pictureInput": NONE, "acceptsImageInput": False, "fit": {"status": "fits"}},
+            {"id": "wan", "pictureInput": NONE, "engineMissing": None, "acceptsImageInput": False, "fit": {"status": "fits"}},
         ]}]},
         "/api/music/catalog": {"families": [{"variants": [{"id": "ace", "fit": {"status": "fits"}, "advice": [pick("song")]}]}]},
         "/api/voice/models": {"models": [
@@ -82,6 +82,17 @@ class ModelAdviceCheckTests(unittest.TestCase):
     def test_two_best_picks_for_one_job(self):
         status, reason, _ = self.run_check(lambda p: self.images(p)[2].update(advice=[pick("pictures")]))
         self.assertEqual((status, reason), ("fail", "two best picks for pictures"))
+
+    def test_a_pick_whose_engine_cannot_be_installed(self):
+        gap = {"engine": "sdcpp", "name": "stable-diffusion.cpp", "installable": False, "message": "It needs it."}
+        status, reason, _ = self.run_check(lambda p: self.images(p)[1].update(engineMissing=gap))
+        self.assertEqual(status, "fail")
+        self.assertIn("qwen is recommended, but its engine (stable-diffusion.cpp) cannot be installed here", reason)
+
+    def test_a_pick_that_hides_its_missing_engine(self):
+        gap = {"engine": "mflux", "name": "mflux", "installable": True, "message": "It needs it."}
+        status, reason, _ = self.run_check(lambda p: self.images(p)[1].update(engineMissing=gap))
+        self.assertEqual((status, reason), ("fail", "qwen: the pick does not say its engine is missing"))
 
     def test_a_pick_that_does_not_run_here(self):
         status, reason, _ = self.run_check(lambda p: self.images(p)[1].update(fit={"status": "wont-fit"}))

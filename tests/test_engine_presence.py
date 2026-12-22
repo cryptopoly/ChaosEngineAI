@@ -1,0 +1,209 @@
+"""M1, M11: an engine that is not installed is known in one place (``helpers.engine_presence``) and used everywhere a
+model is offered, recommended or picked. Nothing here loads a model or asks a network."""
+
+from __future__ import annotations
+
+import copy
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES
+from backend_service.catalog.video_models import VIDEO_MODEL_FAMILIES
+from backend_service.helpers import engine_presence, model_advice
+from backend_service.helpers.hardware_class import hardware_class
+from backend_service.mcp_bridge import models as bridge_models
+from backend_service.mcp_bridge import tools as bridge_tools
+
+MACS = (16, 18, 24, 32, 36, 48, 64, 96, 128, 192)
+CARDS = (8, 10, 12, 16, 20, 24, 32, 48)
+MACHINES = {
+    **{f"Mac {gb} GB": hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": gb}) for gb in MACS},
+    **{f"NVIDIA {gb} GB": hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 64, "gpuVramTotalGb": gb})
+       for gb in CARDS},
+}
+ROWS = {v["id"]: v for families in (IMAGE_MODEL_FAMILIES, VIDEO_MODEL_FAMILIES) for f in families for v in f["variants"]}
+FIXED = {name for name, engine in engine_presence.ENGINES.items() if not engine.installable}
+INSTALLABLE = set(engine_presence.ENGINES) - FIXED
+
+
+def picked(picks):
+    return {(job, which): pick for job, both in picks.items() for which, pick in both.items() if pick}
+
+
+def absent(*names):
+    """Those engines are not installed, every other one is."""
+    return mock.patch.object(engine_presence, "installed", side_effect=lambda name: name not in names)
+
+
+class EngineOfARowTests(unittest.TestCase):
+    def test_every_row_of_another_program_names_it(self):
+        self.assertEqual(engine_presence.engine_of(ROWS["leejet/Qwen-Image-2.1-GGUF-q4k"]), "sdcpp")
+        self.assertEqual(engine_presence.engine_of(ROWS["Qwen/Qwen-Image-2.1-mflux-q8"]), "mflux")
+        self.assertEqual(engine_presence.engine_of(ROWS["dgrauet/ltx-2.5-mlx-q4"]), "ltx2-mlx")
+        self.assertEqual(engine_presence.engine_of(ROWS["prince-canuma/LTX-2.3-dev"]), "mlx-video")
+        self.assertEqual(engine_presence.engine_of(ROWS["black-forest-labs/FLUX.1-dev-nunchaku-int4"]), "nunchaku")
+        self.assertIsNone(engine_presence.engine_of(ROWS["Wan-AI/Wan2.1-T2V-1.3B-Diffusers"]))
+        h3 = [v for v in ROWS.values() if "MiniMax-H3" in v["id"]]
+        self.assertTrue(h3)
+        self.assertEqual({engine_presence.engine_of(v) for v in h3}, {"sdcpp"})
+
+    def test_what_is_missing_says_whether_the_app_can_install_it(self):
+        with absent("sdcpp", "mflux"):
+            sd = engine_presence.missing_engine(ROWS["leejet/Qwen-Image-2.1-GGUF-q4k"])
+            mflux = engine_presence.missing_engine(ROWS["Qwen/Qwen-Image-2.1-mflux-q8"])
+            self.assertIsNone(engine_presence.missing_engine(ROWS["dgrauet/ltx-2.5-mlx-q4"]))
+        self.assertEqual((sd["engine"], sd["name"], sd["installable"]), ("sdcpp", "stable-diffusion.cpp", False))
+        self.assertEqual((mflux["engine"], mflux["installable"], mflux["downloadGb"]), ("mflux", True, 1.3))
+        for gap in (sd, mflux):
+            self.assertNotIn("einstall", gap["message"])  # reinstalling the app does not add an engine
+
+
+class AdviceTests(unittest.TestCase):
+    """The app's own pick function, over many machine sizes."""
+
+    def test_with_every_engine_the_picks_are_the_catalogues(self):
+        for name, machine in MACHINES.items():
+            with self.subTest(machine=name):
+                self.assertEqual(model_advice.picks_for_hardware(machine), model_advice.picks_for_hardware(machine, missing=()))
+                for pick in picked(model_advice.picks_for_hardware(machine)).values():
+                    self.assertIsNone(pick["engineMissing"])
+
+    def test_a_model_whose_engine_the_app_cannot_install_is_never_recommended(self):
+        changed = 0
+        for name, machine in MACHINES.items():
+            before = picked(model_advice.picks_for_hardware(machine))
+            after = picked(model_advice.picks_for_hardware(machine, missing=FIXED))
+            for key, pick in after.items():
+                with self.subTest(machine=name, job=key):
+                    self.assertNotIn(engine_presence.engine_of(ROWS.get(pick["id"]) or {}), FIXED)
+                    better = (pick.get("better") or {}).get("id")
+                    self.assertNotIn(engine_presence.engine_of(ROWS.get(better) or {}), FIXED)
+            for key, pick in before.items():
+                on_fixed = engine_presence.engine_of(ROWS.get(pick["id"]) or {}) in FIXED
+                changed += on_fixed
+                if key[1] == "best" and not on_fixed:  # a pick on another engine stays the pick
+                    self.assertEqual(after[key]["id"], pick["id"], (name, key))
+        self.assertGreater(changed, 20)
+
+    def test_a_model_whose_engine_the_app_installs_stays_the_pick_and_says_so(self):
+        for name, machine in MACHINES.items():
+            before = picked(model_advice.picks_for_hardware(machine))
+            after = picked(model_advice.picks_for_hardware(machine, missing=INSTALLABLE))
+            self.assertEqual({k: p["id"] for k, p in before.items()}, {k: p["id"] for k, p in after.items()}, name)
+            for key, pick in after.items():
+                engine = engine_presence.engine_of(ROWS.get(pick["id"]) or {})
+                self.assertEqual((pick["engineMissing"] or {}).get("engine"), engine if engine in INSTALLABLE else None, (name, key))
+
+    def test_the_family_best_fit_skips_it_too(self):
+        from backend_service.helpers.fit import annotate_fit
+
+        families = [copy.deepcopy(f) for f in IMAGE_MODEL_FAMILIES]
+        with absent(*FIXED):
+            engine_presence.mark_missing_engines(families)
+        annotate_fit(families, "image", MACHINES["NVIDIA 24 GB"])
+        best = {f["bestFitVariantId"] for f in families} - {None}
+        self.assertTrue(best)
+        self.assertEqual([b for b in best if engine_presence.engine_of(ROWS[b]) in FIXED], [])
+
+
+class PayloadTests(unittest.TestCase):
+    def rows(self, *missing):
+        from backend_service.helpers.images import _image_model_payloads
+        from backend_service.helpers.video import _video_model_payloads
+
+        mac = MACHINES["Mac 64 GB"]
+        with absent(*missing), mock.patch("backend_service.helpers.images.is_apple_silicon", return_value=True), \
+                mock.patch("backend_service.helpers.video.is_apple_silicon", return_value=True):
+            families = _image_model_payloads([], mac, live=False) + _video_model_payloads([], mac, live=False)
+        return {v["id"]: v for f in families for v in f["variants"]}
+
+    def test_each_row_says_what_it_lacks(self):
+        rows = self.rows("sdcpp", "mflux", "ltx2-mlx")
+        self.assertEqual(rows["leejet/flux-3-image-klein-GGUF-q8"]["engineMissing"]["engine"], "sdcpp")
+        self.assertEqual(rows["leejet/flux-3-image-klein-GGUF-q8"].get("advice"), None)
+        qwen = rows["Qwen/Qwen-Image-2.1-mflux-q8"]
+        self.assertEqual(qwen["engineMissing"]["engine"], "mflux")
+        self.assertEqual(qwen["advice"][0]["engineMissing"], qwen["engineMissing"])
+        self.assertEqual(rows["dgrauet/ltx-2.5-mlx-q4"]["engineMissing"]["engine"], "ltx2-mlx")
+        self.assertIsNone(rows["Wan-AI/Wan2.1-T2V-1.3B-Diffusers"]["engineMissing"])
+        self.assertTrue(all(row["engineMissing"] is None for row in self.rows().values()))
+
+
+class PicksForTheUserTests(unittest.TestCase):
+    """What picks a model without asking: only an engine that is here, and a reason when there is none."""
+
+    def setUp(self):
+        base = {"availableLocally": True, "fit": {"status": "fits"}}
+        self.image = [{**base, "id": "Qwen/Qwen-Image-2.1-mflux-q8", "name": "Qwen-Image-2.1", "engine": "mflux",
+                       "repo": "Qwen/Qwen-Image-2.1", "taskSupport": ["txt2img"]}]
+        self.video = [{**base, "id": "dgrauet/ltx-2.5-mlx-q4", "name": "LTX-2.5", "repo": "dgrauet/ltx-2.5-mlx-q4",
+                       "runtime": "ltx-2-mlx (MLX native)", "taskSupport": ["txt2video"]}]
+        self.plain = {**base, "id": "b/diffusers-row", "repo": "b/diffusers-row", "name": "Df", "taskSupport": ["txt2img"]}
+        self.ctx = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
+
+    def families(self, image=None):
+        rows = {"image": image or self.image, "video": self.video}
+        return mock.patch.object(bridge_models, "_families", side_effect=lambda _s, kind: [{"name": "F", "variants": rows[kind]}])
+
+    def test_automatic_and_the_agent_skip_a_downloaded_model_without_its_engine(self):
+        with self.families([*self.image, self.plain]), absent("mflux", "ltx2-mlx"):
+            self.assertEqual([r["id"] for r in bridge_models.installed_models(object(), "image")], ["b/diffusers-row"])
+            self.assertEqual(bridge_models.film_model(object(), "image", cast=True)["id"], "b/diffusers-row")
+            self.assertIsNone(bridge_models.film_model(object(), "video"))
+        with self.families(), absent():
+            self.assertEqual(bridge_models.film_model(object(), "video")["id"], "dgrauet/ltx-2.5-mlx-q4")
+
+    def test_with_nothing_else_it_says_what_to_install(self):
+        with self.families(), absent("mflux", "ltx2-mlx"):
+            for kind, model, engine in (("image", "Qwen-Image-2.1", "mflux"), ("video", "LTX-2.5", "LTX-2.3 MLX")):
+                with self.assertRaises(bridge_tools.ToolError) as refused:
+                    bridge_tools._pick_variant(self.ctx, kind, None)
+                for word in (model, engine, "Install"):
+                    self.assertIn(word, str(refused.exception))
+                hint = bridge_tools.list_models(self.ctx, {"kind": kind})["hint"]
+                self.assertIn(engine, hint)
+
+    def test_the_agents_recommendations_follow_the_same_gate(self):
+        rows = [{**row, "availableLocally": False, "releaseDate": "2026-10"} for row in
+                (self.image[0], {**self.plain, "id": "a/gguf", "engine": "sdcpp"})]
+        with absent("mflux", "sdcpp"):
+            families = engine_presence.mark_missing_engines([{"name": r["id"], "variants": [r]} for r in rows])
+            with mock.patch.object(bridge_models, "_families", return_value=families):
+                told = bridge_models.recommend(object(), "image")
+        self.assertEqual([r["id"] for r in told["models"]], ["Qwen/Qwen-Image-2.1-mflux-q8"])
+        self.assertIn("mflux", told["models"][0]["needsEngine"])
+
+    def test_the_ready_check_names_the_engine(self):
+        from backend_service.routes import storyboard
+
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())))
+        with self.families(), absent("mflux", "ltx2-mlx"):
+            for named in (None, "dgrauet/ltx-2.5-mlx-q4"):
+                variant, why = storyboard._project_variant(request, "video", named)
+                self.assertIsNone(variant)
+                self.assertIn("LTX-2.3 MLX", why)
+
+
+class ProbeTests(unittest.TestCase):
+    def test_the_real_probes(self):
+        with mock.patch("backend_service.sdcpp_image_runtime._resolve_sd_binary", return_value=None):
+            self.assertFalse(engine_presence.installed("sdcpp"))
+        with mock.patch("backend_service.sdcpp_image_runtime._resolve_sd_binary", return_value=Path("sd")):
+            self.assertTrue(engine_presence.installed("sdcpp"))
+        for name, target in (("mflux", "backend_service.image_runtime.mflux_engine.is_installed"),
+                             ("ltx2-mlx", "backend_service.ltx2_mlx_runtime.is_installed"),
+                             ("mlx-video", "backend_service.mlx_video_wan_convert.is_mlx_video_available"),
+                             ("nunchaku", "backend_service.inference.accelerators.nunchaku_available")):
+            for answer in (True, False):
+                with mock.patch(target, return_value=answer):
+                    self.assertIs(engine_presence.installed(name), answer, name)
+
+    def test_a_probe_that_fails_does_not_hide_a_model(self):
+        with mock.patch("backend_service.image_runtime.mflux_engine.is_installed", side_effect=OSError):
+            self.assertTrue(engine_presence.installed("mflux"))
+
+
+if __name__ == "__main__":
+    unittest.main()

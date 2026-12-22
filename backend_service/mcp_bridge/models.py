@@ -129,40 +129,30 @@ def _row(family: dict[str, Any], variant: dict[str, Any], kind: str) -> dict[str
 
 
 def engine_missing(variant: dict[str, Any]) -> str | None:
-    """Why a downloaded image or video row cannot run here, or None when it can.
+    """Why a downloaded image or video row cannot run here (its engine is not installed), or None when it can.
 
-    An sd.cpp row needs a staged ``sd`` binary (FU-612) and a Nunchaku INT4 row needs the Nunchaku package, which
-    has no standard transformer to fall back to. Without either the weights are on disk but the run fails, so
-    Automatic and the agent must not pick the row. The Models tab still shows the weights as installed."""
-    if str(variant.get("engine") or "").lower() == "sdcpp":
-        from backend_service.sdcpp_image_runtime import _resolve_sd_binary, missing_binary_message
+    The weights are on disk but the run would fail, so Automatic and the agent must not pick the row
+    (``helpers.engine_presence``). The Models tab still shows the weights as installed."""
+    from backend_service.helpers.engine_presence import missing_engine
 
-        return None if _resolve_sd_binary() is not None else missing_binary_message()
-    if variant.get("nunchakuRepo"):
-        from backend_service.inference.accelerators import nunchaku_available
-
-        if not nunchaku_available():
-            return (
-                "it needs the Nunchaku package, which is not installed. "
-                "Install Nunchaku from Performance boosters in Image Studio."
-            )
-    return None
+    gap = missing_engine(variant)
+    return gap["message"] if gap else None
 
 
-def _engine_runnable(variant: dict[str, Any]) -> bool:
-    return engine_missing(variant) is None
-
-
-def downloaded_without_engine(state: Any, kind: str, model: str) -> str | None:
-    """Why an image or video row whose weights are on disk cannot run here (see ``engine_missing``), or None."""
+def downloaded_without_engine(state: Any, kind: str, model: str | None = None) -> tuple[str, str] | None:
+    """``(name, reason)`` of an image or video row whose weights are on disk but whose engine is missing: the one
+    named ``model``, or without a name the first the user could run after an install. None when there is none."""
     if kind not in ("image", "video"):
         return None
     for family in _families(state, kind):
         for variant in family.get("variants") or []:
-            if variant.get("id") == model and variant.get("availableLocally"):
-                reason = engine_missing(variant)
-                if reason:
-                    return reason
+            if not variant.get("availableLocally") or (model is not None and variant.get("id") != model):
+                continue
+            if model is None and (variant.get("fit") or {}).get("status") == "wont-fit":
+                continue
+            reason = engine_missing(variant)
+            if reason:
+                return str(variant.get("name") or variant.get("id")), reason
     return None
 
 
@@ -173,7 +163,7 @@ def _installed_variants(state: Any, kind: str) -> list[tuple[dict[str, Any], dic
         for family in _families(state, kind)
         for variant in family.get("variants") or []
         if variant.get("availableLocally")
-        and _engine_runnable(variant)
+        and engine_missing(variant) is None
         and _text_to_media(variant, kind)
         and (variant.get("fit") or {}).get("status") != "wont-fit"
     ]
@@ -253,7 +243,10 @@ def recommend(state: Any, kind: str, limit: int = 3) -> dict[str, Any]:
         best_id = best_fit_variant_id(usable, kind)
         for variant in usable:
             if variant.get("id") == best_id and not variant.get("availableLocally"):
-                picks.append({**_row(family, variant, kind), "releaseDate": variant.get("releaseDate")})
+                row = {**_row(family, variant, kind), "releaseDate": variant.get("releaseDate")}
+                if variant.get("engineMissing"):
+                    row["needsEngine"] = variant["engineMissing"]["message"]
+                picks.append(row)
     # Open licence and ungated first (an agent can send the user straight there), then newest.
     picks.sort(key=lambda r: str(r.get("releaseDate") or ""), reverse=True)
     picks.sort(key=lambda r: (bool(r.get("nonCommercial")), bool(r.get("gated"))))

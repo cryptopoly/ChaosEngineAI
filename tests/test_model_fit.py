@@ -15,6 +15,7 @@ from unittest import mock
 from backend_service.catalog import IMAGE_MODEL_FAMILIES, MODEL_FAMILIES, VIDEO_MODEL_FAMILIES
 from backend_service.helpers import fit as fit_mod
 from backend_service.helpers import hardware_class as hc
+from backend_service.helpers.engine_presence import cannot_be_installed
 from backend_service.helpers.fit import (
     annotate_chat_families,
     best_fit_variant_id,
@@ -615,7 +616,7 @@ class CatalogPayloadTests(unittest.TestCase):
             best = family["bestFitVariantId"]
             if best is None:
                 self.assertFalse(
-                    [v for v in family["variants"] if v["fit"]["status"] == "fits"],
+                    [v for v in family["variants"] if v["fit"]["status"] == "fits" and not cannot_be_installed(v)],
                     f"{label} {family['id']} has fitting variants but no pick",
                 )
             else:

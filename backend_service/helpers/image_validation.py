@@ -161,14 +161,10 @@ def _nunchaku_generation_block(variant: dict[str, Any], download_state: str | No
         # FU-478: the files are there but the Nunchaku package is not. The download has no standard transformer to
         # fall back to, so say so before any load starts (the load used to fail after it, with a note that said
         # "Falling back to the standard transformer" and then that there was nothing to fall back to).
-        from backend_service.inference.accelerators import nunchaku_available
+        from backend_service.helpers.engine_presence import missing_engine
 
-        if not nunchaku_available():
-            return (
-                f"{variant['name']} needs the Nunchaku package, which is not installed. Install Nunchaku from "
-                "Performance boosters in Image Studio, or pick another FLUX.1 row."
-            )
-        return None
+        gap = missing_engine(variant)
+        return f"{variant['name']} cannot run yet. {gap['message']} Or pick another FLUX.1 model." if gap else None
     pack_repo = str(variant["nunchakuRepo"])
     if download_state == "downloading":
         return f"{variant['name']} is still downloading. Generate again when the download has finished."

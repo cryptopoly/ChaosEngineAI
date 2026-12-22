@@ -1,7 +1,8 @@
 """E2E check for model advice: what the running backend tells the model pickers.
 
 Every image and video row says what pictures it takes, in the form the screens read; a job has at most one best and
-one faster pick, each a row that runs on this computer and never a territory-limited one; a pick whose licence
+one faster pick, each a row that runs on this computer, never a territory-limited one nor one whose engine is missing
+and cannot be installed from the app (M1); a row whose engine is missing says so, and the pick with it; a pick whose licence
 limits commercial use names it; and the still-models list a film reads carries the same answer per row. The
 function takes the suite module ``h`` and returns ``(status, reason, detail)``; it only reads the catalogues.
 """
@@ -34,7 +35,17 @@ def advice_and_picture_inputs(h: Any) -> tuple[str, str, dict[str, Any]]:
                         return "fail", f"{row.get('id')}: the Studio's picture limit disagrees with the advice", {}
                     if kind == "video" and bool(row.get("acceptsImageInput")) != (takes["use"] == "start"):
                         return "fail", f"{row.get('id')}: the start picture flag disagrees with the advice", {}
+                gap = row.get("engineMissing")
+                if kind in _USES:
+                    if "engineMissing" not in row:
+                        return "fail", f"{row.get('id')} does not say whether its engine is installed", {}
+                    if gap and not (str(gap.get("name") or "") and str(gap.get("message") or "")):
+                        return "fail", f"{row.get('id')}: the missing engine is not named", {}
                 for pick in row.get("advice") or []:
+                    if gap and not gap.get("installable"):
+                        return "fail", f"{row.get('id')} is recommended, but its engine ({gap.get('name')}) cannot be installed here", {}
+                    if kind in _USES and pick.get("engineMissing") != gap:
+                        return "fail", f"{row.get('id')}: the pick does not say its engine is missing", {}
                     key = (str(pick.get("job")), str(pick.get("pick")))
                     if key in seen:
                         return "fail", f"two {key[1]} picks for {key[0]}", {}

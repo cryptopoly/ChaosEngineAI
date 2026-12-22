@@ -488,6 +488,15 @@ def _resolve_image_size(
     return width, height, " ".join(size_notes)
 
 
+def _require_engine(variant: dict[str, Any]) -> None:
+    """Refuse a run whose engine is not installed, in the words the screens use (M1), before anything is loaded."""
+    from backend_service.helpers.engine_presence import missing_engine
+
+    gap = missing_engine(variant)
+    if gap:
+        raise RuntimeError(f"{variant.get('name') or 'This model'} cannot run yet. {gap['message']}")
+
+
 def _generate_image_artifacts(
     request: ImageGenerationRequest,
     variant: dict[str, Any],
@@ -496,6 +505,7 @@ def _generate_image_artifacts(
     import logging
     from backend_service.image_runtime import ImageGenerationConfig, ImageRuntimeManager
 
+    _require_engine(variant)
     logger = logging.getLogger("chaosengine.images")
     effective_width, effective_height, size_note = _resolve_image_size(request, variant)
     logger.info("Generating image: model=%s repo=%s size=%dx%d steps=%d draft=%s",
@@ -625,6 +635,7 @@ def _generate_video_artifact(
     import logging
     from backend_service.video_runtime import VideoGenerationConfig
 
+    _require_engine(variant)
     logger = logging.getLogger("chaosengine.video")
     video_width, video_height, size_snap_note = normalize_video_size(
         request.width,

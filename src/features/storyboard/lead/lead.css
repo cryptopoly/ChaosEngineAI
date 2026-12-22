@@ -27,16 +27,25 @@
 .lead-status__grant {
   opacity: 0.75;
 }
-/* ST-9: what went wrong, under the sentence and its buttons. A long error keeps to two lines; its tooltip has it all. */
+/* ST-9: what went wrong, under the sentence and its buttons, on one line; a long one opens on a click. */
 .lead-status__details {
   flex-basis: 100%;
+  min-width: 0;
   margin: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  overflow-wrap: anywhere;
   font-size: 0.88rem;
+}
+p.lead-status__details,
+.lead-status__details > summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lead-status__details > summary {
+  cursor: pointer;
+}
+.lead-status__details[open] > summary {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .lead-hold-note {

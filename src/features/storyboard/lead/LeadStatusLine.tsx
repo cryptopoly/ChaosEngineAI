@@ -13,6 +13,7 @@ import type { LeadPause } from "./leadPause";
 import { jobWhatText } from "./jobWhat";
 import { pauseShort, sizeName, type PauseFacts } from "./leadPauseText";
 import { minutesLeft, type LeadStatus } from "./leadStatus";
+import { RunDetails } from "./RunDetails";
 import type { RunPicks } from "./runNotes";
 import "./lead.css";
 
@@ -205,9 +206,7 @@ export function LeadStatusLine({
           </button>
         ) : null}
       </span>
-      {halted && pause?.details ? (
-        <p className="muted-text lead-status__details" data-testid="run-details" title={pause.details}>{pause.details}</p>
-      ) : null}
+      {halted && pause?.details ? <RunDetails key={pause.details} text={pause.details} /> : null}
       {stopped && picks.length > 0 ? (
         <p className="lead-status__picks" data-testid="run-picks">
           {t("lead.notes.picksTitle", { defaultValue: "Writer's picks:" })}

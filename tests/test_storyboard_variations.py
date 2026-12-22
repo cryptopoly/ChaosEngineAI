@@ -837,6 +837,7 @@ class ClockAndLabelTests(VariationCase):
         fast = {**IMAGE, "name": "Fast One", "estimatedGenerationSeconds": 2.0}
         batch = self.batch(p, Makers(self.src), "more-stills", count=1, draft_sizes=DRAFT)
         batch.start(p.revision)
+        self.addCleanup(batch._finish, "cancelled")  # nothing runs it, so it would stay a run in progress
         batch.use_models(slow, VIDEO, fast)
         info = batch.progress()
         self.assertEqual(info["etaBasis"], "catalog")

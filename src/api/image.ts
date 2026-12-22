@@ -13,7 +13,7 @@
  * Extracted from ``api.ts`` as part of the v0.8.0 refactor.
  */
 
-import { deleteJson, fetchJson, postJson } from "./index";
+import { apiFetch, deleteJson, fetchJson, postJson } from "./index";
 import type { DeleteDownloadResult, DownloadStatus } from "./index";
 import type {
   GenerationProgressSnapshot,
@@ -37,6 +37,23 @@ export async function getImageCatalog(): Promise<ImageCatalogResponse> {
 export async function getImageOutputs(): Promise<ImageOutputArtifact[]> {
   const result = await fetchJson<{ outputs: ImageOutputArtifact[] }>("/api/images/outputs");
   return result.outputs;
+}
+
+/** The pictures a saved one was made from that are no longer on disk, as the paths it saved. */
+export async function getImageMissingPictures(artifactId: string): Promise<string[]> {
+  const result = await fetchJson<{ missingPictures?: string[] }>(`/api/images/outputs/${encodeURIComponent(artifactId)}`);
+  return result.missingPictures ?? [];
+}
+
+/** The longest side of the picture asked for: a card, or the large view. */
+export type ImagePreviewSize = 640 | 2048;
+
+/** A saved picture as an object URL, from its ``previewUrl`` address: the address needs the API token, which an
+ * ``<img>`` cannot send. Rejects when the backend has no picture to give. */
+export async function fetchImagePreviewBlobUrl(address: string, size: ImagePreviewSize, signal?: AbortSignal): Promise<string> {
+  const response = await apiFetch(`${address}?size=${size}`, { method: "GET", signal });
+  if (!response.ok) throw new Error(`No picture (${response.status} ${response.statusText})`);
+  return URL.createObjectURL(await response.blob());
 }
 
 /** How many heavy jobs have finished since the backend started: an open gallery reads its list again when it moves. */
@@ -122,8 +139,8 @@ export async function cancelImageGeneration(): Promise<{ cancelled: boolean }> {
   return await postJson<{ cancelled: boolean }>("/api/images/cancel", {}, 10000);
 }
 
-export async function deleteImageOutput(artifactId: string): Promise<{ deleted: string; outputs: ImageOutputArtifact[] }> {
-  return await deleteJson<{ deleted: string; outputs: ImageOutputArtifact[] }>(
+export async function deleteImageOutput(artifactId: string): Promise<{ deleted: string }> {
+  return await deleteJson<{ deleted: string }>(
     `/api/images/outputs/${encodeURIComponent(artifactId)}`,
   );
 }

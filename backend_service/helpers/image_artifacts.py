@@ -14,13 +14,16 @@ imports keep working.
 from __future__ import annotations
 
 import base64
+import itertools
 import json
 import urllib.parse
+from collections.abc import Iterator
 from datetime import datetime
-from functools import lru_cache
 from html import escape as html_escape
 from pathlib import Path
 from typing import Any
+
+from backend_service.helpers.output_files import media_beside, metadata_files, metadata_to_delete, saved_path
 
 
 def _stable_image_hash(value: str) -> int:
@@ -30,7 +33,13 @@ def _stable_image_hash(value: str) -> int:
     return acc
 
 
-def _placeholder_image_data_url(prompt: str, model_name: str, width: int, height: int, seed: int) -> str:
+def _placeholder_image_svg(payload: dict[str, Any]) -> str:
+    """The drawing shown for a saved picture whose file is gone."""
+    prompt = str(payload.get("prompt") or "")
+    model_name = str(payload.get("modelName") or payload.get("modelId") or "Image model")
+    width = int(payload.get("width") or 1024)
+    height = int(payload.get("height") or 1024)
+    seed = int(payload.get("seed") or 0)
     hash_value = _stable_image_hash(f"{model_name}:{prompt}:{seed}")
     hue_a = hash_value % 360
     hue_b = (hash_value * 7) % 360
@@ -38,7 +47,7 @@ def _placeholder_image_data_url(prompt: str, model_name: str, width: int, height
     accent_y = 80 + ((hash_value >> 3) % 200)
     safe_prompt = html_escape((prompt.strip() or "Generated image preview")[:72])
     safe_model_name = html_escape(model_name)
-    svg = f"""
+    return f"""
     <svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
       <defs>
         <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -54,7 +63,6 @@ def _placeholder_image_data_url(prompt: str, model_name: str, width: int, height
       <text x="52" y="{height - 52}" fill="rgba(255,255,255,0.88)" font-size="19" font-family="SF Pro Text, Inter, sans-serif">{safe_prompt}</text>
     </svg>
     """.strip()
-    return f"data:image/svg+xml;charset=utf-8,{urllib.parse.quote(svg)}"
 
 
 def _image_output_directory(image_outputs_dir: Path, created_at: str | None = None) -> Path:
@@ -64,53 +72,8 @@ def _image_output_directory(image_outputs_dir: Path, created_at: str | None = No
     return output_dir
 
 
-# A saved picture over this size is shown through a smaller copy: the Gallery sends every preview inside its answer, and
-# an upscaled 8192x8192 PNG is about 130 MB.
-_PREVIEW_FULL_MAX_BYTES = 16 * 1024 * 1024
-_PREVIEW_SIDE = 2048
-
-
-@lru_cache(maxsize=64)
-def _reduced_preview(path: str, _modified_ns: int, _size: int) -> bytes | None:
-    """A WebP copy at most ``_PREVIEW_SIDE`` a side, or None when the file cannot be read. Kept in memory per file."""
-    import io
-
-    from PIL import Image
-
-    try:
-        with Image.open(path) as image:
-            image.load()
-            mode = "RGBA" if "A" in image.getbands() else "RGB"
-            # reduce() first: much quicker than a full-quality resize from 67 megapixels.
-            small = image.convert(mode).reduce(max(1, max(image.size) // (_PREVIEW_SIDE * 2)))
-            small.thumbnail((_PREVIEW_SIDE, _PREVIEW_SIDE))
-            buffer = io.BytesIO()
-            small.save(buffer, format="WEBP", quality=88)
-            return buffer.getvalue()
-    except Exception:  # noqa: BLE001 - Pillow raises many types; the full file is the fallback
-        return None
-
-
-def _preview_data_url_from_image_path(image_path: str | None) -> str:
-    if not image_path:
-        return ""
-    path = Path(image_path)
-    if not path.exists():
-        return ""
-    suffix = path.suffix.lower()
-    try:
-        if suffix == ".svg":
-            return f"data:image/svg+xml;charset=utf-8,{urllib.parse.quote(path.read_text(encoding='utf-8'))}"
-        stat = path.stat()
-        if stat.st_size > _PREVIEW_FULL_MAX_BYTES:
-            reduced = _reduced_preview(str(path), stat.st_mtime_ns, stat.st_size)
-            if reduced:
-                return f"data:image/webp;base64,{base64.b64encode(reduced).decode('ascii')}"
-        mime_type = "image/png" if suffix == ".png" else "image/jpeg" if suffix in {".jpg", ".jpeg"} else "application/octet-stream"
-        encoded = base64.b64encode(path.read_bytes()).decode("ascii")
-        return f"data:{mime_type};base64,{encoded}"
-    except OSError:
-        return ""
+def _preview_address(artifact_id: str) -> str:
+    return f"/api/images/outputs/{urllib.parse.quote(artifact_id, safe='')}/preview" if artifact_id else ""
 
 
 def _hydrate_image_artifact(payload: dict[str, Any]) -> dict[str, Any]:
@@ -121,11 +84,9 @@ def _hydrate_image_artifact(payload: dict[str, Any]) -> dict[str, Any]:
     seed = int(payload.get("seed") or 0)
     image_path = str(payload.get("imagePath") or "")
     metadata_path = str(payload.get("metadataPath") or "")
-    preview_url = str(payload.get("previewUrl") or "").strip()
-    if not preview_url:
-        preview_url = _preview_data_url_from_image_path(image_path) or _placeholder_image_data_url(prompt, model_name, width, height, seed)
+    artifact_id = str(payload.get("artifactId") or "")
     return {
-        "artifactId": str(payload.get("artifactId") or ""),
+        "artifactId": artifact_id,
         "modelId": str(payload.get("modelId") or ""),
         "modelName": model_name,
         "prompt": prompt,
@@ -138,7 +99,8 @@ def _hydrate_image_artifact(payload: dict[str, Any]) -> dict[str, Any]:
         "createdAt": str(payload.get("createdAt") or datetime.utcnow().replace(microsecond=0).isoformat() + "Z"),
         "durationSeconds": float(payload.get("durationSeconds") or 0.0),
         "timings": payload.get("timings") if isinstance(payload.get("timings"), dict) else None,
-        "previewUrl": preview_url,
+        # An address, never the picture itself (routes/images.py sends it): the list must stay small.
+        "previewUrl": _preview_address(artifact_id),
         "imagePath": image_path or None,
         "metadataPath": metadata_path or None,
         "runtimeLabel": str(payload.get("runtimeLabel") or ""),
@@ -146,12 +108,26 @@ def _hydrate_image_artifact(payload: dict[str, Any]) -> dict[str, Any]:
         "qualityPreset": str(payload.get("qualityPreset") or "") or None,
         "draftMode": bool(payload.get("draftMode")),
         "referenceImagePaths": list(payload.get("referenceImagePaths") or []) or None,
+        "imageStrength": payload.get("imageStrength") if isinstance(payload.get("imageStrength"), (int, float)) else None,
         # Set on an upscaled picture: the scale and where it came from (routes/image_upscale.py).
         "upscale": payload.get("upscale") if isinstance(payload.get("upscale"), dict) else None,
         "projectId": str(payload.get("projectId") or "") or None,
         "projectName": str(payload.get("projectName") or "") or None,
         "shotId": str(payload.get("shotId") or "") or None,
     }
+
+
+def missing_pictures(*saved: Any) -> list[str]:
+    """Which of the paths a saved picture or clip was made from are no longer files. Only ever given a record's own
+    paths, never a request's: the answer would otherwise tell a caller what is on the disk."""
+    gone = []
+    for path in saved:
+        try:
+            if path and not Path(str(path)).is_file():
+                gone.append(str(path))
+        except (OSError, ValueError):
+            gone.append(str(path))
+    return gone
 
 
 def _with_settings(data: bytes, artifact: dict[str, Any]) -> bytes:
@@ -222,46 +198,61 @@ def _save_image_artifact(artifact: dict[str, Any], image_outputs_dir: Path) -> d
     return _hydrate_image_artifact(persisted)
 
 
+def _read_metadata(metadata_path: Path, image_outputs_dir: Path) -> dict[str, Any] | None:
+    from backend_service.helpers.image_preview import PICTURE_TYPES
+
+    try:
+        payload = json.loads(metadata_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    picture = saved_path(metadata_path, payload.get("imagePath"), PICTURE_TYPES, ".svg", image_outputs_dir)
+    return {**payload, "imagePath": picture, "metadataPath": str(metadata_path)}
+
+
+def _image_output_payloads(image_outputs_dir: Path) -> Iterator[dict[str, Any]]:
+    for metadata_path in image_outputs_dir.rglob("*.json") if image_outputs_dir.exists() else []:
+        payload = _read_metadata(metadata_path, image_outputs_dir)
+        if payload is not None:
+            yield payload
+
+
 def _load_image_outputs(image_outputs_dir: Path) -> list[dict[str, Any]]:
-    if not image_outputs_dir.exists():
-        return []
-    outputs: list[dict[str, Any]] = []
-    for metadata_path in image_outputs_dir.rglob("*.json"):
-        try:
-            payload = json.loads(metadata_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            continue
-        if not isinstance(payload, dict):
-            continue
-        outputs.append(_hydrate_image_artifact({**payload, "metadataPath": str(metadata_path)}))
+    outputs = [_hydrate_image_artifact(payload) for payload in _image_output_payloads(image_outputs_dir)]
     outputs.sort(key=lambda item: str(item.get("createdAt") or ""), reverse=True)
     return outputs
 
 
-def _find_image_output(artifact_id: str, image_outputs_dir: Path) -> dict[str, Any] | None:
-    for output in _load_image_outputs(image_outputs_dir):
-        if output.get("artifactId") == artifact_id:
-            return output
+def _image_output_payload(artifact_id: str, image_outputs_dir: Path) -> dict[str, Any] | None:
+    """One saved picture's metadata as stored, read from its own file: one picture must not cost the whole list."""
+    named = (_read_metadata(path, image_outputs_dir) for path in metadata_files(artifact_id, image_outputs_dir))
+    # Every file is read only for a metadata file that was renamed.
+    for payload in itertools.chain(named, _image_output_payloads(image_outputs_dir)):
+        if payload is not None and artifact_id and str(payload.get("artifactId") or "") == artifact_id:
+            return payload
     return None
 
 
+def _find_image_output(artifact_id: str, image_outputs_dir: Path) -> dict[str, Any] | None:
+    payload = _image_output_payload(artifact_id, image_outputs_dir)
+    return _hydrate_image_artifact(payload) if payload is not None else None
+
+
 def _delete_image_output(artifact_id: str, image_outputs_dir: Path) -> bool:
-    found = False
-    for metadata_path in image_outputs_dir.rglob(f"{artifact_id}.json") if image_outputs_dir.exists() else []:
-        found = True
-        image_path = metadata_path.with_suffix(".svg")
+    from backend_service.helpers.image_preview import PICTURE_TYPES, forget_previews
+
+    shown = _image_output_payload(artifact_id, image_outputs_dir)
+    metadata_path = metadata_to_delete(artifact_id, shown, image_outputs_dir)
+    if metadata_path is None:
+        return False
+    # Metadata that cannot be read or names no picture may still have its drawing beside it.
+    image_path = media_beside(metadata_path, (shown or {}).get("imagePath"), PICTURE_TYPES, ".svg")
+    if image_path.is_file():
+        forget_previews(image_path.resolve(), image_outputs_dir)
+    for path in (metadata_path, image_path):
         try:
-            payload = json.loads(metadata_path.read_text(encoding="utf-8"))
-            if isinstance(payload, dict) and payload.get("imagePath"):
-                image_path = Path(str(payload["imagePath"]))
-        except (OSError, json.JSONDecodeError):
-            pass
-        try:
-            metadata_path.unlink(missing_ok=True)
+            path.unlink(missing_ok=True)
         except OSError:
             pass
-        try:
-            image_path.unlink(missing_ok=True)
-        except OSError:
-            pass
-    return found
+    return True

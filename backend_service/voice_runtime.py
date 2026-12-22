@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service import voice_env
+from backend_service.helpers.persistence import write_json_atomic
 
 
 def _platform() -> str:
@@ -435,9 +436,7 @@ def save_settings(patch: dict[str, Any]) -> dict[str, Any]:
     with _SETTINGS_LOCK:
         settings = load_settings()
         settings.update({k: v for k, v in patch.items() if k in DEFAULT_SETTINGS and v is not None})
-        path = _settings_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+        write_json_atomic(_settings_path(), settings)
     from backend_service.voice_client import set_speech_idle_minutes  # noqa: PLC0415
 
     set_speech_idle_minutes(float(settings["idleUnloadMinutes"]))

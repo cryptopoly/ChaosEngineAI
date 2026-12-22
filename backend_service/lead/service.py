@@ -234,7 +234,7 @@ def _send(app_request: Any, sid: str, session: dict[str, Any], text: str = "") -
         raise LeadError(str(exc)) from exc
     if kept:
         with state._lock:  # noqa: SLF001
-            session.pop("kept", None)
+            session["kept"] = [m for m in session.get("kept") or [] if m not in kept]  # one may have come meanwhile
             state._persist_sessions()  # noqa: SLF001
     return True
 

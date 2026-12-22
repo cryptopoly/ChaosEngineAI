@@ -1,0 +1,10 @@
+/* The From gallery grid of the picture picker; its older rules are in styles.css. */
+.input-image-choice > .output-image-wait,
+.input-image-choice > .output-image-failed {
+  width: 100%;
+  height: 56px;
+}
+.input-image-more {
+  grid-column: 1 / -1;
+  justify-self: start;
+}

@@ -136,6 +136,28 @@ class BenchmarkCancelTests(unittest.TestCase):
         self.runtime.load_model(model_ref="org/model", model_name="Model", path=self.model_path)
         self.runtime.unload_calls = 0
 
+    def test_a_run_loads_with_the_tree_budget_and_expert_layers_it_was_set_up_with(self):
+        """BC-17: the load dropped both, so the run measured another setup than the one shown."""
+        loads = []
+
+        def load(request):
+            loads.append((request.treeBudget, request.moeCpuLayers))
+            self._preload()
+            self.runtime.loaded_model.requestedTreeBudget = request.treeBudget
+            self.runtime.loaded_model.requestedMoeCpuLayers = request.moeCpuLayers
+
+        def run(**fields):
+            self.state.run_benchmark(BenchmarkRunRequest(
+                modelRef="org/model", path=self.model_path, mode="task_accuracy", taskLimit=10, **fields))
+
+        with mock.patch.object(self.state, "load_model", side_effect=load):
+            run(treeBudget=8, moeCpuLayers=20, moeCpuLayersFor="org/model")
+            run(treeBudget=8, moeCpuLayers=20, moeCpuLayersFor="org/model")  # already loaded that way
+            run(treeBudget=8, moeCpuLayers=12, moeCpuLayersFor="org/model")
+            run(treeBudget=4, moeCpuLayers=12, moeCpuLayersFor="org/model")
+            run(treeBudget=4, moeCpuLayers=12, moeCpuLayersFor="org/other")  # chosen for another model
+        self.assertEqual(loads, [(8, 20), (8, 12), (4, 12), (4, None)])
+
     def test_cancel_with_nothing_running_answers_false(self):
         self.assertFalse(bench.cancel_benchmark(self.state))
         self.assertEqual(self.runtime.unload_calls, 0)

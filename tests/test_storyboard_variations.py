@@ -867,7 +867,7 @@ class ClockAndLabelTests(VariationCase):
         p = self.new(shots=1)
         gens = Makers(self.src, after=lambda n: time.sleep(0.2))
         _, p = self.run_batch(p, gens, "still")
-        self.assertGreaterEqual(p.shots[0].active().settings["stillSeconds"], 0.2)
+        self.assertGreaterEqual(p.shots[0].active().settings["stillSeconds"], 0.15)  # Windows' clock ticks every 16 ms
         self.assertNotIn("stillClock", p.shots[0].active().settings)  # may include a wait: not marked
         batch_turn.slot_held()  # outside a step: nothing to time, and no error
 

@@ -1,11 +1,12 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
+import { DataFolderPanel } from "./DataFolderPanel";
+import { folderExample } from "./folderExample";
 import { ModelStoragePanel } from "./ModelStoragePanel";
+import { useStorageNotices } from "./dataNotices";
 import { SaveNote, useSaveNotes } from "./saveNote";
 import type { SaveSettingsPatch } from "./settingsPatch";
 import type { SettingsDraft } from "../../types/chat";
-import type { SettingsUpdateResponse } from "../../types";
 
 export interface StorageSectionProps {
   settingsDraft: SettingsDraft;
@@ -23,6 +24,7 @@ export interface StorageSectionProps {
   backendOnline: boolean;
   onRestartServer: () => void;
   busyAction: string | null;
+  platform?: string;
 }
 
 /**
@@ -46,20 +48,12 @@ export function StorageSection({
   backendOnline,
   onRestartServer,
   busyAction,
+  platform,
 }: StorageSectionProps) {
   const { t } = useTranslation("common");
   const { notes, run } = useSaveNotes();
-  // A data folder picked (or reset, "") but not saved yet: it is saved with "Save and restart".
-  const [pendingDataDirectory, setPendingDataDirectory] = useState<string | null>(null);
-  const [migration, setMigration] = useState<SettingsUpdateResponse["migrationSummary"] | null>(null);
-
-  const saveDataDirectory = (next: string) =>
-    void run("dataDirectory", async () => {
-      const response = await onSaveSettingsPatch({ dataDirectory: next });
-      setPendingDataDirectory(null);
-      setMigration(response.migrationSummary ?? null);
-      if (response.restartRequired) onRestartServer();
-    });
+  // Read again after a restart: it can bring another data folder, or something to say about the files in it.
+  const { state: storage, refresh: refreshStorage } = useStorageNotices(backendOnline && !busyAction);
 
   const pickDeliveryFolder = async (field: "imageOutputsDirectory" | "videoOutputsDirectory") => {
     const picked = await onPickFolder();
@@ -72,101 +66,28 @@ export function StorageSection({
   // user sees the same shape the backend prints in logs. When the user
   // hasn't set an override we mark the row with a small "default" tag so
   // it's unambiguous whether the path is inherited or explicit.
-  const effectiveDataDirectory = settingsDraft.dataDirectory || "~/.chaosengine";
+  const effectiveDataDirectory = storage?.dataFolder.path || settingsDraft.dataDirectory || "~/.chaosengine";
   const imagesOutputsOverride = (settingsDraft.imageOutputsDirectory ?? "").trim();
   const videosOutputsOverride = (settingsDraft.videoOutputsDirectory ?? "").trim();
   const effectiveImagesOutputs = imagesOutputsOverride || `${effectiveDataDirectory}/images/outputs`;
   const effectiveVideosOutputs = videosOutputsOverride || `${effectiveDataDirectory}/videos/outputs`;
 
-  // Show a "default" badge beside the path when the user hasn't set an
-  // override so it's unambiguous whether the row is inherited from the data
-  // directory or explicit. The data directory itself also gets a default
-  // marker when it's empty (the fallback path is shown in the input).
-  const dataDirectoryIsDefault = !settingsDraft.dataDirectory?.trim();
-  const shownDataDirectory = pendingDataDirectory === null
-    ? effectiveDataDirectory
-    : pendingDataDirectory || "~/.chaosengine";
-  const dataDirectoryPending = pendingDataDirectory !== null && pendingDataDirectory !== (settingsDraft.dataDirectory ?? "");
+  // Show a "default" badge beside the path when the user hasn't set an override, so it's unambiguous whether the
+  // row is inherited from the data directory or explicit.
   const imagesOutputsIsDefault = !imagesOutputsOverride;
   const videosOutputsIsDefault = !videosOutputsOverride;
 
   return (
     <div className="settings-storage-grid">
       <div className="settings-storage-col">
-        <Panel
-          title={t("settingsTab.dataDirectory.title", { defaultValue: "Data directory" })}
-          subtitle={t("settingsTab.dataDirectory.subtitle", {
-            defaultValue:
-              "Where ChaosEngineAI stores chats, settings, benchmark runs, documents, workspaces, prompts and film projects. Change to a cloud-synced folder (Dropbox, iCloud) to back up or share across machines. API keys and the agent access token stay in your user profile.",
-          })}
-        >
-          <div className="control-stack">
-            <div className="directory-add-row">
-              <input
-                className="text-input directory-add-path mono-text"
-                type="text"
-                readOnly
-                aria-label={t("settingsTab.dataDirectory.title", { defaultValue: "Data directory" })}
-                value={shownDataDirectory}
-              />
-              {(pendingDataDirectory === null ? dataDirectoryIsDefault : !pendingDataDirectory) ? (
-                <span className="badge muted">
-                  {t("settingsTab.badges.default", { defaultValue: "default" })}
-                </span>
-              ) : null}
-              <button
-                className="secondary-button"
-                type="button"
-                onClick={async () => {
-                  const picked = await onPickFolder();
-                  if (picked) setPendingDataDirectory(picked);
-                }}
-              >
-                {t("settingsTab.dataDirectory.browseButton", { defaultValue: "Browse..." })}
-              </button>
-              <button
-                className="secondary-button"
-                type="button"
-                disabled={pendingDataDirectory === null ? dataDirectoryIsDefault : !pendingDataDirectory}
-                onClick={() => setPendingDataDirectory("")}
-              >
-                {t("settingsTab.dataDirectory.resetButton", { defaultValue: "Reset to default" })}
-              </button>
-            </div>
-            {dataDirectoryPending ? (
-              <div className="button-row" data-testid="data-directory-pending">
-                <button
-                  className="primary-button"
-                  type="button"
-                  disabled={notes.dataDirectory?.status === "saving" || Boolean(busyAction)}
-                  onClick={() => saveDataDirectory(pendingDataDirectory ?? "")}
-                >
-                  {t("settingsTab.saveAndRestart", { defaultValue: "Save and restart" })}
-                </button>
-                <button className="secondary-button" type="button" onClick={() => setPendingDataDirectory(null)}>
-                  {t("actions.cancel", { defaultValue: "Cancel" })}
-                </button>
-              </div>
-            ) : null}
-            <SaveNote state={notes.dataDirectory} />
-            {migration?.leftBehind?.length ? (
-              <div className="help-text" data-testid="data-directory-left-behind">
-                <p>
-                  {t("dataDirRestart.leftBehind", {
-                    defaultValue: "Not copied: generated images and videos, film exports and render caches, agent uploads and model files stay in the old folder. Copy these folders yourself if you want them in the new place:",
-                  })}
-                </p>
-                {migration.leftBehind.map((path) => <p className="mono-text" key={path}>{path}</p>)}
-              </div>
-            ) : null}
-            <p className="help-text">
-              {t("settingsTab.dataDirectory.helpText", {
-                defaultValue:
-                  "Changes take effect after the backend restarts. Chats, settings, documents, workspaces, prompts and film projects (with their clips) are copied to the new place; the old files are left in place. Generated images and videos, film exports and model files are not copied: they stay in the old folder, which is listed here after the restart.",
-              })}
-            </p>
-          </div>
-        </Panel>
+        <DataFolderPanel
+          fallbackPath={effectiveDataDirectory}
+          storage={storage}
+          onRefresh={refreshStorage}
+          onPickFolder={onPickFolder}
+          onRestartServer={onRestartServer}
+          busyAction={busyAction}
+        />
         <Panel
           title={t("settingsTab.deliveryFolders.title", { defaultValue: "Delivery folders" })}
           subtitle={t("settingsTab.deliveryFolders.subtitle", {
@@ -250,6 +171,7 @@ export function StorageSection({
           onRestartServer={onRestartServer}
           busyAction={busyAction}
           onPickDirectory={onPickDirectory}
+          platform={platform}
         />
       </div>
       <Panel
@@ -276,7 +198,7 @@ export function StorageSection({
             <input
               className="text-input directory-add-path"
               type="text"
-              placeholder="~/AI_Models"
+              placeholder={folderExample(platform, "AI_Models")}
               aria-label={t("settingsTab.modelDirectories.pathLabel", { defaultValue: "Folder path" })}
               value={newDirectoryPath}
               onChange={(event) => onNewDirectoryPathChange(event.target.value)}

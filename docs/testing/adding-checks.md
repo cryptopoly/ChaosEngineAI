@@ -92,7 +92,7 @@ haven't broken anything else:
 
 ## Step 5 — commit alongside the feature
 
-The CLAUDE.md "Build Checklist" enforces that E2E checks ship in the same
+The "New feature gate" in CLAUDE.md enforces that E2E checks ship in the same
 PR as the feature. Reviewers will reject feature PRs that don't include
 a corresponding E2E check.
 

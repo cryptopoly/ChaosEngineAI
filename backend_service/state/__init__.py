@@ -96,6 +96,7 @@ from backend_service.helpers.persistence import (
     _library_cache_fingerprint,
     _load_library_cache,
     _save_library_cache,
+    is_busy,
     MAX_BENCHMARK_RUNS,
 )
 from backend_service.model_resolution import (
@@ -833,6 +834,8 @@ class ChaosEngineState:
         return _sessions.normalize_auto_generated_session_titles(self)
 
     def _ensure_session(self, session_id: str | None = None, title: str | None = None) -> dict[str, Any]:
+        if is_busy(self._chat_sessions_path):  # locked at start: a turn begins with what it holds, once it opens
+            self._persist_sessions()
         return _sessions.ensure_session(self, session_id=session_id, title=title)
 
     def create_session(self, title: str | None = None) -> dict[str, Any]:

@@ -803,6 +803,9 @@
     "more": "更多操作",
     "upscaledFrom": "从 {width} x {height} 放大 {scale} 倍"
   },
+  "outputImage": {
+    "failed": "无法显示此图片。"
+  },
   "benchmarkScatter": {
     "emptyState": "运行一些基准测试以填充散点图。",
     "xAxisLabel": "缓存 (GB) →",
@@ -1011,7 +1014,19 @@
       "subtitle": "ChaosEngineAI 存放聊天、设置、基准测试运行记录、文档、工作区、提示词和影片项目的位置。可改为云同步文件夹(Dropbox、iCloud),以便备份或跨设备共享。API 密钥和智能体访问令牌保留在你的用户配置文件中。",
       "browseButton": "浏览...",
       "resetButton": "重置为默认",
-      "helpText": null
+      "helpText": null,
+      "looking": "正在查看文件夹...",
+      "inUse": "这就是当前正在使用的文件夹。",
+      "otherProgram": "此文件夹中有其他程序的文件，其名称与应用使用的名称相同（{items}）。请选择一个空文件夹，或在其中新建一个。",
+      "found": "此文件夹中已有应用数据（{count, plural, =0 {没有聊天} other {# 个聊天}}）。应用应使用哪边的聊天和设置？两边不会混合。两个文件夹中的影片项目和 HTML 挑战会一起显示。不会删除任何内容。",
+      "keepCurrent": "我现在看到的数据。它在该文件夹中替换掉的内容会移到那里的“replaced”文件夹中。",
+      "keepExisting": "该文件夹中的数据。我现在看到的内容保留在 {path}；只会把该文件夹缺少的内容复制过去。",
+      "whatHappens": "现在会把你的数据复制过去，重启后应用将打开它。重启前的聊天和更改也会一并带过去。旧副本保留在 {path}。",
+      "whatHappensExisting": "重启后应用将打开那份数据。重启前写的聊天保留在 {path}。",
+      "next": "从下次启动起，应用将使用此文件夹。在此之前的聊天和更改也会一并带过去：",
+      "nextExisting": "从下次启动起，应用将使用此文件夹中的数据。在此之前写的聊天保留在 {path}：",
+      "stay": "继续使用当前文件夹",
+      "foundFilms": "{count, plural, other {该文件夹中已有 # 个影片项目，将与你的项目一起显示。}}"
     },
     "deliveryFolders": {
       "title": "交付文件夹",
@@ -1359,13 +1374,16 @@
     "from": "原位置：{path}",
     "to": "新位置：{path}",
     "copied": "已复制：{items}",
-    "skipped": "已跳过（目标位置已存在）：{items}",
+    "skipped": "未替换，因为新文件夹中已有：{items}",
     "leftBehind": "未复制:生成的图像和视频、影片导出文件和渲染缓存、智能体上传文件以及模型文件仍留在旧文件夹中。如需在新位置使用,请自行复制这些文件夹:",
     "notNow": "暂不",
     "restarting": "正在重启后端...",
     "notBackOnline": "重启后，后端没有恢复在线。",
     "failed": "重启后端失败。",
-    "confirm": "好的，立即重启"
+    "confirm": "好的，立即重启",
+    "replaced": "新文件夹中原有的数据保存在这里：",
+    "chatsStay": "新文件夹有自己的聊天，因此重启后应用会显示那些聊天。你当前的聊天以及重启前写的聊天都保留在旧文件夹中。不会删除任何内容。",
+    "untilRestart": "重启前的聊天和更改也会一并带过去。旧副本保留在原处。"
   },
   "wslBridgePanel": {
     "title": "WSL2 vLLM 桥接",
@@ -1418,13 +1436,15 @@
       "copying": "正在复制",
       "cleanup": "正在移除旧副本",
       "done": "完成",
-      "error": "失败"
+      "error": "失败",
+      "verifying": "正在检查副本",
+      "saving": "正在保存新路径",
+      "cancelled": "已取消"
     },
     "pathSaved": "路径已保存。",
     "resetDoneRestart": "已重置为默认值。请重启后端以使用默认位置。",
     "resetDone": "已重置为默认值。",
     "destinationRequired": "请先设置目标路径（直接输入，或使用上方的“浏览”）。",
-    "moveConfirm": "将 {size} 的模型从 {from} 移动到 {to}？\n\n复制成功后，源目录树将被删除。在机械硬盘上，100 GB 可能需要 15-45 分钟。\n\n开始之前，请先关闭所有正在进行的生成任务。",
     "reading": "正在读取存储信息...",
     "loading": "正在加载存储信息...",
     "backendOffline": "后端没有响应，因此无法更改存储位置。后端恢复后会自动填入。",
@@ -1444,7 +1464,26 @@
     "filesProgress": "{copied} / {total} 个文件",
     "restartBackend": "重启后端",
     "sharedDir": "共享模型文件夹",
-    "sharedHint": "供“链接到共享文件夹”使用，它会把 GGUF 链接到此处的 <publisher>/<model>/ 中，而不复制文件。请将其放在与你的模型相同的磁盘上。"
+    "sharedHint": "供“链接到共享文件夹”使用，它会把 GGUF 链接到此处的 <publisher>/<model>/ 中，而不复制文件。请将其放在与你的模型相同的磁盘上。",
+    "moveError": {
+      "noSpace": "新位置的可用空间不足。",
+      "changed": "复制期间模型发生了变化。请等待下载以及使用这些模型的其他程序完成，然后重新移动。",
+      "conflict": "新文件夹中已有这些模型的其他版本。请选择一个空文件夹。",
+      "noLinks": "该驱动器无法保存模型文件夹所用的链接（exFAT 和某些网络驱动器不支持）。请选择其他驱动器上的文件夹。",
+      "other": "移动已停止。"
+    },
+    "moveConfirmDelete": "将 {size} 的模型从 {from} 移动到 {to}？\n\n模型会先复制，并逐个检查副本。之后才会永久删除 {from} 中的旧副本。如果出现问题或你取消，则不会删除任何内容。\n\n在机械硬盘上，100 GB 可能需要 15-45 分钟。重启后端之前，下载会等待。",
+    "moveConfirmKeep": "将 {size} 的模型从 {from} 复制到 {to}，并从下次启动起使用新文件夹？\n\n每个副本都会检查。旧副本会保留，因此在你自行删除之前，模型会占用双倍空间。\n\n在机械硬盘上，100 GB 可能需要 15-45 分钟。重启后端之前，下载会等待。",
+    "deleteOld": "检查完所有新副本后删除旧副本",
+    "cancelling": "正在取消...",
+    "moveDone": "{size} 的模型已在 {path} 中。重启后端即可在那里使用；在此之前下载会等待。",
+    "oldKept": "旧副本仍在 {path} 中。",
+    "oldLeft": "旧副本已删除，但 {path} 中的以下内容除外，因为它们已更改、正在使用、位于链接之后，或你的共享模型文件夹中有链接指向它们：",
+    "oldLeftMore": "以及另外 {count, number} 个",
+    "oldDeleted": "{path} 中的旧副本已删除。",
+    "nothingDeleted": "未删除任何内容，应用仍使用旧文件夹。如果再次移动到同一位置，会从已复制的内容继续。",
+    "notMoved": "以下内容不是从 Hugging Face 下载的，因此没有移动，仍在 {path} 中。如果它们是模型，请在“模型目录”中添加该文件夹，以便应用继续找到它们：",
+    "moveConfirmShared": "{from} 是共享的 Hugging Face 文件夹。此电脑上使用该文件夹的其他程序将找不到这些模型，可能会重新下载。"
   },
   "acceleratorCard": {
     "platform": {
@@ -1607,5 +1646,23 @@
       "appliesTo": null,
       "sizeOnDiskLabel": null
     }
+  },
+  "dataNotices": {
+    "title": "你的部分数据未显示",
+    "findAgain": "你可以在“首选项”的“存储”中再次查看此信息。",
+    "understood": "确定",
+    "file": {
+      "chats": "你的聊天文件",
+      "settings": "你的设置文件",
+      "workspaces": "你的工作区文件",
+      "benchmarks": "你的基准测试结果文件"
+    },
+    "unreadable": "{file}已损坏，无法读取，因此应用新建了一个。你的文件没有被删除，保存在这里：",
+    "busy": "{file}正被其他程序使用或无法打开，因此其中的内容未显示。没有覆盖任何内容。请关闭该程序（例如同步或备份工具）：下次更改或重启应用时，其中的内容会恢复显示。在此之前，你所做的更改不会保存。",
+    "missingFolder": "无法访问你的数据文件夹，因此应用打开了默认文件夹。你的聊天和设置仍在你自己的文件夹中：请连接其驱动器并重启应用。在此之前写的内容保留在默认文件夹中。",
+    "unfinishedMove": "数据文件夹已更改，但从更改到重启之间写的内容未能带过去。它们仍在旧文件夹中：",
+    "manyChats": "你有 {count, number} 个聊天。超过约 1,000 个后，应用会变慢。应用绝不会替你删除聊天：删除不再需要的聊天可加快速度。",
+    "oldModels": "模型已移动，但应用在删除旧副本时被关闭。应用不再使用剩余的旧副本。它们仍在此文件夹中：",
+    "titleOldModels": "仍有模型的旧副本"
   }
 }

@@ -11,13 +11,18 @@ import base64
 import io
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import textwrap
+import threading
 import time
 import unittest
 import wave
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from backend_service import voice_client, voice_env, voice_runtime
@@ -134,6 +139,107 @@ class BasePythonTests(unittest.TestCase):
             self.assertEqual(first, second)
             self.assertTrue(first.startswith(str(home / ".chaosengine" / "voice-python")))
             self.assertTrue(Path(first).exists())
+
+
+# Runs ``_base_python`` in a process of its own, once the file ``go`` appears: on the fake runtime in argv[1], with a
+# pause in seconds (argv[3]) before each file it copies. Prints the path it got and how many copies it made.
+_CALL_BASE_PYTHON = """
+import os, shutil, sys, time, types
+sys.base_prefix, go, pause = sys.argv[1], sys.argv[2], float(sys.argv[3])
+from backend_service import voice_env
+copies = []
+def slow(source, target, **options):
+    copies.append(target)
+    return shutil.copytree(source, target, copy_function=lambda *a: (time.sleep(pause), shutil.copy2(*a)), **options)
+voice_env.shutil = types.SimpleNamespace(copytree=slow, rmtree=shutil.rmtree)
+print("ready", flush=True)
+while not os.path.exists(go):
+    time.sleep(0.005)
+print(voice_env._base_python(), len(copies), sep="\\n")
+"""
+
+
+class SharedPythonCopyTests(unittest.TestCase):
+    """The copy goes to one folder for every caller, in this process or another."""
+
+    FILES = 40
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.base = self.tmp / "chaosengine-embedded-runtime" / "darwin-aarch64-abc" / "python" / "home"
+        (self.base / "bin").mkdir(parents=True)
+        (self.base / "bin" / "python3").write_text("#!", encoding="utf-8")
+        for number in range(self.FILES):
+            (self.base / f"module_{number}.py").write_text(str(number), encoding="utf-8")
+        self.home = self.tmp / "home"
+        self.copies = self.home / ".chaosengine" / "voice-python"
+
+    def _start(self, pause: float) -> subprocess.Popen[str]:
+        env = {**os.environ, "HOME": str(self.home), "USERPROFILE": str(self.home),
+               "PYTHONPATH": str(Path(voice_env.__file__).parents[1])}
+        proc = subprocess.Popen(
+            [sys.executable, "-c", _CALL_BASE_PYTHON, str(self.base), str(self.tmp / "go"), str(pause)],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+        )
+        self.addCleanup(proc.communicate)
+        self.addCleanup(proc.kill)
+        self.assertEqual(proc.stdout.readline().strip(), "ready")
+        return proc
+
+    def _assert_complete(self, python: str) -> None:
+        def names(folder: Path) -> set[str]:
+            return {str(path.relative_to(folder)) for path in folder.rglob("*")}
+
+        self.assertEqual(names(Path(python).parents[1]), names(self.base))
+        self.assertEqual([path.name for path in self.copies.iterdir() if path.name.endswith(".partial")], [])
+
+    def test_two_processes_at_once_get_one_complete_copy(self) -> None:
+        callers = [self._start(pause=0.01) for _ in range(2)]
+        (self.tmp / "go").touch()
+        answers = []
+        for proc in callers:
+            out, err = proc.communicate(timeout=60)
+            self.assertEqual(proc.returncode, 0, err)
+            answers.append(out.split("\n"))
+        self.assertEqual(answers[0][0], answers[1][0])
+        self.assertEqual(sorted(answer[1] for answer in answers), ["0", "1"])  # one copied, one waited for it
+        self._assert_complete(answers[0][0])
+
+    def test_two_threads_at_once_get_one_complete_copy(self) -> None:
+        copies, together = [], threading.Barrier(2)
+
+        def slow(source, target, **options):
+            copies.append(target)
+            time.sleep(0.2)
+            return shutil.copytree(source, target, **options)
+
+        def call(_number: int) -> str:
+            together.wait(10)
+            return voice_env._base_python()
+
+        with mock.patch.object(voice_env.sys, "base_prefix", str(self.base)), \
+                mock.patch.object(voice_env.Path, "home", return_value=self.home), \
+                mock.patch.object(voice_env, "shutil", SimpleNamespace(copytree=slow, rmtree=shutil.rmtree)), \
+                ThreadPoolExecutor(2) as pool:
+            answers = list(pool.map(call, range(2)))
+        self.assertEqual(answers[0], answers[1])
+        self.assertEqual(len(copies), 1)
+        self._assert_complete(answers[0])
+
+    def test_a_copy_cut_short_by_a_crash_is_made_again(self) -> None:
+        crashed = self._start(pause=0.2)
+        (self.tmp / "go").touch()
+        deadline = time.monotonic() + 30
+        while not list(self.copies.glob("*.partial/*")):
+            self.assertLess(time.monotonic(), deadline, "the copy never started")
+            time.sleep(0.01)
+        crashed.kill()
+        crashed.wait(30)
+        with mock.patch.object(voice_env.sys, "base_prefix", str(self.base)), \
+                mock.patch.object(voice_env.Path, "home", return_value=self.home):
+            self._assert_complete(voice_env._base_python())
 
 
 class InstalledMarkerTests(unittest.TestCase):

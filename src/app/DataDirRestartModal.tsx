@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useDialogFocus } from "../hooks/useDialogFocus";
 import { checkBackend } from "../api";
 import { backdropDismiss } from "../utils/backdropDismiss";
+import { DataNoticesDialog } from "./DataNoticesDialog";
 import type { useSettings, useWorkspace } from "../hooks";
 
 type WorkspaceHook = ReturnType<typeof useWorkspace>;
@@ -29,19 +30,23 @@ export function DataDirRestartModal({
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useDialogFocus(dialogRef, { active: Boolean(dataDirRestartPrompt), onEscape: () => setDataDirRestartPrompt(null) });
-  if (!dataDirRestartPrompt) return null;
+  // Mounted here because this window is always there: what happened to the user's files is said when the app opens.
+  if (!dataDirRestartPrompt) return <DataNoticesDialog />;
   return (
     <div className="modal-overlay" {...backdropDismiss(() => setDataDirRestartPrompt(null))}>
       <div ref={dialogRef} className="modal-content" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(event) => event.stopPropagation()}>
         <div className="modal-header"><h3 id={titleId}>{tCommon("dataDirRestart.title", { defaultValue: "Restart required" })}</h3></div>
         <div className="modal-body">
           <p>{tCommon("dataDirRestart.body", { defaultValue: "The data directory has been changed. ChaosEngineAI needs to restart the backend to start reading and writing files in the new location." })}</p>
+          <p>{dataDirRestartPrompt.migration?.kept?.includes("chat-sessions.json")
+            ? tCommon("dataDirRestart.chatsStay", { defaultValue: "The new folder has chats of its own, so the app shows those after the restart. Your current chats, and any you write before the restart, stay in the old folder. Nothing is deleted." })
+            : tCommon("dataDirRestart.untilRestart", { defaultValue: "Chats and changes you make before the restart are brought over too. The old copies stay where they are." })}</p>
           {dataDirRestartPrompt.migration ? (
             <div className="control-stack">
               <p className="mono-text">{tCommon("dataDirRestart.from", { path: dataDirRestartPrompt.migration.from, defaultValue: "From: {path}" })}</p>
               <p className="mono-text">{tCommon("dataDirRestart.to", { path: dataDirRestartPrompt.migration.to, defaultValue: "To: {path}" })}</p>
               {dataDirRestartPrompt.migration.copied.length > 0 ? <p>{tCommon("dataDirRestart.copied", { items: dataDirRestartPrompt.migration.copied.join(", "), defaultValue: "Copied: {items}" })}</p> : null}
-              {dataDirRestartPrompt.migration.skipped.length > 0 ? <p>{tCommon("dataDirRestart.skipped", { items: dataDirRestartPrompt.migration.skipped.join(", "), defaultValue: "Skipped (already present at destination): {items}" })}</p> : null}
+              {dataDirRestartPrompt.migration.kept?.length ? <p>{tCommon("dataDirRestart.skipped", { items: dataDirRestartPrompt.migration.kept.join(", "), defaultValue: "Not replaced, because the new folder already has them: {items}" })}</p> : null}
               {dataDirRestartPrompt.migration.leftBehind?.length ? (
                 <>
                   <p>{tCommon("dataDirRestart.leftBehind", { defaultValue: "Not copied: generated images and videos, film exports and render caches, agent uploads and model files stay in the old folder. Copy these folders yourself if you want them in the new place:" })}</p>

@@ -22,7 +22,7 @@ or no FLUX weights are on disk.
 | 1 | Chat — text generation | MLX + GGUF backends both produce tokens. Cache strategies (Native f16, TurboQuant). Speculative decoding paths (DFlash, MTPLX, TensorFold) route correctly per `runtimeNote` / engine. `cache-preview` returns sane numbers at 32k+ context. `--fused-attention` honoured. |
 | 2 | Chat Compare | `/api/chat/compare` accepts two-slot payload and returns 200. `chaosengine-cli chat` loads a local MLX model, answers two turns in one chat, starts a second with `/new`, and leaves on `/exit` (skips without a local MLX model). |
 | 3 | HTML Challenge | List + create + delete round-trip. Skipped when no MLX text model on disk. |
-| 4 | Image Studio | Catalog, library, runtime probes pass. If a model is installed, runs a 4-step 256×256 generation and confirms the artifact lands. Every image row carries the same licence object (D0135). |
+| 4 | Image Studio | Catalog, library, runtime probes pass. If a model is installed, runs a 4-step 256×256 generation and confirms the artifact lands. Every image row carries the same licence object (D0135). Saved pictures are listed by address, never inside the list: in process on a throwaway outputs folder 40 pictures list in under 80 KB, an address gives a 640-pixel copy with cache headers, wants the sign-in and refuses other sizes, and a delete answers without the list; then the running backend's own list and its newest picture are read (scripts/e2e_phases/picture_previews.py). |
 | 5 | Video Studio | Same shape as Phase 4 — catalog, library, mlx-runtime probes. Generation runs against any installed video model. Every video row carries the same licence object (D0135). |
 | 6 | Setup probes (read-only) | `mtplx-status`, `tensorfold-status`, `wan-status/inventory`, `gpu-bundle-info/status`, `turbo-update-check`. Destructive install actions are intentionally NOT run (too slow + side-effecty for a routine suite). |
 | 7 | Diagnostics + cleanup | `diagnostics-snapshot` + `log-tail` return data. No orphan MLX / llama-server / MTPLX / TensorFold subprocesses left dangling. Runtime returns to `idle` or `loaded` (not `error`). |
@@ -47,6 +47,17 @@ or no FLUX weights are on disk.
 | 216 | Routing from the model's path, not repo hints (review stream ROUTING, L-16) | The model's own location decides which model it is (L-16): the smallest MLX text model in the Hugging Face cache is loaded with a `canonicalRepo` naming a TensorFold-only catalogue row, then also with that row's `modelRef` and `modelName`; each time it loads on MLX as itself (`ref` and `canonicalRepo` are the cache folder's repo) instead of the old 500 "runs only on TensorFold". A chat message carrying the same wrong hints keeps that repo and answers. Writes nothing to disk; unloads at the end. Skips when no MLX model is in the cache. Run alone: `--phases 216` (scripts/e2e_phases/phase_routing_hints.py). |
 
 Checks for features of the Windows / RTX 4090 pass live in `scripts/e2e_phases/rtx4090_pass.py` and run inside phases 0, 1, 4, 5, 6, 7, 8 and 11 (audit: `screens/review-archive/test-coverage-2026-11-20.md` in the private ProjectHub); `tests/test_e2e_rtx4090_checks.py` holds their own logic.
+
+## Where the checks live
+
+`scripts/e2e_test_suite.py` holds the driver, the shared helpers (`_cli_json`,
+`_voice_http`, `_check`, the capability probe) and phases 2, 3, 6 and 7. The
+other phases are in `scripts/e2e_phases/`: each file has `run(cap, suite)`,
+where `suite` is the suite module, and the suite's `phase_N` only calls it.
+Phases 0, 1, 4, 5 and 8 to 11 use `phase_NN.py`; phase 1 keeps the MLX checks in
+`phase_01.py` and the other engines in `phase_01_engines.py`, and phase 8 keeps
+the speech model checks in `phase_08_speech.py`. Add a check to the phase's own
+file.
 
 ## Pass criteria
 
@@ -209,5 +220,5 @@ When a new feature ships, the procedure is:
 
 Discoverability is the key invariant — if a feature ships without an E2E
 check, future "is the app still working?" runs are silently incomplete.
-The CLAUDE.md "Build Checklist" section enforces this gate before
-release.
+The "New feature gate" in CLAUDE.md and the release checklist
+(`docs/agents/release-checklist.md`) enforce this.

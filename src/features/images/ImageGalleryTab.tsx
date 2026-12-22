@@ -6,7 +6,9 @@ import { openProjectAt } from "../storyboard/projectRoute";
 import { Panel } from "../../components/Panel";
 import { ImageOutputCard } from "../../components/ImageOutputCard";
 import { PageHeaderActions } from "../../components/PageHeaderActions";
+import { GalleryListWait } from "../../components/gallery/GalleryListWait";
 import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/GalleryToolbar";
+import { useGrowingList } from "../../components/gallery/useGrowingList";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
 import type { FilterChip } from "../../components/FilterChips";
 import type { SendItem } from "../storyboard/sendToStoryboardLogic";
@@ -21,10 +23,14 @@ import type {
   ImageGallerySort,
 } from "../../types/image";
 import { modelsPageRequest, type TabRequest } from "../../constants/tabRedirects";
+import type { OutputsLoad } from "../../utils/outputsLoad";
 import { canUpscale } from "../image/upscaleLogic";
 
 export interface ImageGalleryTabProps {
   imageOutputs: ImageOutputArtifact[];
+  /** How the read of `imageOutputs` stands: an empty list means "no images yet" only once it was read. */
+  imageOutputsLoad?: OutputsLoad;
+  onReloadImageOutputs?: () => void;
   /** Saved clips, only to count a project's clips in its header. */
   videoOutputs?: ProjectTagged[];
   filteredImageOutputs: ImageOutputArtifact[];
@@ -65,6 +71,8 @@ function imageItem(artifact: ImageOutputArtifact): SendItem {
 
 export function ImageGalleryTab({
   imageOutputs,
+  imageOutputsLoad = "ready",
+  onReloadImageOutputs,
   videoOutputs = [],
   filteredImageOutputs: hookFilteredImageOutputs,
   imageCatalog,
@@ -99,6 +107,7 @@ export function ImageGalleryTab({
   const [layout, setLayout] = useState<GalleryLayout>("grid");
   const [projectFilter, setProjectFilter] = useState(ALL_PROJECTS);
   const filteredImageOutputs = filterByProject(hookFilteredImageOutputs, projectFilter);
+  const { shown, end } = useGrowingList(filteredImageOutputs);
   const projects = useMemo(() => projectOptions(imageOutputs), [imageOutputs]);
   const picked = projects.find((project) => project.id === projectFilter) ?? null;
   const onResetImageGalleryFilters = () => {
@@ -158,7 +167,7 @@ export function ImageGalleryTab({
         </button>
       </PageHeaderActions>
       <Panel
-        subtitle={imageOutputs.length > 0
+        subtitle={imageOutputs.length > 0 && imageOutputsLoad === "ready"
           ? tStudio("imageGallery.subtitle.count", {
               defaultValue:
                 "{filtered} of {total, plural, one {# saved output} other {# saved outputs}}",
@@ -261,7 +270,16 @@ export function ImageGalleryTab({
           />
         ) : null}
 
-        {filteredImageOutputs.length === 0 ? (
+        {imageOutputsLoad !== "ready" ? (
+          <GalleryListWait
+            load={imageOutputsLoad}
+            loading={tStudio("imageGallery.empty.loading", { defaultValue: "Loading your saved images..." })}
+            failed={tStudio("imageGallery.empty.failed", { defaultValue: "Your saved images could not be loaded." })}
+            above={imageOutputs.length > 0}
+            onRetry={onReloadImageOutputs}
+          />
+        ) : null}
+        {imageOutputs.length === 0 && imageOutputsLoad !== "ready" ? null : filteredImageOutputs.length === 0 ? (
           <div className="empty-state image-empty-state">
             <div className="image-empty-state-copy">
               <p>
@@ -290,10 +308,10 @@ export function ImageGalleryTab({
           </div>
         ) : (
           <div className={`gallery-grid${layout === "list" ? " gallery-grid--list" : ""}`} role="list">
-            {filteredImageOutputs.map((artifact) => {
+            {shown.map((artifact) => {
               const item = artifact.imagePath ? imageItem(artifact) : null;
               return (
-                <div role="listitem" key={artifact.artifactId}>
+                <div role="listitem" key={artifact.metadataPath ?? artifact.artifactId}>
                   <ImageOutputCard
                     artifact={artifact}
                     imageCatalog={imageCatalog}
@@ -322,6 +340,7 @@ export function ImageGalleryTab({
             })}
           </div>
         )}
+        {end ? <div ref={end} aria-hidden="true" /> : null}
       </Panel>
     </div>
   );

@@ -7,7 +7,9 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { OutputImage } from "./OutputImage";
 import type { ImageOutputArtifact } from "../types";
+import "./inputImagePicker.css";
 
 export interface InputImage {
   path: string;
@@ -25,7 +27,8 @@ export interface InputImagePickerProps {
   disabled?: boolean;
 }
 
-const GALLERY_LIMIT = 12;
+/** Pictures shown from the gallery at first, and added by each Show more. */
+const GALLERY_STEP = 12;
 
 export function fileNameOf(path: string): string {
   const parts = path.split(/[\\/]/);
@@ -42,7 +45,8 @@ export function InputImagePicker({ label, hint, images, max, onChange, gallery, 
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [pickError, setPickError] = useState<string | null>(null);
   const full = images.length >= max;
-  const choices = gallery.filter((item) => item.imagePath).slice(0, GALLERY_LIMIT);
+  const [limit, setLimit] = useState(GALLERY_STEP);
+  const choices = gallery.filter((item) => item.imagePath);
 
   async function chooseFile() {
     setPickError(null);
@@ -69,7 +73,7 @@ export function InputImagePicker({ label, hint, images, max, onChange, gallery, 
         <ul className="input-image-list">
           {images.map((image) => (
             <li key={image.path} className="input-image-item">
-              {image.previewUrl ? <img src={image.previewUrl} alt="" className="input-image-thumb" /> : null}
+              {image.previewUrl ? <OutputImage src={image.previewUrl} alt="" className="input-image-thumb" /> : null}
               <span className="input-image-name" title={image.path}>{image.name}</span>
               <button
                 type="button"
@@ -91,14 +95,17 @@ export function InputImagePicker({ label, hint, images, max, onChange, gallery, 
           type="button"
           className="secondary-button"
           disabled={disabled || full || choices.length === 0}
-          onClick={() => setGalleryOpen((open) => !open)}
+          onClick={() => {
+            setGalleryOpen((open) => !open);
+            setLimit(GALLERY_STEP);
+          }}
         >
           {t("inputImage.fromGallery", { defaultValue: "From gallery" })}
         </button>
       </div>
       {galleryOpen && !full ? (
         <div className="input-image-gallery">
-          {choices.map((item) => (
+          {choices.slice(0, limit).map((item) => (
             <button
               key={item.artifactId}
               type="button"
@@ -109,9 +116,14 @@ export function InputImagePicker({ label, hint, images, max, onChange, gallery, 
                 setGalleryOpen(false);
               }}
             >
-              <img src={item.previewUrl} alt={item.prompt} className="input-image-thumb" />
+              <OutputImage src={item.previewUrl} alt={item.prompt} className="input-image-thumb" />
             </button>
           ))}
+          {choices.length > limit ? (
+            <button type="button" className="secondary-button input-image-more" onClick={() => setLimit((shown) => shown + GALLERY_STEP)}>
+              {t("picker.showMore", { defaultValue: "Show more" })}
+            </button>
+          ) : null}
         </div>
       ) : null}
       {pickError ? <p className="error-text">{pickError}</p> : null}

@@ -1,17 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { TFunction } from "i18next";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
-import {
-  getModelMoveStatus,
-  getStorageSettings,
-  startModelMove,
-  updateHfCachePath,
-  updateSharedModelsDir,
-  type ModelMoveJobState,
-  type StorageSettingsSnapshot,
-} from "../../api";
+import { getStorageSettings, updateHfCachePath, updateSharedModelsDir, type StorageSettingsSnapshot } from "../../api";
+import { startModelMove } from "../../api/admin";
 import { appConfirmAction } from "../../utils/appConfirm";
+import { folderExample } from "./folderExample";
+import { ModelMoveStatus, isMoveActive, useMoveJobPoll } from "./ModelMoveStatus";
+import { fmtBytes } from "./storageBytes";
 import { SaveNote, useSaveNotes } from "./saveNote";
 
 export interface ModelStoragePanelProps {
@@ -19,72 +14,8 @@ export interface ModelStoragePanelProps {
   onRestartServer: () => void;
   busyAction: string | null;
   onPickDirectory: (currentPath?: string) => Promise<string | null>;
-}
-
-// Formats bytes as GB/MB/KB — same units we use everywhere else. Unlike
-// ``fmtBytes`` in DiagnosticsPanel this one returns a friendlier "—" for
-// missing values so the panel's stat rows always have something to render.
-function fmtBytes(value: number | null | undefined): string {
-  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return "—";
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  let size = value;
-  let unit = 0;
-  while (size >= 1024 && unit < units.length - 1) {
-    size /= 1024;
-    unit += 1;
-  }
-  return `${size.toFixed(unit === 0 ? 0 : 2)} ${units[unit]}`;
-}
-
-function fmtPhase(phase: ModelMoveJobState["phase"], t: TFunction<"common">): string {
-  switch (phase) {
-    case "preflight":
-      return t("modelStoragePanel.phase.preflight", { defaultValue: "Checking sizes + free space" });
-    case "copying":
-      return t("modelStoragePanel.phase.copying", { defaultValue: "Copying" });
-    case "cleanup":
-      return t("modelStoragePanel.phase.cleanup", { defaultValue: "Removing old copy" });
-    case "done":
-      return t("modelStoragePanel.phase.done", { defaultValue: "Done" });
-    case "error":
-      return t("modelStoragePanel.phase.error", { defaultValue: "Failed" });
-    default:
-      return "";
-  }
-}
-
-// The move worker runs in a background thread; we poll at 1 Hz while the
-// job is active to surface per-file progress. Stops polling when the job
-// reaches ``done`` or ``error`` — no point hammering the API after that.
-function useMoveJobPoll(
-  active: boolean,
-  onUpdate: (job: ModelMoveJobState) => void,
-) {
-  const activeRef = useRef(active);
-  activeRef.current = active;
-  useEffect(() => {
-    if (!active) return;
-    let cancelled = false;
-    const tick = async () => {
-      try {
-        const job = await getModelMoveStatus();
-        if (cancelled) return;
-        onUpdate(job);
-      } catch {
-        // Transient network / auth — swallow and try again next tick.
-      }
-    };
-    void tick();
-    const handle = window.setInterval(() => {
-      if (cancelled || !activeRef.current) return;
-      void tick();
-    }, 1000);
-    return () => {
-      cancelled = true;
-      window.clearInterval(handle);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active]);
+  /** The computer's system, for the example folders. */
+  platform?: string;
 }
 
 export function ModelStoragePanel({
@@ -92,6 +23,7 @@ export function ModelStoragePanel({
   onRestartServer,
   busyAction,
   onPickDirectory,
+  platform,
 }: ModelStoragePanelProps) {
   const { t } = useTranslation("common");
   const [snapshot, setSnapshot] = useState<StorageSettingsSnapshot | null>(null);
@@ -101,6 +33,7 @@ export function ModelStoragePanel({
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [startingMove, setStartingMove] = useState(false);
+  const [deleteOld, setDeleteOld] = useState(true);
   const [lmDraft, setLmDraft] = useState<string | null>(null);
   const { notes, run } = useSaveNotes();
   const lmSaving = notes.sharedDir?.status === "saving";
@@ -135,24 +68,24 @@ export function ModelStoragePanel({
     }
   }, [backendOnline]);
 
+  // Again after a restart: the folder in use, and a finished move, are then no longer what is on screen.
+  const restarting = busyAction === "Restarting server...";
   useEffect(() => {
-    if (backendOnline && snapshot === null) {
-      void refresh();
-    }
+    if (backendOnline && !restarting) void refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [backendOnline]);
+  }, [backendOnline, restarting]);
 
   const moveJob = snapshot?.moveJob;
-  const moveActive =
-    moveJob !== undefined
-    && (moveJob.phase === "preflight"
-      || moveJob.phase === "copying"
-      || moveJob.phase === "cleanup");
+  const moveActive = moveJob !== undefined && isMoveActive(moveJob);
 
   // Poll the job state while it's running so the progress bar keeps moving
   // without the user having to click refresh.
   useMoveJobPoll(moveActive, (job) => {
     setSnapshot((prev) => (prev ? { ...prev, moveJob: job } : prev));
+    if (job.phase !== "done") return;
+    // The finished move saved the new path itself: the field takes it as it was saved.
+    setDraftPath("");
+    void refresh();
   });
 
   async function handleBrowse() {
@@ -206,21 +139,32 @@ export function ModelStoragePanel({
       setError(t("modelStoragePanel.destinationRequired", { defaultValue: "Set a destination path first (type or Browse above)." }));
       return;
     }
-    const bytes = snapshot.currentHubSizeBytes;
+    const values = { size: fmtBytes(snapshot.currentHubSizeBytes), from: snapshot.effectiveHubPath, to: target };
+    // The folder every Hugging Face program uses, or the one HF_HOME names for all of them. Not one chosen in this app.
+    const shared = !snapshot.configuredPath || snapshot.effectivePath === snapshot.defaultPath;
+    const others = deleteOld && shared
+      ? `\n\n${t("modelStoragePanel.moveConfirmShared", {
+        from: values.from,
+        defaultValue: "{from} is the shared Hugging Face folder. Other programs on this computer that use it will no longer find these models and may download them again.",
+      })}`
+      : "";
     const confirmed = await appConfirmAction(
-      t("modelStoragePanel.moveConfirm", {
-        size: fmtBytes(bytes),
-        from: snapshot.effectiveHubPath,
-        to: target,
-        defaultValue: "Move {size} of models from {from} to {to}?\n\nThe source tree will be deleted after a successful copy. On a spinning HDD this can take 15-45 min for 100 GB.\n\nClose any running generations before starting.",
-      }),
+      (deleteOld
+        ? t("modelStoragePanel.moveConfirmDelete", {
+          ...values,
+          defaultValue: "Move {size} of models from {from} to {to}?\n\nThe models are copied and every copy is checked. Only then are the old copies in {from} deleted for good. If anything goes wrong, or you cancel, nothing is deleted.\n\nOn a spinning HDD this can take 15-45 min for 100 GB. Downloads wait until you have restarted the backend.",
+        })
+        : t("modelStoragePanel.moveConfirmKeep", {
+          ...values,
+          defaultValue: "Copy {size} of models from {from} to {to}, and use the new folder from the next start?\n\nEvery copy is checked. The old copies stay, so the models take up the space twice until you delete them yourself.\n\nOn a spinning HDD this can take 15-45 min for 100 GB. Downloads wait until you have restarted the backend.",
+        })) + others,
       "move",
     );
     if (!confirmed) return;
     setStartingMove(true);
     setError(null);
     try {
-      const job = await startModelMove(target, true);
+      const job = await startModelMove(target, deleteOld);
       setSnapshot((prev) => (prev ? { ...prev, moveJob: job } : prev));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -240,11 +184,12 @@ export function ModelStoragePanel({
     && !configuredPath.startsWith(effectivePath);
   const pathDirty = draftPath.trim() !== configuredPath;
   const moveDone = moveJob?.phase === "done";
-  const moveError = moveJob?.phase === "error";
+  // After a move the backend still looks at the folder the models left: only a restart makes another change safe.
+  const moveHolds = moveActive || moveDone;
   const showMoveButton =
     !!snapshot
     && snapshot.currentHubSizeBytes > 0
-    && !moveActive
+    && !moveHolds
     && pathDirty;
 
   return (
@@ -295,17 +240,17 @@ export function ModelStoragePanel({
             <input
               className="text-input directory-add-path mono-text"
               type="text"
-              placeholder="D:\AI\huggingface or ~/ai-models"
+              placeholder={folderExample(platform, "huggingface", true)}
               aria-label={t("modelStoragePanel.overridePath", { defaultValue: "Override path (requires restart)" })}
               value={draftPath}
               onChange={(event) => setDraftPath(event.target.value)}
-              disabled={saving || moveActive}
+              disabled={saving || moveHolds}
             />
             <button
               className="secondary-button"
               type="button"
               onClick={() => void handleBrowse()}
-              disabled={saving || moveActive}
+              disabled={saving || moveHolds}
             >
               {t("modelStoragePanel.browse", { defaultValue: "Browse..." })}
             </button>
@@ -313,7 +258,7 @@ export function ModelStoragePanel({
               className="primary-button"
               type="button"
               onClick={() => void handleSaveAndRestart()}
-              disabled={saving || moveActive || !pathDirty || Boolean(busyAction)}
+              disabled={saving || moveHolds || !pathDirty || Boolean(busyAction)}
             >
               {saving
                 ? t("modelStoragePanel.saving", { defaultValue: "Saving..." })
@@ -323,7 +268,7 @@ export function ModelStoragePanel({
               className="secondary-button"
               type="button"
               onClick={() => void handleReset()}
-              disabled={saving || moveActive || !configuredPath}
+              disabled={saving || moveHolds || !configuredPath}
             >
               {t("modelStoragePanel.resetToDefault", { defaultValue: "Reset to default" })}
             </button>
@@ -332,7 +277,7 @@ export function ModelStoragePanel({
           {savedMessage ? (
             <p className="help-text" style={{ color: "var(--green-1)" }}>{savedMessage}</p>
           ) : null}
-          {restartRequired ? (
+          {restartRequired && !moveDone ? (
             <div className="button-row" style={{ marginTop: 4 }}>
               <button
                 className="secondary-button"
@@ -355,6 +300,10 @@ export function ModelStoragePanel({
                   defaultValue: "You have {size} of models at the old location. Move them so they keep working from the new path. On a spinning HDD, budget ~1 minute per 6 GB.",
                 })}
               </p>
+              <label className="check-row" style={{ margin: "0 0 8px" }}>
+                <input type="checkbox" checked={deleteOld} onChange={(event) => setDeleteOld(event.target.checked)} />
+                <span>{t("modelStoragePanel.deleteOld", { defaultValue: "Delete the old copies once every new one has been checked" })}</span>
+              </label>
               <div className="button-row">
                 <button
                   className="secondary-button"
@@ -382,7 +331,7 @@ export function ModelStoragePanel({
             <input
               className="text-input directory-add-path mono-text"
               type="text"
-              placeholder="~/shared-models"
+              placeholder={folderExample(platform, "shared-models")}
               aria-label={t("modelStoragePanel.sharedDir", { defaultValue: "Shared models folder" })}
               value={lmDraft ?? snapshot.lmstudioDir ?? ""}
               onChange={(event) => setLmDraft(event.target.value)}
@@ -408,54 +357,13 @@ export function ModelStoragePanel({
           </div>
           <SaveNote state={notes.sharedDir} testId="shared-dir-note" />
 
-          {moveJob && (moveActive || moveDone || moveError) ? (
-            <div className="callout image-callout" style={{ marginTop: 14 }}>
-              <div className="field-label-row">
-                <strong>{fmtPhase(moveJob.phase, t)}</strong>
-                {moveActive ? (
-                  <span className="badge muted">{moveJob.percent.toFixed(1)}%</span>
-                ) : null}
-              </div>
-              <p className="muted-text" style={{ margin: "4px 0" }}>{moveJob.message}</p>
-              {moveActive ? (
-                <>
-                  <div className="progress-bar" style={{ margin: "6px 0" }}>
-                    <div
-                      className="progress-bar-fill"
-                      style={{ width: `${Math.max(1, Math.min(100, moveJob.percent))}%` }}
-                    />
-                  </div>
-                  <p className="muted-text" style={{ fontSize: 12 }}>
-                    {fmtBytes(moveJob.bytesCopied)} / {fmtBytes(moveJob.bytesTotal)} ·
-                    {" "}{t("modelStoragePanel.filesProgress", {
-                      copied: moveJob.filesCopied.toLocaleString(),
-                      total: moveJob.filesTotal.toLocaleString(),
-                      defaultValue: "{copied} / {total} files",
-                    })}
-                    {moveJob.currentEntry ? <> · <code>{moveJob.currentEntry}</code></> : null}
-                  </p>
-                </>
-              ) : null}
-              {moveDone ? (
-                <div className="button-row">
-                  <button
-                    className="secondary-button"
-                    type="button"
-                    onClick={() => onRestartServer()}
-                    disabled={Boolean(busyAction)}
-                  >
-                    {busyAction === "Restarting server..."
-                      ? t("modelStoragePanel.restarting", { defaultValue: "Restarting..." })
-                      : t("modelStoragePanel.restartBackend", { defaultValue: "Restart backend" })}
-                  </button>
-                </div>
-              ) : null}
-              {moveError && moveJob.error ? (
-                <p className="mono-text" style={{ color: "var(--red-2)", fontSize: 12 }}>
-                  {moveJob.error}
-                </p>
-              ) : null}
-            </div>
+          {moveJob && moveJob.phase !== "idle" ? (
+            <ModelMoveStatus
+              job={moveJob}
+              onJob={(job) => setSnapshot((prev) => (prev ? { ...prev, moveJob: job } : prev))}
+              onRestartServer={onRestartServer}
+              busyAction={busyAction}
+            />
           ) : null}
         </div>
       ) : null}

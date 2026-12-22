@@ -423,6 +423,7 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
           expect(saved.ok(), await saved.text()).toBeTruthy();
         };
         await op("add_reference", { kind: "style", name: "", description: "foggy blue dawn, soft light" });
+        await op("add_reference", { kind: "character", name: "Ada", description: "a keeper in a yellow coat" });
         await op("edit_project", { defaults: { imageModel: "advice/klein", finalImageModel: "advice/klein", videoModel: "advice/ltx" } });
         await mockImages(page, { kleinInstalled: true }, (rows) => Object.assign(rows[1], { engine: "mflux", engineMissing: MFLUX_GAP }));
         await mockVideos(page);
@@ -444,7 +445,8 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
         await page.route(`${film}/estimate`, async (route: Route) => {
           const response = await route.fetch();
           const body = await response.json();
-          await route.fulfill({ response, json: { ...body, seconds: null, stillSeconds: null, clipSeconds: null, waiting: { image: KLEIN_WAITS, video: LTX_WAITS } } });
+          await route.fulfill({ response, json: { ...body, seconds: null, stillSeconds: null, clipSeconds: null, waiting: { image: KLEIN_WAITS, video: LTX_WAITS },
+            missing: ["The project's image model, FLUX 3 Image Klein, cannot run yet. It needs the mflux engine, which is not installed. Install it from Image Studio."] } });
         });
         await page.route(`${film}/candidates/estimate**`, (route: Route) =>
           route.fulfill({ json: { estimate: null, missing: [`${KLEIN_WAITS.name} is downloaded.`], waiting: KLEIN_WAITS } }));
@@ -474,6 +476,18 @@ for (const viewport of [{ width: 1100, height: 760 }, { width: 375, height: 812 
         await expect(page.locator("[data-flow-step=style]")).toContainText(KLEIN_SENTENCE);
         await page.getByText(KLEIN_SENTENCE).first().scrollIntoViewIfNeeded();
         await screen("style");
+
+        await openProjectTab(page, "Cast");
+        await expect(page.locator("[data-flow-step=cast]")).toContainText(KLEIN_SENTENCE);
+        await page.getByText(KLEIN_SENTENCE).first().scrollIntoViewIfNeeded();
+        await screen("cast");
+        for (const step of ["Shots", "Pictures", "Clips", "Timeline"] as const) {
+          await openProjectTab(page, step);
+          const reason = page.getByText(/It needs the mflux engine/).first();
+          if (step === "Pictures") await expect(reason).toBeVisible();
+          if (await reason.isVisible()) await reason.scrollIntoViewIfNeeded();
+          await screen(step.toLowerCase());
+        }
 
         await page.locator(".project-shell__actions").getByRole("button", { name: /Do the rest for me/ }).click();
         const dialog = page.getByTestId("rest-dialog");

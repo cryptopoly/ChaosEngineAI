@@ -26,6 +26,10 @@ export interface VideoGalleryCardProps {
   onToggleExpanded: (artifactId: string) => void;
   onRevealPath: (path: string) => void;
   onDelete: (artifactId: string) => void;
+  /** Puts the clip's settings in the Studio's form. */
+  onUseSettings?: () => void;
+  /** Said on the card, under its figures (the clip's model is not installed). */
+  notice?: string;
   /** Upscale this; offered for a clip with a file. */
   onUpscale?: () => void;
   /** More menu items, before Delete (Use in storyboard). */
@@ -52,6 +56,8 @@ export function VideoGalleryCard({
   onToggleExpanded,
   onRevealPath,
   onDelete,
+  onUseSettings,
+  notice,
   onUpscale,
   menuExtra = [],
   footer,
@@ -130,8 +136,23 @@ export function VideoGalleryCard({
         ) : null
       }
       detail={figures}
-      body={artifact.runtimeNote ? <p className="muted-text gallery-card__note">{artifact.runtimeNote}</p> : null}
+      body={
+        notice || artifact.runtimeNote ? (
+          <>
+            {notice ? <p className="muted-text gallery-card__note" role="status">{notice}</p> : null}
+            {artifact.runtimeNote ? <p className="muted-text gallery-card__note">{artifact.runtimeNote}</p> : null}
+          </>
+        ) : null
+      }
       buttons={[
+        ...(onUseSettings
+          ? [{
+              id: "use-settings",
+              label: t("common:imageOutputCard.useSameSettings", { defaultValue: "Use same settings" }),
+              onClick: onUseSettings,
+              disabled: videoBusy,
+            }]
+          : []),
         {
           id: "expand",
           label: expanded

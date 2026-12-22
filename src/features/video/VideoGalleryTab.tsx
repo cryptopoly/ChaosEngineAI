@@ -10,12 +10,13 @@ import { useGallerySend } from "../../components/gallery/useGallerySend";
 import type { FilterChip } from "../../components/FilterChips";
 import { ALL_PROJECTS, filterByProject, projectOptions, untaggedCount, type ProjectTagged } from "../../utils/galleryProject";
 import { openProjectAt } from "../storyboard/projectRoute";
-import type { VideoOutputArtifact } from "../../types";
+import type { VideoModelFamily, VideoOutputArtifact } from "../../types";
 import type { OutputsLoad } from "../../utils/outputsLoad";
 import type { SendItem } from "../storyboard/sendToStoryboardLogic";
 import { useSendToStoryboard } from "../storyboard/useSendToStoryboard";
 import { modelsPageRequest, type TabRequest } from "../../constants/tabRedirects";
 import { requestUpscale, type UpscaleSource } from "../videoupscale/upscaleSource";
+import { installedMaker, requestClipSettings } from "./reuseClip";
 import { VideoGalleryCard } from "./VideoGalleryCard";
 
 export interface VideoGalleryTabProps {
@@ -23,6 +24,8 @@ export interface VideoGalleryTabProps {
   /** How the read of `videoOutputs` stands: an empty list means "no clips yet" only once it was read. */
   videoOutputsLoad?: OutputsLoad;
   onReloadVideoOutputs?: () => void;
+  /** Which models are here; without it no card offers its settings. */
+  videoCatalog?: VideoModelFamily[];
   /** Saved stills, only to count a project's stills in its header. */
   imageOutputs?: ProjectTagged[];
   videoBusy: boolean;
@@ -53,6 +56,7 @@ export function VideoGalleryTab({
   videoOutputs,
   videoOutputsLoad = "ready",
   onReloadVideoOutputs,
+  videoCatalog = [],
   imageOutputs = [],
   videoBusy,
   onActiveTabChange,
@@ -62,6 +66,8 @@ export function VideoGalleryTab({
 }: VideoGalleryTabProps) {
   const { t: tStudio, i18n } = useTranslation("studio");
   const [expandedArtifactId, setExpandedArtifactId] = useState<string | null>(null);
+  /** The clip whose settings were asked for though its model is not installed. */
+  const [makerMissingId, setMakerMissingId] = useState<string | null>(null);
   const [autoPlayVideos, setAutoPlayVideos] = useState(true);
   const [layout, setLayout] = useState<GalleryLayout>("grid");
   const [query, setQuery] = useState("");
@@ -98,6 +104,12 @@ export function VideoGalleryTab({
   const clearFilters = () => {
     setProjectFilter(ALL_PROJECTS);
     setQuery("");
+  };
+
+  const useClipSettings = (artifact: VideoOutputArtifact) => {
+    if (!installedMaker(videoCatalog, artifact)) return setMakerMissingId(artifact.artifactId);
+    requestClipSettings(artifact);
+    onOpenVideoStudio(artifact.modelId);
   };
 
   return (
@@ -228,6 +240,15 @@ export function VideoGalleryTab({
                     }}
                     onRevealPath={onRevealPath}
                     onDelete={onDeleteVideoArtifact}
+                    onUseSettings={videoCatalog.length > 0 ? () => useClipSettings(artifact) : undefined}
+                    notice={
+                      makerMissingId === artifact.artifactId
+                        ? tStudio("videoStudio.result.modelNotInstalled", {
+                            defaultValue: "{name} made this clip and is not installed, so its settings were not applied.",
+                            name: artifact.modelName,
+                          })
+                        : undefined
+                    }
                     onUpscale={() => {
                       requestUpscale(upscaleSourceOf(artifact));
                       onActiveTabChange("video-upscale");

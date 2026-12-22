@@ -603,6 +603,7 @@ export {
   deleteVideoOutput,
   downloadVideoModel,
   fetchVideoOutputBlobUrl,
+  getVideoMissingPictures,
   fetchVideoPosterBlobUrl,
   generateVideo,
   getMlxVideoRuntime,

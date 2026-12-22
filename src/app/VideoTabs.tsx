@@ -182,6 +182,7 @@ export function VideoGalleryView({ ctx }: { ctx: AppTabContext }) {
       videoOutputs={videoState.videoOutputs}
       videoOutputsLoad={videoState.videoOutputsLoad}
       onReloadVideoOutputs={() => void videoState.refreshVideoOutputs()}
+      videoCatalog={videoState.videoCatalog}
       imageOutputs={ctx.imgState.imageOutputs}
       videoBusy={videoState.videoBusy}
       onActiveTabChange={setActiveTab}

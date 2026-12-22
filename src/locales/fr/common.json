@@ -1015,14 +1015,15 @@
       "looking": "Examen du dossier...",
       "inUse": "C'est le dossier utilisé actuellement.",
       "otherProgram": "Ce dossier contient des fichiers d'un autre programme sous des noms que l'application utilise ({items}). Choisissez un dossier vide ou créez-en un nouveau à l'intérieur.",
-      "found": "Ce dossier contient déjà des données de l'application ({count, plural, =0 {aucun chat} one {# chat} other {# chats}}). Quelles données l'application doit-elle utiliser ? Les deux ne sont pas mélangées et rien n'est supprimé.",
+      "found": "Ce dossier contient déjà des données de l'application ({count, plural, =0 {aucun chat} one {# chat} other {# chats}}). Quels chats et réglages l'application doit-elle utiliser ? Ils ne sont pas mélangés. Les projets de film et les défis HTML des deux dossiers sont affichés ensemble. Rien n'est supprimé.",
       "keepCurrent": "Les données que je vois maintenant. Ce qu'elles remplacent dans ce dossier y est déplacé dans un dossier « replaced ».",
       "keepExisting": "Les données de ce dossier. Ce que je vois maintenant reste dans {path} ; seul ce qui manque à ce dossier y est copié.",
       "whatHappens": "Vos données y sont copiées maintenant et l'application les ouvre après le redémarrage. Les chats et modifications faits avant le redémarrage sont repris aussi. Les anciennes copies restent dans {path}.",
       "whatHappensExisting": "L'application ouvre ces données après le redémarrage. Les chats que vous écrivez avant le redémarrage restent dans {path}.",
       "next": "À partir du prochain démarrage, l'application utilise ce dossier. Les chats et modifications faits d'ici là sont repris :",
       "nextExisting": "À partir du prochain démarrage, l'application utilise les données de ce dossier. Les chats que vous écrivez d'ici là restent dans {path} :",
-      "stay": "Rester dans le dossier actuel"
+      "stay": "Rester dans le dossier actuel",
+      "foundFilms": "{count, plural, one {Ce dossier contient déjà # projet de film. Il sera affiché avec les vôtres.} other {Ce dossier contient déjà # projets de film. Ils seront affichés avec les vôtres.}}"
     },
     "deliveryFolders": {
       "title": "Dossiers de livraison",

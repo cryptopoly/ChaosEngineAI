@@ -223,9 +223,25 @@ class DataFolderChangeTests(unittest.TestCase):
         self._used_before()
         found = self._check(self.new)["existing"]
         self.assertEqual((found["chats"], found["isAppData"]), (2, True))
+        self.assertEqual(self._check(self.new)["filmProjects"], 1)  # p9: p1 is one of the entries asked about
         self.assertEqual(self._change(self.new).status_code, 409)
         self.assertEqual(json.loads((self.new / "chat-sessions.json").read_text())[0]["id"], "x")
         self.assertEqual(self._start_app().data_dir, self.old)
+
+    def test_a_folder_with_only_film_projects_says_they_will_be_shown_too(self):
+        for name in ("p8", "p9"):
+            _write(self.new / "storyboards" / name / "project.json", name)
+        (self.new / "storyboards" / "notes").mkdir()
+        check = self._check(self.new)
+        self.assertEqual((check["existing"], check["filmProjects"]), (None, 2))
+        self._change(self.new)
+        # Those the move itself put there are the user's own, before and after one of them is deleted here.
+        self.assertEqual(self._check(self.new)["filmProjects"], 2)
+        shutil.rmtree(self.old / "storyboards" / "p1")
+        self.assertEqual(self._check(self.new)["filmProjects"], 2)
+        self._start_app()
+        self.assertEqual(sorted(os.listdir(self.new / "storyboards")), ["notes", "p8", "p9"])
+        self.assertEqual(self._check(self.new)["filmProjects"], 0)  # the folder in use
 
     def test_current_data_wins_and_the_other_is_set_aside(self):
         self._used_before()

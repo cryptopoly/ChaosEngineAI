@@ -132,7 +132,7 @@ export function DataFolderPanel({ fallbackPath, storage, onRefresh, onPickFolder
                 <legend>
                   {t("settingsTab.dataDirectory.found", {
                     count: existing.chats,
-                    defaultValue: "This folder already holds app data ({count, plural, =0 {no chats} one {# chat} other {# chats}}). Which data should the app use? The two are not mixed, and nothing is deleted.",
+                    defaultValue: "This folder already holds app data ({count, plural, =0 {no chats} one {# chat} other {# chats}}). Which chats and settings should the app use? They are not mixed. Film projects and HTML challenges of both folders are shown together. Nothing is deleted.",
                   })}
                 </legend>
                 <label className="check-row">
@@ -150,6 +150,14 @@ export function DataFolderPanel({ fallbackPath, storage, onRefresh, onPickFolder
                 {t("settingsTab.dataDirectory.whatHappens", {
                   path: current,
                   defaultValue: "Your data is copied there now, and the app opens it after the restart. Chats and changes you make before the restart are brought over too. The old copies stay in {path}.",
+                })}
+              </p>
+            ) : null}
+            {pending.check && !existing && pending.check.filmProjects > 0 ? (
+              <p>
+                {t("settingsTab.dataDirectory.foundFilms", {
+                  count: pending.check.filmProjects,
+                  defaultValue: "{count, plural, one {That folder already holds # film project. It will be shown together with yours.} other {That folder already holds # film projects. They will be shown together with yours.}}",
                 })}
               </p>
             ) : null}

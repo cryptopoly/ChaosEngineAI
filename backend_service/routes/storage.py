@@ -357,7 +357,8 @@ def check_data_folder(body: DataFolderRequest) -> dict[str, Any]:
     target, current = _data_folder_target(body.path), DATA_LOCATION.data_dir.resolve()
     same = target == current
     return {"path": str(target), "currentPath": str(current), "inUse": same,
-            "existing": None if same else data_folder.existing_data(current, target)}
+            "existing": None if same else data_folder.existing_data(current, target),
+            "filmProjects": 0 if same else data_folder.other_film_projects(current, target)}
 
 
 @router.post("/api/settings/storage/data-folder")

@@ -256,6 +256,8 @@ export interface DataFolderCheck {
   inUse: boolean;
   /** App data the folder holds already; ``isAppData`` is false for another program's files under the same names. */
   existing: { items: string[]; chats: number; isAppData: boolean } | null;
+  /** Film projects there that are not the user's current ones. The app will show them beside those. */
+  filmProjects: number;
 }
 
 export interface DataFolderChange {

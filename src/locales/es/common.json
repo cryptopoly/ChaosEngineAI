@@ -1015,14 +1015,15 @@
       "looking": "Revisando la carpeta...",
       "inUse": "Esta es la carpeta en uso ahora.",
       "otherProgram": "Esta carpeta contiene archivos de otro programa con nombres que usa la aplicación ({items}). Elige una carpeta vacía o crea una nueva dentro.",
-      "found": "Esta carpeta ya contiene datos de la aplicación ({count, plural, =0 {ningún chat} one {# chat} other {# chats}}). ¿Qué datos debe usar la aplicación? No se mezclan y no se elimina nada.",
+      "found": "Esta carpeta ya contiene datos de la aplicación ({count, plural, =0 {ningún chat} one {# chat} other {# chats}}). ¿Qué chats y ajustes debe usar la aplicación? No se mezclan. Los proyectos de película y los retos HTML de ambas carpetas se muestran juntos. No se elimina nada.",
       "keepCurrent": "Los datos que veo ahora. Lo que sustituyen en esa carpeta se mueve allí a una carpeta «replaced».",
       "keepExisting": "Los datos de esa carpeta. Lo que veo ahora se queda en {path}; allí solo se copia lo que a esa carpeta le falta.",
       "whatHappens": "Tus datos se copian allí ahora y la aplicación los abre tras el reinicio. Los chats y cambios que hagas antes del reinicio también se llevan. Las copias antiguas se quedan en {path}.",
       "whatHappensExisting": "La aplicación abre esos datos tras el reinicio. Los chats que escribas antes del reinicio se quedan en {path}.",
       "next": "Desde el próximo inicio la aplicación usa esta carpeta. Los chats y cambios que hagas hasta entonces también se llevan:",
       "nextExisting": "Desde el próximo inicio la aplicación usa los datos de esta carpeta. Los chats que escribas hasta entonces se quedan en {path}:",
-      "stay": "Seguir en la carpeta actual"
+      "stay": "Seguir en la carpeta actual",
+      "foundFilms": "{count, plural, one {Esa carpeta ya contiene # proyecto de película. Se mostrará junto con los tuyos.} other {Esa carpeta ya contiene # proyectos de película. Se mostrarán junto con los tuyos.}}"
     },
     "deliveryFolders": {
       "title": "Carpetas de entrega",

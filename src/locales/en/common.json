@@ -1015,14 +1015,15 @@
       "looking": "Looking at the folder...",
       "inUse": "This is the folder in use now.",
       "otherProgram": "This folder holds files of another program under names the app uses ({items}). Choose an empty folder, or make a new one inside it.",
-      "found": "This folder already holds app data ({count, plural, =0 {no chats} one {# chat} other {# chats}}). Which data should the app use? The two are not mixed, and nothing is deleted.",
+      "found": "This folder already holds app data ({count, plural, =0 {no chats} one {# chat} other {# chats}}). Which chats and settings should the app use? They are not mixed. Film projects and HTML challenges of both folders are shown together. Nothing is deleted.",
       "keepCurrent": "The data I see now. What it replaces in that folder is moved into a \"replaced\" folder there.",
       "keepExisting": "The data in that folder. What I see now stays in {path}; only what that folder does not have is copied to it.",
       "whatHappens": "Your data is copied there now, and the app opens it after the restart. Chats and changes you make before the restart are brought over too. The old copies stay in {path}.",
       "whatHappensExisting": "The app opens that data after the restart. Chats you write before the restart stay in {path}.",
       "next": "From the next start the app uses this folder. Chats and changes you make until then are brought over:",
       "nextExisting": "From the next start the app uses the data in this folder. Chats you write until then stay in {path}:",
-      "stay": "Stay in the current folder"
+      "stay": "Stay in the current folder",
+      "foundFilms": "{count, plural, one {That folder already holds # film project. It will be shown together with yours.} other {That folder already holds # film projects. They will be shown together with yours.}}"
     },
     "deliveryFolders": {
       "title": "Delivery folders",

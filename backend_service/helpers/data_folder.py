@@ -3,7 +3,8 @@
 The app keeps writing to the old folder until its next start, so a move is two steps: ``migrate_data_directory`` copies
 and leaves a note in the new folder, and ``finish_move`` brings over, at that start, whatever changed since. Nothing is
 ever deleted from the old folder. Data that was at the new place already is either used, or set aside in a
-``replaced-<time>`` folder there, as the user chose: the two are never mixed into one file and never lost.
+``replaced-<time>`` folder there, as the user chose: the two are never mixed into one file and never lost. Film projects
+and HTML challenges are one folder each, so those of both places stand side by side.
 """
 from __future__ import annotations
 
@@ -148,6 +149,13 @@ def existing_data(old: Path, new: Path) -> dict[str, Any] | None:
         "chats": len(chats) if isinstance(chats, list) else 0,
         "isAppData": len(other) < len(held) or (isinstance(settings, dict) and "modelDirectories" in settings),
     }
+
+
+def other_film_projects(old: Path, new: Path) -> int:
+    """How many film projects at ``new`` are neither in ``old`` nor put there by a move from it. The app shows every
+    project in its folder, so these join the user's own, whichever data they choose."""
+    known = {*_read_note(new, old), *_entries(old)}
+    return sum(1 for file in (new / _STORYBOARDS).glob("*/project.json") if f"{_STORYBOARDS}/{file.parent.name}" not in known)
 
 
 def _json(path: Path) -> Any:

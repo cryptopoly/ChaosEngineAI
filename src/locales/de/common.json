@@ -1015,14 +1015,15 @@
       "looking": "Ordner wird geprüft...",
       "inUse": "Dieser Ordner wird bereits verwendet.",
       "otherProgram": "Dieser Ordner enthält Dateien eines anderen Programms unter Namen, die die App verwendet ({items}). Wähle einen leeren Ordner oder lege darin einen neuen an.",
-      "found": "Dieser Ordner enthält bereits App-Daten ({count, plural, =0 {keine Chats} one {# Chat} other {# Chats}}). Welche Daten soll die App verwenden? Beide werden nicht vermischt, und nichts wird gelöscht.",
+      "found": "Dieser Ordner enthält bereits App-Daten ({count, plural, =0 {keine Chats} one {# Chat} other {# Chats}}). Welche Chats und Einstellungen soll die App verwenden? Sie werden nicht vermischt. Filmprojekte und HTML-Challenges beider Ordner werden zusammen angezeigt. Nichts wird gelöscht.",
       "keepCurrent": "Die Daten, die ich jetzt sehe. Was sie in jenem Ordner ersetzen, wird dort in einen Ordner „replaced“ verschoben.",
       "keepExisting": "Die Daten in jenem Ordner. Was ich jetzt sehe, bleibt in {path}; nur was jenem Ordner fehlt, wird dorthin kopiert.",
       "whatHappens": "Deine Daten werden jetzt dorthin kopiert, und die App öffnet sie nach dem Neustart. Chats und Änderungen vor dem Neustart werden ebenfalls übernommen. Die alten Kopien bleiben in {path}.",
       "whatHappensExisting": "Die App öffnet jene Daten nach dem Neustart. Chats, die du vor dem Neustart schreibst, bleiben in {path}.",
       "next": "Ab dem nächsten Start verwendet die App diesen Ordner. Chats und Änderungen bis dahin werden übernommen:",
       "nextExisting": "Ab dem nächsten Start verwendet die App die Daten in diesem Ordner. Chats, die du bis dahin schreibst, bleiben in {path}:",
-      "stay": "Beim aktuellen Ordner bleiben"
+      "stay": "Beim aktuellen Ordner bleiben",
+      "foundFilms": "{count, plural, one {Dieser Ordner enthält bereits # Filmprojekt. Es wird zusammen mit deinen angezeigt.} other {Dieser Ordner enthält bereits # Filmprojekte. Sie werden zusammen mit deinen angezeigt.}}"
     },
     "deliveryFolders": {
       "title": "Ausgabeordner",

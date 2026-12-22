@@ -1015,14 +1015,15 @@
       "looking": "Verificando a pasta...",
       "inUse": "Esta é a pasta em uso agora.",
       "otherProgram": "Esta pasta contém arquivos de outro programa com nomes que o app usa ({items}). Escolha uma pasta vazia ou crie uma nova dentro dela.",
-      "found": "Esta pasta já contém dados do app ({count, plural, =0 {nenhum chat} one {# chat} other {# chats}}). Quais dados o app deve usar? Os dois não são misturados e nada é excluído.",
+      "found": "Esta pasta já contém dados do app ({count, plural, =0 {nenhum chat} one {# chat} other {# chats}}). Quais chats e configurações o app deve usar? Eles não são misturados. Os projetos de filme e os desafios HTML das duas pastas aparecem juntos. Nada é excluído.",
       "keepCurrent": "Os dados que vejo agora. O que eles substituem naquela pasta é movido para uma pasta \"replaced\" lá.",
       "keepExisting": "Os dados daquela pasta. O que vejo agora fica em {path}; só o que falta naquela pasta é copiado para ela.",
       "whatHappens": "Seus dados são copiados para lá agora, e o app os abre após o reinício. Chats e alterações feitos antes do reinício também são levados. As cópias antigas ficam em {path}.",
       "whatHappensExisting": "O app abre aqueles dados após o reinício. Os chats que você escrever antes do reinício ficam em {path}.",
       "next": "A partir do próximo início o app usa esta pasta. Chats e alterações feitos até lá também são levados:",
       "nextExisting": "A partir do próximo início o app usa os dados desta pasta. Os chats que você escrever até lá ficam em {path}:",
-      "stay": "Continuar na pasta atual"
+      "stay": "Continuar na pasta atual",
+      "foundFilms": "{count, plural, one {Essa pasta já contém # projeto de filme. Ele aparecerá junto com os seus.} other {Essa pasta já contém # projetos de filme. Eles aparecerão junto com os seus.}}"
     },
     "deliveryFolders": {
       "title": "Pastas de entrega",

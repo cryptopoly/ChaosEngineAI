@@ -65,6 +65,7 @@ test("BC-13: a folder with data asks which to use, and keeps both", async ({ pag
   await pick(page, NEW);
   const pending = page.getByTestId("data-directory-pending");
   await expect(pending).toContainText("already holds app data (1 chat)");
+  await expect(pending).toContainText("Film projects and HTML challenges of both folders are shown together");
   const save = pending.getByRole("button", { name: "Save and restart" });
   await expect(save).toBeDisabled();
   await pending.getByRole("radio", { name: /^The data in that folder/ }).check();
@@ -80,6 +81,17 @@ test("BC-13: a folder with data asks which to use, and keeps both", async ({ pag
   await expect(stay).toBeEnabled({ timeout: 15_000 });
   await stay.click();
   await expect(page.getByTestId("data-directory-next")).toHaveCount(0);
+});
+
+test("BC-13: a folder with only film projects says they will be shown too", async ({ page }) => {
+  mkdirSync(path.join(NEW, "storyboards", "p1"), { recursive: true });
+  writeFileSync(path.join(NEW, "storyboards", "p1", "project.json"), "{}");
+  await openStorage(page);
+  await pick(page, NEW);
+  const pending = page.getByTestId("data-directory-pending");
+  await expect(pending).toContainText("already holds 1 film project. It will be shown together with yours.");
+  await expect(pending.getByRole("button", { name: "Save and restart" })).toBeEnabled();
+  await shot(page, "only-films");
 });
 
 test("BC-13: another program's folder is refused", async ({ page }) => {

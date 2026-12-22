@@ -4166,7 +4166,8 @@
         "castInNoShot": "{name} não está em nenhum plano.",
         "noPicture": "{n, plural, one {O plano {shots} tem um clipe feito só com palavras, sem imagem do plano,} other {Os planos {shots} têm clipes feitos só com palavras, sem imagem do plano,}} então as imagens do elenco e do estilo não foram usadas ali: rostos e lugares podem mudar. Faça as imagens deles e depois refaça os clipes.",
         "unheard": "{n, plural, one {O plano {shots} talvez não diga suas falas:} other {Os planos {shots} talvez não digam suas falas:}} o clipe foi feito duas vezes e as palavras ainda não foram ouvidas direito. Em Clipes, leia com uma voz ou refaça o clipe.",
-        "lengthCards": "As cartelas de título e final somam {length}."
+        "lengthCards": "Os cartões de título e final somam {length}.",
+        "silentLines": "{n, plural, one {# fala não tem voz e fica muda no filme.} other {# falas não têm voz e ficam mudas no filme.}}"
       },
       "level": {
         "stop": "Impede a exportação:",

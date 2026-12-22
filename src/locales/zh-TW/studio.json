@@ -4166,7 +4166,8 @@
         "castInNoShot": "{name} 不在任何鏡頭裡。",
         "noPicture": "{n, plural, other {鏡頭 {shots} 的片段沒有鏡頭圖片，僅憑文字生成，}}因此沒有用到角色和風格圖片：面孔和地點可能變化。請先生成圖片，再重新生成片段。",
         "unheard": "鏡頭 {shots} 可能沒有說出台詞：片段已產生兩次，台詞仍未被正確聽到。請在片段中改用語音朗讀，或重新產生片段。",
-        "lengthCards": "片頭和片尾標題卡另加 {length}。"
+        "lengthCards": "片頭卡和片尾卡另加 {length}。",
+        "silentLines": "{n, plural, other {# 句台詞沒有配音，在影片中不會有聲音。}}"
       },
       "level": {
         "stop": "會阻止匯出：",

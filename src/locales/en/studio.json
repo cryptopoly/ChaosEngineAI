@@ -4166,7 +4166,8 @@
         "castInNoShot": "{name} is in none of the shots.",
         "noPicture": "{n, plural, one {Shot {shots} has a clip made from words alone, with no shot picture,} other {Shots {shots} have clips made from words alone, with no shot picture,}} so the cast and style pictures were not used there: faces and places can change. Make their pictures, then their clips again.",
         "unheard": "{n, plural, one {Shot {shots} may not say its lines:} other {Shots {shots} may not say their lines:}} the clip was made twice and its words were still not heard right. On Clips, speak them with a voice instead or remake the clip.",
-        "lengthCards": "Title and end cards add {length}."
+        "lengthCards": "Title and end cards add {length}.",
+        "silentLines": "{n, plural, one {# line has no voice, so it is silent in the film.} other {# lines have no voice, so they are silent in the film.}}"
       },
       "level": {
         "stop": "Stops the export:",

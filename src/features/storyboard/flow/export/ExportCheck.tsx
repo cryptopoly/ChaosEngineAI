@@ -203,6 +203,15 @@ function FlowText({ line, fullTime }: { line: FlowLine; fullTime: ExportCheckPro
         : <>{t("flow.export.line.noEndTitle", { defaultValue: "No title at the end." })}</>;
     case "linesLate":
       return <>{linesLateText(tf, line)}</>;
+    case "silentLines":
+      return (
+        <>
+          {t("flow.export.line.silentLines", {
+            defaultValue: "{n, plural, one {# line has no voice, so it is silent in the film.} other {# lines have no voice, so they are silent in the film.}}",
+            n: line.n,
+          })}
+        </>
+      );
     case "noPicture":
       return (
         <>

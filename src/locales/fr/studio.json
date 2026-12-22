@@ -4166,7 +4166,8 @@
         "castInNoShot": "{name} n’est dans aucun plan.",
         "noPicture": "{n, plural, one {Le plan {shots} a un clip fait à partir des mots seuls, sans image du plan,} other {Les plans {shots} ont des clips faits à partir des mots seuls, sans image du plan,}} donc les images des personnages et du style n’y ont pas servi : visages et lieux peuvent changer. Faites leurs images, puis refaites leurs clips.",
         "unheard": "{n, plural, one {Le plan {shots} ne dit peut-être pas ses répliques :} other {Les plans {shots} ne disent peut-être pas leurs répliques :}} le clip a été fait deux fois et ses mots n'ont toujours pas été bien entendus. Dans Clips, faites-les lire par une voix ou refaites le clip.",
-        "lengthCards": "Cartons de titre et de fin : {length} de plus."
+        "lengthCards": "Cartons de titre et de fin : {length} de plus.",
+        "silentLines": "{n, plural, one {# réplique n’a pas de voix : elle reste muette dans le film.} other {# répliques n’ont pas de voix : elles restent muettes dans le film.}}"
       },
       "level": {
         "stop": "Bloque l’export :",

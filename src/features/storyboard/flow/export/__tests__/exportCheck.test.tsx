@@ -218,6 +218,46 @@ describe("the film's length (review M3)", () => {
   });
 });
 
+describe("lines with no voice (ST-10)", () => {
+  const line = (id: string, over: Record<string, unknown> = {}) => ({ id, text: "Go now.", speaker: null, clipId: null, voiceUsed: null, ...over });
+  const talking = (lines: ReturnType<typeof line>[], over: Record<string, unknown> = {}) => ({
+    ...project,
+    defaults: { voice: null },
+    audio: [{ id: "spoken", kind: "voice", status: "ok" }],
+    references: { characters: [{ id: "fox", name: "Fox", description: "", images: [{ path: "f.png" }], voice: null }], places: [], styles: [] },
+    shots: [shot("a", { takes: [{ id: "t", clip: "c.mp4" }], activeTake: "t", startFrom: "upload", lines })],
+    ...over,
+  }) as unknown as StoryboardProject;
+  const found = (p: StoryboardProject) => {
+    const g = guide();
+    const lines = checkList(g.readiness, flowLines(p, timeline, g), []);
+    return {
+      line: lines.find((item) => item.source === "flow" && item.line.id === "silentLines"),
+      html: renderToStaticMarkup(<ExportCheck project={p} lines={lines} fullTime={null} busy={false} onFix={vi.fn()} onMakeFull={vi.fn()} />),
+    };
+  };
+
+  it("says how many are silent, and sends a character with no voice to Cast", () => {
+    const one = found(talking([line("l1", { speaker: "fox" }), line("l2", { clipId: "spoken" })]));
+    expect(one.line).toMatchObject({ level: "warn", line: { id: "silentLines", n: 1 }, fix: { tab: "cast" } });
+    expect(one.html).toContain("1 line has no voice, so it is silent in the film.");
+    expect(one.html).toMatch(/data-code="silentLines"[^]*?Go to Cast/);
+    expect(found(talking([line("l1", { speaker: "fox" }), line("l2")])).html).toContain("2 lines have no voice, so they are silent in the film.");
+  });
+
+  it("sends the narrator's unspoken line to Timeline, where the lines are spoken", () => {
+    expect(found(talking([line("l1")])).line?.fix?.tab).toBe("timeline");
+  });
+
+  it("says nothing for spoken lines, lines the clip says, or a film cut to its song", () => {
+    expect(found(talking([line("l2", { clipId: "spoken" })])).line).toBeUndefined();
+    const said = [line("l1", { speaker: "fox" })];
+    const shots = [shot("a", { takes: [{ id: "t", clip: "c.mp4", speech: { ok: true, lines: [{ id: "l1", text: "Go now." }] } }], activeTake: "t", lines: said })];
+    expect(found(talking(said, { shots })).line).toBeUndefined();
+    expect(found(talking(said, { song: { seconds: 12 } })).line).toBeUndefined();
+  });
+});
+
 describe("the cast in the check (design review M1, M5)", () => {
   it("names people the shots use who are not in the cast, worth fixing, with Go to Cast", () => {
     const named = {

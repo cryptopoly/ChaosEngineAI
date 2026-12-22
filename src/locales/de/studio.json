@@ -4166,7 +4166,8 @@
         "castInNoShot": "{name} ist in keinem Shot.",
         "noPicture": "{n, plural, one {Shot {shots} hat einen Clip, der nur aus Worten entstand, ohne Bild des Shots,} other {Die Shots {shots} haben Clips, die nur aus Worten entstanden, ohne Bild des Shots,}} daher wurden die Bilder der Figuren und des Stils dort nicht genutzt: Gesichter und Orte können sich ändern. Erst die Bilder machen, dann die Clips neu.",
         "unheard": "{n, plural, one {Shot {shots} spricht seine Zeilen vielleicht nicht:} other {Die Shots {shots} sprechen ihre Zeilen vielleicht nicht:}} der Clip wurde zweimal gemacht und seine Worte wurden trotzdem nicht richtig gehört. Unter Clips mit einer Stimme sprechen lassen oder den Clip neu machen.",
-        "lengthCards": "Titel- und Schlusskarte: zusätzlich {length}."
+        "lengthCards": "Titel- und Endkarte: zusätzlich {length}.",
+        "silentLines": "{n, plural, one {# Zeile hat keine Stimme und bleibt im Film stumm.} other {# Zeilen haben keine Stimme und bleiben im Film stumm.}}"
       },
       "level": {
         "stop": "Hält den Export auf:",

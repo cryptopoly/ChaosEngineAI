@@ -11,6 +11,7 @@ import { fixForAction, type LocalLine, type ReadinessFix } from "../../exportRea
 import { exportedSeconds } from "../../mixer/mixerLogic";
 import { castOutOfShots } from "../shots/shotsLogic";
 import { uncastNames, uncastShotIds } from "../shots/uncastLogic";
+import { allLines, lineState } from "../../voices/voicesLogic";
 
 export type CheckLevel = "stop" | "warn" | "ok" | "info";
 
@@ -33,6 +34,8 @@ export type FlowLine =
   | { id: "clipSound"; on: boolean }
   /** Spoken lines that run past their shot or past the film's end (D0257, `guide.lines`). */
   | { id: "linesLate"; pastShot: string[]; pastEnd: number; cutSeconds: number }
+  /** Lines with no sound of their own and not said by a clip (ST-10); `cast` when a speaker of one has no voice. */
+  | { id: "silentLines"; n: number; cast: boolean }
   /** Shots whose clip came from words alone while the film has cast or style pictures (B1525 fix D, `guide.noPicture`). */
   | { id: "noPicture"; shotIds: string[]; numbers: number[] }
   /** Shots whose clip was heard not to say its lines, even after one remake (D0260, `guide.unheard`). */
@@ -80,7 +83,7 @@ function stage(guide: Pick<StoryboardGuide, "stages"> | null, id: StoryboardStag
 
 /** The lines the step adds, from the project, its timeline and the guide. */
 export function flowLines(
-  project: Pick<StoryboardProject, "name" | "shots" | "plan" | "song" | "references" | "export">,
+  project: Pick<StoryboardProject, "name" | "shots" | "plan" | "song" | "references" | "export" | "audio" | "defaults">,
   timeline: Pick<StoryboardTimeline, "total" | "shots">,
   guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length" | "lines" | "noPicture" | "unheard"> | null,
 ): FlowLine[] {
@@ -98,6 +101,12 @@ export function flowLines(
   }
   const late = guide?.lines;
   if (late && (late.pastEnd > 0 || late.pastShot.length > 0)) lines.push({ id: "linesLate", ...late });
+  // A film cut to its song has no spoken lines to miss (the backend's `song-lines` item is about those).
+  const silent = project.song ? [] : allLines(project).filter(({ shot, line }) => lineState(project, line, shot) === "unspoken");
+  if (silent.length > 0) {
+    const mute = new Set(project.references.characters.filter((ref) => !ref.voice).map((ref) => ref.id));
+    lines.push({ id: "silentLines", n: silent.length, cast: silent.some(({ line }) => line.speaker !== null && mute.has(line.speaker)) });
+  }
   // A clip made from words alone ignores the cast and style pictures, so the style and cast lines below never say the
   // look holds while one is in the film (B1525 fix D).
   const noPicture = (guide?.noPicture ?? []).filter((id) => project.shots.some((shot) => shot.id === id));
@@ -149,6 +158,7 @@ function flowLevel(line: FlowLine): CheckLevel {
       return "ok";
     case "drafts":
     case "linesLate":
+    case "silentLines":
     case "noPicture":
     case "unheard":
       return "warn";
@@ -173,6 +183,9 @@ function flowFix(line: FlowLine, level: CheckLevel): ReadinessFix | null {
   switch (line.id) {
     case "linesLate":
       return { kind: "plan", tab: "shots", shotId: null };
+    case "silentLines":
+      // A voice is picked on Cast; lines whose voice is set are spoken from Timeline.
+      return line.cast ? { kind: "cast", tab: "cast", shotId: null } : { kind: "mixer", tab: "timeline", shotId: null };
     case "noPicture":
       return { kind: "storyboard", tab: "pictures", shotId: null };
     case "unheard":

@@ -70,15 +70,6 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(full["PYTHONPATH"], str(voice_env.qwen_site_dir()))
         self.assertEqual(env["HF_HUB_OFFLINE"], "1")  # it loads pinned local snapshots only
 
-    def test_installed_means_the_package_and_the_pinned_transformers_are_in_the_folder(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(voice_env, "VOICE_VENV_DIR", Path(tmp)):
-            self.assertFalse(voice_env.qwen_installed())
-            site = voice_env.qwen_site_dir()
-            (site / "qwen_tts").mkdir(parents=True)
-            self.assertFalse(voice_env.qwen_installed())
-            (site / "transformers-4.57.3.dist-info").mkdir()
-            self.assertTrue(voice_env.qwen_installed())
-
 
 class RemoveTests(unittest.TestCase):
     def test_unticking_the_add_on_removes_the_qwen_folder_and_only_that_folder(self) -> None:

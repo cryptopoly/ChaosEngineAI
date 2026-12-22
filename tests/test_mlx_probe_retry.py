@@ -186,6 +186,51 @@ class CleanUpLeavesChecksAloneTests(unittest.TestCase):
             thread.join()
         self.assertEqual([record["pid"] for record in controller.status()["recentOrphanedWorkers"]], [worker.pid])
 
+    def test_a_load_that_meets_a_status_poll_is_not_taken_for_a_second_load(self) -> None:
+        # The poll holds the load lock for a moment. A load that waits for another load returns the model that one
+        # loaded; one that only met a poll is a deliberate reload and must load.
+        controller = self._controller()
+        request = {"model_ref": "org/model", "model_name": "model"}
+        loaded: list[str] = []
+        model = mock.Mock(**{"to_dict.return_value": {}})
+
+        def load_locked(**_kwargs):
+            loaded.append("loaded")
+            controller.loaded_model = model
+            return model
+
+        poll_holds, load_arrives = threading.Event(), threading.Event()
+        real_lock = controller._load_lock
+
+        class MeetingLock:
+            """The real lock, with the load arriving while the poll has it."""
+
+            def acquire(self, blocking: bool = True, timeout: float = -1) -> bool:
+                if blocking:
+                    load_arrives.set()
+                    return real_lock.acquire(blocking, timeout)
+                taken = real_lock.acquire(blocking=False)
+                poll_holds.set()
+                load_arrives.wait(5)
+                time.sleep(0.02)  # the load is now waiting on the lock
+                return taken
+
+            def release(self) -> None:
+                real_lock.release()
+
+        with mock.patch.object(controller, "_load_model_locked", side_effect=load_locked), \
+                mock.patch.object(controller, "_abort_inflight_load") as abort, \
+                mock.patch.object(controller, "prune_stale_backend_children"):
+            controller.load_model(**request)
+            controller._load_lock = MeetingLock()
+            poll = threading.Thread(target=controller.status)
+            poll.start()
+            self.assertTrue(poll_holds.wait(5))
+            self.assertIs(controller.load_model(**request), model)
+            poll.join(5)
+        self.assertEqual(loaded, ["loaded", "loaded"])
+        abort.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

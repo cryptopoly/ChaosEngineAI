@@ -6,7 +6,7 @@
 import { useMemo, useRef, type MutableRefObject } from "react";
 import type { StoryboardProject, StoryboardTimeline } from "../../../types";
 import { buildRoughCut, type RoughCut } from "../preview/roughCutLogic";
-import { useRoughCut, type UseRoughCutResult } from "../preview/useRoughCut";
+import { LOAD_AHEAD_S, useRoughCut, type UseRoughCutResult } from "../preview/useRoughCut";
 
 export function useMixerRoughCut(
   project: StoryboardProject,
@@ -16,6 +16,7 @@ export function useMixerRoughCut(
   const cut = useMemo(() => buildRoughCut(project, timeline, { brand: false }), [project, timeline]);
   const self = useRef<UseRoughCutResult | null>(null);
   const player = useRoughCut(project.id, cut, {
+    aheadS: LOAD_AHEAD_S,
     onEnded: () => {
       if (loop.current) setTimeout(() => self.current?.play(), 0);
     },

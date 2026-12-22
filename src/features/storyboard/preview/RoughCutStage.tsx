@@ -38,7 +38,7 @@ export function fontStack(family: string | null | undefined): string | undefined
 
 export function RoughCutStage({ cut, player, width, height, caption, captionLook, current, shotLabel, className, target }: RoughCutStageProps) {
   const { t } = useTranslation("studio");
-  const { timeS, ready } = player;
+  const { timeS, ready, waiting, load } = player;
   const brand = cut.brand;
   const short = Math.min(width, height);
   const stageStyle = { "--cut-w": width, "--cut-h": height } as CSSProperties; // stage shape: the export frame
@@ -134,13 +134,15 @@ export function RoughCutStage({ cut, player, width, height, caption, captionLook
           {caption}
         </p>
       ) : null}
-      {!ready ? (
-        <div className="rough-cut__loading" role="status">
+      {!ready || waiting ? (
+        <div className={`rough-cut__loading${ready ? " rough-cut__loading--waiting" : ""}`} role="status">
           <span>
-            {t("board.preview.loading", { defaultValue: "Loading the film: {done} of {total} files", done: player.load.done, total: player.load.total })}
+            {load.total > 1
+              ? t("board.preview.loading", { defaultValue: "Loading the film: {done} of {total} files", done: load.done, total: load.total })
+              : t("mixer.transport.loadingCut", { defaultValue: "Loading the takes to play the film…" })}
           </span>
           <span className="rough-cut__loading-bar" aria-hidden="true">
-            <span style={{ width: `${player.load.total ? (player.load.done / player.load.total) * 100 : 0}%` }} />
+            <span style={{ width: `${load.total ? (load.done / load.total) * 100 : 0}%` }} />
           </span>
         </div>
       ) : null}

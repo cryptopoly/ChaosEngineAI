@@ -22,7 +22,7 @@ import {
   type MarkerState,
 } from "./roughCutLogic";
 import { RoughCutStage } from "./RoughCutStage";
-import { useRoughCut } from "./useRoughCut";
+import { LOAD_AHEAD_S, useRoughCut } from "./useRoughCut";
 
 export interface RoughCutPlayerProps {
   project: StoryboardProject;
@@ -41,7 +41,7 @@ export function RoughCutPlayer({ project, timeline, quality, onClose }: RoughCut
   const { t } = useTranslation("studio");
   // A snapshot: the film as it was when the player opened.
   const [cut] = useState(() => buildRoughCut(project, timeline, { quality }));
-  const player = useRoughCut(project.id, cut);
+  const player = useRoughCut(project.id, cut, { aheadS: LOAD_AHEAD_S });
   const [captionsOn, setCaptionsOn] = useState(cut.captions.length > 0);
   const dialog = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);

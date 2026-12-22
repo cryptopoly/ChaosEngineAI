@@ -70,9 +70,13 @@
     "polls": "{count, plural, other {# 次檢查}}"
   },
   "attachments": {
-    "image": "附加影像",
-    "imageTooLarge": "影像必須小於 10MB",
-    "unsupported": "{name} 不是此對話能讀取的檔案"
+    "unsupported": "{name} 不是此對話能讀取的檔案。",
+    "pictureOrDocument": "附加圖片或文件",
+    "documentOnly": "附加文件（此模型無法辨識圖片）",
+    "noVision": "{name} 是圖片，而此模型無法辨識圖片。請附加文件，或載入支援視覺的模型。",
+    "tooLarge": "{name} 太大：圖片上限為 {picture} MB，文件上限為 {document} MB。",
+    "unreadable": "無法讀取 {name}。請重新拖放，或使用迴紋針按鈕。",
+    "noThread": "無法新增執行緒。檔案已保留，並會附加到您開啟的下一個執行緒。"
   },
   "header": {
     "expandChatList": "展開對話清單",
@@ -175,9 +179,16 @@
   "thread": {
     "copyMessageTooltip": "複製訊息",
     "retryTooltip": "重試回應",
+    "retryNoQuestionTooltip": "這則回覆對應的問題已被刪除，因此無法重新提問。",
+    "retryConfirm": {
+      "title": "重新產生這則回覆？",
+      "text": "新回覆開始後，其後的 {count, plural, other {# 則訊息}}也會被移除。如果在此之前停止，所有內容都會保留。",
+      "confirm": "重試"
+    },
     "forkTooltip": "從此處分支(建立新執行緒)",
     "delveTooltip": "深入 — 以批評的眼光重讀並提出修訂後的回答",
     "deleteMessageTooltip": "刪除訊息",
+    "replyingTooltip": "此處正在產生回覆。請等待完成，或先停止。",
     "loadExactSettingsTooltip": "載入此回應使用的確切模型和執行階段設定",
     "roleAgent": "代理",
     "roleUser": "使用者",
@@ -223,6 +234,11 @@
       "draftAcceptance": "草稿接受率",
       "avgTokens": "平均 {value} 個 token",
       "draftModel": "草稿模型"
+    },
+    "cut": {
+      "stopped": "已停止",
+      "failed": "已中斷：模型停止回應",
+      "runaway": "已中斷：回覆一直沒有結束"
     }
   },
   "htmlChallenge": {
@@ -392,7 +408,8 @@
   },
   "promptPhase": {
     "processingPrompt": "正在處理提示詞",
-    "generating": "正在生成"
+    "generating": "正在生成",
+    "finishingStopped": "正在結束已停止的回覆"
   },
   "slashCommands": {
     "menuAriaLabel": "斜線指令"
@@ -654,5 +671,14 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": "{name} 已停止運作，不再處於載入狀態。",
+    "loadAgain": "重新載入"
+  },
+  "replyFailed": {
+    "silent": "模型長時間沒有傳回任何內容，回覆已結束。",
+    "cut": "回覆完成之前，與後端的連線已關閉。",
+    "notSaved": "無法儲存你的對話。磁碟可能已滿。請在關閉應用程式前釋放一些空間。"
   }
 }

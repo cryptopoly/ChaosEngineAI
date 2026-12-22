@@ -125,6 +125,12 @@ export async function deleteVideoOutput(
   );
 }
 
+/** The start and end pictures of a saved clip that are no longer on disk, as the paths it saved. */
+export async function getVideoMissingPictures(artifactId: string): Promise<string[]> {
+  const result = await fetchJson<{ missingPictures?: string[] }>(`/api/video/outputs/${encodeURIComponent(artifactId)}`);
+  return result.missingPictures ?? [];
+}
+
 /**
  * Fetch a saved mp4 as a blob URL that an HTML5 <video> element can play.
  *
@@ -135,10 +141,10 @@ export async function deleteVideoOutput(
  * are responsible for calling ``URL.revokeObjectURL`` when the component
  * unmounts.
  */
-export async function fetchVideoOutputBlobUrl(artifactId: string): Promise<string> {
+export async function fetchVideoOutputBlobUrl(artifactId: string, signal?: AbortSignal): Promise<string> {
   const response = await apiFetch(
     `/api/video/outputs/${encodeURIComponent(artifactId)}/file`,
-    { method: "GET" },
+    { method: "GET", signal },
   );
   if (!response.ok) {
     throw new Error(`Failed to load video (${response.status} ${response.statusText})`);

@@ -50,6 +50,7 @@ from backend_service.reasoning_split import (
     strip_harmony_boilerplate,
 )
 from backend_service.runaway_guard import RunawayGuard
+from backend_service import mlx_worker_cancel as _cancel
 from backend_service import mlx_worker_prompt_cache as _prompt_cache
 
 
@@ -149,6 +150,7 @@ def generate_standard(state: WorkerState, request: dict[str, Any]) -> dict[str, 
                 sampler=sampler,
                 logits_processors=_build_mlx_logits_processors(request),
                 prompt_cache=prompt_cache,
+                prompt_progress_callback=_cancel.check,
         ):
             _tok = getattr(response, "token", None)
             if isinstance(_tok, int):
@@ -161,6 +163,8 @@ def generate_standard(state: WorkerState, request: dict[str, Any]) -> dict[str, 
                     runaway_stopped = True
                     break
             last_response = response
+            if _cancel.asked():
+                break
         if managed:
             _prompt_cache.commit(
                 state,
@@ -199,10 +203,13 @@ def generate_standard(state: WorkerState, request: dict[str, Any]) -> dict[str, 
                 max_tokens=int(request.get("maxTokens") or 256),
                 sampler=sampler,
                 prompt_cache=None,
+                prompt_progress_callback=_cancel.check,
             ):
                 if response.text:
                     text_parts.append(response.text)
                 last_response = response
+                if _cancel.asked():
+                    break
         else:
             raise
 
@@ -248,7 +255,7 @@ def generate_standard(state: WorkerState, request: dict[str, Any]) -> dict[str, 
     prompt_count = _prompt_token_count(acq, last_response)
     return {
         "text": text,
-        "finishReason": last_response.finish_reason or "stop",
+        "finishReason": "cancelled" if _cancel.asked() else last_response.finish_reason or "stop",
         "promptTokens": prompt_count,
         "completionTokens": int(last_response.generation_tokens),
         "totalTokens": prompt_count + int(last_response.generation_tokens),
@@ -410,6 +417,7 @@ def stream_generate(state: WorkerState, request: dict[str, Any]) -> None:
             sampler=sampler,
             logits_processors=_build_mlx_logits_processors(request),
             prompt_cache=prompt_cache,
+            prompt_progress_callback=_cancel.check,
         ):
             _tok = getattr(response, "token", None)
             if isinstance(_tok, int):
@@ -443,6 +451,8 @@ def stream_generate(state: WorkerState, request: dict[str, Any]) -> None:
                     last_response = response
                     break
             last_response = response
+            if _cancel.asked():
+                break
         # Flush any remaining buffered text
         flushed = think_filter.flush()
         if flushed.reasoning:
@@ -499,6 +509,7 @@ def stream_generate(state: WorkerState, request: dict[str, Any]) -> None:
                 max_tokens=int(request.get("maxTokens") or 256),
                 sampler=sampler,
                 prompt_cache=None,
+                prompt_progress_callback=_cancel.check,
             ):
                 if response.text:
                     try:
@@ -523,6 +534,8 @@ def stream_generate(state: WorkerState, request: dict[str, Any]) -> None:
                         last_response = response
                         break
                 last_response = response
+                if _cancel.asked():
+                    break
             flushed = think_filter.flush()
             if flushed.reasoning:
                 _emit({"ok": True, "chunk": {"reasoning": flushed.reasoning}})
@@ -556,7 +569,7 @@ def stream_generate(state: WorkerState, request: dict[str, Any]) -> None:
         "ok": True,
         "done": True,
         "result": {
-            "finishReason": last_response.finish_reason or "stop",
+            "finishReason": "cancelled" if _cancel.asked() else last_response.finish_reason or "stop",
             "promptTokens": prompt_count,
             "completionTokens": int(last_response.generation_tokens),
             "totalTokens": prompt_count + int(last_response.generation_tokens),

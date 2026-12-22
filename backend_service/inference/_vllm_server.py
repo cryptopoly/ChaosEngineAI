@@ -23,6 +23,8 @@ from backend_service.inference._constants import (
     STREAM_READ_TIMEOUT_SECONDS,
     non_stream_timeout_seconds,
 )
+from backend_service.inference._ended_engine import EngineLost
+from backend_service.inference._server_reply import CONNECTION_ERRORS, ReplyStream, connection_failure
 from backend_service.inference._utils import (
     _http_json,
     _normalize_message_content,
@@ -347,8 +349,7 @@ class VllmServerEngine(BaseInferenceEngine):
         if self.loaded_model is None:
             raise RuntimeError("No model is loaded.")
         if self.process is None or self.process.poll() is not None:
-            logs = _read_text_tail(self.log_path)
-            raise RuntimeError(logs or f"The {self.server_label} server is not running.")
+            raise EngineLost(f"{self.server_label} is not running. Load the model again.", _read_text_tail(self.log_path))
 
     def generate(
         self,
@@ -378,8 +379,8 @@ class VllmServerEngine(BaseInferenceEngine):
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")
             raise RuntimeError(detail or str(exc)) from exc
-        except urllib.error.URLError as exc:
-            raise RuntimeError(str(exc.reason)) from exc
+        except CONNECTION_ERRORS as exc:
+            raise connection_failure(exc, self.server_label, streaming=False) from exc
 
         elapsed = max(time.perf_counter() - started_at, 1e-6)
         choice = (response.get("choices") or [{}])[0]
@@ -428,8 +429,8 @@ class VllmServerEngine(BaseInferenceEngine):
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")
             raise RuntimeError(detail or str(exc)) from exc
-        except urllib.error.URLError as exc:
-            raise RuntimeError(str(exc.reason)) from exc
+        except CONNECTION_ERRORS as exc:
+            raise connection_failure(exc, self.server_label, streaming=True) from exc
 
         finish_reason = "stop"
         prompt_tokens = 0
@@ -438,18 +439,10 @@ class VllmServerEngine(BaseInferenceEngine):
         # Split ``<think>`` blocks into the reasoning channel, as the llama.cpp lane does.
         think_filter = ThinkingTokenFilter(detect_raw_reasoning=(thinking_mode or "off") != "off")
 
+        stream = ReplyStream(resp, self.server_label)
+
         with resp:
-            for raw_line in resp:
-                line = raw_line.decode("utf-8", errors="ignore").strip()
-                if not line or not line.startswith("data:"):
-                    continue
-                data_str = line[len("data:"):].strip()
-                if data_str == "[DONE]":
-                    break
-                try:
-                    chunk = json.loads(data_str)
-                except json.JSONDecodeError:
-                    continue
+            for chunk in stream:
                 # With ``stream_options.include_usage`` the counts come last, in a chunk without choices.
                 usage = chunk.get("usage") or {}
                 if usage:
@@ -485,6 +478,7 @@ class VllmServerEngine(BaseInferenceEngine):
             yield StreamChunk(reasoning_done=True)
         if flushed.text:
             yield StreamChunk(text=flushed.text)
+        stream.check()
 
         elapsed = max(time.perf_counter() - started_at, 1e-6)
         yield StreamChunk(

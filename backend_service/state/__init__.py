@@ -28,6 +28,7 @@ from backend_service.state import metrics as _metrics
 from backend_service.state import openai_compat as _openai
 from backend_service.state import payloads as _payloads
 from backend_service.state import sessions as _sessions
+from backend_service.state.turns import give_message_ids as _give_message_ids
 from backend_service.state import settings_state as _settings
 from backend_service.state._helpers import (
     _CATALOG_REF_ALIASES,
@@ -95,8 +96,10 @@ from backend_service.helpers.persistence import (
     _library_cache_fingerprint,
     _load_library_cache,
     _save_library_cache,
+    is_busy,
     MAX_BENCHMARK_RUNS,
 )
+from backend_service.helpers.hf_cache_paths import model_directory_root
 from backend_service.model_resolution import (
     infer_hf_repo_from_local_path,
     looks_like_repo_id,
@@ -107,7 +110,6 @@ from backend_service.helpers.documents import (
     _sanitize_filename,
     _extract_text_from_file,
     _chunk_text,
-    _retrieve_relevant_chunks,
 )
 from backend_service.helpers.formatting import (
     _context_label,
@@ -120,6 +122,15 @@ from backend_service.helpers.network import (
 )
 
 _routing_log = logging.getLogger(__name__)
+
+
+def _folder_reachable(path: str) -> bool:
+    """Whether a model folder can be opened now: not when it is missing, or on a drive that is unplugged."""
+    try:
+        with os.scandir(path):
+            return True
+    except OSError:
+        return False
 
 
 def _path_key(path: str) -> tuple[Path, ...]:
@@ -197,6 +208,7 @@ class ChaosEngineState:
         self._video_runtime: "VideoRuntimeManager | None" = None
         self._chat_sessions_path = chat_sessions_path if chat_sessions_path is not None else CHAT_SESSIONS_PATH
         loaded_sessions = _load_chat_sessions(self._chat_sessions_path)
+        _give_message_ids(loaded_sessions, just_read=True)
         self.chat_sessions = loaded_sessions
         if self._normalize_auto_generated_session_titles():
             self._persist_sessions()
@@ -259,13 +271,15 @@ class ChaosEngineState:
                 directories_snapshot = [dict(item) for item in self.settings["modelDirectories"]]
             fingerprint = _library_cache_fingerprint(directories_snapshot)
             library = _discover_local_models(directories_snapshot)
+            away = self._entries_of_away_folders(directories_snapshot, library)
             with self._lock:
+                # A newer scan started meanwhile: that one says when it is done.
                 if generation == self._library_scan_generation:
-                    self._library_cache = (time.time(), library)
+                    self._library_cache = (time.time(), library + away)
                     self._library_fingerprint = fingerprint
-                    self._persist_library_cache(library, fingerprint)
-                self._library_scan_done.set()
-                self._library_scan_started = False
+                    self._persist_library_cache(library + away, fingerprint)
+                    self._library_scan_done.set()
+                    self._library_scan_started = False
             return library
         if self._library_cache is not None:
             return self._filter_vanished_library_entries(self._library_cache[1])
@@ -280,18 +294,52 @@ class ChaosEngineState:
         # disappear from /api/workspace + load lookups without waiting for
         # the next full rescan. Cheap: library is capped at 500 entries,
         # ~sub-millisecond on local disks. Kicks a background rescan if
-        # anything was pruned so the persisted cache catches up.
+        # anything was pruned so the persisted cache catches up. Entries of a
+        # folder that is away as a whole (an unplugged drive) are left out
+        # too but stay in the cache, so they are back when the folder is.
         kept: list[dict[str, Any]] = []
         pruned = 0
+        reachable: dict[str, bool] = {}
         for entry in entries:
             path = entry.get("path")
             if path and not os.path.exists(path):
-                pruned += 1
+                root = str(entry.get("directoryPath") or "")
+                if root not in reachable:
+                    reachable[root] = not root or _folder_reachable(root)
+                pruned += reachable[root]
                 continue
             kept.append(entry)
         if pruned:
             self._kick_library_scan(force=True)
         return kept
+
+    def _entries_of_away_folders(
+        self, directories: list[dict[str, Any]], library: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        """What the last scan found in the enabled folders that cannot be opened now and this one (``library``) did
+        not, for the next cache. A folder can refuse its list and still give its files: those stay listed."""
+        roots = {str(model_directory_root(item)) for item in directories if item.get("enabled", True)}
+        away = {root for root in roots if not _folder_reachable(root)}
+        if not away:
+            return []
+        if self._library_cache is not None:
+            cached = self._library_cache[1]
+        else:  # dropped when the folders change; the file still holds the last scan
+            cached = (_load_library_cache(self._library_cache_path) or {}).get("items") or []
+        found = {e.get("path") for e in library}
+        return [e for e in cached if e.get("directoryPath") in away and e.get("path") not in found]
+
+    def rescan_library(self) -> bool:
+        """Look through the model folders again in the background; the list found last is served meanwhile. False
+        when a scan runs already. ``libraryStatus`` reads "scanning" until the scan ends, whoever started it."""
+        if self._library_provider is not None:
+            return False
+        with self._lock:
+            self._library_scan_done.clear()
+            if self._library_scan_started:
+                return False
+            self._kick_library_scan()
+        return True
 
     def _persist_library_cache(
         self,
@@ -343,6 +391,7 @@ class ChaosEngineState:
         try:
             fingerprint = _library_cache_fingerprint(directories_snapshot)
             library = _discover_local_models(directories_snapshot)
+            away = self._entries_of_away_folders(directories_snapshot, library)
         except Exception as exc:
             self.add_log("library", "error", f"Library scan failed: {exc}")
             with self._lock:
@@ -353,10 +402,10 @@ class ChaosEngineState:
         with self._lock:
             if generation != self._library_scan_generation:
                 return
-            self._library_cache = (time.time(), library)
+            self._library_cache = (time.time(), library + away)
             self._library_fingerprint = fingerprint
             self._library_scan_started = False
-            self._persist_library_cache(library, fingerprint)
+            self._persist_library_cache(library + away, fingerprint)
             self._library_scan_done.set()
         self.add_log("library", "info", f"Discovered {len(library)} local model entries.")
         self.add_activity(
@@ -368,7 +417,15 @@ class ChaosEngineState:
         )
 
     def _settings_payload(self, library: list[dict[str, Any]]) -> dict[str, Any]:
-        return _settings.settings_payload(self, library)
+        payload = _settings.settings_payload(self, library)
+        # Models found in a folder that cannot be opened now: not listed, so the folder says how many (SC-9).
+        cached = (self._library_cache or (0.0, []))[1]
+        for folder in payload["modelDirectories"]:
+            root = str(model_directory_root(folder))
+            held = [item for item in cached if item.get("directoryPath") == root] if folder.get("enabled", True) else []
+            away = bool(held) and not _folder_reachable(root)
+            folder["awayModelCount"] = sum(not os.path.exists(str(item.get("path") or "")) for item in held) if away else 0
+        return payload
 
     def _system_snapshot(self) -> dict[str, Any]:
         try:
@@ -831,6 +888,8 @@ class ChaosEngineState:
         return _sessions.normalize_auto_generated_session_titles(self)
 
     def _ensure_session(self, session_id: str | None = None, title: str | None = None) -> dict[str, Any]:
+        if is_busy(self._chat_sessions_path):  # locked at start: a turn begins with what it holds, once it opens
+            self._persist_sessions()
         return _sessions.ensure_session(self, session_id=session_id, title=title)
 
     def create_session(self, title: str | None = None) -> dict[str, Any]:
@@ -848,6 +907,7 @@ class ChaosEngineState:
         backend: str,
         max_tokens: int,
         temperature: float,
+        message_id: str | None = None,
     ) -> dict[str, Any]:
         return _sessions.add_message_variant(
             self,
@@ -861,6 +921,7 @@ class ChaosEngineState:
             backend,
             max_tokens,
             temperature,
+            message_id,
         )
 
     def delve_message(
@@ -869,16 +930,18 @@ class ChaosEngineState:
         message_index: int,
         max_tokens: int = 1024,
         temperature: float = 0.5,
+        message_id: str | None = None,
     ) -> dict[str, Any]:
-        return _sessions.delve_message(self, session_id, message_index, max_tokens, temperature)
+        return _sessions.delve_message(self, session_id, message_index, max_tokens, temperature, message_id)
 
     def fork_session(
         self,
         source_session_id: str,
         fork_at_message_index: int,
         title: str | None = None,
+        message_id: str | None = None,
     ) -> dict[str, Any]:
-        return _sessions.fork_session(self, source_session_id, fork_at_message_index, title)
+        return _sessions.fork_session(self, source_session_id, fork_at_message_index, title, message_id)
 
     def update_session(self, session_id: str, request: UpdateSessionRequest) -> dict[str, Any]:
         return _sessions.update_session(self, session_id, request)

@@ -138,7 +138,9 @@ extra:
 
 # Legacy markdown files that pre-date the MkDocs site. The canonical E2E
 # testing doc has been imported under docs/testing/e2e-testing.md.
+# agents/ holds working notes for coding agents, linked from CLAUDE.md.
 exclude_docs: |
+  agents/
   E2E_TESTING.md
   provenance-audit.md
 

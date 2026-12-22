@@ -1,6 +1,6 @@
 """Install and status endpoints for the NVIDIA CUDA llama-server on Linux and Windows.
 
-Background-job pattern (same as ``ltx2.py``): POST starts a daemon thread that
+Background job: POST starts a daemon thread that
 downloads ggml-org's CUDA build of the pinned llama.cpp tag (see
 ``helpers/llama_cuda.py``); GET polls it. ``/api/setup/llama-cuda-status``
 reports whether this host can use it and whether GGUF models run on it now.

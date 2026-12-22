@@ -23,6 +23,7 @@ from backend_service.mlx_video_wan_installer import (
     install,
     raw_dir_for,
 )
+from backend_service.routes.setup.wan_install import _WanInstallJobState
 
 
 def _fake_status(repo: str, *, converted: bool = True, has_moe: bool = False):
@@ -323,7 +324,10 @@ class WanInstallEndpointsTests(unittest.TestCase):
     def test_install_returns_job_state_immediately(self):
         # Mock the worker so the test doesn't actually start a thread
         # that would fail preflight on a non-Apple-Silicon CI machine.
+        # Its own job record: the one of the module would stay in "preflight" for every test after this one.
         with patch(
+            "backend_service.routes.setup.wan_install._WAN_INSTALL_JOB", _WanInstallJobState(),
+        ), patch(
             "backend_service.routes.setup.wan_install._wan_install_job_worker",
         ), patch(
             "backend_service.routes.setup.wan_install.threading.Thread",

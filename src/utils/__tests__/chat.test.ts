@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isUnsavedEmptySession, mergeBackendSessions, sessionPreview, sortSessions, titleFromPrompt, uniqueSessionTitle, upsertSession } from "../chat";
+import { isUnsavedEmptySession, mergeBackendSessions, retryTurn, sessionPreview, sortSessions, titleFromPrompt, uniqueSessionTitle, updateSessionCopy, upsertSession } from "../chat";
 import type { ChatSession } from "../../types";
 
 function makeSession(overrides: Partial<ChatSession> & { id: string }): ChatSession {
@@ -138,10 +138,66 @@ describe("mergeBackendSessions()", () => {
     expect(mergeBackendSessions([ahead], [sent], keepAll)[0]).toBe(ahead);
   });
 
+  it("keeps the thread a retry is written into, shorter than the saved one, until the reply ends", () => {
+    const saved = makeSession({ id: "a", title: "New name", messages: [message, message, message, message] });
+    const reply = { role: "assistant", text: "", streamPhase: "prompt_eval" } as any;
+    const mine = makeSession({ id: "a", messages: [message, reply] });
+    expect(mergeBackendSessions([mine], [saved], keepAll)[0]).toBe(mine);
+    expect(updateSessionCopy([mine], saved)[0]).toEqual({ ...saved, messages: mine.messages }); // renamed meanwhile
+    const stopped = makeSession({ id: "a", messages: [message, { ...reply, text: "So", cut: { reason: "stopped" } }] });
+    expect(mergeBackendSessions([stopped], [saved], keepAll)[0]).toBe(saved);
+    expect(updateSessionCopy([stopped], saved)[0]).toBe(saved);
+    // Saved that way by an earlier version: nothing is being written there.
+    const old = makeSession({ id: "a", messages: [message, reply] });
+    expect(mergeBackendSessions([mine], [old], keepAll)[0]).toBe(old);
+  });
+
+  it("shows what a reply finished without this window has replaced, and what was deleted elsewhere (chat-end QA2 5)", () => {
+    const thread = (...ids: string[]) => makeSession({ id: "a", messages: ids.map((id) => ({ ...message, id })) });
+    const mine = thread("q1", "q1-reply", "q2", "q2-reply");
+    for (const saved of [thread("new", "new-reply"), thread("q2", "q2-reply"), thread("q1", "q1-reply", "q2-reply")]) {
+      expect(mergeBackendSessions([mine], [saved], keepAll)[0]).toBe(saved);
+    }
+    const older = thread("q1", "q1-reply", "q2"); // asked for before the reply was saved
+    expect(mergeBackendSessions([mine], [older], keepAll)[0]).toBe(mine);
+  });
+
   it("keeps threads only this window has when asked to", () => {
     const local = [makeSession({ id: "draft-1" }), makeSession({ id: "gone" })];
     const merged = mergeBackendSessions(local, [makeSession({ id: "a" })], (session) => session.id === "draft-1");
     expect(merged.map((session) => session.id)).toEqual(["a", "draft-1"]);
+  });
+});
+
+describe("retryTurn()", () => {
+  const thread = (...ids: string[]) => ids.map((id) => ({
+    id, role: id.endsWith("-reply") ? "assistant" : "user", text: id, metrics: null }) as any);
+
+  it("sends the reply's own question, and counts what comes after the reply", () => {
+    const messages = thread("q1", "q1-reply", "q2", "q2-reply", "q3");
+    expect(retryTurn(messages, 3)).toEqual({ question: 2, later: 1 });
+    expect(retryTurn(messages, 1)).toEqual({ question: 0, later: 3 });
+    expect(retryTurn(messages.slice(0, 4), 3)).toEqual({ question: 2, later: 0 });
+  });
+
+  it("sends the user's last message, when no reply came", () => {
+    const messages = thread("q1", "q1-reply", "q2");
+    expect(retryTurn(messages, 2)).toEqual({ question: 2, later: 0 });
+    expect(retryTurn(messages, 0)).toBeNull();
+    expect(retryTurn(messages, 3)).toBeNull();
+  });
+
+  it("takes no other question for one that was deleted (chat-end QA2 3)", () => {
+    expect(retryTurn(thread("q1", "q1-reply", "q2-reply"), 2)).toBeNull();
+    expect(retryTurn(thread("q1", "q2-reply"), 1)).toBeNull(); // the question before it had no reply
+    expect(retryTurn(thread("q2-reply"), 0)).toBeNull();
+  });
+
+  it("goes by the place for messages of an earlier version", () => {
+    const old = ["user", "assistant", "user", "assistant"].map((role, n) => ({ id: `m${n}`, role, text: "", metrics: null }) as any);
+    expect(retryTurn(old, 3)).toEqual({ question: 2, later: 0 });
+    expect(retryTurn([old[0], old[1], old[3]], 2)).toBeNull();
+    expect(retryTurn([{ role: "user", text: "" }, { role: "assistant", text: "" }] as any, 1)).toEqual({ question: 0, later: 0 });
   });
 });
 

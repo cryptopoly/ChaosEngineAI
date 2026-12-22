@@ -1,6 +1,6 @@
 /**
  * What the Chat Models table becomes while searching: its columns and sort
- * orders, the kind and "runs on this PC" filters, and the Hugging Face
+ * orders, the kind and "runs on this computer" filters, and the Hugging Face
  * section under the catalogue and installed rows. A repo that is already a
  * row there is not listed twice: that row gains the Hub's figures and the
  * size picker.
@@ -184,7 +184,7 @@ export function useHubTable(input: HubTableInput) {
       defaultValue: ALL,
       options: [
         { value: ALL, label: t("models.hub.filter.anyHardware", { defaultValue: "Any" }) },
-        { value: "runs", label: t("models.hub.filter.runsHere", { defaultValue: "Runs on this PC" }) },
+        { value: "runs", label: t("models.hub.filter.runsHere", { defaultValue: "Runs on this computer" }) },
       ],
       onChange: hub.setRuns,
       predicate: (entry) => catalogueRuns(entry),
@@ -209,7 +209,7 @@ export function useHubTable(input: HubTableInput) {
 
   const leadRows = (
     <div className="hub-section" data-testid="hub-section-local">
-      <span>{t("models.hub.section.local", { defaultValue: "On this PC and in the catalogue" })}</span>
+      <span>{t("models.hub.section.local", { defaultValue: "On this computer and in the catalogue" })}</span>
     </div>
   );
 

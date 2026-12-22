@@ -509,6 +509,31 @@ class SoundRouteTests(_SoundBox):
         self.assertFalse(MUSIC_PROGRESS.snapshot()["active"])
         self.assertFalse(list((self.box.data / "tmp").iterdir()))
 
+    def test_unload_between_the_load_and_the_sound_is_refused(self) -> None:
+        real, answers = self.sound_worker.request, []
+
+        def request(cmd, *args, **kwargs):
+            reply = real(cmd, *args, **kwargs)
+            if cmd == "load":
+                answers.append(self.client.post("/api/music/unload").status_code)
+            return reply
+
+        with mock.patch.object(self.sound_worker, "request", request):
+            response = self.client.post("/api/music/sound/generate", json={"caption": "rain", "seconds": 2})
+        self.assertEqual((response.status_code, answers, self.sound_worker.busy()), (200, [409], False))
+
+    def test_a_sound_replaces_a_warm_worker_that_got_stuck_before_it(self) -> None:
+        self.sound_worker.request("load", model=_row()["engineModel"])
+        stuck, real = self.sound_worker.pid, self.sound_worker.request
+
+        def request(cmd, *args, **kwargs):  # no status answer comes in time
+            return real(cmd, *args, **({**kwargs, "timeout": -1.0} if cmd == "status" else kwargs))
+
+        with mock.patch.object(self.sound_worker, "request", request):
+            made = music_runtime.generate_sound({"model": SOUND, "caption": "rain", "seconds": 2})
+        self.assertEqual(len(made["items"]), 1)
+        self.assertNotEqual(self.sound_worker.pid, stuck)
+
     def test_variations_use_consecutive_seeds(self) -> None:
         body = self.client.post("/api/music/sound/generate", json={"caption": "rain", "seconds": 2, "variations": 2, "seed": 3, "title": "rain"}).json()
         self.assertEqual([i["seed"] for i in body["items"]], [3, 4])

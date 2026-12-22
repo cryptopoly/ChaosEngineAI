@@ -68,6 +68,8 @@ class AddVariantRequest(BaseModel):
     """
 
     messageIndex: int = Field(ge=0)
+    # The message's id. It goes before the position, which is wrong when the caller has not seen the whole thread.
+    messageId: str | None = None
     modelRef: str = Field(min_length=1)
     modelName: str = Field(min_length=1)
     canonicalRepo: str | None = None
@@ -76,6 +78,12 @@ class AddVariantRequest(BaseModel):
     backend: str = "auto"
     maxTokens: int = Field(default=2048, ge=1, le=32768)
     temperature: float = Field(default=0.7, ge=0.0, le=2.0)
+
+
+class DelveMessageRequest(BaseModel):
+    """The message's id, which goes before the position in the path (see ``AddVariantRequest``)."""
+
+    messageId: str | None = None
 
 
 class ForkSessionRequest(BaseModel):
@@ -89,6 +97,7 @@ class ForkSessionRequest(BaseModel):
     """
 
     forkAtMessageIndex: int = Field(ge=0)
+    messageId: str | None = None  # goes before the index, see ``AddVariantRequest``
     title: str | None = Field(default=None, max_length=200)
 
 
@@ -112,7 +121,10 @@ class UpdateSessionRequest(BaseModel):
     speculativeDecoding: bool | None = None
     treeBudget: int | None = None
     dflashDraftModel: str | None = None
+    # The whole thread, in place of what is saved. To remove one message name it in ``deleteMessage`` (its id): the
+    # thread may have messages the caller has not seen.
     messages: list[dict[str, Any]] | None = None
+    deleteMessage: str | None = None
     # Phase 3.7: assign / unassign a session to a workspace.
     # Pass empty string to clear; None leaves the value untouched.
     workspaceId: str | None = None
@@ -122,6 +134,11 @@ class GenerateRequest(BaseModel):
     sessionId: str | None = None
     title: str | None = None
     prompt: str = Field(min_length=1)
+    # The new message's id, chosen by the client so that it knows it at once; the reply gets the same with "-reply".
+    messageId: str | None = Field(default=None, min_length=1, max_length=64)
+    # Retry: the id of the message this one is sent instead of, then those of the messages after it that go with it.
+    # They go when the new reply is there to take their place, and stay when it never comes.
+    replaces: list[str] | None = None
     images: list[str] | None = None  # base64-encoded images
     modelRef: str | None = None
     modelName: str | None = None
@@ -215,23 +232,6 @@ class RemoteProviderRequest(BaseModel):
     providerType: str = "openai"
 
 
-class McpServerConfigRequest(BaseModel):
-    """Phase 2.10: one MCP server entry for the settings payload.
-
-    Maps onto `backend_service.mcp.McpServerConfig`. The shape mirrors
-    the standard mcp-clients config blob (`command`, `args`, `env`) so
-    config files copied from other MCP-aware tools work with minimal
-    edits. `id` is a short opaque key surfaced on tool provenance
-    badges.
-    """
-
-    id: str = Field(min_length=1, max_length=64)
-    command: str = Field(min_length=1, max_length=512)
-    args: list[str] | None = None
-    env: dict[str, str] | None = None
-    enabled: bool = True
-
-
 class UpdateSettingsRequest(BaseModel):
     modelDirectories: list[ModelDirectoryRequest] | None = None
     preferredServerPort: int | None = Field(default=None, ge=1024, le=65535)
@@ -240,11 +240,6 @@ class UpdateSettingsRequest(BaseModel):
     autoStartServer: bool | None = None
     launchPreferences: LaunchPreferencesRequest | None = None
     remoteProviders: list[RemoteProviderRequest] | None = None
-    # Phase 2.10: list of MCP servers to spawn at startup. Each entry's
-    # `tools/list` output is merged into the agent tool registry with
-    # `provenance: mcp:<id>` tags. None = leave existing list alone;
-    # empty list = remove all configured servers.
-    mcpServers: list[McpServerConfigRequest] | None = None
     huggingFaceToken: str | None = Field(default=None, max_length=512)
     dataDirectory: str | None = Field(default=None, max_length=4096)
     # Per-modality output overrides. Empty string clears the override and
@@ -359,6 +354,10 @@ class BenchmarkRunRequest(BaseModel):
     fitModelInMemory: bool = True
     contextTokens: int = Field(default=32768, ge=256, le=2097152)
     speculativeDecoding: bool = False
+    treeBudget: int = Field(default=0, ge=0, le=64)
+    # Expert layers in system RAM, and the model the count was chosen for: another model loads with automatic.
+    moeCpuLayers: int | None = Field(default=None, ge=0, le=512)
+    moeCpuLayersFor: str | None = None
     vision: bool = False
     maxTokens: int = Field(default=512, ge=32, le=32768)
     temperature: float = Field(default=0.2, ge=0.0, le=2.0)

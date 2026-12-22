@@ -39,18 +39,18 @@ class ThreadIdTests(unittest.TestCase):
 
 
 class SavedThreadsTests(unittest.TestCase):
-    def test_lead_threads_take_no_place_from_the_owners_chats_and_are_never_dropped(self):
-        from backend_service.helpers.persistence import MAX_CHAT_SESSIONS, _load_chat_sessions, _save_chat_sessions
+    def test_lead_threads_and_every_chat_are_kept_in_order(self):
+        from backend_service.helpers.persistence import _load_chat_sessions, _save_chat_sessions
 
         def thread(sid):
             return {"id": sid, "title": sid, "messages": [{"role": "user", "text": "x"}]}
 
-        chats = [thread(f"c{i}") for i in range(MAX_CHAT_SESSIONS + 1)]
+        chats = [thread(f"c{i}") for i in range(201)]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "chat-sessions.json"
             _save_chat_sessions([thread("lead-p1"), *chats, thread("lead-p2"), thread("archive-lead-p1-170")], path)
             saved = [s["id"] for s in json.loads(path.read_text(encoding="utf-8"))]
-            self.assertEqual(saved, ["lead-p1", *(c["id"] for c in chats[:-1]), "lead-p2", "archive-lead-p1-170"])
+            self.assertEqual(saved, ["lead-p1", *(c["id"] for c in chats), "lead-p2", "archive-lead-p1-170"])
             self.assertEqual([s["id"] for s in _load_chat_sessions(path)], saved)
 
 

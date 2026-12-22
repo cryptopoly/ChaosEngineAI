@@ -1,0 +1,135 @@
+"""A pack install as a background job: its state, the commands it runs and its cancel.
+
+The voice, music, sounds and ACE Music packs each build an environment of their own with a few commands. Their modules
+keep what is their own (the phases, the steps, the marker, the checks); what is the same for all stands here. A start
+runs the steps in a thread and answers at once, the status is polled, and a start while the job runs answers with the
+running state: ``idle -> <the pack's phases> -> done | error | cancelled``.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import threading
+import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from typing import Any, ClassVar
+
+_ENDED = ("idle", "done", "error", "cancelled")
+
+
+@dataclass
+class PackInstallJob:
+    """The install of one pack that runs or ran last. Each pack has a subclass with its own phases."""
+
+    PHASES: ClassVar[dict[str, str]]  # name -> what the user reads
+
+    phase: str = "idle"
+    message: str = ""
+    error: str | None = None
+    percent: float = 0.0
+    log: list[str] = field(default_factory=list)
+    started_at: float = 0.0
+    finished_at: float = 0.0
+    cancel: threading.Event = field(default_factory=threading.Event)
+    process: subprocess.Popen | None = None
+
+    @property
+    def running(self) -> bool:
+        return self.phase not in _ENDED
+
+    def to_dict(self) -> dict[str, Any]:
+        phase, phases = self.phase, list(self.PHASES)  # read first: the end is set last, when all the rest is there
+        return {
+            "phase": phase,
+            "phaseLabel": self.PHASES.get(phase, phase),
+            "phaseIndex": phases.index(phase) + 1 if phase in phases else 0,
+            "phaseTotal": len(phases),
+            "percent": round(self.percent, 1),
+            "message": self.message,
+            "error": self.error,
+            "log": self.log[-40:],
+            "startedAt": self.started_at,
+            "finishedAt": self.finished_at,
+            "running": phase not in _ENDED,
+        }
+
+    def start(self, install: Callable[..., None], *args: Any, **fields: Any) -> None:
+        """Run ``install(*args)`` in a thread, on a record made new. The caller holds the pack's lock and has asked ``running``."""
+        self.__init__(phase="preflight", started_at=time.time(), **fields)  # type: ignore[misc]
+        threading.Thread(target=install, args=args, daemon=True).start()
+
+    def end(self, process: subprocess.Popen) -> None:
+        process.terminate()
+
+    def stop(self) -> dict[str, Any]:
+        """Ask the install to stop and end the command it runs now."""
+        self.cancel.set()
+        process = self.process
+        if process is not None and process.poll() is None:
+            self.end(process)
+        return self.to_dict()
+
+    def check_cancel(self) -> None:
+        if self.cancel.is_set():
+            raise InterruptedError("Install cancelled.")
+
+    def enter(self, phase: str) -> None:
+        self.phase = phase
+        self.percent = list(self.PHASES).index(phase) / len(self.PHASES) * 100
+        self.message = self.PHASES[phase]
+
+    def finish(self, message: str) -> None:
+        self.percent, self.message = 100.0, message
+
+    def run(self, command: list[str], env: dict[str, str], name: str | None = None, **options: Any) -> str:
+        """Run one command, its output streamed into the log; returns the output. ``name`` is what an error calls it."""
+        self.check_cancel()
+        self.log.append("$ " + " ".join(command))
+        process = subprocess.Popen(
+            command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            encoding="utf-8", errors="replace", env=env, **options,
+        )
+        self.process = process
+        if self.cancel.is_set():  # asked for while the command was being started, when there was nothing to end yet
+            self.stop()
+        lines: list[str] = []
+        for line in process.stdout or []:
+            line = line.rstrip()
+            if line:
+                lines.append(line)
+                self.log.append(line)
+                del self.log[:-400]
+        process.wait()
+        self.process = None
+        self.check_cancel()
+        if process.returncode != 0:
+            raise RuntimeError(f"`{name or ' '.join(command[:4]) + ' ...'}` exited with code {process.returncode}.")
+        return "\n".join(lines)
+
+    @contextmanager
+    def steps(self) -> Iterator[None]:
+        """Around the steps of an install: how they end becomes the end of the job, with its reason."""
+        try:
+            yield
+            outcome = "done"
+        except InterruptedError as exc:
+            outcome, self.error = "cancelled", str(exc)
+        except Exception as exc:  # noqa: BLE001 - shown to the user with the log
+            outcome, self.error = "error", str(exc)
+        self.process, self.finished_at = None, time.time()
+        self.phase = outcome  # last: from here on the next install may have the record
+
+
+def reported_versions(output: str, pack: str) -> dict[str, Any]:
+    """The versions a pack's import check prints: the last line that is a JSON object."""
+    for line in reversed(output.splitlines()):
+        try:
+            found = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(found, dict):
+            return found
+    raise RuntimeError(f"The {pack} check printed no versions.")

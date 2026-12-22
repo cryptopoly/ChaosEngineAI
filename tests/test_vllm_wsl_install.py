@@ -16,9 +16,9 @@ from unittest.mock import patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from backend_service.routes.setup import vllm_wsl
 from backend_service.routes.setup.vllm_wsl import (
     _INSTALL_PHASES,
-    _JOB,
     _VllmWslJobState,
     router as vllm_wsl_router,
 )
@@ -70,23 +70,11 @@ class VllmWslEndpointTests(unittest.TestCase):
 
     def setUp(self) -> None:
         self.client = TestClient(_make_app())
-        # Reset the singleton job so test ordering doesn't matter.
-        # The module-level state is the only contract the frontend
-        # talks to — leaving "done" state from a previous test would
-        # taint the next start.
-        _JOB.id = ""
-        _JOB.phase = "idle"
-        _JOB.message = ""
-        _JOB.package_current = None
-        _JOB.package_index = 0
-        _JOB.package_total = len(_INSTALL_PHASES)
-        _JOB.percent = 0.0
-        _JOB.target_dir = None
-        _JOB.error = None
-        _JOB.started_at = 0.0
-        _JOB.finished_at = 0.0
-        _JOB.attempts = []
-        _JOB.done = False
+        # A job record for this test alone: what one leaves behind would taint the next start, here and in any
+        # test after this file.
+        own_job = patch.object(vllm_wsl, "_JOB", _VllmWslJobState())
+        own_job.start()
+        self.addCleanup(own_job.stop)
 
     def test_post_rejects_off_windows(self):
         with patch.object(sys, "platform", "linux"):
@@ -110,10 +98,8 @@ class VllmWslEndpointTests(unittest.TestCase):
         # Patch the background worker so the test doesn't actually shell
         # out to ``wsl --`` (which would hang or fail on CI). The thread
         # still starts but the worker function is a no-op.
-        from backend_service.routes.setup import vllm_wsl as module
-
         with patch.object(sys, "platform", "win32"):
-            with patch.object(module, "_job_worker", lambda: None):
+            with patch.object(vllm_wsl, "_job_worker", lambda: None):
                 response = self.client.post("/api/setup/install-vllm-wsl")
 
         self.assertEqual(response.status_code, 200)

@@ -194,10 +194,6 @@ class CacheStrategyRegistry:
         self._ensure_discovered()
         return self._strategies["native"]
 
-    def strategies(self) -> list[CacheStrategy]:
-        self._ensure_discovered()
-        return list(self._strategies.values())
-
     def available(self) -> list[dict[str, Any]]:
         """Return a JSON-friendly list for the frontend."""
         self._ensure_discovered()

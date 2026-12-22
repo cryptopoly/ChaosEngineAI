@@ -484,7 +484,14 @@
       },
       "favourite": "收藏",
       "searchPlaceholderHub": "在此和 Hugging Face 上搜索模型，或粘贴 owner/repo 或 huggingface.co 链接...",
-      "newThreadShort": null
+      "newThreadShort": null,
+      "scan": {
+        "again": "重新扫描",
+        "running": "正在扫描...",
+        "done": "扫描完成：磁盘上有 {total} 个聊天模型，新增 {added} 个，{gone} 个已不存在。",
+        "away": "现在无法打开 {folder}，因此之前在其中找到的 {count} 个模型未列出。请重新连接该驱动器，或在设置中更改文件夹。"
+      },
+      "subtitleSearch": "本机 {total} 个模型中显示 {shown} 个 · Hugging Face 上 {hub} 个仓库 · 已安装 {installed} 个 · 磁盘占用 {size}"
     },
     "hub": {
       "readme": {
@@ -587,7 +594,12 @@
       "localStill": "已安装和目录中的模型仍列在上方。",
       "nothingLeft": "没有其他 Hugging Face 结果通过当前筛选。",
       "nothing": "Hugging Face 上没有符合此搜索的语言模型。",
-      "more": "显示更多 Hugging Face 结果"
+      "more": "显示更多 Hugging Face 结果",
+      "unfit": {
+        "title": "仍要下载 {name} 吗？",
+        "body": "{reason}\n\n下载将占用 {size} 磁盘空间。",
+        "confirm": "仍要下载"
+      }
     }
   },
   "hubStats": {

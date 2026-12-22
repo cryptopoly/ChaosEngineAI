@@ -484,7 +484,14 @@
       },
       "favourite": "Favourite",
       "searchPlaceholderHub": "Search models here and on Hugging Face, or paste owner/repo or a huggingface.co link...",
-      "newThreadShort": "Chat"
+      "newThreadShort": "Chat",
+      "scan": {
+        "again": "Scan again",
+        "running": "Scanning...",
+        "done": "Scan finished: {total, plural, one {# chat model} other {# chat models}} on disk, {added} new, {gone} no longer there.",
+        "away": "{folder} cannot be opened now, so the {count, plural, one {# model} other {# models}} found there before {count, plural, one {is} other {are}} not listed. Connect the drive again, or change the folder in Settings."
+      },
+      "subtitleSearch": "{shown} of {total, plural, one {# model} other {# models}} here · {hub, plural, one {# repository} other {# repositories}} on Hugging Face · {installed} installed · {size} on disk"
     },
     "hub": {
       "readme": {
@@ -504,7 +511,7 @@
         "quant": "Quant",
         "fileSize": "File size",
         "memory": "Memory needed",
-        "fit": "On this PC",
+        "fit": "On this computer",
         "downloads": "Downloads",
         "likes": "Likes",
         "updated": "Updated",
@@ -575,10 +582,10 @@
         "kind": "Kind",
         "runs": "Hardware",
         "anyHardware": "Any",
-        "runsHere": "Runs on this PC"
+        "runsHere": "Runs on this computer"
       },
       "section": {
-        "local": "On this PC and in the catalogue",
+        "local": "On this computer and in the catalogue",
         "hub": "Hugging Face"
       },
       "searching": "Searching...",
@@ -587,7 +594,12 @@
       "localStill": "Installed and catalogue models are still listed above.",
       "nothingLeft": "No other Hugging Face result passes the current filters.",
       "nothing": "Hugging Face has no language model for this search.",
-      "more": "Show more from Hugging Face"
+      "more": "Show more from Hugging Face",
+      "unfit": {
+        "title": "Download {name} anyway?",
+        "body": "{reason}\n\nThe download takes {size} of disk space.",
+        "confirm": "Download anyway"
+      }
     }
   },
   "hubStats": {

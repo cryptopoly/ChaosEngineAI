@@ -484,7 +484,14 @@
       },
       "favourite": "收藏",
       "searchPlaceholderHub": "在此與 Hugging Face 上搜尋模型，或貼上 owner/repo 或 huggingface.co 連結...",
-      "newThreadShort": null
+      "newThreadShort": null,
+      "scan": {
+        "again": "重新掃描",
+        "running": "正在掃描...",
+        "done": "掃描完成：磁碟上有 {total} 個聊天模型，新增 {added} 個，{gone} 個已不存在。",
+        "away": "現在無法開啟 {folder}，因此先前在其中找到的 {count} 個模型未列出。請重新連接該磁碟機，或在設定中變更資料夾。"
+      },
+      "subtitleSearch": "本機 {total} 個模型中顯示 {shown} 個 · Hugging Face 上 {hub} 個儲存庫 · 已安裝 {installed} 個 · 磁碟佔用 {size}"
     },
     "hub": {
       "readme": {
@@ -587,7 +594,12 @@
       "localStill": "已安裝與目錄中的模型仍列在上方。",
       "nothingLeft": "沒有其他 Hugging Face 結果通過目前的篩選。",
       "nothing": "Hugging Face 上沒有符合此搜尋的語言模型。",
-      "more": "顯示更多 Hugging Face 結果"
+      "more": "顯示更多 Hugging Face 結果",
+      "unfit": {
+        "title": "仍要下載 {name} 嗎？",
+        "body": "{reason}\n\n下載將佔用 {size} 磁碟空間。",
+        "confirm": "仍要下載"
+      }
     }
   },
   "hubStats": {

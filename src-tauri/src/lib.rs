@@ -4,13 +4,13 @@ use std::{
     fs::OpenOptions,
     path::Path,
     process::{Child, Command},
-    sync::Mutex,
+    sync::{Mutex, PoisonError},
     thread,
     time::{Duration, Instant},
 };
 #[cfg(unix)]
 use std::os::unix::process::CommandExt;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager};
 
 pub(crate) const DEFAULT_BACKEND_PORT: u16 = 8876;
 pub(crate) const BACKEND_START_TIMEOUT: Duration = Duration::from_secs(12);
@@ -18,8 +18,10 @@ pub(crate) const BACKEND_POLL_INTERVAL: Duration = Duration::from_millis(200);
 
 mod settings;
 mod binaries;
+mod dropped_files;
 mod env_setup;
 mod runtime;
+mod runtime_folders;
 use runtime::source_workspace_root;
 mod probe;
 use probe::port_responding;
@@ -107,19 +109,40 @@ fn app_version() -> String {
     env!("CARGO_PKG_VERSION").to_string()
 }
 
-#[tauri::command]
-fn backend_runtime_info(state: State<'_, BackendManager>) -> BackendRuntimeInfo {
-    state.runtime_info()
-}
+// Tauri runs a plain command on the window's thread and an async one off it. These can take seconds, or wait for
+// one that does, so they are async: the window would freeze (BC-19).
 
 #[tauri::command]
-fn stop_backend_sidecar(state: State<'_, BackendManager>) -> BackendRuntimeInfo {
+async fn backend_runtime_info(app: AppHandle) -> BackendRuntimeInfo {
+    app.state::<BackendManager>().runtime_info()
+}
+
+/// Held by a Stop or Restart, also the automatic one, so a second waits for the first instead of starting a backend in
+/// the middle of it.
+static STOP_OR_RESTART: Mutex<()> = Mutex::new(());
+
+#[tauri::command]
+async fn stop_backend_sidecar(app: AppHandle) -> BackendRuntimeInfo {
+    let _turn = STOP_OR_RESTART.lock().unwrap_or_else(PoisonError::into_inner);
+    let state = app.state::<BackendManager>();
     state.shutdown();
     state.runtime_info()
 }
 
 #[tauri::command]
-fn restart_backend_sidecar(app: AppHandle, state: State<'_, BackendManager>) -> BackendRuntimeInfo {
+async fn restart_backend_sidecar(app: AppHandle) -> Result<BackendRuntimeInfo, String> {
+    // A thread of its own, since the async runtime ends idle threads and the sidecar would die with the one that
+    // forked it.
+    let (sender, mut receiver) = tauri::async_runtime::channel(1);
+    spawn_sidecar_thread(move || {
+        let _ = sender.blocking_send(restart_backend(&app));
+    });
+    receiver.recv().await.ok_or_else(|| "The backend restart ended early.".to_string())
+}
+
+fn restart_backend(app: &AppHandle) -> BackendRuntimeInfo {
+    let _turn = STOP_OR_RESTART.lock().unwrap_or_else(PoisonError::into_inner);
+    let state = app.state::<BackendManager>();
     let port = {
         let mut inner = state.inner.lock().expect("backend lock poisoned");
         // The user asked for it: count automatic restarts from zero again.
@@ -137,11 +160,12 @@ fn restart_backend_sidecar(app: AppHandle, state: State<'_, BackendManager>) -> 
         }
         thread::sleep(Duration::from_millis(150));
     }
-    state.bootstrap(&app);
+    state.bootstrap(app);
     state.runtime_info()
 }
 
 #[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 struct RebuildLlamaCppResult {
     ok: bool,
     exit_code: Option<i32>,
@@ -149,7 +173,11 @@ struct RebuildLlamaCppResult {
 }
 
 #[tauri::command]
-fn rebuild_llama_cpp() -> RebuildLlamaCppResult {
+async fn rebuild_llama_cpp() -> Result<RebuildLlamaCppResult, String> {
+    tauri::async_runtime::spawn_blocking(run_llama_cpp_update).await.map_err(|error| error.to_string())
+}
+
+fn run_llama_cpp_update() -> RebuildLlamaCppResult {
     // Run scripts/update-llama-cpp.sh from the workspace root and return
     // stdout+stderr. Blocking: the frontend shows a "rebuilding..." state
     // until this returns. Typical wall time is 2-5 min.
@@ -212,7 +240,9 @@ fn open_log_file(path: &Path) -> Option<std::fs::File> {
 }
 
 fn read_log_tail(path: &Path) -> String {
-    let payload = fs::read_to_string(path).unwrap_or_default();
+    // Lossily: one byte that is not UTF-8 (a program's output in the system's code page) must not hide the rest.
+    let payload = fs::read(path).unwrap_or_default();
+    let payload = String::from_utf8_lossy(&payload);
     let mut lines = payload.lines().rev().take(30).collect::<Vec<_>>();
     lines.reverse();
     lines.join("\n")
@@ -287,6 +317,39 @@ fn spawn_sidecar_thread(job: impl FnOnce() + Send + 'static) -> thread::JoinHand
             thread::park();
         }
     })
+}
+
+#[cfg(test)]
+mod command_tests {
+    use super::*;
+    use std::future::Future;
+
+    #[test]
+    fn slow_commands_do_not_run_on_the_windows_thread() {
+        fn assert_async<A, F: Future>(_command: fn(A) -> F) {}
+        assert_async(backend_runtime_info);
+        assert_async(stop_backend_sidecar);
+        assert_async(restart_backend_sidecar);
+        assert_async(|()| rebuild_llama_cpp());
+    }
+
+    #[test]
+    fn the_llama_cpp_rebuild_answers_in_the_names_the_page_reads() {
+        let result = RebuildLlamaCppResult { ok: false, exit_code: Some(2), output: "boom".into() };
+        assert_eq!(
+            serde_json::to_value(result).unwrap(),
+            serde_json::json!({ "ok": false, "exitCode": 2, "output": "boom" })
+        );
+    }
+
+    #[test]
+    fn a_log_line_that_is_not_utf8_does_not_hide_the_crash_reason() {
+        let path = env::temp_dir().join(format!("chaosengine-log-tail-test-{}.log", std::process::id()));
+        fs::write(&path, b"caf\xe9 loaded\nRuntimeError: out of memory\n").unwrap();
+        let tail = read_log_tail(&path);
+        let _ = fs::remove_file(&path);
+        assert_eq!(tail, "caf\u{fffd} loaded\nRuntimeError: out of memory");
+    }
 }
 
 // Runs on every Unix so the plumbing stays compiled; only Linux has a death
@@ -384,6 +447,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .manage(dropped_files::DroppedFiles::default())
+        .on_window_event(dropped_files::remember)
         .setup(|app| {
             // FU-042: seed the rust-i18n active locale from the user's
             // persisted ``settings.locale`` *before* anything reads from
@@ -439,6 +504,7 @@ pub fn run() {
             restart_backend_sidecar,
             rebuild_llama_cpp,
             pick_directory,
+            dropped_files::read_dropped_file,
             set_app_locale
         ])
         .build(tauri::generate_context!())

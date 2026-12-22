@@ -20,6 +20,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import write_atomic
 from backend_service.skills import scan
 from backend_service.skills.importer import SKILL_FILE, ImportedSkill, safe_relpath, slugify, SkillImportError
 
@@ -62,9 +63,7 @@ def _read_meta(folder: Path) -> dict[str, Any] | None:
 
 
 def _write_meta(folder: Path, meta: dict[str, Any]) -> None:
-    tmp = folder / f"{_META}.tmp"
-    tmp.write_text(json.dumps(meta, indent=2), encoding="utf-8")
-    tmp.replace(folder / _META)
+    write_atomic(folder / _META, json.dumps(meta, indent=2))
 
 
 def save(skill: ImportedSkill, source: str = "") -> dict[str, Any]:

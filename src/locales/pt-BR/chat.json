@@ -70,9 +70,13 @@
     "polls": "{count, plural, one {# verificação} other {# verificações}}"
   },
   "attachments": {
-    "image": "Anexar imagem",
-    "imageTooLarge": "A imagem deve ter menos de 10MB",
-    "unsupported": "{name} não é um arquivo que este chat consiga ler"
+    "unsupported": "{name} não é um arquivo que este chat consiga ler.",
+    "pictureOrDocument": "Anexar uma imagem ou um documento",
+    "documentOnly": "Anexar um documento (este modelo não vê imagens)",
+    "noVision": "{name} é uma imagem, e este modelo não vê imagens. Anexe um documento ou carregue um modelo com visão.",
+    "tooLarge": "{name} é grande demais: uma imagem pode ter até {picture} MB e um documento até {document} MB.",
+    "unreadable": "Não foi possível ler {name}. Solte-o novamente ou use o clipe.",
+    "noThread": "Não foi possível iniciar uma nova thread. Seus arquivos foram mantidos e serão anexados à próxima thread que você abrir."
   },
   "header": {
     "expandChatList": "Expandir a lista de chats",
@@ -175,9 +179,16 @@
   "thread": {
     "copyMessageTooltip": "Copiar mensagem",
     "retryTooltip": "Tentar resposta novamente",
+    "retryNoQuestionTooltip": "A pergunta desta resposta foi excluída, por isso não pode ser feita de novo.",
+    "retryConfirm": {
+      "title": "Escrever esta resposta de novo?",
+      "text": "{count, plural, one {A mensagem depois dela também sai} other {As # mensagens depois dela também saem}} assim que a nova resposta começar. Se você parar antes disso, tudo permanece.",
+      "confirm": "Tentar novamente"
+    },
     "forkTooltip": "Ramificar daqui (cria uma nova thread)",
     "delveTooltip": "Aprofundar — reler com olhar crítico e propor uma resposta revisada",
     "deleteMessageTooltip": "Excluir mensagem",
+    "replyingTooltip": "Uma resposta está sendo escrita aqui. Espere por ela ou pare-a primeiro.",
     "loadExactSettingsTooltip": "Carregar o modelo exato e configurações de runtime usados para esta resposta",
     "roleAgent": "Agente",
     "roleUser": "Usuário",
@@ -223,6 +234,11 @@
       "draftAcceptance": "Aceitação do draft",
       "avgTokens": "{value} tokens em média",
       "draftModel": "Modelo draft"
+    },
+    "cut": {
+      "stopped": "Interrompida",
+      "failed": "Cortada: o modelo parou de responder",
+      "runaway": "Cortada: a resposta não tinha fim"
     }
   },
   "htmlChallenge": {
@@ -392,7 +408,8 @@
   },
   "promptPhase": {
     "processingPrompt": "Processando prompt",
-    "generating": "Gerando"
+    "generating": "Gerando",
+    "finishingStopped": "Finalizando a resposta interrompida"
   },
   "slashCommands": {
     "menuAriaLabel": "Comandos slash"
@@ -654,5 +671,14 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": "{name} parou de funcionar e não está mais carregado.",
+    "loadAgain": "Carregar novamente"
+  },
+  "replyFailed": {
+    "silent": "O modelo ficou muito tempo sem enviar nada, então a resposta foi encerrada.",
+    "cut": "A conexão com o backend foi fechada antes de a resposta terminar.",
+    "notSaved": "Não é possível salvar suas conversas. O disco pode estar cheio. Libere espaço antes de fechar o aplicativo."
   }
 }

@@ -7,12 +7,14 @@ from pathlib import Path
 from typing import Any
 
 from e2e_phases import model_licences as _model_licences
+from e2e_phases import data_safety as _data_safety
 from e2e_phases import d0150_rows as _d0150
 from e2e_phases import rtx4090_pass as _rtx4090
 from e2e_phases import hub_search as _hub_search
 from e2e_phases import model_folders as _model_folders
 from e2e_phases import model_advice as _model_advice
 from e2e_phases import launch_settings as _launch_settings
+from e2e_phases import library_rescan as _library_rescan
 
 
 def run(cap: Any, suite: Any) -> Any:
@@ -404,6 +406,8 @@ def run(cap: Any, suite: Any) -> Any:
          lambda: _rtx4090.chat_followup_rows(suite)),
         ("Ternary Bonsai 2.5 pins its Q2_0 file (D0150)", lambda: _d0150.catalog_rows(suite)),
         ("library lists chat models only", _library_chat_only),
+        ("Scan again finds a new file at once and counts the models of a folder that is gone",
+         lambda: _library_rescan.check(suite)),
         ("voice I/O runtime", _voice_runtime),
         ("launch defaults: 32K context, Vision off", lambda: _launch_settings.defaults(suite)),
         ("TurboQuant card: CPU-only build flagged when llama-server-turbo lists no GPU",
@@ -421,6 +425,8 @@ def run(cap: Any, suite: Any) -> Any:
          lambda: _model_folders.installed_models_have_a_folder(suite)),
         ("model advice: each row says what pictures it takes, one best and one faster pick a job, Automatic keeps a cast's look",
          lambda: _model_advice.advice_and_picture_inputs(suite)),
+        ("an unreadable chat file is kept, and a model folder moves whole (own backend, temporary folder)",
+         lambda: _data_safety.kept_and_moved(suite)),
     ]:
         phase.checks.append(suite._check(name, fn))
     phase.status = "fail" if any(c.status == "fail" for c in phase.checks) else "pass"

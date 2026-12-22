@@ -135,6 +135,8 @@ Image generation (FLUX, SDXL, ...)
 | GET | `/api/images/outputs` | Image Outputs |
 | DELETE | `/api/images/outputs/{artifact_id}` | Delete Image Output Endpoint |
 | GET | `/api/images/outputs/{artifact_id}` | Image Output Detail |
+| GET | `/api/images/outputs/{artifact_id}/file` | Image Output File |
+| GET | `/api/images/outputs/{artifact_id}/preview` | Image Output Preview |
 | POST | `/api/images/preload` | Preload Image Model |
 | GET | `/api/images/progress` | Image Generation Progress |
 | GET | `/api/images/runtime` | Image Runtime Status |
@@ -227,7 +229,7 @@ System / GPU probe
 | GET | `/api/system/gpu-status` | System Gpu Status |
 
 ### /api/tools
-Built-in + MCP tool registry
+Built-in tool registry
 
 | Method | Path | Operation |
 |---|---|---|

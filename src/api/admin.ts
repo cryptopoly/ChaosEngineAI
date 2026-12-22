@@ -17,6 +17,7 @@
  */
 
 import { fetchJson, postJson } from "./index";
+import type { SettingsUpdateResponse } from "../types";
 
 // ---------------------------------------------------------------------------
 // Diagnostics snapshot
@@ -166,7 +167,7 @@ export async function fetchStorageChildren(path: string): Promise<StorageTopEntr
 
 export interface ModelMoveJobState {
   id: string;
-  phase: "idle" | "preflight" | "copying" | "cleanup" | "done" | "error";
+  phase: "idle" | "preflight" | "copying" | "verifying" | "saving" | "cleanup" | "done" | "cancelled" | "error";
   message: string;
   sourcePath: string | null;
   destinationPath: string | null;
@@ -177,6 +178,13 @@ export interface ModelMoveJobState {
   filesCopied: number;
   currentEntry: string | null;
   error: string | null;
+  errorCode: "noSpace" | "changed" | "conflict" | "noLinks" | "other" | null;
+  /** The old copies are deleted once the new ones are checked. */
+  deleteSource: boolean;
+  /** Old copies that were to be deleted and were not: changed since, or in use. */
+  leftBehind: string[];
+  /** What else the old folder holds. It is not from Hugging Face, so it was neither copied nor deleted. */
+  notMoved: string[];
   startedAt: number;
   finishedAt: number;
   done: boolean;
@@ -217,7 +225,7 @@ export async function updateSharedModelsDir(path: string): Promise<{ lmstudioDir
 
 export async function startModelMove(
   destinationPath: string,
-  deleteSourceAfter = true,
+  deleteSourceAfter: boolean,
 ): Promise<ModelMoveJobState> {
   // No client-side timeout — the move worker runs in a background thread,
   // the POST itself returns immediately with the initial state. Status is
@@ -231,6 +239,57 @@ export async function startModelMove(
 
 export async function getModelMoveStatus(): Promise<ModelMoveJobState> {
   return await fetchJson<ModelMoveJobState>("/api/settings/storage/move/status", 10000);
+}
+
+/** Stop a running move; nothing is deleted. */
+export async function cancelModelMove(): Promise<{ cancelled: boolean; moveJob: ModelMoveJobState }> {
+  return await postJson("/api/settings/storage/move/cancel", {}, 10000);
+}
+
+// ---------------------------------------------------------------------------
+// Data folder (chats, settings, documents, film projects)
+// ---------------------------------------------------------------------------
+
+export interface DataFolderCheck {
+  path: string;
+  currentPath: string;
+  inUse: boolean;
+  /** App data the folder holds already; ``isAppData`` is false for another program's files under the same names. */
+  existing: { items: string[]; chats: number; isAppData: boolean } | null;
+  /** Film projects there that are not the user's current ones. The app will show them beside those. */
+  filmProjects: number;
+}
+
+export interface DataFolderChange {
+  restartRequired: boolean;
+  migrationSummary: NonNullable<SettingsUpdateResponse["migrationSummary"]> | null;
+}
+
+export type DataNotice =
+  | { id: string; kind: "unreadable" | "busy"; file: string; path: string }
+  | { id: string; kind: "missingFolder" | "unfinishedMove" | "oldModels"; path: string }
+  | { id: string; kind: "manyChats"; count: number };
+
+export interface StorageNotices {
+  /** ``nextPath``: the folder chosen for the next start, when it is another one; ``nextBringsChats`` says whether
+   *  chats written until then go along (not when the data already there was chosen). */
+  dataFolder: { path: string; isDefault: boolean; nextPath: string | null; nextBringsChats: boolean };
+  notices: DataNotice[];
+}
+
+/** What choosing this folder ("" for the default one) means, before anything is copied. */
+export async function checkDataFolder(path: string): Promise<DataFolderCheck> {
+  return await postJson<DataFolderCheck>("/api/settings/storage/data-folder/check", { path }, 60000);
+}
+
+/** Copy the user's data to a folder and use it from the next start. ``keep`` says which data wins when it holds some. */
+export async function changeDataFolder(path: string, keep: "current" | "existing" | null): Promise<DataFolderChange> {
+  // Film projects are copied with their clips, which can take long: no client-side timeout.
+  return await postJson<DataFolderChange>("/api/settings/storage/data-folder", { path, keep }, null);
+}
+
+export async function getStorageNotices(): Promise<StorageNotices> {
+  return await fetchJson<StorageNotices>("/api/settings/storage/notices", 15000);
 }
 
 // ---------------------------------------------------------------------------

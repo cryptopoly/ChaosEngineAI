@@ -23,6 +23,7 @@ from pathlib import Path, PurePosixPath
 from typing import Callable, IO
 
 from backend_service.ffmpeg_fetch.pins import Pin
+from backend_service.helpers.atomic_file import sha256_file, write_atomic as _write_atomic
 
 Progress = Callable[[str, int, int], None]  # (phase, done, total)
 
@@ -37,14 +38,6 @@ class FetchError(Exception):
 
 class Cancelled(FetchError):
     pass
-
-
-def sha256_of(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(_CHUNK), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def cleanup_partials(root: Path) -> None:
@@ -185,12 +178,6 @@ def validate_binary(exe: Path, runner: Callable[..., str] = _run) -> str:
     return match.group(1)
 
 
-def _write_atomic(path: Path, text: str) -> None:
-    tmp = path.with_name(f".{path.name}.{secrets.token_hex(4)}.tmp")
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, path)
-
-
 def switch_to(root: Path, version: str, staged: Path) -> Path:
     """Move ``staged`` (a folder holding the binaries) to ``root/version`` and point ``current`` at it."""
     root.mkdir(parents=True, exist_ok=True)
@@ -218,7 +205,7 @@ def switch_to(root: Path, version: str, staged: Path) -> Path:
 def _finish(pin: Pin, archive: Path, work: Path, root: Path, progress: Progress,
             runner: Callable[..., str], actual_hash: str | None = None) -> Path:
     progress("verify", 0, 1)
-    _check_hash(pin, actual_hash or sha256_of(archive))
+    _check_hash(pin, actual_hash or sha256_file(archive))
     progress("extract", 0, 1)
     staged = work / "staged"
     written = extract_members(archive, pin, staged)

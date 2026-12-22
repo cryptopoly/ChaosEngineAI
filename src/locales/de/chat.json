@@ -70,9 +70,13 @@
     "polls": "{count, plural, one {# Prüfung} other {# Prüfungen}}"
   },
   "attachments": {
-    "image": "Bild anhängen",
-    "imageTooLarge": "Bild muss unter 10 MB sein",
-    "unsupported": "{name} ist keine Datei, die dieser Chat lesen kann"
+    "unsupported": "{name} ist keine Datei, die dieser Chat lesen kann.",
+    "pictureOrDocument": "Bild oder Dokument anhängen",
+    "documentOnly": "Dokument anhängen (dieses Modell kann keine Bilder sehen)",
+    "noVision": "{name} ist ein Bild, und dieses Modell kann keine Bilder sehen. Hänge ein Dokument an oder lade ein Modell mit Bildverständnis.",
+    "tooLarge": "{name} ist zu groß: Ein Bild darf bis zu {picture} MB und ein Dokument bis zu {document} MB groß sein.",
+    "unreadable": "{name} konnte nicht gelesen werden. Lege die Datei erneut ab oder nutze die Büroklammer.",
+    "noThread": "Ein neuer Thread konnte nicht gestartet werden. Deine Dateien bleiben erhalten und werden an den nächsten Thread angehängt, den du öffnest."
   },
   "header": {
     "expandChatList": "Chat-Liste ausklappen",
@@ -175,9 +179,16 @@
   "thread": {
     "copyMessageTooltip": "Nachricht kopieren",
     "retryTooltip": "Antwort wiederholen",
+    "retryNoQuestionTooltip": "Die Frage zu dieser Antwort wurde gelöscht und kann daher nicht noch einmal gestellt werden.",
+    "retryConfirm": {
+      "title": "Diese Antwort neu schreiben?",
+      "text": "{count, plural, one {Die Nachricht danach wird} other {Die # Nachrichten danach werden}} ebenfalls entfernt, sobald die neue Antwort begonnen hat. Wenn du vorher stoppst, bleibt alles erhalten.",
+      "confirm": "Wiederholen"
+    },
     "forkTooltip": "Hier verzweigen (erstellt neuen Thread)",
     "delveTooltip": "Vertiefen — mit kritischem Blick erneut lesen und eine überarbeitete Antwort vorschlagen",
     "deleteMessageTooltip": "Nachricht löschen",
+    "replyingTooltip": "Hier wird gerade eine Antwort geschrieben. Warte darauf oder stoppe sie zuerst.",
     "loadExactSettingsTooltip": "Genau das Modell und die Laufzeit-Einstellungen dieser Antwort laden",
     "roleAgent": "Agent",
     "roleUser": "Benutzer",
@@ -223,6 +234,11 @@
       "draftAcceptance": "Draft-Akzeptanz",
       "avgTokens": "{value} Ø Tokens",
       "draftModel": "Draft-Modell"
+    },
+    "cut": {
+      "stopped": "Gestoppt",
+      "failed": "Abgebrochen: Das Modell antwortet nicht mehr",
+      "runaway": "Abgebrochen: Die Antwort nahm kein Ende"
     }
   },
   "htmlChallenge": {
@@ -392,7 +408,8 @@
   },
   "promptPhase": {
     "processingPrompt": "Prompt wird verarbeitet",
-    "generating": "Generiert"
+    "generating": "Generiert",
+    "finishingStopped": "Die gestoppte Antwort wird beendet"
   },
   "slashCommands": {
     "menuAriaLabel": "Slash-Befehle"
@@ -654,5 +671,14 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": "{name} hat aufgehört zu arbeiten und ist nicht mehr geladen.",
+    "loadAgain": "Erneut laden"
+  },
+  "replyFailed": {
+    "silent": "Vom Modell kam lange nichts, deshalb wurde die Antwort beendet.",
+    "cut": "Die Verbindung zum Backend wurde geschlossen, bevor die Antwort fertig war.",
+    "notSaved": "Deine Chats können nicht gespeichert werden. Vielleicht ist die Festplatte voll. Schaffe Platz, bevor du die App schließt."
   }
 }

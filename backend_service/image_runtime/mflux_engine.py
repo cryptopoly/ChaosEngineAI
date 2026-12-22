@@ -29,6 +29,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.addon_python import python_is_gone
+from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
 from backend_service.image_runtime.placeholder_engine import _resolve_base_seed
 from backend_service.image_runtime.types import (
     GeneratedImage,
@@ -159,8 +161,10 @@ def _apple_silicon() -> bool:
 
 
 def is_installed() -> bool:
-    """Cheap check: the version file is written only after the install verified."""
-    return MFLUX_VERSION_FILE.exists() and (MFLUX_VENV_DIR / "bin" / "mflux-generate").exists()
+    """Cheap check: the version file is written only after the install verified, and the venv's Python is still there."""
+    return MFLUX_VERSION_FILE.exists() and all(
+        (MFLUX_VENV_DIR / "bin" / name).exists() for name in ("python", "mflux-generate")
+    )
 
 
 def read_version() -> str | None:
@@ -254,7 +258,10 @@ class MfluxImageEngine:
             return {
                 "available": False,
                 "reason": (
-                    "mflux is not installed. Install the MLX image engine from the "
+                    "mflux no longer works: the Python it was installed with is gone. "
+                    "Install it again from the Image Studio."
+                    if python_is_gone(MFLUX_VENV_DIR)
+                    else "mflux is not installed. Install the MLX image engine from the "
                     "Image Studio to run this model natively."
                 ),
             }
@@ -294,8 +301,12 @@ class MfluxImageEngine:
         batch: int,
         images: list[GeneratedImage],
     ) -> None:
+        from backend_service.progress import IMAGE_PROGRESS
+
         use_worker = warm_worker_wanted()
         for index in range(batch):
+            if images and IMAGE_PROGRESS.is_cancelled():
+                break  # Cancel came as the last one was saved: keep what is done, start no other
             seed = base_seed + index
             started = time.perf_counter()
             fallback: str | None = None
@@ -457,33 +468,29 @@ class MfluxImageEngine:
         self._cli_timings = None
         try:
             assert proc.stdout is not None
-            # tqdm redraws with carriage returns; text mode turns those into lines.
-            for line in proc.stdout:
-                stripped = line.rstrip()
-                if not stripped:
-                    continue
-                tail.append(stripped)
-                del tail[:-_LAST_OUTPUT_LINES]
-                step = _STEP_RE.search(stripped)
-                if step:
-                    now = time.perf_counter()
-                    bar_start = bar_start if bar_start is not None else now
-                    if int(step.group(1)) >= int(step.group(2)) and bar_end is None:
-                        bar_end = now
-                    if int(step.group(1)) <= 1:
-                        IMAGE_PROGRESS.set_phase(PHASE_DIFFUSING, message="Diffusing")
-                    IMAGE_PROGRESS.set_step(int(step.group(1)), total=int(step.group(2)))
-                peak = _PEAK_RE.search(stripped)
-                if peak:
-                    peak_gb = float(peak.group(1))
-                if IMAGE_PROGRESS.is_cancelled():
-                    proc.terminate()
-                    try:
-                        proc.wait(timeout=5)
-                    except subprocess.TimeoutExpired:
-                        proc.kill()
-                    raise GenerationCancelled("Image generation cancelled by user")
-            code = proc.wait()
+            with stop_on_cancel(proc, IMAGE_PROGRESS.is_cancelled):
+                # tqdm redraws with carriage returns; text mode turns those into lines.
+                for line in proc.stdout:
+                    stripped = line.rstrip()
+                    if not stripped:
+                        continue
+                    tail.append(stripped)
+                    del tail[:-_LAST_OUTPUT_LINES]
+                    step = _STEP_RE.search(stripped)
+                    if step:
+                        now = time.perf_counter()
+                        bar_start = bar_start if bar_start is not None else now
+                        if int(step.group(1)) >= int(step.group(2)) and bar_end is None:
+                            bar_end = now
+                        if int(step.group(1)) <= 1:
+                            IMAGE_PROGRESS.set_phase(PHASE_DIFFUSING, message="Diffusing")
+                        IMAGE_PROGRESS.set_step(int(step.group(1)), total=int(step.group(2)))
+                    peak = _PEAK_RE.search(stripped)
+                    if peak:
+                        peak_gb = float(peak.group(1))
+                code = proc.wait()
+            if cancelled_without_result(IMAGE_PROGRESS.is_cancelled, code, output_path):
+                raise GenerationCancelled("Image generation cancelled by user")
         except BaseException:
             if proc.poll() is None:
                 proc.kill()

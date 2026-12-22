@@ -21,7 +21,6 @@ from cache_compression.teacache import (
     TeaCacheStrategy,
     _DEFAULT_REL_L1_THRESH,
     _FORWARD_PATCHES,
-    _RECOMMENDED_THRESHOLDS,
 )
 
 
@@ -79,20 +78,6 @@ class TeaCacheMetadataTests(unittest.TestCase):
     def test_default_threshold_matches_constant(self):
         self.assertEqual(self.strategy.default_rel_l1_thresh(), _DEFAULT_REL_L1_THRESH)
         self.assertEqual(_DEFAULT_REL_L1_THRESH, 0.4)
-
-    def test_recommended_thresholds_shape(self):
-        presets = self.strategy.recommended_thresholds()
-        self.assertIn("balanced", presets)
-        self.assertIn("conservative", presets)
-        self.assertIn("aggressive", presets)
-        # Each entry is (float, str). Thresholds must be monotonically
-        # increasing from conservative → aggressive so the UI slider maps
-        # cleanly to speedup tiers.
-        thresh_c = presets["conservative"][0]
-        thresh_b = presets["balanced"][0]
-        thresh_a = presets["aggressive"][0]
-        self.assertLess(thresh_c, thresh_b)
-        self.assertLess(thresh_b, thresh_a)
 
     def test_supported_pipeline_classes_matches_patches_dict(self):
         self.assertEqual(

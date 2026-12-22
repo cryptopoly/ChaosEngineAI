@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from backend_service.i18n import localized_detail
 from backend_service.models import (
     AddVariantRequest,
+    DelveMessageRequest,
     CreateSessionRequest,
     ForkSessionRequest,
     UpdateSessionRequest,
@@ -28,7 +29,9 @@ def create_session(request: Request, body: CreateSessionRequest) -> dict[str, An
 
 
 @router.post("/api/chat/sessions/{session_id}/delve/{message_index}")
-def delve_message(request: Request, session_id: str, message_index: int) -> dict[str, Any]:
+def delve_message(
+    request: Request, session_id: str, message_index: int, body: DelveMessageRequest | None = None,
+) -> dict[str, Any]:
     """Phase 3.6: re-process an assistant message with a critique pass.
 
     The currently-loaded model re-reads the answer with a reviewer's
@@ -41,6 +44,7 @@ def delve_message(request: Request, session_id: str, message_index: int) -> dict
         session = state.delve_message(
             session_id=session_id,
             message_index=message_index,
+            message_id=body.messageId if body else None,
         )
     except ValueError as exc:
         # FU-042: wrap with the localized envelope so the React error
@@ -63,6 +67,7 @@ def add_message_variant(request: Request, session_id: str, body: AddVariantReque
         session = state.add_message_variant(
             session_id=session_id,
             message_index=body.messageIndex,
+            message_id=body.messageId,
             model_ref=body.modelRef,
             model_name=body.modelName,
             canonical_repo=body.canonicalRepo,
@@ -98,6 +103,7 @@ def fork_session(request: Request, session_id: str, body: ForkSessionRequest) ->
         session = state.fork_session(
             source_session_id=session_id,
             fork_at_message_index=body.forkAtMessageIndex,
+            message_id=body.messageId,
             title=body.title,
         )
     except ValueError as exc:
@@ -181,11 +187,8 @@ def delete_session_document(request: Request, session_id: str, doc_id: str) -> d
 def list_tools() -> dict[str, Any]:
     """List all available agent tools with their schemas.
 
-    Phase 2.10: each entry now carries a `provenance` field — either
-    ``"builtin"`` for the in-tree tools (web search, calculator,
-    file reader, code executor) or ``"mcp:<server-id>"`` for tools
-    sourced from a configured MCP server. The frontend renders a
-    badge per source so users can tell which tools came from where.
+    Each entry carries a `provenance` field, ``"builtin"`` for the in-tree
+    tools (web search, calculator, file reader, code executor).
     """
     tools = tool_registry.list_tools()
     return {

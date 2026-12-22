@@ -16,7 +16,7 @@
 # which brings torch). They are added to whatever the install already has, so
 # asking for one never removes another.
 #
-# Structured progress lines, parsed by routes/setup/tensorfold.py:
+# Structured progress lines, parsed by routes/setup/_script_install_job.py:
 #   PHASE:<name>   emitted before each phase starts
 #   OK             emitted on clean exit
 #   FAIL:<msg>     emitted before a non-zero exit

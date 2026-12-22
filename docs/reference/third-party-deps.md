@@ -101,8 +101,6 @@ The FU-042 i18n infrastructure landed:
 | ICU message format | `intl-messageformat` | BSD-3-Clause |
 | Python message catalogs | `Babel` | BSD-3-Clause |
 | Rust localization | `rust-i18n` | MIT |
-| Fluent bindings | `fluent-bundle` | Apache 2.0 |
-| Language identifier | `unic-langid` | Apache 2.0 / MIT dual |
 
 ## Adding a new dependency
 

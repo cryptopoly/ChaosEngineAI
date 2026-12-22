@@ -5,7 +5,7 @@ exactly like the ACE-Step engine, so the worker's JSON-lines loop, threads, canc
 rules run for real without ACE-Step. Words in the caption steer it: ``delay=0.2`` (seconds per step),
 ``stubborn`` (ignores cancel and sits in "decode"), ``fail``, ``escape`` (returns a path outside the data
 folder), ``noisy`` (prints to stdout, which must not reach the protocol), ``gate=<path>`` (holds the job after its
-first step until that file exists, so a test can act while it is surely running).
+first step until that file exists, so a test can act while it is surely running), ``crash`` (the process ends at once).
 """
 
 from __future__ import annotations
@@ -50,6 +50,8 @@ class Engine:
         if self.model != request.get("model"):
             hooks.stage("load")
             self.load(request.get("model"))
+        if "crash" in caption:
+            os._exit(3)
         if "noisy" in caption:
             print("library chatter on stdout")
             sys.stdout.write("more chatter\n")

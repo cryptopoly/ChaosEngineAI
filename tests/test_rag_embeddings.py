@@ -10,8 +10,7 @@ Three layers:
 
 2. `VectorStore` — append + cosine-similarity search. Verifies that
    identical / orthogonal / unit-vector cases return the expected
-   ranking, that index removal stays in lockstep, and that
-   serialisation round-trips.
+   ranking, and that serialisation round-trips.
 
 3. `resolve_embedding_client` — discovery via env vars. Patches the
    environment to confirm the binary + model resolution paths.
@@ -118,22 +117,6 @@ class VectorStoreTests(unittest.TestCase):
         store = VectorStore()
         with self.assertRaises(ValueError):
             store.add([])
-
-    def test_remove_indices_keeps_lockstep(self):
-        store = VectorStore()
-        store.add([1.0, 0.0])
-        store.add([0.0, 1.0])
-        store.add([0.5, 0.5])
-        store.remove_indices({1})
-        self.assertEqual(store.size, 2)
-        # Surviving vectors keep their relative order.
-        self.assertEqual(store._vectors, [[1.0, 0.0], [0.5, 0.5]])
-
-    def test_remove_all_resets_dim(self):
-        store = VectorStore()
-        store.add([1.0, 0.0])
-        store.remove_indices({0})
-        self.assertIsNone(store.dim)
 
     def test_round_trips_through_dict(self):
         store = VectorStore()

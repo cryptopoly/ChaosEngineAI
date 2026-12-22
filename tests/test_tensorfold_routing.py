@@ -15,6 +15,7 @@ Selection rules under test (see ``RuntimeController._select_tensorfold``):
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -74,6 +75,16 @@ class SelectEngineTests(unittest.TestCase):
         with self.assertRaises(RuntimeError) as ctx:
             _select(_controller(tensorfold=False), _COMMUNITY, backend="tensorfold")
         self.assertIn("not installed", str(ctx.exception))
+
+    @unittest.skipIf(os.name == "nt", "Apple Silicon only")
+    def test_an_install_whose_python_is_gone_says_so(self) -> None:
+        from backend_service.inference import controller
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(controller, "_TENSORFOLD_VENV", Path(tmp)):
+            (Path(tmp) / "bin").mkdir()
+            (Path(tmp) / "bin" / "python").symlink_to(Path(tmp) / "gone")
+            with self.assertRaisesRegex(RuntimeError, "TensorFold no longer works: the Python"):
+                _select(_controller(tensorfold=False), _COMMUNITY, backend="tensorfold")
 
     def test_explicit_backend_refuses_gguf(self) -> None:
         with self.assertRaises(RuntimeError) as ctx:

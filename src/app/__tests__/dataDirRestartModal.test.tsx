@@ -9,10 +9,10 @@ import { DataDirRestartModal } from "../DataDirRestartModal";
 
 type Props = Parameters<typeof DataDirRestartModal>[0];
 
-function render(leftBehind?: string[]): string {
+function render(leftBehind?: string[], kept: string[] = []): string {
   const props = {
     dataDirRestartPrompt: {
-      migration: { copied: ["settings.json"], skipped: [], leftBehind, from: "C:\\old", to: "D:\\new" },
+      migration: { copied: ["settings.json"], skipped: kept, kept, leftBehind, from: "C:\\old", to: "D:\\new" },
     },
     setDataDirRestartPrompt: () => undefined,
     setBusyAction: () => undefined,
@@ -35,6 +35,11 @@ describe("DataDirRestartModal", () => {
   it("says nothing about media when every folder was copied", () => {
     expect(render([])).not.toContain("stay in the old folder");
     expect(render(undefined)).not.toContain("stay in the old folder");
+  });
+
+  it("says what happens to chats written before the restart (BC-13)", () => {
+    expect(render()).toContain("before the restart are brought over too");
+    expect(render([], ["chat-sessions.json"])).toContain("stay in the old folder. Nothing is deleted.");
   });
 
   it("is a labelled modal dialog (B0251)", () => {

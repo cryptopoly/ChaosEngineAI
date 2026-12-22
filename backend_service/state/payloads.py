@@ -67,13 +67,16 @@ def active_generations() -> list[dict[str, Any]]:
     return runs
 
 
-def server_status(state: ChaosEngineState) -> dict[str, Any]:
+def _runtime_status(state: ChaosEngineState) -> dict[str, Any]:
+    return state.runtime.status(active_requests=state.active_requests, requests_served=state.requests_served)
+
+
+def server_status(state: ChaosEngineState, runtime: dict[str, Any] | None = None) -> dict[str, Any]:
+    """``runtime``: the runtime's status when the caller has just read it; reading it walks the backend's processes."""
     from backend_service.app import DEFAULT_HOST
 
-    runtime = state.runtime.status(
-        active_requests=state.active_requests,
-        requests_served=state.requests_served,
-    )
+    if runtime is None:
+        runtime = _runtime_status(state)
     loaded = runtime["loadedModel"]
     recent_orphaned_workers = runtime.get("recentOrphanedWorkers") or []
     recent_server_logs = [
@@ -282,6 +285,7 @@ def workspace(state: ChaosEngineState) -> dict[str, Any]:
         use_hf_stats=True,
     )
     launch_preferences = state._launch_preferences()
+    runtime = _runtime_status(state)
     return {
         "system": system_stats,
         "recommendation": recommendation,
@@ -290,11 +294,8 @@ def workspace(state: ChaosEngineState) -> dict[str, Any]:
         "libraryStatus": "ready" if state._library_scan_done.is_set() else "scanning",
         "settings": state._settings_payload(library),
         "chatSessions": _visible_sessions(state.chat_sessions),  # D0230: a lead thread is its project's
-        "runtime": state.runtime.status(
-            active_requests=state.active_requests,
-            requests_served=state.requests_served,
-        ),
-        "server": state.server_status(),
+        "runtime": runtime,
+        "server": server_status(state, runtime),
         "benchmarks": state.benchmark_runs,
         "logs": [entry for entry in state.logs if entry.get("level") != "debug"],
         "activity": list(state.activity),

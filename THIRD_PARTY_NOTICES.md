@@ -530,6 +530,7 @@ Both are pinned in ``release-constraints.txt``.
 | Uvicorn | 0.44.0 | <https://github.com/Kludex/uvicorn> | BSD-3-Clause |
 | pypdf | 6.21.4 | <https://github.com/py-pdf/pypdf> | BSD-3-Clause |
 | python-multipart | 0.0.31 | <https://github.com/Kludex/python-multipart> | Apache 2.0 |
+| PyYAML | 6.0.3 | <https://github.com/yaml/pyyaml> | MIT |
 
 Versions are the pins in ``release-constraints.txt``; each wheel's licence file ships in its
 ``*.dist-info`` folder in the runtime's ``site-packages``.
@@ -559,21 +560,6 @@ Versions are the pins in ``release-constraints.txt``; each wheel's licence file 
 - **Licence:** MIT or Apache-2.0
 - **Usage:** Keeps one copy of the desktop app running: a second launch
   focuses the open window (D0171).
-
-### fluent-bundle
-
-- **Upstream:** <https://github.com/projectfluent/fluent-rs>
-- **Licence:** Apache-2.0
-- **Usage:** Runtime ICU-equivalent for plural / select / select-ordinal
-  in Rust. Complements `rust-i18n` for dynamic strings (e.g. updater
-  progress with plural categories) that need runtime composition.
-
-### unic-langid
-
-- **Upstream:** <https://github.com/zbraniecki/unic-locale>
-- **Licence:** MIT / Apache-2.0 dual
-- **Usage:** BCP-47 language tag parsing for `fluent-bundle`. Listed
-  explicitly as a transitive dep with permissive licensing.
 
 ---
 

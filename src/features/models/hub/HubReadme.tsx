@@ -20,14 +20,23 @@ export function readmeComponents(onOpenExternalUrl: (url: string) => void): Comp
       ) : (
         <span>{children}</span>
       ),
-    img: ({ alt }) => (alt ? <span className="muted-text">[{alt}]</span> : null),
+    // A pasted picture's text is its file type or name ("image/png"), which says nothing without the picture (SC-20).
+    img: ({ alt }) => (alt && !/^(image|video|audio)\/|\.(png|jpe?g|gif|webp|svg|avif|mp4|webm)$|^image$/i.test(alt) ? <span className="muted-text">[{alt}]</span> : null),
   };
+}
+
+/** GitHub's "> [!IMPORTANT]" line, which plain markdown shows as typed: the word in bold above the note. */
+function namedNotes(markdown: string): string {
+  return markdown.replace(
+    /^([ \t]*>[ \t]*)\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*$/gim,
+    (_line, quote: string, word: string) => `${quote}**${word[0].toUpperCase()}${word.slice(1).toLowerCase()}**\n${quote.trimEnd()}`,
+  );
 }
 
 export function HubReadmeText({ markdown, onOpenExternalUrl }: { markdown: string; onOpenExternalUrl: (url: string) => void }) {
   return (
     <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml components={readmeComponents(onOpenExternalUrl)}>
-      {markdown}
+      {namedNotes(markdown)}
     </ReactMarkdown>
   );
 }

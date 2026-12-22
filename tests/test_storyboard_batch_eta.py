@@ -17,6 +17,7 @@ class BatchEtaTests(StoreCase):
         batch = Batch(self.store, p.id, what, gens.make_still, gens.make_clip, gens.unload, gens.last_frame,
                       shot_ids=[s.id for s in p.shots], force=True)
         batch.start(p.revision)
+        self.addCleanup(batch._finish, "cancelled")  # nothing runs it, so it would stay a run in progress
         if models is not None:
             batch.use_models(*models)
         batch._began = time.monotonic()

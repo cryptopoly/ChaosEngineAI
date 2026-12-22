@@ -61,7 +61,7 @@ describe("RoughCutPlayer", () => {
   it("says what the export does differently and shows loading first", () => {
     expect(html).toContain("2 shots have no clip yet");
     expect(html).toContain("1 shot plays a draft take.");
-    expect(html).toContain("Loading the film: 0 of 3 files");
+    expect(html).toContain("Loading the takes to play the film…"); // the first seconds need one file
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Play"/);
   });
 

@@ -637,8 +637,15 @@
     "empty": {
       "firstGeneration": "Noch keine Bilder. Bilder, die du im Bildstudio generierst, werden hier gespeichert.",
       "noMatches": "Noch keine gespeicherten Bilder entsprechen den aktuellen Filtern. Versuche, die Suche zu erweitern oder einen der Filter zurückzusetzen.",
-      "openStudio": "Studio öffnen"
+      "openStudio": "Studio öffnen",
+      "loading": "Gespeicherte Bilder werden geladen...",
+      "failed": "Deine gespeicherten Bilder konnten nicht geladen werden."
     }
+  },
+  "savedPictures": {
+    "gone": "Erstellt mit {names}, auf diesem Computer nicht mehr zu finden. Die anderen Einstellungen stehen im Formular, das Ergebnis wird aber anders aussehen.",
+    "goneNoVariation": "Es wurde kein neues Bild erstellt: Dieses nutzte {names}, auf diesem Computer nicht mehr zu finden. Die anderen Einstellungen stehen im Formular.",
+    "modelNotUsable": "{name}, womit dieses Bild erzeugt wurde, ist nicht installiert oder läuft hier nicht, daher wurden die Einstellungen nicht übernommen."
   },
   "videoGallery": {
     "subtitle": {
@@ -652,7 +659,9 @@
     "empty": {
       "body": "Noch keine Videoausgaben. Lade ein Modell im Studio und generiere einen Clip — fertige Renders landen hier.",
       "noMatches": "Kein gespeicherter Clip passt zu Suche und Filtern.",
-      "openStudio": "Video Studio öffnen"
+      "openStudio": "Video Studio öffnen",
+      "loading": "Gespeicherte Clips werden geladen...",
+      "failed": "Deine gespeicherten Clips konnten nicht geladen werden."
     },
     "card": {
       "loadError": "Video konnte nicht geladen werden.",

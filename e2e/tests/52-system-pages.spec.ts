@@ -107,7 +107,7 @@ test("Server: status, address and the actions on one row; four tiles side by sid
   ]);
   expect(Math.max(...rows) - Math.min(...rows)).toBeLessThan(12);
   // CHAT-3: Stop shuts the whole engine down, so it sits in the More menu behind a confirm.
-  await expect(page.locator(".server-actions > button")).toHaveText(["Load model", "Restart", "Test"]);
+  await expect(page.locator(".server-actions > button")).toHaveText(["Load model", "Restart", "Test commands"]);
   await expect(page.getByRole("button", { name: "More server actions" })).toBeVisible();
 
   // CHAT-23: the port shows once, in the Network card, so four tiles.

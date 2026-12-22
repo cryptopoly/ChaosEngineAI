@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { chatErrorText } from "../features/chat/chatErrors";
-import { promptEvalTimeoutMs } from "./promptEvalWatchdog";
+import { ChatTurns, shownBusyChat, type ChatTurn } from "../features/chat/chatTurns";
 import {
   addMessageVariant,
-  cancelChatGeneration,
-  cancelModelLoad,
   checkBackend,
   createSession,
   deleteSession,
@@ -19,6 +18,8 @@ import {
 } from "../api";
 import {
   isUnsavedEmptySession,
+  retryTurn,
+  updateSessionCopy,
   upsertSession,
   sortSessions,
   titleFromPrompt,
@@ -28,6 +29,7 @@ import {
   loadedModelMatchesRuntimeProfile,
   resolveChatRuntimeProfile,
 } from "../utils/chatRuntime";
+import { appConfirm } from "../utils/appConfirm";
 import { CHAT_IMAGE_TYPES } from "../utils/chatImageTypes";
 import { sanitizeSpeculativeSelection } from "../components/runtimeSupport";
 import { readKvStrategyOverride } from "../features/chat/kvStrategyOverride";
@@ -35,6 +37,7 @@ import {
   appendOptimisticTurn,
   followTitle,
   mergeSessionMetadata,
+  newMessageId,
   replaceOptimisticAssistant,
   rollbackOptimisticTurn,
 } from "../features/chat/optimisticTurns";
@@ -65,6 +68,8 @@ function readSamplerPayload(sessionId: string | null | undefined): Record<string
 export interface SendMessageOptions {
   /** Sent from a voice call: spoken-style answer, no thinking pass. */
   voice?: boolean;
+  /** The message at ``index`` of ``thread`` is sent once more. The thread comes back when no reply takes its place. */
+  retry?: { thread: ChatMessage[]; index: number };
 }
 
 export const VOICE_CALL_PROMPT =
@@ -105,34 +110,37 @@ export function useChat(
   loadedModelCacheLabel: string,
   refreshWorkspace: (preferredChatId?: string) => Promise<unknown>,
 ) {
+  const { t } = useTranslation("chat");
   const [activeChatId, setActiveChatId] = useState("");
   const [threadTitleDraft, setThreadTitleDraft] = useState("");
   const [draftMessage, setDraftMessage] = useState("");
-  const [chatBusySessionId, setChatBusySessionId] = useState<string | null>(null);
+  const [busySessionIds, setBusySessionIds] = useState<string[]>([]);
+  const [turns] = useState(() => new ChatTurns(setBusySessionIds));
   const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [enableTools, setEnableTools] = useState(false);
   const chatScrollRef = useRef<HTMLDivElement>(null);
-  const streamAbortRef = useRef<AbortController | null>(null);
-  // A model load started by the message being sent: Stop has no reply to cancel yet, so it ends the load.
-  const turnLoadRef = useRef({ loading: false, stopped: false });
   // Phase 2.12: one-turn model override. Survives across re-renders so
   // the ChatComposer dropdown can pre-select; cleared in onDone after
   // a successful turn so the next plain message goes back to the
   // session default. Nulling pre-stream cancels also clears it.
   const [oneTurnOverride, setOneTurnOverride] = useState<WarmModel | null>(null);
-  // Phase 2.0.5-A: stuck prompt-eval watchdog. Fires if a generation lingers
-  // in `prompt_eval` past PROMPT_EVAL_TIMEOUT_MS without producing the first
-  // token — which usually means the model wedged on a too-long context, an
-  // OOM hang, or a thermal-throttled prefill. We cancel via the existing
-  // backend cancel endpoint and surface a diagnostic error to the user.
-  const promptEvalTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The thread whose reply this window just stopped. Its last message has no reply, but the page knows why, so it does
+  // not look for a turn that runs elsewhere.
+  const [stoppedSessionId, setStoppedSessionId] = useState<string | null>(null);
+  // A model whose engine ended by itself in the middle of a reply, and the thread that was using it.
+  const [stoppedModel, setStoppedModel] = useState<{ name: string; sessionId: string } | null>(null);
+  const loadedModelNow = workspace.runtime.loadedModel;
+  useEffect(() => {
+    if (loadedModelNow) setStoppedModel(null);
+  }, [loadedModelNow]);
 
   const sortedChatSessions = sortSessions(workspace.chatSessions).filter((session) => !isUnsavedEmptySession(session));
   const activeChat = workspace.chatSessions.find((session) => session.id === activeChatId) ?? sortedChatSessions[0];
   // S-J: a studio turn of this thread that runs on after a window reload: its waiting cards show again, the
   // thread counts as busy (Stop cancels it) and the reply is loaded when it is saved.
-  const detachedTurn = useDetachedTurn(activeChat, chatBusySessionId, (sessionId) => void refreshWorkspace(sessionId));
-  const busySessionId = chatBusySessionId ?? detachedTurn?.sessionId ?? null;
+  const ownStream = activeChat && busySessionIds.includes(activeChat.id) ? activeChat.id : stoppedSessionId;
+  const detachedTurn = useDetachedTurn(activeChat, ownStream, (sessionId) => void refreshWorkspace(sessionId));
+  const busySessionId = shownBusyChat(busySessionIds, activeChat?.id, detachedTurn?.sessionId);
   const activeThinkingMode: ChatThinkingMode = activeChat?.thinkingMode === "auto" ? "auto" : "off";
   const activeRuntimeProfile = resolveChatRuntimeProfile(activeChat, launchSettings);
   const activeRuntimeProfileMatchesLaunchSettings = (() => {
@@ -207,16 +215,11 @@ export function useChat(
     return null;
   }
 
-  function appendOptimisticTurnLocal(sessionId: string, prompt: string) {
-    appendOptimisticTurn(setWorkspace, sessionId, prompt);
-  }
-
-  function replaceOptimisticAssistantLocal(sessionId: string, prompt: string, text: string) {
-    replaceOptimisticAssistant(setWorkspace, sessionId, prompt, text);
-  }
-
-  function rollbackOptimisticTurnLocal(sessionId: string, prompt: string) {
-    rollbackOptimisticTurn(setWorkspace, sessionId, prompt);
+  function showMessages(sessionId: string, messages: ChatMessage[]) {
+    setWorkspace((current) => ({
+      ...current,
+      chatSessions: current.chatSessions.map((s) => (s.id === sessionId ? { ...s, messages } : s)),
+    }));
   }
 
   async function persistSessionChanges(sessionId: string, patch: Partial<ChatSession>) {
@@ -255,7 +258,7 @@ export function useChat(
       });
       setWorkspace((current) => ({
         ...current,
-        chatSessions: upsertSession(current.chatSessions, session),
+        chatSessions: updateSessionCopy(current.chatSessions, session),
       }));
     } catch (actionError) {
       setError(actionError instanceof Error ? actionError.message : "Failed to update thread.");
@@ -410,7 +413,18 @@ export function useChat(
   }
 
   async function handleLoadActiveThreadModel() {
-    const modelSelection = sessionModelPayload(activeChat);
+    await loadThreadModel(activeChat, activeRuntimeProfile);
+  }
+
+  /** "Load again" after the engine of a thread's model ended by itself. */
+  async function handleLoadStoppedModel() {
+    const session = workspace.chatSessions.find((item) => item.id === stoppedModel?.sessionId) ?? activeChat;
+    if (session) handleSetActiveChatId(session.id);
+    await loadThreadModel(session, resolveChatRuntimeProfile(session, launchSettings));
+  }
+
+  async function loadThreadModel(session: ChatSession | undefined, profile: typeof activeRuntimeProfile) {
+    const modelSelection = sessionModelPayload(session);
     if (!modelSelection) {
       setError("Choose a model for this thread before loading it.");
       return;
@@ -422,15 +436,15 @@ export function useChat(
       source: modelSelection.source,
       backend: modelSelection.backend,
       path: modelSelection.path,
-      cacheBits: activeRuntimeProfile.cacheBits,
-      fp16Layers: activeRuntimeProfile.fp16Layers,
-      fusedAttention: activeRuntimeProfile.fusedAttention,
-      cacheStrategy: activeRuntimeProfile.cacheStrategy,
-      fitModelInMemory: activeRuntimeProfile.fitModelInMemory,
-      contextTokens: activeRuntimeProfile.contextTokens,
-      speculativeDecoding: activeRuntimeProfile.speculativeDecoding,
-      treeBudget: activeRuntimeProfile.treeBudget,
-      vision: activeRuntimeProfile.vision,
+      cacheBits: profile.cacheBits,
+      fp16Layers: profile.fp16Layers,
+      fusedAttention: profile.fusedAttention,
+      cacheStrategy: profile.cacheStrategy,
+      fitModelInMemory: profile.fitModelInMemory,
+      contextTokens: profile.contextTokens,
+      speculativeDecoding: profile.speculativeDecoding,
+      treeBudget: profile.treeBudget,
+      vision: profile.vision,
       nextTab: "chat",
     });
   }
@@ -440,24 +454,25 @@ export function useChat(
   }
 
   function handleDeleteMessage(index: number) {
-    if (!activeChat) return;
-    const sessionId = activeChat.id;
-    const updatedMessages = activeChat.messages.filter((_, i) => i !== index);
-    setWorkspace((current) => ({
-      ...current,
-      chatSessions: current.chatSessions.map((s) =>
-        s.id === sessionId ? { ...s, messages: updatedMessages } : s,
-      ),
-    }));
-    void updateSession(sessionId, { messages: updatedMessages })
+    if (!activeChat || busySessionId === activeChat.id) return;
+    const { id } = activeChat.messages[index] ?? {};
+    if (!id) { // it never reached the backend, so only this window has it
+      showMessages(activeChat.id, activeChat.messages.filter((_, i) => i !== index));
+      return;
+    }
+    void updateSession(activeChat.id, { deleteMessage: id })
       .then((session) => {
         setWorkspace((current) => ({
           ...current,
-          chatSessions: upsertSession(current.chatSessions, session),
+          chatSessions: updateSessionCopy(current.chatSessions, session),
         }));
       })
-      .catch(() => {});
+      .catch((err) => setError(err instanceof Error ? err.message : "The message was not deleted"));
   }
+
+  /** The id a request names a shown message by. Empty for one that never reached the backend, which then says that the
+   * chat has no such message. */
+  const shownId = (index: number) => activeChat?.messages[index]?.id ?? "";
 
   async function handleAddVariant(messageIndex: number, warm: WarmModel): Promise<void> {
     // Phase 2.5: generate a sibling response using a different
@@ -471,6 +486,7 @@ export function useChat(
     try {
       const updated = await addMessageVariant(activeChat.id, {
         messageIndex,
+        messageId: shownId(messageIndex),
         modelRef: warm.ref,
         modelName: warm.name,
         backend: warm.engine,
@@ -479,7 +495,7 @@ export function useChat(
       });
       setWorkspace((current) => ({
         ...current,
-        chatSessions: upsertSession(current.chatSessions, updated),
+        chatSessions: updateSessionCopy(current.chatSessions, updated),
       }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Variant generation failed");
@@ -493,10 +509,10 @@ export function useChat(
     if (!activeChat) return;
     if (messageIndex < 0 || messageIndex >= activeChat.messages.length) return;
     try {
-      const updated = await delveMessage(activeChat.id, messageIndex);
+      const updated = await delveMessage(activeChat.id, messageIndex, shownId(messageIndex));
       setWorkspace((current) => ({
         ...current,
-        chatSessions: upsertSession(current.chatSessions, updated),
+        chatSessions: updateSessionCopy(current.chatSessions, updated),
       }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Delve failed");
@@ -512,7 +528,7 @@ export function useChat(
     if (!activeChat) return;
     if (index < 0 || index >= activeChat.messages.length) return;
     try {
-      const fork = await forkChatSession(activeChat.id, index);
+      const fork = await forkChatSession(activeChat.id, index, shownId(index));
       setWorkspace((current) => ({
         ...current,
         chatSessions: upsertSession(current.chatSessions, fork),
@@ -524,26 +540,26 @@ export function useChat(
     }
   }
 
+  /** Send a message once more, for a new reply in place of the old one. The saved thread stays as it is until the new
+   * reply has words; the backend then puts both in the place of the old ones and of what came after them. */
   async function handleRetryMessage(index: number) {
-    if (!activeChat) return;
-    const messages = activeChat.messages;
-    const target = messages[index];
-    if (!target || target.role !== "assistant") return;
-
-    let userIdx = index - 1;
-    while (userIdx >= 0 && messages[userIdx].role !== "user") userIdx--;
-    if (userIdx < 0) return;
-    const userText = messages[userIdx].text;
-
-    // Remove the user message + assistant response, then re-send.
-    // Pass the text directly to sendMessage to avoid state-timing races.
-    setWorkspace((current) => ({
-      ...current,
-      chatSessions: current.chatSessions.map((s) =>
-        s.id === activeChat.id ? { ...s, messages: s.messages.slice(0, userIdx) } : s,
-      ),
-    }));
-    await sendMessage(userText);
+    if (!activeChat || busySessionId === activeChat.id) return;
+    const thread = activeChat.messages;
+    const again = retryTurn(thread, index);
+    if (!again) return;
+    if (again.later > 0 && !(await appConfirm(
+      t("thread.retryConfirm.text", {
+        count: again.later,
+        defaultValue: "{count, plural, one {The message after it goes} other {The # messages after it go}} too, once the new reply has begun. If you stop before that, everything stays.",
+      }),
+      {
+        title: t("thread.retryConfirm.title", { defaultValue: "Write this reply again?" }),
+        confirmLabel: t("thread.retryConfirm.confirm", { defaultValue: "Retry" }),
+        tone: "danger",
+      },
+    ))) return;
+    // The text goes straight to sendMessage, which avoids state-timing races.
+    await sendMessage(thread[again.question].text, { retry: { thread, index: again.question } });
   }
 
   const DOC_EXTENSIONS = new Set([
@@ -593,12 +609,11 @@ export function useChat(
   }
 
   /** Load the model a message needs. Stop ends the load, which then counts as not loaded, without an error. */
-  async function loadForTurn(payload: Parameters<typeof handleLoadModel>[0]) {
-    turnLoadRef.current = { loading: true, stopped: false };
+  async function loadForTurn(turn: ChatTurn, payload: Parameters<typeof handleLoadModel>[0]) {
+    turn.loading = true;
     const result = await handleLoadModel(payload);
-    const { stopped } = turnLoadRef.current;
-    turnLoadRef.current = { loading: false, stopped: false };
-    if (!stopped) return result;
+    turn.loading = false;
+    if (!turn.stopping) return result;
     setError(null);
     return { ...result, ok: false };
   }
@@ -610,7 +625,11 @@ export function useChat(
 
     const sendingSessionId = activeChat?.id ?? null;
     const threadModel = sessionModelPayload(activeChat);
-    const pendingImagesSnapshot = pendingImages.length > 0 ? [...pendingImages] : [];
+    const { retry } = options;
+    const fromComposer = !retry && !options.voice; // typed there, or dictated into it
+    const messageId = newMessageId();
+    // What waits in the composer goes with the message written there, not with one sent again.
+    const pendingImagesSnapshot = retry ? [] : [...pendingImages];
     const loadedIdentifiers = [
       workspace.runtime.loadedModel?.ref,
       workspace.runtime.loadedModel?.canonicalRepo,
@@ -633,26 +652,27 @@ export function useChat(
     const optimisticTurnAdded = Boolean(sendingSessionId);
     let streamStarted = false;
 
-    // The turn never started (its model did not load): the message goes back to the composer.
-    const takeBackTurn = () => {
-      if (optimisticTurnAdded && sendingSessionId) rollbackOptimisticTurnLocal(sendingSessionId, trimmed);
-      restoreComposer();
-    };
-
-    const restoreComposer = () => {
-      if (overrideText == null) {
-        setDraftMessage(rawPrompt);
+    // The turn never started (its model did not load, or the backend did not take the message): the message goes back
+    // to the composer, before what was typed there meanwhile, and a retried reply back to its thread.
+    const takeBackTurn = (sessionId = optimisticTurnAdded ? sendingSessionId : null) => {
+      if (retry) {
+        if (sessionId) showMessages(sessionId, retry.thread);
+        return;
       }
-      setPendingImages(pendingImagesSnapshot);
+      if (sessionId) rollbackOptimisticTurn(setWorkspace, sessionId, messageId);
+      if (fromComposer) setDraftMessage((typed) => (typed.trim() ? `${rawPrompt}\n\n${typed}` : rawPrompt));
+      setPendingImages((added) => [...pendingImagesSnapshot, ...added]);
     };
 
-    setDraftMessage("");
-    setPendingImages([]);
-    setChatBusySessionId(sendingSessionId);
+    if (fromComposer) setDraftMessage("");
+    if (!retry) setPendingImages([]);
+    const turn = turns.begin(sendingSessionId, Boolean(retry));
+    setStoppedSessionId((stopped) => (stopped === sendingSessionId ? null : stopped));
+    setStoppedModel(null);
     setError(null);
 
     if (optimisticTurnAdded && sendingSessionId) {
-      appendOptimisticTurnLocal(sendingSessionId, trimmed);
+      appendOptimisticTurn(setWorkspace, sendingSessionId, trimmed, messageId, retry?.thread.slice(0, retry.index));
     }
 
     const { online: isOnline, startupError } = await ensureBackendAvailable(sendingSessionId ?? undefined);
@@ -666,8 +686,11 @@ export function useChat(
       if (startupError) {
         setError(`API service restart failed: ${startupError}`);
       }
-      if (optimisticTurnAdded && sendingSessionId) {
-        replaceOptimisticAssistantLocal(sendingSessionId, trimmed, offlineMessage);
+      if (retry) {
+        takeBackTurn();
+        if (!startupError) setError(offlineMessage);
+      } else if (optimisticTurnAdded && sendingSessionId) {
+        replaceOptimisticAssistant(setWorkspace, sendingSessionId, trimmed, messageId, offlineMessage);
         setActiveChatId(sendingSessionId);
       } else {
         const fallbackSession = activeChat ?? {
@@ -709,8 +732,7 @@ export function useChat(
         setWorkspace((current) => ({ ...current, chatSessions: upsertSession(current.chatSessions, updatedSession) }));
         setActiveChatId(updatedSession.id);
       }
-      setDraftMessage("");
-      setChatBusySessionId(null);
+      turns.end(turn);
       return;
     }
 
@@ -719,7 +741,7 @@ export function useChat(
       const needsProfileReload = threadModelAlreadyLoaded && !activeRuntimeProfileMatchesLaunchSettings;
 
       if (shouldLoadThreadModel && threadModel) {
-        const loadResult = await loadForTurn({
+        const loadResult = await loadForTurn(turn, {
           modelRef: threadModel.modelRef,
           modelName: threadModel.modelName,
           canonicalRepo: threadModel.canonicalRepo,
@@ -742,7 +764,7 @@ export function useChat(
           return;
         }
       } else if (!workspace.runtime.loadedModel && defaultChatVariant) {
-        const loadResult = await loadForTurn({
+        const loadResult = await loadForTurn(turn, {
           modelRef: defaultChatVariant.id,
           modelName: defaultChatVariant.name,
           canonicalRepo: defaultChatVariant.repo,
@@ -759,7 +781,7 @@ export function useChat(
         setWorkspace((current) => ({ ...current, chatSessions: upsertSession(current.chatSessions, session) }));
         setActiveChatId(session.id);
         sessionId = session.id;
-        setChatBusySessionId(session.id);
+        turns.setSession(turn, session.id);
       }
 
       // Phase 2.12: when a warm-model override is selected for the next
@@ -773,6 +795,8 @@ export function useChat(
         sessionId,
         title: threadTitleDraft.trim() || activeChat?.title,
         prompt: trimmed,
+        messageId,
+        replaces: retry?.thread.slice(retry.index).flatMap((message) => message.id ?? []),
         images: pendingImagesSnapshot.length > 0 ? pendingImagesSnapshot : undefined,
         modelRef: useOverride ? overrideWarm!.ref : threadModel?.modelRef,
         modelName: useOverride ? overrideWarm!.name : threadModel?.modelName,
@@ -822,12 +846,17 @@ export function useChat(
 
       const streamingChatId = sessionId ?? sendingSessionId;
       if (streamingChatId && (!optimisticTurnAdded || streamingChatId !== sendingSessionId)) {
-        appendOptimisticTurnLocal(streamingChatId, trimmed);
+        appendOptimisticTurn(setWorkspace, streamingChatId, trimmed, messageId, retry?.thread.slice(0, retry.index));
       }
 
+      if (turn.stopping) { // before there was a stream to end
+        takeBackTurn(streamingChatId);
+        return;
+      }
       const streamAbort = new AbortController();
-      streamAbortRef.current = streamAbort;
+      turn.stream = streamAbort;
       streamStarted = true;
+      let hasWords = false;
       const patchStreamingAssistant = (patch: (message: ChatMessage) => ChatMessage) => {
         if (!streamingChatId) return;
         setWorkspace((current) => ({
@@ -838,6 +867,24 @@ export function useChat(
             const last = msgs[msgs.length - 1];
             if (last?.role === "assistant") msgs[msgs.length - 1] = patch(last);
             return { ...s, messages: msgs };
+          }),
+        }));
+      };
+      /** The reply ends here without the backend's saved copy: what there is of it is marked as cut, and a bubble that
+       * is still empty goes. The user's message stays. A retry without words leaves the thread as it was. */
+      const endBubble = (cut: NonNullable<ChatMessage["cut"]>) => {
+        if (!streamingChatId) return;
+        if (retry && !hasWords) {
+          showMessages(streamingChatId, retry.thread);
+          return;
+        }
+        setWorkspace((current) => ({
+          ...current,
+          chatSessions: current.chatSessions.map((s) => {
+            const last = s.messages[s.messages.length - 1];
+            if (s.id !== streamingChatId || last?.role !== "assistant") return s;
+            const empty = !last.text && !last.reasoning && !last.toolCalls?.length && !last.studioPlans?.length;
+            return { ...s, messages: [...s.messages.slice(0, -1), ...(empty ? [] : [{ ...last, cut }])] };
           }),
         }));
       };
@@ -858,6 +905,7 @@ export function useChat(
           patchStreamingAssistant((m) => ({ ...m, studioPlans: upsertPlan(m.studioPlans, plan) }));
         },
         onToken: (token) => {
+          hasWords ||= Boolean(token.trim());
           if (streamingChatId) {
             setWorkspace((current) => ({
               ...current,
@@ -932,40 +980,6 @@ export function useChat(
         },
         onPhase: (phase, _ttftSeconds) => {
           if (!streamingChatId) return;
-
-          // Phase 2.0.5-A: stuck prompt-eval watchdog. Arm a timer when the
-          // backend announces prompt_eval. If the timer fires before the
-          // generating phase begins (60s), cancel the generation — the
-          // model is almost certainly hung on prefill.
-          if (phase === "prompt_eval") {
-            if (promptEvalTimeoutRef.current) {
-              clearTimeout(promptEvalTimeoutRef.current);
-              promptEvalTimeoutRef.current = null;
-            }
-            const timeoutMs = promptEvalTimeoutMs(streamPayload);
-            if (timeoutMs !== null) promptEvalTimeoutRef.current = setTimeout(() => {
-              promptEvalTimeoutRef.current = null;
-              setError(
-                "Prompt processing exceeded 60 seconds without producing a token. " +
-                "The model may be stuck on prefill (large context, OOM, or thermal throttle). " +
-                "Cancelling — try again with a shorter prompt or a smaller model.",
-              );
-              void cancelChatGeneration(streamingChatId).catch(() => {
-                // backend may already be done; client abort below still applies
-              });
-              if (streamAbortRef.current) {
-                streamAbortRef.current.abort();
-                streamAbortRef.current = null;
-              }
-              setChatBusySessionId(null);
-            }, timeoutMs);
-          } else if (phase === "generating") {
-            if (promptEvalTimeoutRef.current) {
-              clearTimeout(promptEvalTimeoutRef.current);
-              promptEvalTimeoutRef.current = null;
-            }
-          }
-
           setWorkspace((current) => ({
             ...current,
             chatSessions: current.chatSessions.map((s) => {
@@ -1031,12 +1045,6 @@ export function useChat(
           }));
         },
         onDone: (response) => {
-          // Phase 2.0.5-A: clear the prompt-eval watchdog when generation
-          // completes naturally so a stale timer can't abort a follow-up turn.
-          if (promptEvalTimeoutRef.current) {
-            clearTimeout(promptEvalTimeoutRef.current);
-            promptEvalTimeoutRef.current = null;
-          }
           // Phase 2.12: clear the one-turn override now that this turn
           // has finished — next plain message reverts to the session
           // default. Preserves "one-turn" semantics.
@@ -1047,72 +1055,55 @@ export function useChat(
               response.runtime,
             ),
           );
-          setActiveChatId(response.session.id);
+          // The person may have opened another chat meanwhile, and stays there.
+          setActiveChatId((current) => (current === streamingChatId ? response.session.id : current));
         },
-        // Stopped by the user (the Stop button, or the backend saying so): not an error. A reply that had
-        // not produced any text yet leaves no empty bubble behind.
+        onNotSaved: () => {
+          setError(t("replyFailed.notSaved", {
+            defaultValue: "Your chats cannot be saved. The disk may be full. Free some space before you close the app.",
+          }));
+        },
+        // Stopped by the user (the Stop button, or the backend saying so): not an error.
         onCancelled: () => {
-          if (promptEvalTimeoutRef.current) {
-            clearTimeout(promptEvalTimeoutRef.current);
-            promptEvalTimeoutRef.current = null;
-          }
-          if (streamingChatId) {
-            setWorkspace((current) => ({
-              ...current,
-              chatSessions: current.chatSessions.map((s) => {
-                if (s.id !== streamingChatId) return s;
-                const last = s.messages[s.messages.length - 1];
-                const empty = last?.role === "assistant" && !last.text && !last.reasoning && !(last.toolCalls?.length);
-                return empty ? { ...s, messages: s.messages.slice(0, -1) } : s;
-              }),
-            }));
-          }
+          endBubble({ reason: "stopped" });
         },
-        onError: (errMsg) => {
-          if (promptEvalTimeoutRef.current) {
-            clearTimeout(promptEvalTimeoutRef.current);
-            promptEvalTimeoutRef.current = null;
+        onError: (detail, failure) => {
+          if (failure.kind === "refused") {
+            setError(chatErrorText(detail));
+            takeBackTurn(streamingChatId);
+            return;
           }
-          setError(chatErrorText(errMsg));
-          if (streamingChatId) {
-            setWorkspace((current) => ({
-              ...current,
-              chatSessions: current.chatSessions.map((s) => {
-                if (s.id !== streamingChatId) return s;
-                let msgs = [...s.messages];
-                // Remove the empty assistant placeholder, but keep the user message
-                if (msgs.length > 0 && msgs[msgs.length - 1].role === "assistant" && !msgs[msgs.length - 1].text) {
-                  msgs = msgs.slice(0, -1);
-                }
-                return { ...s, messages: msgs };
-              }),
-            }));
+          const { session, runtime, modelStopped } = failure;
+          if (modelStopped && streamingChatId) setStoppedModel({ name: modelStopped, sessionId: streamingChatId });
+          else if (failure.kind === "silent") setError(t("replyFailed.silent", {
+            defaultValue: "Nothing came from the model for a long time, so the reply was ended.",
+          }));
+          else if (failure.kind === "cut") setError(t("replyFailed.cut", {
+            defaultValue: "The connection to the backend closed before the reply was finished.",
+          }));
+          else setError(chatErrorText(detail));
+          if (session) {
+            setWorkspace((current) => ({ ...current, chatSessions: upsertSession(current.chatSessions, session) }));
+          } else {
+            endBubble({ reason: "failed" });
           }
+          if (runtime) setWorkspace((current) => syncRuntime(current, runtime));
         },
       }, streamAbort);
     } catch (actionError) {
       // Aborted by user — not a real error
       if (actionError instanceof DOMException && actionError.name === "AbortError") {
-        if (!streamStarted && sendingSessionId && optimisticTurnAdded) {
-          rollbackOptimisticTurnLocal(sendingSessionId, trimmed);
-        }
-        setChatBusySessionId(null);
-        streamAbortRef.current = null;
+        if (!streamStarted) takeBackTurn();
         return;
       }
-      if (!streamStarted) {
-        if (sendingSessionId && optimisticTurnAdded) {
-          rollbackOptimisticTurnLocal(sendingSessionId, trimmed);
-        }
-        restoreComposer();
-      }
+      if (!streamStarted) takeBackTurn();
       const detail = actionError instanceof Error ? actionError.message : "Unknown error";
       if (detail.includes("Load a model") || detail.includes("409")) {
         setError("No model is loaded. Select a model and try again.");
       } else {
         setError(chatErrorText(detail));
       }
-      if (sendingSessionId) {
+      if (sendingSessionId && streamStarted && !retry) {
         setWorkspace((current) => ({
           ...current,
           chatSessions: current.chatSessions.map((s) => {
@@ -1127,38 +1118,12 @@ export function useChat(
         }));
       }
     } finally {
-      setChatBusySessionId(null);
-      streamAbortRef.current = null;
+      turns.end(turn);
     }
   }
 
   function cancelGeneration() {
-    // Phase 2.0.5-A: clear watchdog so the manual cancel path doesn't race
-    // with the timeout firing.
-    if (promptEvalTimeoutRef.current) {
-      clearTimeout(promptEvalTimeoutRef.current);
-      promptEvalTimeoutRef.current = null;
-    }
-    // First, ask the backend to flip the cancel flag for the active session
-    // so the streaming loop stops generating tokens. Then abort the local
-    // fetch so the client stops decoding remaining buffered output.
-    const activeSessionId = busySessionId;
-    if (activeSessionId) {
-      void cancelChatGeneration(activeSessionId).catch(() => {
-        // Backend may already be done or unreachable; client-side abort still applies
-      });
-    }
-    if (streamAbortRef.current) {
-      streamAbortRef.current.abort();
-      streamAbortRef.current = null;
-    }
-    if (turnLoadRef.current.loading) {
-      turnLoadRef.current.stopped = true;
-      void cancelModelLoad().catch(() => {
-        // The load's own answer says what happened
-      });
-    }
-    setChatBusySessionId(null);
+    if (busySessionId && turns.stop(busySessionId)) setStoppedSessionId(busySessionId);
   }
 
   return {
@@ -1188,6 +1153,9 @@ export function useChat(
     handleDeleteSession,
     handleSelectThreadModel,
     handleLoadActiveThreadModel,
+    stoppedModel,
+    dismissStoppedModel: () => setStoppedModel(null),
+    handleLoadStoppedModel,
     handleCopyMessage,
     handleAddVariant,
     handleDeleteMessage,

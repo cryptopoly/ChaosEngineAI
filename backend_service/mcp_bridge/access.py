@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import write_atomic
+
 OFF_MESSAGE = (
     "Agent access is off. Turn it on in ChaosEngineAI: Settings > Integrations > Agent access."
 )
@@ -73,13 +75,7 @@ def _read() -> dict[str, Any]:
 def _write(data: dict[str, Any]) -> None:
     path = _path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data), encoding="utf-8")
-    try:
-        os.chmod(tmp, 0o600)
-    except OSError:
-        pass
-    os.replace(tmp, path)
+    write_atomic(path, json.dumps(data), private=True)
 
 
 def is_enabled() -> bool:

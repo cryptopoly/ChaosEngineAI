@@ -26,6 +26,9 @@ def non_stream_timeout_seconds(max_tokens: int | None) -> float:
 # timeout applies to each socket read, and the first token only comes once the whole prompt is read, which
 # takes minutes for a long prompt on a slow card, so 120 s cut such streams off.
 STREAM_READ_TIMEOUT_SECONDS = 1800.0
+# The same once the reply has begun: a slow model still sends a token every few seconds. Below the 5 minutes the chat
+# page waits, so the reply so far is saved and the page is told why it ended (BC-03).
+MID_REPLY_SILENCE_SECONDS = 240.0
 # Native-backend capabilities (mlx/llama-server/vLLM/accelerator presence)
 # only change when the user installs something — and every install path
 # (pip / system pkg / cuda-torch / convert / the /api/setup/refresh-

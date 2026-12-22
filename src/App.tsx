@@ -36,6 +36,7 @@ import { tabViewFor } from "./app/tabViews";
 import { deriveModelSelections } from "./app/modelSelections";
 import { WorkspaceHeader } from "./app/WorkspaceHeader";
 import { StatusBanners } from "./app/StatusBanners";
+import { EngineStoppedBanner } from "./features/chat/EngineStoppedBanner";
 import { requestSettingsSection } from "./features/settings/settingsSection";
 import { backendOfflineKind, shellReportsBackendDown } from "./app/backendOffline";
 import { LaunchModalHost, GenerationModals } from "./app/AppModals";
@@ -220,13 +221,17 @@ export default function App() {
     mtplxJob,
     installingMtplx,
     handleInstallMtplx,
-  } = useMtplxInstall();
+    refreshMtplxStatus,
+  } = useMtplxInstall(async () => {
+    await refreshWorkspace();
+  });
   // TensorFold engine install. A finished install re-reads the workspace so
   // the launch settings see ``system.tensorfold.available`` at once.
   const {
     tensorfoldJob,
     installingTensorfold,
     handleInstallTensorfold,
+    refreshTensorfoldStatus,
   } = useTensorfoldInstall(async () => {
     await refreshWorkspace();
   });
@@ -715,6 +720,18 @@ export default function App() {
   // nothing is preselected); Discover's Chat / Server buttons preselect a
   // ``catalog:`` key that only exists in the full option list.
   const launchModalOpen = pendingLaunch !== null;
+  // The launch settings show the TensorFold and MTPLX installs. One that was running before this window opened is
+  // read once, the first time the settings can be on screen (not at start, where nobody sees it).
+  const launchSettingsReachable = launchModalOpen || activeTab === "benchmarks" || activeTab === "chat-compare"
+    || activeTab === "html-challenge";
+  const engineInstallsRead = useRef(false);
+  useEffect(() => {
+    if (!backendOnline) engineInstallsRead.current = false; // asked again once the backend is back
+    if (!launchSettingsReachable || !backendOnline || engineInstallsRead.current) return;
+    engineInstallsRead.current = true;
+    void refreshTensorfoldStatus();
+    if (isAppleSilicon) void refreshMtplxStatus();
+  }, [launchSettingsReachable, backendOnline, isAppleSilicon, refreshTensorfoldStatus, refreshMtplxStatus]);
   useEffect(() => {
     if (!pendingLaunch) return;
     const key = pendingLaunch.preselectedKey;
@@ -1053,6 +1070,14 @@ export default function App() {
           backendInfo={tauriBackend}
           onRestartBackend={() => void settings.handleRestartServer()}
           restartBusy={busy}
+          engineStopped={chat.stoppedModel ? (
+            <EngineStoppedBanner
+              modelName={chat.stoppedModel.name}
+              busy={busy}
+              onLoadAgain={() => void chat.handleLoadStoppedModel()}
+              onDismiss={chat.dismissStoppedModel}
+            />
+          ) : null}
         />
 
         {sidebarPrefs.mode === "tabs" ? (

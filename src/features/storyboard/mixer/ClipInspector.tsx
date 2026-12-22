@@ -4,7 +4,7 @@
  * typing until they leave the field, so a half-typed value is never rewritten under the cursor, and a
  * slider commits once when it is let go. These fields are also the keyboard path for every drag.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CloseIcon, DuckIcon, LoopIcon, TrashIcon } from "../../../components/icons/ActionIcons";
 import type { StoryboardAudioClip, StoryboardShot, StoryboardShotSpan } from "../../../types";
@@ -79,18 +79,46 @@ function NumberField({ label, value, min, max, step, suffix, disabled, draftKey,
   );
 }
 
+/** Key presses closer together than this are one change of level. */
+const KEY_REST_MS = 400;
+
 interface GainSliderProps {
   label: string;
   value: number;
-  disabled?: boolean;
-  onCommit: (db: number) => void;
+  onCommit: (db: number) => Promise<boolean>;
 }
 
-function GainSlider({ label, value, disabled, onCommit }: GainSliderProps) {
+/**
+ * Stays on while a change is being saved (changes queue): turned off it would lose the focus, and the next arrow key
+ * would move the film instead of the level.
+ */
+export function GainSlider({ label, value, onCommit }: GainSliderProps) {
   const [draft, setDraft] = useState(value);
-  useEffect(() => setDraft(value), [value]);
+  const shown = useRef(value);
+  const sent = useRef(value);
+  const saving = useRef(0);
+  const rest = useRef<ReturnType<typeof setTimeout>>();
+  const move = (db: number) => {
+    shown.current = db;
+    setDraft(db);
+  };
+  // The saved level, unless it was moved again since: that change is still to be sent, or on its way.
+  useEffect(() => {
+    if (saving.current > 0 || shown.current !== sent.current) return;
+    sent.current = value;
+    move(value);
+  }, [value]);
   const commit = () => {
-    if (draft !== value) onCommit(draft);
+    clearTimeout(rest.current);
+    if (shown.current === sent.current) return;
+    const before = sent.current;
+    const db = shown.current;
+    sent.current = db;
+    saving.current += 1;
+    void onCommit(db).then((ok) => {
+      saving.current -= 1;
+      if (!ok && sent.current === db) sent.current = before; // not saved: leaving the slider sends it again
+    });
   };
   return (
     <div className="clip-inspector__field clip-inspector__field--wide">
@@ -102,11 +130,13 @@ function GainSlider({ label, value, disabled, onCommit }: GainSliderProps) {
           max={GAIN_MAX_DB}
           step={0.5}
           value={draft}
-          disabled={disabled}
           aria-label={label}
-          onChange={(event) => setDraft(event.target.valueAsNumber)}
+          onChange={(event) => move(event.target.valueAsNumber)}
           onPointerUp={commit}
-          onKeyUp={commit}
+          onKeyUp={() => {
+            clearTimeout(rest.current);
+            rest.current = setTimeout(commit, KEY_REST_MS);
+          }}
           onBlur={commit}
         />
         <output className="clip-inspector__db">{draft} dB</output>
@@ -164,9 +194,9 @@ export function ClipInspector({ clip, span, shots, shotSpans, disabled, op, onRe
         />
       </label>
       <GainSlider
+        key={clip.id}
         label={t("mixer.inspector.gain", { defaultValue: "Gain" })}
         value={clip.gainDb}
-        disabled={disabled}
         onCommit={(gainDb) => edit({ gainDb })}
       />
       <div className="clip-inspector__row">
@@ -330,10 +360,10 @@ export function ShotInspector({ shot, index, span, disabled, op, onOpenBoard, on
         </p>
       ) : null}
       <GainSlider
+        key={shot.id}
         label={t("mixer.inspector.nativeLevel", { defaultValue: "Shot sound level for shot {n}", n: index + 1 })}
         value={shot.nativeSoundDb}
-        disabled={disabled}
-        onCommit={(nativeSoundDb) => void op("edit_shot", { shotId: shot.id, nativeSoundDb })}
+        onCommit={(nativeSoundDb) => op("edit_shot", { shotId: shot.id, nativeSoundDb })}
       />
       <button type="button" className="secondary-button" onClick={onOpenBoard}>
         {t("mixer.openInStoryboard", { defaultValue: "Open the shot" })}

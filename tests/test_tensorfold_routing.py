@@ -85,6 +85,12 @@ class SelectEngineTests(unittest.TestCase):
             (Path(tmp) / "bin" / "python").symlink_to(Path(tmp) / "gone")
             with self.assertRaisesRegex(RuntimeError, "TensorFold no longer works: the Python"):
                 _select(_controller(tensorfold=False), _COMMUNITY, backend="tensorfold")
+            with self.assertRaises(RuntimeError) as ctx:  # a model no other engine loads, without being asked for it
+                _select(_controller(tensorfold=False), _FLASH)
+        message = str(ctx.exception)
+        self.assertIn("runs only on TensorFold. TensorFold no longer works: the Python", message)
+        self.assertNotIn("not installed", message)
+        self.assertIn("128 GB", message)
 
     def test_explicit_backend_refuses_gguf(self) -> None:
         with self.assertRaises(RuntimeError) as ctx:
@@ -345,9 +351,8 @@ class OrphanPruningTests(unittest.TestCase):
         ]
         orphan.name.return_value = "python"
         orphan.create_time.return_value = 0.0
-        parent = mock.Mock()
-        parent.children.return_value = [orphan]
-        with mock.patch("psutil.Process", return_value=parent):
+        with mock.patch("backend_service.helpers.memory_gate.direct_child_pids", return_value=[4242]), \
+                mock.patch("psutil.Process", return_value=orphan):
             status = controller.status()
         orphan.terminate.assert_called_once()
         record = status["recentOrphanedWorkers"][0]
@@ -361,9 +366,8 @@ class OrphanPruningTests(unittest.TestCase):
         server.cmdline.return_value = ["/x/.chaosengine/tensorfold-venv/bin/python", "tensorfold", "serve"]
         server.name.return_value = "python"
         server.create_time.return_value = 0.0
-        parent = mock.Mock()
-        parent.children.return_value = [server]
-        with mock.patch("psutil.Process", return_value=parent):
+        with mock.patch("backend_service.helpers.memory_gate.direct_child_pids", return_value=[4242]), \
+                mock.patch("psutil.Process", return_value=server):
             controller.prune_stale_backend_children()
         server.terminate.assert_not_called()
 

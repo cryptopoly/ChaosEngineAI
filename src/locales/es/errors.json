@@ -18,5 +18,6 @@
     "noJsStack": "(no se capturó la pila JS)",
     "componentStack": "Pila de componentes",
     "hint": "Los errores del frontend también aparecen en la consola del webview (en builds de release, clic derecho → Inspeccionar elemento, o ejecuta la app con npm run dev). Los registros del backend están visibles en la pestaña Diagnóstico."
-  }
+  },
+  "musicModelsFailed": "No se pudieron cargar los modelos de música."
 }

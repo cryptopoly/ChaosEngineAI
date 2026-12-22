@@ -12,7 +12,7 @@ import type { StoryboardProject, StoryboardTimeline } from "../../../types";
 import { useVideoTools } from "../../videotools/useVideoTools";
 import { VideoToolsPrompt } from "../../videotools/VideoToolsPrompt";
 import { exportSize } from "../mixer/mixerLogic";
-import { RoughCutStage } from "../preview/RoughCutStage";
+import { RoughCutFailed, RoughCutStage } from "../preview/RoughCutStage";
 import { buildRoughCut, captionAt, pieceIndexAt } from "../preview/roughCutLogic";
 import { useRoughCut } from "../preview/useRoughCut";
 import type { ProjectTabId } from "../projectRoute";
@@ -207,6 +207,7 @@ export function EditorTab({ story, project, timeline, render, dataDirectory, onT
             />
             <span className="editor__time">{formatClock(player.timeS)} / {formatClock(cut.total)}</span>
           </div>
+          <RoughCutFailed failed={player.load.failed} />
           {waiting.size ? (
             <p className="muted-text" role="status">
               {t("editor.copies", {

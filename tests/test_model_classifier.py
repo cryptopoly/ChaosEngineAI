@@ -7,10 +7,12 @@ don't silently leak into the chat-oriented My Models list.
 
 from __future__ import annotations
 
+import tempfile
 import unittest
 from pathlib import Path
 
 from backend_service.helpers.model_classifier import (
+    _gguf_architecture,
     _looks_like_image_model,
     _looks_like_non_chat_model,
     _looks_like_video_model,
@@ -161,6 +163,12 @@ class SpeechModelsAreNotChatTests(unittest.TestCase):
         for name in ("stabilityai/stable-audio-open-small", "facebook/audioseal"):
             with self.subTest(name=name):
                 self.assertTrue(_looks_like_non_chat_model(Path("/nonexistent") / name, name, "Transformers", "HF cache", None, False))
+
+    def test_a_damaged_gguf_does_not_stop_the_library_scan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            damaged = Path(tmp) / "damaged.gguf"
+            damaged.write_bytes(b"GGUF" + b"\xff" * 200)
+            self.assertIsNone(_gguf_architecture(damaged))
 
     def test_a_chat_model_stays_chat(self):
         from backend_service.helpers.model_classifier import _looks_like_non_chat_model

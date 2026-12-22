@@ -52,7 +52,7 @@ from backend_service.inference._constants import (
     MLX_LOAD_TIMEOUT_SECONDS,
     WORKSPACE_ROOT,
 )
-from backend_service.inference._ended_engine import forget_ended_engine
+from backend_service.inference._ended_engine import forget_ended_engine, has_ended
 from backend_service.inference.base import (
     BackendCapabilities,
     BaseInferenceEngine,
@@ -504,8 +504,10 @@ class RuntimeController:
         try:
             import psutil
 
-            parent = psutil.Process(os.getpid())
-            children = parent.children(recursive=False)
+            from backend_service.helpers.memory_gate import direct_child_pids
+
+            # Only what this app started itself: a server it knows may have started its own engine, which lives on.
+            children = direct_child_pids(os.getpid())
         except Exception:
             self._expire_orphan_records()
             return
@@ -513,8 +515,9 @@ class RuntimeController:
         now_mono = time.monotonic()
         now_wall = time.time()
         pruned: list[dict[str, Any]] = []
-        for child in children:
+        for pid in children:
             try:
+                child = psutil.Process(pid)
                 arguments = [part.lower() for part in child.cmdline()]
                 cmdline = " ".join(arguments)
                 name = (child.name() or "").lower()
@@ -1146,16 +1149,15 @@ class RuntimeController:
         try:
             import psutil
 
-            from backend_service.helpers.memory_gate import process_footprint_bytes
+            from backend_service.helpers.memory_gate import child_pids, process_footprint_bytes
 
-            root = psutil.Process(pid)
-            processes = [root, *root.children(recursive=True)]
+            processes = [pid, *child_pids(pid)]
         except Exception:
             return 0
         total = 0
-        for process in processes:
+        for each in processes:
             try:
-                total += max(int(process.memory_info().rss), process_footprint_bytes(process.pid))
+                total += max(int(psutil.Process(each).memory_info().rss), process_footprint_bytes(each))
             except Exception:
                 continue
         return total
@@ -1342,6 +1344,8 @@ class RuntimeController:
                 return
             except Exception:  # noqa: BLE001 - already gone
                 pass
+        elif getattr(getattr(engine, "worker", None) or engine, "process", None) is not None:
+            return  # ended by an earlier click: the load sees that by itself, unless its process is taken away here
         try:
             engine.unload_model()
         except Exception:  # noqa: BLE001
@@ -1418,8 +1422,17 @@ class RuntimeController:
             moe_cpu_layers=moe_cpu_layers,
             vision=vision,
         )
-        if pool_key in self._warm_pool:
-            cached_engine, cached_info = self._warm_pool.pop(pool_key)
+        cached = self._warm_pool.pop(pool_key, None)
+        if cached is not None and has_ended(cached[0]):
+            # Its process ended by itself, before it was parked or since: nothing is loaded in it, so load anew.
+            try:
+                cached[0].unload_model()
+            except Exception:
+                pass
+            _events.emit_unloaded(self.events, cached[1], "error")
+            cached = None
+        if cached is not None:
+            cached_engine, cached_info = cached
             self._purge_warm_entries_for_identity(requested_identity)
             self._park_active_engine_or_unload(
                 requested_identity=requested_identity,

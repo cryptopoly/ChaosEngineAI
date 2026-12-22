@@ -604,7 +604,7 @@ def memory_note(items: list[dict[str, Any]], state: Any | None) -> dict[str, Any
                 chat_gb, chat_unloads = 0.0, False
         advice = busy_advice(running_jobs_now(), max(peaks) if peaks else None, total_gb, free_gb,
                              chat_gb if chat_unloads else 0.0)
-        gpu_free = cuda_free_vram_gb()  # a card with its own memory: the render needs room there, not in RAM
+        gpu_free = cuda_free_vram_gb(fresh=True)  # a card with its own memory: the render needs room there, not in RAM
         return {
             "chatModel": chat_model,
             "chatUnloads": chat_unloads,

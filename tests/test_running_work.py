@@ -72,14 +72,14 @@ STARTS = {
         inference.tensorfold_native_engine:TensorFoldNativeEngine.load_model inference.vllm_venv_engine:VllmVenvEngine.load_model
         inference.vllm_wsl_engine:VllmWslEngine.load_model
         music_acemusic_client:AceMusicService.__init__ music_acemusic_client:AceMusicService._load
-        music_client:MusicWorker.__init__ music_client:MusicWorker._ensure_started
         voice_client:VoiceWorker.__init__ voice_client:VoiceWorker._start warm_worker_client:WarmWorker._ensure_started""",
     "runs inside a worker process, not in the backend": """
         mlx_worker:serve mlx_worker_lifecycle:load_model music_worker:PeakSampler.__init__ music_worker:main voice_worker_torch:_ensure_server
         warm_worker_base:PeakSampler.__init__ warm_worker_base:serve""",
     "watches, measures or reads ahead: done again when it is next needed": """
         app:_lifespan app:_watch_parent_and_exit helpers.chat_room:ChatRoom._watch helpers.gguf_header:_schedule_flush
-        helpers.hardware_class:_metal_info helpers.hf_stats:refresh_in_background helpers.step_watchdog:StepWatchdog.__enter__
+        helpers.hardware_class:_metal_info helpers.hf_stats:refresh_in_background helpers.settings:DataLocation.__init__
+        helpers.step_watchdog:StepWatchdog.__enter__
         helpers.stop_on_cancel:stop_on_cancel
         inference.controller:RuntimeController.start_capability_probe mcp_bridge.progress:stream model_events:ModelEventLog._ensure_writer
         routes.diagnostics:_cached_dir_size state.__init__:ChaosEngineState._announce_backend_readiness_when_known

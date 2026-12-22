@@ -11,7 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.hf_cache_paths import model_directory_root
-from backend_service.helpers.text_gguf import is_aux_gguf
+from backend_service.helpers.gguf_header import read_gguf_header
+from backend_service.helpers.text_gguf import is_aux_gguf, model_gguf_in
 from backend_service.helpers.formatting import (
     _bytes_to_gb,
     _detect_model_max_context,
@@ -55,6 +56,26 @@ def _mlx_mtp_heads(path: str) -> bool | None:
     try:
         from backend_service.inference._mtp import model_has_mtp_tensors
         return model_has_mtp_tensors(path)
+    except Exception:
+        return None
+
+
+def _gguf_mtp_heads(path: Path) -> bool | None:
+    """True / False when the GGUF llama.cpp would load from ``path`` has MTP heads, None if unreadable.
+
+    The answer of the engine's own check (``model_has_mtp_tensors``), taken from the header the scan has read
+    already: a file whose header names nothing of MTP needs no second look. The few that do get the engine's.
+    """
+    try:
+        main = path if path.is_file() else model_gguf_in(path)
+        header = read_gguf_header(main) if main else None
+        if header is None:
+            return None
+        names = (*header.metadata, *(name for name, _dims, _size in header.tensors))
+        if not any("nextn" in name or "mtp" in name for name in names):
+            return False
+        from backend_service.inference._mtp import model_has_mtp_tensors
+        return model_has_mtp_tensors(str(main))
     except Exception:
         return None
 
@@ -534,9 +555,9 @@ def _discover_local_models(model_directories: list[dict[str, Any]], limit: int =
                 broken, broken_reason = _detect_broken_library_item(child, file_format, source_kind)
                 quantization = _detect_model_quantization(child, file_format, name_hint=name)
                 backend = "llama.cpp" if file_format == "GGUF" else "mlx"
-                # Whether the MLX checkpoint holds MTP weights (MTPLX needs them). Index
-                # read only; GGUF files are not probed here (a 2 MB header read each).
-                mtp_heads = _mlx_mtp_heads(path_key) if file_format != "GGUF" else None
+                # Whether the model holds MTP weights (MTPLX and llama.cpp's draft-mtp need them): from the
+                # safetensors index or the GGUF header, never from the name.
+                mtp_heads = _gguf_mtp_heads(child) if file_format == "GGUF" else _mlx_mtp_heads(path_key)
                 aux_only = _aux_gguf_only_kind(child) if source_kind and source_kind.lower() == "hf cache" else None
                 if aux_only:
                     # A repo pulled only for its drafter / projector / imatrix file has no model to run.

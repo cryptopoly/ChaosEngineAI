@@ -52,8 +52,21 @@
 .voice-speak-split {
   min-width: 0;
 }
+/* This page scrolls as a whole. As a scroll box of its own, as tall as its content, the split never let Generate stick
+   to the bottom of the window (M10). */
+.studio-shell--split.voice-speak-split {
+  overflow: visible;
+}
 .voice-speak-split .voice-speak__intro {
   margin: 0;
+}
+/* An error's details scroll inside the strip instead of covering the form. */
+.voice-speak-split .voice-speak__generate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 50vh;
+  overflow-y: auto;
 }
 .voice-speak-split .voice-speak__generate .button-row {
   margin: 0;

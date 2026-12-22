@@ -10,7 +10,7 @@ import tempfile
 import threading
 import time
 import unittest
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from unittest import mock
 
@@ -19,6 +19,7 @@ from backend_service import music_acemusic_env as pack
 from backend_service import music_env, music_runtime
 from backend_service.helpers import music as music_helpers
 from backend_service.music_client import MusicCancelled, MusicWorkerError
+from tests.fixtures.local_http import LocalHTTPServer
 
 ROW = "ACE-Music/ACE-Music-V1-Flash"
 
@@ -178,7 +179,7 @@ class _Stub(BaseHTTPRequestHandler):
 
 class ServiceClientTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), _Stub)
+        self.server = LocalHTTPServer(("127.0.0.1", 0), _Stub)
         self.server.state = self.state = {"calls": [], "stops": True, "status": "complete", "events": [
             {"seq": 1, "event": "lm_progress", "stage": "music", "tokens": 25},
             {"seq": 2, "event": "stage_end", "stage": "music"},

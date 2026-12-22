@@ -9,6 +9,7 @@ from typing import Any
 
 import psutil
 
+from backend_service.helpers.addon_python import python_gone_reason
 from backend_service.helpers.formatting import _bytes_to_gb
 from backend_service.helpers.system_hardware import (
     _apple_hardware_summary,
@@ -169,11 +170,12 @@ def _build_system_snapshot(
 
     def _get_mtplx_info():
         from backend_service.inference._mtp import MTP_MODEL_MAP, _MTP_ALIASES
-        from backend_service.inference.capabilities import _detect_mtplx, mtplx_outdated
+        from backend_service.inference.capabilities import _MTPLX_VENV, _detect_mtplx, mtplx_outdated
         available, _ = _detect_mtplx()
         supported_models = list(MTP_MODEL_MAP.keys()) + list(_MTP_ALIASES.keys())
         # ``outdated``: a venv from before MTPLX 3.0.1 exists; the Setup button rebuilds it.
-        return {"available": available, "outdated": mtplx_outdated(), "supportedModels": supported_models}
+        return {"available": available, "outdated": mtplx_outdated(), "supportedModels": supported_models,
+                "reason": python_gone_reason("MTPLX", _MTPLX_VENV)}
 
     def _get_splash_info() -> dict[str, Any]:
         """Splash (Mac only, D0219): installed or not, and the families it serves. File checks only."""
@@ -199,6 +201,7 @@ def _build_system_snapshot(
             vision_repos,
         )
         from backend_service.inference.capabilities import (
+            _TENSORFOLD_VENV,
             _detect_tensorfold,
             _detect_tensorfold_extras,
         )
@@ -249,6 +252,7 @@ def _build_system_snapshot(
             "exclusiveModels": [repo for repo in exclusive_repos() if repo not in skipped],
             "visionModels": vision_repos(),
             "minMemoryGb": min_memory_gb_by_repo(),
+            "reason": None if native_ok else python_gone_reason("TensorFold", _TENSORFOLD_VENV),
         }
 
     def _get_dflash_info():

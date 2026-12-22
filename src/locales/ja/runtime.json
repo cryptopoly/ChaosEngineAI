@@ -196,7 +196,8 @@
       "failed": "ファミリー一覧を読み込めませんでした。",
       "reading": "一覧を読み込み中…",
       "none": "インストール済みの TensorFold はファミリーを報告していません。"
-    }
+    },
+    "pythonGone": "TensorFold は動作しなくなりました。インストール時に使われた Python がなくなっています。「TensorFold をインストール」をクリックして、もう一度セットアップしてください。"
   },
   "strategyRole": {
     "memorySaverTitle": "KV キャッシュを圧縮し、長いコンテキストを少ないメモリに収めます。生成速度はネイティブより遅くなります。",
@@ -214,7 +215,8 @@
     "statusLabel": "ステータス:",
     "statusInstalled": "インストール済み — 投機的デコーディングを有効にすると動作します。",
     "statusNotInstalled": "未インストールです。「MTPLX をインストール」をクリックして、独立した venv（約 500 MB）をセットアップしてください。",
-    "statusOutdated": "インストール済みのバージョンは現在の MTPLX モデルには古すぎます。「MTPLX をインストール」をクリックして、隔離された venv を更新してください（約 500 MB）。"
+    "statusOutdated": "インストール済みのバージョンは現在の MTPLX モデルには古すぎます。「MTPLX をインストール」をクリックして、隔離された venv を更新してください（約 500 MB）。",
+    "pythonGone": "MTPLX は動作しなくなりました。インストール時に使われた Python がなくなっています。「MTPLX をインストール」をクリックして、もう一度セットアップしてください。"
   },
   "ggufMtp": {
     "tooltip": "GGUF MTP 投機的デコーディング: モデルに組み込まれた MTP ヘッドを llama.cpp の --spec-type draft-mtp 経由で利用し、品質を損なわず約 1.8-2.2 倍高速に生成します。",

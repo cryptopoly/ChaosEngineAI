@@ -3,6 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 import type { StoryboardProject, StoryboardShot, StoryboardTimeline } from "../../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
+const film = vi.hoisted(() => ({ failed: [] as string[] }));
+vi.mock("../../preview/useRoughCut", async (original) => {
+  const real = await original<typeof import("../../preview/useRoughCut")>();
+  const useRoughCut: typeof real.useRoughCut = (...args) => {
+    const player = real.useRoughCut(...args);
+    return { ...player, load: { ...player.load, failed: film.failed } };
+  };
+  return { ...real, useRoughCut };
+});
 
 import { EditorTab } from "../EditorTab";
 import { ClipPanel } from "../ClipPanel";
@@ -62,6 +71,15 @@ describe("the Editor tab (D0224)", () => {
     expect(html).toContain("Export MP4");
     expect(html).toContain("Save as variant");
     expect(html).toContain("No music yet");
+  });
+
+  it("names the clips that could not be read", () => {
+    const p = project({ shots: [shot("beach")] });
+    const html = () => renderToStaticMarkup(<EditorTab story={story(p)} project={p} timeline={timeline(p)} render={render} onTab={noop} />);
+    expect(html()).not.toContain("could not be read");
+    film.failed = ["media/beach/t1/clip.mp4"];
+    expect(html()).toContain("1 file could not be read");
+    film.failed = [];
   });
 
   it("offers trim fields for a clip and a length for a picture, and splits only inside", () => {

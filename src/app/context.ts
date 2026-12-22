@@ -67,6 +67,8 @@ export interface AppTabContext {
   tauriBackend: TauriBackendInfo | null;
   busy: boolean;
   busyAction: string | null;
+  /** The model that this window is loading. */
+  loadingModelName: string | null;
   setError: (msg: string | null) => void;
   refreshWorkspace: WorkspaceHook["refreshWorkspace"];
   setActiveTab: (request: TabRequest) => void;

@@ -71,6 +71,11 @@ export class ChatTurns {
   }
 }
 
+/** The reply of the open chat has just ended: it was the busy one and is no more, whether or not another one is now. */
+export function replyEnded(wasBusy: string | null, busyNow: string | null, openId: string): boolean {
+  return wasBusy === openId && busyNow !== openId;
+}
+
 /** The chat whose turn the page shows as running, and which its Stop button stops: the open one's before any other. */
 export function shownBusyChat(busyIds: string[], openId: string | undefined, detachedId: string | undefined): string | null {
   if (openId !== undefined && busyIds.includes(openId)) return openId;

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const { cancelChatGeneration, cancelModelLoad } = vi.hoisted(() => ({ cancelChatGeneration: vi.fn(), cancelModelLoad: vi.fn() }));
 vi.mock("../../../api", () => ({ cancelChatGeneration, cancelModelLoad }));
 
-import { ChatTurns, RETRY_STOP_MS, shownBusyChat } from "../chatTurns";
+import { ChatTurns, replyEnded, RETRY_STOP_MS, shownBusyChat } from "../chatTurns";
 
 describe("each chat has its own turn (chat-end QA2 4)", () => {
   let busy: string[];
@@ -98,5 +98,14 @@ describe("each chat has its own turn (chat-end QA2 4)", () => {
     expect(shownBusyChat(["a"], "b", undefined)).toBe("a");
     expect(shownBusyChat(["a"], "b", "b")).toBe("b"); // it runs on without this window
     expect(shownBusyChat([], "b", undefined)).toBeNull();
+  });
+
+  it("a reply is read aloud when it ends, also while another chat still writes, and only in the open chat", () => {
+    expect(replyEnded("b", null, "b")).toBe(true);
+    expect(replyEnded("b", "a", "b")).toBe(true);
+    expect(replyEnded("b", "b", "b")).toBe(false);
+    expect(replyEnded("a", null, "b")).toBe(false);
+    expect(replyEnded("a", "b", "b")).toBe(false);
+    expect(replyEnded(null, "b", "b")).toBe(false);
   });
 });

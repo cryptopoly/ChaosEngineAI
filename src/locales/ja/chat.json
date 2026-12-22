@@ -28,7 +28,9 @@
     },
     "visionOff": "このモデルは、ビジョンがオンのときだけ画像を読み取れます。ビジョンをオフにして読み込まれたため、画像はここで待機しています。",
     "reloadWithVision": "ビジョンをオンにして再読み込み",
-    "messageLabel": "メッセージ"
+    "messageLabel": "メッセージ",
+    "otherChatWriting": "「{title}」が返信を作成中です。終わるとここから送信できます。",
+    "goToChat": "そのチャットへ移動"
   },
   "thinkingMode": {
     "label": "思考",
@@ -158,8 +160,8 @@
     "unpinThread": null,
     "pinThread": null,
     "deleteThread": null,
-    "threadDeleted": null,
-    "undo": null
+    "threadDeleted": "「{title}」を削除しました",
+    "undo": "元に戻す"
   },
   "swapMenu": {
     "clearOverride": "オーバーライドをクリア",
@@ -233,13 +235,17 @@
       "treeBudget": "ツリー予算",
       "draftAcceptance": "ドラフトの採用率",
       "avgTokens": "平均 {value} トークン",
-      "draftModel": "ドラフトモデル"
+      "draftModel": "ドラフトモデル",
+      "note": "メモ"
     },
     "cut": {
       "stopped": "停止しました",
       "failed": "途中で切れました: モデルが応答しなくなりました",
       "runaway": "途中で切りました: 返答が終わりませんでした"
-    }
+    },
+    "loadingModel": "{name} を読み込み中...",
+    "messageDeleted": "メッセージを削除しました",
+    "messageNotRestored": "メッセージを元に戻せませんでした。"
   },
   "htmlChallenge": {
     "titlePlaceholder": "チャレンジタイトル",

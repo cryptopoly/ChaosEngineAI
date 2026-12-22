@@ -5,6 +5,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 
 import { ChatHeader, type ChatHeaderProps } from "../ChatHeader";
 import { ChatModelControl, threadRuntimeSummary, type ChatModelControlProps } from "../ChatModelControl";
+import { ChatThread, type ChatThreadProps } from "../ChatThread";
 import type { ChatSession } from "../../../types";
 
 // FU-450: with no thread and no model loaded, both refs are undefined and used to compare equal, so a first
@@ -48,12 +49,45 @@ describe("ChatModelControl ready mark", () => {
     expect(html).toContain("composer-model__load");
   });
 
+  it("with no thread yet, it names the model that is loading and then the loaded one (SC-10)", () => {
+    const loading = renderToStaticMarkup(<ChatModelControl {...props({ loadingModelName: "Tide 8B", modelBusyLabel: "Loading model..." })} />);
+    expect(loading).toContain("Tide 8B");
+    expect(loading).not.toMatch(/Select model|composer-model__dot--ready/);
+    const loaded = renderToStaticMarkup(<ChatModelControl {...props({ loadedModelRef: "org/tide", loadedModelName: "Tide 8B" })} />);
+    expect(loaded).toContain("Tide 8B");
+    expect(loaded).toContain("composer-model__dot--ready");
+    expect(loaded).not.toContain("Select model");
+  });
+
+  it("shows Cancel load beside the name while a model loads, and only then (SC-15)", () => {
+    const html = (over: Partial<ChatModelControlProps>) => renderToStaticMarkup(<ChatModelControl {...props({ activeChat: chat, ...over })} />);
+    expect(html({ loadingModelName: "Model" })).toContain(">Cancel load</button>");
+    expect(html({ serverLoading: { modelName: "Model", stage: "loading", elapsedSeconds: 3, progress: null } })).toContain(">Cancel load</button>");
+    expect(html({ loadedModelRef: "org/model" })).not.toContain("Cancel load");
+    expect(html({})).not.toContain("Cancel load");
+  });
+
   it("names the model a one-turn swap sends the next message through", () => {
     const warm = { ref: "org/warm", name: "Warm 4B" } as ChatModelControlProps["warmModels"][number];
     const html = renderToStaticMarkup(
       <ChatModelControl {...props({ activeChat: chat, loadedModelRef: "org/model", warmModels: [warm], oneTurnOverride: warm })} />,
     );
     expect(html).toContain("next: Warm 4B");
+  });
+});
+
+describe("the empty page while a model loads (SC-10)", () => {
+  const page = (over: Partial<ChatThreadProps>) => renderToStaticMarkup(<ChatThread {...{
+    activeChat: undefined, chatBusySessionId: null, chatScrollRef: { current: null }, serverLoading: null, engineLabel: "", busy: true,
+    launchSettings: {} as ChatThreadProps["launchSettings"], warmModels: [], onChatFileDrop: noop, onCopyMessage: noop, onRetryMessage: noop,
+    onDeleteMessage: noop, onForkAtMessage: noop, onAddVariant: noop, onDelveMessage: noop, onDetailsToggle: noop, onCancelGeneration: noop,
+    onLoadModel: noop, onBrowseDiscover: noop, onOpenModels: noop, ...over,
+  }} />);
+
+  it("says which model it is, not Choose a model", () => {
+    expect(page({ loadingModelName: "Tide 8B" })).toContain("Loading Tide 8B...");
+    expect(page({ loadingModelName: "Tide 8B" })).not.toContain("Choose a model");
+    expect(page({})).toContain("Choose a model to start chatting");
   });
 });
 

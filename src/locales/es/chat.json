@@ -28,7 +28,9 @@
     },
     "visionOff": "Este modelo solo lee imágenes con Visión activada. Se cargó con Visión desactivada, así que la imagen espera aquí.",
     "reloadWithVision": "Recargar con Visión activada",
-    "messageLabel": "Mensaje"
+    "messageLabel": "Mensaje",
+    "otherChatWriting": "«{title}» está escribiendo una respuesta. Podrás enviar aquí cuando termine.",
+    "goToChat": "Ir a ese chat"
   },
   "thinkingMode": {
     "label": "Razonamiento",
@@ -158,8 +160,8 @@
     "unpinThread": null,
     "pinThread": null,
     "deleteThread": null,
-    "threadDeleted": null,
-    "undo": null
+    "threadDeleted": "Se eliminó «{title}»",
+    "undo": "Deshacer"
   },
   "swapMenu": {
     "clearOverride": "Limpiar anulación",
@@ -233,13 +235,17 @@
       "treeBudget": "Presupuesto del árbol",
       "draftAcceptance": "Aceptación del borrador",
       "avgTokens": "{value} tokens promedio",
-      "draftModel": "Modelo borrador"
+      "draftModel": "Modelo borrador",
+      "note": "Nota"
     },
     "cut": {
       "stopped": "Detenida",
       "failed": "Interrumpida: el modelo dejó de responder",
       "runaway": "Interrumpida: la respuesta no terminaba nunca"
-    }
+    },
+    "loadingModel": "Cargando {name}...",
+    "messageDeleted": "Mensaje eliminado",
+    "messageNotRestored": "No se pudo recuperar el mensaje."
   },
   "htmlChallenge": {
     "titlePlaceholder": "Título del reto",

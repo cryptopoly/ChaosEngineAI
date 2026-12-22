@@ -26,6 +26,7 @@ import { ChatComposer } from "./ChatComposer";
 import { BusyAdviceNotice } from "../../components/BusyAdviceNotice";
 import { pickChatAdvice } from "../../components/busyAdvice";
 import { ChatModelControl } from "./ChatModelControl";
+import { replyEnded } from "./chatTurns";
 import { useChatThreadOverrides } from "./useChatThreadOverrides";
 import { matchSlashCommands, type SlashCommand, type SlashCommandContext } from "./slashCommands";
 
@@ -79,6 +80,8 @@ export interface ChatTabProps {
   busyAction: string | null;
   chatScrollRef: Ref<HTMLDivElement>;
   serverLoading: ModelLoadingState | null;
+  /** The model that is loading, also before the workspace says so. */
+  loadingModelName?: string | null;
   loadedModelRef: string | undefined;
   loadedModelCapabilities?: ModelCapabilities | null;
   /** Phase 3.2 hotfix: engine name for the currently-loaded model.
@@ -125,7 +128,8 @@ export interface ChatTabProps {
   onRefreshWorkspace: (preferredChatId?: string) => Promise<void>;
   onCopyMessage: (text: string) => void;
   onRetryMessage: (index: number) => void;
-  onDeleteMessage: (index: number) => void;
+  /** Answers with what puts the message back (Undo), once it is deleted. */
+  onDeleteMessage: (index: number) => Promise<(() => void) | null>;
   /** Phase 2.4: fork the thread at this assistant message index. */
   onForkAtMessage: (index: number) => void;
   /** Phase 2.5: kick off a sibling variant for an assistant message. */
@@ -184,6 +188,7 @@ export function ChatTab({
   busyAction,
   chatScrollRef,
   serverLoading,
+  loadingModelName = null,
   loadedModelRef,
   loadedModelCapabilities,
   loadedModelEngine,
@@ -289,6 +294,19 @@ export function ChatTab({
     if (pending?.wasActive) onSetActiveChatId(pending.id);
   }, [onSetActiveChatId]);
 
+  // SC-18: a deleted message is gone at once, for the backend too. Undo puts it back.
+  const [messageUndo, setMessageUndo] = useState<{ chatId: string; putBack: () => void } | null>(null);
+  useEffect(() => {
+    if (!messageUndo) return undefined;
+    const timer = window.setTimeout(() => setMessageUndo(null), DELETE_UNDO_MS);
+    return () => window.clearTimeout(timer);
+  }, [messageUndo]);
+  const deleteMessage = async (index: number) => {
+    const chatId = activeChat?.id;
+    const putBack = await onDeleteMessage(index);
+    if (chatId && putBack) setMessageUndo({ chatId, putBack });
+  };
+
   const voice = useVoice();
   const [callOpen, setCallOpen] = useState(false);
   const [dismissedAdviceKey, setDismissedAdviceKey] = useState<string | null>(null);
@@ -307,7 +325,7 @@ export function ChatTab({
     const wasBusy = busyBeforeRef.current;
     busyBeforeRef.current = chatBusySessionId;
     if (!voice.settings.autoRead || !voice.runtime?.ttsAvailable || callOpen) return;
-    if (!wasBusy || !activeChat || wasBusy !== activeChat.id || chatBusySessionId === activeChat.id) return;
+    if (!activeChat || !replyEnded(wasBusy, chatBusySessionId, activeChat.id)) return;
     const index = activeChat.messages.length - 1;
     const last = activeChat.messages[index];
     if (last?.role === "assistant" && last.text.trim()) {
@@ -404,6 +422,11 @@ export function ChatTab({
     handleKvStrategyOverrideChange,
   } = useChatThreadOverrides(activeChat, thinkingMode, onThinkingModeChange);
 
+  // One model answers one chat at a time: while another chat's reply is written, this one says so.
+  const writingChat = chatBusySessionId !== null && chatBusySessionId !== activeChat?.id
+    ? allChatSessions.find((session) => session.id === chatBusySessionId)
+    : undefined;
+
   const busyNotice = activeChat
     ? pickChatAdvice(activeChat.id, activeChat.messages, chatBusySessionId === activeChat.id)
     : null;
@@ -483,13 +506,14 @@ export function ChatTab({
           detachedTurn={detachedTurn}
           chatScrollRef={chatScrollRef}
           serverLoading={serverLoading}
+          loadingModelName={loadingModelName}
           engineLabel={engineLabel}
           launchSettings={launchSettings}
           busy={busy}
           onChatFileDrop={(files) => attachRef.current?.(files)}
           onCopyMessage={onCopyMessage}
           onRetryMessage={onRetryMessage}
-          onDeleteMessage={onDeleteMessage}
+          onDeleteMessage={(index) => void deleteMessage(index)}
           onForkAtMessage={onForkAtMessage}
           warmModels={warmModels}
           onAddVariant={onAddVariant}
@@ -516,6 +540,7 @@ export function ChatTab({
               loadedModelName={loadedModelName}
               loadedModelCapabilities={loadedModelCapabilities ?? null}
               serverLoading={serverLoading}
+              loadingModelName={loadingModelName}
               modelBusyLabel={modelBusyLabel}
               busy={busy}
               turnBusy={chatBusySessionId === activeChat?.id}
@@ -537,6 +562,8 @@ export function ChatTab({
           enableTools={enableTools}
           chatBusySessionId={chatBusySessionId}
           activeChat={activeChat}
+          otherChatTitle={writingChat?.title}
+          onOpenOtherChat={writingChat && writingChat.id !== pendingDelete?.id ? () => onSetActiveChatId(writingChat.id) : undefined}
           launchSettings={launchSettings}
           temperatureOverride={temperatureOverride}
           samplerOverrides={samplerOverrides}
@@ -570,6 +597,21 @@ export function ChatTab({
           installingPackage={installingPackage}
           onReloadWithVision={onReloadWithVision}
         />
+        {messageUndo && messageUndo.chatId === activeChat?.id ? (
+          <div className="chat-undo-toast" role="status">
+            <span>{t("thread.messageDeleted", { defaultValue: "Message deleted" })}</span>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => {
+                messageUndo.putBack();
+                setMessageUndo(null);
+              }}
+            >
+              {t("sidebar.undo", { defaultValue: "Undo" })}
+            </button>
+          </div>
+        ) : null}
         {pendingDelete ? (
           <div className="chat-undo-toast" role="status">
             <span>

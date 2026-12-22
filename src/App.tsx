@@ -341,10 +341,12 @@ export default function App() {
   }
 
   // ── Load model handler (stays in App — cross-domain) ───────
+  const [loadingModelName, setLoadingModelName] = useState<string | null>(null);
   async function handleLoadModel(payload: LoadModelPayload): Promise<LoadModelActionResult> {
     return performLoadModel(payload, {
       setError,
       setBusyAction,
+      setLoadingModelName,
       setWorkspace,
       refreshWorkspace,
       setActiveTab,
@@ -928,7 +930,7 @@ export default function App() {
 
   // ── Tab context ────────────────────────────────────────────
   const ctx: AppTabContext = {
-    workspace, backendOnline, tauriBackend, busy, busyAction, setError, refreshWorkspace, setActiveTab,
+    workspace, backendOnline, tauriBackend, busy, busyAction, loadingModelName, setError, refreshWorkspace, setActiveTab,
     imgState, videoState, musicState, models, chat, benchmarks, settings, sidebarPrefs, uiScalePrefs,
     mtplxJob, installingMtplx, handleInstallMtplx, tensorfoldControls,
     installingCudaTorch, cudaTorchRawResult, handleInstallCudaTorch,

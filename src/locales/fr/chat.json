@@ -28,7 +28,9 @@
     },
     "visionOff": "Ce modèle ne lit les images que si Vision est activée. Il a été chargé sans Vision, l’image attend donc ici.",
     "reloadWithVision": "Recharger avec Vision",
-    "messageLabel": "Message"
+    "messageLabel": "Message",
+    "otherChatWriting": "« {title} » écrit une réponse. Vous pourrez envoyer ici quand elle sera terminée.",
+    "goToChat": "Aller à cette discussion"
   },
   "thinkingMode": {
     "label": "Réflexion",
@@ -158,8 +160,8 @@
     "unpinThread": null,
     "pinThread": null,
     "deleteThread": null,
-    "threadDeleted": null,
-    "undo": null
+    "threadDeleted": "« {title} » supprimé",
+    "undo": "Annuler"
   },
   "swapMenu": {
     "clearOverride": "Effacer la surcharge",
@@ -233,13 +235,17 @@
       "treeBudget": "Budget arborescent",
       "draftAcceptance": "Acceptation du brouillon",
       "avgTokens": "{value} tokens en moyenne",
-      "draftModel": "Modèle brouillon"
+      "draftModel": "Modèle brouillon",
+      "note": "Remarque"
     },
     "cut": {
       "stopped": "Arrêtée",
       "failed": "Interrompue : le modèle ne répond plus",
       "runaway": "Interrompue : la réponse n'en finissait pas"
-    }
+    },
+    "loadingModel": "Chargement de {name}...",
+    "messageDeleted": "Message supprimé",
+    "messageNotRestored": "Le message n'a pas pu être rétabli."
   },
   "htmlChallenge": {
     "titlePlaceholder": "Titre du défi",

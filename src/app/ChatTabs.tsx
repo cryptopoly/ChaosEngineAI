@@ -16,6 +16,7 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
     backendOnline,
     busy,
     busyAction,
+    loadingModelName,
     activeThreadOption,
     libraryChatOptions,
     refreshWorkspace,
@@ -96,6 +97,7 @@ export function ChatView({ ctx }: { ctx: AppTabContext }) {
       busyAction={busyAction}
       chatScrollRef={chatScrollRef}
       serverLoading={workspace.server.loading}
+      loadingModelName={workspace.server.loading?.modelName ?? loadingModelName}
       loadedModelRef={workspace.runtime.loadedModel?.ref}
       loadedModelCapabilities={workspace.runtime.loadedModel?.capabilities ?? null}
       loadedModelEngine={workspace.runtime.loadedModel?.engine ?? null}

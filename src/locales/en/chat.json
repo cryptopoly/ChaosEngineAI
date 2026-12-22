@@ -28,7 +28,9 @@
     },
     "visionOff": "This model reads images only with Vision on. It was loaded with Vision off, so the image waits here.",
     "reloadWithVision": "Reload with Vision on",
-    "messageLabel": "Message"
+    "messageLabel": "Message",
+    "otherChatWriting": "\"{title}\" is writing a reply. You can send here when it is done.",
+    "goToChat": "Go to that chat"
   },
   "thinkingMode": {
     "label": "Thinking",
@@ -233,13 +235,17 @@
       "treeBudget": "Tree budget",
       "draftAcceptance": "Draft acceptance",
       "avgTokens": "{value} avg tokens",
-      "draftModel": "Draft model"
+      "draftModel": "Draft model",
+      "note": "Note"
     },
     "cut": {
       "stopped": "Stopped",
       "failed": "Cut off: the model stopped responding",
       "runaway": "Cut off: the reply did not come to an end"
-    }
+    },
+    "loadingModel": "Loading {name}...",
+    "messageDeleted": "Message deleted",
+    "messageNotRestored": "The message could not be put back."
   },
   "htmlChallenge": {
     "titlePlaceholder": "Challenge title",

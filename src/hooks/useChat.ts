@@ -33,6 +33,7 @@ import { appConfirm } from "../utils/appConfirm";
 import { CHAT_IMAGE_TYPES } from "../utils/chatImageTypes";
 import { sanitizeSpeculativeSelection } from "../components/runtimeSupport";
 import { readKvStrategyOverride } from "../features/chat/kvStrategyOverride";
+import { putMessageBack } from "../features/chat/messageUndo";
 import {
   appendOptimisticTurn,
   followTitle,
@@ -55,6 +56,7 @@ import type {
   LoadModelActionResult,
   ModelVariant,
   TabId,
+  UpdateSessionPayload,
   WarmModel,
   WorkspaceData,
 } from "../types";
@@ -71,6 +73,8 @@ export interface SendMessageOptions {
   /** The message at ``index`` of ``thread`` is sent once more. The thread comes back when no reply takes its place. */
   retry?: { thread: ChatMessage[]; index: number };
 }
+
+type RestoreMessagePayload = UpdateSessionPayload & { restoreMessage: { message: ChatMessage; before: string[] } };
 
 export const VOICE_CALL_PROMPT =
   "You are talking with the user by voice and your reply will be read aloud. " +
@@ -266,8 +270,9 @@ export function useChat(
   }
 
   async function handleCreateSession() {
-    const fallbackModel = sessionModelPayload(activeChat);
     const loaded = workspace.runtime.loadedModel;
+    // The loaded model before the open thread's: with another one, the first message would swap models (SC-16).
+    const fallbackModel = sessionModelPayload(loaded ? null : activeChat);
     const localSession: ChatSession = {
       id: `draft-${Date.now()}`,
       title: "New chat",
@@ -379,6 +384,7 @@ export function useChat(
         const remaining = workspace.chatSessions.filter((s) => s.id !== sessionId);
         setActiveChatId(remaining[0]?.id ?? "");
       }
+      if (busySessionIds.includes(sessionId)) turns.stop(sessionId); // nobody will read its reply
     } catch {
       setError("Failed to delete session.");
     }
@@ -453,21 +459,43 @@ export function useChat(
     void navigator.clipboard.writeText(text).catch(() => {});
   }
 
-  function handleDeleteMessage(index: number) {
-    if (!activeChat || busySessionId === activeChat.id) return;
-    const { id } = activeChat.messages[index] ?? {};
+  /** Delete a message, now and for good. Returns what puts it back at its place (SC-18), or null: it is still there. */
+  async function handleDeleteMessage(index: number): Promise<(() => void) | null> {
+    const message = activeChat?.messages[index];
+    if (!activeChat || !message || busySessionId === activeChat.id) return null;
+    const chatId = activeChat.id;
+    const { id } = message;
+    const earlier = activeChat.messages.slice(0, index);
+    const showAgain = () => setWorkspace((current) => ({
+      ...current,
+      chatSessions: current.chatSessions.map((s) => (
+        s.id === chatId ? { ...s, messages: putMessageBack(s.messages, message, earlier) } : s
+      )),
+    }));
+    const showSaved = (session: ChatSession) => setWorkspace((current) => ({
+      ...current,
+      chatSessions: updateSessionCopy(current.chatSessions, session),
+    }));
     if (!id) { // it never reached the backend, so only this window has it
-      showMessages(activeChat.id, activeChat.messages.filter((_, i) => i !== index));
-      return;
+      showMessages(chatId, activeChat.messages.filter((_, i) => i !== index));
+      return showAgain;
     }
-    void updateSession(activeChat.id, { deleteMessage: id })
-      .then((session) => {
-        setWorkspace((current) => ({
-          ...current,
-          chatSessions: updateSessionCopy(current.chatSessions, session),
-        }));
-      })
-      .catch((err) => setError(err instanceof Error ? err.message : "The message was not deleted"));
+    try {
+      showSaved(await updateSession(chatId, { deleteMessage: id }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The message was not deleted");
+      return null;
+    }
+    return () => {
+      const undo: RestoreMessagePayload = { restoreMessage: { message, before: earlier.flatMap((m) => m.id ?? []) } };
+      void updateSession(chatId, undo)
+        .then((session) => {
+          if (!session.messages.some((m) => m.id === id)) throw new Error("not restored");
+          showAgain(); // a thread that streams keeps the messages it shows
+          showSaved(session);
+        })
+        .catch(() => setError(t("thread.messageNotRestored", { defaultValue: "The message could not be put back." })));
+    };
   }
 
   /** The id a request names a shown message by. Empty for one that never reached the backend, which then says that the
@@ -857,6 +885,10 @@ export function useChat(
       turn.stream = streamAbort;
       streamStarted = true;
       let hasWords = false;
+      /** The backend's saved copy in the place of the shown one. A chat deleted meanwhile stays gone. */
+      const withSaved = (sessions: ChatSession[], saved: ChatSession) => (
+        sessions.some((s) => s.id === streamingChatId) ? upsertSession(sessions, saved) : sessions
+      );
       const patchStreamingAssistant = (patch: (message: ChatMessage) => ChatMessage) => {
         if (!streamingChatId) return;
         setWorkspace((current) => ({
@@ -1051,7 +1083,7 @@ export function useChat(
           setOneTurnOverride(null);
           setWorkspace((current) =>
             syncRuntime(
-              { ...current, chatSessions: upsertSession(current.chatSessions, response.session) },
+              { ...current, chatSessions: withSaved(current.chatSessions, response.session) },
               response.runtime,
             ),
           );
@@ -1083,7 +1115,7 @@ export function useChat(
           }));
           else setError(chatErrorText(detail));
           if (session) {
-            setWorkspace((current) => ({ ...current, chatSessions: upsertSession(current.chatSessions, session) }));
+            setWorkspace((current) => ({ ...current, chatSessions: withSaved(current.chatSessions, session) }));
           } else {
             endBubble({ reason: "failed" });
           }

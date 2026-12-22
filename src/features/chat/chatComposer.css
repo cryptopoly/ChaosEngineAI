@@ -111,6 +111,28 @@
   gap: 8px;
 }
 
+/* ---- Another chat's reply is being written: nothing can be sent from this one yet ---- */
+.composer-other-chat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted-strong);
+  font-size: 0.85rem;
+}
+
+.composer-other-chat > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.composer-other-chat > button {
+  flex: none;
+}
+
 /* ---- Settings ---- */
 .chat-settings__button {
   display: inline-flex;

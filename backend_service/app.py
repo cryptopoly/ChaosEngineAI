@@ -8,10 +8,12 @@ import sys
 import threading
 import time
 import uuid
+from collections.abc import Collection
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit
 
 # The desktop shell starts the backend with `python -m backend_service.app`, which runs this file as
 # `__main__`. Register it under its real name as well, so the `backend_service.app` imports that follow
@@ -389,6 +391,25 @@ def _is_allowed_host_header(hostname: str | None) -> bool:
         return ipaddress.ip_address(normalized).is_loopback
     except ValueError:
         return False
+
+
+def _is_from_another_website(request: Request, allowed_origins: Collection[str]) -> bool:
+    """BC-26: a browser sent this request for a page that is neither the app's nor one served from this computer.
+
+    Browsers name the page in ``Origin`` on every cross-site POST. Programs outside a browser send none, and one that
+    shows its own pages has its own scheme (``app://``, ``vscode-webview://``), which no website can have. ``null``
+    is a sandboxed frame, which any website can make.
+    """
+    origin = request.headers.get("origin", "").strip()
+    if not origin or origin in allowed_origins:
+        return False
+    try:
+        page = urlsplit(origin.lower())
+        if origin != "null" and page.scheme not in ("http", "https"):
+            return False
+        return page.netloc != request.headers.get("host", "").lower() and not _is_allowed_host_header(page.hostname)
+    except ValueError:
+        return True
 
 
 def _extract_auth_token(request: Request) -> str:
@@ -865,8 +886,18 @@ def create_app(
             # _require_agent); the app-token check here would refuse every agent token over HTTP.
             or path in AGENT_FILE_PATHS
             or not (path.startswith("/api/") or path.startswith("/v1/"))
-            or not getattr(app.state, "chaosengine_require_api_auth", True)
         ):
+            return await call_next(request)
+
+        if not getattr(app.state, "chaosengine_require_api_auth", True):
+            if _is_from_another_website(request, allowed_origins):
+                return JSONResponse(
+                    status_code=403,
+                    content={
+                        "detail": "Requests from other websites are refused. To let a site in, add its origin to "
+                        "CHAOSENGINE_ALLOWED_ORIGINS.",
+                    },
+                )
             return await call_next(request)
 
         provided_token = _extract_auth_token(request)

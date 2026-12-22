@@ -1,6 +1,7 @@
 /**
  * Typed text a project does not hold yet, in this browser's storage: per project one record per field, in
- * `typedWords.ts` also per window. A reload or a closed window finds it there (`typedWords.ts`, `unsavedText.ts`). Without storage nothing is kept and nothing fails.
+ * `typedWords.ts` also per window. A reload or a closed window finds it there (`typedWords.ts`, `unsavedText.ts`).
+ * Without storage nothing is kept and nothing fails.
  */
 type Kept<T> = Record<string, Record<string, T>>;
 

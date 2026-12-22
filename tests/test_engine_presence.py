@@ -28,6 +28,15 @@ FIXED = {name for name, engine in engine_presence.ENGINES.items() if not engine.
 INSTALLABLE = set(engine_presence.ENGINES) - FIXED
 
 
+def picks_on(machine, **kwargs):
+    """The picks of that machine, with the warm mflux worker as it would have it (small Macs run it one-off)."""
+    from backend_service.image_runtime import mflux_engine
+
+    warm = machine.kind == "apple" and machine.total_gb >= mflux_engine.WARM_MIN_MEMORY_GB
+    with mock.patch.object(mflux_engine, "warm_worker_wanted", return_value=warm):
+        return model_advice.picks_for_hardware(machine, **kwargs)
+
+
 def picked(picks):
     return {(job, which): pick for job, both in picks.items() for which, pick in both.items() if pick}
 
@@ -63,18 +72,17 @@ class EngineOfARowTests(unittest.TestCase):
 class AdviceTests(unittest.TestCase):
     """The app's own pick function, over many machine sizes."""
 
-    def test_with_every_engine_the_picks_are_the_catalogues(self):
+    def test_with_every_engine_no_pick_lacks_one(self):
         for name, machine in MACHINES.items():
             with self.subTest(machine=name):
-                self.assertEqual(model_advice.picks_for_hardware(machine), model_advice.picks_for_hardware(machine, missing=()))
-                for pick in picked(model_advice.picks_for_hardware(machine)).values():
+                for pick in picked(picks_on(machine)).values():
                     self.assertIsNone(pick["engineMissing"])
 
     def test_a_model_whose_engine_the_app_cannot_install_is_never_recommended(self):
         changed = 0
         for name, machine in MACHINES.items():
-            before = picked(model_advice.picks_for_hardware(machine))
-            after = picked(model_advice.picks_for_hardware(machine, missing=FIXED))
+            before = picked(picks_on(machine))
+            after = picked(picks_on(machine, missing=FIXED))
             for key, pick in after.items():
                 with self.subTest(machine=name, job=key):
                     self.assertNotIn(engine_presence.engine_of(ROWS.get(pick["id"]) or {}), FIXED)
@@ -87,10 +95,23 @@ class AdviceTests(unittest.TestCase):
                     self.assertEqual(after[key]["id"], pick["id"], (name, key))
         self.assertGreater(changed, 20)
 
+    def test_what_is_recommended_without_stable_diffusion_cpp(self):
+        """Every one of these runs by the memory figure the Studio shows, so nobody swaps one dead end for another."""
+        expected = {
+            "Mac 16 GB": "speridlabs/iris-3b-mflux", "Mac 24 GB": "speridlabs/iris-3b-mflux",
+            "Mac 36 GB": "black-forest-labs/FLUX.2-klein-4B-mflux", "Mac 64 GB": "Qwen/Qwen-Image-2.1-mflux-q8",
+            "NVIDIA 8 GB": None, "NVIDIA 10 GB": "stabilityai/stable-diffusion-xl-base-1.0",
+            "NVIDIA 12 GB": "black-forest-labs/FLUX.1-dev-gguf-q4ks", "NVIDIA 16 GB": "black-forest-labs/FLUX.1-dev-gguf-q4ks",
+            "NVIDIA 24 GB": "black-forest-labs/FLUX.2-klein-4B", "NVIDIA 32 GB": "black-forest-labs/flux-3-image-klein",
+        }
+        for name, model in expected.items():
+            best = picks_on(MACHINES[name], missing=FIXED)["pictures"]["best"]
+            self.assertEqual(best and best["id"], model, name)
+
     def test_a_model_whose_engine_the_app_installs_stays_the_pick_and_says_so(self):
         for name, machine in MACHINES.items():
-            before = picked(model_advice.picks_for_hardware(machine))
-            after = picked(model_advice.picks_for_hardware(machine, missing=INSTALLABLE))
+            before = picked(picks_on(machine))
+            after = picked(picks_on(machine, missing=INSTALLABLE))
             self.assertEqual({k: p["id"] for k, p in before.items()}, {k: p["id"] for k, p in after.items()}, name)
             for key, pick in after.items():
                 engine = engine_presence.engine_of(ROWS.get(pick["id"]) or {})

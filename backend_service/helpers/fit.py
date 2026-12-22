@@ -435,7 +435,10 @@ def _media_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[
 def _cuda_offload_need(variant: dict[str, Any], kind: str, need_gb: float) -> float | None:
     """GPU memory of a diffusers pipeline that the runtime places with model CPU offload on a discrete card, or
     None when it does not. The video runtime offloads any pipeline too big for the card's free memory; the image
-    runtime does it for the FLUX family (``CUDA_OFFLOAD_SHARE``)."""
+    runtime does it for the FLUX family (``CUDA_OFFLOAD_SHARE``). An image row with its own figure
+    for a card (``runtimeFootprintCudaGb``) already counts it."""
+    if kind == "image" and _positive(variant.get("runtimeFootprintCudaGb")):
+        return None
     engine = str(variant.get("engine") or "").strip().lower()
     runtime = str(variant.get("runtime") or "").strip().lower()
     if engine not in {"", "diffusers"} or "diffusers" not in runtime or variant.get("ggufFile"):

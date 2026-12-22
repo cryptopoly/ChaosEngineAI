@@ -3,6 +3,17 @@ from __future__ import annotations
 from typing import Any
 from backend_service.catalog import licences
 
+# What FLUX.1 holds in memory besides its transformer (M3; file sizes on the Hub, so the same on every computer):
+# T5-XXL, CLIP-L and the VAE are 9.9 GB, the largest of them (T5) 9.5 GB, and a 1024 px picture works in about 4.5 GB
+# with the whole pipeline in place, 1.5 GB when one part at a time is on the card.
+# A Mac holds all of it at once; the app sends an NVIDIA card one part at a time (model offload), 4-bit when the row
+# is not a GGUF, so there the largest part counts.
+
+
+def _flux_1_memory(transformer_gb: float, *, gguf: bool) -> dict[str, float]:
+    on_the_card = max(9.5, transformer_gb if gguf else 0.0) + 1.5
+    whole = {"runtimeFootprintMpsGb": round(transformer_gb + 9.9 + 4.5, 1)} if gguf else {}
+    return {**whole, "runtimeFootprintCudaGb": round(on_the_card, 1)}
 
 
 IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
@@ -28,6 +39,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "general", "fast"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 23.7,
+                **_flux_1_memory(23.7, gguf=False),
                 "fullGpuFootprintGb": 38.0,  # 23.8 GB bf16 transformer + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB activations and buffers (the overhead measured on the Nunchaku row)
                 "recommendedResolution": "1024x1024",
                 "note": "Fastest concepting option in the curated image catalog.",
@@ -49,6 +61,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "general", "fast", "gguf"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 6.8,
+                **_flux_1_memory(6.8, gguf=True),
                 "fullGpuFootprintGb": 21.0,  # 6.8 GB GGUF + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB overhead (estimated like the Nunchaku row)
                 "recommendedResolution": "1024x1024",
                 "note": "GGUF Q4_K_S — quantizes the FLUX transformer; the full diffusers pipeline still carries the base text encoders/VAE in memory.",
@@ -70,6 +83,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "general", "quality", "gguf"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 12.7,
+                **_flux_1_memory(12.7, gguf=True),
                 "fullGpuFootprintGb": 27.0,  # 12.7 GB GGUF + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB overhead (estimated)
                 "recommendedResolution": "1024x1024",
                 "note": "GGUF Q8_0 — near-bf16 transformer quality; text encoders/VAE still make the full FLUX runtime memory-heavy.",
@@ -204,6 +218,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "balanced"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 23.8,
+                **_flux_1_memory(23.8, gguf=False),
                 "fullGpuFootprintGb": 38.0,  # 23.8 GB bf16 transformer + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB activations and buffers (the overhead measured on the Nunchaku row)
                 "recommendedResolution": "1024x1024",
                 "note": "Quality-oriented generalist for the curated image lineup.",
@@ -225,6 +240,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "gguf"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 6.8,
+                **_flux_1_memory(6.8, gguf=True),
                 "fullGpuFootprintGb": 21.0,  # 6.8 GB GGUF + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB overhead (estimated)
                 "recommendedResolution": "1024x1024",
                 "note": "GGUF Q4_K_S — quantizes the FLUX Dev transformer; expect the full diffusers pipeline to remain memory-heavy from text encoders/VAE.",
@@ -246,6 +262,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "quality", "gguf"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 9.9,
+                **_flux_1_memory(9.9, gguf=True),
                 "fullGpuFootprintGb": 25.0,  # 9.9 GB GGUF + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB overhead (estimated)
                 "recommendedResolution": "1024x1024",
                 "note": "GGUF Q6_K — mid-point between Q4 size and Q8 transformer quality; FLUX text encoders/VAE still dominate runtime memory.",
@@ -267,6 +284,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "quality", "gguf"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 12.7,
+                **_flux_1_memory(12.7, gguf=True),
                 "fullGpuFootprintGb": 27.0,  # 12.7 GB GGUF + 9.9 GB T5 / CLIP-L / VAE + 4.5 GB overhead (estimated)
                 "recommendedResolution": "1024x1024",
                 "note": "GGUF Q8_0 — near-bf16 transformer quality; text encoders/VAE still make the full FLUX runtime memory-heavy.",
@@ -350,6 +368,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "fast", "lora"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 23.8,
+                **_flux_1_memory(23.8, gguf=False),
                 "fullGpuFootprintGb": 38.0,  # bf16 FLUX.1 Dev with the LoRA fused in, same as the base row
                 "recommendedResolution": "1024x1024",
                 "note": (
@@ -378,6 +397,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "fast", "lora"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 23.8,
+                **_flux_1_memory(23.8, gguf=False),
                 "fullGpuFootprintGb": 38.0,  # bf16 FLUX.1 Dev with the LoRA fused in, same as the base row
                 "recommendedResolution": "1024x1024",
                 "note": (
@@ -449,6 +469,10 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "modern"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 11.9,
+                # Files loaded: 16.3 GB in half precision (4.9 GB transformer, 11.1 GB text encoders, VAE). An NVIDIA card
+                # holds all of it; a Mac runs Stable Diffusion in full precision, so twice that (preferred_torch_dtype).
+                "runtimeFootprintMpsGb": 34.5,
+                "runtimeFootprintCudaGb": 17.8,
                 "recommendedResolution": "1024x1024",
                 "note": "Latest Stability offering targeting a good quality-to-resource balance.",
                 "estimatedGenerationSeconds": 5.8,
@@ -479,6 +503,9 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["fast", "quality", "general"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 16.5,
+                # As the medium model: 28.1 GB in half precision (16.3 GB transformer), twice that on a Mac.
+                "runtimeFootprintMpsGb": 58.0,
+                "runtimeFootprintCudaGb": 29.6,
                 "recommendedResolution": "1024x1024",
                 "note": "Fastest high-fidelity model in the curated set.",
                 "estimatedGenerationSeconds": 3.1,
@@ -509,6 +536,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "balanced"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 13.1,
+                "runtimeFootprintCudaGb": 9.0,  # half precision there: 6.9 GB of weights and about 2 GB to work in
                 "recommendedResolution": "1024x1024",
                 "note": "Widely adopted SDXL baseline with strong community and LoRA ecosystem.",
                 "estimatedGenerationSeconds": 7.4,

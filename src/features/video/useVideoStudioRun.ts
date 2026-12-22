@@ -102,12 +102,8 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
   // failed" in the runtime status, the process has already died. See
   // ``assessVideoGenerationSafety`` for the heuristic and the bug it traces.
   //
-  // We pass the selected variant's ``sizeGb`` through as ``baseModelFootprintGb``
-  // so the estimate accounts for the dominant cost on MPS — weights + text
-  // encoder + VAE sitting in unified memory — rather than estimating only
-  // the attention kernel peak. Wan 2.1 T2V 1.3B is the key case: its 16 GB
-  // on-disk footprint inflates to ~23 GB resident, which is the actual
-  // reason it detonates 64 GB Macs at modest frame counts.
+  // The figure is the backend's ``fit``, as on Video Models (M25); the size and footprint fields below only serve
+  // a model without one.
   const safetyAt = useCallback(
     (width: number, height: number, numFrames: number) =>
       assessVideoGenerationSafety({
@@ -126,6 +122,9 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
         useNf4: videoUseNf4 && !selectedVideoVariant?.ggufFile,
         otherResidentGb: residentChatModelGb,
         otherResidentCount: residentChatModelCount,
+        fit: selectedVideoVariant?.fit,
+        recommendedResolution: selectedVideoVariant?.recommendedResolution,
+        recommendedFrames: selectedVideoVariant ? defaultNumFramesFor(selectedVideoVariant.defaultDurationSeconds) : null,
         skipAttentionEstimate: fixedSampler,
       }),
     [
@@ -142,6 +141,9 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
       selectedVideoVariant?.runtimeFootprintCpuGb,
       selectedVideoVariant?.repo,
       selectedVideoVariant?.ggufFile,
+      selectedVideoVariant?.fit,
+      selectedVideoVariant?.recommendedResolution,
+      selectedVideoVariant?.defaultDurationSeconds,
       videoUseNf4,
     ],
   );

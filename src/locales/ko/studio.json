@@ -4584,5 +4584,10 @@
   "length": {
     "both": null,
     "one": null
+  },
+  "memoryCheck": {
+    "caution": "이 실행에는 약 {peak} GB가 필요하며, 여기서 모델이 쓸 수 있는 메모리는 {free} GB입니다. 느릴 수 있으니 먼저 다른 앱을 닫으세요.",
+    "modelTooLarge": "이 모델은 권장 크기에서 약 {need} GB가 필요하지만 여기서 모델이 쓸 수 있는 메모리는 약 {free} GB입니다. 실패하거나 매우 느릴 수 있으니 더 작은 모델이 낫습니다.",
+    "runTooLarge": "이 설정에는 약 {peak} GB가 필요하지만 여기서 모델이 쓸 수 있는 메모리는 약 {free} GB입니다. 실패할 가능성이 큽니다. 권장 크기라면 이 모델에는 약 {need} GB가 필요합니다."
   }
 }

@@ -1,0 +1,104 @@
+// M3, M25: the Studios' memory check and the Models pages' memory column are one figure, the backend's ``fit``.
+import { describe, expect, it } from "vitest";
+import { memoryAgreeingWithFit, type Fit } from "../../components/models/fit";
+import { assessImageGenerationSafety } from "../images";
+import { assessVideoGenerationSafety } from "../videos";
+
+const fit = (status: Fit["status"], needGb: number, usableGb: number): Fit => ({
+  status, needGb, usableGb, headroomPct: null, reason: "", basis: "estimated",
+});
+
+describe("a model's own defaults", () => {
+  it("SDXL on a 64 GB Mac: the figure Image Models shows, not the sum of every weights file in the repo", () => {
+    const row = { fit: fit("fits", 17, 51.8), recommendedResolution: "1024x1024" };
+    const result = assessImageGenerationSafety({
+      width: 1024, height: 1024, device: "mps", deviceMemoryGb: 64, baseModelFootprintGb: 53, ...row,
+    });
+    expect(result.riskLevel).toBe("safe");
+    expect(result.estimatedPeakGb).toBe(17);
+    expect(memoryAgreeingWithFit({ label: "~53 GB @ 1024×1024" }, row.fit)?.label).toBe("~17 GB @ 1024×1024");
+  });
+
+  it("Wan 2.1 1.3B at 832x480 for 4 s on a 64 GB Mac: 23 GB, as on Video Models, not 46", () => {
+    const result = assessVideoGenerationSafety({
+      width: 832, height: 480, numFrames: 97, device: "mps", deviceMemoryGb: 64, runtimeFootprintMpsGb: 23,
+      fit: fit("fits", 23, 51.8), recommendedResolution: "832x480", recommendedFrames: 97,
+    });
+    expect(result.riskLevel).toBe("safe");
+    expect(result.estimatedPeakGb).toBe(23);
+  });
+
+  it("never read as danger where the model fits, on any kind of computer or engine", () => {
+    for (const usableGb of [8, 10.7, 16, 24, 36, 51.8, 96]) {
+      for (const share of [0.1, 0.5, 0.7, 0.71, 0.92, 1]) {
+        const verdict = fit(share <= 0.7 ? "fits" : "tight", share * usableGb, usableGb);
+        for (const device of ["mps", "cuda", "cpu"]) {
+          for (const engine of [null, "mflux", "sdcpp"]) {
+            const image = assessImageGenerationSafety({
+              width: 1536, height: 1024, device, deviceMemoryGb: usableGb, engine, fit: verdict, recommendedResolution: "1536x1024",
+            });
+            expect(image.riskLevel).not.toBe("danger");
+          }
+          for (const skipAttentionEstimate of [true, false]) {
+            const video = assessVideoGenerationSafety({
+              width: 1280, height: 704, numFrames: 121, device, deviceMemoryGb: usableGb, skipAttentionEstimate,
+              fit: verdict, recommendedResolution: "1280x704", recommendedFrames: 121,
+            });
+            expect(video.riskLevel).not.toBe("danger");
+          }
+        }
+      }
+    }
+  });
+});
+
+describe("a larger run", () => {
+  it("still warns, with the size the figure is for as the way back", () => {
+    const image = assessImageGenerationSafety({
+      width: 2048, height: 2048, device: "mps", deviceMemoryGb: 64, fit: fit("fits", 30.8, 51.8), recommendedResolution: "1024x1024",
+    });
+    expect(image.riskLevel).toBe("danger");
+    expect(image.suggestion).toMatchObject({ width: 1024, height: 1024 });
+    const clip = assessVideoGenerationSafety({
+      width: 832, height: 480, numFrames: 241, device: "mps", deviceMemoryGb: 64,
+      fit: fit("fits", 23, 51.8), recommendedResolution: "832x480", recommendedFrames: 97,
+    });
+    expect(clip.riskLevel).toBe("danger");
+    expect(clip.suggestion).toMatchObject({ width: 832, height: 480, numFrames: 97 });
+  });
+});
+
+describe("a model that does not fit", () => {
+  it("says so on a Mac at any size, with no smaller size to try", () => {
+    const at = (size: number) => assessImageGenerationSafety({
+      width: size, height: size, device: "mps", deviceMemoryGb: 16, fit: fit("wont-fit", 21.2, 10.7), recommendedResolution: "1024x1024",
+    });
+    for (const size of [512, 1024]) {
+      expect(at(size).riskLevel).toBe("danger");
+      expect(at(size).suggestion).toBeNull();
+    }
+  });
+
+  it("offers a smaller clip on a graphics card, where a smaller clip frees memory", () => {
+    // Wan 2.2 5B on a 16 GB card: 17.6 GB at 1280x704 for 5 s; about 11 GB was measured at 832x480 for 2 s.
+    const wan = {
+      device: "cuda:0", deviceMemoryGb: 16, fit: fit("wont-fit", 17.6, 16), recommendedResolution: "1280x704", recommendedFrames: 121,
+    };
+    const full = assessVideoGenerationSafety({ ...wan, width: 1280, height: 704, numFrames: 121 });
+    expect(full.riskLevel).toBe("danger");
+    expect(full.suggestion).not.toBeNull();
+    const small = assessVideoGenerationSafety({ ...wan, width: 832, height: 480, numFrames: 49 });
+    expect(small.riskLevel).toBe("safe");
+    expect(small.estimatedPeakGb).toBeCloseTo(11.3, 0);
+  });
+});
+
+it("counts what a loaded chat model holds, and names it", () => {
+  const run = {
+    width: 1024, height: 1024, device: "mps", deviceMemoryGb: 64, fit: fit("fits", 26.4, 51.8), recommendedResolution: "1024x1024",
+  };
+  expect(assessImageGenerationSafety(run).riskLevel).toBe("safe");
+  const beside = assessImageGenerationSafety({ ...run, otherResidentGb: 33 });
+  expect(beside.riskLevel).toBe("danger");
+  expect(beside.reason).toMatch(/chat model holds about 33 GB/);
+});

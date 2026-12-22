@@ -4584,5 +4584,10 @@
   "length": {
     "both": null,
     "one": null
+  },
+  "memoryCheck": {
+    "caution": "Esta ejecución necesita unos {peak} GB de los {free} GB que un modelo puede usar aquí. Puede ir lenta; cierra antes otras aplicaciones.",
+    "modelTooLarge": "Este modelo necesita unos {need} GB en su tamaño recomendado, y aquí un modelo puede usar unos {free} GB. La ejecución puede fallar o ser muy lenta; un modelo más pequeño irá mejor.",
+    "runTooLarge": "Estos ajustes necesitan unos {peak} GB, y aquí un modelo puede usar unos {free} GB. Es probable que la ejecución falle; en su tamaño recomendado este modelo necesita unos {need} GB."
   }
 }

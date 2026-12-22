@@ -4584,5 +4584,10 @@
   "length": {
     "both": null,
     "one": null
+  },
+  "memoryCheck": {
+    "caution": "此次執行約需 {peak} GB，而此處模型可用記憶體為 {free} GB。可能會較慢；請先關閉其他應用程式。",
+    "modelTooLarge": "此模型在建議尺寸下約需 {need} GB，而此處模型可用記憶體約為 {free} GB。執行可能失敗或非常慢；較小的模型會更合適。",
+    "runTooLarge": "這些設定約需 {peak} GB，而此處模型可用記憶體約為 {free} GB。執行很可能失敗；此模型在建議尺寸下約需 {need} GB。"
   }
 }

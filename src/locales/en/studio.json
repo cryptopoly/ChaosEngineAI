@@ -4584,5 +4584,10 @@
   "length": {
     "both": "{planned} s planned, {made} s made",
     "one": "{seconds} s"
+  },
+  "memoryCheck": {
+    "caution": "This run needs about {peak} GB of the {free} GB a model can use here. It may be slow; close other apps first.",
+    "modelTooLarge": "This model needs about {need} GB at its recommended size, and a model can use about {free} GB here. The run may fail or be very slow; a smaller model will work better.",
+    "runTooLarge": "These settings need about {peak} GB, and a model can use about {free} GB here. The run is likely to fail; at its recommended size this model needs about {need} GB."
   }
 }

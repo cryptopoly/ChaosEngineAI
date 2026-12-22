@@ -22,7 +22,8 @@ export interface SdcppStatus {
   path: string | null;
   installed: boolean;
   removable: boolean;
-  /** Whole builds are on the disk, but the record of which one to use is gone or damaged: Remove deletes them too. */
+  /** Whole builds are on the disk, but none is used: the record of which one to use is gone or damaged, or that one does
+   * not start. Remove deletes them too. */
   unusedBuild: boolean;
   installedBuild: number | null;
   pinnedBuild: number;

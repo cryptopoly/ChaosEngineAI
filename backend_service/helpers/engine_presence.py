@@ -55,8 +55,9 @@ def engine_of(variant: dict[str, Any]) -> str | None:
 
 
 def installed(engine: str) -> bool:
-    """Whether the engine is here now: a file or package check, never a start. A check that fails counts as here,
-    so a fault in it hides no model."""
+    """Whether the engine is here now: a file or package check. Only stable-diffusion.cpp's program is also started, once
+    a file, since one that cannot run here is no engine (``sd_starts``). A check that fails counts as here, so a fault in
+    it hides no model."""
     try:
         if engine == "sdcpp":
             from backend_service.sdcpp_image_runtime import _resolve_sd_binary

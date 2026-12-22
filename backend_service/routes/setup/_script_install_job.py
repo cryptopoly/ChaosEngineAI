@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, ClassVar
 
+from backend_service.helpers.addon_python import installer_env, python_is_gone
+
 
 @dataclass
 class ScriptInstallJob:
@@ -84,6 +86,13 @@ def read_version_file(path: Path) -> tuple[str | None, str | None, str | None]:
     return version, installed_at, pinned
 
 
+def python_gone_reason(engine: str, venv_dir: Path) -> str | None:
+    """Why an install that is still on disk no longer counts: an app update took the Python it was made with."""
+    if not python_is_gone(venv_dir):
+        return None
+    return f"{engine} no longer works: the Python it was installed with is gone. Install it again from the launch settings."
+
+
 def _look_for_the_engine() -> None:
     """MTPLX and TensorFold are chosen from capabilities the backend keeps for minutes: read them anew."""
     try:
@@ -98,7 +107,6 @@ def run_install_script(
     job: ScriptInstallJob, script: Path, venv_dir: Path, version_file: Path, env: dict[str, str] | None = None,
 ) -> None:
     """Run ``script`` to its end and keep ``job`` up to date with what it prints."""
-    from backend_service.helpers.addon_python import installer_env
     from backend_service.helpers.homebrew_path import with_homebrew_path
     from backend_service.inference._utils import _isolated_child_env
 

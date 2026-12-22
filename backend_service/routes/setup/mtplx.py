@@ -17,7 +17,12 @@ from typing import Any
 
 from fastapi import APIRouter
 
-from backend_service.routes.setup._script_install_job import ScriptInstallJob, read_version_file, run_install_script
+from backend_service.routes.setup._script_install_job import (
+    ScriptInstallJob,
+    python_gone_reason,
+    read_version_file,
+    run_install_script,
+)
 
 router = APIRouter()
 
@@ -89,6 +94,7 @@ def mtplx_status() -> dict[str, Any]:
         "version": version,
         "installedAt": installed_at,
         "venvPath": str(_MTPLX_VENV_DIR) if installed else None,
+        "reason": python_gone_reason("MTPLX", _MTPLX_VENV_DIR),
         # FU-MTPLX-thermal: surface fan-control availability so the UI
         # can prompt for ThermalForge install before the user hits the
         # silent-throttle ceiling on burst-mode runs.

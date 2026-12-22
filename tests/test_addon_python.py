@@ -210,6 +210,37 @@ class NotInstalledTests(unittest.TestCase):
         self.assertFalse(status.realGenerationAvailable)
         self.assertIn("Install it again", status.message)
 
+    @unittest.skipIf(os.name == "nt", "Apple Silicon only")
+    def test_mtplx_and_tensorfold_say_that_their_python_is_gone(self) -> None:
+        for route, status, engine in ((mtplx, mtplx.mtplx_status, "MTPLX"), (tensorfold, tensorfold.tensorfold_status, "TensorFold")):
+            with self.subTest(engine), tempfile.TemporaryDirectory() as tmp, \
+                    mock.patch.object(route, f"_{engine.upper()}_VENV_DIR", Path(tmp) / "venv"), \
+                    mock.patch.object(route, f"_{engine.upper()}_VERSION_FILE", Path(tmp) / "the.version"), \
+                    mock.patch.object(tensorfold, "_apple_silicon", lambda: True), \
+                    mock.patch("backend_service.inference._tensorfold_native.find_binary", lambda environ=None: None):
+                self.assertEqual((status()["installed"], status()["reason"]), (False, None))  # never installed
+                folder = Path(tmp) / "venv" / "bin"
+                folder.mkdir(parents=True)
+                (folder / "tensorfold").touch()
+                (Path(tmp) / "the.version").write_text("1.2.3\n", encoding="utf-8")
+                (folder / "python").symlink_to(sys._base_executable)
+                self.assertEqual((status()["installed"], status()["reason"]), (True, None))
+                (folder / "python").unlink()
+                (folder / "python").symlink_to(Path(tmp) / "gone" / "python3")
+                self.assertFalse(status()["installed"])
+                self.assertEqual(status()["reason"], f"{engine} no longer works: the Python it was installed with is gone. "
+                                                     "Install it again from the launch settings.")
+
+    @unittest.skipIf(os.name == "nt", "Apple Silicon only")
+    def test_a_native_tensorfold_hides_an_older_install_whose_python_is_gone(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(tensorfold, "_TENSORFOLD_VENV_DIR", Path(tmp)), \
+                mock.patch("backend_service.routes.setup.tensorfold_native.native_status", return_value={
+                    "installed": True, "version": "1.0", "binary": "/x", "gate": {"offered": True}, "families": []}), \
+                mock.patch.object(tensorfold, "_use_native_status", lambda: True):
+            (Path(tmp) / "bin").mkdir()
+            (Path(tmp) / "bin" / "python").symlink_to(Path(tmp) / "gone")
+            self.assertIsNone(tensorfold.tensorfold_status()["reason"])
+
     def test_the_repair_knows_the_folder_of_every_engine(self) -> None:
         folders = {
             mflux_engine.MFLUX_VENV_DIR.name, ltx2_mlx_runtime.LTX2_VENV_DIR.name,

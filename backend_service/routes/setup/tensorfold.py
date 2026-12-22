@@ -25,7 +25,12 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from backend_service.inference._tensorfold import OPTIONAL_EXTRAS, read_install_extras
-from backend_service.routes.setup._script_install_job import ScriptInstallJob, read_version_file, run_install_script
+from backend_service.routes.setup._script_install_job import (
+    ScriptInstallJob,
+    python_gone_reason,
+    read_version_file,
+    run_install_script,
+)
 
 router = APIRouter()
 
@@ -95,6 +100,7 @@ def tensorfold_status() -> dict[str, Any]:
             "engine": "native",
             "gate": state["gate"],
             "families": state["families"],
+            "reason": None if state["installed"] else python_gone_reason("TensorFold", _TENSORFOLD_VENV_DIR),
         }
     installed = _is_installed()
     version, installed_at, ref = read_version_file(_TENSORFOLD_VERSION_FILE)
@@ -109,6 +115,7 @@ def tensorfold_status() -> dict[str, Any]:
         # The Mac engine needs Apple Silicon; the UI hides the whole
         # affordance elsewhere, this lets a caller explain why.
         "supported": _apple_silicon(),
+        "reason": None,  # without its Python it counts as not installed, answered above
     }
 
 

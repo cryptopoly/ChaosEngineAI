@@ -4610,5 +4610,11 @@
   "waitingModel": {
     "imageStudio": "Abrir Estúdio de imagem",
     "videoStudio": "Abrir Estúdio de vídeo"
+  },
+  "emptyPick": {
+    "pictures": "Nenhum modelo de imagem se ajusta bem a este computador.",
+    "clips": "Nenhum modelo de clipes se ajusta bem a este computador.",
+    "engine": "{model} se ajustaria. {reason}",
+    "least": "{model} é o que precisa de menos memória, cerca de {size}: pode funcionar em um tamanho pequeno, ou não funcionar."
   }
 }

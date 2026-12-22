@@ -1,14 +1,15 @@
 /**
  * The model a Studio opens on (M7): the recommended one that is installed and can run here, then the first installed
- * one that can; with neither, the recommended one, which the page offers to download. The recommendation is the
- * backend's (`advice` on each catalogue row).
+ * one that can; with neither, the recommended one, which the page offers to download, and where none is recommended the
+ * one that needs the least memory (`emptyPick`). The recommendation is the backend's (`advice` on each catalogue row).
  */
-import type { AdviceJob, ModelAdvicePick } from "../types";
+import type { AdviceJob, EngineMissing, ModelAdvicePick } from "../types";
 
 interface Row {
   id: string;
   advice?: ModelAdvicePick[];
-  fit?: { status: string } | null;
+  fit?: { status: string; needGb?: number | null } | null;
+  engineMissing?: EngineMissing | null;
 }
 
 /**
@@ -30,5 +31,23 @@ export function openingModel<T extends Row>(
     return undefined;
   };
   const runs = rows.filter((row) => usable(row) && row.fit?.status !== "wont-fit");
-  return recommended(runs) ?? runs[0] ?? recommended(rows) ?? null;
+  return recommended(runs) ?? runs[0] ?? recommended(rows) ?? emptyPick(rows, jobs)?.least ?? null;
+}
+
+/** Why no model is recommended: `blocked`, the smallest that would fit but runs on an engine the app cannot install here,
+ * and `least`, the one that needs the least memory among those that can be used. */
+export interface EmptyPick<T> {
+  blocked: T | null;
+  least: T | null;
+}
+
+/** Null when a model is recommended for one of these jobs, when one fits without being ranked, or before the fits are
+ * known. */
+export function emptyPick<T extends Row>(rows: readonly T[], jobs: readonly AdviceJob[]): EmptyPick<T> | null {
+  if (rows.some((row) => row.advice?.some((pick) => jobs.includes(pick.job)))) return null;
+  const sized = rows.filter((row) => row.fit?.needGb != null).sort((a, b) => a.fit!.needGb! - b.fit!.needGb!);
+  const off = (row: T) => Boolean(row.engineMissing && !row.engineMissing.installable);
+  const open = sized.filter((row) => !off(row));
+  if (sized.length === 0 || open.some((row) => row.fit!.status === "fits")) return null;
+  return { blocked: sized.find((row) => off(row) && row.fit!.status !== "wont-fit") ?? null, least: open[0] ?? null };
 }

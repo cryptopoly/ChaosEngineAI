@@ -4610,5 +4610,11 @@
   "waitingModel": {
     "imageStudio": null,
     "videoStudio": null
+  },
+  "emptyPick": {
+    "pictures": null,
+    "clips": null,
+    "engine": null,
+    "least": null
   }
 }

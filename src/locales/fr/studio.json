@@ -4610,5 +4610,11 @@
   "waitingModel": {
     "imageStudio": "Ouvrir le Studio image",
     "videoStudio": "Ouvrir le Studio vidéo"
+  },
+  "emptyPick": {
+    "pictures": "Aucun modèle d’image ne convient bien à cet ordinateur.",
+    "clips": "Aucun modèle de clip ne convient bien à cet ordinateur.",
+    "engine": "{model} conviendrait. {reason}",
+    "least": "{model} demande le moins de mémoire, environ {size} : il peut fonctionner à petite taille, ou pas du tout."
   }
 }

@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { EngineMissingNotice } from "../../components/EngineMissingNotice";
 import { MfluxEngineBanner } from "../../components/MfluxEngineBanner";
 import { ModelAdviceLine } from "../../components/studio/ModelAdvice";
+import { EmptyPickNote } from "../../components/studio/EmptyPickNote";
 import { adviceOptionLabel, recommendedFamiliesFirst, recommendedFor } from "../../components/studio/adviceText";
 import { engineStatusText } from "../../components/studio/engineText";
 import { StudioStatusLine } from "../../components/studio/StudioStatusLine";
@@ -34,7 +35,7 @@ interface ImageStudioModelHeaderProps {
   hasPictures: boolean;
   /** The first catalogue and runtime answers have not arrived yet: say so instead of "No models installed". */
   checking?: boolean;
-  onGetModel: (pick: ModelAdvicePick) => void;
+  onGetModel: (pick?: ModelAdvicePick) => void;
   mfluxInstall: UseMfluxInstallReturn;
 }
 
@@ -144,6 +145,7 @@ export function ImageStudioModelHeader({
         onSwitch={onSelectedImageModelIdChange}
         quiet
       />
+      <EmptyPickNote kind="image" rows={rows} jobs={["pictures", "pictures-look"]} onOpenModels={onGetModel} />
       <MfluxEngineBanner
         modelNeedsMflux={Boolean(selectedImageVariant?.runtime?.toLowerCase().includes("mflux"))}
         install={mfluxInstall}

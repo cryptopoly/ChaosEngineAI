@@ -4610,5 +4610,11 @@
   "waitingModel": {
     "imageStudio": "打开图像工作室",
     "videoStudio": "打开视频工作室"
+  },
+  "emptyPick": {
+    "pictures": "这里没有适合这台电脑的图片模型。",
+    "clips": "这里没有适合这台电脑的视频模型。",
+    "engine": "{model} 本可适合。{reason}",
+    "least": "{model} 需要的内存最少，约 {size}：小尺寸下也许能运行，也可能无法运行。"
   }
 }

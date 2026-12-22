@@ -584,6 +584,10 @@ def _run_install(extras: list[str]) -> None:
 
         _JOB.enter("creating-venv")
         if VOICE_VENV_DIR.exists() and not venv_python().exists():
+            if os.environ.get("CHAOSENGINE_VOICE_VENV") and any(VOICE_VENV_DIR.iterdir()) and not (VOICE_VENV_DIR / "pyvenv.cfg").is_file():
+                # A folder the user named may hold other files: never delete those.
+                raise RuntimeError(f"{VOICE_VENV_DIR} is not empty and is not a Python environment, so it was left "
+                                   "alone. Point CHAOSENGINE_VOICE_VENV at a new or empty folder.")
             shutil.rmtree(VOICE_VENV_DIR, ignore_errors=True)  # a broken earlier attempt
         if not venv_python().exists():
             _run([_base_python(), "-m", "venv", str(VOICE_VENV_DIR)])

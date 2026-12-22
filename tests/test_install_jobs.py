@@ -563,6 +563,22 @@ class PackInstallTests(_Box):
                 self._go(len(pack.steps), "[1, 2]")
                 self.assert_becomes(self._status, self._ended(at, "error", log=[*log, "[1, 2]"], error=f"The {words} check printed no versions."))
 
+    def test_a_folder_the_user_named_for_the_voice_runtime_is_never_emptied(self) -> None:
+        """Its own folder is: a removal that a locked file cut short leaves one without a ``pyvenv.cfg``."""
+        for named, words in (("/a/folder", "not a Python environment"), ("", "exited with code 1")):
+            with self.subTest(named), mock.patch.dict(os.environ, {"CHAOSENGINE_VOICE_VENV": named}):
+                self._prepare("voice")
+                notes = self.at / "venv" / "notes.txt"
+                notes.parent.mkdir()
+                notes.touch()
+                self._go(1, code=1)
+                self.checked.set()
+                self._start()
+                self.assert_becomes(lambda: {"ended": not self._status()["running"], "startedAt": 1, "finishedAt": self._status()["finishedAt"]},
+                                    {"ended": True, "startedAt": True, "finishedAt": True})
+                self.assertIn(words, self._status()["error"])
+                self.assertEqual((notes.exists(), len(self.commands)), (True, 0) if named else (False, 1))
+
     def test_the_ace_music_download_shows_its_share_and_can_be_cancelled(self) -> None:
         self._prepare("ACE Music")
         pack = music_acemusic_env

@@ -237,6 +237,16 @@ test("closed groups show their summary; a changed group shows the mark and Reset
   await expect(options.getByRole("textbox", { name: "Negative prompt" })).toHaveValue("");
 });
 
+test("the reminder to write a prompt goes away as soon as one is typed (M16)", async ({ page }) => {
+  await mockImageWorld(page);
+  await openStudio(page);
+  const reminder = page.getByText("Write a prompt before generating.");
+  await page.getByRole("button", { name: "Generate image" }).click();
+  await expect(reminder).toBeVisible();
+  await page.getByRole("textbox", { name: "Prompt", exact: true }).fill("A");
+  await expect(reminder).toHaveCount(0);
+});
+
 for (const [key, size] of Object.entries({ s: { width: 1100, height: 760 }, m: { width: 375, height: 812 } })) {
   test(`size ${key}: the form and the result do not overlap and Generate is reachable`, async ({ page }) => {
     await page.setViewportSize(size);

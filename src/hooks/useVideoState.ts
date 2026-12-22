@@ -61,6 +61,7 @@ import type { DiscoverSort } from "../types/image";
 import { compareDiscoverVariants } from "../utils";
 import type { InputImage } from "../components/InputImagePicker";
 import { useLtx2Install } from "./useLtx2Install";
+import { usePromptReminder } from "./usePromptReminder";
 import {
   DEFAULT_VIDEO_FPS,
   DEFAULT_VIDEO_GUIDANCE,
@@ -93,6 +94,7 @@ export function useVideoState(
   const deferredVideoDiscoverSearch = useDeferredValue(videoDiscoverSearchInput);
   const [selectedVideoModelId, setSelectedVideoModelId] = useState("");
   const [videoPrompt, setVideoPrompt] = useState("");
+  const askForPrompt = usePromptReminder(videoPrompt, setError);
   const [videoNegativePrompt, setVideoNegativePrompt] = useState(DEFAULT_VIDEO_NEGATIVE_PROMPT);
   const [videoStartImage, setVideoStartImage] = useState<InputImage | null>(null);
   const [videoEndImage, setVideoEndImage] = useState<InputImage | null>(null);
@@ -595,7 +597,7 @@ export function useVideoState(
     }
     const trimmedPrompt = videoPrompt.trim();
     if (!trimmedPrompt) {
-      setError("Write a prompt before generating.");
+      askForPrompt();
       return;
     }
     const parsedSeed = videoUseRandomSeed ? null : Number(videoSeedInput);

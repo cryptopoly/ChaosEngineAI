@@ -35,6 +35,7 @@ import {
 
 import { useImageUpscale } from "./useImageUpscale";
 import { useMfluxInstall } from "./useMfluxInstall";
+import { usePromptReminder } from "./usePromptReminder";
 import { IMAGE_RATIO_PRESETS, IMAGE_QUALITY_PRESETS } from "../constants";
 import {
   flattenImageVariants,
@@ -99,6 +100,7 @@ export function useImageState(
   const deferredImageDiscoverSearch = useDeferredValue(imageDiscoverSearchInput);
   const [selectedImageModelId, setSelectedImageModelId] = useState("");
   const [imagePrompt, setImagePrompt] = useState("");
+  const askForPrompt = usePromptReminder(imagePrompt, setError);
   const [imageNegativePrompt, setImageNegativePrompt] = useState("");
   const [imageReferences, setImageReferences] = useState<InputImage[]>([]);
   const [imageReferenceStrength, setImageReferenceStrength] = useState(0.4);
@@ -515,7 +517,7 @@ export function useImageState(
     const modelId = overrides?.modelId ?? selectedImageModelId;
     const prompt = (overrides?.prompt ?? imagePrompt).trim();
     if (!modelId) { setError("Choose an image model first."); return; }
-    if (!prompt) { setError("Write a prompt before generating."); return; }
+    if (!prompt) { askForPrompt(); return; }
     const seed =
       overrides && "seed" in overrides
         ? overrides.seed ?? null

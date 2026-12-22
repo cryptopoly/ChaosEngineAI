@@ -6,7 +6,7 @@ stored in ``settings.json`` under ``hfCachePath``; the Tauri shell reads it
 before spawning the backend and injects ``HF_HOME`` so every subsequent
 ``snapshot_download`` lands on the new drive.
 
-This module exposes three things:
+This module exposes:
 
 1. ``GET /api/settings/storage`` — current + effective path, disk usage on
    both the current path's drive and the configured override's drive (so
@@ -14,18 +14,12 @@ This module exposes three things:
    total bytes currently under the HF hub tree so the Move button can show
    "Move 163 GB".
 
-2. ``POST /api/settings/storage/move`` — kick off a background copy of the
-   current HF hub tree to a new root, preserving the ``blobs/`` +
-   ``snapshots/<commit>/`` symlink layout that HuggingFace relies on.
-   Returns immediately with a job handle; progress is polled via...
+2. ``POST /api/settings/storage/move`` — move the models to a new root in the
+   background (``helpers/model_move.py``) and save that root as the setting.
+   ``/move/cancel`` stops it.
 
 3. ``GET /api/settings/storage/move/status`` — snapshot of the running
    move's phase + byte progress. Safe to poll at 1 Hz.
-
-The move worker is deliberately copy-then-delete rather than ``os.rename``:
-the source and destination are typically on different drives, which forces
-``rename`` to fall back to a full copy anyway, and the two-phase approach
-lets us verify the copy landed before touching the source.
 """
 
 from __future__ import annotations
@@ -33,15 +27,13 @@ from __future__ import annotations
 import os
 import shutil
 import sys
-import threading
-import time
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from backend_service.helpers import model_move
 from backend_service.i18n import localized_detail
 from backend_service.helpers.discovery import _path_size_bytes
 from backend_service.helpers.huggingface import _hf_hub_cache_root
@@ -182,7 +174,7 @@ def storage_settings(request: Request) -> dict[str, Any]:
         "lmstudioDir": str(state.settings.get("lmstudioDir") or ""),
         "currentHubSizeBytes": current_hub_size,
         "currentFreeBytes": current_free,
-        "moveJob": _MOVE_JOB.to_dict(),
+        "moveJob": model_move.JOB.to_dict(),
     }
 
 
@@ -262,284 +254,59 @@ def update_storage_path(request: Request, body: UpdateStoragePath) -> dict[str, 
 
 
 # ------------------------------------------------------------------
-# Move job — dataclass + thread (mirrors _GpuBundleJobState)
+# Model move
 # ------------------------------------------------------------------
-
-
-@dataclass
-class _ModelMoveJobState:
-    id: str = ""
-    phase: str = "idle"  # idle | preflight | copying | cleanup | done | error
-    message: str = ""
-    sourcePath: str | None = None
-    destinationPath: str | None = None
-    bytesTotal: int = 0
-    bytesCopied: int = 0
-    filesTotal: int = 0
-    filesCopied: int = 0
-    currentEntry: str | None = None
-    error: str | None = None
-    startedAt: float = 0.0
-    finishedAt: float = 0.0
-    done: bool = False
-
-    def to_dict(self) -> dict[str, Any]:
-        percent = 0.0
-        if self.bytesTotal > 0:
-            percent = min(100.0, (self.bytesCopied / self.bytesTotal) * 100.0)
-        return {
-            "id": self.id,
-            "phase": self.phase,
-            "message": self.message,
-            "sourcePath": self.sourcePath,
-            "destinationPath": self.destinationPath,
-            "bytesTotal": self.bytesTotal,
-            "bytesCopied": self.bytesCopied,
-            "percent": round(percent, 1),
-            "filesTotal": self.filesTotal,
-            "filesCopied": self.filesCopied,
-            "currentEntry": self.currentEntry,
-            "error": self.error,
-            "startedAt": self.startedAt,
-            "finishedAt": self.finishedAt,
-            "done": self.done,
-        }
-
-
-_MOVE_JOB = _ModelMoveJobState()
-_MOVE_LOCK = threading.Lock()
 
 
 class StartMoveRequest(BaseModel):
     destinationPath: str
-    # When true, the source tree is deleted after a successful copy. Default
-    # True because the typical ask is "free up space on C:". Users who want a
-    # copy (e.g. backup before migration) can pass false.
-    deleteSourceAfter: bool = True
-
-
-def _count_bytes_and_files(root: Path) -> tuple[int, int]:
-    """Walk ``root`` and sum up real blob sizes — dedupes symlinks by target.
-
-    HF's hub tree is ~80% symlinks (``snapshots/<commit>/filename`` →
-    ``blobs/<hash>``), so the naive ``getsize`` pass would double-count
-    every blob. We count each inode exactly once to get an accurate
-    "total bytes to copy" estimate.
-    """
-    total_bytes = 0
-    total_files = 0
-    seen_inodes: set[tuple[int, int]] = set()
-    if not root.exists():
-        return 0, 0
-    for dirpath, _dirnames, filenames in os.walk(root, followlinks=False):
-        for name in filenames:
-            path = Path(dirpath) / name
-            try:
-                stat = path.stat(follow_symlinks=False)
-            except OSError:
-                continue
-            key = (stat.st_dev, stat.st_ino)
-            if key in seen_inodes:
-                continue
-            seen_inodes.add(key)
-            total_files += 1
-            try:
-                total_bytes += stat.st_size
-            except OSError:
-                continue
-    return total_bytes, total_files
-
-
-def _copy_hub_tree(
-    source_hub: Path,
-    dest_hub: Path,
-    state: _ModelMoveJobState,
-) -> None:
-    """Walk ``source_hub``, recreating it at ``dest_hub`` one file at a time.
-
-    We use ``copy2`` for regular files (preserving mtime) and re-create
-    symlinks with ``os.symlink`` (not ``copy2``, which would resolve them
-    into duplicate copies and explode the disk footprint). Directory
-    structure is created lazily via ``mkdir(parents=True)``.
-    """
-    for dirpath, dirnames, filenames in os.walk(source_hub, followlinks=False):
-        rel = Path(dirpath).relative_to(source_hub)
-        target_dir = dest_hub / rel
-        target_dir.mkdir(parents=True, exist_ok=True)
-        for name in dirnames:
-            # Create subdir early so symlinks whose targets sit under them
-            # don't race ahead of the parent directory existing.
-            (target_dir / name).mkdir(parents=True, exist_ok=True)
-        for name in filenames:
-            src = Path(dirpath) / name
-            dst = target_dir / name
-            state.currentEntry = str(rel / name) if str(rel) != "." else name
-            try:
-                if src.is_symlink():
-                    link_target = os.readlink(src)
-                    # Re-point relative symlinks at the new blob location —
-                    # HF snapshots use paths like "../../blobs/<hash>" which
-                    # are stable under relocation as long as the tree
-                    # structure is preserved.
-                    if dst.exists() or dst.is_symlink():
-                        dst.unlink()
-                    os.symlink(link_target, dst)
-                    state.filesCopied += 1
-                else:
-                    shutil.copy2(src, dst)
-                    try:
-                        size = src.stat().st_size
-                    except OSError:
-                        size = 0
-                    state.bytesCopied += size
-                    state.filesCopied += 1
-            except OSError as exc:
-                # Surface the first real failure as the job error — pip-style
-                # silent-skip would leave the dest incomplete and the user
-                # would only discover the gap on next preload.
-                raise RuntimeError(f"Copy failed for {src}: {exc}") from exc
-
-
-def _move_job_worker(
-    source_hub: Path,
-    dest_root: Path,
-    dest_hub: Path,
-    delete_source: bool,
-    state: _ModelMoveJobState,
-) -> None:
-    """Background worker for the HF hub tree move.
-
-    Phases:
-      1. preflight — total bytes + free-space check on destination drive
-      2. copying — walk source, create symlinks / copy blobs
-      3. cleanup — ``rmtree`` the source (if ``delete_source`` is True)
-
-    On any OSError mid-copy we abort and surface the error; the partial
-    destination tree is left in place so the user can inspect / resume.
-    """
-    try:
-        state.phase = "preflight"
-        state.message = "Measuring current HF hub size"
-        total_bytes, total_files = _count_bytes_and_files(source_hub)
-        state.bytesTotal = total_bytes
-        state.filesTotal = total_files
-
-        if total_bytes == 0:
-            # Nothing to copy — just create the dest tree so subsequent
-            # downloads have somewhere to land, and mark done.
-            dest_hub.mkdir(parents=True, exist_ok=True)
-            state.phase = "done"
-            state.message = "Source HF cache was empty — nothing to move."
-            state.done = True
-            state.finishedAt = time.time()
-            return
-
-        free = _free_bytes_on_drive(dest_root)
-        # Leave 1 GB headroom so we don't fill the drive exactly and block
-        # other writes mid-copy.
-        headroom = 1_000_000_000
-        if free is not None and free < (total_bytes + headroom):
-            required_gb = (total_bytes + headroom) / 1_000_000_000
-            free_gb = free / 1_000_000_000
-            raise RuntimeError(
-                f"Destination drive has {free_gb:.1f} GB free but the move needs "
-                f"{required_gb:.1f} GB (models + 1 GB headroom). Free up space "
-                "and try again."
-            )
-
-        state.phase = "copying"
-        state.message = f"Copying {total_files:,} files to {dest_hub}"
-        dest_hub.mkdir(parents=True, exist_ok=True)
-        _copy_hub_tree(source_hub, dest_hub, state)
-
-        if delete_source:
-            state.phase = "cleanup"
-            state.message = f"Removing original tree at {source_hub}"
-            state.currentEntry = None
-            shutil.rmtree(source_hub, ignore_errors=False)
-
-        state.phase = "done"
-        state.message = (
-            f"Moved {total_files:,} files ({state.bytesCopied / 1_000_000_000:.1f} GB) "
-            f"to {dest_hub}. Restart the backend to start downloading there."
-        )
-        state.done = True
-        state.finishedAt = time.time()
-    except Exception as exc:  # noqa: BLE001 — surface every failure via state
-        state.phase = "error"
-        state.message = str(exc) or f"{type(exc).__name__} (no message)"
-        state.error = state.message
-        state.done = True
-        state.finishedAt = time.time()
+    # Delete the old copies once every one has been checked at the new place. Off unless the caller asks for it.
+    deleteSourceAfter: bool = False
 
 
 @router.post("/api/settings/storage/move")
 def start_model_move(request: Request, body: StartMoveRequest) -> dict[str, Any]:
-    """Kick off a background copy of the running backend's HF hub tree to a
-    new root. Returns immediately with the job state; poll ``/move/status``
-    for progress. Calling again while a move is running returns the running
-    job's state rather than starting a new one — we deliberately can't have
-    two moves fighting over the same source tree.
-    """
+    """Move the models this backend uses to a new root and make it the setting. Answers at once with the job; poll
+    ``/move/status``. While a move runs, this answers with that one."""
+    from backend_service.models import UpdateSettingsRequest
+
+    state = request.app.state.chaosengine
     dest_root = _validate_target_path(body.destinationPath)
     dest_hub = _hub_tree(dest_root)
-
-    # Source = whatever HF hub the running process is actually writing to.
-    # This is deliberately independent of the saved ``hfCachePath`` — users
-    # frequently change the setting, then click Move, and expect "copy my
-    # current models to the new path I just saved".
+    # The folder this process reads and writes, whatever path is saved for the next start.
     source_hub = _hf_hub_cache_root()
 
-    try:
-        source_hub_resolved = source_hub.resolve()
-    except OSError:
-        source_hub_resolved = source_hub
-    if source_hub_resolved == dest_hub.resolve() if dest_hub.exists() else dest_hub:
-        raise HTTPException(
-            status_code=400,
-            detail=localized_detail(
-                request,
-                "Source and destination resolve to the same path — nothing to move.",
-            ),
+    fixed = os.environ.get("HUGGINGFACE_HUB_CACHE") or os.environ.get("HF_HUB_CACHE")
+    if fixed and fixed != os.environ.get("HF_HOME"):  # the desktop shell sets both alike (backend.rs)
+        raise HTTPException(status_code=409, detail=localized_detail(
+            request, "The model folder is set by the HF_HUB_CACHE environment variable on this computer. Change it "
+                     "there: a folder chosen here would not be used."))
+    if model_move.overlaps(source_hub, dest_hub):
+        raise HTTPException(status_code=400, detail=localized_detail(
+            request, "The new folder is the current one, or one of the two is inside the other. Choose another folder."))
+
+    with state._lock:  # a download takes its repo under this lock too, so none can start in between
+        busy = [repo for repo, record in state._downloads.items() if record.get("state") == "downloading"]
+        if busy:
+            raise HTTPException(status_code=409, detail=localized_detail(
+                request, "A download is running. Pause it or let it finish, then move the models."))
+        job = model_move.start(
+            source_hub, dest_root, dest_hub, delete_source=body.deleteSourceAfter,
+            save=lambda: state.update_settings(UpdateSettingsRequest(hfCachePath=str(dest_root))),
+            log=lambda level, message: state.add_log("settings", level, message),
         )
+    state.add_log("settings", "info",
+                  f"Model move: {source_hub} -> {dest_hub} (delete the old copies: {body.deleteSourceAfter})")
+    return job.to_dict()
 
-    with _MOVE_LOCK:
-        if _MOVE_JOB.phase in {"preflight", "copying", "cleanup"}:
-            return _MOVE_JOB.to_dict()
 
-        _MOVE_JOB.id = f"model-move-{int(time.time() * 1000)}"
-        _MOVE_JOB.phase = "preflight"
-        _MOVE_JOB.message = "Starting model move"
-        _MOVE_JOB.sourcePath = str(source_hub)
-        _MOVE_JOB.destinationPath = str(dest_hub)
-        _MOVE_JOB.bytesTotal = 0
-        _MOVE_JOB.bytesCopied = 0
-        _MOVE_JOB.filesTotal = 0
-        _MOVE_JOB.filesCopied = 0
-        _MOVE_JOB.currentEntry = None
-        _MOVE_JOB.error = None
-        _MOVE_JOB.startedAt = time.time()
-        _MOVE_JOB.finishedAt = 0.0
-        _MOVE_JOB.done = False
-
-        thread = threading.Thread(
-            target=_move_job_worker,
-            args=(source_hub, dest_root, dest_hub, body.deleteSourceAfter, _MOVE_JOB),
-            name="chaosengine-model-move",
-            daemon=True,
-        )
-        thread.start()
-
-    state_chaos = request.app.state.chaosengine
-    state_chaos.add_log(
-        "settings",
-        "info",
-        f"Model move started: {source_hub} -> {dest_hub} (delete_source={body.deleteSourceAfter})",
-    )
-    return _MOVE_JOB.to_dict()
+@router.post("/api/settings/storage/move/cancel")
+def cancel_model_move() -> dict[str, Any]:
+    """Stop the copy. ``cancelled`` is false when nothing runs or everything is copied already."""
+    return {"cancelled": model_move.cancel(), "moveJob": model_move.JOB.to_dict()}
 
 
 @router.get("/api/settings/storage/move/status")
 def model_move_status() -> dict[str, Any]:
     """Snapshot of the running (or last-completed) move job. Safe to poll."""
-    return _MOVE_JOB.to_dict()
+    return model_move.JOB.to_dict()

@@ -40,7 +40,7 @@ from typing import TYPE_CHECKING, Any, Callable
 
 from fastapi import HTTPException
 
-from backend_service.helpers import hub_selection
+from backend_service.helpers import hub_selection, model_move
 from backend_service.helpers.formatting import _bytes_to_gb
 from backend_service.helpers.huggingface import (
     _HF_REPO_PATTERN,
@@ -131,6 +131,9 @@ def start_download(
                     detail="Another download from this repository is running. Pause it before picking a different file.",
                 )
             return previous
+        moving = model_move.blocks_downloads()
+        if moving:
+            raise HTTPException(status_code=409, detail=moving)
         state._downloads[repo] = {
             "repo": repo,
             "progress": 0.0,

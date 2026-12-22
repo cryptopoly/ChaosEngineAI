@@ -279,7 +279,10 @@ def _hash_file(path: Path, digest: Any, cancel: threading.Event | None = None) -
 def download_file(url: str, target: Path, size: int, sha256: str, *, opener: Callable[..., Any] | None = None,
                   on_bytes: Callable[[int], None] | None = None, cancel: threading.Event | None = None) -> None:
     """Fetch ``url`` to ``target`` through ``target.part``, resuming a part left by a cancel (HTTP Range). The file is
-    kept only when its byte count and SHA-256 match; otherwise the part is removed and ``RuntimeError`` raised."""
+    kept only when its byte count and SHA-256 match; otherwise ``RuntimeError`` is raised. With a ``__cause__`` the
+    connection failed or ended early, and the part stays for a resume; without one the file is another one (longer, or
+    another SHA-256) and the part is removed."""
+    import http.client  # noqa: PLC0415
     import urllib.request  # noqa: PLC0415
 
     opener = opener or urllib.request.urlopen
@@ -297,7 +300,11 @@ def download_file(url: str, target: Path, size: int, sha256: str, *, opener: Cal
         {"Range": f"bytes={have}-"} if have else {})})
     try:
         with opener(request, timeout=60) as response:
-            if have and getattr(response, "status", 200) != 206:  # the server ignored the range: start again
+            whole = getattr(response, "status", 200) != 206
+            announced = (getattr(response, "headers", None) or {}).get("Content-Length")
+            if whole and announced and int(announced) < size:  # another page in its place, such as a network's sign-in
+                raise ConnectionError(f"the answer has {announced} bytes instead of {size}")
+            if have and whole:  # the server ignored the range: start again
                 digest, have = hashlib.sha256(), 0
                 part.unlink(missing_ok=True)
                 if on_bytes is not None:
@@ -306,17 +313,21 @@ def download_file(url: str, target: Path, size: int, sha256: str, *, opener: Cal
                 for block in iter(lambda: response.read(1 << 20), b""):
                     if cancel is not None and cancel.is_set():
                         raise InstallCancelled("Install cancelled.")
+                    have += len(block)
+                    if have > size:
+                        break
                     out.write(block)
                     digest.update(block)
-                    have += len(block)
                     if on_bytes is not None:
                         on_bytes(have)
-    except OSError as exc:  # the part stays for a resume
+        if have < size:
+            raise ConnectionError(f"the connection ended after {have} of {size} bytes")
+    except (OSError, http.client.HTTPException) as exc:  # the part stays for a resume
         raise RuntimeError(f"Could not download {target.name} ({exc}).") from exc
     if have != size or digest.hexdigest() != sha256:
         part.unlink(missing_ok=True)
-        what = f"{have} bytes, expected {size}" if have != size else "a different SHA-256 than the pinned one"
-        raise RuntimeError(f"{target.name} came down as {what}; nothing was kept.")
+        what = f"is longer than {size} bytes" if have > size else "has a different SHA-256 than the pinned one"
+        raise RuntimeError(f"{target.name} {what}; nothing was kept.")
     os.replace(part, target)
 
 

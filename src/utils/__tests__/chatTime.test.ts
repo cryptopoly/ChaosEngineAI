@@ -12,6 +12,9 @@ import {
 // Built from local parts so the expected text does not depend on the machine's time zone.
 const at = (y: number, mo: number, d: number, h: number, mi: number, s = 0) => new Date(y, mo - 1, d, h, mi, s).getTime();
 
+// The tests run in Node; the app's own TypeScript settings know only the browser.
+declare const process: { env: Record<string, string | undefined> };
+
 describe("formatClock", () => {
   const now = at(2026, 11, 9, 12, 0);
 

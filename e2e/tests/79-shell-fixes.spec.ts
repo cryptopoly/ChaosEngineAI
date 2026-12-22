@@ -117,6 +117,47 @@ test.describe("Restart asks first when work would be lost (SC-11)", () => {
       await expect(dialog).toHaveCount(0);
     });
   }
+
+  test("Settings > Storage: a saved model or data folder restarts the backend only after a yes", async ({ page }) => {
+    const world = await mockRestart(page);
+    world.work = { ...idle, jobs: [{ kind: "image", label: "Qwen-Image 2.1", step: 4, totalSteps: 40 }] };
+    const move = { phase: "idle", percent: 0, bytesCopied: 0, bytesTotal: 0, done: false, errorCode: null, error: null, notMoved: [] };
+    const storage = {
+      configuredPath: "", effectivePath: "/old", effectiveHubPath: "/old/hub", defaultPath: "/old", lmstudioDir: "",
+      currentHubSizeBytes: 0, currentFreeBytes: 5e9, moveJob: move as Record<string, unknown>,
+    };
+    await page.route("**/api/settings/storage", (route) => {
+      if (route.request().method() === "GET") return route.fulfill({ json: storage });
+      storage.configuredPath = "/new";
+      return route.fulfill({ json: { configuredPath: "/new", restartRequired: true } });
+    });
+    await page.route("**/api/settings/storage/notices", (route) =>
+      route.fulfill({ json: { dataFolder: { path: "/data", isDefault: false, nextPath: "/data-next", nextBringsChats: true }, notices: [] } }));
+    await openTop(page, "Settings");
+    await page.locator(".settings-subtab-bar [role=tab]", { hasText: "Storage" }).click();
+    const dialog = page.getByRole("alertdialog");
+    const asksFirst = async () => {
+      await expect(dialog).toContainText("Image: Qwen-Image 2.1, step 4 of 40");
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+      await expect(dialog).toHaveCount(0);
+      expect(world.restarts).toBe(0);
+    };
+
+    await page.getByLabel("Override path (requires restart)").fill("/new");
+    await page.getByRole("button", { name: "Save and restart" }).click();
+    await asksFirst();
+    // The path is saved; the restart it waits for is offered in both panels.
+    await expect(page.getByText("Path saved.")).toBeVisible();
+    const buttons = page.getByRole("button", { name: "Restart backend now" });
+    await expect(buttons).toHaveCount(2);
+    for (const i of [0, 1]) {
+      await buttons.nth(i).click();
+      await asksFirst();
+    }
+    await buttons.first().click();
+    await dialog.getByRole("button", { name: "Restart" }).click();
+    await expect.poll(() => world.restarts).toBe(1);
+  });
 });
 
 test.describe("Chat header's Export menu (SC-14, SC-19)", () => {

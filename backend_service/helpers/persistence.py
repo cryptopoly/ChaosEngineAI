@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import time
+import uuid
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
@@ -197,15 +198,19 @@ def _save_benchmark_runs(runs: list[dict[str, Any]], path: Path) -> None:
 
 
 def _load_chat_sessions(path: Path, *, attempts: int = 20) -> list[dict[str, Any]]:
-    return [
+    sessions = [
         s
         for s in read_user_json(path, list, attempts=attempts) or []
         if isinstance(s, dict)
-        and s.get("id")
-        and s.get("title")
         and s.get("id") not in LEGACY_SEEDED_CHAT_IDS
         and _session_has_persistable_content(s)
     ]
+    for session in sessions:  # one left out here would be gone at the next save
+        if not session.get("id"):
+            session["id"] = f"session-{uuid.uuid4().hex[:8]}"
+        if not str(session.get("title") or "").strip():
+            session["title"] = "New chat"  # the next message names it
+    return sessions
 
 
 # Each saved chat as it was at its last save, and its JSON text then. A reply changes one chat, and turning all of them

@@ -329,6 +329,25 @@ class UnreadableFileTests(_Folder):
                          [".location.json", "benchmark-history.json"])
 
 
+class NamelessChatTests(_Folder):
+    """BC-05: a chat without a title or an id is still the user's chat."""
+
+    def test_a_chat_without_a_title_or_an_id_is_kept(self):
+        path = self.dir / "chat-sessions.json"
+        no_title, no_id = chat("b"), chat("c")
+        del no_title["title"], no_id["id"]
+        saved = [chat("a", title=""), no_title, no_id, chat("d", title="  ", id=None), chat("e")]
+        path.write_text(json.dumps([*saved, {"title": "nothing in it", "messages": []}, "not a chat"]), encoding="utf-8")
+        chats = persistence._load_chat_sessions(path)
+        self.assertEqual([c["title"] for c in chats], ["New chat", "New chat", "c", "New chat", "e"])
+        self.assertEqual([chats[0]["id"], chats[1]["id"], chats[4]["id"]], ["a", "b", "e"])
+        self.assertEqual(len({c["id"] for c in chats}), 5)
+        for index in (2, 3):
+            self.assertRegex(chats[index]["id"], r"^session-[0-9a-f]{8}$")
+        persistence._save_chat_sessions(chats, path)
+        self.assertEqual(persistence._load_chat_sessions(path), chats)
+
+
 class ManyChatsTests(_Folder):
     """BC-10: no chat is ever dropped; a large number of them is said, not cut."""
 

@@ -220,7 +220,8 @@ class PressureSignalTests(unittest.TestCase):
         swap = SimpleNamespace(used=int(swap_used_gb * self.GB), total=int(64 * self.GB))
         with mock.patch("psutil.virtual_memory", return_value=vm), \
                 mock.patch("psutil.swap_memory", return_value=swap), \
-                mock.patch.object(memory_gate, "_macos_reclaimable_gb", return_value=macos_level_gb):
+                mock.patch.object(memory_gate, "_macos_reclaimable_gb", return_value=macos_level_gb), \
+                mock.patch.object(memory_gate, "_worker_footprint_gb", return_value=0.0):  # not this test run's own
             return memory_gate.snapshot_memory_signals()
 
     def test_lingering_swap_does_not_raise_pressure(self):
@@ -481,8 +482,8 @@ class ChildPidsTests(unittest.TestCase):
         """A child that has a child of its own; returns the child's pid."""
         import subprocess
 
-        script = ("import subprocess, sys; p = subprocess.Popen([sys.executable, '-c', 'input()'], stdin=subprocess.PIPE);"
-                  "print(p.pid, flush=True); input()")
+        script = ("import subprocess, sys; p = subprocess.Popen([sys.executable, '-c', 'import sys; sys.stdin.read()'],"
+                  "stdin=subprocess.PIPE); print(p.pid, flush=True); sys.stdin.read()")
         child = subprocess.Popen([sys.executable, "-c", script], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
         def end() -> None:

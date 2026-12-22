@@ -779,6 +779,9 @@ def _music_failed(project_id: str) -> str | None:
     return job["error"]
 
 
+FOLDER_GONE = "The film's folder cannot be found. Put it back where it was, then carry on."
+
+
 class RestAdapter:
     """``read`` returns the app's own next move (``act``), a stop before any nudge (``before_nudge``: done, or a step
     that failed), or the nudge for the lead. ``busy`` holds the run while candidate pictures or a batch the owner
@@ -895,11 +898,15 @@ class RestAdapter:
 
     def read(self, *, goal: str, project_id: str | None, outcome: Any = None, last_reply: str = "",
              jobs: list[Any] | None = None, since: float = 0.0, renders_ok: bool = False) -> View:
+        from backend_service.storyboard.store import ProjectNotFound
+
         if not project_id:
             return View(before_nudge=(FAILED, "This run has no project."))
         try:
             project, film = self.load(project_id)
-        except Exception as exc:  # noqa: BLE001 - the project is gone or broken: the run stops and says so
+        except ProjectNotFound:
+            return View(project_id=project_id, before_nudge=(FAILED, FOLDER_GONE))
+        except Exception as exc:  # noqa: BLE001 - the project is broken: the run stops and says so
             return View(project_id=project_id, before_nudge=(FAILED, f"The project could not be read: {exc}"))
         store_ids = _marks(project, since, jobs or [])
         steps = plan(project, film, self._can_make, self._can_write, self._can_speak, self._sound_check)
@@ -935,6 +942,7 @@ class RestAdapter:
             return View(**base, act=lambda req: rest_stop.resume_paused(req, self.store(), project.id, film.batch_paused))
         gone = film.files_gone() if current in ("pictures", "clips") else None
         if gone:  # a picture the person chose or their own footage is not replaced by the run (ST-7)
+            _clips_failed(project)  # the clips failed for this: not said again once the files are back
             return View(**base, before_nudge=(FAILED, gone))
         if current == "pictures" and checks_to_fix(project, self._can_write):
             return View(**base, act=lambda req: fix_checks(req, self.store(), project.id, self._can_write,

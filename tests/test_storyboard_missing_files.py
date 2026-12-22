@@ -187,6 +187,33 @@ class LostInDoTheRest(LostCase):
         words = self.lose(self.lose(words, "clip"), "clip", shot=1)
         self.assertTrue(self.read(words).before_nudge[1].startswith("None of the film's pictures and clips can be found."))
 
+    def test_files_that_are_back_need_one_carry_on(self):
+        """The batch that failed with its files gone is not said again once they are back."""
+        project = self.film_of(self.new(shots=2))
+        project = self.make(project, "still")
+        rest._CLIPS_STARTED[project.id] = ["b_gone"]  # noqa: SLF001
+        self.addCleanup(rest._CLIPS_STARTED.pop, project.id, None)  # noqa: SLF001
+
+        def failed(p, _folder):
+            p.batches.append(BatchRecord(id="b_gone", what="clip", state="failed", results=[
+                BatchResult(shotId=s.id, kind="clip", state="failed", error="No such file") for s in p.shots]))
+
+        self.store.mutate(project.id, None, failed, "test", reversible=False)
+        media = self.folder(project) / "media"
+        away = media.with_name("away")
+        media.rename(away)
+        self.assertIn("can be found", self.read(project).before_nudge[1])
+        away.rename(media)
+        view = self.read(project)
+        self.assertIsNone(view.before_nudge)
+        self.assertIsNotNone(view.act)
+
+    def test_a_folder_that_is_gone_is_said_in_plain_words(self):
+        project = self.film_of(self.new(shots=1))
+        self.folder(project).rename(self.folder(project).with_name("moved"))
+        self.assertEqual(self.read(project).before_nudge,
+                         ("step_failed", "The film's folder cannot be found. Put it back where it was, then carry on."))
+
     def test_the_leads_own_run_stops_too(self):
         project = self.lose(self.make(self.film_of(self.new(shots=2)), "still"), "still")
         view = StoryboardAdapter(reader=lambda _pid: self.film(project)).read(

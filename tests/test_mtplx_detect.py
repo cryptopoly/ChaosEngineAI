@@ -7,9 +7,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from backend_service.helpers.discovery import _mlx_mtp_heads
+from backend_service.helpers.discovery import _discover_local_models, _gguf_mtp_heads, _mlx_mtp_heads
 from backend_service.inference import capabilities
-from backend_service.inference._mtp import MTP_MODEL_MAP, is_mtplx_only, is_mtplx_pack
+from backend_service.inference._mtp import MTP_MODEL_MAP, is_mtplx_only, is_mtplx_pack, model_has_mtp_tensors
+from tests.test_chat_memory_cuda import write_gguf
 
 
 class MtplxVersionTests(unittest.TestCase):
@@ -58,6 +59,64 @@ class MtpWeightProbeTests(unittest.TestCase):
 
     def test_unreadable_path_is_unknown(self) -> None:
         self.assertIsNone(_mlx_mtp_heads(str(Path(tempfile.mkdtemp()) / "missing")))
+
+
+PLAIN = [("token_embd.weight", [8, 8], 256), ("blk.0.attn_q.weight", [8, 8], 256)]
+HEADS = [*PLAIN, ("blk.1.nextn.eh_proj.weight", [8, 8], 256)]
+
+
+class GgufMtpHeadsTests(unittest.TestCase):
+    """The launch panel said "GGUF MTP" for a GGUF named so whose file has no such heads."""
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+
+    def _file(self, name: str, tensors: list, meta: dict | None = None) -> Path:
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_gguf(path, tensors, meta)
+        return path
+
+    def test_a_file_gets_the_answer_of_the_engine(self) -> None:
+        for name, tensors, meta, expected in (
+            ("Model-MTP-GGUF.Q4_K_M.gguf", PLAIN, None, False),
+            ("heads.gguf", HEADS, {"llama.nextn_predict_layers": 1}, True),
+            ("tensors-only.gguf", HEADS, None, True),
+            ("key-only.gguf", PLAIN, {"llama.nextn_predict_layers": 1}, True),  # a first shard: its heads are in the last
+            ("legacy.gguf", [*PLAIN, ("mtp_emb.weight", [8, 8], 256)], None, True),
+            ("other.gguf", [*PLAIN, ("blk.0.mtp_gate.weight", [8, 8], 256)], None, False),
+        ):
+            path = self._file(name, tensors, meta)
+            with self.subTest(name=name):
+                self.assertIs(_gguf_mtp_heads(path), expected)
+                self.assertIs(model_has_mtp_tensors(str(path)), expected)
+
+    def test_a_folder_is_judged_by_the_file_that_loads(self) -> None:
+        folder = self.root / "Model-MTP-GGUF"
+        self._file("Model-MTP-GGUF/Model-Q4_K_M.gguf", PLAIN)
+        self._file("Model-MTP-GGUF/mtp-Model.gguf", [*HEADS, ("blk.1.ffn_up.weight", [64, 64], 65536)])
+        self.assertIs(_gguf_mtp_heads(folder), False)
+        self._file("Heads/Model-Q4_K_M.gguf", HEADS)
+        self.assertIs(_gguf_mtp_heads(self.root / "Heads"), True)
+
+    def test_unreadable_is_unknown(self) -> None:
+        (self.root / "broken.gguf").write_bytes(b"GGUF")
+        (self.root / "empty").mkdir()
+        for name in ("broken.gguf", "empty", "missing"):
+            with self.subTest(name=name):
+                self.assertIsNone(_gguf_mtp_heads(self.root / name))
+
+    def test_the_scan_answers_from_the_header_it_read(self) -> None:
+        self._file("models/Model-MTP-GGUF.Q4_K_M.gguf", PLAIN)
+        self._file("models/heads.gguf", HEADS)
+        directories = [{"id": "d", "label": "Models", "path": str(self.root / "models"), "enabled": True}]
+        with mock.patch("backend_service.inference._mtp.model_has_mtp_tensors", wraps=model_has_mtp_tensors) as engine:
+            found = {item["name"]: item["mtpHeads"] for item in _discover_local_models(directories)}
+        self.assertEqual(found, {"Model-MTP-GGUF.Q4_K_M": False, "heads": True})
+        # Only the file that names MTP is opened a second time; the others are answered from the header read before.
+        self.assertEqual([Path(call.args[0]).name for call in engine.call_args_list], ["heads.gguf"])
 
 
 class MtplxCatalogTests(unittest.TestCase):

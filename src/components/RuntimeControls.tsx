@@ -42,6 +42,8 @@ interface RuntimeControlsProps {
   selectedModelRef?: string | null;
   selectedCanonicalRepo?: string | null;
   selectedModelName?: string | null;
+  /** What the library scan read in the selected model's file: false when it has no MTP heads, null when unknown. */
+  selectedMtpHeads?: boolean | null;
   /** The selected GGUF has a vision projector beside it: offer the Vision switch. */
   visionProjector?: boolean;
   /** Whether llama-server-turbo is installed (for RotorQuant/TurboQuant GGUF support). */
@@ -106,6 +108,7 @@ export function RuntimeControls({
   selectedModelRef,
   selectedCanonicalRepo,
   selectedModelName,
+  selectedMtpHeads,
   visionProjector,
   turboInstalled,
   turboUpdateAvailable,
@@ -164,7 +167,8 @@ export function RuntimeControls({
   // llama.cpp model whose repo carries baked-in MTP heads. The backend
   // gates `--spec-type` on the same `speculativeDecoding` flag, so this
   // toggle binds to it too. Shown only for applicable models (FU-034).
-  const ggufMtpModelSupported = isGgufBackend && isMtpGgufRepo(selectedCanonicalRepo ?? selectedModelRef);
+  // A name can say MTP while the file has no such heads: what the library scan read in it wins.
+  const ggufMtpModelSupported = isGgufBackend && selectedMtpHeads !== false && isMtpGgufRepo(selectedCanonicalRepo ?? selectedModelRef);
   // FU-089: every llama.cpp model has a speculative lane now — baked-in
   // MTP heads, a drafter file beside the GGUF (mtp- / dflash- / dspark- /
   // eagle3-; DFlash 2 drafters are dflash- files), or the draft-free

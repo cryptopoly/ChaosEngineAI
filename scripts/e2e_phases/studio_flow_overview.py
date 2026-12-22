@@ -1,7 +1,8 @@
 """Studio flow, Overview (WP1) against a live backend, with no model and nothing rendered: a new project's defaults
 carry a model for every kind (music, effects, the writer, null as Automatic and "none" as none), Overview's length
 choices save from 15 s to 5 min and anything from 5 to 600 s, longer or shorter is refused, the time estimates
-"What it takes" reads answer with a Measured or Estimated basis, and "Tidy it up for me" refuses an empty brief and,
+"What it takes" reads answer with a Measured or Estimated basis, two equal shots cost what each costs alone (so Clips,
+Export and Overview agree, ST-13), and "Tidy it up for me" refuses an empty brief and,
 with no chat model loaded, says so instead of guessing.
 
 Called from phase 7 of ``scripts/e2e_test_suite.py`` as ``check(suite)``; returns ``(status, reason, detail)``.
@@ -61,6 +62,19 @@ def check(suite: Any):
             code, est = api("POST", f"{base}/estimate", {"what": what, "shotIds": ids, "draft": draft})
             if code != 200 or (est or {}).get("basis") not in ("measured", "estimated", None):
                 return "fail", f"estimate {what} draft={draft}: HTTP {code} {est}", {}
+        op("add_shot", {"title": "Two", "stillPrompt": "a fox on the ice", "seconds": 5})
+        both = [shot["id"] for shot in project["shots"]]
+        costs = []
+        for shot_ids in ([both[0]], [both[1]], both):
+            code, est = api("POST", f"{base}/estimate", {"what": "clip", "shotIds": shot_ids, "draft": False})
+            costs.append((est or {}).get("seconds") if code == 200 else f"HTTP {code}")
+        one, two, total = costs
+        if (one, two) == (None, None):  # no time known for this model: then the total has none either
+            agree = total is None
+        else:
+            agree = all(isinstance(c, (int, float)) for c in costs) and one == two and abs(total - one - two) <= 1
+        if not agree:
+            return "fail", f"two equal shots cost {costs}: together they should cost the sum of each alone", {}
         code, out = api("POST", f"{base}/brief/tidy", {"brief": "   "})
         if code == 404:
             return "skip", "the brief writer is not in this build", {}
@@ -72,8 +86,8 @@ def check(suite: Any):
             code, out = api("POST", f"{base}/brief/tidy", {"brief": "a fox crosses a lake"})
             if code != 409 or ((out or {}).get("detail") or {}).get("code") != "no-model":
                 return "fail", f"tidy with no chat model loaded: HTTP {code} {out}", {}
-        return "pass", "", {"lengths": list(LENGTHS), "writerLoaded": bool(loaded)}
+        return "pass", "", {"lengths": list(LENGTHS), "writerLoaded": bool(loaded), "clipSeconds": costs}
     except AssertionError as exc:
         return "fail", str(exc), {}
     finally:
-        api("DELETE", f"/api/storyboard/projects/{pid}")
+        api("DELETE", f"/api/storyboard/projects/{pid}?revision={project['revision']}")

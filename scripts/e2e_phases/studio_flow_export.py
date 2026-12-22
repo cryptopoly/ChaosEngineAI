@@ -3,7 +3,9 @@ stops the export with "no shots", the sample film's check answers its three grou
 draft-size shots behind "Make N at full size"), Make N at full size's first step (``set_clip_size`` to full for those
 shots) saves and Undo puts the sizes back, the full-size estimate for those shots answers with a basis, and the
 film's length (``guide.length``) counts only what the export writes: a shot added with no clip is left out of
-``made`` but counted in ``planned``. The guide reads the spoken lines against the film (``guide.lines``, D0257): the
+``made`` but counted in ``planned``. An end card adds its own seconds, kept apart in ``length.cards`` so the length is
+compared without it (ST-14), and a film named by a description ("A 20 second trailer about bees") asks for a title
+instead of showing the description on that card, until it has one (ST-15). The guide reads the spoken lines against the film (``guide.lines``, D0257): the
 sample has none, so none runs late.
 
 Called from phase 7 of ``scripts/e2e_test_suite.py`` as ``check(suite)``; returns ``(status, reason, detail)``.
@@ -74,7 +76,24 @@ def check(suite: Any):
         planned = round(sum(float(shot["seconds"]) for shot in added["project"]["shots"]), 1)
         if new_id not in (length.get("leftOut") or []) or length.get("planned") != planned or not length.get("made", 0) < planned:
             return "fail", f"the film's length does not count only what the export writes: {length}", {}
-        return "pass", "", {"drafts": len(quality.get("draftShots") or []), "stops": readiness.get("stops"), "length": length}
+
+        def edit(revision: int, args: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+            code, out = api("POST", f"{base}/ops", {"revision": revision, "op": "edit_project", "args": args})
+            return (out["project"]["revision"], out.get("guide") or {}) if code == 200 else (0, {"error": f"HTTP {code} {out}"})
+
+        revision, carded = edit(added["project"]["revision"], {
+            "name": "A 20 second trailer about bees", "export": {"endCard": True, "endText": ""}})
+        with_card = carded.get("length") or {}
+        cards = with_card.get("cards") or 0
+        if cards <= 0 or abs(with_card.get("made", 0) - cards - length["made"]) > 0.11:
+            return "fail", f"an end card's seconds are not kept apart from the film's: {length} then {with_card or carded}", {}
+        if "endCard" not in ((carded.get("titleAsk") or {}).get("cards") or []):
+            return "fail", f"a film named by a description should be asked for a title for its end card: {carded.get('titleAsk')}", {}
+        _, titled = edit(revision, {"name": "The Bee Line"})
+        if titled.get("titleAsk"):
+            return "fail", f"a film with a title should not be asked for one: {titled.get('titleAsk') or titled}", {}
+        return "pass", "", {"drafts": len(quality.get("draftShots") or []), "stops": readiness.get("stops"), "length": length, "cards": cards}
     finally:
-        for pid in made:
-            api("DELETE", f"/api/storyboard/projects/{pid}")
+        for pid in made:  # a delete needs the project's current revision
+            _, body = api("GET", f"/api/storyboard/projects/{pid}")
+            api("DELETE", f"/api/storyboard/projects/{pid}?revision={((body or {}).get('project') or {}).get('revision')}")

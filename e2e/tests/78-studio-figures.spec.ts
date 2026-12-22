@@ -1,0 +1,296 @@
+import { mkdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import type { APIRequestContext, Page, Route } from "@playwright/test";
+import { test, expect } from "./fixtures";
+import { API_BASE, TOKEN, openProject, openProjectTab, seedProject, writeFixtureMedia } from "./helpers";
+
+// Full review, Studio: typed words save themselves (ST-11), and one job has one time on every screen (ST-12, ST-13,
+// ST-20). No model runs: the estimate route is stood in for with a price a picture and a clip.
+
+const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
+// Screenshots are kept only when E2E_SHOTS_DIR is set.
+const shotsDir = process.env.E2E_SHOTS_DIR;
+
+interface Film {
+  id: string; revision: number; name: string; plan?: { brief?: string } | null; undoStack: unknown[];
+  shots: Array<{ id: string; title: string; stillPrompt: string; seconds: number }>;
+}
+
+async function load(request: APIRequestContext, id: string): Promise<Film> {
+  const response = await request.get(`${API_BASE}/api/storyboard/projects/${id}`, { headers });
+  return ((await response.json()) as { project: Film }).project;
+}
+
+async function op(request: APIRequestContext, id: string, name: string, args: Record<string, unknown>): Promise<Film> {
+  const { revision } = await load(request, id);
+  const response = await request.post(`${API_BASE}/api/storyboard/projects/${id}/ops`, { headers, data: { revision, op: name, args } });
+  expect(response.ok(), `${name} -> ${response.status()} ${await response.text()}`).toBeTruthy();
+  return ((await response.json()) as { project: Film }).project;
+}
+
+/** Both themes at both window widths, for a person to look at. */
+async function shoot(page: Page, name: string): Promise<void> {
+  if (!shotsDir) return;
+  mkdirSync(shotsDir, { recursive: true });
+  const before = page.viewportSize()!;
+  for (const theme of ["dark", "light"]) {
+    await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
+    for (const width of [1400, 1100]) {
+      await page.setViewportSize({ width, height: 920 });
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: path.join(shotsDir, `${name}-${theme}-${width}.png`), fullPage: true });
+    }
+  }
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+  await page.setViewportSize(before);
+}
+
+test.use({ viewport: { width: 1400, height: 920 }, colorScheme: "dark" });
+
+test.describe("ST-11: typed words save themselves", () => {
+  test("the brief saves two seconds after the typing stops, as one Undo step, with the cursor where it was", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Brief Film" });
+    await op(request, film.id, "set_plan", { brief: "A lighthouse in a storm." });
+    const before = (await load(request, film.id)).undoStack.length;
+    await openProject(page, film.name, "Overview");
+    const brief = page.getByLabel("Brief");
+    await brief.click();
+    await brief.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(2, 2));
+    await page.keyboard.type("small white ", { delay: 60 });
+    expect((await load(request, film.id)).plan?.brief).toBe("A lighthouse in a storm."); // still typing: nothing sent
+    await expect.poll(async () => (await load(request, film.id)).plan?.brief, { timeout: 6000 }).toBe("A small white lighthouse in a storm.");
+    expect((await load(request, film.id)).undoStack.length).toBe(before + 1);
+    await expect(brief).toBeFocused();
+    expect(await brief.evaluate((el: HTMLTextAreaElement) => el.selectionStart)).toBe("A small white ".length);
+    // Leaving the field adds no second step, and one Undo takes the whole burst back.
+    await brief.blur();
+    await page.waitForTimeout(400);
+    expect((await load(request, film.id)).undoStack.length).toBe(before + 1);
+    await page.getByRole("button", { name: /^Undo/ }).first().click();
+    await expect(brief).toHaveValue("A lighthouse in a storm.");
+  });
+
+  test("a save on its way does not touch what is typed meanwhile", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Late Film", shots: 1, prompt: "a gate" });
+    await openProject(page, film.name, "Shots");
+    let slow = true;
+    await page.route(`**/api/storyboard/projects/${film.id}/ops`, async (route: Route) => {
+      if (slow) await new Promise((done) => setTimeout(done, 1500));
+      await route.continue();
+    });
+    const see = page.getByLabel("What we see in shot 1");
+    await see.click();
+    await page.keyboard.press("End");
+    const first = page.waitForRequest((r) => r.url().endsWith("/ops"));
+    await page.keyboard.type(" in fog");
+    await first;
+    await page.keyboard.type(", a lamp over it", { delay: 120 }); // longer than the slow answer takes
+    await expect(see).toHaveValue("a gate in fog, a lamp over it");
+    slow = false;
+    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt, { timeout: 8000 }).toBe("a gate in fog, a lamp over it");
+    await expect(see).toBeFocused();
+    await expect(page.locator(".unsaved-text")).toHaveCount(0);
+  });
+
+  test("words typed just before a reload are there after it", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Reload Film", shots: 1, prompt: "a gate" });
+    await openProject(page, film.name, "Shots");
+    await page.getByLabel("What we see in shot 1").click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" in fog");
+    // A first pause saves; what is typed after it leaves with the page (the browser has checked the address by then).
+    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt, { timeout: 6000 }).toBe("a gate in fog");
+    await page.keyboard.type(", at night");
+    await page.reload();
+    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt).toBe("a gate in fog, at night");
+  });
+
+  test("another window saved first: the pause shows the latest and keeps the words", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Windows Film", shots: 1, prompt: "a gate" });
+    await openProject(page, film.name, "Shots");
+    await op(request, film.id, "edit_shot", { shotId: (await load(request, film.id)).shots[0].id, stillPrompt: "a red gate" });
+    const see = page.getByLabel("What we see in shot 1");
+    await see.click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" in fog");
+    await expect(page.locator(".unsaved-text")).toContainText("a gate in fog", { timeout: 6000 });
+    await expect(see).toHaveValue("a red gate");
+    expect((await load(request, film.id)).shots[0].stillPrompt).toBe("a red gate");
+    await page.locator(".unsaved-text").getByRole("button", { name: "Put it back" }).click();
+    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt).toBe("a gate in fog");
+  });
+
+  test("a save that fails leaves the words in the field and says so", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Failed Film", shots: 1, prompt: "a gate" });
+    await openProject(page, film.name, "Shots");
+    await page.route(`**/api/storyboard/projects/${film.id}/ops`, (route: Route) => route.fulfill({ status: 500, json: { detail: "The disk is full." } }));
+    const see = page.getByLabel("What we see in shot 1");
+    await see.click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" in fog");
+    await expect(page.locator(".unsaved-text")).toContainText("Your text was not saved", { timeout: 6000 });
+    await expect(see).toHaveValue("a gate in fog");
+  });
+});
+
+/** 30 s a picture, 60 s a draft clip, 200 s a full one. */
+async function mockPrices(page: Page, id: string) {
+  await page.route(`**/api/storyboard/projects/${id}/estimate`, async (route: Route) => {
+    const body = route.request().postDataJSON() as { what: string; draft?: boolean; shotIds?: string[]; planned?: { shots: number } };
+    const n = body.planned?.shots ?? body.shotIds?.length ?? 0;
+    const still = body.what === "still" || body.what === "more-stills";
+    const seconds = n * (still ? 30 : body.draft ? 60 : 200);
+    await route.fulfill({ json: {
+      what: body.what, shots: n, stills: still ? n : 0, clips: still ? 0 : n, seconds, stillSeconds: still ? seconds : null,
+      clipSeconds: still ? null : seconds, peakGb: 12, totalGb: 48, diskMb: 40, basis: "estimated", missing: [], imageModel: "Img",
+      videoModel: "Vid", room: "fits", tooLong: null, draft: body.draft ?? false, count: 1, refusal: null,
+    } });
+  });
+}
+
+test.describe("ST-12: one time for one job", () => {
+  test("the same full-size clips cost the same on Overview, Clips and Export", async ({ page, request }) => {
+    const made = await request.post(`${API_BASE}/api/storyboard/sample`, { headers, data: { name: "One Price Film" } });
+    const film = ((await made.json()) as { project: Film }).project;
+    const ids = film.shots.map((shot) => shot.id);
+    await op(request, film.id, "set_clip_size", { size: "full", shotIds: null });
+    await mockPrices(page, film.id);
+    // The guide says every clip in the film is a draft.
+    await page.route(`**/api/storyboard/projects/${film.id}`, async (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      const response = await route.fetch();
+      const body = await response.json();
+      if (body.guide?.quality) body.guide.quality.draftShots = ids;
+      await route.fulfill({ response, json: body });
+    });
+    const minutes = `${Math.floor((ids.length * 200) / 60)} min`;
+    await openProject(page, film.name, "Export");
+    await expect(page.getByRole("region", { name: "Check" }).locator('[data-code="drafts"]')).toContainText(`Full size takes about ${minutes}`);
+    await shoot(page, "export");
+    await openProjectTab(page, "Overview");
+    await expect(page.getByRole("region", { name: "What it takes" }).locator('[data-row="fullClips"]')).toContainText(new RegExp(minutes, "i"));
+    await shoot(page, "overview-written");
+    await openProjectTab(page, "Clips");
+    // Clips prices "2 more" of one shot: 2 of the same 200 s clips.
+    await expect(page.locator("#project-panel-clips")).toContainText("about 6 min 40 s");
+    await shoot(page, "clips");
+  });
+
+  test("a film with no shot written costs the same on Overview and in Do the rest, and both say what is not counted", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "A 20 second trailer about bees" });
+    await op(request, film.id, "set_plan", { brief: "A 20 second trailer about bees. End on a title card.", filmSeconds: 20 });
+    await mockPrices(page, film.id);
+    await openProject(page, film.name, "Overview");
+    const time = page.getByRole("region", { name: "What it takes" });
+    // The trailer template lays out 7 shots: 3 min 30 s of pictures, 7 min of draft clips. No music model is
+    // installed here, so the total says "at least".
+    await expect(time.locator('[data-row="pictures"]')).toContainText("7 pictures, one a shot3 min 30 s");
+    await expect(time.locator('[data-row="draftClips"]')).toContainText("7 min");
+    await expect(time.locator('[data-row="total-draft"]')).toContainText(/at least/i);
+    await expect(page.getByTestId("title-ask")).toBeVisible();
+    await shoot(page, "overview-planned");
+    await page.locator(".project-shell__actions").getByRole("button", { name: /Do the rest for me/ }).click();
+    const dialog = page.getByTestId("rest-dialog");
+    await expect(dialog.locator('[data-step="pictures"]')).toContainText(/3 min 30 s/);
+    await expect(dialog.locator('[data-step="clips"]')).toContainText(/7 min/);
+    // It makes the style picture too (30 s), and no music: no model for it is installed.
+    await expect(dialog).toContainText("All of it about 11 min, plus the writing");
+    await shoot(page, "rest");
+  });
+});
+
+// ---- the picture tiles ----
+
+interface RefFilm { references: Record<"characters" | "places" | "styles", Array<{ id: string; candidates: Array<{ id: string }> }>> }
+
+/** A film of this size with a style, a character and a place of two own pictures each (the first picked), and a shot with a picture. */
+async function tileFilm(request: APIRequestContext, name: string, defaults: Record<string, unknown>) {
+  const created = await request.post(`${API_BASE}/api/storyboard/projects`, { headers, data: { name, defaults } });
+  const { id } = ((await created.json()) as { project: Film }).project;
+  await op(request, id, "set_plan", { brief: "A keeper keeps the light on." });
+  await op(request, id, "add_reference", { kind: "style", name: "", description: "foggy blue dawn" });
+  await op(request, id, "add_reference", { kind: "character", name: "Elara", description: "a keeper in a yellow coat" });
+  let film = await op(request, id, "add_reference", { kind: "place", name: "Harbour", description: "a stone harbour" }) as Film & RefFilm;
+  const media = writeFixtureMedia();
+  const picks: string[] = [];
+  for (const kind of ["styles", "characters", "places"] as const) {
+    const refId = film.references[kind][0].id;
+    for (let i = 0; i < 2; i += 1) {
+      const upload = await request.post(`${API_BASE}/api/storyboard/uploads`, {
+        headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/octet-stream" }, data: readFileSync(media.still),
+      });
+      film = await op(request, id, "add_own_candidate", { refId, source: ((await upload.json()) as { handle: string }).handle }) as Film & RefFilm;
+    }
+    const candidateId = film.references[kind][0].candidates[0].id;
+    picks.push(candidateId);
+    film = await op(request, id, "pick_candidate", { refId, candidateId }) as Film & RefFilm;
+  }
+  film = await op(request, id, "add_shot", { stillPrompt: "a lighthouse at dawn" }) as Film & RefFilm;
+  await op(request, id, "import_take", { shotId: film.shots[0].id, still: media.still });
+  return { id, picks };
+}
+
+test.describe("FE-2, ST-23: picture tiles", () => {
+  const shapes = [
+    { name: "tall", defaults: { width: 720, height: 1280, exportPreset: "9:16", resolution: "720p" }, ratio: 9 / 16 },
+    { name: "square", defaults: { width: 720, height: 720, exportPreset: "1:1", resolution: "720p" }, ratio: 1 },
+    { name: "wide", defaults: { width: 1280, height: 720, exportPreset: "16:9", resolution: "720p" }, ratio: 16 / 9 },
+  ];
+  for (const { name, defaults, ratio } of shapes) {
+    test(`a ${name} film's tiles have its shape on Style, Cast and Pictures, with the badges inside and clear of Open`, async ({ page, request }) => {
+      const film = await tileFilm(request, `Tiles ${name} Film`, defaults);
+      // The project as a Do the rest run leaves it: its first pictures picked and marked.
+      await page.route(`**/api/storyboard/projects/${film.id}`, async (route: Route) => {
+        if (route.request().method() !== "GET") return route.fallback();
+        const response = await route.fetch();
+        const body = (await response.json()) as { project: Record<string, unknown> };
+        body.project.flow = { ...((body.project.flow as object) ?? {}), writerPicks: film.picks };
+        await route.fulfill({ response, json: body });
+      });
+      const box = async (locator: ReturnType<Page["locator"]>) => (await locator.boundingBox())!;
+      const check = async (tile: ReturnType<Page["locator"]>, want: number) => {
+        const t = await box(tile);
+        expect(t.width / t.height).toBeGreaterThan(want * 0.97);
+        expect(t.width / t.height).toBeLessThan(want * 1.03);
+        const open = tile.locator(".flow-tile__open");
+        const button = (await open.count()) ? await box(open) : null;
+        for (const badge of await tile.locator(".flow-tile__badges > *").all()) {
+          const b = await box(badge);
+          expect(b.x + b.width, "a badge stays inside its picture").toBeLessThanOrEqual(t.x + t.width + 0.5);
+          expect(b.y + b.height).toBeLessThanOrEqual(t.y + t.height + 0.5);
+          if (button) {
+            const apart = b.x + b.width <= button.x + 0.5 || b.y >= button.y + button.height - 0.5;
+            expect(apart, "a badge stays clear of Open").toBe(true);
+          }
+        }
+      };
+      await openProject(page, `Tiles ${name} Film`, "Style");
+      const style = page.locator("[data-flow-step=style] .flow-tile[data-candidate]");
+      await expect(style).toHaveCount(2);
+      await expect(style.first().getByTestId("writer-pick")).toBeVisible();
+      for (const width of [1400, 1100]) {
+        await page.setViewportSize({ width, height: 920 });
+        await check(style.first(), ratio);
+      }
+      await shoot(page, `tiles-${name}-style`);
+      await openProjectTab(page, "Cast");
+      const cast = page.locator("[data-flow-step=cast]");
+      const character = cast.locator(".flow-tiles--portrait .flow-tile[data-candidate]");
+      const place = cast.locator(".flow-tiles:not(.flow-tiles--portrait) .flow-tile[data-candidate]");
+      await expect(character).toHaveCount(2);
+      await expect(place).toHaveCount(2);
+      for (const width of [1400, 1100]) {
+        await page.setViewportSize({ width, height: 920 });
+        await check(character.first(), 3 / 4); // a face, whatever the film's shape
+        await check(place.first(), ratio);
+      }
+      // The longest wording of the badge in the app's languages wraps inside the picture too.
+      await character.first().getByTestId("writer-pick").evaluate((el) => { el.lastChild!.textContent = "Escolha do roteirista"; });
+      await check(character.first(), 3 / 4);
+      await shoot(page, `tiles-${name}-cast`);
+      await openProjectTab(page, "Pictures");
+      await check(page.locator("#project-panel-pictures .flow-tile").first(), ratio);
+      await shoot(page, `tiles-${name}-pictures`);
+    });
+  }
+});

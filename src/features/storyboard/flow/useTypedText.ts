@@ -47,7 +47,11 @@ export interface TypedText {
   };
 }
 
-/** Sends an edit as the page closes: `keepalive` lets the request outlive the page where the browser allows it. */
+/**
+ * Sends an edit as the page closes: `keepalive` lets the request outlive the page where the browser allows it. A
+ * browser drops one that needs a cross-origin check first, so this lands when the project saved something in the last
+ * ten minutes (how long the backend lets that check be remembered), as it has after any pause in the typing.
+ */
 function sendOnClose(story: UseStoryboardResult, [op, args]: TextOp): void {
   if (!story.projectId || !story.project) return;
   void apiFetch(`/api/storyboard/projects/${encodeURIComponent(story.projectId)}/ops`, {

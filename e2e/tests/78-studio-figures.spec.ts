@@ -7,7 +7,7 @@ import { API_BASE, TOKEN, goToProjects, openProject, openProjectTab, seedProject
 // Full review, Studio: typed words save themselves (ST-11), and one job has one time on every screen (ST-12, ST-13,
 // ST-20). No model runs: the estimate route is stood in for with a price a picture and a clip.
 
-// On a busy computer a save waits behind the page's slow reads (the browser sends six requests at a time).
+// A save and the read after it take longer than the usual 5 s on a busy computer.
 const expect = expectSoon.configure({ timeout: 30_000 });
 
 const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
@@ -54,6 +54,12 @@ test.use({ viewport: { width: 1400, height: 920 }, colorScheme: "dark" });
 
 test.describe("ST-11: typed words save themselves", () => {
   test.slow();
+  // The browser sends six requests at a time: the page's slow reads (models, times) would hold the saves up.
+  test.beforeEach(async ({ page }) => {
+    for (const slow of ["still-models**", "projects/*/estimate", "projects/*/lead/ready"]) {
+      await page.route(`**/api/storyboard/${slow}`, (route: Route) => route.fulfill({ status: 503, json: { detail: "Not in this test." } }));
+    }
+  });
 
   test("the brief saves two seconds after the typing stops, as one Undo step, with the cursor where it was", async ({ page, request }) => {
     const film = await seedProject(request, { name: "Typed Brief Film" });

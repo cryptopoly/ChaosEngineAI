@@ -192,6 +192,7 @@ class RestTests(StoreCase):
         rest._CHECKS_FIXED.clear()  # noqa: SLF001
         self.addCleanup(rest._CHECKS_FIXED.clear)  # noqa: SLF001
         self.asks: list[tuple[str, str]] = []
+        self.pictures: list[str] = []
 
     def rewrite(self, shot, ask):
         self.asks.append((shot.id, ask))
@@ -206,7 +207,8 @@ class RestTests(StoreCase):
 
     def adapter(self, loaded=True):
         return RestAdapter(jobs=lambda pid: [], starter=lambda *a: None, can_make=lambda: None, store=self.store,
-                           can_write=lambda: loaded, rewrite=self.rewrite)
+                           can_write=lambda: loaded, rewrite=self.rewrite,
+                           picture_starter=lambda req, store, pid: self.pictures.append(pid))
 
     def test_the_run_varies_lengths_and_asks_the_writer_once_in_one_op(self):
         project = self.film()
@@ -221,9 +223,9 @@ class RestTests(StoreCase):
         self.assertEqual(len(self.asks), 1)
         self.assertIn("No fight", self.asks[0][1])
         # Once: the next read goes on to the pictures.
-        view = self.adapter().read(goal="", project_id=project.id)
-        self.assertIsNone(view.act)
-        self.assertIn('what "still"', view.next_step)
+        self.assertEqual(self.pictures, [])
+        self.adapter().read(goal="", project_id=project.id).act(None)
+        self.assertEqual((self.pictures, len(self.asks)), ([project.id], 1))
 
     def test_a_beat_cut_keeps_its_lengths_and_a_new_length_moves_its_out_point(self):
         """B1573: the check fixes changed 17 beat-cut shots to 2.5 s and left their out points at 3.6 s."""
@@ -269,7 +271,8 @@ class RestTests(StoreCase):
         project = self.op(self.new(), "set_flow", styleSkipped=True, castSkipped=True)
         project = self.op(project, "add_shot", title="t", stillPrompt="A wide shot of the sea", seconds=9)
         self.assertEqual(checks_to_fix(project, lambda: True), [])
-        self.assertIsNone(self.adapter().read(goal="", project_id=project.id).act)
+        self.adapter().read(goal="", project_id=project.id).act(None)
+        self.assertEqual((self.pictures, self.store.load(project.id).shots[0].seconds), ([project.id], 9))
 
     def test_a_writer_that_cannot_answer_leaves_the_shot_and_the_run_goes_on(self):
         from backend_service.storyboard.planner import PlanError

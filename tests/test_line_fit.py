@@ -53,14 +53,18 @@ class LineFitTests(VoiceCase):
         p = self.op(self.new(shots=1), "set_flow", styleSkipped=True, castSkipped=True)
         p = self.op(p, "edit_shot", shotId=p.shots[0].id, seconds=3)
         p = self.op(p, "set_lines", shotId=p.shots[0].id, lines=[{"text": LONG}])
+        pictures = []
         adapter = rest.RestAdapter(jobs=lambda pid: [], starter=lambda *a: None, can_make=lambda: None,
-                                   store=self.store, can_write=lambda: False)
+                                   store=self.store, can_write=lambda: False,
+                                   picture_starter=lambda req, store, pid: pictures.append(pid))
         view = adapter.read(goal="", project_id=p.id)
         self.assertEqual(view.extra["rest"]["current"], "pictures")
         self.assertIsNotNone(view.act)
         view.act(None)
         self.assertGreater(self.store.load(p.id).shots[0].seconds, 7.0)
-        self.assertIsNone(adapter.read(goal="", project_id=p.id).act)  # once: it fits now
+        self.assertEqual(pictures, [])
+        adapter.read(goal="", project_id=p.id).act(None)  # once: it fits now, so the pictures are next
+        self.assertEqual(pictures, [p.id])
 
     def test_the_speech_job_keeps_lines_apart(self):
         p = self.new(shots=2)

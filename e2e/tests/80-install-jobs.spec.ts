@@ -81,6 +81,46 @@ test("an engine install goes on through a failed status request, a change of pag
   await page.screenshot({ path: path.join(SHOTS_DIR, "install-backend-restarted.png") });
 });
 
+test("a finished install is not offered again when the request for what is installed fails", async ({ page }) => {
+  await mockVideoStudio(page, { host: "mac", installed: [LTX_MAC], clips: 0, ltx2Installed: false });
+  const install = await mockInstall(page);
+  let installed = false;
+  let drops = 0;
+  await page.route("**/api/setup/ltx2-status", (route: Route) => {
+    if (installed && drops < 2) {
+      drops += 1;
+      return route.abort("connectionrefused");
+    }
+    return route.fulfill({ json: { supported: true, installed, version: null, installedAt: null, pinned: null, venvPath: null, repos: [LTX_MAC] } });
+  });
+  let starts = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith("/api/setup/install-ltx2")) starts += 1;
+  });
+  await showExperimentalTabs(page);
+  await goTo(page, "Video", "Studio");
+  await page.getByRole("button", { name: "Install LTX-2.3 engine" }).click();
+  const running = page.getByRole("button", { name: "Installing…" });
+  await expect(running).toBeDisabled();
+
+  // Every state the banner's button takes from here on, also for a moment.
+  await page.evaluate(() => {
+    const seen = new Set<string>();
+    (window as unknown as { offered: Set<string> }).offered = seen;
+    const look = () => document.querySelectorAll<HTMLButtonElement>(".image-callout button:not(:disabled)").forEach((button) => seen.add(button.textContent ?? ""));
+    new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+  });
+  installed = true;
+  install.job = { ...install.job, phase: "done", done: true, percent: 100, message: "Ready" };
+  await expect.poll(() => drops, { timeout: 15_000 }).toBe(2);
+  await expect(running).toBeDisabled();
+  await expect(running).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.getByRole("button", { name: /LTX-2.3 engine|Retry install/ })).toHaveCount(0);
+  const offered = await page.evaluate(() => [...(window as unknown as { offered: Set<string> }).offered]);
+  expect(offered.filter((text) => /install/i.test(text))).toEqual([]);
+  expect(starts).toBe(1);
+});
+
 test("the app asks about no engine install when it starts", async ({ page }) => {
   const asked: string[] = [];
   page.on("request", (request) => {

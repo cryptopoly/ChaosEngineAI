@@ -18,15 +18,17 @@ export interface FollowStatusOptions<T> {
   onGiveUp: (error: unknown) => void;
   intervalMs: number;
   maxFailures?: number;
+  /** Ask now as well, not only after the first interval. */
+  atOnce?: boolean;
 }
 
 /** Starts polling and returns a function that stops it. */
 export function followStatus<T>(options: FollowStatusOptions<T>): () => void {
-  const { fetchStatus, onStatus, isDone, onGiveUp, intervalMs, maxFailures = MAX_POLL_FAILURES } = options;
+  const { fetchStatus, onStatus, isDone, onGiveUp, intervalMs, maxFailures = MAX_POLL_FAILURES, atOnce } = options;
   let failures = 0;
   let stopped = false;
   let asking = false;
-  const stopPolling = pollWhileVisible(() => {
+  const ask = () => {
     if (asking) return;
     asking = true;
     fetchStatus()
@@ -46,7 +48,9 @@ export function followStatus<T>(options: FollowStatusOptions<T>): () => void {
         stop();
         onGiveUp(error);
       });
-  }, intervalMs);
+  };
+  const stopPolling = pollWhileVisible(ask, intervalMs);
+  if (atOnce) ask();
   function stop() {
     stopped = true;
     stopPolling();

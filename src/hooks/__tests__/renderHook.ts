@@ -33,23 +33,36 @@ export async function pass(ms: number, first?: () => void): Promise<void> {
   });
 }
 
-export async function renderHook<T>(use: () => T): Promise<{ readonly now: T; close: () => Promise<void> }> {
+export interface RenderedHook<T> {
+  /** What the hook gave last. */
+  readonly now: T;
+  /** Everything it gave so far, for what must not show even for a moment. */
+  readonly renders: T[];
+  /** Renders once more, for a hook whose arguments changed. */
+  again: () => Promise<void>;
+  close: () => Promise<void>;
+}
+
+export async function renderHook<T>(use: () => T): Promise<RenderedHook<T>> {
   const { createRoot } = await import("react-dom/client");
   const { act } = await import("react-dom/test-utils");
   const container = Object.assign(new EventTarget(), {
     nodeType: 1, nodeName: "DIV", tagName: "DIV", namespaceURI: "http://www.w3.org/1999/xhtml", ownerDocument: page,
   });
-  const seen: { value?: T } = {};
+  const renders: T[] = [];
   const root = createRoot(container as unknown as Element);
   const Probe = () => {
-    seen.value = use();
+    renders.push(use());
     return null;
   };
-  await act(async () => root.render(createElement(Probe)));
+  const again = () => act(async () => root.render(createElement(Probe)));
+  await again();
   return {
     get now() {
-      return seen.value as T;
+      return renders[renders.length - 1];
     },
+    renders,
+    again,
     close: () => act(async () => root.unmount()),
   };
 }

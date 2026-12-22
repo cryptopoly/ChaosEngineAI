@@ -63,6 +63,23 @@ describe("followStatus", () => {
     expect(onGiveUp).not.toHaveBeenCalled();
   });
 
+  it("asks at once when told to, then on its timer", async () => {
+    const fetchStatus = vi
+      .fn<() => Promise<{ running: boolean }>>()
+      .mockRejectedValueOnce(new Error("blip"))
+      .mockResolvedValue({ running: false });
+    const seen: Array<{ running: boolean }> = [];
+    followStatus({
+      fetchStatus, onStatus: (s) => seen.push(s), isDone: (s) => !s.running, onGiveUp: vi.fn(), intervalMs: 100, atOnce: true,
+    });
+    expect(fetchStatus).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(99);
+    expect(fetchStatus).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(seen).toEqual([{ running: false }]);
+    expect(fetchStatus).toHaveBeenCalledTimes(2);
+  });
+
   it("stops when asked", async () => {
     const fetchStatus = vi.fn<() => Promise<{ running: boolean }>>().mockResolvedValue({ running: true });
     const { stop } = run(fetchStatus);

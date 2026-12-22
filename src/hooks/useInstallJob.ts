@@ -13,7 +13,10 @@ interface InstallJob {
   done: boolean;
 }
 
-/** One install of the backend. Define it once, outside the hook that uses it. */
+/**
+ * One install of the backend. Define it once, outside the hook that uses it, with functions that read the api when
+ * they are called, not when the file loads.
+ */
 export interface InstallSource<Job extends InstallJob, Status, Args extends unknown[]> {
   /** Starts the install, or joins the one that runs. */
   start: (...args: Args) => Promise<Job>;
@@ -50,9 +53,14 @@ export function notStartedJob(error: string) {
   };
 }
 
+const failed = <Job extends InstallJob>(job: Job, reason: string): Job => ({
+  ...job, phase: "error", done: true, error: reason, message: reason,
+});
+
 /**
  * Follows one background install from start to end (FE-4). A failed status request does not end it; five in a row do,
  * and so does a backend that restarted and no longer knows the job. Both leave the job as failed, with the reason.
+ * `installing` stays on until the page knows what is installed, so it never offers an install that has just finished.
  *
  * Asks nothing until the page calls `refresh` or `install`. `refresh` reads what is installed and picks up an install
  * that already runs, or failed, so a page shows it wherever it was started.
@@ -70,14 +78,16 @@ export function useInstallJob<Job extends InstallJob, Status, Args extends unkno
   /** True from the press on Install (or the pick-up) to the end of the install. */
   const busy = useRef(false);
   const open = useRef(false);
-  const stopFollowing = useRef<() => void>(() => undefined);
+  /** The install the page gave up on, as it was seen last. */
+  const lost = useRef<Job | null>(null);
+  const stopAsking = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     open.current = true;
     return () => {
       open.current = false;
       busy.current = false;
-      stopFollowing.current();
+      stopAsking.current();
     };
   }, []);
 
@@ -86,10 +96,27 @@ export function useInstallJob<Job extends InstallJob, Status, Args extends unkno
     setInstalling(next);
   }, []);
 
-  const readStatus = useCallback(async (meanwhile?: Promise<void>) => {
+  /** One answer, asked for again after a failed request; null after five of them, or when the page is left. */
+  const ask = useCallback(<T,>(request: () => Promise<T>) => new Promise<T | null>((resolve) => {
+    stopAsking.current();
+    const stop = followStatus({
+      fetchStatus: request,
+      isDone: () => true,
+      onStatus: resolve,
+      onGiveUp: () => resolve(null),
+      intervalMs: POLL_INTERVAL_MS,
+      atOnce: true,
+    });
+    stopAsking.current = () => {
+      stop();
+      resolve(null);
+    };
+  }), []);
+
+  const readStatus = useCallback(async (jobKnown?: Promise<boolean>) => {
     try {
       const next = await source.readStatus();
-      await meanwhile;
+      if (jobKnown && !(await jobKnown)) return;
       setStatus(next);
     } catch {
       // best-effort: the page keeps what it knew
@@ -97,52 +124,80 @@ export function useInstallJob<Job extends InstallJob, Status, Args extends unkno
   }, [source]);
 
   const follow = useCallback((first: Job) => {
-    const lose = (reason: string) => {
+    let last = first;
+    const fail = (reason: string) => {
       setBusy(false);
-      setJob((last) => last && { ...last, phase: "error", done: true, error: reason, message: reason });
+      setJob(failed(last, reason));
     };
-    const end = async (last: Job) => {
-      setBusy(false);
-      await readStatus();
+    const giveUp = () => {
+      lost.current = last;
+      fail(notAnsweringText());
+    };
+    const finish = async () => {
+      const installed = await ask(source.readStatus);
+      if (installed) setStatus(installed);
       try {
-        if (last.phase === "done") await onInstalledRef.current?.();
+        await onInstalledRef.current?.();
       } catch {
         // best-effort: the next refresh picks the install up
       }
+      if (!installed) {
+        giveUp();
+        return;
+      }
+      setBusy(false);
+      setJob(last);
     };
-    stopFollowing.current();
+    stopAsking.current();
     setBusy(true);
     setError(null);
     setJob(first);
-    stopFollowing.current = followStatus({
+    stopAsking.current = followStatus({
       fetchStatus: source.readJob,
       isDone: (next) => next.done || next.phase === "idle",
       onStatus: (next) => {
         if (next.phase === "idle") {
-          lose(restartedText());
+          fail(restartedText());
           void readStatus();
           return;
         }
+        last = next;
+        if (next.done && next.phase === "done") {
+          void finish();
+          return;
+        }
         setJob(next);
-        if (next.done) void end(next);
+        if (!next.done) return;
+        setBusy(false);
+        void readStatus();
       },
-      onGiveUp: () => lose(notAnsweringText()),
+      onGiveUp: giveUp,
       intervalMs: POLL_INTERVAL_MS,
+      atOnce: first.done,
     });
-  }, [source, readStatus, setBusy]);
+  }, [source, ask, readStatus, setBusy]);
 
+  /** False when nobody could say whether an install runs. */
   const pickUp = useCallback(async () => {
-    if (busy.current) return;
-    const current = await source.readJob().catch(() => null);
-    if (!current || busy.current || !open.current) return;
-    if (isRunning(current)) follow(current);
+    if (busy.current) return true;
+    const current = await ask(source.readJob);
+    if (busy.current) return true;
+    if (!current) return false;
+    const before = lost.current;
+    lost.current = null;
+    // One that ended while the page had lost it ends here the usual way.
+    if (isRunning(current) || (before && current.phase === "done")) follow(current);
     else if (current.phase === "error" || (current.done && source.showFinished)) setJob(current);
-  }, [source, follow]);
+    // The backend restarted meanwhile. An install that had finished by then was not interrupted.
+    else if (before) setJob(before.done ? before : failed(before, restartedText()));
+    return true;
+  }, [source, ask, follow]);
 
   // The status waits for the job, so the page never offers an install that is running.
   const refresh = useCallback(() => readStatus(pickUp()), [pickUp, readStatus]);
 
   const install = useCallback(async (...args: Args) => {
+    lost.current = null;
     setBusy(true);
     setError(null);
     setJob(null);

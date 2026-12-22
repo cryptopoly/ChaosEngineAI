@@ -109,10 +109,13 @@ class FakeBackend {
   installed = false;
   answers = true;
   refusal: string | null = null;
-  /** How long an answer to a start, or to a question about the job, is on its way. */
+  /** How long an answer to a start, to a question about the job, or about what is installed, is on its way. */
   startMs = 0;
   jobMs = 0;
+  statusMs = 0;
   losesStartAnswer = false;
+  /** So many of the next questions about what is installed get no answer. */
+  dropsStatus = 0;
   requests: string[] = [];
 
   async answer(url: string, init?: RequestInit): Promise<Response> {
@@ -129,7 +132,12 @@ class FakeBackend {
       if (this.losesStartAnswer) throw new Error("Request timed out after 15s");
       return Response.json(started);
     }
-    if (!path.endsWith("/status")) return Response.json({ installed: this.installed, supported: true });
+    if (!path.endsWith("/status")) {
+      const { installed } = this;
+      await wait(this.statusMs);
+      if (this.dropsStatus-- > 0) throw new TypeError("Failed to fetch");
+      return Response.json({ installed, supported: true });
+    }
     const current = this.job;
     await wait(this.jobMs);
     return Response.json(current);
@@ -144,6 +152,9 @@ class FakeBackend {
     return this.requests.filter((request) => request === name).length;
   }
 }
+
+/** The page would show an Install button that can be pressed. */
+const offers = (shown: Shown) => shown.status?.installed === false && !shown.installing;
 
 let backend: FakeBackend;
 
@@ -375,6 +386,194 @@ describe.each(CASES)("the $name install", ({ start, status, use, readsByItself, 
     await pass(400);
     expect(page.now.installing).toBe(true);
     expect(page.now.failure).toBeNull();
+    await page.close();
+  });
+
+  it("never offers an install that already runs, however late the answer about it comes", async () => {
+    backend.job = RUNNING;
+    backend.jobMs = 3000;
+    const page = await openPage();
+    await pass(20, () => void page.now.open());
+    await pass(4000);
+    expect(page.now.installing).toBe(true);
+    expect(page.now.status?.installed).toBe(false);
+    expect(page.renders.filter(offers)).toEqual([]);
+    await page.close();
+  });
+
+  it("finds an install that already runs when the first request about it fails", async () => {
+    backend.job = RUNNING;
+    const answer = backend.answer.bind(backend);
+    let drop = true;
+    backend.answer = async (url, init) => {
+      const response = await answer(url, init);
+      if (!drop || !url.endsWith("/status")) return response;
+      drop = false;
+      throw new TypeError("Failed to fetch");
+    };
+    const page = await openPage();
+    await pass(POLL_MS + 20);
+    expect(page.now.installing).toBe(true);
+    expect(page.now.job?.percent).toBe(40);
+    expect(page.renders.filter(offers)).toEqual([]);
+    await page.close();
+  });
+
+  it("does not follow an install when its page was left before the answer about it came", async () => {
+    backend.job = RUNNING;
+    backend.jobMs = 500;
+    const page = await openPage();
+    await page.close();
+    const asked = backend.requests.length;
+    await pass(10 * POLL_MS);
+    expect(backend.requests.length).toBe(asked);
+  });
+
+  it("does not offer the install again at its end, also when the request for what is installed fails", async () => {
+    const page = await openAndInstall();
+    const before = page.renders.length;
+    let installingWhenTold = !tellsInstalled;
+    onInstalled.mockImplementation(async () => {
+      await wait(500);
+      installingWhenTold = page.now.installing;
+    });
+    backend.finish();
+    backend.statusMs = 300;
+    backend.dropsStatus = 2;
+    await pass(POLL_MS + 20);
+    expect(page.now.installing).toBe(true);
+    await pass(3 * POLL_MS);
+    expect(page.now.installing).toBe(false);
+    expect(page.now.job?.phase).toBe("done");
+    expect(page.now.failure).toBeNull();
+    expect(page.now.status?.installed).toBe(true);
+    expect(page.renders.slice(before).filter(offers)).toEqual([]);
+    expect(backend.count(`POST ${start}`)).toBe(1);
+    expect(onInstalled).toHaveBeenCalledTimes(tellsInstalled ? 1 : 0);
+    // The launch settings know a TensorFold install only from what this call reads again.
+    expect(installingWhenTold).toBe(true);
+    await page.close();
+  });
+
+  it("says that the backend is gone when nobody can tell what is installed, and shows the end once it is back", async () => {
+    const page = await openAndInstall();
+    backend.finish();
+    backend.dropsStatus = 5;
+    await pass(6 * POLL_MS);
+    expect(page.now.installing).toBe(false);
+    expect(page.now.failure).toBe(NOT_ANSWERING);
+    if (!readsByItself) {
+      // Back after a restart: that install was not interrupted, it had finished.
+      backend.job = IDLE;
+      await pass(20, () => void page.now.open());
+      expect(page.now.failure).toBeNull();
+      expect(page.now.job?.phase).toBe("done");
+      expect(page.now.status?.installed).toBe(true);
+    }
+    await page.close();
+  });
+
+  it("tells its page about an install that finished while the backend did not answer", async () => {
+    if (readsByItself) return; // these two are covered below, with the app's word that the backend is back
+    const page = await openAndInstall();
+    backend.answers = false;
+    await pass(6 * POLL_MS);
+    expect(page.now.failure).toBe(NOT_ANSWERING);
+    backend.answers = true;
+    backend.finish();
+    await pass(20, () => void page.now.open());
+    expect(page.now.installing).toBe(false);
+    expect(page.now.failure).toBeNull();
+    expect(page.now.job?.phase).toBe("done");
+    expect(page.now.status?.installed).toBe(true);
+    expect(onInstalled).toHaveBeenCalledTimes(tellsInstalled ? 1 : 0);
+    await page.close();
+  });
+
+  it("asks nothing more when the page is left while it asks what is installed", async () => {
+    const page = await openAndInstall();
+    backend.finish();
+    backend.dropsStatus = 100;
+    await pass(POLL_MS + 20);
+    await page.close();
+    const asked = backend.requests.length;
+    await pass(10 * POLL_MS);
+    expect(backend.requests.length).toBe(asked);
+  });
+
+  it("does not show the failure before while a new try is on its way", async () => {
+    const page = await openAndInstall();
+    backend.job = { ...RUNNING, phase: "error", done: true, error: "Only 3 GB free" };
+    await pass(POLL_MS + 20);
+    backend.startMs = 500;
+    await pass(20, () => void page.now.install());
+    expect(page.now.installing).toBe(true);
+    expect(page.now.failure).toBeNull();
+    expect(page.now.job).toBeNull();
+    await page.close();
+  });
+
+  it("reads what is installed after a restart in the middle", async () => {
+    const page = await openAndInstall();
+    backend.job = IDLE;
+    backend.installed = true;
+    await pass(POLL_MS + 20);
+    expect(page.now.failure).toBe(RESTARTED);
+    expect(page.now.status?.installed).toBe(true);
+    await page.close();
+  });
+});
+
+// The panels in Settings stay open while the backend is away, and ask again when the app says it is back.
+describe.each([
+  { name: "llama-cuda", use: useLlamaCudaInstall },
+  { name: "vllm", use: useVllmInstall },
+])("the $name panel after a long outage", ({ use }) => {
+  async function loseBackend() {
+    let online = true;
+    const page = await renderHook(() => use(online));
+    await pass(20);
+    await pass(20, () => void page.now.install());
+    backend.answers = false;
+    await pass(8 * POLL_MS);
+    expect(page.now.job?.error).toBe(NOT_ANSWERING);
+    backend.answers = true;
+    return {
+      page,
+      back: async () => {
+        online = false;
+        await page.again();
+        online = true;
+        await page.again();
+        await pass(20);
+      },
+    };
+  }
+
+  it("says that the install was interrupted when the backend had restarted", async () => {
+    const { page, back } = await loseBackend();
+    backend.job = IDLE;
+    await back();
+    expect(page.now.running).toBe(false);
+    expect(page.now.job).toMatchObject({ phase: "error", error: RESTARTED, message: RESTARTED });
+    await page.close();
+  });
+
+  it("goes on showing the install when it still runs", async () => {
+    const { page, back } = await loseBackend();
+    await back();
+    expect(page.now.running).toBe(true);
+    expect(page.now.job?.error).toBeNull();
+    await page.close();
+  });
+
+  it("shows the end of an install that finished meanwhile", async () => {
+    const { page, back } = await loseBackend();
+    backend.finish();
+    await back();
+    expect(page.now.running).toBe(false);
+    expect(page.now.job).toMatchObject({ phase: "done", error: null });
+    expect(page.now.status?.installed).toBe(true);
     await page.close();
   });
 });

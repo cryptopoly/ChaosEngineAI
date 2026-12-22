@@ -76,6 +76,7 @@ from backend_service.keep_going.run import (  # noqa: F401 - re-exported for cal
     clamp_stall,
     reason_text,
 )
+from backend_service.model_events import redact
 
 # Why a nudge is sent that is about the lead's last turn only; an app step in between makes it stale.
 _STALE_WHYS = ("error", "unreadable", "no_call", "claimed", "cap")
@@ -128,6 +129,7 @@ class KeepGoing:
                 run.stop_reason = reason_text("app_restart")
                 run.stopped_at = self.clock()
                 changed = True
+            run.stop_detail, run.stop_reason = redact(run.stop_detail), redact(run.stop_reason)  # an older version's
             self._runs[str(sid)] = run
         if changed:
             self._save()
@@ -521,7 +523,8 @@ class KeepGoing:
         now = self.clock()
         run.state = "stopped"
         run.stop_code = code
-        run.stop_detail = (detail or "")[:600] or None
+        detail = redact(detail or "")  # shown on the run's card, saved and logged: no token or key in it
+        run.stop_detail = detail[:600] or None
         run.stop_reason = reason_text(code, cap=run.cap, detail=detail, minutes=run.stall_minutes)
         run.stopped_at = run.updated_at = now
         # A question for the owner keeps its grant for their answer (D0230); every other stop ends it.

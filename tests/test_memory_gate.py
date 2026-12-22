@@ -5,6 +5,7 @@ The gate refuses chat generations when the host is already memory-starved
 without false-positive blocks during normal operation.
 """
 
+import sys
 import unittest
 
 from backend_service.helpers.memory_gate import (
@@ -164,14 +165,13 @@ if __name__ == "__main__":
 class MacosReclaimableMemoryTests(unittest.TestCase):
     """psutil's "available" misses active file cache; the OS's own level does not."""
 
-    def _run(self, *, platform: str, stdout: str = "87\n", returncode: int = 0):
+    def _run(self, *, platform: str, level: int | None = 87):
         from unittest import mock
 
         from backend_service.helpers import memory_gate
 
-        completed = mock.Mock(stdout=stdout, returncode=returncode)
         with mock.patch("sys.platform", platform), \
-                mock.patch("subprocess.run", return_value=completed):
+                mock.patch.object(memory_gate, "_memorystatus_level", return_value=level):
             return memory_gate._macos_reclaimable_gb(64 * 1024 ** 3)
 
     def test_uses_the_os_level_on_macos(self):
@@ -181,8 +181,17 @@ class MacosReclaimableMemoryTests(unittest.TestCase):
         self.assertIsNone(self._run(platform="linux"))
 
     def test_ignores_an_unreadable_level(self):
-        self.assertIsNone(self._run(platform="darwin", stdout="not a number"))
-        self.assertIsNone(self._run(platform="darwin", stdout="0\n"))
+        self.assertIsNone(self._run(platform="darwin", level=None))
+        self.assertIsNone(self._run(platform="darwin", level=0))
+
+    @unittest.skipUnless(sys.platform == "darwin", "the level is macOS's own")
+    def test_the_level_read_here_is_the_one_the_system_tool_prints(self):
+        import subprocess
+
+        from backend_service.helpers import memory_gate
+
+        printed = subprocess.run(["sysctl", "-n", "kern.memorystatus_level"], capture_output=True, text=True, check=True)
+        self.assertAlmostEqual(memory_gate._memorystatus_level(), int(printed.stdout), delta=5)
 
     def test_snapshot_never_reports_less_than_psutil(self):
         from unittest import mock
@@ -433,3 +442,83 @@ class WorkerFootprintTests(unittest.TestCase):
 
     def test_never_below_what_psutil_reports(self):
         self.assertAlmostEqual(self._available(psutil_gb=27.2, level_gb=30.0, workers_gb=18.8), 27.2)
+
+
+class ReadingCostTests(unittest.TestCase):
+    """PF-6: a time estimate takes many memory readings, and each one started ``sysctl`` and asked every process on the
+    machine for its parent (23 readings, 1.7 s of CPU). A reading is taken anew each time, so it has to be cheap."""
+
+    def test_a_reading_starts_no_program_and_walks_no_process_list(self):
+        from unittest import mock
+
+        import psutil
+
+        from backend_service.helpers import memory_gate
+
+        walk = mock.Mock(side_effect=AssertionError("walked every process"))
+        with mock.patch("subprocess.Popen", side_effect=AssertionError("started a program")), \
+                mock.patch.object(psutil.Process, "children", walk):
+            available_gb, _ = memory_gate.snapshot_memory_signals()
+        self.assertGreater(available_gb, 0)
+        walk.assert_not_called()
+
+    def test_a_second_reading_sees_what_changed_since_the_first(self):
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from backend_service.helpers import memory_gate
+
+        readings = [SimpleNamespace(total=64 * 1024 ** 3, available=gb * 1024 ** 3) for gb in (30, 12)]
+        with mock.patch("psutil.virtual_memory", side_effect=readings), \
+                mock.patch.object(memory_gate, "_macos_reclaimable_gb", return_value=None):
+            self.assertEqual([memory_gate.snapshot_memory_signals()[0] for _ in readings], [30.0, 12.0])
+
+
+class ChildPidsTests(unittest.TestCase):
+    """A worker missed here would be counted as free memory, so the kernel's answer must be psutil's."""
+
+    def _family(self) -> int:
+        """A child that has a child of its own; returns the child's pid."""
+        import subprocess
+
+        script = ("import subprocess, sys; p = subprocess.Popen([sys.executable, '-c', 'input()'], stdin=subprocess.PIPE);"
+                  "print(p.pid, flush=True); input()")
+        child = subprocess.Popen([sys.executable, "-c", script], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+
+        def end() -> None:
+            child.stdin.close()  # ends the child, whose own child then loses its input and ends too
+            child.wait()
+            child.stdout.close()
+
+        self.addCleanup(end)
+        self.grandchild = int(child.stdout.readline())
+        return child.pid
+
+    def test_finds_children_and_their_children_as_psutil_does(self):
+        import os
+
+        import psutil
+
+        from backend_service.helpers.memory_gate import child_pids
+
+        child = self._family()
+        self.assertLessEqual({child, self.grandchild}, set(child_pids(os.getpid())))
+        self.assertEqual(sorted(child_pids(child)), sorted(p.pid for p in psutil.Process(child).children(recursive=True)))
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS's own call")
+    def test_the_kernel_call_answers_by_itself(self):
+        from backend_service.helpers.memory_gate import _macos_direct_children
+
+        child = self._family()
+        self.assertEqual(_macos_direct_children(child), [self.grandchild])
+        self.assertEqual(_macos_direct_children(self.grandchild), [])
+
+    def test_psutil_answers_when_the_kernel_call_fails(self):
+        import os
+        from unittest import mock
+
+        from backend_service.helpers import memory_gate
+
+        child = self._family()
+        with mock.patch.object(memory_gate, "_macos_direct_children", side_effect=OSError):
+            self.assertLessEqual({child, self.grandchild}, set(memory_gate.child_pids(os.getpid())))

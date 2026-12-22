@@ -120,7 +120,7 @@ export function LeadStatusLine({
 }: LeadStatusLineProps) {
   const { t } = useTranslation("studio");
   const left = run?.grant?.mode === "auto" ? formatTimeLeft(run.grant.secondsLeft) : null;
-  const stoppable = status.active || status.state === "thinking" || status.state === "rendering";
+  const stoppable = status.active || status.state === "thinking" || status.state === "rendering" || status.state === "approval";
   const name = run?.job === "rest" || !run
     ? t("flow.rest.name", { defaultValue: "Do the rest" })
     : t("lead.name", { defaultValue: "Lead" });

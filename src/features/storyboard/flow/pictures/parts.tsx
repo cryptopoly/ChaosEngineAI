@@ -233,7 +233,8 @@ export function MoreTile({
 /**
  * The running or paused run: where it is, Pause, Resume and Stop; nothing when no run is live. It shows in full only
  * on its own step (`batchStep`: Pictures while it has pictures to make, else Clips); on the other step it is one line
- * that names it and opens its step (review M2), unless a run of this step waits behind it.
+ * that names it and opens its step (review M2), unless a run of this step waits behind it. A paused run is that one
+ * line too while "Do the rest" holds the project (ST-3): that run carries it on.
  */
 export function RunStrip({ story, hold, step, onTab }: { story: UseStoryboardResult; hold: string | null; step?: "pictures" | "clips"; onTab?: (tab: "pictures" | "clips") => void }) {
   const { t } = useTranslation("studio");
@@ -244,15 +245,15 @@ export function RunStrip({ story, hold, step, onTab }: { story: UseStoryboardRes
   const own = batchStep(batch);
   // A run of this step waiting behind it keeps the full bar here: its count and its Cancel are on it.
   const waitingHere = (story.waitingRuns ?? []).some((run) => run && batchStep(run) === step);
-  if (step && own !== step && !waitingHere) {
-    const paused = batch.state === "paused";
+  const paused = batch.state === "paused";
+  if ((step && own !== step && !waitingHere) || (paused && hold !== null)) {
     const { left } = pausedCounts(batch, null);
     const text = paused ? `${pausedTitle(tf, batch)}: ${t("flow.run.toMake", { defaultValue: "{n} to make", n: left })}` : batchTitle(tf, batch);
     const names = { pictures: t("flow.step.pictures", { defaultValue: "Pictures" }), clips: t("flow.step.clips", { defaultValue: "Clips" }) };
     return (
       <p className={`flow-run-link${paused ? " flow-run-link--paused" : ""}`} role="status">
         <span>{text}</span>
-        {onTab ? (
+        {onTab && own !== step ? (
           <button type="button" className="flow-run-link__go" onClick={() => onTab(own)}>
             {t("flow.export.goTo", { defaultValue: "Go to {step}", step: names[own] })}
           </button>

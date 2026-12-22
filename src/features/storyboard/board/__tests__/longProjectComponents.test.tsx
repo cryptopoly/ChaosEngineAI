@@ -5,6 +5,7 @@ import { BatchBar } from "../../BatchBar";
 import { PausedBatchBar, pausedCounts, pausedProgressOf } from "../../PausedBatchBar";
 import { CutPlanReview } from "../../song/CutPlanReview";
 import { SongRuler } from "../../song/SongRuler";
+import { LeadHoldProvider } from "../../lead/LeadHold";
 import { BoardToolbar } from "../BoardToolbar";
 
 const noop = () => undefined;
@@ -52,6 +53,15 @@ describe("pause and resume in the batch bar", () => {
     expect(renderToStaticMarkup(<BatchBar batch={running} onCancel={noop} onPause={noop} />)).toContain(">Pause</button>");
     expect(renderToStaticMarkup(<BatchBar batch={running} onCancel={noop} onPause={noop} pausing />)).toContain("Pausing after this step");
     expect(renderToStaticMarkup(<BatchBar batch={running} onCancel={noop} />)).not.toContain("Pause");
+  });
+
+  it("has no buttons of its own while Do the rest holds the project, only where the run is (ST-3)", () => {
+    const bar = <BatchBar batch={batch({ state: "running" })} onCancel={noop} onPause={noop} waiting={1} onCancelWaiting={noop} />;
+    const held = renderToStaticMarkup(<LeadHoldProvider value="A run is on.">{bar}</LeadHoldProvider>);
+    expect(held).not.toContain("<button");
+    expect(held).toContain("1 of 2 done");
+    expect(held).toContain("1 more run waiting");
+    expect(renderToStaticMarkup(bar).match(/<button/g)).toHaveLength(3);
   });
 });
 

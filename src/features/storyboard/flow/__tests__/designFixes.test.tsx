@@ -150,6 +150,12 @@ describe("the run bar and the rows while a run is live (review M2, M3)", () => {
     expect(other).not.toContain(">Resume</button>");
   });
 
+  it("says a paused run in one line with no buttons while Do the rest holds the project: that run carries it on (ST-3)", () => {
+    const html = renderToStaticMarkup(<RunStrip story={story()} hold="A run is on." step="clips" onTab={vi.fn()} />);
+    expect(html).toContain("Clips paused: 2 to make");
+    expect(html).not.toContain("<button");
+  });
+
   it("keeps the full bar on the other step while a run of that step waits behind it, with its Cancel", () => {
     const running = batch("still", [{ kind: "still", state: "running", shotId: "s1" }], { state: "running" });
     const waiting = batch("more-clips", [{ kind: "clip", state: "queued", shotId: "s1" }], { id: "b2", state: "queued" });

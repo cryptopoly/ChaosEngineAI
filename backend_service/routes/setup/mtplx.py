@@ -17,12 +17,8 @@ from typing import Any
 
 from fastapi import APIRouter
 
-from backend_service.routes.setup._script_install_job import (
-    ScriptInstallJob,
-    python_gone_reason,
-    read_version_file,
-    run_install_script,
-)
+from backend_service.helpers.addon_python import python_gone_reason
+from backend_service.routes.setup._script_install_job import ScriptInstallJob, read_version_file, run_install_script
 
 router = APIRouter()
 

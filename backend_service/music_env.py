@@ -27,6 +27,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import when_free, write_atomic
 from backend_service.helpers.pack_install_job import PackInstallJob, reported_versions
 
 MUSIC_VENV_DIR = Path(os.environ.get("CHAOSENGINE_MUSIC_VENV") or Path.home() / ".chaosengine" / "music-venv")
@@ -304,7 +305,7 @@ def _copy_pending(pending: list[tuple[Path, Path]]) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         partial = target.with_name(target.name + ".partial")
         shutil.copyfile(real, partial)
-        os.replace(partial, target)
+        when_free(lambda: os.replace(partial, target))
     _copy_notice_path().unlink(missing_ok=True)
 
 
@@ -324,9 +325,7 @@ def read_mirror_manifest() -> dict[str, str]:
 def _write_mirror_manifest(manifest: dict[str, str]) -> None:
     path = _manifest_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
-    os.replace(tmp, path)
+    write_atomic(path, json.dumps(manifest, indent=1, sort_keys=True))
 
 
 def mirrored_revision_ok(variant: dict[str, Any]) -> bool:

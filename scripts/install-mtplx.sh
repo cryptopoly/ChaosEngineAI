@@ -9,7 +9,7 @@
 #   OK             — emitted on clean exit
 #   FAIL:<msg>     — emitted before a non-zero exit
 #
-# The backend worker (routes/setup/mtplx.py) reads these markers to drive
+# The backend worker (routes/setup/_script_install_job.py) reads these markers to drive
 # the InstallLogPanel phases without scraping pip output.
 
 set -euo pipefail

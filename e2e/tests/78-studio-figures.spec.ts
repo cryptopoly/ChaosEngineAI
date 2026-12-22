@@ -207,6 +207,23 @@ test.describe("ST-11: typed words save themselves", () => {
     await expect(page.locator(".unsaved-text")).toHaveCount(0);
   });
 
+  test("a newer text that replaces the saved words takes the notice about an older one away", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Newest Film", shots: 1, prompt: "a gate" });
+    await openProject(page, film.name, "Shots");
+    const shotId = (await load(request, film.id)).shots[0].id;
+    const see = page.getByLabel("What we see in shot 1");
+    await see.click();
+    await page.keyboard.press("End");
+    await op(request, film.id, "edit_shot", { shotId, stillPrompt: "a red gate" });
+    await page.keyboard.type(" in fog");
+    await expect(page.locator(".unsaved-text")).toContainText("a red gate");
+    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt).toBe("a gate in fog");
+    await op(request, film.id, "edit_shot", { shotId, stillPrompt: "the newest gate" });
+    await op(request, film.id, "set_flow", { styleSkipped: true }); // the page reads the project when the steps left change
+    await expect(see).toHaveValue("the newest gate");
+    await expect(page.locator(".unsaved-text")).toHaveCount(0);
+  });
+
   test("a page that closed before its save: a text changed since stays, and the typed words are offered", async ({ page, request }) => {
     const film = await seedProject(request, { name: "Typed Offered Film", shots: 1, prompt: "a gate" });
     const shotId = (await load(request, film.id)).shots[0].id;

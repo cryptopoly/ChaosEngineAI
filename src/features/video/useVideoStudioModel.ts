@@ -14,7 +14,7 @@ import {
   type RecommendationCurrent,
 } from "../../components/recommendedSettings";
 import type { VideoCacheStrategyId, VideoRuntimeStatus } from "../../types";
-import { defaultVideoVariantForFamily, videoDownloadStatusForVariant } from "../../utils";
+import { defaultVideoVariantFor, videoDownloadStatusForVariant } from "../../utils";
 import { hasNvidiaGpu, imageOrVideoVariantPlatformGate, isVariantCompatibleWithHost } from "../../utils/platform";
 import { VIDEO_ASPECTS, nearestAspect, nearestVideoResolution } from "../../utils/sizePresets";
 import { slowAlternativeName, slowRowInfo } from "../../utils/slowRows";
@@ -109,21 +109,13 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
   // doesn't match any ``<option>`` silently shows the first option
   // visually while React state stays stale, which produces the classic
   // "dropdown says Wan 2.2 but every derived field still says LTX"
-  // inconsistency after the previously-selected model is deleted.
+  // inconsistency after the previously-selected model is deleted. With
+  // nothing installed there is no dropdown to match, and any row will do.
   useEffect(() => {
-    if (selectedVideoModelId) {
-      const reachableFromDropdown = studioFamilies.some((family) =>
-        family.variants.some((variant) => variant.id === selectedVideoModelId),
-      );
-      if (reachableFromDropdown) return;
-    }
-    const installed = studioFamilies[0]?.variants[0];
-    if (installed?.id) {
-      onSelectedVideoModelIdChange(installed.id);
-      return;
-    }
-    const fallback = defaultVideoVariantForFamily(videoCatalog[0]);
-    if (fallback?.id) onSelectedVideoModelIdChange(fallback.id);
+    const listed = studioFamilies.length > 0 ? studioFamilies : videoCatalog;
+    if (listed.some((family) => family.variants.some((variant) => variant.id === selectedVideoModelId))) return;
+    const opening = defaultVideoVariantFor(listed);
+    if (opening?.id) onSelectedVideoModelIdChange(opening.id);
   }, [selectedVideoModelId, videoCatalog, studioFamilies, onSelectedVideoModelIdChange]);
 
   // The danger-override acknowledgement belongs to one configuration (see ``dangerKey``): a user who

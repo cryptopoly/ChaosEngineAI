@@ -8,10 +8,12 @@ import { applyQualityPreset, imageRunSteps, stepsForPickedVariant } from "../../
 import { modelsMissingReason } from "../../features/storyboard/storyboardLogic";
 import { defaultNumFramesFor } from "../../hooks/videoStateDefaults";
 import type { ImageModelFamily, ImageModelVariant } from "../../types/image";
+import type { AdviceJob, ModelAdvicePick, VideoModelFamily } from "../../types";
 import type { VideoModelVariant } from "../../types/video";
 import { compareDiscoverVariants } from "../discoverSort";
 import { imagePrimarySizeLabel, imageSecondarySizeLabel, videoPrimarySizeLabel, videoSecondarySizeLabel } from "../format";
 import { defaultImageVariantFor, imageVariantEngineMissing } from "../images";
+import { defaultVideoVariantFor } from "../videos";
 
 const image = (extra: Partial<ImageModelVariant>): ImageModelVariant => ({
   id: "row", familyId: "f", name: "Row", provider: "P", repo: "o/r", link: "", runtime: "diffusers", styleTags: [],
@@ -124,5 +126,38 @@ describe("Make without a model (FU-474)", () => {
       .toBe("No image model is installed. No video model is installed.");
     expect(modelsMissingReason({ missing: [] })).toBeNull();
     expect(modelsMissingReason(null)).toBeNull();
+  });
+});
+
+describe("the Studios open on the best recommended model (M7)", () => {
+  const pick = (job: AdviceJob, which: "best" | "faster" = "best") => [{ job, pick: which, id: "x", name: "X" }] as unknown as ModelAdvicePick[];
+  const row = (id: string, extra: Partial<ImageModelVariant> = {}) => image({ id, availableLocally: false, ...extra });
+  const family = (id: string, variants: ImageModelVariant[]) =>
+    ({ id, name: id, provider: "P", headline: "", summary: "", updatedLabel: "", badges: [], defaultVariantId: variants[0].id, variants }) as ImageModelFamily;
+  const opens = (...rows: ImageModelVariant[]) => defaultImageVariantFor([family("a", rows.slice(0, 1)), family("b", rows.slice(1))], null)?.id;
+  const here = { availableLocally: true };
+  const gap = { engine: "sdcpp", name: "stable-diffusion.cpp", installable: false, downloadGb: null, message: "" };
+
+  it("takes the recommended one over the first installed one", () => {
+    expect(opens(row("schnell", here), row("other", here), row("qwen", { ...here, advice: pick("pictures") }))).toBe("qwen");
+    expect(opens(row("schnell", here), row("quick", { ...here, advice: pick("pictures", "faster") }), row("qwen", { advice: pick("pictures") }))).toBe("quick");
+  });
+  it("puts pictures from words before keeping a look", () => {
+    expect(opens(row("klein", { ...here, advice: pick("pictures-look") }), row("qwen", { ...here, advice: pick("pictures") }))).toBe("qwen");
+  });
+  it("then takes the first installed one that can run here", () => {
+    const wontFit = { status: "wont-fit" } as unknown as Fit;
+    expect(opens(row("big", { ...here, fit: wontFit }), row("noEngine", { ...here, engineMissing: gap }), row("sdxl", here), row("qwen", { advice: pick("pictures") }))).toBe("sdxl");
+  });
+  it("offers the recommended one when nothing installed can run, and the first family's default with no advice", () => {
+    expect(opens(row("schnell"), row("qwen", { advice: pick("pictures") }))).toBe("qwen");
+    expect(opens(row("schnell"), row("sdxl"))).toBe("schnell");
+  });
+  it("does the same for clips", () => {
+    const clip = (id: string, extra: Partial<VideoModelVariant> = {}) => video({ id, availableLocally: false, ...extra });
+    const families = (...rows: VideoModelVariant[]) => [{ id: "v", name: "V", defaultVariantId: rows[0].id, variants: rows }] as unknown as VideoModelFamily[];
+    expect(defaultVideoVariantFor(families(clip("ltx", here), clip("wan", { ...here, advice: pick("clip-from-words") })))?.id).toBe("wan");
+    expect(defaultVideoVariantFor(families(clip("ltx"), clip("wan", { advice: pick("clip-from-words") })))?.id).toBe("wan");
+    expect(defaultVideoVariantFor(families(clip("ltx"), clip("wan")))?.id).toBe("ltx");
   });
 });

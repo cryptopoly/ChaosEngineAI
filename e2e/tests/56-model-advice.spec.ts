@@ -102,6 +102,24 @@ for (const viewport of [{ width: 1400, height: 920 }, { width: 375, height: 812 
     test.use({ viewport });
     test.setTimeout(120_000);
 
+    test("the Studios open on the recommended model, not the first in the list (M7)", async ({ page }) => {
+      await mockImages(page);
+      await mockVideos(page);
+      await showExperimentalTabs(page);
+      await goTo(page, "Images", "Studio");
+      // Iris-3B is installed and listed first; FLUX 3 Klein is the recommended one that is installed.
+      await expect(page.locator(".image-studio__model select").first()).toHaveValue("advice/klein", { timeout: 20_000 });
+      await goTo(page, "Video", "Studio");
+      await expect(page.locator(".video-studio__picker select")).toHaveValue("advice/ltx", { timeout: 20_000 });
+    });
+
+    test("Image Studio offers the recommended model when nothing is installed (M7)", async ({ page }) => {
+      await mockImages(page, { kleinInstalled: false }, (rows) => rows.forEach((row) => Object.assign(row, { availableLocally: false, hasLocalData: false })));
+      await goTo(page, "Images", "Studio");
+      await expect(page.locator(".image-studio__model")).toContainText("Qwen-Image-2.1", { timeout: 20_000 });
+      await shot(page, "image-studio-nothing-installed");
+    });
+
     test("Image Studio: the picture line, the recommended mark, and the notice for a words-only model", async ({ page }) => {
       await mockImages(page);
       await goTo(page, "Images", "Studio");

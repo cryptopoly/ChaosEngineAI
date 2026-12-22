@@ -35,7 +35,7 @@ import {
   handleUnloadVideoModel as handleUnloadVideoModelAction,
 } from "../features/video/modelLifecycle";
 import {
-  defaultVideoVariantForFamily,
+  defaultVideoVariantFor,
   findVideoVariantById,
   findVideoVariantByRepo,
   flattenVideoVariants,
@@ -326,10 +326,7 @@ export function useVideoState(
     const variants = flattenVideoVariants(videoCatalog);
     if (variants.some((variant) => variant.id === selectedVideoModelId)) return;
     if (latestVideoDiscoverResults.some((variant) => variant.id === selectedVideoModelId)) return;
-    const preferred =
-      variants.find((variant) => variant.availableLocally)
-      ?? defaultVideoVariantForFamily(videoCatalog[0]);
-    setSelectedVideoModelId(preferred?.id ?? "");
+    setSelectedVideoModelId(defaultVideoVariantFor(videoCatalog)?.id ?? "");
   }, [videoCatalog, selectedVideoModelId, latestVideoDiscoverResults]);
 
   // ── Reset generation knobs when the model changes ───────────

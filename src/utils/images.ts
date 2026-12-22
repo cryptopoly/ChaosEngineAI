@@ -2,6 +2,7 @@ import i18next from "i18next";
 import type { ImageModelFamily, ImageModelVariant, ImageOutputArtifact } from "../types";
 import type { ImageDiscoverTaskFilter, ImageDiscoverAccessFilter, ImageGalleryOrientationFilter } from "../types/image";
 import { fitReason, judgeByFit, usableFit, type MemoryFit } from "./fitMemory";
+import { openingModel } from "./openingModel";
 import { budgetAfterResidentModels, inferDeviceFromHostPlatform, residentModelNote } from "./videos";
 
 export function flattenImageVariants(families: ImageModelFamily[]): ImageModelVariant[] {
@@ -23,14 +24,16 @@ export function imageVariantEngineMissing(
   return Boolean(variant.engineMissing) || (Boolean(variant.nunchakuRepo) && nunchakuAvailable === false);
 }
 
-/** The row Image Studio opens on: the first installed row that can run here, else the first family's default. */
+/** The row Image Studio opens on (see ``openingModel``), else the first family's default. */
 export function defaultImageVariantFor(
   families: ImageModelFamily[],
   nunchakuAvailable: boolean | null,
 ): ImageModelVariant | null {
   return (
-    flattenImageVariants(families).find(
-      (variant) => variant.availableLocally && !imageVariantEngineMissing(variant, nunchakuAvailable),
+    openingModel(
+      flattenImageVariants(families),
+      ["pictures", "pictures-look"],
+      (variant) => imageVariantEngineMissing(variant, nunchakuAvailable),
     ) ?? defaultImageVariantForFamily(families[0])
   );
 }

@@ -1,5 +1,6 @@
 import i18next from "i18next";
 import { fitReason, judgeByFit, usableFit, type MemoryFit } from "./fitMemory";
+import { openingModel } from "./openingModel";
 import type { VideoModelFamily, VideoModelVariant, VideoRuntimeStatus } from "../types";
 import type { VideoDiscoverTaskFilter } from "../types/video";
 
@@ -10,6 +11,11 @@ export function flattenVideoVariants(families: VideoModelFamily[]): VideoModelVa
 export function defaultVideoVariantForFamily(family?: VideoModelFamily | null): VideoModelVariant | null {
   if (!family) return null;
   return family.variants.find((variant) => variant.id === family.defaultVariantId) ?? family.variants[0] ?? null;
+}
+
+/** The row Video Studio opens on (see ``openingModel``), else the first family's default. */
+export function defaultVideoVariantFor(families: VideoModelFamily[]): VideoModelVariant | null {
+  return openingModel(flattenVideoVariants(families), ["clip-from-words", "clip-from-picture"]) ?? defaultVideoVariantForFamily(families[0]);
 }
 
 export function findVideoVariantById(families: VideoModelFamily[], variantId: string): VideoModelVariant | null {

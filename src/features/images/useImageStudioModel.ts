@@ -9,7 +9,7 @@ import { DEFAULT_MAX_SIDE, DEFAULT_MIN_SIDE, fitStudioSize } from "../../compone
 import { IMAGE_QUALITY_PRESETS, imageCacheStrategiesForRepo, isFlowMatchingRepo, isUnetImageRepo } from "../../constants";
 import { imageDownloadRepo } from "../../utils";
 import { imageStepPresets } from "../image/studioPresets";
-import { assessImageGenerationSafety, imageVariantSizeForMemoryEstimate } from "../../utils/images";
+import { assessImageGenerationSafety, defaultImageVariantFor, imageVariantSizeForMemoryEstimate } from "../../utils/images";
 import { hasNvidiaGpu, imageOrVideoVariantPlatformGate, isVariantCompatibleWithHost } from "../../utils/platform";
 import type { ImageStudioTabProps } from "./imageStudioProps";
 
@@ -97,18 +97,16 @@ export function useImageStudioModel({
 
   // If the currently-selected model is no longer in the installed list
   // (e.g. the user just deleted it, or the default picked an uninstalled
-  // variant), fall back to the first installed one so the dropdown stays
-  // in sync with what's on disk.
+  // variant), fall back to an installed one (the recommended one first) so
+  // the dropdown stays in sync with what's on disk.
   useEffect(() => {
     if (!hasInstalledImageModels) return;
     const stillInstalled = installedCatalog.some((family) =>
       family.variants.some((variant) => variant.id === selectedImageModelId),
     );
     if (!stillInstalled) {
-      const firstInstalled = installedCatalog[0].variants[0];
-      if (firstInstalled) {
-        onSelectedImageModelIdChange(firstInstalled.id);
-      }
+      const opening = defaultImageVariantFor(installedCatalog, null);
+      if (opening) onSelectedImageModelIdChange(opening.id);
     }
   }, [installedCatalog, hasInstalledImageModels, selectedImageModelId, onSelectedImageModelIdChange]);
 

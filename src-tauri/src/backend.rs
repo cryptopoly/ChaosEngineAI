@@ -27,8 +27,8 @@ use crate::binaries::{
 };
 use crate::env_setup::join_paths;
 use crate::lease::{
-    cleanup_stale_managed_backend, clear_managed_backend_lease, write_managed_backend_lease,
-    ManagedBackendLease,
+    cleanup_stale_managed_backend, clear_managed_backend_lease, read_managed_backend_lease,
+    write_managed_backend_lease, ManagedBackendLease,
 };
 use crate::orphans::cleanup_orphaned_backends;
 use crate::restart::{exit_reason, RestartState, WATCH_INTERVAL};
@@ -104,7 +104,7 @@ impl BackendManager {
         let log_path;
         let port;
         let embedded_runtime = resolve_embedded_runtime(app);
-        cleanup_orphaned_backends();
+        cleanup_orphaned_backends(read_managed_backend_lease(app).map(|lease| lease.pid));
         cleanup_stale_managed_backend(app);
         // Remove the pre-0.6.2 unsuffixed extraction dir if it's still
         // on disk from a previous install. Idempotent — once it's

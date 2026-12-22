@@ -75,16 +75,17 @@ class StudioRunCheckTests(unittest.TestCase):
         status, reason, _ = self.run_check("start", *self.models(), self.stale_naming())
         self.assertEqual(status, "fail", reason)
 
-    def test_start_deletes_its_film_after_the_pictures_it_should_not_have_started(self):
+    def test_start_deletes_its_film_after_the_clips_it_should_not_have_started(self):
         making, run = threading.Event(), Batch.run
 
-        def slow(batch):  # still at its first picture when the check comes to delete the film
+        def slow(batch):  # still at its first clip when the check comes to delete the film
             making.set()
             time.sleep(1.5)
             run(batch)
 
-        status, reason, _ = self.run_check("start", *self.models(), self.stale_naming(), mock.patch.object(Batch, "run", slow),
-                                           late=0.2)
+        clips_only = mock.patch("backend_service.storyboard.deps.picture_behind", return_value=False)  # no writer needed
+        status, reason, _ = self.run_check("start", *self.models(), self.stale_naming(), clips_only,
+                                           mock.patch.object(Batch, "run", slow), late=0.2)
         self.assertEqual(status, "fail", reason)
         self.assertTrue(making.is_set())
 

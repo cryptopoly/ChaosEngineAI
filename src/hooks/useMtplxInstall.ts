@@ -21,8 +21,12 @@ export interface UseMtplxInstallReturn {
   refreshMtplxStatus: () => Promise<void>;
 }
 
-export function useMtplxInstall(): UseMtplxInstallReturn {
-  const { job, status, installing, error, install, refresh } = useInstallJob(MTPLX);
+/**
+ * Install flow for the MTPLX engine: POST starts the background job, the hook follows it, and `onInstalled` runs once
+ * it finishes, so the caller can re-read the system flags the launch settings gate on.
+ */
+export function useMtplxInstall(onInstalled?: () => void | Promise<void>): UseMtplxInstallReturn {
+  const { job, status, installing, error, install, refresh } = useInstallJob(MTPLX, onInstalled);
   return {
     mtplxJob: error ? notStartedJob(error) : job,
     mtplxStatus: status,

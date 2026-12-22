@@ -67,9 +67,9 @@ const CASES: Case[] = [
     },
   },
   {
-    name: "mtplx", start: "install-mtplx", status: "mtplx-status",
-    use: () => {
-      const h = useMtplxInstall();
+    name: "mtplx", start: "install-mtplx", status: "mtplx-status", tellsInstalled: true,
+    use: (onInstalled) => {
+      const h = useMtplxInstall(onInstalled);
       return {
         job: h.mtplxJob, status: h.mtplxStatus, installing: h.installingMtplx, failure: h.mtplxJob?.error ?? null,
         install: h.handleInstallMtplx, open: h.refreshMtplxStatus,
@@ -116,7 +116,11 @@ class FakeBackend {
   losesStartAnswer = false;
   /** So many of the next questions about what is installed get no answer. */
   dropsStatus = 0;
+  /** The same for the questions about the job. */
+  dropsJob = 0;
   requests: string[] = [];
+  /** What the last start carried. */
+  startBody: unknown = null;
 
   async answer(url: string, init?: RequestInit): Promise<Response> {
     const path = url.replace(/^.*\/api\//, "");
@@ -125,6 +129,7 @@ class FakeBackend {
     this.requests.push(name);
     if (!this.answers) throw new TypeError("Failed to fetch");
     if (name.startsWith("POST")) {
+      this.startBody = init?.body ? JSON.parse(String(init.body)) : null;
       if (this.refusal) return Response.json({ detail: this.refusal }, { status: 409 });
       this.job = this.job.done || this.job.phase === "idle" ? { ...RUNNING, percent: 0 } : this.job;
       const started = this.job;
@@ -140,6 +145,7 @@ class FakeBackend {
     }
     const current = this.job;
     await wait(this.jobMs);
+    if (this.dropsJob-- > 0) throw new TypeError("Failed to fetch");
     return Response.json(current);
   }
 
@@ -403,14 +409,7 @@ describe.each(CASES)("the $name install", ({ start, status, use, readsByItself, 
 
   it("finds an install that already runs when the first request about it fails", async () => {
     backend.job = RUNNING;
-    const answer = backend.answer.bind(backend);
-    let drop = true;
-    backend.answer = async (url, init) => {
-      const response = await answer(url, init);
-      if (!drop || !url.endsWith("/status")) return response;
-      drop = false;
-      throw new TypeError("Failed to fetch");
-    };
+    backend.dropsJob = 1;
     const page = await openPage();
     await pass(POLL_MS + 20);
     expect(page.now.installing).toBe(true);
@@ -513,6 +512,79 @@ describe.each(CASES)("the $name install", ({ start, status, use, readsByItself, 
     await page.close();
   });
 
+  it("does not offer an install that ended between the two questions of a page that opens", async () => {
+    backend.job = RUNNING;
+    backend.dropsJob = 1;
+    const page = await openPage();
+    backend.finish();
+    await pass(POLL_MS + 20);
+    expect(page.now.installing).toBe(false);
+    expect(page.now.status?.installed).toBe(true);
+    expect(page.renders.filter(offers)).toEqual([]);
+    await page.close();
+  });
+
+  it("forgets why an install could not start when the page asks again and the backend answers", async () => {
+    if (readsByItself) return; // covered below, with the app's word that the backend is back
+    const page = await openPage();
+    backend.answers = false;
+    await pass(20, () => void page.now.install().catch(() => undefined));
+    await pass(20, () => void page.now.open());
+    await pass(6 * POLL_MS);
+    expect(page.now.failure).toBe(NOT_ANSWERING);
+    backend.answers = true;
+    await pass(20, () => void page.now.open());
+    expect(page.now.failure).toBeNull();
+    expect(offers(page.now)).toBe(true);
+    await page.close();
+  });
+
+  it("keeps why an install could not start when the page had asked before the press", async () => {
+    backend.dropsJob = 1;
+    const page = await openPage(); // asks about the job again after a while
+    backend.refusal = "A model is loaded. Unload it first.";
+    await pass(20, () => void page.now.install().catch(() => undefined));
+    await pass(2 * POLL_MS);
+    expect(page.now.failure).toBe("A model is loaded. Unload it first.");
+    await page.close();
+  });
+
+  it("forgets a failure when the install was done from another page meanwhile", async () => {
+    if (readsByItself) return;
+    const page = await openAndInstall();
+    backend.job = { ...RUNNING, phase: "error", done: true, error: "Only 3 GB free" };
+    await pass(POLL_MS + 20);
+    expect(page.now.failure).toBe("Only 3 GB free");
+    backend.finish();
+    await pass(20, () => void page.now.open());
+    expect(page.now.failure).toBeNull();
+    expect(page.now.status?.installed).toBe(true);
+    await page.close();
+  });
+
+  it("forgets the install it had lost once another one is started", async () => {
+    if (readsByItself) return;
+    const page = await openAndInstall();
+    backend.answers = false;
+    await pass(6 * POLL_MS);
+    backend.answers = true;
+    backend.job = IDLE;
+    backend.refusal = "A model is loaded. Unload it first.";
+    await pass(20, () => void page.now.install().catch(() => undefined));
+    await pass(20, () => void page.now.open());
+    expect(page.now.failure).toBeNull();
+    await page.close();
+  });
+
+  it("reads what is installed after an install that failed", async () => {
+    const page = await openAndInstall();
+    backend.job = { ...RUNNING, phase: "error", done: true, error: "Only 3 GB free" };
+    const asked = backend.count(`GET ${status}`);
+    await pass(POLL_MS + 20);
+    expect(backend.count(`GET ${status}`)).toBe(asked + 1);
+    await page.close();
+  });
+
   it("reads what is installed after a restart in the middle", async () => {
     const page = await openAndInstall();
     backend.job = IDLE;
@@ -522,6 +594,24 @@ describe.each(CASES)("the $name install", ({ start, status, use, readsByItself, 
     expect(page.now.status?.installed).toBe(true);
     await page.close();
   });
+});
+
+it("the TensorFold start carries the extra pieces it was asked for", async () => {
+  const page = await renderHook(() => useTensorfoldInstall());
+  await pass(20, () => void page.now.handleInstallTensorfold(["vision"]));
+  expect(backend.startBody).toEqual({ extras: ["vision"] });
+  await page.close();
+});
+
+it("only the vLLM panel shows how an install went that had finished before it opened", async () => {
+  backend.finish();
+  const vllm = await renderHook(() => useVllmInstall(true));
+  const llamaCuda = await renderHook(() => useLlamaCudaInstall(true));
+  await pass(20);
+  expect([vllm.now.job?.phase, llamaCuda.now.job]).toEqual(["done", null]);
+  expect([vllm.now.status?.installed, llamaCuda.now.status?.installed]).toEqual([true, true]);
+  await vllm.close();
+  await llamaCuda.close();
 });
 
 // The panels in Settings stay open while the backend is away, and ask again when the app says it is back.
@@ -549,6 +639,23 @@ describe.each([
       },
     };
   }
+
+  it("no longer says that the backend does not answer after a start that it missed", async () => {
+    let online = true;
+    const page = await renderHook(() => use(online));
+    await pass(20);
+    backend.answers = false;
+    await pass(20, () => void page.now.install());
+    expect(page.now.error).toBe(NOT_ANSWERING);
+    backend.answers = true;
+    online = false;
+    await page.again();
+    online = true;
+    await page.again();
+    await pass(20);
+    expect(page.now.error).toBeNull();
+    await page.close();
+  });
 
   it("says that the install was interrupted when the backend had restarted", async () => {
     const { page, back } = await loseBackend();

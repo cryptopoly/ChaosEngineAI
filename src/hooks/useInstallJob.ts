@@ -177,17 +177,25 @@ export function useInstallJob<Job extends InstallJob, Status, Args extends unkno
     });
   }, [source, ask, readStatus, setBusy]);
 
-  /** False when nobody could say whether an install runs. */
+  /** True when what is installed, asked at the same time, can be shown. */
   const pickUp = useCallback(async () => {
     if (busy.current) return true;
     const current = await ask(source.readJob);
-    if (busy.current) return true;
     if (!current) return false;
+    setError(null);
     const before = lost.current;
     lost.current = null;
+    if (current.phase === "done" && !before) {
+      // It may have ended after the other question was answered, so that one is asked again.
+      const installed = await ask(source.readStatus);
+      if (!installed) return false;
+      setStatus(installed);
+      setJob((shown) => (shown || source.showFinished ? current : null));
+      return false;
+    }
     // One that ended while the page had lost it ends here the usual way.
-    if (isRunning(current) || (before && current.phase === "done")) follow(current);
-    else if (current.phase === "error" || (current.done && source.showFinished)) setJob(current);
+    if (isRunning(current) || current.phase === "done") follow(current);
+    else if (current.phase === "error") setJob(current);
     // The backend restarted meanwhile. An install that had finished by then was not interrupted.
     else if (before) setJob(before.done ? before : failed(before, restartedText()));
     return true;
@@ -197,6 +205,8 @@ export function useInstallJob<Job extends InstallJob, Status, Args extends unkno
   const refresh = useCallback(() => readStatus(pickUp()), [pickUp, readStatus]);
 
   const install = useCallback(async (...args: Args) => {
+    // What a page that opens is still asking is about the time before this start.
+    stopAsking.current();
     lost.current = null;
     setBusy(true);
     setError(null);

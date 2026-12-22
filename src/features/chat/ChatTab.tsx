@@ -242,6 +242,7 @@ export function ChatTab({
   // CHAT-2: a deleted thread leaves the list at once and is deleted for good after a few seconds, unless Undo
   // brings it back. Leaving Chat deletes it at once.
   const [pendingDelete, setPendingDelete] = useState<{ id: string; title: string; wasActive: boolean } | null>(null);
+  const attachRef = useRef<(files: FileList) => void>(null);
   const deleteTimerRef = useRef<number | null>(null);
   const pendingDeleteRef = useRef(pendingDelete);
   pendingDeleteRef.current = pendingDelete;
@@ -485,7 +486,7 @@ export function ChatTab({
           engineLabel={engineLabel}
           launchSettings={launchSettings}
           busy={busy}
-          onChatFileDrop={onChatFileDrop}
+          onChatFileDrop={(files) => attachRef.current?.(files)}
           onCopyMessage={onCopyMessage}
           onRetryMessage={onRetryMessage}
           onDeleteMessage={onDeleteMessage}
@@ -553,6 +554,7 @@ export function ChatTab({
           onCancelGeneration={onCancelGeneration}
           onClearDraft={onClearDraft}
           onChatFileDrop={onChatFileDrop}
+          attachRef={attachRef}
           onCreateSession={onCreateSession}
           onToggleTools={onToggleTools}
           onSetError={onSetError}

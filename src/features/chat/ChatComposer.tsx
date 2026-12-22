@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Dispatch, type ReactNode, type Ref, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { ComposerMicButton } from "../voice/ComposerMicButton";
 import type { ChatSession, ChatThinkingMode, LaunchPreferences, ModelCapabilities, SamplerOverrides, SystemStats } from "../../types";
@@ -121,6 +121,8 @@ export interface ChatComposerProps {
   onCancelGeneration: () => void;
   onClearDraft: () => void;
   onChatFileDrop: (files: FileList) => void;
+  /** Takes files dropped on the message list the way the composer takes its own: checked, and with no thread one starts. */
+  attachRef?: Ref<(files: FileList) => void>;
   /** Starts a thread, for a file attached before there is one. */
   onCreateSession: () => void | string | Promise<void | string>;
   onToggleTools: (enabled: boolean) => void;
@@ -176,6 +178,7 @@ export function ChatComposer({
   onCancelGeneration,
   onClearDraft,
   onChatFileDrop,
+  attachRef,
   onCreateSession,
   onToggleTools,
   onSetError,
@@ -262,6 +265,8 @@ export function ChatComposer({
       }));
     }
   }
+
+  useImperativeHandle(attachRef, () => (files: FileList) => void attachFiles(Array.from(files)));
 
   const rootRef = useRef<HTMLDivElement>(null);
   useDesktopFileDrop({

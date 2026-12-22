@@ -60,6 +60,21 @@ test.describe("first run, no threads", () => {
     });
   }
 
+  test("files dropped on the message list do the same, and the list says what it refuses", async ({ page }) => {
+    const uploads = await catchUploads(page);
+    await mockChat(page, { thread: false });
+    await goTo(page, "Chat", "Chat");
+    const dropped = await page.evaluateHandle(() => {
+      const data = new DataTransfer();
+      for (const name of ["tides.txt", "film.mp4"]) data.items.add(new File(["tide table"], name));
+      return data;
+    });
+    await page.locator(".message-list").dispatchEvent("drop", { dataTransfer: dropped });
+    await expect.poll(() => uploads.map((upload) => upload.name)).toEqual(["tides.txt"]);
+    expect(uploads[0].thread).toMatch(/^draft-/);
+    await expect(page.getByText("film.mp4")).toBeVisible();
+  });
+
   test("when no thread can be started, it says so and keeps the files for the next one", async ({ page }) => {
     const uploads = await catchUploads(page);
     await mockChat(page, { thread: false });

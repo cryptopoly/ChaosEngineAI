@@ -298,7 +298,8 @@ def list_voices() -> list[dict[str, Any]]:
 
 
 def recommend(state: Any, kind: str, limit: int = 3) -> dict[str, Any]:
-    """Best not-installed models that fit this machine, newest first (the catalog's own best-fit order)."""
+    """The models to get, those not on the disk. For pictures and clips they are the Studios' own picks
+    (``helpers.model_advice``): the best for each job in the Studios' order, then the faster ones."""
     if kind == "voice":
         return {
             "kind": kind,
@@ -324,33 +325,32 @@ def recommend(state: Any, kind: str, limit: int = 3) -> dict[str, Any]:
         }
     if kind not in ("image", "video"):
         raise ValueError(f"Unknown model kind '{kind}'.")
-    from backend_service.helpers.fit import best_fit_variant_id
     from backend_service.helpers.model_advice import advice_for
 
-    picks: list[dict[str, Any]] = []
     families = _families(state, kind)
-    usable_in = [[v for v in family.get("variants") or [] if _text_to_media(v, kind)] for family in families]
-    best_ids = {best_fit_variant_id(usable, kind) for usable in usable_in} - {None}
-    if not best_ids:  # nothing fits comfortably: what the Studios recommend then, a tight fit
-        best_ids = {pick["best"]["id"] for pick in advice_for(kind, families).values() if pick["best"]}
-    for family, usable in zip(families, usable_in):
-        for variant in usable:
-            if variant.get("id") in best_ids and not variant.get("availableLocally"):
-                row = {**_row(family, variant, kind), "releaseDate": variant.get("releaseDate")}
-                if variant.get("engineMissing"):
-                    row["needsEngine"] = variant["engineMissing"]["message"]
-                picks.append(row)
-    # Open licence and ungated first (an agent can send the user straight there), then newest.
-    picks.sort(key=lambda r: str(r.get("releaseDate") or ""), reverse=True)
-    picks.sort(key=lambda r: (bool(r.get("nonCommercial")), bool(r.get("gated"))))
-    for row in picks:
-        row.pop("releaseDate", None)
-    return {
+    by_id = {v.get("id"): (family, v) for family in families for v in family.get("variants") or [] if _text_to_media(v, kind)}
+    jobs = advice_for(kind, families).values()
+    rows: dict[str, dict[str, Any]] = {}
+    installed: list[str] = []
+    for pick in [job[which] for which in ("best", "faster") for job in jobs]:
+        if pick is None or pick["id"] not in by_id:
+            continue
+        family, variant = by_id[pick["id"]]
+        if variant.get("availableLocally"):
+            installed.append(str(variant.get("name")))
+        elif pick["id"] not in rows:
+            rows[pick["id"]] = {**_row(family, variant, kind), "why": pick["reason"]}
+            if variant.get("engineMissing"):
+                rows[pick["id"]]["needsEngine"] = variant["engineMissing"]["message"]
+    out = {
         "kind": kind,
-        "models": picks[:limit],
+        "models": list(rows.values())[:limit],
         "howToGet": "Ask the user to open ChaosEngineAI > Models and download one. Gated models need "
         "the licence accepted on Hugging Face first.",
     }
+    if installed:
+        out["note"] = f"Recommended for this computer and installed already: {', '.join(dict.fromkeys(installed))}."
+    return out
 
 
 def _candidates(state: Any, kind: str) -> list[dict[str, Any]]:

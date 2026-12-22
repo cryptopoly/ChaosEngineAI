@@ -290,6 +290,53 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class DownloadsTests(unittest.TestCase):
+    """The download routes refuse what the screens' Download button refuses, with the same reason."""
+
+    IMAGE = "/api/images/download"
+    VIDEO = "/api/video/download"
+
+    def setUp(self):
+        from tests.test_video_routes import make_client, restore_env
+
+        self.client, folder, before = make_client()
+        self.addCleanup(folder.cleanup)
+        self.addCleanup(restore_env, before)
+        self.started: list[str] = []
+        patcher = mock.patch.object(
+            self.client.app.state.chaosengine, "start_download",
+            side_effect=lambda repo, *args, **kwargs: self.started.append(repo) or {"repo": repo})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def ask(self, path, **body):
+        return self.client.post(path, json=body)
+
+    def test_a_model_whose_engine_the_app_cannot_install_is_not_downloaded(self):
+        reason = engine_presence.ENGINES["sdcpp"].action
+        clip = next(v for f in VIDEO_MODEL_FAMILIES for v in f["variants"]
+                    if engine_presence.engine_of(v) == "sdcpp")
+        cannot = mock.patch.object(engine_presence, "can_install", return_value=(False, reason))
+        with absent("sdcpp"), cannot, mock.patch("backend_service.licence_gate.require_variant"):
+            for path, body in (
+                (self.IMAGE, {"repo": "leejet/Qwen-Image-2.1-GGUF"}),
+                (self.VIDEO, {"repo": clip["repo"], "modelId": clip["id"]}),
+            ):
+                refused = self.ask(path, **body)
+                self.assertEqual(refused.status_code, 409, refused.text)
+                self.assertIn(reason, refused.text)
+        self.assertEqual(self.started, [])
+
+    def test_a_repo_another_model_runs_from_and_an_engine_the_app_installs_still_download(self):
+        with absent("mflux", "nunchaku"):
+            # The same weights serve the diffusers row.
+            self.assertEqual(self.ask(self.IMAGE, repo="black-forest-labs/FLUX.1-schnell").status_code, 200)
+            # One click brings mflux.
+            self.assertEqual(self.ask(self.IMAGE, repo="speridlabs/iris-3b").status_code, 200)
+            self.assertEqual(self.ask(self.IMAGE, repo="mit-han-lab/svdq-int4-flux.1-dev").status_code, 409)
+        self.assertEqual(self.started, ["black-forest-labs/FLUX.1-schnell", "speridlabs/iris-3b"])
+
+
 class RunsWithoutTheEngineTests(unittest.TestCase):
     def test_a_picture_and_a_clip_are_refused_with_the_reason_before_anything_loads(self):
         from backend_service import app

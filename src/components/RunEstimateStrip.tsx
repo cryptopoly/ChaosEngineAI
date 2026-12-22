@@ -84,7 +84,9 @@ export function formatDisk(t: TFn, mb: number): string {
 export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb, totalGb, diskMb, basis, scaledFromMeasured, risk, queue, busy, ack, memoryTitle, chatUnloads, action }: RunEstimateStripProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
-  const memoryBand = memoryRisk(peakGb, totalGb, risk);
+  const share = memoryRisk(peakGb, totalGb, risk);
+  // The page judged this run as one that fits (a model measured to fill nearly all the memory): not "may not fit".
+  const memoryBand = share === "danger" && risk !== "danger" ? "caution" : share;
 
   const timeText =
     seconds == null

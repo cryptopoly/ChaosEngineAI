@@ -145,3 +145,11 @@ def cannot_be_installed(variant: dict[str, Any]) -> bool:
     """True for a marked row that no recommendation may name: its engine is missing and the app cannot install it."""
     gap = variant.get("engineMissing")
     return bool(gap) and not gap.get("installable")
+
+
+def download_refused(rows: list[dict[str, Any]]) -> str | None:
+    """Why these models' files are not downloaded: every one of them needs an engine the app cannot install here."""
+    gaps = [missing_engine(row) for row in rows]
+    if not gaps or any(gap is None or gap["installable"] for gap in gaps):
+        return None
+    return f"{rows[0].get('name') or 'This model'} would not run here. {gaps[0]['message']}"

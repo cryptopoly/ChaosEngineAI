@@ -1548,7 +1548,7 @@
     "retry": "Tentar de novo ({size})",
     "space": "Baixa {size} e precisa de {space} de espaço livre no disco.",
     "title": "stable-diffusion.cpp",
-    "unusedBuild": "Há uma versão baixada no disco, mas o registro de qual delas usar está faltando ou danificado, então o app não a usa. Instale de novo ou remova.",
+    "unusedBuild": "Há uma versão baixada no disco, mas o app não consegue usá-la: ela está danificada ou não inicia neste computador. Instale de novo ou remova.",
     "update": "Atualizar ({size})"
   },
   "terms": {

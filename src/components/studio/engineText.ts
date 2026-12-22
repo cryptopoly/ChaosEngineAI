@@ -39,6 +39,15 @@ export function sdcppReasonText(code: string | null | undefined): string {
 
 /** Why the model cannot run yet: under Generate, on a row that is off, and as a tooltip. */
 export function engineMissingText(gap: EngineMissing): string {
+  if (gap.minBuild) {
+    const outdated = i18next.t("studio:engineMissing.outdated", {
+      engine: gap.name,
+      needed: gap.minBuild,
+      build: gap.build,
+      defaultValue: "This model needs {engine} build {needed} or newer. The one in use is build {build}.",
+    });
+    return gap.reasonCode ? `${outdated} ${sdcppReasonText(gap.reasonCode)}` : outdated;
+  }
   if (gap.installable) {
     return i18next.t("studio:engineMissing.notInstalled", {
       engine: gap.name,
@@ -102,7 +111,7 @@ export function makerUnusableText(
   maker: { availableLocally?: boolean; engineMissing?: EngineMissing | null } | null | undefined,
 ): string {
   const gap = maker?.engineMissing;
-  const blocked = engineBlockedText(gap);
+  const blocked = engineBlockedText(gap) ?? (gap?.minBuild ? engineMissingText(gap) : null);
   if (blocked) return i18next.t("studio:engineMissing.named", { name, reason: blocked, defaultValue: "{name}: {reason}" });
   if (gap && maker?.availableLocally) {
     return made === "picture"
@@ -130,5 +139,6 @@ export function makerUnusableText(
 
 /** The status line under a Studio's model picker: "mflux engine not installed". */
 export function engineStatusText(gap: EngineMissing): string {
+  if (gap.minBuild) return i18next.t("studio:engineMissing.statusOutdated", { engine: gap.name, defaultValue: "{engine} is too old for this model" });
   return i18next.t("studio:engineMissing.status", { engine: gap.name, defaultValue: "{engine} engine not installed" });
 }

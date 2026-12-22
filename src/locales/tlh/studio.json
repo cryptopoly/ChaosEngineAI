@@ -4611,6 +4611,8 @@
     "status": null,
     "needs": null,
     "alsoInstalls": null,
-    "noBuild": null
+    "noBuild": null,
+    "outdated": null,
+    "statusOutdated": null
   }
 }

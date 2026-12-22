@@ -791,6 +791,8 @@ def phase_6(cap: Capability) -> PhaseResult:
                                lambda: _rtx4090.windows_install_refusal(sys.modules[__name__])))
     from e2e_phases import sdcpp_install as _sdcpp_install
     phase.checks.append(_check("Install button for stable-diffusion.cpp", lambda: _sdcpp_install.check(sys.modules[__name__])))
+    from e2e_phases import sdcpp_screens as _sdcpp_screens
+    phase.checks.append(_check("stable-diffusion.cpp on the screens before and after an install", _sdcpp_screens.before_and_after))
 
     fails = [c for c in phase.checks if c.status == "fail"]
     phase.status = "fail" if fails else "pass"

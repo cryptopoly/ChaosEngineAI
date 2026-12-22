@@ -4611,6 +4611,8 @@
     "status": "{engine} engine not installed",
     "needs": "Needs {engine}",
     "alsoInstalls": "Also installs {engine}",
-    "noBuild": "This model runs on {engine}, which the app cannot install on this computer. {reason}"
+    "noBuild": "This model runs on {engine}, which the app cannot install on this computer. {reason}",
+    "outdated": "This model needs {engine} build {needed} or newer. The one in use is build {build}.",
+    "statusOutdated": "{engine} is too old for this model"
   }
 }

@@ -408,6 +408,10 @@ class H3CommandLineTests(unittest.TestCase):
         env = mock.patch.dict(os.environ, {"CHAOSENGINE_SDCPP_BIN": str(fake)})
         env.start()
         self.addCleanup(env.stop)
+        # Asked whether it starts, the stand-in would record that as its run.
+        starts = mock.patch("backend_service.sdcpp_image_runtime.sd_starts", return_value=True)
+        starts.start()
+        self.addCleanup(starts.stop)
 
     def _fake_download(self, repo_id, filename, local_files_only=False):
         assert local_files_only, "generate must never download"

@@ -4611,6 +4611,8 @@
     "status": "{engine} 엔진이 설치되지 않음",
     "needs": "{engine} 필요",
     "alsoInstalls": "{engine}도 설치",
-    "noBuild": "이 모델은 {engine}에서 실행되는데, 앱이 이 컴퓨터에 설치할 수 없습니다. {reason}"
+    "noBuild": "이 모델은 {engine}에서 실행되는데, 앱이 이 컴퓨터에 설치할 수 없습니다. {reason}",
+    "outdated": "이 모델에는 {engine} 빌드 {needed} 이상이 필요합니다. 지금 쓰는 것은 빌드 {build}입니다.",
+    "statusOutdated": "{engine}이(가) 이 모델에는 너무 오래되었습니다"
   }
 }

@@ -91,9 +91,11 @@ def _install_facts(engine: str) -> tuple[bool, str, dict[str, Any]]:
     from backend_service import sdcpp_release
 
     build, code = sdcpp_release.choose(sdcpp_release.read_host())
+    # Without its path, which the scrubber of a film's errors would cut to a stub; the screens name it.
+    broken = "There is a build of your own, but it does not start on this computer. " if sdcpp_release.broken_build() else ""
     if build is None:
-        return False, sdcpp_release.REASONS[code], {"reasonCode": code, "downloadGb": None, "diskGb": None}
-    return True, facts.action, {"reasonCode": None, "downloadGb": build.download_bytes / 1e9, "diskGb": build.disk_bytes / 1e9}
+        return False, broken + sdcpp_release.REASONS[code], {"reasonCode": code, "downloadGb": None, "diskGb": None}
+    return True, broken + facts.action, {"reasonCode": None, "downloadGb": build.download_bytes / 1e9, "diskGb": build.disk_bytes / 1e9}
 
 
 def can_install(engine: str) -> tuple[bool, str]:
@@ -104,7 +106,7 @@ def can_install(engine: str) -> tuple[bool, str]:
 def _gap(engine: str) -> dict[str, Any]:
     """What the screens are told about a missing engine. ``reasonCode`` says why this computer has no build (a key of
     ``sdcpp_release.REASONS``, for which the screens have their own words); ``diskGb`` is the free space an install
-    asks for, where it is known."""
+    asks for, where it is known. ``_outdated`` adds ``build`` and ``minBuild``."""
     installable, action, figures = _install_facts(engine)
     name = ENGINES[engine].name
     return {
@@ -116,10 +118,27 @@ def _gap(engine: str) -> dict[str, Any]:
     }
 
 
+def _outdated(variant: dict[str, Any]) -> dict[str, Any] | None:
+    """The gap of a row that needs a newer stable-diffusion.cpp than the one in use, with both build numbers, or None.
+    An install closes it, unless ``CHAOSENGINE_SDCPP_BIN`` names the program: that one stays in use."""
+    from backend_service import sdcpp_release
+    from backend_service.sdcpp_image_runtime import _MIN_SD_BUILDS, outdated_binary_message, sd_build_number
+
+    repo = str(variant.get("repo"))
+    source, program = (sdcpp_release.resolve() if repo in _MIN_SD_BUILDS else None) or (None, None)
+    message = outdated_binary_message(program, repo, str(variant.get("name"))) if program else None
+    if message is None:
+        return None
+    gap = _gap("sdcpp") | {"message": message, "build": sd_build_number(program), "minBuild": _MIN_SD_BUILDS[repo]}
+    return gap | {"installable": False, "downloadGb": None, "diskGb": None} if source == "bundled" else gap
+
+
 def missing_engine(variant: dict[str, Any]) -> dict[str, Any] | None:
     """What this row lacks to run (see ``_gap``), or None."""
     engine = engine_of(variant)
-    return _gap(engine) if engine is not None and not installed(engine) else None
+    if engine is not None and not installed(engine):
+        return _gap(engine)
+    return _outdated(variant) if engine == "sdcpp" else None
 
 
 def mark_missing_engines(families: list[dict[str, Any]], missing: Any = None) -> list[dict[str, Any]]:
@@ -132,7 +151,7 @@ def mark_missing_engines(families: list[dict[str, Any]], missing: Any = None) ->
             if engine not in gaps:
                 here = installed(engine) if missing is None else engine not in missing
                 gaps[engine] = None if here else _gap(engine)
-            variant["engineMissing"] = gaps[engine]
+            variant["engineMissing"] = gaps[engine] or (_outdated(variant) if engine == "sdcpp" and missing is None else None)
     return families
 
 

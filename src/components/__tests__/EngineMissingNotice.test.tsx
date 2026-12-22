@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SdcppJob, SdcppStatus } from "../../api/sdcpp";
+import { engineStatusText } from "../studio/engineText";
 import { MFLUX_MISSING, SDCPP_INSTALLABLE, SDCPP_JOB, SDCPP_MISSING, SDCPP_STATUS } from "../models/__tests__/fixtures";
 
 const api = {
@@ -56,6 +57,34 @@ describe("the Install button where a model's engine is missing (D0297)", () => {
       expect(html, reasonCode).toContain(words);
       expect(buttons(html), reasonCode).toEqual([]);
     }
+  });
+
+  it("says which build is there and does not start, with and without a build to install", async () => {
+    const { store, EngineMissingNotice } = await fresh();
+    api.startSdcppInstall.mockResolvedValueOnce(answer({}, { brokenOwnBuild: "/home/me/.chaosengine/bin/sd" }));
+    await store.installSdcpp();
+    for (const gap of [SDCPP_INSTALLABLE, SDCPP_MISSING]) {
+      expect(renderToStaticMarkup(<EngineMissingNotice gap={gap} />)).toContain("Your own build in /home/me/.chaosengine/bin/sd does not start on this computer");
+    }
+    api.startSdcppInstall.mockResolvedValueOnce(answer({}, { unusedBuild: true, removable: true }));
+    await store.installSdcpp();
+    const html = renderToStaticMarkup(<EngineMissingNotice gap={SDCPP_INSTALLABLE} />);
+    expect(html).toContain("it is damaged or does not start on this computer. Install it again, or remove it.");
+    expect(buttons(html)).toEqual(["Install (48.8 MB)"]);
+  });
+
+  it("says that the engine is too old for a model, with the button where an install helps", async () => {
+    const { store, EngineMissingNotice } = await fresh();
+    api.startSdcppInstall.mockResolvedValueOnce(answer({}, { source: "own", path: "/x/sd", ownBuildOutdated: 1213 }));
+    await store.installSdcpp();
+    const old = { build: 1213, minBuild: 1218 };
+    const html = renderToStaticMarkup(<EngineMissingNotice gap={{ ...SDCPP_INSTALLABLE, ...old }} />);
+    expect(html).toContain("This model needs stable-diffusion.cpp build 1218 or newer. The one in use is build 1213.");
+    expect(buttons(html)).toEqual(["Install (48.8 MB)"]);
+    expect(engineStatusText({ ...SDCPP_INSTALLABLE, ...old })).toBe("stable-diffusion.cpp is too old for this model");
+    const noBuild = renderToStaticMarkup(<EngineMissingNotice gap={{ ...SDCPP_MISSING, ...old }} />);
+    expect(noBuild).toContain("The one in use is build 1213. The ready-made build needs macOS 26 or newer.");
+    expect(buttons(noBuild)).toEqual([]);
   });
 
   it("leaves the engines with a banner of their own to that banner", async () => {

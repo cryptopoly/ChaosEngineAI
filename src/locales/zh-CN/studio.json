@@ -4611,6 +4611,8 @@
     "status": "{engine} 引擎未安装",
     "needs": "需要 {engine}",
     "alsoInstalls": "同时安装 {engine}",
-    "noBuild": "此模型在 {engine} 上运行，而应用无法在这台电脑上安装它。{reason}"
+    "noBuild": "此模型在 {engine} 上运行，而应用无法在这台电脑上安装它。{reason}",
+    "outdated": "此模型需要 {engine} 构建 {needed} 或更新版本。当前使用的是构建 {build}。",
+    "statusOutdated": "{engine} 对此模型来说太旧"
   }
 }

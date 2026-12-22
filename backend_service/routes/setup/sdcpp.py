@@ -355,10 +355,9 @@ def status() -> dict[str, Any]:
             _LOCK.release()
     root = release.install_root()
     build, reason = release.choose(release.read_host())
-    record = release.read_record()
+    record = release.usable_record()
     found = release.resolve()
-    own = release.own_build()
-    broken = own is not None and release.own_build_starts(own) is False
+    own, broken = release.own_build(), release.broken_build()
     folders = _folders(root)
     return {
         # What runs now: "bundled", "own" (a person's own build), "installed" (by this button), or nothing.
@@ -367,14 +366,15 @@ def status() -> dict[str, Any]:
         "installed": record is not None,
         # Something of this installer is on the disk, if only a download that was cut short.
         "removable": bool(folders or _archives(root)),
-        # Whole builds are there, but the record that names the one to use is gone or damaged. Remove deletes them too.
+        # Whole builds are there, but none is used: the record that names the one to use is gone or damaged, or that one
+        # does not start any more. Remove deletes them too.
         "unusedBuild": record is None and any(not (folder / _MAKING).exists() for folder in folders),
         "installedBuild": record["build"] if record else None,
         "pinnedBuild": release.BUILD,
         "updateAvailable": bool(build and record and record["build"] < release.BUILD),
-        "ownBuildOutdated": release.own_build_outdated(own) if own and not broken else None,
-        # Its path when it cannot run here, so it is not the one in use.
-        "brokenOwnBuild": str(own) if broken else None,
+        "ownBuildOutdated": release.own_build_outdated(own) if own and own != broken else None,
+        # The path of a person's build that cannot run here, so it is not the one in use.
+        "brokenOwnBuild": str(broken) if broken else None,
         "canInstall": build is not None,
         "reasonCode": reason,
         "reason": release.REASONS[reason] if reason else None,

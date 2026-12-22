@@ -141,7 +141,8 @@ class SdCppImageResolveBinaryTests(unittest.TestCase):
                 self.assertEqual(sdcpp_video_runtime._resolve_sd_binary(), binary)
 
     def test_returns_env_path_when_set(self):
-        with patch.dict(os.environ, {}, clear=False):
+        with patch.dict(os.environ, {}, clear=False), \
+             patch("backend_service.sdcpp_image_runtime.sd_starts", return_value=True):
             tmp = Path(__import__("tempfile").gettempdir()) / "sdcpp-img-test-binary"
             tmp.write_text("")
             try:
@@ -232,6 +233,7 @@ class SdCppImageEngineProbeTests(unittest.TestCase):
             sdcpp_video_runtime._SD_DEVICE_CACHE.clear()
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as home, \
                  patch.dict("os.environ", {"HOME": home, "USERPROFILE": home, "CHAOSENGINE_SDCPP_BIN": ""}), \
+                 patch("backend_service.sdcpp_image_runtime.sd_starts", return_value=True), \
                  patch("backend_service.sdcpp_video_runtime.platform.system", return_value="Linux"), \
                  patch("backend_service.sdcpp_video_runtime.sd_device_name", return_value=None):
                 folder = sdcpp_release.install_root() / "some-build"

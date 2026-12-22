@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { SdcppInstaller } from "../../components/SdcppInstaller";
+import { SdcppInstaller, SdcppUnusable } from "../../components/SdcppInstaller";
 import { useSdcppInstall } from "../../hooks/useSdcppInstall";
 
 /**
@@ -55,21 +55,7 @@ export function SdcppPanel({ backendOnline }: { backendOnline: boolean }) {
       </header>
       <div style={{ marginTop: 10, fontSize: "0.84rem" }}>
         <p className="muted-text" style={{ margin: "0 0 8px" }}>{inUse}</p>
-        {status.brokenOwnBuild ? (
-          <p className="muted-text" style={{ margin: "0 0 8px" }}>
-            {t("sdcpp.ownBroken", {
-              path: status.brokenOwnBuild,
-              defaultValue: "Your own build in {path} does not start on this computer, so the app does not use it. It stays where it is.",
-            })}
-          </p>
-        ) : null}
-        {status.unusedBuild ? (
-          <p className="muted-text" style={{ margin: "0 0 8px" }}>
-            {t("sdcpp.unusedBuild", {
-              defaultValue: "A downloaded build is on the disk, but the note of which one to use is missing or damaged, so the app does not use it. Install it again, or remove it.",
-            })}
-          </p>
-        ) : null}
+        <SdcppUnusable status={status} />
         {offer ? <SdcppInstaller installer={installer} /> : requestError ? <p className="error-text" role="alert">{requestError}</p> : null}
         {status.removable && !status.job.running ? (
           <div className="button-row" style={{ marginTop: 8 }}>

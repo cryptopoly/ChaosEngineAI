@@ -4611,6 +4611,8 @@
     "status": "Motor {engine} não instalado",
     "needs": "Precisa do {engine}",
     "alsoInstalls": "Também instala {engine}",
-    "noBuild": "Este modelo roda no {engine}, que o app não consegue instalar neste computador. {reason}"
+    "noBuild": "Este modelo roda no {engine}, que o app não consegue instalar neste computador. {reason}",
+    "outdated": "Este modelo precisa do {engine} build {needed} ou mais recente. O que está em uso é o build {build}.",
+    "statusOutdated": "{engine} é antigo demais para este modelo"
   }
 }

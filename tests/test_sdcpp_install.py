@@ -169,6 +169,17 @@ class Net:
         return Response()
 
 
+REAL_START = release.run_program
+
+
+def start_anything(program: Path, flag: str, timeout: float) -> subprocess.CompletedProcess[str]:
+    """The made-up programs of these tests count as ones that start; a script is really started."""
+    try:
+        return REAL_START(program, flag, timeout)
+    except OSError:
+        return subprocess.CompletedProcess([str(program), flag], 0, "", "")
+
+
 VERSION = f"stable-diffusion.cpp version unknown, commit {release.REF[:7]}"
 
 
@@ -190,6 +201,7 @@ class InstallCase(unittest.TestCase):
         self.patch(mock.patch.object(sdcpp, "_open", self.net))
         self.answers = {"--version": (0, VERSION), "--list-devices": (0, f"{self.device}\nCPU\tA processor\n")}
         self.patch(mock.patch.object(sdcpp, "_run", self.run_program))
+        self.patch(mock.patch.object(release, "run_program", start_anything))
         sdcpp._JOB.__init__()
         self.addCleanup(sdcpp._JOB.__init__)
         self.addCleanup(IMAGE_PROGRESS.finish)
@@ -646,8 +658,8 @@ class WhichProgramRunsTests(InstallCase):
         return path
 
     def number(self, value: int | None, code: int = 0):  # noqa: ANN202
-        """What the own build answers to ``--version``."""
-        return mock.patch.object(sdcpp_image_runtime, "_sd_version", return_value=(code, value))
+        """What the own build answers to ``--version``; an installed one starts and does not say."""
+        return mock.patch.object(sdcpp_image_runtime, "_sd_version", lambda sd: (code, value) if sd.name == "sd" else (0, None))
 
     def test_order(self) -> None:
         self.assertIsNone(release.resolve())
@@ -721,13 +733,20 @@ class WhichProgramRunsTests(InstallCase):
     def test_an_own_build_that_does_not_answer_is_not_refused_and_asked_again_later(self) -> None:
         """A busy computer can take longer than the 20 s: that is no reason to say there is no engine."""
         own = self.own()
-        late = subprocess.TimeoutExpired("sd", 20)
-        with mock.patch.object(release, "run_program", side_effect=late) as start:
+        asked: list[Path] = []
+
+        def start(program: Path, *_args: object) -> subprocess.CompletedProcess[str]:
+            asked.append(program)
+            if program == own:
+                raise subprocess.TimeoutExpired("sd", 20)
+            return subprocess.CompletedProcess([], 0, "", "")
+
+        with mock.patch.object(release, "run_program", start):
             self.assertEqual(release.resolve(), ("own", own))
             self.assertIsNone(self.client.get("/api/setup/sdcpp").json()["brokenOwnBuild"])
             installed = self.older_install()
             self.assertEqual(release.resolve(), ("installed", installed))  # one that is known to run goes first
-            self.assertEqual(start.call_count, 1)
+            self.assertEqual(asked, [own, installed])
         done = subprocess.CompletedProcess([], 0, "", "")
         with mock.patch.object(release, "run_program", return_value=done), \
              mock.patch.object(sdcpp_image_runtime.time, "monotonic", return_value=time.monotonic() + 3600):
@@ -758,11 +777,40 @@ class WhichProgramRunsTests(InstallCase):
             for _ in range(3):
                 self.assertEqual(release.resolve() is not None, runs)
             self.assertEqual(count.read_text(), "x\n")
-        own.chmod(0o644)
-        os.utime(own, (1_700_000_009, 1_700_000_009))
-        self.assertIsNone(release.resolve())
-        own.chmod(0o755)
-        self.assertEqual(release.resolve(), ("own", own))  # made executable: seen without a restart
+        with mock.patch.object(release, "run_program", REAL_START):
+            own.chmod(0o644)  # nothing else changed
+            self.assertIsNone(release.resolve())
+            own.chmod(0o755)
+            self.assertEqual(release.resolve(), ("own", own))  # made executable: seen without a restart
+
+    @unittest.skipIf(os.name == "nt", "Windows has no permission to run a file")
+    def test_a_build_without_permission_to_run_is_not_an_installed_engine(self) -> None:
+        """Wherever it is: the one a variable names, the own one, or the one this button installed."""
+        named = self.home / "sd-elsewhere"
+        for path in (named, self.own(), self.older_install()):
+            path.write_text("#!/bin/sh\n")
+            path.chmod(0o755)
+        own = release.own_build()
+        with mock.patch.object(release, "run_program", REAL_START), mock.patch.dict(os.environ, {"CHAOSENGINE_SDCPP_BIN": str(named)}):
+            self.assertEqual(release.resolve(), ("bundled", named))
+            named.chmod(0o644)
+            self.assertEqual(release.resolve(), ("own", own))
+            self.assertEqual(self.client.get("/api/setup/sdcpp").json()["brokenOwnBuild"], str(named))
+            own.chmod(0o644)
+            source, program = release.resolve()
+            self.assertEqual((source, program.parent.parent), ("installed", self.root))
+            self.assertIn("does not start", sdcpp_image_runtime.missing_binary_message())
+            program.chmod(0o644)
+            self.assertIsNone(release.resolve())
+            state = self.client.get("/api/setup/sdcpp").json()
+            self.assertEqual((state["source"], state["installed"], state["unusedBuild"], state["removable"], state["canInstall"]),
+                             (None, False, True, True, True))
+        # The button repairs it: the new one goes beside the broken one, which is deleted later.
+        for path in (named, own):
+            path.unlink()
+        state = self.install()
+        self.assertEqual((state["source"], state["unusedBuild"]), ("installed", False))
+        self.assertNotEqual(release.resolve_program(), program)
 
     def test_a_record_that_points_elsewhere_or_at_nothing_counts_as_not_installed(self) -> None:
         self.older_install()

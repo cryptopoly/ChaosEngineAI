@@ -141,7 +141,7 @@ _MIN_SD_BUILDS: dict[str, int] = {
 _SD_START_TIMEOUT_S = 20
 _SD_ASK_AGAIN_S = 600
 # File -> (ask again after, exit code, build).
-_SD_BUILD_CACHE: dict[tuple[str, int, int], tuple[float, int | None, int | None]] = {}
+_SD_BUILD_CACHE: dict[tuple[str, int, int, int], tuple[float, int | None, int | None]] = {}
 _SD_START_LOCK = threading.Lock()
 
 
@@ -154,7 +154,7 @@ def _sd_version(binary: Path) -> tuple[int | None, int | None]:
 
     try:
         stat = binary.stat()
-        key = (str(binary), stat.st_size, int(stat.st_mtime))
+        key = (str(binary), stat.st_size, int(stat.st_mtime), stat.st_mode)
         with _SD_START_LOCK:  # the others wait for the answer of the first
             if key not in _SD_BUILD_CACHE or _SD_BUILD_CACHE[key][0] < time.monotonic():
                 try:

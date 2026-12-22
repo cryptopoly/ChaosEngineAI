@@ -6,21 +6,25 @@
 import { useTranslation } from "react-i18next";
 import { useSdcppInstall } from "../hooks/useSdcppInstall";
 import type { EngineMissing } from "../types";
-import { SdcppInstaller } from "./SdcppInstaller";
+import { SdcppInstaller, SdcppUnusable } from "./SdcppInstaller";
 import { engineBlockedText, engineComesWithText, engineMissingText } from "./studio/engineText";
 
 /** mflux, LTX-2.3 and mlx-video have a banner with an Install button in their Studio. */
 const HAS_OWN_BANNER: ReadonlySet<string> = new Set(["mflux", "ltx2-mlx", "mlx-video"]);
 
-/** The Install button, where the app can install the engine. ``quiet``: only while an install runs or after it failed. */
-function EngineInstaller({ quiet = false }: { quiet?: boolean }) {
+/** Which build is there and cannot be used, and the Install button where the app can install one. ``quiet``: only while
+ * an install runs or after it failed. */
+function SdcppHelp({ installable, quiet = false }: { installable: boolean; quiet?: boolean }) {
   const installer = useSdcppInstall();
-  const phase = installer.status?.job.phase;
-  if (quiet && !installer.status?.job.running && phase !== "error" && phase !== "cancelled") return null;
-  return <SdcppInstaller installer={installer} />;
+  const { status } = installer;
+  if (!status || (quiet && !status.job.running && status.job.phase !== "error" && status.job.phase !== "cancelled")) return null;
+  return (
+    <>
+      <SdcppUnusable status={status} />
+      {installable ? <SdcppInstaller installer={installer} /> : null}
+    </>
+  );
 }
-
-const canInstallHere = (gap: EngineMissing) => gap.engine === "sdcpp" && gap.installable;
 
 /** ``text`` replaces the sentence where "this model" would be unclear (the upscaler, a film's Automatic). */
 export function EngineMissingNotice({ gap, text }: { gap: EngineMissing | null | undefined; text?: string }) {
@@ -29,7 +33,7 @@ export function EngineMissingNotice({ gap, text }: { gap: EngineMissing | null |
   return (
     <div className="callout warning engine-missing">
       <p role="status">{text ?? engineMissingText(gap)}</p>
-      {canInstallHere(gap) ? <EngineInstaller /> : null}
+      {gap.engine === "sdcpp" ? <SdcppHelp installable={gap.installable} /> : null}
     </div>
   );
 }
@@ -55,7 +59,7 @@ export function EngineMissingDetail({ gap, installed }: { gap: EngineMissing | n
   return (
     <>
       <p className="models-card__note">{(installed ? null : engineComesWithText(gap)) ?? engineMissingText(gap)}</p>
-      {canInstallHere(gap) ? <EngineInstaller quiet={!installed} /> : null}
+      {gap.engine === "sdcpp" ? <SdcppHelp installable={gap.installable} quiet={!installed} /> : null}
     </>
   );
 }

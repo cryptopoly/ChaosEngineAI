@@ -113,7 +113,8 @@ class SdCppResolveBinaryTests(unittest.TestCase):
             self.assertIsNone(_resolve_sd_binary())
 
     def test_returns_env_path_when_set(self):
-        with patch.dict(os.environ, {}, clear=False):
+        with patch.dict(os.environ, {}, clear=False), \
+             patch("backend_service.sdcpp_image_runtime.sd_starts", return_value=True):
             tmp = Path(__import__("tempfile").gettempdir()) / "sdcpp-test-binary"
             tmp.write_text("")
             try:

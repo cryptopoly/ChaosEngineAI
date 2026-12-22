@@ -24,6 +24,9 @@ export interface EngineMissing {
   downloadGb: number | null;
   /** The free disk space the installer asks for, GB, when known. */
   diskGb?: number | null;
+  /** Set when the engine is there but too old for this model: the build in use, and the first one that runs it. */
+  build?: number | null;
+  minBuild?: number | null;
   /** The backend's sentence, as an API caller gets it. */
   message: string;
 }

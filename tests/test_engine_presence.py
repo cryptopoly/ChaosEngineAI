@@ -111,6 +111,26 @@ class EngineOfARowTests(unittest.TestCase):
         with mock.patch.object(sdcpp_release, "choose", return_value=(sdcpp_release.MAC, None)), on(OLD_MAC):
             self.assertTrue(engine_presence.can_install("sdcpp")[0])
 
+    def test_a_program_too_old_for_a_model_is_missing_for_that_model_only(self):
+        from backend_service import sdcpp_image_runtime
+
+        ideogram, qwen = ROWS["leejet/Ideogram-4.6-dev-GGUF-q4km"], ROWS["leejet/Qwen-Image-2.1-GGUF-q4k"]
+        for source, host, build, installable in (("own", MAC, 1213, True), ("own", OLD_MAC, 1213, False), ("bundled", MAC, 1213, False),
+                                                 ("own", MAC, 1218, None), ("own", MAC, None, None)):
+            with self.subTest(source=source, build=build), on(host), absent(), \
+                 mock.patch.object(sdcpp_release, "resolve", return_value=(source, Path("sd"))), \
+                 mock.patch.object(sdcpp_image_runtime, "sd_build_number", return_value=build):
+                families = engine_presence.mark_missing_engines([{"variants": [dict(ideogram), dict(qwen)]}])
+                gap, other = (row["engineMissing"] for row in families[0]["variants"])
+                self.assertIsNone(other)
+                self.assertEqual(gap, engine_presence.missing_engine(ideogram))
+                if installable is None:
+                    self.assertIsNone(gap)
+                    continue
+                self.assertEqual((gap["installable"], gap["build"], gap["minBuild"]), (installable, 1213, 1218))
+                self.assertIn("build 1218 or newer, and this one is build 1213", gap["message"])
+                self.assertEqual(gap["diskGb"] is not None, installable)
+
     def test_a_catalogue_asks_about_the_computer_once(self):
         """On Windows the question starts nvidia-smi."""
         families = [copy.deepcopy(f) for f in IMAGE_MODEL_FAMILIES]

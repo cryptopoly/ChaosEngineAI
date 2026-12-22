@@ -269,11 +269,29 @@ def run_program(program: Path, flag: str, timeout: float) -> subprocess.Complete
                           timeout=timeout, check=False)
 
 
-def own_build_starts(own: Path) -> bool | None:
-    """Whether the own build can run here, None while that is not known (``sd_starts``)."""
+def named_build() -> Path | None:
+    """The program ``CHAOSENGINE_SDCPP_BIN`` names. Run from source, the desktop shell names the own build in it: that
+    is still the own build."""
+    named, own = os.environ.get("CHAOSENGINE_SDCPP_BIN"), own_build()
+    return Path(named) if named and Path(named).exists() and not (own and os.path.samefile(named, own)) else None
+
+
+def _starts(program: Path) -> bool | None:
+    """Whether the program can run here, None while that is not known (``sd_starts``)."""
     from backend_service.sdcpp_image_runtime import sd_starts  # noqa: PLC0415
 
-    return sd_starts(own)
+    return sd_starts(program)
+
+
+def usable_record() -> dict[str, Any] | None:
+    """``read_record``, or None when the program it names cannot run here (any more)."""
+    record = read_record()
+    return record if record and _starts(install_root() / record["folder"] / program_name()) is not False else None
+
+
+def broken_build() -> Path | None:
+    """A person's build that cannot run here, so it is passed over: the named one, else the own one."""
+    return next((path for path in (named_build(), own_build()) if path and _starts(path) is False), None)
 
 
 def own_build_outdated(own: Path) -> int | None:
@@ -288,18 +306,18 @@ def resolve() -> tuple[str, Path] | None:
     """``(source, program)`` for the ``sd`` every picture, clip and upscale runs on, or None.
 
     1. ``bundled``: ``CHAOSENGINE_SDCPP_BIN``, set by a person or by the desktop shell for a copy inside the app.
-    2. ``own``: a person's own build, which may be faster here (CUDA on Linux), unless it cannot run, or is too old
-       for a model in the catalogue and the installed one is newer. One that did not answer in time, as on a busy
-       computer, is used only when there is no installed one.
+    2. ``own``: a person's own build, which may be faster here (CUDA on Linux), unless it is too old for a model in the
+       catalogue and the installed one is newer. One that did not answer in time, as on a busy computer, is used only
+       when there is no installed one.
     3. ``installed``: the build the app installed.
+
+    One that cannot run here (without permission to, of another system, without a library it needs) is passed over.
     """
-    own = own_build()
-    named = os.environ.get("CHAOSENGINE_SDCPP_BIN")
-    # Run from source, the desktop shell names the own build in the variable: that is still the own build.
-    if named and Path(named).exists() and not (own and os.path.samefile(named, own)):
-        return "bundled", Path(named)
-    record = read_record()
-    starts = own_build_starts(own) if own else False
+    own, named = own_build(), named_build()
+    if named and _starts(named) is not False:
+        return "bundled", named
+    record = usable_record()
+    starts = _starts(own) if own else False
     if starts or (starts is None and record is None):
         outdated = own_build_outdated(own) if record else None
         if outdated is None or outdated >= record["build"]:

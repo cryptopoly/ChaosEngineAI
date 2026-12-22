@@ -6,6 +6,7 @@
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
+import type { SdcppStatus } from "../api/sdcpp";
 import type { UseSdcppInstallReturn } from "../hooks/useSdcppInstall";
 import { formatBytes } from "../utils/format";
 import { sdcppReasonText } from "./studio/engineText";
@@ -32,6 +33,30 @@ function errorText(code: string | null, t: TFunction<"common">): string {
     default:
       return t("sdcpp.error.other", { defaultValue: "The install failed." });
   }
+}
+
+/** Which builds are on the disk and cannot be used, so an engine that seems to be there is not called missing without a word. */
+export function SdcppUnusable({ status }: { status: SdcppStatus }) {
+  const { t } = useTranslation("common");
+  return (
+    <>
+      {status.brokenOwnBuild ? (
+        <p className="muted-text" style={{ margin: "0 0 8px", overflowWrap: "anywhere" }}>
+          {t("sdcpp.ownBroken", {
+            path: status.brokenOwnBuild,
+            defaultValue: "Your own build in {path} does not start on this computer, so the app does not use it. It stays where it is.",
+          })}
+        </p>
+      ) : null}
+      {status.unusedBuild ? (
+        <p className="muted-text" style={{ margin: "0 0 8px" }}>
+          {t("sdcpp.unusedBuild", {
+            defaultValue: "A downloaded build is on the disk, but the app cannot use it: it is damaged or does not start on this computer. Install it again, or remove it.",
+          })}
+        </p>
+      ) : null}
+    </>
+  );
 }
 
 export function SdcppInstaller({ installer }: { installer: UseSdcppInstallReturn }) {

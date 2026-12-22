@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from e2e_phases import model_licences as _model_licences
+from e2e_phases import data_safety as _data_safety
 from e2e_phases import d0150_rows as _d0150
 from e2e_phases import rtx4090_pass as _rtx4090
 from e2e_phases import hub_search as _hub_search
@@ -421,6 +422,8 @@ def run(cap: Any, suite: Any) -> Any:
          lambda: _model_folders.installed_models_have_a_folder(suite)),
         ("model advice: each row says what pictures it takes, one best and one faster pick a job, Automatic keeps a cast's look",
          lambda: _model_advice.advice_and_picture_inputs(suite)),
+        ("an unreadable chat file is kept, and a model folder moves whole (own backend, temporary folder)",
+         lambda: _data_safety.kept_and_moved(suite)),
     ]:
         phase.checks.append(suite._check(name, fn))
     phase.status = "fail" if any(c.status == "fail" for c in phase.checks) else "pass"

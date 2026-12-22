@@ -4372,7 +4372,8 @@
         "voiceModel": "Vozes",
         "voicesPicked": "escolhidas quando as falas forem ditas",
         "soundModel": "Som",
-        "inClip": "{n, plural, one {# fala é dita} other {# falas são ditas}} nos clipes pelas pessoas na imagem, com a própria voz; só as falas do narrador e as ditas fora de cena são lidas por uma voz."
+        "inClip": "{n, plural, one {# fala é dita} other {# falas são ditas}} nos clipes pelas pessoas na imagem, com a própria voz; só as falas do narrador e as ditas fora de cena são lidas por uma voz.",
+        "reading": "Lendo o que falta fazer…"
       },
       "name": "Fazer o resto",
       "needsBrief": "Escreva primeiro o briefing em Visão geral: o resto é feito a partir dele.",

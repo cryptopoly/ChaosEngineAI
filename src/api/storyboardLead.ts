@@ -50,6 +50,10 @@ export interface RestPlan {
   steps: Array<{
     id: RestStepId;
     state: "done" | "skipped" | "todo";
+    /** The shots whose picture (`shotIds`) and clip (by size) the run makes, those made again among them. */
+    shotIds?: string[];
+    draftIds?: string[];
+    fullIds?: string[];
     /** The sound step (B1489): the spoken lines left, whether the music follows, why none can be spoken here. */
     lines?: number;
     music?: boolean;

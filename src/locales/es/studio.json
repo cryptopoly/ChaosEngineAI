@@ -4372,7 +4372,8 @@
         "voiceModel": "Voces",
         "voicesPicked": "se eligen cuando se dicen las frases",
         "soundModel": "Sonido",
-        "inClip": "{n, plural, one {# línea la dicen} other {# líneas las dicen}} en los clips las personas de la imagen, con su propia voz; solo las líneas del narrador y las dichas fuera de plano las lee una voz."
+        "inClip": "{n, plural, one {# línea la dicen} other {# líneas las dicen}} en los clips las personas de la imagen, con su propia voz; solo las líneas del narrador y las dichas fuera de plano las lee una voz.",
+        "reading": "Leyendo lo que queda por hacer…"
       },
       "name": "Hacer el resto",
       "needsBrief": "Escribe primero el briefing en Resumen: el resto se crea a partir de él.",

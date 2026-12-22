@@ -4372,7 +4372,8 @@
         "voiceModel": "Voices",
         "voicesPicked": "picked when the lines are spoken",
         "soundModel": "Sound",
-        "inClip": "{n, plural, one {# line is said} other {# lines are said}} in the clips by the people in the picture, in their own voices; only the Narrator's lines and lines said off screen are spoken by a voice."
+        "inClip": "{n, plural, one {# line is said} other {# lines are said}} in the clips by the people in the picture, in their own voices; only the Narrator's lines and lines said off screen are spoken by a voice.",
+        "reading": "Reading what is left to do…"
       },
       "name": "Do the rest",
       "needsBrief": "Write the brief on Overview first: the rest is made from it.",

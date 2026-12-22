@@ -4372,7 +4372,8 @@
         "voiceModel": "Voix",
         "voicesPicked": "choisies quand les répliques sont dites",
         "soundModel": "Son",
-        "inClip": "{n, plural, one {# réplique est dite} other {# répliques sont dites}} dans les clips par les personnes à l'image, avec leur propre voix ; seules les répliques du narrateur et celles dites hors champ sont lues par une voix."
+        "inClip": "{n, plural, one {# réplique est dite} other {# répliques sont dites}} dans les clips par les personnes à l'image, avec leur propre voix ; seules les répliques du narrateur et celles dites hors champ sont lues par une voix.",
+        "reading": "Lecture de ce qui reste à faire…"
       },
       "name": "Faire le reste",
       "needsBrief": "Écrivez d'abord le brief dans la Vue d'ensemble : le reste en découle.",

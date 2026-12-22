@@ -4372,7 +4372,8 @@
         "voiceModel": null,
         "voicesPicked": null,
         "soundModel": null,
-        "inClip": null
+        "inClip": null,
+        "reading": null
       },
       "name": null,
       "needsBrief": null,

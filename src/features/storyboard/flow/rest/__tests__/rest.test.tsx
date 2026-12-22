@@ -178,6 +178,22 @@ describe("the confirm dialog", () => {
       .toEqual([{ step: "cast", work: { kind: "writeCast" } }]);
   });
 
+  it("counts what the backend says is made again: a new picture for a shot that has one, a full-size clip again", () => {
+    const again: RestPlan = { current: "pictures", steps: [
+      { id: "pictures", state: "todo", shotIds: ["b"] }, { id: "clips", state: "todo", draftIds: [], fullIds: ["a", "b"] }] };
+    expect(restRows(again, film, 40).map((row) => row.work)).toEqual([
+      { kind: "pictures", shotIds: ["b"] }, { kind: "clips", draftIds: [], fullIds: ["a", "b"] }]);
+  });
+
+  it("does not say everything is done before the steps left are read", () => {
+    const html = renderToStaticMarkup(
+      <RestDialog project={film} rest={undefined} stepNames={names} ready={null} chat={chatLoaded} hours={2} onStart={vi.fn()} onCancel={vi.fn()} />,
+    );
+    expect(html).toContain("Reading what is left to do…");
+    expect(html).not.toContain("Every step before Export is done.");
+    expect(html).not.toContain(">Start<");
+  });
+
   it("needs the writer for everything but the picks, and says which model is missing", () => {
     const picksOnly = restRows({ current: "style", steps: [{ id: "style", state: "todo" }] }, film, 40);
     expect(restNeeds(picksOnly)).toEqual({ writer: false, pictures: false, clips: false });

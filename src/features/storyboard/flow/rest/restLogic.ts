@@ -95,12 +95,16 @@ export function restRows(rest: RestPlan | null | undefined, project: StoryboardP
     } else if (id === "shots") {
       rows.push({ step: id, work: { kind: "writeShots", filmSeconds: project.plan?.filmSeconds ?? null, shots: project.shots.length } });
     } else if (id === "pictures") {
-      const ids = project.shots.filter((shot) => makesPicture(shot) && !pickedPicture(shot)).map((shot) => shot.id);
+      const ids = step.shotIds ?? project.shots.filter((shot) => makesPicture(shot) && !pickedPicture(shot)).map((shot) => shot.id);
       rows.push({ step: id, work: { kind: "pictures", shotIds: project.shots.length ? ids : null } });
     } else if (id === "clips") {
       // Every shot that can have a clip and has none (its picture may be made first by this run).
       const left = project.shots.filter((shot) => shot.startFrom !== "upload" && shot.status !== "missing" && !shot.locked && !hasClipInFilm(shot));
       if (step.state !== "todo" && project.shots.length && !left.length) continue;
+      if (step.draftIds && step.fullIds && project.shots.length) {
+        rows.push({ step: id, work: { kind: "clips", draftIds: step.draftIds, fullIds: step.fullIds } });
+        continue;
+      }
       rows.push({ step: id, work: project.shots.length
         ? { kind: "clips", draftIds: left.filter((s) => shotSize(s) === "draft").map((s) => s.id), fullIds: left.filter((s) => shotSize(s) === "full").map((s) => s.id) }
         : { kind: "clips", draftIds: null, fullIds: null } });

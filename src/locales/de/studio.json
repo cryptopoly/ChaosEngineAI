@@ -4372,7 +4372,8 @@
         "voiceModel": "Stimmen",
         "voicesPicked": "werden gewählt, wenn die Zeilen gesprochen werden",
         "soundModel": "Ton",
-        "inClip": "{n, plural, one {# Zeile wird} other {# Zeilen werden}} in den Clips von den Personen im Bild mit ihren eigenen Stimmen gesprochen; nur die Zeilen des Erzählers und Zeilen außerhalb des Bildes spricht eine Stimme."
+        "inClip": "{n, plural, one {# Zeile wird} other {# Zeilen werden}} in den Clips von den Personen im Bild mit ihren eigenen Stimmen gesprochen; nur die Zeilen des Erzählers und Zeilen außerhalb des Bildes spricht eine Stimme.",
+        "reading": "Lese, was noch zu tun ist…"
       },
       "name": "Den Rest erledigen",
       "needsBrief": "Schreibe zuerst das Briefing in der Übersicht: Der Rest entsteht daraus.",

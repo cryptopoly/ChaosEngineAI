@@ -48,18 +48,21 @@ export function SongLyrics({ story, song, projectId, filmSeconds }: SongLyricsPr
   }, []);
 
   const unsaved = useUnsavedText("song:lyrics", {
-    text,
+    text: lyricsToLines(text).join("\n"), // as the project holds them
     saved: song.lyrics.join("\n"),
     dirty: !sameLines(lyricsToLines(text), song.lyrics),
     send: (value) => story.op("edit_song", { lyrics: lyricsToLines(value) }),
-    restore: setText,
+    restore: (value) => {
+      saved.current = lyricsToLines(value);
+      setText(value);
+    },
   });
 
   function save() {
     const lines = lyricsToLines(text);
     if (sameLines(lines, saved.current)) return;
     saved.current = lines;
-    unsaved.save(text);
+    unsaved.save(lines.join("\n"));
   }
 
   // Not disabled while the project is busy: the op queue runs the timing after the lyrics' blur-save (busyGate.ts).

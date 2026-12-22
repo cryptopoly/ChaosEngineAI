@@ -82,7 +82,11 @@ export function useUnsavedText(key: string, options: UnsavedTextOptions): Unsave
     },
     [save],
   );
-  const dismiss = useCallback(() => store.set(key, null), [store, key]);
+  const dismiss = useCallback(() => {
+    const { text, saved: now, restore } = live.current;
+    if (sameWords(text, store.get(key)?.text ?? now)) restore(now); // a refused text is still in the field
+    store.set(key, null);
+  }, [store, key]);
 
   return {
     save,

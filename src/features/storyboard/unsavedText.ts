@@ -67,8 +67,9 @@ export const UnsavedTextContext = createContext<UnsavedTextStore | null>(null);
 /** A save a field started: a promise of whether it landed, or nothing (the caller did not say). */
 export type SaveResult = Promise<boolean> | void | undefined;
 
-/** The same words, whatever the spaces: a field may tidy them as it saves. */
-export const sameWords = (a: string, b: string) => a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
+/** The same words in the same lines: a field may tidy the spaces as it saves, and a line may end in \r\n. */
+export const sameWords = (a: string, b: string) => tidy(a) === tidy(b);
+const tidy = (text: string) => text.replace(/[^\S\n]*\n[^\S\n]*/g, "\n").replace(/[^\S\n]+/g, " ").trim();
 
 /**
  * Follows one save of `text` for `key`, typed over `base`: keeps the text while it is on its way (a reload may come

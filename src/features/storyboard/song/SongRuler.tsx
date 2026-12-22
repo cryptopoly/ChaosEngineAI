@@ -33,7 +33,9 @@ export function SongRuler({ seconds, sections, onRename, disabled, compact }: So
 
   function finish(save: boolean) {
     const before = parts.find((part) => part.index === editing)?.label;
-    if (editing !== null && save && onRename) trackSave(unsaved, sectionKey(editing), value, onRename(editing, value), before);
+    // Left as it was, or empty, nothing is saved and a name offered under the ruler stays.
+    const same = !value.trim() || value.replace(/\s+/g, " ").trim() === before;
+    if (editing !== null && save && !same && onRename) trackSave(unsaved, sectionKey(editing), value, onRename(editing, value), before);
     setEditing(null);
   }
 

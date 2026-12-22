@@ -63,6 +63,80 @@ describe("a field left and the page gone while the save is on its way", () => {
     page.unmount();
   });
 
+  it("a line break moved in the lyrics is a change like any other: refused, it is offered, also after a reload", async () => {
+    const story = { op: vi.fn(async () => false) };
+    const song = { lyrics: ["Rain of neon", "on the road"], seconds: 20, sections: [] };
+    const open = () => mountHook(() => SongLyrics({ story: story as never, song: song as never, projectId: "p1" }));
+    const page = open();
+    await type(() => page.now, (el) => el.type === "textarea", "Rain\nof neon on the road");
+    const offered = { text: "Rain\nof neon on the road", base: "Rain of neon\non the road" };
+    expect(find(page.now, (el) => el.type === UnsavedTextNotice)?.props.entry).toMatchObject(offered);
+    page.unmount();
+    store = context._currentValue = createUnsavedTextStore("p1"); // the page is loaded again
+    const next = open();
+    expect(find(next.now, (el) => el.type === UnsavedTextNotice)?.props.entry).toMatchObject(offered);
+    next.unmount();
+  });
+
+  it("Discard my text takes the refused words out of the field, and they do not come back", async () => {
+    const story = { op: vi.fn(async () => false) };
+    const page = mountHook(() => SongLyrics({ story: story as never, song: { lyrics: ["Rain"], seconds: 20, sections: [] } as never, projectId: "p1" }));
+    const box = (el: El) => el.type === "textarea";
+    await type(() => page.now, box, "Rain\nof neon");
+    (find(page.now, (el) => el.type === UnsavedTextNotice)!.props.onDismiss as () => void)();
+    await flush();
+    expect(find(page.now, box)!.props.value).toBe("Rain");
+    (find(page.now, box)!.props.onBlur as () => void)();
+    window.dispatchEvent(new Event("pagehide"));
+    expect(story.op).toHaveBeenCalledTimes(1);
+    expect(after("song:lyrics")).toBeNull();
+    page.unmount();
+  });
+
+  it("lyrics that landed as the page went are not offered, blank lines and spaces or not", async () => {
+    const story = { op: vi.fn(() => new Promise<boolean>(() => undefined)) };
+    const open = (lyrics: string[]) => mountHook(() => SongLyrics({ story: story as never, song: { lyrics, seconds: 20, sections: [] } as never, projectId: "p1" }));
+    const page = open(["Rain"]);
+    await type(() => page.now, (el) => el.type === "textarea", "Rain \r\n\n of  neon\n");
+    window.dispatchEvent(new Event("pagehide"));
+    page.unmount();
+    store = context._currentValue = createUnsavedTextStore("p1");
+    const next = open(["Rain", "of neon"]);
+    expect(find(next.now, (el) => el.type === UnsavedTextNotice)).toBeNull();
+    expect(after("song:lyrics")).toBeNull();
+    next.unmount();
+  });
+
+  it("words typed and never sent, since the page went first: lyrics, a section's name, a shot's words", async () => {
+    const op = vi.fn(async () => true);
+    const typing = (is: (el: El) => boolean, tree: () => unknown, text: string) => (find(tree(), is)!.props.onChange as (event: unknown) => void)({ target: { value: text } });
+    const lyrics = mountHook(() => SongLyrics({ story: { op } as never, song: { lyrics: ["Rain"], seconds: 20, sections: [] } as never, projectId: "p1" }));
+    typing((el) => el.type === "textarea", () => lyrics.now, "Rain\nof neon");
+    const shot = { id: "s1", title: "Gate", stillPrompt: "a gate", motionPrompt: "", seconds: 4, takes: [], status: "idle", startFrom: "generate" };
+    const row = mountHook(() => PlanShotRow({ story: { op }, projectId: "p1", shot, number: 1 } as never));
+    typing((el) => el.type === "textarea", () => row.now, "a gate in fog");
+    await flush();
+    typing((el) => el.type === "input" && el.props.type === "number", () => row.now, "6");
+    // A section's box hands its text to the notice below it, which keeps it.
+    const ruler = mountHook(() => SongRuler({ seconds: 20, sections: [{ label: "intro", start: 0, end: 20 }] as never, onRename: op }));
+    (find(ruler.now, (el) => el.type === "button")!.props.onClick as () => void)();
+    await flush();
+    const below = find(ruler.now, (el) => el.props.typed === "intro")!;
+    const Section = below.type as (props: object) => unknown;
+    const section = mountHook(() => Section({ ...below.props, typed: "chorus" }));
+    const idle = mountHook(() => Section({ ...below.props, index: 1, typed: null }));
+    await flush();
+    window.dispatchEvent(new Event("pagehide"));
+    expect(op).not.toHaveBeenCalled();
+    expect(after("song:lyrics")).toEqual({ text: "Rain\nof neon", kind: "left", base: "Rain" });
+    expect(after("plan:s1:stillPrompt")).toEqual({ text: "a gate in fog", kind: "left", base: "a gate" });
+    expect(after("plan:s1:seconds")).toEqual({ text: "6", kind: "left", base: "4.0" });
+    expect(after("plan:s1:title")).toBeNull();
+    expect(after("song:section:0")).toEqual({ text: "chorus", kind: "left", base: "intro" });
+    expect(after("song:section:1")).toBeNull();
+    for (const page of [lyrics, row, ruler, section, idle]) page.unmount();
+  });
+
   it("a shot's words in the plan", async () => {
     const story = { op: vi.fn(() => new Promise<boolean>(() => undefined)) };
     const shot = { id: "s1", title: "Gate", stillPrompt: "a gate", motionPrompt: "", seconds: 4, takes: [], status: "idle", startFrom: "generate" };
@@ -82,6 +156,20 @@ describe("a field left and the page gone while the save is on its way", () => {
     await type(() => page.now, (el) => el.type === "input", "chorus");
     expect(onRename).toHaveBeenCalledWith(1, "chorus");
     expect(after("song:section:1")).toMatchObject({ text: "chorus", base: "verse" });
+    page.unmount();
+  });
+
+  it("a section's box opened and left as it was keeps the name offered under it", async () => {
+    store.set("song:section:0", { text: "chorus", kind: "failed", base: "intro" });
+    const onRename = vi.fn(() => undefined);
+    const page = mountHook(() => SongRuler({ seconds: 20, sections: [{ label: "intro", start: 0, end: 20 }] as never, onRename }));
+    for (const text of ["intro", " intro ", "  "]) {
+      (find(page.now, (el) => el.type === "button" && el.props.children === "intro")!.props.onClick as () => void)();
+      await flush();
+      await type(() => page.now, (el) => el.type === "input", text);
+      expect(store.get("song:section:0")).toMatchObject({ text: "chorus" });
+    }
+    expect(onRename).not.toHaveBeenCalled();
     page.unmount();
   });
 });

@@ -204,6 +204,8 @@ export interface BusyAdvice {
 }
 
 export interface ChatMessage {
+  /** Unique in its thread; a reply's is its message's with "-reply". Absent when the backend never had the message. */
+  id?: string;
   role: "user" | "assistant";
   text: string;
   /** Epoch milliseconds when the message was sent (assistant: when it finished); absent on old sessions. */
@@ -328,6 +330,10 @@ export interface GeneratePayload {
   sessionId?: string;
   title?: string;
   prompt: string;
+  /** The new message's id. */
+  messageId?: string;
+  /** Retry: the message this one is sent instead of. It and all after it stay saved until the new reply has words. */
+  replaceFrom?: string;
   images?: string[];
   modelRef?: string;
   modelName?: string;

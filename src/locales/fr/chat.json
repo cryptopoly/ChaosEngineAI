@@ -175,9 +175,15 @@
   "thread": {
     "copyMessageTooltip": "Copier le message",
     "retryTooltip": "Réessayer la réponse",
+    "retryConfirm": {
+      "title": "Réécrire cette réponse ?",
+      "text": "{count, plural, one {Le message qui la suit disparaît} other {Les # messages qui la suivent disparaissent}} aussi dès que la nouvelle réponse a commencé. Si vous arrêtez avant, tout est conservé.",
+      "confirm": "Réessayer"
+    },
     "forkTooltip": "Brancher depuis ici (crée un nouveau fil)",
     "delveTooltip": "Approfondir — relire avec un œil critique et proposer une réponse révisée",
     "deleteMessageTooltip": "Supprimer le message",
+    "replyingTooltip": "Une réponse est en cours d'écriture ici. Attendez-la ou arrêtez-la d'abord.",
     "loadExactSettingsTooltip": "Charger le modèle exact et les paramètres d'exécution utilisés pour cette réponse",
     "roleAgent": "Agent",
     "roleUser": "Utilisateur",
@@ -397,7 +403,8 @@
   },
   "promptPhase": {
     "processingPrompt": "Traitement de l'invite",
-    "generating": "Génération"
+    "generating": "Génération",
+    "finishingStopped": "Fin de la réponse arrêtée"
   },
   "slashCommands": {
     "menuAriaLabel": "Commandes slash"

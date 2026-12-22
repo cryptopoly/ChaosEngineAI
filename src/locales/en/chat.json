@@ -175,9 +175,15 @@
   "thread": {
     "copyMessageTooltip": "Copy message",
     "retryTooltip": "Retry response",
+    "retryConfirm": {
+      "title": "Write this reply again?",
+      "text": "{count, plural, one {The message after it goes} other {The # messages after it go}} too, once the new reply has begun. If you stop before that, everything stays.",
+      "confirm": "Retry"
+    },
     "forkTooltip": "Fork from here (creates a new thread)",
     "delveTooltip": "Delve — re-read with a critic's eye and propose a revised answer",
     "deleteMessageTooltip": "Delete message",
+    "replyingTooltip": "A reply is being written here. Wait for it, or stop it first.",
     "loadExactSettingsTooltip": "Load the exact model and runtime settings used for this response",
     "roleAgent": "Agent",
     "roleUser": "User",
@@ -397,7 +403,8 @@
   },
   "promptPhase": {
     "processingPrompt": "Processing prompt",
-    "generating": "Generating"
+    "generating": "Generating",
+    "finishingStopped": "Finishing the stopped reply"
   },
   "slashCommands": {
     "menuAriaLabel": "Slash commands"

@@ -125,6 +125,9 @@ export function ChatThread({
 }: ChatThreadProps) {
   const { t, i18n } = useTranslation("chat");
   const oldStudio = oldStudioThread(activeChat?.messages);
+  // Both would change the thread under the reply being written in it.
+  const replying = activeChat !== undefined && chatBusySessionId === activeChat.id;
+  const waitTooltip = t("thread.replyingTooltip", { defaultValue: "A reply is being written here. Wait for it, or stop it first." });
   return (
     <div
       className="message-list message-scroll"
@@ -227,7 +230,8 @@ export function ChatThread({
                       <button
                         type="button"
                         className="message-action-btn"
-                        title={t("thread.retryTooltip", { defaultValue: "Retry response" })}
+                        disabled={replying}
+                        title={replying ? waitTooltip : t("thread.retryTooltip", { defaultValue: "Retry response" })}
                       aria-label={t("thread.retryTooltip", { defaultValue: "Retry response" })}
                         onClick={() => void onRetryMessage(index)}
                       >
@@ -281,7 +285,8 @@ export function ChatThread({
                     <button
                       type="button"
                       className="message-action-btn message-action-delete"
-                      title={t("thread.deleteMessageTooltip", { defaultValue: "Delete message" })}
+                      disabled={replying}
+                      title={replying ? waitTooltip : t("thread.deleteMessageTooltip", { defaultValue: "Delete message" })}
                       aria-label={t("thread.deleteMessageTooltip", { defaultValue: "Delete message" })}
                       onClick={() => onDeleteMessage(index)}
                     >

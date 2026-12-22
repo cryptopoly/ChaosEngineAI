@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isUnsavedEmptySession, mergeBackendSessions, sessionPreview, sortSessions, titleFromPrompt, uniqueSessionTitle, upsertSession } from "../chat";
+import { isUnsavedEmptySession, mergeBackendSessions, sessionPreview, sortSessions, titleFromPrompt, uniqueSessionTitle, updateSessionCopy, upsertSession } from "../chat";
 import type { ChatSession } from "../../types";
 
 function makeSession(overrides: Partial<ChatSession> & { id: string }): ChatSession {
@@ -136,6 +136,20 @@ describe("mergeBackendSessions()", () => {
     expect(mergeBackendSessions([makeSession({ id: "draft-1", modelRef: "mine", messages: [message, message] })], [sent], keepAll)[0]).toBe(sent);
     const ahead = makeSession({ id: "draft-1", modelRef: "mine", messages: [message, message, message] });
     expect(mergeBackendSessions([ahead], [sent], keepAll)[0]).toBe(ahead);
+  });
+
+  it("keeps the thread a retry is written into, shorter than the saved one, until the reply ends", () => {
+    const saved = makeSession({ id: "a", title: "New name", messages: [message, message, message, message] });
+    const reply = { role: "assistant", text: "", streamPhase: "prompt_eval" } as any;
+    const mine = makeSession({ id: "a", messages: [message, reply] });
+    expect(mergeBackendSessions([mine], [saved], keepAll)[0]).toBe(mine);
+    expect(updateSessionCopy([mine], saved)[0]).toEqual({ ...saved, messages: mine.messages }); // renamed meanwhile
+    const stopped = makeSession({ id: "a", messages: [message, { ...reply, text: "So", cut: { reason: "stopped" } }] });
+    expect(mergeBackendSessions([stopped], [saved], keepAll)[0]).toBe(saved);
+    expect(updateSessionCopy([stopped], saved)[0]).toBe(saved);
+    // Saved that way by an earlier version: nothing is being written there.
+    const old = makeSession({ id: "a", messages: [message, reply] });
+    expect(mergeBackendSessions([mine], [old], keepAll)[0]).toBe(old);
   });
 
   it("keeps threads only this window has when asked to", () => {

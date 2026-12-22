@@ -77,8 +77,8 @@ export function savedThread(host: "pc" | "mac", over: Record<string, unknown> = 
     thinkingMode: "off", cacheLabel: "Native f16", cacheStrategy: "native", cacheBits: 0, fp16Layers: 0, fusedAttention: false,
     fitModelInMemory: true, contextTokens: 8192, speculativeDecoding: false, dflashDraftModel: null, treeBudget: 0,
     messages: [
-      { role: "user", text: "Plan a two-day shoot at the harbour. Keep it short.", metrics: null },
-      { role: "assistant", text: "**Day 1**\n\n- Dawn: wide shots from the pier\n- Noon: interviews in the net loft\n\n**Day 2**\n\n- Boats returning at nine\n- Pick-ups and sound", metrics: null },
+      { id: "m0", role: "user", text: "Plan a two-day shoot at the harbour. Keep it short.", metrics: null },
+      { id: "m1", role: "assistant", text: "**Day 1**\n\n- Dawn: wide shots from the pier\n- Noon: interviews in the net loft\n\n**Day 2**\n\n- Boats returning at nine\n- Pick-ups and sound", metrics: null },
     ],
     ...over,
   };

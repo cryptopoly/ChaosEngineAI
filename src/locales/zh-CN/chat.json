@@ -175,9 +175,15 @@
   "thread": {
     "copyMessageTooltip": "复制消息",
     "retryTooltip": "重试响应",
+    "retryConfirm": {
+      "title": "重新生成这条回复？",
+      "text": "新回复开始后，其后的 {count, plural, other {# 条消息}}也会被移除。如果在此之前停止，所有内容都会保留。",
+      "confirm": "重试"
+    },
     "forkTooltip": "从此处分支(创建新线程)",
     "delveTooltip": "深入 — 以批评的眼光重读并提出修订后的回答",
     "deleteMessageTooltip": "删除消息",
+    "replyingTooltip": "此处正在生成回复。请等待完成，或先停止。",
     "loadExactSettingsTooltip": "加载此响应使用的精确模型和运行时设置",
     "roleAgent": "代理",
     "roleUser": "用户",
@@ -397,7 +403,8 @@
   },
   "promptPhase": {
     "processingPrompt": "正在处理提示词",
-    "generating": "正在生成"
+    "generating": "正在生成",
+    "finishingStopped": "正在结束已停止的回复"
   },
   "slashCommands": {
     "menuAriaLabel": "斜杠命令"

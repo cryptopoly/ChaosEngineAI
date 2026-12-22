@@ -175,9 +175,15 @@
   "thread": {
     "copyMessageTooltip": "QIn yIqon",
     "retryTooltip": "jang yInIDqa'",
+    "retryConfirm": {
+      "title": null,
+      "text": null,
+      "confirm": null
+    },
     "forkTooltip": "naDev ja'chuq chu' yItagh",
     "delveTooltip": "yInuDqa': QInvam yIlaDqa', yIQIj, 'ej jang Dub yIchup",
     "deleteMessageTooltip": "QIn yIQaw'",
+    "replyingTooltip": null,
     "loadExactSettingsTooltip": "jangvamvaD lo'lu'ta'bogh yab wIv je tIchu'",
     "roleAgent": "Duy",
     "roleUser": "lo'wI'",
@@ -397,7 +403,8 @@
   },
   "promptPhase": {
     "processingPrompt": "QIn laDlI'",
-    "generating": "chenmoHlI'"
+    "generating": "chenmoHlI'",
+    "finishingStopped": null
   },
   "slashCommands": {
     "menuAriaLabel": "ra' tetlh (/)"

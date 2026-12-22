@@ -4,6 +4,19 @@ export function upsertSession(sessions: ChatSession[], nextSession: ChatSession)
   return [nextSession, ...sessions.filter((session) => session.id !== nextSession.id)];
 }
 
+/** A reply is being written into this copy of the thread. Until it ends, the backend's copy is behind: it lacks the
+ * reply, and during a retry it still has what the retry replaces. */
+export function isStreaming(session: Pick<ChatSession, "messages">): boolean {
+  const last = session.messages[session.messages.length - 1];
+  return last?.role === "assistant" && Boolean(last.streamPhase) && !last.cut;
+}
+
+/** ``upsertSession`` for an answer that is not the end of a reply: the messages of a thread that streams stay. */
+export function updateSessionCopy(sessions: ChatSession[], nextSession: ChatSession): ChatSession[] {
+  const mine = sessions.find((session) => session.id === nextSession.id);
+  return upsertSession(sessions, mine && isStreaming(mine) ? { ...nextSession, messages: mine.messages } : nextSession);
+}
+
 function titleVariantPattern(baseTitle: string) {
   return new RegExp(`^${baseTitle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?: \\((\\d+)\\))?$`);
 }
@@ -52,7 +65,7 @@ export function isUnsavedEmptySession(session: Pick<ChatSession, "id" | "message
 }
 
 /**
- * The backend's threads merged into the window's. A thread with more messages here is still streaming, so it stays.
+ * The backend's threads merged into the window's. A thread that streams stays, and so does one with more messages here.
  * So does a draft with no message yet: the backend makes its copy when Keep going is switched on or a file is
  * attached, with a default model, which must not replace the model picked here. Its files come from the backend.
  */
@@ -65,7 +78,7 @@ export function mergeBackendSessions(
   const merged = backend.map((session) => {
     const mine = localById.get(session.id);
     if (!mine) return session;
-    if (mine.messages.length > session.messages.length) return mine;
+    if (mine.messages.length > session.messages.length || (isStreaming(mine) && !isStreaming(session))) return mine;
     if (session.id.startsWith("draft-") && session.messages.length === 0) {
       return { ...mine, documents: session.documents };
     }

@@ -175,9 +175,15 @@
   "thread": {
     "copyMessageTooltip": "メッセージをコピー",
     "retryTooltip": "応答を再試行",
+    "retryConfirm": {
+      "title": "この返信を書き直しますか？",
+      "text": "新しい返信が始まると、この後のメッセージ{count, plural, other {#件}}も削除されます。その前に停止すれば、すべてそのまま残ります。",
+      "confirm": "再試行"
+    },
     "forkTooltip": "ここから分岐(新しいスレッドを作成)",
     "delveTooltip": "深掘り — 批評家の目で読み直し、改訂された回答を提案",
     "deleteMessageTooltip": "メッセージを削除",
+    "replyingTooltip": "ここでは返信を作成中です。終わるまで待つか、先に停止してください。",
     "loadExactSettingsTooltip": "この応答に使用された正確なモデルとランタイム設定を読み込む",
     "roleAgent": "エージェント",
     "roleUser": "ユーザー",
@@ -397,7 +403,8 @@
   },
   "promptPhase": {
     "processingPrompt": "プロンプトを処理中",
-    "generating": "生成中"
+    "generating": "生成中",
+    "finishingStopped": "停止した返信を終了しています"
   },
   "slashCommands": {
     "menuAriaLabel": "スラッシュコマンド"

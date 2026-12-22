@@ -175,9 +175,15 @@
   "thread": {
     "copyMessageTooltip": "Nachricht kopieren",
     "retryTooltip": "Antwort wiederholen",
+    "retryConfirm": {
+      "title": "Diese Antwort neu schreiben?",
+      "text": "{count, plural, one {Die Nachricht danach wird} other {Die # Nachrichten danach werden}} ebenfalls entfernt, sobald die neue Antwort begonnen hat. Wenn du vorher stoppst, bleibt alles erhalten.",
+      "confirm": "Wiederholen"
+    },
     "forkTooltip": "Hier verzweigen (erstellt neuen Thread)",
     "delveTooltip": "Vertiefen — mit kritischem Blick erneut lesen und eine überarbeitete Antwort vorschlagen",
     "deleteMessageTooltip": "Nachricht löschen",
+    "replyingTooltip": "Hier wird gerade eine Antwort geschrieben. Warte darauf oder stoppe sie zuerst.",
     "loadExactSettingsTooltip": "Genau das Modell und die Laufzeit-Einstellungen dieser Antwort laden",
     "roleAgent": "Agent",
     "roleUser": "Benutzer",
@@ -397,7 +403,8 @@
   },
   "promptPhase": {
     "processingPrompt": "Prompt wird verarbeitet",
-    "generating": "Generiert"
+    "generating": "Generiert",
+    "finishingStopped": "Die gestoppte Antwort wird beendet"
   },
   "slashCommands": {
     "menuAriaLabel": "Slash-Befehle"

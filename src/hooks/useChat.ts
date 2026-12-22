@@ -19,6 +19,7 @@ import {
 } from "../api";
 import {
   isUnsavedEmptySession,
+  updateSessionCopy,
   upsertSession,
   sortSessions,
   titleFromPrompt,
@@ -28,6 +29,7 @@ import {
   loadedModelMatchesRuntimeProfile,
   resolveChatRuntimeProfile,
 } from "../utils/chatRuntime";
+import { appConfirm } from "../utils/appConfirm";
 import { CHAT_IMAGE_TYPES } from "../utils/chatImageTypes";
 import { sanitizeSpeculativeSelection } from "../components/runtimeSupport";
 import { readKvStrategyOverride } from "../features/chat/kvStrategyOverride";
@@ -35,6 +37,7 @@ import {
   appendOptimisticTurn,
   followTitle,
   mergeSessionMetadata,
+  newMessageId,
   replaceOptimisticAssistant,
   rollbackOptimisticTurn,
 } from "../features/chat/optimisticTurns";
@@ -65,9 +68,12 @@ function readSamplerPayload(sessionId: string | null | undefined): Record<string
 export interface SendMessageOptions {
   /** Sent from a voice call: spoken-style answer, no thinking pass. */
   voice?: boolean;
-  /** A retry: the thread's messages before it, put back when the message is not taken. */
-  insteadOf?: ChatMessage[];
+  /** The message at ``index`` of ``thread`` is sent once more. The thread comes back when no reply takes its place. */
+  retry?: { thread: ChatMessage[]; index: number };
 }
+
+/** How long Stop waits for the backend to say which reply a retried message keeps. */
+const RETRY_STOP_MS = 1000;
 
 export const VOICE_CALL_PROMPT =
   "You are talking with the user by voice and your reply will be read aloud. " +
@@ -116,6 +122,8 @@ export function useChat(
   const [enableTools, setEnableTools] = useState(false);
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const streamAbortRef = useRef<AbortController | null>(null);
+  // A retry's stream: Stop reads on until the backend has said how it ended, see cancelGeneration.
+  const retryStreamRef = useRef<{ abort: AbortController; stopping: boolean } | null>(null);
   // A model load started by the message being sent: Stop has no reply to cancel yet, so it ends the load.
   const turnLoadRef = useRef({ loading: false, stopped: false });
   // Phase 2.12: one-turn model override. Survives across re-renders so
@@ -213,16 +221,11 @@ export function useChat(
     return null;
   }
 
-  function appendOptimisticTurnLocal(sessionId: string, prompt: string) {
-    appendOptimisticTurn(setWorkspace, sessionId, prompt);
-  }
-
-  function replaceOptimisticAssistantLocal(sessionId: string, prompt: string, text: string) {
-    replaceOptimisticAssistant(setWorkspace, sessionId, prompt, text);
-  }
-
-  function rollbackOptimisticTurnLocal(sessionId: string, prompt: string) {
-    rollbackOptimisticTurn(setWorkspace, sessionId, prompt);
+  function showMessages(sessionId: string, messages: ChatMessage[]) {
+    setWorkspace((current) => ({
+      ...current,
+      chatSessions: current.chatSessions.map((s) => (s.id === sessionId ? { ...s, messages } : s)),
+    }));
   }
 
   async function persistSessionChanges(sessionId: string, patch: Partial<ChatSession>) {
@@ -261,7 +264,7 @@ export function useChat(
       });
       setWorkspace((current) => ({
         ...current,
-        chatSessions: upsertSession(current.chatSessions, session),
+        chatSessions: updateSessionCopy(current.chatSessions, session),
       }));
     } catch (actionError) {
       setError(actionError instanceof Error ? actionError.message : "Failed to update thread.");
@@ -457,7 +460,8 @@ export function useChat(
   }
 
   function handleDeleteMessage(index: number) {
-    if (!activeChat) return;
+    // The thread on screen would be saved without the reply being written, and during a retry without what it replaces.
+    if (!activeChat || busySessionId === activeChat.id) return;
     const sessionId = activeChat.id;
     const updatedMessages = activeChat.messages.filter((_, i) => i !== index);
     setWorkspace((current) => ({
@@ -496,7 +500,7 @@ export function useChat(
       });
       setWorkspace((current) => ({
         ...current,
-        chatSessions: upsertSession(current.chatSessions, updated),
+        chatSessions: updateSessionCopy(current.chatSessions, updated),
       }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Variant generation failed");
@@ -513,7 +517,7 @@ export function useChat(
       const updated = await delveMessage(activeChat.id, messageIndex);
       setWorkspace((current) => ({
         ...current,
-        chatSessions: upsertSession(current.chatSessions, updated),
+        chatSessions: updateSessionCopy(current.chatSessions, updated),
       }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Delve failed");
@@ -541,39 +545,32 @@ export function useChat(
     }
   }
 
+  /** Send a message once more, for a new reply in place of the old one. The saved thread stays as it is until the new
+   * reply has words; the backend then puts both in the place of the old ones and of what came after them. */
   async function handleRetryMessage(index: number) {
-    if (!activeChat) return;
-    const messages = activeChat.messages;
-    const target = messages[index];
-    if (!target || (target.role !== "assistant" && index !== messages.length - 1)) return;
+    if (!activeChat || busySessionId === activeChat.id) return;
+    const thread = activeChat.messages;
+    const target = thread[index];
+    if (!target || (target.role !== "assistant" && index !== thread.length - 1)) return;
 
     let userIdx = target.role === "user" ? index : index - 1;
-    while (userIdx >= 0 && messages[userIdx].role !== "user") userIdx--;
+    while (userIdx >= 0 && thread[userIdx].role !== "user") userIdx--;
     if (userIdx < 0) return;
-    const userText = messages[userIdx].text;
 
-    // Remove the user message + assistant response, in the saved thread too: the reply brings that thread back with it.
-    // Then re-send. Pass the text directly to sendMessage to avoid state-timing races.
-    if (!(await replaceMessages(activeChat.id, messages.slice(0, userIdx)))) return;
-    await sendMessage(userText, { insteadOf: messages });
-  }
-
-  async function replaceMessages(sessionId: string, messages: ChatMessage[]): Promise<boolean> {
-    try {
-      await updateSession(sessionId, { messages });
-    } catch (err) {
-      const detail = err instanceof Error ? err.message : "Unknown error";
-      // A thread the backend has never seen (its first message was sent while it was away) has nothing saved to replace.
-      if (!/session not found/i.test(detail)) {
-        setError(chatErrorText(detail));
-        return false;
-      }
-    }
-    setWorkspace((current) => ({
-      ...current,
-      chatSessions: current.chatSessions.map((s) => (s.id === sessionId ? { ...s, messages } : s)),
-    }));
-    return true;
+    const later = thread.length - 1 - index;
+    if (later > 0 && !(await appConfirm(
+      t("thread.retryConfirm.text", {
+        count: later,
+        defaultValue: "{count, plural, one {The message after it goes} other {The # messages after it go}} too, once the new reply has begun. If you stop before that, everything stays.",
+      }),
+      {
+        title: t("thread.retryConfirm.title", { defaultValue: "Write this reply again?" }),
+        confirmLabel: t("thread.retryConfirm.confirm", { defaultValue: "Retry" }),
+        tone: "danger",
+      },
+    ))) return;
+    // The text goes straight to sendMessage, which avoids state-timing races.
+    await sendMessage(thread[userIdx].text, { retry: { thread, index: userIdx } });
   }
 
   const DOC_EXTENSIONS = new Set([
@@ -640,7 +637,11 @@ export function useChat(
 
     const sendingSessionId = activeChat?.id ?? null;
     const threadModel = sessionModelPayload(activeChat);
-    const pendingImagesSnapshot = pendingImages.length > 0 ? [...pendingImages] : [];
+    const { retry } = options;
+    const fromComposer = !retry && !options.voice; // typed there, or dictated into it
+    const messageId = newMessageId();
+    // What waits in the composer goes with the message written there, not with one sent again.
+    const pendingImagesSnapshot = retry ? [] : [...pendingImages];
     const loadedIdentifiers = [
       workspace.runtime.loadedModel?.ref,
       workspace.runtime.loadedModel?.canonicalRepo,
@@ -664,29 +665,26 @@ export function useChat(
     let streamStarted = false;
 
     // The turn never started (its model did not load, or the backend did not take the message): the message goes back
-    // to the composer, and a retried reply back to its thread.
+    // to the composer, before what was typed there meanwhile, and a retried reply back to its thread.
     const takeBackTurn = (sessionId = optimisticTurnAdded ? sendingSessionId : null) => {
-      if (sessionId) rollbackOptimisticTurnLocal(sessionId, trimmed);
-      if (sessionId && options.insteadOf) void replaceMessages(sessionId, options.insteadOf);
-      restoreComposer();
-    };
-
-    const restoreComposer = () => {
-      if (overrideText == null) {
-        setDraftMessage(rawPrompt);
+      if (retry) {
+        if (sessionId) showMessages(sessionId, retry.thread);
+        return;
       }
-      setPendingImages(pendingImagesSnapshot);
+      if (sessionId) rollbackOptimisticTurn(setWorkspace, sessionId, messageId);
+      if (fromComposer) setDraftMessage((typed) => (typed.trim() ? `${rawPrompt}\n\n${typed}` : rawPrompt));
+      setPendingImages((added) => [...pendingImagesSnapshot, ...added]);
     };
 
-    setDraftMessage("");
-    setPendingImages([]);
+    if (fromComposer) setDraftMessage("");
+    if (!retry) setPendingImages([]);
     setChatBusySessionId(sendingSessionId);
     setStoppedSessionId(null);
     setStoppedModel(null);
     setError(null);
 
     if (optimisticTurnAdded && sendingSessionId) {
-      appendOptimisticTurnLocal(sendingSessionId, trimmed);
+      appendOptimisticTurn(setWorkspace, sendingSessionId, trimmed, messageId, retry?.thread.slice(0, retry.index));
     }
 
     const { online: isOnline, startupError } = await ensureBackendAvailable(sendingSessionId ?? undefined);
@@ -700,8 +698,11 @@ export function useChat(
       if (startupError) {
         setError(`API service restart failed: ${startupError}`);
       }
-      if (optimisticTurnAdded && sendingSessionId) {
-        replaceOptimisticAssistantLocal(sendingSessionId, trimmed, offlineMessage);
+      if (retry) {
+        takeBackTurn();
+        if (!startupError) setError(offlineMessage);
+      } else if (optimisticTurnAdded && sendingSessionId) {
+        replaceOptimisticAssistant(setWorkspace, sendingSessionId, trimmed, messageId, offlineMessage);
         setActiveChatId(sendingSessionId);
       } else {
         const fallbackSession = activeChat ?? {
@@ -743,7 +744,6 @@ export function useChat(
         setWorkspace((current) => ({ ...current, chatSessions: upsertSession(current.chatSessions, updatedSession) }));
         setActiveChatId(updatedSession.id);
       }
-      setDraftMessage("");
       setChatBusySessionId(null);
       return;
     }
@@ -807,6 +807,8 @@ export function useChat(
         sessionId,
         title: threadTitleDraft.trim() || activeChat?.title,
         prompt: trimmed,
+        messageId,
+        replaceFrom: retry?.thread[retry.index].id,
         images: pendingImagesSnapshot.length > 0 ? pendingImagesSnapshot : undefined,
         modelRef: useOverride ? overrideWarm!.ref : threadModel?.modelRef,
         modelName: useOverride ? overrideWarm!.name : threadModel?.modelName,
@@ -856,12 +858,14 @@ export function useChat(
 
       const streamingChatId = sessionId ?? sendingSessionId;
       if (streamingChatId && (!optimisticTurnAdded || streamingChatId !== sendingSessionId)) {
-        appendOptimisticTurnLocal(streamingChatId, trimmed);
+        appendOptimisticTurn(setWorkspace, streamingChatId, trimmed, messageId, retry?.thread.slice(0, retry.index));
       }
 
       const streamAbort = new AbortController();
       streamAbortRef.current = streamAbort;
+      retryStreamRef.current = retry ? { abort: streamAbort, stopping: false } : null;
       streamStarted = true;
+      let hasWords = false;
       const patchStreamingAssistant = (patch: (message: ChatMessage) => ChatMessage) => {
         if (!streamingChatId) return;
         setWorkspace((current) => ({
@@ -876,9 +880,13 @@ export function useChat(
         }));
       };
       /** The reply ends here without the backend's saved copy: what there is of it is marked as cut, and a bubble that
-       * is still empty goes. The user's message stays. */
+       * is still empty goes. The user's message stays. A retry without words leaves the thread as it was. */
       const endBubble = (cut: NonNullable<ChatMessage["cut"]>) => {
         if (!streamingChatId) return;
+        if (retry && !hasWords) {
+          showMessages(streamingChatId, retry.thread);
+          return;
+        }
         setWorkspace((current) => ({
           ...current,
           chatSessions: current.chatSessions.map((s) => {
@@ -906,6 +914,7 @@ export function useChat(
           patchStreamingAssistant((m) => ({ ...m, studioPlans: upsertPlan(m.studioPlans, plan) }));
         },
         onToken: (token) => {
+          hasWords ||= Boolean(token.trim());
           if (streamingChatId) {
             setWorkspace((current) => ({
               ...current,
@@ -1092,26 +1101,19 @@ export function useChat(
     } catch (actionError) {
       // Aborted by user — not a real error
       if (actionError instanceof DOMException && actionError.name === "AbortError") {
-        if (!streamStarted && sendingSessionId && optimisticTurnAdded) {
-          rollbackOptimisticTurnLocal(sendingSessionId, trimmed);
-        }
+        if (!streamStarted) takeBackTurn();
         setChatBusySessionId(null);
         streamAbortRef.current = null;
         return;
       }
-      if (!streamStarted) {
-        if (sendingSessionId && optimisticTurnAdded) {
-          rollbackOptimisticTurnLocal(sendingSessionId, trimmed);
-        }
-        restoreComposer();
-      }
+      if (!streamStarted) takeBackTurn();
       const detail = actionError instanceof Error ? actionError.message : "Unknown error";
       if (detail.includes("Load a model") || detail.includes("409")) {
         setError("No model is loaded. Select a model and try again.");
       } else {
         setError(chatErrorText(detail));
       }
-      if (sendingSessionId) {
+      if (sendingSessionId && streamStarted && !retry) {
         setWorkspace((current) => ({
           ...current,
           chatSessions: current.chatSessions.map((s) => {
@@ -1128,6 +1130,7 @@ export function useChat(
     } finally {
       setChatBusySessionId(null);
       streamAbortRef.current = null;
+      retryStreamRef.current = null;
     }
   }
 
@@ -1136,13 +1139,23 @@ export function useChat(
     // so the streaming loop stops generating tokens. Then abort the local
     // fetch so the client stops decoding remaining buffered output.
     const activeSessionId = busySessionId;
+    // A retried message keeps its old reply unless the new one has words, and the backend knows whether it has: its last
+    // event is waited for, a moment at most. A second click on Stop does not wait.
+    const retried = retryStreamRef.current;
+    const waits = retried !== null && !retried.stopping;
     if (activeSessionId) {
       void cancelChatGeneration(activeSessionId).catch(() => {
         // Backend may already be done or unreachable; client-side abort still applies
+        if (waits) retried.abort.abort();
       });
     }
     if (streamAbortRef.current) {
       setStoppedSessionId(activeSessionId);
+      if (waits) {
+        retried.stopping = true;
+        window.setTimeout(() => retried.abort.abort(), RETRY_STOP_MS);
+        return;
+      }
       streamAbortRef.current.abort();
       streamAbortRef.current = null;
     }

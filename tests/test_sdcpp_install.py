@@ -120,6 +120,8 @@ class ChoiceTests(unittest.TestCase):
                  mock.patch.object(release.subprocess, "run", return_value=mock.Mock(returncode=0, stdout=listed)) as run:
                 self.assertEqual(release._nvidia(), card)
                 self.assertEqual(release._nvidia(), card)
+                # In the order the answer is read in, and the memory that is free, not all there is.
+                self.assertIn("--query-gpu=compute_cap,driver_version,memory.free", run.call_args.args[0])
                 self.assertEqual(run.call_count, 1 if card else 2)  # a card is remembered, "none" is asked again
         for failure in (OSError("no nvidia-smi"), release.subprocess.TimeoutExpired("nvidia-smi", 10)):
             with mock.patch.object(release, "_NVIDIA", []), mock.patch.object(release.subprocess, "run", side_effect=failure):
@@ -239,11 +241,11 @@ class InstallCase(unittest.TestCase):
             {"folder": folder.name, "build": build, "release": folder.name[:-6], "kind": "metal"}), encoding="utf-8")
         return folder / self.program
 
-    def half_made(self, pid: int) -> Path:
-        """A folder that the copy of the app with this process id was unpacking into."""
+    def half_made(self, maker: str) -> Path:
+        """A folder that the copy of the app with this process id and start time was unpacking into."""
         folder = self.root / "master-1100-0000000-metal"
         folder.mkdir(parents=True)
-        (folder / sdcpp._MAKING).write_text(str(pid), encoding="utf-8")
+        (folder / sdcpp._MAKING).write_text(maker, encoding="utf-8")
         (folder / sdcpp._MARKER).write_text("made by the app", encoding="utf-8")
         return folder
 
@@ -477,7 +479,7 @@ class InstallTests(InstallCase):
         old = self.older_install()
         gone = subprocess.Popen([sys.executable, "-c", ""])
         gone.wait()
-        leftover = self.half_made(gone.pid)  # an install that was killed
+        leftover = self.half_made(f"{gone.pid} {time.time():.0f}")  # an install that was killed
         go, parts = threading.Event(), []
 
         def stop_after_two() -> None:
@@ -496,14 +498,21 @@ class InstallTests(InstallCase):
         self.assertFalse(leftover.exists())
 
     def test_the_folder_another_copy_of_the_app_is_making_is_left_alone(self) -> None:
-        folder = self.half_made(os.getppid())
+        folder = self.half_made(sdcpp._process(os.getppid()))
         self.assertFalse(self.client.get("/api/setup/sdcpp").json()["removable"])
         self.install()
         with self.next_start():
             self.client.get("/api/setup/sdcpp")
         self.client.delete("/api/setup/sdcpp")
         self.assertEqual([path.name for path in self.root.iterdir()], [folder.name])
-        (folder / sdcpp._MAKING).write_text(str(os.getpid()), encoding="utf-8")  # this copy, which is making nothing now
+        (folder / sdcpp._MAKING).write_text(sdcpp._process(os.getpid()), encoding="utf-8")  # this copy, which is making nothing now
+        self.client.get("/api/setup/sdcpp")
+        self.assertFalse(folder.exists())
+
+    def test_a_process_id_that_another_program_has_by_now_does_not_keep_a_folder(self) -> None:
+        folder = self.half_made(sdcpp._process(os.getppid()))
+        pid, started = (folder / sdcpp._MAKING).read_text(encoding="utf-8").split()
+        (folder / sdcpp._MAKING).write_text(f"{pid} {float(started) - 3600}", encoding="utf-8")  # that copy ended long ago
         self.client.get("/api/setup/sdcpp")
         self.assertFalse(folder.exists())
 
@@ -516,7 +525,7 @@ class InstallTests(InstallCase):
 
         with mock.patch.object(sdcpp, "_run", look):
             self.install()
-        self.assertEqual(set(seen), {str(os.getpid())})
+        self.assertEqual(set(seen), {sdcpp._process(os.getpid())})
         self.assertFalse((release.resolve_program().parent / sdcpp._MAKING).exists())
 
     def test_nothing_is_deleted_while_the_record_cannot_be_used(self) -> None:
@@ -546,7 +555,9 @@ class InstallTests(InstallCase):
                     state = self.client.get("/api/setup/sdcpp").json()
                 self.assertEqual(sorted(self.root.rglob("*")), before)
                 self.assertEqual((state["source"], state["installed"], state["canInstall"], state["removable"]), (None, False, True, True))
-                self.assertEqual(self.install()["source"], "installed")
+                self.assertTrue(state["unusedBuild"])  # what Remove deletes is more than a download that was cut short
+                state = self.install()
+                self.assertEqual((state["source"], state["unusedBuild"]), ("installed", False))
                 with self.next_start():
                     self.client.get("/api/setup/sdcpp")
                 self.assertFalse(newer.parent.exists())
@@ -669,8 +680,8 @@ class WhichProgramRunsTests(InstallCase):
 
     def test_an_own_build_that_cannot_run_gives_way_and_the_card_offers_the_install(self) -> None:
         own = self.own()
-        # Killed at its start, a library is missing (Linux, Windows), not executable, no answer in time.
-        for code in (-6, 127, 0xC0000135, 126, None):
+        # Killed at its start, a library is missing (Linux, Windows), not executable.
+        for code in (-6, 127, 0xC0000135, 126):
             with self.subTest(code=code), self.number(None, code):
                 self.assertIsNone(release.resolve())
                 state = self.client.get("/api/setup/sdcpp").json()
@@ -707,12 +718,15 @@ class WhichProgramRunsTests(InstallCase):
                 thread.join()
         self.assertEqual((starts, [source for source, _path in found]), (["--version"], ["own"] * 6))
 
-    def test_an_own_build_that_does_not_answer_is_asked_again_later(self) -> None:
-        self.own()
+    def test_an_own_build_that_does_not_answer_is_not_refused_and_asked_again_later(self) -> None:
+        """A busy computer can take longer than the 20 s: that is no reason to say there is no engine."""
+        own = self.own()
         late = subprocess.TimeoutExpired("sd", 20)
         with mock.patch.object(release, "run_program", side_effect=late) as start:
-            self.assertIsNone(release.resolve())
-            self.assertIsNone(release.resolve())
+            self.assertEqual(release.resolve(), ("own", own))
+            self.assertIsNone(self.client.get("/api/setup/sdcpp").json()["brokenOwnBuild"])
+            installed = self.older_install()
+            self.assertEqual(release.resolve(), ("installed", installed))  # one that is known to run goes first
             self.assertEqual(start.call_count, 1)
         done = subprocess.CompletedProcess([], 0, "", "")
         with mock.patch.object(release, "run_program", return_value=done), \

@@ -39,7 +39,7 @@ _START_TIMEOUT_S = 180
 # In every folder the installer makes. In ``downloads`` it holds the names of the archives, one per line, so those of an
 # earlier version of the app are known too.
 _MARKER = "made-by-chaosengineai.txt"
-# In a folder until its build is recorded: the process id of the copy of the app that is making it.
+# In a folder until its build is recorded: the process id and start time of the copy of the app that is making it.
 _MAKING = "being-made.txt"
 _STARTED = time.time()
 _DLL_NOT_FOUND = 0xC0000135  # Windows' exit code for a program whose libraries are missing
@@ -213,15 +213,23 @@ def _archives(root: Path) -> list[Path]:
     return [path for path in files if path.parent == downloads and path.is_file()]
 
 
-def _made_by_another_copy(folder: Path) -> bool:
-    """Whether another copy of the app, which still runs, is making this folder."""
+def _process(pid: int) -> str:
     import psutil  # noqa: PLC0415 - in the backend's base install
 
+    return f"{pid} {psutil.Process(pid).create_time():.0f}"
+
+
+def _made_by_another_copy(folder: Path) -> bool:
+    """Whether another copy of the app, which still runs, is making this folder. The system gives the process id of one
+    that ended to another program, which started later."""
+    import psutil  # noqa: PLC0415
+
     try:
-        pid = int((folder / _MAKING).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        pid, started = (folder / _MAKING).read_text(encoding="utf-8").split()
+        now = _process(int(pid)).split()[1]
+    except (OSError, ValueError, psutil.Error):
         return False
-    return pid != os.getpid() and psutil.pid_exists(pid)
+    return int(pid) != os.getpid() and abs(float(now) - float(started)) < 5  # Linux works it out from the clock
 
 
 def _folders(root: Path) -> list[Path]:
@@ -298,7 +306,7 @@ def _install() -> None:
         folder, number = root / f"{name}-{number}", number + 1
     folder.mkdir()
     try:
-        (folder / _MAKING).write_text(str(os.getpid()), encoding="utf-8")
+        (folder / _MAKING).write_text(_process(os.getpid()), encoding="utf-8")
         (folder / _MARKER).write_text("ChaosEngineAI made this folder and deletes it when it is no longer needed.\n", encoding="utf-8")
         step("unpacking")
         _unpack(build.archives, root / "downloads", folder)
@@ -350,14 +358,17 @@ def status() -> dict[str, Any]:
     record = release.read_record()
     found = release.resolve()
     own = release.own_build()
-    broken = own is not None and not release.own_build_starts(own)
+    broken = own is not None and release.own_build_starts(own) is False
+    folders = _folders(root)
     return {
         # What runs now: "bundled", "own" (a person's own build), "installed" (by this button), or nothing.
         "source": found[0] if found else None,
         "path": str(found[1]) if found else None,
         "installed": record is not None,
         # Something of this installer is on the disk, if only a download that was cut short.
-        "removable": bool(_folders(root) or _archives(root)),
+        "removable": bool(folders or _archives(root)),
+        # Whole builds are there, but the record that names the one to use is gone or damaged. Remove deletes them too.
+        "unusedBuild": record is None and any(not (folder / _MAKING).exists() for folder in folders),
         "installedBuild": record["build"] if record else None,
         "pinnedBuild": release.BUILD,
         "updateAvailable": bool(build and record and record["build"] < release.BUILD),

@@ -174,11 +174,11 @@ def sd_build_number(binary: Path) -> int | None:
     return _sd_version(binary)[1]
 
 
-def sd_starts(binary: Path) -> bool:
-    """False when the program cannot run here: not executable, of another system, a library missing, a crash at its
-    start, or no answer in time. A build too old to know ``--version`` counts as running."""
+def sd_starts(binary: Path) -> bool | None:
+    """False when the program cannot run here: not executable, of another system, a library missing, or a crash at its
+    start. None when it did not answer in time. A build too old to know ``--version`` counts as running."""
     code = _sd_version(binary)[0]
-    return code is not None and 0 <= code < 126
+    return None if code is None else 0 <= code < 126
 
 
 def outdated_binary_message(binary: Path, repo: str, model_name: str) -> str | None:

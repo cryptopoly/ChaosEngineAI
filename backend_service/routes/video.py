@@ -130,7 +130,7 @@ def mlx_video_runtime_status(request: Request) -> dict[str, Any]:
 @router.get("/api/video/sdcpp-runtime")
 def sdcpp_runtime_status(request: Request) -> dict[str, Any]:
     """The stable-diffusion.cpp ``sd`` binary (image and video GGUF lanes): whether it is staged and the back end it
-    was built with (``device``: ``mps``, ``cuda`` or ``cpu``, with ``deviceName`` for a CUDA build), B0436."""
+    was built with (``device``: ``mps``, ``cuda``, ``vulkan`` or ``cpu``, with ``deviceName`` for a CUDA build), B0436."""
     state = request.app.state.chaosengine
     return {"runtime": state.video_runtime.sdcpp_video_capabilities()}
 

@@ -269,8 +269,8 @@ def run_program(program: Path, flag: str, timeout: float) -> subprocess.Complete
                           timeout=timeout, check=False)
 
 
-def own_build_starts(own: Path) -> bool:
-    """Whether the own build can run here. The program is started once per file (``sd_starts``)."""
+def own_build_starts(own: Path) -> bool | None:
+    """Whether the own build can run here, None while that is not known (``sd_starts``)."""
     from backend_service.sdcpp_image_runtime import sd_starts  # noqa: PLC0415
 
     return sd_starts(own)
@@ -289,7 +289,8 @@ def resolve() -> tuple[str, Path] | None:
 
     1. ``bundled``: ``CHAOSENGINE_SDCPP_BIN``, set by a person or by the desktop shell for a copy inside the app.
     2. ``own``: a person's own build, which may be faster here (CUDA on Linux), unless it cannot run, or is too old
-       for a model in the catalogue and the installed one is newer.
+       for a model in the catalogue and the installed one is newer. One that did not answer in time, as on a busy
+       computer, is used only when there is no installed one.
     3. ``installed``: the build the app installed.
     """
     own = own_build()
@@ -298,7 +299,8 @@ def resolve() -> tuple[str, Path] | None:
     if named and Path(named).exists() and not (own and os.path.samefile(named, own)):
         return "bundled", Path(named)
     record = read_record()
-    if own and own_build_starts(own):
+    starts = own_build_starts(own) if own else False
+    if starts or (starts is None and record is None):
         outdated = own_build_outdated(own) if record else None
         if outdated is None or outdated >= record["build"]:
             return "own", own

@@ -51,6 +51,7 @@ from backend_service.inference._constants import (
     MLX_LOAD_TIMEOUT_SECONDS,
     WORKSPACE_ROOT,
 )
+from backend_service.inference._ended_engine import forget_ended_engine
 from backend_service.inference.base import (
     BackendCapabilities,
     BaseInferenceEngine,
@@ -2252,6 +2253,7 @@ class RuntimeController:
         return False
 
     def status(self, *, active_requests: int = 0, requests_served: int = 0) -> dict[str, Any]:
+        forget_ended_engine(self)
         # A load moves engines between the warm pool and the active slot, and for a moment a worker it is about to use
         # is in neither, so this poll would stop it (SC-3). Every load and unload cleans up by itself at its end.
         if not self._load_or_unload_running():

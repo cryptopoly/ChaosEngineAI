@@ -114,22 +114,22 @@ describe("running thread title", () => {
 
   it("takes the first message as soon as it is sent", () => {
     const ws = { chatSessions: [session(), session({ id: "s2", title: "Other" })] } as unknown as WorkspaceData;
-    const next = apply(ws, (set) => appendOptimisticTurn(set as never, "s1", "Paint a red rose poster for the shop"));
+    const next = apply(ws, (set) => appendOptimisticTurn(set as never, "s1", "Paint a red rose poster for the shop", "q"));
     expect(next.chatSessions[0].title).toBe("Paint a red rose poster for");
     expect(next.chatSessions[1].title).toBe("Other");
   });
 
   it("names two running threads apart and keeps a title already given", () => {
     let ws = { chatSessions: [session(), session({ id: "s2" })] } as unknown as WorkspaceData;
-    ws = apply(ws, (set) => appendOptimisticTurn(set as never, "s1", "Rose poster"));
-    ws = apply(ws, (set) => appendOptimisticTurn(set as never, "s2", "Rose poster"));
+    ws = apply(ws, (set) => appendOptimisticTurn(set as never, "s1", "Rose poster", "q"));
+    ws = apply(ws, (set) => appendOptimisticTurn(set as never, "s2", "Rose poster", "q"));
     expect(ws.chatSessions.map((s) => s.title)).toEqual(["Rose poster", "Rose poster (2)"]);
     const named = { chatSessions: [session({ title: "My film" })] } as unknown as WorkspaceData;
-    expect(apply(named, (set) => appendOptimisticTurn(set as never, "s1", "Rose poster")).chatSessions[0].title).toBe("My film");
+    expect(apply(named, (set) => appendOptimisticTurn(set as never, "s1", "Rose poster", "q")).chatSessions[0].title).toBe("My film");
     const later = {
       chatSessions: [session({ messages: [{ role: "user", text: "hi", metrics: null }, { role: "assistant", text: "hello", metrics: null }] })],
     } as unknown as WorkspaceData;
-    expect(apply(later, (set) => appendOptimisticTurn(set as never, "s1", "Rose poster")).chatSessions[0].title).toBe("New chat");
+    expect(apply(later, (set) => appendOptimisticTurn(set as never, "s1", "Rose poster", "q")).chatSessions[0].title).toBe("New chat");
   });
 });
 

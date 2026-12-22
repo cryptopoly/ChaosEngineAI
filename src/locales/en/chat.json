@@ -179,9 +179,16 @@
   "thread": {
     "copyMessageTooltip": "Copy message",
     "retryTooltip": "Retry response",
+    "retryNoQuestionTooltip": "The question for this reply was deleted, so it cannot be asked again.",
+    "retryConfirm": {
+      "title": "Write this reply again?",
+      "text": "{count, plural, one {The message after it goes} other {The # messages after it go}} too, once the new reply has begun. If you stop before that, everything stays.",
+      "confirm": "Retry"
+    },
     "forkTooltip": "Fork from here (creates a new thread)",
     "delveTooltip": "Delve — re-read with a critic's eye and propose a revised answer",
     "deleteMessageTooltip": "Delete message",
+    "replyingTooltip": "A reply is being written here. Wait for it, or stop it first.",
     "loadExactSettingsTooltip": "Load the exact model and runtime settings used for this response",
     "roleAgent": "Agent",
     "roleUser": "User",
@@ -227,6 +234,11 @@
       "draftAcceptance": "Draft acceptance",
       "avgTokens": "{value} avg tokens",
       "draftModel": "Draft model"
+    },
+    "cut": {
+      "stopped": "Stopped",
+      "failed": "Cut off: the model stopped responding",
+      "runaway": "Cut off: the reply did not come to an end"
     }
   },
   "htmlChallenge": {
@@ -396,7 +408,8 @@
   },
   "promptPhase": {
     "processingPrompt": "Processing prompt",
-    "generating": "Generating"
+    "generating": "Generating",
+    "finishingStopped": "Finishing the stopped reply"
   },
   "slashCommands": {
     "menuAriaLabel": "Slash commands"
@@ -658,5 +671,14 @@
     "ddtree": "DDTree {value}",
     "vision": "Vision",
     "seed": "seed {value}"
+  },
+  "engineStopped": {
+    "message": "{name} stopped working and is no longer loaded.",
+    "loadAgain": "Load again"
+  },
+  "replyFailed": {
+    "silent": "Nothing came from the model for a long time, so the reply was ended.",
+    "cut": "The connection to the backend closed before the reply was finished.",
+    "notSaved": "Your chats cannot be saved. The disk may be full. Free some space before you close the app."
   }
 }

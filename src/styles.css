@@ -5723,6 +5723,13 @@ input[type="checkbox"]:disabled {
   color: var(--red-1);
 }
 
+.message-action-btn:disabled {
+  background: none;
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.4;
+}
+
 .message-list.drag-over {
   outline: 2px dashed var(--accent);
   outline-offset: -4px;

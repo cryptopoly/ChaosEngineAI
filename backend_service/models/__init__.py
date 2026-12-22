@@ -68,6 +68,8 @@ class AddVariantRequest(BaseModel):
     """
 
     messageIndex: int = Field(ge=0)
+    # The message's id. It goes before the position, which is wrong when the caller has not seen the whole thread.
+    messageId: str | None = None
     modelRef: str = Field(min_length=1)
     modelName: str = Field(min_length=1)
     canonicalRepo: str | None = None
@@ -76,6 +78,12 @@ class AddVariantRequest(BaseModel):
     backend: str = "auto"
     maxTokens: int = Field(default=2048, ge=1, le=32768)
     temperature: float = Field(default=0.7, ge=0.0, le=2.0)
+
+
+class DelveMessageRequest(BaseModel):
+    """The message's id, which goes before the position in the path (see ``AddVariantRequest``)."""
+
+    messageId: str | None = None
 
 
 class ForkSessionRequest(BaseModel):
@@ -89,6 +97,7 @@ class ForkSessionRequest(BaseModel):
     """
 
     forkAtMessageIndex: int = Field(ge=0)
+    messageId: str | None = None  # goes before the index, see ``AddVariantRequest``
     title: str | None = Field(default=None, max_length=200)
 
 
@@ -112,7 +121,10 @@ class UpdateSessionRequest(BaseModel):
     speculativeDecoding: bool | None = None
     treeBudget: int | None = None
     dflashDraftModel: str | None = None
+    # The whole thread, in place of what is saved. To remove one message name it in ``deleteMessage`` (its id): the
+    # thread may have messages the caller has not seen.
     messages: list[dict[str, Any]] | None = None
+    deleteMessage: str | None = None
     # Phase 3.7: assign / unassign a session to a workspace.
     # Pass empty string to clear; None leaves the value untouched.
     workspaceId: str | None = None
@@ -122,6 +134,11 @@ class GenerateRequest(BaseModel):
     sessionId: str | None = None
     title: str | None = None
     prompt: str = Field(min_length=1)
+    # The new message's id, chosen by the client so that it knows it at once; the reply gets the same with "-reply".
+    messageId: str | None = Field(default=None, min_length=1, max_length=64)
+    # Retry: the id of the message this one is sent instead of, then those of the messages after it that go with it.
+    # They go when the new reply is there to take their place, and stay when it never comes.
+    replaces: list[str] | None = None
     images: list[str] | None = None  # base64-encoded images
     modelRef: str | None = None
     modelName: str | None = None

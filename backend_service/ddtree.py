@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import heapq
 import time
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 import numpy as np
 
@@ -260,8 +260,12 @@ def generate_ddtree_mlx(
     block_tokens: int = 16,
     stop_token_ids: Optional[list[int]] = None,
     suppress_token_ids: Optional[list[int]] = None,
+    on_step: Callable[[], None] = lambda: None,
 ) -> dict[str, Any]:
     """Greedy DDTree generation with a DFlash draft model.
+
+    ``on_step`` is called before each part of the prompt is read and before
+    each decode cycle; it may raise to stop the run.
 
     Raises ``ValueError`` when the target cannot be tree-verified (hybrid
     recurrent layers, rotating or quantized caches); callers fall back to
@@ -311,6 +315,7 @@ def generate_ddtree_mlx(
         cache=target_cache,
         input_ids=mx.array(prompt_tokens, dtype=mx.uint32)[None],
         capture_layer_ids=capture_layer_ids,
+        on_step=on_step,
     )
     vocab_size = int(prefill_logits.shape[-1])
     suppress_ids = sorted({int(t) for t in (suppress_token_ids or []) if 0 <= int(t) < vocab_size})
@@ -342,6 +347,7 @@ def generate_ddtree_mlx(
 
     # ── Decode loop ──────────────────────────────────────────
     while not stopped and len(generated_tokens) < max_new_tokens:
+        on_step()
         remaining = max_new_tokens - len(generated_tokens)
         # At most ``block_len - 1`` drafts are accepted plus one posterior
         # token, so a cycle never commits more than ``remaining``.

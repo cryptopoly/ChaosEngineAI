@@ -28,6 +28,7 @@ from backend_service.state import metrics as _metrics
 from backend_service.state import openai_compat as _openai
 from backend_service.state import payloads as _payloads
 from backend_service.state import sessions as _sessions
+from backend_service.state.turns import give_message_ids as _give_message_ids
 from backend_service.state import settings_state as _settings
 from backend_service.state._helpers import (
     _CATALOG_REF_ALIASES,
@@ -207,6 +208,7 @@ class ChaosEngineState:
         self._video_runtime: "VideoRuntimeManager | None" = None
         self._chat_sessions_path = chat_sessions_path if chat_sessions_path is not None else CHAT_SESSIONS_PATH
         loaded_sessions = _load_chat_sessions(self._chat_sessions_path)
+        _give_message_ids(loaded_sessions, just_read=True)
         self.chat_sessions = loaded_sessions
         if self._normalize_auto_generated_session_titles():
             self._persist_sessions()
@@ -905,6 +907,7 @@ class ChaosEngineState:
         backend: str,
         max_tokens: int,
         temperature: float,
+        message_id: str | None = None,
     ) -> dict[str, Any]:
         return _sessions.add_message_variant(
             self,
@@ -918,6 +921,7 @@ class ChaosEngineState:
             backend,
             max_tokens,
             temperature,
+            message_id,
         )
 
     def delve_message(
@@ -926,16 +930,18 @@ class ChaosEngineState:
         message_index: int,
         max_tokens: int = 1024,
         temperature: float = 0.5,
+        message_id: str | None = None,
     ) -> dict[str, Any]:
-        return _sessions.delve_message(self, session_id, message_index, max_tokens, temperature)
+        return _sessions.delve_message(self, session_id, message_index, max_tokens, temperature, message_id)
 
     def fork_session(
         self,
         source_session_id: str,
         fork_at_message_index: int,
         title: str | None = None,
+        message_id: str | None = None,
     ) -> dict[str, Any]:
-        return _sessions.fork_session(self, source_session_id, fork_at_message_index, title)
+        return _sessions.fork_session(self, source_session_id, fork_at_message_index, title, message_id)
 
     def update_session(self, session_id: str, request: UpdateSessionRequest) -> dict[str, Any]:
         return _sessions.update_session(self, session_id, request)

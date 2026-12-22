@@ -217,11 +217,6 @@ def qwen_site_dir() -> Path:
     return VOICE_VENV_DIR / "qwen-site"
 
 
-def qwen_installed() -> bool:
-    site = qwen_site_dir()
-    return (site / "qwen_tts").is_dir() and any(site.glob("transformers-4.57.3*"))
-
-
 def qwen_worker_env() -> dict[str, str]:
     """Environment of the Qwen3-TTS worker: its own transformers first on the import path."""
     # Never the backend's own PYTHONPATH: it points at the app's packages (another torch and transformers), which

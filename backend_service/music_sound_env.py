@@ -151,10 +151,6 @@ def worker_env() -> dict[str, str]:
 # Weights layout
 # ---------------------------------------------------------------------------
 
-def model_dir(variant: dict[str, Any]) -> Path:
-    return music_env.checkpoints_dir() / str(variant["checkpointSubdir"])
-
-
 def text_encoder_dir(variant: dict[str, Any]) -> Path:
     return music_env.checkpoints_dir() / str(variant["textEncoder"]["checkpointSubdir"])
 

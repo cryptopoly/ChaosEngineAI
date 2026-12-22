@@ -2452,7 +2452,13 @@
       "putBack": "Le remettre",
       "retry": "Réessayer",
       "keepLatest": "Garder la dernière version",
-      "discard": "Abandonner mon texte"
+      "discard": "Abandonner mon texte",
+      "other": {
+        "title": "Ce texte a aussi changé ailleurs",
+        "note": "Vos mots restent dans le champ et sont enregistrés. L’autre texte :",
+        "use": "Utiliser ce texte",
+        "keepMine": "Garder le mien"
+      }
     },
     "chip": {
       "noCharacterTitle": "Aucun personnage n'est dans ce plan, son image est donc créée sans personnage. Ouvrez le plan pour en ajouter un.",

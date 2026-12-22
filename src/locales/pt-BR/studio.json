@@ -2452,7 +2452,13 @@
       "putBack": "Restaurar",
       "retry": "Tentar de novo",
       "keepLatest": "Manter a mais recente",
-      "discard": "Descartar meu texto"
+      "discard": "Descartar meu texto",
+      "other": {
+        "title": "Este texto também mudou em outro lugar",
+        "note": "Suas palavras ficam no campo e são salvas. O outro texto:",
+        "use": "Usar este texto",
+        "keepMine": "Manter o meu"
+      }
     },
     "chip": {
       "noCharacterTitle": "Não há personagem neste plano, então a imagem dele é criada sem um. Abra o plano para adicionar.",

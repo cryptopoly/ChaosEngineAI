@@ -2452,7 +2452,13 @@
       "putBack": "Put it back",
       "retry": "Retry",
       "keepLatest": "Keep the latest",
-      "discard": "Discard my text"
+      "discard": "Discard my text",
+      "other": {
+        "title": "This text also changed elsewhere",
+        "note": "Your words stay in the field and are saved. The other text:",
+        "use": "Use this text",
+        "keepMine": "Keep mine"
+      }
     },
     "chip": {
       "noCharacterTitle": "No character is in this shot, so its picture is made without one. Open the shot to add one.",

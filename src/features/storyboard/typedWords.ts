@@ -1,0 +1,340 @@
+/**
+ * Words typed into the open project's text fields (the name, the brief, a shot's words), from the first key until the
+ * project holds them (ST-11). They live with the project (`useStoryboard`), not with the field, so a step that closes
+ * does not end a save. The rules:
+ * - What a person types stays in the field and is saved, two seconds after the typing stops or when the field is left.
+ * - Text that changed elsewhere meanwhile (another window, the lead) waits beside the field until the person takes it,
+ *   keeps their own or leaves the project. Their words are saved on top of it, so Undo reaches both.
+ * - A save refused because something else in the project changed is sent again by itself, with growing pauses, and so
+ *   is one the backend did not answer.
+ * - Words on their way are also in this browser's storage until they land, so a reload, a closed window or a backend
+ *   that is away does not lose them: they are saved when the project is next open.
+ */
+import type { StoryboardOpArgs, StoryboardOpName, StoryboardProject } from "../../types";
+
+export const SAVE_PAUSE_MS = 2000;
+/** The pauses before a refused or unanswered save is sent again; after the last one it waits for the next key, step or reconnect. */
+export const RETRY_MS = [100, 500, 1500, 4000, 10000];
+const STORAGE_KEY = "chaosengine.studio.typedWords";
+
+export type TextOp = { [K in StoryboardOpName]: [name: K, args: StoryboardOpArgs[K]] }[StoryboardOpName];
+
+export interface FieldOptions {
+  /** The edit that saves `text`. */
+  op: (text: string) => TextOp;
+  /** What of the typing is saved; null when it cannot be (an empty name), and leaving the field puts the saved text back. */
+  clean?: (text: string) => string | null;
+  /** False: no save on a pause, only when the field is left or the page goes. */
+  onPause?: boolean;
+}
+
+/** What a field shows when that is not simply the project's text. */
+export interface FieldState {
+  text: string;
+  /** Texts others wrote here while the person was typing, the newest first. */
+  theirs: readonly string[];
+  /** The last try did not get through; the words are kept and sent again. */
+  failed: boolean;
+}
+
+interface Words {
+  text: string;
+  op: TextOp;
+  /** Sent even when newer words follow, so Undo has them. */
+  pinned?: boolean;
+}
+
+interface Field {
+  options: FieldOptions | null;
+  /** The project's text on screen (`value`), and the newest one known here (`base`). */
+  value: string;
+  base: string;
+  text: string;
+  theirs: string[];
+  failed: boolean;
+  /** The person typed since the cursor came into the field. */
+  typing: boolean;
+  composing: boolean;
+  timer?: ReturnType<typeof setTimeout>;
+  /** Not in the project yet, the oldest first. */
+  outbox: Words[];
+  sending: boolean;
+  running: boolean;
+  wake?: () => void;
+  state: FieldState | null;
+}
+
+/** The text a field's id stands for: "overview:name", "overview:brief", "shots:<shot>:<key>", "refs:<reference>:<key>". */
+export function fieldText(project: StoryboardProject, id: string): string | null {
+  if (id === "overview:name") return project.name;
+  if (id === "overview:brief") return project.plan?.brief ?? "";
+  const [kind, owner, key] = id.split(":");
+  const all: Array<{ id: string }> = kind === "shots"
+    ? project.shots
+    : [...project.references.characters, ...(project.references.places ?? []), ...(project.references.styles ?? [])];
+  const found = all.find((item) => item.id === owner) as Record<string, unknown> | undefined;
+  return found ? String(found[key] ?? "") : null;
+}
+
+type Kept = Record<string, Record<string, { text: string; base: string; op: TextOp }>>;
+
+function readKept(): Kept {
+  try {
+    return (JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Kept) ?? {};
+  } catch {
+    return {}; // no storage here, or not ours to read
+  }
+}
+
+function writeKept(kept: Kept): void {
+  try {
+    if (Object.keys(kept).length > 0) localStorage.setItem(STORAGE_KEY, JSON.stringify(kept));
+    else localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Full or switched off: the words are still in the field and on their way.
+  }
+}
+
+export interface TypedWordsDeps {
+  projectId: string;
+  /**
+   * Sends what `build` makes of the newest project, in turn with the project's other changes; nothing when it makes
+   * null. True when it landed. A refused one has the server's project read before this resolves.
+   */
+  send: (build: (project: StoryboardProject) => TextOp | null) => Promise<boolean>;
+  /** Whether the last `send` was refused as a stale revision, and so the backend is there. */
+  wasStale: () => boolean;
+}
+
+export type TypedWords = ReturnType<typeof createTypedWords>;
+
+export function createTypedWords({ projectId, send, wasStale }: TypedWordsDeps) {
+  const fields = new Map<string, Field>();
+  const listeners = new Set<() => void>();
+  let revision = -1;
+
+  const wanted = (f: Field) => (f.options?.clean ? f.options.clean(f.text) : f.text);
+  const newest = (f: Field): Words | undefined => f.outbox[f.outbox.length - 1];
+  const last = (f: Field) => newest(f)?.text ?? f.base;
+  const dirty = (f: Field) => {
+    const next = wanted(f);
+    return next !== null && next !== last(f);
+  };
+
+  function changed() {
+    for (const f of fields.values()) {
+      const plain = f.text === f.value && f.theirs.length === 0 && !f.failed;
+      const now = f.state;
+      if (plain) f.state = null;
+      else if (!now || now.text !== f.text || now.theirs !== f.theirs || now.failed !== f.failed) {
+        f.state = { text: f.text, theirs: f.theirs, failed: f.failed };
+      }
+    }
+    for (const listener of Array.from(listeners)) listener();
+  }
+
+  /** Keep a field's unsaved words in the browser's storage, or take them out once they landed. */
+  function keep(id: string, f: Field) {
+    const kept = readKept();
+    const words = newest(f);
+    const mine = { ...kept[projectId] };
+    if (words) mine[id] = { text: words.text, base: f.base, op: words.op };
+    else if (id in mine) delete mine[id];
+    else return;
+    if (Object.keys(mine).length > 0) kept[projectId] = mine;
+    else delete kept[projectId];
+    writeKept(kept);
+  }
+
+  /** The project was read: which fields' text changed elsewhere, and what that means for each. */
+  function see(project: StoryboardProject) {
+    if (project.revision < revision) return;
+    const opened = revision < 0;
+    revision = project.revision;
+    for (const [id, f] of fields) {
+      const now = fieldText(project, id);
+      if (now === null) continue;
+      if (now === f.base) {
+        if (f.outbox.length > 0 && !f.failed) void run(id, f); // its shot is back
+        continue;
+      }
+      const mine = f.typing || f.outbox.length > 0 || dirty(f);
+      const own = f.outbox.some((words) => words.text === now);
+      f.base = now;
+      if (!mine) f.text = now;
+      else if (!own && wanted(f) !== null && wanted(f) !== now) {
+        f.theirs = [now, ...f.theirs.filter((text) => text !== now)];
+        if (f.typing) pause(id, f);
+      }
+    }
+    if (opened) unkeep(project);
+    changed();
+  }
+
+  /** Words a page that is gone left in the storage: back in their field, and saved. */
+  function unkeep(project: StoryboardProject) {
+    for (const [id, words] of Object.entries(readKept()[projectId] ?? {})) {
+      const now = fieldText(project, id);
+      const f = fields.get(id) ?? add(id, now ?? "");
+      if (now === null || now === words.text) {
+        keep(id, f); // its shot is gone, or the words landed after all: out of the storage
+        continue;
+      }
+      f.text = words.text;
+      f.outbox = [{ text: words.text, op: words.op }];
+      if (now !== words.base) f.theirs = [now];
+      void run(id, f);
+    }
+  }
+
+  function add(id: string, value: string): Field {
+    const f: Field = {
+      options: null, value, base: value, text: value, theirs: [], failed: false, typing: false, composing: false,
+      outbox: [], sending: false, running: false, state: null,
+    };
+    fields.set(id, f);
+    return f;
+  }
+
+  /** Put what is in the field in line to be saved; it takes the place of older words that were not sent yet. */
+  function line(f: Field, pinned = false) {
+    const next = wanted(f);
+    if (next !== null && f.options && next !== last(f)) {
+      while (f.outbox.length > (f.sending ? 1 : 0) && !newest(f)?.pinned) f.outbox.pop();
+      if (next !== last(f)) f.outbox.push({ text: next, op: f.options.op(next) });
+    }
+    const words = newest(f);
+    if (pinned && words) words.pinned = true;
+  }
+
+  async function run(id: string, f: Field): Promise<void> {
+    if (f.running) return;
+    f.running = true;
+    let tries = 0;
+    while (f.outbox.length > 0) {
+      const words = f.outbox[0];
+      let there = false;
+      let gone = false;
+      keep(id, f);
+      f.sending = true;
+      const landed = await send((project) => {
+        see(project);
+        const now = fieldText(project, id);
+        gone = now === null;
+        there = now === words.text;
+        return gone || there ? null : words.op;
+      }).catch(() => false);
+      f.sending = false;
+      if (landed || there) {
+        f.outbox.shift();
+        f.base = words.text;
+        f.failed = false;
+        tries = 0;
+        keep(id, f);
+        changed();
+        continue;
+      }
+      if (gone) break; // its shot was removed; an Undo brings the field back, and the words with it
+      const tryAgain = tries < RETRY_MS.length;
+      if (!tryAgain || !wasStale()) f.failed = true;
+      changed();
+      if (!tryAgain) break;
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, RETRY_MS[tries]);
+        f.wake = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+      });
+      f.wake = undefined;
+      tries += 1;
+    }
+    f.running = false;
+  }
+
+  function flush(id: string, f: Field) {
+    clearTimeout(f.timer);
+    line(f);
+    keep(id, f);
+    if (f.outbox.length > 0) void run(id, f);
+  }
+
+  function pause(id: string, f: Field) {
+    clearTimeout(f.timer);
+    if (f.options?.onPause === false || f.composing) return;
+    f.timer = setTimeout(() => flush(id, f), SAVE_PAUSE_MS);
+  }
+
+  const on = (id: string, change: (f: Field) => void) => {
+    const f = fields.get(id);
+    if (!f) return;
+    change(f);
+    changed();
+  };
+
+  return {
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+    /** What the field shows when that is not simply the project's text; else null. */
+    read: (id: string): FieldState | null => fields.get(id)?.state ?? null,
+    /** The field is on screen with the project's text `value`; called as it draws. */
+    attach(id: string, value: string, options: FieldOptions) {
+      const f = fields.get(id) ?? add(id, value);
+      f.value = value;
+      f.options = options;
+    },
+    type: (id: string, text: string) => on(id, (f) => {
+      f.text = text;
+      f.typing = true;
+      pause(id, f);
+    }),
+    /** An input method started or finished a word: it is not saved half way. */
+    compose: (id: string, composing: boolean) => on(id, (f) => {
+      f.composing = composing;
+      pause(id, f);
+    }),
+    save: (id: string) => on(id, (f) => flush(id, f)),
+    /** The cursor left the field, or the field left the screen. */
+    leave: (id: string) => on(id, (f) => {
+      f.typing = false;
+      f.composing = false;
+      flush(id, f);
+      f.text = last(f);
+    }),
+    /** Take this text instead of what is in the field; what was there is saved first, so Undo has it. */
+    put: (id: string, text: string) => on(id, (f) => {
+      line(f, true);
+      f.text = text;
+      f.theirs = [];
+      flush(id, f);
+    }),
+    keepMine: (id: string) => on(id, (f) => {
+      f.theirs = [];
+    }),
+    /** Give up words that could not be saved: the field shows the project's text. */
+    discard: (id: string) => on(id, (f) => {
+      f.outbox = f.sending ? f.outbox.slice(0, 1) : [];
+      f.text = last(f);
+      f.failed = false;
+      keep(id, f);
+    }),
+    /** Send again what is still waiting (the backend is back, or the person asked). */
+    retry() {
+      for (const [id, f] of fields) {
+        f.wake?.();
+        if (f.outbox.length > 0) void run(id, f);
+      }
+    },
+    see,
+    /** The page is going: the words go in the storage, and to `post` for a last request. */
+    closing: (id: string, post: (op: TextOp) => void) => on(id, (f) => {
+      clearTimeout(f.timer);
+      line(f);
+      keep(id, f);
+      const words = newest(f);
+      if (words) post(words.op);
+    }),
+  };
+}

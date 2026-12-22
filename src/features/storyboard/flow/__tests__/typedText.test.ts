@@ -1,6 +1,7 @@
 /**
- * ST-11: typed words save themselves two seconds after the typing stops, when the page is hidden and when it closes.
- * One burst is one op; a late answer never touches newer typing; a conflict shows the latest and keeps the words.
+ * ST-11: typed words save themselves two seconds after the typing stops, when the field is left, when the page is
+ * hidden and when it closes. What a person types stays in the field; text that changed elsewhere waits beside it; a
+ * save refused because of another change is sent again; nothing typed lives only in the page.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -9,71 +10,117 @@ vi.mock("react-i18next", async (original) => ({ ...(await original<object>()), u
 const sent = vi.hoisted(() => [] as Array<{ path: string; init: RequestInit }>);
 vi.mock("../../../../api", async (original) => ({
   ...(await original<object>()),
-  apiFetch: async (path: string, init: RequestInit) => { sent.push({ path, init }); return {} as Response; },
+  // The page is gone before any answer.
+  apiFetch: (path: string, init: RequestInit) => { sent.push({ path, init }); return new Promise(() => undefined); },
 }));
 
 import { mountHook } from "../../__tests__/hookRunner";
-import { createUnsavedTextStore, UnsavedTextContext } from "../../unsavedText";
+import { createTypedWords, RETRY_MS, SAVE_PAUSE_MS, type TextOp } from "../../typedWords";
 import type { UseStoryboardResult } from "../../useStoryboard";
-import { SAVE_PAUSE_MS, useTypedText, type TypedTextOptions } from "../useTypedText";
+import { useTypedText, type TypedTextOptions } from "../useTypedText";
 
-type Answer = "ok" | "ok, drawn later" | "failed" | { elsewhere: string };
+/** What the backend does with a save: takes it, is away, or refuses it because of a change to another field or to this one. */
+type Answer = "ok" | "failed" | "other field" | { elsewhere: string };
+interface Project { name: string; revision: number; plan: { brief: string }; shots: never[] }
 
-/** A project with one text: ops wait until `answer` lets them land, or refuses them as a stale revision or a dead backend. */
-function setUp(over: Partial<TypedTextOptions> = {}) {
-  const store = createUnsavedTextStore();
-  (UnsavedTextContext as unknown as { _currentValue: unknown })._currentValue = store;
-  const project = { text: "old", revision: 7 };
-  const ops: string[] = [];
-  const waiting: Array<(how: Answer) => Promise<void>> = [];
-  const story = {
-    projectId: "p 1", get project() { return project; }, reload: vi.fn(async () => undefined),
-    op: vi.fn((_name: string, args: { brief: string }) => {
-      ops.push(args.brief);
-      return new Promise<boolean>((resolve) => {
-        waiting.push(async (how) => {
-          if (how === "ok" || how === "ok, drawn later") project.text = args.brief;
-          else if (how === "failed") store.lastFailure = "failed";
-          else { project.text = how.elsewhere; store.lastFailure = "conflict"; }
-          if (how !== "failed" && how !== "ok, drawn later") field.rerender();
-          resolve(how === "ok" || how === "ok, drawn later");
-          await vi.advanceTimersByTimeAsync(0);
-          field.rerender();
-        });
-      });
-    }),
-  } as unknown as UseStoryboardResult;
-  const field = mountHook(() => useTypedText({
-    story, id: "overview:brief", value: project.text, op: (brief) => ["set_plan", { brief }], ...over,
-  }));
-  const type = async (text: string) => {
-    field.now.field.onChange({ target: { value: text } } as never);
-    await vi.advanceTimersByTimeAsync(0);
-  };
-  const elsewhere = async (text: string) => { project.text = text; field.rerender(); await vi.advanceTimersByTimeAsync(0); };
-  const answer = (how: Answer = "ok") => waiting.shift()!(how);
-  return { store, project, ops, story, field, type, elsewhere, answer, wait: (ms: number) => vi.advanceTimersByTimeAsync(ms) };
+const kept = () => page.storage.get("chaosengine.studio.typedWords") ?? null;
+
+/** The backend's project, and Undo steps: every text it held, the newest last. */
+function backend(text = "old") {
+  return { text, revision: 7, held: [text] };
 }
 
-const page = { document: new EventTarget() as EventTarget & { visibilityState: string }, window: new EventTarget() };
+/** One window with the brief's field open. Saves wait until `answer`; `stay: false` answers each by itself. */
+function openWindow(server = backend(), over: Partial<TypedTextOptions> = {}) {
+  const read = (): Project => ({ name: "Film", revision: server.revision, plan: { brief: server.text }, shots: [] });
+  let project = read();
+  const ops: string[] = [];
+  const waiting: Array<(how: Answer) => Promise<void>> = [];
+  let stale = false;
+  const change = (text: string) => { server.text = text; server.revision += 1; server.held.push(text); };
+  const draw = async () => {
+    typed.see(project as never);
+    field?.rerender();
+    await vi.advanceTimersByTimeAsync(0);
+  };
+  const typed = createTypedWords({
+    projectId: "p 1",
+    wasStale: () => stale,
+    send: (build) => {
+      const edit = build(project as never) as [string, { brief?: string; name?: string }] | null;
+      if (!edit) return Promise.resolve(false);
+      const text = String(edit[1].brief ?? edit[1].name);
+      ops.push(text);
+      return new Promise<boolean>((resolve) => {
+        waiting.push(async (how) => {
+          stale = how !== "ok" && how !== "failed";
+          if (how === "other field") server.revision += 1;
+          else if (typeof how === "object") change(how.elsewhere);
+          else if (how === "ok") change(text);
+          if (how !== "failed") project = read();
+          resolve(how === "ok");
+          await vi.advanceTimersByTimeAsync(0);
+          await draw();
+        });
+      });
+    },
+  });
+  const story = { projectId: "p 1", get project() { return project; }, reload: vi.fn(async () => undefined), typed } as unknown as UseStoryboardResult;
+  const mount = () => mountHook(() => useTypedText({
+    story, id: "overview:brief", value: project.plan.brief, op: (brief) => ["set_plan", { brief }] as TextOp, ...over,
+  }));
+  let field: ReturnType<typeof mount> | null = mount();
+  typed.see(project as never);
+  return {
+    server, ops, typed, waiting,
+    get text() { return field!.now.text; },
+    get notice() { return field!.now.notice as { props: Record<string, any> } | null; },
+    get theirs() { return this.notice?.props.texts ?? []; },
+    get field() { return field!.now.field; },
+    put: (text: string) => field!.now.put(text),
+    async type(text: string) {
+      field!.now.field.onChange({ target: { value: text } } as never);
+      await vi.advanceTimersByTimeAsync(0);
+    },
+    async leave() { field!.now.field.onBlur(); await vi.advanceTimersByTimeAsync(0); },
+    /** Another window or the lead changes the text, and this window reads the project. */
+    async elsewhere(text: string) { change(text); project = read(); await draw(); },
+    async answer(how: Answer = "ok") {
+      expect(waiting.length).toBeGreaterThan(0);
+      await waiting.shift()!(how);
+    },
+    closeStep() { field!.unmount(); field = null; },
+    openStep() { field = mount(); },
+    wait: (ms: number) => vi.advanceTimersByTimeAsync(ms),
+  };
+}
+
+const page = {
+  document: new EventTarget() as EventTarget & { visibilityState: string }, window: new EventTarget(), storage: new Map<string, string>(),
+};
 
 beforeEach(() => {
   vi.useFakeTimers();
   sent.length = 0;
   page.document = Object.assign(new EventTarget(), { visibilityState: "visible" });
   page.window = new EventTarget();
+  page.storage = new Map();
   vi.stubGlobal("document", page.document);
   vi.stubGlobal("window", page.window);
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => page.storage.get(key) ?? null,
+    setItem: (key: string, value: string) => void page.storage.set(key, value),
+    removeItem: (key: string) => void page.storage.delete(key),
+  });
 });
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  (UnsavedTextContext as unknown as { _currentValue: unknown })._currentValue = null;
 });
 
 describe("a pause saves what was typed", () => {
   it("sends one op for a burst, two seconds after the last key, and leaving the field then sends nothing more", async () => {
-    const at = setUp();
+    const at = openWindow();
     for (const text of ["a", "a b", "a bee"]) {
       await at.type(text);
       await at.wait(SAVE_PAUSE_MS - 100);
@@ -82,16 +129,16 @@ describe("a pause saves what was typed", () => {
     await at.wait(100);
     expect(at.ops).toEqual(["a bee"]);
     await at.answer();
-    at.field.now.field.onBlur();
+    await at.leave();
     await at.wait(SAVE_PAUSE_MS * 2);
     expect(at.ops).toEqual(["a bee"]);
-    expect(at.field.now.text).toBe("a bee");
+    expect(at.text).toBe("a bee");
   });
 
   it("leaving the field saves at once, once", async () => {
-    const at = setUp();
+    const at = openWindow();
     await at.type("a bee");
-    at.field.now.field.onBlur();
+    await at.leave();
     expect(at.ops).toEqual(["a bee"]);
     await at.answer();
     await at.wait(SAVE_PAUSE_MS * 2);
@@ -99,141 +146,288 @@ describe("a pause saves what was typed", () => {
   });
 
   it("waits for an input method's word to be finished", async () => {
-    const at = setUp();
-    at.field.now.field.onCompositionStart();
+    const at = openWindow();
+    at.field.onCompositionStart();
     await at.type("はち");
     await at.wait(SAVE_PAUSE_MS * 3);
     expect(at.ops).toEqual([]);
-    at.field.now.field.onCompositionEnd();
+    at.field.onCompositionEnd();
     await at.wait(SAVE_PAUSE_MS);
     expect(at.ops).toEqual(["はち"]);
   });
 
   it("a name is not saved on a pause, nor empty, and is trimmed when the field is left", async () => {
-    const at = setUp({ clean: (text) => text.trim() || null, onPause: false });
+    const at = openWindow(backend(), { clean: (text) => text.trim() || null, onPause: false });
     await at.type("Bees ");
     await at.wait(SAVE_PAUSE_MS * 2);
     expect(at.ops).toEqual([]);
-    at.field.now.field.onBlur();
+    await at.leave();
     await at.answer();
     expect(at.ops).toEqual(["Bees"]);
-    expect(at.field.now.text).toBe("Bees");
+    expect(at.text).toBe("Bees");
     await at.type("  ");
-    at.field.now.field.onBlur();
-    await at.wait(0);
+    await at.leave();
     expect(at.ops).toHaveLength(1);
-    expect(at.field.now.text).toBe("Bees");
+    expect(at.text).toBe("Bees");
   });
 });
 
 describe("a save that lands late", () => {
   it("changes nothing in the field, and the newer words are saved after it", async () => {
-    const at = setUp();
+    const at = openWindow();
     await at.type("one");
     await at.wait(SAVE_PAUSE_MS);
     await at.type("one two");
     await at.answer(); // "one" lands while "one two" is on screen
-    expect(at.field.now.text).toBe("one two");
+    expect(at.text).toBe("one two");
     await at.wait(SAVE_PAUSE_MS);
     expect(at.ops).toEqual(["one", "one two"]);
     await at.answer();
-    expect(at.field.now.text).toBe("one two");
-    expect(at.store.get("overview:brief")).toBeNull();
+    expect(at.text).toBe("one two");
+    expect(at.notice).toBeNull();
   });
 
   it("holds the next save back until the first is answered", async () => {
-    const at = setUp();
+    const at = openWindow();
     await at.type("one");
     await at.wait(SAVE_PAUSE_MS);
     await at.type("one two");
-    await at.wait(SAVE_PAUSE_MS);
-    at.field.now.field.onBlur();
+    await at.leave();
     expect(at.ops).toEqual(["one"]);
     await at.answer();
     expect(at.ops).toEqual(["one", "one two"]);
-    expect(at.field.now.text).toBe("one two");
-  });
-
-  it("the first save's project may be drawn after the second save left", async () => {
-    const at = setUp();
-    await at.type("one");
-    await at.wait(SAVE_PAUSE_MS);
-    await at.type("one two");
-    at.field.now.field.onBlur();
-    await at.answer("ok, drawn later");
-    expect(at.ops).toEqual(["one", "one two"]);
-    expect(at.field.now.text).toBe("one two");
-    await at.answer();
-    expect(at.field.now.text).toBe("one two");
+    expect(at.text).toBe("one two");
   });
 
   it("an Undo and a Redo show in the field", async () => {
-    const at = setUp();
+    const at = openWindow();
     await at.type("one");
-    await at.wait(SAVE_PAUSE_MS);
+    await at.leave();
     await at.answer();
     await at.elsewhere("old");
-    expect(at.field.now.text).toBe("old");
+    expect(at.text).toBe("old");
     await at.elsewhere("one");
-    expect(at.field.now.text).toBe("one");
+    expect(at.text).toBe("one");
     expect(at.ops).toEqual(["one"]);
+    expect(at.notice).toBeNull();
   });
 });
 
-describe("a save that does not land", () => {
-  it("another window was first: the field shows the latest and the words are kept", async () => {
-    const at = setUp();
-    await at.type("mine");
-    await at.wait(SAVE_PAUSE_MS);
-    await at.answer({ elsewhere: "theirs" });
-    expect(at.field.now.text).toBe("theirs");
-    expect(at.store.get("overview:brief")).toEqual({ text: "mine", kind: "conflict" });
-  });
-
-  it("with newer typing the field is left alone until it stops, and nothing overwrites the other window", async () => {
-    const at = setUp();
-    await at.type("mine");
-    await at.wait(SAVE_PAUSE_MS);
-    await at.type("mine and more");
-    await at.answer({ elsewhere: "theirs" });
-    expect(at.field.now.text).toBe("mine and more");
-    expect(at.store.get("overview:brief")).toBeNull();
-    await at.wait(SAVE_PAUSE_MS);
-    expect(at.field.now.text).toBe("theirs");
-    expect(at.store.get("overview:brief")).toEqual({ text: "mine and more", kind: "conflict" });
-    expect(at.ops).toEqual(["mine"]);
-  });
-
-  it("text that changed elsewhere while someone types waits for the pause too", async () => {
-    const at = setUp();
+describe("this text changed elsewhere", () => {
+  it("while someone types: their words stay and are saved on top, and the other text waits with a way to use it", async () => {
+    const at = openWindow();
     await at.type("mine");
     await at.elsewhere("theirs");
-    expect(at.field.now.text).toBe("mine");
-    at.field.now.field.onBlur();
+    expect(at.text).toBe("mine");
+    expect(at.theirs).toEqual(["theirs"]);
+    await at.type("mine, and more");
+    await at.wait(SAVE_PAUSE_MS);
+    await at.answer();
+    expect(at.text).toBe("mine, and more");
+    expect(at.theirs).toEqual(["theirs"]); // the save does not clear it
+    expect(at.server.held).toEqual(["old", "theirs", "mine, and more"]); // Undo has both
+    at.notice!.props.onUse("theirs");
     await at.wait(0);
-    expect(at.field.now.text).toBe("theirs");
-    expect(at.store.get("overview:brief")).toEqual({ text: "mine", kind: "conflict" });
-    expect(at.ops).toEqual([]);
+    await at.answer();
+    expect(at.text).toBe("theirs");
+    expect(at.notice).toBeNull();
+    expect(at.server.held).toEqual(["old", "theirs", "mine, and more", "theirs"]);
   });
 
-  it("the backend is away: the words stay in the field and it says so; the next save clears it", async () => {
-    const at = setUp();
+  it("known only from the refused save: the same", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.wait(SAVE_PAUSE_MS);
+    await at.answer({ elsewhere: "theirs" });
+    expect(at.text).toBe("mine");
+    expect(at.theirs).toEqual(["theirs"]);
+    await at.wait(RETRY_MS[0]);
+    await at.answer();
+    expect(at.server.held).toEqual(["old", "theirs", "mine"]);
+    expect(at.text).toBe("mine");
+    expect(at.theirs).toEqual(["theirs"]);
+  });
+
+  it("after a pause that saved, with the cursor still in the field: the words are not replaced", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.wait(SAVE_PAUSE_MS);
+    await at.answer();
+    await at.elsewhere("theirs");
+    expect(at.text).toBe("mine");
+    expect(at.theirs).toEqual(["theirs"]);
+    await at.wait(SAVE_PAUSE_MS);
+    await at.answer();
+    expect(at.server.held).toEqual(["old", "mine", "theirs", "mine"]);
+  });
+
+  it("twice in a row: neither side is lost, the newest first", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.elsewhere("theirs 1");
+    await at.wait(SAVE_PAUSE_MS);
+    await at.answer({ elsewhere: "theirs 2" });
+    await at.type("mine too");
+    expect(at.text).toBe("mine too");
+    expect(at.theirs).toEqual(["theirs 2", "theirs 1"]);
+    await at.wait(SAVE_PAUSE_MS);
+    while (at.waiting.length) await at.answer();
+    await at.wait(SAVE_PAUSE_MS);
+    while (at.waiting.length) await at.answer();
+    expect(at.server.text).toBe("mine too");
+    expect(at.server.held).toEqual(expect.arrayContaining(["theirs 1", "theirs 2"]));
+    expect(at.theirs).toEqual(["theirs 2", "theirs 1"]);
+  });
+
+  it("taking the other text before one's own words were saved saves those first, so Undo has them", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.elsewhere("theirs");
+    at.notice!.props.onUse("theirs");
+    await at.wait(0);
+    await at.answer();
+    await at.answer();
+    expect(at.server.held).toEqual(["old", "theirs", "mine", "theirs"]);
+    expect(at.text).toBe("theirs");
+  });
+
+  it("Keep mine puts the other text away; so does writing the same words", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.elsewhere("theirs");
+    at.notice!.props.onKeepMine();
+    await at.wait(0);
+    expect(at.notice).toBeNull();
+    expect(at.text).toBe("mine");
+    await at.elsewhere("mine");
+    expect(at.notice).toBeNull();
+  });
+
+  it("the other text waits while the person is on another step", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.elsewhere("theirs");
+    at.closeStep();
+    await at.answer();
+    at.openStep();
+    expect(at.text).toBe("mine");
+    expect(at.theirs).toEqual(["theirs"]);
+  });
+
+  it("with nobody typing here it simply shows", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.leave();
+    await at.answer();
+    await at.elsewhere("theirs");
+    expect(at.text).toBe("theirs");
+    expect(at.notice).toBeNull();
+    expect(at.ops).toEqual(["mine"]);
+  });
+});
+
+describe("a save refused because something else in the project changed", () => {
+  it("is sent again by itself, with growing pauses, and says nothing", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.wait(SAVE_PAUSE_MS);
+    for (const pause of RETRY_MS.slice(0, 3)) {
+      const before = at.ops.length;
+      await at.answer("other field");
+      expect(at.text).toBe("mine");
+      expect(at.notice).toBeNull();
+      await at.wait(pause - 1);
+      expect(at.ops).toHaveLength(before);
+      await at.wait(1);
+      expect(at.ops).toHaveLength(before + 1);
+    }
+    await at.answer();
+    expect(at.server.text).toBe("mine");
+    expect(at.notice).toBeNull();
+    expect(kept()).toBeNull();
+  });
+
+  it("goes on when the step was left meanwhile", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    at.closeStep();
+    expect(at.ops).toEqual(["mine"]);
+    await at.answer("other field");
+    await at.wait(RETRY_MS[0]);
+    await at.answer();
+    expect(at.server.text).toBe("mine");
+  });
+
+  it("the next try sends the newest words", async () => {
+    const at = openWindow();
     await at.type("mine");
     await at.wait(SAVE_PAUSE_MS);
     await at.answer("failed");
-    expect(at.field.now.text).toBe("mine");
-    expect(at.store.get("overview:brief")).toEqual({ text: "mine", kind: "failed" });
-    expect(at.field.now.notice).not.toBeNull();
+    await at.answer("failed").catch(() => undefined);
     await at.type("mine again");
-    await at.wait(SAVE_PAUSE_MS);
+    await at.leave();
+    await at.wait(RETRY_MS[RETRY_MS.length - 1]);
     await at.answer();
-    expect(at.store.get("overview:brief")).toBeNull();
+    expect(at.ops[at.ops.length - 1]).toBe("mine again");
+    expect(at.server.held).toEqual(["old", "mine again"]);
   });
 });
 
-describe("the page or the field goes away", () => {
+describe("the backend is away", () => {
+  it("the words stay in the field, it says so and tries again; once it lands the note goes", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.wait(SAVE_PAUSE_MS);
+    await at.answer("failed");
+    expect(at.text).toBe("mine");
+    expect(at.notice!.props.entry).toEqual({ text: "mine", kind: "failed" });
+    await at.wait(RETRY_MS[0]);
+    await at.answer();
+    expect(at.notice).toBeNull();
+    expect(at.server.text).toBe("mine");
+  });
+
+  it("after the last try the words wait, through a change of step, until the backend is back", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    at.closeStep();
+    for (const pause of [...RETRY_MS, 0]) {
+      await at.answer("failed");
+      await at.wait(pause);
+    }
+    await at.wait(60_000);
+    expect(at.waiting).toHaveLength(0);
+    expect(JSON.parse(kept()!)["p 1"]["overview:brief"]).toEqual({ text: "mine", base: "old", op: ["set_plan", { brief: "mine" }] });
+    at.openStep();
+    expect(at.text).toBe("mine");
+    expect(at.notice).not.toBeNull();
+    at.typed.retry();
+    await at.wait(0);
+    await at.answer();
+    expect(at.server.text).toBe("mine");
+    expect(kept()).toBeNull();
+  });
+
+  it("Discard my text shows the project's again", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    await at.leave();
+    for (const pause of [...RETRY_MS, 0]) {
+      await at.answer("failed");
+      await at.wait(pause);
+    }
+    at.notice!.props.onDismiss();
+    await at.wait(60_000);
+    expect(at.text).toBe("old");
+    expect(at.notice).toBeNull();
+    expect(at.waiting).toHaveLength(0);
+    expect(kept()).toBeNull();
+  });
+});
+
+describe("the page goes away", () => {
   it("a hidden page saves at once", async () => {
-    const at = setUp();
+    const at = openWindow();
     await at.type("mine");
     page.document.dispatchEvent(new Event("visibilitychange")); // still visible
     expect(at.ops).toEqual([]);
@@ -243,7 +437,7 @@ describe("the page or the field goes away", () => {
   });
 
   it("a closing page sends the words with a request that outlives it, also when a save is still on its way", async () => {
-    const at = setUp();
+    const at = openWindow();
     page.window.dispatchEvent(new Event("pagehide"));
     expect(sent).toHaveLength(0); // nothing typed
     await at.type("mine");
@@ -255,12 +449,41 @@ describe("the page or the field goes away", () => {
     expect(JSON.parse(String(sent[0].init.body))).toEqual({ revision: 7, op: "set_plan", args: { brief: "mine" } });
   });
 
-  it("a field that is taken away with words in it saves them", async () => {
-    const at = setUp();
+  it("words that did not get out with it are saved when the project opens again", async () => {
+    const at = openWindow();
     await at.type("mine");
-    at.field.unmount();
-    expect(at.ops).toEqual(["mine"]);
-    await at.answer();
-    expect(at.store.get("overview:brief")).toBeNull();
+    page.window.dispatchEvent(new Event("pagehide")); // and that request never arrives
+    const next = openWindow(at.server);
+    await next.wait(0);
+    expect(next.text).toBe("mine");
+    expect(next.ops).toEqual(["mine"]);
+    await next.answer();
+    expect(next.server.text).toBe("mine");
+    expect(next.notice).toBeNull();
+    expect(kept()).toBeNull();
+  });
+
+  it("the text changed elsewhere before it opened again: both are there", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    page.window.dispatchEvent(new Event("pagehide"));
+    Object.assign(at.server, { text: "theirs", revision: 9 });
+    const next = openWindow(at.server);
+    await next.wait(0);
+    await next.answer();
+    expect(next.text).toBe("mine");
+    expect(next.theirs).toEqual(["theirs"]);
+  });
+
+  it("words that arrived after all are not sent twice", async () => {
+    const at = openWindow();
+    await at.type("mine");
+    page.window.dispatchEvent(new Event("pagehide"));
+    Object.assign(at.server, { text: "mine", revision: 8 });
+    const next = openWindow(at.server);
+    await next.wait(0);
+    expect(next.ops).toEqual([]);
+    expect(next.text).toBe("mine");
+    expect(kept()).toBeNull();
   });
 });

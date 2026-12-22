@@ -2452,7 +2452,13 @@
       "putBack": null,
       "retry": null,
       "keepLatest": null,
-      "discard": null
+      "discard": null,
+      "other": {
+        "title": null,
+        "note": null,
+        "use": null,
+        "keepMine": null
+      }
     },
     "chip": {
       "noCharacterTitle": null,

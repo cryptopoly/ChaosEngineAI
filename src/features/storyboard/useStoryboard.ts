@@ -32,6 +32,7 @@ import type {
 } from "../../types";
 import { createBusyGate, type BusyGate } from "./busyGate";
 import { classifyFailure, followedBatch, isBatchPaused, isBatchRunning, waitingRuns } from "./storyboardLogic";
+import { createTypedWords, type TextOp, type TypedWords } from "./typedWords";
 import { createUnsavedTextStore, type UnsavedTextStore } from "./unsavedText";
 
 export const BATCH_POLL_MS = 1500;
@@ -102,6 +103,8 @@ export interface UseStoryboardResult {
   call?: (run: (projectId: string, revision: number) => Promise<StoryboardProjectPayload>) => Promise<boolean>;
   /** Typed text whose save did not land, per field, for this project (S-O, `useUnsavedText`). */
   unsaved?: UnsavedTextStore;
+  /** What is typed in the fields that save themselves, until it is in the project (`useTypedText`). */
+  typed?: TypedWords;
 }
 
 function message(err: unknown): string {
@@ -190,15 +193,15 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     };
   }, [enabled, projectId, reload]);
 
-  /** A stale revision adopts the server's project and raises the notice; any other failure is an error. */
+  /** A stale revision adopts the server's project and raises the notice (not when `quiet`); any other failure is an error. */
   const handleFailure = useCallback(
-    async (err: unknown) => {
+    async (err: unknown, quiet = false) => {
       const outcome = classifyFailure(err);
       if (outcome.kind === "conflict") {
         projectRef.current = outcome.project;
         setProject(outcome.project);
         setStackOps(null);
-        setNotice("conflict");
+        if (!quiet) setNotice("conflict");
         await reload();
       } else {
         setError(outcome.message);
@@ -212,6 +215,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     (
       run: (id: string, revision: number, project: StoryboardProject) => Promise<StoryboardProjectPayload> | null,
       rethrow = false,
+      quiet = false,
     ): Promise<boolean> => {
       const task = queue.current.then(async () => {
         const id = idRef.current;
@@ -232,7 +236,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
           if (rethrow && kind !== "conflict") throw err;
           // Read by a field whose save this was, right after the change resolves false (useUnsavedText).
           unsaved.lastFailure = kind === "conflict" ? "conflict" : "failed";
-          await handleFailure(err);
+          await handleFailure(err, quiet);
           return false;
         } finally {
           if (gate) gate.end();
@@ -259,6 +263,22 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       }),
     [mutate],
   );
+
+  // Typed words: a stale revision is no news to the person here, since `typed` reads the project and sends again.
+  const saveWords = useRef<(build: (project: StoryboardProject) => TextOp | null) => Promise<boolean>>(async () => false);
+  saveWords.current = (build) => mutate((id, revision, current) => {
+    const edit = build(current);
+    return edit ? runStoryboardOp(id, revision, edit[0], edit[1]) : null;
+  }, false, true);
+  const [typed] = useState(() => createTypedWords({
+    projectId: projectId ?? "", send: (build) => saveWords.current(build), wasStale: () => unsaved.lastFailure === "conflict",
+  }));
+  useEffect(() => {
+    if (project) typed.see(project);
+  }, [project, typed]);
+  useEffect(() => {
+    if (enabled) typed.retry(); // the backend is back
+  }, [enabled, typed]);
 
   const undo = useCallback(() => mutate((id, rev) => undoStoryboard(id, rev)), [mutate]);
   const redo = useCallback(async () => void (await mutate((id, rev) => redoStoryboard(id, rev))), [mutate]);
@@ -426,5 +446,6 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     resumeBatch,
     call,
     unsaved,
+    typed,
   };
 }

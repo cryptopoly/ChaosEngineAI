@@ -2452,7 +2452,13 @@
       "putBack": "Wieder einsetzen",
       "retry": "Erneut versuchen",
       "keepLatest": "Die neueste behalten",
-      "discard": "Meinen Text verwerfen"
+      "discard": "Meinen Text verwerfen",
+      "other": {
+        "title": "Dieser Text wurde auch anderswo geändert",
+        "note": "Deine Worte bleiben im Feld und werden gespeichert. Der andere Text:",
+        "use": "Diesen Text verwenden",
+        "keepMine": "Meinen behalten"
+      }
     },
     "chip": {
       "noCharacterTitle": "In diesem Shot ist keine Figur, daher wird sein Bild ohne Figur erstellt. Öffne den Shot, um eine hinzuzufügen.",

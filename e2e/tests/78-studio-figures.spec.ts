@@ -105,19 +105,80 @@ test.describe("ST-11: typed words save themselves", () => {
     await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt).toBe("a gate in fog, at night");
   });
 
-  test("another window saved first: the pause shows the latest and keeps the words", async ({ page, request }) => {
+  test("another window changed the same text twice: the typed words stay and are saved, the others wait, Undo has all", async ({ page, request }) => {
     const film = await seedProject(request, { name: "Typed Windows Film", shots: 1, prompt: "a gate" });
     await openProject(page, film.name, "Shots");
-    await op(request, film.id, "edit_shot", { shotId: (await load(request, film.id)).shots[0].id, stillPrompt: "a red gate" });
+    const shotId = (await load(request, film.id)).shots[0].id;
+    const words = async () => (await load(request, film.id)).shots[0].stillPrompt;
+    const see = page.getByLabel("What we see in shot 1");
+    const other = page.locator(".unsaved-text");
+    await see.click();
+    await page.keyboard.press("End");
+    await op(request, film.id, "edit_shot", { shotId, stillPrompt: "a red gate" });
+    await page.keyboard.type(" in fog");
+    await expect(other).toContainText("a red gate", { timeout: 6000 });
+    await expect(see).toHaveValue("a gate in fog");
+    await expect.poll(words).toBe("a gate in fog");
+    await op(request, film.id, "edit_shot", { shotId, stillPrompt: "a blue gate" });
+    await page.keyboard.type(" at dawn");
+    await expect(other).toContainText("a blue gate", { timeout: 6000 });
+    await expect(other).toContainText("a red gate");
+    await expect(see).toHaveValue("a gate in fog at dawn");
+    await expect(see).toBeFocused();
+    await expect.poll(words).toBe("a gate in fog at dawn");
+    await shoot(page, "typed-elsewhere");
+    // They wait while another step is open.
+    await openProjectTab(page, "Overview");
+    await openProjectTab(page, "Shots");
+    await expect(see).toHaveValue("a gate in fog at dawn");
+    await other.getByRole("button", { name: "Use this text" }).first().click();
+    await expect(see).toHaveValue("a blue gate");
+    await expect(other).toHaveCount(0);
+    await expect.poll(words).toBe("a blue gate");
+    // Every text is an Undo step.
+    const undo = page.getByRole("button", { name: /^Undo/ }).first();
+    for (const text of ["a gate in fog at dawn", "a blue gate", "a gate in fog", "a red gate", "a gate"]) {
+      await undo.click();
+      await expect(see).toHaveValue(text);
+    }
+  });
+
+  test("a change to something else does not stop a save, also when the step is left at once", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Busy Film", shots: 1, prompt: "a gate" });
+    await openProject(page, film.name, "Shots");
+    const see = page.getByLabel("What we see in shot 1");
+    await see.click();
+    await page.keyboard.press("End");
+    await op(request, film.id, "set_plan", { brief: "Gates of the old town." }); // this page has not read it
+    await page.keyboard.type(" in fog");
+    await openProjectTab(page, "Overview");
+    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt).toBe("a gate in fog");
+    await expect(page.getByLabel("Brief")).toHaveValue("Gates of the old town.");
+    await openProjectTab(page, "Shots");
+    await expect(see).toHaveValue("a gate in fog");
+    await expect(page.locator(".unsaved-text")).toHaveCount(0);
+    expect((await load(request, film.id)).plan?.brief).toBe("Gates of the old town.");
+  });
+
+  test("the backend away: the words outlive the step and a reload, and are saved once it answers", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Away Film", shots: 1, prompt: "a gate" });
+    await openProject(page, film.name, "Shots");
+    let away = true;
+    await page.route(`**/api/storyboard/projects/${film.id}/ops`, (route: Route) => (away ? route.abort() : route.continue()));
     const see = page.getByLabel("What we see in shot 1");
     await see.click();
     await page.keyboard.press("End");
     await page.keyboard.type(" in fog");
-    await expect(page.locator(".unsaved-text")).toContainText("a gate in fog", { timeout: 6000 });
-    await expect(see).toHaveValue("a red gate");
-    expect((await load(request, film.id)).shots[0].stillPrompt).toBe("a red gate");
-    await page.locator(".unsaved-text").getByRole("button", { name: "Put it back" }).click();
-    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt).toBe("a gate in fog");
+    await openProjectTab(page, "Overview");
+    await openProjectTab(page, "Shots");
+    await expect(see).toHaveValue("a gate in fog");
+    await expect(page.locator(".unsaved-text")).toContainText("Your text was not saved");
+    expect((await load(request, film.id)).shots[0].stillPrompt).toBe("a gate");
+    await page.reload();
+    await expect(see).toHaveValue("a gate in fog");
+    away = false;
+    await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt, { timeout: 20_000 }).toBe("a gate in fog");
+    await expect(page.locator(".unsaved-text")).toHaveCount(0);
   });
 
   test("a save that fails leaves the words in the field and says so", async ({ page, request }) => {

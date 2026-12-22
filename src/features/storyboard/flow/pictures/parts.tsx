@@ -89,12 +89,12 @@ export function RefStrip({ projectId, refs, label }: { projectId: string; refs: 
   );
 }
 
-/** `still` is the picture shown until the clip first plays; without one the clip is fetched at once for its first frame. */
+/** `still` is the picture shown until the clip first plays; without one the clip's own first frame is, near the screen. */
 function HoverClip({ projectId, take, still, playing }: { projectId: string; take: StoryboardTake; still: string | null; playing: boolean }) {
   const [asked, setAsked] = useState(false);
   if (playing && !asked) setAsked(true);
-  const url = useProjectFileUrl(projectId, asked || !still ? take.clip : null, take.hashes.clip);
   const holder = useRef<HTMLSpanElement>(null);
+  const url = useProjectFileUrl(projectId, asked || !still ? take.clip : null, take.hashes.clip, still ? {} : { target: holder });
   const picture = useProjectFileUrl(projectId, still, take.hashes.still, { thumb: 256, target: holder });
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {

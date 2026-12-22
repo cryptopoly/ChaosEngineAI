@@ -4,18 +4,20 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (_key: string, options: { defaultValue?: string } = {}) => options.defaultValue ?? "" }) }));
-const media = vi.hoisted(() => ({ asked: [] as string[] }));
+const media = vi.hoisted(() => ({ asked: [] as string[], near: true }));
 vi.mock("../../../ProjectMedia", () => ({
   ProjectImage: () => null,
-  useProjectFileUrl: (_project: string, rel: string | null, _version: string | null, options: { thumb?: number } = {}) => {
+  useProjectFileUrl: (_project: string, rel: string | null, _version: string | null, options: { thumb?: number; target?: unknown } = {}) => {
     if (!rel) return null;
+    if (options.target && !media.near) return null;
     media.asked.push(options.thumb ? `${rel} @${options.thumb}` : rel);
     return `blob:${rel}`;
   },
 }));
 
 import { mountHook } from "../../../__tests__/hookRunner";
-import { take } from "../../../variations/__tests__/fixtures";
+import { project, shot, take } from "../../../variations/__tests__/fixtures";
+import { ClipRow, type ClipRowProps } from "../../clips/ClipRow";
 import { FlowTile } from "../parts";
 
 type El = ReactElement<Record<string, unknown>>;
@@ -60,9 +62,24 @@ describe("a clip on the Clips step", () => {
     }
   });
 
-  it("shows the clip's own first frame when there is no picture it was made from", () => {
+  it("shows the clip's own first frame when there is no picture it was made from, once it is near the screen", async () => {
+    media.near = false;
     const tile = mount(null);
+    expect(tile.shown().type).toBe("span");
+    expect(media.asked).toEqual([]);
+    media.near = true;
+    await tile.settle();
     expect(tile.shown().type).toBe("video");
     expect(tile.shown().props.poster).toBeUndefined();
+  });
+
+  it("the row gives each clip the picture it was made from, and none to a clip that is behind", () => {
+    const behind = take("t2", 2, "b", "y", { settings: { clipStill: "another" } });
+    const s = shot([take("t1", 1, "a", "x"), behind], { activeTake: "t1" });
+    const quality = { target: { width: 1280, height: 720 }, takes: {} } as unknown as ClipRowProps["quality"];
+    const row = mountHook(() => ClipRow({ project: project([s]), shot: s, number: 1, quality, slots: [], failure: null, count: 1, perClip: null, perFullClip: null, hold: null, makeOff: null, busy: false } as unknown as ClipRowProps) as El);
+    const stills: unknown[] = [];
+    find(row.now, (el) => { if (el.type === FlowTile) stills.push(el.props.still); return false; });
+    expect(stills).toEqual(["media/a.png", null]);
   });
 });

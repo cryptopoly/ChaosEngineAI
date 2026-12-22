@@ -2,17 +2,41 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
 KINDS = ("image", "video", "voice", "stt", "music")
 STILL_RANK_SIZE = (1280, 720)  # the storyboard default size (720p, 16:9)
 _TEXT_TASK = {"image": "txt2img", "video": "txt2video", "music": "txt2music"}
+_READ: ContextVar[dict[tuple[int, str], list[dict[str, Any]]] | None] = ContextVar("catalogue_read", default=None)
+
+
+@contextmanager
+def one_catalogue() -> Iterator[None]:
+    """Inside the block the families of a kind are built once: one answer asks for them many times."""
+    token = _READ.set({})
+    try:
+        yield
+    finally:
+        _READ.reset(token)
 
 
 def _families(state: Any, kind: str) -> list[dict[str, Any]]:
     """Catalog families of a generating kind with ``fit``, which the payload builders attach; any other kind is an
     error, never video. No live Hub metadata: nothing here reads it, and on a cold start its requests held the
     lead's ready check for seconds."""
+    read = _READ.get()
+    if read is None:
+        return _build_families(state, kind)
+    key = (id(state), kind)
+    if key not in read:
+        read[key] = _build_families(state, kind)
+    return read[key]
+
+
+def _build_families(state: Any, kind: str) -> list[dict[str, Any]]:
     if kind == "image":
         from backend_service.helpers.images import _image_model_payloads
 

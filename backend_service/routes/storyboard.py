@@ -8,10 +8,11 @@ run in background threads and are polled. Files are served only from inside a pr
 
 from __future__ import annotations
 
+import functools
 import re
 import secrets
 from pathlib import Path
-from typing import Any, Literal, Sequence
+from typing import Any, Callable, Literal, Sequence
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
@@ -449,7 +450,19 @@ def _planned(request: Request, project: Any, planned: PlannedShots) -> tuple[Any
     return copy, [s.id for s in copy.shots], min(planned.refs, picture_slots(image))
 
 
+def _reads_catalogue_once(handler: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(handler)
+    def run(*args: Any, **kwargs: Any) -> Any:
+        from backend_service.mcp_bridge.models import one_catalogue
+
+        with one_catalogue():
+            return handler(*args, **kwargs)
+
+    return run
+
+
 @router.post("/api/storyboard/projects/{project_id}/estimate")
+@_reads_catalogue_once
 def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> dict[str, Any]:
     """Time, peak memory and disk for a batch of shots (what Make would run), from this project's measured takes
     or the catalog. Never fails for a missing model: ``missing`` says what to install.

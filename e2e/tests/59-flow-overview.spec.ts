@@ -121,7 +121,7 @@ test.describe("Overview", () => {
       await expect(time.getByTestId("time-unknown")).toContainText(/^Not known yet/);
       const empty = await seedProject(request, { name: "Flow Times Empty" });
       await openProject(page, empty.name, "Overview");
-      await expect(page.getByRole("region", { name: "What it takes" }).getByTestId("time-unknown")).toContainText(/once .*shots are written/);
+      await expect(page.getByRole("region", { name: "What it takes" }).getByTestId("time-unknown")).toContainText(/once the film has a length/);
       return;
     }
     for (const row of ["pictures", "draftClips", "fullClips", "music", "total-draft", "total-full"]) await expect(time.locator(`[data-row="${row}"]`)).toBeVisible();
@@ -135,7 +135,7 @@ test.describe("Overview", () => {
     const empty = await seedProject(request, { name: "Flow Times Empty" });
     await openProject(page, empty.name, "Overview");
     // Nothing known yet: one sentence instead of a table of lines that each wait (STUDIO-7).
-    await expect(page.getByRole("region", { name: "What it takes" }).getByTestId("time-unknown")).toContainText(/once .*shots are written/);
+    await expect(page.getByRole("region", { name: "What it takes" }).getByTestId("time-unknown")).toContainText(/once the film has a length/);
   });
 });
 

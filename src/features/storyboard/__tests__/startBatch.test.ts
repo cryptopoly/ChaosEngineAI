@@ -68,16 +68,16 @@ describe("a run that waits behind one this page does not show", () => {
 });
 
 describe("starts while the run in front of them saves what it makes", () => {
-  it("are all asked again with the new revision, and none is dropped", async () => {
+  it("are all asked again, and none is dropped", async () => {
     const runs: Run[] = [];
     backend([150, 150, 150, 150], runs);
     let revision = 5;
     let conflicts = 0;
     api.getStoryboardProject.mockImplementation(async () =>
       ({ project: { id: "p1", name: "Film", revision, batches: [...runs], shots: [] }, timeline: { total: 0 }, guide: null }));
-    api.startStoryboardBatch.mockImplementation(async (_id: string, body: { revision: number }) => {
+    api.startStoryboardBatch.mockImplementation(async (_id: string, body: { revision: number | null }) => {
       await wait(150); // a slow backend: the run saves while the request is on its way
-      if (body.revision !== revision) {
+      if (body.revision !== null && body.revision !== revision) { // asked again without one, it is started as things are
         conflicts += 1;
         throw new StoryboardRevisionConflict("changed", { id: "p1", name: "Film", revision, batches: [...runs], shots: [] } as never);
       }

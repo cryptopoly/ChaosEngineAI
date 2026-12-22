@@ -1,7 +1,7 @@
 /**
  * Plays a rough cut (S9) in the app. Every file is fetched once (the project files route needs the API
  * token, so as blobs), soonest needed first and only a stretch ahead of the playhead (`aheadS`); play waits
- * where the next seconds are not here yet. Sound is decoded and scheduled with Web Audio, sample-exact against the audio
+ * where the next seconds are not here yet, and a file the network lost is asked for again. Sound is decoded and scheduled with Web Audio, sample-exact against the audio
  * clock: the audio clips and each clip's own sound (at the shot's gain and speed), fades, music ducked
  * under voice. The audio clock is the film clock; the picture follows it: each shot has its own muted
  * <video> (or picture) layered on the stage, shown, faded and kept in step from an animation frame, with

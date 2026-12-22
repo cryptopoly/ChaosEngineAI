@@ -223,6 +223,11 @@
       "draftAcceptance": null,
       "avgTokens": "{value} token motlh",
       "draftModel": "yab nung"
+    },
+    "cut": {
+      "stopped": null,
+      "failed": null,
+      "runaway": null
     }
   },
   "htmlChallenge": {
@@ -654,5 +659,14 @@
     "ddtree": null,
     "vision": null,
     "seed": null
+  },
+  "engineStopped": {
+    "message": null,
+    "loadAgain": null
+  },
+  "replyFailed": {
+    "silent": null,
+    "cut": null,
+    "notSaved": null
   }
 }

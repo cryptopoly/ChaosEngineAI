@@ -35,6 +35,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.pack_install_job import PackInstallJob
+
 # CHAOSENGINE_VOICE_VENV relocates it (tests, and trying the portable lane on a Mac).
 VOICE_VENV_DIR = Path(os.environ.get("CHAOSENGINE_VOICE_VENV") or Path.home() / ".chaosengine" / "voice-venv")
 VOICE_DATA_DIR = Path.home() / ".chaosengine" / "voice"
@@ -536,45 +538,20 @@ def worker_env() -> dict[str, str]:
 # Install job
 # ---------------------------------------------------------------------------
 
-_PHASES: dict[str, str] = {
-    "preflight": "Checking this machine",
-    "creating-venv": "Creating the voice environment",
-    "installing": "Installing speech packages",
-    "downloading-voice": "Downloading the voice models",
-    "verifying": "Checking the install",
-}
-
-
 @dataclass
-class _Job:
-    phase: str = "idle"
-    message: str = ""
-    error: str | None = None
-    percent: float = 0.0
-    log: list[str] = field(default_factory=list)
-    started_at: float = 0.0
-    finished_at: float = 0.0
+class _Job(PackInstallJob):
+    PHASES = {
+        "preflight": "Checking this machine",
+        "creating-venv": "Creating the voice environment",
+        "installing": "Installing speech packages",
+        "downloading-voice": "Downloading the voice models",
+        "verifying": "Checking the install",
+    }
+
     extras: list[str] = field(default_factory=list)
-    cancel: threading.Event = field(default_factory=threading.Event)
-    process: subprocess.Popen | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        phases = list(_PHASES)
-        index = phases.index(self.phase) + 1 if self.phase in phases else 0
-        return {
-            "phase": self.phase,
-            "phaseLabel": _PHASES.get(self.phase, self.phase),
-            "phaseIndex": index,
-            "phaseTotal": len(phases),
-            "percent": round(self.percent, 1),
-            "message": self.message,
-            "error": self.error,
-            "log": self.log[-40:],
-            "startedAt": self.started_at,
-            "finishedAt": self.finished_at,
-            "running": self.phase not in ("idle", "done", "error", "cancelled"),
-            "extras": list(self.extras),
-        }
+        return {**super().to_dict(), "extras": list(self.extras)}
 
 
 _JOB = _Job()
@@ -588,76 +565,36 @@ def job_status() -> dict[str, Any]:
 def start_install(extras: list[str] | None = None) -> dict[str, Any]:
     wanted = sorted({name for name in (extras or []) if name in EXTRAS} | set(installed_extras()))
     with _JOB_LOCK:
-        if _JOB.to_dict()["running"]:
-            return _JOB.to_dict()
-        _JOB.__init__()  # type: ignore[misc]
-        _JOB.phase = "preflight"
-        _JOB.started_at = time.time()
-        _JOB.extras = wanted
-    threading.Thread(target=_run_install, args=(wanted,), daemon=True).start()
-    return _JOB.to_dict()
+        if not _JOB.running:
+            _JOB.start(_run_install, wanted, extras=wanted)
+        return _JOB.to_dict()
 
 
 def cancel_install() -> dict[str, Any]:
-    _JOB.cancel.set()
-    process = _JOB.process
-    if process is not None and process.poll() is None:
-        process.terminate()
-    return _JOB.to_dict()
-
-
-def _set_phase(name: str) -> None:
-    _JOB.phase = name
-    phases = list(_PHASES)
-    _JOB.percent = phases.index(name) / len(phases) * 100
-    _JOB.message = _PHASES[name]
+    return _JOB.stop()
 
 
 def _run(command: list[str]) -> None:
-    """Run one install command, streaming its output into the job log."""
-    if _JOB.cancel.is_set():
-        raise InterruptedError("Install cancelled.")
-    _JOB.log.append("$ " + " ".join(command))
-    process = subprocess.Popen(
-        command,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        env=worker_env(),
-    )
-    _JOB.process = process
-    for line in process.stdout or []:
-        line = line.rstrip()
-        if line:
-            _JOB.log.append(line)
-            del _JOB.log[:-400]
-    process.wait()
-    _JOB.process = None
-    if _JOB.cancel.is_set():
-        raise InterruptedError("Install cancelled.")
-    if process.returncode != 0:
-        raise RuntimeError(f"`{' '.join(command[:4])} ...` exited with code {process.returncode}.")
+    _JOB.run(command, worker_env())
 
 
 def _run_install(extras: list[str]) -> None:
     lane_name = lane()
-    try:
+    with _JOB.steps():
         if sys.version_info < (3, 10):
             raise RuntimeError("The voice runtime needs Python 3.10 or newer.")
         free_gb = shutil.disk_usage(Path.home()).free / 1e9
         if free_gb < 4:
             raise RuntimeError(f"Only {free_gb:.1f} GB free; the voice runtime needs about 4 GB.")
 
-        _set_phase("creating-venv")
+        _JOB.enter("creating-venv")
         if VOICE_VENV_DIR.exists() and not venv_python().exists():
             shutil.rmtree(VOICE_VENV_DIR, ignore_errors=True)  # a broken earlier attempt
         if not venv_python().exists():
             _run([_base_python(), "-m", "venv", str(VOICE_VENV_DIR)])
         _run([str(venv_python()), "-m", "pip", "install", "--upgrade", "--quiet", "pip"])
 
-        _set_phase("installing")
+        _JOB.enter("installing")
         _run([str(venv_python()), "-m", "pip", "install", "--upgrade", *packages_for(lane_name, extras)])
         if "speech-gpu" in extras and lane_name == "portable":
             ok, why = speech_gpu_supported()
@@ -679,7 +616,7 @@ def _run_install(extras: list[str]) -> None:
             for command in voice_env_asr.stt_gpu_commands(str(venv_python())):
                 _run(command)
 
-        _set_phase("downloading-voice")
+        _JOB.enter("downloading-voice")
         if "kokoro" in extras:
             download_kokoro(lane_name)
         from huggingface_hub import hf_hub_download
@@ -688,7 +625,7 @@ def _run_install(extras: list[str]) -> None:
         for repo, revision, filename in DIARIZE_FILES.values():
             hf_hub_download(repo, filename, revision=revision)
 
-        _set_phase("verifying")
+        _JOB.enter("verifying")
         modules = ", ".join(_VERIFY_IMPORTS[lane_name])
         _run([str(venv_python()), "-I", "-c", f"import {modules}; print('voice pack ok')"])
 
@@ -706,11 +643,4 @@ def _run_install(extras: list[str]) -> None:
             ),
             encoding="utf-8",
         )
-        _JOB.phase, _JOB.percent, _JOB.message = "done", 100.0, "Voice runtime installed."
-    except InterruptedError as exc:
-        _JOB.phase, _JOB.error = "cancelled", str(exc)
-    except Exception as exc:  # noqa: BLE001 - shown to the user with the log
-        _JOB.phase, _JOB.error = "error", str(exc)
-    finally:
-        _JOB.finished_at = time.time()
-        _JOB.process = None
+        _JOB.finish("Voice runtime installed.")

@@ -27,6 +27,7 @@ from fastapi.testclient import TestClient
 
 from backend_service import music_acemusic_env, music_env, music_sound_env, voice_env
 from backend_service.helpers import running_work
+from backend_service.helpers.pack_install_job import PackInstallJob
 from backend_service.inference import capabilities
 from backend_service.inference.base import BackendCapabilities
 from backend_service.routes.setup import ltx2, mflux, mtplx, tensorfold
@@ -63,8 +64,8 @@ class SharedJobTests(unittest.TestCase):
     def test_every_install_on_a_shared_job_is_on_the_list_a_restart_reads(self) -> None:
         """tests/test_running_work.py sees where a thread starts: for these that is one place, whatever is installed."""
         listed = {module for module, _ in running_work.INSTALL_JOBS.values()}
-        built = {job.__module__ for job in ScriptInstallJob.__subclasses__()}
-        self.assertEqual(len(built), 4)
+        built = {job.__module__ for shared in (ScriptInstallJob, PackInstallJob) for job in shared.__subclasses__()}
+        self.assertGreaterEqual(len(built), 8)
         self.assertEqual(built - listed, set())
 
 

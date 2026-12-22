@@ -19,11 +19,11 @@ import subprocess
 import tempfile
 import threading
 import time
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from backend_service import music_env
+from backend_service.helpers.pack_install_job import PackInstallJob
 
 PACK_DIR = Path(os.environ.get("CHAOSENGINE_ACEMUSIC_DIR") or Path.home() / ".chaosengine" / "ace-music")
 VERSION = "0.3.2"
@@ -171,41 +171,13 @@ def is_installed() -> bool:
 # Install job
 # ---------------------------------------------------------------------------
 
-_PHASES: dict[str, str] = {
-    "preflight": "Checking this machine",
-    "downloading": "Downloading ACE Music",
-    "installing": "Installing its packages",
-    "verifying": "Checking the install",
-}
-
-
-@dataclass
-class _Job:
-    phase: str = "idle"
-    message: str = ""
-    error: str | None = None
-    percent: float = 0.0
-    log: list[str] = field(default_factory=list)
-    started_at: float = 0.0
-    finished_at: float = 0.0
-    cancel: threading.Event = field(default_factory=threading.Event)
-    process: subprocess.Popen | None = None
-
-    def to_dict(self) -> dict[str, Any]:
-        phases = list(_PHASES)
-        return {
-            "phase": self.phase,
-            "phaseLabel": _PHASES.get(self.phase, self.phase),
-            "phaseIndex": phases.index(self.phase) + 1 if self.phase in phases else 0,
-            "phaseTotal": len(phases),
-            "percent": round(self.percent, 1),
-            "message": self.message,
-            "error": self.error,
-            "log": self.log[-40:],
-            "startedAt": self.started_at,
-            "finishedAt": self.finished_at,
-            "running": self.phase not in ("idle", "done", "error", "cancelled"),
-        }
+class _Job(PackInstallJob):
+    PHASES = {
+        "preflight": "Checking this machine",
+        "downloading": "Downloading ACE Music",
+        "installing": "Installing its packages",
+        "verifying": "Checking the install",
+    }
 
 
 _JOB = _Job()
@@ -218,59 +190,24 @@ def job_status() -> dict[str, Any]:
 
 def start_install() -> dict[str, Any]:
     with _JOB_LOCK:
-        if _JOB.to_dict()["running"]:
-            return _JOB.to_dict()
-        _JOB.__init__()  # type: ignore[misc]
-        _JOB.phase = "preflight"
-        _JOB.started_at = time.time()
-    threading.Thread(target=_run_install, daemon=True).start()
-    return _JOB.to_dict()
+        if not _JOB.running:
+            _JOB.start(_run_install)
+        return _JOB.to_dict()
 
 
 def cancel_install() -> dict[str, Any]:
     from backend_service.music_acemusic_client import kill_tree
 
-    _JOB.cancel.set()
-    process = _JOB.process
-    if process is not None and process.poll() is None:
-        kill_tree(process)
-    return _JOB.to_dict()
-
-
-def _check_cancel() -> None:
-    if _JOB.cancel.is_set():
-        raise InterruptedError("Install cancelled.")
+    return _JOB.stop(kill_tree)
 
 
 def _set_phase(name: str) -> None:
-    _check_cancel()
-    _JOB.phase = name
-    _JOB.percent = list(_PHASES).index(name) / len(_PHASES) * 100
-    _JOB.message = _PHASES[name]
+    _JOB.check_cancel()
+    _JOB.enter(name)
 
 
 def _run(command: list[str]) -> str:
-    """Run one command of the pinned program, streaming its output into the job log; returns the output."""
-    _check_cancel()
-    _JOB.log.append("$ " + " ".join(command))
-    process = subprocess.Popen(
-        command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True,
-        encoding="utf-8", errors="replace", env=service_env(), cwd=str(PACK_DIR),
-    )
-    _JOB.process = process
-    lines: list[str] = []
-    for line in process.stdout or []:
-        line = line.rstrip()
-        if line:
-            lines.append(line)
-            _JOB.log.append(line)
-            del _JOB.log[:-400]
-    process.wait()
-    _JOB.process = None
-    _check_cancel()
-    if process.returncode != 0:
-        raise RuntimeError(f"`acemusic {command[1]}` exited with code {process.returncode}.")
-    return "\n".join(lines)
+    return _JOB.run(command, service_env(), f"acemusic {command[1]}", stdin=subprocess.DEVNULL, cwd=str(PACK_DIR))
 
 
 def _install_program() -> None:
@@ -283,8 +220,8 @@ def _install_program() -> None:
     archive_name, wanted = ASSETS[_platform_key()]
 
     def progress(share: float) -> None:
-        _check_cancel()
-        _JOB.percent = (1 + min(1.0, share)) / len(_PHASES) * 100
+        _JOB.check_cancel()
+        _JOB.percent = (1 + min(1.0, share)) / len(_JOB.PHASES) * 100
 
     with tempfile.TemporaryDirectory(prefix="chaosengine-acemusic-") as work:
         archive = Path(work) / archive_name
@@ -305,7 +242,7 @@ def _install_program() -> None:
 
 
 def _run_install() -> None:
-    try:
+    with _JOB.steps():
         reason = lane_unavailable_reason()
         if reason:
             raise RuntimeError(reason)
@@ -331,11 +268,4 @@ def _run_install() -> None:
             "schema": _SCHEMA, "version": VERSION, "lane": lane(), "dir": str(PACK_DIR),
             "installedAt": time.strftime("%Y-%m-%dT%H:%M:%S"),
         }), encoding="utf-8")
-        _JOB.phase, _JOB.percent, _JOB.message = "done", 100.0, "ACE Music pack installed."
-    except InterruptedError as exc:
-        _JOB.phase, _JOB.error = "cancelled", str(exc)
-    except Exception as exc:  # noqa: BLE001 - shown to the user with the log
-        _JOB.phase, _JOB.error = "error", str(exc)
-    finally:
-        _JOB.finished_at = time.time()
-        _JOB.process = None
+        _JOB.finish("ACE Music pack installed.")

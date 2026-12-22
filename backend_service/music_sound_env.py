@@ -20,15 +20,14 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import subprocess
 import sys
 import threading
 import time
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from backend_service import music_env
+from backend_service.helpers.pack_install_job import PackInstallJob, reported_versions
 
 SOUND_VENV_DIR = Path(os.environ.get("CHAOSENGINE_SOUND_VENV") or Path.home() / ".chaosengine" / "sound-venv")
 SAT_VERSION = "0.0.20"
@@ -203,42 +202,14 @@ def prepare_text_encoder(variant: dict[str, Any]) -> bool:
 # Install job
 # ---------------------------------------------------------------------------
 
-_PHASES: dict[str, str] = {
-    "preflight": "Checking this machine",
-    "creating-venv": "Creating the sounds environment",
-    "installing": "Installing sound packages",
-    "installing-engine": "Installing Stable Audio tools and Stable Audio 3",
-    "verifying": "Checking the install",
-}
-
-
-@dataclass
-class _Job:
-    phase: str = "idle"
-    message: str = ""
-    error: str | None = None
-    percent: float = 0.0
-    log: list[str] = field(default_factory=list)
-    started_at: float = 0.0
-    finished_at: float = 0.0
-    cancel: threading.Event = field(default_factory=threading.Event)
-    process: subprocess.Popen | None = None
-
-    def to_dict(self) -> dict[str, Any]:
-        phases = list(_PHASES)
-        return {
-            "phase": self.phase,
-            "phaseLabel": _PHASES.get(self.phase, self.phase),
-            "phaseIndex": phases.index(self.phase) + 1 if self.phase in phases else 0,
-            "phaseTotal": len(phases),
-            "percent": round(self.percent, 1),
-            "message": self.message,
-            "error": self.error,
-            "log": self.log[-40:],
-            "startedAt": self.started_at,
-            "finishedAt": self.finished_at,
-            "running": self.phase not in ("idle", "done", "error", "cancelled"),
-        }
+class _Job(PackInstallJob):
+    PHASES = {
+        "preflight": "Checking this machine",
+        "creating-venv": "Creating the sounds environment",
+        "installing": "Installing sound packages",
+        "installing-engine": "Installing Stable Audio tools and Stable Audio 3",
+        "verifying": "Checking the install",
+    }
 
 
 _JOB = _Job()
@@ -251,53 +222,17 @@ def job_status() -> dict[str, Any]:
 
 def start_install() -> dict[str, Any]:
     with _JOB_LOCK:
-        if _JOB.to_dict()["running"]:
-            return _JOB.to_dict()
-        _JOB.__init__()  # type: ignore[misc]
-        _JOB.phase = "preflight"
-        _JOB.started_at = time.time()
-    threading.Thread(target=_run_install, daemon=True).start()
-    return _JOB.to_dict()
+        if not _JOB.running:
+            _JOB.start(_run_install)
+        return _JOB.to_dict()
 
 
 def cancel_install() -> dict[str, Any]:
-    _JOB.cancel.set()
-    process = _JOB.process
-    if process is not None and process.poll() is None:
-        process.terminate()
-    return _JOB.to_dict()
-
-
-def _set_phase(name: str) -> None:
-    _JOB.phase = name
-    _JOB.percent = list(_PHASES).index(name) / len(_PHASES) * 100
-    _JOB.message = _PHASES[name]
+    return _JOB.stop()
 
 
 def _run(command: list[str]) -> str:
-    """Run one install command, streaming its output into the job log; returns the output."""
-    if _JOB.cancel.is_set():
-        raise InterruptedError("Install cancelled.")
-    _JOB.log.append("$ " + " ".join(command))
-    process = subprocess.Popen(
-        command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-        encoding="utf-8", errors="replace", env=worker_env(),
-    )
-    _JOB.process = process
-    lines: list[str] = []
-    for line in process.stdout or []:
-        line = line.rstrip()
-        if line:
-            lines.append(line)
-            _JOB.log.append(line)
-            del _JOB.log[:-400]
-    process.wait()
-    _JOB.process = None
-    if _JOB.cancel.is_set():
-        raise InterruptedError("Install cancelled.")
-    if process.returncode != 0:
-        raise RuntimeError(f"`{' '.join(command[:4])} ...` exited with code {process.returncode}.")
-    return "\n".join(lines)
+    return _JOB.run(command, worker_env())
 
 
 def requirements_command() -> list[str]:
@@ -309,15 +244,8 @@ def requirements_command() -> list[str]:
 
 
 def _verify() -> dict[str, Any]:
-    output = _run([str(venv_python()), "-I", "-c", _VERIFY_CODE_CUDA if lane() == "cuda" else _VERIFY_CODE])
-    for line in reversed(output.splitlines()):
-        try:
-            found = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(found, dict):
-            return found
-    raise RuntimeError("The sounds pack check printed no versions.")
+    code = _VERIFY_CODE_CUDA if lane() == "cuda" else _VERIFY_CODE
+    return reported_versions(_run([str(venv_python()), "-I", "-c", code]), "sounds pack")
 
 
 def _write_marker(versions: dict[str, Any]) -> None:
@@ -335,7 +263,7 @@ def _write_marker(versions: dict[str, Any]) -> None:
 
 
 def _run_install() -> None:
-    try:
+    with _JOB.steps():
         reason = lane_unavailable_reason()
         if reason:
             raise RuntimeError(reason)
@@ -349,10 +277,10 @@ def _run_install() -> None:
         # marker names this one (FU-646).
         current = marker is not None and (marker.get("version"), marker.get("sa3")) == (SAT_VERSION, _sa3_marker())
         if venv_python().exists() and current:
-            _set_phase("verifying")
+            _JOB.enter("verifying")
             try:
                 _write_marker(_verify())
-                _JOB.phase, _JOB.percent, _JOB.message = "done", 100.0, "Sounds pack ready."
+                _JOB.finish("Sounds pack ready.")
                 return
             except RuntimeError:
                 _JOB.log.append("The existing sounds environment is incomplete; installing.")
@@ -361,7 +289,7 @@ def _run_install() -> None:
         if free_gb < need_gb:
             raise RuntimeError(f"Only {free_gb:.1f} GB free; the sounds pack needs about {need_gb:.0f} GB.")
 
-        _set_phase("creating-venv")
+        _JOB.enter("creating-venv")
         if SOUND_VENV_DIR.exists() and not venv_python().exists() and any(SOUND_VENV_DIR.iterdir()):
             if not (SOUND_VENV_DIR / "pyvenv.cfg").is_file():
                 raise RuntimeError(f"{SOUND_VENV_DIR} is not empty and is not a Python environment, so it was left "
@@ -373,23 +301,16 @@ def _run_install() -> None:
             _run([_base_python(), "-m", "venv", str(SOUND_VENV_DIR)])
         _run([str(venv_python()), "-m", "pip", "install", "--upgrade", "--quiet", "pip"])
 
-        _set_phase("installing")
+        _JOB.enter("installing")
         _run(requirements_command())
 
-        _set_phase("installing-engine")
+        _JOB.enter("installing-engine")
         _run([str(venv_python()), "-m", "pip", "install", "--no-deps", "--ignore-requires-python",
               f"stable-audio-tools=={SAT_VERSION}"])
         if _with_sa3():
             _run([str(venv_python()), "-m", "pip", "install", "--no-deps", "--force-reinstall",
                   f"stable-audio-3 @ {SA3_ARCHIVE}"])
 
-        _set_phase("verifying")
+        _JOB.enter("verifying")
         _write_marker(_verify())
-        _JOB.phase, _JOB.percent, _JOB.message = "done", 100.0, "Sounds pack installed."
-    except InterruptedError as exc:
-        _JOB.phase, _JOB.error = "cancelled", str(exc)
-    except Exception as exc:  # noqa: BLE001 - shown to the user with the log
-        _JOB.phase, _JOB.error = "error", str(exc)
-    finally:
-        _JOB.finished_at = time.time()
-        _JOB.process = None
+        _JOB.finish("Sounds pack installed.")

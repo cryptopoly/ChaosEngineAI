@@ -187,12 +187,18 @@ class CleanUpLeavesChecksAloneTests(unittest.TestCase):
         self.assertEqual([record["pid"] for record in controller.status()["recentOrphanedWorkers"]], [worker.pid])
 
     def test_a_load_that_meets_a_status_poll_is_not_taken_for_a_second_load(self) -> None:
+        from backend_service.inference import LoadedModelInfo
+
         # The poll holds the load lock for a moment. A load that waits for another load returns the model that one
         # loaded; one that only met a poll is a deliberate reload and must load.
         controller = self._controller()
         request = {"model_ref": "org/model", "model_name": "model"}
         loaded: list[str] = []
-        model = mock.Mock(**{"to_dict.return_value": {}})
+        model = LoadedModelInfo(
+            ref="org/model", name="model", backend="llama.cpp", source="library", engine="llama.cpp",
+            cacheStrategy="native", cacheBits=0, fp16Layers=0, fusedAttention=False, fitModelInMemory=True,
+            contextTokens=4096, loadedAt="now",
+        )
 
         def load_locked(**_kwargs):
             loaded.append("loaded")

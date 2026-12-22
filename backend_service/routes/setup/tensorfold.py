@@ -72,18 +72,8 @@ def _use_native_status() -> bool:
 def _job_worker(extras: list[str]) -> None:
     run_install_script(
         _JOB, _INSTALL_SCRIPT, _TENSORFOLD_VENV_DIR, _TENSORFOLD_VERSION_FILE,
-        env={"TENSORFOLD_EXTRAS": ",".join(extras)} if extras else None, on_installed=_refresh_capabilities,
+        env={"TENSORFOLD_EXTRAS": ",".join(extras)} if extras else None,
     )
-
-
-def _refresh_capabilities() -> None:
-    """Make the running backend see the fresh install without a full re-probe."""
-    try:
-        from backend_service.inference.capabilities import refresh_install_detection
-
-        refresh_install_detection()
-    except Exception:  # noqa: BLE001 - best effort; the next probe picks it up
-        pass
 
 
 @router.get("/api/setup/tensorfold-status")

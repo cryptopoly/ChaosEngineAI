@@ -27,6 +27,8 @@ from fastapi.testclient import TestClient
 
 from backend_service import music_acemusic_env, music_env, music_sound_env, voice_env
 from backend_service.helpers import running_work
+from backend_service.inference import capabilities
+from backend_service.inference.base import BackendCapabilities
 from backend_service.routes.setup import ltx2, mflux, mtplx, tensorfold
 from backend_service.routes.setup._script_install_job import ScriptInstallJob
 
@@ -233,6 +235,40 @@ class ScriptInstallTests(_Box):
                     self.version_file.write_text(text, encoding="utf-8")
                     found = [True, version, date, str(self.venv), *([ref] if pinned else [])]
                     self.assertEqual([read()[field] for field in fields], found, text)
+
+    def test_a_finished_mtplx_is_used_by_the_next_model_that_loads(self) -> None:
+        """The engine is chosen from capabilities kept for minutes, while the page reads the folder and says it is there."""
+        self._prepare(SCRIPTS[2], "echo PHASE:preflight\nmkdir -p venv/bin\ntouch venv/bin/python\necho 9.9.9 > the.version")
+        cached = BackendCapabilities(pythonExecutable=sys.executable, mlxAvailable=True, mlxLmAvailable=True, mlxUsable=True)
+        for thread in threading.enumerate():  # its answer would replace the one of this test
+            if thread.name == "chaosengine-capability-probe":
+                thread.join(timeout=120)
+        with mock.patch.object(capabilities, "_capability_cache", (time.time(), cached)), \
+                mock.patch.object(capabilities, "_MTPLX_VENV", self.venv), mock.patch.object(capabilities, "_MTPLX_VERSION_FILE", self.version_file):
+            self._start()
+            self.assert_becomes(lambda: {**self._status(), "attempts": []}, {
+                **self._running(1, []), "phase": "done", "percent": 100.0, "finishedAt": True, "done": True,
+                "message": f"MTPLX 9.9.9 ready in {self.venv}"})
+            self.assertEqual((cached.mtplxAvailable, cached.mtplxPythonPath), (True, str(self.venv / "bin" / "python")))
+
+    def test_an_install_ends_only_after_the_app_has_looked_for_the_engine(self) -> None:
+        """Until then the page would read the old answer, and a second install would share the record with the first."""
+        looks, go = threading.Event(), threading.Event()
+        with mock.patch.object(capabilities, "refresh_install_detection", lambda: (looks.set(), go.wait(60))):
+            for row in SCRIPTS[2:]:
+                with self.subTest(row.title):
+                    looks.clear()
+                    go.clear()
+                    self._prepare(row, "echo PHASE:preflight")
+                    self._start()
+                    self.assertTrue(looks.wait(60))
+                    running = self._running(1, [self._attempt("preflight")])
+                    self.assertEqual(plain(self._start()), running)
+                    go.set()
+                    self.assert_becomes(self._status, {
+                        **running, "phase": "done", "percent": 100.0, "finishedAt": True, "done": True,
+                        "message": f"{row.title} installed ready in {self.venv}"})
+                    self.assertEqual((self.at / "runs").read_text(), "run\n")
 
 
 # ---------------------------------------------------------------------------

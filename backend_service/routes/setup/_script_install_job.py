@@ -37,12 +37,12 @@ class ScriptInstallJob:
     started_at: float = 0.0
     finished_at: float = 0.0
     attempts: list[dict[str, Any]] = field(default_factory=list)
-    done: bool = False
 
     def to_dict(self) -> dict[str, Any]:
+        phase = self.phase  # read first: the run sets it last, when all the rest is there
         return {
             "id": self.JOB_ID,
-            "phase": self.phase,
+            "phase": phase,
             "message": self.message,
             "packageCurrent": self.package_current,
             "packageIndex": self.package_index,
@@ -53,7 +53,7 @@ class ScriptInstallJob:
             "startedAt": self.started_at,
             "finishedAt": self.finished_at,
             "attempts": list(self.attempts),
-            "done": self.done,
+            "done": phase in ("done", "error"),
         }
 
     def label(self, phase: str) -> str:
@@ -84,9 +84,18 @@ def read_version_file(path: Path) -> tuple[str | None, str | None, str | None]:
     return version, installed_at, pinned
 
 
+def _look_for_the_engine() -> None:
+    """MTPLX and TensorFold are chosen from capabilities the backend keeps for minutes: read them anew."""
+    try:
+        from backend_service.inference.capabilities import refresh_install_detection
+
+        refresh_install_detection()
+    except Exception:  # noqa: BLE001 - best effort; the next probe picks it up
+        pass
+
+
 def run_install_script(
-    job: ScriptInstallJob, script: Path, venv_dir: Path, version_file: Path, *,
-    env: dict[str, str] | None = None, on_installed: Callable[[], None] | None = None,
+    job: ScriptInstallJob, script: Path, venv_dir: Path, version_file: Path, env: dict[str, str] | None = None,
 ) -> None:
     """Run ``script`` to its end and keep ``job`` up to date with what it prints."""
     from backend_service.helpers.addon_python import installer_env
@@ -135,16 +144,13 @@ def run_install_script(
         if process.wait() != 0 or job.error:
             raise RuntimeError(job.error or f"{script.name} exited with code {process.returncode}")
         push_attempt(ok=True)
-        job.phase = "done"
+        _look_for_the_engine()
         job.percent = 100.0
         job.message = f"{job.ENGINE} {read_version_file(version_file)[0] or 'installed'} ready in {venv_dir}"
-        job.done = True
-        if on_installed is not None:
-            on_installed()
+        outcome = "done"
     except Exception as exc:  # noqa: BLE001 - shown to the user with the output
         push_attempt(ok=False)
-        job.phase = "error"
         job.error = str(exc)
-        job.done = True
-    finally:
-        job.finished_at = time.time()
+        outcome = "error"
+    job.finished_at = time.time()
+    job.phase = outcome  # last: from here on the next install may have the record

@@ -8,6 +8,7 @@ import { GalleryToolbar, type GalleryLayout } from "../../components/gallery/Gal
 import { useGrowingList } from "../../components/gallery/useGrowingList";
 import { useGallerySend } from "../../components/gallery/useGallerySend";
 import type { FilterChip } from "../../components/FilterChips";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { ALL_PROJECTS, filterByProject, projectOptions, untaggedCount, type ProjectTagged } from "../../utils/galleryProject";
 import { openProjectAt } from "../storyboard/projectRoute";
 import type { VideoModelFamily, VideoOutputArtifact } from "../../types";
@@ -68,7 +69,10 @@ export function VideoGalleryTab({
   const [expandedArtifactId, setExpandedArtifactId] = useState<string | null>(null);
   /** The clip whose settings were asked for though its model is not installed. */
   const [makerMissingId, setMakerMissingId] = useState<string | null>(null);
-  const [autoPlayVideos, setAutoPlayVideos] = useState(true);
+  const reducedMotion = useReducedMotion();
+  /** Null until the person says: clips play by themselves unless the system asks for less movement. */
+  const [autoPlayChoice, setAutoPlayChoice] = useState<boolean | null>(null);
+  const autoPlayVideos = autoPlayChoice ?? !reducedMotion;
   const [layout, setLayout] = useState<GalleryLayout>("grid");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<VideoGallerySort>("newest");
@@ -168,7 +172,7 @@ export function VideoGalleryTab({
                 <input
                   type="checkbox"
                   checked={autoPlayVideos}
-                  onChange={(event) => setAutoPlayVideos(event.target.checked)}
+                  onChange={(event) => setAutoPlayChoice(event.target.checked)}
                 />
                 <span>{tStudio("videoGallery.actions.autoPlay", { defaultValue: "Auto-play" })}</span>
               </label>

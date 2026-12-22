@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { fetchVideoOutputBlobUrl } from "../../api";
 import { useNearScreen } from "../../hooks/useNearScreen";
+import { showClip, watchClipElsewhere, type LeftClip } from "./clipPlayback";
 import { parkClip, unparkClip } from "./idleClips";
 
 const CLIP_UNMUTED_EVENT = "chaosengine:gallery-clip-unmuted";
@@ -15,11 +16,6 @@ const CLIP_UNMUTED_EVENT = "chaosengine:gallery-clip-unmuted";
 function onVisibilityChange(changed: () => void): () => void {
   document.addEventListener("visibilitychange", changed);
   return () => document.removeEventListener("visibilitychange", changed);
-}
-
-/** Full screen or picture in picture: the clip is watched outside its card, so the card being out of sight means nothing. */
-function watchedElsewhere(video: HTMLVideoElement | null): boolean {
-  return video !== null && (document.fullscreenElement === video || document.pictureInPictureElement === video);
 }
 
 export interface GalleryClip {
@@ -41,15 +37,15 @@ export function useGalleryClip(artifactId: string, card: RefObject<HTMLElement |
   const near = useNearScreen(card);
   const inView = useNearScreen(card, false);
   const windowShown = useSyncExternalStore(onVisibilityChange, () => document.visibilityState !== "hidden", () => true);
-  const onScreen = inView && windowShown;
+  const [elsewhere, setElsewhere] = useState(false);
+  const onScreen = (inView && windowShown) || elsewhere;
   const [asked, setAsked] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [muted, setMuted] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
   const playing = autoPlay || asked;
-  /** How the clip was when it was last on the screen. */
-  const left = useRef({ time: 0, playing, muted: true, shown: false });
+  const left = useRef<LeftClip>({ time: 0, playing, muted: true, shown: false });
 
   // Auto-play switched off stops the clips that were asked for one by one too.
   useEffect(() => {
@@ -73,11 +69,21 @@ export function useGalleryClip(artifactId: string, card: RefObject<HTMLElement |
     if (url) URL.revokeObjectURL(url);
   }, [url]);
   useEffect(() => {
-    if (!url || near || watchedElsewhere(videoRef.current)) return undefined;
+    if (!url || near || elsewhere) return undefined;
     const release = () => setUrl(null);
     parkClip(release);
     return () => unparkClip(release);
-  }, [url, near]);
+  }, [url, near, elsewhere]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !url) return undefined;
+    const stop = watchClipElsewhere(video, setElsewhere);
+    return () => {
+      stop();
+      setElsewhere(false);
+    };
+  }, [url]);
 
   useEffect(() => {
     left.current.playing = playing;
@@ -85,22 +91,7 @@ export function useGalleryClip(artifactId: string, card: RefObject<HTMLElement |
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !url || !onScreen) return undefined;
-    const back = left.current;
-    if (video.currentTime === 0) video.currentTime = back.time;
-    video.muted = back.muted;
-    back.shown = true;
-    if (back.playing) {
-      video.play().catch((err: unknown) => {
-        // A browser can refuse to start a clip with sound by itself; it may still play without.
-        if ((err as DOMException | null)?.name !== "NotAllowedError" || video.muted) return;
-        video.muted = true;
-        void video.play().catch(() => undefined);
-      });
-    }
-    return () => {
-      Object.assign(back, { time: video.currentTime, playing: !video.paused, muted: video.muted });
-      if (!watchedElsewhere(video)) video.pause();
-    };
+    return showClip(video, left.current);
   }, [url, onScreen, playing]);
 
   // Follow the player's own volume control, and let only one clip speak at a time.

@@ -102,6 +102,81 @@ test("Video Gallery: a clip scrolled past comes back where the person left it", 
   }
 });
 
+/** Goes straight to one end, as the End and Home keys do with smooth scrolling off. */
+const jumpTo = (page: Page, end: "top" | "bottom") =>
+  page.evaluate((to) => {
+    for (let area = document.querySelector(".gallery-grid"); area; area = area.parentElement) {
+      area.scrollTo({ top: to === "top" ? 0 : area.scrollHeight, behavior: "instant" });
+    }
+  }, end);
+
+test("Video Gallery: after a jump away and back in one step every clip on the screen plays again (PF-3)", async ({ page }) => {
+  test.setTimeout(60_000);
+  await openClips(page, 60);
+  const shownClips = () =>
+    page.evaluate(() => [...document.querySelectorAll(".video-output-card")]
+      .filter((card) => {
+        const box = card.getBoundingClientRect();
+        return box.bottom > 40 && box.top < window.innerHeight - 40;
+      })
+      .map((card) => { const video = card.querySelector("video"); return video ? !video.paused : null; }));
+  await expect.poll(async () => { const all = await shownClips(); return all.length > 3 && all.every((plays) => plays === true); }).toBe(true);
+  for (let round = 0; round < 3; round += 1) {
+    await jumpTo(page, "bottom");
+    await expect(page.locator(".video-output-card").first()).not.toBeInViewport();
+    await page.waitForTimeout(500);
+    await jumpTo(page, "top");
+    await expect(page.locator(".video-output-card").first()).toBeInViewport();
+    await expect.poll(async () => (await shownClips()).every((plays) => plays === true), { message: `round ${round + 1}` }).toBe(true);
+  }
+});
+
+test("Video Gallery: a clip watched in its own small window stops and is let go of when that closes far from its card (PF-3)", async ({ page }) => {
+  test.setTimeout(60_000);
+  await openClips(page, 60);
+  const first = page.locator(".video-output-card").first();
+  await expect.poll(() => first.locator("video").evaluate((video: HTMLVideoElement) => video.paused)).toBe(false);
+  // The test browser has no such window, so the page is told what a browser with one tells it.
+  await first.locator("video").evaluate((video: HTMLVideoElement) => {
+    const small = (on: boolean) => {
+      Object.defineProperty(document, "pictureInPictureElement", { configurable: true, get: () => (on ? video : null) });
+      video.dispatchEvent(new Event(on ? "enterpictureinpicture" : "leavepictureinpicture"));
+    };
+    Object.assign(window, { watched: video, closeSmallWindow: () => small(false) });
+    small(true);
+  });
+  const watched = () => page.evaluate(() => {
+    const video = (window as unknown as { watched: HTMLVideoElement }).watched;
+    return { paused: video.paused, held: video.isConnected };
+  });
+  await scrollThrough(page, 1);
+  await expect(first).not.toBeInViewport();
+  await page.waitForTimeout(400);
+  expect(await watched()).toEqual({ paused: false, held: true });
+  await page.evaluate(() => (window as unknown as { closeSmallWindow: () => void }).closeSmallWindow());
+  await expect.poll(watched).toEqual({ paused: true, held: true });
+  // One of the clips out of sight now, so it is freed in its turn.
+  await scrollThrough(page, -1);
+  await scrollThrough(page, 1);
+  await expect.poll(async () => (await watched()).held).toBe(false);
+});
+
+test("Video Gallery: with reduced motion asked for, clips wait for a click (PF-3)", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openClips(page, 12);
+  const autoPlay = page.getByRole("checkbox", { name: "Auto-play" });
+  await expect(autoPlay).not.toBeChecked();
+  const first = page.locator(".video-output-card").first();
+  await expect(first.locator("img")).toBeVisible();
+  await page.waitForTimeout(400);
+  await expect(page.locator("video")).toHaveCount(0);
+  await first.getByRole("button", { name: "Play clip" }).click();
+  await expect.poll(async () => (await clipsNow(page)).onScreen).toBe(1);
+  // Asked for all the same, they play.
+  await autoPlay.check();
+  await expect.poll(async () => (await clipsNow(page)).onScreen).toBeGreaterThan(1);
+});
+
 test("Video Gallery: every clip stops while the window is hidden, and goes on when it shows again", async ({ page }) => {
   await openClips(page, 12);
   await expect.poll(async () => (await clipsNow(page)).onScreen).toBeGreaterThan(1);

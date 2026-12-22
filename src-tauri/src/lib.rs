@@ -116,7 +116,8 @@ async fn backend_runtime_info(app: AppHandle) -> BackendRuntimeInfo {
     app.state::<BackendManager>().runtime_info()
 }
 
-/// Held by a Stop or Restart, so a second click waits for the first instead of starting a backend in the middle of it.
+/// Held by a Stop or Restart, also the automatic one, so a second waits for the first instead of starting a backend in
+/// the middle of it.
 static STOP_OR_RESTART: Mutex<()> = Mutex::new(());
 
 #[tauri::command]

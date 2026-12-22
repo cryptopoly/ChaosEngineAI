@@ -17,6 +17,7 @@ use std::os::unix::process::CommandExt;
 use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::process::{Command, ExitStatus, Stdio};
+use std::sync::{MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -46,7 +47,7 @@ use crate::settings::{
     select_backend_port, selected_bind_host,
 };
 use crate::{BackendManager, BackendRuntimeInfo, ManagedBackend, BACKEND_POLL_INTERVAL, BACKEND_START_TIMEOUT,
-    DEFAULT_BACKEND_PORT, open_log_file, read_log_tail};
+    DEFAULT_BACKEND_PORT, STOP_OR_RESTART, open_log_file, read_log_tail};
 
 /// What the window shows when the sidecar is gone before it served requests.
 fn exited_message(status: ExitStatus, log_tail: &str) -> String {
@@ -526,25 +527,33 @@ impl BackendManager {
         inner.restart.due(now)
     }
 
-    fn restart_after_exit(&self, app: &AppHandle) {
-        {
-            let mut inner = self.inner.lock().expect("backend lock poisoned");
-            if inner.exiting || !inner.restart.due(Instant::now()) {
-                return;
-            }
-            inner.restart.begin_restart();
-            let attempt = inner.restart.recent_exits(Instant::now());
-            append_log_note(&inner, &format!("Starting the backend again (exit {attempt} in the last minute)."));
-            // The old sidecar is gone; bootstrap starts a new one only when no child is held.
-            inner.child = None;
-            inner.info.process_running = false;
-            inner.info.started = false;
-            // The new sidecar makes a new token.
-            inner.info.api_token = None;
+    /// Take the turn for an automatic restart: after a user's Stop or Restart that is under way, since `bootstrap`
+    /// would clear the lease of the sidecar that one starts, or stop it. `None` when no restart is due any more.
+    fn begin_restart(&self) -> Option<MutexGuard<'static, ()>> {
+        let turn = STOP_OR_RESTART.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut inner = self.inner.lock().expect("backend lock poisoned");
+        if inner.exiting || !inner.restart.due(Instant::now()) {
+            return None;
         }
+        inner.restart.begin_restart();
+        let attempt = inner.restart.recent_exits(Instant::now());
+        append_log_note(&inner, &format!("Starting the backend again (exit {attempt} in the last minute)."));
+        // The old sidecar is gone; bootstrap starts a new one only when no child is held.
+        inner.child = None;
+        inner.info.process_running = false;
+        inner.info.started = false;
+        // The new sidecar makes a new token.
+        inner.info.api_token = None;
+        Some(turn)
+    }
+
+    fn restart_after_exit(&self, app: &AppHandle) {
+        let Some(_turn) = self.begin_restart() else {
+            return;
+        };
         self.bootstrap(app);
         let mut inner = self.inner.lock().expect("backend lock poisoned");
-        // A user's Restart or Stop during this one has reset the tracker; leave it to them.
+        // The app closed meanwhile, which reset the tracker.
         if inner.restart.state() != RestartState::Restarting {
             return;
         }
@@ -628,7 +637,7 @@ impl BackendManager {
                 if !taskkill_ok {
                     // Fall back to TerminateProcess on the parent. Any
                     // grandchildren may leak, but the port-release poll in
-                    // restart_backend_sidecar covers the subsequent respawn.
+                    // restart_backend covers the subsequent respawn.
                     let _ = child.kill();
                 }
             }
@@ -748,6 +757,39 @@ mod restart_watch_tests {
         let manager = served_then_exited();
         manager.inner.lock().expect("lock").exiting = true;
         assert!(!manager.restart_due(Instant::now() + RESTART_GRACE * 2));
+    }
+
+    #[test]
+    fn an_automatic_restart_waits_for_the_users_and_leaves_the_sidecar_to_it() {
+        let manager = served_then_exited();
+        assert!(!manager.restart_due(Instant::now() - RESTART_GRACE)); // notes the exit
+        assert!(manager.restart_due(Instant::now()));
+        let users_turn = STOP_OR_RESTART.lock().unwrap_or_else(PoisonError::into_inner);
+        thread::scope(|scope| {
+            let automatic = scope.spawn(|| manager.begin_restart().is_some());
+            thread::sleep(Duration::from_millis(200));
+            assert!(!automatic.is_finished());
+            assert_eq!(manager.runtime_info().restart_state, RestartState::Scheduled);
+            // What restart_backend does before it lets go.
+            let mut inner = manager.inner.lock().expect("lock");
+            inner.restart.reset();
+            inner.child = Some(exited_child());
+            drop(inner);
+            drop(users_turn);
+            assert!(!automatic.join().expect("the automatic restart"));
+        });
+        assert!(manager.inner.lock().expect("lock").child.is_some(), "the user's sidecar was let go");
+    }
+
+    #[test]
+    fn a_user_waits_for_an_automatic_restart_that_has_begun() {
+        let manager = served_then_exited();
+        assert!(!manager.restart_due(Instant::now() - RESTART_GRACE));
+        let turn = manager.begin_restart();
+        assert!(turn.is_some() && STOP_OR_RESTART.try_lock().is_err());
+        let inner = manager.inner.lock().expect("lock");
+        assert_eq!(inner.restart.state(), RestartState::Restarting);
+        assert!(inner.child.is_none());
     }
 
     #[test]

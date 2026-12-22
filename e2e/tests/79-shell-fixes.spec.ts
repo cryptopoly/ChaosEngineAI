@@ -134,3 +134,37 @@ test.describe("Chat header's Export menu (SC-14, SC-19)", () => {
     await expect(items).toBeHidden();
   });
 });
+
+test.describe("At 375 px (SC-19)", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  /** Left and right edge of the element, both inside the page. */
+  async function insidePage(page: Page, selector: string): Promise<void> {
+    const box = await page.locator(selector).first().boundingBox();
+    expect(box!.x, selector).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width, selector).toBeLessThanOrEqual(375);
+  }
+
+  test("the Export menu is inside the page and a message's buttons are 32 px", async ({ page }) => {
+    await mockChat(page);
+    await goTo(page, "Chat", "Chat");
+    const buttons = await page.locator(".message-action-btn").all();
+    expect(buttons.length).toBeGreaterThan(3);
+    for (const button of buttons) {
+      const box = await button.boundingBox();
+      expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(31.9);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(375);
+    }
+    await page.locator(".thread-export-menu summary").click();
+    await insidePage(page, ".thread-export-menu__content");
+  });
+
+  test("a model row's menu is inside the page", async ({ page }) => {
+    await mockLibrary(page);
+    await goTo(page, "Chat", "Models");
+    const menu = page.locator(".models-table .model-action-menu").first();
+    await menu.scrollIntoViewIfNeeded();
+    await menu.locator("summary").click();
+    await insidePage(page, ".model-action-menu[open] .model-action-menu__list");
+  });
+});

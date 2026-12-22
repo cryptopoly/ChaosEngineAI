@@ -63,10 +63,19 @@
     .music-library__tag-remove,
     .palette-swatch,
     .pin-icon,
-    .session-delete-icon
+    .session-delete-icon,
+    .message-action-btn
   ) {
     min-width: calc(32px / var(--ui-scale, 1));
     min-height: calc(32px / var(--ui-scale, 1));
+  }
+
+  /* These menus open from a button at the left edge here, so they grow to the right: hung from the button's right
+     edge, as on a wide window, half of each word was outside the page (SC-19). */
+  .thread-export-menu .thread-export-menu__content,
+  .models-table .model-action-menu .model-action-menu__list {
+    left: 0;
+    right: auto;
   }
 
   /* The chat list's pin and delete icons side by side, each icon in the middle of its box. `.session-button span` in

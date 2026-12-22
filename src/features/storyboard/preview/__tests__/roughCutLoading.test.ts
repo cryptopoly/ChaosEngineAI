@@ -9,15 +9,15 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (_key: string, options: { defaultValue?: string } = {}) => options.defaultValue ?? "" }) }));
 vi.mock("../../../../hooks/useDialogFocus", () => ({ useDialogFocus: () => undefined }));
 type Trouble = "down" | 404 | 503;
-const server = vi.hoisted(() => ({ asked: [] as string[], open: new Map<string, (ok: boolean) => void>(), held: false, trouble: null as Trouble | null }));
+const server = vi.hoisted(() => ({ asked: [] as string[], open: new Map<string, (ok: boolean | 503) => void>(), held: false, trouble: null as Trouble | null, broken: "" }));
 vi.mock("../../../../api", () => ({
   apiFetch: (url: string) => {
     const rel = decodeURIComponent(url.split("path=")[1]);
     server.asked.push(rel);
     const answer = (status: number) => ({ ok: status === 200, status, blob: async () => ({ rel, arrayBuffer: async () => rel }) });
     if (server.trouble === "down") return Promise.reject(new TypeError("Failed to fetch"));
-    if (!server.held) return Promise.resolve(answer(server.trouble ?? 200));
-    return new Promise((resolve) => server.open.set(rel, (ok) => resolve(answer(ok ? 200 : 404))));
+    if (!server.held) return Promise.resolve(answer(rel === server.broken ? 503 : server.trouble ?? 200));
+    return new Promise((resolve) => server.open.set(rel, (ok) => resolve(answer(ok === true ? 200 : ok || 404))));
   },
 }));
 
@@ -71,7 +71,7 @@ function film(count: number, seconds = 2): RoughCut {
 const mount = (cut: RoughCut, hooks: RoughCutHooks = { aheadS: 20 }) => mountHook(() => useRoughCut("p", cut, hooks));
 
 beforeEach(() => {
-  Object.assign(server, { asked: [], held: false, trouble: null });
+  Object.assign(server, { asked: [], held: false, trouble: null, broken: "" });
   server.open.clear();
   Object.assign(audio, { now: 0, sources: [] });
   vi.stubGlobal("AudioContext", FakeContext);
@@ -81,6 +81,7 @@ beforeEach(() => {
   vi.stubGlobal("URL", { createObjectURL: (blob: { rel: string }) => `blob:${blob.rel}`, revokeObjectURL: vi.fn() });
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -347,6 +348,57 @@ describe("a file that did not come", () => {
     await flush();
     expect(playing()).toEqual(["song"]);
     expect(audio.sources[0].at - audio.sources[0].offset).toBeCloseTo(0.06, 5); // as if it had played from the start
+    player.unmount();
+  });
+
+  it("a clip that keeps failing is asked for once while the rest of a paused film loads", async () => {
+    server.broken = "clip3";
+    const player = mount(film(40), {});
+    await flush();
+    expect(player.now.urlOf("clip39")).toBe("blob:clip39");
+    expect(player.now.load.failed).toEqual(["clip3"]);
+    expect(server.asked.filter((rel) => rel === "clip3")).toHaveLength(1);
+    player.unmount();
+  });
+
+  it("clips that keep failing do not hold back the ones that were not asked for yet", async () => {
+    oneClock();
+    server.held = true;
+    const player = mount(film(10), {});
+    const answer = async (ok: true | 503, ...rels: string[]) => {
+      for (const rel of rels) server.open.get(rel)!(ok);
+      await flush();
+    };
+    await answer(true, "song", "clip0", "clip1");
+    await answer(true, "clip2");
+    await answer(503, "clip3", "clip4", "clip5");
+    audio.now = 6; // the pause is over
+    await answer(true, "clip6", "clip7", "clip8");
+    expect(server.asked.slice(-3)).toEqual(["clip9", "clip3", "clip4"]);
+    player.unmount();
+  });
+
+  it("a seek too soon after the last loss asks once the second is over, and only once", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    oneClock();
+    server.trouble = "down";
+    const player = mount(film(3));
+    await flush();
+    expect(server.asked).toHaveLength(4);
+    audio.now = 0.3;
+    player.now.seek(0.5);
+    player.now.seek(0.6);
+    await flush();
+    expect(server.asked).toHaveLength(4);
+    audio.now = 1;
+    await vi.advanceTimersByTimeAsync(700);
+    await flush();
+    expect(server.asked).toHaveLength(7); // the song and the two clips of the next seconds, still down
+    server.trouble = null;
+    audio.now = 60;
+    await vi.advanceTimersByTimeAsync(59_000);
+    await flush();
+    expect(server.asked).toHaveLength(7); // nobody pressed since
     player.unmount();
   });
 

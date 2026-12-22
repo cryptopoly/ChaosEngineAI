@@ -23,7 +23,7 @@ from backend_service.helpers.chat_room import for_state, in_use, uses_chat_model
 from backend_service.inference import LlamaCppEngine, LoadedModelInfo, RuntimeController, StreamChunk
 from backend_service.inference._ended_engine import forget_ended_engine
 from backend_service.inference._reply_stop import ReplyStopped, stop_asked
-from backend_service.inference.jsonrpc import JsonRpcProcess
+from backend_service.inference.jsonrpc import JsonRpcProcess, _Worker
 from backend_service.state import ChaosEngineState
 from backend_service.state.replies import STILL_WORKING_FRAME
 from backend_service.tools import studio_gate
@@ -458,6 +458,58 @@ server.serve_forever()
         engine.worker.process.kill()
         engine.worker.process.wait()
         self.assertEqual(forget_ended_engine(self.controller), ("Tide 8B", ""))
+
+    def test_a_worker_that_dies_while_a_chat_waits_for_it_never_locks_the_app_up(self):
+        """The chat asks whether it was stopped, which takes the state lock, while the state is being read under that
+        lock and finds the worker dead, which takes the worker's. With the line planned for ``status()`` in place."""
+        from backend_service.inference.mlx_engine import MLXWorkerEngine
+
+        worker = ("import json, sys\nfor line in sys.stdin:\n"
+                  "    print(json.dumps({'ok': True, 'chunk': {'text': 'word '}}), flush=True)")  # never ends its answer
+        read_status, ask, asked = RuntimeController.status, _Worker.ask, threading.Event()
+
+        def status(runtime, **kwargs):
+            forget_ended_engine(runtime)
+            return read_status(runtime, **kwargs)
+
+        def seen_ask(*args, **kwargs):
+            asked.set()
+            return ask(*args, **kwargs)
+
+        engine = MLXWorkerEngine(self.controller.capabilities)
+        self.addCleanup(lambda: engine.worker.close(force=True))
+        seen = mock.patch.object(_Worker, "ask", seen_ask)
+        seen.start()
+        self.addCleanup(seen.stop)
+        for n in range(30):
+            engine.worker = JsonRpcProcess([sys.executable, "-c", worker])
+            busy = engine.worker.stream_request({"op": "stream_generate"})
+            next(busy)
+            engine.loaded_model = self.controller.loaded_model = self.info
+            self.controller.engine = engine
+            events: list = []
+            chat = threading.Thread(target=lambda: events.extend(self.stream(f"message {n}")), daemon=True)
+            asked.clear()
+            chat.start()
+            self.assertTrue(asked.wait(WAIT))
+
+            def read_the_state():
+                with self.state._lock:
+                    time.sleep(0.3)  # longer than the time between two of the chat's looks
+                    process = engine.worker.process
+                    process.kill()
+                    process.wait()
+                    self.state.runtime.status(active_requests=1, requests_served=0)
+
+            with mock.patch.object(RuntimeController, "status", status):
+                reader = threading.Thread(target=read_the_state, daemon=True)
+                reader.start()
+                for thread in (reader, chat):
+                    thread.join(WAIT)
+                    self.assertFalse(thread.is_alive(), f"round {n}: locked up")
+            self.assertEqual(events[-1]["runtime"]["loadedModel"], None)
+            self.assertIn("error", events[-1])
+            self.assertEqual(self.state.active_requests, 0)
 
     def test_dead_before_the_message_was_sent(self):
         self.crash_after(0)

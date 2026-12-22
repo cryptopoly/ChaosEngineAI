@@ -135,18 +135,24 @@ class _Worker:
         """Wait for this request's turn, write it, and return the queue its answer comes in on. ``first`` and
         ``after``: how long the worker may take for the first line of the answer and for each one after it."""
         answers: Queue[dict[str, Any] | str | None] = Queue()
-        with self._turn:
-            while self.ended is None and self._answers is not None:
-                if stop_asked():
-                    raise ReplyStopped("Stopped while waiting for the model to finish another reply.")
+        waited = False
+        while True:
+            # Asked with no lock of this worker held: the answer takes the app's state lock, and whoever holds that one
+            # may be ending this worker, which takes ``_turn``.
+            if waited and stop_asked():
+                raise ReplyStopped("Stopped while waiting for the model to finish another reply.")
+            with self._turn:
+                if self.ended is not None:
+                    raise RuntimeError(self.ended)
+                if self._answers is None:
+                    self._answers, self._heard = answers, time.monotonic()
+                    self._patience, self._patience_after = first, after
+                    break
                 # The caller whose turn it is may have stopped reading, so its time limit is kept here too.
                 if time.monotonic() - self._heard > self._patience:
                     raise Empty
                 self._turn.wait(_TURN_CHECK_SECONDS)
-            if self.ended is not None:
-                raise RuntimeError(self.ended)
-            self._answers, self._heard = answers, time.monotonic()
-            self._patience, self._patience_after = first, after
+            waited = True
         # Written outside the condition: a long prompt can fill the pipe before the worker reads it.
         assert self.process.stdin is not None
         self.process.stdin.write(json.dumps(payload) + "\n")

@@ -189,9 +189,9 @@ describe("ClipInspector", () => {
     expect(looped.match(/disabled=""/g)?.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("locks every field while an edit is in flight", () => {
+  it("locks every field while an edit is in flight, but not the level, which would lose the focus", () => {
     const html = renderToStaticMarkup(<ClipInspector clip={clip()} span={span} {...props} disabled />);
-    expect(html).not.toContain('<input type="range" min="-60" max="12" step="0.5" value="-6" aria-label="Gain"/>');
+    expect(html).toMatch(/<input type="range"(?![^>]*disabled)[^>]*aria-label="Gain"/);
     expect(html.match(/disabled=""/g)?.length).toBeGreaterThan(6);
   });
 

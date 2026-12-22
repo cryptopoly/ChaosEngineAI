@@ -426,6 +426,27 @@ server.serve_forever()
             self.assertEqual(self.client.post("/api/models/load", json=body).status_code, 200)
         load.assert_called_once()
 
+    def test_cancelling_a_load_twice_ends_it_at_once(self):
+        """The second click took the ended process away from the load, which then waited two minutes for its server."""
+        self.engine.process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"])
+        self.addCleanup(self.engine.process.wait)
+        self.addCleanup(self.engine.process.kill)
+        self.engine.port = 9  # nothing answers there
+        self.controller.engine, self.controller._inflight_load_key = self.engine, "loading"
+        ended = threading.Event()
+
+        def load():
+            try:
+                self.engine._wait_for_server()
+            except RuntimeError:
+                ended.set()
+
+        threading.Thread(target=load, daemon=True).start()
+        self.assertTrue(self.controller.cancel_load())
+        self.engine.process.wait()
+        self.assertTrue(self.controller.cancel_load())
+        self.assertTrue(ended.wait(20))
+
     def test_marking_it_stopped_never_gets_in_the_way_of_a_load(self):
         """A status poll does this too, and a load that finds the lock taken for 0.2 s acts on it."""
         self.crash_after(0)

@@ -326,6 +326,12 @@ class FailedReplyTests(_Base):
                     pass  # the test client raises what the server answers as a 500
                 self.assertEqual(self.state.active_requests, 0)
 
+    def test_a_turn_that_breaks_outside_the_engine_lowers_the_count(self):
+        with mock.patch("backend_service.helpers.busy_advice.current_advice", side_effect=OSError("no such sensor")):
+            self.assertEqual(self.stream()[-1]["error"], "no such sensor")
+        self.settled()
+        self.assertFalse(for_state(self.state)._replying())
+
     def test_a_reply_with_no_end_is_marked_and_a_finished_one_is_not(self):
         self.stream()
         self.assertNotIn("cut", self.messages()[-1])

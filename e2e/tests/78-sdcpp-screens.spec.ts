@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Locator, Page, Route } from "@playwright/test";
 import { test, expect } from "./fixtures";
-import { API_BASE, TOKEN, goToProjects, openApp, openNewProjectDialog, openProject, openTab, seedProject, SHOTS_DIR, showExperimentalTabs } from "./helpers";
+import { API_BASE, TOKEN, goToProjects, openApp, openNewProjectDialog, openProject, openProjectTab, openTab, seedProject, SHOTS_DIR, showExperimentalTabs } from "./helpers";
 import { mockChat } from "./chatMocks";
 import { mockVideoStudio } from "./videoMocks";
 
@@ -14,6 +14,7 @@ const SHOTS = process.env.SDCPP_SHOTS ?? path.join(SHOTS_DIR, "sdcpp-screens");
 const SIZE = 48_775_825;
 const SPACE = 243_879_125;
 const OFFER = "Downloads 48.8 MB and needs 244 MB of free disk space.";
+const REASON = "The ready-made build needs macOS 26 or newer.";
 const PIXEL = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#7a5c8c"/></svg>');
 
 type Row = Record<string, unknown>;
@@ -142,7 +143,7 @@ async function expectOffer(page: Page, notice: Locator, offers: boolean, name: s
     // A screen reader is not told the whole box again with every figure of the download.
     await expect(install(notice).locator('xpath=ancestor::*[@role="alert" or @role="status" or @aria-live]'), name).toHaveCount(0);
   } else {
-    await expect(notice, name).toContainText("The ready-made build needs macOS 26 or newer.");
+    await expect(notice, name).toContainText(REASON);
     await expect(install(notice), name).toHaveCount(0);
   }
   await notice.scrollIntoViewIfNeeded();
@@ -168,10 +169,12 @@ async function eachScreen(page: Page, offers: boolean, tag: string): Promise<voi
   await expectOffer(page, await openDetails(page, "sd/klein"), offers, `image-models-${tag}`);
   await openTab(page, "Video", "Studio");
   await expectNotice(page, page.locator(".video-studio"), offers, `video-studio-${tag}`);
+  if (!offers) await expect(page.locator(".video-studio .callout").getByText(REASON)).toHaveCount(1); // beside "No clip model here fits"
   await openTab(page, "Video", "Models");
   await expectOffer(page, await openDetails(page, "sd/clips"), offers, `video-models-${tag}`);
   await openTab(page, "Images", "Studio");
   await expectNotice(page, page.locator(".image-studio__model"), offers, `image-studio-${tag}`);
+  if (!offers) await expect(page.locator(".image-studio__model").getByText(REASON)).toHaveCount(1);
   await page.locator(".studio-result").getByRole("button", { name: "Upscale this" }).click();
   const upscaler = page.getByRole("dialog", { name: "Upscale an image" });
   await expectNotice(page, upscaler, offers, `upscaler-${tag}`);
@@ -455,6 +458,73 @@ test("between the install and the new lists each screen says that the engine is 
   await expect(problems.getByText(/stable-diffusion/)).toHaveCount(0, { timeout: 20_000 });
   await expect(close).toBeFocused();
 });
+
+for (const [viewport, theme] of [[SIZES[0], "dark"], [SIZES[2], "light"]] as const) {
+  test(`each step of a film at ${viewport.width} px gives the reason and the button once, and follows the install`, async ({ page, request }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize(viewport);
+    const w = world(true);
+    const project = await seedProject(request, { name: `Engine Film steps ${viewport.width}`, shots: 2, takes: 1, prompt: "A lighthouse at dusk" });
+    const headers = { Authorization: `Bearer ${TOKEN}` };
+    const url = `${API_BASE}/api/storyboard/projects/${project.id}`;
+    const { revision } = (await (await request.get(url, { headers })).json()).project;
+    const cast = [{ name: "Mara", description: "a young woman" }, { name: "Tom", description: "an old man" }];
+    expect((await request.post(`${url}/ops`, { headers, data: { revision, op: "add_characters", args: { characters: cast } } })).ok()).toBeTruthy();
+    const estimate = await (await request.post(`${url}/estimate`, { headers, data: { what: "both" } })).json();
+    const waits = (id: string, name: string) => ({ id, name, engineMissing: w.gap() });
+    await mockScreens(page, w, theme);
+    let hold: Promise<void> | null = null;
+    await page.route(`**/api/storyboard/projects/${project.id}/estimate`, async (route) => {
+      if (route.request().method() === "OPTIONS") return route.continue();
+      await hold;
+      const gap = w.gap();
+      return route.fulfill({ headers: cors, json: {
+        ...estimate, fit: null, seconds: null, stillSeconds: gap ? null : 40, clipSeconds: gap ? null : 40, basis: "estimated",
+        waiting: gap ? { image: waits("sd/klein", "Klein GGUF"), video: waits("sd/clips", "Clips GGUF") } : {},
+        missing: gap ? ["The project's image model, Klein GGUF, cannot run yet.", "The project's video model, Clips GGUF, cannot run yet."]
+          .filter((_line, i) => !String(route.request().postDataJSON().what).includes(i ? "still" : "clip")) : [],
+      } });
+    });
+    await page.route(`**/api/storyboard/projects/${project.id}/candidates/estimate**`, async (route) => {
+      await hold;
+      const gap = w.gap();
+      await route.fulfill({ headers: cors, json: {
+        count: 4, model: gap ? null : "sd/klein", modelName: gap ? null : "Klein GGUF", width: 1024, height: 1024, references: [], note: null, estimate: null,
+        missing: gap ? ["Klein GGUF is downloaded."] : [], waiting: gap ? waits("sd/klein", "Klein GGUF") : null,
+      } });
+    });
+    await openProject(page, project.name);
+    const step = page.locator(".project-shell");
+    for (const [tab, name] of [["Style", "Klein GGUF"], ["Cast", "Klein GGUF"], ["Pictures", "Klein GGUF"], ["Clips", "Clips GGUF"]] as const) {
+      await openProjectTab(page, tab);
+      if (tab === "Style") { // priced once the style has words
+        await step.getByLabel("The style in words").fill("Clay figures, warm lamp light");
+        await step.getByLabel("The style in words").blur();
+      }
+      const card = step.locator(".flow-callout--warn, .callout.warning").filter({ has: install(page) });
+      await expectOffer(page, card, true, `step-${tab.toLowerCase()}-${viewport.width}`);
+      await expect(card).toContainText(`${name}: This model runs on the stable-diffusion.cpp engine, which is not installed yet.`);
+      await expect(install(step)).toHaveCount(1);
+      await expect(step.getByText(/not installed yet/)).toHaveCount(1);
+      if (tab === "Cast") await expect(step.locator("[data-ref]").nth(1)).toContainText("stable-diffusion.cpp engine not installed");
+    }
+    // Clips is open: the install from there, then the check, then the times.
+    await install(step).click();
+    await expect(step.getByText("Downloading: 12 MB of 48.8 MB")).toBeVisible();
+    let answer = () => undefined as void;
+    hold = new Promise((resolve) => { answer = resolve; });
+    w.now = w.states.installed;
+    await expect(step).toContainText("The stable-diffusion.cpp engine is installed. The app is checking it now…", { timeout: 20_000 });
+    await expect(step.getByText(/not installed yet/)).toHaveCount(0);
+    await expect(step.getByRole("button", { name: /^Install|Check again/ })).toHaveCount(0);
+    await page.screenshot({ path: path.join(SHOTS, `step-clips-checking-${viewport.width}.png`), animations: "disabled" });
+    answer();
+    for (const tab of ["Clips", "Cast", "Style", "Pictures"] as const) {
+      await openProjectTab(page, tab);
+      await expect(step.getByText(/stable-diffusion/)).toHaveCount(0, { timeout: 20_000 });
+    }
+  });
+}
 
 test("Download of a model that needs it starts both", async ({ page }) => {
   const w = world(true);

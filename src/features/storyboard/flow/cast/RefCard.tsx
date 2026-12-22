@@ -37,10 +37,12 @@ export interface RefCardProps {
   inNoShot?: boolean;
   /** Characters only: no voice here fits them (bug N), from the Cast step's lines state. */
   voiceNoFit?: VoiceNoFit | null;
+  /** Not the step's first card: that one says in full why no picture can be made. */
+  brief?: boolean;
   onOpenAppTab?: FlowStepProps["deps"]["onOpenAppTab"];
 }
 
-export function RefCard({ story, project, reference, kind, onOwnPicture, noWriter = null, primary = false, inNoShot = false, voiceNoFit = null, onOpenAppTab }: RefCardProps) {
+export function RefCard({ story, project, reference, kind, onOwnPicture, noWriter = null, primary = false, inNoShot = false, voiceNoFit = null, brief = false, onOpenAppTab }: RefCardProps) {
   const { t } = useTranslation("studio");
   const [count, setCount] = useState<number>(DEFAULT_COUNT);
   const name = useRefWords(reference.name, reference.id);
@@ -166,7 +168,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
               </button>
             ) : null}
           </div>
-          <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} waiting={job.price?.waiting} onOpenAppTab={onOpenAppTab} />
+          <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} waiting={job.price?.waiting} brief={brief} onOpenAppTab={onOpenAppTab} />
           {full ? <Callout tone="warn">{t("flow.style.full", { defaultValue: "This one keeps up to 40 pictures. Clear the others first." })}</Callout> : null}
           {job.error && !job.price?.waiting ? <Callout tone="error">{job.error}</Callout> : null}
           {drop.problem ? <Callout tone="error">{drop.problem}</Callout> : null}

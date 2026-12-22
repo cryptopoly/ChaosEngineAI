@@ -175,7 +175,7 @@ export function VideoStudioModelBar({
         )}
       </label>
       {/* With nothing installed the callout above has the button. */}
-      <EmptyPickNote kind="video" rows={rows} jobs={["clip-from-words", "clip-from-picture"]}
+      <EmptyPickNote kind="video" rows={rows} jobs={["clip-from-words", "clip-from-picture"]} said={engineGap}
         onOpenModels={m.hasAnyInstalled ? () => p.onActiveTabChange(modelsPageRequest("video", "available")) : undefined} />
 
       {variant && m.hasAnyInstalled ? (

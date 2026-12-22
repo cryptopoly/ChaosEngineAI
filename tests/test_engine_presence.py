@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -224,6 +225,33 @@ class AdviceTests(unittest.TestCase):
                 engine = engine_presence.engine_of(ROWS.get(pick["id"]) or {})
                 self.assertEqual((pick["engineMissing"] or {}).get("engine"), engine if engine in INSTALLABLE else None, (name, key))
 
+    def test_the_picks_follow_what_the_app_can_install_on_every_kind_of_computer(self):
+        """Without stable-diffusion.cpp: where the app has a build its models stay the picks and carry the way to
+        install it, where it has none they are no picks. The builds and the classes are the real ones."""
+        linux = sdcpp_release.Host("linux", "x86_64", glibc=(2, 39), vulkan=True)
+        nvidia, other = {"gpuVramTotalGb": 24}, {"vulkanGraphics": True}
+        for name, facts, can, cannot in (
+            ("Mac", {"platform": "darwin", "arch": "arm64", "totalMemoryGb": 24}, MAC, OLD_MAC),
+            ("Windows, NVIDIA", {"platform": "win32", "arch": "amd64", **nvidia}, WINDOWS, replace(WINDOWS, vulkan=False, nvidia=None)),
+            ("Windows, AMD or Intel", {"platform": "win32", "arch": "amd64", **other}, OTHER_CARD, replace(OTHER_CARD, machine="arm64")),
+            ("Linux, NVIDIA", {"platform": "linux", "arch": "x86_64", **nvidia}, linux, replace(linux, glibc=(2, 35))),
+            ("Linux, AMD or Intel", {"platform": "linux", "arch": "x86_64", **other}, linux, replace(linux, vulkan=False)),
+        ):
+            with self.subTest(name):
+                machine = hardware_class({"totalMemoryGb": 64, **facts})
+                there = picked(picks_on(machine))
+                with on(can):
+                    offered = picked(picks_on(machine, missing={"sdcpp"}))
+                with on(cannot):
+                    left = picked(picks_on(machine, missing={"sdcpp"}))
+                self.assertEqual({k: p["id"] for k, p in offered.items()}, {k: p["id"] for k, p in there.items()})
+                waits = [p for p in offered.values() if engine_presence.engine_of(ROWS.get(p["id"]) or {}) == "sdcpp"]
+                self.assertTrue(waits)
+                self.assertEqual([p["engineMissing"]["installable"] for p in waits], [True] * len(waits))
+                self.assertTrue(left)
+                self.assertEqual([p["id"] for p in left.values() if engine_presence.engine_of(ROWS.get(p["id"]) or {}) == "sdcpp"], [])
+                self.assertEqual([p["engineMissing"] for p in left.values() if p["engineMissing"]], [])
+
     def test_the_family_best_fit_skips_it_too(self):
         from backend_service.helpers.fit import annotate_fit
 
@@ -343,6 +371,13 @@ class VulkanTests(unittest.TestCase):
         plain, graphics = hardware_class(facts), hardware_class({**facts, "vulkanGraphics": True})
         self.assertEqual((plain.label, graphics.label), ("CPU only, 32 GB RAM", "Vulkan graphics, 32 GB RAM"))
         self.assertEqual((graphics.kind, graphics.bucket, graphics.usable_gb), (plain.kind, plain.bucket, plain.usable_gb))
+        # The memory rule reads that label (``fit._without_card``): the card's memory is not known, so 60 % of the RAM
+        # stays the limit for pictures and clips, where the processor alone may take more (D0305).
+        from backend_service.helpers.fit import media_usable_gb, variant_fit
+
+        self.assertEqual((media_usable_gb(plain), media_usable_gb(graphics)), (24.0, 19.2))
+        between = {"id": "x", "runtimeFootprintCpuGb": 22.0}
+        self.assertEqual([variant_fit(between, "image", pc)["status"] for pc in (plain, graphics)], ["tight", "wont-fit"])
         from backend_service.helpers import hardware_class as module
 
         for system, vram, loader, expected in (("win32", None, True, True), ("linux", None, True, True), ("linux", None, False, False),

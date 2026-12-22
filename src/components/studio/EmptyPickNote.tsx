@@ -21,11 +21,13 @@ export interface EmptyPickNoteProps {
   kind: "image" | "video";
   rows: readonly Row[];
   jobs: readonly AdviceJob[];
+  /** What the chosen model lacks: the notice beside this one says it, so the same engine is not named here again. */
+  said?: EngineMissing | null;
   /** Opens the Models page; without it there is no button (the screen has its own). */
   onOpenModels?: () => void;
 }
 
-export function EmptyPickNote({ kind, rows, jobs, onOpenModels }: EmptyPickNoteProps) {
+export function EmptyPickNote({ kind, rows, jobs, said, onOpenModels }: EmptyPickNoteProps) {
   const { t } = useTranslation("studio");
   const empty = emptyPick(rows, jobs);
   if (!empty) return null;
@@ -43,7 +45,7 @@ export function EmptyPickNote({ kind, rows, jobs, onOpenModels }: EmptyPickNoteP
               defaultValue: "{model} asks for the least memory of those you can use here: about {size}, and a model can use about {usable} on this computer.",
             })
           : null}
-        {blocked?.engineMissing
+        {blocked?.engineMissing && blocked.engineMissing.engine !== said?.engine
           ? ` ${t("emptyPick.engine", {
               model: blocked.name, size: gb(blocked.fit!.needGb!), reason: engineMissingText(blocked.engineMissing),
               defaultValue: "{model} takes less, about {size}. {reason}",

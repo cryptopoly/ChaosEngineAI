@@ -4,7 +4,8 @@
  * `overviewLogic.timeRows` from `useFilmTimes`.
  */
 import { useTranslation } from "react-i18next";
-import { waitingStatus, waitingText } from "../../WaitingModelHelp";
+import { waitingBothText, waitingStatus, waitingText } from "../../WaitingModelHelp";
+import { useSdcppCheck } from "../../../../hooks/useSdcppInstall";
 import { formatDuration } from "../../../../components/RunEstimateStrip";
 import { lengthText, timeTotals, type TimeFigure, type TimeRow } from "./overviewLogic";
 
@@ -23,6 +24,9 @@ export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = fa
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const totals = timeTotals(rows);
+  const waiting = [...new Map(rows.flatMap(({ figure }) => (figure.waiting ? [[figure.waiting.id, figure.waiting]] : []))).values()];
+  const forSdcpp = waiting.find((model) => model.engineMissing?.engine === "sdcpp");
+  const check = useSdcppCheck(forSdcpp?.engineMissing, forSdcpp?.id);
 
   const what = (row: TimeRow): string => {
     if (noLength && row.id !== "pictures" && row.figure.why !== "none") {
@@ -71,7 +75,6 @@ export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = fa
   if (!known) {
     const waitsForShots = noLength || rows.some((row) => row.figure.why === "no-shots");
     const noModel = rows.some((row) => row.figure.why === "no-model");
-    const waiting = [...new Map(rows.flatMap(({ figure }) => (figure.waiting ? [[figure.waiting.id, figure.waiting]] : []))).values()];
     const onlyMusic = rows.every((row) => row.figure.why !== "no-model" || row.id === "music");
     const waitTimes = t("flow.overview.time.waitTimes", { defaultValue: "Not known yet. The times show here once the models are timed or estimated." });
     return (
@@ -85,7 +88,7 @@ export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = fa
               ? t("flow.overview.time.waitLength", { defaultValue: "The times show here once the film has a length and its shots are written." })
               : t("flow.overview.time.waitShots", { defaultValue: "The times show here once the shots are written." })
             : noModel
-              ? waiting.length ? waiting.map(waitingText).join(" ") : onlyMusic ? waitTimes : t("flow.overview.time.waitModel", { defaultValue: "Not known yet: no picture or clip model is installed. The times show here once one is." })
+              ? check ? waitTimes : waiting.length ? (waiting.length === 2 && waitingBothText(waiting[0], waiting[1])) || waiting.map(waitingText).join(" ") : onlyMusic ? waitTimes : t("flow.overview.time.waitModel", { defaultValue: "Not known yet: no picture or clip model is installed. The times show here once one is." })
               : waitTimes}
         </p>
       </section>
@@ -103,7 +106,7 @@ export function TimeTable({ rows, draftSize, fullSize, musicModel, noLength = fa
             <tr key={row.id} data-row={row.id}>
               <th scope="row">{label(row)}</th>
               <td>{what(row)}</td>
-              <td className="flow-time-table__t">{row.figure.waiting ? waitingStatus(row.figure.waiting) : time(row.figure)}</td>
+              <td className="flow-time-table__t">{row.figure.waiting ? waitingStatus(row.figure.waiting, row.figure.waiting.engineMissing?.engine === "sdcpp" ? check : null) : time(row.figure)}</td>
               <td>{badge(row.figure)}</td>
             </tr>
           ))}

@@ -17,7 +17,7 @@ import { TimeLine } from "../flow/style/FlowParts";
 import { RestDialog } from "../flow/rest/RestDialog";
 import { TimeTable } from "../flow/overview/TimeTable";
 import { timeRows } from "../flow/overview/overviewLogic";
-import { modelsMissingReason } from "../storyboardLogic";
+import { missingLines, modelsMissingReason } from "../storyboardLogic";
 import { refusalText, StepModelNote, WaitingModelNote } from "../WaitingModelHelp";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
@@ -157,6 +157,50 @@ describe("a film's model that waits for its engine", () => {
     // No model on the disk at all: the sentence as it is.
     expect(modelsMissingReason(estimate({ missing: ["No image model is installed."], waiting: {} }))).toBe("No image model is installed.");
     expect(renderToStaticMarkup(<StepModelNote estimate={estimate({ missing: [], waiting: {} })} kind="image" reason={null} />)).toBe("");
+  });
+
+  it("each step offers the Install button for stable-diffusion.cpp, and after it says that the engine is checked", async () => {
+    const gguf: WaitingModel = { id: "org/klein-gguf", name: "Klein", engineMissing: SDCPP_INSTALLABLE };
+    const priced = estimate({ missing: ["The project's image model, Klein, cannot run yet."], waiting: { image: gguf } });
+    const steps = () => [
+      <StepModelNote estimate={priced} kind="image" reason={modelsMissingReason(priced)} onOpenAppTab={vi.fn()} />,
+      <TimeLine estimate={null} count={4} waiting={gguf} onOpenAppTab={vi.fn()} />,
+    ].map((step) => renderToStaticMarkup(step));
+    // Two characters on Cast wait for one program: the second card says it in a few words.
+    const second = () => renderToStaticMarkup(<TimeLine brief estimate={null} count={4} waiting={gguf} onOpenAppTab={vi.fn()} />);
+    const overview = () => renderToStaticMarkup(
+      <TimeTable draftSize={null} fullSize={{ width: 1280, height: 720 }} musicModel="none"
+        rows={timeRows({ shots: 2, seconds: 10, musicSeconds: 10, music: "none", pictures: priced, draftClips: estimate({ waiting: { video: { ...gguf, id: "org/ltx-gguf", name: "LTX-2.5" } } }), fullClips: null })} />,
+    );
+    engine.start.mockResolvedValue(SDCPP_STATUS);
+    await installSdcpp();
+    for (const html of steps()) {
+      expect(html).toContain("Klein: This model runs on the stable-diffusion.cpp engine, which is not installed yet.");
+      expect(html.match(/>Install \(48\.8 MB\)</g)).toHaveLength(1);
+      expect(html).not.toContain("Open Image Studio");
+    }
+    expect(second()).toContain("stable-diffusion.cpp engine not installed");
+    expect(second()).not.toContain("<button");
+    expect(overview()).toContain("Klein and LTX-2.5 run on the stable-diffusion.cpp engine, which is not installed yet.");
+    engine.start.mockResolvedValue({ ...SDCPP_STATUS, source: "installed", installed: true, path: "/sd", updateAvailable: false });
+    await installSdcpp();
+    for (const html of steps()) {
+      expect(html).toContain("The stable-diffusion.cpp engine is installed. The app is checking it now…");
+      expect(html).not.toMatch(/not installed|<button/);
+    }
+    expect(second()).toContain("stable-diffusion.cpp engine not ready yet");
+    expect(overview()).toContain("Not known yet. The times show here");
+    expect(overview()).not.toContain("not installed");
+    engine.start.mockResolvedValue(SDCPP_STATUS);
+    await installSdcpp();
+  });
+
+  it("the Board says it once for pictures and clips that wait for the same program", () => {
+    const waiting = { image: { ...klein, engineMissing: SDCPP_INSTALLABLE }, video: { ...ltx, engineMissing: SDCPP_INSTALLABLE } };
+    const missing = ["The project's image model, Klein, cannot run yet.", "The project's video model, LTX-2.5, cannot run yet.", "No music model is installed."];
+    expect(missingLines({ missing, waiting })).toEqual(["Klein and LTX-2.5 run on the stable-diffusion.cpp engine, which is not installed yet.", "No music model is installed."]);
+    expect(missingLines({ missing: missing.slice(1), waiting })).toEqual(["LTX-2.5: This model runs on the stable-diffusion.cpp engine, which is not installed yet.", "No music model is installed."]);
+    expect(missingLines(estimate({ missing }))).toEqual([KLEIN_WAITS, LTX_WAITS, "No music model is installed."]);
   });
 
   it("a failed shot names the engine", () => {

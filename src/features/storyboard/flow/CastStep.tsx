@@ -107,9 +107,9 @@ export function CastStep({ story, project, deps }: FlowStepProps) {
           </p>
         </div>
       ) : (
-        characters.map((reference) => (
+        characters.map((reference, index) => (
           <RefCard key={reference.id} story={story} project={project} reference={reference} kind="character" onOwnPicture={setOwnFor} noWriter={noWriter} onOpenAppTab={deps.onOpenAppTab}
-            primary={reference.id === firstToMake} inNoShot={outOfShots.has(reference.id)} voiceNoFit={noFit[reference.id] ?? null} />
+            brief={index > 0} primary={reference.id === firstToMake} inNoShot={outOfShots.has(reference.id)} voiceNoFit={noFit[reference.id] ?? null} />
         ))
       )}
       <section className="flow-refs__card" aria-labelledby="flow-places-h">
@@ -123,8 +123,9 @@ export function CastStep({ story, project, deps }: FlowStepProps) {
           {t("flow.cast.placesLead", { defaultValue: "A place the story returns to: one picked picture keeps it the same in every shot that shows it." })}
         </p>
       </section>
-      {places.map((reference) => (
-        <RefCard key={reference.id} story={story} project={project} reference={reference} kind="place" onOwnPicture={setOwnFor} noWriter={noWriter} onOpenAppTab={deps.onOpenAppTab} />
+      {places.map((reference, index) => (
+        <RefCard key={reference.id} story={story} project={project} reference={reference} kind="place" onOwnPicture={setOwnFor} noWriter={noWriter} onOpenAppTab={deps.onOpenAppTab}
+          brief={characters.length + index > 0} />
       ))}
       {owning ? (
         <ReferenceImagePicker

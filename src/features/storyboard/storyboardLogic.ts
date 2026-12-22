@@ -22,7 +22,7 @@ import type {
 import { CAST_OUT } from "../../types/storyboard";
 import { castOutOf } from "./castLock";
 import { roundSeconds, shotSeconds } from "./planLogic";
-import { waitingText } from "./WaitingModelHelp";
+import { waitingBothText, waitingText } from "./WaitingModelHelp";
 
 // The open project now lives in the Projects route (D-65); these stay importable from here for one release.
 export { readOpenProjectId, writeOpenProjectId } from "./projectRoute";
@@ -330,13 +330,14 @@ export function secondsPerStill(estimate: { stills: number; stillSeconds?: numbe
   return estimate.stillSeconds / estimate.stills;
 }
 
-/** The estimate's ``missing`` sentences. One about a model that is on the disk (``waiting``) is said in the app's language. */
+/** The estimate's ``missing`` sentences. One about a model that is on the disk (``waiting``) is said in the app's
+ * language, and once for pictures and clips that wait for the same program. */
 export function missingLines(estimate: { missing?: readonly string[] | null; waiting?: StoryboardEstimate["waiting"] } | null | undefined): string[] {
-  const waiting = Object.values(estimate?.waiting ?? {});
-  return (estimate?.missing ?? []).filter((line) => line.trim().length > 0).map((line) => {
-    const model = waiting.find((entry) => entry && line.includes(entry.name));
-    return model ? waitingText(model) : line;
-  });
+  const { image, video } = estimate?.waiting ?? {};
+  const lines = (estimate?.missing ?? []).filter((line) => line.trim().length > 0);
+  const models = lines.map((line) => [image, video].find((entry) => entry && line.includes(entry.name)));
+  const both = image && video && models.includes(image) && models.includes(video) ? waitingBothText(image, video) : null;
+  return [...new Set(lines.map((line, i) => (models[i] ? both ?? waitingText(models[i]) : line)))];
 }
 
 /**

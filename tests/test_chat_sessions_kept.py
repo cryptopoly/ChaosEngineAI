@@ -6,13 +6,15 @@ from __future__ import annotations
 
 import errno
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+from backend_service.inference import StreamChunk
 from backend_service.models import UpdateSessionRequest
-from tests.test_chat_turn_ends import _Base
+from tests.test_chat_turn_ends import WAIT, _Base
 
 
 class _Documents(_Base):
@@ -141,6 +143,34 @@ class UndoneDeletionTests(_Base):
         self.undo(1)
         self.undo(1)
         self.assertEqual(self.saved(), self.before)
+
+    def test_the_question_of_a_reply_that_is_being_written(self):
+        """A Retry saves its question with its reply: one deleted meanwhile is left out, unless Undo took that back."""
+        go, first = threading.Event(), threading.Event()
+        self.addCleanup(go.set)
+
+        def reply(**kwargs):
+            yield StreamChunk(text="At ")
+            first.set()
+            go.wait(WAIT)
+            yield StreamChunk(text="ten.")
+            yield StreamChunk(done=True, finish_reason="stop")
+
+        with mock.patch.object(self.runtime, "stream_generate", reply):
+            turn = threading.Thread(target=self.stream, args=("question 2",), daemon=True,
+                                    kwargs={"messageId": "again", "replaces": ["q2", "q2-reply"]})
+            turn.start()
+            self.assertTrue(first.wait(WAIT))
+            question = {"id": "again", "role": "user", "text": "question 2", "metrics": None}
+            self.client.patch(f"/api/chat/sessions/{self.session_id}", json={"deleteMessage": "again"})
+            request = UpdateSessionRequest()
+            object.__setattr__(request, "restoreMessage", SimpleNamespace(message=question, before=["q1", "q1-reply"]))
+            self.state.update_session(self.session_id, request)
+            go.set()
+            turn.join(WAIT)
+        self.settled()
+        self.assertEqual(self.ids()[-2:], ["again", "again-reply"])
+        self.assertEqual(self.ids().count("again"), 1)
 
     @unittest.skipUnless("restoreMessage" in UpdateSessionRequest.model_fields, "the route does not take it yet")
     def test_through_the_route(self):

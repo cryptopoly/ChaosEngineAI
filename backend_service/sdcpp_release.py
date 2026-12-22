@@ -142,15 +142,16 @@ _NVIDIA: list[tuple[tuple[int, ...], tuple[int, ...]]] = []
 
 
 def _nvidia() -> tuple[tuple[int, ...], tuple[int, ...]] | None:
-    """The compute capability and driver version of the card the program would use: it takes the one with the most memory
-    (upstream's docs/backend.md, "Automatic placement"). Remembered once a card is found; until then nvidia-smi is asked
-    each time, so a driver installed meanwhile is noticed."""
+    """The compute capability and driver version of the card the program would use: of the discrete ones, it takes the
+    one with the most free memory at that moment, the first on a tie (upstream's docs/guides/backend.md, "Automatic
+    placement"; CUDA lists the fastest first). Remembered once a card is found; until then nvidia-smi is asked each
+    time, so a driver installed meanwhile is noticed."""
     if not _NVIDIA:
         from backend_service.helpers.gpu import _SUBPROCESS_KWARGS  # noqa: PLC0415
 
         try:
             answer = subprocess.run(
-                ["nvidia-smi", "--query-gpu=compute_cap,driver_version,memory.total", "--format=csv,noheader,nounits"],
+                ["nvidia-smi", "--query-gpu=compute_cap,driver_version,memory.free", "--format=csv,noheader,nounits"],
                 capture_output=True, text=True, errors="replace", timeout=10, check=False, **_SUBPROCESS_KWARGS)
         except (OSError, subprocess.SubprocessError):
             return None
@@ -247,6 +248,17 @@ def own_build() -> Path | None:
         if path.exists():
             return path
     return None
+
+
+def run_program(program: Path, flag: str, timeout: float) -> subprocess.CompletedProcess[str]:
+    """Start ``sd`` with one flag and wait for its answer."""
+    if sys.platform == "win32":
+        # Without SEM_FAILCRITICALERRORS a missing DLL opens a dialog, and the start hangs until somebody closes it. The
+        # program inherits the mode. It stays set: Microsoft asks every program to set it at its start.
+        kernel32 = ctypes.windll.kernel32
+        kernel32.SetErrorMode(kernel32.GetErrorMode() | 0x0001)
+    return subprocess.run([str(program), flag], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          timeout=timeout, check=False)
 
 
 def own_build_starts(own: Path) -> bool:

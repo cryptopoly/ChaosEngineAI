@@ -239,6 +239,18 @@ class InstallCase(unittest.TestCase):
             {"folder": folder.name, "build": build, "release": folder.name[:-6], "kind": "metal"}), encoding="utf-8")
         return folder / self.program
 
+    def half_made(self, pid: int) -> Path:
+        """A folder that the copy of the app with this process id was unpacking into."""
+        folder = self.root / "master-1100-0000000-metal"
+        folder.mkdir(parents=True)
+        (folder / sdcpp._MAKING).write_text(str(pid), encoding="utf-8")
+        (folder / sdcpp._MARKER).write_text("made by the app", encoding="utf-8")
+        return folder
+
+    def next_start(self):  # noqa: ANN202
+        """The app was started again after the last install."""
+        return mock.patch.object(sdcpp, "_STARTED", time.time() + 60)
+
     def assert_failed(self, state: dict, code: str) -> None:
         self.assertEqual((state["job"]["phase"], state["job"]["errorCode"]), ("error", code), state["job"])
         self.assertTrue(state["job"]["error"])
@@ -327,6 +339,17 @@ class InstallTests(InstallCase):
         with mock.patch.object(sdcpp.shutil, "disk_usage", return_value=mock.Mock(free=4 * len(self.net.files["part0.zip"]))):
             self.assert_failed(self.install(), "disk")
 
+    def test_an_archive_that_is_there_already_needs_no_space_again(self) -> None:
+        self.publish({self.program: b"new"}, {"cudart64_12.dll": b"2" * 500})
+        first, second = (self.net.files[name] for name in ("part0.zip", "part1.zip"))
+        downloads = self.root / "downloads"
+        downloads.mkdir(parents=True)
+        (downloads / "part1.zip").write_bytes(second)
+        needed = sdcpp._DISK_FACTOR * (len(first) + len(second)) - len(second)
+        for free, phase in ((needed - 1, "error"), (needed, "done")):
+            with self.subTest(free=free), mock.patch.object(sdcpp.shutil, "disk_usage", return_value=mock.Mock(free=free)):
+                self.assertEqual(self.install()["job"]["phase"], phase)
+
     def test_a_disk_that_fills_up_on_the_way(self) -> None:
         full = OSError(errno.ENOSPC, "No space left on device")
         self.net.on_block = mock.Mock(side_effect=full)
@@ -342,7 +365,7 @@ class InstallTests(InstallCase):
         self.assertEqual(release.resolve_program(), old)
         self.net.error = None
         self.assertEqual(self.install()["job"]["phase"], "done")
-        self.assertFalse(old.exists())
+        self.assertNotEqual(release.resolve_program(), old)
 
     def test_cancel_keeps_the_previous_one_and_the_next_install_carries_on(self) -> None:
         old = self.older_install()
@@ -427,9 +450,9 @@ class InstallTests(InstallCase):
         self.assertEqual((state["source"], state["installedBuild"], state["updateAvailable"]), ("installed", 1200, True))
         self.assertEqual(release.resolve_program(), old)
         self.assertFalse(self.install()["updateAvailable"])
-        self.assertFalse(old.exists())
+        self.assertNotEqual(release.resolve_program(), old)
 
-    def test_a_build_in_use_and_the_archives_go_once_nothing_is_being_made(self) -> None:
+    def test_the_older_build_and_the_archives_go_once_nothing_is_being_made(self) -> None:
         self.install()
         first = release.resolve_program()
         IMAGE_PROGRESS.begin(run_label="a batch", total_steps=4)
@@ -438,17 +461,23 @@ class InstallTests(InstallCase):
         second = release.resolve_program()
         self.assertNotEqual(first, second)
         self.client.get("/api/setup/sdcpp")
+        with self.next_start():
+            self.client.get("/api/setup/sdcpp")
         self.assertTrue(first.is_file() and (self.root / "downloads" / "part0.zip").is_file())
         IMAGE_PROGRESS.finish()
         self.client.get("/api/setup/sdcpp")
+        self.assertFalse((self.root / "downloads").exists())
+        self.assertTrue(first.is_file())  # another copy of the app may be making pictures with it
+        with self.next_start():
+            self.client.get("/api/setup/sdcpp")
         self.assertEqual(sorted(p.name for p in self.root.iterdir()), sorted([second.parent.name, "install.json"]))
         self.assertEqual(release.resolve_program(), second)
 
     def test_a_status_read_leaves_an_unfinished_download_and_a_running_install_alone(self) -> None:
         old = self.older_install()
-        leftover = self.root / "master-1100-0000000-metal"  # an install that was killed
-        leftover.mkdir()
-        (leftover / sdcpp._MARKER).write_text("made by the app", encoding="utf-8")
+        gone = subprocess.Popen([sys.executable, "-c", ""])
+        gone.wait()
+        leftover = self.half_made(gone.pid)  # an install that was killed
         go, parts = threading.Event(), []
 
         def stop_after_two() -> None:
@@ -465,6 +494,64 @@ class InstallTests(InstallCase):
         self.client.get("/api/setup/sdcpp")
         self.assertTrue((self.root / "downloads" / "part0.zip.part").is_file() and old.is_file())
         self.assertFalse(leftover.exists())
+
+    def test_the_folder_another_copy_of_the_app_is_making_is_left_alone(self) -> None:
+        folder = self.half_made(os.getppid())
+        self.assertFalse(self.client.get("/api/setup/sdcpp").json()["removable"])
+        self.install()
+        with self.next_start():
+            self.client.get("/api/setup/sdcpp")
+        self.client.delete("/api/setup/sdcpp")
+        self.assertEqual([path.name for path in self.root.iterdir()], [folder.name])
+        (folder / sdcpp._MAKING).write_text(str(os.getpid()), encoding="utf-8")  # this copy, which is making nothing now
+        self.client.get("/api/setup/sdcpp")
+        self.assertFalse(folder.exists())
+
+    def test_a_folder_says_who_is_making_it_until_it_is_recorded(self) -> None:
+        seen = []
+
+        def look(program: Path, flag: str):  # noqa: ANN202
+            seen.append((program.parent / sdcpp._MAKING).read_text(encoding="utf-8"))
+            return self.run_program(program, flag)
+
+        with mock.patch.object(sdcpp, "_run", look):
+            self.install()
+        self.assertEqual(set(seen), {str(os.getpid())})
+        self.assertFalse((release.resolve_program().parent / sdcpp._MAKING).exists())
+
+    def test_nothing_is_deleted_while_the_record_cannot_be_used(self) -> None:
+        """An unreadable install.json is not "nothing installed": the build it names is one of the folders."""
+        record = self.root / "install.json"
+
+        def unreadable() -> None:
+            if os.name == "nt" or os.geteuid() == 0:
+                self.skipTest("this user reads every file")
+            record.chmod(0)
+
+        spoil = {
+            "empty": lambda: record.write_text(""),
+            "cut off": lambda: record.write_text(record.read_text()[:20]),
+            "no text": lambda: record.write_bytes(b"\xff\xfe\x00"),
+            "of another shape": lambda: record.write_text("[]"),
+            "a program that is gone": lambda: (self.root / json.loads(record.read_text())["folder"] / self.program).unlink(),
+            "no permission": unreadable,
+        }
+        for name, break_it in spoil.items():
+            with self.subTest(name):
+                self.older_install(1100)
+                newer = self.older_install()
+                break_it()
+                before = sorted(self.root.rglob("*"))
+                with self.next_start():
+                    state = self.client.get("/api/setup/sdcpp").json()
+                self.assertEqual(sorted(self.root.rglob("*")), before)
+                self.assertEqual((state["source"], state["installed"], state["canInstall"], state["removable"]), (None, False, True, True))
+                self.assertEqual(self.install()["source"], "installed")
+                with self.next_start():
+                    self.client.get("/api/setup/sdcpp")
+                self.assertFalse(newer.parent.exists())
+                self.client.delete("/api/setup/sdcpp")
+                self.assertFalse(self.root.exists())
 
     def test_nothing_the_installer_did_not_make_is_deleted(self) -> None:
         """A person's ``git clone`` in ~/.chaosengine is called stable-diffusion.cpp, and may hold anything."""
@@ -489,6 +576,17 @@ class InstallTests(InstallCase):
         left = {"notes.txt", "models", "downloads", *(["linked"] if os.name != "nt" else [])}
         self.assertEqual({p.name for p in self.root.iterdir()}, left)
         self.assertEqual({p.name for p in (self.root / "downloads").iterdir()}, {"mine.zip", "b"})
+
+    def test_a_noted_name_that_leads_out_of_downloads_is_not_deleted(self) -> None:
+        files = [self.root / "mine.zip", self.home / "mine.zip", self.root / "downloads" / "sub" / "mine.zip"]
+        for path in files:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"mine")
+        noted = ["../mine.zip", str(self.home / "mine.zip"), "sub/mine.zip"]
+        (self.root / "downloads" / sdcpp._MARKER).write_text("\n".join(noted), encoding="utf-8")
+        self.assertFalse(self.client.get("/api/setup/sdcpp").json()["removable"])
+        self.client.delete("/api/setup/sdcpp")
+        self.assertEqual([path.read_bytes() for path in files], [b"mine"] * 3)
 
     def test_a_folder_that_could_not_be_deleted_is_deleted_later(self) -> None:
         self.install()
@@ -564,14 +662,15 @@ class WhichProgramRunsTests(InstallCase):
             self.assertEqual(release.resolve(), ("own", own))
             self.install()
             self.assertEqual(release.resolve()[0], "installed")
-            self.assertFalse(older.exists())
+            self.assertNotEqual(release.resolve_program(), older)
             # Run from source, the desktop shell names the own build in the variable.
             with mock.patch.dict(os.environ, {"CHAOSENGINE_SDCPP_BIN": str(own)}):
                 self.assertEqual(release.resolve()[0], "installed")
 
     def test_an_own_build_that_cannot_run_gives_way_and_the_card_offers_the_install(self) -> None:
         own = self.own()
-        for code in (-6, 127, 0xC0000135, 126):  # killed at its start, a library is missing (Linux, Windows), not executable
+        # Killed at its start, a library is missing (Linux, Windows), not executable, no answer in time.
+        for code in (-6, 127, 0xC0000135, 126, None):
             with self.subTest(code=code), self.number(None, code):
                 self.assertIsNone(release.resolve())
                 state = self.client.get("/api/setup/sdcpp").json()
@@ -581,10 +680,57 @@ class WhichProgramRunsTests(InstallCase):
             self.assertEqual(release.resolve(), ("installed", installed))
             with mock.patch.dict(os.environ, {"CHAOSENGINE_SDCPP_BIN": str(own)}):  # named by the desktop shell
                 self.assertEqual(release.resolve(), ("installed", installed))
-        for code in (0, 1, None):  # an old build that does not know --version, and one that was too slow to answer
+        for code in (0, 1):  # 1: an old build that does not know --version
             with self.subTest(code=code), self.number(None, code):
                 self.assertEqual(release.resolve(), ("own", own))
                 self.assertIsNone(self.client.get("/api/setup/sdcpp").json()["brokenOwnBuild"])
+
+    def test_requests_that_come_together_start_the_own_build_once(self) -> None:
+        self.own()
+        starts, together = [], threading.Barrier(6)
+
+        def start(program: Path, flag: str, _timeout: float) -> subprocess.CompletedProcess[str]:
+            starts.append(flag)
+            time.sleep(0.2)
+            return subprocess.CompletedProcess([str(program), flag], 0, "version master-1250-abcdef0", "")
+
+        def ask() -> None:
+            together.wait()
+            found.append(release.resolve())
+
+        found: list = []
+        threads = [threading.Thread(target=ask) for _ in range(6)]
+        with mock.patch.object(release, "run_program", start):
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        self.assertEqual((starts, [source for source, _path in found]), (["--version"], ["own"] * 6))
+
+    def test_an_own_build_that_does_not_answer_is_asked_again_later(self) -> None:
+        self.own()
+        late = subprocess.TimeoutExpired("sd", 20)
+        with mock.patch.object(release, "run_program", side_effect=late) as start:
+            self.assertIsNone(release.resolve())
+            self.assertIsNone(release.resolve())
+            self.assertEqual(start.call_count, 1)
+        done = subprocess.CompletedProcess([], 0, "", "")
+        with mock.patch.object(release, "run_program", return_value=done), \
+             mock.patch.object(sdcpp_image_runtime.time, "monotonic", return_value=time.monotonic() + 3600):
+            self.assertEqual(release.resolve()[0], "own")  # the computer was only busy
+
+    def test_windows_opens_no_dialog_about_a_missing_library(self) -> None:
+        kernel32 = mock.Mock()
+        kernel32.GetErrorMode.return_value = 0x8002
+        done = subprocess.CompletedProcess([], 0xC0000135, "", "")
+        with mock.patch.object(release.sys, "platform", "win32"), \
+             mock.patch.object(release.ctypes, "windll", mock.Mock(kernel32=kernel32), create=True), \
+             mock.patch.object(release.subprocess, "run", side_effect=lambda *_a, **_k: order.append("start") or done):
+            order: list[str] = []
+            kernel32.SetErrorMode.side_effect = lambda mode: order.append(hex(mode))
+            self.assertFalse(sdcpp_image_runtime.sd_starts(self.own()))
+            self.assertEqual(REAL_RUN(self.own(), "--version").returncode, 0xC0000135)
+        self.assertEqual(order, ["0x8003", "start"] * 2)
 
     @unittest.skipIf(os.name == "nt", "shell scripts stand in for the program")
     def test_the_own_build_is_started_once(self) -> None:

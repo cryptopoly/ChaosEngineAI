@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import errno
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -40,6 +41,9 @@ _START_TIMEOUT_S = 180
 # In every folder the installer makes. In ``downloads`` it holds the names of the archives, one per line, so those of an
 # earlier version of the app are known too.
 _MARKER = "made-by-chaosengineai.txt"
+# In a folder until its build is recorded: the process id of the copy of the app that is making it.
+_MAKING = "being-made.txt"
+_STARTED = time.time()
 _DLL_NOT_FOUND = 0xC0000135  # Windows' exit code for a program whose libraries are missing
 _NO_VISUAL_CPP = "Windows lacks the Microsoft Visual C++ runtime this program needs."
 
@@ -94,7 +98,10 @@ def _disk_error(root: Path, needed: int) -> SdcppInstallError:
 
 def _fetch(build: release.Build, root: Path) -> None:
     downloads = root / "downloads"
-    needed = build.download_bytes * _DISK_FACTOR
+    # One of two archives can be complete already, from an install cancelled during the other.
+    complete = [archive for archive in build.archives
+                if (downloads / archive.name).is_file() and sha256_file(downloads / archive.name) == archive.sha256]
+    needed = build.download_bytes * _DISK_FACTOR - sum(archive.size for archive in complete)
     if shutil.disk_usage(root).free < needed:
         raise _disk_error(root, needed)
     before = 0
@@ -105,8 +112,7 @@ def _fetch(build: release.Build, root: Path) -> None:
             _JOB.bytes_done = before + count
 
         _note_archive(downloads, archive.name)
-        # One of two archives can be complete already, from an install cancelled during the other.
-        if not (target.is_file() and sha256_file(target) == archive.sha256):
+        if archive not in complete:
             try:
                 download_file(archive.url, target, archive.size, archive.sha256,
                               opener=_open, on_bytes=on_bytes, cancel=_JOB.cancel)
@@ -150,8 +156,7 @@ def _unpack(archives: tuple[release.Archive, ...], downloads: Path, folder: Path
 
 def _run(program: Path, flag: str) -> subprocess.CompletedProcess[str]:
     try:
-        return subprocess.run([str(program), flag], capture_output=True, text=True, encoding="utf-8", errors="replace",
-                              timeout=_START_TIMEOUT_S, check=False)
+        return release.run_program(program, flag, _START_TIMEOUT_S)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise SdcppInstallError("start", f"The program did not start ({exc}).") from exc
 
@@ -210,9 +215,21 @@ def _archives(root: Path) -> list[Path]:
     return [path for path in files if path.parent == downloads and path.is_file()]
 
 
+def _made_by_another_copy(folder: Path) -> bool:
+    """Whether another copy of the app, which still runs, is making this folder."""
+    import psutil  # noqa: PLC0415 - in the backend's base install
+
+    try:
+        pid = int((folder / _MAKING).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return pid != os.getpid() and psutil.pid_exists(pid)
+
+
 def _folders(root: Path) -> list[Path]:
-    """The builds the installer unpacked, finished or not."""
-    return [path for path in root.glob("*") if not path.is_symlink() and path.name != "downloads" and (path / _MARKER).is_file()]
+    """The builds the installer unpacked, and what is left of an install that was killed."""
+    return [path for path in root.glob("*") if not path.is_symlink() and path.name != "downloads"
+            and (path / _MARKER).is_file() and not _made_by_another_copy(path)]
 
 
 def _delete_folder(folder: Path) -> None:
@@ -235,13 +252,27 @@ def _delete_archives(root: Path) -> None:
 
 
 def _tidy() -> None:
-    """Delete the builds that are not the installed one, and the archives once the pinned build is installed (until
-    then an install carries on from them). Not while something is being made: that may still start an older build."""
+    """Delete what is left of a killed install, the build an install replaced before this start of the app (another copy
+    of the app may use it until then), and the archives once the pinned build is installed (until then an install
+    carries on from them). Not while something is being made: that may still start an older build."""
     if _busy():
         return
-    root, record = release.install_root(), release.read_record()
-    for folder in _folders(root):
-        if record is None or folder.name != record["folder"]:
+    root = release.install_root()
+    folders = _folders(root)  # before the record is read: a build that another copy finishes in between is not listed
+    record = release.read_record()
+    try:
+        replaced_before = (root / "install.json").stat().st_mtime < _STARTED
+    except FileNotFoundError:
+        replaced_before = True  # nothing is installed
+    except OSError:
+        return
+    else:
+        if record is None:  # it cannot be read, so any of the folders may be the installed build
+            return
+    for folder in folders:
+        if record and folder.name == record["folder"]:
+            continue
+        if replaced_before or (folder / _MAKING).exists():
             with suppress(OSError):
                 _delete_folder(folder)
     if record and record.get("release") == release.RELEASE:
@@ -269,6 +300,7 @@ def _install() -> None:
         folder, number = root / f"{name}-{number}", number + 1
     folder.mkdir()
     try:
+        (folder / _MAKING).write_text(str(os.getpid()), encoding="utf-8")
         (folder / _MARKER).write_text("ChaosEngineAI made this folder and deletes it when it is no longer needed.\n", encoding="utf-8")
         step("unpacking")
         _unpack(build.archives, root / "downloads", folder)
@@ -280,6 +312,8 @@ def _install() -> None:
         with suppress(OSError):
             _delete_folder(folder)
         raise
+    with suppress(OSError):
+        (folder / _MAKING).unlink()
     _tidy()
 
 
@@ -291,7 +325,8 @@ def _worker() -> None:
         _JOB.phase = "cancelled"
     except Exception as exc:  # noqa: BLE001 - shown on the screen
         if isinstance(exc, OSError) and exc.errno == errno.ENOSPC:
-            exc = _disk_error(release.install_root(), _JOB.bytes_total * _DISK_FACTOR)
+            # Unpacking: the archives themselves are there.
+            exc = _disk_error(release.install_root(), _JOB.bytes_total * (_DISK_FACTOR - 1))
         # ``safe_extract`` raises a plain InstallError for an archive it will not unpack.
         code = getattr(exc, "code", None) or ("archive" if isinstance(exc, InstallError) else "other")
         _JOB.error_code, _JOB.error = str(code), str(exc) or type(exc).__name__

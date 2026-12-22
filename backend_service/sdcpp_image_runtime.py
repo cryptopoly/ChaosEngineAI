@@ -22,11 +22,13 @@ and dispatches accordingly.
 from __future__ import annotations
 
 import io
+import math
 import os
 import platform
 import re
 import subprocess
 import tempfile
+import threading
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -133,26 +135,35 @@ def reference_image_limit(repo: str) -> int:
 _MIN_SD_BUILDS: dict[str, int] = {
     "leejet/Ideogram-4.6-dev-GGUF": 1218,
 }
-_SD_BUILD_CACHE: dict[tuple[str, int, int], tuple[int | None, int | None]] = {}
+_SD_START_TIMEOUT_S = 20
+_SD_ASK_AGAIN_S = 600
+# File -> (ask again after, exit code, build).
+_SD_BUILD_CACHE: dict[tuple[str, int, int], tuple[float, int | None, int | None]] = {}
+_SD_START_LOCK = threading.Lock()
 
 
 def _sd_version(binary: Path) -> tuple[int | None, int | None]:
-    """What ``sd --version`` does: its exit code (None when it took too long, 126 when the system does not start it) and
-    the build it names ("version master-1243-999f489"), or None. A program is started once per file; one that the system
-    does not start is tried again, so making it executable is noticed."""
+    """What ``sd --version`` does: its exit code (None when it did not answer in time, 126 when the system does not start
+    it) and the build it names ("version master-1243-999f489"), or None. A program is started once per file, also when
+    requests come together. One that the system does not start is tried again, so making it executable is noticed; one
+    that did not answer is asked again after a while, since the computer may only have been busy."""
+    from backend_service.sdcpp_release import run_program
+
     try:
         stat = binary.stat()
         key = (str(binary), stat.st_size, int(stat.st_mtime))
-        if key not in _SD_BUILD_CACHE:
-            done = subprocess.run([str(binary), "--version"], capture_output=True, text=True, errors="replace",
-                                  timeout=20, check=False)
-            match = re.search(r"version master-(\d+)-", done.stdout + done.stderr)
-            _SD_BUILD_CACHE[key] = (done.returncode, int(match.group(1)) if match else None)
+        with _SD_START_LOCK:  # the others wait for the answer of the first
+            if key not in _SD_BUILD_CACHE or _SD_BUILD_CACHE[key][0] < time.monotonic():
+                try:
+                    done = run_program(binary, "--version", _SD_START_TIMEOUT_S)
+                except subprocess.TimeoutExpired:
+                    _SD_BUILD_CACHE[key] = (time.monotonic() + _SD_ASK_AGAIN_S, None, None)
+                else:
+                    match = re.search(r"version master-(\d+)-", done.stdout + done.stderr)
+                    _SD_BUILD_CACHE[key] = (math.inf, done.returncode, int(match.group(1)) if match else None)
+            return _SD_BUILD_CACHE[key][1:]
     except OSError:
         return 126, None
-    except subprocess.SubprocessError:
-        _SD_BUILD_CACHE[key] = (None, None)
-    return _SD_BUILD_CACHE[key]
 
 
 def sd_build_number(binary: Path) -> int | None:
@@ -161,10 +172,10 @@ def sd_build_number(binary: Path) -> int | None:
 
 
 def sd_starts(binary: Path) -> bool:
-    """False when the program cannot run here: not executable, of another system, a library missing, or a crash at its
-    start. A build too old to know ``--version`` and one that is slow to answer count as running."""
+    """False when the program cannot run here: not executable, of another system, a library missing, a crash at its
+    start, or no answer in time. A build too old to know ``--version`` counts as running."""
     code = _sd_version(binary)[0]
-    return code is None or 0 <= code < 126
+    return code is not None and 0 <= code < 126
 
 
 def outdated_binary_message(binary: Path, repo: str, model_name: str) -> str | None:

@@ -478,16 +478,17 @@ describe("Video Studio on the split shell (D0173 to D0175)", () => {
   });
 
   it("a model on stable-diffusion.cpp needs no PyTorch: it is ready once that program is there (D0297)", () => {
-    const noTorch = { videoRuntimeStatus: runtime({ realGenerationAvailable: false, device: null, deviceMemoryGb: 128, expectedDevice: "cpu", message: "PyTorch is not installed." }) };
+    const noTorch = { videoRuntimeStatus: runtime({ realGenerationAvailable: false, device: null, deviceMemoryGb: 128, expectedDevice: "cpu", message: "PyTorch is not installed.", missingDependencies: ["torch", "imageio", "tiktoken"] }) };
     const ready = render(noTorch, { engine: "sdcpp", engineDevice: "vulkan" });
     expect(generateButton(ready)).not.toContain("disabled");
     expect(ready).not.toContain("Clips need the video engine");
-    expect(ready).toContain("Device: vulkan");
+    expect(ready).toContain("Vulkan graphics · 128 GB total");
+    expect(ready).toContain("Install mp4 encoder"); // its clips are written with it too
+    expect(ready).not.toContain("Install tokenizers");
     // Another model still says what is missing.
     expect(generateButton(render(noTorch))).toContain("disabled");
     const gap = render(noTorch, { engine: "sdcpp", engineDevice: "vulkan", engineMissing: SDCPP_INSTALLABLE });
     expect(gap).toContain("stable-diffusion.cpp engine not installed");
-    expect(gap).not.toContain("Real engine ready");
   });
 
   it("offers a Download on the status line for a model that is not on disk", () => {

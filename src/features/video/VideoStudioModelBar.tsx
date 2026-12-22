@@ -55,7 +55,7 @@ function RuntimeBanner({ p, m, section }: SectionProps & { section: "facts" | "a
       mp4EncoderMissing={m.mp4EncoderMissing}
       mlxVideoMissing={m.mlxVideoMissing}
       mlxVideoInstalledScaffold={m.mlxVideoInstalledScaffold}
-      missingTokenizerDeps={m.missingTokenizerDeps}
+      missingTokenizerDeps={p.selectedVideoVariant?.engine === "sdcpp" ? [] : m.missingTokenizerDeps}
       otherMissingDependencies={m.otherMissingDependencies}
       mlxVideoStatus={p.mlxVideoStatus}
       installingMlxVideo={p.installingMlxVideo}

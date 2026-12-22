@@ -3,7 +3,7 @@
  * happens to the words is in `typedWords.ts`; here is what the field needs: its text, its handlers and the note under
  * it. The words are also saved when the page is hidden, and leave with it when it closes.
  */
-import { createElement, useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type ReactNode } from "react";
+import { createElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type ReactNode } from "react";
 import { apiFetch } from "../../../api";
 import { createTypedWords, type FieldOptions, type TextOp } from "../typedWords";
 import type { StoryboardProject } from "../../../types";
@@ -72,7 +72,8 @@ export function useTypedText({ story, id, value, op, clean, onPause, show }: Typ
   const state = useSyncExternalStore(words.subscribe, read, read);
   const text = state?.text ?? value;
 
-  useEffect(() => words.attach(id, value, { op, clean, onPause }));
+  // As it draws, not after: a letter typed in between would find no field and be dropped.
+  useLayoutEffect(() => words.attach(id, value, { op, clean, onPause }));
   // The field goes away with words in it (no blur comes then): they are saved, not left behind.
   useEffect(() => () => words.leave(id), [words, id]);
 

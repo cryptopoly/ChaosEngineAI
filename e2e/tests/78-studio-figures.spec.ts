@@ -105,6 +105,30 @@ test.describe("ST-11: typed words save themselves", () => {
     await expect(page.locator(".unsaved-text")).toHaveCount(0);
   });
 
+  test("a brief typed the moment its field is drawn is saved, also while the project is read again", async ({ page, request }) => {
+    const project = await seedProject(request, { name: "First Letters" });
+    // The first letters come right after the field is drawn, before the page does anything else (a busy computer).
+    await page.addInitScript(() => {
+      const watch = new MutationObserver(() => {
+        const box = document.querySelector<HTMLTextAreaElement>('textarea[placeholder^="What the film is about"]');
+        if (!box) return;
+        watch.disconnect();
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(box, "A fox ");
+        box.dispatchEvent(new InputEvent("input", { bubbles: true }));
+      });
+      watch.observe(document, { childList: true, subtree: true });
+    });
+    await openProject(page, project.name, "Overview");
+    const brief = page.getByRole("textbox", { name: "Brief" });
+    await expect(brief).toHaveValue("A fox ");
+    // Another change, which the page reads while the words are typed and not saved.
+    await op(request, project.id, "edit_project", { name: "First Letters 2" });
+    await brief.press("End");
+    await page.keyboard.type("crosses a frozen lake.");
+    await expect.poll(async () => (await load(request, project.id)).plan?.brief).toBe("A fox crosses a frozen lake.");
+    await expect(brief).toHaveValue("A fox crosses a frozen lake.");
+  });
+
   test("words typed just before a reload are there after it", async ({ page, request }) => {
     const film = await seedProject(request, { name: "Typed Reload Film", shots: 1, prompt: "a gate" });
     await openProject(page, film.name, "Shots");

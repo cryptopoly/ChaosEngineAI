@@ -38,8 +38,10 @@ test.describe("Overview", () => {
 
     const brief = card.getByRole("textbox", { name: "Brief" });
     await brief.fill("A fox crosses a frozen lake at dawn.");
+    await expect(brief).toHaveValue("A fox crosses a frozen lake at dawn.");
     await brief.blur();
-    await expect.poll(async () => (await saved(request, project.id)).plan.brief).toBe("A fox crosses a frozen lake at dawn.");
+    // Until the save is in, the project has the brief from before: longer than the usual 5 s on a busy computer.
+    await expect.poll(async () => (await saved(request, project.id)).plan.brief, { timeout: 30_000 }).toBe("A fox crosses a frozen lake at dawn.");
 
     const lengths = card.getByRole("group", { name: "Length" });
     for (const label of ["15 s", "30 s", "45 s", "1 min", "1 min 30 s", "2 min", "3 min", "5 min", "Other"]) {

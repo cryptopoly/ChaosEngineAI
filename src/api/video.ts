@@ -135,10 +135,10 @@ export async function deleteVideoOutput(
  * are responsible for calling ``URL.revokeObjectURL`` when the component
  * unmounts.
  */
-export async function fetchVideoOutputBlobUrl(artifactId: string): Promise<string> {
+export async function fetchVideoOutputBlobUrl(artifactId: string, signal?: AbortSignal): Promise<string> {
   const response = await apiFetch(
     `/api/video/outputs/${encodeURIComponent(artifactId)}/file`,
-    { method: "GET" },
+    { method: "GET", signal },
   );
   if (!response.ok) {
     throw new Error(`Failed to load video (${response.status} ${response.statusText})`);

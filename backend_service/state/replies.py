@@ -102,14 +102,15 @@ STILL_WORKING_SECONDS = 10.0
 
 def on_own_thread(frames: Iterator[str], *, name: str, gone: threading.Event, stopped: Callable[[], bool],
                   behind_frame: Callable[[bool], str] | None = None, finished: Callable[[], None] | None = None,
-                  still_working: float | None = None) -> Iterator[str]:
+                  given: Callable[[str], None] | None = None, still_working: float | None = None) -> Iterator[str]:
     """Make ``frames`` on a thread of their own, starting now, and return the frames for the response to send.
 
     The reader can go away at any moment (Stop, a closed window, a lost connection). That sets ``gone`` and nothing
     else: ``frames`` always runs to its end here, so its saving and its clean-up happen once, and never in the server's
     event loop, which is where a dropped response would otherwise close it. ``stopped`` says whether the reply is still
     wanted, for an engine that lets it wait behind another one. ``behind_frame`` makes the frame that says it waits for
-    a stopped reply, and the one that says it no longer does. ``finished`` runs after the last frame.
+    a stopped reply, and the one that says it no longer does. ``finished`` runs after the last frame. ``given`` gets
+    each frame once it was given to a reader who is still there.
     ``still_working``: send ``STILL_WORKING_FRAME`` after this many seconds without a frame.
     """
     ready: queue.Queue[str | None] = queue.Queue()
@@ -141,6 +142,8 @@ def on_own_thread(frames: Iterator[str], *, name: str, gone: threading.Event, st
                 if frame is None:
                     return
                 yield frame
+                if given is not None and not gone.is_set():
+                    given(frame)
         finally:
             gone.set()
 
@@ -148,17 +151,23 @@ def on_own_thread(frames: Iterator[str], *, name: str, gone: threading.Event, st
 
 
 class StreamingReply(StreamingResponse):
-    """A streamed reply that sets ``gone`` when the response is over, whichever way: read to the end, or dropped by the
-    client. Nothing else says so in time: a dropped response is only forgotten, and its frames are closed whenever
-    Python next collects garbage."""
+    """A streamed reply that sets ``gone`` as soon as the client leaves, and when it was read to the end. Nothing else
+    says so in time: the response waits for its next frame before it ends, up to ``STILL_WORKING_SECONDS``, and then it
+    is only forgotten, so its frames are closed whenever Python next collects garbage."""
 
     def __init__(self, content: Any, *, gone: threading.Event, **kwargs: Any) -> None:
         super().__init__(content, **kwargs)
         self.gone = gone
 
     async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        async def receive_and_tell() -> Any:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                self.gone.set()
+            return message
+
         try:
-            await super().__call__(scope, receive, send)
+            await super().__call__(scope, receive_and_tell, send)
         finally:
             self.gone.set()
 

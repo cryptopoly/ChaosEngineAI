@@ -767,9 +767,23 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
     gen_start = time.perf_counter()
     session_id_for_cancel = session["id"]
 
+    # Set when the window that reads this turn is gone. A plain turn stops then; one with the studio tools goes on.
+    gone = threading.Event() if lead_project is not None else stop.event
+    words_given = threading.Event()  # the window got the first words of the reply
+
+    def _given(frame: str) -> None:
+        if not words_given.is_set() and frame.startswith('data: {"token"') and json.loads(frame[6:])["token"].strip():
+            words_given.set()
+
+    def _left_before_the_words() -> bool:
+        """The window that asked for this Retry still showed the old reply when it left, so nothing takes its place."""
+        return turn.replaces is not None and gone.is_set() and not words_given.is_set()
+
     def _cancel_requested() -> bool:
         # Stop in the app, or (a Keep going nudge) the run ended meanwhile: the user's new message wins.
-        return bool(kg_abort and kg_abort.is_set()) or stop.asked()
+        return bool(kg_abort and kg_abort.is_set()) or stop.asked() or _left_before_the_words()
+
+    counted.stopped = _cancel_requested
 
     # D-60, D0230: studio tools for a project lead's turn, with the approve-the-plan gate and the lead's rules.
     studio_registry = None
@@ -1264,7 +1278,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         has_reply = bool(full_text or full_reasoning or did_something)
         if turn.replaces is not None:  # only a reply with words, or a whole one that did something, replaces another
             has_reply = bool(full_text.strip()) or (cut is None and did_something)
-            if not has_reply and cut is None:
+            if not has_reply and cut is None and not _left_before_the_words():
                 failure = Failure(NO_WORDS)
                 turn_result["error"] = failure.text
         if failure is not None and not has_reply:
@@ -1343,7 +1357,8 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             # keeps its own reply. Stopped before anything was written: the message stays without a reply, as in the
             # window that stopped it (a project lead's thread always alternates, so there it is kept). A message sent
             # again has the old reply then.
-            if has_reply or (turn.replaces is None and (not cancelled or studio_gate is not None)):
+            if (has_reply and not _left_before_the_words()) or (
+                    turn.replaces is None and (not cancelled or studio_gate is not None)):
                 turn.answer(assistant_message)
             session["updatedAt"] = chaosengine._time_label()
             chaosengine._promote_session(session)
@@ -1420,13 +1435,13 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                    "modelMissing": bool(error) and loaded is None},
         ))
 
-    gone = threading.Event() if is_studio else stop.event
     if background:
         gone.set()  # a Keep going nudge: nobody relays this turn's frames
     turn_started(session_id_for_cancel)
     frames = on_own_thread(_turn_frames(), name=f"chat-turn-{session_id_for_cancel}", gone=gone,
                            stopped=_cancel_requested, behind_frame=_behind_frame,
-                           finished=_turn_finished if is_studio else None, still_working=STILL_WORKING_SECONDS)
+                           finished=_turn_finished if is_studio else None, given=_given,
+                           still_working=STILL_WORKING_SECONDS)
     if background:
         return None
     return StreamingResponse(

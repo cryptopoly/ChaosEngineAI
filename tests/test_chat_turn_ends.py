@@ -141,8 +141,8 @@ class StillWorkingTests(_Base):
         self.assertEqual(self.messages()[-1]["text"], "word0 word1 word2 word3 word4 ")
 
 
-class DroppedConnectionTests(_Base):
-    """A real server: only there does a dropped connection end the response from outside."""
+class Served:
+    """Goes before ``_Base``: a real server, since only there does a dropped connection end the response from outside."""
 
     def setUp(self):
         super().setUp()
@@ -179,6 +179,8 @@ class DroppedConnectionTests(_Base):
         response.close()
         connection.close()
 
+
+class DroppedConnectionTests(Served, _Base):
     def check_cut_reply(self):
         self.settled()
         messages = self.messages()

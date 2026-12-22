@@ -5,11 +5,15 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 import unittest
 from unittest import mock
 
+from backend_service.state import generation
+from backend_service.state.replies import reply_running
+from backend_service.tools import studio_live
 from tests.test_chat_state_lock import VARIANT, GatedRuntime, _Lock
-from tests.test_chat_turn_ends import WAIT, _Base
+from tests.test_chat_turn_ends import WAIT, Served, _Base
 
 
 class _Thread(_Base):
@@ -181,6 +185,50 @@ class RetryTests(_Thread):
         self.runtime.words, self.runtime.pause = 3, 0
         events = self.stream("question 3", replaces=self.shown_from(3))
         self.assertEqual([e["token"] for e in events if "token" in e], ["word0 ", "word1 word2 "])
+
+
+class LeavingWindowTests(Served, _Thread):
+    """The window that asked for a Retry is reloaded or closed, or loses its connection."""
+
+    def leave(self, *, wait_for, first_words=None):
+        """Ask for a Retry of the first question, leave, and let the engine write."""
+        self.runtime.hold = hold = threading.Event()
+        self.runtime.words, self.runtime.pause = 60, 0.02
+        self.addCleanup(hold.set)
+        if first_words:
+            hold.set()
+        self.start_and_drop("/api/chat/generate/stream", {
+            "sessionId": self.session_id, "prompt": "question 0", "replaces": self.shown_from(0), "messageId": "new"},
+            wait_for=wait_for)
+        left = time.monotonic()
+        while reply_running(self.state, self.session_id) and time.monotonic() < left + 1:
+            time.sleep(0.01)
+        took = time.monotonic() - left
+        hold.set()
+        self.settled()
+        return took
+
+    def test_before_the_first_word_nothing_saved_changes(self):
+        took = self.leave(wait_for="prompt_eval")
+        self.assertEqual((self.saved(), self.messages()), (self.before, self.before))
+        self.assertLess(took, 1)  # known at once, not with the next sign of life
+
+    def test_after_the_first_word_the_new_reply_takes_the_place(self):
+        self.leave(wait_for='"token"', first_words=True)
+        self.assertEqual([m["id"] for m in self.saved()], ["new", "new-reply"])
+        self.assertEqual(self.saved()[-1]["cut"], {"reason": "stopped"})
+
+    def test_words_that_no_window_was_given_change_nothing(self):
+        """The window leaves while the first word is on its way to it."""
+        captured = {}
+        with mock.patch.object(generation, "StreamingResponse", lambda body, **kw: captured.update(body=body, **kw)):
+            self.runtime.words, self.runtime.pause = 60, 0.02
+            self.state.generate_stream(generation.GenerateRequest(
+                sessionId=self.session_id, prompt="question 0", replaces=self.shown_from(0)))
+        self.wait_until(lambda: "word0" in (studio_live.partial(self.session_id) or {}).get("text", ""), "the first word")
+        captured["gone"].set()
+        self.settled()
+        self.assertEqual(self.saved(), self.before)
 
 
 class OneReplyAtATimeTests(_Thread):

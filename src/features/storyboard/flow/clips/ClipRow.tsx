@@ -11,7 +11,9 @@ import type { TFn } from "../../qualityText";
 import {
   canMakeClip,
   clipChoices,
+  lostFiles,
   makesPicture,
+  ownFootage,
   pickedPicture,
   pictureChoices,
   shotSize,
@@ -21,7 +23,8 @@ import {
   type SizeKind,
   type TimeFigure,
 } from "../pictures/makingLogic";
-import { FlowTile, MakingTile, MoreTile, timeText } from "../pictures/parts";
+import { LostNote } from "../pictures/LostNote";
+import { FileMissing, FlowTile, MakingTile, MoreTile, timeText } from "../pictures/parts";
 import { SizeSwitch } from "./SizeSwitch";
 import { WriterPick } from "../rest/DoTheRest";
 import { isWriterPick } from "../rest/restLogic";
@@ -63,6 +66,10 @@ export interface ClipRowProps {
    * picture check found wrong). */
   onLinesVoice?: (lineIds: string[]) => void;
   onRemake?: () => void;
+  /** The shot lost its clip, and its picture's file is gone too (ST-7, `useLostPictures`). */
+  pictureLost?: boolean;
+  /** The shot editor, where a missing file is pointed at. */
+  onEdit: () => void;
 }
 
 export function ClipRow(props: ClipRowProps) {
@@ -71,7 +78,9 @@ export function ClipRow(props: ClipRowProps) {
   const tf = t as unknown as TFn;
   const title = shot.title || t("board.shot.untitled", { defaultValue: "Shot {n}", n: number });
   const clips = clipChoices(shot, quality);
-  const source = pickedPicture(shot);
+  const gone = new Set(props.pictureLost ? [shot.id] : []);
+  const lost = lostFiles(shot, gone);
+  const source = pickedPicture(shot, gone);
   const sourceNumber = source ? pictureChoices(shot, quality).find((p) => p.picked)?.number ?? null : null;
   const size = shotSize(shot);
   const locked = shot.locked ? t("flow.clips.row.locked", { defaultValue: "Shot {n} is locked. Unlock it in Shots to make clips.", n: number }) : null;
@@ -81,7 +90,7 @@ export function ClipRow(props: ClipRowProps) {
     ? makeOff === hold ? t("flow.make.whyLead", { defaultValue: "Do the rest is running" }) : t("flow.clips.more.whyModel", { defaultValue: "Needs a clip model" })
     : locked ? t("flow.make.whyLocked", { defaultValue: "The shot is locked" }) : null;
   const sizeOff = hold ?? locked;
-  const can = canMakeClip(shot);
+  const can = canMakeClip(shot, gone);
   const needsPicture = makesPicture(shot) && !source;
 
   let from: React.ReactNode;
@@ -100,7 +109,8 @@ export function ClipRow(props: ClipRowProps) {
         </span>
       </>
     );
-  } else from = <span className="muted-text">{t("flow.clips.row.noPicture", { defaultValue: "No picked picture yet." })}</span>;
+  } else if (lost.picture) from = <span><FileMissing /></span>;
+  else from = <span className="muted-text">{t("flow.clips.row.noPicture", { defaultValue: "No picked picture yet." })}</span>;
 
   const clipName = (clip: ClipChoice) =>
     clip.picture > 0
@@ -121,7 +131,7 @@ export function ClipRow(props: ClipRowProps) {
     body = (
       <div className="flow-make__tiles">
         {clips.map((clip) => (
-          <FlowTile key={clip.take.id} projectId={project.id} take={clip.take} kind="clip" name={clipName(clip)} picked={clip.picked} caption
+          <FlowTile key={clip.take.id} projectId={project.id} take={clip.take} kind="clip" name={clipName(clip)} picked={clip.picked} lost={lost.clip && clip.picked} caption
             disabled={busy || hold !== null} disabledTitle={hold ?? undefined}
             badges={<>
               {clip.size === "draft"
@@ -176,6 +186,19 @@ export function ClipRow(props: ClipRowProps) {
       </div>
       <div className="flow-make__meta">
         {body}
+        {!lost.clip ? null : ownFootage(shot) ? (
+          <LostNote text={t("flow.missing.footage", { defaultValue: "The file of your footage is missing." })} onFind={props.onEdit} />
+        ) : needsPicture ? (
+          <LostNote text={t("flow.missing.both", { defaultValue: "The files of this clip and its picture are missing. Make the picture again first." })} onFind={props.onEdit}>
+            <button type="button" className="secondary-button" onClick={props.onGoPictures}>{t("flow.clips.goPictures", { defaultValue: "Go to Pictures" })}</button>
+          </LostNote>
+        ) : (
+          <LostNote text={t("flow.missing.clip", { defaultValue: "The file of this clip is missing." })} onFind={props.onEdit}>
+            <button type="button" className="secondary-button" disabled={off !== null || busy} title={off ?? undefined} onClick={props.onRetry}>
+              {t("flow.missing.makeClip", { defaultValue: "Make a new clip" })}
+            </button>
+          </LostNote>
+        )}
         {failure ? (
           <div className="callout warning flow-make__notice" role="note">
             <span>{failureSentence(tf, failure)}</span>

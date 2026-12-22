@@ -14,6 +14,7 @@ import { useProjectEstimate } from "../useProjectEstimate";
 import type { UseStoryboardResult } from "../useStoryboard";
 import { batchArgs, batchRuns, destinationOf, focusSongSection, opensSongSection, type RailStage } from "./stageLogic";
 import { useStageNames } from "./StageRail";
+import { useLostPictures } from "../flow/pictures/useLostPictures";
 import "./guide.css";
 import { useLeadHold } from "../lead/LeadHold";
 import { ScoreAction } from "./ScoreAction";
@@ -44,7 +45,8 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
   const { names } = useStageNames();
   const action = shown.stage.action ?? null;
   const destination = action ? destinationOf(action, shown.stage.id) : null;
-  const batch = destination?.kind === "batch" ? batchArgs(destination.batch, project, guide) : null;
+  const gone = useLostPictures(project);
+  const batch = destination?.kind === "batch" ? batchArgs(destination.batch, project, guide, gone) : null;
   const running = story.batch?.state === "queued" || story.batch?.state === "running" || story.batch?.state === "paused";
   // FU-474, as on the run bar: with no model installed for the work, Make stays off and says why.
   // Priced as the batch it starts (m1): Make the pictures names the picture model only, never the clip model.
@@ -88,7 +90,7 @@ export function StagePanel({ shown, guide, project, timeline, story, onTab, curr
   function act() {
     if (!destination) return;
     if (destination.kind === "resume") void story.resumeBatch?.();
-    else if (destination.kind === "batch" && batch) void startRuns(batchRuns(destination.batch, project, guide));
+    else if (destination.kind === "batch" && batch) void startRuns(batchRuns(destination.batch, project, guide, gone));
     onTab(destination.tab);
     if (action && opensSongSection(action)) focusSongSection();
   }

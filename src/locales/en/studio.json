@@ -4503,6 +4503,16 @@
     "make": {
       "whyLead": "Do the rest is running",
       "whyLocked": "The shot is locked"
+    },
+    "missing": {
+      "badge": "File missing",
+      "find": "Find the file",
+      "picture": "The file of this picture is missing.",
+      "makePicture": "Make a new picture",
+      "clip": "The file of this clip is missing.",
+      "makeClip": "Make a new clip",
+      "both": "The files of this clip and its picture are missing. Make the picture again first.",
+      "footage": "The file of your footage is missing."
     }
   },
   "colourFinish": {

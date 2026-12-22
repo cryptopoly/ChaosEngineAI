@@ -283,7 +283,7 @@ describe("the Clips step", () => {
     const props: ClipRowProps = {
       project: { id: "p" } as never, shot: s, number: 1, quality, slots: [], failure: null, count: 2, onCount: vi.fn(),
       perClip: { seconds: 40, measured: false }, perFullClip: { seconds: 90, measured: false }, hold: null, makeOff: null, busy: false,
-      onSize: vi.fn(), onPick: vi.fn(), onMore: vi.fn(), onFull: vi.fn(), onRetry: vi.fn(), onOpen: vi.fn(), onTakes: vi.fn(), onGoPictures: vi.fn(),
+      onSize: vi.fn(), onPick: vi.fn(), onMore: vi.fn(), onFull: vi.fn(), onRetry: vi.fn(), onOpen: vi.fn(), onTakes: vi.fn(), onGoPictures: vi.fn(), onEdit: vi.fn(),
     };
     const html = renderToStaticMarkup(<ClipRow {...props} />);
     expect(html).toContain("Starts from picture 1.");
@@ -301,7 +301,7 @@ describe("the Clips step", () => {
     const props = {
       project: { id: "p" } as never, shot: s, number: 2, quality, slots: [], failure: null, count: 2, onCount: vi.fn(),
       perClip: null, perFullClip: null, hold: null, makeOff: null, busy: false,
-      onSize: vi.fn(), onPick: vi.fn(), onMore: vi.fn(), onFull: vi.fn(), onRetry: vi.fn(), onOpen: vi.fn(), onTakes: vi.fn(), onGoPictures: vi.fn(),
+      onSize: vi.fn(), onPick: vi.fn(), onMore: vi.fn(), onFull: vi.fn(), onRetry: vi.fn(), onOpen: vi.fn(), onTakes: vi.fn(), onGoPictures: vi.fn(), onEdit: vi.fn(),
     } as ClipRowProps;
     const html = renderToStaticMarkup(<ClipRow {...props} />);
     expect(html).toContain(">New clips<");

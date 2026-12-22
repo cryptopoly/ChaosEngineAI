@@ -1,15 +1,16 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { API_BASE, TOKEN, openProject, openProjectTab, seedProject } from "./helpers";
-import { loadFilm, mockVariationRuns, op, sampleFilm } from "./variationsMocks";
+import { loadFilm, mockVariationRuns, op, sampleFilm, type Film } from "./variationsMocks";
 
 // Full review, Studio Projects and Do the rest: what the owner sees while a run works on the film and after it.
 // ST-2: the Song stage shows for every film whose shot list is a music video's, however it was started.
 // ST-3: while Do the rest holds the project, its own Stop is the one way to stop.
 // ST-4: after Stop the screen says what is still being finished, then that the run is paused.
 // ST-5: no second Make while a run started by hand works.
+// ST-7: a shot whose files are gone says so on its row and can be made again; a clip that is there stays in the film.
 // ST-8: Redo all shots asks first when pictures or clips would leave the film.
 // The run's backend has no model, so a run at work is served by route mocks of the project's batches and of the run's
 // snapshot, as in spec 55.
@@ -157,6 +158,47 @@ test("ST-5: no second Make while a run started by hand works", async ({ page, re
   await look(page, "st5-run-by-hand");
   batch.batch = batchOf(ids, "still", "cancelled", { finishedAt: Date.now() / 1000 });
   await expect(panel.getByRole("button", { name: "Make a picture for the 3 shots without one" })).toBeVisible({ timeout: 15_000 });
+});
+
+/** Remove a file of the take in use from the film's folder, as a disk clean-up would. */
+function lose(film: Film, index: number, kind: "still" | "clip"): void {
+  const shot = film.shots[index];
+  const rel = shot.takes.find((take) => take.id === shot.activeTake)![kind]!;
+  const home = path.resolve(process.cwd(), ".run", "home");
+  const hit = (readdirSync(home, { recursive: true }) as string[]).find((file) => file.endsWith(path.join(film.id, "project.json")));
+  unlinkSync(path.join(home, path.dirname(hit!), rel));
+}
+
+test("ST-7: a shot whose files are gone says so and can be made again; a clip that is there stays in the film", async ({ page, request }) => {
+  const film = await sampleFilm(request, "Lost Files Film");
+  const runs = await mockVariationRuns(page, film);
+  lose(film, 0, "clip"); // only its clip: a new one is made from its picture
+  lose(film, 1, "clip"); // both: the picture first
+  lose(film, 1, "still");
+  lose(film, 2, "still"); // only its picture: the film plays its clip as before
+  await openProject(page, film.name, "Pictures");
+  const pictures = page.locator("#project-panel-pictures");
+  await expect(pictures.getByText("3 of 4 shots have a picked picture.")).toBeVisible();
+  const picture = pictures.locator("[data-shot-row]").nth(1);
+  await expect(picture).toContainText("The file of this picture is missing.");
+  await expect(picture.getByText("File missing", { exact: true })).toBeVisible();
+  await look(page, "st7-pictures");
+  await expect(pictures.getByRole("button", { name: "Make a picture for the 1 shot without one" })).toBeEnabled();
+  await picture.getByRole("button", { name: "Find the file" }).click();
+  await expect(page.getByText("Point the missing take at a new file.")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await openProjectTab(page, "Clips");
+  const clips = page.locator("#project-panel-clips");
+  await expect(clips.getByText("2 of 4 shots have a clip in the film.")).toBeVisible();
+  const rows = clips.locator("[data-shot-row]");
+  await expect(rows.nth(1)).toContainText("The files of this clip and its picture are missing. Make the picture again first.");
+  await expect(rows.nth(2)).not.toContainText("missing");
+  await look(page, "st7-clips");
+  await expect(clips.getByRole("button", { name: "Make a clip for the 1 shot without one" })).toBeEnabled();
+  await rows.nth(0).getByRole("button", { name: "Make a new clip" }).click();
+  await expect.poll(() => runs.starts.length).toBe(1);
+  expect(runs.starts[0]).toMatchObject({ what: "clip", shotIds: [film.shots[0].id] });
 });
 
 test("ST-8: Redo all shots asks first, with what leaves the film, and only then writes", async ({ page, request }) => {

@@ -4503,6 +4503,16 @@
     "make": {
       "whyLead": "“Fazer o resto” está em andamento",
       "whyLocked": null
+    },
+    "missing": {
+      "badge": "Arquivo ausente",
+      "find": "Localizar o arquivo",
+      "picture": "O arquivo desta imagem está ausente.",
+      "makePicture": "Criar uma nova imagem",
+      "clip": "O arquivo deste clipe está ausente.",
+      "makeClip": "Criar um novo clipe",
+      "both": "Os arquivos deste clipe e da imagem dele estão ausentes. Refaça a imagem primeiro.",
+      "footage": "O arquivo da sua filmagem está ausente."
     }
   },
   "colourFinish": {

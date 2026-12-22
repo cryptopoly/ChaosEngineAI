@@ -4503,6 +4503,16 @@
     "make": {
       "whyLead": "«Hacer el resto» está en marcha",
       "whyLocked": null
+    },
+    "missing": {
+      "badge": "Falta el archivo",
+      "find": "Buscar el archivo",
+      "picture": "Falta el archivo de esta imagen.",
+      "makePicture": "Crear una imagen nueva",
+      "clip": "Falta el archivo de este clip.",
+      "makeClip": "Crear un clip nuevo",
+      "both": "Faltan los archivos de este clip y de su imagen. Vuelve a crear primero la imagen.",
+      "footage": "Falta el archivo de tu metraje."
     }
   },
   "colourFinish": {

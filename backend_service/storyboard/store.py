@@ -289,18 +289,21 @@ def _encode(project: Project) -> bytes:
     return json.dumps(dump(project), indent=1, ensure_ascii=False).encode("utf-8")
 
 
+def has_file(folder: Path, rel: str) -> bool:
+    try:
+        inside(folder, rel)
+    except MediaError:
+        return False
+    return True
+
+
 def check_media(project: Project, folder: Path) -> None:
-    """Mark shots and clips whose active files are gone ``missing``; bring them back when the files return."""
+    """Mark shots and clips whose active files are gone ``missing``; bring them back when the files return. A shot
+    plays its clip, so a lost picture beside a clip that is there takes nothing out of the film (ST-7)."""
     for shot in project.shots:
         take = shot.active()
-        rels = [r for r in ((take.still, take.clip) if take else ()) if r]
-        gone = False
-        for rel in rels:
-            try:
-                inside(folder, rel)
-            except MediaError:
-                gone = True
-        if gone:
+        playing = (take.clip or take.still) if take else None
+        if playing and not has_file(folder, playing):
             shot.status = "missing"
         elif shot.status == "missing":
             shot.status = "done" if take else "idle"

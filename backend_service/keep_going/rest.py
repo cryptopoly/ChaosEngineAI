@@ -843,6 +843,9 @@ class RestAdapter:
 
         if current in ("pictures", "clips") and film.batch_paused:  # Carry on: only its steps left are made (ST-4)
             return View(**base, act=lambda req: rest_stop.resume_paused(req, self.store(), project.id, film.batch_paused))
+        gone = film.files_gone() if current in ("pictures", "clips") else None
+        if gone:  # a picture the person chose or their own footage is not replaced by the run (ST-7)
+            return View(**base, before_nudge=(FAILED, gone))
         if current == "pictures" and checks_to_fix(project, self._can_write):
             return View(**base, act=lambda req: fix_checks(req, self.store(), project.id, self._can_write,
                                                            self._rewrite))

@@ -82,8 +82,6 @@ def _why_not(shot: Shot, what: str, take_id: str | None = None) -> str | None:
     """Why this shot cannot get that kind of variation, with ``{n}`` for its number; None when it can."""
     if shot.startFrom == "upload":
         return "Shot {n} is an upload. Import another clip for it instead."
-    if shot.status == "missing":
-        return "Shot {n} has lost its files. Bring them back first."
     if what == "more-stills":
         if shot.startFrom != "generate":
             return "Shot {n} does not start from a picture it makes, so there is no picture to make again."
@@ -94,6 +92,8 @@ def _why_not(shot: Shot, what: str, take_id: str | None = None) -> str | None:
             if take_id:
                 return "That take of shot {n} has no picture. Pick a take that has one."
             return "Shot {n} has no picture yet. Make its picture first, then ask for more clips."
+        if shot.status == "missing" and take is shot.active() and not take.clip:
+            return "Shot {n}'s picture file is missing. Make its picture again first."
     return None
 
 

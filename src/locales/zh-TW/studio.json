@@ -4503,6 +4503,16 @@
     "make": {
       "whyLead": "「完成剩下的」正在執行",
       "whyLocked": null
+    },
+    "missing": {
+      "badge": "檔案遺失",
+      "find": "尋找檔案",
+      "picture": "此圖片的檔案遺失。",
+      "makePicture": "製作新圖片",
+      "clip": "此片段的檔案遺失。",
+      "makeClip": "製作新片段",
+      "both": "此片段及其圖片的檔案遺失。請先重新製作圖片。",
+      "footage": "你的素材檔案遺失。"
     }
   },
   "colourFinish": {

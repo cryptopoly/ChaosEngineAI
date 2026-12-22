@@ -111,6 +111,8 @@ export interface FlowTileProps {
   /** "Picture 2", "Clip 1 · from picture 2". */
   name: string;
   picked: boolean;
+  /** Its file is gone (ST-7): the tile says so where it would say In the film. */
+  lost?: boolean;
   badges?: ReactNode;
   disabled?: boolean;
   /** Why picking is off (the lead holds the project). */
@@ -123,14 +125,19 @@ export interface FlowTileProps {
   caption?: boolean;
 }
 
+export function FileMissing() {
+  const { t } = useTranslation("studio");
+  return <span className="badge warning">{t("flow.missing.badge", { defaultValue: "File missing" })}</span>;
+}
+
 /** A picture or a clip: a click picks it for the film; the corner opens it large. A clip plays muted on hover. */
-export function FlowTile({ projectId, take, kind, name, picked, badges, disabled, disabledTitle, onPick, onOpen, tools, caption = false }: FlowTileProps) {
+export function FlowTile({ projectId, take, kind, name, picked, lost = false, badges, disabled, disabledTitle, onPick, onOpen, tools, caption = false }: FlowTileProps) {
   const { t } = useTranslation("studio");
   const [playing, setPlaying] = useState(false);
   const play = (on: boolean) => setPlaying(on && kind === "clip" && motionAllowed());
   const marks = (
     <span className={caption ? "flow-tile__caption" : "flow-tile__badges"}>
-      {picked ? <span className="badge accent">{t("flow.pictures.tile.inFilm", { defaultValue: "In the film" })}</span> : null}
+      {lost ? <FileMissing /> : picked ? <span className="badge accent">{t("flow.pictures.tile.inFilm", { defaultValue: "In the film" })}</span> : null}
       {badges}
     </span>
   );

@@ -31,9 +31,22 @@ export function makesPicture(shot: Pick<StoryboardShot, "startFrom">): boolean {
   return shot.startFrom === "generate";
 }
 
-/** A shot whose files are there and that is not an upload: something can be made for it. */
-function workable(shot: StoryboardShot): boolean {
-  return shot.startFrom !== "upload" && shot.status !== "missing";
+const NONE: ReadonlySet<string> = new Set();
+
+/**
+ * What the shot has in the film but whose file is gone (ST-7). `missing` (`store.check_media`) says what it plays is
+ * gone: its clip, or its picture when it has no clip. `gone`: the shots whose picture is gone too (`useLostPictures`).
+ */
+export function lostFiles(shot: StoryboardShot, gone: ReadonlySet<string> = NONE): { clip: boolean; picture: boolean } {
+  if (shot.status !== "missing") return { clip: false, picture: false };
+  const clip = Boolean(activeTakeOf(shot)?.clip);
+  return { clip, picture: !clip || gone.has(shot.id) };
+}
+
+/** What the shot plays is the owner's own footage: when its file is gone it is found again, never made (ST-7). */
+export function ownFootage(shot: StoryboardShot): boolean {
+  const take = activeTakeOf(shot);
+  return shot.startFrom === "upload" || (Boolean(take?.clip) && take?.origin === "upload");
 }
 
 /** Words to make a picture from: a shot with none is left out of Make (the Shots step says so). */
@@ -46,19 +59,22 @@ export function hasAnyPicture(shot: Pick<StoryboardShot, "takes">): boolean {
   return shot.takes.some((take) => Boolean(take.still));
 }
 
-/** Shots "Make every missing picture" works on: they make their own picture, have words, and have no picture yet. */
-export function missingPictureIds(shots: readonly StoryboardShot[]): string[] {
-  return shots.filter((s) => makesPicture(s) && workable(s) && !s.locked && hasWords(s) && !hasAnyPicture(s)).map((s) => s.id);
+/** Shots "Make every missing picture" works on: they make their own picture, have words, and have no picture yet, or
+ *  lost the file of the one in the film. */
+export function missingPictureIds(shots: readonly StoryboardShot[], gone?: ReadonlySet<string>): string[] {
+  return shots
+    .filter((s) => makesPicture(s) && !s.locked && hasWords(s) && (!hasAnyPicture(s) || lostFiles(s, gone).picture))
+    .map((s) => s.id);
 }
 
 /**
  * The Pictures step counts a shot done when it has a picture in the film, or needs none (`stages.has_picture`). A clip
  * made here is not a picture; the owner's own clip is their footage, so it counts.
  */
-export function hasPictureInFilm(shot: StoryboardShot): boolean {
+export function hasPictureInFilm(shot: StoryboardShot, gone?: ReadonlySet<string>): boolean {
   if (shot.startFrom === "text" || shot.startFrom === "previous-shot") return true;
   const take = activeTakeOf(shot);
-  return Boolean(take && (take.still || (take.clip && take.origin === "upload")));
+  return Boolean(pickedPicture(shot, gone) || (take?.clip && take.origin === "upload"));
 }
 
 // ---- pictures ----
@@ -116,10 +132,10 @@ export function pictureChoices(shot: StoryboardShot, quality?: Pick<StoryboardQu
     });
 }
 
-/** The take holding the picked picture, or null. */
-export function pickedPicture(shot: StoryboardShot): StoryboardTake | null {
+/** The take holding the picked picture, or null: also when its file is gone, since no clip can start from it. */
+export function pickedPicture(shot: StoryboardShot, gone?: ReadonlySet<string>): StoryboardTake | null {
   const take = activeTakeOf(shot);
-  return take?.still ? take : null;
+  return take?.still && !lostFiles(shot, gone).picture ? take : null;
 }
 
 // ---- clips ----
@@ -187,21 +203,21 @@ export function allSize(shots: readonly Pick<StoryboardShot, "clipSize">[]): Siz
 
 /**
  * A clip can be made for the shot: from its picked picture when it makes its own, else from text or the shot before.
- * Uploads, shots with lost files and locked shots get none.
+ * Uploads and locked shots get none.
  */
-export function canMakeClip(shot: StoryboardShot): boolean {
-  if (!workable(shot) || shot.locked) return false;
-  return makesPicture(shot) ? pickedPicture(shot) !== null : true;
+export function canMakeClip(shot: StoryboardShot, gone?: ReadonlySet<string>): boolean {
+  if (shot.startFrom === "upload" || shot.locked) return false;
+  return makesPicture(shot) ? pickedPicture(shot, gone) !== null : true;
 }
 
-/** The shot has a clip in the film. */
+/** The shot has a clip in the film, and its file is there. */
 export function hasClipInFilm(shot: StoryboardShot): boolean {
-  return Boolean(activeTakeOf(shot)?.clip);
+  return Boolean(activeTakeOf(shot)?.clip) && !lostFiles(shot).clip;
 }
 
-/** Shots "Make every missing clip" works on: a clip can be made and none is in the film. */
-export function missingClipIds(shots: readonly StoryboardShot[]): string[] {
-  return shots.filter((shot) => canMakeClip(shot) && !hasClipInFilm(shot)).map((shot) => shot.id);
+/** Shots "Make every missing clip" works on: a clip can be made and none is in the film. Lost footage is not one. */
+export function missingClipIds(shots: readonly StoryboardShot[], gone?: ReadonlySet<string>): string[] {
+  return shots.filter((shot) => canMakeClip(shot, gone) && !hasClipInFilm(shot) && !ownFootage(shot)).map((shot) => shot.id);
 }
 
 /** Shot ids split by the size their clips are made at (each size is its own run). */

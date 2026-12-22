@@ -123,6 +123,10 @@ class FilmState:
     needs_clip: list[int] = field(default_factory=list)
     needs_redo: list[int] = field(default_factory=list)  # stale (inputs changed) or failed
     missing_files: list[int] = field(default_factory=list)
+    # Of those (ST-7): a picture that is gone, footage of the owner's own that is, and whether nothing made is left.
+    lost_pictures: list[int] = field(default_factory=list)
+    lost_footage: list[int] = field(default_factory=list)
+    all_gone: bool = False
     takes: int = 0
     music: bool = False
     voice: bool = False
@@ -173,6 +177,22 @@ class FilmState:
     def extra_shots(self, target: float) -> int:
         average = self.seconds / self.shots if self.shots else 4.0
         return max(1, round((target - self.seconds) / max(average, 0.5)))
+
+    def files_gone(self) -> str | None:
+        """Why a run stops over files that are gone (ST-7), or None: a picture the person chose and their own footage
+        are never replaced by a run, and a film with none of its files left is most likely on a drive that is not
+        there. A lost clip whose picture is there is made again from it."""
+        if self.all_gone:
+            return ("None of the film's pictures and clips can be found. If they were moved, or are on a drive that is "
+                    "not connected, bring them back, then carry on. To make them again, use the Pictures and Clips steps.")
+        for shots, what, way in (
+                (self.lost_pictures, "picture", "or make a new picture on the Pictures step"),
+                (self.lost_footage, "footage", "on the Clips step")):
+            if shots:
+                many = len(shots) > 1
+                return (f"The {what} of shot{'s' if many else ''} {_numbers(shots)} cannot be found. Find the "
+                        f"file{'s' if many else ''} {way}, then carry on.")
+        return None
 
     def lacks(self, goal: str) -> list[str]:
         """What is still missing, as short phrases, in the order the work is done."""
@@ -238,10 +258,13 @@ class FilmState:
                     "the shot_id and fields {stillPrompt, motionPrompt} for each shot, in the story of the brief "
                     "(motionPrompt: what moves, the camera, the sounds heard; never music). "
                     "Then generate.")
+        gone = self.files_gone()
+        if gone:
+            return f"Tell the user, and make none of it again by yourself: {gone}"
         if self.missing_files:
-            return (f"Shot {_numbers(self.missing_files)}{self._ids(self.missing_files)} lost its files: "
-                    "storyboard_generate with shot_ids for "
-                    "those shots, or ask the user.")
+            return (f"Shot {_numbers(self.missing_files)}{self._ids(self.missing_files)} lost its clip file: "
+                    f"storyboard_generate with project_id {pid}, what \"clip\" and shot_ids for those "
+                    "shots, then wait_for_job.")
         if self.needs_still:
             return (f"storyboard_generate with project_id {pid}, what \"still\" (shots {_numbers(self.needs_still)})"
                     f"{self._ids(self.needs_still)}, "
@@ -348,11 +371,12 @@ def _render_state(folder: Path, newest_change: float) -> tuple[str, str | None, 
 def film_state(project: Any, folder: Path) -> FilmState:
     """Read one loaded project (``storyboard.models.Project``) and its folder."""
     from backend_service.storyboard.batch_queue import superseded
+    from backend_service.storyboard.store import has_file
 
     shots = sorted(project.shots, key=lambda s: s.order)
     state = FilmState(project_id=project.id, name=project.name, revision=project.revision, shots=len(shots),
                       seconds=sum(float(s.seconds) for s in shots), shot_ids=[s.id for s in shots])
-    newest = 0.0
+    newest, left = 0.0, False  # ``left``: a file of something made is still there
     for number, shot in enumerate(shots, start=1):
         state.takes += len(shot.takes)
         newest = max([newest, *(t.createdAt for t in shot.takes)])
@@ -362,12 +386,20 @@ def film_state(project: Any, folder: Path) -> FilmState:
             state.no_prompt.append(number)
         if shot.status == "missing":
             state.missing_files.append(number)
+            has_picture = bool(take and take.still and has_file(folder, take.still))
+            left = left or has_picture
+            if shot.startFrom == "upload" or take and take.clip and take.origin == "upload":
+                state.lost_footage.append(number)
+            elif shot.startFrom == "generate" and take and take.still and not has_picture:
+                state.lost_pictures.append(number)
         elif shot.status in ("stale", "failed") or shot.redo:
             state.needs_redo.append(number)
         elif take is None or not take.still and not take.clip:
             (state.needs_still if shot.startFrom == "generate" else state.needs_clip).append(number)
         elif not take.clip:
             state.needs_clip.append(number)
+        left = left or take is not None and shot.status != "missing"
+    state.all_gone = len(state.missing_files) > 1 and not left
     ok_audio = [a for a in project.audio if a.status == "ok"]
     state.music = any(a.kind == "music" for a in ok_audio) or project.song is not None
     state.voice = any(a.kind == "voice" for a in ok_audio)

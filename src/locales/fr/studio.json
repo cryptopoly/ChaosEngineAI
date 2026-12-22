@@ -4503,6 +4503,16 @@
     "make": {
       "whyLead": "« Faire le reste » est en cours",
       "whyLocked": null
+    },
+    "missing": {
+      "badge": "Fichier manquant",
+      "find": "Retrouver le fichier",
+      "picture": "Le fichier de cette image est introuvable.",
+      "makePicture": "Créer une nouvelle image",
+      "clip": "Le fichier de ce clip est introuvable.",
+      "makeClip": "Créer un nouveau clip",
+      "both": "Les fichiers de ce clip et de son image sont introuvables. Refaites d'abord l'image.",
+      "footage": "Le fichier de votre séquence est introuvable."
     }
   },
   "colourFinish": {

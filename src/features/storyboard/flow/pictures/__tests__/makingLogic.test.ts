@@ -77,14 +77,13 @@ describe("clips of a shot", () => {
     ]);
   });
 
-  it("can make a clip from a picked picture, from text or the shot before; never for uploads, lost or locked shots", () => {
+  it("can make a clip from a picked picture, from text or the shot before; never for uploads or locked shots", () => {
     expect(canMakeClip(shot([take("t", 1, "p", null)], { activeTake: "t" }))).toBe(true);
     expect(canMakeClip(shot([]))).toBe(false);
     expect(canMakeClip(shot([], { startFrom: "text" }))).toBe(true);
     expect(canMakeClip(shot([], { startFrom: "previous-shot" }))).toBe(true);
     expect(canMakeClip(shot([], { startFrom: "upload" }))).toBe(false);
     expect(canMakeClip(shot([], { startFrom: "text", locked: true }))).toBe(false);
-    expect(canMakeClip(shot([], { startFrom: "text", status: "missing" }))).toBe(false);
   });
 
   it("splits the missing clips by each shot's size, and reads the size for every shot", () => {

@@ -4503,6 +4503,16 @@
     "make": {
       "whyLead": "„Den Rest erledigen“ läuft",
       "whyLocked": null
+    },
+    "missing": {
+      "badge": "Datei fehlt",
+      "find": "Datei suchen",
+      "picture": "Die Datei dieses Bildes fehlt.",
+      "makePicture": "Neues Bild erstellen",
+      "clip": "Die Datei dieses Clips fehlt.",
+      "makeClip": "Neuen Clip erstellen",
+      "both": "Die Dateien dieses Clips und seines Bildes fehlen. Erstelle zuerst das Bild neu.",
+      "footage": "Die Datei deines Materials fehlt."
     }
   },
   "colourFinish": {

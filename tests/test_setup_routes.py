@@ -1244,11 +1244,12 @@ class InstallGpuBundleTests(unittest.TestCase):
         )
         self._env_patch.start()
 
-        # Reset the module-global job state so tests don't see leftover
-        # state from a previous case.
+        # A job record for this test alone: one left running would be seen by every test after it.
         import backend_service.routes.setup as setup_module
         self._setup_module = setup_module
-        setup_module.gpu_bundle._GPU_BUNDLE_JOB = setup_module._GpuBundleJobState()
+        own_job = mock.patch.object(setup_module.gpu_bundle, "_GPU_BUNDLE_JOB", setup_module._GpuBundleJobState())
+        own_job.start()
+        self.addCleanup(own_job.stop)
 
     def tearDown(self):
         self._env_patch.stop()
@@ -1946,10 +1947,12 @@ class TorchUpgradeRouteTests(unittest.TestCase):
         self.extras = Path(self.tempdir.name) / "extras"
         self.extras.mkdir()
 
-        # Reset the upgrade-job singleton — pytest reuses a single process.
+        # A job record for this test alone — pytest reuses a single process.
         from backend_service.routes.setup import torch_upgrade as upgrade_module
         self._upgrade_module = upgrade_module
-        upgrade_module._UPGRADE_JOB = upgrade_module._TorchUpgradeJobState()
+        own_job = mock.patch.object(upgrade_module, "_UPGRADE_JOB", upgrade_module._TorchUpgradeJobState())
+        own_job.start()
+        self.addCleanup(own_job.stop)
 
     def tearDown(self):
         self.tempdir.cleanup()

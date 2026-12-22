@@ -59,12 +59,15 @@ class PackInstallJob:
         self.__init__(phase="preflight", started_at=time.time(), **fields)  # type: ignore[misc]
         threading.Thread(target=install, args=args, daemon=True).start()
 
-    def stop(self, end: Callable[[subprocess.Popen], None] = subprocess.Popen.terminate) -> dict[str, Any]:
-        """Ask the install to stop and ``end`` the command it runs now."""
+    def end(self, process: subprocess.Popen) -> None:
+        process.terminate()
+
+    def stop(self) -> dict[str, Any]:
+        """Ask the install to stop and end the command it runs now."""
         self.cancel.set()
         process = self.process
         if process is not None and process.poll() is None:
-            end(process)
+            self.end(process)
         return self.to_dict()
 
     def check_cancel(self) -> None:
@@ -88,6 +91,8 @@ class PackInstallJob:
             encoding="utf-8", errors="replace", env=env, **options,
         )
         self.process = process
+        if self.cancel.is_set():  # asked for while the command was being started, when there was nothing to end yet
+            self.stop()
         lines: list[str] = []
         for line in process.stdout or []:
             line = line.rstrip()

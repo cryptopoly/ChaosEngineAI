@@ -179,6 +179,11 @@ class _Job(PackInstallJob):
         "verifying": "Checking the install",
     }
 
+    def end(self, process: subprocess.Popen) -> None:
+        from backend_service.music_acemusic_client import kill_tree
+
+        kill_tree(process)
+
 
 _JOB = _Job()
 _JOB_LOCK = threading.Lock()
@@ -196,9 +201,7 @@ def start_install() -> dict[str, Any]:
 
 
 def cancel_install() -> dict[str, Any]:
-    from backend_service.music_acemusic_client import kill_tree
-
-    return _JOB.stop(kill_tree)
+    return _JOB.stop()
 
 
 def _set_phase(name: str) -> None:

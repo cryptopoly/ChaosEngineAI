@@ -488,6 +488,25 @@ class PackInstallTests(_Box):
                 self.assertIsNotNone(self.children[-1].poll())
                 self.assertEqual((len(self.commands), pack.module._JOB.process), (step, None))
 
+    def test_a_cancel_while_a_command_is_being_started_stops_it_too(self) -> None:
+        for name in PACKS:
+            with self.subTest(name):
+                pack = self._prepare(name)
+                start = subprocess.Popen
+
+                def popen(command: list[str], **options: Any) -> subprocess.Popen:
+                    child = start(command, **options)
+                    pack.module.cancel_install()  # the job does not know the child yet
+                    return child
+
+                with mock.patch("subprocess.Popen", popen):
+                    self.checked.set()
+                    self._start()
+                    self.assert_becomes(lambda: {**self._status(), "log": []}, self._ended(
+                        self._expected(pack.steps[0][0], []), "cancelled", error="Install cancelled."))
+                self.assertIsNotNone(self.children[-1].poll())
+                self.assertEqual(len(self.commands), 1)
+
     def test_a_cancel_before_the_first_command(self) -> None:
         for name in PACKS:
             with self.subTest(name):

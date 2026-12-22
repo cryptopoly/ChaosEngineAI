@@ -293,6 +293,15 @@ def worker_status(variant: dict[str, Any] | None = None) -> dict[str, Any] | Non
     return (_worker_for(variant) if variant else get_worker()).status()
 
 
+def _status_for_job(worker: Any) -> dict[str, Any] | None:
+    """The worker's status at the start of a job. The job holds the one heavy slot, so a worker that does not answer
+    is stuck, not busy with another job: it is stopped, and the job's load starts a fresh one."""
+    status = worker.status()
+    if status is None:
+        worker.stop()
+    return status
+
+
 def loaded_model(variant: dict[str, Any] | None = None) -> str | None:
     status = worker_status(variant)
     return str(status["model"]) if status and status.get("model") else None
@@ -326,11 +335,8 @@ def unload() -> dict[str, Any]:
     workers = (get_worker(), get_sound_worker(), get_service())
     if any(worker.busy() for worker in workers):
         raise MusicBusy("Music or a sound is being made, or a model is loading. Cancel it first, then unload.")
-    was_running = any(worker.running() for worker in workers)
-    for worker in workers:
-        if not worker.busy():  # a job can start while another worker is being stopped
-            worker.stop()
-    return {"stopped": was_running}
+    stopped = [worker.stop_if_idle() for worker in workers]  # a job can start while another worker is being stopped
+    return {"stopped": any(stopped)}
 
 
 def free_idle_worker(state: Any = None, why: str = "another job", keep: str | None = None) -> bool:
@@ -492,7 +498,7 @@ def generate(
     """Run one text-to-music request; returns the saved library items, the seed and the timings.
 
     ``request`` keys: model, caption, lyrics, instrumental, seconds, variations, bpm, key, seed,
-    vocalLanguage, timeSignature, title, source. ``progress`` is a ``ProgressTracker``.
+    vocalLanguage (of the lyrics, when known), timeSignature, title, source. ``progress`` is a ``ProgressTracker``.
     """
     from backend_service.music_client import generate_timeout_s, stall_limits
 
@@ -519,7 +525,7 @@ def generate(
             progress.set_warning("cpu-fallback" if event.get("fallback") else "cpu")
 
     with worker.job():
-        status = worker.status()
+        status = _status_for_job(worker)
         if not status or status.get("model") != variant["engineModel"]:
             if progress is not None:
                 progress.set_phase("load", _load_message(variant))
@@ -542,7 +548,7 @@ def generate(
                 caption=request.get("caption") or "",
                 lyrics="[Instrumental]" if request.get("instrumental") else (request.get("lyrics") or ""),
                 instrumental=bool(request.get("instrumental")),
-                vocal_language=request.get("vocalLanguage") or defaults.get("vocalLanguage") or "en",
+                vocal_language=request.get("vocalLanguage") or "unknown",  # ACE-Step's own default
                 seconds=seconds,
                 bpm=request.get("bpm"),
                 key=request.get("key"),
@@ -673,7 +679,7 @@ def generate_sound(
             progress.set_step(int(event.get("step") or 0), int(event.get("total") or 0))
 
     with worker.job():
-        status = worker.status()
+        status = _status_for_job(worker)
         if not status or status.get("model") != variant["engineModel"]:
             if progress is not None:
                 progress.set_phase("load", PHASE_MESSAGES["load"])

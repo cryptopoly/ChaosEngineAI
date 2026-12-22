@@ -72,7 +72,6 @@ STARTS = {
         inference.tensorfold_native_engine:TensorFoldNativeEngine.load_model inference.vllm_venv_engine:VllmVenvEngine.load_model
         inference.vllm_wsl_engine:VllmWslEngine.load_model
         music_acemusic_client:AceMusicService.__init__ music_acemusic_client:AceMusicService._load
-        music_client:MusicWorker.__init__ music_client:MusicWorker._ensure_started
         voice_client:VoiceWorker.__init__ voice_client:VoiceWorker._start warm_worker_client:WarmWorker._ensure_started""",
     "runs inside a worker process, not in the backend": """
         mlx_worker:serve mlx_worker_lifecycle:load_model music_worker:PeakSampler.__init__ music_worker:main voice_worker_torch:_ensure_server

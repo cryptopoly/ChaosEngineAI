@@ -68,7 +68,6 @@ _TURBO_DEFAULTS: dict[str, Any] = {
     "shift": 3.0,
     "sampler": "ode",
     "planner": False,
-    "vocalLanguage": "en",
     "normalizePeakDb": -1.0,
     "format": "flac24",
     "sampleRate": 48000,
@@ -370,7 +369,7 @@ MUSIC_MODEL_FAMILIES: list[dict[str, Any]] = [
                     },
                 },
                 # The model writes a score before the song and follows it: the makers' default.
-                "defaultSettings": {"seconds": 120, "variations": 1, "vocalLanguage": "en", "format": "flac24",
+                "defaultSettings": {"seconds": 120, "variations": 1, "format": "flac24",
                                     "sampleRate": 48000, "channels": 2, "writeScore": True},
                 "note": "Runs in its own pack. The first start on an NVIDIA GPU prepares the model for that card: about "
                         "2 minutes on a fast 24 GB card, 10 to 20 minutes on slower computers by the makers' account.",

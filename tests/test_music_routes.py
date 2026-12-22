@@ -13,6 +13,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from backend_service import music_client, music_env, music_runtime
@@ -119,6 +120,20 @@ class MusicRouteTests(_RouteBox):
         self.assertEqual(item["lyrics"], "[verse]\nsecret line")
         flac = (music_env.library_dir() / f"{item['id']}.flac").read_bytes()
         self.assertNotIn(b"secret line", flac)
+
+    def test_the_model_is_told_the_language_only_when_it_is_known(self) -> None:
+        real, sent = self.worker.request, []
+
+        def request(cmd, *args, **kwargs):
+            if cmd == "generate":
+                sent.append(kwargs["vocal_language"])
+            return real(cmd, *args, **kwargs)
+
+        song = {"caption": "chanson", "lyrics": "[verse]\nla mer est calme", "seconds": 20}
+        with mock.patch.object(self.worker, "request", request):
+            for body in (song, {**song, "vocalLanguage": "fr"}, INSTRUMENTAL):
+                self.assertEqual(self.client.post("/api/music/generate", json=body).status_code, 200)
+        self.assertEqual(sent, ["unknown", "fr", "unknown"])
 
     def test_validation_limits(self) -> None:
         bad = [
@@ -357,6 +372,34 @@ class MusicRouteTests(_RouteBox):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(answers, [409, False])
         self.assertFalse(self.worker.busy())
+
+    def test_unload_says_nothing_stopped_when_the_only_worker_got_a_job_meanwhile(self) -> None:
+        self.worker.request("ping")
+        job = self.worker.job()
+
+        def busy() -> bool:  # the sounds worker is asked after the music worker answered "idle": a song starts here
+            sounds.busy = lambda: False
+            job.__enter__()
+            return False
+
+        sounds = SimpleNamespace(busy=busy, running=lambda: False, stop=lambda: None, stop_if_idle=lambda: False)
+        with mock.patch.object(music_client, "get_sound_worker", lambda: sounds):
+            self.assertEqual(music_runtime.unload(), {"stopped": False})
+        self.assertTrue(self.worker.running())
+        job.__exit__(None, None, None)
+        self.assertEqual(music_runtime.unload(), {"stopped": True})
+
+    def test_a_song_replaces_a_warm_worker_that_got_stuck_before_it(self) -> None:
+        self.worker.request("load", model="acestep-v15-turbo")
+        stuck, real = self.worker.pid, self.worker.request
+
+        def request(cmd, *args, **kwargs):  # no status answer comes in time
+            return real(cmd, *args, **({**kwargs, "timeout": -1.0} if cmd == "status" else kwargs))
+
+        with mock.patch.object(self.worker, "request", request):
+            made = music_runtime.generate({**INSTRUMENTAL, "model": "ACE-Step/Ace-Step1.5"})
+        self.assertEqual(len(made["items"]), 1)
+        self.assertNotEqual(self.worker.pid, stuck)
 
     def test_install_and_download_routes(self) -> None:
         with mock.patch.object(music_env, "start_install", return_value={"phase": "preflight"}):

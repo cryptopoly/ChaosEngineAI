@@ -52,6 +52,7 @@ from backend_service.inference._constants import (
     WORKSPACE_ROOT,
     non_stream_timeout_seconds,
 )
+from backend_service.inference._ended_engine import EngineLost
 from backend_service.inference._server_reply import CONNECTION_ERRORS, ReplyStream, connection_failure
 from backend_service.inference._tensorfold_wire import _TOOL_CALL_BLOCK, _structured_calls
 from backend_service.inference._utils import (
@@ -1346,8 +1347,7 @@ class LlamaCppEngine(BaseInferenceEngine):
         if self.loaded_model is None:
             raise RuntimeError("No model is loaded.")
         if self.process is None or self.process.poll() is not None:
-            logs = _read_text_tail(self.log_path)
-            raise RuntimeError(logs or "The llama.cpp server is not running.")
+            raise EngineLost("llama.cpp is not running. Load the model again.", _read_text_tail(self.log_path))
 
         messages = _chat_messages(system_prompt, history, prompt, images)
 
@@ -1436,8 +1436,7 @@ class LlamaCppEngine(BaseInferenceEngine):
         if self.loaded_model is None:
             raise RuntimeError("No model is loaded.")
         if self.process is None or self.process.poll() is not None:
-            logs = _read_text_tail(self.log_path)
-            raise RuntimeError(logs or "The llama.cpp server is not running.")
+            raise EngineLost("llama.cpp is not running. Load the model again.", _read_text_tail(self.log_path))
 
         messages = _chat_messages(system_prompt, history, prompt, images)
 

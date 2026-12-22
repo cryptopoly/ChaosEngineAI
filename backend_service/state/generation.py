@@ -35,7 +35,15 @@ from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.inference.base import GenerationResult
 from backend_service.state.metrics import speculative_profile
 from backend_service.models import GenerateRequest, LoadModelRequest
-from backend_service.state.replies import ReplyCount, StreamingReply as StreamingResponse, error_text, on_own_thread
+from backend_service.state.replies import (
+    Failure,
+    ReplyCount,
+    StreamingReply as StreamingResponse,
+    error_text,
+    on_own_thread,
+    reply_failure,
+    with_unanswered_joined,
+)
 from backend_service.state._helpers import (
     _build_history_with_reasoning,
     _owner_only,
@@ -115,20 +123,14 @@ def _keep_going_start_guard(state: Any, session_id: str | None, user_turn: bool)
         raise
 
 
-def _drop_unanswered(state: Any, session: dict[str, Any], prompt: str, owner_to_lead: bool, reason: str) -> None:
-    """A turn gave no answer (state lock held): its message leaves the thread as if never sent, since the composer
-    still has it. What an owner wrote to their project lead stays, with the reason as the reply: the lead's box was
-    cleared when the message was taken, and the thread still alternates."""
+def _answer_lead_with_reason(state: Any, session: dict[str, Any], prompt: str, reason: str) -> None:
+    """What an owner wrote to their project lead got no answer (state lock held): the reason is the reply, since that
+    thread always alternates. In a plain chat the message stays as it is, without a reply."""
     messages = session["messages"]
     if not messages or messages[-1].get("role") != "user" or messages[-1].get("text") != prompt:
         return
-    if owner_to_lead:
-        messages.append({"role": "assistant", "text": f"(No answer: {reason})", "metrics": None,
-                         "createdAt": int(time.time() * 1000)})
-    else:
-        messages.pop()
-    session["updatedAt"] = state._time_label()
-    state._persist_sessions()
+    messages.append({"role": "assistant", "text": f"(No answer: {reason})", "metrics": None,
+                     "createdAt": int(time.time() * 1000)})
 
 
 def _own_reply_index(messages: list[dict[str, Any]], user_message: dict[str, Any]) -> int:
@@ -301,8 +303,9 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
 
         _apply_canonical_hint(state, effective_canonical_repo)
 
+        thread, engine_prompt = with_unanswered_joined(session["messages"], request.prompt)
         history = _build_history_with_reasoning(
-            session["messages"],
+            thread,
             # Don't replay prior <think> reasoning — upstream chat templates
             # (Qwen3 / DeepSeek-R1) strip it, and re-feeding it bloats the
             # prompt every turn. token_budget windows the oldest turns out so
@@ -377,7 +380,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
             from backend_service.agent import run_agent_loop
             agent_result = run_agent_loop(
                 generate_fn=state.runtime.generate,
-                prompt=request.prompt,
+                prompt=engine_prompt,
                 history=history,
                 system_prompt=effective_system_prompt,
                 max_tokens=request.maxTokens,
@@ -417,7 +420,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
             ]
         else:
             result = state.runtime.generate(
-                prompt=request.prompt,
+                prompt=engine_prompt,
                 history=history,
                 system_prompt=effective_system_prompt,
                 max_tokens=request.maxTokens,
@@ -430,6 +433,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
             )
             tool_call_payloads = []
     except Exception as exc:  # not only RuntimeError: an engine can also lose its connection or answer nonsense
+        failure = reply_failure(state, exc)
         with state._lock:
             if (session["messages"]
                     and session["messages"][-1].get("role") == "user"
@@ -437,9 +441,9 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
                 session["messages"].pop()
                 session["updatedAt"] = state._time_label()
                 state._persist_sessions()
-            state.add_log("chat", "error", f"[{model_tag}] Generation failed: {error_text(exc)}")
+            state.add_log("chat", "error", f"[{model_tag}] Generation failed: {failure.text}")
         raise HTTPException(status_code=400 if isinstance(exc, RequestNotUsable) else 500,
-                            detail=error_text(exc)) from exc
+                            detail=failure.text) from exc
 
     gen_elapsed = round(time.perf_counter() - gen_start, 2)
     with state._lock:
@@ -649,7 +653,8 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
 
         afresh = keep_going is not None and keep_going.get("afresh")
         # Kept so the window can be cut again once the turn's tools and full system prompt are known (B0231).
-        history_messages = list(_owner_only(session["messages"]) if afresh else session["messages"])
+        history_messages, engine_prompt = with_unanswered_joined(
+            _owner_only(session["messages"]) if afresh else session["messages"], request.prompt)
         history = _build_history_with_reasoning(
             history_messages,
             # Don't replay prior <think> reasoning — upstream chat templates
@@ -858,12 +863,21 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
     turn_result: dict[str, Any] = {"error": None, "cancelled": False, "assistant": None, "prompt_tokens": 0,
                                    "max_iterations": False}
 
+    def _keep_unanswered(reason: str) -> None:
+        """The turn gave no answer (state lock held): the message stays in the thread and is saved."""
+        if owner_to_lead:
+            _answer_lead_with_reason(chaosengine, session, request.prompt, reason)
+        counted.end()
+        session["updatedAt"] = chaosengine._time_label()
+        chaosengine._promote_session(session)
+        chaosengine._persist_sessions()
+
     def _sse_stream():
         full_text = ""
         full_reasoning = ""
         final_chunk = None
         engine_stream: Any = None
-        failure: str | None = None
+        failure: Failure | None = None
         agent_tool_calls: list[dict[str, Any]] = []
         agent_completion_tokens = 0  # the agent loop's last reply, for the context chip (no final_chunk there)
         cancelled = False
@@ -899,10 +913,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                     f"pressure={pressure_percent:.0f}%).",
                 )
                 with chaosengine._lock:
-                    # Roll back the optimistic user message we appended
-                    # earlier so the refusal looks like the request never
-                    # happened, matching the existing RuntimeError path.
-                    _drop_unanswered(chaosengine, session, request.prompt, owner_to_lead, refusal["message"])
+                    _keep_unanswered(refusal["message"])
                 turn_result["error"] = refusal["message"]
                 yield f"data: {json.dumps({'error': refusal['message']})}\n\n"
                 return
@@ -1010,7 +1021,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                 engine_stream = run_agent_loop_streaming(
                     generate_fn=chaosengine.runtime.generate,
                     stream_generate_fn=chaosengine.runtime.stream_generate,
-                    prompt=request.prompt, history=history,
+                    prompt=engine_prompt, history=history,
                     system_prompt=effective_system_prompt,
                     max_tokens=request.maxTokens, temperature=request.temperature,
                     images=request.images,
@@ -1087,7 +1098,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                         turn_result["max_iterations"] = bool(event.get("max_iterations_reached"))
             else:
                 engine_stream = chaosengine.runtime.stream_generate(
-                    prompt=request.prompt, history=history,
+                    prompt=engine_prompt, history=history,
                     system_prompt=effective_system_prompt,
                     max_tokens=request.maxTokens, temperature=request.temperature,
                     images=request.images,
@@ -1263,9 +1274,9 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             if _cancel_requested():  # stopped while it waited for the engine, or the model was unloaded after Stop
                 cancelled = True
             else:
-                failure = error_text(exc)
-                turn_result["error"] = failure
-                chaosengine.add_log("chat", "error", f"[{model_tag}] Streaming failed: {failure}")
+                failure = reply_failure(chaosengine, exc)
+                turn_result["error"] = failure.text
+                chaosengine.add_log("chat", "error", f"[{model_tag}] Streaming failed: {failure.text}")
         finally:
             _forget_stop()
 
@@ -1278,7 +1289,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         # What there is of a reply is kept however it ended, marked as cut when it is not whole (BC-01, BC-02).
         cut: dict[str, Any] | None = None
         if failure is not None:
-            cut = {"reason": "failed", "detail": failure}
+            cut = {"reason": "failed", "detail": failure.text}
         elif stall_triggered:
             cut = {"reason": "failed", "detail": runaway_loop_reason}
         elif runaway_triggered:
@@ -1289,8 +1300,12 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                          or (studio_gate is not None and studio_gate.resolved))
         if failure is not None and not has_reply:
             with chaosengine._lock:
-                _drop_unanswered(chaosengine, session, request.prompt, owner_to_lead, failure)
-            yield f"data: {json.dumps({'error': failure})}\n\n"
+                _keep_unanswered(failure.text)
+                error_payload = {**failure.frame(), "session": session, "runtime": chaosengine.runtime.status(
+                    active_requests=chaosengine.active_requests,
+                    requests_served=chaosengine.requests_served,
+                )}
+            yield f"data: {json.dumps(error_payload)}\n\n"
             return
 
         if cancelled:
@@ -1369,7 +1384,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             chaosengine._persist_sessions()
 
             done_payload = {
-                **({"error": failure} if failure is not None else {"done": True}),
+                **(failure.frame() if failure is not None else {"done": True}),
                 "session": session,
                 "assistant": assistant_message,
                 "runtime": chaosengine.runtime.status(

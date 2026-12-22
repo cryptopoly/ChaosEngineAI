@@ -39,6 +39,7 @@ from backend_service.inference._constants import (
     WORKSPACE_ROOT,
     non_stream_timeout_seconds,
 )
+from backend_service.inference._ended_engine import EngineLost
 from backend_service.inference._server_reply import CONNECTION_ERRORS, ReplyStream, connection_failure
 from backend_service.inference._utils import (
     _append_runtime_note,
@@ -332,8 +333,7 @@ class MtplxEngine(BaseInferenceEngine):
         if self.loaded_model is None:
             raise RuntimeError("No model is loaded.")
         if self.process is None or self.process.poll() is not None:
-            logs = _read_text_tail(self.log_path)
-            raise RuntimeError(logs or "The MTPLX server is not running.")
+            raise EngineLost("MTPLX is not running. Load the model again.", _read_text_tail(self.log_path))
 
         messages: list[dict[str, Any]] = []
         if system_prompt:
@@ -407,8 +407,7 @@ class MtplxEngine(BaseInferenceEngine):
         if self.loaded_model is None:
             raise RuntimeError("No model is loaded.")
         if self.process is None or self.process.poll() is not None:
-            logs = _read_text_tail(self.log_path)
-            raise RuntimeError(logs or "The MTPLX server is not running.")
+            raise EngineLost("MTPLX is not running. Load the model again.", _read_text_tail(self.log_path))
 
         messages: list[dict[str, Any]] = []
         if system_prompt:

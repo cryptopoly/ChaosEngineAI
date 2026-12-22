@@ -23,6 +23,7 @@ from backend_service.inference._constants import (
     STREAM_READ_TIMEOUT_SECONDS,
     non_stream_timeout_seconds,
 )
+from backend_service.inference._ended_engine import EngineLost
 from backend_service.inference._server_reply import CONNECTION_ERRORS, ReplyStream, connection_failure
 from backend_service.inference._utils import (
     _http_json,
@@ -348,8 +349,7 @@ class VllmServerEngine(BaseInferenceEngine):
         if self.loaded_model is None:
             raise RuntimeError("No model is loaded.")
         if self.process is None or self.process.poll() is not None:
-            logs = _read_text_tail(self.log_path)
-            raise RuntimeError(logs or f"The {self.server_label} server is not running.")
+            raise EngineLost(f"{self.server_label} is not running. Load the model again.", _read_text_tail(self.log_path))
 
     def generate(
         self,

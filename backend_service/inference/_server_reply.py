@@ -13,6 +13,7 @@ from collections.abc import Iterator
 from typing import Any
 
 from backend_service.helpers.request_guards import llama_error
+from backend_service.inference._ended_engine import EngineLost
 
 # What a request to a local server can raise besides HTTPError: URLError, a refused or reset connection and a timeout
 # are OSErrors; a server that closes before or inside its answer raises an HTTPException.
@@ -34,8 +35,8 @@ def connection_failure(exc: Exception, server: str, *, streaming: bool) -> Runti
     return _cut(server)
 
 
-def _cut(server: str) -> RuntimeError:
-    return RuntimeError(f"{server} stopped before the reply was finished. If it does not answer, load the model again.")
+def _cut(server: str) -> EngineLost:
+    return EngineLost(f"{server} stopped before the reply was finished. If it does not answer, load the model again.")
 
 
 class ReplyStream:

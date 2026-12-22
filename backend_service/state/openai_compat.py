@@ -36,7 +36,7 @@ from backend_service.models import (
     OpenAIChatCompletionRequest,
     OpenAIEmbeddingsRequest,
 )
-from backend_service.state.replies import ReplyCount, StreamingReply, error_text, on_own_thread
+from backend_service.state.replies import ReplyCount, StreamingReply, on_own_thread, reply_failure
 
 
 if TYPE_CHECKING:
@@ -475,8 +475,9 @@ def _chat_completion(
                 yield "data: [DONE]\n\n"
             except Exception as exc:  # not only RuntimeError: an engine can also lose its connection
                 if not gone.is_set():
+                    failure = reply_failure(state, exc)
                     with state._lock:
-                        state.add_log("server", "error", f"[{model_tag}] Streaming failed: {error_text(exc)}")
+                        state.add_log("server", "error", f"[{model_tag}] Streaming failed: {failure.text}")
             finally:
                 elapsed = round(time.perf_counter() - stream_start, 2)
                 tok_s = round(token_count / elapsed, 1) if elapsed > 0 else 0
@@ -513,10 +514,11 @@ def _chat_completion(
             json_schema=oai_json_schema,
         )
     except Exception as exc:  # not only RuntimeError: an engine can also lose its connection
+        failure = reply_failure(state, exc)
         with state._lock:
-            state.add_log("server", "error", f"[{model_tag}] Generation failed: {error_text(exc)}")
+            state.add_log("server", "error", f"[{model_tag}] Generation failed: {failure.text}")
         raise HTTPException(status_code=400 if isinstance(exc, RequestNotUsable) else 500,
-                            detail=error_text(exc)) from exc
+                            detail=failure.text) from exc
 
     gen_elapsed = round(time.perf_counter() - gen_start, 2)
     message: dict[str, Any] = {"role": "assistant", "content": result.text}

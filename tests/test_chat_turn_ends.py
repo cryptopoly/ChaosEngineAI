@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import http.client
 import json
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -221,12 +223,32 @@ class FailedReplyTests(_Base):
                 self.assertEqual(events[-1]["assistant"], self.messages()[-1])  # the page shows the saved one
                 self.assertNotIn("done", events[-1])
 
-    def test_an_error_before_the_first_word_takes_the_message_back(self):
+    def test_an_error_before_the_first_word_keeps_the_message(self):
         self.runtime.fail_at = 0
         self.runtime.error = OSError("connection refused")
-        events = self.stream()
-        self.assertEqual((events[-1], self.messages(), self.state.active_requests),
-                         ({"error": "connection refused"}, [], 0))
+        events = self.stream("What is a tide?")
+        self.assertEqual((events[-1]["error"], events[-1]["session"]["messages"], self.state.active_requests),
+                         ("connection refused", self.messages(), 0))
+        self.assertNotIn("modelStopped", events[-1])
+        self.assertEqual([(m["role"], m["text"]) for m in self.saved()], [("user", "What is a tide?")])
+
+    def test_messages_without_an_answer_reach_the_model_with_the_next_one(self):
+        """Many chat templates refuse two user turns in a row, so the thread would never answer again."""
+        self.runtime.fail_at = 0
+        self.stream("My name is Ada.")
+        self.runtime.fail_at = None
+        self.stream("What is my name?")
+        self.assertEqual((self.runtime.last_generate_kwargs["history"], self.runtime.last_generate_kwargs["prompt"]),
+                         ([], "My name is Ada.\n\nWhat is my name?"))
+        self.runtime.fail_at = 0
+        self.stream("And now?")
+        self.runtime.fail_at = None
+        self.stream("And now?")  # the same message sent again
+        self.assertEqual([m["role"] for m in self.runtime.last_generate_kwargs["history"]], ["user", "assistant"])
+        self.assertEqual(self.runtime.last_generate_kwargs["prompt"], "And now?")
+        self.stream("Thanks")
+        self.assertEqual([m["text"].split()[0] for m in self.runtime.last_generate_kwargs["history"]],
+                         ["My", "word0", "And", "word0"])
 
     def test_a_non_streamed_call_that_fails_lowers_the_count(self):
         self.runtime.fail_at = 0
@@ -280,6 +302,87 @@ class FailedReplyTests(_Base):
         self.runtime.words, self.runtime.pause = 2000, 0
         self.stream("again", maxTokens=16)
         self.assertEqual(self.messages()[-1]["cut"], {"reason": "runaway"})
+
+
+class EndedEngineTests(_Base):
+    """SC-5: llama-server crashed. The real controller and engine, and a small server in its place."""
+
+    SERVER = """
+import http.server, os, sys
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_POST(self):
+        self.rfile.read(int(self.headers["Content-Length"]))
+        words = ["Tides ", "are "][: int(sys.argv[2])]
+        if words:
+            self.send_response(200)
+            self.end_headers()
+        for word in words:
+            self.wfile.write(b'data: {"choices": [{"delta": {"content": "%s"}}]}\\n\\n' % word.encode())
+        self.wfile.flush()
+        print("ggml_abort: --secret-flag /private/path", flush=True)
+        os._exit(1)
+    def log_message(self, *args):
+        pass
+server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+open(sys.argv[1], "w").write(str(server.server_port))
+server.serve_forever()
+"""
+
+    def setUp(self):
+        from backend_service.inference import LlamaCppEngine, LoadedModelInfo, RuntimeController
+
+        super().setUp()
+        self.controller = RuntimeController()
+        self.info = LoadedModelInfo(
+            ref="acme/tide-8b", name="Tide 8B", backend="gguf", source="library", engine="llama.cpp",
+            cacheStrategy="native", cacheBits=0, fp16Layers=0, fusedAttention=False, fitModelInMemory=True,
+            contextTokens=8192, loadedAt="10:00")
+        self.engine = LlamaCppEngine(self.controller.capabilities)
+        self.state.runtime = self.controller
+        same_settings = mock.patch.object(self.state, "_should_reload_for_profile", return_value=False)
+        same_settings.start()
+        self.addCleanup(same_settings.stop)
+
+    def crash_after(self, words):
+        root = Path(self.tempdir.name)
+        port_file, log = root / f"port-{words}", root / f"llama-{words}.log"
+        with log.open("w") as out:
+            process = subprocess.Popen([sys.executable, "-c", self.SERVER, str(port_file), str(words)],
+                                       stdout=out, stderr=out)
+        self.addCleanup(process.wait)
+        self.addCleanup(process.kill)
+        self.wait_until(lambda: port_file.exists() and port_file.read_text(), "the server")
+        self.engine.process, self.engine.port, self.engine.log_path = process, int(port_file.read_text()), log
+        self.engine.loaded_model = self.controller.loaded_model = self.info
+        self.controller.engine = self.engine
+
+    def check(self, event):
+        self.assertEqual((event["modelStopped"], event["runtime"]["loadedModel"], event["runtime"]["serverReady"]),
+                         ("Tide 8B", None, False))
+        self.assertEqual(event["error"], "Tide 8B stopped working and is no longer loaded. Load it again to continue.")
+        self.assertNotIn("secret-flag", json.dumps(event))
+        self.assertTrue(any("--secret-flag" in entry["message"] for entry in self.state.logs))
+        self.assertIsNone(self.client.get("/api/runtime").json()["loadedModel"])
+        self.assertEqual(self.state.active_requests, 0)
+
+    def test_dead_before_the_first_word(self):
+        self.crash_after(0)
+        self.check(self.stream("What is a tide?")[-1])
+        self.assertEqual([m["text"] for m in self.saved()], ["What is a tide?"])
+
+    def test_dead_in_the_middle(self):
+        self.crash_after(2)
+        event = self.stream("What is a tide?")[-1]
+        self.check(event)
+        self.assertEqual([m["text"] for m in self.saved()], ["What is a tide?", "Tides are "])
+        self.assertEqual(self.saved()[1]["cut"], {"reason": "failed", "detail": event["error"]})
+
+    def test_dead_before_the_message_was_sent(self):
+        self.crash_after(0)
+        self.engine.process.kill()
+        self.engine.process.wait()
+        self.engine.log_path.write_text("ggml_abort: --secret-flag")
+        self.check(self.stream("What is a tide?")[-1])
 
 
 class OverlappingTurnTests(_Base):

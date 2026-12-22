@@ -1,16 +1,20 @@
 """What every reply of the chat model shares, whoever asked for it: the count of replies being written
-(``active_requests``), the thread a streamed reply is made on, the response that sends it, and the words for an error."""
+(``active_requests``), the thread a streamed reply is made on, the response that sends it, what to say when it fails,
+and the thread's messages as the model gets them."""
 
 from __future__ import annotations
 
 import queue
 import threading
 from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from typing import Any
 
 from starlette.responses import StreamingResponse
 
+from backend_service.inference._ended_engine import EngineLost, forget_ended_engine
 from backend_service.inference._reply_stop import stoppable
+from backend_service.inference._server_reply import CONNECTION_ERRORS
 
 
 class ReplyCount:
@@ -95,3 +99,42 @@ class StreamingReply(StreamingResponse):
 
 def error_text(exc: BaseException) -> str:
     return str(exc) or type(exc).__name__
+
+
+@dataclass
+class Failure:
+    text: str
+    stopped_model: str | None = None  # its engine ended, so it is no longer loaded
+
+    def frame(self) -> dict[str, Any]:
+        return {"error": self.text, **({"modelStopped": self.stopped_model} if self.stopped_model else {})}
+
+
+def reply_failure(state: Any, exc: Exception) -> Failure:
+    """What the user is told about a reply that failed with ``exc``. A model whose engine ended by itself is marked as
+    not loaded, and what the engine printed goes to the log only (SC-5)."""
+    lost = isinstance(exc, (EngineLost, *CONNECTION_ERRORS))
+    ended = forget_ended_engine(state.runtime, wait=1.0 if lost else 0.0)
+    printed = getattr(exc, "log", "")
+    if ended is None:
+        failure = Failure(error_text(exc))
+    else:
+        name, log = ended
+        printed = printed or log or error_text(exc)
+        failure = Failure(f"{name} stopped working and is no longer loaded. Load it again to continue.", name)
+    if printed:
+        state.add_log("runtime", "error", f"The engine ended by itself. The last it printed:\n{printed}")
+    return failure
+
+
+def with_unanswered_joined(messages: list[dict[str, Any]], prompt: str) -> tuple[list[dict[str, Any]], str]:
+    """``messages`` and the new ``prompt`` with the user's turns that got no answer (stopped or failed) joined to the
+    next one: many chat templates refuse two user turns in a row. The same words sent again count once."""
+    joined: list[dict[str, Any]] = []
+    for message in [*messages, {"role": "user", "text": prompt}]:
+        before = joined[-1] if joined else None
+        if before is None or before.get("role") != "user" or message.get("role") != "user":
+            joined.append(message)
+        elif before.get("text") != message.get("text"):
+            joined[-1] = {**message, "text": f"{before.get('text') or ''}\n\n{message.get('text') or ''}"}
+    return joined[:-1], str(joined[-1]["text"])

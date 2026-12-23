@@ -408,13 +408,13 @@ class ReferenceMachineTests(unittest.TestCase):
         self.assertEqual(picks["sound"], ("stabilityai/stable-audio-open-small", None))
 
     def test_a_16_gb_mac(self):
-        """Such a Mac gives 10.7 GB. The 8-bit FLUX 3 Klein takes 11.5 with its text encoder; its 4-bit build is worked out
-        at 8.9, so it is the picture model of a small Mac (D0310), and a tight one."""
+        """Such a Mac gives 10.7 GB. The 8-bit FLUX 3 Klein takes 11.5 with its text encoder; its 4-bit build was measured
+        at 7.1, so it is the picture model of a small Mac (D0310)."""
         for gb in (16, 18):
             full = model_advice.picks_for_hardware(hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": gb}))
             for job in ("pictures", "pictures-look"):
                 best = full[job]["best"]
-                self.assertEqual((best["id"], best["tight"], best["seconds"], full[job]["faster"]), (KLEIN_Q4, True, None, None), (gb, job))
+                self.assertEqual((best["id"], best["tight"], best["seconds"], full[job]["faster"]), (KLEIN_Q4, False, 63.0, None), (gb, job))
         full = model_advice.picks_for_hardware(MAC_16)
         for job in ("clip-from-picture", "clip-from-words", "song", "instrumental"):
             self.assertIsNone(full[job]["best"], job)

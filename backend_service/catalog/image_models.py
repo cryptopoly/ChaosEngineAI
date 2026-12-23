@@ -1344,12 +1344,16 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "sdcppArgs": ["--sampling-method", "euler", "--fa"],
                 "link": "https://huggingface.co/leejet/flux-3-image-klein-GGUF",
                 "runtime": "stable-diffusion.cpp (subprocess)",
-                "styleTags": ["photoreal", "general", "gguf", "cross-platform", "untested"],
+                "styleTags": ["photoreal", "general", "gguf", "cross-platform"],
                 "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 3.5,
                 "loadMemoryGb": 3.9,
-                # Worked out, not measured: the 8-bit row's 11.5 GB less the difference of the two files (6.15 and
-                # 3.51 GB on the Hub, read 2026-12-23). Everything else in memory is the same.
+                # Apple Silicon, 2026-12-23, the build the app installs: the text encoder, the model and the VAE have their
+                # turn, 2.3, 3.9 and 7.1 GB (7.0 GB of it the VAE's working buffer at 1024 px, which the process figure of
+                # macOS leaves out). With a budget of 10 GB it runs the same, and at 1536 px it decodes in tiles.
+                "runtimeFootprintMpsGb": 7.1,
+                # A card and a processor, worked out: the 8-bit row's 11.5 GB less the difference of the two files (6.15 and
+                # 3.51 GB). Everything else in memory is the same.
                 "runtimeFootprintGb": 8.9,
                 "footprintBasis": "estimated",
                 # Steps and guidance as the 8-bit row.
@@ -1360,13 +1364,17 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "note": (
                     "The distilled FLUX 3 Klein as a 4-bit GGUF through stable-diffusion.cpp, the smallest build of it "
                     "here: text to image, or from up to 4 reference pictures (each adds time and memory). Fine detail "
-                    "is a little weaker than in the 8-bit build. This build is still untested in the app: its memory "
-                    "figure is worked out from the 8-bit one, and there is no time estimate. The first run also fetches the "
+                    "is a little weaker than in the 8-bit build. The first run also fetches the "
                     "Qwen3-VL-4B text encoder (2.5 GB) and the VAE (0.3 GB) from the gated BFL repo. Gated: accept the "
                     "FLUX Kommunity licence on Hugging Face first (free for non-commercial use; commercial use of "
                     "outputs only below US$5M annual revenue)."
                 ),
-                # No estimatedGenerationSeconds and no estimateRef: nothing was timed, so the strip shows no time.
+                # Apple Silicon, 2026-12-23, with other programs on the GPU, so a quiet computer is quicker: 1024 px 8 steps
+                # 61 to 69 s through the app (142 with a reference picture), and by the program alone 768 px 60, 1024 px 83,
+                # 16 steps 138, 1536 px 201. Fit within 7 %. The card's figure is the 8-bit row's: same work, a smaller file.
+                "estimatedGenerationSeconds": 63.0,
+                "estimatedGenerationSecondsCuda": 5.5,
+                "estimateRef": {"width": 1024, "height": 1024, "frames": 1, "steps": 8, "fixed": 0.34, "quad": 2818},
                 "releaseDate": "2026-10",
             },
         ],

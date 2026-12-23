@@ -512,11 +512,18 @@ def _watermark_command(arguments: list[str], cancel: Any) -> None:
         raise RuntimeError(f"Installing the watermark component failed: {(output or '')[-800:]}")
 
 
-def _stop_worker_with_old_packages() -> None:
-    """A running speech worker keeps the packages it has imported: it would go on failing after an update."""
+def _stop_worker_with_old_packages(cancel: threading.Event | None) -> None:
+    """A running speech worker keeps the packages it has imported: it would go on failing after an update. A request it
+    is answering is finished first, up to many minutes for a long transcript, so Cancel ends the wait (the worker is
+    still ended once it is free)."""
     from backend_service import voice_client  # noqa: PLC0415 - it imports this module
 
-    voice_client.stop_speech_worker()
+    stop = threading.Thread(target=voice_client.stop_speech_worker, daemon=True)
+    stop.start()
+    while stop.is_alive():
+        stop.join(0.5)
+        if cancel is not None and cancel.is_set():
+            raise InterruptedError("Install cancelled.")
 
 
 def _install_watermark(cancel: Any) -> None:
@@ -527,7 +534,7 @@ def _install_watermark(cancel: Any) -> None:
         _watermark_command(["-m", "pip", "install", "--quiet", *WATERMARK_PACKAGES], cancel)
     _watermark_command(["-I", "-c", _WATERMARK_CHECK], cancel)
     if replaces_torch:
-        _stop_worker_with_old_packages()
+        _stop_worker_with_old_packages(cancel)
     from huggingface_hub import hf_hub_download
 
     for name in WATERMARK_FILES.values():
@@ -665,7 +672,7 @@ def _run_install(extras: list[str]) -> None:
             for command in voice_env_asr.stt_gpu_commands(str(venv_python())):
                 _run(command)
 
-        _stop_worker_with_old_packages()
+        _stop_worker_with_old_packages(_JOB.cancel)
 
         _JOB.enter("downloading-voice")
         if "kokoro" in extras:

@@ -11,6 +11,7 @@ import base64
 import json
 import os
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -106,6 +107,29 @@ class InstallWithoutKokoroTests(_Sandbox):
         # It holds the packages it had imported: the next request must start one with the new packages.
         self.assertGreater(steps.index("worker ended"), install)
         self.assertIn("import spacy; spacy.blank('en'); print('voice pack ok')", steps[-1])
+
+    def test_cancel_does_not_wait_for_a_long_transcript_on_the_old_worker(self) -> None:
+        waiting, answered = threading.Event(), threading.Event()
+
+        def stop() -> None:  # as the real one: it ends the worker once its request is answered
+            waiting.set()
+            answered.wait()
+
+        with mock.patch.object(voice_env, "_run"), \
+                mock.patch("backend_service.voice_client.stop_speech_worker", side_effect=stop), \
+                mock.patch("huggingface_hub.hf_hub_download"), \
+                mock.patch.object(voice_env.shutil, "disk_usage", return_value=mock.Mock(free=100e9)):
+            install = threading.Thread(target=voice_env._run_install, args=([],), daemon=True)
+            install.start()
+            try:
+                self.assertTrue(waiting.wait(60))
+                voice_env.cancel_install()
+                install.join(60)
+                self.assertFalse(install.is_alive())
+                self.assertEqual(voice_env.job_status()["phase"], "cancelled")
+            finally:
+                answered.set()
+                install.join(60)
 
     def test_ticked_kokoro_is_downloaded(self) -> None:
         self.assertEqual(self.run_install(["kokoro"]), ["mlx"])

@@ -144,6 +144,14 @@ class SafetyTests(_DataDir):
             found = voice_clone_safety.detect_watermark(path)
         self.assertEqual(found, {"probability": 0.99, "message": "CE5A", "matches": True})
         self.assertEqual(worker.request.call_args.args[0], "detectWatermark")
+        worker.request.reset_mock()
+        with mock.patch.object(voice_env, "watermark_model_paths", return_value=models), \
+             mock.patch.object(voice_env, "watermark_installed", return_value=True), \
+             mock.patch.object(voice_env, "torch_too_new", return_value="2.16.0"), \
+             mock.patch("backend_service.voice_client.get_worker", return_value=worker):
+            with self.assertRaisesRegex(RuntimeError, "PyTorch 2.16.0.*voice runtime update"):
+                voice_clone_safety.detect_watermark(path)
+        worker.request.assert_not_called()
 
     def test_audit_appends_json_lines_locally(self) -> None:
         voice_clone_safety.audit("speak", voiceId="1_abcdef12", textLength=5)

@@ -1831,7 +1831,8 @@
       "note": null,
       "libraryOnly": null,
       "change": null
-    }
+    },
+    "aceMusicTime": null
   },
   "audioPlayer": {
     "timeOf": "{total}vo' {current}"

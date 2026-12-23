@@ -236,11 +236,17 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - Galleries show saved images and clips as soon as they load, not after the model catalogue (they had said "nothing yet" for seconds on a cold start); a plain model-folder toggle no longer rescans the library (it took 20 s over a slow drive).
 - Music and Sounds panels scroll, so a long list of tracks no longer runs off the bottom; Escape closes the Server test-commands dialog.
 - A process psutil cannot read (macOS) no longer breaks the snapshot and app start; the Diagnostics snapshot takes 4 s instead of 61 s.
+- **Thinking on Apple Silicon**: models that run through mlx-vlm (Qwen 4, Gemma 4, LFM3-VL) obey the Thinking setting, and their reasoning is no longer shown as the answer.
+- **ACE Music** on a slower Mac finishes its song: a song of 3 to 4 minutes was stopped after about five minutes, also while it made progress. The time shown says that it comes from an M5 Max.
+- **Stable Audio 3** is asked for whole seconds, as it was trained, and the clip is cut to the length you set: lengths such as 1.5 s were reported to come out as loud noise.
+- **Qwen3.5 on Apple Silicon**: a next question no longer makes the model read the whole chat again, only what is new. The first question after a tool call still reads it all.
+- llama.cpp: a small model is ready up to a second sooner.
 
 ### Known limits
 
 - Run on one Windows 11 PC with one RTX 4090. The last full Windows E2E run was on `e40468cc` (2026-11-30: 30 phases pass, 0 fail, 1 skip); the last full WSL2 pytest run was on `cc80e308` (7039 tests, 0 failures, 80 skipped); work since then has tests, and was run on real hardware only where this entry gives a result. Linux x86_64 natively, Linux ARM64 with a GPU (DGX Spark), RTX 50-series, cards below 24 GB and AMD or Intel GPUs have not been run; Linux ARM64 stays experimental.
 - The macOS rows of the cross-platform tracker were not re-run on the merged tree (MLX, mflux, ltx-2-mlx, Music on MLX, the packaged DMG, notarisation, the microphone). Lip sync on the Mac (`ltx-2-mlx a2v`) has never run; Stable Audio 3 does not run on the Mac yet (FU-600). The upscaler and the new llama.cpp, TensorFold and stable-diffusion.cpp pins have not been run on a Mac.
+- MLX features on a Mac were not checked on macOS versions older than 26, and may not start there: the app carries the MLX library built for macOS 26. GGUF chat models do not use it.
 - Lip sync is a preview: sync scores are better than chance but no person has judged them, and sung shots often have no usable take.
 - Voices and music were checked by measurement and read-back, not by listening. The new features were run from the development tree, not the installed app.
 - Upscaler: on Linux only the quality tier has been run, under WSL2 on the same RTX 4090 (about 4.2 frames a second to 1280 x 1024 and 2.3 to 1080p); no native Linux run. The quality tier has not been run on a card below 24 GB (its size limits come from peak memory on the 4090). The fast tier's memory figures are estimates.

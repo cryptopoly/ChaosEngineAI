@@ -1831,7 +1831,8 @@
       "note": "제목으로 이름 붙인 사본이 이 폴더에도 저장됩니다.",
       "libraryOnly": null,
       "change": null
-    }
+    },
+    "aceMusicTime": "이 시간은 ACE Music 제작사가 M5 Max에서 측정한 값입니다. 다른 Mac에서는 더 오래 걸리며, 열 배 넘게 걸리는 Mac도 있습니다."
   },
   "audioPlayer": {
     "timeOf": "{current} / {total}"

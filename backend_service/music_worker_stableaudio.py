@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import gc
 import json
+import math
 import os
 from pathlib import Path
 from typing import Any
@@ -237,10 +238,11 @@ class StableAudioEngine:
         if self.device == "cpu":
             hooks.device("cpu", fallback=self._fell_back)
         if profile.get("library") == "sa3":
-            # Variable length: the library pads the clip by a few seconds and trims back to ``duration``.
+            # Variable length: the library pads the clip by a few seconds and trims back to ``duration``. The models
+            # were trained on whole seconds (rounded up); 1.5 s can come out as loud noise. ``generate`` cuts the rest.
             return self.model.generate(
                 prompt=str(request.get("caption") or ""),
-                duration=seconds,
+                duration=math.ceil(seconds),
                 steps=steps,
                 cfg_scale=float(request.get("cfg_scale") or 1.0),
                 sample_size=self.sample_size,

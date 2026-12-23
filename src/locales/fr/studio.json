@@ -1831,7 +1831,8 @@
       "note": "Une copie portant le nom du titre est aussi enregistrée dans ce dossier.",
       "libraryOnly": null,
       "change": null
-    }
+    },
+    "aceMusicTime": "Les auteurs d’ACE Music ont mesuré ce temps sur un M5 Max. Les autres Mac mettent plus longtemps, certains plus de dix fois plus."
   },
   "audioPlayer": {
     "timeOf": "{current} sur {total}"

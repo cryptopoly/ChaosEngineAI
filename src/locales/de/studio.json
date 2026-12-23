@@ -1831,7 +1831,8 @@
       "note": "Eine nach dem Titel benannte Kopie wird auch in diesem Ordner gespeichert.",
       "libraryOnly": null,
       "change": null
-    }
+    },
+    "aceMusicTime": "Die Entwickler von ACE Music haben diese Zeit auf einem M5 Max gemessen. Andere Macs brauchen länger, manche mehr als zehnmal so lange."
   },
   "audioPlayer": {
     "timeOf": "{current} von {total}"

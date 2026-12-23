@@ -1831,7 +1831,8 @@
       "note": "Копия с названием трека также сохраняется в этой папке.",
       "libraryOnly": null,
       "change": null
-    }
+    },
+    "aceMusicTime": "Разработчики ACE Music измерили это время на M5 Max. Другим Mac нужно больше времени, некоторым — более чем в десять раз."
   },
   "audioPlayer": {
     "timeOf": "{current} из {total}"

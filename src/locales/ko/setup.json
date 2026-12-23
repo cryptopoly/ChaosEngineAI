@@ -1,36 +1,4 @@
 {
-  "title": "설정",
-  "subtitle": "하드웨어용 런타임 구성 요소 설치",
-  "sections": {
-    "core": "핵심 런타임",
-    "speculative": "추측 디코딩",
-    "caching": "캐시 전략",
-    "diffusion": "디퓨전 런타임",
-    "tools": "선택적 도구"
-  },
-  "actions": {
-    "install": "설치",
-    "uninstall": "제거",
-    "update": "업데이트",
-    "viewLog": "로그 보기",
-    "showInFinder": "Finder에서 표시"
-  },
-  "states": {
-    "installed": "설치됨",
-    "available": "사용 가능",
-    "installing": "설치 중…",
-    "uninstalling": "제거 중…",
-    "checking": "확인 중…",
-    "unavailable": "이 플랫폼에서 사용할 수 없음",
-    "needsRestart": "재시작 필요"
-  },
-  "messages": {
-    "diskSpaceWarning": "약 {size}가 다운로드됩니다.",
-    "requiresNetwork": "인터넷 연결이 필요합니다.",
-    "platformOnly": "이 구성 요소는 {platform}에서만 사용할 수 있습니다.",
-    "succeeded": "설치 성공.",
-    "failed": "설치 실패: {reason}"
-  },
   "installLog": {
     "finalStatus": "최종 상태:",
     "statusNoun": {

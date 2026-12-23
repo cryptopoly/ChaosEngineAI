@@ -1,48 +1,8 @@
 {
-  "cacheStrategies": {
-    "native": {
-      "name": "Nativo",
-      "description": "Tipos de cache integrados (f16, q8_0, q4_0 etc.). Compatibilidade máxima."
-    },
-    "turboquant": {
-      "name": "TurboQuant",
-      "description": "Economia de memória: quantização KV por rotação de Hadamard. Cache 2–4× menor para que conversas longas caibam em menos RAM; a geração é mais lenta que com Nativo."
-    },
-    "triattention": {
-      "name": "TriAttention",
-      "description": "Compressor de atenção esparsa para contexto longo. Apple Silicon + CUDA."
-    },
-    "fbcache": {
-      "name": "First Block Cache",
-      "description": "Hook de cache apenas para difusão. Aceleração ~1,8× em pipelines DiT."
-    },
-    "taylorseer": {
-      "name": "TaylorSeer",
-      "description": "Cache de expansão de Taylor para difusão. Aceleração agressiva, FLUX/SD3."
-    },
-    "magcache": {
-      "name": "MagCache",
-      "description": "Cache baseado em magnitude para difusão. Sem calibração, apenas FLUX."
-    },
-    "pab": {
-      "name": "Pyramid Attention Broadcast",
-      "description": "Reuso de atenção entre passos de tempo, apenas difusão."
-    },
-    "fastercache": {
-      "name": "FasterCache",
-      "description": "Cache de reuso condicional/incondicional, apenas difusão."
-    }
-  },
   "controls": {
-    "engine": "Motor",
     "cacheStrategy": "Estratégia de cache",
     "cacheStrategyLockedNote": "(travado em Nativo durante decodificação especulativa)",
     "cacheType": "Tipo de cache",
-    "speculativeDecoding": "Decodificação especulativa",
-    "draftModel": "Modelo de rascunho",
-    "contextSize": "Tamanho do contexto",
-    "gpuLayers": "Camadas de GPU",
-    "threads": "Threads",
     "fitInMemory": "Caber na memória",
     "cacheStrategyTensorfoldNote": "(o TensorFold gerencia o próprio KV cache)",
     "moreInfo": "Mais informações",
@@ -50,18 +10,6 @@
     "installLabel": "Instalação:",
     "kvCacheTypeGguf": "Tipo de cache KV",
     "kvCacheTypeGgufHint": "q8_0 mantém o cache KV em cerca da metade da memória do f16, q4_0 em cerca de um quarto. A decodificação fica um pouco mais lenta."
-  },
-  "notes": {
-    "binaryRequired": "Requer {binary}.",
-    "platformRequired": "Requer {platform}.",
-    "engineIncompatible": "Incompatível com {engine}.",
-    "unknownEngine": "Motor desconhecido."
-  },
-  "metrics": {
-    "tokensPerSec": "{value} tok/s",
-    "promptTokensPerSec": "{value} prompt tok/s",
-    "firstTokenLatency": "Primeiro token: {ms} ms",
-    "vramUsed": "VRAM: {used} / {total}"
   },
   "fusedAttention": {
     "label": "Atenção fundida",

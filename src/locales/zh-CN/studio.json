@@ -1,30 +1,13 @@
 {
   "image": {
-    "subtitle": "选择模型,提示,并迭代保存的输出",
     "savedOutputsLabel": "已保存的输出",
     "recentOutputsTitle": "最近的输出",
-    "prompt": "提示词",
     "negativePrompt": "反向提示词",
-    "width": "宽度",
-    "height": "高度",
-    "steps": "步数",
-    "guidance": "引导",
-    "guidanceScale": "引导比例",
-    "seed": "种子",
-    "seedRandom": "随机",
     "sampler": "采样器",
-    "scheduler": "调度器",
-    "batchSize": "批大小",
     "generate": "生成图像",
     "generating": "正在生成图像…",
-    "queued": "已排队",
-    "decoding": "解码中…",
-    "saveImage": "保存图像",
-    "copyImage": "复制图像",
-    "openFolder": "在文件夹中显示",
     "modelLabel": "模型",
     "noModelsOption": "未安装模型 — 从 图像 > 模型 中下载",
-    "aspectRatio": "纵横比",
     "qualityPreset": "质量预设",
     "previewLabel": "预览",
     "diffusionCache": "扩散缓存",
@@ -43,7 +26,6 @@
       "phaseDiffusing": "正在扩散 {count, plural, other {# 张图像}}",
       "phaseDecoding": "正在解码像素",
       "phaseSaving": "正在保存到输出图库",
-      "errorHint": "请调整提示词或运行时设置后重试。图库会保留之前所有成功的输出。",
       "settings": "设置",
       "stepsCount": "{count, plural, other {# 步}}",
       "seedValue": "种子 {seed}",
@@ -71,19 +53,9 @@
     "checkingModels": null
   },
   "video": {
-    "prompt": "提示词",
     "negativePrompt": "反向提示词",
-    "duration": "时长",
-    "framesPerSecond": "帧率",
-    "frames": "帧数",
-    "resolution": "分辨率",
-    "generate": "生成视频",
-    "generating": "正在生成视频…",
-    "encoding": "编码中…",
-    "saveVideo": "保存视频",
     "modelLabel": "视频模型",
     "qualityPreset": "质量预设",
-    "aspectRatio": "纵横比",
     "modal": {
       "cancelling": "取消中...",
       "generating": "正在生成视频",
@@ -123,10 +95,6 @@
       "notInstalled": "此模型在 LTX-2.3 MLX 引擎上运行，该引擎尚未安装。它会安装到独立的环境中（约 1 GB），不会更改应用的软件包。",
       "retry": "重试安装"
     }
-  },
-  "progress": {
-    "stepOfTotal": "第 {current} 步 / 共 {total} 步",
-    "estimatedRemaining": "预计剩余约 {seconds} 秒"
   },
   "runtimeBanner": {
     "loadingModel": "正在将模型加载到内存中...",
@@ -933,7 +901,6 @@
     },
     "stopRecording": "停止录音",
     "record": "录音",
-    "transcribing": "正在转写",
     "cancel": "取消",
     "speak": {
       "title": "朗读",
@@ -1083,7 +1050,6 @@
       "summaryGuidance": "紧贴样本 {n}",
       "noVoiceYet": null
     },
-    "stop": "停止",
     "studio": {
       "title": "语音工作室",
       "openModels": "打开语音模型",
@@ -1153,7 +1119,6 @@
       "aiMade": "AI 生成的克隆语音",
       "speakAgain": "再次朗读",
       "anyVoice": "任意语音",
-      "sendToProject": "发送到项目",
       "voiceKind": "语音",
       "exportAs": "导出为 {format}",
       "more": "更多操作",
@@ -1608,8 +1573,7 @@
     "openGallery": "打开图库"
   },
   "preset": {
-    "custom": "自定义",
-    "customTitle": "有数值被手动更改。选择一个预设即可恢复。"
+    "custom": "自定义"
   },
   "error": {
     "technicalDetails": "技术细节",
@@ -1855,22 +1819,15 @@
     "pickFailed": "此处无法使用文件选择器。请改从库中选择。"
   },
   "board": {
-    "addShot": "添加镜头",
     "batch": {
-      "cancel": "取消批量任务",
       "cancelWaiting": "{n, plural, other {取消 # 个等待中的任务}}",
       "cancelWaitingTitle": "正在制作的任务会继续。排在它后面等待的任务将被取消。",
       "count": "已完成 {done} / {total}",
       "kind": {
-        "clips": "视频片段",
-        "stills": "静态图"
+        "clips": "视频片段"
       },
       "shotOf": "第 {n} 个镜头，共 {total} 个",
       "starting": "正在开始…",
-      "stillsThenClips": "{kind}，然后是视频片段",
-      "title": "正在制作镜头",
-      "titleDraft": "制作草稿",
-      "titleFinal": "定稿渲染",
       "failedSoFar": "{n, plural, other {# 个镜头未能生成。它们的卡片会说明原因和处理方法。}}",
       "titleVariations": "正在制作变体",
       "pictureOf": "图片 {n} / {total}",
@@ -1882,7 +1839,6 @@
     "defaults": {
       "automatic": "自动（已安装的模型）",
       "automaticName": "自动",
-      "noVoice": "无",
       "modelTimed": "{name} · 每张静帧约 {time}",
       "automaticFast": "自动：最快（{name}）",
       "automaticLook": "自动：保持角色外观（{name}）",
@@ -1978,97 +1934,31 @@
       "vocalNone": null,
       "vocalSet": null
     },
-    "estimate": {
-      "need": "{n, plural, other {# 个镜头需要新版本}}",
-      "none": "每个未锁定的镜头都有版本。"
-    },
     "loading": "正在加载项目…",
-    "makeAll": "制作所有未锁定的镜头",
-    "makeAllTitle": "为每个未锁定的镜头添加一个新版本。不会覆盖任何内容。",
     "makeOne": "制作此镜头",
     "redo": "重做",
     "references": {
       "name": "名称"
     },
     "reload": "重新加载",
-    "removeBody": "{name} 将从影片中移除。它的版本会保留在项目文件夹中，撤销即可恢复。",
-    "removeTitle": "删除这个镜头？",
     "shot": {
-      "drag": "拖动以重新排序",
       "lock": "锁定此镜头",
       "lockedNote": "“制作镜头”会跳过已锁定的镜头。",
       "menu": {
-        "delete": "删除",
-        "down": "下移",
-        "edit": "编辑提示词",
-        "import": "导入素材",
-        "up": "上移",
-        "useAsReference": "将静帧用作参考",
-        "markNewTake": "下次生成时制作新版本",
-        "unmarkNewTake": "取消新版本"
+        "import": "导入素材"
       },
-      "missingNote": "版本文件缺失。请重新链接或制作新版本。",
-      "moreActions": "镜头 {n} 的更多操作",
-      "moved": "镜头 {n} 已移到第 {position} 位",
-      "play": "播放视频片段",
       "relink": "重新链接",
-      "rerun": "重新运行",
-      "seed": "种子 {seed}",
-      "staleTitle": "镜头 {n} 有了新版本；此镜头从它的最后一帧开始。",
-      "staleTitleGeneric": "此镜头依赖的内容已更改。",
-      "status": {
-        "done": "完成 · {seconds} 秒",
-        "doneNoLength": "完成",
-        "failed": "失败",
-        "idle": "尚未制作",
-        "locked": "已锁定",
-        "missing": "版本文件缺失",
-        "queued": "已排队 · {position}",
-        "running": "制作中…",
-        "stale": "已过期 · 在镜头 {n} 之后",
-        "staleNoShot": "已过期",
-        "stillOnly": "仅静帧"
-      },
-      "titleLabel": "镜头 {n} 的标题",
-      "transitionLabel": "转场",
-      "transitionSeconds": "交叉淡化时长（秒）",
-      "transitionType": {
-        "crossfade": "交叉淡化",
-        "cut": "硬切"
-      },
       "unlock": "解锁此镜头",
       "untitled": "镜头 {n}",
-      "castLabel": "此镜头中的角色",
-      "newTakeMarked": "下次运行时新拍一条",
-      "newTakeTitle": "下次“生成”会为此镜头添加一个新版本。不会覆盖任何内容。",
-      "noPrompt": "还没有提示词。按回车或编辑提示词。",
-      "makeClip": "生成片段",
-      "makeClipTitle": "用此镜头的静帧生成片段。",
-      "referenceAdded": "已用此静帧将 {name} 加入角色。",
-      "tagsLabel": "口型同步和角色",
-      "hideStaleTitle": "隐藏此警告。镜头保持原样，不会重新制作任何内容。",
-      "hideStale": "隐藏此警告",
       "chooseForFinalTitle": "定稿渲染会用高质量模型，以影片的完整尺寸重新制作你选中的镜头。",
       "chooseForFinal": "选入定稿"
     },
-    "shots": "镜头",
     "takes": {
-      "active": "当前版本",
-      "label": "版本",
-      "pick": "使用此版本",
       "take": "版本 {n}",
       "count": "{n, plural, other {# 个版本}}"
     },
     "undo": "撤销",
-    "emptyNoCast": "还没有镜头。添加镜头并描述它，或导入素材。镜头不需要角色：街景或人群本身就可以成片。",
-    "subtitleShots": "{shots, plural, other {# 个镜头}} · {seconds} s · {stale} 个已过期",
-    "lengthStrip": "镜头时长",
-    "lengthStripPart": "镜头 {n} · {seconds} 秒",
     "passes": {
-      "draft": "制作草稿",
-      "draftTimed": "制作草稿 · 约 {time}",
-      "withClips": "带片段的草稿",
-      "draftPer": "每个草稿约 {time}。",
       "draftTitleChoose": "用 {model} 以 {width} × {height} 快速生成静帧。选出你喜欢的镜头加入定稿，然后运行定稿渲染。",
       "finalChosenTimed": "对 {n, plural, other {# 个选定镜头}} 进行定稿渲染 · 约 {time}",
       "finalChosen": "对 {n, plural, other {# 个选定镜头}} 进行定稿渲染",
@@ -2158,17 +2048,12 @@
       "factsCaption": "每个版本的生成参数",
       "setting": "设置",
       "differs": "（不同）",
-      "open": "比较版本",
-      "openTitle": "并排比较两个版本，以及各自的生成参数。",
-      "short": "比较",
       "noClipYet": "此版本还没有片段。"
     },
     "remake": {
       "clip": "重新制作片段",
       "still": "重新制作画面",
-      "outdatedStatus": "新静帧 · 片段尚未重做",
       "outdatedTitle": "此版本有新静帧；其片段是根据旧静帧生成的。请重做片段以匹配。",
-      "outdatedAction": "重做片段",
       "timed": "{action} · 约 {time}",
       "untimed": "{action} · 时间未知",
       "label": "重做此版本的一半",
@@ -2191,15 +2076,9 @@
     "plan": {
       "field": {
         "motion": "运动",
-        "motionOf": "镜头 {n} 的运动提示词",
-        "motionPlaceholder": "什么在动，镜头如何运动",
         "seconds": "时长",
-        "secondsOf": "镜头 {n} 的时长（秒）",
         "still": "画面",
-        "stillOf": "镜头 {n} 的画面提示词",
-        "stillPlaceholder": "画面展示什么：主体、地点、光线、构图",
-        "title": "标题",
-        "titleOf": "镜头 {n} 的标题"
+        "title": "标题"
       },
       "length": {
         "minutes": "{n} 分钟",
@@ -2208,7 +2087,6 @@
         "songDiffers": "歌曲时长为 {length}。",
         "useSong": "使用歌曲时长"
       },
-      "locked": "已锁定",
       "model": {
         "checking": "正在检查对话模型…",
         "load": "加载",
@@ -2231,19 +2109,15 @@
       "rework": {
         "applied": "已使用。撤销可恢复旧提示词。",
         "ask": "镜头 {n} 应该改变什么？",
-        "close": "关闭",
         "intro": "说明需要改变什么，例如“更近一些，光线更暖”或“展示杯子，而不是茶壶”。模型会重写此镜头并说明原因。",
         "label": "重新调整镜头 {n}",
-        "open": "与模型一起重新调整",
         "placeholder": "需要改变什么？",
         "same": "这与镜头当前的内容一致。",
         "thinking": "正在重写… {n} s",
-        "use": "使用此建议",
-        "waiting": "有一条建议等待处理"
+        "use": "使用此建议"
       },
       "seconds": "{n} s",
       "send": "发送",
-      "tab": "规划",
       "suggest": {
         "label": "建议：",
         "count": "{kind, select, ad {一则广告} trailer {一段预告片} other {一部影片}}，时长 {length}，约 {shots}。",
@@ -2270,11 +2144,7 @@
         "wordsBody": "外观和颜色写入每条提示词；图片不会发送。"
       },
       "useColour": "使用颜色 {colour}",
-      "useTitle": "镜头如何使用风格",
-      "usedPictures": "以图片形式使用风格",
-      "usedPicturesHint": "静帧模型使用了风格图片作为参考。",
-      "usedWords": "以文字形式使用风格",
-      "usedWordsHint": "静帧模型无法接受参考图，因此风格已以文字形式写入提示词。"
+      "useTitle": "镜头如何使用风格"
     },
     "brandFilm": {
       "titleCard": "开头放置片头字幕卡",
@@ -2345,8 +2215,7 @@
       "reasonUser": "在一个已完成的步骤后暂停；点击“继续”即可进行下一步。",
       "resume": "继续",
       "steps": "已完成 {done} / {total} 步，剩余 {left, plural, other {# 步}}",
-      "timeLeft": "预计还需约 {time}",
-      "title": "已暂停"
+      "timeLeft": "预计还需约 {time}"
     },
     "song": {
       "analysing": "正在分析节拍和段落…",
@@ -2460,9 +2329,6 @@
         "cutAgain": "重新剪辑歌曲"
       },
       "lipSyncRange": "{min} s 或更长的镜头可以做口型同步。它的片段时长为 {clipMin} 到 {clipMax} s：短于 {clipMin} s 的镜头会补上无声的空白来凑足时长。",
-      "noteRough": "节奏、节拍和段落是根据起音和响度估算的；请用耳朵确认，必要时编辑段落。",
-      "noteHint": "节奏取自音乐库曲目生成时的节奏；节拍按它放置。",
-      "noteNoBeat": "没有找到稳定的节拍，因此没有节拍；剪辑只跟随段落。",
       "attachLyrics": "歌词（可选）",
       "attachLyricsHint": "粘贴歌曲的歌词，每行一句。附加歌曲时会一并保存。"
     },
@@ -2488,32 +2354,7 @@
       "now": "现在",
       "yours": "你的，未保存"
     },
-    "chip": {
-      "noCharacterTitle": "此镜头中没有角色，所以画面会在没有角色的情况下生成。打开镜头即可添加。",
-      "noCharacter": "无角色",
-      "reasonSpeed": "其他速度",
-      "reasonLocked": "已锁定",
-      "reasonOutside": "在歌曲之外",
-      "reasonShort": "太短",
-      "reasonLong": "太长",
-      "reasonNoSinging": "这里没有演唱",
-      "reasonNoVocal": "还没有人声",
-      "titleSpeed": "此镜头以其他速度播放。口型同步需要正常速度。",
-      "titleLocked": "此镜头已锁定，因此口型同步会跳过它。",
-      "titleOutside": "此镜头在歌曲之外，没有可唱的内容。",
-      "titleShort": "此镜头太短，无法做口型同步。至少需要 {min} s。",
-      "titleLong": "此镜头太长，无法做口型同步。最长只能 {max} s。",
-      "titleNoSinging": "歌曲的这一部分，人声里没有演唱。",
-      "titleNoVocal": "此镜头还没有人声。先为每个镜头分配人声，才能做口型同步。",
-      "sings": "演唱",
-      "singsTitle": "此镜头的片段已与歌曲做了口型同步。",
-      "willSing": "将演唱",
-      "willSingTitle": "此镜头已有人声。制作它的口型同步片段，即可看到它演唱。",
-      "noLipSync": "无口型同步：{reason}",
-      "plainClip": "它作为普通片段播放。"
-    },
     "failure": {
-      "details": "详情",
       "outOfMemory": "空闲内存不足，无法以此尺寸制作此镜头。",
       "modelMissing": "此镜头需要的模型尚未安装。",
       "lipsyncModel": "此项目中的视频模型无法为此镜头的人声做口型同步。",
@@ -2525,13 +2366,8 @@
       "diskFull": "磁盘已满，无法保存此镜头。请释放一些空间后重试。",
       "cancelled": "此镜头在完成前已停止。",
       "unknown": "此镜头未能生成。",
-      "actionEdit": "编辑提示词",
-      "actionSmallerSized": "以草稿尺寸制作（{size}）",
-      "actionSmaller": "以草稿尺寸制作",
-      "actionSmallerTitle": "以更小、占用内存更少的尺寸重新制作此镜头。它会变成草稿；之后再选入定稿。",
       "actionVideoModels": "打开视频模型",
       "actionImageModels": "打开图像模型",
-      "actionVideoTools": "安装视频工具",
       "engineMissing": "此镜头所用模型的引擎尚未安装。",
       "modelTooLarge": "已下载的模型对这台电脑来说可能过大，因此“自动”不会使用它。若仍要使用，请在“概览”的“模型”下选择它，或获取更小的模型。"
     },
@@ -2828,7 +2664,6 @@
     "summary": {
       "labelValue": "{label} {value}",
       "size": "{width} × {height}",
-      "framesFps": "{frames} 帧，{fps} fps",
       "negativeSet": "已设置负面提示词",
       "negativeEdited": "已修改负面提示词",
       "endImageSet": "已设置结束图像"
@@ -3079,7 +2914,6 @@
     "searchGallery": "搜索图片库",
     "shotPicture": null,
     "source": {
-      "file": "选择文件",
       "gallery": "图片库",
       "shot": "来自镜头",
       "computer": "本机"
@@ -3116,9 +2950,7 @@
     "tab": {
       "cast": "角色",
       "export": "导出",
-      "mixer": "混音器",
       "overview": "概览",
-      "storyboard": "故事板",
       "editor": "编辑器"
     },
     "tabsLabel": "项目",
@@ -3128,7 +2960,6 @@
   },
   "templates": {
     "blank": "空白",
-    "meta": "{aspect} · {shots, plural, other {# 个镜头}}",
     "startFrom": "起点",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, other {# 个镜头}}",
     "sample": "示例影片",
@@ -3165,38 +2996,6 @@
     "useTyped": "使用这个声音",
     "failed": "无法读取声音列表。",
     "retry": "重试"
-  },
-  "runBar": {
-    "label": "制作镜头",
-    "make": "生成缺少的 {n} 个",
-    "makeNone": "生成缺少的",
-    "makeTimed": "生成缺少的 {n} 个 · 约 {time}",
-    "needStills": "{n, plural, other {# 个镜头需要处理}}：{stills, plural, other {# 个已有静帧，还需要片段}}",
-    "stale": "{n} 个已过时",
-    "choice": {
-      "finalPass": "定稿渲染会以 {size} 重新制作选定的镜头，再生成它们的片段。",
-      "label": "草稿还是定稿",
-      "draft": "先出草稿：{size}",
-      "about": "约 {time}",
-      "draftWhy": "一半尺寸，用来挑选你喜欢的镜头。之后再把它们做成完整尺寸。",
-      "final": "直接定稿：{size}",
-      "peak": "峰值 {peak}，共 {total}"
-    },
-    "more": "更多制作方式",
-    "noPrompt": "{n, plural, other {镜头 {shots} 还没有提示词，所以生成时会跳过。}}",
-    "writePrompt": "编写提示词",
-    "what": {
-      "noModel": "未安装模型",
-      "stills": "用 {model} 生成 {n} 张静帧（{size}）",
-      "clips": "用 {model} 生成 {n} 个片段（{size}）",
-      "time": "约 {time}",
-      "noTime": "时间暂不可知"
-    },
-    "tooLong": {
-      "some": "镜头 {shots} 太长，无法在这台电脑上以 {size} 生成：能放下的最长片段是 {longest} 秒。",
-      "none": "镜头 {shots} 在这台电脑上以 {size} 任何长度都放不下：请在项目设置中选择更小的尺寸。",
-      "shorten": "缩短到 {longest} 秒"
-    }
   },
   "slowRow": {
     "reason": {
@@ -3396,11 +3195,7 @@
     "stage": {
       "song": "歌曲",
       "shots": "镜头",
-      "drafts": "草稿",
-      "final": "定稿",
       "lipsync": "口型同步",
-      "sound": "声音",
-      "check": "检查",
       "export": "导出"
     },
     "look": {
@@ -3682,9 +3477,6 @@
     "title": "{shot} · 变体",
     "summary": "{n, plural, other {# 个版本}}。点“使用此版本”即可放进影片。",
     "none": "还没有版本。",
-    "button": "变体 · {n}",
-    "buttonPlain": "变体",
-    "buttonTitle": "此镜头的所有图片和片段，从中挑选影片要用的那个。",
     "morePictures": "更多图片",
     "moreClips": "更多片段",
     "moreClipsFrom": "用这张图片做更多片段",
@@ -3695,7 +3487,6 @@
     "clip": "片段 {n}",
     "clipOf": "{picture}，片段 {n}",
     "pictureCopy": "{picture}，副本 {n}",
-    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "还没有片段",
     "coming": "制作中",
     "howMany": "要几个？",
@@ -3747,15 +3538,6 @@
       "failed": "未能生成"
     },
     "tryAgain": "重试",
-    "live": {
-      "makingNamed": "正在制作{name}",
-      "waiting": "{n, plural, other {# 个变体在排队}}"
-    },
-    "menu": {
-      "morePictures": "更多图片…",
-      "moreClips": "更多片段…",
-      "moreClipsFrom": "用这张图片做更多片段…"
-    },
     "many": {
       "title": "为每个镜头制作变体",
       "titleSome": "为 {n, plural, other {# 个镜头}}制作变体",
@@ -4268,7 +4050,6 @@
         "label": "镜头 {n}：{title}",
         "seconds": "{n} 秒",
         "edit": "更多设置",
-        "takes": "全部 {n} 个镜次",
         "retry": "重试",
         "words": "编辑文字",
         "allTakes": "全部画面和片段（{n}）",
@@ -4342,7 +4123,6 @@
         "pickFirst": "请先为这个镜头选一张图片。",
         "label": "镜头 {n}：{title}",
         "seconds": "{n} 秒",
-        "takes": "全部 {n} 个镜次",
         "retry": "重试"
       },
       "tile": {

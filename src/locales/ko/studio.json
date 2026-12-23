@@ -1,30 +1,13 @@
 {
   "image": {
-    "subtitle": "모델을 선택하고 프롬프트하고 저장된 출력을 반복하세요",
     "savedOutputsLabel": "저장된 출력",
     "recentOutputsTitle": "최근 출력",
-    "prompt": "프롬프트",
     "negativePrompt": "네거티브 프롬프트",
-    "width": "너비",
-    "height": "높이",
-    "steps": "단계",
-    "guidance": "가이던스",
-    "guidanceScale": "가이던스 스케일",
-    "seed": "시드",
-    "seedRandom": "랜덤",
     "sampler": "샘플러",
-    "scheduler": "스케줄러",
-    "batchSize": "배치 크기",
     "generate": "이미지 생성",
     "generating": "이미지 생성 중…",
-    "queued": "대기 중",
-    "decoding": "디코딩 중…",
-    "saveImage": "이미지 저장",
-    "copyImage": "이미지 복사",
-    "openFolder": "폴더에서 표시",
     "modelLabel": "모델",
     "noModelsOption": "설치된 모델 없음 — 이미지 > 모델에서 다운로드하세요",
-    "aspectRatio": "종횡비",
     "qualityPreset": "품질 프리셋",
     "previewLabel": "미리보기",
     "diffusionCache": "디퓨전 캐시",
@@ -43,7 +26,6 @@
       "phaseDiffusing": "{count, plural, other {이미지 #개 디퓨전 중}}",
       "phaseDecoding": "픽셀 디코딩 중",
       "phaseSaving": "출력 갤러리에 저장하는 중",
-      "errorHint": "프롬프트나 런타임 설정을 조정한 뒤 다시 시도하세요. 이전에 성공한 결과물은 갤러리에 그대로 남습니다.",
       "settings": "설정",
       "stepsCount": "{count, plural, other {#단계}}",
       "seedValue": "시드 {seed}",
@@ -71,19 +53,9 @@
     "checkingModels": null
   },
   "video": {
-    "prompt": "프롬프트",
     "negativePrompt": "네거티브 프롬프트",
-    "duration": "재생 시간",
-    "framesPerSecond": "초당 프레임",
-    "frames": "프레임",
-    "resolution": "해상도",
-    "generate": "비디오 생성",
-    "generating": "비디오 생성 중…",
-    "encoding": "인코딩 중…",
-    "saveVideo": "비디오 저장",
     "modelLabel": "비디오 모델",
     "qualityPreset": "품질 프리셋",
-    "aspectRatio": "종횡비",
     "modal": {
       "cancelling": "취소 중...",
       "generating": "비디오 생성 중",
@@ -123,10 +95,6 @@
       "notInstalled": "이 모델은 아직 설치되지 않은 LTX-2.3 MLX 엔진에서 실행됩니다. 별도 환경에 설치되며(약 1 GB) 앱의 패키지는 바뀌지 않습니다.",
       "retry": "설치 재시도"
     }
-  },
-  "progress": {
-    "stepOfTotal": "{total}단계 중 {current}단계",
-    "estimatedRemaining": "약 {seconds}초 남음"
   },
   "runtimeBanner": {
     "loadingModel": "모델을 메모리에 로드 중...",
@@ -933,7 +901,6 @@
     },
     "stopRecording": "녹음 중지",
     "record": "녹음",
-    "transcribing": "받아쓰는 중",
     "cancel": "취소",
     "speak": {
       "title": "말하기",
@@ -1083,7 +1050,6 @@
       "summaryGuidance": "샘플 따르기 {n}",
       "noVoiceYet": null
     },
-    "stop": "중지",
     "studio": {
       "title": "음성 스튜디오",
       "openModels": "음성 모델 열기",
@@ -1153,7 +1119,6 @@
       "aiMade": "AI 생성 복제 음성",
       "speakAgain": "다시 말하기",
       "anyVoice": "모든 음성",
-      "sendToProject": "프로젝트로 보내기",
       "voiceKind": "음성",
       "exportAs": "{format} 내보내기",
       "more": "더 보기",
@@ -1608,8 +1573,7 @@
     "openGallery": "갤러리 열기"
   },
   "preset": {
-    "custom": "사용자 지정",
-    "customTitle": "값을 직접 바꿨습니다. 프리셋을 고르면 되돌아갑니다."
+    "custom": "사용자 지정"
   },
   "error": {
     "technicalDetails": "기술 세부 정보",
@@ -1855,22 +1819,15 @@
     "pickFailed": "여기서는 파일 선택기를 사용할 수 없습니다. 대신 라이브러리에서 선택하세요."
   },
   "board": {
-    "addShot": "샷 추가",
     "batch": {
-      "cancel": "일괄 작업 취소",
       "cancelWaiting": "{n, plural, other {대기 중인 실행 #개 취소}}",
       "cancelWaitingTitle": "만들고 있는 실행은 계속됩니다. 그 뒤에서 기다리는 실행은 취소됩니다.",
       "count": "{done} / {total} 완료",
       "kind": {
-        "clips": "클립",
-        "stills": "정지 이미지"
+        "clips": "클립"
       },
       "shotOf": "샷 {n} / {total}",
       "starting": "시작 중…",
-      "stillsThenClips": "{kind}, 그다음 클립",
-      "title": "샷 만드는 중",
-      "titleDraft": "초안 만들기",
-      "titleFinal": "최종 패스",
       "failedSoFar": "{n, plural, other {컷 #개를 만들지 못했습니다. 각 카드에 이유와 해결 방법이 나와 있습니다.}}",
       "titleVariations": "변형 만드는 중",
       "pictureOf": "이미지 {n} / {total}",
@@ -1882,7 +1839,6 @@
     "defaults": {
       "automatic": "자동(설치된 모델)",
       "automaticName": "자동",
-      "noVoice": "없음",
       "modelTimed": "{name} · 정지 이미지 1장당 약 {time}",
       "automaticFast": "자동: 가장 빠름 ({name})",
       "automaticLook": "자동: 캐릭터의 모습을 유지({name})",
@@ -1978,97 +1934,31 @@
       "vocalNone": null,
       "vocalSet": null
     },
-    "estimate": {
-      "need": "{n, plural, other {샷 #개에 새 테이크가 필요합니다}}",
-      "none": "잠기지 않은 모든 샷에 테이크가 있습니다."
-    },
     "loading": "프로젝트 불러오는 중…",
-    "makeAll": "잠기지 않은 샷 모두 만들기",
-    "makeAllTitle": "잠기지 않은 모든 샷에 새 테이크를 추가합니다. 아무것도 덮어쓰지 않습니다.",
     "makeOne": "이 샷 만들기",
     "redo": "다시 실행",
     "references": {
       "name": "이름"
     },
     "reload": "새로고침",
-    "removeBody": "{name}이(가) 영상에서 빠집니다. 테이크는 프로젝트 폴더에 남아 있으며, 실행 취소로 되돌릴 수 있습니다.",
-    "removeTitle": "이 샷을 삭제할까요?",
     "shot": {
-      "drag": "끌어서 순서 바꾸기",
       "lock": "이 샷 잠그기",
       "lockedNote": "잠긴 샷은 '샷 만들기'에서 건너뜁니다.",
       "menu": {
-        "delete": "삭제",
-        "down": "아래로 이동",
-        "edit": "프롬프트 편집",
-        "import": "영상 가져오기",
-        "up": "위로 이동",
-        "useAsReference": "스틸을 참조로 사용",
-        "markNewTake": "다음 실행에서 새 테이크 만들기",
-        "unmarkNewTake": "새 테이크 취소"
+        "import": "영상 가져오기"
       },
-      "missingNote": "테이크 파일이 없습니다. 다시 연결하거나 새 테이크를 만드세요.",
-      "moreActions": "샷 {n}의 추가 작업",
-      "moved": "샷 {n}을(를) {position}번째로 옮겼습니다",
-      "play": "클립 재생",
       "relink": "다시 연결",
-      "rerun": "다시 실행",
-      "seed": "시드 {seed}",
-      "staleTitle": "샷 {n}에 새 테이크가 생겼으며, 이 샷은 그 마지막 프레임에서 시작합니다.",
-      "staleTitleGeneric": "이 샷이 의존하는 내용이 바뀌었습니다.",
-      "status": {
-        "done": "완료 · {seconds}초",
-        "doneNoLength": "완료",
-        "failed": "실패",
-        "idle": "아직 만들지 않음",
-        "locked": "잠김",
-        "missing": "테이크 파일 없음",
-        "queued": "대기 중 · {position}",
-        "running": "만드는 중…",
-        "stale": "오래됨 · 샷 {n} 이후",
-        "staleNoShot": "오래됨",
-        "stillOnly": "스틸만 있음"
-      },
-      "titleLabel": "샷 {n} 제목",
-      "transitionLabel": "전환",
-      "transitionSeconds": "크로스페이드 길이(초)",
-      "transitionType": {
-        "crossfade": "크로스페이드",
-        "cut": "컷"
-      },
       "unlock": "이 샷 잠금 해제",
       "untitled": "샷 {n}",
-      "castLabel": "이 샷의 등장인물",
-      "newTakeMarked": "다음 실행 때 새 테이크",
-      "newTakeTitle": "다음 만들기에서 이 컷의 새 테이크를 추가합니다. 아무것도 덮어쓰지 않습니다.",
-      "noPrompt": "아직 프롬프트가 없습니다. Enter를 누르거나 프롬프트 편집을 사용하세요.",
-      "makeClip": "클립 만들기",
-      "makeClipTitle": "이 샷의 스틸로 클립을 만듭니다.",
-      "referenceAdded": "{name}을(를) 이 스틸로 등장인물에 추가했습니다.",
-      "tagsLabel": "립싱크와 등장인물",
-      "hideStaleTitle": "이 경고를 숨깁니다. 컷은 그대로 두며 아무것도 다시 만들지 않습니다.",
-      "hideStale": "이 경고 숨기기",
       "chooseForFinalTitle": "최종 패스는 선택한 컷을 고품질 모델로 영상 원래 크기에서 다시 만듭니다.",
       "chooseForFinal": "최종용으로 선택"
     },
-    "shots": "샷",
     "takes": {
-      "active": "사용 중인 테이크",
-      "label": "테이크",
-      "pick": "이 테이크 사용",
       "take": "테이크 {n}",
       "count": "{n, plural, other {테이크 #개}}"
     },
     "undo": "실행 취소",
-    "emptyNoCast": "아직 컷이 없습니다. 컷을 추가하고 설명을 입력하거나 영상을 가져오세요. 컷에 인물이 필요하지는 않습니다. 거리나 군중만으로도 충분합니다.",
-    "subtitleShots": "{shots, plural, other {컷 #개}} · {seconds}초 · 오래됨 {stale}",
-    "lengthStrip": "샷 길이",
-    "lengthStripPart": "샷 {n} · {seconds}초",
     "passes": {
-      "draft": "초안 만들기",
-      "draftTimed": "초안 만들기 · 약 {time}",
-      "withClips": "클립이 있는 초안",
-      "draftPer": "초안 1개당 약 {time}.",
       "draftTitleChoose": "{model} 모델을 사용해 {width} × {height} 크기의 빠른 정지 이미지를 만듭니다. 마음에 드는 컷을 최종용으로 선택한 다음 최종 패스를 실행하세요.",
       "finalChosenTimed": "선택한 {n, plural, other {컷 #개}} 최종 패스 · 약 {time}",
       "finalChosen": "선택한 {n, plural, other {컷 #개}} 최종 패스",
@@ -2158,17 +2048,12 @@
       "factsCaption": "각 테이크를 만든 설정",
       "setting": "설정",
       "differs": "(다름)",
-      "open": "테이크 비교",
-      "openTitle": "두 테이크를 나란히 보고, 각각을 만든 설정을 확인합니다.",
-      "short": "비교",
       "noClipYet": "이 테이크에는 아직 클립이 없습니다."
     },
     "remake": {
       "clip": "클립 다시 만들기",
       "still": "이미지 다시 만들기",
-      "outdatedStatus": "새 정지 이미지 · 클립은 아직 다시 만들지 않음",
       "outdatedTitle": "이 테이크에는 새 정지 이미지가 있지만, 클립은 이전 이미지로 만들어졌습니다. 맞추려면 클립을 다시 만드세요.",
-      "outdatedAction": "클립 다시 만들기",
       "timed": "{action} · 약 {time}",
       "untimed": "{action} · 시간 알 수 없음",
       "label": "테이크의 한 부분 다시 만들기",
@@ -2191,15 +2076,9 @@
     "plan": {
       "field": {
         "motion": "움직임",
-        "motionOf": "컷 {n}의 움직임 프롬프트",
-        "motionPlaceholder": "무엇이 움직이고 카메라가 어떻게 움직이는지",
         "seconds": "길이",
-        "secondsOf": "컷 {n}의 길이(초)",
         "still": "이미지",
-        "stillOf": "컷 {n}의 이미지 프롬프트",
-        "stillPlaceholder": "이미지에 나올 내용: 피사체, 장소, 빛, 구도",
-        "title": "제목",
-        "titleOf": "컷 {n}의 제목"
+        "title": "제목"
       },
       "length": {
         "minutes": "{n}분",
@@ -2208,7 +2087,6 @@
         "songDiffers": "노래 길이는 {length}입니다.",
         "useSong": "노래 길이 사용"
       },
-      "locked": "잠김",
       "model": {
         "checking": "채팅 모델을 확인하는 중…",
         "load": "로드",
@@ -2231,19 +2109,15 @@
       "rework": {
         "applied": "적용했습니다. 실행 취소하면 이전 프롬프트로 돌아갑니다.",
         "ask": "컷 {n}에서 무엇을 바꿀까요?",
-        "close": "닫기",
         "intro": "무엇을 바꿀지 입력하세요. 예: \"더 가까이, 더 따뜻한 빛\" 또는 \"주전자 말고 컵을 보여 주세요\". 모델이 이 컷을 다시 쓰고 이유를 설명합니다.",
         "label": "컷 {n} 다시 작업",
-        "open": "모델로 다시 작업하기",
         "placeholder": "무엇을 바꿔야 할까요?",
         "same": "현재 컷과 같습니다.",
         "thinking": "다시 쓰는 중… {n}초",
-        "use": "이것 사용",
-        "waiting": "제안이 대기 중입니다"
+        "use": "이것 사용"
       },
       "seconds": "{n}초",
       "send": "보내기",
-      "tab": "계획",
       "suggest": {
         "label": "제안:",
         "count": "{kind, select, ad {광고} trailer {예고편} other {영상}}의 길이 {length}은(는) 컷 약 {shots}에 해당합니다.",
@@ -2270,11 +2144,7 @@
         "wordsBody": "분위기와 색상을 각 프롬프트에 글로 씁니다. 사진은 보내지 않습니다."
       },
       "useColour": "색상 {colour} 사용",
-      "useTitle": "컷이 스타일을 사용하는 방식",
-      "usedPictures": "사진으로 적용된 스타일",
-      "usedPicturesHint": "정지 이미지 모델이 스타일 사진을 참조로 사용했습니다.",
-      "usedWords": "말로 적용된 스타일",
-      "usedWordsHint": "정지 이미지 모델은 참조 사진을 받을 수 없어서 스타일을 말로 프롬프트에 넣었습니다."
+      "useTitle": "컷이 스타일을 사용하는 방식"
     },
     "brandFilm": {
       "titleCard": "시작 부분에 타이틀 카드",
@@ -2345,8 +2215,7 @@
       "reasonUser": "완료된 단계 후 일시 정지됨. 재개하면 다음 단계부터 이어서 진행합니다.",
       "resume": "재개",
       "steps": "{done}/{total}단계 완료, {left, plural, other {#단계 남음}}",
-      "timeLeft": "남은 시간 약 {time}",
-      "title": "일시 정지됨"
+      "timeLeft": "남은 시간 약 {time}"
     },
     "song": {
       "analysing": "박자와 구간을 분석하는 중…",
@@ -2460,9 +2329,6 @@
         "cutAgain": "노래를 다시 나누기"
       },
       "lipSyncRange": "{min}초 이상인 컷은 립싱크할 수 있습니다. 클립 길이는 {clipMin}~{clipMax}초이며, {clipMin}초보다 짧은 컷은 무음 여백으로 채워집니다.",
-      "noteRough": "템포, 비트, 구간은 소리의 시작점과 음량으로 추정한 값입니다. 귀로 확인하고 필요하면 구간을 수정하세요.",
-      "noteHint": "템포는 음악 라이브러리 트랙이 만들어진 템포이며, 비트는 그에 맞춰 배치됩니다.",
-      "noteNoBeat": "일정한 비트를 찾지 못해 비트가 없습니다. 컷은 구간만 따릅니다.",
       "attachLyrics": "가사(선택)",
       "attachLyricsHint": "노래 가사를 한 줄씩 붙여 넣으세요. 노래를 첨부할 때 함께 저장됩니다."
     },
@@ -2488,32 +2354,7 @@
       "now": "현재",
       "yours": "내 글, 저장 안 됨"
     },
-    "chip": {
-      "noCharacterTitle": "이 컷에는 등장인물이 없어서 인물 없이 이미지를 만듭니다. 컷을 열어 추가하세요.",
-      "noCharacter": "등장인물 없음",
-      "reasonSpeed": "다른 속도",
-      "reasonLocked": "잠김",
-      "reasonOutside": "노래 범위 밖",
-      "reasonShort": "너무 짧음",
-      "reasonLong": "너무 김",
-      "reasonNoSinging": "노래 없음",
-      "reasonNoVocal": "보컬 아직 없음",
-      "titleSpeed": "이 컷은 다른 속도로 재생됩니다. 립싱크에는 실제 속도가 필요합니다.",
-      "titleLocked": "이 컷은 잠겨 있어서 립싱크가 건드리지 않습니다.",
-      "titleOutside": "이 컷은 노래 범위 밖이라 부를 노래가 없습니다.",
-      "titleShort": "이 컷은 립싱크하기에 너무 짧습니다. 최소 {min}초가 필요합니다.",
-      "titleLong": "이 컷은 립싱크하기에 너무 깁니다. 최대 {max}초까지 가능합니다.",
-      "titleNoSinging": "노래의 이 부분 보컬에는 노래가 없습니다.",
-      "titleNoVocal": "이 컷에는 아직 보컬이 없습니다. 립싱크하려면 각 컷에 보컬을 지정하세요.",
-      "sings": "노래함",
-      "singsTitle": "이 컷의 클립은 노래에 맞춰 립싱크되어 있습니다.",
-      "willSing": "노래 예정",
-      "willSingTitle": "이 컷에는 보컬이 있습니다. 립싱크 클립을 만들면 노래하는 모습을 볼 수 있습니다.",
-      "noLipSync": "립싱크 없음: {reason}",
-      "plainClip": "일반 클립으로 재생됩니다."
-    },
     "failure": {
-      "details": "자세히",
       "outOfMemory": "이 크기로 이 컷을 만들기에는 여유 메모리가 부족했습니다.",
       "modelMissing": "이 컷에 필요한 모델이 설치되어 있지 않습니다.",
       "lipsyncModel": "이 프로젝트의 비디오 모델은 이 컷의 보컬에 립싱크할 수 없습니다.",
@@ -2525,13 +2366,8 @@
       "diskFull": "디스크가 가득 차서 컷을 저장하지 못했습니다. 공간을 확보한 뒤 다시 시도하세요.",
       "cancelled": "컷이 끝나기 전에 중지되었습니다.",
       "unknown": "컷을 만들지 못했습니다.",
-      "actionEdit": "프롬프트 편집",
-      "actionSmallerSized": "초안 크기로 만들기({size})",
-      "actionSmaller": "초안 크기로 만들기",
-      "actionSmallerTitle": "메모리를 덜 쓰는 더 작은 크기로 이 컷을 다시 만듭니다. 초안이 되므로 나중에 최종용으로 선택하세요.",
       "actionVideoModels": "비디오 모델 열기",
       "actionImageModels": "이미지 모델 열기",
-      "actionVideoTools": "비디오 도구 설치",
       "engineMissing": "이 컷의 모델이 실행되는 엔진이 설치되어 있지 않습니다.",
       "modelTooLarge": "다운로드된 모델이 이 컴퓨터에는 너무 클 수 있어 '자동'이 사용하지 않습니다. 그래도 쓰려면 '개요'의 '모델'에서 선택하거나 더 작은 모델을 받으세요."
     },
@@ -2828,7 +2664,6 @@
     "summary": {
       "labelValue": "{label} {value}",
       "size": "{width} × {height}",
-      "framesFps": "{frames}프레임, {fps} fps",
       "negativeSet": "네거티브 프롬프트 설정됨",
       "negativeEdited": "네거티브 프롬프트 수정됨",
       "endImageSet": "끝 이미지 설정됨"
@@ -3079,7 +2914,6 @@
     "searchGallery": "이미지 갤러리 검색",
     "shotPicture": null,
     "source": {
-      "file": "파일 선택",
       "gallery": "이미지 갤러리",
       "shot": "샷에서",
       "computer": "이 컴퓨터"
@@ -3116,9 +2950,7 @@
     "tab": {
       "cast": "등장인물",
       "export": "내보내기",
-      "mixer": "믹서",
       "overview": "개요",
-      "storyboard": "스토리보드",
       "editor": "편집기"
     },
     "tabsLabel": "프로젝트",
@@ -3128,7 +2960,6 @@
   },
   "templates": {
     "blank": "빈 프로젝트",
-    "meta": "{aspect} · {shots, plural, other {컷 #개}}",
     "startFrom": "시작 방법",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, other {컷 #개}}",
     "sample": "샘플 영상",
@@ -3165,38 +2996,6 @@
     "useTyped": "이 음성 사용",
     "failed": "음성 목록을 읽을 수 없습니다.",
     "retry": "다시 시도"
-  },
-  "runBar": {
-    "label": "샷 만들기",
-    "make": "빠진 {n}개 만들기",
-    "makeNone": "빠진 것 만들기",
-    "makeTimed": "빠진 {n}개 만들기 · 약 {time}",
-    "needStills": "{n, plural, other {컷 #개 작업 필요}}: {stills, plural, other {#개는 정지 이미지가 있고 클립이 필요합니다}}",
-    "stale": "{n}개 오래됨",
-    "choice": {
-      "finalPass": "최종 패스는 선택한 컷을 {size} 크기로 다시 만든 다음 해당 클립을 만듭니다.",
-      "label": "초안 또는 최종",
-      "draft": "초안 먼저: {size}",
-      "about": "약 {time}",
-      "draftWhy": "절반 크기로, 마음에 드는 컷을 고르기 위한 것입니다. 이후 고른 컷을 전체 크기로 만듭니다.",
-      "final": "바로 최종: {size}",
-      "peak": "최대 {peak} / {total}"
-    },
-    "more": "다른 만들기 방법",
-    "noPrompt": "{n, plural, other {샷 {shots}에는 아직 프롬프트가 없어 만들기에서 제외됩니다.}}",
-    "writePrompt": "프롬프트 쓰기",
-    "what": {
-      "noModel": "설치된 모델 없음",
-      "stills": "{model}로 정지 이미지 {n}장({size})",
-      "clips": "{model}로 클립 {n}개({size})",
-      "time": "약 {time}",
-      "noTime": "시간은 아직 알 수 없음"
-    },
-    "tooLong": {
-      "some": "컷 {shots}은(는) 너무 길어 이 컴퓨터에서 {size}(으)로 만들 수 없습니다. 맞는 가장 긴 클립은 {longest}초입니다.",
-      "none": "컷 {shots}은(는) 이 컴퓨터에서 {size}(으)로는 어떤 길이로도 맞지 않습니다. 프로젝트 설정에서 더 작은 크기를 선택하세요.",
-      "shorten": "{longest}초로 줄이기"
-    }
   },
   "slowRow": {
     "reason": {
@@ -3396,11 +3195,7 @@
     "stage": {
       "song": "노래",
       "shots": "컷",
-      "drafts": "초안",
-      "final": "최종",
       "lipsync": "립싱크",
-      "sound": "소리",
-      "check": "점검",
       "export": "내보내기"
     },
     "look": {
@@ -3682,9 +3477,6 @@
     "title": "{shot} · 변형",
     "summary": "{n, plural, other {테이크 #개}}. 이것 사용을 누르면 영상에 들어갑니다.",
     "none": "아직 테이크가 없습니다.",
-    "button": "변형 · {n}",
-    "buttonPlain": "변형",
-    "buttonTitle": "이 샷의 모든 이미지와 클립입니다. 영상에 쓸 것을 고를 수 있습니다.",
     "morePictures": "이미지 더 만들기",
     "moreClips": "클립 더 만들기",
     "moreClipsFrom": "이 이미지로 클립 더 만들기",
@@ -3695,7 +3487,6 @@
     "clip": "클립 {n}",
     "clipOf": "{picture}, 클립 {n}",
     "pictureCopy": "{picture}, 사본 {n}",
-    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "아직 클립 없음",
     "coming": "준비 중",
     "howMany": "몇 개 만들까요?",
@@ -3747,15 +3538,6 @@
       "failed": "만들지 못함"
     },
     "tryAgain": "재시도",
-    "live": {
-      "makingNamed": "{name} 만드는 중",
-      "waiting": "{n, plural, other {변형 #개가 차례를 기다리는 중}}"
-    },
-    "menu": {
-      "morePictures": "이미지 더 만들기…",
-      "moreClips": "클립 더 만들기…",
-      "moreClipsFrom": "이 이미지로 클립 더 만들기…"
-    },
     "many": {
       "title": "모든 샷의 변형",
       "titleSome": "샷 {n, plural, other {#개}}의 변형",
@@ -4268,7 +4050,6 @@
         "label": "샷 {n}: {title}",
         "seconds": "{n}초",
         "edit": "추가 설정",
-        "takes": "테이크 {n}개 모두",
         "retry": "재시도",
         "words": "글 편집",
         "allTakes": "모든 이미지와 클립 ({n})",
@@ -4342,7 +4123,6 @@
         "pickFirst": "먼저 이 샷의 이미지를 선택하세요.",
         "label": "샷 {n}: {title}",
         "seconds": "{n}초",
-        "takes": "테이크 {n}개 모두",
         "retry": "재시도"
       },
       "tile": {

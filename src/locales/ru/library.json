@@ -1,35 +1,6 @@
 {
-  "title": "Библиотека",
-  "search": "Поиск моделей…",
-  "filter": {
-    "all": "Все",
-    "text": "Текст",
-    "image": "Изображение",
-    "video": "Видео",
-    "vision": "Зрение",
-    "audio": "Аудио",
-    "installed": "Установлено",
-    "uninstalled": "Не установлено",
-    "favourites": "Избранное"
-  },
-  "card": {
-    "size": "Размер",
-    "quantization": "Квантование",
-    "context": "Контекст",
-    "capabilities": "Возможности",
-    "license": "Лицензия",
-    "author": "Автор",
-    "lastUpdated": "Последнее обновление"
-  },
   "download": {
-    "start": "Скачать",
-    "inProgress": "Скачивание…",
     "paused": "Приостановлено",
-    "resumed": "Возобновлено",
-    "cancelled": "Отменено",
-    "complete": "Завершено",
-    "totalSize": "Всего {size}",
-    "downloaded": "{downloaded} из {total}",
     "preparing": "Подготовка к скачиванию...",
     "pausedPercent": "Пауза {percent}%",
     "downloadingPercent": "Скачивание {percent}%",
@@ -40,16 +11,9 @@
     "speed": "{speed} МБ/с",
     "speedLeft": "{speed} МБ/с, осталось около {time}"
   },
-  "details": {
-    "loadModel": "Загрузить модель",
-    "unloadModel": "Выгрузить модель",
-    "viewOnHF": "Открыть на Hugging Face",
-    "deleteFromDisk": "Удалить с диска"
-  },
   "myModels": {
     "empty": "Модели не найдены. Добавьте каталоги в Настройках для сканирования локальных моделей.",
     "filter": {
-      "all": "Все",
       "allBackends": "Все бэкенды"
     },
     "strategy": {
@@ -68,7 +32,6 @@
       "gpuMemory": "Память GPU"
     },
     "status": {
-      "incomplete": "Неполный",
       "incompleteReason": "Неполный или повреждённый"
     },
     "badge": {
@@ -147,10 +110,6 @@
   },
   "imageModels": {
     "sort": {
-      "name": "Имя",
-      "provider": "Провайдер",
-      "tasks": "Задачи",
-      "status": "Статус",
       "direction": {
         "ascending": "по возрастанию",
         "descending": "по убыванию"
@@ -177,10 +136,6 @@
       "deleteSharedComponent": "Удалить общее скачивание компонента"
     },
     "sort": {
-      "name": "Имя",
-      "provider": "Провайдер",
-      "tasks": "Задачи",
-      "status": "Статус",
       "direction": {
         "ascending": "по возрастанию",
         "descending": "по убыванию"
@@ -216,7 +171,6 @@
       "openStudio": "Открыть Studio"
     },
     "filter": {
-      "search": "Поиск",
       "searchPlaceholder": "Поиск FLUX, SDXL, провайдера, задачи, тегов, лицензии...",
       "task": "Задача",
       "access": "Доступ"
@@ -270,15 +224,12 @@
     },
     "action": {
       "generate": "Сгенерировать",
-      "installing": "Установка",
-      "install": "Установить",
       "openModelCard": "Открыть карточку модели"
     },
     "hero": {
       "openStudio": "Открыть Studio"
     },
     "filter": {
-      "search": "Поиск",
       "searchPlaceholder": "Поиск LTX, Wan, Mochi, провайдера, тегов...",
       "task": "Задача"
     },
@@ -287,9 +238,6 @@
       "txt2video": "Текст в видео",
       "img2video": "Изображение в видео",
       "video2video": "Видео в видео"
-    },
-    "status": {
-      "installing": "Установка"
     },
     "sort": {
       "name": "Имя",

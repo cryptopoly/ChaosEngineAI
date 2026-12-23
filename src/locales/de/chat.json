@@ -49,22 +49,7 @@
     "enableTooltip": "Agent-Werkzeuge aktivieren",
     "enabledTooltip": "Werkzeuge aktiviert (Web-Suche, Code, Taschenrechner, Datei-Reader)"
   },
-  "newSession": "Neue Sitzung",
-  "deleteSession": "Sitzung löschen",
-  "renameSession": "Sitzung umbenennen",
-  "promptPlaceholder": "Nachricht senden…",
-  "promptPlaceholderImage": "Beschreibe ein Bild oder ziehe eines hinein, um darüber zu sprechen…",
-  "stopGeneration": "Generierung stoppen",
-  "regenerateResponse": "Antwort neu generieren",
-  "copyMessage": "Nachricht kopieren",
-  "copyAsMarkdown": "Als Markdown kopieren",
-  "tokensUsed": "{count, plural, one {# Token} other {# Tokens}}",
-  "thinking": "Denkt nach…",
   "toolCall": {
-    "label": "Tool-Aufruf",
-    "running": "Tool wird ausgeführt: {tool}",
-    "succeeded": "Tool erfolgreich: {tool}",
-    "failed": "Tool fehlgeschlagen: {tool}",
     "noArguments": "(keine Argumente)",
     "input": "Eingabe",
     "result": "Ergebnis",
@@ -143,8 +128,6 @@
   "sidebar": {
     "title": "Chats",
     "newThread": "Neuer Thread",
-    "compare": "Vergleich",
-    "compareTooltip": "Zwei Modelle nebeneinander vergleichen",
     "collapseChatList": "Chat-Liste einklappen",
     "searchThreadsPlaceholder": "Threads suchen...",
     "searchThreadsAriaLabel": "Threads suchen",
@@ -640,29 +623,6 @@
     "thread": {
       "label": "Weitermachen: App-Nachricht",
       "labelCount": "Weitermachen: App-Nachricht {n} von {cap}"
-    },
-    "stop": {
-      "complete": "der Film sieht fertig aus (jeder Shot hat einen Clip, der Ton ist drin, der fertige Film ist gerendert).",
-      "complete_no_project": "das Modell sagt, es sei fertig, und es läuft kein Auftrag.",
-      "cap_reached": "die Grenze von {cap} Anstößen ist erreicht.",
-      "no_progress": "nach 3 Anstößen in Folge hat sich nichts geändert.",
-      "repeated_error": "derselbe Fehler kam 3-mal zurück: {detail}",
-      "calls_unreadable": "die Werkzeugaufrufe des Modells konnten 3 Züge in Folge nicht gelesen werden, daher liefen sie nie: {detail}",
-      "call_refused": "derselbe Aufruf wurde 3 Züge in Folge abgelehnt, daher hat sich nichts geändert: {detail}",
-      "context_full": "die Unterhaltung hat fast keinen Platz mehr ({detail}). Starte „Den Rest erledigen“ noch einmal, um weiterzumachen; das Projekt ist gespeichert.",
-      "plan_declined": "du hast den Plan abgelehnt.",
-      "plan_edit": "du hast eine Änderung am Plan verlangt.",
-      "plan_unanswered": "ein Plan wartete ohne Antwort, daher wurde nichts erstellt.",
-      "approval_expired": "die Zeit zum Weitermachen ohne Nachfrage ist abgelaufen.",
-      "user_stopped": "du hast gestoppt.",
-      "user_message": "du hast eine Nachricht geschickt.",
-      "model_unavailable": "das Chat-Modell ist nicht geladen und ließ sich nicht erneut laden: {detail}",
-      "turn_failed": "das Chat-Modell ist zweimal in Folge fehlgeschlagen: {detail}",
-      "app_restart": "die App wurde während des Laufs neu gestartet.",
-      "gpu_reload_failed": "das Chat-Modell ließ sich nach einem Rendering nicht erneut laden: {detail}",
-      "job_stalled": "ein Auftrag macht seit {minutes} Minuten keinen Fortschritt: {detail}",
-      "asked_owner": "sie hat eine Frage an dich.",
-      "needs_owner": "sie braucht etwas, das nur du ändern kannst ({detail})."
     }
   },
   "launchSummary": {

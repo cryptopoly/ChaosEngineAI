@@ -10,14 +10,10 @@
     "chat": "对话",
     "chatCompare": "对比",
     "htmlChallenge": "HTML 挑战",
-    "myModels": "我的模型",
-    "onlineModels": "发现",
     "imageModels": "图像模型",
-    "imageDiscover": "图像发现",
     "imageStudio": "图像工作室",
     "imageGallery": "图像图库",
     "videoModels": "视频模型",
-    "videoDiscover": "视频发现",
     "videoStudio": "视频工作室",
     "videoGallery": "视频图库",
     "server": "服务器",
@@ -26,11 +22,6 @@
     "conversion": "转换",
     "fineTuning": "微调",
     "settings": "首选项",
-    "library": "模型库",
-    "image": "图像工作室",
-    "video": "视频工作室",
-    "setup": "设置",
-    "diagnostics": "诊断",
     "voiceStudio": "语音工作室",
     "voiceModels": "语音模型",
     "voiceLibrary": "语音资料库",
@@ -38,9 +29,6 @@
     "musicModels": "音乐模型",
     "musicStudio": "音乐工作室",
     "musicLibrary": "音乐库",
-    "storyProjects": "项目",
-    "storyBoard": "分镜板",
-    "storyMixer": "混音台",
     "projects": "工作室项目",
     "videoUpscale": "放大"
   },
@@ -49,14 +37,8 @@
     "chat": "本地 AI 对话",
     "chatCompare": "并排对比语言模型",
     "htmlChallenge": "生成可分享的网页对比",
-    "myModels": "本机上的模型",
-    "onlineModels": "浏览和下载 AI 模型",
-    "imageModels": "已安装的图像生成器",
-    "imageDiscover": "浏览图像模型",
     "imageStudio": "提示、生成和迭代",
     "imageGallery": "已保存的输出和筛选",
-    "videoModels": "已安装的视频生成器",
-    "videoDiscover": "浏览视频模型",
     "videoStudio": "提示、生成和迭代",
     "videoGallery": "已保存的输出和筛选",
     "server": "OpenAI 兼容的本地 API",
@@ -74,9 +56,6 @@
     "musicModels": "查找、下载和管理音乐与音效模型",
     "musicStudio": "制作曲目和音效",
     "musicLibrary": "你制作的曲目和音效",
-    "storyProjects": "你的影片，每部一个文件夹",
-    "storyBoard": "镜头、版本和提示词",
-    "storyMixer": "画面、声音和导出",
     "projects": "按步骤制作，或用“剩下的交给我”制作的影片",
     "videoUpscale": "让视频更清晰、更大"
   },
@@ -84,14 +63,8 @@
     "chat": "对话",
     "chatCompare": "对比",
     "htmlChallenge": "HTML 挑战",
-    "myModels": "我的模型",
-    "onlineModels": "发现",
-    "imageModels": "我的模型",
-    "imageDiscover": "发现",
     "imageStudio": "工作室",
     "imageGallery": "图库",
-    "videoModels": "我的模型",
-    "videoDiscover": "发现",
     "videoStudio": "工作室",
     "videoGallery": "图库",
     "benchmarks": "运行",
@@ -103,9 +76,6 @@
     "models": "模型",
     "musicStudio": "工作室",
     "musicLibrary": "库",
-    "storyProjects": "项目",
-    "storyBoard": "分镜板",
-    "storyMixer": "混音台",
     "videoUpscale": "放大"
   },
   "tabGroups": {
@@ -116,8 +86,7 @@
     "benchmarks": "基准测试",
     "tools": "工具",
     "voice": "语音",
-    "music": "音乐",
-    "storyboard": "分镜"
+    "music": "音乐"
   },
   "tabsCount": "{count, plural, other {# 个标签页}}",
   "sidebar": {
@@ -134,64 +103,21 @@
     "openServer": null,
     "openDiagnostics": null
   },
-  "slashCommands": {
-    "menuAriaLabel": "斜杠命令"
-  },
   "actions": {
-    "save": "保存",
     "cancel": "取消",
     "close": "关闭",
-    "confirm": "确认",
     "delete": "删除",
-    "edit": "编辑",
     "copy": "复制",
-    "paste": "粘贴",
     "retry": "重试",
-    "refresh": "刷新",
-    "open": "打开",
-    "install": "安装",
-    "uninstall": "卸载",
-    "update": "更新",
-    "start": "启动",
-    "stop": "停止",
-    "restart": "重启",
     "download": "下载",
-    "upload": "上传",
-    "send": "发送",
-    "generate": "生成",
-    "load": "加载",
-    "unload": "卸载",
-    "next": "下一步",
-    "back": "返回",
-    "done": "完成",
     "tryAgain": "重试",
-    "copyDetails": "复制详细信息",
-    "switchTo": "切换到 {target}",
-    "keepEnglish": "保持英文",
     "dismiss": "关闭",
     "copied": null,
     "copyFailed": null
   },
   "status": {
     "loading": "加载中…",
-    "loaded": "已加载",
-    "unloading": "卸载中…",
-    "ready": "就绪",
-    "busy": "繁忙",
-    "error": "错误",
-    "warning": "警告",
-    "success": "成功",
-    "pending": "等待中",
-    "running": "运行中",
-    "stopped": "已停止",
-    "installed": "已安装",
-    "notInstalled": "未安装"
-  },
-  "empty": {
-    "noResults": "无结果",
-    "noModels": "未找到模型",
-    "noSessions": "暂无会话",
-    "noLogs": "暂无日志"
+    "installed": "已安装"
   },
   "localeBanner": {
     "ariaLabel": "语言偏好",
@@ -203,18 +129,9 @@
   "panels": {
     "mlxConversionSubtitle": "准备本地源,比较转换前后的统计数据,然后转换为 MLX 就绪的输出。",
     "selectSourceModel": "选择源模型",
-    "discoverModels": "发现模型",
     "selectBenchmarkModel": "选择基准模型",
     "loraAdapters": "LoRA 适配器",
     "loraAdaptersFound": "{count, plural, other {找到 # 个适配器}}",
-    "editTemplate": "编辑模板",
-    "newTemplate": "新模板",
-    "noModelsMatchFilters": "没有模型符合当前筛选条件",
-    "savedOutputs": "已保存的输出",
-    "installedImageModels": "已安装的图像模型",
-    "installedVideoModels": "已安装的视频模型",
-    "plannedEngines": "计划中的引擎",
-    "plannedEnginesSubtitle": "我们正在为首个版本评估的候选项",
     "modelStorage": "模型存储",
     "modelStorageSubtitle": "将 Hugging Face 模型下载重定向到其他驱动器。当系统盘被 14-100 GB 的图像和视频检查点填满时很有用。"
   },
@@ -268,9 +185,7 @@
       "requireApiAuthTooltip": "关闭后,其他程序(网页聊天前端、curl、其他应用)无需 API 密钥即可使用 /api 和 /v1。仅本机使用时请保持开启。",
       "requireApiToken": "需要 API 密钥"
     },
-    "devLog": "开发日志",
     "noLogLines": "尚无日志行。",
-    "latest": "最新",
     "testModal": {
       "title": "API 测试命令",
       "subtitle": "复制这些命令以从终端测试服务器。",
@@ -285,7 +200,6 @@
     "connect": {
       "title": "连接你的应用",
       "subtitle": "兼容 OpenAI 的端点。让任意 OpenAI SDK 或兼容应用使用上方的 API 密钥，并指向下方的基础 URL。",
-      "baseUrl": "基础 URL",
       "python": "Python · openai",
       "javascript": "JavaScript · openai",
       "continueDev": "Continue.dev（配置）",
@@ -1299,35 +1213,6 @@
     },
     "logPath": "后端日志：{path}"
   },
-  "imageDiscover": {
-    "sortLabel": {
-      "likes": "最受欢迎优先",
-      "downloads": "下载量最多优先"
-    }
-  },
-  "videoDiscover": {
-    "sortLabel": {
-      "likes": "最受欢迎优先",
-      "downloads": "下载量最多优先"
-    },
-    "status": {
-      "installing": "安装中"
-    }
-  },
-  "videoStudio": {
-    "safety": {
-      "reasonDangerOver": "模型在标准放置下需要约 {model} GB 常驻,但 {platform} 上共有 {total} GB,仅约 {working} GB 可安全使用。运行时将自动回退到顺序 CPU offload — 生成会成功,但每一步会慢几倍,因为子模块每次都要在 CPU 和 {offloadDevice} 内存之间交换。要获得全速生成,请选择更小的模型(LTX-Video 常驻约 2 GB)或内存更大的机器。",
-      "reasonDangerNear": "模型需要约 {model} GB 常驻,本次运行峰值约 {peak} GB。在 {platform} 上共有 {total} GB,这超过了高风险阈值(约 {highRisk} GB)且接近估算工作集(约 {working} GB)。运行时可能会启用 CPU offload 以使其装下 — 如果你想要全速生成,请降低设置或选择更小的模型。",
-      "reasonCaution": "模型需要约 {model} GB 常驻。在 {platform} 上共有 {total} GB,这超过了保守舒适目标(约 {comfort} GB),但仍低于估算工作集(约 {working} GB)。生成应能装下;如果不稳定请降低设置。"
-    }
-  },
-  "imageStudio": {
-    "safety": {
-      "reasonDangerOver": "模型仅加载权重 + 文本编码器就需要约 {model} GB。在 {platform} 上共有 {total} GB,估算工作集为约 {working} GB,因此仅模型本身就已超出。即便生成小图像也可能使后端崩溃。请尝试更小的模型(SD 1.5 约 4 GB,SDXL 约 13 GB)或内存更大的机器。",
-      "reasonDangerNear": "模型仅加载权重 + 文本编码器就需要约 {model} GB,本次运行峰值约 {peak} GB。在 {platform} 上共有 {total} GB,这超过了高风险阈值(约 {highRisk} GB)且接近估算工作集(约 {working} GB)。生成很可能使后端崩溃;请降低分辨率或选择更小的模型。",
-      "reasonCaution": "模型仅加载权重 + 文本编码器就需要约 {model} GB。在 {platform} 上共有 {total} GB,这超过了保守舒适目标(约 {comfort} GB),但仍低于估算工作集(约 {working} GB)。生成可能较慢或失败;如果不稳定请降低分辨率。"
-    }
-  },
   "rag": {
     "vectorTooltip": "使用本地嵌入模型，按语义检索文档。",
     "semantic": "语义搜索",
@@ -1527,10 +1412,6 @@
     "finder": "在 Finder 中显示",
     "explorer": "在资源管理器中显示",
     "files": "在“文件”中显示"
-  },
-  "comingSoon": {
-    "music": "音乐功能即将推出。",
-    "storyboard": "分镜功能即将推出。"
   },
   "llamaCuda": {
     "description": "用 CUDA {cuda}（llama.cpp {tag}）代替自带的 Vulkan 版本运行 GGUF 聊天模型：读取提示词更快，回复速度基本相同。下载内容包含 CUDA 运行时。",

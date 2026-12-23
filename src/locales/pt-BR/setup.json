@@ -1,36 +1,4 @@
 {
-  "title": "Configuração",
-  "subtitle": "Instalar componentes de runtime para seu hardware",
-  "sections": {
-    "core": "Runtimes principais",
-    "speculative": "Decodificação especulativa",
-    "caching": "Estratégias de cache",
-    "diffusion": "Runtimes de difusão",
-    "tools": "Ferramentas opcionais"
-  },
-  "actions": {
-    "install": "Instalar",
-    "uninstall": "Desinstalar",
-    "update": "Atualizar",
-    "viewLog": "Ver log",
-    "showInFinder": "Mostrar no Finder"
-  },
-  "states": {
-    "installed": "Instalado",
-    "available": "Disponível",
-    "installing": "Instalando…",
-    "uninstalling": "Desinstalando…",
-    "checking": "Verificando…",
-    "unavailable": "Indisponível nesta plataforma",
-    "needsRestart": "Reinicialização necessária"
-  },
-  "messages": {
-    "diskSpaceWarning": "Aproximadamente {size} serão baixados.",
-    "requiresNetwork": "Uma conexão com a Internet é necessária.",
-    "platformOnly": "Este componente só está disponível em {platform}.",
-    "succeeded": "Instalação bem-sucedida.",
-    "failed": "Falha na instalação: {reason}"
-  },
   "installLog": {
     "finalStatus": "Status final:",
     "statusNoun": {

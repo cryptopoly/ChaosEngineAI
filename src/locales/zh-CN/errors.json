@@ -1,15 +1,4 @@
 {
-  "generic": "出错了。",
-  "network": "网络错误。请检查您的连接。",
-  "timeout": "请求超时。",
-  "notFound": "未找到。",
-  "permissionDenied": "权限被拒绝。",
-  "diskFull": "磁盘空间不足。",
-  "outOfMemory": "内存不足。",
-  "binaryMissing": "缺少所需二进制文件:{binary}",
-  "downloadFailed": "下载失败:{reason}",
-  "platformOnly": "此功能需要 {platform}。",
-  "sessionCorrupt": "会话数据已损坏,无法加载。",
   "boundary": {
     "scopeCrashed": "{scope} 崩溃了",
     "tryAgain": "重试",

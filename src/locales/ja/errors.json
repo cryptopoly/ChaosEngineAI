@@ -1,15 +1,4 @@
 {
-  "generic": "問題が発生しました。",
-  "network": "ネットワークエラー。接続を確認してください。",
-  "timeout": "リクエストがタイムアウトしました。",
-  "notFound": "見つかりません。",
-  "permissionDenied": "権限が拒否されました。",
-  "diskFull": "ディスク容量が不足しています。",
-  "outOfMemory": "メモリ不足です。",
-  "binaryMissing": "必要なバイナリがありません:{binary}",
-  "downloadFailed": "ダウンロードに失敗しました:{reason}",
-  "platformOnly": "この機能には {platform} が必要です。",
-  "sessionCorrupt": "セッションデータが破損しており、読み込めませんでした。",
   "boundary": {
     "scopeCrashed": "{scope} がクラッシュしました",
     "tryAgain": "再試行",

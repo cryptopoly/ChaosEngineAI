@@ -1,30 +1,13 @@
 {
   "image": {
-    "subtitle": "Choisissez un modèle, formulez l'invite et itérez sur les sorties enregistrées",
     "savedOutputsLabel": "sorties enregistrées",
     "recentOutputsTitle": "Sorties récentes",
-    "prompt": "Invite",
     "negativePrompt": "Invite négative",
-    "width": "Largeur",
-    "height": "Hauteur",
-    "steps": "Étapes",
-    "guidance": "Guidance",
-    "guidanceScale": "Échelle de guidance",
-    "seed": "Graine",
-    "seedRandom": "Aléatoire",
     "sampler": "Échantillonneur",
-    "scheduler": "Ordonnanceur",
-    "batchSize": "Taille du lot",
     "generate": "Générer l'image",
     "generating": "Génération de l'image…",
-    "queued": "En file d'attente",
-    "decoding": "Décodage…",
-    "saveImage": "Enregistrer l'image",
-    "copyImage": "Copier l'image",
-    "openFolder": "Afficher dans le dossier",
     "modelLabel": "Modèle",
     "noModelsOption": "Aucun modèle installé — téléchargez-en un depuis Images > Modèles",
-    "aspectRatio": "Format",
     "qualityPreset": "Préréglage de qualité",
     "previewLabel": "Aperçu",
     "diffusionCache": "Cache de diffusion",
@@ -43,7 +26,6 @@
       "phaseDiffusing": "Diffusion de {count, plural, one {# image} other {# images}}",
       "phaseDecoding": "Décodage des pixels",
       "phaseSaving": "Enregistrement dans la galerie de sorties",
-      "errorHint": "Ajustez l'invite ou les paramètres d'exécution, puis réessayez. La galerie conserve les sorties réussies précédentes.",
       "settings": "Paramètres",
       "stepsCount": "{count, plural, one {# étape} other {# étapes}}",
       "seedValue": "Graine {seed}",
@@ -71,19 +53,9 @@
     "checkingModels": null
   },
   "video": {
-    "prompt": "Invite",
     "negativePrompt": "Invite négative",
-    "duration": "Durée",
-    "framesPerSecond": "Images par seconde",
-    "frames": "Images",
-    "resolution": "Résolution",
-    "generate": "Générer la vidéo",
-    "generating": "Génération de la vidéo…",
-    "encoding": "Encodage…",
-    "saveVideo": "Enregistrer la vidéo",
     "modelLabel": "Modèle vidéo",
     "qualityPreset": "Préréglage de qualité",
-    "aspectRatio": "Format",
     "modal": {
       "cancelling": "Annulation...",
       "generating": "Génération de la vidéo",
@@ -123,10 +95,6 @@
       "notInstalled": "Ce modèle fonctionne avec le moteur LTX-2.3 MLX, qui n'est pas encore installé. Il s'installe dans son propre environnement (environ 1 Go) et ne modifie pas les paquets de l'app.",
       "retry": "Réessayer l'installation"
     }
-  },
-  "progress": {
-    "stepOfTotal": "Étape {current} sur {total}",
-    "estimatedRemaining": "Environ {seconds} s restantes"
   },
   "runtimeBanner": {
     "loadingModel": "Chargement du modèle en mémoire...",
@@ -933,7 +901,6 @@
     },
     "stopRecording": "Arrêter l'enregistrement",
     "record": "Enregistrer",
-    "transcribing": "Transcription",
     "cancel": "Annuler",
     "speak": {
       "title": "Parler",
@@ -1083,7 +1050,6 @@
       "summaryGuidance": "Fidélité à l'échantillon {n}",
       "noVoiceYet": null
     },
-    "stop": "Arrêter",
     "studio": {
       "title": "Studio vocal",
       "openModels": "Ouvrir Modèles vocaux",
@@ -1153,7 +1119,6 @@
       "aiMade": "Voix clonée générée par IA",
       "speakAgain": "Relire",
       "anyVoice": "N'importe quelle voix",
-      "sendToProject": "Envoyer au projet",
       "voiceKind": "Voix",
       "exportAs": "Exporter en {format}",
       "more": "Plus d'actions",
@@ -1608,8 +1573,7 @@
     "openGallery": "Ouvrir la galerie"
   },
   "preset": {
-    "custom": "Personnalisé",
-    "customTitle": "Une valeur a été modifiée à la main. Choisissez un préréglage pour revenir en arrière."
+    "custom": "Personnalisé"
   },
   "error": {
     "technicalDetails": "Détails techniques",
@@ -1855,22 +1819,15 @@
     "pickFailed": "Le sélecteur de fichiers n'est pas disponible ici. Choisissez plutôt dans la bibliothèque."
   },
   "board": {
-    "addShot": "Ajouter un plan",
     "batch": {
-      "cancel": "Annuler le lot",
       "cancelWaiting": "{n, plural, one {Annuler l'exécution en attente} other {Annuler les # exécutions en attente}}",
       "cancelWaitingTitle": "L'exécution en cours continue. Les exécutions qui attendent derrière elle sont abandonnées.",
       "count": "{done} sur {total} terminés",
       "kind": {
-        "clips": "clips",
-        "stills": "images fixes"
+        "clips": "clips"
       },
       "shotOf": "Plan {n} sur {total}",
       "starting": "Démarrage…",
-      "stillsThenClips": "{kind}, puis clips",
-      "title": "Création des plans",
-      "titleDraft": "Création des brouillons",
-      "titleFinal": "Passe finale",
       "failedSoFar": "{n, plural, one {# plan n'a pas été généré. Sa carte indique pourquoi et que faire.} other {# plans n'ont pas été générés. Leurs cartes indiquent pourquoi et que faire.}}",
       "titleVariations": "Création des variations",
       "pictureOf": "Image {n} sur {total}",
@@ -1882,7 +1839,6 @@
     "defaults": {
       "automatic": "Automatique (un modèle installé)",
       "automaticName": "Automatique",
-      "noVoice": "aucune",
       "modelTimed": "{name} · environ {time} par image fixe",
       "automaticFast": "Automatique : le plus rapide ({name})",
       "automaticLook": "Automatique : garde l’aspect d’un personnage ({name})",
@@ -1978,97 +1934,31 @@
       "vocalNone": null,
       "vocalSet": null
     },
-    "estimate": {
-      "need": "{n, plural, one {# plan nécessite une nouvelle prise} other {# plans nécessitent une nouvelle prise}}",
-      "none": "Chaque plan déverrouillé a une prise."
-    },
     "loading": "Chargement du projet…",
-    "makeAll": "Créer tous les plans déverrouillés",
-    "makeAllTitle": "Ajoute une nouvelle prise à chaque plan déverrouillé. Rien n'est écrasé.",
     "makeOne": "Créer ce plan",
     "redo": "Rétablir",
     "references": {
       "name": "Nom"
     },
     "reload": "Recharger",
-    "removeBody": "{name} quitte le film. Ses prises restent dans le dossier du projet, et Annuler le ramène.",
-    "removeTitle": "Supprimer ce plan ?",
     "shot": {
-      "drag": "Faites glisser pour réorganiser",
       "lock": "Verrouiller ce plan",
       "lockedNote": "Les plans verrouillés sont ignorés lors de la création des plans.",
       "menu": {
-        "delete": "Supprimer",
-        "down": "Descendre",
-        "edit": "Modifier les prompts",
-        "import": "Importer des images",
-        "up": "Monter",
-        "useAsReference": "Utiliser l'image comme référence",
-        "markNewTake": "Créer une nouvelle prise à la prochaine exécution",
-        "unmarkNewTake": "Annuler la nouvelle prise"
+        "import": "Importer des images"
       },
-      "missingNote": "Fichier de prise manquant. Reliez-le ou créez une nouvelle prise.",
-      "moreActions": "Plus d'actions pour le plan {n}",
-      "moved": "Le plan {n} a été déplacé en position {position}",
-      "play": "Lire le clip",
       "relink": "Relier",
-      "rerun": "Relancer",
-      "seed": "graine {seed}",
-      "staleTitle": "Le plan {n} a une nouvelle prise ; ce plan commence à sa dernière image.",
-      "staleTitleGeneric": "Un élément dont dépend ce plan a changé.",
-      "status": {
-        "done": "Terminé · {seconds} s",
-        "doneNoLength": "Terminé",
-        "failed": "Échec",
-        "idle": "Pas encore créé",
-        "locked": "Verrouillé",
-        "missing": "Fichier de prise manquant",
-        "queued": "En file · {position}",
-        "running": "Création…",
-        "stale": "Périmé · après le plan {n}",
-        "staleNoShot": "Périmé",
-        "stillOnly": "Image fixe seulement"
-      },
-      "titleLabel": "Titre du plan {n}",
-      "transitionLabel": "Transition",
-      "transitionSeconds": "Durée du fondu enchaîné en secondes",
-      "transitionType": {
-        "crossfade": "Fondu enchaîné",
-        "cut": "Coupe"
-      },
       "unlock": "Déverrouiller ce plan",
       "untitled": "Plan {n}",
-      "castLabel": "Distribution de ce plan",
-      "newTakeMarked": "Nouvelle prise au prochain lancement",
-      "newTakeTitle": "Le prochain Créer ajoutera une nouvelle prise de ce plan. Rien n'est écrasé.",
-      "noPrompt": "Pas encore de prompt. Appuyez sur Entrée ou Modifier les prompts.",
-      "makeClip": "Créer le clip",
-      "makeClipTitle": "Créer le clip de ce plan à partir de son image fixe.",
-      "referenceAdded": "{name} a été ajouté à la distribution avec cette image.",
-      "tagsLabel": "Synchro labiale et distribution",
-      "hideStaleTitle": "Masque cet avertissement. Le plan reste tel quel et rien n'est recréé.",
-      "hideStale": "Masquer cet avertissement",
       "chooseForFinalTitle": "La passe finale recrée les plans choisis avec le modèle de qualité, à la taille réelle du film.",
       "chooseForFinal": "Choisir pour le final"
     },
-    "shots": "Plans",
     "takes": {
-      "active": "Prise active",
-      "label": "Prises",
-      "pick": "Utiliser cette prise",
       "take": "Prise {n}",
       "count": "{n, plural, one {# prise} other {# prises}}"
     },
     "undo": "Annuler",
-    "emptyNoCast": "Aucun plan pour l'instant. Ajoutez un plan et décrivez-le, ou importez des images. Un plan n'a pas besoin de personnage : une rue ou une foule suffit seule.",
-    "subtitleShots": "{shots, plural, one {# plan} other {# plans}} · {seconds} s · {stale} obsolète(s)",
-    "lengthStrip": "Durée des plans",
-    "lengthStripPart": "Plan {n} · {seconds} s",
     "passes": {
-      "draft": "Créer des brouillons",
-      "draftTimed": "Créer des brouillons · environ {time}",
-      "withClips": "Brouillons avec clips",
-      "draftPer": "Environ {time} par brouillon.",
       "draftTitleChoose": "Images fixes rapides avec {model} en {width} × {height}. Choisissez pour le final les plans qui vous plaisent, puis lancez la passe finale.",
       "finalChosenTimed": "Passe finale sur {n, plural, one {# plan choisi} other {# plans choisis}} · environ {time}",
       "finalChosen": "Passe finale sur {n, plural, one {# plan choisi} other {# plans choisis}}",
@@ -2158,17 +2048,12 @@
       "factsCaption": "Ce qui a produit chaque prise",
       "setting": "Réglage",
       "differs": "(diffère)",
-      "open": "Comparer les prises",
-      "openTitle": "Deux prises côte à côte, avec ce qui a produit chacune.",
-      "short": "Comparer",
       "noClipYet": "Pas encore de clip dans cette prise."
     },
     "remake": {
       "clip": "Refaire le clip",
       "still": "Refaire l'image",
-      "outdatedStatus": "Nouvelle image fixe · clip pas encore refait",
       "outdatedTitle": "Cette prise a une nouvelle image fixe ; son clip a été fait à partir de l'ancienne. Refaites le clip pour correspondre.",
-      "outdatedAction": "Refaire le clip",
       "timed": "{action} · environ {time}",
       "untimed": "{action} · durée inconnue",
       "label": "Refaire une moitié de la prise",
@@ -2191,15 +2076,9 @@
     "plan": {
       "field": {
         "motion": "Mouvement",
-        "motionOf": "Consigne de mouvement du plan {n}",
-        "motionPlaceholder": "Ce qui bouge, et comment la caméra bouge",
         "seconds": "Durée",
-        "secondsOf": "Durée du plan {n} en secondes",
         "still": "Image",
-        "stillOf": "Consigne d'image du plan {n}",
-        "stillPlaceholder": "Ce que l'image montre : sujet, lieu, lumière, cadrage",
-        "title": "Titre",
-        "titleOf": "Titre du plan {n}"
+        "title": "Titre"
       },
       "length": {
         "minutes": "{n} min",
@@ -2208,7 +2087,6 @@
         "songDiffers": "La chanson dure {length}.",
         "useSong": "Utiliser la durée de la chanson"
       },
-      "locked": "Verrouillé",
       "model": {
         "checking": "Vérification du modèle de discussion…",
         "load": "Charger",
@@ -2231,19 +2109,15 @@
       "rework": {
         "applied": "Utilisé. Annuler remet l'ancienne consigne.",
         "ask": "Quelle modification apporter au plan {n} ?",
-        "close": "Fermer",
         "intro": "Dites ce qui doit changer, par exemple « plus près, lumière plus chaude » ou « montrer la tasse, pas la théière ». Le modèle réécrit ce plan et explique pourquoi.",
         "label": "Retravailler le plan {n}",
-        "open": "Retravailler avec le modèle",
         "placeholder": "Qu'est-ce qui doit changer ?",
         "same": "Ceci correspond au plan tel qu'il est actuellement.",
         "thinking": "Réécriture… {n} s",
-        "use": "Utiliser celle-ci",
-        "waiting": "Une suggestion attend"
+        "use": "Utiliser celle-ci"
       },
       "seconds": "{n} s",
       "send": "Envoyer",
-      "tab": "Plan",
       "suggest": {
         "label": "Suggestion :",
         "count": "{kind, select, ad {Une publicité} trailer {Une bande-annonce} other {Un film}} de {length} compte environ {shots}.",
@@ -2270,11 +2144,7 @@
         "wordsBody": "L'apparence et les couleurs sont écrites dans chaque consigne ; les images ne sont pas envoyées."
       },
       "useColour": "Utiliser la couleur {colour}",
-      "useTitle": "Comment les plans utilisent le style",
-      "usedPictures": "Style en images",
-      "usedPicturesHint": "Le modèle d'image fixe a utilisé les images de style comme références.",
-      "usedWords": "Style en mots",
-      "usedWordsHint": "Le modèle d'image fixe ne peut pas accepter d'images de référence, donc le style est allé dans la consigne en mots."
+      "useTitle": "Comment les plans utilisent le style"
     },
     "brandFilm": {
       "titleCard": "Carton de titre au début",
@@ -2345,8 +2215,7 @@
       "reasonUser": "Mise en pause après une étape terminée ; Reprendre continue avec la suivante.",
       "resume": "Reprendre",
       "steps": "{done} sur {total} étapes faites, {left, plural, one {# restante} other {# restantes}}",
-      "timeLeft": "environ {time} restantes",
-      "title": "En pause"
+      "timeLeft": "environ {time} restantes"
     },
     "song": {
       "analysing": "Analyse du rythme et des sections…",
@@ -2460,9 +2329,6 @@
         "cutAgain": "Redécouper la chanson"
       },
       "lipSyncRange": "Un plan de {min} s ou plus peut être en synchro labiale. Son clip dure de {clipMin} à {clipMax} s : un plan de moins de {clipMin} s reçoit du silence pour le remplir.",
-      "noteRough": "Le tempo, les temps et les sections sont estimés à partir des attaques et du volume ; vérifiez-les à l'oreille et modifiez les sections si besoin.",
-      "noteHint": "Le tempo est celui auquel le morceau de la bibliothèque musicale a été créé ; les temps y sont placés.",
-      "noteNoBeat": "Aucun rythme régulier n'a été trouvé, donc il n'y a pas de temps ; les coupes suivent seulement les sections.",
       "attachLyrics": "Paroles (facultatif)",
       "attachLyricsHint": "Collez les paroles de la chanson, une ligne par ligne. Elles sont jointes avec la chanson."
     },
@@ -2488,32 +2354,7 @@
       "now": "Maintenant",
       "yours": "Le vôtre, non enregistré"
     },
-    "chip": {
-      "noCharacterTitle": "Aucun personnage n'est dans ce plan, son image est donc créée sans personnage. Ouvrez le plan pour en ajouter un.",
-      "noCharacter": "Aucun personnage",
-      "reasonSpeed": "autre vitesse",
-      "reasonLocked": "verrouillé",
-      "reasonOutside": "hors de la chanson",
-      "reasonShort": "trop court",
-      "reasonLong": "trop long",
-      "reasonNoSinging": "pas de chant ici",
-      "reasonNoVocal": "pas encore de voix",
-      "titleSpeed": "Ce plan est lu à une autre vitesse. La synchro labiale exige le temps réel.",
-      "titleLocked": "Ce plan est verrouillé : la synchro labiale ne le touche pas.",
-      "titleOutside": "Ce plan est hors de la chanson, il n'y a donc rien à chanter.",
-      "titleShort": "Ce plan est trop court pour la synchro labiale. Il faut au moins {min} s.",
-      "titleLong": "Ce plan est trop long pour la synchro labiale. Il peut durer {max} s au maximum.",
-      "titleNoSinging": "Il n'y a pas de chant dans la voix pour cette partie de la chanson.",
-      "titleNoVocal": "Ce plan n'a pas encore de voix. Donnez à chaque plan sa voix pour le synchroniser.",
-      "sings": "Chante",
-      "singsTitle": "Le clip de ce plan est synchronisé sur la chanson.",
-      "willSing": "Chantera",
-      "willSingTitle": "Ce plan a sa voix. Créez son clip avec synchro labiale pour le voir chanter.",
-      "noLipSync": "Pas de synchro labiale : {reason}",
-      "plainClip": "Il est lu comme un clip ordinaire."
-    },
     "failure": {
-      "details": "Détails",
       "outOfMemory": "La mémoire libre était insuffisante pour créer ce plan à cette taille.",
       "modelMissing": "Le modèle nécessaire à ce plan n'est pas installé.",
       "lipsyncModel": "Le modèle vidéo de ce projet ne peut pas synchroniser la voix de ce plan sur les lèvres.",
@@ -2525,13 +2366,8 @@
       "diskFull": "Le disque est plein, le plan n'a donc pas pu être enregistré. Libérez de l'espace, puis réessayez.",
       "cancelled": "Le plan a été arrêté avant la fin.",
       "unknown": "Le plan n'a pas été généré.",
-      "actionEdit": "Modifier les prompts",
-      "actionSmallerSized": "Créer en taille brouillon ({size})",
-      "actionSmaller": "Créer en taille brouillon",
-      "actionSmallerTitle": "Recrée ce plan à une taille plus petite qui demande moins de mémoire. Il devient un brouillon ; choisissez-le pour le final plus tard.",
       "actionVideoModels": "Ouvrir Modèles vidéo",
       "actionImageModels": "Ouvrir Modèles image",
-      "actionVideoTools": "Installer les outils vidéo",
       "engineMissing": "Le moteur du modèle de ce plan n’est pas installé.",
       "modelTooLarge": "Le modèle téléchargé est probablement trop grand pour cet ordinateur : « Automatique » l’écarte. Choisissez-le sous Modèles dans la Vue d’ensemble pour l’utiliser quand même, ou prenez-en un plus petit."
     },
@@ -2828,7 +2664,6 @@
     "summary": {
       "labelValue": "{label} {value}",
       "size": "{width} × {height}",
-      "framesFps": "{frames} images à {fps} fps",
       "negativeSet": "Prompt négatif défini",
       "negativeEdited": "Prompt négatif modifié",
       "endImageSet": "Image de fin définie"
@@ -3079,7 +2914,6 @@
     "searchGallery": "Rechercher dans la galerie d'images",
     "shotPicture": null,
     "source": {
-      "file": "Choisir un fichier",
       "gallery": "Galerie d'images",
       "shot": "Depuis un plan",
       "computer": "Cet ordinateur"
@@ -3116,9 +2950,7 @@
     "tab": {
       "cast": "Distribution",
       "export": "Export",
-      "mixer": "Mixeur",
       "overview": "Vue d'ensemble",
-      "storyboard": "Storyboard",
       "editor": "Éditeur"
     },
     "tabsLabel": "Projet",
@@ -3128,7 +2960,6 @@
   },
   "templates": {
     "blank": "Vide",
-    "meta": "{aspect} · {shots, plural, one {# plan} other {# plans}}",
     "startFrom": "Partir de",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# plan} other {# plans}}",
     "sample": "Film d'exemple",
@@ -3165,38 +2996,6 @@
     "useTyped": "Utiliser cette voix",
     "failed": "La liste des voix n'a pas pu être lue.",
     "retry": "Réessayer"
-  },
-  "runBar": {
-    "label": "Créer les plans",
-    "make": "Créer les {n} manquants",
-    "makeNone": "Créer les manquants",
-    "makeTimed": "Créer les {n} manquants · environ {time}",
-    "needStills": "{n, plural, one {# plan à finir} other {# plans à finir}} : {stills, plural, one {# a une image fixe et attend son clip} other {# ont une image fixe et attendent leur clip}}",
-    "stale": "{n} périmés",
-    "choice": {
-      "finalPass": "La passe finale recrée les plans choisis en {size}, puis leurs clips.",
-      "label": "Brouillons ou final",
-      "draft": "D'abord des brouillons : {size}",
-      "about": "environ {time}",
-      "draftWhy": "demi-taille, pour choisir les plans qui vous plaisent. Vous créez ensuite ceux-ci en taille réelle.",
-      "final": "Directement en final : {size}",
-      "peak": "pic de {peak} sur {total}"
-    },
-    "more": "Autres façons de créer",
-    "noPrompt": "{n, plural, one {Le plan {shots} n'a pas encore de prompt : Créer le laisse de côté.} other {Les plans {shots} n'ont pas encore de prompt : Créer les laisse de côté.}}",
-    "writePrompt": "Écrire le prompt",
-    "what": {
-      "noModel": "aucun modèle installé",
-      "stills": "{n, plural, one {# image} other {# images}} avec {model} en {size}",
-      "clips": "{n, plural, one {# clip} other {# clips}} avec {model} en {size}",
-      "time": "environ {time}",
-      "noTime": "durée encore inconnue"
-    },
-    "tooLong": {
-      "some": "{n, plural, one {Le plan {shots} est trop long} other {Les plans {shots} sont trop longs}} pour être créés en {size} sur cet ordinateur : le clip le plus long qui tient dure {longest} s.",
-      "none": "{n, plural, one {Le plan {shots} ne tient} other {Les plans {shots} ne tiennent}} en {size} sur cet ordinateur à aucune durée : choisissez une taille plus petite dans les réglages du projet.",
-      "shorten": "Raccourcir à {longest} s"
-    }
   },
   "slowRow": {
     "reason": {
@@ -3396,11 +3195,7 @@
     "stage": {
       "song": "Chanson",
       "shots": "Plans",
-      "drafts": "Brouillons",
-      "final": "Final",
       "lipsync": "Synchro labiale",
-      "sound": "Son",
-      "check": "Vérifier",
       "export": "Export"
     },
     "look": {
@@ -3682,9 +3477,6 @@
     "title": "{shot} · Variations",
     "summary": "{n, plural, one {# prise} other {# prises}}. « Utiliser celle-ci » en met une dans le film.",
     "none": "Aucune prise pour l’instant.",
-    "button": "Variations · {n}",
-    "buttonPlain": "Variations",
-    "buttonTitle": "Toutes les images et tous les clips de ce plan, pour choisir celui que le film utilise.",
     "morePictures": "Plus d’images",
     "moreClips": "Plus de clips",
     "moreClipsFrom": "Plus de clips à partir de cette image",
@@ -3695,7 +3487,6 @@
     "clip": "Clip {n}",
     "clipOf": "{picture}, clip {n}",
     "pictureCopy": "{picture}, copie {n}",
-    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "Pas encore de clip",
     "coming": "À venir",
     "howMany": "Combien ?",
@@ -3747,15 +3538,6 @@
       "failed": "Non générée"
     },
     "tryAgain": "Réessayer",
-    "live": {
-      "makingNamed": "{name} en cours de création",
-      "waiting": "{n, plural, one {# variation attend son tour} other {# variations attendent leur tour}}"
-    },
-    "menu": {
-      "morePictures": "Plus d’images…",
-      "moreClips": "Plus de clips…",
-      "moreClipsFrom": "Plus de clips à partir de cette image…"
-    },
     "many": {
       "title": "Variations pour chaque plan",
       "titleSome": "Variations pour {n, plural, one {# plan} other {# plans}}",
@@ -4268,7 +4050,6 @@
         "label": "Plan {n} : {title}",
         "seconds": "{n} s",
         "edit": "Plus de réglages",
-        "takes": "Les {n} prises",
         "retry": "Réessayer",
         "words": "Modifier les mots",
         "allTakes": "Toutes les images et clips ({n})",
@@ -4342,7 +4123,6 @@
         "pickFirst": "Choisissez d’abord une image pour ce plan.",
         "label": "Plan {n} : {title}",
         "seconds": "{n} s",
-        "takes": "Les {n} prises",
         "retry": "Réessayer"
       },
       "tile": {

@@ -1,36 +1,4 @@
 {
-  "title": "Configuration",
-  "subtitle": "Installer les composants d'exécution pour votre matériel",
-  "sections": {
-    "core": "Environnements principaux",
-    "speculative": "Décodage spéculatif",
-    "caching": "Stratégies de cache",
-    "diffusion": "Environnements de diffusion",
-    "tools": "Outils optionnels"
-  },
-  "actions": {
-    "install": "Installer",
-    "uninstall": "Désinstaller",
-    "update": "Mettre à jour",
-    "viewLog": "Voir le journal",
-    "showInFinder": "Afficher dans le Finder"
-  },
-  "states": {
-    "installed": "Installé",
-    "available": "Disponible",
-    "installing": "Installation…",
-    "uninstalling": "Désinstallation…",
-    "checking": "Vérification…",
-    "unavailable": "Indisponible sur cette plateforme",
-    "needsRestart": "Redémarrage requis"
-  },
-  "messages": {
-    "diskSpaceWarning": "Environ {size} seront téléchargés.",
-    "requiresNetwork": "Une connexion Internet est requise.",
-    "platformOnly": "Ce composant n'est disponible que sur {platform}.",
-    "succeeded": "Installation réussie.",
-    "failed": "Échec de l'installation : {reason}"
-  },
   "installLog": {
     "finalStatus": "Statut final :",
     "statusNoun": {

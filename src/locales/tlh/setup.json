@@ -1,36 +1,4 @@
 {
-  "title": "jom",
-  "subtitle": "mIqta'lIjvaD jonta' tIjom",
-  "sections": {
-    "core": "jonta' Hal",
-    "speculative": "jang pIH mIw",
-    "caching": "cache mIw",
-    "diffusion": "diffusion jonta'",
-    "tools": "jan wIvlaH"
-  },
-  "actions": {
-    "install": "yIjom",
-    "uninstall": "yIjomHa'",
-    "update": "yIchu'moH",
-    "viewLog": "QonoS yIlegh",
-    "showInFinder": "FinderDaq yIcha'"
-  },
-  "states": {
-    "installed": "jomlu'ta'",
-    "available": "tu'lu'",
-    "installing": "jomlI'…",
-    "uninstalling": "jomHa'lI'…",
-    "checking": "nuDlI'…",
-    "unavailable": "patvamDaq tu'lu'be'",
-    "needsRestart": "taghqa' poQlu'"
-  },
-  "messages": {
-    "diskSpaceWarning": "tlhoS {size} lI'lu'.",
-    "requiresNetwork": "De' pat rar poQlu'.",
-    "platformOnly": "{platform}Daq neH tu'lu' Dochvam.",
-    "succeeded": "jom Qapla'.",
-    "failed": "jom luj: {reason}"
-  },
   "installLog": {
     "finalStatus": "Dotlh Qav:",
     "statusNoun": {

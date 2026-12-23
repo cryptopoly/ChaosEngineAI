@@ -1,35 +1,6 @@
 {
-  "title": "ghom",
-  "search": "yab yInej…",
-  "filter": {
-    "all": "Hoch",
-    "text": "ghItlh",
-    "image": "mIllogh",
-    "video": "mIllogh vIH",
-    "vision": "legh",
-    "audio": "wab",
-    "installed": "jomlu'ta'",
-    "uninstalled": "jomlu'be'",
-    "favourites": "parHa'"
-  },
-  "card": {
-    "size": "tInghach",
-    "quantization": "quant",
-    "context": "ghu'",
-    "capabilities": "laHmey",
-    "license": "chaw'",
-    "author": "chenmoHwI'",
-    "lastUpdated": "Qav chu'moH"
-  },
   "download": {
-    "start": "yIlI'",
-    "inProgress": "lI'lI'…",
     "paused": "yevlu'ta'",
-    "resumed": "taHlu'",
-    "cancelled": "qIllu'ta'",
-    "complete": "rIn",
-    "totalSize": "{size} naQ",
-    "downloaded": "{total}vo' {downloaded}",
     "preparing": "lI'meH ghuHlI'...",
     "pausedPercent": "yevlu'ta' {percent}%",
     "downloadingPercent": "lI'lI' {percent}%",
@@ -40,16 +11,9 @@
     "speed": null,
     "speedLeft": null
   },
-  "details": {
-    "loadModel": "yab yIchu'",
-    "unloadModel": "yab yIchu'Ha'",
-    "viewOnHF": "Hugging FaceDaq yIlegh",
-    "deleteFromDisk": "polmeH Daqvo' yIQaw'"
-  },
   "myModels": {
     "empty": "pagh yab tu'lu'. naDev yab Samlu'meH SeHlawDaq nav ghom tIchel.",
     "filter": {
-      "all": "Hoch",
       "allBackends": "Hoch qoD pat"
     },
     "strategy": {
@@ -68,7 +32,6 @@
       "gpuMemory": null
     },
     "status": {
-      "incomplete": "naQbe'",
       "incompleteReason": "naQbe' pagh ghor"
     },
     "badge": {
@@ -147,10 +110,6 @@
   },
   "imageModels": {
     "sort": {
-      "name": "pong",
-      "provider": "nobwI'",
-      "tasks": "Qu'mey",
-      "status": "Dotlh",
       "direction": {
         "ascending": "Dung",
         "descending": "bIng"
@@ -177,10 +136,6 @@
       "deleteSharedComponent": "'ay' rap lI'lu'ta'bogh yIQaw'"
     },
     "sort": {
-      "name": "pong",
-      "provider": "nobwI'",
-      "tasks": "Qu'mey",
-      "status": "Dotlh",
       "direction": {
         "ascending": "Dung",
         "descending": "bIng"
@@ -216,7 +171,6 @@
       "openStudio": "vumpa' yIpoSmoH"
     },
     "filter": {
-      "search": "nej",
       "searchPlaceholder": "FLUX, SDXL, nobwI', Qu', tag, chaw' joq yInej...",
       "task": "Qu'",
       "access": "'el"
@@ -270,15 +224,12 @@
     },
     "action": {
       "generate": "yIchenmoH",
-      "installing": "jomlI'",
-      "install": "yIjom",
       "openModelCard": "yab nav yIpoSmoH"
     },
     "hero": {
       "openStudio": "vumpa' yIpoSmoH"
     },
     "filter": {
-      "search": "nej",
       "searchPlaceholder": "LTX, Wan, Mochi, nobwI', tag joq yInej...",
       "task": "Qu'"
     },
@@ -287,9 +238,6 @@
       "txt2video": "ghItlhvo' mIllogh vIH",
       "img2video": "mIlloghvo' mIllogh vIH",
       "video2video": "mIllogh vIHvo' mIllogh vIH"
-    },
-    "status": {
-      "installing": "jomlI'"
     },
     "sort": {
       "name": "pong",

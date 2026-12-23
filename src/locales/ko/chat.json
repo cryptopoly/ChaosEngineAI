@@ -49,22 +49,7 @@
     "enableTooltip": "에이전트 도구 활성화",
     "enabledTooltip": "도구 활성화됨 (웹 검색, 코드, 계산기, 파일 리더)"
   },
-  "newSession": "새 세션",
-  "deleteSession": "세션 삭제",
-  "renameSession": "세션 이름 변경",
-  "promptPlaceholder": "메시지 보내기…",
-  "promptPlaceholderImage": "이미지를 설명하거나 드롭하여 논의해 보세요…",
-  "stopGeneration": "생성 중지",
-  "regenerateResponse": "응답 재생성",
-  "copyMessage": "메시지 복사",
-  "copyAsMarkdown": "Markdown으로 복사",
-  "tokensUsed": "{count, plural, other {토큰 #개}}",
-  "thinking": "생각 중…",
   "toolCall": {
-    "label": "도구 호출",
-    "running": "도구 실행 중: {tool}",
-    "succeeded": "도구 성공: {tool}",
-    "failed": "도구 실패: {tool}",
     "noArguments": "(인수 없음)",
     "input": "입력",
     "result": "결과",
@@ -143,8 +128,6 @@
   "sidebar": {
     "title": "채팅",
     "newThread": "새 스레드",
-    "compare": "비교",
-    "compareTooltip": "두 모델을 나란히 비교",
     "collapseChatList": "채팅 목록 접기",
     "searchThreadsPlaceholder": "스레드 검색...",
     "searchThreadsAriaLabel": "스레드 검색",
@@ -640,29 +623,6 @@
     "thread": {
       "label": "계속 진행: 앱 메시지",
       "labelCount": "계속 진행: 앱 메시지 {n} / {cap}"
-    },
-    "stop": {
-      "complete": "영상이 완성된 것으로 보입니다 (모든 컷에 클립이 있고, 오디오가 들어가 있으며, 최종 영상이 렌더링됨).",
-      "complete_no_project": "모델이 완료되었다고 밝혔고 실행 중인 작업이 없습니다.",
-      "cap_reached": "자동 진행 한도 {cap}회에 도달했습니다.",
-      "no_progress": "자동 진행 3회 연속으로 변화가 없었습니다.",
-      "repeated_error": "같은 오류가 3번 반복되었습니다: {detail}",
-      "calls_unreadable": "모델의 도구 호출을 3턴 연속 읽을 수 없어 실행되지 않았습니다: {detail}",
-      "call_refused": "같은 호출이 3턴 연속 거부되어 아무것도 바뀌지 않았습니다: {detail}",
-      "context_full": "대화 공간이 거의 다 찼습니다({detail}). ‘나머지 맡기기’를 다시 시작해 이어 가세요. 프로젝트는 저장되어 있습니다.",
-      "plan_declined": "계획을 거부했습니다.",
-      "plan_edit": "계획 변경을 요청했습니다.",
-      "plan_unanswered": "답변 없이 계획이 대기하여 아무것도 만들어지지 않았습니다.",
-      "approval_expired": "묻지 않고 계속할 수 있는 시간이 끝났습니다.",
-      "user_stopped": "사용자가 중지했습니다.",
-      "user_message": "사용자가 메시지를 보냈습니다.",
-      "model_unavailable": "채팅 모델이 로드되어 있지 않고 다시 로드할 수도 없습니다: {detail}",
-      "turn_failed": "채팅 모델이 2번 연속 실패했습니다: {detail}",
-      "app_restart": "실행 중에 앱이 다시 시작되었습니다.",
-      "gpu_reload_failed": "렌더링 후 채팅 모델을 다시 로드할 수 없습니다: {detail}",
-      "job_stalled": "작업이 {minutes}분 동안 진행되지 않았습니다: {detail}",
-      "asked_owner": "사용자에게 질문이 있습니다.",
-      "needs_owner": "사용자만 바꿀 수 있는 것이 필요합니다({detail})."
     }
   },
   "launchSummary": {

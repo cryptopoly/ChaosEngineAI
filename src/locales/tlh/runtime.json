@@ -1,48 +1,8 @@
 {
-  "cacheStrategies": {
-    "native": {
-      "name": "Native",
-      "description": "cache Seg qoD (f16, q8_0, q4_0, latlh je). Hoch jonta'Daq Qap."
-    },
-    "turboquant": {
-      "name": "TurboQuant",
-      "description": "qawHaq polwI': Hadamard rotation KV quant. cha'logh, loSlogh je mach cache, vaj RAM puSDaq yap ja'chuq nI'; Native chenmoH law', chenmoH puS."
-    },
-    "triattention": {
-      "name": "TriAttention",
-      "description": "ghu' nI'vaD attention machmoHwI'. Apple Silicon + CUDA."
-    },
-    "fbcache": {
-      "name": "First Block Cache",
-      "description": "diffusion cache neH. DiT pipelineDaq tlhoS wa' vI' chorgh logh nom."
-    },
-    "taylorseer": {
-      "name": "TaylorSeer",
-      "description": "diffusion Taylor cache neH. nomqu'; FLUX/SD3."
-    },
-    "magcache": {
-      "name": "MagCache",
-      "description": "diffusion magnitude cache neH. calibration Hutlhchugh FLUX neH."
-    },
-    "pab": {
-      "name": "Pyramid Attention Broadcast",
-      "description": "diffusion neH; timestep law'Daq attention lo'qa'."
-    },
-    "fastercache": {
-      "name": "FasterCache",
-      "description": "diffusion neH; conditional/unconditional lo'qa' cache."
-    }
-  },
   "controls": {
-    "engine": "jonta'",
     "cacheStrategy": "cache mIw",
     "cacheStrategyLockedNote": "(jang pIH mIw QaptaHvIS Native ngaQ)",
     "cacheType": "cache Seg",
-    "speculativeDecoding": "jang pIH mIw",
-    "draftModel": "yab nung",
-    "contextSize": "ghu' tInghach",
-    "gpuLayers": "GPU layer",
-    "threads": "thread",
     "fitInMemory": "qawHaqDaq yap",
     "cacheStrategyTensorfoldNote": "(KV cacheDaj SeH TensorFold)",
     "moreInfo": "De' law'",
@@ -50,18 +10,6 @@
     "installLabel": "jom:",
     "kvCacheTypeGguf": null,
     "kvCacheTypeGgufHint": null
-  },
-  "notes": {
-    "binaryRequired": "{binary} poQ.",
-    "platformRequired": "{platform} poQ.",
-    "engineIncompatible": "{engine} QapchuqlaHbe'.",
-    "unknownEngine": "jonta' Sovbe'lu'."
-  },
-  "metrics": {
-    "tokensPerSec": "{value} tok/s",
-    "promptTokensPerSec": "{value} QIn tok/s",
-    "firstTokenLatency": "token wa'DIch: {ms} ms",
-    "vramUsed": "VRAM: {used} / {total}"
   },
   "fusedAttention": {
     "label": "attention tay'",

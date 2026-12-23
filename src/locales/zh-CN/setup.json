@@ -1,36 +1,4 @@
 {
-  "title": "设置",
-  "subtitle": "为您的硬件安装运行时组件",
-  "sections": {
-    "core": "核心运行时",
-    "speculative": "推测解码",
-    "caching": "缓存策略",
-    "diffusion": "扩散运行时",
-    "tools": "可选工具"
-  },
-  "actions": {
-    "install": "安装",
-    "uninstall": "卸载",
-    "update": "更新",
-    "viewLog": "查看日志",
-    "showInFinder": "在 Finder 中显示"
-  },
-  "states": {
-    "installed": "已安装",
-    "available": "可用",
-    "installing": "安装中…",
-    "uninstalling": "卸载中…",
-    "checking": "检查中…",
-    "unavailable": "此平台不可用",
-    "needsRestart": "需要重启"
-  },
-  "messages": {
-    "diskSpaceWarning": "将下载约 {size}。",
-    "requiresNetwork": "需要互联网连接。",
-    "platformOnly": "此组件仅在 {platform} 上可用。",
-    "succeeded": "安装成功。",
-    "failed": "安装失败:{reason}"
-  },
   "installLog": {
     "finalStatus": "最终状态:",
     "statusNoun": {

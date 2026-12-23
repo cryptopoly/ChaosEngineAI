@@ -1,30 +1,13 @@
 {
   "image": {
-    "subtitle": "モデルを選択し、プロンプトを入力し、保存された出力を反復",
     "savedOutputsLabel": "保存された出力",
     "recentOutputsTitle": "最近の出力",
-    "prompt": "プロンプト",
     "negativePrompt": "ネガティブプロンプト",
-    "width": "幅",
-    "height": "高さ",
-    "steps": "ステップ",
-    "guidance": "ガイダンス",
-    "guidanceScale": "ガイダンススケール",
-    "seed": "シード",
-    "seedRandom": "ランダム",
     "sampler": "サンプラー",
-    "scheduler": "スケジューラー",
-    "batchSize": "バッチサイズ",
     "generate": "画像を生成",
     "generating": "画像を生成中…",
-    "queued": "待機中",
-    "decoding": "デコード中…",
-    "saveImage": "画像を保存",
-    "copyImage": "画像をコピー",
-    "openFolder": "フォルダーで表示",
     "modelLabel": "モデル",
     "noModelsOption": "インストール済みモデルなし — 画像 > モデルからダウンロード",
-    "aspectRatio": "アスペクト比",
     "qualityPreset": "品質プリセット",
     "previewLabel": "プレビュー",
     "diffusionCache": "拡散キャッシュ",
@@ -43,7 +26,6 @@
       "phaseDiffusing": "{count, plural, other {# 枚の画像}}を拡散中",
       "phaseDecoding": "ピクセルをデコード中",
       "phaseSaving": "出力ギャラリーに保存中",
-      "errorHint": "プロンプトまたはランタイム設定を調整して、もう一度お試しください。ギャラリーには、以前に成功した出力がそのまま残ります。",
       "settings": "設定",
       "stepsCount": "{count, plural, other {# ステップ}}",
       "seedValue": "シード {seed}",
@@ -71,19 +53,9 @@
     "checkingModels": null
   },
   "video": {
-    "prompt": "プロンプト",
     "negativePrompt": "ネガティブプロンプト",
-    "duration": "長さ",
-    "framesPerSecond": "フレームレート",
-    "frames": "フレーム数",
-    "resolution": "解像度",
-    "generate": "動画を生成",
-    "generating": "動画を生成中…",
-    "encoding": "エンコード中…",
-    "saveVideo": "動画を保存",
     "modelLabel": "動画モデル",
     "qualityPreset": "品質プリセット",
-    "aspectRatio": "アスペクト比",
     "modal": {
       "cancelling": "キャンセル中...",
       "generating": "動画を生成中",
@@ -123,10 +95,6 @@
       "notInstalled": "このモデルは LTX-2.3 MLX エンジンで動作しますが、まだインストールされていません。専用の環境にインストールされ（約 1 GB）、アプリのパッケージは変更されません。",
       "retry": "インストールを再試行"
     }
-  },
-  "progress": {
-    "stepOfTotal": "ステップ {current} / {total}",
-    "estimatedRemaining": "残り約 {seconds} 秒"
   },
   "runtimeBanner": {
     "loadingModel": "モデルをメモリに読み込み中...",
@@ -933,7 +901,6 @@
     },
     "stopRecording": "録音を停止",
     "record": "録音",
-    "transcribing": "文字起こし中",
     "cancel": "キャンセル",
     "speak": {
       "title": "読み上げ",
@@ -1083,7 +1050,6 @@
       "summaryGuidance": "サンプルに忠実 {n}",
       "noVoiceYet": null
     },
-    "stop": "停止",
     "studio": {
       "title": "音声スタジオ",
       "openModels": "音声モデルを開く",
@@ -1153,7 +1119,6 @@
       "aiMade": "AI 生成、クローンボイス",
       "speakAgain": "もう一度読み上げ",
       "anyVoice": "任意のボイス",
-      "sendToProject": "プロジェクトに送る",
       "voiceKind": "音声",
       "exportAs": "{format} で書き出し",
       "more": "その他の操作",
@@ -1608,8 +1573,7 @@
     "openGallery": "ギャラリーを開く"
   },
   "preset": {
-    "custom": "カスタム",
-    "customTitle": "値が手動で変更されました。プリセットを選ぶと元に戻ります。"
+    "custom": "カスタム"
   },
   "error": {
     "technicalDetails": "技術的な詳細",
@@ -1855,22 +1819,15 @@
     "pickFailed": "ここではファイルピッカーを使えません。代わりにライブラリから選んでください。"
   },
   "board": {
-    "addShot": "ショットを追加",
     "batch": {
-      "cancel": "バッチをキャンセル",
       "cancelWaiting": "{n, plural, other {待機中の実行 # 件をキャンセル}}",
       "cancelWaitingTitle": "作成中の実行はそのまま続きます。その後ろで待っている実行は取りやめます。",
       "count": "{done} / {total} 完了",
       "kind": {
-        "clips": "クリップ",
-        "stills": "静止画"
+        "clips": "クリップ"
       },
       "shotOf": "ショット {n} / {total}",
       "starting": "開始中…",
-      "stillsThenClips": "{kind}、その後クリップ",
-      "title": "ショットを作成中",
-      "titleDraft": "ドラフトを作成中",
-      "titleFinal": "最終パス",
       "failedSoFar": "{n, plural, other {# ショットが生成できませんでした。各カードに理由と対処法が表示されています。}}",
       "titleVariations": "バリエーションを作成中",
       "pictureOf": "画像 {n} / {total}",
@@ -1882,7 +1839,6 @@
     "defaults": {
       "automatic": "自動（インストール済みのモデル）",
       "automaticName": "自動",
-      "noVoice": "なし",
       "modelTimed": "{name} · 静止画 1 枚あたり約 {time}",
       "automaticFast": "自動: 最速（{name}）",
       "automaticLook": "自動: キャラクターの見た目を保つ({name})",
@@ -1978,97 +1934,31 @@
       "vocalNone": null,
       "vocalSet": null
     },
-    "estimate": {
-      "need": "{n, plural, other {# 件のショットに新しいテイクが必要です}}",
-      "none": "ロックされていないショットはすべてテイクがあります。"
-    },
     "loading": "プロジェクトを読み込み中…",
-    "makeAll": "ロックされていないショットをすべて作成",
-    "makeAllTitle": "ロックされていないすべてのショットに新しいテイクを追加します。何も上書きされません。",
     "makeOne": "このショットを作成",
     "redo": "やり直す",
     "references": {
       "name": "名前"
     },
     "reload": "再読み込み",
-    "removeBody": "{name} は作品から取り除かれます。テイクはプロジェクトフォルダに残り、元に戻すと復元できます。",
-    "removeTitle": "このショットを削除しますか？",
     "shot": {
-      "drag": "ドラッグして並べ替え",
       "lock": "このショットをロック",
       "lockedNote": "ロックされたショットは「ショットを作成」の対象外になります。",
       "menu": {
-        "delete": "削除",
-        "down": "下へ移動",
-        "edit": "プロンプトを編集",
-        "import": "素材をインポート",
-        "up": "上へ移動",
-        "useAsReference": "静止画を参照に使う",
-        "markNewTake": "次の実行で新しいテイクを作成",
-        "unmarkNewTake": "新しいテイクを取り消す"
+        "import": "素材をインポート"
       },
-      "missingNote": "テイクのファイルが見つかりません。再リンクするか、新しいテイクを作成してください。",
-      "moreActions": "ショット {n} のその他の操作",
-      "moved": "ショット {n} を {position} 番目に移動しました",
-      "play": "クリップを再生",
       "relink": "再リンク",
-      "rerun": "再実行",
-      "seed": "シード {seed}",
-      "staleTitle": "ショット {n} に新しいテイクができました。このショットはその最後のフレームから始まります。",
-      "staleTitleGeneric": "このショットが依存している内容が変更されました。",
-      "status": {
-        "done": "完了 · {seconds} 秒",
-        "doneNoLength": "完了",
-        "failed": "失敗",
-        "idle": "未作成",
-        "locked": "ロック中",
-        "missing": "テイクのファイルが見つかりません",
-        "queued": "待機中 · {position}",
-        "running": "作成中…",
-        "stale": "期限切れ · ショット {n} の後",
-        "staleNoShot": "期限切れ",
-        "stillOnly": "静止画のみ"
-      },
-      "titleLabel": "ショット {n} のタイトル",
-      "transitionLabel": "トランジション",
-      "transitionSeconds": "クロスフェードの長さ（秒）",
-      "transitionType": {
-        "crossfade": "クロスフェード",
-        "cut": "カット"
-      },
       "unlock": "このショットのロックを解除",
       "untitled": "ショット {n}",
-      "castLabel": "このショットのキャスト",
-      "newTakeMarked": "次の実行で新しいテイク",
-      "newTakeTitle": "次の作成でこのショットの新しいテイクを追加します。既存のものは上書きされません。",
-      "noPrompt": "まだプロンプトがありません。Enter を押すか、プロンプトを編集してください。",
-      "makeClip": "クリップを作る",
-      "makeClipTitle": "このショットのクリップを静止画から作ります。",
-      "referenceAdded": "{name} をこの静止画でキャストに追加しました。",
-      "tagsLabel": "リップシンクとキャスト",
-      "hideStaleTitle": "この警告を隠します。ショットはそのままで、何も作り直されません。",
-      "hideStale": "この警告を隠す",
       "chooseForFinalTitle": "最終パスでは、選んだショットを高品質モデルで、映画の本来のサイズで作り直します。",
       "chooseForFinal": "最終用に選ぶ"
     },
-    "shots": "ショット",
     "takes": {
-      "active": "現在のテイク",
-      "label": "テイク",
-      "pick": "このテイクを使う",
       "take": "テイク {n}",
       "count": "{n, plural, other {# テイク}}"
     },
     "undo": "元に戻す",
-    "emptyNoCast": "まだショットがありません。ショットを追加して説明を入力するか、映像を取り込んでください。ショットにキャラクターは不要です。通りや群衆だけでも成立します。",
-    "subtitleShots": "{shots, plural, other {# ショット}} · {seconds} 秒 · 古い {stale} 件",
-    "lengthStrip": "ショットの長さ",
-    "lengthStripPart": "ショット {n} · {seconds} 秒",
     "passes": {
-      "draft": "ドラフトを作成",
-      "draftTimed": "ドラフトを作成 · 約 {time}",
-      "withClips": "クリップ付きのドラフト",
-      "draftPer": "ドラフト 1 件あたり約 {time}。",
       "draftTitleChoose": "{model} で {width} × {height} の静止画をすばやく作ります。気に入ったショットを最終用に選び、最終パスを実行してください。",
       "finalChosenTimed": "選んだ {n, plural, other {# ショット}}の最終パス · 約 {time}",
       "finalChosen": "選んだ {n, plural, other {# ショット}}の最終パス",
@@ -2158,17 +2048,12 @@
       "factsCaption": "各テイクの生成設定",
       "setting": "設定",
       "differs": "（異なる）",
-      "open": "テイクを比較",
-      "openTitle": "2 つのテイクを並べて、それぞれの生成設定とともに表示します。",
-      "short": "比較",
       "noClipYet": "このテイクにはまだクリップがありません。"
     },
     "remake": {
       "clip": "クリップを作り直す",
       "still": "画像を作り直す",
-      "outdatedStatus": "新しい静止画 · クリップは未更新",
       "outdatedTitle": "このテイクは新しい静止画を持っていますが、クリップは古い静止画から作られています。やり直して合わせてください。",
-      "outdatedAction": "クリップをやり直し",
       "timed": "{action} · 約 {time}",
       "untimed": "{action} · 時間不明",
       "label": "テイクの片方をやり直す",
@@ -2191,15 +2076,9 @@
     "plan": {
       "field": {
         "motion": "動き",
-        "motionOf": "ショット {n} の動きのプロンプト",
-        "motionPlaceholder": "何が動き、カメラがどう動くか",
         "seconds": "長さ",
-        "secondsOf": "ショット {n} の長さ（秒）",
         "still": "画像",
-        "stillOf": "ショット {n} の画像のプロンプト",
-        "stillPlaceholder": "画像に写るもの: 被写体、場所、光、構図",
-        "title": "タイトル",
-        "titleOf": "ショット {n} のタイトル"
+        "title": "タイトル"
       },
       "length": {
         "minutes": "{n} 分",
@@ -2208,7 +2087,6 @@
         "songDiffers": "曲の長さは {length} です。",
         "useSong": "曲の長さを使う"
       },
-      "locked": "ロック済み",
       "model": {
         "checking": "チャットモデルを確認中…",
         "load": "読み込む",
@@ -2231,19 +2109,15 @@
       "rework": {
         "applied": "使用しました。元に戻すと古いプロンプトに戻ります。",
         "ask": "ショット {n} のどこを変えますか？",
-        "close": "閉じる",
         "intro": "変更点を書いてください。例:「もっと寄って、暖かい光に」「カップを映す（ポットではなく）」。モデルがこのショットを書き直し、理由を説明します。",
         "label": "ショット {n} を書き直す",
-        "open": "モデルで書き直す",
         "placeholder": "何を変えますか？",
         "same": "現在のショットと同じ内容です。",
         "thinking": "書き直し中… {n} 秒",
-        "use": "これを使う",
-        "waiting": "提案が待機中です"
+        "use": "これを使う"
       },
       "seconds": "{n} 秒",
       "send": "送信",
-      "tab": "計画",
       "suggest": {
         "label": "提案:",
         "count": "{length} の {kind, select, ad {広告} trailer {予告編} other {映画}} は約 {shots} です。",
@@ -2270,11 +2144,7 @@
         "wordsBody": "ルックと色は各プロンプトに書き込まれます。画像は送信されません。"
       },
       "useColour": "色 {colour} を使う",
-      "useTitle": "ショットでのスタイルの使い方",
-      "usedPictures": "画像としてのスタイル",
-      "usedPicturesHint": "静止画モデルはスタイル画像を参照として使いました。",
-      "usedWords": "言葉としてのスタイル",
-      "usedWordsHint": "静止画モデルは参照画像を受け取れないため、スタイルは言葉としてプロンプトに入りました。"
+      "useTitle": "ショットでのスタイルの使い方"
     },
     "brandFilm": {
       "titleCard": "冒頭のタイトルカード",
@@ -2345,8 +2215,7 @@
       "reasonUser": "完了したステップの後に一時停止しました。再開すると次のステップから続行します。",
       "resume": "再開",
       "steps": "{done} / {total} ステップ完了、残り {left, plural, other {# ステップ}}",
-      "timeLeft": "残り約 {time}",
-      "title": "一時停止中"
+      "timeLeft": "残り約 {time}"
     },
     "song": {
       "analysing": "ビートとセクションを解析中…",
@@ -2460,9 +2329,6 @@
         "cutAgain": "曲をもう一度切り分ける"
       },
       "lipSyncRange": "{min} 秒以上のショットはリップシンクできます。そのクリップの長さは {clipMin}〜{clipMax} 秒です。{clipMin} 秒より短いショットは、無音の余白で埋められます。",
-      "noteRough": "テンポ、ビート、セクションは音の立ち上がりと音量から推定しています。耳で確認し、必要ならセクションを編集してください。",
-      "noteHint": "テンポは、ミュージックライブラリのトラックが作られたテンポです。ビートはそれに合わせて置かれます。",
-      "noteNoBeat": "安定したビートが見つからなかったため、ビートはありません。カットはセクションだけに従います。",
       "attachLyrics": "歌詞（任意）",
       "attachLyricsHint": "歌詞を1行ずつ貼り付けてください。曲を添付するときに一緒に保存されます。"
     },
@@ -2488,32 +2354,7 @@
       "now": "現在",
       "yours": "自分の入力（未保存）"
     },
-    "chip": {
-      "noCharacterTitle": "このショットにはキャラクターがいないため、キャラクターなしで画像が作られます。ショットを開いて追加できます。",
-      "noCharacter": "キャラクターなし",
-      "reasonSpeed": "別の速度",
-      "reasonLocked": "ロック中",
-      "reasonOutside": "曲の範囲外",
-      "reasonShort": "短すぎる",
-      "reasonLong": "長すぎる",
-      "reasonNoSinging": "ここは歌なし",
-      "reasonNoVocal": "ボーカルなし",
-      "titleSpeed": "このショットは別の速度で再生されます。リップシンクには等速が必要です。",
-      "titleLocked": "このショットはロックされているため、リップシンクの対象外です。",
-      "titleOutside": "このショットは曲の範囲外のため、歌う部分がありません。",
-      "titleShort": "このショットは短すぎてリップシンクできません。少なくとも {min} s 必要です。",
-      "titleLong": "このショットは長すぎてリップシンクできません。最長 {max} s までです。",
-      "titleNoSinging": "曲のこの部分のボーカルには歌がありません。",
-      "titleNoVocal": "このショットにはまだボーカルがありません。リップシンクするには、各ショットにボーカルを割り当ててください。",
-      "sings": "歌う",
-      "singsTitle": "このショットのクリップは曲にリップシンクされています。",
-      "willSing": "歌う予定",
-      "willSingTitle": "このショットにはボーカルがあります。リップシンクのクリップを作ると歌う姿を確認できます。",
-      "noLipSync": "リップシンクなし: {reason}",
-      "plainClip": "通常のクリップとして再生されます。"
-    },
     "failure": {
-      "details": "詳細",
       "outOfMemory": "空きメモリが足りず、このサイズではこのショットを作れませんでした。",
       "modelMissing": "このショットに必要なモデルがインストールされていません。",
       "lipsyncModel": "このプロジェクトの動画モデルでは、このショットのボーカルにリップシンクできません。",
@@ -2525,13 +2366,8 @@
       "diskFull": "ディスクがいっぱいで、ショットを保存できませんでした。空き容量を確保してから、もう一度お試しください。",
       "cancelled": "ショットは完了する前に停止されました。",
       "unknown": "ショットを生成できませんでした。",
-      "actionEdit": "プロンプトを編集",
-      "actionSmallerSized": "ドラフトサイズで作る（{size}）",
-      "actionSmaller": "ドラフトサイズで作る",
-      "actionSmallerTitle": "メモリの少なくて済む小さいサイズでこのショットを作り直します。ドラフトになるので、あとで最終用に選んでください。",
       "actionVideoModels": "動画モデルを開く",
       "actionImageModels": "画像モデルを開く",
-      "actionVideoTools": "動画ツールをインストール",
       "engineMissing": "このショットのモデルを動かすエンジンがインストールされていません。",
       "modelTooLarge": "ダウンロード済みのモデルはこのコンピューターにはおそらく大きすぎるため、「自動」では選ばれません。それでも使うには「概要」の「モデル」で選ぶか、小さいモデルを入手してください。"
     },
@@ -2828,7 +2664,6 @@
     "summary": {
       "labelValue": "{label} {value}",
       "size": "{width} × {height}",
-      "framesFps": "{frames} フレーム、{fps} fps",
       "negativeSet": "ネガティブプロンプトを設定済み",
       "negativeEdited": "ネガティブプロンプトを編集済み",
       "endImageSet": "終了画像を設定済み"
@@ -3079,7 +2914,6 @@
     "searchGallery": "画像ギャラリーを検索",
     "shotPicture": null,
     "source": {
-      "file": "ファイルを選択",
       "gallery": "画像ギャラリー",
       "shot": "ショットから",
       "computer": "このコンピューター"
@@ -3116,9 +2950,7 @@
     "tab": {
       "cast": "キャスト",
       "export": "書き出し",
-      "mixer": "ミキサー",
       "overview": "概要",
-      "storyboard": "ストーリーボード",
       "editor": "エディター"
     },
     "tabsLabel": "プロジェクト",
@@ -3128,7 +2960,6 @@
   },
   "templates": {
     "blank": "空白",
-    "meta": "{aspect} · {shots, plural, other {# ショット}}",
     "startFrom": "開始方法",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, other {# ショット}}",
     "sample": "サンプル映画",
@@ -3165,38 +2996,6 @@
     "useTyped": "この音声を使う",
     "failed": "ボイス一覧を読み込めませんでした。",
     "retry": "再試行"
-  },
-  "runBar": {
-    "label": "ショットを作る",
-    "make": "不足分 {n} 件を作る",
-    "makeNone": "不足分を作る",
-    "makeTimed": "不足分 {n} 件を作る · 約 {time}",
-    "needStills": "{n, plural, other {# ショットに作業が必要です}}: {stills, plural, other {# ショットには静止画がありクリップが必要です}}",
-    "stale": "{n} 件が古い",
-    "choice": {
-      "finalPass": "最終パスでは、選んだショットを {size} で作り直し、続けてそのクリップを作ります。",
-      "label": "ドラフトか最終か",
-      "draft": "まずドラフト: {size}",
-      "about": "約 {time}",
-      "draftWhy": "半分のサイズで、気に入ったショットを選ぶためのものです。選んだショットをあとで本来のサイズで作ります。",
-      "final": "いきなり最終: {size}",
-      "peak": "ピーク {peak} / {total}"
-    },
-    "more": "ほかの作り方",
-    "noPrompt": "{n, plural, other {ショット {shots} にはまだプロンプトがないため、作成の対象外です。}}",
-    "writePrompt": "プロンプトを書く",
-    "what": {
-      "noModel": "モデル未インストール",
-      "stills": "{model} で静止画 {n} 枚（{size}）",
-      "clips": "{model} でクリップ {n} 本（{size}）",
-      "time": "約 {time}",
-      "noTime": "時間はまだ不明"
-    },
-    "tooLong": {
-      "some": "ショット {shots} は長すぎて、このコンピュータでは {size} で作れません。収まる最長のクリップは {longest} 秒です。",
-      "none": "ショット {shots} は、このコンピュータでは {size} でどの長さでも収まりません。プロジェクト設定で小さいサイズを選んでください。",
-      "shorten": "{longest} 秒に短くする"
-    }
   },
   "slowRow": {
     "reason": {
@@ -3396,11 +3195,7 @@
     "stage": {
       "song": "曲",
       "shots": "ショット",
-      "drafts": "ドラフト",
-      "final": "最終",
       "lipsync": "リップシンク",
-      "sound": "サウンド",
-      "check": "チェック",
       "export": "書き出し"
     },
     "look": {
@@ -3682,9 +3477,6 @@
     "title": "{shot} · バリエーション",
     "summary": "{n, plural, other {# テイク}}。「これを使う」で 1 つを映画に使います。",
     "none": "まだテイクがありません。",
-    "button": "バリエーション · {n}",
-    "buttonPlain": "バリエーション",
-    "buttonTitle": "このショットのすべての画像とクリップです。映画で使うものを選べます。",
     "morePictures": "画像をさらに作る",
     "moreClips": "クリップをさらに作る",
     "moreClipsFrom": "この画像からクリップをさらに作る",
@@ -3695,7 +3487,6 @@
     "clip": "クリップ {n}",
     "clipOf": "{picture}、クリップ {n}",
     "pictureCopy": "{picture}、コピー {n}",
-    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "クリップはまだありません",
     "coming": "作成待ち",
     "howMany": "いくつ作りますか？",
@@ -3747,15 +3538,6 @@
       "failed": "生成できませんでした"
     },
     "tryAgain": "再試行",
-    "live": {
-      "makingNamed": "{name} を作成中",
-      "waiting": "{n, plural, other {# 件のバリエーションが順番待ち}}"
-    },
-    "menu": {
-      "morePictures": "画像をさらに作る…",
-      "moreClips": "クリップをさらに作る…",
-      "moreClipsFrom": "この画像からクリップをさらに作る…"
-    },
     "many": {
       "title": "すべてのショットのバリエーション",
       "titleSome": "{n, plural, other {# ショット}}のバリエーション",
@@ -4268,7 +4050,6 @@
         "label": "ショット {n}: {title}",
         "seconds": "{n} 秒",
         "edit": "その他の設定",
-        "takes": "全 {n} テイク",
         "retry": "再試行",
         "words": "言葉を編集",
         "allTakes": "すべての画像とクリップ（{n}）",
@@ -4342,7 +4123,6 @@
         "pickFirst": "まず、このショットの画像を選んでください。",
         "label": "ショット {n}: {title}",
         "seconds": "{n} 秒",
-        "takes": "全 {n} テイク",
         "retry": "再試行"
       },
       "tile": {

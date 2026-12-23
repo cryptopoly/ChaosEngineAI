@@ -1,36 +1,4 @@
 {
-  "title": "設定",
-  "subtitle": "依硬體安裝執行階段元件",
-  "sections": {
-    "core": "核心執行階段",
-    "speculative": "推測解碼",
-    "caching": "快取策略",
-    "diffusion": "擴散執行階段",
-    "tools": "可選工具"
-  },
-  "actions": {
-    "install": "安裝",
-    "uninstall": "解除安裝",
-    "update": "更新",
-    "viewLog": "檢視記錄",
-    "showInFinder": "在 Finder 中顯示"
-  },
-  "states": {
-    "installed": "已安裝",
-    "available": "可用",
-    "installing": "安裝中…",
-    "uninstalling": "解除安裝中…",
-    "checking": "檢查中…",
-    "unavailable": "此平台無法使用",
-    "needsRestart": "需要重新啟動"
-  },
-  "messages": {
-    "diskSpaceWarning": "將下載約 {size}。",
-    "requiresNetwork": "需要網路連線。",
-    "platformOnly": "此元件僅在 {platform} 上可用。",
-    "succeeded": "安裝成功。",
-    "failed": "安裝失敗:{reason}"
-  },
   "installLog": {
     "finalStatus": "最終狀態:",
     "statusNoun": {

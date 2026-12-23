@@ -49,22 +49,7 @@
     "enableTooltip": "Enable agent tools",
     "enabledTooltip": "Tools enabled (web search, code, calculator, file reader)"
   },
-  "newSession": "New session",
-  "deleteSession": "Delete session",
-  "renameSession": "Rename session",
-  "promptPlaceholder": "Send a message…",
-  "promptPlaceholderImage": "Describe an image, or drop one in to discuss…",
-  "stopGeneration": "Stop generation",
-  "regenerateResponse": "Regenerate response",
-  "copyMessage": "Copy message",
-  "copyAsMarkdown": "Copy as Markdown",
-  "tokensUsed": "{count, plural, one {# token} other {# tokens}}",
-  "thinking": "Thinking…",
   "toolCall": {
-    "label": "Tool call",
-    "running": "Running tool: {tool}",
-    "succeeded": "Tool succeeded: {tool}",
-    "failed": "Tool failed: {tool}",
     "noArguments": "(no arguments)",
     "input": "Input",
     "result": "Result",
@@ -143,8 +128,6 @@
   "sidebar": {
     "title": "Chats",
     "newThread": "New thread",
-    "compare": "Compare",
-    "compareTooltip": "Compare two models side-by-side",
     "collapseChatList": "Collapse chat list",
     "searchThreadsPlaceholder": "Search threads...",
     "searchThreadsAriaLabel": "Search threads",
@@ -640,29 +623,6 @@
     "thread": {
       "label": "Keep going: app message",
       "labelCount": "Keep going: app message {n} of {cap}"
-    },
-    "stop": {
-      "complete": "the film looks finished (every shot has a clip, the audio is in, the final film is rendered).",
-      "complete_no_project": "the model says it is finished and no job is running.",
-      "cap_reached": "reached the limit of {cap} nudges.",
-      "no_progress": "nothing changed after 3 nudges in a row.",
-      "repeated_error": "the same error came back 3 times: {detail}",
-      "calls_unreadable": "the model's tool calls could not be read 3 turns in a row, so they never ran: {detail}",
-      "call_refused": "the same call was refused 3 turns in a row, so nothing changed: {detail}",
-      "context_full": "the conversation is nearly out of room ({detail}). Start Do the rest again to go on; the project is saved.",
-      "plan_declined": "you declined the plan.",
-      "plan_edit": "you asked to change the plan.",
-      "plan_unanswered": "a plan waited without an answer, so nothing was made.",
-      "approval_expired": "the time to carry on without asking ran out.",
-      "user_stopped": "you stopped it.",
-      "user_message": "you sent a message.",
-      "model_unavailable": "the chat model is not loaded and could not be loaded again: {detail}",
-      "turn_failed": "the chat model failed twice in a row: {detail}",
-      "app_restart": "the app restarted while it ran.",
-      "gpu_reload_failed": "the chat model could not be loaded again after a render: {detail}",
-      "job_stalled": "a job has made no progress for {minutes} minutes: {detail}",
-      "asked_owner": "it has a question for you.",
-      "needs_owner": "it needs something only you can change ({detail})."
     }
   },
   "launchSummary": {

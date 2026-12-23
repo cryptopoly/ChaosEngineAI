@@ -1,36 +1,4 @@
 {
-  "title": "Установка",
-  "subtitle": "Установить компоненты среды выполнения для вашего оборудования",
-  "sections": {
-    "core": "Основные среды выполнения",
-    "speculative": "Спекулятивное декодирование",
-    "caching": "Стратегии кэша",
-    "diffusion": "Среды диффузии",
-    "tools": "Дополнительные инструменты"
-  },
-  "actions": {
-    "install": "Установить",
-    "uninstall": "Удалить",
-    "update": "Обновить",
-    "viewLog": "Показать журнал",
-    "showInFinder": "Показать в Finder"
-  },
-  "states": {
-    "installed": "Установлено",
-    "available": "Доступно",
-    "installing": "Установка…",
-    "uninstalling": "Удаление…",
-    "checking": "Проверка…",
-    "unavailable": "Недоступно на этой платформе",
-    "needsRestart": "Требуется перезапуск"
-  },
-  "messages": {
-    "diskSpaceWarning": "Будет загружено около {size}.",
-    "requiresNetwork": "Требуется подключение к интернету.",
-    "platformOnly": "Этот компонент доступен только на {platform}.",
-    "succeeded": "Установка завершена успешно.",
-    "failed": "Установка не удалась: {reason}"
-  },
   "installLog": {
     "finalStatus": "Итоговый статус:",
     "statusNoun": {

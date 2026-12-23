@@ -49,22 +49,7 @@
     "enableTooltip": "Activer les outils d'agent",
     "enabledTooltip": "Outils activés (recherche web, code, calculatrice, lecteur de fichiers)"
   },
-  "newSession": "Nouvelle session",
-  "deleteSession": "Supprimer la session",
-  "renameSession": "Renommer la session",
-  "promptPlaceholder": "Envoyer un message…",
-  "promptPlaceholderImage": "Décrivez une image ou déposez-en une pour en discuter…",
-  "stopGeneration": "Arrêter la génération",
-  "regenerateResponse": "Régénérer la réponse",
-  "copyMessage": "Copier le message",
-  "copyAsMarkdown": "Copier en Markdown",
-  "tokensUsed": "{count, plural, one {# jeton} other {# jetons}}",
-  "thinking": "Réflexion…",
   "toolCall": {
-    "label": "Appel d'outil",
-    "running": "Exécution de l'outil : {tool}",
-    "succeeded": "Outil réussi : {tool}",
-    "failed": "Échec de l'outil : {tool}",
     "noArguments": "(aucun argument)",
     "input": "Entrée",
     "result": "Résultat",
@@ -143,8 +128,6 @@
   "sidebar": {
     "title": "Discussions",
     "newThread": "Nouveau fil",
-    "compare": "Comparer",
-    "compareTooltip": "Comparer deux modèles côte à côte",
     "collapseChatList": "Replier la liste des discussions",
     "searchThreadsPlaceholder": "Rechercher des fils...",
     "searchThreadsAriaLabel": "Rechercher des fils",
@@ -640,29 +623,6 @@
     "thread": {
       "label": "Continuer : message de l'application",
       "labelCount": "Continuer : message de l'application {n} sur {cap}"
-    },
-    "stop": {
-      "complete": "le film semble terminé (chaque plan a un clip, l'audio est présent, le film final est rendu).",
-      "complete_no_project": "le modèle indique qu'il a terminé et aucune tâche n'est en cours.",
-      "cap_reached": "limite de {cap} relances atteinte.",
-      "no_progress": "rien n'a changé après 3 relances d'affilée.",
-      "repeated_error": "la même erreur est revenue 3 fois : {detail}",
-      "calls_unreadable": "les appels d'outils du modèle n'ont pas pu être lus 3 tours d'affilée, ils n'ont donc jamais été exécutés : {detail}",
-      "call_refused": "le même appel a été refusé 3 tours d'affilée, rien n'a donc changé : {detail}",
-      "context_full": "la conversation n’a presque plus de place ({detail}). Relancez « Faire le reste » pour continuer ; le projet est enregistré.",
-      "plan_declined": "vous avez refusé le plan.",
-      "plan_edit": "vous avez demandé de modifier le plan.",
-      "plan_unanswered": "un plan est resté sans réponse, rien n'a donc été généré.",
-      "approval_expired": "le temps pour continuer sans demander est écoulé.",
-      "user_stopped": "vous l'avez arrêté.",
-      "user_message": "vous avez envoyé un message.",
-      "model_unavailable": "le modèle de discussion n'est pas chargé et n'a pas pu être rechargé : {detail}",
-      "turn_failed": "le modèle de discussion a échoué deux fois de suite : {detail}",
-      "app_restart": "l'application a redémarré pendant son exécution.",
-      "gpu_reload_failed": "le modèle de discussion n'a pas pu être rechargé après un rendu : {detail}",
-      "job_stalled": "une tâche n'a fait aucun progrès depuis {minutes} minutes : {detail}",
-      "asked_owner": "il a une question pour vous.",
-      "needs_owner": "il a besoin de quelque chose que vous seul pouvez changer ({detail})."
     }
   },
   "launchSummary": {

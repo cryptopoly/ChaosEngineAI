@@ -1,35 +1,6 @@
 {
-  "title": "Biblioteca",
-  "search": "Pesquisar modelos…",
-  "filter": {
-    "all": "Todos",
-    "text": "Texto",
-    "image": "Imagem",
-    "video": "Vídeo",
-    "vision": "Visão",
-    "audio": "Áudio",
-    "installed": "Instalado",
-    "uninstalled": "Não instalado",
-    "favourites": "Favoritos"
-  },
-  "card": {
-    "size": "Tamanho",
-    "quantization": "Quantização",
-    "context": "Contexto",
-    "capabilities": "Capacidades",
-    "license": "Licença",
-    "author": "Autor",
-    "lastUpdated": "Última atualização"
-  },
   "download": {
-    "start": "Baixar",
-    "inProgress": "Baixando…",
     "paused": "Pausado",
-    "resumed": "Retomado",
-    "cancelled": "Cancelado",
-    "complete": "Concluído",
-    "totalSize": "{size} no total",
-    "downloaded": "{downloaded} de {total}",
     "preparing": "Preparando o download...",
     "pausedPercent": "Pausado em {percent}%",
     "downloadingPercent": "Baixando {percent}%",
@@ -40,16 +11,9 @@
     "speed": "{speed} MB/s",
     "speedLeft": "{speed} MB/s, faltam cerca de {time}"
   },
-  "details": {
-    "loadModel": "Carregar modelo",
-    "unloadModel": "Descarregar modelo",
-    "viewOnHF": "Ver no Hugging Face",
-    "deleteFromDisk": "Excluir do disco"
-  },
   "myModels": {
     "empty": "Nenhum modelo encontrado. Adicione diretórios em Preferências para escanear modelos locais.",
     "filter": {
-      "all": "Todos",
       "allBackends": "Todos os backends"
     },
     "strategy": {
@@ -68,7 +32,6 @@
       "gpuMemory": "Memória da GPU"
     },
     "status": {
-      "incomplete": "Incompleto",
       "incompleteReason": "Incompleto ou quebrado"
     },
     "badge": {
@@ -147,10 +110,6 @@
   },
   "imageModels": {
     "sort": {
-      "name": "Nome",
-      "provider": "Provedor",
-      "tasks": "Tarefas",
-      "status": "Status",
       "direction": {
         "ascending": "crescente",
         "descending": "decrescente"
@@ -177,10 +136,6 @@
       "deleteSharedComponent": "Excluir o download do componente compartilhado"
     },
     "sort": {
-      "name": "Nome",
-      "provider": "Provedor",
-      "tasks": "Tarefas",
-      "status": "Status",
       "direction": {
         "ascending": "crescente",
         "descending": "decrescente"
@@ -216,7 +171,6 @@
       "openStudio": "Abrir Estúdio"
     },
     "filter": {
-      "search": "Pesquisar",
       "searchPlaceholder": "Pesquisar FLUX, SDXL, provedor, tarefa, tags, licença...",
       "task": "Tarefa",
       "access": "Acesso"
@@ -270,15 +224,12 @@
     },
     "action": {
       "generate": "Gerar",
-      "installing": "Instalando",
-      "install": "Instalar",
       "openModelCard": "Abrir model card"
     },
     "hero": {
       "openStudio": "Abrir Estúdio"
     },
     "filter": {
-      "search": "Pesquisar",
       "searchPlaceholder": "Pesquisar LTX, Wan, Mochi, provedor, tags...",
       "task": "Tarefa"
     },
@@ -287,9 +238,6 @@
       "txt2video": "Texto para vídeo",
       "img2video": "Imagem para vídeo",
       "video2video": "Vídeo para vídeo"
-    },
-    "status": {
-      "installing": "Instalando"
     },
     "sort": {
       "name": "Nome",

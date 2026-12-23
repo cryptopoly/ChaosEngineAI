@@ -1,30 +1,13 @@
 {
   "image": {
-    "subtitle": "Elige un modelo, promptea e itera sobre las salidas guardadas",
     "savedOutputsLabel": "salidas guardadas",
     "recentOutputsTitle": "Salidas recientes",
-    "prompt": "Prompt",
     "negativePrompt": "Prompt negativo",
-    "width": "Ancho",
-    "height": "Alto",
-    "steps": "Pasos",
-    "guidance": "Guidance",
-    "guidanceScale": "Escala de guidance",
-    "seed": "Semilla",
-    "seedRandom": "Aleatorio",
     "sampler": "Sampler",
-    "scheduler": "Scheduler",
-    "batchSize": "Tamaño del lote",
     "generate": "Generar imagen",
     "generating": "Generando imagen…",
-    "queued": "En cola",
-    "decoding": "Decodificando…",
-    "saveImage": "Guardar imagen",
-    "copyImage": "Copiar imagen",
-    "openFolder": "Mostrar en carpeta",
     "modelLabel": "Modelo",
     "noModelsOption": "No hay modelos instalados — descarga uno en Imágenes > Modelos",
-    "aspectRatio": "Relación de aspecto",
     "qualityPreset": "Preajuste de calidad",
     "previewLabel": "Vista previa",
     "diffusionCache": "Caché de difusión",
@@ -43,7 +26,6 @@
       "phaseDiffusing": "Difusión de {count, plural, one {# imagen} other {# imágenes}}",
       "phaseDecoding": "Decodificando píxeles",
       "phaseSaving": "Guardando en la galería de salidas",
-      "errorHint": "Ajusta el prompt o los ajustes del runtime y vuelve a intentarlo. La galería conserva las salidas correctas anteriores.",
       "settings": "Ajustes",
       "stepsCount": "{count, plural, one {# paso} other {# pasos}}",
       "seedValue": "Semilla {seed}",
@@ -71,19 +53,9 @@
     "checkingModels": null
   },
   "video": {
-    "prompt": "Prompt",
     "negativePrompt": "Prompt negativo",
-    "duration": "Duración",
-    "framesPerSecond": "Fotogramas por segundo",
-    "frames": "Fotogramas",
-    "resolution": "Resolución",
-    "generate": "Generar video",
-    "generating": "Generando video…",
-    "encoding": "Codificando…",
-    "saveVideo": "Guardar video",
     "modelLabel": "Modelo de video",
     "qualityPreset": "Preajuste de calidad",
-    "aspectRatio": "Relación de aspecto",
     "modal": {
       "cancelling": "Cancelando...",
       "generating": "Generando video",
@@ -123,10 +95,6 @@
       "notInstalled": "Este modelo funciona con el motor LTX-2.3 MLX, que aún no está instalado. Se instala en su propio entorno (unos 1 GB) y no modifica los paquetes de la app.",
       "retry": "Reintentar la instalación"
     }
-  },
-  "progress": {
-    "stepOfTotal": "Paso {current} de {total}",
-    "estimatedRemaining": "~{seconds} s restantes"
   },
   "runtimeBanner": {
     "loadingModel": "Cargando modelo en memoria...",
@@ -933,7 +901,6 @@
     },
     "stopRecording": "Detener la grabación",
     "record": "Grabar",
-    "transcribing": "Transcribiendo",
     "cancel": "Cancelar",
     "speak": {
       "title": "Hablar",
@@ -1083,7 +1050,6 @@
       "summaryGuidance": "Seguir la muestra {n}",
       "noVoiceYet": null
     },
-    "stop": "Detener",
     "studio": {
       "title": "Estudio de voz",
       "openModels": "Abrir Modelos de voz",
@@ -1153,7 +1119,6 @@
       "aiMade": "Voz clonada, hecha con IA",
       "speakAgain": "Volver a hablar",
       "anyVoice": "Cualquier voz",
-      "sendToProject": "Enviar al proyecto",
       "voiceKind": "Voz",
       "exportAs": "Exportar {format}",
       "more": "Más acciones",
@@ -1608,8 +1573,7 @@
     "openGallery": "Abrir la galería"
   },
   "preset": {
-    "custom": "Personalizado",
-    "customTitle": "Se cambió un valor a mano. Elige un ajuste preestablecido para volver."
+    "custom": "Personalizado"
   },
   "error": {
     "technicalDetails": "Detalles técnicos",
@@ -1855,22 +1819,15 @@
     "pickFailed": "El selector de archivos no está disponible aquí. Elige desde la biblioteca."
   },
   "board": {
-    "addShot": "Añadir plano",
     "batch": {
-      "cancel": "Cancelar el lote",
       "cancelWaiting": "{n, plural, one {Cancelar la ejecución en espera} other {Cancelar las # ejecuciones en espera}}",
       "cancelWaitingTitle": "La ejecución en curso sigue. Las ejecuciones que esperan detrás se descartan.",
       "count": "{done} de {total} listos",
       "kind": {
-        "clips": "clips",
-        "stills": "imágenes fijas"
+        "clips": "clips"
       },
       "shotOf": "Plano {n} de {total}",
       "starting": "Iniciando…",
-      "stillsThenClips": "{kind}, luego clips",
-      "title": "Creando planos",
-      "titleDraft": "Generando borradores",
-      "titleFinal": "Pasada final",
       "failedSoFar": "{n, plural, one {# plano no se generó. Su tarjeta explica por qué y qué hacer.} other {# planos no se generaron. Sus tarjetas explican por qué y qué hacer.}}",
       "titleVariations": "Generando variaciones",
       "pictureOf": "Imagen {n} de {total}",
@@ -1882,7 +1839,6 @@
     "defaults": {
       "automatic": "Automático (un modelo instalado)",
       "automaticName": "Automático",
-      "noVoice": "ninguna",
       "modelTimed": "{name} · unos {time} por imagen fija",
       "automaticFast": "Automático: el más rápido ({name})",
       "automaticLook": "Automático: mantiene el aspecto de un personaje ({name})",
@@ -1978,97 +1934,31 @@
       "vocalNone": null,
       "vocalSet": null
     },
-    "estimate": {
-      "need": "{n, plural, one {# plano necesita una toma nueva} other {# planos necesitan una toma nueva}}",
-      "none": "Todos los planos desbloqueados tienen una toma."
-    },
     "loading": "Cargando el proyecto…",
-    "makeAll": "Crear todos los desbloqueados",
-    "makeAllTitle": "Añade una toma nueva a cada plano desbloqueado. No se sobrescribe nada.",
     "makeOne": "Crear este plano",
     "redo": "Rehacer",
     "references": {
       "name": "Nombre"
     },
     "reload": "Recargar",
-    "removeBody": "{name} sale de la película. Sus tomas se quedan en la carpeta del proyecto y Deshacer lo devuelve.",
-    "removeTitle": "¿Eliminar este plano?",
     "shot": {
-      "drag": "Arrastra para reordenar",
       "lock": "Bloquear este plano",
       "lockedNote": "Los planos bloqueados se omiten al crear planos.",
       "menu": {
-        "delete": "Eliminar",
-        "down": "Mover abajo",
-        "edit": "Editar prompts",
-        "import": "Importar material",
-        "up": "Mover arriba",
-        "useAsReference": "Usar la imagen como referencia",
-        "markNewTake": "Hacer una toma nueva en la próxima ejecución",
-        "unmarkNewTake": "Cancelar la toma nueva"
+        "import": "Importar material"
       },
-      "missingNote": "Falta el archivo de la toma. Vuelve a vincularlo o crea una toma nueva.",
-      "moreActions": "Más acciones para el plano {n}",
-      "moved": "El plano {n} se movió a la posición {position}",
-      "play": "Reproducir clip",
       "relink": "Vincular de nuevo",
-      "rerun": "Volver a ejecutar",
-      "seed": "semilla {seed}",
-      "staleTitle": "El plano {n} tiene una toma nueva; este plano empieza desde su último fotograma.",
-      "staleTitleGeneric": "Algo de lo que depende este plano ha cambiado.",
-      "status": {
-        "done": "Listo · {seconds} s",
-        "doneNoLength": "Listo",
-        "failed": "Error",
-        "idle": "Aún no creado",
-        "locked": "Bloqueado",
-        "missing": "Falta el archivo de la toma",
-        "queued": "En cola · {position}",
-        "running": "Creando…",
-        "stale": "Obsoleto · tras el plano {n}",
-        "staleNoShot": "Obsoleto",
-        "stillOnly": "Solo imagen fija"
-      },
-      "titleLabel": "Título del plano {n}",
-      "transitionLabel": "Transición",
-      "transitionSeconds": "Duración del fundido cruzado en segundos",
-      "transitionType": {
-        "crossfade": "Fundido cruzado",
-        "cut": "Corte"
-      },
       "unlock": "Desbloquear este plano",
       "untitled": "Plano {n}",
-      "castLabel": "Reparto de este plano",
-      "newTakeMarked": "Nueva toma en la próxima ejecución",
-      "newTakeTitle": "El próximo Generar añade una toma nueva de este plano. No se sobrescribe nada.",
-      "noPrompt": "Aún no hay prompt. Pulsa Intro o Editar prompts.",
-      "makeClip": "Crear el clip",
-      "makeClipTitle": "Crear el clip de este plano a partir de su imagen fija.",
-      "referenceAdded": "{name} se añadió al reparto con esta imagen.",
-      "tagsLabel": "Sincronía labial y reparto",
-      "hideStaleTitle": "Oculta esta advertencia. El plano se queda como está y no se vuelve a generar nada.",
-      "hideStale": "Ocultar esta advertencia",
       "chooseForFinalTitle": "La pasada final vuelve a generar los planos que elijas con el modelo de calidad, al tamaño completo de la película.",
       "chooseForFinal": "Elegir para el final"
     },
-    "shots": "Planos",
     "takes": {
-      "active": "Toma activa",
-      "label": "Tomas",
-      "pick": "Usar esta toma",
       "take": "Toma {n}",
       "count": "{n, plural, one {# toma} other {# tomas}}"
     },
     "undo": "Deshacer",
-    "emptyNoCast": "Aún no hay planos. Añade un plano y descríbelo, o importa material. Un plano no necesita un personaje: una calle o una multitud funcionan solos.",
-    "subtitleShots": "{shots, plural, one {# plano} other {# planos}} · {seconds} s · {stale} desactualizados",
-    "lengthStrip": "Duración de los planos",
-    "lengthStripPart": "Plano {n} · {seconds} s",
     "passes": {
-      "draft": "Generar borradores",
-      "draftTimed": "Generar borradores · unos {time}",
-      "withClips": "Borradores con clips",
-      "draftPer": "Unos {time} por borrador.",
       "draftTitleChoose": "Imágenes fijas rápidas con {model} a {width} × {height}. Elige para el final los planos que te gusten y luego ejecuta la pasada final.",
       "finalChosenTimed": "Pasada final de {n, plural, one {# plano elegido} other {# planos elegidos}} · unos {time}",
       "finalChosen": "Pasada final de {n, plural, one {# plano elegido} other {# planos elegidos}}",
@@ -2158,17 +2048,12 @@
       "factsCaption": "Qué generó cada toma",
       "setting": "Ajuste",
       "differs": "(distinto)",
-      "open": "Comparar tomas",
-      "openTitle": "Dos tomas lado a lado, con lo que generó cada una.",
-      "short": "Comparar",
       "noClipYet": "Aún no hay clip en esta toma."
     },
     "remake": {
       "clip": "Rehacer el clip",
       "still": "Rehacer la imagen",
-      "outdatedStatus": "Nueva imagen fija · clip aún no rehecho",
       "outdatedTitle": "Esta toma tiene una imagen fija nueva; su clip se hizo con la anterior. Rehaz el clip para que coincida.",
-      "outdatedAction": "Rehacer clip",
       "timed": "{action} · unos {time}",
       "untimed": "{action} · tiempo desconocido",
       "label": "Rehacer una mitad de la toma",
@@ -2191,15 +2076,9 @@
     "plan": {
       "field": {
         "motion": "Movimiento",
-        "motionOf": "Prompt de movimiento del plano {n}",
-        "motionPlaceholder": "Qué se mueve y cómo se mueve la cámara",
         "seconds": "Duración",
-        "secondsOf": "Duración del plano {n} en segundos",
         "still": "Imagen",
-        "stillOf": "Prompt de imagen del plano {n}",
-        "stillPlaceholder": "Qué muestra la imagen: sujeto, lugar, luz, encuadre",
-        "title": "Título",
-        "titleOf": "Título del plano {n}"
+        "title": "Título"
       },
       "length": {
         "minutes": "{n} min",
@@ -2208,7 +2087,6 @@
         "songDiffers": "La canción dura {length}.",
         "useSong": "Usar la duración de la canción"
       },
-      "locked": "Bloqueado",
       "model": {
         "checking": "Comprobando el modelo de chat…",
         "load": "Cargar",
@@ -2231,19 +2109,15 @@
       "rework": {
         "applied": "Aplicado. Deshacer devuelve el prompt anterior.",
         "ask": "¿Qué debe cambiar en el plano {n}?",
-        "close": "Cerrar",
         "intro": "Di qué debe cambiar, por ejemplo «más cerca, luz más cálida» o «muestra la taza, no la tetera». El modelo reescribe este plano y explica por qué.",
         "label": "Reelaborar el plano {n}",
-        "open": "Reelaborar con el modelo",
         "placeholder": "¿Qué debe cambiar?",
         "same": "Coincide con el plano tal como está ahora.",
         "thinking": "Reescribiendo… {n} s",
-        "use": "Usar esta",
-        "waiting": "Hay una sugerencia esperando"
+        "use": "Usar esta"
       },
       "seconds": "{n} s",
       "send": "Enviar",
-      "tab": "Plan",
       "suggest": {
         "label": "Sugerencia:",
         "count": "{kind, select, ad {Un anuncio} trailer {Un tráiler} other {Una película}} de {length} equivale a unos {shots}.",
@@ -2270,11 +2144,7 @@
         "wordsBody": "El aspecto y los colores se escriben en cada prompt; las imágenes no se envían."
       },
       "useColour": "Usar el color {colour}",
-      "useTitle": "Cómo usan el estilo los planos",
-      "usedPictures": "Estilo como imágenes",
-      "usedPicturesHint": "El modelo de imagen fija usó las imágenes de estilo como referencias.",
-      "usedWords": "Estilo como palabras",
-      "usedWordsHint": "El modelo de imagen fija no admite imágenes de referencia, así que el estilo entró en el prompt como palabras."
+      "useTitle": "Cómo usan el estilo los planos"
     },
     "brandFilm": {
       "titleCard": "Tarjeta de título al inicio",
@@ -2345,8 +2215,7 @@
       "reasonUser": "Pausado tras un paso terminado; Reanudar continúa con el siguiente.",
       "resume": "Reanudar",
       "steps": "{done} de {total} pasos hechos, {left, plural, one {queda # por hacer} other {quedan # por hacer}}",
-      "timeLeft": "quedan unos {time}",
-      "title": "En pausa"
+      "timeLeft": "quedan unos {time}"
     },
     "song": {
       "analysing": "Escuchando el ritmo y las secciones…",
@@ -2460,9 +2329,6 @@
         "cutAgain": "Volver a cortar la canción"
       },
       "lipSyncRange": "Un plano de {min} s o más puede tener sincronía labial. Su clip dura de {clipMin} a {clipMax} s: a un plano de menos de {clipMin} s se le añade silencio para completarlo.",
-      "noteRough": "El tempo, los beats y las secciones se estiman a partir de los ataques y el volumen; revísalos al oído y edita las secciones si hace falta.",
-      "noteHint": "El tempo es el del tema de la biblioteca de música con el que se creó; los beats se colocan sobre él.",
-      "noteNoBeat": "No se encontró un pulso estable, así que no hay beats; los cortes siguen solo las secciones.",
       "attachLyrics": "Letra (opcional)",
       "attachLyricsHint": "Pega la letra de la canción, una línea por línea. Se adjunta con la canción."
     },
@@ -2488,32 +2354,7 @@
       "now": "Ahora",
       "yours": "El tuyo, sin guardar"
     },
-    "chip": {
-      "noCharacterTitle": "No hay ningún personaje en este plano, así que su imagen se crea sin ninguno. Abre el plano para añadir uno.",
-      "noCharacter": "Sin personaje",
-      "reasonSpeed": "otra velocidad",
-      "reasonLocked": "bloqueado",
-      "reasonOutside": "fuera de la canción",
-      "reasonShort": "demasiado corto",
-      "reasonLong": "demasiado largo",
-      "reasonNoSinging": "sin canto aquí",
-      "reasonNoVocal": "aún sin voz",
-      "titleSpeed": "Este plano se reproduce a otra velocidad. La sincronía labial necesita tiempo real.",
-      "titleLocked": "Este plano está bloqueado, así que la sincronía labial no lo toca.",
-      "titleOutside": "Este plano queda fuera de la canción, así que no hay nada que cantar.",
-      "titleShort": "Este plano es demasiado corto para la sincronía labial. Necesita al menos {min} s.",
-      "titleLong": "Este plano es demasiado largo para la sincronía labial. Puede durar como máximo {max} s.",
-      "titleNoSinging": "No hay canto en la voz para esta parte de la canción.",
-      "titleNoVocal": "Este plano aún no tiene voz. Da a cada plano su voz para sincronizarlo.",
-      "sings": "Canta",
-      "singsTitle": "El clip de este plano está sincronizado con la canción.",
-      "willSing": "Cantará",
-      "willSingTitle": "Este plano tiene su voz. Crea su clip con sincronía labial para verlo cantar.",
-      "noLipSync": "Sin sincronía labial: {reason}",
-      "plainClip": "Se reproduce como un clip normal."
-    },
     "failure": {
-      "details": "Detalles",
       "outOfMemory": "No había memoria libre suficiente para crear este plano a este tamaño.",
       "modelMissing": "El modelo que necesita este plano no está instalado.",
       "lipsyncModel": "El modelo de video de este proyecto no puede sincronizar con los labios la voz de este plano.",
@@ -2525,13 +2366,8 @@
       "diskFull": "El disco está lleno, así que no se pudo guardar el plano. Libera espacio e inténtalo de nuevo.",
       "cancelled": "El plano se detuvo antes de terminar.",
       "unknown": "El plano no se generó.",
-      "actionEdit": "Editar prompts",
-      "actionSmallerSized": "Crear a tamaño de borrador ({size})",
-      "actionSmaller": "Crear a tamaño de borrador",
-      "actionSmallerTitle": "Vuelve a crear este plano a un tamaño menor que necesita menos memoria. Pasa a ser un borrador; elígelo para el final más adelante.",
       "actionVideoModels": "Abrir Modelos de video",
       "actionImageModels": "Abrir Modelos de imagen",
-      "actionVideoTools": "Instalar herramientas de video",
       "engineMissing": "El motor del modelo de este plano no está instalado.",
       "modelTooLarge": "El modelo descargado probablemente es demasiado grande para este equipo, así que «Automático» lo deja fuera. Elígelo en Modelos, en Resumen, para usarlo de todos modos, o consigue uno más pequeño."
     },
@@ -2828,7 +2664,6 @@
     "summary": {
       "labelValue": "{label} {value}",
       "size": "{width} × {height}",
-      "framesFps": "{frames} fotogramas a {fps} fps",
       "negativeSet": "Prompt negativo establecido",
       "negativeEdited": "Prompt negativo editado",
       "endImageSet": "Imagen final establecida"
@@ -3079,7 +2914,6 @@
     "searchGallery": "Buscar en la galería de imágenes",
     "shotPicture": null,
     "source": {
-      "file": "Elegir archivo",
       "gallery": "Galería de imágenes",
       "shot": "Desde un plano",
       "computer": "Este ordenador"
@@ -3116,9 +2950,7 @@
     "tab": {
       "cast": "Reparto",
       "export": "Exportar",
-      "mixer": "Mezclador",
       "overview": "Resumen",
-      "storyboard": "Storyboard",
       "editor": "Editor"
     },
     "tabsLabel": "Proyecto",
@@ -3128,7 +2960,6 @@
   },
   "templates": {
     "blank": "En blanco",
-    "meta": "{aspect} · {shots, plural, one {# plano} other {# planos}}",
     "startFrom": "Empezar desde",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# plano} other {# planos}}",
     "sample": "Película de ejemplo",
@@ -3165,38 +2996,6 @@
     "useTyped": "Usar esta voz",
     "failed": "No se pudo leer la lista de voces.",
     "retry": "Reintentar"
-  },
-  "runBar": {
-    "label": "Crear planos",
-    "make": "Crear {n} pendientes",
-    "makeNone": "Crear pendientes",
-    "makeTimed": "Crear {n} pendientes · unos {time}",
-    "needStills": "{n, plural, one {# plano necesita trabajo} other {# planos necesitan trabajo}}: {stills, plural, one {# tiene imagen fija y necesita su clip} other {# tienen imagen fija y necesitan su clip}}",
-    "stale": "{n} desactualizados",
-    "choice": {
-      "finalPass": "La pasada final vuelve a crear los planos elegidos a {size} y luego sus clips.",
-      "label": "Borradores o final",
-      "draft": "Primero borradores: {size}",
-      "about": "unos {time}",
-      "draftWhy": "mitad de tamaño, para elegir los planos que te gusten. Después creas esos a tamaño completo.",
-      "final": "Directo al final: {size}",
-      "peak": "pico de {peak} de {total}"
-    },
-    "more": "Más formas de crear",
-    "noPrompt": "{n, plural, one {El plano {shots} aún no tiene prompt, así que Crear lo omite.} other {Los planos {shots} aún no tienen prompt, así que Crear los omite.}}",
-    "writePrompt": "Escribir el prompt",
-    "what": {
-      "noModel": "ningún modelo instalado",
-      "stills": "{n, plural, one {# imagen} other {# imágenes}} con {model} a {size}",
-      "clips": "{n, plural, one {# clip} other {# clips}} con {model} a {size}",
-      "time": "unos {time}",
-      "noTime": "tiempo aún desconocido"
-    },
-    "tooLong": {
-      "some": "{n, plural, one {El plano {shots} es demasiado largo} other {Los planos {shots} son demasiado largos}} para crearse a {size} en este ordenador: el clip más largo que cabe dura {longest} s.",
-      "none": "{n, plural, one {El plano {shots} no cabe} other {Los planos {shots} no caben}} a {size} en este ordenador con ninguna duración: elige un tamaño menor en los ajustes del proyecto.",
-      "shorten": "Acortar a {longest} s"
-    }
   },
   "slowRow": {
     "reason": {
@@ -3396,11 +3195,7 @@
     "stage": {
       "song": "Canción",
       "shots": "Planos",
-      "drafts": "Borradores",
-      "final": "Final",
       "lipsync": "Sincronía labial",
-      "sound": "Sonido",
-      "check": "Revisar",
       "export": "Exportar"
     },
     "look": {
@@ -3682,9 +3477,6 @@
     "title": "{shot} · Variaciones",
     "summary": "{n, plural, one {# toma} other {# tomas}}. Usar esta pone una en la película.",
     "none": "Aún no hay tomas.",
-    "button": "Variaciones · {n}",
-    "buttonPlain": "Variaciones",
-    "buttonTitle": "Todas las imágenes y clips de este plano, para elegir el que usa la película.",
     "morePictures": "Más imágenes",
     "moreClips": "Más clips",
     "moreClipsFrom": "Más clips de esta imagen",
@@ -3695,7 +3487,6 @@
     "clip": "Clip {n}",
     "clipOf": "{picture}, clip {n}",
     "pictureCopy": "{picture}, copia {n}",
-    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "Aún sin clip",
     "coming": "En camino",
     "howMany": "¿Cuántas?",
@@ -3747,15 +3538,6 @@
       "failed": "No se generó"
     },
     "tryAgain": "Reintentar",
-    "live": {
-      "makingNamed": "Se está generando {name}",
-      "waiting": "{n, plural, one {# variación espera su turno} other {# variaciones esperan su turno}}"
-    },
-    "menu": {
-      "morePictures": "Más imágenes…",
-      "moreClips": "Más clips…",
-      "moreClipsFrom": "Más clips de esta imagen…"
-    },
     "many": {
       "title": "Variaciones para cada plano",
       "titleSome": "Variaciones para {n, plural, one {# plano} other {# planos}}",
@@ -4268,7 +4050,6 @@
         "label": "Plano {n}: {title}",
         "seconds": "{n} s",
         "edit": "Más ajustes",
-        "takes": "Las {n} tomas",
         "retry": "Reintentar",
         "words": "Editar las palabras",
         "allTakes": "Todas las imágenes y clips ({n})",
@@ -4342,7 +4123,6 @@
         "pickFirst": "Elige primero una imagen para este plano.",
         "label": "Plano {n}: {title}",
         "seconds": "{n} s",
-        "takes": "Las {n} tomas",
         "retry": "Reintentar"
       },
       "tile": {

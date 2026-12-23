@@ -1,35 +1,6 @@
 {
-  "title": "Library",
-  "search": "Search models…",
-  "filter": {
-    "all": "All",
-    "text": "Text",
-    "image": "Image",
-    "video": "Video",
-    "vision": "Vision",
-    "audio": "Audio",
-    "installed": "Installed",
-    "uninstalled": "Not installed",
-    "favourites": "Favourites"
-  },
-  "card": {
-    "size": "Size",
-    "quantization": "Quantization",
-    "context": "Context",
-    "capabilities": "Capabilities",
-    "license": "License",
-    "author": "Author",
-    "lastUpdated": "Last updated"
-  },
   "download": {
-    "start": "Download",
-    "inProgress": "Downloading…",
     "paused": "Paused",
-    "resumed": "Resumed",
-    "cancelled": "Cancelled",
-    "complete": "Complete",
-    "totalSize": "{size} total",
-    "downloaded": "{downloaded} of {total}",
     "preparing": "Preparing download...",
     "pausedPercent": "Paused {percent}%",
     "downloadingPercent": "Downloading {percent}%",
@@ -40,16 +11,9 @@
     "speed": "{speed} MB/s",
     "speedLeft": "{speed} MB/s, about {time} left"
   },
-  "details": {
-    "loadModel": "Load model",
-    "unloadModel": "Unload model",
-    "viewOnHF": "View on Hugging Face",
-    "deleteFromDisk": "Delete from disk"
-  },
   "myModels": {
     "empty": "No models found. Add directories in Settings to scan for local models.",
     "filter": {
-      "all": "All",
       "allBackends": "All backends"
     },
     "strategy": {
@@ -68,7 +32,6 @@
       "gpuMemory": "GPU memory"
     },
     "status": {
-      "incomplete": "Incomplete",
       "incompleteReason": "Incomplete or broken"
     },
     "badge": {
@@ -147,10 +110,6 @@
   },
   "imageModels": {
     "sort": {
-      "name": "Name",
-      "provider": "Provider",
-      "tasks": "Tasks",
-      "status": "Status",
       "direction": {
         "ascending": "ascending",
         "descending": "descending"
@@ -177,10 +136,6 @@
       "deleteSharedComponent": "Delete shared component download"
     },
     "sort": {
-      "name": "Name",
-      "provider": "Provider",
-      "tasks": "Tasks",
-      "status": "Status",
       "direction": {
         "ascending": "ascending",
         "descending": "descending"
@@ -216,7 +171,6 @@
       "openStudio": "Open Studio"
     },
     "filter": {
-      "search": "Search",
       "searchPlaceholder": "Search FLUX, SDXL, provider, task, tags, license...",
       "task": "Task",
       "access": "Access"
@@ -270,15 +224,12 @@
     },
     "action": {
       "generate": "Generate",
-      "installing": "Installing",
-      "install": "Install",
       "openModelCard": "Open model card"
     },
     "hero": {
       "openStudio": "Open Studio"
     },
     "filter": {
-      "search": "Search",
       "searchPlaceholder": "Search LTX, Wan, Mochi, provider, tags...",
       "task": "Task"
     },
@@ -287,9 +238,6 @@
       "txt2video": "Text to video",
       "img2video": "Image to video",
       "video2video": "Video to video"
-    },
-    "status": {
-      "installing": "Installing"
     },
     "sort": {
       "name": "Name",

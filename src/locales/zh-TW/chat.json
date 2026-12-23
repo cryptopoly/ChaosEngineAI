@@ -49,22 +49,7 @@
     "enableTooltip": "啟用代理工具",
     "enabledTooltip": "工具已啟用(網頁搜尋、程式碼、計算機、檔案讀取)"
   },
-  "newSession": "新增工作階段",
-  "deleteSession": "刪除工作階段",
-  "renameSession": "重新命名工作階段",
-  "promptPlaceholder": "傳送訊息…",
-  "promptPlaceholderImage": "描述影像,或拖入一張以討論…",
-  "stopGeneration": "停止生成",
-  "regenerateResponse": "重新生成回覆",
-  "copyMessage": "複製訊息",
-  "copyAsMarkdown": "複製為 Markdown",
-  "tokensUsed": "{count, plural, other {# 個標記}}",
-  "thinking": "思考中…",
   "toolCall": {
-    "label": "工具呼叫",
-    "running": "執行工具:{tool}",
-    "succeeded": "工具成功:{tool}",
-    "failed": "工具失敗:{tool}",
     "noArguments": "(無參數)",
     "input": "輸入",
     "result": "結果",
@@ -143,8 +128,6 @@
   "sidebar": {
     "title": "對話",
     "newThread": "新執行緒",
-    "compare": "比較",
-    "compareTooltip": "並排比較兩個模型",
     "collapseChatList": "摺疊對話清單",
     "searchThreadsPlaceholder": "搜尋執行緒...",
     "searchThreadsAriaLabel": "搜尋執行緒",
@@ -640,29 +623,6 @@
     "thread": {
       "label": "持續進行:應用程式訊息",
       "labelCount": "持續進行:應用程式訊息 {n} / {cap}"
-    },
-    "stop": {
-      "complete": "影片看起來已完成(每個鏡頭都有片段、音訊已加入、最終影片已轉譯)。",
-      "complete_no_project": "模型表示已完成,且沒有工作正在執行。",
-      "cap_reached": "已達到 {cap} 次提醒的上限。",
-      "no_progress": "連續 3 次提醒後沒有任何變化。",
-      "repeated_error": "同一錯誤連續出現 3 次:{detail}",
-      "calls_unreadable": "模型的工具呼叫連續 3 個回合無法讀取,因此未執行:{detail}",
-      "call_refused": "同一呼叫連續 3 個回合被拒絕,因此沒有任何變更:{detail}",
-      "context_full": "對話空間快用完了（{detail}）。請再次啟動「完成其餘部分」以繼續，專案已儲存。",
-      "plan_declined": "您拒絕了計畫。",
-      "plan_edit": "您要求修改計畫。",
-      "plan_unanswered": "計畫等待回覆逾時,因此未產生任何內容。",
-      "approval_expired": "不經詢問就繼續的時間已用完。",
-      "user_stopped": "您已停止。",
-      "user_message": "您傳送了一則訊息。",
-      "model_unavailable": "對話模型未載入,且無法再次載入:{detail}",
-      "turn_failed": "對話模型連續兩次失敗:{detail}",
-      "app_restart": "應用程式在執行期間重新啟動。",
-      "gpu_reload_failed": "轉譯後無法再次載入對話模型:{detail}",
-      "job_stalled": "某個工作已 {minutes} 分鐘沒有進展:{detail}",
-      "asked_owner": "它有一個問題要問您。",
-      "needs_owner": "有些事只有您能變更（{detail}）。"
     }
   },
   "launchSummary": {

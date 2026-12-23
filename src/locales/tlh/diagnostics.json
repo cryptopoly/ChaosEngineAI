@@ -1,44 +1,6 @@
 {
   "title": "nuD",
-  "subtitle": "jonta' Dotlh, GPU Dotlh, QonoS je tInuD",
   "subtitleSnapshot": "Qagh SammeH pat mIllogh. Qagh qaSDI' QaHwI'vaD ngeHmeH markdown yIqon.",
-  "sections": {
-    "snapshot": "pat mIllogh",
-    "gpu": "GPU",
-    "memory": "qawHaq",
-    "runtime": "jonta'",
-    "binaries": "binary",
-    "extras": "Extras",
-    "logs": "QonoS",
-    "locales": "Hol"
-  },
-  "fields": {
-    "platform": "pat",
-    "architecture": "mIqta' chen",
-    "kernel": "Kernel",
-    "appVersion": "ChaosEngineAI version",
-    "tauriVersion": "Tauri version",
-    "pythonVersion": "Python version",
-    "totalRAM": "RAM naQ",
-    "availableRAM": "RAM lo'laH",
-    "totalVRAM": "VRAM naQ",
-    "freeVRAM": "VRAM chIm",
-    "diskFree": "polmeH Daq chIm"
-  },
-  "logs": {
-    "tail": "Qav",
-    "follow": "yItlha'",
-    "pauseFollow": "tlha' yIyev",
-    "clear": "yIchImmoH",
-    "download": "QonoS yIlI'",
-    "lines": "{count, plural, other {# tlhegh}}",
-    "filterPlaceholder": "yIchev…"
-  },
-  "actions": {
-    "copySnapshot": "pat mIllogh yIqon",
-    "downloadSnapshot": "pat mIllogh yIlI'",
-    "openLogFolder": "QonoS nav ghom yIpoSmoH"
-  },
   "accelerators": {
     "title": "nommoHwI'",
     "subtitle": null,

@@ -10,14 +10,10 @@
     "chat": "Chat",
     "chatCompare": "Comparar",
     "htmlChallenge": "Reto HTML",
-    "myModels": "Mis modelos",
-    "onlineModels": "Descubrir",
     "imageModels": "Modelos de imagen",
-    "imageDiscover": "Descubrir imagen",
     "imageStudio": "Estudio de imagen",
     "imageGallery": "Galería de imagen",
     "videoModels": "Modelos de video",
-    "videoDiscover": "Descubrir video",
     "videoStudio": "Estudio de video",
     "videoGallery": "Galería de video",
     "server": "Servidor",
@@ -26,11 +22,6 @@
     "conversion": "Conversión",
     "fineTuning": "Ajuste fino",
     "settings": "Preferencias",
-    "library": "Biblioteca",
-    "image": "Estudio de imagen",
-    "video": "Estudio de video",
-    "setup": "Configuración",
-    "diagnostics": "Diagnóstico",
     "voiceStudio": "Estudio de voz",
     "voiceModels": "Modelos de voz",
     "voiceLibrary": "Biblioteca de voz",
@@ -38,9 +29,6 @@
     "musicModels": "Modelos de música",
     "musicStudio": "Estudio de música",
     "musicLibrary": "Biblioteca de música",
-    "storyProjects": "Proyectos",
-    "storyBoard": "Tablero",
-    "storyMixer": "Mezclador",
     "projects": "Proyectos de estudio",
     "videoUpscale": "Escalar"
   },
@@ -49,14 +37,8 @@
     "chat": "Chat IA local",
     "chatCompare": "Comparar modelos de lenguaje en paralelo",
     "htmlChallenge": "Generar comparaciones web compartibles",
-    "myModels": "Modelos en esta máquina",
-    "onlineModels": "Buscar y descargar modelos de IA",
-    "imageModels": "Generadores de imagen instalados",
-    "imageDiscover": "Buscar modelos de imagen",
     "imageStudio": "Promptear, generar e iterar",
     "imageGallery": "Salidas guardadas y filtros",
-    "videoModels": "Generadores de video instalados",
-    "videoDiscover": "Buscar modelos de video",
     "videoStudio": "Promptear, generar e iterar",
     "videoGallery": "Salidas guardadas y filtros",
     "server": "API local compatible con OpenAI",
@@ -74,9 +56,6 @@
     "musicModels": "Busca, descarga y gestiona modelos de música y sonido",
     "musicStudio": "Crea pistas y efectos de sonido",
     "musicLibrary": "Las pistas y sonidos que has creado",
-    "storyProjects": "Tus películas, una carpeta cada una",
-    "storyBoard": "Planos, tomas y prompts",
-    "storyMixer": "Imagen, sonido y exportación",
     "projects": "Películas hechas paso a paso, o con «Haz el resto por mí»",
     "videoUpscale": "Hacer un video más nítido y grande"
   },
@@ -84,14 +63,8 @@
     "chat": "Chat",
     "chatCompare": "Comparar",
     "htmlChallenge": "Reto HTML",
-    "myModels": "Mis modelos",
-    "onlineModels": "Descubrir",
-    "imageModels": "Mis modelos",
-    "imageDiscover": "Descubrir",
     "imageStudio": "Estudio",
     "imageGallery": "Galería",
-    "videoModels": "Mis modelos",
-    "videoDiscover": "Descubrir",
     "videoStudio": "Estudio",
     "videoGallery": "Galería",
     "benchmarks": "Ejecutar",
@@ -103,9 +76,6 @@
     "models": "Modelos",
     "musicStudio": "Estudio",
     "musicLibrary": "Biblioteca",
-    "storyProjects": "Proyectos",
-    "storyBoard": "Tablero",
-    "storyMixer": "Mezclador",
     "videoUpscale": "Escalar"
   },
   "tabGroups": {
@@ -116,8 +86,7 @@
     "benchmarks": "Benchmarks",
     "tools": "Herramientas",
     "voice": "Voz",
-    "music": "Música",
-    "storyboard": "Storyboard"
+    "music": "Música"
   },
   "tabsCount": "{count, plural, one {# pestaña} other {# pestañas}}",
   "sidebar": {
@@ -134,64 +103,21 @@
     "openServer": null,
     "openDiagnostics": null
   },
-  "slashCommands": {
-    "menuAriaLabel": "Comandos de barra"
-  },
   "actions": {
-    "save": "Guardar",
     "cancel": "Cancelar",
     "close": "Cerrar",
-    "confirm": "Confirmar",
     "delete": "Eliminar",
-    "edit": "Editar",
     "copy": "Copiar",
-    "paste": "Pegar",
     "retry": "Reintentar",
-    "refresh": "Actualizar",
-    "open": "Abrir",
-    "install": "Instalar",
-    "uninstall": "Desinstalar",
-    "update": "Actualizar",
-    "start": "Iniciar",
-    "stop": "Detener",
-    "restart": "Reiniciar",
     "download": "Descargar",
-    "upload": "Subir",
-    "send": "Enviar",
-    "generate": "Generar",
-    "load": "Cargar",
-    "unload": "Descargar",
-    "next": "Siguiente",
-    "back": "Atrás",
-    "done": "Listo",
     "tryAgain": "Reintentar",
-    "copyDetails": "Copiar detalles",
-    "switchTo": "Cambiar a {target}",
-    "keepEnglish": "Mantener inglés",
     "dismiss": "Cerrar",
     "copied": null,
     "copyFailed": null
   },
   "status": {
     "loading": "Cargando…",
-    "loaded": "Cargado",
-    "unloading": "Descargando…",
-    "ready": "Listo",
-    "busy": "Ocupado",
-    "error": "Error",
-    "warning": "Advertencia",
-    "success": "Éxito",
-    "pending": "Pendiente",
-    "running": "En ejecución",
-    "stopped": "Detenido",
-    "installed": "Instalado",
-    "notInstalled": "No instalado"
-  },
-  "empty": {
-    "noResults": "Sin resultados",
-    "noModels": "No se encontraron modelos",
-    "noSessions": "Aún no hay sesiones",
-    "noLogs": "No hay registros disponibles"
+    "installed": "Instalado"
   },
   "localeBanner": {
     "ariaLabel": "Preferencia de idioma",
@@ -203,18 +129,9 @@
   "panels": {
     "mlxConversionSubtitle": "Prepara una fuente local, compara las estadísticas antes y después, luego conviértela en una salida lista para MLX.",
     "selectSourceModel": "Seleccionar modelo fuente",
-    "discoverModels": "Descubrir modelos",
     "selectBenchmarkModel": "Seleccionar modelo de benchmark",
     "loraAdapters": "Adaptadores LoRA",
     "loraAdaptersFound": "{count, plural, one {# adaptador encontrado} other {# adaptadores encontrados}}",
-    "editTemplate": "Editar plantilla",
-    "newTemplate": "Nueva plantilla",
-    "noModelsMatchFilters": "Ningún modelo coincide con los filtros actuales",
-    "savedOutputs": "Salidas guardadas",
-    "installedImageModels": "Modelos de imagen instalados",
-    "installedVideoModels": "Modelos de video instalados",
-    "plannedEngines": "Motores planificados",
-    "plannedEnginesSubtitle": "Candidatos que estamos evaluando para la primera versión",
     "modelStorage": "Almacenamiento de modelos",
     "modelStorageSubtitle": "Redirige las descargas de modelos de Hugging Face a otra unidad. Útil cuando tu unidad del sistema se está llenando con 14-100 GB de checkpoints de imagen y video."
   },
@@ -268,9 +185,7 @@
       "requireApiAuthTooltip": "Desactívalo para que otros programas (un front end de chat web, curl, otras apps) usen /api y /v1 sin la clave API. Déjalo activado para uso solo local.",
       "requireApiToken": "Exigir la clave API"
     },
-    "devLog": "Registro de desarrollo",
     "noLogLines": "Aún no hay líneas de registro.",
-    "latest": "Más reciente",
     "testModal": {
       "title": "Comandos de prueba de API",
       "subtitle": "Copia estos comandos para probar el servidor desde una terminal.",
@@ -285,7 +200,6 @@
     "connect": {
       "title": "Conecta tu app",
       "subtitle": "Endpoint compatible con OpenAI. Apunta cualquier SDK de OpenAI o app compatible a la URL base de abajo, con la clave de API de arriba.",
-      "baseUrl": "URL base",
       "python": "Python · openai",
       "javascript": "JavaScript · openai",
       "continueDev": "Continue.dev (config)",
@@ -1299,35 +1213,6 @@
     },
     "logPath": "Registro del backend: {path}"
   },
-  "imageDiscover": {
-    "sortLabel": {
-      "likes": "más valorado primero",
-      "downloads": "más descargas primero"
-    }
-  },
-  "videoDiscover": {
-    "sortLabel": {
-      "likes": "más valorado primero",
-      "downloads": "más descargas primero"
-    },
-    "status": {
-      "installing": "Instalando"
-    }
-  },
-  "videoStudio": {
-    "safety": {
-      "reasonDangerOver": "El modelo necesita ~{model} GB residentes con la colocación estándar, pero {platform} con {total} GB totales solo tiene ~{working} GB disponibles con seguridad. El runtime recurrirá automáticamente al CPU offload secuencial -- la generación tendrá éxito pero cada paso será varias veces más lento porque los submódulos se intercambiarán entre la memoria de la CPU y la de {offloadDevice} en cada pasada. Para generación a máxima velocidad, elige un modelo más pequeño (LTX-Video es ~2 GB residentes) o una máquina con más memoria.",
-      "reasonDangerNear": "El modelo necesita ~{model} GB residentes y esta ejecución alcanza un pico de ~{peak} GB. En {platform} con {total} GB totales, eso está por encima del umbral de alto riesgo (~{highRisk} GB) y cerca del conjunto de trabajo estimado (~{working} GB). El runtime puede activar CPU offload para hacerlo encajar -- reduce los ajustes o elige un modelo más pequeño si quieres generación a máxima velocidad.",
-      "reasonCaution": "El modelo necesita ~{model} GB residentes. En {platform} con {total} GB totales, eso está por encima del objetivo de comodidad conservador (~{comfort} GB) pero por debajo del conjunto de trabajo estimado (~{working} GB). La generación debería caber; reduce los ajustes si se vuelve inestable."
-    }
-  },
-  "imageStudio": {
-    "safety": {
-      "reasonDangerOver": "El modelo necesita ~{model} GB solo para mantener sus pesos + codificador de texto. En {platform} con {total} GB totales, el conjunto de trabajo estimado es ~{working} GB, así que el modelo por sí solo ya supera ese límite. Incluso imágenes pequeñas probablemente romperían el backend. Prueba un modelo más pequeño (SD 1.5 es ~4 GB, SDXL ~13 GB) o una máquina con más memoria.",
-      "reasonDangerNear": "El modelo necesita ~{model} GB solo para mantener sus pesos + codificador de texto, y esta ejecución alcanza un pico de ~{peak} GB. En {platform} con {total} GB totales, eso está por encima del umbral de alto riesgo (~{highRisk} GB) y cerca del conjunto de trabajo estimado (~{working} GB). Es probable que la generación rompa el backend; reduce la resolución o elige un modelo más pequeño.",
-      "reasonCaution": "El modelo necesita ~{model} GB solo para mantener sus pesos + codificador de texto. En {platform} con {total} GB totales, eso está por encima del objetivo de comodidad conservador (~{comfort} GB) pero por debajo del conjunto de trabajo estimado (~{working} GB). La generación puede ser lenta o fallar; reduce la resolución si se vuelve inestable."
-    }
-  },
   "rag": {
     "vectorTooltip": "Los documentos se buscan por significado con un modelo de embeddings local.",
     "semantic": "Búsqueda semántica",
@@ -1527,10 +1412,6 @@
     "finder": "Mostrar en el Finder",
     "explorer": "Mostrar en el Explorador",
     "files": "Mostrar en Archivos"
-  },
-  "comingSoon": {
-    "music": "La música llegará pronto.",
-    "storyboard": "El storyboard llegará pronto."
   },
   "llamaCuda": {
     "description": "Ejecuta los modelos de chat GGUF con CUDA {cuda} (llama.cpp {tag}) en lugar de la versión Vulkan incluida: los prompts se leen más rápido y las respuestas van a una velocidad parecida. La descarga incluye el entorno de ejecución de CUDA.",

@@ -1,30 +1,13 @@
 {
   "image": {
-    "subtitle": "Choose a model, prompt it, and iterate on saved outputs",
     "savedOutputsLabel": "saved outputs",
     "recentOutputsTitle": "Recent outputs",
-    "prompt": "Prompt",
     "negativePrompt": "Negative prompt",
-    "width": "Width",
-    "height": "Height",
-    "steps": "Steps",
-    "guidance": "Guidance",
-    "guidanceScale": "Guidance scale",
-    "seed": "Seed",
-    "seedRandom": "Random",
     "sampler": "Sampler",
-    "scheduler": "Scheduler",
-    "batchSize": "Batch size",
     "generate": "Generate image",
     "generating": "Generating image…",
-    "queued": "Queued",
-    "decoding": "Decoding…",
-    "saveImage": "Save image",
-    "copyImage": "Copy image",
-    "openFolder": "Show in folder",
     "modelLabel": "Model",
     "noModelsOption": "No models installed — download one from Images > Models",
-    "aspectRatio": "Aspect ratio",
     "qualityPreset": "Quality preset",
     "previewLabel": "Preview",
     "diffusionCache": "Diffusion cache",
@@ -43,7 +26,6 @@
       "phaseDiffusing": "Diffusing {count, plural, one {# image} other {# images}}",
       "phaseDecoding": "Decoding pixels",
       "phaseSaving": "Saving to output gallery",
-      "errorHint": "Adjust the prompt or runtime settings, then try again. The gallery keeps any earlier successful outputs.",
       "settings": "Settings",
       "stepsCount": "{count, plural, one {# step} other {# steps}}",
       "seedValue": "Seed {seed}",
@@ -71,19 +53,9 @@
     "checkingModels": "Checking models…"
   },
   "video": {
-    "prompt": "Prompt",
     "negativePrompt": "Negative prompt",
-    "duration": "Duration",
-    "framesPerSecond": "Frames per second",
-    "frames": "Frames",
-    "resolution": "Resolution",
-    "generate": "Generate video",
-    "generating": "Generating video…",
-    "encoding": "Encoding…",
-    "saveVideo": "Save video",
     "modelLabel": "Model",
     "qualityPreset": "Quality preset",
-    "aspectRatio": "Aspect ratio",
     "modal": {
       "cancelling": "Cancelling...",
       "generating": "Generating video",
@@ -123,10 +95,6 @@
       "notInstalled": "This model runs on the LTX-2.3 MLX engine, which is not installed yet. It installs into its own environment (about 1 GB) and does not change the app's packages.",
       "retry": "Retry install"
     }
-  },
-  "progress": {
-    "stepOfTotal": "Step {current} of {total}",
-    "estimatedRemaining": "~{seconds} s remaining"
   },
   "runtimeBanner": {
     "loadingModel": "Loading model into memory...",
@@ -933,7 +901,6 @@
     },
     "stopRecording": "Stop recording",
     "record": "Record",
-    "transcribing": "Transcribing",
     "cancel": "Cancel",
     "speak": {
       "title": "Speak",
@@ -1083,7 +1050,6 @@
       "summaryGuidance": "Follow sample {n}",
       "noVoiceYet": "No voice can speak yet: the quick voices were left out of Voice setup and no natural voice model is downloaded. Download a natural voice model, or tick Quick voices under Voice setup > Choose parts (about 330 MB)."
     },
-    "stop": "Stop",
     "studio": {
       "title": "Voice Studio",
       "openModels": "Open Voice Models",
@@ -1153,7 +1119,6 @@
       "aiMade": "AI-made, cloned voice",
       "speakAgain": "Speak again",
       "anyVoice": "Any voice",
-      "sendToProject": "Send to project",
       "voiceKind": "Voice",
       "exportAs": "Export {format}",
       "more": "More actions",
@@ -1608,8 +1573,7 @@
     "openGallery": "Open gallery"
   },
   "preset": {
-    "custom": "Custom",
-    "customTitle": "A value was changed by hand. Pick a preset to go back."
+    "custom": "Custom"
   },
   "error": {
     "technicalDetails": "Technical details",
@@ -1855,22 +1819,15 @@
     "pickFailed": "The file picker is not available here. Pick from the library instead."
   },
   "board": {
-    "addShot": "Add shot",
     "batch": {
-      "cancel": "Cancel batch",
       "cancelWaiting": "{n, plural, one {Cancel the waiting run} other {Cancel the # waiting runs}}",
       "cancelWaitingTitle": "The run being made goes on. The runs waiting behind it are dropped.",
       "count": "{done} of {total} done",
       "kind": {
-        "clips": "clips",
-        "stills": "stills"
+        "clips": "clips"
       },
       "shotOf": "Shot {n} of {total}",
       "starting": "Starting…",
-      "stillsThenClips": "{kind}, then clips",
-      "title": "Making shots",
-      "titleDraft": "Making drafts",
-      "titleFinal": "Final pass",
       "failedSoFar": "{n, plural, one {# shot did not render. Its card says why and what to do.} other {# shots did not render. Their cards say why and what to do.}}",
       "titleVariations": "Making variations",
       "pictureOf": "Picture {n} of {total}",
@@ -1882,7 +1839,6 @@
     "defaults": {
       "automatic": "Automatic (an installed model)",
       "automaticName": "Automatic",
-      "noVoice": "none",
       "modelTimed": "{name} · about {time} per still",
       "automaticFast": "Automatic: fastest ({name})",
       "automaticLook": "Automatic: keeps a character's look ({name})",
@@ -1978,97 +1934,31 @@
       "vocalNone": "None: an ordinary clip",
       "vocalSet": "Attached: the mouth follows it"
     },
-    "estimate": {
-      "need": "{n, plural, one {# shot needs a new take} other {# shots need a new take}}",
-      "none": "Every unlocked shot has a take."
-    },
     "loading": "Loading the project…",
-    "makeAll": "Make all unlocked",
-    "makeAllTitle": "Adds a new take to every unlocked shot. Nothing is overwritten.",
     "makeOne": "Make this shot",
     "redo": "Redo",
     "references": {
       "name": "Name"
     },
     "reload": "Reload",
-    "removeBody": "{name} leaves the film. Its takes stay in the project folder, and Undo brings it back.",
-    "removeTitle": "Delete this shot?",
     "shot": {
-      "drag": "Drag to reorder",
       "lock": "Lock this shot",
       "lockedNote": "Locked shots are skipped by Make shots.",
       "menu": {
-        "delete": "Delete",
-        "down": "Move down",
-        "edit": "Edit prompts",
-        "import": "Import footage",
-        "up": "Move up",
-        "useAsReference": "Use still as reference",
-        "markNewTake": "Make a new take next run",
-        "unmarkNewTake": "Cancel the new take"
+        "import": "Import footage"
       },
-      "missingNote": "Take file missing. Relink or make a new take.",
-      "moreActions": "More actions for shot {n}",
-      "moved": "Shot {n} moved to position {position}",
-      "play": "Play clip",
       "relink": "Relink",
-      "rerun": "Re-run",
-      "seed": "seed {seed}",
-      "staleTitle": "Shot {n} got a new take; this shot starts from its last frame.",
-      "staleTitleGeneric": "Something this shot depends on changed.",
-      "status": {
-        "done": "Done · {seconds} s",
-        "doneNoLength": "Done",
-        "failed": "Failed",
-        "idle": "Not made yet",
-        "locked": "Locked",
-        "missing": "Take file missing",
-        "queued": "Queued · {position}",
-        "running": "Making…",
-        "stale": "Stale · after shot {n}",
-        "staleNoShot": "Stale",
-        "stillOnly": "Still only"
-      },
-      "titleLabel": "Shot {n} title",
-      "transitionLabel": "Transition",
-      "transitionSeconds": "Crossfade length in seconds",
-      "transitionType": {
-        "crossfade": "Crossfade",
-        "cut": "Cut"
-      },
       "unlock": "Unlock this shot",
       "untitled": "Shot {n}",
-      "castLabel": "Cast in this shot",
-      "newTakeMarked": "New take next run",
-      "newTakeTitle": "The next Make adds a new take of this shot. Nothing is overwritten.",
-      "noPrompt": "No prompt yet. Press Enter or Edit prompts.",
-      "makeClip": "Make clip",
-      "makeClipTitle": "Make the clip of this shot from its still.",
-      "referenceAdded": "{name} was added to the Cast with this still.",
-      "tagsLabel": "Lip sync and cast",
-      "hideStaleTitle": "Hides this warning. The shot stays as it is and nothing is made again.",
-      "hideStale": "Hide this warning",
       "chooseForFinalTitle": "The final pass makes the shots you choose again with the quality model, at the film's full size.",
       "chooseForFinal": "Choose for final"
     },
-    "shots": "Shots",
     "takes": {
-      "active": "Active take",
-      "label": "Takes",
-      "pick": "Use this take",
       "take": "Take {n}",
       "count": "{n, plural, one {# take} other {# takes}}"
     },
     "undo": "Undo",
-    "emptyNoCast": "No shots yet. Add a shot and describe it, or import footage. A shot does not need a character: a street or a crowd works on its own.",
-    "subtitleShots": "{shots, plural, one {# shot} other {# shots}} · {seconds} s · {stale} stale",
-    "lengthStrip": "Shot lengths",
-    "lengthStripPart": "Shot {n} · {seconds} s",
     "passes": {
-      "draft": "Make drafts",
-      "draftTimed": "Make drafts · about {time}",
-      "withClips": "Drafts with clips",
-      "draftPer": "About {time} per draft.",
       "draftTitleChoose": "Quick stills with {model} at {width} × {height}. Choose the shots you like for final, then run the final pass.",
       "finalChosenTimed": "Final pass on {n, plural, one {# chosen shot} other {# chosen shots}} · about {time}",
       "finalChosen": "Final pass on {n, plural, one {# chosen shot} other {# chosen shots}}",
@@ -2158,17 +2048,12 @@
       "factsCaption": "What made each take",
       "setting": "Setting",
       "differs": "(differs)",
-      "open": "Compare takes",
-      "openTitle": "Two takes side by side, with what made each one.",
-      "short": "Compare",
       "noClipYet": "No clip in this take yet."
     },
     "remake": {
       "clip": "Make the clip again",
       "still": "Make the picture again",
-      "outdatedStatus": "New still · clip not remade yet",
       "outdatedTitle": "This take has a new still; its clip was made from the old one. Redo the clip to match.",
-      "outdatedAction": "Redo clip",
       "timed": "{action} · about {time}",
       "untimed": "{action} · time unknown",
       "label": "Redo one half of the take",
@@ -2191,15 +2076,9 @@
     "plan": {
       "field": {
         "motion": "Movement",
-        "motionOf": "Movement prompt of shot {n}",
-        "motionPlaceholder": "What moves, and how the camera moves",
         "seconds": "Length",
-        "secondsOf": "Length of shot {n} in seconds",
         "still": "Picture",
-        "stillOf": "Picture prompt of shot {n}",
-        "stillPlaceholder": "What the picture shows: subject, place, light, framing",
-        "title": "Title",
-        "titleOf": "Title of shot {n}"
+        "title": "Title"
       },
       "length": {
         "minutes": "{n} min",
@@ -2208,7 +2087,6 @@
         "songDiffers": "The song runs {length}.",
         "useSong": "Use the song's length"
       },
-      "locked": "Locked",
       "model": {
         "checking": "Checking the chat model…",
         "load": "Load",
@@ -2231,19 +2109,15 @@
       "rework": {
         "applied": "Used. Undo puts the old prompt back.",
         "ask": "What should change in shot {n}?",
-        "close": "Close",
         "intro": "Say what should change, for example \"closer, warmer light\" or \"show the cup, not the pot\". The model rewrites this shot and says why.",
         "label": "Rework shot {n}",
-        "open": "Rework with the model",
         "placeholder": "What should change?",
         "same": "This matches the shot as it is now.",
         "thinking": "Rewriting… {n} s",
-        "use": "Use this",
-        "waiting": "A suggestion is waiting"
+        "use": "Use this"
       },
       "seconds": "{n} s",
       "send": "Send",
-      "tab": "Plan",
       "suggest": {
         "label": "Suggestion:",
         "count": "{kind, select, ad {An ad} trailer {A trailer} other {A film}} of {length} is about {shots}.",
@@ -2270,11 +2144,7 @@
         "wordsBody": "The look and colours are written into each prompt; the pictures are not sent."
       },
       "useColour": "Use colour {colour}",
-      "useTitle": "How shots use the style",
-      "usedPictures": "Style as pictures",
-      "usedPicturesHint": "The still model took the style pictures as references.",
-      "usedWords": "Style as words",
-      "usedWordsHint": "The still model cannot take reference pictures, so the style went into the prompt as words."
+      "useTitle": "How shots use the style"
     },
     "brandFilm": {
       "titleCard": "Title card at the start",
@@ -2345,8 +2215,7 @@
       "reasonUser": "Paused after a finished step; Resume carries on with the next one.",
       "resume": "Resume",
       "steps": "{done} of {total} steps done, {left, plural, one {# left} other {# left}}",
-      "timeLeft": "about {time} left",
-      "title": "Paused"
+      "timeLeft": "about {time} left"
     },
     "song": {
       "analysing": "Listening for the beat and the sections…",
@@ -2460,9 +2329,6 @@
         "cutAgain": "Cut the song again"
       },
       "lipSyncRange": "A shot of {min} s or more can lip-sync. Its clip lasts {clipMin} to {clipMax} s: a shot shorter than {clipMin} s gets silent room to fill it.",
-      "noteRough": "Tempo, beats and sections are estimated from onsets and loudness; check them by ear and edit the sections if needed.",
-      "noteHint": "The tempo is the one the Music library track was made at; beats are placed on it.",
-      "noteNoBeat": "No steady beat was found, so there are no beats; cuts follow the sections only.",
       "attachLyrics": "Lyrics (optional)",
       "attachLyricsHint": "Paste the song's words, one line a line. They go with the song when you attach it."
     },
@@ -2488,32 +2354,7 @@
       "now": "Now",
       "yours": "Yours, not saved"
     },
-    "chip": {
-      "noCharacterTitle": "No character is in this shot, so its picture is made without one. Open the shot to add one.",
-      "noCharacter": "No character",
-      "reasonSpeed": "other speed",
-      "reasonLocked": "locked",
-      "reasonOutside": "outside the song",
-      "reasonShort": "too short",
-      "reasonLong": "too long",
-      "reasonNoSinging": "no singing here",
-      "reasonNoVocal": "no vocal yet",
-      "titleSpeed": "This shot plays at another speed. Lip sync needs real time.",
-      "titleLocked": "This shot is locked, so lip sync leaves it alone.",
-      "titleOutside": "This shot is outside the song, so there is nothing to sing.",
-      "titleShort": "This shot is too short to lip-sync. It needs at least {min} s.",
-      "titleLong": "This shot is too long to lip-sync. It can last at most {max} s.",
-      "titleNoSinging": "There is no singing in the vocal for this part of the song.",
-      "titleNoVocal": "This shot has no vocal yet. Give each shot its vocal to lip-sync it.",
-      "sings": "Sings",
-      "singsTitle": "This shot's clip is lip-synced to the song.",
-      "willSing": "Will sing",
-      "willSingTitle": "This shot has its vocal. Make its lip-sync clip to see it sing.",
-      "noLipSync": "No lip sync: {reason}",
-      "plainClip": "It plays as an ordinary clip."
-    },
     "failure": {
-      "details": "Details",
       "outOfMemory": "There was not enough free memory to make this shot at this size.",
       "modelMissing": "The model this shot needs is not installed.",
       "lipsyncModel": "The video model in this project cannot lip-sync this shot's vocal.",
@@ -2525,13 +2366,8 @@
       "diskFull": "The disk is full, so the shot could not be saved. Free some space, then try again.",
       "cancelled": "The shot was stopped before it finished.",
       "unknown": "The shot did not render.",
-      "actionEdit": "Edit the prompts",
-      "actionSmallerSized": "Make it at draft size ({size})",
-      "actionSmaller": "Make it at draft size",
-      "actionSmallerTitle": "Makes this shot again at a smaller size that needs less memory. It becomes a draft; choose it for final later.",
       "actionVideoModels": "Open Video Models",
       "actionImageModels": "Open Image Models",
-      "actionVideoTools": "Install video tools",
       "engineMissing": "The engine this shot's model runs on is not installed.",
       "modelTooLarge": "The downloaded model is probably too large for this computer, so Automatic leaves it out. Choose it under Models on Overview to use it anyway, or get a smaller one."
     },
@@ -2828,7 +2664,6 @@
     "summary": {
       "labelValue": "{label} {value}",
       "size": "{width} × {height}",
-      "framesFps": "{frames} frames at {fps} fps",
       "negativeSet": "Negative prompt set",
       "negativeEdited": "Negative prompt edited",
       "endImageSet": "End image set"
@@ -3079,7 +2914,6 @@
     "searchGallery": "Search the Image gallery",
     "shotPicture": "Shot {shot} · picture {picture}",
     "source": {
-      "file": "Choose file",
       "gallery": "Image gallery",
       "shot": "From a shot",
       "computer": "This computer"
@@ -3116,9 +2950,7 @@
     "tab": {
       "cast": "Cast",
       "export": "Export",
-      "mixer": "Mixer",
       "overview": "Overview",
-      "storyboard": "Storyboard",
       "editor": "Editor"
     },
     "tabsLabel": "Project",
@@ -3128,7 +2960,6 @@
   },
   "templates": {
     "blank": "Blank",
-    "meta": "{aspect} · {shots, plural, one {# shot} other {# shots}}",
     "startFrom": "Start from",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# shot} other {# shots}}",
     "sample": "Sample film",
@@ -3165,38 +2996,6 @@
     "useTyped": "Use this voice",
     "failed": "The voice list could not be read.",
     "retry": "Try again"
-  },
-  "runBar": {
-    "label": "Make shots",
-    "make": "Make {n} missing",
-    "makeNone": "Make missing",
-    "makeTimed": "Make {n} missing · about {time}",
-    "needStills": "{n, plural, one {# shot needs work} other {# shots need work}}: {stills, plural, one {# has a still and needs its clip} other {# have a still and need their clip}}",
-    "stale": "{n} stale",
-    "choice": {
-      "finalPass": "The final pass makes the chosen shots again at {size}, then their clips.",
-      "label": "Drafts or final",
-      "draft": "Drafts first: {size}",
-      "about": "about {time}",
-      "draftWhy": "half size, to choose the shots you like. You then make those full size.",
-      "final": "Straight to final: {size}",
-      "peak": "peak {peak} of {total}"
-    },
-    "more": "More ways to make",
-    "noPrompt": "{n, plural, one {Shot {shots} has no prompt yet, so Make leaves it out.} other {Shots {shots} have no prompt yet, so Make leaves them out.}}",
-    "writePrompt": "Write the prompt",
-    "what": {
-      "noModel": "no model installed",
-      "stills": "{n, plural, one {# still} other {# stills}} with {model} at {size}",
-      "clips": "{n, plural, one {# clip} other {# clips}} with {model} at {size}",
-      "time": "about {time}",
-      "noTime": "time not known yet"
-    },
-    "tooLong": {
-      "some": "{n, plural, one {Shot {shots} is too long} other {Shots {shots} are too long}} to make at {size} on this computer: the longest clip that fits is {longest} s.",
-      "none": "{n, plural, one {Shot {shots} does not fit} other {Shots {shots} do not fit}} at {size} on this computer at any length: choose a smaller size in the project's settings.",
-      "shorten": "Shorten {n, plural, one {it} other {them}} to {longest} s"
-    }
   },
   "slowRow": {
     "reason": {
@@ -3396,11 +3195,7 @@
     "stage": {
       "song": "Song",
       "shots": "Shots",
-      "drafts": "Drafts",
-      "final": "Final",
       "lipsync": "Lip sync",
-      "sound": "Sound",
-      "check": "Check",
       "export": "Export"
     },
     "look": {
@@ -3682,9 +3477,6 @@
     "title": "{shot} · Variations",
     "summary": "{n, plural, one {# take} other {# takes}}. Use this puts one in the film.",
     "none": "No takes yet.",
-    "button": "Variations · {n}",
-    "buttonPlain": "Variations",
-    "buttonTitle": "Every picture and clip of this shot, to pick the one the film uses.",
     "morePictures": "More pictures",
     "moreClips": "More clips",
     "moreClipsFrom": "More clips from this picture",
@@ -3695,7 +3487,6 @@
     "clip": "Clip {n}",
     "clipOf": "{picture}, clip {n}",
     "pictureCopy": "{picture}, copy {n}",
-    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "No clip yet",
     "coming": "On the way",
     "howMany": "How many?",
@@ -3747,15 +3538,6 @@
       "failed": "Did not render"
     },
     "tryAgain": "Try again",
-    "live": {
-      "makingNamed": "{name} is being made",
-      "waiting": "{n, plural, one {# variation waits its turn} other {# variations wait their turn}}"
-    },
-    "menu": {
-      "morePictures": "More pictures…",
-      "moreClips": "More clips…",
-      "moreClipsFrom": "More clips from this picture…"
-    },
     "many": {
       "title": "Variations for every shot",
       "titleSome": "Variations for {n, plural, one {# shot} other {# shots}}",
@@ -4268,7 +4050,6 @@
         "label": "Shot {n}: {title}",
         "seconds": "{n} s",
         "edit": "More settings",
-        "takes": "All {n} takes",
         "retry": "Try again",
         "words": "Edit the words",
         "allTakes": "All pictures and clips ({n})",
@@ -4342,7 +4123,6 @@
         "pickFirst": "Pick a picture for this shot first.",
         "label": "Shot {n}: {title}",
         "seconds": "{n} s",
-        "takes": "All {n} takes",
         "retry": "Try again"
       },
       "tile": {

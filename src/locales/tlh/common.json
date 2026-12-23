@@ -10,14 +10,10 @@
     "chat": "ja'chuq",
     "chatCompare": "'ov",
     "htmlChallenge": "HTML qaD",
-    "myModels": "yabmeywIj",
-    "onlineModels": "nej",
     "imageModels": "mIllogh yab",
-    "imageDiscover": "mIllogh nej",
     "imageStudio": "mIllogh vumpa'",
     "imageGallery": "mIllogh ghom",
     "videoModels": "mIllogh vIH yab",
-    "videoDiscover": "mIllogh vIH nej",
     "videoStudio": "mIllogh vIH vumpa'",
     "videoGallery": "mIllogh vIH ghom",
     "server": "jabwI'",
@@ -26,11 +22,6 @@
     "conversion": "choH",
     "fineTuning": "qeq",
     "settings": "SeHlaw",
-    "library": "ghom",
-    "image": "mIllogh vumpa'",
-    "video": "mIllogh vIH vumpa'",
-    "setup": "jom",
-    "diagnostics": "nuD",
     "voiceStudio": "ghogh vumpa'",
     "voiceModels": "ghogh yab",
     "voiceLibrary": "ghogh ghom",
@@ -38,9 +29,6 @@
     "musicModels": "QoQ wab je yab",
     "musicStudio": "QoQ wab je vumpa'",
     "musicLibrary": "QoQ wab je ghom",
-    "storyProjects": "Qu'",
-    "storyBoard": "'echlet",
-    "storyMixer": "DuDwI'",
     "projects": null,
     "videoUpscale": null
   },
@@ -49,14 +37,8 @@
     "chat": "naDev AI ja'chuq",
     "chatCompare": "ja'chuq yab retlhDaq ja'chuq yab yI'ov",
     "htmlChallenge": "De' nav 'ov chenmoH; nobnISlaH",
-    "myModels": "De'wI'vamDaq yab",
-    "onlineModels": "AI yab yInej 'ej yIlI'",
-    "imageModels": "mIllogh chenmoHwI' jomlu'ta'bogh",
-    "imageDiscover": "mIllogh yab yInej",
     "imageStudio": "yIQIn, yIchenmoH, yInIDqa'",
     "imageGallery": "ngoD pollu'ta'bogh, chevwI' je",
-    "videoModels": "mIllogh vIH chenmoHwI' jomlu'ta'bogh",
-    "videoDiscover": "mIllogh vIH yab yInej",
     "videoStudio": "yIQIn, yIchenmoH, yInIDqa'",
     "videoGallery": "ngoD pollu'ta'bogh, chevwI' je",
     "server": "OpenAI rurbogh API naDev",
@@ -74,9 +56,6 @@
     "musicModels": "QoQ wab je yab yISam, yIlI', yISeH",
     "musicStudio": "bom, wab je yIchenmoH",
     "musicLibrary": "bom, wab je DachenmoHta'bogh",
-    "storyProjects": "lutlIj; Hoch nav ghom wa'",
-    "storyBoard": "'ay', nID, QIn je",
-    "storyMixer": "mIllogh, wab, ngeH je",
     "projects": null,
     "videoUpscale": null
   },
@@ -84,14 +63,8 @@
     "chat": "ja'chuq",
     "chatCompare": "'ov",
     "htmlChallenge": "HTML qaD",
-    "myModels": "yabmeywIj",
-    "onlineModels": "nej",
-    "imageModels": "yabmeywIj",
-    "imageDiscover": "nej",
     "imageStudio": "vumpa'",
     "imageGallery": "ghom",
-    "videoModels": "yabmeywIj",
-    "videoDiscover": "nej",
     "videoStudio": "vumpa'",
     "videoGallery": "ghom",
     "benchmarks": "yIchu'",
@@ -103,9 +76,6 @@
     "models": "yab",
     "musicStudio": "vumpa'",
     "musicLibrary": "ghom",
-    "storyProjects": "Qu'",
-    "storyBoard": "'echlet",
-    "storyMixer": "DuDwI'",
     "videoUpscale": null
   },
   "tabGroups": {
@@ -116,8 +86,7 @@
     "benchmarks": "waH",
     "tools": "jan",
     "voice": "ghogh",
-    "music": "QoQ wab je",
-    "storyboard": "lut 'echlet"
+    "music": "QoQ wab je"
   },
   "tabsCount": null,
   "sidebar": {
@@ -134,64 +103,21 @@
     "openServer": null,
     "openDiagnostics": null
   },
-  "slashCommands": {
-    "menuAriaLabel": "ra' tetlh"
-  },
   "actions": {
-    "save": "yIpol",
     "cancel": "yIqIl",
     "close": "yISoQmoH",
-    "confirm": "yI'ol",
     "delete": "yIQaw'",
-    "edit": "yIchoH",
     "copy": "yIqon",
-    "paste": "yIlan",
     "retry": "yInIDqa'",
-    "refresh": "yIchu'moH",
-    "open": "yIpoSmoH",
-    "install": "yIjom",
-    "uninstall": "yIjomHa'",
-    "update": "yIchu'moH",
-    "start": "yItagh",
-    "stop": "yImev",
-    "restart": "yItaghqa'",
     "download": "yIlI'",
-    "upload": "yIlab",
-    "send": "yIngeH",
-    "generate": "yIchenmoH",
-    "load": "yIchu'",
-    "unload": "yIchu'Ha'",
-    "next": "veb",
-    "back": "yIchegh",
-    "done": "pItlh",
     "tryAgain": "yInIDqa'",
-    "copyDetails": "De' yIqon",
-    "switchTo": "{target} yIwIv",
-    "keepEnglish": "DIvI' Hol yIratlh",
     "dismiss": "yISoQmoH",
     "copied": null,
     "copyFailed": null
   },
   "status": {
     "loading": "chu'lI'…",
-    "loaded": "chu'lu'ta'",
-    "unloading": "chu'Ha'lI'…",
-    "ready": "ghuH",
-    "busy": "vumtaH",
-    "error": "Qagh",
-    "warning": "ghuH",
-    "success": "Qapla'",
-    "pending": "loStaH",
-    "running": "QaptaH",
-    "stopped": "mevta'",
-    "installed": "jomlu'ta'",
-    "notInstalled": "jomlu'be'"
-  },
-  "empty": {
-    "noResults": "pagh tu'lu'",
-    "noModels": "yab tu'lu'be'",
-    "noSessions": "wej ja'chuq tu'lu'",
-    "noLogs": "QonoS tu'lu'be'"
+    "installed": "jomlu'ta'"
   },
   "localeBanner": {
     "ariaLabel": "Hol wIv",
@@ -203,18 +129,9 @@
   "panels": {
     "mlxConversionSubtitle": "Hal naDev yIwIv, choHpa' choHpu'DI' je De' yI'ov, ghIq MLX ngoD yIchenmoH.",
     "selectSourceModel": "Hal yab yIwIv",
-    "discoverModels": "yab yInej",
     "selectBenchmarkModel": "waH yab yIwIv",
     "loraAdapters": "LoRA chelwI'",
     "loraAdaptersFound": "{count, plural, other {# chelwI' tu'lu'ta''}}",
-    "editTemplate": "velqa' yIchoH",
-    "newTemplate": "velqa' chu'",
-    "noModelsMatchFilters": "chevwI'vamvaD yab tu'lu'be'",
-    "savedOutputs": "ngoD pollu'ta'bogh",
-    "installedImageModels": "mIllogh yab jomlu'ta'bogh",
-    "installedVideoModels": "mIllogh vIH yab jomlu'ta'bogh",
-    "plannedEngines": "jonta' nablu'bogh",
-    "plannedEnginesSubtitle": "wa'DIch ngeHmeH jonta' wInuDtaHbogh",
     "modelStorage": "yab polmeH Daq",
     "modelStorageSubtitle": "latlh polmeH janDaq Hugging Face yab lI' yIlan. pat polmeH Daq buy'moHchugh mIllogh mIllogh vIH je checkpoint 14-100 GB, lI'."
   },
@@ -268,9 +185,7 @@
       "requireApiAuthTooltip": null,
       "requireApiToken": null
     },
-    "devLog": "chenmoHwI' QonoS",
     "noLogLines": "wej QonoS tlhegh tu'lu'.",
-    "latest": "Qav",
     "testModal": {
       "title": "API waH ra'",
       "subtitle": "terminalvo' jabwI' waHmeH ra'vam tIqon.",
@@ -285,7 +200,6 @@
     "connect": {
       "title": "applIj yIrar",
       "subtitle": "OpenAI rurbogh Hal. bIng base URL je Dung API key je OpenAI SDK pagh app rurbogh Hoch yIrar.",
-      "baseUrl": "Base URL",
       "python": "Python · openai",
       "javascript": "JavaScript · openai",
       "continueDev": "Continue.dev (config)",
@@ -1299,35 +1213,6 @@
     },
     "logPath": "qoD pat QonoS: {path}"
   },
-  "imageDiscover": {
-    "sortLabel": {
-      "likes": "parHa' law' wa'DIch",
-      "downloads": "lI' law' wa'DIch"
-    }
-  },
-  "videoDiscover": {
-    "sortLabel": {
-      "likes": "parHa' law' wa'DIch",
-      "downloads": "lI' law' wa'DIch"
-    },
-    "status": {
-      "installing": "jomlI'"
-    }
-  },
-  "videoStudio": {
-    "safety": {
-      "reasonDangerOver": "Daq motlhDaq qawHaq ~{model} GB poQ yab, 'ach {total} GB naQ ghajbogh {platform}Daq ~{working} GB neH lo'laH. nIteb CPU offload mIw cha'DIch lo' jonta'; Qap chenmoH 'ach mIw Hoch QItqu', CPU qawHaq {offloadDevice} qawHaq je tam 'ay' Hoch. nom chenmoHmeH yab mach yIwIv (LTX-Video ~2 GB) pagh qawHaq law' ghajbogh De'wI'.",
-      "reasonDangerNear": "qawHaq ~{model} GB poQ yab 'ej ~{peak} GB 'aqroS may'vam. {total} GB naQ ghajbogh {platform}Daq Qob veH (~{highRisk} GB) Hop 'oH 'ej lo'laHbogh qawHaq (~{working} GB) Sum. yapmeH CPU offload lo'laH jonta'; nom chenmoH DaneHchugh wIv yImachmoH pagh yab mach yIwIv.",
-      "reasonCaution": "qawHaq ~{model} GB poQ yab. {total} GB naQ ghajbogh {platform}Daq ngoQ Qobbe' (~{comfort} GB) Hop 'oH 'ach lo'laHbogh qawHaq (~{working} GB) bIng. yapnIS chenmoH; ngaDHa'choHchugh wIv yImachmoH."
-    }
-  },
-  "imageStudio": {
-    "safety": {
-      "reasonDangerOver": "ngI' text encoder je ghajmeH neH qawHaq ~{model} GB poQ yab. {total} GB naQ ghajbogh {platform}Daq lo'laHbogh qawHaq ~{working} GB, vaj yab neH Hop. mIllogh machDaq je Dej qoD pat 'e' ghaytan. yab mach yIwaH (SD 1.5 ~4 GB, SDXL ~13 GB) pagh qawHaq law' ghajbogh De'wI'.",
-      "reasonDangerNear": "ngI' text encoder je ghajmeH neH qawHaq ~{model} GB poQ yab, 'ej ~{peak} GB 'aqroS may'vam. {total} GB naQ ghajbogh {platform}Daq Qob veH (~{highRisk} GB) Hop 'oH 'ej lo'laHbogh qawHaq (~{working} GB) Sum. Dej qoD pat 'e' ghaytan; mIllogh tInghach yImachmoH pagh yab mach yIwIv.",
-      "reasonCaution": "ngI' text encoder je ghajmeH neH qawHaq ~{model} GB poQ yab. {total} GB naQ ghajbogh {platform}Daq ngoQ Qobbe' (~{comfort} GB) Hop 'oH 'ach lo'laHbogh qawHaq (~{working} GB) bIng. QIt chenmoHlaH pagh lujlaH; ngaDHa'choHchugh mIllogh tInghach yImachmoH."
-    }
-  },
   "rag": {
     "vectorTooltip": "embedding yab naDev lo'taHvIS mu' meq nej ghItlh.",
     "semantic": "meq nej",
@@ -1527,10 +1412,6 @@
     "finder": "FinderDaq yIcha'",
     "explorer": "ExplorerDaq yIcha'",
     "files": "FilesDaq yIcha'"
-  },
-  "comingSoon": {
-    "music": "tugh QoQ tu'lu'.",
-    "storyboard": "tugh lut 'echlet tu'lu'."
   },
   "llamaCuda": {
     "description": null,

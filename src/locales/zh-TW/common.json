@@ -10,14 +10,10 @@
     "chat": "對話",
     "chatCompare": "比較",
     "htmlChallenge": "HTML 挑戰",
-    "myModels": "我的模型",
-    "onlineModels": "探索",
     "imageModels": "影像模型",
-    "imageDiscover": "影像探索",
     "imageStudio": "影像工作室",
     "imageGallery": "影像圖庫",
     "videoModels": "影片模型",
-    "videoDiscover": "影片探索",
     "videoStudio": "影片工作室",
     "videoGallery": "影片圖庫",
     "server": "伺服器",
@@ -26,11 +22,6 @@
     "conversion": "轉換",
     "fineTuning": "微調",
     "settings": "偏好設定",
-    "library": "模型庫",
-    "image": "影像工作室",
-    "video": "影片工作室",
-    "setup": "設定",
-    "diagnostics": "診斷",
     "voiceStudio": "語音工作室",
     "voiceModels": "語音模型",
     "voiceLibrary": "語音資料庫",
@@ -38,9 +29,6 @@
     "musicModels": "音樂模型",
     "musicStudio": "音樂工作室",
     "musicLibrary": "音樂庫",
-    "storyProjects": "專案",
-    "storyBoard": "分鏡板",
-    "storyMixer": "混音台",
     "projects": "工作室專案",
     "videoUpscale": "放大"
   },
@@ -49,14 +37,8 @@
     "chat": "本地 AI 對話",
     "chatCompare": "並排比較語言模型",
     "htmlChallenge": "產生可分享的網頁比較",
-    "myModels": "本機上的模型",
-    "onlineModels": "瀏覽並下載 AI 模型",
-    "imageModels": "已安裝的影像產生器",
-    "imageDiscover": "瀏覽影像模型",
     "imageStudio": "提示、生成與迭代",
     "imageGallery": "已儲存的輸出與篩選",
-    "videoModels": "已安裝的影片產生器",
-    "videoDiscover": "瀏覽影片模型",
     "videoStudio": "提示、生成與迭代",
     "videoGallery": "已儲存的輸出與篩選",
     "server": "OpenAI 相容的本地 API",
@@ -74,9 +56,6 @@
     "musicModels": "尋找、下載及管理音樂與音效模型",
     "musicStudio": "製作曲目和音效",
     "musicLibrary": "你製作的曲目和音效",
-    "storyProjects": "你的影片，每部一個資料夾",
-    "storyBoard": "鏡頭、版本和提示詞",
-    "storyMixer": "畫面、聲音和匯出",
     "projects": "按步驟製作，或用「剩下的交給我」製作的影片",
     "videoUpscale": "讓影片更清晰、更大"
   },
@@ -84,14 +63,8 @@
     "chat": "對話",
     "chatCompare": "比較",
     "htmlChallenge": "HTML 挑戰",
-    "myModels": "我的模型",
-    "onlineModels": "探索",
-    "imageModels": "我的模型",
-    "imageDiscover": "探索",
     "imageStudio": "工作室",
     "imageGallery": "圖庫",
-    "videoModels": "我的模型",
-    "videoDiscover": "探索",
     "videoStudio": "工作室",
     "videoGallery": "圖庫",
     "benchmarks": "執行",
@@ -103,9 +76,6 @@
     "models": "模型",
     "musicStudio": "工作室",
     "musicLibrary": "庫",
-    "storyProjects": "專案",
-    "storyBoard": "分鏡板",
-    "storyMixer": "混音台",
     "videoUpscale": "放大"
   },
   "tabGroups": {
@@ -116,8 +86,7 @@
     "benchmarks": "基準測試",
     "tools": "工具",
     "voice": "語音",
-    "music": "音樂",
-    "storyboard": "分鏡"
+    "music": "音樂"
   },
   "tabsCount": "{count, plural, other {# 個頁籤}}",
   "sidebar": {
@@ -134,64 +103,21 @@
     "openServer": null,
     "openDiagnostics": null
   },
-  "slashCommands": {
-    "menuAriaLabel": "斜線命令"
-  },
   "actions": {
-    "save": "儲存",
     "cancel": "取消",
     "close": "關閉",
-    "confirm": "確認",
     "delete": "刪除",
-    "edit": "編輯",
     "copy": "複製",
-    "paste": "貼上",
     "retry": "重試",
-    "refresh": "重新整理",
-    "open": "開啟",
-    "install": "安裝",
-    "uninstall": "解除安裝",
-    "update": "更新",
-    "start": "啟動",
-    "stop": "停止",
-    "restart": "重新啟動",
     "download": "下載",
-    "upload": "上傳",
-    "send": "傳送",
-    "generate": "生成",
-    "load": "載入",
-    "unload": "卸載",
-    "next": "下一步",
-    "back": "返回",
-    "done": "完成",
     "tryAgain": "重試",
-    "copyDetails": "複製詳細資訊",
-    "switchTo": "切換至 {target}",
-    "keepEnglish": "保持英文",
     "dismiss": "關閉",
     "copied": null,
     "copyFailed": null
   },
   "status": {
     "loading": "載入中…",
-    "loaded": "已載入",
-    "unloading": "卸載中…",
-    "ready": "就緒",
-    "busy": "忙碌",
-    "error": "錯誤",
-    "warning": "警告",
-    "success": "成功",
-    "pending": "等待中",
-    "running": "執行中",
-    "stopped": "已停止",
-    "installed": "已安裝",
-    "notInstalled": "未安裝"
-  },
-  "empty": {
-    "noResults": "無結果",
-    "noModels": "找不到模型",
-    "noSessions": "尚無工作階段",
-    "noLogs": "無可用記錄"
+    "installed": "已安裝"
   },
   "localeBanner": {
     "ariaLabel": "語言偏好",
@@ -203,18 +129,9 @@
   "panels": {
     "mlxConversionSubtitle": "準備本地來源,比較轉換前後的統計資料,然後轉換為 MLX 就緒的輸出。",
     "selectSourceModel": "選擇來源模型",
-    "discoverModels": "探索模型",
     "selectBenchmarkModel": "選擇基準模型",
     "loraAdapters": "LoRA 介面卡",
     "loraAdaptersFound": "{count, plural, other {找到 # 個介面卡}}",
-    "editTemplate": "編輯範本",
-    "newTemplate": "新範本",
-    "noModelsMatchFilters": "沒有模型符合目前的篩選條件",
-    "savedOutputs": "已儲存的輸出",
-    "installedImageModels": "已安裝的影像模型",
-    "installedVideoModels": "已安裝的影片模型",
-    "plannedEngines": "計劃中的引擎",
-    "plannedEnginesSubtitle": "我們正在為首個版本評估的候選項",
     "modelStorage": "模型儲存",
     "modelStorageSubtitle": "將 Hugging Face 模型下載重新導向至其他磁碟機。當系統碟被 14-100 GB 的影像與影片檢查點填滿時很有用。"
   },
@@ -268,9 +185,7 @@
       "requireApiAuthTooltip": "關閉後,其他程式(網頁聊天前端、curl、其他應用程式)無需 API 金鑰即可使用 /api 和 /v1。僅本機使用時請保持開啟。",
       "requireApiToken": "需要 API 金鑰"
     },
-    "devLog": "開發記錄",
     "noLogLines": "尚無記錄行。",
-    "latest": "最新",
     "testModal": {
       "title": "API 測試命令",
       "subtitle": "複製這些命令以從終端機測試伺服器。",
@@ -285,7 +200,6 @@
     "connect": {
       "title": "連接你的應用程式",
       "subtitle": "相容 OpenAI 的端點。讓任何 OpenAI SDK 或相容的應用程式使用上方的 API 金鑰，並指向下方的基礎網址。",
-      "baseUrl": "基礎網址",
       "python": "Python · openai",
       "javascript": "JavaScript · openai",
       "continueDev": "Continue.dev（設定）",
@@ -1299,35 +1213,6 @@
     },
     "logPath": "後端記錄：{path}"
   },
-  "imageDiscover": {
-    "sortLabel": {
-      "likes": "最多按讚優先",
-      "downloads": "最多下載優先"
-    }
-  },
-  "videoDiscover": {
-    "sortLabel": {
-      "likes": "最多按讚優先",
-      "downloads": "最多下載優先"
-    },
-    "status": {
-      "installing": "安裝中"
-    }
-  },
-  "videoStudio": {
-    "safety": {
-      "reasonDangerOver": "模型在標準放置下需要約 {model} GB 常駐,但 {platform} 上總共 {total} GB,只有約 {working} GB 可安全使用。執行環境會自動回退至循序 CPU 卸載 -- 生成會成功,但每步都會慢上數倍,因為子模組會在每次傳遞時於 CPU 與 {offloadDevice} 記憶體之間交換。若要全速生成,請選擇較小型的模型 (LTX-Video 約 2 GB 常駐) 或記憶體較多的機器。",
-      "reasonDangerNear": "模型需要約 {model} GB 常駐,此次執行峰值約 {peak} GB。在 {platform} 上,總共 {total} GB,這已超過高風險閾值 (約 {highRisk} GB),並接近估計的工作集 (約 {working} GB)。執行環境可能啟用 CPU 卸載以容納 -- 若要全速生成,請降低設定或選擇較小型的模型。",
-      "reasonCaution": "模型需要約 {model} GB 常駐。在 {platform} 上,總共 {total} GB,這已超過保守的舒適目標 (約 {comfort} GB),但仍低於估計的工作集 (約 {working} GB)。生成應該可以容納;若變得不穩定請降低設定。"
-    }
-  },
-  "imageStudio": {
-    "safety": {
-      "reasonDangerOver": "模型光是要保存權重 + 文字編碼器就需要約 {model} GB。在 {platform} 上,總共 {total} GB,估計工作集約為 {working} GB,因此光是模型本身就已超出。即使是小型影像也可能讓後端崩潰。請嘗試較小型的模型 (SD 1.5 約 4 GB、SDXL 約 13 GB) 或記憶體較多的機器。",
-      "reasonDangerNear": "模型光是要保存權重 + 文字編碼器就需要約 {model} GB,此次執行峰值約 {peak} GB。在 {platform} 上,總共 {total} GB,這已超過高風險閾值 (約 {highRisk} GB),並接近估計的工作集 (約 {working} GB)。生成可能會讓後端崩潰;請降低解析度或選擇較小型的模型。",
-      "reasonCaution": "模型光是要保存權重 + 文字編碼器就需要約 {model} GB。在 {platform} 上,總共 {total} GB,這已超過保守的舒適目標 (約 {comfort} GB),但仍低於估計的工作集 (約 {working} GB)。生成可能會緩慢或失敗;若變得不穩定請降低解析度。"
-    }
-  },
   "rag": {
     "vectorTooltip": "使用本地嵌入模型，依語意搜尋文件。",
     "semantic": "語意搜尋",
@@ -1527,10 +1412,6 @@
     "finder": "在 Finder 中顯示",
     "explorer": "在檔案總管中顯示",
     "files": "在「檔案」中顯示"
-  },
-  "comingSoon": {
-    "music": "音樂功能即將推出。",
-    "storyboard": "分鏡功能即將推出。"
   },
   "llamaCuda": {
     "description": "以 CUDA {cuda}（llama.cpp {tag}）取代內建的 Vulkan 版本執行 GGUF 聊天模型：讀取提示詞更快，回覆速度大致相同。下載內容包含 CUDA 執行階段。",

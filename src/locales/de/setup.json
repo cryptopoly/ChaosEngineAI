@@ -1,36 +1,4 @@
 {
-  "title": "Einrichtung",
-  "subtitle": "Laufzeitkomponenten für deine Hardware installieren",
-  "sections": {
-    "core": "Kern-Laufzeiten",
-    "speculative": "Spekulative Decodierung",
-    "caching": "Cache-Strategien",
-    "diffusion": "Diffusions-Laufzeiten",
-    "tools": "Optionale Tools"
-  },
-  "actions": {
-    "install": "Installieren",
-    "uninstall": "Deinstallieren",
-    "update": "Aktualisieren",
-    "viewLog": "Log anzeigen",
-    "showInFinder": "Im Finder anzeigen"
-  },
-  "states": {
-    "installed": "Installiert",
-    "available": "Verfügbar",
-    "installing": "Wird installiert…",
-    "uninstalling": "Wird deinstalliert…",
-    "checking": "Wird geprüft…",
-    "unavailable": "Auf dieser Plattform nicht verfügbar",
-    "needsRestart": "Neustart erforderlich"
-  },
-  "messages": {
-    "diskSpaceWarning": "Es werden etwa {size} heruntergeladen.",
-    "requiresNetwork": "Eine Internetverbindung ist erforderlich.",
-    "platformOnly": "Diese Komponente ist nur auf {platform} verfügbar.",
-    "succeeded": "Installation erfolgreich.",
-    "failed": "Installation fehlgeschlagen: {reason}"
-  },
   "installLog": {
     "finalStatus": "Endstatus:",
     "statusNoun": {

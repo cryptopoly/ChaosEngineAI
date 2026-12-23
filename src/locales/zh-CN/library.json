@@ -1,35 +1,6 @@
 {
-  "title": "模型库",
-  "search": "搜索模型…",
-  "filter": {
-    "all": "全部",
-    "text": "文本",
-    "image": "图像",
-    "video": "视频",
-    "vision": "视觉",
-    "audio": "音频",
-    "installed": "已安装",
-    "uninstalled": "未安装",
-    "favourites": "收藏"
-  },
-  "card": {
-    "size": "大小",
-    "quantization": "量化",
-    "context": "上下文",
-    "capabilities": "能力",
-    "license": "许可证",
-    "author": "作者",
-    "lastUpdated": "最后更新"
-  },
   "download": {
-    "start": "下载",
-    "inProgress": "下载中…",
     "paused": "已暂停",
-    "resumed": "已恢复",
-    "cancelled": "已取消",
-    "complete": "已完成",
-    "totalSize": "共 {size}",
-    "downloaded": "已下载 {downloaded} / 共 {total}",
     "preparing": "正在准备下载...",
     "pausedPercent": "已暂停 {percent}%",
     "downloadingPercent": "下载中 {percent}%",
@@ -40,16 +11,9 @@
     "speed": "{speed} MB/s",
     "speedLeft": "{speed} MB/s,约剩 {time}"
   },
-  "details": {
-    "loadModel": "加载模型",
-    "unloadModel": "卸载模型",
-    "viewOnHF": "在 Hugging Face 查看",
-    "deleteFromDisk": "从磁盘删除"
-  },
   "myModels": {
     "empty": "未找到模型。在首选项中添加目录以扫描本地模型。",
     "filter": {
-      "all": "全部",
       "allBackends": "所有后端"
     },
     "strategy": {
@@ -68,7 +32,6 @@
       "gpuMemory": "GPU 显存"
     },
     "status": {
-      "incomplete": "不完整",
       "incompleteReason": "不完整或已损坏"
     },
     "badge": {
@@ -147,10 +110,6 @@
   },
   "imageModels": {
     "sort": {
-      "name": "名称",
-      "provider": "提供商",
-      "tasks": "任务",
-      "status": "状态",
       "direction": {
         "ascending": "升序",
         "descending": "降序"
@@ -177,10 +136,6 @@
       "deleteSharedComponent": "删除共享组件的下载"
     },
     "sort": {
-      "name": "名称",
-      "provider": "提供商",
-      "tasks": "任务",
-      "status": "状态",
       "direction": {
         "ascending": "升序",
         "descending": "降序"
@@ -216,7 +171,6 @@
       "openStudio": "打开工作室"
     },
     "filter": {
-      "search": "搜索",
       "searchPlaceholder": "搜索 FLUX、SDXL、提供商、任务、标签、许可证...",
       "task": "任务",
       "access": "访问"
@@ -270,15 +224,12 @@
     },
     "action": {
       "generate": "生成",
-      "installing": "安装中",
-      "install": "安装",
       "openModelCard": "打开模型卡"
     },
     "hero": {
       "openStudio": "打开工作室"
     },
     "filter": {
-      "search": "搜索",
       "searchPlaceholder": "搜索 LTX、Wan、Mochi、提供商、标签...",
       "task": "任务"
     },
@@ -287,9 +238,6 @@
       "txt2video": "文本到视频",
       "img2video": "图像到视频",
       "video2video": "视频到视频"
-    },
-    "status": {
-      "installing": "安装中"
     },
     "sort": {
       "name": "名称",

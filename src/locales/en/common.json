@@ -10,14 +10,10 @@
     "chat": "Chat",
     "chatCompare": "Compare",
     "htmlChallenge": "HTML Challenge",
-    "myModels": "My Models",
-    "onlineModels": "Discover",
     "imageModels": "Image Models",
-    "imageDiscover": "Image Discover",
     "imageStudio": "Image Studio",
     "imageGallery": "Image Gallery",
     "videoModels": "Video Models",
-    "videoDiscover": "Video Discover",
     "videoStudio": "Video Studio",
     "videoGallery": "Video Gallery",
     "server": "Server",
@@ -26,11 +22,6 @@
     "conversion": "Conversion",
     "fineTuning": "Fine-Tuning",
     "settings": "Settings",
-    "library": "Library",
-    "image": "Image Studio",
-    "video": "Video Studio",
-    "setup": "Setup",
-    "diagnostics": "Diagnostics",
     "voiceStudio": "Voice Studio",
     "voiceModels": "Voice Models",
     "voiceLibrary": "Voice Library",
@@ -38,9 +29,6 @@
     "musicModels": "Music and Audio Models",
     "musicStudio": "Music and Audio Studio",
     "musicLibrary": "Music and Audio Library",
-    "storyProjects": "Projects",
-    "storyBoard": "Board",
-    "storyMixer": "Mixer",
     "projects": "Studio Projects",
     "videoUpscale": "Upscale"
   },
@@ -49,14 +37,8 @@
     "chat": "Local AI chat",
     "chatCompare": "Compare language models side by side",
     "htmlChallenge": "Generate shareable webpage comparisons",
-    "myModels": "Models on this machine",
-    "onlineModels": "Browse and download AI models",
-    "imageModels": "Installed image generators",
-    "imageDiscover": "Browse image models",
     "imageStudio": "Prompt, generate, and iterate",
     "imageGallery": "Saved outputs and filters",
-    "videoModels": "Installed video generators",
-    "videoDiscover": "Browse video models",
     "videoStudio": "Prompt, generate, and iterate",
     "videoGallery": "Saved outputs and filters",
     "server": "OpenAI-compatible local API",
@@ -74,9 +56,6 @@
     "musicModels": "Find, download and manage music and sound models",
     "musicStudio": "Make tracks and sound effects",
     "musicLibrary": "Tracks and sounds you made",
-    "storyProjects": "Your films, one folder each",
-    "storyBoard": "Shots, takes and prompts",
-    "storyMixer": "Picture, sound and export",
     "projects": "Films made step by step, or with Do the rest for me",
     "videoUpscale": "Make a video sharper and bigger"
   },
@@ -84,14 +63,8 @@
     "chat": "Chat",
     "chatCompare": "Compare",
     "htmlChallenge": "HTML Challenge",
-    "myModels": "My Models",
-    "onlineModels": "Discover",
-    "imageModels": "My Models",
-    "imageDiscover": "Discover",
     "imageStudio": "Studio",
     "imageGallery": "Gallery",
-    "videoModels": "My Models",
-    "videoDiscover": "Discover",
     "videoStudio": "Studio",
     "videoGallery": "Gallery",
     "benchmarks": "Run",
@@ -103,9 +76,6 @@
     "models": "Models",
     "musicStudio": "Studio",
     "musicLibrary": "Library",
-    "storyProjects": "Projects",
-    "storyBoard": "Board",
-    "storyMixer": "Mixer",
     "videoUpscale": "Upscale"
   },
   "tabGroups": {
@@ -116,8 +86,7 @@
     "benchmarks": "Benchmarks",
     "tools": "Tools",
     "voice": "Voice",
-    "music": "Music and Audio",
-    "storyboard": "Storyboard"
+    "music": "Music and Audio"
   },
   "tabsCount": "{count, plural, one {# tab} other {# tabs}}",
   "sidebar": {
@@ -134,64 +103,21 @@
     "openServer": "Open Server",
     "openDiagnostics": "Open Diagnostics"
   },
-  "slashCommands": {
-    "menuAriaLabel": "Slash commands"
-  },
   "actions": {
-    "save": "Save",
     "cancel": "Cancel",
     "close": "Close",
-    "confirm": "Confirm",
     "delete": "Delete",
-    "edit": "Edit",
     "copy": "Copy",
-    "paste": "Paste",
     "retry": "Retry",
-    "refresh": "Refresh",
-    "open": "Open",
-    "install": "Install",
-    "uninstall": "Uninstall",
-    "update": "Update",
-    "start": "Start",
-    "stop": "Stop",
-    "restart": "Restart",
     "download": "Download",
-    "upload": "Upload",
-    "send": "Send",
-    "generate": "Generate",
-    "load": "Load",
-    "unload": "Unload",
-    "next": "Next",
-    "back": "Back",
-    "done": "Done",
     "tryAgain": "Try again",
-    "copyDetails": "Copy details",
-    "switchTo": "Switch to {target}",
-    "keepEnglish": "Keep English",
     "dismiss": "Dismiss",
     "copied": "Copied",
     "copyFailed": "Could not copy"
   },
   "status": {
     "loading": "Loading…",
-    "loaded": "Loaded",
-    "unloading": "Unloading…",
-    "ready": "Ready",
-    "busy": "Busy",
-    "error": "Error",
-    "warning": "Warning",
-    "success": "Success",
-    "pending": "Pending",
-    "running": "Running",
-    "stopped": "Stopped",
-    "installed": "Installed",
-    "notInstalled": "Not installed"
-  },
-  "empty": {
-    "noResults": "No results",
-    "noModels": "No models found",
-    "noSessions": "No sessions yet",
-    "noLogs": "No logs available"
+    "installed": "Installed"
   },
   "localeBanner": {
     "ariaLabel": "Language preference",
@@ -203,18 +129,9 @@
   "panels": {
     "mlxConversionSubtitle": "Prepare a local source, compare before and after stats, then convert into an MLX-ready output.",
     "selectSourceModel": "Select source model",
-    "discoverModels": "Discover models",
     "selectBenchmarkModel": "Select benchmark model",
     "loraAdapters": "LoRA adapters",
     "loraAdaptersFound": "{count, plural, one {# adapter found} other {# adapters found}}",
-    "editTemplate": "Edit template",
-    "newTemplate": "New template",
-    "noModelsMatchFilters": "No models match the current filters",
-    "savedOutputs": "Saved outputs",
-    "installedImageModels": "Installed image models",
-    "installedVideoModels": "Installed video models",
-    "plannedEngines": "Planned engines",
-    "plannedEnginesSubtitle": "Candidates we're evaluating for the first release",
     "modelStorage": "Model storage",
     "modelStorageSubtitle": "Redirect Hugging Face model downloads to a different drive. Useful when your system drive is filling up with 14-100 GB image and video checkpoints."
   },
@@ -268,9 +185,7 @@
       "requireApiAuthTooltip": "Turn off to let other programs (a web chat front end, curl, other apps) use /api and /v1 without the API key. Leave on for local-only use.",
       "requireApiToken": "Require the API key"
     },
-    "devLog": "Dev log",
     "noLogLines": "No log lines yet.",
-    "latest": "Latest",
     "testModal": {
       "title": "API test commands",
       "subtitle": "Copy these commands to test the server from a terminal.",
@@ -285,7 +200,6 @@
     "connect": {
       "title": "Connect your app",
       "subtitle": "OpenAI-compatible endpoint. Point any OpenAI SDK or compatible app at the base URL below with the API key above.",
-      "baseUrl": "Base URL",
       "python": "Python · openai",
       "javascript": "JavaScript · openai",
       "continueDev": "Continue.dev (config)",
@@ -1299,35 +1213,6 @@
     },
     "logPath": "Backend log: {path}"
   },
-  "imageDiscover": {
-    "sortLabel": {
-      "likes": "most liked first",
-      "downloads": "most downloads first"
-    }
-  },
-  "videoDiscover": {
-    "sortLabel": {
-      "likes": "most liked first",
-      "downloads": "most downloads first"
-    },
-    "status": {
-      "installing": "Installing"
-    }
-  },
-  "videoStudio": {
-    "safety": {
-      "reasonDangerOver": "The model needs ~{model} GB resident at the standard placement, but {platform} with {total} GB total only has ~{working} GB safely available. The runtime will fall back to sequential CPU offload automatically -- generation will succeed but each step will be a few times slower because submodules swap between CPU and {offloadDevice} memory each pass. For full-speed generation, pick a smaller model (LTX-Video is ~2 GB resident) or a machine with more memory.",
-      "reasonDangerNear": "The model needs ~{model} GB resident and this run peaks around ~{peak} GB. On {platform} with {total} GB total, that's above the high-risk threshold (~{highRisk} GB) and close to the estimated working set (~{working} GB). The runtime may engage CPU offload to make it fit -- lower the settings or pick a smaller model if you want full-speed generation.",
-      "reasonCaution": "The model needs ~{model} GB resident. On {platform} with {total} GB total, that's above the conservative comfort target (~{comfort} GB) but below the estimated working set (~{working} GB). Generation should fit; lower the settings if it becomes unstable."
-    }
-  },
-  "imageStudio": {
-    "safety": {
-      "reasonDangerOver": "The model needs ~{model} GB just to hold its weights + text encoder. On {platform} with {total} GB total, the estimated working set is ~{working} GB, so the model alone is already over that. Even small images would likely crash the backend. Try a smaller model (SD 1.5 is ~4 GB, SDXL ~13 GB) or a machine with more memory.",
-      "reasonDangerNear": "The model needs ~{model} GB just to hold its weights + text encoder, and this run peaks around ~{peak} GB. On {platform} with {total} GB total, that is above the high-risk threshold (~{highRisk} GB) and close to the estimated working set (~{working} GB). Generation is likely to crash the backend; lower the resolution or choose a smaller model.",
-      "reasonCaution": "The model needs ~{model} GB just to hold its weights + text encoder. On {platform} with {total} GB total, that is above the conservative comfort target (~{comfort} GB) but below the estimated working set (~{working} GB). Generation may run slowly or fail; lower the resolution if it becomes unstable."
-    }
-  },
   "rag": {
     "vectorTooltip": "Documents are searched by meaning using a local embedding model.",
     "semantic": "Semantic search",
@@ -1527,10 +1412,6 @@
     "finder": "Show in Finder",
     "explorer": "Show in Explorer",
     "files": "Show in Files"
-  },
-  "comingSoon": {
-    "music": "Music is coming soon.",
-    "storyboard": "Storyboard is coming soon."
   },
   "llamaCuda": {
     "description": "Runs GGUF chat models with CUDA {cuda} (llama.cpp {tag}) in place of the bundled Vulkan build: prompts are read faster, replies at about the same speed. The download includes the CUDA runtime.",

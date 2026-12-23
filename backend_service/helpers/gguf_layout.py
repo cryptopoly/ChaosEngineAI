@@ -184,17 +184,18 @@ def draft_gpu_bytes(sidecar: str | Path) -> int:
 
 
 def spec_draft_bytes(gguf: str | Path, repo: str | None = None) -> int:
-    """Card bytes of the drafter the loader adds with speculative decoding on: the pinned drafter when it is on
-    disk, else an ``mtp-`` / ``dflash-`` sidecar beside the GGUF (the engine's order), else the model's own MTP
-    layers; 0 without any."""
-    from backend_service.helpers.text_gguf import resolve_pinned_drafter, resolve_spec_sidecar
+    """Card bytes of the drafter the loader adds with speculative decoding on, in the engine's order: the pinned
+    drafter when it is on disk or a block drafter beside the GGUF, else the model's own MTP layers, else any other
+    sidecar; 0 without any."""
+    from backend_service.helpers.text_gguf import BLOCK_DRAFT_TYPES, resolve_pinned_drafter, resolve_spec_sidecar
 
     sidecar = resolve_pinned_drafter(repo, str(gguf)) or resolve_spec_sidecar(str(gguf))
-    if sidecar is not None:
-        return draft_gpu_bytes(sidecar[1])
-    # No sidecar: a model with built-in MTP layers drafts with them, so they load (``mtp_bytes``).
-    layout = gguf_layout(gguf)
-    return layout.mtp_bytes + _DRAFT_EXTRA_BYTES if layout is not None and layout.mtp_bytes else 0
+    if sidecar is None or sidecar[0] not in BLOCK_DRAFT_TYPES:
+        # A model with built-in MTP layers drafts with them, so they load (``mtp_bytes``).
+        layout = gguf_layout(gguf)
+        if layout is not None and layout.mtp_bytes:
+            return layout.mtp_bytes + _DRAFT_EXTRA_BYTES
+    return draft_gpu_bytes(sidecar[1]) if sidecar is not None else 0
 
 
 def gguf_param_count(path: str | Path) -> int | None:

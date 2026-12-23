@@ -231,6 +231,10 @@ _MTP_TENSOR_HINTS: tuple[str, ...] = (
 )
 
 
+# How GGUFs from before PR #22673 name the same heads.
+_GGUF_LEGACY_MTP_NAMES = ("mtp_decoder", "mtp_emb", "mtp_heads")
+
+
 def _read_safetensors_index(model_dir: _Path) -> dict[str, str] | None:
     """Return the weight_map from a sharded ``model.safetensors.index.json``."""
     index_path = model_dir / "model.safetensors.index.json"
@@ -275,18 +279,24 @@ def _read_single_safetensors_keys(model_dir: _Path) -> dict[str, str] | None:
     return {name: "model.safetensors" for name in header if name != "__metadata__"}
 
 
-def _gguf_has_nextn_tensors(path: _Path) -> bool:
-    """Whether a GGUF's own tensor list holds an MTP layer (``blk.N.nextn.*``).
+def _gguf_has_mtp_tensors(path: _Path) -> bool | None:
+    """Whether a GGUF's own tensor list holds MTP heads (``blk.N.nextn.*``, or the older names); None when its header
+    cannot be read.
 
-    A model with a long vocabulary writes ``nextn_predict_layers`` after the token list, past the 2 MB the quick
-    look reads (Qwen4-35B-A3B). The key alone is not enough there: a model whose MTP layer is published as a
-    sidecar may keep it, so the tensors decide. It is the model's last layer, so a split model has it in its last file.
+    The ``nextn_predict_layers`` key alone is not enough: a model whose MTP layer is published as a sidecar may keep
+    it, and llama-server does not start when it is asked to draft with heads that are not there. The heads are the
+    model's last layer, so a split model has them in its last file.
     """
     from backend_service.helpers.gguf_header import read_gguf_header
     from backend_service.helpers.gguf_layout import _shards
 
+    if read_gguf_header(path) is None:
+        return None
     headers = (read_gguf_header(shard) for shard in _shards(path))
-    return any(".nextn." in name for header in headers if header is not None for name, _dims, _size in header.tensors)
+    return any(
+        ".nextn." in name or name.startswith(_GGUF_LEGACY_MTP_NAMES)
+        for header in headers if header is not None for name, _dims, _size in header.tensors
+    )
 
 
 def model_has_mtp_tensors(path: str | None) -> bool | None:
@@ -306,28 +316,18 @@ def model_has_mtp_tensors(path: str | None) -> bool | None:
     p = _Path(path)
     if not p.exists():
         return None
-    # GGUF case: peek the model file for the MTP / Next-N markers.
-    # PR #22673 emits the metadata key ``<arch>.nextn_predict_layers``
-    # in the GGUF header (near the top, well under 2 MB), and ships
-    # tensor weights under ``blk.{N}.nextn.*``. Older drafts used
-    # ``mtp_decoder`` / ``mtp_emb`` / ``mtp_heads``. The metadata key
-    # is the cheapest reliable signal — it's emitted by PR #22673 only
-    # for MTP-bearing models and lives in the first few KB.
+    # GGUF case: the tensor list decides. A file whose header cannot be parsed gets a look for the names in its
+    # first 2 MB (PR #22673's metadata key and the names of older drafts).
     if p.is_file() and p.suffix.lower() == ".gguf":
+        found = _gguf_has_mtp_tensors(p)
+        if found is not None:
+            return found
         try:
             with p.open("rb") as fh:
                 head = fh.read(2 * 1024 * 1024)
         except OSError:
             return None
-        for needle in (
-            b"nextn_predict",       # PR #22673 metadata key
-            b"mtp_decoder",         # legacy / pre-merge naming
-            b"mtp_emb",
-            b"mtp_heads",
-        ):
-            if needle in head:
-                return True
-        return _gguf_has_nextn_tensors(p)
+        return any(needle in head for needle in (b"nextn_predict", b"mtp_decoder", b"mtp_emb", b"mtp_heads"))
 
     # MLX / safetensors case: look for the dedicated shard or any
     # ``mtp_*`` key in the index.

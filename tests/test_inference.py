@@ -245,9 +245,11 @@ class LlamaCppCommandTests(unittest.TestCase):
             write_gguf(Path(folder) / "without.gguf", [plain], {})
             write_gguf(Path(folder) / "split-00001-of-00002.gguf", [plain], {})
             write_gguf(Path(folder) / "split-00002-of-00002.gguf", [head], {})
+            write_gguf(Path(folder) / "key-only.gguf", [plain], {"llama.nextn_predict_layers": 1})
             self.assertEqual(drafts("with.gguf", "someone/Plain-Name-GGUF"), "draft-mtp")
             self.assertEqual(drafts("without.gguf", "ggml-org/Qwen3.6-27B-MTP-GGUF"), "ngram-mod")
             self.assertEqual(drafts("split-00001-of-00002.gguf", "someone/Plain-Name-GGUF"), "draft-mtp")
+            self.assertEqual(drafts("key-only.gguf", "ggml-org/Qwen3.6-27B-MTP-GGUF"), "ngram-mod")
 
     # ----- FU-089: drafter sidecars (DFlash / DFlash 2 / EAGLE-3 / MTP) -----
 
@@ -1713,7 +1715,7 @@ class LlamaStartupReviewTests(unittest.TestCase):
         without_fit = self._build(lambda _binary, option: option != "--fit")
         self.assertNotIn("--fit", without_fit)
 
-    def _load(self, *, fit: bool, wait_side_effect, abort_event=None):
+    def _load(self, *, fit: bool, wait_side_effect, abort_event=None, **more):
         engine = LlamaCppEngine(_review_capabilities())
         engine.abort_event = abort_event
         process = mock.Mock()
@@ -1737,7 +1739,7 @@ class LlamaStartupReviewTests(unittest.TestCase):
                 fused_attention=True, fit_model_in_memory=fit, context_tokens=8192,
             )
             try:
-                loaded = engine.load_model(**kwargs)
+                loaded = engine.load_model(**{**kwargs, **more})
             except RuntimeError as exc:
                 return engine, exc, popen
         return engine, loaded, popen
@@ -1750,6 +1752,29 @@ class LlamaStartupReviewTests(unittest.TestCase):
             self.assertEqual(retry[retry.index("--cache-type-k") + 1], "f16")
             self.assertEqual(retry[retry.index("--fit") + 1], "on" if fit else "off")
             self.assertEqual(loaded.fitModelInMemory, fit)
+
+    def test_a_model_that_does_not_start_with_its_draft_heads_starts_without_them(self):
+        """llama-server stops on heads it cannot draft with; the model itself must still load (B1614)."""
+        from tests.test_chat_memory_cuda import write_gguf
+
+        with tempfile.TemporaryDirectory() as folder:
+            model = Path(folder) / "model.gguf"
+            write_gguf(model, [("blk.0.attn_q.weight", [8, 8], 64), ("blk.1.nextn.eh_proj.weight", [8, 8], 64)], {})
+            for bits, fails, types in ((0, 1, ["draft-mtp", "ngram-mod"]), (8, 2, ["draft-mtp", "draft-mtp", "ngram-mod"])):
+                with self.subTest(bits=bits):
+                    _engine, loaded, popen = self._load(
+                        fit=True, wait_side_effect=[RuntimeError("failed to create MTP context")] * fails + [None],
+                        path=str(model), cache_bits=bits, speculative_decoding=True)
+                    commands = [call.args[0] for call in popen.call_args_list]
+                    self.assertEqual([c[c.index("--spec-type") + 1] for c in commands], types)
+                    self.assertEqual(loaded.specDraft["type"], "ngram-mod")
+                    self.assertEqual(loaded.cacheBits, bits)
+                    self.assertIn("runs without them", loaded.runtimeNote)
+            _engine, result, popen = self._load(
+                fit=True, wait_side_effect=RuntimeError("out of memory"), path=str(model), cache_bits=0,
+                speculative_decoding=True)
+            self.assertIn("out of memory", str(result))
+            self.assertEqual(popen.call_count, 2)
 
     def test_cancel_stops_the_f16_retry(self):
         import threading

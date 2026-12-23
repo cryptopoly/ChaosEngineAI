@@ -169,8 +169,8 @@ export function RuntimeControls({
   // llama.cpp model whose repo carries baked-in MTP heads. The backend
   // gates `--spec-type` on the same `speculativeDecoding` flag, so this
   // toggle binds to it too. Shown only for applicable models (FU-034).
-  // A name can say MTP while the file has no such heads: what the library scan read in it wins.
-  const ggufMtpModelSupported = isGgufBackend && selectedMtpHeads !== false && isMtpGgufRepo(selectedCanonicalRepo ?? selectedModelRef);
+  // What the library scan read in the file wins; the name counts only while the file has not been read.
+  const ggufMtpModelSupported = isGgufBackend && (selectedMtpHeads ?? isMtpGgufRepo(selectedCanonicalRepo ?? selectedModelRef));
   // FU-089: every llama.cpp model has a speculative lane now — baked-in
   // MTP heads, a drafter file beside the GGUF (mtp- / dflash- / dspark- /
   // eagle3-; DFlash 2 drafters are dflash- files), or the draft-free

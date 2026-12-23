@@ -84,7 +84,7 @@ class GgufMtpHeadsTests(unittest.TestCase):
             ("Model-MTP-GGUF.Q4_K_M.gguf", PLAIN, None, False),
             ("heads.gguf", HEADS, {"llama.nextn_predict_layers": 1}, True),
             ("tensors-only.gguf", HEADS, None, True),
-            ("key-only.gguf", PLAIN, {"llama.nextn_predict_layers": 1}, True),  # a first shard: its heads are in the last
+            ("key-only.gguf", PLAIN, {"llama.nextn_predict_layers": 1}, False),  # the heads are published as a sidecar
             ("legacy.gguf", [*PLAIN, ("mtp_emb.weight", [8, 8], 256)], None, True),
             ("other.gguf", [*PLAIN, ("blk.0.mtp_gate.weight", [8, 8], 256)], None, False),
         ):

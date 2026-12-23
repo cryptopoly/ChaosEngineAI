@@ -404,6 +404,7 @@ def _speculative_args(
     resolved_gguf: str | None,
     path: str | None,
     repo: str,
+    draft_free: bool = False,
 ) -> tuple[list[str], str | None]:
     """llama-server speculative-decoding flags for a GGUF load.
 
@@ -423,6 +424,8 @@ def _speculative_args(
 
     Each type is gated on the binary listing it in ``--help``; an older
     llama-server gets standard decode plus a note, never a startup error.
+    ``draft_free`` goes straight to 4, for a model that did not start with its
+    drafter or heads.
     """
     from backend_service.helpers.text_gguf import (  # noqa: PLC0415
         BLOCK_DRAFT_TYPES,
@@ -458,8 +461,10 @@ def _speculative_args(
             f"{Path(sidecar_path).name})."
         )
 
-    sidecar = resolve_pinned_drafter(repo, resolved_gguf) or resolve_spec_sidecar(resolved_gguf)
+    sidecar = None if draft_free else resolve_pinned_drafter(repo, resolved_gguf) or resolve_spec_sidecar(resolved_gguf)
     sidecar_note: str | None = None
+    if draft_free:
+        sidecar_note = "The model did not start with its drafter or built-in draft heads, so it runs without them."
     if sidecar is not None and not supports(sidecar[0]):
         sidecar_note = (
             f"Found drafter {Path(sidecar[1]).name} but the installed "
@@ -476,7 +481,7 @@ def _speculative_args(
     # repo's name only when there is no file to read.
     tensor_probe = model_has_mtp_tensors(resolved_gguf or path)
     has_mtp_tensors = tensor_probe if tensor_probe is not None else is_mtp_gguf_repo(repo)
-    if has_mtp_tensors and supports("draft-mtp"):
+    if has_mtp_tensors and supports("draft-mtp") and not draft_free:
         n_max = get_mtp_draft_n(repo) or 2
         return ["--spec-type", "draft-mtp", "--spec-draft-n-max", str(n_max)], (
             f"MTP speculative decoding active (draft-mtp, spec-draft-n-max={n_max}). "
@@ -859,6 +864,7 @@ class LlamaCppEngine(BaseInferenceEngine):
         model_ref: str = "",
         moe_cpu_layers: int | None = None,
         vision: bool = False,
+        draft_free: bool = False,
     ) -> tuple[list[str], str | None, bool, str | None]:
         """Build the llama-server command line.
 
@@ -1053,6 +1059,7 @@ class LlamaCppEngine(BaseInferenceEngine):
                 resolved_gguf=resolved_gguf,
                 path=path,
                 repo=canonical_repo or runtime_target or model_ref or path or "",
+                draft_free=draft_free,
             )
             command.extend(spec_args)
             if spec_note:
@@ -1103,7 +1110,7 @@ class LlamaCppEngine(BaseInferenceEngine):
         moe_cpu_layers: int | None = None,
         vision: bool = False,
     ) -> LoadedModelInfo:
-        """Start llama-server, retrying at f16 when a quantized cache fails.
+        """Start llama-server, retrying at f16 when a quantized cache fails, and then without the drafter.
 
         A cancel stops the retry chain too, instead of starting the f16 fallback for a load nobody wants any more.
         """
@@ -1153,12 +1160,12 @@ class LlamaCppEngine(BaseInferenceEngine):
         # cover. The two-level chain is shorter to reason about and the
         # behaviour at the boundary is unchanged for users.
         cache_strategy = _strategy_registry.resolve_legacy_id(cache_strategy)
-        attempts: list[tuple[str, bool, bool]] = [(cache_strategy, fit_model_in_memory, False)]
+        attempts: list[tuple[str, bool, bool, bool]] = [(cache_strategy, fit_model_in_memory, False, False)]
         native_quantized = cache_strategy == "native" and native_llama_cache_type(cache_bits) != "f16"
         if cache_strategy != "native" or native_quantized:
             # Keep the user's Fit in memory choice on the f16 retry: turning it off made the retry load with
             # llama.cpp's own defaults, which can overfill the GPU the first attempt was fitted to.
-            attempts.append(("native", fit_model_in_memory, True))
+            attempts.append(("native", fit_model_in_memory, True, False))
         last_error: str | None = None
 
         attempt_mmproj_path: str | None = None
@@ -1167,7 +1174,7 @@ class LlamaCppEngine(BaseInferenceEngine):
                 self._cleanup_process()
                 raise RuntimeError("Model load cancelled.")
 
-        for strategy_id, fit_enabled, is_fallback in attempts:
+        for strategy_id, fit_enabled, is_fallback, draft_free in attempts:
             _check_abort()
             strategy = _strategy_registry.get(strategy_id) or _strategy_registry.default()
             command, attempt_note, prevalidation_fallback, attempt_mmproj_path = self._build_command(
@@ -1184,6 +1191,7 @@ class LlamaCppEngine(BaseInferenceEngine):
                 model_ref=model_ref,
                 moe_cpu_layers=moe_cpu_layers,
                 vision=vision,
+                draft_free=draft_free,
             )
 
             # Read by the Activity view's detail row (D-88); never show the API key there.
@@ -1230,6 +1238,11 @@ class LlamaCppEngine(BaseInferenceEngine):
                     )
                 self._cleanup_process()
                 _check_abort()
+                # llama-server cannot draft with the heads of every architecture, and stops when a drafter does not
+                # suit the model. That must not keep the model itself from starting: one more try, drafting without.
+                drafts_with = (_spec_draft_fields(command) or {}).get("type") or ""
+                if drafts_with.startswith("draft-") and attempts[-1][:3] == (strategy_id, fit_enabled, is_fallback):
+                    attempts.append((cache_strategy, fit_model_in_memory, False, True))
         else:
             raise RuntimeError(last_error or "llama.cpp server failed to start.")
 

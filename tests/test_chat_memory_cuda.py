@@ -146,6 +146,11 @@ class GgufLayoutTests(unittest.TestCase):
                 "nemotron_h_moe.nextn_predict_layers": 1})
             layout = gguf_layout(model)
             draft = spec_draft_bytes(model)
+            # The engine drafts with the model's own heads before an mtp- file beside it, so that file does not count.
+            write_gguf(Path(tmp) / "mtp-model.gguf", [("blk.1.nextn.eh_proj.weight", [8, 8], 999999)],
+                       {"general.architecture": "nemotron_h_moe", "nemotron_h_moe.block_count": 2,
+                        "nemotron_h_moe.nextn_predict_layers": 1})
+            self.assertEqual(spec_draft_bytes(model), draft)
         self.assertEqual(layout.mtp_bytes, 8192 + 2048)
         self.assertEqual(layout.gpu_bytes, 4096 + 8192)
         self.assertEqual(layout.expert_bytes_by_layer, (8192,))

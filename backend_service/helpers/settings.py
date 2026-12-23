@@ -91,6 +91,17 @@ def _save_data_location(target: Path) -> None:
     write_json_atomic(Path.home() / ".chaosengine" / ".location.json", {"dataDirectory": str(target)})
 
 
+# Where ``write_atomic`` saves in the data folder, and where in ``~/.chaosengine`` only. Not the notes in the folders of
+# downloaded models (``hub_selection``): those folders are the user's.
+_SAVED_IN_DATA = (
+    ".", "agent_jobs", "html-challenges/*", "storyboards/*/exports", "storyboards/*/cache/peaks", "storyboards/*/cache/render",
+)
+_SAVED_IN_PROFILE = (
+    "voice", "voice/library", "music", "music/library", "music/checkpoints", "music/tmp/*", "skills/*", "cache/video-upscale/*",
+    "addons/video-upscale", "addons/video-upscale-quality", "bin/ffmpeg", "sdcpp-installed-by-app", "tensorfold-native",
+)
+
+
 class DataLocation:
     """Resolves where ChaosEngineAI persists user data.
 
@@ -116,7 +127,11 @@ class DataLocation:
         finish_move(self.data_dir)
         # API keys stay in the user profile even when the data folder moves.
         keep_secrets_in(self.settings_path, self.bootstrap_dir)
-        threading.Thread(target=remove_leftovers, args=({self.data_dir, self.bootstrap_dir},), name="save-leftovers", daemon=True).start()
+        threading.Thread(target=self.remove_leftovers, name="save-leftovers", daemon=True).start()
+
+    def remove_leftovers(self) -> int:
+        """Clear what killed saves left. ``~/.chaosengine`` may hold data from before a move to another folder too."""
+        return remove_leftovers({self.data_dir: _SAVED_IN_DATA, self.bootstrap_dir: (*_SAVED_IN_DATA, *_SAVED_IN_PROFILE)})
 
     @property
     def settings_path(self) -> Path:

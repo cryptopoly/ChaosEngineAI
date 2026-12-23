@@ -6,14 +6,18 @@ of its own (two saves at once must not write into, or rename away, each other's 
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
 import re
+import stat
 import time
 import uuid
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from contextlib import suppress
 from pathlib import Path
 from typing import TypeVar
+
+logger = logging.getLogger(__name__)
 
 # Windows refuses to replace a file another thread or program has open, and to open one being replaced.
 _BUSY_ATTEMPTS = 40
@@ -58,27 +62,50 @@ def write_atomic(path: Path, data: str | bytes, *, private: bool = False) -> Non
         raise
 
 
-def remove_leftovers(folders: Iterable[Path | str], levels: int = 2) -> None:
-    """Delete what saves that were killed left in ``folders`` and ``levels`` of folders below: it can hold whole chats.
+def remove_leftovers(places: Mapping[Path, Iterable[str]]) -> int:
+    """Delete what saves that were killed left behind, and return how many there were: such a file can hold whole chats.
 
-    Only files with the name ``write_atomic`` gives and older than a day, so none that is being written. No link is
-    followed or deleted, and what cannot be read or deleted stays.
+    ``places`` names the folders by the one they are in, ``.`` for that itself and ``*`` for any one name:
+    ``{data: [".", "storyboards/*/exports"]}``. No other folder is looked at. Only a file with the name ``write_atomic``
+    gives and older than a day goes, so none that is being written. No link inside a place is followed or deleted, and
+    what cannot be read or deleted stays: this never raises.
     """
-    for folder in folders:
-        below: list[str] = []
-        with suppress(OSError):
-            with os.scandir(folder) as found:
-                entries = list(found)
-            for entry in entries:
-                with suppress(OSError):
-                    if entry.is_dir(follow_symlinks=False):
-                        if not getattr(entry.stat(follow_symlinks=False), "st_reparse_tag", 0):  # a junction on Windows
-                            below.append(entry.path)
-                    elif _LEFTOVER.fullmatch(entry.name) and entry.is_file(follow_symlinks=False) \
-                            and time.time() - entry.stat(follow_symlinks=False).st_mtime > _LEFTOVER_AGE_S:
-                        os.unlink(entry.path)
-        if levels:
-            remove_leftovers(below, levels - 1)
+    count = 0
+    for folder in [folder for root, names in places.items() for name in names for folder in _folders(root, name)]:
+        for name in filter(_LEFTOVER.fullmatch, _names_in(folder)):
+            with suppress(OSError):
+                path = os.path.join(folder, name)
+                info = os.lstat(path)
+                if stat.S_ISREG(info.st_mode) and time.time() - info.st_mtime > _LEFTOVER_AGE_S:
+                    os.unlink(path)
+                    count += 1
+    # The server shows warnings only: a start with nothing to delete adds no line to its output.
+    logger.log(logging.WARNING if count else logging.INFO, "Unfinished files of saves that were killed, deleted: %d", count)
+    return count
+
+
+def _folders(root: Path, name: str) -> list[str]:
+    """The folders called ``name`` (see ``remove_leftovers``) in ``root``, without those that only a link leads to."""
+    found = [str(root)]
+    for part in Path(name).parts:
+        found = [path for folder in found for one in (_names_in(folder) if part == "*" else [part])
+                 if _is_own_folder(path := os.path.join(folder, one))]
+    return found
+
+
+def _is_own_folder(path: str) -> bool:
+    try:
+        info = os.lstat(path)
+    except OSError:
+        return False
+    return stat.S_ISDIR(info.st_mode) and not getattr(info, "st_reparse_tag", 0)  # a junction on Windows
+
+
+def _names_in(folder: str) -> list[str]:
+    try:
+        return os.listdir(folder)
+    except OSError:
+        return []
 
 
 def sha256_file(path: Path) -> str:

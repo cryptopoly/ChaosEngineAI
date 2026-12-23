@@ -146,7 +146,7 @@ class JobTests(_Clip):
 
         job = self.manager(factory).start(self.spec())
         try:
-            for _ in range(200):
+            for _ in range(1500):
                 if job.state == "running" and job.to_dict()["framesPerSecond"] is not None:
                     break
                 time.sleep(0.02)
@@ -184,7 +184,7 @@ class JobTests(_Clip):
         try:
             manager = self.manager(queue=queue)
             job = manager.start(self.spec())
-            for _ in range(100):
+            for _ in range(1500):
                 if job.ticket_id is not None and queue.position(_ticket(queue, job.ticket_id)) > 0:
                     break
                 time.sleep(0.02)

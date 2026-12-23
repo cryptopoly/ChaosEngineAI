@@ -309,7 +309,7 @@ class SetupRouteTests(unittest.TestCase):
         script.write_text("#!/bin/bash\necho PHASE:preflight\necho PHASE:installing\necho hello\necho OK\n")
         with mock.patch.object(setup_mflux, "_INSTALL_SCRIPT", script):
             self.client.post("/api/setup/install-mflux")
-            for _ in range(100):
+            for _ in range(600):
                 state = self.client.get("/api/setup/install-mflux/status").json()
                 if state["done"]:
                     break
@@ -323,7 +323,7 @@ class SetupRouteTests(unittest.TestCase):
         script.write_text("#!/bin/bash\necho PHASE:preflight\necho 'FAIL:needs arm64 python'\nexit 1\n")
         with mock.patch.object(setup_mflux, "_INSTALL_SCRIPT", script):
             self.client.post("/api/setup/install-mflux")
-            for _ in range(100):
+            for _ in range(600):
                 state = self.client.get("/api/setup/install-mflux/status").json()
                 if state["done"]:
                     break

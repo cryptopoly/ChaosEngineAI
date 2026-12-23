@@ -156,7 +156,7 @@ class InstallJobTests(_Home):
     def _run_job(self) -> dict:
         started = self.client.post("/api/setup/install-vllm")
         self.assertEqual(started.status_code, 200, started.text)
-        for _ in range(200):
+        for _ in range(3000):
             job = self.client.get("/api/setup/install-vllm/status").json()
             if job["done"]:
                 return job

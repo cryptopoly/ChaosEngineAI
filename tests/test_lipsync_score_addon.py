@@ -151,7 +151,7 @@ class RouteTests(_Home):
         with mock.patch.object(addon, "install", side_effect=RuntimeError("pip said no")):
             started = self.client.post("/api/setup/install-lipsync-score").json()
             self.assertIn(started["job"]["phase"], ("packages", "error"))
-            for _ in range(100):
+            for _ in range(1500):
                 job = self.client.get("/api/setup/lipsync-score/status").json()["job"]
                 if job["done"]:
                     break

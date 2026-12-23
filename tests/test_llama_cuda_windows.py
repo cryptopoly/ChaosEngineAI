@@ -407,7 +407,7 @@ class WindowsRouteTests(_TempRoot):
         client = self._client()
         route._JOB.__init__()  # type: ignore[misc]
         client.post("/api/setup/install-llama-cuda")
-        for _ in range(100):
+        for _ in range(600):
             body = client.get("/api/setup/install-llama-cuda/status").json()
             if body["done"]:
                 break

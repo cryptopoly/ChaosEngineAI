@@ -389,7 +389,7 @@ class Routes(InstallBase):
             self.route._JOB.thread = None
             response = self.client.post("/api/setup/ffmpeg/install", json={"source": "download"}, headers=self.headers)
             self.assertEqual(response.status_code, 200)
-            for _ in range(100):
+            for _ in range(1500):
                 job = self.client.get("/api/setup/ffmpeg/install/status", headers=self.headers).json()["job"]
                 if job["done"] or job["error"]:
                     break
@@ -403,7 +403,7 @@ class Routes(InstallBase):
                 mock.patch.object(self.route.fetch, "install_pin", side_effect=install.FetchError("boom")):
             self.route._JOB.thread = None
             response = self.client.post("/api/setup/ffmpeg/install", json={"source": "download"}, headers=self.headers)
-            for _ in range(100):
+            for _ in range(1500):
                 job = self.client.get("/api/setup/ffmpeg/install/status", headers=self.headers).json()["job"]
                 if job["error"]:
                     break

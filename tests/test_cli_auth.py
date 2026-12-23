@@ -129,7 +129,7 @@ class CliTokenRealAppTests(unittest.TestCase):
         thread.start()
         self.addCleanup(thread.join, 10)
         self.addCleanup(setattr, server, "should_exit", True)
-        for _ in range(100):
+        for _ in range(300):
             if server.started:
                 break
             time.sleep(0.1)

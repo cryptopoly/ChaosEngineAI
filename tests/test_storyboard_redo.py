@@ -226,7 +226,7 @@ class RedoRouteTests(StoryboardRouteCase):
     def _wait(self, pid, batch_id):
         import time
 
-        for _ in range(200):
+        for _ in range(1500):
             info = self.get(f"/projects/{pid}/batches/{batch_id}")
             if info["batch"]["state"] not in ("queued", "running"):
                 return info

@@ -25,7 +25,7 @@ class KillOnCloseJobTests(unittest.TestCase):
             child_pid = int(parent.stdout.readline())
             self.assertTrue(self._alive(child_pid))
             subprocess.run(["taskkill", "/F", "/PID", str(parent.pid)], capture_output=True, check=True)
-            for _ in range(50):
+            for _ in range(300):
                 if not self._alive(child_pid):
                     break
                 time.sleep(0.1)

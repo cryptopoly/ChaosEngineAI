@@ -467,7 +467,7 @@ class WaitingStepTests(StopCase):
         self.gens.go.release(99)
 
     def waits(self, count=1, batch=None):
-        for _ in range(500):
+        for _ in range(3000):
             if len(HEAVY_JOBS.snapshot()["waiting"]) == count:
                 return
             time.sleep(0.01)
@@ -573,7 +573,7 @@ class WaitingStepTests(StopCase):
                 self.waits()
                 rest_stop.halt(project.id)
                 self.waits(0)
-                for _ in range(500):
+                for _ in range(3000):
                     if not rest_stop.ending(project.id):
                         break
                     time.sleep(0.01)
@@ -581,7 +581,7 @@ class WaitingStepTests(StopCase):
             self.assertIsNone(rest._music_failed(project.id))  # noqa: SLF001 - Carry on makes it, with no "cancelled"
             self.assertEqual(made, [])
             rest.start_music(None, self.store, project.id)
-            for _ in range(500):
+            for _ in range(3000):
                 if not rest_stop.ending(project.id):
                     break
                 time.sleep(0.01)

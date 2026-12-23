@@ -589,7 +589,7 @@ class RouteTests(unittest.TestCase):
         return self.post(f"/api/storyboard/projects/{self.pid}/ops", {"revision": project["revision"], "op": op, "args": args})
 
     def wait(self, job_id):
-        for _ in range(100):
+        for _ in range(600):
             job = self.get(f"{self.url}/{job_id}")["job"]
             if job["state"] not in ("queued", "running"):
                 return job

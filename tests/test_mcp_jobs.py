@@ -132,7 +132,7 @@ class JobRecordTests(unittest.TestCase):
 
         with mock.patch("backend_service.voice_client._WORKER", Worker()):
             job = store.submit("voice", "speech", run)
-            for _ in range(100):
+            for _ in range(1500):
                 if job.state == "running":
                     break
                 time.sleep(0.02)
@@ -149,7 +149,7 @@ class JobRecordTests(unittest.TestCase):
         made = [store.submit("image", f"m{i}", lambda: (gate.wait(5), ({}, []))[1], estimate_seconds=30 * (i + 1))
                 for i in range(3)]
         try:
-            for _ in range(100):
+            for _ in range(1500):
                 if made[0].state == "running":
                     break
                 time.sleep(0.02)

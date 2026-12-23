@@ -301,8 +301,13 @@ def _shape_ltx2_kwargs(kwargs: dict[str, Any], config: VideoGenerationConfig, pi
 
     Video and sound are made together; guidance is the pipeline's own multi-term scheme, so the CFG decay that Wan and
     LTX-Video use is off (``build_pipeline_kwargs`` sets that flag). The distilled model is told to run its fixed
-    8-step schedule at guidance 1 and gets no negative prompt (it would be ignored at guidance 1).
+    8-step schedule at guidance 1 and gets no negative prompt (it would be ignored at guidance 1). One pass per step
+    needs all six guidance terms off: the pipeline's own defaults for the other five run the model four times.
+
+    Two switches bring the old behaviour back, for a comparison at the same seed: ``CHAOSENGINE_LTX2_EXTRA_PASSES=1``
+    (the four passes) and ``CHAOSENGINE_LTX25_NO_BOS=1`` (LTX-2.5 without its start token).
     """
+    from backend_service.video_runtime.ltx25_loader import is_ltx25_repo
     from backend_service.video_runtime.repos import is_ltx2_distilled_repo
 
     kwargs["frame_rate"] = float(config.fps)
@@ -316,11 +321,19 @@ def _shape_ltx2_kwargs(kwargs: dict[str, Any], config: VideoGenerationConfig, pi
         kwargs["sigmas"] = list(DISTILLED_SIGMA_VALUES)
         kwargs["num_inference_steps"] = 8
         kwargs["guidance_scale"] = 1.0
+        if os.environ.get("CHAOSENGINE_LTX2_EXTRA_PASSES") != "1":
+            kwargs.update(audio_guidance_scale=1.0, stg_scale=0.0, audio_stg_scale=0.0, modality_scale=1.0,
+                          audio_modality_scale=1.0)
         kwargs.pop("negative_prompt", None)
     elif "negative_prompt" not in kwargs:
         from diffusers.pipelines.ltx2.utils import DEFAULT_NEGATIVE_PROMPT  # noqa: PLC0415
 
         kwargs["negative_prompt"] = DEFAULT_NEGATIVE_PROMPT
+    # LTX-2.5's pipeline leaves out the start token its text encoder expects (diffusers issue 15592). Only the pipeline
+    # sees it: the saved prompt is ``config.prompt``.
+    prompt = config.prompt.strip()
+    if is_ltx25_repo(config.repo) and not prompt.startswith("<bos>") and os.environ.get("CHAOSENGINE_LTX25_NO_BOS") != "1":
+        kwargs["prompt"] = f"<bos>{prompt}"
     if pipeline_cls == "LTX2ImageToVideoPipeline":
         if not config.startImagePath:
             raise RuntimeError("This run loaded the image-to-video pipeline but has no start image.")

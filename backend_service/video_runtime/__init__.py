@@ -602,8 +602,8 @@ class DiffusersVideoEngine:
         variant_parts = [repo]
         if end_image:
             variant_parts.append("cond")
-        elif image_input:
-            variant_parts.append("i2v")
+        elif image_input and IMAGE_TO_VIDEO_REGISTRY.get(repo, {}).get("class_name") != PIPELINE_REGISTRY.get(repo, {}).get("class_name"):
+            variant_parts.append("i2v")  # one class for both (Kandinsky 6.0) is not loaded again
         if gguf_file:
             variant_parts.append(f"gguf={gguf_file}")
         elif use_nf4:

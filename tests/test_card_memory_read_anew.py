@@ -23,7 +23,7 @@ class ReadAnewTests(unittest.TestCase):
         gpu.reset_vram_total_cache()
         self.addCleanup(gpu.reset_vram_total_cache)
         for target, value in (
-            ("backend_service.helpers.hardware_class.host_hardware_class", lambda: SimpleNamespace(kind="cuda", unified=False)),
+            ("backend_service.helpers.hardware_class.host_hardware_class", lambda: SimpleNamespace(kind="cuda", unified=False, usable_gb=24.0)),
             ("backend_service.helpers.gpu._monitor", SimpleNamespace(snapshot=lambda: {"vram_total_gb": 24.0, "vram_used_gb": self.used})),
         ):
             patcher = mock.patch(target, value)
@@ -81,6 +81,32 @@ class ReadAnewTests(unittest.TestCase):
                 mock.patch.object(memory_gate, "snapshot_memory_signals", return_value=(60.0, 10.0)), \
                 self.assertRaisesRegex(HTTPException, "4.0 GB is free"):
             _cuda_gate(request, {"repo": "a/lip-sync-model"})
+
+    def test_whether_a_picture_or_a_clip_may_start(self) -> None:
+        import backend_service.app  # noqa: F401, PLC0415 - the route modules can only be imported after it
+        from backend_service.models import ImageGenerationRequest
+        from backend_service.routes.images import _generate_image_locked
+        from backend_service.routes.video import _video_memory_gate
+
+        refusal = {"code": "no_room", "message": "No room.", "say": {}}
+        repo = "a/model"
+        row = {"id": repo, "repo": repo, "name": "Model"}
+        request = mock.MagicMock()
+        request.app.state.chaosengine.image_runtime.loaded_repo = None
+        request.app.state.chaosengine.video_runtime.capabilities.return_value = {}
+        starts = {
+            "gate_image_generation": lambda: _generate_image_locked(request, ImageGenerationRequest(modelId=repo, prompt="p")),
+            "gate_video_generation": lambda: _video_memory_gate(request, row, "video generation"),
+        }
+        for gate, start in starts.items():
+            with self.subTest(gate):
+                self._poll_then_use(20.0)
+                with mock.patch.object(memory_gate, gate, return_value=refusal) as asked, \
+                        mock.patch("backend_service.routes.images._find_image_variant", return_value=row), \
+                        mock.patch("backend_service.helpers.chat_room.make_room", return_value=False), \
+                        self.assertRaises(HTTPException):
+                    start()
+                self.assertEqual(asked.call_args.kwargs["size_available_gb"], 4.0)
 
     def test_the_card_that_asks_before_a_render(self) -> None:
         """Its figure stays on the screen until the user has decided."""

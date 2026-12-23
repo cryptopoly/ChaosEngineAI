@@ -1602,7 +1602,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "ggufFile": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q8_0.gguf",
                 "minContextTokens": 16384,
                 "capabilities": ["reasoning", "agents", "tool-use"],
-                "note": "Canonical ggml-org Q8_0. Its mtp- drafter sidecar isn't wired yet, so it runs standard decode.",
+                "note": "Canonical ggml-org Q8_0. Its draft files (4.7 GB more) come with it and are used when Speculative decoding is on.",
                 "contextWindow": "262K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
@@ -3741,8 +3741,8 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         "description": (
             "Muse Glimmer is distilled from Muse Spark for agentic work on consumer hardware: multi-step "
             "reasoning, tool use, image input and recovery from failed steps, in 100+ languages. The "
-            "official GGUF ships an mmproj for images and a DFlash draft model that llama.cpp picks up "
-            "for speculative decoding. Apache 2.0."
+            "official GGUFs ship an mmproj for images; the first version also has a DFlash draft model that "
+            "llama.cpp picks up for speculative decoding. Apache 2.0."
         ),
         "updatedLabel": "Released Dec 2026",
         "popularityLabel": "Trending",
@@ -3753,8 +3753,8 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         "readme": [
             "Muse Glimmer 30B is distilled from Muse Spark for agents on consumer hardware: reasoning, tool use and image input.",
             (
-                "The official Q4_K_M GGUF ships an mmproj for images and a DFlash draft model; llama.cpp uses the "
-                "draft for speculative decoding."
+                "Its official Q4_K_M GGUF ships an mmproj for images and a DFlash draft model; llama.cpp uses the "
+                "draft for speculative decoding. Muse Glimmer 1.5's draft model is left out: replies were slower with it."
             ),
             "It reasons even with Thinking Off. Apache 2.0.",
             (
@@ -3770,20 +3770,21 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 # Run 2026-12-20 on the M4 Max through the app (b13549, 8K context, f16 KV): loads in 4 to 8 s, about
                 # 25 to 27 tok/s; the dflash- drafter loads but decodes slower there (21 to 23 tok/s). Answers a bat-and-ball
                 # check correctly after about 1,000 tokens of thinking. Not yet run on CUDA; image input not tried.
+                # The drafter is neither downloaded nor run (``text_gguf.SIDECAR_KINDS_SKIPPED``), so it is not in sizeGb.
                 "id": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
                 "licence": licences.APACHE_2_0,
                 "name": "Muse Glimmer 1.5 30B GGUF (official INT4 Q4_K)",
                 "repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
                 "link": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
                 "paramsB": 29.6,
-                "sizeGb": 19.2,
+                "sizeGb": 17.4,
                 "format": "GGUF",
                 "quantization": "Q4_K",
                 "ggufFile": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision", "multilingual"],
                 "note": (
-                    "Official GGUF (15.7 GB) plus mmproj (1.7 GB) for images and a DFlash 2 drafter (1.9 GB) for "
-                    "Speculative decoding. Needs llama.cpp b13549 or newer. Apache 2.0 with Meta's usage policy."
+                    "Official GGUF (15.7 GB) plus mmproj (1.7 GB) for images. Needs llama.cpp b13549 or newer. "
+                    "Apache 2.0 with Meta's usage policy."
                 ),
                 "contextWindow": "1M",
                 "launchMode": "direct",
@@ -3978,7 +3979,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
         "defaultVariantId": "ggml-org/gpt-oss-20b-GGUF",
         "readme": [
             "Both sizes are mixture-of-experts models whose weights are already stored in MXFP4, so the downloads are small for their size.",
-            "Reasoning effort (low, medium, high) is set in the chat template. The GGUF repos also hold small draft files for speculative decoding; the app downloads only the main file.",
+            "Reasoning effort (low, medium, high) is set in the chat template. The 20B GGUF comes with a small draft file for speculative decoding.",
         ],
         "variants": [
             {
@@ -4000,12 +4001,13 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "releaseDate": "2025-08",
             },
             {
-                "id": "ggml-org/gpt-oss-120b-GGUF",
+                # The official conversion is one file of 63.4 GB, over the 50 GB the app can download; this one is in two.
+                "id": "bartowski/openai_gpt-oss-120b-GGUF",
                 "licence": licences.APACHE_2_0,
                 "name": "gpt-oss 120B GGUF",
-                "repo": "ggml-org/gpt-oss-120b-GGUF",
-                "link": "https://huggingface.co/ggml-org/gpt-oss-120b-GGUF",
-                "ggufFile": "gpt-oss-120b-MXFP4.gguf",
+                "repo": "bartowski/openai_gpt-oss-120b-GGUF",
+                "link": "https://huggingface.co/bartowski/openai_gpt-oss-120b-GGUF",
+                "ggufFile": "openai_gpt-oss-120b-MXFP4_MOE/openai_gpt-oss-120b-MXFP4_MOE-00001-of-00002.gguf",
                 "paramsB": 117.0,
                 "sizeGb": 63.4,
                 "format": "GGUF",

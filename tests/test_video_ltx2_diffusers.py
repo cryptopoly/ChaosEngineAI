@@ -1,6 +1,7 @@
 """LTX-2.3 on diffusers (NVIDIA): pipeline choice, arguments, pictures, and the sound that goes into the mp4."""
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -31,6 +32,11 @@ from backend_service.video_runtime.types import VideoGenerationConfig
 
 DISTILLED_NF4 = "OzzyGT/LTX-2.3-Distilled-bnb-nf4"
 DEV_BF16 = "diffusers/LTX-2.3-Diffusers"
+LTX25 = "Lightricks/LTX-2.5-Diffusers"
+PIPELINES = ("LTX2Pipeline", "LTX2ImageToVideoPipeline", "LTX2ConditionPipeline")
+# What makes the pipeline run the model once per step; its own defaults are 7.0, 1.0, 1.0, 3.0 and 3.0.
+ONE_PASS = {"audio_guidance_scale": 1.0, "stg_scale": 0.0, "audio_stg_scale": 0.0, "modality_scale": 1.0,
+            "audio_modality_scale": 1.0}
 
 
 def _config(repo: str = DISTILLED_NF4, start=None, end=None, **extra) -> VideoGenerationConfig:
@@ -161,6 +167,64 @@ class ArgumentTests(unittest.TestCase):
         self.assertEqual(kwargs["frame_rate"], 24.0)
         self.assertEqual(kwargs["image_crf"], 0)  # the pictures are compressed here, not by the pipeline (PyAV)
         self.assertFalse(kwargs["__cfg_decay"])
+
+    def _every_pipeline(self, repo: str):
+        still = str(_png(self.dir / "s.png"))
+        for name in PIPELINES:
+            config = _config(repo, start=None if name == "LTX2Pipeline" else still)
+            yield name, config, build_pipeline_kwargs(config, None, _pipeline(name))
+
+    def test_the_distilled_model_runs_one_pass_per_step(self) -> None:
+        for repo in (DISTILLED_NF4, "diffusers/LTX-2.3-Distilled-Diffusers", LTX25):
+            for name, _config_used, kwargs in self._every_pipeline(repo):
+                with self.subTest(repo=repo, pipeline=name):
+                    self.assertEqual({key: kwargs.get(key) for key in ONE_PASS}, ONE_PASS)
+
+    def test_the_dev_model_keeps_the_pipelines_own_guidance(self) -> None:
+        for name, _config_used, kwargs in self._every_pipeline(DEV_BF16):
+            with self.subTest(name):
+                self.assertFalse(set(ONE_PASS) & set(kwargs))
+
+    def test_one_switch_brings_the_extra_passes_back(self) -> None:
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_LTX2_EXTRA_PASSES": "1"}):
+            for name, _config_used, kwargs in self._every_pipeline(DISTILLED_NF4):
+                with self.subTest(name):
+                    self.assertFalse(set(ONE_PASS) & set(kwargs))
+                    self.assertEqual(kwargs["guidance_scale"], 1.0)
+
+    def test_the_pinned_diffusers_knows_every_argument(self) -> None:
+        """Read from the installed source: importing the pipelines needs transformers."""
+        import ast
+        import importlib.util
+
+        spec = importlib.util.find_spec("diffusers")
+        if spec is None or not spec.submodule_search_locations:
+            self.skipTest("diffusers is not installed here")
+        folder = Path(next(iter(spec.submodule_search_locations))) / "pipelines" / "ltx2"
+        for file in ("pipeline_ltx2.py", "pipeline_ltx2_image2video.py", "pipeline_ltx2_condition.py"):
+            with self.subTest(file):
+                tree = ast.parse((folder / file).read_text(encoding="utf-8"))
+                call = next(node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == "__call__")
+                self.assertLessEqual(set(ONE_PASS) | {"guidance_scale"}, {arg.arg for arg in call.args.args})
+
+    def test_ltx_2_5_gets_its_start_token_and_the_saved_prompt_does_not(self) -> None:
+        for name, config, kwargs in self._every_pipeline(LTX25):
+            with self.subTest(name):
+                self.assertEqual(kwargs["prompt"], "<bos>waves")
+                self.assertEqual(config.prompt, "waves")
+
+    def test_a_prompt_that_has_the_start_token_is_left_as_it_is(self) -> None:
+        config = VideoGenerationConfig(**{**_config(LTX25).__dict__, "prompt": " <bos>waves"})
+        self.assertEqual(build_pipeline_kwargs(config, None, _pipeline("LTX2Pipeline"))["prompt"], " <bos>waves")
+
+    def test_ltx_2_3_gets_no_start_token(self) -> None:
+        for repo in (DISTILLED_NF4, "diffusers/LTX-2.3-Distilled-Diffusers", DEV_BF16):
+            with self.subTest(repo):
+                self.assertEqual(build_pipeline_kwargs(_config(repo), None, _pipeline("LTX2Pipeline"))["prompt"], "waves")
+
+    def test_one_switch_leaves_the_start_token_out(self) -> None:
+        with mock.patch.dict(os.environ, {"CHAOSENGINE_LTX25_NO_BOS": "1"}):
+            self.assertEqual(build_pipeline_kwargs(_config(LTX25), None, _pipeline("LTX2Pipeline"))["prompt"], "waves")
 
     def test_the_dev_model_keeps_the_requested_steps_and_gets_the_default_negative_prompt(self) -> None:
         kwargs = build_pipeline_kwargs(_config(DEV_BF16), None, _pipeline("LTX2Pipeline"))

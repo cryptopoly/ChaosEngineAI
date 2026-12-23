@@ -290,7 +290,7 @@ def run(cap: Any, suite: Any) -> Any:
             "unsloth/Mistral-Large-3-675B-Instruct-2512-GGUF",
             "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB", "ggml-org/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF",
             "ibm-granite/granite-switch-4.1-8b-GGUF", "ibm-granite/granite-switch-4.1-30b-GGUF",
-            "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF", "ggml-org/gpt-oss-20b-GGUF", "ggml-org/gpt-oss-120b-GGUF",
+            "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF", "ggml-org/gpt-oss-20b-GGUF", "bartowski/openai_gpt-oss-120b-GGUF",
         )
         unpinned = [repo for repo in must_pin if not (variants.get(repo) or {}).get("ggufFile")]
         if unpinned:

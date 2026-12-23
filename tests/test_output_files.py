@@ -15,8 +15,12 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from backend_service.app import create_app
-from backend_service.helpers.image_artifacts import _delete_image_output, _find_image_output, _save_image_artifact
-from backend_service.helpers.video_artifacts import _delete_video_output, _find_video_output, _save_video_artifact
+from backend_service.helpers.image_artifacts import (
+    _delete_image_output, _find_image_output, _load_image_outputs, _save_image_artifact,
+)
+from backend_service.helpers.video_artifacts import (
+    _delete_video_output, _find_video_output, _load_video_outputs, _save_video_artifact,
+)
 from backend_service.routes.image_upscale import ImageUpscaleRequest, _source
 from backend_service.routes.video_upscale import resolve_input
 from backend_service.state import ChaosEngineState
@@ -122,6 +126,51 @@ class DeleteOneOutputTests(unittest.TestCase):
                 before = self.files()
                 self.assertTrue(delete("a1", root))
                 self.assertEqual(before - self.files(), {f"{kind}/2026-12-01/a1.json", f"{kind}/2026-12-01/a1{ext}"})
+
+    def test_each_of_several_with_one_id_is_listed_shown_and_deleted_as_itself(self):
+        """Old versions could save two pictures under one id on different days, and a copied folder holds ids twice."""
+        for kind, delete, key, ext in KINDS:
+            find, load = ((_find_video_output, _load_video_outputs) if kind == "video" else (_find_image_output, _load_image_outputs))
+            root = self.saved(kind, key, ext)
+            for day in ("2026-12-02", "2026-12-03"):
+                (root / day).mkdir(exist_ok=True)
+                self.write(root / day / "a1.json", key, root / day / f"a1{ext}")
+                (root / day / f"a1{ext}").write_bytes(b"media")
+            by_id = {row["artifactId"]: row["metadataPath"] for row in load(root)}
+            self.assertEqual(len(by_id), 5, "every card has an id of its own")
+            self.assertTrue({"b2", "c3"} <= set(by_id), "an id that is there once stays as it is")
+            shared = [artifact_id for artifact_id in by_id if artifact_id not in ("b2", "c3")]
+            # The page keeps the ids it has until it is loaded again, so the last one must still be found by its own.
+            for artifact_id in reversed(shared):
+                with self.subTest(kind=kind, path=by_id[artifact_id][-20:]):
+                    metadata, before = Path(by_id[artifact_id]), self.files()
+                    self.assertEqual(find(artifact_id, root)["metadataPath"], str(metadata))
+                    self.assertEqual(find(artifact_id, root)["artifactId"], artifact_id)
+                    self.assertTrue(delete(artifact_id, root))
+                    folder = metadata.parent.relative_to(self.base).as_posix()
+                    self.assertEqual(before - self.files(), {f"{folder}/a1.json", f"{folder}/a1{ext}"})
+                    self.assertFalse(delete(artifact_id, root), "gone, and its neighbour is not taken for it")
+
+    def test_one_folder_for_pictures_and_clips_deletes_both_files_of_either(self):
+        """Both galleries then list both kinds. The file beside the metadata goes with it, and no other one."""
+        for named_by, media, delete in (("videoPath", ".mp4", _delete_image_output), ("videoPath", ".webm", _delete_image_output),
+                                        ("imagePath", ".png", _delete_video_output), ("imagePath", ".svg", _delete_video_output)):
+            for elsewhere in (False, True):
+                with self.subTest(deleted=media, elsewhere=elsewhere), tempfile.TemporaryDirectory() as folder:
+                    self.base = Path(folder)
+                    day = self.base / "both" / "2026-12-01"
+                    day.mkdir(parents=True)
+                    (day / "note.txt").write_text("a note", encoding="utf-8")
+                    for name in ("a1", "b2"):
+                        for ext in (".mp4", ".webm", ".png", ".svg"):
+                            (day / f"{name}{ext}").write_bytes(b"media")
+                    named = self.base / f"b2{media}" if elsewhere else day / f"a1{media}"
+                    named.write_bytes(b"media")
+                    self.write(day / "a1.json", named_by, named)
+                    self.write(day / "b2.json", named_by, day / f"b2{media}")
+                    before = self.files()
+                    self.assertTrue(delete("a1", self.base / "both"))
+                    self.assertEqual(before - self.files(), {"both/2026-12-01/a1.json", f"both/2026-12-01/a1{media}"})
 
     def test_every_type_a_clip_is_saved_as_goes(self):
         root = self.saved("video", "videoPath", ".webm")
@@ -232,6 +281,21 @@ class ShowOneOutputTests(unittest.TestCase):
         for kind in self.roots:
             with self.subTest(kind=kind):
                 self.assert_found(kind, *self.save(kind))
+
+    def test_two_pictures_with_one_id_have_an_address_each(self):
+        common = {"artifactId": "one", "modelId": "m", "modelName": "M", "prompt": "a pier", "width": 16, "height": 16, "seed": 7}
+        pictures = {f"2026-12-0{day}": _png(day * 40) for day in (1, 2)}
+        for day, data in pictures.items():
+            _save_image_artifact({**common, "createdAt": f"{day}T10:00:00Z", "imageBytes": data, "imageExtension": "png"}, self.roots["image"])
+        rows = self.client.get("/api/images/outputs").json()["outputs"]
+        for row in rows:
+            saved = Path(row["imagePath"]).read_bytes()
+            self.assertEqual(self.client.get(row["previewUrl"]).content, saved)
+            self.assertEqual(self.client.get(f"/api/images/outputs/{row['artifactId']}/file").content, saved)
+        older = next(row for row in rows if row["createdAt"].startswith("2026-12-01"))
+        self.assertEqual(self.client.delete(f"/api/images/outputs/{older['artifactId']}").status_code, 200)
+        left = self.client.get("/api/images/outputs").json()["outputs"]
+        self.assertEqual([row["createdAt"] for row in left], ["2026-12-02T10:00:00Z"])
 
     def test_a_moved_library_is_found_in_its_new_place(self):
         for kind, old in list(self.roots.items()):

@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.output_files import media_beside, metadata_to_delete, saved_path
+from backend_service.helpers.output_records import is_meant, named_as_other_kind, with_own_ids
 from backend_service.helpers.video_audio import mp4_has_audio_file
 
 _CLIP_TYPES = (".mp4", ".webm", ".mov")
@@ -128,7 +129,7 @@ def _save_video_artifact(artifact: dict[str, Any], video_outputs_dir: Path) -> d
     return _hydrate_video_artifact(persisted)
 
 
-def _load_video_outputs(video_outputs_dir: Path) -> list[dict[str, Any]]:
+def _saved_video_outputs(video_outputs_dir: Path) -> list[dict[str, Any]]:
     if not video_outputs_dir.exists():
         return []
     outputs: list[dict[str, Any]] = []
@@ -145,10 +146,14 @@ def _load_video_outputs(video_outputs_dir: Path) -> list[dict[str, Any]]:
     return outputs
 
 
+def _load_video_outputs(video_outputs_dir: Path) -> list[dict[str, Any]]:
+    return with_own_ids(_saved_video_outputs(video_outputs_dir), video_outputs_dir)
+
+
 def _find_video_output(artifact_id: str, video_outputs_dir: Path) -> dict[str, Any] | None:
-    for output in _load_video_outputs(video_outputs_dir):
-        if output.get("artifactId") == artifact_id:
-            return output
+    for output in _saved_video_outputs(video_outputs_dir):
+        if is_meant(output, artifact_id, video_outputs_dir):
+            return {**output, "artifactId": artifact_id}
     return None
 
 
@@ -157,8 +162,16 @@ def _delete_video_output(artifact_id: str, video_outputs_dir: Path) -> bool:
     metadata_path = metadata_to_delete(artifact_id, shown, video_outputs_dir)
     if metadata_path is None:
         return False
-    named = shown.get("videoPath") if shown else None
-    for path in (metadata_path, media_beside(metadata_path, named, _CLIP_TYPES, ".mp4")):
+    picture = named_as_other_kind(metadata_path, "videoPath", "imagePath")
+    if picture:
+        from backend_service.helpers.image_preview import PICTURE_TYPES, forget_previews
+
+        media = media_beside(metadata_path, picture, PICTURE_TYPES, ".svg")
+        if media.is_file():
+            forget_previews(media.resolve(), video_outputs_dir)
+    else:
+        media = media_beside(metadata_path, shown.get("videoPath") if shown else None, _CLIP_TYPES, ".mp4")
+    for path in (metadata_path, media):
         try:
             path.unlink(missing_ok=True)
         except OSError:

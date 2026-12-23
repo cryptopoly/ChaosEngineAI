@@ -110,7 +110,7 @@ def _pil_to_b64_png(image) -> str | None:
         return None
     try:
         buf = io.BytesIO()
-        image.save(buf, format="PNG", optimize=True)
+        image.save(buf, format="PNG")
         return base64.b64encode(buf.getvalue()).decode("ascii")
     except Exception:
         return None

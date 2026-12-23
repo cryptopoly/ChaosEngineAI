@@ -35,6 +35,7 @@ from typing import Any, Callable
 
 from backend_service.helpers.sdcpp_progress import parse_step
 from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
+from backend_service.helpers.whole_png import is_whole_png
 from backend_service.image_runtime import (
     GeneratedImage,
     ImageGenerationConfig,
@@ -311,7 +312,7 @@ class SdCppImageEngine:
         if outdated:
             raise RuntimeError(outdated)
 
-        from backend_service.progress import IMAGE_PROGRESS, PHASE_LOADING
+        from backend_service.progress import IMAGE_PROGRESS, PHASE_LOADING, GenerationCancelled
 
         base_seed = _resolve_base_seed(config.seed)
         batch = max(1, int(config.batchSize or 1))
@@ -369,6 +370,9 @@ class SdCppImageEngine:
                 # Reset the timer so the next image's durationSeconds
                 # measures its own wall-time, not cumulative.
                 started = time.perf_counter()
+        except GenerationCancelled:
+            if not out_images:
+                raise  # else: the pictures finished before the cancel are kept
         finally:
             IMAGE_PROGRESS.finish()
 
@@ -536,7 +540,9 @@ class SdCppImageEngine:
                         IMAGE_PROGRESS.set_phase(PHASE_DECODING, message="Decoding pixels")
 
                 rc = proc.wait()
-            if cancelled_without_result(IMAGE_PROGRESS.is_cancelled, rc, output_path):
+            # Stopped by the cancel while it closed after its save: the picture is kept, whatever the exit code.
+            saved = IMAGE_PROGRESS.is_cancelled() and is_whole_png(output_path)
+            if not saved and cancelled_without_result(IMAGE_PROGRESS.is_cancelled, rc, output_path):
                 raise GenerationCancelled("Image generation cancelled by user")
         except BaseException:
             if proc.poll() is None:
@@ -544,7 +550,7 @@ class SdCppImageEngine:
                 proc.wait()
             raise
 
-        if rc != 0:
+        if rc != 0 and not saved:
             tail = "\n".join(last_lines[-20:])
             raise RuntimeError(
                 f"sd.cpp exited with code {rc}.\n"

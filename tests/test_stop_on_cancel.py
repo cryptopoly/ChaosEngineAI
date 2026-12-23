@@ -222,6 +222,47 @@ class StopOnCancelTests(unittest.TestCase):
                 self.assertEqual([(image.seed, image.bytes) for image in images], [(7, b"the result")])
                 self.assertEqual((self.tmp / "starts").read_text().splitlines(), ["started"])
 
+    def test_sdcpp_keeps_the_first_picture_and_one_that_was_saved_whole_when_cancel_stops_the_second(self) -> None:
+        png = b"\x89PNG\r\n\x1a\n" + b"pixels" + b"\x00\x00\x00\x00IEND\xaeB`\x82"
+        # Saves the first picture and ends; saves argv[3] as the second one and hangs while it closes.
+        script = """
+import os, sys, time
+first = not os.path.exists(sys.argv[2])
+open(sys.argv[2], "a").write("started\\n")
+open(sys.argv[1], "wb").write(bytes.fromhex(sys.argv[4] if first else sys.argv[3]))
+if not first:
+    open(sys.argv[2] + ".second", "w").close()
+    time.sleep(60)
+"""
+        config = ImageGenerationConfig(
+            modelId="m", modelName="Model", repo="black-forest-labs/FLUX.1-dev", prompt="p", negativePrompt="",
+            width=64, height=64, steps=1, guidance=1.0, batchSize=3, seed=7, ggufRepo="repo", ggufFile="m.gguf",
+        )
+        for second, seeds in ((png, [7, 8]), (png[:-1], [7])):
+            starts = self.tmp / f"starts-{len(second)}"
+
+            def cancel_in_the_second() -> None:
+                deadline = time.monotonic() + 60
+                while time.monotonic() < deadline and not Path(f"{starts}.second").exists():
+                    time.sleep(0.01)
+                IMAGE_PROGRESS.request_cancel()
+
+            engine = SdCppImageEngine()
+            canceller = threading.Thread(target=cancel_in_the_second)
+            with self.subTest(size=len(second)), \
+                    mock.patch.object(engine, "_resolve_gguf_path", return_value="m.gguf"), \
+                    mock.patch.object(engine, "_resolve_aux_paths", return_value={}), \
+                    mock.patch("backend_service.sdcpp_image_runtime._resolve_sd_binary", return_value=Path("sd")), \
+                    mock.patch("backend_service.sdcpp_image_runtime.outdated_binary_message", return_value=None), \
+                    mock.patch.object(engine, "_build_cli_args", side_effect=lambda **k: [
+                        sys.executable, "-c", script, str(k["output_path"]), str(starts), second.hex(), png.hex()]):
+                canceller.start()
+                try:
+                    images = engine.generate(config)
+                finally:
+                    canceller.join()
+                self.assertEqual([image.seed for image in images], seeds)
+
     def test_a_run_that_is_not_cancelled_leaves_no_thread(self) -> None:
         script = "import sys; print('step 1/1'); open(sys.argv[1], 'wb').write(b'x')"
         for name, progress, run in ENGINES:

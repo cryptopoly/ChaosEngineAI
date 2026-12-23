@@ -256,7 +256,7 @@ def _video_memory_gate(
             loaded_repo=loaded_repo or None,
             requested_repo=str(variant.get("repo") or ""),
             loaded_estimate_gb=model_memory_gb(loaded_variant) if loaded_variant else None,
-            vram_free_gb=cuda_free_vram_gb(),
+            vram_free_gb=cuda_free_vram_gb(fresh=True),
         )
         available_gb = resident["available_gb"]
         pressure_percent = resident["pressure_percent"]

@@ -97,6 +97,17 @@ class NunchakuCompanionTests(unittest.TestCase):
             self.assertEqual(_variant(variant_id)["sizeGb"], 16.7)
 
 
+    def test_both_notes_say_that_no_build_fits_the_pytorch_the_app_installs(self) -> None:
+        # When the pin moves: does Nunchaku have a build for it now? Then the sentence goes, else its number changes.
+        from backend_service.routes.setup._gpu_pins import TORCH_PIN
+
+        rows = [v for f in IMAGE_MODEL_FAMILIES for v in f["variants"] if v.get("nunchakuRepo")]
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            with self.subTest(row["id"]):
+                self.assertIn(f"No official Nunchaku build fits the PyTorch {TORCH_PIN.rsplit('.', 1)[0]} this app installs", row["note"])
+
+
 class NunchakuProgressTests(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()

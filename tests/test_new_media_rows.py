@@ -179,6 +179,22 @@ class RoutingTests(unittest.TestCase):
         row = _variant(VIDEO_MODEL_FAMILIES, KANDINSKY)
         self.assertEqual((row["defaultSteps"], row["cfgOverride"]), (10, 1.0))
 
+    def test_kandinsky_is_not_loaded_again_for_a_start_picture(self) -> None:
+        # One class takes words with or without a picture, so the loaded pipeline serves both.
+        from backend_service.video_runtime import DiffusersVideoEngine
+        from backend_service.video_runtime.types import VideoGenerationConfig
+
+        def config(start: str | None) -> VideoGenerationConfig:
+            return VideoGenerationConfig(
+                modelId=KANDINSKY, modelName="m", repo=KANDINSKY, prompt="waves", negativePrompt="", width=768, height=512,
+                numFrames=121, fps=24, steps=10, guidance=1.0, seed=1, startImagePath=start)
+
+        engine = DiffusersVideoEngine()
+        self.assertEqual(engine._compute_variant_key(config("s.png")), engine._compute_variant_key(config(None)))
+        loaded = engine._pipeline = object()
+        engine._loaded_variant_key = engine._compute_variant_key(config(None))
+        self.assertIs(engine._ensure_pipeline(KANDINSKY, image_input=True), loaded)
+
     def test_flux3_studio_inputs(self) -> None:
         from backend_service.helpers.images import _image_variant_inputs
 

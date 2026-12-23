@@ -246,7 +246,17 @@
     },
     "loadingModel": "Cargando {name}...",
     "messageDeleted": "Mensaje eliminado",
-    "messageNotRestored": "No se pudo recuperar el mensaje."
+    "messageNotRestored": "No se pudo recuperar el mensaje.",
+    "failed": {
+      "update": null,
+      "delete": null,
+      "noModel": null,
+      "deleteMessage": null,
+      "variant": null,
+      "delve": null,
+      "fork": null,
+      "upload": null
+    }
   },
   "htmlChallenge": {
     "titlePlaceholder": "Título del reto",
@@ -686,6 +696,12 @@
   "replyFailed": {
     "silent": "El modelo no envió nada durante mucho tiempo, así que se terminó la respuesta.",
     "cut": "La conexión con el backend se cerró antes de que terminara la respuesta.",
-    "notSaved": "No se pueden guardar tus chats. Puede que el disco esté lleno. Libera espacio antes de cerrar la aplicación."
+    "notSaved": "No se pueden guardar tus chats. Puede que el disco esté lleno. Libera espacio antes de cerrar la aplicación.",
+    "notSent": null,
+    "other": null,
+    "noModel": null,
+    "offline": null,
+    "offlineNotStarted": null,
+    "restartFailed": null
   }
 }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { ChatSession, LoadedModel, ModelVariant } from "../../types";
-import { api, closeChatPage, loaded, openChatPage, question, replies, thread, type Given } from "./chatPage";
+import { answer, api, closeChatPage, loaded, openChatPage, question, replies, thread, type Given } from "./chatPage";
 
 // What a chat message asks of the backend: the model it loads first, and the request of its reply (FE-8).
 afterEach(closeChatPage);
@@ -76,6 +76,13 @@ describe("the request of a reply", () => {
     await page.act((chat) => chat.handleRetryMessage(1));
     expect(replies[0].asked).toEqual({ ...PLAIN, prompt: question.text, replaces: ["q1", "q1-reply"] });
     expect([page.chat.pendingImages, page.chat.draftMessage.get()]).toEqual([["aGk="], "Half a thought"]);
+  });
+
+  it("asked once more does not name a message that the backend never got", async () => {
+    const messages = [question, answer, { role: "user" as const, text: "Lost", metrics: null }];
+    const page = await openChatPage({ chats: [thread("c1", { messages })] });
+    await page.act((chat) => chat.handleRetryMessage(1));
+    expect(replies[0].asked.replaces).toEqual(["q1", "q1-reply"]);
   });
 
   it("without a chat goes to the one the backend makes", async () => {

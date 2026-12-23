@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import i18next from "i18next";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { answer, api, closeChatPage, loaded, openChatPage, question, replies, thread } from "./chatPage";
 import { pass } from "./renderHook";
 
@@ -86,9 +87,10 @@ describe("a message whose turn does not start", () => {
     expect(page.chat.draftMessage.get()).toBe("Hello");
   });
 
-  it.each([
+  it.each<[unknown, string]>([
     [new Error("disk full"), "Chat error: disk full"],
-    [new Error("Failed to fetch"), "The backend is not answering, so the message was not sent. Send it again when the app has reconnected."],
+    ...["Failed to fetch", "Load failed", "NetworkError when attempting to fetch resource."].map((words): [unknown, string] => (
+      [new Error(words), "The backend is not answering, so the message was not sent. Send it again when the app has reconnected."])),
     [new Error("Request failed with status 409"), "No model is loaded. Select a model and try again."],
     ["odd", "Chat error: Unknown error"],
   ])("is back in the composer when no chat could be made for it (%s)", async (why, says) => {
@@ -100,16 +102,17 @@ describe("a message whose turn does not start", () => {
   });
 });
 
+type Chat = Awaited<ReturnType<typeof openChatPage>>["chat"];
+const asks: [string, keyof typeof api, (chat: Chat) => unknown, string][] = [
+  ["a new name", "updateSession", (chat) => chat.persistSessionChanges("c1", { title: "Boats" }), "Failed to update thread."],
+  ["a deleted message", "updateSession", (chat) => chat.handleDeleteMessage(1), "The message was not deleted"],
+  ["a second reply", "addMessageVariant", (chat) => chat.handleAddVariant(1, { ref: "b", name: "B", engine: "mlx", warm: true, active: false }), "Variant generation failed"],
+  ["a critique", "delveMessage", (chat) => chat.handleDelveMessage(1), "Delve failed"],
+  ["a fork", "forkChatSession", (chat) => chat.handleForkAtMessage(1), "Fork failed"],
+  ["a document", "uploadSessionDocument", (chat) => chat.handleChatFileDrop([new File(["a"], "boats.md")] as unknown as FileList), "Upload failed"],
+];
+
 describe("something else that was asked for", () => {
-  type Chat = Awaited<ReturnType<typeof openChatPage>>["chat"];
-  const asks: [string, keyof typeof api, (chat: Chat) => unknown, string][] = [
-    ["a new name", "updateSession", (chat) => chat.persistSessionChanges("c1", { title: "Boats" }), "Failed to update thread."],
-    ["a deleted message", "updateSession", (chat) => chat.handleDeleteMessage(1), "The message was not deleted"],
-    ["a second reply", "addMessageVariant", (chat) => chat.handleAddVariant(1, { ref: "b", name: "B", engine: "mlx", warm: true, active: false }), "Variant generation failed"],
-    ["a critique", "delveMessage", (chat) => chat.handleDelveMessage(1), "Delve failed"],
-    ["a fork", "forkChatSession", (chat) => chat.handleForkAtMessage(1), "Fork failed"],
-    ["a document", "uploadSessionDocument", (chat) => chat.handleChatFileDrop([new File(["a"], "boats.md")] as unknown as FileList), "Upload failed"],
-  ];
   it.each(asks)("%s that fails says what the backend said, and else what did not work", async (_what, call, ask, otherwise) => {
     const page = await openChatPage();
     (api[call] as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error("disk full"));
@@ -168,5 +171,54 @@ describe("a dropped file", () => {
     expect(page.chat.pendingImages).toEqual(["b.png"]);
     expect(page.error).not.toBeNull();
     expect(api.uploadSessionDocument).not.toHaveBeenCalled();
+  });
+});
+
+describe("in another language", () => {
+  const marked = (texts: unknown): unknown => (typeof texts === "string"
+    ? `[de] ${texts}`
+    : Object.fromEntries(Object.entries(texts as object).map(([key, value]) => [key, marked(value)])));
+  beforeAll(async () => {
+    i18next.addResourceBundle("de", "chat", marked(i18next.getResourceBundle("en", "chat")), true, true);
+    await i18next.changeLanguage("de");
+  });
+  afterAll(async () => {
+    await i18next.changeLanguage("en");
+    i18next.removeResourceBundle("de", "chat");
+  });
+
+  it.each(asks)("%s that fails is said in it", async (_what, call, ask) => {
+    const page = await openChatPage();
+    (api[call] as ReturnType<typeof vi.fn>).mockRejectedValueOnce("odd");
+    await page.act(ask);
+    expect(page.error).toMatch(/^\[de\] /);
+  });
+
+  it("so are a chat that is not deleted, a load without a model and a file that is refused", async () => {
+    api.deleteSession.mockRejectedValue(new Error("disk full"));
+    const page = await openChatPage({ model: null, chats: [thread("c1", { modelRef: null })] });
+    const said: (string | null)[] = [];
+    const says = async (ask: (chat: Chat) => unknown) => { await page.act(ask); said.push(page.error); };
+    await says((chat) => chat.handleDeleteSession("c1"));
+    await says((chat) => chat.handleLoadStoppedModel());
+    await says((chat) => chat.handleChatFileDrop([new File(["a"], "a.exe")] as unknown as FileList));
+    expect(said).toEqual([1, 2, 3].map(() => expect.stringMatching(/^\[de\] /)));
+    expect(new Set(said).size).toBe(3);
+  });
+
+  it.each([new Error("disk full"), new Error("Failed to fetch"), new Error("Request failed with status 409")])("so is a message that is not sent (%s)", async (why) => {
+    api.createSession.mockRejectedValue(why);
+    const page = await openChatPage({ chats: [] });
+    await page.send("Hello");
+    expect(page.error).toMatch(/^\[de\] /);
+  });
+
+  it.each([undefined, "port in use"])("so is the answer without a backend (%s)", async (startupError) => {
+    api.checkBackend.mockResolvedValue(false);
+    api.getTauriBackendInfo.mockResolvedValue({ managedByTauri: false, startupError } as never);
+    const page = await openChatPage({ online: false });
+    await page.send("Hello");
+    expect(page.reply()?.text).toMatch(/^\[de\] /);
+    expect(page.error ?? "[de] ").toMatch(/^\[de\] /);
   });
 });

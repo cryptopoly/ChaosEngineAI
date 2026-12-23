@@ -59,6 +59,7 @@ describe("a reply as it arrives", () => {
     const page = await sent();
     const token = (text: string) => ({ token: text, logprob: -0.1, alternatives: [] });
     const advice = { level: "slower", message: "Busy" } as never;
+    const { changes } = page;
     await page.brings((say) => {
       say.onTokenLogprobs([token("a")]);
       say.onTokenLogprobs([]);
@@ -68,6 +69,7 @@ describe("a reply as it arrives", () => {
       say.onThermalWarning({ state: "critical", message: "Hot" });
     });
     expect(page.reply()?.tokenLogprobs?.map((entry) => entry.token)).toEqual(["a", "b", "c"]);
+    expect(page.changes - changes).toBe(5); // none for the empty batch
     expect(page.reply()).toMatchObject({ busyAdvice: advice, panic: { message: "Memory", availableGb: 0.2 }, thermalWarning: { state: "critical", message: "Hot" } });
     expect(page.error).toBeNull();
   });
@@ -266,6 +268,20 @@ describe("Stop", () => {
     expect(page.chat.draftMessage.get()).toBe("Hello");
     expect(texts(page.messages())).toEqual(["First question", "First answer"]);
     expect([page.error, page.chat.chatBusySessionId]).toEqual([null, null]);
+  });
+});
+
+describe("Stop before there is a stream", () => {
+  it("takes the message back when the backend was still looked for", async () => {
+    let answers: (online: boolean) => void = () => undefined;
+    api.checkBackend.mockImplementation(() => new Promise((resolve) => { answers = resolve; }));
+    const page = await openChatPage({ online: false });
+    await page.act((chat) => chat.setDraftMessage("Hello"));
+    await page.send();
+    await page.act((chat) => chat.cancelGeneration());
+    await page.act(() => answers(true));
+    expect([replies.length, page.chat.draftMessage.get(), page.chat.chatBusySessionId, page.error]).toEqual([0, "Hello", null, null]);
+    expect(texts(page.messages())).toEqual(["First question", "First answer"]);
   });
 });
 

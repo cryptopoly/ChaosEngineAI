@@ -246,7 +246,17 @@
     },
     "loadingModel": "Загрузка {name}...",
     "messageDeleted": "Сообщение удалено",
-    "messageNotRestored": "Не удалось вернуть сообщение."
+    "messageNotRestored": "Не удалось вернуть сообщение.",
+    "failed": {
+      "update": null,
+      "delete": null,
+      "noModel": null,
+      "deleteMessage": null,
+      "variant": null,
+      "delve": null,
+      "fork": null,
+      "upload": null
+    }
   },
   "htmlChallenge": {
     "titlePlaceholder": "Название челленджа",
@@ -686,6 +696,12 @@
   "replyFailed": {
     "silent": "Модель долго ничего не присылала, поэтому ответ завершён.",
     "cut": "Соединение с бэкендом закрылось до того, как ответ был готов.",
-    "notSaved": "Не удаётся сохранить чаты. Возможно, диск заполнен. Освободите место, прежде чем закрыть приложение."
+    "notSaved": "Не удаётся сохранить чаты. Возможно, диск заполнен. Освободите место, прежде чем закрыть приложение.",
+    "notSent": null,
+    "other": null,
+    "noModel": null,
+    "offline": null,
+    "offlineNotStarted": null,
+    "restartFailed": null
   }
 }

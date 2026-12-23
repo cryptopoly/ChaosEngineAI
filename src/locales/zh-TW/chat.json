@@ -246,7 +246,17 @@
     },
     "loadingModel": "正在載入 {name}...",
     "messageDeleted": "訊息已刪除",
-    "messageNotRestored": "無法還原該訊息。"
+    "messageNotRestored": "無法還原該訊息。",
+    "failed": {
+      "update": null,
+      "delete": null,
+      "noModel": null,
+      "deleteMessage": null,
+      "variant": null,
+      "delve": null,
+      "fork": null,
+      "upload": null
+    }
   },
   "htmlChallenge": {
     "titlePlaceholder": "挑戰標題",
@@ -686,6 +696,12 @@
   "replyFailed": {
     "silent": "模型長時間沒有傳回任何內容，回覆已結束。",
     "cut": "回覆完成之前，與後端的連線已關閉。",
-    "notSaved": "無法儲存你的對話。磁碟可能已滿。請在關閉應用程式前釋放一些空間。"
+    "notSaved": "無法儲存你的對話。磁碟可能已滿。請在關閉應用程式前釋放一些空間。",
+    "notSent": null,
+    "other": null,
+    "noModel": null,
+    "offline": null,
+    "offlineNotStarted": null,
+    "restartFailed": null
   }
 }

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from backend_service.helpers.generation_limits import HARD_MAX_SIDE
 
@@ -101,6 +101,18 @@ class ForkSessionRequest(BaseModel):
     title: str | None = Field(default=None, max_length=200)
 
 
+class RestoreMessage(BaseModel):
+    message: dict[str, Any]
+    before: list[str]
+
+    @field_validator("message")
+    @classmethod
+    def _has_an_id(cls, value: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(value.get("id"), str) or not value["id"]:
+            raise ValueError("message needs an id")
+        return value
+
+
 class UpdateSessionRequest(BaseModel):
     title: str | None = None
     model: str | None = None
@@ -125,6 +137,8 @@ class UpdateSessionRequest(BaseModel):
     # thread may have messages the caller has not seen.
     messages: list[dict[str, Any]] | None = None
     deleteMessage: str | None = None
+    # Undo of deleteMessage: the message as it was, and the ids of those before it, in order.
+    restoreMessage: RestoreMessage | None = None
     # Phase 3.7: assign / unassign a session to a workspace.
     # Pass empty string to clear; None leaves the value untouched.
     workspaceId: str | None = None

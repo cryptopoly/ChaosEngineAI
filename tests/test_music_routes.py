@@ -169,8 +169,8 @@ class MusicRouteTests(_RouteBox):
         with mock.patch("backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(10.0, 60.0)),                 mock.patch.object(music_env, "lane", return_value="mlx"):
             response = self.client.post("/api/music/generate", json=INSTRUMENTAL)
         self.assertEqual(response.status_code, 503)
-        self.assertIn("about 23 GB", response.json()["detail"])
-        self.assertIn("Unload", response.json()["detail"])
+        self.assertIn("about 23 GB", response.json()["detail"]["message"])
+        self.assertIn("Unload", response.json()["detail"]["message"])
 
     def test_on_cuda_the_memory_gate_reads_host_ram_not_the_mac_peak(self) -> None:
         """FU-139: weights sit in VRAM, so 10 GB of free RAM is enough on CUDA; 2 GB is not."""
@@ -184,7 +184,7 @@ class MusicRouteTests(_RouteBox):
             with mock.patch("backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(2.0, 60.0)):
                 refused = self.client.post("/api/music/generate", json=INSTRUMENTAL)
             self.assertEqual(refused.status_code, 503)
-            self.assertIn(f"about {need:.0f} GB", refused.json()["detail"])
+            self.assertIn(f"about {need:.0f} GB", refused.json()["detail"]["message"])
             with mock.patch("backend_service.helpers.memory_gate.snapshot_memory_signals", return_value=(10.0, 60.0)):
                 made = self.client.post("/api/music/generate", json=INSTRUMENTAL)
             self.assertEqual(made.status_code, 200, made.text)

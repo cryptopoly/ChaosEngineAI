@@ -46,6 +46,7 @@ from backend_service.helpers.memory_gate import (
 )
 from backend_service.models import ImageGenerationRequest, VideoGenerationRequest
 from backend_service.state import ChaosEngineState
+from tests.storyboard_fixtures import on_a_mac
 from tests.test_backend_service import (
     FakeRuntime,
     fake_library,
@@ -432,6 +433,7 @@ class ImageRouteGateTests(unittest.TestCase):
     """The route judges the size that will render, after the model's limits."""
 
     def setUp(self):
+        on_a_mac(self)
         self.tempdir = tempfile.TemporaryDirectory()
         root = Path(self.tempdir.name)
         state = ChaosEngineState(

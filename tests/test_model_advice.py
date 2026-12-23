@@ -338,6 +338,9 @@ class FilmLeadTests(unittest.TestCase):
         state = mock.Mock()
         with mock.patch("backend_service.helpers.discovery._model_family_payloads", return_value=families):
             self.assertEqual(ready.lead_recommended(state)["id"], "b")
+        # It reads what the app holds about the engines: a check of them can run for a minute, and Start waited for it.
+        state._system_snapshot.assert_called_once_with()
+        state._system_snapshot_provider.assert_not_called()
         with mock.patch("backend_service.helpers.discovery._model_family_payloads", side_effect=RuntimeError):
             self.assertIsNone(ready.lead_recommended(state))
 

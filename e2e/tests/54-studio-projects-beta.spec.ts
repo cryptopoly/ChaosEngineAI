@@ -155,7 +155,7 @@ test.describe("1400 x 920", () => {
     await expect(items).toHaveText([/Overview/, /Style/, /Cast/, /Shots/, /Pictures/, /Clips/, /Timeline/, /Export/, /^Board$/, /^Editor$/]);
     await expect(page.locator(".project-shell").getByRole("button", { name: "More", exact: true })).toHaveCount(0);
     await expect(items.filter({ hasText: "Cast" })).toHaveCount(1);
-    expect(await rowLines(page), "one line at 1400 px").toHaveLength(1);
+    await expect.poll(() => rowLines(page), "one line at 1400 px").toHaveLength(1);
     // Board and Editor open from the row; the Cast step opens the Cast screen.
     await items.filter({ hasText: /^Board$/ }).click();
     await expect(page.locator("#project-panel-freestyle")).toBeVisible();
@@ -168,7 +168,7 @@ test.describe("1400 x 920", () => {
     await page.getByRole("button", { name: "Add a character" }).first().click();
     await expect(row(page).getByRole("tab", { name: /^Cast To do$/ })).toBeVisible();
     await expect(row(page).locator(".project-shell__count")).toHaveCount(0);
-    expect(await rowLines(page), "one line at 1400 px, with the short line").toHaveLength(1);
+    await expect.poll(() => rowLines(page), "one line at 1400 px, with the short line").toHaveLength(1);
     await shoot(page, "1400-row-cast");
   });
 
@@ -201,7 +201,7 @@ test.describe("1400 x 920", () => {
     await page.getByRole("article", { name: project.name }).locator(".project-card__open").click();
     await expect(row(page).getByRole("tab")).toHaveCount(10);
     await expect(row(page).getByRole("tab").nth(2)).toContainText("Besetzung");
-    expect(await rowLines(page), "one line at 1400 px in German").toHaveLength(1);
+    await expect.poll(() => rowLines(page), "one line at 1400 px in German").toHaveLength(1);
     await shoot(page, "1400-row-de");
   });
 });
@@ -218,10 +218,11 @@ test.describe("1100 x 760", () => {
     await page.getByRole("button", { name: `Open ${project.name}`, exact: true }).click();
     await expect(row(page).getByRole("tab")).toHaveCount(10);
     // The step bar wraps as the design does (each step carries its status line), onto two lines at most.
-    expect((await rowLines(page)).length, "at most two lines at 1100 px").toBeLessThanOrEqual(2);
-    const back = (await page.locator(".project-shell__back").boundingBox())!;
-    const list = (await row(page).boundingBox())!;
-    expect(list.y, "the row sits under the back link").toBeGreaterThanOrEqual(back.y + back.height - 1);
+    await expect.poll(async () => (await rowLines(page)).length, "at most two lines at 1100 px").toBeLessThanOrEqual(2);
+    await expect.poll(async () => {
+      const [back, list] = [await page.locator(".project-shell__back").boundingBox(), await row(page).boundingBox()];
+      return back && list ? list.y - back.y - back.height : -99;
+    }, "the row sits under the back link").toBeGreaterThanOrEqual(-1);
     expect(await sideways(page)).toBeLessThanOrEqual(0);
     await shoot(page, "1100-row");
   });
@@ -243,7 +244,7 @@ test.describe("375 x 812", () => {
     await shoot(page, "375-list");
     await page.getByRole("button", { name: `Open ${project.name}`, exact: true }).click();
     await expect(row(page).getByRole("tab")).toHaveCount(10);
-    expect(await rowLines(page), "one line at 375 px").toHaveLength(1);
+    await expect.poll(() => rowLines(page), "one line at 375 px").toHaveLength(1);
     // The last item, the Editor, is reached by scrolling the row, not the page; nothing sits over the row.
     await row(page).getByRole("tab", { name: "Editor", exact: true }).click();
     const editor = (await row(page).getByRole("tab", { name: "Editor", exact: true }).boundingBox())!;

@@ -746,6 +746,18 @@ class ChaosEngineBackendTests(unittest.TestCase):
                 self.assertIn("qwen3-coder", [family["id"] for family in payload["results"]])
 
     @mock.patch("backend_service.routes.models._search_huggingface_hub", return_value=[])
+    def test_model_search_does_not_wait_for_a_check_of_the_engines(self, _hub_search):
+        state, asked = self.client.app.state.chaosengine, []
+
+        def snapshot(*, capabilities=None):
+            asked.append(capabilities)
+            return fake_system_snapshot()
+
+        with mock.patch.object(state, "_system_snapshot_provider", snapshot):
+            self.assertEqual(self.client.get("/api/models/search", params={"q": "qwen"}).status_code, 200)
+        self.assertEqual(asked, [state.runtime.capabilities])
+
+    @mock.patch("backend_service.routes.models._search_huggingface_hub", return_value=[])
     def test_model_search_does_not_false_positive_qwen36_against_qwen35_catalog(self, _hub_search):
         response = self.client.get("/api/models/search", params={"q": "Qwen3.6-35B-A3B"})
 

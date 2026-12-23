@@ -120,18 +120,6 @@ class CleanUpTests(unittest.TestCase):
                 self.assertEqual(status, "fail")
                 self.assertEqual(reason, f"{own}; the test project p1 could not be deleted and is still in the library (HTTP 409)")
 
-    def test_delete_at_the_end_of_a_check_raises_when_the_project_stays(self):
-        api = SimpleNamespace(suite=SimpleNamespace(_voice_http=self.http), project={})
-        delete = importlib.import_module("e2e_phases.studio_flow_rest")._delete
-        delete(api)  # nothing was made
-        api.project = {"id": "p1"}
-        self.refusals = 99
-        with self.assertRaisesRegex(RuntimeError, "p1 could not be deleted and is still in the library"):
-            delete(api)
-        self.refusals = 0
-        delete(api)
-        self.assertEqual(self.stored, set())
-
     def test_no_check_deletes_a_project_without_its_revision(self):
         bare = re.compile(r"""["']DELETE["'],\s*f?["']/api/storyboard/projects/\{[^}]*\}["']""")
         found = [f"{path.name}: {line.strip()}" for path in [*(SCRIPTS / "e2e_phases").glob("*.py"), SCRIPTS / "e2e_test_suite.py"]

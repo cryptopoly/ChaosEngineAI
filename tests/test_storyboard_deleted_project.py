@@ -159,7 +159,7 @@ class WriterTests(StoreCase):
         self.stays_gone()
 
     def files(self):
-        return sorted(str(p.relative_to(self.at)) for p in self.at.rglob("*") if p.is_file())
+        return sorted(p.relative_to(self.at).as_posix() for p in self.at.rglob("*") if p.is_file())
 
     def with_texts(self):
         """Captions with words and a timeline that needs no real clip."""

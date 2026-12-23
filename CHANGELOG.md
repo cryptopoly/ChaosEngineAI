@@ -206,6 +206,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 ### Fixed
 
+- Do the rest and the model search no longer stand still while the app checks its engines, for example just after Settings > Accelerators was opened.
 - Every chat message waited about 3 seconds before generating: the launch settings saved by the backend lack the speculative-decoding fields, and a context above the model's maximum is clamped at load, so each send looked like a settings change, re-requested the model load and refreshed the whole workspace.
 - Thinking High on Qwen3.8 failed with "name 'TranscriptLoopFilter' is not defined"; an effort level a model's template rejects is now mapped to the nearest one it accepts.
 - **Windows**: llama-server and the other workers end when the backend is force-killed (Job Object); the first model load no longer hangs 300 s in the music and lip-sync workers; a crashed worker restarts where `poll()` stays `None`; diffusers pipelines load without the memory map (Wan 2.2 TI2V 5B had run the system out of commit); unload returns host RAM (mimalloc); image and video pipelines load, run and unload on one thread; the speech add-on installs again (a new `kaldifst` had no Windows wheel); a GPU runtime install no longer leaves half-replaced overlay copies, so the packaged backend starts; GPU metrics no longer block the backend; Hugging Face models no longer count twice in sizes.

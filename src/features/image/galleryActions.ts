@@ -155,7 +155,7 @@ export async function deleteArtifact(
       deps.setShowImageGenerationModal(false);
     }
   } catch (err) {
-    deps.setError(err instanceof Error ? err.message : "Could not delete image output.");
+    deps.setError(err instanceof Error ? err.message : i18next.t("studio:runErrors.imageDelete", { defaultValue: "Could not delete image output." }));
   }
 }
 

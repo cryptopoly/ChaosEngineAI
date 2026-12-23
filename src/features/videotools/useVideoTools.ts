@@ -4,6 +4,7 @@
  * download is a background job that is polled.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import i18next from "i18next";
 import {
   cancelFfmpegDownload,
   chooseFfmpegFile,
@@ -82,7 +83,7 @@ export function useVideoTools(enabled: boolean, onChange?: () => void): UseVideo
         changed.current?.();
         return true;
       }
-      setError(failure ?? "Video tools did not install.");
+      setError(failure ?? i18next.t("common:actionErrors.unknown", { defaultValue: "Unknown error" }));
       return false;
     },
     [refresh],

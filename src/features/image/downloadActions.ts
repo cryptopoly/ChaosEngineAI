@@ -20,6 +20,7 @@
  * close over the setters so the call-sites stay readable.
  */
 
+import i18next from "i18next";
 import {
   cancelImageDownload,
   deleteImageDownload,
@@ -71,7 +72,7 @@ export async function startImageDownload(
     setActiveImageDownloads((prev) => ({ ...prev, [repo]: download }));
     void refreshImageData();
   } catch (err) {
-    setError(err instanceof Error ? err.message : "Image download failed");
+    setError(err instanceof Error ? err.message : i18next.t("common:actionErrors.download", { defaultValue: "Download failed" }));
     put(() => failedDownloadStatus(repo, String(err)));
   }
 }
@@ -85,7 +86,7 @@ export async function cancelImageDownloadById(
     const download = await cancelImageDownload(repo);
     setActiveImageDownloads((prev) => ({ ...prev, [repo]: download }));
   } catch (err) {
-    setError(err instanceof Error ? err.message : "Could not pause image download");
+    setError(err instanceof Error ? err.message : i18next.t("common:actionErrors.downloadPause", { defaultValue: "Could not pause download" }));
   }
 }
 
@@ -102,6 +103,6 @@ export async function deleteImageDownloadById(
     setActiveImageDownloads(buildDownloadStatusMap(statuses));
     await refreshImageData();
   } catch (err) {
-    setError(err instanceof Error ? err.message : "Could not delete image download");
+    setError(err instanceof Error ? err.message : i18next.t("common:actionErrors.downloadDelete", { defaultValue: "Could not delete download" }));
   }
 }

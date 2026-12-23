@@ -9,6 +9,7 @@
  */
 
 import type { Dispatch, SetStateAction } from "react";
+import i18next from "i18next";
 
 import { convertModel as convertModelApi } from "../../api";
 import {
@@ -119,7 +120,7 @@ export async function performConvertModel(deps: {
   const hfRepo = conversionDraft.hfRepo.trim();
   const outputPath = conversionDraft.outputPath.trim();
   if (!modelRef && !path) {
-    setError("Enter a model reference or a local path before starting conversion.");
+    setError(i18next.t("common:actionErrors.conversionSourceFirst", { defaultValue: "Enter a model reference or a local path before starting the conversion." }));
     return;
   }
   setBusyAction("Converting model...");
@@ -144,7 +145,7 @@ export async function performConvertModel(deps: {
     );
     await refreshWorkspace(activeChatId || undefined);
   } catch (actionError) {
-    const message = actionError instanceof Error ? actionError.message : "Failed to convert model.";
+    const message = actionError instanceof Error ? actionError.message : i18next.t("common:actionErrors.conversion", { defaultValue: "Failed to convert model." });
     setError(message);
     setConversionError(message);
   } finally {
@@ -170,6 +171,6 @@ export async function pickConversionOutputDir(deps: {
       updateConversionDraft("outputPath", suggested);
     }
   } catch (err) {
-    setError(err instanceof Error ? err.message : "Could not open the directory picker.");
+    setError(err instanceof Error ? err.message : i18next.t("common:settingsTab.directoryPickerFailed", { defaultValue: "Could not open the directory picker." }));
   }
 }

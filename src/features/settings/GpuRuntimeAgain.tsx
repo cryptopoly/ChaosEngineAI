@@ -9,6 +9,7 @@ import { fetchJson, getGpuBundleStatus, startGpuBundleInstall } from "../../api"
 import { InstallLogPanel } from "../../components/InstallLogPanel";
 import { useInstallJob } from "../../hooks/useInstallJob";
 import { appConfirmAction } from "../../utils/appConfirm";
+import { gbFigure } from "../../utils/format";
 
 interface GpuRuntimeInfo {
   /** Null where the app has no folder to install it in: then the install is not offered. */
@@ -51,7 +52,7 @@ export function GpuRuntimeAgain({ backendOnline, otherInstall, onInstalling, onI
       t("panel.gpuRuntime.confirm", {
         defaultValue:
           "Install the GPU runtime again? This downloads about {size} GB and replaces the packages in {folder}. If it stops halfway, pictures and clips may not run until it has been installed again.",
-        size: (approxDownloadBytes / 1e9).toFixed(1),
+        size: gbFigure(approxDownloadBytes / 1e9),
         folder: targetDir,
       }),
       "reinstall",
@@ -76,7 +77,7 @@ export function GpuRuntimeAgain({ backendOnline, otherInstall, onInstalling, onI
       </div>
       {error ? <p className="error-text" role="alert">{error}</p> : null}
       {job?.phase === "done" ? (
-        <p className={failed ? "caution-text" : "muted-text"} role="status">
+        <p className={failed ? "caution-text" : "muted-text"} role="status" style={{ margin: "8px 0" }}>
           {failed ? job.message : t("panel.gpuRuntime.installed", { defaultValue: "GPU runtime installed. Click Restart backend to use it." })}
         </p>
       ) : null}

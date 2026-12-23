@@ -275,6 +275,31 @@ test.describe("Upscale", () => {
     await expect(area).toContainText("tape-2.mp4");
   });
 
+  test("the Mac upscaler that runs on mflux offers the engine here, and its download once the engine is there", async ({ page }) => {
+    await mockHost(page, "mac");
+    await mockUpscale(page, { quality: "none" });
+    let ready = false;
+    const extra = { id: "seedvr2-3b", name: "SeedVR2 3B", label: "Quality", installed: false, downloadMb: 4700, pinned: true, sha256Seen: null, optional: true };
+    await page.route("**/api/setup/video-upscale/status", (route) => route.fulfill({ json: {
+      installed: true, needsGpuRuntime: false, packagesInstalled: true, folder: "/x/video-upscale", diskMb: 72, packages: [], mfluxReady: ready, models: [extra],
+      job: { phase: "idle", error: null, running: false, models: [], done: false, startedAt: 0, finishedAt: 0 },
+    } }));
+    await page.route("**/api/setup/mflux-status", (route) => route.fulfill({ json: { supported: true, installed: ready, outdated: false, version: null, requiredVersion: "0.20.0" } }));
+    const idle = { id: "", phase: "idle", message: "", packageCurrent: null, packageIndex: 0, packageTotal: 1, percent: 0, targetDir: null, error: null, startedAt: 0, finishedAt: 0, attempts: [], done: false };
+    await page.route("**/api/setup/install-mflux/status", (route) => route.fulfill({ json: ready ? { ...idle, id: "m", phase: "done", done: true } : idle }));
+    await page.route("**/api/setup/install-mflux", (route) => {
+      ready = true;
+      return route.fulfill({ json: { ...idle, id: "m", phase: "done", done: true } });
+    });
+    await openUpscale(page, "");
+    const install = page.getByRole("button", { name: "Install mflux engine" });
+    await expect(install).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath("mflux.png") });
+    await install.click();
+    await expect(page.getByRole("button", { name: "Download Quality (4.7 GB)" })).toBeVisible();
+    await expect(install).toHaveCount(0);
+  });
+
   test("a card under the quality floor gets no Quality tile, and a note says why", async ({ page }) => {
     await mockHost(page, "pc");
     await mockUpscale(page, { quality: "smallCard" });

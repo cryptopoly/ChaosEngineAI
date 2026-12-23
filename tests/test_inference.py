@@ -1768,13 +1768,14 @@ class LlamaStartupReviewTests(unittest.TestCase):
             ):
                 with self.subTest(bits=bits, fails=fails):
                     _engine, loaded, popen = self._load(
-                        fit=True, wait_side_effect=[RuntimeError("failed to create MTP context\nmore")] * fails + [None],
+                        fit=True, wait_side_effect=[RuntimeError(
+                            "0.00.000.587 I srv  llama_server: initializing /Users/me/a b/m.gguf\n0.00.012.001 E srv  load: failed to create MTP context\nmore")] * fails + [None],
                         path=str(model), cache_bits=bits, speculative_decoding=True, exit_code=1)
                     commands = [call.args[0] for call in popen.call_args_list]
                     self.assertEqual([(c[c.index("--spec-type") + 1], c[c.index("--cache-type-k") + 1]) for c in commands], starts)
                     self.assertEqual(loaded.specDraft["type"], "ngram-mod")
                     self.assertEqual(loaded.cacheBits, bits if fails < 3 else 0)
-                    self.assertIn("runs without them (failed to create MTP context).", loaded.runtimeNote)
+                    self.assertIn("runs without them (srv  load: failed to create MTP context).", loaded.runtimeNote)
                     self.assertEqual("f16" in loaded.runtimeNote, fails == 3)  # that the cache fell back is said too
             for exit_code, starts in ((1, 2), (None, 1)):  # a server that never answered is not waited for twice
                 _engine, result, popen = self._load(
@@ -1782,6 +1783,24 @@ class LlamaStartupReviewTests(unittest.TestCase):
                     speculative_decoding=True, exit_code=exit_code)
                 self.assertIn("out of memory", str(result))
                 self.assertEqual(popen.call_count, starts)
+
+    def test_the_note_names_the_fault_and_no_folder(self):
+        from backend_service.inference.llama_cpp_engine import _fault_line
+
+        log = "0.00.000.587 I srv  llama_server: initializing ...\n"
+        for error, line in (
+            ("llama.cpp ran out of memory loading this model. Try a smaller quantisation.",
+             "llama.cpp ran out of memory loading this model. Try a smaller quantisation"),
+            (log + "0.00.010.100 E llama_model_load: error loading model: /Users/me/my models/x.gguf is cut off",
+             "llama_model_load: error loading model: x.gguf is cut off"),
+            (log + "0.00.010.100 E load: cannot open 'C:\\Users\\me\\x.gguf'", "load: cannot open 'x.gguf'"),
+            (log + "/build/src/llama-context.cpp:812: GGML_ASSERT(n_embd == 16) failed",
+             "llama-context.cpp:812: GGML_ASSERT(n_embd == 16) failed"),
+            (log + "0.00.000.600 I srv  load: /Users/me/x.gguf", ""),
+            ("", ""),
+        ):
+            with self.subTest(error=error[-40:]):
+                self.assertEqual(_fault_line(error), line)
 
     def test_cancel_stops_the_f16_retry(self):
         import threading

@@ -211,6 +211,20 @@ _LLAMA_HELP_CACHE: dict[str, str] = {}
 _LLAMA_HELP_LOCK = RLock()
 
 
+def _fault_line(error: str) -> str:
+    """The line of a failed start's error that names the fault, with file names instead of paths, for a note.
+
+    An error the app has words for is one line already. Any other is the end of the server's log: its error lines carry
+    an ``E`` after the time. Empty when none of them does.
+    """
+    lines = [line.strip() for line in error.splitlines() if line.strip()]
+    fault = next((line for line in lines if re.match(r"[\d.]+ E ", line) or "GGML_ASSERT" in line), None)
+    if fault is None:
+        fault = lines[0] if len(lines) == 1 else ""
+    fault = re.sub(r"^[\d.]+ E\s+", "", fault)
+    return re.sub(r"(?:[A-Za-z]:)?(?:[\\/][^\\/:'\"]*)+[\\/]", "", fault)[:200].rstrip(" .")
+
+
 def _friendly_llama_error(logs: str | None) -> str:
     """Translate known llama.cpp startup failures into actionable messages.
 
@@ -1166,7 +1180,7 @@ class LlamaCppEngine(BaseInferenceEngine):
             attempts.append(("native", fit_model_in_memory, True, False))
         planned = tuple(attempts)
         last_error: str | None = None
-        drafter_error: str | None = None  # why the start with the drafter failed, once the model is tried without it
+        drafter_error = ""  # why the start with the drafter failed, once the model is tried without it
 
         attempt_mmproj_path: str | None = None
         def _check_abort() -> None:
@@ -1232,8 +1246,8 @@ class LlamaCppEngine(BaseInferenceEngine):
                 if draft_free:
                     runtime_note = _append_runtime_note(
                         runtime_note,
-                        "The model did not start with its drafter or built-in draft heads, so it runs without them "
-                        f"({drafter_error}).",
+                        "The model did not start with its drafter or built-in draft heads, so it runs without them"
+                        + (f" ({drafter_error})." if drafter_error else "."),
                     )
                 break
             except RuntimeError as exc:
@@ -1250,7 +1264,7 @@ class LlamaCppEngine(BaseInferenceEngine):
                 # with the drafter failed, the same ones without it. A server that never answered is not started again.
                 drafts_with = (_spec_draft_fields(command) or {}).get("type") or ""
                 if gave_up and drafts_with.startswith("draft-") and len(attempts) == len(planned) and is_fallback == planned[-1][2]:
-                    drafter_error = last_error.strip().splitlines()[0][:200] if last_error.strip() else "no reason given"
+                    drafter_error = _fault_line(last_error)
                     attempts.extend((strategy, fit, fallback, True) for strategy, fit, fallback, _ in planned)
         else:
             raise RuntimeError(last_error or "llama.cpp server failed to start.")

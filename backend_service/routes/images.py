@@ -436,8 +436,8 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
             f"Memory gate refused image gen: {refusal['code']} "
             f"(avail={available_gb:.1f} GB, pressure={pressure_percent:.0f}%).",
         )
-        raise HTTPException(status_code=503, detail=localized_detail(request, refusal["message"]))
-    from backend_service.image_runtime import ImageRuntimeUnavailableError
+        raise HTTPException(status_code=503, detail={**localized_detail(request, refusal["message"]), "say": refusal["say"]})
+    from backend_service.image_runtime import CpuLoadRefused, ImageRuntimeUnavailableError
 
     try:
         artifacts, runtime = _generate_image_artifacts(body, variant, state.image_runtime)
@@ -461,6 +461,12 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
         # No real runtime for this model: say what to install or download, and save nothing (D0166).
         state.add_log("images", "warning", f"Image generation refused for {variant.get('name')}: {exc}")
         raise HTTPException(status_code=409, detail=localized_detail(request, str(exc))) from None
+    except CpuLoadRefused as exc:
+        state.add_log("images", "warning", f"Image generation refused for {variant.get('name')}: {exc}")
+        raise HTTPException(
+            status_code=503,
+            detail={**localized_detail(request, str(exc)), "say": {**exc.say, "name": variant.get("name")}},
+        ) from None
     except Exception as exc:
         from backend_service.helpers.video_runtime_diagnostics import (
             diagnose_diffusers_lazy_import_error,

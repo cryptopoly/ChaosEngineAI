@@ -262,7 +262,7 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
       case "noClips":
         return <>{t("flow.rest.dialog.noClips", { defaultValue: "No clip model is installed." })} {get("video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" }))}</>;
       case "waiting":
-        return <>{waitingText(p.model)} <WaitingModelHelp model={p.model} kind={p.media} onOpenAppTab={onOpenAppTab} /></>;
+        return <>{waitingText(p.model)} <WaitingModelHelp model={p.model} kind={p.media} onOpenAppTab={onOpenAppTab} onLeave={onCancel} /></>;
     }
   }
 

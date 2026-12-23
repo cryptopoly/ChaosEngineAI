@@ -4630,5 +4630,15 @@
     "needs": "Necesita {engine}",
     "alsoInstalls": "También instala {engine}",
     "noBuild": "Este modelo funciona con {engine}, que no tiene versión para este ordenador. Necesita macOS 26 o posterior en Apple Silicon, o Windows o Linux en un procesador x86_64."
+  },
+  "memoryRefusal": {
+    "model": "Este modelo",
+    "modelTotal": "{name} necesita unos {need} GB de memoria libre y este equipo tiene {total} GB en total, así que no puede ejecutarse aquí. Elige un modelo más pequeño.",
+    "modelFree": "{name} necesita unos {need} GB de memoria libre, pero solo hay {free} GB libres. Cierra otras aplicaciones, descarga de la memoria los demás modelos o elige uno más pequeño.",
+    "sizeTotal": "{width}x{height} con {name} necesita unos {need} GB de memoria libre y este equipo tiene {total} GB en total. Prueba {fitWidth}x{fitHeight} o menos.",
+    "sizeFree": "{width}x{height} con {name} necesita unos {need} GB de memoria libre, pero solo hay {free} GB libres. Prueba {fitWidth}x{fitHeight} o menos, o cierra otras aplicaciones y descarga modelos de la memoria.",
+    "sizeCard": "{width}x{height} con {name} necesita unos {need} GB de memoria libre en la tarjeta gráfica, pero solo hay {free} GB libres. Prueba {fitWidth}x{fitHeight} o menos, o cierra otras aplicaciones y descarga modelos de la memoria.",
+    "low": "Solo hay {free} GB de memoria libres y se necesitan al menos {need} GB. Descarga modelos de la memoria o cierra otras aplicaciones y vuelve a intentarlo.",
+    "pressure": "La memoria de este equipo está ocupada al {percent} %, así que no se ha iniciado. Descarga modelos de la memoria o cierra otras aplicaciones y vuelve a intentarlo."
   }
 }

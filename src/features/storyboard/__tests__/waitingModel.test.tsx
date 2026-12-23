@@ -2,6 +2,7 @@
  * M1: a film whose model is on the disk but whose engine is not says so on every screen, in the words of the one engine
  * check, and never that no model is installed. Rendered with the real English texts.
  */
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { StoryboardEstimate } from "../../../api/storyboard";
@@ -17,7 +18,7 @@ import { ModelsCard } from "../flow/overview/ModelsCard";
 import { TimeTable } from "../flow/overview/TimeTable";
 import { timeRows } from "../flow/overview/overviewLogic";
 import { modelsMissingReason } from "../storyboardLogic";
-import { refusalText, StepModelNote, WaitingModelNote } from "../WaitingModelHelp";
+import { OpenFilmSettings, refusalText, StepModelNote, WaitingModelNote } from "../WaitingModelHelp";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
@@ -243,6 +244,19 @@ describe("a film whose model is not on this computer", () => {
     expect(card).not.toContain('data-testid="get-model-image-models"');
     expect(card).toContain('data-testid="get-model-video-models"');
     expect(card).not.toMatch(/Get a (picture|clip) model/);
+  });
+
+  it("a model that is gone is changed on Overview, one that was removed is got again", () => {
+    const priced = estimate({ missing: ["gone"], waiting: { image: lost, video: removed } });
+    const show = (note: ReactNode) => renderToStaticMarkup(<OpenFilmSettings.Provider value={vi.fn()}>{note}</OpenFilmSettings.Provider>);
+    for (const html of [
+      show(<StepModelNote estimate={priced} kind="image" reason={LOST} onOpenAppTab={vi.fn()} />),
+      show(<TimeLine estimate={null} count={4} waiting={lost} onOpenAppTab={vi.fn()} />),
+    ]) {
+      expect(html).toContain(">Go to Overview<");
+      expect(html).not.toContain("Get a picture model");
+    }
+    expect(show(<StepModelNote estimate={priced} kind="video" reason={REMOVED} onOpenAppTab={vi.fn()} />)).toContain(">Get a clip model<");
   });
 
   it("the times, the steps and Do the rest say it once, in the app's language", () => {

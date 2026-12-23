@@ -34,10 +34,12 @@ from backend_service.progress import (
     PHASE_SAVING,
 )
 from backend_service.image_runtime.device import (
+    CpuLoadRefused,
     _guess_expected_device,
     _resolve_image_python as _resolve_image_python_impl,
     cpu_held_gb,
     cpu_load_refusal,
+    cpu_load_say,
 )
 from backend_service.image_runtime.mflux_engine import (
     MfluxImageEngine,
@@ -1058,11 +1060,10 @@ class DiffusersTextToImageEngine:
         from backend_service.helpers.gpu import nvidia_gpu_present
         from backend_service.helpers.memory_gate import snapshot_memory_signals
 
-        refusal = cpu_load_refusal(
-            cpu_held_gb(root, precision, transformer_file=transformer_file), snapshot_memory_signals()[0], nvidia_gpu_present(),
-        )
+        held, free = cpu_held_gb(root, precision, transformer_file=transformer_file), snapshot_memory_signals()[0]
+        refusal = cpu_load_refusal(held, free, nvidia_gpu_present())
         if refusal:
-            raise RuntimeError(f"{note} {refusal}" if note else refusal)
+            raise CpuLoadRefused(f"{note} {refusal}" if note else refusal, cpu_load_say(held, free))
 
     def _preferred_torch_dtype(
         self,

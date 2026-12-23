@@ -4630,5 +4630,15 @@
     "needs": "Needs {engine}",
     "alsoInstalls": "Also installs {engine}",
     "noBuild": "This model runs on {engine}, which has no build for this computer. It needs macOS 26 or newer on Apple Silicon, or Windows or Linux on an x86_64 processor."
+  },
+  "memoryRefusal": {
+    "model": "This model",
+    "modelTotal": "{name} needs about {need} GB of free memory, and this computer has {total} GB in all, so it cannot run here. Choose a smaller model.",
+    "modelFree": "{name} needs about {need} GB of free memory, but only {free} GB is free. Close other apps, unload the other models, or choose a smaller one.",
+    "sizeTotal": "{width}x{height} with {name} needs about {need} GB of free memory, and this computer has {total} GB in all. Try {fitWidth}x{fitHeight} or smaller.",
+    "sizeFree": "{width}x{height} with {name} needs about {need} GB of free memory, but only {free} GB is free. Try {fitWidth}x{fitHeight} or smaller, or close other apps and unload models.",
+    "sizeCard": "{width}x{height} with {name} needs about {need} GB of free memory on the graphics card, but only {free} GB is free. Try {fitWidth}x{fitHeight} or smaller, or close other apps and unload models.",
+    "low": "Only {free} GB of memory is free, and at least {need} GB is needed. Unload models or close other apps, then try again.",
+    "pressure": "The memory of this computer is {percent}% in use, so the run was not started. Unload models or close other apps, then try again."
   }
 }

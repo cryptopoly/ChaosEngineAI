@@ -123,6 +123,12 @@ def total_memory_gb() -> float:
     return psutil.virtual_memory().total / (1024 ** 3)
 
 
+def say(key: str, name: str | None = None, **figures: float) -> dict[str, Any]:
+    """What a refusal says as a key and its figures, for the app's own languages (``src/utils/memoryRefusal.ts``): whole
+    GB, but one decimal for what is free, as in ``message``."""
+    return {"key": key, "name": name, **{k: round(v, 1) if k == "free" else round(v) for k, v in figures.items()}}
+
+
 def _model_refusal(*, code: str, label: str, noun: str, purpose: str, close: str, need_gb: float, available_gb: float,
                    total_gb: float | None, run_anyway: bool) -> dict[str, Any] | None:
     """Refusal for a model whose own figure is above the free memory. A yes lifts it (``run_anyway``), except for one
@@ -136,6 +142,7 @@ def _model_refusal(*, code: str, label: str, noun: str, purpose: str, close: str
                 f"{label} needs about {need_gb:.0f} GB of free memory {purpose}, and this computer has {total_gb:.0f} GB "
                 f"in all, so it cannot run here. Pick a smaller or quantized {noun} model."
             ),
+            "say": say("modelTotal", name=label, need=need_gb, total=total_gb),
         }
     if run_anyway:
         return None
@@ -145,6 +152,7 @@ def _model_refusal(*, code: str, label: str, noun: str, purpose: str, close: str
             f"{label} needs about {need_gb:.0f} GB of free memory {purpose}, but only {available_gb:.1f} GB is "
             f"available. {close} pick a smaller or quantized {noun} model."
         ),
+        "say": say("modelFree", name=label, need=need_gb, free=available_gb),
     }
 
 
@@ -197,6 +205,11 @@ def _size_refusal(
                if over_total else
                f"but only {available_gb:.1f} GB is available. Try {fit_w}x{fit_h} or smaller, or close other apps and "
                "unload models.")
+        ),
+        "say": say(
+            "sizeTotal" if over_total else "sizeFree" if memory_name == "memory" else "sizeCard",
+            name=label, width=width, height=height, need=need_gb if load_gb > 0 else extra_gb, free=available_gb,
+            total=total_gb or 0.0, fitWidth=fit_w, fitHeight=fit_h,
         ),
     }
 
@@ -335,6 +348,7 @@ def gate_image_generation(
                 "to run safely. Unload warm models or close other apps "
                 "before retrying."
             ),
+            "say": say("low", free=available_gb, need=min_available_gb),
         }
     if pressure_percent > max_pressure_percent:
         return {
@@ -344,6 +358,7 @@ def gate_image_generation(
                 "generation would risk swap thrashing. Free some memory "
                 "before retrying."
             ),
+            "say": say("pressure", percent=pressure_percent),
         }
     return None
 
@@ -421,6 +436,7 @@ def gate_video_generation(
                 "to avoid swap thrashing. Unload warm models or close "
                 "other apps before retrying."
             ),
+            "say": say("low", free=available_gb, need=min_available_gb),
         }
     if pressure_percent > max_pressure_percent:
         return {
@@ -430,6 +446,7 @@ def gate_video_generation(
                 "generation would likely OOM. Free some memory before "
                 "retrying."
             ),
+            "say": say("pressure", percent=pressure_percent),
         }
     return None
 
@@ -473,6 +490,7 @@ def gate_music_generation(
                 f"{label} needs about {need:.0f} GB of free memory to make {noun}, but only "
                 f"{available_gb:.1f} GB is available. {fix}"
             ),
+            "say": say("modelFree", name=label, need=need, free=available_gb),
             "fix": "use-turbo" if large else "unload-models",
             "needGb": round(need, 1),
             "availableGb": round(available_gb, 1),
@@ -484,6 +502,7 @@ def gate_music_generation(
                 f"Memory pressure is {pressure_percent:.0f}%; making {noun} now would risk swapping. "
                 "Unload a model or close other apps, then try again."
             ),
+            "say": say("pressure", percent=pressure_percent),
             "fix": "unload-models",
             "needGb": round(need, 1),
             "availableGb": round(available_gb, 1),

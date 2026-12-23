@@ -5,6 +5,7 @@
  * large model that was chosen for the film.
  */
 import i18next from "i18next";
+import { createContext, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import type { LeadReady } from "../../api/storyboardLead";
 import { HAS_OWN_BANNER } from "../../components/EngineMissingNotice";
@@ -48,9 +49,21 @@ export function waitingText(model: WaitingModel): string {
 
 type OpenAppTab = (tab: ProjectAppTab, search?: string) => void;
 
-/** The way to the Install button, in the model's Studio; or to another model, where the engine cannot be installed. */
-export function WaitingModelHelp({ model, kind, onOpenAppTab }: { model: WaitingModel; kind: "image" | "video"; onOpenAppTab?: OpenAppTab }) {
+/** Opens the film's settings on Overview, where its models are chosen (`ProjectShell`). */
+export const OpenFilmSettings = createContext<(() => void) | null>(null);
+
+/** The way to the Install button, in the model's Studio; or to another model, where the engine cannot be installed. A model
+ * that is no longer offered is changed on Overview. `onLeave`: closes the dialog this is in, which would cover Overview. */
+export function WaitingModelHelp({ model, kind, onOpenAppTab, onLeave }: { model: WaitingModel; kind: "image" | "video"; onOpenAppTab?: OpenAppTab; onLeave?: () => void }) {
   const { t } = useTranslation("studio");
+  const openSettings = useContext(OpenFilmSettings);
+  if (model.absent === "not-offered" && openSettings) {
+    return (
+      <button type="button" className="secondary-button" onClick={() => { onLeave?.(); openSettings(); }}>
+        {t("flow.shots.toOverview", { defaultValue: "Go to Overview" })}
+      </button>
+    );
+  }
   if (!onOpenAppTab) return null;
   const picture = kind === "image";
   const [tab, label, search]: [ProjectAppTab, string, string?] = model.engineMissing?.installable

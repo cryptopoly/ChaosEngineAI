@@ -41,7 +41,7 @@ import { ProjectShellHeader } from "./ProjectShellHeader";
 import { useStoryboard } from "./useStoryboard";
 import { useStoryboardRender } from "./useStoryboardRender";
 import { UnsavedTextContext } from "./unsavedText";
-import { refusalText } from "./WaitingModelHelp";
+import { OpenFilmSettings, refusalText } from "./WaitingModelHelp";
 import { undoKeyAction } from "./undoKeys";
 
 /** The app tabs a project can send the user to: model pages, Setup (in Settings) and Upscale. */
@@ -255,6 +255,10 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   // On the Board or the Editor the step line names the current step and opens it; Back and Next belong to the steps
   // (review m19).
   const onView = VIEW_TABS.has(tab);
+  const openSettings = () => {
+    setSettingsRequest((n) => n + 1);
+    onTab("overview");
+  };
   const goTo = (item: NavItem) => {
     setPicked(item.kind === "stage" ? item.rail.stage.id : null);
     onTab(item.tab);
@@ -330,6 +334,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   }
 
   return (
+    <OpenFilmSettings.Provider value={openSettings}>
     <UnsavedTextContext.Provider value={story.unsaved ?? null}>
       <LeadHoldProvider value={holdText}>
       <div className="content-grid storyboard-page">
@@ -361,10 +366,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
                   project={project}
                   busy={story.busy}
                   onRename={(name) => story.op("edit_project", { name })}
-                  onOpenSettings={() => {
-                    setSettingsRequest((n) => n + 1);
-                    onTab("overview");
-                  }}
+                  onOpenSettings={openSettings}
                 />
               ) : null
             }
@@ -402,5 +404,6 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
       ) : null}
       </LeadHoldProvider>
     </UnsavedTextContext.Provider>
+    </OpenFilmSettings.Provider>
   );
 }

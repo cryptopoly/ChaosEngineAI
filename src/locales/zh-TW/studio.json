@@ -4630,5 +4630,15 @@
     "needs": "需要 {engine}",
     "alsoInstalls": "同時安裝 {engine}",
     "noBuild": "此模型需要 {engine}，但它沒有適用於這台電腦的版本。它需要搭載 Apple 晶片且系統為 macOS 26 或更新版本的 Mac，或使用 x86_64 處理器的 Windows 或 Linux 電腦。"
+  },
+  "memoryRefusal": {
+    "model": "此模型",
+    "modelTotal": "{name} 約需 {need} GB 可用記憶體，而這台電腦總共只有 {total} GB，因此無法在此執行。請選擇更小的模型。",
+    "modelFree": "{name} 約需 {need} GB 可用記憶體，但目前只有 {free} GB 可用。請關閉其他應用程式、卸載其他模型，或選擇更小的模型。",
+    "sizeTotal": "使用 {name} 產生 {width}x{height} 約需 {need} GB 可用記憶體，而這台電腦總共只有 {total} GB。請嘗試 {fitWidth}x{fitHeight} 或更小的尺寸。",
+    "sizeFree": "使用 {name} 產生 {width}x{height} 約需 {need} GB 可用記憶體，但目前只有 {free} GB 可用。請嘗試 {fitWidth}x{fitHeight} 或更小的尺寸，或關閉其他應用程式並卸載模型。",
+    "sizeCard": "使用 {name} 產生 {width}x{height} 約需 {need} GB 可用顯示記憶體，但顯示卡上目前只有 {free} GB 可用。請嘗試 {fitWidth}x{fitHeight} 或更小的尺寸，或關閉其他應用程式並卸載模型。",
+    "low": "目前只有 {free} GB 記憶體可用，至少需要 {need} GB。請卸載模型或關閉其他應用程式，然後再試一次。",
+    "pressure": "這台電腦的記憶體已使用 {percent}%，因此沒有開始執行。請卸載模型或關閉其他應用程式，然後再試一次。"
   }
 }

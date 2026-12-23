@@ -4630,5 +4630,15 @@
     "needs": "Nécessite {engine}",
     "alsoInstalls": "Installe aussi {engine}",
     "noBuild": "Ce modèle fonctionne avec {engine}, qui n'existe pas en version pour cet ordinateur. Il faut macOS 26 ou plus récent sur Apple Silicon, ou Windows ou Linux sur un processeur x86_64."
+  },
+  "memoryRefusal": {
+    "model": "Ce modèle",
+    "modelTotal": "{name} demande environ {need} Go de mémoire libre, et cet ordinateur en a {total} Go en tout : il ne peut pas fonctionner ici. Choisissez un modèle plus petit.",
+    "modelFree": "{name} demande environ {need} Go de mémoire libre, mais seuls {free} Go sont libres. Fermez d'autres applications, déchargez les autres modèles ou choisissez-en un plus petit.",
+    "sizeTotal": "{width}x{height} avec {name} demande environ {need} Go de mémoire libre, et cet ordinateur en a {total} Go en tout. Essayez {fitWidth}x{fitHeight} ou moins.",
+    "sizeFree": "{width}x{height} avec {name} demande environ {need} Go de mémoire libre, mais seuls {free} Go sont libres. Essayez {fitWidth}x{fitHeight} ou moins, ou fermez d'autres applications et déchargez des modèles.",
+    "sizeCard": "{width}x{height} avec {name} demande environ {need} Go de mémoire libre sur la carte graphique, mais seuls {free} Go sont libres. Essayez {fitWidth}x{fitHeight} ou moins, ou fermez d'autres applications et déchargez des modèles.",
+    "low": "Seuls {free} Go de mémoire sont libres, et il en faut au moins {need} Go. Déchargez des modèles ou fermez d'autres applications, puis réessayez.",
+    "pressure": "La mémoire de cet ordinateur est utilisée à {percent} %, la génération n'a donc pas été lancée. Déchargez des modèles ou fermez d'autres applications, puis réessayez."
   }
 }

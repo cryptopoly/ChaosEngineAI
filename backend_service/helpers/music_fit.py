@@ -77,7 +77,7 @@ def music_fit(variant: dict[str, Any], hardware: HardwareClass) -> dict[str, Any
             status = "tight"  # a measured peak did run on this kind of machine
     if variant.get("unloadsOthers"):
         reason += ". Everything else is unloaded first"
-    return {
+    fit: dict[str, Any] = {
         "status": status,
         "needGb": round(need_gb, 1),
         "usableGb": round(usable, 1),
@@ -85,3 +85,6 @@ def music_fit(variant: dict[str, Any], hardware: HardwareClass) -> dict[str, Any
         "reason": reason,
         "basis": basis,
     }
+    if hardware.kind == "apple" and need_gb > hardware.total_gb:
+        fit["overTotal"] = True  # as for pictures and clips: the check before a run never lets it start
+    return fit

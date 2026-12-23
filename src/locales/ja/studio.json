@@ -4630,5 +4630,15 @@
     "needs": "{engine} が必要",
     "alsoInstalls": "{engine} も入ります",
     "noBuild": "このモデルは {engine} で動きますが、このコンピューター向けのビルドがありません。Apple シリコン搭載の macOS 26 以降、または x86_64 プロセッサーの Windows か Linux が必要です。"
+  },
+  "memoryRefusal": {
+    "model": "このモデル",
+    "modelTotal": "{name} には約 {need} GB の空きメモリが必要ですが、このコンピューターのメモリは全部で {total} GB のため、ここでは実行できません。もっと小さいモデルを選んでください。",
+    "modelFree": "{name} には約 {need} GB の空きメモリが必要ですが、空いているのは {free} GB だけです。ほかのアプリを閉じるか、ほかのモデルをアンロードするか、もっと小さいモデルを選んでください。",
+    "sizeTotal": "{name} で {width}x{height} を作るには約 {need} GB の空きメモリが必要ですが、このコンピューターのメモリは全部で {total} GB です。{fitWidth}x{fitHeight} 以下を試してください。",
+    "sizeFree": "{name} で {width}x{height} を作るには約 {need} GB の空きメモリが必要ですが、空いているのは {free} GB だけです。{fitWidth}x{fitHeight} 以下を試すか、ほかのアプリを閉じてモデルをアンロードしてください。",
+    "sizeCard": "{name} で {width}x{height} を作るには、グラフィックカードに約 {need} GB の空きメモリが必要ですが、空いているのは {free} GB だけです。{fitWidth}x{fitHeight} 以下を試すか、ほかのアプリを閉じてモデルをアンロードしてください。",
+    "low": "空きメモリは {free} GB だけで、少なくとも {need} GB が必要です。モデルをアンロードするか、ほかのアプリを閉じてから、もう一度試してください。",
+    "pressure": "このコンピューターのメモリは {percent}% 使用中のため、開始しませんでした。モデルをアンロードするか、ほかのアプリを閉じてから、もう一度試してください。"
   }
 }

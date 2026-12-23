@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any
@@ -402,7 +402,34 @@ def recommend(state: Any, kind: str, limit: int = 3) -> dict[str, Any]:
     }
     if installed:
         out["note"] = f"Recommended for this computer and installed already: {', '.join(dict.fromkeys(installed))}."
+    elif not rows:
+        smallest = _least_memory(by_id.values())
+        if smallest is not None:
+            gap = smallest[1].get("engineMissing")
+            out["smallest"] = {**_row(*smallest, kind), **({"needsEngine": gap["message"]} if gap else {})}
+        out["note"] = _nothing_recommended(kind, smallest and smallest[1])
     return out
+
+
+def _least_memory(rows: Iterable[tuple[dict[str, Any], dict[str, Any]]]) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    """The row that asks for the least memory among those whose engine is here or can be installed and that may run at all:
+    the one the Studios name when they recommend none (``emptyPick`` in ``openingModel.ts``)."""
+    usable = [(family, variant) for family, variant in rows
+              if (variant.get("fit") or {}).get("needGb") is not None and not _is_over_total(variant)
+              and (not variant.get("engineMissing") or variant["engineMissing"]["installable"])]
+    return min(usable, key=lambda row: row[1]["fit"]["needGb"], default=None)
+
+
+def _nothing_recommended(kind: str, smallest: dict[str, Any] | None) -> str:
+    if smallest is None:
+        return f"No {kind} model can run on this computer: each needs more memory than it has. Tell the user."
+    figures = _figures(smallest)
+    note = (f"No {kind} model is recommended for this computer. {smallest.get('name')} asks for the least memory: about "
+            f"{figures['needGb']:g} GB, and a model can use about {figures['usableGb']:g} GB here.")
+    if _is_too_large(smallest):
+        note += (f" It may still run, slowly, or fail: the user can {'' if smallest.get('availableLocally') else 'download it and '}"
+                 f"try it in the {kind.capitalize()} Studio, after ticking Run anyway there. You cannot tick it for them.")
+    return note
 
 
 def _candidates(state: Any, kind: str) -> list[dict[str, Any]]:

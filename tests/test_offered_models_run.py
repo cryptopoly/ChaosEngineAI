@@ -54,7 +54,12 @@ class OfferedModelsRunTests(unittest.TestCase):
     def setUp(self) -> None:
         self.facts: dict = {}
         self.hardware = None
+        from backend_service.image_runtime import mflux_engine
+
         for target, name, value in (
+            # Whether mflux keeps its model between two pictures is a matter of the computer's memory too.
+            (mflux_engine, "warm_worker_wanted",
+             lambda: self.hardware.kind == "apple" and self.hardware.total_gb >= mflux_engine.WARM_MIN_MEMORY_GB),
             (hardware_class, "_is_this_machine", lambda total: False),
             (hardware_class, "host_hardware_class", lambda: self.hardware),
             (memory_gate, "snapshot_memory_signals", self._memory),

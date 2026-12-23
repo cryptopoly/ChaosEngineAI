@@ -31,14 +31,16 @@ from typing import Any
 
 from backend_service import mlx_worker_cancel as _cancel
 from backend_service.mlx_worker_io import _emit
-from backend_service.mlx_worker_prompt import _fallback_chat_prompt
+from backend_service.mlx_worker_prompt import _fallback_chat_prompt, chat_template_switches
 from backend_service.mlx_worker_request import (
     _apply_mlx_seed,
     _normalize_message_content,
     _sanitize_messages,
 )
 from backend_service.reasoning_split import (
+    ThinkingStreamResult,
     ThinkingTokenFilter,
+    prompt_opens_reasoning,
     reasoning_delimiters_for,
     strip_harmony_boilerplate,
 )
@@ -81,7 +83,8 @@ def format_multimodal_prompt(
     placeholders. Falls back to the plain-text prompt builder when
     the processor doesn't expose ``apply_chat_template`` or the
     helper raises (some VLMs ship templates that reject our
-    history shape).
+    history shape). The Thinking setting reaches the template as on
+    the text path.
     """
     history = list(request.get("history") or [])
     prompt = str(request.get("prompt") or "")
@@ -109,6 +112,8 @@ def format_multimodal_prompt(
     except ImportError:
         return _fallback_chat_prompt(messages)
 
+    # mlx-vlm renders the processor's own template, or else its tokenizer's.
+    template_owner = processor if getattr(processor, "chat_template", None) else tokenizer
     try:
         rendered = apply_chat_template(
             processor,
@@ -116,6 +121,7 @@ def format_multimodal_prompt(
             messages,
             add_generation_prompt=True,
             num_images=num_images,
+            **chat_template_switches(template_owner, request),
         )
     except Exception:
         return _fallback_chat_prompt(messages)
@@ -212,6 +218,7 @@ def generate_multimodal(
         detect_raw_reasoning=(thinking_mode != "off"),
         open_tag=open_tag,
         close_tag=close_tag,
+        starts_inside_reasoning=prompt_opens_reasoning(prompt_text, open_tag),
     )
     filter_result = think_filter.feed(raw_text)
     flushed = think_filter.flush()
@@ -226,6 +233,7 @@ def generate_multimodal(
 
     return {
         "text": text,
+        "reasoning": f"{filter_result.reasoning}{flushed.reasoning}".strip(),
         "finishReason": "cancelled" if _cancel.asked() else getattr(result, "finish_reason", None) or "stop",
         "promptTokens": int(getattr(result, "prompt_tokens", 0) or 0),
         "completionTokens": int(getattr(result, "generation_tokens", 0) or 0),
@@ -272,11 +280,14 @@ def stream_generate_multimodal(
     kwargs = vlm_generate_kwargs(request)
     thinking_mode = request.get("thinkingMode") or "off"
     open_tag, close_tag = reasoning_delimiters_for(loaded_model_ref)
-    think_filter = ThinkingTokenFilter(
-        detect_raw_reasoning=(thinking_mode != "off"),
-        open_tag=open_tag,
-        close_tag=close_tag,
-    )
+
+    def emit(part: ThinkingStreamResult) -> None:
+        if part.reasoning:
+            _emit({"ok": True, "chunk": {"reasoning": part.reasoning}})
+        if part.reasoning_done:
+            _emit({"ok": True, "chunk": {"reasoningDone": True}})
+        if part.text:
+            _emit({"ok": True, "chunk": {"text": part.text}})
 
     text_parts: list[str] = []
     completion_tokens = 0
@@ -286,6 +297,12 @@ def stream_generate_multimodal(
         image_paths = decode_images_to_paths(images_b64, tmpdir)
         prompt_text = format_multimodal_prompt(
             processor, config, tokenizer, request, num_images=len(image_paths)
+        )
+        think_filter = ThinkingTokenFilter(
+            detect_raw_reasoning=(thinking_mode != "off"),
+            open_tag=open_tag,
+            close_tag=close_tag,
+            starts_inside_reasoning=prompt_opens_reasoning(prompt_text, open_tag),
         )
         if image_paths:
             stream = vlm_stream(
@@ -307,13 +324,9 @@ def stream_generate_multimodal(
                 continue
             text_parts.append(chunk_text)
             completion_tokens += 1
-            filtered = think_filter.feed(chunk_text)
-            if filtered.text:
-                _emit({"ok": True, "chunk": {"text": filtered.text}})
+            emit(think_filter.feed(chunk_text))
 
-    flushed = think_filter.flush()
-    if flushed.text:
-        _emit({"ok": True, "chunk": {"text": flushed.text}})
+    emit(think_filter.flush())
 
     runtime_note = (
         f"Multimodal stream via mlx-vlm "

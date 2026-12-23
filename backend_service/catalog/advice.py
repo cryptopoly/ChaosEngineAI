@@ -284,9 +284,11 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
     # So these orders are the app's own defaults (the natural-voice model its install card offers and the
     # dictation defaults), every one marked thin and said so in its line. A model
     # outside them gets no mark at all (``standIn`` off): nothing says which of the others is better.
+    # A comfortable fit goes first (``comfortFirst``): a voice model stays loaded beside the desktop and other work.
     "speech": {
         "kind": "voice",
         "standIn": False,
+        "comfortFirst": True,
         "ranks": [
             {
                 "models": ["qwen3-tts-custom-1.7b", "qwen3-tts-custom-1.7b-cuda"],
@@ -311,6 +313,7 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
     "voice-clone": {
         "kind": "voice",
         "standIn": False,
+        "comfortFirst": True,
         "ranks": [
             {
                 "models": ["voxcpm2", "voxcpm2-cuda"],
@@ -349,6 +352,7 @@ ADVICE_JOBS: dict[str, dict[str, Any]] = {
     "speech-to-text": {
         "kind": "stt",
         "standIn": False,
+        "comfortFirst": True,
         "ranks": [
             {
                 "models": ["qwen3-asr-1.7b"],

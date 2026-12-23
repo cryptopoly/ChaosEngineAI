@@ -132,7 +132,7 @@ def _choose(spec: dict[str, Any], rows: dict[str, dict[str, Any]], installed_onl
     """The rank to pick and its pack: the first with a comfortable fit, else the first with a tight one.
 
     A ``thin`` rank never takes the place of a better-ranked model that is a tight fit: comfort may cost a step in quality
-    only where votes say how large the step is. (A model that loads a larger setting on a larger card is tight there and
+    only where votes say how large the step is, or where the job asks for comfort (``comfortFirst``). (A model that loads a larger setting on a larger card is tight there and
     comfortable on a smaller one: without this the larger card got the model ranked below it.)"""
     ranks = spec["ranks"]
     order, statuses = range(len(ranks)), ("fits", "tight")
@@ -141,7 +141,8 @@ def _choose(spec: dict[str, Any], rows: dict[str, dict[str, Any]], installed_onl
         row = _usable(rows, ranks[index], status, installed_only)
         if row is None:
             continue
-        for ahead in range(index if status == "fits" and ranks[index].get("thin") else 0):
+        comfort_costs = status == "fits" and ranks[index].get("thin") and not spec.get("comfortFirst")
+        for ahead in range(index if comfort_costs else 0):
             tight = _usable(rows, ranks[ahead], "tight", installed_only)
             if tight is not None:
                 return ahead, tight

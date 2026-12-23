@@ -176,6 +176,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 ### Changed
 
+- Recommendations: more memory no longer gives a lower-ranked model at the sizes computers are sold in, and where no ranked model runs, the newest one that can do the job is recommended (one you have installed still comes first).
+- Memory check for pictures and clips: another build of the loaded model (a GGUF file, a LoRA, another bit depth) is checked as a new load, and a loaded picture model makes room before another engine loads its own.
 - Loading a model no longer waits for the engine check: it goes by the last answer, which is renewed once the load is over (the first load after a start still waits). A cancel is heard at every point of a load.
 - `POST /api/chat/generate` answers 503 with the reason, and keeps no message, when less than 1 GB of memory is free, as the streamed route already did. Both say so when attached pictures were left out, and count a document's text in the context.
 - A Studio's Cancel stops only its own job. An agent's running or waiting job is left alone; an agent cancels its own with `cancel_job`.

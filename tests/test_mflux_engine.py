@@ -14,6 +14,7 @@ import textwrap
 import threading
 import time
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -339,6 +340,20 @@ class ManagerFallbackTests(unittest.TestCase):
         with self.assertRaises(GenerationCancelled):
             manager.generate(_config("black-forest-labs/FLUX.1-dev"))
         manager._diffusers.generate.assert_not_called()
+
+    def test_a_loaded_diffusers_model_makes_room_before_another_engine_loads_its_own(self) -> None:
+        """The memory check counted its memory as given back."""
+        for runtime in ("mflux", "sdcpp"):
+            for held in ("stabilityai/sdxl", None):
+                with self.subTest(runtime=runtime, held=held):
+                    manager, order = self._manager(probe={"available": True}), []
+                    manager._sdcpp = mock.Mock(probe=lambda: {"available": True})
+                    manager._diffusers.loaded_repo = held
+                    manager._diffusers.unload.side_effect = lambda repo: order.append("unload")
+                    for engine in (manager._mflux, manager._sdcpp):
+                        engine.generate.side_effect = lambda config: order.append("generate") or ["image"]
+                    manager.generate(replace(_config("black-forest-labs/FLUX.1-dev"), runtime=runtime))
+                    self.assertEqual(order, ["unload", "generate"] if held else ["generate"])
 
     def test_flux_still_falls_back_to_diffusers(self) -> None:
         manager = self._manager(probe={"available": True}, generate_error=RuntimeError("boom"))

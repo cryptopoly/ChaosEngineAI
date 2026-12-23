@@ -628,8 +628,8 @@ class WhatIsLoadedTests(unittest.TestCase):
         self.assertEqual((full["repo"], full.get("mfluxQuantize"), eight["repo"], eight["mfluxQuantize"]), (self.QWEN, None, self.QWEN, 8))
         from backend_service.image_runtime import ImageRuntimeManager
 
-        def worker(bits):
-            return mock.Mock(running=lambda: True, status=lambda: {"loaded": {"model": "m", "quantize": bits}, "footprint_gb": 20.0})
+        def worker(bits, model="qwen-image-2.1"):
+            return mock.Mock(running=lambda: True, status=lambda: {"loaded": {"model": model, "quantize": bits}, "footprint_gb": 20.0})
 
         for held, bits in ((full, None), (eight, 8)):
             for asked in (full, eight):
@@ -639,6 +639,11 @@ class WhatIsLoadedTests(unittest.TestCase):
                     # Its process gives its memory back before the other build loads; this one holds none of it.
                     if held is not asked:
                         self.assertEqual(call.args[0], 70.0)
+
+        # A cancelled picture of another model leaves that one in the engine, or none: this one has to be loaded again.
+        for model in ("flux3-image-klein", None):
+            call = self._asked("image", ImageRuntimeManager(), full, self._request("image", full["id"]), free_gb=50.0, worker=worker(None, model))
+            self.assertEqual((call.kwargs["model_gb"], call.args[0]), (model_memory_gb(full), 70.0), model)
 
     def test_the_build_is_named_as_the_engine_itself_names_it(self):
         """Every catalogue row on the diffusers engines, with each switch of a request that changes what is loaded."""

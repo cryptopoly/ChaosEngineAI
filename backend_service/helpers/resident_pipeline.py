@@ -88,7 +88,11 @@ def loaded_picture(runtime: Any) -> tuple[str | None, dict[str, Any] | None, flo
         from backend_service.image_runtime import mflux_engine
 
         status = (mflux_engine._WORKER.status() if mflux_engine._WORKER is not None else None) or {}
-        key = _mflux_key(repo, (status.get("loaded") or {}).get("quantize"))
+        held = status.get("loaded") or {}
+        # ``repo`` made the last finished picture: after a cancelled one the engine may hold another model, or none.
+        family = mflux_engine.mflux_family_for_repo(repo)
+        same = family is not None and held.get("model") == family.model
+        key = _mflux_key(repo if same else held.get("model"), held.get("quantize"))
         held_gb = status.get("footprint_gb")
     else:
         key = getattr(engine, "_loaded_variant_key", None) or repo

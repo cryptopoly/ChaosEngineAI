@@ -353,6 +353,13 @@ class VoiceAdviceTests(unittest.TestCase):
         self.assertEqual(marks["qwen3-tts-1.7b"], [("voice-clone", "best", True)])
         self.assertEqual([marks[k] for k in ("qwen3-tts-0.6b", "qwen3-tts-custom-0.6b", "chatterbox-turbo")], [[], [], []])
 
+    def test_a_voice_that_fits_with_room_goes_before_a_better_one_that_just_fits(self):
+        rows = [self.voice("qwen3-tts-custom-1.7b", "tight"), self.voice("qwen3-tts-custom-0.6b"),
+                self.voice("voxcpm2", "tight"), self.voice("qwen3-tts-1.7b")]
+        marks = self.marks(model_advice.annotate_keyed(rows, "voice"))
+        self.assertEqual((marks["qwen3-tts-custom-0.6b"], marks["qwen3-tts-1.7b"]),
+                         ([("speech", "best", True)], [("voice-clone", "best", True)]))
+
     def test_a_model_that_does_not_run_here_gives_way_and_no_unranked_model_stands_in(self):
         rows = [self.voice("qwen3-tts-custom-1.7b", "unknown"), self.voice("qwen3-tts-custom-0.6b"), self.voice("orpheus-3b")]
         self.assertEqual(self.marks(model_advice.annotate_keyed(rows, "voice"))["qwen3-tts-custom-0.6b"],

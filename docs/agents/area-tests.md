@@ -41,6 +41,7 @@ Find the row for the area you changed and run its command once. The everyday tes
 | MLX worker pipe, loads that never download, Stop during a load, the model a new chat gets | `test_jsonrpc_stream.py`, `test_load_without_download.py`, `src/utils/__tests__/chat.test.ts` | `pytest tests/test_jsonrpc_stream.py tests/test_load_without_download.py -v`, `npm test` |
 | llama.cpp MTP/DFlash 2 drafter order, draft acceptance parsing, native q8_0/q4_0 KV (FU-178) | `test_llama_fu178.py` | `pytest tests/test_llama_fu178.py -v` |
 | llama.cpp mixture-of-experts expert offload (`--n-cpu-moe` arguments, split and fit math, memory check, FU-550) | `test_moe_offload.py` | `pytest tests/test_moe_offload.py -v` |
+| Memory check before a picture or clip (`helpers/memory_gate.py`), which build is loaded (`helpers/resident_pipeline.py`) | `test_memory_gate.py`, `test_mflux_engine.py` | `pytest tests/test_memory_gate.py tests/test_mflux_engine.py -v` |
 | Cross-strategy E2E matrix runner | `test_cache_strategy_matrix_runner.py` | `pytest tests/test_cache_strategy_matrix_runner.py -v` |
 | Cache speed calibration script | `test_calibrate_cache_speed.py` | `pytest tests/test_calibrate_cache_speed.py -v` |
 | Dependency audit script (CVSS scoring, accepted risks, exit codes) | `test_audit_dependencies.py` | `pytest tests/test_audit_dependencies.py -v` |

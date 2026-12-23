@@ -50,14 +50,14 @@ class WindowsPathToWslTests(unittest.TestCase):
 
     def test_translates_backslash_drive_letter_path(self):
         self.assertEqual(
-            windows_path_to_wsl(r"C:\Users\Dan\AI_Models\Qwen3-7B"),
-            "/mnt/c/Users/Dan/AI_Models/Qwen3-7B",
+            windows_path_to_wsl(r"C:\Users\me\AI_Models\Qwen3-7B"),
+            "/mnt/c/Users/me/AI_Models/Qwen3-7B",
         )
 
     def test_translates_forward_slash_drive_letter_path(self):
         self.assertEqual(
             windows_path_to_wsl("C:/Users/Dan/AI_Models/Qwen3-7B"),
-            "/mnt/c/Users/Dan/AI_Models/Qwen3-7B",
+            "/mnt/c/Users/me/AI_Models/Qwen3-7B",
         )
 
     def test_lowercases_drive_letter(self):
@@ -374,7 +374,7 @@ class VllmWslEngineLifecycleTests(unittest.TestCase):
                             canonical_repo=None,
                             source="local",
                             backend="vllm",
-                            path=r"C:\Users\Dan\AI_Models\Qwen3-7B",
+                            path=r"C:\Users\me\AI_Models\Qwen3-7B",
                             runtime_target=None,
                             cache_strategy="native",
                             cache_bits=0,
@@ -390,7 +390,7 @@ class VllmWslEngineLifecycleTests(unittest.TestCase):
         # invocation. Translation to /mnt/c/... must round-trip into
         # the inner command verbatim so vLLM finds the weights.
         inner = spawned_argv[4]
-        self.assertIn("/mnt/c/Users/Dan/AI_Models/Qwen3-7B", inner)
+        self.assertIn("/mnt/c/Users/me/AI_Models/Qwen3-7B", inner)
 
 
 def _load(engine, **overrides):

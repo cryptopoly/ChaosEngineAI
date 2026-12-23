@@ -272,7 +272,7 @@ class CLILoadTests(unittest.TestCase):
                     "engine": "mtplx",
                     "loadedModel": {
                         "ref": "Qwen/Qwen3.5-7B",
-                        "path": "/Users/dan/models/qwen",
+                        "path": "/Users/me/models/qwen",
                         "speculativeDecoding": True,
                     },
                     "runtimeNote": "ok",

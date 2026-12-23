@@ -131,7 +131,8 @@ class StillWorkingTests(_Base):
         """A word every 40 s or so, by a clock that runs 2000 times too fast. It was ended for being that slow."""
         self.runtime.words = 5
         clock = mock.Mock(wraps=time, perf_counter=lambda: time.perf_counter() * 2000)
-        with mock.patch("backend_service.state.generation.time", clock):
+        with mock.patch("backend_service.state.generation.time", clock), \
+                mock.patch("backend_service.state.chat_stream.time", clock):
             last = self.stream()[-1]
         self.assertTrue(last.get("done"))
         self.assertNotIn("cut", self.messages()[-1])

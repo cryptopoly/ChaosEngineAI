@@ -7,8 +7,8 @@
   (memory pre-flight, output-length runaway, repetition / loop, in-stream panic + thermal) that abort or surface
   warnings without wedging the UI.
 
-The steps both take are in ``chat_turn``. Both take the ``ChaosEngineState`` instance as the first argument so the
-class methods stay 1-line wrappers.
+The steps both take are in ``chat_turn``, the frames of a streamed reply in ``chat_stream``. Both take the
+``ChaosEngineState`` instance as the first argument so the class methods stay 1-line wrappers.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from fastapi import HTTPException
 from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.inference.base import GenerationResult
 from backend_service.models import GenerateRequest
+from backend_service.state.chat_stream import ReplyFrames
 from backend_service.state.chat_turn import (  # noqa: F401 - not used here, but still imported from here
     VISION_OFF_DETAIL,
     _backend_hint,
@@ -460,8 +461,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         raise HTTPException(status_code=400, detail="A background turn needs the studio tools.")
 
     # How this turn ended, for Keep going (FU-191): filled in by _sse_stream, read when the turn is over.
-    turn_result: dict[str, Any] = {"error": None, "cancelled": False, "assistant": None, "prompt_tokens": 0,
-                                   "max_iterations": False}
+    turn_result: dict[str, Any] = {"error": None, "cancelled": False, "assistant": None}
 
     def _keep_unanswered(reason: str) -> None:
         """The turn gave no answer (state lock held): the message stays in the thread and is saved. In a project lead's
@@ -474,30 +474,21 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         chaosengine._promote_session(session)
         chaosengine._persist_sessions()
 
-    phase: dict[str, Any] = {"phase": "prompt_eval"}  # what the page shows while no words come
+    written = ReplyFrames(chaosengine, request, model_tag, gen_start=gen_start, cancel_requested=_cancel_requested)
 
     def _behind_frame(waits: bool) -> str:
         """An engine that is still busy with a stopped reply is not reading this turn's prompt."""
-        return f"data: {json.dumps({'phase': 'finishing_stopped'} if waits else phase)}\n\n"
+        return f"data: {json.dumps({'phase': 'finishing_stopped'} if waits else written.phase)}\n\n"
+
+    def _tool_answered(call: dict[str, Any]) -> None:
+        """Keep going binds the run's project as soon as it shows up."""
+        from backend_service import keep_going as _keep_going
+
+        _keep_going.on_tool_result(chaosengine, session_id_for_cancel, call)
 
     def _sse_stream():
-        full_text = ""
-        full_reasoning = ""
-        final_chunk = None
         engine_stream: Any = None
         failure: Failure | None = None
-        agent_tool_calls: list[dict[str, Any]] = []
-        agent_completion_tokens = 0  # the agent loop's last reply, for the context chip (no final_chunk there)
-        cancelled = False
-        # Phase 2.0: track prompt-eval → generating phase transition so the
-        # client can render an explicit "Processing prompt..." indicator
-        # instead of a blank flashing cursor while the model is still
-        # ingesting the prompt. The OpenAI-compat streaming endpoint
-        # exposes nothing until the first decoded token, so phase here is
-        # binary (prompt_eval | generating) plus a TTFT measurement on
-        # transition.
-        phase_first_output_seen = False
-        ttft_seconds: float | None = None
 
         # Phase 2.0.5-B: pre-flight memory gate. Refuse the generation
         # before it starts when the host is already memory-starved, so
@@ -542,84 +533,11 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         if advice is not None and advice["level"] != "ok":
             yield f"data: {json.dumps({'advice': advice})}\n\n"
 
-        yield f"data: {json.dumps(phase)}\n\n"
-
-        # Phase 2.0.5-D: output-length runaway guard. Abort the generation
-        # if accumulated visible text exceeds the user's max_tokens budget
-        # by 1.5×, which catches decoder loops that ignore the EOS token
-        # (a known failure mode on certain quantised models). Char count
-        # is a fast proxy — average ~4 chars per token across English +
-        # markdown code, so the threshold is `max_tokens * 6` chars.
-        runaway_char_budget = max(2000, int(request.maxTokens) * 6)
-        runaway_triggered = False
-        runaway_loop_reason: str | None = None
-
-        # Phase 2.0.5-F: per-stream repetition / reasoning-loop guard for
-        # the llama.cpp path. The MLX worker has run this guard inside the
-        # subprocess for a while; the llama-server REST stream had no
-        # equivalent and a runaway model could decode tokens indefinitely
-        # against a paused UI. Same RunawayGuard module both paths use.
-        from backend_service.runaway_guard import RunawayGuard as _RunawayGuard
-
-        llama_path_guard = _RunawayGuard()
-
-        # Phase 2.0.5-G: in-stream panic monitor. While a generation
-        # is in flight, sample memory every PANIC_SAMPLE_INTERVAL_S
-        # and emit a `panic` SSE event when free RAM crosses the
-        # critical floor or pressure goes critical. The front-end
-        # renders a non-blocking banner offering Cancel / Unload
-        # warm / Continue. Generation is NOT auto-cancelled here —
-        # that's the user's call. The stricter pre-flight gate
-        # (Phase 2.0.5-B) blocks tight starts, this catches mid-
-        # flight degradation as KV cache or other activity grows.
-        PANIC_SAMPLE_INTERVAL_S = 5.0
-        PANIC_AVAILABLE_FLOOR_GB = 0.5
-        PANIC_PRESSURE_CEILING = 96.0
-        last_panic_sample_at: float | None = None
-        panic_emitted = False
-        # Phase 2.0.5-I: thermal pressure watch. `pmset -g therm` on
-        # macOS reports warning levels when CPU/GPU is throttling.
-        # We surface the first transition to "critical" via a SSE
-        # event so the user sees why decode just slowed. Linux /
-        # Windows: read returns None and this watch is a no-op.
-        thermal_warning_emitted = False
-
-        def _maybe_emit_generating_phase() -> str:
-            nonlocal phase_first_output_seen, ttft_seconds
-            if phase_first_output_seen:
-                return ""
-            phase_first_output_seen = True
-            ttft_seconds = round(time.perf_counter() - gen_start, 3)
-            phase.update(phase="generating", ttftSeconds=ttft_seconds)
-            return f"data: {json.dumps(phase)}\n\n"
-
-        # Token coalescing: batch visible token frames so a fast decoder
-        # doesn't pay a json.dumps + SSE frame per token. Flush on size, a
-        # short time window, any non-token event, or stream end. Disabled
-        # when per-token logprobs are requested (they must stay 1:1 aligned).
-        _COALESCE_CHARS = 24
-        _COALESCE_SECS = 0.05
-        _coalesce_tokens = not (request.logprobs and int(request.logprobs) > 0)
-        _tok: dict[str, Any] = {"buf": [], "chars": 0, "started": 0.0, "words_sent": False}
-
-        def _flush_due() -> bool:
-            """The first words go out at once, so that the page knows as soon as this does that the reply has some."""
-            return (_tok["chars"] >= _COALESCE_CHARS or time.perf_counter() - _tok["started"] >= _COALESCE_SECS
-                    or (not _tok["words_sent"] and bool(full_text.strip())))
-
-        def _flush_tokens() -> str:
-            if not _tok["buf"]:
-                return ""
-            merged = "".join(_tok["buf"])
-            _tok["buf"] = []
-            _tok["chars"] = 0
-            _tok["started"] = 0.0
-            _tok["words_sent"] = bool(full_text.strip())
-            return f"data: {json.dumps({'token': merged})}\n\n"
+        yield f"data: {json.dumps(written.phase)}\n\n"
 
         try:
             if _cancel_requested():  # Stop while the model was loading or the documents were searched
-                cancelled = True
+                written.cancelled = True
             elif enable_tools:
                 from backend_service.agent import run_agent_loop_streaming
                 engine_stream = run_agent_loop_streaming(
@@ -635,68 +553,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                     # D0230: a lead turn that hits the step limit just ends; the controller sends the next step.
                     **({"limit_notice": False} if studio_gate is not None else {}),
                 )
-                for event in engine_stream:
-                    if _cancel_requested():
-                        cancelled = True
-                        break
-                    if "token" in event:
-                        phase_event = _maybe_emit_generating_phase()
-                        if phase_event:
-                            yield phase_event
-                        full_text += event["token"]
-                        if _coalesce_tokens:
-                            if not _tok["buf"]:
-                                _tok["started"] = time.perf_counter()
-                            _tok["buf"].append(event["token"])
-                            _tok["chars"] += len(event["token"])
-                            if _flush_due():
-                                _f = _flush_tokens()
-                                if _f:
-                                    yield _f
-                        else:
-                            yield f"data: {json.dumps({'token': event['token']})}\n\n"
-                        if len(full_text) > runaway_char_budget:
-                            runaway_triggered = True
-                            cancelled = True
-                            break
-                    elif "tool_call_start" in event:
-                        phase_event = _maybe_emit_generating_phase()
-                        if phase_event:
-                            yield phase_event
-                        _f = _flush_tokens()
-                        if _f:
-                            yield _f
-                        yield f"data: {json.dumps({'toolCallStart': event['tool_call_start']})}\n\n"
-                    elif "tool_call_result" in event:
-                        _f = _flush_tokens()
-                        if _f:
-                            yield _f
-                        agent_tool_calls.append(event["tool_call_result"])
-                        if studio_gate is not None:  # Keep going binds the run's project as soon as it shows up
-                            from backend_service import keep_going as _keep_going
-
-                            _keep_going.on_tool_result(chaosengine, session_id_for_cancel, event["tool_call_result"])
-                        yield f"data: {json.dumps({'toolCallResult': event['tool_call_result']})}\n\n"
-                    elif "tool_call_progress" in event:
-                        yield f"data: {json.dumps({'toolCallProgress': event['tool_call_progress']})}\n\n"
-                    elif "studio_plan" in event:
-                        # Leave prompt_eval: the page must not say the prompt is being read next to a plan to answer.
-                        phase_event = _maybe_emit_generating_phase()
-                        if phase_event:
-                            yield phase_event
-                        _f = _flush_tokens()
-                        if _f:
-                            yield _f
-                        yield f"data: {json.dumps({'studioPlan': event['studio_plan']})}\n\n"
-                    elif "studio_plan_resolved" in event:
-                        yield f"data: {json.dumps({'studioPlanResolved': event['studio_plan_resolved']})}\n\n"
-                    elif event.get("keepalive"):
-                        yield ": keepalive\n\n"  # SSE comment: keeps the stream open while the plan waits
-                    elif event.get("done"):
-                        # Agent loop finished — handled below
-                        turn_result["prompt_tokens"] = int(event.get("prompt_tokens") or 0)
-                        agent_completion_tokens = int(event.get("completion_tokens") or 0)
-                        turn_result["max_iterations"] = bool(event.get("max_iterations_reached"))
+                yield from written.from_agent(engine_stream, _tool_answered if studio_gate is not None else None)
             else:
                 engine_stream = chaosengine.runtime.stream_generate(
                     prompt=engine_prompt, history=history,
@@ -708,148 +565,10 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                     reasoning_effort=request.reasoningEffort,
                     json_schema=request.jsonSchema,
                 )
-                for chunk in engine_stream:
-                    if _cancel_requested():
-                        cancelled = True
-                        break
-                    if chunk.reasoning:
-                        phase_event = _maybe_emit_generating_phase()
-                        if phase_event:
-                            yield phase_event
-                        _f = _flush_tokens()
-                        if _f:
-                            yield _f
-                        full_reasoning += chunk.reasoning
-                        yield f"data: {json.dumps({'reasoning': chunk.reasoning})}\n\n"
-                    if chunk.reasoning_done:
-                        _f = _flush_tokens()
-                        if _f:
-                            yield _f
-                        yield f"data: {json.dumps({'reasoningDone': True})}\n\n"
-                    if chunk.text:
-                        phase_event = _maybe_emit_generating_phase()
-                        if phase_event:
-                            yield phase_event
-                        full_text += chunk.text
-                        if _coalesce_tokens:
-                            if not _tok["buf"]:
-                                _tok["started"] = time.perf_counter()
-                            _tok["buf"].append(chunk.text)
-                            _tok["chars"] += len(chunk.text)
-                            if _flush_due():
-                                _f = _flush_tokens()
-                                if _f:
-                                    yield _f
-                        else:
-                            yield f"data: {json.dumps({'token': chunk.text})}\n\n"
-                        # Phase 3.3: forward per-token logprobs when
-                        # the inference layer captured them.
-                        if chunk.token_logprobs:
-                            yield f"data: {json.dumps({'tokenLogprobs': chunk.token_logprobs})}\n\n"
-                        if len(full_text) > runaway_char_budget:
-                            runaway_triggered = True
-                            cancelled = True
-                            break
-                        # Phase 2.0.5-F: feed loop / repetition guard.
-                        try:
-                            llama_path_guard.feed(chunk.text)
-                        except RuntimeError as guard_exc:
-                            runaway_triggered = True
-                            runaway_loop_reason = str(guard_exc)
-                            cancelled = True
-                            break
-                        now = time.perf_counter()
-                        # Phase 2.0.5-G + I: panic + thermal monitors.
-                        # Sampled at PANIC_SAMPLE_INTERVAL_S together to
-                        # keep subprocess / psutil cost bounded. Each
-                        # emits at most once per turn.
-                        if (
-                            (not panic_emitted or not thermal_warning_emitted)
-                            and (
-                                last_panic_sample_at is None
-                                or now - last_panic_sample_at >= PANIC_SAMPLE_INTERVAL_S
-                            )
-                        ):
-                            last_panic_sample_at = now
-                            if not panic_emitted:
-                                try:
-                                    from backend_service.helpers.memory_gate import (
-                                        snapshot_memory_signals as _panic_snapshot,
-                                    )
-                                    p_avail, p_pressure = _panic_snapshot()
-                                    if (
-                                        p_avail < PANIC_AVAILABLE_FLOOR_GB
-                                        or p_pressure > PANIC_PRESSURE_CEILING
-                                    ):
-                                        panic_emitted = True
-                                        chaosengine.add_log(
-                                            "chat", "warning",
-                                            f"[{model_tag}] Panic: avail="
-                                            f"{p_avail:.1f} GB, "
-                                            f"pressure={p_pressure:.0f}%.",
-                                        )
-                                        _f = _flush_tokens()
-                                        if _f:
-                                            yield _f
-                                        yield (
-                                            "data: "
-                                            + json.dumps({
-                                                "panic": True,
-                                                "availableGb": p_avail,
-                                                "pressurePercent": p_pressure,
-                                                "message": (
-                                                    "System memory critical mid-"
-                                                    "generation. Consider cancelling "
-                                                    "this turn or unloading warm "
-                                                    "models before retrying."
-                                                ),
-                                            })
-                                            + "\n\n"
-                                        )
-                                except Exception as panic_exc:
-                                    chaosengine.add_log(
-                                        "chat", "warning",
-                                        f"[{model_tag}] Panic sample skipped: {panic_exc}",
-                                    )
-                            if not thermal_warning_emitted:
-                                try:
-                                    from backend_service.helpers.thermal import (
-                                        read_thermal_state,
-                                    )
-                                    thermal_state = read_thermal_state()
-                                    if thermal_state == "critical":
-                                        thermal_warning_emitted = True
-                                        chaosengine.add_log(
-                                            "chat", "warning",
-                                            f"[{model_tag}] Thermal warning: critical.",
-                                        )
-                                        _f = _flush_tokens()
-                                        if _f:
-                                            yield _f
-                                        yield (
-                                            "data: "
-                                            + json.dumps({
-                                                "thermalWarning": True,
-                                                "state": thermal_state,
-                                                "message": (
-                                                    "System is thermally throttling. "
-                                                    "Decode speed will drop until the "
-                                                    "machine cools. Consider pausing "
-                                                    "and retrying after a cooldown."
-                                                ),
-                                            })
-                                            + "\n\n"
-                                        )
-                                except Exception as thermal_exc:
-                                    chaosengine.add_log(
-                                        "chat", "warning",
-                                        f"[{model_tag}] Thermal sample skipped: {thermal_exc}",
-                                    )
-                    if chunk.done:
-                        final_chunk = chunk
+                yield from written.from_engine(engine_stream)
         except Exception as exc:  # not only RuntimeError: an engine can also lose its connection or answer nonsense
             if _cancel_requested():  # stopped while it waited for the engine, or the model was unloaded after Stop
-                cancelled = True
+                written.cancelled = True
             else:
                 failure = reply_failure(chaosengine, exc)
                 turn_result["error"] = failure.text
@@ -859,7 +578,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
 
         # Flush any tokens still buffered by the coalescer before the
         # terminal done / cancelled / error events (covers normal end + all breaks).
-        _f = _flush_tokens()
+        _f = written.flush_tokens()
         if _f:
             yield _f
 
@@ -867,14 +586,14 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         cut: dict[str, Any] | None = None
         if failure is not None:
             cut = {"reason": "failed", "detail": failure.text}
-        elif runaway_triggered:
+        elif written.runaway_triggered:
             cut = {"reason": "runaway"}
-        elif cancelled:
+        elif written.cancelled:
             cut = {"reason": "stopped"}
-        did_something = bool(agent_tool_calls or (studio_gate is not None and studio_gate.resolved))
-        has_reply = bool(full_text or full_reasoning or did_something)
+        did_something = bool(written.agent_tool_calls or (studio_gate is not None and studio_gate.resolved))
+        has_reply = bool(written.full_text or written.full_reasoning or did_something)
         if turn.replaces is not None:  # only a reply with words, or a whole one that did something, replaces another
-            has_reply = bool(full_text.strip()) or (cut is None and did_something)
+            has_reply = bool(written.full_text.strip()) or (cut is None and did_something)
             if not has_reply and cut is None and not _left_before_the_words():
                 failure = Failure(NO_WORDS)
                 turn_result["error"] = failure.text
@@ -889,19 +608,19 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             yield f"data: {last_frame}\n\n"
             return
 
-        if cancelled:
+        if written.cancelled:
             yield f"data: {json.dumps({'cancelled': True})}\n\n"
-            if runaway_loop_reason is not None:
+            if written.runaway_loop_reason is not None:
                 chaosengine.add_log(
                     "chat", "warning",
-                    f"[{model_tag}] {runaway_loop_reason} "
-                    f"(after {len(full_text)} chars).",
+                    f"[{model_tag}] {written.runaway_loop_reason} "
+                    f"(after {len(written.full_text)} chars).",
                 )
-            elif runaway_triggered:
+            elif written.runaway_triggered:
                 chaosengine.add_log(
                     "chat", "warning",
                     f"[{model_tag}] Output runaway guard tripped at "
-                    f"{len(full_text)} chars (budget {runaway_char_budget}); "
+                    f"{len(written.full_text)} chars (budget {written.runaway_char_budget}); "
                     "stream aborted to prevent decoder loop.",
                 )
             else:
@@ -912,28 +631,27 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             counted.end()
             chaosengine.requests_served += 1
 
-            tok_s = final_chunk.tok_s if final_chunk else 0
-            prompt_tokens = final_chunk.prompt_tokens if final_chunk else 0
-            completion_tokens = final_chunk.completion_tokens if final_chunk else 0
+            tok_s = written.final_chunk.tok_s if written.final_chunk else 0
+            prompt_tokens = written.final_chunk.prompt_tokens if written.final_chunk else 0
+            completion_tokens = written.final_chunk.completion_tokens if written.final_chunk else 0
             if (not tok_s or tok_s == 0) and completion_tokens > 0 and gen_elapsed > 0:
                 tok_s = round(completion_tokens / gen_elapsed, 1)
 
             metrics = chaosengine._stream_assistant_metrics_payload(
-                final_chunk=final_chunk,
+                final_chunk=written.final_chunk,
                 tok_s=tok_s,
                 response_seconds=gen_elapsed,
                 requested_runtime=profile.requested_runtime,
-                ttft_seconds=ttft_seconds,
+                ttft_seconds=written.ttft_seconds,
             )
-            agent_prompt_tokens = int(turn_result["prompt_tokens"] or 0)
-            if final_chunk is None and (agent_prompt_tokens or agent_completion_tokens):
+            if written.final_chunk is None and (written.agent_prompt_tokens or written.agent_completion_tokens):
                 # An agent turn has no final chunk: its last reply's counts feed the Context N% chip.
-                metrics["promptTokens"] = agent_prompt_tokens
-                metrics["completionTokens"] = agent_completion_tokens
-                metrics["totalTokens"] = agent_prompt_tokens + agent_completion_tokens
+                metrics["promptTokens"] = written.agent_prompt_tokens
+                metrics["completionTokens"] = written.agent_completion_tokens
+                metrics["totalTokens"] = written.agent_prompt_tokens + written.agent_completion_tokens
 
             assistant_message = reply_message(
-                full_text, metrics, reasoning=full_reasoning, tool_calls=agent_tool_calls,
+                written.full_text, metrics, reasoning=written.full_reasoning, tool_calls=written.agent_tool_calls,
                 studio_plans=studio_gate.resolved if studio_gate is not None else None,
                 citations=stream_rag_citations, cut=cut)
             # Right after its own message: a newer one may have arrived while this turn was still stopping, and it
@@ -941,7 +659,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             # window that stopped it (a project lead's thread always alternates, so there it is kept). A message sent
             # again has the old reply then.
             if (has_reply and not _left_before_the_words()) or (
-                    turn.replaces is None and (not cancelled or studio_gate is not None)):
+                    turn.replaces is None and (not written.cancelled or studio_gate is not None)):
                 turn.answer(assistant_message)
             session["updatedAt"] = chaosengine._time_label()
             chaosengine._promote_session(session)
@@ -962,11 +680,11 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                     requests_served=chaosengine.requests_served,
                 ),
             }
-            if cancelled:
+            if written.cancelled:
                 done_payload["cancelled"] = True
             last_frame = json.dumps(done_payload)  # here, since the thread may change as soon as the lock is free
             turn_result["assistant"] = assistant_message
-            turn_result["cancelled"] = cancelled and not runaway_triggered
+            turn_result["cancelled"] = written.cancelled and not written.runaway_triggered
         yield f"data: {last_frame}\n\n"
         # Closed last: an engine may take a while to let go of a stopped reply, and the text above is saved by then.
         if hasattr(engine_stream, "close"):
@@ -1010,9 +728,9 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             assistant=turn_result["assistant"],
             cancelled=bool(turn_result["cancelled"]),
             error=error,
-            prompt_tokens=int(turn_result["prompt_tokens"] or 0),
+            prompt_tokens=written.agent_prompt_tokens,
             context_tokens=int(getattr(loaded, "contextTokens", 0) or 0),
-            max_iterations=bool(turn_result["max_iterations"]),
+            max_iterations=written.max_iterations,
             nudge=keep_going is not None,
             extra={"runId": keep_going.get("runId") if keep_going else None,
                    "modelMissing": bool(error) and loaded is None},

@@ -157,6 +157,7 @@ const KOKORO_DOWNLOAD_GB = 0.33;
 
 export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabilityChange, onOpenStudio, onOpenExternalUrl }: SpeechModelsPanelProps) {
   const { t, i18n } = useTranslation("studio");
+  const { t: tLibrary } = useTranslation("library");
   const hubStatsItems = useHubStatsItems();
   const costs = useCostText();
   const [search, setSearch] = useState("");
@@ -406,7 +407,7 @@ export function SpeechModelsPanel({ catalog, runtime, availability, onAvailabili
               ? { label: t("voice.models.cost.coldStart", { defaultValue: "Cold start" }), value: t("voice.models.cost.seconds", { defaultValue: "{seconds} s", seconds: cost.coldStartS }) }
               : null,
             entry.fit
-              ? { label: t("voice.models.detail.fit", { defaultValue: "Fit on this machine" }), value: `${fitLabel(entry.fit, tf as never)}${entry.fit.reason ? ` · ${entry.fit.reason}` : ""}` }
+              ? { label: t("voice.models.detail.fit", { defaultValue: "Fit on this machine" }), value: `${fitLabel(entry.fit, tLibrary)}${entry.fit.reason ? ` · ${entry.fit.reason}` : ""}` }
               : null,
             row.licence ? { label: t("voice.models.detail.licence", { defaultValue: "Licence" }), value: row.licence.name } : null,
             { label: t("voice.models.detail.repo", { defaultValue: "Repository" }), value: <code>{row.repo}</code> },

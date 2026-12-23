@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { stylesText } from "../../__tests__/stylesText";
 import { UI_SCALES, applyUiScale, markUiZoom, parseUiScale } from "../useUiScale";
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-declare function require(id: string): any;
-const { readFileSync } = require("node:fs") as { readFileSync: (p: URL, enc: string) => string };
 
 function fakeRoot() {
   const props = new Map<string, string>();
@@ -60,7 +57,7 @@ describe("UI scale", () => {
   });
 
   it("sizes the shell with percentages and zooms it with CSS only in css mode", () => {
-    const css = readFileSync(new URL("../../styles.css", import.meta.url), "utf8");
+    const css = stylesText();
     const shell = (css.match(/\n\.app-shell \{[^}]*\}/)?.[0] ?? "").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(shell).toContain("width: 100%");
     expect(shell).toContain("height: 100%");

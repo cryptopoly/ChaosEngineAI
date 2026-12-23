@@ -49,22 +49,7 @@
     "enableTooltip": "启用代理工具",
     "enabledTooltip": "工具已启用(网页搜索、代码、计算器、文件读取)"
   },
-  "newSession": "新建会话",
-  "deleteSession": "删除会话",
-  "renameSession": "重命名会话",
-  "promptPlaceholder": "发送消息…",
-  "promptPlaceholderImage": "描述图像,或拖入一张以讨论…",
-  "stopGeneration": "停止生成",
-  "regenerateResponse": "重新生成回复",
-  "copyMessage": "复制消息",
-  "copyAsMarkdown": "复制为 Markdown",
-  "tokensUsed": "{count, plural, other {# 个标记}}",
-  "thinking": "思考中…",
   "toolCall": {
-    "label": "工具调用",
-    "running": "运行工具:{tool}",
-    "succeeded": "工具成功:{tool}",
-    "failed": "工具失败:{tool}",
     "noArguments": "(无参数)",
     "input": "输入",
     "result": "结果",
@@ -143,8 +128,6 @@
   "sidebar": {
     "title": "对话",
     "newThread": "新线程",
-    "compare": "对比",
-    "compareTooltip": "并排对比两个模型",
     "collapseChatList": "折叠对话列表",
     "searchThreadsPlaceholder": "搜索线程...",
     "searchThreadsAriaLabel": "搜索线程",
@@ -650,29 +633,6 @@
     "thread": {
       "label": "继续推进：应用消息",
       "labelCount": "继续推进：应用消息 {n}/{cap}"
-    },
-    "stop": {
-      "complete": "影片看起来已完成（每个镜头都有片段，配音已加入，最终影片已渲染）。",
-      "complete_no_project": "模型表示已完成，且没有任务在运行。",
-      "cap_reached": "已达到 {cap} 次推进的上限。",
-      "no_progress": "连续 3 次推进后没有任何变化。",
-      "repeated_error": "同一错误连续出现 3 次：{detail}",
-      "calls_unreadable": "模型的工具调用连续 3 轮无法读取，因此从未执行：{detail}",
-      "call_refused": "同一调用连续 3 轮被拒绝，因此没有任何变化：{detail}",
-      "context_full": "对话空间快用完了（{detail}）。请再次启动“完成其余部分”以继续，项目已保存。",
-      "plan_declined": "你拒绝了规划。",
-      "plan_edit": "你要求修改规划。",
-      "plan_unanswered": "规划等待回答期间没有得到响应，因此未生成任何内容。",
-      "approval_expired": "无需询问就继续的时间已用完。",
-      "user_stopped": "你已将其停止。",
-      "user_message": "你发送了一条消息。",
-      "model_unavailable": "对话模型未加载，且无法重新加载：{detail}",
-      "turn_failed": "对话模型连续两次失败：{detail}",
-      "app_restart": "运行期间应用重启了。",
-      "gpu_reload_failed": "渲染后无法重新加载对话模型：{detail}",
-      "job_stalled": "某个任务已 {minutes} 分钟没有进展：{detail}",
-      "asked_owner": "它有一个问题要问你。",
-      "needs_owner": "有些事只有你能更改（{detail}）。"
     }
   },
   "launchSummary": {

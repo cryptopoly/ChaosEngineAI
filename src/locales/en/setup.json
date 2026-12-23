@@ -1,34 +1,5 @@
 {
-  "title": "Setup",
-  "subtitle": "Install runtime components for your hardware",
-  "sections": {
-    "core": "Core runtimes",
-    "speculative": "Speculative decoding",
-    "caching": "Cache strategies",
-    "diffusion": "Diffusion runtimes",
-    "tools": "Optional tools"
-  },
-  "actions": {
-    "install": "Install",
-    "uninstall": "Uninstall",
-    "update": "Update",
-    "viewLog": "View log",
-    "showInFinder": "Show in Finder"
-  },
-  "states": {
-    "installed": "Installed",
-    "available": "Available",
-    "installing": "Installing…",
-    "uninstalling": "Uninstalling…",
-    "checking": "Checking…",
-    "unavailable": "Unavailable on this platform",
-    "needsRestart": "Restart required"
-  },
   "messages": {
-    "diskSpaceWarning": "Approximately {size} will be downloaded.",
-    "requiresNetwork": "An internet connection is required.",
-    "platformOnly": "This component is only available on {platform}.",
-    "succeeded": "Install succeeded.",
     "failed": "Install failed: {reason}"
   },
   "installLog": {

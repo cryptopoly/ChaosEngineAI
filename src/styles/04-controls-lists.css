@@ -1,0 +1,709 @@
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.compact-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-card strong {
+  font-size: 1.08rem;
+  letter-spacing: -0.03em;
+}
+
+.stat-hint {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 14px;
+  min-height: 0;
+}
+
+.stack,
+.control-stack,
+.list,
+.session-list,
+.message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.progress-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted-strong);
+  font-size: 0.92rem;
+}
+
+.progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--track);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  position: relative;
+  z-index: 1;
+}
+
+.progress-fill--baseline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--accent);
+  opacity: 0.2;
+  z-index: 0;
+}
+
+.progress-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.callout {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.callout.quiet {
+  background: var(--panel-alt);
+}
+
+.callout.error {
+  border-color: rgba(var(--danger-rgb), 0.45);
+  background: rgba(var(--danger-rgb), 0.08);
+}
+
+.callout.warning {
+  border-color: rgba(226, 190, 105, 0.45);
+  background: rgba(226, 190, 105, 0.08);
+}
+
+.debug-details {
+  margin-top: 8px;
+  font-size: 0.78rem;
+}
+.debug-details > summary {
+  cursor: pointer;
+  color: var(--muted);
+  padding: 4px 0;
+  user-select: none;
+}
+.debug-details > summary:hover {
+  color: var(--text);
+}
+/* A raw error is one long line: it wraps inside its card instead of running off it (B1464). */
+.debug-details pre {
+  margin: 4px 0 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.debug-grid {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 8px 0 6px 0;
+}
+.debug-grid dt {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.7rem;
+  align-self: center;
+}
+.debug-grid dd {
+  margin: 0;
+  min-width: 0;
+  word-break: break-all;
+}
+.debug-grid dd code {
+  font-size: 0.72rem;
+}
+.debug-hint {
+  font-size: 0.72rem;
+  margin-top: 6px;
+}
+.debug-hint code {
+  font-size: 0.7rem;
+}
+
+.compact-callout {
+  justify-content: center;
+}
+
+.callout h3 {
+  font-size: 1rem;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primary-button,
+.secondary-button,
+.segment {
+  border-radius: var(--radius-sm);
+  padding: 8px 11px;
+  border: 1px solid var(--border-control);
+  color: var(--text);
+  background: var(--surface);
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+
+/* Off screen until it has keyboard focus, then in the top-left corner above everything. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -100px;
+  z-index: 10000;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--app-bg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+.workspace-content-frame:focus {
+  outline: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.primary-button {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.action-chat,
+.action-server {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.action-chat:hover,
+.action-server:hover {
+  filter: brightness(1.1);
+}
+
+.action-convert {
+  background: var(--convert);
+  color: var(--on-accent);
+  border-color: var(--convert);
+  font-weight: 600;
+}
+
+.action-convert:hover {
+  filter: brightness(1.1);
+}
+
+.secondary-button:hover,
+.segment:hover {
+  border-color: var(--accent);
+}
+
+.nav-button:not(.active):hover {
+  background: rgba(var(--tint-rgb), 0.04);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted-strong);
+  background: transparent;
+  font-size: 0.71rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.badge.accent {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.badge.success {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.badge.warning {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.badge.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.badge.muted {
+  color: var(--muted);
+}
+
+.capability-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.capability-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 34px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted-strong);
+  background: rgba(var(--tint-rgb), 0.02);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.text-link {
+  align-self: center;
+}
+
+.detail-grid p {
+  color: var(--muted-strong);
+}
+
+.data-table {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  min-height: 0;
+  flex: 1;
+}
+
+.data-table-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.scrollable-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Settings — Model Directories */
+.directory-stack {
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+
+.directory-add-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* The three columns above are for "label, path, button". A row that starts with the path itself (Data
+   Directory, Delivery Folders, Model Storage) left the path a third of the width and gave Browse two
+   thirds, so the folder could not be read. The path now takes the room and the buttons keep their size. */
+.directory-add-row:has(> .directory-add-path:first-child) {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.directory-add-row:has(> .directory-add-path:first-child) > .directory-add-path {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.directory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.directory-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.directory-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.directory-row-info strong {
+  font-size: 0.9rem;
+}
+
+.directory-row-info p {
+  font-size: 0.76rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.directory-row-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.small-button {
+  padding: 4px 9px !important;
+  font-size: 0.78rem !important;
+}
+
+/* Benchmarks page layout */
+
+.benchmark-history-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.compact-table {
+  min-height: 100%;
+}
+
+.table-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(80px, 0.7fr));
+  gap: 10px;
+  align-items: center;
+  padding: 11px 13px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.table-row:last-child {
+  border-bottom: 0;
+}
+
+.table-head {
+  background: var(--panel-alt);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+}
+
+.data-table .table-row {
+  grid-template-columns: minmax(0, 2fr) minmax(120px, 1fr) 90px 70px;
+}
+
+.data-table .table-row > span:nth-child(3),
+.data-table .table-row > span:nth-child(4) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.process-table .table-row > span:last-child {
+  text-align: right;
+}
+
+.process-table .table-row {
+  grid-template-columns: minmax(0, 2fr) minmax(120px, 1fr) 90px 70px 84px;
+}
+
+.process-name-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.process-name-cell strong {
+  font-size: 0.88rem;
+}
+
+.process-model-name {
+  color: var(--accent);
+  font-size: 0.72rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.process-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.process-status-badge {
+  font-size: 0.58rem;
+  padding: 1px 5px;
+  letter-spacing: 0.06em;
+}
+
+/* Battery card */
+.battery-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.battery-card--low {
+  border-color: rgba(var(--warning-rgb), 0.5);
+  background: rgba(var(--warning-rgb), 0.06);
+}
+
+.battery-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.battery-card-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--track);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.battery-card-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.battery-card--low .battery-card-fill {
+  background: var(--warning);
+}
+
+.battery-card-footer {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.battery-card-footer strong {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.battery-card-footer small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.table-button-row {
+  width: 100%;
+  border: 0;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+}
+
+.table-button-row:hover,
+.table-button-row.active {
+  background: var(--selected-bg-alt);
+}
+
+.list-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.list-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* A directory row is a card with its own padding and border: the plain-list rule above would square off the last one. */
+.list-row.directory-row:last-child {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.log-level {
+  min-width: 48px;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+
+.log-level.info {
+  color: var(--accent-strong);
+}
+
+.log-level.warn {
+  color: var(--warning);
+}
+
+.log-level.error {
+  color: var(--danger);
+}
+
+.text-input,
+.text-area,
+select.text-input {
+  width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.text-area {
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.input-with-button {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.input-with-button > .text-input {
+  flex: 1;
+  min-width: 0;
+}
+.input-with-button > button {
+  flex-shrink: 0;
+}
+
+.conversion-output-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.conversion-output-row > .mono-text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+  margin: 0;
+}
+.conversion-output-row > .icon-button {
+  flex-shrink: 0;
+}
+
+.mono-text {
+  font-family: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  word-break: break-all;
+}
+
+.muted-text {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.field,
+.field-grid label,
+.control-stack label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted-strong);
+  font-size: 0.92rem;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.segmented {
+  display: flex;
+  gap: 8px;
+}
+
+.segment.active {
+  border-color: var(--accent);
+  background: var(--selected-bg-alt);
+}

@@ -1,0 +1,268 @@
+/* ---------------------------------------------------------------- *
+ * Music: Models, Studio and Library. Tokens only; the layouts fold   *
+ * at 820 px like the other Studios.                                  *
+ * ---------------------------------------------------------------- */
+.music-studio {
+  gap: var(--panel-gap);
+}
+.music-studio__model {
+  color: var(--muted-strong);
+  font-size: 0.9rem;
+}
+.music-studio__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.music-studio__modes {
+  flex-wrap: wrap;
+  align-self: flex-start;
+}
+.music-studio__studio-modes {
+  flex-wrap: wrap;
+}
+.music-studio__loop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  font-size: 0.9rem;
+  color: var(--muted-strong);
+}
+.music-studio__length-slider {
+  flex: 1 1 140px;
+  min-width: 120px;
+  max-width: 280px;
+  accent-color: var(--accent, currentColor);
+}
+.music-studio__length-value {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+}
+.music-studio__model-picker {
+  max-width: 100%;
+}
+.music-studio__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.music-studio__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 0.88rem;
+  color: var(--muted-strong);
+}
+.music-studio__lyrics {
+  resize: vertical;
+  min-height: 120px;
+}
+.music-studio__artist p {
+  margin: 0;
+}
+.music-studio__length {
+  align-items: center;
+}
+.music-studio__seconds {
+  width: 96px;
+}
+.music-studio__hint {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+}
+.music-studio__running {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.music-studio__error p {
+  margin: 0;
+}
+.music-studio :is(button, input, select, textarea, summary):focus-visible,
+.music-library :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.music-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  min-width: 0;
+}
+.music-result__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.music-result__title {
+  overflow-wrap: anywhere;
+}
+.music-result__line,
+.music-result__loading {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.music-options {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.music-options__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.music-options__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.music-options__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+  font-size: 0.85rem;
+  color: var(--muted-strong);
+}
+.music-options__seed {
+  width: 160px;
+}
+.music-options__steps-input {
+  width: 88px;
+  min-width: 0;
+}
+.music-options__note {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.music-pack-banner__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.music-pack-banner__head p {
+  margin: 2px 0 0;
+}
+.music-pack-banner__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.music-pack-banner__bar {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--accent);
+}
+.music-models__first-run p,
+.music-models__unavailable p {
+  margin: 0;
+}
+.music-models__licence-lines {
+  margin: 0;
+  padding-left: 18px;
+}
+/* FU-477: one column that may shrink. The table's implicit auto column took the width of the longest licence
+   chip and pushed the music rows (chips, Accept licence) past the right edge of a 375 px screen. */
+.music-models-page .models-table {
+  grid-template-columns: minmax(0, 1fr);
+}
+.music-models-page .models-table .licence-chip {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.music-library {
+  gap: var(--panel-gap);
+}
+select.music-library__select {
+  width: auto;
+  min-width: 130px;
+}
+.music-library__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+}
+.music-library__item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.music-library__item > .media-library-card {
+  flex: 1 1 auto;
+}
+.music-library__tags {
+  align-items: center;
+}
+.music-library__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.music-library__tag-remove {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.music-library__tag-input {
+  width: 140px;
+  padding: 4px 8px;
+}
+.music-library__add-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 0.78rem;
+}
+.music-library__rename {
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .music-studio__modes .segment {
+    flex: 1 1 auto;
+  }
+  .music-options__field,
+  .music-options__seed {
+    width: 100%;
+  }
+}
+
+/* Studio progress and recording indicators: still, not looping, for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .live-progress__phase-dot,
+  .live-progress__bar-fill,
+  .live-progress__wave-dot,
+  .live-progress__qgrid-cell,
+  .live-progress__mosaic-cell,
+  .composer-mic__button--recording,
+  .voice-record--active {
+    animation: none !important;
+  }
+  .live-progress__bar-fill {
+    transition: none;
+  }
+}

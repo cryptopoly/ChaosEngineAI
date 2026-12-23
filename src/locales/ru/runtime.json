@@ -1,48 +1,8 @@
 {
-  "cacheStrategies": {
-    "native": {
-      "name": "Нативный",
-      "description": "Встроенные типы кэша (f16, q8_0, q4_0 и т.д.). Максимальная совместимость."
-    },
-    "turboquant": {
-      "name": "TurboQuant",
-      "description": "Экономия памяти: KV-квантование с поворотом Адамара. Кэш меньше в 2–4 раза, чтобы длинные чаты умещались в меньшем объёме RAM; генерация медленнее, чем при стратегии «Нативный»."
-    },
-    "triattention": {
-      "name": "TriAttention",
-      "description": "Sparse-attention компрессор для длинного контекста. Apple Silicon + CUDA."
-    },
-    "fbcache": {
-      "name": "First Block Cache",
-      "description": "Кэш-хук только для диффузии. Ускорение ~1,8× на DiT-конвейерах."
-    },
-    "taylorseer": {
-      "name": "TaylorSeer",
-      "description": "Кэш на основе разложения Тейлора. Агрессивное ускорение, FLUX/SD3."
-    },
-    "magcache": {
-      "name": "MagCache",
-      "description": "Кэш на основе амплитуд. Без калибровки только для FLUX."
-    },
-    "pab": {
-      "name": "Pyramid Attention Broadcast",
-      "description": "Только для диффузии, повторное использование attention между шагами."
-    },
-    "fastercache": {
-      "name": "FasterCache",
-      "description": "Только для диффузии, кэш условного/безусловного повторного использования."
-    }
-  },
   "controls": {
-    "engine": "Движок",
     "cacheStrategy": "Стратегия кэша",
     "cacheStrategyLockedNote": "(заблокировано на Native во время спекулятивного декодирования)",
     "cacheType": "Тип кэша",
-    "speculativeDecoding": "Спекулятивное декодирование",
-    "draftModel": "Черновая модель",
-    "contextSize": "Размер контекста",
-    "gpuLayers": "Слои GPU",
-    "threads": "Потоки",
     "fitInMemory": "Вместить в память",
     "cacheStrategyTensorfoldNote": "(TensorFold сам управляет своим KV cache)",
     "moreInfo": "Подробнее",
@@ -50,18 +10,6 @@
     "installLabel": "Установка:",
     "kvCacheTypeGguf": "Тип KV-кэша",
     "kvCacheTypeGgufHint": "q8_0 хранит KV-кэш примерно в половине памяти f16, q4_0 примерно в четверти. Декодирование работает немного медленнее."
-  },
-  "notes": {
-    "binaryRequired": "Требуется {binary}.",
-    "platformRequired": "Требуется {platform}.",
-    "engineIncompatible": "Несовместимо с {engine}.",
-    "unknownEngine": "Неизвестный движок."
-  },
-  "metrics": {
-    "tokensPerSec": "{value} tok/s",
-    "promptTokensPerSec": "{value} prompt tok/s",
-    "firstTokenLatency": "Первый токен: {ms} мс",
-    "vramUsed": "VRAM: {used} / {total}"
   },
   "fusedAttention": {
     "label": "Fused Attention",

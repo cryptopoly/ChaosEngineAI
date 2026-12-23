@@ -49,22 +49,7 @@
     "enableTooltip": "Ativar ferramentas de agente",
     "enabledTooltip": "Ferramentas ativadas (busca web, código, calculadora, leitor de arquivos)"
   },
-  "newSession": "Nova sessão",
-  "deleteSession": "Excluir sessão",
-  "renameSession": "Renomear sessão",
-  "promptPlaceholder": "Enviar uma mensagem…",
-  "promptPlaceholderImage": "Descreva uma imagem ou solte uma para conversar sobre ela…",
-  "stopGeneration": "Parar geração",
-  "regenerateResponse": "Regenerar resposta",
-  "copyMessage": "Copiar mensagem",
-  "copyAsMarkdown": "Copiar como Markdown",
-  "tokensUsed": "{count, plural, one {# token} other {# tokens}}",
-  "thinking": "Pensando…",
   "toolCall": {
-    "label": "Chamada de ferramenta",
-    "running": "Executando ferramenta: {tool}",
-    "succeeded": "Ferramenta bem-sucedida: {tool}",
-    "failed": "Ferramenta falhou: {tool}",
     "noArguments": "(sem argumentos)",
     "input": "Entrada",
     "result": "Resultado",
@@ -143,8 +128,6 @@
   "sidebar": {
     "title": "Chats",
     "newThread": "Nova thread",
-    "compare": "Comparar",
-    "compareTooltip": "Comparar dois modelos lado a lado",
     "collapseChatList": "Recolher a lista de chats",
     "searchThreadsPlaceholder": "Pesquisar threads...",
     "searchThreadsAriaLabel": "Pesquisar threads",
@@ -650,29 +633,6 @@
     "thread": {
       "label": "Continuar: mensagem do app",
       "labelCount": "Continuar: mensagem do app {n} de {cap}"
-    },
-    "stop": {
-      "complete": "o filme parece concluído (todos os planos têm clipe, o áudio está incluído e o filme final está renderizado).",
-      "complete_no_project": "o modelo diz que terminou e nenhum trabalho está em execução.",
-      "cap_reached": "limite de {cap} impulsos atingido.",
-      "no_progress": "nada mudou após 3 impulsos seguidos.",
-      "repeated_error": "o mesmo erro voltou 3 vezes: {detail}",
-      "calls_unreadable": "as chamadas de ferramenta do modelo não puderam ser lidas em 3 turnos seguidos, então nunca foram executadas: {detail}",
-      "call_refused": "a mesma chamada foi recusada em 3 turnos seguidos, então nada mudou: {detail}",
-      "context_full": "a conversa está quase sem espaço ({detail}). Inicie “Fazer o resto” de novo para continuar; o projeto está salvo.",
-      "plan_declined": "você recusou o plano.",
-      "plan_edit": "você pediu para alterar o plano.",
-      "plan_unanswered": "um plano ficou aguardando sem resposta, então nada foi criado.",
-      "approval_expired": "o tempo para continuar sem perguntar acabou.",
-      "user_stopped": "você parou.",
-      "user_message": "você enviou uma mensagem.",
-      "model_unavailable": "o modelo do chat não está carregado e não pôde ser carregado de novo: {detail}",
-      "turn_failed": "o modelo do chat falhou duas vezes seguidas: {detail}",
-      "app_restart": "o app foi reiniciado durante a execução.",
-      "gpu_reload_failed": "o modelo do chat não pôde ser carregado de novo após uma renderização: {detail}",
-      "job_stalled": "um trabalho não avançou em {minutes} minutos: {detail}",
-      "asked_owner": "ele tem uma pergunta para você.",
-      "needs_owner": "ele precisa de algo que só você pode mudar ({detail})."
     }
   },
   "launchSummary": {

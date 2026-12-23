@@ -1,30 +1,13 @@
 {
   "image": {
-    "subtitle": "Modell auswählen, prompten und auf gespeicherten Ausgaben aufbauen",
     "savedOutputsLabel": "gespeicherte Ausgaben",
     "recentOutputsTitle": "Aktuelle Ausgaben",
-    "prompt": "Prompt",
     "negativePrompt": "Negativer Prompt",
-    "width": "Breite",
-    "height": "Höhe",
-    "steps": "Schritte",
-    "guidance": "Guidance",
-    "guidanceScale": "Guidance-Skala",
-    "seed": "Seed",
-    "seedRandom": "Zufällig",
     "sampler": "Sampler",
-    "scheduler": "Scheduler",
-    "batchSize": "Batch-Größe",
     "generate": "Bild generieren",
     "generating": "Bild wird generiert…",
-    "queued": "In Warteschlange",
-    "decoding": "Decodiert…",
-    "saveImage": "Bild speichern",
-    "copyImage": "Bild kopieren",
-    "openFolder": "Im Ordner anzeigen",
     "modelLabel": "Modell",
     "noModelsOption": "Keine Modelle installiert — eines unter Bilder > Modelle herunterladen",
-    "aspectRatio": "Seitenverhältnis",
     "qualityPreset": "Qualitäts-Preset",
     "previewLabel": "Vorschau",
     "diffusionCache": "Diffusions-Cache",
@@ -43,7 +26,6 @@
       "phaseDiffusing": "Diffusion: {count, plural, one {# Bild} other {# Bilder}}",
       "phaseDecoding": "Pixel werden dekodiert",
       "phaseSaving": "Wird in der Ausgabegalerie gespeichert",
-      "errorHint": "Passe den Prompt oder die Laufzeiteinstellungen an und versuche es erneut. Die Galerie behält alle früheren erfolgreichen Ausgaben.",
       "settings": "Einstellungen",
       "stepsCount": "{count, plural, one {# Schritt} other {# Schritte}}",
       "seedValue": "Seed {seed}",
@@ -71,19 +53,9 @@
     "checkingModels": null
   },
   "video": {
-    "prompt": "Prompt",
     "negativePrompt": "Negativer Prompt",
-    "duration": "Dauer",
-    "framesPerSecond": "Bildrate",
-    "frames": "Bilder",
-    "resolution": "Auflösung",
-    "generate": "Video generieren",
-    "generating": "Video wird generiert…",
-    "encoding": "Codiert…",
-    "saveVideo": "Video speichern",
     "modelLabel": "Videomodell",
     "qualityPreset": "Qualitäts-Preset",
-    "aspectRatio": "Seitenverhältnis",
     "modal": {
       "cancelling": "Wird abgebrochen...",
       "generating": "Video wird generiert",
@@ -123,10 +95,6 @@
       "notInstalled": "Dieses Modell läuft auf der LTX-2.3-MLX-Engine, die noch nicht installiert ist. Sie wird in einer eigenen Umgebung installiert (etwa 1 GB) und ändert die Pakete der App nicht.",
       "retry": "Installation wiederholen"
     }
-  },
-  "progress": {
-    "stepOfTotal": "Schritt {current} von {total}",
-    "estimatedRemaining": "Noch ca. {seconds} s"
   },
   "runtimeBanner": {
     "loadingModel": "Modell wird in den Speicher geladen...",
@@ -933,7 +901,6 @@
     },
     "stopRecording": "Aufnahme beenden",
     "record": "Aufnehmen",
-    "transcribing": "Wird transkribiert",
     "cancel": "Abbrechen",
     "speak": {
       "title": "Sprechen",
@@ -1083,7 +1050,6 @@
       "summaryGuidance": "Vorlage folgen {n}",
       "noVoiceYet": null
     },
-    "stop": "Stoppen",
     "studio": {
       "title": "Sprachstudio",
       "openModels": "Sprachmodelle öffnen",
@@ -1153,7 +1119,6 @@
       "aiMade": "KI-erzeugte, geklonte Stimme",
       "speakAgain": "Nochmal sprechen",
       "anyVoice": "Beliebige Stimme",
-      "sendToProject": "An Projekt senden",
       "voiceKind": "Stimme",
       "exportAs": "{format} exportieren",
       "more": "Weitere Aktionen",
@@ -1608,8 +1573,7 @@
     "openGallery": "Galerie öffnen"
   },
   "preset": {
-    "custom": "Benutzerdefiniert",
-    "customTitle": "Ein Wert wurde von Hand geändert. Wähle eine Voreinstellung, um zurückzugehen."
+    "custom": "Benutzerdefiniert"
   },
   "error": {
     "technicalDetails": "Technische Details",
@@ -1855,22 +1819,15 @@
     "pickFailed": "Die Dateiauswahl ist hier nicht verfügbar. Wähle stattdessen aus der Bibliothek."
   },
   "board": {
-    "addShot": "Shot hinzufügen",
     "batch": {
-      "cancel": "Stapel abbrechen",
       "cancelWaiting": "{n, plural, one {Wartenden Lauf abbrechen} other {Die # wartenden Läufe abbrechen}}",
       "cancelWaitingTitle": "Der laufende Lauf geht weiter. Die Läufe, die dahinter warten, entfallen.",
       "count": "{done} von {total} fertig",
       "kind": {
-        "clips": "Clips",
-        "stills": "Standbilder"
+        "clips": "Clips"
       },
       "shotOf": "Shot {n} von {total}",
       "starting": "Wird gestartet…",
-      "stillsThenClips": "{kind}, danach Clips",
-      "title": "Shots werden erstellt",
-      "titleDraft": "Entwürfe werden erstellt",
-      "titleFinal": "Finaler Durchlauf",
       "failedSoFar": "{n, plural, one {# Shot wurde nicht erstellt. Auf seiner Karte steht, warum und was zu tun ist.} other {# Shots wurden nicht erstellt. Auf ihren Karten steht, warum und was zu tun ist.}}",
       "titleVariations": "Variationen werden erstellt",
       "pictureOf": "Bild {n} von {total}",
@@ -1882,7 +1839,6 @@
     "defaults": {
       "automatic": "Automatisch (ein installiertes Modell)",
       "automaticName": "Automatisch",
-      "noVoice": "keine",
       "modelTimed": "{name} · etwa {time} pro Standbild",
       "automaticFast": "Automatisch: am schnellsten ({name})",
       "automaticLook": "Automatisch: behält das Aussehen einer Figur ({name})",
@@ -1978,97 +1934,31 @@
       "vocalNone": null,
       "vocalSet": null
     },
-    "estimate": {
-      "need": "{n, plural, one {# Shot braucht einen neuen Take} other {# Shots brauchen einen neuen Take}}",
-      "none": "Jeder nicht gesperrte Shot hat einen Take."
-    },
     "loading": "Projekt wird geladen…",
-    "makeAll": "Alle nicht gesperrten erstellen",
-    "makeAllTitle": "Fügt jedem nicht gesperrten Shot einen neuen Take hinzu. Nichts wird überschrieben.",
     "makeOne": "Diesen Shot erstellen",
     "redo": "Wiederholen",
     "references": {
       "name": "Name"
     },
     "reload": "Neu laden",
-    "removeBody": "{name} wird aus dem Film entfernt. Die Takes bleiben im Projektordner, und mit „Rückgängig“ ist es wieder da.",
-    "removeTitle": "Diesen Shot löschen?",
     "shot": {
-      "drag": "Zum Umsortieren ziehen",
       "lock": "Diesen Shot sperren",
       "lockedNote": "Gesperrte Shots werden beim Erstellen übersprungen.",
       "menu": {
-        "delete": "Löschen",
-        "down": "Nach unten",
-        "edit": "Prompts bearbeiten",
-        "import": "Material importieren",
-        "up": "Nach oben",
-        "useAsReference": "Standbild als Referenz verwenden",
-        "markNewTake": "Beim nächsten Lauf einen neuen Take erzeugen",
-        "unmarkNewTake": "Neuen Take abbrechen"
+        "import": "Material importieren"
       },
-      "missingNote": "Take-Datei fehlt. Neu verknüpfen oder neuen Take erstellen.",
-      "moreActions": "Weitere Aktionen für Shot {n}",
-      "moved": "Shot {n} auf Position {position} verschoben",
-      "play": "Clip abspielen",
       "relink": "Neu verknüpfen",
-      "rerun": "Erneut ausführen",
-      "seed": "Seed {seed}",
-      "staleTitle": "Shot {n} hat einen neuen Take; dieser Shot beginnt mit dessen letztem Bild.",
-      "staleTitleGeneric": "Etwas, wovon dieser Shot abhängt, hat sich geändert.",
-      "status": {
-        "done": "Fertig · {seconds} s",
-        "doneNoLength": "Fertig",
-        "failed": "Fehlgeschlagen",
-        "idle": "Noch nicht erstellt",
-        "locked": "Gesperrt",
-        "missing": "Take-Datei fehlt",
-        "queued": "In Warteschlange · {position}",
-        "running": "Wird erstellt…",
-        "stale": "Veraltet · nach Shot {n}",
-        "staleNoShot": "Veraltet",
-        "stillOnly": "Nur Standbild"
-      },
-      "titleLabel": "Titel von Shot {n}",
-      "transitionLabel": "Übergang",
-      "transitionSeconds": "Länge der Überblendung in Sekunden",
-      "transitionType": {
-        "crossfade": "Überblendung",
-        "cut": "Schnitt"
-      },
       "unlock": "Diesen Shot entsperren",
       "untitled": "Shot {n}",
-      "castLabel": "Besetzung in diesem Shot",
-      "newTakeMarked": "Neue Aufnahme beim nächsten Lauf",
-      "newTakeTitle": "Das nächste Erzeugen fügt einen neuen Take dieses Shots hinzu. Nichts wird überschrieben.",
-      "noPrompt": "Noch kein Prompt. Drücke Enter oder Prompts bearbeiten.",
-      "makeClip": "Clip erstellen",
-      "makeClipTitle": "Den Clip dieses Shots aus seinem Standbild erstellen.",
-      "referenceAdded": "{name} wurde mit diesem Standbild zur Besetzung hinzugefügt.",
-      "tagsLabel": "Lippensynchronisation und Besetzung",
-      "hideStaleTitle": "Blendet diese Warnung aus. Der Shot bleibt, wie er ist, und nichts wird neu erstellt.",
-      "hideStale": "Diese Warnung ausblenden",
       "chooseForFinalTitle": "Der finale Durchlauf erstellt die gewählten Shots noch einmal mit dem Qualitätsmodell, in voller Filmgröße.",
       "chooseForFinal": "Für Final auswählen"
     },
-    "shots": "Shots",
     "takes": {
-      "active": "Aktiver Take",
-      "label": "Takes",
-      "pick": "Diesen Take verwenden",
       "take": "Take {n}",
       "count": "{n, plural, one {# Take} other {# Takes}}"
     },
     "undo": "Rückgängig",
-    "emptyNoCast": "Noch keine Shots. Füge einen Shot hinzu und beschreibe ihn oder importiere Material. Ein Shot braucht keine Figur: Eine Straße oder eine Menschenmenge funktioniert allein.",
-    "subtitleShots": "{shots, plural, one {# Shot} other {# Shots}} · {seconds} s · {stale} veraltet",
-    "lengthStrip": "Längen der Shots",
-    "lengthStripPart": "Shot {n} · {seconds} s",
     "passes": {
-      "draft": "Entwürfe erzeugen",
-      "draftTimed": "Entwürfe erzeugen · etwa {time}",
-      "withClips": "Entwürfe mit Clips",
-      "draftPer": "Etwa {time} pro Entwurf.",
       "draftTitleChoose": "Schnelle Standbilder mit {model} in {width} × {height}. Wähle die Shots, die dir gefallen, für Final aus und starte dann den finalen Durchlauf.",
       "finalChosenTimed": "Finaler Durchlauf für {n, plural, one {# gewählten Shot} other {# gewählte Shots}} · etwa {time}",
       "finalChosen": "Finaler Durchlauf für {n, plural, one {# gewählten Shot} other {# gewählte Shots}}",
@@ -2158,17 +2048,12 @@
       "factsCaption": "Was jeden Take erzeugt hat",
       "setting": "Einstellung",
       "differs": "(anders)",
-      "open": "Takes vergleichen",
-      "openTitle": "Zwei Takes nebeneinander, mit dem, was jeden erzeugt hat.",
-      "short": "Vergleichen",
       "noClipYet": "In diesem Take ist noch kein Clip."
     },
     "remake": {
       "clip": "Clip neu erstellen",
       "still": "Bild neu erstellen",
-      "outdatedStatus": "Neues Standbild · Clip noch nicht neu gemacht",
       "outdatedTitle": "Dieser Take hat ein neues Standbild; sein Clip wurde aus dem alten gemacht. Mach den Clip neu, damit er passt.",
-      "outdatedAction": "Clip neu machen",
       "timed": "{action} · etwa {time}",
       "untimed": "{action} · Zeit unbekannt",
       "label": "Eine Hälfte des Takes neu machen",
@@ -2191,15 +2076,9 @@
     "plan": {
       "field": {
         "motion": "Bewegung",
-        "motionOf": "Bewegungs-Prompt von Shot {n}",
-        "motionPlaceholder": "Was sich bewegt und wie sich die Kamera bewegt",
         "seconds": "Länge",
-        "secondsOf": "Länge von Shot {n} in Sekunden",
         "still": "Bild",
-        "stillOf": "Bild-Prompt von Shot {n}",
-        "stillPlaceholder": "Was das Bild zeigt: Motiv, Ort, Licht, Ausschnitt",
-        "title": "Titel",
-        "titleOf": "Titel von Shot {n}"
+        "title": "Titel"
       },
       "length": {
         "minutes": "{n} Min.",
@@ -2208,7 +2087,6 @@
         "songDiffers": "Der Song dauert {length}.",
         "useSong": "Die Länge des Songs verwenden"
       },
-      "locked": "Gesperrt",
       "model": {
         "checking": "Chat-Modell wird geprüft …",
         "load": "Laden",
@@ -2231,19 +2109,15 @@
       "rework": {
         "applied": "Verwendet. Rückgängig stellt den alten Prompt wieder her.",
         "ask": "Was soll sich in Shot {n} ändern?",
-        "close": "Schließen",
         "intro": "Sag, was sich ändern soll, zum Beispiel „näher, wärmeres Licht“ oder „zeig die Tasse, nicht die Kanne“. Das Modell schreibt diesen Shot um und sagt, warum.",
         "label": "Shot {n} überarbeiten",
-        "open": "Mit dem Modell überarbeiten",
         "placeholder": "Was soll sich ändern?",
         "same": "Das entspricht dem Shot, wie er jetzt ist.",
         "thinking": "Wird umgeschrieben … {n} s",
-        "use": "Das verwenden",
-        "waiting": "Ein Vorschlag wartet"
+        "use": "Das verwenden"
       },
       "seconds": "{n} s",
       "send": "Senden",
-      "tab": "Plan",
       "suggest": {
         "label": "Vorschlag:",
         "count": "{kind, select, ad {Ein Werbespot} trailer {Ein Trailer} other {Ein Film}} von {length} hat etwa {shots}.",
@@ -2270,11 +2144,7 @@
         "wordsBody": "Look und Farben werden in jeden Prompt geschrieben; die Bilder werden nicht gesendet."
       },
       "useColour": "Farbe {colour} verwenden",
-      "useTitle": "Wie Shots den Stil verwenden",
-      "usedPictures": "Stil als Bilder",
-      "usedPicturesHint": "Das Standbild-Modell hat die Stilbilder als Referenzen genommen.",
-      "usedWords": "Stil als Worte",
-      "usedWordsHint": "Das Standbild-Modell kann keine Referenzbilder annehmen, daher ging der Stil als Worte in den Prompt."
+      "useTitle": "Wie Shots den Stil verwenden"
     },
     "brandFilm": {
       "titleCard": "Titelkarte am Anfang",
@@ -2345,8 +2215,7 @@
       "reasonUser": "Nach einem fertigen Schritt pausiert; Fortsetzen macht mit dem nächsten weiter.",
       "resume": "Fortsetzen",
       "steps": "{done} von {total} Schritten fertig, {left, plural, one {# übrig} other {# übrig}}",
-      "timeLeft": "noch etwa {time}",
-      "title": "Pausiert"
+      "timeLeft": "noch etwa {time}"
     },
     "song": {
       "analysing": "Der Beat und die Abschnitte werden erkannt …",
@@ -2460,9 +2329,6 @@
         "cutAgain": "Den Song erneut schneiden"
       },
       "lipSyncRange": "Ein Shot von {min} s oder mehr kann lippensynchron sein. Sein Clip dauert {clipMin} bis {clipMax} s: Ein Shot, der kürzer als {clipMin} s ist, bekommt stille Zeit, um ihn aufzufüllen.",
-      "noteRough": "Tempo, Beats und Abschnitte werden aus Einsätzen und Lautstärke geschätzt; prüfe sie nach Gehör und bearbeite die Abschnitte bei Bedarf.",
-      "noteHint": "Das Tempo ist das, mit dem der Titel aus der Musikbibliothek erstellt wurde; die Beats liegen darauf.",
-      "noteNoBeat": "Es wurde kein gleichmäßiger Beat gefunden, daher gibt es keine Beats; die Schnitte folgen nur den Abschnitten.",
       "attachLyrics": "Liedtext (optional)",
       "attachLyricsHint": "Füge den Text des Lieds ein, eine Zeile pro Zeile. Er wird mit dem Lied angehängt."
     },
@@ -2488,32 +2354,7 @@
       "now": "Jetzt",
       "yours": "Deiner, nicht gespeichert"
     },
-    "chip": {
-      "noCharacterTitle": "In diesem Shot ist keine Figur, daher wird sein Bild ohne Figur erstellt. Öffne den Shot, um eine hinzuzufügen.",
-      "noCharacter": "Keine Figur",
-      "reasonSpeed": "andere Geschwindigkeit",
-      "reasonLocked": "gesperrt",
-      "reasonOutside": "außerhalb des Songs",
-      "reasonShort": "zu kurz",
-      "reasonLong": "zu lang",
-      "reasonNoSinging": "hier kein Gesang",
-      "reasonNoVocal": "noch kein Gesang",
-      "titleSpeed": "Dieser Shot läuft mit anderer Geschwindigkeit. Lippensynchronisation braucht Echtzeit.",
-      "titleLocked": "Dieser Shot ist gesperrt, daher lässt die Lippensynchronisation ihn aus.",
-      "titleOutside": "Dieser Shot liegt außerhalb des Songs, es gibt also nichts zu singen.",
-      "titleShort": "Dieser Shot ist zu kurz für die Lippensynchronisation. Er braucht mindestens {min} s.",
-      "titleLong": "Dieser Shot ist zu lang für die Lippensynchronisation. Er darf höchstens {max} s dauern.",
-      "titleNoSinging": "In diesem Teil des Songs ist im Gesang nichts zu hören.",
-      "titleNoVocal": "Dieser Shot hat noch keinen Gesang. Gib jedem Shot seinen Gesang, um ihn lippensynchron zu machen.",
-      "sings": "Singt",
-      "singsTitle": "Der Clip dieses Shots ist lippensynchron zum Song.",
-      "willSing": "Wird singen",
-      "willSingTitle": "Dieser Shot hat seinen Gesang. Erstelle seinen Clip mit Lippensynchronisation, um ihn singen zu sehen.",
-      "noLipSync": "Keine Lippensynchronisation: {reason}",
-      "plainClip": "Er läuft als gewöhnlicher Clip."
-    },
     "failure": {
-      "details": "Details",
       "outOfMemory": "Es war nicht genug freier Speicher vorhanden, um diesen Shot in dieser Größe zu erstellen.",
       "modelMissing": "Das Modell, das dieser Shot braucht, ist nicht installiert.",
       "lipsyncModel": "Das Videomodell dieses Projekts kann den Gesang dieses Shots nicht lippensynchron umsetzen.",
@@ -2525,13 +2366,8 @@
       "diskFull": "Der Datenträger ist voll, daher konnte der Shot nicht gespeichert werden. Gib etwas Speicherplatz frei und versuche es erneut.",
       "cancelled": "Der Shot wurde angehalten, bevor er fertig war.",
       "unknown": "Der Shot wurde nicht erstellt.",
-      "actionEdit": "Prompts bearbeiten",
-      "actionSmallerSized": "In Entwurfsgröße erstellen ({size})",
-      "actionSmaller": "In Entwurfsgröße erstellen",
-      "actionSmallerTitle": "Erstellt diesen Shot noch einmal in kleinerer Größe, die weniger Speicher braucht. Er wird zum Entwurf; wähle ihn später für Final aus.",
       "actionVideoModels": "Videomodelle öffnen",
       "actionImageModels": "Bildmodelle öffnen",
-      "actionVideoTools": "Videotools installieren",
       "engineMissing": "Die Engine, mit der das Modell dieses Shots läuft, ist nicht installiert.",
       "modelTooLarge": "Das heruntergeladene Modell ist wahrscheinlich zu groß für diesen Computer, deshalb lässt „Automatisch“ es aus. Wähle es unter „Modelle“ in der Übersicht, um es trotzdem zu nutzen, oder hole dir ein kleineres."
     },
@@ -2828,7 +2664,6 @@
     "summary": {
       "labelValue": "{label} {value}",
       "size": "{width} × {height}",
-      "framesFps": "{frames} Bilder bei {fps} fps",
       "negativeSet": "Negativ-Prompt gesetzt",
       "negativeEdited": "Negativ-Prompt bearbeitet",
       "endImageSet": "Endbild gesetzt"
@@ -3079,7 +2914,6 @@
     "searchGallery": "Bildergalerie durchsuchen",
     "shotPicture": null,
     "source": {
-      "file": "Datei auswählen",
       "gallery": "Bildergalerie",
       "shot": "Aus einem Shot",
       "computer": "Dieser Computer"
@@ -3116,9 +2950,7 @@
     "tab": {
       "cast": "Besetzung",
       "export": "Export",
-      "mixer": "Mixer",
       "overview": "Übersicht",
-      "storyboard": "Storyboard",
       "editor": "Editor"
     },
     "tabsLabel": "Projekt",
@@ -3128,7 +2960,6 @@
   },
   "templates": {
     "blank": "Leer",
-    "meta": "{aspect} · {shots, plural, one {# Shot} other {# Shots}}",
     "startFrom": "Beginnen mit",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# Shot} other {# Shots}}",
     "sample": "Beispielfilm",
@@ -3165,38 +2996,6 @@
     "useTyped": "Diese Stimme verwenden",
     "failed": "Die Stimmenliste konnte nicht gelesen werden.",
     "retry": "Erneut versuchen"
-  },
-  "runBar": {
-    "label": "Shots erstellen",
-    "make": "{n} fehlende erstellen",
-    "makeNone": "Fehlende erstellen",
-    "makeTimed": "{n} fehlende erstellen · etwa {time}",
-    "needStills": "{n, plural, one {# Shot braucht Arbeit} other {# Shots brauchen Arbeit}}: {stills, plural, one {# hat ein Standbild und braucht seinen Clip} other {# haben ein Standbild und brauchen ihre Clips}}",
-    "stale": "{n} veraltet",
-    "choice": {
-      "finalPass": "Der finale Durchlauf erstellt die gewählten Shots noch einmal in {size}, danach ihre Clips.",
-      "label": "Entwürfe oder Final",
-      "draft": "Zuerst Entwürfe: {size}",
-      "about": "etwa {time}",
-      "draftWhy": "halbe Größe, um die Shots auszuwählen, die dir gefallen. Diese erstellst du danach in voller Größe.",
-      "final": "Direkt auf Final: {size}",
-      "peak": "Spitze {peak} von {total}"
-    },
-    "more": "Weitere Wege zum Erstellen",
-    "noPrompt": "{n, plural, one {Shot {shots} hat noch keinen Prompt, daher lässt Erstellen ihn aus.} other {Shots {shots} haben noch keinen Prompt, daher lässt Erstellen sie aus.}}",
-    "writePrompt": "Prompt schreiben",
-    "what": {
-      "noModel": "kein Modell installiert",
-      "stills": "{n, plural, one {# Standbild} other {# Standbilder}} mit {model} in {size}",
-      "clips": "{n, plural, one {# Clip} other {# Clips}} mit {model} in {size}",
-      "time": "etwa {time}",
-      "noTime": "Dauer noch unbekannt"
-    },
-    "tooLong": {
-      "some": "{n, plural, one {Shot {shots} ist zu lang} other {Shots {shots} sind zu lang}}, um sie auf diesem Computer in {size} zu erstellen: der längste passende Clip hat {longest} s.",
-      "none": "{n, plural, one {Shot {shots} passt} other {Shots {shots} passen}} auf diesem Computer in {size} bei keiner Länge: wähle in den Projekteinstellungen eine kleinere Größe.",
-      "shorten": "Auf {longest} s kürzen"
-    }
   },
   "slowRow": {
     "reason": {
@@ -3396,11 +3195,7 @@
     "stage": {
       "song": "Song",
       "shots": "Shots",
-      "drafts": "Entwürfe",
-      "final": "Final",
       "lipsync": "Lippensynchronisation",
-      "sound": "Ton",
-      "check": "Prüfen",
       "export": "Export"
     },
     "look": {
@@ -3682,9 +3477,6 @@
     "title": "{shot} · Variationen",
     "summary": "{n, plural, one {# Take} other {# Takes}}. Mit „Diesen verwenden“ kommt einer in den Film.",
     "none": "Noch keine Takes.",
-    "button": "Variationen · {n}",
-    "buttonPlain": "Variationen",
-    "buttonTitle": "Alle Bilder und Clips dieses Shots, um den zu wählen, den der Film nutzt.",
     "morePictures": "Mehr Bilder",
     "moreClips": "Mehr Clips",
     "moreClipsFrom": "Mehr Clips aus diesem Bild",
@@ -3695,7 +3487,6 @@
     "clip": "Clip {n}",
     "clipOf": "{picture}, Clip {n}",
     "pictureCopy": "{picture}, Kopie {n}",
-    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "Noch kein Clip",
     "coming": "Unterwegs",
     "howMany": "Wie viele?",
@@ -3747,15 +3538,6 @@
       "failed": "Nicht erstellt"
     },
     "tryAgain": "Erneut versuchen",
-    "live": {
-      "makingNamed": "{name} wird erstellt",
-      "waiting": "{n, plural, one {# Variation wartet} other {# Variationen warten}}"
-    },
-    "menu": {
-      "morePictures": "Mehr Bilder…",
-      "moreClips": "Mehr Clips…",
-      "moreClipsFrom": "Mehr Clips aus diesem Bild…"
-    },
     "many": {
       "title": "Variationen für jeden Shot",
       "titleSome": "Variationen für {n, plural, one {# Shot} other {# Shots}}",
@@ -4268,7 +4050,6 @@
         "label": "Shot {n}: {title}",
         "seconds": "{n} s",
         "edit": "Weitere Einstellungen",
-        "takes": "Alle {n} Takes",
         "retry": "Erneut versuchen",
         "words": "Worte bearbeiten",
         "allTakes": "Alle Bilder und Clips ({n})",
@@ -4342,7 +4123,6 @@
         "pickFirst": "Wähle zuerst ein Bild für diesen Shot.",
         "label": "Shot {n}: {title}",
         "seconds": "{n} s",
-        "takes": "Alle {n} Takes",
         "retry": "Erneut versuchen"
       },
       "tile": {

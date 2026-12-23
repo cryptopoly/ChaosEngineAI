@@ -66,7 +66,7 @@ test.describe("ST-11: typed words save themselves", () => {
     await op(request, film.id, "set_plan", { brief: "A lighthouse in a storm." });
     const before = (await load(request, film.id)).undoStack.length;
     await openProject(page, film.name, "Overview");
-    const brief = page.getByLabel("Brief");
+    const brief = page.getByRole("textbox", { name: "Brief" });
     await brief.click();
     await brief.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(2, 2));
     await page.keyboard.type("small white ", { delay: 60 });
@@ -316,7 +316,7 @@ test.describe("ST-11: typed words save themselves", () => {
     await page.keyboard.type(" in fog");
     await openProjectTab(page, "Overview");
     await expect.poll(async () => (await load(request, film.id)).shots[0].stillPrompt).toBe("a gate in fog");
-    await expect(page.getByLabel("Brief")).toHaveValue("Gates of the old town.");
+    await expect(page.getByRole("textbox", { name: "Brief" })).toHaveValue("Gates of the old town.");
     await openProjectTab(page, "Shots");
     await expect(see).toHaveValue("a gate in fog");
     await expect(page.locator(".unsaved-text")).toHaveCount(0);
@@ -594,7 +594,7 @@ test("Start takes a Chinese or a Japanese brief, which has no spaces, and waits 
     await expect(start).toBeEnabled();
   }
   await start.click();
-  await expect(page.getByLabel("Brief")).toHaveValue("キツネが凍った湖を渡る。30秒の広告");
+  await expect(page.getByRole("textbox", { name: "Brief" })).toHaveValue("キツネが凍った湖を渡る。30秒の広告");
   const list = (await (await request.get(`${API_BASE}/api/storyboard/projects`, { headers })).json()).projects as Array<{ id: string; name: string }>;
   const films = await Promise.all(list.map((item) => load(request, item.id)));
   const made = films.find((film) => film.plan?.brief?.startsWith("キツネ")) as (Film & { plan: { filmSeconds?: number } }) | undefined;

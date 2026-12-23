@@ -1,48 +1,8 @@
 {
-  "cacheStrategies": {
-    "native": {
-      "name": "Native",
-      "description": "Built-in cache types (f16, q8_0, q4_0, etc.). Maximum compatibility."
-    },
-    "turboquant": {
-      "name": "TurboQuant",
-      "description": "Memory saver: Hadamard-rotation KV quantization. 2–4× smaller cache so long chats fit in less RAM; generation is slower than Native."
-    },
-    "triattention": {
-      "name": "TriAttention",
-      "description": "Sparse attention compressor for long context. Apple Silicon + CUDA."
-    },
-    "fbcache": {
-      "name": "First Block Cache",
-      "description": "Diffusion-only cache hook. ~1.8× speedup on DiT pipelines."
-    },
-    "taylorseer": {
-      "name": "TaylorSeer",
-      "description": "Diffusion-only Taylor-expansion cache. Aggressive speedup, FLUX/SD3."
-    },
-    "magcache": {
-      "name": "MagCache",
-      "description": "Diffusion-only magnitude-based cache. FLUX only without calibration."
-    },
-    "pab": {
-      "name": "Pyramid Attention Broadcast",
-      "description": "Diffusion-only attention reuse across timesteps."
-    },
-    "fastercache": {
-      "name": "FasterCache",
-      "description": "Diffusion-only conditional/unconditional reuse cache."
-    }
-  },
   "controls": {
-    "engine": "Engine",
     "cacheStrategy": "Cache strategy",
     "cacheStrategyLockedNote": "(locked to Native during speculative decoding)",
     "cacheType": "Cache type",
-    "speculativeDecoding": "Speculative decoding",
-    "draftModel": "Draft model",
-    "contextSize": "Context size",
-    "gpuLayers": "GPU layers",
-    "threads": "Threads",
     "fitInMemory": "Fit in memory",
     "cacheStrategyTensorfoldNote": "(TensorFold manages its own KV cache)",
     "moreInfo": "More info",
@@ -50,18 +10,6 @@
     "installLabel": "Install:",
     "kvCacheTypeGguf": "KV cache type",
     "kvCacheTypeGgufHint": "q8_0 holds the KV cache in about half the memory of f16, q4_0 in about a quarter. Decode is a little slower."
-  },
-  "notes": {
-    "binaryRequired": "Requires {binary}.",
-    "platformRequired": "Requires {platform}.",
-    "engineIncompatible": "Not compatible with {engine}.",
-    "unknownEngine": "Unknown engine."
-  },
-  "metrics": {
-    "tokensPerSec": "{value} tok/s",
-    "promptTokensPerSec": "{value} prompt tok/s",
-    "firstTokenLatency": "First token: {ms} ms",
-    "vramUsed": "VRAM: {used} / {total}"
   },
   "fusedAttention": {
     "label": "Fused attention",

@@ -22,17 +22,13 @@
     .bm-view-btn,
     .voice-speak__chip,
     .kv-chip__bits-button,
-    .takes-strip__take,
     .studio-status__details,
     .server-connect-toggle,
     .disclosure__reset,
     .voice-setup-chip,
     .music-library__add-tag,
-    .shot-card__title,
     .cache-strategy-card-select,
     .models-card__toggle,
-    .diagnostics-section-title,
-    .length-strip__part,
     .html-challenge-layout-toggle > button
   ) {
     min-height: calc(32px / var(--ui-scale, 1));

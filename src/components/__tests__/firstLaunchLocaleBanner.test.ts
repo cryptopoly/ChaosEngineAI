@@ -9,6 +9,7 @@
  * behaviour on a German system is in e2e spec 34.
  */
 import { describe, expect, it } from "vitest";
+import { stylesText } from "../../__tests__/stylesText";
 import { changeLocale, i18n, type SupportedLocale } from "../../i18n";
 import enCommon from "../../locales/en/common.json";
 import enMeta from "../../locales/en/meta.json";
@@ -52,7 +53,7 @@ declare function require(id: string): any;
 describe("the compact nav drawer and the banner (B0190)", () => {
   it("starts the drawer below the banner's published height as well as the top bar", () => {
     const { readFileSync } = require("node:fs") as { readFileSync: (p: URL, enc: string) => string };
-    const styles = readFileSync(new URL("../../styles.css", import.meta.url), "utf8");
+    const styles = stylesText();
     const rule = /\.sidebar-panel \{\s*position: fixed;([^}]*)\}/.exec(styles)?.[1] ?? "";
     expect(rule).toContain("top: calc(var(--compact-bar-height) + var(--locale-banner-height, 0px))");
     const source = readFileSync(new URL("../FirstLaunchLocaleBanner.tsx", import.meta.url), "utf8");

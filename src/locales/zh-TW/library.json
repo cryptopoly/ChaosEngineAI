@@ -1,35 +1,6 @@
 {
-  "title": "模型庫",
-  "search": "搜尋模型…",
-  "filter": {
-    "all": "全部",
-    "text": "文字",
-    "image": "影像",
-    "video": "影片",
-    "vision": "視覺",
-    "audio": "音訊",
-    "installed": "已安裝",
-    "uninstalled": "未安裝",
-    "favourites": "我的最愛"
-  },
-  "card": {
-    "size": "大小",
-    "quantization": "量化",
-    "context": "上下文",
-    "capabilities": "能力",
-    "license": "授權",
-    "author": "作者",
-    "lastUpdated": "最後更新"
-  },
   "download": {
-    "start": "下載",
-    "inProgress": "下載中…",
     "paused": "已暫停",
-    "resumed": "已恢復",
-    "cancelled": "已取消",
-    "complete": "已完成",
-    "totalSize": "共 {size}",
-    "downloaded": "已下載 {downloaded} / 共 {total}",
     "preparing": "正在準備下載...",
     "pausedPercent": "已暫停 {percent}%",
     "downloadingPercent": "下載中 {percent}%",
@@ -40,16 +11,9 @@
     "speed": "{speed} MB/s",
     "speedLeft": "{speed} MB/s,約剩 {time}"
   },
-  "details": {
-    "loadModel": "載入模型",
-    "unloadModel": "卸載模型",
-    "viewOnHF": "在 Hugging Face 檢視",
-    "deleteFromDisk": "從磁碟刪除"
-  },
   "myModels": {
     "empty": "找不到模型。請在 偏好設定 中新增目錄以掃描本地模型。",
     "filter": {
-      "all": "全部",
       "allBackends": "所有後端"
     },
     "strategy": {
@@ -68,7 +32,6 @@
       "gpuMemory": "GPU 記憶體"
     },
     "status": {
-      "incomplete": "不完整",
       "incompleteReason": "不完整或損壞"
     },
     "badge": {
@@ -147,10 +110,6 @@
   },
   "imageModels": {
     "sort": {
-      "name": "名稱",
-      "provider": "提供者",
-      "tasks": "任務",
-      "status": "狀態",
       "direction": {
         "ascending": "遞增",
         "descending": "遞減"
@@ -177,10 +136,6 @@
       "deleteSharedComponent": "刪除共用元件的下載"
     },
     "sort": {
-      "name": "名稱",
-      "provider": "提供者",
-      "tasks": "任務",
-      "status": "狀態",
       "direction": {
         "ascending": "遞增",
         "descending": "遞減"
@@ -216,7 +171,6 @@
       "openStudio": "開啟工作室"
     },
     "filter": {
-      "search": "搜尋",
       "searchPlaceholder": "搜尋 FLUX、SDXL、提供者、任務、標籤、授權...",
       "task": "任務",
       "access": "存取"
@@ -270,15 +224,12 @@
     },
     "action": {
       "generate": "生成",
-      "installing": "安裝中",
-      "install": "安裝",
       "openModelCard": "開啟模型卡片"
     },
     "hero": {
       "openStudio": "開啟工作室"
     },
     "filter": {
-      "search": "搜尋",
       "searchPlaceholder": "搜尋 LTX、Wan、Mochi、提供者、標籤...",
       "task": "任務"
     },
@@ -287,9 +238,6 @@
       "txt2video": "文字轉影片",
       "img2video": "影像轉影片",
       "video2video": "影片轉影片"
-    },
-    "status": {
-      "installing": "安裝中"
     },
     "sort": {
       "name": "名稱",

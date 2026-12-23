@@ -1,30 +1,13 @@
 {
   "image": {
-    "subtitle": "yab yIwIv, QIn yInob, 'ej pollu'ta'bogh mIllogh tIDub",
     "savedOutputsLabel": "pollu'ta'bogh mIllogh",
     "recentOutputsTitle": "qen chenmoHlu'ta'bogh mIllogh",
-    "prompt": "QIn",
     "negativePrompt": "QIn Qo'",
-    "width": "juch",
-    "height": "'ab",
-    "steps": "mIw",
-    "guidance": "guidance",
-    "guidanceScale": "guidance mI'",
-    "seed": "seed",
-    "seedRandom": "SaHbe'",
     "sampler": "sampler",
-    "scheduler": "scheduler",
-    "batchSize": "ghom mI'",
     "generate": "mIllogh yIchenmoH",
     "generating": "mIllogh chenmoHlI'…",
-    "queued": "loStaH",
-    "decoding": "pixel chenmoHlI'…",
-    "saveImage": "mIllogh yIpol",
-    "copyImage": "mIllogh yIqon",
-    "openFolder": "nav ghomDaq yIcha'",
     "modelLabel": "yab",
     "noModelsOption": "yab jomlu'be'. mIllogh > yab HaStavo' wa' yIlI'",
-    "aspectRatio": "chen",
     "qualityPreset": "patlh wIv",
     "previewLabel": "legh nung",
     "diffusionCache": "diffusion cache",
@@ -43,7 +26,6 @@
       "phaseDiffusing": "{count, plural, other {# mIllogh}} chenmoHlI'",
       "phaseDecoding": "pixel chenmoHlI'",
       "phaseSaving": "ghomDaq pollI'",
-      "errorHint": "QIn pagh SeHlaw yIchoH, ghIq yInIDqa'. nungbogh mIllogh Qap pol ghom.",
       "settings": "SeHlaw",
       "stepsCount": "{count, plural, other {# mIw}}",
       "seedValue": "seed {seed}",
@@ -71,19 +53,9 @@
     "checkingModels": null
   },
   "video": {
-    "prompt": "QIn",
     "negativePrompt": "QIn Qo'",
-    "duration": "poH",
-    "framesPerSecond": "lup mIllogh mI'",
-    "frames": "mIllogh mI'",
-    "resolution": "tInghach",
-    "generate": "mIllogh vIH yIchenmoH",
-    "generating": "mIllogh vIH chenmoHlI'…",
-    "encoding": "ngoqmoHlI'…",
-    "saveVideo": "mIllogh vIH yIpol",
     "modelLabel": "mIllogh vIH yab",
     "qualityPreset": "patlh wIv",
-    "aspectRatio": "chen",
     "modal": {
       "cancelling": "qIllI'...",
       "generating": "mIllogh vIH chenmoHlI'",
@@ -123,10 +95,6 @@
       "notInstalled": "LTX-2.3 MLX jonta'Daq Qap yabvam, 'ach wej jomlu'. Daq le'DajDaq jomlu' (1 GB loQ) 'ej latlh package choHbe'.",
       "retry": "yIjomqa'"
     }
-  },
-  "progress": {
-    "stepOfTotal": "{total}vo' mIw {current}",
-    "estimatedRemaining": "~{seconds} lup ratlh"
   },
   "runtimeBanner": {
     "loadingModel": "qawHaqDaq yab chu'lI'...",
@@ -933,7 +901,6 @@
     },
     "stopRecording": "qon yImev",
     "record": "yIqon",
-    "transcribing": "ghItlhlI'",
     "cancel": "yIqIl",
     "speak": {
       "title": "yIjatlh",
@@ -1083,7 +1050,6 @@
       "summaryGuidance": null,
       "noVoiceYet": null
     },
-    "stop": "yImev",
     "studio": {
       "title": "ghogh vumpa'",
       "openModels": "ghogh yab yIpoSmoH",
@@ -1153,7 +1119,6 @@
       "aiMade": null,
       "speakAgain": null,
       "anyVoice": null,
-      "sendToProject": null,
       "voiceKind": null,
       "exportAs": null,
       "more": "latlh",
@@ -1608,8 +1573,7 @@
     "openGallery": null
   },
   "preset": {
-    "custom": "le'",
-    "customTitle": "ghop lo'lu' 'ej wIv choHlu'ta'. cheghmeH wIv Hal yIwIv."
+    "custom": "le'"
   },
   "error": {
     "technicalDetails": "De' naQ",
@@ -1855,22 +1819,15 @@
     "pickFailed": "naDev nav wIvwI' tu'lu'be'. ghomvo' yIwIv."
   },
   "board": {
-    "addShot": "'ay' yIchel",
     "batch": {
-      "cancel": "ghom Qu' yIqIl",
       "cancelWaiting": null,
       "cancelWaitingTitle": null,
       "count": "{total}vo' {done} rIn",
       "kind": {
-        "clips": "mIllogh vIH",
-        "stills": "mIllogh"
+        "clips": "mIllogh vIH"
       },
       "shotOf": "'ay' {n}, Hoch {total}",
       "starting": "taghlI'…",
-      "stillsThenClips": "{kind}, ghIq mIllogh vIH",
-      "title": "'ay' chenmoHlI'",
-      "titleDraft": null,
-      "titleFinal": null,
       "failedSoFar": null,
       "titleVariations": null,
       "pictureOf": null,
@@ -1882,7 +1839,6 @@
     "defaults": {
       "automatic": "De'wI' wIv (jomlu'ta'bogh yab)",
       "automaticName": "De'wI' wIv",
-      "noVoice": "pagh",
       "modelTimed": null,
       "automaticFast": null,
       "automaticLook": null,
@@ -1978,97 +1934,31 @@
       "vocalNone": null,
       "vocalSet": null
     },
-    "estimate": {
-      "need": "{n, plural, other {nID chu' poQ # 'ay''}}",
-      "none": "Hoch 'ay' ngaQHa' nID ghaj."
-    },
     "loading": "Qu' qemlI'…",
-    "makeAll": "Hoch ngaQHa' tIchenmoH",
-    "makeAllTitle": "Hoch 'ay' ngaQHa'vaD nID chu' chel. pagh Qaw'lu'.",
     "makeOne": "'ay'vam yIchenmoH",
     "redo": "yIchenmoHqa'",
     "references": {
       "name": "pong"
     },
     "reload": "yIqemqa'",
-    "removeBody": "lutvo' mej {name}. Qu' nav ghomDaq ratlh nIDmey, 'ej choHHa' leQ cheghmoH.",
-    "removeTitle": "'ay'vam DaQaw''a'?",
     "shot": {
-      "drag": "mIr choHmeH yIluH",
       "lock": "'ay'vam yIngaQmoH",
       "lockedNote": "'ay' ngaQ chenmoHbe' 'ay' yIchenmoH leQ.",
       "menu": {
-        "delete": "yIQaw'",
-        "down": "bIngDaq yIvIHmoH",
-        "edit": "QIn yIchoH",
-        "import": "mIllogh vIH yIqem",
-        "up": "DungDaq yIvIHmoH",
-        "useAsReference": "mIllogh Hal yIlo'",
-        "markNewTake": null,
-        "unmarkNewTake": null
+        "import": "mIllogh vIH yIqem"
       },
-      "missingNote": "nID nav Hutlh. yIrarqa' pagh nID chu' yIchenmoH.",
-      "moreActions": "'ay' {n} latlh Qu'",
-      "moved": "Daq {position}Daq vIHta' 'ay' {n}",
-      "play": "mIllogh vIH yIchu'",
       "relink": "yIrarqa'",
-      "rerun": "yIchu'qa'",
-      "seed": "seed {seed}",
-      "staleTitle": "nID chu' ghaj 'ay' {n}; mIlloghDaj Qavvo' tagh 'ay'vam.",
-      "staleTitleGeneric": "'ay'vam Hal choHta'.",
-      "status": {
-        "done": "rIn · {seconds} lup",
-        "doneNoLength": "rIn",
-        "failed": "luj",
-        "idle": "wej chenmoHlu'",
-        "locked": "ngaQ",
-        "missing": "nID nav Hutlh",
-        "queued": "loSlI' · {position}",
-        "running": "chenmoHlI'…",
-        "stale": "ngo' · 'ay' {n} veb",
-        "staleNoShot": "ngo'",
-        "stillOnly": "mIllogh neH"
-      },
-      "titleLabel": "'ay' {n} pong",
-      "transitionLabel": "choH",
-      "transitionSeconds": "DuD choH poH (lup)",
-      "transitionType": {
-        "crossfade": "DuD choH",
-        "cut": "pe'"
-      },
       "unlock": "'ay'vam yIngaQHa'moH",
       "untitled": "'ay' {n}",
-      "castLabel": "'ay'vam ghot ghom",
-      "newTakeMarked": "chu'qa'DI' nID chu'",
-      "newTakeTitle": "yIchenmoH veb 'ay'vam nID chu' chel. pagh Qaw'lu'.",
-      "noPrompt": "wej QIn tu'lu'. Enter yI'uy pagh QIn yIchoH yIwIv.",
-      "makeClip": "mIllogh vIH yIchenmoH",
-      "makeClipTitle": "mIlloghvo' 'ay'vam mIllogh vIH chenmoH.",
-      "referenceAdded": "mIlloghvam lo'taHvIS, ghot ghomDaq chellu'ta' {name}.",
-      "tagsLabel": null,
-      "hideStaleTitle": null,
-      "hideStale": null,
       "chooseForFinalTitle": null,
       "chooseForFinal": null
     },
-    "shots": "'ay'",
     "takes": {
-      "active": "nID lo'lu'bogh",
-      "label": "nID",
-      "pick": "nIDvam yIlo'",
       "take": "nID {n}",
       "count": null
     },
     "undo": "yIchoHHa'",
-    "emptyNoCast": "wej 'ay' tu'lu'. 'ay' yIchel 'ej yIDel, pagh mIllogh vIH yIqem. ghot poQbe' 'ay': He pagh ghom nIteb QaplaH.",
-    "subtitleShots": "{shots, plural, other {# 'ay''}} · {seconds} lup · {stale} ngo'",
-    "lengthStrip": "'ay' poH",
-    "lengthStripPart": "'ay' {n} · {seconds} lup",
     "passes": {
-      "draft": null,
-      "draftTimed": null,
-      "withClips": null,
-      "draftPer": null,
       "draftTitleChoose": null,
       "finalChosenTimed": null,
       "finalChosen": null,
@@ -2158,17 +2048,12 @@
       "factsCaption": null,
       "setting": null,
       "differs": null,
-      "open": null,
-      "openTitle": null,
-      "short": null,
       "noClipYet": null
     },
     "remake": {
       "clip": null,
       "still": null,
-      "outdatedStatus": null,
       "outdatedTitle": null,
-      "outdatedAction": null,
       "timed": null,
       "untimed": null,
       "label": null,
@@ -2191,15 +2076,9 @@
     "plan": {
       "field": {
         "motion": null,
-        "motionOf": null,
-        "motionPlaceholder": null,
         "seconds": null,
-        "secondsOf": null,
         "still": null,
-        "stillOf": null,
-        "stillPlaceholder": null,
-        "title": null,
-        "titleOf": null
+        "title": null
       },
       "length": {
         "minutes": null,
@@ -2208,7 +2087,6 @@
         "songDiffers": null,
         "useSong": null
       },
-      "locked": null,
       "model": {
         "checking": null,
         "load": null,
@@ -2231,19 +2109,15 @@
       "rework": {
         "applied": null,
         "ask": null,
-        "close": null,
         "intro": null,
         "label": null,
-        "open": null,
         "placeholder": null,
         "same": null,
         "thinking": null,
-        "use": null,
-        "waiting": null
+        "use": null
       },
       "seconds": null,
       "send": null,
-      "tab": null,
       "suggest": {
         "label": null,
         "count": null,
@@ -2270,11 +2144,7 @@
         "wordsBody": null
       },
       "useColour": null,
-      "useTitle": null,
-      "usedPictures": null,
-      "usedPicturesHint": null,
-      "usedWords": null,
-      "usedWordsHint": null
+      "useTitle": null
     },
     "brandFilm": {
       "titleCard": null,
@@ -2345,8 +2215,7 @@
       "reasonUser": null,
       "resume": null,
       "steps": null,
-      "timeLeft": null,
-      "title": null
+      "timeLeft": null
     },
     "song": {
       "analysing": null,
@@ -2460,9 +2329,6 @@
         "cutAgain": null
       },
       "lipSyncRange": null,
-      "noteRough": null,
-      "noteHint": null,
-      "noteNoBeat": null,
       "attachLyrics": null,
       "attachLyricsHint": null
     },
@@ -2488,32 +2354,7 @@
       "now": null,
       "yours": null
     },
-    "chip": {
-      "noCharacterTitle": null,
-      "noCharacter": null,
-      "reasonSpeed": null,
-      "reasonLocked": null,
-      "reasonOutside": null,
-      "reasonShort": null,
-      "reasonLong": null,
-      "reasonNoSinging": null,
-      "reasonNoVocal": null,
-      "titleSpeed": null,
-      "titleLocked": null,
-      "titleOutside": null,
-      "titleShort": null,
-      "titleLong": null,
-      "titleNoSinging": null,
-      "titleNoVocal": null,
-      "sings": null,
-      "singsTitle": null,
-      "willSing": null,
-      "willSingTitle": null,
-      "noLipSync": null,
-      "plainClip": null
-    },
     "failure": {
-      "details": null,
       "outOfMemory": null,
       "modelMissing": null,
       "lipsyncModel": null,
@@ -2525,13 +2366,8 @@
       "diskFull": null,
       "cancelled": null,
       "unknown": null,
-      "actionEdit": null,
-      "actionSmallerSized": null,
-      "actionSmaller": null,
-      "actionSmallerTitle": null,
       "actionVideoModels": null,
       "actionImageModels": null,
-      "actionVideoTools": null,
       "engineMissing": null,
       "modelTooLarge": null
     },
@@ -2828,7 +2664,6 @@
     "summary": {
       "labelValue": "{label} {value}",
       "size": "{width} × {height}",
-      "framesFps": "{frames} mIllogh, {fps} fps",
       "negativeSet": "QIn Qo' ghItlhlu'ta'",
       "negativeEdited": "QIn Qo' choHlu'ta'",
       "endImageSet": "Qav mIllogh wIvlu'ta'"
@@ -3079,7 +2914,6 @@
     "searchGallery": "mIllogh ghom yInej",
     "shotPicture": null,
     "source": {
-      "file": "nav yIwIv",
       "gallery": "mIllogh ghom",
       "shot": "'ay'vo'",
       "computer": "De'wI'vam"
@@ -3116,9 +2950,7 @@
     "tab": {
       "cast": "ghot ghom",
       "export": "ngeH",
-      "mixer": "DuDwI'",
       "overview": "wIy",
-      "storyboard": "lut 'echlet",
       "editor": null
     },
     "tabsLabel": "Qu'",
@@ -3128,7 +2960,6 @@
   },
   "templates": {
     "blank": "chIm",
-    "meta": "{aspect} · {shots, plural, other {# 'ay''}}",
     "startFrom": "tagh Hal",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, other {# 'ay''}}",
     "sample": null,
@@ -3165,38 +2996,6 @@
     "useTyped": "ghoghvam yIlo'",
     "failed": null,
     "retry": null
-  },
-  "runBar": {
-    "label": "'ay' tIchenmoH",
-    "make": "Hutlhbogh {n} tIchenmoH",
-    "makeNone": "Hutlhbogh tIchenmoH",
-    "makeTimed": "Hutlhbogh {n} tIchenmoH · {time} loQ",
-    "needStills": "{n, plural, other {Qu' poQ # 'ay''}}: {stills, plural, other {mIllogh ghaj 'ej mIllogh vIH poQ #}}",
-    "stale": "{n} ngo'",
-    "choice": {
-      "finalPass": null,
-      "label": null,
-      "draft": null,
-      "about": null,
-      "draftWhy": null,
-      "final": null,
-      "peak": null
-    },
-    "more": null,
-    "noPrompt": null,
-    "writePrompt": null,
-    "what": {
-      "noModel": null,
-      "stills": null,
-      "clips": null,
-      "time": null,
-      "noTime": null
-    },
-    "tooLong": {
-      "some": null,
-      "none": null,
-      "shorten": null
-    }
   },
   "slowRow": {
     "reason": {
@@ -3396,11 +3195,7 @@
     "stage": {
       "song": null,
       "shots": null,
-      "drafts": null,
-      "final": null,
       "lipsync": null,
-      "sound": null,
-      "check": null,
       "export": null
     },
     "look": {
@@ -3682,9 +3477,6 @@
     "title": null,
     "summary": null,
     "none": null,
-    "button": null,
-    "buttonPlain": null,
-    "buttonTitle": null,
     "morePictures": null,
     "moreClips": null,
     "moreClipsFrom": null,
@@ -3695,7 +3487,6 @@
     "clip": null,
     "clipOf": null,
     "pictureCopy": null,
-    "shortClipOf": null,
     "noClipYet": null,
     "coming": null,
     "howMany": null,
@@ -3747,15 +3538,6 @@
       "failed": null
     },
     "tryAgain": null,
-    "live": {
-      "makingNamed": null,
-      "waiting": null
-    },
-    "menu": {
-      "morePictures": null,
-      "moreClips": null,
-      "moreClipsFrom": null
-    },
     "many": {
       "title": null,
       "titleSome": null,
@@ -4268,7 +4050,6 @@
         "label": null,
         "seconds": null,
         "edit": null,
-        "takes": null,
         "retry": null,
         "words": null,
         "allTakes": null,
@@ -4342,7 +4123,6 @@
         "pickFirst": null,
         "label": null,
         "seconds": null,
-        "takes": null,
         "retry": null
       },
       "tile": {

@@ -49,22 +49,7 @@
     "enableTooltip": "エージェントツールを有効化",
     "enabledTooltip": "ツールが有効です(Web 検索、コード、計算機、ファイルリーダー)"
   },
-  "newSession": "新規セッション",
-  "deleteSession": "セッションを削除",
-  "renameSession": "セッション名を変更",
-  "promptPlaceholder": "メッセージを送信…",
-  "promptPlaceholderImage": "画像を説明するか、ドロップして話し合いましょう…",
-  "stopGeneration": "生成を停止",
-  "regenerateResponse": "応答を再生成",
-  "copyMessage": "メッセージをコピー",
-  "copyAsMarkdown": "Markdown としてコピー",
-  "tokensUsed": "{count, plural, other {# トークン}}",
-  "thinking": "考え中…",
   "toolCall": {
-    "label": "ツール呼び出し",
-    "running": "ツール実行中:{tool}",
-    "succeeded": "ツール成功:{tool}",
-    "failed": "ツール失敗:{tool}",
     "noArguments": "(引数なし)",
     "input": "入力",
     "result": "結果",
@@ -143,8 +128,6 @@
   "sidebar": {
     "title": "チャット",
     "newThread": "新規スレッド",
-    "compare": "比較",
-    "compareTooltip": "2つのモデルを並べて比較",
     "collapseChatList": "チャットリストを折りたたむ",
     "searchThreadsPlaceholder": "スレッドを検索...",
     "searchThreadsAriaLabel": "スレッドを検索",
@@ -650,29 +633,6 @@
     "thread": {
       "label": "自動継続: アプリからのメッセージ",
       "labelCount": "自動継続: アプリからのメッセージ {n} / {cap}"
-    },
-    "stop": {
-      "complete": "作品は完成したように見えます（すべてのショットにクリップがあり、音声が入り、最終的な作品が生成済み）。",
-      "complete_no_project": "モデルは完了したと述べ、実行中のジョブはありません。",
-      "cap_reached": "指示の上限 {cap} 回に達しました。",
-      "no_progress": "指示を3回続けても何も変わりませんでした。",
-      "repeated_error": "同じエラーが3回発生しました: {detail}",
-      "calls_unreadable": "モデルのツール呼び出しが3ターン続けて読み取れず、実行されませんでした: {detail}",
-      "call_refused": "同じ呼び出しが3ターン続けて拒否され、何も変わりませんでした: {detail}",
-      "context_full": "会話の余裕がほとんどありません({detail})。もう一度「残りを任せる」を始めると続けられます。プロジェクトは保存されています。",
-      "plan_declined": "計画を却下しました。",
-      "plan_edit": "計画の変更を依頼しました。",
-      "plan_unanswered": "計画が未回答のまま待機したため、何も生成されませんでした。",
-      "approval_expired": "確認なしで続ける時間が終了しました。",
-      "user_stopped": "停止しました。",
-      "user_message": "メッセージを送信しました。",
-      "model_unavailable": "チャットモデルが読み込まれておらず、再読み込みもできませんでした: {detail}",
-      "turn_failed": "チャットモデルが2回続けて失敗しました: {detail}",
-      "app_restart": "実行中にアプリが再起動しました。",
-      "gpu_reload_failed": "生成後にチャットモデルを再読み込みできませんでした: {detail}",
-      "job_stalled": "ジョブが {minutes} 分間進んでいません: {detail}",
-      "asked_owner": "あなたへの質問があります。",
-      "needs_owner": "あなたにしか変更できないことがあります({detail})。"
     }
   },
   "launchSummary": {

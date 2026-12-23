@@ -1,0 +1,449 @@
+.app-shell {
+  display: grid;
+  grid-template-columns: clamp(208px, 18vw, 240px) minmax(0, 1fr);
+  /* Fill #root with percentages, never viewport units: under `zoom` engines disagree on what `100vw` means
+     (WebKitGTK 2.52 kept it at the full window width, so a `100vw / scale` shell came out 1 / scale too wide and
+     too tall, and every page was clipped at the right and bottom with nothing to scroll). */
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* The UI scale (Settings > Appearance). The desktop app zooms its webview, so the page needs nothing here; a plain
+   browser tab scales the shell instead (`useUiScale.ts` sets `data-ui-zoom`). */
+:root[data-ui-zoom="css"] .app-shell {
+  zoom: var(--ui-scale);
+}
+
+.sidebar {
+  border-right: 1px solid var(--border);
+  background: var(--sidebar-bg);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.brand-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.brand-block h1 {
+  font-size: 1.25rem;
+  letter-spacing: -0.04em;
+}
+
+.brand-kicker,
+.eyebrow {
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.brand-block p,
+.panel-header p,
+.workspace-header p,
+.callout p,
+.list-row p,
+.empty-state p,
+.sidebar-footer .sidebar-footer__engine,
+.sidebar-footer small,
+.help-text {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.brand-block p {
+  max-width: 18rem;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.nav-button {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-button .nav-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nav-button .nav-label strong {
+  font-size: 0.95rem;
+}
+
+.nav-button .nav-label > span {
+  display: none;
+}
+
+/* A project lead waits for the owner: a dot after the Studio Projects name. Its words are in its label. */
+.nav-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+  vertical-align: middle;
+}
+
+/* The "beta" after a beta feature's name (sidebar, page title): italic and muted, no badge shape. */
+.nav-beta {
+  color: var(--muted);
+  font-size: 0.85em;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.nav-button.active {
+  background: var(--panel);
+}
+
+.nav-icon {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.nav-button.active .nav-icon,
+.nav-group-header[aria-expanded="true"] .nav-icon {
+  color: var(--accent);
+}
+
+.nav-section-label {
+  padding: 10px 12px 2px;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  user-select: none;
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-group-header {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  text-align: left;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  /* SHELL-6: a group reads like a single entry (Dashboard, Server); only the Make / Run labels are uppercase. */
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.nav-group-header:hover {
+  border-color: var(--border);
+}
+
+.nav-group-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.nav-group-chevron {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.nav-group-children {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: 12px;
+  padding-left: 12px;
+}
+
+.nav-child-button {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 6px);
+  padding: 6px 10px;
+  text-align: left;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.nav-child-button:hover {
+  background: rgba(var(--tint-rgb), 0.03);
+  border-color: var(--border);
+}
+
+.nav-child-button.active {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.nav-child-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+.nav-child-button.active .nav-child-dot {
+  background: var(--accent);
+  opacity: 1;
+}
+
+.subtab-bar {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
+
+.subtab {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 6px);
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s;
+}
+
+.subtab:hover {
+  color: var(--text);
+  background: rgba(var(--tint-rgb), 0.04);
+}
+
+.subtab.active {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  /* SHELL-21: a button to Server (or Diagnostics when offline) that still reads as the status block. */
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.sidebar-footer:hover:not(:disabled) {
+  border-color: var(--border);
+  background: rgba(var(--tint-rgb), 0.03);
+}
+
+.sidebar-footer:disabled {
+  cursor: default;
+}
+
+.workspace {
+  padding: var(--app-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-gap);
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.workspace-status-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.workspace-content-frame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.workspace-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.workspace-header h2 {
+  font-size: 1.55rem;
+  letter-spacing: -0.04em;
+}
+
+.workspace-header p {
+  font-size: 0.95rem;
+}
+
+.workspace-header__project {
+  min-width: 0;
+}
+
+.workspace-header__project h2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--app-gap);
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Discover page: let the panel grow with its content + scroll the whole
+   page instead of a nested flex scroll. Prevents expanded model cards
+   from being clipped by the viewport-locked grid. */
+.content-grid.discover-page {
+  grid-auto-rows: auto;
+  height: auto;
+  min-height: 100%;
+  align-content: start;
+  overflow: visible;
+}
+/* When the Discover page is active, allow the workspace frame to scroll
+   vertically instead of clipping the grown content. */
+.workspace-content-frame:has(.discover-page) {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.chat-column {
+  min-width: 0;
+}
+
+.chat-thread {
+  min-width: 0;
+  position: relative;
+}
+
+.span-2 {
+  grid-column: span 2;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--panel-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-gap);
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* A panel that fills a clipped frame (Settings > Diagnostics, Accelerators,
+   Disk usage) scrolls inside itself; .panel alone clips its overflow. */
+.panel.panel-scroll {
+  overflow-y: auto;
+}
+
+/* A full-width page panel (Server, Benchmark History, the Studios) that is taller than a short or narrow
+   window scrolls inside itself instead of running off the bottom of the clipped frame. */
+.content-grid > .panel.span-2 {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.panel-header h2 {
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.panel-header p {
+  font-size: 0.9rem;
+}
+
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.panel-actions .text-input {
+  min-width: min(280px, 100%);
+  width: min(320px, 100%);
+}

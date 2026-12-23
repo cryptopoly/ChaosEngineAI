@@ -1,0 +1,246 @@
+:root {
+  color-scheme: dark;
+  /* FU-042: Latin baseline.  Locale-specific CJK stacks override below
+     via `html[lang="..."]` matchers — picking system-native fonts that
+     ship on each platform (Apple Silicon, Windows, Linux Noto). */
+  --font-latin: "SF Pro Text", Inter, "SF Pro Display", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-cjk-sc: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Source Han Sans SC", "Noto Sans CJK SC";
+  --font-cjk-tc: "PingFang TC", "Microsoft JhengHei",
+    "Source Han Sans TC", "Noto Sans CJK TC";
+  --font-cjk-jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic",
+    Meiryo, "Source Han Sans", "Noto Sans CJK JP";
+  --font-cjk-kr: "Apple SD Gothic Neo", "Malgun Gothic",
+    "Source Han Sans KR", "Noto Sans CJK KR";
+  font-family: var(--font-latin);
+  background: #0f1215;
+  color: #f4f6f8;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --app-bg: #0f1215;
+  --panel: #15191e;
+  --panel-alt: #1a1f25;
+  --border: #27303a;
+  --border-control: #66727f;
+  --text: #f4f6f8;
+  --muted: #9ea8b4;
+  --muted-strong: #ccd4dd;
+  --accent: #8fb4ff;
+  --accent-strong: #d3e1ff;
+  --success: #8fcf9f;
+  --warning: #e4be75;
+  --danger: #e09a9a;
+  --surface: #12161b;
+  --app-padding: 20px;
+  --app-gap: 16px;
+  --panel-padding: 14px;
+  --panel-gap: 14px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 10px;
+  /* The zoom outside the app shell; `useUiScale.ts` sets it (the shell sets its own). */
+  --ui-scale: 1;
+  /* Home studio: Mixer lanes and the progress accents of Music / Storyboard. */
+  --lane-voice: color-mix(in srgb, var(--accent) 22%, var(--panel));
+  --lane-sfx: color-mix(in srgb, var(--warning) 18%, var(--panel));
+  --lane-music: color-mix(in srgb, var(--success) 18%, var(--panel));
+  --lane-native: var(--panel-alt);
+  --accent-audio: color-mix(in srgb, var(--accent) 55%, var(--success));
+  --accent-storyboard: color-mix(in srgb, var(--accent) 60%, var(--warning));
+  /* Theme tokens (D0269). The values below are the colours the dark theme always used, so its pixels do not
+     change; `:root[data-theme="light"]` gives each its light value. The `-rgb` ones are colour channels for
+     `rgba(var(--x-rgb), alpha)`; `--tint-rgb` is the overlay that lifts a surface (white on dark, ink on light),
+     `--shade-rgb` the one that sinks it. `--shadow-k` scales drop-shadow strength. */
+  --app-bg-rgb: 15, 18, 21;
+  --tint-rgb: 255, 255, 255;
+  --shade-rgb: 0, 0, 0;
+  --accent-rgb: 143, 180, 255;
+  --success-rgb: 143, 207, 159;
+  --warning-rgb: 228, 190, 117;
+  --danger-rgb: 224, 154, 154;
+  --shadow-k: 1;
+  --sidebar-bg: #11151a;
+  --track: #0f1317;
+  --well: #0f1317;
+  --well-1: #0a0d11;
+  --well-2: #0b0f16;
+  --well-3: #0d131b;
+  --well-4: #10161f;
+  --well-5: #080a0c;
+  --well-6: #0e1117;
+  --selected-bg: #121925;
+  --selected-bg-alt: #111823;
+  --selected-border: #314361;
+  --thumb-ring: #0b0f15;
+  --quant-cell: #1a2332;
+  --mosaic-a: rgba(22, 28, 39, 0.95);
+  --mosaic-b: rgba(34, 42, 58, 0.82);
+  --memory-used: #5b6672;
+  --on-accent: #0f1215;
+  --on-accent-3: #0b1017;
+  --on-warning: #1d1505;
+  /* Dark text on a pale colour fill (a fill mixed with the panel colour): dark in both themes. */
+  --ink: #0f1215;
+  --ink-soft: #c8d0da;
+  --ink-dim: #7a8594;
+  --ink-faint: #5a6574;
+  --card-alt: #1a1f26;
+  --chip-bg: #2a3442;
+  --info-bg: #1e3a5f;
+  --stop-bg: #7f1d1d;
+  /* Benchmark scatter series. */
+  --chart-blue: #8fb4ff;
+  --chart-red: #f87171;
+  --chart-orange: #fb923c;
+  --chart-yellow: #facc15;
+  --chart-green: #8fcf9f;
+  /* Text and marks drawn over a picture, a clip or a dark scrim: light in both themes. */
+  --on-media: #f4f6f8;
+  --convert: #6dd28a;
+  --terminal-text: rgba(226, 232, 240, 0.92);
+  --code-comment: #64748b;
+  --code-punct: #94a3b8;
+  --slate-1: rgba(203, 213, 225, 0.9);
+  /* Status and syntax text shades. */
+  --red-1: #f87171;
+  --red-2: #fca5a5;
+  --red-3: #fda4af;
+  --red-4: #e26d6d;
+  --red-5: #ec9c9c;
+  --red-6: #ff8b86;
+  --red-7: #f85149;
+  --amber-1: #fbbf24;
+  --amber-3: #fcd34d;
+  --amber-4: #e7c382;
+  --amber-5: #c99236;
+  --orange-1: #fdba74;
+  --orange-2: #f0883e;
+  --green-1: #86efac;
+  --green-2: #8fd99e;
+  --green-3: #3fb950;
+  --green-4: #7bd88f;
+  --green-5: #5ad17a;
+  --green-6: #bef0c8;
+  --blue-1: #60a5fa;
+  --blue-2: #9bd6ff;
+  --blue-3: #c8dcff;
+  --blue-4: rgb(219, 234, 254);
+  --blue-5: rgba(191, 219, 254, 0.75);
+  --blue-6: rgb(191, 219, 254);
+  --purple-1: #a78bfa;
+  --purple-2: #c4b5fd;
+}
+
+/* Light theme (Settings > General > Appearance, D0269). `useTheme.ts` sets `data-theme` on the root element, and
+   the script in index.html sets it before the first paint. Text and controls meet WCAG AA on the light surfaces. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  background: #f2f4f7;
+  color: #151b23;
+  --app-bg: #f2f4f7;
+  --panel: #ffffff;
+  --panel-alt: #f3f5f8;
+  --border: #d7dce3;
+  --border-control: #7a8491;
+  --text: #151b23;
+  --muted: #57616e;
+  --muted-strong: #394451;
+  --accent: #2460c8;
+  --accent-strong: #1a4aa0;
+  --success: #1a7a3c;
+  --warning: #8a5c00;
+  --danger: #b93232;
+  --surface: #f7f8fa;
+  --app-bg-rgb: 242, 244, 247;
+  --tint-rgb: 21, 27, 35;
+  --shade-rgb: 203, 211, 222;
+  --accent-rgb: 36, 96, 200;
+  --success-rgb: 26, 122, 60;
+  --warning-rgb: 176, 118, 0;
+  --danger-rgb: 185, 50, 50;
+  --shadow-k: 0.4;
+  --sidebar-bg: #eaedf1;
+  --track: #dfe4ea;
+  --well: #f1f3f6;
+  --well-1: #f5f7f9;
+  --well-2: #f3f5f8;
+  --well-3: #f7f8fa;
+  --well-4: #f1f3f6;
+  --well-5: #eff1f4;
+  --well-6: #f1f3f6;
+  --selected-bg: #e8effc;
+  --selected-bg-alt: #e8effc;
+  --selected-border: #b4c9f1;
+  --thumb-ring: #ffffff;
+  --quant-cell: #dde4ee;
+  --mosaic-a: rgba(226, 232, 241, 0.95);
+  --mosaic-b: rgba(208, 217, 231, 0.82);
+  --memory-used: #8792a0;
+  --on-accent: #ffffff;
+  --on-accent-3: #ffffff;
+  --on-warning: #ffffff;
+  --ink: #151b23;
+  --ink-soft: #394451;
+  --ink-dim: #5c6773;
+  --ink-faint: #5d6875;
+  --card-alt: #f3f5f8;
+  --chip-bg: #e2e8f1;
+  --info-bg: #dbe7fb;
+  --stop-bg: #fbe3e3;
+  --chart-blue: #2460c8;
+  --chart-red: #cf3a3a;
+  --chart-orange: #d2660e;
+  --chart-yellow: #a37b00;
+  --chart-green: #1f8f4a;
+  --convert: #1a7a3c;
+  --terminal-text: #151b23;
+  --code-comment: #5c6876;
+  --code-punct: #56616e;
+  --slate-1: #57616e;
+  --red-1: #c02a2a;
+  --red-2: #ad2424;
+  --red-3: #ad2424;
+  --red-4: #c02a2a;
+  --red-5: #ad2424;
+  --red-6: #ad2424;
+  --red-7: #c02a2a;
+  --amber-1: #8c5900;
+  --amber-3: #7d5000;
+  --amber-4: #7d5000;
+  --amber-5: #7d5000;
+  --orange-1: #94400a;
+  --orange-2: #a34a08;
+  --green-1: #17663a;
+  --green-2: #17663a;
+  --green-3: #1a7a3c;
+  --green-4: #17663a;
+  --green-5: #1a7a3c;
+  --green-6: #14532d;
+  --blue-1: #1f5bc4;
+  --blue-2: #0b5c8f;
+  --blue-3: #1e4b9a;
+  --blue-4: #173f85;
+  --blue-5: rgba(23, 63, 133, 0.85);
+  --blue-6: #1f5bc4;
+  --purple-1: #6a3fd0;
+  --purple-2: #5b34b8;
+  /* Names some older rules read with a dark fallback; the dark theme leaves them unset and takes the fallback. */
+  --text-primary: var(--text);
+  --text-secondary: var(--muted);
+  --text-tertiary: #5f6b78;
+  --bg-primary: #ffffff;
+  --bg-secondary: var(--surface);
+  --muted-text: var(--muted);
+  --error: #c02a2a;
+}
+
+/* Accessibility switch (Settings > General): off puts control borders back to the panel border colour. */
+:root[data-strong-borders="off"] {
+  --border-control: var(--border);
+}

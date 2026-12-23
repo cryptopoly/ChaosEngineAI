@@ -60,5 +60,5 @@ Its two audit check boxes are part of this checklist.
 - [ ] `backend_service/locales/*/LC_MESSAGES/messages.mo` compiled via `pybabel compile`
 - [ ] `src-tauri/locales/*.yml` updated for any new menu / tray strings
 - [ ] Pseudo-locale `en-XA` smoke-tested for layout clipping on Setup + Diagnostics tabs (widest text surface)
-- [ ] CJK font fallback stack present in `styles.css` (Apple Silicon + Windows + Linux paths)
+- [ ] CJK font fallback stack present in `src/styles/01-tokens.css` (Apple Silicon + Windows + Linux paths)
 - [ ] Per-feature translation workflow followed: new en-only strings ship with `null` placeholders in other locales (runtime falls back to `en`); follow-up PR fills translations (see FU-042+ tracker rows for cadence)

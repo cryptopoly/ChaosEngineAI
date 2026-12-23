@@ -1,15 +1,4 @@
 {
-  "generic": "Algo salió mal.",
-  "network": "Error de red. Comprueba tu conexión.",
-  "timeout": "Tiempo de espera de la solicitud agotado.",
-  "notFound": "No encontrado.",
-  "permissionDenied": "Permiso denegado.",
-  "diskFull": "Espacio en disco insuficiente.",
-  "outOfMemory": "Memoria insuficiente.",
-  "binaryMissing": "Falta el binario requerido: {binary}",
-  "downloadFailed": "Descarga fallida: {reason}",
-  "platformOnly": "Esta función requiere {platform}.",
-  "sessionCorrupt": "Los datos de la sesión están dañados y no se pudieron cargar.",
   "boundary": {
     "scopeCrashed": "{scope} se bloqueó",
     "tryAgain": "Reintentar",

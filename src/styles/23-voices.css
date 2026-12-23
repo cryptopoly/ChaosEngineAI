@@ -1,0 +1,285 @@
+/* ---- Speak, Voices and Voice Models rows (voice rework) ---- */
+
+.voice-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.voice-picker__group > .voice-group__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.voice-picker__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.voice-group__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.voice-group__head > .voice-group__title {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.voice-group__head > .voice-group__note {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.voice-group__head > .voice-picker__language {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+}
+
+.voice-picker__expander {
+  align-self: flex-start;
+  font-size: 0.85rem;
+}
+
+.voice-picker__language {
+  width: auto;
+  max-width: 100%;
+}
+
+.voice-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.voice-card {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-alt);
+  overflow: hidden;
+}
+
+.voice-card--selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.voice-card--disabled {
+  opacity: 0.5;
+}
+
+.voice-card--action {
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+}
+
+.voice-card__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.voice-card__main:disabled {
+  cursor: default;
+}
+
+.voice-card__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.voice-card__detail {
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.voice-card__spinner {
+  animation: voice-card-spin 0.9s linear infinite;
+}
+
+@keyframes voice-card-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-card__spinner {
+    animation: none;
+  }
+}
+
+.voice-card__play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  background: none;
+  border: none;
+  border-left: 1px solid var(--border);
+  color: var(--muted-strong);
+  cursor: pointer;
+}
+
+.voice-speak__style {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.voice-speak__style-box {
+  min-height: 64px;
+}
+
+.voice-speak__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.voice-speak__chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-alt);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.voice-speak__chip--on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.voice-speak__chip:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.voice-speak__hint,
+.voice-speak__model {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.voice-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.voice-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.voice-list__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.voice-list__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Six kind filters: they wrap at phone width instead of running off the edge. */
+.voice-voices__filters .segmented {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.voice-list__play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+}
+
+/* Measured cost: the chip on a voice card and the cells on a Models row (D-67 W1). */
+.voice-card__cost {
+  margin-top: 4px;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+.voice-card__cost--ok {
+  border-color: color-mix(in srgb, var(--success) 60%, var(--border));
+  color: var(--success);
+}
+
+.voice-card__cost--need {
+  border-color: color-mix(in srgb, var(--warning) 60%, var(--border));
+  color: var(--warning);
+}
+
+.voice-install-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel-alt));
+  min-width: 0;
+}
+
+.voice-install-card__title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.voice-install-card__body,
+.voice-install-card__cost {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.voice-install-card__cost {
+  font-size: 0.85rem;
+}

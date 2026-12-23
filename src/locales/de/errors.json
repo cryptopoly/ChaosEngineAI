@@ -1,15 +1,4 @@
 {
-  "generic": "Etwas ist schiefgelaufen.",
-  "network": "Netzwerkfehler. Verbindung prüfen.",
-  "timeout": "Anfrage-Timeout.",
-  "notFound": "Nicht gefunden.",
-  "permissionDenied": "Zugriff verweigert.",
-  "diskFull": "Nicht genug Speicherplatz.",
-  "outOfMemory": "Speicher voll.",
-  "binaryMissing": "Erforderliche Binärdatei fehlt: {binary}",
-  "downloadFailed": "Download fehlgeschlagen: {reason}",
-  "platformOnly": "Diese Funktion erfordert {platform}.",
-  "sessionCorrupt": "Sitzungsdaten sind beschädigt und konnten nicht geladen werden.",
   "boundary": {
     "scopeCrashed": "{scope} ist abgestürzt",
     "tryAgain": "Erneut versuchen",

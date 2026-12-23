@@ -1,0 +1,1019 @@
+/* 2-column chat layout */
+.chat-layout-2col {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--app-gap);
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.chat-layout-2col--sidebar-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sidebar-collapse-toggle,
+.sidebar-expand-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+}
+
+.sidebar-expand-toggle {
+  align-self: flex-start;
+  margin-bottom: 8px;
+}
+
+/* Thread export dropdown */
+.thread-export-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.thread-export-menu__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.thread-export-menu__summary::-webkit-details-marker {
+  display: none;
+}
+
+.thread-export-menu[open] .thread-export-menu__summary {
+  background: rgba(var(--tint-rgb), 0.06);
+}
+
+.thread-export-menu__content {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.4 * var(--shadow-k)));
+}
+
+.thread-export-menu__item {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  padding: 6px 10px;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 4px;
+  font-family: inherit;
+}
+
+.thread-export-menu__item:hover {
+  background: rgba(var(--tint-rgb), 0.06);
+}
+
+/* Session search input */
+.session-search {
+  position: relative;
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+
+.session-search__input {
+  width: 100%;
+  font-size: 12px;
+  padding: 6px 28px 6px 10px;
+}
+
+.session-search__clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.session-search__clear:hover {
+  color: var(--text);
+}
+
+/* Slash command menu */
+.composer-input-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.slash-command-menu {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.45 * var(--shadow-k)));
+  padding: 4px;
+}
+
+.slash-command-menu__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  padding: 6px 10px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.slash-command-menu__item--active,
+.slash-command-menu__item:hover {
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.slash-command-menu__command {
+  font-family: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  color: var(--accent-strong);
+  font-size: 12px;
+}
+
+.slash-command-menu__desc {
+  color: var(--muted);
+  font-size: 11px;
+  text-align: right;
+  flex: 1;
+}
+
+/* Temperature chip in composer */
+.temp-chip__label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted-strong);
+}
+
+.temp-chip__row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.temp-chip__number {
+  flex: 1;
+  font-size: 12px;
+  padding: 4px 6px;
+}
+
+.temp-chip__reset {
+  font-size: 11px;
+  padding: 4px 8px;
+}
+
+.temp-chip__hint {
+  margin: 0;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Wider model selection modal */
+.modal-wide {
+  width: min(860px, 92vw);
+  max-height: 85vh;
+}
+
+.model-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 240px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+}
+
+.model-select-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  width: 100%;
+}
+
+.model-select-item:hover {
+  background: rgba(var(--tint-rgb), 0.03);
+}
+
+.model-select-item.active {
+  border-color: var(--accent);
+  background: var(--selected-bg);
+}
+
+.model-select-item.disabled,
+.model-select-item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.model-select-item.disabled:hover {
+  border-color: inherit;
+  background: inherit;
+}
+
+.model-select-item strong {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.model-select-item small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.model-select-empty {
+  color: var(--muted);
+  padding: 12px;
+  font-size: 0.9rem;
+}
+
+.model-selected-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--selected-bg);
+}
+
+.model-selected-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.model-selected-info strong {
+  font-size: 1rem;
+}
+
+.model-selected-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.model-select-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.model-select-item-meta {
+  display: flex;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.model-select-item-meta span {
+  white-space: nowrap;
+}
+
+.model-select-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.html-challenge-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  /* Layout itself doesn't scroll — preview panels expand to fill the
+     viewport bottom. The setup panel + each card's stream stay scrollable
+     within their own bounds. */
+  overflow: hidden;
+}
+
+.html-challenge-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: visible;
+}
+
+.html-challenge-setup-panel {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.html-challenge-setup-panel--compact {
+  /* Header was dropped — page-level "HTML Challenge" + Open Folder button
+     already cover that ground. Tighten padding so the prompt area sits
+     close to the top. */
+  padding: 10px var(--panel-padding);
+  gap: 10px;
+}
+
+.html-challenge-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.html-challenge-setup-actions .html-challenge-history-row {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.html-challenge-setup-actions-spacer {
+  flex: 1 1 auto;
+}
+
+.html-challenge-history-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.html-challenge-history-row > .secondary-button {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.html-challenge-history-combobox {
+  position: relative;
+  flex: 1 1 720px;
+  min-width: 420px;
+  max-width: 960px;
+}
+
+.html-challenge-history-input {
+  width: 100%;
+}
+
+.html-challenge-history-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.98);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.4 * var(--shadow-k)));
+}
+
+.html-challenge-history-option {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 6px;
+  padding: 0;
+  background: transparent;
+}
+
+.html-challenge-history-option:hover,
+.html-challenge-history-option.active {
+  background: rgba(var(--tint-rgb), 0.04);
+}
+
+.html-challenge-history-option-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.html-challenge-history-option-main span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.html-challenge-history-option-main small {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.html-challenge-history-option-delete {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.html-challenge-history-option:hover .html-challenge-history-option-delete,
+.html-challenge-history-option:focus-within .html-challenge-history-option-delete {
+  opacity: 0.7;
+}
+
+.html-challenge-history-option-delete:hover:not(:disabled) {
+  opacity: 1;
+  background: rgba(239, 68, 68, 0.16);
+  color: var(--red-3);
+}
+
+.html-challenge-history-option-delete:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
+.html-challenge-history-empty {
+  margin: 0;
+  padding: 10px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+/* Compact slot card: name + badges share one row, badges shrink-truncate
+   when the model name eats most of the width. */
+.model-selected-card--compact {
+  min-height: 0;
+  padding: 10px 12px;
+}
+
+.html-challenge-slot-headline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.html-challenge-slot-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.html-challenge-slot-badges {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.checkbox-label input {
+  accent-color: var(--accent);
+}
+
+.html-challenge-slot-sampler-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.html-challenge-slot-sampler-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Standard control footprint shared by the Thinking dropdown, Temp input,
+   and Seed input. Same width, same height, same font — predictable
+   alignment across the row regardless of value length. */
+.html-challenge-slot-sampler-row .text-input {
+  width: 110px;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.html-challenge-slot-sampler-row .html-challenge-seed-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.html-challenge-slot-sampler-row .html-challenge-seed-field-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.html-challenge-slot-sampler-row .secondary-button {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 0.78rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.html-challenge-layout-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.html-challenge-layout-toggle button {
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.html-challenge-layout-toggle button.active {
+  background: rgba(147, 178, 255, 0.16);
+  color: var(--text);
+}
+
+.html-challenge-prompt {
+  min-height: 116px;
+  max-height: 320px;
+  resize: vertical;
+  overflow: auto;
+  box-sizing: border-box;
+  line-height: 1.45;
+}
+
+/* HTML Challenge prompt library picker (Option C: tabs + search + cards) */
+.challenge-prompt-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.challenge-prompt-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted-strong);
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.challenge-prompt-tab:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.challenge-prompt-tab.active {
+  border-color: var(--accent);
+  background: var(--panel-alt);
+  color: var(--text);
+}
+
+.challenge-prompt-tab-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--border);
+  color: var(--muted-strong);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.challenge-prompt-tab.active .challenge-prompt-tab-count {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.challenge-prompt-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.challenge-prompt-search-row .text-input {
+  flex: 1 1 auto;
+}
+
+.challenge-prompt-result-count {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.challenge-prompt-body {
+  overflow: auto;
+  /* Cap the scroll region so the modal header/tabs/footer stay visible. */
+  max-height: 52vh;
+}
+
+.challenge-prompt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.challenge-prompt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s, background 0.15s;
+}
+
+.challenge-prompt-card:hover {
+  border-color: var(--accent);
+  background: var(--panel-alt);
+  transform: translateY(-1px);
+}
+
+.challenge-prompt-card-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.challenge-prompt-card-category {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted-strong);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.challenge-prompt-card-summary {
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.4;
+}
+
+.challenge-prompt-empty {
+  padding: 24px 0;
+  text-align: center;
+}
+
+.html-challenge-grid {
+  display: grid;
+  gap: 12px;
+  /* Grow to fill remaining viewport height below the setup panel so
+     each preview frame can stretch to the bottom of the screen. */
+  flex: 1 1 auto;
+  width: 100%;
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+  min-height: 0;
+  min-width: 0;
+}
+
+.html-challenge-grid--stacked {
+  grid-auto-rows: auto;
+  align-items: start;
+}
+
+.html-challenge-grid--expanded {
+  grid-auto-rows: auto;
+  min-height: 0;
+}
+
+.html-challenge-card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.html-challenge-preview-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.html-challenge-preview-panel--expanded {
+  min-height: 0;
+}
+
+.html-challenge-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.html-challenge-reasoning.reasoning-panel--open {
+  flex: 0 0 auto;
+}
+
+.html-challenge-reasoning.reasoning-panel--open .reasoning-panel__body {
+  max-height: clamp(180px, 28vh, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+
+.html-challenge-panel-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.html-challenge-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.html-challenge-meta strong {
+  color: var(--text);
+  flex-basis: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.html-challenge-settings-summary {
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.html-challenge-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  /* Transparent so the frame-shell colour shows through on regions the
+     model HTML doesn't paint (fixed-width content, short pages, etc.). */
+  background: transparent;
+}
+
+.html-challenge-frame-shell {
+  display: block;
+  /* Grow to consume the panel-body's remaining height so the rendered
+     preview reaches the bottom of the viewport. No fixed aspect-ratio. */
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 320px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  /* Neutral mid-tone matching the app's panel background — overridden
+     dynamically when the iframe reports its computed body bg colour. */
+  background: var(--well-6);
+}
+
+/* Under CSS zoom, cancel the shell's zoom so the iframe renders at native pixels: fractional scales (0.9) left
+   sub-pixel gaps between the iframe edge and the shell border that showed the iframe's own canvas as a thin white
+   strip. Nested zoom multiplies, so the child zoom cancels the parent. Webview zoom scales the iframe whole. */
+:root[data-ui-zoom="css"] .html-challenge-frame-shell {
+  zoom: calc(1 / var(--ui-scale, 1));
+}
+
+.html-challenge-frame-shell--expanded {
+  min-height: 0;
+}
+
+.html-challenge-frame-shell:focus,
+.html-challenge-frame-shell:focus-within {
+  box-shadow: 0 0 0 2px rgba(147, 178, 255, 0.4);
+}
+
+.html-challenge-stream {
+  /* FU-036 (2026-05-10): grow to fill the model panel instead of the
+     previous fixed ``height: clamp(280px, 38vh, 520px)``. The parent
+     ``.html-challenge-panel-body`` is a column flex container; using
+     ``flex: 1 1 auto; min-height: 280px`` lets the streaming code box
+     consume the same vertical space the rendered iframe would, so the
+     panel no longer shows a tall band of empty area below the stream
+     while a model is generating. ``min-height: 280px`` keeps the box
+     usable on short viewports where the surrounding panel cannot
+     contribute much height. */
+  flex: 1 1 auto;
+  min-height: 280px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(3, 7, 18, 0.5);
+  color: var(--muted-strong);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.html-challenge-stream code {
+  font-family: inherit;
+}
+
+.html-challenge-code-view {
+  min-height: 360px;
+  aspect-ratio: 16 / 9;
+}
+
+.html-challenge-preview-panel--expanded .html-challenge-code-view {
+  min-height: clamp(520px, 70vh, 900px);
+}
+
+.html-code-comment {
+  color: var(--code-comment);
+}
+
+.html-code-doctype {
+  color: var(--purple-1);
+}
+
+.html-code-punct {
+  color: var(--code-punct);
+}
+
+.html-code-tag,
+.html-code-tag-name {
+  color: var(--blue-1);
+}
+
+.html-code-attr {
+  color: var(--amber-1);
+}
+
+.html-code-string {
+  color: var(--green-1);
+}
+
+.html-challenge-deleted {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 180px;
+  justify-content: center;
+  padding: 18px;
+  border: 1px dashed rgba(248, 113, 113, 0.5);
+  border-radius: 8px;
+  color: var(--muted);
+  background: rgba(127, 29, 29, 0.12);
+}
+
+.html-challenge-deleted strong {
+  color: var(--danger);
+}
+
+.html-challenge-empty-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 160px;
+  justify-content: center;
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  background: rgba(15, 23, 42, 0.32);
+}
+
+.html-challenge-empty-result strong {
+  color: var(--text);
+}
+
+.html-challenge-file-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.html-challenge-file-button {
+  font-size: 0.72rem;
+  padding: 4px 8px;
+}
+
+.html-challenge-icon-button {
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.html-challenge-icon-button svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

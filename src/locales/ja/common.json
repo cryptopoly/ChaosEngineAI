@@ -10,14 +10,10 @@
     "chat": "チャット",
     "chatCompare": "比較",
     "htmlChallenge": "HTML チャレンジ",
-    "myModels": "マイモデル",
-    "onlineModels": "ディスカバー",
     "imageModels": "画像モデル",
-    "imageDiscover": "画像ディスカバー",
     "imageStudio": "画像スタジオ",
     "imageGallery": "画像ギャラリー",
     "videoModels": "動画モデル",
-    "videoDiscover": "動画ディスカバー",
     "videoStudio": "動画スタジオ",
     "videoGallery": "動画ギャラリー",
     "server": "サーバー",
@@ -26,11 +22,6 @@
     "conversion": "変換",
     "fineTuning": "ファインチューニング",
     "settings": "設定",
-    "library": "ライブラリ",
-    "image": "画像スタジオ",
-    "video": "動画スタジオ",
-    "setup": "セットアップ",
-    "diagnostics": "診断",
     "voiceStudio": "音声スタジオ",
     "voiceModels": "音声モデル",
     "voiceLibrary": "ボイスライブラリ",
@@ -38,9 +29,6 @@
     "musicModels": "ミュージックモデル",
     "musicStudio": "ミュージックスタジオ",
     "musicLibrary": "ミュージックライブラリ",
-    "storyProjects": "プロジェクト",
-    "storyBoard": "ボード",
-    "storyMixer": "ミキサー",
     "projects": "スタジオプロジェクト",
     "videoUpscale": "アップスケール"
   },
@@ -49,14 +37,8 @@
     "chat": "ローカル AI チャット",
     "chatCompare": "言語モデルを並べて比較",
     "htmlChallenge": "共有可能な Web ページ比較を生成",
-    "myModels": "このマシン上のモデル",
-    "onlineModels": "AI モデルを検索しダウンロード",
-    "imageModels": "インストール済みの画像生成器",
-    "imageDiscover": "画像モデルを検索",
     "imageStudio": "プロンプト、生成、反復",
     "imageGallery": "保存された出力とフィルター",
-    "videoModels": "インストール済みの動画生成器",
-    "videoDiscover": "動画モデルを検索",
     "videoStudio": "プロンプト、生成、反復",
     "videoGallery": "保存された出力とフィルター",
     "server": "OpenAI 互換のローカル API",
@@ -74,9 +56,6 @@
     "musicModels": "音楽・サウンドモデルを探して、ダウンロード・管理",
     "musicStudio": "曲と効果音を作成",
     "musicLibrary": "作成した曲と効果音",
-    "storyProjects": "あなたの映像作品（1作品につき1フォルダ）",
-    "storyBoard": "ショット、テイク、プロンプト",
-    "storyMixer": "映像、音声、書き出し",
     "projects": "手順ごとに、または「残りは任せる」で作った映画",
     "videoUpscale": "動画をより鮮明に、より大きく"
   },
@@ -84,14 +63,8 @@
     "chat": "チャット",
     "chatCompare": "比較",
     "htmlChallenge": "HTML チャレンジ",
-    "myModels": "マイモデル",
-    "onlineModels": "ディスカバー",
-    "imageModels": "マイモデル",
-    "imageDiscover": "ディスカバー",
     "imageStudio": "スタジオ",
     "imageGallery": "ギャラリー",
-    "videoModels": "マイモデル",
-    "videoDiscover": "ディスカバー",
     "videoStudio": "スタジオ",
     "videoGallery": "ギャラリー",
     "benchmarks": "実行",
@@ -103,9 +76,6 @@
     "models": "モデル",
     "musicStudio": "スタジオ",
     "musicLibrary": "ライブラリ",
-    "storyProjects": "プロジェクト",
-    "storyBoard": "ボード",
-    "storyMixer": "ミキサー",
     "videoUpscale": "アップスケール"
   },
   "tabGroups": {
@@ -116,8 +86,7 @@
     "benchmarks": "ベンチマーク",
     "tools": "ツール",
     "voice": "音声",
-    "music": "ミュージック",
-    "storyboard": "ストーリーボード"
+    "music": "ミュージック"
   },
   "tabsCount": "{count, plural, other {# 個のタブ}}",
   "sidebar": {
@@ -134,64 +103,21 @@
     "openServer": null,
     "openDiagnostics": null
   },
-  "slashCommands": {
-    "menuAriaLabel": "スラッシュコマンド"
-  },
   "actions": {
-    "save": "保存",
     "cancel": "キャンセル",
     "close": "閉じる",
-    "confirm": "確認",
     "delete": "削除",
-    "edit": "編集",
     "copy": "コピー",
-    "paste": "貼り付け",
     "retry": "再試行",
-    "refresh": "更新",
-    "open": "開く",
-    "install": "インストール",
-    "uninstall": "アンインストール",
-    "update": "アップデート",
-    "start": "開始",
-    "stop": "停止",
-    "restart": "再起動",
     "download": "ダウンロード",
-    "upload": "アップロード",
-    "send": "送信",
-    "generate": "生成",
-    "load": "読み込み",
-    "unload": "アンロード",
-    "next": "次へ",
-    "back": "戻る",
-    "done": "完了",
     "tryAgain": "再試行",
-    "copyDetails": "詳細をコピー",
-    "switchTo": "{target} に切り替え",
-    "keepEnglish": "英語のまま",
     "dismiss": "閉じる",
     "copied": null,
     "copyFailed": null
   },
   "status": {
     "loading": "読み込み中…",
-    "loaded": "読み込み済み",
-    "unloading": "アンロード中…",
-    "ready": "準備完了",
-    "busy": "処理中",
-    "error": "エラー",
-    "warning": "警告",
-    "success": "成功",
-    "pending": "保留中",
-    "running": "実行中",
-    "stopped": "停止済み",
-    "installed": "インストール済み",
-    "notInstalled": "未インストール"
-  },
-  "empty": {
-    "noResults": "結果なし",
-    "noModels": "モデルが見つかりません",
-    "noSessions": "セッションがありません",
-    "noLogs": "ログがありません"
+    "installed": "インストール済み"
   },
   "localeBanner": {
     "ariaLabel": "言語設定",
@@ -203,18 +129,9 @@
   "panels": {
     "mlxConversionSubtitle": "ローカルソースを準備し、変換前後の統計を比較してから、MLX 対応の出力に変換します。",
     "selectSourceModel": "ソースモデルを選択",
-    "discoverModels": "モデルをディスカバー",
     "selectBenchmarkModel": "ベンチマークモデルを選択",
     "loraAdapters": "LoRA アダプター",
     "loraAdaptersFound": "{count, plural, other {# 個のアダプターが見つかりました}}",
-    "editTemplate": "テンプレートを編集",
-    "newTemplate": "新規テンプレート",
-    "noModelsMatchFilters": "現在のフィルターに一致するモデルはありません",
-    "savedOutputs": "保存された出力",
-    "installedImageModels": "インストール済みの画像モデル",
-    "installedVideoModels": "インストール済みの動画モデル",
-    "plannedEngines": "計画中のエンジン",
-    "plannedEnginesSubtitle": "初回リリースに向けて評価中の候補",
     "modelStorage": "モデルストレージ",
     "modelStorageSubtitle": "Hugging Face のモデルダウンロードを別のドライブにリダイレクトします。システムドライブが 14-100 GB の画像・動画チェックポイントで埋まりつつあるときに便利です。"
   },
@@ -268,9 +185,7 @@
       "requireApiAuthTooltip": "オフにすると、他のプログラム(Web チャットのフロントエンド、curl、他のアプリ)が API キーなしで /api と /v1 を使えます。ローカルのみで使うならオンのままにしてください。",
       "requireApiToken": "API キーを必須にする"
     },
-    "devLog": "開発ログ",
     "noLogLines": "ログ行はまだありません。",
-    "latest": "最新",
     "testModal": {
       "title": "API テストコマンド",
       "subtitle": "ターミナルからサーバーをテストするためにこれらのコマンドをコピーしてください。",
@@ -285,7 +200,6 @@
     "connect": {
       "title": "アプリを接続",
       "subtitle": "OpenAI 互換のエンドポイントです。任意の OpenAI SDK または互換アプリで、上の API キーを使い、下のベース URL を指定してください。",
-      "baseUrl": "ベース URL",
       "python": "Python · openai",
       "javascript": "JavaScript · openai",
       "continueDev": "Continue.dev（設定）",
@@ -1299,35 +1213,6 @@
     },
     "logPath": "バックエンドログ: {path}"
   },
-  "imageDiscover": {
-    "sortLabel": {
-      "likes": "いいねが多い順",
-      "downloads": "ダウンロード数が多い順"
-    }
-  },
-  "videoDiscover": {
-    "sortLabel": {
-      "likes": "いいねが多い順",
-      "downloads": "ダウンロード数が多い順"
-    },
-    "status": {
-      "installing": "インストール中"
-    }
-  },
-  "videoStudio": {
-    "safety": {
-      "reasonDangerOver": "モデルは標準配置で約 {model} GB の常駐を必要としますが、{platform}(合計 {total} GB)で安全に利用できるのは約 {working} GB のみです。ランタイムは自動的にシーケンシャル CPU オフロードにフォールバックします — 生成は成功しますが、各ステップごとにサブモジュールが CPU と {offloadDevice} メモリの間で入れ替わるため、数倍遅くなります。フルスピード生成にはより小さなモデル(LTX-Video は約 2 GB 常駐)、またはメモリの大きいマシンを選択してください。",
-      "reasonDangerNear": "モデルは約 {model} GB の常駐を必要とし、この実行は約 {peak} GB がピークです。{platform}(合計 {total} GB)では、これは高リスク閾値(約 {highRisk} GB)を超え、推定ワーキングセット(約 {working} GB)に近接しています。ランタイムは収めるために CPU オフロードを使用する可能性があります — フルスピード生成にしたい場合は設定を下げるかより小さなモデルを選択してください。",
-      "reasonCaution": "モデルは約 {model} GB の常駐を必要とします。{platform}(合計 {total} GB)では、これは保守的な快適目標(約 {comfort} GB)を超えていますが、推定ワーキングセット(約 {working} GB)以下です。生成は収まるはずですが、不安定になった場合は設定を下げてください。"
-    }
-  },
-  "imageStudio": {
-    "safety": {
-      "reasonDangerOver": "モデルは重み + テキストエンコーダを保持するだけで約 {model} GB を必要とします。{platform}(合計 {total} GB)では推定ワーキングセットは約 {working} GB なので、モデル単独ですでにそれを超えています。小さな画像でもバックエンドがクラッシュする可能性が高いです。より小さなモデル(SD 1.5 は約 4 GB、SDXL は約 13 GB)、またはメモリの大きいマシンを試してください。",
-      "reasonDangerNear": "モデルは重み + テキストエンコーダを保持するだけで約 {model} GB を必要とし、この実行は約 {peak} GB がピークです。{platform}(合計 {total} GB)では、これは高リスク閾値(約 {highRisk} GB)を超え、推定ワーキングセット(約 {working} GB)に近接しています。生成によりバックエンドがクラッシュする可能性が高いです。解像度を下げるか、より小さなモデルを選択してください。",
-      "reasonCaution": "モデルは重み + テキストエンコーダを保持するだけで約 {model} GB を必要とします。{platform}(合計 {total} GB)では、これは保守的な快適目標(約 {comfort} GB)を超えていますが、推定ワーキングセット(約 {working} GB)以下です。生成は遅くなったり失敗したりする可能性があります。不安定になった場合は解像度を下げてください。"
-    }
-  },
   "rag": {
     "vectorTooltip": "ローカルの埋め込みモデルを使って、意味でドキュメントを検索します。",
     "semantic": "セマンティック検索",
@@ -1527,10 +1412,6 @@
     "finder": "Finder で表示",
     "explorer": "エクスプローラーで表示",
     "files": "ファイルで表示"
-  },
-  "comingSoon": {
-    "music": "ミュージックは近日公開です。",
-    "storyboard": "ストーリーボードは近日公開です。"
   },
   "llamaCuda": {
     "description": "GGUF チャットモデルを、同梱の Vulkan 版の代わりに CUDA {cuda}（llama.cpp {tag}）で実行します。プロンプトの読み込みが速くなり、応答の速さはほぼ同じです。ダウンロードには CUDA ランタイムが含まれます。",

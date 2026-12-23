@@ -1,30 +1,13 @@
 {
   "image": {
-    "subtitle": "選擇模型,提示,並迭代已儲存的輸出",
     "savedOutputsLabel": "已儲存的輸出",
     "recentOutputsTitle": "最近的輸出",
-    "prompt": "提示詞",
     "negativePrompt": "反向提示詞",
-    "width": "寬度",
-    "height": "高度",
-    "steps": "步數",
-    "guidance": "引導",
-    "guidanceScale": "引導比例",
-    "seed": "種子",
-    "seedRandom": "隨機",
     "sampler": "取樣器",
-    "scheduler": "排程器",
-    "batchSize": "批次大小",
     "generate": "生成影像",
     "generating": "正在生成影像…",
-    "queued": "已排入佇列",
-    "decoding": "解碼中…",
-    "saveImage": "儲存影像",
-    "copyImage": "複製影像",
-    "openFolder": "在資料夾中顯示",
     "modelLabel": "模型",
     "noModelsOption": "未安裝模型 — 從 影像 > 模型 中下載",
-    "aspectRatio": "長寬比",
     "qualityPreset": "品質預設",
     "previewLabel": "預覽",
     "diffusionCache": "擴散快取",
@@ -43,7 +26,6 @@
       "phaseDiffusing": "正在擴散 {count, plural, other {# 張影像}}",
       "phaseDecoding": "正在解碼像素",
       "phaseSaving": "正在儲存到輸出圖庫",
-      "errorHint": "請調整提示詞或執行階段設定後再試一次。圖庫會保留先前所有成功的輸出。",
       "settings": "設定",
       "stepsCount": "{count, plural, other {# 步}}",
       "seedValue": "種子 {seed}",
@@ -71,19 +53,9 @@
     "checkingModels": null
   },
   "video": {
-    "prompt": "提示詞",
     "negativePrompt": "反向提示詞",
-    "duration": "長度",
-    "framesPerSecond": "幀率",
-    "frames": "幀數",
-    "resolution": "解析度",
-    "generate": "生成影片",
-    "generating": "正在生成影片…",
-    "encoding": "編碼中…",
-    "saveVideo": "儲存影片",
     "modelLabel": "影片模型",
     "qualityPreset": "品質預設",
-    "aspectRatio": "長寬比",
     "modal": {
       "cancelling": "取消中...",
       "generating": "正在生成影片",
@@ -123,10 +95,6 @@
       "notInstalled": "此模型在 LTX-2.3 MLX 引擎上執行，該引擎尚未安裝。它會安裝到獨立的環境中（約 1 GB），不會變更應用程式的套件。",
       "retry": "重試安裝"
     }
-  },
-  "progress": {
-    "stepOfTotal": "第 {current} 步 / 共 {total} 步",
-    "estimatedRemaining": "預計剩餘約 {seconds} 秒"
   },
   "runtimeBanner": {
     "loadingModel": "正在將模型載入記憶體...",
@@ -933,7 +901,6 @@
     },
     "stopRecording": "停止錄音",
     "record": "錄音",
-    "transcribing": "正在轉寫",
     "cancel": "取消",
     "speak": {
       "title": "朗讀",
@@ -1083,7 +1050,6 @@
       "summaryGuidance": "緊貼範例 {n}",
       "noVoiceYet": null
     },
-    "stop": "停止",
     "studio": {
       "title": "語音工作室",
       "openModels": "開啟語音模型",
@@ -1153,7 +1119,6 @@
       "aiMade": "AI 製作的複製語音",
       "speakAgain": "再次朗讀",
       "anyVoice": "任何語音",
-      "sendToProject": "傳送至專案",
       "voiceKind": "語音",
       "exportAs": "匯出為 {format}",
       "more": "更多操作",
@@ -1608,8 +1573,7 @@
     "openGallery": "開啟圖庫"
   },
   "preset": {
-    "custom": "自訂",
-    "customTitle": "有數值被手動變更。選擇一個預設即可還原。"
+    "custom": "自訂"
   },
   "error": {
     "technicalDetails": "技術細節",
@@ -1855,22 +1819,15 @@
     "pickFailed": "此處無法使用檔案選擇器。請改從庫中選擇。"
   },
   "board": {
-    "addShot": "新增鏡頭",
     "batch": {
-      "cancel": "取消批次作業",
       "cancelWaiting": "{n, plural, other {取消 # 個等待中的工作}}",
       "cancelWaitingTitle": "正在製作的工作會繼續。排在它後面等待的工作將被取消。",
       "count": "已完成 {done} / {total}",
       "kind": {
-        "clips": "影片片段",
-        "stills": "靜態圖"
+        "clips": "影片片段"
       },
       "shotOf": "第 {n} 個鏡頭，共 {total} 個",
       "starting": "正在開始…",
-      "stillsThenClips": "{kind}，然後是影片片段",
-      "title": "正在製作鏡頭",
-      "titleDraft": "製作草稿",
-      "titleFinal": "最終輸出",
       "failedSoFar": "{n, plural, other {# 個鏡頭未能產生。它們的卡片會說明原因和處理方式。}}",
       "titleVariations": "正在製作變體",
       "pictureOf": "圖片 {n} / {total}",
@@ -1882,7 +1839,6 @@
     "defaults": {
       "automatic": "自動（已安裝的模型）",
       "automaticName": "自動",
-      "noVoice": "無",
       "modelTimed": "{name} · 每張靜態圖約 {time}",
       "automaticFast": "自動:最快({name})",
       "automaticLook": "自動：維持角色外觀（{name}）",
@@ -1978,97 +1934,31 @@
       "vocalNone": null,
       "vocalSet": null
     },
-    "estimate": {
-      "need": "{n, plural, other {# 個鏡頭需要新版本}}",
-      "none": "每個未鎖定的鏡頭都有版本。"
-    },
     "loading": "正在載入專案…",
-    "makeAll": "製作所有未鎖定的鏡頭",
-    "makeAllTitle": "為每個未鎖定的鏡頭新增一個新版本。不會覆蓋任何內容。",
     "makeOne": "製作此鏡頭",
     "redo": "重做",
     "references": {
       "name": "名稱"
     },
     "reload": "重新載入",
-    "removeBody": "{name} 將從影片中移除。它的版本會保留在專案資料夾中，復原即可還原。",
-    "removeTitle": "刪除這個鏡頭？",
     "shot": {
-      "drag": "拖曳以重新排序",
       "lock": "鎖定此鏡頭",
       "lockedNote": "「製作鏡頭」會跳過已鎖定的鏡頭。",
       "menu": {
-        "delete": "刪除",
-        "down": "下移",
-        "edit": "編輯提示詞",
-        "import": "匯入素材",
-        "up": "上移",
-        "useAsReference": "將靜態畫面用作參考",
-        "markNewTake": "下次執行時製作新版本",
-        "unmarkNewTake": "取消新版本"
+        "import": "匯入素材"
       },
-      "missingNote": "版本檔案遺失。請重新連結或製作新版本。",
-      "moreActions": "鏡頭 {n} 的更多操作",
-      "moved": "鏡頭 {n} 已移到第 {position} 位",
-      "play": "播放影片片段",
       "relink": "重新連結",
-      "rerun": "重新執行",
-      "seed": "種子 {seed}",
-      "staleTitle": "鏡頭 {n} 有了新版本；此鏡頭從它的最後一幀開始。",
-      "staleTitleGeneric": "此鏡頭依賴的內容已變更。",
-      "status": {
-        "done": "完成 · {seconds} 秒",
-        "doneNoLength": "完成",
-        "failed": "失敗",
-        "idle": "尚未製作",
-        "locked": "已鎖定",
-        "missing": "版本檔案遺失",
-        "queued": "已排隊 · {position}",
-        "running": "製作中…",
-        "stale": "已過期 · 在鏡頭 {n} 之後",
-        "staleNoShot": "已過期",
-        "stillOnly": "僅靜態畫面"
-      },
-      "titleLabel": "鏡頭 {n} 的標題",
-      "transitionLabel": "轉場",
-      "transitionSeconds": "交叉淡化長度（秒）",
-      "transitionType": {
-        "crossfade": "交叉淡化",
-        "cut": "硬切"
-      },
       "unlock": "解鎖此鏡頭",
       "untitled": "鏡頭 {n}",
-      "castLabel": "此鏡頭中的角色",
-      "newTakeMarked": "下次執行時新拍一條",
-      "newTakeTitle": "下一次「製作」會為此鏡頭新增一個版本。不會覆寫任何內容。",
-      "noPrompt": "還沒有提示詞。按 Enter 或編輯提示詞。",
-      "makeClip": "產生片段",
-      "makeClipTitle": "用此鏡頭的靜態畫面產生片段。",
-      "referenceAdded": "已用此靜態畫面將 {name} 加入角色。",
-      "tagsLabel": "嘴型同步與角色",
-      "hideStaleTitle": "隱藏此警告。鏡頭維持原樣，不會重新製作任何內容。",
-      "hideStale": "隱藏此警告",
       "chooseForFinalTitle": "最終輸出會用高品質模型，以影片的完整尺寸重新製作你選取的鏡頭。",
       "chooseForFinal": "選入最終輸出"
     },
-    "shots": "鏡頭",
     "takes": {
-      "active": "目前版本",
-      "label": "版本",
-      "pick": "使用此版本",
       "take": "版本 {n}",
       "count": "{n, plural, other {# 個版本}}"
     },
     "undo": "復原",
-    "emptyNoCast": "尚無鏡頭。請新增鏡頭並加以描述,或匯入影像素材。鏡頭不一定需要角色:一條街道或一群人即可獨立成立。",
-    "subtitleShots": "{shots, plural, other {# 個鏡頭}} · {seconds} 秒 · {stale} 個過期",
-    "lengthStrip": "鏡頭長度",
-    "lengthStripPart": "鏡頭 {n} · {seconds} 秒",
     "passes": {
-      "draft": "製作草稿",
-      "draftTimed": "製作草稿 · 約 {time}",
-      "withClips": "草稿與片段",
-      "draftPer": "每份草稿約 {time}。",
       "draftTitleChoose": "用 {model} 以 {width} × {height} 快速產生靜態圖。選出你喜歡的鏡頭加入最終輸出，然後執行最終輸出。",
       "finalChosenTimed": "對 {n, plural, other {# 個已選鏡頭}} 進行最終輸出 · 約 {time}",
       "finalChosen": "對 {n, plural, other {# 個已選鏡頭}} 進行最終輸出",
@@ -2158,17 +2048,12 @@
       "factsCaption": "各版本的製作條件",
       "setting": "設定",
       "differs": "(不同)",
-      "open": "比較版本",
-      "openTitle": "並排顯示兩個版本,以及各自的製作條件。",
-      "short": "比較",
       "noClipYet": "此版本還沒有片段。"
     },
     "remake": {
       "clip": "重新製作片段",
       "still": "重新製作畫面",
-      "outdatedStatus": "新靜態圖 · 片段尚未重做",
       "outdatedTitle": "此版本有新的靜態圖,但其片段是由舊的靜態圖製作。請重做片段以配合。",
-      "outdatedAction": "重做片段",
       "timed": "{action} · 約 {time}",
       "untimed": "{action} · 時間未知",
       "label": "重做此版本的其中一半",
@@ -2191,15 +2076,9 @@
     "plan": {
       "field": {
         "motion": "動態",
-        "motionOf": "鏡頭 {n} 的動態提示詞",
-        "motionPlaceholder": "什麼在動,以及鏡頭如何移動",
         "seconds": "長度",
-        "secondsOf": "鏡頭 {n} 的長度(秒)",
         "still": "畫面",
-        "stillOf": "鏡頭 {n} 的畫面提示詞",
-        "stillPlaceholder": "畫面呈現什麼:主體、地點、光線、構圖",
-        "title": "標題",
-        "titleOf": "鏡頭 {n} 的標題"
+        "title": "標題"
       },
       "length": {
         "minutes": "{n} 分鐘",
@@ -2208,7 +2087,6 @@
         "songDiffers": "歌曲長度為 {length}。",
         "useSong": "使用歌曲長度"
       },
-      "locked": "已鎖定",
       "model": {
         "checking": "正在檢查對話模型…",
         "load": "載入",
@@ -2231,19 +2109,15 @@
       "rework": {
         "applied": "已套用。復原即可還原舊的提示詞。",
         "ask": "鏡頭 {n} 要修改什麼?",
-        "close": "關閉",
         "intro": "說明要修改的地方,例如「鏡頭更近、光線更暖」或「拍杯子,不要拍茶壺」。模型會改寫此鏡頭並說明原因。",
         "label": "修改鏡頭 {n}",
-        "open": "請模型修改",
         "placeholder": "要修改什麼?",
         "same": "這與目前的鏡頭內容相同。",
         "thinking": "改寫中… {n} 秒",
-        "use": "使用此版本",
-        "waiting": "有一則建議等待中"
+        "use": "使用此版本"
       },
       "seconds": "{n} 秒",
       "send": "傳送",
-      "tab": "規劃",
       "suggest": {
         "label": "建議:",
         "count": "{length} 的{kind, select, ad {廣告} trailer {預告片} other {短片}}約有 {shots}。",
@@ -2270,11 +2144,7 @@
         "wordsBody": "外觀與顏色會寫入每個提示詞;圖片不會被傳送。"
       },
       "useColour": "使用顏色 {colour}",
-      "useTitle": "鏡頭如何使用風格",
-      "usedPictures": "以圖片使用風格",
-      "usedPicturesHint": "靜態圖模型已將風格圖片作為參考。",
-      "usedWords": "以文字使用風格",
-      "usedWordsHint": "靜態圖模型無法接受參考圖片,因此風格已以文字形式加入提示詞。"
+      "useTitle": "鏡頭如何使用風格"
     },
     "brandFilm": {
       "titleCard": "開頭加上片頭卡",
@@ -2345,8 +2215,7 @@
       "reasonUser": "於完成一個步驟後暫停;按下「繼續」即可進行下一步。",
       "resume": "繼續",
       "steps": "已完成 {done} / {total} 步,{left, plural, one {剩 # 步} other {剩 # 步}}",
-      "timeLeft": "約剩 {time}",
-      "title": "已暫停"
+      "timeLeft": "約剩 {time}"
     },
     "song": {
       "analysing": "正在聆聽節拍與段落…",
@@ -2460,9 +2329,6 @@
         "cutAgain": "重新剪輯歌曲"
       },
       "lipSyncRange": "{min} 秒或更長的鏡頭可以做嘴型同步。它的片段長度為 {clipMin} 到 {clipMax} 秒：短於 {clipMin} 秒的鏡頭會補上無聲的空白來湊足長度。",
-      "noteRough": "節奏、節拍和段落是依據起音和響度估算的；請用耳朵確認，必要時編輯段落。",
-      "noteHint": "節奏取自音樂庫曲目生成時的節奏；節拍依它放置。",
-      "noteNoBeat": "沒有找到穩定的節拍，因此沒有節拍；剪輯只跟隨段落。",
       "attachLyrics": "歌詞（選填）",
       "attachLyricsHint": "貼上歌曲的歌詞，每行一句。附加歌曲時會一併儲存。"
     },
@@ -2488,32 +2354,7 @@
       "now": "現在",
       "yours": "您的，未儲存"
     },
-    "chip": {
-      "noCharacterTitle": "此鏡頭中沒有角色，所以畫面會在沒有角色的情況下產生。開啟鏡頭即可新增。",
-      "noCharacter": "無角色",
-      "reasonSpeed": "其他速度",
-      "reasonLocked": "已鎖定",
-      "reasonOutside": "在歌曲之外",
-      "reasonShort": "太短",
-      "reasonLong": "太長",
-      "reasonNoSinging": "這裡沒有演唱",
-      "reasonNoVocal": "還沒有人聲",
-      "titleSpeed": "此鏡頭以其他速度播放。嘴型同步需要正常速度。",
-      "titleLocked": "此鏡頭已鎖定，因此嘴型同步會跳過它。",
-      "titleOutside": "此鏡頭在歌曲之外，沒有可唱的內容。",
-      "titleShort": "此鏡頭太短，無法做嘴型同步。至少需要 {min} 秒。",
-      "titleLong": "此鏡頭太長，無法做嘴型同步。最長只能 {max} 秒。",
-      "titleNoSinging": "歌曲的這一部分，人聲裡沒有演唱。",
-      "titleNoVocal": "此鏡頭還沒有人聲。先為每個鏡頭配上人聲，才能做嘴型同步。",
-      "sings": "演唱",
-      "singsTitle": "此鏡頭的片段已與歌曲做了嘴型同步。",
-      "willSing": "將演唱",
-      "willSingTitle": "此鏡頭已有人聲。製作它的嘴型同步片段，即可看到它演唱。",
-      "noLipSync": "無嘴型同步：{reason}",
-      "plainClip": "它會當作一般片段播放。"
-    },
     "failure": {
-      "details": "詳細資訊",
       "outOfMemory": "可用記憶體不足，無法以此尺寸製作此鏡頭。",
       "modelMissing": "此鏡頭需要的模型尚未安裝。",
       "lipsyncModel": "此專案中的影片模型無法為此鏡頭的人聲做嘴型同步。",
@@ -2525,13 +2366,8 @@
       "diskFull": "磁碟已滿，無法儲存此鏡頭。請釋出一些空間後再試一次。",
       "cancelled": "此鏡頭在完成前已停止。",
       "unknown": "此鏡頭未能產生。",
-      "actionEdit": "編輯提示詞",
-      "actionSmallerSized": "以草稿尺寸製作（{size}）",
-      "actionSmaller": "以草稿尺寸製作",
-      "actionSmallerTitle": "以較小、佔用記憶體較少的尺寸重新製作此鏡頭。它會變成草稿；之後再選入最終輸出。",
       "actionVideoModels": "開啟影片模型",
       "actionImageModels": "開啟影像模型",
-      "actionVideoTools": "安裝影片工具",
       "engineMissing": "此鏡頭所用模型的引擎尚未安裝。",
       "modelTooLarge": "已下載的模型對這台電腦來說可能過大，因此「自動」不會使用它。若仍要使用，請在「總覽」的「模型」下選擇它，或取得較小的模型。"
     },
@@ -2828,7 +2664,6 @@
     "summary": {
       "labelValue": "{label} {value}",
       "size": "{width} × {height}",
-      "framesFps": "{frames} 幀，{fps} fps",
       "negativeSet": "已設定負面提示詞",
       "negativeEdited": "已修改負面提示詞",
       "endImageSet": "已設定結束影像"
@@ -3079,7 +2914,6 @@
     "searchGallery": "搜尋圖片庫",
     "shotPicture": null,
     "source": {
-      "file": "選擇檔案",
       "gallery": "圖片庫",
       "shot": "來自鏡頭",
       "computer": "這台電腦"
@@ -3116,9 +2950,7 @@
     "tab": {
       "cast": "角色",
       "export": "匯出",
-      "mixer": "混音器",
       "overview": "總覽",
-      "storyboard": "分鏡",
       "editor": "編輯器"
     },
     "tabsLabel": "專案",
@@ -3128,7 +2960,6 @@
   },
   "templates": {
     "blank": "空白",
-    "meta": "{aspect} · {shots, plural, one {# 個鏡頭} other {# 個鏡頭}}",
     "startFrom": "起點",
     "metaFormat": "{aspect} · {resolution} · {fps} fps · {shots, plural, one {# 個鏡頭} other {# 個鏡頭}}",
     "sample": "範例影片",
@@ -3165,38 +2996,6 @@
     "useTyped": "使用這個聲音",
     "failed": "無法讀取聲音清單。",
     "retry": "重試"
-  },
-  "runBar": {
-    "label": "製作鏡頭",
-    "make": "產生缺少的 {n} 個",
-    "makeNone": "產生缺少的",
-    "makeTimed": "產生缺少的 {n} 個 · 約 {time}",
-    "needStills": "{n, plural, one {# 個鏡頭待處理} other {# 個鏡頭待處理}}:{stills, plural, one {# 個已有靜態圖,需製作其片段} other {# 個已有靜態圖,需製作其片段}}",
-    "stale": "{n} 個已過時",
-    "choice": {
-      "finalPass": "最終輸出會以 {size} 重新製作已選的鏡頭，再產生它們的片段。",
-      "label": "草稿或最終輸出",
-      "draft": "先出草稿：{size}",
-      "about": "約 {time}",
-      "draftWhy": "一半尺寸，用來挑選你喜歡的鏡頭。之後再把它們做成完整尺寸。",
-      "final": "直接最終輸出：{size}",
-      "peak": "尖峰 {peak}，共 {total}"
-    },
-    "more": "更多製作方式",
-    "noPrompt": "{n, plural, other {鏡頭 {shots} 還沒有提示詞，所以產生時會略過。}}",
-    "writePrompt": "撰寫提示詞",
-    "what": {
-      "noModel": "未安裝模型",
-      "stills": "用 {model} 生成 {n} 張靜態畫面（{size}）",
-      "clips": "用 {model} 生成 {n} 個片段（{size}）",
-      "time": "約 {time}",
-      "noTime": "時間暫不可知"
-    },
-    "tooLong": {
-      "some": "鏡頭 {shots} 太長，無法在這台電腦上以 {size} 生成：能放下的最長片段是 {longest} 秒。",
-      "none": "鏡頭 {shots} 在這台電腦上以 {size} 任何長度都放不下：請在專案設定中選擇更小的尺寸。",
-      "shorten": "縮短到 {longest} 秒"
-    }
   },
   "slowRow": {
     "reason": {
@@ -3396,11 +3195,7 @@
     "stage": {
       "song": "歌曲",
       "shots": "鏡頭",
-      "drafts": "草稿",
-      "final": "最終輸出",
       "lipsync": "嘴型同步",
-      "sound": "聲音",
-      "check": "檢查",
       "export": "匯出"
     },
     "look": {
@@ -3682,9 +3477,6 @@
     "title": "{shot} · 變體",
     "summary": "{n, plural, other {# 個版本}}。按「使用此版本」即可放進影片。",
     "none": "還沒有版本。",
-    "button": "變體 · {n}",
-    "buttonPlain": "變體",
-    "buttonTitle": "此鏡頭的所有圖片和片段，從中挑選影片要用的那個。",
     "morePictures": "更多圖片",
     "moreClips": "更多片段",
     "moreClipsFrom": "用這張圖片做更多片段",
@@ -3695,7 +3487,6 @@
     "clip": "片段 {n}",
     "clipOf": "{picture}，片段 {n}",
     "pictureCopy": "{picture}，副本 {n}",
-    "shortClipOf": "{picture}·{clip}",
     "noClipYet": "還沒有片段",
     "coming": "製作中",
     "howMany": "要幾個？",
@@ -3747,15 +3538,6 @@
       "failed": "未能產生"
     },
     "tryAgain": "重試",
-    "live": {
-      "makingNamed": "正在製作{name}",
-      "waiting": "{n, plural, other {# 個變體在排隊}}"
-    },
-    "menu": {
-      "morePictures": "更多圖片…",
-      "moreClips": "更多片段…",
-      "moreClipsFrom": "用這張圖片做更多片段…"
-    },
     "many": {
       "title": "為每個鏡頭製作變體",
       "titleSome": "為 {n, plural, other {# 個鏡頭}}製作變體",
@@ -4268,7 +4050,6 @@
         "label": "鏡頭 {n}：{title}",
         "seconds": "{n} 秒",
         "edit": "更多設定",
-        "takes": "全部 {n} 個鏡次",
         "retry": "重試",
         "words": "編輯文字",
         "allTakes": "全部畫面和片段（{n}）",
@@ -4342,7 +4123,6 @@
         "pickFirst": "請先為這個鏡頭選一張圖片。",
         "label": "鏡頭 {n}：{title}",
         "seconds": "{n} 秒",
-        "takes": "全部 {n} 個鏡次",
         "retry": "重試"
       },
       "tile": {

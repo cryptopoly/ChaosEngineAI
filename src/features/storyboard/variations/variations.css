@@ -268,11 +268,6 @@
 .batch-bar__waiting {
   margin: 0;
 }
-.variations-button {
-  flex: 0 0 auto;
-  padding: 4px 10px;
-  font-size: 0.8rem;
-}
 .media-viewer__footer {
   display: flex;
   flex-wrap: wrap;

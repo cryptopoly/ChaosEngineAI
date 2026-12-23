@@ -1,0 +1,933 @@
+/* ===== LiveProgress: animated processing card for Conversion + Benchmark ===== */
+.live-progress {
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  padding: 16px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.10) inset, 0 4px 18px rgba(0, 0, 0, calc(0.25 * var(--shadow-k)));
+}
+.live-progress--image {
+  --accent: #9bc2ff;
+}
+.live-progress--benchmark {
+  --accent: #8fb4ff;
+}
+.live-progress--convert {
+  --accent: #8fb4ff;
+}
+.live-progress--audio {
+  --accent: var(--accent-audio);
+}
+.live-progress--storyboard {
+  --accent: var(--accent-storyboard);
+}
+.live-progress__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.live-progress__title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+.live-progress__subtitle {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.live-progress__elapsed {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.live-progress__phases {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+}
+.live-progress__phase {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.live-progress__phase--done {
+  color: var(--text);
+}
+.live-progress__phase--active {
+  color: var(--accent);
+  font-weight: 600;
+}
+.live-progress__phase-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+  flex-shrink: 0;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.live-progress__phase--done .live-progress__phase-dot {
+  background: var(--green-5);
+}
+.live-progress__phase--active .live-progress__phase-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.18);
+  animation: live-progress-pulse 1.2s ease-in-out infinite;
+}
+.live-progress__phase-elapsed {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.live-progress__phase-check {
+  margin-left: auto;
+  color: var(--green-5);
+  font-size: 0.85rem;
+}
+@keyframes live-progress-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.18); }
+  50%      { box-shadow: 0 0 0 8px rgba(var(--accent-rgb), 0.40); }
+}
+
+.live-progress__bar {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--track);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.live-progress__bar-fill {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  background: linear-gradient(90deg, var(--accent), var(--green-5), var(--accent));
+  background-size: 200% 100%;
+  animation: live-progress-shimmer 2.4s linear infinite;
+  transition: width 0.4s ease;
+  border-radius: 999px;
+}
+.live-progress__bar-fill--indeterminate {
+  width: 40% !important;
+  animation: live-progress-shimmer 2.4s linear infinite, live-progress-slide 1.8s ease-in-out infinite;
+}
+@keyframes live-progress-shimmer {
+  0%   { background-position: 0% 0; }
+  100% { background-position: -200% 0; }
+}
+@keyframes live-progress-slide {
+  0%, 100% { left: 0%; }
+  50%      { left: 60%; }
+}
+
+/* FU-018 part 2: live denoise thumbnail. Sits between the bar and the
+   phase list when previewVae is on; updates every Nth step as the
+   backend publishes a base64-encoded TAESD/TAEHV decode of the current
+   latent. Capped at 192px on the long edge backend-side; CSS keeps it
+   inside the modal so a wide aspect doesn't push the layout. */
+.live-progress__thumbnail {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.live-progress__thumbnail img {
+  max-width: 192px;
+  max-height: 192px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--well);
+  image-rendering: auto;
+}
+.live-progress__thumbnail-caption {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.prompt-label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+/* FU-025 part 9: Wan MLX runtime installer surfaced inside
+   VideoStudioTab when a Wan-AI variant is selected on Apple Silicon. */
+.wan-runtime-installer {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--well);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wan-runtime-installer__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wan-runtime-installer__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wan-runtime-installer__meta strong {
+  font-size: 13px;
+}
+.wan-runtime-installer__meta small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.wan-runtime-installer__meta small.muted code {
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+}
+.wan-runtime-installer__actions {
+  flex-shrink: 0;
+}
+.wan-runtime-installer__log {
+  margin-top: 4px;
+  padding: 8px 10px;
+  background: var(--well-5);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wan-runtime-installer__log-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+.wan-runtime-installer__log-message {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0;
+  font-family: ui-monospace, monospace;
+}
+
+/* Token-flow waveform (benchmark accent) */
+.live-progress__waveform {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+}
+.live-progress__wave-row {
+  display: flex;
+  gap: 4px;
+  justify-content: space-between;
+}
+.live-progress__wave-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.25;
+  animation: live-progress-flow 1.4s ease-in-out infinite;
+}
+@keyframes live-progress-flow {
+  0%, 100% { opacity: 0.2; transform: translateY(0); }
+  50%      { opacity: 1; transform: translateY(-3px); }
+}
+
+/* Quantization grid (convert accent) */
+.live-progress__qgrid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+  padding: 6px 0;
+}
+.live-progress__qgrid-cell {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--quant-cell);
+  animation: live-progress-quant 2.4s ease-in-out infinite;
+}
+@keyframes live-progress-quant {
+  0%, 100% { background: var(--quant-cell); }
+  50%      { background: var(--accent); }
+}
+
+/* Raster mosaic (image accent) */
+.live-progress__mosaic {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  padding: 6px 0;
+}
+.live-progress__mosaic-cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--mosaic-a), var(--mosaic-b));
+  border: 1px solid rgba(155, 194, 255, 0.08);
+  animation: live-progress-mosaic 1.8s ease-in-out infinite;
+}
+@keyframes live-progress-mosaic {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.32;
+    background: linear-gradient(180deg, var(--mosaic-a), var(--mosaic-b));
+  }
+  50% {
+    transform: translateY(-2px);
+    opacity: 1;
+    background: linear-gradient(180deg, rgba(155, 194, 255, 0.92), rgba(114, 164, 255, 0.72));
+  }
+}
+
+.warm-pool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+}
+.warm-pool-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  background: rgba(var(--tint-rgb), 0.02);
+  border: 1px solid rgba(var(--tint-rgb), 0.08);
+  border-radius: 12px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.warm-pool-row:hover {
+  border-color: rgba(var(--tint-rgb), 0.16);
+}
+.warm-pool-row.active {
+  border-color: var(--accent, #4ade80);
+  background: rgba(74, 222, 128, 0.06);
+  box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.25) inset;
+}
+.warm-pool-row.loading {
+  border-color: rgba(96, 165, 250, 0.5);
+}
+.warm-pool-row .row-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.warm-pool-row .row-meta-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.warm-pool-row .row-meta-head h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.warm-pool-row .row-engine {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.warm-pool-row .row-endpoint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.warm-pool-row .row-endpoint p {
+  margin: 0;
+}
+.warm-pool-row .row-actions {
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.image-page-grid {
+  align-items: start;
+  /* max-content, not auto: the frame stretches this grid to its own height, and auto rows then share that
+     height instead of taking their content's (panels have min-height 0). Side by side nobody saw it; stacked
+     (1100 px and narrower) the Prompt form was drawn over the header and under Recent Outputs. */
+  grid-auto-rows: max-content;
+  height: auto;
+  min-height: 100%;
+  align-content: start;
+  overflow: visible;
+}
+
+.workspace-content-frame:has(.image-page-grid) {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.image-library-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.image-library-card-head > div {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.image-library-card h3 {
+  margin: 6px 0 10px;
+}
+
+.image-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.video-gallery-expanded {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.video-gallery-autoplay-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.45);
+  color: var(--muted-strong);
+  font-size: 0.84rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.video-gallery-autoplay-toggle input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.image-library-card,
+.image-output-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background:
+    linear-gradient(180deg, rgba(var(--tint-rgb), 0.05), rgba(var(--tint-rgb), 0.015)),
+    var(--panel, rgba(16, 20, 28, 0.92));
+  border: 1px solid rgba(var(--tint-rgb), 0.08);
+  border-radius: 18px;
+  box-shadow: 0 18px 32px rgba(0, 0, 0, calc(0.18 * var(--shadow-k)));
+}
+
+.image-library-stats,
+.image-output-meta,
+.chip-row,
+.image-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.image-library-stats,
+.image-output-meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.badge.subtle {
+  background: rgba(96, 165, 250, 0.1);
+  color: var(--blue-3);
+  border: 1px solid rgba(96, 165, 250, 0.18);
+}
+
+.image-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.prompt-area {
+  min-height: 128px;
+  resize: vertical;
+}
+
+.prompt-area--secondary {
+  min-height: 88px;
+}
+
+.pill-button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(var(--tint-rgb), 0.1);
+  background: rgba(var(--tint-rgb), 0.03);
+  color: inherit;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.pill-button:hover {
+  border-color: rgba(var(--tint-rgb), 0.18);
+  background: rgba(var(--tint-rgb), 0.06);
+  transform: translateY(-1px);
+}
+
+.pill-button.active {
+  border-color: rgba(96, 165, 250, 0.55);
+  background: rgba(59, 130, 246, 0.16);
+  box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.16) inset;
+}
+
+.pill-button strong {
+  font-size: 13px;
+}
+
+.pill-button span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.image-field-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.image-callout {
+  margin: 0;
+}
+
+.image-runtime-callout {
+  margin-top: 16px;
+}
+
+/* Compact modifier for the runtime callout — used by the Video Studio
+ * top section to claw back vertical space when the chip row + status
+ * line otherwise dominate the viewport. Image studio shares the
+ * unmodified callout class, so it is unaffected unless the same
+ * modifier is applied there too. */
+.image-runtime-callout.compact {
+  margin-top: 8px;
+  padding: 10px 12px;
+}
+.image-runtime-callout.compact > p {
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+.image-runtime-callout.compact .chip-row {
+  gap: 4px;
+}
+
+.image-runtime-actions {
+  /* Text above the buttons: beside them it was squeezed into a narrow column in the Studio's form. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.image-runtime-actions > .muted-text {
+  min-width: 0;
+  margin: 0;
+}
+
+.image-runtime-actions > .button-row,
+.image-runtime-actions > .primary-button,
+.image-runtime-actions > .secondary-button {
+  justify-self: end;
+}
+
+.image-runtime-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.image-runtime-summary .busy-indicator {
+  margin: 0;
+}
+
+.image-runtime-actions .button-row {
+  margin-left: auto;
+}
+
+@media (max-width: 720px) {
+  .image-runtime-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .image-runtime-actions > .button-row,
+  .image-runtime-actions > .primary-button,
+  .image-runtime-actions > .secondary-button {
+    justify-self: start;
+  }
+
+  .image-runtime-actions .button-row {
+    margin-left: 0;
+  }
+}
+
+.media-model-table {
+  --media-model-grid-columns:
+    minmax(220px, 1.8fr)
+    minmax(95px, 0.7fr)
+    minmax(100px, 0.75fr)
+    minmax(82px, 0.55fr)
+    minmax(105px, 0.7fr)
+    minmax(88px, 0.55fr)
+    minmax(92px, 0.6fr)
+    minmax(220px, 1fr);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel, rgba(16, 20, 28, 0.92));
+}
+
+.media-model-head,
+.media-model-row {
+  display: grid;
+  grid-template-columns: var(--media-model-grid-columns);
+  gap: 10px;
+  align-items: center;
+  min-width: 1000px;
+}
+
+.media-model-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 14px;
+  background: var(--panel-alt);
+}
+
+.media-model-rows {
+  min-height: 0;
+}
+
+.media-model-row-wrap {
+  border-bottom: 1px solid var(--border);
+}
+
+.media-model-row-wrap:last-child {
+  border-bottom: none;
+}
+
+.media-model-row {
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+
+.media-model-row:hover {
+  background: rgba(var(--tint-rgb), 0.02);
+}
+
+.media-model-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.media-model-name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.media-model-name small,
+.media-model-row > span small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.media-model-name small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.media-model-row > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--muted-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.media-model-memory > span {
+  line-height: 1.2;
+}
+
+.media-model-memory small {
+  color: var(--muted);
+}
+
+.media-model-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+}
+
+.media-model-chip-row .badge {
+  max-width: 100%;
+}
+
+.media-model-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.media-model-actions .primary-button,
+.media-model-actions .secondary-button {
+  padding: 5px 10px;
+  font-size: 0.82rem;
+}
+
+.media-model-row-detail {
+  margin: 0;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+}
+
+.image-gallery-page-panel {
+  min-height: 0;
+}
+
+.image-empty-state-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 460px;
+  text-align: center;
+}
+
+.image-empty-state-copy p {
+  margin: 0;
+}
+
+.image-generation-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.image-generation-preview-shell,
+.image-generation-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.image-generation-preview {
+  width: 100%;
+  max-height: min(68vh, 560px);
+  object-fit: contain;
+  border-radius: 18px;
+  border: 1px solid rgba(var(--tint-rgb), 0.08);
+  background:
+    radial-gradient(circle at top, rgba(155, 194, 255, 0.10), transparent 52%),
+    rgba(var(--tint-rgb), 0.03);
+  box-shadow: inset 0 0 0 1px rgba(var(--tint-rgb), 0.04);
+}
+
+.image-generation-thumb-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 10px;
+}
+
+.image-generation-thumb {
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--tint-rgb), 0.08);
+  overflow: hidden;
+  background: rgba(var(--tint-rgb), 0.03);
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.image-generation-thumb:hover {
+  transform: translateY(-1px);
+  border-color: rgba(var(--tint-rgb), 0.18);
+}
+
+.image-generation-thumb.active {
+  border-color: rgba(var(--accent-rgb), 0.68);
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.2) inset;
+}
+
+.image-generation-thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.image-callout p {
+  margin-top: 0;
+}
+
+.image-output-preview {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid rgba(var(--tint-rgb), 0.08);
+  background: rgba(var(--tint-rgb), 0.03);
+}
+
+.video-output-preview {
+  aspect-ratio: auto;
+  object-fit: contain;
+  max-height: min(62vh, 720px);
+  background: #000;
+}
+
+.video-output-stage {
+  position: relative;
+}
+
+.video-output-stage > .video-output-preview {
+  display: block;
+}
+
+.video-sound-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(10, 12, 18, 0.62);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 120ms ease;
+}
+
+.video-sound-toggle:hover {
+  background: rgba(10, 12, 18, 0.85);
+}
+
+.video-sound-toggle:focus-visible {
+  outline: 2px solid var(--accent, #6ea8ff);
+  outline-offset: 2px;
+}
+
+/* A Gallery card's clip: while the pointer is over it the player's own controls (with their mute) show, so the
+   overlay steps back and only one mute button is in view. It comes back under the pointer or keyboard focus. */
+@media (hover: hover) {
+  .gallery-card .video-output-stage .video-sound-toggle {
+    transition: background 120ms ease, opacity 120ms ease;
+  }
+  .gallery-card .video-output-stage:hover .video-sound-toggle:not(:hover):not(:focus-visible) {
+    opacity: 0;
+  }
+}
+
+.image-output-prompt {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.image-empty-state {
+  min-height: 220px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-empty-state > button {
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .image-library-card-head {
+    flex-direction: column;
+  }
+
+  .image-field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .image-generation-result {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .image-field-grid,
+  .image-library-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pill-button {
+    min-width: 0;
+    width: 100%;
+  }
+}
+.server-warning-callout p {
+  margin: 0;
+}
+.callout-dismiss-btn {
+  background: none;
+  border: none;
+  color: rgba(var(--tint-rgb), 0.5);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}
+.callout-dismiss-btn:hover {
+  color: rgba(var(--tint-rgb), 0.85);
+}

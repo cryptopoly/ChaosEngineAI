@@ -52,9 +52,9 @@ function CapabilityBadges({ capabilities }: { capabilities: ModelCapabilities | 
         <span
           key={entry.flag}
           className="capability-badge"
-          title={t(`modelLaunchModal.${entry.titleKey}`, { defaultValue: entry.titleDefault })}
+          title={t(entry.titleKey, { defaultValue: entry.titleDefault })}
         >
-          {t(`modelLaunchModal.${entry.labelKey}`, { defaultValue: entry.labelDefault })}
+          {t(entry.labelKey, { defaultValue: entry.labelDefault })}
         </span>
       ))}
     </span>

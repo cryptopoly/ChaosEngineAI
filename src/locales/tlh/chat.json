@@ -49,22 +49,7 @@
     "enableTooltip": "Duy jan yIchu'",
     "enabledTooltip": "jan chu'lu'ta' (web nej, ngoq, mI' SImwI', nav laDwI')"
   },
-  "newSession": "ja'chuq chu'",
-  "deleteSession": "ja'chuq yIQaw'",
-  "renameSession": "ja'chuq pong yIchoH",
-  "promptPlaceholder": "QIn yIngeH…",
-  "promptPlaceholderImage": "mIllogh yIDel, pagh ja'chuqmeH mIllogh yIlan…",
-  "stopGeneration": "chenmoH yImev",
-  "regenerateResponse": "jang yIchenmoHqa'",
-  "copyMessage": "QIn yIqon",
-  "copyAsMarkdown": "Markdown yIqon",
-  "tokensUsed": "{count, plural, other {# token}}",
-  "thinking": "QubtaH…",
   "toolCall": {
-    "label": "jan lo'",
-    "running": "jan QaptaH: {tool}",
-    "succeeded": "jan Qapta': {tool}",
-    "failed": "jan lujta': {tool}",
     "noArguments": "(De' tu'be'lu')",
     "input": "De' 'el",
     "result": "ngoD",
@@ -143,8 +128,6 @@
   "sidebar": {
     "title": "ja'chuqmey",
     "newThread": "ja'chuq chu'",
-    "compare": "yI'ov",
-    "compareTooltip": "cha' yab tI'ov, ret",
     "collapseChatList": "ja'chuq tetlh yISo'",
     "searchThreadsPlaceholder": "ja'chuq yInej...",
     "searchThreadsAriaLabel": "ja'chuq yInej",
@@ -650,29 +633,6 @@
     "thread": {
       "label": null,
       "labelCount": null
-    },
-    "stop": {
-      "complete": null,
-      "complete_no_project": null,
-      "cap_reached": null,
-      "no_progress": null,
-      "repeated_error": null,
-      "calls_unreadable": null,
-      "call_refused": null,
-      "context_full": null,
-      "plan_declined": null,
-      "plan_edit": null,
-      "plan_unanswered": null,
-      "approval_expired": null,
-      "user_stopped": null,
-      "user_message": null,
-      "model_unavailable": null,
-      "turn_failed": null,
-      "app_restart": null,
-      "gpu_reload_failed": null,
-      "job_stalled": null,
-      "asked_owner": null,
-      "needs_owner": null
     }
   },
   "launchSummary": {

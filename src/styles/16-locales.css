@@ -1,0 +1,105 @@
+/* ----------------------------------------------------------------------
+ * FU-042 — locale-specific font stacks + first-launch banner styles.
+ *
+ * Each `html[lang="…"]` rule overrides the Latin baseline with the
+ * platform-native CJK font that ships on macOS / Windows / Linux Noto.
+ * No web-font download — every face is in the system already, so
+ * shipped builds stay binary-clean.
+ * -------------------------------------------------------------------- */
+
+/* D-69 — Klingon romanisation is case-sensitive (q and Q are different
+ * consonants; I, D, H, S are always capital), so the eyebrow / badge /
+ * section-label uppercase transforms would turn words into other words
+ * (yIchenmoH → YICHENMOH). Letter-spacing stays; only the case does not. */
+html[lang="tlh"] * {
+  text-transform: none !important;
+}
+
+html[lang="zh-CN"] body,
+html[lang="zh-CN"] input,
+html[lang="zh-CN"] textarea,
+html[lang="zh-CN"] button,
+html[lang="zh-CN"] select {
+  font-family: var(--font-latin), var(--font-cjk-sc);
+}
+
+html[lang="zh-TW"] body,
+html[lang="zh-TW"] input,
+html[lang="zh-TW"] textarea,
+html[lang="zh-TW"] button,
+html[lang="zh-TW"] select {
+  font-family: var(--font-latin), var(--font-cjk-tc);
+}
+
+html[lang="ja"] body,
+html[lang="ja"] input,
+html[lang="ja"] textarea,
+html[lang="ja"] button,
+html[lang="ja"] select {
+  font-family: var(--font-latin), var(--font-cjk-jp);
+}
+
+html[lang="ko"] body,
+html[lang="ko"] input,
+html[lang="ko"] textarea,
+html[lang="ko"] button,
+html[lang="ko"] select {
+  font-family: var(--font-latin), var(--font-cjk-kr);
+}
+
+/* FirstLaunchLocaleBanner — pinned to the top of the viewport. */
+.locale-banner {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  background: linear-gradient(180deg, #1a2230, #141a23);
+  border-bottom: 1px solid #232c38;
+  color: #f4f6f8;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* The banner is a child of the shell's two-column grid. With no column span it took the sidebar's cell,
+   pushed the sidebar into the workspace column and the workspace into a 216 px cell on a second row, so
+   the first launch on any non-English system was unusable until one of its two buttons was pressed.
+   (Below 1180 px the shell is a flex column and these two rules do nothing.) */
+.app-shell > .locale-banner {
+  grid-column: 1 / -1;
+}
+
+.app-shell:has(> .locale-banner) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.locale-banner__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.locale-banner__copy strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.locale-banner__actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* On a phone the buttons go under the sentence, which otherwise wrapped to one or two words a line. */
+@media (max-width: 560px) {
+  .locale-banner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+}

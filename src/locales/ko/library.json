@@ -1,35 +1,6 @@
 {
-  "title": "라이브러리",
-  "search": "모델 검색…",
-  "filter": {
-    "all": "전체",
-    "text": "텍스트",
-    "image": "이미지",
-    "video": "비디오",
-    "vision": "비전",
-    "audio": "오디오",
-    "installed": "설치됨",
-    "uninstalled": "설치되지 않음",
-    "favourites": "즐겨찾기"
-  },
-  "card": {
-    "size": "크기",
-    "quantization": "양자화",
-    "context": "컨텍스트",
-    "capabilities": "기능",
-    "license": "라이선스",
-    "author": "작성자",
-    "lastUpdated": "마지막 업데이트"
-  },
   "download": {
-    "start": "다운로드",
-    "inProgress": "다운로드 중…",
     "paused": "일시 중지됨",
-    "resumed": "재개됨",
-    "cancelled": "취소됨",
-    "complete": "완료",
-    "totalSize": "총 {size}",
-    "downloaded": "{total} 중 {downloaded}",
     "preparing": "다운로드 준비 중...",
     "pausedPercent": "{percent}%에서 일시 중지됨",
     "downloadingPercent": "다운로드 중 {percent}%",
@@ -40,16 +11,9 @@
     "speed": "{speed} MB/s",
     "speedLeft": "{speed} MB/s, 약 {time} 남음"
   },
-  "details": {
-    "loadModel": "모델 로드",
-    "unloadModel": "모델 언로드",
-    "viewOnHF": "Hugging Face에서 보기",
-    "deleteFromDisk": "디스크에서 삭제"
-  },
   "myModels": {
     "empty": "모델을 찾을 수 없습니다. 로컬 모델을 스캔하려면 환경설정에서 디렉터리를 추가하세요.",
     "filter": {
-      "all": "전체",
       "allBackends": "모든 백엔드"
     },
     "strategy": {
@@ -68,7 +32,6 @@
       "gpuMemory": "GPU 메모리"
     },
     "status": {
-      "incomplete": "불완전",
       "incompleteReason": "불완전 또는 손상"
     },
     "badge": {
@@ -147,10 +110,6 @@
   },
   "imageModels": {
     "sort": {
-      "name": "이름",
-      "provider": "공급자",
-      "tasks": "태스크",
-      "status": "상태",
       "direction": {
         "ascending": "오름차순",
         "descending": "내림차순"
@@ -177,10 +136,6 @@
       "deleteSharedComponent": "공유 구성 요소 다운로드 삭제"
     },
     "sort": {
-      "name": "이름",
-      "provider": "공급자",
-      "tasks": "태스크",
-      "status": "상태",
       "direction": {
         "ascending": "오름차순",
         "descending": "내림차순"
@@ -216,7 +171,6 @@
       "openStudio": "Studio 열기"
     },
     "filter": {
-      "search": "검색",
       "searchPlaceholder": "FLUX, SDXL, 제공자, 작업, 태그, 라이선스 검색...",
       "task": "작업",
       "access": "접근"
@@ -270,15 +224,12 @@
     },
     "action": {
       "generate": "생성",
-      "installing": "설치 중",
-      "install": "설치",
       "openModelCard": "모델 카드 열기"
     },
     "hero": {
       "openStudio": "Studio 열기"
     },
     "filter": {
-      "search": "검색",
       "searchPlaceholder": "LTX, Wan, Mochi, 제공자, 태그 검색...",
       "task": "작업"
     },
@@ -287,9 +238,6 @@
       "txt2video": "텍스트→비디오",
       "img2video": "이미지→비디오",
       "video2video": "비디오→비디오"
-    },
-    "status": {
-      "installing": "설치 중"
     },
     "sort": {
       "name": "이름",

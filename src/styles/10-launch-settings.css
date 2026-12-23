@@ -1,0 +1,762 @@
+/* --- Performance Preview Panel --- */
+
+.perf-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.perf-preview--compact {
+  gap: 8px;
+}
+
+.perf-preview__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.perf-preview__advice {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--warning, #e4be75) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning, #e4be75) 34%, transparent);
+  color: var(--text, #e8e8e8);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.perf-preview__compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.perf-preview__col {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.perf-preview__col--accent {
+  background: var(--selected-bg);
+  border-color: rgba(var(--accent-rgb), 0.45);
+}
+
+.perf-preview__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0 4px;
+}
+
+.perf-preview__speed-source {
+  font-size: 0.75em;
+  margin-left: 4px;
+}
+
+/* The settings a measured speed was taken at, under the speed; set apart when they differ from the chosen ones. */
+.perf-preview__measured-at {
+  margin: -2px 0 2px;
+  font-size: 0.75em;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.perf-preview__measured-at--other {
+  color: var(--warning, #e4be75);
+}
+
+/* Expert layers (or part of a dense model) the settings put on the CPU: a note from a tenth, a warning from a quarter. */
+.perf-preview__offload {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text, #e8e8e8);
+  background: color-mix(in srgb, var(--warning, #e4be75) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning, #e4be75) 24%, transparent);
+}
+.perf-preview__offload--warn {
+  background: color-mix(in srgb, var(--danger, #e09a9a) 14%, transparent);
+  border-color: color-mix(in srgb, var(--danger, #e09a9a) 40%, transparent);
+}
+
+.perf-preview__source {
+  margin: 4px 0 0;
+  font-size: 0.8em;
+}
+
+.perf-preview__footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--muted-strong);
+  flex-wrap: wrap;
+}
+
+.perf-preview__stat {
+  white-space: nowrap;
+}
+
+/* Delta badges */
+
+.delta-badge {
+  display: inline-flex;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.delta-badge--positive {
+  color: var(--success);
+  background: rgba(var(--success-rgb), 0.12);
+}
+
+.delta-badge--negative {
+  color: var(--warning);
+  background: rgba(var(--warning-rgb), 0.12);
+}
+
+/* Metric row enhancements for PerformancePreview */
+
+.metric-row-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* The speed label wraps under the figure in a narrow column (a phone) instead of running out of it. */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/* Compact perf-preview overrides for modal context */
+
+.perf-preview--compact .perf-preview__col {
+  padding: 8px 10px;
+  gap: 6px;
+}
+
+.perf-preview--compact .progress-track {
+  height: 6px;
+}
+
+.perf-preview--compact .metric-row {
+  font-size: 0.85rem;
+}
+
+/* --- Preset Row --- */
+
+.preset-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.preset-button {
+  flex: 1;
+  min-width: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.preset-button strong {
+  font-size: 0.85rem;
+}
+
+.preset-button small {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.preset-button:hover {
+  border-color: var(--accent);
+}
+
+.preset-button--active {
+  border-color: var(--accent);
+  background: var(--selected-bg);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+
+.preset-button--active small {
+  color: var(--accent);
+}
+
+.preset-row__custom {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+/* --- Cache Strategy Cards --- */
+
+.cache-strategy-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.cache-strategy-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-secondary, #0d1117);
+  overflow: hidden;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.cache-strategy-card--active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+
+.cache-strategy-card--disabled {
+  opacity: 0.65;
+}
+
+.cache-strategy-card-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cache-strategy-card-select {
+  flex: 1;
+  /* Lets the name and badge wrap in a narrow card (a phone) instead of pushing the info button out of it: the badge
+     goes under the name when both do not fit (a longer translation), rather than over it. */
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cache-strategy-card--disabled .cache-strategy-card-select {
+  cursor: not-allowed;
+}
+
+.cache-strategy-radio {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--text-secondary, #8b949e);
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.cache-strategy-radio--checked {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--bg-secondary, #0d1117);
+}
+
+.cache-strategy-card-name {
+  font-weight: 600;
+  flex: 1;
+}
+
+/* Role tag next to a strategy name (e.g. TurboQuant = "Memory saver"). Muted
+   and sentence-case so it reads as a description, unlike the status badge. */
+.cache-strategy-role {
+  /* An inline block, so a narrow card (a phone) can put it on the line under the name. */
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--blue-1);
+  background: rgba(96, 165, 250, 0.12);
+  white-space: nowrap;
+}
+
+.cache-strategy-badge {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.cache-strategy-badge--ready {
+  color: var(--green-3);
+  background: rgba(63, 185, 80, 0.12);
+}
+
+.cache-strategy-badge--install {
+  color: var(--text-secondary, #8b949e);
+  background: rgba(139, 148, 158, 0.1);
+}
+
+.cache-strategy-badge--warning {
+  color: var(--warning);
+  background: rgba(var(--warning-rgb), 0.12);
+}
+
+.cache-strategy-badge--unsupported {
+  color: var(--orange-2);
+  background: rgba(240, 136, 62, 0.12);
+}
+
+.cache-strategy-setup-link {
+  flex-shrink: 0;
+  margin-right: 6px;
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.cache-strategy-info-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border-control);
+  background: none;
+  color: var(--text-secondary, #8b949e);
+  font-size: 12px;
+  font-weight: 700;
+  font-style: italic;
+  font-family: Georgia, serif;
+  cursor: pointer;
+  margin-right: 8px;
+  flex-shrink: 0;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.cache-strategy-info-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.cache-strategy-info-panel {
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--border);
+  background: rgba(var(--shade-rgb), 0.15);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary, #8b949e);
+}
+
+.cache-strategy-info-panel p {
+  margin: 0 0 8px;
+}
+
+.cache-strategy-status-note {
+  color: var(--text-primary, #c9d1d9);
+}
+
+.cache-strategy-meta {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.cache-strategy-meta-label {
+  font-weight: 600;
+  color: var(--text-primary, #c9d1d9);
+  white-space: nowrap;
+}
+
+.cache-strategy-install {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.cache-strategy-install code {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(110, 118, 129, 0.15);
+  color: var(--accent);
+  font-family: "SF Mono", "Fira Code", monospace;
+  user-select: all;
+}
+
+.cache-strategy-install-btn {
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.cache-strategy-install-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--bg-primary, #0d1117);
+}
+.cache-strategy-install-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cache-strategy-install-hint {
+  width: 100%;
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--text-tertiary, #6e7681);
+  font-style: italic;
+}
+
+.strategy-install-terminal {
+  width: 100%;
+  /* Long output lines scroll inside the terminal; they must not widen the strategy cards and the form. */
+  min-width: 0;
+  contain: inline-size;
+  margin-top: 8px;
+  border: 1px solid rgba(var(--tint-rgb), 0.08);
+  border-radius: 6px;
+  background: rgba(var(--shade-rgb), 0.24);
+  overflow: hidden;
+}
+
+.strategy-install-terminal--failed {
+  border-color: rgba(255, 139, 134, 0.28);
+}
+
+.strategy-install-terminal--success {
+  border-color: rgba(123, 216, 143, 0.22);
+}
+
+.strategy-install-terminal--running {
+  border-color: rgba(120, 162, 255, 0.28);
+}
+
+.strategy-install-terminal-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 9px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  color: var(--text-primary, #c9d1d9);
+}
+
+.strategy-install-terminal-summary::-webkit-details-marker {
+  display: none;
+}
+
+.strategy-install-terminal-summary::before {
+  content: "▸";
+  color: var(--text-tertiary, #6e7681);
+  margin-right: 2px;
+  transition: transform 120ms ease;
+}
+
+.strategy-install-terminal[open] > .strategy-install-terminal-summary::before {
+  transform: rotate(90deg);
+}
+
+.strategy-install-terminal-summary span:first-child {
+  flex: 1;
+}
+
+.strategy-install-terminal-progress {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 11px;
+  color: var(--text-secondary, #8b949e);
+}
+
+.strategy-install-terminal-status {
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.strategy-install-terminal-status--idle {
+  color: var(--text-tertiary, #6e7681);
+  background: rgba(110, 118, 129, 0.14);
+}
+
+.strategy-install-terminal-status--running {
+  color: var(--accent);
+  background: rgba(120, 162, 255, 0.14);
+}
+
+.strategy-install-terminal-status--success {
+  color: var(--green-4);
+  background: rgba(123, 216, 143, 0.14);
+}
+
+.strategy-install-terminal-status--failed {
+  color: var(--red-6);
+  background: rgba(255, 139, 134, 0.14);
+}
+
+.strategy-install-terminal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 9px;
+  border-top: 1px solid rgba(var(--tint-rgb), 0.06);
+  color: var(--text-tertiary, #6e7681);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+}
+
+.strategy-install-terminal-output {
+  margin: 0;
+  padding: 9px;
+  max-height: 220px;
+  overflow: auto;
+  border-top: 1px solid rgba(var(--tint-rgb), 0.06);
+  background: rgba(var(--shade-rgb), 0.42);
+  color: var(--terminal-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre;
+  overflow-wrap: anywhere;
+}
+
+/* --- Slider Controls --- */
+
+/* Two sliders a row where each still gets 240 px, else one. The experts-in-RAM field (with its explanation) and the
+   notes take a whole row; `dense` fills the gap that leaves with the next slider. */
+.slider-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, calc((100% - 20px) / 2))), 1fr));
+  grid-auto-flow: row dense;
+  gap: 12px 20px;
+  align-items: start;
+}
+
+.slider-grid > .moe-offload-field,
+.slider-grid > .perf-preview__advice {
+  grid-column: 1 / -1;
+}
+
+/* At half width a minor tick label (Max tokens 2K, Context 32K on a 1M window) runs into its neighbour. */
+.slider-grid .slider-tick--minor {
+  visibility: hidden;
+}
+
+.slider-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+}
+
+.slider-field__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.slider-field__label {
+  font-size: 0.88rem;
+  color: var(--muted-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The "i" beside a slider's label: smaller than the switches' one so the header row keeps its height. */
+.slider-field__label .slider-field__info-btn {
+  width: 18px;
+  height: 18px;
+  margin-right: 0;
+  font-size: 11px;
+  line-height: 1;
+  padding: 0;
+}
+
+.slider-field__info {
+  margin-top: 4px;
+}
+
+.slider-field__info p:last-child {
+  margin-bottom: 0;
+}
+
+.slider-field__value {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.slider-input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--accent) 0%,
+    var(--accent) calc(var(--slider-pct, 0%)),
+    var(--track) calc(var(--slider-pct, 0%)),
+    var(--track) 100%
+  );
+  border: 1px solid var(--border-control);
+  outline: none;
+  cursor: pointer;
+  margin: 6px 0 2px;
+}
+
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--thumb-ring);
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--accent), 0 2px 6px rgba(0, 0, 0, calc(0.4 * var(--shadow-k)));
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.slider-input::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 6px rgba(var(--accent-rgb), 0.18);
+}
+
+.slider-input::-webkit-slider-thumb:active {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 8px rgba(var(--accent-rgb), 0.28);
+}
+
+.slider-input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--thumb-ring);
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.slider-ticks {
+  position: relative;
+  height: 18px;
+  margin: 0;
+  padding: 0 2px;
+}
+
+.slider-tick {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 0.7rem;
+  color: var(--muted);
+  transition: color 0.15s;
+  white-space: nowrap;
+}
+
+.slider-tick:first-child { transform: translateX(0); }
+.slider-tick:last-child { transform: translateX(-100%); }
+
+.slider-tick--active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* --- Animated transitions for PerformancePreview --- */
+
+.progress-fill {
+  transition: width 0.3s ease;
+}
+
+.delta-badge {
+  transition: opacity 0.2s ease;
+}
+
+/* --- Headline delta for PerformancePreview --- */
+
+.perf-preview__headline {
+  text-align: center;
+  padding: 4px 0;
+}
+
+.perf-preview__headline-delta {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--success);
+  font-variant-numeric: tabular-nums;
+}
+
+.perf-preview__headline-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.perf-preview__speed-label {
+  font-size: 0.72rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.perf-preview__speed-label--slow {
+  color: var(--warning);
+  background: rgba(var(--warning-rgb), 0.12);
+}
+
+.perf-preview__speed-label--good {
+  color: var(--muted-strong);
+  background: rgba(158, 168, 180, 0.12);
+}
+
+.perf-preview__speed-label--fast {
+  color: var(--success);
+  background: rgba(var(--success-rgb), 0.12);
+}

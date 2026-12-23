@@ -107,6 +107,7 @@ export function musicSortOptions(t: (key: string, options?: Record<string, unkno
 
 export function MusicModelsPage({ music, backendOnline, availability, onAvailabilityChange, onOpenExternalUrl }: MusicModelsPageProps) {
   const { t } = useTranslation("studio");
+  const { t: tLibrary } = useTranslation("library");
   const hubStatsItems = useHubStatsItems();
   const [search, setSearch] = useState("");
   const [makesFilter, setMakesFilter] = useState("all");
@@ -301,7 +302,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
               : entry.fit
               ? {
                   label: t("musicModels.detail.fit", { defaultValue: "Fit on this machine" }),
-                  value: `${fitLabel(entry.fit, tf as never)}${entry.fit.reason ? ` · ${entry.fit.reason}` : ""}`,
+                  value: `${fitLabel(entry.fit, tLibrary)}${entry.fit.reason ? ` · ${entry.fit.reason}` : ""}`,
                 }
               : null,
             licence

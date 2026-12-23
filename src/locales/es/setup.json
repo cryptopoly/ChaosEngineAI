@@ -1,34 +1,5 @@
 {
-  "title": "Configuración",
-  "subtitle": "Instalar componentes de ejecución para tu hardware",
-  "sections": {
-    "core": "Entornos principales",
-    "speculative": "Decodificación especulativa",
-    "caching": "Estrategias de caché",
-    "diffusion": "Entornos de difusión",
-    "tools": "Herramientas opcionales"
-  },
-  "actions": {
-    "install": "Instalar",
-    "uninstall": "Desinstalar",
-    "update": "Actualizar",
-    "viewLog": "Ver registro",
-    "showInFinder": "Mostrar en Finder"
-  },
-  "states": {
-    "installed": "Instalado",
-    "available": "Disponible",
-    "installing": "Instalando…",
-    "uninstalling": "Desinstalando…",
-    "checking": "Comprobando…",
-    "unavailable": "No disponible en esta plataforma",
-    "needsRestart": "Reinicio requerido"
-  },
   "messages": {
-    "diskSpaceWarning": "Se descargarán aproximadamente {size}.",
-    "requiresNetwork": "Se requiere conexión a Internet.",
-    "platformOnly": "Este componente solo está disponible en {platform}.",
-    "succeeded": "Instalación correcta.",
     "failed": "Instalación fallida: {reason}"
   },
   "installLog": {

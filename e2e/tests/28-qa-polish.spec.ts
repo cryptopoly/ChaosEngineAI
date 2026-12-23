@@ -68,7 +68,7 @@ test("Overview: a Length chip clicked straight after typing the brief is not los
   await openProject(page, "Chip race", "Overview");
   // The "No chat model is loaded" notice replaces this line and moves the chips down: press them where they stay.
   await expect(page.getByText("Checking the chat model…")).toHaveCount(0);
-  const brief = page.getByLabel("Brief");
+  const brief = page.getByRole("textbox", { name: "Brief" });
   await brief.click();
   await brief.fill("A one-minute advert for a small tea shop.");
   // No blur first: the click's mousedown blurs the brief, which saves it, and the chip must still take the click.

@@ -1,35 +1,6 @@
 {
-  "title": "Bibliothek",
-  "search": "Modelle suchen…",
-  "filter": {
-    "all": "Alle",
-    "text": "Text",
-    "image": "Bild",
-    "video": "Video",
-    "vision": "Vision",
-    "audio": "Audio",
-    "installed": "Installiert",
-    "uninstalled": "Nicht installiert",
-    "favourites": "Favoriten"
-  },
-  "card": {
-    "size": "Größe",
-    "quantization": "Quantisierung",
-    "context": "Kontext",
-    "capabilities": "Funktionen",
-    "license": "Lizenz",
-    "author": "Autor",
-    "lastUpdated": "Zuletzt aktualisiert"
-  },
   "download": {
-    "start": "Herunterladen",
-    "inProgress": "Wird heruntergeladen…",
     "paused": "Pausiert",
-    "resumed": "Fortgesetzt",
-    "cancelled": "Abgebrochen",
-    "complete": "Abgeschlossen",
-    "totalSize": "{size} gesamt",
-    "downloaded": "{downloaded} von {total}",
     "preparing": "Download wird vorbereitet...",
     "pausedPercent": "Pausiert {percent}%",
     "downloadingPercent": "Wird heruntergeladen {percent}%",
@@ -40,16 +11,9 @@
     "speed": "{speed} MB/s",
     "speedLeft": "{speed} MB/s, noch etwa {time}"
   },
-  "details": {
-    "loadModel": "Modell laden",
-    "unloadModel": "Modell entladen",
-    "viewOnHF": "Auf Hugging Face anzeigen",
-    "deleteFromDisk": "Von der Festplatte löschen"
-  },
   "myModels": {
     "empty": "Keine Modelle gefunden. Verzeichnisse in den Einstellungen hinzufügen, um nach lokalen Modellen zu suchen.",
     "filter": {
-      "all": "Alle",
       "allBackends": "Alle Backends"
     },
     "strategy": {
@@ -68,7 +32,6 @@
       "gpuMemory": "GPU-Speicher"
     },
     "status": {
-      "incomplete": "Unvollständig",
       "incompleteReason": "Unvollständig oder defekt"
     },
     "badge": {
@@ -147,10 +110,6 @@
   },
   "imageModels": {
     "sort": {
-      "name": "Name",
-      "provider": "Anbieter",
-      "tasks": "Aufgaben",
-      "status": "Status",
       "direction": {
         "ascending": "aufsteigend",
         "descending": "absteigend"
@@ -177,10 +136,6 @@
       "deleteSharedComponent": "Geteilten Komponenten-Download löschen"
     },
     "sort": {
-      "name": "Name",
-      "provider": "Anbieter",
-      "tasks": "Aufgaben",
-      "status": "Status",
       "direction": {
         "ascending": "aufsteigend",
         "descending": "absteigend"
@@ -216,7 +171,6 @@
       "openStudio": "Studio öffnen"
     },
     "filter": {
-      "search": "Suchen",
       "searchPlaceholder": "FLUX, SDXL, Anbieter, Aufgabe, Tags, Lizenz suchen...",
       "task": "Aufgabe",
       "access": "Zugriff"
@@ -270,15 +224,12 @@
     },
     "action": {
       "generate": "Generieren",
-      "installing": "Wird installiert",
-      "install": "Installieren",
       "openModelCard": "Modellkarte öffnen"
     },
     "hero": {
       "openStudio": "Studio öffnen"
     },
     "filter": {
-      "search": "Suchen",
       "searchPlaceholder": "LTX, Wan, Mochi, Anbieter, Tags suchen...",
       "task": "Aufgabe"
     },
@@ -287,9 +238,6 @@
       "txt2video": "Text zu Video",
       "img2video": "Bild zu Video",
       "video2video": "Video zu Video"
-    },
-    "status": {
-      "installing": "Wird installiert"
     },
     "sort": {
       "name": "Name",

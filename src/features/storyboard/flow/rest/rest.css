@@ -12,7 +12,7 @@
    of two rows, so a third row would land on top of the step line (design review M6). */
 .project-shell .project-shell__top > .stage-rail > .project-shell__step-lines { grid-column: 1 / -1; grid-row: 2; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .project-shell__step-lines > .stage-rail__panel { margin-top: 0; }
-.project-shell__run-card { padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2, transparent); }
+.project-shell__run-card { padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; }
 .project-shell__run-card > .stage-rail__panel { margin-top: 0; }
 .lead-status__dismiss { display: inline-flex; align-items: center; justify-content: center; padding: 4px; background: none; border: 0; color: var(--muted-strong); cursor: pointer; }
 /* The writer's chip in the header (design review B2). */

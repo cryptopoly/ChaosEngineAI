@@ -1,15 +1,4 @@
 {
-  "generic": "Something went wrong.",
-  "network": "Network error. Check your connection.",
-  "timeout": "Request timed out.",
-  "notFound": "Not found.",
-  "permissionDenied": "Permission denied.",
-  "diskFull": "Not enough disk space.",
-  "outOfMemory": "Out of memory.",
-  "binaryMissing": "Required binary missing: {binary}",
-  "downloadFailed": "Download failed: {reason}",
-  "platformOnly": "This feature requires {platform}.",
-  "sessionCorrupt": "Session data is corrupted and could not be loaded.",
   "boundary": {
     "scopeCrashed": "{scope} crashed",
     "tryAgain": "Try again",

@@ -1,15 +1,4 @@
 {
-  "generic": "Qagh tu'lu'.",
-  "network": "De' pat Qagh. De' pat rar yI'ol.",
-  "timeout": "jangpa' poH rIn.",
-  "notFound": "tu'lu'be'.",
-  "permissionDenied": "chaw'be'lu'.",
-  "diskFull": "polmeH Daq yapbe'.",
-  "outOfMemory": "qawHaq yapbe'.",
-  "binaryMissing": "binary poQlu'bogh Hutlh: {binary}",
-  "downloadFailed": "lI' luj: {reason}",
-  "platformOnly": "{platform} poQ Dochvam.",
-  "sessionCorrupt": "ja'chuq De' QIHlu'pu'; chu'laHbe'lu'.",
   "boundary": {
     "scopeCrashed": "Dej {scope}",
     "tryAgain": "yInIDqa'",

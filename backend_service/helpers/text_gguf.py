@@ -293,7 +293,7 @@ SIDECAR_KINDS_SKIPPED: dict[str, frozenset[str]] = {
     # Inkling 2 Mini's root ``dspark-`` drafter is in an older format that upstream llama.cpp rejects (FU-540).
     # llama.cpp reads the upstream-format drafter since b12858's range; it stays skipped until measured (FU-630).
     "unsloth/Inkling-2-Mini-GGUF": frozenset({"dspark-"}),
-    # Muse Glimmer 1.5's DFlash drafter on an M4 Max (b13549, 2026-12-20): 21 to 23 tok/s with it, 25 to 27 without.
+    # Muse Glimmer 1.5's DFlash drafter on Apple Silicon (b13549, 2026-12-20): 21 to 23 tok/s with it, 25 to 27 without.
     # llama.cpp issues 35476 and 33871; measure again and take this line out when 33871 is fixed.
     "meta-models/Muse-Glimmer-1.5-30B-GGUF": frozenset({"dflash-"}),
 }

@@ -5,7 +5,7 @@
  * others" drops the rest. A picture dropped or pasted on the step is added as your own; each picture opens large.
  * Under the pictures: the colours read from the picked one, and how shots use the style. The step may be skipped.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { storyboardOps } from "../../../api";
 import { PaletteSwatches } from "../PaletteSwatches";
@@ -40,8 +40,12 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
   const inUse = inUseImage(style);
   const palette = style?.palette ?? [];
 
+  /** One at a time: a second click or drop meanwhile gets the same style. */
+  const making = useRef<Promise<string | null> | null>(null);
+  const ensureStyle = () => (making.current ??= makeStyle().finally(() => { making.current = null; }));
+
   /** The style reference with the words in it, made when the film has none yet; its id, or null when that failed. */
-  async function ensureStyle(): Promise<string | null> {
+  async function makeStyle(): Promise<string | null> {
     const saved = await words.save();
     const found = saved ? filmStyle(saved) : style;
     if (found || !saved) return found?.id ?? null;

@@ -161,6 +161,28 @@ test.describe("ST-11: typed words save themselves", () => {
     expect(sent).toBe(1);
   });
 
+  test("the style's words typed and Make clicked at once, twice: one style with the words, and its pictures asked for once", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Style Film" });
+    const asked: Array<{ refId: string; prompt: string }> = [];
+    await page.route(new RegExp(`/projects/${film.id}/candidates$`), async (route: Route) => {
+      if (route.request().method() !== "POST") return route.fulfill({ json: { jobs: [] } });
+      asked.push(route.request().postDataJSON());
+      await route.fulfill({ json: { job: { id: "cj_e2e", projectId: film.id, ...asked[0], kind: "style", state: "queued", made: [], references: [], error: null, createdAt: 1, finishedAt: null } } });
+    });
+    await page.route(`**/api/storyboard/projects/${film.id}/ops`, async (route: Route) => {
+      await new Promise((done) => setTimeout(done, 500)); // the style is not there yet at the second click
+      await route.continue();
+    });
+    await openProject(page, film.name, "Style");
+    await page.getByLabel("The style in words").click();
+    await page.keyboard.type("Felt puppets, soft light.");
+    await page.getByRole("button", { name: "Make 4 pictures" }).dblclick();
+    await expect(page.getByRole("button", { name: "Stop making" })).toBeVisible();
+    const styles = (await load(request, film.id)).references.styles as unknown as Array<{ id: string; description: string }>;
+    expect(styles.map((style) => style.description)).toEqual(["Felt puppets, soft light."]);
+    expect(asked).toEqual([{ refId: styles[0].id, count: 4, prompt: "Felt puppets, soft light." }]);
+  });
+
   test("words typed just before a reload are there after it", async ({ page, request }) => {
     const film = await seedProject(request, { name: "Typed Reload Film", shots: 1, prompt: "a gate" });
     await openProject(page, film.name, "Shots");

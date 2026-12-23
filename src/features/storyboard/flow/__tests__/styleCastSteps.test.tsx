@@ -140,6 +140,7 @@ function mountStep(Step: (props: FlowStepProps) => ReactNode, p: StoryboardProje
     story: s,
     onTab,
     rerender: () => mounted.rerender(),
+    root: () => tree().props,
     button: (label: string) =>
       all(tree(), (el) => el.type === "button" && text(el.props.children as ReactNode).trim() === label)[0]?.props as
         { onClick: () => void; disabled?: boolean } | undefined,
@@ -185,6 +186,38 @@ describe("the Style step", () => {
     expect(step.story.op.mock.calls).toEqual([["add_reference", { kind: "style", name: "", description: "wood and moss" }]]);
     expect(api.addReference).not.toHaveBeenCalled();
     expect(api.request).toHaveBeenCalledWith("0123456789abcdef", { refId: "r_style", count: 4, prompt: "wood and moss" });
+  });
+
+  it("a double click on Make asks for the pictures once", async () => {
+    const step = mountStep(StyleStep, project());
+    step.textarea().onChange({ target: { value: "wood and moss" } });
+    await flush();
+    step.textarea().onBlur();
+    const make = step.button("Make 4 pictures")!;
+    make.onClick();
+    make.onClick();
+    await flush();
+    await flush();
+    expect(step.story.op).toHaveBeenCalledTimes(1);
+    expect(api.request).toHaveBeenCalledTimes(1);
+  });
+
+  it("two pictures dropped one after the other make one style, before there is one", async () => {
+    let answer: (value: unknown) => void = () => undefined;
+    api.upload.mockResolvedValueOnce({ handle: "upload:one.png" }).mockResolvedValueOnce({ handle: "upload:two.png" });
+    api.addReference.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+    const step = mountStep(StyleStep, project());
+    const drop = () => (step.root().onDrop as (event: unknown) => void)({
+      preventDefault: vi.fn(), stopPropagation: vi.fn(), dataTransfer: { files: [new File(["x"], "own.png", { type: "image/png" })] },
+    });
+    drop();
+    drop();
+    await flush();
+    answer({ project: project({ styles: [ref("r_new")] }) });
+    await flush();
+    await flush();
+    expect(api.addReference).toHaveBeenCalledTimes(1);
+    expect(step.story.op.mock.calls).toEqual(["one", "two"].map((name) => ["add_own_candidate", { refId: "r_new", source: `upload:${name}.png` }]));
   });
 
   it("makes N pictures from the words, then N more; the count chips change N", async () => {
@@ -316,6 +349,17 @@ describe("a character card", () => {
     await flush();
     await flush();
     expect(api.request).toHaveBeenCalledWith("0123456789abcdef", { refId: "r_e", count: 4, prompt: "young elf, green eyes" });
+  });
+
+  it("a double click on Make asks for the pictures once", async () => {
+    const elara = ref("r_e", { name: "Elara", description: "young elf, green eyes" });
+    const card = mountCard(project({ characters: [elara] }), elara);
+    const make = card.button("Make 4 pictures");
+    make.onClick();
+    make.onClick();
+    await flush();
+    await flush();
+    expect(api.request).toHaveBeenCalledTimes(1);
   });
 
   it("warns when no style is picked, and Describe writes the look", async () => {

@@ -31,6 +31,7 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
   const [error, setError] = useState<string | null>(null);
   const [price, setPrice] = useState<CandidatePrice | null>(null);
   const made = useRef(0);
+  const asking = useRef(false); // a double click asks once
   const reload = useRef(story.reload);
   reload.current = story.reload;
 
@@ -91,7 +92,8 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
 
   const start = useCallback(
     async (n: number, prompt: string, ref = refId) => {
-      if (!ref) return false;
+      if (!ref || asking.current) return false;
+      asking.current = true;
       setError(null);
       try {
         const answer = await requestStoryboardCandidates(projectId, { refId: ref, count: n, prompt });
@@ -101,6 +103,8 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
       } catch (err) {
         setError(message(err));
         return false;
+      } finally {
+        asking.current = false;
       }
     },
     [projectId, refId],

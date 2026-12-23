@@ -220,7 +220,7 @@ export function ChatHeader({
           ) : null}
         </div>
         <div className="thread-toolbar-actions">
-          {activeChat && activeChat.messages.length > 0 ? (
+          {activeChat && activeChat.messages.length > 0 && !activeChat.unread ? (
             <ExportMenu chat={activeChat} />
           ) : null}
           {onStartCall ? (

@@ -79,8 +79,9 @@ export function useWorkspace() {
     }));
   }
 
-  async function refreshWorkspace(preferredChatId?: string) {
-    const online = await checkBackend();
+  /** `answers`: the caller asked whether the backend does, just now. */
+  async function refreshWorkspace(preferredChatId?: string, answers = false) {
+    const online = answers || await checkBackend();
     if (!online) {
       try {
         const payload = await getWorkspace();

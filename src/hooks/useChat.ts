@@ -34,6 +34,7 @@ import { CHAT_IMAGE_TYPES } from "../utils/chatImageTypes";
 import { sanitizeSpeculativeSelection } from "../components/runtimeSupport";
 import { readKvStrategyOverride } from "../features/chat/kvStrategyOverride";
 import { putMessageBack } from "../features/chat/messageUndo";
+import { useOpenChatMessages } from "../features/chat/openChat";
 import {
   appendOptimisticTurn,
   followTitle,
@@ -145,6 +146,7 @@ export function useChat(
   // thread counts as busy (Stop cancels it) and the reply is loaded when it is saved.
   const ownStream = activeChat && busySessionIds.includes(activeChat.id) ? activeChat.id : stoppedSessionId;
   const detachedTurn = useDetachedTurn(activeChat, ownStream, (sessionId) => void refreshWorkspace(sessionId));
+  useOpenChatMessages(activeChat, backendOnline, setWorkspace);
   const busySessionId = shownBusyChat(busySessionIds, activeChat?.id, detachedTurn?.sessionId);
   const activeThinkingMode: ChatThinkingMode = activeChat?.thinkingMode === "auto" ? "auto" : "off";
   const activeRuntimeProfile = resolveChatRuntimeProfile(activeChat, launchSettings);

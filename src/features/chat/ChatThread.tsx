@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ReadAloudButton } from "../voice/ReadAloud";
 import { CitationBadge } from "../../components/CitationBadge";
@@ -568,6 +568,8 @@ export function ChatThread({
             </div>
           );
         })
+      ) : activeChat?.unread ? (
+        <ReadingChat key={activeChat.id} />
       ) : (
         <div className="empty-state chat-thread-empty">
           {/* FU-056 follow-up: redirect users with no installed chat
@@ -605,6 +607,21 @@ export function ChatThread({
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** The messages of a chat just opened are on their way, which takes a moment nobody should see. */
+function ReadingChat() {
+  const { t: tCommon } = useTranslation("common");
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 400);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div className="empty-state chat-thread-empty">
+      {slow ? <p role="status">{tCommon("status.loading", { defaultValue: "Loading…" })}</p> : null}
     </div>
   );
 }

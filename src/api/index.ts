@@ -30,7 +30,6 @@ import type {
   VideoGenerationResponse,
   VideoOutputArtifact,
   VideoRuntimeStatus,
-  WorkspaceData,
 } from "../types";
 
 const DEFAULT_API_BASE = (import.meta.env.VITE_CHAOSENGINE_API_BASE as string | undefined) ?? "http://127.0.0.1:8876";
@@ -234,12 +233,13 @@ export async function apiFetch(
 export async function fetchJson<T>(
   path: string,
   timeoutMs = 15000,
-  options: { includeAuth?: boolean } = {},
+  options: { includeAuth?: boolean; accept?: string } = {},
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const headers = options.accept ? { Accept: options.accept } : undefined;
   try {
-    const response = await apiFetch(path, { signal: controller.signal }, options);
+    const response = await apiFetch(path, { signal: controller.signal, headers }, options);
     if (!response.ok) {
       const detail = await readErrorDetail(response, `Request failed with status ${response.status}`);
       throw new Error(detail);
@@ -310,10 +310,6 @@ async function sendJson<T>(method: "POST" | "PATCH" | "DELETE", path: string, bo
   }
   if (timer) clearTimeout(timer);
   return (await response.json()) as T;
-}
-
-export async function getWorkspace(): Promise<WorkspaceData> {
-  return await fetchJson<WorkspaceData>("/api/workspace");
 }
 
 export async function checkBackend(): Promise<boolean> {
@@ -738,6 +734,7 @@ export type {
   UpdateStoragePathResult,
 } from "./admin";
 
+export { getWorkspace } from "./workspace";
 export {
   addMessageVariant,
   cancelChatGeneration,
@@ -755,7 +752,9 @@ export {
   forkChatSession,
   generateChat,
   generateChatStream,
+  getChat,
   listSessionDocuments,
+  searchChats,
   updateSession,
   uploadSessionDocument,
 } from "./chat";

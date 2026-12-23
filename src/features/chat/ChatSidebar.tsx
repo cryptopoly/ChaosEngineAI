@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel";
 import type { ChatSession, WarmModel } from "../../types";
+import { useChatSearch } from "./openChat";
 import { filterSessions } from "./sessionSearch";
 import { BoltIcon, ForkIcon } from "../../components/icons/ActionIcons";
 import { formatFullTime, formatThreadTime, parseSessionTime } from "../../utils/chatTime";
@@ -53,7 +54,8 @@ export function ChatThreadList({
   onDeleteSession,
 }: ChatThreadListProps) {
   const { t } = useTranslation("chat");
-  const filteredChatSessions = filterSessions(sortedChatSessions, searchQuery);
+  const found = useChatSearch(searchQuery);
+  const filteredChatSessions = filterSessions(sortedChatSessions, searchQuery, found);
   return (
     <div className="thread-list-panel">
       <div className="session-search">
@@ -80,7 +82,7 @@ export function ChatThreadList({
           </button>
         ) : null}
       </div>
-      {searchQuery && filteredChatSessions.length === 0 ? (
+      {searchQuery && found && filteredChatSessions.length === 0 ? (
         <p className="muted-text" style={{ fontSize: 12, padding: "8px 4px", margin: 0 }}>
           {t("sidebar.noThreadsMatch", { query: searchQuery, defaultValue: "No threads match \"{query}\"." })}
         </p>

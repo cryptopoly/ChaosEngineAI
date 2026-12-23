@@ -35,6 +35,16 @@ export async function createSession(title?: string): Promise<ChatSession> {
   return result.session;
 }
 
+/** A chat with all its messages: the workspace lists chats without them. */
+export async function getChat(sessionId: string): Promise<ChatSession> {
+  return (await fetchJson<CreateSessionResponse>(`/api/chat/sessions/${encodeURIComponent(sessionId)}`, 60000)).session;
+}
+
+/** The ids of the chats with these words in the title, a message or its reasoning, whatever the case. */
+export async function searchChats(words: string): Promise<string[]> {
+  return (await postJson<{ ids: string[] }>("/api/chat/search", { words })).ids;
+}
+
 /**
  * Phase 2.5: generate a sibling variant for an assistant message
  * using a different (currently-loaded) model. Returns the updated

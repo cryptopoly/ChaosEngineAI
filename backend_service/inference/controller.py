@@ -22,7 +22,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from threading import Event, Lock, RLock, Thread
+from threading import Event, Lock, RLock, Thread, get_ident
 from collections.abc import Callable, Iterator
 from contextlib import suppress
 from typing import Any
@@ -49,6 +49,7 @@ from backend_service import model_event_hooks as _events
 from backend_service.helpers.chat_room import uses_chat_model
 from backend_service.helpers.stop_on_cancel import children_of
 
+from backend_service.inference import capabilities as _checks
 from backend_service.inference._constants import (
     CAPABILITY_CACHE_TTL_SECONDS,
     DEFAULT_LLAMA_TIMEOUT_SECONDS,
@@ -182,6 +183,28 @@ def _mlx_expected_on_this_host() -> bool:
     return sys.platform == "darwin" and platform.machine() == "arm64"
 
 
+def _check_running() -> bool:
+    """Whether another thread is checking the engines right now."""
+    if not _capability_lock.acquire(blocking=False):
+        return True
+    _capability_lock.release()
+    return False
+
+
+def _kept_answer_is_old() -> bool:
+    kept = _checks._capability_cache
+    return kept is not None and time.time() - kept[0] >= CAPABILITY_CACHE_TTL_SECONDS
+
+
+def _names_a_missing_program(found: BackendCapabilities) -> bool:
+    """Whether an engine that was found has been removed since, outside the app."""
+    programs = (
+        found.llamaServerPath, found.llamaServerTurboPath, found.mtplxPythonPath,
+        found.tensorfoldPythonPath, found.tensorfoldNativePath, found.splashPath,
+    )
+    return any(program and not os.path.exists(program) for program in programs)
+
+
 def _triattention_runs_in_process() -> bool:
     """Whether this Python holds TriAttention beside a vLLM its patches work on (0.18 or older)."""
     from cache_compression import registry
@@ -219,6 +242,25 @@ class RuntimeController:
     # the headroom used by ``helpers/system.py::spareHeadroomGb``.
     WARM_POOL_MEMORY_HEADROOM_BYTES = 6 * 1024 * 1024 * 1024
 
+    # The thread that loads a model and the answer it began with, see ``capabilities``.
+    _load_thread: int | None = None
+    _load_capabilities: BackendCapabilities | None = None
+
+    @property
+    def capabilities(self) -> BackendCapabilities:
+        """What this computer can run, as the last check of the engines found it.
+
+        A load keeps the answer it began with. Everybody else hears of a new one at once, but on a busy computer a
+        check can say that MLX does not work, and that must not take the engine away from the load beside it.
+        """
+        return self._load_capabilities if self._load_thread == get_ident() else self._capabilities
+
+    @capabilities.setter
+    def capabilities(self, found: BackendCapabilities) -> None:
+        self._capabilities = found
+        if self._load_thread == get_ident():
+            self._load_capabilities = found
+
     def __init__(self, *, background_probe: bool = False) -> None:
         self.capabilities = _initial_backend_capabilities()
         self.engine: BaseInferenceEngine = MockInferenceEngine(self.capabilities)
@@ -242,6 +284,7 @@ class RuntimeController:
         self._recent_orphaned_workers: list[dict[str, Any]] = []
         self._capability_probe_thread: Thread | None = None
         self._capability_probe_lock = Lock()
+        self._checks_in_background = background_probe
         # Structured model events (D-88); ``ChaosEngineState`` attaches the log.
         self.events: _events.ModelEventLog | None = None
         if background_probe:
@@ -282,6 +325,8 @@ class RuntimeController:
                 capabilities = get_backend_capabilities(force=True)
         except Exception as exc:
             current = self.capabilities
+            if not current.probing:
+                return  # a renewal: what was found before still holds
             capabilities = BackendCapabilities(
                 pythonExecutable=current.pythonExecutable,
                 mlxAvailable=False,
@@ -744,6 +789,39 @@ class RuntimeController:
             self.engine.capabilities = self.capabilities
         return self.capabilities
 
+    def _take_kept_answer(self) -> None:
+        """What a load goes by: the last answer, however old, also while a check runs. A check takes 2 to 30 seconds,
+        more on a busy computer; ``load_model`` has an old answer renewed once the load is over.
+
+        It waits when there is no answer yet (the app has just started) and when an old one names a program that has
+        gone since.
+        """
+        self._load_capabilities = self._capabilities
+        self._load_thread = get_ident()
+        old = _kept_answer_is_old()
+        if self.capabilities.probing or _checks._capability_cache is None or (old and _names_a_missing_program(self.capabilities)):
+            self.refresh_capabilities()
+        elif not old and _capability_lock.acquire(blocking=False):  # no check runs or can begin: this only reads
+            try:
+                self.refresh_capabilities()
+            finally:
+                _capability_lock.release()
+
+    def _checked_beside_this_load(self) -> bool:
+        """Whether a check runs now, or has ended since this load took its answer."""
+        if self._load_thread != get_ident():
+            return False
+        return _check_running() or (
+            _checks._capability_cache is not None and _checks._capability_cache[1] is not self.capabilities
+        )
+
+    def _mlx_works_after_all(self) -> bool:
+        """Look again when the kept answer says that MLX does not work: the check may have been stopped, or have run out
+        of time on a busy computer. The answer of a check that runs already will do."""
+        if self._checked_beside_this_load() and self.refresh_capabilities().mlxUsable:
+            return True
+        return self.refresh_capabilities(force=True).mlxUsable
+
     def _tensorfold_match(
         self,
         *,
@@ -955,14 +1033,16 @@ class RuntimeController:
             return "MTPLX"
         if isinstance(engine, SplashEngine) and self.capabilities.ggufAvailable:
             return "Splash"
-        if isinstance(engine, TensorFoldEngine) and not isinstance(engine, SplashEngine) and self.capabilities.mlxUsable:
+        if isinstance(engine, TensorFoldEngine) and not isinstance(engine, SplashEngine):
             match = self._tensorfold_match(
                 model_ref=model_ref,
                 canonical_repo=canonical_repo,
                 runtime_target=runtime_target,
                 path=path,
             )
-            if match is None or match.tier != "exclusive":
+            if match is not None and match.tier == "exclusive":
+                return None
+            if self.capabilities.mlxUsable or (_mlx_expected_on_this_host() and self._mlx_works_after_all()):
                 return "TensorFold"
         return None
 
@@ -1009,7 +1089,7 @@ class RuntimeController:
         if splash is not None:
             return splash
         if hint == "mlx":
-            if self.capabilities.mlxUsable:
+            if self.capabilities.mlxUsable or self._mlx_works_after_all():
                 # ``has_mtp_heads_strict`` peeks the on-disk safetensors
                 # index for ``mtp_*`` tensor keys when a local path is
                 # known (more reliable than the name-alias map; catches
@@ -1022,11 +1102,6 @@ class RuntimeController:
                     and has_mtp_heads_strict(canonical_repo or model_ref, path)
                 ):
                     return MtplxEngine(self.capabilities)
-                return MLXWorkerEngine(self.capabilities)
-            # The probe result is cached for the session; re-run it once before
-            # refusing, so a probe that was killed at launch does not block
-            # every MLX model until the app restarts.
-            if self.refresh_capabilities(force=True).mlxUsable:
                 return MLXWorkerEngine(self.capabilities)
             reason = self.capabilities.mlxMessage or "MLX is not available in this environment"
             raise RuntimeError(
@@ -1083,7 +1158,7 @@ class RuntimeController:
                 "This is a GGUF model which requires llama-server. "
                 f"Install it: {llama_install_hint()}"
             )
-        if self.capabilities.mlxUsable:
+        if self.capabilities.mlxUsable or (_mlx_expected_on_this_host() and self._mlx_works_after_all()):
             return MLXWorkerEngine(self.capabilities)
         if self.capabilities.ggufAvailable:
             return LlamaCppEngine(self.capabilities)
@@ -1322,6 +1397,9 @@ class RuntimeController:
                 loaded = self._load_model_locked(**kwargs)
             finally:
                 self._inflight_load_key = None
+                self._load_thread = None
+                if self._checks_in_background and _kept_answer_is_old():
+                    self.start_capability_probe()
             self._loaded_key = key
             return loaded
         finally:
@@ -1370,7 +1448,7 @@ class RuntimeController:
         vision: bool = False,
     ) -> LoadedModelInfo:
         _events.emit_resolving(self, model_ref=model_ref, model_name=model_name, cache_strategy=cache_strategy)
-        self.refresh_capabilities()
+        self._take_kept_answer()
         self._loading_progress = None
         self._loading_log_tail = []
 
@@ -1442,7 +1520,7 @@ class RuntimeController:
             self.prune_stale_backend_children()
             return cached_info
 
-        selected_engine = self._select_engine(
+        wanted: dict[str, Any] = dict(
             backend=backend,
             runtime_target=runtime_target,
             path=path,
@@ -1451,6 +1529,14 @@ class RuntimeController:
             speculative_decoding=speculative_decoding,
             cache_strategy=cache_strategy,
         )
+        try:
+            selected_engine = self._select_engine(**wanted)
+        except RuntimeError:
+            if not self._checked_beside_this_load() and not _kept_answer_is_old():
+                raise
+            # The engine may have been installed since: by hand, or a moment ago in Setup.
+            self.refresh_capabilities()
+            selected_engine = self._select_engine(**wanted)
 
         if isinstance(selected_engine, TensorFoldEngine):
             # TensorFold sizes its memory budget from physical RAM and its

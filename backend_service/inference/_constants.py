@@ -29,15 +29,9 @@ STREAM_READ_TIMEOUT_SECONDS = 1800.0
 # The same once the reply has begun: a slow model still sends a token every few seconds. Below the 5 minutes the chat
 # page waits, so the reply so far is saved and the page is told why it ended (BC-03).
 MID_REPLY_SILENCE_SECONDS = 240.0
-# Native-backend capabilities (mlx/llama-server/vLLM/accelerator presence)
-# only change when the user installs something — and every install path
-# (pip / system pkg / cuda-torch / convert / the /api/setup/refresh-
-# capabilities endpoint) calls refresh_capabilities(force=True), which
-# invalidates this cache immediately. So the TTL only governs ambient
-# staleness, not correctness. The old 10 s value was shorter than a single
-# model load+generate (40-70 s), so load_model's refresh_capabilities()
-# re-probed on *every* load — a blocking 17-31 s mlx_lm+mlx+mlx_vlm import
-# subprocess each time (the creep behind the FU-068 probe-timeout bumps).
-# 300 s comfortably spans back-to-back loads in a session while staying
-# fresh enough for the capability UI; installs force-refresh regardless.
+# After this long the answer of the last engine check (MLX, llama-server, vLLM, accelerators) counts as old. It only
+# changes when something is installed or removed: the app checks again by force after everything it installs, updates or
+# removes itself, so this is about what the user does by hand. Nobody waits for the renewal: a load goes by the kept
+# answer, and an old one is checked again once that load is over (``RuntimeController._take_kept_answer``). A check
+# starts Python with MLX and takes 2 to 30 seconds.
 CAPABILITY_CACHE_TTL_SECONDS = 300.0

@@ -87,7 +87,7 @@ ChaosEngineAI is a desktop control plane for running large language models local
 - 🐧 **AppImage + .deb** for Linux, **NSIS installer** for Windows
 - 🎚️ **Adaptive runtime controls** for balancing speed, memory footprint, and quality on local hardware
 - 📈 **Live telemetry** on the dashboard: backend health, engine, loaded model, hardware, warm-pool state
-- 🔮 **DFlash speculative decoding** for faster code and reasoning replies without changing the output (Qwen3, Qwen3.5, LLaMA 3.1, gpt-oss, Kimi families); on Apple Silicon Qwen3-4B runs at about 113 tokens per second against 53 plain, and NVIDIA's Nemotron 3.5 Bolt GGUF downloads with its own drafter (about 62 to about 160 tokens per second on an M4 Max)
+- 🔮 **DFlash speculative decoding** for faster code and reasoning replies, the same at temperature 0 as without it (Qwen3, Qwen3.5, LLaMA 3.1, gpt-oss, Kimi families); on Apple Silicon Qwen3-4B runs at about 113 tokens per second against 53 plain, and NVIDIA's Nemotron 3.5 Bolt GGUF downloads with its own drafter (about 62 to about 160 tokens per second on an M4 Max)
 - 🌳 **DDTree** tree-based speculative decoding — explores multiple draft paths in parallel (models made of plain attention layers; hybrid models such as Qwen3.5 and 3.6 run linear DFlash)
 - 🪄 **MTPLX** Multi-Token Prediction speculative decoding (Apple Silicon) — 1.8-2.2× speedup with zero quality loss for trained-with-MTP models (Qwen3.5/3.6, DeepSeek V3/R1, Qwen3-Coder-Next, Youssofal MTPLX-Optimized variants)
 - 🧵 **TensorFold** exact speculative decoding (Apple Silicon) — every draft is verified against the target, so replies match serial decoding; also the only runtime for architectures stock MLX cannot load (Qwen3.8 Flash Next, GLM-5.3-Flash, DeepSeek-V4-Flash, Ternary Bonsai 2)
@@ -393,7 +393,7 @@ LLM cache strategies are filtered out of the diffusion picker via the `appliesTo
 
 ## Speculative Decoding
 
-ChaosEngineAI ships with three speculative decoding modes that accelerate generation by 1.8-5x with zero quality loss.
+ChaosEngineAI ships with three speculative decoding modes that accelerate generation by 1.8-5x. At temperature 0 the reply is the same as without them. On Apple Silicon, DFlash and DDTree ignore a higher temperature: the reply is always the one temperature 0 gives.
 
 ### DFlash
 

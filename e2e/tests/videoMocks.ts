@@ -26,10 +26,10 @@ export const LTX_MAC = "dgrauet/ltx-2.3-mlx-q4";
 
 /** What the backend says of the small Wan row on an NVIDIA card of this size (it runs offloaded on 16 GB). The one
  * served is for the computer the backend of the test runs on. */
-const WAN_SMALL_FIT: Record<number, { status: string; needGb: number }> = {
-  12: { status: "wont-fit", needGb: 14 },
-  16: { status: "fits", needGb: 11.2 },
-  24: { status: "fits", needGb: 14 },
+const WAN_SMALL_FIT: Record<number, { status: string; needGb: number; inParts?: boolean }> = {
+  12: { status: "wont-fit", needGb: 16.7 },
+  16: { status: "tight", needGb: 12.5, inParts: true },
+  24: { status: "fits", needGb: 16.7 },
 };
 
 export function clip(i: number, extra: Record<string, unknown> = {}) {
@@ -129,7 +129,7 @@ function pcLtxRow(template: Record<string, unknown>, installed: boolean) {
     maxPixels: 1280 * 720,
     nativeSide: 768,
     engineMissing: null, // diffusers, whatever the Mac row it is built from lacks on the backend's own computer
-    fit: { status: "tight", needGb: 22.5, usableGb: 24, headroomPct: 6, reason: "Peak memory 22.5 GB (measured)", basis: "measured" },
+    fit: { status: "tight", needGb: 22.5, usableGb: 24, headroomPct: 6, reason: "Peak memory 22.5 GB (measured)", basis: "measured", inParts: true },
     availableLocally: installed,
     hasLocalData: installed,
     localStatusReason: null,

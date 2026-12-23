@@ -242,9 +242,10 @@ test("new project at 1080p 9:16: the dialog sets the kind and format, the shots 
   await expect(rail(page)).toContainText("Step 1 of 8");
   await stage(page, "Pictures").click();
   await expect(rail(page)).toContainText("Step 5 of 8");
-  // On its own step the step line keeps the reason but leaves Make to the step's card (review m14).
+  // On its own step the step line leaves both Make and the reason to the step's card, which says it once.
+  await expect(page.getByText(/No (image|video) model is installed\./)).toHaveCount(1);
   await expect(rail(page).getByRole("button", { name: "Make the pictures" })).toHaveCount(0);
-  await expect(rail(page).getByRole("note")).toContainText(/No (image|video) model is installed\./);
+  await expect(rail(page).getByRole("note")).toHaveCount(0);
   await openProjectTab(page, "Pictures");
   await expect(page.locator("[data-shot-row]").first()).toContainText("a lantern stall at night");
 });

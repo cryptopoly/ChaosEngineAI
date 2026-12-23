@@ -1088,8 +1088,7 @@ class VideoRuntimeManager:
 
         On Apple Silicon with mlx-video installed, the manager routes
         ``prince-canuma/LTX-2-*`` repos here before falling through to
-        diffusers — see ``generate``. Wan paths still use diffusers MPS
-        until the mlx-video Wan conversion step is bundled.
+        diffusers — see ``generate``. Wan runs on diffusers.
         """
         return self._get_mlx_video().probe().to_dict()
 

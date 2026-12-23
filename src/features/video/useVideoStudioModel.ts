@@ -328,7 +328,6 @@ export function useVideoStudioModel(props: VideoStudioTabProps) {
     fixedSampler,
     fixedSteps,
     ltx2DevSibling,
-    selectedRepo,
     isWanRepo,
     isMlxVideoSubprocessPath,
     availableCacheStrategies,

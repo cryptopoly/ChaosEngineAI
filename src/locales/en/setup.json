@@ -53,18 +53,5 @@
   "cudaTorch": {
     "installComplete": "Install complete — see log{index}",
     "installFailed": "{count, plural, =0 {Install failed — see log} one {Install failed — see log (# attempt)} other {Install failed — see log (# attempts)}}"
-  },
-  "wanRuntime": {
-    "title": "Wan MLX runtime",
-    "ready": "Ready",
-    "inventoryError": "Wan inventory: {error}",
-    "converted": "Converted · routes via mlx-video native",
-    "rawDownload": "Raw download {size} → MLX convert (5-30 min)",
-    "outputLabel": "Output:",
-    "otherRunning": "Another Wan install is running ({repo}). Wait or cancel it first.",
-    "installTitle": "Download raw weights + convert to MLX",
-    "installing": "Installing...",
-    "starting": "Starting...",
-    "install": "Install"
   }
 }

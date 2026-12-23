@@ -673,7 +673,7 @@ class ProbeTests(unittest.TestCase):
             self.assertTrue(engine_presence.installed("sdcpp"))
         for name, target in (("mflux", "backend_service.image_runtime.mflux_engine.is_installed"),
                              ("ltx2-mlx", "backend_service.ltx2_mlx_runtime.is_installed"),
-                             ("mlx-video", "backend_service.mlx_video_wan_convert.is_mlx_video_available"),
+                             ("mlx-video", "importlib.util.find_spec"),
                              ("nunchaku", "backend_service.inference.accelerators.nunchaku_available")):
             for answer in (True, False):
                 with mock.patch(target, return_value=answer):

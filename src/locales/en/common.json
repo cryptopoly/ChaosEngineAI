@@ -865,7 +865,7 @@
     "mlxVideoReady": "mlx-video ready",
     "mlxVideoEngineChip": "Engine: mlx-video",
     "mlxVideoMissingFallback": "mlx-video not installed.",
-    "mlxVideoDescription": "Adds native MLX video generation for Wan2.1 / Wan2.2 / LTX-2 on Apple Silicon — faster than diffusers+MPS once the generation path lands.",
+    "mlxVideoDescription": "Adds native MLX video generation for LTX-2 on Apple Silicon.",
     "installingMlxVideo": "Installing mlx-video...",
     "installMlxVideo": "Install mlx-video",
     "mp4EncoderPrompt": "Video generation needs imageio + imageio-ffmpeg to write mp4 files. Install them into the backend environment now?",

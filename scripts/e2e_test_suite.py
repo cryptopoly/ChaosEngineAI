@@ -724,8 +724,6 @@ def phase_6(cap: Capability) -> PhaseResult:
         ("tensorfold-status", "tensorfold-status"),
         ("mflux-status", "mflux-status"),
         ("ltx2-status", "ltx2-status"),
-        ("wan-status", "wan-status"),
-        ("wan-inventory", "wan-inventory"),
         ("gpu-bundle-info", "gpu-bundle-info"),
         ("gpu-bundle-status", "gpu-bundle-status"),
         ("turbo-update-check", "turbo-update-check"),

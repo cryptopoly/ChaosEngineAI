@@ -136,7 +136,7 @@ _INSTALLABLE_PIP_PACKAGES: dict[str, str] = {
     # would replace the mlx the rest of the app runs on. It installs into its
     # own venv through ``routes/setup/mflux.py`` — see ``_MANUAL_INSTALL_MESSAGES``.
     # Apple Silicon MLX video runtime (Blaizzy/mlx-video, MIT). Subprocess
-    # wrapper in backend_service.mlx_video_runtime routes Wan2.1/2.2/LTX-2
+    # wrapper in backend_service.mlx_video_runtime routes LTX-2
     #
     # IMPORTANT: install from git, not PyPI. The PyPI package named
     # ``mlx-video`` is an unrelated 0.1.0 utilities package (just `load`,
@@ -468,7 +468,7 @@ def refresh_capabilities_endpoint(request: Request) -> dict[str, Any]:
 #
 # Each installer is either a synchronous endpoint that runs a few short
 # pip calls (``cuda_torch``, ``turbo``) or a single-job background pattern
-# (``gpu_bundle``, ``wan_install``: POST kicks off a daemon
+# (``gpu_bundle``: POST kicks off a daemon
 # thread, GET polls status, frontend renders attempt rows via
 # ``InstallLogPanel``). They live in dedicated submodules to keep this
 # file focused; sub-routers are included on ``router`` at the bottom
@@ -479,8 +479,6 @@ def refresh_capabilities_endpoint(request: Request) -> dict[str, Any]:
 #   * ``setup/gpu_bundle.py`` — one-click "Install GPU support" flow:
 #     torch + diffusers + transformers + video runtime deps.
 #   * ``setup/turbo.py`` — llama-server-turbo update-check.
-#   * ``setup/wan_install.py`` — download raw HF Wan checkpoint +
-#     convert weights to MLX. Same pattern, separate job state.
 #
 # The history of why these can't ride on
 # ``/api/setup/install-system-package`` (blocking 600s subprocess
@@ -516,7 +514,6 @@ from backend_service.routes.setup.video_upscale_quality import router as _video_
 from backend_service.routes.setup.vllm_venv import router as _vllm_venv_router
 from backend_service.routes.setup.vllm_venv import start_install_vllm
 from backend_service.routes.setup.vllm_wsl import router as _vllm_wsl_router
-from backend_service.routes.setup.wan_install import router as _wan_install_router
 
 router.include_router(_cuda_torch_router)
 router.include_router(_embedding_model_router)
@@ -538,4 +535,3 @@ router.include_router(_video_upscale_router)
 router.include_router(_video_upscale_quality_router)
 router.include_router(_vllm_venv_router)
 router.include_router(_vllm_wsl_router)
-router.include_router(_wan_install_router)

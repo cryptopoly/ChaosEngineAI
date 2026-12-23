@@ -1063,16 +1063,6 @@ def cmd_tensorfold_status(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_wan_status(args: argparse.Namespace) -> int:
-    _ok(_hit_get(args, "/api/setup/install-mlx-video-wan/status", timeout=10.0))
-    return 0
-
-
-def cmd_wan_inventory(args: argparse.Namespace) -> int:
-    _ok(_hit_get(args, "/api/setup/mlx-video-wan/inventory", timeout=15.0))
-    return 0
-
-
 def cmd_cuda_torch_install(args: argparse.Namespace) -> int:
     # Unlike the other installs this request has no job to poll: it answers when pip is done.
     try:
@@ -1888,8 +1878,6 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("mflux-status").set_defaults(func=cmd_mflux_status)
     s = sub.add_parser("ltx2-install"); s.add_argument("--wait", action="store_true"); s.add_argument("--timeout", type=float, default=900.0); s.set_defaults(func=cmd_ltx2_install)
     sub.add_parser("ltx2-status").set_defaults(func=cmd_ltx2_status)
-    sub.add_parser("wan-status").set_defaults(func=cmd_wan_status)
-    sub.add_parser("wan-inventory").set_defaults(func=cmd_wan_inventory)
     s = sub.add_parser("cuda-torch-install"); s.add_argument("--wait", action="store_true", help="accepted for old scripts; this command always waits"); s.add_argument("--timeout", type=float, default=900.0); s.set_defaults(func=cmd_cuda_torch_install)
     s = sub.add_parser("gpu-bundle-install"); s.add_argument("--wait", action="store_true"); s.add_argument("--timeout", type=float, default=1800.0); s.set_defaults(func=cmd_gpu_bundle_install)
     sub.add_parser("gpu-bundle-status").set_defaults(func=cmd_gpu_bundle_status)

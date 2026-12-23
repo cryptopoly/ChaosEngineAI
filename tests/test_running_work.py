@@ -56,15 +56,14 @@ STARTS = {
         music_weight_copy:start helpers.model_move:start
         helpers.pack_install_job:PackInstallJob.start helpers.pack_install_job:PackInstallJob.run voice_env:_watermark_command
         voice_env:_stop_worker_with_old_packages
-        mlx_video_wan_installer:_run_convert video_upscale.quality_addon:start_install video_upscale.quality_addon:_run
+        video_upscale.quality_addon:start_install video_upscale.quality_addon:_run
         routes.setup.embedding_model:start_install_embedding_model routes.setup.ffmpeg:_start routes.setup.gpu_bundle:start_install_gpu_bundle
         routes.setup.lipsync_score:install_lipsync_score routes.setup.llama_cuda:start_llama_cuda_install
         routes.setup._script_install_job:ScriptInstallJob.start routes.setup._script_install_job:run_install_script
         routes.setup.sdcpp:install_sdcpp routes.setup.splash:start_install routes.setup.system_install:start_job routes.setup.system_install:_run
         routes.setup.tensorfold_native:start_install
         routes.setup.torch_upgrade:start_upgrade_torch routes.setup.video_upscale:install_video_upscale
-        routes.setup.vllm_venv:start_install_vllm routes.setup.vllm_venv:_run routes.setup.vllm_wsl:start_install_vllm_wsl
-        routes.setup.wan_install:start_install_mlx_video_wan""",
+        routes.setup.vllm_venv:start_install_vllm routes.setup.vllm_venv:_run routes.setup.vllm_wsl:start_install_vllm_wsl""",
     "a loaded engine or worker: its load and what it makes are named, between them it only waits": """
         inference.jsonrpc:JsonRpcProcess._running_worker inference.jsonrpc:_Worker.__init__
         inference.llama_cpp_engine:LlamaCppEngine.load_model inference.mtplx_engine:MtplxEngine.load_model
@@ -254,8 +253,8 @@ class RunningWorkTests(unittest.TestCase):
         for where in (("backend_service.not_there", "_JOB"), ("backend_service.not_there.either", "_JOB"), ("backend_service.voice_env", "_GONE")):
             with self.subTest(where), mock.patch.dict(rw.INSTALL_JOBS, {"modelMove": where}):
                 self.assertEqual(rw.running_work(state()), {**IDLE, "unchecked": ["modelMove"]})
-        with mock.patch.dict(rw.INSTALL_JOBS, {"new": ("backend_service.mlx_video_wan_convert", "_JOB")}):
-            sys.modules.pop("backend_service.mlx_video_wan_convert", None)
+        with mock.patch.dict(rw.INSTALL_JOBS, {"new": ("backend_service.ltx2_worker", "_JOB")}):
+            sys.modules.pop("backend_service.ltx2_worker", None)
             self.assertEqual(rw.running_work(state()), IDLE)  # there, but nothing loaded it: it runs nothing
         broken = state(_keep_going=SimpleNamespace())
         self.assertEqual(rw.running_work(broken), {**IDLE, "unchecked": ["chat"]})

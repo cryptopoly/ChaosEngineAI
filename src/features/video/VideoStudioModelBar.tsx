@@ -55,8 +55,6 @@ function RuntimeBanner({ p, m, section }: SectionProps & { section: "facts" | "a
       gpuBundleRestartRequired={m.gpuBundleRestartRequired}
       isMlxVideoVariant={m.isMlxVideoVariant}
       isAppleSiliconHost={m.isAppleSiliconHost}
-      isWanRepo={m.isWanRepo}
-      selectedRepo={m.selectedRepo}
       mp4EncoderMissing={m.mp4EncoderMissing}
       mlxVideoMissing={m.mlxVideoMissing && !(section === "actions" && tooLarge(p))}
       mlxVideoInstalledScaffold={m.mlxVideoInstalledScaffold}

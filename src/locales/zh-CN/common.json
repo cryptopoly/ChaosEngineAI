@@ -865,7 +865,7 @@
     "mlxVideoReady": "mlx-video 就绪",
     "mlxVideoEngineChip": "引擎：mlx-video",
     "mlxVideoMissingFallback": "mlx-video 未安装。",
-    "mlxVideoDescription": "为 Apple Silicon 添加 Wan2.1 / Wan2.2 / LTX-2 的原生 MLX 视频生成 — 一旦生成路径就位，将比 diffusers+MPS 更快。",
+    "mlxVideoDescription": "为 Apple Silicon 添加 LTX-2 的原生 MLX 视频生成。",
     "installingMlxVideo": "正在安装 mlx-video...",
     "installMlxVideo": "安装 mlx-video",
     "mp4EncoderPrompt": "视频生成需要 imageio + imageio-ffmpeg 来写入 mp4 文件。是否立即将它们安装到后端环境？",

@@ -72,9 +72,9 @@ def installed(engine: str) -> bool:
 
             return ltx2_installed()
         if engine == "mlx-video":
-            from backend_service.mlx_video_wan_convert import is_mlx_video_available
+            from importlib.util import find_spec
 
-            return is_mlx_video_available()
+            return bool(find_spec("mlx_video"))
         if engine == "nunchaku":
             from backend_service.inference.accelerators import nunchaku_available
 

@@ -53,18 +53,5 @@
   "cudaTorch": {
     "installComplete": "jom rIn, QonoS yIlegh{index}",
     "installFailed": "{count, plural, =0 {jom luj, QonoS yIlegh} other {jom luj, QonoS yIlegh (# nID)}}"
-  },
-  "wanRuntime": {
-    "title": "Wan MLX jonta'",
-    "ready": "ghuH",
-    "inventoryError": "Wan tetlh: {error}",
-    "converted": "choHlu'ta' · mlx-video lo'",
-    "rawDownload": "ngI' Hal {size} yIlI' → MLX yIchoH (5-30 tup)",
-    "outputLabel": "ngoD:",
-    "otherRunning": "latlh Wan jom QaptaH ({repo}). yIloS pagh yIqIl.",
-    "installTitle": "ngI' Hal yIlI' 'ej MLX yIchoH",
-    "installing": "jomlI'...",
-    "starting": "taghlI'...",
-    "install": "yIjom"
   }
 }

@@ -376,8 +376,6 @@ Install and refresh engines
 | GET | `/api/setup/install-ltx2/status` | Ltx2 Install Status |
 | POST | `/api/setup/install-mflux` | Start Mflux Install |
 | GET | `/api/setup/install-mflux/status` | Mflux Install Status |
-| POST | `/api/setup/install-mlx-video-wan` | Start Install Mlx Video Wan |
-| GET | `/api/setup/install-mlx-video-wan/status` | Install Mlx Video Wan Status |
 | POST | `/api/setup/install-mtplx` | Start Mtplx Install |
 | GET | `/api/setup/install-mtplx/status` | Mtplx Install Status |
 | POST | `/api/setup/install-package` | Install Pip Package |
@@ -399,7 +397,6 @@ Install and refresh engines
 | GET | `/api/setup/llama-server-status` | Llama Server Status |
 | GET | `/api/setup/ltx2-status` | Ltx2 Status |
 | GET | `/api/setup/mflux-status` | Mflux Status |
-| GET | `/api/setup/mlx-video-wan/inventory` | Mlx Video Wan Inventory |
 | GET | `/api/setup/mtplx-status` | Mtplx Status |
 | POST | `/api/setup/refresh-capabilities` | Refresh Capabilities Endpoint |
 | DELETE | `/api/setup/sdcpp` | Remove Sdcpp |

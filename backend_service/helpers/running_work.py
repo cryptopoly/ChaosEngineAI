@@ -29,7 +29,6 @@ INSTALL_JOBS: dict[str, tuple[str, str]] = {
     "vLLM": (_SETUP + "vllm_venv", "_JOB"),
     "vLLM (WSL)": (_SETUP + "vllm_wsl", "_JOB"),
     "LTX-2 MLX": (_SETUP + "ltx2", "_JOB"),
-    "mlx-video (Wan)": (_SETUP + "wan_install", "_WAN_INSTALL_JOB"),
     "embeddingModel": (_SETUP + "embedding_model", "_EMBEDDING_JOB"),
     "lipSyncScore": (_SETUP + "lipsync_score", "_JOB"),
     "videoUpscale": (_SETUP + "video_upscale", "_JOB"),

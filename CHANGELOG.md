@@ -191,6 +191,9 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - API keys are masked on screen (dots and the last 4 characters) with a Reveal control; Copy still copies the real key.
 - Studio estimates scale with size, frames and steps.
 - A llama.cpp request that asks for a JSON schema and offers tools gets the schema and no tool, with a note: the new llama-server refuses the two together.
+- The app's page is ready about twice as fast after a start: it begins with 1.1 MB of script instead of 4 MB, and each tab loads when it is first opened.
+- File sizes are written one way in Settings, exports, projects and the model picker, in thousands like the Finder and the Hub (35 GB, not 32.6 GB), in the app's language. My Models still shows the older figure.
+- Memory warnings and the errors of the image, video, settings and chat screens follow the app's language.
 
 ### Removed
 
@@ -198,6 +201,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Plugins** (backend package, routes, CLI commands, tab); old ids open the Dashboard. **Fine-Tuning** is hidden unless Settings > General > Appearance > Show experimental tabs is on (D-87).
 - The **Logs** tab: Server > Activity replaces it and old ids redirect.
 - **Mochi 1** from the Video Models catalogue: its repository (`genmo/mochi-1-preview`) is no longer on Hugging Face. A copy already downloaded still runs.
+- The install of Wan clips through mlx-video, with the commands `wan-status` and `wan-inventory`: Wan on a Mac runs the way it did. Folders that an earlier version made, `~/.chaosengine/mlx-video-wan` and `~/.chaosengine/mlx-video-wan-raw`, are not used and can be deleted by hand.
 
 ### Security
 

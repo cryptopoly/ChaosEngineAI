@@ -98,18 +98,16 @@ images = [
 diffusion-accel = [
     "diffusers>=0.40.0",
 ]
-# Apple Silicon MLX video runtime (Blaizzy/mlx-video) — MIT. Covers Wan2.1
-# (1.3B/14B), Wan2.2 (T2V-14B, TI2V-5B, I2V-14B), LTX-2 (19B) with T2V, I2V,
-# and A2V. The engine is a subprocess wrapper (like mflux for image), so the
+# Apple Silicon MLX video runtime (Blaizzy/mlx-video), MIT. The app uses it for
+# LTX-2. The engine is a subprocess wrapper (like mflux for image), so the
 # dependency is only pulled in when the user opts into the Mac-native video
 # path on Apple Silicon (FU-009).
 #
 # IMPORTANT: install from GIT, not PyPI. PyPI's ``mlx-video==0.1.0`` is an
 # unrelated 0.1.0 utilities package (just ``load``/``normalize``/``resize``/
-# ``to_float``) — does NOT ship the LTX-2 / Wan / HunyuanVideo generation
-# entrypoints we wrap. Blaizzy's repo lives only on GitHub; pin by branch so
-# new model entries (Wan2.2-Distill, LTX-2.3, etc.) land without needing a
-# PyPI release every time.
+# ``to_float``): it does NOT ship the LTX-2 generation entrypoints we wrap.
+# Blaizzy's repo lives only on GitHub; pin by branch so new model entries
+# (LTX-2.3, etc.) land without needing a PyPI release every time.
 mlx-video = ["mlx-video @ git+https://github.com/Blaizzy/mlx-video.git"]
 # Pinned ffmpeg for joining and mixing films (home-studio plan). imageio-ffmpeg ships a static ffmpeg
 # binary per platform; that binary is a GPL build (see THIRD_PARTY_NOTICES.md), so it is an opt-in

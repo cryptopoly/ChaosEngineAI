@@ -865,7 +865,7 @@
     "mlxVideoReady": "mlx-video 準備完了",
     "mlxVideoEngineChip": "エンジン:mlx-video",
     "mlxVideoMissingFallback": "mlx-video が未インストールです。",
-    "mlxVideoDescription": "Apple Silicon 上で Wan2.1 / Wan2.2 / LTX-2 向けにネイティブ MLX 動画生成を追加します — 生成経路が安定すれば diffusers+MPS より高速です。",
+    "mlxVideoDescription": "Apple Silicon 上で LTX-2 向けにネイティブ MLX 動画生成を追加します。",
     "installingMlxVideo": "mlx-video をインストール中...",
     "installMlxVideo": "mlx-video をインストール",
     "mp4EncoderPrompt": "動画生成には mp4 ファイルを書き出すために imageio と imageio-ffmpeg が必要です。今すぐバックエンド環境にインストールしますか?",

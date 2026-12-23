@@ -17,10 +17,7 @@ export const KNOWN_INSTALLABLE_VIDEO_DEPS: ReadonlySet<string> = new Set([
 // so the Studio can decide when to surface the mlx-video chip without
 // an extra capabilities round-trip. See FU-009 in FOLLOW_UPS.md.
 //
-// Today: LTX-2 prince-canuma pre-converted MLX repos only. Wan2.1/2.2
-// require an explicit ``mlx_video.models.wan_2.convert`` step on raw HF
-// weights (no pre-converted MLX repo today) — until that conversion is
-// bundled, Wan paths use diffusers MPS.
+// LTX-2 prince-canuma pre-converted MLX repos only: Wan runs on diffusers.
 export const MLX_VIDEO_SUPPORTED_REPOS: ReadonlySet<string> = new Set([
   "prince-canuma/LTX-2-distilled",
   "prince-canuma/LTX-2-dev",

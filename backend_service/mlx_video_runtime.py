@@ -7,12 +7,7 @@ weights that have already been converted to MLX format upstream.
 
 SCOPE
 -----
-LTX-2 only. Wan 2.1 / Wan 2.2 via mlx-video also exist upstream but
-require a separate ``mlx_video.models.wan_2.convert`` step on raw HF
-weights (no pre-converted MLX repo today). Until that conversion is
-either bundled or scripted, Wan stays on the diffusers MPS path —
-which is fine for Wan 2.1 1.3B / Wan 2.2 5B, both of which fit comfort-
-ably in unified memory on a 64 GB Mac.
+LTX-2 only. Wan runs on diffusers (MPS) on a Mac.
 
 LTX-2 ships pre-converted at ``prince-canuma/LTX-2-*`` (T2V/I2V/A2V).
 Those repos load directly into ``mlx_video.ltx_2.generate`` via
@@ -50,23 +45,13 @@ from backend_service.video_runtime import (
 )
 
 
-# Statically-supported repos. LTX-2 ships pre-converted on
-# prince-canuma/LTX-2-* and routes through this set unconditionally.
-# Wan-AI raw checkpoints become routable only when their converted MLX
-# artifacts exist on disk (FU-025) — see ``supported_repos()`` for the
-# dynamic union.
-_LTX2_SUPPORTED_REPOS: frozenset[str] = frozenset({
+# The repos this engine runs. LTX-2 ships pre-converted on prince-canuma/LTX-2-*.
+_SUPPORTED_REPOS: frozenset[str] = frozenset({
     "prince-canuma/LTX-2-distilled",
     "prince-canuma/LTX-2-dev",
     "prince-canuma/LTX-2.3-distilled",
     "prince-canuma/LTX-2.3-dev",
 })
-
-# Backwards-compatible alias. Tests + the Setup page used to import
-# ``_SUPPORTED_REPOS`` directly; keep it pointing at the LTX-2 set so
-# their assertions don't break. Callers that want the full dynamic
-# (LTX-2 + converted-Wan) view should use ``supported_repos()``.
-_SUPPORTED_REPOS: frozenset[str] = _LTX2_SUPPORTED_REPOS
 
 # The clip, in the run's own folder.
 _OUTPUT_NAME = "out.mp4"
@@ -83,11 +68,6 @@ _OUTPUT_NAME = "out.mp4"
 # this dict points at the real module path.
 _REPO_ENTRY_POINTS: dict[str, str] = {
     "prince-canuma/LTX-2": "mlx_video.models.ltx_2.generate",
-    # FU-025: Wan2.1/2.2 routes through the converted MLX dir.
-    # The CLI takes ``--model-dir <converted path>`` rather than
-    # ``--model-repo <hf id>``; ``_build_wan_cmd`` resolves the
-    # converted dir from ``mlx_video_wan_convert.output_dir_for(repo)``.
-    "Wan-AI/": "mlx_video.models.wan_2.generate",
 }
 
 
@@ -110,58 +90,17 @@ _LTX2_DISTILLED_STAGE_1_STEPS = 8
 _LTX2_DISTILLED_STAGE_2_STEPS = 3
 
 
-def _converted_wan_repos() -> frozenset[str]:
-    """FU-025: Wan-AI repos whose converted MLX artifacts exist on disk.
-
-    Defers the import of ``mlx_video_wan_convert`` so a missing helper
-    module (very unlikely; same package) doesn't bomb the whole
-    runtime. Each call rescans ``CONVERT_ROOT`` so newly-converted
-    weights show up without a process restart — the lookup is cheap
-    (one ``Path.iterdir`` plus per-entry stat checks).
-    """
-    try:
-        from backend_service import mlx_video_wan_convert
-    except Exception:  # noqa: BLE001 — defensive
-        return frozenset()
-    try:
-        return frozenset(s.repo for s in mlx_video_wan_convert.list_converted())
-    except Exception:  # noqa: BLE001
-        return frozenset()
-
-
-def supported_repos() -> frozenset[str]:
-    """Repo ids the MLX video engine accepts (dynamic).
-
-    Returns the union of:
-    - LTX-2 pre-converted repos (always available when mlx-video is
-      installed)
-    - Wan-AI raw checkpoints whose ``mlx_video_wan_convert`` artifacts
-      exist on disk (FU-025).
-
-    At module level, so a caller can ask for the supported set without an
-    engine. Importing this module loads ``video_runtime`` but not torch.
-    """
-    return _LTX2_SUPPORTED_REPOS | _converted_wan_repos()
-
-
 def _is_mlx_video_repo(repo: str | None) -> bool:
     """Routing helper for the video manager.
 
-    Returns ``True`` only for repos mlx-video supports natively at this
-    moment. The manager still consults ``MlxVideoEngine.probe()`` before
+    Returns ``True`` only for repos mlx-video supports natively. The
+    manager still consults ``MlxVideoEngine.probe()`` before
     dispatching — a supported repo on an Intel Mac must fall through to
     diffusers.
     """
     if not repo:
         return False
-    return repo in supported_repos()
-
-
-def _is_wan_repo(repo: str) -> bool:
-    """FU-025 dispatch helper. ``True`` for any Wan-AI repo whose
-    converted artifact exists on disk; the engine then routes through
-    ``_build_wan_cmd`` instead of the LTX-2 builder."""
-    return repo.startswith("Wan-AI/") and repo in _converted_wan_repos()
+    return repo in _SUPPORTED_REPOS
 
 
 def _resolve_entry_point(repo: str) -> str:
@@ -459,8 +398,7 @@ class MlxVideoEngine:
             expectedDevice="mps",
             message=(
                 "mlx-video ready — LTX-2 generation will route through the "
-                "native MLX backend. Wan paths still use diffusers MPS until "
-                "the mlx-video Wan conversion step is bundled."
+                "native MLX backend."
             ),
             loadedModelRepo=self._loaded_repo,
             deviceMemoryGb=_detect_device_memory_gb("mps"),
@@ -519,13 +457,11 @@ class MlxVideoEngine:
             output_path = workspace / _OUTPUT_NAME
             resolved_seed = _resolve_video_seed(config.seed)
             run_config = replace(config, seed=resolved_seed)
-            snap_note: str | None = None
-            if not _is_wan_repo(config.repo):
-                snapped_w, snapped_h, snap_note = _snap_ltx2_dimensions(
-                    config.width, config.height
-                )
-                if snap_note:
-                    run_config = replace(run_config, width=snapped_w, height=snapped_h)
+            snapped_w, snapped_h, snap_note = _snap_ltx2_dimensions(
+                config.width, config.height
+            )
+            if snap_note:
+                run_config = replace(run_config, width=snapped_w, height=snapped_h)
             cmd = self._build_cmd(run_config, output_path, resolve_aux_files=True)
             start = time.monotonic()
             self._launch(cmd, workspace, on_progress)
@@ -537,21 +473,8 @@ class MlxVideoEngine:
                     f"{output_path}. Check the subprocess log above."
                 )
             data = output_path.read_bytes()
-            is_wan = _is_wan_repo(config.repo)
-            base_note = (
-                self._wan_runtime_note(config.repo)
-                if is_wan
-                else _ltx2_runtime_note(config.repo)
-            )
+            base_note = _ltx2_runtime_note(config.repo)
             runtime_note = f"{snap_note} {base_note}" if snap_note else base_note
-            effective_steps = (
-                config.steps if is_wan
-                else _ltx2_effective_steps(config.repo, config.steps)
-            )
-            effective_guidance = (
-                config.guidance if is_wan
-                else _ltx2_effective_guidance(config.repo, config.guidance)
-            )
             return GeneratedVideo(
                 seed=resolved_seed,
                 bytes=data,
@@ -564,8 +487,8 @@ class MlxVideoEngine:
                 height=run_config.height,
                 runtimeLabel=self.runtime_label,
                 runtimeNote=runtime_note,
-                effectiveSteps=effective_steps,
-                effectiveGuidance=effective_guidance,
+                effectiveSteps=_ltx2_effective_steps(config.repo, config.steps),
+                effectiveGuidance=_ltx2_effective_guidance(config.repo, config.guidance),
             )
         finally:
             shutil.rmtree(workspace, ignore_errors=True)
@@ -582,13 +505,8 @@ class MlxVideoEngine:
         """Compose the ``python -m mlx_video.<entry> --...`` invocation.
 
         Split out so tests can assert the CLI shape without spawning a
-        real subprocess. Wan-AI repos route to ``_build_wan_cmd``
-        because the Wan generate CLI takes ``--model-dir <converted
-        path>`` and a different flag set than LTX-2's
-        ``--model-repo``/``--pipeline``/``--cfg-scale``.
+        real subprocess.
         """
-        if _is_wan_repo(config.repo):
-            return self._build_wan_cmd(config, output_path)
         entry = _resolve_entry_point(config.repo)
         python = _resolve_video_python()
         pipeline_flag = _resolve_pipeline_flag(config.repo)
@@ -640,60 +558,6 @@ class MlxVideoEngine:
         # pipelines ignore the flag (fixed sampler).
         cmd.extend(["--stg-scale", str(config.stgScale)])
         return cmd
-
-    def _build_wan_cmd(
-        self,
-        config: VideoGenerationConfig,
-        output_path: Path,
-    ) -> list[str]:
-        """FU-025: Wan2.1/2.2 generate CLI is shaped differently than
-        LTX-2 (``--model-dir`` instead of ``--model-repo``, no
-        ``--pipeline``, no ``--cfg-scale`` / ``--fps``, single
-        ``--guide-scale`` string that can carry a low,high pair).
-
-        The converted MLX dir comes from
-        ``mlx_video_wan_convert.output_dir_for(repo)`` — runtime
-        resolution is centralised so a future change to the convert
-        layout doesn't fragment across builders.
-        """
-        from backend_service import mlx_video_wan_convert
-
-        entry = _resolve_entry_point(config.repo)
-        python = _resolve_video_python()
-        model_dir = mlx_video_wan_convert.output_dir_for(config.repo)
-        cmd = [
-            python,
-            "-m", entry,
-            "--model-dir", str(model_dir),
-            "--prompt", config.prompt,
-            "--num-frames", str(config.numFrames),
-            "--height", str(config.height),
-            "--width", str(config.width),
-            "--output-path", str(output_path),
-            # Wan generate accepts a string ``low,high`` pair; pass the
-            # configured guidance as a single float and let upstream
-            # default to balanced when it's the canonical 5.0/3.0 pair.
-            "--guide-scale", f"{config.guidance:g}",
-        ]
-        if config.steps and config.steps > 0:
-            cmd.extend(["--steps", str(config.steps)])
-        if config.negativePrompt:
-            cmd.extend(["--negative-prompt", config.negativePrompt])
-        if config.seed is not None:
-            cmd.extend(["--seed", str(config.seed)])
-        if config.scheduler and config.scheduler in {"unipc", "euler", "dpm++"}:
-            cmd.extend(["--scheduler", config.scheduler])
-        return cmd
-
-    def _wan_runtime_note(self, repo: str) -> str:
-        from backend_service.mlx_video_wan_convert import output_dir_for, status_for
-
-        status = status_for(repo)
-        suffix = " (MoE high+low noise experts)" if status.hasMoeExperts else ""
-        return (
-            f"mlx-video subprocess (MLX native, Wan2.x{suffix}, "
-            f"converted at {output_dir_for(repo).name})"
-        )
 
     def _launch(
         self,

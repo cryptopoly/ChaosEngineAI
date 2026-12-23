@@ -44,7 +44,6 @@ pytest tests/ --cov=backend_service --cov=cache_compression --cov=dflash
 | 100.0 | 91 | `backend_service/progress.py` |
 | 98.9 | 91 | `cache_compression/teacache.py` |
 | 98.5 | 67 | `backend_service/helpers/chat_template.py` |
-| 97.9 | 96 | `backend_service/mlx_video_wan_convert.py` |
 | 96.1 | 51 | `backend_service/helpers/cache.py` |
 | 93.6 | 94 | `backend_service/catalog/capabilities.py` |
 | 93.3 | 60 | `backend_service/runtime_paths.py` |

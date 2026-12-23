@@ -1,9 +1,9 @@
 """Agent tools for cloned voices: ``list_cloned_voices`` and ``speak_cloned`` (bodies only).
 
 Registered in ``tools.py`` behind the ``clone`` token scope (``scopes.required_scope``); the scope check runs first,
-then ``clone_allowed`` here. Over ``/mcp`` the origin is always "agent", so even the app's own token needs
-Voice > Settings > Allow agents to use cloned voices (off by default). Agents cannot make a cloned voice: a
-person makes it in the app with the permission tick, the speaker's name and the basis. An agent can only speak
+then ``clone_allowed`` here. Over ``/mcp`` the origin is always "agent", so even the app's own token needs the
+tick "Allow voice cloning" in Settings > Integrations > Agent access (off by default). Agents cannot make a cloned
+voice: a person makes it in the app with the permission tick, the speaker's name and the basis. An agent can only speak
 with a voice that has that stored permission record (its id is the reference, D-28), and each ``speak_cloned``
 call must carry ``permission_confirmed: true``, which goes to the audit log. Output is tagged, watermarked,
 saved to the Voice Library and logged exactly like speech made in the app.
@@ -50,8 +50,7 @@ def _require_allowed(ctx: Any) -> str:
 
     request = getattr(ctx, "request", None)
     origin = safety.request_origin(request) if request is not None else "agent"
-    allowed = safety.clone_allowed(request) if request is not None else safety.agent_cloning_enabled()
-    if not allowed:
+    if request is None or not safety.clone_allowed(request):
         safety.audit("refused", origin=origin, tool=True)
         raise ToolError(safety.REFUSED_MESSAGE)
     return origin
@@ -78,6 +77,7 @@ def speak_cloned(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     scope = project_scope(args)
 
     def run() -> tuple[dict[str, Any], list[str]]:
+        _require_allowed(ctx)  # the box may have been unticked while the job waited for its turn
         with scope:
             item = voice_clone.speak(voice_id, text, model, origin=origin,
                                      permission_confirmed=True)

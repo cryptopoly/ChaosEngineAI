@@ -48,6 +48,10 @@ def make_wav(seconds: float = 0.1, rate: int = 24_000) -> bytes:
     return buffer.getvalue()
 
 
+# The person ticked "Allow voice cloning" for agents (who may clone, with real ticks: test_agent_cloning_lock.py).
+TICKED = mock.patch.object(voice_clone_safety, "_ticked_for_agents", return_value=True)
+
+
 def fake_request(path: str = "/api/voice/clone/speak", host: str = "127.0.0.1", headers: dict | None = None):
     return SimpleNamespace(url=SimpleNamespace(path=path), headers=headers or {}, client=SimpleNamespace(host=host))
 
@@ -171,8 +175,10 @@ class SafetyTests(_DataDir):
         self.assertTrue(voice_clone_safety.clone_allowed(fake_request()))
         self.assertFalse(voice_clone_safety.clone_allowed(fake_request(path="/mcp")))
         self.assertFalse(voice_clone_safety.clone_allowed(fake_request(host="10.0.0.2")))
-        voice_runtime.save_settings({"allowAgentCloning": True})
-        self.assertTrue(voice_clone_safety.clone_allowed(fake_request(path="/mcp")))
+        voice_runtime.save_settings({"allowAgentCloning": True})  # the old setting opens nothing for an agent
+        self.assertFalse(voice_clone_safety.clone_allowed(fake_request(path="/mcp")))
+        with TICKED:
+            self.assertTrue(voice_clone_safety.clone_allowed(fake_request(path="/mcp")))
         self.assertFalse(voice_runtime.DEFAULT_SETTINGS["allowAgentCloning"])
 
 
@@ -452,7 +458,7 @@ class RouteTests(unittest.TestCase):
             # An agent cannot grant itself cloning.
             self.assertEqual(self.client.post("/api/voice/settings", json={"allowAgentCloning": True}, headers=headers).status_code, 403)
         self.assertTrue(self.client.post("/api/voice/settings", json={"allowAgentCloning": True}).json()["allowAgentCloning"])
-        with mock.patch("backend_service.mcp_bridge.access.token_ok", return_value=True):
+        with mock.patch("backend_service.mcp_bridge.access.token_ok", return_value=True), TICKED:
             self.assertEqual(self.client.get("/api/voice/clone/voices", headers=headers).status_code, 200)
             # Allowed now, but speaking still needs the permission confirmation on each call.
             with mock.patch.object(voice_clone, "get_voice", return_value={"id": "1234567890_deadbeef"}):
@@ -493,7 +499,8 @@ class AgentToolTests(_DataDir):
         ctx = SimpleNamespace(request=fake_request(path="/mcp"))
         with self.assertRaises(ToolError):
             voice_clone_tool.list_cloned_voices(ctx, {})
-        voice_runtime.save_settings({"allowAgentCloning": True})
+        TICKED.start()
+        self.addCleanup(TICKED.stop)
         self.assertEqual(voice_clone_tool.list_cloned_voices(ctx, {}), {"voices": []})
         args = {"voice_id": "1234567890_deadbeef", "text": "Hi", "permission_confirmed": True}
         with self.assertRaisesRegex(ToolError, "not found"):

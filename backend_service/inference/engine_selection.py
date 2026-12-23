@@ -127,7 +127,7 @@ def tensorfold_unavailable_message(
         )
     return python_gone_reason("TensorFold", _TENSORFOLD_VENV) or (
         "TensorFold backend requested but not installed. "
-        "Install it from the launch settings or the Setup tab."
+        "Install it from the model's launch settings."
     )
 
 
@@ -211,7 +211,7 @@ def select_tensorfold(
             raise RuntimeError(f"{match.family.title} runs only on TensorFold. {gone}{needs}")
         raise RuntimeError(
             f"{match.family.title} runs only on TensorFold, which is not installed. "
-            f"Install it from the launch settings or the Setup tab, then load the model again.{needs}"
+            f"Install it from the model's launch settings, then load the model again.{needs}"
         )
     return None
 
@@ -240,7 +240,7 @@ def select_splash(
     family = _splash.match_family(canonical_repo, model_ref, target)
     if hint == "splash":
         if not controller.capabilities.splashAvailable:
-            raise RuntimeError("Splash backend requested but not installed. Install it from the launch settings or the Setup tab.")
+            raise RuntimeError("Splash backend requested but not installed. Install it from the model's launch settings.")
         if not _looks_like_gguf(target):
             raise RuntimeError("Splash in ChaosEngineAI serves GGUF files. Pick the GGUF download of this model.")
         if family is None:
@@ -394,7 +394,7 @@ def select_engine(
         if sys.platform == "win32":
             raise RuntimeError(
                 "vLLM backend requested but not installed. On Windows, "
-                "install vLLM into WSL via Diagnostics → WSL2 vLLM bridge."
+                "install vLLM into WSL under Settings > Accelerators > WSL2 vLLM bridge."
             )
         raise RuntimeError(
             "vLLM backend requested but not installed. "

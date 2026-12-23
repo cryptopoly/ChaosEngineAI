@@ -1428,7 +1428,7 @@ class ChaosEngineBackendTests(unittest.TestCase):
         detail_text = detail["message"] if isinstance(detail, dict) else detail
         # Error text must mention the model and point at the fix.
         self.assertIn("nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF", detail_text)
-        self.assertIn("Discover", detail_text)
+        self.assertIn("Chat > Models", detail_text)
         # Crucially: llama-server / the runtime should NEVER be invoked.
         self.assertEqual(self.client.app.state.chaosengine.runtime.load_requests, [])
 

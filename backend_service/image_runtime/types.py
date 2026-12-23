@@ -4,7 +4,7 @@ Three frozen dataclasses every image engine speaks:
 
 - ``ImageRuntimeStatus`` — runtime probe payload (real-engine readiness,
   device, missing deps, GPU memory). Built by
-  ``ImageRuntimeManager.status()`` and surfaced on the Discover panel.
+  ``ImageRuntimeManager.status()`` and shown in Image Studio.
 - ``ImageGenerationConfig`` — request payload (prompt, dims, steps, plus
   every opt-in flag — GGUF / Nunchaku / preview-VAE / distill-LoRA /
   fp8 / cache strategy / sampler / CFG decay). Frozen so the cache

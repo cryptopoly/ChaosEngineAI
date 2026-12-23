@@ -29,7 +29,7 @@ class UpgradeHintTests(unittest.TestCase):
             with mock.patch.object(llama_server.platform, "system", return_value=system):
                 hint = llama_server._upgrade_command()
             text = " ".join(str(value) for value in hint.values()).lower()
-            self.assertIn("cuda llama-server (nvidia)", text)
+            self.assertIn("cuda build for chat models (nvidia)", text)
             self.assertIsNone(hint["command"])
             for manager in ("scoop", "winget", "chocolatey", "curl"):
                 self.assertNotIn(manager, text)

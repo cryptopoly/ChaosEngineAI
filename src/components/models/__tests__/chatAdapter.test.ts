@@ -63,7 +63,7 @@ describe("chat join rule (R1)", () => {
   it("lists a local model with no catalog match as its own installed row", () => {
     const item = makeLibraryItem({
       name: "my-private-finetune",
-      path: "/Users/dan/AI_Models/private/my-private-finetune",
+      path: "/Users/me/AI_Models/private/my-private-finetune",
       sourceKind: "Directory",
       format: "PyTorch",
       backend: null,
@@ -101,7 +101,7 @@ describe("chat join rule (R1)", () => {
   it("keeps a name match without a confirmed identity as two rows, so the catalog row never claims to be installed", () => {
     const item = makeLibraryItem({
       name: "Qwen3-4B-Instruct-GGUF",
-      path: "/Users/dan/AI_Models/other/Qwen3-4B-Instruct-GGUF",
+      path: "/Users/me/AI_Models/other/Qwen3-4B-Instruct-GGUF",
       sourceKind: "Directory",
       format: "GGUF",
       backend: "llama.cpp",
@@ -119,7 +119,7 @@ describe("chat join rule (R1)", () => {
     const variant = { ...qwenGguf, availableLocally: true };
     const item = makeLibraryItem({
       name: "Qwen3-4B-GGUF",
-      path: "/Users/dan/AI_Models/Qwen3-4B-GGUF",
+      path: "/Users/me/AI_Models/Qwen3-4B-GGUF",
       sourceKind: "Directory",
       format: "GGUF",
       backend: "llama.cpp",
@@ -133,7 +133,7 @@ describe("chat join rule (R1)", () => {
   it("merges a folder whose path ends in org/name (the old GGUF directory case)", () => {
     const item = makeLibraryItem({
       name: "Qwen3-4B-GGUF",
-      path: "/Users/dan/AI_Models/lmstudio-community/Qwen3-4B-GGUF",
+      path: "/Users/me/AI_Models/lmstudio-community/Qwen3-4B-GGUF",
       sourceKind: "Directory",
       format: "GGUF",
       backend: "llama.cpp",
@@ -155,7 +155,7 @@ describe("chat join rule (R1)", () => {
     });
     const copy = makeLibraryItem({
       name: "Qwen3-4B-GGUF-copy",
-      path: "/Users/dan/AI_Models/copies/Qwen3-4B-GGUF-copy",
+      path: "/Users/me/AI_Models/copies/Qwen3-4B-GGUF-copy",
       sourceKind: "Directory",
       format: "GGUF",
       backend: "llama.cpp",
@@ -222,7 +222,7 @@ describe("chat status resolution", () => {
     const variant = { ...qwenMlx, sizeGb: 54, availableLocally: true };
     const mirror = makeLibraryItem({
       name: "someuploader/Qwen3-4B-4bit",
-      path: "/Users/dan/.cache/huggingface/hub/models--someuploader--Qwen3-4B-4bit",
+      path: "/Users/me/.cache/huggingface/hub/models--someuploader--Qwen3-4B-4bit",
       broken: true,
       sizeGb: 12,
       brokenReason: "Hugging Face download is incomplete: partial blob files are still present.",
@@ -266,7 +266,7 @@ describe("chat status resolution", () => {
   it("shows a download on one row only: the catalog row of its repo, not a local model that merely resembles it", () => {
     const item = makeLibraryItem({
       name: "Qwen3-4B-Instruct-GGUF",
-      path: "/Users/dan/AI_Models/other/Qwen3-4B-Instruct-GGUF",
+      path: "/Users/me/AI_Models/other/Qwen3-4B-Instruct-GGUF",
       sourceKind: "Directory",
       format: "GGUF",
       backend: "llama.cpp",

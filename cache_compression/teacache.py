@@ -126,8 +126,8 @@ class TeaCacheStrategy(CacheStrategy):
     def availability_reason(self) -> str | None:
         if not _diffusers_available():
             return (
-                "TeaCache needs the diffusers package (install the GPU "
-                "runtime bundle from Setup, or `pip install diffusers`)."
+                "TeaCache needs the diffusers package. Click Install GPU "
+                "runtime in Image Studio or Video Studio."
             )
         if not _FORWARD_PATCHES:
             return (

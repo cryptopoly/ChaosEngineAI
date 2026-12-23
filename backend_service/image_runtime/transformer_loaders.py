@@ -28,6 +28,7 @@ import importlib.util
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.torch_status import GPU_RUNTIME_AGAIN
 from backend_service.image_runtime.device import _windows_cuda_unavailable_message
 from backend_service.image_runtime.repos import (
     _gguf_transformer_class_for_repo,
@@ -93,21 +94,21 @@ def try_load_nf4_flux_transformer(
     if importlib.util.find_spec("bitsandbytes") is None:
         return None, (
             "bitsandbytes missing — FLUX will load in bf16. "
-            "Click Install GPU runtime in Image Studio (it brings it) to enable NF4 quantization "
-            "(turns 8 min/step into ~10 s/step on a 24 GB GPU)."
+            "NF4 quantization turns 8 min/step into ~10 s/step on a 24 GB GPU: "
+            f"to add it, {GPU_RUNTIME_AGAIN}."
         )
     try:
         from diffusers import BitsAndBytesConfig  # type: ignore
     except ImportError:
         return None, (
             "Installed diffusers doesn't expose BitsAndBytesConfig. "
-            "To use NF4 FLUX, re-run Install GPU runtime in Image Studio."
+            f"To use NF4 FLUX, {GPU_RUNTIME_AGAIN}."
         )
     transformer_cls, cls_name = _resolve_flux_transformer_class(local_path)
     if transformer_cls is None:
         return None, (
             f"{cls_name} not in installed diffusers — loading the "
-            "transformer in bf16. To use NF4, re-run Install GPU runtime in Image Studio."
+            f"transformer in bf16. To use NF4, {GPU_RUNTIME_AGAIN}."
         )
 
     try:
@@ -149,21 +150,21 @@ def try_load_int8wo_flux_transformer(
     if importlib.util.find_spec("torchao") is None:
         return None, (
             "torchao missing — FLUX will load in bf16 on MPS. "
-            "Click Install GPU runtime in Image Studio (it brings it) to enable int8 "
-            "quantization (~24 GB → ~12 GB)."
+            "int8 quantization halves it (~24 GB → ~12 GB): "
+            f"to add it, {GPU_RUNTIME_AGAIN}."
         )
     try:
         from diffusers import TorchAoConfig  # type: ignore
     except ImportError:
         return None, (
             "Installed diffusers doesn't expose TorchAoConfig. "
-            "To use int8wo FLUX, re-run Install GPU runtime in Image Studio."
+            f"To use int8wo FLUX, {GPU_RUNTIME_AGAIN}."
         )
     transformer_cls, cls_name = _resolve_flux_transformer_class(local_path)
     if transformer_cls is None:
         return None, (
             f"{cls_name} not in installed diffusers — loading the "
-            "transformer in bf16. To use int8wo, re-run Install GPU runtime in Image Studio."
+            f"transformer in bf16. To use int8wo, {GPU_RUNTIME_AGAIN}."
         )
     try:
         transformer = transformer_cls.from_pretrained(
@@ -218,16 +219,15 @@ def try_load_gguf_transformer(
     """
     if importlib.util.find_spec("gguf") is None:
         return None, (
-            "gguf package missing — click Install GPU runtime in Image Studio to "
-            f"load {gguf_file}. Falling back to the standard transformer."
+            f"gguf package missing — to load {gguf_file}, {GPU_RUNTIME_AGAIN}. "
+            "Falling back to the standard transformer."
         )
     try:
         from diffusers import GGUFQuantizationConfig  # type: ignore
     except Exception as exc:
         return None, (
             f"Installed diffusers cannot load GGUFQuantizationConfig "
-            f"({type(exc).__name__}: {exc}). To use GGUF variants, "
-            "re-run Install GPU runtime in Image Studio."
+            f"({type(exc).__name__}: {exc}). To use GGUF variants, {GPU_RUNTIME_AGAIN}."
         )
 
     transformer_cls_name = _gguf_transformer_class_for_repo(repo)

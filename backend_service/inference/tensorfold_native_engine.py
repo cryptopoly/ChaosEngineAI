@@ -35,7 +35,7 @@ from backend_service.inference._utils import _append_runtime_note, _find_open_po
 from backend_service.inference.base import BackendCapabilities, LoadedModelInfo
 from backend_service.inference.tensorfold_engine import TensorFoldEngine, _emit_progress
 
-_NOT_INSTALLED = "TensorFold (native) is not installed. Install it from the Setup tab."
+_NOT_INSTALLED = "TensorFold (native) is not installed. Install it from the model's launch settings."
 
 # The binary refuses to start the Qwen3.5 family at a window of 4,096 tokens or fewer ("error: InvalidQwenPrompt",
 # RTX 4090, native Linux, 1.4.0 and 1.4.1: 4,128 fails, 4,160 starts). A smaller ask is raised to this and said so.
@@ -141,7 +141,7 @@ class TensorFoldNativeEngine(TensorFoldEngine):
         # Gate: this machine, this binary. The binary's own report wins.
         caps = native.probe_capabilities(binary)
         if caps is None:
-            raise RuntimeError(f"{binary.name} did not answer 'capabilities --json'. Reinstall TensorFold from the Setup tab.")
+            raise RuntimeError(f"{binary.name} did not answer 'capabilities --json'. Reinstall TensorFold from the model's launch settings.")
         self._caps = caps
         gpu = native.read_gpu()
         gate = native.evaluate_gate(
@@ -153,7 +153,7 @@ class TensorFoldNativeEngine(TensorFoldEngine):
         model_dir = resolve_model_dir(path=path, runtime_target=runtime_target, repos=(canonical_repo, model_ref))
         if model_dir is None:
             raise RuntimeError(
-                f"{model_name} is not downloaded. TensorFold serves local checkpoints only; download it from Discover first."
+                f"{model_name} is not downloaded. TensorFold serves local checkpoints only; download it under Chat > Models first."
             )
         if not weights_complete(model_dir):
             raise RuntimeError(

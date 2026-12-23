@@ -36,7 +36,7 @@ const binDest = path.join(stageRoot, "bin");
 const manifestDest = path.join(embeddedResourcesRoot, `runtime-${platformTag}.manifest.json`);
 const archiveDest = path.join(embeddedResourcesRoot, `runtime-${platformTag}.tar.gz`);
 
-// Installers the Setup tab runs as ``bash <backend>/scripts/<name>``. Each route
+// Installers the app's Install buttons run as ``bash <backend>/scripts/<name>``. Each route
 // under backend_service/routes/setup resolves its script next to
 // ``backend_service`` (``parents[3]``), so a packaged build must stage them
 // there; without them every one of those Install buttons failed in a release
@@ -313,7 +313,7 @@ function validateBundledPythonPackages(pythonBinary) {
   if (optionalMissing.length) {
     console.log(
       `[stage-runtime] info: optional packages not bundled (${optionalMissing.join(", ")}). ` +
-      `These install on demand via the Setup page / Image Studio / Video Studio.`,
+      `These install on demand in the app (Image Studio, Video Studio, Settings > Accelerators).`,
     );
   }
   if (requiredMissing.length === 0) {
@@ -370,7 +370,7 @@ function validateBundledProjectImports(pythonBinary) {
 function stageOptionalRuntimePackages(pythonBinary) {
   // Pre-install optional runtime packages into the staged site-packages
   // so that DFlash and TurboQuant work out of the box for new users
-  // without requiring manual pip installs via the Setup page.
+  // without a manual pip install.
   //
   // Each entry: { pipName, importName, platforms? }
   // - pipName: passed verbatim to ``pip install`` (may be a PyPI name or
@@ -477,7 +477,7 @@ function stageLlamaBinaries() {
   // explicitly opted in (e.g. building a Windows installer for diffusers-only
   // testing on a machine that hasn't compiled llama.cpp from source). The
   // installer still bundles the Python runtime and frontend; users can
-  // install llama-server via the Setup page at runtime.
+  // install the CUDA build under Settings > Accelerators, or llama.cpp themselves.
   const allowMissingLlama = process.env.CHAOSENGINE_RELEASE_ALLOW_NO_LLAMA === "1";
   // Opt out of network download (air-gapped builds, CI without internet).
   const disableAutoDownload = process.env.CHAOSENGINE_LLAMA_NO_AUTO_DOWNLOAD === "1";
@@ -512,7 +512,7 @@ function stageLlamaBinaries() {
       );
     }
     warnings.push(
-      `${message} Installer will ship without llama-server; users can install it via the Setup page.`,
+      `${message} Installer will ship without llama-server; GGUF models need the user's own (on a Mac: brew install llama.cpp) or the CUDA build under Settings > Accelerators.`,
     );
     return warnings;
   }

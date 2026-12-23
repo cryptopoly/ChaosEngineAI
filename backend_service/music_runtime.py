@@ -234,33 +234,33 @@ def readiness_error(variant: dict[str, Any]) -> str | None:
         if reason:
             return reason
         if not music_sound_env.is_installed():
-            return "The sounds pack is not installed. Install it from Music > Models."
+            return "The sounds pack is not installed. Install it from Music and Audio > Models."
         if weights_source(variant) is None:
             return (f"{variant['name']} is not downloaded yet ({variant['sizeGb']:.1f} GB). Accept its licence on "
-                    "Hugging Face, then download it from Music > Models.")
+                    "Hugging Face, then download it from Music and Audio > Models.")
         if not music_sound_env.text_encoder_ready(variant):
-            return f"{variant['name']} is missing its text encoder. Download the model again from Music > Models."
+            return f"{variant['name']} is missing its text encoder. Download the model again from Music and Audio > Models."
         return None
     if is_acemusic(variant):
         reason = music_acemusic_env.lane_unavailable_reason()
         if reason:
             return reason
         if not music_acemusic_env.is_installed():
-            return "The ACE Music pack is not installed. Install it from Music > Models."
+            return "The ACE Music pack is not installed. Install it from Music and Audio > Models."
         if weights_source(variant) is None:
-            return f"{variant['name']} is not downloaded yet ({variant['sizeGb']:.1f} GB). Download it from Music > Models."
+            return f"{variant['name']} is not downloaded yet ({variant['sizeGb']:.1f} GB). Download it from Music and Audio > Models."
         return None
     reason = music_env.lane_unavailable_reason()
     if reason:
         return reason
     if not music_env.is_installed():
-        return "The music pack is not installed. Install it from Music > Models."
+        return "The music pack is not installed. Install it from Music and Audio > Models."
     if weights_source(variant) is None:
-        return f"{variant['name']} is not downloaded yet ({variant['sizeGb']:.1f} GB). Download it from Music > Models."
+        return f"{variant['name']} is not downloaded yet ({variant['sizeGb']:.1f} GB). Download it from Music and Audio > Models."
     for repo in variant.get("requires") or []:
         needed = find_music_variant(repo)
         if needed is not None and weights_source(needed) is None:
-            return f"{variant['name']} also needs {needed['name']}. Download it from Music > Models."
+            return f"{variant['name']} also needs {needed['name']}. Download it from Music and Audio > Models."
     return None
 
 

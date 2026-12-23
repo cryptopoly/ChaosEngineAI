@@ -17,6 +17,8 @@ import os
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.torch_status import GPU_RUNTIME_AGAIN
+
 LTX25_REPO = "Lightricks/LTX-2.5-Diffusers"
 
 # Optional pipeline components the app never uses, passed as ``None`` on every LTX-2.5 load (both rows, text and
@@ -90,7 +92,7 @@ def build_text_encoder_quantization_config(torch: Any) -> tuple[Any, str | None]
     if importlib.util.find_spec("bitsandbytes") is None:
         return None, (
             "bitsandbytes is not installed, so the LTX-2.5 text encoder stays bf16 (24 GB in system memory). "
-            "Click Install GPU runtime in Video Studio, and restart the backend."
+            f"To add it, {GPU_RUNTIME_AGAIN}."
         )
     try:
         from transformers import BitsAndBytesConfig  # type: ignore
@@ -129,7 +131,7 @@ def try_load_ltx25_text_encoder_4bit(local_path: str, torch: Any, device: str) -
     if model_cls is None:
         return None, (
             f"The installed transformers has no {architecture} (the class the LTX-2.5 text encoder names): "
-            "re-run Install GPU runtime in Video Studio to upgrade it. The text encoder stays bf16."
+            f"to upgrade it, {GPU_RUNTIME_AGAIN}. The text encoder stays bf16."
         )
     try:
         index = int(torch.cuda.current_device())

@@ -329,7 +329,7 @@ console.log("[6/9] Upstream dependency check...");
   const pinRe = /dflash-mlx\.git@([a-f0-9]+)/;
   const pyprojectPath = path.join(REPO_ROOT, "pyproject.toml");
   const stageRuntimePath = path.join(REPO_ROOT, "scripts", "stage-runtime.mjs");
-  // The Setup tab's in-app installer (routes/setup allowlist) is a third
+  // The app's own installer (routes/setup allowlist) is a third
   // copy — it lagged on f825ffb until 2026-09 and silently disabled DFlash.
   const setupPath = path.join(REPO_ROOT, "backend_service", "routes", "setup", "__init__.py");
   const pyprojectMatch = readFileSync(pyprojectPath, "utf8").match(pinRe);
@@ -349,7 +349,7 @@ console.log("[6/9] Upstream dependency check...");
   }
 
   // TriAttention pin sync. The ``[triattention]``
-  // extra and the Setup tab's in-app installer allowlist each carry the
+  // extra and the app's own installer allowlist each carry the
   // upstream commit; a stale copy would install different code depending on
   // which path the user took.
   const triRe = /WeianMao\/triattention\.git@([a-f0-9]+)/g;

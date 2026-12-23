@@ -72,9 +72,9 @@ class CpuLoadGuardTests(unittest.TestCase):
         self.assertIn("25.0 GB", message)
         self.assertIn("quantised", message)
 
-    def test_nvidia_without_cuda_points_at_the_gpu_runtime(self) -> None:
+    def test_nvidia_without_cuda_points_at_cuda_torch(self) -> None:
         message = cpu_load_refusal(needed_gb=60, available_gb=25, nvidia_present=True)
-        self.assertIn("GPU runtime", message)
+        self.assertIn("Install CUDA torch", message)
 
     def test_a_half_precision_file_counts_twice_and_a_full_one_once(self) -> None:
         for dtype, times in (("BF16", 2), ("F16", 2), ("F32", 1), ("F64", 0.5), ("I64", 1)):

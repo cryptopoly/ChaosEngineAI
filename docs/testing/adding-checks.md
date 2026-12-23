@@ -78,7 +78,7 @@ The Phase 1 DFlash / MTPLX checks model this pattern.
 ## Step 4 — run against a live backend
 
 ```bash
-./scripts/chaosengine-cli serve &
+.venv/bin/python scripts/chaosengine-cli serve &
 ./scripts/e2e_test_suite.py --phases <N>
 ```
 

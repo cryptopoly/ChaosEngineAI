@@ -139,7 +139,6 @@ class CLIParserTests(unittest.TestCase):
             ["video-runtime"],
             ["video-library"],
             ["video-catalog"],
-            ["wan-install"],
             ["wan-status"],
             ["wan-inventory"],
             ["cuda-torch-install"],
@@ -273,7 +272,7 @@ class CLILoadTests(unittest.TestCase):
                     "engine": "mtplx",
                     "loadedModel": {
                         "ref": "Qwen/Qwen3.5-7B",
-                        "path": "/Users/dan/models/qwen",
+                        "path": "/Users/me/models/qwen",
                         "speculativeDecoding": True,
                     },
                     "runtimeNote": "ok",
@@ -358,6 +357,30 @@ class CLICudaTorchInstallTests(unittest.TestCase):
         rc, out, err, _calls = self._run(["cuda-torch-install"], gone)
         self.assertEqual((rc, out), (1, ""))
         self.assertIn("Remote end closed connection", json.loads(err)["error"])
+
+
+class CLITimeoutTests(unittest.TestCase):
+    def test_no_answer_in_time_is_a_plain_error_for_every_command(self) -> None:
+        for argv in (["setup-refresh"], ["status"], ["gpu-bundle-install"]):
+            err = io.StringIO()
+            with self.subTest(argv=argv), mock.patch.object(sys, "stderr", err), \
+                    mock.patch.object(cli.urllib.request, "urlopen", side_effect=TimeoutError("timed out")):
+                with self.assertRaises(SystemExit) as ctx:
+                    cli.main(argv)
+                self.assertEqual(ctx.exception.code, 1)
+                self.assertIn("did not answer in time", json.loads(err.getvalue())["error"])
+
+
+class CLIDocstringTests(unittest.TestCase):
+    def test_every_command_in_the_help_text_exists(self) -> None:
+        """The list named server-start, server-stop and setup-install, which never existed."""
+        listed = cli.__doc__.split("Typed shortcuts", 1)[1].split("All structured output", 1)[0].split(":", 1)[1]
+        listed = listed.replace("(stdio relay for MCP clients)", "")
+        real = next(a for a in cli.build_parser()._actions if hasattr(a, "choices") and isinstance(a.choices, dict)).choices
+        self.assertEqual([word for word in listed.replace("/", " ").split() if word not in real], [])
+
+    def test_bench_takes_the_backends_that_load_takes(self) -> None:
+        self.assertEqual(cli.build_parser().parse_args(["bench", "a/b", "--backend", "vllm"]).backend, "vllm")
 
 
 class CLIPromptTests(unittest.TestCase):

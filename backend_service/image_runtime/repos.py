@@ -54,8 +54,8 @@ def _locate_sdxl_vae_fix_snapshot() -> str | None:
 
     Uses ``snapshot_download(local_files_only=True)`` so a missing snapshot
     returns ``None`` rather than triggering a download mid-generate. Users
-    who want the fp16-fix path opt in by downloading the repo from the
-    Setup page (or via ``huggingface-cli download``); until then the
+    who want the fp16-fix path opt in by downloading the repo
+    themselves (``huggingface-cli download``); until then the
     runtime stays on the existing fp32-on-MPS fallback for SDXL.
     """
     if importlib.util.find_spec("huggingface_hub") is None:

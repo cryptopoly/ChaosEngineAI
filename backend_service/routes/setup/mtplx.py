@@ -53,7 +53,7 @@ def _detect_fan_control() -> dict[str, Any]:
     MTPLX warns ``FAN CONTROL DID NOT TAKE EFFECT`` when ``--max`` runs
     without ThermalForge or TG Pro present, falling back to silent
     operation but losing the fan-boost that lets the GPU hold full
-    clocks for longer. Surface this so the Setup tab can suggest the
+    clocks for longer. Surface this so the app can suggest the
     install rather than silently capping speedup.
     """
     import os as _os

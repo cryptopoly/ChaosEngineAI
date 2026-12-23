@@ -26,6 +26,7 @@ import importlib.util
 import re
 from typing import Any
 
+from backend_service.helpers.torch_status import GPU_RUNTIME_AGAIN
 
 _DIFFUSERS_LAZY_IMPORT_PATTERN = re.compile(
     r"Failed to import (?P<module>diffusers[\w\.]+) because of the following error",
@@ -90,9 +91,8 @@ def _format_torchao_torch_mismatch(torch_info: dict[str, Any]) -> str | None:
             f"({torch_version}). torchao >= 0.10 needs torch >= 2.11 -- "
             "the missing torch.utils._pytree.register_constant attribute "
             "breaks the transformers quantizer import chain, which is what "
-            "stops the T5 text encoder from loading. Re-run Install GPU "
-            "runtime in Video Studio (torch will upgrade) or "
-            "uninstall torchao until torch is updated."
+            "stops the T5 text encoder from loading. To upgrade torch, "
+            f"{GPU_RUNTIME_AGAIN}, or uninstall torchao until torch is updated."
         )
     return None
 
@@ -121,10 +121,13 @@ def _format_cpu_torch_on_cuda_host_warning(torch_info: dict[str, Any]) -> str | 
         f"The installed torch wheel is CPU-only ({version}) even though an "
         "NVIDIA GPU is present. Video generation will run on CPU, which is "
         "unusable for modern video DiTs. Click Install CUDA torch in Video "
-        "Studio (or re-run Install GPU runtime) so the CUDA "
-        "wheel replaces the CPU one. After it lands, click Restart Backend."
+        "Studio so the CUDA wheel replaces the CPU one. After it lands, click Restart Backend."
     )
 
+
+# The packages Video Studio offers as "Install tokenizers" (``video_runtime.defaults._VIDEO_MODEL_DEPS``).
+_TOKENIZERS = frozenset({"ftfy", "sentencepiece", "tiktoken", "protobuf"})
+_INSTALL_TOKENIZERS = "Click Install tokenizers in Video Studio, then click Restart Backend."
 
 # Packages the GPU bundle installs (routes/setup/gpu_bundle.py) that a feature may need and a base venv lacks.
 _GPU_BUNDLE_MODULES = {
@@ -151,12 +154,18 @@ def gpu_bundle_hint(error_text: str) -> str | None:
         for module in pattern.findall(error_text or ""):
             name = module.lower()
             if name in _GPU_BUNDLE_MODULES:
-                return (
-                    f"This feature needs {_GPU_BUNDLE_MODULES[name]}, which is not installed. "
-                    "Click Install GPU runtime in Image Studio or Video Studio (the GPU bundle installs it), "
-                    "then click Restart Backend."
-                )
+                fix = _INSTALL_TOKENIZERS if name in _TOKENIZERS else f"To add it, {GPU_RUNTIME_AGAIN}."
+                return f"This feature needs {_GPU_BUNDLE_MODULES[name]}, which is not installed. {fix}"
     return None
+
+
+def _is_missing(module_name: str) -> bool:
+    """Not installed at all. A ``google`` folder can belong to another package, so protobuf goes by its full name."""
+    name = module_name if module_name == "google.protobuf" else module_name.split(".")[0]
+    try:
+        return importlib.util.find_spec(name) is None
+    except (ImportError, ValueError):
+        return True
 
 
 def diagnose_diffusers_lazy_import_error(error_text: str) -> str | None:
@@ -165,7 +174,7 @@ def diagnose_diffusers_lazy_import_error(error_text: str) -> str | None:
     Returns ``None`` when the error doesn't match the lazy-import wrapper
     pattern (caller should fall back to the raw text). Otherwise returns a
     paragraph that names the real broken dep and points the user at the
-    Setup page action that fixes it.
+    button that fixes it.
     """
     if not error_text:
         return None
@@ -188,7 +197,7 @@ def diagnose_diffusers_lazy_import_error(error_text: str) -> str | None:
             "The backend Python's torch is partially broken -- torch imports "
             "but its CUDA submodule is missing or failed to load (often a "
             "half-installed wheel left over from an interrupted Install CUDA "
-            "torch run). Re-run Install CUDA torch from this banner, then "
+            "torch run). Click Install CUDA torch under Settings > Diagnostics, then "
             "click Restart Backend so the cached broken torch is replaced."
         )
 
@@ -219,13 +228,16 @@ def diagnose_diffusers_lazy_import_error(error_text: str) -> str | None:
         ("transformers", "transformers"),
     ]
     for module_name, friendly_name in chain:
-        if importlib.util.find_spec(module_name.split(".")[0]) is None:
+        if _is_missing(module_name):
+            if friendly_name == "torch":  # without it no engine runs, so the Studios show the button
+                fix = "Click Install GPU runtime in Image Studio or Video Studio, then click Restart Backend."
+            elif friendly_name in _TOKENIZERS:
+                fix = _INSTALL_TOKENIZERS
+            else:
+                fix = f"To add it, {GPU_RUNTIME_AGAIN}."
             return (
                 f"The backend Python is missing {friendly_name}, which "
-                "diffusers needs to load the T5 text encoder. Open Settings "
-                f"> Setup and click Install {friendly_name.split(' ')[0]} "
-                "(or re-run Install GPU runtime to repair the whole stack), "
-                "then click Restart Backend."
+                f"diffusers needs to load the T5 text encoder. {fix}"
             )
         probe_error = _probe_module_import_error(module_name)
         if probe_error:
@@ -233,8 +245,7 @@ def diagnose_diffusers_lazy_import_error(error_text: str) -> str | None:
                 f"The backend Python could not import {friendly_name}: "
                 f"{probe_error}. This is what's blocking the T5 text encoder "
                 "(and therefore CogVideoX, Wan, LTX, and HunyuanVideo). "
-                "Re-run Install GPU runtime in Video Studio to "
-                "rebuild the dependency chain, then click Restart Backend."
+                f"To rebuild the dependency chain, {GPU_RUNTIME_AGAIN}."
             )
 
     # Probes all passed but diffusers still failed -- surface the original

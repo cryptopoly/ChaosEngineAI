@@ -219,7 +219,7 @@ def _live(suite: Any, exe: str) -> tuple[str, str, dict[str, Any]]:
         return "fail", "the running backend has no /api/video/upscale routes (an older build)", {}
     catalog = _json(status, raw)
     if not catalog.get("addonInstalled"):
-        return "skip", "the video upscale add-on is not installed (Setup > Install video upscale)", {}
+        return "skip", "the video upscale add-on is not installed (Install the video upscaler, on the video upscale page)", {}
     ready = [row for row in catalog.get("models", []) if row.get("installed") and (row.get("fit") or {}).get("status") != "wont-fit"]
     if not ready:
         return "skip", "no video upscale model is downloaded (or none fits this machine)", {}

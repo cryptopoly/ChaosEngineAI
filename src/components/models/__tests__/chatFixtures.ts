@@ -50,7 +50,7 @@ export function makeChatFamily(overrides: Partial<ModelFamily> = {}, variants?: 
 export function makeLibraryItem(overrides: Partial<LibraryItem> = {}): LibraryItem {
   return {
     name: "mlx-community/Qwen3-4B-4bit",
-    path: "/Users/dan/.cache/huggingface/hub/models--mlx-community--Qwen3-4B-4bit",
+    path: "/Users/me/.cache/huggingface/hub/models--mlx-community--Qwen3-4B-4bit",
     format: "MLX",
     sourceKind: "HF cache",
     quantization: "4-bit",

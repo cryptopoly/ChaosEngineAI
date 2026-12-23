@@ -41,7 +41,7 @@ from backend_service.inference.tensorfold_engine import (
     _latest_server_line,
 )
 
-_NOT_INSTALLED = "Splash is not installed. Install it from the launch settings or the Setup tab."
+_NOT_INSTALLED = "Splash is not installed. Install it from the model's launch settings."
 
 
 class SplashEngine(TensorFoldEngine):

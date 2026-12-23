@@ -1,7 +1,7 @@
 """The one ffmpeg lookup, its filter list, its version, and a stderr-based probe.
 
-Lookup order (``find_ffmpeg``): ``CHAOSENGINE_FFMPEG`` (dev), a file the user chose in Setup, the app-managed
-download (``~/.chaosengine/bin/ffmpeg/<version>/``), then ``imageio-ffmpeg`` from the Setup install. A
+Lookup order (``find_ffmpeg``): ``CHAOSENGINE_FFMPEG`` (dev), a file the user chose in Studio Projects, the app-managed
+download (``~/.chaosengine/bin/ffmpeg/<version>/``), then ``imageio-ffmpeg`` from the app's own install. A
 program on ``PATH`` is used only when a caller asks for it (``allow_path``); Storyboard renders never do,
 because they depend on a known build with known filters. When nothing is found ``ffmpeg_exe`` raises
 ``FfmpegMissing`` and the routes answer with a code that the app turns into its "Video tools are needed" prompt.
@@ -29,7 +29,7 @@ PROTOCOLS = "file,pipe"
 INSTALL_ACTION = "install-ffmpeg"
 
 _INSTALL_HINT = (
-    "Video tools are needed. Open Settings > Diagnostics and choose Install video tools (or choose an ffmpeg file), "
+    "Video tools are needed. Open Settings > Accelerators and choose Install video tools, "
     "then try again."
 )
 
@@ -67,7 +67,7 @@ def downloaded_exe() -> Path | None:
 
 
 def custom_exe() -> Path | None:
-    """An ffmpeg file the user chose in Setup (``custom`` holds its path)."""
+    """An ffmpeg file the user chose in Studio Projects (``custom`` holds its path)."""
     try:
         text = (managed_dir() / "custom").read_text(encoding="utf-8").strip()
     except OSError:
@@ -267,8 +267,8 @@ def h264_encoder() -> str:
     name = _h264_for(exe, os.environ.get("CHAOSENGINE_VIDEO_ENCODER", "").strip())
     if name is None:
         raise RuntimeError(
-            "This ffmpeg has no usable H.264 encoder. Install video tools from Settings > Diagnostics (the imageio-ffmpeg build "
-            "includes libx264), or choose a different ffmpeg file."
+            "This ffmpeg has no usable H.264 encoder. Under Settings > Accelerators click Remove, then Install video tools (that "
+            "build includes libx264)."
         )
     return name
 
@@ -279,7 +279,7 @@ def h264_args(preview: bool, *, width: int | None = None, height: int | None = N
 
 
 def ffmpeg_info() -> dict[str, Any]:
-    """Status for the Setup row: where ffmpeg came from, its version, licence line, and H.264 encoder."""
+    """Status for the video tools row in Settings > Accelerators: where ffmpeg came from, its version, licence line, and H.264 encoder."""
     found = find_ffmpeg()
     if found is None:
         return {"installed": False, "path": None, "source": None, "version": None, "licence": None, "encoder": None}

@@ -82,7 +82,7 @@ if curl -s -m 2 "http://127.0.0.1:$PORT/api/health" > /dev/null 2>&1; then
     fail "E2E smoke — see report in ~/.chaosengine/test-results/"
   fi
 else
-  warn "E2E smoke skipped — backend not running on :$PORT. Start ./scripts/chaosengine-cli serve then re-run."
+  warn "E2E smoke skipped — backend not running on :$PORT. Start .venv/bin/python scripts/chaosengine-cli serve then re-run."
 fi
 echo
 

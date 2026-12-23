@@ -358,11 +358,11 @@ class Ltx2MlxVideoEngine:
 
         pack = _local_snapshot(config.repo)
         if pack is None:
-            raise RuntimeError(f"{config.modelName} is not downloaded. Download it from Video Discover first.")
+            raise RuntimeError(f"{config.modelName} is not downloaded. Download it under Video > Models first.")
         missing = missing_pack_files(pack, config.repo)
         if missing:
             raise RuntimeError(
-                f"{config.modelName} is incomplete (missing {', '.join(missing)}). Download it again from Video Discover."
+                f"{config.modelName} is incomplete (missing {', '.join(missing)}). Download it again under Video > Models."
             )
         gemma: Path | None = None
         text_encoder_repo = gemma_repo(config.repo)
@@ -370,7 +370,7 @@ class Ltx2MlxVideoEngine:
             gemma = _local_snapshot(text_encoder_repo)
             if gemma is None or not (gemma / "model.safetensors.index.json").exists():
                 raise RuntimeError(
-                    f"The text encoder {text_encoder_repo} is not downloaded. Download {config.modelName} again from Video Discover."
+                    f"The text encoder {text_encoder_repo} is not downloaded. Download {config.modelName} again under Video > Models."
                 )
 
         from backend_service.progress import PHASE_LOADING, VIDEO_PROGRESS

@@ -20,9 +20,12 @@ keep working.
 from __future__ import annotations
 
 import json
+import os
 import platform
 import subprocess
+import sys
 import threading
+from pathlib import Path
 from typing import Any
 
 
@@ -31,6 +34,27 @@ _CUDA_WHEEL_HINT = (
     "pip install --upgrade --force-reinstall torch "
     "--index-url https://download.pytorch.org/whl/cu124"
 )
+
+
+def cli_command(arguments: str) -> str:
+    """``chaosengine-cli`` as a line to paste into a terminal. No install puts the script on the path, so this names the
+    running Python and the script with their folders, and the port of this app."""
+    script = Path(__file__).resolve().parents[2] / "scripts" / "chaosengine-cli"
+    line = f'"{sys.executable}" "{script}" --port {os.environ.get("CHAOSENGINE_PORT") or 8876} {arguments}'
+    if sys.platform == "linux" and os.environ.get("CHAOSENGINE_EMBEDDED_RUNTIME"):
+        # The Python inside the Linux app finds its own library by this alone; the app sets it for the backend too.
+        line = f'LD_LIBRARY_PATH="{Path(sys.prefix) / "lib"}" {line}'
+    return line
+
+
+# What to do about a missing or broken package of an engine that does run. The Studios show Install GPU runtime only while
+# it cannot run at all; this starts the same install. ``tests/test_install_hints.py`` has who shows which button when.
+# PowerShell does not run a line that starts with a quoted path, so on Windows it is Command Prompt.
+GPU_RUNTIME_AGAIN = (f"run {cli_command('gpu-bundle-install --wait')} in "
+                     f"{'Command Prompt' if sys.platform == 'win32' else 'a terminal'}, then click Restart Backend")
+# The same for a text that must not carry folder names (the errors a film stores, ``storyboard.media.scrub``).
+GPU_RUNTIME_AGAIN_NO_FOLDERS = (
+    "make something with the same model in Image Studio or Video Studio: the message there has the command to run")
 
 # Cached torch availability — see ``gpu_status_snapshot``. Cleared after a
 # successful GPU bundle install via ``reset_torch_status_cache``.
@@ -59,7 +83,6 @@ def torch_install_warning() -> str | None:
     flow on Windows, so we read ``torch/version.py`` from disk instead.
     """
     import importlib.util
-    from pathlib import Path
 
     from backend_service.helpers.gpu import nvidia_gpu_present
 

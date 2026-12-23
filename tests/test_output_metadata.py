@@ -63,9 +63,9 @@ class OutputMetadataTests(unittest.TestCase):
     def test_input_image_paths_are_reduced_to_file_names(self):
         got = generation_settings({
             "prompt": "x",
-            "startImagePath": "/Users/dan/secret/photo.jpg",
+            "startImagePath": "/Users/me/secret/photo.jpg",
             "endImagePath": "C:\\Users\\dan\\end.png",
-            "referenceImagePaths": ["/Users/dan/a/ref1.png", "/tmp/ref2.webp"],
+            "referenceImagePaths": ["/Users/me/a/ref1.png", "/tmp/ref2.webp"],
         })
         self.assertEqual(got["startImagePath"], "photo.jpg")
         self.assertEqual(got["endImagePath"], "end.png")

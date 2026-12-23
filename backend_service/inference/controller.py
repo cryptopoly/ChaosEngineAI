@@ -831,7 +831,7 @@ class RuntimeController:
         except RuntimeError:
             if not self._checked_beside_this_load() and not _kept_answer_is_old():
                 raise
-            # The engine may have been installed since: by hand, or a moment ago in Setup.
+            # The engine may have been installed since: by hand, or a moment ago from the app.
             self.refresh_capabilities()
             selected_engine = self._select_engine(**wanted)
 

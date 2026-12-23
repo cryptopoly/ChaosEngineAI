@@ -9,7 +9,7 @@ computer's GPU by ``voice_gpu`` before a request runs. Repos, licences and file 
 Every row pins a full Hugging Face ``revision`` (the repo's commit on 2026-11-20, FU-271) and the download fetches
 exactly it (``voice_runtime.stt_repo_revision``), so a repo change upstream cannot change what users run until this
 table changes. Bump a revision with the model's notes, after a run on the new files. ``ALIGNER`` is the forced aligner
-that gives the audio-LLM rows their word timings (FU-270); it is not a dictation model, so the Dictation models panel
+that gives the audio-LLM rows their word timings (FU-270); it is not a dictation model, so the Speech to text panel
 shows it as its own small "Word timings" download (``voice_runtime.aligner_row``, D-101).
 
 ``voice_runtime`` merges these into its catalogue: ``GPU_STT_MODELS`` are new rows, ``GPU_STT_SOURCES`` adds a GPU
@@ -70,7 +70,7 @@ ALIGNER: dict[str, Any] = {
 }
 
 
-# New rows, in the order the Dictation models panel lists them (the first with ``default`` that is downloaded becomes
+# New rows, in the order the Speech to text panel lists them (the first with ``default`` that is downloaded becomes
 # the default on this lane; ``voice_runtime.list_stt_models``).
 GPU_STT_MODELS: list[dict[str, Any]] = [
     {

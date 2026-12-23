@@ -4,7 +4,7 @@ Whole workflows to copy. Each one needs a running backend on `127.0.0.1:8876`: t
 [headless install](../getting-started/headless-install.md).
 
 The examples with `Qwen/Qwen3-4B` and `Qwen/Qwen3-8B` are written for a Mac (MLX). On Linux with an NVIDIA card and
-vLLM, add `--backend vllm` to `load`. Elsewhere, and for `bench` on Linux and Windows, use a GGUF repository.
+vLLM, add `--backend vllm` to `load` and `bench`. Elsewhere, use a GGUF repository.
 
 ## Check a new install
 

@@ -1646,7 +1646,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "runtimeFootprintMpsGb": 119.9,
         "runtimeFootprintCpuGb": 119.9,
         "recommendedResolution": "1024x1024",
-        "note": "Tracked Qwen edit lane so Image Discover can surface newer editing-capable models too.",
+        "note": "Tracked Qwen image editing release.",
         "gated": False,
         "licence": licences.APACHE_2_0,
         "pipelineTag": "image-to-image",

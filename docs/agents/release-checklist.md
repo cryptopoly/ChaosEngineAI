@@ -18,7 +18,7 @@ It is not for every edit, commit or PR. Outside a release, run only the part you
 Everything else follows the everyday test rule in [CLAUDE.md](../../CLAUDE.md#tests).
 
 ## 1. Tests
-- [ ] `cd /Users/dan/ChaosEngineAI && .venv/bin/python -m pytest tests/ -q` — all Python tests pass
+- [ ] `.venv/bin/python -m pytest tests/ -q` — all Python tests pass
 - [ ] `npm test` — all TypeScript tests pass
 - [ ] `npx tsc --noEmit` — no type errors
 - [ ] `./scripts/e2e_test_suite.py --smoke` — fast smoke (≤60s) confirms backend + CLI surface intact

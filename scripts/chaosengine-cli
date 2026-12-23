@@ -13,10 +13,10 @@ Two layers:
      tensorfold-install / tensorfold-status / mflux-install / mflux-status / ltx2-install / ltx2-status
      download / convert / search / hub-search / list-weights
      session-create / session-delete / session-fork / session-variant
-     server-start / server-stop / server-status / server-logs / server-events
+     serve / server-status / server-shutdown / server-logs / server-events
      image-generate / image-progress / image-cancel / image-outputs
      video-generate / video-progress / video-cancel / video-outputs
-     setup-install / setup-refresh / wan-install
+     setup-install-package / setup-install-system-package / setup-refresh
      cuda-torch-install / gpu-bundle-install / turbo-update-check
      diagnostics-snapshot / diagnostics-log-tail / diagnostics-reextract
      gpu-status / cache-preview
@@ -29,13 +29,13 @@ All structured output → stdout as JSON (composable with ``jq``); errors → st
 Exit 0 on success, non-zero on failure.
 
 Examples:
-    scripts/chaosengine-cli serve &
+    .venv/bin/python scripts/chaosengine-cli serve &
     scripts/chaosengine-cli routes --filter /api/images
     scripts/chaosengine-cli status | jq .runtime.state
     scripts/chaosengine-cli load Youssofal/Qwen3.6-27B-MTPLX-Optimized-Speed --spec
     scripts/chaosengine-cli prompt "hi" --stream --metrics
     scripts/chaosengine-cli chat Youssofal/Qwen3.6-27B-MTPLX-Optimized-Speed
-    scripts/chaosengine-cli image-generate "neon city skyline" --model FLUX.1-schnell --steps 4
+    scripts/chaosengine-cli image-generate "neon city skyline" --model black-forest-labs/FLUX.1-schnell --steps 4
     scripts/chaosengine-cli call POST /api/setup/install-package --body '{"package":"sageattention"}'
 """
 
@@ -1063,14 +1063,6 @@ def cmd_tensorfold_status(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_wan_install(args: argparse.Namespace) -> int:
-    body = {"repo": args.repo} if args.repo else {}
-    _hit_post(args, "/api/setup/install-mlx-video-wan", body=body, timeout=30.0)
-    if not args.wait:
-        return cmd_wan_status(args)
-    return _poll_install(args, "/api/setup/install-mlx-video-wan/status", label="wan")
-
-
 def cmd_wan_status(args: argparse.Namespace) -> int:
     _ok(_hit_get(args, "/api/setup/install-mlx-video-wan/status", timeout=10.0))
     return 0
@@ -1123,7 +1115,8 @@ def cmd_setup_install_system_package(args: argparse.Namespace) -> int:
 
 
 def cmd_setup_refresh(args: argparse.Namespace) -> int:
-    _ok(_hit_post(args, "/api/setup/refresh-capabilities", timeout=30.0))
+    # The backend starts each engine's own Python to ask what it can do: over 30 s on a busy or cold computer.
+    _ok(_hit_post(args, "/api/setup/refresh-capabilities", timeout=180.0))
     return 0
 
 
@@ -1811,7 +1804,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("ref")
     s.add_argument("--prompt", default="Write a one-paragraph summary of speculative decoding.")
     s.add_argument("--path", default=None)
-    s.add_argument("--backend", default="auto", choices=["auto", "mlx", "gguf", "llama.cpp"])
+    s.add_argument("--backend", default="auto", choices=["auto", "mlx", "gguf", "llama.cpp", "vllm"])
     s.add_argument("--spec", action="store_true")
     s.add_argument("--context", type=int, default=8192)
     s.add_argument("--runs", type=int, default=3)
@@ -1895,7 +1888,6 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("mflux-status").set_defaults(func=cmd_mflux_status)
     s = sub.add_parser("ltx2-install"); s.add_argument("--wait", action="store_true"); s.add_argument("--timeout", type=float, default=900.0); s.set_defaults(func=cmd_ltx2_install)
     sub.add_parser("ltx2-status").set_defaults(func=cmd_ltx2_status)
-    s = sub.add_parser("wan-install"); s.add_argument("--repo", default=None); s.add_argument("--wait", action="store_true"); s.add_argument("--timeout", type=float, default=3600.0); s.set_defaults(func=cmd_wan_install)
     sub.add_parser("wan-status").set_defaults(func=cmd_wan_status)
     sub.add_parser("wan-inventory").set_defaults(func=cmd_wan_inventory)
     s = sub.add_parser("cuda-torch-install"); s.add_argument("--wait", action="store_true", help="accepted for old scripts; this command always waits"); s.add_argument("--timeout", type=float, default=900.0); s.set_defaults(func=cmd_cuda_torch_install)
@@ -1992,7 +1984,10 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    return int(args.func(args) or 0)
+    try:
+        return int(args.func(args) or 0)
+    except TimeoutError:
+        _die("The backend did not answer in time. It may still be busy with this; see `server-logs`.")
 
 
 if __name__ == "__main__":

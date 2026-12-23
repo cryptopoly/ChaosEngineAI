@@ -269,7 +269,7 @@ def skip_reason(cell: MatrixCell, caps: BackendCapabilities, *, quick: bool) -> 
         # Phase 8) — if neither route serves vLLM, the skip reason
         # depends on the platform so the user gets the right next step.
         # The runner doesn't know the OS, so name both paths.
-        return "vLLM not available (install via Diagnostics → WSL2 vLLM bridge on Windows, or pip install vllm on Linux+CUDA)"
+        return "vLLM not available (install via Settings > Accelerators > WSL2 vLLM bridge on Windows, or pip install vllm on Linux+CUDA)"
 
     canonical = {"chaosengine": "turboquant", "rotorquant": "turboquant"}.get(
         cell.strategy, cell.strategy,

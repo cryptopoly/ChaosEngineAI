@@ -94,8 +94,8 @@ def _auto_class(family: str) -> Any:
         return getattr(transformers, names[family])
     except AttributeError as exc:  # an older Transformers on the path
         raise RuntimeError(
-            f"Transformers {transformers.__version__} cannot run this model. Untick and tick \"More speech-to-text "
-            "models on the NVIDIA GPU\" under Voice runtime > Add-ons to update it."
+            f"Transformers {transformers.__version__} cannot run this model. Untick and tick \"More accurate speech "
+            "to text on this GPU\" under Voice setup > Choose parts to update it."
         ) from exc
 
 

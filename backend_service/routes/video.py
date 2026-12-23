@@ -321,7 +321,7 @@ def preload_video_model(request: Request, body: VideoRuntimePreloadRequest) -> d
         # transformers / torchao / torch versions don't agree -- the user
         # sees "Could not import module 'T5EncoderModel'" with no actionable
         # next step. Probe the suspected dep chain and rewrite the message
-        # with the actual missing/broken module + a Setup-page hint.
+        # with the actual missing/broken module and how to repair it.
         from backend_service.helpers.video_runtime_diagnostics import (
             diagnose_diffusers_lazy_import_error,
         )

@@ -70,7 +70,7 @@ def run(cap: Any, suite: Any):
     def real_encode():
         status = state.get("status")
         if not status or not status.get("installed"):
-            return "skip", "no ffmpeg installed on this machine (Setup > Install video tools)", {}
+            return "skip", "no ffmpeg installed on this machine (Settings > Accelerators > Install video tools)", {}
         from backend_service.storyboard import encoders
 
         encoder = status.get("encoder")

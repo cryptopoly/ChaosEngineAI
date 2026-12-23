@@ -14,7 +14,7 @@ Design points to know before changing this file:
 
 * The server is started on a *local directory* with ``HF_HUB_OFFLINE=1``.
   Handed a bare repo id it would download weights itself; downloads stay in
-  Discover/Library, honour the relocated-cache setting and show progress
+  Chat > Models, honour the relocated-cache setting and show progress
   there. The one thing this engine fetches is the small optional draft model.
 * ``--snapshot-dir none`` keeps prefix snapshots in memory. The default
   writes multi-GB snapshots under ``~/.cache`` on every model swap.
@@ -91,7 +91,7 @@ _SERVER_LOG_PREFIX = "[tensorfold]"
 
 def _not_installed() -> str:
     return python_gone_reason("TensorFold", _TENSORFOLD_VENV) or (
-        "TensorFold is not installed. Install it from the launch settings or the Setup tab.")
+        "TensorFold is not installed. Install it from the model's launch settings.")
 
 
 class _ReplyBudgetError(RuntimeError):
@@ -366,7 +366,7 @@ class TensorFoldEngine(BaseInferenceEngine):
         if model_dir is None:
             raise RuntimeError(
                 f"{model_name} is not downloaded. TensorFold serves local checkpoints only — "
-                "download it from Discover first."
+                "download it under Chat > Models first."
             )
         if not weights_complete(model_dir):
             raise RuntimeError(

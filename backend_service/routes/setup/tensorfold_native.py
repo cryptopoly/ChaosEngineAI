@@ -11,7 +11,7 @@ only), so there the install either adopts a binary the user built from source
 
 ``GET /api/setup/tensorfold-native-status`` returns the capability gate (GPU,
 driver, free VRAM, the binary's own report) and the model registry, so the
-Setup page offers the engine where it works and says why where it does not.
+launch settings offer the engine where it works and say why where they do not.
 """
 
 from __future__ import annotations
@@ -305,7 +305,7 @@ def job_state() -> dict[str, Any]:
 
 
 def native_status() -> dict[str, Any]:
-    """The capability gate plus registry, for the Setup page."""
+    """The capability gate plus registry, for the launch settings."""
     key = native.platform_key()
     binary = native.find_binary()
     caps = native.cached_capabilities(binary)

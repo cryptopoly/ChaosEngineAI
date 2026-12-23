@@ -423,8 +423,8 @@ def add_message_variant(
     render it side-by-side with the original answer.
 
     The override model must already be loaded as the current
-    runtime — callers should preload via the existing My Models
-    flow before invoking compare. Raising on misalignment keeps
+    runtime — callers should load it before
+    invoking compare. Raising on misalignment keeps
     the contract simple: variant generation never reloads the
     runtime under the user.
 
@@ -451,7 +451,7 @@ def add_message_variant(
             if loaded.ref != model_ref and loaded.runtimeTarget != model_ref:
                 raise ValueError(
                     f"Loaded runtime is {loaded.ref}, but variant requested {model_ref}. "
-                    "Load the desired model first via My Models, then retry."
+                    "Load that model first, then retry."
                 )
             system_prompt = _compose_chat_system_prompt(None)
             sent = SentThread(earlier, str(user_msg.get("text") or ""), context_tokens=loaded.contextTokens,

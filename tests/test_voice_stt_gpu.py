@@ -316,7 +316,7 @@ class GuardTests(unittest.TestCase):
     def test_why_there_are_no_word_timings(self) -> None:
         self.assertIn("forced aligner", voice_runtime._no_word_timings_note("aligner-missing"))
         # It points at the Word timings download (D-101).
-        self.assertIn("Dictation models > Word timings", voice_runtime._no_word_timings_note("aligner-missing"))
+        self.assertIn("Speech to text > Word timings", voice_runtime._no_word_timings_note("aligner-missing"))
         self.assertIn("does not speak this language", voice_runtime._no_word_timings_note("language"))
         self.assertIn("could not be worked out", voice_runtime._no_word_timings_note("failed"))
 

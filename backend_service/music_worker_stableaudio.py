@@ -170,7 +170,7 @@ class StableAudioEngine:
         config_path, weights, encoder = self._model_files(model)
         for needed in (config_path, weights, encoder / "model.safetensors"):
             if not needed.exists():
-                raise FileNotFoundError(f"{needed.name} is missing from {needed.parent}. Download the model from Music > Models.")
+                raise FileNotFoundError(f"{needed.name} is missing from {needed.parent}. Download the model from Music and Audio > Models.")
         config = json.loads(config_path.read_text(encoding="utf-8"))
         for entry in (config.get("model", {}).get("conditioning", {}) or {}).get("configs", []):
             if entry.get("type") in ("t5", "t5gemma"):

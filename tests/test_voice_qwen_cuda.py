@@ -485,7 +485,7 @@ class WorkerTests(unittest.TestCase):
     @unittest.skipUnless(torch, "torch is not installed here")
     def test_an_add_on_from_before_qwen3_tts_says_how_to_update_it(self) -> None:
         with mock.patch.dict(sys.modules, {"qwen_tts": None}):  # None makes the import fail
-            with self.assertRaisesRegex(RuntimeError, "Add-ons to update it"):
+            with self.assertRaisesRegex(RuntimeError, "Choose parts to update it"):
                 wt.load_qwen("/snap/qwen", "cuda")
 
     def test_synthesize_loads_the_family_and_calls_qwen(self) -> None:

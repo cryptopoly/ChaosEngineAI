@@ -310,7 +310,7 @@ def quantized_variants(
 ) -> dict[str, Any]:
     """List community-quantized mirrors (GGUF, NF4) of a base HF repo.
 
-    Used by the image + video Discover panes to surface quantized
+    Used by the image and video Models pages to surface quantized
     alternatives for a selected base model on demand, without
     pre-baking every city96/QuantStack mirror into the catalog.
     """
@@ -472,7 +472,7 @@ def share_model_with_lmstudio(request: Request, body: ShareLmStudioRequest) -> d
                 status_code=400,
                 detail=localized_detail(
                     request,
-                    "The shared models folder is not set. Add it under Settings > Model Storage and try again.",
+                    "The shared models folder is not set. Add it under Settings > Storage and try again.",
                 ),
             )
         target = existing[0]

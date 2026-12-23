@@ -450,7 +450,7 @@ function bf16Variant(overrides: Partial<ModelVariant> = {}): ModelVariant {
 function hfCacheItem(overrides: Partial<LibraryItem> = {}): LibraryItem {
   return makeLibraryItem({
     name: "Qwen/Qwen3.6-35B-A3B",
-    path: "/Users/dan/.cache/huggingface/hub/models--Qwen--Qwen3.6-35B-A3B",
+    path: "/Users/me/.cache/huggingface/hub/models--Qwen--Qwen3.6-35B-A3B",
     format: "HF cache",
     sourceKind: "HF cache",
     quantization: "BF16",
@@ -527,7 +527,7 @@ describe("ChatModelsPage: local files (old My Models tests)", () => {
     });
     const item = makeLibraryItem({
       name: "Qwen3.6-35B-A3B-GGUF",
-      path: "/Users/dan/AI_Models/unsloth/Qwen3.6-35B-A3B-GGUF",
+      path: "/Users/me/AI_Models/unsloth/Qwen3.6-35B-A3B-GGUF",
       format: "GGUF",
       sourceKind: "Directory",
       quantization: "Q4_K_S",

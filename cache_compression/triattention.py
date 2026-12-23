@@ -12,7 +12,7 @@ patches only work on vLLM 0.18 and older (see ``vllm_unsupported_reason``),
 and they need a calibration stats file per model (``find_stats_file``).
 
 The patches are applied to the vLLM imported by the backend itself, so this
-strategy never runs in the vLLM that Setup installs: that one is newer and is
+strategy never runs in the vLLM that the app installs: that one is newer and is
 a separate server in its own environment (``backend_service/vllm_venv.py``).
 It needs a backend whose own Python holds ``triattention`` and vLLM 0.18.
 """
@@ -85,7 +85,7 @@ def vllm_unsupported_reason(vllm_version: str | None) -> str | None:
 
 
 def _setup_vllm_version() -> str | None:
-    """The vLLM that Setup installed into its own environment (Linux), if any."""
+    """The vLLM that the app installed into its own environment (Linux), if any."""
     try:
         from backend_service.vllm_venv import installed_version
     except ImportError:
@@ -202,7 +202,7 @@ class TriAttentionStrategy(CacheStrategy):
         if setup_version is None:
             return None
         return (
-            f"TriAttention cannot run with the vLLM that Setup installs ({setup_version}). That vLLM is a separate "
+            f"TriAttention cannot run with the vLLM that the app installs ({setup_version}). That vLLM is a separate "
             "server in its own environment, and TriAttention's patches only work on vLLM 0.18 and older inside "
             "the backend's own Python. Models load without it, with the native cache."
         )
@@ -239,7 +239,7 @@ class TriAttentionStrategy(CacheStrategy):
         if blocked:
             return blocked
         return (
-            "TriAttention needs vLLM 0.18 or older in the backend's own Python, which Setup does not install. "
+            "TriAttention needs vLLM 0.18 or older in the backend's own Python, which the app does not install. "
             "Run the backend from a separate environment (Linux with an NVIDIA GPU) made with: pip install "
             "'triattention @ git+https://github.com/WeianMao/triattention.git' "
             "'vllm<0.19'."

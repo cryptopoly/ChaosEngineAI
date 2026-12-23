@@ -29,14 +29,14 @@ CASES = [
     (voice_clone.NOT_HERE, "addon_missing", "install-addon", "speech-gpu"),
     ("Preset and designed voices need an Apple Silicon Mac, or the speech GPU add-on with an NVIDIA GPU. Use a built-in voice here.",
      "addon_missing", "install-addon", "speech-gpu"),
-    ('The speech GPU add-on has no Qwen3-TTS package yet. Untick and tick "More speech models on the NVIDIA GPU" under '
-     "Voice runtime > Add-ons to update it.", "addon_missing", "install-addon", "speech-gpu"),
-    ('Transformers 4.1 cannot run this model. Untick and tick "More speech-to-text models on the NVIDIA GPU" under '
-     "Voice runtime > Add-ons to update it.", "addon_missing", "install-addon", "stt-gpu"),
+    ('The speech GPU add-on has no Qwen3-TTS package yet. Untick and tick "Natural voices, cloning and design on this GPU" '
+     "under Voice setup > Choose parts to update it.", "addon_missing", "install-addon", "speech-gpu"),
+    ('Transformers 4.1 cannot run this model. Untick and tick "More accurate speech to text on this GPU" under '
+     "Voice setup > Choose parts to update it.", "addon_missing", "install-addon", "stt-gpu"),
     ("VoiceWorkerError: ModuleNotFoundError: No module named 'chatterbox'", "addon_missing", "install-addon", "speech-gpu"),
     ("Mandarin Chinese voices need an extra install on this machine.", "addon_missing", "install-addon", "chinese"),
     ("Qwen3-TTS 1.7B is not downloaded. Download it in Voice > Models.", "model_missing", "download-model", None),
-    ("Parakeet is not downloaded. Download it under Voice > Models > Dictation models.", "model_missing", "download-model", None),
+    ("Parakeet is not downloaded. Download it under Voice > Models > Speech to text.", "model_missing", "download-model", None),
     (voice_clone_safety.WATERMARK_MISSING, "watermark_missing", "download-model", None),
     ("Qwen3-TTS 1.7B needs about 8 GB of GPU memory; this GPU has 6 GB.", "gpu_memory", "smaller-model", None),
     ("OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 GiB", "gpu_memory", "smaller-model", None),
@@ -158,7 +158,7 @@ class RouteErrorTests(unittest.TestCase):
     def test_transcribe_worker_failures_keep_503_and_gain_codes(self) -> None:
         self.assertVoiceError(self.transcribe(worker("The voice runtime is not installed. Install it from Voice > Models.")),
                               503, "runtime_missing", "install-voice-runtime", "not installed")
-        self.assertVoiceError(self.transcribe(worker("Parakeet is not downloaded. Download it under Voice > Models > Dictation models.")),
+        self.assertVoiceError(self.transcribe(worker("Parakeet is not downloaded. Download it under Voice > Models > Speech to text.")),
                               503, "model_missing", "download-model", "Parakeet")
         self.assertVoiceError(self.transcribe(worker("OutOfMemoryError: CUDA out of memory.")),
                               503, "gpu_memory", "smaller-model", "out of memory")

@@ -25,6 +25,7 @@ import os
 from typing import Any
 
 from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
+from backend_service.helpers.torch_status import GPU_RUNTIME_AGAIN
 from backend_service.video_runtime.device import _windows_cuda_unavailable_message
 from backend_service.video_runtime.repos import (
     _bnb_nf4_transformer_class_for_repo,
@@ -49,16 +50,15 @@ def try_load_gguf_transformer(
     """
     if importlib.util.find_spec("gguf") is None:
         return None, (
-            "gguf package missing — click Install GPU runtime in Video Studio to "
-            f"load {gguf_file}. Falling back to the standard transformer."
+            f"gguf package missing — to load {gguf_file}, {GPU_RUNTIME_AGAIN}. "
+            "Falling back to the standard transformer."
         )
     try:
         from diffusers import GGUFQuantizationConfig  # type: ignore
     except Exception as exc:
         return None, (
             f"Installed diffusers cannot load GGUFQuantizationConfig "
-            f"({type(exc).__name__}: {exc}). To use GGUF variants, "
-            "re-run Install GPU runtime in Video Studio."
+            f"({type(exc).__name__}: {exc}). To use GGUF variants, {GPU_RUNTIME_AGAIN}."
         )
     transformer_cls_name = _gguf_video_transformer_class_for_repo(repo)
     if transformer_cls_name is None:
@@ -136,8 +136,7 @@ def try_load_bnb_nf4_transformer(
         )
     if importlib.util.find_spec("bitsandbytes") is None:
         return None, (
-            "bitsandbytes package missing — click Install GPU runtime in Video Studio "
-            "(the GPU bundle installs it) and restart the backend to enable NF4. "
+            f"bitsandbytes package missing — to enable NF4, {GPU_RUNTIME_AGAIN}. "
             "Falling back to the standard transformer."
         )
     try:
@@ -145,7 +144,7 @@ def try_load_bnb_nf4_transformer(
     except ImportError:
         return None, (
             "Installed diffusers doesn't expose BitsAndBytesConfig. "
-            "To use NF4 variants, re-run Install GPU runtime in Video Studio."
+            f"To use NF4 variants, {GPU_RUNTIME_AGAIN}."
         )
     transformer_cls_name = _bnb_nf4_transformer_class_for_repo(repo)
     if transformer_cls_name is None:

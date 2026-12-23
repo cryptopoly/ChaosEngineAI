@@ -820,7 +820,8 @@ class DiffusersTextToImageEngine:
                 raise RuntimeError(
                     (f"{nunchaku_note} " if nunchaku_note else "")
                     + "This Nunchaku model has no standard transformer to fall back to. It needs an "
-                    "NVIDIA GPU with Nunchaku installed by hand (Settings > Accelerators says how); otherwise use the standard FLUX.1 model."
+                    "NVIDIA GPU with Nunchaku installed by hand (the wheel for your torch and CUDA from the Nunchaku GitHub releases); "
+                    "otherwise use the standard FLUX.1 model."
                 )
             if (
                 "transformer" not in pipeline_kwargs

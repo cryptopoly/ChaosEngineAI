@@ -267,8 +267,8 @@ def h264_encoder() -> str:
     name = _h264_for(exe, os.environ.get("CHAOSENGINE_VIDEO_ENCODER", "").strip())
     if name is None:
         raise RuntimeError(
-            "This ffmpeg has no usable H.264 encoder. Install the video tools under Settings > Accelerators (the imageio-ffmpeg build "
-            "includes libx264), or choose a different ffmpeg file."
+            "This ffmpeg has no usable H.264 encoder. Under Settings > Accelerators click Remove, then Install video tools (that "
+            "build includes libx264)."
         )
     return name
 

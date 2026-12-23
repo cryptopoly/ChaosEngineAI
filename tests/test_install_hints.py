@@ -1,0 +1,162 @@
+"""An error that names a button names one the page shows at that moment.
+
+The Studios show Install GPU runtime only while a core package is missing and the engine cannot run at all, Install
+tokenizers while a tokenizer package is, and Install CUDA torch only for a CPU-only torch. Settings > Diagnostics always
+has Install CUDA torch. Any other package of the GPU runtime has no button: chaosengine-cli gpu-bundle-install brings it.
+"""
+
+import re
+import sys
+import types
+import unittest
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+from backend_service.helpers import video_runtime_diagnostics as diagnostics
+from backend_service.helpers.hf_errors import _friendly_hf_download_error
+from backend_service.helpers.torch_status import GPU_RUNTIME_AGAIN
+from backend_service.image_runtime import device as image_device, transformer_loaders as image_loaders
+from backend_service.routes.setup.gpu_bundle import _GPU_BUNDLE_PACKAGES
+from backend_service.storyboard import ffmpeg_bin
+from backend_service.video_runtime import device as video_device, ltx25_loader, transformer_loaders as video_loaders
+from backend_service.video_runtime.defaults import _CORE_DEPS, _VIDEO_MODEL_DEPS
+
+ROOT = Path(__file__).resolve().parents[1]
+LAZY = "Failed to import diffusers.pipelines.wan because of the following error (look up to see its traceback): x"
+OLD = types.ModuleType("old_library")  # a diffusers or transformers without the class that is asked for
+
+
+def without(*names):
+    """``find_spec`` as it answers with these packages missing and every other one there."""
+    return mock.patch("importlib.util.find_spec", lambda name, *_: None if name in names else SimpleNamespace(origin=None))
+
+
+def page(path: str) -> str:
+    return (ROOT / "src" / path).read_text(encoding="utf-8")
+
+
+class NoButtonThatIsNotThere(unittest.TestCase):
+    def notes(self):
+        """What the loaders say, all with an engine that runs."""
+        with without("gguf", "bitsandbytes", "torchao"):
+            yield image_loaders.try_load_gguf_transformer("r", "r", "f.gguf", None)[1]
+            yield image_loaders.try_load_nf4_flux_transformer("p", None)[1]
+            yield image_loaders.try_load_int8wo_flux_transformer("p", None)[1]
+            yield video_loaders.try_load_gguf_transformer("r", "r", "f.gguf", None)[1]
+            yield video_loaders.try_load_bnb_nf4_transformer("r", "p", None, "cuda")[1]
+            yield ltx25_loader.build_text_encoder_quantization_config(None)[1]
+        with without(), mock.patch.dict(sys.modules, {"diffusers": OLD, "transformers": OLD}):
+            yield image_loaders.try_load_gguf_transformer("r", "r", "f.gguf", None)[1]
+            yield image_loaders.try_load_nf4_flux_transformer("p", None)[1]
+            yield image_loaders.try_load_int8wo_flux_transformer("p", None)[1]
+            yield video_loaders.try_load_gguf_transformer("r", "r", "f.gguf", None)[1]
+            yield video_loaders.try_load_bnb_nf4_transformer("r", "p", None, "cuda")[1]
+
+    def test_the_loaders(self):
+        for note in self.notes():
+            with self.subTest(note=note):
+                self.assertNotIn("Install GPU runtime", note)
+                self.assertIn(GPU_RUNTIME_AGAIN, note)
+
+    def test_what_a_failed_clip_or_picture_says(self):
+        """The note of a loader reaches the person through ``diagnose_diffusers_lazy_import_error``."""
+        for name in diagnostics._GPU_BUNDLE_MODULES:
+            hint = diagnostics.diagnose_diffusers_lazy_import_error(f"No module named '{name}'")
+            with self.subTest(name=name):
+                self.assertNotIn("Install GPU runtime", hint)
+                tokenizer = name in {module for _package, module in _VIDEO_MODEL_DEPS}
+                self.assertIn("Install tokenizers in Video Studio" if tokenizer else GPU_RUNTIME_AGAIN, hint)
+        with without("gguf"):
+            note = video_loaders.try_load_gguf_transformer("r", "r", "f.gguf", None)[1]
+        self.assertIn(GPU_RUNTIME_AGAIN, diagnostics.diagnose_diffusers_lazy_import_error(note))
+
+    def missing(self, *names):
+        with without(*names), mock.patch.object(diagnostics, "_probe_torch_device", return_value={"installed": True}), \
+                mock.patch.object(diagnostics, "_probe_module_import_error", return_value=None):
+            return diagnostics.diagnose_diffusers_lazy_import_error(LAZY)
+
+    def test_a_missing_part_of_the_text_encoder(self):
+        self.assertIn("Install GPU runtime in Image Studio or Video Studio", self.missing("torch"))  # no engine: it is there
+        for name in ("sentencepiece", "google.protobuf"):
+            hint = self.missing(name)
+            self.assertIn("Install tokenizers in Video Studio", hint)
+            self.assertNotIn("Install GPU runtime", hint)
+        hint = self.missing("transformers")  # not a core package: the engine counts as ready
+        self.assertIn(GPU_RUNTIME_AGAIN, hint)
+        self.assertNotIn("Install GPU runtime", hint)
+        self.assertIsNone(self.missing())
+
+    def test_a_broken_part_of_the_text_encoder(self):
+        with without(), mock.patch.object(diagnostics, "_probe_torch_device", return_value={"installed": True}), \
+                mock.patch.object(diagnostics, "_probe_module_import_error", return_value="ImportError: broken"):
+            hint = diagnostics.diagnose_diffusers_lazy_import_error(LAZY)
+        self.assertIn(GPU_RUNTIME_AGAIN, hint)
+        self.assertNotIn("Install GPU runtime", hint)
+
+    def test_a_download_with_a_broken_library(self):
+        for error in ("ModuleNotFoundError: No module named 'yaml.error'", "ModuleNotFoundError: No module named 'huggingface_hub.x'"):
+            message = _friendly_hf_download_error("org/model", error)
+            self.assertIn(GPU_RUNTIME_AGAIN, message)
+            self.assertNotIn("Install GPU runtime", message)
+
+    def test_a_torch_that_does_not_see_the_card(self):
+        messages = [image_device.cpu_load_refusal(20, 10, True)]
+        broken = SimpleNamespace(cuda=SimpleNamespace(is_available=mock.Mock(side_effect=OSError("x"))))
+        blind = SimpleNamespace(cuda=SimpleNamespace(is_available=lambda: False))
+        for module, card in ((image_device, "_nvidia_gpu_present"), (video_device, "nvidia_gpu_present")):
+            with mock.patch.object(module.platform, "system", return_value="Windows"), mock.patch.object(module, card, return_value=True):
+                messages += [module._windows_cuda_unavailable_message(torch) for torch in (SimpleNamespace(), broken, blind)]
+        for message in messages:
+            self.assertIn("Install CUDA torch under Settings > Diagnostics, then Restart Backend", message)
+
+    def test_nunchaku_says_how_itself(self):
+        source = (ROOT / "backend_service/image_runtime/__init__.py").read_text(encoding="utf-8")
+        text = source[source.index("This Nunchaku model has no standard"):][:500]
+        self.assertNotIn("Settings >", text)
+        self.assertIn("Nunchaku GitHub releases", text)
+
+    def test_an_ffmpeg_that_lacks_a_part_is_removed_first(self):
+        """Settings > Accelerators shows Install video tools only while there is no ffmpeg."""
+        with mock.patch.object(ffmpeg_bin, "ffmpeg_exe", return_value="ffmpeg"), mock.patch.object(ffmpeg_bin, "_h264_for", return_value=None):
+            with self.assertRaisesRegex(RuntimeError, "Settings > Accelerators click Remove, then Install video tools"):
+                ffmpeg_bin.h264_encoder()
+
+
+class TheButtonsAreThere(unittest.TestCase):
+    """What the texts above rest on, read from the page and the command line."""
+
+    def test_the_command_exists_and_brings_the_packages(self):
+        loader = SourceFileLoader("chaosengine_cli_hints", str(ROOT / "scripts" / "chaosengine-cli"))
+        cli = module_from_spec(spec_from_loader("chaosengine_cli_hints", loader))
+        loader.exec_module(cli)
+        command = re.search(r"chaosengine-cli ([a-z-]+)", GPU_RUNTIME_AGAIN).group(1)
+        self.assertIs(cli.build_parser().parse_args([command]).func, cli.cmd_gpu_bundle_install)
+        bundle = {name for name, _spec in _GPU_BUNDLE_PACKAGES}
+        self.assertLessEqual({"gguf", "bitsandbytes", "torchao", "diffusers", "transformers", "pyyaml", "huggingface-hub"}, bundle)
+
+    def test_no_core_package_is_sent_to_the_command(self):
+        """A core package that is missing leaves the Studios with Install GPU runtime."""
+        self.assertFalse({module for _package, module in _CORE_DEPS} & set(diagnostics._GPU_BUNDLE_MODULES))
+        self.assertNotIn("transformers", {module for _package, module in _CORE_DEPS})
+
+    def test_the_tokenizers_are_the_ones_video_studio_installs(self):
+        known = page("features/video/videoStudioConstants.ts")
+        known = known[known.index("KNOWN_INSTALLABLE_VIDEO_DEPS"):]
+        for package, _module in _VIDEO_MODEL_DEPS:
+            self.assertIn(f'"{package}"', known[:known.index("]")])
+        self.assertIn('defaultValue: "Install tokenizers ({count})"', page("features/video/VideoStudioRuntimeBanner.tsx"))
+
+    def test_diagnostics_has_cuda_torch_on_windows_and_linux(self):
+        self.assertIn('defaultValue: "Install / reinstall CUDA torch"', page("features/settings/DiagnosticsRecoveryActions.tsx"))
+
+    def test_the_video_tools_row(self):
+        text = page("features/videotools/VideoToolsRow.tsx")
+        self.assertIn('defaultValue: "Remove"', text)
+        self.assertIn('defaultValue: "Install video tools"', text)
+
+
+if __name__ == "__main__":
+    unittest.main()

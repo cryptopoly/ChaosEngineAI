@@ -151,7 +151,8 @@ def cpu_load_refusal(needed_gb: float, available_gb: float, nvidia_present: bool
     if needed_gb <= available_gb * CPU_LOAD_SHARE:
         return None
     hint = (
-        " An NVIDIA GPU is present but torch has no CUDA support: click Install GPU runtime in Image Studio."
+        " An NVIDIA GPU is present but torch has no CUDA support: "
+        "click Install CUDA torch under Settings > Diagnostics, then Restart Backend."
         if nvidia_present
         else " Pick a smaller or quantised variant, or use a machine with a GPU."
     )
@@ -183,8 +184,8 @@ def _windows_cuda_unavailable_message(torch: Any) -> str | None:
     if cuda_module is None:
         return (
             "CUDA torch is unavailable on this Windows NVIDIA host: torch imports "
-            "but has no torch.cuda module. Click Install CUDA torch in Image "
-            "Studio, then Restart Backend."
+            "but has no torch.cuda module. Click Install CUDA torch under "
+            "Settings > Diagnostics, then Restart Backend."
         )
     try:
         cuda_available = bool(getattr(cuda_module, "is_available", lambda: False)())
@@ -192,11 +193,11 @@ def _windows_cuda_unavailable_message(torch: Any) -> str | None:
         return (
             "CUDA torch is unavailable on this Windows NVIDIA host: "
             f"torch.cuda.is_available failed ({type(exc).__name__}: {exc}). "
-            "Click Install CUDA torch in Image Studio, then Restart Backend."
+            "Click Install CUDA torch under Settings > Diagnostics, then Restart Backend."
         )
     if not cuda_available:
         return (
             "CUDA torch is unavailable on this Windows NVIDIA host. "
-            "Click Install CUDA torch in Image Studio, then Restart Backend."
+            "Click Install CUDA torch under Settings > Diagnostics, then Restart Backend."
         )
     return None

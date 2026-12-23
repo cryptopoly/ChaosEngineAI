@@ -1735,20 +1735,20 @@ class UniPCOnMpsTests(unittest.TestCase):
 class GpuBundleHintTests(unittest.TestCase):
     """A package the GPU bundle provides, when absent, gets an install note instead of an import error."""
 
-    def test_missing_ftfy_and_bitsandbytes_name_the_gpu_bundle(self):
+    def test_missing_ftfy_and_bitsandbytes_say_how_to_add_them(self):
         from backend_service.helpers.video_runtime_diagnostics import (
             diagnose_diffusers_lazy_import_error,
             gpu_bundle_hint,
         )
 
-        for text, name in (
-            ("ModuleNotFoundError: No module named 'ftfy'", "ftfy"),
-            ("WanImageToVideoPipeline requires the ftfy library but it was not found", "ftfy"),
-            ("bitsandbytes package missing", "bitsandbytes"),
+        for text, name, how in (
+            ("ModuleNotFoundError: No module named 'ftfy'", "ftfy", "Install tokenizers"),
+            ("WanImageToVideoPipeline requires the ftfy library but it was not found", "ftfy", "Install tokenizers"),
+            ("bitsandbytes package missing", "bitsandbytes", "gpu-bundle-install"),
         ):
             hint = gpu_bundle_hint(text)
             self.assertIn(name, hint)
-            self.assertIn("Install GPU runtime", hint)
+            self.assertIn(how, hint)
             self.assertEqual(diagnose_diffusers_lazy_import_error(text), hint)
 
     def test_other_errors_are_left_alone(self):

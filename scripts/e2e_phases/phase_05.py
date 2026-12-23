@@ -65,6 +65,8 @@ def run(cap: Any, suite: Any) -> Any:
             prereq_markers = (
                 "Video runtime needs these packages",
                 "Install GPU runtime",
+                "Install tokenizers",
+                "gpu-bundle-install",
                 "not installed locally",
                 "missingDependencies",
             )

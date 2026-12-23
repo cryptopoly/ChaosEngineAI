@@ -193,7 +193,7 @@ def mflux_ready() -> bool:
 
 
 MFLUX_MISSING = ("SeedVR2 runs through the image tool (mflux). In Image Studio pick a model that needs mflux and "
-                 "click Install mflux engine, then install this model again.")
+                 "install or update the mflux engine there, then install this model again.")
 
 
 def disk_mb() -> float:
@@ -214,8 +214,8 @@ def needs_gpu_runtime() -> bool:
         return True
 
 
-NEEDS_GPU_RUNTIME = ("The video upscaler runs on the GPU runtime. Click Install GPU runtime in Image Studio or "
-                     "Video Studio first, then install the upscaler.")
+NEEDS_GPU_RUNTIME = ("The video upscaler runs on the GPU runtime. Click Install GPU runtime in Video Studio "
+                     "first, then install the upscaler.")
 
 
 def status() -> dict[str, Any]:

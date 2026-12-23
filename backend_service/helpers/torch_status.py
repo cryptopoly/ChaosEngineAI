@@ -32,6 +32,10 @@ _CUDA_WHEEL_HINT = (
     "--index-url https://download.pytorch.org/whl/cu124"
 )
 
+# What to do about a missing or broken package of an engine that does run. The Studios show Install GPU runtime only while
+# it cannot run at all; this starts the same install. ``tests/test_install_hints.py`` has who shows which button when.
+GPU_RUNTIME_AGAIN = "run chaosengine-cli gpu-bundle-install in a terminal, then click Restart Backend"
+
 # Cached torch availability — see ``gpu_status_snapshot``. Cleared after a
 # successful GPU bundle install via ``reset_torch_status_cache``.
 _TORCH_STATUS_LOCK = threading.Lock()

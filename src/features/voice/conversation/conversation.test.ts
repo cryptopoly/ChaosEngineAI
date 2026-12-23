@@ -85,6 +85,16 @@ describe("SpeechTextTracker", () => {
     expect(pieces).toHaveLength(3);
     expect(pieces.join("")).toBe(text);
   });
+
+  // Chinese and Japanese end a sentence with their own marks: a Latin full stop in one belongs to an abbreviation.
+  it.each([
+    ["Japanese", ["Mr. 田中と Dr. すずきが来ます。", "カメラ、e.g. ライカです。"]],
+    ["Chinese", ["Dr. 王和 Mr. 李会来，e.g. 明天。", "好的。"]],
+  ])("does not end a %s sentence at an abbreviation", (_language, sentences) => {
+    const t = new SpeechTextTracker();
+    const text = sentences.join("");
+    expect(Array.from(text).flatMap((_, i) => t.next(text.slice(0, i + 1)))).toEqual(sentences);
+  });
 });
 
 describe("StreamResampler", () => {

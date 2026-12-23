@@ -86,7 +86,6 @@ from backend_service.media_artifacts import (  # noqa: F401 - routes and tests l
     _generate_image_artifacts,
     _generate_video_artifact,
     _last_timings,
-    _require_engine,
     _resolve_image_size,
 )
 

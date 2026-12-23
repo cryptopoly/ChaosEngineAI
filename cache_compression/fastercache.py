@@ -12,7 +12,6 @@ Reuses the shared ``apply_diffusion_cache_strategy`` dispatcher's
 
 from __future__ import annotations
 
-import importlib.util
 from typing import Any
 
 from . import CacheStrategy

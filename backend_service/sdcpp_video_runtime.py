@@ -32,7 +32,6 @@ import tempfile
 import time
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
 
 from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
 from backend_service.helpers.sdcpp_progress import parse_step

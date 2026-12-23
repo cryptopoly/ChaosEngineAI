@@ -34,7 +34,7 @@ from typing import Any
 from backend_service.helpers.step_presets import fast_steps, own_steps
 from backend_service.helpers.time_estimate import catalog_seconds_for_host, curve_seconds, default_fixed
 from backend_service.storyboard import variations
-from backend_service.storyboard.batch import clip_outdated, needs_final, needs_work, still_only
+from backend_service.storyboard.batch import clip_outdated, needs_work, still_only
 from backend_service.storyboard.models import Project, Shot, Take
 from backend_service.storyboard.quality import _half
 

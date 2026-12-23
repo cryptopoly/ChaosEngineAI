@@ -1,20 +1,15 @@
 from __future__ import annotations
 
-import json
 import logging
 import os
-import re
 import subprocess
-import tempfile
 import threading
 import time
-import uuid
 from collections import deque
 from pathlib import Path
 from threading import RLock
 from typing import TYPE_CHECKING, Any, Callable
 
-from fastapi import HTTPException
 from starlette.responses import StreamingResponse
 
 from backend_service.catalog import CATALOG
@@ -33,18 +28,10 @@ from backend_service.state.turns import give_message_ids as _give_message_ids
 from backend_service.state import settings_state as _settings
 from backend_service.state._helpers import (
     _CATALOG_REF_ALIASES,
-    _TITLE_LEADING_PATTERNS,
     _build_history_with_reasoning,
     _build_sampler_overrides,
-    _clean_prompt_for_title,
     _compose_chat_system_prompt,
-    _history_token_budget,
-    _legacy_title_from_prompt,
-    _normalize_remote_provider_api_base,
-    _read_text_tail,
     _spawn_snapshot_download,
-    _title_from_prompt,
-    _title_variant_pattern,
 )
 from backend_service.state.logs import LogManager, _time_label
 from backend_service.model_events import ModelEventLog
@@ -64,41 +51,16 @@ from backend_service.models import (
 )
 from backend_service.helpers.system import (
     _best_fit_recommendation,
-    _describe_process,
-    _get_disk_usage_for_models,
 )
 from backend_service.helpers.discovery import (
     _discover_local_models,
-    _model_family_payloads,
 )
 from backend_service.helpers.hf_cache_paths import publish_model_directories
-from backend_service.helpers.huggingface import (
-    _known_repo_size_gb,
-    _HF_REPO_PATTERN,
-    _hf_repo_cache_dir,
-)
-from backend_service.helpers.images import (
-    _image_download_validation_error,
-    _friendly_image_download_error,
-    _image_repo_allow_patterns,
-)
-from backend_service.helpers.video import (
-    _video_download_validation_error,
-    _video_repo_allow_patterns,
-)
-from backend_service.helpers.settings import (
-    _save_data_location,
-    _migrate_data_directory,
-    _normalize_model_directories,
-    _normalize_launch_preferences,
-)
 from backend_service.helpers.persistence import (
-    _default_chat_variant,
     _library_cache_fingerprint,
     _load_library_cache,
     _save_library_cache,
     is_busy,
-    MAX_BENCHMARK_RUNS,
 )
 from backend_service.helpers.hf_cache_paths import model_directory_root
 from backend_service.model_resolution import (
@@ -107,19 +69,8 @@ from backend_service.model_resolution import (
     names_a_location,
     path_names_repo,
 )
-from backend_service.helpers.documents import (
-    _sanitize_filename,
-    _extract_text_from_file,
-    _chunk_text,
-)
 from backend_service.helpers.formatting import (
     _context_label,
-    _parse_context_label,
-    _benchmark_label,
-    _bytes_to_gb,
-)
-from backend_service.helpers.network import (
-    _local_ipv4_addresses,
 )
 
 _routing_log = logging.getLogger(__name__)

@@ -20,9 +20,8 @@ from __future__ import annotations
 
 import functools
 from pathlib import Path
-from typing import Awaitable, Callable, Optional
+from typing import Callable, Optional
 
-from fastapi import Request
 from starlette.types import ASGIApp
 
 LOCALE_DIR = Path(__file__).resolve().parent / "locales"

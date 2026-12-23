@@ -14,7 +14,6 @@ diffusers-blog default of 5.
 
 from __future__ import annotations
 
-import importlib.util
 from typing import Any
 
 from . import CacheStrategy

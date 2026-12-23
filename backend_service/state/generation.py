@@ -26,12 +26,8 @@ from backend_service.inference.base import GenerationResult
 from backend_service.models import GenerateRequest
 from backend_service.state.chat_stream import ReplyFrames
 from backend_service.state.chat_turn import (  # noqa: F401 - not used here, but still imported from here
-    VISION_OFF_DETAIL,
-    _backend_hint,
     _desired_vision,
-    _load_for_chat,
     _refuse_images_without_vision,
-    _refuse_swap_under_lead,
     _refuse_while_chat_model_away,
 )
 from backend_service.state.chat_turn import (
@@ -593,7 +589,6 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             chaosengine.requests_served += 1
 
             tok_s = written.final_chunk.tok_s if written.final_chunk else 0
-            prompt_tokens = written.final_chunk.prompt_tokens if written.final_chunk else 0
             completion_tokens = written.final_chunk.completion_tokens if written.final_chunk else 0
             if (not tok_s or tok_s == 0) and completion_tokens > 0 and gen_elapsed > 0:
                 tok_s = round(completion_tokens / gen_elapsed, 1)

@@ -35,10 +35,7 @@ from backend_service import voice_env
 from backend_service.progress import GenerationCancelled
 # The audio steps live in their own module; re-exported so callers and tests keep using voice_speak.<name>.
 from backend_service.voice_speak_audio import (  # noqa: F401
-    LIFT_PEAK,
     MAX_LIFT,
-    QUIET_PEAK,
-    SENTENCE_GAP_S,
     atempo_chain,
     filter_graph,
     join_wavs,

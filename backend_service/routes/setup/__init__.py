@@ -15,16 +15,12 @@ from backend_service.routes.setup import system_install
 from backend_service.routes.setup._gpu_pins import constraint_flags, pinned_names
 from backend_service.routes.setup._install_helpers import (
     _CUDA_TORCH_INDEXES,
-    _all_attempts_lack_wheel,
     _cleanup_mlx_video_shadow_metadata,
     _extras_site_packages,
     _find_installed_torch_version,
     _is_cuda_torch_version,
-    _purge_broken_distributions,
     _purge_stale_torch_from_extras,
-    _read_python_version,
     _run_pip_install,
-    _site_packages_for,
     _write_mlx_constraint,
     _write_torch_constraint,
 )
@@ -495,7 +491,6 @@ from backend_service.routes.setup.cuda_torch import router as _cuda_torch_router
 from backend_service.routes.setup.embedding_model import router as _embedding_model_router
 from backend_service.routes.setup.ffmpeg import router as _ffmpeg_router
 from backend_service.routes.setup.gpu_bundle import (
-    _GPU_BUNDLE_JOB,
     _GpuBundleJobState,
     _free_bytes,
     _install_torch_walking_indexes,

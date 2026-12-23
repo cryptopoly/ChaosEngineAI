@@ -20,12 +20,10 @@ from backend_service.helpers.system_hardware import (
     _get_compressed_memory_gb,
     _resolve_app_version,
     _runtime_label,
-    _safe_run,
 )
 from backend_service.helpers.system_processes import (
     _describe_process,
     _get_top_memory_for_pid,
-    _get_top_memory_map,
     _list_llm_processes,
     _parse_top_mem_value,
 )

@@ -37,7 +37,7 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Callable, Protocol
+from typing import Protocol
 
 from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
 from backend_service.video_runtime import (

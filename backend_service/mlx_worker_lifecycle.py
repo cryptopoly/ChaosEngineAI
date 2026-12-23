@@ -30,7 +30,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from backend_service.mlx_models import needs_vlm_runtime, vendored_load_kwargs
-from backend_service.mlx_worker_cache import make_mlx_cache
 from backend_service.mlx_worker_diagnostics import _reject_unsupported_quant
 from backend_service.mlx_worker_io import emit_progress
 from backend_service.mlx_worker_loader import resolve_local_snapshot

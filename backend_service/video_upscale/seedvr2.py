@@ -10,7 +10,6 @@ result's short side, so a segment needs no warm-up frames and no padding to a gr
 
 from __future__ import annotations
 
-import os
 import threading
 import uuid
 from pathlib import Path

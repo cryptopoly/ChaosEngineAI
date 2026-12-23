@@ -155,7 +155,6 @@ def cancel_image_generation(request: Request) -> dict[str, Any]:
 
 @router.post("/api/images/preload")
 def preload_image_model(request: Request, body: ImageRuntimePreloadRequest) -> dict[str, Any]:
-    import traceback as _tb
     state = request.app.state.chaosengine
     state.add_log("images", "info", f"Preload requested: modelId='{body.modelId}'")
     variant = _find_image_variant(body.modelId)

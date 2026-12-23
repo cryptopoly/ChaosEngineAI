@@ -77,7 +77,7 @@ from backend_service.inference.base import (
 from backend_service.helpers.gpu import nvidia_shared_memory
 from backend_service.helpers.llama_cuda import LLAMA_CPP_TAG
 from cache_compression.native import native_llama_cache_type
-from backend_service.helpers.request_guards import friendly_llama_error, llama_error
+from backend_service.helpers.request_guards import llama_error
 from backend_service.helpers.stop_on_cancel import stop_process
 from backend_service.helpers.text_gguf import shared_table_for
 from backend_service.reasoning_split import (

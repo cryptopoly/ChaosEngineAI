@@ -242,10 +242,13 @@ test("new project at 1080p 9:16: the dialog sets the kind and format, the shots 
   await expect(rail(page)).toContainText("Step 1 of 8");
   await stage(page, "Pictures").click();
   await expect(rail(page)).toContainText("Step 5 of 8");
-  // On its own step the step line keeps the reason but leaves Make to the step's card (review m14).
+  // On its own step the step line leaves Make and the reason to the step's card (review m14), which points at it.
   await expect(rail(page).getByRole("button", { name: "Make the pictures" })).toHaveCount(0);
-  await expect(rail(page).getByRole("note")).toContainText(/No (picture|clip) model is installed\./);
+  await expect(rail(page).getByRole("note")).toHaveCount(0);
   await openProjectTab(page, "Pictures");
+  const make = page.getByRole("button", { name: "Make a picture for the 3 shots without one" });
+  await expect(make).toBeDisabled();
+  await expect(make).toHaveAccessibleDescription("No picture model is installed. Get one under Images > Models.");
   await expect(page.locator("[data-shot-row]").first()).toContainText("a lantern stall at night");
 });
 

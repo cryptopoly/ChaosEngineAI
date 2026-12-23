@@ -40,7 +40,6 @@ export function cardSplitFor(
 
 export function MoeOffloadField(props: {
   offload: MoeOffloadPreview;
-  modelRef: string;
   value: number | null;
   onChange: (layers: number | null) => void;
   /** Fit in memory (default on): llama.cpp then moves experts a picked count leaves over, so the label says so. */

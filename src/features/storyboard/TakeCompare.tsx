@@ -255,7 +255,7 @@ export function TakeCompare({ projectId, shot, number, disabled, onPick, onClose
             ))}
           </select>
           {take.renderPass === "draft" ? (
-            <QualityTag quality={takeQualityOf(take, quality?.[take.id])} target={target} variant="inline" />
+            <QualityTag quality={takeQualityOf(take, quality?.[take.id])} target={target} />
           ) : (
             <span className="badge success">{passLabel(take)}</span>
           )}

@@ -113,7 +113,7 @@ export function VariationTile({ projectId, tile, name, fullName = name, quality,
         {tile.behind ? <span className="badge warning" title={t("board.remake.outdatedTitle", { defaultValue: "This take has a new still; its clip was made from the old one. Redo the clip to match." })}>
           {t("board.remake.outdatedBadge", { defaultValue: "Clip is behind" })}
         </span> : null}
-        <QualityTag quality={takeQuality} target={target} variant="inline" />
+        <QualityTag quality={takeQuality} target={target} />
       </div>
       {tile.own ? (
         <div className="variation-tile__actions">

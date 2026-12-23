@@ -143,7 +143,7 @@ export function ShotVariations({ projectId, project, shot, number, story, qualit
   const pictureName = (row: VariationRow) =>
     row.number > 0 ? t("variations.picture", { defaultValue: "Picture {n}", n: row.number }) : t("variations.noPicture", { defaultValue: "No picture" });
   const clipName = (n: number) => t("variations.clip", { defaultValue: "Clip {n}", n });
-  // The same names the takes strip, the viewers and Compare use.
+  // The same names the viewers and Compare use.
   const takeName = takeNames(tf, shot);
   // A step on its way, counted within its run as the run bar and the card count it: "Clip 1 of 4".
   const stepName = (placeholder: VariationPlaceholder) => variationStepName(tf, placeholder.kind, placeholder.variation, placeholder.total);

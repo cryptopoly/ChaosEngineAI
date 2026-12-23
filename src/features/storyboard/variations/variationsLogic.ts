@@ -112,7 +112,7 @@ export function takeNameText(t: TFn, place: TakePlace): string {
   return place.copy > 1 ? t("variations.pictureCopy", { defaultValue: "{picture}, copy {n}", picture, n: place.copy }) : picture;
 }
 
-/** Every take's name, the same wherever a take is shown (the panel, the takes strip, the viewers, Compare). */
+/** Every take's name, the same wherever a take is shown (the panel, the viewers, Compare). */
 export function takeNames(t: TFn, shot: Pick<StoryboardShot, "takes">): (takeId: string) => string {
   const places = takePlaces(shot);
   return (takeId) => {

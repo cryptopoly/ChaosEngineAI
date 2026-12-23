@@ -393,7 +393,6 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
     # blocks legitimate work; logged + skipped.
     def memory_refusal(credit_gb: float = 0.0, run_anyway: bool = False) -> tuple[dict[str, Any] | None, float, float]:
         """The gate now, or with ``credit_gb`` more counted as free (what the chat model would give back)."""
-        from backend_service.helpers.images import _find_image_variant_by_repo
         from backend_service.helpers.memory_gate import (
             adjust_for_resident,
             credited,
@@ -404,19 +403,20 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
             total_memory_gb,
         )
         from backend_service.helpers.render_need import image_terms
+        from backend_service.helpers.resident_pipeline import loaded_picture, picture_key
 
-        resident = variant.get("repo") == getattr(state.image_runtime, "loaded_repo", None)
         available_gb, pressure_percent = credited(*snapshot_memory_signals(), credit_gb)
         # Another resident pipeline is unloaded before the swap, so its memory counts as free.
-        loaded_repo = getattr(state.image_runtime, "loaded_repo", None)
-        loaded_variant = _find_image_variant_by_repo(loaded_repo) if loaded_repo else None
+        loaded, loaded_variant, worker_gb = loaded_picture(state.image_runtime)
+        requested = picture_key(variant, body)
         adjusted = adjust_for_resident(
             available_gb,
             pressure_percent,
-            loaded_repo=loaded_repo,
-            requested_repo=variant.get("repo"),
+            loaded=loaded,
+            requested=requested,
             loaded_estimate_gb=model_memory_gb(loaded_variant) if loaded_variant else None,
             vram_free_gb=cuda_free_vram_gb(fresh=True),
+            rss_gb=worker_gb if loaded != requested else None,
         )
         available_gb = adjusted["available_gb"]
         pressure_percent = adjusted["pressure_percent"]
@@ -426,7 +426,7 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
         refused = gate_image_generation(
             available_gb,
             pressure_percent,
-            **image_terms(variant, render_width, render_height, resident=resident),
+            **image_terms(variant, render_width, render_height, resident=adjusted["reuse"]),
             size_available_gb=adjusted["size_available_gb"],
             reuse_resident=adjusted["reuse"],
             total_gb=total_memory_gb(),

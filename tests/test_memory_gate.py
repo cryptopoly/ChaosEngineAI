@@ -8,12 +8,16 @@ without false-positive blocks during normal operation.
 import sys
 import re
 import unittest
+from types import SimpleNamespace
 from unittest import mock
+
+from fastapi import HTTPException
 
 from backend_service.helpers.memory_gate import (
     gate_chat_generation,
     gate_image_generation,
     gate_video_generation,
+    model_memory_gb,
 )
 
 
@@ -395,7 +399,7 @@ class WarmPipelineGateTests(unittest.TestCase):
 
         available, pressure = self._signals(available)
         adj = adjust_for_resident(
-            available, pressure, loaded_repo=loaded, requested_repo=requested,
+            available, pressure, loaded=loaded, requested=requested,
             loaded_estimate_gb=loaded_gb, total_gb=self.TOTAL, rss_gb=rss,
             vram_free_gb=None, vram_reserved_gb=0.0,
         )
@@ -423,7 +427,7 @@ class WarmPipelineGateTests(unittest.TestCase):
         from backend_service.helpers.memory_gate import adjust_for_resident
 
         adj = adjust_for_resident(
-            2.6, 91.6, loaded_repo="a", requested_repo="b", loaded_estimate_gb=40.0,
+            2.6, 91.6, loaded="a", requested="b", loaded_estimate_gb=40.0,
             total_gb=31.0, rss_gb=3.0, vram_free_gb=None, vram_reserved_gb=0.0,
         )
         self.assertAlmostEqual(adj["available_gb"], 5.6)
@@ -432,8 +436,8 @@ class WarmPipelineGateTests(unittest.TestCase):
         from backend_service.helpers.memory_gate import adjust_for_resident
 
         kw = dict(loaded_estimate_gb=10.0, total_gb=64.0, rss_gb=10.0, vram_free_gb=4.0, vram_reserved_gb=18.0)
-        swap = adjust_for_resident(30.0, 50.0, loaded_repo="a", requested_repo="b", **kw)
-        reuse = adjust_for_resident(30.0, 50.0, loaded_repo="a", requested_repo="a", **kw)
+        swap = adjust_for_resident(30.0, 50.0, loaded="a", requested="b", **kw)
+        reuse = adjust_for_resident(30.0, 50.0, loaded="a", requested="a", **kw)
         self.assertEqual(swap["size_available_gb"], 22.0)
         self.assertEqual(reuse["size_available_gb"], 4.0)
 
@@ -442,13 +446,13 @@ class WarmPipelineGateTests(unittest.TestCase):
 
         available, pressure = self._signals(2.6)
         adj = adjust_for_resident(
-            available, pressure, loaded_repo="img/a", requested_repo="img/a", loaded_estimate_gb=12.0,
+            available, pressure, loaded="img/a", requested="img/a", loaded_estimate_gb=12.0,
             total_gb=self.TOTAL, rss_gb=14.0,
         )
         self.assertIsNone(gate_image_generation(
             adj["available_gb"], adj["pressure_percent"], model_gb=None, reuse_resident=adj["reuse"]))
         swap = adjust_for_resident(
-            available, pressure, loaded_repo="img/a", requested_repo="img/b", loaded_estimate_gb=12.0,
+            available, pressure, loaded="img/a", requested="img/b", loaded_estimate_gb=12.0,
             total_gb=self.TOTAL, rss_gb=14.0,
         )
         self.assertIsNone(gate_image_generation(swap["available_gb"], swap["pressure_percent"], model_gb=10.0))
@@ -468,7 +472,7 @@ class ResidentCreditOnReuseTests(unittest.TestCase):
 
         adj = adjust_for_resident(
             available, pressure_percent_from_available(self.TOTAL, available),
-            loaded_repo="Lightricks/LTX-2.3", requested_repo="Lightricks/LTX-2.3",
+            loaded="Lightricks/LTX-2.3", requested="Lightricks/LTX-2.3",
             loaded_estimate_gb=estimate, total_gb=self.TOTAL, rss_gb=rss,
         )
         self.assertTrue(adj["reuse"])
@@ -504,7 +508,7 @@ class ResidentCreditOnReuseTests(unittest.TestCase):
     def test_image_gate_reuse_with_credit(self):
         from backend_service.helpers.memory_gate import adjust_for_resident, pressure_percent_from_available
 
-        kw = dict(loaded_repo="i/a", requested_repo="i/a", loaded_estimate_gb=20.0, total_gb=self.TOTAL)
+        kw = dict(loaded="i/a", requested="i/a", loaded_estimate_gb=20.0, total_gb=self.TOTAL)
         adj = adjust_for_resident(1.0, pressure_percent_from_available(self.TOTAL, 1.0), rss_gb=22.0, **kw)
         self.assertIsNone(gate_image_generation(
             adj["available_gb"], adj["pressure_percent"], model_gb=None, reuse_resident=True))
@@ -512,6 +516,153 @@ class ResidentCreditOnReuseTests(unittest.TestCase):
         refusal = gate_image_generation(
             adj["available_gb"], adj["pressure_percent"], model_gb=None, reuse_resident=True)
         self.assertEqual(refusal["code"], "memory_gate_image_low_available")
+
+
+class _Asked(Exception):
+    def __init__(self, config):
+        super().__init__("asked")
+        self.config = config
+
+
+class WhatIsLoadedTests(unittest.TestCase):
+    """Two builds of one repository are two models to the memory gate: a GGUF file in memory does not make the full
+    weights "nothing to load". The engines and the catalogue are the real ones; nothing is loaded."""
+
+    FLUX = "black-forest-labs/FLUX.1-dev"
+    WAN = "Wan-AI/Wan2.1-T2V-14B-Diffusers"
+    LTX = "Lightricks/LTX-2.5-Diffusers"
+    QWEN = "Qwen/Qwen-Image-2.1"
+
+    @classmethod
+    def setUpClass(cls):
+        import backend_service.app  # noqa: F401 - the route modules can only be imported after it
+        from backend_service.catalog import IMAGE_MODEL_FAMILIES, VIDEO_MODEL_FAMILIES
+
+        cls.rows = {kind: {row["id"]: row for family in families for row in family["variants"]}
+                    for kind, families in (("image", IMAGE_MODEL_FAMILIES), ("video", VIDEO_MODEL_FAMILIES))}
+
+    def _request(self, kind, model, **fields):
+        from backend_service.models import ImageGenerationRequest, VideoGenerationRequest
+
+        return (ImageGenerationRequest if kind == "image" else VideoGenerationRequest)(modelId=model, prompt="p", **fields)
+
+    def _config(self, kind, row, body):
+        """The settings the engine is really given for this row and request."""
+        from backend_service import media_artifacts
+
+        runtime = mock.Mock()
+        runtime.generate.side_effect = lambda config: (_ for _ in ()).throw(_Asked(config))
+        make = media_artifacts._generate_image_artifacts if kind == "image" else media_artifacts._generate_video_artifact
+        with mock.patch.object(media_artifacts, "_require_engine"), self.assertRaises(_Asked) as asked:
+            make(body, row, runtime)
+        return asked.exception.config
+
+    def _holding(self, kind, row, body):
+        """The runtime after a run of this row: what its engine remembers of it."""
+        from backend_service.image_runtime import ImageRuntimeManager
+        from backend_service.video_runtime import VideoRuntimeManager
+
+        runtime = ImageRuntimeManager() if kind == "image" else VideoRuntimeManager()
+        engine = runtime._diffusers if kind == "image" else runtime._engine
+        engine._pipeline, engine._loaded_repo = object(), row["repo"]
+        engine._loaded_variant_key = engine._compute_variant_key(self._config(kind, row, body))
+        return runtime
+
+    def _asked(self, kind, runtime, row, body, free_gb=200.0, worker=None):
+        """What the gate of the route is asked: ``model_gb`` is None when the model counts as loaded already."""
+        from backend_service.helpers import memory_gate
+        from backend_service.routes import images as images_route, video as video_route
+
+        refusal = {"code": "asked", "message": "Asked.", "say": {}}
+        request = mock.MagicMock()
+        state = request.app.state.chaosengine
+        state.image_runtime = state.video_runtime = runtime
+        gate = f"gate_{kind}_generation"
+        with mock.patch.object(memory_gate, gate, return_value=refusal) as asked, \
+                mock.patch.object(memory_gate, "snapshot_memory_signals", return_value=(free_gb, 20.0)), \
+                mock.patch.object(memory_gate, "process_rss_gb", return_value=30.0), \
+                mock.patch.object(memory_gate, "cuda_free_vram_gb", return_value=None), \
+                mock.patch("psutil.virtual_memory", return_value=SimpleNamespace(total=256 * 1024 ** 3)), \
+                mock.patch("backend_service.image_runtime.mflux_engine._WORKER", worker), \
+                mock.patch("backend_service.image_runtime.mflux_engine._WARM_REPO", worker and self.QWEN), \
+                mock.patch("backend_service.helpers.chat_room.make_room", return_value=False), \
+                mock.patch.object(images_route, "_nunchaku_generation_block", return_value=None), \
+                mock.patch.object(images_route, "_unload_idle_video_runtime_for_image"), \
+                self.assertRaises(HTTPException):
+            if kind == "image":
+                images_route._generate_image_locked(request, body)
+            else:
+                video_route._video_memory_gate(request, row, "video generation", body)
+        state.add_log.assert_called()
+        self.assertFalse([c.args for c in state.add_log.call_args_list if "skipped" in c.args[-1]])
+        return asked.call_args
+
+    def test_another_build_of_the_loaded_repository_is_loaded_anew(self):
+        q4, q8, lora = f"{self.FLUX}-gguf-q4ks", f"{self.FLUX}-gguf-q8", f"{self.FLUX}-turbo-alpha"
+        wan_q4, causvid = "city96/Wan2.1-T2V-14B-gguf-q4km", f"{self.WAN}-causvid"
+        for kind, held, asked in (
+            ("image", q4, self.FLUX), ("image", self.FLUX, q4), ("image", q4, q8), ("image", self.FLUX, lora),
+            ("image", self.FLUX, f"{self.FLUX}-nunchaku-int4"), ("image", self.FLUX, f"{self.FLUX}-mflux"),
+            ("video", wan_q4, self.WAN), ("video", self.WAN, causvid), ("video", f"{self.LTX}~nf4", self.LTX),
+        ):
+            rows = self.rows[kind]
+            self.assertEqual(rows[held]["repo"], rows[asked]["repo"])
+            runtime = self._holding(kind, rows[held], self._request(kind, held))
+            with self.subTest(held=held, asked=asked):
+                self.assertEqual(self._asked(kind, runtime, rows[asked], self._request(kind, asked)).kwargs["model_gb"],
+                                 model_memory_gb(rows[asked]))
+            with self.subTest(held=held, asked="the same"):
+                self.assertIsNone(self._asked(kind, runtime, rows[held], self._request(kind, held)).kwargs["model_gb"])
+
+    def test_the_memory_given_back_is_that_of_the_build_that_is_loaded(self):
+        """At most what its own row takes, not what the first row of the repository takes."""
+        q4 = self.rows["image"][f"{self.FLUX}-gguf-q4ks"]
+        other = self.rows["image"]["stabilityai/stable-diffusion-xl-base-1.0"]
+        runtime = self._holding("image", q4, self._request("image", q4["id"], previewVae=True))
+        with mock.patch("backend_service.helpers.memory_gate.model_memory_gb", side_effect=lambda row: 7.0 if row is q4 else 25.0):
+            call = self._asked("image", runtime, other, self._request("image", other["id"]), free_gb=10.0)
+        self.assertEqual(call.args[0], 17.0)
+
+    def test_the_warm_mlx_engine_is_asked_what_it_holds(self):
+        full, eight = (self.rows["image"][f"{self.QWEN}-mflux{tail}"] for tail in ("", "-q8"))
+        self.assertEqual((full["repo"], full.get("mfluxQuantize"), eight["repo"], eight["mfluxQuantize"]), (self.QWEN, None, self.QWEN, 8))
+        from backend_service.image_runtime import ImageRuntimeManager
+
+        def worker(bits):
+            return mock.Mock(running=lambda: True, status=lambda: {"loaded": {"model": "m", "quantize": bits}, "footprint_gb": 20.0})
+
+        for held, bits in ((full, None), (eight, 8)):
+            for asked in (full, eight):
+                with self.subTest(held=held["id"], asked=asked["id"]):
+                    call = self._asked("image", ImageRuntimeManager(), asked, self._request("image", asked["id"]), free_gb=50.0, worker=worker(bits))
+                    self.assertEqual(call.kwargs["model_gb"], None if held is asked else model_memory_gb(asked))
+                    # Its process gives its memory back before the other build loads; this one holds none of it.
+                    if held is not asked:
+                        self.assertEqual(call.args[0], 70.0)
+
+    def test_the_build_is_named_as_the_engine_itself_names_it(self):
+        """Every catalogue row on the diffusers engines, with each switch of a request that changes what is loaded."""
+        from backend_service.helpers import resident_pipeline
+        from backend_service.image_runtime import DiffusersTextToImageEngine
+        from backend_service.video_runtime import DiffusersVideoEngine
+
+        switches = {"image": ({}, {"previewVae": True}, {"fp8LayerwiseCasting": True}),
+                    "video": ({}, {"previewVae": True}, {"useNf4": True}, {"startImagePath": "/a.png"},
+                              {"startImagePath": "/a.png", "endImagePath": "/b.png"})}
+        for kind, engine, key in (("image", DiffusersTextToImageEngine(), resident_pipeline.picture_key),
+                                  ("video", DiffusersVideoEngine(), resident_pipeline.clip_key)):
+            for model, row in self.rows[kind].items():
+                if row.get("engine") in ("mflux", "sdcpp") or model.startswith("dgrauet/"):
+                    continue
+                for fields in switches[kind]:
+                    body = self._request(kind, model, **fields)
+                    self.assertEqual(key(row, body), engine._compute_variant_key(self._config(kind, row, body)), (model, fields))
+
+    def test_a_warm_ltx_clip_model_is_reused_whatever_the_request_switches(self):
+        row = self.rows["video"]["dgrauet/ltx-2.5-mlx-q4"]
+        runtime = SimpleNamespace(capabilities=lambda: {"loadedModelRepo": row["repo"]}, _engine=SimpleNamespace(_loaded_variant_key=None))
+        for fields in ({}, {"startImagePath": "/a.png"}, {"previewVae": True, "useNf4": True}):
+            self.assertIsNone(self._asked("video", runtime, row, self._request("video", row["id"], **fields)).kwargs["model_gb"])
 
 
 class WorkerFootprintTests(unittest.TestCase):

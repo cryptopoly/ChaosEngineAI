@@ -61,7 +61,7 @@ export function PictureRow(props: PictureRowProps) {
   const off = makeOff ?? locked;
   // Why Variations is off, in a few words on the row (STUDIO-11).
   const moreWhy = makeOff !== null
-    ? makeOff === hold ? t("flow.make.whyLead", { defaultValue: "Do the rest is running" }) : t("flow.pictures.more.whyModel", { defaultValue: "No picture model can run" })
+    ? makeOff === hold ? t("flow.make.whyLead", { defaultValue: "Do the rest is running" }) : t("flow.pictures.more.whyModel", { defaultValue: "Picture model not ready" })
     : locked ? t("flow.make.whyLocked", { defaultValue: "The shot is locked" }) : null;
   const ownPicture = makesPicture(shot);
   const words = hasWords(shot);

@@ -4282,7 +4282,7 @@
         "first": "Make pictures",
         "title": "Variations",
         "howMany": "How many",
-        "whyModel": "No picture model can run"
+        "whyModel": "Picture model not ready"
       },
       "refs": {
         "title": "References",
@@ -4354,7 +4354,7 @@
       "more": {
         "again": "More clips",
         "first": "Make clips",
-        "whyModel": "No clip model can run"
+        "whyModel": "Clip model not ready"
       },
       "picked": {
         "plain": "{name} is in the film.",

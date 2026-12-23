@@ -66,10 +66,13 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   const gone = useLostPictures(project);
   const able = shots.filter((s) => canMakeClip(s, gone));
   const ids = able.map((s) => s.id);
-  // Two requests price a clip of every shot at each size; each shot's share goes by its length.
+  const clipModel = project.defaults.videoModel;
+  // Two requests price a clip of every shot at each size; each shot's share goes by its length. While no shot can make
+  // a clip yet, one over every shot, as Overview's, tells the draft size of the model Automatic uses.
   const estimates = useFlowEstimates(project.id, project.revision, {
     draft: ids.length > 0 ? { what: "more-clips", shotIds: ids, count: 1, draft: true } : null,
     full: ids.length > 0 ? { what: "more-clips", shotIds: ids, count: 1, draft: false } : null,
+    size: ids.length === 0 && !clipModel ? { what: "clip", shotIds: shots.map((s) => s.id), draft: true } : null,
   });
   const perDraft = perShotClip(estimates.draft, able);
   const perFull = perShotClip(estimates.full, able);
@@ -88,7 +91,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   // Its bar carries it on too (Resume): a second Make beside it would make the same clips twice (ST-5).
   const clockInBar = isBatchRunning(batch) || batch?.state === "paused";
   const target = quality?.target;
-  const draftSize = draftClipSize(estimates.draft ?? null, quality);
+  const draftSize = draftClipSize(estimates.draft ?? estimates.size ?? null, quality, clipModel);
   const shape = (target ? { "--flow-ratio": `${target.width} / ${target.height}` } : {}) as CSSProperties;
   const overFull = tooLongAt(estimates.full?.tooLong, shots, "full");
   const overDraft = tooLongAt(estimates.draft?.tooLong, shots, "draft");

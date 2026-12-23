@@ -128,15 +128,16 @@ export function timeTotals(rows: TimeRow[]): { draft: TimeFigure; full: TimeFigu
 }
 
 /**
- * The size draft clips are made at: the clip model's own (the draft estimate's `clipWidth` / `clipHeight`, on the
- * chosen model's grid), else the project's draft clip size. Run 2: "What it takes" named the draft picture size,
- * 640 x 368, while the clips came out 576 x 320.
+ * The size draft clips are made at, on the clip model's own grid. Run 2: "What it takes" named the draft picture size,
+ * 640 x 368, while the clips came out 576 x 320. `clipModel`: the one chosen for the film, whose size the guide knows.
+ * On Automatic (null) only the draft estimate knows it: null until that answers, never another model's size.
  */
 export function draftClipSize(
   draftClips: StoryboardEstimate | null,
   quality: Pick<StoryboardQuality, "draftSize" | "draftClipSize"> | null | undefined,
+  clipModel: string | null,
 ): { width: number; height: number } | null {
   const pass = draftClips?.passes?.draft;
-  if (pass?.clipWidth && pass.clipHeight) return { width: pass.clipWidth, height: pass.clipHeight };
-  return quality?.draftClipSize ?? quality?.draftSize ?? null;
+  const asked = pass?.clipWidth && pass.clipHeight ? { width: pass.clipWidth, height: pass.clipHeight } : null;
+  return clipModel ? quality?.draftClipSize ?? quality?.draftSize ?? asked : asked;
 }

@@ -69,8 +69,9 @@ const quality = {
   takes: {},
 } as unknown as StoryboardQuality;
 
-function mount(Step: typeof PicturesStep, shots: StoryboardShot[], guide: Partial<StoryboardGuide> = {}, batch: unknown = null) {
-  const p = { ...project(shots), references: { styles: [], characters: [], places: [] } } as unknown as FlowStepProps["project"];
+function mount(Step: typeof PicturesStep, shots: StoryboardShot[], guide: Partial<StoryboardGuide> = {}, batch: unknown = null, videoModel: string | null = null) {
+  const film = project(shots);
+  const p = { ...film, defaults: { ...film.defaults, videoModel }, references: { styles: [], characters: [], places: [] } } as unknown as FlowStepProps["project"];
   const story = {
     op: vi.fn(async () => true),
     startBatch: vi.fn(async () => true),
@@ -219,14 +220,42 @@ describe("the Clips step", () => {
     expect(answers.asked[0]).toEqual({
       draft: { what: "more-clips", shotIds: ["a", "b", "c"], count: 1, draft: true },
       full: { what: "more-clips", shotIds: ["a", "b", "c"], count: 1, draft: false },
+      size: null,
     });
   });
 
-  it("names the draft size of the clip model that is used, also when the film's is Automatic", () => {
+  it("names the draft size of the clip model Automatic uses once it is known, also before any shot has a picture", () => {
+    const sized = (width: number, height: number) => ({ passes: { draft: { clipWidth: width, clipHeight: height } } }) as unknown as StoryboardEstimate;
+    const said = (film: StoryboardShot[], model: string | null = null) => text(mount(ClipsStep, film, {}, null, model).tree() as ReactNode);
+    const bare = [shot([], { id: "a" }), shot([], { id: "b" })];
+    // Not another model's size meanwhile.
     answers.value = {};
-    expect(text(mount(ClipsStep, shots()).tree() as ReactNode)).toContain("Draft, 640 × 352: quick");
-    answers.value = { draft: { passes: { draft: { clipWidth: 704, clipHeight: 384 } } } as unknown as StoryboardEstimate };
-    expect(text(mount(ClipsStep, shots()).tree() as ReactNode)).toContain("Draft, 704 × 384: quick");
+    for (const film of [shots(), bare]) expect(said(film)).not.toContain("Draft, ");
+    answers.value = { draft: sized(704, 384) };
+    expect(said(shots())).toContain("Draft, 704 × 384: quick");
+    // No shot can make a clip yet: asked as Overview asks, over every shot, and for the size alone.
+    answers.value = { size: { ...sized(576, 320), missing: ["No video model is installed."], noModel: ["video"] } };
+    expect(said(bare)).toContain("Draft, 576 × 320: quick");
+    expect(answers.asked[0]).toEqual({ draft: null, full: null, size: { what: "clip", shotIds: ["a", "b"], draft: true } });
+    expect(said(bare)).not.toContain("model is installed");
+    // A model chosen for the film: the guide knows its size, so nothing is asked.
+    answers.value = {};
+    expect(said(bare, "ltx")).toContain("Draft, 640 × 352: quick");
+    expect(answers.asked[0]).toEqual({ draft: null, full: null, size: null });
+  });
+
+  it("with no clip model that can run, Make is off and points at the reason on the step's card", () => {
+    answers.value = { draft: { missing: ["No video model is installed."], noModel: ["video"] } as unknown as StoryboardEstimate };
+    try {
+      const m = mount(ClipsStep, shots());
+      const make = button(m.tree(), "Make a clip for");
+      const [note] = all(m.tree(), (el) => el.type === StepModelNote);
+      expect(make.props.disabled).toBe(true);
+      expect(make.props["aria-describedby"]).toBeTruthy();
+      expect(renderToStaticMarkup(note)).toContain(`<p id="${make.props["aria-describedby"]}" role="status">No clip model is installed.`);
+    } finally {
+      answers.value = {};
+    }
   });
 
   it("makes the missing clips as one run per size", async () => {

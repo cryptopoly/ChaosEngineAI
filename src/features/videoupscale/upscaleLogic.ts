@@ -218,6 +218,8 @@ export interface UpscaleMediaView {
   inputPlayUrl: string | null;
   /** The finished film as a playable URL: at once for a short film, else after Play the result. */
   playUrl: string | null;
+  /** The person pressed Play the result: the film plays also when the system asks for less movement. */
+  asked?: boolean;
   playState: "idle" | "loading" | "missing" | "error";
   playError: string | null;
 }

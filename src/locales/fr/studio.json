@@ -701,7 +701,8 @@
       "troubleshoot": "Dépannage",
       "reinstallSmall": "Réinstaller",
       "progressStep": null,
-      "progressLabel": null
+      "progressLabel": null,
+      "waiting": "En attente de la fin de la synthèse vocale ou de la transcription en cours. Une longue transcription peut prendre de nombreuses minutes."
     },
     "models": {
       "downloaded": "Téléchargé",

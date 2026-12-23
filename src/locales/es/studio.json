@@ -701,7 +701,8 @@
       "troubleshoot": "Solución de problemas",
       "reinstallSmall": "Reinstalar",
       "progressStep": null,
-      "progressLabel": null
+      "progressLabel": null,
+      "waiting": "Esperando a que termine la voz o la transcripción en curso. Una transcripción larga puede tardar muchos minutos."
     },
     "models": {
       "downloaded": "Descargado",

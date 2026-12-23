@@ -108,7 +108,7 @@ export function SpeculativeDecodingToggles({
             className="check-row"
             style={{ margin: 0 }}
             title={t("dflash.tooltip", {
-              defaultValue: "DFlash speculative decoding: 3-5x faster generation with zero quality loss.",
+              defaultValue: "DFlash speculative decoding: 3-5x faster generation. At temperature 0 the reply is the same as without it.",
             })}
           >
             <input
@@ -163,7 +163,7 @@ export function SpeculativeDecodingToggles({
             <p>
               {t("dflash.body", {
                 defaultValue:
-                  "DFlash uses a small draft model to propose multiple tokens in parallel, then verifies them in a single forward pass. This gives 3-5x faster generation with zero quality loss.",
+                  "DFlash uses a small draft model to propose multiple tokens in parallel, then verifies them in a single forward pass. This gives 3-5x faster generation. At temperature 0 the reply is the same as without it. On a Mac a higher temperature has no effect with it: the reply is always the one temperature 0 gives.",
               })}
             </p>
             <div className="cache-strategy-meta">

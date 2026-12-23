@@ -198,6 +198,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - The PDF reader is pypdf 7.4.2: a crafted PDF could use up the memory in the earlier version (GHSA-vxwm-8m4v-3m2w). The app refuses an older one.
 - The WSL bridge runs bash with `--exec` (a command-injection fix); agent image, start-frame and audio inputs (lip sync and transcribe included) are held to upload handles and app outputs, so an agent cannot read another file on the machine; ffmpeg is given a protocol whitelist and zip members are checked by their stored name, refusing backslash paths and drive letters (security review 2026-11-20, FU-530 to FU-534).
 - Privacy: images and videos made from an input image carried the full local path, including the account name, in their embedded settings. They now carry the file name only.
+- Privacy: on an NVIDIA GPU the decoded copies of your voice sample stayed in the temp folder after a cloned voice had spoken. They are now deleted when the voice worker ends; what is left when the app is closed on Windows with a voice model loaded, or after a crash, is deleted at the next start of the app.
 - Hugging Face library usage reporting is off by default (`HF_HUB_DISABLE_TELEMETRY=1`; set it to `0` to opt back in).
 - llama-server and the TensorFold native server run with a per-start API key, and llama-server runs without its web UI.
 - The Vite dev server origins (5173, 5174, 1420) are allowed only with `CHAOSENGINE_DEV=1`, so a packaged app no longer lets a local web server on those ports read `/api/auth/session`; the test client's `testserver` Host passes only under pytest, and `--host` drives the Host check.
@@ -242,6 +243,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Stable Audio 3** is asked for whole seconds, as it was trained, and the clip is cut to the length you set: lengths such as 1.5 s were reported to come out as loud noise.
 - **Qwen3.5 on Apple Silicon**: a next question no longer makes the model read the whole chat again, only what is new. The first question after a tool call still reads it all.
 - llama.cpp: a small model is ready up to a second sooner.
+- **Small things on several screens**: the restart button for a new model folder is still there after leaving Settings; a voice install says when it waits for a transcript to finish; a film's music and effects models are read again after a read that failed, in place of being taken as not installed; upscaled films wait for Play when the system asks for less movement; galleries show a CFG figure only for pictures and clips made with one; the DFlash texts say that the reply is the same at temperature 0 only.
 
 ### Known limits
 

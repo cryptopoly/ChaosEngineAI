@@ -117,12 +117,16 @@ class InstallWithoutKokoroTests(_Sandbox):
 
         with mock.patch.object(voice_env, "_run"), \
                 mock.patch("backend_service.voice_client.stop_speech_worker", side_effect=stop), \
+                mock.patch("backend_service.voice_client.worker_busy", return_value=True), \
                 mock.patch("huggingface_hub.hf_hub_download"), \
                 mock.patch.object(voice_env.shutil, "disk_usage", return_value=mock.Mock(free=100e9)):
             install = threading.Thread(target=voice_env._run_install, args=([],), daemon=True)
             install.start()
             try:
                 self.assertTrue(waiting.wait(60))
+                status = voice_env.job_status()  # the person sees what the install waits for, in the same step
+                self.assertEqual((status["phase"], status["phaseIndex"], status["running"]), ("waiting", 3, True))
+                self.assertIn("transcript", status["phaseLabel"])
                 voice_env.cancel_install()
                 install.join(60)
                 self.assertFalse(install.is_alive())
@@ -130,6 +134,29 @@ class InstallWithoutKokoroTests(_Sandbox):
             finally:
                 answered.set()
                 install.join(60)
+
+    def test_nothing_is_said_about_waiting_when_no_speech_runs(self) -> None:
+        seen: list[str] = []
+        with mock.patch("backend_service.voice_client.stop_speech_worker",
+                        side_effect=lambda: seen.append(voice_env.job_status()["phase"])):
+            self.run_install([])
+        self.assertEqual(seen, ["installing"])
+
+    def test_the_gpu_transcript_part_waits_the_same_way(self) -> None:
+        """Its worker was ended without a word, and Cancel had to wait for the transcript."""
+        steps: list[str] = []
+        with mock.patch.object(voice_env, "lane", return_value="portable"), \
+                mock.patch.object(voice_env, "speech_gpu_supported", return_value=(True, "")), \
+                mock.patch.object(voice_env, "_run", side_effect=lambda command: steps.append(" ".join(command))), \
+                mock.patch("backend_service.voice_env_asr.stt_gpu_commands", return_value=[["asr-site"]]), \
+                mock.patch("backend_service.voice_client.worker_busy", return_value=True), \
+                mock.patch("backend_service.voice_client.stop_speech_worker",
+                           side_effect=lambda: steps.append(voice_env.job_status()["phase"])), \
+                mock.patch("huggingface_hub.hf_hub_download"), \
+                mock.patch.object(voice_env.shutil, "disk_usage", return_value=mock.Mock(free=100e9)):
+            voice_env._run_install(["stt-gpu"])
+        self.assertEqual(voice_env.job_status()["phase"], "done", voice_env.job_status()["error"])
+        self.assertEqual(steps[steps.index("asr-site") - 1], "waiting")
 
     def test_ticked_kokoro_is_downloaded(self) -> None:
         self.assertEqual(self.run_install(["kokoro"]), ["mlx"])

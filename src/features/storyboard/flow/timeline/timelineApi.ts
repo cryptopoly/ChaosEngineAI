@@ -20,6 +20,8 @@ export interface TimeEstimate {
   coldSeconds?: number;
   basis: "measured" | "estimated";
   runs: number;
+  /** Where an estimate's figures come from: "mlx" is a Mac. */
+  lane?: string | null;
 }
 
 export interface AudioModelRow {

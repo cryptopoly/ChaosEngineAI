@@ -127,7 +127,9 @@ test.describe("Restart asks first when work would be lost (SC-11)", () => {
       currentHubSizeBytes: 0, currentFreeBytes: 5e9, moveJob: move as Record<string, unknown>,
     };
     await page.route("**/api/settings/storage", (route) => {
-      if (route.request().method() === "GET") return route.fulfill({ json: storage });
+      if (route.request().method() === "GET") {
+        return route.fulfill({ json: { ...storage, restartRequired: storage.configuredPath === "/new" && world.restarts === 0 } });
+      }
       storage.configuredPath = "/new";
       return route.fulfill({ json: { configuredPath: "/new", restartRequired: true } });
     });
@@ -168,7 +170,9 @@ test.describe("Restart asks first when work would be lost (SC-11)", () => {
       currentHubSizeBytes: 0, currentFreeBytes: 5e9, moveJob: move as Record<string, unknown>,
     };
     await page.route("**/api/settings/storage", (route) => {
-      if (route.request().method() === "GET") return route.fulfill({ json: storage });
+      if (route.request().method() === "GET") {
+        return route.fulfill({ json: { ...storage, restartRequired: storage.configuredPath === "" && world.restarts === 0 } });
+      }
       storage.configuredPath = "";
       return route.fulfill({ json: { configuredPath: "", restartRequired: true } });
     });
@@ -184,6 +188,11 @@ test.describe("Restart asks first when work would be lost (SC-11)", () => {
     await page.getByRole("button", { name: "Save and restart" }).click();
     await dialog.getByRole("button", { name: "Cancel" }).click();
     await expect(page.getByText("Path saved.")).toBeVisible();
+    // The button outlives the tab: it is all that says the folder is not in use yet.
+    const tab = (name: string) => page.locator(".settings-subtab-bar [role=tab]", { hasText: name });
+    await tab("General").click();
+    await expect(page.getByLabel("Override path (requires restart)")).toHaveCount(0);
+    await tab("Storage").click();
     await button.click();
     await dialog.getByRole("button", { name: "Restart" }).click();
     await expect.poll(() => world.restarts).toBe(1);

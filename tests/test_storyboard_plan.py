@@ -427,6 +427,24 @@ class PlannerTests(StoreCase):
         self.assertIn("exactly 4", runtime.calls[0]["prompt"])
         self.assertIn("palette", runtime.calls[0]["prompt"])
 
+    def test_a_picture_that_cannot_be_read_is_named_in_the_log(self):
+        p = self.new()
+        p = self.op(p, "add_reference", kind="style", images=[str(two_tone(self.src / "s.png"))])
+        p = self.op(p, "add_reference", kind="style", images=[str(two_tone(self.src / "t.png"))])
+        broken, lost = (self.folder(p) / ref.images[0].path for ref in p.references.styles)
+        broken.write_bytes(b"not a picture")
+        lost.unlink()
+        runtime = FakeRuntime([PROPOSAL], vision=True)
+        logged: list[tuple] = []
+        state = SimpleNamespace(runtime=runtime, add_log=lambda *args: logged.append(args))
+        out = planner.propose(state, p, self.folder(p), "tea", None, 4)
+        self.assertFalse(out["sawPictures"])
+        warnings = [args[2] for args in logged if args[1] == "warning"]
+        self.assertEqual(len(warnings), 1)
+        self.assertIn(f"{broken.name}: not a picture the app can read", warnings[0])
+        self.assertIn(lost.name, warnings[0])
+        self.assertNotIn(str(self.folder(p)), warnings[0])
+
     def test_no_model_no_brief_bad_reply_and_busy(self):
         p = self.new()
         state = fake_state(SimpleNamespace(loaded_model=None))

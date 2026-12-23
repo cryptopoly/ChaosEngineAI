@@ -63,6 +63,19 @@ class PartialSettingsUpdateTests(unittest.TestCase):
                     client, _ = self._client(Path(tmp) / "settings.json")
                     answer = client.post("/api/settings/storage", json={"hfCachePath": path}).json()
                     self.assertIs(answer["restartRequired"], expected)
+                    # The screen asks again when it is opened, and has to show the same button.
+                    self.assertIs(client.get("/api/settings/storage").json()["restartRequired"], expected)
+
+    def test_after_the_restart_no_model_folder_waits_for_one(self):
+        """The next backend runs with what was saved. A person's own HF_HOME with nothing saved here is no change."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path, folder = Path(tmp) / "settings.json", Path(tmp).resolve() / "hf"
+            for case, saved, live in (("saved", str(folder), folder), ("one beside it", str(folder), Path(f"{folder}2")),
+                                      ("their own HF_HOME", "", folder)):
+                with self.subTest(case), mock.patch.dict("os.environ", {"HF_HOME": str(live), "HF_HUB_CACHE": "", "HUGGINGFACE_HUB_CACHE": ""}):
+                    path.write_text(json.dumps({"hfCachePath": saved}), encoding="utf-8")
+                    client, _ = self._client(path)
+                    self.assertIs(client.get("/api/settings/storage").json()["restartRequired"], case == "one beside it")
 
     @unittest.skipUnless(sys.platform == "win32", "a Windows drive path is only absolute on Windows")
     def test_a_windows_data_folder_is_accepted(self):

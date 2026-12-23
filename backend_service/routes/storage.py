@@ -182,6 +182,10 @@ def storage_settings(request: Request) -> dict[str, Any]:
         "lmstudioDir": str(state.settings.get("lmstudioDir") or ""),
         "currentHubSizeBytes": current_hub_size,
         "currentFreeBytes": current_free,
+        # The same answer the save gave, for a screen opened again before the restart. After a cleared folder the paths do
+        # not tell: an HF_HOME of the person's own with nothing saved here looks alike, so that save left word.
+        "restartRequired": _effective_hf_home(configured) != effective.resolve() if configured
+        else getattr(request.app.state, "model_folder_cleared", False),
         "moveJob": model_move.JOB.to_dict(),
     }
 
@@ -251,6 +255,7 @@ def update_storage_path(request: Request, body: UpdateStoragePath) -> dict[str, 
     # the saved folder, so the live environment still names the old one here.
     after_restart = effective if new_configured else _default_hf_home().resolve()
     restart_required = after_restart != _effective_hf_home(None).resolve()
+    request.app.state.model_folder_cleared = restart_required and not new_configured
     return {
         "configuredPath": new_configured,
         "effectivePath": str(effective),

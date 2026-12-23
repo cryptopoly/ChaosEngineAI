@@ -701,7 +701,8 @@
       "troubleshoot": "故障排除",
       "reinstallSmall": "重新安装",
       "progressStep": null,
-      "progressLabel": null
+      "progressLabel": null,
+      "waiting": "正在等待当前的语音或转写完成。较长的转写可能需要很多分钟。"
     },
     "models": {
       "downloaded": "已下载",

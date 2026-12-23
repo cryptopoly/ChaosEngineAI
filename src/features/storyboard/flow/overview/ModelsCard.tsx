@@ -80,6 +80,7 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
   const musicRows = audio?.music ?? [];
   const soundRows = audio?.sound ?? [];
   const automaticOf = (rows: MusicModelVariant[]) => {
+    if (audio === null) return t("board.defaults.automaticName", { defaultValue: "Automatic" }); // not known yet
     const ready = rows.find(isReady);
     return ready
       ? t("flow.overview.models.automaticNamed", { defaultValue: "Automatic ({name})", name: ready.name })

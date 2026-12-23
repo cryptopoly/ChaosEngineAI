@@ -601,9 +601,14 @@ class _Job(PackInstallJob):
     }
 
     extras: list[str] = field(default_factory=list)
+    waiting: bool = False  # inside a step, for speech or a transcript to finish: it can take longer than the install
 
     def to_dict(self) -> dict[str, Any]:
-        return {**super().to_dict(), "extras": list(self.extras)}
+        state = {**super().to_dict(), "extras": list(self.extras)}
+        if self.waiting:
+            state.update(phase="waiting", phaseLabel="Waiting for speech or a transcript to finish. A long transcript "
+                                                     "can take many minutes.")
+        return state
 
 
 _JOB = _Job()
@@ -628,6 +633,16 @@ def cancel_install() -> dict[str, Any]:
 
 def _run(command: list[str]) -> None:
     _JOB.run(command, worker_env())
+
+
+def _end_worker_with_old_packages() -> None:
+    from backend_service import voice_client  # noqa: PLC0415 - it imports this module
+
+    _JOB.waiting = voice_client.worker_busy()
+    try:
+        _stop_worker_with_old_packages(_JOB.cancel)
+    finally:
+        _JOB.waiting = False
 
 
 def _run_install(extras: list[str]) -> None:
@@ -664,15 +679,12 @@ def _run_install(extras: list[str]) -> None:
             ok, why = speech_gpu_supported()
             if not ok:
                 raise RuntimeError(why.replace("speech GPU add-on", "speech-to-text GPU add-on"))
-            from backend_service import voice_client  # noqa: PLC0415
-
             # Windows keeps a running ASR worker's .pyd files locked, so an update of asr-site failed (RTX 4090 run).
-            if voice_client._ASR_WORKER is not None:
-                voice_client._ASR_WORKER.stop()
+            _end_worker_with_old_packages()
             for command in voice_env_asr.stt_gpu_commands(str(venv_python())):
                 _run(command)
 
-        _stop_worker_with_old_packages(_JOB.cancel)
+        _end_worker_with_old_packages()
 
         _JOB.enter("downloading-voice")
         if "kokoro" in extras:

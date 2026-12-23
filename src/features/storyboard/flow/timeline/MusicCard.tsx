@@ -133,6 +133,9 @@ export function MusicCard({ projectId, revision, info, infoError, heldBy, disabl
   }
 
   const time = info?.estimate ? runSeconds(info.estimate, count) : null;
+  // ACE Music's figure on a Mac is its makers' own, from one fast Mac: said here as in Music Studio.
+  const makersTime = time != null && licence?.attribution === "ACE Music" && info?.estimate?.basis === "estimated"
+    && info.estimate.lane === "mlx";
   const takesWord = t("flow.timeline.music.takes", { defaultValue: "{n, plural, one {# take} other {# takes}}", n: count });
 
   return (
@@ -225,6 +228,11 @@ export function MusicCard({ projectId, revision, info, infoError, heldBy, disabl
             </button>
           </div>
           {model && info.estimate ? <RunTime what={takesWord} seconds={time} basis={info.estimate.basis} runs={info.estimate.runs} /> : null}
+          {makersTime ? (
+            <p className="muted-text">
+              {t("musicStudio.aceMusicTime", { defaultValue: "The makers of ACE Music timed this on an M5 Max. Other Macs take longer, some more than ten times as long." })}
+            </p>
+          ) : null}
           {licence?.attribution ? (
             <LicenceAttribution licence={{ attribution: licence.attribution, attributionUrl: licence.attributionUrl ?? undefined }} onOpenExternalUrl={onOpenUrl} />
           ) : null}

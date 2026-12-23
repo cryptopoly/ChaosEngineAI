@@ -37,11 +37,13 @@ export function useUpscaleMedia(job: Pick<VideoUpscaleJob, "id" | "state" | "fra
     };
   }, [jobId]);
 
+  const [asked, setAsked] = useState(false);
   // A long film is fetched on request only: it can be gigabytes.
   const auto = Boolean(job && job.framesTotal <= AUTO_PLAY_FRAMES);
   const current = useRef<string | null>(jobId);
   useEffect(() => {
     current.current = jobId;
+    setAsked(false);
     setFilm({ inputPlayUrl: null, playUrl: null, playState: "idle", playError: null });
     return () => {
       current.current = null;
@@ -53,7 +55,7 @@ export function useUpscaleMedia(job: Pick<VideoUpscaleJob, "id" | "state" | "fra
     if (inputPlayUrl) URL.revokeObjectURL(inputPlayUrl);
   }, [playUrl, inputPlayUrl]);
 
-  const play = useCallback(() => {
+  const load = useCallback(() => {
     if (!jobId) return;
     setFilm({ inputPlayUrl: null, playUrl: null, playState: "loading", playError: null });
     // The film is what matters: an original that cannot be played keeps its first frame.
@@ -72,8 +74,12 @@ export function useUpscaleMedia(job: Pick<VideoUpscaleJob, "id" | "state" | "fra
   }, [jobId]);
 
   useEffect(() => {
-    if (auto) play();
-  }, [auto, play]);
+    if (auto) load();
+  }, [auto, load]);
+  const play = useCallback(() => {
+    setAsked(true);
+    load();
+  }, [load]);
 
-  return jobId ? { inputFrameUrl: frames.input, outputFrameUrl: frames.output, loading: frames.loading, ...film, play } : { ...NO_MEDIA, play };
+  return jobId ? { inputFrameUrl: frames.input, outputFrameUrl: frames.output, loading: frames.loading, ...film, asked, play } : { ...NO_MEDIA, play };
 }

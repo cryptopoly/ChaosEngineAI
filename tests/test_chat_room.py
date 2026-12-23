@@ -10,6 +10,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
+import backend_service.app  # noqa: F401 - before any route module, which imports from it (this file run on its own)
 from backend_service.helpers import chat_room, render_need
 from backend_service.helpers.chat_room import ChatRoom, settle
 from backend_service.helpers.job_queue import HEAVY_JOBS

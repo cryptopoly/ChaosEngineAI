@@ -27,7 +27,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from backend_service import voice_env
+from backend_service import voice_env, voice_ref_copies
 
 _WORKER_SCRIPT = Path(__file__).with_name("voice_worker.py")
 _READY_TIMEOUT_S = 120.0
@@ -85,6 +85,7 @@ class VoiceWorker:
     def _start(self) -> None:
         if not voice_env.is_installed():
             raise VoiceWorkerError("The voice runtime is not installed. Install it from Voice > Models.")
+        voice_ref_copies.clear_left_copies()  # voice samples a crash left in the temp folder
         self._log_path.parent.mkdir(parents=True, exist_ok=True)
         log = open(self._log_path, "a", encoding="utf-8")  # noqa: SIM115 - owned by the process
         log.write(f"\n--- voice worker start {time.strftime('%Y-%m-%d %H:%M:%S')} ---\n")
@@ -149,6 +150,7 @@ class VoiceWorker:
         finally:
             if process.stdout:
                 process.stdout.close()
+        voice_ref_copies.clear_left_copies()  # a worker that was stopped half-way could not delete its own
 
     def stop(self) -> None:
         with self._lock:

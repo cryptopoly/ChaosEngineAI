@@ -70,11 +70,15 @@ export function InstallProgress({ pack }: { pack: Pick<VoicePackJob, "job" | "ca
   const { t } = useTranslation("studio");
   const { job } = pack;
   const percent = Math.max(0, Math.min(100, Math.round(job.percent)));
+  // The one step that can take longer than all the others: it says what it waits for, in the person's language.
+  const waiting = job.phase === "waiting"
+    ? t("voice.pack.waiting", { defaultValue: "Waiting for speech or a transcript to finish. A long transcript can take many minutes." })
+    : null;
   return (
     <div className="progress-row">
       <div className="progress-meta">
         <span>
-          {t("voice.pack.progressStep", {
+          {waiting ?? t("voice.pack.progressStep", {
             defaultValue: "{step} (step {index} of {total}) · {percent}%",
             step: job.phaseLabel,
             index: job.phaseIndex,
@@ -93,7 +97,7 @@ export function InstallProgress({ pack }: { pack: Pick<VoicePackJob, "job" | "ca
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        aria-valuetext={job.phaseLabel ? `${job.phaseLabel}, ${percent}%` : `${percent}%`}
+        aria-valuetext={waiting || job.phaseLabel ? `${waiting ?? job.phaseLabel}, ${percent}%` : `${percent}%`}
       >
         <div className="progress-fill" style={{ width: `${Math.max(4, percent)}%` }} />
       </div>

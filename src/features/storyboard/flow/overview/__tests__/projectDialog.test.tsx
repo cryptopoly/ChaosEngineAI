@@ -28,9 +28,9 @@ describe("New project", () => {
     for (const label of ["Pictures", "Clips"]) expect(html).toContain(`<span class="eyebrow">${label}</span>`);
     expect(html).not.toContain("Image model");
     expect(html).not.toContain("Video model");
-    // Pictures has an installed model; clips, music and effects have none.
+    // Pictures has an installed model and clips have none. Music and effects are not read yet: that is not "none".
     expect(html.match(/>Automatic \(an installed model\)</g)).toHaveLength(1);
-    expect(html.match(/>Automatic \(none installed yet\)</g)).toHaveLength(3);
+    expect(html.match(/>Automatic \(none installed yet\)</g)).toHaveLength(1);
     expect(html).toContain("Automatic · Automatic · Automatic · Automatic · The loaded chat model");
   });
 

@@ -29,19 +29,27 @@ export function isReady(variant: MusicModelVariant): boolean {
   return variant.ready ?? Boolean(variant.availableLocally);
 }
 
+/** The rows, or null while they are not known: until the first read, and after one that failed, which is tried again. */
 export function useAudioModels(enabled = true): AudioModels | null {
   const [models, setModels] = useState<AudioModels | null>(cachedAudio);
   useEffect(() => {
     if (cachedAudio || !enabled) return;
     let live = true;
-    getMusicCatalog()
-      .then((catalog) => {
-        cachedAudio = audioModelsOf(catalog.families);
-        if (live) setModels(cachedAudio);
-      })
-      .catch(() => live && setModels({ music: [], sound: [] }));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const read = (wait: number) => {
+      getMusicCatalog()
+        .then((catalog) => {
+          cachedAudio = audioModelsOf(catalog.families);
+          if (live) setModels(cachedAudio);
+        })
+        .catch(() => {
+          if (live) timer = setTimeout(() => read(Math.min(wait * 2, 30_000)), wait);
+        });
+    };
+    read(2_000);
     return () => {
       live = false;
+      clearTimeout(timer);
     };
   }, [enabled]);
   return models;

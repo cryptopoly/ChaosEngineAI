@@ -191,7 +191,8 @@ def measured_runs(model_id: str, kind: str) -> list[tuple[float, float, int]]:
 
 
 def estimate(model_id: str, seconds: float, count: int, sound: bool) -> dict[str, Any]:
-    """How long ``count`` takes of ``seconds`` will take: ``{seconds, coldSeconds, basis: measured|estimated, runs}``.
+    """How long ``count`` takes of ``seconds`` will take: ``{seconds, coldSeconds, basis: measured|estimated, runs}``, an
+    estimate with its ``lane`` (mlx, cuda, cpu).
     Measured from this computer's runs of the same model; the catalogue's figure otherwise (made elsewhere, so
     estimated). ``coldSeconds`` is the model's load time, included once in ``seconds`` when it is not loaded."""
     from backend_service import music_runtime
@@ -212,7 +213,7 @@ def estimate(model_id: str, seconds: float, count: int, sound: bool) -> dict[str
         per = statistics.median(job / n for job, _, n in runs) if sound else statistics.median(job / made for job, made, _ in runs)
         total = per * count if sound else per * seconds * count
         return {"seconds": round(total + cold, 1), "coldSeconds": cold, "basis": "measured", "runs": len(runs)}
-    return {"seconds": catalogue.get("seconds"), "coldSeconds": cold, "basis": "estimated", "runs": 0}
+    return {"seconds": catalogue.get("seconds"), "coldSeconds": cold, "basis": "estimated", "runs": 0, "lane": catalogue.get("lane")}
 
 
 # ---- the status the step shows ----

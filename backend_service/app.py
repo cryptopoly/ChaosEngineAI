@@ -766,9 +766,12 @@ def _reconcile_storyboards() -> None:
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
     from backend_service.helpers.addon_python import repair_addon_venvs
+    from backend_service.voice_ref_copies import clear_left_copies
 
     threading.Thread(target=_reconcile_storyboards, name="storyboard-reconcile", daemon=True).start()
     threading.Thread(target=repair_addon_venvs, name="addon-python-repair", daemon=True).start()
+    # Voice samples in the temp folder: Windows ends the workers by force when the app is closed.
+    threading.Thread(target=clear_left_copies, name="voice-copies", daemon=True).start()
     yield
 
 

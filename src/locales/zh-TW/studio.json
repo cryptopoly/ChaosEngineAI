@@ -701,7 +701,8 @@
       "troubleshoot": "疑難排解",
       "reinstallSmall": "重新安裝",
       "progressStep": null,
-      "progressLabel": null
+      "progressLabel": null,
+      "waiting": "正在等待目前的語音或轉寫完成。較長的轉寫可能需要很多分鐘。"
     },
     "models": {
       "downloaded": "已下載",

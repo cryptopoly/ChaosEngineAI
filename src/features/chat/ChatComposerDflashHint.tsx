@@ -98,7 +98,7 @@ export function ChatComposerDflashHint({
       <span className="composer-dflash-hint-text">
         {t("dflash.composerHint", {
           defaultValue:
-            "DFlash speculative decoding can ~2× this model with no quality loss.",
+            "DFlash speculative decoding can ~2× this model. At temperature 0 the reply is the same as without it.",
         })}
       </span>
       <button

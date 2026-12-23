@@ -334,11 +334,13 @@ def shots_text(project: Project) -> str:
     return f"Current shots ({len(project.shots)}, {total:g} s in all):\n" + "\n".join(rows)
 
 
-def reference_pictures(project: Project, folder: Path, limit: int = MAX_IMAGES) -> list[str]:
-    """Base64 JPEGs (512 px) of the style pictures first, then the cast, one per reference."""
-    from PIL import Image
+def reference_pictures(project: Project, folder: Path, limit: int = MAX_IMAGES) -> tuple[list[str], list[str]]:
+    """Base64 JPEGs (512 px) of the style pictures first, then the cast, one per reference; and which could not be
+    read and why, without the person's folders."""
+    from PIL import Image, UnidentifiedImageError
 
     out: list[str] = []
+    unread: list[str] = []
     refs = project.references.styles + project.references.characters + project.references.places
     for ref in refs:
         if len(out) >= limit or not ref.images:
@@ -349,10 +351,16 @@ def reference_pictures(project: Project, folder: Path, limit: int = MAX_IMAGES) 
                 rgb.thumbnail((512, 512))
                 buffer = io.BytesIO()
                 rgb.save(buffer, format="JPEG", quality=85)
-        except (OSError, ValueError, media.MediaError):
+        except media.MediaError as exc:
+            unread.append(str(exc))
+            continue
+        except (OSError, ValueError) as exc:
+            why = "not a picture the app can read" if isinstance(exc, UnidentifiedImageError) \
+                else getattr(exc, "strerror", None) or str(exc)  # str() of a file error holds the full path
+            unread.append(f"{Path(ref.images[0].path).name}: {why}")
             continue
         out.append(base64.b64encode(buffer.getvalue()).decode("ascii"))
-    return out
+    return out, unread
 
 
 # ---- calling the model ----
@@ -373,7 +381,10 @@ def ask(state: Any, project: Project, folder: Path, prompt: str, schema: dict[st
         raise PlanError("The model is still answering the last request.", "busy")
     started = time.perf_counter()
     try:
-        images = reference_pictures(project, folder) if model["vision"] else None
+        images, unread = reference_pictures(project, folder) if model["vision"] else (None, [])
+        if unread:
+            state.add_log("storyboard", "warning", f"Planning for {project.name} without {len(unread)} of its "
+                                                   f"pictures: {'; '.join(unread)}")
         state.add_log("storyboard", "info", f"Planning with {model['name']} for {project.name}")
         try:
             result = state.runtime.generate(prompt=prompt, history=history or [], system_prompt=SYSTEM,

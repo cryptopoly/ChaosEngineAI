@@ -103,6 +103,17 @@ describe("Voice setup card", () => {
     expect(busy).toMatch(/<input type="checkbox"\/>Natural voices, cloning and design on this GPU/);
   });
 
+  it("says that the install waits for a transcript, which can take longer than the install", () => {
+    const running = runtime({
+      install: { phase: "waiting", phaseLabel: "Waiting", phaseIndex: 3, phaseTotal: 5, percent: 40, message: "", error: null, log: [], running: true, extras: [] },
+    });
+    const html = wrap(<VoiceSetupCard runtime={running} pack={pack(running)} catalog={catalog} onRuntimeChanged={() => {}} />, running);
+    const said = "Waiting for speech or a transcript to finish. A long transcript can take many minutes.";
+    expect(html).toContain(`<span>${said}</span>`);
+    expect(html).toContain(`aria-valuetext="${said}, 40%"`);
+    expect(html).toContain("Cancel");
+  });
+
   it("on a CPU-only PC: says why, offers Basic only", () => {
     const rt = runtime({ nvidiaGpu: false, extras: [{ id: "kokoro", label: "Kokoro", installed: false }] });
     const html = wrap(<VoiceSetupCard runtime={rt} pack={pack(rt)} catalog={catalog} onRuntimeChanged={() => {}} />, rt);

@@ -199,6 +199,8 @@ export interface StorageSettingsSnapshot {
   currentHubSizeBytes: number;
   currentFreeBytes: number | null;
   moveJob: ModelMoveJobState;
+  /** A model folder was chosen or cleared that only the next start of the backend uses. */
+  restartRequired?: boolean;
 }
 
 export interface UpdateStoragePathResult {

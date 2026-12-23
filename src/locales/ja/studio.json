@@ -701,7 +701,8 @@
       "troubleshoot": "トラブルシューティング",
       "reinstallSmall": "再インストール",
       "progressStep": null,
-      "progressLabel": null
+      "progressLabel": null,
+      "waiting": "実行中の読み上げまたは文字起こしが終わるのを待っています。長い文字起こしには何分もかかることがあります。"
     },
     "models": {
       "downloaded": "ダウンロード済み",

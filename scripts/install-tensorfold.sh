@@ -7,7 +7,7 @@
 # backend_service/inference/tensorfold_engine.py spawns it from this venv.
 #
 # Why a separate venv: TensorFold pins mlx >=0.32.2,<0.32.4 and mlx-lm
-# >=0.31.3,<0.32, which can differ from the versions the app itself runs.
+# >=0.31.3,<0.33, which can differ from the versions the app itself runs.
 #
 # Apple Silicon only (the Mac engine); requires native arm64 Python 3.11-3.13.
 #

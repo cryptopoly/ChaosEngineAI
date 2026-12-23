@@ -231,7 +231,7 @@ export function ProjectDialog({
                       <label className="control-stack">
                         <span className="eyebrow">{t("flow.overview.models.music", { defaultValue: "Music" })}</span>
                         <select className="text-input" value={musicModel ?? ""} onChange={(event) => setMusicModel(event.target.value || null)}>
-                          <option value="">{automaticOf(musicChoices)}</option>
+                          <option value="">{audio === null ? automatic : automaticOf(musicChoices)}</option>
                           {musicChoices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
                           <option value="none">{noMusic}</option>
                         </select>
@@ -239,7 +239,7 @@ export function ProjectDialog({
                       <label className="control-stack">
                         <span className="eyebrow">{t("flow.overview.models.effects", { defaultValue: "Effects" })}</span>
                         <select className="text-input" value={soundModel ?? ""} onChange={(event) => setSoundModel(event.target.value || null)}>
-                          <option value="">{automaticOf(soundChoices)}</option>
+                          <option value="">{audio === null ? automatic : automaticOf(soundChoices)}</option>
                           {soundChoices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
                           <option value="none">{clipSoundOnly}</option>
                         </select>

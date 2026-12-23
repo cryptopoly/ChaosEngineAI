@@ -110,6 +110,14 @@ def _qwen_fast() -> Any:
     return qwen_tts_fast
 
 
+def _ref_copies() -> Any:
+    try:  # as a script the worker finds its sibling by name
+        import voice_ref_copies  # type: ignore[import-not-found]  # noqa: PLC0415
+    except ImportError:
+        from backend_service import voice_ref_copies  # noqa: PLC0415
+    return voice_ref_copies
+
+
 def speed_up_qwen(model: Any) -> None:
     """Swap the code predictor's per-step ``generate()`` for the plain loop in ``qwen_tts_fast`` (same codes for a
     seed, about 11 % less time on an RTX 4090). Off with ``CHAOSENGINE_QWEN_FAST=0``; any failure keeps the library's
@@ -153,6 +161,7 @@ def _load(family: str, source: str, device: str) -> Any:
     if _model["key"] == key:
         return _model["model"]
     unload()
+    _ref_copies().clear_left_copies()  # voice samples a killed worker left in the temp folder
     note = None
     if family == "chatterbox-turbo":
         from chatterbox.tts_turbo import ChatterboxTurboTTS  # type: ignore[import-not-found]
@@ -229,9 +238,9 @@ def _decode_to_wav(path: str, out: str, rate: int = 24_000) -> None:
 def readable_audio(path: str, decode: Callable[[str, str], None] = _decode_to_wav) -> str:
     """A path chatterbox-tts and voxcpm can read. They load samples with librosa/soundfile, which cannot decode
     m4a/AAC on Windows (no CoreAudio, no ffmpeg), so a cloned voice saved from a phone memo failed with
-    audioread's ``NoBackendError``. Other formats are decoded once with PyAV, as the MLX path already does."""
+    audioread's ``NoBackendError``. Other formats are decoded once with PyAV, as the MLX path already does. The
+    copy goes when the worker ends (``voice_ref_copies``)."""
     from pathlib import Path
-    import tempfile
 
     source = Path(path)
     if source.suffix.lower() in _DIRECT_AUDIO:
@@ -240,9 +249,7 @@ def readable_audio(path: str, decode: Callable[[str, str], None] = _decode_to_wa
     cached = _ref_wavs.get(key)
     if cached and Path(cached).is_file():
         return cached
-    folder = Path(tempfile.gettempdir()) / "chaosengine-voice-ref"
-    folder.mkdir(exist_ok=True)
-    out = folder / f"{source.stem}-{abs(hash(key)) & 0xFFFFFFFF:08x}.wav"
+    out = _ref_copies().own_folder() / f"{source.stem}-{abs(hash(key)) & 0xFFFFFFFF:08x}.wav"
     decode(str(source), str(out))
     _ref_wavs[key] = str(out)
     return str(out)

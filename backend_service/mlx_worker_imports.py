@@ -6,7 +6,7 @@ pandas: most of the time before an MLX model starts to load, and nothing an MLX 
 
 transformers has no switch for it (5.20.2: ``is_torch_available`` looks whether the package can be found). But it
 looks once and keeps the answer. So the packages are out of sight only while it looks: transformers goes on as if they
-were not installed, and everything else in the process, a tokenizer's own code too, can import them as before.
+were not installed, and everything else in the process can import them as before.
 
 Only in a process that is the worker's own (``mlx_worker.main`` sets ``own_process``), and only on a Mac.
 """
@@ -23,6 +23,7 @@ from typing import Any
 
 from backend_service import mlx_worker_io
 from backend_service.mlx_models import _VLM_ONLY_MODEL_TYPES
+from backend_service.own_code import OwnCodeRefused
 
 own_process = False
 _torch_left_out = False
@@ -60,16 +61,12 @@ def import_transformers(*, torch: bool) -> None:
 
 def needs_torch(model_path: str) -> bool:
     """Whether this checkpoint gets PyTorch from the start: it may load through mlx-vlm, whose picture processors rest
-    on it, or its tokenizer has code of its own, which nobody has read."""
-
-    def read(name: str) -> dict[str, Any]:
-        try:
-            content = json.loads((Path(model_path) / name).read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return {}
-        return content if isinstance(content, dict) else {}
-
-    return read("config.json").get("model_type") in _VLM_ONLY_MODEL_TYPES or "auto_map" in read("tokenizer_config.json")
+    on it."""
+    try:
+        config = json.loads((Path(model_path) / "config.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(config, dict) and config.get("model_type") in _VLM_ONLY_MODEL_TYPES
 
 
 def start_again(request: Any, exc: Exception) -> None:
@@ -77,6 +74,8 @@ def start_again(request: Any, exc: Exception) -> None:
     same process and on the same pipes. Returns when that is no cure. What was read from stdin and not yet handled is
     lost: the app writes one request at a time."""
     if not (_torch_left_out and isinstance(request, dict) and request.get("op") == "load_model" and _wants_torch(exc)):
+        return
+    if isinstance(exc, OwnCodeRefused):  # with PyTorch it would be refused again
         return
     mlx_worker_io.emit_progress("loading", 60.0, "Loading again with PyTorch")
     os.environ[_AGAIN] = json.dumps(request)
@@ -93,7 +92,7 @@ def load_to_repeat() -> dict[str, Any] | None:
 
 
 def _wants_torch(exc: BaseException | None) -> bool:
-    """The error, or one behind it, names PyTorch or comes out of transformers (a checkpoint's own code included)."""
+    """The error, or one behind it, names PyTorch or comes out of transformers."""
     while exc is not None:
         modules = (frame.f_globals.get("__name__") or "" for frame, _ in traceback.walk_tb(exc.__traceback__))
         if "torch" in str(exc).lower() or any(name.startswith("transformers") for name in modules):

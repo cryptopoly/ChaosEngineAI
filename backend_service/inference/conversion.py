@@ -17,6 +17,7 @@ import re
 import subprocess
 from pathlib import Path
 
+from backend_service import own_code
 from backend_service.inference._constants import WORKSPACE_ROOT
 
 
@@ -307,8 +308,7 @@ def _summarise_convert_failure(stderr: str, stdout: str, returncode: int) -> str
     text = (stderr or stdout or "").strip()
     if "Traceback (most recent call last)" in text:
         lines = [line.strip() for line in text.splitlines() if line.strip()]
-        if lines:
-            return lines[-1]
+        return str(own_code.OwnCodeRefused()) if own_code.was_wanted(lines[-1]) else lines[-1]
     return text or "mlx_lm.convert failed."
 
 

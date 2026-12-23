@@ -234,6 +234,18 @@ class DFlashCompatibilityTests(unittest.TestCase):
         }
         return fake_runtime, modules
 
+    def test_load_model_leaves_out_a_draft_that_wants_code_of_its_own(self):
+        fake_model = SimpleNamespace(layers=[object(), object()])
+        fake_runtime, modules = self._fake_dflash_modules(fake_model, _FakeTokenizer(), self._target_ops("pure_attention"))
+        fake_runtime.load_draft_bundle.side_effect = ValueError("The model at /tmp/draft ... Pass trust_remote_code=True")
+        with patch.dict("sys.modules", modules):
+            result = WorkerState().load_model({"target": "/tmp/model", "speculativeDecoding": True,
+                                               "dflashDraftModel": "z-lab/Qwen3.5-35B-A3B-DFlash"})
+        self.assertFalse(result["speculativeDecoding"])
+        self.assertIn("the draft model needs program code from its own folder", result["note"])
+        self.assertNotIn("trust_remote_code", result["note"])
+        self.assertNotIn("/tmp/draft", result["note"])
+
     def test_load_model_uses_dflash_runtime_bundle_api(self):
         # Pure-attention target: hooks installed on the already loaded model, the draft
         # loads (no default quant for this drafter), is bound to the target, and DFlash engages.

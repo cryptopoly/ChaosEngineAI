@@ -29,6 +29,13 @@ _PACKAGES = {
             import torch
             if is_sklearn_available():
                 import sklearn
+        class AutoTokenizer:
+            @staticmethod
+            def from_pretrained(folder, trust_remote_code=None):
+                import json, pathlib
+                config = json.loads((pathlib.Path(folder) / "tokenizer_config.json").read_text(encoding="utf-8"))
+                if config.get("tokenizer_class") is None:
+                    raise ValueError("Please pass the argument `trust_remote_code=True`")
         """,
     "transformers/utils/__init__.py": "",
     "transformers/utils/import_utils.py": """
@@ -78,10 +85,11 @@ _PACKAGES = {
             return object(), object(), {}
         """,
     "mlx_vlm/__init__.py": """
+        from types import SimpleNamespace
         from mlx_lm import note
-        def load(folder):
+        def load(folder, trust_remote_code=None):
             note("picture", folder)
-            return object(), object()
+            return object(), SimpleNamespace(tokenizer=object())
         """,
     "mlx_vlm/models/__init__.py": "",
     "mlx_vlm/models/lfm3_vl.py": "",
@@ -144,9 +152,19 @@ class WorkerProcessTests(unittest.TestCase):
         self._load(self._worker(), "own", "code")
         self.assertEqual(self._loads(), ["text own: neither"])  # and it did not have to start again
 
-    def test_a_tokenizer_with_code_of_its_own_gets_pytorch_from_the_start(self) -> None:
-        self._load(self._worker(), "remote", auto_map={"AutoTokenizer": ["tokenization_x.X", None]})
-        self.assertEqual(self._loads(), ["text remote: torch"])
+    def test_code_of_its_own_beside_a_built_in_tokenizer_needs_no_pytorch(self) -> None:
+        self._load(self._worker(), "remote", auto_map={"AutoTokenizer": ["own.X", None]}, tokenizer_class="Qwen2Tokenizer")
+        self.assertEqual(self._loads(), ["text remote: neither"])
+
+    def test_a_refused_model_is_not_loaded_again_with_pytorch(self) -> None:
+        worker = self._worker()
+        self._load(worker, "plain")
+        process = worker.process
+        with self.assertRaisesRegex(RuntimeError, "only loads with program code from its own folder"):
+            self._load(worker, "own", auto_map={"AutoTokenizer": ["own.X", None]})
+        self._load(worker, "next")
+        self.assertEqual(self._loads(), ["text plain: neither", "text next: neither"])
+        self.assertIs(worker.process, process)
 
     def test_a_picture_model_keeps_pytorch_and_does_without_scikit_learn(self) -> None:
         self._load(self._worker(), "eyes", model_type="lfm3_vl")

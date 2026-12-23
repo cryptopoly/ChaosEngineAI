@@ -241,11 +241,11 @@ class KolibriTinyModelTests(unittest.TestCase):
             plain = mlx_models.vendored_load_kwargs(_snapshot({"model_type": "qwen3"}), new_load)
         self.assertTrue(new["trust_remote_code"])
         self.assertEqual(new["model_config"]["model_file"], str(mlx_models._VENDORED["kolibri1"]))
-        # The tokenizer never runs checkpoint code and never asks on stdin.
+        # The tokenizer never runs checkpoint code and never asks on stdin, whatever the model.
         self.assertEqual(new["tokenizer_config"], {"trust_remote_code": False})
+        self.assertEqual(plain, {"tokenizer_config": {"trust_remote_code": False}})
         self.assertNotIn("trust_remote_code", old)
         self.assertNotIn("tokenizer_config", old)
-        self.assertEqual(plain, {})
 
     def test_sanitize_stacks_the_experts_and_renames_the_router_bias(self) -> None:
         mx = self.mx

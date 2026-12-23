@@ -90,26 +90,23 @@ def vendored_model_config(model_path: str | Path) -> dict[str, Any] | None:
 def vendored_load_kwargs(model_path: str | Path, load_fn: Any) -> dict[str, Any]:
     """Extra keyword arguments for ``load_fn`` (``mlx_lm.load`` or ``load_model``).
 
-    Empty unless the checkpoint needs a vendored architecture. mlx-lm 0.32 runs
-    a ``model_file`` only with ``trust_remote_code=True``; the file is always our
-    own vendored copy, because ``vendored_model_config`` refuses a checkpoint
-    that names its own ``model_file`` and ``model_config`` overrides the config.
+    The tokenizer never runs the checkpoint's own code (``own_code``). Told so,
+    transformers goes on with what it has built in, which is all that LFM3's
+    config and others with an ``auto_map`` need.
+
+    A vendored architecture comes on top. mlx-lm 0.32 runs a ``model_file`` only
+    with ``trust_remote_code=True``; the file is always our own vendored copy,
+    because ``vendored_model_config`` refuses a checkpoint that names its own
+    ``model_file`` and ``model_config`` overrides the config.
     """
     vendored = vendored_model_config(model_path)
-    if not vendored:
-        return {}
-    kwargs: dict[str, Any] = {"model_config": vendored}
+    kwargs: dict[str, Any] = {"model_config": vendored} if vendored else {}
     try:
         parameters = inspect.signature(load_fn).parameters
     except (TypeError, ValueError):
         return kwargs
-    if "trust_remote_code" in parameters:
+    if vendored and "trust_remote_code" in parameters:
         kwargs["trust_remote_code"] = True
-    # The tokenizer must not run the checkpoint's own code either. Its config
-    # names an ``auto_map`` class (LFM3), and with trust_remote_code unset
-    # transformers asks on stdin, which in the worker is the request pipe.
-    # Refusing makes it fall back to the plain config, which is all the
-    # tokenizer needs.
     if "tokenizer_config" in parameters:
         kwargs["tokenizer_config"] = {"trust_remote_code": False}
     return kwargs

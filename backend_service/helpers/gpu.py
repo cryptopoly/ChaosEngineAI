@@ -85,7 +85,7 @@ class GPUMonitor:
 
         utilization_pct: float | None = None
         try:
-            out = subprocess.check_output(
+            subprocess.check_output(
                 ["ioreg", "-r", "-d", "1", "-c", "AppleARMIODevice"],
                 text=True, timeout=5,
                 **_SUBPROCESS_KWARGS,
@@ -417,10 +417,6 @@ def nvidia_gpu_present() -> bool:
 
 
 from backend_service.helpers.torch_status import (  # noqa: E402,F401
-    _CUDA_WHEEL_HINT,
-    _TORCH_STATUS_CACHE,
-    _TORCH_STATUS_LOCK,
-    _probe_torch_status_subprocess,
     gpu_status_snapshot,
     reset_torch_status_cache,
     torch_install_warning,

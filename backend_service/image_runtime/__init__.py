@@ -13,10 +13,8 @@ from backend_service.helpers.malloc_release import ModelThread
 from backend_service.helpers.pipeline_kwargs import filter_pipeline_kwargs
 from backend_service.runtime_paths import invalidate_import_caches
 from backend_service.helpers.gpu import (
-    nvidia_gpu_present as _nvidia_gpu_present,
     torch_install_warning as _torch_install_warning,
 )
-from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from threading import RLock
 from typing import Any
@@ -47,14 +45,12 @@ from backend_service.image_runtime.mflux_engine import (
 from backend_service.image_runtime.repos import (
     _AYS_TIMESTEPS,
     _SAMPLER_REGISTRY,
-    _SDXL_VAE_FIX_REPO,
     _apply_scheduler,
     _gguf_transformer_class_for_repo,  # noqa: F401 — re-exported for tests
     _is_flow_matching_repo,
     _is_flux_repo,
     _is_sdxl_repo,
     _locate_sdxl_vae_fix_snapshot,
-    _nunchaku_transformer_class_for_repo,  # noqa: F401 — re-exported for tests
 )
 from backend_service.image_runtime import flux3_modular, moss_image
 from backend_service.image_runtime.flux3_modular import is_flux3_modular_repo
@@ -80,8 +76,6 @@ from backend_service.image_runtime.transformer_loaders import (
     try_load_nunchaku_transformer,
 )
 from backend_service.image_runtime.snapshot import (
-    _snapshot_retry_guidance,
-    _snapshot_visible_label,
     validate_local_diffusers_snapshot,
 )
 from backend_service.image_runtime.types import (

@@ -21,7 +21,6 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import threading
 import time
 import uuid
@@ -32,14 +31,11 @@ from typing import Any, Callable
 
 from backend_service.storyboard import colour as colour_module, encoders, ffmpeg_bin
 from backend_service.storyboard.assemble_graphs import (  # noqa: F401 - re-exported for callers and tests
-    ENGINE_VERSION,
     SAMPLE_RATE,
     CardLayout,
-    JoinTiming,
     Lane,
     LogoOverlay,
     _f,
-    _samples,
     anchored_audio,
     atempo_chain,
     build_card_graph,

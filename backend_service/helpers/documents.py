@@ -13,23 +13,14 @@ from __future__ import annotations
 
 import json
 import math
-import re
 import uuid
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.document_text import (
-    CHUNK_OVERLAP_CHARS,
-    CHUNK_SIZE_CHARS,
-    _MIN_SAFE_PYPDF_VERSION,
-    _SENTENCE_BOUNDARY,
-    _STOPWORDS,
-    _TOKENIZE_RE,
     _chunk_text,
     _extract_text_from_file,
-    _parse_version_tuple,
-    _require_safe_pypdf,
     _sanitize_filename,
     _tokenize,
 )

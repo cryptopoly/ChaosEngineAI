@@ -21,10 +21,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from backend_service.mlx_worker_io import _emit
-from backend_service.mlx_worker_multimodal import (
-    generate_multimodal,
-    stream_generate_multimodal,
-)
 from backend_service.mlx_worker_prompt import (
     _build_prompt_text,
     _merge_runtime_notes,
@@ -40,10 +36,8 @@ from backend_service.mlx_worker_request import (
     _build_mlx_sampler,
     _extract_top_logprobs,
     _format_tools_for_prompt,
-    _sampler_seed,
 )
 from backend_service.reasoning_split import (
-    RAW_REASONING_HEADING_RE,
     ThinkingTokenFilter,
     prompt_opens_reasoning,
     reasoning_delimiters_for,
@@ -112,7 +106,6 @@ def _prompt_token_count(acq: Any, last_response: Any) -> int:
 
 def generate_standard(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
     from mlx_lm import stream_generate
-    from mlx_lm.sample_utils import make_sampler
 
     # Inject tool schemas into system prompt for open-source models
     system_prompt = request.get("systemPrompt")
@@ -366,7 +359,6 @@ def stream_generate(state: WorkerState, request: dict[str, Any]) -> None:
             )
 
     from mlx_lm import stream_generate as mlx_stream_generate
-    from mlx_lm.sample_utils import make_sampler
 
     # Inject tool schemas into system prompt for open-source models
     system_prompt = request.get("systemPrompt")

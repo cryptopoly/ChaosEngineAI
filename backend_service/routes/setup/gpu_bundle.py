@@ -40,7 +40,6 @@ from backend_service.routes.setup._gpu_pins import (
 )
 
 from backend_service.routes.setup._install_helpers import (
-    _CUDA_TORCH_INDEXES,
     cuda_torch_indexes,
     locked_torch_files,
     locked_torchvision_files,

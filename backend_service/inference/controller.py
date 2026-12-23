@@ -22,7 +22,6 @@ import json
 import os
 import subprocess
 import time
-from dataclasses import dataclass
 from pathlib import Path
 from threading import Event, Lock, RLock, Thread, get_ident
 from collections.abc import Callable, Iterator
@@ -31,11 +30,6 @@ from typing import Any
 
 import psutil
 
-from backend_service.reasoning_split import (
-    ThinkingStreamResult,
-    ThinkingTokenFilter,
-    strip_thinking_tokens as _strip_thinking_tokens,
-)
 from backend_service.helpers.request_guards import (
     SCHEMA_FALLBACK_NOTE,
     empty_reply_note,
@@ -44,7 +38,6 @@ from backend_service.helpers.request_guards import (
     schema_fallback_prompt,
     strip_json_fence,
 )
-from backend_service.model_resolution import resolve_dflash_target_ref
 from backend_service import model_event_hooks as _events
 from backend_service.helpers.chat_room import uses_chat_model
 from backend_service.helpers.stop_on_cancel import children_of
@@ -53,9 +46,6 @@ from backend_service.inference import capabilities as _checks
 from backend_service.inference import conversion_job, engine_selection, memory_accounting, stale_processes
 from backend_service.inference._constants import (
     CAPABILITY_CACHE_TTL_SECONDS,
-    DEFAULT_LLAMA_TIMEOUT_SECONDS,
-    DEFAULT_MLX_TIMEOUT_SECONDS,
-    MLX_LOAD_TIMEOUT_SECONDS,
 )
 from backend_service.inference._ended_engine import forget_ended_engine, has_ended
 from backend_service.inference.base import (
@@ -63,60 +53,28 @@ from backend_service.inference.base import (
     BaseInferenceEngine,
     GenerationResult,
     LoadedModelInfo,
-    RepeatedLineGuard,
     StreamChunk,
 )
 from backend_service.inference._utils import (
     _append_runtime_note,
-    _find_open_port,
-    _http_json,
-    _is_local_target,
-    _normalize_message_content,
-    _read_text_tail,
-)
-from backend_service.inference.binaries import (
-    _CHAOSENGINE_BIN_DIR,
-    _LLAMA_FALLBACK_DIRS,
-    _resolve_llama_cli,
-    _resolve_llama_server,
-    _resolve_llama_server_turbo,
-    _resolve_mlx_python,
-    _which_with_fallbacks,
 )
 from backend_service.inference.capabilities import (
-    _capability_cache,
     _capability_lock,
     _initial_backend_capabilities,
-    _probe_native_backends,
     get_backend_capabilities,
 )
-from backend_service.inference.conversion import _MLX_LM_SUPPORTED_CACHE
 from backend_service.inference.engine_selection import (  # noqa: F401
     _mlx_expected_on_this_host,
-    _raise_if_folder_has_no_weights,
-    _triattention_runs_in_process,
 )
-from backend_service.inference.jsonrpc import JsonRpcProcess
 from backend_service.inference.llama_cpp_engine import (
     LlamaCppEngine,
     _CACHE_TYPE_CACHE,
     _LLAMA_HELP_CACHE,
     _LLAMA_HELP_LOCK,
-    _LLAMA_SAMPLER_KEYS,
-    _STANDARD_CACHE_TYPES,
-    _apply_llama_chat_template_fixes,
-    _apply_sampler_kwargs,
-    _friendly_llama_error,
-    _gguf_startup_fallback_note,
-    _llama_server_cache_types,
-    _llama_server_help_text,
-    _llama_server_supports,
-    _resolve_mmproj_path,
 )
-from backend_service.inference.memory_accounting import _cached_path_size_bytes, _model_weights_bytes  # noqa: F401
+from backend_service.inference.memory_accounting import _model_weights_bytes  # noqa: F401
 from backend_service.inference.mlx_engine import MLXWorkerEngine
 from backend_service.inference.simple_engines import MockInferenceEngine
-from backend_service.inference._mtp import has_mtp_heads
 from backend_service.inference._tensorfold import TensorFoldMatch
 from backend_service.inference.tensorfold_engine import TensorFoldEngine
 from backend_service.inference.splash_engine import SplashEngine

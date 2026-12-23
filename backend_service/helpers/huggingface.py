@@ -14,7 +14,6 @@ from typing import Any
 from backend_service.catalog import MODEL_FAMILIES, IMAGE_MODEL_FAMILIES, MUSIC_MODEL_FAMILIES, VIDEO_MODEL_FAMILIES
 from backend_service.catalog.image_upscale_models import IMAGE_UPSCALE_FAMILIES
 from backend_service.helpers.formatting import _bytes_to_gb
-from backend_service.helpers.discovery import _path_size_bytes
 from backend_service.helpers.hf_cache_paths import (
     _hf_hub_cache_root,
     _hf_repo_cache_dir,
@@ -22,7 +21,6 @@ from backend_service.helpers.hf_cache_paths import (
     _hf_repo_snapshot_dir,
 )
 from backend_service.helpers.hf_errors import (
-    _condense_hf_error,
     _friendly_hf_download_error,
 )
 from backend_service.helpers.hf_format import (

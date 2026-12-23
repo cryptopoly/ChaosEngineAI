@@ -189,7 +189,6 @@ _META_REASONING_RE = re.compile(
     r"\*{0,2}\s*:\s*.*$",
     re.IGNORECASE,
 )
-RAW_REASONING_HEADING_RE = _RAW_REASONING_HEADING_RE
 
 
 @dataclass

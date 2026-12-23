@@ -8,7 +8,7 @@ from __future__ import annotations
 import urllib.parse
 from typing import Any
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query
 
 from backend_service.helpers import hub_search, hub_selection
 from backend_service.helpers.hub_api import HUB_URL, HubError, hub_get

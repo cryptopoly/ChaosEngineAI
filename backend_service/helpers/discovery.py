@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import os
-import platform
 import re
 import subprocess
 import time
@@ -19,22 +18,16 @@ from backend_service.helpers.formatting import (
     _main_gguf_file,
 )
 from backend_service.helpers.model_classifier import (
-    _DRAFT_MODEL_KEYWORDS,
-    _IMAGE_MODEL_KEYWORDS,
-    _VIDEO_MODEL_KEYWORDS,
     _looks_like_draft_model,
     _looks_like_image_model,
     _looks_like_non_chat_model,
     _looks_like_video_model,
 )
 from backend_service.helpers.model_family_payload import (
-    _estimate_runtime_memory_gb,
     _model_family_payloads,
     _reveal_path_in_file_manager,
-    _variant_available_locally,
 )
 from backend_service.helpers.quantization import (
-    _UNSUPPORTED_MLX_QUANT_ALGOS,
     _dtype_quantization_label,
     _mlx_quantization_bits,
     _quantization_algo_label,
@@ -44,7 +37,6 @@ from backend_service.helpers.quantization import (
 from backend_service.helpers.settings import _normalize_slug
 from backend_service.helpers.weights_format import weights_format
 from backend_service.helpers.snapshot_integrity import (
-    _SHARDED_WEIGHT_RE,
     _incomplete_gguf_directory_reason,
     _incomplete_sharded_weight_reason,
     _list_weight_files,

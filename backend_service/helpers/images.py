@@ -27,28 +27,23 @@ from backend_service.helpers.huggingface import (
     _hf_token_value,
     _parse_iso_datetime,
 )
-from backend_service.helpers.discovery import _candidate_model_dirs, _path_size_bytes
+from backend_service.helpers.discovery import _path_size_bytes
 from backend_service.helpers.image_artifacts import (
     _delete_image_output,
     _find_image_output,
-    _hydrate_image_artifact,
-    _image_output_directory,
     _load_image_outputs,
     _save_image_artifact,
-    _stable_image_hash,
 )
 from backend_service.helpers.image_validation import (
     _friendly_image_download_error,
     _image_download_validation_error,
     _image_repo_runtime_ready,
     _image_variant_available_locally,
-    _is_image_repo,
 )
 from backend_service.helpers.platform_filter import (
     filter_mlx_only_families,
     is_apple_silicon,
 )
-from backend_service.image_runtime import validate_local_diffusers_snapshot
 
 if TYPE_CHECKING:
     from backend_service.helpers.hardware_class import HardwareClass

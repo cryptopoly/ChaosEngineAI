@@ -19,7 +19,6 @@ from backend_service.i18n import localized_detail
 from backend_service.routes.setup._gpu_pins import install_torchvision, torch_specs
 
 from backend_service.routes.setup._install_helpers import (
-    _CUDA_TORCH_INDEXES,
     cuda_torch_indexes,
     _all_attempts_lack_wheel,
     _extras_site_packages,

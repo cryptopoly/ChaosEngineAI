@@ -1,41 +1,27 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import sys
 import time
 import traceback
-from pathlib import Path
 from queue import SimpleQueue
 from threading import Thread
 from typing import Any
 
 from backend_service.reasoning_split import (
-    RAW_REASONING_HEADING_RE,
     ThinkingTokenFilter,
-    ThinkingStreamResult,
-    reasoning_delimiters_for,
-    strip_harmony_boilerplate,
     strip_thinking_tokens as _strip_thinking_tokens,
 )
 from backend_service.mlx_worker_prompt import (
     TranscriptLoopFilter,
     _build_prompt_text,
     _fallback_chat_prompt,
-    _merge_runtime_notes,
-    _plain_chat_fallback_active,
     _should_retry_cache_failure,
     _trim_transcript_continuation,
-    _TRANSCRIPT_ROLE_LINE_RE,
 )
 from backend_service.mlx_worker_request import (
-    _apply_mlx_seed,
-    _build_mlx_sampler,
     _extract_top_logprobs,
-    _format_tools_for_prompt,
-    _normalize_message_content,
-    _sampler_seed,
     _sanitize_messages,
 )
 from backend_service.mlx_worker_multimodal import (
@@ -50,7 +36,6 @@ from backend_service.mlx_worker_eval import (
     eval_perplexity,
     eval_task_accuracy,
 )
-from backend_service.mlx_worker_loader import resolve_local_snapshot
 
 # Phase 1f-10..1f-12: lifecycle + speculative + plain generation paths
 # now live in their own modules. Re-import as namespaces so the thin
@@ -67,7 +52,6 @@ from backend_service import mlx_worker_imports as _imports
 # + test patches against ``mlx_worker._reject_unsupported_quant`` /
 # ``probe`` / ``gguf_metadata`` keep working.
 from backend_service.mlx_worker_diagnostics import (  # noqa: E402,F401
-    _UNSUPPORTED_QUANT_ALGOS,
     _reject_unsupported_quant,
     gguf_metadata,
     probe,
@@ -89,7 +73,6 @@ from backend_service.runaway_guard import RunawayGuard  # noqa: E402,F401
 from backend_service.mlx_worker_io import (  # noqa: E402,F401
     _emit,
     _install_stdio_redirect,
-    emit_progress,
 )
 
 

@@ -155,7 +155,6 @@ def project_models(app_request: Any, project_id: str) -> Callable[[str], list[st
             project = get_store().load(project_id)
         except Exception:  # noqa: BLE001 - a project that cannot be read pins nothing; the tool reports it
             return []
-        d = project.defaults
         asked = ([film_model_id(app_request, project, "image"), _final_model(app_request, project)] if kind == "image"
                  else [film_model_id(app_request, project, "video")])
         out: list[str] = []

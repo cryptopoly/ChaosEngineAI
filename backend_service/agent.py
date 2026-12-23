@@ -64,12 +64,7 @@ class AgentResult:
 
 # Text-call parsing lives in agent_parse.py; re-exported here for existing callers and tests.
 from backend_service.agent_parse import (  # noqa: E402,F401
-    _TOOL_CALL_CLOSE,
-    _TOOL_CALL_OPEN,
-    _bare_call_span,
-    _decode_xml_tool_call,
     _parse_tool_calls_from_response,
-    _parse_tool_calls_strict,
     _strip_tool_call_xml,
     read_calls,
 )

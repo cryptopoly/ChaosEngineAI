@@ -16,7 +16,6 @@ import os
 import re
 import subprocess
 from pathlib import Path
-from typing import Any
 
 from backend_service.inference._constants import WORKSPACE_ROOT
 

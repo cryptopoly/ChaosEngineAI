@@ -20,6 +20,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+from backend_service import model_events
 from backend_service.helpers import torch_status, video_runtime_diagnostics as diagnostics
 from backend_service.helpers.hf_errors import _friendly_hf_download_error
 from backend_service.helpers.torch_status import GPU_RUNTIME_AGAIN, cli_command
@@ -86,6 +87,18 @@ class NoButtonThatIsNotThere(unittest.TestCase):
             with self.subTest(stored=stored):
                 self.assertNotIn("chaosengine-cli", stored)
                 self.assertIn("in Image Studio or Video Studio: the message there has the command", stored)
+
+    def test_the_reason_a_run_stopped_keeps_no_broken_command(self):
+        """A run's card hides the home folder; with "~" inside its quotes the command would not run."""
+        for note in self.notes():
+            with self.subTest(note=note):
+                with mock.patch.object(model_events, "_HOME", str(ROOT / "elsewhere")):
+                    self.assertEqual(model_events.redact(note), note)  # nothing of the home folder in it: it runs as it is
+                with mock.patch.object(model_events, "_HOME", str(torch_status.CLI_SCRIPT.parents[2])):
+                    shown = model_events.redact(note)
+                self.assertNotIn("chaosengine-cli", shown)
+                self.assertNotIn('"~', shown)
+                self.assertIn("in Image Studio or Video Studio: the message there has the command", shown)
 
     def missing(self, *names):
         with without(*names), mock.patch.object(diagnostics, "_probe_torch_device", return_value={"installed": True}), \

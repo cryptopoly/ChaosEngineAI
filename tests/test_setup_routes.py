@@ -171,6 +171,14 @@ class SetupRouteTests(unittest.TestCase):
             self.assertEqual(response.status_code, 400, package)
             self.assertIn("GitHub", str(response.json()["detail"]), package)
 
+    def test_mflux_is_sent_to_a_command_that_runs(self):
+        """No install puts chaosengine-cli on the path, so the answer gives the whole line."""
+        from backend_service.helpers.torch_status import cli_command
+
+        resp = self.client.post("/api/setup/install-package", json={"package": "mflux"})
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn(f"or run {cli_command('mflux-install')} in a terminal.", resp.json()["detail"]["message"])
+
     def test_install_pip_rejects_unknown_package(self):
         resp = self.client.post("/api/setup/install-package", json={"package": "evil-package"})
         self.assertEqual(resp.status_code, 400)

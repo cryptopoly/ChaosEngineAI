@@ -23,6 +23,8 @@ from collections import deque
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.torch_status import GPU_RUNTIME_AGAIN, GPU_RUNTIME_AGAIN_NO_FOLDERS
+
 # ``idle`` is reserved: nothing unloads an idle model on its own today. ``render``: the chat model stepped aside for a
 # picture, clip or music render and is loaded again afterwards (``helpers/chat_room.py``, Keep going's GPU swap).
 UNLOAD_REASONS = ("user", "swap", "memory", "idle", "error", "render")
@@ -113,6 +115,8 @@ def redact(text: str) -> str:
     if not text:
         return text
     if _HOME and _HOME != "/" and _HOME in text:
+        if _HOME in GPU_RUNTIME_AGAIN:  # inside its quotes "~" is no home folder: the command would not run
+            text = text.replace(GPU_RUNTIME_AGAIN, GPU_RUNTIME_AGAIN_NO_FOLDERS)
         text = text.replace(_HOME, "~")
     for pattern, replacement in _REDACTIONS:
         text = pattern.sub(replacement, text)

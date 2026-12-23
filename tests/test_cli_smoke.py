@@ -139,8 +139,6 @@ class CLIParserTests(unittest.TestCase):
             ["video-runtime"],
             ["video-library"],
             ["video-catalog"],
-            ["wan-status"],
-            ["wan-inventory"],
             ["cuda-torch-install"],
             ["gpu-bundle-install"],
             ["gpu-bundle-status"],

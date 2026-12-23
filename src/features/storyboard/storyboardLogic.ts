@@ -353,7 +353,7 @@ export function missingLines(estimate: Pick<Partial<StoryboardEstimate>, "missin
   const lines = (estimate?.missing ?? [])
     .map((line, i) => {
       const kind = estimate?.noModel?.[i];
-      return kind ? noModelText(kind) : line;
+      return kind && !estimate?.waiting?.[kind] ? noModelText(kind) : line;
     })
     .filter((line) => line.trim().length > 0);
   const models = lines.map((line) => [image, video].find((entry) => entry && line.includes(entry.name)));

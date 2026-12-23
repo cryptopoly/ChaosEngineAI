@@ -161,6 +161,7 @@ describe("a film's model that waits for its engine", () => {
     expect(missingLines(none)).toEqual(["No picture model is installed. Get one under Images > Models.", "No clip model is installed. Get one under Video > Models."]);
     expect(missingLines({ ...none, missing: ["No image model is installed.", "LTX-2.5 cannot run yet."], noModel: ["image", null], waiting: { video: { ...klein, name: "LTX-2.5" } } }))
       .toEqual(["No picture model is installed. Get one under Images > Models.", KLEIN_WAITS.replace("Klein", "LTX-2.5")]);
+    expect(missingLines({ missing: ["Klein cannot run yet."], noModel: ["image"], waiting: { image: klein } })).toEqual([KLEIN_WAITS]);
     expect(renderToStaticMarkup(<StepModelNote estimate={estimate({ missing: [], waiting: {} })} kind="image" reason={null} />)).toBe("");
   });
 

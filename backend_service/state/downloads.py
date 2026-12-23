@@ -800,7 +800,8 @@ def delete_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
 
 def delete_model_file(state: ChaosEngineState, repo: str, model_file: str) -> dict[str, Any]:
     """Delete one model of a repo that holds the files of several (FLUX 3 Klein, 8-bit and 4-bit): its file, its
-    unfinished data and its download. The others stay, a running download of one too. With none left the repo goes."""
+    unfinished data and its download. The others stay, a running download of one too. With none left the repo goes.
+    Nothing is unloaded for it: such a file is read by a program that ends with each picture (stable-diffusion.cpp)."""
 
     def _own(record: dict[str, Any] | None) -> bool:
         # A download that names no file shows on every row of the repo, so it is this row's as well.

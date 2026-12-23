@@ -400,7 +400,7 @@ Each model has its own size limit, and a size that does not fit in memory is ref
 |---|---|---|---|
 | **LTX-2.5, LTX-2.3** | Lightricks | ltx-2-mlx or mlx-video (Apple Silicon), diffusers (NVIDIA) | Sound, start and end pictures. LTX-2.5 is a gated Hugging Face repo: accept its licence and add your token |
 | **LTX-Video** | Lightricks | diffusers | Small and quick |
-| **Wan 2.1 T2V 1.3B / 14B** | Alibaba | diffusers, mlx-video | From words only |
+| **Wan 2.1 T2V 1.3B / 14B** | Alibaba | diffusers | From words only |
 | **Wan 2.2** | Alibaba | diffusers | TI2V 5B on NVIDIA, T2V A14B |
 | **Kandinsky 6.0 Lite** | Kandinsky Lab | diffusers | NVIDIA; with sound |
 | **HunyuanVideo** | Tencent | diffusers | |

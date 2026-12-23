@@ -9,7 +9,7 @@ Video Studio makes short clips from a prompt, on your computer. It has the same 
 |---|---|---|---|
 | **LTX-2.5, LTX-2.3** | Lightricks | ltx-2-mlx or mlx-video (Apple Silicon), diffusers (NVIDIA) | Sound, start and end pictures. LTX-2.5 is a gated Hugging Face repo |
 | **LTX-Video** | Lightricks | diffusers | Small and quick |
-| **Wan 2.1 T2V 1.3B / 14B** | Alibaba | diffusers, mlx-video | From words only |
+| **Wan 2.1 T2V 1.3B / 14B** | Alibaba | diffusers | From words only |
 | **Wan 2.2** | Alibaba | diffusers | TI2V 5B on NVIDIA, T2V A14B |
 | **Kandinsky 6.0 Lite** | Kandinsky Lab | diffusers | NVIDIA; with sound |
 | **HunyuanVideo** | Tencent | diffusers | |
@@ -61,12 +61,6 @@ You see the step, the time and, for most models, a small preview. **Hide** puts 
 **Cancel** stops it. The finished clip plays in the Studio, with **Use settings**, **Upscale this**, **Reveal file** and
 **Open gallery**. If a run fails, the reason and **Try again** show.
 
-## Wan models on a Mac
-
-A Wan 2.1 model can also run on mlx-video, which is faster on a Mac. Its weights are converted once: pick the model in
-the Studio and press the button under **Wan MLX runtime**. The conversion takes 5 to 30 minutes after the download. The
-state of mlx-video is under **Settings > Diagnostics**.
-
 ## Upscaling
 
 **Video > Upscale** makes a clip or any video file larger and sharper. Choose a file with **Browse…**, or press
@@ -87,10 +81,6 @@ press **Start upscaling**. A stopped run can go on with **Resume**. The original
 
 # Download
 ./scripts/chaosengine-cli video-download "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
-
-# Wan: download the raw weights and convert them for mlx-video (Apple Silicon)
-./scripts/chaosengine-cli wan-install --repo "Wan-AI/Wan2.1-T2V-1.3B" --wait
-./scripts/chaosengine-cli wan-inventory
 
 # Generate
 ./scripts/chaosengine-cli video-generate "a fox running through a forest at dawn" \

@@ -28,7 +28,6 @@ updater. Here's what happens, in order, so you know what to expect.
 | `~/.chaosengine/bin/` | Programs you built yourself, such as `llama-server-turbo` or `sd`. |
 | `~/.chaosengine/sdcpp-installed-by-app/` | stable-diffusion.cpp, when you installed it from the app. |
 | `~/.chaosengine/mtplx-venv/`, `ltx2-venv/`, `vllm-venv/` | Engines with an environment of their own. |
-| `~/.chaosengine/mlx-video-wan/<slug>/` | Converted Wan 2.1 / 2.2 mlx-video checkpoints. |
 | `~/.chaosengine/test-results/` | E2E suite JSON + Markdown reports. |
 | `~/.cache/huggingface/hub/` | The Hugging Face cache: downloaded models. |
 | `~/Models/` | A folder the app looks in for your own model files. |

@@ -2,7 +2,7 @@
 
 ## "The backend is not answering"
 
-The window talks to a backend program on `127.0.0.1:8876` (or the next free port). When it does not answer, a bar at
+The window talks to a backend program on `127.0.0.1:8876` (or another port when that one is taken). When it does not answer, a bar at
 the top says so, with the reason when the app knows it.
 
 1. Wait a moment. The app starts a stopped backend again by itself and reconnects.
@@ -20,14 +20,15 @@ Each engine has an Install button where you need it. Installs run in the backgro
 
 | You need | Where to install it |
 |---|---|
-| stable-diffusion.cpp (GGUF image and video models) | **Settings > Accelerators**, or the message in Image Studio and Video Studio |
+| stable-diffusion.cpp (GGUF image models, upscaling) | **Settings > Accelerators**, or the message in Image Studio and Video Studio |
 | GPU runtime for images and video (NVIDIA) | **Install GPU runtime** in Image Studio or Video Studio |
 | llama.cpp for NVIDIA cards | **Settings > Accelerators** |
 | vLLM (Linux, or WSL 2 on Windows, with an NVIDIA card) | **Settings > Accelerators** |
-| MTPLX, TensorFold, Splash, DFlash | the launch settings of a model that can use them |
+| MTPLX, TensorFold, Splash, DFlash | the launch settings of a model that can use them; DFlash also in **Settings > Accelerators** |
+| LTX video and mflux images (Mac) | their Install buttons in Video Studio and Image Studio |
 | FFmpeg | **Settings > Accelerators** |
 | Voice | the **Voice setup** card in **Voice > Models** |
-| Music | the Install button of the music model |
+| Music | **Install the music pack** in **Music and Audio > Models** |
 
 ## "MLX is not available in this environment"
 

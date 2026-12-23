@@ -22,7 +22,7 @@ and exposes a different speculative-decoding path.
 - **Speculative decoding:** DFlash, DDTree, MTPLX, TensorFold, and Splash on
   an M3 or newer with macOS 26.4 or newer.
 - **Image / video:** mflux, ltx-2-mlx for LTX-2.3 and LTX-2.5, mlx-video for
-  other LTX rows and Wan, Diffusers on Metal, stable-diffusion.cpp.
+  other LTX-2 rows, Diffusers on Metal, stable-diffusion.cpp.
 - **Voice and music:** everything except Stable Audio 3.
 
 ## Linux + CUDA

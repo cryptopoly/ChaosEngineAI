@@ -59,7 +59,7 @@ Your user needs access to `/dev/nvidia*`. On some systems that means being in th
 
 ## Other graphics cards
 
-On Windows and Linux, GGUF chat models and stable-diffusion.cpp (GGUF images and videos) run on AMD and Intel cards
+On Windows and Linux, GGUF chat models, and pictures through stable-diffusion.cpp, run on AMD and Intel cards
 through Vulkan. The GPU runtime for images and video needs NVIDIA.
 
 ## No graphics card

@@ -1,14 +1,13 @@
 # Automation
 
-`chaosengine-cli` is designed to be composable with shell pipelines, `jq`,
-CI runners, and orchestration tools. Here are the patterns we use
-ourselves and recommend.
+`chaosengine-cli` works in shell pipelines, with `jq` and in CI. This page has
+the patterns that work.
 
 ## Exit code contract
 
 | Exit | Meaning |
 |---|---|
-| **0** | Success — call returned 2xx and parsed cleanly. |
+| **0** | Success. |
 | **non-zero** | Backend error (4xx / 5xx), network failure, or invalid arguments. The body of the error response is written to stderr; stdout is empty. |
 
 Specifically for the E2E suite (`scripts/e2e_test_suite.py`):
@@ -24,22 +23,21 @@ Specifically for the E2E suite (`scripts/e2e_test_suite.py`):
 By default the CLI writes structured JSON to stdout. Specific subcommands
 add helpful surfacing:
 
-- **`prompt`** — supports `--stream` (raw token text to stdout) and
-  `--metrics` (appends a metrics line at the end). Without `--stream`,
-  the full response is one JSON object.
-- **`image-progress` / `video-progress`** — single snapshot by default;
-  pipe through `watch` for a polling view.
-- **`server-logs`** — streams Server Sent Events to stdout until SIGINT.
-
-Set `JQ` style filters with `jq` for grep-like extraction:
+- **`prompt`** prints the text of the reply. `--stream` prints it as it
+  comes, `--metrics` adds a JSON object with the speed and token counts, and
+  `--quiet` leaves the text out.
+- **`image-progress` / `video-progress`** print one snapshot; use `watch`
+  to follow a run.
+- **`server-logs`** and **`server-events`** print one JSON object per line
+  until you press Ctrl+C.
 
 ```bash
-./scripts/chaosengine-cli status | jq '.runtime | {state, model, engine}'
+./scripts/chaosengine-cli status | jq '.runtime | {state, engine, loadedModel}'
 ```
 
 ## Headless backend
 
-For CI you usually want the backend running headlessly:
+For CI, run the backend without the app:
 
 ```bash
 nohup ./scripts/chaosengine-cli serve > /var/log/chaosengine.log 2>&1 &
@@ -52,7 +50,8 @@ for _ in $(seq 1 60); do
 done
 ```
 
-A systemd unit is a cleaner alternative on Linux:
+On Linux, a systemd unit is cleaner. Set a fixed API key there, or other
+programs need the new one after each start:
 
 ```ini
 # /etc/systemd/system/chaosengine.service
@@ -68,6 +67,8 @@ ExecStart=/opt/ChaosEngineAI/scripts/chaosengine-cli serve
 Restart=on-failure
 Environment=CHAOSENGINE_HOST=127.0.0.1
 Environment=CHAOSENGINE_PORT=8876
+# holds one line: CHAOSENGINE_API_TOKEN=...
+EnvironmentFile=/etc/chaosengine.env
 
 [Install]
 WantedBy=multi-user.target
@@ -109,9 +110,7 @@ smoke as its last step.
 
 ## Retry + back-off
 
-The CLI doesn't retry by default — every call is one-shot HTTP. For
-flaky workloads (e.g. a model that occasionally crashes mid-load),
-wrap the call in a retry loop:
+The CLI sends each call once. To try again after a failure, use a loop:
 
 ```bash
 for try in 1 2 3; do
@@ -123,36 +122,37 @@ for try in 1 2 3; do
 done
 ```
 
-## Long-running installers
+## Long installs
 
-`mtplx-install`, `tensorfold-install`, `wan-install`, and
-`gpu-bundle-install` are background jobs. The POST endpoint kicks them off and returns
-immediately with a job ID; the GET endpoint streams progress.
-
-```bash
-JOB=$(./scripts/chaosengine-cli mtplx-install | jq -r '.jobId')
-
-while :; do
-    snap=$(./scripts/chaosengine-cli call GET /api/setup/install-mtplx/status)
-    state=$(echo "$snap" | jq -r '.state')
-    echo "$snap" | jq -r '.phase'
-    [[ "$state" == "complete" || "$state" == "failed" ]] && break
-    sleep 2
-done
-```
-
-## Orphan cleanup
-
-The backend tracks subprocess children (MLX worker, `llama-server`,
-MTPLX, TensorFold). On clean shutdown they're killed; on a crash they may leak. The
-diagnostics snapshot reports `recentOrphanedWorkers` — Phase 7 of the
-E2E suite asserts it's empty. To check from a script:
+`mtplx-install`, `tensorfold-install`, `mflux-install`, `ltx2-install`,
+`wan-install` and `gpu-bundle-install` run in the background. Without options
+they return at once with the state of the job. With `--wait` they print each step
+to stderr and end when the install does, with exit code 1 if it failed:
 
 ```bash
-./scripts/chaosengine-cli diagnostics-snapshot \
-    | jq '.recentOrphanedWorkers | length == 0' \
-    | grep -q true || echo "Orphans detected"
+./scripts/chaosengine-cli mtplx-install --wait || echo "install failed"
 ```
+
+To look at the job yourself, ask for its status until `done` is true:
+
+```bash
+./scripts/chaosengine-cli call GET /api/setup/install-mtplx/status \
+    | jq '{phase, percent, done, error}'
+```
+
+`cuda-torch-install` always waits.
+
+## Leftover engines
+
+The backend ends engines that a crash left behind, and lists them for a while:
+
+```bash
+./scripts/chaosengine-cli runtime \
+    | jq '[.recentOrphanedWorkers[] | select(.action == "kill_failed")] | length'
+```
+
+Anything but 0 needs a look: see
+[Orphan workers](../troubleshooting/orphan-workers.md).
 
 ## See also
 

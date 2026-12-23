@@ -73,7 +73,7 @@ or in the launch settings.
 | TriAttention | `pip install -e '.[desktop,triattention]'` in a separate environment | Linux + CUDA only. Needs vLLM 0.18 or older in the backend's own Python, so it does not run with the vLLM the app installs. |
 | MTPLX, TensorFold, Splash | The launch settings of a model that can use them: **Install MTPLX**, **Install TensorFold**, **Install Splash** | MTPLX and Splash are for Apple Silicon; TensorFold also runs on Linux with an NVIDIA card. |
 | DFlash speculative decoding | Settings > Accelerators → **DFlash**: on Apple Silicon its own package, on an NVIDIA card vLLM | A draft model is found by name for each chat model. |
-| stable-diffusion.cpp for images and video | Settings > Accelerators → **Install**, or build it with `scripts/build-sdcpp.sh` (`scripts/build-sdcpp.ps1` on Windows) | See below. |
+| stable-diffusion.cpp: GGUF image models, MiniMax H3 and upscaling | Settings > Accelerators → **Install**, or build it with `scripts/build-sdcpp.sh` (`scripts/build-sdcpp.ps1` on Windows) | See below. |
 | LTX video and MLX image engines | **Install LTX-2.3 engine** in Video Studio, **Install mflux engine** in Image Studio | Apple Silicon. |
 | GPU runtime for images and video | **Install GPU runtime** in the Studios | Windows and Linux with an NVIDIA card. |
 | Voice runtime | Voice > Models → **Voice setup** | All platforms. |

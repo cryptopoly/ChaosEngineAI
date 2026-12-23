@@ -9,6 +9,14 @@ import { openApp, openTab, primaryNav } from "./helpers";
 const place = (page: Page) => page.locator("#main-content");
 const voiceLibrary = (page: Page) => place(page).getByPlaceholder("Search titles and text");
 
+/** As openTab, without waiting for the tab. */
+async function choose(page: Page, group: string, child: string): Promise<void> {
+  const nav = await primaryNav(page);
+  const header = nav.locator(".nav-group-header", { hasText: group });
+  if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
+  await nav.locator(".nav-child-button", { hasText: new RegExp(`^${child}$`) }).click();
+}
+
 /** Holds a tab's file back until the returned function is called. */
 async function hold(page: Page, file: string): Promise<() => void> {
   let release = () => {};
@@ -23,7 +31,7 @@ async function hold(page: Page, file: string): Promise<() => void> {
 test("a tab whose file is slow: a quiet line, then its page, with the focus where it was", async ({ page }) => {
   const release = await hold(page, "VoiceTabs.tsx");
   await openApp(page);
-  await openTab(page, "Voice", "Library");
+  await choose(page, "Voice", "Library");
   await expect(place(page).getByRole("status")).toHaveText("Loading…");
   await expect(page.locator(".workspace-header h1, .workspace-header h2").first()).toContainText("Library");
   await page.screenshot({ path: test.info().outputPath("loading.png") });
@@ -84,7 +92,7 @@ test("a long chat opens at its end and follows the reply, also when its page cam
   await scriptStream(page);
   await mockChat(page, { sameSettings: true, threadOverrides: { messages: savedThread("pc").messages.concat(messages as never) } });
   await openApp(page);
-  await openTab(page, "Chat", "Chat");
+  await choose(page, "Chat", "Chat");
   await expect(place(page).getByRole("status")).toHaveText("Loading…");
   release();
   const list = page.locator(".message-list");

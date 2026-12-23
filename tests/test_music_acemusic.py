@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import subprocess
+import sys
 import tarfile
 import tempfile
 import threading
@@ -13,6 +15,8 @@ import unittest
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from unittest import mock
+
+import psutil
 
 from backend_service import music_acemusic_client as client
 from backend_service import music_acemusic_env as pack
@@ -192,6 +196,19 @@ class _Clock:
             return time.sleep(seconds)
         self.now += 100.0
         self._script()
+
+
+class EndServiceTests(unittest.TestCase):
+    def test_the_service_ends_with_the_programs_it_started(self) -> None:
+        script = ("import subprocess, sys, time; child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)']);"
+                  "print(child.pid, flush=True); time.sleep(600)")
+        with subprocess.Popen([sys.executable, "-c", script], stdout=subprocess.PIPE, text=True) as service:
+            model = psutil.Process(int(service.stdout.readline()))
+            self.addCleanup(lambda: model.is_running() and model.kill())
+            client.kill_tree(service)
+            self.assertIsNotNone(service.poll())
+            self.assertIn(model, psutil.wait_procs([model], timeout=60)[0])
+            client.kill_tree(service)  # one that has ended is fine
 
 
 class ServiceClientTests(unittest.TestCase):

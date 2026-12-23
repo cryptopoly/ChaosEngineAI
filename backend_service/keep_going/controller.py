@@ -251,19 +251,8 @@ class KeepGoing:
             except Exception as exc:  # noqa: BLE001 - the run is stopped all the same
                 self.hooks.log("warning", f"Keep going: the work of chat {run.session_id} could not be stopped: {exc}")
 
-    def regrant(self, session_id: str, *, grant_mode: str, hours: Any = DEFAULT_GRANT_HOURS) -> Run | None:
-        """The owner chose again how renders are approved while the run goes on ("Approve and carry on")."""
-        with self._lock:
-            run = self._runs.get(session_id)
-            if run is None or run.state not in ("running", "waiting"):
-                return run
-            run.grant = _grant(grant_mode, hours, self.clock())
-            run.updated_at = self.clock()
-            self._save()
-            return run
-
     def auto_until(self, session_id: str) -> float | None:
-        """Until when a going run's renders start without a card, read now: the owner may choose it mid-turn."""
+        """Until when a going run's renders start without a card, read now: it may run out or be stopped mid-turn."""
         with self._lock:
             run = self._runs.get(session_id)
             if run is None or run.state not in ("running", "waiting") or run.grant is None:

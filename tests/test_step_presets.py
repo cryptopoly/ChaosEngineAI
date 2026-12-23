@@ -15,6 +15,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from backend_service import app as app_module
+from backend_service import media_artifacts
 from backend_service.catalog import IMAGE_MODEL_FAMILIES, VIDEO_MODEL_FAMILIES
 from backend_service.models import ImageGenerationRequest, VideoGenerationRequest
 from tests.storyboard_fixtures import on_a_mac
@@ -38,7 +39,7 @@ def run_image(variant, **fields):
                               runtimeLabel="test", runtimeNote=None, timings={})
     manager = SimpleNamespace(generate=lambda config: (seen.append(config), ([picture], {}))[1])
     body = ImageGenerationRequest(modelId=variant["id"], prompt="a pier", **fields)
-    with mock.patch.object(app_module, "_require_engine"), \
+    with mock.patch.object(media_artifacts, "_require_engine"), \
             mock.patch.object(app_module, "_save_image_artifact", side_effect=lambda a: (saved.append(a), a)[1]):
         app_module._generate_image_artifacts(body, variant, manager)
     return seen[0], saved[0]
@@ -56,7 +57,7 @@ def run_video(variant, **fields):
         return clip, {}
 
     body = VideoGenerationRequest(modelId=variant["id"], prompt="a pier", **fields)
-    with mock.patch.object(app_module, "_require_engine"), \
+    with mock.patch.object(media_artifacts, "_require_engine"), \
             mock.patch.object(app_module, "_save_video_artifact", side_effect=lambda a: (saved.append(a), a)[1]):
         app_module._generate_video_artifact(body, variant, SimpleNamespace(generate=generate))
     return seen[0], saved[0]

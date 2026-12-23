@@ -463,7 +463,7 @@ def invoke_pipeline(pipeline: Any, kwargs: dict[str, Any]) -> list[Any]:
     # absent so existing call sites pick up the schedule.
     cfg_decay = bool(kwargs.pop("__cfg_decay", True))
     # FU-018 part 2: previewVae flag plumbs through the same
-    # private-kwarg pattern. When on, ``_make_step_callback`` emits
+    # private-kwarg pattern. When on, ``make_step_callback`` emits
     # a per-step base64 thumbnail decoded via the TAESD/TAEHV swap.
     preview_vae = bool(kwargs.pop("__preview_vae", False))
     callback = make_step_callback(

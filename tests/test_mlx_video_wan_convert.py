@@ -1,24 +1,22 @@
 """Tests for FU-025: mlx-video Wan2.1/2.2 convert wrapper.
 
 Covers the helper plumbing — ``slug_for`` / ``output_dir_for`` /
-``is_supported_raw_repo`` / ``status_for`` / ``list_converted`` /
-``run_convert``. The actual upstream
-``mlx_video.models.wan_2.convert.convert_wan_checkpoint`` is mocked
-via ``subprocess.run`` so the suite runs without mlx-video installed
-and without raw Wan weights on disk (Wan2.1 1.3B is ~3 GB; A14B is
-~67 GB — not test fixtures).
+``is_supported_raw_repo`` / ``status_for`` / ``list_converted`` — and the
+command the installer starts. The process itself is a stand-in, so the
+suite runs without mlx-video installed and without raw Wan weights on disk
+(Wan2.1 1.3B is ~3 GB; A14B is ~67 GB — not test fixtures).
 """
 
 from __future__ import annotations
 
 import os
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from backend_service import mlx_video_wan_convert as wan_convert
+from backend_service import mlx_video_wan_installer
 from backend_service.mlx_video_wan_convert import (
     SUPPORTED_RAW_REPOS,
     WanConvertStatus,
@@ -26,7 +24,6 @@ from backend_service.mlx_video_wan_convert import (
     is_supported_raw_repo,
     list_converted,
     output_dir_for,
-    run_convert,
     slug_for,
     status_for,
 )
@@ -184,137 +181,37 @@ class ListConvertedTests(unittest.TestCase):
         self.assertEqual(len(results), 1)
 
 
-class RunConvertTests(unittest.TestCase):
-    def setUp(self):
-        import tempfile
-        self.tmpdir = tempfile.mkdtemp(prefix="chaosengine-wan-run-test-")
-        self._orig_root = wan_convert.CONVERT_ROOT
-        wan_convert.CONVERT_ROOT = Path(self.tmpdir)
-        # Pretend a raw checkpoint exists.
-        self.checkpoint = Path(self.tmpdir) / "raw-wan-21"
-        self.checkpoint.mkdir()
-        (self.checkpoint / "Wan2.1_VAE.pth").write_bytes(b"fake")
+class ConvertCommandTests(unittest.TestCase):
+    """What the installer asks of the upstream convert module."""
 
-    def tearDown(self):
-        wan_convert.CONVERT_ROOT = self._orig_root
-        import shutil
-        shutil.rmtree(self.tmpdir, ignore_errors=True)
-
-    def test_rejects_unsupported_repo(self):
-        with self.assertRaises(ValueError) as ctx:
-            run_convert(self.checkpoint, "Lightricks/LTX-Video")
-        self.assertIn("Unsupported Wan repo", str(ctx.exception))
-
-    def test_raises_when_mlx_video_missing(self):
-        with patch(
-            "backend_service.mlx_video_wan_convert.is_mlx_video_available",
-            return_value=False,
-        ):
-            with self.assertRaises(RuntimeError) as ctx:
-                run_convert(self.checkpoint, "Wan-AI/Wan2.1-T2V-1.3B")
-        self.assertIn("mlx-video is not installed", str(ctx.exception))
-
-    def test_raises_when_checkpoint_dir_missing(self):
-        with patch(
-            "backend_service.mlx_video_wan_convert.is_mlx_video_available",
-            return_value=True,
-        ):
-            with self.assertRaises(FileNotFoundError) as ctx:
-                run_convert("/tmp/nope-does-not-exist", "Wan-AI/Wan2.1-T2V-1.3B")
-        self.assertIn("Checkpoint dir not found", str(ctx.exception))
-
-    def test_raises_when_subprocess_exits_nonzero(self):
-        fake_proc = subprocess.CompletedProcess(
-            args=["python"], returncode=1, stdout="", stderr="OOM during conversion",
-        )
-        with patch(
-            "backend_service.mlx_video_wan_convert.is_mlx_video_available",
-            return_value=True,
-        ), patch(
-            "backend_service.mlx_video_wan_convert.subprocess.run",
-            return_value=fake_proc,
-        ):
-            with self.assertRaises(RuntimeError) as ctx:
-                run_convert(self.checkpoint, "Wan-AI/Wan2.1-T2V-1.3B")
-        self.assertIn("exited with code 1", str(ctx.exception))
-        self.assertIn("OOM during conversion", str(ctx.exception))
-
-    def test_raises_when_subprocess_times_out(self):
-        timeout_exc = subprocess.TimeoutExpired(cmd=["python"], timeout=10)
-        timeout_exc.stderr = "stalled"
-        with patch(
-            "backend_service.mlx_video_wan_convert.is_mlx_video_available",
-            return_value=True,
-        ), patch(
-            "backend_service.mlx_video_wan_convert.subprocess.run",
-            side_effect=timeout_exc,
-        ):
-            with self.assertRaises(RuntimeError) as ctx:
-                run_convert(self.checkpoint, "Wan-AI/Wan2.1-T2V-1.3B", timeout_seconds=10)
-        self.assertIn("timed out after 10s", str(ctx.exception))
-
-    def test_happy_path_returns_post_convert_status(self):
-        out = output_dir_for("Wan-AI/Wan2.1-T2V-1.3B")
-        captured: dict[str, object] = {}
-
-        def _fake_run(args, **kwargs):
-            captured["args"] = args
-            # Simulate the convert script writing output files.
-            out.mkdir(parents=True, exist_ok=True)
-            (out / "transformer.safetensors").write_bytes(b"x")
-            (out / "Wan2.1_VAE.safetensors").write_bytes(b"x")
-            return subprocess.CompletedProcess(
-                args=args, returncode=0, stdout="ok", stderr="",
+    def _args(self, **options) -> list[str]:
+        repo = "Wan-AI/Wan2.1-T2V-1.3B"
+        given = {"dtype": "bfloat16", "quantize": False, "bits": 4, "group_size": 64, **options}
+        process = MagicMock(stdout=iter(["ok\n"]))
+        process.wait.return_value = 0
+        with tempfile.TemporaryDirectory(prefix="chaosengine-wan-run-test-") as tmp, \
+                patch.object(wan_convert, "CONVERT_ROOT", Path(tmp)), \
+                patch("backend_service.mlx_video_wan_installer.subprocess.Popen", return_value=process) as popen:
+            mlx_video_wan_installer._run_convert(
+                Path(tmp) / "raw-wan-21", repo, timeout_seconds=10, python_executable="python", logger=lambda line: None,
+                **given,
             )
+            self.assertIn(str(output_dir_for(repo)), popen.call_args.args[0])
+        return popen.call_args.args[0]
 
-        with patch(
-            "backend_service.mlx_video_wan_convert.is_mlx_video_available",
-            return_value=True,
-        ), patch(
-            "backend_service.mlx_video_wan_convert.subprocess.run",
-            side_effect=_fake_run,
-        ):
-            status = run_convert(self.checkpoint, "Wan-AI/Wan2.1-T2V-1.3B")
-
-        self.assertTrue(status.converted)
-        self.assertTrue(status.hasTransformer)
-        self.assertTrue(status.hasVae)
-        # Verify CLI args we forwarded to the convert module.
-        self.assertEqual(captured["args"][1], "-m")
-        self.assertEqual(captured["args"][2], "mlx_video.models.wan_2.convert")
-        self.assertIn("--checkpoint-dir", captured["args"])
-        self.assertIn("--output-dir", captured["args"])
-        self.assertIn("--dtype", captured["args"])
-        self.assertIn("bfloat16", captured["args"])
+    def test_the_convert_module_gets_the_folders_and_the_precision(self):
+        args = self._args()
+        self.assertEqual(args[1:3], ["-m", "mlx_video.models.wan_2.convert"])
+        self.assertIn("--checkpoint-dir", args)
+        self.assertIn("--output-dir", args)
+        self.assertEqual(args[args.index("--dtype") + 1], "bfloat16")
+        self.assertNotIn("--quantize", args)
 
     def test_quantize_flags_threaded_through(self):
-        out = output_dir_for("Wan-AI/Wan2.1-T2V-1.3B")
-        captured: dict[str, object] = {}
-
-        def _fake_run(args, **kwargs):
-            captured["args"] = args
-            out.mkdir(parents=True, exist_ok=True)
-            (out / "transformer.safetensors").write_bytes(b"x")
-            (out / "vae.safetensors").write_bytes(b"x")
-            return subprocess.CompletedProcess(
-                args=args, returncode=0, stdout="", stderr="",
-            )
-
-        with patch(
-            "backend_service.mlx_video_wan_convert.is_mlx_video_available",
-            return_value=True,
-        ), patch(
-            "backend_service.mlx_video_wan_convert.subprocess.run",
-            side_effect=_fake_run,
-        ):
-            run_convert(
-                self.checkpoint, "Wan-AI/Wan2.1-T2V-1.3B",
-                quantize=True, bits=4, group_size=64,
-            )
-        self.assertIn("--quantize", captured["args"])
-        self.assertIn("--bits", captured["args"])
-        self.assertIn("4", captured["args"])
-        self.assertIn("--group-size", captured["args"])
+        args = self._args(quantize=True, bits=4, group_size=64)
+        self.assertIn("--quantize", args)
+        self.assertEqual(args[args.index("--bits") + 1], "4")
+        self.assertEqual(args[args.index("--group-size") + 1], "64")
 
 
 class ConvertRootEnvOverrideTests(unittest.TestCase):

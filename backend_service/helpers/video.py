@@ -319,28 +319,10 @@ def _is_video_download_repo(repo_id: str) -> bool:
     return repo_id in _video_download_repo_ids()
 
 
-def _video_repo_runtime_ready(repo_id: str) -> bool:
-    """True if the local snapshot is complete enough to load.
-
-    Routes the validator by engine: mlx-video repos ship component folders
-    without ``model_index.json``, so the diffusers-shape check would always
-    falsely fail for them. Diffusers repos still go through
-    ``validate_local_diffusers_snapshot``.
-    """
-    snapshot_dir = _hf_repo_snapshot_dir(repo_id)
-    if snapshot_dir is None:
-        return False
-    if _is_ltx2_mlx_repo_id(repo_id):
-        return _ltx2_mlx_pack_error(snapshot_dir, repo_id) is None
-    if _is_mlx_video_routed_repo(repo_id):
-        return _validate_mlx_video_snapshot(snapshot_dir, repo_id) is None
-    return validate_local_diffusers_snapshot(snapshot_dir, repo_id) is None
-
-
 def _video_repo_has_any_local_data(repo_id: str) -> bool:
     """True if we have a partial or complete snapshot on disk.
 
-    Distinct from ``_video_repo_runtime_ready`` — this is the softer signal used
+    This is the softer signal used
     to tell the UI "something downloaded for this repo" even if it's incomplete.
     """
     snapshot_dir = _hf_repo_snapshot_dir(repo_id)

@@ -52,7 +52,8 @@ def guard_chat_request(
     notes: list[str] = []
     kept_samplers = dict(samplers) if samplers else None
 
-    if images and engine in {"llama.cpp", "mlx"} and not vision_enabled:
+    # TensorFold and Splash are not here: they add a note of their own.
+    if images and engine in {"llama.cpp", "mlx", "mtplx", "vllm", "vllm-wsl", "remote"} and not vision_enabled:
         count = len(images)
         notes.append(
             f"This model cannot read images, so {count} attached image{'s were' if count != 1 else ' was'} not sent."

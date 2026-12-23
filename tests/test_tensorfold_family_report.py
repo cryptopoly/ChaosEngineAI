@@ -249,7 +249,7 @@ class LegacyRoutingTests(unittest.TestCase):
     """D-77 through the controller on a Mac with both installs."""
 
     def _route(self, repo: str, caps: native.NativeCapabilities | None, *, python: bool = True, **extra):
-        with mock.patch("backend_service.inference.controller.sys.platform", "darwin"), mock.patch.object(
+        with mock.patch("backend_service.inference.engine_selection.sys.platform", "darwin"), mock.patch.object(
             native, "cached_capabilities", lambda binary: caps
         ):
             return _select(_mac_controller(python=python), repo, **extra)
@@ -284,7 +284,7 @@ class LegacyRoutingTests(unittest.TestCase):
 
     def test_native_families_never_probe_the_binary(self) -> None:
         probe = mock.Mock(side_effect=AssertionError("probed"))
-        with mock.patch("backend_service.inference.controller.sys.platform", "darwin"), mock.patch.object(
+        with mock.patch("backend_service.inference.engine_selection.sys.platform", "darwin"), mock.patch.object(
             native, "cached_capabilities", probe
         ):
             engine = _select(_mac_controller(python=True), "LiquidAI/LFM3-1.7B-MLX-4bit")

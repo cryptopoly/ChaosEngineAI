@@ -63,7 +63,6 @@ from backend_service.sdcpp_image_runtime import (
     _SUPPORTED_REPOS,
     _is_sdcpp_image_repo,
     _resolve_sd_binary,
-    supported_repos,
 )
 
 
@@ -95,18 +94,18 @@ def _make_config(
 
 class SdCppImageSupportedReposTests(unittest.TestCase):
     def test_supported_repos_includes_flux1(self):
-        repos = supported_repos()
+        repos = _SUPPORTED_REPOS
         self.assertIn("black-forest-labs/FLUX.1-schnell", repos)
         self.assertIn("black-forest-labs/FLUX.1-dev", repos)
 
     def test_supported_repos_includes_sd3_sdxl(self):
-        repos = supported_repos()
+        repos = _SUPPORTED_REPOS
         self.assertIn("stabilityai/stable-diffusion-3.5-large", repos)
         self.assertIn("stabilityai/stable-diffusion-xl-base-1.0", repos)
 
     def test_supported_repos_includes_qwen_image(self):
-        self.assertIn("Qwen/Qwen-Image", supported_repos())
-        self.assertIn("Qwen/Qwen-Image-2512", supported_repos())
+        self.assertIn("Qwen/Qwen-Image", _SUPPORTED_REPOS)
+        self.assertIn("Qwen/Qwen-Image-2512", _SUPPORTED_REPOS)
 
     def test_is_sdcpp_image_repo(self):
         self.assertTrue(_is_sdcpp_image_repo("black-forest-labs/FLUX.1-dev"))
@@ -755,7 +754,7 @@ class SdCppImageCatalogTests(unittest.TestCase):
         ]
         self.assertGreaterEqual(len(sdcpp_variants), 2)
         for variant in sdcpp_variants:
-            self.assertIn(variant.get("repo"), supported_repos())
+            self.assertIn(variant.get("repo"), _SUPPORTED_REPOS)
             self.assertTrue(variant.get("ggufRepo"))
             self.assertTrue(variant.get("ggufFile"))
 

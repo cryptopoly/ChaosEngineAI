@@ -1,6 +1,7 @@
 """Two quick requests for one repo, and a pause at an awkward moment: one download at a time, always stoppable."""
 from __future__ import annotations
 
+import subprocess
 import tempfile
 import threading
 import time
@@ -32,6 +33,21 @@ class _Process:
         self.ended.set()
 
     kill = terminate
+
+
+class _Stuck(_Process):
+    """One that not even a kill ends in time: it waits for a drive that does not answer."""
+
+    def wait(self, timeout=None):
+        if timeout is not None:
+            raise subprocess.TimeoutExpired("download", timeout)
+        return super().wait()
+
+    def kill(self):
+        pass
+
+    def terminate(self):
+        pass
 
 
 class DownloadRaceTests(unittest.TestCase):
@@ -105,6 +121,17 @@ class DownloadRaceTests(unittest.TestCase):
         self.state.cancel_download(REPO)
         self.assertEqual(self.state._downloads[REPO]["state"], "cancelled")
         self.assertTrue(self.started[0].ended.is_set())
+
+    def test_a_pause_or_a_delete_holds_also_when_the_program_outlives_a_kill(self):
+        for stop, expected in ((self.state.cancel_download, "cancelled"), (self.state.delete_download, None)):
+            with self.subTest(stop.__name__):
+                stuck = _Stuck()
+                self.addCleanup(stuck.ended.set)
+                self.next, self.started = [stuck], []
+                self.state.start_download(REPO)
+                self._wait(lambda: REPO in self.state._download_processes)
+                stop(REPO)
+                self.assertEqual(self.state._downloads.get(REPO, {}).get("state"), expected)
 
     def test_a_pause_or_a_delete_during_the_hub_lookup_holds(self):
         for stop, expected in ((self.state.cancel_download, "cancelled"), (self.state.delete_download, None)):

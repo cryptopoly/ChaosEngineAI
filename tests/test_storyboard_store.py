@@ -247,7 +247,7 @@ class ReplaceRetryTests(StoreCase):
         p = self.new(shots=1)
         replace, calls = self._flaky(2)
         with mock.patch("backend_service.storyboard.media.os.replace", replace), \
-                mock.patch("backend_service.storyboard.media.time.sleep"):
+                mock.patch("backend_service.helpers.atomic_file.time.sleep"):
             p = self.op(p, "edit_shot", shotId=p.shots[0].id, title="saved")
         self.assertEqual(self.store.load(p.id).shots[0].title, "saved")
         self.assertGreaterEqual(len(calls), 3)
@@ -259,11 +259,32 @@ class ReplaceRetryTests(StoreCase):
         target.write_text("old")
         replace, _ = self._flaky(1000)
         with mock.patch("backend_service.storyboard.media.os.replace", replace), \
-                mock.patch("backend_service.storyboard.media.time.sleep"), self.assertRaises(PermissionError):
+                mock.patch("backend_service.helpers.atomic_file.time.sleep"), self.assertRaises(PermissionError):
             store_module.atomic_write(target, b"new")
         self.assertEqual(target.read_text(), "old")
         self.assertEqual([p.name for p in self.base.iterdir() if p.name.startswith(".tmp-")], [])
         self.assertTrue(callable(media.replace_file))
+
+    def test_an_import_waits_for_a_file_that_a_scanner_holds(self):
+        """Windows: a virus scanner opens a new file the moment it is written, and the rename is refused until it is done."""
+        from backend_service.storyboard import media
+
+        real, held = os.replace, []
+
+        def replace(src, dst):
+            if str(src) not in held:
+                held.append(str(src))
+                raise PermissionError(5, "Access is denied")
+            real(src, dst)
+
+        folder, picture = self.base / "film", self.base / "still.png"
+        folder.mkdir()
+        (folder / "project.json").write_text("{}", encoding="utf-8")
+        picture.write_bytes(b"picture")
+        with mock.patch("backend_service.storyboard.media.os.replace", replace), \
+                mock.patch("backend_service.helpers.atomic_file.time.sleep"):
+            kept = media.adopt(folder, media.stage(folder, picture), "media/still.png")
+        self.assertEqual((kept.read_bytes(), len(held)), (b"picture", 2))
 
 
 class HostileInputTests(StoreCase):

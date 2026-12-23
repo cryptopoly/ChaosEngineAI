@@ -67,7 +67,11 @@ backend_service/
 ├── app.py                    FastAPI app + lifespan + DI wiring
 ├── inference/
 │   ├── __init__.py           Public re-exports (97 LOC — facade only)
-│   ├── controller.py         RuntimeController (~1207 LOC) — the orchestrator
+│   ├── controller.py         RuntimeController (~1300 LOC) — the orchestrator
+│   ├── engine_selection.py   Which engine loads a model
+│   ├── memory_accounting.py  What loaded models take and give back
+│   ├── stale_processes.py    Stray model processes
+│   ├── conversion_job.py     Runs a conversion to MLX
 │   ├── base.py               Engine interface + types
 │   ├── _mtp.py               MTP model registry
 │   ├── _tensorfold.py        TensorFold model registry + routing helpers
@@ -87,7 +91,9 @@ backend_service/
 │   ├── documents.py          Per-session document attachments
 │   ├── benchmarks.py         Benchmark history
 │   ├── downloads.py          Download manager
-│   ├── generation.py         In-flight generation tracker
+│   ├── generation.py         A chat reply, streamed or in one piece
+│   ├── chat_turn.py          Steps both kinds of reply share
+│   ├── chat_stream.py        Frames of a streamed reply and its watchers
 │   ├── lifecycle.py          Backend lifecycle (start/stop)
 │   ├── logs.py               LogManager
 │   ├── metrics.py            Hardware telemetry

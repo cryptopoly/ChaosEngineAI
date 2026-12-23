@@ -1,8 +1,8 @@
 # Engine routing
 
-When a load request lands, the `RuntimeController._select_engine`
-function in
-[`backend_service/inference/controller.py`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/backend_service/inference/controller.py)
+When a load request lands, `select_engine` in
+[`backend_service/inference/engine_selection.py`](https://github.com/cryptopoly/ChaosEngineAI/blob/staging/backend_service/inference/engine_selection.py)
+(called through `RuntimeController._select_engine`)
 picks which engine handles it. The decision is deterministic — same
 inputs, same engine, every time.
 

@@ -1,11 +1,10 @@
 """Device + Python interpreter detection for the image runtime.
 
-Four small helpers used by the engine to pick where to run + diagnose
-common Windows-CUDA install gotchas:
+Small helpers used by the engine to pick where to run, the seed of a
+batch's first picture, + diagnose common Windows-CUDA install gotchas:
 
 - ``_resolve_image_python`` — locate the python interpreter the
-  embedded venv uses (or whichever is in PATH). Used by setup probes
-  and the placeholder engine's missing-deps message.
+  embedded venv uses (or whichever is in PATH). Used by setup probes.
 - ``_guess_expected_device`` — predict torch's device WITHOUT importing
   torch. Importing torch here would lock torch/lib/*.dll on Windows
   and block ``/api/setup/install-gpu-bundle``; ``find_spec`` +
@@ -25,10 +24,20 @@ import json
 import os
 import platform
 import re
+import secrets
 from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.gpu import nvidia_gpu_present as _nvidia_gpu_present
+
+
+MAX_IMAGE_SEED = 2147483647
+
+
+def _resolve_base_seed(seed: int | None) -> int:
+    if seed is not None:
+        return seed
+    return secrets.randbelow(MAX_IMAGE_SEED + 1)
 
 
 def _resolve_image_python(workspace_root: Path) -> str:

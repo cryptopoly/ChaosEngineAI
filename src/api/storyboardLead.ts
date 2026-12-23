@@ -25,8 +25,6 @@ export interface LeadSnapshot {
   messageCount: number;
   /** Null when the screen already has `have` messages. */
   messages: ChatMessage[] | null;
-  /** What the owner wrote while the chat model is out for a render: the lead reads it when the model is back. */
-  kept?: ChatMessage[];
   run: KeepGoingRun | null;
   turn: {
     running: boolean;

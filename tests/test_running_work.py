@@ -51,8 +51,7 @@ STARTS = {
         image_runtime.mflux_engine:MfluxImageEngine._run ltx2_mlx_runtime:Ltx2MlxVideoEngine._run mlx_video_runtime:MlxVideoEngine._launch
         sdcpp_image_runtime:SdCppImageEngine._run_subprocess sdcpp_video_runtime:SdCppVideoEngine._run_subprocess
         video_upscale.jobs:UpscaleJobs.start video_upscale.pipeline:process_segment video_upscale.quality_worker:process_segment
-        inference.controller:RuntimeController._run_converter inference.controller:RuntimeController._run_quality_probe
-        inference.conversion_progress:run_watched
+        inference.conversion_job:run_converter inference.conversion_job:run_quality_probe inference.conversion_progress:run_watched
         state.downloads:_start_reserved state._helpers:_spawn_snapshot_download voice_clone:start_download voice_kokoro_onnx:start_download
         music_weight_copy:start helpers.model_move:start
         helpers.pack_install_job:PackInstallJob.start helpers.pack_install_job:PackInstallJob.run voice_env:_watermark_command
@@ -78,15 +77,15 @@ STARTS = {
         mlx_worker:serve mlx_worker_lifecycle:load_model music_worker:PeakSampler.__init__ music_worker:main voice_worker_torch:_ensure_server
         warm_worker_base:PeakSampler.__init__ warm_worker_base:serve""",
     "watches, measures or reads ahead: done again when it is next needed": """
-        app:_lifespan app:_watch_parent_and_exit helpers.chat_room:ChatRoom._watch helpers.gguf_header:_schedule_flush
-        helpers.hardware_class:_metal_info helpers.hf_stats:refresh_in_background helpers.settings:DataLocation.__init__
+        app:_lifespan app:_watch_parent_and_exit app:create_app helpers.chat_room:ChatRoom._watch helpers.gguf_header:_schedule_flush
+        helpers.hardware_class:_metal_info helpers.hf_stats:refresh_in_background
         helpers.step_watchdog:StepWatchdog.__enter__
         helpers.stop_on_cancel:stop_on_cancel
         inference.controller:RuntimeController.start_capability_probe mcp_bridge.progress:stream model_events:ModelEventLog._ensure_writer
         routes.diagnostics:_cached_dir_size state.__init__:ChaosEngineState._announce_backend_readiness_when_known
         state.__init__:ChaosEngineState._kick_library_scan storyboard.batch:_look_unless_stopped storyboard.look_check:studio_look_later
-        storyboard.peaks:_decode_chunks storyboard.proxy:_queue video_runtime.warmup:start_torch_warmup""",
-    "kept on disk and picked up after the restart": "lead.service:watch_kept keep_going.swap_run:keep_aside",
+        storyboard.peaks:_decode_chunks storyboard.proxy:_queue""",
+    "kept on disk and picked up after the restart": "keep_going.swap_run:keep_aside",
     "the restart itself, or another program that stays open": """
         routes.server:shutdown_server helpers.model_family_payload:_reveal_path_in_file_manager
         routes.html_challenges._helpers:_open_default_app storyboard.longrun:_spawn""",

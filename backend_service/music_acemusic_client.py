@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterator
 
 from backend_service import music_acemusic_env as pack
+from backend_service.helpers.stop_on_cancel import KILL_AFTER_S, children_of, stop_process
 from backend_service.music_client import MusicCancelled, MusicWorkerError
 
 # The first start on a GPU compiles the language model's kernels: 2 minutes on an RTX 4090, the makers say 10 to 20.
@@ -37,23 +38,7 @@ _OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # loopba
 
 def kill_tree(process: subprocess.Popen) -> None:
     """Stop a process and everything it started (the model processes hold the GPU memory)."""
-    children: list[Any] = []
-    try:
-        import psutil  # noqa: PLC0415 - in the backend's base install
-
-        children = psutil.Process(process.pid).children(recursive=True)
-    except Exception:  # noqa: BLE001 - gone already, or psutil cannot read it
-        pass
-    try:
-        process.terminate()
-        process.wait(timeout=5)
-    except Exception:  # noqa: BLE001 - kill whatever is left
-        process.kill()
-    for child in children:
-        try:
-            child.kill()
-        except Exception:  # noqa: BLE001 - it ended with its parent
-            pass
+    stop_process(process, wait_s=KILL_AFTER_S, children=children_of(process))
 
 
 def flac_facts(path: Path) -> dict[str, Any]:

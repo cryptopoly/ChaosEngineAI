@@ -15,7 +15,6 @@ catalogue's estimate, and said to be which.
 
 from __future__ import annotations
 
-import hashlib
 import re
 import statistics
 import threading
@@ -23,6 +22,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import sha256_file
 from backend_service.keep_going.project_state import FILM_SPARE_SECONDS, _MUSIC_WORDS, _NO_MUSIC_WORDS, _SENTENCES, says_no_music
 from backend_service.storyboard.models import Project
 
@@ -119,13 +119,10 @@ def file_digest(path: Path) -> str | None:
     with _DIGEST_LOCK:
         if key in _DIGESTS:
             return _DIGESTS[key]
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
+    digest = sha256_file(path)
     with _DIGEST_LOCK:
-        _DIGESTS[key] = digest.hexdigest()
-    return _DIGESTS[key]
+        _DIGESTS[key] = digest
+    return digest
 
 
 def library_takes(project_id: str) -> list[dict[str, Any]]:

@@ -16,7 +16,7 @@ from unittest import mock
 
 from pydantic import ValidationError
 
-from backend_service.inference import controller as controller_module
+from backend_service.inference import conversion_job
 from backend_service.inference.controller import RuntimeController
 from backend_service.inference.conversion import (
     _conversion_source_name,
@@ -146,7 +146,7 @@ class ConvertModelCommandTests(unittest.TestCase):
             ("_peek_hf_model_type", lambda *a, **k: None),
             ("_default_conversion_output", lambda label: str(self.root / "Models" / f"{label}-mlx")),
         ):
-            patcher = mock.patch.object(controller_module, name, value)
+            patcher = mock.patch.object(conversion_job, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
 
@@ -163,7 +163,7 @@ class ConvertModelCommandTests(unittest.TestCase):
                       quantize=True, q_bits=4, dtype="float16")
         params.update(kwargs)
         with mock.patch.object(self.controller, "_run_converter", lambda command, _env: fake_run(command)), \
-                mock.patch.object(controller_module, "_free_disk_bytes", lambda _path: free):
+                mock.patch.object(conversion_job, "_free_disk_bytes", lambda _path: free):
             try:
                 return self.controller.convert_model(**params), calls
             except RuntimeError as exc:
@@ -288,7 +288,7 @@ class ConversionCancelTests(unittest.TestCase):
             self.assertTrue(self.controller.cancel_conversion())
             return None
 
-        with mock.patch.object(controller_module, "_peek_hf_model_type", cancel_while_checking), \
+        with mock.patch.object(conversion_job, "_peek_hf_model_type", cancel_while_checking), \
                 mock.patch.object(self.controller, "_run_converter", lambda command, _env: started.append(command)):
             with self.assertRaises(RuntimeError) as ctx:
                 self.controller.convert_model(
@@ -312,7 +312,7 @@ class ConversionCancelTests(unittest.TestCase):
             self.assertTrue(self.controller.cancel_conversion())
             return subprocess.CompletedProcess(command, -15, "", "Fetching 10 files:  80%")
 
-        with mock.patch.object(controller_module, "_peek_hf_model_type", lambda *a, **k: None), \
+        with mock.patch.object(conversion_job, "_peek_hf_model_type", lambda *a, **k: None), \
                 mock.patch.object(self.controller, "_run_converter", cancelled_run):
             with self.assertRaises(RuntimeError) as ctx:
                 self.controller.convert_model(

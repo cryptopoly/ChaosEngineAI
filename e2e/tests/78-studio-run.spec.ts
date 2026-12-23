@@ -90,7 +90,7 @@ async function mockRun(page: Page, id: string, current: { snapshot: Record<strin
     if (url.pathname.endsWith("/ready")) return route.fallback();
     if (route.request().method() === "POST") posts.push(url.pathname.split("/lead/")[1] ?? "");
     await route.fulfill({ json: {
-      projectId: id, sessionId: `lead-${id}`, messageCount: 2, messages: [], resting: false, job: null, notes: [], kept: [],
+      projectId: id, sessionId: `lead-${id}`, messageCount: 2, messages: [], resting: false, job: null, notes: [],
       turn: { running: false, plans: [], partial: null }, run: null, rest: restAt("clips"), ...current.snapshot,
     } });
   });

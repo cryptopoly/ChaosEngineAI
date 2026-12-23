@@ -32,7 +32,7 @@ from typing import Any
 from backend_service.helpers.addon_python import python_is_gone
 from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
 from backend_service.helpers.whole_png import is_whole_png
-from backend_service.image_runtime.placeholder_engine import _resolve_base_seed
+from backend_service.image_runtime.device import _resolve_base_seed
 from backend_service.image_runtime.types import (
     GeneratedImage,
     ImageGenerationConfig,
@@ -145,12 +145,6 @@ def reference_image_limit(repo: str) -> int:
     if family.edit_command:
         return MAX_EDIT_IMAGES
     return 1 if family.init_image else 0
-
-
-def _mflux_name_for_repo(repo: str) -> str | None:
-    """The ``--model`` name mflux uses for ``repo``, or None when unsupported."""
-    family = mflux_family_for_repo(repo)
-    return family.model if family is not None else None
 
 
 def supported_repos() -> frozenset[str]:

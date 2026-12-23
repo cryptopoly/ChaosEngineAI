@@ -176,6 +176,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 
 ### Changed
 
+- Loading a model no longer waits for the engine check: it goes by the last answer, which is renewed once the load is over (the first load after a start still waits). A cancel is heard at every point of a load.
+- `POST /api/chat/generate` answers 503 with the reason, and keeps no message, when less than 1 GB of memory is free, as the streamed route already did. Both say so when attached pictures were left out, and count a document's text in the context.
 - A Studio's Cancel stops only its own job. An agent's running or waiting job is left alone; an agent cancels its own with `cancel_job`.
 - Hardware-specific rows follow the host: `cudaOnly` rows (Nunchaku, Wan 2.2 TI2V 5B) are hidden on Apple Silicon (MPS corrupts Wan 2.2 TI2V output); a PC shows only the voice models it can run.
 - Dropped cache strategy ids (`chaosengine`, `rotorquant`) load and report as `turboquant` on every engine (FU-185).
@@ -226,6 +228,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **After a crash or a forced quit** the app's LTX, mflux and music workers are ended at the next start; a clip could go on rendering with nothing to receive it.
 - **Keep going** switched on in a new chat while its model was still loading gave the chat another model from the library, which then replaced the loaded one. A new chat keeps the model picked for it (B1459).
 - **Model loading on Apple Silicon** no longer hangs when the MLX worker prints a lot (B1458), never downloads a model from a chat message (it says what is missing instead), and Stop ends a load that a message started (B1461). Iris-3B, Ideogram, MiniMax-H3, the upscalers, Orpheus and VoxCPM2 are no longer listed as chat models (B1460).
+- **Model loading** no longer waits for another check of the engines (2 to 30 seconds, more on a busy computer) when the last one is more than five minutes old or Settings is running one. An old answer is renewed after the load, and "MLX does not work" is checked again before it refuses a model (B1634).
 - Gemma 4 rows show the right release dates (April 2026; June 2026 for the 12B and the QAT GGUFs).
 - **Library and routing**: the text model library follows a moved Hugging Face cache, and a repo downloaded only for its drafter is no longer listed as a runnable model; a local model no longer takes another catalogue row's repo (a small Qwen was refused as "runs only on TensorFold"); automatic and agent picks skip stable-diffusion.cpp rows when no `sd` binary is installed (FU-610 to FU-613).
 - **Storyboard**: a shot lasts the seconds asked for (clips round up to the model's frame rule and the timeline cuts the take); lyric lines no longer overlap; renders work with ffmpeg 9; a bundle of a project with a non-ASCII name can be fetched; work a crash left queued or running is reset at start; touch targets are 44 px on a touch screen.

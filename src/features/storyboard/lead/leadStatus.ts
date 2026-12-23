@@ -39,8 +39,7 @@ export function leadStatus(lead: LeadSnapshot | null, hasShots: boolean): LeadSt
   const run = lead.run;
   const resting = lead.resting || run?.phase === "gpu_swap";
   const active = Boolean(run && run.state !== "stopped");
-  // A message kept for the lead while its model is out for a render: an open question is answered.
-  const working = active || lead.turn.running || Boolean(resting && lead.kept?.length);
+  const working = active || lead.turn.running;
   if (lead.turn.plans.length > 0) {
     return { state: "approval", resting, active, planItems: lead.turn.plans.reduce((n, p) => n + p.items.length, 0) };
   }

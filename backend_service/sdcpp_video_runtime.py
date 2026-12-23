@@ -94,11 +94,6 @@ def h3_clip_frames(seconds: float, cap: int = 257) -> int:
     return frames
 
 
-def supported_repos() -> frozenset[str]:
-    """Repo ids the sd.cpp video engine accepts."""
-    return _SUPPORTED_REPOS
-
-
 def _is_sdcpp_video_repo(repo: str | None) -> bool:
     if not repo:
         return False

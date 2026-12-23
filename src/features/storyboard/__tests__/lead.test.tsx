@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { LeadNote, LeadReady, LeadSnapshot } from "../../../api/storyboardLead";
 import studioWords from "../../../locales/en/studio.json";
-import type { ChatMessage, KeepGoingRun, StoryboardProject, StudioPlan } from "../../../types";
+import type { KeepGoingRun, StoryboardProject, StudioPlan } from "../../../types";
 import { leadPause } from "../lead/leadPause";
 import { pauseShort } from "../lead/leadPauseText";
 import { jobWhat, jobWhatText } from "../lead/jobWhat";
@@ -56,7 +56,6 @@ const plan: StudioPlan = {
   memory: { chatModel: "Qwen 9B", freeGb: 20, level: "ok", advice: null },
 } as unknown as StudioPlan;
 
-const answer = { role: "user", text: "At dawn, please." } as ChatMessage;
 
 describe("the lead's state, worked out by the app", () => {
   it("covers each state", () => {
@@ -88,17 +87,9 @@ describe("the lead's state, worked out by the app", () => {
     expect(leadIsBusy(snapshot({ run: run() }))).toBe(true);
     expect(leadIsBusy(snapshot({ run: run({ state: "stopped" }) }))).toBe(false);
     expect(leadIsBusy(snapshot({ turn: { running: true, plans: [], partial: null } }))).toBe(true);
-    expect(leadIsBusy(snapshot({ kept: [answer] }))).toBe(true);
     // ST-4: read at the working pace until what Stop left in progress is ready.
     expect(leadIsBusy(snapshot({ run: run({ state: "stopped" }), finishing: true }))).toBe(true);
   });
-
-  it("an answer kept while the model is away: the question is answered, the render is what goes on", () => {
-    const asked = { run: run({ state: "stopped", stopCode: "asked_owner", turnRunning: false }), resting: true };
-    expect(leadStatus(snapshot(asked), true).state).toBe("question");
-    expect(leadStatus(snapshot({ ...asked, kept: [answer] }), true)).toMatchObject({ state: "rendering", resting: true, active: false });
-  });
-
 });
 
 describe("the run's status card", () => {

@@ -76,7 +76,7 @@ async function mockLead(page: Page, projectId: string, current: { state: keyof t
     if (route.request().method() === "POST") posts.push(url.pathname.split("/lead/")[1] ?? "");
     await route.fulfill({ json: {
       projectId, sessionId: `lead-${projectId}`, messageCount: 2, messages: [], resting: false, job: null, notes: [],
-      turn: { running: false, plans: [], partial: null }, kept: [], rest: REST, ...STATES[current.state](),
+      turn: { running: false, plans: [], partial: null }, rest: REST, ...STATES[current.state](),
     } });
   });
 }

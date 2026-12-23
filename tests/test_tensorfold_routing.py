@@ -78,9 +78,9 @@ class SelectEngineTests(unittest.TestCase):
 
     @unittest.skipIf(os.name == "nt", "Apple Silicon only")
     def test_an_install_whose_python_is_gone_says_so(self) -> None:
-        from backend_service.inference import controller
+        from backend_service.inference import engine_selection
 
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(controller, "_TENSORFOLD_VENV", Path(tmp)):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(engine_selection, "_TENSORFOLD_VENV", Path(tmp)):
             (Path(tmp) / "bin").mkdir()
             (Path(tmp) / "bin" / "python").symlink_to(Path(tmp) / "gone")
             with self.assertRaisesRegex(RuntimeError, "TensorFold no longer works: the Python"):
@@ -210,7 +210,7 @@ class NativeFamiliesRoutingTests(unittest.TestCase):
     def test_tested_families_follow_the_speculative_toggle(self) -> None:
         from backend_service.inference.tensorfold_native_engine import TensorFoldNativeEngine
 
-        with mock.patch("backend_service.inference.controller.sys.platform", "darwin"):
+        with mock.patch("backend_service.inference.engine_selection.sys.platform", "darwin"):
             controller = self._mac_controller(native=True)
             for repo in self._TESTED:
                 self.assertIsInstance(_select(controller, repo, speculative_decoding=True), TensorFoldNativeEngine, repo)
@@ -225,7 +225,7 @@ class NativeFamiliesRoutingTests(unittest.TestCase):
         from backend_service.inference.tensorfold_native_engine import TensorFoldNativeEngine
 
         repo = "Nanbeige/Nanbeige4.3-33B-INT4"
-        with mock.patch("backend_service.inference.controller.sys.platform", "darwin"):
+        with mock.patch("backend_service.inference.engine_selection.sys.platform", "darwin"):
             engine = _select(self._mac_controller(native=True), repo, speculative_decoding=False)
             self.assertIsInstance(engine, TensorFoldNativeEngine)
             with self.assertRaises(RuntimeError) as ctx:
@@ -233,7 +233,7 @@ class NativeFamiliesRoutingTests(unittest.TestCase):
         self.assertIn("runs only on TensorFold", str(ctx.exception))
 
     def test_listed_only_families_stay_off_tensorfold(self) -> None:
-        with mock.patch("backend_service.inference.controller.sys.platform", "darwin"):
+        with mock.patch("backend_service.inference.engine_selection.sys.platform", "darwin"):
             controller = self._mac_controller(native=True)
             for repo in ("moonshotai/Kimi-K3", "stepfun-ai/Step-5-Preview", "fishaudio/drama-3", "LiquidAI/LFM3-VL-2B-MLX-4bit"):
                 self.assertIsInstance(_select(controller, repo, speculative_decoding=True), MLXWorkerEngine, repo)
@@ -242,7 +242,7 @@ class NativeFamiliesRoutingTests(unittest.TestCase):
         from backend_service.inference.tensorfold_native_engine import TensorFoldNativeEngine
 
         repo = "LiquidAI/LFM2.5-24B-A2B-MLX-4bit"
-        with mock.patch("backend_service.inference.controller.sys.platform", "linux"):
+        with mock.patch("backend_service.inference.engine_selection.sys.platform", "linux"):
             engine = _select(self._mac_controller(native=True), repo, speculative_decoding=False)
         self.assertIsInstance(engine, TensorFoldNativeEngine)
 

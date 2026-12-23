@@ -26,7 +26,7 @@ export function imageVariantEngineMissing(
 
 /**
  * The size a run is made at with Preview on, as the backend works it out: 512 px on the long edge, then raised to
- * the model's smallest side (``_apply_draft_resolution`` and ``_apply_min_side`` in app.py).
+ * the model's smallest side (``_apply_draft_resolution`` and ``_apply_min_side`` in media_artifacts.py).
  */
 export function previewSize(width: number, height: number, minSide?: number | null): { width: number; height: number } {
   const scale = 512 / Math.max(width, height);

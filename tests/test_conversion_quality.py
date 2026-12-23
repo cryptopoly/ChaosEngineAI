@@ -13,7 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from backend_service.inference import controller as controller_module
+from backend_service.inference import conversion_job
 from backend_service.inference import conversion_quality as quality
 from backend_service.inference.controller import RuntimeController
 from backend_service.models import ConvertModelRequest
@@ -93,7 +93,7 @@ class ConvertMeasuredResultTests(unittest.TestCase):
             ("_peek_hf_model_type", lambda *a, **k: None),
             ("_free_disk_bytes", lambda _path: 10 ** 12),
         ):
-            patcher = mock.patch.object(controller_module, name, value)
+            patcher = mock.patch.object(conversion_job, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
         self.repo = _make_cache_repo(self.root, weight_bytes=16_000)

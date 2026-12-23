@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { DownloadStatus } from "../../../api";
 import type { ImageModelFamily, ImageModelVariant } from "../../../types";
 import type { ModelAvailabilityFilter } from "../../../components/models";
-import { makeImageFamily, makeImageVariant, MFLUX_MISSING, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
+import { makeImageFamily, makeImageVariant, MFLUX_MISSING, SDCPP_INSTALLABLE, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
 import { ImageModelsPage, type ImageModelsPageProps } from "../ImageModelsPage";
 
 const MAC = { platform: "Darwin", arch: "arm64", gpuVramTotalGb: null };
@@ -227,6 +227,16 @@ describe("ImageModelsPage while a model's engine is missing (M1, M11)", () => {
     const row = rowMarkup(render({ catalog: [makeImageFamily({}, [gguf])] }), "gguf");
     expect(button(row, "Generate")).toContain('disabled=""');
     expect(button(row, "Delete model")).not.toContain("disabled");
+  });
+
+  it("offers no engine for a downloaded one that takes more than all the memory: it would not run with it either", () => {
+    const row = (overTotal: boolean) => {
+      const fit = { status: "wont-fit" as const, needGb: 90, usableGb: 48, headroomPct: -88, reason: "", basis: "estimated" as const, overTotal };
+      const large = makeImageVariant({ id: "gguf", availableLocally: true, hasLocalData: true, localPath: "/m/gguf", engineMissing: SDCPP_INSTALLABLE, fit });
+      return rowMarkup(render({ catalog: [makeImageFamily({}, [large])] }), "gguf");
+    };
+    expect(row(false)).toContain("Needs stable-diffusion.cpp");
+    expect(row(true)).not.toContain("stable-diffusion.cpp");
   });
 
   it("says that a download brings an engine the app can install, and leaves Download on", () => {

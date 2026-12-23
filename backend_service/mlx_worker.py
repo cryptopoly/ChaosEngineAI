@@ -60,6 +60,7 @@ from backend_service import mlx_worker_speculative as _speculative
 from backend_service import mlx_worker_generate as _generate
 from backend_service import mlx_worker_prompt_cache as _prompt_cache
 from backend_service import mlx_worker_cancel as _cancel
+from backend_service import mlx_worker_imports as _imports
 
 # Phase 1f-4: model + runtime introspection helpers now live in
 # ``backend_service.mlx_worker_diagnostics``. Re-export so existing imports
@@ -279,6 +280,8 @@ def _read_requests(requests: SimpleQueue[dict[str, Any] | Exception | None]) -> 
 def serve() -> int:
     state = WorkerState()
     requests: SimpleQueue[dict[str, Any] | Exception | None] = SimpleQueue()
+    if (load := _imports.load_to_repeat()) is not None:
+        requests.put(load)
     Thread(target=_read_requests, args=(requests,), daemon=True).start()
     while (request := requests.get()) is not None:
         try:
@@ -292,6 +295,7 @@ def serve() -> int:
             _prompt_cache.invalidate(state)  # it may hold a part of the prompt
             _emit({"ok": True, "done": True, "result": {"finishReason": "cancelled"}})
         except Exception as exc:
+            _imports.start_again(request, exc)  # returns unless the load may have wanted PyTorch
             _emit(
                 {
                     "ok": False,
@@ -309,6 +313,7 @@ def main(argv: list[str] | None = None) -> int:
     # gguf_metadata() call _emit too, and both import mlx/gguf machinery
     # that can print to stdout on their own.
     _install_stdio_redirect()
+    _imports.own_process = True
 
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv:

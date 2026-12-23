@@ -26,6 +26,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from backend_service.mlx_worker_imports import import_transformers
 from backend_service.mlx_worker_io import _emit
 
 
@@ -99,6 +100,7 @@ def probe() -> int:
 
     try:
         import mlx.core as mx
+        import_transformers(torch=False)
         import mlx_lm
 
         payload["mlxUsable"] = True

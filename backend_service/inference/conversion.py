@@ -40,8 +40,9 @@ def _mlx_lm_supported_model_types(python_executable: str) -> frozenset[str] | No
         return cached_val
 
     probe = (
-        "import os, pkgutil, json, importlib.util;"
-        "spec = importlib.util.find_spec('mlx_lm.models');"
+        "import pkgutil, json;"
+        "from backend_service.helpers.module_files import module_spec;"
+        "spec = module_spec('mlx_lm.models');"
         "paths = spec.submodule_search_locations if spec else [];"
         "names = sorted({m.name for p in paths for m in pkgutil.iter_modules([p]) if not m.name.startswith('_') and not m.ispkg});"
         "print(json.dumps(names))"

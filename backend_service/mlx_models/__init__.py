@@ -9,11 +9,12 @@ architecture the vendored file is no longer used and can be deleted.
 """
 from __future__ import annotations
 
-import importlib.util
 import inspect
 import json
 from pathlib import Path
 from typing import Any
+
+from backend_service.helpers.module_files import module_spec
 
 _VENDORED: dict[str, Path] = {
     # Aleph Alpha Kolibri 1 (78B MoE, German + English); mlx-lm PR #1945.
@@ -24,10 +25,7 @@ _VENDORED: dict[str, Path] = {
 
 
 def _mlx_lm_ships(model_type: str) -> bool:
-    try:
-        return importlib.util.find_spec(f"mlx_lm.models.{model_type}") is not None
-    except (ImportError, ValueError):
-        return False
+    return module_spec(f"mlx_lm.models.{model_type}") is not None
 
 
 # Architectures stock mlx-lm does not ship but mlx-vlm does, so the worker loads
@@ -54,10 +52,7 @@ _VLM_MODULE_NAMES = {"inkling2_loop": "inkling2"}
 
 
 def _mlx_vlm_ships(model_type: str) -> bool:
-    try:
-        return importlib.util.find_spec(f"mlx_vlm.models.{_VLM_MODULE_NAMES.get(model_type, model_type)}") is not None
-    except (ImportError, ValueError):
-        return False
+    return module_spec(f"mlx_vlm.models.{_VLM_MODULE_NAMES.get(model_type, model_type)}") is not None
 
 
 def needs_vlm_runtime(model_path: str | Path) -> bool:

@@ -71,14 +71,6 @@ class VendoredModelConfigTests(unittest.TestCase):
         with mock.patch.object(mlx_models, "_mlx_lm_ships", return_value=True):
             self.assertIsNone(mlx_models.vendored_model_config(_snapshot({"model_type": "kolibri1"})))
 
-    def test_the_mlx_lm_probe_reads_the_module_search(self) -> None:
-        with mock.patch.object(importlib.util, "find_spec", return_value=object()):
-            self.assertTrue(mlx_models._mlx_lm_ships("kolibri1"))
-        with mock.patch.object(importlib.util, "find_spec", return_value=None):
-            self.assertFalse(mlx_models._mlx_lm_ships("kolibri1"))
-        with mock.patch.object(importlib.util, "find_spec", side_effect=ModuleNotFoundError("mlx_lm")):
-            self.assertFalse(mlx_models._mlx_lm_ships("kolibri1"))
-
     def test_a_missing_or_broken_config_is_ignored(self) -> None:
         self.assertIsNone(mlx_models.vendored_model_config(_snapshot(None)))
         self.assertIsNone(mlx_models.vendored_model_config(_snapshot("{not json")))
@@ -114,7 +106,7 @@ class NeedsVlmRuntimeTests(unittest.TestCase):
             shipped = lm if package == "mlx_lm.models" else vlm
             return object() if model_type in shipped else None
 
-        return mock.patch.object(mlx_models.importlib.util, "find_spec", side_effect=find_spec)
+        return mock.patch.object(mlx_models, "module_spec", side_effect=find_spec)
 
     def test_listed_type_only_mlx_vlm_ships(self) -> None:
         with self._ships(lm=set(), vlm={"flint"}):

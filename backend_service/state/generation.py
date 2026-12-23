@@ -40,6 +40,7 @@ from backend_service.state.chat_turn import (
     history_window,
     launch_profile,
     log_unseen_images,
+    memory_refusal,
     model_for_turn,
     note_turn_in_session,
     reply_message,
@@ -114,6 +115,9 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
     # No chat id: this is never a project lead's own turn, so it swaps no model under a lead that is at work.
     loaded = model_for_turn(state, request, profile)
     _apply_canonical_hint(state, profile.canonical_repo)
+    refusal = memory_refusal(state, loaded.name)
+    if refusal is not None:  # before the message is in the chat, so that it need not be taken out again
+        raise HTTPException(status_code=503, detail=refusal)
 
     with state._lock:
         session = _still_there(state, session)
@@ -472,40 +476,13 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         engine_stream: Any = None
         failure: Failure | None = None
 
-        # Phase 2.0.5-B: pre-flight memory gate. Refuse the generation
-        # before it starts when the host is already memory-starved, so
-        # the user gets an actionable error instead of a silent OOM /
-        # swap-thrash that wedges the laptop. The gate is conservative
-        # — it does not predict working-set size, just bails when the
-        # available-memory floor or pressure ceiling is breached.
-        try:
-            from backend_service.helpers.memory_gate import (
-                gate_chat_generation,
-                snapshot_memory_signals,
-            )
-
-            available_gb, pressure_percent = snapshot_memory_signals()
-            refusal = gate_chat_generation(available_gb, pressure_percent)
-            if refusal is not None:
-                chaosengine.add_log(
-                    "chat", "warning",
-                    f"[{model_tag}] Memory gate refused generation: "
-                    f"{refusal['code']} (avail={available_gb:.1f} GB, "
-                    f"pressure={pressure_percent:.0f}%).",
-                )
-                with chaosengine._lock:
-                    _keep_unanswered(refusal["message"])
-                turn_result["error"] = refusal["message"]
-                yield f"data: {json.dumps({'error': refusal['message']})}\n\n"
-                return
-        except Exception as exc:
-            # Gate failure must not block legitimate generations. Log and
-            # continue — better to risk a possible OOM than to refuse
-            # everything when psutil glitches.
-            chaosengine.add_log(
-                "chat", "warning",
-                f"[{model_tag}] Memory gate skipped due to error: {exc}",
-            )
+        refusal = memory_refusal(chaosengine, model_tag)
+        if refusal is not None:
+            with chaosengine._lock:
+                _keep_unanswered(refusal)
+            turn_result["error"] = refusal
+            yield f"data: {json.dumps({'error': refusal})}\n\n"
+            return
 
         # The machine is busy (a heavy job runs) or about to run short of memory: say so once, before
         # the first token. Advice only; the gate above is the one that refuses.

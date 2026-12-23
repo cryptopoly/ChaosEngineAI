@@ -100,3 +100,38 @@ class UnseenPicturesTests(_BothWays):
                 reply, _why = self.ask(way, "What is this?", images=["aGk="])
                 self.assertIsNone(reply["metrics"]["runtimeNote"])
         self.assertEqual((self.given, self.logged()), ([["aGk="], ["aGk="]], []))
+
+
+class NoMemoryTests(_BothWays):
+    SIGNALS = "backend_service.helpers.memory_gate.snapshot_memory_signals"
+
+    def test_no_reply_starts_when_the_computer_has_no_memory_left(self):
+        for way, kept in zip(WAYS, (["user"], [])):  # a window shows the message that got no reply; a script has the error
+            with self.subTest(way):
+                chat = self.new_chat()
+                with mock.patch(self.SIGNALS, return_value=(0.1, 99.0)):
+                    reply, why = self.ask(way, session_id=chat)
+                self.assertIsNone(reply)
+                self.assertIn("Only 0.1 GB of RAM available", why)
+                self.assertIsNone(self.runtime.last_generate_kwargs)
+                self.assertEqual(self.state.active_requests, 0)
+                session = next(s for s in self.state.chat_sessions if s["id"] == chat)
+                self.assertEqual([m["role"] for m in session["messages"]], kept)
+                self.assertTrue(any("Memory gate refused generation: memory_gate_low_available" in entry["message"]
+                                    for entry in self.state.logs))
+                self.state.logs.clear()
+
+    def test_the_refusal_is_told_apart_from_a_broken_engine(self):
+        with mock.patch(self.SIGNALS, return_value=(0.1, 99.0)):
+            response = self.client.post("/api/chat/generate", json={"sessionId": self.session_id, "prompt": "hi"})
+        self.assertEqual(response.status_code, 503)  # as for a picture, a clip or a song
+
+    def test_a_check_that_fails_stops_nothing(self):
+        self.runtime.words = 1
+        for way in WAYS:
+            with self.subTest(way), mock.patch(self.SIGNALS, side_effect=OSError("no such sensor")):
+                reply, _why = self.ask(way)
+                self.assertTrue(reply["text"])
+                self.assertTrue(any("Memory gate skipped due to error: no such sensor" in entry["message"]
+                                    for entry in self.state.logs))
+                self.state.logs.clear()

@@ -193,6 +193,42 @@ def model_for_turn(state: Any, request: GenerateRequest, profile: LaunchProfile,
     return loaded
 
 
+def memory_refusal(state: Any, model_tag: str) -> str | None:
+    """Why no reply may start now, or None (which it nearly always is)."""
+    # Phase 2.0.5-B: pre-flight memory gate. Refuse the generation
+    # before it starts when the host is already memory-starved, so
+    # the user gets an actionable error instead of a silent OOM /
+    # swap-thrash that wedges the laptop. The gate is conservative
+    # — it does not predict working-set size, just bails when the
+    # available-memory floor or pressure ceiling is breached.
+    try:
+        from backend_service.helpers.memory_gate import (
+            gate_chat_generation,
+            snapshot_memory_signals,
+        )
+
+        available_gb, pressure_percent = snapshot_memory_signals()
+        refusal = gate_chat_generation(available_gb, pressure_percent)
+    except Exception as exc:
+        # Gate failure must not block legitimate generations. Log and
+        # continue — better to risk a possible OOM than to refuse
+        # everything when psutil glitches.
+        state.add_log(
+            "chat", "warning",
+            f"[{model_tag}] Memory gate skipped due to error: {exc}",
+        )
+        return None
+    if refusal is None:
+        return None
+    state.add_log(
+        "chat", "warning",
+        f"[{model_tag}] Memory gate refused generation: "
+        f"{refusal['code']} (avail={available_gb:.1f} GB, "
+        f"pressure={pressure_percent:.0f}%).",
+    )
+    return refusal["message"]
+
+
 def _still_there(state: Any, session: dict[str, Any]) -> dict[str, Any]:
     """``session`` after slow work outside the state lock (now held again), refused when the chat was deleted meanwhile."""
     if not any(item is session for item in state.chat_sessions):

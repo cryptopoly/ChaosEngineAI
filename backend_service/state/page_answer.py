@@ -19,7 +19,7 @@ from typing import Any
 
 from backend_service.helpers import persistence
 
-_PAGE = re.compile(r"\bpage=([0-9a-z-]+)")
+_PAGE = re.compile(r"\bpage=([0-9a-z-]{1,40})")
 _PARTS = ("featuredModels", "library", "benchmarks")
 
 

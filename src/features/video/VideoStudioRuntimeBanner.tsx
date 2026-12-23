@@ -15,7 +15,6 @@ import { Disclosure } from "../../components/Disclosure";
 import { CudaTorchLogPanel } from "../../components/CudaTorchLogPanel";
 import { InstallLogPanel } from "../../components/InstallLogPanel";
 import { TorchUpgradePill } from "../../components/TorchUpgradePill";
-import { WanRuntimeInstaller } from "../../components/WanRuntimeInstaller";
 import type {
   CudaTorchInstallResult,
   GpuBundleJobState,
@@ -42,8 +41,6 @@ export interface VideoStudioRuntimeBannerProps {
   gpuBundleRestartRequired: boolean;
   isMlxVideoVariant: boolean;
   isAppleSiliconHost: boolean;
-  isWanRepo: boolean;
-  selectedRepo: string;
   mp4EncoderMissing: boolean;
   mlxVideoMissing: boolean;
   mlxVideoInstalledScaffold: boolean;
@@ -92,8 +89,6 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
     gpuBundleRestartRequired,
     isMlxVideoVariant,
     isAppleSiliconHost,
-    isWanRepo,
-    selectedRepo,
     mp4EncoderMissing,
     mlxVideoMissing,
     mlxVideoInstalledScaffold,
@@ -297,7 +292,7 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
             {mlxVideoStatus?.message ?? t("videoStudioRuntimeBanner.mlxVideoMissingFallback", { defaultValue: "mlx-video not installed." })}{" "}
             {t("videoStudioRuntimeBanner.mlxVideoDescription", {
               defaultValue:
-                "Adds native MLX video generation for Wan2.1 / Wan2.2 / LTX-2 on Apple Silicon — faster than diffusers+MPS once the generation path lands.",
+                "Adds native MLX video generation for LTX-2 on Apple Silicon.",
             })}
           </p>
           <button
@@ -311,14 +306,6 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
               : t("videoStudioRuntimeBanner.installMlxVideo", { defaultValue: "Install mlx-video" })}
           </button>
         </div>
-      ) : null}
-      {/* FU-025 part 9 (restored UX): surface the Wan MLX runtime
-        * convert action when the user picks a Wan-AI variant on
-        * Apple Silicon. Shows a "Ready" chip if the converted MLX
-        * dir is already on disk, an "Install" button otherwise.
-        * Self-contained component — owns its own polling. */}
-      {facts && isWanRepo && isAppleSiliconHost && !mlxVideoMissing ? (
-        <WanRuntimeInstaller repo={selectedRepo} />
       ) : null}
       {/* The GPU runtime install brings these packages too: no second pip run into the same folder while it
         * runs, or before the restart that loads what it installed, and no separate offer before it is installed. */}

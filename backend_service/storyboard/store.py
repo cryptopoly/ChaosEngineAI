@@ -717,6 +717,8 @@ class ProjectStore:
             except ValidationError as exc:
                 raise StoreError(f"Cannot {'undo' if undo else 'redo'} that change: {exc.errors()[0]['msg']}") from exc
             check_media(replayed, folder)
+            if not undo:
+                deps.note_picks_again(replayed, project)
             deps.apply_stale(replayed)
 
             def stacks(p: Project) -> None:

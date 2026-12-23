@@ -333,6 +333,27 @@ class UndoOfTheRunTests(RunCase):
         p = self.store.undo(p.id, p.revision)
         self.assertNotIn("stillPicked", p.shots[1].take(first).settings)
 
+    def test_redo_of_the_persons_pick_keeps_the_picture_after_a_start_named_the_models(self):
+        """The pick was made on Automatic, and Redo put it back as one for no model: the picture was made again."""
+        p = self.changed(self.film_of(2), **SNOW)
+        p = self.op(p, "pick_take", shotId=p.shots[1].id, takeId=p.shots[1].activeTake)
+        p = self.press_start(p)
+        self.assertIsNotNone(p.defaults.imageModel)
+        for step, left in (("undo", [2]), ("redo", []), ("undo", [2]), ("redo", [])):
+            p = getattr(self.store, step)(p.id, p.revision)
+            self.assertEqual(rest._pictures_left(p), left, step)  # noqa: SLF001
+        p = self.op(p, "edit_project", defaults={"imageModel": "org/another"})
+        self.assertEqual(rest._pictures_left(p), [1, 2])  # noqa: SLF001 - and ends as a pick does
+
+    def test_redo_of_a_change_does_not_pick_a_picture_that_is_behind(self):
+        p = self.changed(self.film_of(2), **SNOW)
+        p = self.op(p, "pick_take", shotId=p.shots[1].id, takeId=p.shots[1].activeTake)
+        p = self.changed(p, stillPrompt="a lighthouse at night")
+        p = self.press_start(p)
+        for step in ("undo", "redo"):
+            p = getattr(self.store, step)(p.id, p.revision)
+        self.assertEqual(rest._pictures_left(p), [2])  # noqa: SLF001
+
 
 if __name__ == "__main__":
     unittest.main()

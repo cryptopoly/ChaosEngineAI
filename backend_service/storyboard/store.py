@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import stat
 import tempfile
 import threading
 import time
@@ -134,6 +135,9 @@ def refs_to_single(data: dict[str, Any]) -> dict[str, Any] | None:
 
 _LOCKS: dict[str, threading.RLock] = {}
 _LOCKS_GUARD = threading.Lock()
+LISTED_AFTER_S = 3.0  # a file saved less than this ago can be saved again at the same time, where a disk keeps whole seconds
+# The rows of the last project list per storyboards folder: {project id: (the file's stamp, its row)}.
+_LISTED: dict[str, dict[str, tuple[tuple[int, ...], dict[str, Any]]]] = {}
 LIVE_BATCHES: set[str] = set()  # batch ids running in this process (batch.py adds and removes)
 
 
@@ -288,6 +292,22 @@ def atomic_write(path: Path, data: bytes) -> None:
 
 def _encode(project: Project) -> bytes:
     return json.dumps(dump(project), indent=1, ensure_ascii=False).encode("utf-8")
+
+
+def _file_stamp(path: Path) -> tuple[int, ...] | None:
+    """What changes with every save of this file (its time, size and place on the disk), or None: no plain file."""
+    try:
+        info = os.lstat(path)
+    except OSError:
+        return None
+    return (info.st_mtime_ns, info.st_ctime_ns, info.st_size, info.st_ino) if stat.S_ISREG(info.st_mode) else None
+
+
+def _at_rest(project: Project) -> bool:
+    """No work is queued, running or paused: ``reconcile`` has nothing to change in this file, now or later."""
+    return (all(shot.status not in ("queued", "running") for shot in project.shots)
+            and all(batch.state not in ("queued", "running", "paused") for batch in project.batches)
+            and all(r.state not in ("queued", "running") for batch in project.batches for r in batch.results))
 
 
 def has_file(folder: Path, rel: str) -> bool:
@@ -470,11 +490,19 @@ class ProjectStore:
 
     # ---- read ----
     def list(self) -> list[dict[str, Any]]:
+        """One row per project. A film is read again only when its file changed since the last list."""
         rows: list[dict[str, Any]] = []
         if not self.root.is_dir():
             return rows
+        known, kept = _LISTED.get(str(self.root), {}), {}
         for entry in sorted(self.root.iterdir()):
             if not PROJECT_ID_RE.match(entry.name) or not (entry / PROJECT_FILE).is_file():
+                continue
+            # Before the read: a save meanwhile leaves this row with an old stamp, and the next list reads the file again.
+            stamp, now = _file_stamp(entry / PROJECT_FILE), time.time()
+            if stamp is not None and known.get(entry.name, (None,))[0] == stamp:
+                kept[entry.name] = known[entry.name]
+                rows.append(dict(kept[entry.name][1]))
                 continue
             try:
                 project = self.load(entry.name)
@@ -483,6 +511,9 @@ class ProjectStore:
                 continue
             rows.append({"id": project.id, "name": project.name, "revision": project.revision,
                          "shots": len(project.shots), "createdAt": project.createdAt, "variantOf": project.variantOf})
+            if stamp is not None and now - stamp[0] / 1e9 > LISTED_AFTER_S and _at_rest(project):
+                kept[entry.name] = (stamp, dict(rows[-1]))
+        _LISTED[str(self.root)] = kept
         return rows
 
     def load(self, project_id: str) -> Project:

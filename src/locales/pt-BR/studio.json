@@ -3237,7 +3237,9 @@
     "overTotal": "{name} está baixado, mas não pode rodar neste computador: precisa de cerca de {need} GB, mais do que toda a memória dele. Escolha um modelo menor.",
     "notOffered": "Este filme usa {name}, que não é mais oferecido neste computador. Escolha outro modelo para o filme, em Modelos, na Visão geral.",
     "notInstalled": "Este filme usa {name}, que não está instalado. Instale-o ou escolha outro modelo para o filme, em Modelos, na Visão geral.",
-    "notOfferedShort": "Não é mais oferecido"
+    "notOfferedShort": "Não é mais oferecido",
+    "noPictures": "Nenhum modelo de imagem está instalado. Obtenha um em Imagens > Modelos.",
+    "noClips": "Nenhum modelo de clipe está instalado. Obtenha um em Vídeo > Modelos."
   },
   "emptyPick": {
     "pictures": "Nenhum modelo de imagem se ajusta bem a este computador.",
@@ -4287,7 +4289,7 @@
         "first": "Criar imagens",
         "title": "Variações",
         "howMany": "Quantas",
-        "whyModel": null
+        "whyModel": "O modelo de imagem não está pronto"
       },
       "refs": {
         "title": "Referências",
@@ -4359,7 +4361,7 @@
       "more": {
         "again": "Mais clipes",
         "first": "Criar clipes",
-        "whyModel": null
+        "whyModel": "O modelo de clipe não está pronto"
       },
       "picked": {
         "plain": "{name} está no filme.",

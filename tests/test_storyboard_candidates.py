@@ -186,6 +186,20 @@ class JobTests(CandidateCase):
         self.assertTrue(candidates.wait(job.id))
         self.assertEqual(job.state, "failed")
         self.assertNotIn("/Users/me", job.error)
+        self.assertIsNone(job.errorSay)
+
+    def test_a_refusal_for_lack_of_memory_keeps_its_figures_for_the_apps_languages(self):
+        from fastapi import HTTPException
+
+        p, style, _ = self.styled(picked=False)
+        say = {"key": "modelFree", "name": "FLUX.1 Dev", "need": 24.0, "free": 9.5}
+
+        def refused(*args):
+            raise HTTPException(status_code=503, detail={"message": "FLUX.1 Dev needs about 24 GB.", "say": say})
+
+        job, _ = self.run_job(p, style, count=2, maker=refused)
+        self.assertTrue(candidates.wait(job.id))
+        self.assertEqual((job.state, job.error, job.errorSay), ("failed", "FLUX.1 Dev needs about 24 GB.", say))
 
     def test_it_waits_for_the_project_batch_in_its_line(self):
         p, style, _ = self.styled(picked=False)

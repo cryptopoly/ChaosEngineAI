@@ -3,14 +3,14 @@
  * changes (debounced), so a new shot or a picked take updates the run bar without a request per keystroke. Like every
  * figure of a film it is read again when stable-diffusion.cpp was installed or removed (`useSdcppChanges`, D0297).
  * The answer also prices both passes (`passes`): drafts for these shots and the final pass on the kept ones.
+ * A request that fails is made again (`askUntilAnswered`); the estimate is null until then.
  */
 import { useEffect, useState } from "react";
 import { estimateStoryboardBatch } from "../../api";
 import type { StoryboardEstimate } from "../../api/storyboard";
 import { useSdcppChanges } from "../../hooks/useSdcppInstall";
 import type { StoryboardBatchWhat } from "../../types";
-
-export const ESTIMATE_DEBOUNCE_MS = 400;
+import { askUntilAnswered } from "./askUntilAnswered";
 
 export function useProjectEstimate(
   projectId: string,
@@ -30,14 +30,14 @@ export function useProjectEstimate(
       return;
     }
     let live = true;
-    const timer = setTimeout(() => {
-      estimateStoryboardBatch(projectId, draft === undefined ? { what, shotIds } : { what, shotIds, draft })
-        .then((result) => live && setEstimate(result))
-        .catch(() => live && setEstimate(null));
-    }, ESTIMATE_DEBOUNCE_MS);
+    const stop = askUntilAnswered(async () => {
+      const result = await estimateStoryboardBatch(projectId, draft === undefined ? { what, shotIds } : { what, shotIds, draft }).catch(() => null);
+      if (live) setEstimate(result);
+      return result !== null;
+    });
     return () => {
       live = false;
-      clearTimeout(timer);
+      stop();
     };
   }, [projectId, revision, key, enabled, what, draft, engineChanges]); // shotIds is read through key
   return estimate;

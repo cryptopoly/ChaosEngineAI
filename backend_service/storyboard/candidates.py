@@ -62,6 +62,7 @@ class CandidateJob(BaseModel):
     state: Literal["queued", "running", "done", "failed", "cancelled"] = "queued"
     made: list[str] = Field(default_factory=list)
     error: str | None = None
+    errorSay: dict[str, Any] | None = None  # a refusal for lack of memory as a key and figures (``memory_gate.say``)
     createdAt: float = 0.0
     finishedAt: float | None = None
     # WP2 additions: the model's name, a note when the style went in as words only, the size, the price, the start.
@@ -341,6 +342,7 @@ def _run(run: _Run) -> None:
         else:
             detail = getattr(exc, "detail", None)
             if isinstance(detail, dict):
+                job.errorSay = detail.get("say")
                 detail = detail.get("message") or detail.get("localized")
             job.state, job.error = "failed", media.scrub(str(detail or exc) or type(exc).__name__)
     finally:

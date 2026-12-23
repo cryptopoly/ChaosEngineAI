@@ -56,9 +56,23 @@ def steps_aside(state: Any, need_gb: float | None) -> bool | None:
         return None
 
 
+def _refused_on_the_way(variant: dict[str, Any]) -> bool:
+    """On an NVIDIA card: the system memory cannot hold this model on its way there, so the check before a run refuses
+    its clips at every size. The figures the Models page judges it by (``fit.variant_fit``)."""
+    from backend_service.helpers import fit
+    from backend_service.helpers.hardware_class import host_hardware_class
+
+    hardware = host_hardware_class()
+    if hardware.kind != "cuda" or hardware.unified or hardware.total_gb <= 0:
+        return False
+    load = fit.run_need_gb(variant, hardware)
+    return load is not None and load > hardware.total_gb - fit._kept_free_gb(hardware)
+
+
 def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, room: float | None,
              seconds: float = CLIP_SECONDS) -> dict[str, Any]:
-    """``level`` (safe, tight, wontfit or unknown) and ``needGb`` for a short clip of this size with this model."""
+    """``level`` (safe, tight, wontfit or unknown) and ``needGb`` for a short clip of this size with this model. ``room`` and
+    ``needGb`` are the graphics card's memory on an NVIDIA card."""
     if variant is None or room is None:
         return {"level": "unknown", "needGb": None}
     try:
@@ -70,9 +84,10 @@ def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, 
         render_width, render_height, frames = video_render_size(variant, width, height, frames)
         need = float(video_need_gb(variant, render_width, render_height, frames,
                                    from_picture=starts_from_picture(variant)))
+        refused = _refused_on_the_way(variant)
     except Exception:  # noqa: BLE001
         return {"level": "unknown", "needGb": None}
-    level = "wontfit" if need > room else "tight" if need > room - TIGHT_GB else "safe"
+    level = "wontfit" if refused or need > room else "tight" if need > room - TIGHT_GB else "safe"
     return {"level": level, "needGb": round(need, 1)}
 
 
@@ -182,6 +197,13 @@ def _no_model(state: Any, line_id: str, kind: str, chosen: str | None) -> dict[s
 
 
 def check(app_request: Any, project: Any) -> dict[str, Any]:
+    from backend_service.mcp_bridge.models import one_catalogue
+
+    with one_catalogue():
+        return _check(app_request, project)
+
+
+def _check(app_request: Any, project: Any) -> dict[str, Any]:
     from backend_service.helpers.media_input import picture_input
     from backend_service.mcp_bridge import models as bridge_models
     from backend_service.routes.storyboard import _final_model, _project_variant

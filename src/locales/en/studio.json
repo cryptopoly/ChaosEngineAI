@@ -3237,7 +3237,9 @@
     "overTotal": "{name} is downloaded, but it cannot run on this computer: it takes about {need} GB, more than all of its memory. Choose a smaller model.",
     "notOffered": "This film uses {name}, which is no longer offered on this computer. Choose another model for the film, under Models on Overview.",
     "notInstalled": "This film uses {name}, which is not installed. Install it, or choose another model for the film, under Models on Overview.",
-    "notOfferedShort": "No longer offered"
+    "notOfferedShort": "No longer offered",
+    "noPictures": "No picture model is installed. Get one under Images > Models.",
+    "noClips": "No clip model is installed. Get one under Video > Models."
   },
   "emptyPick": {
     "pictures": "No picture model here fits this computer well.",
@@ -4287,7 +4289,7 @@
         "first": "Make pictures",
         "title": "Variations",
         "howMany": "How many",
-        "whyModel": "Needs a picture model"
+        "whyModel": "Picture model not ready"
       },
       "refs": {
         "title": "References",
@@ -4359,7 +4361,7 @@
       "more": {
         "again": "More clips",
         "first": "Make clips",
-        "whyModel": "Needs a clip model"
+        "whyModel": "Clip model not ready"
       },
       "picked": {
         "plain": "{name} is in the film.",

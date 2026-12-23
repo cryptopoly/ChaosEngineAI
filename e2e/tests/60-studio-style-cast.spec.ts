@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures";
-import type { APIRequestContext, Route } from "@playwright/test";
+import type { APIRequestContext, Page, Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { API_BASE, TOKEN, openProject, writeFixtureMedia } from "./helpers";
 
@@ -41,6 +41,12 @@ async function seed(request: APIRequestContext, name: string, pictures: number, 
   return { film, style, op };
 }
 
+/** The price as a computer with a picture model gives it: with none, Make is off and says so (05-storyboard, 56). */
+async function withPictureModel(page: Page, film: Film): Promise<void> {
+  await page.route(`**/api/storyboard/projects/${film.id}/candidates/estimate**`, (route: Route) =>
+    route.fulfill({ json: { estimate: null, missing: [], waiting: null } }));
+}
+
 test("Style: pick a picture, then Clear the others keeps only the pick", async ({ page, request }) => {
   const { film, style } = await seed(request, "Style Pick Film", 2);
   await openProject(page, "Style Pick Film", "Style");
@@ -61,6 +67,7 @@ test("Style: pick a picture, then Clear the others keeps only the pick", async (
 
 test("Style: the writer fills the words; Make sends the words and the count, and shows Making tiles", async ({ page, request }) => {
   const { film } = await seed(request, "Style Make Film", 0, "");
+  await withPictureModel(page, film);
   const asked: Array<Record<string, unknown>> = [];
   await page.route(`${API_BASE}/api/storyboard/projects/${film.id}/flow/style-words`, (route: Route) =>
     route.fulfill({ json: { text: "Felt and wire stop-motion, warm tungsten light.", model: "Writer", seconds: 2 } }));
@@ -93,6 +100,7 @@ test("Style: the writer fills the words; Make sends the words and the count, and
 
 test("Cast: the writer's characters arrive in one step, each card made with the picked style picture", async ({ page, request }) => {
   const { film, style, op } = await seed(request, "Cast Suggest Film", 1);
+  await withPictureModel(page, film);
   const picked = (await load(request, film.id)).references.styles[0].candidates[0].id;
   await op("pick_candidate", { refId: style, candidateId: picked });
   await page.route(`${API_BASE}/api/storyboard/projects/${film.id}/flow/suggest-cast`, (route: Route) =>

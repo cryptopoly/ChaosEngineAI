@@ -9,11 +9,8 @@ import { useEffect, useState } from "react";
 import { estimateStoryboardBatch } from "../../../../api";
 import type { StoryboardEstimate } from "../../../../api/storyboard";
 import { useSdcppChanges } from "../../../../hooks/useSdcppInstall";
-import { ESTIMATE_DEBOUNCE_MS } from "../../useProjectEstimate";
+import { askUntilAnswered, RETRY_MS } from "../../askUntilAnswered";
 import { estimatePlanned, priceMusic, type PlannedShots } from "./filmPrice";
-
-/** The pauses before estimates that failed are asked for again; the last one repeats while the page is open and in view. */
-const RETRY_MS = [5000, 15000, 60000];
 
 export interface FilmTimes {
   pictures: StoryboardEstimate | null;
@@ -40,9 +37,8 @@ export function useFilmTimes(
   useEffect(() => {
     if (planned.loading) return;
     let live = true;
-    let timer: ReturnType<typeof setTimeout>;
     const known: FilmTimes = { pictures: null, draftClips: null, fullClips: null, music: null };
-    const ask = (tries: number) => {
+    const stop = askUntilAnswered(async (tries) => {
       const ids = key ? key.split(",") : [];
       let failed = false;
       const line = async <K extends keyof FilmTimes>(name: K, price: () => Promise<FilmTimes[K]> | FilmTimes[K]) => {
@@ -57,25 +53,18 @@ export function useFilmTimes(
         if (ids.length) return estimateStoryboardBatch(projectId, { what, shotIds: ids, draft, ...(what === "still" ? { referencesMade: true } : {}) });
         return plan ? estimatePlanned(projectId, plan, what, draft) : null;
       };
-      void Promise.all([
+      await Promise.all([
         line("pictures", () => batch("still", false)),
         line("draftClips", () => batch("clip", true)),
         line("fullClips", () => batch("clip", false)),
         line("music", () => (music ? priceMusic(projectId, music.model, music.seconds) : null)),
-      ]).then(() => {
-        if (!live) return;
-        if (failed) later(tries + 1);
-        if (!failed || tries >= RETRY_MS.length || Object.values(known).some(Boolean)) setTimes({ ...known });
-      });
-    };
-    const later = (tries: number) => {
-      const hidden = () => typeof document !== "undefined" && document.visibilityState === "hidden";
-      timer = setTimeout(() => (hidden() ? later(tries) : ask(tries)), RETRY_MS[Math.min(tries, RETRY_MS.length) - 1]);
-    };
-    timer = setTimeout(() => ask(0), ESTIMATE_DEBOUNCE_MS);
+      ]);
+      if (live && (!failed || tries >= RETRY_MS.length || Object.values(known).some(Boolean))) setTimes({ ...known });
+      return !failed;
+    });
     return () => {
       live = false;
-      clearTimeout(timer);
+      stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- shotIds, the plan and music are read through their keys
   }, [projectId, revision, key, planKey, planned.loading, musicKey, engineChanges]);

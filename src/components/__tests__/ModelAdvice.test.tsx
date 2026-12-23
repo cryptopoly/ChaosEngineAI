@@ -60,6 +60,9 @@ describe("the recommended model of a job", () => {
     expect(adviceOptionLabel(t, "Qwen", qwen, ["pictures"])).toBe("Qwen (recommended)");
     expect(adviceOptionLabel(t, "Klein", klein, ["pictures"])).toBe("Klein (faster)");
     expect(adviceOptionLabel(t, "Iris", iris, ["pictures"])).toBe("Iris");
+    const waits = { ...iris, availableLocally: true, engineMissing: { engine: "mflux", name: "mflux", installable: true, noBuild: false, downloadGb: 1, message: "" } };
+    expect(adviceOptionLabel(t, "Iris", { ...waits, fit: { status: "wont-fit" } }, ["pictures"])).toBe("Iris · Needs mflux");
+    expect(adviceOptionLabel(t, "Iris", { ...waits, fit: { status: "wont-fit", overTotal: true } }, ["pictures"])).toBe("Iris · Probably too large here");
   });
 
   it("names a licence that limits or forbids commercial use", () => {

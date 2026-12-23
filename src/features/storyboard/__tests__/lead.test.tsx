@@ -6,6 +6,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { LeadNote, LeadReady, LeadSnapshot } from "../../../api/storyboardLead";
+import chatWords from "../../../locales/en/chat.json";
 import studioWords from "../../../locales/en/studio.json";
 import type { KeepGoingRun, StoryboardProject, StudioPlan } from "../../../types";
 import { leadPause } from "../lead/leadPause";
@@ -226,12 +227,13 @@ it("no word on the Studio screens speaks of a lead at work: it is Do the rest, o
   const found: string[] = [];
   const walk = (node: unknown, at: string) => {
     if (typeof node === "string") {
-      if (/\b(the|project) leads?\b/i.test(node)) found.push(`${at}: ${node}`);
+      if (/\b(the|project|fresh) leads?\b/i.test(node)) found.push(`${at}: ${node}`);
     } else if (node && typeof node === "object") {
       for (const [key, value] of Object.entries(node)) walk(value, at ? `${at}.${key}` : key);
     }
   };
   walk(studioWords, "");
+  walk(chatWords.keepGoing, "chat");
   expect(found).toEqual([]);
 });
 

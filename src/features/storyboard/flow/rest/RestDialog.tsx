@@ -138,6 +138,7 @@ export function useRestTimes(
   const key = rows.map((row) => `${row.step}.${row.work.kind}`).join(",");
   const [priced, setPriced] = useState<{ key: string; times: Array<RestTime | null> } | null>(null);
   const engineChanges = useSdcppChanges();
+  const plan = JSON.stringify(planned);
   useEffect(() => {
     if (loading) return;
     let live = true;
@@ -147,8 +148,8 @@ export function useRestTimes(
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- priced once a project revision, and when an engine came
-  }, [project.id, project.revision, key, loading, engineChanges]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- priced once a project revision, when the planned shots change and when an engine came
+  }, [project.id, project.revision, plan, key, loading, engineChanges]);
   return priced?.key === key ? priced.times : null;
 }
 

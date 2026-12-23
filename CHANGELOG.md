@@ -256,6 +256,8 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - llama.cpp: a small model is ready up to a second sooner.
 - **Small things on several screens**: the restart button for a new model folder is still there after leaving Settings; a voice install says when it waits for a transcript to finish; a film's music and effects models are read again after a read that failed, in place of being taken as not installed; upscaled films wait for Play when the system asks for less movement; galleries show a CFG figure only for pictures and clips made with one; the DFlash texts say that the reply is the same at temperature 0 only.
 - Image and Video Studio ask before a restart that would stop running work, also after an install, and offer no engine for a model larger than all of the computer's memory.
+- **Studio Projects open faster**: the list of films reads only the films that changed.
+- **Studio Projects say what stops them**: a time that did not come is asked for again, Make on Style and Cast is off while no picture model can run, with the reason, and Clips and Overview name the same clip size.
 
 ### Known limits
 

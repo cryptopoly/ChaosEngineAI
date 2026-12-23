@@ -229,6 +229,23 @@ describe("the rows' times (ST-21)", () => {
     expect(hook.now).toEqual([{ seconds: 5, measured: false }]);
     hook.unmount();
   });
+
+  it("are asked for again when the planned shots change, and only then", async () => {
+    const project = film();
+    const rows: RestRow[] = [{ step: "pictures", work: { kind: "pictures", shotIds: ["a"] } }];
+    const price = vi.fn(async () => ({ seconds: 5, measured: false }));
+    let shots = 2;
+    const hook = mountHook(() => useRestTimes(rows, project, { shots, seconds: 4, refs: 0 }, false, price));
+    await settle();
+    hook.rerender();
+    await settle();
+    expect(price).toHaveBeenCalledTimes(1);
+    shots = 3;
+    hook.rerender();
+    await settle();
+    expect(price).toHaveBeenCalledTimes(2);
+    hook.unmount();
+  });
 });
 
 describe("the planned shots", () => {

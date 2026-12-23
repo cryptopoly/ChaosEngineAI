@@ -649,7 +649,7 @@
       "repeated_error": "la même erreur est revenue 3 fois : {detail}",
       "calls_unreadable": "les appels d'outils du modèle n'ont pas pu être lus 3 tours d'affilée, ils n'ont donc jamais été exécutés : {detail}",
       "call_refused": "le même appel a été refusé 3 tours d'affilée, rien n'a donc changé : {detail}",
-      "context_full": "la conversation n’a presque plus de place ({detail}). Démarrez un nouveau fil avec le chef de projet pour continuer ; le projet est enregistré.",
+      "context_full": "la conversation n’a presque plus de place ({detail}). Relancez « Faire le reste » pour continuer ; le projet est enregistré.",
       "plan_declined": "vous avez refusé le plan.",
       "plan_edit": "vous avez demandé de modifier le plan.",
       "plan_unanswered": "un plan est resté sans réponse, rien n'a donc été généré.",

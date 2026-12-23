@@ -32,7 +32,7 @@ vi.mock("../flow/style/candidatesApi", () => ({ priceCandidates: asked, listCand
 
 const none = { ...SDCPP_STATUS, job: SDCPP_JOB };
 const there = { ...none, source: "installed" as const, installed: true, path: "/x/sd" };
-const story = { project: { id: "p1", revision: 1 } } as never;
+const story = { project: { id: "p1", revision: 1, defaults: {} } } as never;
 
 const HOOKS: Record<string, () => unknown> = {
   useLeadReady: () => useLeadReady("p1", "k", true),

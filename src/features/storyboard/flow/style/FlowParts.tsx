@@ -7,7 +7,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoryboardCandidate, StoryboardCandidateEstimate, StoryboardRefImage, WaitingModel } from "../../../../types";
 import { MediaViewer } from "../../MediaViewer";
-import { WaitingModelTime } from "../../WaitingModelHelp";
+import { noModelText, WaitingModelTime } from "../../WaitingModelHelp";
 import { ProjectImage } from "../../ProjectMedia";
 import { ClockIcon, ExpandIcon, InfoIcon, PenIcon, WarnIcon } from "./FlowIcons";
 import { COUNTS, isOwn, timeFacts } from "./flowRefsLogic";
@@ -54,11 +54,13 @@ export function CountChips({ value, onChange, label, disabled }: { value: number
   );
 }
 
-export function TimeLine({ estimate, count, model, missing, waiting, brief, onOpenAppTab }: {
+export function TimeLine({ reasonId, estimate, count, model, missing, waiting, brief, onOpenAppTab }: {
+  /** The id of the reason said instead of a time: the Make button, which is off, points at it. */
+  reasonId?: string;
   estimate: StoryboardCandidateEstimate | null | undefined;
   count: number;
   model?: string | null;
-  /** The price's sentences when no picture model can run: said instead of a time. */
+  /** Not empty when no picture model can run: said instead of a time. */
   missing?: string[];
   /** The picture model on the disk that is not used, when that is why none can run. */
   waiting?: WaitingModel | null;
@@ -68,8 +70,8 @@ export function TimeLine({ estimate, count, model, missing, waiting, brief, onOp
 }) {
   const { t } = useTranslation("studio");
   const facts = timeFacts(estimate);
-  if (waiting) return <Callout tone="warn"><WaitingModelTime model={waiting} brief={brief} onOpenAppTab={onOpenAppTab} /></Callout>;
-  if (missing && missing.length > 0) return <Callout tone="warn">{missing.join(" ")}</Callout>;
+  if (waiting) return <Callout tone="warn"><WaitingModelTime id={reasonId} model={waiting} brief={brief} onOpenAppTab={onOpenAppTab} /></Callout>;
+  if (missing && missing.length > 0) return <Callout tone="warn"><span id={reasonId}>{noModelText("image")}</span></Callout>;
   return (
     <p className="flow-time-line">
       <ClockIcon />

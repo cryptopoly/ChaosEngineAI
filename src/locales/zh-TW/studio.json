@@ -3237,7 +3237,9 @@
     "overTotal": "{name} 已下載，但無法在這台電腦上執行：它約需 {need} GB，超過了全部記憶體。請選擇更小的模型。",
     "notOffered": "這部影片使用 {name}，但這部電腦已不再提供該模型。請在「總覽」的「模型」中為影片選擇其他模型。",
     "notInstalled": "這部影片使用 {name}，但該模型尚未安裝。請安裝它，或在「總覽」的「模型」中為影片選擇其他模型。",
-    "notOfferedShort": "不再提供"
+    "notOfferedShort": "不再提供",
+    "noPictures": "沒有安裝圖片模型。請在「影像 > 模型」裡取得一個。",
+    "noClips": "沒有安裝片段模型。請在「影片 > 模型」裡取得一個。"
   },
   "emptyPick": {
     "pictures": "這裡沒有適合這台電腦的圖片模型。",
@@ -4287,7 +4289,7 @@
         "first": "製作圖片",
         "title": "變體",
         "howMany": "數量",
-        "whyModel": null
+        "whyModel": "圖片模型尚未就緒"
       },
       "refs": {
         "title": "參考",
@@ -4359,7 +4361,7 @@
       "more": {
         "again": "更多片段",
         "first": "製作片段",
-        "whyModel": null
+        "whyModel": "片段模型尚未就緒"
       },
       "picked": {
         "plain": "{name}已用在影片中。",

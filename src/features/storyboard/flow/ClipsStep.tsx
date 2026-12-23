@@ -14,6 +14,7 @@ import type { TFn } from "../qualityText";
 import { isBatchRunning, modelsMissingReason, runLostFiles } from "../storyboardLogic";
 import { ClipRow } from "./clips/ClipRow";
 import { SizeSwitch } from "./clips/SizeSwitch";
+import { draftClipSize } from "./overview/overviewLogic";
 import {
   allSize,
   bySize,
@@ -65,10 +66,13 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   const gone = useLostPictures(project);
   const able = shots.filter((s) => canMakeClip(s, gone));
   const ids = able.map((s) => s.id);
-  // Two requests price a clip of every shot at each size; each shot's share goes by its length.
+  const clipModel = project.defaults.videoModel;
+  // Two requests price a clip of every shot at each size; each shot's share goes by its length. While no shot can make
+  // a clip yet, one over every shot, as Overview's, tells the draft size of the model Automatic uses.
   const estimates = useFlowEstimates(project.id, project.revision, {
     draft: ids.length > 0 ? { what: "more-clips", shotIds: ids, count: 1, draft: true } : null,
     full: ids.length > 0 ? { what: "more-clips", shotIds: ids, count: 1, draft: false } : null,
+    size: ids.length === 0 && !clipModel ? { what: "clip", shotIds: shots.map((s) => s.id), draft: true } : null,
   });
   const perDraft = perShotClip(estimates.draft, able);
   const perFull = perShotClip(estimates.full, able);
@@ -87,7 +91,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   // Its bar carries it on too (Resume): a second Make beside it would make the same clips twice (ST-5).
   const clockInBar = isBatchRunning(batch) || batch?.state === "paused";
   const target = quality?.target;
-  const draftSize = quality?.draftClipSize ?? quality?.draftSize;
+  const draftSize = draftClipSize(estimates.draft ?? estimates.size ?? null, quality, clipModel);
   const shape = (target ? { "--flow-ratio": `${target.width} / ${target.height}` } : {}) as CSSProperties;
   const overFull = tooLongAt(estimates.full?.tooLong, shots, "full");
   const overDraft = tooLongAt(estimates.draft?.tooLong, shots, "draft");
@@ -183,7 +187,8 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
         ) : null}
         <div className="flow-make__actions">
           {missing.length > 0 ? (clockInBar ? null : (
-            <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined} onClick={() => void makeMissing()}>
+            <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined}
+              aria-describedby={noModel ? "flow-clips-no-model" : undefined} onClick={() => void makeMissing()}>
               {makeAll}
             </button>
           )) : nothing ? <span className="muted-text">{nothing}</span> : null}
@@ -195,7 +200,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
           ) : null}
         </div>
         {/* A size that does not fit is said below, with the length that does. */}
-        <StepModelNote estimate={overFull || overDraft ? null : estimates.draft ?? estimates.full} kind="video" reason={noModel} onOpenAppTab={deps.onOpenAppTab} runAnyway={story.runAnyway} />
+        <StepModelNote id="flow-clips-no-model" estimate={overFull || overDraft ? null : estimates.draft ?? estimates.full} kind="video" reason={noModel} onOpenAppTab={deps.onOpenAppTab} runAnyway={story.runAnyway} />
         {missing.length > 0 && !clockInBar ? (
           <TimeLine figure={missingTime} basis={basisText(tf, missingTime)}
             what={model

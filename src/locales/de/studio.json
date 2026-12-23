@@ -3237,7 +3237,9 @@
     "overTotal": "{name} ist heruntergeladen, kann auf diesem Computer aber nicht laufen: Es braucht etwa {need} GB, mehr als der gesamte Arbeitsspeicher. Wähle ein kleineres Modell.",
     "notOffered": "Dieser Film nutzt {name}. Dieses Modell wird auf diesem Computer nicht mehr angeboten. Wähle unter „Modelle“ in der Übersicht ein anderes für den Film.",
     "notInstalled": "Dieser Film nutzt {name}. Dieses Modell ist nicht installiert. Installiere es oder wähle unter „Modelle“ in der Übersicht ein anderes für den Film.",
-    "notOfferedShort": "Nicht mehr angeboten"
+    "notOfferedShort": "Nicht mehr angeboten",
+    "noPictures": "Kein Bildmodell ist installiert. Hol dir eines unter Bilder > Modelle.",
+    "noClips": "Kein Clipmodell ist installiert. Hol dir eines unter Video > Modelle."
   },
   "emptyPick": {
     "pictures": "Kein Bildmodell hier passt gut auf diesen Computer.",
@@ -4287,7 +4289,7 @@
         "first": "Bilder erzeugen",
         "title": "Varianten",
         "howMany": "Wie viele",
-        "whyModel": null
+        "whyModel": "Bildmodell nicht bereit"
       },
       "refs": {
         "title": "Referenzen",
@@ -4359,7 +4361,7 @@
       "more": {
         "again": "Mehr Clips",
         "first": "Clips erzeugen",
-        "whyModel": null
+        "whyModel": "Clipmodell nicht bereit"
       },
       "picked": {
         "plain": "{name} ist im Film.",

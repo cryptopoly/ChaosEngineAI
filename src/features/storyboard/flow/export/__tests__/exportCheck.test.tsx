@@ -118,6 +118,15 @@ describe("Export's one check list", () => {
     expect(drafts?.source === "flow" && drafts.line).toEqual({ id: "drafts", shotIds: ["a"], width: 576, height: 320 });
   });
 
+  it("names the size the drafts have when the film's clip model is Automatic", () => {
+    const g = guide({ readiness: { worthFixing: [item("drafts", "choose-final", ["a"])] }, drafts: ["a"] });
+    g.quality.draftClipSize = { width: 640, height: 352 }; // no model is named: the plain half size
+    g.quality.takes = { a: { t2: { clip: { width: 704, height: 384 } } } } as unknown as typeof g.quality.takes;
+    const film = { ...project, shots: project.shots.map((shot) => (shot.id === "a" ? { ...shot, activeTake: "t2" } : shot)) };
+    const drafts = flowLines(film, timeline, g).find((line) => line.id === "drafts");
+    expect(drafts).toEqual({ id: "drafts", shotIds: ["a"], width: 704, height: 384 });
+  });
+
   it("warns when the film's length is off the asked length, and sends the fix to Shots", () => {
     const g = guide();
     const lines = checkList(g.readiness, flowLines(project, { ...timeline, total: 20 }, g), []);

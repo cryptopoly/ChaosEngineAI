@@ -13,7 +13,7 @@ interface Advised {
   advice?: ModelAdvicePick[];
   availableLocally?: boolean;
   engineMissing?: EngineMissing | null;
-  fit?: { status: string } | null;
+  fit?: { status: string; overTotal?: boolean } | null;
 }
 
 /** "Takes pictures: keeps a character's look (up to 4)", "Starts from a picture", "Words only: ...". */
@@ -79,7 +79,7 @@ export function adviceOptionLabel(t: TFn, name: string, row: Advised, jobs: read
     : pick.pick === "best"
       ? t("advice.recommendedOption", { name, defaultValue: "{name} (recommended)" })
       : t("advice.fasterOption", { name, defaultValue: "{name} (faster)" });
-  return row.availableLocally && row.engineMissing
+  return row.availableLocally && row.engineMissing && !row.fit?.overTotal
     ? `${label} · ${t("engineMissing.needs", { engine: row.engineMissing.name, defaultValue: "Needs {engine}" })}`
     : row.availableLocally && row.fit?.status === "wont-fit"
       ? `${label} · ${t("advice.tooLarge", { defaultValue: "Probably too large here" })}`

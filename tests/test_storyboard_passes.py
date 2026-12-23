@@ -354,6 +354,37 @@ class PassRouteTests(StoryboardRouteCase):
         self.assertEqual((every["shots"], every["stills"], every["clips"]), (2, 2, 2))
         self.assertIn("clipWidth", out["passes"]["draft"])
 
+    def test_the_screens_get_the_draft_clip_size_of_the_model_the_film_uses(self):
+        """A model chosen for the film: the guide's size is the run's. On Automatic the draft estimate over the film's
+        shots tells it, also before any of them has a picture (Overview and Clips ask for that one)."""
+        from backend_service.catalog import VIDEO_MODEL_FAMILIES
+        from backend_service.mcp_bridge import models as bridge_models
+        from backend_service.routes import storyboard as routes
+        from backend_service.storyboard.quality import draft_sizes
+
+        pid, data = self.create(shots=2)
+        project = Project.model_validate(data["project"])
+        rows = [row for family in VIDEO_MODEL_FAMILIES for row in family["variants"]]
+        for row in rows:
+            for width, height in ((1280, 720), (1080, 1920), (720, 720)):
+                named = project.model_copy(update={"defaults": project.defaults.model_copy(
+                    update={"width": width, "height": height, "videoModel": row["id"]})})
+                self.assertEqual(draft_sizes(named)["clip"], routes._draft_sizes(named, None, row)["clip"], (row["id"], width))
+        row = next(row for row in rows if routes._draft_sizes(project, None, row)["clip"] == (576, 320))
+        ready = [{"name": "F", "variants": [{**row, "availableLocally": True, "engineMissing": None, "fit": {"status": "fits"}}]}]
+        with mock.patch.object(bridge_models, "_families", side_effect=lambda _state, kind: ready if kind == "video" else []), \
+                mock.patch("backend_service.helpers.engine_presence.installed", return_value=True):
+            out = self.post(f"/projects/{pid}/estimate", {"what": "clip", "shotIds": [s.id for s in project.shots], "draft": True})
+        self.assertEqual(out["missing"], [])
+        self.assertEqual((out["passes"]["draft"]["clipWidth"], out["passes"]["draft"]["clipHeight"]), (576, 320))
+
+    def test_still_models_reads_the_catalogue_once(self):
+        from backend_service.mcp_bridge import models as bridge_models
+
+        with mock.patch.object(bridge_models, "_build_families", wraps=bridge_models._build_families) as built:
+            self.get("/still-models", width=640, height=360)
+        self.assertEqual([call.args[1] for call in built.call_args_list], ["image"])
+
     def test_still_models_names_the_fast_and_the_quality_pick(self):
         from backend_service.mcp_bridge import models as bridge_models
 

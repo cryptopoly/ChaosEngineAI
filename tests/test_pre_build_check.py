@@ -61,6 +61,25 @@ class PreBuildCheckTests(unittest.TestCase):
         self.assertIn("BUILD BLOCKED", out)
         self.assertIn("python scripts/e2e_test_suite.py --smoke port=unset", calls)
 
+    def test_the_browser_tests_are_type_checked_once_their_packages_are_there(self) -> None:
+        check = "node node_modules/typescript/bin/tsc --noEmit -p e2e port=unset"
+        code, out, calls = self._run()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn(check, calls)
+        self.assertIn("WARN  browser test types skipped", out)
+
+        (self.root / "e2e" / "node_modules").mkdir(parents=True)
+        code, out, calls = self._run()
+        self.assertEqual(code, 0, out)
+        self.assertIn(check, calls)
+        self.assertIn("PASS  browser test types", out)
+
+        self._program("bin/node", "node", exit_with='$([ "$1" = node_modules/typescript/bin/tsc ] && echo 2 || echo 0)')
+        code, out, _ = self._run()
+        self.assertEqual(code, 1, out)
+        self.assertIn("PASS  pre-build-check.mjs", out)
+        self.assertIn("FAIL  browser test types", out)
+
 
 if __name__ == "__main__":
     unittest.main()

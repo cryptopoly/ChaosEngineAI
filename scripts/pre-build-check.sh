@@ -2,9 +2,10 @@
 # Pre-build quality gate for ChaosEngineAI.
 #
 # Runs scripts/pre-build-check.mjs, which holds the checks (`npm run
-# pre-build-check` runs that file alone), then the three checks that only
-# this script has: the upstream freshness report, the draft-mtp probe of
-# llama-server and the E2E smoke against a running backend.
+# pre-build-check` runs that file alone), then the type check of the browser
+# tests in e2e/ and the three numbered checks that only this script has: the
+# upstream freshness report, the draft-mtp probe of llama-server and the E2E
+# smoke against a running backend.
 #
 # Usage:  ./scripts/pre-build-check.sh
 #         CHAOSENGINE_PORT=9000 ./scripts/pre-build-check.sh   # smoke a backend on another port

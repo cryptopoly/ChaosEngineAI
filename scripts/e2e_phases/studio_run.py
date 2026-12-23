@@ -23,8 +23,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from e2e_phases.clean_up import removes_projects
 from e2e_phases.studio_flow import _Api, _own_pictures
-from e2e_phases.studio_flow_rest import _delete
 
 WAIT_SECONDS = 60.0
 NOT_HERE = "the backend's project folder is not on this machine (set CHAOSENGINE_STORYBOARDS_DIR as for the backend)"
@@ -48,12 +48,13 @@ def _reload(api: _Api) -> dict[str, Any]:
     return api.project
 
 
-def _film(api: _Api, name: str) -> bool:
+def _film(api: _Api, name: str, made: list[str]) -> bool:
     """The sample film with no cast, music, ambience or lines to make. False when this build has no sample."""
     code, body = api.call("POST", "/api/storyboard/sample", {"name": name})
     if code != 200:
         return False
     api.project = body["project"]
+    made.append(api.project["id"])
     api.op("set_flow", {"castSkipped": True})
     api.op("edit_project", {"defaults": {"musicModel": "none"}, "export": {"sound": {"ambience": False}}})
     return True
@@ -77,10 +78,11 @@ def _as_made_by_a_batch(folder: Path) -> None:
     path.write_text(json.dumps(data), encoding="utf-8")
 
 
-def start(suite: Any):
+@removes_projects
+def start(suite: Any, made: list[str]):
     api = _Api(suite)
     try:
-        if not _film(api, "e2e start keeps the work"):
+        if not _film(api, "e2e start keeps the work", made):
             return "skip", "the sample film is not in this build", {}
         api.op("set_flow", {"styleSkipped": True})
         folder = _folder(api)
@@ -119,8 +121,6 @@ def start(suite: Any):
         return "pass", "", {"named": named, "shots": len(before)}
     except RuntimeError as exc:
         return "fail", str(exc), {}
-    finally:
-        _delete(api)
 
 
 def _run_until(api: _Api, base: str, done: Any) -> dict[str, Any]:
@@ -138,10 +138,11 @@ def _ended(lead: dict[str, Any]) -> bool:
     return (lead.get("run") or {}).get("state") == "stopped" and not lead.get("finishing")
 
 
-def stop(suite: Any):
+@removes_projects
+def stop(suite: Any, made: list[str]):
     api = _Api(suite)
     try:
-        if not _film(api, "e2e stop and carry on"):
+        if not _film(api, "e2e stop and carry on", made):
             return "skip", "the sample film is not in this build", {}
         folder = _folder(api)
         if folder is None:
@@ -197,5 +198,3 @@ def stop(suite: Any):
         return "pass", "", {"stopped": stopped, "lostFootage": said[:120]}
     except RuntimeError as exc:
         return "fail", str(exc), {}
-    finally:
-        _delete(api)

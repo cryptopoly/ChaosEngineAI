@@ -355,9 +355,9 @@ class FilmLengthTests(unittest.TestCase):
         self.assertIsNone(target_seconds(""))
 
     def test_the_start_card_reads_the_same_length(self):
-        """`briefSeconds` in the app's `briefHints.ts` is held to the same cases."""
-        cases = json.loads((Path(__file__).parent / "fixtures" / "brief_length_cases.json").read_text())["cases"]
-        for case in cases:
+        """`briefSeconds` in the app's `briefLength.ts` is held to the same cases."""
+        table = json.loads((Path(__file__).parent / "fixtures" / "brief_length_cases.json").read_text(encoding="utf-8"))
+        for case in table["cases"] + table["languages"]:
             with self.subTest(brief=case["brief"]):
                 self.assertEqual(target_seconds(case["brief"]), case["seconds"])
 

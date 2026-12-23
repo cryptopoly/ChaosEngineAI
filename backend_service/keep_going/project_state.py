@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from backend_service.storyboard.brief_length import film_seconds as target_seconds
+
 # Words in the brief that ask for a voice lane or captions. Music is always expected (an ad film has a bed).
 _VOICE_WORDS = re.compile(r"\b(voice|voiceover|voice-over|narrat\w*|speech|spoken|speak\w*|dialogue|presenter)\b", re.I)
 # "No music" for the FILM, not "no background music in the clips": a brief that wants a score and wants the clips
@@ -36,30 +38,10 @@ _TITLE_CARD = re.compile(rf"\bopening[\s-]+(?:titles?|card)\b|\b{_TITLE}[^.!?;\n
                          rf"|\b(?:opens?|opening|starts?|starting|begins?|beginning) (?:on|with)\b[^.!?;,\n]{{0,25}}\b{_TITLE}", re.I)
 
 
-# "2-minute film", "two minutes", "about 120 s": the length the brief asks for. Short numbers (a 4 s shot) are
-# not a film length; the largest figure of 15 s or more is.
-_WORD_NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
-_LENGTH = re.compile(r"\b(\d+(?:\.\d+)?|" + "|".join(_WORD_NUMBERS) + r")\s*-?\s*(minutes?|mins?|seconds?|secs?|s)\b", re.I)
-# A decade is not a length: "in the 1980s", "the '70s", "late 90s", "a 90s-style advert". Read as one, the lead was
-# told the film was 1980 s long and asked for hundreds of shots.
-_DECADE = re.compile(r"\b\d{4}s\b|(?:\b(?:the|early|mid|late)[\s-]+|['’])\d0s\b"
-                     r"|\b\d0s[\s-]*(?:style|styled|era|inspired|themed|look|feel|vibe|aesthetic|music|fashion|nostalgia)\b", re.I)
-_MIN_FILM_SECONDS = 15.0
 # Generated music stops before its length is up: 0.3 to 5.5 s early over 32 tracks of 20 to 40 s. A score as long as
 # the film left its last seconds silent, so it is made this much longer and fades out where the film ends.
 FILM_SPARE_SECONDS = 10
 SHORT_FILM_RATIO = 0.85  # a film under this share of the asked length is "too short"
-
-
-def target_seconds(goal: str) -> float | None:
-    """The film length the brief asks for, in seconds, or None when it names none."""
-    best: float | None = None
-    for number, unit in _LENGTH.findall(_DECADE.sub(" ", goal or "")):
-        value = _WORD_NUMBERS.get(number.lower()) if number.lower() in _WORD_NUMBERS else float(number)
-        seconds = value * 60 if unit.lower().startswith("min") else value
-        if seconds >= _MIN_FILM_SECONDS and (best is None or seconds > best):
-            best = float(seconds)
-    return best
 
 
 def says_no_music(goal: str) -> bool:

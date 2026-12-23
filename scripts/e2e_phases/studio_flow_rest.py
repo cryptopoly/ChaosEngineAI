@@ -17,19 +17,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from e2e_phases.clean_up import delete_project, removes_projects
+from e2e_phases.clean_up import removes_projects
 from e2e_phases.studio_flow import _Api, _own_pictures
 
 def _states(lead: dict[str, Any]) -> dict[str, str]:
     return {s["id"]: s["state"] for s in ((lead or {}).get("rest") or {}).get("steps") or []}
-
-
-def _delete(api: _Api) -> None:
-    """Delete the project at the end of a check; raises when it stays. That hides a reason the check already had: use
-    ``clean_up.removes_projects`` to report both, the check's own first."""
-    left = delete_project(api.suite, api.project["id"]) if api.project else None
-    if left:
-        raise RuntimeError(left)
 
 
 @removes_projects

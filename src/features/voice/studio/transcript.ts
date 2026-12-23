@@ -97,7 +97,7 @@ export function exportTranscript(
   }
 }
 
-const NO_SPACE_LANGUAGES = new Set(["zh", "ja", "ko", "th", "lo", "my"]);
+const NO_SPACE_LANGUAGES = new Set(["zh", "ja", "th", "lo", "my"]);
 
 /** The whole transcript as one text, without speaker names. */
 export function joinedText(segments: TranscriptSegment[], language?: string | null): string {

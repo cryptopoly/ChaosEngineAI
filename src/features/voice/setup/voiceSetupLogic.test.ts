@@ -89,6 +89,17 @@ describe("voice setup tasks", () => {
     expect(tasks.natural).toMatchObject({ state: "missing", parts: [{ id: "runtime" }, { id: "speech-gpu" }, { id: "natural-model", gb: null }] });
     const old = byTask(pc({ installed: true, needsUpdate: true, extras: [{ id: "kokoro", installed: true }], ttsModelInstalled: true }));
     expect(old.calls).toEqual({ task: "calls", state: "missing", parts: [{ id: "update", gb: null }] });
+    expect(old.quick.state).toBe("ready");
+  });
+
+  it("does not call the quick and cloned voices ready on a runtime they cannot run on", () => {
+    const extras = [{ id: "kokoro", installed: true }];
+    const mac = { lane: "mlx" as const, installed: true, extras, ttsModelInstalled: true, needsUpdate: true, voicesBroken: true };
+    const tasks = byTask(pc({ ...mac, models: [{ ...custom, installed: true, lanes: ["mlx"] }, { ...base, installed: true, lanes: ["mlx"] }] }));
+    const update = [{ id: "update", gb: null }];
+    expect(tasks.quick).toEqual({ task: "quick", state: "missing", parts: update });
+    expect(tasks.clone).toEqual({ task: "clone", state: "missing", parts: update });
+    expect(tasks.natural.state).toBe("ready");
   });
 
   it("marks a model download in progress", () => {

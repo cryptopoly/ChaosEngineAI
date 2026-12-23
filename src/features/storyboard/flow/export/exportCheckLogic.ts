@@ -11,6 +11,7 @@ import { fixForAction, type LocalLine, type ReadinessFix } from "../../exportRea
 import { exportedSeconds } from "../../mixer/mixerLogic";
 import { castOutOfShots } from "../shots/shotsLogic";
 import { uncastNames, uncastShotIds } from "../shots/uncastLogic";
+import { allLines, lineState } from "../../voices/voicesLogic";
 
 export type CheckLevel = "stop" | "warn" | "ok" | "info";
 
@@ -21,8 +22,9 @@ export type FlowLine =
   | { id: "drafts"; shotIds: string[]; width: number; height: number }
   /** Clips made when the film was smaller: `sizes` are theirs, `width` and `height` the film's. */
   | { id: "smaller"; shotIds: string[]; sizes: string[]; width: number; height: number }
-  /** `seconds` is what the export writes now, `planned` the shots' own seconds, `target` the length asked. */
-  | { id: "length"; seconds: number; planned: number; target: number; leftOut: number }
+  /** `seconds` is what the export writes now without its title cards, `cards` what those add, `planned` the shots' own
+   *  seconds, `target` the length asked. */
+  | { id: "length"; seconds: number; cards: number; planned: number; target: number; leftOut: number }
   /** `uploaded`: shots whose picture in the film is the owner's own, which no style picture made (review m10). */
   | { id: "style"; state: "picked" | "skipped" | "missing"; uploaded: number }
   /** `inShots` false: the character is in none of the shots, so its picture does not matter to the film (review M5). */
@@ -31,9 +33,14 @@ export type FlowLine =
   | { id: "uncast"; names: string[]; shotIds: string[] }
   | { id: "music"; state: "music-in" | "song-in" | "no-music" | "no-music-yet" }
   | { id: "endTitle"; text: string | null }
+  /** A title card has no title to show (ST-15, `guide.titleAsk`): `text` is the name it shows now, null while the card
+   *  waits for a title. */
+  | { id: "noTitle"; text: string | null }
   | { id: "clipSound"; on: boolean }
   /** Spoken lines that run past their shot or past the film's end (D0257, `guide.lines`). */
   | { id: "linesLate"; pastShot: string[]; pastEnd: number; cutSeconds: number }
+  /** Lines with no sound of their own and not said by a clip (ST-10); `cast` when a speaker of one has no voice. */
+  | { id: "silentLines"; n: number; cast: boolean }
   /** Shots whose clip came from words alone while the film has cast or style pictures (B1525 fix D, `guide.noPicture`). */
   | { id: "noPicture"; shotIds: string[]; numbers: number[] }
   /** Shots whose picture may not match the words or the picture model (`guide.unsurePictures`, an older film). */
@@ -57,19 +64,23 @@ export const LENGTH_SLACK_SECONDS = 1;
 const tenth = (n: number) => Math.round(n * 10) / 10;
 
 /**
- * The film's length as the export writes it (`guide.length.made`: the shots with a clip, plus the cards), the shots'
- * own seconds as planned on Shots, and how many shots the export leaves out. Without the backend's figure (an older
- * fixture) the shots the timeline marks ready stand in.
+ * The film's length as the export writes it (`guide.length.made`, the shots with a clip) without the title cards,
+ * which the length asked never counted (ST-14); what the cards add; the shots' own seconds as planned on Shots; and
+ * how many shots the export leaves out. Without the backend's figure (an older fixture) the shots the timeline marks
+ * ready stand in.
  */
 export function filmLength(
   project: Pick<StoryboardProject, "shots">,
   timeline: Pick<StoryboardTimeline, "total" | "shots">,
   guide: Pick<StoryboardGuide, "length"> | null,
-): { seconds: number; planned: number; leftOut: number } {
+): { seconds: number; cards: number; planned: number; leftOut: number } {
   const planned = tenth(project.shots.reduce((sum, shot) => sum + (Number.isFinite(shot.seconds) ? shot.seconds : 0), 0));
-  if (guide?.length) return { seconds: tenth(guide.length.made), planned: tenth(guide.length.planned), leftOut: guide.length.leftOut.length };
+  if (guide?.length) {
+    const { made, cards = 0, leftOut } = guide.length;
+    return { seconds: tenth(made - cards), cards: tenth(cards), planned: tenth(guide.length.planned), leftOut: leftOut.length };
+  }
   const left = timeline.shots.filter((span) => !span.ready).length;
-  return { seconds: tenth(left > 0 ? exportedSeconds(timeline as StoryboardTimeline) : timeline.total), planned, leftOut: left };
+  return { seconds: tenth(left > 0 ? exportedSeconds(timeline as StoryboardTimeline) : timeline.total), cards: 0, planned, leftOut: left };
 }
 
 function stage(guide: Pick<StoryboardGuide, "stages"> | null, id: StoryboardStage["id"]): StoryboardStage | null {
@@ -79,9 +90,9 @@ function stage(guide: Pick<StoryboardGuide, "stages"> | null, id: StoryboardStag
 
 /** The lines the step adds, from the project, its timeline and the guide. */
 export function flowLines(
-  project: Pick<StoryboardProject, "name" | "shots" | "plan" | "song" | "references" | "export">,
+  project: Pick<StoryboardProject, "name" | "shots" | "plan" | "song" | "references" | "export" | "audio" | "defaults">,
   timeline: Pick<StoryboardTimeline, "total" | "shots">,
-  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length" | "lines" | "noPicture" | "unsurePictures" | "unheard"> | null,
+  guide: Pick<StoryboardGuide, "readiness" | "quality" | "stages" | "length" | "lines" | "noPicture" | "unsurePictures" | "unheard" | "titleAsk"> | null,
 ): FlowLine[] {
   const lines: FlowLine[] = [];
   const shots = project.shots.length;
@@ -102,6 +113,12 @@ export function flowLines(
   }
   const late = guide?.lines;
   if (late && (late.pastEnd > 0 || late.pastShot.length > 0)) lines.push({ id: "linesLate", ...late });
+  // A film cut to its song has no spoken lines to miss (the backend's `song-lines` item is about those).
+  const silent = project.song ? [] : allLines(project).filter(({ shot, line }) => lineState(project, line, shot) === "unspoken");
+  if (silent.length > 0) {
+    const mute = new Set(project.references.characters.filter((ref) => !ref.voice).map((ref) => ref.id));
+    lines.push({ id: "silentLines", n: silent.length, cast: silent.some(({ line }) => line.speaker !== null && mute.has(line.speaker)) });
+  }
   // A clip made from words alone ignores the cast and style pictures, so the style and cast lines below never say the
   // look holds while one is in the film (B1525 fix D).
   const noPicture = (guide?.noPicture ?? []).filter((id) => project.shots.some((shot) => shot.id === id));
@@ -143,7 +160,9 @@ export function flowLines(
   if (shots > 0 && (music === "music-in" || music === "song-in" || music === "no-music" || music === "no-music-yet")) lines.push({ id: "music", state: music });
   if (shots > 0) {
     const ending = project.export.endCard ? (project.export.endText?.trim() || project.name) : null;
-    lines.push({ id: "endTitle", text: ending });
+    const ask = guide?.titleAsk;
+    if (ask) lines.push({ id: "noTitle", text: ask.on ? project.name : null });
+    if (!ask?.cards.includes("endCard")) lines.push({ id: "endTitle", text: ending });
     // With a song the backend's readiness says which clips are heard over it (`clip-sound-audible` / `-muted`).
     if (!project.song) lines.push({ id: "clipSound", on: project.shots.some((shot) => shot.nativeSoundDb > AUDIBLE_DB) });
   }
@@ -158,9 +177,11 @@ function flowLevel(line: FlowLine): CheckLevel {
     case "drafts":
     case "smaller":
     case "linesLate":
+    case "silentLines":
     case "noPicture":
     case "unsurePictures":
     case "unheard":
+    case "noTitle":
       return "warn";
     case "length":
       return Math.abs(line.seconds - line.target) <= LENGTH_SLACK_SECONDS ? "ok" : "warn";
@@ -183,9 +204,14 @@ function flowFix(line: FlowLine, level: CheckLevel): ReadinessFix | null {
   switch (line.id) {
     case "linesLate":
       return { kind: "plan", tab: "shots", shotId: null };
+    case "silentLines":
+      // A voice is picked on Cast; lines whose voice is set are spoken from Timeline.
+      return line.cast ? { kind: "cast", tab: "cast", shotId: null } : { kind: "mixer", tab: "timeline", shotId: null };
     case "noPicture":
     case "unsurePictures":
       return { kind: "storyboard", tab: "pictures", shotId: null };
+    case "noTitle":
+      return { kind: "plan", tab: "overview", shotId: null };
     case "unheard":
       return { kind: "clips", tab: "clips", shotId: line.shotIds[0] ?? null };
     case "length":

@@ -172,16 +172,20 @@ function FlowText({ line, fullTime, smallerTime }: { line: FlowLine } & Required
           {fullSizeTime(tf, smallerTime)}
         </>
       );
-    case "length":
+    case "length": {
+      const cards = line.cards > 0
+        ? ` ${t("flow.export.line.lengthCards", { defaultValue: "Title and end cards add {length}.", length: lengthText(tf, line.cards) })}`
+        : "";
       if (line.leftOut > 0) {
         return <>{t("flow.export.line.lengthPart", {
           defaultValue: "The film runs {length} of the {planned} planned; {target} was asked. {n, plural, one {# shot has no clip yet and is left out.} other {# shots have no clip yet and are left out.}}",
           length: lengthText(tf, line.seconds), planned: lengthText(tf, line.planned), target: lengthText(tf, line.target), n: line.leftOut,
-        })}</>;
+        })}{cards}</>;
       }
       return Math.abs(line.seconds - line.target) <= 1
-        ? <>{t("flow.export.line.lengthOk", { defaultValue: "The film runs {length}, as asked.", length: lengthText(tf, line.seconds) })}</>
-        : <>{t("flow.export.line.lengthOff", { defaultValue: "The film runs {length}; {target} was asked.", length: lengthText(tf, line.seconds), target: lengthText(tf, line.target) })}</>;
+        ? <>{t("flow.export.line.lengthOk", { defaultValue: "The film runs {length}, as asked.", length: lengthText(tf, line.seconds) })}{cards}</>
+        : <>{t("flow.export.line.lengthOff", { defaultValue: "The film runs {length}; {target} was asked.", length: lengthText(tf, line.seconds), target: lengthText(tf, line.target) })}{cards}</>;
+    }
     case "style":
       return (
         <>
@@ -219,8 +223,21 @@ function FlowText({ line, fullTime, smallerTime }: { line: FlowLine } & Required
       return line.text
         ? <>{t("flow.export.line.endTitle", { defaultValue: "The title shows at the end: {text}.", text: line.text })}</>
         : <>{t("flow.export.line.noEndTitle", { defaultValue: "No title at the end." })}</>;
+    case "noTitle":
+      return line.text !== null
+        ? <>{t("flow.export.line.noTitleOn", { defaultValue: "A title card shows \"{text}\", which says what the film is, not its title. Name the film on Overview.", text: line.text })}</>
+        : <>{t("flow.export.line.noTitle", { defaultValue: "The brief asks for a title card, and the film has no title yet, so the card is left out. Name the film on Overview." })}</>;
     case "linesLate":
       return <>{linesLateText(tf, line)}</>;
+    case "silentLines":
+      return (
+        <>
+          {t("flow.export.line.silentLines", {
+            defaultValue: "{n, plural, one {# line has no voice, so it is silent in the film.} other {# lines have no voice, so they are silent in the film.}}",
+            n: line.n,
+          })}
+        </>
+      );
     case "noPicture":
       return (
         <>

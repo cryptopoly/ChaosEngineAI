@@ -1876,7 +1876,7 @@
       "automaticFast": "Automatique : le plus rapide ({name})",
       "automaticLook": "Automatique : garde l’aspect d’un personnage ({name})",
       "automaticQuality": "Automatique : meilleure qualité ({name})",
-      "stillTime": "{name} : environ {time} par image fixe en {width} x {height}"
+      "stillTime": "{name} : environ {time} par image fixe en {width} × {height}"
     },
     "editor": {
       "discard": "Abandonner les modifications",
@@ -2058,10 +2058,10 @@
       "draftTimed": "Créer des brouillons · environ {time}",
       "withClips": "Brouillons avec clips",
       "draftPer": "Environ {time} par brouillon.",
-      "draftTitleChoose": "Images fixes rapides avec {model} en {width} x {height}. Choisissez pour le final les plans qui vous plaisent, puis lancez la passe finale.",
+      "draftTitleChoose": "Images fixes rapides avec {model} en {width} × {height}. Choisissez pour le final les plans qui vous plaisent, puis lancez la passe finale.",
       "finalChosenTimed": "Passe finale sur {n, plural, one {# plan choisi} other {# plans choisis}} · environ {time}",
       "finalChosen": "Passe finale sur {n, plural, one {# plan choisi} other {# plans choisis}}",
-      "finalChosenTitle": "Recrée chaque plan choisi avec {model} en {width} x {height}, puis son clip à partir de la nouvelle image fixe.",
+      "finalChosenTitle": "Recrée chaque plan choisi avec {model} en {width} × {height}, puis son clip à partir de la nouvelle image fixe.",
       "chooseHint": "Utilisez « Choisir pour le final » sur un plan pour l'inclure dans la passe finale."
     },
     "preview": {
@@ -2448,7 +2448,6 @@
         "review": "Vous vérifiez d'abord le découpage ; rien n'est encore créé.",
         "cutAgain": "Redécouper la chanson"
       },
-      "cutSongIntoShots": "Découper la chanson en plans",
       "lipSyncRange": "Un plan de {min} s ou plus peut être en synchro labiale. Son clip dure de {clipMin} à {clipMax} s : un plan de moins de {clipMin} s reçoit du silence pour le remplir.",
       "noteRough": "Le tempo, les temps et les sections sont estimés à partir des attaques et du volume ; vérifiez-les à l'oreille et modifiez les sections si besoin.",
       "noteHint": "Le tempo est celui auquel le morceau de la bibliothèque musicale a été créé ; les temps y sont placés.",
@@ -2464,7 +2463,19 @@
       "putBack": "Le remettre",
       "retry": "Réessayer",
       "keepLatest": "Garder la dernière version",
-      "discard": "Abandonner mon texte"
+      "discard": "Abandonner mon texte",
+      "other": {
+        "title": "Ce texte a aussi changé ailleurs",
+        "note": "Vos mots restent dans le champ et sont enregistrés. L’autre texte :",
+        "use": "Utiliser ce texte",
+        "keepMine": "Garder le mien"
+      },
+      "changed": "Le texte a changé depuis que vous avez écrit le vôtre.",
+      "left": "La page s'est fermée avant l'enregistrement.",
+      "tooLong": "Il est trop long : {n, number} caractères au maximum.",
+      "tooMany": "Il y en a déjà {n} ici, le maximum possible.",
+      "now": "Maintenant",
+      "yours": "Le vôtre, non enregistré"
     },
     "chip": {
       "noCharacterTitle": "Aucun personnage n'est dans ce plan, son image est donc créée sans personnage. Ouvrez le plan pour en ajouter un.",
@@ -3548,7 +3559,8 @@
       "offline": "Démarrer est désactivé tant que le moteur de l’app ne répond pas.",
       "short": "Écrivez encore quelques mots pour démarrer."
     },
-    "openHint": "Ouvre la Vue d’ensemble du film avec vos mots comme brief. Rien n’est rendu tant que vous ne le demandez pas."
+    "openHint": "Ouvre la Vue d’ensemble du film avec vos mots comme brief. Rien n’est rendu tant que vous ne le demandez pas.",
+    "unnamed": "Un film"
   },
   "lead": {
     "backToFilm": "Retour à {film}",
@@ -3939,7 +3951,9 @@
       "whyLead": "« Faire le reste » est en cours",
       "whyWriter": null,
       "redoAsk": "Réécrire tous les plans ?",
-      "redoLoses": "Ce qui a été créé pour les plans actuels quitte le film avec eux : {pictures, plural, =0 {aucune image} one {# image} other {# images}} et {clips, plural, =0 {aucun clip} one {# clip} other {# clips}}. Annuler ramène tout."
+      "redoLoses": "Ce qui a été créé pour les plans actuels quitte le film avec eux : {pictures, plural, =0 {aucune image} one {# image} other {# images}} et {clips, plural, =0 {aucun clip} one {# clip} other {# clips}}. Annuler ramène tout.",
+      "nowLocked": "Le plan {n} est verrouillé.",
+      "nowUnlocked": "Le plan {n} est déverrouillé."
     },
     "timeline": {
       "automatic": "Automatique",
@@ -4069,7 +4083,6 @@
         "draftClips": "Clips brouillons",
         "fullClips": "Clips en taille finale",
         "music": "Musique",
-        "noShots": "Dès que les plans sont écrits",
         "noModel": "Inconnu : aucun modèle installé",
         "unknown": "Pas encore connu",
         "measured": "Mesuré",
@@ -4082,10 +4095,13 @@
         "note": "Mesuré : d’après les prises que ce projet a déjà faites sur cet ordinateur. Estimé : calculé, pas encore chronométré ici.",
         "musicNote": "Les durées de la musique viennent des chiffres du modèle.",
         "noLength": "Dès que le film a une durée",
-        "waitLength": null,
+        "waitLength": "Les durées s’affichent ici dès que le film a une longueur.",
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "pricing": "Calcul en cours…",
+        "atLeast": "au moins {time}",
+        "songMusic": "La chanson jointe : rien à faire",
+        "planned": "Aucun plan n’est encore écrit : les durées valent pour {n, plural, one {# plan prévu} other {# plans prévus}}."
       },
       "glance": {
         "title": "Le film jusqu’ici",
@@ -4111,7 +4127,10 @@
         "otherRange": "Un film dure de 5 à 600 secondes.",
         "size": "Taille",
         "sizeNote": "Ce que cet ordinateur peut faire avec le modèle de clips. {width} × {height}.",
-        "lengthUnset": null
+        "lengthUnset": null,
+        "titleWanted": "Le brief demande un carton de titre. Donnez ici son titre au film et il s’affichera sur le carton.",
+        "titleOnCard": "Un carton de titre affiche ce nom. Donnez ici son titre au film.",
+        "titleFromBrief": "Le carton de fin affiche ce nom, tiré de votre brief. Changez-le ici si le film a un autre titre."
       },
       "template": {
         "title": "Liste de plans",
@@ -4181,7 +4200,11 @@
         "noPicture": "{n, plural, one {Le plan {shots} a un clip fait à partir des mots seuls, sans image du plan,} other {Les plans {shots} ont des clips faits à partir des mots seuls, sans image du plan,}} donc les images des personnages et du style n’y ont pas servi : visages et lieux peuvent changer. Faites leurs images, puis refaites leurs clips.",
         "unheard": "{n, plural, one {Le plan {shots} ne dit peut-être pas ses répliques :} other {Les plans {shots} ne disent peut-être pas leurs répliques :}} le clip a été fait deux fois et ses mots n'ont toujours pas été bien entendus. Dans Clips, faites-les lire par une voix ou refaites le clip.",
         "unsurePictures": "{n, plural, one {L’image du plan {shots} ne correspond peut-être pas à ses mots ou au modèle d’image.} other {Les images des plans {shots} ne correspondent peut-être pas à leurs mots ou au modèle d’image.}} Dans Images, créez-en une nouvelle ou gardez-la.",
-        "smaller": "{n, plural, one {# clip a été créé} other {# clips ont été créés}} en {sizes}, avant que le film ne passe à {width} × {height}. Refaites-les en taille finale, ou exportez-les tels quels."
+        "smaller": "{n, plural, one {# clip a été créé} other {# clips ont été créés}} en {sizes}, avant que le film ne passe à {width} × {height}. Refaites-les en taille finale, ou exportez-les tels quels.",
+        "lengthCards": "Cartons de titre et de fin : {length} de plus.",
+        "silentLines": "{n, plural, one {# réplique n’a pas de voix : elle reste muette dans le film.} other {# répliques n’ont pas de voix : elles restent muettes dans le film.}}",
+        "noTitle": "Le brief demande un carton de titre, mais le film n’a pas encore de titre : le carton est laissé de côté. Nommez le film dans la vue d’ensemble.",
+        "noTitleOn": "Un carton de titre affiche « {text} », qui décrit le film sans être son titre. Nommez le film dans la vue d’ensemble."
       },
       "level": {
         "stop": "Bloque l’export :",
@@ -4270,7 +4293,8 @@
       "goClips": "Aller à Clips",
       "noWordsNote": "{n, plural, one {Le plan {shots} n’a pas encore de texte : Créer le laisse de côté.} other {Les plans {shots} n’ont pas encore de texte : Créer les laisse de côté.}}",
       "lockedNote": "{n, plural, one {# plan verrouillé n’a pas d’image : Créer le laisse de côté.} other {# plans verrouillés n’ont pas d’image : Créer les laisse de côté.}}",
-      "writeWords": "Écrire le texte"
+      "writeWords": "Écrire le texte",
+      "referencesOnTop": "Les images de style et de distribution encore à faire s’ajoutent."
     },
     "clips": {
       "row": {
@@ -4388,7 +4412,11 @@
         "voicesPicked": "choisies quand les répliques sont dites",
         "soundModel": "Son",
         "inClip": "{n, plural, one {# réplique est dite} other {# répliques sont dites}} dans les clips par les personnes à l'image, avec leur propre voix ; seules les répliques du narrateur et celles dites hors champ sont lues par une voix.",
-        "reading": "Lecture de ce qui reste à faire…"
+        "reading": "Lecture de ce qui reste à faire…",
+        "musicWorkPlain": "fait la musique et la place",
+        "totalAtLeast": "au moins {time}",
+        "totalAtLeastPlus": "au moins {time}, plus l’écriture",
+        "notCounted": "Non compté, car la durée est inconnue : {steps}."
       },
       "name": "Faire le reste",
       "needsBrief": "Écrivez d'abord le brief dans la Vue d'ensemble : le reste en découle.",
@@ -4448,7 +4476,8 @@
         "pastEnd": "{n, plural, one {# réplique dépasse} other {# répliques dépassent}} la fin du film, donc {seconds} s de parole sont coupées. Raccourcissez les répliques dans Plans, ou refaites ces clips : un clip refait s'allonge pour ses répliques, jusqu'à 8 s.",
         "pastShot": "Les répliques {n, plural, one {de # plan dépassent sa fin} other {de # plans dépassent leur fin}} et s'entendent sur le plan suivant. Raccourcissez les répliques dans Plans, ou refaites ces clips : un clip refait s'allonge pour ses répliques, jusqu'à 8 s."
       },
-      "inClip": "Dite dans le clip"
+      "inClip": "Dite dans le clip",
+      "said": "{who} : {words}"
     },
     "checks": {
       "label": "Avant la création",

@@ -22,10 +22,10 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from e2e_phases.clean_up import removes_projects
 from e2e_phases.phase_20 import song_wav
 from e2e_phases.rtx4090_pass import _repo_root_on_path
 from e2e_phases.studio_flow import _Api
-from e2e_phases.studio_flow_rest import _delete
 
 LYRICS = "[verse]\nThe raptor wakes at dawn\n\nShe runs across the field\n[chorus]\nHear the anthem roar"
 
@@ -103,7 +103,8 @@ def _run2(api: _Api, base: str) -> str | None:
     return None
 
 
-def check(suite: Any):
+@removes_projects
+def check(suite: Any, made: list[str]):
     api = _Api(suite)
     folder = Path(tempfile.mkdtemp(prefix="e2e-mv-"))
     try:
@@ -111,6 +112,7 @@ def check(suite: Any):
         if problem:
             return "fail", problem, {}
         pid = api.create("e2e music video fixes")
+        made.append(pid)
         base = f"/api/storyboard/projects/{pid}"
         wav = folder / "anthem.wav"
         wav.write_bytes(song_wav(seconds=24.0))
@@ -167,4 +169,3 @@ def check(suite: Any):
         return "fail", str(exc), {}
     finally:
         shutil.rmtree(folder, ignore_errors=True)
-        _delete(api)

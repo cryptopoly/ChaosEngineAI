@@ -1,22 +1,23 @@
 /**
  * One shot on the Shots step: its picture (once it has one), title and length, "What we see" and "What moves" edited in
- * place (each saves when it loses focus, as an ordinary edit), who is in it (the cast chips, `set_shot_cast`), and its
- * tools: Rewrite (the writer's version, offered as Use this / Keep mine), Extend (a new shot that starts from this
- * one's last frame), move up or down, remove. A shot with no words is marked: Make leaves it out. The shot list
- * checks' notes on this shot (B1488) sit under its title, each with its fix and "Keep as is".
+ * place (each saves itself when the typing stops, as an ordinary edit: `useTypedText`), who is in it (the cast chips,
+ * `set_shot_cast`), and its tools: Rewrite (the writer's version, offered as Use this / Keep mine), Extend (a new shot
+ * that starts from this one's last frame), move up or down, remove. A shot with no words is marked: Make leaves it
+ * out. The shot list checks' notes on this shot (B1488) sit under its title, each with its fix and "Keep as is".
  */
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ShotCheckNote } from "../../../../api/storyboardChecks";
 import { reworkStoryboardShot, type StoryboardRework } from "../../../../api/storyboardPlan";
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, MinusIcon, PlusIcon } from "../../../../components/icons/ActionIcons";
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, CloseIcon, MinusIcon, PlusIcon, LockIcon, UnlockIcon } from "../../../../components/icons/ActionIcons";
 import type { StoryboardProject, StoryboardShot } from "../../../../types";
 import { OffReason } from "../../OffReason";
 import { ProjectImage } from "../../ProjectMedia";
 import { activeTakeOf } from "../../storyboardLogic";
 import { failureOf } from "../../usePlan";
 import type { UseStoryboardResult } from "../../useStoryboard";
-import { useUnsavedText } from "../../useUnsavedText";
+import { makingSlots } from "../pictures/makingLogic";
+import { useTypedText } from "../useTypedText";
 import { ShotChecks } from "./ShotChecks";
 import { ExtendIcon, PenIcon, WarnIcon } from "./ShotsIcons";
 import { castChoices, castIdsOf, movedOrder, noWordsYet, rewriteEdit, toggledCast } from "./shotsLogic";
@@ -46,37 +47,10 @@ type TextKey = "title" | "stillPrompt" | "motionPrompt";
 
 export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWriter = null, onModelMissing, notes = [], madeSeconds = null }: ShotRowProps) {
   const { t } = useTranslation("studio");
-  const [fields, setFields] = useState({ title: shot.title, stillPrompt: shot.stillPrompt, motionPrompt: shot.motionPrompt });
-  const saved = useRef({ title: shot.title, stillPrompt: shot.stillPrompt, motionPrompt: shot.motionPrompt });
-  useEffect(() => {
-    // Take what the project now says (an Undo, a Rewrite), but keep a field being typed in.
-    const next = { title: shot.title, stillPrompt: shot.stillPrompt, motionPrompt: shot.motionPrompt };
-    const before = saved.current;
-    setFields((current) => ({
-      title: current.title === before.title ? next.title : current.title,
-      stillPrompt: current.stillPrompt === before.stillPrompt ? next.stillPrompt : current.stillPrompt,
-      motionPrompt: current.motionPrompt === before.motionPrompt ? next.motionPrompt : current.motionPrompt,
-    }));
-    saved.current = next;
-  }, [shot.title, shot.stillPrompt, shot.motionPrompt]);
-
-  const textField = (key: TextKey) => ({
-    text: fields[key],
-    dirty: fields[key] !== saved.current[key],
-    send: (text: string) => story.op("edit_shot", { shotId: shot.id, [key]: text }),
-    restore: (text: string) => setFields((current) => ({ ...current, [key]: text })),
-  });
-  const unsaved = {
-    title: useUnsavedText(`shots:${shot.id}:title`, textField("title")),
-    stillPrompt: useUnsavedText(`shots:${shot.id}:stillPrompt`, textField("stillPrompt")),
-    motionPrompt: useUnsavedText(`shots:${shot.id}:motionPrompt`, textField("motionPrompt")),
-  };
-  function save(key: TextKey) {
-    const value = fields[key];
-    if (value === saved.current[key]) return;
-    saved.current = { ...saved.current, [key]: value };
-    unsaved[key].save(value);
-  }
+  const typed = (key: TextKey) => ({ story, id: `shots:${shot.id}:${key}`, value: shot[key] });
+  const title = useTypedText(typed("title"));
+  const stillPrompt = useTypedText(typed("stillPrompt"));
+  const motionPrompt = useTypedText(typed("motionPrompt"));
 
   const [suggestion, setSuggestion] = useState<StoryboardRework | null>(null);
   const [writing, setWriting] = useState(false);
@@ -121,6 +95,11 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
   const rewriteWhy = writing || locked ? null : hold !== null
     ? t("flow.shots.whyLead", { defaultValue: "The lead is at work" })
     : noWriter !== null ? t("flow.shots.whyWriter", { defaultValue: "Needs a chat model" }) : null;
+  const runs = [story.batch, ...(story.waitingRuns ?? [])];
+  const making = [...makingSlots(runs, shot, "still"), ...makingSlots(runs, shot, "clip")].some((slot) => slot.state !== "paused");
+  const heldBy = hold ?? (making ? t("flow.timeline.heldByBatch", { defaultValue: "Wait for the shots being made." }) : null);
+  // Once used, the lock's button stays as the way back, so the focus has somewhere to be, and the change is said.
+  const [lockUsed, setLockUsed] = useState(false);
   const setSeconds = (value: number) => void story.op("edit_shot", { shotId: shot.id, seconds: Math.round(value * 10) / 10 });
 
   return (
@@ -140,14 +119,12 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
         <div className="flow-shot__top">
           <input
             className="text-input"
-            value={fields.title}
+            {...title.field}
             maxLength={200}
             disabled={locked}
             placeholder={name}
             aria-label={t("flow.shots.titleOf", { defaultValue: "Title of shot {n}", n: number })}
-            onChange={(event) => setFields({ ...fields, title: event.target.value })}
-            onBlur={() => save("title")}
-            onKeyDown={(event) => event.key === "Enter" && save("title")}
+            onKeyDown={(event) => event.key === "Enter" && title.save()}
           />
           <span className="flow-stepper" role="group" aria-label={t("flow.shots.lengthOf", { defaultValue: "Length of shot {n}", n: number })}>
             <button type="button" aria-label={t("flow.shots.shorter", { defaultValue: "Shorter" })} disabled={locked || shot.seconds <= 1}
@@ -165,9 +142,28 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
               {t("flow.shots.clipMade", { defaultValue: "clip {n} s", n: madeSeconds })}
             </span>
           ) : null}
-          {locked ? <span className="badge muted">{t("flow.shots.locked", { defaultValue: "Locked" })}</span> : null}
+          {locked || lockUsed ? (
+            <>
+              {locked ? <span key="badge" className="badge muted">{t("flow.shots.locked", { defaultValue: "Locked" })}</span> : null}
+              {/* The one place a shot is unlocked (FE-1): the other steps send people here. */}
+              <button type="button" className="secondary-button small-button" disabled={heldBy !== null} aria-describedby={heldBy ? `${whyId}-lock` : undefined}
+                onClick={() => {
+                  setLockUsed(true);
+                  void story.op("lock", { shotId: shot.id, locked: !locked });
+                }}>
+                {locked ? <UnlockIcon width={14} height={14} /> : <LockIcon width={14} height={14} />}
+                {locked ? t("board.shot.unlock", { defaultValue: "Unlock this shot" }) : t("board.shot.lock", { defaultValue: "Lock this shot" })}
+              </button>
+              <OffReason id={`${whyId}-lock`} text={heldBy} />
+              <span className="sr-only" role="status">
+                {!lockUsed ? null : locked
+                  ? t("flow.shots.nowLocked", { defaultValue: "Shot {n} is locked.", n: number })
+                  : t("flow.shots.nowUnlocked", { defaultValue: "Shot {n} is unlocked.", n: number })}
+              </span>
+            </>
+          ) : null}
         </div>
-        {unsaved.title.notice}
+        {title.notice}
         <ShotChecks story={story} project={project} notes={notes} onRewrite={(ask) => void rewrite(ask)}
           writerOff={locked ? t("flow.shots.locked", { defaultValue: "Locked" }) : hold ?? noWriter} writing={writing} />
         {blank ? (
@@ -190,22 +186,18 @@ export function ShotRow({ story, project, shot, number, cap, canAsk, hold, noWri
           ) : (
             <label>
               {t("flow.shots.see", { defaultValue: "What we see" })}
-              <textarea className="text-area" rows={3} maxLength={4000} value={fields.stillPrompt} disabled={locked}
+              <textarea className="text-area" rows={3} maxLength={4000} {...stillPrompt.field} disabled={locked}
                 placeholder={t("flow.shots.seePlaceholder", { defaultValue: "Who, where, light, framing" })}
-                aria-label={t("flow.shots.seeOf", { defaultValue: "What we see in shot {n}", n: number })}
-                onChange={(event) => setFields({ ...fields, stillPrompt: event.target.value })}
-                onBlur={() => save("stillPrompt")} />
-              {unsaved.stillPrompt.notice}
+                aria-label={t("flow.shots.seeOf", { defaultValue: "What we see in shot {n}", n: number })} />
+              {stillPrompt.notice}
             </label>
           )}
           <label>
             {t("flow.shots.moves", { defaultValue: "What moves" })}
-            <textarea className="text-area" rows={3} maxLength={4000} value={fields.motionPrompt} disabled={locked}
+            <textarea className="text-area" rows={3} maxLength={4000} {...motionPrompt.field} disabled={locked}
               placeholder={t("flow.shots.movesPlaceholder", { defaultValue: "What moves, and how the camera moves" })}
-              aria-label={t("flow.shots.movesOf", { defaultValue: "What moves in shot {n}", n: number })}
-              onChange={(event) => setFields({ ...fields, motionPrompt: event.target.value })}
-              onBlur={() => save("motionPrompt")} />
-            {unsaved.motionPrompt.notice}
+              aria-label={t("flow.shots.movesOf", { defaultValue: "What moves in shot {n}", n: number })} />
+            {motionPrompt.notice}
           </label>
         </div>
         <div className="flow-shot__tools" role="group" aria-label={t("flow.shots.castOf", { defaultValue: "Who is in shot {n}", n: number })}>

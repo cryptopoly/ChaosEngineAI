@@ -10,7 +10,7 @@ const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application
 interface Project {
   id: string;
   revision: number;
-  plan?: { brief?: string } | null;
+  export?: { titleText?: string };
   shots: Array<{ id: string; stillPrompt: string }>;
 }
 
@@ -25,34 +25,43 @@ async function load(request: APIRequestContext, id: string): Promise<Project> {
   return ((await response.json()) as { project: Project }).project;
 }
 
-test("Two windows: the refused brief stays with Put it back, and Put it back saves it", async ({ page, request }) => {
+test("Two windows: the refused title card text stays with Put it back, beside the newer one, and Put it back saves it", async ({ page, request }) => {
   const project = await create(request, "Two windows");
+  const carded = await request.post(`${API_BASE}/api/storyboard/projects/${project.id}/ops`, {
+    headers,
+    data: { revision: project.revision, op: "edit_project", args: { export: { titleCard: true } } },
+  });
+  expect(carded.ok()).toBeTruthy();
+  const saved = async () => (await load(request, project.id)).export?.titleText;
   const other = await page.context().newPage();
-  // The brief is on Overview since the step flow.
-  await openProject(page, "Two windows", "Overview");
-  await openProject(other, "Two windows", "Overview");
+  // A title card's text saves when the field is left; the brief and the shots' words save themselves (spec 78).
+  for (const window of [page, other]) {
+    await openProject(window, "Two windows", "Export");
+    const cards = window.locator("#disclosure-export-brand");
+    if ((await cards.getAttribute("open")) === null) await cards.locator("summary").click();
+  }
 
-  // Window B starts typing first; window A saves its brief meanwhile, so B's copy of the project is stale.
-  const briefB = other.getByLabel("Brief");
-  await briefB.click();
-  await briefB.fill("B: a quiet harbour at dawn.");
-  const briefA = page.getByLabel("Brief");
-  await briefA.fill("A: a busy market at noon.");
-  await briefA.blur();
-  await expect.poll(async () => (await load(request, project.id)).plan?.brief).toBe("A: a busy market at noon.");
+  // Window B starts typing first; window A saves its text meanwhile, so B's copy of the project is stale.
+  const titleB = other.getByRole("textbox", { name: "Title card text" });
+  await titleB.fill("B: a quiet harbour");
+  const titleA = page.getByRole("textbox", { name: "Title card text" });
+  await titleA.fill("A: a busy market");
+  await titleA.blur();
+  await expect.poll(saved).toBe("A: a busy market");
 
   // B leaves the field: its save meets the newer revision. B shows the latest, and its own text with Put it back.
-  await briefB.blur();
+  await titleB.blur();
   await expect(other.getByText("Changed elsewhere; showing the latest")).toBeVisible();
-  await expect(briefB).toHaveValue("A: a busy market at noon.");
+  await expect(titleB).toHaveValue("A: a busy market");
   const notice = other.locator(".unsaved-text");
-  await expect(notice).toContainText("Your text was not saved");
-  await expect(notice).toContainText("B: a quiet harbour at dawn.");
+  await expect(notice).toContainText("The text has changed since you typed yours.");
+  await expect(notice).toContainText("A: a busy market");
+  await expect(notice).toContainText("B: a quiet harbour");
 
   await notice.getByRole("button", { name: "Put it back" }).click();
-  await expect(briefB).toHaveValue("B: a quiet harbour at dawn.");
+  await expect(titleB).toHaveValue("B: a quiet harbour");
   await expect(notice).toHaveCount(0);
-  await expect.poll(async () => (await load(request, project.id)).plan?.brief).toBe("B: a quiet harbour at dawn.");
+  await expect.poll(saved).toBe("B: a quiet harbour");
   await other.close();
 });
 

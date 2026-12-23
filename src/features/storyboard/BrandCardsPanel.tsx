@@ -35,6 +35,7 @@ function CardTextField({ id, value, placeholder, label, disabled, onSave }: {
   useEffect(() => setDraft(value), [value]);
   const unsaved = useUnsavedText(`cards:${id}`, {
     text: draft,
+    saved: value,
     dirty: draft.replace(/\s+/g, " ").trim() !== value,
     send: onSave,
     restore: setDraft,

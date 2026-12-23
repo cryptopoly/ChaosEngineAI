@@ -711,6 +711,8 @@ export interface StoryboardGuide {
   unheard?: string[];
   /** B1548: what an export of the film now would write, to compare with the key an export recorded. */
   filmKey?: string;
+  /** ST-15: title cards with no title to show; null or missing when none. */
+  titleAsk?: StoryboardTitleAsk | null;
 }
 
 /** `pastShot`: shots whose lines run on past the shot; `pastEnd`: lines that run past the film's end, cut off there. */
@@ -720,9 +722,18 @@ export interface StoryboardLinesLate {
   cutSeconds: number;
 }
 
+/** The film's name only says what is being made ("A 20 second trailer"): the cards that would show it, and whether one
+ * does now (`on`) or the brief asks for them and they wait for a title. */
+export interface StoryboardTitleAsk {
+  cards: Array<"titleCard" | "endCard">;
+  on: boolean;
+}
+
 /** What an export writes now (ready shots plus the title and end cards), the shots' own seconds, and the length asked. */
 export interface StoryboardFilmLength {
   made: number;
+  /** The title and end cards' part of `made` (ST-14); optional for older fixtures. */
+  cards?: number;
   planned: number;
   asked: number | null;
   /** The shots the export leaves out: no playable clip yet. */

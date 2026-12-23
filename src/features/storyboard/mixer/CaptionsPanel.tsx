@@ -108,6 +108,7 @@ function CaptionText({ id, saved, disabled, label, onEditText }: {
   const [text, setText] = useState(saved);
   const unsaved = useUnsavedText(`caption:${id}`, {
     text,
+    saved,
     dirty: Boolean(text.trim()) && text.trim() !== saved,
     send: (value) => onEditText(id, value),
     restore: setText,

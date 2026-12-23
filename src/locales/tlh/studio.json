@@ -2448,7 +2448,6 @@
         "review": null,
         "cutAgain": null
       },
-      "cutSongIntoShots": null,
       "lipSyncRange": null,
       "noteRough": null,
       "noteHint": null,
@@ -2464,7 +2463,19 @@
       "putBack": null,
       "retry": null,
       "keepLatest": null,
-      "discard": null
+      "discard": null,
+      "other": {
+        "title": null,
+        "note": null,
+        "use": null,
+        "keepMine": null
+      },
+      "changed": null,
+      "left": null,
+      "tooLong": null,
+      "tooMany": null,
+      "now": null,
+      "yours": null
     },
     "chip": {
       "noCharacterTitle": null,
@@ -3548,7 +3559,8 @@
       "offline": null,
       "short": null
     },
-    "openHint": null
+    "openHint": null,
+    "unnamed": null
   },
   "lead": {
     "backToFilm": null,
@@ -3939,7 +3951,9 @@
       "whyLead": null,
       "whyWriter": null,
       "redoAsk": null,
-      "redoLoses": null
+      "redoLoses": null,
+      "nowLocked": null,
+      "nowUnlocked": null
     },
     "timeline": {
       "automatic": null,
@@ -4069,7 +4083,6 @@
         "draftClips": null,
         "fullClips": null,
         "music": null,
-        "noShots": null,
         "noModel": null,
         "unknown": null,
         "measured": null,
@@ -4084,8 +4097,11 @@
         "noLength": null,
         "waitLength": null,
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "atLeast": null,
+        "planned": null,
+        "pricing": null,
+        "songMusic": null
       },
       "glance": {
         "title": null,
@@ -4111,7 +4127,10 @@
         "otherRange": null,
         "size": null,
         "sizeNote": null,
-        "lengthUnset": null
+        "lengthUnset": null,
+        "titleWanted": null,
+        "titleOnCard": null,
+        "titleFromBrief": null
       },
       "template": {
         "title": null,
@@ -4181,7 +4200,11 @@
         "noPicture": null,
         "unheard": null,
         "unsurePictures": null,
-        "smaller": null
+        "smaller": null,
+        "lengthCards": null,
+        "silentLines": null,
+        "noTitle": null,
+        "noTitleOn": null
       },
       "level": {
         "stop": null,
@@ -4270,7 +4293,8 @@
       "goClips": null,
       "noWordsNote": null,
       "lockedNote": null,
-      "writeWords": null
+      "writeWords": null,
+      "referencesOnTop": null
     },
     "clips": {
       "row": {
@@ -4388,7 +4412,11 @@
         "voicesPicked": null,
         "soundModel": null,
         "inClip": null,
-        "reading": null
+        "reading": null,
+        "musicWorkPlain": null,
+        "notCounted": null,
+        "totalAtLeast": null,
+        "totalAtLeastPlus": null
       },
       "name": null,
       "needsBrief": null,
@@ -4448,7 +4476,8 @@
         "pastEnd": null,
         "pastShot": null
       },
-      "inClip": null
+      "inClip": null,
+      "said": null
     },
     "checks": {
       "label": null,

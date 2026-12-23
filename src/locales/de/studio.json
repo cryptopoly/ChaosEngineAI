@@ -1876,7 +1876,7 @@
       "automaticFast": "Automatisch: am schnellsten ({name})",
       "automaticLook": "Automatisch: behält das Aussehen einer Figur ({name})",
       "automaticQuality": "Automatisch: beste Qualität ({name})",
-      "stillTime": "{name}: etwa {time} pro Standbild bei {width} x {height}"
+      "stillTime": "{name}: etwa {time} pro Standbild bei {width} × {height}"
     },
     "editor": {
       "discard": "Änderungen verwerfen",
@@ -2058,10 +2058,10 @@
       "draftTimed": "Entwürfe erzeugen · etwa {time}",
       "withClips": "Entwürfe mit Clips",
       "draftPer": "Etwa {time} pro Entwurf.",
-      "draftTitleChoose": "Schnelle Standbilder mit {model} in {width} x {height}. Wähle die Shots, die dir gefallen, für Final aus und starte dann den finalen Durchlauf.",
+      "draftTitleChoose": "Schnelle Standbilder mit {model} in {width} × {height}. Wähle die Shots, die dir gefallen, für Final aus und starte dann den finalen Durchlauf.",
       "finalChosenTimed": "Finaler Durchlauf für {n, plural, one {# gewählten Shot} other {# gewählte Shots}} · etwa {time}",
       "finalChosen": "Finaler Durchlauf für {n, plural, one {# gewählten Shot} other {# gewählte Shots}}",
-      "finalChosenTitle": "Erstellt jeden gewählten Shot noch einmal mit {model} in {width} x {height}, danach seinen Clip aus dem neuen Standbild.",
+      "finalChosenTitle": "Erstellt jeden gewählten Shot noch einmal mit {model} in {width} × {height}, danach seinen Clip aus dem neuen Standbild.",
       "chooseHint": "Nutze „Für Final auswählen“ bei einem Shot, um ihn in den finalen Durchlauf zu nehmen."
     },
     "preview": {
@@ -2448,7 +2448,6 @@
         "review": "Du prüfst zuerst den Schnitt; noch wird nichts erstellt.",
         "cutAgain": "Den Song erneut schneiden"
       },
-      "cutSongIntoShots": "Den Song in Shots schneiden",
       "lipSyncRange": "Ein Shot von {min} s oder mehr kann lippensynchron sein. Sein Clip dauert {clipMin} bis {clipMax} s: Ein Shot, der kürzer als {clipMin} s ist, bekommt stille Zeit, um ihn aufzufüllen.",
       "noteRough": "Tempo, Beats und Abschnitte werden aus Einsätzen und Lautstärke geschätzt; prüfe sie nach Gehör und bearbeite die Abschnitte bei Bedarf.",
       "noteHint": "Das Tempo ist das, mit dem der Titel aus der Musikbibliothek erstellt wurde; die Beats liegen darauf.",
@@ -2464,7 +2463,19 @@
       "putBack": "Wieder einsetzen",
       "retry": "Erneut versuchen",
       "keepLatest": "Die neueste behalten",
-      "discard": "Meinen Text verwerfen"
+      "discard": "Meinen Text verwerfen",
+      "other": {
+        "title": "Dieser Text wurde auch anderswo geändert",
+        "note": "Deine Worte bleiben im Feld und werden gespeichert. Der andere Text:",
+        "use": "Diesen Text verwenden",
+        "keepMine": "Meinen behalten"
+      },
+      "changed": "Der Text wurde geändert, seit du deinen geschrieben hast.",
+      "left": "Die Seite wurde geschlossen, bevor er gespeichert war.",
+      "tooLong": "Er ist zu lang: Höchstens {n, number} Zeichen passen.",
+      "tooMany": "Hier sind schon {n}, mehr geht nicht.",
+      "now": "Jetzt",
+      "yours": "Deiner, nicht gespeichert"
     },
     "chip": {
       "noCharacterTitle": "In diesem Shot ist keine Figur, daher wird sein Bild ohne Figur erstellt. Öffne den Shot, um eine hinzuzufügen.",
@@ -3548,7 +3559,8 @@
       "offline": "Start ist aus, bis die Engine der App antwortet.",
       "short": "Schreibe noch ein paar Worte, um zu starten."
     },
-    "openHint": "Öffnet die Übersicht des Films mit deinem Text als Briefing. Nichts wird gerendert, bis du es willst."
+    "openHint": "Öffnet die Übersicht des Films mit deinem Text als Briefing. Nichts wird gerendert, bis du es willst.",
+    "unnamed": "Ein Film"
   },
   "lead": {
     "backToFilm": "Zurück zu {film}",
@@ -3939,7 +3951,9 @@
       "whyLead": "„Den Rest erledigen“ läuft",
       "whyWriter": null,
       "redoAsk": "Alle Shots neu schreiben?",
-      "redoLoses": "Was für die jetzigen Shots erstellt wurde, verlässt den Film mit ihnen: {pictures, plural, =0 {kein Bild} one {# Bild} other {# Bilder}} und {clips, plural, =0 {kein Clip} one {# Clip} other {# Clips}}. Rückgängig bringt alles zurück."
+      "redoLoses": "Was für die jetzigen Shots erstellt wurde, verlässt den Film mit ihnen: {pictures, plural, =0 {kein Bild} one {# Bild} other {# Bilder}} und {clips, plural, =0 {kein Clip} one {# Clip} other {# Clips}}. Rückgängig bringt alles zurück.",
+      "nowLocked": "Shot {n} ist gesperrt.",
+      "nowUnlocked": "Shot {n} ist entsperrt."
     },
     "timeline": {
       "automatic": "Automatisch",
@@ -4069,7 +4083,6 @@
         "draftClips": "Entwurfsclips",
         "fullClips": "Clips in voller Größe",
         "music": "Musik",
-        "noShots": "Sobald die Shots geschrieben sind",
         "noModel": "Unbekannt: kein Modell installiert",
         "unknown": "Noch unbekannt",
         "measured": "Gemessen",
@@ -4082,10 +4095,13 @@
         "note": "Gemessen: aus den Takes, die dieses Projekt auf diesem Computer schon gemacht hat. Geschätzt: berechnet, hier noch nicht gemessen.",
         "musicNote": "Die Musikzeiten stammen aus den Angaben des Modells.",
         "noLength": "Sobald der Film eine Länge hat",
-        "waitLength": null,
+        "waitLength": "Die Zeiten erscheinen hier, sobald der Film eine Länge hat.",
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "pricing": "Wird berechnet…",
+        "atLeast": "mindestens {time}",
+        "songMusic": "Der angehängte Song: nichts zu erstellen",
+        "planned": "Noch ist kein Shot geschrieben: Die Zeiten gelten für {n, plural, one {# geplanten Shot} other {# geplante Shots}}."
       },
       "glance": {
         "title": "Der Film bisher",
@@ -4111,7 +4127,10 @@
         "otherRange": "Ein Film dauert 5 bis 600 Sekunden.",
         "size": "Größe",
         "sizeNote": "Was dieser Computer mit dem Clipmodell erstellen kann. {width} × {height}.",
-        "lengthUnset": null
+        "lengthUnset": null,
+        "titleWanted": "Das Briefing wünscht eine Titelkarte. Gib dem Film hier seinen Titel, dann erscheint er auf der Karte.",
+        "titleOnCard": "Eine Titelkarte zeigt diesen Namen. Gib dem Film hier seinen Titel.",
+        "titleFromBrief": "Die Endkarte zeigt diesen Namen aus deinem Briefing. Ändere ihn hier, wenn der Film anders heißt."
       },
       "template": {
         "title": "Shotliste",
@@ -4181,7 +4200,11 @@
         "noPicture": "{n, plural, one {Shot {shots} hat einen Clip, der nur aus Worten entstand, ohne Bild des Shots,} other {Die Shots {shots} haben Clips, die nur aus Worten entstanden, ohne Bild des Shots,}} daher wurden die Bilder der Figuren und des Stils dort nicht genutzt: Gesichter und Orte können sich ändern. Erst die Bilder machen, dann die Clips neu.",
         "unheard": "{n, plural, one {Shot {shots} spricht seine Zeilen vielleicht nicht:} other {Die Shots {shots} sprechen ihre Zeilen vielleicht nicht:}} der Clip wurde zweimal gemacht und seine Worte wurden trotzdem nicht richtig gehört. Unter Clips mit einer Stimme sprechen lassen oder den Clip neu machen.",
         "unsurePictures": "{n, plural, one {Das Bild von Shot {shots} passt vielleicht nicht zu seinen Worten oder zum Bildmodell.} other {Die Bilder der Shots {shots} passen vielleicht nicht zu ihren Worten oder zum Bildmodell.}} Erstelle unter Bilder ein neues oder behalte es.",
-        "smaller": "{n, plural, one {# Clip wurde} other {# Clips wurden}} in {sizes} erstellt, bevor der Film auf {width} × {height} gestellt wurde. Erstelle sie in voller Größe oder exportiere sie so, wie sie sind."
+        "smaller": "{n, plural, one {# Clip wurde} other {# Clips wurden}} in {sizes} erstellt, bevor der Film auf {width} × {height} gestellt wurde. Erstelle sie in voller Größe oder exportiere sie so, wie sie sind.",
+        "lengthCards": "Titel- und Endkarte: zusätzlich {length}.",
+        "silentLines": "{n, plural, one {# Zeile hat keine Stimme und bleibt im Film stumm.} other {# Zeilen haben keine Stimme und bleiben im Film stumm.}}",
+        "noTitle": "Das Briefing wünscht eine Titelkarte, aber der Film hat noch keinen Titel, deshalb fehlt die Karte. Benenne den Film in der Übersicht.",
+        "noTitleOn": "Eine Titelkarte zeigt „{text}“. Das beschreibt den Film, ist aber kein Titel. Benenne den Film in der Übersicht."
       },
       "level": {
         "stop": "Hält den Export auf:",
@@ -4270,7 +4293,8 @@
       "goClips": "Zu den Clips",
       "noWordsNote": "{n, plural, one {Shot {shots} hat noch keinen Text, daher lässt Erzeugen ihn aus.} other {Die Shots {shots} haben noch keinen Text, daher lässt Erzeugen sie aus.}}",
       "lockedNote": "{n, plural, one {# gesperrter Shot hat kein Bild: Erzeugen lässt ihn aus.} other {# gesperrte Shots haben kein Bild: Erzeugen lässt sie aus.}}",
-      "writeWords": "Text schreiben"
+      "writeWords": "Text schreiben",
+      "referencesOnTop": "Stil- und Besetzungsbilder, die noch fehlen, kommen dazu."
     },
     "clips": {
       "row": {
@@ -4388,7 +4412,11 @@
         "voicesPicked": "werden gewählt, wenn die Zeilen gesprochen werden",
         "soundModel": "Ton",
         "inClip": "{n, plural, one {# Zeile wird} other {# Zeilen werden}} in den Clips von den Personen im Bild mit ihren eigenen Stimmen gesprochen; nur die Zeilen des Erzählers und Zeilen außerhalb des Bildes spricht eine Stimme.",
-        "reading": "Lese, was noch zu tun ist…"
+        "reading": "Lese, was noch zu tun ist…",
+        "musicWorkPlain": "macht die Musik und legt sie an",
+        "totalAtLeast": "mindestens {time}",
+        "totalAtLeastPlus": "mindestens {time}, dazu das Schreiben",
+        "notCounted": "Nicht mitgezählt, da die Dauer unbekannt ist: {steps}."
       },
       "name": "Den Rest erledigen",
       "needsBrief": "Schreibe zuerst das Briefing in der Übersicht: Der Rest entsteht daraus.",
@@ -4448,7 +4476,8 @@
         "pastEnd": "{n, plural, one {# gesprochene Zeile läuft} other {# gesprochene Zeilen laufen}} über das Ende des Films hinaus, daher werden {seconds} s Sprache abgeschnitten. Kürze die Zeilen unter Shots oder erstelle diese Clips neu: Ein neu erstellter Clip wächst mit seinen Zeilen, bis zu 8 s.",
         "pastShot": "Die Zeilen {n, plural, one {von # Shot laufen über sein Ende} other {von # Shots laufen über ihr Ende}} hinaus und sind über dem nächsten Shot zu hören. Kürze die Zeilen unter Shots oder erstelle diese Clips neu: Ein neu erstellter Clip wächst mit seinen Zeilen, bis zu 8 s."
       },
-      "inClip": "Im Clip gesprochen"
+      "inClip": "Im Clip gesprochen",
+      "said": "{who}: {words}"
     },
     "checks": {
       "label": "Bevor es erstellt wird",

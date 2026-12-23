@@ -59,8 +59,8 @@ const draftTake = take("t1", { clip: "media/c.mp4", renderPass: "draft", setting
 describe("quality tag on the shot card (change 2)", () => {
   it("tags a draft picture with its size and a plain explanation", () => {
     const html = card({ target: { width: 1280, height: 720 } }, { status: "done", shot: shot({ takes: [draftTake], activeTake: "t1" }) });
-    expect(html).toContain(">Draft 640 x 384</span>");
-    expect(html).toContain("The film is 1280 x 720");
+    expect(html).toContain(">Draft 640 × 384</span>");
+    expect(html).toContain("The film is 1280 × 720");
     // The tag sits over the picture, so it also covers the clip player.
     expect(html.indexOf("quality-tag--corner")).toBeLessThan(html.indexOf("shot-card__play"));
   });
@@ -69,7 +69,7 @@ describe("quality tag on the shot card (change 2)", () => {
     const guide: ShotCardGuide = {
       takes: { t1: { pass: "draft", draft: true, still: { width: 704, height: 416 }, clip: null, stillStale: false, clipStale: false } },
     };
-    expect(card(guide, { status: "done", shot: shot({ takes: [take("t1", { renderPass: "draft" })], activeTake: "t1" }) })).toContain(">Draft 704 x 416</span>");
+    expect(card(guide, { status: "done", shot: shot({ takes: [take("t1", { renderPass: "draft" })], activeTake: "t1" }) })).toContain(">Draft 704 × 416</span>");
   });
 
   it("gives a final take no tag, and a draft with no recorded size just Draft", () => {
@@ -82,8 +82,8 @@ describe("quality tag on the shot card (change 2)", () => {
       <TakesStrip projectId="abc" takes={[draftTake, take("t2")]} activeId="t2" onPick={noop} target={{ width: 1280, height: 720 }} />,
     );
     expect(html.match(/quality-tag--mini/g)).toHaveLength(1);
-    expect(html).toContain("Picture 1, clip 1 · Draft 640 x 384");
-    expect(html).toContain("made at 640 x 384");
+    expect(html).toContain("Picture 1, clip 1 · Draft 640 × 384");
+    expect(html).toContain("made at 640 × 384");
   });
 });
 
@@ -108,7 +108,7 @@ describe("failures on the shot card (change 5)", () => {
       status: "failed", failure: "CUDA error: out of memory", onFailureAction: noop,
     });
     expect(html).toContain("There was not enough free memory to make this shot at this size.");
-    expect(html).toContain("Make it at draft size (640 x 384)");
+    expect(html).toContain("Make it at draft size (640 × 384)");
     expect(html).not.toContain("Try again or edit the prompts");
     expect(html.match(/shot-card__failed-actions"><button/g)).toHaveLength(1);
     expect(html).toMatch(/<details class="debug-details"><summary>Details<\/summary><pre>CUDA error: out of memory<\/pre>/);
@@ -260,8 +260,8 @@ describe("run bar: sizes, one primary, More ways to make (changes 2 and 11)", ()
 
   it("states the draft-or-final choice in sizes and time", () => {
     const html = bar();
-    expect(html).toContain("Drafts first: 640 x 384 · about 4 min · half size, to choose the shots you like. You then make those full size.");
-    expect(html).toContain("Straight to final: 1280 x 720 · about 38 min · peak 12 GB of 24 GB");
+    expect(html).toContain("Drafts first: 640 × 384 · about 4 min · half size, to choose the shots you like. You then make those full size.");
+    expect(html).toContain("Straight to final: 1280 × 720 · about 38 min · peak 12 GB of 24 GB");
   });
 
   it("has one primary button and puts the other ways under More ways to make", () => {
@@ -289,7 +289,7 @@ describe("run bar: sizes, one primary, More ways to make (changes 2 and 11)", ()
     const html = bar({ missing: 0, kept: 2, finalShots: 2 });
     expect(html.match(/class="primary-button"/g)).toHaveLength(1);
     expect(html.split('<details class="run-bar__more">')[0]).toMatch(/class="primary-button"[^>]*>Final pass on 2 chosen shots/);
-    expect(html).toContain("The final pass makes the chosen shots again at 1280 x 720, then their clips.");
+    expect(html).toContain("The final pass makes the chosen shots again at 1280 × 720, then their clips.");
     expect(bar({ missing: 0, kept: 0, finalShots: 0 })).not.toContain("primary-button");
   });
 

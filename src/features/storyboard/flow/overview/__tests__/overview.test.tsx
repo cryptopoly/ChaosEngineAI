@@ -62,7 +62,7 @@ describe("Overview logic", () => {
     expect(lengthText(t, 300)).toBe("5 min");
   });
 
-  it("marks a line Measured only when the backend measured it, and music always Estimated", () => {
+  it("marks a line Measured only when it was timed on this computer", () => {
     const rows = timeRows({
       shots: 3, seconds: 12, musicSeconds: 22, music: { seconds: 40 },
       pictures: estimate({ what: "still", stillSeconds: 60, basis: "measured" }),
@@ -81,24 +81,48 @@ describe("Overview logic", () => {
     const rows = timeRows({
       shots: 0, seconds: 30, musicSeconds: 40, music: "none", pictures: null, draftClips: null, fullClips: null,
     });
-    expect(rows[0].figure.why).toBe("no-shots");
     expect(rows[3].figure).toEqual({ seconds: 0, measured: false, why: "none" });
     expect(sumFigures([{ seconds: 10, measured: true }, rows[3].figure])).toEqual({ seconds: 10, measured: true });
     const missing = timeRows({ shots: 2, seconds: 8, musicSeconds: 18, music: null, pictures: estimate({ stillSeconds: null, missing: ["image"] }), draftClips: null, fullClips: null });
     expect(missing[0].figure.why).toBe("no-model");
     expect(timeTotals(missing).draft.seconds).toBeNull();
   });
+
+  it("a total that leaves a line out is the least it takes, and is never Measured (ST-12)", () => {
+    const rows = timeRows({
+      shots: 3, seconds: 12, musicSeconds: 22, music: { seconds: 40, measured: true },
+      pictures: estimate({ what: "still", stillSeconds: 60, basis: "measured" }), draftClips: null, fullClips: estimate({ clipSeconds: 600, basis: "measured" }),
+    });
+    expect(timeTotals(rows)).toEqual({ draft: { seconds: 100, measured: false, partial: true }, full: { seconds: 700, measured: true } });
+    const html = renderToStaticMarkup(<TimeTable rows={rows} draftSize={null} fullSize={{ width: 1920, height: 1080 }} musicModel={null} />);
+    expect(html).toMatch(/data-row="total-draft">.*?at least 1 min 40 s/);
+    expect(html).toMatch(/data-row="total-full">.*?>11 min 40 s/);
+  });
+
+  it("an attached song leaves no music to make", () => {
+    const rows = timeRows({ shots: 3, seconds: 12, musicSeconds: 22, music: "song", pictures: estimate({ what: "still", stillSeconds: 60 }), draftClips: estimate({ clipSeconds: 40 }), fullClips: null });
+    expect(timeTotals(rows).draft).toEqual({ seconds: 100, measured: false });
+    const html = renderToStaticMarkup(<TimeTable rows={rows} draftSize={null} fullSize={{ width: 1920, height: 1080 }} musicModel={null} />);
+    expect(html).toContain("The attached song: nothing to make");
+    expect(html).not.toContain("Music times come from");
+  });
 });
 
 describe("What it takes", () => {
-  it("before the shots: counts the template's shots, and a film with no length waits for one (polish review n16, B1533 m13)", () => {
-    const rows = timeRows({ shots: 0, seconds: 0, musicSeconds: 10, music: null, pictures: null, draftClips: null, fullClips: null, plannedShots: 10 });
-    expect(rows[0].count).toBe(10);
+  it("before the shots: the times are for the planned ones, and a film with no length waits for one (polish review n16, B1533 m13, ST-20)", () => {
+    const size = { draftSize: null, fullSize: { width: 1920, height: 1080 }, musicModel: null };
+    const none = timeRows({ shots: 0, seconds: 0, musicSeconds: 0, music: null, pictures: null, draftClips: null, fullClips: null });
     // Nothing is known yet: one sentence instead of a table of lines that each wait (STUDIO-7).
-    const html = renderToStaticMarkup(<TimeTable rows={rows} noLength draftSize={null} fullSize={{ width: 1920, height: 1080 }} musicModel={null} />);
-    expect(html).toContain("The times show here once the film has a length and its shots are written.");
-    expect(html).not.toContain("Once the film has a length");
-    expect(html).not.toContain("10 s of music");
+    const html = renderToStaticMarkup(<TimeTable rows={none} noLength {...size} />);
+    expect(html).toContain("The times show here once the film has a length.");
+    expect(html).not.toContain("<table");
+    const waiting = timeRows({ shots: 10, seconds: 50, musicSeconds: 60, music: null, pictures: null, draftClips: null, fullClips: null });
+    expect(waiting[0].count).toBe(10);
+    expect(renderToStaticMarkup(<TimeTable rows={waiting} loading planned={10} {...size} />)).toContain("Working it out…");
+    const priced = timeRows({ shots: 10, seconds: 50, musicSeconds: 60, music: { seconds: 40 }, pictures: estimate({ stills: 10, stillSeconds: 60 }), draftClips: estimate({ clipSeconds: 90 }), fullClips: null });
+    const table = renderToStaticMarkup(<TimeTable rows={priced} planned={10} {...size} />);
+    expect(table).toContain("the times are for 10 planned shots");
+    expect(table).toContain("50 s of draft clips");
   });
 
   it("shows every line with its time and its Measured or Estimated mark", () => {
@@ -117,6 +141,9 @@ describe("What it takes", () => {
     expect(html.match(/>Measured</g)).toHaveLength(2);
     expect(html).toContain(">Estimated<");
     expect(html).toContain("All of it");
+    expect(html).not.toContain("come on top");
+    const left = renderToStaticMarkup(<TimeTable rows={rows} referencesLeft draftSize={null} fullSize={{ width: 1920, height: 1080 }} musicModel={null} />);
+    expect(left).toContain("Style and cast pictures still to make come on top.");
   });
 });
 
@@ -145,6 +172,19 @@ describe("Your film", () => {
     // The same five sizes New project offers (review m4).
     expect([...html.matchAll(/class="preset-pill-label">([^<]+)</g)].map((m) => m[1]).slice(0, 5)).toEqual(["480p", "720p", "1080p", "1440p", "4K"]);
     expect(html).toContain("Frame rate");
+  });
+
+  it("asks for the film's title where a card would show a description (ST-15)", () => {
+    const card = (name: string, titleAsk: unknown, over: Record<string, unknown> = {}) => renderToStaticMarkup(
+      <FilmCard story={{ ...story, guide: { titleAsk } } as unknown as UseStoryboardResult} project={{ ...project, name, ...over } as StoryboardProject}
+        ready={null} onUseSize={vi.fn()} onFormat={vi.fn()} />,
+    );
+    expect(card("A 20 second trailer", { cards: ["endCard"], on: false })).toContain("Give the film its title here and it goes on the card.");
+    expect(card("A 20 second trailer", { cards: ["endCard"], on: true })).toContain("A title card shows this name. Give the film its title here.");
+    // Named from the brief's own words, and on the end card.
+    expect(card("A fox crosses a frozen lake", null, { export: { endCard: true } })).toContain("The end card shows this name, taken from your brief.");
+    expect(card("A fox crosses a frozen lake", null)).not.toContain("title-ask");
+    expect(card("Fox at Dawn", null, { export: { endCard: true } })).not.toContain("title-ask");
   });
 
   it("shows Other with the length when the film's length is not one of the choices", () => {

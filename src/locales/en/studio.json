@@ -1876,7 +1876,7 @@
       "automaticFast": "Automatic: fastest ({name})",
       "automaticLook": "Automatic: keeps a character's look ({name})",
       "automaticQuality": "Automatic: best quality ({name})",
-      "stillTime": "{name}: about {time} per still at {width} x {height}"
+      "stillTime": "{name}: about {time} per still at {width} × {height}"
     },
     "editor": {
       "discard": "Discard changes",
@@ -2058,10 +2058,10 @@
       "draftTimed": "Make drafts · about {time}",
       "withClips": "Drafts with clips",
       "draftPer": "About {time} per draft.",
-      "draftTitleChoose": "Quick stills with {model} at {width} x {height}. Choose the shots you like for final, then run the final pass.",
+      "draftTitleChoose": "Quick stills with {model} at {width} × {height}. Choose the shots you like for final, then run the final pass.",
       "finalChosenTimed": "Final pass on {n, plural, one {# chosen shot} other {# chosen shots}} · about {time}",
       "finalChosen": "Final pass on {n, plural, one {# chosen shot} other {# chosen shots}}",
-      "finalChosenTitle": "Makes each chosen shot again with {model} at {width} x {height}, then its clip from the new still.",
+      "finalChosenTitle": "Makes each chosen shot again with {model} at {width} × {height}, then its clip from the new still.",
       "chooseHint": "Use Choose for final on a shot to put it in the final pass."
     },
     "preview": {
@@ -2448,7 +2448,6 @@
         "review": "You review the cut first; nothing is made yet.",
         "cutAgain": "Cut the song again"
       },
-      "cutSongIntoShots": "Cut the song into shots",
       "lipSyncRange": "A shot of {min} s or more can lip-sync. Its clip lasts {clipMin} to {clipMax} s: a shot shorter than {clipMin} s gets silent room to fill it.",
       "noteRough": "Tempo, beats and sections are estimated from onsets and loudness; check them by ear and edit the sections if needed.",
       "noteHint": "The tempo is the one the Music library track was made at; beats are placed on it.",
@@ -2464,7 +2463,19 @@
       "putBack": "Put it back",
       "retry": "Retry",
       "keepLatest": "Keep the latest",
-      "discard": "Discard my text"
+      "discard": "Discard my text",
+      "other": {
+        "title": "This text also changed elsewhere",
+        "note": "Your words stay in the field and are saved. The other text:",
+        "use": "Use this text",
+        "keepMine": "Keep mine"
+      },
+      "changed": "The text has changed since you typed yours.",
+      "left": "The page closed before it was saved.",
+      "tooLong": "It is too long: at most {n, number} characters fit.",
+      "tooMany": "There are already {n} here, the most there can be.",
+      "now": "Now",
+      "yours": "Yours, not saved"
     },
     "chip": {
       "noCharacterTitle": "No character is in this shot, so its picture is made without one. Open the shot to add one.",
@@ -3548,7 +3559,8 @@
       "offline": "Start is off until the app's engine answers.",
       "short": "Write a few more words to start."
     },
-    "openHint": "Opens the film's Overview with your words as its brief. Nothing renders until you ask."
+    "openHint": "Opens the film's Overview with your words as its brief. Nothing renders until you ask.",
+    "unnamed": "A film"
   },
   "lead": {
     "backToFilm": "Back to {film}",
@@ -3939,7 +3951,9 @@
       "whyLead": "Do the rest is running",
       "whyWriter": "Needs a chat model",
       "redoAsk": "Write every shot again?",
-      "redoLoses": "What was made for the shots you have leaves the film with them: {pictures, plural, =0 {no picture} one {# picture} other {# pictures}} and {clips, plural, =0 {no clip} one {# clip} other {# clips}}. Undo brings everything back."
+      "redoLoses": "What was made for the shots you have leaves the film with them: {pictures, plural, =0 {no picture} one {# picture} other {# pictures}} and {clips, plural, =0 {no clip} one {# clip} other {# clips}}. Undo brings everything back.",
+      "nowLocked": "Shot {n} is locked.",
+      "nowUnlocked": "Shot {n} is unlocked."
     },
     "timeline": {
       "automatic": "Automatic",
@@ -4069,7 +4083,6 @@
         "draftClips": "Draft clips",
         "fullClips": "Full-size clips",
         "music": "Music",
-        "noShots": "Once the shots are written",
         "noModel": "Not known: no model installed",
         "unknown": "Not known yet",
         "measured": "Measured",
@@ -4082,10 +4095,13 @@
         "note": "Measured: from the takes this project already made on this computer. Estimated: worked out, not yet timed here.",
         "musicNote": "Music times come from the model's own figures.",
         "noLength": "Once the film has a length",
-        "waitLength": "The times show here once the film has a length and its shots are written.",
+        "waitLength": "The times show here once the film has a length.",
         "waitModel": "Not known yet: no picture or clip model is installed. The times show here once one is.",
-        "waitShots": "The times show here once the shots are written.",
-        "waitTimes": "Not known yet. The times show here once the models are timed or estimated."
+        "waitTimes": "Not known yet. The times show here once the models are timed or estimated.",
+        "pricing": "Working it out…",
+        "atLeast": "at least {time}",
+        "songMusic": "The attached song: nothing to make",
+        "planned": "No shot is written yet: the times are for {n, plural, one {# planned shot} other {# planned shots}}."
       },
       "glance": {
         "title": "The film so far",
@@ -4111,7 +4127,10 @@
         "otherRange": "A film is 5 to 600 seconds long.",
         "size": "Size",
         "sizeNote": "What this computer can make with the clips model. {width} × {height}.",
-        "lengthUnset": "No length chosen: the shots run {length}."
+        "lengthUnset": "No length chosen: the shots run {length}.",
+        "titleWanted": "The brief asks for a title card. Give the film its title here and it goes on the card.",
+        "titleOnCard": "A title card shows this name. Give the film its title here.",
+        "titleFromBrief": "The end card shows this name, taken from your brief. Change it here if the film has another title."
       },
       "template": {
         "title": "Shot list",
@@ -4181,7 +4200,11 @@
         "noPicture": "{n, plural, one {Shot {shots} has a clip made from words alone, with no shot picture,} other {Shots {shots} have clips made from words alone, with no shot picture,}} so the cast and style pictures were not used there: faces and places can change. Make their pictures, then their clips again.",
         "unheard": "{n, plural, one {Shot {shots} may not say its lines:} other {Shots {shots} may not say their lines:}} the clip was made twice and its words were still not heard right. On Clips, speak them with a voice instead or remake the clip.",
         "unsurePictures": "{n, plural, one {The picture of shot {shots} may not match its words or the picture model.} other {The pictures of shots {shots} may not match their words or the picture model.}} On Pictures, make a new one or keep it.",
-        "smaller": "{n, plural, one {# clip was} other {# clips were}} made at {sizes}, before the film was set to {width} × {height}. Make them at full size, or export as they are."
+        "smaller": "{n, plural, one {# clip was} other {# clips were}} made at {sizes}, before the film was set to {width} × {height}. Make them at full size, or export as they are.",
+        "lengthCards": "Title and end cards add {length}.",
+        "silentLines": "{n, plural, one {# line has no voice, so it is silent in the film.} other {# lines have no voice, so they are silent in the film.}}",
+        "noTitle": "The brief asks for a title card, and the film has no title yet, so the card is left out. Name the film on Overview.",
+        "noTitleOn": "A title card shows \"{text}\", which says what the film is, not its title. Name the film on Overview."
       },
       "level": {
         "stop": "Stops the export:",
@@ -4270,7 +4293,8 @@
       "goClips": "Go to Clips",
       "noWordsNote": "{n, plural, one {Shot {shots} has no words yet, so Make leaves it out.} other {Shots {shots} have no words yet, so Make leaves them out.}}",
       "lockedNote": "{n, plural, one {# locked shot has no picture: Make leaves it out.} other {# locked shots have no picture: Make leaves them out.}}",
-      "writeWords": "Write the words"
+      "writeWords": "Write the words",
+      "referencesOnTop": "Style and cast pictures still to make come on top."
     },
     "clips": {
       "row": {
@@ -4388,7 +4412,11 @@
         "voicesPicked": "picked when the lines are spoken",
         "soundModel": "Sound",
         "inClip": "{n, plural, one {# line is said} other {# lines are said}} in the clips by the people in the picture, in their own voices; only the Narrator's lines and lines said off screen are spoken by a voice.",
-        "reading": "Reading what is left to do…"
+        "reading": "Reading what is left to do…",
+        "musicWorkPlain": "makes the music and places it",
+        "totalAtLeast": "at least {time}",
+        "totalAtLeastPlus": "at least {time}, plus the writing",
+        "notCounted": "Not counted, as the time is not known: {steps}."
       },
       "name": "Do the rest",
       "needsBrief": "Write the brief on Overview first: the rest is made from it.",
@@ -4448,7 +4476,8 @@
         "pastEnd": "{n, plural, one {# spoken line runs} other {# spoken lines run}} past the end of the film, so {seconds} s of speech is cut off. Shorten the lines on Shots, or make those clips again: a clip made again grows to fit its lines, up to 8 s.",
         "pastShot": "The lines of {n, plural, one {# shot run on past its end} other {# shots run on past their end}} and are heard over the next shot. Shorten the lines on Shots, or make those clips again: a clip made again grows to fit its lines, up to 8 s."
       },
-      "inClip": "Said in the clip"
+      "inClip": "Said in the clip",
+      "said": "{who}: {words}"
     },
     "checks": {
       "label": "Before it is made",

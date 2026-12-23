@@ -443,6 +443,25 @@ test("takes: a shot's picture is in the film, its clip is missing; locking it le
   await expect(page.getByText("1 shot without a clip is locked.")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Make a clip for/ })).toHaveCount(0);
   await expect(page.locator("[data-shot-row]").first()).toContainText("Shot 1 is locked. Unlock it in Shots to make clips.");
+
+  // Shots unlocks it, by keyboard, while the shot's words stay closed (FE-1); Clips then offers its clip again.
+  await openProjectTab(page, "Shots");
+  await expect(page.getByLabel("What we see in shot 1")).toBeDisabled();
+  await page.getByRole("button", { name: "Unlock this shot" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("What we see in shot 1")).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Unlock this shot" })).toHaveCount(0);
+  // The control keeps the focus, now to lock it again, and the change is said.
+  const again = page.getByRole("button", { name: "Lock this shot", exact: true });
+  await expect(again).toBeFocused();
+  await expect(page.locator("[data-shot-id]").first().getByRole("status").filter({ hasText: "Shot 1 is unlocked." })).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Unlock this shot" })).toBeFocused();
+  await expect(page.locator("[data-shot-id]").first().getByRole("status").filter({ hasText: "Shot 1 is locked." })).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  await expect(again).toBeFocused();
+  await openProjectTab(page, "Clips");
+  await expect(page.getByRole("button", { name: "Make a clip for the 1 shot without one" })).toBeEnabled();
 });
 
 test("no video model installed: Make is held and says why (FU-474)", async ({ page, request }) => {
@@ -563,7 +582,7 @@ test("Export tab: forced AI tag for a cloned voice, estimate strip, Film list an
   await expect(panel.getByText(/Upscaled from 1280 × 720 to 3840 × 2160 at export/)).toBeVisible();
   await upscale.getByRole("radio", { name: "Same size" }).click();
   await expect(panel.getByText(/Upscaled from/)).toHaveCount(0);
-  await expect(panel.getByText("Estimate: unknown until the first run")).toBeVisible();
+  await expect(panel.getByText(/until the first run/)).toHaveCount(0);
   // "Ready to export?" became Export's one check list, "Check" (studio flow, WP7).
   const ready = page.getByRole("region", { name: "Check" });
   await expect(ready.getByRole("heading", { name: "Check" })).toBeVisible();

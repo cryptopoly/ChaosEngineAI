@@ -25,6 +25,7 @@ import {
   timesN,
   type PictureChoice,
 } from "./pictures/makingLogic";
+import { referencesLeft } from "./overview/filmPrice";
 import { basisText, ProgressLine, RunStrip, TimeLine } from "./pictures/parts";
 import { PictureRow } from "./pictures/PictureRow";
 import { ShotOverlays, useShotRequests, type Overlay } from "./pictures/ShotOverlays";
@@ -141,6 +142,8 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
               : t("flow.pictures.timeWhat", { defaultValue: "{n, plural, one {# picture} other {# pictures}}", n: missing.length })} />
         ) : null}
         <p className="muted-text">
+          {missing.length > 0 && !clockInBar && referencesLeft(project)
+            ? `${t("flow.pictures.referencesOnTop", { defaultValue: "Style and cast pictures still to make come on top." })} ` : ""}
           {target
             ? t("flow.pictures.oneModel", { defaultValue: "Every picture is made with the film's picture model at {width} × {height}, and uses the style and cast pictures shown on its row.", width: target.width, height: target.height })
             : t("flow.pictures.oneModelPlain", { defaultValue: "Every picture is made with the film's picture model at the film's size, and uses the style and cast pictures shown on its row." })}

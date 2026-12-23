@@ -208,12 +208,12 @@ describe("the other cards", () => {
 
 
   it("picture and sound: clip sound and the end title", () => {
-    const off = renderToStaticMarkup(<PictureSoundCard project={project()} disabled={false} onClipSound={noop} onEndTitle={noop} />);
+    const off = renderToStaticMarkup(<PictureSoundCard story={{} as never} project={project()} disabled={false} onClipSound={noop} onEndTitle={noop} />);
     expect(off).toContain("The clips keep their own sound");
     expect(off).toContain("Show the title at the end");
     expect(off).not.toContain("Shown for");
     const on = renderToStaticMarkup(
-      <PictureSoundCard project={project({ export: { ...project().export, endCard: true, cardSeconds: 3 } })} disabled={false} onClipSound={noop} onEndTitle={noop} />,
+      <PictureSoundCard story={{} as never} project={project({ export: { ...project().export, endCard: true, cardSeconds: 3 } })} disabled={false} onClipSound={noop} onEndTitle={noop} />,
     );
     expect(on).toContain("Shown for 3 s after the last shot");
     expect(on).toContain('placeholder="The Gate"');

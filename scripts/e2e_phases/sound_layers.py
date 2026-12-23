@@ -14,14 +14,16 @@ from __future__ import annotations
 
 from typing import Any
 
+from e2e_phases.clean_up import removes_projects
 from e2e_phases.studio_flow import _Api
-from e2e_phases.studio_flow_rest import _delete
 
 
-def check(suite: Any):
+@removes_projects
+def check(suite: Any, made: list[str]):
     api = _Api(suite)
     try:
         pid = api.create("e2e sound layers")
+        made.append(pid)
         base = f"/api/storyboard/projects/{pid}"
         api.op("add_reference", {"kind": "place", "name": "Pier", "description": "A wooden pier at night."})
         api.op("add_reference", {"kind": "place", "name": "Cabin", "description": "A small cabin by a stove."})
@@ -83,5 +85,3 @@ def check(suite: Any):
         return "pass", "", detail
     except RuntimeError as exc:
         return "fail", str(exc), {}
-    finally:
-        _delete(api)

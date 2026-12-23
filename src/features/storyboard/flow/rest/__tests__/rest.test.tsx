@@ -24,7 +24,8 @@ import { leadSentence } from "../../../lead/LeadStatusLine";
 import { leadStatus } from "../../../lead/leadStatus";
 import type { UseLeadResult } from "../../../lead/useLead";
 import { DoTheRest, WriterChip } from "../DoTheRest";
-import { GUESSED_CAST, LINE_SECONDS, plannedShots, priceRow, RestDialog, restTotal } from "../RestDialog";
+import { GUESSED_CAST, plannedShots } from "../../overview/filmPrice";
+import { LINE_SECONDS, priceRow, RestDialog, restTotal } from "../RestDialog";
 import { isWriterPick, linesSecondsPer, restControl, restHours, restNeeds, restProblems, restRows, restVoiceNames } from "../restLogic";
 
 const t = ((key: string, options: Record<string, unknown> = {}) =>
@@ -266,27 +267,28 @@ describe("the confirm dialog", () => {
       ...film, plan: { brief: "Ada and Felix take a swarm.", filmSeconds: 10 }, shots: [],
       references: { styles: [], characters: [], places: [] },
     } as unknown as StoryboardProject;
-    expect(plannedShots(bare)).toEqual({ shots: 2, seconds: 5, refs: 1 + GUESSED_CAST });
+    expect(plannedShots(bare)).toEqual({ shots: 2, seconds: 5, refs: GUESSED_CAST });
     const rows = restRows(allTodo, bare, 20);
     expect(rows.map((row) => row.work.kind)).toEqual(["describeStyle", "writeCast", "writeShots", "pictures", "clips", "music"]);
     const times = await Promise.all(rows.map((row) => priceRow(row, bare)));
     expect(times.map((time) => time?.seconds ?? null)).toEqual([40, 80, null, 80, 150, 72]);
-    expect(batch).toHaveBeenCalledWith("p1", { what: "still", planned: { shots: 2, seconds: 5, refs: 3 } });
-    expect(batch).toHaveBeenCalledWith("p1", { what: "clip", draft: true, planned: { shots: 2, seconds: 5 } });
+    expect(batch).toHaveBeenCalledWith("p1", { what: "still", draft: false, planned: { shots: 2, seconds: 5, refs: 2 } });
+    expect(batch).toHaveBeenCalledWith("p1", { what: "clip", draft: true, planned: { shots: 2, seconds: 5, refs: 2 } });
     expect(music).toHaveBeenCalledWith("ace", 20, 1, undefined, null, true);
-    expect(restTotal(rows, times)).toEqual({ seconds: 422, plus: true });
+    expect(restTotal(rows, times)).toEqual({ seconds: 422, writing: true, unknown: [] });
     vi.restoreAllMocks();
   });
 
-  it("adds the writing to the total only when the writer has work or a step has no price", () => {
+  it("adds the writing to the total only when the writer has work, and names the steps with no price (ST-12)", () => {
     const renders = [
       { step: "style", work: { kind: "pick", step: "style", n: 1 } },
       { step: "pictures", work: { kind: "pictures", shotIds: ["a"] } },
     ] as never;
-    expect(restTotal(renders, [null, { seconds: 50, measured: true }])).toEqual({ seconds: 50, plus: false });
+    expect(restTotal(renders, [null, { seconds: 50, measured: true }])).toEqual({ seconds: 50, writing: false, unknown: [] });
     expect(restTotal(renders, [null, null])).toBeNull();
-    const unknownClips = [...(renders as unknown[]), { step: "clips", work: { kind: "clips", draftIds: ["a"], fullIds: [] } }] as never;
-    expect(restTotal(unknownClips, [null, { seconds: 50, measured: true }, null])).toEqual({ seconds: 50, plus: true });
+    const clips = { step: "clips", work: { kind: "clips", draftIds: ["a"], fullIds: [] } };
+    const unknownClips = [...(renders as unknown[]), clips] as never;
+    expect(restTotal(unknownClips, [null, { seconds: 50, measured: true }, null])).toEqual({ seconds: 50, writing: false, unknown: [clips] });
   });
 });
 
@@ -306,7 +308,7 @@ describe("the dialog's lines and voices (polish review M8)", () => {
     const silent = { step: "timeline", work: { kind: "lines", n: 3, speech: "No voice is ready." } } as never;
     expect(await priceRow(silent, film)).toBeNull();
     expect(restTotal([silent, { step: "pictures", work: { kind: "pictures", shotIds: ["a"] } }] as never, [null, { seconds: 50, measured: true }]))
-      .toEqual({ seconds: 50, plus: false });
+      .toEqual({ seconds: 50, writing: false, unknown: [] });
     expect(state).toHaveBeenCalledTimes(1);
     vi.restoreAllMocks();
   });

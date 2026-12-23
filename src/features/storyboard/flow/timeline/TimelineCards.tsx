@@ -69,6 +69,7 @@ export function TimelineCards({ story, project, ctx, onOpenMusicModels, onOpenVo
   return (
     <div className="flow-timeline__cards">
       <PictureSoundCard
+        story={story}
         project={project}
         disabled={ctx.disabled}
         onClipSound={(on) => {

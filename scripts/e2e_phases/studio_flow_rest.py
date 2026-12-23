@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from e2e_phases.clean_up import delete_project, removes_projects
 from e2e_phases.studio_flow import _Api, _own_pictures
 
 def _states(lead: dict[str, Any]) -> dict[str, str]:
@@ -24,21 +25,20 @@ def _states(lead: dict[str, Any]) -> dict[str, str]:
 
 
 def _delete(api: _Api) -> None:
-    """Delete at the project's current revision (the run's picks moved it on since the last op)."""
-    if not api.project:
-        return
-    pid = api.project["id"]
-    code, body = api.call("GET", f"/api/storyboard/projects/{pid}")
-    revision = ((body or {}).get("project") or {}).get("revision") if code == 200 else None
-    if revision is not None:
-        api.call("DELETE", f"/api/storyboard/projects/{pid}?revision={revision}")
+    """Delete the project at the end of a check; raises when it stays. That hides a reason the check already had: use
+    ``clean_up.removes_projects`` to report both, the check's own first."""
+    left = delete_project(api.suite, api.project["id"]) if api.project else None
+    if left:
+        raise RuntimeError(left)
 
 
-def check(suite: Any):
+@removes_projects
+def check(suite: Any, made: list[str]):
     api = _Api(suite)
     other = _Api(suite)
     try:
         pid = api.create("e2e do the rest")
+        made.append(pid)
         base = f"/api/storyboard/projects/{pid}/lead"
         api.op("set_plan", {"brief": "A lighthouse keeper keeps the light on through a storm.", "filmSeconds": 30})
         api.op("add_reference", {"kind": "style", "name": "Look", "description": "foggy blue dawn, soft light"})
@@ -72,7 +72,7 @@ def check(suite: Any):
                 return "fail", f"a refused start should pick nothing: style {style.get('picked')}, cast {char.get('picked')}, marks {picks}", {}
             detail["refusedBeforePicks"] = True
 
-        other.create("e2e do the rest, no cast")
+        made.append(other.create("e2e do the rest, no cast"))
         other.op("set_flow", {"styleSkipped": True})
         code, unskipped = other.call("GET", f"/api/storyboard/projects/{other.project['id']}/lead")
         want = "todo" if loaded else "skipped"  # the writer suggests a cast only with a chat model to write it
@@ -87,6 +87,3 @@ def check(suite: Any):
         return "pass", "", detail
     except RuntimeError as exc:
         return "fail", str(exc), {}
-    finally:
-        _delete(api)
-        _delete(other)

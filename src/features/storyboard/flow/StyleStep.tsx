@@ -5,13 +5,13 @@
  * others" drops the rest. A picture dropped or pasted on the step is added as your own; each picture opens large.
  * Under the pictures: the colours read from the picked one, and how shots use the style. The step may be skipped.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { storyboardOps } from "../../../api";
 import { PaletteSwatches } from "../PaletteSwatches";
 import { ReferenceImagePicker } from "../ReferenceImagePicker";
 import { StyleUseField } from "../StyleUseField";
-import { useRefWords } from "./cast/useRefWords";
+import { useTypedText } from "./useTypedText";
 import type { FlowStepProps } from "./stepProps";
 import { describeError, useWriter, useWriterOff } from "./style/useWriter";
 import { writeStyleWords } from "./style/candidatesApi";
@@ -27,7 +27,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
   const [count, setCount] = useState<number>(DEFAULT_COUNT);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const words = useRefWords(style?.description ?? "", style?.id ?? null);
+  const words = useTypedText({ story, id: "style:words", value: style?.description ?? "" });
   const job = useCandidateJob(story, project.id, style?.id ?? null, count);
   const writer = useWriter();
   const noWriter = useWriterOff(project.id, deps.chat);
@@ -40,13 +40,19 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
   const inUse = inUseImage(style);
   const palette = style?.palette ?? [];
 
-  /** The style reference, made with the words when the film has none yet; its id, or null when that failed. */
-  async function ensureStyle(text: string): Promise<string | null> {
-    if (style) return style.id;
+  /** One at a time: a second click or drop meanwhile gets the same style. */
+  const making = useRef<Promise<string | null> | null>(null);
+  const ensureStyle = () => (making.current ??= makeStyle().finally(() => { making.current = null; }));
+
+  /** The style reference with the words in it, made when the film has none yet; its id, or null when that failed. */
+  async function makeStyle(): Promise<string | null> {
+    const saved = await words.save();
+    const found = saved ? filmStyle(saved) : style;
+    if (found || !saved) return found?.id ?? null;
     let id: string | null = null;
     try {
       const ok = await story.call?.(async (projectId, revision) => {
-        const payload = await storyboardOps.addReference(projectId, revision, { kind: "style", name: "", description: text });
+        const payload = await storyboardOps.addReference(projectId, revision, { kind: "style", name: "" });
         id = payload.project.references.styles?.[0]?.id ?? null;
         return payload;
       });
@@ -57,32 +63,21 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
     }
   }
 
-  async function saveWords(text: string): Promise<string | null> {
-    const id = await ensureStyle(text);
-    if (!id) return null;
-    if (style && text !== style.description && !(await story.op("edit_reference", { refId: id, description: text }))) return null;
-    words.saved(text);
-    return id;
-  }
-
   async function write() {
     const answer = await writer.run(() => writeStyleWords(project.id));
-    if (answer) {
-      words.set(answer.text);
-      await saveWords(answer.text);
-    }
+    if (answer) words.put(answer.text);
   }
 
   async function make() {
     setProblem(null);
-    const text = words.value.trim();
+    const text = words.text.trim();
     if (!text) return;
-    const id = await saveWords(words.value);
-    if (id) await job.start(count, text);
+    const id = await ensureStyle();
+    if (id) await job.start(count, text, id);
   }
 
   async function addOwn(source: string): Promise<boolean> {
-    const id = await ensureStyle(words.value);
+    const id = await ensureStyle();
     return id ? await story.op("add_own_candidate", { refId: id, source }) : false;
   }
 
@@ -91,7 +86,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
   const makeLabel = made
     ? t("flow.style.makeMore", { defaultValue: "Make {count} more", count })
     : t("flow.style.make", { defaultValue: "Make {count} pictures", count });
-  const noWords = !words.value.trim();
+  const noWords = !words.text.trim();
   const full = style !== null && roomFor(style) < count;
 
   return (
@@ -108,14 +103,11 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
           <textarea
             className="text-area"
             rows={5}
-            value={words.value}
+            {...words.field}
             placeholder={t("flow.style.wordsPlaceholder", { defaultValue: "Materials, light, colours, film stock, era." })}
-            onChange={(event) => words.set(event.target.value)}
-            onBlur={() => {
-              if (words.dirty) void saveWords(words.value);
-            }}
           />
         </label>
+        {words.notice}
         <div className="flow-refs__actions">
           <WriterButton label={t("flow.style.write", { defaultValue: "Write it from the brief" })} busy={writer.busy} off={noWriter} onClick={() => void write()} />
           {noWriter ? <span className="muted-text">{noWriter}</span> : null}

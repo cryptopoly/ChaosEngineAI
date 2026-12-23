@@ -1876,7 +1876,7 @@
       "automaticFast": "自动：最快（{name}）",
       "automaticLook": "自动：保持角色外观（{name}）",
       "automaticQuality": "自动：最佳质量（{name}）",
-      "stillTime": "{name}：{width} x {height} 下每张静帧约 {time}"
+      "stillTime": "{name}：{width} × {height} 下每张静帧约 {time}"
     },
     "editor": {
       "discard": "放弃更改",
@@ -2058,10 +2058,10 @@
       "draftTimed": "制作草稿 · 约 {time}",
       "withClips": "带片段的草稿",
       "draftPer": "每个草稿约 {time}。",
-      "draftTitleChoose": "用 {model} 以 {width} x {height} 快速生成静帧。选出你喜欢的镜头加入定稿，然后运行定稿渲染。",
+      "draftTitleChoose": "用 {model} 以 {width} × {height} 快速生成静帧。选出你喜欢的镜头加入定稿，然后运行定稿渲染。",
       "finalChosenTimed": "对 {n, plural, other {# 个选定镜头}} 进行定稿渲染 · 约 {time}",
       "finalChosen": "对 {n, plural, other {# 个选定镜头}} 进行定稿渲染",
-      "finalChosenTitle": "用 {model} 以 {width} x {height} 重新制作每个选定的镜头，再用新静帧生成它的片段。",
+      "finalChosenTitle": "用 {model} 以 {width} × {height} 重新制作每个选定的镜头，再用新静帧生成它的片段。",
       "chooseHint": "在镜头上使用“选入定稿”，即可把它加入定稿渲染。"
     },
     "preview": {
@@ -2448,7 +2448,6 @@
         "review": "你会先查看剪辑计划；此时还不会制作任何内容。",
         "cutAgain": "重新剪辑歌曲"
       },
-      "cutSongIntoShots": "把歌曲剪成镜头",
       "lipSyncRange": "{min} s 或更长的镜头可以做口型同步。它的片段时长为 {clipMin} 到 {clipMax} s：短于 {clipMin} s 的镜头会补上无声的空白来凑足时长。",
       "noteRough": "节奏、节拍和段落是根据起音和响度估算的；请用耳朵确认，必要时编辑段落。",
       "noteHint": "节奏取自音乐库曲目生成时的节奏；节拍按它放置。",
@@ -2464,7 +2463,19 @@
       "putBack": "放回去",
       "retry": "重试",
       "keepLatest": "保留最新内容",
-      "discard": "放弃我的文字"
+      "discard": "放弃我的文字",
+      "other": {
+        "title": "这段文字在别处也有改动",
+        "note": "你写的内容会留在输入框里并保存。另一份文字：",
+        "use": "使用这段文字",
+        "keepMine": "保留我的"
+      },
+      "changed": "你写完之后，这段文字已有改动。",
+      "left": "页面在保存之前就关闭了。",
+      "tooLong": "文字太长：最多 {n, number} 个字符。",
+      "tooMany": "这里已有 {n} 个，已达上限。",
+      "now": "现在",
+      "yours": "你的，未保存"
     },
     "chip": {
       "noCharacterTitle": "此镜头中没有角色，所以画面会在没有角色的情况下生成。打开镜头即可添加。",
@@ -3548,7 +3559,8 @@
       "offline": "应用的引擎响应前，无法开始。",
       "short": "请再多写几个字再开始。"
     },
-    "openHint": "以你写的内容作为简介，打开影片的概览。你要求之前不会渲染任何内容。"
+    "openHint": "以你写的内容作为简介，打开影片的概览。你要求之前不会渲染任何内容。",
+    "unnamed": "短片"
   },
   "lead": {
     "backToFilm": "返回 {film}",
@@ -3939,7 +3951,9 @@
       "whyLead": "“完成剩下的”正在运行",
       "whyWriter": null,
       "redoAsk": "重写所有镜头？",
-      "redoLoses": "为现有镜头制作的内容会随它们一起离开影片：{pictures} 张图片和 {clips} 个片段。撤销可全部恢复。"
+      "redoLoses": "为现有镜头制作的内容会随它们一起离开影片：{pictures} 张图片和 {clips} 个片段。撤销可全部恢复。",
+      "nowLocked": "镜头 {n} 已锁定。",
+      "nowUnlocked": "镜头 {n} 已解锁。"
     },
     "timeline": {
       "automatic": "自动",
@@ -4069,7 +4083,6 @@
         "draftClips": "草稿片段",
         "fullClips": "完整尺寸片段",
         "music": "音乐",
-        "noShots": "镜头写好后",
         "noModel": "未知：没有安装模型",
         "unknown": "暂时未知",
         "measured": "实测",
@@ -4082,10 +4095,13 @@
         "note": "实测：来自本项目在这台电脑上已生成的镜次。估算：推算得出，尚未在这里计时。",
         "musicNote": "音乐的时间来自模型自身的数据。",
         "noLength": "影片有时长后",
-        "waitLength": null,
+        "waitLength": "影片有了长度后，这里会显示所需时间。",
         "waitModel": null,
-        "waitShots": null,
-        "waitTimes": null
+        "waitTimes": null,
+        "pricing": "正在计算…",
+        "atLeast": "至少 {time}",
+        "songMusic": "使用附加的歌曲，无需生成",
+        "planned": "还没有写好的镜头：时间按计划的 {n, plural, other {# 个镜头}}计算。"
       },
       "glance": {
         "title": "影片目前的样子",
@@ -4111,7 +4127,10 @@
         "otherRange": "影片时长为 5 到 600 秒。",
         "size": "尺寸",
         "sizeNote": "这台电脑用片段模型能做的尺寸。{width} × {height}。",
-        "lengthUnset": null
+        "lengthUnset": null,
+        "titleWanted": "简介要求有标题卡。在这里给影片起标题，它就会出现在卡片上。",
+        "titleOnCard": "标题卡会显示这个名称。请在这里给影片起标题。",
+        "titleFromBrief": "片尾字幕卡会显示这个取自简介的名称。如果影片另有标题，请在这里修改。"
       },
       "template": {
         "title": "镜头列表",
@@ -4181,7 +4200,11 @@
         "noPicture": "{n, plural, other {镜头 {shots} 的片段没有镜头图片，仅凭文字生成，}}因此没有用到角色和风格图片：面孔和地点可能变化。请先生成图片，再重新生成片段。",
         "unheard": "镜头 {shots} 可能没有说出台词：片段已生成两次，台词仍未被正确听到。请在片段中改用语音朗读，或重新生成片段。",
         "unsurePictures": "{n, plural, other {镜头 {shots} 的图片可能与文字或图片模型不符。}}请在“画面”步骤制作新图片，或保留现有的。",
-        "smaller": "{n, plural, other {# 个片段}}是在影片改为 {width} × {height} 之前以 {sizes} 制作的。可以按完整尺寸重做，也可以按原样导出。"
+        "smaller": "{n, plural, other {# 个片段}}是在影片改为 {width} × {height} 之前以 {sizes} 制作的。可以按完整尺寸重做，也可以按原样导出。",
+        "lengthCards": "片头和片尾字幕卡另加 {length}。",
+        "silentLines": "{n, plural, other {# 句台词没有配音，在影片中不会有声音。}}",
+        "noTitle": "简介要求有标题卡，但影片还没有标题，因此没有加入卡片。请在概览中为影片命名。",
+        "noTitleOn": "标题卡显示“{text}”，这是对影片的描述，不是标题。请在概览中为影片命名。"
       },
       "level": {
         "stop": "会阻止导出：",
@@ -4270,7 +4293,8 @@
       "goClips": "前往片段",
       "noWordsNote": "{n, plural, other {镜头 {shots} 还没有文字，所以制作时会跳过。}}",
       "lockedNote": "{n, plural, other {# 个已锁定的镜头没有图片，制作时会跳过。}}",
-      "writeWords": "写文字"
+      "writeWords": "写文字",
+      "referencesOnTop": "尚未制作的风格和角色图片另计时间。"
     },
     "clips": {
       "row": {
@@ -4388,7 +4412,11 @@
         "voicesPicked": "说台词时选择",
         "soundModel": "声音",
         "inClip": "{n} 句台词由画面中的人物用自己的声音在片段里说出；只有旁白和画面外的台词由语音朗读。",
-        "reading": "正在读取还有哪些步骤要做…"
+        "reading": "正在读取还有哪些步骤要做…",
+        "musicWorkPlain": "生成音乐并放好",
+        "totalAtLeast": "至少 {time}",
+        "totalAtLeastPlus": "至少 {time}，另加写作时间",
+        "notCounted": "未计入（时间未知）：{steps}。"
       },
       "name": "完成剩下的",
       "needsBrief": "请先在概览中写简报:其余内容都由它生成。",
@@ -4448,7 +4476,8 @@
         "pastEnd": "{n} 句台词超出了影片结尾，{seconds} 秒语音会被截掉。请在镜头中缩短台词，或重新生成这些片段：重新生成的片段会随台词加长，最长 8 秒。",
         "pastShot": "{n} 个镜头的台词超出了镜头结尾，会压到下一个镜头上。请在镜头中缩短台词，或重新生成这些片段：重新生成的片段会随台词加长，最长 8 秒。"
       },
-      "inClip": "在片段中说出"
+      "inClip": "在片段中说出",
+      "said": "{who}：{words}"
     },
     "checks": {
       "label": "生成之前",

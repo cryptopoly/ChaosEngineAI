@@ -5,7 +5,8 @@ One place that builds, from the project and its timeline: ``quality`` (draft or 
 shot's latest failure as a code, sentence and action; ``failure.py``), ``readiness`` (the three export groups;
 ``readiness.py``), ``stages`` (the stage rail; ``stages.py``), ``cast`` (each shot's effective reference ids,
 ``cast.effective_references``) and ``length`` (what the export writes against the shots planned and the length
-asked; ``film_length``). All read-only and model-free.
+asked; ``film_length``) and ``titleAsk`` (the title cards with no title to show; ``title_ask``). All read-only and
+model-free.
 """
 
 from __future__ import annotations
@@ -44,16 +45,33 @@ def exported(folder: Path | None) -> bool:
 def film_length(project: Project) -> dict[str, Any]:
     """The film's length three ways: ``made`` is what an export writes now (the shots with a playable clip or a held
     picture, joined as the render joins them, plus the title and end cards), ``planned`` the shots' own seconds (the
-    Shots step's total), ``asked`` the length on Overview (None with no length). ``leftOut`` lists the shots the
-    export leaves out for want of a clip."""
+    Shots step's total), ``asked`` the length on Overview (None with no length). ``cards`` is the cards' part of
+    ``made``: the length asked is the film's own, so it is compared without them (ST-14). ``leftOut`` lists the shots
+    the export leaves out for want of a clip."""
     from backend_service.storyboard.timeline import compute_timeline, shot_ready
 
     made = compute_timeline(project, ready_only=True)
     cards = 0.0
     if made.shots:
         cards = project.export.cardSeconds * (int(project.export.titleCard) + int(project.export.endCard))
-    return {"made": round(made.total + cards, 1), "planned": round(sum(float(s.seconds) for s in project.shots), 1),
-            "asked": project.plan.filmSeconds, "leftOut": [s.id for s in project.shots if not shot_ready(s)]}
+    return {"made": round(made.total + cards, 1), "cards": round(cards, 1),
+            "planned": round(sum(float(s.seconds) for s in project.shots), 1), "asked": project.plan.filmSeconds, "leftOut": [s.id for s in project.shots if not shot_ready(s)]}
+
+
+def title_ask(project: Project) -> dict[str, Any] | None:
+    """The cards that need a title (ST-15): the film's name only says what is being made ("A 20 second trailer"), and
+    a card shows it (``on``) or the brief asks for one, which stays off until there is a title. None when no card is
+    concerned, it has its own words, or the brief gives the title."""
+    from backend_service.keep_going.project_state import brief_title, wants_cards
+    from backend_service.storyboard.brief_name import is_title
+
+    if is_title(project.name, project.plan.brief):
+        return None
+    wanted = [] if brief_title(project.plan.brief) else wants_cards(project.plan.brief)
+    export = project.export
+    cards = [card for card, text in (("titleCard", "titleText"), ("endCard", "endText"))
+             if (getattr(export, card) or card in wanted) and not getattr(export, text).strip()]
+    return {"cards": cards, "on": any(getattr(export, card) for card in cards)} if cards else None
 
 
 def film_key(project: Project) -> str:
@@ -106,6 +124,8 @@ def build(project: Project, timeline: Any = None, folder: Path | None = None) ->
             # B1309: each shot's effective cast (ticked references, then the in-every-shot characters it keeps)
             "cast": {shot.id: effective_references(project, shot) for shot in project.shots},
             "length": film_length(project),
+            # ST-15: a title card is asked for and the film's name is only a description (Overview and Export ask)
+            "titleAsk": title_ask(project),
             # B1548: compared with the key an export recorded, so Export says when the film changed since
             "filmKey": film_key(project),
             # D0257: spoken lines that still run past their shot or past the film's end (Timeline and Export warn)

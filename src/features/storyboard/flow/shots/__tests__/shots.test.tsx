@@ -211,6 +211,32 @@ describe("Shots step screen", () => {
   });
 });
 
+describe("a locked shot (FE-1)", () => {
+  const p = project({ shots: [shot("a", { locked: true, stillPrompt: "a gate" }), shot("b", { stillPrompt: "a lamp" })] });
+  const row = (n: number, over: { hold?: string; batch?: unknown } = {}) => renderToStaticMarkup(
+    <ShotRow story={{ ...story(p), batch: over.batch ?? null } as UseStoryboardResult} project={p} shot={p.shots[n]} number={n + 1} cap={6}
+      canAsk hold={over.hold ?? null} onModelMissing={noop} />,
+  );
+  const unlock = (html: string) => html.match(/<button[^>]*>(?:<svg(?:(?!<\/button>).)*<\/svg>)?Unlock this shot<\/button>/)?.[0] ?? null;
+  const run = (state: string, shotId: string) => ({ id: "r", what: "both", state, results: [{ shotId, kind: "clip", state: "queued" }] });
+
+  it("offers Unlock while its other controls are off; an open shot has none", () => {
+    expect(unlock(row(0))).not.toBeNull();
+    expect(unlock(row(0))).not.toContain("disabled");
+    expect(row(0)).toMatch(/aria-label="What we see in shot 1"[^>]*disabled|disabled=""[^>]*aria-label="What we see in shot 1"/);
+    expect(unlock(row(1))).toBeNull();
+  });
+
+  it("is off with the reason while the lead works or a run is making it", () => {
+    expect(unlock(row(0, { hold: "The lead is working." }))).toContain("disabled");
+    expect(row(0, { hold: "The lead is working." })).toContain("The lead is working.</span>");
+    expect(unlock(row(0, { batch: run("running", "a") }))).toContain("disabled");
+    expect(row(0, { batch: run("running", "a") })).toContain("Wait for the shots being made.");
+    expect(unlock(row(0, { batch: run("running", "b") }))).not.toContain("disabled");
+    expect(unlock(row(0, { batch: run("paused", "a") }))).not.toContain("disabled");
+  });
+});
+
 describe("Spread on the length card (review m8)", () => {
   const card = (shots: StoryboardShot[], target: number, cap: number) =>
     renderToStaticMarkup(<LengthCard story={story(project({ shots }))} shots={shots} target={target} cap={cap} actions={null} />);

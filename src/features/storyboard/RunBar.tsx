@@ -66,7 +66,7 @@ export type TFn = (key: string, options: Record<string, unknown>) => string;
 export function draftPassTitle(t: TFn, draft: StoryboardPassEstimate | null | undefined): string | undefined {
   if (!draft?.imageModel) return undefined;
   const base = t("board.passes.draftTitleChoose", {
-    defaultValue: "Quick stills with {model} at {width} x {height}. Choose the shots you like for final, then run the final pass.",
+    defaultValue: "Quick stills with {model} at {width} × {height}. Choose the shots you like for final, then run the final pass.",
     model: draft.imageModel,
     width: draft.width,
     height: draft.height,
@@ -160,7 +160,7 @@ export function RunBar(props: RunBarProps) {
         });
   const finalTitle = final?.imageModel
     ? t("board.passes.finalChosenTitle", {
-        defaultValue: "Makes each chosen shot again with {model} at {width} x {height}, then its clip from the new still.",
+        defaultValue: "Makes each chosen shot again with {model} at {width} × {height}, then its clip from the new still.",
         model: final.imageModel,
         width: final.width,
         height: final.height,

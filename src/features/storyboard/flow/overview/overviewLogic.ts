@@ -1,8 +1,8 @@
 /**
  * Overview's pure rules (studio flow, WP1): the length choices and their words, and "What it takes", the time table
- * built from the honest estimates the backend already makes (`estimate.py` through `/estimate`, music through
- * `/api/music/estimate`). A line is Measured only when every time in it came from this project's own takes on this
- * computer; music is always Estimated (its figures were timed on another computer). A line with no figure says why.
+ * built from the honest estimates the backend already makes (`estimate.py` through `/estimate`, music from
+ * `filmPrice.priceMusic`). A line is Measured only when every time in it was timed on this computer. A line with no
+ * figure says why, and a total that leaves one out says "at least" (ST-12).
  */
 import type { StoryboardEstimate } from "../../../../api/storyboard";
 import type { StoryboardQuality } from "../../../../types";
@@ -51,8 +51,10 @@ export function otherLength(filmSeconds: number | null | undefined): number | nu
 export interface TimeFigure {
   seconds: number | null;
   measured: boolean;
-  /** Why there is no figure. */
-  why?: "no-shots" | "no-model" | "none";
+  /** Why there is no figure ("none" and "song": nothing to make). */
+  why?: "no-model" | "none" | "song";
+  /** A total that leaves out a line whose time is not known. */
+  partial?: true;
 }
 
 export type TimeRowId = "pictures" | "draftClips" | "fullClips" | "music";
@@ -65,22 +67,20 @@ export interface TimeRow {
 }
 
 export interface TimeTableInput {
+  /** The shots written, else the planned ones the estimates are for (`filmPrice.plannedShots`). */
   shots: number;
   /** The shots' total length, else the asked length. */
   seconds: number;
   pictures: StoryboardEstimate | null;
   draftClips: StoryboardEstimate | null;
   fullClips: StoryboardEstimate | null;
-  /** The music estimate in seconds; "none" when the film has no music; "no-model" when no music model can run here;
-   *  null when it is not known. */
-  music: { seconds: number } | "none" | "no-model" | null;
+  /** The music's time; "none" when the film has no music; "song" when its music is the attached song; "no-model" when
+   *  no music model can run here; null when it is not known. */
+  music: { seconds: number; measured?: boolean } | "none" | "song" | "no-model" | null;
   musicSeconds: number;
-  /** Before any shot is written: the shots the shot list template will give, for the pictures' count (polish review n16). */
-  plannedShots?: number;
 }
 
-function fromEstimate(estimate: StoryboardEstimate | null, part: "stillSeconds" | "clipSeconds", shots: number): TimeFigure {
-  if (shots === 0) return { seconds: null, measured: false, why: "no-shots" };
+function fromEstimate(estimate: StoryboardEstimate | null, part: "stillSeconds" | "clipSeconds"): TimeFigure {
   if (!estimate) return { seconds: null, measured: false };
   const seconds = estimate[part] ?? null;
   if (seconds == null) return { seconds: null, measured: false, why: estimate.missing.length ? "no-model" : undefined };
@@ -88,27 +88,32 @@ function fromEstimate(estimate: StoryboardEstimate | null, part: "stillSeconds" 
 }
 
 export function timeRows(input: TimeTableInput): TimeRow[] {
-  const music: TimeFigure = input.music === "none"
-    ? { seconds: 0, measured: false, why: "none" }
+  const music: TimeFigure = input.music === "none" || input.music === "song"
+    ? { seconds: 0, measured: false, why: input.music }
     : input.music === "no-model"
       ? { seconds: null, measured: false, why: "no-model" }
-      : { seconds: input.music?.seconds ?? null, measured: false };
+      : { seconds: input.music?.seconds ?? null, measured: Boolean(input.music?.measured) };
   return [
-    { id: "pictures", figure: fromEstimate(input.pictures, "stillSeconds", input.shots), count: input.pictures?.stills ?? (input.shots || input.plannedShots || 0) },
-    { id: "draftClips", figure: fromEstimate(input.draftClips, "clipSeconds", input.shots), count: input.seconds },
-    { id: "fullClips", figure: fromEstimate(input.fullClips, "clipSeconds", input.shots), count: input.seconds },
+    { id: "pictures", figure: fromEstimate(input.pictures, "stillSeconds"), count: input.pictures?.stills ?? input.shots },
+    { id: "draftClips", figure: fromEstimate(input.draftClips, "clipSeconds"), count: input.seconds },
+    { id: "fullClips", figure: fromEstimate(input.fullClips, "clipSeconds"), count: input.seconds },
     { id: "music", figure: music, count: input.musicSeconds },
   ];
 }
 
-/** The sum of some lines: unknown when any is unknown, measured only when all are. */
+/** Nothing to make: the film has no music, or its music is the attached song. */
+export function nothingToMake(figure: TimeFigure): boolean {
+  return figure.why === "none" || figure.why === "song";
+}
+
+/** The sum of the lines whose time is known: `partial` when one is not, unknown when none is, measured only when all are. */
 export function sumFigures(figures: TimeFigure[]): TimeFigure {
-  let seconds = 0;
-  for (const figure of figures) {
-    if (figure.seconds == null) return { seconds: null, measured: false };
-    seconds += figure.seconds;
-  }
-  return { seconds, measured: figures.every((figure) => figure.measured || figure.why === "none") && figures.some((f) => f.measured) };
+  const lines = figures.filter((figure) => !nothingToMake(figure));
+  const known = lines.filter((figure) => figure.seconds != null);
+  if (!known.length) return { seconds: lines.length ? null : 0, measured: false };
+  const seconds = known.reduce((sum, figure) => sum + figure.seconds!, 0);
+  if (known.length < lines.length) return { seconds, measured: false, partial: true };
+  return { seconds, measured: known.every((figure) => figure.measured) };
 }
 
 /** "All of it" with draft clips and with full-size clips. */

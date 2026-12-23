@@ -43,7 +43,7 @@ describe("the one failure button", () => {
       label: "Make it at draft size",
     });
     expect(failureButton(t, failure("out-of-memory", "smaller-size"), { ...can, draftSize: { width: 640, height: 384 } }).label).toBe(
-      "Make it at draft size (640 x 384)",
+      "Make it at draft size (640 × 384)",
     );
     expect(failureButton(t, failure("model-missing", "open-models", { kind: "still" }), can).label).toBe("Open Image Models");
     expect(failureButton(t, failure("lipsync-model", "open-models", { kind: "clip" }), can).label).toBe("Open Video Models");

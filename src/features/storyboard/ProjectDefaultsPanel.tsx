@@ -83,7 +83,7 @@ export function stillLabels(t: TFn, models: StoryboardStillModels | null, saved:
   const hint =
     pick.seconds != null
       ? t("board.defaults.stillTime", {
-          defaultValue: "{name}: about {time} per still at {width} x {height}",
+          defaultValue: "{name}: about {time} per still at {width} × {height}",
           name: pick.name,
           time: formatDuration(t, pick.seconds),
           width: models?.width,

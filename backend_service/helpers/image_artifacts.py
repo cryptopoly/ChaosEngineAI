@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.output_files import media_beside, metadata_files, metadata_to_delete, saved_path
+from backend_service.helpers.output_records import is_meant, named_as_other_kind, saved_id, with_own_ids
 
 
 def _stable_image_hash(value: str) -> int:
@@ -219,18 +220,21 @@ def _image_output_payloads(image_outputs_dir: Path) -> Iterator[dict[str, Any]]:
 
 
 def _load_image_outputs(image_outputs_dir: Path) -> list[dict[str, Any]]:
-    outputs = [_hydrate_image_artifact(payload) for payload in _image_output_payloads(image_outputs_dir)]
+    payloads = with_own_ids(list(_image_output_payloads(image_outputs_dir)), image_outputs_dir)
+    outputs = [_hydrate_image_artifact(payload) for payload in payloads]
     outputs.sort(key=lambda item: str(item.get("createdAt") or ""), reverse=True)
     return outputs
 
 
 def _image_output_payload(artifact_id: str, image_outputs_dir: Path) -> dict[str, Any] | None:
     """One saved picture's metadata as stored, read from its own file: one picture must not cost the whole list."""
-    named = (_read_metadata(path, image_outputs_dir) for path in metadata_files(artifact_id, image_outputs_dir))
+    files = itertools.chain.from_iterable(
+        metadata_files(name, image_outputs_dir) for name in dict.fromkeys((artifact_id, saved_id(artifact_id))))
+    named = (_read_metadata(path, image_outputs_dir) for path in files)
     # Every file is read only for a metadata file that was renamed.
     for payload in itertools.chain(named, _image_output_payloads(image_outputs_dir)):
-        if payload is not None and artifact_id and str(payload.get("artifactId") or "") == artifact_id:
-            return payload
+        if payload is not None and is_meant(payload, artifact_id, image_outputs_dir):
+            return {**payload, "artifactId": artifact_id}
     return None
 
 
@@ -246,11 +250,20 @@ def _delete_image_output(artifact_id: str, image_outputs_dir: Path) -> bool:
     metadata_path = metadata_to_delete(artifact_id, shown, image_outputs_dir)
     if metadata_path is None:
         return False
-    # Metadata that cannot be read or names no picture may still have its drawing beside it.
-    image_path = media_beside(metadata_path, (shown or {}).get("imagePath"), PICTURE_TYPES, ".svg")
-    if image_path.is_file():
-        forget_previews(image_path.resolve(), image_outputs_dir)
-    for path in (metadata_path, image_path):
+    clip = named_as_other_kind(metadata_path, "imagePath", "videoPath")
+    if clip:
+        from backend_service.helpers.video_artifacts import _CLIP_TYPES
+        from backend_service.helpers.video_poster import forget_poster
+
+        media = media_beside(metadata_path, clip, _CLIP_TYPES, ".mp4")
+        if media.is_file():
+            forget_poster(media.resolve(), image_outputs_dir)
+    else:
+        # Metadata that cannot be read or names no picture may still have its drawing beside it.
+        media = media_beside(metadata_path, (shown or {}).get("imagePath"), PICTURE_TYPES, ".svg")
+        if media.is_file():
+            forget_previews(media.resolve(), image_outputs_dir)
+    for path in (metadata_path, media):
         try:
             path.unlink(missing_ok=True)
         except OSError:

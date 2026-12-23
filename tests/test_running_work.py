@@ -55,7 +55,8 @@ STARTS = {
         inference.conversion_progress:run_watched
         state.downloads:_start_reserved state._helpers:_spawn_snapshot_download voice_clone:start_download voice_kokoro_onnx:start_download
         music_weight_copy:start helpers.model_move:start
-        helpers.pack_install_job:PackInstallJob.start helpers.pack_install_job:PackInstallJob.run voice_env:_install_watermark
+        helpers.pack_install_job:PackInstallJob.start helpers.pack_install_job:PackInstallJob.run voice_env:_watermark_command
+        voice_env:_stop_worker_with_old_packages
         mlx_video_wan_installer:_run_convert video_upscale.quality_addon:start_install video_upscale.quality_addon:_run
         routes.setup.embedding_model:start_install_embedding_model routes.setup.ffmpeg:_start routes.setup.gpu_bundle:start_install_gpu_bundle
         routes.setup.lipsync_score:install_lipsync_score routes.setup.llama_cuda:start_llama_cuda_install

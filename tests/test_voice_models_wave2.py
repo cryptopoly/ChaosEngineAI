@@ -457,6 +457,7 @@ class WorkerCallTests(unittest.TestCase):
     def test_chatterbox_sends_language_expression_guidance(self) -> None:
         mx = types.ModuleType("mlx.core")
         mx.array = lambda value: ("mx", value)
+        mx.clear_cache = lambda: None
         with mock.patch.dict(sys.modules, {"mlx": types.ModuleType("mlx"), "mlx.core": mx}):
             model = FakeModel(conds=None)
             with self.assertRaisesRegex(ValueError, "voice sample"):

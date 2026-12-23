@@ -71,6 +71,25 @@ class SplitSentencesTests(unittest.TestCase):
     def test_cjk_punctuation_ends_sentences(self) -> None:
         self.assertEqual(split_sentences("你好。今天好吗？ 好"), ["你好。", "今天好吗？", "好"])
 
+    def test_sentences_end_as_each_language_writes_them(self) -> None:
+        for language, text, count in (
+            ("English", "It is sunny today, e.g. in Rome. Shall we go out? Yes!", 3),
+            ("Russian", "Сегодня солнечно и тепло. Пойдём гулять? Да!", 3),
+            ("Japanese", "今日は晴れです。散歩に行きますか？はい！", 3),
+            ("Chinese", "今天天气很好。我们去散步吗？好的！", 3),
+            ("Korean", "오늘은 날씨가 좋아요. 산책하러 갈까요? 네!", 3),
+            ("Hindi", "आज धूप निकली है। क्या हम बाहर चलें? हाँ!", 3),
+            ("Arabic", "الطقس مشمس اليوم. هل نخرج للمشي؟؟ نعم!", 3),
+            ("Urdu", "آج دھوپ نکلی ہے۔ کیا ہم باہر چلیں؟ جی ہاں!", 3),
+            ("Hebrew", "היום יש שמש. נצא לטייל? כן!", 3),
+        ):
+            with self.subTest(language=language):
+                self.assertEqual(len(speech_sentences(text)), count)
+
+    def test_a_line_that_ends_a_sentence_gets_no_second_full_stop(self) -> None:
+        for line in ("आज धूप है।", "هل نخرج؟", "آج دھوپ ہے۔", "今天好吗？"):
+            self.assertEqual(clean_for_speech(line), line)
+
     def test_speech_sentences_caps_the_text(self) -> None:
         sentences = speech_sentences("a. " * MAX_SPEAK_CHARS)
         self.assertLessEqual(sum(len(s) for s in sentences), MAX_SPEAK_CHARS)

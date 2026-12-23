@@ -18,7 +18,7 @@
     },
     "settings": {
       "title": "設定",
-      "tooltip": "温度、サンプラー、KV キャッシュ、ツール、プロンプト",
+      "tooltip": "ツール、スキル、温度、サンプラー、KV キャッシュ",
       "changed": "{count, plural, other {# 件変更}}",
       "dialogLabel": "チャット設定",
       "temperature": "温度",

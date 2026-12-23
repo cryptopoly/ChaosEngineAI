@@ -6,7 +6,7 @@
     "stackTrace": "Trace de la pile",
     "noJsStack": "(aucune pile JS capturée)",
     "componentStack": "Pile des composants",
-    "hint": "Les erreurs frontend apparaissent aussi dans la console webview (en builds release, clic droit → Inspecter l'élément, ou lancez l'app avec npm run dev). Les journaux backend sont visibles dans l'onglet Diagnostic."
+    "hint": "Les erreurs frontend apparaissent aussi dans la console webview (en builds release, clic droit → Inspecter l'élément, ou lancez l'app avec npm run dev). Les journaux backend sont visibles dans Préférences > Diagnostic."
   },
   "musicModelsFailed": "Impossible de charger les modèles de musique."
 }

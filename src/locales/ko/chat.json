@@ -18,7 +18,7 @@
     },
     "settings": {
       "title": "설정",
-      "tooltip": "온도, 샘플러, KV 캐시, 도구, 프롬프트",
+      "tooltip": "도구, 스킬, 온도, 샘플러, KV 캐시",
       "changed": "{count, plural, one {#개 변경됨} other {#개 변경됨}}",
       "dialogLabel": "채팅 설정",
       "temperature": "온도",

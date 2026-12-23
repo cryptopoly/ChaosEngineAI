@@ -855,7 +855,7 @@
       "openModels": "Open Voice Models",
       "macOnlyHidden": "{count} voices of the speech models for Apple Silicon Macs are not listed: they do not run on this PC.",
       "openLanguage": "{language}: {count, plural, one {# voice} other {# voices}}",
-      "designMacOnly": "Designing a voice runs on Apple Silicon Macs for now.",
+      "designMacOnly": "Designing a voice needs an Apple Silicon Mac or an NVIDIA GPU.",
       "backupNoteVoice": "If a chosen voice cannot speak (model not downloaded, or it fails to load), the backup voice {name} reads instead and Chat says so.",
       "backupNoteNone": "No backup voice is set: if a chosen voice cannot speak, read-aloud and calls show an error instead of switching voice.",
       "useNameInSpeak": "Use {name} in Speak",
@@ -1048,7 +1048,8 @@
       "summarySeed": "Seed {n}",
       "summaryRandomSeed": "Random seed",
       "summaryGuidance": "Follow sample {n}",
-      "noVoiceYet": "No voice can speak yet: the quick voices were left out of Voice setup and no natural voice model is downloaded. Download a natural voice model, or tick Quick voices under Voice setup > Choose parts (about 330 MB)."
+      "noVoiceYet": "No voice can speak yet: the quick voices were left out of Voice setup and no natural voice model is downloaded. Download a natural voice model, or tick Quick voices under Voice setup > Choose parts (about 330 MB).",
+      "modelsNeed": "These voices need an Apple Silicon Mac or an NVIDIA GPU."
     },
     "studio": {
       "title": "Voice Studio",
@@ -1145,7 +1146,7 @@
     },
     "clone": {
       "statement": "Only clone your own voice or the voice of someone who has given you permission. Not public figures, children or people who have died. Every clip made with a cloned voice is labelled as AI-made inside the file and carries an inaudible watermark; neither can be turned off.",
-      "macOnly": "Voice cloning runs on Apple Silicon Macs for now.",
+      "macOnly": "Cloning a voice needs an Apple Silicon Mac or an NVIDIA GPU.",
       "deleteConfirm": "Delete the voice \"{name}\"? Its sample and permission record are deleted too. This cannot be undone.",
       "downloading": "Downloading…",
       "notHere": "Cloned voices can only be used from the ChaosEngineAI window on this computer.",
@@ -1593,7 +1594,7 @@
     },
     "screen": {
       "asks": "What this licence asks of you",
-      "gatedNote": "This model is gated: accept the terms on Hugging Face, then download here with your token (Settings > Hugging Face).",
+      "gatedNote": "This model is gated: accept the terms on Hugging Face, then download here with your token (Settings > Providers).",
       "readFull": "Read the full licence",
       "readLive": "Read the current licence on Hugging Face",
       "openHub": "Open on Hugging Face",
@@ -1661,7 +1662,7 @@
       "summarySteps": "{n} steps",
       "random": "Random"
     },
-    "lyricsModelAdvice": "{name} often leaves the lyrics unsung. ACE Music V1 Flash sings them: install it, and its pack, from Music Models.",
+    "lyricsModelAdvice": "{name} often leaves the lyrics unsung. ACE Music V1 Flash sings them: install it, and its pack, from Music and Audio > Models.",
     "lyricsModelAdviceReady": "{name} often leaves the lyrics unsung. ACE Music V1 Flash sings them.",
     "artistWarning": "Naming an artist can produce a copy of their style. Describe the sound instead.",
     "cancel": "Cancel",
@@ -1804,7 +1805,7 @@
       "folderLabel": "Save to",
       "useDefault": "Use the default",
       "note": "A copy named after the title is saved in this folder too.",
-      "libraryOnly": "Music Library only",
+      "libraryOnly": "Music and Audio Library only",
       "change": "Change…"
     },
     "aceMusicTime": "The makers of ACE Music timed this on an M5 Max. Other Macs take longer, some more than ten times as long."
@@ -2185,7 +2186,7 @@
       "kindStyle": "Style",
       "lockedShot": "This shot is locked. Unlock it on the Shots step to rework it.",
       "noPrompt": "No picture prompt yet.",
-      "noSong": "Attach a song on the Shots step to see its sections along the bottom.",
+      "noSong": "In a music video, attach a song on the Shots step to see its sections along the bottom.",
       "openCast": "Edit in Cast",
       "orderAll": "Order all shots",
       "orderThese": "Order these {n}",
@@ -2234,11 +2235,11 @@
       },
       "cutting": "Cutting to the music…",
       "fromFile": "Or an audio file (WAV, FLAC, MP3, OGG, M4A)",
-      "fromLibrary": "From the Music library",
+      "fromLibrary": "From the Music and Audio Library",
       "intro": "For a music video: attach the song, and the shots can be cut to its sections and beats.",
-      "libraryEmpty": "No tracks in the Music library yet. Make one in Music, or choose a file.",
-      "libraryFailed": "The Music library could not be read. Choose a file instead.",
-      "libraryLoading": "Reading the Music library…",
+      "libraryEmpty": "No tracks in the Music and Audio Library yet. Make one in the Music and Audio Studio, or choose a file.",
+      "libraryFailed": "The Music and Audio Library could not be read. Choose a file instead.",
+      "libraryLoading": "Reading the Music and Audio Library…",
       "lyrics": "Lyrics",
       "lyricsPlaceholder": "One caption line per line. Leave out [verse] and other tags.",
       "noClip": "The song is not on the mixer, so there is no clip to put captions on. Attach it again with the mixer on.",
@@ -3068,7 +3069,7 @@
       "retry": "Try the install again",
       "failed": "The install failed: {error}",
       "unknownError": "No reason was given.",
-      "needsGpuRuntime": "The upscaler runs on the GPU runtime. Click Install GPU runtime in Image Studio or Video Studio first, then come back here."
+      "needsGpuRuntime": "The upscaler runs on the GPU runtime. Click Install GPU runtime in Video Studio first, then come back here."
     },
     "source": {
       "label": "Video",
@@ -3084,7 +3085,6 @@
       "notInstalled": "Not downloaded yet",
       "downloadMissing": "Download the missing models",
       "downloadOptional": "Download {label} ({size} GB)",
-      "needsMflux": "{label} runs through the image tool. Install mflux from Setup first, then download it here.",
       "notOffered": "{label} is not offered: it needs more graphics memory than this computer has."
     },
     "size": {
@@ -3236,8 +3236,8 @@
     },
     "score": {
       "with": "Makes {seconds} s of music from the brief with {model}, on the music lane.",
-      "needs": "No music model can run here. The score needs {model}: get it under Music > Models.",
-      "none": "No music model can run here: install one under Music > Models.",
+      "needs": "No music model can run here. The score needs {model}: get it under Music and Audio > Models.",
+      "none": "No music model can run here: install one under Music and Audio > Models.",
       "making": "Making the score…",
       "batch": "Wait for the shots being made."
     }
@@ -3397,7 +3397,7 @@
       "tries": "Shot {shot} took {tries} tries.",
       "failed": "{n, plural, one {Shot {list} failed} other {Shots {list} failed}} and still {n, plural, one {needs} other {need}} a look.",
       "picks": "{n, plural, one {# Writer's pick} other {# Writer's picks}} on {step}",
-      "noMusicGet": "The film has no music: nothing on this computer can make it yet. Get a music model and its pack in Music.",
+      "noMusicGet": "The film has no music: nothing on this computer can make it yet. Get a music model and its pack under Music and Audio > Models.",
       "picksTitle": "Writer's picks:",
       "pickOn": "{step} ({n})",
       "count": "{n, plural, one {# note} other {# notes}}"
@@ -3779,13 +3779,13 @@
         "make": "Make it at {time}",
         "making": "Making the sound for {time}…",
         "model": "Model",
-        "noModel": "No sound model can run here. Install one under Music > Models.",
+        "noModel": "No sound model can run here. Install one under Music and Audio > Models.",
         "none": "No effects",
         "noneLine": "No effects made in this film. The clips keep their own sound when it is on.",
         "one": "One effect with {model}",
         "seconds": "Seconds",
         "title": "Effects",
-        "needsGet": "No sound model is installed yet. Get {model} under Music > Models."
+        "needsGet": "No sound model is installed yet. Get {model} under Music and Audio > Models."
       },
       "empty": "Nothing to put together yet. Make the clips first.",
       "heldByBatch": "Wait for the shots being made.",
@@ -3805,7 +3805,7 @@
         "makeMore": "{n, plural, one {Make # more take} other {Make # more takes}}",
         "makingTakes": "{n, plural, one {Making # take…} other {Making # takes…}}",
         "model": "Model",
-        "needs": "No music model is installed yet. Get {model} under Music > Models.",
+        "needs": "No music model is installed yet. Get {model} under Music and Audio > Models.",
         "noModel": "No music model can run here. {reason}",
         "none": "No music",
         "noneLine": "No music in this film.",
@@ -3876,7 +3876,7 @@
         "clips": "Clips",
         "noMusicNote": "The film has no music.",
         "musicNote": "A score from a few words, made on the Timeline step, as long as the film and faded out at the end.",
-        "openMusic": "Open Music Models",
+        "openMusic": "Open Music and Audio Models",
         "clipSoundOnlyNote": "Only the sound the clips come with.",
         "effectsNote": "Sound effects you describe, and each scene's ambience.",
         "narrator": "Narrator's voice",
@@ -4349,7 +4349,7 @@
       "reading": "Reading the scenes…",
       "readFailed": "The ambience of the scenes could not be read.",
       "retry": "Try again",
-      "noModel": "No ambience can be made yet: no sound model is installed, and the clips have no sound to cut it from. Get one under Music > Models.",
+      "noModel": "No ambience can be made yet: no sound model is installed, and the clips have no sound to cut it from. Get one under Music and Audio > Models.",
       "startFailed": "Making the ambience could not start. Try again."
     },
     "doTheRestShort": "Do the rest",
@@ -4526,7 +4526,14 @@
     "imageUnload": "Could not unload the image model.",
     "videoFilesFirst": "{name} is not installed locally yet. Download required files first: {repos}.",
     "seed": "Seed must be a non-negative integer.",
-    "videoDelete": "Could not delete video output."
+    "videoDelete": "Could not delete video output.",
+    "installedVideoModelFirst": "Choose an installed video model first.",
+    "videoPreload": "Could not preload the video model.",
+    "videoUnload": "Could not unload the video model.",
+    "imageDelete": "Could not delete image output.",
+    "mp4Encoder": "mp4 encoder install failed: {reason}",
+    "videoPackages": "Video runtime package install failed: {reason}",
+    "mlxVideo": "mlx-video install failed: {reason}"
   },
   "gpuInstall": {
     "start": "Failed to start GPU bundle install: {reason}",

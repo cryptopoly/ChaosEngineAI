@@ -58,8 +58,8 @@ test("music: the model it needs, the takes, and Use this", async ({ page, reques
   const card = page.locator("#flow-music-card");
   if (!info.model) {
     // One sentence and a way to get a model (review m12).
-    await expect(card.getByText(/^No music model (is installed yet\. Get .+ under Music > Models\.|can run here\. .+)$/)).toBeVisible();
-    await expect(card.getByRole("button", { name: "Open Music Models" })).toBeVisible();
+    await expect(card.getByText(/^No music model (is installed yet\. Get .+ under Music and Audio > Models\.|can run here\. .+)$/)).toBeVisible();
+    await expect(card.getByRole("button", { name: "Open Music and Audio Models" })).toBeVisible();
   }
 
   const take = (id: string, onLane: boolean, createdAt: number) => ({

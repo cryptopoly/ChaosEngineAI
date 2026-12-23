@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { VideoUpscaleModel, VideoUpscaleQualityModel, VideoUpscaleQualityStatus } from "../../../api/videoUpscale";
+import type { VideoUpscaleAddonModel, VideoUpscaleModel, VideoUpscaleQualityModel, VideoUpscaleQualityStatus } from "../../../api/videoUpscale";
+import type { UseMfluxInstallReturn } from "../../../hooks/useMfluxInstall";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
@@ -160,6 +161,21 @@ describe("the upscaler tiles", () => {
     expect(html).toMatch(/aria-checked="false"[^>]*disabled=""[^>]*>(?:(?!<\/button>)[\s\S])*Not downloaded yet/);
     expect(html).toContain("Download the missing models");
     expect(render({ missing: ["realesrgan-x4plus"], installRunning: true })).not.toContain("Download the missing models");
+  });
+
+  it("offers the mflux engine where a model that runs on it is not downloaded yet, and the download once it is there", () => {
+    const optional = [{ id: "seedvr2-3b-mlx", label: "SeedVR2 3B", downloadMb: 3400 }] as unknown as VideoUpscaleAddonModel[];
+    const mflux = {
+      mfluxJob: null, installingMflux: false, handleInstallMflux: async () => {}, refreshMfluxStatus: async () => {},
+      mfluxStatus: { supported: true, installed: false } as UseMfluxInstallReturn["mfluxStatus"],
+    };
+    const without = render({ optionalDownloads: optional, mfluxReady: false, mflux });
+    expect(without).toContain("<strong>SeedVR2 3B</strong>");
+    expect(without).toContain("Install mflux engine</button>");
+    expect(without).not.toContain("Download SeedVR2 3B");
+    const ready = render({ optionalDownloads: optional, mfluxReady: true, mflux });
+    expect(ready).toContain("Download SeedVR2 3B (3.4 GB)");
+    expect(ready).not.toContain("Install mflux engine");
   });
 
   it("shows no install card once installed", () => {

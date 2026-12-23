@@ -1,7 +1,7 @@
 /**
  * The two optional "where does it go" fields of the Music Studio and the Sounds mode: a title (names the
  * file and its tags) and the folder a copy is also saved into. The folder is remembered by the backend
- * (`outputDirectory` in the music settings); an empty one means the Music Library only.
+ * (`outputDirectory` in the music settings); an empty one means the Music and Audio Library only.
  */
 import { useTranslation } from "react-i18next";
 import { middleTruncate } from "../../utils/middleTruncate";
@@ -45,7 +45,7 @@ export function MusicSaveFields({ title, onTitle, folder, onFolder, onPickFolder
           <span className="music-studio__label">{t("musicStudio.save.folderLabel", { defaultValue: "Save to" })}</span>
           <div className="music-save-folder__row">
             <span className="music-save-folder__path" title={chosen || undefined}>
-              {chosen ? middleTruncate(chosen) : t("musicStudio.save.libraryOnly", { defaultValue: "Music Library only" })}
+              {chosen ? middleTruncate(chosen) : t("musicStudio.save.libraryOnly", { defaultValue: "Music and Audio Library only" })}
             </span>
             <button type="button" className="secondary-button" disabled={disabled} onClick={() => void choose()}>
               {t("musicStudio.save.change", { defaultValue: "Change…" })}

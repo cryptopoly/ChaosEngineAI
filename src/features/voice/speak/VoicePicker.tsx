@@ -20,7 +20,7 @@ export interface VoicePickerProps {
   onSelect: (id: string) => void;
   /** A card was chosen with a click or Enter (not the arrow keys): the drawer closes on it. */
   onChoose?: (id: string) => void;
-  /** Preset and designed voices run on Apple Silicon Macs for now. */
+  /** Preset and designed voices need an Apple Silicon Mac or an NVIDIA GPU with the speech GPU part. */
   modelsAvailable: boolean;
   isPlaying: (id: string) => boolean;
   /** A sample is being made (a preset loads a model first). */
@@ -178,10 +178,10 @@ export function VoicePicker({
 
   // Greyed "Clone a voice" says why in words; the picker does not know whether agents may reach clones, so only the models count.
   const cloneBlock = cloneActionBlock("clone", { modelsAvailable, cloneAllowed: true, runtime }, t as unknown as (key: string, options?: Record<string, unknown>) => string);
-  const appleOnly = !modelsAvailable
+  const cannotRun = !modelsAvailable
     ? speechGpuAddonMissing(runtime)
       ? speechGpuAddonText()
-      : t("voice.speak.appleOnly", { defaultValue: "Apple Silicon Macs only for now." })
+      : t("voice.speak.modelsNeed", { defaultValue: "These voices need an Apple Silicon Mac or an NVIDIA GPU." })
     : undefined;
   const uiLanguageName = (() => {
     try {
@@ -275,7 +275,7 @@ export function VoicePicker({
 
       {groups.design ? (
         <section className="voice-picker__group voice-picker__group--designed">
-          <GroupHead title={t("voice.picker.designed", { defaultValue: "Designed" })} note={appleOnly ?? t("voice.picker.designedNote", { defaultValue: "A voice made from a description." })}>
+          <GroupHead title={t("voice.picker.designed", { defaultValue: "Designed" })} note={cannotRun ?? t("voice.picker.designedNote", { defaultValue: "A voice made from a description." })}>
             {!modelsAvailable && speechGpuAddonMissing(runtime) && onGetMore ? (
               <button type="button" className="secondary-button" onClick={onGetMore}>
                 {t("voice.clone.openSetup", { defaultValue: "Open Voice setup" })}
@@ -290,7 +290,7 @@ export function VoicePicker({
         <section className="voice-picker__group voice-picker__group--more">
           <GroupHead
             title={t("voice.picker.more", { defaultValue: "More" })}
-            note={appleOnly ?? t("voice.picker.moreNote", { defaultValue: "Natural voices in other languages, and more to install." })}
+            note={cannotRun ?? t("voice.picker.moreNote", { defaultValue: "Natural voices in other languages, and more to install." })}
           />
           <div className="voice-cards">
             {groups.more.map((v) => card(v, "more"))}

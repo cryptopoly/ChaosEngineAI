@@ -1309,7 +1309,7 @@
     "description": "Runs safetensors chat models, with DFlash drafts where one exists. It installs into its own environment with its own PyTorch, so it never changes the GPU runtime used for images and video. TriAttention does not run with it.",
     "installed": "vLLM {version} is installed in {path}.",
     "notInstalled": "Not installed. vLLM {version} goes into {path}; the download is several GB.",
-    "sharedUnused": "An older vLLM {version} is still in the shared packages folder {path}. The app no longer uses it and has not removed anything. It may have replaced the GPU runtime's PyTorch there: run Install GPU runtime again to put the tested version back. To free the space, delete the vllm folder and its vllm-*.dist-info folder.",
+    "sharedUnused": "An older vLLM {version} is still in the shared packages folder {path}. The app no longer uses it and has not removed anything. It may have replaced the GPU runtime's PyTorch there: click Install GPU runtime again under Settings > Diagnostics to put the tested version back. To free the space, delete the vllm folder and its vllm-*.dist-info folder.",
     "sharedInUse": "vLLM {version} is in the shared packages folder {path}, where it can replace the GPU runtime's PyTorch. Install vLLM here to move it to its own environment; nothing is deleted from the old folder."
   },
   "acceleratorsBoostPack": {
@@ -1631,9 +1631,16 @@
     "processesStop": "Could not stop idle processes.",
     "download": "Download failed",
     "downloadPause": "Could not pause download",
-    "downloadDelete": "Could not delete download"
+    "downloadDelete": "Could not delete download",
+    "downloadOffline": "The backend is restarting or cannot be reached. Start the download again when it is back.",
+    "conversionSourceFirst": "Enter a model reference or a local path before starting the conversion.",
+    "conversion": "Failed to convert model.",
+    "modelUnload": "Failed to unload model.",
+    "modelDelete": "Failed to delete model."
   },
   "tabLoad": {
-    "failed": "This page could not be loaded."
+    "failed": "This page could not be loaded.",
+    "reload": "This page still cannot be loaded. Loading the whole window again may help, but it stops a reply under way, and text you have not sent or saved is lost.",
+    "reloadWindow": "Load the window again"
   }
 }

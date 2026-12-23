@@ -1309,7 +1309,7 @@
     "description": "safetensors 채팅 모델을 실행하며, DFlash 드래프트가 있으면 함께 사용합니다. 자체 PyTorch가 있는 별도 환경에 설치되므로 이미지와 비디오에 쓰는 GPU 런타임을 바꾸지 않습니다. TriAttention은 함께 동작하지 않습니다.",
     "installed": "vLLM {version}이(가) {path}에 설치되어 있습니다.",
     "notInstalled": "설치되지 않았습니다. vLLM {version}은(는) {path}에 설치되며, 다운로드는 수 GB입니다.",
-    "sharedUnused": "이전 vLLM {version}이(가) 공유 패키지 폴더 {path}에 아직 있습니다. 앱은 더 이상 사용하지 않으며 아무것도 지우지 않았습니다. 이 폴더의 GPU 런타임 PyTorch를 바꿔 놓았을 수 있으니, GPU 런타임 설치를 다시 실행해 테스트된 버전으로 되돌리세요. 공간을 비우려면 vllm 폴더와 vllm-*.dist-info 폴더를 삭제하세요.",
+    "sharedUnused": "이전 vLLM {version}이(가) 공유 패키지 폴더 {path}에 아직 있습니다. 앱은 더 이상 사용하지 않으며 아무것도 지우지 않았습니다. 이 폴더의 GPU 런타임 PyTorch를 바꿔 놓았을 수 있으니, 환경설정 > 진단에서 GPU 런타임 다시 설치를 클릭해 테스트된 버전으로 되돌리세요. 공간을 비우려면 vllm 폴더와 vllm-*.dist-info 폴더를 삭제하세요.",
     "sharedInUse": "vLLM {version}이(가) 공유 패키지 폴더 {path}에 있어 GPU 런타임의 PyTorch를 바꿀 수 있습니다. 여기서 vLLM을 설치하면 별도 환경으로 옮겨지며, 이전 폴더에서는 아무것도 삭제되지 않습니다."
   },
   "acceleratorsBoostPack": {
@@ -1631,9 +1631,16 @@
     "processesStop": "유휴 프로세스를 중지하지 못했습니다.",
     "download": "다운로드 실패",
     "downloadPause": "다운로드를 일시 중지하지 못했습니다",
-    "downloadDelete": "다운로드를 삭제하지 못했습니다"
+    "downloadDelete": "다운로드를 삭제하지 못했습니다",
+    "downloadOffline": "백엔드가 다시 시작 중이거나 연결할 수 없습니다. 돌아오면 다운로드를 다시 시작하세요.",
+    "conversionSourceFirst": "변환을 시작하기 전에 모델 참조나 로컬 경로를 입력하세요.",
+    "conversion": "모델을 변환하지 못했습니다.",
+    "modelUnload": "모델을 메모리에서 내리지 못했습니다.",
+    "modelDelete": "모델을 삭제하지 못했습니다."
   },
   "tabLoad": {
-    "failed": "이 페이지를 불러올 수 없습니다."
+    "failed": "이 페이지를 불러올 수 없습니다.",
+    "reload": "이 페이지를 여전히 불러올 수 없습니다. 창 전체를 다시 불러오면 해결될 수 있지만, 진행 중인 답변이 멈추고 보내거나 저장하지 않은 텍스트는 사라집니다.",
+    "reloadWindow": "창 다시 불러오기"
   }
 }

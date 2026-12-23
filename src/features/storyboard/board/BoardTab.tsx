@@ -147,7 +147,7 @@ export function BoardTab({ story, project, chat, onTab }: BoardTabProps) {
           </details>
           {project.song ? null : (
             <p className="muted-text board-tab__hint">
-              {t("board.freestyle.noSong", { defaultValue: "Attach a song on the Shots step to see its sections along the bottom." })}
+              {t("board.freestyle.noSong", { defaultValue: "In a music video, attach a song on the Shots step to see its sections along the bottom." })}
             </p>
           )}
         </div>

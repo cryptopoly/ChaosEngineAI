@@ -101,7 +101,7 @@ test("Timeline: a clip with music in its sound is listed, and Keep its sound is 
   // The warning style with the way to get a model, as on the Music card (polish review M4).
   const warning = card.locator(".callout.warning");
   await expect(warning).toContainText("no sound model is installed");
-  await expect(warning.getByRole("button", { name: "Open Music Models" })).toBeVisible();
+  await expect(warning.getByRole("button", { name: "Open Music and Audio Models" })).toBeVisible();
   await expect(card.getByRole("button", { name: "Make the ambience" })).toBeDisabled();
   const list = card.getByTestId("clip-music-list");
   await expect(list.getByText("Music was found in the sound of shot 2. Its sound is muted in the film.")).toBeVisible();

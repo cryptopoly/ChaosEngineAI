@@ -17,7 +17,7 @@
       "allBackends": "所有後端"
     },
     "strategy": {
-      "dflashEmptyTooltip": "DFlash 推測解碼草稿模型僅存在於特定的基礎模型:Qwen/Qwen3 (4B, 8B)、Qwen/Qwen3-Coder (4B, 8B, 30B-A3B, Next)、Qwen/Qwen3.5 (4B, 7B, 9B, 14B, 27B, 35B-A3B)、Qwen/Qwen3.6-35B-A3B、meta-llama/Llama-3.1-8B-Instruct、gpt-oss (20B, 120B)、moonshotai/Kimi-K2.5。微調模型通常不相符。請從「模型」頁面下載基礎模型以啟用 DFlash。"
+      "dflashEmptyTooltip": "這裡沒有帶 DFlash 草稿模型的模型。草稿模型只為特定基礎模型製作：Qwen3、Qwen3-Coder、Qwen3.5、Qwen3.6、Gemma 4、gpt-oss、MiniMax M2 和 Kimi K2 的主要模型，以及 Llama 3.1 8B Instruct。微調模型通常沒有。要使用 DFlash，請在「對話 > 模型」中下載其中一個。"
     },
     "column": {
       "model": "模型",

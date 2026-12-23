@@ -46,7 +46,7 @@ describe("the details of the TensorFold control", () => {
   });
 
   it("say what each other state is", async () => {
-    expect((await opened({})).status).toBe("Not installed. Click Install TensorFold to set up its separate environment.");
+    expect((await opened({})).status).toBe("Not installed. Click Install TensorFold: it downloads the program for this Mac and checks it.");
     expect((await opened({ native: true })).status).toContain("it downloads and checks the native binary");
     expect((await opened({ available: true, version: "1.4.7", reason: "of an earlier check" })).status).toBe(
       "Installed (1.4.7) — active when speculative decoding is ticked.");

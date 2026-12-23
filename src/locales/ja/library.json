@@ -17,7 +17,7 @@
       "allBackends": "すべてのバックエンド"
     },
     "strategy": {
-      "dflashEmptyTooltip": "DFlash の投機的デコード用ドラフトは特定のベースモデルにのみ存在します:Qwen/Qwen3(4B、8B)、Qwen/Qwen3-Coder(4B、8B、30B-A3B、Next)、Qwen/Qwen3.5(4B、7B、9B、14B、27B、35B-A3B)、Qwen/Qwen3.6-35B-A3B、meta-llama/Llama-3.1-8B-Instruct、gpt-oss(20B、120B)、moonshotai/Kimi-K2.5。ファインチューン版は通常合致しません。DFlash を有効化するには「モデル」ページからベースモデルをダウンロードしてください。"
+      "dflashEmptyTooltip": "ここには DFlash のドラフトがあるモデルがありません。ドラフトは特定のベースモデル用に作られています: Qwen3、Qwen3-Coder、Qwen3.5、Qwen3.6、Gemma 4、gpt-oss、MiniMax M2、Kimi K2 の主なモデルと、Llama 3.1 8B Instruct です。ファインチューン版には通常ありません。DFlash を使うには、チャット > モデルでいずれかをダウンロードしてください。"
     },
     "column": {
       "model": "モデル",

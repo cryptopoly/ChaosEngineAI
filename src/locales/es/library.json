@@ -17,7 +17,7 @@
       "allBackends": "Todos los backends"
     },
     "strategy": {
-      "dflashEmptyTooltip": "Los borradores de decodificación especulativa DFlash solo existen para modelos base específicos: Qwen/Qwen3 (4B, 8B), Qwen/Qwen3-Coder (4B, 8B, 30B-A3B, Next), Qwen/Qwen3.5 (4B, 7B, 9B, 14B, 27B, 35B-A3B), Qwen/Qwen3.6-35B-A3B, meta-llama/Llama-3.1-8B-Instruct, gpt-oss (20B, 120B), moonshotai/Kimi-K2.5. Los ajustes finos normalmente no coinciden. Descarga un modelo base desde la página Modelos para habilitar DFlash."
+      "dflashEmptyTooltip": "Ningún modelo de aquí tiene un borrador DFlash. Hay borradores para ciertos modelos base: los principales de Qwen3, Qwen3-Coder, Qwen3.5, Qwen3.6, Gemma 4, gpt-oss, MiniMax M2 y Kimi K2, y Llama 3.1 8B Instruct. Un ajuste fino normalmente no tiene. Descarga uno de ellos en Chat > Modelos para usar DFlash."
     },
     "column": {
       "model": "Modelo",

@@ -6,7 +6,9 @@
  * tile with the download button under the row.
  */
 import { useTranslation } from "react-i18next";
+import { MfluxEngineBanner } from "../../components/MfluxEngineBanner";
 import { FitBadge } from "../../components/models/FitBadge";
+import type { UseMfluxInstallReturn } from "../../hooks/useMfluxInstall";
 import type { VideoUpscaleAddonModel, VideoUpscaleModel, VideoUpscaleQualityModel, VideoUpscaleQualityStatus } from "../../api/videoUpscale";
 import { UpscaleQualityDetails, qualityNotOffered } from "./UpscaleQualityTier";
 import { qualityOption, type UpscaleTier } from "./upscaleLogic";
@@ -24,7 +26,9 @@ export interface UpscaleTilesProps {
   installRunning: boolean;
   /** Large optional models not downloaded yet (SeedVR2), each with its own button. */
   optionalDownloads?: VideoUpscaleAddonModel[];
+  /** The optional models run on the mflux engine: while it is missing, its install is offered in their place. */
   mfluxReady?: boolean;
+  mflux?: UseMfluxInstallReturn;
   onDownloadOptional?: (id: string) => void;
   onFast: (id: string) => void;
   onQuality: () => void;
@@ -35,7 +39,7 @@ export interface UpscaleTilesProps {
 
 export function UpscaleTiles({
   models, modelId, tier, quality, qualityStatus, qualityRequestError, missing, installRunning,
-  optionalDownloads = [], mfluxReady = true, onDownloadOptional,
+  optionalDownloads = [], mfluxReady = true, mflux, onDownloadOptional,
   onFast, onQuality, onDownloadMissing, onInstallQuality, onCancelQualityInstall,
 }: UpscaleTilesProps) {
   const { t } = useTranslation("studio");
@@ -120,12 +124,10 @@ export function UpscaleTiles({
                   </button>
                 </div>
               ) : (
-                <p className="caution-text" role="note">
-                  {t("videoUpscale.quality.needsMflux", {
-                    defaultValue: "{label} runs through the image tool. Install mflux from Setup first, then download it here.",
-                    label: model.label,
-                  })}
-                </p>
+                <>
+                  <strong>{model.label}</strong>
+                  {mflux ? <MfluxEngineBanner modelNeedsMflux install={mflux} /> : null}
+                </>
               )}
             </div>
           ))}

@@ -17,7 +17,7 @@
       "allBackends": "Все бэкенды"
     },
     "strategy": {
-      "dflashEmptyTooltip": "Черновики спекулятивного декодирования DFlash существуют только для конкретных базовых моделей: Qwen/Qwen3 (4B, 8B), Qwen/Qwen3-Coder (4B, 8B, 30B-A3B, Next), Qwen/Qwen3.5 (4B, 7B, 9B, 14B, 27B, 35B-A3B), Qwen/Qwen3.6-35B-A3B, meta-llama/Llama-3.1-8B-Instruct, gpt-oss (20B, 120B), moonshotai/Kimi-K2.5. Файн-тюны, как правило, не подходят. Скачайте базовую модель на странице «Модели», чтобы включить DFlash."
+      "dflashEmptyTooltip": "Ни у одной модели здесь нет черновика DFlash. Черновики есть для определённых базовых моделей: основных Qwen3, Qwen3-Coder, Qwen3.5, Qwen3.6, Gemma 4, gpt-oss, MiniMax M2 и Kimi K2, а также Llama 3.1 8B Instruct. У файн-тюнов их обычно нет. Чтобы использовать DFlash, скачайте одну из них в разделе «Чат > Модели»."
     },
     "column": {
       "model": "Модель",

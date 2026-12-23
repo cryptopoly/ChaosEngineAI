@@ -855,7 +855,7 @@
       "openModels": "Ouvrir les modèles de voix",
       "macOnlyHidden": "{count} voix des modèles de parole pour Mac Apple Silicon ne sont pas listées : elles ne fonctionnent pas sur ce PC.",
       "openLanguage": null,
-      "designMacOnly": "La création de voix ne fonctionne pour l'instant que sur les Mac Apple Silicon.",
+      "designMacOnly": "Créer une voix demande un Mac Apple Silicon ou un GPU NVIDIA.",
       "backupNoteVoice": "Si une voix choisie ne peut pas parler (modèle non téléchargé ou échec du chargement), la voix de secours {name} lit à sa place et la discussion l'indique.",
       "backupNoteNone": "Aucune voix de secours n'est définie : si une voix choisie ne peut pas parler, la lecture à voix haute et les appels affichent une erreur au lieu de changer de voix.",
       "useNameInSpeak": "Utiliser {name} dans Parler",
@@ -1048,7 +1048,8 @@
       "summarySeed": "Graine {n}",
       "summaryRandomSeed": "Graine aléatoire",
       "summaryGuidance": "Fidélité à l'échantillon {n}",
-      "noVoiceYet": null
+      "noVoiceYet": null,
+      "modelsNeed": "Ces voix demandent un Mac Apple Silicon ou un GPU NVIDIA."
     },
     "studio": {
       "title": "Studio vocal",
@@ -1145,7 +1146,7 @@
     },
     "clone": {
       "statement": "Clonez uniquement votre propre voix ou celle d'une personne qui vous a donné son autorisation. Pas de personnalités publiques, d'enfants ni de personnes décédées. Chaque clip produit avec une voix clonée est étiqueté comme généré par IA dans le fichier et porte un filigrane inaudible ; ni l'un ni l'autre ne peut être désactivé.",
-      "macOnly": "Le clonage de voix ne fonctionne pour l'instant que sur les Mac Apple Silicon.",
+      "macOnly": "Cloner une voix demande un Mac Apple Silicon ou un GPU NVIDIA.",
       "deleteConfirm": "Supprimer la voix « {name} » ? Son échantillon et son registre d'autorisation sont supprimés aussi. Action irréversible.",
       "downloading": "Téléchargement…",
       "notHere": "Les voix clonées ne peuvent être utilisées que depuis la fenêtre ChaosEngineAI de cet ordinateur.",
@@ -1593,7 +1594,7 @@
     },
     "screen": {
       "asks": "Ce que cette licence exige de vous",
-      "gatedNote": "Ce modèle est à accès restreint : acceptez les conditions sur Hugging Face, puis téléchargez-le ici avec votre jeton (Préférences > Hugging Face).",
+      "gatedNote": "Ce modèle est à accès restreint : acceptez les conditions sur Hugging Face, puis téléchargez-le ici avec votre jeton (Préférences > Fournisseurs).",
       "readFull": "Lire la licence complète",
       "readLive": "Lire la licence actuelle sur Hugging Face",
       "openHub": "Ouvrir sur Hugging Face",
@@ -1661,7 +1662,7 @@
       "summarySteps": "{n} étapes",
       "random": "Aléatoire"
     },
-    "lyricsModelAdvice": null,
+    "lyricsModelAdvice": "{name} laisse souvent les paroles non chantées. ACE Music V1 Flash les chante : installez-le, avec son pack, dans Musique > Modèles.",
     "lyricsModelAdviceReady": null,
     "artistWarning": "Citer un artiste peut produire une copie de son style. Décrivez plutôt le son.",
     "cancel": "Annuler",
@@ -1804,7 +1805,7 @@
       "folderLabel": "Enregistrer dans",
       "useDefault": "Utiliser la valeur par défaut",
       "note": "Une copie portant le nom du titre est aussi enregistrée dans ce dossier.",
-      "libraryOnly": null,
+      "libraryOnly": "Bibliothèque musique seulement",
       "change": null
     },
     "aceMusicTime": "Les auteurs d’ACE Music ont mesuré ce temps sur un M5 Max. Les autres Mac mettent plus longtemps, certains plus de dix fois plus."
@@ -2185,7 +2186,7 @@
       "kindStyle": "Style",
       "lockedShot": "Ce plan est verrouillé. Déverrouillez-le à l'étape Plans pour le retravailler.",
       "noPrompt": "Pas encore de consigne d'image.",
-      "noSong": "Joignez une chanson à l'étape Plans pour voir ses sections en bas.",
+      "noSong": "Dans un clip musical, joignez une chanson à l'étape Plans pour voir ses sections en bas.",
       "openCast": "Modifier dans Distribution",
       "orderAll": "Ordonner tous les plans",
       "orderThese": "Ordonner ces {n}",
@@ -2234,11 +2235,11 @@
       },
       "cutting": "Découpage sur la musique…",
       "fromFile": "Ou un fichier audio (WAV, FLAC, MP3, OGG, M4A)",
-      "fromLibrary": "Depuis la bibliothèque Musique",
+      "fromLibrary": "Depuis la Bibliothèque musique",
       "intro": "Pour un clip musical : joignez la chanson, et les plans peuvent être découpés selon ses sections et ses temps.",
-      "libraryEmpty": "Aucune piste dans la bibliothèque Musique pour l'instant. Créez-en une dans Musique, ou choisissez un fichier.",
-      "libraryFailed": "La bibliothèque Musique n'a pas pu être lue. Choisissez un fichier à la place.",
-      "libraryLoading": "Lecture de la bibliothèque Musique…",
+      "libraryEmpty": "Aucune piste dans la Bibliothèque musique pour l'instant. Créez-en une dans le Studio musique, ou choisissez un fichier.",
+      "libraryFailed": "La Bibliothèque musique n'a pas pu être lue. Choisissez un fichier à la place.",
+      "libraryLoading": "Lecture de la Bibliothèque musique…",
       "lyrics": "Paroles",
       "lyricsPlaceholder": "Une ligne de sous-titre par ligne. Omettez [verse] et les autres balises.",
       "noClip": "La chanson n'est pas sur le mixeur, il n'y a donc pas de clip où placer les sous-titres. Rattachez-la avec le mixeur activé.",
@@ -3068,7 +3069,7 @@
       "retry": "Réessayer l'installation",
       "failed": "L'installation a échoué : {error}",
       "unknownError": "Aucune raison n'a été donnée.",
-      "needsGpuRuntime": "L'upscaler s'exécute sur le runtime GPU. Cliquez d'abord sur Installer le runtime GPU dans le Studio image ou le Studio vidéo, puis revenez ici."
+      "needsGpuRuntime": "L'upscaler s'exécute sur le runtime GPU. Cliquez d'abord sur Installer le runtime GPU dans le Studio vidéo, puis revenez ici."
     },
     "source": {
       "label": "Vidéo",
@@ -3084,7 +3085,6 @@
       "notInstalled": "Pas encore téléchargé",
       "downloadMissing": "Télécharger les modèles manquants",
       "downloadOptional": "Télécharger {label} ({size} Go)",
-      "needsMflux": "{label} passe par l’outil d’image. Installez d’abord mflux depuis Configuration, puis téléchargez-le ici.",
       "notOffered": "{label} n'est pas proposé : il demande plus de mémoire graphique que cet ordinateur n'en a."
     },
     "size": {
@@ -3397,7 +3397,7 @@
       "tries": "Le plan {shot} a demandé {tries} essais.",
       "failed": "{n, plural, one {Le plan {list} a échoué} other {Les plans {list} ont échoué}} et demande encore un coup d’œil.",
       "picks": "{n, plural, one {# choix de l’auteur} other {# choix de l’auteur}} dans {step}",
-      "noMusicGet": "Le film n’a pas de musique : rien sur cet ordinateur ne peut encore en faire. Obtenez un modèle de musique et son pack dans Musique.",
+      "noMusicGet": "Le film n’a pas de musique : rien sur cet ordinateur ne peut encore en faire. Obtenez un modèle de musique et son pack dans Musique > Modèles.",
       "picksTitle": "Choix de l’auteur :",
       "pickOn": "{step} ({n})",
       "count": "{n, plural, one {# note} other {# notes}}"
@@ -4526,7 +4526,14 @@
     "imageUnload": "Impossible de décharger le modèle d’image.",
     "videoFilesFirst": "{name} n’est pas encore installé localement. Téléchargez d’abord les fichiers requis : {repos}.",
     "seed": "La graine doit être un entier positif ou nul.",
-    "videoDelete": "Impossible de supprimer la vidéo."
+    "videoDelete": "Impossible de supprimer la vidéo.",
+    "installedVideoModelFirst": "Choisissez d’abord un modèle vidéo installé.",
+    "videoPreload": "Impossible de précharger le modèle vidéo.",
+    "videoUnload": "Impossible de décharger le modèle vidéo.",
+    "imageDelete": "Impossible de supprimer l’image.",
+    "mp4Encoder": "Échec de l’installation de l’encodeur mp4 : {reason}",
+    "videoPackages": "Échec de l’installation des paquets du runtime vidéo : {reason}",
+    "mlxVideo": "Échec de l’installation de mlx-video : {reason}"
   },
   "gpuInstall": {
     "start": "Impossible de lancer l’installation du pack GPU : {reason}",

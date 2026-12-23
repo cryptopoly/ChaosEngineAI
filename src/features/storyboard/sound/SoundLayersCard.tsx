@@ -177,10 +177,10 @@ export function SoundLayersCard({ story, project, disabled, onOpenModels }: Soun
       ) : null}
       {sound.ambience && state?.left && !state.how ? (
         <div className="callout warning" role="note">
-          <p>{t("flow.sound.noModel", { defaultValue: "No ambience can be made yet: no sound model is installed, and the clips have no sound to cut it from. Get one under Music > Models." })}</p>
+          <p>{t("flow.sound.noModel", { defaultValue: "No ambience can be made yet: no sound model is installed, and the clips have no sound to cut it from. Get one under Music and Audio > Models." })}</p>
           {onOpenModels ? (
             <button type="button" className="secondary-button" onClick={onOpenModels}>
-              {t("flow.overview.models.openMusic", { defaultValue: "Open Music Models" })}
+              {t("flow.overview.models.openMusic", { defaultValue: "Open Music and Audio Models" })}
             </button>
           ) : null}
         </div>

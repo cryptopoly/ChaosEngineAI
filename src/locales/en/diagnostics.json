@@ -130,6 +130,13 @@
       "problems": "{count, plural, one {# thing to check} other {# things to check}}",
       "noLlamaServer": "llama-server was not found, so GGUF chat models cannot load.",
       "torchCpu": "An NVIDIA GPU was found but torch cannot use it. Reinstall CUDA torch below."
+    },
+    "gpuRuntime": {
+      "hint": "Installs the tested PyTorch, diffusers and the packages around them again. Use it when pictures or clips run, but a message says that a package is missing or broken.",
+      "button": "Install GPU runtime again",
+      "installing": "Installing GPU runtime...",
+      "confirm": "Install the GPU runtime again? This downloads about {size} GB and replaces the packages in {folder}. If it stops halfway, pictures and clips may not run until it has been installed again.",
+      "installed": "GPU runtime installed. Click Restart backend to use it."
     }
   }
 }

@@ -855,7 +855,7 @@
       "openModels": "음성 모델 열기",
       "macOnlyHidden": "Apple Silicon Mac용 음성 모델의 음성 {count}개는 이 PC에서 실행되지 않으므로 표시되지 않습니다.",
       "openLanguage": null,
-      "designMacOnly": "음성 디자인은 현재 Apple Silicon Mac에서만 실행됩니다.",
+      "designMacOnly": "음성을 디자인하려면 Apple Silicon Mac 또는 NVIDIA GPU가 필요합니다.",
       "backupNoteVoice": "선택한 음성이 말할 수 없으면(모델을 내려받지 않았거나 불러오지 못함) 백업 음성 {name}이(가) 대신 읽고, 채팅에서 이를 알려 줍니다.",
       "backupNoteNone": "백업 음성이 설정되지 않았습니다. 선택한 음성이 말할 수 없으면 음성을 바꾸지 않고 소리 내어 읽기와 통화에서 오류를 표시합니다.",
       "useNameInSpeak": "말하기에서 {name} 사용",
@@ -1048,7 +1048,8 @@
       "summarySeed": "시드 {n}",
       "summaryRandomSeed": "무작위 시드",
       "summaryGuidance": "샘플 따르기 {n}",
-      "noVoiceYet": null
+      "noVoiceYet": null,
+      "modelsNeed": "이 음성에는 Apple Silicon Mac 또는 NVIDIA GPU가 필요합니다."
     },
     "studio": {
       "title": "음성 스튜디오",
@@ -1145,7 +1146,7 @@
     },
     "clone": {
       "statement": "본인의 음성이거나 허락을 받은 사람의 음성만 복제하세요. 공인, 아동, 사망한 사람은 안 됩니다. 복제 음성으로 만든 모든 클립은 파일 안에 AI 생성으로 표시되고 들리지 않는 워터마크가 들어갑니다. 둘 다 끌 수 없습니다.",
-      "macOnly": "음성 복제는 현재 Apple Silicon Mac에서만 실행됩니다.",
+      "macOnly": "음성을 복제하려면 Apple Silicon Mac 또는 NVIDIA GPU가 필요합니다.",
       "deleteConfirm": "\"{name}\" 음성을 삭제할까요? 샘플과 허락 기록도 함께 삭제됩니다. 되돌릴 수 없습니다.",
       "downloading": "다운로드 중…",
       "notHere": "복제한 음성은 이 컴퓨터의 ChaosEngineAI 창에서만 사용할 수 있습니다.",
@@ -1593,7 +1594,7 @@
     },
     "screen": {
       "asks": "이 라이선스가 요구하는 사항",
-      "gatedNote": "이 모델은 접근이 제한되어 있습니다. Hugging Face에서 약관에 동의한 뒤 토큰으로 여기서 다운로드하세요(환경설정 > Hugging Face).",
+      "gatedNote": "이 모델은 접근이 제한되어 있습니다. Hugging Face에서 약관에 동의한 뒤 토큰으로 여기서 다운로드하세요(환경설정 > 공급자).",
       "readFull": "라이선스 전문 읽기",
       "readLive": "Hugging Face에서 최신 라이선스 읽기",
       "openHub": "Hugging Face에서 열기",
@@ -1661,7 +1662,7 @@
       "summarySteps": "{n}단계",
       "random": "랜덤"
     },
-    "lyricsModelAdvice": null,
+    "lyricsModelAdvice": "{name}은(는) 가사를 부르지 않는 경우가 많습니다. ACE Music V1 Flash는 가사를 부릅니다. 음악 > 모델에서 모델과 전용 팩을 설치하세요.",
     "lyricsModelAdviceReady": null,
     "artistWarning": "아티스트 이름을 넣으면 그 스타일을 베낀 결과가 나올 수 있습니다. 대신 소리를 묘사하세요.",
     "cancel": "취소",
@@ -1804,7 +1805,7 @@
       "folderLabel": "저장 위치",
       "useDefault": "기본값 사용",
       "note": "제목으로 이름 붙인 사본이 이 폴더에도 저장됩니다.",
-      "libraryOnly": null,
+      "libraryOnly": "음악 라이브러리에만",
       "change": null
     },
     "aceMusicTime": "이 시간은 ACE Music 제작사가 M5 Max에서 측정한 값입니다. 다른 Mac에서는 더 오래 걸리며, 열 배 넘게 걸리는 Mac도 있습니다."
@@ -2185,7 +2186,7 @@
       "kindStyle": "스타일",
       "lockedShot": "이 샷은 잠겨 있습니다. 다시 작업하려면 샷 단계에서 잠금을 해제하세요.",
       "noPrompt": "아직 사진 프롬프트가 없습니다.",
-      "noSong": "샷 단계에서 노래를 첨부하면 아래쪽에 구간이 보입니다.",
+      "noSong": "뮤직비디오에서는 샷 단계에서 노래를 첨부하면 아래쪽에 구간이 보입니다.",
       "openCast": "출연진에서 편집",
       "orderAll": "모든 컷 정렬",
       "orderThese": "이 {n}개 정렬",
@@ -2236,7 +2237,7 @@
       "fromFile": "또는 오디오 파일 (WAV, FLAC, MP3, OGG, M4A)",
       "fromLibrary": "음악 라이브러리에서",
       "intro": "뮤직비디오용입니다. 노래를 첨부하면 컷을 노래의 구간과 박자에 맞춰 나눌 수 있습니다.",
-      "libraryEmpty": "음악 라이브러리에 아직 트랙이 없습니다. 음악에서 만들거나 파일을 선택하세요.",
+      "libraryEmpty": "음악 라이브러리에 아직 트랙이 없습니다. 음악 스튜디오에서 만들거나 파일을 선택하세요.",
       "libraryFailed": "음악 라이브러리를 읽을 수 없습니다. 대신 파일을 선택하세요.",
       "libraryLoading": "음악 라이브러리를 읽는 중…",
       "lyrics": "가사",
@@ -3068,7 +3069,7 @@
       "retry": "설치 다시 시도",
       "failed": "설치에 실패했습니다: {error}",
       "unknownError": "이유가 제공되지 않았습니다.",
-      "needsGpuRuntime": "업스케일러는 GPU 런타임에서 실행됩니다. 먼저 이미지 스튜디오 또는 비디오 스튜디오에서 GPU 런타임 설치를 클릭한 다음 여기로 돌아오세요."
+      "needsGpuRuntime": "업스케일러는 GPU 런타임에서 실행됩니다. 먼저 비디오 스튜디오에서 GPU 런타임 설치를 클릭한 다음 여기로 돌아오세요."
     },
     "source": {
       "label": "비디오",
@@ -3084,7 +3085,6 @@
       "notInstalled": "아직 다운로드하지 않음",
       "downloadMissing": "없는 모델 다운로드",
       "downloadOptional": "{label} 내려받기({size} GB)",
-      "needsMflux": "{label}은(는) 이미지 도구로 실행됩니다. 먼저 Setup에서 mflux를 설치한 다음 여기서 내려받으세요.",
       "notOffered": "{label}은(는) 제공되지 않습니다. 이 컴퓨터가 가진 것보다 많은 그래픽 메모리가 필요합니다."
     },
     "size": {
@@ -3397,7 +3397,7 @@
       "tries": "컷 {shot}에 {tries}번 시도했습니다.",
       "failed": "{n, plural, other {컷 {list}이(가) 실패했으며 아직 확인이 필요합니다.}}",
       "picks": "{step}: {n, plural, other {작가의 선택 #개}}",
-      "noMusicGet": "영상에 음악이 없습니다. 이 컴퓨터에서는 아직 만들 수 없습니다. 음악에서 음악 모델과 그 팩을 받으세요.",
+      "noMusicGet": "영상에 음악이 없습니다. 이 컴퓨터에서는 아직 만들 수 없습니다. 음악 > 모델에서 음악 모델과 그 팩을 받으세요.",
       "picksTitle": "작가의 선택:",
       "pickOn": "{step}({n})",
       "count": "{n, plural, other {메모 #개}}"
@@ -4526,7 +4526,14 @@
     "imageUnload": "이미지 모델을 메모리에서 내리지 못했습니다.",
     "videoFilesFirst": "{name}은(는) 아직 설치되지 않았습니다. 먼저 필요한 파일을 다운로드하세요: {repos}.",
     "seed": "시드는 0 이상의 정수여야 합니다.",
-    "videoDelete": "비디오를 삭제하지 못했습니다."
+    "videoDelete": "비디오를 삭제하지 못했습니다.",
+    "installedVideoModelFirst": "먼저 설치된 비디오 모델을 선택하세요.",
+    "videoPreload": "비디오 모델을 미리 불러오지 못했습니다.",
+    "videoUnload": "비디오 모델을 메모리에서 내리지 못했습니다.",
+    "imageDelete": "이미지를 삭제하지 못했습니다.",
+    "mp4Encoder": "mp4 인코더를 설치하지 못했습니다: {reason}",
+    "videoPackages": "비디오 런타임 패키지를 설치하지 못했습니다: {reason}",
+    "mlxVideo": "mlx-video를 설치하지 못했습니다: {reason}"
   },
   "gpuInstall": {
     "start": "GPU 번들 설치를 시작하지 못했습니다: {reason}",

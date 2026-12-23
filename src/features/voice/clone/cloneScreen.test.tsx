@@ -87,7 +87,7 @@ describe("CloneVoiceScreen", () => {
 
   it("a Mac-only or window-only block is text only", () => {
     const mac = withVoice(<CloneVoiceScreen catalog={{ ...catalog, modelsAvailable: false }} onSpeakWith={() => {}} />);
-    expect(mac).toContain("Voice cloning runs on Apple Silicon Macs for now.");
+    expect(mac).toContain("Cloning a voice needs an Apple Silicon Mac or an NVIDIA GPU.");
     expect(mac).not.toContain("<button");
     const windowOnly = withVoice(<CloneVoiceScreen catalog={{ ...catalog, cloneAllowed: false }} onSpeakWith={() => {}} />);
     expect(windowOnly).toContain("only be used from the ChaosEngineAI window");
@@ -118,7 +118,7 @@ describe("greyed actions give their reason as text (UX audit change 5)", () => {
     }
   });
   it("gives the Mac-only and the window-only notes with no button", () => {
-    expect(cloneActionBlock("clone", { ...ok, modelsAvailable: false }, t)).toEqual({ reason: "Voice cloning runs on Apple Silicon Macs for now.", fix: null });
+    expect(cloneActionBlock("clone", { ...ok, modelsAvailable: false }, t)).toEqual({ reason: "Cloning a voice needs an Apple Silicon Mac or an NVIDIA GPU.", fix: null });
     expect(cloneActionBlock("design", { ...ok, modelsAvailable: false }, t)?.reason).toContain("Designing a voice");
     expect(cloneActionBlock("clone", { ...ok, cloneAllowed: false }, t)?.fix).toBeNull();
   });

@@ -855,7 +855,7 @@
       "openModels": "打开语音模型",
       "macOnlyHidden": "适用于 Apple Silicon Mac 的语音模型的 {count} 个语音未列出：它们无法在这台电脑上运行。",
       "openLanguage": null,
-      "designMacOnly": "语音设计目前仅支持 Apple 芯片的 Mac。",
+      "designMacOnly": "设计声音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。",
       "backupNoteVoice": "如果所选语音无法朗读（模型未下载或加载失败），将改由备用语音 {name} 朗读，并在对话中说明。",
       "backupNoteNone": "未设置备用语音：如果所选语音无法朗读，朗读和通话会显示错误，而不会切换语音。",
       "useNameInSpeak": "在朗读中使用 {name}",
@@ -1048,7 +1048,8 @@
       "summarySeed": "种子 {n}",
       "summaryRandomSeed": "随机种子",
       "summaryGuidance": "紧贴样本 {n}",
-      "noVoiceYet": null
+      "noVoiceYet": null,
+      "modelsNeed": "这些声音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。"
     },
     "studio": {
       "title": "语音工作室",
@@ -1145,7 +1146,7 @@
     },
     "clone": {
       "statement": "只克隆你本人的声音，或已授权你使用其声音之人的声音。不得克隆公众人物、儿童或已故之人的声音。使用克隆语音生成的每个片段都会在文件内标注为 AI 生成，并附带听不见的水印；两者都无法关闭。",
-      "macOnly": "声音克隆目前仅支持 Apple 芯片的 Mac。",
+      "macOnly": "克隆声音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。",
       "deleteConfirm": "删除语音“{name}”吗？其样本和授权记录也会一并删除。此操作无法撤销。",
       "downloading": "下载中…",
       "notHere": "克隆声音只能在这台电脑上的 ChaosEngineAI 窗口中使用。",
@@ -1593,7 +1594,7 @@
     },
     "screen": {
       "asks": "此许可证对你的要求",
-      "gatedNote": "此模型为受限模型：请先在 Hugging Face 上接受条款，然后使用你的令牌在此下载（设置 > Hugging Face）。",
+      "gatedNote": "此模型为受限模型：请先在 Hugging Face 上接受条款，然后使用你的令牌在此下载（首选项 > 提供商）。",
       "readFull": "阅读完整许可证",
       "readLive": "在 Hugging Face 上阅读最新许可证",
       "openHub": "在 Hugging Face 上打开",
@@ -1661,7 +1662,7 @@
       "summarySteps": "{n} 步",
       "random": "随机"
     },
-    "lyricsModelAdvice": null,
+    "lyricsModelAdvice": "{name} 常常不会唱出歌词。ACE Music V1 Flash 会唱：请在“音乐 > 模型”中安装它及其资源包。",
     "lyricsModelAdviceReady": null,
     "artistWarning": "写出艺术家的名字可能会生成其风格的仿作。请改为描述声音本身。",
     "cancel": "取消",
@@ -1804,7 +1805,7 @@
       "folderLabel": "保存到",
       "useDefault": "使用默认值",
       "note": "同时会在此文件夹保存一份以标题命名的副本。",
-      "libraryOnly": null,
+      "libraryOnly": "仅音乐库",
       "change": null
     },
     "aceMusicTime": "此时间由 ACE Music 的开发者在 M5 Max 上测得。其他 Mac 需要更长时间，有些要十倍以上。"
@@ -2185,7 +2186,7 @@
       "kindStyle": "风格",
       "lockedShot": "此镜头已锁定。请在“镜头”步骤中解锁后再修改。",
       "noPrompt": "还没有图片提示词。",
-      "noSong": "在“镜头”步骤中添加一首歌曲，即可在底部看到它的段落。",
+      "noSong": "在音乐视频中，于“镜头”步骤添加一首歌曲，即可在底部看到它的段落。",
       "openCast": "在角色表中编辑",
       "orderAll": "为所有镜头排序",
       "orderThese": "为这 {n} 个排序",
@@ -2236,7 +2237,7 @@
       "fromFile": "或音频文件（WAV、FLAC、MP3、OGG、M4A）",
       "fromLibrary": "来自音乐库",
       "intro": "用于音乐视频：附加歌曲后，镜头可按其段落和节拍剪辑。",
-      "libraryEmpty": "音乐库中还没有曲目。请在音乐中制作一首，或选择文件。",
+      "libraryEmpty": "音乐库中还没有曲目。请在音乐工作室中制作一首，或选择文件。",
       "libraryFailed": "无法读取音乐库。请改为选择文件。",
       "libraryLoading": "正在读取音乐库…",
       "lyrics": "歌词",
@@ -3068,7 +3069,7 @@
       "retry": "重试安装",
       "failed": "安装失败：{error}",
       "unknownError": "未给出原因。",
-      "needsGpuRuntime": "放大器在 GPU 运行时上运行。请先在图像工作室或视频工作室中点击“安装 GPU 运行时”,然后回到这里。"
+      "needsGpuRuntime": "放大器在 GPU 运行时上运行。请先在视频工作室中点击“安装 GPU 运行时”，然后回到这里。"
     },
     "source": {
       "label": "视频",
@@ -3084,7 +3085,6 @@
       "notInstalled": "尚未下载",
       "downloadMissing": "下载缺少的模型",
       "downloadOptional": "下载 {label}（{size} GB）",
-      "needsMflux": "{label} 通过图像工具运行。请先在“设置”中安装 mflux，再在这里下载。",
       "notOffered": "{label} 不可用：它需要的显存超出了这台电脑的容量。"
     },
     "size": {
@@ -3397,7 +3397,7 @@
       "tries": "镜头 {shot} 尝试了 {tries} 次。",
       "failed": "{n, plural, other {镜头 {list} 失败}}，仍需查看。",
       "picks": "{step}：{n, plural, other {写作助手的选择 # 项}}",
-      "noMusicGet": "影片没有音乐：这台电脑上还没有能生成音乐的模型。请在“音乐”中获取音乐模型及其资源包。",
+      "noMusicGet": "影片没有音乐：这台电脑上还没有能生成音乐的模型。请在“音乐 > 模型”中获取音乐模型及其资源包。",
       "picksTitle": "写作助手的选择：",
       "pickOn": "{step}（{n}）",
       "count": "{n, plural, other {# 条备注}}"
@@ -4526,7 +4526,14 @@
     "imageUnload": "无法卸载图像模型。",
     "videoFilesFirst": "{name} 尚未在本机安装。请先下载所需文件：{repos}。",
     "seed": "种子必须是非负整数。",
-    "videoDelete": "无法删除视频。"
+    "videoDelete": "无法删除视频。",
+    "installedVideoModelFirst": "请先选择一个已安装的视频模型。",
+    "videoPreload": "无法预加载视频模型。",
+    "videoUnload": "无法卸载视频模型。",
+    "imageDelete": "无法删除图像。",
+    "mp4Encoder": "mp4 编码器安装失败：{reason}",
+    "videoPackages": "视频运行时软件包安装失败：{reason}",
+    "mlxVideo": "mlx-video 安装失败：{reason}"
   },
   "gpuInstall": {
     "start": "无法开始安装 GPU 组件包：{reason}",

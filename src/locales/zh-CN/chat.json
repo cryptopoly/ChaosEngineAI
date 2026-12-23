@@ -18,7 +18,7 @@
     },
     "settings": {
       "title": "设置",
-      "tooltip": "温度、采样器、KV 缓存、工具和提示词",
+      "tooltip": "工具、技能、温度、采样器和 KV 缓存",
       "changed": "{count, plural, other {已更改 # 项}}",
       "dialogLabel": "聊天设置",
       "temperature": "温度",

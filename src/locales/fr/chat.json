@@ -18,7 +18,7 @@
     },
     "settings": {
       "title": "Paramètres",
-      "tooltip": "Température, échantillonneurs, KV cache, outils et prompts",
+      "tooltip": "Outils, compétences, température, échantillonneurs et KV cache",
       "changed": "{count, plural, one {# modifié} other {# modifiés}}",
       "dialogLabel": "Paramètres du chat",
       "temperature": "Température",

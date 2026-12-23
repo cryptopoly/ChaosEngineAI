@@ -305,7 +305,7 @@ export function MusicStudioTab({ music, backendOnline, onTabChange, onOpenExtern
                   name: selectedVariant?.name,
                 })
               : t("musicStudio.lyricsModelAdvice", {
-                  defaultValue: "{name} often leaves the lyrics unsung. ACE Music V1 Flash sings them: install it, and its pack, from Music Models.",
+                  defaultValue: "{name} often leaves the lyrics unsung. ACE Music V1 Flash sings them: install it, and its pack, from Music and Audio > Models.",
                   name: selectedVariant?.name,
                 })}
           </p>

@@ -1048,7 +1048,8 @@
       "summarySeed": null,
       "summaryRandomSeed": null,
       "summaryGuidance": null,
-      "noVoiceYet": null
+      "noVoiceYet": null,
+      "modelsNeed": null
     },
     "studio": {
       "title": "ghogh vumpa'",
@@ -1145,7 +1146,7 @@
     },
     "clone": {
       "statement": "ghoghlIj neH, pagh chaw' nobpu'bogh ghot ghogh neH yIvelqa'moH. ghot Sovlu'bogh, puq, Heghpu'bogh ghot je yIvelqa'moHQo'. ghogh velqa' lo'bogh Hoch wab AI chenmoHghach ngu'lu' nav qoDDaq 'ej watermark Qoylu'be'bogh ghaj; cha'vam chu'Ha'laHbe'lu'.",
-      "macOnly": "DaH Apple Silicon MacDaq neH Qap ghogh velqa' chenmoHghach.",
+      "macOnly": null,
       "deleteConfirm": "ghogh \"{name}\" DaQaw''a'? waHDaj chaw' ghItlhDaj je Qaw'lu'. choHHa'laHbe'lu'.",
       "downloading": "lI'lI'…",
       "notHere": "De'wI'vam ChaosEngineAI Qorwaghvo' neH lo'laH ghogh velqa'.",
@@ -1593,7 +1594,7 @@
     },
     "screen": {
       "asks": "chaw'vam poQbogh Doch",
-      "gatedNote": "ngaQ yabvam: Hugging FaceDaq mab yIlaj, ghIq naDev tokenlIj yIlo' 'ej yIlI' (SeHlaw > Hugging Face).",
+      "gatedNote": null,
       "readFull": "chaw' naQ yIlaD",
       "readLive": null,
       "openHub": "Hugging FaceDaq yIpoSmoH",
@@ -3084,7 +3085,6 @@
       "notInstalled": null,
       "downloadMissing": null,
       "downloadOptional": null,
-      "needsMflux": null,
       "notOffered": null
     },
     "size": {
@@ -4526,7 +4526,14 @@
     "imageUnload": null,
     "videoFilesFirst": null,
     "seed": null,
-    "videoDelete": null
+    "videoDelete": null,
+    "installedVideoModelFirst": null,
+    "videoPreload": null,
+    "videoUnload": null,
+    "imageDelete": null,
+    "mp4Encoder": null,
+    "videoPackages": null,
+    "mlxVideo": null
   },
   "gpuInstall": {
     "start": null,

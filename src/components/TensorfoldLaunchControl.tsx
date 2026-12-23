@@ -112,7 +112,7 @@ export function TensorfoldLaunchControl({
             onClick={() => onInstall(["vision"])}
             title={t("tensorfold.addVisionTitle", {
               defaultValue:
-                "Let this model read attached images (experimental). Adds Pillow, transformers and mlx-vlm to TensorFold's own environment.",
+                "Let this model read attached images (experimental). Installs the current TensorFold program, which can.",
             })}
           >
             {installing
@@ -167,7 +167,7 @@ export function TensorfoldLaunchControl({
                     defaultValue: "An NVIDIA GPU (Ampere or newer) with driver R580 or later, and the TensorFold native binary (installed from this panel; Windows needs one built from source). Serves only the checkpoints it is tested with.",
                   })
                 : t("tensorfold.requiresBody", {
-                    defaultValue: "Apple Silicon and a separate TensorFold Python environment (installed from this panel). Serves only the checkpoints it is tested with.",
+                    defaultValue: "Apple Silicon and the TensorFold program (installed from this panel). Serves only the checkpoints it is tested with.",
                   })}
             </span>
           </div>
@@ -195,7 +195,7 @@ export function TensorfoldLaunchControl({
                     defaultValue: "Not installed. Click Install TensorFold: it downloads and checks the native binary and reads your GPU and driver first, and says why if this machine cannot run it.",
                   })
                 : pythonGone ?? t("tensorfold.statusNotInstalled", {
-                    defaultValue: "Not installed. Click Install TensorFold to set up its separate environment.",
+                    defaultValue: "Not installed. Click Install TensorFold: it downloads the program for this Mac and checks it.",
                   })}
             </span>
           </div>
@@ -215,7 +215,7 @@ export function TensorfoldLaunchControl({
                         })
                       : t("tensorfold.visionNotInstalled", {
                           defaultValue:
-                            "Not installed. Reads images with the model's own vision tower. Adds Pillow, transformers and mlx-vlm; TensorFold's authors still mark it experimental.",
+                            "Not installed. The current TensorFold program reads images with the model's own vision tower; its authors still mark it experimental.",
                         })}
                   </span>
                 </div>
@@ -231,7 +231,7 @@ export function TensorfoldLaunchControl({
                       })
                     : t("tensorfold.grammarNotInstalled", {
                         defaultValue:
-                          "Not installed. Needed to enforce a JSON schema; without it such requests are refused. Adds PyTorch, which is a large download.",
+                          "Not installed. Needed to enforce a JSON schema; without it such requests are refused. The current TensorFold program has it built in.",
                       })}
                 </span>
                 {canAddTensorfoldExtra(launch, "grammar") && onInstall ? (

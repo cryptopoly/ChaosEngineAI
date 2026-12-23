@@ -6,7 +6,7 @@
     "stackTrace": "堆栈跟踪",
     "noJsStack": "(未捕获 JS 堆栈)",
     "componentStack": "组件堆栈",
-    "hint": "前端错误也会出现在 webview 控制台中(在发行版中右键点击 → 检查元素,或使用 npm run dev 运行应用)。后端日志在 诊断 标签页中可见。"
+    "hint": "前端错误也会出现在 webview 控制台中(在发行版中右键点击 → 检查元素,或使用 npm run dev 运行应用)。后端日志可在“首选项 > 诊断”中查看。"
   },
   "musicModelsFailed": "无法加载音乐模型。"
 }

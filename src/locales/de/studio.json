@@ -855,7 +855,7 @@
       "openModels": "Voice-Modelle öffnen",
       "macOnlyHidden": "{count} Stimmen der Sprachmodelle für Apple-Silicon-Macs werden nicht aufgelistet: Sie laufen nicht auf diesem PC.",
       "openLanguage": null,
-      "designMacOnly": "Das Gestalten einer Stimme läuft vorerst auf Macs mit Apple Silicon.",
+      "designMacOnly": "Zum Gestalten einer Stimme braucht es einen Mac mit Apple Silicon oder eine NVIDIA-GPU.",
       "backupNoteVoice": "Kann eine gewählte Stimme nicht sprechen (Modell nicht heruntergeladen oder lässt sich nicht laden), liest stattdessen die Ersatzstimme {name} vor, und der Chat weist darauf hin.",
       "backupNoteNone": "Es ist keine Ersatzstimme festgelegt: Kann eine gewählte Stimme nicht sprechen, zeigen Vorlesen und Anrufe einen Fehler an, statt die Stimme zu wechseln.",
       "useNameInSpeak": "{name} in Sprechen verwenden",
@@ -1048,7 +1048,8 @@
       "summarySeed": "Seed {n}",
       "summaryRandomSeed": "Zufälliger Seed",
       "summaryGuidance": "Vorlage folgen {n}",
-      "noVoiceYet": null
+      "noVoiceYet": null,
+      "modelsNeed": "Diese Stimmen brauchen einen Mac mit Apple Silicon oder eine NVIDIA-GPU."
     },
     "studio": {
       "title": "Sprachstudio",
@@ -1145,7 +1146,7 @@
     },
     "clone": {
       "statement": "Klone nur deine eigene Stimme oder die einer Person, die dir die Erlaubnis gegeben hat. Keine öffentlichen Personen, keine Kinder und keine verstorbenen Menschen. Jeder Clip mit einer geklonten Stimme wird in der Datei als KI-erzeugt gekennzeichnet und trägt ein nicht hörbares Wasserzeichen; beides lässt sich nicht ausschalten.",
-      "macOnly": "Das Klonen von Stimmen läuft vorerst nur auf Macs mit Apple Silicon.",
+      "macOnly": "Zum Klonen einer Stimme braucht es einen Mac mit Apple Silicon oder eine NVIDIA-GPU.",
       "deleteConfirm": "Die Stimme „{name}“ löschen? Ihre Probe und der Nachweis der Erlaubnis werden ebenfalls gelöscht. Das lässt sich nicht rückgängig machen.",
       "downloading": "Wird heruntergeladen…",
       "notHere": "Geklonte Stimmen können nur im ChaosEngineAI-Fenster auf diesem Computer verwendet werden.",
@@ -1593,7 +1594,7 @@
     },
     "screen": {
       "asks": "Was diese Lizenz von dir verlangt",
-      "gatedNote": "Dieses Modell ist gesperrt (gated): Akzeptiere die Bedingungen auf Hugging Face und lade es dann hier mit deinem Token herunter (Einstellungen > Hugging Face).",
+      "gatedNote": "Dieses Modell ist gesperrt (gated): Akzeptiere die Bedingungen auf Hugging Face und lade es dann hier mit deinem Token herunter (Einstellungen > Anbieter).",
       "readFull": "Vollständige Lizenz lesen",
       "readLive": "Aktuelle Lizenz auf Hugging Face lesen",
       "openHub": "Auf Hugging Face öffnen",
@@ -1661,7 +1662,7 @@
       "summarySteps": "{n} Schritte",
       "random": "Zufällig"
     },
-    "lyricsModelAdvice": null,
+    "lyricsModelAdvice": "{name} lässt den Liedtext oft ungesungen. ACE Music V1 Flash singt ihn: Installiere es und sein Paket unter Musik > Modelle.",
     "lyricsModelAdviceReady": null,
     "artistWarning": "Wenn du einen Künstler nennst, kann eine Kopie seines Stils entstehen. Beschreibe stattdessen den Klang.",
     "cancel": "Abbrechen",
@@ -1804,7 +1805,7 @@
       "folderLabel": "Speichern in",
       "useDefault": "Standard verwenden",
       "note": "Eine nach dem Titel benannte Kopie wird auch in diesem Ordner gespeichert.",
-      "libraryOnly": null,
+      "libraryOnly": "Nur Musikbibliothek",
       "change": null
     },
     "aceMusicTime": "Die Entwickler von ACE Music haben diese Zeit auf einem M5 Max gemessen. Andere Macs brauchen länger, manche mehr als zehnmal so lange."
@@ -2185,7 +2186,7 @@
       "kindStyle": "Stil",
       "lockedShot": "Dieser Shot ist gesperrt. Entsperre ihn im Schritt „Shots“, um ihn zu überarbeiten.",
       "noPrompt": "Noch kein Bild-Prompt.",
-      "noSong": "Hänge im Schritt „Shots“ einen Song an, um seine Abschnitte unten zu sehen.",
+      "noSong": "Hänge bei einem Musikvideo im Schritt „Shots“ einen Song an, um seine Abschnitte unten zu sehen.",
       "openCast": "In Besetzung bearbeiten",
       "orderAll": "Alle Shots ordnen",
       "orderThese": "Diese {n} ordnen",
@@ -2236,7 +2237,7 @@
       "fromFile": "Oder eine Audiodatei (WAV, FLAC, MP3, OGG, M4A)",
       "fromLibrary": "Aus der Musikbibliothek",
       "intro": "Für ein Musikvideo: Hänge den Song an, dann können die Shots auf seine Abschnitte und Beats geschnitten werden.",
-      "libraryEmpty": "Noch keine Titel in der Musikbibliothek. Erstelle einen in Musik oder wähle eine Datei.",
+      "libraryEmpty": "Noch keine Titel in der Musikbibliothek. Erstelle einen im Musikstudio oder wähle eine Datei.",
       "libraryFailed": "Die Musikbibliothek konnte nicht gelesen werden. Wähle stattdessen eine Datei.",
       "libraryLoading": "Musikbibliothek wird gelesen …",
       "lyrics": "Liedtext",
@@ -3068,7 +3069,7 @@
       "retry": "Installation erneut versuchen",
       "failed": "Die Installation ist fehlgeschlagen: {error}",
       "unknownError": "Es wurde kein Grund genannt.",
-      "needsGpuRuntime": "Der Upscaler läuft auf der GPU-Laufzeit. Klicke zuerst im Bildstudio oder Videostudio auf GPU-Laufzeit installieren und komm dann hierher zurück."
+      "needsGpuRuntime": "Der Upscaler läuft auf der GPU-Laufzeit. Klicke zuerst im Videostudio auf „GPU-Laufzeit installieren“ und komm dann hierher zurück."
     },
     "source": {
       "label": "Video",
@@ -3084,7 +3085,6 @@
       "notInstalled": "Noch nicht heruntergeladen",
       "downloadMissing": "Fehlende Modelle herunterladen",
       "downloadOptional": "{label} herunterladen ({size} GB)",
-      "needsMflux": "{label} läuft über das Bildwerkzeug. Installiere zuerst mflux in der Einrichtung und lade es dann hier herunter.",
       "notOffered": "{label} wird nicht angeboten: Es braucht mehr Grafikspeicher, als dieser Computer hat."
     },
     "size": {
@@ -3397,7 +3397,7 @@
       "tries": "Shot {shot} brauchte {tries} Versuche.",
       "failed": "{n, plural, one {Shot {list} ist fehlgeschlagen} other {Shots {list} sind fehlgeschlagen}} und {n, plural, one {braucht} other {brauchen}} noch einen Blick.",
       "picks": "{n, plural, one {# Wahl des Autors} other {# Wahlen des Autors}} bei {step}",
-      "noMusicGet": "Der Film hat keine Musik: Nichts auf diesem Computer kann sie bisher machen. Hol dir in Musik ein Musikmodell und sein Paket.",
+      "noMusicGet": "Der Film hat keine Musik: Nichts auf diesem Computer kann sie bisher machen. Hol dir unter Musik > Modelle ein Musikmodell und sein Paket.",
       "picksTitle": "Wahlen des Autors:",
       "pickOn": "{step} ({n})",
       "count": "{n, plural, one {# Notiz} other {# Notizen}}"
@@ -4526,7 +4526,14 @@
     "imageUnload": "Das Bildmodell konnte nicht entladen werden.",
     "videoFilesFirst": "{name} ist noch nicht lokal installiert. Lade zuerst die nötigen Dateien herunter: {repos}.",
     "seed": "Der Seed muss eine ganze Zahl ab 0 sein.",
-    "videoDelete": "Das Video konnte nicht gelöscht werden."
+    "videoDelete": "Das Video konnte nicht gelöscht werden.",
+    "installedVideoModelFirst": "Erst ein installiertes Videomodell auswählen.",
+    "videoPreload": "Das Videomodell konnte nicht vorab geladen werden.",
+    "videoUnload": "Das Videomodell konnte nicht entladen werden.",
+    "imageDelete": "Das Bild konnte nicht gelöscht werden.",
+    "mp4Encoder": "Der mp4-Encoder konnte nicht installiert werden: {reason}",
+    "videoPackages": "Pakete der Video-Laufzeit konnten nicht installiert werden: {reason}",
+    "mlxVideo": "mlx-video konnte nicht installiert werden: {reason}"
   },
   "gpuInstall": {
     "start": "Die Installation des GPU-Pakets konnte nicht gestartet werden: {reason}",

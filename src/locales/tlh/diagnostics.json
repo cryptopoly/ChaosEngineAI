@@ -130,6 +130,13 @@
       "problems": null,
       "noLlamaServer": null,
       "torchCpu": null
+    },
+    "gpuRuntime": {
+      "hint": null,
+      "button": null,
+      "installing": null,
+      "confirm": null,
+      "installed": null
     }
   }
 }

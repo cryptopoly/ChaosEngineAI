@@ -1631,9 +1631,16 @@
     "processesStop": null,
     "download": null,
     "downloadPause": null,
-    "downloadDelete": null
+    "downloadDelete": null,
+    "downloadOffline": null,
+    "conversionSourceFirst": null,
+    "conversion": null,
+    "modelUnload": null,
+    "modelDelete": null
   },
   "tabLoad": {
-    "failed": null
+    "failed": null,
+    "reload": null,
+    "reloadWindow": null
   }
 }

@@ -855,7 +855,7 @@
       "openModels": "開啟語音模型",
       "macOnlyHidden": "適用於 Apple Silicon Mac 的語音模型共有 {count} 種語音未列出:它們無法在此電腦上執行。",
       "openLanguage": null,
-      "designMacOnly": "語音設計目前僅支援搭載 Apple 晶片的 Mac。",
+      "designMacOnly": "設計聲音需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。",
       "backupNoteVoice": "如果所選語音無法朗讀（模型未下載或載入失敗），將改由備用語音 {name} 朗讀，並在對話中說明。",
       "backupNoteNone": "未設定備用語音：如果所選語音無法朗讀，朗讀和通話會顯示錯誤，而不會切換語音。",
       "useNameInSpeak": "在朗讀中使用 {name}",
@@ -1048,7 +1048,8 @@
       "summarySeed": "種子 {n}",
       "summaryRandomSeed": "隨機種子",
       "summaryGuidance": "緊貼範例 {n}",
-      "noVoiceYet": null
+      "noVoiceYet": null,
+      "modelsNeed": "這些聲音需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。"
     },
     "studio": {
       "title": "語音工作室",
@@ -1145,7 +1146,7 @@
     },
     "clone": {
       "statement": "僅複製您自己的聲音,或已取得您同意者的聲音。不得複製公眾人物、兒童或已故者的聲音。每段以複製語音製作的音訊,檔案內都會標示為 AI 製作並加入不可聽見的浮水印;兩者都無法關閉。",
-      "macOnly": "聲音複製目前僅支援搭載 Apple 晶片的 Mac。",
+      "macOnly": "複製聲音需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。",
       "deleteConfirm": "要刪除語音「{name}」嗎?其範例與同意紀錄也會一併刪除。此操作無法復原。",
       "downloading": "下載中…",
       "notHere": "複製聲音只能在這台電腦上的 ChaosEngineAI 視窗中使用。",
@@ -1593,7 +1594,7 @@
     },
     "screen": {
       "asks": "此授權條款對你的要求",
-      "gatedNote": "此模型為受限模型：請先在 Hugging Face 上接受條款，然後使用你的權杖在此下載（偏好設定 > Hugging Face）。",
+      "gatedNote": "此模型為受限模型：請先在 Hugging Face 上接受條款，然後使用你的權杖在此下載（偏好設定 > 提供者）。",
       "readFull": "閱讀完整授權條款",
       "readLive": "在 Hugging Face 閱讀最新授權條款",
       "openHub": "在 Hugging Face 開啟",
@@ -1661,7 +1662,7 @@
       "summarySteps": "{n} 步",
       "random": "隨機"
     },
-    "lyricsModelAdvice": null,
+    "lyricsModelAdvice": "{name} 常常不會唱出歌詞。ACE Music V1 Flash 會唱：請在「音樂 > 模型」中安裝它及其資源包。",
     "lyricsModelAdviceReady": null,
     "artistWarning": "寫出藝術家的名字可能會產生其風格的仿作。請改為描述聲音本身。",
     "cancel": "取消",
@@ -1804,7 +1805,7 @@
       "folderLabel": "儲存到",
       "useDefault": "使用預設值",
       "note": "同時會在此資料夾儲存一份以標題命名的副本。",
-      "libraryOnly": null,
+      "libraryOnly": "僅音樂庫",
       "change": null
     },
     "aceMusicTime": "此時間由 ACE Music 的開發者在 M5 Max 上測得。其他 Mac 需要更長時間，有些要十倍以上。"
@@ -2185,7 +2186,7 @@
       "kindStyle": "風格",
       "lockedShot": "此鏡頭已鎖定。請在「鏡頭」步驟中解鎖後再修改。",
       "noPrompt": "尚無畫面提示詞。",
-      "noSong": "在「鏡頭」步驟中加入一首歌曲，即可在底部看到它的段落。",
+      "noSong": "在音樂影片中，於「鏡頭」步驟加入一首歌曲，即可在底部看到它的段落。",
       "openCast": "在角色中編輯",
       "orderAll": "排序所有鏡頭",
       "orderThese": "排序這 {n} 張",
@@ -2234,11 +2235,11 @@
       },
       "cutting": "依音樂剪輯中…",
       "fromFile": "或音訊檔案(WAV、FLAC、MP3、OGG、M4A)",
-      "fromLibrary": "從音樂圖庫選取",
+      "fromLibrary": "從音樂庫選取",
       "intro": "製作音樂影片時:附加歌曲,鏡頭即可依其段落與節拍剪輯。",
-      "libraryEmpty": "音樂圖庫中尚無曲目。請先在音樂中製作,或選擇一個檔案。",
-      "libraryFailed": "無法讀取音樂圖庫。請改選一個檔案。",
-      "libraryLoading": "正在讀取音樂圖庫…",
+      "libraryEmpty": "音樂庫中尚無曲目。請在音樂工作室中製作一首，或選擇檔案。",
+      "libraryFailed": "無法讀取音樂庫。請改選一個檔案。",
+      "libraryLoading": "正在讀取音樂庫…",
       "lyrics": "歌詞",
       "lyricsPlaceholder": "每行一句字幕。省略 [verse] 等標籤。",
       "noClip": "此歌曲不在混音器中,因此沒有可加上字幕的片段。請在混音器開啟的狀態下重新附加。",
@@ -3068,7 +3069,7 @@
       "retry": "重新安裝",
       "failed": "安裝失敗：{error}",
       "unknownError": "未提供原因。",
-      "needsGpuRuntime": "放大器需在 GPU 執行階段上執行。請先在影像工作室或影片工作室中按「安裝 GPU 執行階段」，再回到這裡。"
+      "needsGpuRuntime": "放大器需在 GPU 執行階段上執行。請先在影片工作室中按「安裝 GPU 執行階段」，再回到這裡。"
     },
     "source": {
       "label": "影片",
@@ -3084,7 +3085,6 @@
       "notInstalled": "尚未下載",
       "downloadMissing": "下載缺少的模型",
       "downloadOptional": "下載 {label}（{size} GB）",
-      "needsMflux": "{label} 透過影像工具執行。請先在「設定」中安裝 mflux，再在這裡下載。",
       "notOffered": "{label} 無法使用：它所需的顯示記憶體超出了此電腦的容量。"
     },
     "size": {
@@ -3397,7 +3397,7 @@
       "tries": "鏡頭 {shot} 嘗試了 {tries} 次。",
       "failed": "{n, plural, other {鏡頭 {list} 失敗}}，仍需查看。",
       "picks": "{step}：{n, plural, other {寫作助手的選擇 # 項}}",
-      "noMusicGet": "影片沒有音樂：這台電腦上還沒有能產生音樂的模型。請在「音樂」中取得音樂模型及其資源包。",
+      "noMusicGet": "影片沒有音樂：這台電腦上還沒有能產生音樂的模型。請在「音樂 > 模型」中取得音樂模型及其資源包。",
       "picksTitle": "寫作助手的選擇：",
       "pickOn": "{step}（{n}）",
       "count": "{n, plural, other {# 則備註}}"
@@ -4526,7 +4526,14 @@
     "imageUnload": "無法卸載影像模型。",
     "videoFilesFirst": "{name} 尚未在本機安裝。請先下載所需檔案：{repos}。",
     "seed": "種子必須是非負整數。",
-    "videoDelete": "無法刪除影片。"
+    "videoDelete": "無法刪除影片。",
+    "installedVideoModelFirst": "請先選擇已安裝的影片模型。",
+    "videoPreload": "無法預先載入影片模型。",
+    "videoUnload": "無法卸載影片模型。",
+    "imageDelete": "無法刪除影像。",
+    "mp4Encoder": "mp4 編碼器安裝失敗：{reason}",
+    "videoPackages": "影片執行階段套件安裝失敗：{reason}",
+    "mlxVideo": "mlx-video 安裝失敗：{reason}"
   },
   "gpuInstall": {
     "start": "無法開始安裝 GPU 套件組：{reason}",

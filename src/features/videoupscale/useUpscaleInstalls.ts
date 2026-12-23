@@ -148,8 +148,11 @@ export function useUpscaleInstalls() {
       .catch((err: unknown) => setInstallError(errorText(err)));
   };
 
+  const refreshAddon = useCallback(() => getVideoUpscaleAddonStatus().then(setAddon), []);
+
   return {
     addon,
+    refreshAddon,
     addonError,
     installError,
     install,

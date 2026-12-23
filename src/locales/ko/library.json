@@ -17,7 +17,7 @@
       "allBackends": "모든 백엔드"
     },
     "strategy": {
-      "dflashEmptyTooltip": "DFlash 추측 디코드 드래프트는 특정 베이스 모델에만 존재합니다: Qwen/Qwen3 (4B, 8B), Qwen/Qwen3-Coder (4B, 8B, 30B-A3B, Next), Qwen/Qwen3.5 (4B, 7B, 9B, 14B, 27B, 35B-A3B), Qwen/Qwen3.6-35B-A3B, meta-llama/Llama-3.1-8B-Instruct, gpt-oss (20B, 120B), moonshotai/Kimi-K2.5. 파인 튜닝 모델은 일반적으로 일치하지 않습니다. DFlash를 활성화하려면 모델 페이지에서 베이스 모델을 다운로드하세요."
+      "dflashEmptyTooltip": "여기에는 DFlash 드래프트가 있는 모델이 없습니다. 드래프트는 특정 베이스 모델용으로 만들어집니다: Qwen3, Qwen3-Coder, Qwen3.5, Qwen3.6, Gemma 4, gpt-oss, MiniMax M2, Kimi K2의 주요 모델과 Llama 3.1 8B Instruct. 파인 튜닝 모델에는 보통 없습니다. DFlash를 사용하려면 채팅 > 모델에서 이 중 하나를 다운로드하세요."
     },
     "column": {
       "model": "모델",

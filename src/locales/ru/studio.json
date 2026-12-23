@@ -702,7 +702,8 @@
       "troubleshoot": "Устранение неполадок",
       "reinstallSmall": "Переустановить",
       "progressStep": null,
-      "progressLabel": null
+      "progressLabel": null,
+      "waiting": "Ожидание завершения текущей озвучки или расшифровки. Длинная расшифровка может занять много минут."
     },
     "models": {
       "downloaded": "Загружено",

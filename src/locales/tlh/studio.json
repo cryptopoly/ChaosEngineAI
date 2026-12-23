@@ -702,7 +702,8 @@
       "troubleshoot": "Qagh tI'ghach",
       "reinstallSmall": "yIjomqa'",
       "progressStep": null,
-      "progressLabel": null
+      "progressLabel": null,
+      "waiting": null
     },
     "models": {
       "downloaded": "lI'lu'ta'",

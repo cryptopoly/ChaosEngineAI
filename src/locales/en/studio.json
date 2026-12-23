@@ -702,7 +702,8 @@
       "troubleshoot": "Troubleshooting",
       "reinstallSmall": "Reinstall",
       "progressStep": "{step} (step {index} of {total}) · {percent}%",
-      "progressLabel": "Voice setup progress"
+      "progressLabel": "Voice setup progress",
+      "waiting": "Waiting for speech or a transcript to finish. A long transcript can take many minutes."
     },
     "models": {
       "downloaded": "Downloaded",

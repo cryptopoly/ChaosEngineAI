@@ -702,7 +702,8 @@
       "troubleshoot": "Fehlerbehebung",
       "reinstallSmall": "Neu installieren",
       "progressStep": null,
-      "progressLabel": null
+      "progressLabel": null,
+      "waiting": "Wartet, bis die laufende Sprachausgabe oder Transkription fertig ist. Eine lange Transkription kann viele Minuten dauern."
     },
     "models": {
       "downloaded": "Heruntergeladen",

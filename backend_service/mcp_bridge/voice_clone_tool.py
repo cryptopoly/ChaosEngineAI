@@ -77,6 +77,7 @@ def speak_cloned(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
     scope = project_scope(args)
 
     def run() -> tuple[dict[str, Any], list[str]]:
+        _require_allowed(ctx)  # the box may have been unticked while the job waited for its turn
         with scope:
             item = voice_clone.speak(voice_id, text, model, origin=origin,
                                      permission_confirmed=True)

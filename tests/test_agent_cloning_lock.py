@@ -8,13 +8,15 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from fastapi.testclient import TestClient
 
-from backend_service import voice_clone_safety, voice_env, voice_runtime
+from backend_service import voice_clone, voice_clone_safety, voice_env, voice_library, voice_runtime
 from backend_service.app import create_app
-from backend_service.mcp_bridge import access
+from backend_service.mcp_bridge import access, voice_clone_tool
+from backend_service.mcp_bridge.tools import ToolError
 
 HERE, ELSEWHERE = "127.0.0.1", "192.168.1.9"
 APP = "app-token"
@@ -145,6 +147,29 @@ class TheTickTests(_App):
         self.assertEqual(self.tick({"scopes": ["read", "clone"]}, "app", ELSEWHERE).status_code, 200)
         self.assertEqual(self.tick({"scopes": ["read", "generate"]}, "app", ELSEWHERE).status_code, 200)
         self.assertEqual(self.tick({"enabled": True}, "app", ELSEWHERE).status_code, 200)
+
+    def test_a_call_that_cannot_say_where_it_comes_from_is_refused(self):
+        self.set(tick=True, others=True, old=True)
+        with self.assertRaisesRegex(ToolError, "Allow voice cloning"):
+            voice_clone_tool.list_cloned_voices(SimpleNamespace(request=None), {})
+
+    def test_a_job_that_waits_is_refused_once_the_box_is_unticked(self):
+        request = SimpleNamespace(url=SimpleNamespace(path="/mcp"), headers={}, client=SimpleNamespace(host=HERE))
+        args = {"voice_id": "v", "text": "Hi", "permission_confirmed": True}
+        self.set(tick=True)
+        with mock.patch.object(voice_clone, "get_voice", return_value={"id": "v"}), \
+                mock.patch.object(voice_clone, "speak", return_value={"id": "x"}) as speak, \
+                mock.patch.object(voice_library, "audio_path", return_value=None), \
+                mock.patch.object(voice_clone_tool.STORE, "submit") as submit:
+            submit.return_value.describe.return_value = {"jobId": "job-1"}
+            voice_clone_tool.speak_cloned(SimpleNamespace(request=request), args)
+            turn_comes = submit.call_args.args[2]
+            turn_comes()
+            speak.assert_called_once()
+            self.tick({"scopes": ["read", "generate", "files"]})
+            with self.assertRaisesRegex(ToolError, "Allow voice cloning"):
+                turn_comes()
+            speak.assert_called_once()
 
     def test_ticks_are_in_the_audit_log(self):
         self.tick({"scopes": ["read", "clone"]})

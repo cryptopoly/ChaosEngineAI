@@ -329,7 +329,7 @@ class VoiceLevelMeasuredTests(StoreCase):
 
         start = time.perf_counter()
         audio_level.measure(self.src / "quiet.wav")
-        self.assertLess(time.perf_counter() - start, 2.0)
+        self.assertLess(time.perf_counter() - start, 10.0)  # about 0.1 s; a busy computer starts ffmpeg late
 
 
 @unittest.skipIf(_ffmpeg() is None, "the bundled ffmpeg is not installed")

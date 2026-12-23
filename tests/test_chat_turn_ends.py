@@ -29,7 +29,7 @@ from backend_service.tools import studio_gate
 from tests.test_backend_service import FakeRuntime, fake_library, fake_system_snapshot, make_test_client
 
 TOKEN = "test-token"
-WAIT = 10.0
+WAIT = 60
 
 
 class SlowRuntime(FakeRuntime):

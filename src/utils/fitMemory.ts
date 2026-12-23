@@ -8,7 +8,7 @@
 import i18next from "i18next";
 import type { ModelFit } from "../types/models";
 
-export type MemoryFit = Pick<ModelFit, "status" | "needGb" | "usableGb" | "overTotal">;
+export type MemoryFit = Pick<ModelFit, "status" | "needGb" | "usableGb" | "overTotal" | "systemMemory" | "inParts">;
 
 /** The backend's limit for "tight" (``TIGHT_MAX_SHARE`` in ``helpers/fit.py``): above it a run is likely to fail. */
 const DANGER_SHARE = 0.92;
@@ -28,7 +28,8 @@ export function usableFit(fit: MemoryFit | null | undefined): (MemoryFit & { nee
 }
 
 /** ``growthGb``: what this run takes beyond the recommended size (negative for a smaller one, where that counts).
- * ``freeGb``: what loaded chat models leave of ``fit.usableGb``. */
+ * ``freeGb``: what loaded chat models leave of ``fit.usableGb``. Neither says anything about a figure that is the system
+ * memory's beside a card (``systemMemory``): that one is the same at every size, and such a model does not fit. */
 export function judgeByFit(fit: MemoryFit & { needGb: number }, growthGb: number, freeGb: number): FitJudgement {
   // A peak measured on this kind of computer can be "tight" up to all of the usable memory.
   const limit = fit.status === "tight" ? Math.max(DANGER_SHARE, fit.needGb / fit.usableGb) : DANGER_SHARE;
@@ -46,6 +47,17 @@ export function fitReason(fit: MemoryFit & { needGb: number }, judged: FitJudgem
   if (judged.riskLevel === "safe") return null;
   const gb = (value: number) => (value >= 10 ? value.toFixed(0) : value.toFixed(1));
   const figures = { peak: gb(judged.peakGb), need: gb(fit.needGb), free: gb(freeGb) };
+  if (fit.systemMemory) {
+    return fit.overTotal
+      ? i18next.t("studio:memoryCheck.systemMemoryTotal", {
+          ...figures,
+          defaultValue: "This model needs about {need} GB of system RAM on its way to the graphics card, more than this computer has, so it cannot run here. Choose a smaller model.",
+        })
+      : i18next.t("studio:memoryCheck.systemMemory", {
+          ...figures,
+          defaultValue: "This model needs about {need} GB of system RAM on its way to the graphics card, and a model can use about {free} GB of it here. The run may fail or be very slow; a smaller model will work better.",
+        });
+  }
   if (fit.overTotal) {
     return i18next.t("studio:memoryCheck.overTotal", {
       ...figures,

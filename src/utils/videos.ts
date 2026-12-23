@@ -842,16 +842,16 @@ function assessVideoGenerationSafetyForBudget(opts: {
       ...parseRecommendedVideoResolution(opts.recommendedResolution),
       numFrames: opts.recommendedFrames ?? numFrames,
     };
-    const nf4Gb = effectiveDevice === "cuda" && useNf4 ? nf4RuntimeFootprintForRepo(repo, judgedFit.needGb) : null;
+    const nf4Gb = effectiveDevice === "cuda" && useNf4 && !judgedFit.systemMemory ? nf4RuntimeFootprintForRepo(repo, judgedFit.needGb) : null;
     const fit = nf4Gb == null ? judgedFit : { ...judgedFit, needGb: Math.min(judgedFit.needGb, nf4Gb) };
-    const freeGb = budgetAfterResidentModels(fit.usableGb, opts.otherResidentGb);
-    const offloads = linearCuda && cudaOffloadsByModel(fit.needGb, totalMemoryGb);
+    const freeGb = budgetAfterResidentModels(fit.usableGb, fit.systemMemory ? null : opts.otherResidentGb);
     const judgeClip = (clip: VideoClipSize) => {
+      if (fit.systemMemory) return judgeByFit(fit, 0, freeGb);
       const workingGb = activationGb(latentTokensOf(clip));
       let growthGb = workingGb - activationGb(latentTokensOf(recommended));
       // With the model's parts moved on and off the card, the figure is the peak of its largest phase, and a larger
       // clip adds to it only once the denoising itself takes more than that.
-      if (offloads && growthGb > 0) {
+      if (linearCuda && fit.inParts && growthGb > 0) {
         growthGb = Math.min(growthGb, Math.max(0, fit.needGb * CUDA_OFFLOADED_SHARE + workingGb - fit.needGb));
       }
       // A smaller clip frees memory on a graphics card (measured there). The memory check before a run on shared

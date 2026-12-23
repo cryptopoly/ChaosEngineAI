@@ -92,36 +92,29 @@ class GateImageModelSizeTests(unittest.TestCase):
     def test_refuses_a_model_larger_than_free_memory(self):
         # Qwen-Image (57 GB) on a 64 GB Mac: the OS kills the backend mid-load.
         result = gate_image_generation(
-            available_gb=58.0, pressure_percent=30.0, model_gb=57.0, model_name="Qwen-Image",
+            available_gb=56.0, pressure_percent=30.0, model_gb=57.0, model_name="Qwen-Image",
         )
         self.assertIsNotNone(result)
         self.assertEqual(result["code"], "memory_gate_image_model_too_large")
         self.assertIn("Qwen-Image", result["message"])
-        self.assertIn("58.0", result["message"])
+        self.assertIn("56.0", result["message"])
 
     def test_passes_a_model_that_fits(self):
         self.assertIsNone(gate_image_generation(
             available_gb=40.0, pressure_percent=30.0, model_gb=23.8, model_name="FLUX.1 Dev",
         ))
 
-    def test_a_measured_peak_footprint_is_not_charged_headroom_twice(self):
-        # Qwen-Image-2.1 peaks at 50 GB: 1.1 x 50 = 55 GB would refuse a 64 GB Mac with 54 GB free.
-        refused = gate_image_generation(available_gb=54.0, pressure_percent=30.0, model_gb=50.0, model_name="Qwen-Image-2.1")
-        self.assertIsNotNone(refused)
-        allowed = gate_image_generation(
-            available_gb=54.0, pressure_percent=30.0, model_gb=50.0, model_name="Qwen-Image-2.1", headroom=1.0,
-        )
-        self.assertIsNone(allowed)
-        still_refused = gate_image_generation(
-            available_gb=48.0, pressure_percent=30.0, model_gb=50.0, model_name="Qwen-Image-2.1", headroom=1.0,
-        )
-        self.assertIsNotNone(still_refused)
+    def test_the_models_figure_is_asked_for_as_it_is(self):
+        # Qwen-Image-2.1 peaks at 50 GB: a tenth on top would refuse a 64 GB Mac with 54 GB free, and no screen says 55.
+        args = dict(pressure_percent=30.0, model_gb=50.0, model_name="Qwen-Image-2.1")
+        self.assertIsNone(gate_image_generation(available_gb=54.0, **args))
+        self.assertIsNotNone(gate_image_generation(available_gb=48.0, **args))
 
     def test_on_cuda_the_size_is_judged_against_free_gpu_memory_not_ram(self):
         # RTX 4090 (about 22 GB free) in a 128 GB workstation: FLUX.1 dev at 4096 x 4096 needs ~54 GB more.
         args = dict(
             pressure_percent=30.0, model_gb=23.8, model_name="FLUX.1 Dev",
-            width=4096, height=4096, reference_pixels=1024 * 1024, footprint_gb=23.8, headroom=1.0,
+            width=4096, height=4096, reference_pixels=1024 * 1024, footprint_gb=23.8,
         )
         by_ram = gate_image_generation(available_gb=120.0, **args)
         self.assertIsNone(by_ram)
@@ -133,7 +126,7 @@ class GateImageModelSizeTests(unittest.TestCase):
     def test_on_cuda_a_size_that_fits_the_card_passes_even_when_ram_could_not_hold_it(self):
         result = gate_image_generation(
             available_gb=30.0, pressure_percent=30.0, model_gb=23.8, model_name="FLUX.1 Dev",
-            width=2048, height=2048, reference_pixels=1024 * 1024, footprint_gb=23.8, headroom=1.0,
+            width=2048, height=2048, reference_pixels=1024 * 1024, footprint_gb=23.8,
             size_available_gb=22.0,
         )
         self.assertIsNone(result)
@@ -311,12 +304,14 @@ class ModelMemoryTests(unittest.TestCase):
         row = {"sizeGb": 16.4, "runtimeFootprintGb": 14.0, "runtimeFootprintMpsGb": 23.0}
         self.assertEqual(model_memory_gb(row, apple_silicon=True), 23.0)
         self.assertEqual(model_memory_gb({"sizeGb": 6.9, "runtimeFootprintGb": 14.0}, apple_silicon=True), 14.0)
+        self.assertEqual(model_memory_gb({"sizeGb": 10.0}, apple_silicon=True), 13.0)  # as the Models page says it
 
-    def test_elsewhere_the_larger_of_download_and_footprint(self):
+    def test_beside_a_card_the_files_pass_through_system_memory(self):
+        """The row's peak is the card's there (14 GB on it, 7 GB of files): what system memory needs is the files."""
         from backend_service.helpers.memory_gate import model_memory_gb
 
-        self.assertEqual(model_memory_gb({"sizeGb": 6.9, "runtimeFootprintGb": 14.0}, apple_silicon=False), 14.0)
-        self.assertEqual(model_memory_gb({"sizeGb": 45.0, "runtimeFootprintGb": 39.0}, apple_silicon=False), 45.0)
+        self.assertAlmostEqual(model_memory_gb({"sizeGb": 7.0, "runtimeFootprintGb": 14.0}, apple_silicon=False), 7.7)
+        self.assertAlmostEqual(model_memory_gb({"sizeGb": 45.0, "runtimeFootprintGb": 39.0}, apple_silicon=False), 49.5)
         self.assertIsNone(model_memory_gb({}, apple_silicon=False))
 
     def test_a_row_can_declare_what_loading_really_needs(self):
@@ -325,7 +320,6 @@ class ModelMemoryTests(unittest.TestCase):
 
         row = {"sizeGb": 34.2, "runtimeFootprintGb": 22.0, "loadMemoryGb": 24.0}
         self.assertEqual(model_memory_gb(row, apple_silicon=False), 24.0)
-        self.assertEqual(model_memory_gb({"sizeGb": 34.2, "runtimeFootprintGb": 22.0}, apple_silicon=False), 34.2)
         self.assertEqual(model_memory_gb({**row, "runtimeFootprintMpsGb": 30.0}, apple_silicon=True), 30.0)  # the Mac keeps its own
         from backend_service.catalog.video_models import VIDEO_MODEL_FAMILIES
 

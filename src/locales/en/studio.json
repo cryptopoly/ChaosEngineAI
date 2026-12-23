@@ -4615,7 +4615,9 @@
     "caution": "This run needs about {peak} GB of the {free} GB a model can use here. It may be slow; close other apps first.",
     "modelTooLarge": "This model needs about {need} GB at its recommended size, and a model can use about {free} GB here. The run may fail or be very slow; a smaller model will work better.",
     "runTooLarge": "These settings need about {peak} GB, and a model can use about {free} GB here. The run is likely to fail; at its recommended size this model needs about {need} GB.",
-    "overTotal": "This model needs about {need} GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model."
+    "overTotal": "This model needs about {need} GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model.",
+    "systemMemory": "This model needs about {need} GB of system RAM on its way to the graphics card, and a model can use about {free} GB of it here. The run may fail or be very slow; a smaller model will work better.",
+    "systemMemoryTotal": "This model needs about {need} GB of system RAM on its way to the graphics card, more than this computer has, so it cannot run here. Choose a smaller model."
   },
   "engineMissing": {
     "named": "{name}: {reason}",

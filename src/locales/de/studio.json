@@ -4615,7 +4615,9 @@
     "caution": "Dieser Lauf braucht etwa {peak} GB von den {free} GB, die ein Modell hier nutzen kann. Er kann langsam sein; schließe vorher andere Apps.",
     "modelTooLarge": "Dieses Modell braucht bei seiner empfohlenen Größe etwa {need} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf kann fehlschlagen oder sehr langsam sein; ein kleineres Modell passt besser.",
     "runTooLarge": "Diese Einstellungen brauchen etwa {peak} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf schlägt wahrscheinlich fehl; bei seiner empfohlenen Größe braucht dieses Modell etwa {need} GB.",
-    "overTotal": "Dieses Modell braucht etwa {need} GB, mehr als der gesamte Arbeitsspeicher dieses Computers. Es kann hier nicht laufen. Wähle ein kleineres Modell."
+    "overTotal": "Dieses Modell braucht etwa {need} GB, mehr als der gesamte Arbeitsspeicher dieses Computers. Es kann hier nicht laufen. Wähle ein kleineres Modell.",
+    "systemMemory": "Dieses Modell braucht auf dem Weg zur Grafikkarte etwa {need} GB RAM, und ein Modell kann hier etwa {free} GB davon nutzen. Der Lauf kann fehlschlagen oder sehr langsam sein; ein kleineres Modell passt besser.",
+    "systemMemoryTotal": "Dieses Modell braucht auf dem Weg zur Grafikkarte etwa {need} GB RAM, mehr als dieser Computer hat. Es kann hier nicht laufen. Wähle ein kleineres Modell."
   },
   "engineMissing": {
     "named": "{name}: {reason}",

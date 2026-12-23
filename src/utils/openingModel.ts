@@ -8,7 +8,7 @@ import type { AdviceJob, EngineMissing, ModelAdvicePick } from "../types";
 interface Row {
   id: string;
   advice?: ModelAdvicePick[];
-  fit?: { status: string; needGb?: number | null } | null;
+  fit?: { status: string; needGb?: number | null; overTotal?: boolean } | null;
   engineMissing?: EngineMissing | null;
 }
 
@@ -49,7 +49,7 @@ export function emptyPick<T extends Row>(rows: readonly T[], jobs: readonly Advi
   const off = (row: T) => Boolean(row.engineMissing && !row.engineMissing.installable);
   const open = sized.filter((row) => !off(row));
   if (sized.length === 0 || open.some((row) => row.fit!.status === "fits")) return null;
-  const least = open[0] ?? null;
+  const least = open.find((row) => !row.fit!.overTotal) ?? open[0] ?? null; // one that more than all the memory holds never runs
   const less = (row: T) => least === null || row.fit!.needGb! < least.fit!.needGb!;
   return { blocked: sized.find((row) => off(row) && row.fit!.status !== "wont-fit" && less(row)) ?? null, least };
 }

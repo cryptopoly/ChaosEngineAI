@@ -4615,7 +4615,9 @@
     "caution": null,
     "modelTooLarge": null,
     "runTooLarge": null,
-    "overTotal": null
+    "overTotal": null,
+    "systemMemory": null,
+    "systemMemoryTotal": null
   },
   "engineMissing": {
     "named": null,

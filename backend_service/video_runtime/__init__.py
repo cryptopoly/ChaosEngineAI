@@ -50,7 +50,6 @@ from backend_service.video_runtime.defaults import (
     _GGUF_QUANT_MULTIPLIERS,
     _SCHEDULER_CLASSES,
     _VIDEO_MODEL_DEPS,
-    _VIDEO_MODEL_FOOTPRINT_BF16_GB,
     _VIDEO_OUTPUT_DEPS,
     _align_wan_num_frames,
     _estimate_model_footprint_gb,

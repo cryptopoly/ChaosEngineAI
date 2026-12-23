@@ -31,6 +31,13 @@ PRECISION = {"vae": "float32", "default": "bfloat16"}
 # the 8.9 GB text encoder left on the card the VAE decode spilled into shared memory and took 6 s (0.3 s otherwise)
 # and a step took 0.53 s instead of 0.39 s.
 ACTIVATION_HEADROOM_GB = 8.0
+# What the three parts weigh as they are loaded (the VAE in full precision), for the fit of the Models pages.
+WEIGHTS_GB = 18.9
+
+
+def holds_everything(total_gb: float, weights_gb: float) -> bool:
+    """Whether a card of ``total_gb`` keeps every part; if not, the text encoder only visits it."""
+    return total_gb >= weights_gb + ACTIVATION_HEADROOM_GB
 
 
 def _component_gb(module: Any) -> float:
@@ -48,10 +55,10 @@ def place_on_cuda(pipeline: Any, torch: Any) -> str | None:
     back before the first transformer step (accelerate's offload hook, released from a transformer pre-hook).
     """
     parts = [getattr(pipeline, name, None) for name in ("text_encoder", "transformer", "vae")]
-    need_gb = sum(_component_gb(part) for part in parts if part is not None) + ACTIVATION_HEADROOM_GB
+    weights_gb = sum(_component_gb(part) for part in parts if part is not None)
     total_gb = torch.cuda.get_device_properties(torch.cuda.current_device()).total_memory / 1024**3
     encoder, transformer = parts[0], parts[1]
-    if total_gb >= need_gb or encoder is None or transformer is None:
+    if holds_everything(total_gb, weights_gb) or encoder is None or transformer is None:
         pipeline.to("cuda")
         return None
     from accelerate import cpu_offload_with_hook  # type: ignore
@@ -69,8 +76,8 @@ def place_on_cuda(pipeline: Any, torch: Any) -> str | None:
 
     transformer.register_forward_pre_hook(_encoder_off)
     return (
-        f"Text encoder kept in system RAM between prompts ({total_gb:.0f} GB card, about {need_gb:.0f} GB to hold "
-        "everything)."
+        f"Text encoder kept in system RAM between prompts ({total_gb:.0f} GB card, about "
+        f"{weights_gb + ACTIVATION_HEADROOM_GB:.0f} GB to hold everything)."
     )
 
 

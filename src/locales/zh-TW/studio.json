@@ -4615,7 +4615,9 @@
     "caution": "此次執行約需 {peak} GB，而此處模型可用記憶體為 {free} GB。可能會較慢；請先關閉其他應用程式。",
     "modelTooLarge": "此模型在建議尺寸下約需 {need} GB，而此處模型可用記憶體約為 {free} GB。執行可能失敗或非常慢；較小的模型會更合適。",
     "runTooLarge": "這些設定約需 {peak} GB，而此處模型可用記憶體約為 {free} GB。執行很可能失敗；此模型在建議尺寸下約需 {need} GB。",
-    "overTotal": "此模型約需 {need} GB，超過了這台電腦的全部記憶體，因此無法在此執行。請選擇更小的模型。"
+    "overTotal": "此模型約需 {need} GB，超過了這台電腦的全部記憶體，因此無法在此執行。請選擇更小的模型。",
+    "systemMemory": "此模型送往顯示卡途中約需 {need} GB 系統 RAM，而此處模型可用的約為 {free} GB。執行可能失敗或非常慢；較小的模型會更合適。",
+    "systemMemoryTotal": "此模型送往顯示卡途中約需 {need} GB 系統 RAM，超過了這台電腦的容量，因此無法在此執行。請選擇更小的模型。"
   },
   "engineMissing": {
     "named": "{name}：{reason}",

@@ -94,10 +94,11 @@ MINIMAX_H3_IMAGE_FAMILY: dict[str, Any] = {
             "licence": H3_IMAGE_LICENCE,
             "sizeGb": round(_DIT_GB, 1),  # 12.7: the image download; the VAE and encoder come on the first run
             # Estimates from the file sizes, nothing measured. A unified-memory Mac holds every part at once
-            # (32.1 GB); on an NVIDIA card --offload-to-cpu keeps the weights in system RAM and moves one part
+            # (32.1 GB, and room to work); on an NVIDIA card --offload-to-cpu keeps the weights in system RAM and moves one part
             # to the GPU at a time, so the 18.2 GB encoder is the largest, plus compute buffers.
-            "runtimeFootprintGb": round(_DIT_GB + _ENCODER_GB + _VAE_GB, 1),
+            "runtimeFootprintGb": round(_DIT_GB + _ENCODER_GB + _VAE_GB + 2.0, 1),
             "runtimeFootprintCudaGb": 20.0,
+            "loadMemoryGb": round(_DIT_GB + _ENCODER_GB + _VAE_GB, 1),
             "minMemoryGb": round(_DIT_GB + _ENCODER_GB + _VAE_GB, 1),
             "footprintBasis": "estimated",
             "recommendedResolution": "1024x1024",

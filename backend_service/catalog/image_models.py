@@ -7,7 +7,7 @@ from backend_service.catalog import licences
 # T5-XXL, CLIP-L and the VAE are 9.9 GB, the largest of them (T5) 9.5 GB, and a 1024 px picture works in about 4.5 GB
 # with the whole pipeline in place, 1.5 GB when one part at a time is on the card.
 # A Mac holds all of it at once; the app sends an NVIDIA card one part at a time (model offload), 4-bit when the row
-# is not a GGUF, so there the largest part counts.
+# is not a GGUF, so there the largest part counts, and all of them wait in system memory (``loadMemoryGb``).
 # ``runtimeFootprintCpuGb``, here and on the other rows, is worked out and not measured: a computer without a card holds
 # all of it too, and runs it in full precision (``preferred_torch_dtype``), so everything but a GGUF transformer takes
 # 4 bytes a weight, twice the half-precision file (weights counted from the files' headers on the Hub, 2026-12-22).
@@ -15,9 +15,14 @@ from backend_service.catalog import licences
 
 def _flux_1_memory(transformer_gb: float, *, gguf: bool) -> dict[str, float]:
     on_the_card = max(9.5, transformer_gb if gguf else 0.0) + 1.5
-    whole = {"runtimeFootprintMpsGb": round(transformer_gb + 9.9 + 4.5, 1)} if gguf else {}
     no_card = transformer_gb * (1 if gguf else 2) + 2 * 9.9 + 4.5
-    return {**whole, "runtimeFootprintCudaGb": round(on_the_card, 1), "runtimeFootprintCpuGb": round(no_card, 1)}
+    # Where the parts take turns on a card the full transformer is made 4-bit while it is read, a 10 GB file at a time.
+    smaller = {} if gguf else {"loadMemoryInPartsGb": 26.0}
+    return {
+        **smaller,
+        "runtimeFootprintMpsGb": round(transformer_gb + 9.9 + 4.5, 1), "runtimeFootprintCudaGb": round(on_the_card, 1),
+        "runtimeFootprintCpuGb": round(no_card, 1), "loadMemoryGb": round(transformer_gb + 10.0, 1),
+    }
 
 
 IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
@@ -117,6 +122,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "general", "fast", "apple-silicon"],
                 "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 23.7,
+                "runtimeFootprintMpsGb": 38.1,  # the whole pipeline, as on the other FLUX.1 rows
                 # Black Forest Labs' card: 4 steps, no guidance (1 keeps it off).
                 "defaultSteps": 4,
                 "cfgOverride": 1.0,
@@ -155,7 +161,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "general", "fast", "gguf", "cross-platform"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 6.9,
-                "runtimeFootprintGb": 14.0,  # 6.9 GB GGUF + 5.2 GB T5 Q8 + 0.6 GB CLIP-L / VAE + compute buffers (file sizes; peak not measured)
+                "runtimeFootprintGb": 14.5,  # estimated: 6.9 GB GGUF + 5.2 GB T5 Q8 + 0.6 GB CLIP-L / VAE, all loaded together, and room to work
+                "loadMemoryGb": 7.0,  # beside a card: one file after the other goes through system memory
                 # Black Forest Labs' card: 4 steps, no guidance (1 keeps it off).
                 "defaultSteps": 4,
                 "cfgOverride": 1.0,
@@ -186,11 +193,11 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # 6.75 GB pack + 9.94 GB of the base repo (text encoders, tokenizers, VAE, scheduler,
                 # transformer config), read from the Hub file listings on 2026-11-19.
                 "sizeGb": 16.7,
-                "runtimeFootprintGb": 8.7,  # unchanged estimate (the old 6.7 GB size x 1.3), not measured
                 # FU-472: measured through the app on the RTX 4090 (2026-11-19, 1024 px, 4 steps, CPU offload on a
                 # 24 GB card): about 18.0 GB peak on the card, about 1.6 GB of it the desktop. The Studio adds the
                 # activations for the asked size, so 1024 px reads about 18 GB again.
                 "runtimeFootprintCudaGb": 16.5,
+                "loadMemoryGb": 17.0,
                 "footprintBasis": "measured",
                 "footprintMeasuredOn": "cuda",
                 "fullGpuFootprintGb": 21.0,  # measured 2026-11: 22.7 GB peak fully on a 24 GB RTX 4090, about 1.6 GB of it the desktop
@@ -343,7 +350,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "gguf", "cross-platform"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 6.9,
-                "runtimeFootprintGb": 14.0,  # 6.9 GB GGUF + 5.2 GB T5 Q8 + 0.6 GB CLIP-L / VAE + compute buffers (file sizes; peak not measured)
+                "runtimeFootprintGb": 14.5,  # estimated: 6.9 GB GGUF + 5.2 GB T5 Q8 + 0.6 GB CLIP-L / VAE, all loaded together, and room to work
+                "loadMemoryGb": 7.0,  # beside a card: one file after the other goes through system memory
                 # Black Forest Labs' card: 50 steps, guidance 3.5.
                 "defaultSteps": 50,
                 "cfgOverride": 3.5,
@@ -371,6 +379,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "apple-silicon"],
                 "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 23.8,
+                "runtimeFootprintMpsGb": 38.1,  # the whole pipeline, as on the other FLUX.1 rows
                 # Black Forest Labs' card: 50 steps, guidance 3.5.
                 "defaultSteps": 50,
                 "cfgOverride": 3.5,
@@ -467,7 +476,6 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # 6.77 GB pack + 9.94 GB of the base repo (text encoders, tokenizers, VAE, scheduler,
                 # transformer config), read from the Hub file listings on 2026-11-19.
                 "sizeGb": 16.7,
-                "runtimeFootprintGb": 8.7,  # unchanged estimate (the old 6.7 GB size x 1.3), not measured
                 # Schnell's figures, measured on its row, not here: the same INT4 transformer size, text encoders and VAE.
                 # This is what the card holds with the offloading the app switches on (``enable_model_cpu_offload``), so a
                 # card with 6 to 12 GB cannot run it: ``from_pretrained`` puts the 6.8 GB of INT4 weights on the card, in
@@ -475,6 +483,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # while the 9.5 GB T5 has its turn. Only Nunchaku's ``offload=True`` takes them off, and the loader does
                 # not pass it.
                 "runtimeFootprintCudaGb": 16.5,
+                "loadMemoryGb": 17.0,
                 "fullGpuFootprintGb": 21.0,
                 # Black Forest Labs' card: 50 steps, guidance 3.5.
                 "defaultSteps": 50,
@@ -519,6 +528,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "runtimeFootprintMpsGb": 34.5,
                 "runtimeFootprintCpuGb": 34.5,  # full precision there too
                 "runtimeFootprintCudaGb": 17.8,
+                "loadMemoryGb": 16.5,
                 # Stability AI's card: 40 steps, guidance 4.5.
                 "defaultSteps": 40,
                 "cfgOverride": 4.5,
@@ -556,6 +566,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "runtimeFootprintMpsGb": 58.0,
                 "runtimeFootprintCpuGb": 58.0,
                 "runtimeFootprintCudaGb": 29.6,
+                "loadMemoryGb": 28.0,
                 # Stability AI's card: 4 steps, no guidance (1 keeps it off).
                 "defaultSteps": 4,
                 "cfgOverride": 1.0,
@@ -589,8 +600,10 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "detailed", "balanced"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 13.1,
+                "runtimeFootprintMpsGb": 17.0,  # full precision on a Mac: 13.9 GB of weights
                 "runtimeFootprintCudaGb": 9.0,  # half precision there: 6.9 GB of weights and about 2 GB to work in
                 "runtimeFootprintCpuGb": 18.4,  # 13.9 GB of weights in full precision, as the files are
+                "loadMemoryGb": 7.0,
                 # Stability AI's card: 40 steps; guidance 5 is the pipeline's own default.
                 "defaultSteps": 40,
                 "cfgOverride": 5.0,
@@ -624,7 +637,9 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "typography", "detailed", "general"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 57.0,
+                "runtimeFootprintMpsGb": 119.9,  # a Mac draws it on the processor too (preferred_execution_device)
                 "runtimeFootprintCpuGb": 119.9,  # 115.4 GB of weights in full precision
+                "loadMemoryGb": 58.0,
                 # Qwen's card: 50 steps, true CFG 4.
                 "defaultSteps": 50,
                 "cfgOverride": 4.0,
@@ -646,7 +661,9 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "typography", "fast"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 57.0,
+                "runtimeFootprintMpsGb": 119.9,
                 "runtimeFootprintCpuGb": 119.9,
+                "loadMemoryGb": 58.0,
                 # lightx2v's card: 8 steps, true CFG 1.
                 "defaultSteps": 8,
                 "cfgOverride": 1.0,
@@ -702,15 +719,14 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "typography", "detailed", "apple-silicon"],
                 "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 33.1,  # same download as the bf16 row: mflux quantizes while loading
-                # Not measured: the bf16 row's measured 30 GB peak less the ~7 GB an 8-bit
-                # 7B transformer saves.
-                "runtimeFootprintMpsGb": 23.0,
+                # Estimated: the bf16 row's measured 46-50 GB peak less the 7 GB an 8-bit 7B transformer saves.
+                "runtimeFootprintMpsGb": 43.0,
                 "defaultSteps": 40,
                 "cfgOverride": 1.0,
                 "recommendedResolution": "1024x1024",
                 "note": (
                     "Apple Silicon only. The transformer is quantized to 8 bits while loading, "
-                    "which fits a 32 GB Mac (the 17.5 GB text encoder stays in bf16). Shares the "
+                    "which saves about 7 GB of memory (the 17.5 GB text encoder stays in bf16). Shares the "
                     "33 GB download with the bf16 variant. Qwen Research licence: non-commercial use only."
                 ),
                 "estimatedGenerationSeconds": 340.0,
@@ -730,7 +746,6 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "typography", "fast", "apple-silicon"],
                 "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 32.4,
-                # Same 7B architecture as Qwen-Image-2.1 (measured 30 GB peak there).
                 "runtimeFootprintMpsGb": 50.0,  # measured 2026-10-29: 46-50 GB peak at 1024² / 8 steps
                 "defaultSteps": 8,
                 "cfgOverride": 1.0,
@@ -812,7 +827,12 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "typography", "detailed", "gguf", "cross-platform"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 4.2,
-                "runtimeFootprintGb": 11.0,  # 4.2 GB GGUF + 5.0 GB Qwen3-VL-8B Q4_K_M + 0.7 GB VAE + compute buffers (file sizes; peak not measured)
+                # RTX 4090: 16.0 GB peak at 1024 px with 1.6 GB of desktop. The files are 9.9 GB (4.2 GB GGUF, 5.0 GB
+                # Qwen3-VL-8B, 0.7 GB VAE), all loaded together.
+                "runtimeFootprintGb": 14.5,
+                "footprintBasis": "measured",
+                "footprintMeasuredOn": "cuda",
+                "loadMemoryGb": 5.5,  # beside a card: one file after the other goes through system memory
                 "recommendedResolution": "1024x1024",
                 "note": (
                     "7B Qwen-Image-2.1 as a 4-bit GGUF through stable-diffusion.cpp. The first "
@@ -861,8 +881,9 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "typography", "fast", "gguf", "cross-platform"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 4.2,
+                "loadMemoryGb": 5.5,
                 # RTX 4090, 2026-11-19: peak above the idle card at 1024 px.
-                "runtimeFootprintCudaGb": 14.5,
+                "runtimeFootprintGb": 14.5,
                 "footprintBasis": "measured",
                 "footprintMeasuredOn": "cuda",
                 "recommendedResolution": "1024x1024",
@@ -903,7 +924,9 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "fast", "general"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 33.0,
+                "runtimeFootprintGb": 23.0,  # 20.5 GB of weights in half precision
                 "runtimeFootprintCpuGb": 45.5,  # 41 GB of weights in full precision; the transformer's file already is
+                "loadMemoryGb": 21.0,
                 # Tongyi-MAI's card: 9 steps (8 passes), guidance 0. The app's "off" is 1; its engine passes this
                 # pipeline 0 for it (guidance_for_pipeline), since Z-Image turns guidance on above 0.
                 "defaultSteps": 9,
@@ -943,8 +966,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "fast", "general", "apple-silicon"],
                 "taskSupport": ["txt2img"],
                 "sizeGb": 15.0,
-                # Peak MLX memory measured on an M4 Max at 768x768 (mflux 0.24), as a one-off process.
-                "runtimeFootprintMpsGb": 8.0,
+                # Peak memory measured on an M4 Max, as a one-off process: 15.3 GB (its two parts are 14.9 GB of weights).
+                "runtimeFootprintMpsGb": 15.5,
                 # B1468: the warm worker (text encoder kept loaded) held 18.5 GB at its peak in a Studio run
                 # (2026-12-14); cards and the gate use it when the next picture would run there.
                 "warmFootprintMpsGb": 18.5,
@@ -999,6 +1022,10 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2img"],
                 "sizeGb": 16.0,
                 "runtimeFootprintCpuGb": 36.5,  # twice the 16 GB download, which is half precision
+                # RTX 4090, one part at a time on the card: 9.1 GB at 1024x1024, 10.3 GB at 1024x640.
+                "runtimeFootprintCudaGb": 10.3,
+                "footprintBasis": "measured",
+                "footprintMeasuredOn": "cuda",
                 "fullGpuFootprintGb": 20.0,  # 16 GB of bf16 weights (sizeGb) + about 4 GB activations and buffers (estimated)
                 # Black Forest Labs' card: 4 steps, guidance 1.
                 "defaultSteps": 4,
@@ -1096,6 +1123,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "runtimeFootprintCpuGb": 32.0,
                 # RTX 4090, 2026-11-19: 23.0 GB peak on the card at 1024 px with 0.8 GB of desktop (4-bit encoder).
                 "runtimeFootprintCudaGb": 22.2,
+                "fullGpuFootprintGb": 30.0,  # from 36 GB the text encoder stays bf16 (estimated)
                 "footprintBasis": "measured",
                 "footprintMeasuredOn": "cuda",
                 "defaultSteps": 50,
@@ -1143,6 +1171,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2img", "img2img"],
                 # transformer 11.1 + text encoder 8.9 + VAE 0.3 GB: the folders mflux loads.
                 "sizeGb": 20.3,
+                "runtimeFootprintMpsGb": 23.5,  # measured on an M4 Max
                 # The maker's default is 16; 8 looked the same on three prompts and took 40 s against
                 # 70 s on an M4 Max (2026-10-29), so the Studio starts at 8.
                 # Warm on an M4 Max 64 GB (2026-11-14): 33.6 / 34.3 s at 1024 px, 8 steps (40 s earlier was cold).
@@ -1214,6 +1243,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # RTX 4090, 2026-11-19: 20.6 GB peak on the card at 1536 px with about 0.6 GB of desktop (the text
                 # encoder visits the card only to read the prompt: flux3_modular.place_on_cuda).
                 "runtimeFootprintCudaGb": 20.0,
+                "fullGpuFootprintGb": 23.0,  # with the text encoder on the card as well (estimated)
                 "footprintBasis": "measured",
                 "footprintMeasuredOn": "cuda",
                 # The maker's default is 16; 8 looked the same on the lighthouse test and takes 7.0 s against 10.1 s.
@@ -1265,8 +1295,9 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["photoreal", "general", "gguf", "cross-platform"],
                 "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 6.2,
+                "loadMemoryGb": 6.5,
                 # RTX 4090, 2026-11-19: 11.1 GB above the idle card at 1024 px, 15.3 GB at 1536 px.
-                "runtimeFootprintCudaGb": 11.5,
+                "runtimeFootprintGb": 11.5,
                 "footprintBasis": "measured",
                 "footprintMeasuredOn": "cuda",
                 # Black Forest Labs' card: 16 steps, no guidance (1 keeps it off). Starts at 8: side by side on two computers
@@ -1302,7 +1333,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "styleTags": ["general", "detailed"],
         "taskSupport": ["txt2img"],
         "sizeGb": 29.43,
-        "runtimeFootprintGb": 24.0,
+        "runtimeFootprintGb": 32.0,
         "runtimeFootprintMpsGb": 32.0,
         "runtimeFootprintCpuGb": 67.7,
         "coreWeightsGb": 29.43,
@@ -1322,7 +1353,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "styleTags": ["general", "fast"],
         "taskSupport": ["txt2img"],
         "sizeGb": 29.43,
-        "runtimeFootprintGb": 24.0,
+        "runtimeFootprintGb": 32.0,
         "runtimeFootprintMpsGb": 32.0,
         "runtimeFootprintCpuGb": 67.7,
         "coreWeightsGb": 29.43,
@@ -1342,7 +1373,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "styleTags": ["general", "detailed"],
         "taskSupport": ["txt2img"],
         "sizeGb": 48.09,
-        "runtimeFootprintGb": 48.0,
+        "runtimeFootprintGb": 51.0,
         "runtimeFootprintMpsGb": 55.0,
         "runtimeFootprintCpuGb": 107.8,
         "coreWeightsGb": 48.09,
@@ -1362,8 +1393,8 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "styleTags": ["general", "detailed", "flux"],
         "taskSupport": ["txt2img"],
         "sizeGb": 112.8,  # diffusers folders only; see the curated FLUX.2 Dev row
-        "runtimeFootprintGb": 65.0,
-        "runtimeFootprintMpsGb": 78.0,
+        "runtimeFootprintGb": 146.6,
+        "runtimeFootprintMpsGb": 146.6,
         "runtimeFootprintCpuGb": 230.1,
         "recommendedResolution": "1024x1024",
         "note": "Tracked FLUX.2 generation-and-editing release.",
@@ -1405,8 +1436,8 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "styleTags": ["general", "flux", "fast", "small"],
         "taskSupport": ["txt2img"],
         "sizeGb": 14.5,
-        "runtimeFootprintGb": 13.0,
-        "runtimeFootprintMpsGb": 16.0,
+        "runtimeFootprintGb": 20.8,
+        "runtimeFootprintMpsGb": 20.8,
         "runtimeFootprintCpuGb": 36.5,
         "coreWeightsGb": 14.5,
         "repoSizeGb": 14.6,
@@ -1427,9 +1458,10 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "styleTags": ["general", "fast", "flux"],
         "taskSupport": ["txt2img"],
         "sizeGb": 49.5,
-        "runtimeFootprintGb": 50.0,
-        "runtimeFootprintMpsGb": 60.0,
+        "runtimeFootprintGb": 146.6,
+        "runtimeFootprintMpsGb": 146.6,
         "runtimeFootprintCpuGb": 230.1,
+        "loadMemoryGb": 113.0,  # it runs on all of FLUX.2 Dev
         "coreWeightsGb": 49.5,
         "repoSizeGb": 49.6,
         "recommendedResolution": "1024x1024",
@@ -1450,8 +1482,8 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "styleTags": ["general", "fast"],
         "taskSupport": ["txt2img"],
         "sizeGb": 30.58,
-        "runtimeFootprintGb": 16.0,
-        "runtimeFootprintMpsGb": 20.0,
+        "runtimeFootprintGb": 23.0,
+        "runtimeFootprintMpsGb": 23.0,
         "runtimeFootprintCpuGb": 45.5,
         "coreWeightsGb": 30.58,
         "repoSizeGb": 30.64,
@@ -1490,8 +1522,8 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "styleTags": ["edit", "qwenimage", "general"],
         "taskSupport": ["img2img"],
         "sizeGb": 57.7,
-        "runtimeFootprintGb": 58.0,
-        "runtimeFootprintMpsGb": 72.0,
+        "runtimeFootprintGb": 74.1,
+        "runtimeFootprintMpsGb": 119.9,
         "runtimeFootprintCpuGb": 119.9,
         "recommendedResolution": "1024x1024",
         "note": "Tracked newer Qwen image editing release with improved consistency.",
@@ -1508,8 +1540,8 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "styleTags": ["general", "detailed", "qwenimage"],
         "taskSupport": ["txt2img"],
         "sizeGb": 57.7,
-        "runtimeFootprintGb": 58.0,
-        "runtimeFootprintMpsGb": 72.0,
+        "runtimeFootprintGb": 74.1,
+        "runtimeFootprintMpsGb": 119.9,
         "runtimeFootprintCpuGb": 119.9,
         "recommendedResolution": "1024x1024",
         "note": "Tracked diffusers-native Qwen image generation family.",
@@ -1532,8 +1564,8 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "styleTags": ["general", "detailed", "qwenimage", "refreshed"],
         "taskSupport": ["txt2img"],
         "sizeGb": 57.7,
-        "runtimeFootprintGb": 58.0,
-        "runtimeFootprintMpsGb": 72.0,
+        "runtimeFootprintGb": 74.1,
+        "runtimeFootprintMpsGb": 119.9,
         "runtimeFootprintCpuGb": 119.9,
         "recommendedResolution": "1024x1024",
         "note": (
@@ -1554,8 +1586,8 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "styleTags": ["edit", "qwenimage", "general"],
         "taskSupport": ["img2img"],
         "sizeGb": 57.7,
-        "runtimeFootprintGb": 58.0,
-        "runtimeFootprintMpsGb": 72.0,
+        "runtimeFootprintGb": 74.1,
+        "runtimeFootprintMpsGb": 119.9,
         "runtimeFootprintCpuGb": 119.9,
         "recommendedResolution": "1024x1024",
         "note": "Tracked Qwen edit lane so Image Discover can surface newer editing-capable models too.",
@@ -1607,7 +1639,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "styleTags": ["sana", "fast", "small"],
         "taskSupport": ["txt2img"],
         "sizeGb": 7.7,
-        "runtimeFootprintGb": 8.0,
+        "runtimeFootprintGb": 9.0,
         "runtimeFootprintMpsGb": 10.0,
         "runtimeFootprintCpuGb": 18.6,
         "recommendedResolution": "1024x1024",
@@ -1625,7 +1657,7 @@ LATEST_IMAGE_TRACKED_SEEDS: list[dict[str, Any]] = [
         "styleTags": ["sana", "fast", "detailed"],
         "taskSupport": ["txt2img"],
         "sizeGb": 9.74,
-        "runtimeFootprintGb": 10.0,
+        "runtimeFootprintGb": 11.0,
         "runtimeFootprintMpsGb": 12.0,
         "runtimeFootprintCpuGb": 22.7,
         "recommendedResolution": "1024x1024",

@@ -67,6 +67,8 @@ IDEOGRAM_FAMILY: dict[str, Any] = {
             # RTX 4090, 2026-12-14, above the idle card: 9.9 GB at 1024 px, 10.4 GB editing one picture, 11.3 GB at
             # 1536 px, 17.0 GB at 2048 px. Q8_0 needs 14.0 GB at 1024 px and drew text no better.
             "runtimeFootprintCudaGb": 10.5,
+            "runtimeFootprintGb": 12.0,  # everything in one memory: its three files (11.0 GB) and room to work
+            "loadMemoryGb": 6.0,  # beside a card: one file after the other goes through system memory
             "footprintBasis": "measured",
             "footprintMeasuredOn": "cuda",
             # RTX 4090 through the app's engine, files in the OS cache (load 2.9 s + decode 0.7 s included). Sampling

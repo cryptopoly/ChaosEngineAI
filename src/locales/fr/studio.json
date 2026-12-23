@@ -4615,7 +4615,9 @@
     "caution": "Cette génération demande environ {peak} Go sur les {free} Go qu’un modèle peut utiliser ici. Elle peut être lente ; fermez d’abord les autres applications.",
     "modelTooLarge": "Ce modèle demande environ {need} Go à sa taille recommandée, et un modèle peut utiliser environ {free} Go ici. La génération peut échouer ou être très lente ; un modèle plus petit conviendra mieux.",
     "runTooLarge": "Ces réglages demandent environ {peak} Go, et un modèle peut utiliser environ {free} Go ici. La génération risque fort d’échouer ; à sa taille recommandée, ce modèle demande environ {need} Go.",
-    "overTotal": "Ce modèle demande environ {need} Go, plus que toute la mémoire de cet ordinateur : il ne peut pas fonctionner ici. Choisissez un modèle plus petit."
+    "overTotal": "Ce modèle demande environ {need} Go, plus que toute la mémoire de cet ordinateur : il ne peut pas fonctionner ici. Choisissez un modèle plus petit.",
+    "systemMemory": "Ce modèle demande environ {need} Go de RAM système avant de passer sur la carte graphique, et un modèle peut en utiliser environ {free} Go ici. La génération peut échouer ou être très lente ; un modèle plus petit conviendra mieux.",
+    "systemMemoryTotal": "Ce modèle demande environ {need} Go de RAM système avant de passer sur la carte graphique, plus que n'en a cet ordinateur : il ne peut pas fonctionner ici. Choisissez un modèle plus petit."
   },
   "engineMissing": {
     "named": "{name} : {reason}",

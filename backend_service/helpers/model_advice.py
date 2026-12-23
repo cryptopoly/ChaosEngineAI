@@ -40,13 +40,14 @@ def _installed(row: dict[str, Any]) -> bool:
 def _timed_off_nvidia(row: dict[str, Any]) -> bool:
     """Whether the row's catalogue time (``estimatedGenerationSeconds``) was taken on a computer without an NVIDIA
     card: only the engines that run natively there carry such a figure (mflux and the other MLX engines, and
-    stable-diffusion.cpp rows not marked as measured on a card). A torch pipeline's figure is an NVIDIA one, so it
-    says nothing about a Mac; a Mac figure says nothing about a card, which has ``estimatedGenerationSecondsCuda``."""
+    stable-diffusion.cpp rows not marked as measured on a card, or with the card's own figure beside it). A torch
+    pipeline's figure is an NVIDIA one, so it says nothing about a Mac; a Mac figure says nothing about a card, which has
+    ``estimatedGenerationSecondsCuda``."""
     engine = str(row.get("engine") or "").lower()
     runtime = str(row.get("runtime") or "").lower()
     if engine == "mflux" or "mlx" in runtime:
         return True
-    return engine == "sdcpp" and row.get("footprintMeasuredOn") != "cuda"
+    return engine == "sdcpp" and (bool(row.get("estimatedGenerationSecondsCuda")) or row.get("footprintMeasuredOn") != "cuda")
 
 
 def _seconds(row: dict[str, Any], hardware_kind: str | None) -> float | None:

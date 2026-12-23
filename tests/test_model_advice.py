@@ -27,6 +27,7 @@ MAC_16 = hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb":
 NVIDIA_24 = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 64, "gpuVramTotalGb": 24})
 
 QWEN = "Qwen/Qwen-Image-2.1-mflux-q8"
+QWEN_GGUF = "leejet/Qwen-Image-2.1-GGUF-q4k"
 KLEIN = "black-forest-labs/flux-3-image-klein-mflux"
 KLEIN_GGUF = "leejet/flux-3-image-klein-GGUF-q8"
 IDEOGRAM = "leejet/Ideogram-4.6-dev-GGUF-q4km"
@@ -177,7 +178,8 @@ class RecommendTests(unittest.TestCase):
     def test_a_torch_pipelines_time_is_an_nvidia_time_and_does_not_count_on_a_mac(self):
         # FLUX.1 dev GGUF (a torch pipeline, 8 s on a card) was the "faster" pick on a 32 GB Mac on that figure.
         flux1 = "black-forest-labs/FLUX.1-dev-gguf-q6k"
-        rows = [row("leejet/Qwen-Image-2.1-GGUF-q4k", seconds=520, engine="sdcpp", estimatedGenerationSecondsCuda=21.0),
+        rows = [row("leejet/Qwen-Image-2.1-GGUF-q4k", seconds=520, engine="sdcpp", estimatedGenerationSecondsCuda=21.0,
+                    footprintMeasuredOn="cuda"),  # where its memory was measured says nothing about its two times
                 row(KLEIN_GGUF, seconds=5.5, engine="sdcpp", footprintMeasuredOn="cuda"),
                 row(flux1, seconds=8.4, runtime="Stub diffusion pipeline")]
         self.assertIsNone(model_advice.recommend("pictures", rows, hardware_kind="apple")["faster"])
@@ -354,7 +356,11 @@ class ReferenceMachineTests(unittest.TestCase):
 
     def test_a_64_gb_mac(self):
         picks = self.ids(MAC_64)
-        self.assertEqual(picks["pictures"], (QWEN, KLEIN))
+        # The 8-bit build of the same model needs 43 GB of the 48 (its text encoder stays in half precision), so it is only
+        # a tight fit here; from 96 GB on it is the pick.
+        self.assertEqual(picks["pictures"], (QWEN_GGUF, KLEIN))
+        mac_96 = hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 96})
+        self.assertEqual(self.ids(mac_96)["pictures"], (QWEN, KLEIN))
         self.assertEqual(picks["pictures-look"], (KLEIN, None))
         self.assertEqual(picks["clip-from-picture"], ("dgrauet/ltx-2.5-mlx-q4", None))
         self.assertEqual(picks["clip-from-words"], ("dgrauet/ltx-2.5-mlx-q4", None))
@@ -365,10 +371,10 @@ class ReferenceMachineTests(unittest.TestCase):
         self.assertEqual(picks["sound"], ("stabilityai/stable-audio-open-small", None))
 
     def test_a_16_gb_mac(self):
+        """No picture model either: the smallest one ranked takes 11.5 GB with its text encoder (9 GB of files), and such a
+        Mac gives 10.7 GB. Its figure counted the model file alone, 8.1 GB."""
         full = model_advice.picks_for_hardware(MAC_16)
-        self.assertEqual((full["pictures"]["best"]["id"], full["pictures"]["best"]["tight"]), (KLEIN_GGUF, True))
-        self.assertEqual(full["pictures-look"]["best"]["id"], KLEIN_GGUF)
-        for job in ("clip-from-picture", "clip-from-words", "song", "instrumental"):
+        for job in ("pictures", "pictures-look", "clip-from-picture", "clip-from-words", "song", "instrumental"):
             self.assertIsNone(full[job]["best"], job)
         self.assertEqual(full["sound"]["best"]["id"], "stabilityai/stable-audio-open-small")
 

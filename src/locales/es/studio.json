@@ -4615,7 +4615,9 @@
     "caution": "Esta ejecución necesita unos {peak} GB de los {free} GB que un modelo puede usar aquí. Puede ir lenta; cierra antes otras aplicaciones.",
     "modelTooLarge": "Este modelo necesita unos {need} GB en su tamaño recomendado, y aquí un modelo puede usar unos {free} GB. La ejecución puede fallar o ser muy lenta; un modelo más pequeño irá mejor.",
     "runTooLarge": "Estos ajustes necesitan unos {peak} GB, y aquí un modelo puede usar unos {free} GB. Es probable que la ejecución falle; en su tamaño recomendado este modelo necesita unos {need} GB.",
-    "overTotal": "Este modelo necesita unos {need} GB, más que toda la memoria de este equipo, así que no puede ejecutarse aquí. Elige un modelo más pequeño."
+    "overTotal": "Este modelo necesita unos {need} GB, más que toda la memoria de este equipo, así que no puede ejecutarse aquí. Elige un modelo más pequeño.",
+    "systemMemory": "Este modelo necesita unos {need} GB de RAM del sistema de camino a la tarjeta gráfica, y aquí un modelo puede usar unos {free} GB. La ejecución puede fallar o ser muy lenta; un modelo más pequeño irá mejor.",
+    "systemMemoryTotal": "Este modelo necesita unos {need} GB de RAM del sistema de camino a la tarjeta gráfica, más de la que tiene este equipo, así que no puede ejecutarse aquí. Elige un modelo más pequeño."
   },
   "engineMissing": {
     "named": "{name}: {reason}",

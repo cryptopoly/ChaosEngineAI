@@ -2242,7 +2242,7 @@ select.text-input {
   text-align: left;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-family: var(--font-mono, "SF Mono", ui-monospace, Menlo, Consolas, monospace);
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
   font-size: 12px;
 }
 
@@ -2295,7 +2295,7 @@ select.text-input {
 
 .error-boundary__sub {
   color: var(--muted-strong);
-  font-family: var(--font-mono, monospace);
+  font-family: monospace;
   font-size: 0.78rem;
   word-break: break-word;
 }
@@ -2324,7 +2324,7 @@ select.text-input {
   border-radius: 6px;
   background: rgba(var(--shade-rgb), 0.35);
   color: var(--muted-strong);
-  font-family: var(--font-mono, monospace);
+  font-family: monospace;
   font-size: 0.72rem;
   line-height: 1.4;
   white-space: pre-wrap;
@@ -2341,7 +2341,7 @@ select.text-input {
 }
 
 .error-boundary__hint code {
-  font-family: var(--font-mono, monospace);
+  font-family: monospace;
   font-size: 0.78rem;
   padding: 1px 4px;
   border-radius: 4px;
@@ -3311,7 +3311,7 @@ input[type="checkbox"]:disabled {
   border: 1px solid var(--border);
   border-radius: 8px;
   background: rgba(15, 23, 42, 0.98);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.4 * var(--shadow-k)));
 }
 
 .html-challenge-history-option {
@@ -5849,7 +5849,7 @@ input[type="checkbox"]:disabled {
 }
 .benchmark-last-run-card {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-soft, rgba(255,140,40,0.15)) inset;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.15) inset;
 }
 .benchmark-last-run-header {
   display: flex;
@@ -8150,7 +8150,7 @@ tr.accelerator-card-row.accelerator-card-incompatible {
 
 .sampler-row__schema {
   width: 100%;
-  font-family: var(--font-mono, "Menlo", "Monaco", monospace);
+  font-family: "Menlo", "Monaco", monospace;
   font-size: 11px;
   padding: 6px 8px;
   resize: vertical;
@@ -8344,7 +8344,7 @@ tr.accelerator-card-row.accelerator-card-incompatible {
 }
 
 .logprob-summary__list code {
-  font-family: var(--font-mono, "Menlo", monospace);
+  font-family: "Menlo", monospace;
   font-size: 10px;
   color: var(--amber-3);
 }
@@ -8395,7 +8395,7 @@ tr.accelerator-card-row.accelerator-card-incompatible {
 .accepted-overlay__text {
   margin: 0;
   padding: 8px 10px;
-  font-family: var(--font-mono, "Menlo", "Monaco", monospace);
+  font-family: "Menlo", "Monaco", monospace;
   font-size: 11px;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -10429,7 +10429,7 @@ html[lang="ko"] select {
 .input-image-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .input-image-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; }
 .input-image-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
-.input-image-choice { padding: 0; border: 1px solid var(--line, rgba(128, 128, 128, 0.3)); border-radius: 8px; background: none; cursor: pointer; }
+.input-image-choice { padding: 0; border: 1px solid rgba(128, 128, 128, 0.3); border-radius: 8px; background: none; cursor: pointer; }
 .input-image-choice .input-image-thumb { width: 100%; height: 56px; }
 
 /* ===== Home studio UI kit: Disclosure, StudioShell, RunEstimateStrip, licence, player ===== */

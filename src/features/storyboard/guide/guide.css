@@ -172,10 +172,6 @@
   display: inline-flex;
   gap: 6px;
 }
-/* An optional stage the work has moved past: quiet, not struck out, since nothing was refused. */
-.stage-rail__step--skipped .stage-rail__name {
-  color: var(--text-muted, inherit);
-}
 .stage-rail__panel {
   display: flex;
   flex-wrap: wrap;

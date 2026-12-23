@@ -39,10 +39,8 @@ from backend_service.mlx_worker_request import (
     _sanitize_messages,
 )
 from backend_service.mlx_worker_multimodal import (
-    decode_images_to_paths,
     generate_multimodal,
     stream_generate_multimodal,
-    vlm_generate_kwargs,
 )
 from backend_service.mlx_worker_cache import (
     make_mlx_cache,
@@ -223,16 +221,6 @@ class WorkerState:
 
     def _generate_standard(self, request: dict[str, Any]) -> dict[str, Any]:
         return _generate.generate_standard(self, request)
-
-    @staticmethod
-    @staticmethod
-    def _decode_images_to_paths(
-        images_b64: list[str], temp_dir: str
-    ) -> list[str]:
-        return decode_images_to_paths(images_b64, temp_dir)
-
-    def _vlm_generate_kwargs(self, request: dict[str, Any]) -> dict[str, Any]:
-        return vlm_generate_kwargs(request)
 
     def _generate_multimodal(self, request: dict[str, Any]) -> dict[str, Any]:
         return generate_multimodal(

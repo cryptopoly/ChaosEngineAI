@@ -23,19 +23,6 @@ from collections import deque
 from pathlib import Path
 from typing import Any
 
-EVENT_KINDS = (
-    "requested",
-    "resolving",
-    "loading",
-    "loaded",
-    "load_failed",
-    "parked",
-    "first_token",
-    "generation",
-    "generation_failed",
-    "idle",
-    "unloaded",
-)
 # ``idle`` is reserved: nothing unloads an idle model on its own today. ``render``: the chat model stepped aside for a
 # picture, clip or music render and is loaded again afterwards (``helpers/chat_room.py``, Keep going's GPU swap).
 UNLOAD_REASONS = ("user", "swap", "memory", "idle", "error", "render")

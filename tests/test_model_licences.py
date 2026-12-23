@@ -33,7 +33,7 @@ def _rows(families: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def _check_shape(case: unittest.TestCase, row_id: str, lic: Any) -> None:
     case.assertIsInstance(lic, dict, row_id)
     case.assertTrue(REQUIRED <= set(lic), f"{row_id}: missing {REQUIRED - set(lic)}")
-    case.assertIn(lic["commercial"], licences.COMMERCIAL_VALUES, row_id)
+    case.assertIn(lic["commercial"], ("yes", "limited", "no"), row_id)
     case.assertIsInstance(lic["gated"], bool, row_id)
     case.assertTrue(str(lic["url"]).startswith("https://"), f"{row_id}: {lic['url']}")
     case.assertTrue(str(lic["name"]).strip() and str(lic["id"]).strip(), row_id)

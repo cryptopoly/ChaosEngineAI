@@ -562,6 +562,7 @@ class SdCppImageEngineGenerateTests(unittest.TestCase):
         mock_proc = MagicMock()
         mock_proc.stdout = _FakeStdout()
         mock_proc.wait.return_value = 0
+        mock_proc.poll.return_value = None  # still running when Cancel comes
         with _local_popen("backend_service.sdcpp_image_runtime",
             return_value=mock_proc,
         ), patch("backend_service.progress.IMAGE_PROGRESS.set_step"), \

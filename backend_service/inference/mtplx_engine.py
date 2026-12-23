@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from backend_service.helpers.addon_python import python_gone_reason
+from backend_service.helpers.stop_on_cancel import stop_process
 from backend_service.inference._constants import (
     DEFAULT_LLAMA_TIMEOUT_SECONDS,
     STREAM_READ_TIMEOUT_SECONDS,
@@ -42,6 +43,7 @@ from backend_service.inference._constants import (
 )
 from backend_service.inference._ended_engine import EngineLost
 from backend_service.inference._server_reply import CONNECTION_ERRORS, ReplyStream, connection_failure
+from backend_service.inference._server_start import ended_while_starting
 from backend_service.inference._utils import (
     _append_runtime_note,
     _find_open_port,
@@ -110,22 +112,7 @@ class MtplxEngine(BaseInferenceEngine):
         raise RuntimeError(_not_installed())
 
     def _cleanup_process(self) -> None:
-        if self.process is not None and self.process.poll() is None:
-            try:
-                self.process.terminate()
-            except (ProcessLookupError, OSError):
-                pass
-            try:
-                self.process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                try:
-                    self.process.kill()
-                except (ProcessLookupError, OSError):
-                    pass
-                try:
-                    self.process.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    pass
+        stop_process(self.process, wait_s=5)
         self.process = None
         self.port = None
         if self.log_handle is not None:
@@ -148,7 +135,7 @@ class MtplxEngine(BaseInferenceEngine):
             if not fetching and _DRAFTER_FETCH_MARKER in (_read_text_tail(self.log_path) or ""):
                 fetching = True
                 deadline = time.time() + _DRAFTER_FETCH_LIMIT_SECONDS
-            if self.process is not None and self.process.poll() is not None:
+            if ended_while_starting(self):
                 logs = _read_text_tail(self.log_path)
                 raise RuntimeError(logs or "MTPLX server exited during startup.")
             try:

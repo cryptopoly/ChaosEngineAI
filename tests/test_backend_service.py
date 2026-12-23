@@ -2642,10 +2642,9 @@ class ChaosEngineBackendTests(unittest.TestCase):
         self.assertIsNone(self.client.app.state.chaosengine.runtime.loaded_model)
 
     def test_mlx_vlm_kwargs_read_sampler_top_p(self):
-        from backend_service.mlx_worker import WorkerState
+        from backend_service.mlx_worker_multimodal import vlm_generate_kwargs
 
-        worker = WorkerState()
-        kwargs = worker._vlm_generate_kwargs({
+        kwargs = vlm_generate_kwargs({
             "maxTokens": 512,
             "temperature": 0.8,
             "samplers": {"top_p": 0.42},

@@ -43,8 +43,6 @@ class CatalogTests(unittest.TestCase):
             self.assertTrue(row["speedNote"])
             if row["sha256"] is not None:
                 self.assertRegex(row["sha256"], r"^[0-9a-f]{64}$")
-            else:
-                self.assertIn("Not pinned", row["sha256Todo"])
 
     def test_fit_uses_the_shared_gate(self):
         for row in (r for r in catalog.VIDEO_UPSCALE_MODELS if not catalog.is_seedvr2(r)):

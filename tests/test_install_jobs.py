@@ -365,6 +365,9 @@ import pathlib, subprocess, sys
 child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"])
 (pathlib.Path(sys.argv[1]) / "child").write_text(str(child.pid))
 """ + _STAND_IN
+# Ends at once, and leaves the same behind: a program whose parent has gone, which is still the output's last holder.
+_LEAVES_A_CHILD = _WITH_A_CHILD.replace("import pathlib, subprocess, sys\n", "import os, pathlib, subprocess, sys\n", 1).replace(
+    "while not", "sys.stdout.flush(); os._exit(0)\nwhile not")
 
 
 @dataclass(frozen=True)
@@ -527,8 +530,9 @@ class PackInstallTests(_Box):
             with self.subTest(name):
                 pack = self._prepare(name)
                 self._until(1)
-                own = {"env": pack.module.worker_env()} if pack.module is not music_acemusic_env else {
-                    "env": pack.module.service_env(), "stdin": subprocess.DEVNULL, "cwd": str(pack.module.PACK_DIR)}
+                mark = {"CHAOSENGINE_INSTALL_JOB": pack.module._JOB.mark}
+                own = {"env": pack.module.worker_env() | mark} if pack.module is not music_acemusic_env else {
+                    "env": pack.module.service_env() | mark, "stdin": subprocess.DEVNULL, "cwd": str(pack.module.PACK_DIR)}
                 self.assertEqual(self.options[0], {**shared, **own})
                 self._go(1, code=1)
                 self.assert_becomes(lambda: {**self._status(), "log": []}, self._ended(self._expected(pack.steps[0][0], []), "error", error=mock.ANY))
@@ -583,6 +587,30 @@ class PackInstallTests(_Box):
                 pack.module.cancel_install()
                 self.assert_becomes(self._status, self._ended(at, "cancelled", error="Install cancelled."))
                 self.assertIn(child, psutil.wait_procs([child], timeout=60)[0])
+
+    def test_a_cancel_also_stops_what_an_ended_command_left(self) -> None:
+        """Before, Cancel did nothing then, and the job read as running for as long as that program lived."""
+        self.stand_in = _LEAVES_A_CHILD
+        for name in PACKS:
+            with self.subTest(name):
+                pack = self._prepare(name)
+                at, _log = self._until(1)
+                self.children[0].wait(60)
+                child = psutil.Process(int((self.at / "child").read_text()))
+                self.addCleanup(lambda child=child: child.is_running() and child.kill())
+                self.assertEqual(plain(self._status()), at)
+                pack.module.cancel_install()
+                self.assert_becomes(self._status, self._ended(at, "cancelled", error="Install cancelled."))
+                self.assertIn(child, psutil.wait_procs([child], timeout=60)[0])
+
+    def test_a_cancel_leaves_another_install_alone(self) -> None:
+        pack = self._prepare("music")
+        self._until(1)
+        other = type(pack.module._JOB)()
+        other.process = _POPEN([sys.executable, "-c", "pass"])
+        other.process.wait()
+        other.stop()
+        self.assertIsNone(self.children[0].poll())
 
     def test_a_cancel_while_a_command_is_being_started_stops_it_too(self) -> None:
         for name in PACKS:

@@ -8,7 +8,6 @@ from __future__ import annotations
 from typing import Any
 
 _READ_TOOLS = {"system_status", "recommend_models", "list_models", "list_voices", "job_status", "wait_for_job", "list_jobs"}
-_FILE_TOOLS = {"upload_file", "upload_image"}
 _READ_ACTIONS = {"list", "get"}
 
 # Tools that start a job and so count against the per-token cap.

@@ -4,7 +4,7 @@ The weights are single ``.pth`` files from the GitHub releases of ``xinntao/Real
 Face repo). The repo is BSD-3-Clause and the weights carry no licence of their own, so they ship under the repo's
 licence (flagged as a risk in the feasibility report). Asset names and byte sizes were read from the GitHub release
 API on 2026-11-25 without downloading the files; GitHub lists no digest for these 2021-2022 assets, so ``sha256`` is
-None until someone downloads each file once and pins it (``sha256Todo``). ``scripts/audit-catalog-repos.py`` fails a
+None until someone downloads each file once and pins it. ``scripts/audit-catalog-repos.py`` fails a
 release while any row is unpinned; the add-on installer checks the byte size meanwhile and records the hash it saw.
 
 Memory figures are ESTIMATES, not measurements (``footprintBasis: "estimated"``): GPU memory for the model plus its
@@ -25,8 +25,6 @@ _LICENCE_NOTE = ("BSD-3-Clause (xinntao/Real-ESRGAN). The weights have no separa
 _HF = "https://huggingface.co"
 _SEEDVR2_REPO = "numz/SeedVR2_comfyUI"
 _SEEDVR2_REVISION = "09ced71023636e9bc8cdf9cdecfb2625d1e691e8"
-_SHA_TODO = ("Not pinned yet: GitHub lists no digest for this asset. Download it once, check the size, run "
-             "sha256sum and put the hash here (the release audit fails until then).")
 
 VIDEO_UPSCALE_MODELS: list[dict[str, Any]] = [
     {

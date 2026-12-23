@@ -381,7 +381,7 @@ class ColdStartNoteTests(unittest.TestCase):
         from backend_service.inference import tensorfold_engine as tf
 
         engine = tf.TensorFoldEngine.__new__(tf.TensorFoldEngine)
-        engine.process = None
+        engine.process, engine.port = mock.Mock(poll=mock.Mock(return_value=None)), 1
         engine.log_path = None
         messages: list[str] = []
         with mock.patch.object(tf, "_http_json", return_value={"status": "ok"}), \

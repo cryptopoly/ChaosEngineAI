@@ -43,7 +43,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
 from pathlib import Path
-from threading import Event, RLock
+from threading import RLock
 from typing import Any
 
 from backend_service.inference._constants import (
@@ -54,6 +54,7 @@ from backend_service.inference._constants import (
 )
 from backend_service.inference._ended_engine import EngineLost
 from backend_service.inference._server_reply import CONNECTION_ERRORS, ReplyStream, connection_failure
+from backend_service.inference._server_start import ended_while_starting, load_cancelled
 from backend_service.inference._tensorfold_wire import _TOOL_CALL_BLOCK, _structured_calls
 from backend_service.inference._utils import (
     _append_runtime_note,
@@ -77,6 +78,7 @@ from backend_service.helpers.gpu import nvidia_shared_memory
 from backend_service.helpers.llama_cuda import LLAMA_CPP_TAG
 from cache_compression.native import native_llama_cache_type
 from backend_service.helpers.request_guards import friendly_llama_error, llama_error
+from backend_service.helpers.stop_on_cancel import stop_process
 from backend_service.helpers.text_gguf import shared_table_for
 from backend_service.reasoning_split import (
     ThinkingTokenFilter,
@@ -802,25 +804,9 @@ class LlamaCppEngine(BaseInferenceEngine):
         return {**os.environ, "LLAMA_API_KEY": self.api_key}
 
     def _cleanup_process(self) -> None:
-        if self.process is not None and self.process.poll() is None:
-            # llama-server now shares the Python backend's process group,
-            # so we target just the single process. killpg would take the
-            # entire backend down with it.
-            try:
-                self.process.terminate()
-            except (ProcessLookupError, OSError):
-                pass
-            try:
-                self.process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                try:
-                    self.process.kill()
-                except (ProcessLookupError, OSError):
-                    pass
-                try:
-                    self.process.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    pass
+        # llama-server shares the Python backend's process group, so only this one process is told to stop: killpg would
+        # take the entire backend down with it.
+        stop_process(self.process, wait_s=5)
         self.process = None
         self.port = None
         self.api_key = None
@@ -1079,7 +1065,7 @@ class LlamaCppEngine(BaseInferenceEngine):
         last_error = "llama.cpp server did not become ready."
 
         while time.time() < deadline:
-            if self.process is not None and self.process.poll() is not None:
+            if ended_while_starting(self):
                 logs = _read_text_tail(self.log_path)
                 raise RuntimeError(_friendly_llama_error(logs))
 
@@ -1115,13 +1101,11 @@ class LlamaCppEngine(BaseInferenceEngine):
         tree_budget: int = 0,
         progress_callback: Callable[[dict[str, Any]], None] | None = None,
         moe_cpu_layers: int | None = None,
-        abort_event: Event | None = None,
         vision: bool = False,
     ) -> LoadedModelInfo:
         """Start llama-server, retrying at f16 when a quantized cache fails.
 
-        ``abort_event`` is set by the controller when the user cancels or a newer load replaces this one: the
-        retry chain stops there instead of starting the f16 fallback for a load nobody wants any more.
+        A cancel stops the retry chain too, instead of starting the f16 fallback for a load nobody wants any more.
         """
         if not self.capabilities.ggufAvailable:
             raise RuntimeError("llama.cpp support is unavailable on this machine.")
@@ -1179,7 +1163,7 @@ class LlamaCppEngine(BaseInferenceEngine):
 
         attempt_mmproj_path: str | None = None
         def _check_abort() -> None:
-            if abort_event is not None and abort_event.is_set():
+            if load_cancelled(self):
                 self._cleanup_process()
                 raise RuntimeError("Model load cancelled.")
 

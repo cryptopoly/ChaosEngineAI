@@ -13,6 +13,7 @@ from backend_service.mlx_worker import (
     _strip_thinking_tokens,
     _trim_transcript_continuation,
 )
+from backend_service.mlx_worker_multimodal import decode_images_to_paths, vlm_generate_kwargs
 
 
 class _MissingTemplateTokenizer:
@@ -859,9 +860,9 @@ class StripThinkingTokensTests(unittest.TestCase):
 class MultimodalGenerationTests(unittest.TestCase):
     """Bug 1: vision-capable models route through mlx_vlm.
 
-    These tests cover the helper plumbing in ``WorkerState``:
-    - ``_decode_images_to_paths`` materialises base64 images to temp files
-    - ``_vlm_generate_kwargs`` forwards temperature + top_p
+    These tests cover the helper plumbing in ``mlx_worker_multimodal`` and ``WorkerState``:
+    - ``decode_images_to_paths`` materialises base64 images to temp files
+    - ``vlm_generate_kwargs`` forwards temperature + top_p
     - ``_generate_multimodal`` calls ``mlx_vlm.stream_generate`` with image paths
     - ``_stream_generate_multimodal`` emits chunks via ``_emit``
 
@@ -888,7 +889,6 @@ class MultimodalGenerationTests(unittest.TestCase):
         import tempfile
         from pathlib import Path
 
-        worker = self._make_worker_with_multimodal()
         # Two valid base64 blobs — content doesn't matter for the test;
         # the helper just decodes and writes bytes.
         blobs = [
@@ -896,7 +896,7 @@ class MultimodalGenerationTests(unittest.TestCase):
             base64.b64encode(b"image-2-bytes").decode("ascii"),
         ]
         with tempfile.TemporaryDirectory() as tmpdir:
-            paths = worker._decode_images_to_paths(blobs, tmpdir)
+            paths = decode_images_to_paths(blobs, tmpdir)
             self.assertEqual(len(paths), 2)
             for path in paths:
                 self.assertTrue(Path(path).exists())
@@ -908,14 +908,13 @@ class MultimodalGenerationTests(unittest.TestCase):
         import base64
         import tempfile
 
-        worker = self._make_worker_with_multimodal()
         blobs = [
             base64.b64encode(b"valid").decode("ascii"),
             "!!!not-base64!!!",  # malformed
             "",  # empty
         ]
         with tempfile.TemporaryDirectory() as tmpdir:
-            paths = worker._decode_images_to_paths(blobs, tmpdir)
+            paths = decode_images_to_paths(blobs, tmpdir)
             # Note: `validate=False` silently accepts invalid b64 and returns
             # zero or partial bytes, but empty string and explicit failures
             # short-circuit. At minimum the valid blob lands on disk.
@@ -925,14 +924,12 @@ class MultimodalGenerationTests(unittest.TestCase):
     def test_decode_images_to_paths_handles_empty_list(self):
         import tempfile
 
-        worker = self._make_worker_with_multimodal()
         with tempfile.TemporaryDirectory() as tmpdir:
-            self.assertEqual(worker._decode_images_to_paths([], tmpdir), [])
-            self.assertEqual(worker._decode_images_to_paths(None, tmpdir), [])
+            self.assertEqual(decode_images_to_paths([], tmpdir), [])
+            self.assertEqual(decode_images_to_paths(None, tmpdir), [])
 
     def test_vlm_generate_kwargs_includes_temperature_and_top_p(self):
-        worker = self._make_worker_with_multimodal()
-        kwargs = worker._vlm_generate_kwargs(
+        kwargs = vlm_generate_kwargs(
             {"maxTokens": 128, "temperature": 0.5, "topP": 0.9}
         )
         self.assertEqual(kwargs["max_tokens"], 128)
@@ -940,8 +937,7 @@ class MultimodalGenerationTests(unittest.TestCase):
         self.assertEqual(kwargs["top_p"], 0.9)
 
     def test_vlm_generate_kwargs_omits_unset_fields(self):
-        worker = self._make_worker_with_multimodal()
-        kwargs = worker._vlm_generate_kwargs({})
+        kwargs = vlm_generate_kwargs({})
         self.assertEqual(kwargs["max_tokens"], 256)
         self.assertNotIn("temperature", kwargs)
         self.assertNotIn("top_p", kwargs)

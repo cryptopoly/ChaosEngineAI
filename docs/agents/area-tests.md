@@ -10,6 +10,7 @@ Find the row for the area you changed and run its command once. The everyday tes
 | Cache strategies (`cache_compression/`) | `test_cache_strategies.py` | `pytest tests/test_cache_strategies.py -v` |
 | DFlash / speculative decoding | `test_dflash.py` | `pytest tests/test_dflash.py -v` |
 | Inference / llama.cpp / binary routing | `test_inference.py` | `pytest tests/test_inference.py -v` |
+| Stopping an engine, cancelling a load or a pack install (`_server_start.py`, `stop_on_cancel.py`, `_abort_inflight_load`) | `test_engine_stop.py`, `test_stop_on_cancel.py`, `test_install_jobs.py`, `test_chat_turn_ends.py` | `pytest tests/test_engine_stop.py tests/test_stop_on_cancel.py tests/test_install_jobs.py tests/test_chat_turn_ends.py -v` |
 | Setup routes / install endpoints | `test_setup_routes.py` | `pytest tests/test_setup_routes.py -v` |
 | Backend API routes | `test_backend_service.py` | `pytest tests/test_backend_service.py -v` |
 | TensorFold engine (registry / routing / installer / engine vs stub server) | `test_tensorfold_*.py` | `pytest tests/test_tensorfold_registry.py tests/test_tensorfold_routing.py tests/test_tensorfold_setup.py tests/test_tensorfold_engine_integration.py -v` |

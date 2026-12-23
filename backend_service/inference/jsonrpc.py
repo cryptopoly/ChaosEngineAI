@@ -47,6 +47,7 @@ from queue import Empty, Queue, SimpleQueue
 from threading import Condition, Lock, Thread
 from typing import Any, Callable, Iterator
 
+from backend_service.helpers.stop_on_cancel import stop_process
 from backend_service.inference._constants import (
     DEFAULT_MLX_TIMEOUT_SECONDS,
     STREAM_READ_TIMEOUT_SECONDS,
@@ -254,24 +255,13 @@ class JsonRpcProcess:
                 self.process = None
         worker.end(why)
 
-        process = worker.process
-        if process.poll() is None:
-            if force:
-                process.kill()
-            else:
-                process.terminate()
-            try:
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                # Don't block the request thread on a 47 GB vm_map teardown.
-                # SIGKILL is uninterruptible — the kernel reaps when it's
-                # done. ``prune_stale_backend_children`` mops up any zombie
-                # on the next ``/api/server/status`` poll.
-                try:
-                    process.wait(timeout=1)
-                except subprocess.TimeoutExpired:
-                    pass
+        if force:
+            worker.process.kill()
+        # Don't block the request thread on a 47 GB vm_map teardown.
+        # SIGKILL is uninterruptible — the kernel reaps when it's
+        # done. ``prune_stale_backend_children`` mops up any zombie
+        # on the next ``/api/server/status`` poll.
+        stop_process(worker.process, wait_s=5, after_kill_s=1)
 
     def is_alive(self) -> bool:
         """Return True if the worker process is running."""

@@ -12,14 +12,19 @@ import json
 import subprocess
 import threading
 import time
+import uuid
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
-from backend_service.helpers.stop_on_cancel import _stop as end_with_children
+import psutil
+
+from backend_service.helpers.stop_on_cancel import KILL_AFTER_S, children_of, stop_process
 
 _ENDED = ("idle", "done", "error", "cancelled")
+# In the environment of every command of a job, with the job's own mark, and so of all that a command starts.
+_MARK = "CHAOSENGINE_INSTALL_JOB"
 
 
 @dataclass
@@ -37,6 +42,7 @@ class PackInstallJob:
     finished_at: float = 0.0
     cancel: threading.Event = field(default_factory=threading.Event)
     process: subprocess.Popen | None = None
+    mark: str = field(default_factory=lambda: uuid.uuid4().hex)
 
     @property
     def running(self) -> bool:
@@ -64,12 +70,23 @@ class PackInstallJob:
         threading.Thread(target=install, args=args, daemon=True).start()
 
     def stop(self) -> dict[str, Any]:
-        """Ask the install to stop and end the command it runs now, with all that command started."""
+        """Ask the install to stop and end the command it runs now, with all that command started. The command itself may
+        have ended: a program it left behind still holds the output open, and the job waits for that."""
         self.cancel.set()
         process = self.process
-        if process is not None and process.poll() is None:
-            end_with_children(process)
+        if process is not None:
+            stop_process(process, wait_s=KILL_AFTER_S, children=self._started_by(process))
         return self.to_dict()
+
+    def _started_by(self, command: subprocess.Popen) -> set[psutil.Process]:
+        """All that ``command`` started, by the job's mark too: the one trace of it once that has ended. macOS hides the
+        environment of its own programs (``/bin/sh``, ``/usr/bin/tar``), so one of those left behind is not found."""
+        started = set(children_of(command))
+        for program in psutil.process_iter():
+            with suppress(psutil.Error, OSError):  # another user's, or gone
+                if program.pid != command.pid and program.environ().get(_MARK) == self.mark:
+                    started.add(program)
+        return started
 
     def check_cancel(self) -> None:
         if self.cancel.is_set():
@@ -89,7 +106,7 @@ class PackInstallJob:
         self.log.append("$ " + " ".join(command))
         process = subprocess.Popen(
             command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-            encoding="utf-8", errors="replace", env=env, **options,
+            encoding="utf-8", errors="replace", env={**env, _MARK: self.mark}, **options,
         )
         self.process = process
         if self.cancel.is_set():  # asked for while the command was being started, when there was nothing to end yet

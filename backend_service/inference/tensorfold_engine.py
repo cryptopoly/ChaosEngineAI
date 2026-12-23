@@ -41,8 +41,10 @@ from typing import Any
 
 from backend_service.helpers.addon_python import python_gone_reason
 from backend_service.helpers.request_guards import RequestNotUsable
+from backend_service.helpers.stop_on_cancel import stop_process
 from backend_service.inference._constants import MLX_LOAD_TIMEOUT_SECONDS
 from backend_service.reasoning_split import ThinkingTokenFilter
+from backend_service.inference._server_start import ended_while_starting
 from backend_service.inference._tensorfold import (
     TensorFoldMatch,
     match_model,
@@ -232,23 +234,8 @@ class TensorFoldEngine(BaseInferenceEngine):
         raise RuntimeError(_not_installed())
 
     def _cleanup_process(self) -> None:
-        if self.process is not None and self.process.poll() is None:
-            try:
-                self.process.terminate()
-            except (ProcessLookupError, OSError):
-                pass
-            try:
-                # A large model can take a few seconds to hand its memory back.
-                self.process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                try:
-                    self.process.kill()
-                except (ProcessLookupError, OSError):
-                    pass
-                try:
-                    self.process.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    pass
+        # A large model can take a few seconds to hand its memory back.
+        stop_process(self.process, wait_s=10, after_kill_s=10)
         self.process = None
         self.port = None
         self._vision = False
@@ -297,7 +284,7 @@ class TensorFoldEngine(BaseInferenceEngine):
         # silent badge invites a second click that restarts the load.
         _emit_progress(progress_callback, "loading", None, f"Starting TensorFold. {_COLD_START_NOTE}")
         while time.monotonic() < deadline:
-            if self.process is not None and self.process.poll() is not None:
+            if ended_while_starting(self):
                 raise self._startup_failure()
             try:
                 reply = _http_json(self._server_url("/health"), timeout=2.0, headers=self._auth_headers())

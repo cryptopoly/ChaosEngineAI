@@ -167,7 +167,7 @@ class StopOnCancelTests(unittest.TestCase):
 
         canceller = threading.Thread(target=cancel_once_saved)
         # The cancel is seen too late to end the program: it ends by itself.
-        with mock.patch("backend_service.helpers.stop_on_cancel._stop"):
+        with mock.patch("backend_service.helpers.stop_on_cancel.stop_process"):
             canceller.start()
             try:
                 return run([sys.executable, "-c", FINISHES_WHILE_CANCELLED, str(out) if writes else "", str(starts), str(go)], out)

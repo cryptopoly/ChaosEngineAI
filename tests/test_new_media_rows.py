@@ -68,10 +68,10 @@ class CatalogRowTests(unittest.TestCase):
         from backend_service.helpers.images import _image_variant_inputs
         from backend_service.image_runtime import _NO_DIFFUSERS_PIPELINE
         from backend_service.image_runtime.types import ImageGenerationConfig
-        from backend_service.sdcpp_image_runtime import SdCppImageEngine, supported_repos
+        from backend_service.sdcpp_image_runtime import _SUPPORTED_REPOS, SdCppImageEngine
 
         row = _variant(IMAGE_MODEL_FAMILIES, IDEOGRAM)
-        self.assertIn(row["repo"], supported_repos())
+        self.assertIn(row["repo"], _SUPPORTED_REPOS)
         self.assertIn(row["repo"], _NO_DIFFUSERS_PIPELINE)
         self.assertEqual(_image_variant_inputs(row),
                          {"acceptsGuidance": False, "acceptsNegativePrompt": False, "maxReferenceImages": 4,
@@ -165,10 +165,10 @@ class RoutingTests(unittest.TestCase):
 
     def test_sdcpp_accepts_the_new_gguf_repos_and_never_falls_back(self) -> None:
         from backend_service.image_runtime import _NO_DIFFUSERS_PIPELINE
-        from backend_service.sdcpp_image_runtime import supported_repos
+        from backend_service.sdcpp_image_runtime import _SUPPORTED_REPOS
 
         for repo in ("leejet/flux-3-image-klein-GGUF", "unsloth/Qwen-Image-2.1-Turbo-GGUF"):
-            self.assertIn(repo, supported_repos())
+            self.assertIn(repo, _SUPPORTED_REPOS)
             self.assertIn(repo, _NO_DIFFUSERS_PIPELINE)
 
     def test_kandinsky_pipeline_and_defaults(self) -> None:

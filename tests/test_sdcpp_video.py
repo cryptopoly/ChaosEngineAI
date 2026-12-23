@@ -54,7 +54,6 @@ from backend_service.sdcpp_video_runtime import (
     _SUPPORTED_REPOS,
     _is_sdcpp_video_repo,
     _resolve_sd_binary,
-    supported_repos,
 )
 from backend_service.video_runtime import (
     GeneratedVideo,
@@ -89,18 +88,19 @@ def _make_config(
 
 class SdCppSupportedReposTests(unittest.TestCase):
     def test_supported_repos_includes_wan_2_1(self):
-        repos = supported_repos()
+        repos = _SUPPORTED_REPOS
         self.assertIn("Wan-AI/Wan2.1-T2V-1.3B-Diffusers", repos)
         self.assertIn("Wan-AI/Wan2.1-T2V-14B-Diffusers", repos)
 
     def test_supported_repos_includes_wan_2_2(self):
-        repos = supported_repos()
+        repos = _SUPPORTED_REPOS
         self.assertIn("Wan-AI/Wan2.2-T2V-A14B-Diffusers", repos)
         self.assertNotIn("Wan-AI/Wan2.2-TI2V-5B-Diffusers", repos)
 
     def test_is_sdcpp_video_repo(self):
         self.assertTrue(_is_sdcpp_video_repo("Wan-AI/Wan2.1-T2V-1.3B-Diffusers"))
         self.assertFalse(_is_sdcpp_video_repo("prince-canuma/LTX-2-distilled"))
+        self.assertFalse(_is_sdcpp_video_repo("Lightricks/LTX-Video"))
         self.assertFalse(_is_sdcpp_video_repo(None))
         self.assertFalse(_is_sdcpp_video_repo(""))
 
@@ -527,14 +527,6 @@ class SdCppManagerCapabilitiesTests(unittest.TestCase):
         self.assertEqual(caps["activeEngine"], "sd.cpp")
         self.assertFalse(caps["realGenerationAvailable"])
         self.assertEqual(caps.get("missingDependencies"), ["sd"])
-
-    def test_is_sdcpp_video_repo_helper(self):
-        manager = VideoRuntimeManager()
-        self.assertTrue(
-            manager._is_sdcpp_video_repo("Wan-AI/Wan2.1-T2V-1.3B-Diffusers")
-        )
-        self.assertFalse(manager._is_sdcpp_video_repo("Lightricks/LTX-Video"))
-        self.assertFalse(manager._is_sdcpp_video_repo(None))
 
 
 if __name__ == "__main__":

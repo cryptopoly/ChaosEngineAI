@@ -12,7 +12,7 @@ only its own middle part is kept, so no seam shows where tiles meet.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, Protocol
+from typing import TYPE_CHECKING, Any, Callable
 
 if TYPE_CHECKING:  # numpy is not in the release bundle, and the backend imports this module at start-up
     import numpy as np
@@ -27,12 +27,6 @@ class UpscaleError(RuntimeError):
     def __init__(self, message: str, status: int = 400) -> None:
         super().__init__(message)
         self.status = status
-
-
-class Upscaler(Protocol):
-    scale: int
-
-    def __call__(self, frames: np.ndarray) -> np.ndarray: ...
 
 
 def even(value: float) -> int:

@@ -5,10 +5,8 @@ import importlib.util
 import io
 import os
 import platform
-import textwrap
 import time
 import gc
-import secrets
 
 from backend_service.helpers.lora import fuse_catalog_lora
 from backend_service.helpers.malloc_release import ModelThread
@@ -18,7 +16,6 @@ from backend_service.helpers.gpu import (
     nvidia_gpu_present as _nvidia_gpu_present,
     torch_install_warning as _torch_install_warning,
 )
-from colorsys import hsv_to_rgb
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from threading import RLock
@@ -36,6 +33,7 @@ from backend_service.progress import (
 from backend_service.image_runtime.device import (
     CpuLoadRefused,
     _guess_expected_device,
+    _resolve_base_seed,
     _resolve_image_python as _resolve_image_python_impl,
     cpu_held_gb,
     cpu_load_refusal,
@@ -43,17 +41,8 @@ from backend_service.image_runtime.device import (
 )
 from backend_service.image_runtime.mflux_engine import (
     MfluxImageEngine,
-    _mflux_name_for_repo,
     supported_repos,
     warm_loaded_repo,
-)
-from backend_service.image_runtime.placeholder_engine import (
-    MAX_IMAGE_SEED,
-    PlaceholderImageEngine,  # noqa: F401 — no longer used here (D0166); re-exported for tests
-    _mix_channel,
-    _resolve_base_seed,
-    _rgb_from_hsv,
-    _stable_hash,
 )
 from backend_service.image_runtime.repos import (
     _AYS_TIMESTEPS,

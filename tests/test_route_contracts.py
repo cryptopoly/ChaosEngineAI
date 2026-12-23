@@ -25,6 +25,7 @@ from fastapi.testclient import TestClient
 
 from backend_service.app import create_app
 from backend_service.state import ChaosEngineState
+from backend_service.state.benchmarks import append_benchmark_run
 from tests.test_setup_routes import _fake_system_snapshot, TEST_API_TOKEN
 
 
@@ -107,8 +108,8 @@ class BenchmarkRouteTests(_RouteContractCase):
         self.assertEqual(resp.status_code, 422)
 
     def test_delete_removes_one_saved_run_and_persists(self):
-        self.state._append_benchmark_run({"id": "bench-keep", "label": "Keep"})
-        self.state._append_benchmark_run({"id": "bench-drop", "label": "Drop"})
+        append_benchmark_run(self.state, {"id": "bench-keep", "label": "Keep"})
+        append_benchmark_run(self.state, {"id": "bench-drop", "label": "Drop"})
         resp = self.client.delete("/api/benchmarks/bench-drop")
         self.assertEqual(resp.status_code, 200)
         body = resp.json()

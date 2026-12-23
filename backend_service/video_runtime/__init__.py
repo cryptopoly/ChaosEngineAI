@@ -106,13 +106,6 @@ from backend_service.video_runtime.types import (
     VideoGenerationConfig,
     VideoRuntimeStatus,
 )
-from backend_service.video_runtime.warmup import (
-    _torch_warmup_lock,
-    _torch_warmup_state,
-    _torch_warmup_worker,
-    start_torch_warmup,
-    torch_warmup_status,
-)
 
 
 _LOG = logging.getLogger(__name__)
@@ -147,11 +140,10 @@ class DiffusersVideoEngine:
     # ---------- public API ----------
 
     def probe(self) -> VideoRuntimeStatus:
-        # Deliberately does NOT ``import torch`` or trigger the warmup
-        # thread. Importing torch loads torch/lib/*.dll into the backend
-        # process handle table, and on Windows those locked DLLs block
-        # /api/setup/install-gpu-bundle from overwriting them (pip rmtree
-        # fails with WinError 5). find_spec answers "is it installable?"
+        # Deliberately does NOT ``import torch``. Importing torch loads
+        # torch/lib/*.dll into the backend process handle table, and on
+        # Windows those locked DLLs block /api/setup/install-gpu-bundle
+        # from overwriting them (pip rmtree fails with WinError 5). find_spec answers "is it installable?"
         # without the side effects. Device detection + broken-import
         # checks are deferred to preload/generate where we're about to
         # actually use torch.
@@ -491,15 +483,6 @@ class DiffusersVideoEngine:
         generator: Any,
     ) -> dict[str, Any]:
         return build_pipeline_kwargs(config, generator, self._pipeline)
-
-    def _make_step_callback(
-        self,
-        total_steps: int,
-        initial_guidance: float,
-        cfg_decay: bool,
-        preview_vae: bool = False,
-    ) -> Any:
-        return make_step_callback(total_steps, initial_guidance, cfg_decay, preview_vae)
 
     def _invoke_pipeline(self, pipeline: Any, kwargs: dict[str, Any]) -> list[Any]:
         return invoke_pipeline(pipeline, kwargs)
@@ -1106,12 +1089,6 @@ class VideoRuntimeManager:
             from backend_service.sdcpp_video_runtime import SdCppVideoEngine
             self._sdcpp_video = SdCppVideoEngine()
         return self._sdcpp_video
-
-    def _is_sdcpp_video_repo(self, repo: str | None) -> bool:
-        if not repo:
-            return False
-        from backend_service.sdcpp_video_runtime import _is_sdcpp_video_repo
-        return _is_sdcpp_video_repo(repo)
 
     def capabilities(self) -> dict[str, Any]:
         status = self._engine.probe().to_dict()

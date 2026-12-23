@@ -96,7 +96,6 @@ from backend_service.helpers.cache import (
 )
 from backend_service.helpers.persistence import (
     _load_benchmark_runs as _load_benchmark_runs_impl,
-    _save_benchmark_runs as _save_benchmark_runs_impl,
     _load_chat_sessions as _load_chat_sessions_impl,
     _save_chat_sessions as _save_chat_sessions_impl,
 )
@@ -194,10 +193,6 @@ def _save_settings(settings: dict[str, Any], path: Path = SETTINGS_PATH) -> None
 
 def _load_benchmark_runs(path: Path = BENCHMARKS_PATH) -> list[dict[str, Any]]:
     return _load_benchmark_runs_impl(path)
-
-
-def _save_benchmark_runs(runs: list[dict[str, Any]], path: Path = BENCHMARKS_PATH) -> None:
-    return _save_benchmark_runs_impl(runs, path)
 
 
 def _load_chat_sessions(path: Path = CHAT_SESSIONS_PATH) -> list[dict[str, Any]]:
@@ -432,11 +427,6 @@ def _hf_repo_from_link(link: str | None) -> str | None:
     if not repo:
         return None
     return repo.split("/tree/", 1)[0].split("/blob/", 1)[0].strip("/")
-
-
-def _get_cache_strategies() -> list[dict[str, Any]]:
-    from cache_compression import registry
-    return registry.available()
 
 
 def _apply_draft_resolution(width: int, height: int) -> tuple[int, int]:
@@ -946,13 +936,11 @@ def create_app(
 
     register_routes(app)
 
-    # Deliberately DO NOT call start_torch_warmup() here. Warmup eagerly
-    # imports torch into the backend process, which on Windows pins every
-    # torch/lib/*.dll into the process handle table. That blocks
-    # /api/setup/install-gpu-bundle from pip-installing a new torch (pip's
-    # --upgrade --target rmtree can't remove DLLs held by another process).
-    # Warmup still exists for callers that want pre-priming (preload() in
-    # the video/image runtimes triggers it) — it just isn't automatic.
+    # Deliberately DO NOT import torch ahead of its first use here: on Windows
+    # that pins every torch/lib/*.dll into the process handle table, which
+    # blocks /api/setup/install-gpu-bundle from pip-installing a new torch
+    # (pip's --upgrade --target rmtree can't remove DLLs held by another
+    # process).
     return app
 
 

@@ -62,13 +62,13 @@ def _cancel_once(ready) -> None:
 
 class FamilyTableTests(unittest.TestCase):
     def test_known_repos_map_to_their_command_and_model(self) -> None:
-        self.assertEqual(mflux_engine._mflux_name_for_repo("black-forest-labs/FLUX.1-schnell"), "schnell")
-        self.assertEqual(mflux_engine._mflux_name_for_repo("black-forest-labs/FLUX.1-dev"), "dev")
+        self.assertEqual(mflux_family_for_repo("black-forest-labs/FLUX.1-schnell").model, "schnell")
+        self.assertEqual(mflux_family_for_repo("black-forest-labs/FLUX.1-dev").model, "dev")
         qwen = mflux_family_for_repo("Qwen/Qwen-Image-2.1")
         self.assertEqual((qwen.command, qwen.model), ("mflux-generate-qwen-2.1", "qwen-image-2.1"))
         iris = mflux_family_for_repo("speridlabs/iris-3b")
         self.assertEqual((iris.command, iris.model, iris.takes_guidance), ("mflux-generate-iris", "iris-3b", False))
-        self.assertIsNone(mflux_engine._mflux_name_for_repo("stabilityai/stable-diffusion-3.5-medium"))
+        self.assertIsNone(mflux_family_for_repo("stabilityai/stable-diffusion-3.5-medium"))
 
     def test_every_catalog_mflux_variant_has_a_command(self) -> None:
         from backend_service.catalog import IMAGE_MODEL_FAMILIES

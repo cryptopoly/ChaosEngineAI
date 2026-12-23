@@ -16,7 +16,7 @@ from unittest import mock
 from backend_service.inference._ended_engine import EngineLost
 from tests.test_chat_turn_ends import WAIT, SlowRuntime, _Base
 
-SOON = 2.0
+SOON = 10.0  # the slow work never ends by itself, so this only gives a busy computer room (2 s was too little once)
 VARIANT = {"messageIndex": 1, "modelRef": "google/gemma-4-E4B-it", "modelName": "Gemma"}
 LOAD = {"modelRef": "google/gemma-4-E4B-it", "modelName": "Gemma", "source": "catalog", "backend": "mock"}
 

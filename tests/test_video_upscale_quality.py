@@ -5,6 +5,7 @@ wiring, and the fit gates. No torch, no weights, no GPU: the real run is the E2E
 from __future__ import annotations
 
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -318,12 +319,59 @@ class DownloadTests(_Home):
         self.assertEqual(counts[-1], len(self.DATA))
         self.assertFalse(self.target.with_name("file.bin.part").exists())
 
-    def test_wrong_size_or_hash_keeps_nothing(self):
-        for size, sha in ((len(self.DATA) + 1, self.sha), (len(self.DATA), "0" * 64)):
-            with self.assertRaises(RuntimeError):
+    def test_a_longer_file_or_another_hash_keeps_nothing(self):
+        for size, sha in ((len(self.DATA) - 1, self.sha), (len(self.DATA), "0" * 64)):
+            with self.assertRaises(RuntimeError) as raised:
                 quality_addon.download_file("https://x/y", self.target, size, sha, opener=self.opener())
+            self.assertIsNone(raised.exception.__cause__)  # not a connection that failed
             self.assertFalse(self.target.exists())
             self.assertFalse(self.target.with_name("file.bin.part").exists())
+
+    def test_a_connection_that_ends_early_keeps_the_part_and_resumes(self):
+        """D0297: the server closes without an error, or says that the rest is missing."""
+        def closes(request, timeout=None):
+            return _Response(self.DATA[:1_500_000])
+
+        def says_so(request, timeout=None):
+            response = _Response(b"")
+            response.read = mock.Mock(side_effect=[self.DATA[:1_500_000], http.client.IncompleteRead(b"")])
+            return response
+
+        part = self.target.with_name("file.bin.part")
+        for opener in (closes, says_so):
+            with self.subTest(opener=opener.__name__):
+                with self.assertRaises(RuntimeError) as raised:
+                    quality_addon.download_file("https://x/y", self.target, len(self.DATA), self.sha, opener=opener)
+                self.assertIsNotNone(raised.exception.__cause__)
+                self.assertEqual(part.stat().st_size, 1_500_000)
+                quality_addon.download_file("https://x/y", self.target, len(self.DATA), self.sha, opener=self.opener())
+                self.assertEqual(self.seen[-1].get("Range"), "bytes=1500000-")
+                self.assertEqual(self.target.read_bytes(), self.DATA)
+                self.target.unlink()
+
+    def test_another_page_in_its_place_is_not_added_to_the_part(self):
+        """A network's sign-in page has a length of its own: resuming after it would spoil the whole download."""
+        part = self.target.with_name("file.bin.part")
+        part.parent.mkdir(parents=True)
+        for before in (b"", self.DATA[:1000]):
+            part.write_bytes(before)
+            page = _Response(b"<html>Sign in</html>")
+            page.headers = {"Content-Length": "20"}
+            with self.assertRaises(RuntimeError) as raised:
+                quality_addon.download_file("https://x/y", self.target, len(self.DATA), self.sha,
+                                            opener=lambda _request, timeout=None: page)
+            self.assertIsNotNone(raised.exception.__cause__)
+            self.assertEqual(part.read_bytes() if part.exists() else b"", before)
+
+    def test_a_file_that_goes_on_past_its_size_is_stopped(self):
+        long = _Response(b"")
+        long.read = mock.Mock(side_effect=[b"x" * (1 << 20)] * 6 + [b""])
+        with self.assertRaises(RuntimeError) as raised:
+            quality_addon.download_file("https://x/y", self.target, 2_500_000, self.sha,
+                                        opener=lambda _request, timeout=None: long)
+        self.assertIsNone(raised.exception.__cause__)
+        self.assertEqual(long.read.call_count, 3)
+        self.assertFalse(self.target.with_name("file.bin.part").exists())
 
     def test_a_cancelled_part_resumes_with_a_range(self):
         cancel = threading.Event()

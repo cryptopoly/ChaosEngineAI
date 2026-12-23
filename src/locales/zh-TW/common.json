@@ -1549,6 +1549,56 @@
     "reinstall": "重新安裝",
     "title": "聊天模型的 CUDA 版本（NVIDIA）"
   },
+  "sdcpp": {
+    "buildYourself": "如果你有應用程式的原始碼，可以用 {script} 自行建置。",
+    "bundled": "使用中：{path}。",
+    "cancel": "取消",
+    "cancelled": "安裝已取消。再次安裝時，下載會從中斷處繼續。",
+    "description": "用 GGUF 模型（例如 Qwen-Image 2.1）產生影像和影片片段，並放大影像。組建版本來自該專案在 GitHub 上的官方發行版。",
+    "error": {
+      "archive": "無法解壓縮下載的檔案。",
+      "checksum": "下載的檔案與此應用程式預期的不同，因此沒有使用。",
+      "disk": "磁碟可用空間不足。請釋出一些空間後再試一次。",
+      "library": "你的 Linux 系統缺少所需的程式庫。請安裝後再試一次。",
+      "network": "下載失敗。請檢查網路連線後再試一次，下載會從中斷處繼續。",
+      "noGpu": "程式已啟動，但找不到可用的顯示卡。請更新顯示卡驅動程式後再試一次。",
+      "other": "安裝失敗。",
+      "start": "已下載，但無法在這部電腦上啟動。",
+      "visualCpp": "Windows 需要 Microsoft Visual C++ Redistributable (x64) 才能執行它。請從 Microsoft 網站安裝後再試一次。"
+    },
+    "install": "安裝（{size}）",
+    "installed": "已安裝：組建 {build}。",
+    "installedOlder": "已安裝：組建 {build}。此版本的應用程式對應組建 {pinned}；更新之前會繼續使用已安裝的組建。",
+    "notInstalled": "未安裝。安裝之前，這些模型和影像放大功能無法使用。",
+    "own": "使用中：你自己的組建，位於 {path}。",
+    "ownBroken": "你自己的組建（{path}）無法在這部電腦上啟動，因此應用程式不會使用它。檔案會保留在原處。",
+    "ownOutdated": "使用中：你自己的組建 {build}，位於 {path}。部分模型需要較新的組建。安裝組建 {pinned} 後，應用程式會改用它；你自己的組建會保留在原處。",
+    "phase": {
+      "cancelling": "正在取消…",
+      "checking": "正在檢查能否在這部電腦上執行…",
+      "downloading": "正在下載：{done} / {total}",
+      "unpacking": "正在解壓縮…"
+    },
+    "progress": "stable-diffusion.cpp 的安裝進度",
+    "reason": {
+      "linuxArm": "沒有適用於 ARM 版 Linux 的預先建置版本。",
+      "linuxTooOld": "預先建置版本需要較新的 Linux 系統：glibc 2.39，例如 Ubuntu 24.04、Debian 13 或 Fedora 40。",
+      "macIntel": "應用程式只在搭載 Apple 晶片的 Mac 上安裝預先建置版本，而且應用程式本身不能透過 Rosetta 執行。",
+      "macTooOld": "預先建置版本需要 macOS 26 或以上版本。",
+      "noVulkanLinux": "預先建置版本需要 Vulkan 程式庫，但找不到。在 Ubuntu 和 Debian 上是 libvulkan1 套件，在 Fedora 上是 vulkan-loader。",
+      "noVulkanWindows": "預先建置版本需要支援 Vulkan 的顯示卡驅動程式，但找不到。請安裝或更新顯示卡驅動程式。",
+      "unsupported": "沒有適用於這部電腦的預先建置版本。",
+      "windowsArm": "沒有適用於 ARM 版 Windows 的預先建置版本。"
+    },
+    "remove": "移除已下載的組建",
+    "removePartial": "刪除未完成的下載",
+    "retry": "再試一次（{size}）",
+    "space": "需下載 {size}，並需要 {space} 的磁碟可用空間。",
+    "started": "正在安裝 stable-diffusion.cpp。",
+    "title": "stable-diffusion.cpp",
+    "unusedBuild": "磁碟上有已下載的組建，但應用程式無法使用它：它已損壞，或無法在這台電腦上啟動。請重新安裝或將其移除。",
+    "update": "更新（{size}）"
+  },
   "terms": {
     "title": "使用條款",
     "intro": "開始之前請先閱讀。",

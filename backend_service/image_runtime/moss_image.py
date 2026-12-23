@@ -18,6 +18,9 @@ MOSS_REPO = "OpenMOSS-Team/MOSS-Image-SFT"
 MOSS_REVISION = "f972bd4b4b9e3852133cc5da954d87bc32cd8fb9"
 # Card size that holds the bf16 pipeline (16.8 GB encoder, 10.2 GB transformer, 0.25 GB VAE) plus activations.
 FULL_BF16_GB = 36.0
+# The precision each part is loaded in (``default``: every part not named; a smaller card takes the text encoder in 4-bit).
+# The check before a processor load counts by it (``device.cpu_held_gb``).
+PRECISION = {"vae": "float32", "default": "bfloat16"}
 
 
 def _cuda_total_gb(torch: Any) -> float:
@@ -40,10 +43,11 @@ def load_pipeline(local_path: str, torch: Any, device: str) -> tuple[Any, list[s
     )
 
     root = Path(local_path)
-    transformer = MOSSImageTransformer.from_pretrained(root / "transformer", torch_dtype=torch.bfloat16, local_files_only=True)
+    half, vae_dtype = getattr(torch, PRECISION["default"]), getattr(torch, PRECISION["vae"])
+    transformer = MOSSImageTransformer.from_pretrained(root / "transformer", torch_dtype=half, local_files_only=True)
     tokenizer = AutoTokenizer.from_pretrained(root / "tokenizer", local_files_only=True)
     notes: list[str] = []
-    encoder_kwargs: dict[str, Any] = {"dtype": torch.bfloat16, "local_files_only": True}
+    encoder_kwargs: dict[str, Any] = {"dtype": half, "local_files_only": True}
     if device == "cuda" and _cuda_total_gb(torch) < FULL_BF16_GB:
         # The bf16 encoder (16.8 GB) and transformer (10.2 GB) do not fit a smaller card together, and moving the
         # encoder off the card after the prompt crashed the process on the 4090 (an access violation in .to("cpu"),
@@ -56,7 +60,7 @@ def load_pipeline(local_path: str, torch: Any, device: str) -> tuple[Any, list[s
         encoder_kwargs["device_map"] = {"": 0}
         notes.append("Text encoder in 4-bit (NF4) so the whole pipeline fits the card.")
     text_encoder = AutoModel.from_pretrained(root / "text_encoder", **encoder_kwargs).eval()
-    vae = AutoencoderKLFlux2.from_pretrained(root / "vae", torch_dtype=torch.float32, local_files_only=True).eval()
+    vae = AutoencoderKLFlux2.from_pretrained(root / "vae", torch_dtype=vae_dtype, local_files_only=True).eval()
     scheduler = MOSSImageScheduler.from_config(MOSSImageScheduler.load_config(root / "scheduler"))
     pipeline = MOSSImagePipeline(transformer.eval(), scheduler, text_encoder, tokenizer, vae)
     pipeline.set_progress_bar_config(disable=True)

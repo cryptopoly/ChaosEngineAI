@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "Schnell, ausgewogen — 20-30 Schritte"
+        "hint": "Schnell, ausgewogen"
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "Bilder pro Sekunde bei der Wiedergabe. 24 ist cinematisch, 30 ist flüssiger. Beeinflusst nicht die Generierungskosten — nur, wie schnell der Clip abgespielt wird.",
       "steps": "Schritte",
-      "stepsTooltip": "Entrauschungs-Schritte — wie viele Durchgänge das Modell macht, um Rauschen zu einem Bild zu bereinigen. Mehr = schärfer und kohärenter, aber linear langsamer. 20 ist Entwurfsqualität, 30 ist Standard, 50+ ist hohe Qualität mit abnehmendem Ertrag.",
+      "stepsTooltip": "Entrauschungs-Schritte — wie viele Durchgänge das Modell macht, um Rauschen zu einem Bild zu bereinigen. Mehr = schärfer und kohärenter, aber linear langsamer. Jedes Modell startet mit der Schrittzahl seiner Entwickler.",
       "guidance": "Guidance",
       "guidanceTooltip": "Wie stark das Modell deinem Prompt folgt. Zu niedrig = ignoriert den Prompt; zu hoch = starre oder verzerrte Ausgabe. Empfohlen: LTX-Video ≈ 3, Wan ≈ 5, HunyuanVideo ≈ 6. Die „negative“ Richtung des Prompts kommt aus dem Negativen Prompt oben.",
       "guidanceLtxWarning": "LTX-Video ist ein Flow-Matching-Modell — CFG über ~3,5 übersättigt und erzeugt verschwommene / regenbogenartige Ausgaben. Senke auf 3 für die saubersten Ergebnisse.",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "Entwurf",
-        "sub": "20 Schritte"
+        "label": "Entwurf"
       },
       "standard": {
-        "label": "Standard",
-        "sub": "30 Schritte"
+        "label": "Standard"
       },
       "high": {
-        "label": "Hoch",
-        "sub": "40 Schritte"
-      },
-      "max": {
-        "label": "Max",
-        "sub": "50 Schritte"
+        "label": "Hoch"
       }
     },
     "sound": {
@@ -542,10 +535,14 @@
       "appleMlx": "Apple Silicon (MLX)",
       "cpuDetected": "CPU (erkannt)",
       "gpu": "GPU",
-      "gpuDetected": "GPU (erkannt)"
+      "gpuDetected": "GPU (erkannt)",
+      "vulkan": "Vulkan-Grafik"
     },
     "ltx2": {
       "engineMessage": "Dieses Modell läuft mit einer eigenen MLX-Engine (ltx-2-mlx) auf der Apple-GPU, mit Ton."
+    },
+    "sdcpp": {
+      "engineMessage": "Dieses Modell läuft mit stable-diffusion.cpp."
     },
     "lipSync": {
       "title": "Gesang für Lippensynchronisation",
@@ -605,7 +602,8 @@
       "useSettings": "Einstellungen verwenden",
       "empty": "Deine Clips erscheinen hier. Schreibe einen Prompt und drücke Video generieren.",
       "emptyNoModel": "Deine Clips erscheinen hier, sobald ein Videomodell installiert ist.",
-      "modelNotInstalled": "{name} hat diesen Clip erzeugt und ist nicht installiert, daher wurden die Einstellungen nicht übernommen."
+      "modelNotInstalled": "{name}, womit dieser Clip erzeugt wurde, ist nicht installiert, daher wurden die Einstellungen nicht übernommen. Suche es unter Video > Modelle.",
+      "modelNeedsEngine": "{name}, womit dieser Clip erzeugt wurde, braucht die Engine {engine}, die nicht installiert ist. Wähle das Modell im Videostudio, um die Engine zu installieren."
     }
   },
   "imageGallery": {
@@ -645,7 +643,8 @@
   "savedPictures": {
     "gone": "Erstellt mit {names}, auf diesem Computer nicht mehr zu finden. Die anderen Einstellungen stehen im Formular, das Ergebnis wird aber anders aussehen.",
     "goneNoVariation": "Es wurde kein neues Bild erstellt: Dieses nutzte {names}, auf diesem Computer nicht mehr zu finden. Die anderen Einstellungen stehen im Formular.",
-    "modelNotUsable": "{name}, womit dieses Bild erzeugt wurde, ist nicht installiert oder läuft hier nicht, daher wurden die Einstellungen nicht übernommen."
+    "modelNotInstalled": "{name}, womit dieses Bild erzeugt wurde, ist nicht installiert, daher wurden die Einstellungen nicht übernommen. Suche es unter Bilder > Modelle.",
+    "modelNeedsEngine": "{name}, womit dieses Bild erzeugt wurde, braucht die Engine {engine}, die nicht installiert ist. Wähle das Modell im Bildstudio, um die Engine zu installieren."
   },
   "videoGallery": {
     "subtitle": {
@@ -1528,7 +1527,9 @@
     "gated": "Nimm vor dem Download die Bedingungen auf Hugging Face an.",
     "extraLeftOut": "{max, plural, one {Nur das erste Bild wird genutzt: Dieses Modell nimmt eines.} other {Nur die ersten # Bilder werden genutzt: Dieses Modell nimmt nicht mehr.}}",
     "endLeftOut": "{model} kann einen Clip nicht auf einem Bild enden lassen, daher bleibt dein Endbild unberücksichtigt.",
-    "removeEndPicture": "Endbild entfernen"
+    "removeEndPicture": "Endbild entfernen",
+    "slow": "Es läuft auch ohne Grafikkarte, aber langsam.",
+    "tooLarge": "Hier wohl zu groß"
   },
   "sizePresets": {
     "aspect": "Seitenverhältnis",
@@ -1549,6 +1550,8 @@
     "time": "Etwa {time}",
     "timeUnknown": "Zeit: unbekannt bis zum ersten Lauf",
     "memory": "Spitze {peak} von {total}",
+    "memoryPeak": "Spitze {peak}",
+    "cardMemoryUnknown": "Die App kann nicht auslesen, wie viel Speicher deine Grafikkarte hat. Es könnte also nicht hineinpassen.",
     "memoryUnknown": "Speicher: nicht geschätzt",
     "disk": "Schreibt {size}",
     "diskUnknown": "Festplatte: nicht geschätzt",
@@ -1575,7 +1578,8 @@
     },
     "unknownChip": "Schätzung: unbekannt bis zum ersten Lauf",
     "scaled": "Aus dem gemessenen Lauf geschätzt",
-    "scaledTitle": "Aus einem zeitgemessenen Lauf mit den Standardeinstellungen des Modells hochgerechnet; nicht mit diesen Einstellungen gemessen."
+    "scaledTitle": "Aus einem zeitgemessenen Lauf mit den Standardeinstellungen des Modells hochgerechnet; nicht mit diesen Einstellungen gemessen.",
+    "onProcessor": "Langsam ohne Grafikkarte; die Dauer ist nicht bekannt"
   },
   "disclosure": {
     "options": "Optionen",
@@ -2520,7 +2524,9 @@
       "actionSmallerTitle": "Erstellt diesen Shot noch einmal in kleinerer Größe, die weniger Speicher braucht. Er wird zum Entwurf; wähle ihn später für Final aus.",
       "actionVideoModels": "Videomodelle öffnen",
       "actionImageModels": "Bildmodelle öffnen",
-      "actionVideoTools": "Videotools installieren"
+      "actionVideoTools": "Videotools installieren",
+      "engineMissing": "Die Engine, mit der das Modell dieses Shots läuft, ist nicht installiert.",
+      "modelTooLarge": "Das heruntergeladene Modell ist wahrscheinlich zu groß für diesen Computer, deshalb lässt „Automatisch“ es aus. Wähle es unter „Modelle“ in der Übersicht, um es trotzdem zu nutzen, oder hole dir ein kleineres."
     },
     "quality": {
       "tag": "Entwurf {size}",
@@ -3216,6 +3222,22 @@
       "error": "Deine Bestätigung konnte nicht gespeichert werden: {message}"
     }
   },
+  "waitingModel": {
+    "imageStudio": "Bildstudio öffnen",
+    "videoStudio": "Videostudio öffnen",
+    "tooLarge": "{name} ist heruntergeladen, aber wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ lässt es aus. Du kannst es trotzdem für den Film wählen, unter „Modelle“ in der Übersicht.",
+    "alsoTooLarge": "{engine} Außerdem ist es wahrscheinlich zu groß für diesen Computer: Es braucht etwa {need} GB, und ein Modell kann hier etwa {usable} GB nutzen. „Automatisch“ würde es daher nicht nehmen.",
+    "overTotal": "{name} ist heruntergeladen, kann auf diesem Computer aber nicht laufen: Es braucht etwa {need} GB, mehr als der gesamte Arbeitsspeicher. Wähle ein kleineres Modell.",
+    "notOffered": "Dieser Film nutzt {name}. Dieses Modell wird auf diesem Computer nicht mehr angeboten. Wähle unter „Modelle“ in der Übersicht ein anderes für den Film.",
+    "notInstalled": "Dieser Film nutzt {name}. Dieses Modell ist nicht installiert. Installiere es oder wähle unter „Modelle“ in der Übersicht ein anderes für den Film.",
+    "notOfferedShort": "Nicht mehr angeboten"
+  },
+  "emptyPick": {
+    "pictures": "Kein Bildmodell hier passt gut auf diesen Computer.",
+    "clips": "Kein Clipmodell hier passt gut auf diesen Computer.",
+    "engine": "{model} braucht weniger, etwa {size}. {reason}",
+    "least": "{model} braucht von den hier nutzbaren Modellen am wenigsten Speicher: etwa {size}, und ein Modell kann auf diesem Computer etwa {usable} nutzen."
+  },
   "runningElsewhere": {
     "title": "Wird gerade erzeugt",
     "image": "Ein Bild",
@@ -3527,7 +3549,8 @@
     "cancelledBody": "Du hast dieses Hochskalieren abgebrochen. Es wurde kein Bild gespeichert.",
     "cancel": "Hochskalieren abbrechen",
     "madeFrom": "{scale}x von {width} x {height}",
-    "engineMissing": null,
+    "engineMissing": "Das Hochskalieren läuft mit der Engine {engine}, die noch nicht installiert ist.",
+    "engineNoBuild": "Das Hochskalieren läuft mit {engine}, das die App auf diesem Computer nicht installieren kann. {reason}",
     "engineDetails": null
   },
   "viewer": {
@@ -4070,7 +4093,8 @@
         "narratorNote": "Liest die Zeilen ohne Sprecher. Die eigene Stimme jeder Figur wird unter Besetzung festgelegt.",
         "openVoice": "Stimmmodelle öffnen",
         "getModel": null,
-        "getModelFor": null
+        "getModelFor": null,
+        "notOffered": "{name} (nicht mehr angeboten)"
       },
       "time": {
         "picturesWhat": "{n, plural, one {# Bild} other {# Bilder}}, eines pro Shot",
@@ -4647,5 +4671,45 @@
   "length": {
     "both": null,
     "one": null
+  },
+  "memoryRefusal": {
+    "model": "Dieses Modell",
+    "modelTotal": "{name} braucht etwa {need} GB freien Speicher, dieser Computer hat insgesamt {total} GB. Es kann hier nicht laufen. Wähle ein kleineres Modell.",
+    "modelFree": "{name} braucht etwa {need} GB freien Speicher, frei sind aber nur {free} GB. Schließe andere Apps, entlade die anderen Modelle oder wähle ein kleineres.",
+    "sizeTotal": "{width}x{height} mit {name} braucht etwa {need} GB freien Speicher, dieser Computer hat insgesamt {total} GB. Versuche {fitWidth}x{fitHeight} oder kleiner.",
+    "sizeFree": "{width}x{height} mit {name} braucht etwa {need} GB freien Speicher, frei sind aber nur {free} GB. Versuche {fitWidth}x{fitHeight} oder kleiner, oder schließe andere Apps und entlade Modelle.",
+    "sizeCard": "{width}x{height} mit {name} braucht etwa {need} GB freien Speicher auf der Grafikkarte, frei sind aber nur {free} GB. Versuche {fitWidth}x{fitHeight} oder kleiner, oder schließe andere Apps und entlade Modelle.",
+    "low": "Nur {free} GB Speicher sind frei, mindestens {need} GB werden gebraucht. Entlade Modelle oder schließe andere Apps und versuche es noch einmal.",
+    "pressure": "Der Speicher dieses Computers ist zu {percent} % belegt, deshalb wurde nicht gestartet. Entlade Modelle oder schließe andere Apps und versuche es noch einmal."
+  },
+  "memoryCheck": {
+    "caution": "Dieser Lauf braucht etwa {peak} GB von den {free} GB, die ein Modell hier nutzen kann. Er kann langsam sein; schließe vorher andere Apps.",
+    "modelTooLarge": "Dieses Modell braucht bei seiner empfohlenen Größe etwa {need} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf kann fehlschlagen oder sehr langsam sein; ein kleineres Modell passt besser.",
+    "runTooLarge": "Diese Einstellungen brauchen etwa {peak} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf schlägt wahrscheinlich fehl; bei seiner empfohlenen Größe braucht dieses Modell etwa {need} GB.",
+    "overTotal": "Dieses Modell braucht etwa {need} GB, mehr als der gesamte Arbeitsspeicher dieses Computers. Es kann hier nicht laufen. Wähle ein kleineres Modell.",
+    "systemMemory": "Dieses Modell braucht auf dem Weg zur Grafikkarte etwa {need} GB RAM, und ein Modell kann hier etwa {free} GB davon nutzen. Der Lauf kann fehlschlagen oder sehr langsam sein; ein kleineres Modell passt besser.",
+    "systemMemoryTotal": "Dieses Modell braucht auf dem Weg zur Grafikkarte etwa {need} GB RAM, mehr als dieser Computer hat. Es kann hier nicht laufen. Wähle ein kleineres Modell."
+  },
+  "engineMissing": {
+    "named": "{name}: {reason}",
+    "notInstalled": "Dieses Modell läuft mit der Engine {engine}, die noch nicht installiert ist.",
+    "manual": "Dieses Modell läuft mit {engine}, das von Hand eingerichtet werden muss: ChaosEngineAI kann es nicht installieren.",
+    "notIncluded": "Dieses Modell läuft mit {engine}, das in dieser Ausgabe von ChaosEngineAI nicht enthalten ist. Es kann hier nicht verwendet werden.",
+    "comesWithSized": "Der Download installiert auch die Engine {engine} (etwa {size}).",
+    "comesWithSpace": "Der Download installiert auch die Engine {engine} ({size}, dafür müssen {space} Speicherplatz frei sein).",
+    "recommendedWaits": "{model} ist hier das empfohlene Modell. Es läuft mit der Engine {engine}, die noch nicht installiert ist.",
+    "comesWith": "Der Download installiert auch die Engine {engine}.",
+    "status": "Engine {engine} nicht installiert",
+    "needs": "Benötigt {engine}",
+    "alsoInstalls": "Installiert auch {engine}",
+    "noBuild": "Dieses Modell läuft mit {engine}, das die App auf diesem Computer nicht installieren kann. {reason}",
+    "outdated": "Dieses Modell braucht {engine} ab Build {needed}. Verwendet wird Build {build}.",
+    "statusOutdated": "{engine} ist zu alt für dieses Modell",
+    "checking": "Die Engine {engine} ist installiert. Die App prüft sie gerade…",
+    "still": "Die Engine {engine} ist installiert, aber die App findet sie für dieses Modell noch nicht. Prüfe es noch einmal oder starte die App neu.",
+    "statusNotReady": "Engine {engine} noch nicht bereit",
+    "checkAgain": "Noch einmal prüfen",
+    "both": "{pictures} und {clips} laufen mit der Engine {engine}, die noch nicht installiert ist.",
+    "bothNoBuild": "{pictures} und {clips} laufen mit {engine}, das die App auf diesem Computer nicht installieren kann. {reason}"
   }
 }

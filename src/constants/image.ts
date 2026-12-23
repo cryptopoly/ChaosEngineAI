@@ -7,6 +7,7 @@ export const IMAGE_RATIO_PRESETS = [
   { id: "wide", label: "Wide", hint: "1344 x 768", width: 1344, height: 768 },
 ] as const;
 
+// The steps and guidance here are only for a model that names none of its own (a Hub repo with no catalogue row).
 export const IMAGE_QUALITY_PRESETS: Array<{
   id: ImageQualityPreset;
   label: string;
@@ -19,6 +20,9 @@ export const IMAGE_QUALITY_PRESETS: Array<{
   { id: "quality", label: "High quality", hint: "Slower final pass", steps: 36, guidance: 7 },
 ];
 
+/** The length of both Align Your Steps schedules below. */
+export const IMAGE_AYS_STEPS = 10;
+
 // Sampler choices for SD1.5 / SDXL / SD2. Flow-matching pipelines (FLUX,
 // SD3, Qwen-Image, Sana, HiDream) ship locked schedulers and the backend
 // ignores this field for them — the dropdown hides via isFlowMatchingRepo.
@@ -28,7 +32,7 @@ export const IMAGE_SAMPLERS: Array<{
   hint: string;
 }> = [
   { id: "default", label: "Model default", hint: "Whatever the model shipped with" },
-  { id: "dpmpp_2m", label: "DPM++ 2M", hint: "Fast, balanced — 20-30 steps" },
+  { id: "dpmpp_2m", label: "DPM++ 2M", hint: "Fast, balanced" },
   { id: "dpmpp_2m_karras", label: "DPM++ 2M Karras", hint: "Smoother at low steps" },
   { id: "dpmpp_sde", label: "DPM++ SDE", hint: "Slightly noisier, creative" },
   { id: "euler", label: "Euler", hint: "Classic, reliable at 25+ steps" },

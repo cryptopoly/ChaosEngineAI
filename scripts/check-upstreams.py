@@ -215,6 +215,25 @@ def check_sdcpp() -> Row:
     return result
 
 
+def check_sdcpp_release() -> Row:
+    """The archives the Install button downloads, compared with the published release: a file that was replaced or
+    taken away there would fail on every user's computer."""
+    sys.path.insert(0, str(ROOT))
+    from backend_service import sdcpp_release as release
+
+    name = "stable-diffusion.cpp archives"
+    data = http_json(f"https://api.github.com/repos/leejet/stable-diffusion.cpp/releases/tags/{release.RELEASE}")
+    if not isinstance(data, dict) or not isinstance(data.get("assets"), list):
+        return Row(name, release.RELEASE, "?", "unknown", "GitHub did not answer")
+    published = {asset.get("name"): (asset.get("size"), asset.get("digest")) for asset in data["assets"]}
+    wrong = [archive.name for build in release.BUILDS for archive in build.archives
+             if published.get(archive.name) != (archive.size, f"sha256:{archive.sha256}")]
+    if wrong:
+        return Row(name, release.RELEASE, release.RELEASE, "behind",
+                   f"not as pinned in backend_service/sdcpp_release.py: {', '.join(wrong)}")
+    return Row(name, release.RELEASE, release.RELEASE, "current")
+
+
 def check_playwright() -> Row:
     pinned = read_pin("e2e/package.json", r'"@playwright/test": "([\d.]+)"')
     data = http_json("https://registry.npmjs.org/@playwright%2ftest/latest")
@@ -269,6 +288,7 @@ def collect() -> list[Row]:
         ),
         check_flashvsr(),
         check_sdcpp(),
+        check_sdcpp_release(),
         check_playwright(),
     ]
 

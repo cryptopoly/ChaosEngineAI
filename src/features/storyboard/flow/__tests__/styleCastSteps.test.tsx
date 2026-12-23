@@ -57,7 +57,7 @@ import { StyleStep } from "../StyleStep";
 import { MediaViewer } from "../../MediaViewer";
 import { PaletteSwatches } from "../../PaletteSwatches";
 import { StyleUseField } from "../../StyleUseField";
-import { CandidateTiles, CountChips, TimeLine, WriterButton } from "../style/FlowParts";
+import { Callout, CandidateTiles, CountChips, TimeLine, WriterButton } from "../style/FlowParts";
 import { activeJobFor, formatSeconds, inUseImage, pendingCount, pickedOf, roomFor, stylePicture, timeFacts } from "../style/flowRefsLogic";
 import { usePictureDrop } from "../style/usePictureDrop";
 
@@ -457,5 +457,62 @@ describe("the rules", () => {
     expect(timeFacts({ seconds: 90, perPicture: 22.5, basis: "measured" })).toEqual({ time: "1 min 30 s", measured: true });
     expect(timeFacts(null)).toBeNull();
     expect(activeJobFor([job({ id: "a" }), job({ id: "b", state: "done" }), job({ id: "c", refId: "other" })], "r_style")?.id).toBe("a");
+  });
+});
+
+describe("a picture model that is on the disk and not used", () => {
+  const waiting = { id: "org/klein", name: "Klein", engineMissing: { engine: "mflux", name: "mflux", installable: true, downloadGb: 1.3, message: "" } };
+  const noModel = { count: 4, model: null, modelName: null, width: null, height: null, references: [], note: null, estimate: null,
+    missing: ["Klein is downloaded."], waiting };
+  const style = ref("r_style", { description: "wood" });
+  const elara = ref("r_e", { name: "Elara", description: "young elf" });
+  // One story per mount: a new one on every drawing has new typed words, which draw the step again without end.
+  const steps = {
+    Style: () => {
+      const film = project({ styles: [style] });
+      const s = story(film) as unknown as UseStoryboardResult;
+      return mountHook(() => StyleStep({ story: s, project: film, deps: { imageGallery: [] }, onTab: vi.fn() } as unknown as FlowStepProps) as El);
+    },
+    Cast: () => {
+      const film = project({ characters: [elara] });
+      const s = story(film) as unknown as UseStoryboardResult;
+      return mountHook(() => RefCard({ story: s, project: film, reference: elara, kind: "character", onOwnPicture: vi.fn() }) as El);
+    },
+  };
+  const make = (step: { now: El }) =>
+    all(step.now, (el) => el.type === "button" && text(el.props.children as ReactNode).trim() === "Make 4 pictures")[0].props as { onClick: () => void; disabled: boolean };
+  const errors = (step: { now: El }) => all(step.now, (el) => el.type === Callout && el.props.tone === "error").map((el) => text(el.props.children as ReactNode));
+
+  it.each(["Style", "Cast"] as const)("%s keeps Make off while its model waits", async (name) => {
+    api.price.mockResolvedValue(noModel);
+    const step = steps[name]();
+    await flush();
+    expect(make(step).disabled).toBe(true);
+    expect((all(step.now, (el) => el.type === TimeLine)[0].props as { waiting: unknown }).waiting).toBe(waiting);
+  });
+
+  it.each(["Style", "Cast"] as const)("%s reads the price again after a refusal, and says the reason once, there", async (name) => {
+    const step = steps[name]();
+    await flush();
+    expect(make(step).disabled).toBe(false); // the engine was there when the step opened
+    api.price.mockResolvedValue(noModel);
+    api.request.mockRejectedValue(new Error("Klein is downloaded. It needs the mflux engine, which is not installed."));
+    make(step).onClick();
+    await flush();
+    await flush();
+    expect(api.price).toHaveBeenCalledTimes(2);
+    expect(make(step).disabled).toBe(true);
+    expect((all(step.now, (el) => el.type === TimeLine)[0].props as { waiting: unknown }).waiting).toBe(waiting);
+    expect(errors(step)).toEqual([]);
+  });
+
+  it.each(["Style", "Cast"] as const)("%s shows any other refusal as it came", async (name) => {
+    const step = steps[name]();
+    await flush();
+    api.request.mockRejectedValue(new Error("The disk is full."));
+    make(step).onClick();
+    await flush();
+    await flush();
+    expect(errors(step)).toEqual(["The disk is full."]);
   });
 });

@@ -3,6 +3,7 @@ import type { CudaTorchInstallResult, DownloadStatus, GpuBundleJobState, Install
 import type { InputImage } from "../../components/InputImagePicker";
 import type { IMAGE_RATIO_PRESETS } from "../../constants";
 import type { TabRequest } from "../../constants/tabRedirects";
+import type { UseMfluxInstallReturn } from "../../hooks/useMfluxInstall";
 import type {
   ImageCacheStrategyId,
   ImageModelFamily,
@@ -73,7 +74,8 @@ export interface ImageStudioTabProps {
   onActiveTabChange: (tab: TabRequest) => void;
   onOpenImageStudio: (modelId?: string) => void;
   onOpenImageGallery: (modelId?: string) => void;
-  onSubmitImageGeneration: () => void;
+  /** ``runAnyway``: the person ticked "Run anyway" for these settings. */
+  onSubmitImageGeneration: (options?: { runAnyway?: boolean }) => void;
   onApplyImageRatioPreset: (presetId: (typeof IMAGE_RATIO_PRESETS)[number]["id"]) => void;
   onApplyImageQuality: (presetId: ImageQualityPreset) => void;
   imageDraftMode: boolean;
@@ -119,7 +121,10 @@ export interface ImageStudioTabProps {
   // generic "failed" toast. Null when no install has been kicked off yet
   // in this session.
   gpuBundleJob: GpuBundleJobState | null;
-  onImageDownload: (repo: string) => void;
+  /** ``modelId`` decides which engine the download brings with it (M11). */
+  onImageDownload: (repo: string, modelId?: string) => void;
+  /** The mflux engine's install, started here or by a download on the Models page. */
+  mfluxInstall: UseMfluxInstallReturn;
   onCancelImageDownload: (repo: string) => void;
   onDeleteImageDownload: (repo: string) => void;
   onOpenExternalUrl: (url: string) => void;

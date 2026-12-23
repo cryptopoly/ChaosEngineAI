@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useMfluxInstall } from "../hooks/useMfluxInstall";
+import type { UseMfluxInstallReturn } from "../hooks/useMfluxInstall";
 import { InstallLogPanel } from "./InstallLogPanel";
 
 interface MfluxEngineBannerProps {
   /** Only models that run on the MLX engine show the banner. */
   modelNeedsMflux: boolean;
-  /** Called once an install finishes, so the caller can refresh its model list. */
-  onInstalled?: () => void | Promise<void>;
+  /** The one install job of the app (``useMfluxInstall``): a download on the Models page can have started it. */
+  install: UseMfluxInstallReturn;
 }
 
 /**
@@ -16,10 +16,9 @@ interface MfluxEngineBannerProps {
  * environment. Renders nothing when the model does not need it, the engine is
  * already there, or this machine cannot run it.
  */
-export function MfluxEngineBanner({ modelNeedsMflux, onInstalled }: MfluxEngineBannerProps) {
+export function MfluxEngineBanner({ modelNeedsMflux, install }: MfluxEngineBannerProps) {
   const { t } = useTranslation("studio");
-  const { mfluxJob, mfluxStatus, installingMflux, handleInstallMflux, refreshMfluxStatus } =
-    useMfluxInstall(onInstalled);
+  const { mfluxJob, mfluxStatus, installingMflux, handleInstallMflux, refreshMfluxStatus } = install;
 
   useEffect(() => {
     if (modelNeedsMflux) void refreshMfluxStatus();

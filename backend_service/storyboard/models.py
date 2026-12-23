@@ -640,6 +640,21 @@ class Song(_Model):
 BatchState = Literal["queued", "running", "paused", "done", "failed", "cancelled", "interrupted"]
 
 
+class RunAnyway(_Model):
+    """The person's "Run anyway" for a picture or clip model that is probably too large here. It holds for what it named:
+    this model, up to this picture size and, for clips, this length."""
+
+    kind: Literal["image", "video"]
+    model: Line
+    width: int = Field(ge=1, le=16384)
+    height: int = Field(ge=1, le=16384)
+    seconds: Seconds = 0.0
+
+    def covers(self, kind: str, model: str, width: int, height: int, seconds: float = 0.0) -> bool:
+        return (self.kind == kind and self.model == model and width * height <= self.width * self.height
+                and seconds <= self.seconds + 1e-6)
+
+
 class BatchRecord(_Model):
     id: Id
     # final: kept shots again with the quality model, then clips; redo-clip / redo-still: one half again, new seed (S11)
@@ -647,6 +662,7 @@ class BatchRecord(_Model):
     what: Literal["still", "clip", "both", "final", "redo-clip", "redo-still", "more-stills", "more-clips"]
     force: bool = False
     draft: bool = False  # a "Make drafts" run: the fast model at a smaller size
+    runAnyway: list[RunAnyway] = Field(default_factory=list, max_length=2)
     # paused: stopped between two steps (Pause, or the app stopped while it ran); its queued results are the
     # steps a resume runs. interrupted: stopped with nothing left it can resume (S3).
     state: BatchState = "queued"

@@ -32,6 +32,19 @@ describe("RunEstimateStrip", () => {
     expect(html).toContain("Make track");
   });
 
+  it("names no total and shows no green where the graphics card's own memory is not known", () => {
+    const html = strip({ peakGb: 11, totalGb: 8, cardMemoryUnknown: true });
+    expect(html).toContain("Peak 11 GB<");
+    expect(html).not.toContain("of 8 GB");
+    expect(html).toContain("run-estimate__item--unknown");
+    expect(html).not.toMatch(/item--(safe|caution|danger)/);
+    expect(html).toContain("The app cannot read how much memory your graphics card has, so this may not fit.");
+    // The page's own warning stays, and there is nothing to say before a model is chosen.
+    expect(strip({ peakGb: 60, totalGb: 8, risk: "danger", cardMemoryUnknown: true })).toContain("run-estimate__item--danger");
+    expect(strip({ peakGb: null, cardMemoryUnknown: true })).not.toContain("graphics card");
+    expect(strip()).not.toContain("graphics card");
+  });
+
   it("formats minutes and gigabytes of disk", () => {
     const html = strip({ seconds: 140, diskMb: 1500 });
     expect(html).toContain("About 2 min 20 s");
@@ -56,6 +69,9 @@ describe("RunEstimateStrip", () => {
     expect(html).toMatch(/run-estimate__item--memory run-estimate__item--safe run-estimate__item--last/);
     expect(html).not.toMatch(/run-estimate__item--time[^"]*run-estimate__item--last/);
 
+    // On the processor no time is known, and that is said: a card's time stood here beside "works, but slowly".
+    expect(strip({ hideUnknown: true, seconds: null, onProcessor: true })).toContain("Slow without a graphics card; the time is not known");
+    expect(strip({ hideUnknown: true, onProcessor: true })).not.toContain("Slow without");
     const nothing = strip({ hideUnknown: true, seconds: null, peakGb: null, totalGb: null, diskMb: null, basis: null });
     expect(nothing).not.toContain("run-estimate__item--");
     expect(nothing).not.toContain("unknown");
@@ -96,5 +112,13 @@ describe("RunEstimateStrip", () => {
     expect(memoryRisk(60, 64, "safe")).toBe("danger");
     expect(memoryRisk(null, 64, "caution")).toBe("caution");
     expect(strip({ peakGb: 50 })).toContain("run-estimate__item--memory run-estimate__item--caution");
+  });
+
+  it("never colours the figure against the page's own judgement", () => {
+    // 31.1 of 48 GB on a computer without a graphics card: under the 70 %, and the page says it is likely to crash.
+    expect(strip({ peakGb: 31.1, totalGb: 48, risk: "danger" })).toContain("run-estimate__item--memory run-estimate__item--danger");
+    expect(strip({ peakGb: 31.1, totalGb: 48, risk: "caution" })).toContain("run-estimate__item--memory run-estimate__item--caution");
+    expect(strip({ peakGb: 31.1, totalGb: 48, risk: "safe" })).toContain("run-estimate__item--memory run-estimate__item--safe");
+    expect(strip({ peakGb: 62, totalGb: 64, risk: "safe" })).toContain("run-estimate__item--memory run-estimate__item--caution");
   });
 });

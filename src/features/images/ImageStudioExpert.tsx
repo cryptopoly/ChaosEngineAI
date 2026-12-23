@@ -14,7 +14,11 @@ export interface ImageStudioExpertProps {
   recommended?: ReactNode;
   /** Optional speed-ups for the selected model (install buttons). */
   boosters?: ReactNode;
+  /** The model's engine sets the step count itself, so there is nothing to choose. */
+  fixedSteps: boolean;
   imageSteps: number;
+  /** The count that runs: an Align Your Steps sampler has its own. */
+  runSteps: number;
   onImageStepsChange: (value: number) => void;
   acceptsGuidance: boolean;
   imageGuidance: number;
@@ -48,7 +52,9 @@ const toggleTooltip = (label: string, description: string, detail: string): stri
 export function ImageStudioExpert({
   recommended,
   boosters,
+  fixedSteps,
   imageSteps,
+  runSteps,
   onImageStepsChange,
   acceptsGuidance,
   imageGuidance,
@@ -81,17 +87,20 @@ export function ImageStudioExpert({
     <>
       {recommended}
               <div className="field-grid image-field-grid">
-                <label>
-                  {t("imageStudio.fields.steps", { defaultValue: "Steps" })}
-                  <input
-                    className="text-input"
-                    type="number"
-                    min={1}
-                    max={100}
-                    value={imageSteps}
-                    onChange={(event) => onImageStepsChange(Math.min(100, Math.max(1, Math.round(Number(event.target.value)) || 24)))}
-                  />
-                </label>
+                {fixedSteps ? null : (
+                  <label>
+                    {t("imageStudio.fields.steps", { defaultValue: "Steps" })}
+                    <input
+                      className="text-input"
+                      type="number"
+                      min={1}
+                      max={100}
+                      value={runSteps}
+                      disabled={runSteps !== imageSteps}
+                      onChange={(event) => onImageStepsChange(Math.min(100, Math.max(1, Math.round(Number(event.target.value)) || 24)))}
+                    />
+                  </label>
+                )}
                 {acceptsGuidance ? (
                   <label>
                     {t("imageStudio.fields.guidance", { defaultValue: "Guidance" })}

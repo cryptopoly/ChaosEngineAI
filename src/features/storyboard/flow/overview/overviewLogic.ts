@@ -5,7 +5,7 @@
  * figure says why, and a total that leaves one out says "at least" (ST-12).
  */
 import type { StoryboardEstimate } from "../../../../api/storyboard";
-import type { StoryboardQuality } from "../../../../types";
+import type { StoryboardQuality, WaitingModel } from "../../../../types";
 import { LENGTH_CHOICES, lengthLabel } from "../../planLogic";
 
 /** A film's length, as `Plan.filmSeconds` allows it. */
@@ -49,6 +49,8 @@ export function otherLength(filmSeconds: number | null | undefined): number | nu
 
 /** One figure of the table: seconds (null: not known), and whether it was measured here. */
 export interface TimeFigure {
+  /** With no model to run: the one on the disk that waits for its engine, if there is one. */
+  waiting?: WaitingModel;
   seconds: number | null;
   measured: boolean;
   /** Why there is no figure ("none" and "song": nothing to make). */
@@ -83,7 +85,7 @@ export interface TimeTableInput {
 function fromEstimate(estimate: StoryboardEstimate | null, part: "stillSeconds" | "clipSeconds"): TimeFigure {
   if (!estimate) return { seconds: null, measured: false };
   const seconds = estimate[part] ?? null;
-  if (seconds == null) return { seconds: null, measured: false, why: estimate.missing.length ? "no-model" : undefined };
+  if (seconds == null) return { seconds: null, measured: false, why: estimate.missing.length ? "no-model" : undefined, waiting: estimate.waiting?.[part === "stillSeconds" ? "image" : "video"] };
   return { seconds, measured: estimate.basis === "measured" };
 }
 

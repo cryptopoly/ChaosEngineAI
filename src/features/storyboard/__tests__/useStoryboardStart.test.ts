@@ -9,7 +9,7 @@ const server = vi.hoisted(() => ({ revision: 1, started: [] as string[], refuse:
 const ANSWER_MS = 1_500;
 vi.mock("../../../api", async (original) => {
   const real = await original<typeof import("../../../api")>();
-  const project = () => ({ id: "p", name: `as of ${server.revision}`, revision: server.revision, shots: [], batches: [] });
+  const project = () => ({ id: "p", name: `as of ${server.revision}`, revision: server.revision, defaults: {}, shots: [], batches: [] });
   return {
     ...real,
     getStoryboardProject: async () => ({ project: project(), timeline: { total: 0, shots: [] } }),

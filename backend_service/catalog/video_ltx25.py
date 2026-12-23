@@ -62,6 +62,10 @@ _COMMON: dict[str, Any] = {
     "gatedLicenceUrl": f"https://huggingface.co/{LTX25_REPO}",
     "licence": licences.LTX_2_X_COMMUNITY,
     "sizeGb": 71.1,
+    # Lightricks' distilled schedule: 8 steps, no guidance (it sets both itself).
+    "defaultSteps": 8,
+    "cfgOverride": 1.0,
+    "fixedSteps": True,
     "recommendedResolution": "768x512",
     "defaultDurationSeconds": 4.0,
     "downloadFiles": LTX25_DOWNLOAD_FILES,
@@ -94,7 +98,11 @@ LTX25_NVIDIA_FAMILY: dict[str, Any] = {
             "loadQuantization": "nf4",
             # Measured 2026-11-13 on a 24 GB NVIDIA card, 64 GB system memory, model CPU offload: 768x512, 97 frames,
             # 8 steps: GPU peak 20.1 GB with the desktop's 0.7 GB (512x320, 25 frames: 18.8 GB).
-            "runtimeFootprintGb": 19.5,
+            "runtimeFootprintCudaGb": 19.5,
+            # Whole on a larger card (estimated): the 4-bit transformer and text encoder take 18.1 GB, the other parts
+            # 8.4 GB. With 48 GB of the card free the text encoder stays bf16 (``ltx25_loader``), 24 GB instead of 7 GB.
+            "nf4EncoderFootprintGb": 30.0,
+            "runtimeFootprintGb": 46.0,
             "footprintBasis": "measured",
             "footprintMeasuredOn": "cuda",
             # System memory held while loaded (the offloaded components wait there): 37.5 GB private. Assembling the
@@ -126,6 +134,9 @@ LTX25_NVIDIA_FAMILY: dict[str, Any] = {
             "name": "LTX-2.5 · distilled bf16 (diffusers)",
             "styleTags": ["general", "fast", "motion", "audio", "heavy"],
             "runtimeFootprintGb": 76.0,
+            "runtimeFootprintCudaGb": 45.0,  # one part at a time: the 38 GB transformer and room to work
+            # Without a card in full precision: twice the 71.1 GB of bf16 weights and 8 GB to work in.
+            "runtimeFootprintCpuGb": 150.2,
             "loadMemoryGb": 80.0,
             "footprintBasis": "estimated",
             "estimatedGenerationSeconds": 60.0,
@@ -134,8 +145,8 @@ LTX25_NVIDIA_FAMILY: dict[str, Any] = {
             "note": (
                 "Distilled LTX-2.5 at full precision: stereo sound, 8 steps, no guidance. About 76 GB in memory "
                 "(estimate): for 80 GB NVIDIA cards and unified-memory machines such as the DGX Spark. Smaller "
-                "cards should use the 4-bit row. Takes a start picture and an end picture. Memory and speed are "
-                "not measured. " + LICENCE_NOTE
+                "cards should use the 4-bit row. Takes a start picture and an end picture. "
+                + LICENCE_NOTE
             ),
         },
     ],

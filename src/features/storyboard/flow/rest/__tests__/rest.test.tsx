@@ -212,6 +212,11 @@ describe("the confirm dialog", () => {
     expect(restProblems(all, none).map((p) => p.kind)).toEqual(["noWriter", "noPictures", "noClips"]);
     expect(restProblems(all, { ...none, chatInstalled: 1, preferredChat: "Qwen" })[0]).toEqual({ kind: "writerNotLoaded", model: "Qwen" });
     expect(restProblems(picksOnly, none)).toEqual([]);
+    // One that the film names, or that waits for its engine, is said by its name and nothing else.
+    const named = { id: "a/b", name: "Klein", absent: "not-installed" as const };
+    const waits = { ...readyOk, lines: [
+      { id: "pictures", level: "stop", code: "not-installed", waiting: named }, { id: "clips", level: "stop", code: "missing", waiting: named }] } as LeadReady;
+    expect(restProblems(all, { chatLoaded: true, chatInstalled: 1, preferredChat: null, ready: waits }).map((p) => p.kind)).toEqual(["waiting", "waiting"]);
     // A size that does not fit is not a missing model.
     const tight = { ...readyOk, lines: [{ id: "clips", level: "stop", code: "wontfit", fitsAt: "480p" }] } as LeadReady;
     expect(restProblems(all, { chatLoaded: true, chatInstalled: 1, preferredChat: null, ready: tight })).toEqual([]);

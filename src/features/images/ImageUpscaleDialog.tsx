@@ -2,8 +2,10 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Disclosure } from "../../components/Disclosure";
+import { EngineMissingNotice } from "../../components/EngineMissingNotice";
 import { InputImagePicker } from "../../components/InputImagePicker";
 import { LicenceChip } from "../../components/LicenceChip";
+import { sdcppReasonText } from "../../components/studio/engineText";
 import type { ImageUpscale } from "../../hooks/useImageUpscale";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import type { ImageOutputArtifact } from "../../types";
@@ -29,6 +31,7 @@ function OpenDialog({ upscale, gallery, imageBusy, onDownload, onCancelDownload,
   useDialogFocus(dialog, { onEscape: upscale.closeUpscale });
   const [scale, setScale] = useState<number>(2);
   const { source, status, statusError, download } = upscale;
+  const engineGap = status?.engineMissing;
 
   const title = t("imageUpscale.title", { defaultValue: "Upscale an image" });
   const size = upscaledSize(source, scale);
@@ -90,18 +93,26 @@ function OpenDialog({ upscale, gallery, imageBusy, onDownload, onCancelDownload,
           </div>
           {statusError ? <p className="error-text">{statusError}</p> : null}
           {status && !status.engineAvailable ? (
-            <div className="callout error">
-              <p>
-                {t("imageUpscale.engineMissing", {
-                  defaultValue: "The upscaler's engine is missing from this install. Reinstalling the app puts it back.",
-                })}
-              </p>
-              {status.engineReason ? (
+            <>
+              <EngineMissingNotice
+                gap={engineGap}
+                text={engineGap?.installable
+                  ? t("imageUpscale.engineMissing", {
+                      engine: engineGap.name,
+                      defaultValue: "Upscaling runs on the {engine} engine, which is not installed yet.",
+                    })
+                  : t("imageUpscale.engineNoBuild", {
+                      engine: engineGap?.name,
+                      reason: sdcppReasonText(engineGap?.reasonCode),
+                      defaultValue: "Upscaling runs on {engine}, which the app cannot install on this computer. {reason}",
+                    })}
+              />
+              {status.engineReason && !engineGap?.installable ? (
                 <Disclosure id="upscale-engine-reason" title={t("imageUpscale.engineDetails", { defaultValue: "Details" })}>
                   <p className="muted-text">{status.engineReason}</p>
                 </Disclosure>
               ) : null}
-            </div>
+            </>
           ) : null}
           {/* The download cannot help while the engine is missing: it is offered once the engine is there. */}
           {status && status.engineAvailable && !status.installed ? (

@@ -8,6 +8,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { storyboardOps } from "../../../api";
+import { CandidateModelNote } from "../WaitingModelHelp";
 import { PaletteSwatches } from "../PaletteSwatches";
 import { ReferenceImagePicker } from "../ReferenceImagePicker";
 import { StyleUseField } from "../StyleUseField";
@@ -119,7 +120,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
         </div>
         <div className="flow-refs__actions">
           {/* Bright until a picture is picked; then Next is the step's one bright button (review M4). */}
-          <button type="button" className={picked || inUse ? "secondary-button" : "primary-button"} disabled={noWords || job.active || full} onClick={() => void make()}>
+          <button type="button" className={picked || inUse ? "secondary-button" : "primary-button"} disabled={noWords || job.active || full || Boolean(job.price?.waiting)} onClick={() => void make()}>
             <ImageIcon />
             {makeLabel}
           </button>
@@ -135,8 +136,9 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
         </div>
         {noWords ? <p className="muted-text">{t("flow.style.wordsFirst", { defaultValue: "Write the style first, or let the writer do it." })}</p> : null}
         {full ? <Callout tone="warn">{t("flow.style.full", { defaultValue: "This one keeps up to 40 pictures. Clear the others first." })}</Callout> : null}
-        <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} />
-        {job.error ? <Callout tone="error">{job.error}</Callout> : null}
+        <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} waiting={job.price?.waiting} onOpenAppTab={deps.onOpenAppTab} />
+        <CandidateModelNote job={job} />
+        {job.error && !job.price?.waiting ? <Callout tone="error">{job.error}</Callout> : null}
         {problem ? <Callout tone="error">{problem}</Callout> : null}
         {drop.problem ? <Callout tone="error">{drop.problem}</Callout> : null}
         {!picked && !inUse && !skipped ? (

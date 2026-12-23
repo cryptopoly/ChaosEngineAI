@@ -8,10 +8,11 @@ run in background threads and are polled. Files are served only from inside a pr
 
 from __future__ import annotations
 
+import functools
 import re
 import secrets
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Callable, Literal, Sequence
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
@@ -19,7 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend_service.storyboard import store as store_module
 from backend_service.storyboard.automatic import film_model_id, has_cast
-from backend_service.storyboard.models import Line, dump
+from backend_service.storyboard.models import Line, RunAnyway, dump
 
 router = APIRouter()
 # Letters and digits of any script (a bundle is named after the project: "灯台", "Café"), dots and dashes; no separators.
@@ -55,6 +56,7 @@ class BatchRequest(_Body):
     draft: bool | None = None
     count: int | None = None  # variations: 1, 2 or 4 a shot (checked in ``variations.check_request``, a 400 that says so)
     takeId: str | None = Field(None, max_length=64)  # more-clips, one shot: the take whose picture the clips start from
+    runAnyway: list[RunAnyway] = Field(default_factory=list, max_length=2)  # the person's yes, for this run only
 
 
 class RenderRequest(_Body):
@@ -145,9 +147,9 @@ def _guard(fn: Any, *args: Any, **kwargs: Any) -> Any:
 # ---- shared with the agent tools ----
 def start_batch(request: Request, project_id: str, revision: int | None, what: str,
                 shot_ids: list[str] | None, force: bool, draft: bool | None = False,
-                count: int | None = None, take_id: str | None = None) -> Any:
+                count: int | None = None, take_id: str | None = None, run_anyway: Sequence[RunAnyway] = ()) -> Any:
     draft = draft if what.startswith("more-") else bool(draft)  # only a variation reads None (the size rule)
-    batch = build_batch(request, project_id, what, shot_ids, force, draft, count, take_id)
+    batch = build_batch(request, project_id, what, shot_ids, force, draft, count, take_id, run_anyway=run_anyway)
     batch.start(revision)
     batch.start_thread()
     return batch
@@ -155,7 +157,7 @@ def start_batch(request: Request, project_id: str, revision: int | None, what: s
 
 def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str] | None, force: bool,
                 draft: bool | None = False, count: int | None = None, take_id: str | None = None,
-                batch_id: str | None = None) -> Any:
+                batch_id: str | None = None, run_anyway: Sequence[RunAnyway] = ()) -> Any:
     """A batch wired to the studio generators and priced for the project's models, not yet started (``start`` for a
     new batch, ``resume`` for a paused one: ``batch_id`` is the paused record's id, which the generators tag their
     heavy-queue tickets with, so the batch's Cancel finds them)."""
@@ -179,6 +181,7 @@ def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str
                   # A redo keeps the pass of the take it redoes, so a draft take is redone at the draft size.
                   draft_sizes=_draft_sizes(project, draft_image, video) if draft or what.startswith(("redo-", "more-")) else None,
                   final_image_model=str(final_image["id"]) if final_image else None)
+    batch.run_anyway = tuple(run_anyway)
     if batch_id is not None:
         batch.id = batch_id
     wiring = studio_generators(request, batch.id, folder)
@@ -301,7 +304,7 @@ def redo(project_id: str, body: RevisionOnly) -> dict[str, Any]:
 @router.post("/api/storyboard/projects/{project_id}/batches")
 def create_batch(request: Request, project_id: str, body: BatchRequest) -> dict[str, Any]:
     batch = _guard(start_batch, request, project_id, body.revision, body.what, body.shotIds, body.force, body.draft,
-                   body.count, body.takeId)
+                   body.count, body.takeId, body.runAnyway)
     return {"batchId": batch.id, **_batch_info(project_id, batch.id)}
 
 
@@ -312,11 +315,20 @@ def _project_variant(request: Request, kind: str, model: str | None) -> tuple[di
 
     area = "Images" if kind == "image" else "Video"
     state = request.app.state.chaosengine
-    if model is None and bridge_models.default_model(state, kind) is None:
+    picked = bridge_models.default_model(state, kind) if model is None else None
+    if model is None and picked is None:
+        waiting = bridge_models.nothing_automatic(state, kind)
+        if waiting:
+            return None, waiting
         return None, f"No {kind} model is installed. Install one under {area} > Models to see an estimate."
     try:
-        return _pick_variant(make_context(request), kind, model), None
+        # The pick just made goes in, so the catalogue and the memory are not read again to make it a second time.
+        return _pick_variant(make_context(request), kind, model or str((picked or {}).get("id") or "") or None), None
     except ToolError:
+        waiting = bridge_models.waiting_model(state, kind, model)
+        if waiting:
+            return None, (f"The project's {kind} model, {waiting['name']}, cannot run{'' if waiting.get('absent') else ' yet'}. "
+                          f"{bridge_models.waiting_reason(waiting)}")
         return None, f"The project's {kind} model ({model}) is not installed. Install it under {area} > Models, or pick another in Project settings."
 
 
@@ -337,13 +349,13 @@ def _final_model(request: Request, project: Any) -> str | None:
         if look and look.get("pictureUse") == "look":
             return str(look["id"])
     picked = bridge_models.quality_model(state, "image")
-    return str(picked["id"]) if picked else None
+    return str(picked["id"]) if picked else project.defaults.imageModel  # nothing else here: the film's own, if named
 
 
 def _draft_variant(request: Request, project: Any, image: dict[str, Any] | None) -> dict[str, Any] | None:
     """The still model for drafts: the fastest installed one when it beats the project's model at this size,
     else the project's own. A draft is for speed; the final pass uses the quality model."""
-    from backend_service.helpers.time_estimate import variant_seconds
+    from backend_service.helpers.time_estimate import curve_seconds
     from backend_service.mcp_bridge import models as bridge_models
 
     from backend_service.lead.guard import LEAD_PROJECT
@@ -366,8 +378,8 @@ def _draft_variant(request: Request, project: Any, image: dict[str, Any] | None)
         if picture_slots(image) > 0 and picture_slots(fast_variant) == 0:
             return image  # a draft keeps the cast's pictures: the quicker model would take them as words only
     w, h = project.defaults.width, project.defaults.height
-    fast_s = variant_seconds(fast_variant, "image", w, h)
-    own_s = variant_seconds(image, "image", w, h) if image is not None else None
+    fast_s = curve_seconds(fast_variant, "image", w, h)
+    own_s = curve_seconds(image, "image", w, h) if image is not None else None
     if fast_s is not None and (image is None or (own_s is not None and fast_s < own_s)):
         return fast_variant
     return image  # a time that is not known for either model changes nothing
@@ -404,7 +416,8 @@ def still_models(request: Request, width: int = Query(1280, ge=64, le=4096),
 
     state = request.app.state.chaosengine
     rows = []
-    for row in bridge_models.installed_models(state, "image"):
+    # The too large ones too (``fit``: ``wont-fit``): a person may choose one, Automatic never does.
+    for row in [*bridge_models.installed_models(state, "image"), *bridge_models.too_large_models(state, "image")]:
         variant = _find_image_variant(str(row["id"])) or {}
         rows.append({"id": row["id"], "name": row["name"], "fit": row.get("fit"),
                      "territoryRestricted": bool(row.get("territoryRestricted")),
@@ -438,7 +451,19 @@ def _planned(request: Request, project: Any, planned: PlannedShots) -> tuple[Any
     return copy, [s.id for s in copy.shots], min(planned.refs, picture_slots(image))
 
 
+def _reads_catalogue_once(handler: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(handler)
+    def run(*args: Any, **kwargs: Any) -> Any:
+        from backend_service.mcp_bridge.models import one_catalogue
+
+        with one_catalogue():
+            return handler(*args, **kwargs)
+
+    return run
+
+
 @router.post("/api/storyboard/projects/{project_id}/estimate")
+@_reads_catalogue_once
 def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> dict[str, Any]:
     """Time, peak memory and disk for a batch of shots (what Make would run), from this project's measured takes
     or the catalog. Never fails for a missing model: ``missing`` says what to install.
@@ -495,7 +520,28 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
     from backend_service.helpers.chat_room import verdict
 
     out["room"] = verdict(request.app.state.chaosengine, out.get("peakGb"))
+    out["waiting"] = _waiting(request, project, image=bool(why_image), video=bool(why_video))
+    out["tooLarge"] = _too_large(request, image=project.defaults.imageModel and image, video=project.defaults.videoModel and video)
     return out
+
+
+def _waiting(request: Request, project: Any, **unusable: bool) -> dict[str, Any]:
+    """Per kind no model is used for, the one on the disk or chosen for the film and why (``waiting_model``), for the
+    screens to say so."""
+    from backend_service.mcp_bridge.models import waiting_model
+
+    found = {kind: waiting_model(request.app.state.chaosengine, kind, film_model_id(request, project, kind))
+             for kind, off in unusable.items() if off}
+    return {kind: waiting for kind, waiting in found.items() if waiting}
+
+
+def _too_large(request: Request, **chosen: dict[str, Any] | None) -> dict[str, Any]:
+    """Per kind, ``{needGb, usableGb}`` of a model chosen for the film that is probably too large here: it is used, and the
+    screens say so."""
+    from backend_service.mcp_bridge.models import too_large_model
+
+    found = {kind: too_large_model(request.app.state.chaosengine, kind, variant["id"]) for kind, variant in chosen.items() if variant}
+    return {kind: figures for kind, figures in found.items() if figures}
 
 
 @router.get("/api/storyboard/projects/{project_id}/batches/{batch_id}")

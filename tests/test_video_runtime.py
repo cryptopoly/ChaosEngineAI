@@ -710,62 +710,6 @@ class AlignWanNumFramesTests(unittest.TestCase):
         self.assertIsNotNone(note)
 
 
-class ResolveVideoDefaultsTests(unittest.TestCase):
-    """``_resolve_video_defaults`` only substitutes when the request kept
-    schema defaults (50 steps / CFG 3.0). Explicit values must survive."""
-
-    def test_schema_defaults_substituted_for_wan(self):
-        from backend_service.video_runtime import _resolve_video_defaults
-        resolved = _resolve_video_defaults("Wan-AI/Wan2.1-T2V-1.3B-Diffusers", 50, 3.0)
-        self.assertEqual(resolved["steps"], 30)
-        self.assertEqual(resolved["guidance"], 5.0)
-        self.assertEqual(resolved["scheduler"], "unipc")
-        self.assertTrue(resolved["substituted"])
-
-    def test_wan_defaults_follow_the_model_cards(self):
-        # Over-guidance burnt the Wan 2.2 5B clips (FU-122); the 2.1 and A14B rows use the card values.
-        from backend_service.video_runtime import _resolve_video_defaults
-        for repo, expected in (
-            ("Wan-AI/Wan2.1-T2V-1.3B-Diffusers", 5.0),
-            ("Wan-AI/Wan2.1-T2V-14B-Diffusers", 5.0),
-            ("Wan-AI/Wan2.2-T2V-A14B-Diffusers", 4.0),
-        ):
-            self.assertEqual(_resolve_video_defaults(repo, 50, 3.0)["guidance"], expected, repo)
-
-    def test_wan22_ti2v_default_guidance_is_the_model_card_value(self):
-        # 7.5 over-saturated Wan 2.2 TI2V 5B clips on Apple Silicon (bright
-        # washed-out frames with colour blocks, worse on longer clips); the
-        # model card's 5.0 gives clean frames.
-        from backend_service.video_runtime import _resolve_video_defaults
-        resolved = _resolve_video_defaults("Wan-AI/Wan2.2-TI2V-5B-Diffusers", 50, 3.0)
-        self.assertEqual(resolved["guidance"], 5.0)
-        self.assertEqual(resolved["steps"], 20)
-
-    def test_user_overrides_preserved(self):
-        from backend_service.video_runtime import _resolve_video_defaults
-        resolved = _resolve_video_defaults("Wan-AI/Wan2.1-T2V-1.3B-Diffusers", 60, 8.5)
-        self.assertEqual(resolved["steps"], 60)
-        self.assertEqual(resolved["guidance"], 8.5)
-        self.assertFalse(resolved["substituted"])
-
-    def test_partial_override_preserves_user_field(self):
-        # User explicitly tuned guidance to 8.0 but kept default 50 steps.
-        # Steps gets the model-tuned value; guidance stays 8.0.
-        from backend_service.video_runtime import _resolve_video_defaults
-        resolved = _resolve_video_defaults("Lightricks/LTX-Video", 50, 8.0)
-        self.assertEqual(resolved["steps"], 30)
-        self.assertEqual(resolved["guidance"], 8.0)
-        self.assertTrue(resolved["substituted"])
-
-    def test_unknown_repo_returns_request_values(self):
-        from backend_service.video_runtime import _resolve_video_defaults
-        resolved = _resolve_video_defaults("not/a-real-repo", 50, 3.0)
-        self.assertEqual(resolved["steps"], 50)
-        self.assertEqual(resolved["guidance"], 3.0)
-        self.assertIsNone(resolved["scheduler"])
-        self.assertFalse(resolved["substituted"])
-
-
 class ShouldApplyMemorySaversTests(unittest.TestCase):
     """Slicing + tiling cut quality. Only enable under real pressure."""
 
@@ -800,14 +744,14 @@ class ShouldApplyMemorySaversTests(unittest.TestCase):
 
 
 class EstimateModelFootprintTests(unittest.TestCase):
-    def test_known_repo_returns_table_value(self):
+    def test_known_repo_returns_the_weights_of_all_its_parts(self):
+        """The table said 9 GB, less than Wan's text encoder alone (11.4 GB in half precision)."""
         from backend_service.video_runtime import _estimate_model_footprint_gb
-        self.assertAlmostEqual(
-            _estimate_model_footprint_gb(
-                "Wan-AI/Wan2.1-T2V-1.3B-Diffusers", "torch.bfloat16"
-            ),
-            9.0,
-        )
+
+        repo = "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
+        half = _estimate_model_footprint_gb(repo, "torch.bfloat16")
+        self.assertTrue(14.0 <= half <= 15.0, half)
+        self.assertEqual(_estimate_model_footprint_gb(repo, "torch.float32"), 2 * half)
 
     def test_gguf_q4_shrinks_footprint(self):
         from backend_service.video_runtime import _estimate_model_footprint_gb
@@ -946,19 +890,16 @@ class FinalizeConfigTests(unittest.TestCase):
         defaults.update(overrides)
         return VideoGenerationConfig(**defaults)
 
-    def test_finalize_substitutes_defaults_for_ltx(self):
+    def test_finalize_runs_the_steps_and_guidance_it_is_given(self):
+        """Values that happen to equal the request's own defaults are what the caller asked for: nothing swaps them."""
         engine = DiffusersVideoEngine()
         cfg, notes = engine._finalize_config(self._config())
-        self.assertEqual(cfg.steps, 30)
-        self.assertEqual(cfg.guidance, 3.0)
-        # LTX force-swaps to FlowMatchEulerDiscreteScheduler — only
+        self.assertEqual((cfg.steps, cfg.guidance), (50, 3.0))
+        self.assertFalse(any("Substituting" in n for n in notes))
+        # LTX force-swaps to FlowMatchEulerDiscreteScheduler: the only
         # scheduler that accepts ``set_timesteps(mu=...)``. Older cached
         # snapshots have plain EulerDiscreteScheduler baked in.
         self.assertEqual(cfg.scheduler, "flow-euler")
-        self.assertTrue(any("Substituting" in n for n in notes))
-        # Only what changed is named (the Studio showed "steps 30 → 30" for a value that stayed).
-        note = next(n for n in notes if "Substituting" in n)
-        self.assertNotIn("CFG", note)
 
     def test_finalize_aligns_wan_frames_and_keeps_user_steps(self):
         engine = DiffusersVideoEngine()

@@ -26,12 +26,12 @@ def _maths() -> tuple[str, str, dict[str, Any]]:
         sys.path.insert(0, str(ROOT))
     from backend_service.image_runtime.device import cpu_load_refusal
 
-    if cpu_load_refusal(4, 16, False) is not None:
-        return "fail", "a 4 GB model on 16 GB free was refused", {}
-    big = cpu_load_refusal(30, 25, False)
-    if not big or "60.0 GB" not in big or "25.0 GB" not in big:
-        return "fail", f"a 30 GB model on 25 GB free: {big!r}", {}
-    gpu = cpu_load_refusal(30, 25, True)
+    if cpu_load_refusal(8, 16, False) is not None:
+        return "fail", "8 GB of weights on 16 GB free were refused", {}
+    big = cpu_load_refusal(60, 25, False)
+    if not big or "66.7 GB" not in big or "25.0 GB" not in big:
+        return "fail", f"60 GB of weights on 25 GB free: {big!r}", {}
+    gpu = cpu_load_refusal(60, 25, True)
     if not gpu or "GPU runtime" not in gpu:
         return "fail", f"NVIDIA host with CPU torch: {gpu!r}", {}
     return "pass", "fits, refused with figures, and GPU-runtime hint all behave", {}
@@ -43,7 +43,8 @@ def _this_host() -> tuple[str, str, dict[str, Any]]:
     import os
 
     from backend_service.helpers.memory_gate import snapshot_memory_signals
-    from backend_service.image_runtime.device import cpu_load_refusal, snapshot_weights_gb
+    from backend_service.image_runtime import moss_image
+    from backend_service.image_runtime.device import cpu_held_gb, cpu_load_refusal
 
     hub = Path(os.environ.get("HF_HUB_CACHE") or os.environ.get("HUGGINGFACE_HUB_CACHE")
                or Path.home() / ".cache" / "huggingface" / "hub")
@@ -52,9 +53,10 @@ def _this_host() -> tuple[str, str, dict[str, Any]]:
     for snap in sorted(hub.glob("models--*/snapshots/*")) if hub.is_dir() else []:
         if not (snap / "model_index.json").is_file():
             continue
-        size = snapshot_weights_gb(snap)
+        repo = snap.parent.parent.name[8:].replace("--", "/")
+        size = cpu_held_gb(snap, moss_image.PRECISION if moss_image.is_moss_repo(repo) else None)
         verdict = "refused" if cpu_load_refusal(size, free_gb, False) else "fits"
-        rows.append(f"{snap.parent.parent.name[8:].replace('--', '/')}: {size:.0f} GB, CPU run {verdict}")
+        rows.append(f"{repo}: {size:.0f} GB in memory, CPU run {verdict}")
     if not rows:
         return "skip", "no image snapshots in the local cache", {}
     return "pass", f"{free_gb:.0f} GB free; " + "; ".join(rows[:12]), {}

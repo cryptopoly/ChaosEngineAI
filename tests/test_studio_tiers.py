@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import unittest
-from unittest import mock
 
 from backend_service.tools.studio_tiers import apply_tier, tier_from_text, tier_size
 
-CLIP = {"id": "v", "repo": "x/y", "recommendedResolution": "768x512", "maxSide": 1280}
+CLIP = {"id": "v", "repo": "x/y", "recommendedResolution": "768x512", "maxSide": 1280, "defaultSteps": 30}
 
 
 class TierTests(unittest.TestCase):
@@ -29,8 +28,7 @@ class TierTests(unittest.TestCase):
         self.assertTrue(draft[0] * draft[1] <= standard[0] * standard[1] <= final[0] * final[1])
 
     def _apply(self, tier, name, args):
-        with mock.patch("backend_service.mcp_bridge.tools._recommended", return_value={"steps": 30}):
-            return apply_tier(tier, name, args, CLIP)
+        return apply_tier(tier, name, args, CLIP)
 
     def test_a_call_above_the_tier_runs_at_the_tier_with_a_note(self) -> None:
         args, notes = self._apply("standard", "generate_video",
@@ -48,7 +46,9 @@ class TierTests(unittest.TestCase):
     def test_draft_and_final_name_their_size_when_the_call_gave_none(self) -> None:
         args, notes = self._apply("draft", "generate_video", {"prompt": "x"})
         self.assertEqual((args["width"], args["height"]), (384, 256))
-        self.assertEqual(len(notes), 1)
+        self.assertEqual(args["steps"], 15)  # half the model's own: a draft clip is a quick look
+        self.assertEqual(len(notes), 2)
+        self.assertIn("15 steps", " ".join(notes))
 
     def test_other_tools_are_untouched(self) -> None:
         args, notes = self._apply("draft", "speak", {"text": "hi"})

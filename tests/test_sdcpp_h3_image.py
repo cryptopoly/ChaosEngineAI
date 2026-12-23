@@ -76,15 +76,15 @@ class CatalogRowTests(unittest.TestCase):
         self.assertEqual(row["footprintBasis"], "estimated")
         note = row["note"].lower()
         self.assertIn("not tested by the maintainers", note)
-        self.assertIn("not yet run on a mac", note)
         self.assertIn("US$1 million", row["note"])
         self.assertIn(licence_gate.H3_IMAGE_NOTICE, row["note"])
 
     def test_sizes_come_from_the_hub_file_list(self):
         row = _row()
         self.assertAlmostEqual(row["sizeGb"], 12.7, places=1)
-        # 12.72 GB DiT + 18.22 GB encoder + 1.17 GB VAE, all held at once on a unified-memory Mac.
-        self.assertAlmostEqual(row["runtimeFootprintGb"], 32.1, places=1)
+        # 12.72 GB DiT + 18.22 GB encoder + 1.17 GB VAE, all held at once on a unified-memory Mac, and 2 GB to work in.
+        self.assertAlmostEqual(row["runtimeFootprintGb"], 34.1, places=1)
+        self.assertAlmostEqual(row["loadMemoryGb"], 32.1, places=1)
         self.assertEqual(row["runtimeFootprintCudaGb"], 20.0)
         self.assertEqual((row["maxSide"], row["maxPixels"], row["nativeSide"]), (6272, 4096 * 4096, 1024))
         self.assertEqual(row["recommendedResolution"], "1024x1024")
@@ -136,6 +136,10 @@ class CommandLineTests(unittest.TestCase):
         env = mock.patch.dict(os.environ, {"CHAOSENGINE_SDCPP_BIN": str(fake)})
         env.start()
         self.addCleanup(env.stop)
+        # Asked whether it starts, the stand-in would record that as its run.
+        starts = mock.patch("backend_service.sdcpp_image_runtime.sd_starts", return_value=True)
+        starts.start()
+        self.addCleanup(starts.stop)
 
     def _run(self, system: str, **overrides) -> list[str]:
         with mock.patch("backend_service.sdcpp_image_runtime._fetch_file", lambda repo, name: self.files[name]), \

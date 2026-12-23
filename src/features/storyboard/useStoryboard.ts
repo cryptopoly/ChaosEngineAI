@@ -27,9 +27,11 @@ import type {
   StoryboardPausedProgress,
   StoryboardProject,
   StoryboardProjectPayload,
+  StoryboardRunAnyway,
   StoryboardStackOps,
   StoryboardTimeline,
 } from "../../types";
+import { runAnywayFor } from "./runAnyway";
 import { createBusyGate, type BusyGate } from "./busyGate";
 import { classifyFailure, followedBatch, isBatchPaused, isBatchRunning, waitingRuns } from "./storyboardLogic";
 import { saverOf, type SavesBy, type TypedWords } from "./typedWords";
@@ -84,6 +86,9 @@ export interface UseStoryboardResult {
     /** Variations (`more-stills` / `more-clips`): how many per shot, and the take whose picture clips start from. */
     extra?: { count?: VariationCount; takeId?: string },
   ) => Promise<boolean>;
+  /** "Run anyway" for the film's too large picture or clip model: every run started here carries it, until the film
+   * gets another model, another size or, for clips, another longest shot. */
+  runAnyway?: { accepted: (kind: "image" | "video") => boolean; accept: (kind: "image" | "video", yes: boolean) => void };
   /** Storyboard runs of this project waiting for the running one to end (variations queue as whole runs). */
   waitingBatches?: number;
   /** Those runs: the Variations panel shows their steps as placeholders. */
@@ -144,6 +149,23 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   const readFailed = useRef(false); // the error shown is a read's: the next read that works clears it
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   idRef.current = projectId;
+
+  // What each yes was given for (``runAnywayFor``): another model, size or length needs its own.
+  const [yes, setYes] = useState<Partial<Record<"image" | "video", StoryboardRunAnyway | null>>>({});
+  const yesRef = useRef(yes);
+  yesRef.current = yes;
+  const accepted = useCallback((kind: "image" | "video") => {
+    const now = runAnywayFor(projectRef.current, kind);
+    return now !== null && JSON.stringify(yesRef.current[kind]) === JSON.stringify(now);
+  }, []);
+  const accept = useCallback((kind: "image" | "video", on: boolean) => {
+    setYes((current) => ({ ...current, [kind]: on ? runAnywayFor(projectRef.current, kind) : null }));
+  }, []);
+  // The kinds a run of ``what`` makes with a model the yes was given for: a final pass makes its pictures with the
+  // film's final model, when it has one.
+  const yesFor = useCallback((what: StoryboardBatchWhat) => (["image", "video"] as const).filter((kind) =>
+    accepted(kind) && !(kind === "image" && what === "final" && projectRef.current?.defaults.finalImageModel))
+    .map((kind) => yesRef.current[kind]!), [accepted]);
 
   const adopt = useCallback((payload: StoryboardProjectPayload) => {
     // A read that left before a save and arrives after it is older than what is shown: the next save would be refused.
@@ -318,7 +340,9 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
           const current = projectRef.current;
           if (!id || !current || idRef.current !== id) return false;
           try {
-            const started = await startStoryboardBatch(id, { revision: again ? null : current.revision, what, shotIds, force, draft, ...extra });
+            const started = await startStoryboardBatch(id, {
+              revision: again ? null : current.revision, what, shotIds, force, draft, ...extra, runAnyway: yesFor(what),
+            });
             // A run started while another runs waits its turn (`queued`): the bar keeps following the running one, and
             // the project is read again, whatever is shown, so it follows the running one and counts the run waiting.
             const waits = started.batch.state === "queued";
@@ -340,7 +364,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       queue.current = task.catch(() => false);
       return task;
     },
-    [handleFailure, reload],
+    [yesFor, handleFailure, reload],
   );
 
   // Runs asked to cancel while they wait: off the bar at once, before the next read shows them cancelled.
@@ -389,7 +413,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     const current = projectRef.current;
     if (!id || !current || !batch || !isBatchPaused(batch)) return false;
     try {
-      const resumed = await resumeStoryboardBatch(id, batch.id, current.revision);
+      const resumed = await resumeStoryboardBatch(id, batch.id, current.revision, yesFor(batch.what));
       setBatch(resumed.batch);
       setBatchProgress(null);
       projectRef.current = { ...current, revision: resumed.revision };
@@ -399,7 +423,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       await handleFailure(err);
       return false;
     }
-  }, [batch, handleFailure]);
+  }, [batch, handleFailure, yesFor]);
 
   const call = useCallback(
     (run: (projectId: string, revision: number) => Promise<StoryboardProjectPayload>) => mutate((id, revision) => run(id, revision), true),
@@ -475,6 +499,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     undo,
     redo,
     startBatch,
+    runAnyway: { accepted, accept },
     waitingBatches: waiting.length,
     waitingRuns: waiting,
     cancelBatch,

@@ -58,11 +58,13 @@ class CatalogTests(unittest.TestCase):
         # Measured 2026-11-13 on a 24 GB card: GPU peak 20.1 GB at 768x512x97, 37.5 GB system memory held, 62 s warm.
         self.assertEqual((nf4["footprintBasis"], nf4["footprintMeasuredOn"]), ("measured", "cuda"))
         self.assertEqual(nf4["estimatedGenerationSecondsBasis"], "measured")
-        self.assertEqual((nf4["runtimeFootprintGb"], nf4["loadMemoryGb"], nf4["estimatedGenerationSeconds"]), (19.5, 38.0, 62.9))
+        self.assertEqual((nf4["runtimeFootprintCudaGb"], nf4["loadMemoryGb"], nf4["estimatedGenerationSeconds"]), (19.5, 38.0, 62.9))
+        # In one memory all its parts count, with the text encoder in 4-bit or, where there is room, in half precision.
+        self.assertEqual((nf4["nf4EncoderFootprintGb"], nf4["runtimeFootprintGb"]), (30.0, 46.0))
         self.assertEqual((bf16["footprintBasis"], bf16["estimatedGenerationSecondsBasis"]), ("estimated", "estimated"))
         self.assertNotIn("footprintMeasuredOn", bf16)
         self.assertEqual(bf16["runtimeFootprintGb"], 76.0)
-        self.assertIn("Memory and speed are not measured", bf16["note"])
+        self.assertIn("About 76 GB in memory (estimate)", bf16["note"])
 
     def test_allow_patterns_are_the_distilled_pipeline(self) -> None:
         files = _rows()[LTX25_NF4_ID]["downloadFiles"]
@@ -107,7 +109,7 @@ class GatingTests(unittest.TestCase):
         from backend_service.helpers.fit import variant_fit
         from backend_service.helpers.hardware_class import HardwareClass
 
-        hardware = HardwareClass(kind="cuda", bucket="cuda-24", label="NVIDIA, 24 GB", total_gb=24.0, usable_gb=23.0)
+        hardware = HardwareClass(kind="cuda", bucket="cuda-24", label="NVIDIA, 24 GB", total_gb=64.0, usable_gb=24.0)
         row = dict(_rows()[LTX25_NF4_ID], accessBlockedReason="gated")
         self.assertEqual(variant_fit(row, "video", hardware)["status"], "unknown")
         fit = variant_fit(_rows()[LTX25_NF4_ID], "video", hardware)

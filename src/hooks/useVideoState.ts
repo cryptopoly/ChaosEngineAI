@@ -1,5 +1,8 @@
 import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { EMPTY_LIP_SYNC, lipSyncPayloadFields, type LipSyncInput } from "../features/video/lipSyncLogic";
+import { useLtx2Install } from "./useLtx2Install";
+import { installSdcpp, useSdcppChanges } from "./useSdcppInstall";
+import { usePromptReminder } from "./usePromptReminder";
 import {
   cancelVideoGeneration,
   deleteVideoOutput,
@@ -35,7 +38,7 @@ import {
   handleUnloadVideoModel as handleUnloadVideoModelAction,
 } from "../features/video/modelLifecycle";
 import {
-  defaultVideoVariantForFamily,
+  defaultVideoVariantFor,
   findVideoVariantById,
   findVideoVariantByRepo,
   flattenVideoVariants,
@@ -43,6 +46,7 @@ import {
   videoDiscoverFamilyMatchesQuery,
   videoDiscoverVariantMatchesQuery,
   videoDownloadRepos,
+  videoRunSteps,
   videoRuntimeErrorStatus,
   videoVariantMatchesDiscoverFilters,
 } from "../utils";
@@ -92,6 +96,7 @@ export function useVideoState(
   const deferredVideoDiscoverSearch = useDeferredValue(videoDiscoverSearchInput);
   const [selectedVideoModelId, setSelectedVideoModelId] = useState("");
   const [videoPrompt, setVideoPrompt] = useState("");
+  const askForPrompt = usePromptReminder(videoPrompt, setError);
   const [videoNegativePrompt, setVideoNegativePrompt] = useState(DEFAULT_VIDEO_NEGATIVE_PROMPT);
   const [videoStartImage, setVideoStartImage] = useState<InputImage | null>(null);
   const [videoEndImage, setVideoEndImage] = useState<InputImage | null>(null);
@@ -326,10 +331,7 @@ export function useVideoState(
     const variants = flattenVideoVariants(videoCatalog);
     if (variants.some((variant) => variant.id === selectedVideoModelId)) return;
     if (latestVideoDiscoverResults.some((variant) => variant.id === selectedVideoModelId)) return;
-    const preferred =
-      variants.find((variant) => variant.availableLocally)
-      ?? defaultVideoVariantForFamily(videoCatalog[0]);
-    setSelectedVideoModelId(preferred?.id ?? "");
+    setSelectedVideoModelId(defaultVideoVariantFor(videoCatalog)?.id ?? "");
   }, [videoCatalog, selectedVideoModelId, latestVideoDiscoverResults]);
 
   // ── Reset generation knobs when the model changes ───────────
@@ -348,9 +350,7 @@ export function useVideoState(
     setVideoHeight(h);
     setVideoNumFrames(defaultNumFramesFor(selectedVideoVariant.defaultDurationSeconds, DEFAULT_VIDEO_FPS));
     setVideoFps(DEFAULT_VIDEO_FPS);
-    // Distilled rows declare the few steps and the guidance they were trained for; without this the
-    // Studio sent 30 steps at guidance 5 and the backend (which only substitutes schema defaults)
-    // ran a 4-step model for 30.
+    // Every catalogue row names the steps and the guidance its makers ask for.
     setVideoSteps(selectedVideoVariant.defaultSteps ?? DEFAULT_VIDEO_STEPS);
     setVideoGuidance(selectedVideoVariant.cfgOverride ?? recommendedGuidanceForRepo(selectedVideoVariant.repo));
     setVideoNegativePrompt(DEFAULT_VIDEO_NEGATIVE_PROMPT);
@@ -470,7 +470,11 @@ export function useVideoState(
     }
   }, []);
 
+  // Two reads can be under way at once: an answer that was asked for before the one on the screen is out of date.
+  const catalogRead = useRef({ asked: 0, shown: 0 });
+
   async function refreshVideoData() {
+    const turn = ++catalogRead.current.asked;
     // The outputs show as soon as they arrive, not after the slower catalog (B1394, as in the image gallery).
     const outputsRequest = getVideoOutputs().then((value) => {
       setVideoOutputs(value);
@@ -495,7 +499,8 @@ export function useVideoState(
       (result): result is PromiseRejectedResult => result.status === "rejected",
     );
 
-    if (catalog.status === "fulfilled") {
+    if (catalog.status === "fulfilled" && turn > catalogRead.current.shown) {
+      catalogRead.current.shown = turn;
       setVideoCatalog(catalog.value.families);
       setLatestVideoDiscoverResults(catalog.value.latest ?? []);
     }
@@ -529,7 +534,26 @@ export function useVideoState(
   }
 
   // ── Download handlers ───────────────────────────────────────
+  // One install job for the whole app: a download on the Models page starts it, the Studio's banner shows it.
+  const ltx2Install = useLtx2Install(refreshVideoData);
+  const sdcppChanges = useSdcppChanges();
+  useEffect(() => {
+    if (!sdcppChanges) return;
+    // What was asked for before may still say that it is missing. On a cold start it is better than nothing.
+    if (catalogRead.current.shown) catalogRead.current.shown = catalogRead.current.asked;
+    void refreshVideoData();
+  }, [sdcppChanges]);
+
   async function handleVideoDownload(repo: string, modelId?: string) {
+    // The engine the row runs on comes with its download (M11).
+    const gap = modelId ? findVideoVariantById(videoCatalog, modelId)?.engineMissing : null;
+    if (gap?.engine === "ltx2-mlx" && !ltx2Install.installingLtx2) {
+      ltx2Install.handleInstallLtx2().catch((err) => setError(err instanceof Error ? err.message : String(err)));
+    } else if (gap?.engine === "mlx-video" && !installingMlxVideo) {
+      void handleInstallMlxVideo();
+    } else if (gap?.engine === "sdcpp" && gap.installable) {
+      installSdcpp().catch((err) => setError(err instanceof Error ? err.message : String(err)));
+    }
     return handleVideoDownloadAction(repo, modelId, {
       setActiveVideoDownloads,
       setError,
@@ -571,7 +595,8 @@ export function useVideoState(
   }
 
   // ── Generation handlers ─────────────────────────────────────
-  async function handleVideoGenerate() {
+  /** ``runAnyway``: the person ticked "Run anyway" for these settings. */
+  async function handleVideoGenerate({ runAnyway = false }: { runAnyway?: boolean } = {}) {
     if (!selectedVideoVariant) {
       setError("Pick a video model before generating.");
       return;
@@ -585,13 +610,14 @@ export function useVideoState(
       setError("Restart the backend to activate the newly installed GPU runtime before generating video.");
       return;
     }
-    if (!videoRuntimeStatus.realGenerationAvailable) {
+    // stable-diffusion.cpp is a program of its own: a clip on it needs no PyTorch.
+    if (!videoRuntimeStatus.realGenerationAvailable && selectedVideoVariant.engine !== "sdcpp") {
       setError(videoRuntimeStatus.message || "Video runtime is not ready.");
       return;
     }
     const trimmedPrompt = videoPrompt.trim();
     if (!trimmedPrompt) {
-      setError("Write a prompt before generating.");
+      askForPrompt();
       return;
     }
     const parsedSeed = videoUseRandomSeed ? null : Number(videoSeedInput);
@@ -663,6 +689,7 @@ export function useVideoState(
       // so the backend skips the strategy lookup entirely.
       cacheStrategy: videoCacheStrategy === "none" ? null : videoCacheStrategy,
       cacheRelL1Thresh: videoCacheRelL1Thresh,
+      ...(runAnyway ? { runAnyway } : {}),
     };
     Object.assign(payload, lipSyncPayloadFields(Boolean(selectedVideoVariant.lipSync), videoLipSync));
 
@@ -684,7 +711,7 @@ export function useVideoState(
       prompt: trimmedPrompt,
       numFrames: safeNumFrames,
       fps: safeFps,
-      steps: safeSteps,
+      steps: videoRunSteps(findVideoVariantById(videoCatalog, fastPreviewTarget) ?? selectedVideoVariant, safeSteps),
       needsPipelineLoad: willLoadPipeline,
     });
     setVideoBusyLabel(
@@ -806,7 +833,6 @@ export function useVideoState(
     videoCatalog,
     videoCatalogSettled,
     videoCatalogWithLatest,
-    setVideoCatalog,
     latestVideoDiscoverResults,
     setLatestVideoDiscoverResults,
     videoDiscoverTaskFilter,
@@ -909,6 +935,7 @@ export function useVideoState(
     installingMlxVideo,
     refreshMlxVideoStatus,
     handleInstallMlxVideo,
+    ltx2Install,
     openVideoStudio,
     gpuBundleJob,
   };
@@ -918,10 +945,13 @@ export function useVideoState(
   }
 
   async function handleInstallMlxVideo(): Promise<InstallResult> {
-    return handleInstallMlxVideoAction({
+    const result = await handleInstallMlxVideoAction({
       setInstallingMlxVideo,
       setMlxVideoStatus,
       setError,
     });
+    // The catalogue marks the rows whose engine is missing: read it again.
+    if (result.ok) void refreshVideoData();
+    return result;
   }
 }

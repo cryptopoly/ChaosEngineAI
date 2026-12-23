@@ -19,6 +19,8 @@ import type { VideoDiscoverTaskFilter } from "../../types/video";
 import type { NativeBackendStatus } from "../../types/server";
 import type { TabRequest } from "../../constants/tabRedirects";
 import { SlowRowNote } from "../../components/SlowRowNote";
+import { EngineMissingBadge, EngineMissingDetail } from "../../components/EngineMissingNotice";
+import { engineBlockedText } from "../../components/studio/engineText";
 import { LicenceNote, TerritoryChip } from "../../components/LicenceChip";
 import { TerritoryGateNotice } from "../../components/TerritoryGateNotice";
 import { slowAlternativeName as slowAlternativeNameFor, slowRowInfo } from "../../utils/slowRows";
@@ -344,6 +346,8 @@ export function VideoModelsPage({
     const license = variant.licence ? null : formatImageLicenseLabel(entry.license);
     const friendlyError = formatImageAccessError(download?.error, variant);
     const needsGatedAccess = isGatedImageAccessError(download?.error);
+    // Its engine is missing (M1). A row this computer cannot run anyway says that instead.
+    const engineGap = entry.hostCompatible ? variant.engineMissing ?? null : null;
 
     const slow = slowRowInfo(variant, hostSystem);
     const slowAlternativeName = slowAlternativeNameFor(slow, catalogVariants, hostSystem);
@@ -367,8 +371,9 @@ export function VideoModelsPage({
 
     // What state the row is in stays on the row; the tags above go to the expanded row.
     const notices =
-      entry.trackedOnly || variant.licence?.territoryRestricted ? (
+      entry.trackedOnly || variant.licence?.territoryRestricted || engineGap ? (
         <>
+          <EngineMissingBadge gap={engineGap} installed={installed} />
           <TerritoryChip licence={variant.licence} />
           {entry.trackedOnly ? (
             <span className="badge muted" title={trackedOnlyTitle}>
@@ -425,6 +430,7 @@ export function VideoModelsPage({
         status={status}
         trackedOnly={entry.trackedOnly}
         trackedOnlyTitle={trackedOnlyTitle}
+        blocked={engineBlockedText(engineGap)}
         labels={{
           deleteModel: videoDeleteLabel(rowActions.deleteKind, deleteModelLabel, t),
           deleteDownload: videoDeleteLabel(rowActions.deleteKind, deleteDownloadLabel, t),
@@ -446,6 +452,7 @@ export function VideoModelsPage({
 
     const detail = () => (
       <>
+        <EngineMissingDetail gap={engineGap} installed={installed} />
         {entry.note ? <p className="models-card__note">{entry.note}</p> : null}
         {slow ? <SlowRowNote info={slow} alternativeName={slowAlternativeName} /> : null}
         <ModelDetailList

@@ -15,7 +15,7 @@ import type { JobProgress, StoryboardBatchRecord, StoryboardPausedProgress, Stor
 import { BatchBar } from "./BatchBar";
 import { PausedBatchBar } from "./PausedBatchBar";
 import { draftChoiceText, finalChoiceText, sizeText, startChoice } from "./qualityText";
-import { modelsMissingReason, type PrimaryPass } from "./storyboardLogic";
+import { missingLines, modelsMissingReason, type PrimaryPass } from "./storyboardLogic";
 import { passWhat, tooLongText } from "./runBarText";
 import "./quality.css";
 import { useLeadHold } from "./lead/LeadHold";
@@ -303,7 +303,7 @@ export function RunBar(props: RunBarProps) {
       ) : null}
       {estimate?.missing.length ? (
         <ul className="run-bar__missing">
-          {estimate.missing.map((line) => (
+          {missingLines(estimate).map((line) => (
             <li key={line} className="muted-text">{line}</li>
           ))}
         </ul>

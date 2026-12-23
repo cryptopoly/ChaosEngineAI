@@ -10,7 +10,7 @@
  *   steps back, so the first look at the film costs minutes, not hours;
  * - otherwise (a fast still model, an unknown time, or a film that already has takes): "Make N missing".
  */
-import { StoryboardRevisionConflict, type StoryboardStillModel } from "../../api/storyboard";
+import { StoryboardRevisionConflict, type StoryboardEstimate, type StoryboardStillModel } from "../../api/storyboard";
 import type {
   StoryboardBatchRecord,
   StoryboardProject,
@@ -22,6 +22,7 @@ import type {
 import { CAST_OUT } from "../../types/storyboard";
 import { castOutOf } from "./castLock";
 import { roundSeconds, shotSeconds } from "./planLogic";
+import { waitingBothText, waitingText } from "./WaitingModelHelp";
 
 // The open project now lives in the Projects route (D-65); these stay importable from here for one release.
 export { readOpenProjectId, writeOpenProjectId } from "./projectRoute";
@@ -345,13 +346,23 @@ export function secondsPerStill(estimate: { stills: number; stillSeconds?: numbe
   return estimate.stillSeconds / estimate.stills;
 }
 
+/** The estimate's ``missing`` sentences. One about a model that is on the disk (``waiting``) is said in the app's
+ * language, and once for pictures and clips that wait for the same program. */
+export function missingLines(estimate: { missing?: readonly string[] | null; waiting?: StoryboardEstimate["waiting"] } | null | undefined): string[] {
+  const { image, video } = estimate?.waiting ?? {};
+  const lines = (estimate?.missing ?? []).filter((line) => line.trim().length > 0);
+  const models = lines.map((line) => [image, video].find((entry) => entry && line.includes(entry.name)));
+  const both = image && video && models.includes(image) && models.includes(video) ? waitingBothText(image, video) : null;
+  return [...new Set(lines.map((line, i) => (models[i] ? both ?? waitingText(models[i]) : line)))];
+}
+
 /**
  * FU-474: why Make cannot run, or null. The estimate's ``missing`` holds one plain sentence per model kind the
  * work needs and that is not installed ("No image model is installed. Install one under Images > Models ...");
  * while it has any, Make, Make all and Make drafts stay off with that sentence as the reason.
  */
-export function modelsMissingReason(estimate: { missing?: readonly string[] | null } | null | undefined): string | null {
-  const lines = (estimate?.missing ?? []).filter((line) => line.trim().length > 0);
+export function modelsMissingReason(estimate: Parameters<typeof missingLines>[0]): string | null {
+  const lines = missingLines(estimate);
   return lines.length > 0 ? lines.join(" ") : null;
 }
 

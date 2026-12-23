@@ -26,7 +26,7 @@ from typing import Any, Callable, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend_service.storyboard import batch_turn, candidate_make, media
-from backend_service.storyboard.models import MAX_CANDIDATES, Candidate, Id, Line, Project, Prompt, new_id
+from backend_service.storyboard.models import MAX_CANDIDATES, Candidate, Id, Line, Project, Prompt, RunAnyway, new_id
 
 MAX_A_GO = 10
 DEFAULT_COUNT = 4
@@ -43,6 +43,7 @@ class CandidateRequest(BaseModel):
     count: int = Field(DEFAULT_COUNT, ge=1, le=MAX_A_GO)
     prompt: Prompt | None = None
     model: Line | None = None
+    runAnyway: RunAnyway | None = None  # the person's yes to a picture model that is probably too large, for this job only
 
 
 class CandidateJob(BaseModel):
@@ -70,6 +71,7 @@ class CandidateJob(BaseModel):
     height: int | None = None
     estimate: dict[str, Any] | None = None  # {seconds, perPicture, basis: "measured" | "estimated"}
     startedAt: float | None = None
+    runAnyway: RunAnyway | None = None
 
 
 def kind_of(project: Project, ref_id: str) -> Literal["character", "place", "style"] | None:
@@ -103,7 +105,7 @@ def check(project: Project, body: CandidateRequest) -> CandidateJob:
                          "Clear the others first." if room > 0 else
                          f"This one already has {MAX_CANDIDATES} pictures. Clear the others first.")
     return CandidateJob(id=new_id("cj"), projectId=project.id, refId=ref.id, kind=kind, count=body.count,
-                        prompt=prompt, model=body.model or project.defaults.imageModel,
+                        prompt=prompt, model=body.model or project.defaults.imageModel, runAnyway=body.runAnyway,
                         references=[] if kind == "style" else style_pictures(project), createdAt=time.time())
 
 
@@ -122,7 +124,7 @@ def measured_ratios(project: Project, variant: dict[str, Any] | None, name: str 
     """For each of this project's candidates made with this model: its seconds over the catalogue's time at its size
     with its reference pictures counted (``estimate.reference_factor``), so a figure for any size and any number of
     references is that time there times the median. Empty when the row has no catalogue time."""
-    from backend_service.helpers.time_estimate import variant_seconds
+    from backend_service.helpers.time_estimate import curve_seconds
     from backend_service.storyboard.estimate import reference_factor
 
     name = name or (variant or {}).get("name")
@@ -132,7 +134,7 @@ def measured_ratios(project: Project, variant: dict[str, Any] | None, name: str 
         for c in ref.candidates:
             if not (c.seconds and name and c.model == name and kind):
                 continue
-            there = variant_seconds(variant, "image", *candidate_make.size(project, kind))
+            there = curve_seconds(variant, "image", *candidate_make.size(project, kind))
             if there:
                 out.append(float(c.seconds) / (there * reference_factor(len(c.references))))
     return out
@@ -143,11 +145,11 @@ def estimate(project: Project, variant: dict[str, Any] | None, count: int, width
     """The time for ``count`` candidates made with ``refs`` reference pictures: this project's candidates made with
     this model (measured), scaled to this size and number of references, else the catalogue figure at this size
     (estimated); None when neither is known. A reference picture adds about a picture's time (``reference_factor``)."""
-    from backend_service.helpers.time_estimate import variant_seconds
+    from backend_service.helpers.time_estimate import curve_seconds, variant_seconds
     from backend_service.storyboard.estimate import reference_factor
 
     name = model_name or (variant or {}).get("name")
-    here = variant_seconds(variant, "image", width, height)
+    here = curve_seconds(variant, "image", width, height)
     ratios = measured_ratios(project, variant, name) if here else []
     times = [c.seconds / reference_factor(len(c.references)) for r in project.references.all() for c in r.candidates
              if c.seconds and name and c.model == name]
@@ -155,7 +157,7 @@ def estimate(project: Project, variant: dict[str, Any] | None, count: int, width
         per, basis = float(statistics.median(ratios)) * here, "measured"
     elif times:
         per, basis = float(statistics.median(times)), "measured"
-    elif here:
+    elif here and variant_seconds(variant, "image", width, height):
         per, basis = float(here), "estimated"
     else:
         return None
@@ -198,8 +200,10 @@ def plan(request: Any, project: Project, folder: Path, job: CandidateJob) -> tup
 
 def price(request: Any, project: Project, ref_id: str, count: int, model: str | None = None) -> dict[str, Any]:
     """What a job of ``count`` pictures of ``ref_id`` would use and take, before any words are written: ``{model,
-    modelName, width, height, references, note, estimate, missing}``; ``missing`` names a picture model to install
-    when none can run. ``ValueError`` for an unknown reference."""
+    modelName, width, height, references, note, estimate, missing, waiting}``; ``missing`` names a picture model to
+    install when none can run, or says why the one on the disk is not used (``waiting``: ``waiting_model``).
+    ``ValueError`` for an unknown reference."""
+    from backend_service.mcp_bridge.models import waiting_model, waiting_sentence
     from backend_service.storyboard.store import default_store
 
     kind = kind_of(project, ref_id)
@@ -211,8 +215,10 @@ def price(request: Any, project: Project, ref_id: str, count: int, model: str | 
         job, _, _ = plan(request, project, default_store().folder(project.id), job)
     except NoPictureModel:
         # Like the batch estimate: no picture model is an answer, not an error (a plain sentence in ``missing``).
+        waiting = waiting_model(request.app.state.chaosengine, "image", candidate_make.model_id(request, project, model))
+        reason = waiting_sentence(waiting) if waiting else NO_MODEL_SENTENCE
         return {"count": job.count, "model": None, "modelName": None, "width": None, "height": None, "references": [],
-                "note": None, "estimate": None, "missing": [NO_MODEL_SENTENCE]}
+                "note": None, "estimate": None, "missing": [reason], "waiting": waiting}
     return {**job.model_dump(mode="json", include={"model", "modelName", "width", "height", "references", "note",
                                                    "estimate", "count"}), "missing": []}
 
@@ -228,7 +234,7 @@ def start(request: Any, job: CandidateJob, maker: candidate_make.Maker | None = 
     job, variant, prompt = plan(request, project, folder, job)
     if maker is None:
         label = f"{project.name}: {_name(project, job)} pictures"
-        maker = candidate_make.real_maker(request, project, job.id, label, variant, folder)
+        maker = candidate_make.real_maker(request, project, job.id, label, variant, folder, job.runAnyway)
     run = _Run(job, maker, prompt, store)
     with _LOCK:
         finished = [k for k, r in JOBS.items() if r.done.is_set()]

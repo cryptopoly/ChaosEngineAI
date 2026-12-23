@@ -157,7 +157,8 @@ def run(cap: Any, suite: Any) -> Any:
         return "pass", "", {"keys": sorted((payload or {}).keys())[:8] if isinstance(payload, dict) else None}
 
     # B0436: the sd binary's back end as the route reports it (read from the binary): mps on a Mac, cuda for a CUDA
-    # build (with the card's name), cpu for a CPU-only build.
+    # build (with the card's name), vulkan for the ready-made build of a PC with another card and of Linux (D0297), cpu
+    # for a CPU-only build.
     def _sdcpp_device():
         code, body = suite._voice_http("GET", "/api/video/sdcpp-runtime", timeout=20.0)
         if code != 200:
@@ -169,7 +170,7 @@ def run(cap: Any, suite: Any) -> Any:
         if sys.platform == "darwin":
             ok = device == "mps"
         else:
-            ok = device == "cpu" or (device == "cuda" and bool(runtime.get("deviceName")))
+            ok = device in ("cpu", "vulkan") or (device == "cuda" and bool(runtime.get("deviceName")))
         if not ok:
             return "fail", f"unexpected sd device {device!r} (name {runtime.get('deviceName')!r})", {}
         return "pass", "", {"device": device, "deviceName": runtime.get("deviceName")}

@@ -368,7 +368,7 @@ test("Image Gallery: a picture whose model is gone says so and changes nothing (
   await servePictures(page);
   await openPictures(page, [savedPicture(1, { modelId: "mock/gone", modelName: "Gone model" }), savedPicture(2, { modelId: EDIT_MODEL })]);
   const card = (i: number) => page.locator(".image-output-card").filter({ hasText: `picture prompt ${i}` });
-  const said = page.getByRole("alert").filter({ hasText: /^Gone model, which made this picture, is not installed or cannot run here/ });
+  const said = page.getByRole("alert").filter({ hasText: /^Gone model, which made this picture, is not installed.* Look for it in Images > Models\./ });
   for (const button of ["Use same settings", "Vary seed"]) {
     await card(1).getByRole("button", { name: button }).click();
     await expect(said).toBeVisible();
@@ -448,7 +448,7 @@ test("Video Gallery: Use same settings opens the Studio with the clip's model, s
   await goTo(page, "Video", "Gallery");
   const cards = page.locator(".video-output-card");
   await cards.nth(0).getByRole("button", { name: "Use same settings" }).click();
-  await expect(cards.nth(0)).toContainText("Wan 2.2 TI2V 5B made this clip and is not installed, so its settings were not applied.");
+  await expect(cards.nth(0)).toContainText("Wan 2.2 TI2V 5B, which made this clip, is not installed, so its settings were not applied. Look for it in Video > Models.");
 
   // Older than the four clips the Studio itself lists.
   await cards.filter({ hasText: "The seventh clip" }).getByRole("button", { name: "Use same settings" }).click();

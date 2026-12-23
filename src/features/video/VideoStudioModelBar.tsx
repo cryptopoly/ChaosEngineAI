@@ -4,10 +4,14 @@
  * user before a clip can be made (an engine to install, a restart) shows on the page under it.
  */
 import { useTranslation } from "react-i18next";
+import { EngineMissingNotice } from "../../components/EngineMissingNotice";
 import { Ltx2EngineBanner } from "../../components/Ltx2EngineBanner";
 import { ModelAdviceLine } from "../../components/studio/ModelAdvice";
+import { EmptyPickNote } from "../../components/studio/EmptyPickNote";
 import { adviceOptionLabel, recommendedFamiliesFirst, recommendedFor } from "../../components/studio/adviceText";
+import { engineBlockedText, engineStatusText } from "../../components/studio/engineText";
 import { StudioStatusLine, type StudioModelState } from "../../components/studio/StudioStatusLine";
+import { useSdcppCheck } from "../../hooks/useSdcppInstall";
 import type { AdviceJob } from "../../types";
 import { modelsPageRequest } from "../../constants/tabRedirects";
 import { downloadProgressLabel, number, videoDownloadStatusForVariant, videoPrimarySizeLabel, videoSecondarySizeLabel } from "../../utils";
@@ -53,7 +57,7 @@ function RuntimeBanner({ p, m, section }: SectionProps & { section: "facts" | "a
       mp4EncoderMissing={m.mp4EncoderMissing}
       mlxVideoMissing={m.mlxVideoMissing}
       mlxVideoInstalledScaffold={m.mlxVideoInstalledScaffold}
-      missingTokenizerDeps={m.missingTokenizerDeps}
+      missingTokenizerDeps={p.selectedVideoVariant?.engine === "sdcpp" ? [] : m.missingTokenizerDeps}
       otherMissingDependencies={m.otherMissingDependencies}
       mlxVideoStatus={p.mlxVideoStatus}
       installingMlxVideo={p.installingMlxVideo}
@@ -74,7 +78,8 @@ function RuntimeBanner({ p, m, section }: SectionProps & { section: "facts" | "a
 export function VideoStudioAttention({ p, m, onLtx2MissingChange }: SectionProps & { onLtx2MissingChange?: (missing: boolean) => void }) {
   return (
     <>
-      <Ltx2EngineBanner modelNeedsLtx2={m.ltx2MlxEngine} onMissingChange={onLtx2MissingChange} />
+      <Ltx2EngineBanner modelNeedsLtx2={m.ltx2MlxEngine} install={p.ltx2Install} onMissingChange={onLtx2MissingChange} />
+      <EngineMissingNotice key={p.selectedVideoVariant?.id} gap={p.selectedVideoVariant?.engineMissing} />
       <RuntimeBanner p={p} m={m} section="actions" />
     </>
   );
@@ -103,7 +108,10 @@ export function VideoStudioModelBar({
     mlxVideo: t("videoStudio.status.mlxVideoMissing", { defaultValue: "mlx-video engine not installed" }),
     gpuInactive: t("videoStudio.status.gpuInactive", { defaultValue: "GPU acceleration not active" }),
   };
-  const state: StudioModelState = !m.isDownloaded || problem ? "notInstalled" : p.selectedVideoLoaded ? "ready" : "loadsOnFirstRun";
+  const engineGap = variant?.engineMissing ?? null;
+  const engineCheck = useSdcppCheck(engineGap, variant?.id);
+  const downloadBlocked = engineBlockedText(engineGap);
+  const state: StudioModelState = !m.isDownloaded || problem || engineGap ? "notInstalled" : p.selectedVideoLoaded ? "ready" : "loadsOnFirstRun";
   const label = m.isDownloading
     ? downloadProgressLabel(m.downloadState)
     : !m.isDownloaded
@@ -112,12 +120,15 @@ export function VideoStudioModelBar({
         : undefined
       : problem
         ? problemLabel[problem]
-        : undefined;
+        : engineGap
+          ? engineStatusText(engineGap, engineCheck)
+          : undefined;
   // The clip carries sound: the LTX-2 engines do, and the catalogue tags the rows that do.
   const makesSound = Boolean(variant && (m.ltx2MlxEngine || variant.styleTags?.includes("audio")));
   // The advice is for the job in hand: a clip from the start picture once one is added, else a clip from words.
   const jobs: AdviceJob[] = [p.videoStartImage ? "clip-from-picture" : "clip-from-words"];
   const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
+  const rows = p.videoCatalog.flatMap((family) => family.variants);
 
   return (
     <div className="video-studio__model">
@@ -163,6 +174,9 @@ export function VideoStudioModelBar({
           </div>
         )}
       </label>
+      {/* With nothing installed the callout above has the button. */}
+      <EmptyPickNote kind="video" rows={rows} jobs={["clip-from-words", "clip-from-picture"]} said={engineGap}
+        onOpenModels={m.hasAnyInstalled ? () => p.onActiveTabChange(modelsPageRequest("video", "available")) : undefined} />
 
       {variant && m.hasAnyInstalled ? (
         <ModelAdviceLine
@@ -194,7 +208,8 @@ export function VideoStudioModelBar({
               <button
                 className="secondary-button small-button"
                 type="button"
-                disabled={!p.backendOnline}
+                disabled={!p.backendOnline || Boolean(downloadBlocked)}
+                title={downloadBlocked ?? undefined}
                 onClick={() => p.onVideoDownload(variant.repo, variant.id)}
               >
                 {t("videoStudio.actions.downloadModel", { defaultValue: "Download model" })}

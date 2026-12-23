@@ -91,7 +91,8 @@ MINIMAX_H3_FAMILY: dict[str, Any] = {
             "sizeGb": _SIZE_GB,
             # Weights only (estimated): the DiT, the Qwen3-VL-32B text encoder and both VAEs.
             "minMemoryGb": _SIZE_GB,
-            "runtimeFootprintGb": _SIZE_GB,
+            "runtimeFootprintGb": _SIZE_GB + 1.5,  # the files, and room to work
+            "loadMemoryGb": _SIZE_GB,
             "footprintBasis": "estimated",
             # The author's example: 864x480, 56 frames (17k+5 grid), 24 fps, guidance 1 (CFG-distilled weights).
             "recommendedResolution": "864x480",
@@ -99,6 +100,7 @@ MINIMAX_H3_FAMILY: dict[str, Any] = {
             "draftMinSide": 480,
             "defaultDurationSeconds": 2.0,
             "defaultSteps": 20,  # sd.cpp's default; the author's example passes no step count
+            "fastSteps": 20,  # nothing says fewer hold up, so a draft keeps them
             "cfgOverride": 1.0,
             # No estimatedGenerationSeconds and no estimateRef: nothing was measured, so the strip shows no time.
             "note": (

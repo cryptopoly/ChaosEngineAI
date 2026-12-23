@@ -2,26 +2,49 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
 KINDS = ("image", "video", "voice", "stt", "music")
 STILL_RANK_SIZE = (1280, 720)  # the storyboard default size (720p, 16:9)
 _TEXT_TASK = {"image": "txt2img", "video": "txt2video", "music": "txt2music"}
+_READ: ContextVar[dict[tuple[int, str], list[dict[str, Any]]] | None] = ContextVar("catalogue_read", default=None)
+
+
+@contextmanager
+def one_catalogue() -> Iterator[None]:
+    """Inside the block the families of a kind are built once: one answer asks for them many times."""
+    token = _READ.set({})
+    try:
+        yield
+    finally:
+        _READ.reset(token)
 
 
 def _families(state: Any, kind: str) -> list[dict[str, Any]]:
-    """Catalog families of a generating kind with ``fit``; any other kind is an error, never video. No live Hub
-    metadata: nothing here reads it, and on a cold start its requests held the lead's ready check for seconds."""
-    from backend_service.helpers.fit import annotate_fit
+    """Catalog families of a generating kind with ``fit``, which the payload builders attach; any other kind is an
+    error, never video. No live Hub metadata: nothing here reads it, and on a cold start its requests held the
+    lead's ready check for seconds."""
+    read = _READ.get()
+    if read is None:
+        return _build_families(state, kind)
+    key = (id(state), kind)
+    if key not in read:
+        read[key] = _build_families(state, kind)
+    return read[key]
 
+
+def _build_families(state: Any, kind: str) -> list[dict[str, Any]]:
     if kind == "image":
         from backend_service.helpers.images import _image_model_payloads
 
-        return annotate_fit(_image_model_payloads(state._library(), live=False), kind)
+        return _image_model_payloads(state._library(), live=False)
     if kind == "video":
         from backend_service.helpers.video import _video_model_payloads
 
-        return annotate_fit(_video_model_payloads(state._library(), live=False), kind)
+        return _video_model_payloads(state._library(), live=False)
     if kind == "music":
         from backend_service.helpers.music import music_model_payloads
 
@@ -129,54 +152,162 @@ def _row(family: dict[str, Any], variant: dict[str, Any], kind: str) -> dict[str
 
 
 def engine_missing(variant: dict[str, Any]) -> str | None:
-    """Why a downloaded image or video row cannot run here, or None when it can.
+    """Why a downloaded image or video row cannot run here (its engine is not installed), or None when it can.
 
-    An sd.cpp row needs a staged ``sd`` binary (FU-612) and a Nunchaku INT4 row needs the Nunchaku package, which
-    has no standard transformer to fall back to. Without either the weights are on disk but the run fails, so
-    Automatic and the agent must not pick the row. The Models tab still shows the weights as installed."""
-    if str(variant.get("engine") or "").lower() == "sdcpp":
-        from backend_service.sdcpp_image_runtime import _resolve_sd_binary, missing_binary_message
+    The weights are on disk but the run would fail, so Automatic and the agent must not pick the row
+    (``helpers.engine_presence``). The Models tab still shows the weights as installed."""
+    from backend_service.helpers.engine_presence import missing_engine
 
-        return None if _resolve_sd_binary() is not None else missing_binary_message()
-    if variant.get("nunchakuRepo"):
-        from backend_service.inference.accelerators import nunchaku_available
-
-        if not nunchaku_available():
-            return (
-                "it needs the Nunchaku package, which is not installed. "
-                "Install Nunchaku from Performance boosters in Image Studio."
-            )
-    return None
+    gap = missing_engine(variant)
+    return gap["message"] if gap else None
 
 
-def _engine_runnable(variant: dict[str, Any]) -> bool:
-    return engine_missing(variant) is None
+def waiting_model(state: Any, kind: str, model: str | None = None) -> dict[str, Any] | None:
+    """Why no model of this kind is used although one is on the disk, or why the one named ``model`` is not: ``{id,
+    name}`` with one of the first two, or both, or with ``absent``:
 
+    * ``engineMissing``: the row's engine is not installed;
+    * ``tooLarge`` (``{needGb, usableGb}``): it is probably too large for this computer, so Automatic leaves it out.
+      The person can still choose it for the film, and then it is used (``too_large_model``). With ``overTotal`` it
+      takes more than all the memory there is and cannot run whoever chose it, so its engine is not mentioned;
+    * ``absent``: the one named is not on the disk: ``not-offered`` when the catalogue has no such model on this computer
+      (any more), else ``not-installed``.
 
-def downloaded_without_engine(state: Any, kind: str, model: str) -> str | None:
-    """Why an image or video row whose weights are on disk cannot run here (see ``engine_missing``), or None."""
-    if kind not in ("image", "video"):
+    Of the one named ``model``, or without a name of the one nearest to running: one that only waits for its engine,
+    then the least of the too large ones, then the least of those with both. None when there is none. Every film screen
+    and agent answer that says so takes its reason from here."""
+    from backend_service.helpers.engine_presence import missing_engine
+
+    if kind not in ("image", "video", "music"):
         return None
+    found: list[tuple[tuple[int, bool, float], dict[str, Any]]] = []
+    known: dict[str, Any] | None = None
     for family in _families(state, kind):
         for variant in family.get("variants") or []:
-            if variant.get("id") == model and variant.get("availableLocally"):
-                reason = engine_missing(variant)
-                if reason:
-                    return reason
-    return None
+            if model is not None and variant.get("id") != model:
+                continue
+            known = variant
+            if not _on_disk(variant):
+                continue
+            gap, large, over = missing_engine(variant), _is_too_large(variant), _is_over_total(variant)
+            if over:
+                gap = None
+            elif not gap and (not large or model is not None or not _text_to_media(variant, kind)):
+                continue  # it can be used: by Automatic, or because the person named it
+            waiting = {"id": variant.get("id"), "name": str(variant.get("name") or variant.get("id"))}
+            if gap:
+                waiting["engineMissing"] = gap
+            if large:
+                waiting["tooLarge"] = _figures(variant)
+            need = _figures(variant)["needGb"] if large else 0
+            found.append(((large + (large and bool(gap)) + 2 * over, need is None, need or 0), waiting))
+    if found:
+        return min(found, key=lambda entry: entry[0])[1]
+    if model is None or (known is not None and _on_disk(known)):
+        return None
+    if known is None:  # the catalogue's name went with it: what follows the maker in the id says which model it was
+        return {"id": model, "name": str(model).rsplit("/", 1)[-1], "absent": "not-offered"}
+    return {"id": model, "name": str(known.get("name") or model), "absent": "not-installed"}
 
 
-def _installed_variants(state: Any, kind: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
-    """``(family, variant)`` for every image or video row that can run now: on disk, engine present, fits."""
+def _on_disk(variant: dict[str, Any]) -> bool:
+    return bool(variant.get("availableLocally")) and not variant.get("missingRequires")
+
+
+def _is_too_large(variant: dict[str, Any]) -> bool:
+    return (variant.get("fit") or {}).get("status") == "wont-fit"
+
+
+def _is_over_total(variant: dict[str, Any]) -> bool:
+    return bool((variant.get("fit") or {}).get("overTotal"))
+
+
+def _figures(variant: dict[str, Any]) -> dict[str, Any]:
+    fit = variant.get("fit") or {}
+    return {"needGb": fit.get("needGb"), "usableGb": fit.get("usableGb"), **({"overTotal": True} if fit.get("overTotal") else {})}
+
+
+def too_large_model(state: Any, kind: str, model: str | None) -> dict[str, Any] | None:
+    """``{needGb, usableGb}`` of the downloaded row with this id when it is probably too large for this computer; None for
+    every other."""
+    if not model or kind not in ("image", "video", "music"):
+        return None
+    return next((_figures(v) for _, v in _downloaded_variants(state, kind) if str(v.get("id")) == str(model)), None)
+
+
+def waiting_reason(waiting: dict[str, Any]) -> str:
+    """What follows "<name> is downloaded." for a ``waiting_model``: what it lacks first, then its size. For one that is
+    not on the disk, what follows its name."""
+    if waiting.get("absent"):
+        return ("It is no longer offered on this computer. Choose another one for the film." if waiting["absent"] == "not-offered"
+                else "It is not installed. Install it, or choose another one for the film.")
+    engine = str(waiting["engineMissing"]["message"]) if waiting.get("engineMissing") else ""
+    large = waiting.get("tooLarge")
+    if not large:
+        return engine
+    need, usable = large["needGb"], large["usableGb"]
+    if large.get("overTotal"):
+        return f"It takes about {need:g} GB, more than all the memory of this computer, so it cannot run here."
+    figures = f": it takes about {need:g} GB, and a model can use about {usable:g} GB here" if need and usable else ""
+    return (f"{engine + ' ' if engine else ''}It is {'also ' if engine else ''}probably too large for this computer{figures}. "
+            "Automatic leaves it out, but you can choose it yourself anyway.")
+
+
+def waiting_sentence(waiting: dict[str, Any]) -> str:
+    """A ``waiting_model`` by name, with the reason."""
+    subject = f"This film uses {waiting['name']}" if waiting.get("absent") else f"{waiting['name']} is downloaded"
+    return f"{subject}. {waiting_reason(waiting)}"
+
+
+def nothing_automatic(state: Any, kind: str) -> str | None:
+    """What to say when Automatic has no model to take although one is on the disk (``waiting_model``)."""
+    waiting = waiting_model(state, kind)
+    if waiting is None:
+        return None
+    lead = f"No {kind} model can run yet" if waiting.get("engineMissing") else f"No {kind} model here fits this computer well"
+    return f"{lead}. {waiting_sentence(waiting)}"
+
+
+def downloaded_without_engine(state: Any, kind: str, model: str) -> tuple[str, str] | None:
+    """``(name, reason)`` of the row named ``model`` when it is on the disk and cannot be used, for a sentence."""
+    waiting = waiting_model(state, kind, model)
+    return (waiting["name"], waiting_reason(waiting)) if waiting and not waiting.get("absent") else None
+
+
+def _downloaded_variants(state: Any, kind: str, too_large: bool = True) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """``(family, variant)`` for every row of the kind on the disk whose engine is present: the ones probably too large
+    for this computer (not one larger than all its memory, which cannot run), or with ``too_large`` false the others."""
     return [
         (family, variant)
         for family in _families(state, kind)
         for variant in family.get("variants") or []
-        if variant.get("availableLocally")
-        and _engine_runnable(variant)
+        if _on_disk(variant)
+        and engine_missing(variant) is None
         and _text_to_media(variant, kind)
-        and (variant.get("fit") or {}).get("status") != "wont-fit"
+        and _is_too_large(variant) is too_large
+        and not _is_over_total(variant)
     ]
+
+
+def _installed_variants(state: Any, kind: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """``(family, variant)`` for every image or video row that can run now: on disk, engine present, fits."""
+    return _downloaded_variants(state, kind, too_large=False)
+
+
+def too_large_models(state: Any, kind: str) -> list[dict[str, Any]]:
+    """The downloaded models that are probably too large for this computer. Nothing picks one of these for the person; one
+    they name is used, and the check before the run decides with the memory that is free."""
+    if kind not in ("image", "video", "music"):
+        return []
+    return [_music_row(variant) if kind == "music" else _row(family, variant, kind)
+            for family, variant in _downloaded_variants(state, kind)]
+
+
+def named_model(state: Any, kind: str, model: str) -> dict[str, Any] | None:
+    """The downloaded model with this id, also one ``installed_models`` leaves out for its size."""
+    rows = installed_models(state, kind)
+    return next((r for r in rows if str(r.get("id")) == str(model)), None) or next(
+        (r for r in too_large_models(state, kind) if str(r.get("id")) == str(model)), None)
 
 
 def installed_models(state: Any, kind: str) -> list[dict[str, Any]]:
@@ -219,7 +350,8 @@ def list_voices() -> list[dict[str, Any]]:
 
 
 def recommend(state: Any, kind: str, limit: int = 3) -> dict[str, Any]:
-    """Best not-installed models that fit this machine, newest first (the catalog's own best-fit order)."""
+    """The models to get, those not on the disk. For pictures and clips they are the Studios' own picks
+    (``helpers.model_advice``): the best for each job in the Studios' order, then the faster ones."""
     if kind == "voice":
         return {
             "kind": kind,
@@ -245,26 +377,59 @@ def recommend(state: Any, kind: str, limit: int = 3) -> dict[str, Any]:
         }
     if kind not in ("image", "video"):
         raise ValueError(f"Unknown model kind '{kind}'.")
-    from backend_service.helpers.fit import best_fit_variant_id
+    from backend_service.helpers.model_advice import advice_for
 
-    picks: list[dict[str, Any]] = []
-    for family in _families(state, kind):
-        usable = [v for v in family.get("variants") or [] if _text_to_media(v, kind)]
-        best_id = best_fit_variant_id(usable, kind)
-        for variant in usable:
-            if variant.get("id") == best_id and not variant.get("availableLocally"):
-                picks.append({**_row(family, variant, kind), "releaseDate": variant.get("releaseDate")})
-    # Open licence and ungated first (an agent can send the user straight there), then newest.
-    picks.sort(key=lambda r: str(r.get("releaseDate") or ""), reverse=True)
-    picks.sort(key=lambda r: (bool(r.get("nonCommercial")), bool(r.get("gated"))))
-    for row in picks:
-        row.pop("releaseDate", None)
-    return {
+    families = _families(state, kind)
+    by_id = {v.get("id"): (family, v) for family in families for v in family.get("variants") or [] if _text_to_media(v, kind)}
+    jobs = advice_for(kind, families).values()
+    rows: dict[str, dict[str, Any]] = {}
+    installed: list[str] = []
+    for pick in [job[which] for which in ("best", "faster") for job in jobs]:
+        if pick is None or pick["id"] not in by_id:
+            continue
+        family, variant = by_id[pick["id"]]
+        if variant.get("availableLocally"):
+            installed.append(str(variant.get("name")))
+        elif pick["id"] not in rows:
+            rows[pick["id"]] = {**_row(family, variant, kind), "why": pick["reason"]}
+            if variant.get("engineMissing"):
+                rows[pick["id"]]["needsEngine"] = variant["engineMissing"]["message"]
+    out = {
         "kind": kind,
-        "models": picks[:limit],
+        "models": list(rows.values())[:limit],
         "howToGet": "Ask the user to open ChaosEngineAI > Models and download one. Gated models need "
         "the licence accepted on Hugging Face first.",
     }
+    if installed:
+        out["note"] = f"Recommended for this computer and installed already: {', '.join(dict.fromkeys(installed))}."
+    elif not rows:
+        smallest = _least_memory(by_id.values())
+        if smallest is not None:
+            gap = smallest[1].get("engineMissing")
+            out["smallest"] = {**_row(*smallest, kind), **({"needsEngine": gap["message"]} if gap else {})}
+        out["note"] = _nothing_recommended(kind, smallest and smallest[1])
+    return out
+
+
+def _least_memory(rows: Iterable[tuple[dict[str, Any], dict[str, Any]]]) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    """The row that asks for the least memory among those whose engine is here or can be installed and that may run at all:
+    the one the Studios name when they recommend none (``emptyPick`` in ``openingModel.ts``)."""
+    usable = [(family, variant) for family, variant in rows
+              if (variant.get("fit") or {}).get("needGb") is not None and not _is_over_total(variant)
+              and (not variant.get("engineMissing") or variant["engineMissing"]["installable"])]
+    return min(usable, key=lambda row: row[1]["fit"]["needGb"], default=None)
+
+
+def _nothing_recommended(kind: str, smallest: dict[str, Any] | None) -> str:
+    if smallest is None:
+        return f"No {kind} model can run on this computer: each needs more memory than it has. Tell the user."
+    figures = _figures(smallest)
+    note = (f"No {kind} model is recommended for this computer. {smallest.get('name')} asks for the least memory: about "
+            f"{figures['needGb']:g} GB, and a model can use about {figures['usableGb']:g} GB here.")
+    if _is_too_large(smallest):
+        note += (f" It may still run, slowly, or fail: the user can {'' if smallest.get('availableLocally') else 'download it and '}"
+                 f"try it in the {kind.capitalize()} Studio, after ticking Run anyway there. You cannot tick it for them.")
+    return note
 
 
 def _candidates(state: Any, kind: str) -> list[dict[str, Any]]:
@@ -289,6 +454,13 @@ def default_model(state: Any, kind: str) -> dict[str, Any] | None:
         timed = [r for r in rows if isinstance(r.get("secondsPerStill"), (int, float)) and r["secondsPerStill"] > 0]
         if timed:
             return min(timed, key=lambda r: r["secondsPerStill"])  # min keeps the first of equal times
+        # No time is known for this kind of computer: the times taken on a card still order the models by speed.
+        from backend_service.helpers.images import _find_image_variant
+        from backend_service.helpers.time_estimate import curve_seconds
+
+        order = {r["id"]: curve_seconds(_find_image_variant(str(r["id"])), "image", *STILL_RANK_SIZE) for r in rows}
+        if any(order.values()):
+            return min(rows, key=lambda r: order[r["id"]] or float("inf"))
     return rows[0] if rows else None
 
 

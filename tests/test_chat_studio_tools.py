@@ -29,6 +29,7 @@ from backend_service.tools.studio import (
 from backend_service.tools.studio_gate import DECLINED_TEXT, EDIT_TEXT, NO_ANSWER_TEXT, StudioGate, decide
 from backend_service.lead import LEAD_TEXT
 from tests.lead_helpers import installed_models, lead_sid, make_project
+from tests.storyboard_fixtures import on_a_mac
 from tests.test_backend_service import FakeRuntime, fake_library, fake_system_snapshot, make_test_client
 
 APP = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=None)))
@@ -451,8 +452,9 @@ class GateTests(unittest.TestCase):
 
     def test_plan_prices_the_settings_that_will_run_not_the_recommended_size(self):
         # FU-240: a 1280x720 clip was shown against the figure for the recommended size.
+        on_a_mac(self)
         variant = {"id": "v", "repo": "x/y", "defaultDurationSeconds": 4, "recommendedResolution": "768x512",
-                   "estimatedGenerationSeconds": 90,
+                   "defaultSteps": 30, "estimatedGenerationSeconds": 90,
                    "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 30, "fixed": 0.1}}
         row = {"id": "v", "name": "Clip model", "sizeGb": 20.0, "estimatedSeconds": 90,
                "recommendedResolution": "768x512"}

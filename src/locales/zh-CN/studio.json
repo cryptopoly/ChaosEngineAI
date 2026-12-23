@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "快速、均衡 — 20-30 步"
+        "hint": "快速、均衡"
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "播放的每秒帧数。24 是电影感,30 更流畅。不影响生成成本 — 只影响片段的播放速度。",
       "steps": "步数",
-      "stepsTooltip": "去噪步数 — 模型清理噪声为图像所做的 pass 次数。越多 = 越清晰、越一致,但线性变慢。20 是草稿质量,30 是标准,50+ 是高质量但收益递减。",
+      "stepsTooltip": "去噪步数 — 模型清理噪声为图像所做的 pass 次数。越多 = 越清晰、越一致,但线性变慢。每个模型默认使用其作者采用的步数。",
       "guidance": "引导",
       "guidanceTooltip": "模型遵循提示词的强度。过低 = 忽略提示词;过高 = 输出僵硬或失真。推荐:LTX-Video ≈ 3、Wan ≈ 5、HunyuanVideo ≈ 6。提示词的\"反向\"方向来自上方的反向提示词。",
       "guidanceLtxWarning": "LTX-Video 是流匹配模型 — CFG 超过约 3.5 会导致过饱和并产生模糊 / 彩虹色输出。降低至 3 以获得最干净的结果。",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "草稿",
-        "sub": "20 步"
+        "label": "草稿"
       },
       "standard": {
-        "label": "标准",
-        "sub": "30 步"
+        "label": "标准"
       },
       "high": {
-        "label": "高",
-        "sub": "40 步"
-      },
-      "max": {
-        "label": "最高",
-        "sub": "50 步"
+        "label": "高"
       }
     },
     "sound": {
@@ -542,10 +535,14 @@
       "appleMlx": "Apple 芯片（MLX）",
       "cpuDetected": "CPU（已检测到）",
       "gpu": "GPU",
-      "gpuDetected": "GPU（已检测到）"
+      "gpuDetected": "GPU（已检测到）",
+      "vulkan": "Vulkan 显卡"
     },
     "ltx2": {
       "engineMessage": "此模型在 Apple GPU 上通过自己的 MLX 引擎（ltx-2-mlx）运行，并带有声音。"
+    },
+    "sdcpp": {
+      "engineMessage": "此模型在 stable-diffusion.cpp 上运行。"
     },
     "lipSync": {
       "title": "用于口型同步的人声",
@@ -605,7 +602,8 @@
       "useSettings": "使用设置",
       "empty": "你的片段会显示在这里。写下提示词，然后点击“生成视频”。",
       "emptyNoModel": "安装视频模型后，你的片段会显示在这里。",
-      "modelNotInstalled": "此片段由 {name} 生成，但它未安装，因此未应用其设置。"
+      "modelNotInstalled": "生成此片段的 {name} 未安装，因此未应用其设置。请在“视频 > 模型”中查找。",
+      "modelNeedsEngine": "生成此片段的 {name} 需要 {engine} 引擎，该引擎尚未安装。请在视频工作室中选择该模型来安装引擎。"
     }
   },
   "imageGallery": {
@@ -645,7 +643,8 @@
   "savedPictures": {
     "gone": "生成时使用了 {names}，但在这台电脑上已找不到。其他设置已填入表单，但结果会有所不同。",
     "goneNoVariation": "未生成新图片：这张图片使用了 {names}，但在这台电脑上已找不到。其他设置已填入表单。",
-    "modelNotUsable": "生成此图片的 {name} 未安装或无法在此运行，因此未应用其设置。"
+    "modelNotInstalled": "生成此图片的 {name} 未安装，因此未应用其设置。请在“图像 > 模型”中查找。",
+    "modelNeedsEngine": "生成此图片的 {name} 需要 {engine} 引擎，该引擎尚未安装。请在图像工作室中选择该模型来安装引擎。"
   },
   "videoGallery": {
     "subtitle": {
@@ -1528,7 +1527,9 @@
     "gated": "下载前，请先在 Hugging Face 接受其条款。",
     "extraLeftOut": "{max, plural, other {只使用前 # 张图片：此模型最多接收这么多。}}",
     "endLeftOut": "{model} 无法让片段以图片结束，因此你的结束图片会被忽略。",
-    "removeEndPicture": "移除结束图片"
+    "removeEndPicture": "移除结束图片",
+    "slow": "没有显卡也能运行，但速度较慢。",
+    "tooLarge": "对这台电脑可能过大"
   },
   "sizePresets": {
     "aspect": "纵横比",
@@ -1549,6 +1550,8 @@
     "time": "约 {time}",
     "timeUnknown": "时间：首次运行后才能知道",
     "memory": "峰值 {peak}，总共 {total}",
+    "memoryPeak": "峰值 {peak}",
+    "cardMemoryUnknown": "应用无法读取显卡的显存容量，因此可能放不下。",
     "memoryUnknown": "内存：未估算",
     "disk": "写入 {size}",
     "diskUnknown": "磁盘：未估算",
@@ -1575,7 +1578,8 @@
     },
     "unknownChip": "估计：首次运行前未知",
     "scaled": "根据实测运行估算",
-    "scaledTitle": "根据模型默认设置下的计时运行换算；未按当前设置计时。"
+    "scaledTitle": "根据模型默认设置下的计时运行换算；未按当前设置计时。",
+    "onProcessor": "没有显卡，速度较慢；所需时间未知"
   },
   "disclosure": {
     "options": "选项",
@@ -2520,7 +2524,9 @@
       "actionSmallerTitle": "以更小、占用内存更少的尺寸重新制作此镜头。它会变成草稿；之后再选入定稿。",
       "actionVideoModels": "打开视频模型",
       "actionImageModels": "打开图像模型",
-      "actionVideoTools": "安装视频工具"
+      "actionVideoTools": "安装视频工具",
+      "engineMissing": "此镜头所用模型的引擎尚未安装。",
+      "modelTooLarge": "已下载的模型对这台电脑来说可能过大，因此“自动”不会使用它。若仍要使用，请在“概览”的“模型”下选择它，或获取更小的模型。"
     },
     "quality": {
       "tag": "草稿 {size}",
@@ -3216,6 +3222,22 @@
       "error": "无法保存你的确认：{message}"
     }
   },
+  "waitingModel": {
+    "imageStudio": "打开图像工作室",
+    "videoStudio": "打开视频工作室",
+    "tooLarge": "{name} 已下载，但对这台电脑来说可能过大：它约需 {need} GB，而此处模型可用内存约为 {usable} GB。“自动”不会使用它。您仍可在“概览”的“模型”下为影片选择它。",
+    "alsoTooLarge": "{engine}此外，它对这台电脑来说可能过大：约需 {need} GB，而此处模型可用内存约为 {usable} GB，因此“自动”不会使用它。",
+    "overTotal": "{name} 已下载，但无法在这台电脑上运行：它约需 {need} GB，超过了全部内存。请选择更小的模型。",
+    "notOffered": "这部影片使用 {name}，但此电脑上已不再提供该模型。请在“概览”的“模型”中为影片选择其他模型。",
+    "notInstalled": "这部影片使用 {name}，但该模型尚未安装。请安装它，或在“概览”的“模型”中为影片选择其他模型。",
+    "notOfferedShort": "不再提供"
+  },
+  "emptyPick": {
+    "pictures": "这里没有适合这台电脑的图片模型。",
+    "clips": "这里没有适合这台电脑的视频模型。",
+    "engine": "{model} 需要的更少，约 {size}。{reason}",
+    "least": "在此处可用的模型中，{model} 需要的内存最少：约 {size}，而这台电脑上模型可用内存约为 {usable}。"
+  },
   "runningElsewhere": {
     "title": "正在生成",
     "image": "一张图像",
@@ -3527,7 +3549,8 @@
     "cancelledBody": "你取消了此次放大。没有保存图像。",
     "cancel": "取消放大",
     "madeFrom": "{width} x {height} 的 {scale} 倍",
-    "engineMissing": null,
+    "engineMissing": "放大功能在 {engine} 引擎上运行，该引擎尚未安装。",
+    "engineNoBuild": "放大功能在 {engine} 上运行，而应用无法在这台电脑上安装它。{reason}",
     "engineDetails": null
   },
   "viewer": {
@@ -4070,7 +4093,8 @@
         "narratorNote": "朗读没有说话人的台词。每个角色自己的声音在角色中设置。",
         "openVoice": "打开声音模型",
         "getModel": null,
-        "getModelFor": null
+        "getModelFor": null,
+        "notOffered": "{name}（不再提供）"
       },
       "time": {
         "picturesWhat": "{n, plural, other {# 张画面}}，每个镜头一张",
@@ -4647,5 +4671,45 @@
   "length": {
     "both": null,
     "one": null
+  },
+  "memoryRefusal": {
+    "model": "此模型",
+    "modelTotal": "{name} 约需 {need} GB 可用内存，而这台电脑总共只有 {total} GB，因此无法在此运行。请选择更小的模型。",
+    "modelFree": "{name} 约需 {need} GB 可用内存，但目前只有 {free} GB 可用。请关闭其他应用、卸载其他模型，或选择更小的模型。",
+    "sizeTotal": "使用 {name} 生成 {width}x{height} 约需 {need} GB 可用内存，而这台电脑总共只有 {total} GB。请尝试 {fitWidth}x{fitHeight} 或更小的尺寸。",
+    "sizeFree": "使用 {name} 生成 {width}x{height} 约需 {need} GB 可用内存，但目前只有 {free} GB 可用。请尝试 {fitWidth}x{fitHeight} 或更小的尺寸，或关闭其他应用并卸载模型。",
+    "sizeCard": "使用 {name} 生成 {width}x{height} 约需 {need} GB 可用显存，但显卡上目前只有 {free} GB 可用。请尝试 {fitWidth}x{fitHeight} 或更小的尺寸，或关闭其他应用并卸载模型。",
+    "low": "目前只有 {free} GB 内存可用，至少需要 {need} GB。请卸载模型或关闭其他应用，然后重试。",
+    "pressure": "这台电脑的内存已使用 {percent}%，因此没有开始运行。请卸载模型或关闭其他应用，然后重试。"
+  },
+  "memoryCheck": {
+    "caution": "此次运行约需 {peak} GB，而此处模型可用内存为 {free} GB。可能会较慢；请先关闭其他应用。",
+    "modelTooLarge": "此模型在推荐尺寸下约需 {need} GB，而此处模型可用内存约为 {free} GB。运行可能失败或非常慢；更小的模型效果会更好。",
+    "runTooLarge": "这些设置约需 {peak} GB，而此处模型可用内存约为 {free} GB。运行很可能失败；此模型在推荐尺寸下约需 {need} GB。",
+    "overTotal": "此模型约需 {need} GB，超过了这台电脑的全部内存，因此无法在此运行。请选择更小的模型。",
+    "systemMemory": "此模型送往显卡途中约需 {need} GB 系统 RAM，而此处模型可用的约为 {free} GB。运行可能失败或非常慢；更小的模型效果会更好。",
+    "systemMemoryTotal": "此模型送往显卡途中约需 {need} GB 系统 RAM，超过了这台电脑的容量，因此无法在此运行。请选择更小的模型。"
+  },
+  "engineMissing": {
+    "named": "{name}：{reason}",
+    "notInstalled": "此模型在 {engine} 引擎上运行，该引擎尚未安装。",
+    "manual": "此模型在 {engine} 上运行，需要手动设置：ChaosEngineAI 无法安装它。",
+    "notIncluded": "此模型在 {engine} 上运行，而这份 ChaosEngineAI 不包含它，因此无法在此使用。",
+    "comesWithSized": "下载时还会安装它的 {engine} 引擎（约 {size}）。",
+    "comesWithSpace": "下载时还会安装它的 {engine} 引擎（{size}，需要 {space} 的磁盘可用空间）。",
+    "recommendedWaits": "{model} 是这里推荐的模型。它在 {engine} 引擎上运行，该引擎尚未安装。",
+    "comesWith": "下载时还会安装它的 {engine} 引擎。",
+    "status": "{engine} 引擎未安装",
+    "needs": "需要 {engine}",
+    "alsoInstalls": "同时安装 {engine}",
+    "noBuild": "此模型在 {engine} 上运行，而应用无法在这台电脑上安装它。{reason}",
+    "outdated": "此模型需要 {engine} 构建 {needed} 或更新版本。当前使用的是构建 {build}。",
+    "statusOutdated": "{engine} 对此模型来说太旧",
+    "checking": "{engine} 引擎已安装。应用正在检查它…",
+    "still": "{engine} 引擎已安装，但应用仍未为此模型找到它。请重新检查，或重启应用。",
+    "statusNotReady": "{engine} 引擎尚未就绪",
+    "checkAgain": "重新检查",
+    "both": "{pictures} 和 {clips} 在 {engine} 引擎上运行，该引擎尚未安装。",
+    "bothNoBuild": "{pictures} 和 {clips} 在 {engine} 上运行，而应用无法在这台电脑上安装它。{reason}"
   }
 }

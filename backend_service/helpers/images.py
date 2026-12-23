@@ -16,6 +16,7 @@ from backend_service.helpers.fit import annotate_fit
 from backend_service.helpers.formatting import _bytes_to_gb
 from backend_service.helpers.generation_limits import size_limit_fields
 from backend_service.helpers.recommendations import annotate_recommendations
+from backend_service.helpers.step_presets import step_presets
 from backend_service.helpers.huggingface import (
     _classify_hub_file,
     _format_hf_updated_label,
@@ -137,6 +138,10 @@ def _image_variant_inputs(variant: dict[str, Any]) -> dict[str, Any]:
 
     pictures = picture_input(variant, "image")  # the one answer on what pictures the row takes
     takes = {"maxReferenceImages": pictures["count"], "pictureInput": pictures}
+    repo = str(variant.get("repo") or "").lower()
+    if variant.get("fixedSteps") or "flux.1-schnell" in repo or "flux.2-klein-4b" in repo:
+        # Distilled without guidance: a value sent with the request does nothing.
+        return {"acceptsGuidance": False, "acceptsNegativePrompt": False, **takes}
     if variant.get("engine") == "mflux":
         from backend_service.image_runtime.mflux_engine import mflux_family_for_repo
 
@@ -238,6 +243,7 @@ def _image_model_payloads(
                     "familyName": family.get("name"),
                     "availableLocally": _image_variant_available_locally(variant, library),
                     **_image_variant_inputs(variant),
+                    "stepPresets": step_presets(variant),
                     **size_limit_fields(variant),
                     "hasLocalData": snapshot_dir is not None,
                     "localPath": str(snapshot_dir) if snapshot_dir else None,
@@ -261,7 +267,7 @@ def _image_model_payloads(
             }
         )
     families = filter_mlx_only_families(families, on_apple_silicon=is_apple_silicon())
-    # A row whose plain time is a Mac figure carries its NVIDIA time too: show the one for this machine. Done
+    # A row whose plain time is a Mac figure carries its NVIDIA time too: show the one for this machine, if any. Done
     # before the fit pass, which reads ``estimatedGenerationSeconds``.
     from backend_service.helpers.hardware_class import host_hardware_class
     from backend_service.helpers.time_estimate import catalog_seconds_for_host
@@ -269,8 +275,13 @@ def _image_model_payloads(
     hardware_kind = (hardware or host_hardware_class()).kind
     for family in families:
         for variant in family.get("variants") or []:
-            if "estimatedGenerationSecondsCuda" in variant:
+            if "estimatedGenerationSecondsCuda" in variant or hardware_kind == "cpu":
                 variant["estimatedGenerationSeconds"] = catalog_seconds_for_host(variant, hardware_kind)
+    # ``engineMissing`` on every variant first (M1): the best fit and the advice read it.
+    from backend_service.helpers.engine_presence import mark_engine_device, mark_missing_engines
+
+    mark_missing_engines(families)
+    mark_engine_device(families)
     # Hardware fit: ``fit`` on every variant, ``bestFitVariantId`` on every family.
     families = annotate_fit(families, "image", hardware)
     from backend_service.helpers.model_advice import annotate_advice

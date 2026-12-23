@@ -19,8 +19,11 @@ The number compared against the machine is the memory the model needs once loade
   with an ``offload`` entry when it fits with some experts in system RAM (``helpers.moe_offload``, FU-550).
 * Music: the catalog's measured generation peak (``helpers.music_fit``).
 * Image and video: the catalog's runtime footprint for this hardware (``runtimeFootprintMpsGb`` on a
-  Mac, ``runtimeFootprintCudaGb`` on an NVIDIA GPU, else ``runtimeFootprintGb``), falling back to the
-  download size x 1.3.
+  Mac, ``runtimeFootprintCpuGb`` without a graphics card, else ``runtimeFootprintGb``, everything in one memory),
+  falling back to the download size x 1.3. On an NVIDIA card it follows where the app puts the model there (whole, or
+  its parts in turn: ``_card_footprint``), and the system memory has to hold the weights on their way as well
+  (``run_need_gb``, the figure the check before a run asks for). Without a graphics card such a model stays ``tight``
+  up to ``media_usable_gb``, with ``slow`` set.
 
 ``basis`` is ``measured`` only for a footprint that was read from a run on Apple Silicon (the
 variants listed in ``MEASURED_FOOTPRINTS``, which mirror the "measured" comments in the catalogs, or
@@ -49,6 +52,13 @@ FITS_MAX_SHARE = 0.70
 TIGHT_MAX_SHARE = 0.92
 _SHARE_EPSILON = 1e-9
 
+# Pictures and clips on a computer without a graphics card (D0305): quality first, people may wait. A model that takes more
+# than the shares above is ``tight``, not left out, up to all of the memory but the larger of these (never more than half of
+# it), which the system and the app keep. Beside an NVIDIA card the same is left when a model passes through the system
+# memory.
+NO_CARD_RESERVE_MIN_GB = 8.0
+NO_CARD_RESERVE_SHARE = 0.25
+
 # The Models list's chat estimate: native f16 cache at this context. It stays at 8K while the launch default is
 # 32K: the catalog's measuredGpuGb figures were taken at 8K, and without the model's real layout the parameter
 # table's cache at 32K added about 6 GB, calling Qwen-class rows that run at 32K on a 24 GB card "won't fit".
@@ -59,28 +69,34 @@ DEFAULT_CHAT_CONTEXT_TOKENS = 8192
 CHAT_RUNTIME_SHARE = 0.10
 # Image / video pipelines hold more than the checkpoint (text encoder, VAE, activations).
 MEDIA_SIZE_FACTOR = 1.3
+# The same without a graphics card, where PyTorch runs in full precision: twice a half-precision download, and room to work.
+# stable-diffusion.cpp keeps the file as it is.
+CPU_MEDIA_SIZE_FACTOR = 2.3
 # Decode reads the cache for a typical turn, not the whole window (see helpers.cache).
 _SPEED_KV_TOKENS = 2048
-# Share of a diffusers pipeline's full footprint that is on a discrete card at once under model CPU offload (one
-# component plus activations), measured on an RTX 4090 at each row's recommended size: FLUX.2 Klein 4B 9.1 of 20.8 GB
-# (0.44), Wan 2.2 TI2V 5B 17.3 of 22 GB (0.79, 1280x704 x 121 frames), LTX-2.3 4-bit 21 of 26 GB (0.81). Video keeps
-# far more activation memory than a still image, so the two kinds get their own share.
-CUDA_OFFLOAD_SHARE = {"image": 0.55, "video": 0.8}
+# Share of a picture pipeline's full footprint that is on a discrete card at once under model CPU offload (one part and
+# room to work), for a row without a figure of its own: FLUX.2 Klein 4B took 9.1 of 20.8 GB on an RTX 4090 (0.44).
+CUDA_OFFLOAD_SHARE = 0.55
+# System memory a model takes on its way to an NVIDIA card, against its download, for a row that does not say it
+# (``loadMemoryGb``): the weights, and the part that is being moved.
+CUDA_LOAD_FACTOR = 1.1
+CARD_DESKTOP_GB = 1.0  # what an idle desktop takes of a graphics card, up to
+_GIB = 1024 ** 3
 
 # Footprints that came from a run on an M4 Max (the catalog comments say "measured"): variant id ->
 # the footprint key the figure sits under. Rows whose number was copied from a sibling or scaled
 # from another row are left out on purpose.
 MEASURED_FOOTPRINTS: dict[str, str] = {
     "Qwen/Qwen-Image-2.1-mflux": "runtimeFootprintMpsGb",     # 46-50 GB peak at 1024 px / 40 steps (28.7-29.9 was an early undercount)
-    "speridlabs/iris-3b-mflux": "runtimeFootprintMpsGb",      # peak MLX memory at 768x768
+    "speridlabs/iris-3b-mflux": "runtimeFootprintMpsGb",      # the peak a run reported
+    "black-forest-labs/flux-3-image-klein-mflux": "runtimeFootprintMpsGb",
     "prince-canuma/LTX-2.3-distilled": "runtimeFootprintGb",  # 37.2 GB mlx-video peak, 40.0 GB process
     "dgrauet/ltx-2.3-mlx-q4": "runtimeFootprintGb",           # 15-18 GB sampled, 4-10 s clips
     "Qwen/Qwen-Image-2.1-Turbo-mflux": "runtimeFootprintMpsGb",  # 46-50 GB peak, 1024 px / 8 steps
 }
 
-_MEDIA_FOOTPRINT_KEYS: dict[str, tuple[str, str]] = {
+_MEDIA_FOOTPRINT_KEYS: dict[str, tuple[str, ...]] = {
     "apple": ("runtimeFootprintMpsGb", "runtimeFootprintGb"),
-    "cuda": ("runtimeFootprintCudaGb", "runtimeFootprintGb"),
     "cpu": ("runtimeFootprintCpuGb", "runtimeFootprintGb"),
 }
 
@@ -142,6 +158,24 @@ def classify_share(need_gb: float, usable_gb: float) -> str:
     return "wont-fit"
 
 
+def _without_card(hardware: HardwareClass) -> bool:
+    """A computer whose models run on the processor. A PC with an AMD or Intel card is ``cpu`` too and its label says
+    "Vulkan graphics": stable-diffusion.cpp runs on that card, whose memory is not known, so it keeps the careful rule."""
+    return hardware.kind == "cpu" and not hardware.label.startswith("Vulkan")
+
+
+def _kept_free_gb(hardware: HardwareClass) -> float:
+    """The system memory a picture or clip run leaves to the system and the app (the reserve above)."""
+    return min(max(NO_CARD_RESERVE_MIN_GB, hardware.total_gb * NO_CARD_RESERVE_SHARE), hardware.total_gb / 2)
+
+
+def media_usable_gb(hardware: HardwareClass) -> float:
+    """What a picture or clip model can use here: ``usable_gb``, and without a graphics card all but the reserve above."""
+    if not _without_card(hardware):
+        return hardware.usable_gb
+    return max(hardware.usable_gb, hardware.total_gb - _kept_free_gb(hardware))
+
+
 # ---------------------------------------------------------------------------
 # platform gate (mirrors src/utils/platform.ts)
 # ---------------------------------------------------------------------------
@@ -169,8 +203,8 @@ def platform_gate(variant: dict[str, Any], kind: str) -> str:
         or "apple-silicon" in tags
     ):
         return "apple-silicon"
-    if "nunchaku" in runtime or "cuda" in tags:
-        return "cuda"
+    if "nunchaku" in runtime or "cuda" in tags or variant.get("loadQuantization") == "nf4" or "bnb-nf4" in repo:
+        return "cuda"  # bitsandbytes makes and runs the 4-bit parts on an NVIDIA card only
     return "any"
 
 
@@ -401,9 +435,81 @@ def estimate_chat_tok_s(
 # image and video
 # ---------------------------------------------------------------------------
 
+def _in_parts(variant: dict[str, Any], vram_gb: float) -> bool | None:
+    """Whether the app moves this model's parts onto a card of this size in turn, the rest waiting in system memory, or
+    None for a model it always puts there the same way. Asked of the runtimes' own placement rules, so a figure is about
+    what will really be on the card."""
+    engine = str(variant.get("engine") or "").strip().lower()
+    repo = str(variant.get("repo") or "")
+    if engine not in {"", "diffusers"}:
+        return None
+    from backend_service.image_runtime import flux3_modular, moss_image
+    from backend_service.image_runtime.transformer_loaders import offloads_on_cuda, should_use_model_cpu_offload
+    from backend_service.video_runtime import defaults
+
+    if flux3_modular.is_flux3_modular_repo(repo):
+        return not flux3_modular.holds_everything(vram_gb, flux3_modular.WEIGHTS_GB)
+    if moss_image.is_moss_repo(repo):
+        return vram_gb < moss_image.FULL_BF16_GB
+    if offloads_on_cuda(repo):
+        return should_use_model_cpu_offload(repo, "cuda", vram_gb, _positive(variant.get("fullGpuFootprintGb")))
+    if defaults.always_offloads(repo):
+        return True
+    parts = defaults.video_parts_gb(repo, variant.get("ggufFile"))
+    if parts is None:
+        return None
+    on_load = variant.get("loadQuantization") == "nf4"
+    weights = defaults._estimate_model_footprint_gb(repo, "bfloat16", variant.get("ggufFile"), nf4_on_load=on_load)
+    largest = max(parts) * (0.3 if on_load else 1.0)  # 4 bits of 16, and what stays as it is
+    return defaults._prefers_model_cpu_offload("cuda", vram_gb * _GIB / 1e9, weights, largest)
+
+
+def _card_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[float, str, str] | None:
+    """``(GB, reason, basis)`` on an NVIDIA card. ``fullGpuFootprintGb`` or ``runtimeFootprintGb`` is the whole model in one
+    memory; ``runtimeFootprintCudaGb`` what a card takes when the parts have their turn there (or, for a model that is
+    always put there the same way, what it takes on a card)."""
+    own = _positive(variant.get("runtimeFootprintCudaGb"))
+    size = _positive(variant.get("sizeGb"))
+    whole = _positive(variant.get("fullGpuFootprintGb")) or _positive(variant.get("runtimeFootprintGb"))
+    if hardware.unified:
+        # One memory for the card and the system: the whole model, and never less than its load takes.
+        value = max(whole or own or (size or 0.0) * MEDIA_SIZE_FACTOR, _load_gb(variant, None) or 0.0)
+        return (value, f"Peak memory about {value:.1f} GB (catalog estimate)", "estimated") if value else None
+    in_parts = _in_parts(variant, hardware.usable_gb)
+    four_bit = _positive(variant.get("nf4EncoderFootprintGb"))
+    if four_bit is not None:
+        from backend_service.video_runtime.ltx25_loader import text_encoder_precision
+
+        # The loader looks at the free memory of the card.
+        whole = four_bit if text_encoder_precision(hardware.usable_gb - CARD_DESKTOP_GB) == "nf4" else whole
+    sdcpp = variant.get("engine") == "sdcpp"
+    measured = variant.get("footprintBasis") == "measured" and variant.get("footprintMeasuredOn") == "cuda"
+    if own is not None and (in_parts is not False or whole is None):
+        value = own
+    elif in_parts and (whole or size):
+        value, measured = (whole or size * MEDIA_SIZE_FACTOR) * CUDA_OFFLOAD_SHARE, False
+    elif whole is not None:
+        value, measured = whole, measured and sdcpp
+    elif size is not None:
+        value = size * MEDIA_SIZE_FACTOR
+        return value, f"Estimated from the {size:.1f} GB download (x{MEDIA_SIZE_FACTOR:g} for the pipeline)", "estimated"
+    else:
+        return None
+    if measured:
+        return value, f"Peak memory {value:.1f} GB (measured)", "measured"
+    if in_parts:
+        return value, (
+            f"About {value:.1f} GB on the GPU with model offload: the whole pipeline waits in system RAM "
+            "and its parts take turns on the card (estimate)"
+        ), "estimated"
+    return value, f"Peak memory about {value:.1f} GB (catalog estimate)", "estimated"
+
+
 def _media_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[float, str, str] | None:
     """``(GB, reason, basis)`` for an image or video variant, or None without any size information."""
     variant_id = str(variant.get("id") or "")
+    if hardware.kind == "cuda":
+        return _card_footprint(variant, hardware)
     if hardware.kind == "apple" and variant.get("warmFootprintMpsGb"):
         from backend_service.image_runtime.mflux_engine import warm_footprint_gb
 
@@ -415,37 +521,47 @@ def _media_footprint(variant: dict[str, Any], hardware: HardwareClass) -> tuple[
         if value is None:
             continue
         measured = hardware.kind == "apple" and (
-            MEASURED_FOOTPRINTS.get(variant_id) == key or variant.get("footprintBasis") == "measured"
+            MEASURED_FOOTPRINTS.get(variant_id) == key
+            or (variant.get("footprintBasis") == "measured" and variant.get("footprintMeasuredOn") != "cuda")
         )
         if measured:
-            return value, f"Peak memory {value:.1f} GB (measured)", "measured"
-        if hardware.kind == "cuda" and variant.get("footprintBasis") == "measured" and variant.get("footprintMeasuredOn") == "cuda":
             return value, f"Peak memory {value:.1f} GB (measured)", "measured"
         return value, f"Peak memory about {value:.1f} GB (catalog estimate)", "estimated"
     size = _positive(variant.get("sizeGb"))
     if size is None:
         return None
+    factor = CPU_MEDIA_SIZE_FACTOR if hardware.kind == "cpu" and variant.get("engine") != "sdcpp" else MEDIA_SIZE_FACTOR
     return (
-        size * MEDIA_SIZE_FACTOR,
-        f"Estimated from the {size:.1f} GB download (x{MEDIA_SIZE_FACTOR:g} for the pipeline)",
+        size * factor,
+        f"Estimated from the {size:.1f} GB download (x{factor:g} for the pipeline)",
         "estimated",
     )
 
 
-def _cuda_offload_need(variant: dict[str, Any], kind: str, need_gb: float) -> float | None:
-    """GPU memory of a diffusers pipeline that the runtime places with model CPU offload on a discrete card, or
-    None when it does not. The video runtime offloads any pipeline too big for the card's free memory; the image
-    runtime does it for the FLUX family (``CUDA_OFFLOAD_SHARE``)."""
-    engine = str(variant.get("engine") or "").strip().lower()
-    runtime = str(variant.get("runtime") or "").strip().lower()
-    if engine not in {"", "diffusers"} or "diffusers" not in runtime or variant.get("ggufFile"):
-        return None
-    if kind == "image" and "flux" not in str(variant.get("repo") or "").lower():
-        from backend_service.image_runtime.transformer_loaders import CUDA_OFFLOAD_REPOS
+def media_need_gb(variant: dict[str, Any], hardware: HardwareClass) -> float | None:
+    """The memory a picture or clip model takes on this kind of computer, or None without a figure or a size."""
+    footprint = _media_footprint(variant, hardware)
+    return footprint[0] if footprint else None
 
-        if str(variant.get("repo") or "") not in CUDA_OFFLOAD_REPOS:
-            return None
-    return need_gb * CUDA_OFFLOAD_SHARE[kind] if kind in CUDA_OFFLOAD_SHARE else None
+
+def _load_gb(variant: dict[str, Any], vram_gb: float | None) -> float | None:
+    """System memory a picture or clip model takes on its way to an NVIDIA card of this size, where its parts also wait for
+    their turn: what the row says (``loadMemoryInPartsGb`` where a part is made 4-bit when they take turns), else a little
+    more than its download."""
+    size = _positive(variant.get("sizeGb"))
+    smaller = _positive(variant.get("loadMemoryInPartsGb"))
+    if smaller is not None and vram_gb is not None and _in_parts(variant, vram_gb):
+        return smaller
+    return _positive(variant.get("loadMemoryGb")) or (size * CUDA_LOAD_FACTOR if size else None)
+
+
+def run_need_gb(variant: dict[str, Any], hardware: HardwareClass) -> float | None:
+    """The free system memory the check before a run asks for, for this model at its own size (``memory_gate``). It is the
+    figure of the fit, except beside an NVIDIA card with memory of its own: there the fit's figure is the card's, and
+    ``variant_fit`` judges this one as well. One rule for both, so a model that is offered is never refused by its run."""
+    if hardware.kind == "cuda" and not hardware.unified:
+        return _load_gb(variant, hardware.usable_gb)
+    return media_need_gb(variant, hardware)
 
 
 # ---------------------------------------------------------------------------
@@ -490,10 +606,13 @@ def variant_fit(
         blocked = _unknown(hardware, str(variant["accessBlockedReason"]))
         # What the machine itself says, for the model advice: its pick must not move with a saved token or with
         # whether Hugging Face answered in time (the advice names the terms to accept instead).
-        blocked["machineStatus"] = variant_fit(
+        machine = variant_fit(
             {**variant, "accessBlockedReason": None}, kind, hardware,
             arch=arch, explicit_memory_gb=explicit_memory_gb, context_tokens=context_tokens, layout=layout,
-        )["status"]
+        )
+        blocked["machineStatus"] = machine["status"]
+        if machine.get("slow"):
+            blocked["slow"] = True
         return blocked
     usable = hardware.usable_gb
     if usable <= 0:
@@ -525,18 +644,26 @@ def variant_fit(
         need, reason, basis = footprint
 
     status = classify_share(need, usable)
-    if kind != "chat" and status != "fits" and basis != "measured" and hardware.kind == "cuda" and not hardware.unified:
-        offloaded = _cuda_offload_need(variant, kind, need)
-        if offloaded is not None and classify_share(offloaded, usable) != "wont-fit":
-            need, status = offloaded, classify_share(offloaded, usable)
-            reason = (
-                f"About {offloaded:.1f} GB on the GPU with model offload: the whole pipeline waits in system RAM "
-                "and its parts take turns on the card (estimate)"
-            )
-    if status == "wont-fit" and basis == "measured" and need <= usable:
+    desktop_gb = CARD_DESKTOP_GB if hardware.kind == "cuda" and not hardware.unified else 0.0
+    if status == "wont-fit" and basis == "measured" and need <= usable - desktop_gb:
         # A peak that was measured on this kind of machine did run, so it cannot be "won't fit";
         # it is as tight as it gets (Qwen-Image-2.1 peaks at 46-50 GB of 51.8).
         status = "tight"
+    slow = False
+    if kind != "chat" and _without_card(hardware):
+        most = media_usable_gb(hardware)
+        if status == "wont-fit" and usable < most and need <= most + _SHARE_EPSILON:
+            status = "tight"
+        usable, slow = most, status == "tight"
+        if status != "wont-fit":
+            reason += ". Works without a graphics card, but slowly"
+    loading: float | None = None
+    if kind != "chat" and hardware.kind == "cuda" and not hardware.unified and hardware.total_gb > 0:
+        load, room = _load_gb(variant, hardware.usable_gb), hardware.total_gb - _kept_free_gb(hardware)
+        if load is not None and (load > hardware.total_gb or (load > room + _SHARE_EPSILON and status != "wont-fit")):
+            # The card would do, the system memory does not: the check before the run counts that one.
+            loading, usable, status, basis = load, room, "wont-fit", "estimated"
+            need, reason = load, f"Needs about {load:.1f} GB of system memory on its way to the graphics card"
     offload: dict[str, Any] | None = None
     if kind == "chat" and status == "wont-fit" and hardware.kind == "cuda" and not hardware.unified:
         # A mixture of experts runs with some experts in system RAM (FU-550): "tight", never recommended over a
@@ -545,7 +672,8 @@ def variant_fit(
         if moe is not None:
             need, reason, offload = moe
             status = "tight"
-    if status != "fits" and hardware.kind == "cuda" and offload is None:
+    in_parts = kind != "chat" and hardware.kind == "cuda" and not hardware.unified and _in_parts(variant, hardware.usable_gb)
+    if status != "fits" and hardware.kind == "cuda" and offload is None and loading is None and not in_parts:
         reason += " (GPU memory only; offloading to system RAM would run far slower)"
     result = {
         "status": status,
@@ -557,6 +685,16 @@ def variant_fit(
     }
     if offload is not None:
         result["offload"] = offload
+    if in_parts:
+        result["inParts"] = True  # the parts take turns on the card: a larger clip adds less there
+    if loading is not None:
+        result["systemMemory"] = True  # the figures are the system's memory, not the card's
+    if kind != "chat" and need > hardware.total_gb and (hardware.kind != "cuda" or hardware.unified or loading is not None):
+        result["overTotal"] = True  # more than all the memory there is: the check before a run never lets it start
+    if slow:
+        result["slow"] = True  # it runs on the processor, in most of the memory: the advice says so
+    if kind != "chat" and _without_card(hardware):
+        result["onProcessor"] = True  # no time is known for such a computer: the Studios say that it will be slow
     return result
 
 
@@ -573,8 +711,12 @@ def best_fit_variant_id(
     fits comfortably, not the smallest), then the faster, then the smaller; for image and video the
     shorter ``estimatedGenerationSeconds``, then the smaller, then the id.
     """
-    # A territory-limited row (D-76) is never recommended, even after the user confirmed it.
-    fitting = [v for v in variants if (v.get("fit") or {}).get("status") == "fits" and not v.get("territoryGate")]
+    from backend_service.helpers.engine_presence import cannot_be_installed
+
+    # A territory-limited row (D-76) is never recommended, even after the user confirmed it, nor one whose engine is
+    # missing and cannot be installed from the app (M1).
+    fitting = [v for v in variants if (v.get("fit") or {}).get("status") == "fits" and not v.get("territoryGate")
+               and not cannot_be_installed(v)]
     if not fitting:
         return None
     # A row that must be converted from full-precision weights first is a fallback: the

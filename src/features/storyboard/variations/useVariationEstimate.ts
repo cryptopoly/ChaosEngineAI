@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { estimateStoryboardBatch } from "../../../api";
 import type { StoryboardEstimate } from "../../../api/storyboard";
+import { useSdcppChanges } from "../../../hooks/useSdcppInstall";
 import { ESTIMATE_DEBOUNCE_MS } from "../useProjectEstimate";
 import type { VariationRequest } from "./variationsLogic";
 
@@ -17,6 +18,7 @@ export interface VariationEstimate {
 export function useVariationEstimate(projectId: string, revision: number, request: VariationRequest | null): VariationEstimate {
   const [state, setState] = useState<VariationEstimate>({ estimate: null, loading: request !== null });
   const key = request ? JSON.stringify(request) : "";
+  const engineChanges = useSdcppChanges();
   useEffect(() => {
     if (!request || request.shotIds.length === 0) {
       setState({ estimate: null, loading: false });
@@ -33,6 +35,6 @@ export function useVariationEstimate(projectId: string, revision: number, reques
       live = false;
       clearTimeout(timer);
     };
-  }, [projectId, revision, key]); // request is read through key
+  }, [projectId, revision, key, engineChanges]); // request is read through key
   return state;
 }

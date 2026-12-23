@@ -47,7 +47,7 @@ export function OverviewStep({ story, project, timeline, deps, render, onOpenSho
         <TimeTable rows={rows} noLength={!loading && seconds === null} loading={times === null} planned={planned?.shots} referencesLeft={referencesLeft(project)} draftSize={draftClipSize(times?.draftClips ?? null, guide?.quality)} fullSize={{ width: d.width, height: d.height }} musicModel={d.musicModel ?? null} />
         <FilmSoFar story={story} project={project} timeline={timeline} render={render} onOpenShot={(shotId) => onOpenShot(shotId)} quality={guide?.quality} />
         <ModelsCard story={story} project={project} imageModels={deps.imageModels} videoModels={deps.videoModels} chat={deps.chat ?? {}}
-          onOpenAppTab={deps.onOpenAppTab} openRequest={settingsRequest} adviceNotice />
+          onOpenAppTab={deps.onOpenAppTab} openRequest={settingsRequest} ready={ready} adviceNotice />
       </div>
     </div>
   );

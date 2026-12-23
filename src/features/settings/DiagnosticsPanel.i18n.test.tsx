@@ -33,6 +33,7 @@ vi.mock("../../api", () => ({
 vi.mock("../videotools/VideoToolsRow", () => ({ VideoToolsRow: () => null }));
 vi.mock("./AcceleratorsBoostPack", () => ({ AcceleratorsBoostPack: () => null }));
 vi.mock("./LlamaCudaPanel", () => ({ LlamaCudaPanel: () => null }));
+vi.mock("./SdcppPanel", () => ({ SdcppPanel: () => null }));
 vi.mock("./VllmPanel", () => ({ VllmPanel: () => null }));
 vi.mock("./WslBridgePanel", () => ({ WslBridgePanel: () => null }));
 

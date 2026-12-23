@@ -38,7 +38,7 @@ job waits for a running agent job (the progress panel says "Waiting for an agent
 | Tool | What it does |
 |---|---|
 | `system_status` | Free memory, platform and the whole job queue: each entry has kind, source, label, position, and an `estimatedSeconds` / `estimatedStartInSeconds` taken from the model catalogue (labelled estimated: a first run is slower). |
-| `recommend_models` | For `image`, `video`, `voice`, `stt` or `music`, the best models **not installed** that fit this machine, with size and gated / non-commercial flags. The agent tells you what to download. |
+| `recommend_models` | For `image`, `video`, `voice`, `stt` or `music`, the best models **not installed** that fit this machine, with size and gated / non-commercial flags. The agent tells you what to download. When no image or video model fits comfortably, it names the smallest one you can still try, after ticking Run anyway in the Studio. |
 | `list_models` | Installed models with id, size, fit, size limits and frame rules. |
 | `list_voices` | Voices that are ready, with language. |
 | `generate_image` | Prompt, model, size, steps, seed, optional `reference_images` and `image_strength`. Returns a job id. Sizes are snapped to what the model supports; corrections appear in the job notes. |

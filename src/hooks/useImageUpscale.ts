@@ -9,6 +9,7 @@ import type { ImageGenerationRunInfo } from "../components/ImageGenerationModal"
 import { withNewOutputs } from "../features/image/galleryActions";
 import { upscaleSourceOf, type ImageUpscaleSource } from "../features/image/upscaleLogic";
 import type { ImageOutputArtifact, ImageRuntimeStatus, ImageUpscaleStatus } from "../types";
+import { useSdcppChanges } from "./useSdcppInstall";
 
 export interface ImageUpscaleDeps {
   activeImageDownloads: Record<string, DownloadStatus>;
@@ -33,7 +34,8 @@ export function useImageUpscale(deps: ImageUpscaleDeps) {
   const [statusError, setStatusError] = useState<string | null>(null);
   const download = status ? deps.activeImageDownloads[status.model.repo] : undefined;
 
-  // Read again when a download of the upscaler ends, so Download turns into Upscale without reopening.
+  // Read again when a download of the upscaler or an install of its engine ends, so the dialog goes on without reopening.
+  const engineChanges = useSdcppChanges();
   useEffect(() => {
     if (!open) return undefined;
     let stale = false;
@@ -49,7 +51,7 @@ export function useImageUpscale(deps: ImageUpscaleDeps) {
     return () => {
       stale = true;
     };
-  }, [open, download?.state]);
+  }, [open, download?.state, engineChanges]);
 
   /** Open the dialog on a saved picture, or empty so a file can be picked. */
   function openUpscale(artifact?: ImageOutputArtifact) {

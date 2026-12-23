@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { estimateStoryboardBatch } from "../../api";
 import type { StoryboardEstimate } from "../../api/storyboard";
+import { useSdcppChanges } from "../../hooks/useSdcppInstall";
 import type { StoryboardBatchWhat } from "../../types";
 import { ESTIMATE_DEBOUNCE_MS } from "./useProjectEstimate";
 
@@ -20,6 +21,7 @@ export function useShotEstimates(
 ): ShotEstimates {
   const [estimates, setEstimates] = useState<ShotEstimates>({});
   const key = kinds.join(",");
+  const engineChanges = useSdcppChanges();
   useEffect(() => {
     if (!enabled || kinds.length === 0) {
       setEstimates({});
@@ -39,6 +41,6 @@ export function useShotEstimates(
       live = false;
       clearTimeout(timer);
     };
-  }, [projectId, revision, shotId, key, enabled]); // kinds is read through key
+  }, [projectId, revision, shotId, key, enabled, engineChanges]); // kinds is read through key
   return estimates;
 }

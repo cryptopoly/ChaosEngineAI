@@ -31,7 +31,7 @@ export function videoMenuItems(t: TFn, state: VideoMenuState, actions: VideoMenu
       id: "load",
       label: t("videoStudio.actions.loadIntoMemory", { defaultValue: "Load into memory" }),
       onSelect: () => actions.preload(selected),
-      disabled: state.videoBusy || !state.realGenerationAvailable,
+      disabled: state.videoBusy || !state.realGenerationAvailable || Boolean(selected.engineMissing),
     });
   }
   if (state.selectedLoaded) {

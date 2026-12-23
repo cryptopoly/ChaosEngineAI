@@ -19,6 +19,7 @@ from backend_service.helpers.huggingface import (
 from backend_service.inference import GenerationResult, LoadedModelInfo, StreamChunk, _resolve_gguf_path
 from backend_service.state import ChaosEngineState, _spawn_snapshot_download
 from backend_service.helpers.discovery import _discover_local_models
+from tests.storyboard_fixtures import on_a_mac
 
 TEST_API_TOKEN = "test-api-token"
 
@@ -386,6 +387,7 @@ class ChaosEngineBackendTests(unittest.TestCase):
             return_value=(64.0, 10.0),  # 64 GB available, 10% pressure
         )
         self._memory_patch.start()
+        on_a_mac(self)  # what a model needs depends on the computer too
 
     def test_chat_generate_answers_400_when_the_conversation_exceeds_the_context(self):
         from backend_service.helpers.request_guards import RequestNotUsable

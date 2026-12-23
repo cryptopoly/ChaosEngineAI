@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "빠르고 균형 잡힘 — 20-30 단계"
+        "hint": "빠르고 균형 잡힘"
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "재생을 위한 초당 프레임. 24는 시네마틱, 30은 더 부드럽습니다. 생성 비용에는 영향을 미치지 않습니다 — 클립이 재생되는 속도에만 영향을 미칩니다.",
       "steps": "단계",
-      "stepsTooltip": "디노이징 단계 — 모델이 노이즈를 이미지로 정리하기 위해 수행하는 패스 수. 더 많음 = 더 선명하고 일관성 있지만 선형적으로 느림. 20은 초안 품질, 30은 표준, 50+는 수익 감소가 있는 고품질입니다.",
+      "stepsTooltip": "디노이징 단계 — 모델이 노이즈를 이미지로 정리하기 위해 수행하는 패스 수. 더 많음 = 더 선명하고 일관성 있지만 선형적으로 느림. 각 모델은 제작자가 쓰는 단계 수에서 시작합니다.",
       "guidance": "가이던스",
       "guidanceTooltip": "모델이 프롬프트를 얼마나 강하게 따르는지. 너무 낮음 = 프롬프트 무시; 너무 높음 = 경직되거나 왜곡된 출력. 권장: LTX-Video ≈ 3, Wan ≈ 5, HunyuanVideo ≈ 6. 프롬프트의 '네거티브' 방향은 위의 네거티브 프롬프트에서 옵니다.",
       "guidanceLtxWarning": "LTX-Video는 flow-matching 모델입니다 — CFG가 ~3.5를 초과하면 과포화되고 흐릿한/무지개색 출력이 생성됩니다. 가장 깔끔한 결과를 위해 3으로 낮추세요.",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "초안",
-        "sub": "20단계"
+        "label": "초안"
       },
       "standard": {
-        "label": "표준",
-        "sub": "30단계"
+        "label": "표준"
       },
       "high": {
-        "label": "높음",
-        "sub": "40단계"
-      },
-      "max": {
-        "label": "최대",
-        "sub": "50단계"
+        "label": "높음"
       }
     },
     "sound": {
@@ -542,10 +535,14 @@
       "appleMlx": "Apple Silicon(MLX)",
       "cpuDetected": "CPU(감지됨)",
       "gpu": "GPU",
-      "gpuDetected": "GPU(감지됨)"
+      "gpuDetected": "GPU(감지됨)",
+      "vulkan": "Vulkan 그래픽"
     },
     "ltx2": {
       "engineMessage": "이 모델은 Apple GPU에서 자체 MLX 엔진(ltx-2-mlx)으로 실행되며 소리도 함께 만듭니다."
+    },
+    "sdcpp": {
+      "engineMessage": "이 모델은 stable-diffusion.cpp에서 실행됩니다."
     },
     "lipSync": {
       "title": "립싱크용 보컬",
@@ -605,7 +602,8 @@
       "useSettings": "설정 사용",
       "empty": "만든 클립이 여기에 표시됩니다. 프롬프트를 입력하고 비디오 생성을 누르세요.",
       "emptyNoModel": "비디오 모델을 설치하면 만든 클립이 여기에 표시됩니다.",
-      "modelNotInstalled": "{name}이(가) 이 클립을 만들었지만 설치되어 있지 않아 설정이 적용되지 않았습니다."
+      "modelNotInstalled": "이 클립을 만든 {name}이(가) 설치되어 있지 않아 설정이 적용되지 않았습니다. 비디오 > 모델에서 찾아보세요.",
+      "modelNeedsEngine": "이 클립을 만든 {name}에는 {engine} 엔진이 필요하지만 설치되어 있지 않습니다. 비디오 스튜디오에서 이 모델을 선택하면 엔진을 설치할 수 있습니다."
     }
   },
   "imageGallery": {
@@ -645,7 +643,8 @@
   "savedPictures": {
     "gone": "만들 때 사용한 {names}을(를) 이 컴퓨터에서 더 이상 찾을 수 없습니다. 다른 설정은 양식에 입력했지만 결과는 달라집니다.",
     "goneNoVariation": "새 이미지를 만들지 않았습니다. 이 이미지에 사용한 {names}을(를) 이 컴퓨터에서 더 이상 찾을 수 없습니다. 다른 설정은 양식에 입력했습니다.",
-    "modelNotUsable": "이 이미지를 만든 {name}이(가) 설치되어 있지 않거나 여기서 실행할 수 없어 설정이 적용되지 않았습니다."
+    "modelNotInstalled": "이 이미지를 만든 {name}이(가) 설치되어 있지 않아 설정이 적용되지 않았습니다. 이미지 > 모델에서 찾아보세요.",
+    "modelNeedsEngine": "이 이미지를 만든 {name}에는 {engine} 엔진이 필요하지만 설치되어 있지 않습니다. 이미지 스튜디오에서 이 모델을 선택하면 엔진을 설치할 수 있습니다."
   },
   "videoGallery": {
     "subtitle": {
@@ -1528,7 +1527,9 @@
     "gated": "내려받기 전에 Hugging Face에서 약관에 동의하세요.",
     "extraLeftOut": "{max, plural, other {처음 #장만 사용됩니다. 이 모델은 그 이상 받지 않습니다.}}",
     "endLeftOut": "{model}은(는) 클립을 이미지로 끝낼 수 없으므로 끝 이미지는 제외됩니다.",
-    "removeEndPicture": "끝 이미지 제거"
+    "removeEndPicture": "끝 이미지 제거",
+    "slow": "그래픽 카드 없이도 작동하지만 느립니다.",
+    "tooLarge": "여기서는 너무 클 수 있음"
   },
   "sizePresets": {
     "aspect": "종횡비",
@@ -1549,6 +1550,8 @@
     "time": "약 {time}",
     "timeUnknown": "시간: 첫 실행 전에는 알 수 없음",
     "memory": "최대 {peak} / 전체 {total}",
+    "memoryPeak": "최대 {peak}",
+    "cardMemoryUnknown": "그래픽 카드의 메모리 용량을 읽을 수 없어 메모리가 부족할 수 있습니다.",
     "memoryUnknown": "메모리: 예상치 없음",
     "disk": "{size} 기록",
     "diskUnknown": "디스크: 예상치 없음",
@@ -1575,7 +1578,8 @@
     },
     "unknownChip": "예상: 첫 실행 전에는 알 수 없음",
     "scaled": "측정된 실행 결과로 추정",
-    "scaledTitle": "모델 기본 설정으로 측정한 실행 시간에서 비례 계산했습니다. 이 설정으로 측정하지는 않았습니다."
+    "scaledTitle": "모델 기본 설정으로 측정한 실행 시간에서 비례 계산했습니다. 이 설정으로 측정하지는 않았습니다.",
+    "onProcessor": "그래픽 카드가 없어 느립니다. 걸리는 시간은 알 수 없습니다"
   },
   "disclosure": {
     "options": "옵션",
@@ -2520,7 +2524,9 @@
       "actionSmallerTitle": "메모리를 덜 쓰는 더 작은 크기로 이 컷을 다시 만듭니다. 초안이 되므로 나중에 최종용으로 선택하세요.",
       "actionVideoModels": "비디오 모델 열기",
       "actionImageModels": "이미지 모델 열기",
-      "actionVideoTools": "비디오 도구 설치"
+      "actionVideoTools": "비디오 도구 설치",
+      "engineMissing": "이 컷의 모델이 실행되는 엔진이 설치되어 있지 않습니다.",
+      "modelTooLarge": "다운로드된 모델이 이 컴퓨터에는 너무 클 수 있어 '자동'이 사용하지 않습니다. 그래도 쓰려면 '개요'의 '모델'에서 선택하거나 더 작은 모델을 받으세요."
     },
     "quality": {
       "tag": "초안 {size}",
@@ -3216,6 +3222,22 @@
       "error": "확인 내용을 저장할 수 없습니다: {message}"
     }
   },
+  "waitingModel": {
+    "imageStudio": "이미지 스튜디오 열기",
+    "videoStudio": "비디오 스튜디오 열기",
+    "tooLarge": "{name}은(는) 다운로드되어 있지만 이 컴퓨터에는 너무 클 수 있습니다. 약 {need} GB가 필요하고, 여기서 모델이 쓸 수 있는 메모리는 약 {usable} GB입니다. '자동'은 이 모델을 쓰지 않습니다. 그래도 '개요'의 '모델'에서 영화에 쓰도록 선택할 수 있습니다.",
+    "alsoTooLarge": "{engine} 또한 이 컴퓨터에는 너무 클 수 있습니다. 약 {need} GB가 필요하지만 여기서 모델이 쓸 수 있는 메모리는 약 {usable} GB이므로 '자동'에서는 선택되지 않습니다.",
+    "overTotal": "{name}은(는) 다운로드되어 있지만 이 컴퓨터에서 실행할 수 없습니다. 약 {need} GB가 필요해 전체 메모리를 넘습니다. 더 작은 모델을 선택하세요.",
+    "notOffered": "이 영화가 사용하는 {name}은(는) 이 컴퓨터에서 더 이상 제공되지 않습니다. '개요'의 '모델'에서 영화에 쓸 다른 모델을 선택하세요.",
+    "notInstalled": "이 영화가 사용하는 {name}이(가) 설치되어 있지 않습니다. 설치하거나 '개요'의 '모델'에서 영화에 쓸 다른 모델을 선택하세요.",
+    "notOfferedShort": "더 이상 제공되지 않음"
+  },
+  "emptyPick": {
+    "pictures": "이 컴퓨터에 잘 맞는 이미지 모델이 없습니다.",
+    "clips": "이 컴퓨터에 잘 맞는 비디오 모델이 없습니다.",
+    "engine": "{model}은(는) 더 적은 약 {size}를 씁니다. {reason}",
+    "least": "여기서 쓸 수 있는 모델 중 {model}이(가) 메모리를 가장 적게 씁니다. 약 {size}가 필요하고, 이 컴퓨터에서 모델이 쓸 수 있는 메모리는 약 {usable}입니다."
+  },
   "runningElsewhere": {
     "title": "지금 생성 중",
     "image": "이미지",
@@ -3527,7 +3549,8 @@
     "cancelledBody": "이 업스케일을 취소했습니다. 저장된 이미지가 없습니다.",
     "cancel": "업스케일 취소",
     "madeFrom": "{width} x {height}의 {scale}배",
-    "engineMissing": null,
+    "engineMissing": "업스케일은 {engine} 엔진에서 실행되며, 이 엔진은 아직 설치되지 않았습니다.",
+    "engineNoBuild": "업스케일은 {engine}에서 실행되는데, 앱이 이 컴퓨터에 설치할 수 없습니다. {reason}",
     "engineDetails": null
   },
   "viewer": {
@@ -4070,7 +4093,8 @@
         "narratorNote": "화자가 없는 대사를 읽습니다. 각 인물의 음성은 등장인물에서 설정합니다.",
         "openVoice": "음성 모델 열기",
         "getModel": null,
-        "getModelFor": null
+        "getModelFor": null,
+        "notOffered": "{name} (더 이상 제공되지 않음)"
       },
       "time": {
         "picturesWhat": "{n, plural, other {이미지 #장}}, 컷마다 1장",
@@ -4647,5 +4671,45 @@
   "length": {
     "both": null,
     "one": null
+  },
+  "memoryRefusal": {
+    "model": "이 모델",
+    "modelTotal": "{name}: 여유 메모리가 약 {need} GB 필요하지만 이 컴퓨터의 메모리는 모두 {total} GB라서 여기서 실행할 수 없습니다. 더 작은 모델을 선택하세요.",
+    "modelFree": "{name}: 여유 메모리가 약 {need} GB 필요하지만 {free} GB만 비어 있습니다. 다른 앱을 닫거나, 다른 모델을 언로드하거나, 더 작은 모델을 선택하세요.",
+    "sizeTotal": "{name}(으)로 {width}x{height}을 만들려면 여유 메모리가 약 {need} GB 필요하지만 이 컴퓨터의 메모리는 모두 {total} GB입니다. {fitWidth}x{fitHeight} 이하로 시도하세요.",
+    "sizeFree": "{name}(으)로 {width}x{height}을 만들려면 여유 메모리가 약 {need} GB 필요하지만 {free} GB만 비어 있습니다. {fitWidth}x{fitHeight} 이하로 시도하거나 다른 앱을 닫고 모델을 언로드하세요.",
+    "sizeCard": "{name}(으)로 {width}x{height}을 만들려면 그래픽 카드에 여유 메모리가 약 {need} GB 필요하지만 {free} GB만 비어 있습니다. {fitWidth}x{fitHeight} 이하로 시도하거나 다른 앱을 닫고 모델을 언로드하세요.",
+    "low": "여유 메모리가 {free} GB뿐이며 최소 {need} GB가 필요합니다. 모델을 언로드하거나 다른 앱을 닫은 뒤 다시 시도하세요.",
+    "pressure": "이 컴퓨터의 메모리가 {percent}% 사용 중이어서 실행을 시작하지 않았습니다. 모델을 언로드하거나 다른 앱을 닫은 뒤 다시 시도하세요."
+  },
+  "memoryCheck": {
+    "caution": "이 실행에는 약 {peak} GB가 필요하며, 여기서 모델이 쓸 수 있는 메모리는 {free} GB입니다. 느릴 수 있으니 먼저 다른 앱을 닫으세요.",
+    "modelTooLarge": "이 모델은 권장 크기에서 약 {need} GB가 필요하지만 여기서 모델이 쓸 수 있는 메모리는 약 {free} GB입니다. 실패하거나 매우 느릴 수 있으니 더 작은 모델이 낫습니다.",
+    "runTooLarge": "이 설정에는 약 {peak} GB가 필요하지만 여기서 모델이 쓸 수 있는 메모리는 약 {free} GB입니다. 실패할 가능성이 큽니다. 권장 크기라면 이 모델에는 약 {need} GB가 필요합니다.",
+    "overTotal": "이 모델에는 약 {need} GB가 필요해 이 컴퓨터의 전체 메모리를 넘으므로 여기서 실행할 수 없습니다. 더 작은 모델을 선택하세요.",
+    "systemMemory": "이 모델은 그래픽 카드로 옮겨지는 동안 시스템 RAM이 약 {need} GB 필요하지만 여기서 모델이 쓸 수 있는 양은 약 {free} GB입니다. 실패하거나 매우 느릴 수 있으니 더 작은 모델이 낫습니다.",
+    "systemMemoryTotal": "이 모델은 그래픽 카드로 옮겨지는 동안 시스템 RAM이 약 {need} GB 필요해 이 컴퓨터의 용량을 넘으므로 여기서 실행할 수 없습니다. 더 작은 모델을 선택하세요."
+  },
+  "engineMissing": {
+    "named": "{name}: {reason}",
+    "notInstalled": "이 모델은 {engine} 엔진에서 실행되며, 이 엔진은 아직 설치되지 않았습니다.",
+    "manual": "이 모델은 {engine}에서 실행되며 직접 설정해야 합니다. ChaosEngineAI는 이를 설치할 수 없습니다.",
+    "notIncluded": "이 모델은 {engine}에서 실행되는데, 이 ChaosEngineAI에는 포함되어 있지 않아 여기서는 사용할 수 없습니다.",
+    "comesWithSized": "다운로드할 때 {engine} 엔진도 함께 설치됩니다(약 {size}).",
+    "comesWithSpace": "다운로드할 때 {engine} 엔진도 함께 설치됩니다({size}, 디스크 여유 공간 {space} 필요).",
+    "recommendedWaits": "여기서 추천하는 모델은 {model}입니다. {engine} 엔진에서 실행되며, 이 엔진은 아직 설치되지 않았습니다.",
+    "comesWith": "다운로드할 때 {engine} 엔진도 함께 설치됩니다.",
+    "status": "{engine} 엔진이 설치되지 않음",
+    "needs": "{engine} 필요",
+    "alsoInstalls": "{engine}도 설치",
+    "noBuild": "이 모델은 {engine}에서 실행되는데, 앱이 이 컴퓨터에 설치할 수 없습니다. {reason}",
+    "outdated": "이 모델에는 {engine} 빌드 {needed} 이상이 필요합니다. 지금 쓰는 것은 빌드 {build}입니다.",
+    "statusOutdated": "{engine}이(가) 이 모델에는 너무 오래되었습니다",
+    "checking": "{engine} 엔진이 설치되었습니다. 앱이 지금 확인하고 있습니다…",
+    "still": "{engine} 엔진이 설치되었지만 앱이 이 모델에서 아직 찾지 못합니다. 다시 확인하거나 앱을 다시 시작하세요.",
+    "statusNotReady": "{engine} 엔진이 아직 준비되지 않음",
+    "checkAgain": "다시 확인",
+    "both": "{pictures} 및 {clips} 모델은 {engine} 엔진에서 실행되며, 이 엔진은 아직 설치되지 않았습니다.",
+    "bothNoBuild": "{pictures} 및 {clips} 모델은 {engine}에서 실행되는데, 앱이 이 컴퓨터에 설치할 수 없습니다. {reason}"
   }
 }

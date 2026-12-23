@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { estimateStoryboardBatch } from "../../../../api";
 import type { LeadReady, RestPlan, RestStepId } from "../../../../api/storyboardLead";
 import { useDialogFocus } from "../../../../hooks/useDialogFocus";
+import { useSdcppChanges } from "../../../../hooks/useSdcppInstall";
 import type { StoryboardProject } from "../../../../types";
 import type { PlanChatDeps } from "../../planChatDeps";
 import type { ProjectAppTab } from "../../ProjectShell";
@@ -17,8 +18,9 @@ import {
 } from "../overview/filmPrice";
 import { priceCandidates } from "../style/candidatesApi";
 import { formatSeconds } from "../style/flowRefsLogic";
-import { linesSecondsPer, restProblems, restRows, restVoiceNames, type RestProblem, type RestRow } from "./restLogic";
+import { linesSecondsPer, restNeeds, restProblems, restRows, restVoiceNames, type RestProblem, type RestRow } from "./restLogic";
 import { getAmbience } from "../../sound/soundApi";
+import { tooLargeText, waitingBothText, WaitingModelLine } from "../../WaitingModelHelp";
 import { useVoiceList } from "../../useVoiceList";
 import { getLinesState } from "../../voices/voicesApi";
 
@@ -37,7 +39,7 @@ export interface RestDialogProps {
   /** Hours the run's renders are approved for. */
   hours: number;
   busy?: boolean;
-  onOpenAppTab?: (tab: ProjectAppTab) => void;
+  onOpenAppTab?: (tab: ProjectAppTab, search?: string) => void;
   onStart: () => void;
   onCancel: () => void;
   /** The estimate routes (tests). */
@@ -135,6 +137,7 @@ export function useRestTimes(
 ): Array<RestTime | null> | null {
   const key = rows.map((row) => `${row.step}.${row.work.kind}`).join(",");
   const [priced, setPriced] = useState<{ key: string; times: Array<RestTime | null> } | null>(null);
+  const engineChanges = useSdcppChanges();
   useEffect(() => {
     if (loading) return;
     let live = true;
@@ -144,8 +147,8 @@ export function useRestTimes(
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- priced once a project revision
-  }, [project.id, project.revision, key, loading]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- priced once a project revision, and when an engine came
+  }, [project.id, project.revision, key, loading, engineChanges]);
   return priced?.key === key ? priced.times : null;
 }
 
@@ -153,6 +156,16 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
   const { t } = useTranslation("studio");
   const dialog = useRef<HTMLDivElement>(null);
   useDialogFocus(dialog, { onEscape: onCancel });
+  // A button that goes away while it has the keyboard (Install, once it is done) hands it on: to Start, or to the heading
+  // until Start is possible.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const start = useRef<HTMLButtonElement>(null);
+  const focused = useRef<Element | null>(null);
+  useEffect(() => {
+    const has = document.activeElement;
+    const gone = focused.current !== null && !focused.current.isConnected && (has === null || has === document.body);
+    if (gone || (has !== null && has === heading.current)) (start.current && !start.current.disabled ? start : heading).current?.focus();
+  });
   const { planned, loading } = usePlannedShots(project);
   const musicSeconds = filmMusicSeconds(project, planned);
   const rows = useMemo(() => restRows(rest, project, musicSeconds), [rest, project, musicSeconds]);
@@ -165,6 +178,12 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
   const problems = restProblems(rows, {
     chatLoaded: Boolean(chat.loadedChatModel), chatInstalled: chatModels.length, preferredChat: writerChoice?.label ?? null, ready,
   });
+  // Pictures and clips can wait for the same program: the line for the clips then says it for both.
+  const waits = problems.filter((p) => p.kind === "waiting");
+  const sharing = waits.length === 2 && waitingBothText(waits[0].model, waits[1].model) ? waits[0] : null;
+  const needs = restNeeds(rows);
+  // Chosen for the film although it is probably too large here: used, with the Studios' warning.
+  const tooLarge = (ready?.lines ?? []).filter((entry) => entry.tooLarge && entry.id !== "music" && needs[entry.id]);
   const line = (id: "pictures" | "clips" | "music") => ready?.lines.find((l) => l.id === id)?.model ?? null;
   const none = t("flow.rest.dialog.none", { defaultValue: "none" });
   // The voices and the sound model, when the steps left speak lines or make ambience (polish review M8).
@@ -239,6 +258,9 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
       : t("flow.rest.dialog.estimated", { defaultValue: "about {time}, estimated", time: formatSeconds(time.seconds) });
   }
 
+  // The words alone are an alert: an Install button's progress, read out with every figure, would drown them.
+  const say = (words: string) => <span role="alert">{words}</span>;
+
   /** What a row makes, in a word, for the steps the total leaves out. */
   function partName(row: RestRow): string {
     switch (row.work.kind) {
@@ -268,11 +290,11 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
     ) : null;
     switch (p.kind) {
       case "noWriter":
-        return <>{t("flow.rest.dialog.noWriter", { defaultValue: "No chat model is installed. The writer needs one." })} {get("chat-models", t("flow.rest.dialog.getWriter", { defaultValue: "Get a chat model" }))}</>;
+        return <>{say(t("flow.rest.dialog.noWriter", { defaultValue: "No chat model is installed. The writer needs one." }))} {get("chat-models", t("flow.rest.dialog.getWriter", { defaultValue: "Get a chat model" }))}</>;
       case "writerNotLoaded":
         return (
           <>
-            {t("flow.rest.dialog.writerNotLoaded", { defaultValue: "The writer is not loaded." })}{" "}
+            {say(t("flow.rest.dialog.writerNotLoaded", { defaultValue: "The writer is not loaded." }))}{" "}
             {writerChoice && chat.onLoadChatModel ? (
               <button type="button" className="secondary-button" onClick={() => void chat.onLoadChatModel?.(writerChoice.key)}>
                 {t("flow.rest.dialog.load", { defaultValue: "Load {model}", model: writerChoice.label })}
@@ -281,18 +303,21 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
           </>
         );
       case "noPictures":
-        return <>{t("flow.rest.dialog.noPictures", { defaultValue: "No picture model is installed." })} {get("image-models", t("flow.rest.dialog.getPictures", { defaultValue: "Get a picture model" }))}</>;
+        return <>{say(t("flow.rest.dialog.noPictures", { defaultValue: "No picture model is installed." }))} {get("image-models", t("flow.rest.dialog.getPictures", { defaultValue: "Get a picture model" }))}</>;
       case "noClips":
-        return <>{t("flow.rest.dialog.noClips", { defaultValue: "No clip model is installed." })} {get("video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" }))}</>;
+        return <>{say(t("flow.rest.dialog.noClips", { defaultValue: "No clip model is installed." }))} {get("video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" }))}</>;
+      case "waiting":
+        return <WaitingModelLine model={p.model} kind={p.media} pictures={p.media === "video" ? sharing?.model : undefined} onOpenAppTab={onOpenAppTab} />;
     }
   }
 
   const title = t("flow.doTheRest", { defaultValue: "Do the rest for me" });
   return (
     <div className="modal-overlay" onMouseDown={(event) => event.target === event.currentTarget && onCancel()}>
-      <div ref={dialog} className="modal-content flow-rest-dialog" role="dialog" aria-modal="true" aria-labelledby="flow-rest-dialog-title" data-testid="rest-dialog">
+      <div ref={dialog} className="modal-content flow-rest-dialog" role="dialog" aria-modal="true" aria-labelledby="flow-rest-dialog-title" data-testid="rest-dialog"
+        onFocus={(event) => { focused.current = event.target; }} onBlur={() => { focused.current = null; }}>
         <div className="modal-header">
-          <h3 id="flow-rest-dialog-title">{title}</h3>
+          <h3 id="flow-rest-dialog-title" ref={heading} tabIndex={-1}>{title}</h3>
         </div>
         <div className="modal-body">
           {rows.length === 0 ? (
@@ -335,9 +360,12 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
                   hours,
                 })}
               </p>
+              {tooLarge.map((entry) => (
+                <p key={entry.id} className="callout warning" role="note">{tooLargeText(entry.tooLarge!, entry.model)}</p>
+              ))}
               {problems.length ? (
-                <ul className="flow-rest-dialog__problems" role="alert">
-                  {problems.map((p) => <li key={p.kind}>{problem(p)}</li>)}
+                <ul className="flow-rest-dialog__problems">
+                  {problems.filter((p) => p !== sharing).map((p) => <li key={p.kind === "waiting" ? p.media : p.kind}>{problem(p)}</li>)}
                 </ul>
               ) : null}
             </>
@@ -348,7 +376,7 @@ export function RestDialog({ project, rest, stepNames, ready, chat, hours, busy 
             {t("storyboard.cancel", { defaultValue: "Cancel" })}
           </button>
           {rows.length ? (
-            <button type="button" className="primary-button" disabled={busy || problems.length > 0} onClick={onStart}
+            <button ref={start} type="button" className="primary-button" disabled={busy || problems.length > 0} onClick={onStart}
               data-autofocus={problems.length ? undefined : ""}>
               {t("flow.rest.dialog.start", { defaultValue: "Start" })}
             </button>

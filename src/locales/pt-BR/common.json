@@ -1549,6 +1549,56 @@
     "reinstall": "Reinstalar",
     "title": "Versão CUDA para modelos de chat (NVIDIA)"
   },
+  "sdcpp": {
+    "buildYourself": "Se você tem o código-fonte do app, {script} compila o stable-diffusion.cpp.",
+    "bundled": "Em uso: {path}.",
+    "cancel": "Cancelar",
+    "cancelled": "A instalação foi cancelada. Ao instalar de novo, o download continua de onde parou.",
+    "description": "Cria imagens e clipes com os modelos GGUF, como o Qwen-Image 2.1, e amplia imagens. A versão vem dos lançamentos do próprio projeto no GitHub.",
+    "error": {
+      "archive": "Não foi possível descompactar o download.",
+      "checksum": "O arquivo baixado não é o que este app espera, então não foi usado.",
+      "disk": "Não há espaço livre suficiente no disco. Libere espaço e tente de novo.",
+      "library": "Falta no seu sistema Linux uma biblioteca necessária. Instale-a e tente de novo.",
+      "network": "O download falhou. Verifique sua conexão com a internet e tente de novo: ele continua de onde parou.",
+      "noGpu": "Ele iniciou, mas não encontrou nenhuma placa de vídeo que possa usar. Atualize o driver de vídeo e tente de novo.",
+      "other": "A instalação falhou.",
+      "start": "Foi baixado, mas não inicia neste computador.",
+      "visualCpp": "O Windows precisa do Microsoft Visual C++ Redistributable (x64) para isso. Instale-o pelo site da Microsoft e tente de novo."
+    },
+    "install": "Instalar ({size})",
+    "installed": "Instalada: versão {build}.",
+    "installedOlder": "Instalada: versão {build}. A versão certa para este app é a {pinned}; a instalada é usada até você atualizar.",
+    "notInstalled": "Não instalado. Até lá, esses modelos e a ampliação de imagens não funcionam.",
+    "own": "Em uso: sua própria compilação em {path}.",
+    "ownBroken": "Sua própria compilação em {path} não inicia neste computador, então o app não a usa. Ela fica onde está.",
+    "ownOutdated": "Em uso: sua própria compilação {build} em {path}. Alguns modelos precisam de uma mais nova. Instale a versão {pinned} e o app passa a usá-la; a sua fica onde está.",
+    "phase": {
+      "cancelling": "Cancelando…",
+      "checking": "Verificando se funciona neste computador…",
+      "downloading": "Baixando: {done} de {total}",
+      "unpacking": "Descompactando…"
+    },
+    "progress": "Progresso da instalação do stable-diffusion.cpp",
+    "reason": {
+      "linuxArm": "Não há uma versão pronta para Linux em ARM.",
+      "linuxTooOld": "A versão pronta precisa de um sistema Linux mais novo: glibc 2.39, como no Ubuntu 24.04, Debian 13 ou Fedora 40.",
+      "macIntel": "O app só instala a versão pronta em Macs com Apple Silicon, e só quando o próprio app não está rodando pelo Rosetta.",
+      "macTooOld": "A versão pronta precisa do macOS 26 ou mais recente.",
+      "noVulkanLinux": "A versão pronta precisa da biblioteca Vulkan, que não foi encontrada. É o pacote libvulkan1 no Ubuntu e no Debian, e vulkan-loader no Fedora.",
+      "noVulkanWindows": "A versão pronta precisa de um driver de vídeo com Vulkan, e nenhum foi encontrado. Instale ou atualize o driver da sua placa de vídeo.",
+      "unsupported": "Não há uma versão pronta para este computador.",
+      "windowsArm": "Não há uma versão pronta para Windows em ARM."
+    },
+    "remove": "Remover a versão baixada",
+    "removePartial": "Excluir o download incompleto",
+    "retry": "Tentar de novo ({size})",
+    "space": "Baixa {size} e precisa de {space} de espaço livre no disco.",
+    "started": "Instalando o stable-diffusion.cpp.",
+    "title": "stable-diffusion.cpp",
+    "unusedBuild": "Há uma versão baixada no disco, mas o app não consegue usá-la: ela está danificada ou não inicia neste computador. Instale de novo ou remova.",
+    "update": "Atualizar ({size})"
+  },
   "terms": {
     "title": "Termos de uso",
     "intro": "Leia isto antes de começar.",

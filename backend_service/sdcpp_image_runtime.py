@@ -22,11 +22,13 @@ and dispatches accordingly.
 from __future__ import annotations
 
 import io
+import math
 import os
 import platform
 import re
 import subprocess
 import tempfile
+import threading
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -45,15 +47,18 @@ _RUNTIME_LABEL = "stable-diffusion.cpp"
 
 
 def missing_binary_message() -> str:
-    """Why there is no ``sd`` to run, and how to get one on this machine (FU-612).
+    """That there is no ``sd`` to run, and how to get one on this machine (FU-612, D0297).
 
     No folder names or slashes: the Storyboard error scrubber would cut them down to a stub.
     """
-    build = "build-sdcpp.ps1" if os.name == "nt" else "build-sdcpp.sh"
-    return (
-        "stable-diffusion.cpp binary not staged. Run the "
-        f"{build} script in the scripts folder, or set CHAOSENGINE_SDCPP_BIN to an existing sd binary."
-    )
+    from backend_service.helpers.engine_presence import can_install
+
+    installable, how = can_install("sdcpp")
+    if not installable:
+        build = "build-sdcpp.ps1" if os.name == "nt" else "build-sdcpp.sh"
+        how += (f" If you have the app's source code, run the {build} script in its scripts folder, or set "
+                "CHAOSENGINE_SDCPP_BIN to an existing sd program.")
+    return f"stable-diffusion.cpp is not installed. {how}"
 
 
 # Repos sd.cpp's image lane supports natively. The Wan 2.1/2.2 video
@@ -134,25 +139,47 @@ def reference_image_limit(repo: str) -> int:
 _MIN_SD_BUILDS: dict[str, int] = {
     "leejet/Ideogram-4.6-dev-GGUF": 1218,
 }
-_SD_BUILD_CACHE: dict[tuple[str, int, int], int | None] = {}
+_SD_START_TIMEOUT_S = 20
+_SD_ASK_AGAIN_S = 600
+# File -> (ask again after, exit code, build).
+_SD_BUILD_CACHE: dict[tuple[str, int, int, int], tuple[float, int | None, int | None]] = {}
+_SD_START_LOCK = threading.Lock()
+
+
+def _sd_version(binary: Path) -> tuple[int | None, int | None]:
+    """What ``sd --version`` does: its exit code (None when it did not answer in time, 126 when the system does not start
+    it) and the build it names ("version master-1243-999f489"), or None. A program is started once per file, also when
+    requests come together. One that the system does not start is tried again, so making it executable is noticed; one
+    that did not answer is asked again after a while, since the computer may only have been busy."""
+    from backend_service.sdcpp_release import run_program
+
+    try:
+        stat = binary.stat()
+        key = (str(binary), stat.st_size, int(stat.st_mtime), stat.st_mode)
+        with _SD_START_LOCK:  # the others wait for the answer of the first
+            if key not in _SD_BUILD_CACHE or _SD_BUILD_CACHE[key][0] < time.monotonic():
+                try:
+                    done = run_program(binary, "--version", _SD_START_TIMEOUT_S)
+                except subprocess.TimeoutExpired:
+                    _SD_BUILD_CACHE[key] = (time.monotonic() + _SD_ASK_AGAIN_S, None, None)
+                else:
+                    match = re.search(r"version master-(\d+)-", done.stdout + done.stderr)
+                    _SD_BUILD_CACHE[key] = (math.inf, done.returncode, int(match.group(1)) if match else None)
+            return _SD_BUILD_CACHE[key][1:]
+    except OSError:
+        return 126, None
 
 
 def sd_build_number(binary: Path) -> int | None:
-    """The build in ``sd --version`` ("version master-1243-999f489"); None when it does not say. Read once per file."""
-    try:
-        stat = binary.stat()
-    except OSError:
-        return None
-    key = (str(binary), stat.st_size, int(stat.st_mtime))
-    if key not in _SD_BUILD_CACHE:
-        try:
-            done = subprocess.run([str(binary), "--version"], capture_output=True, text=True, errors="replace",
-                                  timeout=20, check=False)
-            match = re.search(r"version master-(\d+)-", done.stdout + done.stderr)
-        except (OSError, subprocess.SubprocessError):
-            match = None
-        _SD_BUILD_CACHE[key] = int(match.group(1)) if match else None
-    return _SD_BUILD_CACHE[key]
+    """The build in ``sd --version``; None when it does not say."""
+    return _sd_version(binary)[1]
+
+
+def sd_starts(binary: Path) -> bool | None:
+    """False when the program cannot run here: not executable, of another system, a library missing, or a crash at its
+    start. None when it did not answer in time. A build too old to know ``--version`` counts as running."""
+    code = _sd_version(binary)[0]
+    return None if code is None else 0 <= code < 126
 
 
 def outdated_binary_message(binary: Path, repo: str, model_name: str) -> str | None:
@@ -161,11 +188,16 @@ def outdated_binary_message(binary: Path, repo: str, model_name: str) -> str | N
     build = sd_build_number(binary) if needed else None
     if not needed or build is None or build >= needed:
         return None
-    script = "update-sdcpp.ps1" if os.name == "nt" else "update-sdcpp.sh"
-    return (
-        f"{model_name} needs stable-diffusion.cpp build {needed} or newer, and this one is build {build}. "
-        f"Run the {script} script in the scripts folder to update it."
-    )
+    from backend_service import sdcpp_release
+    from backend_service.helpers.engine_presence import can_install
+
+    source, _path = sdcpp_release.resolve() or (None, None)
+    if source != "bundled" and can_install("sdcpp")[0]:  # an install does not replace the one CHAOSENGINE_SDCPP_BIN names
+        how = "Press Install or Update in Settings > Accelerators."
+    else:
+        script = "update-sdcpp.ps1" if os.name == "nt" else "update-sdcpp.sh"
+        how = f"Run the {script} script in the scripts folder to update it."
+    return f"{model_name} needs stable-diffusion.cpp build {needed} or newer, and this one is build {build}. {how}"
 
 
 def _fetch_file(repo: str, filename: str) -> str:
@@ -199,26 +231,10 @@ def _is_sdcpp_image_repo(repo: str | None) -> bool:
 
 
 def _resolve_sd_binary() -> Path | None:
-    """Resolve the staged ``sd`` binary path. Same lookup order as
-    ``sdcpp_video_runtime._resolve_sd_binary`` — the image and video
-    lanes share the same binary.
-    """
-    env_path = os.environ.get("CHAOSENGINE_SDCPP_BIN")
-    if env_path:
-        candidate = Path(env_path)
-        if candidate.exists():
-            return candidate
+    """The ``sd`` program to run (``sdcpp_release.resolve`` has the order), the same for pictures and clips."""
+    from backend_service.sdcpp_release import resolve_program
 
-    # Windows has no HOME in a normal session and names the binary ``sd.exe`` (found on the RTX 4090, 2026-11-19:
-    # only CHAOSENGINE_SDCPP_BIN located a Windows build).
-    home = os.environ.get("HOME") or os.environ.get("USERPROFILE")
-    if home:
-        for name in ("sd.exe", "sd"):
-            managed = Path(home) / ".chaosengine" / "bin" / name
-            if managed.exists():
-                return managed
-
-    return None
+    return resolve_program()
 
 
 class SdCppImageEngine:

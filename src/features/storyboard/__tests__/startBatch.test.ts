@@ -16,7 +16,7 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 /** Records a start at once, as the backend does, and answers it after `answerMs`. A start at an old revision is refused. */
 function backend(answerMs: number[], runs: Run[] = []) {
   let revision = 5;
-  const payload = () => ({ project: { id: "p1", name: "Film", revision, batches: [...runs], shots: [] }, timeline: { total: 0 }, guide: null });
+  const payload = () => ({ project: { id: "p1", name: "Film", revision, batches: [...runs], defaults: {}, shots: [] }, timeline: { total: 0 }, guide: null });
   api.getStoryboardProject.mockImplementation(async () => payload());
   api.getStoryboardBatch.mockImplementation(async (_id: string, batchId: string) => ({ batch: runs.find((r) => r.id === batchId), revision, progress: null }));
   api.startStoryboardBatch.mockImplementation(async (_id: string, body: { revision: number }) => {
@@ -74,12 +74,12 @@ describe("starts while the run in front of them saves what it makes", () => {
     let revision = 5;
     let conflicts = 0;
     api.getStoryboardProject.mockImplementation(async () =>
-      ({ project: { id: "p1", name: "Film", revision, batches: [...runs], shots: [] }, timeline: { total: 0 }, guide: null }));
+      ({ project: { id: "p1", name: "Film", revision, batches: [...runs], defaults: {}, shots: [] }, timeline: { total: 0 }, guide: null }));
     api.startStoryboardBatch.mockImplementation(async (_id: string, body: { revision: number | null }) => {
       await wait(150); // a slow backend: the run saves while the request is on its way
       if (body.revision !== null && body.revision !== revision) { // asked again without one, it is started as things are
         conflicts += 1;
-        throw new StoryboardRevisionConflict("changed", { id: "p1", name: "Film", revision, batches: [...runs], shots: [] } as never);
+        throw new StoryboardRevisionConflict("changed", { id: "p1", name: "Film", revision, batches: [...runs], defaults: {}, shots: [] } as never);
       }
       const made = { id: `b${runs.length + 1}`, state: runs.length > 0 ? "queued" : "running", results: [] };
       runs.push(made);
@@ -124,7 +124,7 @@ describe("starts while the run in front of them saves what it makes", () => {
     let revision = 5;
     api.startStoryboardBatch.mockImplementation(async () => {
       revision += 1;
-      throw new StoryboardRevisionConflict("changed", { id: "p1", name: "Film", revision, batches: [], shots: [] } as never);
+      throw new StoryboardRevisionConflict("changed", { id: "p1", name: "Film", revision, batches: [], defaults: {}, shots: [] } as never);
     });
     const hook = mountHook(() => useStoryboard(true, "p1"));
     await vi.advanceTimersByTimeAsync(10);

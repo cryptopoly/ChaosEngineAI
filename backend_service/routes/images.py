@@ -249,6 +249,15 @@ def image_library(request: Request) -> dict[str, Any]:
 def download_image_model(request: Request, body: DownloadModelRequest) -> dict[str, Any]:
     state = request.app.state.chaosengine
     _require_territory(repo=body.repo)
+    from backend_service.catalog import IMAGE_MODEL_FAMILIES
+    from backend_service.helpers.engine_presence import download_refused
+
+    refused = download_refused([
+        row for family in IMAGE_MODEL_FAMILIES for row in family["variants"]
+        if body.repo == (row.get("nunchakuRepo") or row["repo"])
+    ])
+    if refused:
+        raise HTTPException(status_code=409, detail=refused)
     # A Nunchaku variant downloads under its pack repo; the base repo's text encoders and VAE come along.
     if _nunchaku_variant_for_pack(body.repo) is not None:
         return {
@@ -366,7 +375,7 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
     # and can wedge the desktop entirely. A model that is not resident yet
     # must also fit in free memory. Gate failure (psutil error) never
     # blocks legitimate work; logged + skipped.
-    def memory_refusal(credit_gb: float = 0.0) -> tuple[dict[str, Any] | None, float, float]:
+    def memory_refusal(credit_gb: float = 0.0, run_anyway: bool = False) -> tuple[dict[str, Any] | None, float, float]:
         """The gate now, or with ``credit_gb`` more counted as free (what the chat model would give back)."""
         from backend_service.helpers.images import _find_image_variant_by_repo
         from backend_service.helpers.memory_gate import (
@@ -376,6 +385,7 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
             gate_image_generation,
             model_memory_gb,
             snapshot_memory_signals,
+            total_memory_gb,
         )
         from backend_service.helpers.render_need import image_terms
 
@@ -403,28 +413,31 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
             **image_terms(variant, render_width, render_height, resident=resident),
             size_available_gb=adjusted["size_available_gb"],
             reuse_resident=adjusted["reuse"],
+            total_gb=total_memory_gb(),
+            run_anyway=run_anyway,
         )
         return refused, available_gb, pressure_percent
 
     refusal = None
     available_gb = pressure_percent = 0.0
     try:
-        refusal, available_gb, pressure_percent = memory_refusal()
+        refusal, available_gb, pressure_percent = memory_refusal(run_anyway=body.runAnyway)
     except Exception as gate_exc:
         state.add_log("images", "warning", f"Memory gate skipped: {gate_exc}")
-    # B1462: a project's or an agent's render gets the memory the chat model holds, unless both fit comfortably.
+    # B1462: a project's or an agent's render gets the memory the chat model holds, unless both fit comfortably. A yes
+    # to a run that is short of memory does not change that, so the chat model still steps aside for it.
     from backend_service.helpers.chat_room import make_room
 
     if make_room(state, lambda credit: memory_refusal(credit)[0], need_gb=_whole_need(variant, body)):
-        refusal, available_gb, pressure_percent = memory_refusal()
+        refusal, available_gb, pressure_percent = memory_refusal(run_anyway=body.runAnyway)
     if refusal is not None:
         state.add_log(
             "images", "warning",
             f"Memory gate refused image gen: {refusal['code']} "
             f"(avail={available_gb:.1f} GB, pressure={pressure_percent:.0f}%).",
         )
-        raise HTTPException(status_code=503, detail=localized_detail(request, refusal["message"]))
-    from backend_service.image_runtime import ImageRuntimeUnavailableError
+        raise HTTPException(status_code=503, detail={**localized_detail(request, refusal["message"]), "say": refusal["say"]})
+    from backend_service.image_runtime import CpuLoadRefused, ImageRuntimeUnavailableError
 
     try:
         artifacts, runtime = _generate_image_artifacts(body, variant, state.image_runtime)
@@ -448,6 +461,12 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
         # No real runtime for this model: say what to install or download, and save nothing (D0166).
         state.add_log("images", "warning", f"Image generation refused for {variant.get('name')}: {exc}")
         raise HTTPException(status_code=409, detail=localized_detail(request, str(exc))) from None
+    except CpuLoadRefused as exc:
+        state.add_log("images", "warning", f"Image generation refused for {variant.get('name')}: {exc}")
+        raise HTTPException(
+            status_code=503,
+            detail={**localized_detail(request, str(exc)), "say": {**exc.say, "name": variant.get("name")}},
+        ) from None
     except Exception as exc:
         from backend_service.helpers.video_runtime_diagnostics import (
             diagnose_diffusers_lazy_import_error,

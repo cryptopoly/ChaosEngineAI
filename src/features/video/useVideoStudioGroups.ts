@@ -157,13 +157,13 @@ export function useVideoStudioGroups(p: VideoStudioTabProps, m: VideoStudioModel
         reset: () => p.onVideoFastPreviewChange(false),
       },
       {
-        shown: sampler,
+        shown: !m.fixedSteps,
         changed: p.videoSteps !== defaultSteps,
         text: p.videoSteps !== defaultSteps && labelValue(t("videoStudio.fields.steps", { defaultValue: "Steps" }), p.videoSteps),
         reset: () => p.onVideoStepsChange(defaultSteps),
       },
       {
-        shown: sampler && defaultGuidance != null,
+        shown: !m.fixedSteps && defaultGuidance != null,
         changed: defaultGuidance != null && p.videoGuidance !== defaultGuidance,
         text: defaultGuidance != null && p.videoGuidance !== defaultGuidance
           && labelValue(t("videoStudio.fields.guidance", { defaultValue: "Guidance" }), p.videoGuidance),

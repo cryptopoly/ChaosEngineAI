@@ -50,11 +50,16 @@ test("the prompt and Generate are on screen at 1400 x 920, with one status line 
 });
 
 test("sizes this computer cannot run are not offered, and one line says why", async ({ page }) => {
-  await mockVideoStudio(page, { host: "pc", installed: [WAN_SMALL], clips: 0, vramGb: 12 });
+  await mockVideoStudio(page, { host: "pc", installed: [WAN_SMALL], clips: 0, vramGb: 16 });
   await openStudio(page);
 
   const sizes = page.getByRole("group", { name: "Resolution" }).locator(".preset-pill");
   await expect(sizes.first()).toBeVisible();
+  // At the model's own 4 s every size it makes fits; for 8 s the largest needs more than the card has.
+  await expect(page.getByTestId("video-fit-note")).toHaveText("This model does not make larger sizes.");
+  const short = await sizes.locator(".preset-pill-label").allTextContents();
+  await page.getByRole("group", { name: "Length" }).getByRole("button", { name: /^8/ }).click();
+  await expect(sizes).toHaveCount(short.length - 1);
   const labels = await sizes.locator(".preset-pill-label").allTextContents();
   expect(labels).toContain("SD");
   expect(labels).not.toContain("4K");
@@ -67,6 +72,12 @@ test("sizes this computer cannot run are not offered, and one line says why", as
     await expect(page.getByText("Likely to crash the backend")).toHaveCount(0);
   }
   await expect(page.getByText("Your clips show here. Write a prompt and press Generate video.")).toBeVisible();
+});
+
+test("a model over the card's memory: the warning gives the figure Video Models shows", async ({ page }) => {
+  await mockVideoStudio(page, { host: "pc", installed: [WAN_SMALL], clips: 0, vramGb: 12 });
+  await openStudio(page);
+  await expect(page.locator(".video-studio")).toContainText("This model needs about 14 GB at its recommended size, and a model can use about 12 GB here.");
 });
 
 test("closed groups show a summary, and Reset puts the values back", async ({ page }) => {
@@ -149,7 +160,7 @@ test("Use settings switches to the model that made the clip, and says so when th
   await prompt.fill("my own prompt");
 
   await page.getByRole("button", { name: "Use settings" }).click();
-  await expect(page.locator(".video-studio__result-note")).toContainText("Wan 2.2 TI2V 5B made this clip and is not installed");
+  await expect(page.locator(".video-studio__result-note")).toContainText("Wan 2.2 TI2V 5B, which made this clip, is not installed");
   await expect(prompt).toHaveValue("my own prompt");
   await expect(picker).toHaveValue(WAN_SMALL);
 

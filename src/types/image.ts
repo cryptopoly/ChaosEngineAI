@@ -72,11 +72,16 @@ export interface ImageModelVariant {
   /** ``mflux`` or ``sdcpp`` for variants that run outside the diffusers
    * pipeline; absent for diffusers. */
   engine?: string | null;
+  /** What stable-diffusion.cpp computes on here (``mps``, ``cuda``, ``vulkan``, ``cpu``), on the rows that run on it. */
+  engineDevice?: string | null;
   /** False when the variant's engine has no guidance / negative-prompt input; the Studio hides it. */
   acceptsGuidance?: boolean;
-  /** Distilled or few-step rows: the steps and guidance the Studio starts from when the row is picked (FU-472). */
+  /** The steps and guidance the model's authors ask for: what the Studio starts from when the row is picked (FU-472). */
   defaultSteps?: number | null;
   cfgOverride?: number | null;
+  /** The quality presets of the row, from its own count; and whether its engine sets steps and guidance itself (M4). */
+  stepPresets?: import("../utils/stepPresets").StepPresets | null;
+  fixedSteps?: boolean;
   /** Reference images the variant takes (0 = none). 1 = a start image with a strength; more = edit / re-draw. */
   maxReferenceImages?: number;
   acceptsNegativePrompt?: boolean;
@@ -141,6 +146,8 @@ export interface ImageModelVariant {
   pictureInput?: import("./advice").PictureInput;
   /** The jobs this row is the recommended (or the much faster) pick for on this computer. */
   advice?: import("./advice").ModelAdvicePick[];
+  /** Set while the program this row runs on is not installed (M1). */
+  engineMissing?: import("./advice").EngineMissing | null;
   /** Settings that work best for this model on this machine (Studio panel). */
   recommendedSettings?: RecommendedSettings | null;
   /** Largest allowed edge in px for this model; the Studio inputs clamp to it (default 4096). */
@@ -228,6 +235,7 @@ export interface ImageUpscaleStatus {
   installed: boolean;
   engineAvailable: boolean;
   engineReason?: string | null;
+  engineMissing?: import("./advice").EngineMissing | null;
   maxOutputPixels: number;
   maxOutputSide: number;
 }
@@ -276,6 +284,8 @@ export interface ImageGenerationPayload {
   /** FU-024: FP8 layerwise casting (CUDA SM 8.9+ Ada/Hopper/Blackwell).
    * Halves transformer VRAM. No-op on non-CUDA / pre-Ada GPUs. */
   fp8LayerwiseCasting?: boolean;
+  /** The person's "Run anyway" for this one run: the backend's memory estimate then does not stop it. */
+  runAnyway?: boolean;
 }
 
 export interface ImageRuntimeStatus {

@@ -13,7 +13,7 @@
  *   seed". Its reference pictures replace the form's (none clears them);
  *   the promise gives them, or null when one is no longer on disk. When
  *   the model that made it cannot be used here the form is left alone and
- *   the page says so: another model would make another picture.
+ *   the page says why: another model would make another picture.
  * * ``withNewOutputs`` — the gallery's list with just-made pictures first:
  *   a run answers with its own pictures only, never the whole list.
  * * ``deleteArtifact`` — DELETE the saved output, prune the in-flight
@@ -46,8 +46,8 @@ import { savedPictures } from "./savedPictures";
 type RatioPresetId = (typeof IMAGE_RATIO_PRESETS)[number]["id"];
 
 interface HydrateDeps {
-  /** The model that made the picture can be used here now (``imageVariantUsable``). */
-  makerUsable: boolean;
+  /** Why the model that made the picture cannot be used here now (``makerUnusableText``), or null when it can. */
+  makerUnusable: string | null;
   setSelectedImageModelId: (id: string) => void;
   setImagePrompt: (text: string) => void;
   setImageNegativePrompt: (text: string) => void;
@@ -74,13 +74,8 @@ export async function hydrateFormFromArtifact(
   randomizeSeed: boolean,
   deps: HydrateDeps,
 ): Promise<InputImage[] | null> {
-  if (!deps.makerUsable) {
-    deps.setError(
-      i18next.t("studio:savedPictures.modelNotUsable", {
-        name: artifact.modelName,
-        defaultValue: "{name}, which made this picture, is not installed or cannot run here, so its settings were not applied.",
-      }),
-    );
+  if (deps.makerUnusable) {
+    deps.setError(deps.makerUnusable);
     return null;
   }
   deps.setSelectedImageModelId(artifact.modelId);

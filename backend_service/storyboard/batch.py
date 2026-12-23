@@ -54,7 +54,7 @@ from backend_service.storyboard import batch_turn, clip_lines, clip_sound, deps,
 from backend_service.storyboard.deps import clip_outdated
 from backend_service.storyboard.failure import classify
 from backend_service.storyboard.models import (MAX_BATCHES, MAX_TAKES, BatchRecord, BatchResult, ClipLook, ClipSpeech, Project,
-                                               Shot, Take, new_id)
+                                               RunAnyway, Shot, Take, new_id)
 from backend_service.storyboard.store import LIVE_BATCHES, ProjectStore, RevisionConflict, StoreError
 from backend_service.storyboard.variations import VARIATIONS
 
@@ -65,11 +65,14 @@ MakeClip = Callable[[Shot, Project, "Path | None"], GenResult]
 # ``stillWidth`` ... ``clipFps``: the size each half was made at (``quality.py``; ``width`` / ``height`` are the last half's).
 # ``stillClock`` / ``clipClock``: "slot" when that time started once the heavy slot was held (older times may include
 # the wait in the queue; the estimate prefers these). ``stillRefs``: how many reference pictures the still was made with.
+# ``stillSteps`` / ``clipSteps``: the steps that half really ran, left out when its engine did not say (``steps`` alone
+# is the still's, from before each half had its own). None of these is in the fingerprint.
 _SETTING_KEYS = ("model", "seed", "steps", "width", "height", "frames", "fps", "guidance", "stillSeconds", "clipSeconds",
                  "stillModel", "clipModel", "stillSeed", "clipSeed", "style", "cast", "castNote",
-                 "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock", "stillRefs")
+                 "stillWidth", "stillHeight", "clipWidth", "clipHeight", "clipFps", "stillClock", "clipClock", "stillRefs",
+                 "stillSteps", "clipSteps")
 # What a clip-only take keeps of the still, the style and cast it went in with among them (B1512: deps.fingerprint).
-_STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs", "style", "cast", "castNote",
+_STILL_KEYS = ("stillModel", "stillSeed", "stillWidth", "stillHeight", "stillRefs", "stillSteps", "style", "cast", "castNote",
                *deps.STILL_NOTES)
 KEEP_BATCHES = 20
 _OPEN_STATES = ("queued", "running", "paused")  # a record still waiting, making or resumable: never pruned
@@ -223,7 +226,8 @@ def put_media(folder: Path, shot: Shot, take: Take, kind: str, path: Path, info:
     src = media.resolve_source(str(path), {"image"} if kind == "still" else {"video"})
     rel = f"media/{shot.id}/{take.id}/{kind}{src.suffix.lower()}"
     digest = media.ingest(folder, src, rel)
-    settings = {**take.settings, **_clean_settings(info.get("settings") or {})}
+    replaced = ("steps", "stillSteps") if kind == "still" else ("clipSteps",)  # never the count of the half this replaces
+    settings = {**{k: v for k, v in take.settings.items() if k not in replaced}, **_clean_settings(info.get("settings") or {})}
     if kind == "still":
         take.still, take.hashes = rel, {**take.hashes, "still": digest}
     else:
@@ -295,6 +299,7 @@ class Batch:
         self.make_still, self.make_clip, self.unload = make_still, make_clip, unload
         self.last_frame, self.stop_running = last_frame, stop_running
         self.shot_ids, self.force = shot_ids, force
+        self.run_anyway: tuple[RunAnyway, ...] = ()  # the person's "Run anyway", this run only
         # Passes (S6): drafts are made at ``draft_sizes`` ({"still"|"clip": (w, h)}); a final pass uses the quality model.
         self.draft, self.draft_sizes, self.final_image_model = draft, dict(draft_sizes or {}), final_image_model
         self.draft_image_model = draft_image_model  # a draft still uses this (fast) model when set, else the project's
@@ -448,6 +453,7 @@ class Batch:
                     self._shot_pass[shot_id] = shot.active().renderPass  # type: ignore[union-attr]
             draft = all(r.draft for r in results if r.state == "queued") if self.variation else bool(self.draft)
             record = BatchRecord(id=self.id, what=self.what, force=self.force, draft=draft,  # type: ignore[arg-type]
+                                 runAnyway=list(self.run_anyway),
                                  state="queued" if batch_turn.busy(self.project_id) else "running",
                                  createdAt=time.time(), results=results)
             kept = keep_records(p.batches + [record], p)

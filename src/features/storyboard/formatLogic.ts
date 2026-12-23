@@ -1,10 +1,11 @@
 /**
  * Pure rules for a project's format (D-64): aspect ratio, resolution, frame rate and the export upscale,
- * and the fit hint shown per choice. The hint reuses the Video Studio's memory estimate and the
- * catalog's per-model size and frame-rate rows; nothing here is a number of its own. No React here so
+ * and the fit hint shown per choice. The hint reuses the Video Studio's memory check, so the model's own figure from
+ * the Models page (M25), and the catalog's size and frame-rate rows; nothing here is a number of its own. No React here so
  * the rules are unit-tested directly.
  */
 import type { StoryboardExportPreset, StoryboardResolution, StoryboardResolutionLabel, StoryboardUpscale, VideoModelVariant } from "../../types";
+import { defaultNumFramesFor } from "../../hooks/videoStateDefaults";
 import { assessVideoGenerationSafety } from "../../utils/videos";
 
 export const ASPECTS: StoryboardExportPreset[] = ["16:9", "9:16", "1:1", "4:5", "3:4"];
@@ -140,7 +141,7 @@ export function resolutionFit(
     width: run.width,
     height: run.height,
     numFrames: Math.max(8, Math.round(HINT_CLIP_SECONDS * fps)),
-    device: ctx.device,
+    device: model.engineDevice ?? ctx.device,
     deviceMemoryGb: ctx.deviceMemoryGb,
     baseModelFootprintGb: model.sizeGb,
     runtimeFootprintGb: model.runtimeFootprintGb,
@@ -149,9 +150,12 @@ export function resolutionFit(
     runtimeFootprintCpuGb: model.runtimeFootprintCpuGb,
     repo: model.repo,
     otherResidentGb: ctx.residentGb,
+    fit: model.fit,
+    recommendedResolution: model.recommendedResolution,
+    recommendedFrames: defaultNumFramesFor(model.defaultDurationSeconds),
     skipAttentionEstimate: Boolean(model.runtime?.toLowerCase().includes("ltx-2-mlx")),
   });
-  const level: FitLevel = safety.exceedsDevice ? "wontfit" : safety.riskLevel === "safe" ? "safe" : "tight";
+  const level: FitLevel = safety.riskLevel === "danger" ? "wontfit" : safety.riskLevel === "safe" ? "safe" : "tight";
   return { level, modelSize: capped, peakGb: safety.estimatedPeakGb };
 }
 

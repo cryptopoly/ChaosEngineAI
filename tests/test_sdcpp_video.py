@@ -113,7 +113,8 @@ class SdCppResolveBinaryTests(unittest.TestCase):
             self.assertIsNone(_resolve_sd_binary())
 
     def test_returns_env_path_when_set(self):
-        with patch.dict(os.environ, {}, clear=False):
+        with patch.dict(os.environ, {}, clear=False), \
+             patch("backend_service.sdcpp_image_runtime.sd_starts", return_value=True):
             tmp = Path(__import__("tempfile").gettempdir()) / "sdcpp-test-binary"
             tmp.write_text("")
             try:
@@ -193,7 +194,7 @@ class SdCppEngineGenerateTests(unittest.TestCase):
         ):
             with self.assertRaises(RuntimeError) as ctx:
                 engine.generate(config)
-        self.assertIn("not staged", str(ctx.exception).lower())
+        self.assertIn("not installed", str(ctx.exception).lower())
 
     def test_generate_raises_for_unsupported_repo(self):
         engine = SdCppVideoEngine()

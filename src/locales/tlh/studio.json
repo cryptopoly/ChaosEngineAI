@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "nom, motlh, 20-30 mIw"
+        "hint": null
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "lup mIllogh mI' cha'lu'DI'. 24 mIllogh vIH 'a' rur, 30 Hab law'. chenmoHghach poH choHbe', Do cha'ghach neH choH.",
       "steps": "mIw",
-      "stepsTooltip": "noise teqmeH mIw. mIw 'ar lo' yab noise teqtaHvIS. law' = Huv law' 'ej ngaD law', 'ach QIt law'. 20 ghItlh nap, 30 motlh, 50+ patlh jen 'ach Dub puS.",
+      "stepsTooltip": null,
       "guidance": "guidance",
       "guidanceTooltip": "QInlIj tlha' yab HoS 'ar. 'eS = QIn buSHa'; jen = mIllogh ngaD law' pagh Duy'. chup: LTX-Video ≈ 3, Wan ≈ 5, HunyuanVideo ≈ 6. junnISbogh Doch QIn Qo' Dungvo' ghoS.",
       "guidanceLtxWarning": "flow-matching yab 'oH LTX-Video'e'. CFG ~3.5 Dung = Doqqu' 'ej Huvbe' / rItlh law'. 3 yIlo' vaj QaQ law'.",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "ghItlh nap",
-        "sub": "20 mIw"
+        "label": "ghItlh nap"
       },
       "standard": {
-        "label": "motlh",
-        "sub": "30 mIw"
+        "label": "motlh"
       },
       "high": {
-        "label": "jen",
-        "sub": "40 mIw"
-      },
-      "max": {
-        "label": "'aqroS",
-        "sub": "50 mIw"
+        "label": "jen"
       }
     },
     "sound": {
@@ -542,10 +535,14 @@
       "appleMlx": "Apple Silicon (MLX)",
       "cpuDetected": "CPU (tu'lu'ta')",
       "gpu": "GPU",
-      "gpuDetected": "GPU (tu'lu'ta')"
+      "gpuDetected": "GPU (tu'lu'ta')",
+      "vulkan": null
     },
     "ltx2": {
       "engineMessage": "MLX jonta' le'Daj (ltx-2-mlx) lo' yabvam Apple GPUDaq, wab je."
+    },
+    "sdcpp": {
+      "engineMessage": null
     },
     "lipSync": {
       "title": null,
@@ -605,7 +602,8 @@
       "useSettings": null,
       "empty": null,
       "emptyNoModel": null,
-      "modelNotInstalled": null
+      "modelNotInstalled": null,
+      "modelNeedsEngine": null
     }
   },
   "imageGallery": {
@@ -645,7 +643,8 @@
   "savedPictures": {
     "gone": null,
     "goneNoVariation": null,
-    "modelNotUsable": null
+    "modelNotInstalled": null,
+    "modelNeedsEngine": null
   },
   "videoGallery": {
     "subtitle": {
@@ -1528,7 +1527,9 @@
     "gated": null,
     "extraLeftOut": null,
     "endLeftOut": null,
-    "removeEndPicture": null
+    "removeEndPicture": null,
+    "slow": null,
+    "tooLarge": null
   },
   "sizePresets": {
     "aspect": "chen",
@@ -1549,6 +1550,8 @@
     "time": "{time} loQ",
     "timeUnknown": "poH: wa'DIch chu'pa' Sovbe'lu'",
     "memory": "'aqroS {peak}, Hoch {total}",
+    "memoryPeak": null,
+    "cardMemoryUnknown": null,
     "memoryUnknown": "qawHaq: noHlu'be'",
     "disk": "{size} ghItlh",
     "diskUnknown": "polmeH Daq: noHlu'be'",
@@ -1575,7 +1578,8 @@
     },
     "unknownChip": "noH: wa'DIch chu'pa' Sovbe'lu'",
     "scaled": null,
-    "scaledTitle": null
+    "scaledTitle": null,
+    "onProcessor": null
   },
   "disclosure": {
     "options": "wIvmey",
@@ -2520,7 +2524,9 @@
       "actionSmallerTitle": null,
       "actionVideoModels": null,
       "actionImageModels": null,
-      "actionVideoTools": null
+      "actionVideoTools": null,
+      "engineMissing": null,
+      "modelTooLarge": null
     },
     "quality": {
       "tag": null,
@@ -3216,6 +3222,22 @@
       "error": null
     }
   },
+  "waitingModel": {
+    "imageStudio": null,
+    "videoStudio": null,
+    "tooLarge": null,
+    "alsoTooLarge": null,
+    "overTotal": null,
+    "notOffered": null,
+    "notInstalled": null,
+    "notOfferedShort": null
+  },
+  "emptyPick": {
+    "pictures": null,
+    "clips": null,
+    "engine": null,
+    "least": null
+  },
   "runningElsewhere": {
     "title": null,
     "image": null,
@@ -3528,6 +3550,7 @@
     "cancel": null,
     "madeFrom": null,
     "engineMissing": null,
+    "engineNoBuild": null,
     "engineDetails": null
   },
   "viewer": {
@@ -4070,7 +4093,8 @@
         "narratorNote": null,
         "openVoice": null,
         "getModel": null,
-        "getModelFor": null
+        "getModelFor": null,
+        "notOffered": null
       },
       "time": {
         "picturesWhat": null,
@@ -4647,5 +4671,45 @@
   "length": {
     "both": null,
     "one": null
+  },
+  "memoryRefusal": {
+    "model": null,
+    "modelTotal": null,
+    "modelFree": null,
+    "sizeTotal": null,
+    "sizeFree": null,
+    "sizeCard": null,
+    "low": null,
+    "pressure": null
+  },
+  "memoryCheck": {
+    "caution": null,
+    "modelTooLarge": null,
+    "runTooLarge": null,
+    "overTotal": null,
+    "systemMemory": null,
+    "systemMemoryTotal": null
+  },
+  "engineMissing": {
+    "named": null,
+    "notInstalled": null,
+    "manual": null,
+    "notIncluded": null,
+    "comesWithSized": null,
+    "comesWithSpace": null,
+    "recommendedWaits": null,
+    "comesWith": null,
+    "status": null,
+    "needs": null,
+    "alsoInstalls": null,
+    "noBuild": null,
+    "outdated": null,
+    "statusOutdated": null,
+    "checking": null,
+    "still": null,
+    "statusNotReady": null,
+    "checkAgain": null,
+    "both": null,
+    "bothNoBuild": null
   }
 }

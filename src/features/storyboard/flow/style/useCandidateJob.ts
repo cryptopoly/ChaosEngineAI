@@ -3,8 +3,9 @@
  * again whenever a picture lands, so the tiles fill in one by one), cancel it, and pick up a job that was already
  * running when the step opened. The price of the next go is read for the time line.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { requestStoryboardCandidates } from "../../../../api";
+import { useSdcppChanges } from "../../../../hooks/useSdcppInstall";
 import type { StoryboardCandidateJob } from "../../../../types";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { cancelCandidateJob, getCandidateJob, listCandidateJobs, priceCandidates, type CandidatePrice } from "./candidatesApi";
@@ -20,6 +21,8 @@ export interface UseCandidateJob {
   /** `ref`: the reference, when it was made just now. */
   start: (count: number, prompt: string, ref?: string) => Promise<boolean>;
   cancel: () => Promise<void>;
+  /** The person's "Run anyway" for the priced model at the priced size, when it is probably too large; another needs its own. */
+  runAnyway: { accepted: boolean; accept: (yes: boolean) => void };
 }
 
 function message(err: unknown): string {
@@ -77,8 +80,9 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
     };
   }, [active, jobId, projectId]);
 
-  // The price of the next go (model, size, time); read again when the count or a finished job changes it.
+  // The price of the next go (model, size, time); read again when the count, a finished job or an engine changes it.
   const finished = job && !active ? job.id : null;
+  const engineChanges = useSdcppChanges();
   useEffect(() => {
     if (!refId) return;
     let live = true;
@@ -88,7 +92,13 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
     return () => {
       live = false;
     };
-  }, [projectId, refId, count, finished]);
+  }, [projectId, refId, count, finished, engineChanges]);
+
+  const [yes, setYes] = useState<string | null>(null);
+  const named = price?.tooLarge && price.model
+    ? JSON.stringify({ kind: "image", model: price.model, width: price.width, height: price.height }) : null;
+  const accepted = named !== null && yes === named;
+  const accept = useCallback((on: boolean) => setYes(on ? named : null), [named]);
 
   const start = useCallback(
     async (n: number, prompt: string, ref = refId) => {
@@ -96,18 +106,20 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
       asking.current = true;
       setError(null);
       try {
-        const answer = await requestStoryboardCandidates(projectId, { refId: ref, count: n, prompt });
+        const answer = await requestStoryboardCandidates(projectId, { refId: ref, count: n, prompt, ...(accepted ? { runAnyway: JSON.parse(named!) } : {}) });
         made.current = 0;
         setJob(answer.job);
         return true;
       } catch (err) {
         setError(message(err));
+        // Refused for its model: the price says which one and why, in the app's language.
+        priceCandidates(projectId, ref, n).then(setPrice, () => undefined);
         return false;
       } finally {
         asking.current = false;
       }
     },
-    [projectId, refId],
+    [projectId, refId, accepted, named],
   );
 
   const cancel = useCallback(async () => {
@@ -119,5 +131,5 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
     }
   }, [projectId, jobId]);
 
-  return { job, active, error, price, start, cancel };
+  return { job, active, error, price, runAnyway: useMemo(() => ({ accepted, accept }), [accepted, accept]), start, cancel };
 }

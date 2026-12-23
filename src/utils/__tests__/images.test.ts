@@ -176,17 +176,14 @@ describe("imageDiscoverMemoryEstimate()", () => {
     expect(result!.estimatedPeakGb).toBeGreaterThan(0);
   });
 
-  it("uses live core weight metadata ahead of stale catalog size", () => {
-    const result = imageDiscoverMemoryEstimate({
-      ...baseVariant,
-      coreWeightsGb: 10,
-      sizeGb: 23.7,
-    });
+  it("uses the catalogue's size, and the Hub's sum of every weights file only without one (M3)", () => {
+    const estimate = (sizeGb: number) => imageDiscoverMemoryEstimate({ ...baseVariant, coreWeightsGb: 10, sizeGb });
 
-    expect(result!.modelFootprintGb).toBeCloseTo(7.5, 2);
+    expect(estimate(23.7)!.modelFootprintGb).toBeCloseTo(23.7 * 0.75, 2);
+    expect(estimate(0)!.modelFootprintGb).toBeCloseTo(7.5, 2);
   });
 
-  it("accounts for FLUX GGUF text encoders and MPS runtime overhead", () => {
+  it("accounts for the text encoders and VAE a FLUX GGUF loads with", () => {
     const result = imageDiscoverMemoryEstimate({
       ...baseVariant,
       id: "black-forest-labs/FLUX.1-dev-gguf-q4km",
@@ -200,10 +197,8 @@ describe("imageDiscoverMemoryEstimate()", () => {
     });
 
     expect(result).not.toBeNull();
-    expect(result!.modelFootprintGb).toBeCloseTo(41.3, 1);
-    expect(result!.estimatedPeakGb).toBeGreaterThan(42);
-    expect(result!.estimatedPeakGb).toBeLessThan(45);
-    expect(result!.label).toMatch(/^~43 GB @ 1024×1024$/);
+    // M3: 6.8 GB of transformer, 9.9 GB of text encoders and VAE, 4.5 GB to work in; not one computer's 43 GB.
+    expect(result!.modelFootprintGb).toBeCloseTo(21.2, 1);
   });
 
   it("prefers host-specific runtime footprint metadata when present", () => {
@@ -276,7 +271,7 @@ describe("assessImageGenerationSafety() for mflux and sd.cpp", () => {
       width: 1024, height: 1024, device: "mps", deviceMemoryGb: 64,
       baseModelFootprintGb: 6.9, repo: "city96/FLUX.1-schnell-gguf", ggufFile: "flux1-schnell-Q4_K_S.gguf",
     });
-    expect(result.modelFootprintGb).toBeCloseTo(6.9 + 34.5, 1);
+    expect(result.modelFootprintGb).toBeCloseTo(6.9 + 14.4, 1);
   });
 
   it("grows the fused-attention estimate with pixel count", () => {
@@ -286,6 +281,24 @@ describe("assessImageGenerationSafety() for mflux and sd.cpp", () => {
     }).estimatedPeakGb;
     expect(at(1024)).toBeCloseTo(16, 1);
     expect(at(2048)).toBeGreaterThan(at(1024));
+  });
+});
+
+describe("assessImageGenerationSafety() on a Vulkan build of stable-diffusion.cpp (D0297)", () => {
+  const row = { width: 1024, height: 1024, engine: "sdcpp", deviceMemoryGb: 32, runtimeFootprintGb: 14.5, runtimeFootprintCpuGb: 40 };
+
+  it("is a graphics card, not the processor and not a guess, with the computer's memory as its careful budget", () => {
+    const safe = assessImageGenerationSafety({ ...row, device: "vulkan" });
+    expect(safe).toMatchObject({ effectiveDevice: "vulkan", effectiveDeviceWasInferred: false });
+    const tight = assessImageGenerationSafety({ ...row, device: "vulkan", deviceMemoryGb: 16 });
+    expect(tight.riskLevel).not.toBe("safe");
+    expect(tight.reason).toContain("this GPU");
+  });
+
+  it("says when the card's own memory is not known: an AMD or Intel card, not an NVIDIA one on Linux", () => {
+    expect(assessImageGenerationSafety({ ...row, device: "vulkan", deviceMemoryGb: null }).cardMemoryUnknown).toBe(true);
+    expect(assessImageGenerationSafety({ ...row, device: "vulkan", deviceMemoryGb: 24 }).cardMemoryUnknown).toBe(false);
+    expect(assessImageGenerationSafety({ ...row, device: "cpu", deviceMemoryGb: null }).cardMemoryUnknown).toBe(false);
   });
 });
 

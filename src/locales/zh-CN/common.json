@@ -1549,6 +1549,56 @@
     "reinstall": "重新安装",
     "title": "聊天模型的 CUDA 版本（NVIDIA）"
   },
+  "sdcpp": {
+    "buildYourself": "如果你有应用的源代码，可以用 {script} 自行构建。",
+    "bundled": "正在使用：{path}。",
+    "cancel": "取消",
+    "cancelled": "安装已取消。再次安装时，下载会从中断处继续。",
+    "description": "用 GGUF 模型（例如 Qwen-Image 2.1）生成图像和视频片段，并放大图像。构建版本来自该项目在 GitHub 上的官方发布。",
+    "error": {
+      "archive": "无法解压下载的文件。",
+      "checksum": "下载的文件与此应用预期的不一致，因此没有使用。",
+      "disk": "磁盘可用空间不足。请释放一些空间后重试。",
+      "library": "你的 Linux 系统缺少所需的库。请安装后重试。",
+      "network": "下载失败。请检查网络连接后重试，下载会从中断处继续。",
+      "noGpu": "程序已启动，但没有找到可用的显卡。请更新显卡驱动后重试。",
+      "other": "安装失败。",
+      "start": "已下载，但无法在这台电脑上启动。",
+      "visualCpp": "Windows 需要 Microsoft Visual C++ Redistributable (x64) 才能运行它。请从 Microsoft 官网安装后重试。"
+    },
+    "install": "安装（{size}）",
+    "installed": "已安装：构建 {build}。",
+    "installedOlder": "已安装：构建 {build}。此版本的应用对应构建 {pinned}；更新之前会继续使用已安装的构建。",
+    "notInstalled": "未安装。安装之前，这些模型和图像放大功能无法使用。",
+    "own": "正在使用：你自己的构建，位于 {path}。",
+    "ownBroken": "你自己的构建（{path}）无法在这台电脑上启动，因此应用不会使用它。文件会保留在原处。",
+    "ownOutdated": "正在使用：你自己的构建 {build}，位于 {path}。部分模型需要更新的构建。安装构建 {pinned} 后，应用会改用它；你自己的构建会保留在原处。",
+    "phase": {
+      "cancelling": "正在取消…",
+      "checking": "正在检查能否在这台电脑上运行…",
+      "downloading": "正在下载：{done} / {total}",
+      "unpacking": "正在解压…"
+    },
+    "progress": "stable-diffusion.cpp 的安装进度",
+    "reason": {
+      "linuxArm": "没有适用于 ARM 版 Linux 的预构建版本。",
+      "linuxTooOld": "预构建版本需要更新的 Linux 系统：glibc 2.39，例如 Ubuntu 24.04、Debian 13 或 Fedora 40。",
+      "macIntel": "应用只在搭载 Apple 芯片的 Mac 上安装预构建版本，并且应用本身不能通过 Rosetta 运行。",
+      "macTooOld": "预构建版本需要 macOS 26 或更高版本。",
+      "noVulkanLinux": "预构建版本需要 Vulkan 库，但没有找到。在 Ubuntu 和 Debian 上是 libvulkan1 软件包，在 Fedora 上是 vulkan-loader。",
+      "noVulkanWindows": "预构建版本需要支持 Vulkan 的显卡驱动，但没有找到。请安装或更新显卡驱动。",
+      "unsupported": "没有适用于这台电脑的预构建版本。",
+      "windowsArm": "没有适用于 ARM 版 Windows 的预构建版本。"
+    },
+    "remove": "移除已下载的构建",
+    "removePartial": "删除未完成的下载",
+    "retry": "重试（{size}）",
+    "space": "需下载 {size}，并需要 {space} 的磁盘可用空间。",
+    "started": "正在安装 stable-diffusion.cpp。",
+    "title": "stable-diffusion.cpp",
+    "unusedBuild": "磁盘上有已下载的构建，但应用无法使用它：它已损坏，或无法在这台电脑上启动。请重新安装或将其移除。",
+    "update": "更新（{size}）"
+  },
   "terms": {
     "title": "使用条款",
     "intro": "开始之前请先阅读。",

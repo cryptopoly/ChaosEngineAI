@@ -40,6 +40,11 @@ export interface RunEstimateStripProps {
   ack?: { checked: boolean; onChange: (checked: boolean) => void };
   /** Longer facts behind the memory figure (device, model size), shown as its tooltip. */
   memoryTitle?: string;
+  /** The run is on a graphics card whose own memory the app cannot read: ``totalGb`` is not that memory, so it is not named
+   * and nothing says that the run fits. */
+  cardMemoryUnknown?: boolean;
+  /** The model runs on the processor, where no time is known: said in the time's place, also with `hideUnknown`. */
+  onProcessor?: boolean;
   /** The run fits only without the chat model, which the app unloads for it and loads again afterwards. */
   chatUnloads?: boolean;
   action: ReactNode;
@@ -81,25 +86,33 @@ export function formatDisk(t: TFn, mb: number): string {
   return t("estimate.size.mb", { defaultValue: "{n} MB", n: Math.max(1, Math.round(mb)) });
 }
 
-export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb, totalGb, diskMb, basis, scaledFromMeasured, risk, queue, busy, ack, memoryTitle, chatUnloads, action }: RunEstimateStripProps) {
+export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb, totalGb, diskMb, basis, scaledFromMeasured, risk, queue, busy, ack, memoryTitle, cardMemoryUnknown, onProcessor, chatUnloads, action }: RunEstimateStripProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
-  const memoryBand = memoryRisk(peakGb, totalGb, risk);
+  const share = cardMemoryUnknown ? risk : memoryRisk(peakGb, totalGb, risk);
+  // The page's own judgement leads: red when it says the run may fail and never for one it says fits (a model measured
+  // to fill nearly all the memory), and no green figure beside a warning.
+  const memoryBand = risk === "danger" ? "danger" : risk === "caution" || share !== "safe" ? "caution" : "safe";
+  const memoryClass = cardMemoryUnknown && memoryBand === "safe" ? "unknown" : memoryBand;
 
   const timeText =
-    seconds == null
+    seconds == null && onProcessor
+      ? t("estimate.onProcessor", { defaultValue: "Slow without a graphics card; the time is not known" })
+      : seconds == null
       ? t("estimate.timeUnknown", { defaultValue: "Time: unknown until the first run" })
       : t("estimate.time", { defaultValue: "About {time}", time: formatDuration(tf, seconds) });
   const memoryText =
     peakGb == null || totalGb == null
       ? t("estimate.memoryUnknown", { defaultValue: "Memory: not estimated" })
+      : cardMemoryUnknown
+      ? t("estimate.memoryPeak", { defaultValue: "Peak {peak}", peak: formatGb(tf, peakGb) })
       : t("estimate.memory", { defaultValue: "Peak {peak} of {total}", peak: formatGb(tf, peakGb), total: formatGb(tf, totalGb) });
   const diskText =
     diskMb == null
       ? t("estimate.diskUnknown", { defaultValue: "Disk: not estimated" })
       : t("estimate.disk", { defaultValue: "Writes {size}", size: formatDisk(tf, diskMb) });
 
-  const showTime = !hideUnknown || seconds != null;
+  const showTime = !hideUnknown || seconds != null || onProcessor;
   const showMemory = !hideUnknown || (peakGb != null && totalGb != null);
   const showDisk = !hideUnknown || diskMb != null;
   // The separator dot hangs off the time and memory figures: the last figure shown must not carry one.
@@ -134,7 +147,7 @@ export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb,
           <span className={`run-estimate__item run-estimate__item--time${lastClass(!showMemory && !showDisk)}`}>{timeText}</span>
           ) : null}
           {showMemory ? (
-          <span className={`run-estimate__item run-estimate__item--memory run-estimate__item--${memoryBand}${lastClass(!showDisk)}`} title={memoryTitle}>
+          <span className={`run-estimate__item run-estimate__item--memory run-estimate__item--${memoryClass}${lastClass(!showDisk)}`} title={memoryTitle}>
             {memoryText}
             {memoryBand !== "safe" ? (
               <span className="sr-only">
@@ -173,6 +186,11 @@ export function RunEstimateStrip({ compactUnknown, hideUnknown, seconds, peakGb,
       {/* The live region is always mounted: a region that appears with its text already in it is not announced. */}
       <div className="run-estimate__notes" aria-live="polite">
         {queueText ? <p className="run-estimate__queue">{queueText}</p> : null}
+        {cardMemoryUnknown && peakGb != null ? (
+          <p className="run-estimate__queue">
+            {t("estimate.cardMemoryUnknown", { defaultValue: "The app cannot read how much memory your graphics card has, so this may not fit." })}
+          </p>
+        ) : null}
         {chatUnloads ? (
           <p className="run-estimate__queue">
             {t("estimate.chatUnloads", { defaultValue: "The chat model is unloaded while this renders and loaded again afterwards." })}

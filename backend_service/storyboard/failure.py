@@ -16,6 +16,9 @@ from typing import Any
 FAILURES: dict[str, tuple[str, str]] = {
     "out-of-memory": ("There was not enough free memory to make this shot at this size.", "smaller-size"),
     "model-missing": ("The model this shot needs is not installed.", "open-models"),
+    "engine-missing": ("The engine this shot's model runs on is not installed.", "open-models"),
+    "model-too-large": ("The downloaded model is probably too large for this computer, so Automatic leaves it out. Choose "
+                        "it in Project settings to use it anyway, or get a smaller one.", "open-models"),
     "lipsync-model": ("The project's video model cannot lip-sync this shot's vocal.", "open-models"),
     "download-blocked": ("The model could not be downloaded (it may need its licence accepted, or the "
                          "connection is down).", "open-models"),
@@ -46,9 +49,11 @@ _PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("download-blocked", ("gated", "accept the licence", "accept the license", "401 client error",
                           "403 client error", "connection error", "could not connect", "offline mode",
                           "failed to resolve", "max retries exceeded")),
+    ("engine-missing", (" engine, which is not installed",)),  # before "is not installed": the model itself is here
+    ("model-too-large", ("it is probably too large for this computer", "more than all the memory of this computer")),  # ``bridge_models.waiting_reason``
     ("model-missing", ("is not installed", "not installed locally", "is not an installed", "no image model is installed",
                        "no video model is installed", "unknown image model", "unknown video model",
-                       "model files are missing")),
+                       "model files are missing", "no longer offered on this computer")),
     ("size-over-cap", ("allows at most", "larger than the model", "exceeds the model", "too large for this model",
                        "maximum size")),
     ("no-prompt", ("has no still prompt", "has no motion prompt")),
@@ -56,6 +61,7 @@ _PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 
+_ENGINE = re.compile(r"It needs the (.+?) engine, which is not installed")  # ``helpers.engine_presence``'s sentence
 _DICT_MESSAGE = re.compile(r"""^\{\s*['"]message['"]:\s*(['"])(.*?)(?:\1,\s*['"](?:localized|errorKey)['"]:.*)?$""", re.DOTALL)
 
 
@@ -106,7 +112,9 @@ def describe(code: str | None) -> dict[str, str]:
 
 
 def result_failure(result: Any) -> dict[str, Any]:
-    """A failed ``BatchResult`` for the app: its shot and kind, code, sentence, action and the raw text. Results stored
-    before codes existed are classified from their text."""
+    """A failed ``BatchResult`` for the app: its shot and kind, code, sentence, action and the raw text, and for a missing
+    engine its name. Results stored before codes existed are classified from their text."""
     code = result.code or classify(result.error)
-    return {"shotId": result.shotId, "kind": result.kind, **describe(code), "error": result.error}
+    out = {"shotId": result.shotId, "kind": result.kind, **describe(code), "error": result.error}
+    engine = _ENGINE.search(result.error or "") if code == "engine-missing" else None
+    return {**out, "engine": engine.group(1)} if engine else out

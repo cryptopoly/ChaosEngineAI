@@ -61,7 +61,7 @@ STARTS = {
         routes.setup.embedding_model:start_install_embedding_model routes.setup.ffmpeg:_start routes.setup.gpu_bundle:start_install_gpu_bundle
         routes.setup.lipsync_score:install_lipsync_score routes.setup.llama_cuda:start_llama_cuda_install
         routes.setup._script_install_job:ScriptInstallJob.start routes.setup._script_install_job:run_install_script
-        routes.setup.splash:start_install routes.setup.system_install:start_job routes.setup.system_install:_run
+        routes.setup.sdcpp:install_sdcpp routes.setup.splash:start_install routes.setup.system_install:start_job routes.setup.system_install:_run
         routes.setup.tensorfold_native:start_install
         routes.setup.torch_upgrade:start_upgrade_torch routes.setup.video_upscale:install_video_upscale
         routes.setup.vllm_venv:start_install_vllm routes.setup.vllm_venv:_run routes.setup.vllm_wsl:start_install_vllm_wsl
@@ -167,6 +167,19 @@ class RunningWorkTests(unittest.TestCase):
                 record.update({"running": False} if "running" in record else {"phase": "done", "done": True})
                 with mock.patch.object(type(record_of), "to_dict", return_value=record):
                     self.assertNotIn(name, installs())
+
+    def test_every_installer_that_starts_work_has_its_record_on_the_list(self) -> None:
+        """The record that a line of ``STARTS`` promises: without it a restart ends the install without a word."""
+        started = {name.split(":")[0] for names in STARTS.values() for name in names.split() if name.startswith("routes.setup.")}
+        listed = {module.removeprefix("backend_service.") for module, _ in rw.INSTALL_JOBS.values()}
+        # ``_other_installs`` reads the records of the first; of the second each engine keeps its own.
+        self.assertEqual(started - listed, {"routes.setup.system_install", "routes.setup._script_install_job"})
+        importlib.import_module("backend_service.routes.setup")
+        from backend_service.routes.setup._script_install_job import ScriptInstallJob
+
+        engines = {job.__module__.removeprefix("backend_service.") for job in ScriptInstallJob.__subclasses__()}
+        self.assertEqual(len(engines), 4)
+        self.assertEqual(engines - listed, set())
 
     def test_a_package_installed_inside_a_request_is_seen_through_its_process(self) -> None:
         child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", "pip", "install"])

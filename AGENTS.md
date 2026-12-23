@@ -76,7 +76,8 @@ One line per tool: what it does and the arguments that matter. `*` marks a requi
 
 - `system_status`: free memory, platform, the job queue with positions and `estimatedSeconds`. Call it first.
 - `list_models`: installed models of a `kind`* with fit and limits.
-- `recommend_models`: models not installed that fit this machine (`kind`*, `limit`). You cannot download them.
+- `recommend_models`: models not installed that fit this machine (`kind`*, `limit`). You cannot download them. When none
+  is recommended, `smallest` asks for the least memory and `note` says what the person can do.
 - `list_voices`: ready text-to-speech voices with language.
 - `list_jobs`: recent jobs, newest first (`state`, `limit`).
 - `job_status`: state, progress (`step`, `totalSteps`, `phase`, `elapsedSeconds`; `etaSeconds` with `etaBasis` only when there is a basis), queue position, notes and output of one job (`job_id`*).

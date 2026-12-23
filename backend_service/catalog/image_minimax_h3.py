@@ -85,6 +85,7 @@ MINIMAX_H3_IMAGE_FAMILY: dict[str, Any] = {
             ],
             "defaultSteps": 6,
             "cfgOverride": 1.0,
+            "fixedSteps": True,  # the engine runs its own schedule, whatever the request says
             "link": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image",
             "runtime": "stable-diffusion.cpp (subprocess)",
             "styleTags": ["photoreal", "typography", "detailed", "gguf", "untested"],
@@ -93,10 +94,11 @@ MINIMAX_H3_IMAGE_FAMILY: dict[str, Any] = {
             "licence": H3_IMAGE_LICENCE,
             "sizeGb": round(_DIT_GB, 1),  # 12.7: the image download; the VAE and encoder come on the first run
             # Estimates from the file sizes, nothing measured. A unified-memory Mac holds every part at once
-            # (32.1 GB); on an NVIDIA card --offload-to-cpu keeps the weights in system RAM and moves one part
+            # (32.1 GB, and room to work); on an NVIDIA card --offload-to-cpu keeps the weights in system RAM and moves one part
             # to the GPU at a time, so the 18.2 GB encoder is the largest, plus compute buffers.
-            "runtimeFootprintGb": round(_DIT_GB + _ENCODER_GB + _VAE_GB, 1),
+            "runtimeFootprintGb": round(_DIT_GB + _ENCODER_GB + _VAE_GB + 2.0, 1),
             "runtimeFootprintCudaGb": 20.0,
+            "loadMemoryGb": round(_DIT_GB + _ENCODER_GB + _VAE_GB, 1),
             "minMemoryGb": round(_DIT_GB + _ENCODER_GB + _VAE_GB, 1),
             "footprintBasis": "estimated",
             "recommendedResolution": "1024x1024",
@@ -106,8 +108,8 @@ MINIMAX_H3_IMAGE_FAMILY: dict[str, Any] = {
                 "Commercial use above US$1 million a year, or offering it to others as a service, needs written "
                 "permission from MiniMax, and a commercial product must show \"MiniMax-H3-Image\". The first run "
                 "also fetches the MiniMax H3 text encoder (18.2 GB, shared with the MiniMax H3 video row) and the "
-                "VAE (1.2 GB). Runs a fixed six-step schedule with no guidance. Not tested by the maintainers and "
-                "not yet run on a Mac: memory is estimated from the file sizes and there is no time estimate. "
+                "VAE (1.2 GB). Runs a fixed six-step schedule with no guidance. Not tested by the "
+                "maintainers: memory is estimated from the file sizes and there is no time estimate. "
                 "Needs an sd binary with MiniMax-H3-Image support (sd.cpp b3319c0 or newer); release builds may "
                 "not include one. " + H3_IMAGE_NOTICE
             ),

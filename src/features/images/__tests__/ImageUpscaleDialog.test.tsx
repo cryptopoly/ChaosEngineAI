@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
+import { SDCPP_INSTALLABLE, SDCPP_MISSING } from "../../../components/models/__tests__/fixtures";
 import { ImageOutputCard } from "../../../components/ImageOutputCard";
 import type { ImageUpscale } from "../../../hooks/useImageUpscale";
 import type { ImageOutputArtifact, ImageUpscaleStatus } from "../../../types";
@@ -78,9 +79,17 @@ describe("ImageUpscaleDialog", () => {
     expect(startDisabled(html({ source: null }))).toBe(true);
   });
 
+  it("says that the engine is not installed yet where the app can install it, without the raw reason", () => {
+    const markup = html({ status: { ...status, engineAvailable: false, engineReason: "No sd binary.", engineMissing: SDCPP_INSTALLABLE } });
+    expect(markup).toContain("Upscaling runs on the stable-diffusion.cpp engine, which is not installed yet.");
+    expect(markup).not.toContain("No sd binary.");
+    expect(startDisabled(markup)).toBe(true);
+  });
+
   it("says why there is no engine in plain words, the raw reason under Details, and offers no download", () => {
-    const markup = html({ status: { ...status, installed: false, engineAvailable: false, engineReason: "No sd binary." } });
-    expect(markup).toContain("The upscaler&#x27;s engine is missing from this install.");
+    const markup = html({ status: { ...status, installed: false, engineAvailable: false, engineReason: "No sd binary.", engineMissing: SDCPP_MISSING } });
+    expect(markup).toContain("Upscaling runs on stable-diffusion.cpp, which the app cannot install on this computer. The ready-made build needs macOS 26 or newer.");
+    expect(markup).not.toMatch(/reinstall/i);
     expect(markup).toContain("No sd binary.");
     expect(markup).not.toContain(">Download</button>");
     expect(startDisabled(markup)).toBe(true);

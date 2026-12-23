@@ -3,13 +3,17 @@
  * catalogue recommends for a job on this computer, and the picker order that puts it first. The facts come from
  * the backend (`pictureInput` and `advice` on each catalogue row); nothing here names a model.
  */
-import type { AdviceJob, ModelAdvicePick, PictureInput } from "../../types";
+import type { AdviceJob, EngineMissing, ModelAdvicePick, PictureInput } from "../../types";
+import { engineComesWithText, engineMissingText } from "./engineText";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
 
 interface Advised {
   id: string;
   advice?: ModelAdvicePick[];
+  availableLocally?: boolean;
+  engineMissing?: EngineMissing | null;
+  fit?: { status: string } | null;
 }
 
 /** "Takes pictures: keeps a character's look (up to 4)", "Starts from a picture", "Words only: ...". */
@@ -66,13 +70,20 @@ export function recommendedFamiliesFirst<F extends { variants: Advised[] }>(fami
   return sorted.map((family, index) => ({ family, index })).sort((a, b) => weight(a.family) - weight(b.family) || a.index - b.index).map((entry) => entry.family);
 }
 
-/** A picker option's text: the name, marked when it is the recommended or the faster pick. */
+/** A picker option's text: the name, marked when it is the recommended or the faster pick, and when the model is on the
+ * disk but cannot be used until its engine is installed. */
 export function adviceOptionLabel(t: TFn, name: string, row: Advised, jobs: readonly AdviceJob[]): string {
   const pick = adviceOf(row, jobs);
-  if (pick === null) return name;
-  return pick.pick === "best"
-    ? t("advice.recommendedOption", { name, defaultValue: "{name} (recommended)" })
-    : t("advice.fasterOption", { name, defaultValue: "{name} (faster)" });
+  const label = pick === null
+    ? name
+    : pick.pick === "best"
+      ? t("advice.recommendedOption", { name, defaultValue: "{name} (recommended)" })
+      : t("advice.fasterOption", { name, defaultValue: "{name} (faster)" });
+  return row.availableLocally && row.engineMissing
+    ? `${label} · ${t("engineMissing.needs", { engine: row.engineMissing.name, defaultValue: "Needs {engine}" })}`
+    : row.availableLocally && row.fit?.status === "wont-fit"
+      ? `${label} · ${t("advice.tooLarge", { defaultValue: "Probably too large here" })}`
+      : label;
 }
 
 /** "FLUX Kommunity licence: limits commercial use." or null when the licence is open. */
@@ -83,8 +94,19 @@ export function adviceLicenceText(t: TFn, pick: ModelAdvicePick): string | null 
     : t("advice.licenceLimited", { licence: pick.licence.name, defaultValue: "{licence}: limits commercial use." });
 }
 
-/** "Accept its terms on Hugging Face before the download." for a model still to get whose files sit behind its terms. */
-export function adviceGatedText(t: TFn, pick: ModelAdvicePick): string | null {
-  if (!pick.gated || pick.installed) return null;
-  return t("advice.gated", { defaultValue: "Accept its terms on Hugging Face before the download." });
+/** " A tight fit on this computer: ..." for a pick that leaves little memory, and that it is slow without a graphics
+ * card; empty for one that fits with room to spare. */
+export function adviceFitText(t: TFn, pick: ModelAdvicePick): string {
+  if (!pick.tight) return "";
+  const tight = t("advice.tight", { defaultValue: "A tight fit on this computer: close other apps first." });
+  return ` ${tight}${pick.slow ? ` ${t("advice.slow", { defaultValue: "It works without a graphics card, but slowly." })}` : ""}`;
+}
+
+/** What to know before getting a model: its terms to accept on Hugging Face, and the engine its download brings (or,
+ * for a model on disk, the engine it still needs). Null when there is nothing to say. */
+export function adviceBeforeText(t: TFn, pick: ModelAdvicePick): string | null {
+  const gap = pick.engineMissing;
+  const engine = gap ? (pick.installed ? null : engineComesWithText(gap)) ?? engineMissingText(gap) : null;
+  const terms = pick.gated && !pick.installed ? t("advice.gated", { defaultValue: "Accept its terms on Hugging Face before the download." }) : null;
+  return [terms, engine].filter(Boolean).join(" ") || null;
 }

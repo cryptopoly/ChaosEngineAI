@@ -8,6 +8,7 @@ import { DiagnosticsRecoveryActions } from "./DiagnosticsRecoveryActions";
 import { DiagnosticsHealth, DiagnosticsSnapshotView } from "./DiagnosticsSnapshotView";
 import { formatSnapshotAsMarkdown } from "./diagnosticsMarkdown";
 import { LlamaCudaPanel } from "./LlamaCudaPanel";
+import { SdcppPanel } from "./SdcppPanel";
 import type { SystemStats } from "../../types/system";
 import { VllmPanel } from "./VllmPanel";
 import { WslBridgePanel } from "./WslBridgePanel";
@@ -206,6 +207,7 @@ export function AcceleratorsPanel({
       }
     >
       <VideoToolsRow backendOnline={backendOnline} />
+      <SdcppPanel backendOnline={backendOnline} />
       <AcceleratorsBoostPack backendOnline={backendOnline} hostSystem={hostSystem} />
       <LlamaCudaPanel backendOnline={backendOnline} />
       <VllmPanel backendOnline={backendOnline} />

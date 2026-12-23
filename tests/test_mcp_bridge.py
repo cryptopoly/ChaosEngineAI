@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from fastapi.testclient import TestClient
@@ -361,7 +362,7 @@ class McpBridgeTests(unittest.TestCase):
         self.assertEqual(missing, ["b/diffusers-row"])
         self.assertEqual(present, ["a/int4-row", "b/diffusers-row"])
         self.assertIn("is downloaded, but it cannot run here", str(refused.exception))
-        self.assertIn("Nunchaku package", str(refused.exception))
+        self.assertIn("Nunchaku engine", str(refused.exception))
 
     def test_a_downloaded_sdcpp_row_without_the_sd_binary_says_the_engine_is_missing(self):
         """The weights are on disk, so "not an installed image model" sent people to download them again."""
@@ -382,7 +383,7 @@ class McpBridgeTests(unittest.TestCase):
             with self.assertRaises(ToolError) as unknown:
                 bridge_tools._pick_variant(ctx, "image", "c/not-downloaded")
         self.assertIn("is downloaded, but it cannot run here", str(missing_engine.exception))
-        self.assertIn("binary not staged", str(missing_engine.exception))
+        self.assertIn("stable-diffusion.cpp engine, which is not installed", str(missing_engine.exception))
         self.assertIn("is not an installed image model", str(unknown.exception))
 
     def test_cancel_queued_job(self):
@@ -435,6 +436,77 @@ class ToolRoutingDescriptionTests(unittest.TestCase):
 
         self.assertIn("A poster or any single picture is generate_image, never a film project", INSTRUCTIONS)
         self.assertIn("starts empty", INSTRUCTIONS)
+
+
+class TooLargeMusicModelTests(unittest.TestCase):
+    """A music model on the disk that is too large here is said to be that, never "Nothing installed" (M1)."""
+
+    TURBO = "ACE-Step/Ace-Step1.5"
+
+    def setUp(self):
+        from backend_service.helpers import hardware_class, music
+        from backend_service.mcp_bridge import models
+
+        self.models = models
+        self.ctx = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(chaosengine=object())), request=None)
+        self.submitted = []
+        self.memory = 16.0
+        real = music.music_model_payloads
+
+        def payloads(hardware=None):
+            families = real(hardware_class.HardwareClass("apple", f"apple-{self.memory:.0f}", "Mac", self.memory, self.memory * 2 / 3))
+            for variant in (v for family in families for v in family["variants"]):
+                variant.update(availableLocally=variant["id"] == self.TURBO, missingRequires=[])
+            return families
+
+        for patch in (
+            mock.patch.object(music, "music_model_payloads", side_effect=payloads),
+            mock.patch("backend_service.music_runtime.readiness_error",
+                       side_effect=lambda v: None if v["id"] == self.TURBO else f"{v['name']} is not downloaded yet."),
+            mock.patch("backend_service.mcp_bridge.music_tools.STORE", SimpleNamespace(submit=lambda *a, **k: self.submitted.append(a[1]))),
+            mock.patch("backend_service.mcp_bridge.music_tools._submitted", side_effect=lambda job: {}),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def _make(self, **args):
+        from backend_service.mcp_bridge.music_tools import make_music
+
+        return make_music(self.ctx, {"caption": "slow piano", "instrumental": True, "seconds": 30, **args})
+
+    def test_the_agent_hears_that_it_is_too_large_and_only_a_named_one_is_used(self):
+        from backend_service.keep_going.project_state import no_music_model
+        from backend_service.mcp_bridge.tools import ToolError, list_models
+
+        for self.memory in (24.0, 32.0):
+            self.submitted.clear()
+            listed = list_models(self.ctx, {"kind": "music"})
+            self.assertEqual((listed["ids"], [row["id"] for row in listed["tooLarge"]]), ([], [self.TURBO]))
+            with self.assertRaises(ToolError) as refused:
+                self._make()
+            for reason in (listed["hint"], no_music_model(), str(refused.exception)):
+                self.assertRegex(reason, r"ACE-Step 1.5 turbo is downloaded\. It is probably too large for this computer: it takes about "
+                                         r"22.9 GB, and a model can use about [\d.]+ GB here\.")
+                self.assertNotIn("nstalled", reason)
+            self.assertEqual(self.submitted, [])
+            self._make(model=self.TURBO)
+            self.assertEqual(self.submitted, ["30 s instrumental"])
+        self.memory = 16.0  # less than the model takes: the check before the run refuses it always
+        self.submitted.clear()
+        with self.assertRaisesRegex(ToolError, "more than all the memory of this computer, so it cannot run here"):
+            self._make(model=self.TURBO)
+        self.assertEqual(self.submitted, [])
+
+    def test_one_that_fits_is_used_and_one_that_is_not_here_is_not_installed(self):
+        from backend_service.keep_going.project_state import no_music_model
+        from backend_service.mcp_bridge.tools import ToolError
+
+        self.memory = 64.0
+        self.assertIsNone(no_music_model())
+        self._make()
+        self.assertEqual(self.submitted, ["30 s instrumental"])
+        with self.assertRaisesRegex(ToolError, "'org/none' is not an installed music model. Installed: ACE-Step/Ace-Step1.5"):
+            self._make(model="org/none")
 
 
 class MusicRefusalPathTests(unittest.TestCase):

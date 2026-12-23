@@ -4,8 +4,10 @@
  */
 import { useTranslation } from "react-i18next";
 import { RunEstimateStrip, type EstimateBasis, type EstimateRisk } from "../../components/RunEstimateStrip";
+import { engineMissingText } from "../../components/studio/engineText";
 import { dangerBlocked } from "../../components/studioGating";
 import type { useBusyAdvice } from "../../hooks/useBusyAdvice";
+import { useSdcppCheck } from "../../hooks/useSdcppInstall";
 import type { ImageModelVariant, ImageRuntimeStatus } from "../../types";
 import type { assessImageGenerationSafety } from "../../utils/images";
 
@@ -43,8 +45,9 @@ export function ImageStudioGenerateStrip({
   onSubmit,
 }: ImageStudioGenerateStripProps) {
   const { t } = useTranslation("studio");
-  const imageGenerateBlockedByDanger = dangerBlocked(imageSafety.riskLevel, dangerOverrideAck);
-  // No real model or runtime: Generate stays off and says why, as in Video Studio (the backend refuses too).
+  const engineCheck = useSdcppCheck(selectedImageVariant?.engineMissing, selectedImageVariant?.id);
+  const imageGenerateBlockedByDanger = Boolean(imageSafety.cannotRun) || dangerBlocked(imageSafety.riskLevel, dangerOverrideAck);
+  // No real model, engine or runtime: Generate stays off and says why, as in Video Studio (the backend refuses too).
   const imageNotReadyReason: string | null = !selectedImageVariant || imageBusy
     ? null
     : !(selectedImageVariant.availableLocally || selectedImageDownloadComplete)
@@ -52,6 +55,8 @@ export function ImageStudioGenerateStrip({
           defaultValue: "{name} is not installed locally yet. Download it from Images > Models.",
           name: selectedImageVariant.name,
         })
+      : selectedImageVariant.engineMissing
+        ? engineMissingText(selectedImageVariant.engineMissing, engineCheck)
       : variantEngine !== "mflux" && variantEngine !== "sdcpp" && !imageRuntimeStatus.realGenerationAvailable
         ? (imageRuntimeStatus.message || t("imageStudio.disabled.runtimeNotReady", { defaultValue: "Image runtime is not ready." }))
         : null;
@@ -59,6 +64,8 @@ export function ImageStudioGenerateStrip({
     imageBusy || !selectedImageVariant || imageGenerateBlockedByDanger || imageNotReadyReason !== null;
   const imageGenerateTitle = imageNotReadyReason
     ? imageNotReadyReason
+    : imageSafety.cannotRun
+    ? imageSafety.reason ?? undefined
     : imageGenerateBlockedByDanger
     ? t("imageStudio.generateTitle.dangerBlocked", {
         defaultValue: "Danger-level configuration — tick the acknowledgement in the run estimate to proceed.",
@@ -73,14 +80,16 @@ export function ImageStudioGenerateStrip({
     <>
       <RunEstimateStrip
         hideUnknown
+        onProcessor={selectedImageVariant?.fit?.onProcessor}
         seconds={seconds}
         peakGb={selectedImageVariant && imageSafety.modelFootprintGb > 0 ? imageSafety.estimatedPeakGb : null}
         totalGb={selectedImageVariant && imageSafety.modelFootprintGb > 0 ? imageSafety.deviceMemoryGb : null}
         diskMb={null}
         basis={basis}
         risk={selectedImageVariant ? imageRiskShown : "safe"}
+        cardMemoryUnknown={imageSafety.cardMemoryUnknown}
         busy={busyAdvice}
-        ack={{ checked: dangerOverrideAck, onChange: onAckChange }}
+        ack={imageSafety.cannotRun ? undefined : { checked: dangerOverrideAck, onChange: onAckChange }}
         action={
           <button
             className="primary-button"

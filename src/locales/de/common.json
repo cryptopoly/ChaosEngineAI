@@ -1549,6 +1549,56 @@
     "reinstall": "Neu installieren",
     "title": "CUDA-Version für Chatmodelle (NVIDIA)"
   },
+  "sdcpp": {
+    "buildYourself": "Wenn du den Quellcode der App hast, baut {script} stable-diffusion.cpp.",
+    "bundled": "In Verwendung: {path}.",
+    "cancel": "Abbrechen",
+    "cancelled": "Die Installation wurde abgebrochen. Eine neue Installation macht dort weiter, wo der Download aufgehört hat.",
+    "description": "Erstellt Bilder und Clips mit den GGUF-Modellen, zum Beispiel Qwen-Image 2.1, und skaliert Bilder hoch. Der Build kommt von den Releases des Projekts auf GitHub.",
+    "error": {
+      "archive": "Der Download konnte nicht entpackt werden.",
+      "checksum": "Die heruntergeladene Datei ist nicht die, die diese App erwartet, und wurde deshalb nicht verwendet.",
+      "disk": "Es ist nicht genug Speicherplatz frei. Gib etwas frei und versuche es noch einmal.",
+      "library": "Deinem Linux-System fehlt eine Bibliothek, die dafür nötig ist. Installiere sie und versuche es noch einmal.",
+      "network": "Der Download ist fehlgeschlagen. Prüfe deine Internetverbindung und versuche es noch einmal: Er macht dort weiter, wo er aufgehört hat.",
+      "noGpu": "Es ist gestartet, hat aber keine Grafikkarte gefunden, die es nutzen kann. Aktualisiere den Grafiktreiber und versuche es noch einmal.",
+      "other": "Die Installation ist fehlgeschlagen.",
+      "start": "Es wurde heruntergeladen, startet auf diesem Computer aber nicht.",
+      "visualCpp": "Windows braucht dafür Microsoft Visual C++ Redistributable (x64). Installiere es von Microsoft und versuche es noch einmal."
+    },
+    "install": "Installieren ({size})",
+    "installed": "Installiert: Build {build}.",
+    "installedOlder": "Installiert: Build {build}. Zu dieser App-Version gehört Build {pinned}; bis du aktualisierst, wird der installierte verwendet.",
+    "notInstalled": "Nicht installiert. Bis dahin laufen diese Modelle und die Hochskalierung nicht.",
+    "own": "In Verwendung: dein eigener Build in {path}.",
+    "ownBroken": "Dein eigener Build in {path} startet auf diesem Computer nicht, deshalb verwendet die App ihn nicht. Er bleibt, wo er ist.",
+    "ownOutdated": "In Verwendung: dein eigener Build {build} in {path}. Einige Modelle brauchen einen neueren. Installiere Build {pinned}, dann verwendet die App diesen; deiner bleibt, wo er ist.",
+    "phase": {
+      "cancelling": "Wird abgebrochen…",
+      "checking": "Es wird geprüft, ob es auf diesem Computer läuft…",
+      "downloading": "Wird heruntergeladen: {done} von {total}",
+      "unpacking": "Wird entpackt…"
+    },
+    "progress": "Installationsfortschritt von stable-diffusion.cpp",
+    "reason": {
+      "linuxArm": "Für Linux auf ARM gibt es keinen fertigen Build.",
+      "linuxTooOld": "Der fertige Build braucht ein neueres Linux-System: glibc 2.39, wie in Ubuntu 24.04, Debian 13 oder Fedora 40.",
+      "macIntel": "Die App installiert den fertigen Build nur auf Macs mit Apple Silicon, und nur, wenn die App selbst nicht über Rosetta läuft.",
+      "macTooOld": "Der fertige Build braucht macOS 26 oder neuer.",
+      "noVulkanLinux": "Der fertige Build braucht die Vulkan-Bibliothek, und sie wurde nicht gefunden. Das Paket heißt libvulkan1 unter Ubuntu und Debian, vulkan-loader unter Fedora.",
+      "noVulkanWindows": "Der fertige Build braucht einen Grafiktreiber mit Vulkan, und es wurde keiner gefunden. Installiere oder aktualisiere den Treiber deiner Grafikkarte.",
+      "unsupported": "Für diesen Computer gibt es keinen fertigen Build.",
+      "windowsArm": "Für Windows auf ARM gibt es keinen fertigen Build."
+    },
+    "remove": "Heruntergeladenen Build entfernen",
+    "removePartial": "Unfertigen Download löschen",
+    "retry": "Noch einmal versuchen ({size})",
+    "space": "Lädt {size} herunter und braucht {space} freien Speicherplatz.",
+    "started": "stable-diffusion.cpp wird installiert.",
+    "title": "stable-diffusion.cpp",
+    "unusedBuild": "Ein heruntergeladener Build liegt auf der Festplatte, aber die App kann ihn nicht verwenden: Er ist beschädigt oder startet auf diesem Computer nicht. Installiere ihn noch einmal oder entferne ihn.",
+    "update": "Aktualisieren ({size})"
+  },
   "terms": {
     "title": "Nutzungsbedingungen",
     "intro": "Bitte lies das, bevor du anfängst.",

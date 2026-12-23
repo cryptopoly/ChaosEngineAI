@@ -1549,6 +1549,56 @@
     "reinstall": "Réinstaller",
     "title": "Version CUDA pour les modèles de chat (NVIDIA)"
   },
+  "sdcpp": {
+    "buildYourself": "Si vous avez le code source de l'application, {script} compile stable-diffusion.cpp.",
+    "bundled": "Utilisé : {path}.",
+    "cancel": "Annuler",
+    "cancelled": "L'installation a été annulée. Une nouvelle installation reprend le téléchargement là où il s'est arrêté.",
+    "description": "Crée des images et des clips avec les modèles GGUF, comme Qwen-Image 2.1, et agrandit les images. La version vient des publications du projet lui-même sur GitHub.",
+    "error": {
+      "archive": "Le téléchargement n'a pas pu être décompressé.",
+      "checksum": "Le fichier téléchargé n'est pas celui que cette application attend, il n'a donc pas été utilisé.",
+      "disk": "Il n'y a pas assez d'espace disque libre. Libérez-en, puis réessayez.",
+      "library": "Il manque à votre système Linux une bibliothèque nécessaire. Installez-la, puis réessayez.",
+      "network": "Le téléchargement a échoué. Vérifiez votre connexion internet et réessayez : il reprend là où il s'est arrêté.",
+      "noGpu": "Il a démarré mais n'a trouvé aucune carte graphique utilisable. Mettez à jour le pilote graphique, puis réessayez.",
+      "other": "L'installation a échoué.",
+      "start": "Il a été téléchargé mais ne démarre pas sur cet ordinateur.",
+      "visualCpp": "Windows a besoin de Microsoft Visual C++ Redistributable (x64) pour cela. Installez-le depuis le site de Microsoft, puis réessayez."
+    },
+    "install": "Installer ({size})",
+    "installed": "Installée : version {build}.",
+    "installedOlder": "Installée : version {build}. Cette version de l'application va avec la version {pinned} ; celle qui est installée est utilisée jusqu'à la mise à jour.",
+    "notInstalled": "Non installé. En attendant, ces modèles et l'agrandissement d'images ne fonctionnent pas.",
+    "own": "Utilisée : votre propre version dans {path}.",
+    "ownBroken": "Votre propre version dans {path} ne démarre pas sur cet ordinateur, l'application ne l'utilise donc pas. Elle reste où elle est.",
+    "ownOutdated": "Utilisée : votre propre version {build} dans {path}. Certains modèles en demandent une plus récente. Installez la version {pinned} et l'application utilisera celle-ci ; la vôtre reste où elle est.",
+    "phase": {
+      "cancelling": "Annulation…",
+      "checking": "Vérification du fonctionnement sur cet ordinateur…",
+      "downloading": "Téléchargement : {done} sur {total}",
+      "unpacking": "Décompression…"
+    },
+    "progress": "Progression de l'installation de stable-diffusion.cpp",
+    "reason": {
+      "linuxArm": "Il n'y a pas de version prête à l'emploi pour Linux sur ARM.",
+      "linuxTooOld": "La version prête à l'emploi demande un système Linux plus récent : glibc 2.39, comme dans Ubuntu 24.04, Debian 13 ou Fedora 40.",
+      "macIntel": "L'application installe la version prête à l'emploi uniquement sur les Mac avec Apple Silicon, et seulement si elle ne s'exécute pas elle-même via Rosetta.",
+      "macTooOld": "La version prête à l'emploi demande macOS 26 ou une version ultérieure.",
+      "noVulkanLinux": "La version prête à l'emploi demande la bibliothèque Vulkan, qui n'a pas été trouvée. C'est le paquet libvulkan1 sur Ubuntu et Debian, vulkan-loader sur Fedora.",
+      "noVulkanWindows": "La version prête à l'emploi demande un pilote graphique avec Vulkan, et aucun n'a été trouvé. Installez ou mettez à jour le pilote de votre carte graphique.",
+      "unsupported": "Il n'y a pas de version prête à l'emploi pour cet ordinateur.",
+      "windowsArm": "Il n'y a pas de version prête à l'emploi pour Windows sur ARM."
+    },
+    "remove": "Supprimer la version téléchargée",
+    "removePartial": "Supprimer le téléchargement inachevé",
+    "retry": "Réessayer ({size})",
+    "space": "Télécharge {size} et demande {space} d’espace disque libre.",
+    "started": "Installation de stable-diffusion.cpp en cours.",
+    "title": "stable-diffusion.cpp",
+    "unusedBuild": "Une version téléchargée est sur le disque, mais l’application ne peut pas l’utiliser : elle est endommagée ou ne démarre pas sur cet ordinateur. Réinstallez-la ou supprimez-la.",
+    "update": "Mettre à jour ({size})"
+  },
   "terms": {
     "title": "Conditions d'utilisation",
     "intro": "Veuillez lire ceci avant de commencer.",

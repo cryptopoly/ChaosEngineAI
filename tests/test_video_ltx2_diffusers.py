@@ -87,12 +87,13 @@ class RegistryTests(unittest.TestCase):
         for repo, row in rows.items():
             self.assertTrue(row["cudaOnly"], repo)  # the Mac has its own LTX-2 engine
             self.assertEqual(row["taskSupport"], ["txt2video", "img2video"])
-            self.assertEqual(_VIDEO_PIPELINE_DEFAULTS[repo]["scheduler"], None)
-        self.assertEqual(_VIDEO_PIPELINE_DEFAULTS[DISTILLED_NF4], {"steps": 8, "guidance": 1.0, "scheduler": None})
-        self.assertEqual(_VIDEO_PIPELINE_DEFAULTS[DEV_BF16]["steps"], 30)
+            self.assertNotIn(repo, _VIDEO_PIPELINE_DEFAULTS)  # the pipeline keeps its own scheduler
+        distilled = rows[DISTILLED_NF4]
+        self.assertEqual((distilled["defaultSteps"], distilled["cfgOverride"], distilled["fixedSteps"]), (8, 1.0, True))
+        self.assertEqual((rows[DEV_BF16]["defaultSteps"], rows[DEV_BF16].get("fixedSteps")), (30, None))
         # the big rows say what loading needs (the repo's fp32 text encoder doubles its size on disk)
         self.assertLess(rows[DEV_BF16]["loadMemoryGb"], rows[DEV_BF16]["sizeGb"])
-        self.assertLess(rows[DISTILLED_NF4]["runtimeFootprintGb"], 32.0)  # a 4-bit pack for 24 GB cards
+        self.assertLess(rows[DISTILLED_NF4]["runtimeFootprintCudaGb"], 24.0)  # a 4-bit pack for 24 GB cards
 
     def test_the_catalog_payload_flags_the_distilled_rows_as_fixed_schedule(self) -> None:
         from backend_service.helpers.video import _video_model_payloads

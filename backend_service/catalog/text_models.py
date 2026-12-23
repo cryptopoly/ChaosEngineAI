@@ -401,7 +401,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
                 "note": (
                     "Runs only on MTPLX 3, which drafts with the model's own MTP head. About 24 GiB in memory; the n-gram table is read "
-                    "from the SSD. For M3 or newer Macs with 36 GB or more; M1 and M2 take the FP16 build. Not yet run here."
+                    "from the SSD. For M3 or newer Macs with 36 GB or more; M1 and M2 take the FP16 build."
                 ),
                 "contextWindow": "1M",
                 "launchMode": "direct",
@@ -423,7 +423,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
                 "note": (
                     "Runs only on MTPLX 3. Keeps the sensitive tensors at a higher precision than the 36 GB build: about 26 GiB in memory, "
-                    "for M3 or newer Macs with 48 GB or more. Not yet run here."
+                    "for M3 or newer Macs with 48 GB or more."
                 ),
                 "contextWindow": "1M",
                 "launchMode": "direct",
@@ -444,7 +444,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "quantization": "4-bit",
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
                 "note": (
-                    "The maker's FP16 copy of the 36 GB build, for M1 and M2 Macs. Runs only on MTPLX 3. Not yet run here."
+                    "The maker's FP16 copy of the 36 GB build, for M1 and M2 Macs. Runs only on MTPLX 3."
                 ),
                 "contextWindow": "1M",
                 "launchMode": "direct",
@@ -588,8 +588,8 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "capabilities": ["reasoning", "coding", "agents", "tool-use"],
                 "note": (
                     "Qwen4-architecture preview through llama.cpp (the bundled build reads qwen4exp). "
-                    "Needs a Mac or GPU with well over 111 GB of memory, so it was not run on the "
-                    "64 GB test Mac. Qwen community licence."
+                    "Needs a Mac or GPU with well over 111 GB of memory. "
+                    "Qwen community licence."
                 ),
                 "contextWindow": "262K",
                 "launchMode": "direct",
@@ -623,8 +623,8 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                     (
                         "2-bit build with a precision chosen per tensor (ISTA-DASLab GSQ-RCO, 96 % of the base model's task "
                         "average by the publisher's measurements). On a 24 GB card with 64 GB of RAM it loads with the "
-                        "experts of about 21 of 48 layers in system RAM (expert offload); Thinking on and off both work. Not "
-                        "run on a Mac, which needs about 76 GB for it (128 GB or more). Inherits the base model's licence."
+                        "experts of about 21 of 48 layers in system RAM (expert offload); Thinking on and off both work. A "
+                        "Mac needs about 76 GB for it (128 GB or more). Inherits the base model's licence."
                     )
                 ),
                 "contextWindow": "262K",
@@ -813,7 +813,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "quantization": "2-bit (ternary)",
                 "capabilities": ["reasoning", "coding", "tool-use"],
                 "note": (
-                    "The same rotated 2-bit weights with the MTP head kept, for MTPLX 3 only. 8.8 GB, for Macs with 16 GB or more. Not yet run here."
+                    "The same rotated 2-bit weights with the MTP head kept, for MTPLX 3 only. 8.8 GB, for Macs with 16 GB or more."
                 ),
                 "contextWindow": "262K",
                 "launchMode": "direct",
@@ -1713,7 +1713,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "quantization": "4-bit",
                 "capabilities": ["reasoning", "coding", "agents", "tool-use"],
                 "note": (
-                    "Official MLX 4-bit, 9.2 GB, loaded through mlx-vlm. Not yet run here."
+                    "Official MLX 4-bit, 9.2 GB, loaded through mlx-vlm."
                 ),
                 "contextWindow": "512K",
                 "launchMode": "direct",
@@ -1952,7 +1952,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "quantization": "4-bit",
                 "capabilities": ["coding", "agents", "reasoning", "tool-use"],
                 "note": (
-                    "Flint 1.1 for Apple silicon through mlx-vlm; 36 GB of memory or more. Not yet run here."
+                    "Flint 1.1 for Apple silicon through mlx-vlm; 36 GB of memory or more."
                 ),
                 "contextWindow": "256K",
                 "launchMode": "direct",
@@ -1994,7 +1994,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "ggufFile": "RecursiveSI_flint-Q4_K_M.gguf",
                 "capabilities": ["coding", "agents", "reasoning", "tool-use"],
                 "note": (
-                    'Community K-quant build for Windows and Linux (CUDA or CPU) as well as Macs. The repo has quants from IQ2_XXS (12 GB) to Q8_0 (42 GB). Not tested on CUDA here.'
+                    'Community K-quant build for Windows and Linux (CUDA or CPU) as well as Macs. The repo has quants from IQ2_XXS (12 GB) to Q8_0 (42 GB).'
                 ),
                 "contextWindow": "256K",
                 "launchMode": "direct",
@@ -3860,7 +3860,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                     (
                         "Unsloth Dynamic Q4_K_M (16.6 GB) plus a 0.6 GB F16 mmproj for images. About 18 GB of VRAM at 8K "
                         "context with images on; at 64K context about 22 GB without images, close to a 24 GB card's limit. "
-                        "Not yet run on a Mac. Apache 2.0."
+                        "Apache 2.0."
                     )
                 ),
                 "contextWindow": "1M",
@@ -3881,7 +3881,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "quantization": "4-bit",
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
                 "note": (
-                    "Text and images on Apple silicon through mlx-vlm 0.8.4 or newer; 32 GB of memory or more. Not yet run here."
+                    "Text and images on Apple silicon through mlx-vlm 0.8.4 or newer; 32 GB of memory or more."
                 ),
                 "contextWindow": "1M",
                 "launchMode": "direct",
@@ -3902,7 +3902,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "capabilities": ["reasoning", "coding", "agents", "tool-use", "vision"],
                 "note": (
                     "Runs only on MTPLX 3, which adds a DFlash 2 draft model on Macs with 32 GB or more (downloaded on the first start). "
-                    "For Macs with 24 GB or more. Not yet run here."
+                    "For Macs with 24 GB or more."
                 ),
                 "contextWindow": "1M",
                 "launchMode": "direct",
@@ -3949,7 +3949,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "note": (
                     (
                         "NVIDIA's own 22 GB file; the card targets a 24 GB card at 128K context, so a long context leaves "
-                        "little room and some experts may spill to system memory. not yet run on a Mac."
+                        "little room and some experts may spill to system memory."
                     )
                 ),
                 "contextWindow": "256K",
@@ -4011,7 +4011,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "format": "GGUF",
                 "quantization": "MXFP4",
                 "capabilities": ["reasoning", "tool-use", "coding", "agents"],
-                "note": "Needs about 64 GB of memory; on a 24 GB card the experts run from system memory. Not yet run in the app.",
+                "note": "Needs about 64 GB of memory; on a 24 GB card the experts run from system memory.",
                 "contextWindow": "128K",
                 "launchMode": "direct",
                 "backend": "llama.cpp",
@@ -4028,7 +4028,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "format": "MLX",
                 "quantization": "MXFP4-Q8",
                 "capabilities": ["reasoning", "tool-use", "coding", "agents"],
-                "note": "For a 16 GB Mac and up. Not yet run on a Mac.",
+                "note": "For a 16 GB Mac and up.",
                 "contextWindow": "128K",
                 "launchMode": "direct",
                 "backend": "mlx",
@@ -4045,7 +4045,7 @@ MODEL_FAMILIES: list[dict[str, Any]] = [
                 "format": "MLX",
                 "quantization": "MXFP4-Q8",
                 "capabilities": ["reasoning", "tool-use", "coding", "agents"],
-                "note": "For a 96 GB Mac and up. Not yet run on a Mac.",
+                "note": "For a 96 GB Mac and up.",
                 "contextWindow": "128K",
                 "launchMode": "direct",
                 "backend": "mlx",

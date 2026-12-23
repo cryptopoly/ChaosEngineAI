@@ -221,7 +221,7 @@ class NunchakuInstalledTests(unittest.TestCase):
             self.assertIsNone(block(self.nunchaku, "completed"))
         self.assertIsNone(block(self.bf16, None), "only Nunchaku rows are checked here")
 
-    def test_files_on_disk_without_the_package_are_refused_with_the_way_to_install(self) -> None:
+    def test_files_on_disk_without_the_package_are_refused_with_what_is_missing(self) -> None:
         """FU-478: the load failed after it started, saying it fell back and then that it could not."""
         block = image_validation._nunchaku_generation_block
         _write_base_snapshot(self.base, with_transformer_weights=False)
@@ -231,8 +231,9 @@ class NunchakuInstalledTests(unittest.TestCase):
         (self.pack / "transformer_blocks.safetensors").write_bytes(b"0")
         with mock.patch("backend_service.inference.accelerators.nunchaku_available", return_value=False):
             reason = block(self.nunchaku, "completed")
-        self.assertIn("needs the Nunchaku package, which is not installed", reason)
-        self.assertIn("Performance boosters", reason)
+        self.assertIn("needs the Nunchaku engine, which is not installed", reason)
+        self.assertIn("manual set-up", reason)
+        self.assertNotIn("Install Nunchaku", reason, "the app has no installer for it (M1)")
         self.assertNotIn("Falling back", reason)
 
     def test_a_missing_download_points_to_image_models(self) -> None:
@@ -245,7 +246,8 @@ class NunchakuRouteTests(unittest.TestCase):
     def test_download_of_the_pack_checks_both_parts_and_the_base_download_is_plain(self) -> None:
         state = mock.Mock()
         state.start_download.return_value = {"repo": SCHNELL_PACK}
-        image_routes.download_image_model(self._request(state), DownloadModelRequest(repo=SCHNELL_PACK))
+        with mock.patch("backend_service.inference.accelerators.nunchaku_available", return_value=True):
+            image_routes.download_image_model(self._request(state), DownloadModelRequest(repo=SCHNELL_PACK))
         state.start_download.assert_called_once_with(
             SCHNELL_PACK, validation_error_fn=image_validation._nunchaku_download_validation_error,
         )
@@ -335,6 +337,33 @@ class NunchakuFallbackNoteTests(unittest.TestCase):
         self.assertIsNone(transformer)
         self.assertIn("not downloaded", note)
         self.assertNotIn("local_files_only", note)
+
+
+class NunchakuFigureTests(unittest.TestCase):
+    """The rows' memory on the card holds the INT4 weights and the T5 together, because the loader leaves Nunchaku's own
+    offloading off. A loader that switches it on needs a new figure (it takes less, and smaller cards could run it)."""
+
+    def test_the_figure_goes_with_the_way_the_loader_loads_it(self) -> None:
+        from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES
+        from backend_service.helpers.fit import variant_fit
+        from backend_service.helpers.hardware_class import hardware_class
+        from backend_service.image_runtime import transformer_loaders
+
+        load = mock.Mock()
+        fake = types.ModuleType("nunchaku")
+        fake.NunchakuFluxTransformer2dModel = SimpleNamespace(from_pretrained=load)
+        with mock.patch("backend_service.inference.accelerators.nunchaku_available", return_value=True), \
+             mock.patch.dict(sys.modules, {"nunchaku": fake}), mock.patch("huggingface_hub.snapshot_download", return_value="pack"):
+            transformer_loaders.try_load_nunchaku_transformer(SCHNELL, SCHNELL_PACK, None, SimpleNamespace(bfloat16="bf16"))
+        load.assert_called_once_with("pack", torch_dtype="bf16")  # no offload=True, no device_map
+        transformer_gb, t5_gb = 6.75, 9.5
+        rows = [v for f in IMAGE_MODEL_FAMILIES for v in f["variants"] if v.get("nunchakuRepo")]
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.assertGreaterEqual(row["runtimeFootprintCudaGb"], transformer_gb + t5_gb)
+            fits = {gb: variant_fit(row, "image", hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 64, "gpuVramTotalGb": gb}))["status"]
+                    for gb in (6, 8, 10, 12, 24)}
+            self.assertEqual(fits, {6: "wont-fit", 8: "wont-fit", 10: "wont-fit", 12: "wont-fit", 24: "fits"})
 
 
 if __name__ == "__main__":

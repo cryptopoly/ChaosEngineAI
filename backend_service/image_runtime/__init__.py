@@ -34,10 +34,12 @@ from backend_service.progress import (
     PHASE_SAVING,
 )
 from backend_service.image_runtime.device import (
+    CpuLoadRefused,
     _guess_expected_device,
     _resolve_image_python as _resolve_image_python_impl,
+    cpu_held_gb,
     cpu_load_refusal,
-    snapshot_weights_gb,
+    cpu_load_say,
 )
 from backend_service.image_runtime.mflux_engine import (
     MfluxImageEngine,
@@ -82,6 +84,7 @@ from backend_service.image_runtime.transformer_loaders import (
     preferred_execution_device,
     preferred_torch_dtype,
     should_use_model_cpu_offload,
+    cached_gguf_path,
     try_load_gguf_transformer,
     try_load_int8wo_flux_transformer,
     try_load_nf4_flux_transformer,
@@ -313,14 +316,6 @@ class DiffusersTextToImageEngine:
             lowered_repo = config.repo.lower()
             if "flux" in lowered_repo:
                 kwargs.pop("negative_prompt", None)
-            # Distilled checkpoints are trained for a handful of steps; more only
-            # over-bakes the picture. The guided FLUX.1 / FLUX.2 dev models run
-            # the steps the user asked for.
-            if any(tag in lowered_repo for tag in ("schnell", "klein")) and "base" not in lowered_repo:
-                kwargs["num_inference_steps"] = min(config.steps, 8)
-            if "turbo" in lowered_repo:
-                kwargs["num_inference_steps"] = min(config.steps, 8)
-                kwargs["guidance_scale"] = min(config.guidance, 2.5)
 
             # Wire the diffusers per-step callback so the UI sees the bar move
             # in lockstep with denoising, which is the bulk of the wall time on
@@ -339,8 +334,7 @@ class DiffusersTextToImageEngine:
                 PHASE_DIFFUSING,
                 message=self._diffuse_message(config),
             )
-            # Re-publish the totalSteps in case ``num_inference_steps`` was
-            # clamped above (Flux/Turbo cap at 8).
+            # Re-publish the totalSteps: an Align Your Steps sampler runs its own count.
             IMAGE_PROGRESS.set_step(0, total=max(1, total_steps))
 
             # TeaCache / other diffusion cache strategies hook here: the
@@ -711,25 +705,20 @@ class DiffusersTextToImageEngine:
                 raise RuntimeError(validation_error)
             detected_device = self._detect_device(torch)
             device = self._preferred_execution_device(repo, detected_device)
+            own_loader = flux3_modular if is_flux3_modular_repo(repo) else moss_image if is_moss_repo(repo) else None
             if device == "cpu":
-                from backend_service.helpers.gpu import nvidia_gpu_present
-                from backend_service.helpers.memory_gate import snapshot_memory_signals
-
-                refusal = cpu_load_refusal(
-                    snapshot_weights_gb(local_root), snapshot_memory_signals()[0], nvidia_gpu_present(),
+                # What the loader below asks for, by name: each part's, or one type for the whole pipeline.
+                cpu_precision = own_loader.PRECISION if own_loader else {
+                    "default": str(self._preferred_torch_dtype(torch, repo, device)).rsplit(".", 1)[-1],
+                }
+                self._check_cpu_load(
+                    local_root, cpu_precision, cached_gguf_path(gguf_repo or repo, gguf_file) if gguf_file else None,
                 )
-                if refusal:
-                    raise RuntimeError(refusal)
-            own_loader = (
-                flux3_modular.load_pipeline if is_flux3_modular_repo(repo)
-                else moss_image.load_pipeline if is_moss_repo(repo)
-                else None
-            )
             if own_loader is not None:
                 # FLUX.3 ships a modular pipeline only, MOSS-Image a pipeline in its own code (vendored here): each
                 # has its own loader and placement.
                 self._load_notes = []
-                pipeline, notes = own_loader(local_path, torch, device)
+                pipeline, notes = own_loader.load_pipeline(local_path, torch, device)
                 self._load_notes.extend(notes)
                 self._pipeline = pipeline
                 self._torch = torch
@@ -786,6 +775,9 @@ class DiffusersTextToImageEngine:
                 )
                 if quantized_transformer is not None:
                     pipeline_kwargs["transformer"] = quantized_transformer
+                elif device == "cpu":
+                    # The pipeline would load its own full transformer instead: count that one before it does.
+                    self._check_cpu_load(local_root, cpu_precision, None, gguf_note)
                 if gguf_note:
                     IMAGE_PROGRESS.set_phase(PHASE_LOADING, message=gguf_note)
             # FU-023 Nunchaku / SVDQuant — preferred path on CUDA when the
@@ -1060,6 +1052,18 @@ class DiffusersTextToImageEngine:
                     mps_backend()
             except Exception:
                 pass
+
+    def _check_cpu_load(
+        self, root: Path, precision: dict[str, str], transformer_file: Path | None, note: str | None = None,
+    ) -> None:
+        """Stop a load on the processor whose weights do not fit in the free RAM (``cpu_load_refusal``)."""
+        from backend_service.helpers.gpu import nvidia_gpu_present
+        from backend_service.helpers.memory_gate import snapshot_memory_signals
+
+        held, free = cpu_held_gb(root, precision, transformer_file=transformer_file), snapshot_memory_signals()[0]
+        refusal = cpu_load_refusal(held, free, nvidia_gpu_present())
+        if refusal:
+            raise CpuLoadRefused(f"{note} {refusal}" if note else refusal, cpu_load_say(held, free))
 
     def _preferred_torch_dtype(
         self,

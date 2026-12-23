@@ -13,6 +13,7 @@ import type {
   StoryboardColourOverview,
   StoryboardCandidateJob,
   StoryboardCandidateRequest,
+  StoryboardRunAnyway,
   StoryboardCutPlan,
   StoryboardSongAnalysis,
   StoryboardSongVocals,
@@ -28,6 +29,8 @@ import type {
   StoryboardPeaks,
   StoryboardProjectPayload,
   StoryboardRenderJob,
+  TooLarge,
+  WaitingModel,
 } from "../types";
 
 export class StoryboardApiError extends Error {
@@ -262,13 +265,16 @@ export async function startStoryboardBatch(
     count?: VariationCount;
     /** `more-clips` on one shot: the take whose picture the clips start from (default: the take in use). */
     takeId?: string;
+    /** For this run only. */
+    runAnyway?: StoryboardRunAnyway[];
   },
 ): Promise<StoryboardBatchStatus & { batchId: string }> {
-  const { revision, what = "both", shotIds, force = false, draft = false, count, takeId } = options;
+  const { revision, what = "both", shotIds, force = false, draft = false, count, takeId, runAnyway } = options;
   const variation = what === "more-stills" || what === "more-clips";
   const size = variation ? (typeof draft === "boolean" ? { draft } : {}) : draft ? { draft } : {};
   return await request("POST", `${base(projectId)}/batches`, {
     revision, what, shotIds: shotIds ?? null, force, ...size, ...(count ? { count } : {}), ...(takeId ? { takeId } : {}),
+    ...(runAnyway?.length ? { runAnyway } : {}),
   });
 }
 
@@ -285,13 +291,17 @@ export async function pauseStoryboardBatch(projectId: string, batchId: string): 
   return await request("POST", `${base(projectId)}/batches/${encodeURIComponent(batchId)}/pause`);
 }
 
-/** Continue a paused batch from its remaining steps (S-M1). */
+/** Continue a paused batch from its remaining steps (S-M1), with the "Run anyway" it was started with. A new one goes with
+ * it when something the first named has changed since. */
 export async function resumeStoryboardBatch(
   projectId: string,
   batchId: string,
   revision: number,
+  runAnyway: StoryboardRunAnyway[] = [],
 ): Promise<StoryboardBatchStatus & { batchId: string }> {
-  return await request("POST", `${base(projectId)}/batches/${encodeURIComponent(batchId)}/resume`, { revision });
+  return await request("POST", `${base(projectId)}/batches/${encodeURIComponent(batchId)}/resume`, {
+    revision, ...(runAnyway.length ? { runAnyway } : {}),
+  });
 }
 
 // ---- song, cut plan and lyric captions (S-M1) ----
@@ -437,6 +447,10 @@ export interface StoryboardEstimate {
   diskMb: number | null;
   basis: "measured" | "estimated" | null;
   missing: string[];
+  /** Per kind in `missing`, the model on the disk that waits for its engine, if that is why. */
+  waiting?: { image?: WaitingModel; video?: WaitingModel };
+  /** A model chosen for the film that is probably too large here: it is used, with a warning. */
+  tooLarge?: { image?: TooLarge; video?: TooLarge };
   imageModel: string | null;
   videoModel: string | null;
   stillSeconds?: number | null;

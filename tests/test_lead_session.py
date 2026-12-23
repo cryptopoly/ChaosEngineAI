@@ -265,6 +265,8 @@ class ReadyTests(unittest.TestCase):
             mock.patch("backend_service.mcp_bridge.models.score_advice", lambda state: {"id": "best-score"}),
             mock.patch("backend_service.mcp_bridge.models.installed_models",
                        lambda state, kind: [{"id": "org/looks", "name": "Looks"}]),
+            mock.patch("backend_service.mcp_bridge.models.waiting_model", lambda state, kind, model=None: None),
+            mock.patch("backend_service.mcp_bridge.models.too_large_model", lambda state, kind, model: None),
         ]
         for patch in patches:
             patch.start()

@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { RunEstimateStrip } from "../../components/RunEstimateStrip";
 import { SlowRowNote } from "../../components/SlowRowNote";
 import { variantSeconds } from "../../utils/timeEstimate";
+import { videoRunSteps } from "../../utils/videos";
 import type { VideoStudioModel } from "./useVideoStudioModel";
 import type { VideoStudioRun } from "./useVideoStudioRun";
 import { formatCapacityGb } from "./videoCapacity";
@@ -15,6 +16,9 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
   const { t } = useTranslation("studio");
   const variant = p.selectedVideoVariant;
   const { generationSafety } = run;
+  const { cardMemoryUnknown } = generationSafety;
+  // Fast preview runs the quick sibling, not the chosen model.
+  const runs = m.fastPreviewActive ? m.fastPreviewSibling : variant;
 
   return (
     <>
@@ -25,22 +29,24 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
       */}
       <RunEstimateStrip
         hideUnknown
-        seconds={variantSeconds(variant, "video", { width: p.videoWidth, height: p.videoHeight, frames: p.videoNumFrames, steps: p.videoSteps })}
+        onProcessor={variant?.fit?.onProcessor}
+        seconds={variantSeconds(runs, "video", { width: p.videoWidth, height: p.videoHeight, frames: p.videoNumFrames, steps: videoRunSteps(runs, p.videoSteps) })}
         peakGb={variant ? generationSafety.estimatedPeakGb : null}
         totalGb={variant ? generationSafety.deviceMemoryGb : null}
         diskMb={null}
         basis={run.estimateBasis}
         risk={variant ? run.videoRiskShown : "safe"}
         busy={run.busyAdvice}
-        ack={{ checked: run.dangerOverrideAck, onChange: (checked) => run.setDangerAck({ key: run.dangerKey, checked }) }}
-        memoryTitle={variant ? run.capacityLine : undefined}
+        ack={generationSafety.cannotRun ? undefined : { checked: run.dangerOverrideAck, onChange: (checked) => run.setDangerAck({ key: run.dangerKey, checked }) }}
+        memoryTitle={variant && !cardMemoryUnknown ? run.capacityLine : undefined}
+        cardMemoryUnknown={cardMemoryUnknown}
         action={
           <button
             className="primary-button"
             type="button"
             disabled={run.generationDisabled}
             title={run.generateTitle}
-            onClick={() => p.onGenerateVideo()}
+            onClick={() => p.onGenerateVideo({ runAnyway: run.dangerOverrideAck })}
           >
             {run.generateButtonLabel}
           </button>
@@ -52,7 +58,7 @@ export function VideoStudioEstimate({ p, m, run }: { p: VideoStudioTabProps; m: 
           {p.videoBusyLabel}
         </p>
       ) : null}
-      {variant && !run.backendReportedMemory ? (
+      {variant && !run.backendReportedMemory && !cardMemoryUnknown ? (
         <p className="muted-text">
           {t("videoStudio.memory.defaultFallback", {
             defaultValue: "~{value} (default — restart backend for real detection)",

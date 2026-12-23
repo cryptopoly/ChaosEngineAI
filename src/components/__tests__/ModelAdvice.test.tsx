@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ModelAdviceLine, WordsOnlyNotice } from "../studio/ModelAdvice";
 import {
-  adviceGatedText,
+  adviceBeforeText,
   adviceLicenceText,
   adviceOf,
   adviceOptionLabel,
@@ -86,7 +86,18 @@ describe("ModelAdviceLine", () => {
     expect(html).toContain('<span class="badge accent">Recommended</span>');
     expect(html).toContain("Keeps a character&#x27;s look from up to 4 pictures.");
     expect(html).toContain("A tight fit on this computer");
+    expect(html).not.toContain("slowly");
     expect(html).toContain("Community licence: limits commercial use.");
+  });
+
+  it("says that a tight pick is slow on a computer without a graphics card, also before it is downloaded", () => {
+    const slow = pick({ tight: true, slow: true });
+    const html = renderToStaticMarkup(<ModelAdviceLine pictureInput={input("look", 4)} row={{ id: "klein", advice: [slow] }} jobs={["pictures-look"]} />);
+    expect(html).toContain("close other apps first. It works without a graphics card, but slowly.");
+    const suggested = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("none")} row={iris} jobs={["pictures-look"]} suggest={{ ...slow, installed: false }} onGet={() => undefined} />,
+    );
+    expect(suggested).toContain("It works without a graphics card, but slowly.");
   });
 
   it("names a better-ranked model that is only a tight fit here, under the pick that fits", () => {
@@ -159,7 +170,18 @@ describe("ModelAdviceLine", () => {
     );
     expect(pointer).toContain("Accept its terms on Hugging Face before the download.");
     // Installed: the terms were accepted already.
-    expect(adviceGatedText(t, pick({ gated: true }))).toBeNull();
+    expect(adviceBeforeText(t, pick({ gated: true }))).toBeNull();
+  });
+
+  it("says before the click that a recommended model brings its engine, with the size (M11)", () => {
+    const gap = { engine: "mflux", name: "mflux", installable: true, downloadGb: 1.3, message: "" };
+    const suggest = pick({ id: "qwen", name: "Qwen", job: "pictures", installed: false, engineMissing: gap });
+    const html = renderToStaticMarkup(
+      <ModelAdviceLine pictureInput={input("none")} row={iris} jobs={["pictures"]} suggest={suggest} onGet={() => undefined} />,
+    );
+    expect(html).toContain("The download also installs its mflux engine (about 1.3 GB).");
+    // Already on disk: it still needs the engine.
+    expect(adviceBeforeText(t, pick({ engineMissing: gap }))).toBe("This model runs on the mflux engine, which is not installed yet.");
   });
 
   it("quiet: one muted Better options line holds the advice, and words only is never amber (MEDIA-15)", () => {

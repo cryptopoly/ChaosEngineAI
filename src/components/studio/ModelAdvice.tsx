@@ -8,7 +8,7 @@
 import { useTranslation } from "react-i18next";
 import type { AdviceJob, ModelAdvicePick, PictureInput } from "../../types";
 import { formatGb } from "../RunEstimateStrip";
-import { adviceGatedText, adviceLicenceText, adviceOf, pictureInputText } from "./adviceText";
+import { adviceBeforeText, adviceFitText, adviceLicenceText, adviceOf, pictureInputText } from "./adviceText";
 import "./studio.css";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
@@ -56,9 +56,9 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
   const wordsOnly = !pictureInput || pictureInput.use === "none";
   const other = suggest && (!suggest.installed || offerInstalled) && suggest.id !== row.id && pick?.pick !== "best" ? suggest : null;
   const otherLicence = other ? adviceLicenceText(tf, other) : null;
-  const otherGated = other ? adviceGatedText(tf, other) : null;
+  const otherBefore = other ? adviceBeforeText(tf, other) : null;
   const pointer = showPictureInput && wordsOnly && forPictures && forPictures.id !== row.id ? forPictures : null;
-  const pointerGated = pointer ? adviceGatedText(tf, pointer) : null;
+  const pointerBefore = pointer ? adviceBeforeText(tf, pointer) : null;
   if (!showPictureInput && !pick && !other) return null;
   const better = pick?.pick === "best" ? pick.better ?? null : null;
   const options = new Set([pointer?.id, other?.id, better ? `better:${better.name}` : undefined].filter(Boolean)).size;
@@ -71,7 +71,7 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
         <p className="model-advice__pick">
           <span>
             {t("advice.forPictures", { model: pointer.name, defaultValue: "To use your pictures, choose {model}." })}
-            {pointerGated ? ` ${pointerGated}` : ""}
+            {pointerBefore ? ` ${pointerBefore}` : ""}
           </span>
           {pointer.installed && onSwitch ? (
             <button type="button" className="secondary-button model-advice__get" onClick={() => onSwitch(pointer.id)}>
@@ -94,7 +94,7 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
           </span>
           <span>
             {pick.reason}
-            {pick.tight ? ` ${t("advice.tight", { defaultValue: "A tight fit on this computer: close other apps first." })}` : ""}
+            {adviceFitText(tf, pick)}
             {licence ? ` ${licence}` : ""}
           </span>
         </p>
@@ -111,8 +111,9 @@ export function ModelAdviceLine({ pictureInput, showPictureInput = true, row, jo
             {other.installed
               ? t("advice.installedOther", { model: other.name, reason: other.reason, defaultValue: "{model}. {reason}" })
               : t("advice.notInstalled", { model: other.name, reason: other.reason, defaultValue: "{model}, not installed. {reason}" })}
+            {adviceFitText(tf, other)}
             {otherLicence ? ` ${otherLicence}` : ""}
-            {otherGated ? ` ${otherGated}` : ""}
+            {otherBefore ? ` ${otherBefore}` : ""}
           </span>
           {other.installed && onSwitch ? (
             <button type="button" className="secondary-button model-advice__get" onClick={() => onSwitch(other.id)}>
@@ -167,7 +168,7 @@ export function WordsOnlyNotice({ model, about, recommended, onSwitch, onGet, on
     }),
   }[about];
   const licence = recommended ? adviceLicenceText(tf, recommended) : null;
-  const gated = recommended ? adviceGatedText(tf, recommended) : null;
+  const before = recommended ? adviceBeforeText(tf, recommended) : null;
   const remove = onRemove ? (
     <button type="button" className="secondary-button" onClick={onRemove}>
       {t("advice.removePictures", { defaultValue: "Remove the pictures" })}
@@ -190,7 +191,7 @@ export function WordsOnlyNotice({ model, about, recommended, onSwitch, onGet, on
           <p>
             {t("advice.recommendedIs", { model: recommended.name, reason: recommended.reason, defaultValue: "Recommended: {model}. {reason}" })}
             {licence ? ` ${licence}` : ""}
-            {gated ? ` ${gated}` : ""}
+            {before ? ` ${before}` : ""}
           </p>
           <div className="button-row">
             {recommended.installed && onSwitch ? (

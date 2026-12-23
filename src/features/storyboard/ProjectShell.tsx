@@ -41,10 +41,12 @@ import { ProjectShellHeader } from "./ProjectShellHeader";
 import { useStoryboard } from "./useStoryboard";
 import { useStoryboardRender } from "./useStoryboardRender";
 import { UnsavedTextContext } from "./unsavedText";
+import { OpenFilmSettings, refusalText } from "./WaitingModelHelp";
 import { undoKeyAction } from "./undoKeys";
 
 /** The app tabs a project can send the user to: model pages, Setup (in Settings) and Upscale. */
-export type ProjectAppTab = "chat-models" | "image-models" | "video-models" | "music-models" | "voice-models" | "video-upscale" | "settings";
+export type ProjectAppTab = "chat-models" | "image-models" | "video-models" | "music-models" | "voice-models" | "video-upscale" | "settings"
+  | "image-studio" | "video-studio";
 
 /** What the tabs need from the rest of the app. */
 export interface ProjectWorkspaceDeps {
@@ -256,6 +258,10 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   // On the Board or the Editor the step line names the current step and opens it; Back and Next belong to the steps
   // (review m19).
   const onView = VIEW_TABS.has(tab);
+  const openSettings = () => {
+    setSettingsRequest((n) => n + 1);
+    onTab("overview");
+  };
   const goTo = (item: NavItem) => {
     setPicked(item.kind === "stage" ? item.rail.stage.id : null);
     onTab(item.tab);
@@ -316,7 +322,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
       <>
         {story.error ? (
           <div className="callout error" role="alert">
-            <p>{story.error}</p>
+            <p>{refusalText(story.error, ready)}</p>
           </div>
         ) : null}
         {Screen ? (
@@ -334,6 +340,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
   }
 
   return (
+    <OpenFilmSettings.Provider value={openSettings}>
     <UnsavedTextContext.Provider value={story.unsaved ?? null}>
       <LeadHoldProvider value={holdText}>
       <RunKeepsBatchProvider value={runCard !== null && runKeepsBatch(leadState, lead.lead?.run, pause, story.batch)}>
@@ -367,10 +374,7 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
                   project={project}
                   busy={story.busy}
                   onRename={(name) => story.op("edit_project", { name })}
-                  onOpenSettings={() => {
-                    setSettingsRequest((n) => n + 1);
-                    onTab("overview");
-                  }}
+                  onOpenSettings={openSettings}
                 />
               ) : null
             }
@@ -410,5 +414,6 @@ export function ProjectShell({ projectId, tab: routeTab, resume = false, backend
       </RunKeepsBatchProvider>
       </LeadHoldProvider>
     </UnsavedTextContext.Provider>
+    </OpenFilmSettings.Provider>
   );
 }

@@ -7,6 +7,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { LeadReady } from "../../../../api/storyboardLead";
 import type { MusicModelVariant, StoryboardProject } from "../../../../types";
 import { audioChoices, isReady, useAudioModels } from "./audioModels";
 import { hasCast } from "../../castLock";
@@ -17,6 +18,7 @@ import type { ProjectAppTab } from "../../ProjectShell";
 import { useStillModels } from "../../useStillModels";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { VoicePicker } from "../../VoicePicker";
+import { WaitingModelNote } from "../../WaitingModelHelp";
 import { Icon } from "./icons";
 
 export interface ModelsCardProps {
@@ -26,13 +28,15 @@ export interface ModelsCardProps {
   videoModels: ModelChoice[];
   chat: PlanChatDeps;
   onOpenAppTab?: (tab: ProjectAppTab, search?: string) => void;
+  /** The ready check: which model waits for its engine. */
+  ready?: LeadReady | null;
   /** Changes when the header's Project settings asks for the models: the card comes into view. */
   openRequest?: number;
   /** False while the lead's "Before we start" list is on screen: it carries the words-only notice already. */
   adviceNotice?: boolean;
 }
 
-export function ModelsCard({ story, project, imageModels, videoModels, chat, onOpenAppTab, openRequest, adviceNotice = true }: ModelsCardProps) {
+export function ModelsCard({ story, project, imageModels, videoModels, chat, onOpenAppTab, ready, openRequest, adviceNotice = true }: ModelsCardProps) {
   const { t } = useTranslation("studio");
   const tf = t as unknown as TFn;
   const d = project.defaults;
@@ -44,6 +48,11 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
   const secondsOf = (id: string) => stills?.models.find((m) => m.id === id)?.secondsPerStill ?? null;
   const audio = useAudioModels();
   const notInstalled = (name: string) => t("flow.overview.models.notInstalled", { defaultValue: "{name} (not installed)", name });
+
+  // The film's own model is not on this computer: gone from the catalogue, or not downloaded.
+  const waiting = (line: "pictures" | "clips") => ready?.lines.find((entry) => entry.id === line)?.waiting;
+  const lostName = (line: "pictures" | "clips") => (waiting(line)?.absent === "not-offered" ? waiting(line)?.name : undefined);
+  const toGet = (line: "pictures" | "clips") => waiting(line)?.absent === "not-installed";
 
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -125,20 +134,22 @@ export function ModelsCard({ story, project, imageModels, videoModels, chat, onO
 
       <div className="flow-model-row" data-kind="pictures">
         <ModelSelect icon={<Icon name="image" />} label={kinds.pictures}
-          value={d.imageModel} choices={imageModels} disabled={busy}
+          value={d.imageModel} choices={imageModels} disabled={busy} lostName={lostName("pictures")}
           onChange={(id) => set({ imageModel: id, finalImageModel: id })}
           automaticLabel={pictures.automaticLabel ?? (imageModels.length === 0 ? noneYet : undefined)} secondsOf={secondsOf} hint={pictures.hint} />
-        <FilmModelAdvice kind="image" automaticHint={false} value={d.imageModel} cast={cast} notice={adviceNotice}
+        <FilmModelAdvice kind="image" automaticHint={false} value={d.imageModel} other={d.videoModel} cast={cast} notice={adviceNotice}
           onPick={(id) => set({ imageModel: id, finalImageModel: id })} />
-        {imageModels.length === 0 ? getModel("image-models", kinds.pictures) : null}
+        <WaitingModelNote ready={ready} line="pictures" chosen={Boolean(d.imageModel)} onOpenAppTab={onOpenAppTab} />
+        {imageModels.length === 0 || toGet("pictures") ? getModel("image-models", kinds.pictures) : null}
       </div>
 
       <div className="flow-model-row" data-kind="clips">
         <ModelSelect icon={<Icon name="video" />} label={kinds.clips}
-          value={d.videoModel} choices={videoModels} disabled={busy} onChange={(id) => set({ videoModel: id })}
+          value={d.videoModel} choices={videoModels} disabled={busy} lostName={lostName("clips")} onChange={(id) => set({ videoModel: id })}
           automaticLabel={videoModels.length === 0 ? noneYet : undefined} />
-        <FilmModelAdvice kind="video" value={d.videoModel} notice={adviceNotice} onPick={(id) => set({ videoModel: id })} />
-        {videoModels.length === 0 ? getModel("video-models", kinds.clips) : null}
+        <FilmModelAdvice kind="video" value={d.videoModel} other={d.imageModel} notice={adviceNotice} onPick={(id) => set({ videoModel: id })} />
+        <WaitingModelNote ready={ready} line="clips" chosen={Boolean(d.videoModel)} onOpenAppTab={onOpenAppTab} />
+        {videoModels.length === 0 || toGet("clips") ? getModel("video-models", kinds.clips) : null}
       </div>
 
       <div className="flow-model-row" data-kind="music">

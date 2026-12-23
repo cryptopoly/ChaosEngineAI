@@ -82,7 +82,7 @@ def image_rows(h: Any) -> tuple[str, str, dict[str, Any]]:
             if h._is_memory_refusal(text):
                 skipped.append(f"{rid}: host memory gate fired")
                 continue
-            if "sd.cpp" in text and ("binary" in text or "not staged" in text or "unavailable" in text):
+            if "stable-diffusion.cpp engine, which is not installed" in text or "sd.cpp" in text and ("binary" in text or "not staged" in text or "unavailable" in text):
                 skipped.append(f"{rid}: sd.cpp engine unavailable")
                 continue
             if "needs stable-diffusion.cpp build" in text:
@@ -92,6 +92,8 @@ def image_rows(h: Any) -> tuple[str, str, dict[str, Any]]:
         artifact = (body.get("artifacts") or [{}])[0]
         if marker not in str(artifact.get("runtimeLabel") or ""):
             return "fail", f"{rid} did not run on {marker}: {artifact.get('runtimeLabel')!r}", {}
+        if (artifact.get("steps"), artifact.get("guidance")) != (rows[rid].get("defaultSteps"), rows[rid].get("cfgOverride")):
+            return "fail", f"{rid}: asked for no steps or guidance, it ran {artifact.get('steps')} and {artifact.get('guidance')}, not its own", {}
         rendered.append(rid)
         _call(h, "POST", "/api/images/unload", {})
     if not rendered:
@@ -127,5 +129,7 @@ def video_row(h: Any) -> tuple[str, str, dict[str, Any]]:
         return "fail", "no videoPath in the response", {}
     if artifact.get("hasAudio") is not True:
         return "fail", f"the clip should carry sound: {artifact.get('runtimeNote')}", {}
+    if (artifact.get("steps"), artifact.get("guidance")) != (row.get("defaultSteps"), row.get("cfgOverride")):
+        return "fail", f"asked for no steps or guidance, it ran {artifact.get('steps')} and {artifact.get('guidance')}, not its own", {}
     _call(h, "POST", "/api/video/unload", {})
     return "pass", "", {"seconds": artifact.get("durationSeconds")}

@@ -4,7 +4,7 @@
  * a pick is the writer's ("Writer's pick", `flow.writerPicks`).
  */
 import type { LeadReady, LeadSnapshot, RestPlan, RestStepId } from "../../../../api/storyboardLead";
-import type { StoryboardProject, StoryboardReference } from "../../../../types";
+import type { StoryboardProject, StoryboardReference, WaitingModel } from "../../../../types";
 import { hasClipInFilm, makesPicture, pickedPicture, shotSize } from "../pictures/makingLogic";
 import { KEEP_GOING_DEFAULT_HOURS, clampHours } from "../../../chat/keepGoing";
 import { jobWhat } from "../../lead/jobWhat";
@@ -139,9 +139,12 @@ export type RestProblem =
   | { kind: "noWriter" }
   | { kind: "writerNotLoaded"; model: string | null }
   | { kind: "noPictures" }
-  | { kind: "noClips" };
+  | { kind: "noClips" }
+  /** Why the model that is on the disk, or that the film names, is not used. */
+  | { kind: "waiting"; media: "image" | "video"; model: WaitingModel };
 
-/** What stops the run before it starts: a model a step left needs is not installed (or the writer not loaded). */
+/** What stops the run before it starts: a model a step left needs, or its engine, is not installed (or the writer is not
+ * loaded). */
 export function restProblems(
   rows: readonly RestRow[],
   facts: { chatLoaded: boolean; chatInstalled: number; preferredChat: string | null; ready: LeadReady | null },
@@ -155,8 +158,12 @@ export function restProblems(
     const line = facts.ready?.lines.find((l) => l.id === id);
     return line?.level === "stop" && (line.code === "missing" || line.code === "not-installed");
   };
-  if (needs.pictures && missing("pictures")) out.push({ kind: "noPictures" });
-  if (needs.clips && missing("clips")) out.push({ kind: "noClips" });
+  const waiting = (id: "pictures" | "clips") => facts.ready?.lines.find((l) => l.id === id)?.waiting;
+  const [picture, clip] = [needs.pictures ? waiting("pictures") : null, needs.clips ? waiting("clips") : null];
+  if (picture) out.push({ kind: "waiting", media: "image", model: picture });
+  if (clip) out.push({ kind: "waiting", media: "video", model: clip });
+  if (needs.pictures && !picture && missing("pictures")) out.push({ kind: "noPictures" });
+  if (needs.clips && !clip && missing("clips")) out.push({ kind: "noClips" });
   return out;
 }
 

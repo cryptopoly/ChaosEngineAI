@@ -5,6 +5,7 @@
 import type { CudaTorchInstallResult, DownloadStatus, GpuBundleJobState, InstallResult } from "../../api";
 import type { InputImage } from "../../components/InputImagePicker";
 import type { TabRequest } from "../../constants/tabRedirects";
+import type { UseLtx2InstallReturn } from "../../hooks/useLtx2Install";
 import type {
   TauriBackendInfo,
   VideoCacheStrategyId,
@@ -104,7 +105,10 @@ export interface VideoStudioTabProps {
   onPreloadVideoModel: (variant: VideoModelVariant) => void;
   onUnloadVideoModel: (variant?: VideoModelVariant) => void;
   onVideoDownload: (repo: string, modelId?: string) => void;
-  onGenerateVideo: () => void;
+  /** The LTX-2.3 engine's install, started here or by a download on the Models page. */
+  ltx2Install: UseLtx2InstallReturn;
+  /** ``runAnyway``: the person ticked "Run anyway" for these settings. */
+  onGenerateVideo: (options?: { runAnyway?: boolean }) => void;
   onOpenExternalUrl: (url: string) => void;
   onRestartServer: () => void;
   onInstallVideoOutputDeps: (packages?: readonly string[]) => Promise<InstallResult>;

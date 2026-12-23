@@ -196,7 +196,19 @@ def hardware_class(system: dict[str, Any]) -> HardwareClass:
     if platform_name.startswith(("darwin", "mac")) and machine not in {"x86_64", "amd64", "i386"}:
         tier = _nearest(total, (8, 16, 24, 32, 36, 48, 64, 96, 128, 192, 256))
         return HardwareClass("apple", f"apple-{tier}", f"Apple Silicon, {total:.0f} GB", total, _apple_usable_gb(total))
-    return HardwareClass("cpu", "cpu", f"CPU only, {total:.0f} GB RAM", total, round(total * 0.6, 1))
+    # A PC with an AMD or Intel card: stable-diffusion.cpp runs on it, the other engines on the CPU (D0297). The card's
+    # own memory is not known, so what fits is judged as without one.
+    name = "Vulkan graphics" if system.get("vulkanGraphics") else "CPU only"
+    return HardwareClass("cpu", "cpu", f"{name}, {total:.0f} GB RAM", total, round(total * 0.6, 1))
+
+
+def vulkan_graphics(vram_gb: Any) -> bool:
+    """Whether this PC has no NVIDIA card but a graphics driver with Vulkan."""
+    if vram_gb or sys.platform == "darwin":
+        return False
+    from backend_service import sdcpp_release
+
+    return sdcpp_release.has_vulkan()
 
 
 _host_lock = threading.Lock()
@@ -225,6 +237,7 @@ def host_system_dict() -> dict[str, Any]:
         "totalMemoryGb": round((_host_memory_gb() or 0.0), 2),
         "gpuVramTotalGb": vram,
         "gpuUnifiedMemory": unified,
+        "vulkanGraphics": vulkan_graphics(vram),
     }
 
 

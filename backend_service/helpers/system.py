@@ -11,6 +11,7 @@ import psutil
 
 from backend_service.helpers.addon_python import python_gone_reason
 from backend_service.helpers.formatting import _bytes_to_gb
+from backend_service.helpers.hardware_class import vulkan_graphics
 from backend_service.helpers.system_hardware import (
     _apple_hardware_summary,
     _detect_gpu_utilization,
@@ -304,6 +305,7 @@ def _build_system_snapshot(
         "totalMemoryGb": total_memory_gb,
         "gpuVramTotalGb": gpu_vram_total_gb,
         "gpuUnifiedMemory": _gpu_unified_memory(gpu_vram_total_gb),
+        "vulkanGraphics": vulkan_graphics(gpu_vram_total_gb),
         "availableMemoryGb": available_memory_gb,
         "usedMemoryGb": used_memory_gb,
         "swapUsedGb": swap_used_gb,

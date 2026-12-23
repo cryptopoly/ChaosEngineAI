@@ -95,11 +95,15 @@ def scaled_seconds(
 
 def catalog_seconds_for_host(variant: dict[str, Any], hardware_kind: str | None = None) -> Any:
     """The row's catalog figure for this machine: ``estimatedGenerationSecondsCuda`` on an NVIDIA GPU when the
-    row has one (a cross-platform row's plain figure may come from a Mac), else ``estimatedGenerationSeconds``."""
+    row has one (a cross-platform row's plain figure may come from a Mac), else ``estimatedGenerationSeconds``. With no
+    ``hardware_kind`` it is asked for the computer the app runs on, where a Vulkan build has no known time."""
+    if hardware_kind is None:
+        from backend_service.helpers.engine_presence import on_vulkan
+
+        if on_vulkan(variant):
+            return None
     plain = variant.get("estimatedGenerationSeconds")
     cuda = variant.get("estimatedGenerationSecondsCuda")
-    if _positive(cuda) is None:
-        return plain
     if hardware_kind is None:
         try:
             from backend_service.helpers.hardware_class import host_hardware_class
@@ -107,7 +111,9 @@ def catalog_seconds_for_host(variant: dict[str, Any], hardware_kind: str | None 
             hardware_kind = host_hardware_class().kind
         except Exception:  # noqa: BLE001 - an estimate never fails the caller
             return plain
-    return cuda if hardware_kind == "cuda" else plain
+    if hardware_kind == "cpu":  # no row was timed without a card: a figure from a card or a Mac says seconds for minutes
+        return None
+    return cuda if hardware_kind == "cuda" and _positive(cuda) is not None else plain
 
 
 def variant_seconds(
@@ -117,12 +123,14 @@ def variant_seconds(
     height: Any,
     frames: Any = 1,
     steps: Any = None,
+    hardware_kind: str | None = None,
 ) -> float | None:
-    """A catalog row's time for these settings, with the engine default share when the row has none."""
+    """A catalog row's time for these settings on this computer (or a ``hardware_kind``), with the engine default share
+    when the row has none."""
     if not variant:
         return None
     return scaled_seconds(
-        catalog_seconds_for_host(variant),
+        catalog_seconds_for_host(variant, hardware_kind),
         variant.get("estimateRef"),
         width,
         height,
@@ -130,3 +138,11 @@ def variant_seconds(
         steps,
         fixed=default_fixed(kind, variant.get("engine")),
     )
+
+
+def curve_seconds(variant: dict[str, Any] | None, kind: str, width: Any, height: Any, frames: Any = 1,
+                  steps: Any = None) -> float | None:
+    """``variant_seconds`` for comparing two sizes of a model, or two models, never for a time that is shown: where none is
+    known for this kind of computer, the row's time on a card or a Mac still says how much longer one takes than the other."""
+    known = variant_seconds(variant, kind, width, height, frames, steps)
+    return known if known is not None else variant_seconds(variant, kind, width, height, frames, steps, hardware_kind="cuda")

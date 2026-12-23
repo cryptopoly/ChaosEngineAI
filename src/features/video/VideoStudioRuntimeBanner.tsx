@@ -114,6 +114,7 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
   } = props;
   const facts = section !== "actions";
   const actions = section !== "facts";
+  const engineReady = videoRuntimeStatus.realGenerationAvailable && !selectedVideoVariant?.engineMissing;
 
   return (
     <div className={section === "all" ? "callout image-callout image-runtime-callout compact" : `video-runtime-banner video-runtime-banner--${section}`}>
@@ -176,8 +177,8 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
       ) : null}
       {facts ? <p>{videoRuntimeStatus.message}</p> : null}
       {facts ? <div className="chip-row">
-        <span className={`badge ${videoRuntimeStatus.realGenerationAvailable ? "success" : "warning"}`}>
-          {videoRuntimeStatus.realGenerationAvailable
+        <span className={`badge ${engineReady ? "success" : "warning"}`}>
+          {engineReady
             ? t("videoStudioRuntimeBanner.realEngineReady", { defaultValue: "Real engine ready" })
             : t("videoStudioRuntimeBanner.fallbackActive", { defaultValue: "Fallback active" })}
         </span>

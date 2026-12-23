@@ -17,6 +17,7 @@ from backend_service.helpers.fit import annotate_fit
 from backend_service.helpers.formatting import _bytes_to_gb
 from backend_service.helpers.generation_limits import size_limit_fields
 from backend_service.helpers.recommendations import annotate_recommendations
+from backend_service.helpers.step_presets import step_presets
 from backend_service.helpers.hf_cache_paths import hub_cache_kwargs
 from backend_service.helpers.huggingface import _format_release_label, _hf_repo_snapshot_dir
 from backend_service.helpers.images import _image_repo_live_metadata, _snapshot_on_disk_bytes
@@ -112,6 +113,7 @@ def _video_model_payloads(
             # their runtime string): the Studio hides steps, guidance and the negative prompt for it.
             from backend_service.video_runtime.repos import is_ltx2_distilled_repo
 
+            enriched["stepPresets"] = step_presets(enriched)
             enriched["fixedSampler"] = is_ltx2_distilled_repo(str(enriched.get("repo") or ""))
             validation_error = _video_variant_validation_error(enriched)
             local_data_repos = _video_variant_local_data_repos(enriched)
@@ -191,6 +193,18 @@ def _video_model_payloads(
         payload["variants"] = variants
         families.append(payload)
     families = filter_mlx_only_families(families, on_apple_silicon=is_apple_silicon())
+    from backend_service.helpers.hardware_class import host_hardware_class
+    from backend_service.helpers.time_estimate import catalog_seconds_for_host
+
+    hardware_kind = (hardware or host_hardware_class()).kind
+    for family in families:
+        for variant in family["variants"]:
+            variant["estimatedGenerationSeconds"] = catalog_seconds_for_host(variant, hardware_kind)
+    # ``engineMissing`` on every variant first (M1): the best fit and the advice read it.
+    from backend_service.helpers.engine_presence import mark_engine_device, mark_missing_engines
+
+    mark_missing_engines(families)
+    mark_engine_device(families)
     # Hardware fit: ``fit`` on every variant, ``bestFitVariantId`` on every family.
     families = annotate_fit(families, "video", hardware)
     from backend_service.helpers.model_advice import annotate_advice

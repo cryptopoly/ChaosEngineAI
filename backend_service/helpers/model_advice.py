@@ -11,6 +11,9 @@ named with the pick. Nothing here names a model: the ranks are data.
 When no ranked model runs here, a model that can do the job and runs is picked instead, marked ``thin`` with a
 line that says there is no ranking for it (``_stand_in``): a job has no pick only when nothing can do it.
 
+A model whose engine is missing and cannot be installed from the app is never picked; one whose engine the app
+installs is, and the pick carries what is missing (``engineMissing``, from ``helpers.engine_presence``).
+
 Rows are the catalogue payload dicts the screens already get (``fit``, ``availableLocally`` or ``installed``, the
 time figures), so the advice always agrees with the fit badge beside it.
 """
@@ -37,13 +40,14 @@ def _installed(row: dict[str, Any]) -> bool:
 def _timed_off_nvidia(row: dict[str, Any]) -> bool:
     """Whether the row's catalogue time (``estimatedGenerationSeconds``) was taken on a computer without an NVIDIA
     card: only the engines that run natively there carry such a figure (mflux and the other MLX engines, and
-    stable-diffusion.cpp rows not marked as measured on a card). A torch pipeline's figure is an NVIDIA one, so it
-    says nothing about a Mac; a Mac figure says nothing about a card, which has ``estimatedGenerationSecondsCuda``."""
+    stable-diffusion.cpp rows not marked as measured on a card, or with the card's own figure beside it). A torch
+    pipeline's figure is an NVIDIA one, so it says nothing about a Mac; a Mac figure says nothing about a card, which has
+    ``estimatedGenerationSecondsCuda``."""
     engine = str(row.get("engine") or "").lower()
     runtime = str(row.get("runtime") or "").lower()
     if engine == "mflux" or "mlx" in runtime:
         return True
-    return engine == "sdcpp" and row.get("footprintMeasuredOn") != "cuda"
+    return engine == "sdcpp" and (bool(row.get("estimatedGenerationSecondsCuda")) or row.get("footprintMeasuredOn") != "cuda")
 
 
 def _seconds(row: dict[str, Any], hardware_kind: str | None) -> float | None:
@@ -83,9 +87,11 @@ def _pick(row: dict[str, Any], rank: dict[str, Any], job: str, which: str, hardw
         "reason": rank["reason"],
         "thin": bool(rank.get("thin")),
         "tight": _status(row) == "tight",
+        "slow": bool((row.get("fit") or {}).get("slow")),  # without a graphics card, in most of the memory
         "installed": _installed(row),
         "sizeGb": row.get("sizeGb"),
         "gated": bool((licence or {}).get("gated")),
+        "engineMissing": row.get("engineMissing"),
         "seconds": _seconds(row, hardware_kind),
         # Named only when the licence limits use: "no" forbids commercial use, "limited" allows it on conditions.
         "licence": {"name": licence.get("name"), "commercial": licence.get("commercial")} if limited else None,
@@ -93,7 +99,12 @@ def _pick(row: dict[str, Any], rank: dict[str, Any], job: str, which: str, hardw
 
 
 def _allowed(row: dict[str, Any]) -> bool:
-    """A territory-limited row is picked only once the user confirmed its licence statement (D0287); others always."""
+    """A row whose engine is missing and cannot be installed from the app is never picked (M1). A territory-limited
+    row is picked only once the user confirmed its licence statement (D0287); others always."""
+    from backend_service.helpers.engine_presence import cannot_be_installed
+
+    if cannot_be_installed(row):
+        return False
     if not row.get("territoryGate"):
         return True
     from backend_service.licence_gate import variant_visible
@@ -233,19 +244,24 @@ def annotate_keyed(rows: list[dict[str, Any]], kind: str) -> list[dict[str, Any]
     return rows
 
 
-def picks_for_hardware(hardware: Any) -> dict[str, dict[str, Any]]:
+def picks_for_hardware(hardware: Any, missing: Iterable[str] = ()) -> dict[str, dict[str, Any]]:
     """Every job's picks on a given machine class, from the catalogue alone (nothing counted as installed):
-    what a new install of that size would be told. Used by the tests and the evidence notes."""
+    what a new install of that size would be told, with the engines in ``missing`` not there. Used by the tests and
+    the evidence notes."""
     import copy
 
     from backend_service.catalog.image_models import IMAGE_MODEL_FAMILIES
     from backend_service.catalog.video_models import VIDEO_MODEL_FAMILIES
+    from backend_service.helpers.engine_presence import mark_missing_engines
     from backend_service.helpers.fit import annotate_fit
+    from backend_service.helpers.media_input import picture_input
     from backend_service.helpers.music import music_model_payloads
 
     out: dict[str, dict[str, Any]] = {}
     for kind, source in (("image", IMAGE_MODEL_FAMILIES), ("video", VIDEO_MODEL_FAMILIES)):
-        families = annotate_fit(copy.deepcopy(source), kind, hardware)
+        families = annotate_fit(mark_missing_engines(copy.deepcopy(source), set(missing)), kind, hardware)
+        for variant in _variants(families):  # as the payloads carry it: what a stand-in can do is read from it
+            variant["pictureInput"] = picture_input(variant, kind)
         out.update(advice_for(kind, families, hardware.kind))
     out.update(advice_for("music", music_model_payloads(hardware), hardware.kind))
     return out

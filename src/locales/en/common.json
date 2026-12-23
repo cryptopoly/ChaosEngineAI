@@ -1549,6 +1549,56 @@
     "reinstall": "Reinstall",
     "title": "CUDA build for chat models (NVIDIA)"
   },
+  "sdcpp": {
+    "buildYourself": "If you have the app's source code, {script} builds it.",
+    "bundled": "In use: {path}.",
+    "cancel": "Cancel",
+    "cancelled": "The install was cancelled. Installing again carries on where the download stopped.",
+    "description": "Makes pictures and clips with the GGUF models, such as Qwen-Image 2.1, and upscales pictures. The build comes from the project's own releases on GitHub.",
+    "error": {
+      "archive": "The download could not be unpacked.",
+      "checksum": "The downloaded file is not the one this app expects, so it was not used.",
+      "disk": "There is not enough free disk space. Free some and try again.",
+      "library": "Your Linux system lacks a library this needs. Install it, then try again.",
+      "network": "The download failed. Check your internet connection and try again: it carries on where it stopped.",
+      "noGpu": "It started but found no graphics card it can use. Update the graphics driver, then try again.",
+      "other": "The install failed.",
+      "start": "It was downloaded but does not start on this computer.",
+      "visualCpp": "Windows needs the Microsoft Visual C++ Redistributable (x64) for this. Install it from Microsoft, then try again."
+    },
+    "install": "Install ({size})",
+    "installed": "Installed: build {build}.",
+    "installedOlder": "Installed: build {build}. This version of the app comes with build {pinned}; the installed one is used until you update.",
+    "notInstalled": "Not installed. Until it is, those models and the upscaler cannot run.",
+    "own": "In use: your own build in {path}.",
+    "ownBroken": "Your own build in {path} does not start on this computer, so the app does not use it. It stays where it is.",
+    "ownOutdated": "In use: your own build {build} in {path}. Some models need a newer one. Install build {pinned} and the app uses that instead; yours stays where it is.",
+    "phase": {
+      "cancelling": "Cancelling…",
+      "checking": "Checking that it runs on this computer…",
+      "downloading": "Downloading: {done} of {total}",
+      "unpacking": "Unpacking…"
+    },
+    "progress": "Install progress of stable-diffusion.cpp",
+    "reason": {
+      "linuxArm": "There is no ready-made build for Linux on ARM.",
+      "linuxTooOld": "The ready-made build needs a newer Linux system: glibc 2.39, as in Ubuntu 24.04, Debian 13 or Fedora 40.",
+      "macIntel": "The app installs the ready-made build only on Macs with Apple silicon, and only when the app itself does not run through Rosetta.",
+      "macTooOld": "The ready-made build needs macOS 26 or newer.",
+      "noVulkanLinux": "The ready-made build needs the Vulkan library, and it was not found. It is the package libvulkan1 on Ubuntu and Debian, vulkan-loader on Fedora.",
+      "noVulkanWindows": "The ready-made build needs a graphics driver with Vulkan, and none was found. Install or update the driver of your graphics card.",
+      "unsupported": "There is no ready-made build for this computer.",
+      "windowsArm": "There is no ready-made build for Windows on ARM."
+    },
+    "remove": "Remove the downloaded build",
+    "removePartial": "Delete the unfinished download",
+    "retry": "Try again ({size})",
+    "space": "Downloads {size} and needs {space} of free disk space.",
+    "started": "Installing stable-diffusion.cpp.",
+    "title": "stable-diffusion.cpp",
+    "unusedBuild": "A downloaded build is on the disk, but the app cannot use it: it is damaged or does not start on this computer. Install it again, or remove it.",
+    "update": "Update ({size})"
+  },
   "terms": {
     "title": "Terms of use",
     "intro": "Please read this before you start.",

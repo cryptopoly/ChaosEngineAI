@@ -3,14 +3,19 @@ import { describe, expect, it, vi } from "vitest";
 import type { VideoModelVariant, VideoRuntimeStatus } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
+const startSdcppInstall = vi.hoisted(() => vi.fn());
+vi.mock("../../../api/sdcpp", () => ({ startSdcppInstall }));
 
 import { CUDA_PC, MAC, makeVideoFamily, makeVideoVariant } from "../../../components/models/__tests__/videoFixtures";
+import { LTX2_MISSING, SDCPP_INSTALLABLE, SDCPP_MISSING, SDCPP_STATUS } from "../../../components/models/__tests__/fixtures";
 import { VideoStudioTab, type VideoStudioTabProps } from "../VideoStudioTab";
 import { videoMenuItems } from "../videoMenu";
 import { capacityLine, deviceLabel } from "../videoCapacity";
 import { DEFAULT_VIDEO_NEGATIVE_PROMPT } from "../../../hooks/videoStateDefaults";
+import { installSdcpp } from "../../../hooks/useSdcppInstall";
 
 const noop = () => undefined;
+const NO_INSTALL = { ltx2Job: null, ltx2Status: null, installingLtx2: false, handleInstallLtx2: async () => undefined, refreshLtx2Status: async () => undefined };
 
 function runtime(extra: Partial<VideoRuntimeStatus> = {}): VideoRuntimeStatus {
   return {
@@ -78,6 +83,7 @@ function props(overrides: Partial<VideoStudioTabProps> = {}, variant?: Partial<V
     onVideoEnableLtxRefinerChange: noop,
     videoCfgDecay: true,
     onVideoCfgDecayChange: noop,
+    ltx2Install: NO_INSTALL,
     videoPreviewVae: false,
     onVideoPreviewVaeChange: noop,
     videoFp8LayerwiseCasting: false,
@@ -258,6 +264,23 @@ describe("Video Studio shapes", () => {
 });
 
 describe("Video Studio danger gate", () => {
+  it("on the processor it says that the run will be slow, with no time", () => {
+    const fit = { status: "tight" as const, needGb: 30, usableGb: 48, headroomPct: 37, reason: "", basis: "estimated" as const, onProcessor: true };
+    const html = render({}, { fit, estimatedGenerationSeconds: null });
+    expect(html).toContain("Slow without a graphics card; the time is not known");
+    expect(html).not.toMatch(/About \d+ (s|min)/);
+  });
+
+  it("offers no tick box for a model larger than all the memory: the backend refuses it whatever the person says", () => {
+    const fit = { status: "wont-fit" as const, needGb: 90, usableGb: 48, headroomPct: -88, reason: "", basis: "estimated" as const };
+    expect(render({}, { fit })).toContain("Run anyway");
+    const html = render({}, { fit: { ...fit, overTotal: true } });
+    expect(html).not.toContain("Run anyway");
+    expect(html).not.toContain("Likely to crash");
+    expect(generateButton(html)).toContain("disabled");
+    expect(html).toContain("This model needs about 90 GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model.");
+  });
+
   // 4K x 161 frames on a 24 GB card is past the safe envelope for any model
   const heavy = { videoWidth: 3840, videoHeight: 2160, videoNumFrames: 161 };
 
@@ -285,6 +308,46 @@ describe("Video Studio fixed-schedule models", () => {
   it("keeps them for a model whose steps and guidance apply", () => {
     const html = render({}, { fixedSampler: false, runtime: "diffusers LTX2Pipeline" });
     expect(html).toContain("Guidance");
+  });
+});
+
+describe("Video Studio quality presets follow the model (M4)", () => {
+  const presets = (html: string) =>
+    [...html.matchAll(/preset-pill (active)?"><span class="preset-pill-label">([^<]+)<\/span><span class="preset-pill-sub">(\d+ steps)</g)]
+      .map(([, on, label, steps]) => `${label} ${steps}${on ? " *" : ""}`);
+  const wan = { defaultSteps: 50, cfgOverride: 5, stepPresets: { fast: 20, balanced: 50, quality: 75 } };
+
+  it("offers the model's own count, a quicker and a slower one", () => {
+    expect(presets(render({ videoSteps: 50 }, wan).replace(/preset-pill"/g, 'preset-pill "'))).toEqual(["Draft 20 steps", "Standard 50 steps *", "High 75 steps"]);
+  });
+
+  it("shows one preset where all would run the same count, and none where the engine sets it", () => {
+    const causvid = { defaultSteps: 4, cfgOverride: 1, stepPresets: { fast: 4, balanced: 4, quality: 4 } };
+    expect(presets(render({ videoSteps: 4 }, causvid))).toEqual(["Standard 4 steps *"]);
+    const distilled = render({ videoSteps: 8 }, { ...causvid, defaultSteps: 8, fixedSteps: true });
+    expect(presets(distilled)).toEqual([]);
+    expect(distilled).not.toContain("How strongly the model follows your prompt");
+  });
+
+  it("prices the quick sibling when Fast preview is on", () => {
+    const estimate = (fast: boolean) => {
+      const ref = { width: 832, height: 480, frames: 33, fixed: 0 };
+      const dev = makeVideoVariant({
+        id: "dev", availableLocally: true, defaultSteps: 40, fastPreviewSiblingId: "quick",
+        estimatedGenerationSeconds: 400, estimateRef: { ...ref, steps: 40 },
+      });
+      const quick = makeVideoVariant({
+        id: "quick", availableLocally: true, defaultSteps: 8, fixedSteps: true,
+        estimatedGenerationSeconds: 80, estimateRef: { ...ref, steps: 8 },
+      });
+      const family = makeVideoFamily({}, [dev, quick]);
+      const html = render({
+        videoCatalog: [family], selectedVideoFamily: family, selectedVideoVariant: dev, selectedVideoModelId: "dev",
+        videoSteps: 40, videoFps: 24, videoFastPreview: fast,
+      });
+      return html.slice(html.indexOf('class="studio-shell__estimate"')).match(/~?[\d.]+ (?:min|s)\b/)?.[0];
+    };
+    expect([estimate(false), estimate(true)]).toEqual(["6 min", "1 min"]);
   });
 });
 
@@ -343,6 +406,7 @@ describe("capacity line", () => {
   it("names the device the backend reported, and tags a guess as detected", () => {
     expect(deviceLabel(t, facts)).toBe("GPU");
     expect(deviceLabel(t, { ...facts, device: "mps", effectiveDevice: "mps" })).toBe("Apple Silicon");
+    expect(deviceLabel(t, { ...facts, device: "vulkan", effectiveDevice: "vulkan" })).toBe("Vulkan graphics");
     expect(deviceLabel(t, { ...facts, device: "mlx", activeEngine: "mlx-video" })).toBe("Apple Silicon (MLX)");
     expect(deviceLabel(t, { ...facts, device: null })).toBe("GPU (detected)");
     expect(deviceLabel(t, { ...facts, device: null, effectiveDevice: "cpu" })).toBe("CPU (detected)");
@@ -418,6 +482,49 @@ describe("Video Studio on the split shell (D0173 to D0175)", () => {
     const none = line(render({ selectedVideoLoaded: true, videoRuntimeStatus: runtime({ realGenerationAvailable: false, message: "No supported device." }) }));
     expect(none).toContain("Video engine not installed");
     expect(none).not.toContain("Ready");
+  });
+
+  it("keeps Generate off and says what is missing while the model's engine is not there (M1, M11)", () => {
+    for (const gap of [LTX2_MISSING, SDCPP_MISSING]) {
+      const html = render({}, { engineMissing: gap });
+      expect(generateButton(html), gap.engine).toContain("disabled");
+      expect(html, gap.engine).toContain(`Generate disabled: This model runs on ${gap.installable ? "the " : ""}${gap.name}`);
+      expect(html, gap.engine).toContain(`${gap.name} engine not installed`);
+      // A model still to download: only one whose engine can be had offers it.
+      const missing = render({}, { availableLocally: false, hasLocalData: true, engineMissing: gap });
+      const button = missing.match(/<button[^>]*>Download model<\/button>/)?.[0] ?? "";
+      expect(button.includes("disabled"), gap.engine).toBe(!gap.installable);
+    }
+  });
+
+  it("a model on stable-diffusion.cpp needs no PyTorch: it is ready once that program is there (D0297)", () => {
+    const noTorch = { videoRuntimeStatus: runtime({ realGenerationAvailable: false, device: null, deviceMemoryGb: 128, expectedDevice: "cpu", message: "PyTorch is not installed.", missingDependencies: ["torch", "imageio", "tiktoken"] }) };
+    const ready = render(noTorch, { engine: "sdcpp", engineDevice: "vulkan" });
+    expect(generateButton(ready)).not.toContain("disabled");
+    expect(ready).not.toContain("Clips need the video engine");
+    expect(ready).toContain("Vulkan graphics · 128 GB total");
+    expect(ready).toContain("Install mp4 encoder"); // its clips are written with it too
+    expect(ready).not.toContain("Install tokenizers");
+    // An AMD or Intel card: its own memory is not known, so there is no total and nothing says that it fits.
+    const amd = render({ videoRuntimeStatus: { ...noTorch.videoRuntimeStatus, deviceMemoryGb: null } }, { engine: "sdcpp", engineDevice: "vulkan" });
+    expect(amd).toContain("The app cannot read how much memory your graphics card has, so this may not fit.");
+    expect(amd).not.toMatch(/of 8 GB|8 GB total|run-estimate__item--safe|restart backend/);
+    // Another model still says what is missing.
+    expect(generateButton(render(noTorch))).toContain("disabled");
+    const gap = render(noTorch, { engine: "sdcpp", engineDevice: "vulkan", engineMissing: SDCPP_INSTALLABLE });
+    expect(gap).toContain("stable-diffusion.cpp engine not installed");
+  });
+
+  it("installed while the page is open: the status line and Generate say that the app is checking it (D0297)", async () => {
+    startSdcppInstall.mockResolvedValueOnce({ ...SDCPP_STATUS, source: "installed", path: "/sd-cli", installed: true });
+    await installSdcpp();
+    const html = render({}, { engine: "sdcpp", engineMissing: SDCPP_INSTALLABLE });
+    startSdcppInstall.mockResolvedValueOnce(SDCPP_STATUS); // for the other tests nothing is installed
+    await installSdcpp();
+    expect(html).toMatch(/<span class="studio-status__text"[^>]*>[^<]*stable-diffusion\.cpp engine not ready yet/);
+    expect(html).toContain("Generate disabled: The stable-diffusion.cpp engine is installed. The app is checking it now…");
+    expect(generateButton(html)).toContain("disabled");
+    expect(html).not.toContain("not installed");
   });
 
   it("offers a Download on the status line for a model that is not on disk", () => {

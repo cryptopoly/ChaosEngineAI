@@ -104,6 +104,21 @@ class CatalogRowTests(unittest.TestCase):
                 self.assertIn("build 1218 or newer, and this one is build 1213", message)
         runtime._SD_BUILD_CACHE.clear()
 
+    def test_an_older_sd_binary_is_updated_where_the_app_can_do_it(self) -> None:
+        from backend_service import sdcpp_image_runtime as runtime
+        from backend_service import sdcpp_release as release
+
+        here, old_mac = release.Host("darwin", "arm64", macos=(26, 0)), release.Host("darwin", "arm64", macos=(15, 0))
+        for source, host, presses in (("installed", here, True), ("own", here, True), ("own", old_mac, False),
+                                      # A program named in CHAOSENGINE_SDCPP_BIN stays the one that runs after an install.
+                                      ("bundled", here, False)):
+            with self.subTest(source=source, host=host), mock.patch.object(runtime, "sd_build_number", return_value=1213), \
+                    mock.patch.object(release, "read_host", return_value=host), \
+                    mock.patch.object(release, "resolve", return_value=(source, Path("sd"))):
+                message = runtime.outdated_binary_message(Path("sd"), "leejet/Ideogram-4.6-dev-GGUF", "Ideogram")
+            self.assertEqual("Press Install or Update in Settings > Accelerators" in message, presses)
+            self.assertEqual("update-sdcpp" in message, not presses)
+
     def test_qwen_image_2_1_diffusers_row_is_nvidia_only_and_untested(self) -> None:
         # B0096: the diffusers lane, wired from the pipeline diffusers 0.42 ships; no time until a real render.
         from backend_service.helpers.platform_filter import is_cuda_only_variant
@@ -157,16 +172,12 @@ class RoutingTests(unittest.TestCase):
             self.assertIn(repo, _NO_DIFFUSERS_PIPELINE)
 
     def test_kandinsky_pipeline_and_defaults(self) -> None:
-        from backend_service.video_runtime.repos import (
-            IMAGE_TO_VIDEO_REGISTRY,
-            PIPELINE_REGISTRY,
-            _VIDEO_PIPELINE_DEFAULTS,
-        )
+        from backend_service.video_runtime.repos import IMAGE_TO_VIDEO_REGISTRY, PIPELINE_REGISTRY
 
         self.assertEqual(PIPELINE_REGISTRY[KANDINSKY]["class_name"], "Kandinsky6TI2VAPipeline")
         self.assertEqual(IMAGE_TO_VIDEO_REGISTRY[KANDINSKY], {"class_name": "Kandinsky6TI2VAPipeline", "endImage": False})
-        self.assertEqual(_VIDEO_PIPELINE_DEFAULTS[KANDINSKY]["steps"], 10)
-        self.assertEqual(_VIDEO_PIPELINE_DEFAULTS[KANDINSKY]["guidance"], 1.0)
+        row = _variant(VIDEO_MODEL_FAMILIES, KANDINSKY)
+        self.assertEqual((row["defaultSteps"], row["cfgOverride"]), (10, 1.0))
 
     def test_flux3_studio_inputs(self) -> None:
         from backend_service.helpers.images import _image_variant_inputs

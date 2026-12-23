@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { estimateStoryboardBatch } from "../../../../api";
 import type { StoryboardEstimate } from "../../../../api/storyboard";
+import { useSdcppChanges } from "../../../../hooks/useSdcppInstall";
 import { ESTIMATE_DEBOUNCE_MS } from "../../useProjectEstimate";
 
 export type EstimateBody = Parameters<typeof estimateStoryboardBatch>[1];
@@ -18,6 +19,7 @@ export function useFlowEstimates<K extends string>(
 ): Partial<Record<K, StoryboardEstimate | null>> {
   const [answers, setAnswers] = useState<Partial<Record<K, StoryboardEstimate | null>>>({});
   const key = JSON.stringify(requests);
+  const engineChanges = useSdcppChanges();
   useEffect(() => {
     if (!enabled) return;
     let live = true;
@@ -41,6 +43,6 @@ export function useFlowEstimates<K extends string>(
       live = false;
       clearTimeout(timer);
     };
-  }, [projectId, revision, key, enabled]); // requests is read through key
+  }, [projectId, revision, key, enabled, engineChanges]); // requests is read through key
   return answers;
 }

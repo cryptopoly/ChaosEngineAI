@@ -6,7 +6,9 @@ without false-positive blocks during normal operation.
 """
 
 import sys
+import re
 import unittest
+from unittest import mock
 
 from backend_service.helpers.memory_gate import (
     gate_chat_generation,
@@ -90,36 +92,29 @@ class GateImageModelSizeTests(unittest.TestCase):
     def test_refuses_a_model_larger_than_free_memory(self):
         # Qwen-Image (57 GB) on a 64 GB Mac: the OS kills the backend mid-load.
         result = gate_image_generation(
-            available_gb=58.0, pressure_percent=30.0, model_gb=57.0, model_name="Qwen-Image",
+            available_gb=56.0, pressure_percent=30.0, model_gb=57.0, model_name="Qwen-Image",
         )
         self.assertIsNotNone(result)
         self.assertEqual(result["code"], "memory_gate_image_model_too_large")
         self.assertIn("Qwen-Image", result["message"])
-        self.assertIn("58.0", result["message"])
+        self.assertIn("56.0", result["message"])
 
     def test_passes_a_model_that_fits(self):
         self.assertIsNone(gate_image_generation(
             available_gb=40.0, pressure_percent=30.0, model_gb=23.8, model_name="FLUX.1 Dev",
         ))
 
-    def test_a_measured_peak_footprint_is_not_charged_headroom_twice(self):
-        # Qwen-Image-2.1 peaks at 50 GB: 1.1 x 50 = 55 GB would refuse a 64 GB Mac with 54 GB free.
-        refused = gate_image_generation(available_gb=54.0, pressure_percent=30.0, model_gb=50.0, model_name="Qwen-Image-2.1")
-        self.assertIsNotNone(refused)
-        allowed = gate_image_generation(
-            available_gb=54.0, pressure_percent=30.0, model_gb=50.0, model_name="Qwen-Image-2.1", headroom=1.0,
-        )
-        self.assertIsNone(allowed)
-        still_refused = gate_image_generation(
-            available_gb=48.0, pressure_percent=30.0, model_gb=50.0, model_name="Qwen-Image-2.1", headroom=1.0,
-        )
-        self.assertIsNotNone(still_refused)
+    def test_the_models_figure_is_asked_for_as_it_is(self):
+        # Qwen-Image-2.1 peaks at 50 GB: a tenth on top would refuse a 64 GB Mac with 54 GB free, and no screen says 55.
+        args = dict(pressure_percent=30.0, model_gb=50.0, model_name="Qwen-Image-2.1")
+        self.assertIsNone(gate_image_generation(available_gb=54.0, **args))
+        self.assertIsNotNone(gate_image_generation(available_gb=48.0, **args))
 
     def test_on_cuda_the_size_is_judged_against_free_gpu_memory_not_ram(self):
         # RTX 4090 (about 22 GB free) in a 128 GB workstation: FLUX.1 dev at 4096 x 4096 needs ~54 GB more.
         args = dict(
             pressure_percent=30.0, model_gb=23.8, model_name="FLUX.1 Dev",
-            width=4096, height=4096, reference_pixels=1024 * 1024, footprint_gb=23.8, headroom=1.0,
+            width=4096, height=4096, reference_pixels=1024 * 1024, footprint_gb=23.8,
         )
         by_ram = gate_image_generation(available_gb=120.0, **args)
         self.assertIsNone(by_ram)
@@ -131,7 +126,7 @@ class GateImageModelSizeTests(unittest.TestCase):
     def test_on_cuda_a_size_that_fits_the_card_passes_even_when_ram_could_not_hold_it(self):
         result = gate_image_generation(
             available_gb=30.0, pressure_percent=30.0, model_gb=23.8, model_name="FLUX.1 Dev",
-            width=2048, height=2048, reference_pixels=1024 * 1024, footprint_gb=23.8, headroom=1.0,
+            width=2048, height=2048, reference_pixels=1024 * 1024, footprint_gb=23.8,
             size_available_gb=22.0,
         )
         self.assertIsNone(result)
@@ -156,6 +151,52 @@ class GateVideoGenerationTests(unittest.TestCase):
         result = gate_video_generation(available_gb=20.0, pressure_percent=94.0)
         self.assertIsNotNone(result)
         self.assertEqual(result["code"], "memory_gate_video_high_pressure")
+
+
+class RunAnywayGateTests(unittest.TestCase):
+    """The person's "Run anyway": it lifts the two estimates of what the run takes and nothing else."""
+
+    GATES = ((gate_image_generation, "image"), (gate_video_generation, "video"))
+
+    def gate(self, gate, available=30.0, pressure=40.0, **over):
+        terms = {"model_gb": 37.0, "model_name": "Big", "width": 1024, "height": 1024, "reference_pixels": 1024 * 1024,
+                 "total_gb": 48.0, "run_anyway": True, **over}
+        return gate(available, pressure, **terms)
+
+    def test_a_yes_lifts_the_models_and_the_sizes_estimate(self):
+        for gate, kind in self.GATES:
+            with self.subTest(kind):
+                self.assertEqual(self.gate(gate, run_anyway=False)["code"], f"memory_gate_{kind}_model_too_large")
+                self.assertIsNone(self.gate(gate))
+                large = {"model_gb": 25.0, "width": 2048, "height": 2048}
+                self.assertEqual(self.gate(gate, run_anyway=False, **large)["code"], f"memory_gate_{kind}_size_too_large")
+                self.assertIsNone(self.gate(gate, **large))
+
+    def test_a_yes_never_lifts_what_protects_the_computer(self):
+        for gate, kind in self.GATES:
+            with self.subTest(kind):
+                self.assertEqual(self.gate(gate, available=3.0)["code"], f"memory_gate_{kind}_low_available")
+                self.assertEqual(self.gate(gate, pressure=97.0)["code"], f"memory_gate_{kind}_high_pressure")
+
+    def test_a_size_that_takes_more_than_all_the_memory_never_starts_unless_it_is_the_cards_own(self):
+        huge = {"model_gb": 25.0, "width": 4096, "height": 4096}
+        for gate, kind in self.GATES:
+            with self.subTest(kind):
+                refused = self.gate(gate, **huge)
+                self.assertEqual(refused["code"], f"memory_gate_{kind}_size_too_large")
+                self.assertRegex(refused["message"], r"48 GB in all\. Try \d+x\d+ or smaller\.$")
+                self.assertEqual(self.gate(gate, run_anyway=False, size_available_gb=8.0, **huge)["code"], refused["code"])
+                self.assertIsNone(self.gate(gate, size_available_gb=8.0, **huge))
+
+    def test_a_model_larger_than_all_the_memory_never_starts_and_says_so(self):
+        for gate, kind in self.GATES:
+            for run_anyway in (True, False):
+                with self.subTest(kind, run_anyway=run_anyway):
+                    refused = self.gate(gate, model_gb=60.0, run_anyway=run_anyway)
+                    self.assertEqual(refused["code"], f"memory_gate_{kind}_model_too_large")
+                    self.assertRegex(refused["message"], "about 6[06] GB of free memory")
+                    self.assertIn("48 GB in all", refused["message"])
+                    self.assertNotIn("Close other apps", refused["message"])
 
 
 if __name__ == "__main__":
@@ -263,12 +304,14 @@ class ModelMemoryTests(unittest.TestCase):
         row = {"sizeGb": 16.4, "runtimeFootprintGb": 14.0, "runtimeFootprintMpsGb": 23.0}
         self.assertEqual(model_memory_gb(row, apple_silicon=True), 23.0)
         self.assertEqual(model_memory_gb({"sizeGb": 6.9, "runtimeFootprintGb": 14.0}, apple_silicon=True), 14.0)
+        self.assertEqual(model_memory_gb({"sizeGb": 10.0}, apple_silicon=True), 13.0)  # as the Models page says it
 
-    def test_elsewhere_the_larger_of_download_and_footprint(self):
+    def test_beside_a_card_the_files_pass_through_system_memory(self):
+        """The row's peak is the card's there (14 GB on it, 7 GB of files): what system memory needs is the files."""
         from backend_service.helpers.memory_gate import model_memory_gb
 
-        self.assertEqual(model_memory_gb({"sizeGb": 6.9, "runtimeFootprintGb": 14.0}, apple_silicon=False), 14.0)
-        self.assertEqual(model_memory_gb({"sizeGb": 45.0, "runtimeFootprintGb": 39.0}, apple_silicon=False), 45.0)
+        self.assertAlmostEqual(model_memory_gb({"sizeGb": 7.0, "runtimeFootprintGb": 14.0}, apple_silicon=False), 7.7)
+        self.assertAlmostEqual(model_memory_gb({"sizeGb": 45.0, "runtimeFootprintGb": 39.0}, apple_silicon=False), 49.5)
         self.assertIsNone(model_memory_gb({}, apple_silicon=False))
 
     def test_a_row_can_declare_what_loading_really_needs(self):
@@ -277,12 +320,57 @@ class ModelMemoryTests(unittest.TestCase):
 
         row = {"sizeGb": 34.2, "runtimeFootprintGb": 22.0, "loadMemoryGb": 24.0}
         self.assertEqual(model_memory_gb(row, apple_silicon=False), 24.0)
-        self.assertEqual(model_memory_gb({"sizeGb": 34.2, "runtimeFootprintGb": 22.0}, apple_silicon=False), 34.2)
         self.assertEqual(model_memory_gb({**row, "runtimeFootprintMpsGb": 30.0}, apple_silicon=True), 30.0)  # the Mac keeps its own
         from backend_service.catalog.video_models import VIDEO_MODEL_FAMILIES
 
         ti2v = next(v for f in VIDEO_MODEL_FAMILIES for v in f["variants"] if v["repo"] == "Wan-AI/Wan2.2-TI2V-5B-Diffusers")
         self.assertLess(model_memory_gb(ti2v, apple_silicon=False), 30.0)
+
+    def test_without_a_card_the_gate_asks_for_the_catalogues_figure(self):
+        """FLUX.1 Dev GGUF asked for 6.8 GB where the Models page said 31.1: a run at 20 GB free would have swapped."""
+        from backend_service.catalog import IMAGE_MODEL_FAMILIES, VIDEO_MODEL_FAMILIES
+        from backend_service.helpers import fit, hardware_class, render_need
+        from backend_service.helpers.memory_gate import gate_image_generation, model_memory_gb
+
+        pc = hardware_class.hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 48})
+        with mock.patch("platform.system", return_value="Linux"), \
+                mock.patch.object(hardware_class, "host_hardware_class", return_value=pc):
+            for kind, families in (("image", IMAGE_MODEL_FAMILIES), ("video", VIDEO_MODEL_FAMILIES)):
+                for row in (v for f in families for v in f["variants"]):
+                    shown = fit.variant_fit(row, kind, pc)["needGb"]
+                    if shown is not None:
+                        self.assertEqual(round(model_memory_gb(row), 1), shown, row["id"])
+            dev = next(v for f in IMAGE_MODEL_FAMILIES for v in f["variants"] if v["id"] == "black-forest-labs/FLUX.1-dev-gguf-q4ks")
+            self.assertEqual(model_memory_gb(dev), 31.1)
+            refused = gate_image_generation(20.0, 40.0, **render_need.image_terms(dev, 1024, 1024))
+            self.assertIsNone(gate_image_generation(36.0, 40.0, **render_need.image_terms(dev, 1024, 1024)))
+        self.assertEqual(refused["code"], "memory_gate_image_model_too_large")
+
+    def test_the_gate_asks_for_the_figure_the_screens_show(self):
+        """FLUX.1 Dev Q8 on a 48 GB computer: the Studio said 37 GB and the gate wanted 41, a tenth more that nothing showed."""
+        from backend_service.catalog import IMAGE_MODEL_FAMILIES
+        from backend_service.helpers import fit, hardware_class, render_need
+        from backend_service.helpers.memory_gate import gate_image_generation
+
+        rows = [v for f in IMAGE_MODEL_FAMILIES for v in f["variants"]]
+        pc = hardware_class.hardware_class({"platform": "linux", "arch": "x86_64", "totalMemoryGb": 48})
+        mac = hardware_class.hardware_class({"platform": "darwin", "arch": "arm64", "totalMemoryGb": 48})
+        for host, system, machine, judged in (
+            (pc, "Linux", "x86_64", rows),
+            (mac, "Darwin", "arm64", [v for v in rows if v.get("runtimeFootprintMpsGb") or v.get("runtimeFootprintGb")]),
+        ):
+            with mock.patch("platform.system", return_value=system), mock.patch("platform.machine", return_value=machine), \
+                    mock.patch.object(hardware_class, "host_hardware_class", return_value=host):
+                for row in judged:
+                    shown = fit.variant_fit(row, "image", host)["needGb"]
+                    if shown is None or shown < 5:
+                        continue
+                    terms = render_need.image_terms(row, 1024, 1024)
+                    with self.subTest(row=row["id"], host=host.kind):
+                        self.assertIsNone(gate_image_generation(shown + 0.06, 40.0, **terms))
+                        refused = gate_image_generation(shown - 0.06, 40.0, **terms)
+                        asked = float(re.search(r"about (\d+) GB", refused["message"]).group(1))
+                        self.assertAlmostEqual(asked, shown, delta=0.6)
 
     def test_video_model_too_large_is_refused(self):
         result = gate_video_generation(available_gb=30.0, pressure_percent=40.0, model_gb=48.0, model_name="LTX-2.3")

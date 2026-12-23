@@ -22,6 +22,7 @@ import {
   listStoryboardProjects,
   parseRevisionConflict,
   redoStoryboard,
+  resumeStoryboardBatch,
   runStoryboardOp,
   startStoryboardBatch,
   startStoryboardRender,
@@ -128,6 +129,16 @@ describe("storyboard api client", () => {
       shotIds: ["s_1"],
       force: false,
     });
+    const yes = { kind: "image" as const, model: "big", width: 1280, height: 720, seconds: 0 };
+    await startStoryboardBatch("abc", { revision: 4, what: "still", runAnyway: [yes] });
+    const last = () => fetchMock.mock.calls[fetchMock.mock.calls.length - 1]?.[1]?.body as string;
+    expect(JSON.parse(last()).runAnyway).toEqual([yes]);
+    await resumeStoryboardBatch("abc", "b_1", 5, [yes]);
+    expect(JSON.parse(last())).toEqual({ revision: 5, runAnyway: [yes] });
+    await resumeStoryboardBatch("abc", "b_1", 5);
+    expect(JSON.parse(last())).toEqual({ revision: 5 });
+    await startStoryboardBatch("abc", { revision: 4, what: "still", runAnyway: [] });
+    expect(last()).not.toContain("runAnyway");
     await startStoryboardBatch("abc", { revision: 4, what: "still", draft: true });
     expect(JSON.parse(fetchMock.mock.calls[fetchMock.mock.calls.length - 1]?.[1]?.body as string)).toEqual({
       revision: 4,

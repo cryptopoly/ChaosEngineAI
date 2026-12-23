@@ -106,45 +106,38 @@ def _is_sdcpp_video_repo(repo: str | None) -> bool:
 
 
 def _resolve_sd_binary() -> Path | None:
-    """Resolve the staged ``sd`` binary path.
+    """The ``sd`` program to run (``sdcpp_release.resolve`` has the order), the same for pictures and clips."""
+    from backend_service.sdcpp_release import resolve_program
 
-    The Tauri shell sets ``CHAOSENGINE_SDCPP_BIN`` to the staged path
-    (extracted from the runtime archive on packaged builds, or resolved
-    via ``resolve_sd_cpp`` in dev). Falls back to ``~/.chaosengine/bin/sd``
-    so locally-built binaries work without env wiring.
-    """
-    env_path = os.environ.get("CHAOSENGINE_SDCPP_BIN")
-    if env_path:
-        candidate = Path(env_path)
-        if candidate.exists():
-            return candidate
-
-    # Windows has no HOME in a normal session and names the binary ``sd.exe`` (found on the RTX 4090, 2026-11-19:
-    # only CHAOSENGINE_SDCPP_BIN located a Windows build).
-    home = os.environ.get("HOME") or os.environ.get("USERPROFILE")
-    if home:
-        for name in ("sd.exe", "sd"):
-            managed = Path(home) / ".chaosengine" / "bin" / name
-            if managed.exists():
-                return managed
-
-    return None
+    return resolve_program()
 
 
+# Back end -> its library beside a shared build, and text a static build carries. In order of preference.
+_SD_BACK_ENDS = {
+    "cuda": (("ggml-cuda.dll", "libggml-cuda.so"), b"ggml_backend_cuda"),
+    "vulkan": (("ggml-vulkan.dll", "libggml-vulkan.so"), b"ggml_vulkan"),
+}
 _SD_DEVICE_CACHE: dict[tuple[str, int, int], str] = {}
 _SD_DEVICE_NAME_CACHE: dict[str, str | None] = {}
 
 
 def sd_binary_device(binary: Path) -> str:
-    """The back end the ``sd`` binary was built with: ``mps`` on a Mac (Metal build), ``cuda`` when it carries
-    ggml's CUDA back end, else ``cpu``.
+    """The back end the ``sd`` binary was built with: ``mps`` on a Mac (Metal build), ``cuda`` or ``vulkan`` when it
+    carries that ggml back end (CUDA first), else ``cpu``.
 
     Every non-Mac host used to read ``cuda``, so a CPU-only Windows build was labelled as a GPU one (RTX 4090,
-    2026-11-19). A static build has the CUDA back end inside the binary; a shared build has ``ggml-cuda`` beside it.
-    Read once per path, size and modification time (the CUDA build is about 100 MB).
+    2026-11-19). The build the app installed recorded its kind (D0297). Any other is read: a static build has the
+    back end inside the binary; a shared build has ``ggml-cuda`` or ``ggml-vulkan`` beside it. Read once per path,
+    size and modification time (the CUDA build is about 100 MB).
     """
     if platform.system() == "Darwin":
         return "mps"
+    from backend_service.sdcpp_release import install_root, program_name, read_record
+
+    record = read_record()
+    kind = record.get("kind") if record and binary == install_root() / record["folder"] / program_name() else None
+    if isinstance(kind, str) and kind in _SD_BACK_ENDS:
+        return kind
     try:
         stat = binary.stat()
     except OSError:
@@ -153,18 +146,16 @@ def sd_binary_device(binary: Path) -> str:
     cached = _SD_DEVICE_CACHE.get(key)
     if cached:
         return cached
-    device = "cpu"
-    if any((binary.parent / name).exists() for name in ("ggml-cuda.dll", "libggml-cuda.so")):
-        device = "cuda"
-    else:
-        import mmap
+    import mmap
 
-        try:
-            with open(binary, "rb") as handle, mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
-                if data.find(b"ggml_backend_cuda") != -1:
-                    device = "cuda"
-        except (OSError, ValueError):
-            device = "cpu"
+    folder = binary.resolve().parent  # a link: the libraries are beside the program it leads to
+    try:
+        with open(binary, "rb") as handle, mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
+            device = next((name for name, (libraries, marker) in _SD_BACK_ENDS.items()
+                           if any((folder / library).exists() for library in libraries)
+                           or data.find(marker) != -1), "cpu")
+    except (OSError, ValueError):
+        device = "cpu"
     _SD_DEVICE_CACHE[key] = device
     return device
 

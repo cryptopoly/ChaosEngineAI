@@ -13,23 +13,35 @@ from __future__ import annotations
 from typing import Any
 
 
+def _on_a_card() -> bool:
+    """An NVIDIA card with memory of its own: a model draws there, and passes through the system memory on its way."""
+    from backend_service.helpers.hardware_class import host_hardware_class
+
+    hardware = host_hardware_class()
+    return hardware.kind == "cuda" and not hardware.unified
+
+
+def _own_size_gb(variant: dict[str, Any]) -> float | None:
+    """What the model takes at its own size where it draws, as the fit label says it: a size above that is charged a share
+    of it. On an NVIDIA card this is the card's figure, not the system memory that ``model_memory_gb`` asks for."""
+    from backend_service.helpers.fit import media_need_gb
+    from backend_service.helpers.hardware_class import host_hardware_class
+
+    return media_need_gb(variant, host_hardware_class())
+
+
 def image_terms(variant: dict[str, Any], width: int | None, height: int | None, *, resident: bool = False) -> dict[str, Any]:
     """The image gate's model and size arguments for ``variant`` at the size that will render."""
-    from backend_service.helpers.fit import MEASURED_FOOTPRINTS
     from backend_service.helpers.generation_limits import reference_pixels
-    from backend_service.helpers.memory_gate import IMAGE_MODEL_HEADROOM, model_memory_gb
+    from backend_service.helpers.memory_gate import model_memory_gb
 
-    # A footprint that is a measured process peak already includes the headroom.
-    measured = variant.get("id") in MEASURED_FOOTPRINTS or variant.get("footprintBasis") == "measured"
-    footprint = model_memory_gb(variant)
     return {
-        "model_gb": None if resident else footprint,
+        "model_gb": None if resident else model_memory_gb(variant),
         "model_name": variant.get("name"),
         "width": width,
         "height": height,
         "reference_pixels": reference_pixels(variant),
-        "footprint_gb": footprint,
-        "headroom": 1.0 if measured else IMAGE_MODEL_HEADROOM,
+        "footprint_gb": _own_size_gb(variant),
     }
 
 
@@ -74,8 +86,7 @@ def video_terms(variant: dict[str, Any], width: int | None = None, height: int |
     from backend_service.helpers.generation_limits import reference_frames, reference_pixels
     from backend_service.helpers.memory_gate import model_memory_gb
 
-    footprint = model_memory_gb(variant)
-    terms: dict[str, Any] = {"model_gb": None if resident else footprint, "model_name": variant.get("name")}
+    terms: dict[str, Any] = {"model_gb": None if resident else model_memory_gb(variant), "model_name": variant.get("name")}
     measured = _measured_clip_terms(variant, width, height, frames, from_picture) if width and height else None
     if measured is not None:
         terms.update(measured, width=width, height=height, frames=frames)
@@ -84,7 +95,7 @@ def video_terms(variant: dict[str, Any], width: int | None = None, height: int |
             terms["model_gb"] = None
     elif width and height:
         terms.update(width=width, height=height, frames=frames, reference_pixels=reference_pixels(variant),
-                     reference_frames=reference_frames(variant), footprint_gb=footprint)
+                     reference_frames=reference_frames(variant), footprint_gb=_own_size_gb(variant))
     return terms
 
 
@@ -126,10 +137,12 @@ def music_terms(variant: dict[str, Any], *, lane: str | None, resident: bool = F
 CUDA_HOST_PEAK_GB = 8.0
 
 
-def _picture_need(terms: dict[str, Any], floor_gb: float, headroom: float) -> float:
+def _picture_need(terms: dict[str, Any], own_gb: float | None, floor_gb: float) -> float:
     from backend_service.helpers.memory_gate import size_extra_gb
 
-    load = (terms.get("model_gb") or 0.0) * headroom
+    load = terms.get("model_gb") or 0.0
+    if load and own_gb and _on_a_card():
+        load = own_gb
     extra = 0.0
     if terms.get("width") and terms.get("height") and terms.get("reference_pixels"):
         extra = size_extra_gb(terms["width"], terms["height"], reference_pixels=terms["reference_pixels"],
@@ -139,21 +152,20 @@ def _picture_need(terms: dict[str, Any], floor_gb: float, headroom: float) -> fl
 
 
 def image_need_gb(variant: dict[str, Any], width: int | None, height: int | None, *, resident: bool = False) -> float:
-    """Free memory the image gate asks for (system memory; on a CUDA card the size part is judged on the card)."""
+    """Free memory a picture of this size takes where it is drawn: the image gate's figure, or on an NVIDIA card what the
+    fit label says of the card (the gate asks for the system memory beside it as well, ``image_terms``)."""
     from backend_service.helpers.memory_gate import IMAGE_MIN_AVAILABLE_GB
 
-    terms = image_terms(variant, width, height, resident=resident)
-    return _picture_need(terms, IMAGE_MIN_AVAILABLE_GB, terms["headroom"])
+    return _picture_need(image_terms(variant, width, height, resident=resident), _own_size_gb(variant), IMAGE_MIN_AVAILABLE_GB)
 
 
 def video_need_gb(variant: dict[str, Any], width: int | None = None, height: int | None = None,
                   frames: int | None = None, *, resident: bool = False, from_picture: bool = False) -> float:
-    """Free memory the video gate asks for at this size and length."""
-    from backend_service.helpers.memory_gate import VIDEO_MIN_AVAILABLE_GB, VIDEO_MODEL_HEADROOM
+    """Free memory a clip of this size and length takes where it is drawn, as ``image_need_gb``."""
+    from backend_service.helpers.memory_gate import VIDEO_MIN_AVAILABLE_GB
 
-    return _picture_need(video_terms(variant, width, height, frames, resident=resident,
-                                     from_picture=from_picture), VIDEO_MIN_AVAILABLE_GB,
-                         VIDEO_MODEL_HEADROOM)
+    return _picture_need(video_terms(variant, width, height, frames, resident=resident, from_picture=from_picture),
+                         _own_size_gb(variant), VIDEO_MIN_AVAILABLE_GB)
 
 
 def music_need_gb(variant: dict[str, Any], *, lane: str | None, resident: bool = False, sound: bool = False) -> float:

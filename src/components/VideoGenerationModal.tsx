@@ -256,7 +256,8 @@ export function VideoGenerationModal({
                   <span>{artifact.fps} fps</span>
                   <span>{t("video.modal.clipLength", { seconds: number(clipSeconds), defaultValue: "{seconds}s clip" })}</span>
                   <span>{t("video.modal.stepsCount", { count: artifact.steps, defaultValue: "{count, plural, one {# step} other {# steps}}" })}</span>
-                  <span>CFG {artifact.guidance}</span>
+                  {/* 1 or less is no guidance: the model ignores it (M19). */}
+                  {artifact.guidance > 1 ? <span>CFG {artifact.guidance}</span> : null}
                   <span>{t("video.modal.seedValue", { seed: artifact.seed, defaultValue: "Seed {seed}" })}</span>
                   <span>{t("video.modal.renderTime", { seconds: number(artifact.durationSeconds), defaultValue: "{seconds}s render" })}</span>
                 </div>

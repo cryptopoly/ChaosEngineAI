@@ -3,11 +3,10 @@
 Everything pipeline-adjacent that isn't a per-repo lookup or a torch /
 diffusers import lives here:
 
-- ``_VIDEO_MODEL_FOOTPRINT_BF16_GB`` + ``_GGUF_QUANT_MULTIPLIERS`` +
+- ``VIDEO_WEIGHTS_GB`` + ``_GGUF_QUANT_MULTIPLIERS`` +
   ``_estimate_model_footprint_gb`` (cheap pre-load size estimate)
 - ``_should_apply_memory_savers`` (slicing / tiling gate)
-- ``_SCHEDULER_CLASSES`` + ``_align_wan_num_frames`` +
-  ``_resolve_video_defaults`` (per-model parameter substitution)
+- ``_SCHEDULER_CLASSES`` + ``_align_wan_num_frames``
 - ``_interpolate_frames`` (linear-blend frame interpolator — placeholder
   until RIFE weights ship)
 - ``_CORE_DEPS`` / ``_VIDEO_OUTPUT_DEPS`` / ``_VIDEO_MODEL_DEPS`` +
@@ -22,40 +21,30 @@ import importlib.util
 import os
 from typing import Any
 
-from backend_service.video_runtime.repos import (
-    _REQUEST_DEFAULT_GUIDANCE,
-    _REQUEST_DEFAULT_STEPS,
-    _VIDEO_PIPELINE_DEFAULTS,
-)
 
-
-# Rough bf16 footprint for the full pipeline (transformer + VAE + text
-# encoders) keyed on repo. Used by the memory-saver gate — slicing and
-# tiling cut quality, so we only enable them when there's actual memory
-# pressure. Numbers come from the catalog ``sizeGb`` estimates for the
-# stock variants; GGUF Q4/Q6/Q8 variants override at the call site.
-_VIDEO_MODEL_FOOTPRINT_BF16_GB: dict[str, float] = {
-    "Lightricks/LTX-Video": 10.0,
-    "Wan-AI/Wan2.1-T2V-1.3B-Diffusers": 9.0,
-    "Wan-AI/Wan2.1-T2V-14B-Diffusers": 28.0,
-    # 5B transformer (~10 GB) + UMT5-XXL text encoder (~11 GB) + VAE: the pipeline as a whole, not the transformer alone.
-    "Wan-AI/Wan2.2-TI2V-5B-Diffusers": 22.0,
-    "Wan-AI/Wan2.2-T2V-A14B-Diffusers": 28.0,
-    # LTX-2.3 diffusers: transformer + Gemma 3 12B text encoder + connectors + VAEs. bf16 ~76 GB (the repos store the
-    # text encoder in fp32 on disk, 100 GB; it loads as bf16); the NF4 packs ~25 GB resident.
-    "diffusers/LTX-2.3-Diffusers": 76.0,
-    "diffusers/LTX-2.3-Distilled-Diffusers": 76.0,
-    "OzzyGT/LTX-2.3-Distilled-bnb-nf4": 25.0,
-    # LTX-2.5 (Gemma 4 12B text encoder): bf16 estimated from the 2.3 pack; unmeasured.
-    "Lightricks/LTX-2.5-Diffusers": 76.0,
-    # Kandinsky 6.0 Lite: 6.4 GB transformer + 16.6 GB Qwen2.5-VL 7B text encoder + CLIP, video and audio VAEs and
-    # vocoder (3.7 GB), file sizes in bf16.
-    "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers": 27.0,
-    "hunyuanvideo-community/HunyuanVideo": 26.0,
-    "genmo/mochi-1-preview": 22.0,
-    "THUDM/CogVideoX-2b": 19.0,
-    "THUDM/CogVideoX-5b": 33.0,
+# GB of weights each pipeline holds in half precision, from the file lists of its repo: ``(transformer, text encoder, the
+# rest)``. The placement rule and the memory savers below read them, and so does what the Models pages say a card needs
+# (``helpers.fit``), so the two can never disagree. A GGUF row swaps the transformer only.
+VIDEO_WEIGHTS_GB: dict[str, tuple[float, float, float]] = {
+    "Lightricks/LTX-Video": (3.9, 9.5, 0.8),
+    "Wan-AI/Wan2.1-T2V-1.3B-Diffusers": (2.8, 11.4, 0.3),
+    "Wan-AI/Wan2.1-T2V-14B-Diffusers": (28.6, 11.4, 0.3),
+    "Wan-AI/Wan2.2-TI2V-5B-Diffusers": (10.0, 11.4, 1.4),
+    # LTX-2.x: the Gemma text encoder, connectors, VAEs and vocoder. The LTX-2.3 repos store the encoder in full precision
+    # (100 GB on disk); it loads in half.
+    "diffusers/LTX-2.3-Diffusers": (38.0, 24.4, 8.2),
+    "diffusers/LTX-2.3-Distilled-Diffusers": (38.0, 24.4, 8.2),
+    "OzzyGT/LTX-2.3-Distilled-bnb-nf4": (13.9, 8.0, 8.2),
+    "Lightricks/LTX-2.5-Diffusers": (38.0, 23.9, 8.2),
+    "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers": (6.4, 16.6, 1.8),
+    "hunyuanvideo-community/HunyuanVideo": (25.6, 15.0, 0.7),
+    "genmo/mochi-1-preview": (12.0, 9.5, 0.5),
+    "THUDM/CogVideoX-2b": (3.4, 9.5, 0.4),
+    "THUDM/CogVideoX-5b": (11.1, 9.5, 0.4),
+    "THUDM/CogVideoX1.5-5B": (11.1, 9.5, 0.4),
 }
+# Two 14B experts, one of them on the GPU at a time: the memory savers count one, and the loader always offloads the pair.
+_MOE_FOOTPRINT_GB: dict[str, float] = {"Wan-AI/Wan2.2-T2V-A14B-Diffusers": 28.0}
 
 # Repos quantised to 4-bit while they load (``use_nf4`` on a repo whose weights are bf16): the whole pipeline's GB if it
 # sat on the GPU at once, which is what the placement rule compares with the card. LTX-2.5, measured 2026-11-13: the
@@ -65,15 +54,29 @@ _VIDEO_MODEL_FOOTPRINT_NF4_ON_LOAD_GB: dict[str, float] = {
     "Lightricks/LTX-2.5-Diffusers": 27.0,
 }
 
-# GGUF quant level → multiplier vs the bf16 footprint. Keys are matched as
+# GGUF quant level → size of the transformer vs its bf16 file. Keys are matched as
 # substrings in the gguf filename so future quant levels (e.g. ``Q5_K_M``)
 # fall through to a sensible default.
 _GGUF_QUANT_MULTIPLIERS: tuple[tuple[str, float], ...] = (
-    ("Q4", 0.30),
-    ("Q5", 0.36),
-    ("Q6", 0.42),
-    ("Q8", 0.55),
+    ("Q4", 0.36),
+    ("Q5", 0.40),
+    ("Q6", 0.44),
+    ("Q8", 0.56),
 )
+
+
+def video_parts_gb(repo: str, gguf_file: str | None = None) -> tuple[float, float, float] | None:
+    """``VIDEO_WEIGHTS_GB`` for a repo, with a GGUF file in the transformer's place; None for a repo it does not hold."""
+    parts = VIDEO_WEIGHTS_GB.get(repo)
+    if parts is None or not gguf_file:
+        return parts
+    share = next((share for marker, share in _GGUF_QUANT_MULTIPLIERS if marker in gguf_file.upper()), 1.0)
+    return parts[0] * share, parts[1], parts[2]
+
+
+def always_offloads(repo: str) -> bool:
+    """Whether the loader never puts this pipeline on a card whole (two experts, moved layer by layer)."""
+    return repo in _MOE_FOOTPRINT_GB
 
 
 def _estimate_model_footprint_gb(
@@ -88,15 +91,10 @@ def _estimate_model_footprint_gb(
     """
     if nf4_on_load and repo in _VIDEO_MODEL_FOOTPRINT_NF4_ON_LOAD_GB:
         return _VIDEO_MODEL_FOOTPRINT_NF4_ON_LOAD_GB[repo]
-    base = _VIDEO_MODEL_FOOTPRINT_BF16_GB.get(repo)
+    parts = video_parts_gb(repo, gguf_file)
+    base = sum(parts) if parts else _MOE_FOOTPRINT_GB.get(repo)
     if base is None:
         return None
-    if gguf_file:
-        upper = gguf_file.upper()
-        for marker, multiplier in _GGUF_QUANT_MULTIPLIERS:
-            if marker in upper:
-                base = base * multiplier
-                break
     if "float32" in dtype_name and "bfloat16" not in dtype_name:
         base = base * 2.0
     return base
@@ -255,36 +253,6 @@ def _align_wan_num_frames(repo: str, requested: int) -> tuple[int, str | None]:
             f"Aligned num_frames {requested} → {aligned} (Wan requires 4k+1)."
         )
     return aligned, None
-
-
-def _resolve_video_defaults(
-    repo: str, requested_steps: int, requested_guidance: float
-) -> dict[str, Any]:
-    """Substitute per-model sweet-spot values when the user kept schema defaults.
-
-    Heuristic: if the request matches the schema defaults exactly (50 steps,
-    CFG 3.0) we treat it as "user did not dial this in" and substitute the
-    upstream-recommended values. Any explicit deviation is preserved.
-
-    Returns the resolved dict with ``steps``, ``guidance``, ``scheduler``,
-    and ``substituted`` (True when at least one value was rewritten).
-    """
-    overrides = _VIDEO_PIPELINE_DEFAULTS.get(repo, {})
-    resolved_steps = requested_steps
-    resolved_guidance = requested_guidance
-    substituted = False
-    if requested_steps == _REQUEST_DEFAULT_STEPS and "steps" in overrides:
-        resolved_steps = int(overrides["steps"])
-        substituted = substituted or resolved_steps != requested_steps
-    if requested_guidance == _REQUEST_DEFAULT_GUIDANCE and "guidance" in overrides:
-        resolved_guidance = float(overrides["guidance"])
-        substituted = substituted or resolved_guidance != requested_guidance
-    return {
-        "steps": resolved_steps,
-        "guidance": resolved_guidance,
-        "scheduler": overrides.get("scheduler"),
-        "substituted": substituted,
-    }
 
 
 def _interpolate_frames(frames: list[Any], factor: int) -> list[Any]:

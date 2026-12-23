@@ -1128,6 +1128,16 @@ describe("videoRuntimeErrorStatus()", () => {
   });
 });
 
+describe("assessVideoGenerationSafety() on a Vulkan build of stable-diffusion.cpp (D0297)", () => {
+  it("is a graphics card, not the processor and not a guess", () => {
+    const clip = { width: 832, height: 480, numFrames: 49, runtimeFootprintGb: 30 };
+    expect(assessVideoGenerationSafety({ ...clip, device: "vulkan", deviceMemoryGb: 128 })).toMatchObject({ effectiveDevice: "vulkan", effectiveDeviceWasInferred: false });
+    expect(assessVideoGenerationSafety({ ...clip, device: "vulkan", deviceMemoryGb: 32 }).reason).toContain("this GPU");
+    expect(assessVideoGenerationSafety({ ...clip, device: "vulkan", deviceMemoryGb: null }).cardMemoryUnknown).toBe(true);
+    expect(assessVideoGenerationSafety({ ...clip, device: "vulkan", deviceMemoryGb: 24 }).cardMemoryUnknown).toBe(false);
+  });
+});
+
 describe("assessVideoGenerationSafety() with a chat model loaded", () => {
   it("shrinks the budget by the chat model and says so", () => {
     const base = {

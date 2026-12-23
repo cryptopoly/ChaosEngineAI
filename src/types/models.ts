@@ -16,6 +16,15 @@ export interface ModelFit {
   headroomPct: number | null;
   reason: string;
   basis: "measured" | "estimated";
+  /** It needs more than all the memory of this computer: the check before a run refuses it, whatever the person says. */
+  overTotal?: boolean;
+  /** A picture or clip model beside an NVIDIA card: the card would do, but not the system memory it passes through, which is
+   * what ``needGb`` and ``usableGb`` are then about. */
+  systemMemory?: boolean;
+  /** The model's parts take turns on the NVIDIA card, so ``needGb`` is the largest of them and what it works in. */
+  inParts?: boolean;
+  /** A picture or clip model on a computer without a graphics card: it runs on the processor, and no time is known for it. */
+  onProcessor?: boolean;
   /** A mixture of experts that fits a discrete card with some experts in system RAM (FU-550). */
   offload?: {
     cpuMoeLayers: number | null;

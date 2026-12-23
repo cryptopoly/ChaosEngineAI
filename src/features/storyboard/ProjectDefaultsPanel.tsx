@@ -27,6 +27,7 @@ export function ModelSelect({
   secondsOf,
   hint,
   icon,
+  lostName,
 }: {
   label: string;
   /** A small monochrome icon before the label. */
@@ -39,6 +40,8 @@ export function ModelSelect({
   /** Seconds per still of a choice, shown after its name. */
   secondsOf?: (id: string) => number | null;
   hint?: string | null;
+  /** The chosen model is not offered on this computer any more: its name. */
+  lostName?: string;
 }) {
   const { t } = useTranslation("studio");
   const known = value == null || choices.some((choice) => choice.id === value);
@@ -58,7 +61,9 @@ export function ModelSelect({
         <option value="">{automaticLabel ?? t("board.defaults.automatic", { defaultValue: "Automatic (an installed model)" })}</option>
         {!known && value ? (
           <option value={value}>
-            {missingName ? t("flow.overview.models.notInstalled", { defaultValue: "{name} (not installed)", name: missingName }) : value}
+            {missingName
+              ? t("flow.overview.models.notInstalled", { defaultValue: "{name} (not installed)", name: missingName })
+              : lostName ? t("flow.overview.models.notOffered", { defaultValue: "{name} (no longer offered)", name: lostName }) : value}
           </option>
         ) : null}
         {choices.map((choice) => (

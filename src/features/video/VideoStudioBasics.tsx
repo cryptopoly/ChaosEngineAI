@@ -227,12 +227,12 @@ export function VideoStudioBasics({ p, m, run, sizes, lengths, onCustomLength }:
       {run.videoRiskShown !== "safe" ? (
         <div className={`callout image-callout ${generationSafety.riskLevel === "danger" ? "error" : "warning"}`} role="alert">
           <p>
-            <strong>
+            {generationSafety.cannotRun ? null : <><strong>
               {generationSafety.riskLevel === "danger"
                 ? t("videoStudio.safety.dangerTitle", { defaultValue: "Likely to crash the backend" })
                 : t("videoStudio.safety.warningTitle", { defaultValue: "Heads up — may struggle on this device" })}
               :
-            </strong>{" "}
+            </strong>{" "}</>}
             {generationSafety.reason}
           </p>
           {generationSafety.suggestion ? (

@@ -54,7 +54,12 @@ describe("RunEstimateStrip live region", () => {
   });
 
   it("says the memory verdict in words, not only colour", () => {
-    expect(renderToStaticMarkup(<RunEstimateStrip {...props} peakGb={62} />)).toContain("danger: may not fit");
+    expect(renderToStaticMarkup(<RunEstimateStrip {...props} peakGb={62} risk="danger" />)).toContain("danger: may not fit");
+    // A model measured to fit "tight" fills nearly all of it: close to the limit, never "may not fit" (M3).
+    const tight = renderToStaticMarkup(<RunEstimateStrip {...props} peakGb={62} risk="caution" />);
+    expect(tight).toContain("caution: close to the limit");
+    expect(tight).not.toContain("may not fit");
+    expect(tight).not.toContain("run-estimate__item--danger");
     expect(renderToStaticMarkup(<RunEstimateStrip {...props} peakGb={50} />)).toContain("caution: close to the limit");
     expect(renderToStaticMarkup(<RunEstimateStrip {...props} />)).not.toContain("sr-only");
   });

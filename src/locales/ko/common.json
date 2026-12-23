@@ -1549,6 +1549,56 @@
     "reinstall": "다시 설치",
     "title": "채팅 모델용 CUDA 버전 (NVIDIA)"
   },
+  "sdcpp": {
+    "buildYourself": "앱의 소스 코드가 있다면 {script}(으)로 직접 빌드할 수 있습니다.",
+    "bundled": "사용 중: {path}",
+    "cancel": "취소",
+    "cancelled": "설치를 취소했습니다. 다시 설치하면 다운로드가 멈춘 곳부터 이어집니다.",
+    "description": "Qwen-Image 2.1 같은 GGUF 모델로 이미지와 클립을 만들고 이미지를 업스케일합니다. 빌드는 프로젝트가 GitHub에 공개한 릴리스에서 가져옵니다.",
+    "error": {
+      "archive": "다운로드한 파일의 압축을 풀지 못했습니다.",
+      "checksum": "다운로드한 파일이 이 앱에서 예상한 파일과 달라 사용하지 않았습니다.",
+      "disk": "디스크 여유 공간이 부족합니다. 공간을 확보한 뒤 다시 시도하세요.",
+      "library": "Linux 시스템에 필요한 라이브러리가 없습니다. 설치한 뒤 다시 시도하세요.",
+      "network": "다운로드에 실패했습니다. 인터넷 연결을 확인하고 다시 시도하세요. 멈춘 곳부터 이어집니다.",
+      "noGpu": "시작했지만 사용할 수 있는 그래픽 카드를 찾지 못했습니다. 그래픽 드라이버를 업데이트한 뒤 다시 시도하세요.",
+      "other": "설치에 실패했습니다.",
+      "start": "다운로드했지만 이 컴퓨터에서 시작되지 않습니다.",
+      "visualCpp": "Windows에서 사용하려면 Microsoft Visual C++ Redistributable(x64)이 필요합니다. Microsoft에서 받아 설치한 뒤 다시 시도하세요."
+    },
+    "install": "설치 ({size})",
+    "installed": "설치됨: 빌드 {build}",
+    "installedOlder": "설치됨: 빌드 {build}. 이 버전의 앱에 맞는 빌드는 {pinned}입니다. 업데이트하기 전까지는 설치된 빌드를 사용합니다.",
+    "notInstalled": "설치되지 않았습니다. 설치하기 전에는 이 모델들과 이미지 업스케일을 사용할 수 없습니다.",
+    "own": "사용 중: {path}에 있는 직접 만든 빌드",
+    "ownBroken": "{path}에 있는 직접 만든 빌드가 이 컴퓨터에서 시작되지 않아 앱에서 사용하지 않습니다. 파일은 그대로 둡니다.",
+    "ownOutdated": "사용 중: {path}에 있는 직접 만든 빌드 {build}. 일부 모델에는 더 새로운 빌드가 필요합니다. 빌드 {pinned}을(를) 설치하면 앱이 그 빌드를 사용하며, 직접 만든 빌드는 그대로 둡니다.",
+    "phase": {
+      "cancelling": "취소하는 중…",
+      "checking": "이 컴퓨터에서 실행되는지 확인하는 중…",
+      "downloading": "다운로드 중: {total} 중 {done}",
+      "unpacking": "압축을 푸는 중…"
+    },
+    "progress": "stable-diffusion.cpp 설치 진행률",
+    "reason": {
+      "linuxArm": "ARM용 Linux에는 미리 만들어진 빌드가 없습니다.",
+      "linuxTooOld": "미리 만들어진 빌드에는 더 새로운 Linux 시스템이 필요합니다. Ubuntu 24.04, Debian 13, Fedora 40 등에 포함된 glibc 2.39가 있어야 합니다.",
+      "macIntel": "앱은 Apple Silicon Mac에서만, 그리고 앱 자체가 Rosetta로 실행되지 않을 때만 미리 만들어진 빌드를 설치합니다.",
+      "macTooOld": "미리 만들어진 빌드에는 macOS 26 이상이 필요합니다.",
+      "noVulkanLinux": "미리 만들어진 빌드에는 Vulkan 라이브러리가 필요하지만 찾지 못했습니다. 패키지 이름은 Ubuntu와 Debian에서는 libvulkan1, Fedora에서는 vulkan-loader입니다.",
+      "noVulkanWindows": "미리 만들어진 빌드에는 Vulkan을 지원하는 그래픽 드라이버가 필요하지만 찾지 못했습니다. 그래픽 카드 드라이버를 설치하거나 업데이트하세요.",
+      "unsupported": "이 컴퓨터용으로 미리 만들어진 빌드가 없습니다.",
+      "windowsArm": "ARM용 Windows에는 미리 만들어진 빌드가 없습니다."
+    },
+    "remove": "다운로드한 빌드 제거",
+    "removePartial": "완료되지 않은 다운로드 삭제",
+    "retry": "다시 시도 ({size})",
+    "space": "{size}를 다운로드하며 디스크 여유 공간이 {space} 필요합니다.",
+    "started": "stable-diffusion.cpp를 설치하는 중입니다.",
+    "title": "stable-diffusion.cpp",
+    "unusedBuild": "다운로드한 빌드가 디스크에 있지만 손상되었거나 이 컴퓨터에서 시작되지 않아 앱이 사용할 수 없습니다. 다시 설치하거나 제거하세요.",
+    "update": "업데이트 ({size})"
+  },
   "terms": {
     "title": "이용 약관",
     "intro": "시작하기 전에 읽어 주세요.",

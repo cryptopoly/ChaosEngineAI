@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "Rápido e equilibrado — 20-30 passos"
+        "hint": "Rápido e equilibrado"
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "Quadros por segundo para reprodução. 24 é cinematográfico, 30 é mais suave. Não afeta o custo de geração — apenas a velocidade de reprodução do clipe.",
       "steps": "Passos",
-      "stepsTooltip": "Passos de denoising — quantas passagens o modelo faz para limpar o ruído em uma imagem. Mais = mais nítido e mais coerente, mas linearmente mais lento. 20 é qualidade de rascunho, 30 é padrão, 50+ é alta qualidade com retornos decrescentes.",
+      "stepsTooltip": "Passos de denoising — quantas passagens o modelo faz para limpar o ruído em uma imagem. Mais = mais nítido e mais coerente, mas linearmente mais lento. Cada modelo começa com o número de passos usado por seus autores.",
       "guidance": "Guidance",
       "guidanceTooltip": "Quão fortemente o modelo segue seu prompt. Muito baixo = ignora o prompt; muito alto = saída rígida ou distorcida. Recomendado: LTX-Video ≈ 3, Wan ≈ 5, HunyuanVideo ≈ 6. A direção 'negativa' do prompt vem do Prompt negativo acima.",
       "guidanceLtxWarning": "LTX-Video é um modelo flow-matching — CFG acima de ~3,5 supersatura e produz saída borrada / arco-íris. Diminua para 3 para os resultados mais limpos.",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "Rascunho",
-        "sub": "20 passos"
+        "label": "Rascunho"
       },
       "standard": {
-        "label": "Padrão",
-        "sub": "30 passos"
+        "label": "Padrão"
       },
       "high": {
-        "label": "Alto",
-        "sub": "40 passos"
-      },
-      "max": {
-        "label": "Máximo",
-        "sub": "50 passos"
+        "label": "Alto"
       }
     },
     "sound": {
@@ -542,10 +535,14 @@
       "appleMlx": "Apple Silicon (MLX)",
       "cpuDetected": "CPU (detectada)",
       "gpu": "GPU",
-      "gpuDetected": "GPU (detectada)"
+      "gpuDetected": "GPU (detectada)",
+      "vulkan": "Placa de vídeo Vulkan"
     },
     "ltx2": {
       "engineMessage": "Este modelo roda em seu próprio mecanismo MLX (ltx-2-mlx) na GPU da Apple, com som."
+    },
+    "sdcpp": {
+      "engineMessage": "Este modelo roda no stable-diffusion.cpp."
     },
     "lipSync": {
       "title": "Vocal para sincronia labial",
@@ -605,7 +602,8 @@
       "useSettings": "Usar configurações",
       "empty": "Seus clipes aparecem aqui. Escreva um prompt e pressione Gerar vídeo.",
       "emptyNoModel": "Seus clipes aparecem aqui quando um modelo de vídeo estiver instalado.",
-      "modelNotInstalled": "{name} criou este clipe e não está instalado, então suas configurações não foram aplicadas."
+      "modelNotInstalled": "{name}, que criou este clipe, não está instalado, então suas configurações não foram aplicadas. Procure-o em Vídeo > Modelos.",
+      "modelNeedsEngine": "{name}, que criou este clipe, precisa do motor {engine}, que não está instalado. Escolha o modelo no Estúdio de vídeo para instalar o motor."
     }
   },
   "imageGallery": {
@@ -645,7 +643,8 @@
   "savedPictures": {
     "gone": "Criado com {names}, que não foi mais encontrado neste computador. As outras configurações estão no formulário, mas o resultado será diferente.",
     "goneNoVariation": "Nenhuma imagem nova foi criada: esta usou {names}, que não foi mais encontrado neste computador. As outras configurações estão no formulário.",
-    "modelNotUsable": "{name}, que criou esta imagem, não está instalado ou não pode ser executado aqui, então suas configurações não foram aplicadas."
+    "modelNotInstalled": "{name}, que criou esta imagem, não está instalado, então suas configurações não foram aplicadas. Procure-o em Imagens > Modelos.",
+    "modelNeedsEngine": "{name}, que criou esta imagem, precisa do motor {engine}, que não está instalado. Escolha o modelo no Estúdio de imagem para instalar o motor."
   },
   "videoGallery": {
     "subtitle": {
@@ -1528,7 +1527,9 @@
     "gated": "Aceite os termos dele no Hugging Face antes do download.",
     "extraLeftOut": "{max, plural, one {Só a primeira imagem é usada: este modelo aceita uma.} other {Só as primeiras # imagens são usadas: este modelo não aceita mais.}}",
     "endLeftOut": "{model} não pode terminar um clipe em uma imagem, então sua imagem final fica de fora.",
-    "removeEndPicture": "Remover a imagem final"
+    "removeEndPicture": "Remover a imagem final",
+    "slow": "Funciona sem placa de vídeo, mas devagar.",
+    "tooLarge": "Provavelmente grande demais aqui"
   },
   "sizePresets": {
     "aspect": "Proporção",
@@ -1549,6 +1550,8 @@
     "time": "Cerca de {time}",
     "timeUnknown": "Tempo: desconhecido até a primeira execução",
     "memory": "Pico de {peak} de {total}",
+    "memoryPeak": "Pico de {peak}",
+    "cardMemoryUnknown": "O app não consegue ler quanta memória sua placa de vídeo tem, então isto pode não caber.",
     "memoryUnknown": "Memória: não estimada",
     "disk": "Grava {size}",
     "diskUnknown": "Disco: não estimado",
@@ -1575,7 +1578,8 @@
     },
     "unknownChip": "Estimativa: desconhecida até a primeira execução",
     "scaled": "Estimado a partir da execução medida",
-    "scaledTitle": "Escalado de uma execução cronometrada com as configurações padrão do modelo; não cronometrado com estas configurações."
+    "scaledTitle": "Escalado de uma execução cronometrada com as configurações padrão do modelo; não cronometrado com estas configurações.",
+    "onProcessor": "Lento sem placa de vídeo; o tempo não é conhecido"
   },
   "disclosure": {
     "options": "Opções",
@@ -2520,7 +2524,9 @@
       "actionSmallerTitle": "Refaz este plano em um tamanho menor, que usa menos memória. Ele vira um rascunho; escolha-o para o final depois.",
       "actionVideoModels": "Abrir modelos de vídeo",
       "actionImageModels": "Abrir modelos de imagens",
-      "actionVideoTools": "Instalar ferramentas de vídeo"
+      "actionVideoTools": "Instalar ferramentas de vídeo",
+      "engineMissing": "O motor do modelo deste plano não está instalado.",
+      "modelTooLarge": "O modelo baixado provavelmente é grande demais para este computador, então “Automático” o deixa de fora. Escolha-o em Modelos, na Visão geral, para usá-lo mesmo assim, ou baixe um menor."
     },
     "quality": {
       "tag": "Rascunho {size}",
@@ -3216,6 +3222,22 @@
       "error": "Não foi possível salvar sua confirmação: {message}"
     }
   },
+  "waitingModel": {
+    "imageStudio": "Abrir Estúdio de imagem",
+    "videoStudio": "Abrir Estúdio de vídeo",
+    "tooLarge": "{name} está baixado, mas provavelmente é grande demais para este computador: ele precisa de cerca de {need} GB, e aqui um modelo pode usar cerca de {usable} GB. “Automático” o deixa de fora. Você ainda pode escolhê-lo para o filme, em Modelos, na Visão geral.",
+    "alsoTooLarge": "{engine} Ele também provavelmente é grande demais para este computador: precisa de cerca de {need} GB, e um modelo pode usar cerca de {usable} GB aqui; por isso o “Automático” não o escolheria.",
+    "overTotal": "{name} está baixado, mas não pode rodar neste computador: precisa de cerca de {need} GB, mais do que toda a memória dele. Escolha um modelo menor.",
+    "notOffered": "Este filme usa {name}, que não é mais oferecido neste computador. Escolha outro modelo para o filme, em Modelos, na Visão geral.",
+    "notInstalled": "Este filme usa {name}, que não está instalado. Instale-o ou escolha outro modelo para o filme, em Modelos, na Visão geral.",
+    "notOfferedShort": "Não é mais oferecido"
+  },
+  "emptyPick": {
+    "pictures": "Nenhum modelo de imagem se ajusta bem a este computador.",
+    "clips": "Nenhum modelo de clipes se ajusta bem a este computador.",
+    "engine": "{model} pede menos, cerca de {size}. {reason}",
+    "least": "Dos que você pode usar aqui, {model} é o que pede menos memória: cerca de {size}, e neste computador um modelo pode usar cerca de {usable}."
+  },
   "runningElsewhere": {
     "title": "Gerando agora",
     "image": "Uma imagem",
@@ -3527,7 +3549,8 @@
     "cancelledBody": "Você cancelou esta ampliação. Nenhuma imagem foi salva.",
     "cancel": "Cancelar ampliação",
     "madeFrom": "{scale}x de {width} x {height}",
-    "engineMissing": null,
+    "engineMissing": "A ampliação roda no motor {engine}, que ainda não está instalado.",
+    "engineNoBuild": "A ampliação roda no {engine}, que o app não consegue instalar neste computador. {reason}",
     "engineDetails": null
   },
   "viewer": {
@@ -4070,7 +4093,8 @@
         "narratorNote": "Lê as falas que não têm personagem. A voz de cada personagem é definida em Elenco.",
         "openVoice": "Abrir modelos de voz",
         "getModel": null,
-        "getModelFor": null
+        "getModelFor": null,
+        "notOffered": "{name} (não é mais oferecido)"
       },
       "time": {
         "picturesWhat": "{n, plural, one {# imagem} other {# imagens}}, uma por plano",
@@ -4647,5 +4671,45 @@
   "length": {
     "both": null,
     "one": null
+  },
+  "memoryRefusal": {
+    "model": "Este modelo",
+    "modelTotal": "{name} precisa de cerca de {need} GB de memória livre, e este computador tem {total} GB no total, portanto não pode rodar aqui. Escolha um modelo menor.",
+    "modelFree": "{name} precisa de cerca de {need} GB de memória livre, mas só {free} GB estão livres. Feche outros aplicativos, descarregue os outros modelos ou escolha um menor.",
+    "sizeTotal": "{width}x{height} com {name} precisa de cerca de {need} GB de memória livre, e este computador tem {total} GB no total. Tente {fitWidth}x{fitHeight} ou menor.",
+    "sizeFree": "{width}x{height} com {name} precisa de cerca de {need} GB de memória livre, mas só {free} GB estão livres. Tente {fitWidth}x{fitHeight} ou menor, ou feche outros aplicativos e descarregue modelos.",
+    "sizeCard": "{width}x{height} com {name} precisa de cerca de {need} GB de memória livre na placa de vídeo, mas só {free} GB estão livres. Tente {fitWidth}x{fitHeight} ou menor, ou feche outros aplicativos e descarregue modelos.",
+    "low": "Só {free} GB de memória estão livres, e são necessários pelo menos {need} GB. Descarregue modelos ou feche outros aplicativos e tente de novo.",
+    "pressure": "A memória deste computador está {percent}% ocupada, por isso a execução não começou. Descarregue modelos ou feche outros aplicativos e tente de novo."
+  },
+  "memoryCheck": {
+    "caution": "Esta execução precisa de cerca de {peak} GB dos {free} GB que um modelo pode usar aqui. Pode ficar lenta; feche outros aplicativos antes.",
+    "modelTooLarge": "Este modelo precisa de cerca de {need} GB no tamanho recomendado, e aqui um modelo pode usar cerca de {free} GB. A execução pode falhar ou ser muito lenta; um modelo menor funciona melhor.",
+    "runTooLarge": "Estas configurações precisam de cerca de {peak} GB, e aqui um modelo pode usar cerca de {free} GB. É provável que a execução falhe; no tamanho recomendado este modelo precisa de cerca de {need} GB.",
+    "overTotal": "Este modelo precisa de cerca de {need} GB, mais do que toda a memória deste computador, portanto não pode rodar aqui. Escolha um modelo menor.",
+    "systemMemory": "Este modelo precisa de cerca de {need} GB de RAM do sistema a caminho da placa de vídeo, e aqui um modelo pode usar cerca de {free} GB. A execução pode falhar ou ser muito lenta; um modelo menor funciona melhor.",
+    "systemMemoryTotal": "Este modelo precisa de cerca de {need} GB de RAM do sistema a caminho da placa de vídeo, mais do que este computador tem, portanto não pode rodar aqui. Escolha um modelo menor."
+  },
+  "engineMissing": {
+    "named": "{name}: {reason}",
+    "notInstalled": "Este modelo roda no motor {engine}, que ainda não está instalado.",
+    "manual": "Este modelo roda no {engine}, que precisa ser configurado manualmente: o ChaosEngineAI não consegue instalá-lo.",
+    "notIncluded": "Este modelo roda no {engine}, que esta cópia do ChaosEngineAI não inclui, então não pode ser usado aqui.",
+    "comesWithSized": "O download também instala o motor {engine} (cerca de {size}).",
+    "comesWithSpace": "O download também instala o motor {engine} ({size}; precisa de {space} de espaço livre no disco).",
+    "recommendedWaits": "{model} é o modelo recomendado aqui. Ele roda no motor {engine}, que ainda não está instalado.",
+    "comesWith": "O download também instala o motor {engine}.",
+    "status": "Motor {engine} não instalado",
+    "needs": "Precisa do {engine}",
+    "alsoInstalls": "Também instala {engine}",
+    "noBuild": "Este modelo roda no {engine}, que o app não consegue instalar neste computador. {reason}",
+    "outdated": "Este modelo precisa do {engine} build {needed} ou mais recente. O que está em uso é o build {build}.",
+    "statusOutdated": "{engine} é antigo demais para este modelo",
+    "checking": "O motor {engine} está instalado. O app está verificando…",
+    "still": "O motor {engine} está instalado, mas o app ainda não o encontra para este modelo. Verifique de novo ou reinicie o app.",
+    "statusNotReady": "Motor {engine} ainda não está pronto",
+    "checkAgain": "Verificar de novo",
+    "both": "{pictures} e {clips} rodam no motor {engine}, que ainda não está instalado.",
+    "bothNoBuild": "{pictures} e {clips} rodam no {engine}, que o app não consegue instalar neste computador. {reason}"
   }
 }

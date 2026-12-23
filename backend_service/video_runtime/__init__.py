@@ -50,7 +50,6 @@ from backend_service.video_runtime.defaults import (
     _GGUF_QUANT_MULTIPLIERS,
     _SCHEDULER_CLASSES,
     _VIDEO_MODEL_DEPS,
-    _VIDEO_MODEL_FOOTPRINT_BF16_GB,
     _VIDEO_OUTPUT_DEPS,
     _align_wan_num_frames,
     _estimate_model_footprint_gb,
@@ -60,7 +59,6 @@ from backend_service.video_runtime.defaults import (
     _is_unified_memory,
     _largest_component_gb,
     _prefers_model_cpu_offload,
-    _resolve_video_defaults,
     _should_apply_memory_savers,
 )
 from backend_service.video_runtime.device import (
@@ -78,8 +76,6 @@ from backend_service.video_runtime.repos import (
     _BNB_NF4_VIDEO_TRANSFORMER_CLASSES,
     _GGUF_VIDEO_TRANSFORMER_CLASSES,
     _LTX_DEFAULT_NEGATIVE_PROMPT,
-    _REQUEST_DEFAULT_GUIDANCE,
-    _REQUEST_DEFAULT_STEPS,
     _VIDEO_PIPELINE_DEFAULTS,
     _bnb_nf4_transformer_class_for_repo,
     _gguf_video_transformer_class_for_repo,

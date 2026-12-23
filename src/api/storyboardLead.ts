@@ -3,7 +3,7 @@
  * runs in the backend, so nothing here streams: the screen polls `fetchLead` for the thread, the turn in progress,
  * the run and the job that is rendering.
  */
-import type { ModelAdvicePick, PictureInput } from "../types";
+import type { ModelAdvicePick, PictureInput, TooLarge, WaitingModel } from "../types";
 import type { ChatMessage, KeepGoingRun, StudioJob, StudioPlan, ToolCallInfo } from "../types";
 import { request } from "./storyboard";
 
@@ -78,6 +78,11 @@ export interface LeadReadyLine {
   code: string;
   model?: string | null;
   modelId?: string | null;
+  /** `engine-missing`, `too-large`: the model is on the disk and waits for its engine, or Automatic leaves it out.
+   * `not-offered`, `not-installed`: the film names a model that is not on the disk. */
+  waiting?: WaitingModel;
+  /** The model chosen for the film is probably too large here; it is used. */
+  tooLarge?: TooLarge | null;
   finalModel?: string | null;
   /** The catalogue's pick for this line's job on this computer, installed or not; null when nothing can do it. */
   recommended?: ModelAdvicePick | null;

@@ -4,10 +4,15 @@
  */
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { EngineMissingNotice } from "../../components/EngineMissingNotice";
 import { MfluxEngineBanner } from "../../components/MfluxEngineBanner";
 import { ModelAdviceLine } from "../../components/studio/ModelAdvice";
+import { EmptyPickNote } from "../../components/studio/EmptyPickNote";
 import { adviceOptionLabel, recommendedFamiliesFirst, recommendedFor } from "../../components/studio/adviceText";
+import { engineStatusText } from "../../components/studio/engineText";
 import { StudioStatusLine } from "../../components/studio/StudioStatusLine";
+import type { UseMfluxInstallReturn } from "../../hooks/useMfluxInstall";
+import { useSdcppCheck } from "../../hooks/useSdcppInstall";
 import type { AdviceJob, ImageModelFamily, ImageModelVariant, ImageOutputArtifact, ModelAdvicePick } from "../../types";
 import { sizeLabel } from "../../utils";
 
@@ -31,7 +36,8 @@ interface ImageStudioModelHeaderProps {
   hasPictures: boolean;
   /** The first catalogue and runtime answers have not arrived yet: say so instead of "No models installed". */
   checking?: boolean;
-  onGetModel: (pick: ModelAdvicePick) => void;
+  onGetModel: (pick?: ModelAdvicePick) => void;
+  mfluxInstall: UseMfluxInstallReturn;
 }
 
 export function ImageStudioModelHeader({
@@ -52,17 +58,22 @@ export function ImageStudioModelHeader({
   hasPictures,
   checking = false,
   onGetModel,
+  mfluxInstall,
 }: ImageStudioModelHeaderProps) {
   const { t } = useTranslation("studio");
   const jobs: AdviceJob[] = [hasPictures ? "pictures-look" : "pictures"];
   const rows = imageCatalog.flatMap((family) => family.variants);
   const tf = t as unknown as (key: string, options: Record<string, unknown>) => string;
   const onDisk = Boolean(selectedImageVariant?.availableLocally) || selectedImageDownloadComplete;
+  const engineGap = selectedImageVariant?.engineMissing ?? null;
+  const engineCheck = useSdcppCheck(engineGap, selectedImageVariant?.id);
   const statusLabel = imageBusy && selectedImageWillLoadOnGenerate
     ? t("imageStudio.badges.loadingIntoMemory", { defaultValue: "Loading into memory" })
     : !selectedImageVariant?.availableLocally && selectedImageDownloadComplete
       ? t("imageStudio.badges.downloaded", { defaultValue: "Downloaded" })
-      : undefined;
+      : onDisk && engineGap
+        ? engineStatusText(engineGap, engineCheck)
+        : undefined;
 
   if (checking) {
     return (
@@ -104,7 +115,7 @@ export function ImageStudioModelHeader({
       </label>
       {selectedImageVariant ? (
         <StudioStatusLine
-          state={!onDisk ? "notInstalled" : selectedImageLoaded ? "ready" : "loadsOnFirstRun"}
+          state={!onDisk || engineGap ? "notInstalled" : selectedImageLoaded ? "ready" : "loadsOnFirstRun"}
           label={statusLabel}
           sizeGb={selectedImageVariant.sizeGb}
           details={
@@ -136,9 +147,13 @@ export function ImageStudioModelHeader({
         onSwitch={onSelectedImageModelIdChange}
         quiet
       />
+      {/* With nothing installed the callout below has the button. */}
+      <EmptyPickNote kind="image" rows={rows} jobs={["pictures", "pictures-look"]} said={engineGap} onOpenModels={hasInstalledImageModels ? onGetModel : undefined} />
       <MfluxEngineBanner
         modelNeedsMflux={Boolean(selectedImageVariant?.runtime?.toLowerCase().includes("mflux"))}
+        install={mfluxInstall}
       />
+      <EngineMissingNotice key={selectedImageVariant?.id} gap={engineGap} />
       {runtimeNeedsAttention || !selectedImageVariant ? runtimeBanner : null}
     </div>
   );

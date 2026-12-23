@@ -102,6 +102,33 @@ class RedoBatchTests(StoreCase):
         self.assertEqual(p.shot(shot_id).status, "done")
         self.assertFalse(clip_outdated(p.shot(shot_id)))
 
+    def test_each_half_keeps_the_steps_it_was_made_with(self):
+        """A clip made again keeps the picture's count, and a new picture never keeps the old one's."""
+        def gens(still, clip):
+            made = SeedGenerators(self.src)
+            make_still, make_clip = made.make_still, made.make_clip
+
+            def stepped(result, **counts):
+                path, info = result
+                return path, {**info, "settings": {**info["settings"], **counts}}
+
+            made.make_still = lambda *a: stepped(make_still(*a), steps=still, stillSteps=still)
+            made.make_clip = lambda *a: stepped(make_clip(*a), clipSteps=clip)
+            return made
+
+        def counts(p):
+            settings = p.shots[0].active().settings
+            return settings.get("stillSteps"), settings.get("clipSteps")
+
+        _, p = self._run(self.new(shots=1), gens(8, 20), "both")
+        self.assertEqual(counts(p), (8, 20))
+        shot_ids = [p.shots[0].id]
+        _, p = self._run(p, gens(99, 50), "redo-clip", shot_ids=shot_ids)
+        self.assertEqual(counts(p), (8, 50))  # a clip-only take keeps the picture's
+        _, p = self._run(p, gens(None, 99), "redo-still", shot_ids=shot_ids)
+        self.assertEqual(counts(p), (None, 50))  # the new picture's engine named none: the old count is not its own
+        self.assertNotIn("steps", p.shots[0].active().settings)
+
     def test_redo_still_of_a_still_only_take_makes_a_new_still_only_take(self):
         p = self.new(shots=1)
         _, p = self._run(p, SeedGenerators(self.src), "still")

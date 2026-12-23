@@ -1,4 +1,3 @@
-import { getVideoCatalog } from "../api";
 import { VideoModelsPage } from "../features/video/VideoModelsPage";
 import { VideoStudioTab } from "../features/video/VideoStudioTab";
 import { VideoGalleryTab } from "../features/video/VideoGalleryTab";
@@ -51,7 +50,7 @@ export function VideoModelsView({ ctx }: { ctx: AppTabContext }) {
       onDeleteVideoDownload={(repo) => void videoState.handleDeleteVideoDownload(repo)}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
       onRevealPath={(path) => void handleRevealPath(path)}
-      onTerritoryGateChanged={() => void getVideoCatalog().then((r) => videoState.setVideoCatalog(r.families)).catch(() => undefined)}
+      onTerritoryGateChanged={() => void videoState.refreshVideoData()}
     />
   );
 }
@@ -150,7 +149,8 @@ export function VideoStudioView({ ctx }: { ctx: AppTabContext }) {
       onPreloadVideoModel={(variant) => void videoState.handlePreloadVideoModel(variant)}
       onUnloadVideoModel={(variant) => void videoState.handleUnloadVideoModel(variant)}
       onVideoDownload={(repo, modelId) => void videoState.handleVideoDownload(repo, modelId)}
-      onGenerateVideo={() => void videoState.handleVideoGenerate()}
+      ltx2Install={videoState.ltx2Install}
+      onGenerateVideo={(options) => void videoState.handleVideoGenerate(options)}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
       onRestartServer={() => void handleRestartServer()}
       onInstallVideoOutputDeps={(packages) => videoState.handleInstallVideoOutputDeps(packages)}

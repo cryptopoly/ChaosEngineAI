@@ -16,6 +16,7 @@ import contextlib
 import dataclasses
 import os
 import subprocess
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -132,14 +133,16 @@ class SdCppImageResolveBinaryTests(unittest.TestCase):
             binary = Path(tmp) / ".chaosengine" / "bin" / "sd.exe"
             binary.parent.mkdir(parents=True)
             binary.write_text("")
-            with patch.dict(os.environ, {"USERPROFILE": tmp}, clear=False):
+            with patch.dict(os.environ, {"USERPROFILE": tmp}, clear=False), \
+                 patch("backend_service.sdcpp_image_runtime._sd_version", return_value=(0, None)):
                 os.environ.pop("CHAOSENGINE_SDCPP_BIN", None)
                 os.environ.pop("HOME", None)
                 self.assertEqual(_resolve_sd_binary(), binary)
                 self.assertEqual(sdcpp_video_runtime._resolve_sd_binary(), binary)
 
     def test_returns_env_path_when_set(self):
-        with patch.dict(os.environ, {}, clear=False):
+        with patch.dict(os.environ, {}, clear=False), \
+             patch("backend_service.sdcpp_image_runtime.sd_starts", return_value=True):
             tmp = Path(__import__("tempfile").gettempdir()) / "sdcpp-img-test-binary"
             tmp.write_text("")
             try:
@@ -158,7 +161,7 @@ class SdCppImageEngineProbeTests(unittest.TestCase):
         ):
             probe = engine.probe()
         self.assertFalse(probe["available"])
-        self.assertIn("not staged", probe["reason"])
+        self.assertIn("not installed", probe["reason"])
 
     def test_probe_with_binary_reports_ready(self):
         engine = SdCppImageEngine()
@@ -204,6 +207,75 @@ class SdCppImageEngineProbeTests(unittest.TestCase):
         probe = self._probe_fake_binary(b"nothing here", sibling="ggml-cuda.dll")
         self.assertEqual(probe["device"], "cuda")
 
+    def test_vulkan_build_is_not_labelled_cpu(self):
+        """D0297: the published Linux build and most Windows ones run on Vulkan; they used to read "cpu"."""
+        for payload, sibling in (
+            (b"nothing here", "ggml-vulkan.dll"),
+            (b"nothing here", "libggml-vulkan.so"),
+            (b"ggml_vulkan: device lost on %s", None),  # a static build of one's own
+        ):
+            with self.subTest(sibling=sibling):
+                probe = self._probe_fake_binary(payload, sibling=sibling)
+                self.assertEqual(probe["device"], "vulkan")
+                self.assertIsNone(probe["deviceName"])
+
+    def test_a_build_with_cuda_and_vulkan_reports_cuda(self):
+        probe = self._probe_fake_binary(b"ggml_backend_cuda_init", sibling="ggml-vulkan.dll")
+        self.assertEqual(probe["device"], "cuda")
+
+    def test_the_installed_build_reports_the_kind_it_was_installed_as(self):
+        """D0297: install.json names the back end, for the picture engine's probe and the clip engine's."""
+        import tempfile
+
+        from backend_service import sdcpp_release, sdcpp_video_runtime
+
+        for kind in ("vulkan", "cuda"):
+            sdcpp_video_runtime._SD_DEVICE_CACHE.clear()
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as home, \
+                 patch.dict("os.environ", {"HOME": home, "USERPROFILE": home, "CHAOSENGINE_SDCPP_BIN": ""}), \
+                 patch("backend_service.sdcpp_image_runtime.sd_starts", return_value=True), \
+                 patch("backend_service.sdcpp_video_runtime.platform.system", return_value="Linux"), \
+                 patch("backend_service.sdcpp_video_runtime.sd_device_name", return_value=None):
+                folder = sdcpp_release.install_root() / "some-build"
+                folder.mkdir(parents=True)
+                (folder / sdcpp_release.program_name()).write_bytes(b"nothing here")
+                sdcpp_release.write_record(folder, kind)
+                self.assertEqual(SdCppImageEngine().probe()["device"], kind)
+                status = sdcpp_video_runtime.SdCppVideoEngine().probe()
+                self.assertEqual((status.device, status.expectedDevice), (kind, kind))
+
+    def test_a_record_with_a_kind_that_is_no_text_is_ignored(self):
+        from backend_service import sdcpp_release, sdcpp_video_runtime
+
+        for kind in (["vulkan"], {"vulkan": 1}, 3, None):
+            sdcpp_video_runtime._SD_DEVICE_CACHE.clear()
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as home, \
+                 patch.dict("os.environ", {"HOME": home, "USERPROFILE": home}), \
+                 patch("backend_service.sdcpp_video_runtime.platform.system", return_value="Linux"):
+                folder = sdcpp_release.install_root() / "some-build"
+                folder.mkdir(parents=True)
+                program = folder / sdcpp_release.program_name()
+                program.write_bytes(b"nothing here")
+                (folder / "libggml-vulkan.so").write_bytes(b"x")
+                sdcpp_release.write_record(folder, kind)
+                self.assertEqual(sdcpp_video_runtime.sd_binary_device(program), "vulkan")
+
+    @unittest.skipIf(os.name == "nt", "a link needs a right of its own on Windows")
+    def test_a_link_to_a_shared_build_is_followed(self):
+        """~/.chaosengine/bin/sd may be a link into the build folder, where the libraries are."""
+        from backend_service import sdcpp_video_runtime
+
+        sdcpp_video_runtime._SD_DEVICE_CACHE.clear()
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch("backend_service.sdcpp_video_runtime.platform.system", return_value="Linux"):
+            build = Path(tmp) / "build"
+            build.mkdir()
+            (build / "sd-cli").write_bytes(b"nothing here")
+            (build / "libggml-cuda.so").write_bytes(b"x")
+            link = Path(tmp) / "sd"
+            link.symlink_to(build / "sd-cli")
+            self.assertEqual(sdcpp_video_runtime.sd_binary_device(link), "cuda")
+
     def test_mac_build_reports_mps(self):
         probe = self._probe_fake_binary(b"ggml_backend_cpu_init", system="Darwin")
         self.assertEqual(probe["device"], "mps")
@@ -245,7 +317,7 @@ class SdCppImageEngineGenerateTests(unittest.TestCase):
         ):
             with self.assertRaises(RuntimeError) as ctx:
                 engine.generate(config)
-        self.assertIn("not staged", str(ctx.exception).lower())
+        self.assertIn("not installed", str(ctx.exception).lower())
 
     def test_generate_raises_for_unsupported_repo(self):
         engine = SdCppImageEngine()
@@ -825,11 +897,11 @@ class Flux1GuidanceDefaultsTests(unittest.TestCase):
     def test_dev_defaults_to_the_recommended_guidance_and_steps(self):
         variant = self._variant("leejet/FLUX.1-dev-gguf-q4k")
         self.assertEqual(variant["cfgOverride"], 3.5)
-        self.assertEqual(variant["defaultSteps"], 28)
+        self.assertEqual(variant["defaultSteps"], 50)
 
     def test_schnell_takes_no_guidance_and_four_steps(self):
         variant = self._variant("leejet/FLUX.1-schnell-gguf-q4k")
-        self.assertEqual(variant["cfgOverride"], 0.0)
+        self.assertEqual(variant["cfgOverride"], 1.0)  # no guidance: 1 is what runs (sd.cpp's cfg-scale 1)
         self.assertEqual(variant["defaultSteps"], 4)
 
 
@@ -844,16 +916,29 @@ def tearDownModule():
 
 
 class MissingBinaryMessageTests(unittest.TestCase):
-    """FU-612: the message names the script for this OS and survives the Storyboard scrubber."""
+    """What to do about it on this computer, in words that survive the Storyboard scrubber (FU-612, D0297)."""
 
-    def test_names_the_script_for_this_platform_without_a_path(self) -> None:
+    def test_says_to_press_install_or_why_not_and_names_the_script(self) -> None:
+        from backend_service import sdcpp_release as release
         from backend_service.sdcpp_image_runtime import missing_binary_message
         from backend_service.storyboard.media import scrub
 
-        text = missing_binary_message()
-        self.assertIn("build-sdcpp.ps1" if os.name == "nt" else "build-sdcpp.sh", text)
-        self.assertIn("CHAOSENGINE_SDCPP_BIN", text)
-        self.assertEqual(scrub(text), text)
+        script = "build-sdcpp.ps1" if os.name == "nt" else "build-sdcpp.sh"
+        for host in (release.Host("darwin", "arm64", macos=(26, 0)), release.Host("win32", "amd64", vulkan=True)):
+            with self.subTest(host=host), patch.object(release, "read_host", return_value=host):
+                text = missing_binary_message()
+                self.assertIn("Press Install", text)
+                self.assertNotIn(script, text)
+                self.assertEqual(scrub(text), text)
+        for host in (release.Host("darwin", "arm64", macos=(15, 7)), release.Host("win32", "amd64"), release.Host("linux", "x86_64", glibc=(2, 35)),
+                     release.Host("linux", "aarch64"), release.Host("darwin", "x86_64"), release.Host("win32", "arm64")):
+            with self.subTest(host=host), patch.object(release, "read_host", return_value=host):
+                text = missing_binary_message()
+                self.assertNotIn("Press Install", text)
+                self.assertIn(release.REASONS[release.choose(host)[1]], text)
+                self.assertIn(script, text)
+                self.assertIn("CHAOSENGINE_SDCPP_BIN", text)
+                self.assertEqual(scrub(text), text)
 
 
 class SdCppReferenceImageTests(unittest.TestCase):

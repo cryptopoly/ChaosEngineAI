@@ -31,7 +31,8 @@ import statistics
 from pathlib import Path
 from typing import Any
 
-from backend_service.helpers.time_estimate import default_fixed, variant_seconds
+from backend_service.helpers.step_presets import fast_steps, own_steps
+from backend_service.helpers.time_estimate import catalog_seconds_for_host, curve_seconds, default_fixed
 from backend_service.storyboard import variations
 from backend_service.storyboard.batch import clip_outdated, needs_final, needs_work, still_only
 from backend_service.storyboard.models import Project, Shot, Take
@@ -128,10 +129,9 @@ def _clip_frames(variant: dict[str, Any], shot: Shot, fps: int) -> int:
 
 
 def _steps(variant: dict[str, Any], kind: str, render_pass: str) -> int | None:
-    """The step count a still or clip of this pass ("draft" or "final") would be made with, as the batch picks it: the
-    row's recommended one. None when the row names none; the curve then counts its own reference's."""
-    steps = ((variant.get("recommendedSettings") or {}).get("settings") or {}).get("steps")
-    return steps if _count(steps) else None
+    """The step count a still or clip of this pass ("draft" or "final") would be made with, as ``generators`` picks it: the
+    row's own, and its Fast one for a draft clip. None when the row names none; the curve then counts its own reference's."""
+    return own_steps(variant, fast_steps(variant) if kind == "clip" and render_pass == "draft" else None)
 
 
 def _count(value: Any) -> bool:
@@ -153,8 +153,8 @@ def _step_scale(variant: dict[str, Any], kind: str, size: tuple[int, int], frame
         return 1.0
     media = "image" if kind == "still" else "video"
     if variant.get("estimateRef"):
-        there = variant_seconds(variant, media, *size, frames, made)
-        here = variant_seconds(variant, media, *size, frames, now)
+        there = curve_seconds(variant, media, *size, frames, made)
+        here = curve_seconds(variant, media, *size, frames, now)
         return here / there if here and there else 1.0
     share = default_fixed(media, variant.get("engine"))
     return share + (1.0 - share) * now / made
@@ -171,7 +171,7 @@ def _clip_seconds(variant: dict[str, Any], shot: Shot, width: int, height: int, 
         from backend_service.lipsync_takes import take_count
 
         return estimate_seconds(variant, width, height, frames, take_count(shot.vocalTakes, shot.vocalSinging))
-    seconds = variant_seconds(variant, "video", width, height, frames, _steps(variant, "clip", render_pass))
+    seconds = curve_seconds(variant, "video", width, height, frames, _steps(variant, "clip", render_pass))
     return seconds * _length_scale(variant, shot.seconds) if seconds else None
 
 
@@ -248,7 +248,7 @@ def _scaled_takes(project: Project, kind: str, variant: dict[str, Any], shots: l
     960x512 ran 21 % over the catalog) is never priced linearly. Stills count their reference pictures (``refs``: a
     shot's now, for a take that recorded none; ``priced``: the ones ``shots`` are priced with), and with no still of
     this model yet the project's candidate pictures give the level. None without either or a curve."""
-    from backend_service.helpers.time_estimate import variant_seconds as curve
+    from backend_service.helpers.time_estimate import curve_seconds as curve
 
     media = "image" if kind == "still" else "video"
     timed: list[float] = []
@@ -387,13 +387,13 @@ def estimate(
             part = scaled
         else:
             measured_all = False
-            catalog = variant.get("estimatedGenerationSeconds")
+            catalog = catalog_seconds_for_host(variant)
             if not isinstance(catalog, (int, float)) or catalog <= 0:
                 seconds, parts[kind] = None, None
                 continue
             width, height = (sizes or {}).get(kind) or (project.defaults.width, project.defaults.height)
             if kind == "still":
-                here = variant_seconds(variant, "image", width, height, 1, _steps(variant, kind, render_pass))
+                here = curve_seconds(variant, "image", width, height, 1, _steps(variant, kind, render_pass))
                 part = (here or float(catalog)) * _weight(shots, priced)
             else:
                 part = sum(_clip_seconds(variant, shot, width, height, project.defaults.fps, render_pass) or float(catalog)

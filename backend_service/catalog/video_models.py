@@ -14,6 +14,18 @@ from backend_service.catalog.video_minimax_h3 import MINIMAX_H3_FAMILY
 from backend_service.catalog import licences
 
 
+# ``runtimeFootprintCpuGb`` (a computer without an NVIDIA card, or an Intel Mac) is worked out and not measured: PyTorch
+# holds the whole pipeline in system memory there, in full precision, so everything but a GGUF transformer takes 4 bytes a
+# weight (counted from the files' headers on the Hub, 2026-12-22): the text encoder alone is 19.0 GB for LTX-Video and
+# CogVideoX and 22.7 GB for Wan. Added to it is what the clip works in: about 5 GB, 8 GB for the larger models.
+#
+# The other figures, for a clip at the row's own size: ``runtimeFootprintGb`` is the whole pipeline in one memory (a Mac, or
+# a card with room for it, unless ``fullGpuFootprintGb`` says less for the card), ``runtimeFootprintCudaGb`` what an NVIDIA
+# card holds when the parts take turns there, and ``loadMemoryGb`` the system memory beside that card, where they wait.
+# None is below the weights that are together there and what the clip works in: on a card 0.071 GB per 1,000 latent tokens
+# (RTX 4090, Wan 2.2 TI2V-5B at four sizes). tests/test_media_weights.py holds them to it; the sizes of the parts are in
+# ``video_runtime.defaults.VIDEO_WEIGHTS_GB``.
+
 # D-44: rows that are slow on some kinds of machine. ``slowOn`` is a list of platform entries; the app
 # shows "Slow on this computer" with the reason when the current machine matches an entry, and shows
 # nothing otherwise. Rows stay listed and runnable; sizes, frames and defaults are untouched.
@@ -98,12 +110,18 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "fast", "motion"],
                 "taskSupport": ["txt2video"],
                 "sizeGb": 2.0,
-                "runtimeFootprintGb": 10.0,
+                "runtimeFootprintGb": 16.7,
+                "runtimeFootprintCudaGb": 10.5,
+                "runtimeFootprintCpuGb": 33.4,
+                "loadMemoryGb": 14.5,
+                # Lightricks' card: 30 steps; guidance 3 is the pipeline's own default.
+                "defaultSteps": 30,
+                "cfgOverride": 3.0,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": "Small, fast, Apache 2.0 — best starter pick for a local video runtime.",
                 "estimatedGenerationSeconds": 45.0,
-                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 30},  # FU-165 reference: 4 s x 24 fps + 1; LTX-Video 30-step entry in recommended_settings
+                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 30},  # FU-165 reference: 4 s x 24 fps + 1; row defaultSteps
                 "slowOn": [SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2024-11",
@@ -122,12 +140,18 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "fast", "motion", "gguf"],
                 "taskSupport": ["txt2video"],
                 "sizeGb": 1.4,
-                "runtimeFootprintGb": 10.0,
+                "runtimeFootprintGb": 14.5,
+                "runtimeFootprintCudaGb": 10.5,
+                "runtimeFootprintCpuGb": 27.1,
+                "loadMemoryGb": 12.0,
+                # Lightricks' card: 30 steps; guidance 3 is the pipeline's own default.
+                "defaultSteps": 30,
+                "cfgOverride": 3.0,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
-                "note": "GGUF Q4_K_M — quantizes the transformer, but the LTX pipeline still needs roughly a 10 GB runtime envelope for text encoder/VAE/buffers.",
+                "note": "GGUF Q4_K_M — a smaller transformer. The text encoder and the VAE keep their size, so it saves about 2 GB of memory.",
                 "estimatedGenerationSeconds": 50.0,
-                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 30},  # FU-165 reference: 4 s x 24 fps + 1; LTX-Video 30-step entry
+                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 30},  # FU-165 reference: 4 s x 24 fps + 1; row defaultSteps
                 "slowOn": [SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2024-12",
@@ -146,12 +170,18 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "motion", "quality", "gguf"],
                 "taskSupport": ["txt2video"],
                 "sizeGb": 1.7,
-                "runtimeFootprintGb": 10.0,
+                "runtimeFootprintGb": 14.8,
+                "runtimeFootprintCudaGb": 10.5,
+                "runtimeFootprintCpuGb": 27.4,
+                "loadMemoryGb": 12.5,
+                # Lightricks' card: 30 steps; guidance 3 is the pipeline's own default.
+                "defaultSteps": 30,
+                "cfgOverride": 3.0,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": "GGUF Q6_K — mid-point between Q4 footprint and Q8 fidelity.",
                 "estimatedGenerationSeconds": 48.0,
-                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 30},  # FU-165 reference: 4 s x 24 fps + 1; LTX-Video 30-step entry
+                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 30},  # FU-165 reference: 4 s x 24 fps + 1; row defaultSteps
                 "slowOn": [SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2024-12",
@@ -170,12 +200,18 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "motion", "quality", "gguf"],
                 "taskSupport": ["txt2video"],
                 "sizeGb": 2.2,
-                "runtimeFootprintGb": 10.0,
+                "runtimeFootprintGb": 15.2,
+                "runtimeFootprintCudaGb": 10.5,
+                "runtimeFootprintCpuGb": 27.9,
+                "loadMemoryGb": 13.0,
+                # Lightricks' card: 30 steps; guidance 3 is the pipeline's own default.
+                "defaultSteps": 30,
+                "cfgOverride": 3.0,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": "GGUF Q8_0 — near-bf16 quality at roughly half the memory.",
                 "estimatedGenerationSeconds": 46.0,
-                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 30},  # FU-165 reference: 4 s x 24 fps + 1; LTX-Video 30-step entry
+                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 30},  # FU-165 reference: 4 s x 24 fps + 1; row defaultSteps
                 "slowOn": [SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2024-12",
@@ -213,15 +249,19 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # 14.4 GB transformer + 8.4 GB Gemma 3 text encoder (both bitsandbytes NF4) + 6.3 GB connectors +
                 # 1.8 GB VAEs and vocoder: 31 GB on disk and about 25 GB in memory.
                 "sizeGb": 31.0,
-                # Measured on an RTX 4090 (24 GB), 768x512, 97 frames, 8 steps: peak 22.3 GB (22.9 GB seen in a
+                # On a card in turns, measured on an RTX 4090 (24 GB), 768x512, 97 frames, 8 steps: peak 22.3 GB (22.9 GB seen in a
                 # longer session). The first estimate, 25 GB, made the catalog call the row "won't fit" on the
                 # one kind of card it was built for, and the agent bridge and Storyboard then refused it.
-                "runtimeFootprintGb": 22.5,
-                # About 26 GB has to fit in system memory while the pipeline loads (the 31 GB download includes
-                # files that are not all resident at once), so the gate judges that, not the download size.
-                "loadMemoryGb": 26.0,
+                "runtimeFootprintGb": 33.0,  # all 30 GB of it on a larger card (estimated)
+                "runtimeFootprintCudaGb": 22.5,
+                # Every part waits in system memory for its turn on the card.
+                "loadMemoryGb": 30.0,
                 "footprintBasis": "measured",
                 "footprintMeasuredOn": "cuda",
+                # Lightricks' distilled schedule: 8 steps, no guidance (it sets both itself).
+                "defaultSteps": 8,
+                "cfgOverride": 1.0,
+                "fixedSteps": True,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": (
@@ -276,8 +316,15 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # pipeline needs about 76 GB in memory against ~100 GB on disk.
                 "sizeGb": 101.0,
                 "runtimeFootprintGb": 76.0,
+                "runtimeFootprintCudaGb": 45.0,
+                # Without a card in full precision: the text encoder's 48.7 GB, twice the rest and 8 GB to work in.
+                "runtimeFootprintCpuGb": 161.3,
                 "loadMemoryGb": 80.0,
                 "footprintBasis": "estimated",
+                # Lightricks' distilled schedule: 8 steps, no guidance (it sets both itself).
+                "defaultSteps": 8,
+                "cfgOverride": 1.0,
+                "fixedSteps": True,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": (
@@ -306,8 +353,13 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cudaOnly": True,
                 "sizeGb": 101.3,
                 "runtimeFootprintGb": 76.0,
+                "runtimeFootprintCudaGb": 45.0,
+                "runtimeFootprintCpuGb": 161.9,
                 "loadMemoryGb": 80.0,
                 "footprintBasis": "estimated",
+                # Lightricks' own pipelines (LTX_2_3_PARAMS): 30 steps, guidance 3.
+                "defaultSteps": 30,
+                "cfgOverride": 3.0,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": (
@@ -316,7 +368,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                     "picture and an end picture. Weights: LTX-2 community licence (free below US$10M annual revenue)."
                 ),
                 "estimatedGenerationSeconds": 240.0,
-                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 30},  # FU-165 reference: 4 s x 24 fps + 1; 30 steps per the row note
+                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 30},  # FU-165 reference: 4 s x 24 fps + 1; row defaultSteps
                 "slowOn": [SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2026-05",
@@ -361,6 +413,10 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # rows share the 19B transformer (38 GB bf16) and the Gemma 3 12B text
                 # encoder, which is freed before the transformer loads.
                 "runtimeFootprintGb": 40.0,
+                # Lightricks' distilled schedule: 8 steps, no guidance (it sets both itself).
+                "defaultSteps": 8,
+                "cfgOverride": 1.0,
+                "fixedSteps": True,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": "Distilled LTX-2 — fastest MLX path for previews. Use the dev variant for final fidelity.",
@@ -390,13 +446,17 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # rows share the 19B transformer (38 GB bf16) and the Gemma 3 12B text
                 # encoder, which is freed before the transformer loads.
                 "runtimeFootprintGb": 40.0,
+                # Lightricks' own pipelines (LTX_2_PARAMS): 40 steps, guidance 3.
+                "defaultSteps": 40,
+                "cfgOverride": 3.0,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": "Full LTX-2 dev weights — higher fidelity, longer sampling than distilled.",
                 # Dev runs single-stage CFG sampling; with STG=1.0 (default)
                 # that's 3 forward passes per step. ~600 s for a 4-s clip at
-                # 30 steps on M4 Max. Drops to ~400 s with STG=0.0.
-                "estimatedGenerationSeconds": 600.0,
+                # 30 steps on M4 Max. Drops to ~400 s with STG=0.0. Worked out for the row's 40 steps.
+                "estimatedGenerationSeconds": 792.0,
+                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 40},  # 4 s x 24 fps + 1; row defaultSteps
                 # Fast-preview swap target — Studio toggle renders the
                 # distilled sibling instead so the user gets a quick draft
                 # of the same prompt + seed in ~1/6 of the time.
@@ -423,6 +483,10 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # rows share the 19B transformer (38 GB bf16) and the Gemma 3 12B text
                 # encoder, which is freed before the transformer loads.
                 "runtimeFootprintGb": 40.0,
+                # Lightricks' distilled schedule: 8 steps, no guidance (it sets both itself).
+                "defaultSteps": 8,
+                "cfgOverride": 1.0,
+                "fixedSteps": True,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": "LTX-2.3 distilled — refreshed fast preview path with sharper texture detail vs LTX-2. Use the dev variant for final fidelity. Also needs the shared 49 GB text encoder from LTX-2 distilled (downloaded with it).",
@@ -455,6 +519,10 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "runtimeFootprintGb": 20.0,
                 # Same engine and passes as LTX-2.5 q4; its own runs (18 GB at 1280x704 x 121) sit 1 GB under these.
                 "clipMemoryGb": LTX2_MLX_CLIP_GB,
+                # Lightricks' distilled schedule: 8 steps, no guidance (it sets both itself).
+                "defaultSteps": 8,
+                "cfgOverride": 1.0,
+                "fixedSteps": True,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": (
@@ -513,6 +581,10 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "runtimeFootprintGb": 17.0,
                 "footprintBasis": "measured",
                 "clipMemoryGb": LTX2_MLX_CLIP_GB,
+                # Lightricks' distilled schedule: 8 steps, no guidance (it sets both itself).
+                "defaultSteps": 8,
+                "cfgOverride": 1.0,
+                "fixedSteps": True,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": (
@@ -566,6 +638,9 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # rows share the 19B transformer (38 GB bf16) and the Gemma 3 12B text
                 # encoder, which is freed before the transformer loads.
                 "runtimeFootprintGb": 40.0,
+                # Lightricks' own pipelines (LTX_2_3_PARAMS): 30 steps, guidance 3.
+                "defaultSteps": 30,
+                "cfgOverride": 3.0,
                 "recommendedResolution": "768x512",
                 "defaultDurationSeconds": 4.0,
                 "note": "LTX-2.3 dev — quality tier; full sampler steps for best output. Apple Silicon native via MLX. Click Install mlx-video in Video Studio to enable. Also needs the shared 49 GB text encoder from LTX-2 distilled (downloaded with it).",
@@ -574,6 +649,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # render is ~600 s. Drops to ~400 s with STG=0.0. Old 180 s
                 # estimate predated STG and the dev pipeline-mode change.
                 "estimatedGenerationSeconds": 600.0,
+                "estimateRef": {"width": 768, "height": 512, "frames": 97, "steps": 30},  # 4 s x 24 fps + 1; row defaultSteps
                 "fastPreviewSiblingId": "prince-canuma/LTX-2.3-distilled",
                 "slowOn": [SLOW_APPLE_BF16_EXPECTED],
                 "availableLocally": False,
@@ -586,7 +662,7 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
         "name": "Wan 2.1",
         "provider": "Alibaba",
         "headline": "Smaller Wan variants — the 1.3B is the fastest starter pick for local video.",
-        "summary": "Wan 2.1 ships in a 1.3B size that fits on modest hardware and a 14B size for higher quality. Both use the same WanPipeline in diffusers.",
+        "summary": "Wan 2.1 ships in a 1.3B size for NVIDIA cards from 16 GB and a 14B size for higher quality. Both use the same WanPipeline in diffusers.",
         "updatedLabel": "Planned — first wave",
         "badges": ["Small", "Fast", "Apache 2.0"],
         "defaultVariantId": "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
@@ -609,15 +685,21 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # ~16GB on disk — 1.3B is just the transformer. The repo also
                 # ships a UMT5-XXL text encoder (~11GB) and VAE/CLIP weights.
                 "sizeGb": 16.4,
-                # Resident peak ~14 GB during text encoding (UMT5-XXL bf16);
-                # drops to ~4 GB during diffusion when encoder is freed.
-                "runtimeFootprintGb": 14.0,
-                "runtimeFootprintMpsGb": 23.0,
+                # 14.5 GB of weights in half precision, 11.4 GB of them the text encoder: the most a card holds when the
+                # parts take turns. A Mac holds everything, and so does a card from 24 GB.
+                "runtimeFootprintGb": 23.0,
+                "fullGpuFootprintGb": 16.7,  # 13.5 GiB of weights, 2.7 for the clip, 0.5 beside them
+                "runtimeFootprintCudaGb": 12.5,
+                "runtimeFootprintCpuGb": 36.9,
+                "loadMemoryGb": 15.0,
+                # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
+                "defaultSteps": 50,
+                "cfgOverride": 5.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 4.0,
                 "note": "1.3B transformer + UMT5 text encoder. ~16GB on disk. Best starter pick for trying local video end-to-end on modest hardware.",
-                "estimatedGenerationSeconds": 60.0,
-                "estimateRef": {"width": 832, "height": 480, "frames": 65, "steps": 30},  # FU-165 reference: 4 s x 16 fps + 1; Wan 30-step entry in recommended_settings
+                "estimatedGenerationSeconds": 98.4,
+                "estimateRef": {"width": 832, "height": 480, "frames": 65, "steps": 50},  # FU-165 reference: 4 s x 16 fps + 1; row defaultSteps
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2025-02",
@@ -636,14 +718,19 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # 14B transformer in bf16 (~28GB) + UMT5-XXL text encoder (~11GB)
                 # + VAE/CLIP weights.
                 "sizeGb": 45.0,
-                # 14B trans bf16 (~28 GB) + UMT5-XXL (~11 GB) peak.
-                # 24 GB CUDA needs NF4 (~7 GB trans → ~18 GB peak).
-                "runtimeFootprintGb": 39.0,
+                # 40.2 GB of weights in half precision, 28.6 GB of them the transformer.
+                "runtimeFootprintGb": 46.0,
+                "runtimeFootprintCudaGb": 34.5,
+                "runtimeFootprintCpuGb": 88.4,
+                "loadMemoryGb": 41.0,
+                # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
+                "defaultSteps": 50,
+                "cfgOverride": 5.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 5.0,
                 "note": "Wan 2.1 quality tier. ~45GB. Same WanPipeline class as the 1.3B and Wan 2.2.",
-                "estimatedGenerationSeconds": 180.0,
-                "estimateRef": {"width": 832, "height": 480, "frames": 81, "steps": 30},  # FU-165 reference: 5 s x 16 fps + 1; Wan 30-step entry
+                "estimatedGenerationSeconds": 295.2,
+                "estimateRef": {"width": 832, "height": 480, "frames": 81, "steps": 50},  # FU-165 reference: 5 s x 16 fps + 1; row defaultSteps
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2025-02",
@@ -663,13 +750,19 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "taskSupport": ["txt2video"],
                 # ~0.9 GB GGUF transformer + ~14 GB shared UMT5-XXL/VAE base.
                 "sizeGb": 14.9,
-                "runtimeFootprintGb": 12.5,  # Q4_K_M trans (~0.9 GB) + UMT5 (~11 GB)
-                "runtimeFootprintMpsGb": 21.5,
+                "runtimeFootprintGb": 21.5,
+                "fullGpuFootprintGb": 15.0,
+                "runtimeFootprintCudaGb": 12.5,
+                "runtimeFootprintCpuGb": 32.2,
+                "loadMemoryGb": 13.0,
+                # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
+                "defaultSteps": 50,
+                "cfgOverride": 5.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 4.0,
-                "note": "Q4_K_M — smallest quantized 1.3B. The transformer is tiny, but UMT5/VAE keep the full runtime envelope in the 12-23 GB range depending on device/offload.",
-                "estimatedGenerationSeconds": 70.0,
-                "estimateRef": {"width": 832, "height": 480, "frames": 65, "steps": 30},  # FU-165 reference: 4 s x 16 fps + 1; Wan 30-step entry
+                "note": "Q4_K_M — smallest quantized 1.3B. The text encoder and the VAE keep their size, so it saves little memory.",
+                "estimatedGenerationSeconds": 114.8,
+                "estimateRef": {"width": 832, "height": 480, "frames": 65, "steps": 50},  # FU-165 reference: 4 s x 16 fps + 1; row defaultSteps
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2025-03",
@@ -688,13 +781,19 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "fast", "small", "gguf"],
                 "taskSupport": ["txt2video"],
                 "sizeGb": 15.2,
-                "runtimeFootprintGb": 13.2,
-                "runtimeFootprintMpsGb": 22.0,
+                "runtimeFootprintGb": 22.0,
+                "fullGpuFootprintGb": 15.5,
+                "runtimeFootprintCudaGb": 12.5,
+                "runtimeFootprintCpuGb": 32.4,
+                "loadMemoryGb": 13.0,
+                # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
+                "defaultSteps": 50,
+                "cfgOverride": 5.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 4.0,
                 "note": "Q6_K — mid-point between Q4 footprint and Q8 fidelity; still carries the shared UMT5/VAE runtime overhead.",
-                "estimatedGenerationSeconds": 68.0,
-                "estimateRef": {"width": 832, "height": 480, "frames": 65, "steps": 30},  # FU-165 reference: 4 s x 16 fps + 1; Wan 30-step entry
+                "estimatedGenerationSeconds": 111.5,
+                "estimateRef": {"width": 832, "height": 480, "frames": 65, "steps": 50},  # FU-165 reference: 4 s x 16 fps + 1; row defaultSteps
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2025-03",
@@ -713,13 +812,19 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "quality", "small", "gguf"],
                 "taskSupport": ["txt2video"],
                 "sizeGb": 15.5,
-                "runtimeFootprintGb": 13.8,
-                "runtimeFootprintMpsGb": 22.5,
+                "runtimeFootprintGb": 22.5,
+                "fullGpuFootprintGb": 16.0,
+                "runtimeFootprintCudaGb": 12.5,
+                "runtimeFootprintCpuGb": 32.7,
+                "loadMemoryGb": 13.5,
+                # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
+                "defaultSteps": 50,
+                "cfgOverride": 5.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 4.0,
                 "note": "Q8_0 — near-bf16 quality at roughly half the transformer footprint; shared UMT5/VAE still dominate peak RAM/VRAM.",
-                "estimatedGenerationSeconds": 65.0,
-                "estimateRef": {"width": 832, "height": 480, "frames": 65, "steps": 30},  # FU-165 reference: 4 s x 16 fps + 1; Wan 30-step entry
+                "estimatedGenerationSeconds": 106.6,
+                "estimateRef": {"width": 832, "height": 480, "frames": 65, "steps": 50},  # FU-165 reference: 4 s x 16 fps + 1; row defaultSteps
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2025-03",
@@ -740,13 +845,18 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # 10.1 GB GGUF transformer + ~14 GB shared UMT5-XXL/VAE — fits
                 # a 24 GB RTX 4090 with the text encoder offloaded.
                 "sizeGb": 24.1,
-                "runtimeFootprintGb": 18.0,
-                "runtimeFootprintMpsGb": 27.0,
+                "runtimeFootprintGb": 27.0,
+                "runtimeFootprintCudaGb": 18.0,
+                "runtimeFootprintCpuGb": 41.3,
+                "loadMemoryGb": 22.0,
+                # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
+                "defaultSteps": 50,
+                "cfgOverride": 5.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 5.0,
                 "note": "Q4_K_M — unlocks Wan 2.1 14B on 24 GB VRAM without bnb.",
-                "estimatedGenerationSeconds": 220.0,
-                "estimateRef": {"width": 832, "height": 480, "frames": 81, "steps": 30},  # FU-165 reference: 5 s x 16 fps + 1; Wan 30-step entry
+                "estimatedGenerationSeconds": 360.8,
+                "estimateRef": {"width": 832, "height": 480, "frames": 81, "steps": 50},  # FU-165 reference: 5 s x 16 fps + 1; row defaultSteps
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2025-03",
@@ -765,13 +875,18 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "quality", "motion", "gguf"],
                 "taskSupport": ["txt2video"],
                 "sizeGb": 26.5,
-                "runtimeFootprintGb": 21.0,
-                "runtimeFootprintMpsGb": 30.0,
+                "runtimeFootprintGb": 30.0,
+                "runtimeFootprintCudaGb": 21.0,
+                "runtimeFootprintCpuGb": 43.7,
+                "loadMemoryGb": 24.5,
+                # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
+                "defaultSteps": 50,
+                "cfgOverride": 5.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 5.0,
                 "note": "Q6_K — mid-point between Q4 footprint and Q8 fidelity.",
-                "estimatedGenerationSeconds": 210.0,
-                "estimateRef": {"width": 832, "height": 480, "frames": 81, "steps": 30},  # FU-165 reference: 5 s x 16 fps + 1; Wan 30-step entry
+                "estimatedGenerationSeconds": 344.4,
+                "estimateRef": {"width": 832, "height": 480, "frames": 81, "steps": 50},  # FU-165 reference: 5 s x 16 fps + 1; row defaultSteps
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2025-03",
@@ -790,20 +905,24 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "quality", "motion", "gguf"],
                 "taskSupport": ["txt2video"],
                 "sizeGb": 29.9,
-                "runtimeFootprintGb": 25.0,
-                "runtimeFootprintMpsGb": 34.0,
+                "runtimeFootprintGb": 34.0,
+                "runtimeFootprintCudaGb": 25.0,
+                "runtimeFootprintCpuGb": 47.1,
+                "loadMemoryGb": 28.0,
+                # Wan-AI's own generate.py: 50 steps; the card's Diffusers example: guidance 5.
+                "defaultSteps": 50,
+                "cfgOverride": 5.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 5.0,
                 "note": "Q8_0 — near-bf16 quality at roughly half the transformer footprint.",
-                "estimatedGenerationSeconds": 200.0,
-                "estimateRef": {"width": 832, "height": 480, "frames": 81, "steps": 30},  # FU-165 reference: 5 s x 16 fps + 1; Wan 30-step entry
+                "estimatedGenerationSeconds": 328.0,
+                "estimateRef": {"width": 832, "height": 480, "frames": 81, "steps": 50},  # FU-165 reference: 5 s x 16 fps + 1; row defaultSteps
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2025-03",
             },
             # FU-019 distill LoRAs. The CausVid LoRAs collapse
-            # the 30-step base schedule to 4 steps, CFG-free. Wall-time
-            # win is ~7-8× before any caching strategy stacks on top.
+            # the 50-step base schedule to 4 steps, CFG-free.
             # Keep the full-fat Wan 2.1 1.3B / 14B variants above for
             # users who want the un-distilled quality ceiling.
             {
@@ -824,14 +943,17 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "fast", "small", "lora"],
                 "taskSupport": ["txt2video"],
                 "sizeGb": 16.4,
-                "runtimeFootprintGb": 14.0,
-                "runtimeFootprintMpsGb": 23.0,
+                "runtimeFootprintGb": 23.0,
+                "fullGpuFootprintGb": 16.7,  # 13.5 GiB of weights, 2.7 for the clip, 0.5 beside them
+                "runtimeFootprintCudaGb": 12.5,
+                "runtimeFootprintCpuGb": 36.9,
+                "loadMemoryGb": 15.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 4.0,
                 "note": (
                     "CausVid distillation LoRA fused into Wan 2.1 1.3B. "
-                    "Runs at 4 steps, CFG-free — roughly 7-8× faster than the "
-                    "base 30-step schedule on the same hardware. The 0.1 GB LoRA "
+                    "Runs at 4 steps, CFG-free — many times faster than the "
+                    "base model's 50 steps on the same hardware. The 0.1 GB LoRA "
                     "downloads on the first run. CausVid is CC BY-NC 4.0 "
                     "(non-commercial)."
                 ),
@@ -859,13 +981,16 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "quality", "motion", "lora"],
                 "taskSupport": ["txt2video"],
                 "sizeGb": 45.0,
-                "runtimeFootprintGb": 39.0,
+                "runtimeFootprintGb": 46.0,
+                "runtimeFootprintCudaGb": 34.5,
+                "runtimeFootprintCpuGb": 88.4,
+                "loadMemoryGb": 41.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 5.0,
                 "note": (
                     "CausVid distillation LoRA fused into Wan 2.1 14B. "
                     "Runs at 4 steps, CFG-free — quality holds close to the base "
-                    "30-step Wan 2.1 14B at a fraction of the wall time. The 0.3 GB "
+                    "Wan 2.1 14B at a fraction of the wall time. The 0.3 GB "
                     "LoRA downloads on the first run. CausVid is CC BY-NC 4.0 "
                     "(non-commercial)."
                 ),
@@ -908,10 +1033,17 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # 5B dense transformer bf16 (~10 GB) + UMT5-XXL (~11 GB) + a 2.8 GB VAE: 34 GB on disk. The
                 # model card runs 720p at 24 fps on one 24 GB card (RTX 4090) with the text encoder offloaded.
                 "sizeGb": 34.2,
-                "runtimeFootprintGb": 22.0,
+                "runtimeFootprintGb": 31.5,
+                "runtimeFootprintCudaGb": 18.0,
+                "runtimeFootprintCpuGb": 53.5,
                 # The transformer is fp32 on disk (~20 GB) and loads as bf16 (~10 GB): memory needed to load is not the
                 # 34 GB download size.
                 "loadMemoryGb": 24.0,
+                # Wan-AI's card: 50 steps, guidance 5. A draft runs 20, as drafts did before: at 16 and 20 steps the clip keeps
+                # its composition (8, 12, 16 and 20 compared on an RTX 4090).
+                "defaultSteps": 50,
+                "cfgOverride": 5.0,
+                "fastSteps": 20,
                 "recommendedResolution": "1280x704",
                 "defaultDurationSeconds": 5.0,
                 "note": (
@@ -919,8 +1051,8 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                     "34 GB on disk, 720p at 24 fps on a 24 GB NVIDIA card. Apache 2.0."
                 ),
                 # Measured on an RTX 4090: 1280x704, 121 frames, 20 steps = 273 s, 18.5 GB peak VRAM.
-                "estimatedGenerationSeconds": 275.0,
-                "estimateRef": {"width": 1280, "height": 704, "frames": 121, "steps": 20},  # FU-165 reference: measured on an RTX 4090 at 1280x704, 121 frames, 20 steps
+                "estimatedGenerationSeconds": 671.0,
+                "estimateRef": {"width": 1280, "height": 704, "frames": 121, "steps": 50, "fixed": 0.0164},  # FU-165 reference: row defaultSteps, worked out from the 20-step run above
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2025-07",
@@ -945,27 +1077,25 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "quality", "motion", "heavy"],
                 "taskSupport": ["txt2video"],
                 "sizeGb": 126.0,
-                # MoE: two 14B experts (high-/low-noise) at ~28 GB each on disk,
-                # plus UMT5-XXL ~11 GB. Naive diffusers load keeps BOTH experts
-                # resident → ~67 GB peak (crashes 64 GB Mac). With diffusers'
-                # ``enable_sequential_cpu_offload()`` only one expert is in
-                # memory at a time → ~30 GB peak (active expert ~28 GB +
-                # UMT5 during encode, dropping to ~14 GB during diffusion).
-                # We declare the offloaded peak so 64 GB+ Macs don't see a
-                # bogus "needs 176 GB" warning, but the note flags that the
-                # offload mode is required.
-                "runtimeFootprintGb": 30.0,
-                "runtimeFootprintMpsGb": 36.0,
+                # MoE: two 14B experts of 28.6 GB in half precision and an 11.4 GB text encoder, 68.8 GB together. An
+                # NVIDIA card gets them layer by layer (``enable_sequential_cpu_offload``), so one expert is the most it
+                # ever holds; a Mac holds all of it.
+                "runtimeFootprintGb": 75.0,
+                "runtimeFootprintCudaGb": 30.0,
+                "runtimeFootprintCpuGb": 145.5,
+                "loadMemoryGb": 72.0,
+                # Wan-AI's card: 40 steps, guidance 4.
+                "defaultSteps": 40,
+                "cfgOverride": 4.0,
                 "recommendedResolution": "832x480",
                 "defaultDurationSeconds": 5.0,
                 "note": (
                     "MoE — dual high-/low-noise experts, ~27B total / 14B active per step. "
-                    "126 GB on disk. Runs on 64 GB+ Apple Silicon or 40 GB+ CUDA with "
-                    "enable_sequential_cpu_offload() (peak ~30 GB resident). For 24 GB CUDA "
-                    "use the TI2V-5B variant above."
+                    "126 GB on disk. For a 48 GB NVIDIA card with 96 GB of system memory, where its "
+                    "parts take turns. For a 24 GB card use the TI2V-5B variant above."
                 ),
-                "estimatedGenerationSeconds": 300.0,
-                "estimateRef": {"width": 832, "height": 480, "frames": 81, "steps": 30},  # FU-165 reference: 5 s x 16 fps + 1; Wan 2.2 A14B 30-step entry
+                "estimatedGenerationSeconds": 396.0,
+                "estimateRef": {"width": 832, "height": 480, "frames": 81, "steps": 40},  # FU-165 reference: 5 s x 16 fps + 1; row defaultSteps
                 "slowOn": [SLOW_APPLE_WAN, SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2025-07",
@@ -1004,12 +1134,17 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 # transformer 6.4 + Qwen2.5-VL-7B text encoder 16.6 + CLIP-L 0.5 + video VAE 1.0 + audio VAE 1.7 +
                 # vocoder 0.5 GB (Hub file list, 2026-11-19).
                 "sizeGb": 26.7,
+                "runtimeFootprintCpuGb": 57.6,
+                "runtimeFootprintGb": 28.5,  # all of it on a larger card (estimated)
                 # RTX 4090, 2026-11-19: 17.4 GB peak on the card (about 1 GB of it the desktop) at 864x480, 121
                 # frames, model CPU offload (the 27 GB pipeline is larger than the card).
                 "runtimeFootprintCudaGb": 17.0,
                 "loadMemoryGb": 28.0,
                 "footprintBasis": "measured",
                 "footprintMeasuredOn": "cuda",
+                # Kandinsky Lab's card: 10 steps, guidance 1.
+                "defaultSteps": 10,
+                "cfgOverride": 1.0,
                 "recommendedResolution": "864x480",
                 "defaultDurationSeconds": 5.0,
                 "note": (
@@ -1054,16 +1189,19 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "quality", "cinematic"],
                 "taskSupport": ["txt2video"],
                 "sizeGb": 25.0,
-                # 13B trans bf16 (~26 GB) + T5-XXL + LLaMA encoders (~12 GB)
-                # peak during text encode; drops to ~28 GB during diffusion.
-                # Apple Silicon 64 GB+ Max/Ultra runs this comfortably with
-                # diffusers' enable_model_cpu_offload(); 24 GB CUDA needs NF4.
-                "runtimeFootprintGb": 34.0,
+                # 41.4 GB of weights in half precision: a 25.6 GB transformer, a 15 GB LLaMA text encoder, CLIP and the VAE.
+                "runtimeFootprintGb": 49.0,
+                "runtimeFootprintCudaGb": 34.5,
+                "runtimeFootprintCpuGb": 90.8,
+                "loadMemoryGb": 42.0,
+                # Tencent's card: 50 steps, embedded guidance 6.
+                "defaultSteps": 50,
+                "cfgOverride": 6.0,
                 "recommendedResolution": "1280x720",
                 "defaultDurationSeconds": 5.0,
-                "note": "High quality. Runs on 64 GB+ Apple Silicon Max/Ultra or 40GB+ CUDA (24 GB CUDA with NF4). Sequential text-encoder loading keeps the diffusion phase under ~28 GB resident.",
+                "note": "High quality. For a 48 GB NVIDIA card, where its parts take turns, or a Mac with 96 GB.",
                 "estimatedGenerationSeconds": 420.0,
-                "estimateRef": {"width": 1280, "height": 720, "frames": 121, "steps": 50},  # FU-165 reference: 5 s x 24 fps + 1; HunyuanVideo 50-step entry
+                "estimateRef": {"width": 1280, "height": 720, "frames": 121, "steps": 50},  # FU-165 reference: 5 s x 24 fps + 1; row defaultSteps
                 "slowOn": [SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
                 "releaseDate": "2024-12",
@@ -1074,10 +1212,10 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
         "id": "cogvideox",
         "name": "CogVideoX",
         "provider": "THUDM",
-        "headline": "Tsinghua's open-weight video model — 2B fits 8 GB VRAM, 5B is the quality tier.",
+        "headline": "Tsinghua's open-weight video model — 2B for a 16 GB card, 5B is the quality tier.",
         "summary": (
-            "CogVideoX ships in a 2B size that runs on 8 GB consumer GPUs and a 5B size that "
-            "delivers higher fidelity on 24 GB+ cards or unified-memory Macs. Both use the same "
+            "CogVideoX ships in a 2B size for 16 GB cards and a 5B size that "
+            "delivers higher fidelity on 24 GB+ cards or Macs with 48 GB. Both use the same "
             "CogVideoXPipeline in diffusers."
         ),
         "updatedLabel": "Planned — first wave",
@@ -1095,23 +1233,19 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "runtime": "diffusers CogVideoXPipeline",
                 "styleTags": ["general", "fast", "small"],
                 "taskSupport": ["txt2video"],
-                # 2B transformer in bf16 (~4 GB) + T5-XXL text encoder
-                # (~5 GB bf16) + VAE (~250 MB). Real-world bf16 + standard
-                # placement: ~13 GB resident peak on CUDA, ~15 GB on MPS
-                # because of allocator overhead. The runtime auto-engages
-                # enable_sequential_cpu_offload() if .to(device) OOMs, so
-                # 8-12 GB cards still work via the offload path -- the
-                # peak just shifts to ~5-7 GB at the cost of slower steps.
-                # Earlier 19 GB number was the worst-case fp32 figure and
-                # was tripping "would crash" on 24 GB 4090s, blocking a
-                # config that runs comfortably.
+                # 13.3 GB of weights in half precision: a 3.4 GB transformer, the 9.5 GB T5-XXL text encoder and the VAE.
+                # On a card the text encoder is the most it holds when the parts take turns.
                 "sizeGb": 9.0,
-                "runtimeFootprintGb": 13.0,
-                "runtimeFootprintCudaGb": 13.0,
-                "runtimeFootprintMpsGb": 15.0,
+                "runtimeFootprintGb": 17.0,
+                "runtimeFootprintCpuGb": 31.7,
+                "runtimeFootprintCudaGb": 11.0,
+                "loadMemoryGb": 14.0,
+                # THUDM's card: 50 steps, guidance 6.
+                "defaultSteps": 50,
+                "cfgOverride": 6.0,
                 "recommendedResolution": "720x480",
                 "defaultDurationSeconds": 6.0,
-                "note": "Smallest CogVideoX. Apache 2.0 weights, ~9 GB on disk; bf16 peak is ~13 GB on CUDA / ~15 GB on MPS. Runtime auto-engages sequential CPU offload on smaller GPUs (~5-7 GB peak, slower).",
+                "note": "Smallest CogVideoX. Apache 2.0 weights, ~9 GB on disk.",
                 "estimatedGenerationSeconds": 90.0,
                 "slowOn": [SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
@@ -1128,19 +1262,18 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "runtime": "diffusers CogVideoXPipeline",
                 "styleTags": ["general", "quality", "balanced"],
                 "taskSupport": ["txt2video"],
-                # 5B transformer bf16 (~10 GB) + T5-XXL bf16 (~5 GB) +
-                # VAE (~250 MB). Real-world bf16 + standard placement on
-                # CUDA: ~18 GB resident peak; on MPS allocator overhead
-                # pushes it closer to ~22 GB. Earlier 33 GB number was the
-                # fp32 + duplicate-text-encoder worst case and was blocking
-                # 24 GB CUDA cards from a config that fits.
+                # 21.1 GB of weights in half precision: an 11.1 GB transformer, the 9.5 GB T5-XXL text encoder and the VAE.
                 "sizeGb": 18.0,
-                "runtimeFootprintGb": 18.0,
-                "runtimeFootprintCudaGb": 18.0,
-                "runtimeFootprintMpsGb": 22.0,
+                "runtimeFootprintGb": 24.5,
+                "runtimeFootprintCpuGb": 47.2,
+                "runtimeFootprintCudaGb": 15.5,
+                "loadMemoryGb": 22.0,
+                # THUDM's card: 50 steps, guidance 6.
+                "defaultSteps": 50,
+                "cfgOverride": 6.0,
                 "recommendedResolution": "720x480",
                 "defaultDurationSeconds": 6.0,
-                "note": "Quality tier. ~18 GB on disk; bf16 peak is ~18 GB on CUDA / ~22 GB on MPS. Sequential CPU offload kicks in automatically on smaller GPUs.",
+                "note": "Quality tier. ~18 GB on disk. On a 24 GB card its parts take turns.",
                 "estimatedGenerationSeconds": 200.0,
                 "slowOn": [SLOW_CPU_ONLY_EXPECTED],
                 "availableLocally": False,
@@ -1163,20 +1296,20 @@ VIDEO_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "styleTags": ["general", "quality", "balanced", "refreshed"],
                 "taskSupport": ["txt2video"],
                 # Same architecture as CogVideoX-5b at higher training
-                # resolution. bf16 peak ~19 GB on CUDA / ~23 GB on MPS;
-                # the extra GB over 5B is the larger latent at 1360x768.
-                # Earlier 34 GB number was the worst case and tripped a
-                # spurious "would crash" on 24 GB CUDA cards.
+                # resolution; about 1 GB more for the larger latent at 1360x768.
                 "sizeGb": 18.5,
-                "runtimeFootprintGb": 19.0,
-                "runtimeFootprintCudaGb": 19.0,
-                "runtimeFootprintMpsGb": 23.0,
+                "runtimeFootprintGb": 30.0,
+                "runtimeFootprintCpuGb": 47.2,
+                "runtimeFootprintCudaGb": 21.0,
+                "loadMemoryGb": 22.0,
+                # THUDM's card: 50 steps, guidance 6.
+                "defaultSteps": 50,
+                "cfgOverride": 6.0,
                 "recommendedResolution": "1360x768",
                 "defaultDurationSeconds": 5.0,
                 "note": (
                     "Refreshed CogVideoX 1.5 5B with stronger prompt "
-                    "adherence at 1360×768. bf16 peak ~19 GB on CUDA / "
-                    "~23 GB on MPS; same CogVideoXPipeline as 5B."
+                    "adherence at 1360×768. Same CogVideoXPipeline as 5B."
                 ),
                 "estimatedGenerationSeconds": 220.0,
                 "slowOn": [SLOW_CPU_ONLY_EXPECTED],

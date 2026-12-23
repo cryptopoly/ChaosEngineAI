@@ -96,6 +96,7 @@ def resume_record(batch: "Batch", batch_id: str, expected_revision: int | None) 
             shot.status = "queued"  # type: ignore[union-attr]
             if batch.what in REDO and shot.active() is not None:  # type: ignore[union-attr]
                 batch._shot_pass[shot_id] = shot.active().renderPass  # type: ignore[union-attr]
+        record.runAnyway = list(batch.run_anyway)
         record.state, record.resumedAt, record.resumes = "running", time.time(), record.resumes + 1
 
     batch.id = batch_id

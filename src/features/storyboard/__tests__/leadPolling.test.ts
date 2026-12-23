@@ -4,7 +4,7 @@ import type { LeadSnapshot } from "../../../api/storyboardLead";
 import type { ChatMessage } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
-const api = vi.hoisted(() => ({ getStoryboardProject: vi.fn(), runStoryboardOp: vi.fn() }));
+const api = vi.hoisted(() => ({ getStoryboardProject: vi.fn(), runStoryboardOp: vi.fn(), startStoryboardBatch: vi.fn() }));
 vi.mock("../../../api", async (original) => ({ ...(await original<object>()), ...api }));
 
 import { useLead } from "../lead/useLead";
@@ -78,6 +78,57 @@ describe("a project read that arrives late", () => {
     await vi.advanceTimersByTimeAsync(500);
     expect(await second).toBe(true);
     expect(hook.now.notice).toBeNull();
+    hook.unmount();
+  });
+});
+
+describe("Run anyway for the film's too large model", () => {
+  it("goes with every run started here, for that model at that size and length only", async () => {
+    let defaults: Record<string, string | number | null> = { imageModel: "big", videoModel: null, width: 1280, height: 720 };
+    let shots = [{ seconds: 4 }, { seconds: 6 }];
+    let revision = 1;
+    const read = () => ({ project: { id: "p1", name: "Film", revision, batches: [], shots, defaults }, timeline: { total: 0 }, guide: null });
+    api.getStoryboardProject.mockImplementation(async () => read());
+    api.runStoryboardOp.mockImplementation(async () => {
+      revision += 1;
+      defaults = { ...defaults, imageModel: "small" };
+      return read();
+    });
+    api.startStoryboardBatch.mockImplementation(async () => ({ batchId: "b", revision, batch: { id: "b", state: "done", results: [] } }));
+    const hook = mountHook(() => useStoryboard(true, "p1"));
+    await vi.advanceTimersByTimeAsync(10);
+    const sent = async (what: "still" | "final" = "still") => {
+      await hook.now.startBatch(what);
+      const { calls } = api.startStoryboardBatch.mock;
+      return calls[calls.length - 1][1].runAnyway;
+    };
+    expect(await sent()).toEqual([]);
+    hook.now.runAnyway!.accept("image", true);
+    hook.now.runAnyway!.accept("video", true); // Automatic: no model to say yes to
+    await vi.advanceTimersByTimeAsync(10);
+    expect([hook.now.runAnyway!.accepted("image"), hook.now.runAnyway!.accepted("video")]).toEqual([true, false]);
+    const yes = { kind: "image", model: "big", width: 1280, height: 720, seconds: 0 };
+    expect(await sent()).toEqual([yes]);
+    // Another size asks again; back at the size it was given for it still holds.
+    defaults = { ...defaults, width: 1920, height: 1080 };
+    await hook.now.reload();
+    expect([hook.now.runAnyway!.accepted("image"), await sent()]).toEqual([false, []]);
+    defaults = { ...defaults, width: 1280, height: 720, videoModel: "long" };
+    await hook.now.reload();
+    expect(await sent()).toEqual([yes]);
+    // A clip model's yes also names the longest shot.
+    hook.now.runAnyway!.accept("video", true);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(await sent()).toEqual([yes, { kind: "video", model: "long", width: 1280, height: 720, seconds: 6 }]);
+    shots = [{ seconds: 4 }, { seconds: 9 }];
+    await hook.now.reload();
+    expect([hook.now.runAnyway!.accepted("video"), await sent()]).toEqual([false, [yes]]);
+    defaults = { ...defaults, finalImageModel: "other" };
+    await hook.now.reload();
+    expect(await sent("final")).toEqual([]);
+    await hook.now.op("set_defaults" as never, {} as never);
+    expect(hook.now.runAnyway!.accepted("image")).toBe(false);
+    expect(await sent()).toEqual([]);
     hook.unmount();
   });
 });

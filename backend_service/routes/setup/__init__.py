@@ -510,6 +510,7 @@ from backend_service.routes.setup.lipsync_score import router as _lipsync_score_
 from backend_service.routes.setup.mtplx import router as _mtplx_router
 from backend_service.routes.setup.tensorfold import router as _tensorfold_router
 from backend_service.routes.setup.tensorfold_native import router as _tensorfold_native_router
+from backend_service.routes.setup.sdcpp import router as _sdcpp_router
 from backend_service.routes.setup.splash import router as _splash_router
 from backend_service.routes.setup.torch_upgrade import router as _torch_upgrade_router
 from backend_service.routes.setup.turbo import router as _turbo_router
@@ -532,6 +533,7 @@ router.include_router(_lipsync_score_router)
 router.include_router(_mtplx_router)
 router.include_router(_tensorfold_router)
 router.include_router(_tensorfold_native_router)
+router.include_router(_sdcpp_router)
 router.include_router(_splash_router)
 router.include_router(_torch_upgrade_router)
 router.include_router(_turbo_router)

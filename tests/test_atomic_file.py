@@ -15,7 +15,7 @@ from collections.abc import Callable
 from pathlib import Path
 from unittest import mock
 
-from backend_service import licence_gate, lipsync_score_addon, music_library, voice_library
+from backend_service import licence_gate, lipsync_score_addon, music_library, sdcpp_release, voice_library
 from backend_service.ffmpeg_fetch import install as ffmpeg_install
 from backend_service.helpers import (
     atomic_file, audio_metadata, gguf_header, hf_stats, hub_selection, output_metadata, persistence, secret_store,
@@ -86,6 +86,8 @@ class SaverTests(unittest.TestCase):
         folder = add("tensorfold", "install.json", lambda w: tensorfold_native.record_install(
             version=w, binary=path("tensorfold").parent / "bin", platform="p", sha256=None, source="s"))
         self._patch(_tensorfold_native, "install_root", lambda f=folder: f)
+        folder = add("stable-diffusion.cpp", "install.json", lambda w: sdcpp_release.write_record(Path(w), "metal"))
+        self._patch(sdcpp_release, "install_root", lambda f=folder: f)
 
         def headers(word: str) -> None:
             gguf_header.use_disk_cache(path("gguf headers"))

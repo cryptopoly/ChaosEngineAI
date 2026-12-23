@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { VideoModelVariant } from "../../../types";
+import type { StoryboardResolution, VideoModelVariant } from "../../../types";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
@@ -120,6 +120,24 @@ describe("fit hint", () => {
     expect(big.peakGb as number).toBeGreaterThan(small.peakGb as number);
     expect(big.level).toBe("wontfit");
     expect(resolutionFit(ctx(m, 192), "16:9", "480p", 24).level).toBe("safe");
+  });
+
+  it("goes by the model's own figure from the Models page (M25)", () => {
+    // Wan 2.1 1.3B on a 64 GB Mac: the page says 23 of 48 GB, the old estimate about 46 GB.
+    const wan = (status: "fits" | "wont-fit", usableGb: number) => model({
+      recommendedResolution: "832x480", defaultDurationSeconds: 4, sizeGb: 16.4, runtimeFootprintGb: 23,
+      fit: { status, needGb: 23, usableGb, headroomPct: 0, reason: "", basis: "estimated" },
+    });
+    const at = (m: VideoModelVariant, memoryGb: number, resolution: StoryboardResolution) =>
+      resolutionFit(ctx(m, memoryGb, "mps"), "16:9", resolution, 24);
+    const own = at(wan("fits", 48), 64, "480p");
+    expect(own.level).toBe("safe");
+    expect(own.peakGb as number).toBeLessThan(25);
+    const peaks = RESOLUTIONS.map((r) => at(wan("fits", 48), 64, r).peakGb as number);
+    expect(peaks).toEqual([...peaks].sort((a, b) => a - b));
+    expect(at(wan("fits", 48), 64, "1080p").level).toBe("wontfit");
+    // What the page calls "won't fit" is not called tight here, even just under the whole of the memory.
+    expect(at(wan("wont-fit", 24), 32, "480p").level).toBe("wontfit");
   });
 
   it("says nothing without a model", () => {

@@ -7,9 +7,11 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cautionCoveredByFit, readVariantFit } from "../../components/models/fit";
 import { recommendationRows } from "../../components/recommendedSettings";
+import { engineMissingText } from "../../components/studio/engineText";
 import { NO_ACK, ackKey, dangerBlocked, isAcked, type DangerAck } from "../../components/studioGating";
 import { runEstimateBasis } from "../../components/studioSummary";
 import { useBusyAdvice } from "../../hooks/useBusyAdvice";
+import { useSdcppCheck } from "../../hooks/useSdcppInstall";
 import { defaultNumFramesFor } from "../../hooks/videoStateDefaults";
 import { assessVideoGenerationSafety } from "../../utils";
 import { LIP_SYNC_MAX_SECONDS, LIP_SYNC_MIN_SECONDS, lipSyncClip } from "./lipSyncLogic";
@@ -49,6 +51,7 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
     selectedVideoRuntimeStatus,
   } = model;
   const { t } = useTranslation("studio");
+  const engineCheck = useSdcppCheck(selectedVideoVariant?.engineMissing, selectedVideoVariant?.id);
   // Opt-in acknowledgement that unlocks Generate when the safety heuristic
   // says "danger". We keep this behind an explicit checkbox because on
   // Apple Silicon an MPS kernel-panic can hard-reset the whole machine
@@ -81,6 +84,8 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
           defaultValue: "{name} is not installed locally yet.",
           name: selectedVideoVariant.name,
         })
+      : selectedVideoVariant.engineMissing
+        ? engineMissingText(selectedVideoVariant.engineMissing, engineCheck)
       : gpuBundleRestartRequired
         ? t("videoStudio.disabled.restartRequired", {
             defaultValue: "Restart the backend to activate the newly installed GPU runtime before generating.",
@@ -102,12 +107,8 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
   // failed" in the runtime status, the process has already died. See
   // ``assessVideoGenerationSafety`` for the heuristic and the bug it traces.
   //
-  // We pass the selected variant's ``sizeGb`` through as ``baseModelFootprintGb``
-  // so the estimate accounts for the dominant cost on MPS — weights + text
-  // encoder + VAE sitting in unified memory — rather than estimating only
-  // the attention kernel peak. Wan 2.1 T2V 1.3B is the key case: its 16 GB
-  // on-disk footprint inflates to ~23 GB resident, which is the actual
-  // reason it detonates 64 GB Macs at modest frame counts.
+  // The figure is the backend's ``fit``, as on Video Models (M25); the size and footprint fields below only serve
+  // a model without one.
   const safetyAt = useCallback(
     (width: number, height: number, numFrames: number) =>
       assessVideoGenerationSafety({
@@ -126,6 +127,9 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
         useNf4: videoUseNf4 && !selectedVideoVariant?.ggufFile,
         otherResidentGb: residentChatModelGb,
         otherResidentCount: residentChatModelCount,
+        fit: selectedVideoVariant?.fit,
+        recommendedResolution: selectedVideoVariant?.recommendedResolution,
+        recommendedFrames: selectedVideoVariant ? defaultNumFramesFor(selectedVideoVariant.defaultDurationSeconds) : null,
         skipAttentionEstimate: fixedSampler,
       }),
     [
@@ -142,6 +146,9 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
       selectedVideoVariant?.runtimeFootprintCpuGb,
       selectedVideoVariant?.repo,
       selectedVideoVariant?.ggufFile,
+      selectedVideoVariant?.fit,
+      selectedVideoVariant?.recommendedResolution,
+      selectedVideoVariant?.defaultDurationSeconds,
       videoUseNf4,
     ],
   );
@@ -175,6 +182,7 @@ export function useVideoStudioRun(props: VideoStudioTabProps, model: VideoStudio
       });
     }
   }
+  if (generateDisabledReason === null && generationSafety.cannotRun) generateDisabledReason = generationSafety.reason;
   if (generateDisabledReason === null && dangerBlocked(generationSafety.riskLevel, dangerOverrideAck)) {
     generateDisabledReason = t("videoStudio.disabled.dangerLevel", {
       defaultValue:

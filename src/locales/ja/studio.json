@@ -276,7 +276,7 @@
       },
       "dpmpp_2m": {
         "label": "DPM++ 2M",
-        "hint": "高速でバランス型 — 20-30 ステップ"
+        "hint": "高速でバランス型"
       },
       "dpmpp_2m_karras": {
         "label": "DPM++ 2M Karras",
@@ -429,7 +429,7 @@
       "fps": "FPS",
       "fpsTooltip": "再生用の毎秒フレーム数。24 は映画的、30 はより滑らかです。生成コストには影響しません — クリップの再生速度のみ影響します。",
       "steps": "ステップ",
-      "stepsTooltip": "デノイズステップ — モデルがノイズを画像に整えるためのパス数。多いほど = 鮮明で一貫しますが、線形に遅くなります。20 はドラフト品質、30 は標準、50+ は収穫逓減のある高品質です。",
+      "stepsTooltip": "デノイズステップ — モデルがノイズを画像に整えるためのパス数。多いほど = 鮮明で一貫しますが、線形に遅くなります。各モデルは、開発元が使うステップ数から始まります。",
       "guidance": "ガイダンス",
       "guidanceTooltip": "モデルがプロンプトにどれだけ強く従うか。低すぎ = プロンプトを無視、高すぎ = 硬直または歪んだ出力。推奨:LTX-Video ≈ 3、Wan ≈ 5、HunyuanVideo ≈ 6。プロンプトの「ネガティブ」方向は上のネガティブプロンプトから来ます。",
       "guidanceLtxWarning": "LTX-Video はフローマッチングモデル — CFG が ~3.5 を超えると過飽和となり、ぼやけた / 虹色の出力を生成します。最もクリーンな結果を得るには 3 に下げてください。",
@@ -512,20 +512,13 @@
     },
     "quality": {
       "draft": {
-        "label": "ドラフト",
-        "sub": "20 ステップ"
+        "label": "ドラフト"
       },
       "standard": {
-        "label": "標準",
-        "sub": "30 ステップ"
+        "label": "標準"
       },
       "high": {
-        "label": "高",
-        "sub": "40 ステップ"
-      },
-      "max": {
-        "label": "最大",
-        "sub": "50 ステップ"
+        "label": "高"
       }
     },
     "sound": {
@@ -542,10 +535,14 @@
       "appleMlx": "Apple シリコン（MLX）",
       "cpuDetected": "CPU（検出済み）",
       "gpu": "GPU",
-      "gpuDetected": "GPU（検出済み）"
+      "gpuDetected": "GPU（検出済み）",
+      "vulkan": "Vulkan グラフィックス"
     },
     "ltx2": {
       "engineMessage": "このモデルは Apple GPU 上の専用 MLX エンジン（ltx-2-mlx）で動作し、音声付きで生成します。"
+    },
+    "sdcpp": {
+      "engineMessage": "このモデルは stable-diffusion.cpp で動きます。"
     },
     "lipSync": {
       "title": "リップシンク用ボーカル",
@@ -605,7 +602,8 @@
       "useSettings": "設定を使う",
       "empty": "作成したクリップはここに表示されます。プロンプトを入力して「動画を生成」を押してください。",
       "emptyNoModel": "動画モデルをインストールすると、作成したクリップがここに表示されます。",
-      "modelNotInstalled": "このクリップは {name} で作成されましたが、インストールされていないため、設定は適用されませんでした。"
+      "modelNotInstalled": "このクリップを作成した {name} はインストールされていないため、設定は適用されませんでした。動画 > モデルで探してください。",
+      "modelNeedsEngine": "このクリップを作成した {name} には {engine} エンジンが必要ですが、インストールされていません。動画スタジオでこのモデルを選ぶと、エンジンをインストールできます。"
     }
   },
   "imageGallery": {
@@ -645,7 +643,8 @@
   "savedPictures": {
     "gone": "作成時に使った {names} がこのコンピューターに見つかりません。ほかの設定はフォームに入りましたが、結果は異なります。",
     "goneNoVariation": "新しい画像は作成されませんでした。この画像で使った {names} がこのコンピューターに見つかりません。ほかの設定はフォームに入っています。",
-    "modelNotUsable": "この画像を作成した {name} は、インストールされていないかここでは実行できないため、設定は適用されませんでした。"
+    "modelNotInstalled": "この画像を作成した {name} はインストールされていないため、設定は適用されませんでした。画像 > モデルで探してください。",
+    "modelNeedsEngine": "この画像を作成した {name} には {engine} エンジンが必要ですが、インストールされていません。画像スタジオでこのモデルを選ぶと、エンジンをインストールできます。"
   },
   "videoGallery": {
     "subtitle": {
@@ -1528,7 +1527,9 @@
     "gated": "ダウンロードの前に、Hugging Face で利用規約に同意してください。",
     "extraLeftOut": "{max, plural, other {最初の # 枚の画像だけを使います。このモデルはそれ以上受け取れません。}}",
     "endLeftOut": "{model} はクリップを画像で終えられないため、終了画像は使われません。",
-    "removeEndPicture": "終了画像を外す"
+    "removeEndPicture": "終了画像を外す",
+    "slow": "グラフィックカードがなくても動きますが、時間がかかります。",
+    "tooLarge": "このコンピューターには大きすぎる可能性"
   },
   "sizePresets": {
     "aspect": "アスペクト比",
@@ -1549,6 +1550,8 @@
     "time": "約 {time}",
     "timeUnknown": "時間：初回の実行後にわかります",
     "memory": "ピーク {peak}（合計 {total}）",
+    "memoryPeak": "ピーク {peak}",
+    "cardMemoryUnknown": "グラフィックカードのメモリ容量を読み取れないため、収まらない可能性があります。",
     "memoryUnknown": "メモリ：未見積もり",
     "disk": "{size} を書き込み",
     "diskUnknown": "ディスク：未見積もり",
@@ -1575,7 +1578,8 @@
     },
     "unknownChip": "見積もり: 最初の実行まで不明",
     "scaled": "計測された実行から推定",
-    "scaledTitle": "モデルの既定設定でタイムされた実行から換算。この設定では計測していません。"
+    "scaledTitle": "モデルの既定設定でタイムされた実行から換算。この設定では計測していません。",
+    "onProcessor": "グラフィックカードがないため時間がかかります。所要時間は不明です"
   },
   "disclosure": {
     "options": "オプション",
@@ -2520,7 +2524,9 @@
       "actionSmallerTitle": "メモリの少なくて済む小さいサイズでこのショットを作り直します。ドラフトになるので、あとで最終用に選んでください。",
       "actionVideoModels": "動画モデルを開く",
       "actionImageModels": "画像モデルを開く",
-      "actionVideoTools": "動画ツールをインストール"
+      "actionVideoTools": "動画ツールをインストール",
+      "engineMissing": "このショットのモデルを動かすエンジンがインストールされていません。",
+      "modelTooLarge": "ダウンロード済みのモデルはこのコンピューターにはおそらく大きすぎるため、「自動」では選ばれません。それでも使うには「概要」の「モデル」で選ぶか、小さいモデルを入手してください。"
     },
     "quality": {
       "tag": "ドラフト {size}",
@@ -3216,6 +3222,22 @@
       "error": "確定内容を保存できませんでした: {message}"
     }
   },
+  "waitingModel": {
+    "imageStudio": "画像スタジオを開く",
+    "videoStudio": "動画スタジオを開く",
+    "tooLarge": "{name} はダウンロード済みですが、このコンピューターにはおそらく大きすぎます。約 {need} GB が必要で、ここでモデルが使えるのは約 {usable} GB です。「自動」では選ばれません。「概要」の「モデル」で、この映画用に選ぶことはできます。",
+    "alsoTooLarge": "{engine}また、このコンピューターにはおそらく大きすぎます。約 {need} GB が必要で、ここでモデルが使えるのは約 {usable} GB のため、「自動」では選ばれません。",
+    "overTotal": "{name} はダウンロード済みですが、このコンピューターでは実行できません。約 {need} GB が必要で、全メモリを超えます。もっと小さいモデルを選んでください。",
+    "notOffered": "この映画が使う {name} は、このコンピューターでは提供されなくなりました。「概要」の「モデル」で、映画に別のモデルを選んでください。",
+    "notInstalled": "この映画が使う {name} はインストールされていません。インストールするか、「概要」の「モデル」で映画に別のモデルを選んでください。",
+    "notOfferedShort": "提供終了"
+  },
+  "emptyPick": {
+    "pictures": "このコンピューターに十分収まる画像モデルはありません。",
+    "clips": "このコンピューターに十分収まる動画モデルはありません。",
+    "engine": "{model} はそれより少なく、約 {size} です。{reason}",
+    "least": "ここで使えるモデルのうち必要なメモリが最も少ないのは {model} で、約 {size} です。このコンピューターでモデルが使えるのは約 {usable} です。"
+  },
   "runningElsewhere": {
     "title": "生成中",
     "image": "画像",
@@ -3527,7 +3549,8 @@
     "cancelledBody": "このアップスケールをキャンセルしました。画像は保存されていません。",
     "cancel": "アップスケールをキャンセル",
     "madeFrom": "{width} x {height} の {scale} 倍",
-    "engineMissing": null,
+    "engineMissing": "拡大処理は {engine} エンジンで動きますが、まだインストールされていません。",
+    "engineNoBuild": "拡大処理は {engine} で動きますが、このコンピューターにはアプリからインストールできません。{reason}",
     "engineDetails": null
   },
   "viewer": {
@@ -4070,7 +4093,8 @@
         "narratorNote": "話者のいないセリフを読みます。各キャラクターのボイスはキャストで設定します。",
         "openVoice": "ボイスモデルを開く",
         "getModel": null,
-        "getModelFor": null
+        "getModelFor": null,
+        "notOffered": "{name}（提供終了）"
       },
       "time": {
         "picturesWhat": "{n, plural, other {画像 # 枚}}（1 ショットに 1 枚）",
@@ -4647,5 +4671,45 @@
   "length": {
     "both": null,
     "one": null
+  },
+  "memoryRefusal": {
+    "model": "このモデル",
+    "modelTotal": "{name} には約 {need} GB の空きメモリが必要ですが、このコンピューターのメモリは全部で {total} GB のため、ここでは実行できません。もっと小さいモデルを選んでください。",
+    "modelFree": "{name} には約 {need} GB の空きメモリが必要ですが、空いているのは {free} GB だけです。ほかのアプリを閉じるか、ほかのモデルをアンロードするか、もっと小さいモデルを選んでください。",
+    "sizeTotal": "{name} で {width}x{height} を作るには約 {need} GB の空きメモリが必要ですが、このコンピューターのメモリは全部で {total} GB です。{fitWidth}x{fitHeight} 以下を試してください。",
+    "sizeFree": "{name} で {width}x{height} を作るには約 {need} GB の空きメモリが必要ですが、空いているのは {free} GB だけです。{fitWidth}x{fitHeight} 以下を試すか、ほかのアプリを閉じてモデルをアンロードしてください。",
+    "sizeCard": "{name} で {width}x{height} を作るには、グラフィックカードに約 {need} GB の空きメモリが必要ですが、空いているのは {free} GB だけです。{fitWidth}x{fitHeight} 以下を試すか、ほかのアプリを閉じてモデルをアンロードしてください。",
+    "low": "空きメモリは {free} GB だけで、少なくとも {need} GB が必要です。モデルをアンロードするか、ほかのアプリを閉じてから、もう一度試してください。",
+    "pressure": "このコンピューターのメモリは {percent}% 使用中のため、開始しませんでした。モデルをアンロードするか、ほかのアプリを閉じてから、もう一度試してください。"
+  },
+  "memoryCheck": {
+    "caution": "この実行には約 {peak} GB が必要で、ここでモデルが使えるのは {free} GB です。遅くなることがあります。先にほかのアプリを閉じてください。",
+    "modelTooLarge": "このモデルは推奨サイズで約 {need} GB が必要ですが、ここでモデルが使えるのは約 {free} GB です。失敗するか、とても遅くなることがあります。小さいモデルのほうが適しています。",
+    "runTooLarge": "この設定には約 {peak} GB が必要ですが、ここでモデルが使えるのは約 {free} GB です。失敗する可能性が高いです。推奨サイズならこのモデルに必要なのは約 {need} GB です。",
+    "overTotal": "このモデルには約 {need} GB が必要で、このコンピューターの全メモリを超えるため、ここでは実行できません。もっと小さいモデルを選んでください。",
+    "systemMemory": "このモデルはグラフィックカードへ送る途中で約 {need} GB のシステム RAM が必要ですが、ここでモデルが使えるのは約 {free} GB です。失敗するか、とても遅くなることがあります。小さいモデルのほうが適しています。",
+    "systemMemoryTotal": "このモデルはグラフィックカードへ送る途中で約 {need} GB のシステム RAM が必要で、このコンピューターの容量を超えるため、ここでは実行できません。もっと小さいモデルを選んでください。"
+  },
+  "engineMissing": {
+    "named": "{name}：{reason}",
+    "notInstalled": "このモデルは {engine} エンジンで動きますが、まだインストールされていません。",
+    "manual": "このモデルは {engine} で動きます。手動での準備が必要で、ChaosEngineAI からはインストールできません。",
+    "notIncluded": "このモデルは {engine} で動きますが、この ChaosEngineAI には含まれていないため、ここでは使えません。",
+    "comesWithSized": "ダウンロードと同時に {engine} エンジンもインストールされます（約 {size}）。",
+    "comesWithSpace": "ダウンロードと同時に {engine} エンジンもインストールされます（{size}、ディスクの空き容量が {space} 必要です）。",
+    "recommendedWaits": "ここでのおすすめモデルは {model} です。{engine} エンジンで動きますが、まだインストールされていません。",
+    "comesWith": "ダウンロードと同時に {engine} エンジンもインストールされます。",
+    "status": "{engine} エンジン未インストール",
+    "needs": "{engine} が必要",
+    "alsoInstalls": "{engine} も入ります",
+    "noBuild": "このモデルは {engine} で動きますが、このコンピューターにはアプリからインストールできません。{reason}",
+    "outdated": "このモデルには {engine} のビルド {needed} 以降が必要です。使用中のものはビルド {build} です。",
+    "statusOutdated": "{engine} がこのモデルには古すぎます",
+    "checking": "{engine} エンジンはインストール済みです。アプリが確認しています…",
+    "still": "{engine} エンジンはインストール済みですが、このモデル用にはまだ見つかりません。もう一度確認するか、アプリを再起動してください。",
+    "statusNotReady": "{engine} エンジンの準備中",
+    "checkAgain": "もう一度確認",
+    "both": "{pictures} と {clips} は {engine} エンジンで動きますが、まだインストールされていません。",
+    "bothNoBuild": "{pictures} と {clips} は {engine} で動きますが、このコンピューターにはアプリからインストールできません。{reason}"
   }
 }

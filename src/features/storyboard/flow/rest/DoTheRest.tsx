@@ -5,7 +5,7 @@
  * runs the control shows the step it is at and Stop; the card under the step line says more
  * (`lead/LeadStatusLine.tsx`). Beside it, the writer's chip: the chat model that writes, or "No writer".
  */
-import { useId, useState } from "react";
+import { useContext, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { LeadReady, RestStepId } from "../../../../api/storyboardLead";
 import { CloseIcon } from "../../../../components/icons/ActionIcons";
@@ -14,6 +14,7 @@ import type { UseLeadResult } from "../../lead/useLead";
 import { OffReason } from "../../OffReason";
 import type { PlanChatDeps } from "../../planChatDeps";
 import type { ProjectAppTab } from "../../ProjectShell";
+import { OpenFilmSettings } from "../../WaitingModelHelp";
 import { PenIcon } from "../style/FlowIcons";
 import { RestDialog } from "./RestDialog";
 import { restControl, restHours } from "./restLogic";
@@ -28,7 +29,7 @@ export interface DoTheRestProps {
   project: StoryboardProject | null;
   ready: LeadReady | null;
   chat: PlanChatDeps;
-  onOpenAppTab?: (tab: ProjectAppTab) => void;
+  onOpenAppTab?: (tab: ProjectAppTab, search?: string) => void;
 }
 
 /** The writer's state in the header: the loaded chat model, or "No writer". */
@@ -118,11 +119,19 @@ export function DoTheRest({ lead, stepNames, busy = false, project, ready, chat,
         </span>
       ) : null}
       {asking && project ? (
+        <LeaveDialog close={() => setAsking(false)}>
         <RestDialog project={project} rest={lead.lead?.rest} stepNames={stepNames} ready={ready} chat={chat} hours={hours}
           busy={lead.busy} onOpenAppTab={onOpenAppTab} onStart={() => void begin()} onCancel={() => setAsking(false)} />
+        </LeaveDialog>
       ) : null}
     </span>
   );
+}
+
+/** The dialog would cover Overview: a button in it that leads there closes it first. */
+function LeaveDialog({ close, children }: { close: () => void; children: ReactNode }) {
+  const open = useContext(OpenFilmSettings);
+  return <OpenFilmSettings.Provider value={open && (() => { close(); open(); })}>{children}</OpenFilmSettings.Provider>;
 }
 
 /** The small "Writer's pick" mark on a candidate, picture, clip or music take "Do the rest for me" picked. */

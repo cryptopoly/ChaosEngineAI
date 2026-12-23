@@ -8,6 +8,7 @@
 import { useEffect, useState } from "react";
 import { estimateStoryboardBatch } from "../../../../api";
 import type { StoryboardEstimate } from "../../../../api/storyboard";
+import { useSdcppChanges } from "../../../../hooks/useSdcppInstall";
 import { ESTIMATE_DEBOUNCE_MS } from "../../useProjectEstimate";
 import { estimatePlanned, priceMusic, type PlannedShots } from "./filmPrice";
 
@@ -32,6 +33,7 @@ export function useFilmTimes(
 ): FilmTimes | null {
   const [times, setTimes] = useState<FilmTimes | null>(null);
   const key = shotIds.join(",");
+  const engineChanges = useSdcppChanges();
   const plan = planned.shots;
   const planKey = plan ? `${plan.shots}x${plan.seconds}@${plan.refs}` : "";
   const musicKey = music ? `${music.model ?? ""}@${Math.round(music.seconds)}` : "";
@@ -76,6 +78,6 @@ export function useFilmTimes(
       clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- shotIds, the plan and music are read through their keys
-  }, [projectId, revision, key, planKey, planned.loading, musicKey]);
+  }, [projectId, revision, key, planKey, planned.loading, musicKey, engineChanges]);
   return times;
 }

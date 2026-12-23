@@ -59,6 +59,7 @@ def _variant() -> dict[str, Any]:
 
 @router.get("/api/images/upscale")
 def image_upscale_status() -> dict[str, Any]:
+    from backend_service.helpers.engine_presence import missing_engine  # noqa: PLC0415
     from backend_service.helpers.image_validation import _image_repo_runtime_ready  # noqa: PLC0415
     from backend_service.sdcpp_upscale_runtime import MAX_OUTPUT_PIXELS, MAX_OUTPUT_SIDE  # noqa: PLC0415
 
@@ -69,6 +70,7 @@ def image_upscale_status() -> dict[str, Any]:
         "installed": _image_repo_runtime_ready(UPSCALE_REPO),
         "engineAvailable": bool(probe.get("available")),
         "engineReason": probe.get("reason"),
+        "engineMissing": missing_engine({"engine": "sdcpp"}),  # as on the catalogue's rows: can the app install it?
         "maxOutputPixels": MAX_OUTPUT_PIXELS,
         "maxOutputSide": MAX_OUTPUT_SIDE,
     }

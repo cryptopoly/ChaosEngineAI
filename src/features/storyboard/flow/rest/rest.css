@@ -37,6 +37,9 @@
 .flow-rest-dialog__total { margin: 8px 0; }
 .flow-rest-dialog__problems { margin: 8px 0 0; padding: 8px 12px; list-style: none; border: 1px solid var(--danger, #d66); border-radius: 8px; display: flex; flex-direction: column; gap: 6px; }
 .flow-rest-dialog__problems li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* The Install button of a waiting model's engine, on a step as in a callout. */
+.waiting-model__install { display: flex; flex-direction: column; gap: 8px; }
+.flow-rest-dialog__problems .waiting-model__install { flex: 1 1 100%; min-width: 0; }
 /* A phone (polish review M5): the label was squeezed into four lines beside Undo and Redo, so it is the short one there
    (its name stays "Do the rest for me"); `projectNav.css` gives the header's buttons a row of their own. */
 .project-shell__do-rest { white-space: nowrap; }

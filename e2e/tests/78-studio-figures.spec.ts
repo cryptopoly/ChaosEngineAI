@@ -136,6 +136,31 @@ test.describe("ST-11: typed words save themselves", () => {
     await expect(brief).toHaveValue("A fox crosses a frozen lake.");
   });
 
+  test("a project left for the list opens again while its save is on its way, with the words in their field", async ({ page, request }) => {
+    const film = await seedProject(request, { name: "Typed Left Film" });
+    await openProject(page, film.name, "Overview");
+    let answer: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => { answer = resolve; });
+    let sent = 0;
+    await page.route(`**/api/storyboard/projects/${film.id}/ops`, async (route: Route) => {
+      sent += 1;
+      await held;
+      await route.continue();
+    });
+    const brief = page.getByRole("textbox", { name: "Brief" });
+    await brief.fill("A fox crosses a frozen lake.");
+    await page.locator(".project-shell__back").click();
+    await page.getByRole("button", { name: `Open ${film.name}`, exact: true }).click();
+    await openProjectTab(page, "Overview");
+    await expect(brief).toHaveValue("A fox crosses a frozen lake.");
+    expect((await load(request, film.id)).plan?.brief ?? "").toBe("");
+    answer();
+    await expect.poll(async () => (await load(request, film.id)).plan?.brief).toBe("A fox crosses a frozen lake.");
+    await expect(brief).toHaveValue("A fox crosses a frozen lake.");
+    await expect(page.locator(".unsaved-text")).toHaveCount(0);
+    expect(sent).toBe(1);
+  });
+
   test("words typed just before a reload are there after it", async ({ page, request }) => {
     const film = await seedProject(request, { name: "Typed Reload Film", shots: 1, prompt: "a gate" });
     await openProject(page, film.name, "Shots");

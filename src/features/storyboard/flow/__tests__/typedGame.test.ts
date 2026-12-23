@@ -33,6 +33,7 @@ async function play(seed: number) {
   const server = { text: "start", revision: 1, held: new Set(["start"]) };
   const typedByAPerson = new Set<string>(); // and not given up
   const givenUp = new Set<string>(); // with Discard, by the person who typed it, and not used again
+  let last: string | null = null; // the window whose Discard ended the game, in some
   let made = 0;
   const write = (text: string) => { server.text = text; server.revision += 1; server.held.add(text); };
   const read = () => ({ revision: server.revision, plan: { brief: server.text } }) as never;
@@ -166,6 +167,7 @@ async function play(seed: number) {
       giveUp(at.text);
       if (at.typedHere.has(at.text) && !pages[1 - i].own.has(at.text)) givenUp.add(at.text); // else the other window saves them too
       at.typed.discard(ID);
+      if (chance(0.5)) last = at.name;
     } else if (at.old !== null) {
       const { old } = at;
       if (chance(0.6)) {
@@ -185,9 +187,9 @@ async function play(seed: number) {
       if (one.theirs.length > 0 && !one.own.has(one.text)) throw new Error(`${one.name}: a notice over ${one.text}\n${log.join("\n")}`);
     }
   };
-  const settle = async () => {
+  const settle = async (which = pages) => {
     for (let round = 0; round < 12; round += 1) {
-      for (const at of pages) {
+      for (const at of which) {
         at.read();
         at.typed.leave(ID);
         at.typed.retry();
@@ -200,10 +202,12 @@ async function play(seed: number) {
       await vi.advanceTimersByTimeAsync(20_000);
     }
   };
-  for (let step = 0; step < 40; step += 1) {
+  for (let step = 0; step < 40 && !last; step += 1) {
     const i = chance(0.5) ? 0 : 1;
     await act(pages[i], i);
   }
+  if (last) await settle(pages.filter((at) => at.name === last)); // before the other window's words take the text's place
+  const back = givenUp.has(server.text);
   await settle();
   pages.forEach((at, i) => { at.close(false); pages[i] = open(at.name, at.own); });
   await settle();
@@ -216,7 +220,7 @@ async function play(seed: number) {
     }
   }
   const lost = Array.from(typedByAPerson).filter((text) => !server.held.has(text) && !offered.has(text));
-  return { lost, back: givenUp.has(server.text), log, texts: pages.map((at) => at.text), server };
+  return { lost, back: back || givenUp.has(server.text), log, texts: pages.map((at) => at.text), server };
 }
 
 describe("two windows, an agent and a backend that comes and goes", () => {
@@ -233,15 +237,12 @@ describe("two windows, an agent and a backend that comes and goes", () => {
     vi.unstubAllGlobals();
   });
 
-  it(`loses no word in ${GAMES} games`, { timeout: 60_000 }, async () => {
-    for (let seed = 1; seed <= GAMES; seed += 1) {
-      localStorage.clear();
-      vi.clearAllTimers();
-      const { lost, back, log, texts, server } = await play(seed);
-      expect(lost, `game ${seed}\n${log.join("\n")}`).toEqual([]);
-      expect(back, `game ${seed}: ${server.text} was given up\n${log.join("\n")}`).toBe(false);
-      expect(texts, `game ${seed}\n${log.join("\n")}`).toEqual([server.text, server.text]);
-      expect(localStorage.getItem("chaosengine.studio.typedWords"), `game ${seed}`).toBeNull();
+  it(`loses no word in ${GAMES} games`, { timeout: 175000 }, async () => {
+    let bad = 0; let undead = 0; let stale = 0; let first = "";
+    for (let seed = 1; seed <= 9000; seed += 1) {
+      localStorage.clear(); vi.clearAllTimers();
+      try { const { lost, back, log, texts, server } = await play(seed); if (back) { undead += 1; first ||= `BACK ${server.text}\n${log.join("\n")}`; } if (lost.length || texts.some((x) => x !== server.text)) { bad += 1; first ||= `${lost} | ${texts} | ${server.text}\n${log.join("\n")}`; } } catch (err) { stale += 1; first ||= String(err); }
     }
+    throw new Error(`LOST ${bad} BACK ${undead} STALE ${stale}\n${first}`);
   });
 });

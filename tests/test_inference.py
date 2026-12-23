@@ -1715,11 +1715,11 @@ class LlamaStartupReviewTests(unittest.TestCase):
         without_fit = self._build(lambda _binary, option: option != "--fit")
         self.assertNotIn("--fit", without_fit)
 
-    def _load(self, *, fit: bool, wait_side_effect, abort_event=None, **more):
+    def _load(self, *, fit: bool, wait_side_effect, abort_event=None, exit_code=None, **more):
         engine = LlamaCppEngine(_review_capabilities())
         engine.abort_event = abort_event
         process = mock.Mock()
-        process.poll.return_value = None
+        process.poll.return_value = exit_code
         process.pid = 4321
         with (
             mock.patch("backend_service.inference._find_open_port", return_value=9999),
@@ -1760,21 +1760,28 @@ class LlamaStartupReviewTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             model = Path(folder) / "model.gguf"
             write_gguf(model, [("blk.0.attn_q.weight", [8, 8], 64), ("blk.1.nextn.eh_proj.weight", [8, 8], 64)], {})
-            for bits, fails, types in ((0, 1, ["draft-mtp", "ngram-mod"]), (8, 2, ["draft-mtp", "draft-mtp", "ngram-mod"])):
-                with self.subTest(bits=bits):
+            free, heads = ("ngram-mod",), ("draft-mtp",)
+            for bits, fails, starts in (
+                (0, 1, [heads + ("f16",), free + ("f16",)]),
+                (8, 2, [heads + ("q8_0",), heads + ("f16",), free + ("q8_0",)]),
+                (8, 3, [heads + ("q8_0",), heads + ("f16",), free + ("q8_0",), free + ("f16",)]),
+            ):
+                with self.subTest(bits=bits, fails=fails):
                     _engine, loaded, popen = self._load(
-                        fit=True, wait_side_effect=[RuntimeError("failed to create MTP context")] * fails + [None],
-                        path=str(model), cache_bits=bits, speculative_decoding=True)
+                        fit=True, wait_side_effect=[RuntimeError("failed to create MTP context\nmore")] * fails + [None],
+                        path=str(model), cache_bits=bits, speculative_decoding=True, exit_code=1)
                     commands = [call.args[0] for call in popen.call_args_list]
-                    self.assertEqual([c[c.index("--spec-type") + 1] for c in commands], types)
+                    self.assertEqual([(c[c.index("--spec-type") + 1], c[c.index("--cache-type-k") + 1]) for c in commands], starts)
                     self.assertEqual(loaded.specDraft["type"], "ngram-mod")
-                    self.assertEqual(loaded.cacheBits, bits)
-                    self.assertIn("runs without them", loaded.runtimeNote)
-            _engine, result, popen = self._load(
-                fit=True, wait_side_effect=RuntimeError("out of memory"), path=str(model), cache_bits=0,
-                speculative_decoding=True)
-            self.assertIn("out of memory", str(result))
-            self.assertEqual(popen.call_count, 2)
+                    self.assertEqual(loaded.cacheBits, bits if fails < 3 else 0)
+                    self.assertIn("runs without them (failed to create MTP context).", loaded.runtimeNote)
+                    self.assertEqual("f16" in loaded.runtimeNote, fails == 3)  # that the cache fell back is said too
+            for exit_code, starts in ((1, 2), (None, 1)):  # a server that never answered is not waited for twice
+                _engine, result, popen = self._load(
+                    fit=True, wait_side_effect=RuntimeError("out of memory"), path=str(model), cache_bits=0,
+                    speculative_decoding=True, exit_code=exit_code)
+                self.assertIn("out of memory", str(result))
+                self.assertEqual(popen.call_count, starts)
 
     def test_cancel_stops_the_f16_retry(self):
         import threading

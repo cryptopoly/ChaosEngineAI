@@ -463,8 +463,6 @@ def _speculative_args(
 
     sidecar = None if draft_free else resolve_pinned_drafter(repo, resolved_gguf) or resolve_spec_sidecar(resolved_gguf)
     sidecar_note: str | None = None
-    if draft_free:
-        sidecar_note = "The model did not start with its drafter or built-in draft heads, so it runs without them."
     if sidecar is not None and not supports(sidecar[0]):
         sidecar_note = (
             f"Found drafter {Path(sidecar[1]).name} but the installed "
@@ -1007,7 +1005,7 @@ class LlamaCppEngine(BaseInferenceEngine):
             raise RuntimeError("GGUF loading requires a local model path or a Hugging Face GGUF repository.")
 
         draft_bytes = 0
-        if speculative_decoding and resolved_gguf:
+        if speculative_decoding and resolved_gguf and not draft_free:
             from backend_service.helpers.gguf_layout import spec_draft_bytes
 
             draft_bytes = spec_draft_bytes(resolved_gguf, canonical_repo or runtime_target or model_ref or path)
@@ -1166,7 +1164,9 @@ class LlamaCppEngine(BaseInferenceEngine):
             # Keep the user's Fit in memory choice on the f16 retry: turning it off made the retry load with
             # llama.cpp's own defaults, which can overfill the GPU the first attempt was fitted to.
             attempts.append(("native", fit_model_in_memory, True, False))
+        planned = tuple(attempts)
         last_error: str | None = None
+        drafter_error: str | None = None  # why the start with the drafter failed, once the model is tried without it
 
         attempt_mmproj_path: str | None = None
         def _check_abort() -> None:
@@ -1229,9 +1229,16 @@ class LlamaCppEngine(BaseInferenceEngine):
                             f"(the turbo binary may not support this model architecture). "
                             f"Fell back to {fallback_strat.label(cache_bits, fp16_layers)} on the standard binary."
                         )
+                if draft_free:
+                    runtime_note = _append_runtime_note(
+                        runtime_note,
+                        "The model did not start with its drafter or built-in draft heads, so it runs without them "
+                        f"({drafter_error}).",
+                    )
                 break
             except RuntimeError as exc:
                 last_error = str(exc)
+                gave_up = self.process is not None and self.process.poll() is not None
                 if not is_fallback:
                     failed_strategy_name = (
                         strategy.label(cache_bits, 0) if strategy_id == "native" else strategy.name
@@ -1239,10 +1246,12 @@ class LlamaCppEngine(BaseInferenceEngine):
                 self._cleanup_process()
                 _check_abort()
                 # llama-server cannot draft with the heads of every architecture, and stops when a drafter does not
-                # suit the model. That must not keep the model itself from starting: one more try, drafting without.
+                # suit the model or its memory. That must not keep the model itself from starting: once every start
+                # with the drafter failed, the same ones without it. A server that never answered is not started again.
                 drafts_with = (_spec_draft_fields(command) or {}).get("type") or ""
-                if drafts_with.startswith("draft-") and attempts[-1][:3] == (strategy_id, fit_enabled, is_fallback):
-                    attempts.append((cache_strategy, fit_model_in_memory, False, True))
+                if gave_up and drafts_with.startswith("draft-") and len(attempts) == len(planned) and is_fallback == planned[-1][2]:
+                    drafter_error = last_error.strip().splitlines()[0][:200] if last_error.strip() else "no reason given"
+                    attempts.extend((strategy, fit, fallback, True) for strategy, fit, fallback, _ in planned)
         else:
             raise RuntimeError(last_error or "llama.cpp server failed to start.")
 

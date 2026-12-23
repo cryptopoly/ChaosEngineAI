@@ -257,8 +257,9 @@ sys.stdin.read()
     def test_a_copy_is_made_again_after_the_temp_folder_was_emptied(self) -> None:
         first = self.own_copy()
         first.unlink()
-        (first.parent / "in-use").unlink()
-        first.parent.rmdir()
+        if sys.platform != "win32":  # there nothing can delete the file this process holds open, so its folder stays
+            (first.parent / "in-use").unlink()
+            first.parent.rmdir()
         self.assertTrue(self.own_copy().is_file())
 
 

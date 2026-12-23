@@ -247,13 +247,10 @@ def update_storage_path(request: Request, body: UpdateStoragePath) -> dict[str, 
     # Re-read so the response reflects the actually-persisted value.
     new_configured = str(state.settings.get("hfCachePath") or "").strip()
     effective = _effective_hf_home(new_configured)
-    live_hub = Path(os.path.expanduser(
-        os.environ.get("HUGGINGFACE_HUB_CACHE")
-        or os.environ.get("HF_HUB_CACHE")
-        or str(_hub_tree(effective))
-    )).resolve()
-    running_hub = _hf_hub_cache_root()
-    restart_required = Path(str(running_hub)).resolve() != live_hub
+    # What the next start will use, against what this one uses: the desktop shell sets HF_HOME (and HF_HUB_CACHE) from
+    # the saved folder, so the live environment still names the old one here.
+    after_restart = effective if new_configured else _default_hf_home().resolve()
+    restart_required = after_restart != _effective_hf_home(None).resolve()
     return {
         "configuredPath": new_configured,
         "effectivePath": str(effective),

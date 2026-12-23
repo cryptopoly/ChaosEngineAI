@@ -16,7 +16,6 @@ with another memory size gets the plain heuristic.
 from __future__ import annotations
 
 import platform
-import subprocess
 import sys
 import threading
 import time
@@ -68,12 +67,11 @@ def _wired_limit_gb() -> float | None:
     """``iogpu.wired_limit_mb`` when the user raised it (0 means the macOS default)."""
     if not _on_macos():
         return None
-    try:
-        out = subprocess.run(["sysctl", "-n", "iogpu.wired_limit_mb"], capture_output=True, text=True, timeout=2)
-        value = int(out.stdout.strip() or 0)
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return None
-    return value / 1024 if value > 0 else None
+    from backend_service.helpers.memory_gate import macos_sysctl
+
+    # Asked on every poll of a Mac whose GPU limit could not be read (no MLX yet), so no program is started for it.
+    value = macos_sysctl("iogpu.wired_limit_mb")
+    return value / 1024 if value and value > 0 else None
 
 
 def _read_metal_working_set_gb() -> tuple[float, float] | None:

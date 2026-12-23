@@ -57,6 +57,7 @@ export function tensorfoldLaunchInfoFor(
     extras: controls.info.extras ?? [],
     support,
     native: controls.info.engine === "native",
+    reason: controls.info.reason,
   };
 }
 
@@ -69,6 +70,8 @@ export interface TensorfoldLaunchInfo {
   support: TensorfoldModelSupport;
   /** TensorFold 1.x native binary on a CUDA host (not the Mac Python engine). */
   native?: boolean;
+  /** Set when an install is there whose Python is gone. */
+  reason?: string | null;
 }
 
 function lowered(values: Array<string | null | undefined>): string[] {

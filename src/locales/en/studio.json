@@ -398,7 +398,7 @@
     "prompt": {
       "label": "Prompt",
       "placeholder": "A cinematic drone shot of a misty pine forest at dawn...",
-      "ltxShortWarning": "LTX-Video produces best results with detailed prompts (~50-100 words). Short prompts (\\\"cartoon llama eating straw\\\") under-condition the model and tend to drift. Lightricks recommends starting with the action, then adding visual details, lighting, and camera direction.",
+      "ltxShortWarning": "LTX-Video produces best results with detailed prompts (~50-100 words). Short prompts (\"cartoon llama eating straw\") under-condition the model and tend to drift. Lightricks recommends starting with the action, then adding visual details, lighting, and camera direction.",
       "soundHint": "This model makes sound too, and the sound follows your prompt. Describe it: footsteps crunching in snow, wind in the trees, a low engine hum."
     },
     "negativePrompt": {

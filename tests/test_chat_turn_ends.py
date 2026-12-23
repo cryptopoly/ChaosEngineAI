@@ -344,7 +344,8 @@ class EndedEngineTests(_Base):
     """SC-5: llama-server crashed. The real controller and engine, and a small server in its place."""
 
     SERVER = """
-import http.server, os, sys
+import http.server, os, socket, sys
+socket.getfqdn = str  # no DNS question at the start (tests/fixtures/local_http.py)
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         self.rfile.read(int(self.headers["Content-Length"]))
@@ -411,6 +412,41 @@ server.serve_forever()
         self.assertEqual([m["text"] for m in self.saved()], ["What is a tide?", "Tides are "])
         self.assertEqual(self.saved()[1]["cut"], {"reason": "failed", "detail": event["error"]})
 
+    def test_loading_the_same_model_again_after_it_died_loads_it(self):
+        self.crash_after(0)
+        self.info.path = self.tempdir.name
+        body = {"modelRef": "acme/tide-8b", "path": self.info.path, "source": "library", "backend": "gguf",
+                "contextTokens": 8192, "cacheStrategy": "native", "cacheBits": 0, "fp16Layers": 0,
+                "fusedAttention": False, "fitModelInMemory": True}
+        with mock.patch.object(self.controller, "load_model", return_value=self.info) as load:
+            self.assertEqual(self.client.post("/api/models/load", json=body).status_code, 200)
+            load.assert_not_called()  # it still runs
+            self.engine.process.kill()
+            self.engine.process.wait()
+            self.assertEqual(self.client.post("/api/models/load", json=body).status_code, 200)
+        load.assert_called_once()
+
+    def test_cancelling_a_load_twice_ends_it_at_once(self):
+        """The second click took the ended process away from the load, which then waited two minutes for its server."""
+        self.engine.process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"])
+        self.addCleanup(self.engine.process.wait)
+        self.addCleanup(self.engine.process.kill)
+        self.engine.port = 9  # nothing answers there
+        self.controller.engine, self.controller._inflight_load_key = self.engine, "loading"
+        ended = threading.Event()
+
+        def load():
+            try:
+                self.engine._wait_for_server()
+            except RuntimeError:
+                ended.set()
+
+        threading.Thread(target=load, daemon=True).start()
+        self.assertTrue(self.controller.cancel_load())
+        self.engine.process.wait()
+        self.assertTrue(self.controller.cancel_load())
+        self.assertTrue(ended.wait(20))
+
     def test_marking_it_stopped_never_gets_in_the_way_of_a_load(self):
         """A status poll does this too, and a load that finds the lock taken for 0.2 s acts on it."""
         self.crash_after(0)
@@ -441,6 +477,25 @@ server.serve_forever()
         self.assertEqual((self.controller.loaded_model, self.controller._latest_load_key), (None, "queued"))
         self.assertIsNone(self.engine.process)
         self.assertIsNone(forget_ended_engine(self.controller))
+
+    def test_a_load_that_ends_during_the_look_keeps_its_model(self):
+        """The load gave the lock back after the ended engine was seen and before the clean-up took it."""
+        for case, loaded in (("another model", mock.Mock(name="loaded")), ("the same one, on a new engine", self.info)):
+            with self.subTest(case):
+                ended, new = mock.Mock(worker=None), mock.Mock(worker=None)
+                ended.process.poll.return_value = -9
+                self.controller.engine, self.controller.loaded_model = ended, self.info
+                self.controller._loaded_key = "the new load"
+
+                def read_the_log(_path):
+                    self.controller.engine, self.controller.loaded_model = new, loaded
+                    return "killed"
+
+                with mock.patch("backend_service.inference._ended_engine._read_text_tail", read_the_log):
+                    self.assertIsNone(forget_ended_engine(self.controller))
+                self.assertEqual((self.controller.engine, self.controller.loaded_model, self.controller._loaded_key),
+                                 (new, loaded, "the new load"))
+                new.unload_model.assert_not_called()
 
     def test_dead_while_nobody_chats(self):
         self.crash_after(0)

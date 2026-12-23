@@ -34,6 +34,7 @@ import { buildMusicEntries, measuredSpeed, musicEntryMatchesQuery, type MusicMod
 import type { TFn } from "./musicLogic";
 import type { UseMusicState } from "../../hooks/useMusicState";
 import { AceMusicPackNotice, LicenceAttribution } from "./aceMusic";
+import { MusicListsFailed, useMusicLists } from "./musicLists";
 import { MusicPackBanner } from "./MusicPackBanner";
 import { SoundPackNotice } from "./SoundPackNotice";
 import { isLicenceAccepted, rememberLicenceAccepted } from "./musicLicence";
@@ -117,6 +118,7 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
   const [acceptedTick, setAcceptedTick] = useState(0);
 
   const { runtime, families, downloads } = music;
+  const lists = useMusicLists(music.catalogLoaded, backendOnline, music.refreshMusicData);
   const fromFilm = useFilmReturn();
   const unavailable = runtime?.unavailableReason ?? null;
   const unavailableText = unavailable ? unsupportedText(t as unknown as TFn, unavailable, runtime?.unavailableCode) : "";
@@ -478,7 +480,11 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
         columns={columns}
         gridTemplate={MODELS_ROW_GRID}
         renderRow={renderRow}
-        emptyCatalog={t("musicModels.empty.catalog", { defaultValue: "No music models in the catalog yet." })}
+        emptyCatalog={
+          lists.state === "failed" ? <MusicListsFailed retrying={lists.retrying} onRetry={lists.retry} />
+            : lists.state === "loading" ? t("musicStudio.loading", { defaultValue: "Loading the music models…" })
+              : t("musicModels.empty.catalog", { defaultValue: "No music models in the catalog yet." })
+        }
         emptyByAvailability={{
           installed: t("musicModels.empty.installed", { defaultValue: "No music models installed yet. Pick one from the available models to download it." }),
           downloading: t("musicModels.empty.downloading", { defaultValue: "No music model is downloading." }),

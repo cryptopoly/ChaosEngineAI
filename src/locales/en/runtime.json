@@ -199,7 +199,8 @@
       "failed": "The family list could not be read.",
       "reading": "Reading the list…",
       "none": "The installed TensorFold reports no families."
-    }
+    },
+    "pythonGone": "TensorFold no longer works: the Python it was installed with is gone. Click Install TensorFold to set it up again."
   },
   "strategyRole": {
     "memorySaverTitle": "Shrinks the KV cache so long contexts fit in less memory. Generation is slower than Native.",
@@ -217,7 +218,8 @@
     "statusLabel": "Status:",
     "statusInstalled": "Installed — active when speculative decoding is ticked.",
     "statusNotInstalled": "Not installed. Click Install MTPLX to set up the isolated venv (~500 MB).",
-    "statusOutdated": "Installed version is too old for current MTPLX models. Click Install MTPLX to update the isolated venv (~500 MB)."
+    "statusOutdated": "Installed version is too old for current MTPLX models. Click Install MTPLX to update the isolated venv (~500 MB).",
+    "pythonGone": "MTPLX no longer works: the Python it was installed with is gone. Click Install MTPLX to set it up again."
   },
   "ggufMtp": {
     "tooltip": "GGUF MTP speculative decoding: uses the model's baked-in MTP heads via llama.cpp --spec-type draft-mtp for ~1.8-2.2x faster generation with zero quality loss.",

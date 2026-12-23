@@ -576,7 +576,9 @@ class ChildPidsTests(unittest.TestCase):
         """A child that has a child of its own; returns the child's pid."""
         import subprocess
 
-        script = ("import subprocess, sys; p = subprocess.Popen([sys.executable, '-c', 'import sys; sys.stdin.read()'],"
+        # The grandchild says when it runs: a virtual environment's Python on Windows is two processes, the second a moment later.
+        script = ("import subprocess, sys; p = subprocess.Popen([sys.executable, '-c',"
+                  "'import sys; print(\\'runs\\', flush=True); sys.stdin.read()'],"
                   "stdin=subprocess.PIPE); print(p.pid, flush=True); sys.stdin.read()")
         child = subprocess.Popen([sys.executable, "-c", script], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
@@ -586,7 +588,8 @@ class ChildPidsTests(unittest.TestCase):
             child.stdout.close()
 
         self.addCleanup(end)
-        self.grandchild = int(child.stdout.readline())
+        said = {child.stdout.readline().strip(), child.stdout.readline().strip()}
+        self.grandchild = int((said - {"runs"}).pop())
         return child.pid
 
     def test_finds_children_and_their_children_as_psutil_does(self):
@@ -599,6 +602,40 @@ class ChildPidsTests(unittest.TestCase):
         child = self._family()
         self.assertLessEqual({child, self.grandchild}, set(child_pids(os.getpid())))
         self.assertEqual(sorted(child_pids(child)), sorted(p.pid for p in psutil.Process(child).children(recursive=True)))
+
+    def test_the_direct_children_come_without_their_own(self):
+        import os
+        from unittest import mock
+
+        import psutil
+
+        from backend_service.helpers import memory_gate
+
+        child = self._family()
+        for kernel_call in ("works", "fails"):
+            with self.subTest(kernel_call), \
+                    mock.patch.object(memory_gate, "_macos_direct_children",
+                                      memory_gate._macos_direct_children if kernel_call == "works" else mock.Mock(side_effect=OSError)):
+                found = memory_gate.direct_child_pids(os.getpid())
+                self.assertIn(child, found)
+                self.assertNotIn(self.grandchild, found)
+                self.assertEqual(memory_gate.direct_child_pids(child), [p.pid for p in psutil.Process(child).children()])
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS's own call")
+    def test_a_status_poll_walks_no_process_list(self):
+        from unittest import mock
+
+        import psutil
+
+        from backend_service.inference import RuntimeController
+
+        child = self._family()
+        controller = RuntimeController()
+        controller.engine = mock.Mock(worker=None, process_pid=lambda: child, **{"process.poll.return_value": None})
+        with mock.patch.object(psutil.Process, "children", side_effect=AssertionError("walked every process")) as walk:
+            controller.prune_stale_backend_children(grace_seconds=0.0)
+            self.assertGreater(controller._engine_resident_bytes(controller.engine), 0)
+        walk.assert_not_called()
 
     @unittest.skipUnless(sys.platform == "darwin", "macOS's own call")
     def test_the_kernel_call_answers_by_itself(self):

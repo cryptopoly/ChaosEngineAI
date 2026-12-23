@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 import { CAPABILITY_META } from "../constants";
-import { capabilityMeta } from "../utils";
+import { capabilityMeta, normalizeCapability } from "../utils";
 
 
 interface CapabilityStripProps {
@@ -9,32 +10,25 @@ interface CapabilityStripProps {
 }
 
 /**
- * Capability badge strip used by the model picker / catalog rows.
- *
- * Each capability slug renders as a coloured pill driven by
- * ``CAPABILITY_META`` (icon + accent colour) plus the localised
- * short-label from ``capabilityMeta``. Three call sites (App,
- * MyModelsTab, OnlineModelsTab) shared an identical inline
- * implementation before this component was extracted.
+ * The abilities of a model family, in the family details dialog: one pill per ability in its accent colour, with
+ * the same translated labels as the Models list.
  */
 export function CapabilityStrip({ capabilities, max = 5 }: CapabilityStripProps) {
+  const { t } = useTranslation("library");
   return (
     <div className="capability-strip">
       {capabilities.slice(0, max).map((capability) => {
+        const id = normalizeCapability(capability);
         const meta = capabilityMeta(capability);
-        const fullMeta = CAPABILITY_META[capability];
+        const color = CAPABILITY_META[id]?.color;
         return (
           <span
             className="capability-icon"
             key={capability}
-            title={meta.title}
-            style={
-              fullMeta
-                ? ({ borderColor: `${fullMeta.color}40`, color: fullMeta.color, "--cap-color": fullMeta.color } as CSSProperties)
-                : undefined
-            }
+            title={t(`onlineModels.capability.title.${id}`, { defaultValue: meta.title })}
+            style={color ? ({ borderColor: `${color}40`, color, "--cap-color": color } as CSSProperties) : undefined}
           >
-            {fullMeta?.icon ?? ""} {meta.shortLabel}
+            {t(`onlineModels.capability.short.${id}`, { defaultValue: meta.shortLabel })}
           </span>
         );
       })}

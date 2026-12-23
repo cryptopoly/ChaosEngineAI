@@ -39,7 +39,7 @@ class MusicGenerateRequest(BaseModel):
     key: str | None = Field(default=None, max_length=16)
     timeSignature: Literal[2, 3, 4, 6] | None = None
     seed: int | None = Field(default=None, ge=0, le=MAX_SEED)
-    vocalLanguage: str | None = Field(default=None, pattern=r"^([a-z]{2}|unknown)$")
+    vocalLanguage: str | None = Field(default=None, pattern=r"^([a-z]{2}|yue|unknown)$")
     task: Literal["text2music"] = "text2music"
     title: str | None = Field(default=None, max_length=200)
 

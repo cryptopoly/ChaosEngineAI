@@ -196,7 +196,8 @@
       "failed": null,
       "reading": null,
       "none": null
-    }
+    },
+    "pythonGone": null
   },
   "strategyRole": {
     "memorySaverTitle": "KV cache machmoH vaj qawHaq puSDaq yap ghu' nI'. Native chenmoH law', chenmoH puS.",
@@ -214,7 +215,8 @@
     "statusLabel": "Dotlh:",
     "statusInstalled": "jomlu'ta'; jang pIH mIw wIvlu'DI' Qap.",
     "statusNotInstalled": "jomlu'be'. venv pIm chenmoHmeH MTPLX yIjom yI'uy (tlhoS 500 MB).",
-    "statusOutdated": null
+    "statusOutdated": null,
+    "pythonGone": null
   },
   "ggufMtp": {
     "tooltip": "GGUF MTP jang pIH mIw: llama.cpp --spec-type draft-mtp lo'taHvIS yab MTP head lo'; tlhoS wa' vI' chorgh logh, cha' vI' cha' logh je nom chenmoH; patlh choHbe'.",

@@ -1,8 +1,10 @@
-import type { ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { LiveProgress, type LiveProgressPhase } from "../../components/LiveProgress";
 import type { BenchmarkCancelOutcome, BenchmarkRunPayload } from "../../types";
+import { focusOnMount } from "../../utils/focusOnMount";
 import { benchmarkPhaseIds, countedItems } from "../../utils/jobProgress";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useGenerationProgress } from "../../hooks/useGenerationProgress";
 
 export interface BenchmarkResultModalProps {
@@ -37,6 +39,10 @@ export function BenchmarkResultModal({
 }: BenchmarkResultModalProps) {
   const { t } = useTranslation("common");
   const benchmarkRunning = busyAction === "Running benchmark..." && Boolean(benchmarkStartedAt);
+  // Focus stays in the dialog; Escape closes it once the run is over, a running one keeps its Cancel button (FE-5).
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useDialogFocus(dialogRef, { onEscape: busyAction === "Running benchmark..." ? undefined : () => onShowBenchmarkModalChange(false) });
   // The run's own progress: phase and items done. Nothing in the dialog is timed.
   const benchmarkProgress = useGenerationProgress("benchmark", benchmarkRunning);
   const runMode = benchmarkDraft.mode ?? "throughput";
@@ -70,9 +76,9 @@ export function BenchmarkResultModal({
 
   return (
     <div className="modal-overlay benchmark-result-modal">
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="modal-content" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h3>
+          <h3 id={titleId}>
             {busyAction === "Running benchmark..."
               ? t("benchmarkTab.modal.titleRunning", { defaultValue: "Running benchmark" })
               : benchmarkCancelOutcome
@@ -159,6 +165,7 @@ export function BenchmarkResultModal({
         {busyAction !== "Running benchmark..." ? (
           <div className="modal-footer">
             <button
+              ref={focusOnMount}
               className="primary-button"
               type="button"
               onClick={() => onShowBenchmarkModalChange(false)}

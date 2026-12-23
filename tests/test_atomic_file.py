@@ -5,8 +5,11 @@ import hashlib
 import json
 import os
 import stat
+import subprocess
+import sys
 import tempfile
 import threading
+import time
 import unittest
 from collections.abc import Callable
 from pathlib import Path
@@ -17,6 +20,7 @@ from backend_service.ffmpeg_fetch import install as ffmpeg_install
 from backend_service.helpers import (
     atomic_file, audio_metadata, gguf_header, hf_stats, hub_selection, output_metadata, persistence, secret_store,
 )
+from backend_service.helpers.settings import DataLocation
 from backend_service.inference import _tensorfold_native
 from backend_service.mcp_bridge import access, jobs
 from backend_service.routes.html_challenges import _helpers as html_challenges
@@ -254,6 +258,68 @@ class AtomicFileTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             atomic_file.write_atomic(self.root / "gone" / "a.json", "{}")
         self.assertFalse((self.root / "gone").exists())
+
+    def _killed_save(self, target: Path, days: float = 2) -> Path:
+        """What is left of a save whose program is killed when all is written, ``days`` ago."""
+        target.parent.mkdir(parents=True, exist_ok=True)
+        before = set(target.parent.iterdir())
+        killed = subprocess.run([sys.executable, "-c", (
+            "import os, sys; from pathlib import Path; from backend_service.helpers import atomic_file\n"
+            "os.replace = lambda *_: os._exit(9)\natomic_file.write_atomic(Path(sys.argv[1]), 'a private chat')"), str(target)],
+            cwd=Path(__file__).resolve().parents[1])
+        self.assertEqual(killed.returncode, 9)
+        [left] = set(target.parent.iterdir()) - before
+        self.assertEqual(left.read_text(encoding="utf-8"), "a private chat")
+        then = time.time() - days * 24 * 60 * 60
+        os.utime(left, (then, then))
+        return left
+
+    def test_what_a_killed_save_left_goes_after_a_day(self) -> None:
+        old = [self._killed_save(self.root / name) for name in (
+            "chat-sessions.json", ".location.json", "html-challenges/one/manifest.json", "voice/library/1.json")]
+        young = self._killed_save(self.root / "chat-sessions.json", days=0.9)
+        atomic_file.remove_leftovers([self.root, self.root / "never made"])
+        self.assertEqual([path.exists() for path in (*old, young)], [False] * 4 + [True])
+
+    def test_only_a_file_of_a_save_is_taken_for_one(self) -> None:
+        name = self._killed_save(self.root / "chat-sessions.json").name
+        uuid = name.removeprefix(".chat-sessions-").removesuffix(".tmp")
+        kept = [self.root / other for other in (
+            "chat-sessions.json", name[1:], name.removesuffix(".tmp"), f"{name}.bak", f".{uuid}.tmp", f".-{uuid}.tmp",
+            f".notes-{uuid[:-1]}.tmp", f".notes-{uuid}0.tmp", f".notes-{'0' * 32}.tmp", f".notes-{uuid[:-1]}g.tmp", ".notes.tmp")]
+        folder = self.root / f"x{name}" / name
+        folder.mkdir(parents=True)
+        for path in kept:
+            path.write_text("mine", encoding="utf-8")
+        for path in (*kept, folder):
+            os.utime(path, (0, 0))
+        atomic_file.remove_leftovers([self.root])
+        self.assertFalse((self.root / name).exists())
+        self.assertEqual([path.name for path in (*kept, folder) if not path.exists()], [])
+
+    @unittest.skipIf(os.name == "nt", "a link needs special rights on Windows")
+    def test_no_link_is_followed_or_deleted(self) -> None:
+        elsewhere = self._killed_save(self.root / "elsewhere" / "chat.json")
+        data = self.root / "data"
+        data.mkdir()
+        (data / "folder").symlink_to(elsewhere.parent)
+        (data / elsewhere.name).symlink_to(elsewhere)
+        os.utime(data / elsewhere.name, (0, 0), follow_symlinks=False)
+        atomic_file.remove_leftovers([data])
+        self.assertTrue(elsewhere.exists())
+        self.assertTrue((data / elsewhere.name).is_symlink())
+
+    def test_a_start_looks_in_the_data_folder_and_the_profile_folder(self) -> None:
+        profile, data = self.root / ".chaosengine", self.root / "synced"
+        profile.mkdir()
+        (profile / ".location.json").write_text(json.dumps({"dataDirectory": str(data)}), encoding="utf-8")
+        left = [self._killed_save(folder / "settings.json") for folder in (profile, data)]
+        with mock.patch.object(Path, "home", return_value=self.root):
+            DataLocation()
+        for thread in threading.enumerate():
+            if thread.name == "save-leftovers":
+                thread.join(60)
+        self.assertEqual([path.exists() for path in left], [False, False])
 
     def test_sha256_of_a_file_longer_than_one_block(self) -> None:
         data = os.urandom((1 << 20) + 7)

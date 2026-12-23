@@ -195,7 +195,7 @@ def _gguf_architecture(path: Path) -> str | None:
                     handle.read(scalar_sizes[value_type])
                 else:
                     return None
-    except (OSError, struct.error):
+    except (OSError, struct.error, OverflowError, MemoryError):  # a damaged header can name a length of 2^64
         return None
     return None
 

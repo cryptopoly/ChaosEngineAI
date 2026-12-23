@@ -3,7 +3,7 @@
  * renders a second give every block the props it had, so memo leaves the blocks alone. Mounted without a DOM; the
  * translations, the player and the lead's hold are stand-ins.
  */
-import { isValidElement, type ReactElement } from "react";
+import { isValidElement, type ComponentType, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -13,19 +13,21 @@ vi.mock("react-i18next", () => {
   return { useTranslation: () => ({ t }) };
 });
 vi.mock("../../lead/LeadHold", async (original) => ({ ...(await original<object>()), useLeadHold: () => null }));
-const film = vi.hoisted(() => ({ now: 0 }));
+const film = vi.hoisted(() => ({ now: 0, failed: [] as string[] }));
 vi.mock("../useMixerRoughCut", () => ({
   useMixerRoughCut: () => ({
     cut: { total: 8, pieces: [], sounds: [], captions: [], brand: null },
-    player: { ready: true, playing: true, timeS: film.now, now: () => film.now, seek: vi.fn(), pause: vi.fn(), toggle: vi.fn() },
+    player: { ready: true, playing: true, timeS: film.now, load: { done: 0, total: 0, failed: film.failed }, now: () => film.now, seek: vi.fn(), pause: vi.fn(), toggle: vi.fn() },
   }),
 }));
 
 import type { StoryboardProject, StoryboardTimeline } from "../../../../types";
 import { mountHook } from "../../__tests__/hookRunner";
 import { shot, take } from "../../variations/__tests__/fixtures";
+import { ProjectImage } from "../../ProjectMedia";
+import { RoughCutFailed } from "../../preview/RoughCutStage";
 import { MixerTab } from "../MixerTab";
-import { Timeline, TimelineClip, TimelineLane, type TimelineProps } from "../Timeline";
+import { Timeline, TimelineClip, TimelineLane, type TimelineClipProps, type TimelineProps } from "../Timeline";
 
 type El = ReactElement<Record<string, unknown>>;
 
@@ -50,18 +52,25 @@ const timeline: StoryboardTimeline = {
   shots: names.map((id, i) => ({ id, start: i * 4, end: i * 4 + 4, duration: 4, source_in: 0, source_out: 4, transition_type: "cut", transition_seconds: 0, measured: true, ready: true })),
 };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  Object.assign(film, { now: 0, failed: [] });
+});
+
+let frame: FrameRequestCallback = () => undefined;
+function openMixer() {
+  vi.stubGlobal("requestAnimationFrame", (next: FrameRequestCallback) => ((frame = next), 1));
+  vi.stubGlobal("cancelAnimationFrame", () => undefined);
+  vi.stubGlobal("document", { addEventListener: vi.fn(), removeEventListener: vi.fn() });
+  const story = { busy: false, op: vi.fn(async () => true), opFrom: vi.fn(), undo: vi.fn(), redo: vi.fn(), reload: vi.fn() };
+  const render = { job: null, starting: false, error: null, previewVersion: 0, hasPreview: false, needsVideoTools: false, clearError: vi.fn() };
+  const props = { story, project, timeline, dataDirectory: null, onOpenShot: vi.fn(), render } as unknown as Parameters<typeof MixerTab>[0];
+  return mountHook(() => MixerTab(props) as El);
+}
 
 describe("the Timeline while the film plays", () => {
   it("ten renders a second hand every block the props it already has", async () => {
-    let frame: FrameRequestCallback = () => undefined;
-    vi.stubGlobal("requestAnimationFrame", (next: FrameRequestCallback) => ((frame = next), 1));
-    vi.stubGlobal("cancelAnimationFrame", () => undefined);
-    vi.stubGlobal("document", { addEventListener: vi.fn(), removeEventListener: vi.fn() });
-    const story = { busy: false, op: vi.fn(async () => true), opFrom: vi.fn(), undo: vi.fn(), redo: vi.fn(), reload: vi.fn() };
-    const render = { job: null, starting: false, error: null, previewVersion: 0, hasPreview: false, needsVideoTools: false, clearError: vi.fn() };
-    const props = { story, project, timeline, dataDirectory: null, onOpenShot: vi.fn(), render } as unknown as Parameters<typeof MixerTab>[0];
-    const screen = mountHook(() => MixerTab(props) as El);
+    const screen = openMixer();
 
     const line = () => all(screen.now, Timeline)[0].props as unknown as TimelineProps;
     const blocks = () =>
@@ -77,6 +86,28 @@ describe("the Timeline while the film plays", () => {
     blocks().forEach((now, i) => {
       for (const name of Object.keys(now)) expect(now[name], `block ${i}: ${name}`).toBe(before[i][name]);
     });
+    screen.unmount();
+  });
+
+  it("a block is drawn again only for new props, and its picture is the small one", () => {
+    const block = TimelineClip as unknown as { $$typeof: symbol; compare: unknown; type: ComponentType<TimelineClipProps> & ((props: TimelineClipProps) => El) };
+    expect(block.$$typeof).toBe(Symbol.for("react.memo"));
+    expect(block.compare).toBeNull();
+    const screen = openMixer();
+    const { projectId, lanes } = all(screen.now, Timeline)[0].props as unknown as TimelineProps;
+    const noop = () => undefined;
+    const drawn = mountHook(() =>
+      block.type({ projectId, model: lanes[0].clips[0], laneLabel: "", pxPerSecond: 40, selected: false, onSelect: noop, onCommit: noop, onRelink: noop, onKeyDown: noop }));
+    expect(all(drawn.now, ProjectImage).map((el) => el.props)).toEqual([expect.objectContaining({ rel: "media/a.png", thumb: 128 })]);
+    screen.unmount();
+  });
+
+  it("names the files that could not be read, as the film's own player does", () => {
+    film.failed = ["media/a.mp4"];
+    const screen = openMixer();
+    expect(all(screen.now, RoughCutFailed).map((el) => el.props.failed)).toEqual([["media/a.mp4"]]);
+    expect(renderToStaticMarkup(<RoughCutFailed failed={film.failed} />)).toContain("could not be read");
+    expect(renderToStaticMarkup(<RoughCutFailed failed={[]} />)).toBe("");
     screen.unmount();
   });
 

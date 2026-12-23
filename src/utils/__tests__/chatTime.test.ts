@@ -108,7 +108,7 @@ describe("formatters are kept (PF-4)", () => {
   afterEach(() => Object.assign(Intl, { DateTimeFormat, RelativeTimeFormat }));
 
   it("a long chat list builds one formatter per locale and options, not one per row", () => {
-    const now = at(2026, 11, 20, 12, 0); // the 17 days before it cross no clock change
+    const now = at(2026, 11, 5, 12, 0); // the 17 days before it cross a clock change in many zones
     const built = { dates: 0, relative: 0 };
     Object.assign(Intl, {
       DateTimeFormat: class extends DateTimeFormat {
@@ -147,11 +147,19 @@ describe("formatters are kept (PF-4)", () => {
   it("follows a computer that changes time zone while the app is open", () => {
     const zone = process.env.TZ;
     const noon = Date.UTC(2026, 6, 1, 12, 0);
+    const winter = Date.UTC(2026, 0, 15, 12, 0);
     try {
       process.env.TZ = "Europe/London";
       expect(formatClock(noon, "en-GB", noon)).toBe("13:00");
       process.env.TZ = "Asia/Tokyo";
       expect(formatClock(noon, "en-GB", noon)).toBe("21:00");
+      // Two zones with one offset in winter and two in summer.
+      process.env.TZ = "America/Denver";
+      expect(formatClock(winter, "en-GB", winter)).toBe("05:00");
+      expect(formatClock(noon, "en-GB", noon)).toBe("06:00");
+      process.env.TZ = "America/Phoenix";
+      expect(formatClock(noon, "en-GB", noon)).toBe("05:00");
+      expect(formatFullTime(noon, "en-GB")).toContain("05:00:00");
     } finally {
       if (zone === undefined) delete process.env.TZ;
       else process.env.TZ = zone;

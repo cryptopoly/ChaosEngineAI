@@ -21,7 +21,7 @@ import {
   type CutPiece,
   type MarkerState,
 } from "./roughCutLogic";
-import { RoughCutStage } from "./RoughCutStage";
+import { RoughCutFailed, RoughCutStage } from "./RoughCutStage";
 import { LOAD_AHEAD_S, useRoughCut } from "./useRoughCut";
 
 export interface RoughCutPlayerProps {
@@ -268,14 +268,7 @@ export function RoughCutPlayer({ project, timeline, quality, onClose }: RoughCut
             })}
           </p>
         ) : null}
-        {player.load.failed.length > 0 ? (
-          <p className="callout warning" role="alert">
-            {t("board.preview.failed", {
-              defaultValue: "{n, plural, one {# file could not be read; its part plays blank or silent.} other {# files could not be read; their parts play blank or silent.}}",
-              n: player.load.failed.length,
-            })}
-          </p>
-        ) : null}
+        <RoughCutFailed failed={player.load.failed} />
         {player.silent ? (
           <p className="muted-text rough-cut__note">{t("board.preview.noSound", { defaultValue: "This window cannot play sound, so the rough cut plays without it." })}</p>
         ) : null}

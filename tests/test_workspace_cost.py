@@ -29,6 +29,15 @@ class WorkspaceCostTests(unittest.TestCase):
         self.assertEqual(answer["server"]["requestsServed"], answer["runtime"]["requestsServed"])
 
     def test_memory_and_processes_are_read_without_starting_a_program(self) -> None:
+        from backend_service.helpers import hardware_class
+
+        for case, limit in (("a Mac whose GPU limit is known", (64.0, 51.8)), ("one where it cannot be read", None)):
+            with self.subTest(case), mock.patch.object(hardware_class, "_read_metal_working_set_gb", return_value=limit):
+                hardware_class.reset_metal_cache()
+                self.addCleanup(hardware_class.reset_metal_cache)
+                self.poll_starts_no_program()
+
+    def poll_starts_no_program(self) -> None:
         import subprocess
 
         started: list[str] = []

@@ -4,7 +4,7 @@
  * what it keeps as an op. Built on the storyboard client's `request`, so errors arrive as `StoryboardApiError`.
  */
 import { request } from "../../../../api/storyboard";
-import type { StoryboardCandidateEstimate, StoryboardCandidateJob, WaitingModel } from "../../../../types";
+import type { StoryboardCandidateEstimate, StoryboardCandidateJob, TooLarge, WaitingModel } from "../../../../types";
 
 const base = (projectId: string) => `/api/storyboard/projects/${encodeURIComponent(projectId)}`;
 /** A writer's answer can take a while on a large model. */
@@ -23,6 +23,8 @@ export interface CandidatePrice {
   missing?: string[];
   /** The picture model on the disk that waits for its engine, when that is why none can run. */
   waiting?: WaitingModel | null;
+  /** The film's own picture model is probably too large for this computer. */
+  tooLarge?: TooLarge | null;
 }
 
 export interface WriterText {

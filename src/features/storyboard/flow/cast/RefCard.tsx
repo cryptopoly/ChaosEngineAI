@@ -10,6 +10,7 @@ import type { StoryboardProject, StoryboardReference } from "../../../../types";
 import { IN_EVERY_SHOT } from "../../../../types/storyboard";
 import { isEmptyReference, isInEveryShot } from "../../castLock";
 import { ProjectImage } from "../../ProjectMedia";
+import { CandidateModelNote } from "../../WaitingModelHelp";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { describeReference } from "../style/candidatesApi";
 import { ImageIcon, UploadIcon, UserIcon, WarnIcon } from "../style/FlowIcons";
@@ -167,6 +168,7 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
             ) : null}
           </div>
           <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} waiting={job.price?.waiting} onOpenAppTab={onOpenAppTab} />
+          <CandidateModelNote job={job} />
           {full ? <Callout tone="warn">{t("flow.style.full", { defaultValue: "This one keeps up to 40 pictures. Clear the others first." })}</Callout> : null}
           {job.error && !job.price?.waiting ? <Callout tone="error">{job.error}</Callout> : null}
           {drop.problem ? <Callout tone="error">{drop.problem}</Callout> : null}

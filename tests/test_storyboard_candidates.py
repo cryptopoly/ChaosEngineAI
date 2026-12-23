@@ -24,6 +24,7 @@ from fastapi.testclient import TestClient
 import backend_service.app  # noqa: F401  (loads the routes package, so routes.images can be patched)
 from backend_service.storyboard import automatic, batch_turn, candidate_make, candidates, planner_cast
 from backend_service.storyboard.candidates import CandidateRequest
+from backend_service.storyboard.models import RunAnyway
 from backend_service.storyboard.ops import OpError
 from backend_service.storyboard.planner import PlanError
 from tests.storyboard_fixtures import StoreCase, on_computer, png
@@ -283,6 +284,15 @@ class RealMakerTests(StoreCase):
         slot.assert_called_once_with("image", "storyboard", "Film: Elara pictures", batch="cj_1")
         self.assertEqual((info["model"], info["seed"], info["seconds"]), ("FLUX 3 Klein", 77, 20.0))  # no load
         self.assertTrue(Path(path).is_file())
+        self.assertFalse(body.runAnyway)
+        yes = RunAnyway(kind="image", model="flux3", width=768, height=1024)
+        for size, model, wanted in (((768, 1024), "flux3", True), ((1024, 1024), "flux3", False), ((768, 1024), "other", False)):
+            with mock.patch("backend_service.mcp_bridge.tools._recommended", return_value={}), \
+                    mock.patch("backend_service.helpers.job_queue.HEAVY_JOBS.slot", return_value=nullcontext()), \
+                    mock.patch("backend_service.routes.images._generate_image_locked", side_effect=fake_generate):
+                candidate_make.real_maker(SimpleNamespace(), p, "cj_1", "L", {**MFLUX, "id": model}, self.folder(p), yes)(
+                    "an elf", [], 1, *size)
+            self.assertIs(sent["body"].runAnyway, wanted, (size, model))
 
 
 class ShotStillTests(CandidateCase):
@@ -589,9 +599,15 @@ class RouteTests(unittest.TestCase):
     def test_make_watch_list_and_pick(self):
         style = self.op("add_reference", kind="style", description="puppets")["project"]["references"]["styles"][0]["id"]
         price = self.get(f"{self.url}/estimate?refId={style}&count=6")
-        self.assertEqual((price["count"], price["width"], price["references"]), (6, 1024, []))
-        job = self.post(self.url, {"refId": style, "count": 2})["job"]
+        self.assertEqual((price["count"], price["width"], price["references"], price["tooLarge"]), (6, 1024, [], None))
+        with mock.patch("backend_service.mcp_bridge.models.too_large_model", return_value={"needGb": 40.0, "usableGb": 12.0}) as large:
+            self.assertEqual(self.get(f"{self.url}/estimate?refId={style}&count=1")["tooLarge"]["needGb"], 40.0)
+        self.assertEqual(large.call_args.args[1:], ("image", "flux3"))
+        yes = {"kind": "image", "model": "flux3", "width": 1024, "height": 576, "seconds": 0.0}
+        job = self.post(self.url, {"refId": style, "count": 2, "runAnyway": yes})["job"]
         self.assertTrue(job["id"].startswith("cj_"))
+        self.assertEqual(job["runAnyway"], yes)
+        self.assertEqual(candidate_make.real_maker.call_args.args[-1].model_dump(), yes)
         done = self.wait(job["id"])
         self.assertEqual((done["state"], len(done["made"])), ("done", 2))
         self.assertEqual([j["id"] for j in self.get(self.url)["jobs"]], [job["id"]])

@@ -11,6 +11,7 @@ import { storyboardOps } from "../../../api";
 import { PaletteSwatches } from "../PaletteSwatches";
 import { ReferenceImagePicker } from "../ReferenceImagePicker";
 import { StyleUseField } from "../StyleUseField";
+import { CandidateModelNote } from "../WaitingModelHelp";
 import { useRefWords } from "./cast/useRefWords";
 import type { FlowStepProps } from "./stepProps";
 import { describeError, useWriter, useWriterOff } from "./style/useWriter";
@@ -144,6 +145,7 @@ export function StyleStep({ story, project, deps, onTab }: FlowStepProps) {
         {noWords ? <p className="muted-text">{t("flow.style.wordsFirst", { defaultValue: "Write the style first, or let the writer do it." })}</p> : null}
         {full ? <Callout tone="warn">{t("flow.style.full", { defaultValue: "This one keeps up to 40 pictures. Clear the others first." })}</Callout> : null}
         <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} waiting={job.price?.waiting} onOpenAppTab={deps.onOpenAppTab} />
+        <CandidateModelNote job={job} />
         {job.error && !job.price?.waiting ? <Callout tone="error">{job.error}</Callout> : null}
         {problem ? <Callout tone="error">{problem}</Callout> : null}
         {drop.problem ? <Callout tone="error">{drop.problem}</Callout> : null}

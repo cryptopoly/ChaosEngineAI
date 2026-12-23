@@ -11,6 +11,7 @@ import { HAS_OWN_BANNER } from "../../components/EngineMissingNotice";
 import { engineMissingText, engineStatusText } from "../../components/studio/engineText";
 import type { StoryboardEstimate } from "../../api/storyboard";
 import type { TooLarge, WaitingModel } from "../../types";
+import type { UseCandidateJob } from "./flow/style/useCandidateJob";
 import type { ProjectAppTab } from "./ProjectShell";
 import type { UseStoryboardResult } from "./useStoryboard";
 
@@ -90,10 +91,31 @@ export function tooLargeText({ needGb, usableGb }: TooLarge, name?: string | nul
   return name ? named(name, text) : text;
 }
 
+/** The Studios' "Run anyway" for one run with a model that is probably too large. */
+function RunAnywayTick({ checked, onChange }: { checked: boolean; onChange: (yes: boolean) => void }) {
+  const { t } = useTranslation("studio");
+  return (
+    <label className="check-row">
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      {t("estimate.dangerAck", { defaultValue: "Run anyway. I accept that the backend may crash." })}
+    </label>
+  );
+}
+
+/** The same warning on the Style and Cast steps, whose pictures are made with the film's own model. */
+export function CandidateModelNote({ job: { price, runAnyway } }: { job: Pick<UseCandidateJob, "price" | "runAnyway"> }) {
+  if (!price?.tooLarge) return null;
+  return (
+    <div className="callout warning" role="note">
+      <p>{tooLargeText(price.tooLarge, price.modelName)}</p>
+      <RunAnywayTick checked={runAnyway.accepted} onChange={runAnyway.accept} />
+    </div>
+  );
+}
+
 /** On a step's own card: why its Make is off (`reason`), with the button that helps, or that the chosen model is probably
  * too large, with the Studios' "Run anyway": without it the check before each run can still stop it. */
 export function StepModelNote({ estimate, kind, reason, onOpenAppTab, runAnyway }: { estimate: StoryboardEstimate | null | undefined; kind: "image" | "video"; reason: string | null; onOpenAppTab?: OpenAppTab; runAnyway?: UseStoryboardResult["runAnyway"] }) {
-  const { t } = useTranslation("studio");
   const waiting = estimate?.waiting?.[kind];
   const large = estimate?.tooLarge?.[kind];
   const text = reason ?? (large ? tooLargeText(large, kind === "image" ? estimate?.imageModel : estimate?.videoModel) : null);
@@ -102,12 +124,7 @@ export function StepModelNote({ estimate, kind, reason, onOpenAppTab, runAnyway 
     <div className="callout warning" role="note">
       <p>{text}</p>
       {waiting ? <div><WaitingModelHelp model={waiting} kind={kind} onOpenAppTab={onOpenAppTab} /></div> : null}
-      {runAnyway && !reason ? (
-        <label className="check-row">
-          <input type="checkbox" checked={runAnyway.accepted(kind)} onChange={(event) => runAnyway.accept(kind, event.target.checked)} />
-          {t("estimate.dangerAck", { defaultValue: "Run anyway. I accept that the backend may crash." })}
-        </label>
-      ) : null}
+      {runAnyway && !reason ? <RunAnywayTick checked={runAnyway.accepted(kind)} onChange={(yes) => runAnyway.accept(kind, yes)} /> : null}
     </div>
   );
 }

@@ -58,10 +58,14 @@ def list_candidate_jobs(project_id: str) -> dict[str, Any]:
 def price_candidates(request: Request, project_id: str, refId: str = Query(..., max_length=64),
                      count: int = Query(candidates.DEFAULT_COUNT, ge=1, le=candidates.MAX_A_GO),
                      model: str | None = Query(None, max_length=200)) -> dict[str, Any]:
-    """The model, size, reference pictures and time a job would use, without starting it."""
+    """The model, size, reference pictures and time a job would use, without starting it; ``tooLarge`` (``{needGb,
+    usableGb}``) when that model is probably too large for this computer."""
+    from backend_service.mcp_bridge.models import too_large_model
+
     shared = _shared()
     project = shared._guard(shared.get_store().load, project_id)
-    return shared._guard(candidates.price, request, project, refId, count, model)
+    answer = shared._guard(candidates.price, request, project, refId, count, model)
+    return {**answer, "tooLarge": too_large_model(request.app.state.chaosengine, "image", answer["model"])}
 
 
 @router.get("/api/storyboard/projects/{project_id}/candidates/{job_id}")

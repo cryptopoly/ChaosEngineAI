@@ -176,12 +176,12 @@ class RequestNotUsable(RuntimeError):
 
 
 class ContextFull(RequestNotUsable):
-    """The engine refused the request because it is longer than the context, before it wrote anything. ``over``: how
-    many times longer, by the engine's own count (twice when it does not say)."""
+    """The engine refused the request because it is longer than the context, before it wrote anything. ``excess``: how
+    many tokens too many, when the engine says it."""
 
-    def __init__(self, message: str, over: float = 2.0) -> None:
+    def __init__(self, message: str, excess: int | None = None) -> None:
         super().__init__(message)
-        self.over = over
+        self.excess = excess
 
 
 def llama_error(detail: str, fallback: str) -> RuntimeError:
@@ -191,7 +191,7 @@ def llama_error(detail: str, fallback: str) -> RuntimeError:
         error = json.loads(detail).get("error") or {}
         if error.get("type") == "exceed_context_size_error":
             prompt_tokens, context = error.get("n_prompt_tokens"), error.get("n_ctx")
-            return ContextFull(message, prompt_tokens / context) if prompt_tokens and context else ContextFull(message)
+            return ContextFull(message, prompt_tokens - context if prompt_tokens and context else None)
     except (ValueError, AttributeError, TypeError):
         pass
     return RuntimeError(message)

@@ -342,9 +342,9 @@ def system_prompt_with_documents(state: Any, request: GenerateRequest, session: 
     """The system prompt with what the chat's documents say about the message before it, and where that stands in them
     (without the state lock: the search reads files and may run a model)."""
     effective_system_prompt = _compose_chat_system_prompt(request.systemPrompt, profile.thinking_mode)
-    for passages in (5, 2, 1):  # fewer when they would take more than half of the context
+    for passages in (5, 2, 1):  # fewer when they would take more than two thirds of the context
         doc_context, citations = state._retrieve_session_context(session["id"], request.prompt, passages)
-        if _estimate_tokens(doc_context) <= profile.context_tokens // 2:
+        if _estimate_tokens(doc_context) <= profile.context_tokens * 2 // 3:
             break
     if doc_context:
         rag_preamble = (

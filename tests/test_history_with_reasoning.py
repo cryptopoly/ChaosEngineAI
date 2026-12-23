@@ -88,9 +88,9 @@ class HistoryTokenWindowTests(unittest.TestCase):
         history = _build_history_with_reasoning(messages, preserve_reasoning=False, token_budget=None)
         self.assertEqual(len(history), 6)
 
-    def window(self, messages, budget, prompt="next"):
+    def window(self, messages, budget, reply_tokens=0):
         return [(m["role"], m["text"]) for m in _build_history_with_reasoning(
-            messages, preserve_reasoning=False, token_budget=budget, prompt=prompt)]
+            messages, preserve_reasoning=False, token_budget=budget, reply_tokens=reply_tokens)]
 
     def test_windows_oldest_turns_out(self):
         # Each 30-char text ~= 11 estimated tokens, and 5 for its place in the template: 32 keeps the 2 newest.
@@ -117,7 +117,21 @@ class HistoryTokenWindowTests(unittest.TestCase):
         messages = [{"role": "user", "text": "Who are you?"}, {"role": "assistant", "text": "A model."},
                     *[{"role": "user", "text": "q" * 300}] * 5]
         self.assertEqual([len(text) for _role, text in self.window(messages, 150)], [12, 8, 300])
-        self.assertEqual([len(text) for _role, text in self.window(messages, 50, prompt="q" * 300)], [12, 8])
+        answered = [*messages, {"role": "assistant", "text": "Noted."}]
+        self.assertEqual([len(text) for _role, text in self.window(answered, 260)], [12, 8, 300, 6])  # it fits twice
+
+    def test_a_message_without_an_answer_that_would_fit_in_the_room_of_the_reply_is_shortened(self):
+        """The model has read it, with the question after it."""
+        messages = [{"role": "user", "text": "My name is Ada."}, {"role": "assistant", "text": "Hello Ada!"},
+                    {"role": "user", "text": "z" * 600}, {"role": "user", "text": "How many?"},
+                    {"role": "assistant", "text": "600."}]
+        for reply_tokens in (0, 100):
+            self.assertEqual([len(text) for _role, text in self.window(messages, 80, reply_tokens)], [15, 10, 9, 4])
+        first, *rest = self.window(messages, 80, 150)
+        self.assertEqual(rest, [("user", "How many?"), ("assistant", "600.")])
+        self.assertRegex(first[1], r"^z{40,}\n\[…\]\nz{40,}$")
+        # With little room left a few words of it would say nothing: the turns before it stay instead.
+        self.assertEqual([len(text) for _role, text in self.window(messages, 40, 500)], [15, 10, 9, 4])
 
     def test_the_newest_reply_is_shortened_when_it_does_not_fit(self):
         messages = [{"role": "user", "text": "Tell me a story."},

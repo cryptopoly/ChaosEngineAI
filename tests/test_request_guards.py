@@ -311,8 +311,8 @@ class ContextOverflowStatusTests(unittest.TestCase):
         self.assertIsInstance(error, RequestNotUsable)
         self.assertIsInstance(error, RuntimeError)
         self.assertIn("9000", str(error))
-        self.assertAlmostEqual(error.over, 9000 / 4096)
-        self.assertEqual(llama_error('{"error": {"type": "exceed_context_size_error"}}', "x").over, 2)
+        self.assertEqual(error.excess, 9000 - 4096)
+        self.assertIsNone(llama_error('{"error": {"type": "exceed_context_size_error"}}', "x").excess)
 
     def test_other_errors_stay_runtime_errors(self) -> None:
         from backend_service.helpers.request_guards import RequestNotUsable, llama_error

@@ -86,9 +86,10 @@ def _estimate_tokens(text: str) -> int:
     An ASCII character counts a third, a digit 1 and a third (many tokenizers give every digit a token, and the spaces
     and commas between numbers one each), any other character half for each byte UTF-8 needs beyond the first: a
     Cyrillic letter 1/2, a Chinese or Thai one 1. Against the most tokens that one of six current tokenizers makes of
-    it, that is 1.2 to 1.5 times for English, German, code, Chinese, Japanese and Russian, 0.9 to 1.2 for JSON and
-    numbers. It is too low (about half) for emoji alone and for Greek, Hebrew, Tamil or Georgian with a tokenizer that
-    hardly knows them: see ``SentThread.cut``.
+    it, that is 1.0 to 1.7 times for English, German, code, Chinese, Japanese, Thai, Arabic and Russian, 0.8 to 1.2 for
+    JSON, tables, numbers, Hindi and Polish. It is too low for base64 (2/3), for emoji alone, long runs of random
+    letters or signs, Greek, Hebrew and Georgian (about half), and for Armenian and Lao (a third): see
+    ``SentThread.cut``.
     """
     data = text.encode("utf-8", "surrogatepass")
     digits = len(data) - len(data.translate(None, _DIGITS))
@@ -194,7 +195,7 @@ def _build_history_with_reasoning(
     *,
     preserve_reasoning: bool,
     token_budget: int | None = None,
-    prompt: str | None = None,
+    reply_tokens: int = 0,
 ) -> list[dict[str, Any]]:
     """Project a session's stored messages into the history list passed to the
     inference layer.
@@ -212,11 +213,12 @@ def _build_history_with_reasoning(
     plus the NEWEST conversation turns that fit the budget (estimated, no
     tokenizer), dropping the oldest. This bounds prompt growth across a long
     chat, which an engine refuses once it is longer than the context. A user
-    message without an answer (`prompt`, the new message, follows the last
-    one) is left out when it does not fit, and the turns before it stay. The
-    newest reply, and the question of the oldest reply kept, are shortened
-    instead: the model knows what it said last, and the window begins with the
-    user, as many chat templates ask. ``None`` disables windowing.
+    message that another one follows (it got no answer) is left out when it
+    would not fit even with the room of the reply (`reply_tokens`), and the
+    turns before it stay. The newest reply, and the oldest message kept of the
+    user, are shortened instead: the model knows what it said last, and the
+    window begins with the user, as many chat templates ask. ``None`` disables
+    windowing.
     """
     history: list[dict[str, Any]] = []
     for message in messages:
@@ -243,15 +245,15 @@ def _build_history_with_reasoning(
     left = token_budget - sum(_estimate_tokens(m["text"]) + _MESSAGE_TOKENS for m in system_msgs)
     kept_tail: list[dict[str, Any]] = []
     has_reply = False
-    after: dict[str, Any] = {"role": "user", "text": prompt}
+    after: dict[str, Any] = {"role": "user"}
     for message in reversed(convo):
         unanswered = message["role"] == after["role"] == "user"
-        again = unanswered and message["text"] == after["text"]  # the same message sent again counts once
+        again = unanswered and message["text"] == after.get("text")  # the same message sent again counts once
         after = message
         cost = _estimate_tokens(message["text"]) + _MESSAGE_TOKENS
-        if again or (unanswered and cost > left):
-            continue
         fits = cost <= left
+        if again or (unanswered and not fits and (cost > left + reply_tokens or left < _MIN_PART_TOKENS)):
+            continue
         if not fits:
             if message["role"] != "user" and (has_reply or left < _MIN_PART_TOKENS):
                 break

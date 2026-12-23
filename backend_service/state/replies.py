@@ -233,27 +233,47 @@ class SentThread:
                  system_prompt: str | None, tool_tokens: int = 0) -> None:
         self._messages, self._new = messages, prompt
         self._max_tokens, self._system_prompt, self._tool_tokens = max_tokens, system_prompt, tool_tokens
+        self._context_tokens = context_tokens
         self._fit(context_tokens)
 
     def _fit(self, context_tokens: int, added: int = 0) -> None:
+        def room(prompt: str, reply_tokens: int) -> int:
+            return _history_token_budget(
+                context_tokens=context_tokens, max_tokens=reply_tokens, system_prompt=self._system_prompt,
+                prompt=prompt, tool_tokens=self._tool_tokens + added)
+
+        # The user sees the messages just before this one as sent: they go with it when they fit, whatever that leaves
+        # for the reply.
+        earlier, waiting, prompt = list(self._messages), [], self._new
+        while earlier and earlier[-1].get("role") == "user":
+            more = [earlier.pop(), *waiting]
+            joined = with_unanswered_joined(more, self._new)[1]
+            if room(joined, 0) > 1:
+                waiting, prompt = more, joined
+        left = room(prompt, self._max_tokens)
         window = _build_history_with_reasoning(
-            self._messages, prompt=self._new,
+            earlier, token_budget=left, reply_tokens=room(prompt, 0) - left,
             # Don't replay prior <think> reasoning: upstream chat templates (Qwen3 / DeepSeek-R1) strip it, and
             # re-feeding it bloats the prompt every turn.
-            preserve_reasoning=False,
-            token_budget=_history_token_budget(
-                context_tokens=context_tokens, max_tokens=self._max_tokens, system_prompt=self._system_prompt,
-                prompt=self._new, tool_tokens=self._tool_tokens + added))
-        self.history, self.prompt = with_unanswered_joined(window, self._new)
+            preserve_reasoning=False)
+        self.history, self.prompt = with_unanswered_joined(window, prompt)
 
-    def cut(self, over: float, since: list[dict[str, Any]] | None = None) -> bool:
-        """Leave out more, for an engine that counted ``over`` times its context: the estimate was that much too low for
-        this text. ``since``: what a reply with tools has added to the thread. False when nothing is left to leave out."""
+    def cut(self, excess: int | None, since: list[dict[str, Any]] | None = None) -> bool:
+        """Leave out more, for an engine that counted ``excess`` tokens more than its context holds: the estimate was too
+        low for this text. ``since``: what a reply with tools has added to the thread. False when nothing is left to
+        leave out.
+
+        What stays may be just the part that holds more than estimated (the newest messages are in another script). So
+        twice the excess goes, but never more than leaves a third of the context, which fits whatever the text is: a
+        token is at least one byte, and an estimated token at most three (nearly four in Syriac, Thaana and N'Ko, which
+        the room kept for the reply makes up for)."""
         if not self.history and self.prompt == self._new:
             return False
         added = sum(_estimate_tokens(f"{m.get('text')}{m.get('tool_calls') or ''}") for m in since or ())
         texts = [self._system_prompt or "", self.prompt, *(m["text"] for m in self.history)]
-        self._fit(int((sum(map(_estimate_tokens, texts)) + self._tool_tokens + added) / over), added)
+        third = self._context_tokens // 3
+        sent = sum(map(_estimate_tokens, texts)) + self._tool_tokens + added
+        self._fit(third if excess is None else max(third, sent - 2 * excess), added)
         return True
 
     def asking(self, generate: Callable[..., Any]) -> Callable[..., Any]:
@@ -273,7 +293,7 @@ class SentThread:
             try:
                 return send()
             except ContextFull as exc:
-                if not self.cut(exc.over, since):
+                if not self.cut(exc.excess, since):
                     raise
                 return send()
 
@@ -283,12 +303,14 @@ class SentThread:
         """The same for a streamed reply without tools."""
         def ask(*, prompt: str, history: list[dict[str, Any]], **rest: Any) -> Iterator[Any]:
             chunks = generate(prompt=self.prompt, history=self.history, **rest)
+            first = []
             try:
-                first = [next(chunks)]  # a refusal comes before it
-            except StopIteration:
-                return
+                for chunk in chunks:
+                    first.append(chunk)
+                    if chunk.text or chunk.reasoning:  # a refusal comes before the first word
+                        break
             except ContextFull as exc:
-                if not self.cut(exc.over):
+                if not self.cut(exc.excess):
                     raise
                 first, chunks = [], generate(prompt=self.prompt, history=self.history, **rest)
             yield from first

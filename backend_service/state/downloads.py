@@ -793,7 +793,7 @@ def delete_model_file(state: ChaosEngineState, repo: str, model_file: str) -> di
     if not (finished or unfinished):
         return delete_download(state, repo)
     if process is not None:
-        _stop_process(process)
+        stop_process(process, wait_s=KILL_AFTER_S)
 
     with state._lock:
         try:

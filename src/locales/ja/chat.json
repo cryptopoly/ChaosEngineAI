@@ -246,7 +246,17 @@
     },
     "loadingModel": "{name} を読み込み中...",
     "messageDeleted": "メッセージを削除しました",
-    "messageNotRestored": "メッセージを元に戻せませんでした。"
+    "messageNotRestored": "メッセージを元に戻せませんでした。",
+    "failed": {
+      "update": null,
+      "delete": null,
+      "noModel": null,
+      "deleteMessage": null,
+      "variant": null,
+      "delve": null,
+      "fork": null,
+      "upload": null
+    }
   },
   "htmlChallenge": {
     "titlePlaceholder": "チャレンジタイトル",
@@ -686,6 +696,12 @@
   "replyFailed": {
     "silent": "モデルから長い間何も届かなかったため、返答を終了しました。",
     "cut": "返答が終わる前にバックエンドとの接続が切れました。",
-    "notSaved": "チャットを保存できません。ディスクがいっぱいの可能性があります。アプリを閉じる前に空き容量を増やしてください。"
+    "notSaved": "チャットを保存できません。ディスクがいっぱいの可能性があります。アプリを閉じる前に空き容量を増やしてください。",
+    "notSent": null,
+    "other": null,
+    "noModel": null,
+    "offline": null,
+    "offlineNotStarted": null,
+    "restartFailed": null
   }
 }

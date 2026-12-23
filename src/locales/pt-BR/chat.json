@@ -246,7 +246,17 @@
     },
     "loadingModel": "Carregando {name}...",
     "messageDeleted": "Mensagem excluída",
-    "messageNotRestored": "Não foi possível restaurar a mensagem."
+    "messageNotRestored": "Não foi possível restaurar a mensagem.",
+    "failed": {
+      "update": null,
+      "delete": null,
+      "noModel": null,
+      "deleteMessage": null,
+      "variant": null,
+      "delve": null,
+      "fork": null,
+      "upload": null
+    }
   },
   "htmlChallenge": {
     "titlePlaceholder": "Título do desafio",
@@ -686,6 +696,12 @@
   "replyFailed": {
     "silent": "O modelo ficou muito tempo sem enviar nada, então a resposta foi encerrada.",
     "cut": "A conexão com o backend foi fechada antes de a resposta terminar.",
-    "notSaved": "Não é possível salvar suas conversas. O disco pode estar cheio. Libere espaço antes de fechar o aplicativo."
+    "notSaved": "Não é possível salvar suas conversas. O disco pode estar cheio. Libere espaço antes de fechar o aplicativo.",
+    "notSent": null,
+    "other": null,
+    "noModel": null,
+    "offline": null,
+    "offlineNotStarted": null,
+    "restartFailed": null
   }
 }

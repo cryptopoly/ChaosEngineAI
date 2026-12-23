@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { chatErrorText } from "../features/chat/chatErrors";
+import { refusalText, sortAttachments } from "../features/chat/chatAttachments";
 import { DraftText } from "../features/chat/draftText";
 import { ChatTurns, shownBusyChat, type ChatTurn } from "../features/chat/chatTurns";
 import {
@@ -23,14 +23,12 @@ import {
   upsertSession,
   sortSessions,
   titleFromPrompt,
-  syncRuntime,
 } from "../utils";
 import {
   loadedModelMatchesRuntimeProfile,
   resolveChatRuntimeProfile,
 } from "../utils/chatRuntime";
 import { appConfirm } from "../utils/appConfirm";
-import { CHAT_IMAGE_TYPES } from "../utils/chatImageTypes";
 import { readKvStrategyOverride } from "../features/chat/kvStrategyOverride";
 import { putMessageBack } from "../features/chat/messageUndo";
 import { useOpenChatMessages } from "../features/chat/openChat";
@@ -43,11 +41,15 @@ import {
   rollbackOptimisticTurn,
 } from "../features/chat/optimisticTurns";
 import { readReasoningEffort } from "../features/chat/reasoningEffort";
-import { readSamplerOverrides, samplerPayload } from "../features/chat/samplerOverrides";
+import { readSamplerOverrides } from "../features/chat/samplerOverrides";
 import { readTemperatureOverride } from "../features/chat/temperatureOverride";
-import { upsertPlan, applyToolProgress, upsertToolCall } from "../features/chat/studioChat";
 import { readChatSkillsEnabled } from "../features/chat/skillsChat";
 import { useDetachedTurn } from "../features/chat/detachedTurn";
+import { offlineChat, offlineReplyText } from "../features/chat/offlineReply";
+import { patchLastAssistant, streamHandlers, turnErrorText } from "../features/chat/streamHandlers";
+import {
+  isLoaded, loadRequest, streamPayload, turnModel, type ChatOverrides, type LoadModelRequest,
+} from "../features/chat/turnPayload";
 import type {
   ChatMessage,
   ChatSession,
@@ -55,14 +57,19 @@ import type {
   LaunchPreferences,
   LoadModelActionResult,
   ModelVariant,
-  TabId,
   UpdateSessionPayload,
   WarmModel,
   WorkspaceData,
 } from "../types";
 
-function readSamplerPayload(sessionId: string | null | undefined): Record<string, unknown> {
-  return samplerPayload(readSamplerOverrides(sessionId));
+function readOverrides(sessionId: string): ChatOverrides {
+  return {
+    temperature: readTemperatureOverride(sessionId),
+    reasoningEffort: readReasoningEffort(sessionId),
+    samplers: readSamplerOverrides(sessionId),
+    kvStrategy: readKvStrategyOverride(sessionId),
+    skills: readChatSkillsEnabled(sessionId),
+  };
 }
 
 export interface SendMessageOptions {
@@ -74,11 +81,6 @@ export interface SendMessageOptions {
 
 type RestoreMessagePayload = UpdateSessionPayload & { restoreMessage: { message: ChatMessage; before: string[] } };
 
-export const VOICE_CALL_PROMPT =
-  "You are talking with the user by voice and your reply will be read aloud. " +
-  "Answer in short, natural spoken sentences. Do not use markdown, lists, tables, code blocks or emoji " +
-  "unless the user asks for them.";
-
 export function useChat(
   workspace: WorkspaceData,
   setWorkspace: React.Dispatch<React.SetStateAction<WorkspaceData>>,
@@ -86,25 +88,7 @@ export function useChat(
   setBackendOnline: (online: boolean) => void,
   setError: (msg: string | null) => void,
   launchSettings: LaunchPreferences,
-  handleLoadModel: (payload: {
-    modelRef: string;
-    modelName?: string;
-    canonicalRepo?: string | null;
-    source?: string;
-    backend?: string;
-    path?: string;
-    nextTab?: TabId;
-    busyLabel?: string;
-    cacheBits?: number;
-    fp16Layers?: number;
-    fusedAttention?: boolean;
-    cacheStrategy?: string;
-    fitModelInMemory?: boolean;
-    contextTokens?: number;
-    speculativeDecoding?: boolean;
-    treeBudget?: number;
-    vision?: boolean;
-  }) => Promise<LoadModelActionResult>,
+  handleLoadModel: (payload: LoadModelRequest) => Promise<LoadModelActionResult>,
   defaultChatVariant: ModelVariant | null,
   launchCacheLabel: string,
   loadedModelCacheLabel: string,
@@ -185,38 +169,7 @@ export function useChat(
     setThreadTitleDraft((draft) => followTitle(draft, previous.title, activeTitle));
   }, [activeChatId, activeTitle]);
 
-  function sessionModelPayload(session?: ChatSession | null) {
-    if (session?.modelRef) {
-      return {
-        modelRef: session.modelRef,
-        modelName: session.model,
-        canonicalRepo: session.canonicalRepo ?? undefined,
-        source: session.modelSource ?? "catalog",
-        path: session.modelPath ?? undefined,
-        backend: session.modelBackend ?? "auto",
-      };
-    }
-    if (workspace.runtime.loadedModel) {
-      return {
-        modelRef: workspace.runtime.loadedModel.ref,
-        modelName: workspace.runtime.loadedModel.name,
-        canonicalRepo: workspace.runtime.loadedModel.canonicalRepo ?? undefined,
-        source: workspace.runtime.loadedModel.source,
-        path: workspace.runtime.loadedModel.path ?? undefined,
-        backend: workspace.runtime.loadedModel.backend,
-      };
-    }
-    if (defaultChatVariant) {
-      return {
-        modelRef: defaultChatVariant.id,
-        modelName: defaultChatVariant.name,
-        canonicalRepo: defaultChatVariant.repo,
-        source: "catalog",
-        backend: defaultChatVariant.backend,
-      };
-    }
-    return null;
-  }
+  const modelOf = (session: ChatSession | null | undefined) => turnModel(session, workspace.runtime.loadedModel, defaultChatVariant);
 
   function showMessages(sessionId: string, messages: ChatMessage[]) {
     setWorkspace((current) => ({
@@ -264,14 +217,14 @@ export function useChat(
         chatSessions: updateSessionCopy(current.chatSessions, session),
       }));
     } catch (actionError) {
-      setError(actionError instanceof Error ? actionError.message : "Failed to update thread.");
+      setError(actionError instanceof Error ? actionError.message : t("thread.failed.update", { defaultValue: "Failed to update thread." }));
     }
   }
 
   async function handleCreateSession() {
     const loaded = workspace.runtime.loadedModel;
     // The loaded model before the open thread's: with another one, the first message would swap models (SC-16).
-    const fallbackModel = sessionModelPayload(loaded ? null : activeChat);
+    const fallbackModel = modelOf(loaded ? null : activeChat);
     const localSession: ChatSession = {
       id: `draft-${Date.now()}`,
       title: "New chat",
@@ -385,7 +338,7 @@ export function useChat(
       }
       if (busySessionIds.includes(sessionId)) turns.stop(sessionId, endLoad); // nobody will read its reply
     } catch {
-      setError("Failed to delete session.");
+      setError(t("thread.failed.delete", { defaultValue: "Failed to delete session." }));
     }
   }
 
@@ -397,29 +350,12 @@ export function useChat(
   }
 
   async function loadThreadModel(session: ChatSession | undefined, profile: typeof activeRuntimeProfile) {
-    const modelSelection = sessionModelPayload(session);
+    const modelSelection = modelOf(session);
     if (!modelSelection) {
-      setError("Choose a model for this thread before loading it.");
+      setError(t("thread.failed.noModel", { defaultValue: "Choose a model for this thread before loading it." }));
       return;
     }
-    await handleLoadModel({
-      modelRef: modelSelection.modelRef,
-      modelName: modelSelection.modelName,
-      canonicalRepo: modelSelection.canonicalRepo,
-      source: modelSelection.source,
-      backend: modelSelection.backend,
-      path: modelSelection.path,
-      cacheBits: profile.cacheBits,
-      fp16Layers: profile.fp16Layers,
-      fusedAttention: profile.fusedAttention,
-      cacheStrategy: profile.cacheStrategy,
-      fitModelInMemory: profile.fitModelInMemory,
-      contextTokens: profile.contextTokens,
-      speculativeDecoding: profile.speculativeDecoding,
-      treeBudget: profile.treeBudget,
-      vision: profile.vision,
-      nextTab: "chat",
-    });
+    await handleLoadModel({ ...loadRequest(modelSelection, profile), nextTab: "chat" });
   }
 
   function handleCopyMessage(text: string) {
@@ -450,7 +386,7 @@ export function useChat(
     try {
       showSaved(await updateSession(chatId, { deleteMessage: id }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "The message was not deleted");
+      setError(err instanceof Error ? err.message : t("thread.failed.deleteMessage", { defaultValue: "The message was not deleted" }));
       return null;
     }
     return () => {
@@ -493,7 +429,7 @@ export function useChat(
         chatSessions: updateSessionCopy(current.chatSessions, updated),
       }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Variant generation failed");
+      setError(err instanceof Error ? err.message : t("thread.failed.variant", { defaultValue: "Variant generation failed" }));
     }
   }
 
@@ -510,7 +446,7 @@ export function useChat(
         chatSessions: updateSessionCopy(current.chatSessions, updated),
       }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Delve failed");
+      setError(err instanceof Error ? err.message : t("thread.failed.delve", { defaultValue: "Delve failed" }));
     }
   }
 
@@ -531,7 +467,7 @@ export function useChat(
       setActiveChatId(fork.id);
       setThreadTitleDraft(fork.title);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Fork failed");
+      setError(err instanceof Error ? err.message : t("thread.failed.fork", { defaultValue: "Fork failed" }));
     }
   }
 
@@ -557,27 +493,15 @@ export function useChat(
     await sendMessage(thread[again.question].text, { retry: { thread, index: again.question } });
   }
 
-  const DOC_EXTENSIONS = new Set([
-    "pdf", "txt", "md", "rst", "csv", "json", "yaml", "yml", "toml",
-    "py", "js", "ts", "tsx", "jsx", "rs", "go", "java", "c", "cpp",
-    "h", "hpp", "rb", "php", "swift", "kt", "html", "css", "sh",
-  ]);
-
   async function handleChatFileDrop(files: FileList) {
     if (!files?.length || !activeChat) return;
-    for (const file of Array.from(files)) {
+    const loaded = workspace.runtime.loadedModel;
+    // A GGUF loaded with Vision off keeps the image: the composer offers to reload with Vision on.
+    const visionOff = Boolean(loaded?.visionAvailable && !loaded.visionEnabled);
+    const { usable, refused } = sortAttachments(Array.from(files), loaded?.capabilities?.supportsVision !== false || visionOff);
+    if (refused.length > 0) setError(refusalText(refused, t));
+    for (const file of usable) {
       if (file.type.startsWith("image/")) {
-        const loaded = workspace.runtime.loadedModel;
-        // A GGUF loaded with Vision off keeps the image: the composer offers to reload with Vision on.
-        const visionOff = Boolean(loaded?.visionAvailable && !loaded.visionEnabled);
-        if (!CHAT_IMAGE_TYPES.includes(file.type) || (loaded?.capabilities?.supportsVision === false && !visionOff)) {
-          setError(`The loaded model cannot read ${file.name}`);
-          continue;
-        }
-        if (file.size > 10 * 1024 * 1024) {
-          setError("Image must be under 10MB");
-          continue;
-        }
         await new Promise<void>((resolve) => {
           const reader = new FileReader();
           reader.onload = () => {
@@ -588,15 +512,10 @@ export function useChat(
           reader.readAsDataURL(file);
         });
       } else {
-        const ext = (file.name.split(".").pop() ?? "").toLowerCase();
-        if (!DOC_EXTENSIONS.has(ext)) {
-          setError(`Unsupported file type: .${ext}`);
-          continue;
-        }
         try {
           await uploadSessionDocument(activeChat.id, file);
         } catch (err) {
-          setError(err instanceof Error ? err.message : "Upload failed");
+          setError(err instanceof Error ? err.message : t("thread.failed.upload", { defaultValue: "Upload failed" }));
         }
       }
     }
@@ -604,7 +523,7 @@ export function useChat(
   }
 
   /** Load the model a message needs. Stop ends the load, which then counts as not loaded, without an error. */
-  async function loadForTurn(turn: ChatTurn, payload: Parameters<typeof handleLoadModel>[0]) {
+  async function loadForTurn(turn: ChatTurn, payload: LoadModelRequest) {
     const load = handleLoadModel(payload);
     turn.loading = load;
     const result = await load;
@@ -620,36 +539,18 @@ export function useChat(
     if (!trimmed) return;
 
     const sendingSessionId = activeChat?.id ?? null;
-    const threadModel = sessionModelPayload(activeChat);
+    const threadModel = modelOf(activeChat);
     const { retry } = options;
     const fromComposer = !retry && !options.voice; // typed there, or dictated into it
     const messageId = newMessageId();
     // What waits in the composer goes with the message written there, not with one sent again.
     const pendingImagesSnapshot = retry ? [] : [...pendingImages];
-    const loadedIdentifiers = [
-      workspace.runtime.loadedModel?.ref,
-      workspace.runtime.loadedModel?.canonicalRepo,
-      workspace.runtime.loadedModel?.runtimeTarget,
-      workspace.runtime.loadedModel?.path,
-    ].filter(Boolean);
-    const threadIdentifiers = [threadModel?.modelRef, threadModel?.canonicalRepo, threadModel?.path].filter(Boolean);
-    const threadModelAlreadyLoaded =
-      threadIdentifiers.length > 0 &&
-      threadIdentifiers.some((identifier) => loadedIdentifiers.includes(identifier));
-    const shouldLoadThreadModel =
-      threadModel &&
-      (!workspace.runtime.loadedModel ||
-        !threadModelAlreadyLoaded ||
-        !activeRuntimeProfileMatchesLaunchSettings);
-    // Always show the user message immediately — even when a model
-    // preload is needed.  The assistant placeholder is added later
-    // when streaming actually begins.
-    const optimisticTurnAdded = Boolean(sendingSessionId);
+    const threadModelLoaded = isLoaded(threadModel, workspace.runtime.loadedModel);
     let streamStarted = false;
 
     // The turn never started (its model did not load, or the backend did not take the message): the message goes back
     // to the composer, before what was typed there meanwhile, and a retried reply back to its thread.
-    const takeBackTurn = (sessionId = optimisticTurnAdded ? sendingSessionId : null) => {
+    const takeBackTurn = (sessionId = sendingSessionId) => {
       if (retry) {
         if (sessionId) showMessages(sessionId, retry.thread);
         return;
@@ -666,66 +567,36 @@ export function useChat(
     setStoppedModel(null);
     setError(null);
 
-    if (optimisticTurnAdded && sendingSessionId) {
+    // The message shows at once, also while its model still has to load.
+    if (sendingSessionId) {
       appendOptimisticTurn(setWorkspace, sendingSessionId, trimmed, messageId, retry?.thread.slice(0, retry.index));
     }
 
     const { online: isOnline, startupError } = await ensureBackendAvailable(sendingSessionId ?? undefined);
 
     if (!isOnline) {
-      // Shown in the thread in place of a reply. It used to speak of "the desktop shell", "this local
-      // fallback" and "the FastAPI sidecar", which told a user nothing about what to do.
-      const offlineMessage = startupError
-        ? `The backend is not answering, so this message did not reach a model. It could not be restarted: ${startupError}`
-        : "The backend is not answering, so this message did not reach a model. Send it again when the notice at the top of the page has cleared.";
+      const reply = offlineReplyText(startupError, t);
       if (startupError) {
-        setError(`API service restart failed: ${startupError}`);
+        setError(t("replyFailed.restartFailed", { defaultValue: "API service restart failed: {error}", error: startupError }));
       }
       if (retry) {
         takeBackTurn();
-        if (!startupError) setError(offlineMessage);
-      } else if (optimisticTurnAdded && sendingSessionId) {
-        replaceOptimisticAssistant(setWorkspace, sendingSessionId, trimmed, messageId, offlineMessage);
+        if (!startupError) setError(reply); // a retry has no place for it in its thread
+      } else if (sendingSessionId) {
+        replaceOptimisticAssistant(setWorkspace, sendingSessionId, trimmed, messageId, reply);
         setActiveChatId(sendingSessionId);
       } else {
-        const fallbackSession = activeChat ?? {
-          id: `local-${Date.now()}`,
+        const chat = offlineChat({
           title: titleFromPrompt(trimmed, workspace.chatSessions),
-          updatedAt: new Date().toLocaleString(),
-          model: threadModel?.modelName ?? "Choose a model",
-          modelRef: threadModel?.modelRef ?? null,
-          canonicalRepo: threadModel?.canonicalRepo ?? null,
-          modelSource: threadModel?.source ?? "catalog",
-          modelPath: threadModel?.path ?? null,
-          modelBackend: threadModel?.backend ?? "auto",
+          prompt: trimmed,
+          reply,
+          model: threadModel,
           thinkingMode: activeThinkingMode,
           cacheLabel: launchCacheLabel,
-          cacheStrategy: launchSettings.cacheStrategy,
-          cacheBits: launchSettings.cacheBits,
-          fp16Layers: launchSettings.fp16Layers,
-          fusedAttention: launchSettings.fusedAttention,
-          fitModelInMemory: launchSettings.fitModelInMemory,
-          contextTokens: launchSettings.contextTokens,
-          speculativeDecoding: launchSettings.speculativeDecoding,
-          dflashDraftModel: null,
-          treeBudget: launchSettings.treeBudget,
-          messages: [],
-        };
-        const updatedSession: ChatSession = {
-          ...fallbackSession,
-          updatedAt: new Date().toLocaleString(),
-          messages: [
-            ...fallbackSession.messages,
-            { role: "user", text: trimmed, metrics: null },
-            {
-              role: "assistant",
-              text: offlineMessage,
-              metrics: null,
-            },
-          ],
-        };
-        setWorkspace((current) => ({ ...current, chatSessions: upsertSession(current.chatSessions, updatedSession) }));
-        setActiveChatId(updatedSession.id);
+          launch: launchSettings,
+        });
+        setWorkspace((current) => ({ ...current, chatSessions: upsertSession(current.chatSessions, chat) }));
+        setActiveChatId(chat.id);
       }
       turns.end(turn);
       return;
@@ -733,38 +604,11 @@ export function useChat(
 
     try {
       let sessionId = activeChat?.id;
-      const needsProfileReload = threadModelAlreadyLoaded && !activeRuntimeProfileMatchesLaunchSettings;
 
-      if (shouldLoadThreadModel && threadModel) {
+      if (threadModel && !(threadModelLoaded && activeRuntimeProfileMatchesLaunchSettings)) {
         const loadResult = await loadForTurn(turn, {
-          modelRef: threadModel.modelRef,
-          modelName: threadModel.modelName,
-          canonicalRepo: threadModel.canonicalRepo,
-          source: threadModel.source,
-          backend: threadModel.backend,
-          path: threadModel.path,
-          cacheBits: activeRuntimeProfile.cacheBits,
-          fp16Layers: activeRuntimeProfile.fp16Layers,
-          fusedAttention: activeRuntimeProfile.fusedAttention,
-          cacheStrategy: activeRuntimeProfile.cacheStrategy,
-          fitModelInMemory: activeRuntimeProfile.fitModelInMemory,
-          contextTokens: activeRuntimeProfile.contextTokens,
-          speculativeDecoding: activeRuntimeProfile.speculativeDecoding,
-          treeBudget: activeRuntimeProfile.treeBudget,
-          vision: activeRuntimeProfile.vision,
-          busyLabel: needsProfileReload ? "Reloading model for updated launch settings..." : undefined,
-        });
-        if (!loadResult.ok) {
-          takeBackTurn();
-          return;
-        }
-      } else if (!workspace.runtime.loadedModel && defaultChatVariant) {
-        const loadResult = await loadForTurn(turn, {
-          modelRef: defaultChatVariant.id,
-          modelName: defaultChatVariant.name,
-          canonicalRepo: defaultChatVariant.repo,
-          source: "catalog",
-          backend: defaultChatVariant.backend,
+          ...loadRequest(threadModel, activeRuntimeProfile),
+          busyLabel: threadModelLoaded ? "Reloading model for updated launch settings..." : undefined,
         });
         if (!loadResult.ok) {
           takeBackTurn();
@@ -777,344 +621,62 @@ export function useChat(
         setActiveChatId(session.id);
         sessionId = session.id;
         turns.setSession(turn, session.id);
+        appendOptimisticTurn(setWorkspace, session.id, trimmed, messageId);
+      }
+      const chatId = sessionId;
+      if (turn.stopping) { // before there was a stream to end
+        takeBackTurn(chatId);
+        return;
       }
 
-      // Phase 2.12: when a warm-model override is selected for the next
-      // turn, take its identity instead of the session default. The
-      // `oneTurnOverride: true` flag tells the backend not to persist
-      // the override onto the session, so the thread reverts to its
-      // default model on the next plain message.
-      const overrideWarm = oneTurnOverride;
-      const useOverride = Boolean(overrideWarm && overrideWarm.ref !== threadModel?.modelRef);
-      const streamPayload = {
-        sessionId,
+      const payload = streamPayload({
+        sessionId: chatId,
         title: threadTitleDraft.trim() || activeChat?.title,
         prompt: trimmed,
         messageId,
-        replaces: retry?.thread.slice(retry.index).flatMap((message) => message.id ?? []),
-        images: pendingImagesSnapshot.length > 0 ? pendingImagesSnapshot : undefined,
-        modelRef: useOverride ? overrideWarm!.ref : threadModel?.modelRef,
-        modelName: useOverride ? overrideWarm!.name : threadModel?.modelName,
-        canonicalRepo: useOverride ? undefined : threadModel?.canonicalRepo,
-        source: useOverride ? undefined : threadModel?.source,
-        path: useOverride ? undefined : threadModel?.path,
-        backend: useOverride ? overrideWarm!.engine : threadModel?.backend,
-        oneTurnOverride: useOverride || undefined,
-        // Voice calls answer without a thinking pass so speech starts quickly.
-        thinkingMode: options.voice ? "off" : activeThinkingMode,
-        voiceTurn: options.voice || undefined,
-        reasoningEffort: activeThinkingMode === "auto" && !options.voice ? readReasoningEffort(sessionId) : undefined,
-        temperature: readTemperatureOverride(sessionId) ?? launchSettings.temperature,
-        maxTokens: launchSettings.maxTokens,
-        // Phase 2.2: per-thread sampler overrides. Backend ignores fields
-        // it doesn't recognise so this is forward-compatible.
-        ...readSamplerPayload(sessionId),
-        // Phase 3.3: when advanced-mode logprobs is on, ask llama-server
-        // for top-5 alternatives per token. Default off.
-        ...(workspace.settings?.advancedLogprobs ? { logprobs: 5 } : {}),
-        systemPrompt: options.voice ? VOICE_CALL_PROMPT : undefined,
-        // Phase 3.2: per-thread KV strategy override. Falls through to
-        // the session's runtime profile when no override is set.
-        ...(() => {
-          const kvOverride = readKvStrategyOverride(sessionId);
-          if (!kvOverride) {
-            return {
-              cacheBits: activeRuntimeProfile.cacheBits,
-              cacheStrategy: activeRuntimeProfile.cacheStrategy,
-            };
-          }
-          return {
-            cacheBits: kvOverride.bits,
-            cacheStrategy: kvOverride.strategy,
-          };
-        })(),
-        fp16Layers: activeRuntimeProfile.fp16Layers,
-        fusedAttention: activeRuntimeProfile.fusedAttention,
-        fitModelInMemory: activeRuntimeProfile.fitModelInMemory,
-        contextTokens: activeRuntimeProfile.contextTokens,
-        speculativeDecoding: activeRuntimeProfile.speculativeDecoding,
-        treeBudget: activeRuntimeProfile.treeBudget,
-        vision: activeRuntimeProfile.vision,
-        enableTools: enableTools || undefined,
-        skills: readChatSkillsEnabled(sessionId ?? sendingSessionId) || undefined,
-      };
+        replaces: retry?.thread.slice(retry.index),
+        images: pendingImagesSnapshot,
+        voice: Boolean(options.voice),
+        model: threadModel,
+        oneTurnModel: oneTurnOverride,
+        thinkingMode: activeThinkingMode,
+        profile: activeRuntimeProfile,
+        launch: launchSettings,
+        overrides: readOverrides(chatId),
+        logprobs: Boolean(workspace.settings?.advancedLogprobs),
+        tools: enableTools,
+      });
 
-      const streamingChatId = sessionId ?? sendingSessionId;
-      if (streamingChatId && (!optimisticTurnAdded || streamingChatId !== sendingSessionId)) {
-        appendOptimisticTurn(setWorkspace, streamingChatId, trimmed, messageId, retry?.thread.slice(0, retry.index));
-      }
-
-      if (turn.stopping) { // before there was a stream to end
-        takeBackTurn(streamingChatId);
-        return;
-      }
       const streamAbort = new AbortController();
       turn.stream = streamAbort;
       streamStarted = true;
-      let hasWords = false;
-      /** The backend's saved copy in the place of the shown one. A chat deleted meanwhile stays gone. */
-      const withSaved = (sessions: ChatSession[], saved: ChatSession) => (
-        sessions.some((s) => s.id === streamingChatId) ? upsertSession(sessions, saved) : sessions
-      );
-      const patchStreamingAssistant = (patch: (message: ChatMessage) => ChatMessage) => {
-        if (!streamingChatId) return;
-        setWorkspace((current) => ({
-          ...current,
-          chatSessions: current.chatSessions.map((s) => {
-            if (s.id !== streamingChatId) return s;
-            const msgs = [...s.messages];
-            const last = msgs[msgs.length - 1];
-            if (last?.role === "assistant") msgs[msgs.length - 1] = patch(last);
-            return { ...s, messages: msgs };
-          }),
-        }));
-      };
-      /** The reply ends here without the backend's saved copy: what there is of it is marked as cut, and a bubble that
-       * is still empty goes. The user's message stays. A retry without words leaves the thread as it was. */
-      const endBubble = (cut: NonNullable<ChatMessage["cut"]>) => {
-        if (!streamingChatId) return;
-        if (retry && !hasWords) {
-          showMessages(streamingChatId, retry.thread);
-          return;
-        }
-        setWorkspace((current) => ({
-          ...current,
-          chatSessions: current.chatSessions.map((s) => {
-            const last = s.messages[s.messages.length - 1];
-            if (s.id !== streamingChatId || last?.role !== "assistant") return s;
-            const empty = !last.text && !last.reasoning && !last.toolCalls?.length && !last.studioPlans?.length;
-            return { ...s, messages: [...s.messages.slice(0, -1), ...(empty ? [] : [{ ...last, cut }])] };
-          }),
-        }));
-      };
-      await generateChatStream(streamPayload, {
-        onToolCallStart: (toolCall) => {
-          patchStreamingAssistant((m) => ({ ...m, toolCalls: upsertToolCall(m.toolCalls, toolCall) }));
-        },
-        onToolCallProgress: (progress) => {
-          patchStreamingAssistant((m) => ({ ...m, toolCalls: applyToolProgress(m.toolCalls, progress) }));
-        },
-        onToolCallResult: (toolCall) => {
-          patchStreamingAssistant((m) => ({ ...m, toolCalls: upsertToolCall(m.toolCalls, toolCall) }));
-        },
-        onStudioPlan: (plan) => {
-          patchStreamingAssistant((m) => ({ ...m, studioPlans: upsertPlan(m.studioPlans, plan) }));
-        },
-        onStudioPlanResolved: (plan) => {
-          patchStreamingAssistant((m) => ({ ...m, studioPlans: upsertPlan(m.studioPlans, plan) }));
-        },
-        onToken: (token) => {
-          hasWords ||= Boolean(token.trim());
-          if (streamingChatId) {
-            setWorkspace((current) => ({
-              ...current,
-              chatSessions: current.chatSessions.map((s) => {
-                if (s.id !== streamingChatId) return s;
-                const msgs = [...s.messages];
-                const last = msgs[msgs.length - 1];
-                if (last?.role === "assistant") {
-                  msgs[msgs.length - 1] = { ...last, text: last.text + token };
-                }
-                return { ...s, messages: msgs };
-              }),
-            }));
-          }
-        },
-        onReasoning: (reasoning) => {
-          if (streamingChatId) {
-            setWorkspace((current) => ({
-              ...current,
-              chatSessions: current.chatSessions.map((s) => {
-                if (s.id !== streamingChatId) return s;
-                const msgs = [...s.messages];
-                const last = msgs[msgs.length - 1];
-                if (last?.role === "assistant") {
-                  msgs[msgs.length - 1] = {
-                    ...last,
-                    reasoning: `${last.reasoning ?? ""}${reasoning}`,
-                    reasoningDone: false,
-                  };
-                }
-                return { ...s, messages: msgs };
-              }),
-            }));
-          }
-        },
-        onTokenLogprobs: (entries) => {
-          // Phase 3.3: append entries to the streaming assistant
-          // message's tokenLogprobs array so the hover overlay can
-          // resolve per-token alternatives once streaming finishes.
-          if (!streamingChatId || entries.length === 0) return;
-          setWorkspace((current) => ({
-            ...current,
-            chatSessions: current.chatSessions.map((s) => {
-              if (s.id !== streamingChatId) return s;
-              const msgs = [...s.messages];
-              const last = msgs[msgs.length - 1];
-              if (last?.role === "assistant") {
-                msgs[msgs.length - 1] = {
-                  ...last,
-                  tokenLogprobs: [...(last.tokenLogprobs ?? []), ...entries],
-                };
-              }
-              return { ...s, messages: msgs };
-            }),
-          }));
-        },
-        onReasoningDone: () => {
-          if (streamingChatId) {
-            setWorkspace((current) => ({
-              ...current,
-              chatSessions: current.chatSessions.map((s) => {
-                if (s.id !== streamingChatId) return s;
-                const msgs = [...s.messages];
-                const last = msgs[msgs.length - 1];
-                if (last?.role === "assistant") {
-                  msgs[msgs.length - 1] = { ...last, reasoningDone: true };
-                }
-                return { ...s, messages: msgs };
-              }),
-            }));
-          }
-        },
-        onPhase: (phase, _ttftSeconds) => {
-          if (!streamingChatId) return;
-          setWorkspace((current) => ({
-            ...current,
-            chatSessions: current.chatSessions.map((s) => {
-              if (s.id !== streamingChatId) return s;
-              const msgs = [...s.messages];
-              const last = msgs[msgs.length - 1];
-              if (last?.role === "assistant") {
-                msgs[msgs.length - 1] = { ...last, streamPhase: phase };
-              }
-              return { ...s, messages: msgs };
-            }),
-          }));
-        },
-        onAdvice: (advice) => {
-          if (!streamingChatId) return;
-          setWorkspace((current) => ({
-            ...current,
-            chatSessions: current.chatSessions.map((s) => {
-              if (s.id !== streamingChatId) return s;
-              const msgs = [...s.messages];
-              const last = msgs[msgs.length - 1];
-              if (last?.role === "assistant") {
-                msgs[msgs.length - 1] = { ...last, busyAdvice: advice };
-              }
-              return { ...s, messages: msgs };
-            }),
-          }));
-        },
-        onPanic: (signal) => {
-          // Phase 2.0.5-G: stash the panic signal on the streaming
-          // assistant message so ChatTab can render a non-blocking
-          // banner. Generation continues — the user decides whether
-          // to cancel.
-          if (!streamingChatId) return;
-          setWorkspace((current) => ({
-            ...current,
-            chatSessions: current.chatSessions.map((s) => {
-              if (s.id !== streamingChatId) return s;
-              const msgs = [...s.messages];
-              const last = msgs[msgs.length - 1];
-              if (last?.role === "assistant") {
-                msgs[msgs.length - 1] = { ...last, panic: signal };
-              }
-              return { ...s, messages: msgs };
-            }),
-          }));
-        },
-        onThermalWarning: (signal) => {
-          // Phase 2.0.5-I: stash thermal warning on the streaming
-          // assistant message. Same banner pattern as panic.
-          if (!streamingChatId) return;
-          setWorkspace((current) => ({
-            ...current,
-            chatSessions: current.chatSessions.map((s) => {
-              if (s.id !== streamingChatId) return s;
-              const msgs = [...s.messages];
-              const last = msgs[msgs.length - 1];
-              if (last?.role === "assistant") {
-                msgs[msgs.length - 1] = { ...last, thermalWarning: signal };
-              }
-              return { ...s, messages: msgs };
-            }),
-          }));
-        },
-        onDone: (response) => {
-          // Phase 2.12: clear the one-turn override now that this turn
-          // has finished — next plain message reverts to the session
-          // default. Preserves "one-turn" semantics.
+      await generateChatStream(payload, streamHandlers({
+        chatId,
+        setWorkspace,
+        setError,
+        t,
+        onNoWords: retry && (() => takeBackTurn(chatId)),
+        onRefused: () => takeBackTurn(chatId),
+        onModelStopped: (name) => setStoppedModel({ name, sessionId: chatId }),
+        onSaved: (saved) => {
           setOneTurnOverride(null);
-          setWorkspace((current) =>
-            syncRuntime(
-              { ...current, chatSessions: withSaved(current.chatSessions, response.session) },
-              response.runtime,
-            ),
-          );
           // The person may have opened another chat meanwhile, and stays there.
-          setActiveChatId((current) => (current === streamingChatId ? response.session.id : current));
+          setActiveChatId((current) => (current === chatId ? saved.id : current));
         },
-        onNotSaved: () => {
-          setError(t("replyFailed.notSaved", {
-            defaultValue: "Your chats cannot be saved. The disk may be full. Free some space before you close the app.",
-          }));
-        },
-        // Stopped by the user (the Stop button, or the backend saying so): not an error.
-        onCancelled: () => {
-          endBubble({ reason: "stopped" });
-        },
-        onError: (detail, failure) => {
-          if (failure.kind === "refused") {
-            setError(chatErrorText(detail));
-            takeBackTurn(streamingChatId);
-            return;
-          }
-          const { session, runtime, modelStopped } = failure;
-          if (modelStopped && streamingChatId) setStoppedModel({ name: modelStopped, sessionId: streamingChatId });
-          else if (failure.kind === "silent") setError(t("replyFailed.silent", {
-            defaultValue: "Nothing came from the model for a long time, so the reply was ended.",
-          }));
-          else if (failure.kind === "cut") setError(t("replyFailed.cut", {
-            defaultValue: "The connection to the backend closed before the reply was finished.",
-          }));
-          else setError(chatErrorText(detail));
-          if (session) {
-            setWorkspace((current) => ({ ...current, chatSessions: withSaved(current.chatSessions, session) }));
-          } else {
-            endBubble({ reason: "failed" });
-          }
-          if (runtime) setWorkspace((current) => syncRuntime(current, runtime));
-        },
-      }, streamAbort);
+      }), streamAbort);
     } catch (actionError) {
-      // Aborted by user — not a real error
-      if (actionError instanceof DOMException && actionError.name === "AbortError") {
-        if (!streamStarted) takeBackTurn();
-        return;
-      }
       if (!streamStarted) takeBackTurn();
+      // Aborted by user — not a real error
+      if (actionError instanceof DOMException && actionError.name === "AbortError") return;
       const detail = actionError instanceof Error ? actionError.message : "Unknown error";
       if (detail.includes("Load a model") || detail.includes("409")) {
-        setError("No model is loaded. Select a model and try again.");
+        setError(t("replyFailed.noModel", { defaultValue: "No model is loaded. Select a model and try again." }));
       } else {
-        setError(chatErrorText(detail));
+        setError(turnErrorText(detail, t));
       }
       if (sendingSessionId && streamStarted && !retry) {
-        setWorkspace((current) => ({
-          ...current,
-          chatSessions: current.chatSessions.map((s) => {
-            if (s.id !== sendingSessionId) return s;
-            let msgs = [...s.messages];
-            // Remove the empty assistant placeholder, but keep the user message
-            if (msgs.length > 0 && msgs[msgs.length - 1].role === "assistant" && !msgs[msgs.length - 1].text) {
-              msgs = msgs.slice(0, -1);
-            }
-            return { ...s, messages: msgs };
-          }),
-        }));
+        // The empty reply goes, the user's message stays.
+        patchLastAssistant(setWorkspace, sendingSessionId, (reply) => (reply.text ? reply : null));
       }
     } finally {
       turns.end(turn);

@@ -246,7 +246,17 @@
     },
     "loadingModel": "Loading {name}...",
     "messageDeleted": "Message deleted",
-    "messageNotRestored": "The message could not be put back."
+    "messageNotRestored": "The message could not be put back.",
+    "failed": {
+      "update": "Failed to update thread.",
+      "delete": "Failed to delete session.",
+      "noModel": "Choose a model for this thread before loading it.",
+      "deleteMessage": "The message was not deleted",
+      "variant": "Variant generation failed",
+      "delve": "Delve failed",
+      "fork": "Fork failed",
+      "upload": "Upload failed"
+    }
   },
   "htmlChallenge": {
     "titlePlaceholder": "Challenge title",
@@ -686,6 +696,12 @@
   "replyFailed": {
     "silent": "Nothing came from the model for a long time, so the reply was ended.",
     "cut": "The connection to the backend closed before the reply was finished.",
-    "notSaved": "Your chats cannot be saved. The disk may be full. Free some space before you close the app."
+    "notSaved": "Your chats cannot be saved. The disk may be full. Free some space before you close the app.",
+    "notSent": "The backend is not answering, so the message was not sent. Send it again when the app has reconnected.",
+    "other": "Chat error: {detail}",
+    "noModel": "No model is loaded. Select a model and try again.",
+    "offline": "The backend is not answering, so this message did not reach a model. Send it again when the notice at the top of the page has cleared.",
+    "offlineNotStarted": "The backend is not answering, so this message did not reach a model. It could not be restarted: {error}",
+    "restartFailed": "API service restart failed: {error}"
   }
 }

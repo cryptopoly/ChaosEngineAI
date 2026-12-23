@@ -246,7 +246,17 @@
     },
     "loadingModel": "正在加载 {name}...",
     "messageDeleted": "消息已删除",
-    "messageNotRestored": "无法恢复该消息。"
+    "messageNotRestored": "无法恢复该消息。",
+    "failed": {
+      "update": null,
+      "delete": null,
+      "noModel": null,
+      "deleteMessage": null,
+      "variant": null,
+      "delve": null,
+      "fork": null,
+      "upload": null
+    }
   },
   "htmlChallenge": {
     "titlePlaceholder": "挑战标题",
@@ -686,6 +696,12 @@
   "replyFailed": {
     "silent": "模型长时间没有返回任何内容，回复已结束。",
     "cut": "回复完成之前，与后端的连接已关闭。",
-    "notSaved": "无法保存你的对话。磁盘可能已满。请在关闭应用前释放一些空间。"
+    "notSaved": "无法保存你的对话。磁盘可能已满。请在关闭应用前释放一些空间。",
+    "notSent": null,
+    "other": null,
+    "noModel": null,
+    "offline": null,
+    "offlineNotStarted": null,
+    "restartFailed": null
   }
 }

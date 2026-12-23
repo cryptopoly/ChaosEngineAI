@@ -4,6 +4,7 @@ import type { ChatSession, ModelCapabilities, ModelLoadingState, WarmModel } fro
 import { MidThreadSwapMenu } from "./MidThreadSwapMenu";
 import { cacheLabel, contextLabel } from "../../components/launchSettingsSummary";
 import { useComposerPopover } from "./composerPopover";
+import type { LoadModelRequest } from "./turnPayload";
 
 /**
  * D0177: the model in the composer row. The name opens Select Model (click to change). The arrow beside it opens
@@ -26,23 +27,7 @@ const CAPABILITY_BADGES: Array<{
   { flag: "supportsVideo", id: "video", label: "Video", title: "Model accepts video input" },
 ];
 
-export type LoadModelHandler = (payload: {
-  modelRef: string;
-  modelName?: string;
-  canonicalRepo?: string | null;
-  source?: string;
-  backend?: string;
-  path?: string;
-  busyLabel?: string;
-  cacheStrategy?: string;
-  cacheBits?: number;
-  fp16Layers?: number;
-  fusedAttention?: boolean;
-  fitModelInMemory?: boolean;
-  contextTokens?: number;
-  speculativeDecoding?: boolean;
-  treeBudget?: number;
-}) => void;
+export type LoadModelHandler = (payload: LoadModelRequest) => void;
 
 export interface ChatModelControlProps {
   activeChat: ChatSession | undefined;

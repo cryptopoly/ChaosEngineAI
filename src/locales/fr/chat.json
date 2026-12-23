@@ -246,7 +246,17 @@
     },
     "loadingModel": "Chargement de {name}...",
     "messageDeleted": "Message supprimé",
-    "messageNotRestored": "Le message n'a pas pu être rétabli."
+    "messageNotRestored": "Le message n'a pas pu être rétabli.",
+    "failed": {
+      "update": null,
+      "delete": null,
+      "noModel": null,
+      "deleteMessage": null,
+      "variant": null,
+      "delve": null,
+      "fork": null,
+      "upload": null
+    }
   },
   "htmlChallenge": {
     "titlePlaceholder": "Titre du défi",
@@ -686,6 +696,12 @@
   "replyFailed": {
     "silent": "Le modèle n'a rien envoyé pendant longtemps, la réponse a donc été arrêtée.",
     "cut": "La connexion au backend s'est fermée avant la fin de la réponse.",
-    "notSaved": "Vos discussions ne peuvent pas être enregistrées. Le disque est peut-être plein. Libérez de l'espace avant de fermer l'application."
+    "notSaved": "Vos discussions ne peuvent pas être enregistrées. Le disque est peut-être plein. Libérez de l'espace avant de fermer l'application.",
+    "notSent": null,
+    "other": null,
+    "noModel": null,
+    "offline": null,
+    "offlineNotStarted": null,
+    "restartFailed": null
   }
 }

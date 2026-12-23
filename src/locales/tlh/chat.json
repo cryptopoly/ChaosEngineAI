@@ -246,7 +246,17 @@
     },
     "loadingModel": null,
     "messageDeleted": null,
-    "messageNotRestored": null
+    "messageNotRestored": null,
+    "failed": {
+      "update": null,
+      "delete": null,
+      "noModel": null,
+      "deleteMessage": null,
+      "variant": null,
+      "delve": null,
+      "fork": null,
+      "upload": null
+    }
   },
   "htmlChallenge": {
     "titlePlaceholder": "qaD pong",
@@ -686,6 +696,12 @@
   "replyFailed": {
     "silent": null,
     "cut": null,
-    "notSaved": null
+    "notSaved": null,
+    "notSent": null,
+    "other": null,
+    "noModel": null,
+    "offline": null,
+    "offlineNotStarted": null,
+    "restartFailed": null
   }
 }

@@ -10,6 +10,7 @@ import { retryTurn } from "../../utils";
 import { useSteady } from "../../utils/useSteady";
 import { ChatMessageBubble, type MessageActions } from "./ChatMessageBubble";
 import { oldStudioThread, openAppTab } from "./studioChat";
+import type { LoadModelRequest } from "./turnPayload";
 import { firstOwnMessage, suggestBrief } from "../storyboard/lead/briefSuggestion";
 import { openProjectAt } from "../storyboard/projectRoute";
 import "./chatThread.css";
@@ -44,23 +45,7 @@ export interface ChatThreadProps extends Omit<MessageActions, "onReloadSettings"
   onChatFileDrop: (files: FileList) => void;
   /** Phase 2.5: warm models available for variant generation. */
   warmModels: WarmModel[];
-  onLoadModel: (payload: {
-    modelRef: string;
-    modelName?: string;
-    canonicalRepo?: string | null;
-    source?: string;
-    backend?: string;
-    path?: string;
-    busyLabel?: string;
-    cacheStrategy?: string;
-    cacheBits?: number;
-    fp16Layers?: number;
-    fusedAttention?: boolean;
-    fitModelInMemory?: boolean;
-    contextTokens?: number;
-    speculativeDecoding?: boolean;
-    treeBudget?: number;
-  }) => void;
+  onLoadModel: (payload: LoadModelRequest) => void;
 }
 
 export function ChatThread({

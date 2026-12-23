@@ -3,7 +3,6 @@ import type {
   LibraryItem,
   LoadModelActionResult,
   ModelVariant,
-  TabId,
   VoiceRuntime,
   WorkspaceData,
 } from "../types";
@@ -11,6 +10,7 @@ import type { ChatModelOption } from "../types/chat";
 import type { TabRequest } from "../constants";
 import type { ModelAvailabilityFilter, ModelsArea } from "../components/models/modelEntry";
 import type { TensorfoldLaunchControls } from "../components/tensorfoldSupport";
+import type { LoadModelRequest } from "../features/chat/turnPayload";
 import type { OpenRequest as VoiceOpenRequest } from "../features/voice/VoiceStudioTab";
 import type {
   useBenchmarks,
@@ -30,26 +30,7 @@ import type {
 import type { UseMtplxInstallReturn } from "../hooks/useMtplxInstall";
 import type { EndLoad } from "./useEndLoad";
 
-export type LoadModelPayload = {
-  modelRef: string;
-  modelName?: string;
-  canonicalRepo?: string | null;
-  source?: string;
-  backend?: string;
-  path?: string;
-  nextTab?: TabId;
-  busyLabel?: string;
-  cacheBits?: number;
-  fp16Layers?: number;
-  fusedAttention?: boolean;
-  cacheStrategy?: string;
-  fitModelInMemory?: boolean;
-  contextTokens?: number;
-  speculativeDecoding?: boolean;
-  treeBudget?: number;
-  kvBudget?: number;
-  vision?: boolean;
-};
+export type LoadModelPayload = LoadModelRequest;
 
 type FileActions = ReturnType<typeof useFileActions>;
 type CudaTorch = ReturnType<typeof useCudaTorchInstall>;

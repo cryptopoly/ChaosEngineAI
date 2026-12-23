@@ -37,7 +37,6 @@ from backend_service.state.chat_turn import (  # noqa: F401 - not used here, but
 from backend_service.state.chat_turn import (
     _apply_canonical_hint,
     _still_there,
-    history_window,
     launch_profile,
     log_unseen_images,
     memory_refusal,
@@ -50,12 +49,12 @@ from backend_service.state.replies import (
     STILL_WORKING_SECONDS,
     Failure,
     ReplyCount,
+    SentThread,
     StreamingReply as StreamingResponse,
     TurnStop,
     error_text,
     on_own_thread,
     reply_failure,
-    with_unanswered_joined,
 )
 from backend_service.state.sessions import unsaved_notice
 from backend_service.state.turns import NO_WORDS, Turn, refuse_impossible_retry
@@ -124,29 +123,28 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
         session = _still_there(state, session)
         turn = Turn(state, counted, session, request.prompt, message_id=request.messageId,
                     replaces=request.replaces)
-        thread, engine_prompt = with_unanswered_joined(turn.earlier, request.prompt)
-        tool_tokens = tool_block_tokens(None, request.availableTools) if request.enableTools else 0
-        history = history_window(request, profile, thread, system_prompt=request.systemPrompt, tool_tokens=tool_tokens)
+        earlier = list(turn.earlier)
         turn.begin()
         note_turn_in_session(state, request, session, loaded, profile)
         model_tag = loaded.name
-        msg_count = len(history) + 1
-        state.add_log("chat", "info", f"[{model_tag}] Running chat completion on conversation with {msg_count} messages.")
-        state.add_log("chat", "info", f"[{model_tag}] Generating response...")
 
     log_unseen_images(state, request, loaded, model_tag)
     effective_system_prompt, rag_citations = system_prompt_with_documents(state, request, session, profile, model_tag)
-    if rag_citations:  # the documents' text takes context too
-        history = history_window(request, profile, thread, system_prompt=effective_system_prompt, tool_tokens=tool_tokens)
+    sent = SentThread(earlier, request.prompt, context_tokens=profile.context_tokens, max_tokens=request.maxTokens,
+                      system_prompt=effective_system_prompt,
+                      tool_tokens=tool_block_tokens(None, request.availableTools) if request.enableTools else 0)
+    state.add_log("chat", "info",
+                  f"[{model_tag}] Running chat completion on conversation with {len(sent.history) + 1} messages.")
+    state.add_log("chat", "info", f"[{model_tag}] Generating response...")
 
     gen_start = time.perf_counter()
     try:
         if request.enableTools:
             from backend_service.agent import run_agent_loop
             agent_result = run_agent_loop(
-                generate_fn=state.runtime.generate,
-                prompt=engine_prompt,
-                history=history,
+                generate_fn=sent.asking(state.runtime.generate),
+                prompt=sent.prompt,
+                history=sent.history,
                 system_prompt=effective_system_prompt,
                 max_tokens=request.maxTokens,
                 temperature=request.temperature,
@@ -184,9 +182,9 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
                 for tc in agent_result.tool_calls
             ]
         else:
-            result = state.runtime.generate(
-                prompt=engine_prompt,
-                history=history,
+            result = sent.asking(state.runtime.generate)(
+                prompt=sent.prompt,
+                history=sent.history,
                 system_prompt=effective_system_prompt,
                 max_tokens=request.maxTokens,
                 temperature=request.temperature,
@@ -334,12 +332,9 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
     with state._lock:
         session = _still_there(state, session)
         afresh = keep_going is not None and keep_going.get("afresh")
-        # Kept so the window can be cut again once the turn's tools and full system prompt are known (B0231).
         turn = Turn(state, counted, session, request.prompt, message_id=request.messageId,
                     replaces=request.replaces)
-        history_messages, engine_prompt = with_unanswered_joined(
-            _owner_only(turn.earlier) if afresh else turn.earlier, request.prompt)
-        history = history_window(request, profile, history_messages, system_prompt=request.systemPrompt)
+        earlier = _owner_only(turn.earlier) if afresh else list(turn.earlier)
         if keep_going is not None:  # shown in the thread as the app's message, not the user's
             turn.message["keepGoing"] = {"runId": keep_going.get("runId"), "nudge": keep_going.get("nudge"),
                                          "cap": keep_going.get("cap"), "why": keep_going.get("why")}
@@ -439,11 +434,11 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             enable_tools = True
             available_tools = None
 
-    if enable_tools or stream_rag_citations:
-        # B0231: the tool block (about 15,800 characters for the Studio tools) and the documents', the lead's or the
-        # skills' text in the system prompt take context too; the window above only knew the user's system prompt.
-        history = history_window(request, profile, history_messages, system_prompt=effective_system_prompt,
-                                 tool_tokens=tool_block_tokens(chat_registry, available_tools) if enable_tools else 0)
+    # B0231: the tool block (about 15,800 characters for the Studio tools) and the documents', the lead's or the
+    # skills' text in the system prompt take context too, so this comes after them.
+    sent = SentThread(earlier, request.prompt, context_tokens=profile.context_tokens, max_tokens=request.maxTokens,
+                      system_prompt=effective_system_prompt,
+                      tool_tokens=tool_block_tokens(chat_registry, available_tools) if enable_tools else 0)
 
     if background and studio_gate is None:
         raise HTTPException(status_code=400, detail="A background turn needs the studio tools.")
@@ -502,9 +497,9 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             elif enable_tools:
                 from backend_service.agent import run_agent_loop_streaming
                 engine_stream = run_agent_loop_streaming(
-                    generate_fn=chaosengine.runtime.generate,
-                    stream_generate_fn=chaosengine.runtime.stream_generate,
-                    prompt=engine_prompt, history=history,
+                    generate_fn=sent.asking(chaosengine.runtime.generate),
+                    stream_generate_fn=sent.asking_streamed(chaosengine.runtime.stream_generate),
+                    prompt=sent.prompt, history=sent.history,
                     system_prompt=effective_system_prompt,
                     max_tokens=request.maxTokens, temperature=request.temperature,
                     images=request.images,
@@ -516,8 +511,8 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
                 )
                 yield from written.from_agent(engine_stream, _tool_answered if studio_gate is not None else None)
             else:
-                engine_stream = chaosengine.runtime.stream_generate(
-                    prompt=engine_prompt, history=history,
+                engine_stream = sent.asking_streamed(chaosengine.runtime.stream_generate)(
+                    prompt=sent.prompt, history=sent.history,
                     system_prompt=effective_system_prompt,
                     max_tokens=request.maxTokens, temperature=request.temperature,
                     images=request.images,

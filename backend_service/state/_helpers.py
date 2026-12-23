@@ -76,16 +76,29 @@ def _build_sampler_overrides(request: Any) -> dict[str, Any]:
     return overrides
 
 
-def _estimate_tokens(text: str) -> int:
-    """Cheap, deliberately CONSERVATIVE token estimate (no tokenizer here).
+_DIGITS = b"0123456789"
+_NOT_ASCII = bytes(range(128, 256))
 
-    Assumes ~3 chars/token vs the ~4 typical for English so the history
-    window UNDER-fills the context rather than risking an overflow the MLX
-    path can't recover from. Code and CJK are denser than English, so
-    erring small protects them too. Off by a constant factor — fine for a
-    safety budget, not for billing.
+
+def _estimate_tokens(text: str) -> int:
+    """Cheap token estimate (no tokenizer here), on the safe side: a chat that goes over its context is refused.
+
+    An ASCII character counts a third, a digit 1 and a third (many tokenizers give every digit a token, and the spaces
+    and commas between numbers one each), any other character half for each byte UTF-8 needs beyond the first: a
+    Cyrillic letter 1/2, a Chinese or Thai one 1. Against the most tokens that one of six current tokenizers makes of
+    it, that is 1.2 to 1.5 times for English, German, code, Chinese, Japanese and Russian, 0.9 to 1.2 for JSON and
+    numbers. It is too low (about half) for emoji alone and for Greek, Hebrew, Tamil or Georgian with a tokenizer that
+    hardly knows them: see ``SentThread.cut``.
     """
-    return (len(text) // 3) + 1
+    data = text.encode("utf-8", "surrogatepass")
+    digits = len(data) - len(data.translate(None, _DIGITS))
+    return len(data.translate(None, _NOT_ASCII)) // 3 + digits + (len(data) - len(text)) // 2 + 1
+
+
+# What a chat template puts around each message: its role and where it begins and ends.
+_MESSAGE_TOKENS = 5
+# Less than this of a reply says nothing.
+_MIN_PART_TOKENS = 40
 
 
 def _history_token_budget(
@@ -99,16 +112,17 @@ def _history_token_budget(
     """Token budget left for *prior* history after reserving room for the
     system prompt, the current user prompt, the generation, the tool block
     (``tool_tokens``, see ``tool_block_tokens``) and chat-template overhead.
-    Floors at 512 so a single recent turn is always kept.
+    The reply gets at most half of what the prompts leave (the engines shorten
+    a reply to the room there is). At least 1, and never more than fits.
     """
-    reserved = (
+    context = int(context_tokens or 0)
+    room = context - (
         _estimate_tokens(system_prompt or "")
         + _estimate_tokens(prompt or "")
-        + int(max_tokens or 0)
         + int(tool_tokens or 0)
-        + 512  # chat-template + role-tag overhead headroom
+        + min(512, context // 4)  # chat-template overhead headroom
     )
-    return max(512, int(context_tokens or 0) - reserved)
+    return max(1, room - min(int(max_tokens or 0), room // 2))
 
 
 def tool_block_tokens(registry: Any, available: list[str] | None) -> int:
@@ -167,11 +181,20 @@ def _owner_only(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [*out, {"role": "assistant", "text": "I will carry on from the project as it is now."}] if out else []
 
 
+def _shortened(text: str, tokens: int) -> str:
+    """The start and the end of ``text``, about as much as ``tokens`` hold."""
+    half = len(text) // 2
+    while half and _estimate_tokens(text[:half]) + _estimate_tokens(text[-half:]) > tokens:
+        half = half * 3 // 4
+    return f"{text[:half]}\n[…]\n{text[-half:]}" if half else "[…]"
+
+
 def _build_history_with_reasoning(
     messages: list[dict[str, Any]],
     *,
     preserve_reasoning: bool,
     token_budget: int | None = None,
+    prompt: str | None = None,
 ) -> list[dict[str, Any]]:
     """Project a session's stored messages into the history list passed to the
     inference layer.
@@ -188,8 +211,12 @@ def _build_history_with_reasoning(
     When `token_budget` is set, a sliding window keeps every system message
     plus the NEWEST conversation turns that fit the budget (estimated, no
     tokenizer), dropping the oldest. This bounds prompt growth across a long
-    chat — preventing silent truncation on llama.cpp and out-of-context
-    errors on MLX. ``None`` disables windowing (unchanged behaviour).
+    chat, which an engine refuses once it is longer than the context. A user
+    message without an answer (`prompt`, the new message, follows the last
+    one) is left out when it does not fit, and the turns before it stay. The
+    newest reply, and the question of the oldest reply kept, are shortened
+    instead: the model knows what it said last, and the window begins with the
+    user, as many chat templates ask. ``None`` disables windowing.
     """
     history: list[dict[str, Any]] = []
     for message in messages:
@@ -213,17 +240,28 @@ def _build_history_with_reasoning(
     # System messages are always kept; window the conversation tail.
     system_msgs = [m for m in history if m["role"] == "system"]
     convo = [m for m in history if m["role"] != "system"]
-    used = sum(_estimate_tokens(m["text"]) for m in system_msgs)
+    left = token_budget - sum(_estimate_tokens(m["text"]) + _MESSAGE_TOKENS for m in system_msgs)
     kept_tail: list[dict[str, Any]] = []
+    has_reply = False
+    after: dict[str, Any] = {"role": "user", "text": prompt}
     for message in reversed(convo):
-        cost = _estimate_tokens(message["text"])
-        # Always keep the most recent turn even if it alone blows the budget;
-        # dropping the latest context is worse than a small overflow the
-        # engine can still truncate.
-        if kept_tail and used + cost > token_budget:
-            break
-        used += cost
+        unanswered = message["role"] == after["role"] == "user"
+        again = unanswered and message["text"] == after["text"]  # the same message sent again counts once
+        after = message
+        cost = _estimate_tokens(message["text"]) + _MESSAGE_TOKENS
+        if again or (unanswered and cost > left):
+            continue
+        fits = cost <= left
+        if not fits:
+            if message["role"] != "user" and (has_reply or left < _MIN_PART_TOKENS):
+                break
+            message = {**message, "text": _shortened(message["text"], left - _MESSAGE_TOKENS)}
+            cost = _estimate_tokens(message["text"]) + _MESSAGE_TOKENS
+        left -= cost
         kept_tail.append(message)
+        if not fits and message["role"] == "user":
+            break
+        has_reply = has_reply or message["role"] != "user"
     kept_tail.reverse()
     return system_msgs + kept_tail
 

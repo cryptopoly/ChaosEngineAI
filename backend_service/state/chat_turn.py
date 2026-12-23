@@ -11,11 +11,7 @@ from fastapi import HTTPException
 
 from backend_service.helpers.request_guards import RequestNotUsable
 from backend_service.models import GenerateRequest, LoadModelRequest
-from backend_service.state._helpers import (
-    _build_history_with_reasoning,
-    _compose_chat_system_prompt,
-    _history_token_budget,
-)
+from backend_service.state._helpers import _compose_chat_system_prompt, _estimate_tokens
 from backend_service.state.metrics import speculative_profile
 
 
@@ -190,6 +186,9 @@ def model_for_turn(state: Any, request: GenerateRequest, profile: LaunchProfile,
     if loaded is None:
         raise HTTPException(status_code=409, detail="Load a model before sending prompts.")
     _refuse_images_without_vision(state, request)
+    # The model may have a smaller context than this turn asks for (a client that names none, a model that takes no
+    # more), or a larger one: what it gets of the chat goes by the smaller.
+    profile.context_tokens = min(int(profile.context_tokens), int(loaded.contextTokens or profile.context_tokens))
     return loaded
 
 
@@ -295,26 +294,6 @@ def log_unseen_images(state: Any, request: GenerateRequest, loaded: Any, model_t
         )
 
 
-def history_window(request: GenerateRequest, profile: LaunchProfile, messages: list[dict[str, Any]], *,
-                   system_prompt: str | None, tool_tokens: int = 0) -> list[dict[str, Any]]:
-    """The newest of ``messages`` that fit the context beside the prompts, the tools and the reply."""
-    return _build_history_with_reasoning(
-        messages,
-        # Don't replay prior <think> reasoning — upstream chat templates
-        # (Qwen3 / DeepSeek-R1) strip it, and re-feeding it bloats the
-        # prompt every turn. token_budget windows the oldest turns out so
-        # a long chat can't silently overflow the context.
-        preserve_reasoning=False,
-        token_budget=_history_token_budget(
-            context_tokens=profile.context_tokens,
-            max_tokens=request.maxTokens,
-            system_prompt=system_prompt,
-            prompt=request.prompt,
-            tool_tokens=tool_tokens,
-        ),
-    )
-
-
 def note_turn_in_session(state: Any, request: GenerateRequest, session: dict[str, Any], loaded: Any,
                          profile: LaunchProfile) -> None:
     """The chat takes over the model and the settings of this turn, and a title from its first message (state lock
@@ -363,7 +342,10 @@ def system_prompt_with_documents(state: Any, request: GenerateRequest, session: 
     """The system prompt with what the chat's documents say about the message before it, and where that stands in them
     (without the state lock: the search reads files and may run a model)."""
     effective_system_prompt = _compose_chat_system_prompt(request.systemPrompt, profile.thinking_mode)
-    doc_context, citations = state._retrieve_session_context(session["id"], request.prompt)
+    for passages in (5, 2, 1):  # fewer when they would take more than half of the context
+        doc_context, citations = state._retrieve_session_context(session["id"], request.prompt, passages)
+        if _estimate_tokens(doc_context) <= profile.context_tokens // 2:
+            break
     if doc_context:
         rag_preamble = (
             "You have access to the following document context retrieved from the user's uploaded files. "

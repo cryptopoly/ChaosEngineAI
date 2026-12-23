@@ -379,7 +379,6 @@ def merge(parts: list[dict[str, Any]]) -> dict[str, Any]:
             out[key] = round(out[key] + part[key], 2) if both else (None if key in ("seconds", "diskMb") else out[key] or part[key])
         peaks = [p for p in (out["peakGb"], part["peakGb"]) if p is not None]
         out["peakGb"] = max(peaks) if peaks else None
-        out["cardMemoryUnknown"] = out["cardMemoryUnknown"] or part["cardMemoryUnknown"]
         out["basis"] = "measured" if out["basis"] == part["basis"] == "measured" else "estimated"
     return out
 

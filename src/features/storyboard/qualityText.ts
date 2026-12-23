@@ -107,7 +107,7 @@ export function startChoice(
   return {
     draft: draftSize ? { size: draftSize, seconds: draftSeconds } : null,
     final: finalSize
-      ? { size: finalSize, seconds: estimate?.seconds ?? null, peakGb: estimate?.peakGb ?? null, totalGb: estimate?.cardMemoryUnknown ? null : (estimate?.totalGb ?? null) }
+      ? { size: finalSize, seconds: estimate?.seconds ?? null, peakGb: estimate?.peakGb ?? null, totalGb: estimate?.totalGb ?? null }
       : null,
   };
 }

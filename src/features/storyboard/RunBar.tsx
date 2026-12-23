@@ -333,7 +333,6 @@ export function RunBar(props: RunBarProps) {
           seconds={makePrimary ? seconds : draftSeconds}
           peakGb={makePrimary ? (estimate?.peakGb ?? null) : null}
           totalGb={makePrimary ? (estimate?.totalGb ?? null) : null}
-          cardMemoryUnknown={makePrimary && estimate?.cardMemoryUnknown}
           diskMb={makePrimary ? (estimate?.diskMb ?? null) : null}
           basis={makePrimary ? (seconds != null || estimate?.peakGb != null ? (estimate?.basis ?? null) : null) : (draft?.basis ?? null)}
           risk={stripRisk}

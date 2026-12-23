@@ -262,12 +262,6 @@ describe("run bar: sizes, one primary, More ways to make (changes 2 and 11)", ()
     const html = bar();
     expect(html).toContain("Drafts first: 640 × 384 · about 4 min · half size, to choose the shots you like. You then make those full size.");
     expect(html).toContain("Straight to final: 1280 × 720 · about 38 min · peak 12 GB of 24 GB");
-    // On an AMD or Intel card the total is the computer's memory, not the card's: it is not named as what there is.
-    const card = bar({ primary: "make", quality, estimate: estimate({ cardMemoryUnknown: true }) });
-    expect(card).toContain("Straight to final: 1280 × 720 · about 38 min<");
-    expect(card).not.toContain("of 24 GB");
-    expect(card).toContain("Peak 12 GB");
-    expect(card).toContain("The app cannot read how much memory your graphics card has, so this may not fit.");
   });
 
   it("has one primary button and puts the other ways under More ways to make", () => {

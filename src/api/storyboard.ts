@@ -444,8 +444,6 @@ export interface StoryboardEstimate {
   seconds: number | null;
   peakGb: number | null;
   totalGb: number | null;
-  /** A model runs on a graphics card whose memory the app cannot read: `totalGb` is the computer's, not the card's. */
-  cardMemoryUnknown?: boolean;
   diskMb: number | null;
   basis: "measured" | "estimated" | null;
   missing: string[];

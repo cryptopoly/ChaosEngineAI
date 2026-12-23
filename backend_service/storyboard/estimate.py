@@ -16,8 +16,7 @@ With no take at that size, the project's takes with the same model at another si
 are scaled to the size asked by the row's own curve (``_scaled_takes``), not by the catalog figure alone. A take made
 at another step count than a run would use now is brought to that count (``_steps``, ``_step_scale``). ``tooLong``
 names the clips that do not fit the computer's memory at that size (``lead.ready.film_memory_gb``, the figure the
-shot list's length cap reads) and the longest length that does. ``cardMemoryUnknown``: a model runs on an AMD or Intel
-card, whose memory the app cannot read, so ``totalGb`` is the computer's memory and not the one the work has to fit in.
+shot list's length cap reads) and the longest length that does.
 
 Reference pictures (the cast and the style a still is made with, ``generators.still_references``) each add about one
 picture's time (``reference_factor``): measured times are brought back to a picture with none by the number the take
@@ -406,9 +405,7 @@ def estimate(
     peak: float | None = None
     total: float | None = None
     too_long: dict[str, Any] | None = None
-    card_unknown = False
     try:
-        from backend_service.helpers.engine_presence import on_vulkan
         from backend_service.helpers.hardware_class import host_hardware_class
         from backend_service.lead.ready import film_memory_gb
 
@@ -416,7 +413,6 @@ def estimate(
         total = film_memory_gb(hw)
         for kind, shots, variant in (("image", stills, image_variant), ("video", clips, video_variant)):
             if shots and variant is not None:
-                card_unknown = card_unknown or (hw.kind != "cuda" and on_vulkan(variant))
                 need = variant_fit(dict(variant), kind, hw).get("needGb")
                 if isinstance(need, (int, float)):
                     peak = max(peak or 0.0, float(need))
@@ -448,7 +444,6 @@ def estimate(
         "seconds": round(seconds, 1) if seconds is not None and steps else None,
         "peakGb": round(peak, 1) if peak is not None else None,
         "totalGb": total,
-        "cardMemoryUnknown": card_unknown,
         "diskMb": round(disk, 2) if disk is not None and steps else None,
         "basis": ("measured" if measured_all else "estimated") if steps else None,
         "fromTakes": from_takes,  # priced from this project's takes at another size, scaled by the row's curve

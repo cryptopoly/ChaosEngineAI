@@ -316,6 +316,35 @@ class SelectionTests(_SelectionCase):
             with self.assertRaises(hub_selection.SelectionError):
                 hub_selection.plan(REPO, Q4)
 
+    def test_a_file_over_the_download_limit_is_refused_in_one_sentence(self) -> None:
+        # The Hub library refuses a plain download of a file over 50 GB, after everything else has been fetched.
+        big = {"path": "Test-120B-Q4_K.gguf", "sizeBytes": 63_387_346_208}
+        small = {"path": "Test-120B-Q2_K.gguf", "sizeBytes": 50 * 1000 ** 3}
+        sentence = r"^This model has a file of 63\.4 GB.* 50 GB.*\.$"
+        with self.hub(allFiles=[big, small]):
+            with self.assertRaisesRegex(hub_selection.SelectionError, sentence):  # the size that was picked
+                hub_selection.plan(REPO, big["path"])
+            self.assertEqual(hub_selection.plan(REPO, small["path"])["files"], [small["path"]])
+            hub_selection.write(REPO, {"file": big["path"], "files": [big["path"]]})
+            with self.assertRaisesRegex(hub_selection.SelectionError, sentence):  # a pick saved by an earlier version
+                hub_selection.plan(REPO)
+            hub_selection.forget(REPO)
+        with self.hub(allFiles=[big]), self.assertRaisesRegex(hub_selection.SelectionError, sentence):  # the whole repo
+            hub_selection.plan(REPO)
+        with self.hub(allFiles=[big]):  # a file that is on this computer already needs no download
+            self.put(big["path"])
+            self.assertIsNone(hub_selection.plan(REPO))
+
+    def test_a_catalogue_row_is_refused_for_the_files_it_fetches_only(self) -> None:
+        pin = "Qwen3.6-27B-Q4_K_M.gguf"
+        row = "lmstudio-community/Qwen3.6-27B-GGUF"
+        for name, refused in ((pin, True), ("Qwen3.6-27B-BF16.gguf", False)):
+            with self.subTest(name), self.hub(allFiles=[{"path": name, "sizeBytes": 54 * 1000 ** 3}]):
+                if refused:
+                    self.assertRaises(hub_selection.SelectionError, hub_selection.plan, row)
+                else:
+                    self.assertIsNone(hub_selection.plan(row))
+
     def test_patterns_match_the_exact_names_only(self) -> None:
         self.assertEqual(hub_selection.patterns_for({"files": ["a[1].gguf"]}), ["a[[]1].gguf"])
 
@@ -415,6 +444,15 @@ class DownloadLifecycleTests(_SelectionCase):
         status, spawn = self._start(free=GB, model_file=Q4)
         self.assertEqual(status["state"], "failed")
         self.assertIn("Not enough free disk space", status["error"])
+        spawn.assert_not_called()
+        self.assertIsNone(hub_selection.read(REPO))
+
+    def test_a_file_that_is_too_large_fails_the_download_before_it_starts(self) -> None:
+        name = "Test-120B-Q4_K.gguf"
+        with mock.patch.object(self, "hub", return_value=self.hub(allFiles=_files((name, 59)))):
+            status, spawn = self._start(model_file=name)
+        self.assertEqual(status["state"], "failed")
+        self.assertIn("63.4 GB", status["error"])
         spawn.assert_not_called()
         self.assertIsNone(hub_selection.read(REPO))
 

@@ -120,6 +120,40 @@ class HelperTests(unittest.TestCase):
             _write(other / "mtp-Other-Q4_0.gguf", 1)
             self.assertEqual(text_gguf.resolve_spec_sidecar(str(m2)), ("draft-dflash", str(df)))
 
+    def test_muse_glimmer_1_5s_drafter_is_not_downloaded_or_run_and_the_row_is_sized_without_it(self) -> None:
+        # Its DFlash drafter decodes slower than no drafter (21 to 23 tok/s against 25 to 27).
+        repo = "meta-models/Muse-Glimmer-1.5-30B-GGUF"
+        pin = text_gguf.pinned_gguf_file(repo)
+        files = [
+            {"path": pin, "sizeBytes": 15_686_273_440},
+            {"path": "mmproj-Muse-Glimmer-1.5-30B-BF16.gguf", "sizeBytes": 1_664_293_760},
+            {"path": "dflash-Muse-Glimmer-1.5-30B-Q8_0.gguf", "sizeBytes": 1_883_980_192},
+        ]
+        patterns = text_gguf.text_repo_allow_patterns(repo, files)
+        self.assertFalse([pattern for pattern in patterns if "dflash" in pattern])
+        row = next(v for f in MODEL_FAMILIES for v in f["variants"] if v["repo"] == repo)
+        self.assertEqual(row["sizeGb"], round(text_gguf.matched_size_bytes(files, patterns) / 1e9, 1))
+        with tempfile.TemporaryDirectory() as tmp:
+            # The Hugging Face cache, and a models folder the person keeps themselves.
+            for folder in (Path(tmp) / f"models--{repo.replace('/', '--')}" / "snapshots" / "rev", Path(tmp) / "library" / repo):
+                with self.subTest(folder.name):
+                    folder.mkdir(parents=True)
+                    for entry in files:
+                        (folder / entry["path"]).write_bytes(b"x")
+                    self.assertIsNone(text_gguf.resolve_spec_sidecar(str(folder / pin)))
+                    self.assertTrue((folder / files[2]["path"]).is_file())
+
+    def test_gpt_oss_120b_downloads_both_parts_of_the_split_file(self) -> None:
+        # The single 63.4 GB file of the official conversion is over what the app can download.
+        repo = "bartowski/openai_gpt-oss-120b-GGUF"
+        parts = [f"openai_gpt-oss-120b-MXFP4_MOE/openai_gpt-oss-120b-MXFP4_MOE-0000{n}-of-00002.gguf" for n in (1, 2)]
+        files = [{"path": parts[0], "sizeBytes": 39_815_567_520}, {"path": parts[1], "sizeBytes": 23_571_779_104},
+                 {"path": "openai_gpt-oss-120b-BF16/openai_gpt-oss-120b-BF16-00001-of-00002.gguf", "sizeBytes": 39_000_000_000}]
+        fetched = text_gguf.matched_size_bytes(files, text_gguf.text_repo_allow_patterns(repo, files))
+        self.assertEqual(fetched, 39_815_567_520 + 23_571_779_104)
+        row = next(v for f in MODEL_FAMILIES for v in f["variants"] if v["repo"] == repo)
+        self.assertEqual(row["sizeGb"], round(fetched / 1e9, 1))
+
     def test_inkling_downloads_its_mainline_quant_and_mmproj_but_no_drafter(self) -> None:
         # File list of unsloth/Inkling-2-Mini-GGUF at 800c946 (FU-540), sizes in GB.
         repo = "unsloth/Inkling-2-Mini-GGUF"

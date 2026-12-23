@@ -293,6 +293,9 @@ SIDECAR_KINDS_SKIPPED: dict[str, frozenset[str]] = {
     # Inkling 2 Mini's root ``dspark-`` drafter is in an older format that upstream llama.cpp rejects (FU-540).
     # llama.cpp reads the upstream-format drafter since b12858's range; it stays skipped until measured (FU-630).
     "unsloth/Inkling-2-Mini-GGUF": frozenset({"dspark-"}),
+    # Muse Glimmer 1.5's DFlash drafter on an M4 Max (b13549, 2026-12-20): 21 to 23 tok/s with it, 25 to 27 without.
+    # llama.cpp issues 35476 and 33871; measure again and take this line out when 33871 is fixed.
+    "meta-models/Muse-Glimmer-1.5-30B-GGUF": frozenset({"dflash-"}),
 }
 _SIDECAR_SUBDIR = "MTP"
 _MMPROJ_PREFERENCE = ("f16", "q8_0", "bf16")
@@ -339,7 +342,8 @@ def resolve_spec_sidecar(model_gguf_path: str | None) -> tuple[str, str] | None:
                 paths.setdefault(entry.relative_to(folder).as_posix(), entry)
     except OSError:
         return None
-    skipped = SIDECAR_KINDS_SKIPPED.get(repo_id_from_path(main) or "", frozenset())
+    # The folder, not the file: in a plain ``owner/name/file.gguf`` library the last two parts are owner and name.
+    skipped = SIDECAR_KINDS_SKIPPED.get(repo_id_from_path(main.parent) or "", frozenset())
     for prefix, spec_type in SPEC_SIDECAR_TYPES:
         if prefix in skipped:
             continue

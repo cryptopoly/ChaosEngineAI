@@ -206,6 +206,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "cfgOverride": 1.0,
                 "recommendedResolution": "1024x1024",
                 "note": (
+                    "No official Nunchaku build fits the PyTorch 2.15 this app installs, so do not download this before one "
+                    "does. "
                     "Nunchaku SVDQuant INT4: 4-step images with quality near the bf16 baseline. About 6 s "
                     "at 1024 px on a 24 GB card, where the app keeps part of the pipeline in system RAM; "
                     "about 1 s with the whole pipeline on a larger card (measured outside the app). CUDA "
@@ -491,6 +493,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "recommendedResolution": "1024x1024",
                 "note": (
                     (
+                        "No official Nunchaku build fits the PyTorch 2.15 this app installs, so do not download this before "
+                        "one does. "
                         "Nunchaku SVDQuant INT4 — ~3× over NF4 on FLUX.1-dev, quality near bf16. CUDA only, needs Nunchaku "
                         "installed. Downloads the 6.8 GB INT4 transformer plus the FLUX.1 text encoders and VAE (9.9 GB)."
                     )

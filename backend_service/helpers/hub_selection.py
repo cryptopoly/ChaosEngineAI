@@ -6,6 +6,7 @@ reads it to run the picked quant rather than the largest, and the library scan r
 """
 from __future__ import annotations
 
+import fnmatch
 import glob
 import json
 import shutil
@@ -17,6 +18,8 @@ from backend_service.helpers.hf_cache_paths import _hf_repo_cache_dir
 
 NOTE_NAME = "chaosengine-selection.json"
 _SPARE_BYTES = 1024 ** 3
+# What the Hub library fetches per file without Xet, which the app's downloads switch off (its MAX_HTTP_DOWNLOAD_SIZE).
+_MAX_FILE_BYTES = 50 * 1000 ** 3
 
 
 class SelectionError(ValueError):
@@ -46,9 +49,28 @@ def _new_selection(repo: str, files: list[dict[str, Any]], model_file: str) -> d
 
 
 def plan(repo: str, model_file: str | None = None) -> dict[str, Any] | None:
-    """The files a text GGUF download fetches, or None when the usual rules decide.
+    """The files a text GGUF download fetches, or None when the usual rules decide. Raises ``SelectionError`` when one
+    of the files to fetch is too large to be downloaded: the Hub library says so only when it gets to that file."""
+    from backend_service.helpers.huggingface import _hub_repo_files
+    from backend_service.helpers.text_gguf import text_repo_allow_patterns
 
-    A picked ``model_file`` is checked against the repo's file list. Without one: the saved pick (resume, retry,
+    selection = _plan(repo, model_file)
+    payload = _hub_repo_files(repo)
+    files = payload.get("allFiles") or payload.get("files") or []
+    patterns = patterns_for(selection) if selection is not None else text_repo_allow_patterns(repo, files) or ["*"]
+    present = present_files(_hf_repo_cache_dir(repo))
+    for entry in files:
+        path, size = str(entry.get("path") or ""), int(entry.get("sizeBytes") or 0)
+        if size > _MAX_FILE_BYTES and path not in present and any(fnmatch.fnmatch(path, pattern) for pattern in patterns):
+            raise SelectionError(
+                f"This model has a file of {size / 1000 ** 3:.1f} GB and the app can download files of up to 50 GB, "
+                "so choose a smaller size or a repository that splits the model into parts."
+            )
+    return selection
+
+
+def _plan(repo: str, model_file: str | None) -> dict[str, Any] | None:
+    """A picked ``model_file`` is checked against the repo's file list. Without one: the saved pick (resume, retry,
     after a restart), else, for a repo with several quants and no catalogue pin, one default quant, so that no
     download ever fetches every quant of a repo.
     """

@@ -28,7 +28,9 @@
     },
     "visionOff": null,
     "reloadWithVision": null,
-    "messageLabel": null
+    "messageLabel": null,
+    "otherChatWriting": null,
+    "goToChat": null
   },
   "thinkingMode": {
     "label": "Qub",
@@ -135,7 +137,8 @@
       }
     },
     "renameThread": null,
-    "openChatList": null
+    "openChatList": null,
+    "cancellingLoad": null
   },
   "sidebar": {
     "title": "ja'chuqmey",
@@ -233,13 +236,17 @@
       "treeBudget": "Sor chuq",
       "draftAcceptance": null,
       "avgTokens": "{value} token motlh",
-      "draftModel": "yab nung"
+      "draftModel": "yab nung",
+      "note": null
     },
     "cut": {
       "stopped": null,
       "failed": null,
       "runaway": null
-    }
+    },
+    "loadingModel": null,
+    "messageDeleted": null,
+    "messageNotRestored": null
   },
   "htmlChallenge": {
     "titlePlaceholder": "qaD pong",

@@ -69,6 +69,9 @@ export interface ImageModelVariant {
   nunchakuRepo?: string | null;
   ggufRepo?: string | null;
   ggufFile?: string | null;
+  /** The file that is this row's alone where its repo holds the files of several rows (FLUX 3 Klein, 8-bit and 4-bit): it is
+   * downloaded, shown and deleted by itself. Null when the repo is one download. */
+  ownFile?: string | null;
   /** ``mflux`` or ``sdcpp`` for variants that run outside the diffusers
    * pipeline; absent for diffusers. */
   engine?: string | null;

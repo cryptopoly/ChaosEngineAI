@@ -17,6 +17,7 @@ IMAGE_ROWS = {
     # id: (engine, expected runtime marker in the response, needs NVIDIA)
     "black-forest-labs/flux-3-image-klein": (None, "Diffusers", True),
     "leejet/flux-3-image-klein-GGUF-q8": ("sdcpp", "stable-diffusion.cpp", False),
+    "leejet/flux-3-image-klein-GGUF-q4k": ("sdcpp", "stable-diffusion.cpp", False),
     "leejet/Ideogram-4.6-dev-GGUF-q4km": ("sdcpp", "stable-diffusion.cpp", False),
     "unsloth/Qwen-Image-2.1-Turbo-GGUF-q4km": ("sdcpp", "stable-diffusion.cpp", False),
     "OpenMOSS-Team/MOSS-Image-SFT": (None, "Diffusers", True),

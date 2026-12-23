@@ -465,21 +465,22 @@ export function useImageState(
 
   function handleImageDownload(repo: string, modelId?: string): Promise<void> {
     // The engine the row runs on comes with its download (M11).
-    const gap = modelId ? findImageVariantById(imageCatalog, modelId)?.engineMissing : null;
+    const variant = modelId ? findImageVariantById(imageCatalog, modelId) : null;
+    const gap = variant?.engineMissing;
     if (gap?.engine === "mflux" && !mfluxInstall.installingMflux) {
       mfluxInstall.handleInstallMflux().catch((err) => setError(err instanceof Error ? err.message : String(err)));
     } else if (gap?.engine === "sdcpp" && gap.installable) {
       installSdcpp().catch((err) => setError(err instanceof Error ? err.message : String(err)));
     }
-    return startImageDownload(repo, { setActiveImageDownloads, setError, refreshImageData });
+    return startImageDownload(repo, { setActiveImageDownloads, setError, refreshImageData }, variant);
   }
 
   function handleCancelImageDownload(repo: string): Promise<void> {
     return cancelImageDownloadById(repo, { setActiveImageDownloads, setError });
   }
 
-  function handleDeleteImageDownload(repo: string): Promise<void> {
-    return deleteImageDownloadById(repo, { setActiveImageDownloads, setError, refreshImageData });
+  function handleDeleteImageDownload(repo: string, modelId?: string): Promise<void> {
+    return deleteImageDownloadById(repo, { setActiveImageDownloads, setError, refreshImageData }, modelId);
   }
 
   function applyImageRatioPreset(presetId: (typeof IMAGE_RATIO_PRESETS)[number]["id"]) {

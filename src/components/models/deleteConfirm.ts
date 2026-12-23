@@ -13,9 +13,11 @@ import type { ModelEntry } from "./modelEntry";
 const MAX_NAMED_SIBLINGS = 6;
 
 export function buildDeleteConfirmMessage(
-  entry: Pick<ModelEntry, "name" | "repo" | "localPath" | "deleteTarget" | "shared">,
+  entry: Pick<ModelEntry, "name" | "repo" | "localPath" | "deleteTarget" | "shared" | "downloadFile">,
 ): string {
-  const target = entry.localPath || entry.deleteTarget || entry.repo;
+  const place = entry.localPath || entry.deleteTarget || entry.repo;
+  // A model with its own file in a repo with other models loses that file alone.
+  const target = entry.downloadFile ? `${place}${place.includes("\\") ? "\\" : "/"}${entry.downloadFile}` : place;
   const lines = [
     i18next.t("library:models.delete.confirmTitle", {
       defaultValue: "Delete the files of \"{name}\"?",
@@ -64,7 +66,7 @@ export function confirmDeleteInApp(message: string): Promise<boolean> {
 
 /** Ask, then run ``onDelete`` only on a yes. Resolves whether it ran. */
 export async function confirmAndDelete(
-  entry: Pick<ModelEntry, "name" | "repo" | "localPath" | "deleteTarget" | "shared">,
+  entry: Pick<ModelEntry, "name" | "repo" | "localPath" | "deleteTarget" | "shared" | "downloadFile">,
   onDelete: (target: string) => void,
   confirm: ConfirmFn = confirmDeleteInApp,
 ): Promise<boolean> {

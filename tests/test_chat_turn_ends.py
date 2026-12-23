@@ -345,7 +345,7 @@ class EndedEngineTests(_Base):
     """SC-5: llama-server crashed. The real controller and engine, and a small server in its place."""
 
     SERVER = """
-import http.server, os, socket, sys
+import http.server, os, socket, sys, time
 socket.getfqdn = str  # no DNS question at the start (tests/fixtures/local_http.py)
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
@@ -357,6 +357,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         for word in words:
             self.wfile.write(b'data: {"choices": [{"delta": {"content": "%s"}}]}\\n\\n' % word.encode())
         self.wfile.flush()
+        if words:
+            time.sleep(2)  # Windows throws away what the other side has not read yet when a process dies
         print("ggml_abort: --secret-flag /private/path", flush=True)
         os._exit(1)
     def log_message(self, *args):

@@ -240,6 +240,23 @@ describe("MusicModelsPage", () => {
     expect(html).toContain("Download ACE-Step 1.5 turbo");
   });
 
+  it("offers the model the Studio recommends for a song, not the first of the list", () => {
+    const turbo = variant({ availableLocally: false });
+    const flash = variant({
+      id: "ace-music/v1-flash", repo: "ACE-Music/ACE-Music-V1-Flash", name: "ACE Music V1 Flash", availableLocally: false,
+      advice: [{ job: "song", pick: "best", id: "ace-music/v1-flash", name: "ACE Music V1 Flash", reason: "Sings the lyrics.", thin: false, tight: false, installed: false, gated: false }],
+    });
+    const base = fakeMusic();
+    const music = fakeMusic({
+      runtime: runtime({ installed: false }), families: [family([turbo, flash])], variants: [turbo, flash], selectedVariant: turbo,
+      installedVariants: [], hasInstalledModel: false, studio: { ...base.studio, form: { ...base.studio.form, mode: "song" } },
+    });
+    const html = render(music);
+    expect(html).toContain("ACE Music V1 Flash (10.1 GB, MIT) fits this machine.");
+    expect(html).toContain("Download ACE Music V1 Flash");
+    expect(html).not.toContain("Download ACE-Step 1.5 turbo");
+  });
+
   it("puts the film's music pick first when a film opened the page (B1549)", () => {
     const turbo = variant({ availableLocally: false });
     const flash = variant({

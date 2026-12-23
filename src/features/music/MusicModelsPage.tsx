@@ -1,5 +1,5 @@
 /**
- * Music > Models: every music model, installed or not, on the shared Models shell (`ModelsPage`) through the
+ * Music and Audio > Models: every music model, installed or not, on the shared Models shell (`ModelsPage`) through the
  * music adapter. Above the list: the callout for a machine that cannot run music yet, the music pack install
  * banner (only while the pack is missing or installing) and the first-run line. Row detail carries the
  * measured speed, the licence lines and the model card link; the licence chip opens the licence screen.
@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useHubStatsItems } from "../../hooks/useHubStatsItems";
 import { LicenceChip, type ModelLicence } from "../../components/LicenceChip";
 import { LicenceScreen } from "../../components/LicenceScreen";
+import { recommendedFor } from "../../components/studio/adviceText";
 import { MakesChips } from "../../components/MakesChips";
 import {
   MODELS_ROW_GRID,
@@ -385,7 +386,9 @@ export function MusicModelsPage({ music, backendOnline, availability, onAvailabi
   const installedCount = entries.filter((entry) => entry.availableLocally && entry.source.kind !== "sound").length;
   // Opened from a film's Music card: the film's pick comes first, while it is not installed (B1549).
   const filmPick = filmMusicPick(fromFilm, entries);
-  const recommended = filmPick?.source ?? music.selectedVariant;
+  // The model Music and Audio > Studio recommends: the catalogue's pick for the Studio's mode.
+  const advised = recommendedFor(music.variants, music.studio.form.mode === "song" ? "song" : "instrumental");
+  const recommended = filmPick?.source ?? music.variants.find((variant) => variant.id === advised?.id) ?? music.selectedVariant;
   const recommendedEntry = filmPick ?? entries.find((entry) => entry.id === recommended?.id) ?? null;
   const recommendedLicence = recommendedEntry ? licenceOf(recommendedEntry) : null;
   const recommendedNeedsLicence = Boolean(recommendedLicence?.gated || recommendedLicence?.acceptInApp)

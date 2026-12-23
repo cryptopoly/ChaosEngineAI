@@ -417,6 +417,27 @@ class DFlashCompatibilityTests(unittest.TestCase):
         self.assertIn("DFLASH speculative decoding", result["runtimeNote"])
         self.assertNotIn("without the draft", result["runtimeNote"])
 
+    def test_dflash_and_ddtree_say_that_the_temperature_had_no_effect(self):
+        worker = WorkerState()
+        worker.model = "standard_target"
+        worker.tokenizer = _FakeTokenizer()
+        worker._dflash_generator = worker._ddtree_draft = "draft_bundle"
+
+        def _stream(events, **_kwargs):
+            yield events.SummaryEvent(
+                generated_token_ids=(10,), generation_tokens=1, prompt_token_count=3, elapsed_us=1_000_000,
+            )
+
+        tree = {"generated_tokens": [10], "output_tokens": 1, "elapsed_seconds": 1.0, "avg_acceptance_length": 1.0,
+                "tree_budget": 8}
+        # ddtree first: it imports mlx, which must stay imported when the fake modules go.
+        with patch("backend_service.ddtree.generate_ddtree_mlx", return_value=tree), \
+                patch.dict("sys.modules", self._stream_modules(_stream)):
+            for run in (worker._generate_dflash, worker._generate_ddtree):
+                for temperature, said in ((0.7, True), (0.0, False), (None, False)):
+                    note = run({"prompt": "hello", "maxTokens": 16, "temperature": temperature})["runtimeNote"]
+                    self.assertEqual("The temperature had no effect" in note, said, (run, temperature))
+
     def test_generate_dflash_says_when_upstream_fell_back_to_plain_decoding(self):
         worker = WorkerState()
         worker.model = "standard_target"
@@ -479,7 +500,7 @@ class DFlashCompatibilityTests(unittest.TestCase):
         self.assertIn("block_tokens", inspect.signature(stream_dflash_generate_impl).parameters)
         self.assertLessEqual(required, passed, "dflash-mlx needs arguments the worker does not pass (FU-057)")
 
-    def _generate_with_reply(self, reply: str) -> str:
+    def _generate_with_reply(self, reply: str, **request) -> str:
         worker = WorkerState()
         worker.model = object()
         worker.tokenizer = _WorkingTemplateTokenizer()
@@ -490,7 +511,7 @@ class DFlashCompatibilityTests(unittest.TestCase):
         fake_mlx_lm = SimpleNamespace(stream_generate=lambda *args, **kwargs: [fake_response])
         fake_sample_utils = SimpleNamespace(make_sampler=lambda **kwargs: object())
         with patch.dict("sys.modules", {"mlx_lm": fake_mlx_lm, "mlx_lm.sample_utils": fake_sample_utils}):
-            return worker.generate({"prompt": "hello", "maxTokens": 8})["text"]
+            return worker.generate({"prompt": "hello", "maxTokens": 8, **request})["text"]
 
     def test_generate_hides_reasoning_that_ends_in_an_unopened_close_tag(self):
         # LFM3 after a tool result: the prompt closed an empty <think></think>,
@@ -500,6 +521,8 @@ class DFlashCompatibilityTests(unittest.TestCase):
 
     def test_generate_keeps_a_reply_without_reasoning_tags(self):
         self.assertEqual(self._generate_with_reply("It is 645,498."), "It is 645,498.")
+        # With Thinking on, a list reads like reasoning; when nothing else came, it is the answer.
+        self.assertEqual(self._generate_with_reply("- one\n- two\n", thinkingMode="auto"), "- one\n- two")
 
     def test_usage_counts_the_whole_prompt_when_the_cache_fed_only_a_suffix(self):
         # B0230: a prompt-cache hit (or a hybrid model's checkpoint) hands mlx-lm only the last

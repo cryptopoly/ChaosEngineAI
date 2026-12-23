@@ -249,6 +249,8 @@ def generate_standard(state: WorkerState, request: dict[str, Any]) -> dict[str, 
                 runtime_note,
                 "Suppressed a plain-chat transcript continuation to stop a runaway loop.",
             )
+    if not text and not starts_inside and _open_tag not in raw_text:
+        text = strip_harmony_boilerplate(raw_text)  # no tags at all: a reply that is only a list is the answer
     if not text:
         text = "Generation completed without decoded text."
 

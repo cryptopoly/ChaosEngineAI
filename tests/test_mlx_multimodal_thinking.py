@@ -131,6 +131,10 @@ class ThinkingThroughMlxVlmTests(unittest.TestCase):
         _, text, reasoning = self._run(QWEN38, "I read the result.</think>It is 4.", stream=False, thinkingMode="off")
         self.assertEqual((text, reasoning), ("It is 4.", "I read the result."))
 
+    def test_a_reply_that_is_only_a_list_stays_the_answer(self) -> None:
+        _, text, _ = self._run(GEMMA4, "- one\n- two\n", stream=False, thinkingMode="auto")
+        self.assertEqual(text, "- one\n- two")
+
     def test_an_effort_reaches_the_model_only_while_thinking_is_on(self) -> None:
         """Qwen4's template refuses an effort with Thinking off, and the reply then came from a plain transcript."""
         for mode, effort in (({"thinkingMode": "off"}, "off"), ({}, "off"), ({"thinkingMode": "auto"}, "low")):

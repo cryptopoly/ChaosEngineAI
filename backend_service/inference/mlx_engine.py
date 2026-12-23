@@ -293,6 +293,8 @@ class MLXWorkerEngine(BaseInferenceEngine):
             "maxTokens": max_tokens,
             "temperature": temperature,
         }
+        if thinking_mode:
+            payload["thinkingMode"] = thinking_mode
         if images:
             payload["images"] = images
         if tools:

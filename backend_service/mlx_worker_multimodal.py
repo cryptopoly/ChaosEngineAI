@@ -216,15 +216,18 @@ def generate_multimodal(
     open_tag, close_tag = reasoning_delimiters_for(loaded_model_ref)
     # As on the text path: a closing tag with no opening one ends reasoning that the prompt did not ask for.
     unopened = close_tag in raw_text and open_tag not in raw_text
+    starts_inside = unopened or prompt_opens_reasoning(prompt_text, open_tag)
     think_filter = ThinkingTokenFilter(
         detect_raw_reasoning=(thinking_mode != "off"),
         open_tag=open_tag,
         close_tag=close_tag,
-        starts_inside_reasoning=unopened or prompt_opens_reasoning(prompt_text, open_tag),
+        starts_inside_reasoning=starts_inside,
     )
     filter_result = think_filter.feed(raw_text)
     flushed = think_filter.flush()
     text = strip_harmony_boilerplate(f"{filter_result.text}{flushed.text}".strip())
+    if not text and not starts_inside and open_tag not in raw_text:
+        text = strip_harmony_boilerplate(raw_text)  # no tags at all: a reply that is only a list is the answer
     if not text:
         text = "Generation completed without decoded text."
 

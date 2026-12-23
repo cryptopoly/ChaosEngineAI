@@ -71,14 +71,6 @@ class VendoredModelConfigTests(unittest.TestCase):
         with mock.patch.object(mlx_models, "_mlx_lm_ships", return_value=True):
             self.assertIsNone(mlx_models.vendored_model_config(_snapshot({"model_type": "kolibri1"})))
 
-    def test_the_mlx_lm_probe_reads_the_module_search(self) -> None:
-        with mock.patch.object(importlib.util, "find_spec", return_value=object()):
-            self.assertTrue(mlx_models._mlx_lm_ships("kolibri1"))
-        with mock.patch.object(importlib.util, "find_spec", return_value=None):
-            self.assertFalse(mlx_models._mlx_lm_ships("kolibri1"))
-        with mock.patch.object(importlib.util, "find_spec", side_effect=ModuleNotFoundError("mlx_lm")):
-            self.assertFalse(mlx_models._mlx_lm_ships("kolibri1"))
-
     def test_a_missing_or_broken_config_is_ignored(self) -> None:
         self.assertIsNone(mlx_models.vendored_model_config(_snapshot(None)))
         self.assertIsNone(mlx_models.vendored_model_config(_snapshot("{not json")))
@@ -114,7 +106,7 @@ class NeedsVlmRuntimeTests(unittest.TestCase):
             shipped = lm if package == "mlx_lm.models" else vlm
             return object() if model_type in shipped else None
 
-        return mock.patch.object(mlx_models.importlib.util, "find_spec", side_effect=find_spec)
+        return mock.patch.object(mlx_models, "module_spec", side_effect=find_spec)
 
     def test_listed_type_only_mlx_vlm_ships(self) -> None:
         with self._ships(lm=set(), vlm={"flint"}):
@@ -249,11 +241,11 @@ class KolibriTinyModelTests(unittest.TestCase):
             plain = mlx_models.vendored_load_kwargs(_snapshot({"model_type": "qwen3"}), new_load)
         self.assertTrue(new["trust_remote_code"])
         self.assertEqual(new["model_config"]["model_file"], str(mlx_models._VENDORED["kolibri1"]))
-        # The tokenizer never runs checkpoint code and never asks on stdin.
+        # The tokenizer never runs checkpoint code and never asks on stdin, whatever the model.
         self.assertEqual(new["tokenizer_config"], {"trust_remote_code": False})
+        self.assertEqual(plain, {"tokenizer_config": {"trust_remote_code": False}})
         self.assertNotIn("trust_remote_code", old)
         self.assertNotIn("tokenizer_config", old)
-        self.assertEqual(plain, {})
 
     def test_sanitize_stacks_the_experts_and_renames_the_router_bias(self) -> None:
         mx = self.mx
@@ -593,7 +585,7 @@ class FlintOnMlxTests(unittest.TestCase):
     def test_a_stack_without_the_architecture_says_so(self) -> None:
         from backend_service.mlx_worker_diagnostics import _reject_unsupported_quant
 
-        with mock.patch("importlib.util.find_spec", return_value=None):
+        with mock.patch("backend_service.mlx_worker_diagnostics.module_spec", return_value=None):
             with self.assertRaises(RuntimeError) as ctx:
                 _reject_unsupported_quant(self._dir(marker=False))
         self.assertIn("do not include the Flint architecture", str(ctx.exception))
@@ -601,7 +593,7 @@ class FlintOnMlxTests(unittest.TestCase):
     def test_a_stack_that_ships_it_is_left_alone(self) -> None:
         from backend_service.mlx_worker_diagnostics import _reject_unsupported_quant
 
-        with mock.patch("importlib.util.find_spec", return_value=object()):
+        with mock.patch("backend_service.mlx_worker_diagnostics.module_spec", return_value=object()):
             _reject_unsupported_quant(self._dir(marker=False))
 
 

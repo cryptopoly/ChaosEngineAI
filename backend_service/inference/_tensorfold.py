@@ -48,6 +48,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
+from backend_service.helpers.module_files import module_spec
+
 @dataclass(frozen=True)
 class TensorFoldFamily:
     key: str
@@ -804,12 +806,7 @@ def match_model(
 
 
 def _stock_mlx_loads(model_type: str) -> bool:
-    import importlib.util
-
-    try:
-        return importlib.util.find_spec(f"mlx_lm.models.{model_type}") is not None
-    except (ImportError, ValueError):
-        return False
+    return module_spec(f"mlx_lm.models.{model_type}") is not None
 
 
 def _directory_candidate(*candidates: str | None) -> Path | None:

@@ -234,6 +234,18 @@ class DFlashCompatibilityTests(unittest.TestCase):
         }
         return fake_runtime, modules
 
+    def test_load_model_leaves_out_a_draft_that_wants_code_of_its_own(self):
+        fake_model = SimpleNamespace(layers=[object(), object()])
+        fake_runtime, modules = self._fake_dflash_modules(fake_model, _FakeTokenizer(), self._target_ops("pure_attention"))
+        fake_runtime.load_draft_bundle.side_effect = ValueError("The model at /tmp/draft ... Pass trust_remote_code=True")
+        with patch.dict("sys.modules", modules):
+            result = WorkerState().load_model({"target": "/tmp/model", "speculativeDecoding": True,
+                                               "dflashDraftModel": "z-lab/Qwen3.5-35B-A3B-DFlash"})
+        self.assertFalse(result["speculativeDecoding"])
+        self.assertIn("the draft model needs program code from its own folder", result["note"])
+        self.assertNotIn("trust_remote_code", result["note"])
+        self.assertNotIn("/tmp/draft", result["note"])
+
     def test_load_model_uses_dflash_runtime_bundle_api(self):
         # Pure-attention target: hooks installed on the already loaded model, the draft
         # loads (no default quant for this drafter), is bound to the target, and DFlash engages.
@@ -883,6 +895,35 @@ class MultimodalGenerationTests(unittest.TestCase):
         worker._loaded_model_ref = "google/gemma-4-26B-A4B-it"
         worker.config = {}
         return worker
+
+    def test_a_picture_model_without_mlx_vlm_says_that_pictures_are_ignored(self):
+        fake_mlx_lm = SimpleNamespace(load=lambda *args, **kwargs: (object(), object(), {}))
+        worker = self.WorkerState()
+        with patch.dict("sys.modules", {"mlx_lm": fake_mlx_lm, "mlx_vlm": None}), \
+                patch("backend_service.mlx_worker_lifecycle.resolve_local_snapshot", return_value="/tmp/model"):
+            result = worker.load_model({"target": "mlx-community/gemma-4-E4B-it-4bit"})
+        self.assertIn("mlx-vlm could not be loaded", result["note"])
+        self.assertIn("pictures are ignored", result["note"])
+        self.assertFalse(result["multimodal"])
+        self.assertFalse(worker.is_multimodal)
+
+    def test_a_model_without_pictures_that_comes_through_mlx_vlm_has_its_tokenizer(self):
+        """MiniCPM5 MoE and Flint: mlx-vlm gives the tokenizer itself where others give a processor that holds it."""
+        tokenizer, order = SimpleNamespace(chat_template=None, decode=str), []
+
+        def load(*args, **kwargs):
+            order.append("load")
+            self.assertIs(kwargs["trust_remote_code"], False)
+            return object(), tokenizer
+
+        worker = self.WorkerState()
+        with patch.dict("sys.modules", {"mlx_lm": SimpleNamespace(load=None), "mlx_vlm": SimpleNamespace(load=load)}), \
+                patch("backend_service.own_code.refuse", side_effect=lambda: order.append("refuse")), \
+                patch("backend_service.mlx_worker_lifecycle.needs_vlm_runtime", return_value=True), \
+                patch("backend_service.mlx_worker_lifecycle.resolve_local_snapshot", return_value="/tmp/model"):
+            worker.load_model({"target": "openbmb/MiniCPM5-15B-A2.5B-MLX"})
+        self.assertIs(worker.tokenizer, tokenizer)
+        self.assertEqual(order, ["refuse", "load"])  # no code from the model's folder, whatever a processor says
 
     def test_decode_images_to_paths_writes_files(self):
         import base64

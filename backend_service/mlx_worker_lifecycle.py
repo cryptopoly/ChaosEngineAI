@@ -29,6 +29,7 @@ import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from backend_service import own_code
 from backend_service.mlx_models import needs_vlm_runtime, vendored_load_kwargs
 from backend_service.mlx_worker_diagnostics import _reject_unsupported_quant
 from backend_service.mlx_worker_imports import import_transformers, needs_torch
@@ -44,6 +45,23 @@ if TYPE_CHECKING:
 class _DflashSelfCheckFailed(Exception):
     """Raised inside the DFlash init block when the draft runtime disagrees with the model."""
 
+
+
+def _load_through_mlx_vlm(load: Any, path: str) -> tuple[Any, Any]:
+    """``mlx_vlm.load`` without code from the model's folder.
+
+    transformers' ``AutoProcessor`` tries the tokenizer among others and keeps its error to itself: it then names no
+    reason, or gives the picture half alone. The tokenizer is asked for again, which says what is wrong with it.
+    """
+    try:
+        model, processor = load(path, trust_remote_code=False)
+    except ValueError as exc:
+        if "Unrecognized processing class" in str(exc):
+            own_code.load_tokenizer(path)
+        raise
+    if getattr(processor, "tokenizer", None) is None and not hasattr(processor, "decode"):
+        own_code.load_tokenizer(path)
+    return model, processor
 
 
 def load_model(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
@@ -115,15 +133,16 @@ def load_model(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
                 from mlx_vlm import load as mlx_vlm_load  # type: ignore[import-untyped]
             except ImportError as exc:
                 multimodal_note = (
-                    f"Vision model {target!r} requires mlx-vlm but the "
-                    f"package isn't installed ({exc}). Falling back to "
-                    "mlx_lm text-only load — image inputs will be ignored."
+                    f"This model can read pictures, but mlx-vlm could not be loaded ({exc}): it was loaded for text "
+                    "only, and pictures are ignored."
                 )
                 use_multimodal = False
+        own_code.refuse()
 
         if use_multimodal:
-            state.model, state.processor = mlx_vlm_load(local_path)
-            state.tokenizer = getattr(state.processor, "tokenizer", None)
+            state.model, state.processor = _load_through_mlx_vlm(mlx_vlm_load, local_path)
+            # A model that reads no pictures (MiniCPM5 MoE, Flint) gets its tokenizer as the processor.
+            state.tokenizer = getattr(state.processor, "tokenizer", state.processor)
             # mlx_vlm.load doesn't return a config dict — read it from
             # the snapshot directly so prompt-formatter + chat-template
             # paths can still introspect (e.g. ``num_attention_heads``
@@ -143,11 +162,16 @@ def load_model(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
             # Architectures mlx-lm does not ship yet (Kolibri 1) load from a
             # vendored file; everything else keeps the plain call.
             load_kwargs.update(vendored_load_kwargs(local_path, load))
+            own_code.check_tokenizer(local_path)
             state.model, state.tokenizer, state.config = load(local_path, **load_kwargs)
             state.processor = None
             state.is_multimodal = False
             state.has_vision = False
         state._loaded_model_ref = target
+    except Exception as exc:
+        if own_code.was_wanted(exc):
+            raise own_code.OwnCodeRefused from exc
+        raise
     finally:
         load_done.set()
         heartbeat_thread.join(timeout=0.5)
@@ -204,7 +228,9 @@ def load_model(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
             dflash_note = f"dflash-mlx could not be imported ({exc}). Falling back to standard generation."
             state.speculative_decoding = False
         except Exception as exc:
-            dflash_note = f"DFLASH initialisation failed: {exc}. Falling back to standard generation."
+            reason = "the draft model needs program code from its own folder, which the app does not run" \
+                if own_code.was_wanted(exc) else exc
+            dflash_note = f"DFLASH initialisation failed: {reason}. Falling back to standard generation."
             state.speculative_decoding = False
 
         # DDTree verifies a whole draft tree in one pass, which only works on
@@ -258,7 +284,7 @@ def load_model(state: WorkerState, request: dict[str, Any]) -> dict[str, Any]:
         "treeBudget": state.tree_budget if state.speculative_decoding and state._dflash_generator is not None else 0,
         # Loaded through mlx-vlm, so the generate paths accept images.
         "multimodal": bool(state.has_vision),
-        "note": _merge_runtime_notes(profile_note, dflash_note),
+        "note": _merge_runtime_notes(multimodal_note, profile_note, dflash_note),
     }
 
 

@@ -115,8 +115,9 @@ def load(family: str, source: str) -> tuple[Any, Any, str]:
         dtype = torch.bfloat16 if cuda and torch.cuda.is_bf16_supported() else (torch.float16 if cuda else torch.float32)
     else:
         dtype = "auto"  # the transducers ship float32 (2.5 GB); half precision is not checked against their decoders
-    processor = AutoProcessor.from_pretrained(source, local_files_only=True)
-    model = _auto_class(family).from_pretrained(source, dtype=dtype, device_map=device, local_files_only=True)
+    processor = AutoProcessor.from_pretrained(source, local_files_only=True, trust_remote_code=False)
+    model = _auto_class(family).from_pretrained(
+        source, dtype=dtype, device_map=device, local_files_only=True, trust_remote_code=False)
     model.eval()
     _model.update(key=key, model=model, processor=processor, device=device)
     return model, processor, device
@@ -135,8 +136,9 @@ def _load_aligner(source: str, device: str) -> tuple[Any, Any]:
 
     cuda = device != "cpu"
     dtype = torch.bfloat16 if cuda and torch.cuda.is_bf16_supported() else (torch.float16 if cuda else torch.float32)
-    processor = AutoProcessor.from_pretrained(source, local_files_only=True)
-    model = AutoModelForTokenClassification.from_pretrained(source, dtype=dtype, device_map=device, local_files_only=True)
+    processor = AutoProcessor.from_pretrained(source, local_files_only=True, trust_remote_code=False)
+    model = AutoModelForTokenClassification.from_pretrained(
+        source, dtype=dtype, device_map=device, local_files_only=True, trust_remote_code=False)
     model.eval()
     _aligner.update(source=source, model=model, processor=processor)
     return model, processor

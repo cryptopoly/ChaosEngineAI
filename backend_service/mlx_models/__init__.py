@@ -9,11 +9,12 @@ architecture the vendored file is no longer used and can be deleted.
 """
 from __future__ import annotations
 
-import importlib.util
 import inspect
 import json
 from pathlib import Path
 from typing import Any
+
+from backend_service.helpers.module_files import module_spec
 
 _VENDORED: dict[str, Path] = {
     # Aleph Alpha Kolibri 1 (78B MoE, German + English); mlx-lm PR #1945.
@@ -24,10 +25,7 @@ _VENDORED: dict[str, Path] = {
 
 
 def _mlx_lm_ships(model_type: str) -> bool:
-    try:
-        return importlib.util.find_spec(f"mlx_lm.models.{model_type}") is not None
-    except (ImportError, ValueError):
-        return False
+    return module_spec(f"mlx_lm.models.{model_type}") is not None
 
 
 # Architectures stock mlx-lm does not ship but mlx-vlm does, so the worker loads
@@ -54,10 +52,7 @@ _VLM_MODULE_NAMES = {"inkling2_loop": "inkling2"}
 
 
 def _mlx_vlm_ships(model_type: str) -> bool:
-    try:
-        return importlib.util.find_spec(f"mlx_vlm.models.{_VLM_MODULE_NAMES.get(model_type, model_type)}") is not None
-    except (ImportError, ValueError):
-        return False
+    return module_spec(f"mlx_vlm.models.{_VLM_MODULE_NAMES.get(model_type, model_type)}") is not None
 
 
 def needs_vlm_runtime(model_path: str | Path) -> bool:
@@ -95,26 +90,23 @@ def vendored_model_config(model_path: str | Path) -> dict[str, Any] | None:
 def vendored_load_kwargs(model_path: str | Path, load_fn: Any) -> dict[str, Any]:
     """Extra keyword arguments for ``load_fn`` (``mlx_lm.load`` or ``load_model``).
 
-    Empty unless the checkpoint needs a vendored architecture. mlx-lm 0.32 runs
-    a ``model_file`` only with ``trust_remote_code=True``; the file is always our
-    own vendored copy, because ``vendored_model_config`` refuses a checkpoint
-    that names its own ``model_file`` and ``model_config`` overrides the config.
+    The tokenizer never runs the checkpoint's own code (``own_code``). Told so,
+    transformers goes on with what it has built in, which is all that LFM3's
+    config and others with an ``auto_map`` need.
+
+    A vendored architecture comes on top. mlx-lm 0.32 runs a ``model_file`` only
+    with ``trust_remote_code=True``; the file is always our own vendored copy,
+    because ``vendored_model_config`` refuses a checkpoint that names its own
+    ``model_file`` and ``model_config`` overrides the config.
     """
     vendored = vendored_model_config(model_path)
-    if not vendored:
-        return {}
-    kwargs: dict[str, Any] = {"model_config": vendored}
+    kwargs: dict[str, Any] = {"model_config": vendored} if vendored else {}
     try:
         parameters = inspect.signature(load_fn).parameters
     except (TypeError, ValueError):
         return kwargs
-    if "trust_remote_code" in parameters:
+    if vendored and "trust_remote_code" in parameters:
         kwargs["trust_remote_code"] = True
-    # The tokenizer must not run the checkpoint's own code either. Its config
-    # names an ``auto_map`` class (LFM3), and with trust_remote_code unset
-    # transformers asks on stdin, which in the worker is the request pipe.
-    # Refusing makes it fall back to the plain config, which is all the
-    # tokenizer needs.
     if "tokenizer_config" in parameters:
         kwargs["tokenizer_config"] = {"trust_remote_code": False}
     return kwargs

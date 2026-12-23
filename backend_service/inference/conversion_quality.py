@@ -93,9 +93,10 @@ def measure_perplexity(model_path: str) -> float:
     """Load one model and return its perplexity on the fixed sample (child process only: loads MLX)."""
     from mlx_lm import load
 
+    from backend_service.mlx_models import vendored_load_kwargs
     from backend_service.mlx_worker_eval import load_perplexity_data, perplexity_of
 
-    model, tokenizer = load(model_path)
+    model, tokenizer = load(model_path, **vendored_load_kwargs(model_path, load))
     data = load_perplexity_data(tokenizer, QUALITY_DATASET, QUALITY_SAMPLES, QUALITY_SEQ_LENGTH)
     perplexity, _standard_error = perplexity_of(model, data, batch_size=2)
     return perplexity

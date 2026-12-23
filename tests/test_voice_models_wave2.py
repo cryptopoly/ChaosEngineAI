@@ -504,6 +504,7 @@ class FakeAutoTokenizer:
     @classmethod
     def from_pretrained(cls, name, *args, **kwargs):
         cls.loaded.append(str(name))
+        cls.options = kwargs
         return name
 
 
@@ -549,6 +550,7 @@ class RedirectTests(unittest.TestCase):
                 FakeAutoTokenizer.from_pretrained("mlx-community/orpheus-3b-0.1-ft-bf16")
                 FakeAutoTokenizer.from_pretrained("/local/model")
                 self.assertEqual(FakeAutoTokenizer.loaded, [tmp, "/local/model"])
+                self.assertIs(FakeAutoTokenizer.options.get("trust_remote_code"), False)  # unset, it may ask on stdin
                 # Here, not only in tearDown: undone after the stand-ins are gone, it would leave them in huggingface_hub.
                 wm.remove_redirect()
 

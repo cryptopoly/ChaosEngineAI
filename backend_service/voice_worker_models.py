@@ -109,6 +109,7 @@ def install_redirect(companions: dict[str, str]) -> None:
 
         def from_pretrained(name: Any, *args: Any, **kwargs: Any) -> Any:
             local = resolve(name)
+            kwargs.setdefault("trust_remote_code", False)  # unset, transformers may ask on stdin, the request pipe
             return original_tokenizer(local if local is not None else name, *args, **kwargs)
 
         AutoTokenizer.from_pretrained = staticmethod(from_pretrained)  # type: ignore[method-assign]

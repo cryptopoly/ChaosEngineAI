@@ -17,6 +17,7 @@ import re
 import subprocess
 from pathlib import Path
 
+from backend_service import own_code
 from backend_service.inference._constants import WORKSPACE_ROOT
 
 
@@ -40,8 +41,9 @@ def _mlx_lm_supported_model_types(python_executable: str) -> frozenset[str] | No
         return cached_val
 
     probe = (
-        "import os, pkgutil, json, importlib.util;"
-        "spec = importlib.util.find_spec('mlx_lm.models');"
+        "import pkgutil, json;"
+        "from backend_service.helpers.module_files import module_spec;"
+        "spec = module_spec('mlx_lm.models');"
         "paths = spec.submodule_search_locations if spec else [];"
         "names = sorted({m.name for p in paths for m in pkgutil.iter_modules([p]) if not m.name.startswith('_') and not m.ispkg});"
         "print(json.dumps(names))"
@@ -58,7 +60,7 @@ def _mlx_lm_supported_model_types(python_executable: str) -> frozenset[str] | No
         if result.returncode != 0:
             return None
         names = json.loads(result.stdout.strip())
-        if not isinstance(names, list):
+        if not isinstance(names, list) or not names:  # none: mlx-lm is not there, so nothing was checked
             return None
         supported = frozenset(n for n in names if isinstance(n, str))
         _MLX_LM_SUPPORTED_CACHE = (python_executable, supported)
@@ -306,8 +308,7 @@ def _summarise_convert_failure(stderr: str, stdout: str, returncode: int) -> str
     text = (stderr or stdout or "").strip()
     if "Traceback (most recent call last)" in text:
         lines = [line.strip() for line in text.splitlines() if line.strip()]
-        if lines:
-            return lines[-1]
+        return str(own_code.OwnCodeRefused()) if own_code.was_wanted(lines[-1]) else lines[-1]
     return text or "mlx_lm.convert failed."
 
 

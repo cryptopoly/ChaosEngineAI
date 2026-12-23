@@ -26,6 +26,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.module_files import module_spec
 from backend_service.mlx_worker_imports import import_transformers
 from backend_service.mlx_worker_io import _emit
 
@@ -48,7 +49,7 @@ def _reject_unloadable_flint(model_dir: Path) -> None:
     shipped = [
         name
         for name in ("mlx_lm", "mlx_vlm")
-        if importlib.util.find_spec(f"{name}.models.flint") is not None
+        if module_spec(f"{name}.models.flint") is not None
     ]
     if not shipped:
         raise RuntimeError(

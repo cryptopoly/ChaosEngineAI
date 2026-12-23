@@ -103,7 +103,8 @@ class ReplyFramesTests(unittest.TestCase):
             self.stopped = True
             yield pieces[1]
 
-        for make, pieces in (("from_engine", self.words("One ", "two ")), ("from_agent", [{"token": "One "}, {"token": "two "}])):
+        for make, pieces in (("from_engine", self.words("One ", "two ")),
+                             ("from_agent", [{"token": "One "}, {"token": "two "}])):
             with self.subTest(make):
                 self.stopped, reply = False, self.reply()
                 list(getattr(reply, make)(then_stop(pieces)))
@@ -113,18 +114,20 @@ class ReplyFramesTests(unittest.TestCase):
         told = []
         reply = self.reply()
         frames = reply.from_agent(iter([
-            {"token": "Let me see. "}, {"token": "Now "}, {"tool_call_start": {"id": "c1"}}, {"tool_call_result": {"id": "c1", "result": "4"}},
-            {"keepalive": True}, {"done": True, "prompt_tokens": 40, "completion_tokens": 12, "max_iterations_reached": True},
+            {"token": "Let me see. "}, {"token": "Now "}, {"tool_call_start": {"id": "c1"}},
+            {"tool_call_result": {"id": "c1", "result": "4"}}, {"keepalive": True},
+            {"done": True, "prompt_tokens": 40, "completion_tokens": 12, "max_iterations_reached": True},
         ]), told.append)
         seen = []
         for frame in frames:
             seen.append((frame, len(told)))
         self.assertEqual([told_by for frame, told_by in seen if "toolCallResult" in frame], [1])
         self.assertEqual([frame for frame, _ in seen if "phase" not in frame],
-                         ['data: {"token": "Let me see. "}\n\n', 'data: {"token": "Now "}\n\n', 'data: {"toolCallStart": {"id": "c1"}}\n\n',
+                         ['data: {"token": "Let me see. "}\n\n', 'data: {"token": "Now "}\n\n',
+                          'data: {"toolCallStart": {"id": "c1"}}\n\n',
                           'data: {"toolCallResult": {"id": "c1", "result": "4"}}\n\n', ": keepalive\n\n"])
-        self.assertEqual((reply.agent_tool_calls, reply.agent_prompt_tokens, reply.agent_completion_tokens, reply.max_iterations),
-                         ([{"id": "c1", "result": "4"}], 40, 12, True))
+        self.assertEqual((reply.agent_tool_calls, reply.max_iterations), ([{"id": "c1", "result": "4"}], True))
+        self.assertEqual((reply.agent_prompt_tokens, reply.agent_completion_tokens), (40, 12))
 
 
 if __name__ == "__main__":

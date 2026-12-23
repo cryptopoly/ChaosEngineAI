@@ -39,6 +39,7 @@ from backend_service.state.chat_turn import (
     _still_there,
     history_window,
     launch_profile,
+    log_unseen_images,
     model_for_turn,
     note_turn_in_session,
     reply_message,
@@ -129,6 +130,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
         state.add_log("chat", "info", f"[{model_tag}] Running chat completion on conversation with {msg_count} messages.")
         state.add_log("chat", "info", f"[{model_tag}] Generating response...")
 
+    log_unseen_images(state, request, loaded, model_tag)
     effective_system_prompt, rag_citations = system_prompt_with_documents(state, request, session, profile, model_tag)
 
     gen_start = time.perf_counter()
@@ -343,27 +345,7 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
         model_tag = loaded.name
         state.add_log("chat", "info", f"[{model_tag}] Streaming response...")
 
-    # Hotfix (2026-05-01 v2): vision input has no working path
-    # on either runtime today. The MLX worker subprocess never
-    # wired images, and `_resolve_gguf_path` strips mmproj
-    # projector files so llama-server never gets `--mmproj`.
-    # Until mmproj wiring lands (Phase 2.6+ work), the
-    # `visionEnabled` flag on LoadedModelInfo stays False on
-    # every load and we strip + warn loudly here. The capability
-    # resolver also demotes vision via this same flag so the
-    # composer hides the attach button — this branch is the
-    # belt-and-braces for legacy clients that bypass the gate.
-    if request.images and not loaded.visionEnabled:
-        engine_label = loaded.engine or "current"
-        state.add_log(
-            "chat", "warning",
-            f"[{model_tag}] Stripped {len(request.images)} attached "
-            f"image(s): the {engine_label} runtime has no mmproj "
-            "vision projector wired up, so images would be silently "
-            "dropped and the model would hallucinate. Vision support "
-            "lands with the mmproj loader.",
-        )
-        request.images = None
+    log_unseen_images(state, request, loaded, model_tag)
     effective_system_prompt, stream_rag_citations = system_prompt_with_documents(
         state, request, session, profile, model_tag)
 

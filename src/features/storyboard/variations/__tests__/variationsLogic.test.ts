@@ -9,6 +9,7 @@ import {
   defaultCount,
   defaultDraft,
   isDraftSized,
+  takeNames,
   variationStepName,
   newTakeIds,
   otherTakeIds,
@@ -173,6 +174,20 @@ describe("the request, its time and its memory", () => {
     expect(variationMemoryText(t, { peakGb: 21, room: "fits" })).toMatch(/^Needs about 21(\.0)? GB while it runs\.$/);
     expect(variationMemoryText(t, { peakGb: 21, room: "short" })).toContain("may not fit in the free memory now");
     expect(variationMemoryText(t, { peakGb: 21, room: "chat-unloads" })).toContain("chat model is unloaded");
+  });
+});
+
+describe("the name of a take", () => {
+  it("is the panel's: the picture, and the clip made from it, oldest first", () => {
+    expect(["t1", "t3", "t2", "t4"].map(takeNames(t, four))).toEqual(["Picture 1, clip 1", "Picture 1, clip 2", "Picture 2, clip 1", "Picture 3"]);
+  });
+
+  it("names a second copy of a picture with no clip, clips with no picture, and a take it cannot place", () => {
+    const copies = shot([take("a1", 1, "a", null), take("a2", 2, "a", null)]);
+    expect(["a1", "a2"].map(takeNames(t, copies))).toEqual(["Picture 1", "Picture 1, copy 2"]);
+    const text = shot([take("c1", 1, null, "x"), take("c2", 2, null, "y")], { startFrom: "text" });
+    expect(["c1", "c2"].map(takeNames(t, text))).toEqual(["Clip 1", "Clip 2"]);
+    expect(takeNames(t, shot([take("e", 1, null, null)]))("e")).toBe("Take 1");
   });
 });
 

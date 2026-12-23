@@ -1279,7 +1279,8 @@
       "troubleshootBody": "Reinstall runs the whole install again. Remove frees the disk space; dictation, read-aloud, calls and Voice Studio stop until it is installed again.",
       "updateFeatures": "Update the voice runtime for voice calls in Chat and speaker labels on transcripts (adds about 40 MB of models; a minute or two).",
       "workerOnly": "the voice worker, no model yet",
-      "removeConfirmSetup": "Remove the voice runtime{size}? Dictate, read-aloud, voice calls and Voice Studio stop working until it is installed again. Downloaded speech to text and speech models, cloned voices and the Library stay."
+      "removeConfirmSetup": "Remove the voice runtime{size}? Dictate, read-aloud, voice calls and Voice Studio stop working until it is installed again. Downloaded speech to text and speech models, cloned voices and the Library stay.",
+      "updateTorch": "This voice runtime has PyTorch {version}, which the English quick voices and cloned voices cannot use. The update puts back a version that works."
     },
     "chatVoices": {
       "chooseRead": "Choose the voice that reads Chat replies",

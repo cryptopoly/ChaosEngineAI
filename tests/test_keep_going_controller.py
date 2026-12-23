@@ -341,16 +341,16 @@ class StopConditionTests(Base):
         self.finish()
         self.assertIsNone(self.hooks.turns[0].auto_until)
 
-    def test_approve_and_carry_on_reaches_the_turn_in_progress(self):
-        # The grant was read once when the turn started: the next render of the same turn showed a card again, and
-        # with the owner gone the run stopped half an hour later with "a plan waited without an answer".
+    def test_the_grant_is_read_as_it_stands_during_a_turn(self):
         self.begin(grant="manual")
         self.assertIsNone(self.ctrl.auto_until(SID))
-        self.ctrl.regrant(SID, grant_mode="auto", hours=2)
+        self.ctrl.forget(SID)
+        self.begin(grant="auto", hours=2)
         self.assertEqual(self.ctrl.auto_until(SID), self.clock.now + 7200)
         self.clock.now += 7201
         self.assertIsNone(self.ctrl.auto_until(SID))  # the hours ran out
-        self.ctrl.regrant(SID, grant_mode="auto", hours=2)
+        self.ctrl.forget(SID)
+        self.begin(grant="auto", hours=2)
         self.ctrl.stop(SID)
         self.assertIsNone(self.ctrl.auto_until(SID))  # a stopped run approves nothing
         self.assertIsNone(self.ctrl.auto_until("no-such-chat"))

@@ -147,6 +147,14 @@ class KeptAnswerTests(unittest.TestCase):
             self.renewed(controller)
         self.assertEqual(check.times, 1)
 
+    def test_the_thread_that_loaded_reads_the_new_answer_afterwards(self) -> None:
+        """A server's threads come round again: the one that loaded a model answers the next health question."""
+        self.check(replace(MLX, mlxVersion="new"))
+        controller = self.controller(MLX, age=OLD)
+        controller.load_model(model_ref="acme/tide-8b", backend="mlx")
+        self.renewed(controller)
+        self.assertEqual(controller.capabilities.mlxVersion, "new")
+
     def test_the_renewal_begins_when_the_load_is_over(self) -> None:
         """Beside it, the two would compete for the disk and the processor."""
         check, controller = self.check(MLX), self.controller(MLX, age=OLD)
@@ -314,6 +322,23 @@ class KeptAnswerTests(unittest.TestCase):
         with mock.patch.object(TensorFoldEngine, "load_model", side_effect=RuntimeError("Metal exploded")):
             loaded = self.load(self.controller(replace(NO_ANSWER, tensorfoldAvailable=True)), "tensorfold")
         self.assertEqual((loaded.engine, check.times), ("mlx", 1))
+
+    def test_a_cancel_while_it_is_asked_again_ends_the_load_as_cancelled(self) -> None:
+        """TensorFold broke, and MLX is asked once more whether it can step in. Whatever it says, the load was cancelled."""
+        for answer in (NO_ANSWER, MLX):
+            with self.subTest(usable=answer.mlxUsable):
+                check = self.check(answer, held=True)
+                controller = self.controller(replace(NO_ANSWER, tensorfoldAvailable=True))
+
+                def cancel() -> None:
+                    self.assertTrue(check.began.wait(WAIT))
+                    controller.cancel_load()
+                    check.go_on.set()
+
+                threading.Thread(target=cancel, daemon=True).start()
+                with mock.patch.object(TensorFoldEngine, "load_model", side_effect=RuntimeError("Metal exploded")), \
+                        self.assertRaisesRegex(RuntimeError, "^Model load cancelled.$"):
+                    self.load(controller, "tensorfold")
 
     def test_a_load_that_needs_no_mlx_does_not_ask(self) -> None:
         check = self.check(MLX, held=True)

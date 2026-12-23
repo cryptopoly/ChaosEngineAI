@@ -169,9 +169,7 @@ def _run_convert(
     logger: Callable[[str], None],
 ) -> None:
     """Spawn ``python -m mlx_video.models.wan_2.convert`` and stream its
-    stdout into ``logger``. Bypasses ``mlx_video_wan_convert.run_convert``
-    so we can stream output line-by-line for the progress UI rather than
-    capturing the whole thing at the end of the run."""
+    stdout into ``logger`` line by line, for the progress UI."""
     out = output_dir_for(repo)
     out.parent.mkdir(parents=True, exist_ok=True)
 

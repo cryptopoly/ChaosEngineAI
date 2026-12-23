@@ -47,7 +47,7 @@ Pick the right level:
 - **Frontend logic** → `vitest` test next to the component / hook.
 - **Real-engine behaviour** → E2E check in the right phase.
 
-If a change touches `inference/controller.py` or an engine
+If a change touches `inference/controller.py`, `inference/engine_selection.py` or an engine
 implementation, add **both** a unit test (mocked) **and** an E2E
 check (real subprocess).
 

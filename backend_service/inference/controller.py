@@ -974,6 +974,8 @@ class RuntimeController:
                 self._loading_progress = None
                 self._loading_log_tail = []
                 self.prune_stale_backend_children()
+                if self._load_aborted.is_set():  # cancelled while the engine check ran once more
+                    raise RuntimeError("Model load cancelled.") from _startup_exc
                 raise
         except Exception:
             self.loaded_model = None

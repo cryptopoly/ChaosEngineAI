@@ -180,7 +180,7 @@ Use the E2E suite when:
 
 - Cutting a release. Required gate before pushing tags.
 - Landing any change that touches inference routing
-  (`inference/controller.py`, engine implementations, cache strategy
+  (`inference/controller.py`, `inference/engine_selection.py`, engine implementations, cache strategy
   registry, setup install endpoints).
 - Bumping an upstream dependency that touches model load paths
   (`mlx-lm`, `llama.cpp`, `diffusers`, `mlx-video`, `dflash-mlx`,

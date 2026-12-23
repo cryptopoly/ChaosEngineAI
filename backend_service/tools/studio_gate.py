@@ -661,7 +661,7 @@ class StudioGate:
         self.auto_approve = auto_approve
         # Keep going's run grant (FU-191): auto-approval ends at this epoch time, even mid-turn. None: no end.
         self.auto_until = auto_until
-        # The run's grant as it stands now: "Approve and carry on" on a card of this turn reaches its next render.
+        # The run's grant as it stands now, so a change made during this turn reaches its next render.
         self.grant_now = grant_now
         self.is_cancelled = is_cancelled
         self.state = state

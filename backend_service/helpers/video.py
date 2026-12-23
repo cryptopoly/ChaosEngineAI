@@ -322,7 +322,7 @@ def _is_video_download_repo(repo_id: str) -> bool:
 def _video_repo_has_any_local_data(repo_id: str) -> bool:
     """True if we have a partial or complete snapshot on disk.
 
-    Distinct from ``_video_repo_runtime_ready`` — this is the softer signal used
+    This is the softer signal used
     to tell the UI "something downloaded for this repo" even if it's incomplete.
     """
     snapshot_dir = _hf_repo_snapshot_dir(repo_id)

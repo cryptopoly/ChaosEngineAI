@@ -186,9 +186,7 @@ def _session_has_persistable_content(session: dict[str, Any]) -> bool:
     if isinstance(messages, list) and len(messages) > 0:
         return True
     documents = session.get("documents")
-    if isinstance(documents, list) and len(documents) > 0:
-        return True
-    return bool(session.get("kept"))  # an owner's message their project lead has not read yet
+    return isinstance(documents, list) and len(documents) > 0
 
 
 def _load_benchmark_runs(path: Path, *, attempts: int = 20) -> list[dict[str, Any]]:
@@ -244,7 +242,7 @@ _LAUNCH_FIELDS = frozenset({
     "cacheBits", "fp16Layers", "fusedAttention", "fitModelInMemory", "contextTokens", "speculativeDecoding",
     "dflashDraftModel", "treeBudget",
 })
-_CHAT_LISTS = ("messages", "documents", "kept")
+_CHAT_LISTS = ("messages", "documents")
 
 
 def _join_chat(chat: dict[str, Any], saved: dict[str, Any], began: dict[str, Any] | None) -> None:

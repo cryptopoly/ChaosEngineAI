@@ -335,7 +335,7 @@ class GateGrantTests(unittest.TestCase):
             live = [None]
             gate = StudioGate("s", grant_now=lambda: live[0])  # the turn started on "ask me first"
             self.assertEqual(self.run_review(gate)[0], "card")
-            live[0] = time.time() + 60  # "Approve and carry on" on that card
+            live[0] = time.time() + 60  # granted while the turn runs
             self.assertEqual(self.run_review(gate)[0], "auto")
             live[0] = time.time() - 1
             self.assertEqual(self.run_review(gate)[0], "card")

@@ -19,7 +19,7 @@ release.
 |---|---|
 | Editing a pure-function helper | `pytest tests/<file>::TestClass` for that module. |
 | Touching a FastAPI route | `pytest tests/test_backend_service.py` + the route's specific test. |
-| Touching `inference/controller.py` or an engine adapter | Full `pytest tests/` + `./scripts/e2e_test_suite.py --phases 0,1,7`. |
+| Touching `inference/controller.py`, `inference/engine_selection.py` or an engine adapter | Full `pytest tests/` + `./scripts/e2e_test_suite.py --phases 0,1,7`. |
 | Bumping `mlx-lm`, `llama.cpp`, `diffusers`, `dflash-mlx`, `turboquant-mlx-full`, `mtplx`, or `tensorfold` | Full `pytest tests/` + full `./scripts/e2e_test_suite.py`. |
 | Changing TypeScript | `npm test` + `npx tsc --noEmit`. |
 | Cutting a release | Everything — see [Pre-build check](pre-build-check.md). |

@@ -77,7 +77,7 @@ test("sizes this computer cannot run are not offered, and one line says why", as
 test("a model over the card's memory: the warning gives the figure Video Models shows", async ({ page }) => {
   await mockVideoStudio(page, { host: "pc", installed: [WAN_SMALL], clips: 0, vramGb: 12 });
   await openStudio(page);
-  await expect(page.locator(".video-studio")).toContainText("This model needs about 14 GB at its recommended size, and a model can use about 12 GB here.");
+  await expect(page.locator(".video-studio")).toContainText("This model needs about 17 GB at its recommended size, and a model can use about 12 GB here.");
 });
 
 test("closed groups show a summary, and Reset puts the values back", async ({ page }) => {

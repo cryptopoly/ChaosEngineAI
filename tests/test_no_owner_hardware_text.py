@@ -2,8 +2,8 @@
 It also carries no internal ids ("FU-015") and no notes to ourselves about what was run ("Not yet run here").
 
 Scanned: every string in the catalogues (notes, summaries, reasons, sources, recommended settings), the model advice
-reasons, the fit reasons of every row on three kinds of computer, the TensorFold family notes and the English locale
-files. Left out: the ``measuredOn`` and ``chip`` provenance fields, which no screen shows (a test in the frontend holds
+reasons, the fit reasons of every row on three kinds of computer, the TensorFold family notes, the agent guide and the
+English locale files. Left out: the ``measuredOn`` and ``chip`` provenance fields, which no screen shows (a test in the frontend holds
 the last one that did), and, for the ids and notes, the advice ranks' ``source``, which leaves the backend nowhere.
 """
 
@@ -118,6 +118,10 @@ class NoOwnerHardwareTextTests(unittest.TestCase):
                         if offences(reason):
                             found.append(f"{hardware.bucket} {variant['id']}: {reason}")
         self.assertEqual(found, [])
+
+    def test_the_agent_guide_that_ships_in_the_app(self):
+        text = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertEqual(offences(text), [])
 
     def test_the_english_locale_files(self):
         root = Path(__file__).resolve().parents[1] / "src" / "locales" / "en"

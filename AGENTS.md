@@ -7,7 +7,7 @@ and at `GET /api/agent/guide`.
 ## What the app is
 
 ChaosEngineAI is a desktop app that runs AI models on the person's own hardware: chat, images, video clips
-(some with sound), speech, transcripts, music, sound effects and short films (the Storyboard). Everything
+(some with sound), speech, transcripts, music, sound effects and short films (Studio Projects). Everything
 runs locally. You drive the media tools through MCP; you do not run models yourself and you cannot run code
 inside the app.
 
@@ -28,7 +28,7 @@ or track unless the person asks.
    exact command for the install). It forwards each message to the running app and reads the token from
    `CHAOSENGINE_API_TOKEN` or from the app. If the app is closed it answers "ChaosEngineAI is not running."
 4. A 401 means the token changed ("Make a new token" stops the old one at once). Ask the person to copy the line again.
-5. An agent on another computer: the app must listen on the network (`--host`), traffic is plain HTTP with a
+5. An agent on another computer: the person switches on **Server > Network > LAN access**. Traffic is plain HTTP with a
    bearer token, so use a private network or a tunnel. Paths in job results belong to the app's machine; see Files below.
 
 ### Scopes
@@ -48,10 +48,12 @@ token's permissions in the same Settings card.
 ## First calls, every session
 
 1. `system_status`: free memory, platform and the whole job queue with estimated times.
-2. `list_models` for each kind you need (`image`, `video`, `voice`, `stt`, `music`). Each row has id, size, `fit`
-   (skip a `wont-fit` model), size limits, frame rules and `acceptsImageInput`.
-3. If a kind is empty, call `recommend_models`, tell the person which model to download from the Models page and why,
-   and stop. You cannot download. Gated models need the person to accept a licence first.
+2. `list_models` for each kind you need (`image`, `video`, `voice`, `stt`, `music`). Each row has id, size, `fit`,
+   size limits, frame rules and `acceptsImageInput`. Models that are too big for this computer are apart, in `tooLarge`:
+   use one only when the person asks for it.
+3. If a kind is empty, call `recommend_models`, tell the person which model to download (**Images > Models**,
+   **Video > Models**, **Voice > Models** or **Music and Audio > Models**) and why, and stop. You cannot download. Gated models need the
+   person to accept a licence first.
 
 ## The one rule: jobs run one at a time
 
@@ -89,24 +91,27 @@ One line per tool: what it does and the arguments that matter. `*` marks a requi
 - `generate_image`: `prompt`*, `model`, `width`, `height`, `steps`, `seed`, `reference_images`, `image_strength`. Sizes snap to
   what the model supports. Reference images only work on models with `acceptsImageInput`; others refuse, they never ignore.
 - `generate_video`: `prompt`*, `model`, `seconds` (not frames), `width`, `height`, `fps`, `seed`, `start_image`, `end_image`,
-  `image_strength`. Takes minutes. `start_image` and `end_image` are for LTX-2 models.
+  `image_strength`. Takes minutes. `start_image` only works on models with `acceptsImageInput`, `end_image` on models with
+  `acceptsEndImage`; others refuse.
 - `speak`: text to speech (`text`*, `voice`, `speed`, `style`, `pitch`, `language`, `expression`, `guidance`; the last three are for Chatterbox voices, others ignore them). Sound tags such as `[laugh]` work with the Chatterbox-Turbo and Orpheus voices and are removed for the rest. Cancellable.
 - `speak_cloned`: speech in a cloned voice (`voice_id`*, `text`*, `permission_confirmed`* must be `true`). See Cloned voices.
 - `list_cloned_voices`: cloned voices the person made in the app, with ids. Needs the `clone` scope.
 - `make_music`: a song or `instrumental`; `caption`* (style), `lyrics`, `seconds` 10 to 600, `bpm`, `key`, `seed`, `variations` 1, 2 or 4.
   FLAC into the Music Library.
-- `make_lipsync_shot`: a lip-sync clip of 3 to 8 s from a start still and a vocal clip; `prompt`*, `start_image`*, `audio`* (WAV or FLAC, a vocal stem follows best), `singing` (true for sung vocals), `takes` (1 to 4, each with its own seed; the sync score keeps the best; default 3 when `singing`, else 1; 4 for best quality), `audio_start`, `seconds`, `seed`, `model`. Returns a job id; use `wait_for_job`; with several takes the result lists each take's seed and score and which was kept, and the other takes stay in the Video Gallery. About 1 to 2 minutes per take of a 5 s shot on an RTX 4090 (a sung shot with 3 takes: about 4 to 5 minutes); for singing use the vocal stem, start 0.4 s before a phrase and keep shots to 3 to 5 s.
-- `make_sound`: a sound effect or loop, 1 to 11 s (up to 47 s with the 1.0 model `modelId`); `caption`* in English, `loop`. Not songs or speech.
-  Needs a gated Stable Audio Open model.
-- `transcribe`: speech to text for a file on the app's machine (`path`*, `language`). Local paths only, no `upload:` handles.
+- `make_lipsync_shot`: a lip-sync clip of 3 to 8 s from a start still and a vocal clip; `prompt`*, `start_image`*, `audio`* (WAV or FLAC, a vocal stem follows best), `singing` (true for sung vocals), `takes` (1 to 4, each with its own seed; the sync score keeps the best; default 3 when `singing`, else 1; 4 for best quality), `audio_start`, `seconds`, `seed`, `model`. Returns a job id; use `wait_for_job`; with several takes the result lists each take's seed and score and which was kept, and the other takes stay in the Video Gallery. About 1 to 2 minutes per take of a 5 s shot on a 24 GB NVIDIA card (a sung shot with 3 takes: about 4 to 5 minutes); for singing use the vocal stem, start 0.4 s before a phrase and keep shots to 3 to 5 s.
+- `make_sound`: a sound effect or loop, 1 to 11 s; `caption`* in English, `loop`, `seconds`. Longer with another `modelId`: up to 47 s with
+  Stable Audio Open 1.0, and on an NVIDIA card up to 120 s or 380 s with the Stable Audio 3 models. Not songs or speech. The sound models are
+  gated: the person accepts a licence on Hugging Face first.
+- `transcribe`: speech to text for a sound or video (`path`*: an `upload:` handle or a file in the app's output folders; `language`).
 
-### Films (the Storyboard)
+### Films (Studio Projects in the app)
 
 Every film edit carries the project `revision` from the last answer. A stale one is refused with the current number:
 call `storyboard_project` get and retry.
 
-- `storyboard_project`: `action`* is `create`, `list`, `get`, `edit`, `undo`, `redo`, `delete`, `export`, `import`, and the cast actions
-  `add_ref`, `edit_ref`, `remove_ref`. `create` and `edit` take:
+- `storyboard_project`: `action`* is `create`, `list`, `get`, `edit`, `undo`, `redo`, `delete`, `export`, `import`, the cast actions
+  `add_ref`, `edit_ref`, `remove_ref`, `plan` (`brief`, `film_seconds`) and `brand` (`style_use`: how shots take the film's style). `create` and
+  `edit` take:
   - the size: `size` as `WIDTHxHEIGHT` (for example `1024x576`; even, 64 to 4096; it sets the aspect too), or `aspect` (16:9, 9:16,
     1:1, or 4:5 and 3:4 for portrait posts; default 16:9) with `resolution` (480p to 2160p, default 720p, which is 1280x720 at
     16:9 and 720x900 at 4:5). LTX video models make clips at
@@ -120,9 +125,11 @@ call `storyboard_project` get and retry.
   The `create` answer (and an `edit` that changes these) has `settings`: the size, aspect, fps, models, voice and caption export the
   project got, with `notes` on what they mean (the model generate will use, a size LTX resizes, captions not burned in). Read it
   instead of assuming the request landed.
-- `storyboard_shot`: `action`* is `add`, `edit`, `remove`, `reorder`, `lock`, `unlock`, `pick_take`, `redo`, `import`.
-  Fields: `title`, `stillPrompt`, `motionPrompt`, `seconds`, `seed`, `startFrom` (`generate`, `upload` or `previous-shot`),
-  `referenceImages` (cast ids), `trimIn`, `trimOut`, `speed`, `transition`, `nativeSoundDb`.
+- `storyboard_shot`: `action`* is `add`, `edit`, `remove`, `reorder`, `lock`, `unlock`, `pick_take`, `redo`, `import`, `end_image` (the clip's last
+  frame) or `vocal` (a WAV or FLAC the shot lip-syncs to).
+  Fields: `title`, `stillPrompt`, `motionPrompt`, `seconds`, `seed`, `startFrom` (`generate`, `upload`, `previous-shot` or `text`),
+  `referenceImages` (cast ids), `trimIn`, `trimOut`, `speed`, `transition`, `nativeSoundDb`. `lines`: words said aloud in the shot, each with its
+  `speaker`; the app speaks them in the speaker's voice.
 - `storyboard_audio`: `action`* is `add`, `edit`, `remove`; `kind` is `music`, `sfx`, `voice` or `import`. `add` takes `path` (the output path
   `speak`, `make_music` (`tracks[0].path`) or `make_sound` returned, an `upload:` handle or a file in the app's output folders) or
   `library_id` (a Music library track id, `make_music` `tracks[].id`). A made sound is not in the film until it is added. The `add`
@@ -133,12 +140,14 @@ call `storyboard_project` get and retry.
   measured) so the narration sits clearly over the ducked music; a music clip added from now on starts at `gainDb` -6 (the export loudness step lifts a music-only film back); an explicit `fields.gainDb` (0 too) wins.
   The last shot's own sound always fades out over 0.6 s at the film's end (export and rough cut); music and voice keep their own fades. A final film with no end card also fades the picture to black over the same 0.6 s (a preview keeps its fast copy).
 - `storyboard_generate`: new takes, all stills then all clips, for shots that need work (`shot_ids`, `what` is `still`, `clip` or `both`,
-  `force` to include locked shots). Returns a job id.
+  `force` to include locked shots). `what` can also be `redo-still`, `redo-clip`, `final` (the shots marked for the final, with the quality model),
+  or `more-stills` and `more-clips` with `count` when the person asks for more to pick from. Returns a job id.
 - `storyboard_batch`: `action`* is `status`, `pause` (stops after the step in progress), `resume` (`revision`; a job id) or `cancel`, with
   `batch_id`*. A batch the app stopped mid-way (a restart) is `paused` and can be resumed.
 - `storyboard_song`: a music video. `attach` (`library_id` of a Music library track, or `path`; tempo, beats and sections are estimated),
   `get`, `edit` (`lyrics`, `sections`, `bpm`, `title`), `remove`, `cut_plan` (shots on the beats, each at most one clip long; `apply: true`
-  replaces the shots, one undo), `lyric_captions` (`timing` `auto`, `sections` or `speech`; a job).
+  replaces the shots, one undo), `lyric_captions` (`timing` `auto`, `sections` or `speech`; a job), `vocals` (cuts the vocal into the
+  lip-sync shots).
 - `storyboard_render`: render to MP4. `preview` is true by default: a small fast draft, not the finished film; pass `preview: false` for
   the final MP4. `notify` shows a banner. The answer and the job output carry `warnings`: no audio lanes (a silent film), captions
   that are not burned in, burn-in on with no captions, a preview. A failed render names how many shots are done; call again to resume.
@@ -179,24 +188,10 @@ call `storyboard_project` get and retry.
 
 `storyboard_project` undo and redo step the project history.
 
-## Chat's studio tools: the plan-approval gate
-
-The Chat tab has a Studio switch. When it is on, the chat model gets a subset of these tools, in process, with scopes `read` and `generate` only
-(no files, downloads or cloning; export, import and delete actions are removed). The first time the model calls a tool that renders
-(`generate_image`, `generate_video`, `speak`, `make_music`, `make_sound`, `storyboard_generate`, `storyboard_render`, `storyboard_captions`)
-the call does not run. The app shows a plan (what, model, size, estimated time and memory) and waits for the person to click approve.
-Only that click counts, never chat text. Rules for a model in Chat:
-
-- **Batch every render for one job into ONE plan.** Put all the render calls in the same reply so the person approves once.
-- If a call is declined, nothing was made. Do not call it again; ask what to change. If the person chose to edit the plan, stop calling tools
-  and ask.
-- The plan waits up to 30 minutes. "Always allow renders in this chat" is the person's choice, off by default.
-- Read and edit tools (status, lists, shot edits) never wait for approval.
-
 ## Memory and time limits
 
-Numbers below were measured on an Apple M4 Max with 64 GB unless said otherwise. A figure marked unmeasured has not been timed on any machine
-in this repo; do not quote it as fact. `list_models` `fit` and `system_status` free memory are the truth for the machine you are on.
+The figures below are from a Mac with 64 GB of memory; other computers differ. A figure marked unmeasured has not been timed; do not quote it
+as fact. `list_models` `fit` and `system_status` free memory are the truth for the machine you are on.
 
 | Kind | Model | Time | Memory |
 |---|---|---|---|
@@ -210,7 +205,7 @@ in this repo; do not quote it as fact. `list_models` `fit` and `system_status` f
 | Transcript | Parakeet (MLX) | 0.09 s for a 6 s clip, first call 1.9 s | unmeasured |
 | Transcript | faster-whisper base (portable) | 0.6 s for the same clip | unmeasured |
 | Music | ACE-Step 1.5 turbo | about 1 s per 10 s of audio (60 s in 5 to 6 s, 600 s in 82 s), first track +25 s | about 22 GB generating, 15 GB idle |
-| Music | ACE-Step 1.5 XL turbo | about 2 s per 10 s | about 47 GB; 64 GB Macs only, unloads other models first |
+| Music | ACE-Step 1.5 XL turbo | about 2 s per 10 s | about 47 GB; a Mac needs 64 GB and other models are unloaded first |
 | Video | LTX-2.3 q4 with sound | 4 s clip at 768 by 512 in about 155 s | about 17 GB; download 28 GB |
 | Video | LTX-2.5 with sound | same clip in 128 s | gated model; memory unmeasured separately |
 | Video | other models | unmeasured; `system_status` shows an estimate labelled as estimated | read `list_models` |
@@ -220,7 +215,7 @@ Speech notes: a short line costs about 2 s even though it is short, because the 
 same voice rather than many tiny jobs. The 0.6B CustomVoice model ignores `style`. Cloning needs the Base models.
 
 Size rules: sizes snap to what the model supports and the correction is in the job `notes`. Image models default to a 4096 px side cap (several are
-unverified); FLUX.2 allows 4 megapixels in multiples of 16. LTX video sizes are multiples of 64, Wan sizes multiples of 16. `generate_video` takes
+unverified); FLUX.2 allows 4 megapixels in multiples of 16. LTX video sizes are multiples of 64 or 32, Wan sizes multiples of 16. `generate_video` takes
 `seconds`; frames follow the model's rule. Ask for 3 to 4 seconds per clip.
 
 Film and upload limits: 500 shots, 500 audio clips, 2000 captions, 50 takes per shot, 50 characters and 50 places, 4 pictures per cast entry, prompts
@@ -231,33 +226,34 @@ up to 4000 characters, titles and lines up to 200. Uploads: images 30 MB, sound 
 - Local agent: use the `path` in a job output directly.
 - Remote agent: send inputs with `upload_file` or `POST /api/agent/uploads` (type read from the bytes) and use the `upload:` handle wherever a tool wants
   a path (image handles for `start_image`, `end_image`, `reference_images`). Fetch results from `output.download.url` with the same token. Only files in the
-  app's own image, video and voice folders and each film's `exports/` folder can be fetched.
+  app's own image, video, voice and music folders and each film's `exports/` folder can be fetched.
 - Film imports (`storyboard_shot` import, `storyboard_audio` add, `storyboard_project` import) accept only an `upload:` handle or a file inside the
   app's output folders. Any other path is refused.
 
 ## Cloned voices
 
-You may only use a voice the person already made in the app. Three locks must all be open: the token has the `clone` scope, the Voice setting
-"Allow agents to use cloned voices" is on (only the app window can change it), and the voice has a stored permission record. A caller on another computer also
-needs "Also allow cloning from other computers". `speak_cloned` requires `permission_confirmed: true` on every call; set it only when the voice is the
-person's own or its recorded permission covers this use. The call is written to the audit log and the output is tagged and watermarked as AI-made. If
-refused, tell the person what the error says. Never try to create a voice.
+You may only use a voice the person already made in the app. Two locks must both be open: the person ticked "Allow voice cloning" under
+**Settings > Integrations > Agent access > Permissions** (it gives the token the `clone` scope; off by default, and only the app window can
+tick it), and the voice has a stored permission record. A caller on another computer also needs "Also allow cloning from other computers"
+there. `speak_cloned` requires `permission_confirmed: true` on every call; set it only when the voice is the person's own or its recorded
+permission covers this use. The call is written to the audit log and the output is tagged and watermarked as AI-made. If refused, tell the
+person what the error says. Never try to create a voice.
 
 ## Prompts that work
 
 - Images: subject, style, light, framing in plain words. Without a reference, keep one seed to keep a set matching; change only composition. With `reference_images`, never reuse the seed of the picture that is the reference: that seed gives back a near copy of the reference and ignores the new scene. Leave `seed` unset or pick a new one.
 - Video: one clear motion per clip; describe sound too for LTX models. Poster to clip: `start_image` set to the poster path.
-- Same subject in new scenes: `generate_image` with `reference_images` (FLUX 3 Klein takes up to four; FLUX.1, FLUX.2 Klein and Qwen Image take one).
+- Same subject in new scenes: `generate_image` with `reference_images` on a model whose `pictureUse` in `list_models` is `look` (FLUX 3 Klein; up to four
+  pictures). A model with `redraw` takes one picture and draws over it, so the layout stays.
 - Music: `caption` describes the sound (genre, instruments, mood), not an artist. Write your own lyrics with `[verse]` and `[chorus]` tags.
 - Sound effects: English, concrete ("wooden door closing, small room").
 
 ## Common mistakes
 
 - **Starting a second job before the first finished.** Always `wait_for_job` first. Check `system_status` when a job sits queued: the person may be rendering.
-- **Many small renders instead of one batch.** In Chat, put every render of one task in a single reply so one plan covers it. For films, one
-  `storyboard_generate` makes all stills and clips; do not call `generate_image` per shot.
+- **Many small renders instead of one batch.** For films, one `storyboard_generate` makes all stills and clips; do not call `generate_image` per shot.
 - **A stale `revision`.** Use the revision from your last answer; on refusal call `storyboard_project` get.
-- **Cloning without all three locks, the permission tick, or `permission_confirmed: true`.** See Cloned voices.
+- **Cloning without the person's tick, a stored permission, or `permission_confirmed: true`.** See Cloned voices.
 - **Passing frames to video.** Pass `seconds`.
 - **Ignoring `notes`.** Size and frame corrections are listed there; the file may not be the size you asked for.
 - **Reference images on the wrong model.** Check `acceptsImageInput` in `list_models` first.

@@ -344,7 +344,7 @@ class ReadyTests(unittest.TestCase):
             self.assertIs(self.check()["stepsAside"], True)  # only with the chat model out
             Swap.free = 2.0
             self.assertIs(self.check()["stepsAside"], True)  # the same with a picture model still on the card
-            Swap.card = 16.0
+            Swap.card = 15.9
             self.assertIs(self.check()["stepsAside"], False)  # too big for the whole card
             Swap.free, Swap.card = 12.0, 24.0
             Swap.gate = True  # no card of its own: the render's gate answers, with its own margin

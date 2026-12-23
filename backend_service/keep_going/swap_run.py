@@ -92,14 +92,17 @@ def run_swap(ctrl: Any, session_id: str) -> None:
 
 def make_way(ctrl: Any, run: Any, render: tuple[str, dict[str, Any]] | None) -> None:
     """Before a render the app starts itself (``render``: its tool and arguments, for its price): the chat model leaves
-    the card when the swap rule says so. One that is out already stays out."""
+    the card when the swap rule says so. One that is out already stays out, one that somebody is loading is waited for."""
     swap = ctrl.swap
     if swap is None or render is None:
         return
     while (ctrl.aside or {}).get("coming") and _active(ctrl, run):
         time.sleep(ctrl.poll_seconds)
+    if getattr(swap, "gate_makes_room", lambda: False)():
+        return
+    swap.wait_for_load(lambda: not _active(ctrl, run))
     fields = swap.fields()
-    if fields is None or getattr(swap, "gate_makes_room", lambda: False)() or not ctrl.swap_choice(run, *render):
+    if fields is None or not _active(ctrl, run) or not ctrl.swap_choice(run, *render):
         return
     _phase(ctrl, run, "unloading")
     _save_out(ctrl, {"session": run.session_id, "fields": fields})  # first: the app may be closed while it leaves
@@ -115,6 +118,8 @@ def make_way(ctrl: Any, run: Any, render: tuple[str, dict[str, Any]] | None) -> 
         ctrl.hooks.log("info", f"Keep going unloaded the chat model in chat {run.session_id} for the app's own renders.")
         keep_aside(ctrl, {"session": run.session_id, "fields": fields})
     _save_out(ctrl, None)
+    if fields is not None:
+        make_way(ctrl, run, render)  # somebody may have begun to load a model meanwhile
 
 
 def _save_out(ctrl: Any, aside: dict[str, Any] | None) -> None:

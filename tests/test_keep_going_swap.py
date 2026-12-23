@@ -30,8 +30,16 @@ class SwapRuleTests(unittest.TestCase):
         # rest. The render's own start frees those; only the whole card is a limit.
         for free, chat in ((3.3, 16.0), (1.2, 14.0), (4.0, 14.0)):
             self.assertEqual(swap_decision("auto", job_gb=19.5, free_gb=free, chat_gb=chat, card_gb=24.0).why, "swap")
-            self.assertEqual(swap_decision("auto", job_gb=23.0, free_gb=free, chat_gb=chat, card_gb=24.0).why, "too_big")
+            self.assertEqual(swap_decision("auto", job_gb=24.5, free_gb=free, chat_gb=chat, card_gb=24.0).why, "too_big")
         self.assertEqual(swap_decision("auto", job_gb=2.0, free_gb=4.0, chat_gb=16.0, card_gb=24.0).why, "fits")
+
+    def test_a_render_that_only_just_fits_the_whole_card_has_it_for_itself(self):
+        # The app offers these as tight: beside the writer they would spill. No headroom is asked of an empty card.
+        for need, card in ((22.5, 23.99), (14.5, 15.99), (11.5, 11.99)):
+            chat = card * 0.6
+            self.assertEqual(swap_decision("auto", job_gb=need, free_gb=card - chat, chat_gb=chat, card_gb=card).why, "swap")
+        # Memory shared with the system has no card of its own: the headroom counts, as before.
+        self.assertEqual(swap_decision("auto", job_gb=21.0, free_gb=6, chat_gb=16).why, "too_big")
 
     def test_auto_on_a_64_gb_mac_rarely_swaps(self):
         self.assertFalse(swap_decision("auto", job_gb=20, free_gb=38, chat_gb=16).swap)
@@ -67,10 +75,22 @@ class SwapRuleTests(unittest.TestCase):
     def test_app_swap_reads_the_whole_card_only_on_a_cuda_host(self):
         from backend_service.keep_going.gpu_swap import AppSwap
 
-        for free, card in ((None, None), (20.0, 24.0)):  # a Mac's figure is its unified memory
+        # A Mac's figure is its unified memory, and so is that of an NVIDIA computer that shares it.
+        for free, unified, card in ((None, True, None), (20.0, False, 24.0), (20.0, True, None)):
             with mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=free), \
+                    mock.patch("backend_service.helpers.hardware_class.host_hardware_class",
+                               return_value=SimpleNamespace(unified=unified)), \
                     mock.patch("backend_service.helpers.gpu.get_device_vram_total_gb", return_value=24.0):
                 self.assertEqual(AppSwap(None).card_gb(), card)
+
+    def test_the_renders_own_gate_makes_room_only_without_a_card(self):
+        """Also while no chat model is loaded: somebody may be loading one."""
+        from backend_service.keep_going.gpu_swap import AppSwap
+
+        swap = AppSwap(SimpleNamespace(runtime=SimpleNamespace(loaded_model=None)))
+        for free, makes_room in ((None, True), (20.0, False)):
+            with mock.patch("backend_service.helpers.memory_gate.cuda_free_vram_gb", return_value=free):
+                self.assertIs(swap.gate_makes_room(), makes_room)
 
     def test_the_chat_model_counts_as_system_memory_only_when_its_weights_sit_there(self):
         from unittest import mock
@@ -111,6 +131,7 @@ class FakeSwap:
         self.on_render = None
         self.model = "qwen"  # what is loaded
         self.others = False  # something heavy of somebody else runs or waits
+        self.wait_for_load = lambda stopped: None  # nobody is loading a model
 
     def free_gb(self):
         return self.free
@@ -448,6 +469,7 @@ class AppRendersTests(AppRunCase):
     def test_a_model_still_on_the_card_from_another_step_does_not_keep_the_writer_there(self):
         """Free is what the writer and the last render leave: 24 GB and an idle speech model, then the pictures' own."""
         for card, writer, idle, clip, steps in ((24.0, 16.0, 4.7, 19.5, [CLIPS]), (24.0, 9.0, 0.0, 19.5, [PICTURES, CLIPS]),
+                                                (23.99, 16.0, 0.0, 22.5, [CLIPS]), (11.99, 6.0, 0.0, 11.5, [CLIPS]),
                                                 (16.0, 5.0, 0.0, 13.2, [PICTURES, CLIPS])):
             with self.subTest(card=card, writer=writer):
                 prices = {PICTURES: 8.8, CLIPS: clip}
@@ -500,6 +522,31 @@ class AppRendersTests(AppRunCase):
         self.made()
         self.assertEqual(self.swap.calls[-1], ("reload", "gemma", 4))  # theirs is the one that comes back
         self.assertEqual((self.swap.calls.count(RELOAD), len(self.hooks.turns)), (0, 1))
+
+    def test_a_model_somebody_is_loading_is_waited_for_before_the_next_render(self):
+        """Whether it began before the app asked for the card, or while the writer was leaving it."""
+        for before in ([], ["unload"]):
+            with self.subTest(before=before):
+                def load(_stopped, begun=before):
+                    if self.swap.calls == begun:
+                        self.swap.calls.append("their load")
+                        self.swap.model = "gemma"
+
+                self.run_with(PICTURES, CLIPS, "write", swap={"model": "qwen" if before else None, "wait_for_load": load})
+                self.assertEqual(self.swap.calls, [*before, "their load", "unload", PICTURES])  # not beside it
+                self.made()
+                self.made()
+                self.assertEqual(self.swap.calls, [*before, "their load", "unload", PICTURES, CLIPS, ("reload", "gemma", 4)])
+                self.ctrl.forget(SID)
+
+    def test_stop_while_somebody_loads_a_model_leaves_it_alone(self):
+        def load(stopped):
+            self.ctrl.stop(SID)
+            self.swap.calls.append(("stopped", stopped()))
+            self.swap.model = "gemma"
+
+        self.run_with(PICTURES, swap={"model": None, "wait_for_load": load})
+        self.assertEqual((self.swap.calls, self.state().stop_code, self.swap.model), ([("stopped", True)], "user_stopped", "gemma"))
 
     def test_the_same_model_loaded_meanwhile_is_not_loaded_twice(self):
         self.run_with(PICTURES, "write")
@@ -726,6 +773,14 @@ class CardTests(unittest.TestCase):
         with mock.patch("backend_service.keep_going.gpu_swap.time.sleep", loaded):
             self.swap.reload(fields)
         self.assertEqual((self.state.loads, self.state.runtime.loaded_model.ref, self.room.phase), ([], "other", None))
+
+    def test_the_wait_for_somebodys_load_ends_with_a_stop_or_after_its_time(self):
+        self.state._loading_state = {"modelName": "Other"}  # noqa: SLF001 - a load that hangs
+        asked = []
+        self.swap.wait_for_load(lambda: asked.append(1) or len(asked) == 3)
+        self.assertEqual(len(asked), 3)
+        self.room.idle_wait_seconds = 0.0
+        self.swap.wait_for_load()
 
     def test_a_load_that_fails_says_so_and_lets_messages_through_again(self):
         fields = self.swap.unload()

@@ -62,7 +62,9 @@ def swap_decision(mode: str, *, job_gb: float | None, free_gb: float | None, cha
                 and job_gb + HEADROOM_GB <= free_ram_gb + chat_ram_gb:
             return SwapChoice(True, "ram")  # fits the card, but not the system memory beside the chat model
         return SwapChoice(False, "fits")
-    if chat_gb is not None and job_gb + HEADROOM_GB > max(free_gb + chat_gb, card_gb or 0.0):
+    # No headroom is asked of the whole card: a render that only just fits it (the app offers those as tight) would spill
+    # beside the chat model.
+    if chat_gb is not None and job_gb + HEADROOM_GB > free_gb + chat_gb and job_gb > (card_gb or 0.0):
         return SwapChoice(False, "too_big")  # it would not fit without the chat model either: the job's gate says so
     return SwapChoice(True, "swap")
 
@@ -184,11 +186,12 @@ class AppSwap:
             return None
 
     def card_gb(self) -> float | None:
-        """The whole graphics card on a CUDA host, None elsewhere."""
+        """The whole graphics card on a CUDA host, None elsewhere and where the GPU shares the system's memory."""
         from backend_service.helpers.gpu import get_device_vram_total_gb
+        from backend_service.helpers.hardware_class import host_hardware_class
         from backend_service.helpers.memory_gate import cuda_free_vram_gb
 
-        return None if cuda_free_vram_gb() is None else get_device_vram_total_gb()
+        return None if cuda_free_vram_gb() is None or host_hardware_class().unified else get_device_vram_total_gb()
 
     def free_ram_gb(self) -> float | None:
         """Free system memory on a CUDA host (B1303), None elsewhere: on unified memory ``free_gb`` is it already."""
@@ -226,12 +229,9 @@ class AppSwap:
     def gate_makes_room(self) -> bool:
         """The render's own memory gate unloads the chat model when it must (``helpers.chat_room``, hosts without
         a card of their own): this swap then stays out of it, so one render is never handled by both."""
-        try:
-            from backend_service.helpers.chat_room import for_state
+        from backend_service.helpers.memory_gate import cuda_free_vram_gb
 
-            return bool(for_state(self.state).applies())
-        except Exception:  # noqa: BLE001 - unknown: this swap decides as before
-            return False
+        return cuda_free_vram_gb() is None
 
     def chat_gb(self) -> float | None:
         loaded = self.state.runtime.loaded_model
@@ -276,6 +276,15 @@ class AppSwap:
                     return room.fields
         return None
 
+    def wait_for_load(self, stopped: Callable[[], bool] = lambda: False) -> None:
+        """Until the model somebody is loading right now is there, at most as long as for a reply."""
+        from backend_service.helpers.chat_room import for_state
+
+        room = for_state(self.state)
+        deadline = time.monotonic() + room.idle_wait_seconds
+        while getattr(self.state, "_loading_state", None) is not None and not stopped() and time.monotonic() < deadline:
+            time.sleep(room.poll_seconds)
+
     def reload(self, fields: dict[str, Any]) -> None:
         """Load the same model again, unless a model is loaded already (somebody's own choice, or this one); raises with
         a readable reason when it does not come back. Only the card's free memory is looked at, never the system's: the
@@ -284,9 +293,7 @@ class AppSwap:
         from backend_service.models import LoadModelRequest
 
         room, name = for_state(self.state), fields.get("modelName") or fields.get("modelRef")
-        deadline = time.monotonic() + room.idle_wait_seconds
-        while getattr(self.state, "_loading_state", None) is not None and time.monotonic() < deadline:
-            time.sleep(room.poll_seconds)  # a second load would end the one somebody asked for
+        self.wait_for_load()  # a second load would end the one somebody asked for
         with room._gate:  # noqa: SLF001
             try:
                 if self.loaded():

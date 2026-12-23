@@ -22,6 +22,7 @@ from backend_service import voice_clone_safety as safety
 from backend_service import voice_env, voice_errors
 from backend_service.catalog import voice_models as _catalog
 from backend_service.catalog.voice_models import CLONE_MODELS, clone_model, voice_model
+from backend_service.helpers.stop_on_cancel import KILL_AFTER_S, stop_process
 
 MIN_REFERENCE_S = 3.0
 MAX_REFERENCE_S = 30.0
@@ -221,7 +222,6 @@ def _fetch_repo(control: dict[str, Any], repo: str, revision: str, patterns: lis
     Partial files stay in the cache so a later Download resumes them.
     """
     import os  # noqa: PLC0415
-    import subprocess  # noqa: PLC0415
     import tempfile  # noqa: PLC0415
 
     from backend_service.state._helpers import _spawn_snapshot_download  # noqa: PLC0415
@@ -239,12 +239,7 @@ def _fetch_repo(control: dict[str, Any], repo: str, revision: str, patterns: lis
         try:
             while process.poll() is None:
                 if cancel.is_set():
-                    try:
-                        process.terminate()
-                        process.wait(timeout=5)
-                    except subprocess.TimeoutExpired:
-                        process.kill()
-                        process.wait(timeout=5)
+                    stop_process(process, wait_s=KILL_AFTER_S)
                     raise _Cancelled()
                 time.sleep(0.3)
         finally:
@@ -329,13 +324,7 @@ def cancel_download(key: str) -> dict[str, Any]:
         _DOWNLOADS[row["key"]] = {"state": "cancelled", "error": None}
     if control is not None:
         control["cancel"].set()
-        process = control.get("proc")
-        if process is not None and process.poll() is None:
-            try:
-                process.terminate()
-                process.wait(timeout=5)
-            except Exception:  # noqa: BLE001 - the worker thread kills it if this did not stop it
-                pass
+        stop_process(control.get("proc"), wait_s=KILL_AFTER_S)
     return _public_job(_DOWNLOADS[row["key"]])
 
 

@@ -10,9 +10,13 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
+
+import psutil
 
 from backend_service import voice_env, voice_worker_watermark as wm
 
@@ -86,6 +90,34 @@ class InstallTests(unittest.TestCase):
         self.assertIn("import audioseal.loader", steps[1])
         self.assertEqual(len(steps), 4)  # and the two weight files
         self.assertEqual(marker["watermark"], "audioseal==0.2.1")
+
+    def test_a_cancel_also_stops_what_pip_started(self) -> None:
+        """That has the output open too: Cancel waited until it was done by itself."""
+        cancel, ended = threading.Event(), []
+        with tempfile.TemporaryDirectory() as folder:
+            note = Path(folder) / "child"
+            script = ("import pathlib, subprocess, sys, time; child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)']);"
+                      "note = pathlib.Path(sys.argv[1]); note.with_suffix('.part').write_text(str(child.pid));"
+                      "note.with_suffix('.part').rename(note); time.sleep(600)")
+
+            def run() -> None:
+                try:
+                    voice_env._watermark_command(["-c", script, str(note)], cancel)
+                except InterruptedError as exc:
+                    ended.append(exc)
+
+            with mock.patch.object(voice_env, "venv_python", return_value=Path(sys.executable)):
+                thread = threading.Thread(target=run, daemon=True)
+                thread.start()
+                until = time.monotonic() + 60
+                while time.monotonic() < until and not note.exists():
+                    time.sleep(0.02)
+                child = psutil.Process(int(note.read_text()))
+                self.addCleanup(lambda: child.is_running() and child.kill())
+                cancel.set()
+                thread.join(60)
+            self.assertEqual(len(ended), 1, "the cancel still waits")
+            self.assertIn(child, psutil.wait_procs([child], timeout=60)[0])
 
     def test_a_failed_import_is_an_error_and_nothing_is_marked(self) -> None:
         steps, marker = self._install(None, present=False, fails="import audioseal")

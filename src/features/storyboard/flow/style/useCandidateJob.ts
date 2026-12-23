@@ -17,10 +17,10 @@ export interface UseCandidateJob {
   active: boolean;
   error: string | null;
   price: CandidatePrice | null;
-  /** The person's "Run anyway" for the priced model at the priced size, when it is probably too large; another needs its own. */
-  runAnyway: { accepted: boolean; accept: (yes: boolean) => void };
   start: (count: number, prompt: string) => Promise<boolean>;
   cancel: () => Promise<void>;
+  /** The person's "Run anyway" for the priced model at the priced size, when it is probably too large; another needs its own. */
+  runAnyway: { accepted: boolean; accept: (yes: boolean) => void };
 }
 
 function message(err: unknown): string {

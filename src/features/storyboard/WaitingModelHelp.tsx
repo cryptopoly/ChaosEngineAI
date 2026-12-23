@@ -5,16 +5,19 @@
  * large model that was chosen for the film.
  */
 import i18next from "i18next";
-import { createContext, useContext } from "react";
+import { createContext, useContext, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import type { LeadReady } from "../../api/storyboardLead";
 import { HAS_OWN_BANNER } from "../../components/EngineMissingNotice";
 import { engineMissingText, engineStatusText } from "../../components/studio/engineText";
 import type { StoryboardEstimate } from "../../api/storyboard";
 import type { TooLarge, WaitingModel } from "../../types";
-import type { UseCandidateJob } from "./flow/style/useCandidateJob";
 import type { ProjectAppTab } from "./ProjectShell";
+import type { UseCandidateJob } from "./flow/style/useCandidateJob";
 import type { UseStoryboardResult } from "./useStoryboard";
+
+/** Opens the film's settings on Overview, where its models are chosen (`ProjectShell`). */
+export const OpenFilmSettings = createContext<(() => void) | null>(null);
 
 const named = (name: string, reason: string): string =>
   i18next.t("studio:engineMissing.named", { name, reason, defaultValue: "{name}: {reason}" });
@@ -49,21 +52,9 @@ export function waitingText(model: WaitingModel): string {
 
 type OpenAppTab = (tab: ProjectAppTab, search?: string) => void;
 
-/** Opens the film's settings on Overview, where its models are chosen (`ProjectShell`). */
-export const OpenFilmSettings = createContext<(() => void) | null>(null);
-
-/** The way to the Install button, in the model's Studio; or to another model, where the engine cannot be installed. A model
- * that is no longer offered is changed on Overview. `onLeave`: closes the dialog this is in, which would cover Overview. */
-export function WaitingModelHelp({ model, kind, onOpenAppTab, onLeave }: { model: WaitingModel; kind: "image" | "video"; onOpenAppTab?: OpenAppTab; onLeave?: () => void }) {
+/** The way to the Install button, in the model's Studio; or to another model, where the engine cannot be installed. */
+export function WaitingModelHelp({ model, kind, onOpenAppTab }: { model: WaitingModel; kind: "image" | "video"; onOpenAppTab?: OpenAppTab }) {
   const { t } = useTranslation("studio");
-  const openSettings = useContext(OpenFilmSettings);
-  if (model.absent === "not-offered" && openSettings) {
-    return (
-      <button type="button" className="secondary-button" onClick={() => { onLeave?.(); openSettings(); }}>
-        {t("flow.shots.toOverview", { defaultValue: "Go to Overview" })}
-      </button>
-    );
-  }
   if (!onOpenAppTab) return null;
   const picture = kind === "image";
   const [tab, label, search]: [ProjectAppTab, string, string?] = model.engineMissing?.installable
@@ -73,7 +64,15 @@ export function WaitingModelHelp({ model, kind, onOpenAppTab, onLeave }: { model
     : picture
       ? ["image-models", t("flow.rest.dialog.getPictures", { defaultValue: "Get a picture model" })]
       : ["video-models", t("flow.rest.dialog.getClips", { defaultValue: "Get a clip model" })];
-  return <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab, search)}>{label}</button>;
+  const button = <button type="button" className="secondary-button" onClick={() => onOpenAppTab(tab, search)}>{label}</button>;
+  return model.absent === "not-offered" ? <ChooseOnOverview otherwise={button} /> : button;
+}
+
+/** A model that is no longer offered is changed on Overview, not got again. `otherwise`: what is shown outside a film. */
+function ChooseOnOverview({ otherwise }: { otherwise: ReactElement }) {
+  const { t } = useTranslation("studio");
+  const open = useContext(OpenFilmSettings);
+  return open ? <button type="button" className="secondary-button" onClick={open}>{t("flow.shots.toOverview", { defaultValue: "Go to Overview" })}</button> : otherwise;
 }
 
 /** A refused start as the app says it: in its own language when it names a model that is on the disk and not used. */

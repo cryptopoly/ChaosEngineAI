@@ -8,10 +8,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { storyboardOps } from "../../../api";
+import { CandidateModelNote } from "../WaitingModelHelp";
 import { PaletteSwatches } from "../PaletteSwatches";
 import { ReferenceImagePicker } from "../ReferenceImagePicker";
 import { StyleUseField } from "../StyleUseField";
-import { CandidateModelNote } from "../WaitingModelHelp";
 import { useRefWords } from "./cast/useRefWords";
 import type { FlowStepProps } from "./stepProps";
 import { describeError, useWriter, useWriterOff } from "./style/useWriter";

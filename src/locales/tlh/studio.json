@@ -4611,6 +4611,16 @@
     "both": null,
     "one": null
   },
+  "memoryRefusal": {
+    "model": null,
+    "modelTotal": null,
+    "modelFree": null,
+    "sizeTotal": null,
+    "sizeFree": null,
+    "sizeCard": null,
+    "low": null,
+    "pressure": null
+  },
   "memoryCheck": {
     "caution": null,
     "modelTooLarge": null,
@@ -4630,15 +4640,5 @@
     "needs": null,
     "alsoInstalls": null,
     "noBuild": null
-  },
-  "memoryRefusal": {
-    "model": null,
-    "modelTotal": null,
-    "modelFree": null,
-    "sizeTotal": null,
-    "sizeFree": null,
-    "sizeCard": null,
-    "low": null,
-    "pressure": null
   }
 }

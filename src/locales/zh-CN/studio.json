@@ -4611,6 +4611,16 @@
     "both": null,
     "one": null
   },
+  "memoryRefusal": {
+    "model": "此模型",
+    "modelTotal": "{name} 约需 {need} GB 可用内存，而这台电脑总共只有 {total} GB，因此无法在此运行。请选择更小的模型。",
+    "modelFree": "{name} 约需 {need} GB 可用内存，但目前只有 {free} GB 可用。请关闭其他应用、卸载其他模型，或选择更小的模型。",
+    "sizeTotal": "使用 {name} 生成 {width}x{height} 约需 {need} GB 可用内存，而这台电脑总共只有 {total} GB。请尝试 {fitWidth}x{fitHeight} 或更小的尺寸。",
+    "sizeFree": "使用 {name} 生成 {width}x{height} 约需 {need} GB 可用内存，但目前只有 {free} GB 可用。请尝试 {fitWidth}x{fitHeight} 或更小的尺寸，或关闭其他应用并卸载模型。",
+    "sizeCard": "使用 {name} 生成 {width}x{height} 约需 {need} GB 可用显存，但显卡上目前只有 {free} GB 可用。请尝试 {fitWidth}x{fitHeight} 或更小的尺寸，或关闭其他应用并卸载模型。",
+    "low": "目前只有 {free} GB 内存可用，至少需要 {need} GB。请卸载模型或关闭其他应用，然后重试。",
+    "pressure": "这台电脑的内存已使用 {percent}%，因此没有开始运行。请卸载模型或关闭其他应用，然后重试。"
+  },
   "memoryCheck": {
     "caution": "此次运行约需 {peak} GB，而此处模型可用内存为 {free} GB。可能会较慢；请先关闭其他应用。",
     "modelTooLarge": "此模型在推荐尺寸下约需 {need} GB，而此处模型可用内存约为 {free} GB。运行可能失败或非常慢；更小的模型效果会更好。",
@@ -4630,15 +4640,5 @@
     "needs": "需要 {engine}",
     "alsoInstalls": "同时安装 {engine}",
     "noBuild": "此模型需要 {engine}，但它没有适用于这台电脑的版本。它需要搭载 Apple 芯片且系统为 macOS 26 或更高版本的 Mac，或使用 x86_64 处理器的 Windows 或 Linux 电脑。"
-  },
-  "memoryRefusal": {
-    "model": "此模型",
-    "modelTotal": "{name} 约需 {need} GB 可用内存，而这台电脑总共只有 {total} GB，因此无法在此运行。请选择更小的模型。",
-    "modelFree": "{name} 约需 {need} GB 可用内存，但目前只有 {free} GB 可用。请关闭其他应用、卸载其他模型，或选择更小的模型。",
-    "sizeTotal": "使用 {name} 生成 {width}x{height} 约需 {need} GB 可用内存，而这台电脑总共只有 {total} GB。请尝试 {fitWidth}x{fitHeight} 或更小的尺寸。",
-    "sizeFree": "使用 {name} 生成 {width}x{height} 约需 {need} GB 可用内存，但目前只有 {free} GB 可用。请尝试 {fitWidth}x{fitHeight} 或更小的尺寸，或关闭其他应用并卸载模型。",
-    "sizeCard": "使用 {name} 生成 {width}x{height} 约需 {need} GB 可用显存，但显卡上目前只有 {free} GB 可用。请尝试 {fitWidth}x{fitHeight} 或更小的尺寸，或关闭其他应用并卸载模型。",
-    "low": "目前只有 {free} GB 内存可用，至少需要 {need} GB。请卸载模型或关闭其他应用，然后重试。",
-    "pressure": "这台电脑的内存已使用 {percent}%，因此没有开始运行。请卸载模型或关闭其他应用，然后重试。"
   }
 }

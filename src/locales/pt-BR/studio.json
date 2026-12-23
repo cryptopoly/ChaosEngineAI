@@ -4611,6 +4611,16 @@
     "both": null,
     "one": null
   },
+  "memoryRefusal": {
+    "model": "Este modelo",
+    "modelTotal": "{name} precisa de cerca de {need} GB de memória livre, e este computador tem {total} GB no total, portanto não pode rodar aqui. Escolha um modelo menor.",
+    "modelFree": "{name} precisa de cerca de {need} GB de memória livre, mas só {free} GB estão livres. Feche outros aplicativos, descarregue os outros modelos ou escolha um menor.",
+    "sizeTotal": "{width}x{height} com {name} precisa de cerca de {need} GB de memória livre, e este computador tem {total} GB no total. Tente {fitWidth}x{fitHeight} ou menor.",
+    "sizeFree": "{width}x{height} com {name} precisa de cerca de {need} GB de memória livre, mas só {free} GB estão livres. Tente {fitWidth}x{fitHeight} ou menor, ou feche outros aplicativos e descarregue modelos.",
+    "sizeCard": "{width}x{height} com {name} precisa de cerca de {need} GB de memória livre na placa de vídeo, mas só {free} GB estão livres. Tente {fitWidth}x{fitHeight} ou menor, ou feche outros aplicativos e descarregue modelos.",
+    "low": "Só {free} GB de memória estão livres, e são necessários pelo menos {need} GB. Descarregue modelos ou feche outros aplicativos e tente de novo.",
+    "pressure": "A memória deste computador está {percent}% ocupada, por isso a execução não começou. Descarregue modelos ou feche outros aplicativos e tente de novo."
+  },
   "memoryCheck": {
     "caution": "Esta execução precisa de cerca de {peak} GB dos {free} GB que um modelo pode usar aqui. Pode ficar lenta; feche outros aplicativos antes.",
     "modelTooLarge": "Este modelo precisa de cerca de {need} GB no tamanho recomendado, e aqui um modelo pode usar cerca de {free} GB. A execução pode falhar ou ser muito lenta; um modelo menor funciona melhor.",
@@ -4630,15 +4640,5 @@
     "needs": "Precisa do {engine}",
     "alsoInstalls": "Também instala {engine}",
     "noBuild": "Este modelo funciona com {engine}, que não tem versão para este computador. É preciso macOS 26 ou mais recente em Apple Silicon, ou Windows ou Linux em um processador x86_64."
-  },
-  "memoryRefusal": {
-    "model": "Este modelo",
-    "modelTotal": "{name} precisa de cerca de {need} GB de memória livre, e este computador tem {total} GB no total, portanto não pode rodar aqui. Escolha um modelo menor.",
-    "modelFree": "{name} precisa de cerca de {need} GB de memória livre, mas só {free} GB estão livres. Feche outros aplicativos, descarregue os outros modelos ou escolha um menor.",
-    "sizeTotal": "{width}x{height} com {name} precisa de cerca de {need} GB de memória livre, e este computador tem {total} GB no total. Tente {fitWidth}x{fitHeight} ou menor.",
-    "sizeFree": "{width}x{height} com {name} precisa de cerca de {need} GB de memória livre, mas só {free} GB estão livres. Tente {fitWidth}x{fitHeight} ou menor, ou feche outros aplicativos e descarregue modelos.",
-    "sizeCard": "{width}x{height} com {name} precisa de cerca de {need} GB de memória livre na placa de vídeo, mas só {free} GB estão livres. Tente {fitWidth}x{fitHeight} ou menor, ou feche outros aplicativos e descarregue modelos.",
-    "low": "Só {free} GB de memória estão livres, e são necessários pelo menos {need} GB. Descarregue modelos ou feche outros aplicativos e tente de novo.",
-    "pressure": "A memória deste computador está {percent}% ocupada, por isso a execução não começou. Descarregue modelos ou feche outros aplicativos e tente de novo."
   }
 }

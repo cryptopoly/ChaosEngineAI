@@ -4611,6 +4611,16 @@
     "both": null,
     "one": null
   },
+  "memoryRefusal": {
+    "model": "Dieses Modell",
+    "modelTotal": "{name} braucht etwa {need} GB freien Speicher, dieser Computer hat insgesamt {total} GB. Es kann hier nicht laufen. Wähle ein kleineres Modell.",
+    "modelFree": "{name} braucht etwa {need} GB freien Speicher, frei sind aber nur {free} GB. Schließe andere Apps, entlade die anderen Modelle oder wähle ein kleineres.",
+    "sizeTotal": "{width}x{height} mit {name} braucht etwa {need} GB freien Speicher, dieser Computer hat insgesamt {total} GB. Versuche {fitWidth}x{fitHeight} oder kleiner.",
+    "sizeFree": "{width}x{height} mit {name} braucht etwa {need} GB freien Speicher, frei sind aber nur {free} GB. Versuche {fitWidth}x{fitHeight} oder kleiner, oder schließe andere Apps und entlade Modelle.",
+    "sizeCard": "{width}x{height} mit {name} braucht etwa {need} GB freien Speicher auf der Grafikkarte, frei sind aber nur {free} GB. Versuche {fitWidth}x{fitHeight} oder kleiner, oder schließe andere Apps und entlade Modelle.",
+    "low": "Nur {free} GB Speicher sind frei, mindestens {need} GB werden gebraucht. Entlade Modelle oder schließe andere Apps und versuche es noch einmal.",
+    "pressure": "Der Speicher dieses Computers ist zu {percent} % belegt, deshalb wurde nicht gestartet. Entlade Modelle oder schließe andere Apps und versuche es noch einmal."
+  },
   "memoryCheck": {
     "caution": "Dieser Lauf braucht etwa {peak} GB von den {free} GB, die ein Modell hier nutzen kann. Er kann langsam sein; schließe vorher andere Apps.",
     "modelTooLarge": "Dieses Modell braucht bei seiner empfohlenen Größe etwa {need} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf kann fehlschlagen oder sehr langsam sein; ein kleineres Modell passt besser.",
@@ -4630,15 +4640,5 @@
     "needs": "Benötigt {engine}",
     "alsoInstalls": "Installiert auch {engine}",
     "noBuild": "Dieses Modell läuft mit {engine}, für das es keine Version für diesen Computer gibt. Nötig sind macOS 26 oder neuer auf Apple Silicon oder Windows bzw. Linux auf einem x86_64-Prozessor."
-  },
-  "memoryRefusal": {
-    "model": "Dieses Modell",
-    "modelTotal": "{name} braucht etwa {need} GB freien Speicher, dieser Computer hat insgesamt {total} GB. Es kann hier nicht laufen. Wähle ein kleineres Modell.",
-    "modelFree": "{name} braucht etwa {need} GB freien Speicher, frei sind aber nur {free} GB. Schließe andere Apps, entlade die anderen Modelle oder wähle ein kleineres.",
-    "sizeTotal": "{width}x{height} mit {name} braucht etwa {need} GB freien Speicher, dieser Computer hat insgesamt {total} GB. Versuche {fitWidth}x{fitHeight} oder kleiner.",
-    "sizeFree": "{width}x{height} mit {name} braucht etwa {need} GB freien Speicher, frei sind aber nur {free} GB. Versuche {fitWidth}x{fitHeight} oder kleiner, oder schließe andere Apps und entlade Modelle.",
-    "sizeCard": "{width}x{height} mit {name} braucht etwa {need} GB freien Speicher auf der Grafikkarte, frei sind aber nur {free} GB. Versuche {fitWidth}x{fitHeight} oder kleiner, oder schließe andere Apps und entlade Modelle.",
-    "low": "Nur {free} GB Speicher sind frei, mindestens {need} GB werden gebraucht. Entlade Modelle oder schließe andere Apps und versuche es noch einmal.",
-    "pressure": "Der Speicher dieses Computers ist zu {percent} % belegt, deshalb wurde nicht gestartet. Entlade Modelle oder schließe andere Apps und versuche es noch einmal."
   }
 }

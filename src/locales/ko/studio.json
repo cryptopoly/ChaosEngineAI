@@ -4611,6 +4611,16 @@
     "both": null,
     "one": null
   },
+  "memoryRefusal": {
+    "model": "이 모델",
+    "modelTotal": "{name}: 여유 메모리가 약 {need} GB 필요하지만 이 컴퓨터의 메모리는 모두 {total} GB라서 여기서 실행할 수 없습니다. 더 작은 모델을 선택하세요.",
+    "modelFree": "{name}: 여유 메모리가 약 {need} GB 필요하지만 {free} GB만 비어 있습니다. 다른 앱을 닫거나, 다른 모델을 언로드하거나, 더 작은 모델을 선택하세요.",
+    "sizeTotal": "{name}(으)로 {width}x{height}을 만들려면 여유 메모리가 약 {need} GB 필요하지만 이 컴퓨터의 메모리는 모두 {total} GB입니다. {fitWidth}x{fitHeight} 이하로 시도하세요.",
+    "sizeFree": "{name}(으)로 {width}x{height}을 만들려면 여유 메모리가 약 {need} GB 필요하지만 {free} GB만 비어 있습니다. {fitWidth}x{fitHeight} 이하로 시도하거나 다른 앱을 닫고 모델을 언로드하세요.",
+    "sizeCard": "{name}(으)로 {width}x{height}을 만들려면 그래픽 카드에 여유 메모리가 약 {need} GB 필요하지만 {free} GB만 비어 있습니다. {fitWidth}x{fitHeight} 이하로 시도하거나 다른 앱을 닫고 모델을 언로드하세요.",
+    "low": "여유 메모리가 {free} GB뿐이며 최소 {need} GB가 필요합니다. 모델을 언로드하거나 다른 앱을 닫은 뒤 다시 시도하세요.",
+    "pressure": "이 컴퓨터의 메모리가 {percent}% 사용 중이어서 실행을 시작하지 않았습니다. 모델을 언로드하거나 다른 앱을 닫은 뒤 다시 시도하세요."
+  },
   "memoryCheck": {
     "caution": "이 실행에는 약 {peak} GB가 필요하며, 여기서 모델이 쓸 수 있는 메모리는 {free} GB입니다. 느릴 수 있으니 먼저 다른 앱을 닫으세요.",
     "modelTooLarge": "이 모델은 권장 크기에서 약 {need} GB가 필요하지만 여기서 모델이 쓸 수 있는 메모리는 약 {free} GB입니다. 실패하거나 매우 느릴 수 있으니 더 작은 모델이 낫습니다.",
@@ -4630,15 +4640,5 @@
     "needs": "{engine} 필요",
     "alsoInstalls": "{engine}도 설치",
     "noBuild": "이 모델은 {engine}에서 실행되지만 이 컴퓨터용 빌드가 없습니다. Apple Silicon의 macOS 26 이상 또는 x86_64 프로세서의 Windows나 Linux가 필요합니다."
-  },
-  "memoryRefusal": {
-    "model": "이 모델",
-    "modelTotal": "{name}: 여유 메모리가 약 {need} GB 필요하지만 이 컴퓨터의 메모리는 모두 {total} GB라서 여기서 실행할 수 없습니다. 더 작은 모델을 선택하세요.",
-    "modelFree": "{name}: 여유 메모리가 약 {need} GB 필요하지만 {free} GB만 비어 있습니다. 다른 앱을 닫거나, 다른 모델을 언로드하거나, 더 작은 모델을 선택하세요.",
-    "sizeTotal": "{name}(으)로 {width}x{height}을 만들려면 여유 메모리가 약 {need} GB 필요하지만 이 컴퓨터의 메모리는 모두 {total} GB입니다. {fitWidth}x{fitHeight} 이하로 시도하세요.",
-    "sizeFree": "{name}(으)로 {width}x{height}을 만들려면 여유 메모리가 약 {need} GB 필요하지만 {free} GB만 비어 있습니다. {fitWidth}x{fitHeight} 이하로 시도하거나 다른 앱을 닫고 모델을 언로드하세요.",
-    "sizeCard": "{name}(으)로 {width}x{height}을 만들려면 그래픽 카드에 여유 메모리가 약 {need} GB 필요하지만 {free} GB만 비어 있습니다. {fitWidth}x{fitHeight} 이하로 시도하거나 다른 앱을 닫고 모델을 언로드하세요.",
-    "low": "여유 메모리가 {free} GB뿐이며 최소 {need} GB가 필요합니다. 모델을 언로드하거나 다른 앱을 닫은 뒤 다시 시도하세요.",
-    "pressure": "이 컴퓨터의 메모리가 {percent}% 사용 중이어서 실행을 시작하지 않았습니다. 모델을 언로드하거나 다른 앱을 닫은 뒤 다시 시도하세요."
   }
 }

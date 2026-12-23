@@ -168,8 +168,8 @@ export function RefCard({ story, project, reference, kind, onOwnPicture, noWrite
             ) : null}
           </div>
           <TimeLine estimate={job.price?.estimate} count={count} model={job.price?.modelName} missing={job.price?.missing} waiting={job.price?.waiting} onOpenAppTab={onOpenAppTab} />
-          <CandidateModelNote job={job} />
           {full ? <Callout tone="warn">{t("flow.style.full", { defaultValue: "This one keeps up to 40 pictures. Clear the others first." })}</Callout> : null}
+          <CandidateModelNote job={job} />
           {job.error && !job.price?.waiting ? <Callout tone="error">{job.error}</Callout> : null}
           {drop.problem ? <Callout tone="error">{drop.problem}</Callout> : null}
           {character ? (

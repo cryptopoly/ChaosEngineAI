@@ -1234,7 +1234,7 @@ class ImageRuntimeManager:
         _release_gpu_speech()
 
         # FU-008 image subset: sd.cpp path. Routed when the catalog
-        # variant declares ``engine="sdcpp"`` (which app.py threads onto
+        # variant declares ``engine="sdcpp"`` (which media_artifacts.py threads onto
         # ``config.runtime``). Failure modes (missing binary, unsupported
         # repo, missing GGUF, subprocess error) fall through to the
         # diffusers path below and surface a runtimeNote so the user

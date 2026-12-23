@@ -368,9 +368,15 @@ class VulkanTests(unittest.TestCase):
 
     def test_a_vulkan_computer_is_never_judged_by_a_cards_figure(self):
         """A figure measured on a card holds for its CUDA build alone (Ideogram: 10.5 GB there, 12 for the whole model)."""
+        from backend_service.helpers.fit import media_need_gb
+
         linux = sdcpp_release.Host("linux", "x86_64", glibc=(2, 39), vulkan=True)
         pc = {"platform": "win32", "arch": "amd64", "vulkanGraphics": True}
         checked = set()
+        # The film and the agent ask with the catalogue's own row, card's figure and all, the hidden rows included.
+        for row in ROWS.values():
+            if engine_presence.engine_of(row) == "sdcpp":
+                self.assertEqual(media_need_gb(row, hardware_class({**pc, "totalMemoryGb": 64})), row["runtimeFootprintGb"], row["id"])
         for machine, host in ((hardware_class({**pc, "totalMemoryGb": 32}), OTHER_CARD), (hardware_class({**pc, "totalMemoryGb": 64}), OTHER_CARD),
                               (MACHINES["NVIDIA 12 GB"], linux), (MACHINES["NVIDIA 24 GB"], linux)):
             for program in (None, "vulkan"):  # before and after the install

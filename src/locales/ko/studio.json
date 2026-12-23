@@ -4477,7 +4477,19 @@
     "runTooLarge": "이 설정에는 약 {peak} GB가 필요하지만 여기서 모델이 쓸 수 있는 메모리는 약 {free} GB입니다. 실패할 가능성이 큽니다. 권장 크기라면 이 모델에는 약 {need} GB가 필요합니다.",
     "overTotal": "이 모델에는 약 {need} GB가 필요해 이 컴퓨터의 전체 메모리를 넘으므로 여기서 실행할 수 없습니다. 더 작은 모델을 선택하세요.",
     "systemMemory": "이 모델은 그래픽 카드로 옮겨지는 동안 시스템 RAM이 약 {need} GB 필요하지만 여기서 모델이 쓸 수 있는 양은 약 {free} GB입니다. 실패하거나 매우 느릴 수 있으니 더 작은 모델이 낫습니다.",
-    "systemMemoryTotal": "이 모델은 그래픽 카드로 옮겨지는 동안 시스템 RAM이 약 {need} GB 필요해 이 컴퓨터의 용량을 넘으므로 여기서 실행할 수 없습니다. 더 작은 모델을 선택하세요."
+    "systemMemoryTotal": "이 모델은 그래픽 카드로 옮겨지는 동안 시스템 RAM이 약 {need} GB 필요해 이 컴퓨터의 용량을 넘으므로 여기서 실행할 수 없습니다. 더 작은 모델을 선택하세요.",
+    "device": {
+      "gpu": "이 GPU",
+      "cpu": "CPU",
+      "apple": "Apple Silicon(MPS)",
+      "other": "장치"
+    },
+    "breakdown": "(모델 ≈ {model} GB + 어텐션 ≈ {attention} GB)",
+    "settingsDanger": "이 설정은 최대 약 {peak} GB의 메모리{breakdown}가 필요하며, {platform}에서 안전하게 할당할 수 있는 양(총 {total} GB 중 약 {working} GB)을 넘습니다. 생성하면 백엔드가 중단될 가능성이 높습니다.",
+    "settingsCaution": "이 설정은 최대 약 {peak} GB의 메모리{breakdown}가 필요하며, {platform}의 안전한 한도(총 {total} GB 중 약 {working} GB)에 가깝습니다. 생성이 느리거나 실패할 수 있습니다.",
+    "estimateImage": "{size}에서 예상되는 최대 RAM/VRAM입니다. 메모리에 올라가는 모델과 텍스트 인코더(약 {model})와 해상도에 따른 어텐션 추정치를 포함합니다. 실제 사용량은 런타임과 장치에 따라 다릅니다.",
+    "estimateVideo": "{size}, {frames, plural, other {#프레임}}에서 예상되는 최대 RAM/VRAM입니다. 메모리에 올라가는 모델(약 {model})과 시간 어텐션 추정치를 포함합니다. 실제 사용량은 런타임, 프레임 수, 장치에 따라 다릅니다.",
+    "estimateStorage": "공유되거나 중복된 구성 요소가 포함될 수 있어 디스크에서는 {size}입니다. 메모리에는 카탈로그의 수치를 사용합니다."
   },
   "engineMissing": {
     "named": "{name}: {reason}",
@@ -4500,5 +4512,35 @@
     "checkAgain": "다시 확인",
     "both": "{pictures} 및 {clips} 모델은 {engine} 엔진에서 실행되며, 이 엔진은 아직 설치되지 않았습니다.",
     "bothNoBuild": "{pictures} 및 {clips} 모델은 {engine}에서 실행되는데, 앱이 이 컴퓨터에 설치할 수 없습니다. {reason}"
+  },
+  "runErrors": {
+    "imageModelFirst": "먼저 이미지 모델을 선택하세요.",
+    "installedImageModelFirst": "먼저 설치된 이미지 모델을 선택하세요.",
+    "noPicture": "생성이 끝났지만 이미지가 없습니다. 이 실행의 백엔드 로그를 확인하고 다시 시도하세요.",
+    "image": "이미지를 생성하지 못했습니다.",
+    "video": "비디오를 생성하지 못했습니다.",
+    "withActivity": "{message}. 백엔드의 자세한 내용은 서버 > 활동에 있습니다.",
+    "imageData": "이미지 런타임 데이터를 불러오지 못했습니다.",
+    "videoData": "비디오 런타임 데이터를 불러오지 못했습니다.",
+    "imagePreload": "이미지 모델을 미리 불러오지 못했습니다.",
+    "imageUnload": "이미지 모델을 메모리에서 내리지 못했습니다.",
+    "videoFilesFirst": "{name}은(는) 아직 설치되지 않았습니다. 먼저 필요한 파일을 다운로드하세요: {repos}.",
+    "seed": "시드는 0 이상의 정수여야 합니다.",
+    "videoDelete": "비디오를 삭제하지 못했습니다."
+  },
+  "gpuInstall": {
+    "start": "GPU 번들 설치를 시작하지 못했습니다: {reason}",
+    "failed": "GPU 번들을 설치하지 못했습니다.",
+    "seeLog": "단계별 pip 출력은 아래 설치 로그에서 볼 수 있습니다.",
+    "target": "대상: {folder}",
+    "timeout": "GPU 번들 설치가 30분 안에 끝나지 않았습니다. 아래 설치 로그를 확인하세요."
+  },
+  "runtimeStatus": {
+    "imageUnread": "이미지 런타임이 아직 초기화되지 않았습니다.",
+    "videoUnread": "비디오 런타임이 아직 초기화되지 않았습니다.",
+    "imageUnavailable": "이미지 런타임을 사용할 수 없습니다.",
+    "videoUnavailable": "비디오 런타임을 사용할 수 없습니다.",
+    "videoNoAnswer": "비디오 런타임이 응답하지 않습니다. 백엔드가 아직 PyTorch를 불러오는 중일 수 있습니다. Windows나 Linux에서는 첫 시작에 30~60초가 걸릴 수 있습니다. 이 페이지는 자동으로 다시 시도합니다. 1분 넘게 계속되면 백엔드 다시 시작을 사용하세요.",
+    "videoTimedOut": "비디오 런타임 확인이 30초 후 시간 초과되었습니다. 백엔드가 아직 PyTorch를 가져오는 중입니다. Windows/Linux에서는 첫 시작에 최대 약 60초가 걸릴 수 있습니다. 이 페이지는 자동으로 다시 시도합니다. 1분 넘게 계속되면 백엔드 다시 시작을 사용하세요."
   }
 }

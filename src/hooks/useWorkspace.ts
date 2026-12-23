@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { useEffect, useRef, useState } from "react";
 import {
   checkBackend,
@@ -63,10 +64,10 @@ export function useWorkspace() {
           /* best-effort restart */
         }
       } else {
-        setError(`Rebuild failed (exit ${result.exitCode ?? "?"}). See output below.`);
+        setError(i18next.t("common:actionErrors.rebuild", { defaultValue: "Rebuild failed (exit {code}). See output below.", code: String(result.exitCode ?? "?") }));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Rebuild failed to start.");
+      setError(err instanceof Error ? err.message : i18next.t("common:actionErrors.rebuildStart", { defaultValue: "Rebuild failed to start." }));
     } finally {
       setRebuildingLlama(false);
     }

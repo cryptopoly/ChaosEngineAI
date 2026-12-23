@@ -6,10 +6,7 @@
 import { useCallback, useRef, useState } from "react";
 import { deleteMusicLibraryItems, getMusicLibrary, updateMusicLibraryItem } from "../api";
 import type { MusicLibraryItem } from "../types";
-
-function message(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
-}
+import { errorText } from "../utils/errorText";
 
 export function useMusicLibrary(setErrorProp: (message: string | null) => void) {
   const errorRef = useRef(setErrorProp);
@@ -26,7 +23,7 @@ export function useMusicLibrary(setErrorProp: (message: string | null) => void) 
       setDiskBytes(result.diskBytes);
       setLoaded(true);
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [setError]);
 
@@ -39,7 +36,7 @@ export function useMusicLibrary(setErrorProp: (message: string | null) => void) 
         setItems((previous) => previous.map((item) => (item.id === id ? next : item)));
         return next;
       } catch (err) {
-        setError(message(err));
+        setError(errorText(err));
         return null;
       }
     },
@@ -54,7 +51,7 @@ export function useMusicLibrary(setErrorProp: (message: string | null) => void) 
         await refreshLibrary();
         return deleted;
       } catch (err) {
-        setError(message(err));
+        setError(errorText(err));
         return [];
       }
     },

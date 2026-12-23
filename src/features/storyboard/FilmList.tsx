@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchJson } from "../../api";
+import { formatBytes } from "../../utils/format";
 
 export interface FilmRow {
   file: string;
@@ -16,12 +17,6 @@ export interface FilmRow {
 export async function listFilms(projectId: string): Promise<FilmRow[]> {
   const result = await fetchJson<{ films: FilmRow[] }>(`/api/storyboard/projects/${encodeURIComponent(projectId)}/films`);
   return result.films ?? [];
-}
-
-export function formatFilmSize(bytes: number): string {
-  if (bytes >= 1024 * 1024 * 1024) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
-  if (bytes >= 1024 * 1024) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
 export interface FilmListViewProps {
@@ -41,7 +36,7 @@ export function FilmListView({ films, revealLabel, onReveal, showEmpty }: FilmLi
         {films.map((film) => (
           <li key={film.file}>
             <span className="muted-text" title={film.file}>{film.name}</span>{" "}
-            <span className="muted-text">{formatFilmSize(film.bytes)}</span>{" "}
+            <span className="muted-text">{formatBytes(film.bytes)}</span>{" "}
             <button type="button" className="secondary-button" onClick={() => onReveal(film.file)}>
               {revealLabel}
             </button>

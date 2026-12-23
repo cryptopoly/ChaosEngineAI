@@ -4477,7 +4477,19 @@
     "runTooLarge": "Estos ajustes necesitan unos {peak} GB, y aquí un modelo puede usar unos {free} GB. Es probable que la ejecución falle; en su tamaño recomendado este modelo necesita unos {need} GB.",
     "overTotal": "Este modelo necesita unos {need} GB, más que toda la memoria de este equipo, así que no puede ejecutarse aquí. Elige un modelo más pequeño.",
     "systemMemory": "Este modelo necesita unos {need} GB de RAM del sistema de camino a la tarjeta gráfica, y aquí un modelo puede usar unos {free} GB. La ejecución puede fallar o ser muy lenta; un modelo más pequeño irá mejor.",
-    "systemMemoryTotal": "Este modelo necesita unos {need} GB de RAM del sistema de camino a la tarjeta gráfica, más de la que tiene este equipo, así que no puede ejecutarse aquí. Elige un modelo más pequeño."
+    "systemMemoryTotal": "Este modelo necesita unos {need} GB de RAM del sistema de camino a la tarjeta gráfica, más de la que tiene este equipo, así que no puede ejecutarse aquí. Elige un modelo más pequeño.",
+    "device": {
+      "gpu": "esta GPU",
+      "cpu": "la CPU",
+      "apple": "Apple Silicon (MPS)",
+      "other": "dispositivo"
+    },
+    "breakdown": "(modelo ≈ {model} GB + atención ≈ {attention} GB)",
+    "settingsDanger": "Estos ajustes necesitarían unos {peak} GB de memoria máxima{breakdown}, más de lo que {platform} puede asignar con seguridad (~{working} GB de {total} GB en total). Es probable que la generación haga caer el backend.",
+    "settingsCaution": "Estos ajustes necesitan unos {peak} GB de memoria máxima{breakdown}, cerca del límite seguro en {platform} (~{working} GB de {total} GB en total). La generación puede ir lenta o fallar.",
+    "estimateImage": "Pico estimado de RAM/VRAM a {size}. Incluye el modelo y el codificador de texto en memoria (~{model}) y una estimación de la atención según la resolución. El uso real varía según el runtime y el dispositivo.",
+    "estimateVideo": "Pico estimado de RAM/VRAM a {size} con {frames, plural, one {# fotograma} other {# fotogramas}}. Incluye el modelo en memoria (~{model}) y una estimación de la atención temporal. El uso real varía según el runtime, los fotogramas y el dispositivo.",
+    "estimateStorage": "En disco ocupa {size} porque puede incluir componentes compartidos o duplicados; para la memoria se usa la cifra del catálogo."
   },
   "engineMissing": {
     "named": "{name}: {reason}",
@@ -4500,5 +4512,35 @@
     "checkAgain": "Comprobar de nuevo",
     "both": "{pictures} y {clips} funcionan con el motor {engine}, que aún no está instalado.",
     "bothNoBuild": "{pictures} y {clips} funcionan con {engine}, que la app no puede instalar en este ordenador. {reason}"
+  },
+  "runErrors": {
+    "imageModelFirst": "Elige primero un modelo de imagen.",
+    "installedImageModelFirst": "Elige primero un modelo de imagen instalado.",
+    "noPicture": "La generación terminó pero no devolvió ninguna imagen. Revisa el registro del backend de esta ejecución e inténtalo de nuevo.",
+    "image": "Falló la generación de la imagen.",
+    "video": "Falló la generación del video.",
+    "withActivity": "{message}. Los detalles del backend están en Servidor > Actividad.",
+    "imageData": "No se pudieron cargar los datos del runtime de imagen.",
+    "videoData": "No se pudieron cargar los datos del runtime de video.",
+    "imagePreload": "No se pudo precargar el modelo de imagen.",
+    "imageUnload": "No se pudo descargar de la memoria el modelo de imagen.",
+    "videoFilesFirst": "{name} aún no está instalado en este equipo. Descarga primero los archivos necesarios: {repos}.",
+    "seed": "La semilla debe ser un número entero no negativo.",
+    "videoDelete": "No se pudo eliminar el video."
+  },
+  "gpuInstall": {
+    "start": "No se pudo iniciar la instalación del paquete de GPU: {reason}",
+    "failed": "Falló la instalación del paquete de GPU.",
+    "seeLog": "El registro de instalación de abajo muestra la salida de pip de cada paso.",
+    "target": "Destino: {folder}",
+    "timeout": "La instalación del paquete de GPU no terminó en 30 minutos. Consulta el registro de instalación de abajo."
+  },
+  "runtimeStatus": {
+    "imageUnread": "El runtime de imagen aún no se ha iniciado.",
+    "videoUnread": "El runtime de video aún no se ha iniciado.",
+    "imageUnavailable": "El runtime de imagen no está disponible.",
+    "videoUnavailable": "El runtime de video no está disponible.",
+    "videoNoAnswer": "El runtime de video no respondió: es probable que el backend aún esté cargando PyTorch. El primer inicio puede tardar de 30 a 60 segundos en Windows o Linux. Esta página lo intentará de nuevo sola; usa Reiniciar el backend si sigue así más de un minuto.",
+    "videoTimedOut": "La consulta al runtime de video se agotó tras 30 segundos: el backend aún está importando PyTorch. En Windows/Linux puede tardar hasta ~60 segundos en el primer inicio. Esta página lo intentará de nuevo sola; usa Reiniciar el backend si sigue así más de un minuto."
   }
 }

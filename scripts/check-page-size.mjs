@@ -13,8 +13,8 @@ import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// 4,048,019 and 416,033 bytes on 23 December 2026. Room for new screens, but not for one more language (367,000).
-const LIMITS = { script: 4_300_000, stylesheet: 470_000 };
+// 1,081,529 and 374,174 bytes on 23 December 2026, with every tab in a file of its own. Room for new screens, but not for one more language (367,000).
+const LIMITS = { script: 1_300_000, stylesheet: 470_000 };
 
 const at = process.argv.indexOf("--dist");
 const dist = at >= 0 ? process.argv[at + 1] : path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist");

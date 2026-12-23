@@ -24,6 +24,7 @@ import {
   previewIsStale,
   readRenderedRevision,
 } from "./mixer/mixerLogic";
+import { formatBytes } from "../../utils/format";
 import { upscaleSize } from "./formatLogic";
 import { exportAllowed, exportAnyway, localLines, stopReason, type ReadinessFix } from "./exportReadiness";
 import { ExportCheck } from "./flow/export/ExportCheck";
@@ -31,7 +32,7 @@ import { checkList, flowLines } from "./flow/export/exportCheckLogic";
 import { useFullSizeTime } from "./flow/export/useFullSizeTime";
 import { useExportGuide, useUpscaleAddon } from "./useExportChecks";
 import { upscaleMethodOf, upscaleMethodPatch } from "./mixer/upscaleMethod";
-import { copyProjectFilePath, downloadProjectBundle, formatBundleBytes, revealProjectFile } from "./projectFiles";
+import { copyProjectFilePath, downloadProjectBundle, revealProjectFile } from "./projectFiles";
 import type { ProjectTabId } from "./projectRoute";
 import type { UseStoryboardResult } from "./useStoryboard";
 import { useStoryboardRender, type UseStoryboardRenderResult } from "./useStoryboardRender";
@@ -115,7 +116,7 @@ export function ExportTab({ story, project, timeline, dataDirectory, onTab, rend
       const done = await downloadProjectBundle(project.id);
       setBundle({
         busy: false,
-        status: t("storyProjects.exported", { defaultValue: "Exported {name} · {size}", name: done.name, size: formatBundleBytes(done.bytes) }),
+        status: t("storyProjects.exported", { defaultValue: "Exported {name} · {size}", name: done.name, size: formatBytes(done.bytes) }),
         error: null,
       });
     } catch (err) {

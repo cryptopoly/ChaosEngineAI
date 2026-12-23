@@ -57,9 +57,3 @@ export async function downloadProjectBundle(projectId: string): Promise<{ name: 
   window.setTimeout(() => URL.revokeObjectURL(url), 10000);
   return { name: link.download, bytes: result.bytes };
 }
-
-export function formatBundleBytes(bytes: number): string {
-  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
-  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}

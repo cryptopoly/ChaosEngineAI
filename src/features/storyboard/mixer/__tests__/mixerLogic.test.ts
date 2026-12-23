@@ -13,7 +13,6 @@ import {
   aiLabelState,
   canRender,
   exportSize,
-  formatBytes,
   hasClonedVoice,
   isRenderRunning,
   leftOutShotCount,
@@ -179,10 +178,7 @@ describe("render state", () => {
     expect(leftOutShotCount(null)).toBe(0);
   });
 
-  it("formats file sizes and best-effort paths", () => {
-    expect(formatBytes(900)).toBe("1 KB");
-    expect(formatBytes(8_303_793)).toBe("7.9 MB");
-    expect(formatBytes(3 * 1024 ** 3)).toBe("3 GB");
+  it("builds best-effort paths", () => {
     expect(projectFilePath("", "abc", "exports/f.mp4")).toBe("~/.chaosengine/storyboards/abc/exports/f.mp4");
     expect(projectFilePath("/data/", "abc", "exports/f.mp4")).toBe("/data/storyboards/abc/exports/f.mp4");
   });

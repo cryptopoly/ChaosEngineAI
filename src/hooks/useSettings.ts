@@ -33,6 +33,9 @@ import type {
 } from "../types";
 import type { DataDirRestartPrompt, SettingsDraft } from "../types/chat";
 
+const stopFailed = () => i18next.t("common:actionErrors.serverStop", { defaultValue: "Failed to stop the API service." });
+const restartFailed = () => i18next.t("common:actionErrors.serverRestart", { defaultValue: "Failed to restart the API service." });
+
 export function useSettings(
   workspace: WorkspaceData,
   setWorkspace: React.Dispatch<React.SetStateAction<WorkspaceData>>,
@@ -287,7 +290,7 @@ export function useSettings(
   function handleAddDirectory(): Promise<SettingsUpdateResponse> | undefined {
     const path = newDirectoryPath.trim();
     if (!path) {
-      setError("Enter a directory path before adding it.");
+      setError(i18next.t("common:actionErrors.folderPathFirst", { defaultValue: "Enter a directory path before adding it." }));
       return undefined;
     }
     // Both separators, so a typed Windows path is labelled by its last folder (as Browse does), not the whole path.
@@ -456,7 +459,7 @@ export function useSettings(
       // lets Rust handle both managed and attached cases correctly.
       if (isTauri()) {
         const runtimeInfo = await stopManagedBackend();
-        if (!runtimeInfo) throw new Error("The desktop sidecar could not be stopped.");
+        if (!runtimeInfo) throw new Error(stopFailed());
         setTauriBackend(runtimeInfo);
         setBackendOnline(false);
         setWorkspace((current) => syncStoppedBackend(current, runtimeInfo));
@@ -466,7 +469,7 @@ export function useSettings(
         setWorkspace((current) => syncStoppedBackend(current, null));
       }
     } catch (actionError) {
-      setError(actionError instanceof Error ? actionError.message : "Failed to stop the API service.");
+      setError(actionError instanceof Error ? actionError.message : stopFailed());
     } finally {
       setBusyAction(null);
     }
@@ -480,7 +483,7 @@ export function useSettings(
       // nothing re-spawns the Python sidecar.
       if (isTauri()) {
         const runtimeInfo = await restartManagedBackend();
-        if (!runtimeInfo) throw new Error("The desktop sidecar could not be restarted.");
+        if (!runtimeInfo) throw new Error(restartFailed());
         setTauriBackend(runtimeInfo);
         // The Rust side already waits BACKEND_START_TIMEOUT (12 s) for the
         // port to respond, but on slow machines the backend may still be
@@ -495,7 +498,7 @@ export function useSettings(
           }
         }
         if (!online) {
-          throw new Error(runtimeInfo.startupError ?? "The API service did not come back online.");
+          throw new Error(runtimeInfo.startupError ?? i18next.t("common:actionErrors.serverNotBack", { defaultValue: "The API service did not come back online." }));
         }
         await refreshWorkspace(activeChatId || undefined);
         await refreshImageData();
@@ -518,11 +521,11 @@ export function useSettings(
           setError(null);
           setBackendOnline(true);
         } else {
-          setError("Server was stopped. Please restart it manually, then it will reconnect.");
+          setError(i18next.t("common:actionErrors.serverStopped", { defaultValue: "Server was stopped. Please restart it manually, then it will reconnect." }));
         }
       }
     } catch (actionError) {
-      setError(actionError instanceof Error ? actionError.message : "Failed to restart the API service.");
+      setError(actionError instanceof Error ? actionError.message : restartFailed());
     } finally {
       setBusyAction(null);
     }
@@ -552,7 +555,7 @@ export function useSettings(
     const pipName = pipPackageMap[strategyId];
     if (!pipName) {
       beginInstallLog(strategyId);
-      const message = `No installer is configured for ${strategyId}.`;
+      const message = i18next.t("common:actionErrors.noInstaller", { defaultValue: "No installer is configured for {name}.", name: strategyId });
       addInstallLogStep(strategyId, "manual", "No installer configured", strategyId);
       finishInstallLogStep(strategyId, "manual", "failed", message);
       finishInstallLog(strategyId, "failed");
@@ -581,7 +584,7 @@ export function useSettings(
             finishInstallLog(strategyId, "failed");
             // Cancel in the install terminal is the user's own stop, not an error to show.
             if (turboResult.status !== "cancelled") {
-              setError(`llama-server-turbo build failed: ${turboResult.output.slice(0, 300)}`);
+              setError(i18next.t("common:actionErrors.turboBuild", { defaultValue: "llama-server-turbo build failed: {reason}", reason: turboResult.output.slice(0, 300) }));
             }
             return;
           }
@@ -603,10 +606,10 @@ export function useSettings(
         finishInstallLog(strategyId, "success");
       } else {
         finishInstallLog(strategyId, "failed");
-        setError(`Install failed: ${result.output.slice(0, 300)}`);
+        setError(i18next.t("setup:messages.failed", { defaultValue: "Install failed: {reason}", reason: result.output.slice(0, 300) }));
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Install failed.";
+      const message = err instanceof Error ? err.message : i18next.t("common:acceleratorCard.installFailed", { defaultValue: "Install failed" });
       addInstallLogStep(strategyId, "request", "Install request failed", "ChaosEngineAI install request");
       finishInstallLogStep(strategyId, "request", "failed", message);
       finishInstallLog(strategyId, "failed");

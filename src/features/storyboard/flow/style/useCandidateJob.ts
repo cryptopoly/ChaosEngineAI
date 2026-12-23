@@ -13,6 +13,7 @@ import { FilmAdviceContext } from "../../FilmModelAdvice";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { cancelCandidateJob, getCandidateJob, listCandidateJobs, priceCandidates, type CandidatePrice } from "./candidatesApi";
 import { activeJobFor, jobActive } from "./flowRefsLogic";
+import { errorText } from "../../../../utils/errorText";
 
 export const POLL_MS = 1500;
 
@@ -28,10 +29,6 @@ export interface UseCandidateJob {
   cancel: () => Promise<void>;
   /** The person's "Run anyway" for the priced model at the priced size, when it is probably too large; another needs its own. */
   runAnyway: { accepted: boolean; accept: (yes: boolean) => void };
-}
-
-function message(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
 }
 
 export function useCandidateJob(story: UseStoryboardResult, projectId: string, refId: string | null, count: number): UseCandidateJob {
@@ -122,7 +119,7 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
         setJob(answer.job);
         return true;
       } catch (err) {
-        setError(message(err));
+        setError(errorText(err));
         // Refused for its model: the price says which one and why, in the app's language.
         priceCandidates(projectId, ref, n).then(setPrice, () => undefined);
         return false;
@@ -138,7 +135,7 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
     try {
       await cancelCandidateJob(projectId, jobId);
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [projectId, jobId]);
 

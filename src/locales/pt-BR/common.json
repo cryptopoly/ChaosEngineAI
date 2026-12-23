@@ -1606,5 +1606,34 @@
     "manyChats": "Você tem {count, number} chats. Com mais de cerca de 1.000, o app fica mais lento. O app nunca remove chats por conta própria: exclua os de que não precisa mais para ficar mais rápido.",
     "oldModels": "Seus modelos foram movidos, mas o app foi fechado enquanto excluía as cópias antigas. O app não usa mais o que restou delas. Continua nesta pasta:",
     "titleOldModels": "Restaram cópias antigas dos seus modelos"
+  },
+  "actionErrors": {
+    "folderPathFirst": "Digite o caminho de um diretório antes de adicioná-lo.",
+    "serverStop": "Não foi possível parar o serviço da API.",
+    "serverRestart": "Não foi possível reiniciar o serviço da API.",
+    "serverNotBack": "O serviço da API não voltou a ficar disponível.",
+    "serverStopped": "O servidor foi parado. Reinicie-o manualmente e ele se reconectará.",
+    "noInstaller": "Nenhum instalador está configurado para {name}.",
+    "turboBuild": "Falha ao compilar o llama-server-turbo: {reason}",
+    "openFolder": "Não foi possível abrir o local do arquivo. Vá até ele manualmente: {path}",
+    "openFile": "Não foi possível abrir o arquivo. Abra este caminho manualmente: {path}",
+    "openLink": "Não foi possível abrir o link. Abra esta URL manualmente: {url}",
+    "modelLoad": "Não foi possível carregar {name}: {reason}",
+    "modelLoadNoReason": "Não foi possível carregar o modelo. Veja os logs do servidor para mais detalhes.",
+    "unknown": "Erro desconhecido",
+    "benchmarkModelFirst": "Escolha um modelo antes de executar um benchmark.",
+    "benchmarkRun": "Não foi possível executar o benchmark.",
+    "benchmarkDelete": "Não foi possível excluir a execução do benchmark.",
+    "rebuild": "Falha na recompilação (código {code}). Veja a saída abaixo.",
+    "rebuildStart": "Não foi possível iniciar a recompilação.",
+    "conversionCancel": "Não foi possível cancelar a conversão.",
+    "processStop": "Não foi possível parar esse processo.",
+    "processesStop": "Não foi possível parar os processos ociosos.",
+    "download": "Falha no download",
+    "downloadPause": "Não foi possível pausar o download",
+    "downloadDelete": "Não foi possível excluir o download"
+  },
+  "tabLoad": {
+    "failed": "Não foi possível carregar esta página."
   }
 }

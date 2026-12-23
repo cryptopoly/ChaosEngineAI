@@ -21,7 +21,6 @@
     "colSize": "Tamanho",
     "colSource": "Origem",
     "colPath": "Caminho",
-    "unknownSize": "tamanho desconhecido",
     "deleteConfirm": "Excluir {name} ({size}) permanentemente?\n\nIsso remove do disco e não pode ser desfeito.",
     "collapse": "Recolher {name}",
     "expand": "Expandir {name}",

@@ -36,6 +36,7 @@ import { createBusyGate, type BusyGate } from "./busyGate";
 import { classifyFailure, followedBatch, isBatchPaused, isBatchRunning, waitingRuns } from "./storyboardLogic";
 import { saverOf, type SavesBy, type TypedWords } from "./typedWords";
 import { createUnsavedTextStore, type UnsavedTextStore } from "./unsavedText";
+import { errorText } from "../../utils/errorText";
 
 export const BATCH_POLL_MS = 1500;
 
@@ -110,10 +111,6 @@ export interface UseStoryboardResult {
   unsaved?: UnsavedTextStore;
   /** What is typed in the fields that save themselves, until it is in the project (`useTypedText`). */
   typed?: TypedWords;
-}
-
-function message(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
 }
 
 /** State for one project. The project shell is keyed by the id, so a different project gets a fresh hook. */
@@ -202,7 +199,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
         setGuide(null);
       } else {
         readFailed.current = true;
-        setError(message(err));
+        setError(errorText(err));
       }
     }
   }, [adopt]);
@@ -378,7 +375,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       await Promise.all(waiting.map((b) => cancelStoryboardBatch(id, b.id)));
       await reload();
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [waiting, reload]);
 
@@ -393,7 +390,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
         await reload();
       }
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [batch, reload]);
 
@@ -404,7 +401,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       await pauseStoryboardBatch(id, batch.id);
       setPausing(true);
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [batch]);
 
@@ -451,7 +448,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       } catch (err) {
         if (!stopped) {
           readFailed.current = true;
-          setError(message(err));
+          setError(errorText(err));
           timer = setTimeout(() => void tick(), BATCH_POLL_MS * 2);
         }
       }

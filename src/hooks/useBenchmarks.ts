@@ -121,7 +121,7 @@ export function useBenchmarks(
   async function handleRunBenchmark(benchmarkOption: ChatModelOption | null) {
     const promptPreset = BENCHMARK_PROMPTS.find((item) => item.id === benchmarkPromptId) ?? BENCHMARK_PROMPTS[0];
     if (!benchmarkOption) {
-      setError("Choose a model before running a benchmark.");
+      setError(i18next.t("common:actionErrors.benchmarkModelFirst", { defaultValue: "Choose a model before running a benchmark." }));
       return;
     }
 
@@ -173,7 +173,7 @@ export function useBenchmarks(
         // The cancel never reached the backend, so the run may still be going there.
         setBenchmarkCancelOutcome({ confirmed: false, modelUnloaded: false });
       } else {
-        const message = actionError instanceof Error ? actionError.message : "Failed to run benchmark.";
+        const message = actionError instanceof Error ? actionError.message : i18next.t("common:actionErrors.benchmarkRun", { defaultValue: "Failed to run benchmark." });
         setError(message);
         setBenchmarkError(message);
       }
@@ -190,7 +190,7 @@ export function useBenchmarks(
       const response = await deleteBenchmark(runId);
       setWorkspace((current) => ({ ...current, benchmarks: response.benchmarks }));
     } catch (actionError) {
-      setError(actionError instanceof Error ? actionError.message : "Failed to delete the benchmark run.");
+      setError(actionError instanceof Error ? actionError.message : i18next.t("common:actionErrors.benchmarkDelete", { defaultValue: "Failed to delete the benchmark run." }));
     }
   }
 

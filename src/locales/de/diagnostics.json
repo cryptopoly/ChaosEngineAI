@@ -21,7 +21,6 @@
     "colSize": "Größe",
     "colSource": "Quelle",
     "colPath": "Pfad",
-    "unknownSize": "Größe unbekannt",
     "deleteConfirm": "{name} ({size}) endgültig löschen?\n\nDadurch wird es von der Festplatte entfernt und kann nicht rückgängig gemacht werden.",
     "collapse": "{name} einklappen",
     "expand": "{name} ausklappen",

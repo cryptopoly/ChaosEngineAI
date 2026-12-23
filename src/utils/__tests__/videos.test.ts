@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   assessVideoGenerationSafety,
-  inferDeviceFromHostPlatform,
   videoDeleteRepoForVariant,
   videoDiscoverMemoryEstimate,
   videoDiscoverFamilyMatchesQuery,
@@ -10,6 +9,7 @@ import {
   videoDownloadStatusForVariant,
   videoRuntimeErrorStatus,
 } from "../videos";
+import { inferDeviceFromHostPlatform } from "../memoryBudget";
 import type { VideoModelFamily, VideoModelVariant } from "../../types";
 
 // The safety heuristic now scales with device memory rather than a flat

@@ -14,6 +14,7 @@ import {
   type StorageTopResponse,
 } from "../../api";
 import { appConfirmAction } from "../../utils/appConfirm";
+import { formatBytes } from "../../utils/format";
 
 // Settings > Disk usage (FU-055), its own tab for the same reason as Accelerators.
 export function DiskUsagePanel({ backendOnline }: { backendOnline: boolean }) {
@@ -80,7 +81,7 @@ function StorageTopSection({ backendOnline }: { backendOnline: boolean }) {
         <div style={{ marginTop: 12 }}>
           <p className="muted-text">
             {t("diskUsage.total", { defaultValue: "Total across all enabled directories:" })}{" "}
-            <strong>{data.totalGb !== null ? `${data.totalGb.toFixed(1)} GB` : "—"}</strong>
+            <strong>{formatBytes(data.totalBytes)}</strong>
             {" · "}
             {t("diskUsage.shown", {
               defaultValue: "{repos} repos shown / scanned {dirs} root dir(s)",
@@ -152,9 +153,7 @@ function StorageRow({
   };
 
   const remove = async () => {
-    const size = entry.sizeGb !== null
-      ? `${entry.sizeGb.toFixed(1)} GB`
-      : t("diskUsage.unknownSize", { defaultValue: "unknown size" });
+    const size = formatBytes(entry.sizeBytes);
     const confirmed = await appConfirmAction(
       t("diskUsage.deleteConfirm", {
         defaultValue: "Permanently delete {name} ({size})?\n\nThis removes it from disk and cannot be undone.",
@@ -201,7 +200,7 @@ function StorageRow({
           )}
           {entry.repoLabel}
         </span>
-        <span><strong>{entry.sizeGb !== null ? `${entry.sizeGb.toFixed(1)} GB` : "—"}</strong></span>
+        <span><strong>{formatBytes(entry.sizeBytes)}</strong></span>
         <span className="muted-text">{entry.sourceKind || "—"}</span>
         <span className="mono-text muted-text storage-top-path" title={entry.path}>
           {entry.path}

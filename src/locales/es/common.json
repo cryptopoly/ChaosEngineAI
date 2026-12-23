@@ -1606,5 +1606,34 @@
     "manyChats": "Tienes {count, number} chats. Con más de unos 1000 la aplicación va más lenta. Nunca se elimina ningún chat por ti: borra los que ya no necesites para que vaya más rápido.",
     "oldModels": "Tus modelos se movieron, pero la aplicación se cerró mientras eliminaba las copias antiguas. La aplicación ya no usa lo que queda de ellas. Sigue en esta carpeta:",
     "titleOldModels": "Quedan copias antiguas de tus modelos"
+  },
+  "actionErrors": {
+    "folderPathFirst": "Escribe la ruta de una carpeta antes de añadirla.",
+    "serverStop": "No se pudo detener el servicio de la API.",
+    "serverRestart": "No se pudo reiniciar el servicio de la API.",
+    "serverNotBack": "El servicio de la API no volvió a estar disponible.",
+    "serverStopped": "El servidor se detuvo. Reinícialo manualmente y se volverá a conectar.",
+    "noInstaller": "No hay ningún instalador configurado para {name}.",
+    "turboBuild": "Falló la compilación de llama-server-turbo: {reason}",
+    "openFolder": "No se pudo abrir la ubicación del archivo. Ve a ella manualmente: {path}",
+    "openFile": "No se pudo abrir el archivo. Abre esta ruta manualmente: {path}",
+    "openLink": "No se pudo abrir el enlace. Abre esta URL manualmente: {url}",
+    "modelLoad": "No se pudo cargar {name}: {reason}",
+    "modelLoadNoReason": "No se pudo cargar el modelo. Consulta los registros del servidor para más detalles.",
+    "unknown": "Error desconocido",
+    "benchmarkModelFirst": "Elige un modelo antes de ejecutar un benchmark.",
+    "benchmarkRun": "No se pudo ejecutar el benchmark.",
+    "benchmarkDelete": "No se pudo eliminar la ejecución del benchmark.",
+    "rebuild": "Falló la recompilación (código {code}). Consulta la salida más abajo.",
+    "rebuildStart": "No se pudo iniciar la recompilación.",
+    "conversionCancel": "No se pudo cancelar la conversión.",
+    "processStop": "No se pudo detener ese proceso.",
+    "processesStop": "No se pudieron detener los procesos inactivos.",
+    "download": "Falló la descarga",
+    "downloadPause": "No se pudo pausar la descarga",
+    "downloadDelete": "No se pudo eliminar la descarga"
+  },
+  "tabLoad": {
+    "failed": "No se pudo cargar esta página."
   }
 }

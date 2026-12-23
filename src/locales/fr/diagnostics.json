@@ -21,7 +21,6 @@
     "colSize": "Taille",
     "colSource": "Source",
     "colPath": "Chemin",
-    "unknownSize": "taille inconnue",
     "deleteConfirm": "Supprimer définitivement {name} ({size}) ?\n\nCela le retire du disque et ne peut pas être annulé.",
     "collapse": "Replier {name}",
     "expand": "Déplier {name}",

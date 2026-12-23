@@ -1606,5 +1606,34 @@
     "manyChats": null,
     "oldModels": null,
     "titleOldModels": null
+  },
+  "actionErrors": {
+    "folderPathFirst": null,
+    "serverStop": null,
+    "serverRestart": null,
+    "serverNotBack": null,
+    "serverStopped": null,
+    "noInstaller": null,
+    "turboBuild": null,
+    "openFolder": null,
+    "openFile": null,
+    "openLink": null,
+    "modelLoad": null,
+    "modelLoadNoReason": null,
+    "unknown": null,
+    "benchmarkModelFirst": null,
+    "benchmarkRun": null,
+    "benchmarkDelete": null,
+    "rebuild": null,
+    "rebuildStart": null,
+    "conversionCancel": null,
+    "processStop": null,
+    "processesStop": null,
+    "download": null,
+    "downloadPause": null,
+    "downloadDelete": null
+  },
+  "tabLoad": {
+    "failed": null
   }
 }

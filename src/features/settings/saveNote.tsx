@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorText } from "../../utils/errorText";
 
 export type SaveState =
   | { status: "saving" }
@@ -13,10 +14,6 @@ export type SaveState =
 
 /** How long "Saved" stays on screen. */
 export const SAVED_NOTE_MS = 2500;
-
-export function errorMessage(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
-}
 
 /** One save state per key (a field, a row or a card). ``run`` saves and records how it went; it never throws. */
 export function useSaveNotes() {
@@ -35,7 +32,7 @@ export function useSaveNotes() {
     try {
       await save();
     } catch (err) {
-      setNotes((current) => ({ ...current, [key]: { status: "error", message: errorMessage(err), field } }));
+      setNotes((current) => ({ ...current, [key]: { status: "error", message: errorText(err), field } }));
       return false;
     }
     setNotes((current) => ({ ...current, [key]: { status: "saved" } }));

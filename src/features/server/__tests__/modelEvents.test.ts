@@ -5,7 +5,6 @@ import {
   eventSummary,
   exportFilename,
   filterEvents,
-  formatBytes,
   formatSeconds,
   latestFailure,
   mergeEvents,
@@ -145,9 +144,7 @@ describe("buildTimeline", () => {
 });
 
 describe("text helpers", () => {
-  it("formats bytes and seconds", () => {
-    expect(formatBytes(0)).toBe("0 B");
-    expect(formatBytes(4.5 * 1024 ** 3)).toBe("4.5 GB");
+  it("formats seconds", () => {
     expect(formatSeconds(0.25)).toBe("250 ms");
     expect(formatSeconds(8.2)).toBe("8.20 s");
     expect(formatSeconds(75)).toBe("1 min 15 s");
@@ -155,6 +152,9 @@ describe("text helpers", () => {
 
   it("summarises each kind", () => {
     expect(eventSummary(ev("loaded", 1, { data: { seconds: 8.2, memoryBytes: 4 * 1024 ** 3 } }), t)).toBe("Loaded in 8.20 s, 4.0 GB in memory");
+    expect(eventSummary(ev("loaded", 1, { data: { seconds: 1, memoryBytes: 420e6 } }), t)).toBe("Loaded in 1.00 s, 420 MB in memory");
+    // A file counts in thousands, as on the Models pages; memory does not.
+    expect(eventSummary(ev("loading", 1, { engine: "mlx", data: { bytes: 4.5e9 } }), t)).toBe("Loading on mlx (4.5 GB)");
     expect(eventSummary(ev("first_token", 1, { data: { prefillSeconds: 0.4 } }), t)).toBe("First token after 400 ms");
     expect(eventSummary(ev("generation", 1, { data: { completionTokens: 120, tokS: 41.27, seconds: 3 } }), t)).toBe("120 tokens at 41.3 tok/s in 3.00 s");
     expect(eventSummary(ev("unloaded", 1, { data: { reason: "swap" } }), t)).toBe("Unloaded (swap)");

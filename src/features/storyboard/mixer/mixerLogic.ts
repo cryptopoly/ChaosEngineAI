@@ -209,13 +209,6 @@ export function canRender(timeline: StoryboardTimeline | null): boolean {
   return readyShotCount(timeline) > 0;
 }
 
-export function formatBytes(bytes: number): string {
-  if (!(bytes >= 0)) return "";
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${Math.round((bytes / (1024 * 1024)) * 10) / 10} MB`;
-  return `${Math.round((bytes / 1024 ** 3) * 100) / 100} GB`;
-}
-
 export function fileNameOf(rel: string): string {
   return rel.split("/").pop() ?? rel;
 }

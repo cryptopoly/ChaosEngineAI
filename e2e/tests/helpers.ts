@@ -38,12 +38,18 @@ export async function openMenuIfCompact(page: Page): Promise<void> {
   if ((await menu.isVisible()) && (await menu.getAttribute("aria-expanded")) !== "true") await menu.click();
 }
 
+/** The tab chosen last is on the page: its file may have to be fetched first (PF-10). */
+async function tabArrived(page: Page): Promise<void> {
+  await expect(page.locator("#main-content > p[role=status]")).toHaveCount(0);
+}
+
 /** Click a sidebar group (when closed) and then one of its children. */
 export async function openTab(page: Page, group: string, child: string): Promise<void> {
   const nav = await primaryNav(page);
   const header = nav.locator(".nav-group-header", { hasText: group });
   if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
   await nav.locator(".nav-child-button", { hasText: new RegExp(`^${child}$`) }).click();
+  await tabArrived(page);
 }
 
 /** Opens the Chat composer's Settings popover (Tools, Skills, Prompts, temperature, samplers, KV cache). */
@@ -89,6 +95,7 @@ export function projectsNavButton(nav: Locator): Locator {
 export async function goToProjects(page: Page): Promise<void> {
   await openApp(page);
   await projectsNavButton(await primaryNav(page)).click();
+  await tabArrived(page);
   const back = page.locator(".project-shell__back");
   if (await back.isVisible()) await back.click();
   await expect(page.getByRole("heading", { name: "Studio Projects (beta)", exact: true }).last()).toBeVisible();

@@ -9,6 +9,7 @@
 
 import type { DownloadStatus } from "../../../api";
 import type { VoiceCapabilities, VoiceFamily, VoiceModelRow } from "../../../types";
+import { formatGb } from "../../../utils/format";
 import { readFit, type Fit } from "../fit";
 import type { ModelEntry } from "../modelEntry";
 
@@ -75,7 +76,7 @@ function gbLabel(gb: number): string {
 
 function memoryOf(peak: number | null | undefined, fit: Fit | null) {
   if (peak == null) return null;
-  return { label: `~${peak >= 10 ? peak.toFixed(0) : peak.toFixed(1)} GB peak`, title: fit?.reason ?? null, peakGb: peak };
+  return { label: `~${formatGb(peak)} peak`, title: fit?.reason ?? null, peakGb: peak };
 }
 
 export function voiceRowToEntry(row: VoiceModelRow): VoiceModelEntry {

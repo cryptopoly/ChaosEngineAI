@@ -13,6 +13,7 @@ import {
 import type { StoryboardRenderJob } from "../../types";
 import { askAttention } from "../../utils/attention";
 import { isMissingVideoTools } from "../videotools/videoToolsLogic";
+import { errorText } from "../../utils/errorText";
 
 export const RENDER_POLL_MS = 1000;
 
@@ -39,10 +40,6 @@ export interface UseStoryboardRenderResult {
   start: (revision: number, preview: boolean) => Promise<boolean>;
   cancel: () => Promise<void>;
   clearError: () => void;
-}
-
-function message(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
 }
 
 export function useStoryboardRender(
@@ -123,7 +120,7 @@ export function useStoryboardRender(
         if (status.render && status.render.state !== "running" && !status.render.preview) void askAttention();
       } catch (err) {
         if (stopped) return;
-        setError(message(err));
+        setError(errorText(err));
         timer = setTimeout(() => void tick(), RENDER_POLL_MS * 3);
       }
     };
@@ -148,7 +145,7 @@ export function useStoryboardRender(
       } catch (err) {
         if (err instanceof StoryboardRevisionConflict) staleRef.current?.();
         if (isMissingVideoTools(err)) setNeedsVideoTools(true);
-        setError(message(err));
+        setError(errorText(err));
         return false;
       } finally {
         setStarting(false);
@@ -164,7 +161,7 @@ export function useStoryboardRender(
       const status = await getStoryboardRender(projectId);
       adopt(status.render);
     } catch (err) {
-      setError(message(err));
+      setError(errorText(err));
     }
   }, [projectId, adopt]);
 

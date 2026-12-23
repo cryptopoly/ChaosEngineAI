@@ -4477,7 +4477,19 @@
     "runTooLarge": null,
     "overTotal": null,
     "systemMemory": null,
-    "systemMemoryTotal": null
+    "systemMemoryTotal": null,
+    "device": {
+      "gpu": null,
+      "cpu": null,
+      "apple": null,
+      "other": null
+    },
+    "breakdown": null,
+    "settingsDanger": null,
+    "settingsCaution": null,
+    "estimateImage": null,
+    "estimateVideo": null,
+    "estimateStorage": null
   },
   "engineMissing": {
     "named": null,
@@ -4500,5 +4512,35 @@
     "checkAgain": null,
     "both": null,
     "bothNoBuild": null
+  },
+  "runErrors": {
+    "imageModelFirst": null,
+    "installedImageModelFirst": null,
+    "noPicture": null,
+    "image": null,
+    "video": null,
+    "withActivity": null,
+    "imageData": null,
+    "videoData": null,
+    "imagePreload": null,
+    "imageUnload": null,
+    "videoFilesFirst": null,
+    "seed": null,
+    "videoDelete": null
+  },
+  "gpuInstall": {
+    "start": null,
+    "failed": null,
+    "seeLog": null,
+    "target": null,
+    "timeout": null
+  },
+  "runtimeStatus": {
+    "imageUnread": null,
+    "videoUnread": null,
+    "imageUnavailable": null,
+    "videoUnavailable": null,
+    "videoNoAnswer": null,
+    "videoTimedOut": null
   }
 }

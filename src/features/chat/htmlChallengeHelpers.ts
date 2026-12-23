@@ -8,7 +8,6 @@
  * all pure.
  */
 
-import { number } from "../../utils";
 import type { ChatModelOption } from "../../types/chat";
 import type { GenerationMetrics, LaunchPreferences } from "../../types";
 import {
@@ -321,13 +320,6 @@ export function mergeMetrics(
 // ---------------------------------------------------------------------------
 // Format helpers
 // ---------------------------------------------------------------------------
-
-export function formatBytes(bytes?: number) {
-  if (!bytes || bytes < 1) return "";
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${number(bytes / 1024)} KB`;
-  return `${number(bytes / (1024 * 1024))} MB`;
-}
 
 export function formatCount(value: number) {
   return Math.round(value).toLocaleString();

@@ -1606,5 +1606,34 @@
     "manyChats": "Du hast {count, number} Chats. Ab etwa 1.000 wird die App langsamer. Kein Chat wird automatisch entfernt: Lösche die, die du nicht mehr brauchst, damit es schneller geht.",
     "oldModels": "Deine Modelle wurden verschoben, aber die App wurde beendet, während sie die alten Kopien löschte. Was davon übrig ist, nutzt die App nicht mehr. Es liegt noch in diesem Ordner:",
     "titleOldModels": "Alte Kopien deiner Modelle sind übrig"
+  },
+  "actionErrors": {
+    "folderPathFirst": "Gib einen Verzeichnispfad ein, bevor du ihn hinzufügst.",
+    "serverStop": "Der API-Dienst konnte nicht gestoppt werden.",
+    "serverRestart": "Der API-Dienst konnte nicht neu gestartet werden.",
+    "serverNotBack": "Der API-Dienst ist nicht wieder erreichbar.",
+    "serverStopped": "Der Server wurde gestoppt. Starte ihn von Hand neu, dann wird die Verbindung wiederhergestellt.",
+    "noInstaller": "Für {name} ist kein Installer eingerichtet.",
+    "turboBuild": "Der Build von llama-server-turbo ist fehlgeschlagen: {reason}",
+    "openFolder": "Der Speicherort konnte nicht geöffnet werden. Öffne ihn von Hand: {path}",
+    "openFile": "Die Datei konnte nicht geöffnet werden. Öffne diesen Pfad von Hand: {path}",
+    "openLink": "Der Link konnte nicht geöffnet werden. Öffne diese Adresse von Hand: {url}",
+    "modelLoad": "{name} konnte nicht geladen werden: {reason}",
+    "modelLoadNoReason": "Das Modell konnte nicht geladen werden. Einzelheiten stehen in den Server-Protokollen.",
+    "unknown": "Unbekannter Fehler",
+    "benchmarkModelFirst": "Wähle ein Modell, bevor du einen Benchmark startest.",
+    "benchmarkRun": "Der Benchmark konnte nicht ausgeführt werden.",
+    "benchmarkDelete": "Der Benchmark-Lauf konnte nicht gelöscht werden.",
+    "rebuild": "Der Neubau ist fehlgeschlagen (Exit-Code {code}). Die Ausgabe steht unten.",
+    "rebuildStart": "Der Neubau konnte nicht gestartet werden.",
+    "conversionCancel": "Die Konvertierung konnte nicht abgebrochen werden.",
+    "processStop": "Dieser Prozess konnte nicht beendet werden.",
+    "processesStop": "Die untätigen Prozesse konnten nicht beendet werden.",
+    "download": "Download fehlgeschlagen",
+    "downloadPause": "Der Download konnte nicht angehalten werden",
+    "downloadDelete": "Der Download konnte nicht gelöscht werden"
+  },
+  "tabLoad": {
+    "failed": "Diese Seite konnte nicht geladen werden."
   }
 }

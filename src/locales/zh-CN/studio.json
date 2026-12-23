@@ -4477,7 +4477,19 @@
     "runTooLarge": "这些设置约需 {peak} GB，而此处模型可用内存约为 {free} GB。运行很可能失败；此模型在推荐尺寸下约需 {need} GB。",
     "overTotal": "此模型约需 {need} GB，超过了这台电脑的全部内存，因此无法在此运行。请选择更小的模型。",
     "systemMemory": "此模型送往显卡途中约需 {need} GB 系统 RAM，而此处模型可用的约为 {free} GB。运行可能失败或非常慢；更小的模型效果会更好。",
-    "systemMemoryTotal": "此模型送往显卡途中约需 {need} GB 系统 RAM，超过了这台电脑的容量，因此无法在此运行。请选择更小的模型。"
+    "systemMemoryTotal": "此模型送往显卡途中约需 {need} GB 系统 RAM，超过了这台电脑的容量，因此无法在此运行。请选择更小的模型。",
+    "device": {
+      "gpu": "此 GPU",
+      "cpu": "CPU",
+      "apple": "Apple 芯片（MPS）",
+      "other": "设备"
+    },
+    "breakdown": "(模型 ≈ {model} GB + 注意力 ≈ {attention} GB)",
+    "settingsDanger": "这些设置的峰值内存约需 {peak} GB{breakdown}，超过 {platform} 可安全分配的内存（共 {total} GB，约可用 {working} GB）。生成很可能会使后端崩溃。",
+    "settingsCaution": "这些设置的峰值内存约需 {peak} GB{breakdown}，接近 {platform} 的安全上限（共 {total} GB，约可用 {working} GB）。生成可能较慢或失败。",
+    "estimateImage": "{size} 下的 RAM/VRAM 峰值估算。包括常驻的模型和文本编码器（约 {model}），以及随分辨率变化的注意力估算。实际用量因运行时和设备而异。",
+    "estimateVideo": "{size}、{frames, plural, other {# 帧}}下的 RAM/VRAM 峰值估算。包括常驻的模型（约 {model}）以及时间注意力估算。实际用量因运行时、帧数和设备而异。",
+    "estimateStorage": "在磁盘上占用 {size}，因为其中可能包含共享或重复的组件；内存按目录中的数值计算。"
   },
   "engineMissing": {
     "named": "{name}：{reason}",
@@ -4500,5 +4512,35 @@
     "checkAgain": "重新检查",
     "both": "{pictures} 和 {clips} 在 {engine} 引擎上运行，该引擎尚未安装。",
     "bothNoBuild": "{pictures} 和 {clips} 在 {engine} 上运行，而应用无法在这台电脑上安装它。{reason}"
+  },
+  "runErrors": {
+    "imageModelFirst": "请先选择一个图像模型。",
+    "installedImageModelFirst": "请先选择一个已安装的图像模型。",
+    "noPicture": "生成已完成，但没有返回图像。请查看此次运行的后端日志后重试。",
+    "image": "图像生成失败。",
+    "video": "视频生成失败。",
+    "withActivity": "{message}。后端详情请见“服务器 > 活动”。",
+    "imageData": "无法加载图像运行时数据。",
+    "videoData": "无法加载视频运行时数据。",
+    "imagePreload": "无法预加载图像模型。",
+    "imageUnload": "无法卸载图像模型。",
+    "videoFilesFirst": "{name} 尚未在本机安装。请先下载所需文件：{repos}。",
+    "seed": "种子必须是非负整数。",
+    "videoDelete": "无法删除视频。"
+  },
+  "gpuInstall": {
+    "start": "无法开始安装 GPU 组件包：{reason}",
+    "failed": "GPU 组件包安装失败。",
+    "seeLog": "各步骤的 pip 输出请见下方安装日志。",
+    "target": "目标：{folder}",
+    "timeout": "GPU 组件包未能在 30 分钟内安装完成。请查看下方安装日志。"
+  },
+  "runtimeStatus": {
+    "imageUnread": "图像运行时尚未初始化。",
+    "videoUnread": "视频运行时尚未初始化。",
+    "imageUnavailable": "图像运行时不可用。",
+    "videoUnavailable": "视频运行时不可用。",
+    "videoNoAnswer": "视频运行时没有响应，后端可能仍在加载 PyTorch。在 Windows 或 Linux 上首次启动可能需要 30–60 秒。此页面会自动重试；如果持续超过一分钟，请使用“重启后端”。",
+    "videoTimedOut": "视频运行时检查在 30 秒后超时，后端仍在导入 PyTorch。在 Windows/Linux 上首次启动最多可能需要约 60 秒。此页面会自动重试；如果持续超过一分钟，请使用“重启后端”。"
   }
 }

@@ -21,7 +21,6 @@
     "colSize": "サイズ",
     "colSource": "ソース",
     "colPath": "パス",
-    "unknownSize": "サイズ不明",
     "deleteConfirm": "{name}（{size}）を完全に削除しますか？\n\nディスクから削除され、元に戻せません。",
     "collapse": "{name} を折りたたむ",
     "expand": "{name} を展開",

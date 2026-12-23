@@ -16,7 +16,7 @@ vi.mock("../skillsChat", async (importOriginal) => ({
 
 import type { Skill, SkillScan } from "../../../api/skills";
 import { deleteSkill, importSkill, listSkills, setSkillEnabled } from "../../../api/skills";
-import { SkillCard, SkillsPanel, formatBytes } from "../../settings/SkillsPanel";
+import { SkillCard, SkillsPanel } from "../../settings/SkillsPanel";
 import { ChatSkillsSwitch } from "../ChatSkillsSwitch";
 import { readChatSkillsEnabled, summariseEnabledSkills, writeChatSkillsEnabled } from "../skillsChat";
 import { SkillScanChip, SkillScanReport } from "../../settings/SkillScanReport";
@@ -186,7 +186,7 @@ describe("Settings skills panel", () => {
     expect(html).toContain("House style for storyboard shots.");
     expect(html).toContain("2 files");
     expect(html).toContain("palette.md");
-    expect(html).toContain("1.2 KB");
+    expect(html).toContain("1.2 kB");
     expect(html).toContain("logo.png");
     expect(html).toContain("not a text file");
     expect(html).toContain("Available in Chat");
@@ -201,11 +201,6 @@ describe("Settings skills panel", () => {
     expect(html).toContain("Delete storyboard-house-style for good");
     expect(html).toContain("Cancel");
     expect(html).toContain("checked=\"\"");
-  });
-
-  it("formats sizes", () => {
-    expect(formatBytes(12)).toBe("12 B");
-    expect(formatBytes(2048)).toBe("2.0 KB");
   });
 });
 

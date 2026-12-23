@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { useTranslation } from "react-i18next";
 import {
   exportStoryboardCaptions,
-  fetchStoryboardFileBlobUrl,
   generateStoryboardCaptions,
 } from "../../../api";
 import type { StoryboardProject, StoryboardTimeline } from "../../../types";
@@ -17,23 +16,12 @@ import { AddAudioPanel } from "./AddAudioPanel";
 import { CaptionsPanel, type CaptionsState } from "./CaptionsPanel";
 import { RenderProgress } from "./ExportPanel";
 import {
-  accumulateNudge,
   canRender,
   exportSize,
   fileNameOf,
   isRenderRunning,
   leftOutShotCount,
-  mixerKeyAction,
-  nudgeArgs,
-  previewIsStale,
-  readRenderedRevision,
-  readoutDue,
-  seekedTime,
   addAudioArgs,
-  writeRenderedRevision,
-  type MixerKeyAction,
-  type PendingNudge,
-  type TargetKind,
 } from "./mixerLogic";
 import { Timeline, type ClipCommit, type TitleLaneProps } from "./Timeline";
 import {
@@ -47,7 +35,6 @@ import {
   pxPerSecond,
   snapEdges,
   snapRange,
-  trimAtPlayhead,
   trimEndPatch,
   trimStartPatch,
   type AudioLaneId,
@@ -57,7 +44,9 @@ import {
 import { Transport } from "./Transport";
 import { RoughCutFailed, RoughCutStage } from "../preview/RoughCutStage";
 import { captionAt, pieceIndexAt, type CutPiece } from "../preview/roughCutLogic";
-import { useMixerRoughCut } from "./useMixerRoughCut";
+import { useMixerKeys } from "./useMixerKeys";
+import { LABEL_COLUMN_PX, useMixerPlayhead } from "./useMixerPlayhead";
+import { useMixerPreview } from "./useMixerPreview";
 import "./mixerCut.css";
 import { clipSoundPatches, clipSoundState, hasSong } from "./clipSound";
 import { VideoToolsPrompt } from "../../videotools/VideoToolsPrompt";
@@ -67,10 +56,6 @@ import { useLeadHold } from "../lead/LeadHold";
 function clipById(project: StoryboardProject, id: string) {
   return project.audio.find((clip) => clip.id === id) ?? null;
 }
-
-const PREVIEW_FILE = "exports/preview.mp4";
-const NUDGE_DEBOUNCE_MS = 250;
-const LABEL_COLUMN_PX = 120;
 
 export interface MixerTabProps {
   story: UseStoryboardResult;
@@ -106,21 +91,6 @@ export interface MixerFlowContext {
 
 type Selection = { type: "clip" | "shot"; id: string } | null;
 
-/** The id of the audio clip block that holds focus, if one does. */
-function focusedClipIdOf(target: EventTarget | null): string | null {
-  const el = target as HTMLElement | null;
-  const block = el?.closest?.('.timeline__clip[data-clip-type="audio"]');
-  return block?.getAttribute("data-clip-id") ?? null;
-}
-
-function targetKindOf(target: EventTarget | null): TargetKind {
-  const el = target as HTMLElement | null;
-  if (!el || !el.closest) return "other";
-  if (el.closest("input, select, textarea, button, summary, a, [contenteditable='true']")) return "control";
-  if (el.closest(".timeline__clip")) return "clip";
-  return "other";
-}
-
 export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, render: shared, flow }: MixerTabProps) {
   const { t } = useTranslation("studio");
   const { busy } = story;
@@ -128,38 +98,21 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
   const render = shared ?? own;
   const videoTools = useVideoTools(true, () => render.clearError());
   const [zoomIndex, setZoomIndex] = useState(DEFAULT_ZOOM_INDEX);
-  const [playheadS, setPlayheadS] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [loop, setLoop] = useState(false);
-  const loopRef = useRef(loop);
-  loopRef.current = loop;
-  // What the transport plays: the rough cut from the takes (no render needed), or the rendered preview file.
-  const [source, setSource] = useState<"cut" | "render">("cut");
   const [selection, setSelection] = useState<Selection>(null);
   const [addLane, setAddLane] = useState<AudioLaneId | null>(null);
   const [relinkId, setRelinkId] = useState<string | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [previewRevision, setPreviewRevision] = useState<number | null>(() => readRenderedRevision(project.id));
   const [announce, setAnnounce] = useState("");
   const [captionsState, setCaptionsState] = useState<CaptionsState>({ busy: false, notes: [], error: null, file: null });
-  const video = useRef<HTMLVideoElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const zoomed = useRef(false);
   const projectRef = useRef(project);
   projectRef.current = project;
   const selectNew = useRef<number | null>(null);
-  const nudge = useRef<{ pending: PendingNudge; timer: ReturnType<typeof setTimeout> } | null>(null);
-  const playheadRef = useRef(0);
-  const readoutAt = useRef(0);
-  const ppsRef = useRef(0);
-  const playheadLine = useRef<HTMLDivElement>(null);
-  const previewOwned = useRef<string | null>(null);
-  const startedRevision = useRef<number | null>(null);
-
-  const { cut, player: cutPlayer } = useMixerRoughCut(project, timeline, loopRef);
   const pps = pxPerSecond(zoomIndex);
-  ppsRef.current = pps;
+  const preview = useMixerPreview(project, render);
+  const playhead = useMixerPlayhead({ project, timeline, hasPreview: preview.url !== null, pxPerSecond: pps, scroller });
+  const { cut, cutPlayer, onCut, timeS: playheadS, seek } = playhead;
   const spans = timeline.shots;
   const untitled = t("board.shot.untitled", { defaultValue: "Shot {n}", n: "{n}" });
   const lanes = useMemo(() => buildLanes(project, timeline, untitled), [project, timeline, untitled]);
@@ -175,11 +128,6 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
   const size = exportSize(project.defaults, project.defaults.exportPreset, true);
   const hold = useLeadHold();
   const rendering = isRenderRunning(render.job) || render.starting || hold !== null;
-  const hasPreview = previewUrl !== null;
-  const onCut = source === "cut" || !hasPreview;
-  const isPlaying = onCut ? cutPlayer.playing : playing;
-  const canPlay = onCut ? cut.total > 0 && cutPlayer.ready : hasPreview;
-  const stale = hasPreview && previewIsStale(previewRevision, project.revision);
   const leftOut = leftOutShotCount(timeline);
   const selectedClip = selection?.type === "clip" ? clipById(project, selection.id) : null;
   const selectedShot = selection?.type === "shot" ? project.shots.find((s) => s.id === selection.id) : null;
@@ -192,91 +140,6 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
     const width = (scroller.current?.clientWidth ?? 0) - LABEL_COLUMN_PX;
     setZoomIndex(fitZoomIndex(total, width));
   }, [total]);
-
-  // The preview file: load it when a render finishes, and once on arrival if one is already there (the render
-  // status says so; a project never rendered asks for nothing). A failed refetch keeps the preview already showing.
-  // `hasPreview` is optional on the render result (test doubles leave it out): absent reads as "may be there".
-  const previewMissing = render.hasPreview !== undefined && render.hasPreview !== true && render.previewVersion === 0;
-  useEffect(() => {
-    if (previewMissing) return;
-    let cancelled = false;
-    fetchStoryboardFileBlobUrl(project.id, PREVIEW_FILE)
-      .then((url) => {
-        if (cancelled) URL.revokeObjectURL(url);
-        else setPreviewUrl(url);
-      })
-      .catch(() => {
-        if (!cancelled && render.previewVersion === 0) setPreviewUrl(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [project.id, render.previewVersion, previewMissing]);
-
-  // This screen owns the blob URLs it made: one is released once the player has moved on from it.
-  useEffect(() => {
-    const before = previewOwned.current;
-    previewOwned.current = previewUrl;
-    if (before && before !== previewUrl) URL.revokeObjectURL(before);
-  }, [previewUrl]);
-  useEffect(
-    () => () => {
-      if (previewOwned.current) URL.revokeObjectURL(previewOwned.current);
-    },
-    [],
-  );
-
-  // The revision a preview shows is whatever the project was when that render started, noted only once it finished.
-  useEffect(() => {
-    if (render.previewVersion === 0 || startedRevision.current === null) return;
-    setPreviewRevision(startedRevision.current);
-    writeRenderedRevision(project.id, startedRevision.current);
-    startedRevision.current = null;
-  }, [project.id, render.previewVersion]);
-
-  /**
-   * The playhead line moves every frame through a CSS variable, with no render; the number and everything
-   * else that reads the playhead catch up at most ten times a second (at once when it is not playing).
-   */
-  const movePlayhead = useCallback((timeS: number, immediate: boolean) => {
-    playheadRef.current = timeS;
-    playheadLine.current?.style.setProperty("--playhead-x", String(timeS * ppsRef.current));
-    const now = performance.now();
-    if (immediate || readoutDue(readoutAt.current, now)) {
-      readoutAt.current = now;
-      setPlayheadS(timeS);
-    }
-  }, []);
-
-  // The playhead follows the video (or the rough cut's clock) while it plays.
-  const cutNow = cutPlayer.now;
-  const cutNowRef = useRef(cutNow);
-  cutNowRef.current = cutNow;
-  useEffect(() => {
-    if (!isPlaying) return;
-    let frame = 0;
-    const tick = () => {
-      if (onCut) movePlayhead(cutNowRef.current(), false);
-      else if (video.current) movePlayhead(video.current.currentTime, false);
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [isPlaying, onCut, movePlayhead]);
-  // When the rough cut stops by itself (the end of the film), the playhead shows where.
-  const cutPlaying = cutPlayer.playing;
-  useEffect(() => {
-    if (!cutPlaying && onCut) movePlayhead(cutNowRef.current(), true);
-  }, [cutPlaying, onCut, movePlayhead]);
-
-  // Keep the playhead on screen while it moves.
-  useEffect(() => {
-    const el = scroller.current;
-    if (!el || !isPlaying) return;
-    const x = playheadS * pps;
-    const view = el.clientWidth - LABEL_COLUMN_PX;
-    if (x < el.scrollLeft || x > el.scrollLeft + view - 24) el.scrollLeft = Math.max(0, x - 48);
-  }, [playheadS, isPlaying, pps]);
 
   // A clip added from this screen is selected once the project comes back with it.
   const audioCount = project.audio.length;
@@ -294,63 +157,13 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
     if (selection?.type === "shot" && !project.shots.some((s) => s.id === selection.id)) setSelection(null);
   }, [project, selection]);
 
-  const seek = useCallback(
-    (timeS: number) => {
-      const next = Math.max(0, Math.min(total, timeS));
-      movePlayhead(next, true);
-      cutPlayer.seek(next);
-      const el = video.current;
-      if (el && Number.isFinite(el.duration)) el.currentTime = Math.min(next, el.duration);
-    },
-    [total, movePlayhead, cutPlayer],
-  );
-
-  const togglePlay = useCallback(async () => {
-    if (onCut) {
-      if (!cutPlayer.playing) cutPlayer.seek(playheadRef.current);
-      cutPlayer.toggle();
-      return;
-    }
-    const el = video.current;
-    if (!el) return;
-    if (!el.paused) {
-      el.pause();
-      return;
-    }
-    try {
-      if (el.ended || el.currentTime >= el.duration - 0.05) el.currentTime = 0;
-      await el.play();
-    } catch {
-      setPlaying(false);
-    }
-  }, [onCut, cutPlayer]);
-
-  const stop = useCallback(() => {
-    cutPlayer.pause();
-    cutPlayer.seek(0);
-    const el = video.current;
-    if (el) {
-      el.pause();
-      el.currentTime = 0;
-    }
-    setPlaying(false);
-    movePlayhead(0, true);
-  }, [movePlayhead, cutPlayer]);
-
-  function chooseSource(next: "cut" | "render") {
-    if (next === source) return;
-    cutPlayer.pause();
-    video.current?.pause();
-    setSource(next);
-  }
-
   const zoom = useCallback((direction: 1 | -1) => setZoomIndex((z) => clampZoom(z + direction)), []);
 
   async function startRender(isPreview: boolean) {
     const ok = await render.start(project.revision, isPreview);
     if (ok && isPreview) {
-      startedRevision.current = project.revision;
-      stop();
+      preview.begun(project.revision);
+      playhead.stop();
     }
   }
 
@@ -393,113 +206,16 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
     }
   }
 
-  // A nudge is sent as a relative change, worked out when its turn comes in the edit queue, so presses
-  // sent while an earlier nudge is still on its way add to it instead of starting from the old position.
-  const flushNudge = useCallback(() => {
-    const queued = nudge.current;
-    if (!queued) return;
-    nudge.current = null;
-    clearTimeout(queued.timer);
-    void story.opFrom("edit_audio", (current) => nudgeArgs(current, queued.pending));
-  }, [story]);
-  const flushRef = useRef(flushNudge);
-  flushRef.current = flushNudge;
-
-  function nudgeClip(clipId: string, delta: number) {
-    const { pending, flush } = accumulateNudge(nudge.current?.pending ?? null, clipId, delta);
-    if (flush) flushNudge();
-    if (nudge.current) clearTimeout(nudge.current.timer);
-    nudge.current = { pending, timer: setTimeout(() => flushRef.current(), NUDGE_DEBOUNCE_MS) };
-  }
-
-  // Leaving the screen sends what is still waiting.
-  useEffect(() => () => flushRef.current(), []);
-
-  /** Undo and redo run after any nudge still waiting, never before it. */
-  function undoNow() {
-    flushNudge();
-    void story.undo();
-  }
-  function redoNow() {
-    flushNudge();
-    void story.redo();
-  }
-
-  function runAction(action: MixerKeyAction) {
-    switch (action.type) {
-      case "toggle-play":
-        if (canPlay) void togglePlay();
-        break;
-      case "seek":
-        seek(seekedTime(playheadRef.current, action.deltaS, total));
-        break;
-      case "seek-to":
-        seek(action.where === "start" ? 0 : total);
-        break;
-      case "nudge-clip":
-        if (selectedClip) nudgeClip(selectedClip.id, action.deltaS);
-        break;
-      case "zoom":
-        zoom(action.direction);
-        break;
-      case "remove-clip":
-        if (selectedClip) {
-          void story.op("remove_audio", { clipId: selectedClip.id });
-          setSelection(null);
-        }
-        break;
-      case "trim":
-        if (selectedClip) {
-          const patch = trimAtPlayhead(selectedClip, clipSpan(selectedClip, timeline, spans), playheadRef.current, action.side);
-          if (patch) void story.op("edit_audio", { clipId: selectedClip.id, ...patch });
-        }
-        break;
-      case "undo":
-        undoNow();
-        break;
-      case "redo":
-        redoNow();
-        break;
-      case "deselect":
-        setSelection(null);
-        setAddLane(null);
-        setRelinkId(null);
-        break;
-      default:
-    }
-  }
-
-  const onKey = (event: KeyboardEvent | ReactKeyboardEvent) => {
-    const action = mixerKeyAction({
-      key: event.key,
-      shift: event.shiftKey,
-      alt: event.altKey,
-      mod: event.metaKey || event.ctrlKey,
-      target: targetKindOf(event.target),
-      selectedClipId: selectedClip?.id ?? null,
-      focusedClipId: focusedClipIdOf(event.target),
-      fps: project.defaults.fps,
-    });
-    if (!action) return;
-    event.preventDefault();
-    runAction(action);
-  };
-  const keyHandler = useRef(onKey);
-  keyHandler.current = onKey;
-
-  // Keys work anywhere on the screen, and when nothing in particular has focus.
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      const inside = !!target && !!root.current && root.current.contains(target);
-      const idle = !target || target === document.body;
-      if (!inside && !idle) return;
-      if (target?.closest?.(".modal-overlay")) return;
-      keyHandler.current(event);
-    };
-    document.addEventListener("keydown", listener);
-    return () => document.removeEventListener("keydown", listener);
-  }, []);
+  useMixerKeys({
+    root, story, project, timeline, selectedClip, playhead,
+    onZoom: zoom,
+    onRemoved: () => setSelection(null),
+    onDeselect: () => {
+      setSelection(null);
+      setAddLane(null);
+      setRelinkId(null);
+    },
+  });
 
   function selectModel(model: ClipModel) {
     if (model.type === "audio") {
@@ -529,7 +245,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
 
   async function addAudio(lane: AudioLaneId, picked: { path: string; name?: string }, cloned: boolean) {
     selectNew.current = project.audio.length;
-    const ok = await story.op("add_audio", addAudioArgs(lane, picked, playheadRef.current, spans, cloned));
+    const ok = await story.op("add_audio", addAudioArgs(lane, picked, playhead.now.current, spans, cloned));
     if (ok) setAddLane(null);
     else selectNew.current = null;
   }
@@ -585,12 +301,12 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
             {/* D0290 (STUDIO-13): with no clip selected the monitor takes the inspector's column too. */}
             <div className={`mixer__top${inspectorOpen ? "" : " mixer__top--wide"}`}>
               <div className="mixer__stage-wrap">
-                {hasPreview ? (
+                {preview.url ? (
                   <div className="mixer__source" role="group" aria-label={t("mixer.source.label", { defaultValue: "What Play plays" })}>
-                    <button type="button" className={`secondary-button${onCut ? " active" : ""}`} aria-pressed={onCut} onClick={() => chooseSource("cut")}>
+                    <button type="button" className={`secondary-button${onCut ? " active" : ""}`} aria-pressed={onCut} onClick={() => playhead.chooseSource("cut")}>
                       {t("mixer.source.cut", { defaultValue: "Rough cut" })}
                     </button>
-                    <button type="button" className={`secondary-button${onCut ? "" : " active"}`} aria-pressed={!onCut} onClick={() => chooseSource("render")}>
+                    <button type="button" className={`secondary-button${onCut ? "" : " active"}`} aria-pressed={!onCut} onClick={() => playhead.chooseSource("render")}>
                       {t("mixer.source.render", { defaultValue: "Rendered preview" })}
                     </button>
                   </div>
@@ -607,22 +323,13 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
                       current={cut.pieces[pieceIndexAt(cut, playheadS)]}
                       shotLabel={cutShotLabel}
                     />
-                  ) : previewUrl ? (
+                  ) : preview.url ? (
                     <video
-                      ref={video}
                       className="mixer__video"
-                      src={previewUrl}
-                      loop={loop}
+                      src={preview.url}
                       playsInline
                       preload="auto"
-                      onPlay={() => setPlaying(true)}
-                      onPause={(event) => {
-                        setPlaying(false);
-                        movePlayhead(event.currentTarget.currentTime, true);
-                      }}
-                      onEnded={() => setPlaying(false)}
-                      onSeeked={(event) => movePlayhead(event.currentTarget.currentTime, true)}
-                      onTimeUpdate={(event) => movePlayhead(event.currentTarget.currentTime, false)}
+                      {...playhead.videoProps}
                     />
                   ) : (
                     <p className="mixer__stage-empty muted-text">
@@ -645,7 +352,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
                       {t("mixer.inspector.empty", { defaultValue: "Select a clip on the timeline to edit its sound." })}
                     </p>
                   )}
-                  {stale ? (
+                  {preview.stale ? (
                     <span className="badge warning" role="status">
                       {t("mixer.preview.stale", { defaultValue: "Out of date. Render again to hear your latest changes." })}
                     </span>
@@ -725,17 +432,17 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
             </div>
 
             <Transport
-              playing={isPlaying}
+              playing={playhead.playing}
               timeS={playheadS}
               durationS={total}
-              loop={loop}
-              canPlay={canPlay}
+              loop={playhead.loop}
+              canPlay={playhead.canPlay}
               disabledHint={onCut ? t("mixer.transport.loadingCut", { defaultValue: "Loading the takes to play the film…" }) : undefined}
               canZoomIn={zoomIndex < ZOOM_LEVELS.length - 1}
               canZoomOut={zoomIndex > 0}
-              onPlay={() => void togglePlay()}
-              onStop={stop}
-              onLoop={() => setLoop((on) => !on)}
+              onPlay={() => void playhead.toggle()}
+              onStop={playhead.stop}
+              onLoop={playhead.toggleLoop}
               onZoom={zoom}
             />
 
@@ -765,7 +472,7 @@ export function MixerTab({ story, project, timeline, dataDirectory, onOpenShot, 
                   : undefined
               }
               scrollRef={scroller}
-              playheadRef={playheadLine}
+              playheadRef={playhead.line}
               titleLane={flow?.titleLane}
             />
             <div className="mixer__links">

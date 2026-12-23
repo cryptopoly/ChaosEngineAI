@@ -3,6 +3,7 @@
  * helpers the Activity view uses: filters, the per-model timeline, the latest
  * failure, row summaries and the text for Copy and Export.
  */
+import { formatBytes, formatGb } from "../../utils/format";
 
 export type ModelEventKind =
   | "requested"
@@ -229,16 +230,9 @@ export function buildTimeline(events: ModelEvent[], now: number): TimelineRow[] 
 
 // ---------------------------------------------------------------- text
 
-export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  let value = bytes;
-  let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit += 1;
-  }
-  return `${value >= 10 || unit === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[unit]}`;
+/** What an engine holds, in the units memory is counted in everywhere else in the app (64 GB = 64 x 1024^3). */
+export function memoryText(bytes: number): string {
+  return bytes < 1024 ** 3 ? formatBytes(bytes) : formatGb(bytes / 1024 ** 3);
 }
 
 export function formatSeconds(seconds: number): string {
@@ -270,7 +264,7 @@ export function eventSummary(event: ModelEvent, t: Translate): string {
         ? t("serverActivity.summary.loadedWarm", { defaultValue: "Switched to the warm copy" })
         : t("serverActivity.summary.loaded", {
           seconds: formatSeconds(seconds ?? 0),
-          memory: formatBytes(numberField(event, "memoryBytes") ?? 0),
+          memory: memoryText(numberField(event, "memoryBytes") ?? 0),
           defaultValue: "Loaded in {seconds}, {memory} in memory",
         });
     case "parked":

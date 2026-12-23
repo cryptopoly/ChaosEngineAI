@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { useEffect, useRef, useState } from "react";
 import {
   downloadModel,
@@ -127,7 +128,7 @@ export function useModels(
       const download = await downloadModel(repo, file);
       setActiveDownloads((prev) => ({ ...prev, [repo]: download }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Download failed");
+      setError(err instanceof Error ? err.message : i18next.t("common:actionErrors.download", { defaultValue: "Download failed" }));
       setActiveDownloads((prev) => ({ ...prev, [repo]: failedDownloadStatus(repo, String(err)) }));
     }
   }
@@ -137,7 +138,7 @@ export function useModels(
       const download = await cancelDownload(repo);
       setActiveDownloads((prev) => ({ ...prev, [repo]: download }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not pause download");
+      setError(err instanceof Error ? err.message : i18next.t("common:actionErrors.downloadPause", { defaultValue: "Could not pause download" }));
     }
   }
 
@@ -148,7 +149,7 @@ export function useModels(
       setActiveDownloads(buildDownloadStatusMap(statuses));
       await refreshWorkspace(activeChatId || undefined);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete download");
+      setError(err instanceof Error ? err.message : i18next.t("common:actionErrors.downloadDelete", { defaultValue: "Could not delete download" }));
     }
   }
 

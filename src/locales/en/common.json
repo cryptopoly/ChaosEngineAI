@@ -1606,5 +1606,34 @@
     "manyChats": "You have {count, number} chats. With more than about 1,000 the app gets slower. No chat is ever removed for you: delete the ones you no longer need to make it faster.",
     "oldModels": "Your models were moved, but the app was closed while it deleted the old copies. The app no longer uses what is left of them. It is still in this folder:",
     "titleOldModels": "Old copies of your models are left"
+  },
+  "actionErrors": {
+    "folderPathFirst": "Enter a directory path before adding it.",
+    "serverStop": "Failed to stop the API service.",
+    "serverRestart": "Failed to restart the API service.",
+    "serverNotBack": "The API service did not come back online.",
+    "serverStopped": "Server was stopped. Please restart it manually, then it will reconnect.",
+    "noInstaller": "No installer is configured for {name}.",
+    "turboBuild": "llama-server-turbo build failed: {reason}",
+    "openFolder": "Could not open file location. Try navigating manually to: {path}",
+    "openFile": "Could not open file. Try opening this path manually: {path}",
+    "openLink": "Could not open link. Try opening this URL manually: {url}",
+    "modelLoad": "Failed to load {name}: {reason}",
+    "modelLoadNoReason": "The model could not be loaded. Check the server logs for details.",
+    "unknown": "Unknown error",
+    "benchmarkModelFirst": "Choose a model before running a benchmark.",
+    "benchmarkRun": "Failed to run benchmark.",
+    "benchmarkDelete": "Failed to delete the benchmark run.",
+    "rebuild": "Rebuild failed (exit {code}). See output below.",
+    "rebuildStart": "Rebuild failed to start.",
+    "conversionCancel": "Could not cancel the conversion.",
+    "processStop": "Could not stop that process.",
+    "processesStop": "Could not stop idle processes.",
+    "download": "Download failed",
+    "downloadPause": "Could not pause download",
+    "downloadDelete": "Could not delete download"
+  },
+  "tabLoad": {
+    "failed": "This page could not be loaded."
   }
 }

@@ -7,6 +7,7 @@
  */
 import i18next from "i18next";
 import type { ModelFit } from "../types/models";
+import { gbFigure } from "./format";
 
 export type MemoryFit = Pick<ModelFit, "status" | "needGb" | "usableGb" | "overTotal" | "systemMemory" | "inParts">;
 
@@ -45,8 +46,7 @@ export function judgeByFit(fit: MemoryFit & { needGb: number }, growthGb: number
 /** The sentence under the warning, or null when there is nothing to warn about. */
 export function fitReason(fit: MemoryFit & { needGb: number }, judged: FitJudgement, freeGb: number): string | null {
   if (judged.riskLevel === "safe") return null;
-  const gb = (value: number) => (value >= 10 ? value.toFixed(0) : value.toFixed(1));
-  const figures = { peak: gb(judged.peakGb), need: gb(fit.needGb), free: gb(freeGb) };
+  const figures = { peak: gbFigure(judged.peakGb), need: gbFigure(fit.needGb), free: gbFigure(freeGb) };
   if (fit.systemMemory) {
     return fit.overTotal
       ? i18next.t("studio:memoryCheck.systemMemoryTotal", {

@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import {
   cancelImageGeneration,
@@ -42,6 +43,7 @@ import { useMfluxInstall } from "./useMfluxInstall";
 import { installSdcpp, useSdcppChanges } from "./useSdcppInstall";
 import { usePromptReminder } from "./usePromptReminder";
 import { plainRunFailure } from "../utils/runFailure";
+import { errorText } from "../utils/errorText";
 import {
   flattenImageVariants,
   defaultImageVariantFor,
@@ -151,7 +153,7 @@ export function useImageState(
   const [imageRuntimeStatus, setImageRuntimeStatus] = useState<ImageRuntimeStatus>({
     activeEngine: "placeholder",
     realGenerationAvailable: false,
-    message: "Image runtime not initialised yet.",
+    message: i18next.t("studio:runtimeStatus.imageUnread", { defaultValue: "Image runtime not initialised yet." }),
     missingDependencies: [],
   });
   const [imageBusyLabel, setImageBusyLabel] = useState<string | null>(null);
@@ -402,7 +404,7 @@ export function useImageState(
       // is working. Real backend errors (HTTP 4xx/5xx with detail) still
       // surface as usual.
       if (!isTransientNetworkError(firstError)) {
-        setError(firstError instanceof Error ? firstError.message : "Could not load image runtime data.");
+        setError(firstError instanceof Error ? firstError.message : i18next.t("studio:runErrors.imageData", { defaultValue: "Could not load image runtime data." }));
       }
     }
   }
@@ -506,7 +508,7 @@ export function useImageState(
   }, { runAnyway = false }: { runAnyway?: boolean } = {}) {
     const modelId = overrides?.modelId ?? selectedImageModelId;
     const prompt = (overrides?.prompt ?? imagePrompt).trim();
-    if (!modelId) { setError("Choose an image model first."); return; }
+    if (!modelId) { setError(i18next.t("studio:runErrors.imageModelFirst", { defaultValue: "Choose an image model first." })); return; }
     if (!prompt) { askForPrompt(); return; }
     const seed =
       overrides && "seed" in overrides
@@ -585,10 +587,10 @@ export function useImageState(
       setImageGenerationArtifacts(response.artifacts);
       setSelectedImageGenerationArtifactId(response.artifacts[0]?.artifactId ?? null);
       if (response.artifacts.length === 0) {
-        setError("Generation completed but returned no image. Check the backend log for this run and try again.");
+        setError(i18next.t("studio:runErrors.noPicture", { defaultValue: "Generation completed but returned no image. Check the backend log for this run and try again." }));
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Image generation failed.";
+      const message = err instanceof Error ? err.message : i18next.t("studio:runErrors.image", { defaultValue: "Image generation failed." });
       // The backend returns HTTPException(409, detail="cancelled") when the
       // user clicks Cancel and the pipeline aborts. Detect that specific
       // shape so the modal transitions to a calm "Cancelled" state rather
@@ -600,7 +602,7 @@ export function useImageState(
         void getImageRuntime().then(setImageRuntimeStatus).catch(() => undefined);
       } else {
         // The Logs tab became Server > Activity (D-88); a backend sentence already ends in a full stop.
-        const detail = `${message.replace(/[.\s]+$/, "")}. Server > Activity has the backend details.`;
+        const detail = i18next.t("studio:runErrors.withActivity", { defaultValue: "{message}. Server > Activity has the backend details.", message: message.replace(/[.\s]+$/, "") });
         // FU-478: the result dialog shows it; the same text in the page banner as well said it twice.
         setImageGenerationError(detail);
       }
@@ -627,14 +629,14 @@ export function useImageState(
   }
 
   async function handlePreloadImageModel(variant?: ImageModelVariant | null) {
-    if (!variant) { setError("Choose an installed image model first."); return; }
+    if (!variant) { setError(i18next.t("studio:runErrors.installedImageModelFirst", { defaultValue: "Choose an installed image model first." })); return; }
     setImageBusyLabel(`Loading ${variant.name} into memory...`);
     try {
       const runtime = await preloadImageModel(variant.id);
       setImageRuntimeStatus(runtime);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not preload the image model.");
+      setError(err instanceof Error ? err.message : i18next.t("studio:runErrors.imagePreload", { defaultValue: "Could not preload the image model." }));
     } finally {
       setImageBusyLabel(null);
     }
@@ -660,7 +662,7 @@ export function useImageState(
         job = await startGpuBundleInstall();
         setGpuBundleJob(job);
       } catch (err) {
-        const message = `Failed to start GPU bundle install: ${err instanceof Error ? err.message : String(err)}`;
+        const message = i18next.t("studio:gpuInstall.start", { defaultValue: "Failed to start GPU bundle install: {reason}", reason: errorText(err) });
         setError(message);
         return { ok: false, output: message, capabilities: {} };
       }
@@ -693,20 +695,21 @@ export function useImageState(
       }
 
       if (job.phase === "error" || job.error) {
-        const rawMessage = job.error || job.message || "GPU bundle install failed.";
+        const rawMessage = job.error || job.message || i18next.t("studio:gpuInstall.failed", { defaultValue: "GPU bundle install failed." });
         // Append a hint pointing at the log panel so the toast isn't the
         // only thing the user sees — the real detail is in the expanded
         // attempts list. Also include the target dir so they know where
         // pip was writing (or failing to write) to.
-        const hint = job.targetDir
-          ? ` See the install log below for per-step pip output. Target: ${job.targetDir}`
-          : " See the install log below for per-step pip output.";
-        const message = rawMessage + hint;
+        const hint = i18next.t("studio:gpuInstall.seeLog", { defaultValue: "See the install log below for per-step pip output." });
+        const target = job.targetDir
+          ? i18next.t("studio:gpuInstall.target", { defaultValue: "Target: {folder}", folder: job.targetDir })
+          : "";
+        const message = [rawMessage, hint, target].filter(Boolean).join(" ");
         setError(message);
         return { ok: false, output: message, capabilities: {} };
       }
       if (!job.done) {
-        const message = "GPU bundle install did not finish within 30 minutes. See the install log below.";
+        const message = i18next.t("studio:gpuInstall.timeout", { defaultValue: "GPU bundle install did not finish within 30 minutes. See the install log below." });
         setError(message);
         return { ok: false, output: message, capabilities: {} };
       }
@@ -728,7 +731,7 @@ export function useImageState(
       setImageRuntimeStatus(runtime);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not unload the image model.");
+      setError(err instanceof Error ? err.message : i18next.t("studio:runErrors.imageUnload", { defaultValue: "Could not unload the image model." }));
     } finally {
       setImageBusyLabel(null);
     }

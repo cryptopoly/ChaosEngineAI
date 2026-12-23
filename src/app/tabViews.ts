@@ -1,54 +1,75 @@
+/** The page of each tab. Only the Dashboard comes with the app's first script; the others are files of their own. */
 import type { ComponentType } from "react";
 import type { TabId } from "../types";
 import type { AppTabContext } from "./context";
-import { ChatModelsView, ConversionView } from "./ModelsTabs";
-import { ImageModelsView, ImageStudioView, ImageGalleryView } from "./ImageTabs";
-import { VideoModelsView, VideoStudioView, VideoGalleryView, VideoUpscaleView } from "./VideoTabs";
-import { VoiceStudioView, VoiceModelsView, VoiceLibraryView } from "./VoiceTabs";
-import { MusicModelsView, MusicStudioView, MusicLibraryView } from "./MusicTabs";
-import { StoryboardView } from "./StoryboardView";
+import { DashboardView } from "./DashboardView";
 import { isHomeStudioTab, HOME_STUDIO_ENABLED } from "../constants/features";
-import { ChatView, CompareChatView, HtmlChallengeView } from "./ChatTabs";
-import { BenchmarkRunView, BenchmarkHistoryView } from "./BenchmarkTabs";
-import {
-  DashboardView,
-  ServerView,
-  SettingsView,
-  FineTuningView,
-} from "./SystemTabs";
 
-type TabView = ComponentType<{ ctx: AppTabContext }>;
+export type TabView = ComponentType<{ ctx: AppTabContext }>;
 
-/** The view each tab id renders. Any id not listed falls back to the dashboard. */
-const TAB_VIEWS: Partial<Record<TabId, TabView>> = {
-  "chat-models": ChatModelsView,
-  "image-models": ImageModelsView,
-  "image-studio": ImageStudioView,
-  "image-gallery": ImageGalleryView,
-  "video-models": VideoModelsView,
-  "video-studio": VideoStudioView,
-  "video-gallery": VideoGalleryView,
-  "video-upscale": VideoUpscaleView,
-  "voice-studio": VoiceStudioView,
-  "voice-models": VoiceModelsView,
-  "voice-gallery": VoiceLibraryView,
-  "music-models": MusicModelsView,
-  "music-studio": MusicStudioView,
-  "music-library": MusicLibraryView,
-  storyboard: StoryboardView,
-  conversion: ConversionView,
-  chat: ChatView,
-  "chat-compare": CompareChatView,
-  "html-challenge": HtmlChallengeView,
-  server: ServerView,
-  benchmarks: BenchmarkRunView,
-  "benchmark-history": BenchmarkHistoryView,
-  finetuning: FineTuningView,
-  settings: SettingsView,
+const models = () => import("./ModelsTabs");
+const image = () => import("./ImageTabs");
+const video = () => import("./VideoTabs");
+const voice = () => import("./VoiceTabs");
+const music = () => import("./MusicTabs");
+const chat = () => import("./ChatTabs");
+const benchmarks = () => import("./BenchmarkTabs");
+const system = () => import("./SystemTabs");
+
+/** Any id not listed shows the Dashboard. */
+const TAB_FILES: Partial<Record<TabId, () => Promise<TabView>>> = {
+  chat: async () => (await chat()).ChatView,
+  "chat-compare": async () => (await chat()).CompareChatView,
+  "html-challenge": async () => (await chat()).HtmlChallengeView,
+  "chat-models": async () => (await models()).ChatModelsView,
+  conversion: async () => (await models()).ConversionView,
+  settings: async () => (await system()).SettingsView,
+  server: async () => (await system()).ServerView,
+  finetuning: async () => (await system()).FineTuningView,
+  "image-models": async () => (await image()).ImageModelsView,
+  "image-studio": async () => (await image()).ImageStudioView,
+  "image-gallery": async () => (await image()).ImageGalleryView,
+  "video-models": async () => (await video()).VideoModelsView,
+  "video-studio": async () => (await video()).VideoStudioView,
+  "video-gallery": async () => (await video()).VideoGalleryView,
+  "video-upscale": async () => (await video()).VideoUpscaleView,
+  "voice-studio": async () => (await voice()).VoiceStudioView,
+  "voice-models": async () => (await voice()).VoiceModelsView,
+  "voice-gallery": async () => (await voice()).VoiceLibraryView,
+  "music-models": async () => (await music()).MusicModelsView,
+  "music-studio": async () => (await music()).MusicStudioView,
+  "music-library": async () => (await music()).MusicLibraryView,
+  storyboard: async () => (await import("./StoryboardView")).StoryboardView,
+  benchmarks: async () => (await benchmarks()).BenchmarkRunView,
+  "benchmark-history": async () => (await benchmarks()).BenchmarkHistoryView,
 };
 
-/** Music and Storyboard ids render the dashboard while the feature flag is off. */
-export function tabViewFor(tab: TabId, homeStudioEnabled: boolean = HOME_STUDIO_ENABLED): TabView {
-  if (!homeStudioEnabled && isHomeStudioTab(tab)) return DashboardView;
-  return TAB_VIEWS[tab] ?? DashboardView;
+const loaded: Partial<Record<TabId, TabView>> = {};
+
+/** The tab's page, or null while its file is not here yet. Music and Storyboard are the Dashboard while their flag is off. */
+export function tabViewFor(tab: TabId, homeStudioEnabled: boolean = HOME_STUDIO_ENABLED): TabView | null {
+  if (!TAB_FILES[tab] || (!homeStudioEnabled && isHomeStudioTab(tab))) return DashboardView;
+  return loaded[tab] ?? null;
+}
+
+export async function loadTabView(tab: TabId): Promise<void> {
+  const view = await TAB_FILES[tab]?.();
+  if (view) loaded[tab] = view;
+}
+
+/** Fetches the other tabs one after the other while the app is idle: opening one is at once, also with no network. */
+export function loadTabsWhenIdle(): () => void {
+  const rest = Object.keys(TAB_FILES) as TabId[];
+  let stopped = false;
+  const whenIdle = (run: () => void) => (window.requestIdleCallback ? window.requestIdleCallback(run) : window.setTimeout(run, 50));
+  const next = () => {
+    const tab = rest.shift();
+    if (stopped || !tab) return;
+    // One that fails is asked for again when it is opened, and says so there.
+    void loadTabView(tab).catch(() => undefined).then(() => whenIdle(next));
+  };
+  whenIdle(next);
+  return () => {
+    stopped = true;
+  };
 }

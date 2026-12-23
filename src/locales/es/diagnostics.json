@@ -21,7 +21,6 @@
     "colSize": "Tamaño",
     "colSource": "Origen",
     "colPath": "Ruta",
-    "unknownSize": "tamaño desconocido",
     "deleteConfirm": "¿Eliminar {name} ({size}) de forma permanente?\n\nSe quitará del disco y no se puede deshacer.",
     "collapse": "Contraer {name}",
     "expand": "Expandir {name}",

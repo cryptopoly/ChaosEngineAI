@@ -22,6 +22,7 @@ import {
   type WanInstallJobState,
   type WanInventoryItem,
 } from "../api";
+import { formatBytes } from "../utils/format";
 
 const POLL_INTERVAL_MS = 1500;
 const _RUNNING_PHASES: ReadonlyArray<WanInstallJobState["phase"]> = [
@@ -34,12 +35,6 @@ const _RUNNING_PHASES: ReadonlyArray<WanInstallJobState["phase"]> = [
 function isJobRunning(job: WanInstallJobState | null): boolean {
   if (!job) return false;
   return _RUNNING_PHASES.includes(job.phase);
-}
-
-function formatSize(gb: number | null | undefined): string {
-  if (gb == null) return "?";
-  if (gb >= 50) return `~${gb.toFixed(0)} GB`;
-  return `~${gb.toFixed(1)} GB`;
 }
 
 export interface WanRuntimeInstallerProps {
@@ -145,7 +140,7 @@ export function WanRuntimeInstaller({ repo }: WanRuntimeInstallerProps) {
             {item.converted
               ? t("wanRuntime.converted", { defaultValue: "Converted · routes via mlx-video native" })
               : t("wanRuntime.rawDownload", {
-                size: formatSize(item.approxRawSizeGb),
+                size: item.approxRawSizeGb == null ? "?" : `~${formatBytes(item.approxRawSizeGb * 1e9)}`,
                 defaultValue: "Raw download {size} → MLX convert (5-30 min)",
               })}
           </small>

@@ -21,7 +21,6 @@
     "colSize": "Size",
     "colSource": "Source",
     "colPath": "Path",
-    "unknownSize": "unknown size",
     "deleteConfirm": "Permanently delete {name} ({size})?\n\nThis removes it from disk and cannot be undone.",
     "collapse": "Collapse {name}",
     "expand": "Expand {name}",

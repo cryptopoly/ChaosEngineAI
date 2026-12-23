@@ -21,7 +21,6 @@
     "colSize": "大小",
     "colSource": "來源",
     "colPath": "路徑",
-    "unknownSize": "大小未知",
     "deleteConfirm": "永久刪除 {name}（{size}）？\n\n這會將它從磁碟上移除，且無法復原。",
     "collapse": "摺疊 {name}",
     "expand": "展開 {name}",

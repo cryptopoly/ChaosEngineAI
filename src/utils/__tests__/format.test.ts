@@ -1,11 +1,15 @@
 import i18next from "i18next";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { errorText } from "../errorText";
 import {
+  formatBytes,
+  formatGb,
   formatImageAccessError,
   formatImageLicenseLabel,
   formatImageTimestamp,
   formatReleaseLabel,
+  gbFigure,
   imageRuntimeErrorStatus,
   isGatedImageAccessError,
   localizeUpdatedLabel,
@@ -48,6 +52,45 @@ describe("sizeLabel()", () => {
 
   it("returns 'Unknown' for negative values", () => {
     expect(sizeLabel(-1)).toBe("Unknown");
+  });
+});
+
+describe("formatBytes(), formatGb() and gbFigure() (FE-9)", () => {
+  afterEach(async () => void (await i18next.changeLanguage("en")));
+
+  it("counts files in thousands, with one decimal below 100", () => {
+    expect(formatBytes(35e9)).toBe("35 GB");
+    expect(formatBytes(4.26e6)).toBe("4.3 MB");
+    expect(formatBytes(244e6)).toBe("244 MB");
+    expect(formatBytes(2048)).toBe("2 kB");
+    expect(formatBytes(12)).toBe("12 B");
+    expect(formatBytes(0)).toBe("0 B");
+  });
+
+  it("shows a dash for a size nobody knows", () => {
+    expect(formatBytes(null)).toBe("—");
+    expect(formatBytes(undefined)).toBe("—");
+  });
+
+  it("gives memory one decimal, none from 10 GB up", () => {
+    expect(formatGb(4)).toBe("4.0 GB");
+    expect(formatGb(12.4)).toBe("12 GB");
+    expect(gbFigure(8.81)).toBe("8.8");
+    expect(gbFigure(60.2)).toBe("60");
+  });
+
+  it("follows the app's language without being told it", async () => {
+    await i18next.changeLanguage("fr");
+    expect(formatBytes(4.26e9).replace(/\s/, " ")).toBe("4,3 Go");
+    expect(formatGb(4.26).replace(/\s/, " ")).toBe("4,3 Go");
+    expect(gbFigure(4.26)).toBe("4,3");
+  });
+});
+
+describe("errorText()", () => {
+  it("reads the message of an error, and anything else as text", () => {
+    expect(errorText(new Error("No room"))).toBe("No room");
+    expect(errorText("plain")).toBe("plain");
   });
 });
 

@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { changeDataFolder, checkDataFolder, type DataFolderChange, type DataFolderCheck, type StorageNotices } from "../../api/admin";
 import { Panel } from "../../components/Panel";
 import { DataNoticeText } from "./dataNotices";
-import { SaveNote, errorMessage, useSaveNotes } from "./saveNote";
+import { errorText } from "../../utils/errorText";
+import { SaveNote, useSaveNotes } from "./saveNote";
 
 export interface DataFolderPanelProps {
   /** The folder in use, as the settings give it, until the backend has answered. */
@@ -46,7 +47,7 @@ export function DataFolderPanel({ fallbackPath, storage, onRefresh, onPickFolder
       const check = await checkDataFolder(path);
       if (mine === lastLook.current) setPending({ path, check, error: null });
     } catch (err) {
-      if (mine === lastLook.current) setPending({ path, check: null, error: errorMessage(err) });
+      if (mine === lastLook.current) setPending({ path, check: null, error: errorText(err) });
     }
   };
 

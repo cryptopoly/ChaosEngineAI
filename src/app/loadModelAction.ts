@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { getWorkspace, loadModel } from "../api";
 import type { LaunchPreferences, LoadModelActionResult, WorkspaceData } from "../types";
 import type { TabRequest } from "../constants";
@@ -41,6 +42,8 @@ export async function performLoadModel(
   setBusyAction(payload.busyLabel ?? "Loading model...");
   const loadingName = payload.modelName ?? payload.modelRef;
   setLoadingModelName(loadingName);
+  const loadFailed = (reason: string) =>
+    i18next.t("common:actionErrors.modelLoad", { defaultValue: "Failed to load {name}: {reason}", name: loadingName, reason });
   try {
     const sanitizedSpeculative = sanitizeSpeculativeForModel({
       backend: payload.backend ?? "auto",
@@ -116,15 +119,15 @@ export async function performLoadModel(
       if (payload.nextTab) setActiveTab(payload.nextTab);
       return { ok: true, runtime: loadedRuntime };
     } else {
-      const detail = loadErrorMessage || "The model could not be loaded. Check the server logs for details.";
+      const detail = loadErrorMessage || i18next.t("common:actionErrors.modelLoadNoReason", { defaultValue: "The model could not be loaded. Check the server logs for details." });
       // Cancel load, or another model loaded instead, here or in another window: that is what was asked for, not an error.
-      if (!/^(Model load cancelled|A newer load request replaced)/.test(detail)) setError(`Failed to load ${payload.modelName ?? payload.modelRef}: ${detail}`);
+      if (!/^(Model load cancelled|A newer load request replaced)/.test(detail)) setError(loadFailed(detail));
       return { ok: false, error: detail };
     }
   } catch (actionError) {
-    const detail = actionError instanceof Error ? actionError.message : "Unknown error";
+    const detail = actionError instanceof Error ? actionError.message : i18next.t("common:actionErrors.unknown", { defaultValue: "Unknown error" });
     console.error("[handleLoadModel] Load failed for", payload.modelRef, "—", detail, actionError);
-    setError(`Failed to load ${payload.modelName ?? payload.modelRef}: ${detail}`);
+    setError(loadFailed(detail));
     return { ok: false, error: detail };
   } finally {
     setBusyAction(null);

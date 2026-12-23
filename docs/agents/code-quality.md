@@ -48,7 +48,7 @@ the commit.
 | Components rendered per new word of a reply, same chat | 61 | 100 | `e2e/tests/82-budgets.spec.ts` |
 | Requests of a hidden window, on every tab and film step | 0, three named exceptions | 0 | `e2e/tests/82-budgets.spec.ts` |
 | Clips playing out of view; clips held in memory (300 clips) | 0; 24 at most | 0; 24 | `e2e/tests/78-large-galleries.spec.ts` |
-| First script and stylesheet of the built page | 4.05 MB, 416 KB | 4.3 MB, 470 KB | `scripts/check-page-size.mjs`, in the desktop build |
+| First script and stylesheet of the built page | 1.08 MB, 374 KB | 1.3 MB, 470 KB | `scripts/check-page-size.mjs`, in the desktop build |
 
 The Playwright specs do not run in CI: run them when you touch the chat page or a poll.
 

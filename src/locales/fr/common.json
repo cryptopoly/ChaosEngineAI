@@ -1606,5 +1606,34 @@
     "manyChats": "Vous avez {count, number} chats. Au-delà d'environ 1 000, l'application ralentit. Aucun chat n'est jamais supprimé à votre place : supprimez ceux dont vous n'avez plus besoin pour aller plus vite.",
     "oldModels": "Vos modèles ont été déplacés, mais l'application a été fermée pendant qu'elle supprimait les anciennes copies. Elle n'utilise plus ce qu'il en reste. Cela se trouve toujours dans ce dossier :",
     "titleOldModels": "Il reste d'anciennes copies de vos modèles"
+  },
+  "actionErrors": {
+    "folderPathFirst": "Saisissez un chemin de répertoire avant de l’ajouter.",
+    "serverStop": "Impossible d’arrêter le service API.",
+    "serverRestart": "Impossible de redémarrer le service API.",
+    "serverNotBack": "Le service API n’est pas revenu en ligne.",
+    "serverStopped": "Le serveur a été arrêté. Redémarrez-le manuellement et la connexion sera rétablie.",
+    "noInstaller": "Aucun programme d’installation n’est configuré pour {name}.",
+    "turboBuild": "Échec de la compilation de llama-server-turbo : {reason}",
+    "openFolder": "Impossible d’ouvrir l’emplacement du fichier. Allez-y manuellement : {path}",
+    "openFile": "Impossible d’ouvrir le fichier. Ouvrez ce chemin manuellement : {path}",
+    "openLink": "Impossible d’ouvrir le lien. Ouvrez cette URL manuellement : {url}",
+    "modelLoad": "Impossible de charger {name} : {reason}",
+    "modelLoadNoReason": "Le modèle n’a pas pu être chargé. Consultez les journaux du serveur pour plus de détails.",
+    "unknown": "Erreur inconnue",
+    "benchmarkModelFirst": "Choisissez un modèle avant de lancer un benchmark.",
+    "benchmarkRun": "Impossible d’exécuter le benchmark.",
+    "benchmarkDelete": "Impossible de supprimer ce benchmark.",
+    "rebuild": "Échec de la recompilation (code {code}). Voir la sortie ci-dessous.",
+    "rebuildStart": "La recompilation n’a pas pu démarrer.",
+    "conversionCancel": "Impossible d’annuler la conversion.",
+    "processStop": "Impossible d’arrêter ce processus.",
+    "processesStop": "Impossible d’arrêter les processus inactifs.",
+    "download": "Échec du téléchargement",
+    "downloadPause": "Impossible de suspendre le téléchargement",
+    "downloadDelete": "Impossible de supprimer le téléchargement"
+  },
+  "tabLoad": {
+    "failed": "Impossible de charger cette page."
   }
 }

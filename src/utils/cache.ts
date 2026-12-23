@@ -1,4 +1,5 @@
 import i18next from "i18next";
+import { gbFigure } from "./format";
 
 export function parseContextK(ctx: string | undefined | null): number {
   if (!ctx) return 0;
@@ -203,8 +204,8 @@ export function getCacheFitStatus(
   // RAM to also fill up.
   const vramUsable = gpuVramGb && gpuVramGb > 0 ? gpuVramGb * 0.85 : 0;
   if (vramUsable > 0 && optimizedCacheGb > vramUsable) {
-    const cacheGbStr = optimizedCacheGb >= 10 ? optimizedCacheGb.toFixed(0) : optimizedCacheGb.toFixed(1);
-    const vramGbStr = gpuVramGb && gpuVramGb >= 10 ? gpuVramGb.toFixed(0) : (gpuVramGb ?? 0).toFixed(1);
+    const cacheGbStr = gbFigure(optimizedCacheGb);
+    const vramGbStr = gbFigure(gpuVramGb ?? 0);
     const advice = bits <= 0
       ? i18next.t("runtime:cacheAdvice.vramNativeF16", {
         cacheGb: cacheGbStr,

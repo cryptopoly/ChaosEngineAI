@@ -14,6 +14,7 @@ import type { TFn } from "../qualityText";
 import { isBatchRunning, modelsMissingReason, runLostFiles } from "../storyboardLogic";
 import { ClipRow } from "./clips/ClipRow";
 import { SizeSwitch } from "./clips/SizeSwitch";
+import { draftClipSize } from "./overview/overviewLogic";
 import {
   allSize,
   bySize,
@@ -87,7 +88,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
   // Its bar carries it on too (Resume): a second Make beside it would make the same clips twice (ST-5).
   const clockInBar = isBatchRunning(batch) || batch?.state === "paused";
   const target = quality?.target;
-  const draftSize = quality?.draftClipSize ?? quality?.draftSize;
+  const draftSize = draftClipSize(estimates.draft ?? null, quality);
   const shape = (target ? { "--flow-ratio": `${target.width} / ${target.height}` } : {}) as CSSProperties;
   const overFull = tooLongAt(estimates.full?.tooLong, shots, "full");
   const overDraft = tooLongAt(estimates.draft?.tooLong, shots, "draft");

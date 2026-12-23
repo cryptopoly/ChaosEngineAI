@@ -101,9 +101,13 @@ export function flowLines(
   if (shots > 0 && ready.size > 0 && !codes.has("missing-clips") && !codes.has("no-clips")) lines.push({ id: "clips-ok", n: shots });
   if (guide && ready.size > 0) {
     const drafts = project.shots.filter((shot) => ready.has(shot.id) && guide.quality.draftShots.includes(shot.id)).map((shot) => shot.id);
-    // The size the clip model made the drafts at, not the draft picture size (real run 17 Dec: "640 × 368" for
-    // 576 × 320 clips).
-    if (drafts.length) lines.push({ id: "drafts", shotIds: drafts, ...(guide.quality.draftClipSize ?? guide.quality.draftSize) });
+    // The size the drafts were made at, not the draft picture size (real run 17 Dec: "640 × 368" for 576 × 320 clips),
+    // which the guide knows only for a clip model that was named: with Automatic the clips themselves tell.
+    const made = drafts.map((id) => guide.quality.takes?.[id]?.[project.shots.find((shot) => shot.id === id)?.activeTake ?? ""]?.clip).find(Boolean);
+    if (drafts.length) {
+      const { width, height } = made ?? guide.quality.draftClipSize ?? guide.quality.draftSize;
+      lines.push({ id: "drafts", shotIds: drafts, width, height });
+    }
     const film = { width: guide.quality.target.width, height: guide.quality.target.height };
     const smaller = (guide.quality.smallerClips ?? []).filter((clip) => ready.has(clip.shotId));
     if (smaller.length) {

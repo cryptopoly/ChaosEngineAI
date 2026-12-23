@@ -222,6 +222,13 @@ describe("the Clips step", () => {
     });
   });
 
+  it("names the draft size of the clip model that is used, also when the film's is Automatic", () => {
+    answers.value = {};
+    expect(text(mount(ClipsStep, shots()).tree() as ReactNode)).toContain("Draft, 640 × 352: quick");
+    answers.value = { draft: { passes: { draft: { clipWidth: 704, clipHeight: 384 } } } as unknown as StoryboardEstimate };
+    expect(text(mount(ClipsStep, shots()).tree() as ReactNode)).toContain("Draft, 704 × 384: quick");
+  });
+
   it("makes the missing clips as one run per size", async () => {
     const m = mount(ClipsStep, shots());
     (button(m.tree(), "Make a clip for the 2 shots without one").props.onClick as () => void)();

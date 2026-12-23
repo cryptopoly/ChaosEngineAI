@@ -452,7 +452,7 @@ class TheRecordOfACloneTests(_Film):
 
     def setUp(self):
         super().setUp()
-        self.record = {"id": "v1", "title": "Mara's voice", "consent": {"speakerName": "Dan"}}
+        self.record = {"id": "v1", "title": "Mara's voice", "consent": {"speakerName": "Ann"}}
         rendered = SimpleNamespace(wav=wav_bytes(0.2), duration_s=0.2, seconds=0.1, chunks=1, notes=[])
         row = {"repo": "r", "key": "k", "name": "n"}
         saved = self.base / "saved.wav"

@@ -124,9 +124,8 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
         turn = Turn(state, counted, session, request.prompt, message_id=request.messageId,
                     replaces=request.replaces)
         thread, engine_prompt = with_unanswered_joined(turn.earlier, request.prompt)
-        history = history_window(
-            request, profile, thread, system_prompt=request.systemPrompt,
-            tool_tokens=tool_block_tokens(None, request.availableTools) if request.enableTools else 0)
+        tool_tokens = tool_block_tokens(None, request.availableTools) if request.enableTools else 0
+        history = history_window(request, profile, thread, system_prompt=request.systemPrompt, tool_tokens=tool_tokens)
         turn.begin()
         note_turn_in_session(state, request, session, loaded, profile)
         model_tag = loaded.name
@@ -136,6 +135,8 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
 
     log_unseen_images(state, request, loaded, model_tag)
     effective_system_prompt, rag_citations = system_prompt_with_documents(state, request, session, profile, model_tag)
+    if rag_citations:  # the documents' text takes context too
+        history = history_window(request, profile, thread, system_prompt=effective_system_prompt, tool_tokens=tool_tokens)
 
     gen_start = time.perf_counter()
     try:
@@ -437,11 +438,11 @@ def _start_stream(state: ChaosEngineState, request: GenerateRequest, counted: Re
             enable_tools = True
             available_tools = None
 
-    if enable_tools:
-        # B0231: the tool block (about 15,800 characters for the Studio tools) and the lead's or skills' text in the
-        # system prompt take context too; the window above only knew the user's system prompt.
+    if enable_tools or stream_rag_citations:
+        # B0231: the tool block (about 15,800 characters for the Studio tools) and the documents', the lead's or the
+        # skills' text in the system prompt take context too; the window above only knew the user's system prompt.
         history = history_window(request, profile, history_messages, system_prompt=effective_system_prompt,
-                                 tool_tokens=tool_block_tokens(chat_registry, available_tools))
+                                 tool_tokens=tool_block_tokens(chat_registry, available_tools) if enable_tools else 0)
 
     if background and studio_gate is None:
         raise HTTPException(status_code=400, detail="A background turn needs the studio tools.")

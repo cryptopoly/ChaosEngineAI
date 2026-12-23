@@ -7,6 +7,7 @@ from unittest import mock
 
 from backend_service.inference import LlamaCppEngine, LoadedModelInfo, RuntimeController, StreamChunk
 from backend_service.inference.base import GenerationResult
+from backend_service.state._helpers import _estimate_tokens
 from tests.test_chat_turn_ends import _Base
 
 WAYS = ("streamed", "in one piece")
@@ -135,3 +136,24 @@ class NoMemoryTests(_BothWays):
                 self.assertTrue(any("Memory gate skipped due to error: no such sensor" in entry["message"]
                                     for entry in self.state.logs))
                 self.state.logs.clear()
+
+
+class DocumentsTests(_BothWays):
+    def test_the_earlier_messages_leave_room_for_what_the_documents_say(self):
+        """Only a streamed reply with tools counted the documents' text, so in a long chat the rest went over the context."""
+        self.runtime.words = 1
+        found = ("fact " * 1200, [{"docId": "d1", "docName": "Facts"}])
+        for way in WAYS:
+            with self.subTest(way):
+                chat = self.new_chat()
+                session = next(s for s in self.state.chat_sessions if s["id"] == chat)
+                session["messages"] = [{"id": f"m{n}", "role": ("user", "assistant")[n % 2], "text": "word " * 600}
+                                       for n in range(12)]
+                with mock.patch.object(self.state, "_retrieve_session_context", return_value=found):
+                    reply, _why = self.ask(way, session_id=chat, contextTokens=8192, maxTokens=512)
+                self.assertEqual(reply["citations"], found[1])
+                got = self.runtime.last_generate_kwargs
+                self.assertIn("fact fact", got["system_prompt"])
+                texts = [got["system_prompt"], got["prompt"], *(m["text"] for m in got["history"])]
+                self.assertLessEqual(sum(map(_estimate_tokens, texts)) + 512, 8192)
+                self.assertGreaterEqual(len(got["history"]), 4)  # and no more is dropped than that takes

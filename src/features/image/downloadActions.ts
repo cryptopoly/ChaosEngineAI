@@ -89,13 +89,15 @@ export async function cancelImageDownloadById(
   }
 }
 
+/** ``modelId`` is the row asked for: of a repo with the files of several, only this row's goes. */
 export async function deleteImageDownloadById(
   repo: string,
   deps: DownloadDeps,
+  modelId?: string,
 ): Promise<void> {
   const { setActiveImageDownloads, setError, refreshImageData } = deps;
   try {
-    await deleteImageDownload(repo);
+    await deleteImageDownload(repo, modelId);
     const statuses = await getImageDownloadStatus();
     setActiveImageDownloads(buildDownloadStatusMap(statuses));
     await refreshImageData();

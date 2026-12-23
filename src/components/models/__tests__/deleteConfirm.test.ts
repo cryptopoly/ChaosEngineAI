@@ -22,6 +22,13 @@ describe("buildDeleteConfirmMessage", () => {
     expect(buildDeleteConfirmMessage({ ...single, localPath: null })).toContain("black-forest-labs/FLUX.1-schnell");
   });
 
+  it("names the one file of a model that has its own in a repo with other models", () => {
+    const own = { ...single, downloadFile: "q4.gguf" };
+    expect(buildDeleteConfirmMessage(own)).toContain(`This removes ${single.localPath}/q4.gguf from disk.`);
+    expect(buildDeleteConfirmMessage({ ...own, localPath: "C:\\hub\\abc" })).toContain("This removes C:\\hub\\abc\\q4.gguf from disk.");
+    expect(buildDeleteConfirmMessage({ ...own, localPath: null })).toContain(`This removes ${single.repo}/q4.gguf from disk.`);
+  });
+
   it("names every sibling that shares the download", () => {
     const message = buildDeleteConfirmMessage({
       ...single,

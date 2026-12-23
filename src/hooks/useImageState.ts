@@ -479,8 +479,8 @@ export function useImageState(
     return cancelImageDownloadById(repo, { setActiveImageDownloads, setError });
   }
 
-  function handleDeleteImageDownload(repo: string): Promise<void> {
-    return deleteImageDownloadById(repo, { setActiveImageDownloads, setError, refreshImageData });
+  function handleDeleteImageDownload(repo: string, modelId?: string): Promise<void> {
+    return deleteImageDownloadById(repo, { setActiveImageDownloads, setError, refreshImageData }, modelId);
   }
 
   function applyImageRatioPreset(presetId: (typeof IMAGE_RATIO_PRESETS)[number]["id"]) {

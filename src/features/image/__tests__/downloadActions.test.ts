@@ -1,17 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const api = vi.hoisted(() => ({ downloadImageModel: vi.fn() }));
+const api = vi.hoisted(() => ({ downloadImageModel: vi.fn(), deleteImageDownload: vi.fn(), getImageDownloadStatus: vi.fn() }));
 vi.mock("../../../api", () => api);
 
 import type { DownloadStatus } from "../../../api";
 import { imageVariantToEntry } from "../../../components/models/adapters/image";
 import { makeImageVariant } from "../../../components/models/__tests__/fixtures";
 import { resolveModelStatus } from "../../../components/models/modelStatus";
-import { startImageDownload } from "../downloadActions";
+import { deleteImageDownloadById, startImageDownload } from "../downloadActions";
 
 const REPO = "leejet/klein-GGUF";
 const row = (bits: 4 | 8) => makeImageVariant({
-  id: `${REPO}-q${bits}`, repo: REPO, ggufRepo: REPO, ggufFile: `q${bits}.gguf`, availableLocally: false, hasLocalData: false,
+  id: `${REPO}-q${bits}`, repo: REPO, ggufRepo: REPO, ggufFile: `q${bits}.gguf`, ownFile: `q${bits}.gguf`, availableLocally: false,
+  hasLocalData: false,
 });
 const status = (over: Partial<DownloadStatus>): DownloadStatus =>
   ({ repo: REPO, state: "downloading", progress: 0.5, downloadedGb: 2, totalGb: 4, error: null, ...over });
@@ -60,12 +61,22 @@ describe("two models in one GGUF repo", () => {
     await startImageDownload(REPO, deps, row(4));
     expect([state(4), state(8)]).toEqual(["failed", "available"]);
   });
+
+  it("deletes the row's own model and keeps the download of the other", async () => {
+    const running = status({ file: "q8.gguf" });
+    const { page, deps, state } = list({ [REPO]: running });
+    api.getImageDownloadStatus.mockResolvedValue([running]);
+    await deleteImageDownloadById(REPO, deps, `${REPO}-q4`);
+    expect(api.deleteImageDownload).toHaveBeenCalledWith(REPO, `${REPO}-q4`);
+    expect(page.map[REPO]).toEqual(running);
+    expect([state(4), state(8)]).toEqual(["available", "downloading"]);
+  });
 });
 
 describe("a repo that is one download", () => {
   it("shows it on every row that uses it, whatever the row's file is", async () => {
     const base = makeImageVariant({ id: "flux", repo: "bfl/flux", availableLocally: false, hasLocalData: false });
-    const gguf = makeImageVariant({ ...base, id: "flux-q8", ggufRepo: "city96/flux-gguf", ggufFile: "q8.gguf" });
+    const gguf = makeImageVariant({ ...base, id: "flux-q8", ggufRepo: "city96/flux-gguf", ggufFile: "q8.gguf", ownFile: null });
     const { page, deps } = list();
     api.downloadImageModel.mockResolvedValue({ ...status({}), repo: "bfl/flux" });
     await startImageDownload("bfl/flux", deps, gguf);

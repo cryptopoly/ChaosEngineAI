@@ -190,10 +190,10 @@ class AceMusicService:
                 return {"load_s": 0.0}
             self._stop()
             if not pack.is_installed():
-                raise MusicWorkerError("The ACE Music pack is not installed. Install it from Music > Models.")
+                raise MusicWorkerError("The ACE Music pack is not installed. Install it from Music and Audio > Models.")
             models = pack.models_dir(variant)
             if models is None:
-                raise MusicWorkerError(f"{variant['name']} is not downloaded yet. Download it from Music > Models.")
+                raise MusicWorkerError(f"{variant['name']} is not downloaded yet. Download it from Music and Audio > Models.")
             pack.songs_dir().mkdir(parents=True, exist_ok=True)
             pack.write_settings()
             self._port = _find_open_port()

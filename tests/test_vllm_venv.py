@@ -412,7 +412,7 @@ class RoutingTests(_Home):
         strategy = registry.get("triattention")
         with mock.patch.object(type(strategy), "_vllm_installed", return_value=False):
             reason = strategy.vllm_blocked_reason()
-        self.assertIn("cannot run with the vLLM that Setup installs", reason or "")
+        self.assertIn("cannot run with the vLLM that the app installs", reason or "")
 
     def test_dflash_reads_the_version_of_the_environment(self):
         import dflash

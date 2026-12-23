@@ -126,7 +126,7 @@ def _upgrade_command() -> dict[str, Any]:
             "command": None,
             "manualInstall": (
                 "With an NVIDIA GPU, use Install (or Reinstall) under Settings > Accelerators > "
-                "CUDA llama-server (NVIDIA)."
+                "CUDA build for chat models (NVIDIA)."
             ),
             "note": "Otherwise the llama-server bundled with ChaosEngineAI is used, and it updates with the app.",
         }

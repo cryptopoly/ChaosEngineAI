@@ -454,7 +454,7 @@ def add_message_variant(
             if loaded.ref != model_ref and loaded.runtimeTarget != model_ref:
                 raise ValueError(
                     f"Loaded runtime is {loaded.ref}, but variant requested {model_ref}. "
-                    "Load the desired model first via My Models, then retry."
+                    "Load that model first, then retry."
                 )
             counted.begin()  # for no chat: a Retry in this one need not wait for it, and nobody can stop it
 

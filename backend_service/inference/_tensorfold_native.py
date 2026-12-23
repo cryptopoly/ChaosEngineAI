@@ -683,7 +683,7 @@ def evaluate_gate(
         return GateResult(
             "needs-binary",
             f"{gpu.name} (sm_{cc[0]}{cc[1]}) can run TensorFold, but there is no release archive for this platform. "
-            f"Build tensorfold-native from source for this card and install it from the Setup page, or set {BINARY_ENV}.",
+            f"Build tensorfold-native from source for this card and install it from the model's launch settings, or set {BINARY_ENV}.",
             tuple(reasons),
         )
     if not qualified:

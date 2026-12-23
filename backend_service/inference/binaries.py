@@ -99,10 +99,11 @@ def _which_with_fallbacks(name: str) -> str | None:
 
 
 def llama_install_hint() -> str:
-    """How to get llama-server on this machine: Homebrew on a Mac, the Setup page's installer elsewhere."""
+    """How to get llama-server on this machine: Homebrew on a Mac, the app's own copy elsewhere."""
     if sys.platform == "darwin":
         return "brew install llama.cpp"
-    return "open Setup and install llama-server (the CUDA build for an NVIDIA GPU)"
+    return ("use Settings > Diagnostics > Re-extract runtime for the one that comes with the app, or with an NVIDIA GPU "
+            "Settings > Accelerators > CUDA build for chat models")
 
 
 def _resolve_llama_server() -> str | None:

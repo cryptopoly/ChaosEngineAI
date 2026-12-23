@@ -79,7 +79,7 @@ def make(request: Any, project_id: str, caption: str, seconds: float, at: float,
         model, blocked = chosen_model(project, rows)
         if model is None:
             message = ("This film is set to have no effects." if project.defaults.soundModel == "none"
-                       else (blocked or {}).get("reason") or "No sound model can run here. Get one under Music > Models.")
+                       else (blocked or {}).get("reason") or "No sound model can run here. Get one under Music and Audio > Models.")
             raise HTTPException(status_code=409, detail={"code": "no-sound-model", "message": message})
     variant = find_music_variant(model["id"])
     if variant is not None:

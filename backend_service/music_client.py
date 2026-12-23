@@ -96,7 +96,7 @@ class MusicWorker(WarmWorker):
 
     def _ensure_started(self) -> None:
         if not self.running() and not self._pack.is_installed():
-            raise MusicWorkerError(f"The {self.name} pack is not installed. Install it from Music > Models.")
+            raise MusicWorkerError(f"The {self.name} pack is not installed. Install it from Music and Audio > Models.")
         super()._ensure_started()
 
     @contextlib.contextmanager

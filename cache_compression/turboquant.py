@@ -137,7 +137,7 @@ class TurboQuantStrategy(CacheStrategy):
         if sys.platform != "darwin":
             return (
                 "TurboQuant needs the llama-server-turbo build, which is not installed. "
-                "Install it from Setup (or place it in ~/.chaosengine/bin), then retry."
+                "Install it on the TurboQuant card in a GGUF model's launch settings (or place it in ~/.chaosengine/bin), then retry."
             )
         if not _has_required_turboquant_mlx_hooks():
             return (

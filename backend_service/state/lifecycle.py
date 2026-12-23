@@ -143,7 +143,7 @@ def load_model(
         if model_ref_str and library_entry is None and not has_path:
             raise ModelNotDownloaded(
                 f"Model '{model_ref_str}' isn't downloaded on this machine. "
-                "Open the Discover tab and download it first, then try loading again."
+                "Download it under Chat > Models first, then try loading again."
             )
         if library_entry is not None and library_entry.get("broken") and library_entry.get("path"):
             # The verdict comes from the last library scan, which may have run

@@ -192,8 +192,8 @@ def mflux_ready() -> bool:
     return python.is_file() and any((python.parent.parent / "lib").glob("python3*/site-packages/mflux/models/seedvr2"))
 
 
-MFLUX_MISSING = ("SeedVR2 runs through the image tool (mflux). Install it from Setup (Image Studio > mflux), then "
-                 "install this model again.")
+MFLUX_MISSING = ("SeedVR2 runs through the image tool (mflux). In Image Studio pick a model that needs mflux and "
+                 "click Install mflux engine, then install this model again.")
 
 
 def disk_mb() -> float:

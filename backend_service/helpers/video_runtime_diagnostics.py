@@ -165,7 +165,7 @@ def diagnose_diffusers_lazy_import_error(error_text: str) -> str | None:
     Returns ``None`` when the error doesn't match the lazy-import wrapper
     pattern (caller should fall back to the raw text). Otherwise returns a
     paragraph that names the real broken dep and points the user at the
-    Setup page action that fixes it.
+    button that fixes it.
     """
     if not error_text:
         return None
@@ -222,10 +222,9 @@ def diagnose_diffusers_lazy_import_error(error_text: str) -> str | None:
         if importlib.util.find_spec(module_name.split(".")[0]) is None:
             return (
                 f"The backend Python is missing {friendly_name}, which "
-                "diffusers needs to load the T5 text encoder. Open Settings "
-                f"> Setup and click Install {friendly_name.split(' ')[0]} "
-                "(or re-run Install GPU runtime to repair the whole stack), "
-                "then click Restart Backend."
+                "diffusers needs to load the T5 text encoder. Click "
+                "Install GPU runtime in Image Studio or Video Studio to repair the "
+                "whole stack, then click Restart Backend."
             )
         probe_error = _probe_module_import_error(module_name)
         if probe_error:

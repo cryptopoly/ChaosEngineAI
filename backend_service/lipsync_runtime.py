@@ -186,7 +186,7 @@ def _ffmpeg() -> str:
 
     found = ffmpeg_bin.find_ffmpeg(allow_path=True)
     if found is None:
-        raise LipSyncError("ffmpeg was not found, so the vocal clip cannot be prepared. Install the video tools in Settings > Diagnostics.", 409)
+        raise LipSyncError("ffmpeg was not found, so the vocal clip cannot be prepared. Install the video tools under Settings > Accelerators.", 409)
     return found[0]
 
 
@@ -279,7 +279,7 @@ def _run_mlx(*, repo: str, model_name: str, prompt: str, width: int, height: int
         raise LipSyncError(status.message, 409)
     pack = ltx2._local_snapshot(repo)
     if pack is None or ltx2.missing_pack_files(pack, repo):
-        raise LipSyncError(f"{model_name} is not downloaded completely. Download it from Video Discover.", 409)
+        raise LipSyncError(f"{model_name} is not downloaded completely. Download it under Video > Models.", 409)
     gemma = ltx2._local_snapshot(ltx2.GEMMA_REPO)
     if gemma is None or not (gemma / "model.safetensors.index.json").exists():
         raise LipSyncError(f"The text encoder {ltx2.GEMMA_REPO} is not downloaded. Download {model_name} again.", 409)
@@ -355,7 +355,7 @@ def _run_cuda(*, repo: str, prompt: str, width: int, height: int, frames: int, f
     try:
         snapshot = Path(local_snapshot_path(repo))
     except Exception as exc:  # noqa: BLE001 - not downloaded, or an unreadable cache
-        raise LipSyncError(f"{repo} is not downloaded. Download it from Video Discover.", 409) from exc
+        raise LipSyncError(f"{repo} is not downloaded. Download it under Video > Models.", 409) from exc
 
     def on_event(event: dict[str, Any]) -> None:
         if event.get("event") == "step":

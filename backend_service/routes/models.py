@@ -472,7 +472,7 @@ def share_model_with_lmstudio(request: Request, body: ShareLmStudioRequest) -> d
                 status_code=400,
                 detail=localized_detail(
                     request,
-                    "The shared models folder is not set. Add it under Settings > Model Storage and try again.",
+                    "The shared models folder is not set. Add it under Settings > Storage and try again.",
                 ),
             )
         target = existing[0]

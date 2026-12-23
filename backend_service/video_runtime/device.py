@@ -104,7 +104,7 @@ def _windows_cuda_unavailable_message(torch: Any) -> str | None:
         )
     if not cuda_available:
         return (
-            "CUDA torch is unavailable on this Windows NVIDIA host. Open Settings > "
-            "Setup and click Install CUDA torch, then Restart Backend."
+            "CUDA torch is unavailable on this Windows NVIDIA host. "
+            "Click Install CUDA torch in Video Studio, then Restart Backend."
         )
     return None

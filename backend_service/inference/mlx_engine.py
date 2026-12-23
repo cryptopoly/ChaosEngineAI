@@ -213,7 +213,7 @@ class MLXWorkerEngine(BaseInferenceEngine):
             self.loaded_model = None
             raise RuntimeError(
                 "The MLX worker process exited and the model is no longer loaded. "
-                "Please reload the model from My Models."
+                "Please load the model again."
             )
 
         result = self.worker.request_with_progress(
@@ -287,7 +287,7 @@ class MLXWorkerEngine(BaseInferenceEngine):
             self.loaded_model = None
             raise RuntimeError(
                 "The MLX worker process was restarted and the model is no longer loaded. "
-                "Please reload the model from My Models."
+                "Please load the model again."
             )
 
         started_at = time.perf_counter()
@@ -367,7 +367,7 @@ class MLXWorkerEngine(BaseInferenceEngine):
             self.loaded_model = None
             raise RuntimeError(
                 "The MLX worker process exited and the model is no longer loaded. "
-                "Please reload the model from My Models."
+                "Please load the model again."
             )
 
         payload: dict[str, Any] = {
@@ -402,7 +402,7 @@ class MLXWorkerEngine(BaseInferenceEngine):
                 self.loaded_model = None
                 raise RuntimeError(
                     "The MLX worker lost the loaded model. "
-                    "Please reload the model from My Models."
+                    "Please load the model again."
                 ) from exc
             raise
         try:
@@ -455,7 +455,7 @@ class MLXWorkerEngine(BaseInferenceEngine):
                 self.loaded_model = None
                 raise RuntimeError(
                     "The MLX worker lost the loaded model. "
-                    "Please reload the model from My Models."
+                    "Please load the model again."
                 ) from exc
             raise
 

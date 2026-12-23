@@ -75,7 +75,7 @@ _DRAFTER_FETCH_LIMIT_SECONDS = 1800.0
 
 
 def _not_installed() -> str:
-    return python_gone_reason("MTPLX", _MTPLX_VENV) or "MTPLX is not installed. Install it from the Setup tab."
+    return python_gone_reason("MTPLX", _MTPLX_VENV) or "MTPLX is not installed. Install it from the model's launch settings."
 
 
 class MtplxEngine(BaseInferenceEngine):

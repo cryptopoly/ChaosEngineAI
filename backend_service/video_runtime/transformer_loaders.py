@@ -49,7 +49,7 @@ def try_load_gguf_transformer(
     """
     if importlib.util.find_spec("gguf") is None:
         return None, (
-            "gguf package missing — install it from the Setup page to "
+            "gguf package missing — click Install GPU runtime in Video Studio to "
             f"load {gguf_file}. Falling back to the standard transformer."
         )
     try:
@@ -57,8 +57,8 @@ def try_load_gguf_transformer(
     except Exception as exc:
         return None, (
             f"Installed diffusers cannot load GGUFQuantizationConfig "
-            f"({type(exc).__name__}: {exc}). Upgrade diffusers via the "
-            "Setup page to use GGUF variants."
+            f"({type(exc).__name__}: {exc}). To use GGUF variants, "
+            "re-run Install GPU runtime in Video Studio."
         )
     transformer_cls_name = _gguf_video_transformer_class_for_repo(repo)
     if transformer_cls_name is None:
@@ -145,7 +145,7 @@ def try_load_bnb_nf4_transformer(
     except ImportError:
         return None, (
             "Installed diffusers doesn't expose BitsAndBytesConfig. "
-            "Upgrade diffusers via the Setup page to use NF4 variants."
+            "To use NF4 variants, re-run Install GPU runtime in Video Studio."
         )
     transformer_cls_name = _bnb_nf4_transformer_class_for_repo(repo)
     if transformer_cls_name is None:

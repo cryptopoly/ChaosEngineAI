@@ -356,7 +356,7 @@ def recommend(state: Any, kind: str, limit: int = 3) -> dict[str, Any]:
         return {
             "kind": kind,
             "models": [],
-            "note": "Speech uses the built-in voice engine. Install it from ChaosEngineAI: Voice > Setup.",
+            "note": "Speech uses the built-in voice engine. The person installs it in ChaosEngineAI under Voice > Models > Voice setup.",
         }
     if kind == "stt":
         from backend_service import voice_runtime
@@ -372,7 +372,7 @@ def recommend(state: Any, kind: str, limit: int = 3) -> dict[str, Any]:
         return {
             "kind": kind,
             "models": rows[:limit],
-            "howToGet": "Ask the user to open ChaosEngineAI > Music > Models, install the music pack and "
+            "howToGet": "Ask the user to open ChaosEngineAI > Music and Audio > Models, install the music pack and "
             "download a model.",
         }
     if kind not in ("image", "video"):

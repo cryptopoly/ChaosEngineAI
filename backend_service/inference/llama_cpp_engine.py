@@ -1008,7 +1008,8 @@ class LlamaCppEngine(BaseInferenceEngine):
                 if not _llama_server_supports(binary, "--ple"):
                     raise RuntimeError(
                         "This model keeps its n-gram table in a separate file, which the installed llama-server cannot "
-                        "load. Update llama.cpp in Setup."
+                        "load. Update llama.cpp (on a Mac: brew upgrade llama.cpp; elsewhere update the app, or the CUDA "
+                        "build under Settings > Accelerators)."
                     )
                 command.extend(["--ple", str(table)])
         elif path:

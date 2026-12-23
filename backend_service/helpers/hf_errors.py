@@ -4,7 +4,7 @@ Walks Python tracebacks emitted by ``huggingface_hub.snapshot_download``
 and similar paths, condenses them to the actionable line, and rewrites
 the common failure modes (missing PyYAML, gated / private repos, 404 /
 auth refusal, DNS failures) into surface-ready copy that points users
-at the right Settings → Setup action.
+at the button that repairs it.
 
 Extracted from ``backend_service/helpers/huggingface.py`` as part of
 the v0.8.0 refactor. Re-exported from ``helpers.huggingface``.
@@ -61,7 +61,7 @@ def _friendly_hf_download_error(repo_id: str, error: str) -> str:
     # transitively imports ``yaml``. A partially-installed PyYAML in the
     # extras dir surfaces as ``ModuleNotFoundError: No module named 'yaml...'``
     # rather than a network or repo error. Translate it into actionable
-    # guidance (open Setup → install pyyaml) instead of a cryptic Python
+    # guidance (re-run Install GPU runtime) instead of a cryptic Python
     # traceback rendered as the download status.
     from backend_service.helpers.music import gated_music_message
 
@@ -77,8 +77,8 @@ def _friendly_hf_download_error(repo_id: str, error: str) -> str:
         )
     if "modulenotfounderror" in lowered and "huggingface_hub" in lowered:
         return (
-            "The backend Python could not import huggingface_hub. Open Settings > "
-            "Setup and click Install GPU runtime to repair the runtime, then "
+            "The backend Python could not import huggingface_hub. Re-run "
+            "Install GPU runtime in Image Studio or Video Studio to repair the runtime, then "
             f"retry the download for {repo_id}."
         )
     if (

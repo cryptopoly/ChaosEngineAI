@@ -194,7 +194,7 @@ def aligner_snapshot() -> Path | None:
 
 
 def aligner_row() -> dict[str, Any] | None:
-    """The forced aligner as the Dictation models panel's "Word timings" download (D-101), while the GPU dictation
+    """The forced aligner as the Speech to text panel's "Word timings" download (D-101), while the GPU dictation
     models are offered on this machine (the speech-to-text GPU add-on is in); None elsewhere."""
     if GPU_BACKEND not in _lane_backends():
         return None
@@ -329,7 +329,7 @@ _LANGUAGES = {
 }
 
 DEFAULT_VOICE = "af_heart"
-KOKORO_MISSING = "The Kokoro quick voices are not installed. Tick them under Voice > Models > Voice runtime > Add-ons."
+KOKORO_MISSING = "The Kokoro quick voices are not installed. Tick them under Voice > Models > Voice setup > Choose parts."
 
 # Overall grades from the model author's VOICES.md (hexgrad/Kokoro-82M, checked 2026-11-08). Spanish and Portuguese
 # voices are ungraded there and stay None. The Speak screen shortlists by these (D-67).
@@ -601,7 +601,7 @@ def _no_word_timings_note(reason: Any) -> str:
 
         aligner = gpu.ALIGNER
         return (f"Word timings for this model need the forced aligner {aligner['repo']} ({aligner['sizeGb']} GB, "
-                f"{aligner['licence']}): download it under Voice > Models > Dictation models > Word timings, or use a "
+                f"{aligner['licence']}): download it under Voice > Models > Speech to text > Word timings, or use a "
                 "Whisper model. Segment times are given.")
     if reason == "language":
         return "The forced aligner does not speak this language, so only segment times are given; Whisper gives word timings."
@@ -630,7 +630,7 @@ def _check_gpu_source(backend: str, repo: str, snapshot: Path | None) -> str | N
 
     entry = next(e for e in _STT_MODELS if e["sources"].get(GPU_BACKEND, ("",))[0] == repo)
     if snapshot is None:
-        raise RuntimeError(f"{entry['name']} is not downloaded. Download it under Voice > Models > Dictation models.")
+        raise RuntimeError(f"{entry['name']} is not downloaded. Download it under Voice > Models > Speech to text.")
     problem = voice_gpu.problem(_gpu_row(entry, repo))
     if problem:
         raise RuntimeError(problem)

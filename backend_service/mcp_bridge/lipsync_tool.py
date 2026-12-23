@@ -63,8 +63,8 @@ def _lipsync_variant(ctx: Any, model: str | None) -> dict[str, Any]:
     for row in bridge_models.installed_models(_state(ctx), "video"):
         if row.get("lipSync"):
             return _pick_variant(ctx, "video", str(row["id"]))
-    raise ToolError("No lip-sync model is installed. Tell the user to download LTX-2.3 distilled 4-bit (NVIDIA, 24 GB "
-                    "card) from ChaosEngineAI > Video > Discover.")
+    raise ToolError("No lip-sync model is installed. Tell the user to download LTX-2.3 distilled 4-bit (on an NVIDIA "
+                    "card with 24 GB) or LTX-2.3 distilled q4 (on a Mac) under Video > Models in ChaosEngineAI.")
 
 
 def make_lipsync_shot(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:

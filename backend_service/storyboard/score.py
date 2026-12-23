@@ -252,7 +252,7 @@ def _no_model(info: dict[str, Any]) -> Exception:
         return HTTPException(status_code=409, detail={"code": "no-music", "message": "This film is set to have no music."})
     needed = (info["needed"] or {}).get("name")
     return HTTPException(status_code=409, detail={"code": "no-music-model", "message": (
-        f"No music model can run here ({info['reason']}). Get {needed} under Music > Models." if needed
+        f"No music model can run here ({info['reason']}). Get {needed} under Music and Audio > Models." if needed
         else f"No music model can run here ({info['reason']})."), "needed": info["needed"]})
 
 

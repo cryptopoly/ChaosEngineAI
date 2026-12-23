@@ -85,8 +85,8 @@ def load_qwen(source: str, device: str) -> Any:
         if exc.name not in ("qwen_tts", "sox", "accelerate"):
             raise
         raise RuntimeError(
-            "The speech GPU add-on has no Qwen3-TTS package yet. Untick and tick \"More speech models on the NVIDIA GPU\" "
-            "under Voice runtime > Add-ons to update it."
+            "The speech GPU add-on has no Qwen3-TTS package yet. Untick and tick \"Natural voices, cloning and design on "
+            "this GPU\" under Voice setup > Choose parts to update it."
         ) from exc
 
     cuda = device.startswith("cuda")

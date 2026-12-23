@@ -151,7 +151,7 @@ def cpu_load_refusal(needed_gb: float, available_gb: float, nvidia_present: bool
     if needed_gb <= available_gb * CPU_LOAD_SHARE:
         return None
     hint = (
-        " An NVIDIA GPU is present but torch has no CUDA support: install the GPU runtime from Setup."
+        " An NVIDIA GPU is present but torch has no CUDA support: click Install GPU runtime in Image Studio."
         if nvidia_present
         else " Pick a smaller or quantised variant, or use a machine with a GPU."
     )
@@ -196,7 +196,7 @@ def _windows_cuda_unavailable_message(torch: Any) -> str | None:
         )
     if not cuda_available:
         return (
-            "CUDA torch is unavailable on this Windows NVIDIA host. Open Settings > "
-            "Setup and click Install CUDA torch, then Restart Backend."
+            "CUDA torch is unavailable on this Windows NVIDIA host. "
+            "Click Install CUDA torch in Image Studio, then Restart Backend."
         )
     return None

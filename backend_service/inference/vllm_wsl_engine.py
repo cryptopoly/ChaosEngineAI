@@ -256,8 +256,8 @@ class VllmWslEngine(VllmServerEngine):
             )
         if not self.capabilities.wslVllmAvailable:
             raise RuntimeError(
-                "vLLM isn't installed in WSL. Install it from the "
-                "Diagnostics → WSL2 vLLM bridge panel."
+                "vLLM isn't installed in WSL. Install it under "
+                "Settings > Accelerators > WSL2 vLLM bridge."
             )
 
         self.unload_model()

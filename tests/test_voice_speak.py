@@ -628,8 +628,8 @@ class RouteTests(unittest.TestCase):
         with mock.patch("backend_service.mcp_bridge.access.token_ok", return_value=True):
             headers = {"x-chaosengine-token": "agent-token"}
             self.assertEqual(self.client.post("/api/voice/speak", json=body, headers=headers).status_code, 403)
-        self.assertTrue(self.client.post("/api/voice/settings", json={"allowAgentCloning": True}).json()["allowAgentCloning"])
         with mock.patch("backend_service.mcp_bridge.access.token_ok", return_value=True), \
+             mock.patch.object(voice_clone_safety, "_ticked_for_agents", return_value=True), \
              mock.patch.object(voice_clone, "get_voice", return_value={"id": "1234567890_deadbeef"}):
             unconfirmed = self.client.post("/api/voice/speak", json=body, headers=headers)
         self.assertEqual(unconfirmed.status_code, 400)

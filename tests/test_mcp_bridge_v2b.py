@@ -67,17 +67,14 @@ class CloneToolTests(_Base):
         self.assertIn("list_cloned_voices", names())
         self.assertNotIn("speak_cloned", names(access.make_read_token()))
 
-    def test_scope_then_setting_both_needed(self):
+    def test_the_scope_is_all_that_is_needed(self):
         text = self.call("list_cloned_voices", error=True)
         self.assertIn("'clone' scope", text)
         access.set_scopes(["read", "generate", "files", "clone"])
-        self.assertIn("Allow agents", self.call("list_cloned_voices", error=True))  # the setting is still off
-        voice_runtime.save_settings({"allowAgentCloning": True})
         self.assertEqual(self.call("list_cloned_voices"), {"voices": []})
 
     def test_speak_cloned_needs_an_existing_voice_and_the_permission_flag_and_never_creates_one(self):
         access.set_scopes(["read", "generate", "files", "clone"])
-        voice_runtime.save_settings({"allowAgentCloning": True})
         self.assertIn("not found", self.call("speak_cloned", {"voice_id": "1234567890_deadbeef", "text": "Hi", "permission_confirmed": True}, error=True))
         self.assertIn("permission_confirmed", self.call("speak_cloned", {"voice_id": "1234567890_deadbeef", "text": "Hi"}, error=True))
         self.assertFalse(hasattr(voice_clone, "create_voice_from_agent"))

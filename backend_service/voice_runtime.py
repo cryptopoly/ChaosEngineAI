@@ -410,8 +410,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "vadSilenceMs": 700,
     "bargeIn": True,
     "idleUnloadMinutes": 10,
-    # Cloned voices from agents (/mcp, the Agent access token) or other machines. Off by default;
-    # only the app's own window on this computer can turn it on (routes/voice.py).
+    # Cloned voices for programs on another computer that use the app's own token. It has no switch; agents go by the
+    # tick box in Agent access instead, and unticking that clears this too (voice_clone_safety, D0311).
     "allowAgentCloning": False,
 }
 _SETTINGS_LOCK = threading.Lock()

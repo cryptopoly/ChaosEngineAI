@@ -1,9 +1,9 @@
 """Guards every cloned voice passes through: who may clone, the AI tag, the watermark hook, the audit log.
 
 * ``clone_allowed(request)``: the app's own window on this computer may clone; an agent (``/mcp`` or the
-  Agent access token) or a caller from another machine may only when the person turned on
-  ``allowAgentCloning`` in voice settings (off by default). The agent bridge can wire its token scopes
-  to this one helper later.
+  Agent access token) may only when the person ticked "Allow voice cloning" in Settings > Integrations >
+  Agent access (the ``clone`` scope, off by default), and on another computer "Also allow cloning from
+  other computers" too (D0311; ``tests/test_agent_cloning_lock.py`` has the table).
 * ``tag_wav``: a RIFF ``LIST/INFO`` chunk with ``ICMT=chaosengine:{json}`` (``machine_generated`` and
   ``clonedVoice`` always true) and ``ISFT``. Cloned output always gets it; there is no switch.
 * ``apply_watermark(path)``: Meta's AudioSeal (MIT code and weights) adds an inaudible watermark in the
@@ -58,7 +58,9 @@ def request_origin(request: Any) -> str:
     return "ui"
 
 
-def agent_cloning_enabled() -> bool:
+def _old_setting_on() -> bool:
+    """``allowAgentCloning``, a voice setting that has no switch any more. It opens nothing for an agent; a program on
+    another computer that uses the app's own token still goes by it, until the tick box is unticked."""
     from backend_service.voice_runtime import load_settings  # noqa: PLC0415
 
     return bool(load_settings().get("allowAgentCloning"))
@@ -70,35 +72,61 @@ def _bearer(request: Any) -> str:
     return header[7:].strip() if header.lower().startswith("bearer ") else str(headers.get("x-chaosengine-token", "") or "").strip()
 
 
+def _on_this_computer(request: Any) -> bool:
+    host = str(getattr(getattr(request, "client", None), "host", "") or "")
+    return not host or host in _LOOPBACK or host.startswith("::ffff:127.")
+
+
 def _token_lacks_clone_scope(request: Any) -> bool:
     """True when the caller holds an agent token (main or read-only) whose scopes do not include ``clone``.
-
-    This closes the gap between the setting and the token: ticking "Allow agents to use cloned voices" is not
-    enough for an agent whose token was not given the ``clone`` scope. The app's own token is not an agent token.
-    """
+    The app's own token is not an agent token."""
     provided = _bearer(request)
     if not provided:
         return False
     try:
         from backend_service.mcp_bridge import access  # noqa: PLC0415
 
-        client = getattr(request, "client", None)
-        host = str(getattr(client, "host", "") or "")
-        principal = access.principal_for(provided, not host or host in _LOOPBACK or host.startswith("::ffff:127."))
+        principal = access.principal_for(provided, _on_this_computer(request))
     except Exception:  # noqa: BLE001 - no settings dir in some tests: not an agent token
         return False
     return principal is not None and "clone" not in principal.scopes
 
 
+def _ticked_for_agents(request: Any) -> bool:
+    """The person's ticks for agents, while agent access is on. They count for the app's own token on ``/mcp`` too:
+    the stdio relay sends that one. False when they cannot be read."""
+    try:
+        from backend_service.mcp_bridge import access  # noqa: PLC0415
+
+        principal = access.principal_for(access.get_token(), _on_this_computer(request))
+        return access.is_enabled() and principal is not None and "clone" in principal.scopes
+    except Exception:  # noqa: BLE001 - a lock that cannot be read stays shut
+        return False
+
+
 def clone_allowed(request: Any) -> bool:
     if _token_lacks_clone_scope(request):
-        return False  # an agent token without the scope, whatever the setting says
-    return request_origin(request) == "ui" or agent_cloning_enabled()
+        return False  # the read-only token, and the main one without the tick
+    origin = request_origin(request)
+    if origin == "agent":
+        return _ticked_for_agents(request)
+    return origin == "ui" or _old_setting_on()
+
+
+def agent_tick_saved(before: bool, ticked: bool, origin: str) -> None:
+    """The tick box was saved: a change goes in the audit log, and without the tick the old setting closes as well."""
+    if ticked != before:
+        audit("setting", allowVoiceCloning=ticked, origin=origin)
+    if not ticked and _old_setting_on():
+        from backend_service.voice_runtime import save_settings  # noqa: PLC0415
+
+        save_settings({"allowAgentCloning": False})
 
 
 REFUSED_MESSAGE = (
-    "Cloned voices can only be used from the ChaosEngineAI window on this computer. "
-    "To let agents use them, turn on Voice > Settings > Allow agents to use cloned voices."
+    "Cloned voices can only be used from the ChaosEngineAI window on this computer. To let agents use them, tick "
+    '"Allow voice cloning" in Settings > Integrations > Agent access > Permissions. An agent on another computer '
+    'also needs "Also allow cloning from other computers" there.'
 )
 
 

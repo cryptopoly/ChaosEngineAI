@@ -180,12 +180,22 @@ def get_agent_access(request: Request) -> dict[str, Any]:
 
 @router.post("/api/agent/access")
 def update_agent_access(request: Request, body: AgentAccessUpdate) -> dict[str, Any]:
+    from backend_service import voice_clone_safety
+
+    origin, cloning = voice_clone_safety.request_origin(request), "clone" in access.get_scopes()
+    opens_cloning = (("clone" in (body.scopes or ()) and not cloning)
+                     or (body.remoteClone and not access.remote_clone_allowed())
+                     or (body.enabled and cloning and not access.is_enabled()))
+    if opens_cloning and origin != "ui":  # an agent, or a program on another computer, must never grant itself cloning
+        raise HTTPException(
+            status_code=403,
+            detail="Voice cloning for agents can only be allowed in the ChaosEngineAI window on the computer it runs on.")
     if body.enabled is not None:
         access.set_enabled(body.enabled)
     if body.rotateToken:
         access.rotate_token()
     if body.scopes is not None:
-        access.set_scopes(body.scopes)
+        voice_clone_safety.agent_tick_saved(cloning, "clone" in access.set_scopes(body.scopes), origin)
     if body.remoteClone is not None:
         access.set_remote_clone(body.remoteClone)
     if body.readToken is True:

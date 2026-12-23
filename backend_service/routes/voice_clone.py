@@ -1,7 +1,7 @@
 """Voice cloning routes (``/api/voice/clone/*``), included by ``routes/voice.py``.
 
 Every route except reading the model list goes through ``clone_allowed``: the app's own window on
-this computer may clone; agents and other machines only after the person turned that on.
+this computer may clone; agents only after the person ticked it for them.
 Plain ``def`` routes: the work happens in the voice worker.
 """
 

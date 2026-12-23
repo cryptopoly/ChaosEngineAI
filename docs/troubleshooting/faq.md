@@ -12,7 +12,7 @@ the top says so, with the reason when the app knows it.
 4. The bar shows **Why it stopped** and **Full log** with the path of the log file. Add both to a bug report.
 
 On Linux, a window that does not open at all often lacks a system library: see
-[System requirements](../getting-started/system-requirements.md).
+[Linux system libraries](../getting-started/system-requirements.md#linux-system-libraries).
 
 ## An engine is missing
 

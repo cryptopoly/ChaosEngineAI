@@ -52,6 +52,16 @@ The performance platform for large dense models.
 MTPLX is **not** supported on Linux — its forked `mlx` is Metal-only. Use
 DFlash for speculative decoding on CUDA.
 
+### Linux system libraries
+
+The window needs WebKitGTK 4.1 and GTK 3 (`libwebkit2gtk-4.1-0` and
+`libgtk-3-0` on Ubuntu and Debian).
+
+- **`.deb`:** `sudo apt install ./<file>` installs them with the app. `dpkg -i`
+  does not; `sudo apt install -f` afterwards adds what is missing.
+- **AppImage:** if it stops with `libfuse.so.2`, install `libfuse2t64` (Ubuntu
+  24.04 and newer) or `libfuse2`, or use the `.deb`.
+
 ## Windows
 
 - **Hardware:** Same NVIDIA GPU requirements as Linux for accelerated paths.

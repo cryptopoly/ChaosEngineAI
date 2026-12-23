@@ -78,7 +78,7 @@ Chat sessions, generate, compare, HTML challenges
 
 | Method | Path | Operation |
 |---|---|---|
-| POST | `/api/chat` | Ollama Chat |
+| POST | `/api/chat` | Model server API: chat |
 | POST | `/api/chat/compare` | Compare Models |
 | POST | `/api/chat/generate` | Generate |
 | POST | `/api/chat/generate/stream` | Generate Stream |
@@ -138,14 +138,14 @@ Embeddings in another common format
 
 | Method | Path | Operation |
 |---|---|---|
-| POST | `/api/embed` | Ollama Embed |
+| POST | `/api/embed` | Model server API: embed |
 
 ### /api/embeddings
 Embeddings in another common format
 
 | Method | Path | Operation |
 |---|---|---|
-| POST | `/api/embeddings` | Ollama Embeddings |
+| POST | `/api/embeddings` | Model server API: embeddings |
 
 ### /api/files
 Open or show a file on this computer
@@ -167,7 +167,7 @@ Text generation for apps that use a model server host setting
 
 | Method | Path | Operation |
 |---|---|---|
-| POST | `/api/generate` | Ollama Generate |
+| POST | `/api/generate` | Model server API: generate |
 
 ### /api/health
 Liveness probe; needs no API key
@@ -427,7 +427,7 @@ Model details for apps that use a model server host setting
 
 | Method | Path | Operation |
 |---|---|---|
-| POST | `/api/show` | Ollama Show |
+| POST | `/api/show` | Model server API: show a model |
 
 ### /api/skills
 Imported skills
@@ -537,7 +537,7 @@ Model list for apps that use a model server host setting
 
 | Method | Path | Operation |
 |---|---|---|
-| GET | `/api/tags` | Ollama Tags |
+| GET | `/api/tags` | Model server API: list the models |
 
 ### /api/tools
 Built-in tools
@@ -551,7 +551,7 @@ Version for apps that use a model server host setting
 
 | Method | Path | Operation |
 |---|---|---|
-| GET | `/api/version` | Ollama Version |
+| GET | `/api/version` | Model server API: version |
 
 ### /api/video
 Video generation, gallery, models and upscaling

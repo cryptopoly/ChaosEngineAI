@@ -64,8 +64,8 @@ model never deletes a cloned voice or a Library item.
 | VoxCPM2 | Design or clone a voice in 30 languages | 3.2 GB / 3.8 GB | 5.0 GB / 6.6 GB |
 | Orpheus 3B | Eight expressive English voices with sound tags | 3.6 GB / 4.2 GB | 3.6 GB / 3.9 GB |
 
-On an NVIDIA card Chatterbox-Turbo and Orpheus speak faster than real time; the Qwen3-TTS voices take about twice as
-long as the speech lasts. On a Mac all of them are faster than real time.
+The quick voices are fast on any computer. Among the natural voices on an NVIDIA card, Chatterbox-Turbo and Orpheus are
+quicker than the Qwen3-TTS voices.
 
 ## Voice Studio
 
@@ -147,4 +147,4 @@ but is not used in calls. A voice that starts slowly is labelled **Slow for call
 
 The Voice Library keeps every transcript and every clip you made. Search it, show only transcripts or only speech,
 filter by the kind of voice, and sort. Speech cards have **Play**, **Speak again**, which opens Speak with the same text
-and voice, and **Send to project**. Clips made with a cloned voice are marked as AI-made.
+and voice, and, under **More actions**, **Send to storyboard**. Clips made with a cloned voice are marked as AI-made.

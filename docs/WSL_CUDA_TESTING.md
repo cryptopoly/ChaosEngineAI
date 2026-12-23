@@ -322,7 +322,7 @@ curl -X POST http://127.0.0.1:8877/api/models/load \
 # Stream a chat turn
 curl -N -X POST http://127.0.0.1:8877/api/chat/generate/stream \
   -H "Content-Type: application/json" \
-  -d '{"sessionId": "smoke", "message": "Write one short sentence.",
+  -d '{"sessionId": "smoke", "prompt": "Write one short sentence.",
        "maxTokens": 64}'
 
 # Watch GPU utilisation in another pane

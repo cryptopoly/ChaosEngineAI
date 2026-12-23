@@ -3,8 +3,8 @@
 **MTPLX** is the speculative-decoding path for models that were trained with
 Multi-Token Prediction (MTP) heads. Unlike DFlash (which pairs a separately-
 trained small draft model with the target), MTPLX uses the target model's
-own trained MTP heads to propose multiple tokens per forward pass — yielding
-1.8 - 2.2× speedup with zero quality loss on supported models.
+own trained MTP heads to propose multiple tokens per forward pass. The model
+checks every one of them, so replies come faster without a loss of quality.
 
 The app works with **MTPLX 3.1.0 or newer** (below 4). MTPLX 3 runs on its own
 Metal engine, adds packs for Qwen 4, Inkling 2 Mini and Ternary Bonsai 2, and

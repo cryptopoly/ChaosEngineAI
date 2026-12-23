@@ -19,7 +19,6 @@ vi.mock("../../useProjectEstimate", () => ({
     estimateArgs = args;
     return estimateNow;
   },
-  ESTIMATE_DEBOUNCE_MS: 400,
 }));
 
 import type { ProjectTabId } from "../../projectRoute";

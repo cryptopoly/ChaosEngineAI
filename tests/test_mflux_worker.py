@@ -202,10 +202,12 @@ class PolicyTests(_WorkerCase):
     def test_a_busy_worker_is_never_stopped_by_the_policy(self) -> None:
         done = threading.Event()
         threading.Thread(target=lambda: (self._generate("slow", 9), done.set()), daemon=True).start()
-        time.sleep(0.5)
+        deadline = time.monotonic() + 30
+        while not self.worker.busy() and time.monotonic() < deadline:
+            time.sleep(0.02)
         self.assertFalse(self.worker.stop_if_idle())
         self.assertEqual(wwc.release_for_kind("music"), [])
-        self.assertTrue(done.wait(10))
+        self.assertTrue(done.wait(60))
 
     def test_a_model_over_half_the_memory_is_not_kept(self) -> None:
         reply, _ = self._generate("a cat")

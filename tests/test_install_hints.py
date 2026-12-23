@@ -132,8 +132,10 @@ class TheButtonsAreThere(unittest.TestCase):
         loader = SourceFileLoader("chaosengine_cli_hints", str(ROOT / "scripts" / "chaosengine-cli"))
         cli = module_from_spec(spec_from_loader("chaosengine_cli_hints", loader))
         loader.exec_module(cli)
-        command = re.search(r"chaosengine-cli ([a-z-]+)", GPU_RUNTIME_AGAIN).group(1)
-        self.assertIs(cli.build_parser().parse_args([command]).func, cli.cmd_gpu_bundle_install)
+        command = re.search(r"chaosengine-cli (.+) in a terminal", GPU_RUNTIME_AGAIN).group(1)
+        args = cli.build_parser().parse_args(command.split())
+        self.assertIs(args.func, cli.cmd_gpu_bundle_install)
+        self.assertTrue(args.wait)  # else it returns at once, and Restart Backend would cut the install short
         bundle = {name for name, _spec in _GPU_BUNDLE_PACKAGES}
         self.assertLessEqual({"gguf", "bitsandbytes", "torchao", "diffusers", "transformers", "pyyaml", "huggingface-hub"}, bundle)
 

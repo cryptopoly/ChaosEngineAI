@@ -54,10 +54,16 @@ test("a tab whose file did not come says so, and Try again brings it", async ({ 
   await expect(failure).toContainText("This page could not be loaded.");
   await (await primaryNav(page)).locator(".nav-button", { hasText: /^Dashboard/ }).click();
   await expect(failure).toHaveCount(0);
-  // Still broken, but the page itself can be reached: it is loaded again (some browsers keep the failed import).
+  // Still broken, but the page itself can be reached: loading the window again may help (some browsers keep the failed
+  // import). It ends a reply under way, so the page says so and waits for the person.
   await openTab(page, "Voice", "Library");
-  const loadedAgain = page.waitForEvent("load");
+  await page.evaluate(() => { (window as unknown as { __same: boolean }).__same = true; });
   await failure.getByRole("button", { name: "Try again" }).click();
+  await expect(failure).toContainText("it stops a reply under way, and text you have not sent or saved is lost");
+  await page.screenshot({ path: test.info().outputPath("reload.png") });
+  expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same)).toBe(true);
+  const loadedAgain = page.waitForEvent("load");
+  await failure.getByRole("button", { name: "Load the window again" }).click();
   await loadedAgain;
   await expect(page.locator(".loading-state")).toHaveCount(0);
   await openTab(page, "Voice", "Library");

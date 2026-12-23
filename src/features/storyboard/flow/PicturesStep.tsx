@@ -111,13 +111,14 @@ export function PicturesStep({ story, project, guide, deps, focus, onTab, onOpen
         <ProgressLine text={t("flow.pictures.progress", { defaultValue: "{n} of {total} shots have a picked picture.", n: done, total: own.length })} done={done} total={own.length}>
           {missing.length > 0 && !clockInBar ? (
             <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined}
+              aria-describedby={noModel ? "flow-pictures-no-model" : undefined}
               onClick={() => void story.startBatch("still", missing, false, false)}>
               {makeAll}
             </button>
           ) : null}
           {/* All made: the heading and its bar say so already (STUDIO-9). */}
         </ProgressLine>
-        <StepModelNote estimate={estimates.picture} kind="image" reason={noModel} onOpenAppTab={deps.onOpenAppTab} runAnyway={story.runAnyway} />
+        <StepModelNote id="flow-pictures-no-model" estimate={estimates.picture} kind="image" reason={noModel} onOpenAppTab={deps.onOpenAppTab} runAnyway={story.runAnyway} />
         {noWords.length > 0 ? (
           <div className="flow-make__notice" role="note">
             <span>

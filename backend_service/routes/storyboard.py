@@ -522,6 +522,10 @@ def estimate_batch(request: Request, project_id: str, body: EstimateRequest) -> 
 
     out["room"] = verdict(request.app.state.chaosengine, out.get("peakGb"))
     out["waiting"] = _waiting(request, project, image=bool(why_image), video=bool(why_video))
+    # Beside each sentence of ``missing``: the kind no model at all is installed for, so the screens say it themselves.
+    none = {why: kind for kind, why in (("image", why_image), ("video", why_video))
+            if why and kind not in out["waiting"] and film_model_id(request, project, kind) is None}
+    out["noModel"] = [none.get(line) for line in out["missing"]]
     out["tooLarge"] = _too_large(request, image=project.defaults.imageModel and image, video=project.defaults.videoModel and video)
     return out
 

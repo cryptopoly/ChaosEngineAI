@@ -447,6 +447,8 @@ export interface StoryboardEstimate {
   diskMb: number | null;
   basis: "measured" | "estimated" | null;
   missing: string[];
+  /** Beside each sentence of `missing`: the kind no model at all is installed for, else null. */
+  noModel?: ("image" | "video" | null)[];
   /** Per kind in `missing`, the model on the disk that waits for its engine, if that is why. */
   waiting?: { image?: WaitingModel; video?: WaitingModel };
   /** A model chosen for the film that is probably too large here: it is used, with a warning. */

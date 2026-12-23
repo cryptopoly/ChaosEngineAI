@@ -184,7 +184,8 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
         ) : null}
         <div className="flow-make__actions">
           {missing.length > 0 ? (clockInBar ? null : (
-            <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined} onClick={() => void makeMissing()}>
+            <button type="button" className="primary-button" disabled={off !== null || story.busy} title={off ?? undefined}
+              aria-describedby={noModel ? "flow-clips-no-model" : undefined} onClick={() => void makeMissing()}>
               {makeAll}
             </button>
           )) : nothing ? <span className="muted-text">{nothing}</span> : null}
@@ -196,7 +197,7 @@ export function ClipsStep({ story, project, guide, deps, focus, onTab }: FlowSte
           ) : null}
         </div>
         {/* A size that does not fit is said below, with the length that does. */}
-        <StepModelNote estimate={overFull || overDraft ? null : estimates.draft ?? estimates.full} kind="video" reason={noModel} onOpenAppTab={deps.onOpenAppTab} runAnyway={story.runAnyway} />
+        <StepModelNote id="flow-clips-no-model" estimate={overFull || overDraft ? null : estimates.draft ?? estimates.full} kind="video" reason={noModel} onOpenAppTab={deps.onOpenAppTab} runAnyway={story.runAnyway} />
         {missing.length > 0 && !clockInBar ? (
           <TimeLine figure={missingTime} basis={basisText(tf, missingTime)}
             what={model

@@ -18,6 +18,8 @@ export interface UseCandidateJob {
   active: boolean;
   error: string | null;
   price: CandidatePrice | null;
+  /** No picture model can run: Make is off, and the time line says why. */
+  noModel: boolean;
   /** `ref`: the reference, when it was made just now. */
   start: (count: number, prompt: string, ref?: string) => Promise<boolean>;
   cancel: () => Promise<void>;
@@ -131,5 +133,5 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
     }
   }, [projectId, jobId]);
 
-  return { job, active, error, price, runAnyway: useMemo(() => ({ accepted, accept }), [accepted, accept]), start, cancel };
+  return { job, active, error, price, noModel: Boolean(price?.waiting || price?.missing?.length), runAnyway: useMemo(() => ({ accepted, accept }), [accepted, accept]), start, cancel };
 }

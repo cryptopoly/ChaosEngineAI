@@ -156,8 +156,11 @@ describe("a film's model that waits for its engine", () => {
     expect(html).not.toContain("cannot run yet");
     expect(refusalText("The project's image model, Klein, cannot run yet.", ready)).toBe(KLEIN_WAITS);
     expect(refusalText("The disk is full.", ready)).toBe("The disk is full.");
-    // No model on the disk at all: the sentence as it is.
-    expect(modelsMissingReason(estimate({ missing: ["No image model is installed."], waiting: {} }))).toBe("No image model is installed.");
+    // No model on the disk at all is said in the app's language too, each kind for itself.
+    const none = estimate({ missing: ["No image model is installed.", "No video model is installed."], noModel: ["image", "video"], waiting: {} });
+    expect(missingLines(none)).toEqual(["No picture model is installed. Get one under Images > Models.", "No clip model is installed. Get one under Video > Models."]);
+    expect(missingLines({ ...none, missing: ["No image model is installed.", "LTX-2.5 cannot run yet."], noModel: ["image", null], waiting: { video: { ...klein, name: "LTX-2.5" } } }))
+      .toEqual(["No picture model is installed. Get one under Images > Models.", KLEIN_WAITS.replace("Klein", "LTX-2.5")]);
     expect(renderToStaticMarkup(<StepModelNote estimate={estimate({ missing: [], waiting: {} })} kind="image" reason={null} />)).toBe("");
   });
 

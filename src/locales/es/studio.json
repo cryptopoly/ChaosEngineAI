@@ -3230,7 +3230,9 @@
     "overTotal": "{name} está descargado, pero no puede ejecutarse en este equipo: necesita unos {need} GB, más que toda su memoria. Elige un modelo más pequeño.",
     "notOffered": "Esta película usa {name}, que ya no se ofrece en este ordenador. Elige otro modelo para la película, en Modelos, en Resumen.",
     "notInstalled": "Esta película usa {name}, que no está instalado. Instálalo o elige otro modelo para la película, en Modelos, en Resumen.",
-    "notOfferedShort": "Ya no se ofrece"
+    "notOfferedShort": "Ya no se ofrece",
+    "noPictures": "No hay ningún modelo de imagen instalado. Consigue uno en Imágenes > Modelos.",
+    "noClips": "No hay ningún modelo de clip instalado. Consigue uno en Video > Modelos."
   },
   "emptyPick": {
     "pictures": "Ningún modelo de imagen se ajusta bien a este equipo.",

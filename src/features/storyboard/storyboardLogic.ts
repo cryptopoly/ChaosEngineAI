@@ -22,7 +22,7 @@ import type {
 import { CAST_OUT } from "../../types/storyboard";
 import { castOutOf } from "./castLock";
 import { roundSeconds, shotSeconds } from "./planLogic";
-import { waitingBothText, waitingText } from "./WaitingModelHelp";
+import { noModelText, waitingBothText, waitingText } from "./WaitingModelHelp";
 
 // The open project now lives in the Projects route (D-65); these stay importable from here for one release.
 export { readOpenProjectId, writeOpenProjectId } from "./projectRoute";
@@ -346,11 +346,16 @@ export function secondsPerStill(estimate: { stills: number; stillSeconds?: numbe
   return estimate.stillSeconds / estimate.stills;
 }
 
-/** The estimate's ``missing`` sentences. One about a model that is on the disk (``waiting``) is said in the app's
- * language, and once for pictures and clips that wait for the same program. */
-export function missingLines(estimate: { missing?: readonly string[] | null; waiting?: StoryboardEstimate["waiting"] } | null | undefined): string[] {
+/** The estimate's ``missing`` sentences. One about a model that is on the disk (``waiting``) or a kind with no model at all
+ * (``noModel``) is said in the app's language, and once for pictures and clips that wait for the same program. */
+export function missingLines(estimate: Pick<Partial<StoryboardEstimate>, "missing" | "noModel" | "waiting"> | null | undefined): string[] {
   const { image, video } = estimate?.waiting ?? {};
-  const lines = (estimate?.missing ?? []).filter((line) => line.trim().length > 0);
+  const lines = (estimate?.missing ?? [])
+    .map((line, i) => {
+      const kind = estimate?.noModel?.[i];
+      return kind ? noModelText(kind) : line;
+    })
+    .filter((line) => line.trim().length > 0);
   const models = lines.map((line) => [image, video].find((entry) => entry && line.includes(entry.name)));
   const both = image && video && models.includes(image) && models.includes(video) ? waitingBothText(image, video) : null;
   return [...new Set(lines.map((line, i) => (models[i] ? both ?? waitingText(models[i]) : line)))];

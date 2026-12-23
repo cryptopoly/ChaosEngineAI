@@ -145,7 +145,7 @@ describe("the Pictures step", () => {
       expect(make.props.disabled).toBe(true);
       expect(make.props.title).toBe("No image model is installed.");
       const [note] = all(m.tree(), (el) => el.type === StepModelNote);
-      expect(note.props).toMatchObject({ kind: "image", reason: "No image model is installed." });
+      expect(note.props).toMatchObject({ kind: "image", reason: "No image model is installed.", id: make.props["aria-describedby"] });
       const row = all(m.tree(), (el) => el.type === PictureRow)[1].props as unknown as PictureRowProps;
       expect(row.hold).toBeNull();
       expect(row.makeOff).toBe("No image model is installed.");

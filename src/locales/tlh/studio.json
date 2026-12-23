@@ -3230,7 +3230,9 @@
     "overTotal": null,
     "notOffered": null,
     "notInstalled": null,
-    "notOfferedShort": null
+    "notOfferedShort": null,
+    "noPictures": null,
+    "noClips": null
   },
   "emptyPick": {
     "pictures": null,

@@ -389,6 +389,14 @@ class EstimateRouteTests(StoryboardRouteCase):
         self.assertEqual((out["stills"], out["clips"], out["seconds"]), (2, 2, None))
         self.assertTrue(any("image model" in line for line in out["missing"]), out["missing"])
         self.assertTrue(any("video model" in line for line in out["missing"]), out["missing"])
+        self.assertEqual(out["noModel"], ["image", "video"])  # the screens say these two in the app's language
+        with mock.patch.object(bridge_models, "default_model", lambda state, kind: None), \
+                mock.patch.object(bridge_models, "waiting_model",
+                                  lambda state, kind, model=None: {"id": "v", "name": "Vid", "tooLarge": {"needGb": 60, "usableGb": 48}} if kind == "video" else None):
+            out = self.post(f"/projects/{pid}/estimate", {"what": "both"})
+            pictures = self.post(f"/projects/{pid}/estimate", {"what": "still"})
+        self.assertEqual((out["noModel"], list(out["waiting"])), (["image", None], ["video"]))
+        self.assertEqual((len(pictures["missing"]), pictures["noModel"]), (1, ["image"]))
 
     def test_the_catalogue_is_read_once_for_each_kind(self):
         from unittest import mock

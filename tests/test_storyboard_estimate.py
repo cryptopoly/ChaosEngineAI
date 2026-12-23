@@ -397,6 +397,12 @@ class EstimateRouteTests(StoryboardRouteCase):
             pictures = self.post(f"/projects/{pid}/estimate", {"what": "still"})
         self.assertEqual((out["noModel"], list(out["waiting"])), (["image", None], ["video"]))
         self.assertEqual((len(pictures["missing"]), pictures["noModel"]), (1, ["image"]))
+        # A film that names a model which cannot be used, for whatever reason: that is not "none is installed".
+        self.op(pid, data["project"]["revision"], "edit_project", {"defaults": {"imageModel": "org/named"}})
+        with mock.patch.object(bridge_models, "default_model", lambda state, kind: None), \
+                mock.patch.object(bridge_models, "waiting_model", lambda state, kind, model=None: None):
+            out = self.post(f"/projects/{pid}/estimate", {"what": "both"})
+        self.assertEqual((len(out["missing"]), out["noModel"]), (2, [None, "video"]))
 
     def test_the_catalogue_is_read_once_for_each_kind(self):
         from unittest import mock

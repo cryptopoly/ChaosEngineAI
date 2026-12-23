@@ -1,9 +1,19 @@
+import { isValidElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
+vi.mock("../../../../../hooks/useDialogFocus", () => ({ useDialogFocus: () => undefined }));
+vi.mock("../audioModels", async (original) => ({ ...(await original<object>()), useAudioModels: () => null }));
+
+import { mountHook } from "../../../__tests__/hookRunner";
+import { FilmAdviceContext, FilmModelAdvice } from "../../../FilmModelAdvice";
 import { ProjectDialog } from "../../../ProjectDialog";
+
+type El = ReactElement<Record<string, unknown>>;
+const all = (node: unknown, match: (el: El) => boolean): El[] => Array.isArray(node) ? node.flatMap((child) => all(child, match))
+  : isValidElement(node) ? [...(match(node as El) ? [node as El] : []), ...all((node as El).props.children, match)] : [];
 
 describe("New project", () => {
   it("offers every kind of model: pictures, clips, music, effects and the writer", () => {
@@ -32,6 +42,26 @@ describe("New project", () => {
     expect(html.match(/>Automatic \(an installed model\)</g)).toHaveLength(1);
     expect(html.match(/>Automatic \(none installed yet\)</g)).toHaveLength(3);
     expect(html).toContain("Automatic · Automatic · Automatic · Automatic · The loaded chat model");
+  });
+
+  it("says under the picker that a chosen model is larger than all the memory, for pictures and for clips", async () => {
+    const row = (id: string, name: string) => ({ id, name, availableLocally: true, fit: { status: "wont-fit", needGb: 90.2, usableGb: 48, overTotal: true } });
+    const advice = { image: [row("huge", "Huge Pictures")], video: [row("vast", "Vast Clips")] };
+    const dialog = mountHook(() => ProjectDialog({
+      mode: "create", busy: false, error: null, imageModels: advice.image, videoModels: advice.video, onSubmit: vi.fn(), onCancel: vi.fn(),
+    }) as El);
+    const said = () => all(dialog.now, (el) => el.type === FilmModelAdvice)
+      .map((el) => renderToStaticMarkup(<FilmAdviceContext.Provider value={advice}>{el}</FilmAdviceContext.Provider>));
+    for (const html of said()) expect(html).not.toContain("cannot run on this computer");
+    for (const id of ["huge", "vast"]) {
+      const [select] = all(dialog.now, (el) => el.type === "select" && renderToStaticMarkup(el).includes(`value="${id}"`));
+      (select.props.onChange as (event: unknown) => void)({ target: { value: id } });
+      await Promise.resolve();
+    }
+    const [pictures, clips] = said();
+    expect(pictures).toContain("Huge Pictures is downloaded, but it cannot run on this computer: it takes about 90.2 GB");
+    expect(clips).toContain("Vast Clips is downloaded, but it cannot run on this computer: it takes about 90.2 GB");
+    dialog.unmount();
   });
 
   it("asks only for the name on Rename", () => {

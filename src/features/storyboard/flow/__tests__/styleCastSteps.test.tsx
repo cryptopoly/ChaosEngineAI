@@ -447,14 +447,13 @@ describe("the time line with no picture model (review m16)", () => {
     const engineMissing = { engine: "mflux", message: "mflux is not installed.", installable: true, downloadGb: null, diskGb: null };
     const style = ref("r_style", { description: "wood" });
     const elara = ref("r_elara", { name: "Elara", description: "a girl" });
+    const card = (brief: boolean) => mountStep(((props: FlowStepProps) => RefCard({
+      ...props, reference: elara, kind: "character", noWriter: null, primary: true, brief, onOwnPicture: vi.fn(),
+    } as unknown as Parameters<typeof RefCard>[0])) as never, project({ characters: [elara] }));
     for (const why of [{ missing: ["Klein is downloaded."], waiting: { id: "k", name: "Klein", engineMissing } }, { missing: ["No image model is installed."], waiting: null }]) {
       api.price.mockResolvedValue({ count: 4, model: null, modelName: null, width: null, height: null, references: [], note: null, estimate: null, ...why });
-      const steps = [
-        mountStep(StyleStep, project({ styles: [style] })),
-        mountStep(((props: FlowStepProps) => RefCard({
-          ...props, reference: elara, kind: "character", noWriter: null, primary: true, onOwnPicture: vi.fn(),
-        } as unknown as Parameters<typeof RefCard>[0])) as never, project({ characters: [elara] })),
-      ];
+      // The cards after the first say it in a few words, and their Make points at those.
+      const steps = [mountStep(StyleStep, project({ styles: [style] })), card(false), card(true)];
       await flush();
       for (const step of steps) {
         const make = step.button("Make 4 pictures") as unknown as { disabled: boolean; "aria-describedby": string };

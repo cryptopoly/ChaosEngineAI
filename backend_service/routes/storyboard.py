@@ -11,6 +11,7 @@ from __future__ import annotations
 import functools
 import re
 import secrets
+import zipfile
 from pathlib import Path
 from typing import Any, Callable, Literal, Sequence
 
@@ -21,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from backend_service.storyboard import store as store_module
 from backend_service.storyboard.automatic import film_model_id, has_cast
 from backend_service.storyboard.models import Line, RunAnyway, dump
+from backend_service.voice_clone_safety import CloneRefused, check_film_voices, film_edits_for
 
 router = APIRouter()
 # Letters and digits of any script (a bundle is named after the project: "灯台", "Café"), dots and dashes; no separators.
@@ -125,6 +127,8 @@ def _http(exc: Exception) -> HTTPException:
         return HTTPException(status_code=404, detail=str(exc))
     if isinstance(exc, (RenderBusy, store_module.ProjectBusy)):
         return HTTPException(status_code=409, detail=str(exc))
+    if isinstance(exc, CloneRefused):
+        return HTTPException(status_code=403, detail=str(exc))
     if isinstance(exc, (store_module.StoreError, MediaError, ValueError)):
         return HTTPException(status_code=400, detail=str(exc))
     if isinstance(exc, OSError) and getattr(exc, "winerror", None) in (3, 206):
@@ -144,7 +148,28 @@ def _guard(fn: Any, *args: Any, **kwargs: Any) -> Any:
         raise _http(exc) from exc
 
 
+def _edit(request: Request, fn: Any, *args: Any) -> Any:
+    """``_guard`` for an edit that can name a voice: the lock on cloned voices is told who asks (B1649)."""
+    with film_edits_for(request):
+        return _guard(fn, *args)
+
+
 # ---- shared with the agent tools ----
+def import_film(store: store_module.ProjectStore, src: Path) -> Any:
+    """``bundle.import_bundle``, with the lock on cloned voices asked before anything is unpacked (B1649)."""
+    from backend_service.storyboard import bundle
+
+    film = None
+    try:
+        with zipfile.ZipFile(src) as zf, zf.open(store_module.PROJECT_FILE) as handle:
+            film = store_module.parse_project(handle.read(store_module.MAX_PROJECT_BYTES + 1))
+    except Exception:  # noqa: BLE001 - not a film: import_bundle reads the same bytes and says what is wrong
+        pass
+    if film is not None:
+        check_film_voices({}, dump(film))
+    return bundle.import_bundle(store, src)
+
+
 def start_batch(request: Request, project_id: str, revision: int | None, what: str,
                 shot_ids: list[str] | None, force: bool, draft: bool | None = False,
                 count: int | None = None, take_id: str | None = None, run_anyway: Sequence[RunAnyway] = ()) -> Any:
@@ -254,8 +279,8 @@ def list_projects() -> dict[str, Any]:
 
 
 @router.post("/api/storyboard/projects")
-def create_project(body: CreateProject) -> dict[str, Any]:
-    return _payload(_guard(get_store().create, body.name, body.defaults, body.editor))
+def create_project(request: Request, body: CreateProject) -> dict[str, Any]:
+    return _payload(_edit(request, get_store().create, body.name, body.defaults, body.editor))
 
 
 @router.get("/api/storyboard/projects/{project_id}")
@@ -284,20 +309,20 @@ def delete_project(request: Request, project_id: str, revision: int) -> dict[str
 
 
 @router.post("/api/storyboard/projects/{project_id}/ops")
-def run_op(project_id: str, body: OpRequest) -> dict[str, Any]:
+def run_op(request: Request, project_id: str, body: OpRequest) -> dict[str, Any]:
     from backend_service.storyboard.ops import run_op as apply
 
-    return _payload(_guard(apply, get_store(), project_id, body.revision, body.op, body.args))
+    return _payload(_edit(request, apply, get_store(), project_id, body.revision, body.op, body.args))
 
 
 @router.post("/api/storyboard/projects/{project_id}/undo")
-def undo(project_id: str, body: RevisionOnly) -> dict[str, Any]:
-    return _payload(_guard(get_store().undo, project_id, body.revision))
+def undo(request: Request, project_id: str, body: RevisionOnly) -> dict[str, Any]:
+    return _payload(_edit(request, get_store().undo, project_id, body.revision))
 
 
 @router.post("/api/storyboard/projects/{project_id}/redo")
-def redo(project_id: str, body: RevisionOnly) -> dict[str, Any]:
-    return _payload(_guard(get_store().redo, project_id, body.revision))
+def redo(request: Request, project_id: str, body: RevisionOnly) -> dict[str, Any]:
+    return _payload(_edit(request, get_store().redo, project_id, body.revision))
 
 
 # ---- batches ----
@@ -666,7 +691,7 @@ async def import_bundle(request: Request) -> dict[str, Any]:
             raise HTTPException(status_code=400, detail="Bundle not found.") from None
         if not src.is_file() or src.suffix.lower() not in (bundle.BUNDLE_SUFFIX, ".zip"):
             raise HTTPException(status_code=400, detail="Give a .chaosfilm file.")
-        project = await anyio.to_thread.run_sync(lambda: _guard(bundle.import_bundle, store, src))
+        project = await anyio.to_thread.run_sync(lambda: _edit(request, import_film, store, src))
         return _payload(project)
     store.root.mkdir(parents=True, exist_ok=True)
     tmp = store.root / f".incoming-{secrets.token_hex(6)}.chaosfilm"
@@ -678,7 +703,7 @@ async def import_bundle(request: Request) -> dict[str, Any]:
                 if size > bundle.MAX_TOTAL_BYTES:
                     raise HTTPException(status_code=413, detail="The bundle is too large.")
                 out.write(chunk)
-        project = await anyio.to_thread.run_sync(lambda: _guard(bundle.import_bundle, store, tmp))
+        project = await anyio.to_thread.run_sync(lambda: _edit(request, import_film, store, tmp))
         return _payload(project)
     finally:
         tmp.unlink(missing_ok=True)

@@ -661,11 +661,28 @@ def _ambience_failed(project_id: str) -> str | None:
 _LINES_STARTED: dict[str, str] = {}  # project id -> the speech job this run started
 
 
-def start_lines(store: Any, project_id: str) -> None:
-    """Speak the lines left of the project (``spoken.start``), each with its speaker's voice."""
+def check_caller(app_request: Any, project: Any) -> None:
+    """The run speaks the film's lines for whoever starts it: refused here, before anything is made, when that would be
+    in a cloned voice they may not use (B1649). A film with no shots yet gets its lines in the run, so there the voices
+    alone count."""
+    from backend_service import voice_clone_safety
+    from backend_service.storyboard import spoken
+    from backend_service.storyboard.line_fit import song_driven
+    from backend_service.storyboard.models import dump
+
+    if song_driven(project):
+        return  # the run speaks none of its lines
+    spoken.check_caller(project, app_request)
+    if not project.shots and voice_clone_safety.film_clones(dump(project)):
+        voice_clone_safety.require_clone_allowed(app_request)
+
+
+def start_lines(app_request: Any, store: Any, project_id: str) -> None:
+    """Speak the lines left of the project (``spoken.start``), each with its speaker's voice, for whoever started or
+    carried on the run."""
     from backend_service.storyboard import spoken
 
-    job = spoken.start(store, project_id)
+    job = spoken.start(store, project_id, request=app_request)
     with _LOCK:
         _LINES_STARTED[project_id] = job.id
 
@@ -858,7 +875,7 @@ class RestAdapter:
                  can_write: Callable[[], bool] | None = None,
                  writer: Callable[[Any, Any, Any], list[dict[str, Any]]] | None = None,
                  can_speak: Callable[[], str | None] | None = None,
-                 speaker: Callable[[Any, str], Any] | None = None,
+                 speaker: Callable[[Any, Any, str], Any] | None = None,
                  rewrite: Callable[..., dict[str, Any]] | None = None,
                  sound_check: Callable[[Any], tuple[Any, Any]] | None = None,
                  ambience_starter: Callable[[Any, Any, str], None] | None = None,
@@ -1082,7 +1099,7 @@ class RestAdapter:
         error = _lines_failed(pid)
         if error:
             return {"before_nudge": (FAILED, error)}
-        return {"act": lambda _req: self._speaker(self.store(), pid), "render": ("speak", {})}
+        return {"act": lambda req: self._speaker(req, self.store(), pid), "render": ("speak", {})}
 
     # -- ambience beds (B1491) -----------------------------------------------------------------------------------
 

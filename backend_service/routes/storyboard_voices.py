@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend_service.storyboard import cast_voices, spoken
@@ -29,6 +29,7 @@ class SpeakRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     shotIds: list[str] | None = Field(None, max_length=500)
+    permissionConfirmed: bool = False  # as for cloned speech elsewhere: from agents and other computers
 
 
 @router.get("/api/storyboard/projects/{project_id}/lines")
@@ -50,16 +51,17 @@ def lines_state(project_id: str) -> dict[str, Any]:
 
 
 @router.post("/api/storyboard/projects/{project_id}/lines/speak")
-def speak_lines(project_id: str, body: SpeakRequest) -> dict[str, Any]:
+def speak_lines(request: Request, project_id: str, body: SpeakRequest) -> dict[str, Any]:
     """Speak the lines left (of ``shotIds`` when given); answers ``{"job": SpeakJob}``. 400 when none is left or no
-    voice can speak here."""
+    voice can speak here, 403 when one of them has a cloned voice the caller may not use (B1649)."""
     shared = _shared()
     store = shared.get_store()
     shared._guard(store.load, project_id)
     why = spoken.can_speak()
     if why:
         raise HTTPException(status_code=400, detail=why)
-    job = shared._guard(spoken.start, store, project_id, body.shotIds)
+    job = shared._guard(spoken.start, store, project_id, body.shotIds, request=request,
+                        permission_confirmed=body.permissionConfirmed)
     return {"job": job.model_dump(mode="json")}
 
 

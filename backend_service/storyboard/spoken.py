@@ -15,6 +15,9 @@ Only a character with a line a voice speaks gets a voice (D0260: a line the clip
 fits them (``cast_voices.fits``); one no voice fits is left without, and their lines unspoken with a note, rather than
 read in a young voice (check 17 Dec, bug N). "Describe a voice" speaks from the character's voice words
 (``clip_lines.voice_description``) with a seed of their own, so their lines sound alike.
+
+A line in a cloned voice is spoken only for a caller who may clone (``voice_clone_safety``, B1649): asked before the job
+starts, when its turn comes and before each such line, since the tick and the voices can change while it waits.
 """
 
 from __future__ import annotations
@@ -29,6 +32,7 @@ from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend_service import voice_clone_safety as safety
 from backend_service.storyboard import audio_level, batch_turn, cast_voices, clip_lines, line_fit, media
 from backend_service.storyboard.models import Anchor, AudioClip, AudioSource, Project, Shot, SpokenLine, new_id
 
@@ -130,20 +134,40 @@ def can_speak(voices: Voices | None = None) -> str | None:
     return None if pool else "No voice is ready. Install one under Voice > Models."
 
 
-def real_speaker(job_id: str, label: str) -> Speaker:
+def check_caller(project: Project, request: Any, permission_confirmed: bool = False,
+                 shot_ids: list[str] | None = None) -> None:
+    """``CloneRefused`` when a line left would be spoken in a cloned voice and the caller may not clone; ``ValueError``
+    when they may but, not being the app's window, did not confirm the speaker's permission."""
+    from backend_service.voice_clone import PERMISSION_REQUIRED
+
+    for _shot, line in left(project, None, shot_ids):
+        speaker = project.reference(line.speaker) if line.speaker else None
+        if speaker is not None and not speaker.voice:
+            continue  # is given a voice first, never a cloned one
+        if safety.is_clone(cast_voices.voice_for(project, line)):
+            safety.require_clone_allowed(request)
+            if safety.request_origin(request) != "ui" and not permission_confirmed:
+                raise ValueError(PERMISSION_REQUIRED)
+            return
+
+
+def real_speaker(job_id: str, label: str, request: Any = None, permission_confirmed: bool = False) -> Speaker:
     from backend_service import voice_speak
     from backend_service.helpers.job_queue import HEAVY_JOBS
 
     def speak(text: str, voice: str, style: str = "", seed: int | None = None) -> dict[str, Any]:
         with HEAVY_JOBS.slot("voice", "ui", label, batch=job_id):
-            return voice_speak.speak(text, voice, style=style, seed=seed, origin="ui")
+            return voice_speak.speak(text, voice, style=style, seed=seed, permission_confirmed=permission_confirmed,
+                                     origin=safety.request_origin(request) if request is not None else "agent")
 
     return speak
 
 
 class _Run:
-    def __init__(self, job: SpeakJob, store: Any, speaker: Speaker, voices: Voices, shot_ids: list[str] | None) -> None:
+    def __init__(self, job: SpeakJob, store: Any, speaker: Speaker, voices: Voices, shot_ids: list[str] | None,
+                 request: Any, permission_confirmed: bool) -> None:
         self.job, self.store, self.speaker, self.voices, self.shot_ids = job, store, speaker, voices, shot_ids
+        self.request, self.permission_confirmed = request, permission_confirmed
         self.cancel_event = threading.Event()
         self.done = threading.Event()
 
@@ -153,9 +177,10 @@ _LOCK = threading.Lock()
 
 
 def start(store: Any, project_id: str, shot_ids: list[str] | None = None, speaker: Speaker | None = None,
-          voices: Voices | None = None) -> SpeakJob:
+          voices: Voices | None = None, request: Any = None, permission_confirmed: bool = False) -> SpeakJob:
     """Queue the job and run it in a thread; returns it as queued. ``ValueError`` when nothing is left to speak or a
-    job of this project is still going. ``speaker`` and ``voices`` replace the real speech and voice list (tests)."""
+    job of this project is still going. ``speaker`` and ``voices`` replace the real speech and voice list (tests).
+    ``request``: the call of whoever has the lines spoken (``check_caller``); without one no cloned voice speaks."""
     project = store.load(project_id)
     if any(r.job.projectId == project_id and not r.done.is_set() for r in list(JOBS.values())):
         raise ValueError("The lines of this film are being spoken already.")
@@ -165,9 +190,10 @@ def start(store: Any, project_id: str, shot_ids: list[str] | None = None, speake
             raise ValueError("Every line is spoken already, or is said by its clip: the lines of the people in the "
                              "picture are made with the clips.")
         raise ValueError("Every line is spoken already." if line_count(project) else "No shot has a spoken line yet.")
+    check_caller(project, request, permission_confirmed, shot_ids)
     job = SpeakJob(id=new_id("sj"), projectId=project_id, total=count, createdAt=time.time())
-    run = _Run(job, store, speaker or real_speaker(job.id, f"{project.name}: spoken lines"), voices or list_voices,
-               shot_ids)
+    speaker = speaker or real_speaker(job.id, f"{project.name}: spoken lines", request, permission_confirmed)
+    run = _Run(job, store, speaker, voices or list_voices, shot_ids, request, permission_confirmed)
     with _LOCK:
         finished = [k for k, r in JOBS.items() if r.done.is_set()]
         for key in finished[:max(0, len(finished) - KEEP_JOBS)]:
@@ -327,6 +353,7 @@ def _run(run: _Run) -> None:
             job.state = "cancelled"
             return
         job.state = "running"
+        check_caller(run.store.load(job.projectId), run.request, run.permission_confirmed, run.shot_ids)
         _give_voices(run)
         fallback = default_voice()
         project = run.store.load(job.projectId)
@@ -345,6 +372,8 @@ def _run(run: _Run) -> None:
             voice = cast_voices.voice_for(current, line, fallback)
             if not voice:
                 continue
+            if safety.is_clone(voice):
+                safety.require_clone_allowed(run.request)
             _speak_one(run, current, current.shot(shot.id) or shot, line, voice)
         _fit(run)
         job.notes = [*(NO_FIT_NOTE.format(name=name, n=n) for name, n in unvoiced.items()),

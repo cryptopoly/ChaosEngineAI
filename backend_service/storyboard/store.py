@@ -31,6 +31,7 @@ from pydantic import ValidationError
 from backend_service.storyboard import deps
 from backend_service.storyboard.media import MediaError, inside, read_file, replace_file
 from backend_service.storyboard.models import PROJECT_ID_RE, SCHEMA_VERSION, Defaults, Project, dump, new_project_id
+from backend_service.voice_clone_safety import check_film_voices
 
 PROJECT_FILE = "project.json"
 MAX_PROJECT_BYTES = 16 * 1024 * 1024
@@ -558,6 +559,7 @@ class ProjectStore:
         project_id = new_project_id()
         project = Project(id=project_id, name=name, createdAt=time.time(), defaults=Defaults(**(defaults or {})),
                           editor=editor)
+        check_film_voices({}, dump(project))
         folder = self.folder(project_id)
         for sub in ("media/audio", "cache", "history", "exports"):
             (folder / sub).mkdir(parents=True, exist_ok=True)
@@ -632,7 +634,9 @@ class ProjectStore:
     def _commit(self, project: Project, folder: Path, before: dict[str, Any], op: str, reversible: bool,
                 stacks: Callable[[Project], None] | None = None, extra: dict[str, Any] | None = None) -> Project:
         project.revision += 1
-        old, new = _diff(before, dump(project))
+        now = dump(project)
+        check_film_voices(before, now)  # Undo and Redo too: they can bring a cloned voice back
+        old, new = _diff(before, now)
         if stacks is not None:
             stacks(project)
         elif reversible and (old or new):

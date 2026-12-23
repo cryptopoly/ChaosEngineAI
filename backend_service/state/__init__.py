@@ -673,9 +673,6 @@ class ChaosEngineState:
             tree_budget=tree_budget,
         )
 
-    def _append_benchmark_run(self, run: dict[str, Any]) -> None:
-        _benchmarks.append_benchmark_run(self, run)
-
     def _find_catalog_entry(self, model_ref: str) -> dict[str, Any] | None:
         canonical_ref = _CATALOG_REF_ALIASES.get(model_ref, model_ref)
         for entry in CATALOG:

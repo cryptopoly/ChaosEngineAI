@@ -1,22 +1,9 @@
-"""mlx-video Wan2.1/2.2 weight conversion (FU-025).
+"""Converted mlx-video Wan2.1/2.2 weights on disk (FU-025): where they go, which
+repos can be converted, and what is there.
 
-Wraps ``mlx_video.models.wan_2.convert.convert_wan_checkpoint`` (and its
-``python -m`` CLI entrypoint) so ChaosEngineAI can promote raw HF Wan
-repos to mlx-video's native MLX format. Closes FU-009 Wan branch.
-
-UPSTREAM
---------
-Blaizzy/mlx-video ships ``mlx_video/models/wan_2/convert.py`` with both
-a ``convert_wan_checkpoint(checkpoint_dir, output_dir, ...)`` function
-and a CLI module entry. This wrapper invokes the CLI as a subprocess so
-the long-running conversion (5-30 min depending on model size) doesn't
-block the FastAPI worker thread. The CLI flags we forward:
-
-* ``--checkpoint-dir`` — raw HF Wan repo path
-* ``--output-dir`` — converted MLX dir
-* ``--dtype {float16, bfloat16, float32}``
-* ``--model-version {2.1, 2.2, auto}``
-* ``--quantize --bits {4,8} --group-size {32,64,128}`` (optional)
+mlx-video needs raw HF Wan repos turned into its native MLX format. The
+conversion itself (``python -m mlx_video.models.wan_2.convert``, 5-30 min
+depending on model size) is started by ``mlx_video_wan_installer``.
 
 LAYOUT
 ------
@@ -30,26 +17,14 @@ single path component. Each output directory contains:
 * ``transformer*.safetensors`` (Wan2.1 single transformer) OR
   ``high_noise_model/`` + ``low_noise_model/`` subdirs (Wan2.2 MoE)
 * ``config.json`` (model metadata)
-
-SCOPE
------
-This module ships the CONVERSION foundation: install detection,
-supported-repo set, output-path convention, status inspection, and the
-subprocess invocation. Runtime routing (so generate calls dispatch to
-mlx-video for converted Wan repos) is deferred to a follow-up.
 """
 
 from __future__ import annotations
 
 import importlib.util
-import logging
 import os
-import subprocess
-import sys
 from dataclasses import dataclass
 from pathlib import Path
-
-LOG = logging.getLogger("chaosengine.mlx-video-wan")
 
 
 def _resolve_convert_root() -> Path:
@@ -216,91 +191,3 @@ def list_converted() -> list[WanConvertStatus]:
         if status.converted:
             out.append(status)
     return out
-
-
-def run_convert(
-    checkpoint_dir: Path | str,
-    repo: str,
-    *,
-    dtype: str = "bfloat16",
-    model_version: str = "auto",
-    quantize: bool = False,
-    bits: int = 4,
-    group_size: int = 64,
-    timeout_seconds: int = 3600,
-    python_executable: str | None = None,
-) -> WanConvertStatus:
-    """Run ``python -m mlx_video.models.wan_2.convert`` on a checkpoint.
-
-    Output lands at ``output_dir_for(repo)`` (under ``CONVERT_ROOT``).
-    Returns the post-convert ``WanConvertStatus`` so the caller can
-    decide whether to surface a runtimeNote about partial conversion.
-
-    Subprocess timeout defaults to 1 hour — large models (Wan2.2 A14B
-    at ~67 GB raw) can take 20-30 minutes to convert on M-series Macs;
-    1 hour gives plenty of headroom without leaving the worker hung
-    indefinitely if the script wedges.
-    """
-    if not is_supported_raw_repo(repo):
-        raise ValueError(
-            f"Unsupported Wan repo {repo!r}. "
-            f"Supported: {sorted(SUPPORTED_RAW_REPOS)}"
-        )
-
-    if not is_mlx_video_available():
-        raise RuntimeError(
-            "mlx-video is not installed. Run "
-            "``pip install -e \".[mlx-video]\"`` (installs from git) first."
-        )
-
-    checkpoint_path = Path(checkpoint_dir).expanduser()
-    if not checkpoint_path.is_dir():
-        raise FileNotFoundError(
-            f"Checkpoint dir not found: {checkpoint_path}. "
-            "Download the raw Wan repo first via "
-            "``huggingface-cli download <repo>``."
-        )
-
-    out = output_dir_for(repo)
-    out.parent.mkdir(parents=True, exist_ok=True)
-
-    python_bin = python_executable or sys.executable
-    args = [
-        python_bin,
-        "-m", "mlx_video.models.wan_2.convert",
-        "--checkpoint-dir", str(checkpoint_path),
-        "--output-dir", str(out),
-        "--dtype", dtype,
-        "--model-version", model_version,
-    ]
-    if quantize:
-        args.extend([
-            "--quantize",
-            "--bits", str(bits),
-            "--group-size", str(group_size),
-        ])
-
-    LOG.info("Starting Wan convert: repo=%s args=%s", repo, " ".join(args))
-    try:
-        result = subprocess.run(
-            args,
-            capture_output=True,
-            text=True,
-            timeout=timeout_seconds,
-            check=False,
-        )
-    except subprocess.TimeoutExpired as exc:
-        tail = (exc.stderr or exc.stdout or "")
-        raise RuntimeError(
-            f"Wan convert timed out after {timeout_seconds}s for {repo}. "
-            f"Last output: {str(tail)[-500:]}"
-        ) from exc
-
-    if result.returncode != 0:
-        tail = (result.stderr or result.stdout or "")[-800:]
-        raise RuntimeError(
-            f"Wan convert exited with code {result.returncode} for {repo}. "
-            f"Last output:\n{tail}"
-        )
-
-    return status_for(repo)

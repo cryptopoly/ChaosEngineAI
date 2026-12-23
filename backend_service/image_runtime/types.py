@@ -132,7 +132,7 @@ class ImageGenerationConfig:
     loraFile: str | None = None
     loraScale: float | None = None
     # Variant-declared step / CFG defaults. Used by
-    # ``_generate_image_artifacts`` in app.py to substitute the schema
+    # ``_generate_image_artifacts`` in media_artifacts.py to substitute the schema
     # defaults when the user hasn't moved the sliders — distill LoRAs
     # have very different optimal points (4-8 steps, CFG 1.0-3.5)
     # than the schema defaults (24 steps, CFG 5.5).

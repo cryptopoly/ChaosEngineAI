@@ -170,7 +170,7 @@ class VideoGenerationConfig:
     loraRepo: str | None = None
     loraFile: str | None = None
     loraScale: float | None = None
-    # Variant-declared step / CFG defaults. Used by app.py's
+    # Variant-declared step / CFG defaults. Used by media_artifacts.py's
     # ``_generate_video_artifact`` to substitute the schema defaults
     # (50 steps, CFG 3.0) when the user hasn't moved the sliders —
     # distill LoRAs run at 4 steps CFG 1.0.

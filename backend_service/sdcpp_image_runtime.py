@@ -220,11 +220,6 @@ def _fetch_file(repo: str, filename: str) -> str:
     return hf_hub_download(repo_id=repo, filename=filename, **where)
 
 
-def supported_repos() -> frozenset[str]:
-    """Repo ids the sd.cpp image engine accepts."""
-    return _SUPPORTED_REPOS
-
-
 def _is_sdcpp_image_repo(repo: str | None) -> bool:
     if not repo:
         return False

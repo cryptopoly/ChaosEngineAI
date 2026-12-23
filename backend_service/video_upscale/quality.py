@@ -56,11 +56,6 @@ def segment_frames(width: int, height: int, fps: str, seconds: float = pipeline.
     return max(1, min(by_time, max(MIN_SEGMENT_FRAMES, by_pixels)))
 
 
-def segment_seconds(width: int, height: int, fps: str) -> float:
-    """``segment_frames`` as the ``segment_seconds`` that ``pipeline.make_spec`` takes."""
-    return segment_frames(width, height, fps) / pipeline.fps_value(fps)
-
-
 def worker_request(req: dict[str, Any], paths: dict[str, str] | None = None) -> dict[str, Any]:
     """The worker's ``generate`` request for one ``pipeline.segment_request``: the decode command (warm-up
     included), the encode command (the exact target, so no scaling), the padded size and the model files."""

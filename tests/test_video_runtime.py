@@ -21,25 +21,10 @@ from backend_service.video_runtime import (
     VideoRuntimeManager,
     VideoRuntimeStatus,
 )
+from backend_service.video_runtime.pipeline_helpers import make_step_callback
 
 
 class ProbeTests(unittest.TestCase):
-    def setUp(self):
-        # Bypass the Windows cold-start warmup gate in probe(). The gate
-        # returns "initializing" early when torch hasn't been imported yet
-        # so the HTTP request stays under the frontend's 30s fetch budget —
-        # but in tests we want to exercise the ``_find_missing`` branch
-        # directly, so we pretend torch is ready.
-        self._warmup_patch = mock.patch.object(
-            video_runtime,
-            "torch_warmup_status",
-            return_value={"status": "ready", "error": None, "started_at": 0.0},
-        )
-        self._warmup_patch.start()
-
-    def tearDown(self):
-        self._warmup_patch.stop()
-
     def test_detect_device_reports_broken_windows_cuda_torch(self):
         engine = DiffusersVideoEngine()
         fake_torch = SimpleNamespace(backends=SimpleNamespace(mps=None))
@@ -961,9 +946,7 @@ class CfgDecayTests(unittest.TestCase):
     """
 
     def test_decay_sets_pipeline_guidance_scale_at_each_step(self):
-        from backend_service.video_runtime import DiffusersVideoEngine
-        engine = DiffusersVideoEngine()
-        callback = engine._make_step_callback(
+        callback = make_step_callback(
             total_steps=4, initial_guidance=4.0, cfg_decay=True,
         )
         # Stub pipeline carrying a mutable guidance_scale.
@@ -972,7 +955,7 @@ class CfgDecayTests(unittest.TestCase):
         pipeline = StubPipeline()
         # Linear ramp from 4.0 (i=0) to FLOOR=1.5 (i=total-1=3).
         # Floor MUST stay above 1.0 so do_classifier_free_guidance stays
-        # True throughout the loop — see ``_make_step_callback``.
+        # True throughout the loop — see ``make_step_callback``.
         # scale at step 1: 4.0*(2/3) + 1.5*(1/3) ≈ 3.167
         # scale at step 2: 4.0*(1/3) + 1.5*(2/3) ≈ 2.333
         # scale at step 3: 4.0*0 + 1.5*1 = 1.5
@@ -987,9 +970,7 @@ class CfgDecayTests(unittest.TestCase):
         self.assertGreater(pipeline.guidance_scale, 1.0)
 
     def test_decay_disabled_leaves_guidance_scale_alone(self):
-        from backend_service.video_runtime import DiffusersVideoEngine
-        engine = DiffusersVideoEngine()
-        callback = engine._make_step_callback(
+        callback = make_step_callback(
             total_steps=4, initial_guidance=4.0, cfg_decay=False,
         )
         class StubPipeline:
@@ -1001,9 +982,7 @@ class CfgDecayTests(unittest.TestCase):
 
     def test_decay_skipped_when_initial_below_floor(self):
         # Initial guidance 1.0 ≤ floor 1.5 — nothing to ramp.
-        from backend_service.video_runtime import DiffusersVideoEngine
-        engine = DiffusersVideoEngine()
-        callback = engine._make_step_callback(
+        callback = make_step_callback(
             total_steps=4, initial_guidance=1.0, cfg_decay=True,
         )
         class StubPipeline:
@@ -1014,9 +993,7 @@ class CfgDecayTests(unittest.TestCase):
 
     def test_decay_skipped_when_initial_at_or_below_floor(self):
         # Initial 1.5 == floor — no ramp, scale stays put.
-        from backend_service.video_runtime import DiffusersVideoEngine
-        engine = DiffusersVideoEngine()
-        callback = engine._make_step_callback(
+        callback = make_step_callback(
             total_steps=4, initial_guidance=1.5, cfg_decay=True,
         )
         class StubPipeline:

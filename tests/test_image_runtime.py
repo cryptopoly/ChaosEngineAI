@@ -8,7 +8,6 @@ from unittest import mock
 from backend_service.image_runtime import (
     DiffusersTextToImageEngine,
     ImageGenerationConfig,
-    PlaceholderImageEngine,
     validate_local_diffusers_snapshot,
 )
 
@@ -32,7 +31,7 @@ def _seed_component(root: Path, name: str, config_filename: str = "config.json")
     (component_dir / config_filename).write_text("{}", encoding="utf-8")
 
 
-class PlaceholderImageEngineTests(unittest.TestCase):
+class ProbeTests(unittest.TestCase):
     def test_probe_without_the_runtime_still_reports_the_gpu_memory(self):
         """Without torch the Studio's fit check assumed a 12 GB GPU and warned a 24 GB card that FLUX would crash."""
         import backend_service.image_runtime as img_mod
@@ -42,29 +41,6 @@ class PlaceholderImageEngineTests(unittest.TestCase):
             status = DiffusersTextToImageEngine().probe()
         self.assertFalse(status.realGenerationAvailable)
         self.assertEqual(status.deviceMemoryGb, 24.0)
-
-    def test_placeholder_generates_svg_without_pillow(self):
-        engine = PlaceholderImageEngine()
-        config = ImageGenerationConfig(
-            modelId="placeholder",
-            modelName="Placeholder",
-            repo="placeholder/repo",
-            prompt="A skyline at dusk",
-            negativePrompt="",
-            width=512,
-            height=512,
-            steps=16,
-            guidance=5.0,
-            batchSize=1,
-            seed=123,
-        )
-
-        result = engine.generate(config)
-
-        self.assertEqual(len(result), 1)
-        self.assertEqual(result[0].extension, "svg")
-        self.assertEqual(result[0].mimeType, "image/svg+xml")
-        self.assertIn(b"<svg", result[0].bytes)
 
 
 class SavedPictureTests(unittest.TestCase):
@@ -120,9 +96,8 @@ class NoPlaceholderFallbackTests(unittest.TestCase):
 
         manager = ImageRuntimeManager()
         manager._diffusers.probe = mock.Mock(return_value=self._status(False))
-        with mock.patch.object(PlaceholderImageEngine, "generate", side_effect=AssertionError("no placeholder")):
-            with self.assertRaisesRegex(ImageRuntimeUnavailableError, "Install the GPU image runtime"):
-                manager.generate(self._config())
+        with self.assertRaisesRegex(ImageRuntimeUnavailableError, "Install the GPU image runtime"):
+            manager.generate(self._config())
 
     def test_the_refusal_keeps_why_mflux_was_not_used(self):
         """The mflux note must not be dropped when diffusers is missing too (D0166)."""
@@ -146,9 +121,8 @@ class NoPlaceholderFallbackTests(unittest.TestCase):
         manager = ImageRuntimeManager()
         manager._diffusers.probe = mock.Mock(return_value=self._status(True))
         manager._diffusers.generate = mock.Mock(side_effect=RuntimeError("snapshot missing"))
-        with mock.patch.object(PlaceholderImageEngine, "generate", side_effect=AssertionError("no placeholder")):
-            with self.assertRaisesRegex(RuntimeError, "snapshot missing"):
-                manager.generate(self._config())
+        with self.assertRaisesRegex(RuntimeError, "snapshot missing"):
+            manager.generate(self._config())
 
 
 class DiffusersTextToImageEngineTests(unittest.TestCase):
@@ -771,17 +745,6 @@ class GgufCatalogTests(unittest.TestCase):
 
 
 class MfluxEngineTests(unittest.TestCase):
-    def test_mflux_name_for_repo_maps_known_repos(self):
-        from backend_service.image_runtime import _mflux_name_for_repo
-
-        self.assertEqual(
-            _mflux_name_for_repo("black-forest-labs/FLUX.1-schnell"), "schnell"
-        )
-        self.assertEqual(
-            _mflux_name_for_repo("black-forest-labs/FLUX.1-dev"), "dev"
-        )
-        self.assertIsNone(_mflux_name_for_repo("stabilityai/stable-diffusion-3.5-medium"))
-
     def test_probe_reports_unavailable_on_non_apple(self):
         from unittest import mock
 

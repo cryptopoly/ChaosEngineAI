@@ -93,7 +93,7 @@ def _detect_mtplx() -> tuple[bool, str | None]:
     Cheap file-existence check — no subprocess spawn.  The version file is
     written by install-mtplx.sh on clean install; its presence together with
     the venv python binary is sufficient to confirm a usable install, as long
-    as it is not older than ``MTPLX_MIN_VERSION`` (then the Setup install
+    as it is not older than ``MTPLX_MIN_VERSION`` (then the install
     button rebuilds it).
     """
     python = _MTPLX_VENV / "bin" / "python"

@@ -3,7 +3,7 @@
 Decides at discovery time whether a model directory is a draft / video /
 image / chat checkpoint based on its name. Pure heuristics — used to keep
 companion checkpoints (DFlash drafts) and Diffusers video pipelines out
-of the chat-oriented My Models list, and to flag image diffusion repos
+of the Chat > Models list, and to flag image diffusion repos
 for the image catalog.
 
 Extracted from ``backend_service/helpers/discovery.py`` as part of the
@@ -27,7 +27,7 @@ _IMAGE_MODEL_KEYWORDS = (
     # Tracked latest seeds — keep aligned with the
     # ``LATEST_IMAGE_TRACKED_SEEDS`` repos in
     # ``backend_service/catalog/image_models.py`` so newly-tracked
-    # families don't leak into the chat-oriented My Models list.
+    # families don't leak into the Chat > Models list.
     "ernie-image",   # baidu/ERNIE-Image, baidu/ERNIE-Image-Turbo
     "nucleus-image", # NucleusAI/Nucleus-Image
     "z-image",       # Tongyi-MAI/Z-Image, Z-Image-Turbo
@@ -86,7 +86,7 @@ def _looks_like_video_model(name: str) -> bool:
     Video models (LTX-Video, Wan, HunyuanVideo, Mochi, CogVideo, …) are
     Diffusers pipelines with much larger VRAM footprints than LLMs and
     their own dedicated Studio/Discover UI under the Video section. They
-    should be excluded from the chat-oriented My Models list.
+    should be excluded from the Chat > Models list.
 
     Detection is keyword-only here because video Diffusers pipelines share
     the ``model_index.json`` marker with image pipelines — we can't use that
@@ -116,8 +116,8 @@ def _looks_like_image_model(path: Path, name: str) -> bool:
 #
 # Anything that is not an image / video / draft model but still cannot answer
 # a chat message: 3D generators, vision and text encoders, voice models,
-# bare weight files. Discovery used to call all of these "text", so the Chat
-# tab's My Models list filled up with Trellis / TripoSG / DINO components.
+# bare weight files. Discovery used to call all of these "text", so the
+# Chat > Models list filled up with Trellis / TripoSG / DINO components.
 # ---------------------------------------------------------------------------
 
 # A path component that marks a tool tree of non-chat parts (3D generators).

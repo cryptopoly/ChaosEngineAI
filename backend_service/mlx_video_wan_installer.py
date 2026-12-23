@@ -4,7 +4,7 @@ End-to-end orchestration that downloads a raw Wan-AI checkpoint from
 Hugging Face and runs ``mlx_video.models.wan_2.convert`` so the
 ``mlx_video_runtime`` engine can route the repo through the native MLX
 subprocess. This is the bridge between the helper module
-(``mlx_video_wan_convert``) and the Setup-page UX — Apple-Silicon-only
+(``mlx_video_wan_convert``) and the app's install card — Apple-Silicon-only
 and small in scope.
 
 Invocable two ways:

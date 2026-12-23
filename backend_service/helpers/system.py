@@ -174,7 +174,7 @@ def _build_system_snapshot(
         from backend_service.inference.capabilities import _MTPLX_VENV, _detect_mtplx, mtplx_outdated
         available, _ = _detect_mtplx()
         supported_models = list(MTP_MODEL_MAP.keys()) + list(_MTP_ALIASES.keys())
-        # ``outdated``: a venv from before MTPLX 3.0.1 exists; the Setup button rebuilds it.
+        # ``outdated``: a venv from before MTPLX 3.0.1 exists; the install button rebuilds it.
         return {"available": available, "outdated": mtplx_outdated(), "supportedModels": supported_models,
                 "reason": python_gone_reason("MTPLX", _MTPLX_VENV)}
 

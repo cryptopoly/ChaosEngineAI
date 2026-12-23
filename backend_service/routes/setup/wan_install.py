@@ -267,7 +267,7 @@ def install_mlx_video_wan_status() -> dict[str, Any]:
 def mlx_video_wan_inventory() -> dict[str, Any]:
     """List every Wan repo: supported + converted-on-disk + approx size.
 
-    The Setup-page panel uses this to render a per-variant install
+    The install card uses this to render a per-variant install
     table without poking at every status endpoint individually."""
     from backend_service import mlx_video_wan_convert, mlx_video_wan_installer  # noqa: PLC0415
 

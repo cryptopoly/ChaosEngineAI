@@ -755,6 +755,29 @@ class OneLeadTests(Harness):
         self.assertEqual(len(self.working()), 1)
 
 
+class ClosedWhileTheWriterWasOutTests(Harness):
+    """The app was closed while the chat model was out for a run's own renders (an NVIDIA card): Carry on of that film
+    loads it again, though a step has words to write. Another film needs a loaded one, as ever."""
+
+    def test_carry_on_brings_the_writer_back(self):
+        controller, runtime = keep_going.for_state(self.state), self.state.runtime
+        writer, fields, back = runtime.loaded_model, controller.swap.fields(), threading.Event()
+        runtime.loaded_model = None
+
+        def reload(asked):
+            self.assertEqual(asked, fields)
+            runtime.loaded_model = writer
+            back.set()
+
+        with mock.patch.object(controller.swap, "reload", reload):
+            for film, code in (("lead-another", 409), (self.sid, 200)):
+                controller.saved_aside = {"session": film, "fields": fields}
+                response = self.client.post(f"{self.lead}/start", json={"grant": "auto", "job": "rest"})
+                self.assertEqual(response.status_code, code, response.text)
+            self.assertTrue(back.wait(60))
+        self.assertIsNone(controller.saved_aside)
+
+
 class AwayFrontDoorTests(Harness):
     """While the chat model is out for a render, no front door loads it beside the render (B1462)."""
 

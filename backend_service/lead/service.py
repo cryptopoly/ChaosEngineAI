@@ -161,7 +161,8 @@ def _start(app_request: Any, project: Any, grant: str, hours: float, job: str = 
     # (``writes``) needs the chat model. A run that will need the writer later is refused now, before it picks anything
     # (design review B1). B1572: Carry on with only the sound step left ran nothing and said nothing for want of a writer.
     own_steps = rest is not None and not any(s["state"] == "todo" and s.get("writes") for s in rest["steps"])
-    if state.runtime.loaded_model is None and not chat_room.away(state) and not own_steps:
+    was_out = (controller.saved_aside or {}).get("session") == sid  # the app was closed meanwhile: the run loads it again
+    if state.runtime.loaded_model is None and not chat_room.away(state) and not own_steps and not was_out:
         raise LeadError(NO_MODEL)
     run = controller.get(sid)
     if run is not None and run.state == "stopped" and run.stop_code == "context_full":

@@ -12,8 +12,9 @@ a few seconds (so a batch of stills, then music, then clips takes one unload and
 goes on to a render of the app's own next (``KeepGoing.renders_next``: Do the rest's next character's pictures). That also happens
 after a failure, a Stop or a cancelled batch. A model somebody loaded meanwhile is left as it is.
 
-Hosts with a graphics card of their own (CUDA) are not handled here: the gates there judge system memory while the
-chat model fills the card, so Keep going's swap (``keep_going/gpu_swap.py``) and its message stay as they are.
+Hosts with a graphics card of their own (CUDA) are not handled at the gate: the gates there judge system memory while
+the chat model fills the card, so Keep going's swap (``keep_going/gpu_swap.py``) decides. It unloads with the same
+steps and the same ``phase`` (the rest of the app reads one), and brings the model back itself.
 """
 
 from __future__ import annotations
@@ -192,17 +193,17 @@ class ChatRoom:
                 return False  # both fit, with room to spare
             if refuses(share) is not None:
                 return False  # it would not fit without the chat model either: the refusal stands
-            if not self._wait_for_replies(ticket):
+            if not self._wait_for_replies(lambda: getattr(ticket, "stop_asked", False)):
                 return False
             return self._unload(share)
 
-    def _wait_for_replies(self, ticket: Any) -> bool:
+    def _wait_for_replies(self, stopped: Callable[[], bool]) -> bool:
         """The chat model is never unloaded while it answers anybody. False when the wait ran out."""
         deadline = time.monotonic() + self.idle_wait_seconds
         waited = False
         try:
             while self._replying():
-                if getattr(ticket, "stop_asked", False):
+                if stopped():
                     raise GenerationCancelled("cancelled while waiting for the chat reply to end")
                 if time.monotonic() >= deadline:
                     self._log("warning", "A render waited 30 minutes for the chat reply to end and gave up.")
@@ -217,7 +218,8 @@ class ChatRoom:
             if self.phase == "waiting":
                 self.phase = "away" if self.fields is not None else None
 
-    def _unload(self, share: float) -> bool:
+    def _unload(self, share: float, read: Callable[[], float] | None = None) -> bool:
+        """``read``: the free memory it is about, of the card for Keep going's swap, which loads the model again itself."""
         from backend_service.keep_going.gpu_swap import launch_fields
 
         state = self.state
@@ -225,7 +227,7 @@ class ChatRoom:
             if self._replying():
                 return False
             loaded = state.runtime.loaded_model
-            before = free_gb()
+            before = (read or free_gb)()
             if loaded is not None:
                 fields = launch_fields(loaded)
                 self.phase = "unloading"
@@ -235,12 +237,13 @@ class ChatRoom:
                     self.phase = None
                     raise
                 self.fields, self.share_gb, self.phase = fields, share, "away"
-        after = settle(before, share, free_gb)
+        after = settle(before, share, read or free_gb)
         if loaded is None:  # ejected by its owner while the render waited: nothing to bring back
             return True
         self._log("info", f"Unloaded {fields.get('modelName') or fields.get('modelRef')} to make room for a render: "
                           f"free memory {before:.1f} GB, then {after:.1f} GB. It is loaded again afterwards.")
-        self._watch()
+        if read is None:
+            self._watch()
         return True
 
     def set_aside(self) -> bool:

@@ -5,12 +5,14 @@ How it works: in a run's turn, an approved render call (image, video, music, sou
 render or captions) is not started when the swap rule says so. It is kept for after the turn, and the model is
 told to end its turn. When the turn has ended the controller unloads the chat model, starts the kept renders,
 waits for their jobs, loads the same model again with the same launch settings, then sends the next nudge with
-the results. A model that will not load again stops the run with a reason; nothing is retried in a loop.
+the results. A model that will not load again stops the run with a reason; nothing is retried in a loop. The renders
+the app starts itself ("Do the rest") go by the same rule (``swap_run.make_way``).
 
 The rule (``swap_decision``): Never, Always, or Auto. Auto swaps only when the render's estimated peak does not fit
-the memory free now but would fit with the chat model's share freed. Free memory is the GPU's on a CUDA card and
-the system's on unified memory (Apple Silicon, DGX Spark), where Auto rarely triggers. On a CUDA card the system
-memory is checked too (B1303): a render that fits the card can still need more free RAM than is left beside a chat
+the memory free now but would fit with the chat model's share freed, or on the whole card where there is one: what the
+app's other idle models hold there (a picture model still warm, a speech model) goes when the render starts. Free memory
+is the GPU's on a CUDA card and the system's on unified memory (Apple Silicon, DGX Spark), where Auto rarely triggers.
+On a CUDA card the system memory is checked too (B1303): a render that fits the card can still need more free RAM than is left beside a chat
 model that keeps weights there (experts in system RAM), so Auto swaps when the render's RAM need fits only with the
 chat model's files freed. A render's RAM need is taken as its peak, since its weights pass through system memory
 when they load.
@@ -19,11 +21,11 @@ when they load.
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
-MODES = ("auto", "always", "never")
 HEADROOM_GB = 1.5
 DEFERRED_TEXT = (
     "This render runs after your turn (the app unloads the chat model to free GPU memory) and its result comes in "
@@ -43,9 +45,11 @@ class SwapChoice:
 
 
 def swap_decision(mode: str, *, job_gb: float | None, free_gb: float | None, chat_gb: float | None,
-                  free_ram_gb: float | None = None, chat_ram_gb: float | None = None) -> SwapChoice:
-    """Whether to unload the chat model for a render. Pure, so every branch is unit-tested. ``free_ram_gb`` and
-    ``chat_ram_gb`` are given on a CUDA host only (on unified memory ``free_gb`` is the system's already)."""
+                  free_ram_gb: float | None = None, chat_ram_gb: float | None = None,
+                  card_gb: float | None = None) -> SwapChoice:
+    """Whether to unload the chat model for a render. Pure, so every branch is unit-tested. ``free_ram_gb``,
+    ``chat_ram_gb`` and ``card_gb`` (the whole card) are given on a CUDA host only (on unified memory ``free_gb`` is the
+    system's already)."""
     if mode == "never":
         return SwapChoice(False, "never")
     if mode == "always":
@@ -57,7 +61,9 @@ def swap_decision(mode: str, *, job_gb: float | None, free_gb: float | None, cha
                 and job_gb + HEADROOM_GB <= free_ram_gb + chat_ram_gb:
             return SwapChoice(True, "ram")  # fits the card, but not the system memory beside the chat model
         return SwapChoice(False, "fits")
-    if chat_gb is not None and job_gb + HEADROOM_GB > free_gb + chat_gb:
+    # No headroom is asked of the whole card: a render that only just fits it (the app offers those as tight) would spill
+    # beside the chat model.
+    if chat_gb is not None and job_gb + HEADROOM_GB > free_gb + chat_gb and job_gb > (card_gb or 0.0):
         return SwapChoice(False, "too_big")  # it would not fit without the chat model either: the job's gate says so
     return SwapChoice(True, "swap")
 
@@ -148,6 +154,19 @@ class AppSwap:
 
     def __init__(self, state: Any) -> None:
         self.state = state
+        self._empty_gb: float | None = None  # free on the card right after the chat model left it
+
+    def loaded(self) -> bool:
+        return self.state.runtime.loaded_model is not None
+
+    def fields(self) -> dict[str, Any] | None:
+        return launch_fields(self.state.runtime.loaded_model)
+
+    def busy(self) -> bool:
+        """Something heavy runs or waits, anybody's: the chat model does not come back beside it."""
+        from backend_service.helpers.chat_room import for_state
+
+        return for_state(self.state)._busy()  # noqa: SLF001
 
     def free_gb(self) -> float | None:
         from backend_service.helpers.memory_gate import cuda_free_vram_gb
@@ -164,6 +183,14 @@ class AppSwap:
             return available_memory_gb(memory.total, memory.available)
         except Exception:  # noqa: BLE001 - unknown memory: Auto does not swap
             return None
+
+    def card_gb(self) -> float | None:
+        """The whole graphics card on a CUDA host, None elsewhere and where the GPU shares the system's memory."""
+        from backend_service.helpers.gpu import get_device_vram_total_gb
+        from backend_service.helpers.hardware_class import host_hardware_class
+        from backend_service.helpers.memory_gate import cuda_free_vram_gb
+
+        return None if cuda_free_vram_gb() is None or host_hardware_class().unified else get_device_vram_total_gb()
 
     def free_ram_gb(self) -> float | None:
         """Free system memory on a CUDA host (B1303), None elsewhere: on unified memory ``free_gb`` is it already."""
@@ -201,12 +228,9 @@ class AppSwap:
     def gate_makes_room(self) -> bool:
         """The render's own memory gate unloads the chat model when it must (``helpers.chat_room``, hosts without
         a card of their own): this swap then stays out of it, so one render is never handled by both."""
-        try:
-            from backend_service.helpers.chat_room import for_state
+        from backend_service.helpers.memory_gate import cuda_free_vram_gb
 
-            return bool(for_state(self.state).applies())
-        except Exception:  # noqa: BLE001 - unknown: this swap decides as before
-            return False
+        return cuda_free_vram_gb() is None
 
     def chat_gb(self) -> float | None:
         loaded = self.state.runtime.loaded_model
@@ -235,26 +259,65 @@ class AppSwap:
             return float(peak)
         return DEFAULT_JOB_PEAK_GB.get(_KIND_FOR_TOOL.get(name, ""), 8.0)
 
-    def unload(self) -> dict[str, Any] | None:
-        from backend_service.helpers.chat_room import for_state, settle
+    def _free_now(self) -> float:
+        return self.free_gb() or 0.0
 
-        fields = launch_fields(self.state.runtime.loaded_model)
-        if fields is not None:
-            before, share = self.free_gb(), for_state(self.state).held_gb()
-            self.state.unload_model(reason="render")
-            if before is not None:  # the memory is not back the instant the engine is told to stop (B1462)
-                settle(before, share, lambda: self.free_gb() or 0.0)
-        return fields
+    def unload(self, stopped: Callable[[], bool] = lambda: False) -> dict[str, Any] | None:
+        """Unload the chat model once it answers nobody, as a render's memory gate does; its load request, or None when
+        nothing was unloaded (no model, or a reply that went on for half an hour)."""
+        from backend_service.helpers.chat_room import for_state
+
+        room = for_state(self.state)
+        while self.fields() and room._wait_for_replies(stopped):  # noqa: SLF001
+            with room._gate:  # noqa: SLF001
+                if room._unload(room.held_gb(), self._free_now):  # noqa: SLF001 - False: a reply began meanwhile
+                    self._empty_gb = self.free_gb()
+                    return room.fields
+        return None
+
+    def wait_for_load(self, stopped: Callable[[], bool] = lambda: False) -> None:
+        """Until the model somebody is loading right now is there, at most as long as for a reply."""
+        from backend_service.helpers.chat_room import for_state
+
+        room = for_state(self.state)
+        deadline = time.monotonic() + room.idle_wait_seconds
+        while getattr(self.state, "_loading_state", None) is not None and not stopped() and time.monotonic() < deadline:
+            time.sleep(room.poll_seconds)
 
     def reload(self, fields: dict[str, Any]) -> None:
-        """Load the same model again; raises with a readable reason when it does not come back."""
+        """Load the same model again, unless a model is loaded already (somebody's own choice, or this one); raises with
+        a readable reason when it does not come back. Only the card's free memory is looked at, never the system's: the
+        load itself says when there is too little."""
+        from backend_service.helpers.chat_room import for_state
         from backend_service.models import LoadModelRequest
 
-        if same_model(self.state.runtime.loaded_model, fields):
-            return  # the user (or a turn) loaded it again meanwhile
-        self.state.load_model(LoadModelRequest(**fields))
-        if not same_model(self.state.runtime.loaded_model, fields):
-            raise RuntimeError(f"{fields.get('modelName') or fields.get('modelRef')} did not load again")
+        room, name = for_state(self.state), fields.get("modelName") or fields.get("modelRef")
+        self.wait_for_load()  # a second load would end the one somebody asked for
+        with room._gate:  # noqa: SLF001
+            try:
+                if self.loaded():
+                    return
+                room.phase = "reloading"
+                self._clear_card(room, name)
+                self.state.load_model(LoadModelRequest(**fields))
+                if not same_model(self.state.runtime.loaded_model, fields):
+                    raise RuntimeError(f"{name} did not load again")
+            except Exception as exc:
+                self.state.add_activity("Model not loaded again", f"{name}: {exc}")
+                raise
+            finally:
+                room.fields = room.phase = None
+
+    def _clear_card(self, room: Any, name: Any) -> None:
+        """The render models leave the card first, then the idle voice model if that is not enough."""
+        from backend_service.helpers.chat_room import settle
+        from backend_service.voice_client import release_gpu_for_media
+
+        room._free_idle_media(name)  # noqa: SLF001
+        free = self._free_now()
+        if (self._empty_gb or 0.0) - free > HEADROOM_GB:
+            release_gpu_for_media()
+            settle(free, (self._empty_gb or 0.0) - free, self._free_now)
 
     def start_render(self, app_request: Any, name: str, args: dict[str, Any],
                      project_id: str | None = None, thread: str | None = None) -> tuple[str | None, str | None]:

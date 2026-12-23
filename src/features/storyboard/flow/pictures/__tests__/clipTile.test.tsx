@@ -73,6 +73,32 @@ describe("a clip on the Clips step", () => {
     expect(tile.shown().props.poster).toBeUndefined();
   });
 
+  it("asks for the small picture only near the screen", async () => {
+    media.near = false;
+    const tile = mount();
+    expect(tile.shown().type).toBe("span");
+    expect(media.asked).toEqual([]);
+    media.near = true;
+    await tile.settle();
+    expect(tile.shown().props.src).toBe("blob:media/a.png");
+  });
+
+  it("plays under the pointer, and stops at its first frame when that leaves", async () => {
+    const tile = mount();
+    tile.root().onMouseEnter();
+    await tile.settle();
+    const node = { play: vi.fn(() => Promise.resolve()), pause: vi.fn(), currentTime: 3 };
+    (tile.shown() as unknown as { ref: { current: unknown } }).ref.current = node;
+    tile.root().onMouseLeave();
+    await tile.settle();
+    expect(node.pause).toHaveBeenCalledTimes(1);
+    expect(node.currentTime).toBe(0.1);
+    tile.root().onMouseEnter();
+    await tile.settle();
+    expect(node.play).toHaveBeenCalledTimes(1);
+    expect(node.pause).toHaveBeenCalledTimes(1);
+  });
+
   it("the row gives each clip the picture it was made from, and none to a clip that is behind", () => {
     const behind = take("t2", 2, "b", "y", { settings: { clipStill: "another" } });
     const s = shot([take("t1", 1, "a", "x"), behind], { activeTake: "t1" });

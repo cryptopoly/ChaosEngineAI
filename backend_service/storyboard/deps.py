@@ -287,6 +287,17 @@ def _note_pick(project: Project, shot: Shot, take: Take) -> None:
     take.settings = {**take.settings, "stillPicked": f"{_picture_note(project, shot, take)} {project.defaults.imageModel or ''}"}
 
 
+def note_picks_again(project: Project, before: Project) -> None:
+    """After a Redo: a pick it put back is noted as things are now. Only the app wrote since that pick (a change of the
+    person's ends Redo), such as the picture model a start names in a film on Automatic."""
+    for shot in project.shots:
+        was = before.shot(shot.id)
+        for take in shot.takes:
+            old = was.take(take.id) if was is not None else None
+            if old is not None and take.settings.get("stillPicked") not in (None, old.settings.get("stillPicked")):
+                _note_pick(project, shot, take)
+
+
 def is_noted(take: Take) -> bool:
     """What the take was made for was noted when it was made, or at the first save after the update."""
     return bool((take.settings or {}).keys() & {"film", "stillFrom"})
@@ -460,6 +471,10 @@ def name_models(project: Project, named: dict[str, str]) -> None:
     if named:
         with kept_fresh(project):
             project.defaults = project.defaults.model_copy(update=named)
+        for take in (t for shot in project.shots for t in shot.takes) if "imageModel" in named else ():
+            picked = str(take.settings.get("stillPicked") or "")
+            if picked.endswith(" "):  # a pick on Automatic whose shot has other words now: Undo may put those back
+                take.settings = {**take.settings, "stillPicked": picked + named["imageModel"]}
 
 
 def clip_outdated(shot: Shot) -> bool:

@@ -216,6 +216,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **OpenAI-compatible API**: `/v1/chat/completions` no longer drops a trailing tool result, which made the model repeat the tool call.
 - **llama.cpp install**: installing llama-server from the app now turns speculative decoding on where the new binary supports it, without a restart. The install hint matches your system (no Homebrew advice on Windows or Linux).
 - **Keep going** stops with the reason when the brief's model will not load.
+- **Do the rest on an NVIDIA card**: the pictures, clips, spoken lines, sounds and music the app starts itself no longer run while the writing model fills the card. When both do not fit, the model leaves the card once, stays out for all of them, and is loaded again once, also after Stop or a failure.
 - **Clip memory on a Mac**: a clip that starts from a picture needs far more than one made from words (LTX-2.5, 5 seconds: 26 GB at 720p and 45 GB at 1080p, where the app expected 19 and 22). The fit words, the plan card and the check before a render use the measured figures.
 - **LTX-2.5 on NVIDIA**: start and end pictures are compressed at the level the model was trained on, so a clip no longer begins softer than its picture.
 - **After a crash or a forced quit** the app's LTX, mflux and music workers are ended at the next start; a clip could go on rendering with nothing to receive it.

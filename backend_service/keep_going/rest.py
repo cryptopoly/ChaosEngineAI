@@ -834,10 +834,20 @@ def _music_failed(project_id: str) -> str | None:
 FOLDER_GONE = "The film's folder cannot be found. Put it back where it was, then carry on."
 
 
+def _step_render(project: Any, step: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """The lead's call for the pictures or the clips of ``step`` (of ``plan``), for the price of the batch."""
+    if step["id"] == "pictures":
+        return "storyboard_generate", {"project_id": project.id, "what": "still", "shot_ids": step.get("shotIds")}
+    full = step.get("fullIds")  # the larger of the two batches decides
+    return "storyboard_generate", {"project_id": project.id, "what": "clip", "shot_ids": full or step.get("draftIds"),
+                                   "draft": not full}
+
+
 class RestAdapter:
     """``read`` returns the app's own next move (``act``), a stop before any nudge (``before_nudge``: done, or a step
-    that failed), or the nudge for the lead. ``busy`` holds the run while candidate pictures or a batch the owner
-    started are being made."""
+    that failed), or the nudge for the lead. An ``act`` that renders names its render in ``extra["render"]``, a Studio
+    tool and its arguments: what it costs decides whether the writer leaves the card first. ``busy`` holds the run while
+    candidate pictures or a batch the owner started are being made."""
 
     name = ADAPTER
 
@@ -889,14 +899,16 @@ class RestAdapter:
         project = store.load(project_id)
         return project, film_state(project, store.folder(project.id))
 
-    def renders_next(self, project_id: str | None) -> bool:
+    def renders_next(self, project_id: str | None, picks: bool = False) -> bool:
         """The run's next move is a render the app makes itself with no writing before it (B1525 run fix 11): a
         candidate picture for a style or a character that has words and none yet, the shot pictures once the shots are
         written (unless the shot list checks have the writer rewrite one first), the clips once the pictures are made,
         the spoken lines, the ambience or the music (B1525 fix C).
         While it is, the chat model that stepped aside for the last render stays out (``helpers.chat_room``) and the
         run goes on without waiting for it, so back-to-back renders cost one unload and one reload. Read with the
-        writer counted as loaded, and without side effects (a failure is read by the next ``read``)."""
+        writer counted as loaded, and without side effects (a failure is read by the next ``read``).
+        ``picks``: a move of the app's own that only leads to the next one counts too (a picture made is picked, the cast
+        goes into the shots), so a writer that is out for all renders in a row (``swap_run``) does not come back for it."""
         if not project_id:
             return False
         try:
@@ -910,7 +922,9 @@ class RestAdapter:
             if cast_to_write(project, writer):
                 return False
             refs = (_unpicked_styles(project) if current == "style" else []) + _cast_left(project)
-            return any(_words(r) and not r.candidates for r in refs)
+            return any(picks if r.candidates else _words(r) for r in refs)
+        if current == "shots":
+            return picks and _cast_to_tie(project)
         if current in ("pictures", "clips"):  # the app starts both itself and carries on with a paused batch (ST-4)
             from backend_service.storyboard.shot_checks import RISKY
 
@@ -979,6 +993,7 @@ class RestAdapter:
         if current in ("style", "cast"):
             own = self._reference_step(project, current)
             if own is not None:
+                base["extra"]["render"] = own.pop("render", None)
                 return View(**base, **own)
         if current == "shots" and _cast_to_tie(project):
             return View(**base, act=lambda _req: tie_cast(self.store(), project.id))
@@ -993,10 +1008,13 @@ class RestAdapter:
             own = (self._lines_step(project, steps) or self._ambience_step(project, steps)
                    or self._music_step(project, film))
             if own is not None:
+                base["extra"]["render"] = own.pop("render", None)
                 return View(**base, **own)
 
 
         if current in ("pictures", "clips") and film.batch_paused:  # Carry on: only its steps left are made (ST-4)
+            base["extra"]["render"] = ("storyboard_batch", {"action": "resume", "project_id": project.id,
+                                                            "batch_id": film.batch_paused})
             return View(**base, act=lambda req: rest_stop.resume_paused(req, self.store(), project.id, film.batch_paused))
         gone = film.files_gone() if current in ("pictures", "clips") else None
         if gone:  # a picture the person chose or their own footage is not replaced by the run (ST-7)
@@ -1015,6 +1033,7 @@ class RestAdapter:
             if error:
                 return View(**base, before_nudge=(FAILED, error))
             start = self._picture_starter if current == "pictures" else self._clip_starter
+            base["extra"]["render"] = _step_render(project, next(s for s in steps["steps"] if s["id"] == current))
             return View(**base, act=lambda req: start(req, self.store(), project.id))
         summary = self._summary(project, steps)
         return View(**base, summary=summary, next_step=self._next_step(project, film, current, jobs or [], since))
@@ -1036,7 +1055,8 @@ class RestAdapter:
             if ref.candidates:
                 return {"act": lambda _req, rid=ref.id: pick_first(self.store(), pid, rid)}
             if _words(ref):
-                return {"act": lambda req, rid=ref.id: self._starter(req, project, rid)}
+                return {"act": lambda req, rid=ref.id: self._starter(req, project, rid),
+                        "render": ("generate_image", {"model": project.defaults.imageModel})}
         return None
 
     def _write_cast(self, app_request: Any, project_id: str) -> None:
@@ -1062,7 +1082,7 @@ class RestAdapter:
         error = _lines_failed(pid)
         if error:
             return {"before_nudge": (FAILED, error)}
-        return {"act": lambda _req: self._speaker(self.store(), pid)}
+        return {"act": lambda _req: self._speaker(self.store(), pid), "render": ("speak", {})}
 
     # -- ambience beds (B1491) -----------------------------------------------------------------------------------
 
@@ -1079,7 +1099,8 @@ class RestAdapter:
         error = _ambience_failed(pid)
         if error:
             return {"before_nudge": (FAILED, error)}
-        return {"act": lambda req: self._ambience_starter(req, self.store(), pid)}
+        made = steps["steps"][-1].get("ambienceFrom") == "model"  # else cut from the clips' own sound: no model runs
+        return {"act": lambda req: self._ambience_starter(req, self.store(), pid), "render": ("make_sound", {}) if made else None}
 
     # -- the music (B1525 fix C) --------------------------------------------------------------------------------
 
@@ -1094,7 +1115,8 @@ class RestAdapter:
         error = _music_failed(pid)
         if error:
             return {"before_nudge": (FAILED, error)}
-        return {"act": lambda req: self._music_starter(req, self.store(), pid)}
+        return {"act": lambda req: self._music_starter(req, self.store(), pid),
+                "render": ("make_music", {"model": project.defaults.musicModel, "instrumental": True})}
 
     # -- the lead's part ---------------------------------------------------------------------------------------
 

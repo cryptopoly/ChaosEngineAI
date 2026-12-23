@@ -49,7 +49,8 @@ def steps_aside(state: Any, need_gb: float | None) -> bool | None:
             return None if answer == "unknown" else answer == "chat-unloads"
         ram = getattr(swap, "free_ram_gb", None)  # B1303: a CUDA host's system memory too
         choice = swap_decision("auto", job_gb=float(need_gb), free_gb=swap.free_gb(), chat_gb=chat,
-                               free_ram_gb=ram() if ram else None, chat_ram_gb=swap.chat_ram_gb() if ram else None)
+                               free_ram_gb=ram() if ram else None, chat_ram_gb=swap.chat_ram_gb() if ram else None,
+                               card_gb=swap.card_gb())
         return None if choice.why == "unknown" else choice.swap
     except Exception:  # noqa: BLE001 - unknown: the screen suggests nothing
         return None

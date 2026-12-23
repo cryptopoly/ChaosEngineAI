@@ -7,6 +7,7 @@ a stand-in behind the real reading and its real two seconds.
 
 from __future__ import annotations
 
+import threading
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -44,15 +45,18 @@ class ReadAnewTests(unittest.TestCase):
 
     def test_the_wait_until_an_unloaded_model_has_left_the_card(self) -> None:
         """It ended after two seconds without a change, and a kept figure does not change for two seconds."""
+        from backend_service.helpers.chat_room import ChatRoom
         from backend_service.keep_going.gpu_swap import AppSwap
 
         self.used = 20.0
-        state = SimpleNamespace(runtime=SimpleNamespace(loaded_model=SimpleNamespace(ref="m")),
+        state = SimpleNamespace(runtime=SimpleNamespace(loaded_model=SimpleNamespace(ref="m")), _lock=threading.RLock(),
                                 unload_model=lambda reason: setattr(self, "used", 0.0))
+        room = ChatRoom(state)
+        room.held_gb = lambda: 20.0
         seen: list[float] = []
         with mock.patch("backend_service.keep_going.gpu_swap.launch_fields", return_value={"modelRef": "m"}), \
-                mock.patch("backend_service.helpers.chat_room.for_state", return_value=SimpleNamespace(held_gb=lambda: 20.0)), \
-                mock.patch("backend_service.helpers.chat_room.settle", lambda before, share, read: seen.extend([before, read()])):
+                mock.patch("backend_service.helpers.chat_room.for_state", return_value=room), \
+                mock.patch("backend_service.helpers.chat_room.settle", lambda before, share, read: seen.extend([before, read()]) or read()):
             AppSwap(state).unload()
         self.assertEqual(seen, [4.0, 24.0])
 

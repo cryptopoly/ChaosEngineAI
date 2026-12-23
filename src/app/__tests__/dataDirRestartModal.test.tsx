@@ -5,6 +5,9 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? _k }),
 }));
 
+import source from "../DataDirRestartModal.tsx?raw";
+import imageTabs from "../ImageTabs.tsx?raw";
+import videoTabs from "../VideoTabs.tsx?raw";
 import { DataDirRestartModal } from "../DataDirRestartModal";
 
 type Props = Parameters<typeof DataDirRestartModal>[0];
@@ -40,6 +43,19 @@ describe("DataDirRestartModal", () => {
   it("says what happens to chats written before the restart (BC-13)", () => {
     expect(render()).toContain("before the restart are brought over too");
     expect(render([], ["chat-sessions.json"])).toContain("stay in the old folder. Nothing is deleted.");
+  });
+
+  it("asks before it restarts over running work, and stays open after a no", () => {
+    expect(source.indexOf("if (!(await confirmRestart())) return;")).toBeGreaterThan(-1);
+    expect(source.indexOf("if (!(await confirmRestart())) return;")).toBeLessThan(source.indexOf("setBusyAction("));
+    expect(source.indexOf("if (!(await confirmRestart())) return;")).toBeLessThan(source.lastIndexOf("setDataDirRestartPrompt(null)"));
+  });
+
+  it("so do the restarts of Image and Video Studio, their own after an install too", () => {
+    for (const tabs of [imageTabs, videoTabs]) {
+      expect(tabs.match(/onRestartServer=/g)).toHaveLength(1);
+      expect(tabs).toContain("onRestartServer={() => void confirmRestart().then((yes) => { if (yes) void handleRestartServer(); })}");
+    }
   });
 
   it("is a labelled modal dialog (B0251)", () => {

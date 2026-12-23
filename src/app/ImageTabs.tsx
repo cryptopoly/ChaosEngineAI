@@ -1,6 +1,7 @@
 import { ImageModelsPage } from "../features/images/ImageModelsPage";
 import { ImageStudioTab } from "../features/images/ImageStudioTab";
 import { ImageGalleryTab } from "../features/images/ImageGalleryTab";
+import { confirmRestart } from "../features/server/restartConfirm";
 import { useRefreshWhileOpen } from "../hooks/useRefreshWhileOpen";
 import type { AppTabContext } from "./context";
 
@@ -153,7 +154,7 @@ export function ImageStudioView({ ctx }: { ctx: AppTabContext }) {
       onCancelImageDownload={(repo) => void imgState.handleCancelImageDownload(repo)}
       onDeleteImageDownload={(repo) => void imgState.handleDeleteImageDownload(repo)}
       onOpenExternalUrl={(url) => void handleOpenExternalUrl(url)}
-      onRestartServer={() => void handleRestartServer()}
+      onRestartServer={() => void confirmRestart().then((yes) => { if (yes) void handleRestartServer(); })}
       onUseSameImageSettings={imgState.handleUseSameImageSettings}
       onVaryImageSeed={(a) => void imgState.handleVaryImageSeed(a)}
       onRevealPath={(path) => void handleRevealPath(path)}

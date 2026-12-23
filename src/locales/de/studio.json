@@ -1029,8 +1029,8 @@
       "errorDetails": "Details",
       "noFile": "Dieser Clip hat keine Datei zum Anzeigen.",
       "showFile": "Datei anzeigen",
-      "speedNeedsFfmpeg": "Das Tempo für diese Stimme braucht ffmpeg, das nicht installiert ist. Installiere es unter Einstellungen.",
-      "pitchNeedsFfmpeg": "Die Tonhöhe braucht ffmpeg, das nicht installiert ist. Installiere es unter Einstellungen.",
+      "speedNeedsFfmpeg": "Das Tempo für diese Stimme braucht ffmpeg, das nicht installiert ist. Installiere es unter Einstellungen > Beschleuniger.",
+      "pitchNeedsFfmpeg": "Die Tonhöhe braucht ffmpeg, das nicht installiert ist. Installiere es unter Einstellungen > Beschleuniger.",
       "recent": "Letzte Clips",
       "emptyTakes": null,
       "emptyRunning": null,
@@ -1049,7 +1049,8 @@
       "summaryRandomSeed": "Zufälliger Seed",
       "summaryGuidance": "Vorlage folgen {n}",
       "noVoiceYet": null,
-      "modelsNeed": "Diese Stimmen brauchen einen Mac mit Apple Silicon oder eine NVIDIA-GPU."
+      "modelsNeed": "Diese Stimmen brauchen einen Mac mit Apple Silicon oder eine NVIDIA-GPU.",
+      "needsMacOrNvidia": "Braucht einen Mac mit Apple Silicon oder eine NVIDIA-GPU."
     },
     "studio": {
       "title": "Sprachstudio",
@@ -1900,7 +1901,7 @@
       "clipSoundOn": "Der eigene Ton des Clips läuft über dem Song.",
       "clipSoundOff": "Unter dem Song stummgeschaltet.",
       "endFrame": "Endbild",
-      "endFrameHint": "Das Bild, mit dem der Clip enden soll. Nur LTX-2-Videomodelle nutzen es; die anderen bitten dich, es zu entfernen.",
+      "endFrameHint": "Das Bild, mit dem der Clip enden soll. Nur LTX-2-Modelle und MiniMax H3 nutzen es; die anderen bitten dich, es zu entfernen.",
       "endFrameAlt": "Endbild von Shot {number}",
       "endFrameChange": "Endbild ändern",
       "endFramePick": "Endbild wählen",
@@ -3008,7 +3009,6 @@
   },
   "musicUnsupported": {
     "reason": "Die Musikgenerierung braucht einen Apple-Silicon-Mac oder eine NVIDIA-GPU unter Windows oder Linux; auf diesem Computer wird nichts installiert oder heruntergeladen.",
-    "soundReason": "Soundeffekte laufen in dieser Version auf Apple-Silicon-Macs. Die Unterstützung für NVIDIA-GPUs ist geplant; für Sounds wird auf diesem Computer nichts installiert oder heruntergeladen.",
     "badge": "Auf diesem Computer noch nicht verfügbar"
   },
   "territoryGate": {
@@ -3644,7 +3644,7 @@
         "wordsAutomatic": "Automatisch: aus dem Aussehen gelesen, zum Beispiel die Stimme einer älteren Frau, leise, langsam",
         "wordsNote": "Ist {name} im Bild, spricht der Clip die Zeilen mit dieser Stimme: Alter, Akzent, Ton und Tempo.",
         "noteOffScreen": "Zeilen, die {name} außerhalb des Bildes spricht, nutzen diese Stimme.",
-        "noFit": "Keine Stimme hier klingt wie {name} ({age, select, old {ältere } other {}}{sex, select, female {Frau} male {Mann} other {Person}}), deshalb bleiben Zeilen, die {name} außerhalb des Bildes oder mit einer Stimme spricht, stumm. Wähle oben eine Stimme oder füge unter Stimme > Modelle ein Modell hinzu, das eine Stimme aus Worten macht.",
+        "noFit": "Keine Stimme hier klingt wie {name} ({age, select, old {ältere } other {}}{sex, select, female {Frau} male {Mann} other {Person}}), deshalb bleiben Zeilen, die {name} außerhalb des Bildes oder mit einer Stimme spricht, stumm. Wähle oben eine Stimme oder füge unter Sprache > Modelle ein Modell hinzu, das eine Stimme aus Worten macht.",
         "keepInClip": "Zeilen von {name} im Clip lassen",
         "designNote": "Zeilen, die {name} außerhalb des Bildes spricht, nutzen eine Stimme aus diesen Worten, zu hören, sobald sie gesprochen sind."
       }
@@ -4268,7 +4268,7 @@
         "stop": "Stopp",
         "speak": "Zeilen sprechen",
         "allLeft": "{left, plural, one {# Zeile} other {# Zeilen}} zu sprechen.",
-        "noVoice": "Keine Stimme ist bereit, die Zeilen zu sprechen. Hol dir eine unter Stimme > Modelle.",
+        "noVoice": "Keine Stimme ist bereit, die Zeilen zu sprechen. Hol dir eine unter Sprache > Modelle.",
         "noLines": "Noch kein Shot hat eine gesprochene Zeile. Schreibe Zeilen unter Shots oder füge eine aus der Stimmenbibliothek hinzu.",
         "inClip": "{n, plural, one {# Zeile wird} other {# Zeilen werden}} in den Clips von den Personen im Bild gesprochen, mit den Stimmen aus der Besetzung. Der eigene Ton dieser Clips ist der Dialog.",
         "bodyVoice": "Zeilen des Erzählers (in der Übersicht festgelegt) und von Figuren außerhalb des Bildes spricht eine Stimme: die eigene jeder Figur, festgelegt in der Besetzung."

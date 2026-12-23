@@ -24,7 +24,7 @@ export function ShotEndFrame({ project, shot, number, imageGallery, disabled, op
         <legend className="eyebrow">{t("board.editor.endFrame", { defaultValue: "End frame" })}</legend>
         <p className="muted-text">
           {t("board.editor.endFrameHint", {
-            defaultValue: "The picture the clip should finish on. Only LTX-2 video models use it; the others will ask you to remove it.",
+            defaultValue: "The picture the clip should finish on. Only LTX-2 models and MiniMax H3 use it; the others will ask you to remove it.",
           })}
         </p>
         {shot.endImage ? (

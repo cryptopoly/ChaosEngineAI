@@ -1029,8 +1029,8 @@
       "errorDetails": "Detalles",
       "noFile": "Este clip no tiene ningún archivo que mostrar.",
       "showFile": "Mostrar archivo",
-      "speedNeedsFfmpeg": "La velocidad de esta voz necesita ffmpeg, que no está instalado. Instálalo desde Preferencias.",
-      "pitchNeedsFfmpeg": "El tono necesita ffmpeg, que no está instalado. Instálalo desde Preferencias.",
+      "speedNeedsFfmpeg": "La velocidad de esta voz necesita ffmpeg, que no está instalado. Instálalo en Preferencias > Aceleradores.",
+      "pitchNeedsFfmpeg": "El tono necesita ffmpeg, que no está instalado. Instálalo en Preferencias > Aceleradores.",
       "recent": "Clips recientes",
       "emptyTakes": null,
       "emptyRunning": null,
@@ -1049,7 +1049,8 @@
       "summaryRandomSeed": "Semilla aleatoria",
       "summaryGuidance": "Seguir la muestra {n}",
       "noVoiceYet": null,
-      "modelsNeed": "Estas voces necesitan un Mac con Apple Silicon o una GPU NVIDIA."
+      "modelsNeed": "Estas voces necesitan un Mac con Apple Silicon o una GPU NVIDIA.",
+      "needsMacOrNvidia": "Necesita un Mac con Apple Silicon o una GPU NVIDIA."
     },
     "studio": {
       "title": "Estudio de voz",
@@ -1900,7 +1901,7 @@
       "clipSoundOn": "El sonido propio del clip se reproduce sobre la canción.",
       "clipSoundOff": "Silenciado bajo la canción.",
       "endFrame": "Fotograma final",
-      "endFrameHint": "La imagen con la que debe terminar el clip. Solo los modelos de video LTX-2 la usan; los demás te pedirán que la quites.",
+      "endFrameHint": "La imagen con la que debe terminar el clip. Solo los modelos LTX-2 y MiniMax H3 la usan; los demás te pedirán que la quites.",
       "endFrameAlt": "Fotograma final del plano {number}",
       "endFrameChange": "Cambiar fotograma final",
       "endFramePick": "Elegir fotograma final",
@@ -3008,7 +3009,6 @@
   },
   "musicUnsupported": {
     "reason": "La generación de música requiere un Mac con Apple Silicon o una GPU NVIDIA en Windows o Linux; no se instala ni se descarga nada en este equipo.",
-    "soundReason": "Los efectos de sonido funcionan en Mac con Apple Silicon en esta versión. Se prevé compatibilidad con GPU NVIDIA; no se instala ni se descarga nada para sonidos en este equipo.",
     "badge": "Aún no disponible en este equipo"
   },
   "territoryGate": {

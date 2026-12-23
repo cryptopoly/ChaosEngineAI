@@ -1029,8 +1029,8 @@
       "errorDetails": "詳細資料",
       "noFile": "此片段沒有可顯示的檔案。",
       "showFile": "顯示檔案",
-      "speedNeedsFfmpeg": "調整此語音的語速需要 ffmpeg，但它尚未安裝。請在「設定」中安裝。",
-      "pitchNeedsFfmpeg": "調整音高需要 ffmpeg，但它尚未安裝。請在「設定」中安裝。",
+      "speedNeedsFfmpeg": "調整此語音的語速需要 ffmpeg，但它尚未安裝。請在「偏好設定 > 加速器」中安裝。",
+      "pitchNeedsFfmpeg": "調整音高需要 ffmpeg，但它尚未安裝。請在「偏好設定 > 加速器」中安裝。",
       "recent": "最近的片段",
       "emptyTakes": null,
       "emptyRunning": null,
@@ -1049,7 +1049,8 @@
       "summaryRandomSeed": "隨機種子",
       "summaryGuidance": "緊貼範例 {n}",
       "noVoiceYet": null,
-      "modelsNeed": "這些聲音需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。"
+      "modelsNeed": "這些聲音需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。",
+      "needsMacOrNvidia": "需要搭載 Apple 晶片的 Mac 或 NVIDIA GPU。"
     },
     "studio": {
       "title": "語音工作室",
@@ -1900,7 +1901,7 @@
       "clipSoundOn": "此片段本身的聲音會蓋在歌曲之上播放。",
       "clipSoundOff": "歌曲播放時靜音。",
       "endFrame": "結尾幀",
-      "endFrameHint": "片段應當結束在的畫面。只有 LTX-2 影片模型會用到它；其他模型會請你把它移除。",
+      "endFrameHint": "片段應當結束在的畫面。只有 LTX-2 模型和 MiniMax H3 會用到它；其他模型會請你把它移除。",
       "endFrameAlt": "鏡頭 {number} 的結尾幀",
       "endFrameChange": "更換結尾幀",
       "endFramePick": "選擇結尾幀",
@@ -3008,7 +3009,6 @@
   },
   "musicUnsupported": {
     "reason": "音樂生成需要 Apple Silicon Mac,或 Windows 或 Linux 上的 NVIDIA GPU;此電腦上不會安裝或下載任何內容。",
-    "soundReason": "此版本的音效僅能在 Apple Silicon Mac 上執行。NVIDIA GPU 支援已在規劃中;此電腦上不會為音效安裝或下載任何內容。",
     "badge": "此電腦目前尚無法使用"
   },
   "territoryGate": {
@@ -3756,7 +3756,7 @@
       "toOverview": "前往概覽",
       "redo": "重寫所有鏡頭",
       "noWriterLoaded": "尚未載入聊天模型。在此步驟頂端載入一個，編劇即可開始寫。",
-      "noWriterInstalled": "尚未安裝聊天模型。在「聊天 > 模型」中取得一個，編劇即可開始寫。",
+      "noWriterInstalled": "尚未安裝聊天模型。在「對話 > 模型」中取得一個，編劇即可開始寫。",
       "fromShot": "接續鏡頭 {n}",
       "uncast": "{names} 出現在 {n} 個鏡頭裡，但不在角色裡，所以不同鏡頭裡的臉可能會變。",
       "uncastAdd": "{count, plural, other {加入角色}}",
@@ -4268,7 +4268,7 @@
         "stop": "停止",
         "speak": "說出台詞",
         "allLeft": "還有 {left, plural, other {# 句台詞}}要說。",
-        "noVoice": "沒有可以說台詞的聲音。請在 聲音 > 模型 中取得一個。",
+        "noVoice": "沒有可以說台詞的聲音。請在「語音 > 模型」中取得一個。",
         "noLines": "還沒有鏡頭有台詞。在鏡頭中寫台詞,或從聲音庫新增一句。",
         "inClip": "{n} 句台詞由畫面中的人物在片段裡說出，使用角色中設定的聲音。這些片段本身的聲音就是對白。",
         "bodyVoice": "旁白（在概覽中設定）和畫面外角色的台詞由語音朗讀：每個角色用自己的聲音，在角色中設定。"

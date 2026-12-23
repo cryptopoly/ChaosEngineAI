@@ -1029,8 +1029,8 @@
       "errorDetails": "세부 정보",
       "noFile": "이 클립에는 표시할 파일이 없습니다.",
       "showFile": "파일 보기",
-      "speedNeedsFfmpeg": "이 음성의 속도를 바꾸려면 ffmpeg가 필요하지만 설치되어 있지 않습니다. 설정에서 설치하세요.",
-      "pitchNeedsFfmpeg": "음높이를 바꾸려면 ffmpeg가 필요하지만 설치되어 있지 않습니다. 설정에서 설치하세요.",
+      "speedNeedsFfmpeg": "이 음성의 속도를 바꾸려면 ffmpeg가 필요하지만 설치되어 있지 않습니다. 환경설정 > 가속기에서 설치하세요.",
+      "pitchNeedsFfmpeg": "음높이를 바꾸려면 ffmpeg가 필요하지만 설치되어 있지 않습니다. 환경설정 > 가속기에서 설치하세요.",
       "recent": "최근 클립",
       "emptyTakes": null,
       "emptyRunning": null,
@@ -1049,7 +1049,8 @@
       "summaryRandomSeed": "무작위 시드",
       "summaryGuidance": "샘플 따르기 {n}",
       "noVoiceYet": null,
-      "modelsNeed": "이 음성에는 Apple Silicon Mac 또는 NVIDIA GPU가 필요합니다."
+      "modelsNeed": "이 음성에는 Apple Silicon Mac 또는 NVIDIA GPU가 필요합니다.",
+      "needsMacOrNvidia": "Apple Silicon Mac 또는 NVIDIA GPU가 필요합니다."
     },
     "studio": {
       "title": "음성 스튜디오",
@@ -1900,7 +1901,7 @@
       "clipSoundOn": "이 클립의 소리가 노래 위에 재생됩니다.",
       "clipSoundOff": "노래 아래에서 음소거됩니다.",
       "endFrame": "마지막 프레임",
-      "endFrameHint": "클립이 끝나야 하는 이미지입니다. LTX-2 비디오 모델만 사용하며, 다른 모델은 제거하라고 안내합니다.",
+      "endFrameHint": "클립이 끝나야 하는 이미지입니다. LTX-2 모델과 MiniMax H3만 사용하며, 다른 모델은 제거하라고 안내합니다.",
       "endFrameAlt": "컷 {number}의 마지막 프레임",
       "endFrameChange": "마지막 프레임 변경",
       "endFramePick": "마지막 프레임 선택",
@@ -3008,7 +3009,6 @@
   },
   "musicUnsupported": {
     "reason": "음악 생성에는 Apple Silicon Mac 또는 Windows/Linux의 NVIDIA GPU가 필요하며, 이 컴퓨터에는 아무것도 설치하거나 내려받지 않습니다.",
-    "soundReason": "이 버전에서 효과음은 Apple Silicon Mac에서 실행됩니다. NVIDIA GPU 지원은 계획 중이며, 이 컴퓨터에는 효과음을 위해 아무것도 설치하거나 내려받지 않습니다.",
     "badge": "아직 이 컴퓨터에서 사용할 수 없음"
   },
   "territoryGate": {

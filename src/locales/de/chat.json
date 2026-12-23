@@ -617,7 +617,7 @@
     "button": "Stimme",
     "change": "Ändern",
     "fix": "Fehlendes installieren",
-    "noRuntime": "Stimme im Chat braucht die Stimm-Laufzeit. Installiere sie einmal unter Stimme > Modelle.",
+    "noRuntime": "Stimme im Chat braucht die Stimm-Laufzeit. Installiere sie einmal unter Sprache > Modelle.",
     "sameAsChat": "(wie im Chat)",
     "title": "Stimme im Chat: welche Stimme liest, anruft und diktiert",
     "noFallback": "Nicht festgelegt",

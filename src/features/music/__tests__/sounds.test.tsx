@@ -411,13 +411,12 @@ describe("Music and Audio Models with the Sounds row", () => {
     expect(html).not.toContain("Install the sounds pack");
   });
 
-  it("on an NVIDIA host (FU-139) music rows stay open and only the sound row says why it cannot run", () => {
+  it("where music runs and the sounds pack does not, only the sound row says why it cannot run", () => {
     acceptLicence();
-    const soundReason =
-      "Sound effects run on Apple Silicon Macs in this version. NVIDIA GPU support is planned; nothing is installed or downloaded for sounds on this computer.";
+    const soundReason = "The sounds pack cannot run on this computer.";
     const cuda = runtime({
       lane: "cuda",
-      sound: { lane: "unsupported", unavailableReason: soundReason, unavailableCode: "music.soundUnsupportedPlatform", installed: false, engine: "stableaudio", workerRunning: false, loadedModel: null, install: IDLE_JOB },
+      sound: { lane: "unsupported", unavailableReason: soundReason, unavailableCode: null, installed: false, engine: "stableaudio", workerRunning: false, loadedModel: null, install: IDLE_JOB },
     });
     const html = page(fakeMusic(soundVariant(), { runtime: cuda }));
     expect(html).not.toContain("Music needs an Apple Silicon Mac");

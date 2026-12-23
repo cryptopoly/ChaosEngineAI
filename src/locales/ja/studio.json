@@ -1029,8 +1029,8 @@
       "errorDetails": "詳細",
       "noFile": "このクリップには表示できるファイルがありません。",
       "showFile": "ファイルを表示",
-      "speedNeedsFfmpeg": "このボイスの速度を変えるには ffmpeg が必要ですが、インストールされていません。設定からインストールしてください。",
-      "pitchNeedsFfmpeg": "ピッチを変えるには ffmpeg が必要ですが、インストールされていません。設定からインストールしてください。",
+      "speedNeedsFfmpeg": "このボイスの速度を変えるには ffmpeg が必要ですが、インストールされていません。設定 > アクセラレータでインストールしてください。",
+      "pitchNeedsFfmpeg": "ピッチを変えるには ffmpeg が必要ですが、インストールされていません。設定 > アクセラレータでインストールしてください。",
       "recent": "最近のクリップ",
       "emptyTakes": null,
       "emptyRunning": null,
@@ -1049,7 +1049,8 @@
       "summaryRandomSeed": "ランダムシード",
       "summaryGuidance": "サンプルに忠実 {n}",
       "noVoiceYet": null,
-      "modelsNeed": "これらの音声には、Apple シリコンの Mac または NVIDIA GPU が必要です。"
+      "modelsNeed": "これらの音声には、Apple シリコンの Mac または NVIDIA GPU が必要です。",
+      "needsMacOrNvidia": "Apple シリコンの Mac または NVIDIA GPU が必要です。"
     },
     "studio": {
       "title": "音声スタジオ",
@@ -1900,7 +1901,7 @@
       "clipSoundOn": "このクリップ自身の音が、曲に重ねて再生されます。",
       "clipSoundOff": "曲の再生中はミュートされます。",
       "endFrame": "終了フレーム",
-      "endFrameHint": "クリップの最後に映したい画像です。使えるのは LTX-2 の動画モデルだけで、ほかのモデルでは削除するよう求められます。",
+      "endFrameHint": "クリップの最後に映したい画像です。使えるのは LTX-2 のモデルと MiniMax H3 だけで、ほかのモデルでは削除するよう求められます。",
       "endFrameAlt": "ショット {number} の終了フレーム",
       "endFrameChange": "終了フレームを変更",
       "endFramePick": "終了フレームを選ぶ",
@@ -3008,7 +3009,6 @@
   },
   "musicUnsupported": {
     "reason": "音楽生成には、Apple Silicon Mac、または Windows か Linux 上の NVIDIA GPU が必要です。このコンピューターには何もインストールもダウンロードもされません。",
-    "soundReason": "このバージョンでは、サウンドエフェクトは Apple Silicon Mac で動作します。NVIDIA GPU への対応は予定されています。このコンピューターにはサウンド用の何もインストールもダウンロードもされません。",
     "badge": "このコンピューターではまだ利用できません"
   },
   "territoryGate": {
@@ -4268,7 +4268,7 @@
         "stop": "停止",
         "speak": "セリフを話す",
         "allLeft": "話すセリフが{left, plural, other {#件}}あります。",
-        "noVoice": "セリフを話せるボイスがありません。ボイス > モデルで入手してください。",
+        "noVoice": "セリフを話せるボイスがありません。音声 > モデルで入手してください。",
         "noLines": "まだセリフのあるショットがありません。ショットでセリフを書くか、ボイスライブラリから追加してください。",
         "inClip": "{n} 本のセリフは、画面に映っている人物がキャストで設定した声でクリップ内で話します。これらのクリップ自体の音声がダイアログです。",
         "bodyVoice": "ナレーター（概要で設定）と画面外の人物のセリフは音声で読み上げます。各人物の声はキャストで設定します。"

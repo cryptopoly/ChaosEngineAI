@@ -1029,8 +1029,8 @@
       "errorDetails": "Détails",
       "noFile": "Ce clip n'a aucun fichier à afficher.",
       "showFile": "Afficher le fichier",
-      "speedNeedsFfmpeg": "La vitesse de cette voix nécessite ffmpeg, qui n'est pas installé. Installez-le depuis les Préférences.",
-      "pitchNeedsFfmpeg": "La hauteur nécessite ffmpeg, qui n'est pas installé. Installez-le depuis les Préférences.",
+      "speedNeedsFfmpeg": "La vitesse de cette voix nécessite ffmpeg, qui n'est pas installé. Installez-le dans Préférences > Accélérateurs.",
+      "pitchNeedsFfmpeg": "La hauteur nécessite ffmpeg, qui n'est pas installé. Installez-le dans Préférences > Accélérateurs.",
       "recent": "Clips récents",
       "emptyTakes": null,
       "emptyRunning": null,
@@ -1049,7 +1049,8 @@
       "summaryRandomSeed": "Graine aléatoire",
       "summaryGuidance": "Fidélité à l'échantillon {n}",
       "noVoiceYet": null,
-      "modelsNeed": "Ces voix demandent un Mac Apple Silicon ou un GPU NVIDIA."
+      "modelsNeed": "Ces voix demandent un Mac Apple Silicon ou un GPU NVIDIA.",
+      "needsMacOrNvidia": "Demande un Mac Apple Silicon ou un GPU NVIDIA."
     },
     "studio": {
       "title": "Studio vocal",
@@ -1900,7 +1901,7 @@
       "clipSoundOn": "Le son propre du clip est lu par-dessus la chanson.",
       "clipSoundOff": "Coupé sous la chanson.",
       "endFrame": "Image de fin",
-      "endFrameHint": "L'image sur laquelle le clip doit se terminer. Seuls les modèles vidéo LTX-2 l'utilisent ; les autres vous demanderont de la retirer.",
+      "endFrameHint": "L'image sur laquelle le clip doit se terminer. Seuls les modèles LTX-2 et MiniMax H3 l'utilisent ; les autres vous demanderont de la retirer.",
       "endFrameAlt": "Image de fin du plan {number}",
       "endFrameChange": "Changer l'image de fin",
       "endFramePick": "Choisir l'image de fin",
@@ -3008,7 +3009,6 @@
   },
   "musicUnsupported": {
     "reason": "La génération de musique nécessite un Mac Apple Silicon ou un GPU NVIDIA sous Windows ou Linux ; rien n'est installé ni téléchargé sur cet ordinateur.",
-    "soundReason": "Les effets sonores fonctionnent sur les Mac Apple Silicon dans cette version. La prise en charge des GPU NVIDIA est prévue ; rien n'est installé ni téléchargé pour les sons sur cet ordinateur.",
     "badge": "Non disponible sur cet ordinateur pour l'instant"
   },
   "territoryGate": {
@@ -3756,7 +3756,7 @@
       "toOverview": "Aller à Aperçu",
       "redo": "Réécrire tous les plans",
       "noWriterLoaded": "Aucun modèle de chat n'est chargé. Chargez-en un en haut de cette étape et le scénariste pourra écrire.",
-      "noWriterInstalled": "Aucun modèle de chat n'est installé. Obtenez-en un dans Chat > Modèles et le scénariste pourra écrire.",
+      "noWriterInstalled": "Aucun modèle de chat n'est installé. Obtenez-en un dans Discussion > Modèles et le scénariste pourra écrire.",
       "fromShot": "Suite du plan {n}",
       "uncast": "{names} {count, plural, one {est nommé dans {n, plural, one {# plan} other {# plans}} et n’est pas dans la distribution} other {sont nommés dans {n, plural, one {# plan} other {# plans}} et ne sont pas dans la distribution}}, un visage peut donc changer d’un plan à l’autre.",
       "uncastAdd": "{count, plural, one {Ajouter {names} à la distribution} other {Les ajouter à la distribution}}",

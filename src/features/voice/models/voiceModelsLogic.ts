@@ -42,7 +42,7 @@ export function speechGpuAddonText(t: T = tStudio): string {
 
 /**
  * Why a row cannot run here: the GPU's memory or age (the backend sends the numbers), the missing speech GPU add-on
- * for a GPU row on a PC, else the Apple-only note.
+ * for a GPU row on a PC, the missing GPU itself, else the Apple-only note.
  */
 export function unsupportedModelText(
   row: Pick<VoiceModelRow, "unsupportedFacts" | "lanes">,
@@ -64,7 +64,12 @@ export function unsupportedModelText(
       defaultValue: "Needs an NVIDIA GPU of compute capability {need} or newer; this one is {have}.",
     });
   }
-  if ((row.lanes ?? []).includes("cuda") && speechGpuAddonMissing(runtime)) return speechGpuAddonText(t);
+  if ((row.lanes ?? []).includes("cuda")) {
+    // Every GPU row has a twin that runs on a Mac.
+    return speechGpuAddonMissing(runtime)
+      ? speechGpuAddonText(t)
+      : t("voice.speak.needsMacOrNvidia", { defaultValue: "Needs an Apple Silicon Mac or an NVIDIA GPU." });
+  }
   return t("voice.speak.appleOnly", { defaultValue: "Apple Silicon Macs only for now." });
 }
 

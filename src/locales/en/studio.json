@@ -1029,8 +1029,8 @@
       "errorDetails": "Details",
       "noFile": "This clip has no file to show.",
       "showFile": "Show file",
-      "speedNeedsFfmpeg": "Speed for this voice needs ffmpeg, which is not installed. Install it from Settings.",
-      "pitchNeedsFfmpeg": "Pitch needs ffmpeg, which is not installed. Install it from Settings.",
+      "speedNeedsFfmpeg": "Speed for this voice needs ffmpeg, which is not installed. Install it under Settings > Accelerators.",
+      "pitchNeedsFfmpeg": "Pitch needs ffmpeg, which is not installed. Install it under Settings > Accelerators.",
       "recent": "Recent clips",
       "emptyTakes": "Your clips show here. Type some text and press Generate audio; every clip is also saved to the Library.",
       "emptyRunning": "Your clip shows here when it is done.",
@@ -1049,7 +1049,8 @@
       "summaryRandomSeed": "Random seed",
       "summaryGuidance": "Follow sample {n}",
       "noVoiceYet": "No voice can speak yet: the quick voices were left out of Voice setup and no natural voice model is downloaded. Download a natural voice model, or tick Quick voices under Voice setup > Choose parts (about 330 MB).",
-      "modelsNeed": "These voices need an Apple Silicon Mac or an NVIDIA GPU."
+      "modelsNeed": "These voices need an Apple Silicon Mac or an NVIDIA GPU.",
+      "needsMacOrNvidia": "Needs an Apple Silicon Mac or an NVIDIA GPU."
     },
     "studio": {
       "title": "Voice Studio",
@@ -1900,7 +1901,7 @@
       "clipSoundOn": "This clip's own sound plays over the song.",
       "clipSoundOff": "Muted under the song.",
       "endFrame": "End frame",
-      "endFrameHint": "The picture the clip should finish on. Only LTX-2 video models use it; the others will ask you to remove it.",
+      "endFrameHint": "The picture the clip should finish on. Only LTX-2 models and MiniMax H3 use it; the others will ask you to remove it.",
       "endFrameAlt": "End frame of shot {number}",
       "endFrameChange": "Change end frame",
       "endFramePick": "Choose end frame",
@@ -3008,7 +3009,6 @@
   },
   "musicUnsupported": {
     "reason": "Music generation needs an Apple Silicon Mac or an NVIDIA GPU on Windows or Linux; nothing is installed or downloaded on this computer.",
-    "soundReason": "Sound effects run on Apple Silicon Macs in this version. NVIDIA GPU support is planned; nothing is installed or downloaded for sounds on this computer.",
     "badge": "Not available on this computer yet"
   },
   "territoryGate": {

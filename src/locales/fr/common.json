@@ -217,7 +217,7 @@
       "music": "Moteur musique occupé : {detail}",
       "musicBare": "Moteur musique occupé"
     },
-    "apiKeyAgentNote": "Les agents utilisent un jeton distinct, réglé dans Réglages > Intégrations > Accès des agents.",
+    "apiKeyAgentNote": "Les agents utilisent un jeton distinct, réglé dans Préférences > Intégrations > Accès des agents.",
     "lanWarning": {
       "title": "Ouvert à votre réseau",
       "body": "Toute personne de votre réseau qui a la clé API peut utiliser ce serveur : discuter avec vos modèles, les charger et les décharger, et créer des fichiers sur cet ordinateur. Ne partagez la clé qu'avec des personnes de confiance.",

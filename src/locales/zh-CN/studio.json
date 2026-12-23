@@ -1029,8 +1029,8 @@
       "errorDetails": "详情",
       "noFile": "此片段没有可显示的文件。",
       "showFile": "显示文件",
-      "speedNeedsFfmpeg": "调整此语音的语速需要 ffmpeg，但它尚未安装。请在“设置”中安装。",
-      "pitchNeedsFfmpeg": "调整音高需要 ffmpeg，但它尚未安装。请在“设置”中安装。",
+      "speedNeedsFfmpeg": "调整此语音的语速需要 ffmpeg，但它尚未安装。请在“首选项 > 加速器”中安装。",
+      "pitchNeedsFfmpeg": "调整音高需要 ffmpeg，但它尚未安装。请在“首选项 > 加速器”中安装。",
       "recent": "最近的片段",
       "emptyTakes": null,
       "emptyRunning": null,
@@ -1049,7 +1049,8 @@
       "summaryRandomSeed": "随机种子",
       "summaryGuidance": "紧贴样本 {n}",
       "noVoiceYet": null,
-      "modelsNeed": "这些声音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。"
+      "modelsNeed": "这些声音需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。",
+      "needsMacOrNvidia": "需要搭载 Apple 芯片的 Mac 或 NVIDIA GPU。"
     },
     "studio": {
       "title": "语音工作室",
@@ -1900,7 +1901,7 @@
       "clipSoundOn": "此片段自带的声音会盖在歌曲之上播放。",
       "clipSoundOff": "歌曲播放时静音。",
       "endFrame": "结束帧",
-      "endFrameHint": "片段应当结束在的画面。只有 LTX-2 视频模型会用到它；其他模型会提示你把它移除。",
+      "endFrameHint": "片段应当结束在的画面。只有 LTX-2 模型和 MiniMax H3 会用到它；其他模型会提示你把它移除。",
       "endFrameAlt": "镜头 {number} 的结束帧",
       "endFrameChange": "更换结束帧",
       "endFramePick": "选择结束帧",
@@ -3008,7 +3009,6 @@
   },
   "musicUnsupported": {
     "reason": "音乐生成需要 Apple Silicon Mac，或 Windows、Linux 上的 NVIDIA GPU；本机不会安装或下载任何内容。",
-    "soundReason": "此版本中音效在 Apple Silicon Mac 上运行。NVIDIA GPU 支持已在计划中；本机不会为音效安装或下载任何内容。",
     "badge": "此电脑暂不可用"
   },
   "territoryGate": {
@@ -3756,7 +3756,7 @@
       "toOverview": "前往概览",
       "redo": "重写所有镜头",
       "noWriterLoaded": "尚未加载聊天模型。在此步骤顶部加载一个，编剧即可开始写。",
-      "noWriterInstalled": "尚未安装聊天模型。在“聊天 > 模型”中获取一个，编剧即可开始写。",
+      "noWriterInstalled": "尚未安装聊天模型。在“对话 > 模型”中获取一个，编剧即可开始写。",
       "fromShot": "接续镜头 {n}",
       "uncast": "{names} 出现在 {n} 个镜头里，但不在角色里，所以不同镜头里的脸可能会变。",
       "uncastAdd": "{count, plural, other {加入角色}}",
@@ -4268,7 +4268,7 @@
         "stop": "停止",
         "speak": "说出台词",
         "allLeft": "还有 {left, plural, other {# 句台词}}要说。",
-        "noVoice": "没有可以说台词的声音。请在 声音 > 模型 中获取一个。",
+        "noVoice": "没有可以说台词的声音。请在“语音 > 模型”中获取一个。",
         "noLines": "还没有镜头有台词。在镜头中写台词,或从声音库添加一句。",
         "inClip": "{n} 句台词由画面中的人物在片段里说出，使用角色中设定的声音。这些片段自身的声音就是对白。",
         "bodyVoice": "旁白（在概览中设定）和画面外角色的台词由语音朗读：每个角色用自己的声音，在角色中设定。"

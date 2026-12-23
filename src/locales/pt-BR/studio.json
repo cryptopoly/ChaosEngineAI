@@ -1029,8 +1029,8 @@
       "errorDetails": "Detalhes",
       "noFile": "Este clipe não tem arquivo para mostrar.",
       "showFile": "Mostrar arquivo",
-      "speedNeedsFfmpeg": "A velocidade desta voz precisa do ffmpeg, que não está instalado. Instale-o em Configurações.",
-      "pitchNeedsFfmpeg": "O tom precisa do ffmpeg, que não está instalado. Instale-o em Configurações.",
+      "speedNeedsFfmpeg": "A velocidade desta voz precisa do ffmpeg, que não está instalado. Instale-o em Preferências > Aceleradores.",
+      "pitchNeedsFfmpeg": "O tom precisa do ffmpeg, que não está instalado. Instale-o em Preferências > Aceleradores.",
       "recent": "Clipes recentes",
       "emptyTakes": null,
       "emptyRunning": null,
@@ -1049,7 +1049,8 @@
       "summaryRandomSeed": "Seed aleatória",
       "summaryGuidance": "Seguir a amostra {n}",
       "noVoiceYet": null,
-      "modelsNeed": "Estas vozes precisam de um Mac com Apple Silicon ou de uma GPU NVIDIA."
+      "modelsNeed": "Estas vozes precisam de um Mac com Apple Silicon ou de uma GPU NVIDIA.",
+      "needsMacOrNvidia": "Precisa de um Mac com Apple Silicon ou de uma GPU NVIDIA."
     },
     "studio": {
       "title": "Estúdio de voz",
@@ -1900,7 +1901,7 @@
       "clipSoundOn": "O som do próprio clipe toca por cima da música.",
       "clipSoundOff": "Sem som sob a música.",
       "endFrame": "Quadro final",
-      "endFrameHint": "A imagem em que o clipe deve terminar. Só os modelos de vídeo LTX-2 a usam; os outros pedirão que você a remova.",
+      "endFrameHint": "A imagem em que o clipe deve terminar. Só os modelos LTX-2 e o MiniMax H3 a usam; os outros pedirão que você a remova.",
       "endFrameAlt": "Quadro final do plano {number}",
       "endFrameChange": "Trocar quadro final",
       "endFramePick": "Escolher quadro final",
@@ -3008,7 +3009,6 @@
   },
   "musicUnsupported": {
     "reason": "A geração de música requer um Mac com Apple Silicon ou uma GPU NVIDIA no Windows ou Linux; nada é instalado ou baixado neste computador.",
-    "soundReason": "Os efeitos sonoros rodam em Macs com Apple Silicon nesta versão. O suporte a GPUs NVIDIA está planejado; nada é instalado ou baixado para sons neste computador.",
     "badge": "Ainda não disponível neste computador"
   },
   "territoryGate": {

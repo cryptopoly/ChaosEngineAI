@@ -217,7 +217,7 @@
       "music": "Musik-Engine belegt: {detail}",
       "musicBare": "Musik-Engine belegt"
     },
-    "apiKeyAgentNote": "Agenten nutzen ein eigenes Token, festgelegt unter Einstellungen > Integrationen > Agentenzugriff.",
+    "apiKeyAgentNote": "Agenten nutzen ein eigenes Token, festgelegt unter Einstellungen > Integrationen > Agent-Zugriff.",
     "lanWarning": {
       "title": "Für dein Netzwerk offen",
       "body": "Jeder in deinem Netzwerk, der den API-Schlüssel hat, kann diesen Server nutzen: mit deinen Modellen chatten, sie laden und entladen und Dateien auf diesem Computer erstellen. Gib den Schlüssel nur Personen, denen du vertraust.",

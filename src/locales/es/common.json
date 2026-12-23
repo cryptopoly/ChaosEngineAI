@@ -217,7 +217,7 @@
       "music": "Motor de música ocupado: {detail}",
       "musicBare": "Motor de música ocupado"
     },
-    "apiKeyAgentNote": "Los agentes usan un token aparte, que se fija en Ajustes > Integraciones > Acceso de agentes.",
+    "apiKeyAgentNote": "Los agentes usan un token aparte, que se fija en Preferencias > Integraciones > Acceso de agentes.",
     "lanWarning": {
       "title": "Abierto a tu red",
       "body": "Cualquiera en tu red que tenga la clave API puede usar este servidor: chatear con tus modelos, cargarlos y descargarlos, y crear archivos en este ordenador. Comparte la clave solo con personas de confianza.",

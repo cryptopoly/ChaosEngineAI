@@ -1049,7 +1049,8 @@
       "summaryRandomSeed": null,
       "summaryGuidance": null,
       "noVoiceYet": null,
-      "modelsNeed": null
+      "modelsNeed": null,
+      "needsMacOrNvidia": null
     },
     "studio": {
       "title": "ghogh vumpa'",
@@ -3008,7 +3009,6 @@
   },
   "musicUnsupported": {
     "reason": null,
-    "soundReason": null,
     "badge": null
   },
   "territoryGate": {

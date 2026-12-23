@@ -9,8 +9,10 @@ import http.client
 import io
 import json
 import os
+import sys
 import tempfile
 import threading
+import time
 import unittest
 import zipfile
 from pathlib import Path
@@ -18,6 +20,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
+import psutil
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -272,6 +275,42 @@ class RunWatchdogTests(unittest.TestCase):
         self.assertLess(time.monotonic() - started, 20)
         self.assertIn("timed out", str(ctx.exception))
         self.assertIsNone(quality_addon._JOB.process)
+
+    # Its child has the same output open, so that stays open when only the command is ended.
+    WITH_A_CHILD = ("import subprocess, sys, time; child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)']);"
+                    "print('child', child.pid, flush=True); time.sleep(600)")
+
+    def _run_with_a_child(self, stop, **options):
+        """``_run`` of a command that has started a program of its own, ended by ``stop``: what it raised."""
+        ended = []
+
+        def run():
+            try:
+                quality_addon._run([sys.executable, "-c", self.WITH_A_CHILD], **options)
+            except Exception as exc:  # noqa: BLE001 - what the test asks for
+                ended.append(exc)
+
+        with mock.patch.object(quality_addon, "_JOB", quality_addon._Job()) as job:
+            thread = threading.Thread(target=run, daemon=True)
+            thread.start()
+            until = time.monotonic() + 60
+            while time.monotonic() < until and not any(line.startswith("child ") for line in job.log):
+                time.sleep(0.02)
+            child = psutil.Process(int(job.log[-1].split()[1]))
+            self.addCleanup(lambda: child.is_running() and child.kill())
+            stop()
+            thread.join(60)
+            self.assertFalse(thread.is_alive(), "the install waits for a program its command had started")
+            self.assertIn(child, psutil.wait_procs([child], timeout=60)[0])
+        return ended[0]
+
+    def test_a_cancel_also_stops_what_the_command_started(self):
+        self.assertIsInstance(self._run_with_a_child(quality_addon.cancel_install), quality_addon.InstallCancelled)
+
+    def test_the_timeout_also_stops_what_the_command_started(self):
+        expire = []
+        with mock.patch.object(quality_addon.threading, "Timer", lambda _seconds, action: expire.append(action) or mock.Mock()):
+            self.assertIn("timed out", str(self._run_with_a_child(lambda: expire[0]())))
 
     def test_a_quick_command_returns_its_output(self):
         import sys

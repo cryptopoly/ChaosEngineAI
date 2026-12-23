@@ -42,6 +42,7 @@ from typing import Any, Callable
 from backend_service.catalog.video_upscale_models import QUALITY_MODEL_ID, find_quality_model, hf_file_url
 from backend_service.helpers.atomic_file import when_free, write_atomic
 from backend_service.helpers.pack_install_job import reported_versions
+from backend_service.helpers.stop_on_cancel import KILL_AFTER_S, children_of, stop_process
 
 FLASHVSR_REPO = "https://github.com/OpenImagingLab/FlashVSR_Plus"
 FLASHVSR_REF = "b515ffc6dba57fdc9ad84c66cadd87d05f27590a"
@@ -513,10 +514,13 @@ def start_install(runner: Callable[[], None] | None = None) -> dict[str, Any]:
 
 def cancel_install() -> dict[str, Any]:
     _JOB.cancel.set()
-    process = _JOB.process
-    if process is not None and process.poll() is None:
-        process.terminate()
+    _stop(_JOB.process)
     return _JOB.to_dict()
+
+
+def _stop(process: subprocess.Popen | None) -> None:
+    """With what the command started: that has the command's output open too, and ``_run`` reads it to its end."""
+    stop_process(process, wait_s=KILL_AFTER_S, children=children_of(process))
 
 
 def _child_env() -> dict[str, str]:
@@ -541,8 +545,7 @@ def _run(command: list[str], timeout: float = _PIP_TIMEOUT_S) -> str:
 
     def _expire() -> None:
         timed_out.set()
-        if process.poll() is None:
-            process.kill()
+        _stop(process)
 
     watchdog = threading.Timer(timeout, _expire)
     watchdog.daemon = True

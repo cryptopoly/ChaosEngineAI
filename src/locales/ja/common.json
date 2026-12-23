@@ -1725,5 +1725,31 @@
     "manyChats": "チャットが {count, number} 件あります。約 1,000 件を超えると、アプリの動作が遅くなります。アプリがチャットを勝手に削除することはありません。不要なものを削除すると速くなります。",
     "oldModels": "モデルは移動されましたが、古いコピーの削除中にアプリが終了しました。残っているコピーはもうアプリでは使われません。次のフォルダーに残っています:",
     "titleOldModels": "モデルの古いコピーが残っています"
+  },
+  "actionErrors": {
+    "folderPathFirst": "追加する前にディレクトリのパスを入力してください。",
+    "serverStop": "API サービスを停止できませんでした。",
+    "serverRestart": "API サービスを再起動できませんでした。",
+    "serverNotBack": "API サービスが復帰しませんでした。",
+    "serverStopped": "サーバーは停止しました。手動で再起動すると再接続します。",
+    "noInstaller": "{name} 用のインストーラーは設定されていません。",
+    "turboBuild": "llama-server-turbo のビルドに失敗しました: {reason}",
+    "openFolder": "ファイルの場所を開けませんでした。手動で開いてください: {path}",
+    "openFile": "ファイルを開けませんでした。このパスを手動で開いてください: {path}",
+    "openLink": "リンクを開けませんでした。この URL を手動で開いてください: {url}",
+    "modelLoad": "{name} を読み込めませんでした: {reason}",
+    "modelLoadNoReason": "モデルを読み込めませんでした。詳しくはサーバーのログを確認してください。",
+    "unknown": "不明なエラー",
+    "benchmarkModelFirst": "ベンチマークを実行する前にモデルを選択してください。",
+    "benchmarkRun": "ベンチマークを実行できませんでした。",
+    "benchmarkDelete": "ベンチマークの実行を削除できませんでした。",
+    "rebuild": "再ビルドに失敗しました（終了コード {code}）。下の出力を確認してください。",
+    "rebuildStart": "再ビルドを開始できませんでした。",
+    "conversionCancel": "変換をキャンセルできませんでした。",
+    "processStop": "そのプロセスを停止できませんでした。",
+    "processesStop": "待機中のプロセスを停止できませんでした。",
+    "download": "ダウンロードに失敗しました",
+    "downloadPause": "ダウンロードを一時停止できませんでした",
+    "downloadDelete": "ダウンロードを削除できませんでした"
   }
 }

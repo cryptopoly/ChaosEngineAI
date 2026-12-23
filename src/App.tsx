@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -802,7 +803,7 @@ export default function App() {
     try {
       await cancelConversion();
     } catch (cancelError) {
-      setError(cancelError instanceof Error ? cancelError.message : "Could not cancel the conversion.");
+      setError(cancelError instanceof Error ? cancelError.message : i18next.t("common:actionErrors.conversionCancel", { defaultValue: "Could not cancel the conversion." }));
     }
   }
 

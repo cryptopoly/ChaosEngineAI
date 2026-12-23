@@ -4697,7 +4697,19 @@
     "runTooLarge": "Diese Einstellungen brauchen etwa {peak} GB, und ein Modell kann hier etwa {free} GB nutzen. Der Lauf schlägt wahrscheinlich fehl; bei seiner empfohlenen Größe braucht dieses Modell etwa {need} GB.",
     "overTotal": "Dieses Modell braucht etwa {need} GB, mehr als der gesamte Arbeitsspeicher dieses Computers. Es kann hier nicht laufen. Wähle ein kleineres Modell.",
     "systemMemory": "Dieses Modell braucht auf dem Weg zur Grafikkarte etwa {need} GB RAM, und ein Modell kann hier etwa {free} GB davon nutzen. Der Lauf kann fehlschlagen oder sehr langsam sein; ein kleineres Modell passt besser.",
-    "systemMemoryTotal": "Dieses Modell braucht auf dem Weg zur Grafikkarte etwa {need} GB RAM, mehr als dieser Computer hat. Es kann hier nicht laufen. Wähle ein kleineres Modell."
+    "systemMemoryTotal": "Dieses Modell braucht auf dem Weg zur Grafikkarte etwa {need} GB RAM, mehr als dieser Computer hat. Es kann hier nicht laufen. Wähle ein kleineres Modell.",
+    "device": {
+      "gpu": "GPU",
+      "cpu": "CPU",
+      "apple": "Apple Silicon (MPS)",
+      "other": "Geräte"
+    },
+    "breakdown": "(Modell ≈ {model} GB + Attention ≈ {attention} GB)",
+    "settingsDanger": "Diese Einstellungen bräuchten in der Spitze etwa {peak} GB Speicher{breakdown} — mehr, als {platform} sicher zuweisen kann (~{working} GB von insgesamt {total} GB). Die Generierung bringt das Backend wahrscheinlich zum Absturz.",
+    "settingsCaution": "Diese Einstellungen brauchen in der Spitze etwa {peak} GB Speicher{breakdown} — nahe an der sicheren Grenze auf {platform} (~{working} GB von insgesamt {total} GB). Die Generierung kann langsam sein oder fehlschlagen.",
+    "estimateImage": "Geschätzte Spitze an RAM/VRAM bei {size}. Enthält das geladene Modell mit Text-Encoder (~{model}) und eine von der Auflösung abhängige Schätzung für die Attention. Der tatsächliche Bedarf hängt von Laufzeit und Gerät ab.",
+    "estimateVideo": "Geschätzte Spitze an RAM/VRAM bei {size} mit {frames, plural, one {# Bild} other {# Bildern}}. Enthält das geladene Modell (~{model}) und eine Schätzung für die zeitliche Attention. Der tatsächliche Bedarf hängt von Laufzeit, Bilderzahl und Gerät ab.",
+    "estimateStorage": "Auf der Festplatte sind es {size}, weil gemeinsam genutzte oder doppelte Teile dabei sein können; für den Arbeitsspeicher zählt die Angabe des Katalogs."
   },
   "engineMissing": {
     "named": "{name}: {reason}",
@@ -4720,5 +4732,35 @@
     "checkAgain": "Noch einmal prüfen",
     "both": "{pictures} und {clips} laufen mit der Engine {engine}, die noch nicht installiert ist.",
     "bothNoBuild": "{pictures} und {clips} laufen mit {engine}, das die App auf diesem Computer nicht installieren kann. {reason}"
+  },
+  "runErrors": {
+    "imageModelFirst": "Erst ein Bildmodell auswählen.",
+    "installedImageModelFirst": "Erst ein installiertes Bildmodell auswählen.",
+    "noPicture": "Die Generierung ist fertig, hat aber kein Bild geliefert. Sieh im Backend-Protokoll zu diesem Lauf nach und versuche es noch einmal.",
+    "image": "Die Bildgenerierung ist fehlgeschlagen.",
+    "video": "Die Videogenerierung ist fehlgeschlagen.",
+    "withActivity": "{message}. Einzelheiten vom Backend stehen unter Server > Aktivität.",
+    "imageData": "Die Daten der Bild-Laufzeit konnten nicht geladen werden.",
+    "videoData": "Die Daten der Video-Laufzeit konnten nicht geladen werden.",
+    "imagePreload": "Das Bildmodell konnte nicht vorab geladen werden.",
+    "imageUnload": "Das Bildmodell konnte nicht entladen werden.",
+    "videoFilesFirst": "{name} ist noch nicht lokal installiert. Lade zuerst die nötigen Dateien herunter: {repos}.",
+    "seed": "Der Seed muss eine ganze Zahl ab 0 sein.",
+    "videoDelete": "Das Video konnte nicht gelöscht werden."
+  },
+  "gpuInstall": {
+    "start": "Die Installation des GPU-Pakets konnte nicht gestartet werden: {reason}",
+    "failed": "Die Installation des GPU-Pakets ist fehlgeschlagen.",
+    "seeLog": "Das Installationsprotokoll unten zeigt die pip-Ausgabe jedes Schritts.",
+    "target": "Ziel: {folder}",
+    "timeout": "Die Installation des GPU-Pakets wurde nicht innerhalb von 30 Minuten fertig. Sieh im Installationsprotokoll unten nach."
+  },
+  "runtimeStatus": {
+    "imageUnread": "Die Bild-Laufzeit ist noch nicht gestartet.",
+    "videoUnread": "Die Video-Laufzeit ist noch nicht gestartet.",
+    "imageUnavailable": "Die Bild-Laufzeit ist nicht verfügbar.",
+    "videoUnavailable": "Die Video-Laufzeit ist nicht verfügbar.",
+    "videoNoAnswer": "Die Video-Laufzeit hat nicht geantwortet — das Backend lädt wahrscheinlich noch PyTorch. Der erste Start kann unter Windows oder Linux 30–60 Sekunden dauern. Diese Seite versucht es von selbst erneut; nutze „Backend neu starten“, wenn es länger als eine Minute dauert.",
+    "videoTimedOut": "Die Abfrage der Video-Laufzeit hat nach 30 Sekunden aufgegeben — PyTorch wird im Backend noch importiert. Unter Windows/Linux kann das beim ersten Start bis zu ~60 Sekunden dauern. Diese Seite versucht es von selbst erneut; nutze „Backend neu starten“, wenn es länger als eine Minute dauert."
   }
 }

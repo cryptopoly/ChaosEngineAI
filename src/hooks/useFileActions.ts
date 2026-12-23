@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { openHtmlChallengeFile, openMediaFile, revealModelPath } from "../api";
 
 
@@ -34,7 +35,7 @@ export function useFileActions(
       const parentDir = path.replace(/\/[^/]+$/, "");
       await tauriInvoke("plugin:opener|open_path", { path: parentDir });
     } catch {
-      setError("Could not open file location. Try navigating manually to: " + path);
+      setError(i18next.t("common:actionErrors.openFolder", { defaultValue: "Could not open file location. Try navigating manually to: {path}", path }));
     }
   }
 
@@ -59,7 +60,7 @@ export function useFileActions(
       const { invoke: tauriInvoke } = await import("@tauri-apps/api/core");
       await tauriInvoke("plugin:opener|open_path", { path });
     } catch {
-      setError("Could not open file. Try opening this path manually: " + path);
+      setError(i18next.t("common:actionErrors.openFile", { defaultValue: "Could not open file. Try opening this path manually: {path}", path }));
     }
   }
 
@@ -77,7 +78,7 @@ export function useFileActions(
       const opened = window.open(url, "_blank", "noopener,noreferrer");
       if (opened) return;
     } catch { /* fall through */ }
-    setError(`Could not open link. Try opening this URL manually: ${url}`);
+    setError(i18next.t("common:actionErrors.openLink", { defaultValue: "Could not open link. Try opening this URL manually: {url}", url }));
   }
 
   return {

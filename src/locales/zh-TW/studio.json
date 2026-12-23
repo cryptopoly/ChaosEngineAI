@@ -4697,7 +4697,19 @@
     "runTooLarge": "這些設定約需 {peak} GB，而此處模型可用記憶體約為 {free} GB。執行很可能失敗；此模型在建議尺寸下約需 {need} GB。",
     "overTotal": "此模型約需 {need} GB，超過了這台電腦的全部記憶體，因此無法在此執行。請選擇更小的模型。",
     "systemMemory": "此模型送往顯示卡途中約需 {need} GB 系統 RAM，而此處模型可用的約為 {free} GB。執行可能失敗或非常慢；較小的模型會更合適。",
-    "systemMemoryTotal": "此模型送往顯示卡途中約需 {need} GB 系統 RAM，超過了這台電腦的容量，因此無法在此執行。請選擇更小的模型。"
+    "systemMemoryTotal": "此模型送往顯示卡途中約需 {need} GB 系統 RAM，超過了這台電腦的容量，因此無法在此執行。請選擇更小的模型。",
+    "device": {
+      "gpu": "此 GPU",
+      "cpu": "CPU",
+      "apple": "Apple 晶片（MPS）",
+      "other": "裝置"
+    },
+    "breakdown": "(模型 ≈ {model} GB + 注意力 ≈ {attention} GB)",
+    "settingsDanger": "這些設定的峰值記憶體約需 {peak} GB{breakdown}，超過 {platform} 可安全配置的記憶體（共 {total} GB，約可用 {working} GB）。生成很可能會使後端當機。",
+    "settingsCaution": "這些設定的峰值記憶體約需 {peak} GB{breakdown}，接近 {platform} 的安全上限（共 {total} GB，約可用 {working} GB）。生成可能較慢或失敗。",
+    "estimateImage": "{size} 下的 RAM/VRAM 峰值估算。包括常駐的模型和文字編碼器（約 {model}），以及隨解析度變化的注意力估算。實際用量因執行環境和裝置而異。",
+    "estimateVideo": "{size}、{frames, plural, other {# 幀}}下的 RAM/VRAM 峰值估算。包括常駐的模型（約 {model}）以及時間注意力估算。實際用量因執行環境、幀數和裝置而異。",
+    "estimateStorage": "在磁碟上占用 {size}，因為其中可能包含共用或重複的元件；記憶體按目錄中的數值計算。"
   },
   "engineMissing": {
     "named": "{name}：{reason}",
@@ -4720,5 +4732,35 @@
     "checkAgain": "重新檢查",
     "both": "{pictures} 和 {clips} 在 {engine} 引擎上執行，該引擎尚未安裝。",
     "bothNoBuild": "{pictures} 和 {clips} 在 {engine} 上執行，而應用程式無法在這台電腦上安裝它。{reason}"
+  },
+  "runErrors": {
+    "imageModelFirst": "請先選擇影像模型。",
+    "installedImageModelFirst": "請先選擇已安裝的影像模型。",
+    "noPicture": "生成已完成，但沒有傳回影像。請查看此次執行的後端記錄後再試一次。",
+    "image": "影像生成失敗。",
+    "video": "影片生成失敗。",
+    "withActivity": "{message}。後端詳情請見「伺服器 > 活動」。",
+    "imageData": "無法載入影像執行環境資料。",
+    "videoData": "無法載入影片執行環境資料。",
+    "imagePreload": "無法預先載入影像模型。",
+    "imageUnload": "無法卸載影像模型。",
+    "videoFilesFirst": "{name} 尚未在本機安裝。請先下載所需檔案：{repos}。",
+    "seed": "種子必須是非負整數。",
+    "videoDelete": "無法刪除影片。"
+  },
+  "gpuInstall": {
+    "start": "無法開始安裝 GPU 套件組：{reason}",
+    "failed": "GPU 套件組安裝失敗。",
+    "seeLog": "各步驟的 pip 輸出請見下方安裝記錄。",
+    "target": "目標：{folder}",
+    "timeout": "GPU 套件組未能在 30 分鐘內安裝完成。請查看下方安裝記錄。"
+  },
+  "runtimeStatus": {
+    "imageUnread": "影像執行環境尚未初始化。",
+    "videoUnread": "影片執行環境尚未初始化。",
+    "imageUnavailable": "影像執行環境無法使用。",
+    "videoUnavailable": "影片執行環境無法使用。",
+    "videoNoAnswer": "影片執行環境沒有回應，後端可能仍在載入 PyTorch。在 Windows 或 Linux 上首次啟動可能需要 30–60 秒。此頁面會自動重試；如果持續超過一分鐘，請使用「重新啟動後端」。",
+    "videoTimedOut": "影片執行環境檢查在 30 秒後逾時，後端仍在匯入 PyTorch。在 Windows/Linux 上首次啟動最多可能需要約 60 秒。此頁面會自動重試；如果持續超過一分鐘，請使用「重新啟動後端」。"
   }
 }

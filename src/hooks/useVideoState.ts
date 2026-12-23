@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EMPTY_LIP_SYNC, lipSyncPayloadFields, type LipSyncInput } from "../features/video/lipSyncLogic";
 import { VIDEO_RUNTIME_UNREAD } from "../features/video/videoStudioStatus";
@@ -163,7 +164,7 @@ export function useVideoState(
   const [videoRuntimeStatus, setVideoRuntimeStatus] = useState<VideoRuntimeStatus>({
     activeEngine: VIDEO_RUNTIME_UNREAD,
     realGenerationAvailable: false,
-    message: "Video runtime not initialised yet.",
+    message: i18next.t("studio:runtimeStatus.videoUnread", { defaultValue: "Video runtime not initialised yet." }),
     missingDependencies: [],
   });
   // mlx-video probe (FU-009). Populated
@@ -470,7 +471,7 @@ export function useVideoState(
       // errors from background refreshes so a cold-start race doesn't
       // leave a sticky "Failed to fetch" banner on the Chat tab.
       if (!isTransientNetworkError(firstError)) {
-        setError(firstError instanceof Error ? firstError.message : "Could not load video runtime data.");
+        setError(firstError instanceof Error ? firstError.message : i18next.t("studio:runErrors.videoData", { defaultValue: "Could not load video runtime data." }));
       }
     }
   }
@@ -543,21 +544,21 @@ export function useVideoState(
   /** ``runAnyway``: the person ticked "Run anyway" for these settings. */
   async function handleVideoGenerate({ runAnyway = false }: { runAnyway?: boolean } = {}) {
     if (!selectedVideoVariant) {
-      setError("Pick a video model before generating.");
+      setError(i18next.t("studio:videoStudio.disabled.noModel", { defaultValue: "Choose a video model first." }));
       return;
     }
     if (!selectedVideoVariant.availableLocally) {
       const missingRepos = videoDownloadRepos(selectedVideoVariant).join(" + ");
-      setError(`${selectedVideoVariant.name} is not installed locally yet. Download required files first: ${missingRepos}.`);
+      setError(i18next.t("studio:runErrors.videoFilesFirst", { defaultValue: "{name} is not installed locally yet. Download required files first: {repos}.", name: selectedVideoVariant.name, repos: missingRepos }));
       return;
     }
     if (gpuBundleJob?.phase === "done" && gpuBundleJob.requiresRestart) {
-      setError("Restart the backend to activate the newly installed GPU runtime before generating video.");
+      setError(i18next.t("studio:videoStudio.disabled.restartRequired", { defaultValue: "Restart the backend to activate the newly installed GPU runtime before generating." }));
       return;
     }
     // stable-diffusion.cpp is a program of its own: a clip on it needs no PyTorch.
     if (!videoRuntimeStatus.realGenerationAvailable && selectedVideoVariant.engine !== "sdcpp") {
-      setError(videoRuntimeStatus.message || "Video runtime is not ready.");
+      setError(videoRuntimeStatus.message || i18next.t("studio:videoStudio.disabled.runtimeNotReady", { defaultValue: "Video runtime is not ready." }));
       return;
     }
     const trimmedPrompt = videoPrompt.trim();
@@ -570,7 +571,7 @@ export function useVideoState(
       parsedSeed !== null
       && (!Number.isFinite(parsedSeed) || parsedSeed < 0 || parsedSeed > MAX_VIDEO_SEED)
     ) {
-      setError("Seed must be a non-negative integer.");
+      setError(i18next.t("studio:runErrors.seed", { defaultValue: "Seed must be a non-negative integer." }));
       return;
     }
 
@@ -675,7 +676,7 @@ export function useVideoState(
       if (response.runtime) setVideoRuntimeStatus(response.runtime);
       setVideoGenerationArtifact(response.artifact);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Video generation failed.";
+      const message = err instanceof Error ? err.message : i18next.t("studio:runErrors.video", { defaultValue: "Video generation failed." });
       // Backend returns 409 detail="cancelled" for user-cancelled runs; keep
       // the modal visually calm in that case (no red error callout).
       if (message === "cancelled") {
@@ -685,7 +686,7 @@ export function useVideoState(
         void getVideoRuntime().then(setVideoRuntimeStatus).catch(() => undefined);
       } else {
         // The Logs tab became Server > Activity (D-88); a backend sentence already ends in a full stop.
-        const detail = `${plainRunFailure(message).replace(/[.\s]+$/, "")}. Server > Activity has the backend details.`;
+        const detail = i18next.t("studio:runErrors.withActivity", { defaultValue: "{message}. Server > Activity has the backend details.", message: plainRunFailure(message).replace(/[.\s]+$/, "") });
         // The dialog, or its place on the page while it is hidden, says it; on another screen the top of the page does.
         if (runOutOfSight("video")) setError(detail);
         setVideoGenerationError(detail);
@@ -766,7 +767,7 @@ export function useVideoState(
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete video output.");
+      setError(err instanceof Error ? err.message : i18next.t("studio:runErrors.videoDelete", { defaultValue: "Could not delete video output." }));
     }
   }
 

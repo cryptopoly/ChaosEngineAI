@@ -3,7 +3,7 @@
  * item's tooltip: which device the run is for (the one the backend reported, else a guess from the host,
  * tagged "detected"), how much memory it has, and how big the model and this run are.
  */
-import type { VideoEffectiveDevice } from "../../utils";
+import type { EffectiveDevice } from "../../utils";
 import { formatGb } from "../../utils/format";
 
 type TFn = (key: string, options: Record<string, unknown>) => string;
@@ -13,7 +13,7 @@ export interface CapacityFacts {
   device: string | null | undefined;
   activeEngine: string | null | undefined;
   /** What the safety helper settled on when the backend reported nothing. */
-  effectiveDevice: VideoEffectiveDevice;
+  effectiveDevice: EffectiveDevice;
   /** The total memory the estimate used, and whether the backend really reported it. */
   deviceMemoryGb: number;
   memoryReported: boolean;

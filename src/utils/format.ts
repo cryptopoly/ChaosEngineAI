@@ -245,7 +245,7 @@ export function imageRuntimeErrorStatus(error: unknown): ImageRuntimeStatus {
   return {
     activeEngine: "unavailable",
     realGenerationAvailable: false,
-    message: error instanceof Error ? error.message : "Image runtime unavailable.",
+    message: error instanceof Error ? error.message : i18next.t("studio:runtimeStatus.imageUnavailable", { defaultValue: "Image runtime unavailable." }),
     missingDependencies: [],
   };
 }

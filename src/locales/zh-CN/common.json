@@ -1725,5 +1725,31 @@
     "manyChats": "你有 {count, number} 个聊天。超过约 1,000 个后，应用会变慢。应用绝不会替你删除聊天：删除不再需要的聊天可加快速度。",
     "oldModels": "模型已移动，但应用在删除旧副本时被关闭。应用不再使用剩余的旧副本。它们仍在此文件夹中：",
     "titleOldModels": "仍有模型的旧副本"
+  },
+  "actionErrors": {
+    "folderPathFirst": "请先输入目录路径，再添加。",
+    "serverStop": "无法停止 API 服务。",
+    "serverRestart": "无法重启 API 服务。",
+    "serverNotBack": "API 服务没有恢复在线。",
+    "serverStopped": "服务器已停止。请手动重新启动，之后会自动重新连接。",
+    "noInstaller": "没有为 {name} 配置安装程序。",
+    "turboBuild": "llama-server-turbo 构建失败：{reason}",
+    "openFolder": "无法打开文件位置。请手动前往：{path}",
+    "openFile": "无法打开文件。请手动打开此路径：{path}",
+    "openLink": "无法打开链接。请手动打开此网址：{url}",
+    "modelLoad": "无法加载 {name}：{reason}",
+    "modelLoadNoReason": "无法加载模型。详情请查看服务器日志。",
+    "unknown": "未知错误",
+    "benchmarkModelFirst": "运行基准测试前请先选择模型。",
+    "benchmarkRun": "无法运行基准测试。",
+    "benchmarkDelete": "无法删除此次基准测试。",
+    "rebuild": "重新构建失败（退出代码 {code}）。请查看下方输出。",
+    "rebuildStart": "无法开始重新构建。",
+    "conversionCancel": "无法取消转换。",
+    "processStop": "无法停止该进程。",
+    "processesStop": "无法停止空闲进程。",
+    "download": "下载失败",
+    "downloadPause": "无法暂停下载",
+    "downloadDelete": "无法删除下载"
   }
 }

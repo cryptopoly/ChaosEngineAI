@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { useEffect, useRef } from "react";
 
 /**
@@ -14,6 +15,6 @@ export function usePromptReminder(prompt: string, setError: (message: string | n
   }, [hasPrompt, setError]);
   return () => {
     shown.current = true;
-    setError("Write a prompt before generating.");
+    setError(i18next.t("studio:videoStudio.disabled.noPrompt", { defaultValue: "Write a prompt before generating." }));
   };
 }

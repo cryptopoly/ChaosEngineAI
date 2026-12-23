@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { stopIdleModelProcesses, stopModelProcess } from "../api";
 import { serverOriginFromBase } from "../utils";
 import { modelsPageRequest } from "../constants";
@@ -37,7 +38,7 @@ export function DashboardView({ ctx }: { ctx: AppTabContext }) {
       try {
         await stopModelProcess(pid);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not stop that process.");
+        setError(err instanceof Error ? err.message : i18next.t("common:actionErrors.processStop", { defaultValue: "Could not stop that process." }));
       }
       await refreshWorkspace();
     }}
@@ -45,7 +46,7 @@ export function DashboardView({ ctx }: { ctx: AppTabContext }) {
       try {
         await stopIdleModelProcesses();
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not stop idle processes.");
+        setError(err instanceof Error ? err.message : i18next.t("common:actionErrors.processesStop", { defaultValue: "Could not stop idle processes." }));
       }
       await refreshWorkspace();
     }}

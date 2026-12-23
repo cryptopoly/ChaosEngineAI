@@ -1725,5 +1725,31 @@
     "manyChats": "你有 {count, number} 個聊天。超過約 1,000 個後，應用程式會變慢。應用程式絕不會替你刪除聊天：刪除不再需要的聊天可加快速度。",
     "oldModels": "模型已移動，但應用程式在刪除舊副本時被關閉。應用程式不再使用剩餘的舊副本。它們仍在此資料夾中：",
     "titleOldModels": "仍有模型的舊副本"
+  },
+  "actionErrors": {
+    "folderPathFirst": "請先輸入目錄路徑，再新增。",
+    "serverStop": "無法停止 API 服務。",
+    "serverRestart": "無法重新啟動 API 服務。",
+    "serverNotBack": "API 服務沒有恢復連線。",
+    "serverStopped": "伺服器已停止。請手動重新啟動，之後會自動重新連線。",
+    "noInstaller": "沒有為 {name} 設定安裝程式。",
+    "turboBuild": "llama-server-turbo 建置失敗：{reason}",
+    "openFolder": "無法開啟檔案位置。請手動前往：{path}",
+    "openFile": "無法開啟檔案。請手動開啟此路徑：{path}",
+    "openLink": "無法開啟連結。請手動開啟此網址：{url}",
+    "modelLoad": "無法載入 {name}：{reason}",
+    "modelLoadNoReason": "無法載入模型。詳情請查看伺服器記錄。",
+    "unknown": "未知錯誤",
+    "benchmarkModelFirst": "執行基準測試前請先選擇模型。",
+    "benchmarkRun": "無法執行基準測試。",
+    "benchmarkDelete": "無法刪除此次基準測試。",
+    "rebuild": "重新建置失敗（結束代碼 {code}）。請查看下方輸出。",
+    "rebuildStart": "無法開始重新建置。",
+    "conversionCancel": "無法取消轉換。",
+    "processStop": "無法停止該處理程序。",
+    "processesStop": "無法停止閒置處理程序。",
+    "download": "下載失敗",
+    "downloadPause": "無法暫停下載",
+    "downloadDelete": "無法刪除下載"
   }
 }

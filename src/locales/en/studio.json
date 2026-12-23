@@ -4697,7 +4697,19 @@
     "runTooLarge": "These settings need about {peak} GB, and a model can use about {free} GB here. The run is likely to fail; at its recommended size this model needs about {need} GB.",
     "overTotal": "This model needs about {need} GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model.",
     "systemMemory": "This model needs about {need} GB of system RAM on its way to the graphics card, and a model can use about {free} GB of it here. The run may fail or be very slow; a smaller model will work better.",
-    "systemMemoryTotal": "This model needs about {need} GB of system RAM on its way to the graphics card, more than this computer has, so it cannot run here. Choose a smaller model."
+    "systemMemoryTotal": "This model needs about {need} GB of system RAM on its way to the graphics card, more than this computer has, so it cannot run here. Choose a smaller model.",
+    "device": {
+      "gpu": "this GPU",
+      "cpu": "CPU generation",
+      "apple": "Apple Silicon (MPS)",
+      "other": "device"
+    },
+    "breakdown": "(model ≈ {model} GB + attention ≈ {attention} GB)",
+    "settingsDanger": "These settings would need around {peak} GB of peak memory{breakdown} — above what {platform} can safely allocate (~{working} GB of {total} GB total). Generation is likely to crash the backend.",
+    "settingsCaution": "These settings need around {peak} GB of peak memory{breakdown} — close to the safe limit on {platform} (~{working} GB of {total} GB total). Generation may run slowly or fail.",
+    "estimateImage": "Estimated peak RAM/VRAM at {size}. Includes model/text encoder residency (~{model}) plus a resolution-dependent attention estimate. Actual usage varies by runtime and device.",
+    "estimateVideo": "Estimated peak RAM/VRAM at {size} with {frames, plural, one {# frame} other {# frames}}. Includes resident model memory (~{model}) plus a temporal attention estimate. Actual usage varies by runtime, frame count, and device.",
+    "estimateStorage": "Local storage is {size} because the snapshot can include shared or duplicate components; runtime RAM uses the catalog footprint."
   },
   "engineMissing": {
     "named": "{name}: {reason}",
@@ -4720,5 +4732,35 @@
     "checkAgain": "Check again",
     "both": "{pictures} and {clips} run on the {engine} engine, which is not installed yet.",
     "bothNoBuild": "{pictures} and {clips} run on {engine}, which the app cannot install on this computer. {reason}"
+  },
+  "runErrors": {
+    "imageModelFirst": "Choose an image model first.",
+    "installedImageModelFirst": "Choose an installed image model first.",
+    "noPicture": "Generation completed but returned no image. Check the backend log for this run and try again.",
+    "image": "Image generation failed.",
+    "video": "Video generation failed.",
+    "withActivity": "{message}. Server > Activity has the backend details.",
+    "imageData": "Could not load image runtime data.",
+    "videoData": "Could not load video runtime data.",
+    "imagePreload": "Could not preload the image model.",
+    "imageUnload": "Could not unload the image model.",
+    "videoFilesFirst": "{name} is not installed locally yet. Download required files first: {repos}.",
+    "seed": "Seed must be a non-negative integer.",
+    "videoDelete": "Could not delete video output."
+  },
+  "gpuInstall": {
+    "start": "Failed to start GPU bundle install: {reason}",
+    "failed": "GPU bundle install failed.",
+    "seeLog": "See the install log below for per-step pip output.",
+    "target": "Target: {folder}",
+    "timeout": "GPU bundle install did not finish within 30 minutes. See the install log below."
+  },
+  "runtimeStatus": {
+    "imageUnread": "Image runtime not initialised yet.",
+    "videoUnread": "Video runtime not initialised yet.",
+    "imageUnavailable": "Image runtime unavailable.",
+    "videoUnavailable": "Video runtime unavailable.",
+    "videoNoAnswer": "Video runtime did not respond — the backend is likely still loading PyTorch. First boot can take 30–60 seconds on Windows or Linux. This page will retry automatically; use Restart backend if it persists for more than a minute.",
+    "videoTimedOut": "Video runtime probe timed out after 30 seconds — PyTorch is still importing in the backend. On Windows/Linux with a cold disk this can take up to ~60 seconds on first boot. This page will retry automatically; use Restart backend if it persists for more than a minute."
   }
 }

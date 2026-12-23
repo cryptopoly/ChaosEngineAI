@@ -43,7 +43,6 @@
 }
 
 /* ---- brief ---- */
-.plan-shots,
 .plan-direction {
   display: flex;
   flex-direction: column;
@@ -128,7 +127,7 @@
   background: transparent;
 }
 
-/* ---- numbers shared by proposal and shot rows ---- */
+/* ---- shot numbers ---- */
 .plan-number {
   display: inline-flex;
   align-items: center;
@@ -149,119 +148,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.plan-shot {
-  display: flex;
-  gap: 10px;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-}
-.plan-shot:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.plan-shot.is-open {
-  border-color: color-mix(in srgb, var(--accent-storyboard) 55%, var(--border));
-}
-.plan-shot.is-locked {
-  opacity: 0.8;
-}
-.plan-shot__main {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1;
-  min-width: 0;
-}
-.plan-shot__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-}
-.plan-shot__title {
-  flex: 1 1 180px;
-  min-width: 0;
-  width: auto;
-  font-weight: 600;
-}
-.plan-shot__seconds {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--muted);
-}
-.plan-shot__seconds input {
-  width: 72px;
-  font-variant-numeric: tabular-nums;
-}
-.plan-shot__prompt,
-.plan-shot__motion {
-  field-sizing: content; /* grows with the text where the browser can; the rows are the fallback */
-  max-height: 220px;
-}
-.plan-shot__prompt {
-  min-height: 4.6em;
-}
-.plan-shot__motion {
-  min-height: 2.6em;
-  font-size: 0.88rem;
-}
-.plan-shot__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.plan-shot__media {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: none;
-  width: 160px;
-}
-.plan-shot__picture {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: var(--plan-shot-ratio, 16 / 9);
-  max-height: 200px;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-.plan-shot__picture--empty {
-  border: 1px dashed var(--border);
-}
-.plan-shot__thumb {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.plan-shot__play {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--app-bg) 78%, transparent);
-  color: var(--text);
-}
-.plan-shot__takes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  font-size: 0.85rem;
 }
 /* Overview's contact sheet: a shot's take count under its picture. */
 .contact-sheet__takes {
@@ -512,21 +398,6 @@ button.palette-swatch {
 }
 
 @media (max-width: 560px) {
-  .plan-shot {
-    padding: 8px;
-    gap: 8px;
-  }
-  .plan-shot {
-    flex-wrap: wrap;
-  }
-  .plan-shot__media {
-    order: -1;
-    width: 100%;
-  }
-  .plan-shot__picture {
-    max-width: 360px;
-    max-height: 240px;
-  }
   .plan-chat__line {
     max-width: 100%;
   }

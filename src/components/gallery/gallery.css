@@ -90,10 +90,6 @@
   margin: 0;
   accent-color: var(--accent);
 }
-.gallery-count {
-  margin: 0 0 10px;
-  font-size: 0.84rem;
-}
 
 /* ---- Grid and list ---- */
 .gallery-grid {
@@ -151,12 +147,6 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-}
-.gallery-card__title-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 .gallery-card__detail {
   margin: 0;

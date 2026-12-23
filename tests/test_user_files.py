@@ -524,6 +524,23 @@ class ChatOpenedAgainWhileLockedTests(_Locks):
                 self.assertEqual(thread.get("kept") or [], [waiting] if refused else [])
 
 
+    def test_a_message_to_a_films_lead_finds_its_thread_once_the_file_opens(self):
+        """It was refused as never started until something else saved a chat."""
+        from types import SimpleNamespace
+
+        from backend_service.lead import service
+
+        self.chats.write_text(json.dumps([{"id": "lead-p1", "title": "Film", "messages": self.SAVED["messages"]}]), encoding="utf-8")
+        project = SimpleNamespace(id="p1", name="Film")
+        with mock.patch.dict("os.environ"), mock.patch.object(service, "_send", return_value=True) as sent:
+            with self._locked(self.chats, 10_000):
+                app_request = SimpleNamespace(app=self._client().app)
+                with self.assertRaises(service.LeadError):
+                    service.message(app_request, project, "Make it darker")
+            service.message(app_request, project, "Make it darker")
+        self.assertEqual([m["text"] for m in sent.call_args.args[2]["messages"]], ["Where to?", "Lisbon."])
+
+
 class NamelessChatTests(_Folder):
     """BC-05: a chat without a title or an id is still the user's chat."""
 

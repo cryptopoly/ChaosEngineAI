@@ -11,10 +11,12 @@ from unittest import mock
 
 from backend_service.inference import StreamChunk
 from backend_service.state import generation
-from backend_service.state.replies import reply_running
+from backend_service.state.replies import on_own_thread, reply_running
 from backend_service.tools import studio_live
 from tests.test_chat_state_lock import VARIANT, GatedRuntime, _Lock
+from tests.test_chat_studio_tools import call, result
 from tests.test_chat_turn_ends import WAIT, Served, _Base
+from tests.test_keep_going_integration import Harness as LeadHarness
 
 
 class _Thread(_Base):
@@ -232,6 +234,40 @@ class LeavingWindowTests(Served, _Thread):
         self.assertEqual(self.saved(), self.before)
 
 
+    def test_a_frame_whose_reader_left_was_not_given(self):
+        gone, given = threading.Event(), []
+        frames = on_own_thread(iter("abc"), name="frames", gone=gone, stopped=gone.is_set, given=given.append)
+        self.assertEqual((next(frames), next(frames)), ("a", "b"))
+        gone.set()
+        list(frames)
+        self.assertEqual(given, ["a"])
+
+
+class LeavingLeadWindowTests(LeadHarness):
+    """A turn with the studio tools goes on without its window, but not a Retry whose words that window never got."""
+
+    def test_before_the_first_word_it_stops_and_nothing_saved_changes(self):
+        self.send("Make it rain", messageId="q0")
+        before = json.loads(json.dumps(self.messages()))
+        asked, go = threading.Event(), threading.Event()
+        self.addCleanup(go.set)
+        look = result("", [call("storyboard_project", {"action": "get", "project_id": self.pid}, "c1")])
+        self.use(lambda model, history: (asked.set(), go.wait(WAIT), look if model.steps == 1 else result("New."))[-1])
+        captured = {}
+        with mock.patch.object(generation, "StreamingResponse", lambda body, **kw: captured.update(body=body, **kw)):
+            self.state.generate_stream(generation.GenerateRequest(
+                sessionId=self.sid, prompt="Make it rain", replaces=[m["id"] for m in before]), self.app_request())
+        self.assertTrue(asked.wait(WAIT))
+        captured["gone"].set()  # the window is reloaded
+        go.set()
+        for frame in captured["body"]:
+            pass
+        deadline = time.monotonic() + WAIT
+        while reply_running(self.state, self.sid) and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertEqual((self.messages(), self.state.runtime.steps), (before, 1))
+
+
 class OneReplyAtATimeTests(_Thread):
     def test_no_retry_while_another_reply_is_written_in_the_chat(self):
         self.runtime.hold = hold = threading.Event()
@@ -364,6 +400,37 @@ class StoppedReplyThatEndsLateTests(_Thread):
                     self.finish(turns[n])
                 self.settled()
                 self.assertEqual([m["id"] for m in self.saved()], ["q0", "q0-reply", "one", "one-reply", "two", "two-reply"])
+
+    def test_a_later_reply_that_goes_with_an_earlier_one_does_not_come_back(self):
+        """The person agreed that everything after the first question goes. A stopped reply to a later message, or a
+        stopped Retry of one, may be saved before or after the new reply is."""
+        saved_ids = [m["id"] for m in self.before]
+        for later, replaces, shows in (
+            ("q4", None, [*saved_ids, "q4", "q4-reply"]),
+            ("q4", None, [*saved_ids, "q4"]),  # the reply is not in the window
+            ("one", ["q3", "q3-reply"], saved_ids),
+            ("one", ["q3", "q3-reply"], [*saved_ids[:-2], "one", "one-reply"]),
+        ):
+            for order in ((0, 1), (1, 0)):
+                with self.subTest(later=later, shows=shows, order=order):
+                    self.client.patch(f"/api/chat/sessions/{self.session_id}", json={"messages": self.before})
+                    turns = [self.retry(later, replaces)]
+                    self.cancel()
+                    turns.append(self.retry("two", shows, "question 0"))
+                    for n in order:
+                        self.finish(turns[n])
+                    self.settled()
+                    self.assertEqual([m["id"] for m in self.saved()], ["two", "two-reply"])
+
+    def test_the_later_one_stays_when_the_earlier_one_has_no_words(self):
+        later = self.retry("q4", None)
+        self.cancel()
+        self.runtime.fail_at = 0
+        shows = [*(m["id"] for m in self.before), "q4", "q4-reply"]
+        self.assertIn("error", self.stream("question 0", replaces=shows, messageId="two")[-1])
+        self.finish(later)
+        self.settled()
+        self.assertEqual([m["id"] for m in self.saved()], shows)
 
     def test_what_is_deleted_before_it_is_saved_does_not_come_back(self):
         for deleted, left in ((["one-reply"], ["one"]), (["one"], ["one-reply"]), (["one-reply", "one"], [])):

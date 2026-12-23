@@ -19,6 +19,7 @@ from typing import Any
 
 from backend_service import lead
 from backend_service.helpers.chat_room import uses_chat_model
+from backend_service.helpers.persistence import is_busy
 from backend_service.keep_going.run import TurnStartError
 
 _ONE_LEAD = threading.Lock()
@@ -204,6 +205,9 @@ def message(app_request: Any, project: Any, text: str) -> None:
     sid = lead.session_id_for(project.id)
     controller = _controller(state)
     with _ONE_LEAD:
+        with state._lock:  # noqa: SLF001
+            if is_busy(state._chat_sessions_path):  # noqa: SLF001 - locked at start: this thread may be in it
+                state._persist_sessions()  # noqa: SLF001 - joins what it holds, once it opens
         session = find(state, sid)
         if controller.get(sid) is None and not (session and (session["messages"] or session.get("kept"))):
             raise LeadError(NOT_STARTED)

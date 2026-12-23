@@ -8,7 +8,8 @@ A turn that sends a message again (Retry, ``replaces``) leaves the thread as it 
 the place of the old ones (chat-end QA 1). ``Turn`` is used with the state lock held.
 
 A stopped turn may still wait for its engine when the next one starts, and end before or after it. The newest reply to
-a question takes the place of the others, whichever ends first; no other reply is dropped (chat-end QA2 2).
+a question takes the place of the others, whichever ends first, and of the replies to later messages that go with it; no
+other reply is dropped (chat-end QA2 2).
 
 A window may show fewer messages than are saved, so it names by id the one it means, and those it removes or replaces;
 all else stays.
@@ -63,6 +64,17 @@ def delete_message(state: Any, session: dict[str, Any], message_id: str) -> None
         del session["messages"][at]
 
 
+def restore_message(state: Any, session: dict[str, Any], message: dict[str, Any], before: list[str]) -> None:
+    """Undo of ``delete_message``: put the message back after the nearest of those ``before`` it (their ids, in order)
+    that is still there. Nothing when it is there already."""
+    for turn in turns_running(state, session["id"]):
+        turn.deleted.discard(message["id"])
+    messages = session["messages"]
+    if _place(messages, message["id"]) is None:
+        places = (_place(messages, own) for own in reversed(before))
+        messages.insert(next((at + 1 for at in places if at is not None), 0), message)
+
+
 def _place(messages: list[dict[str, Any]], message_id: str) -> int | None:
     return next((n for n, m in enumerate(messages) if m.get("id") == message_id), None)
 
@@ -110,19 +122,22 @@ class Turn:
         self.replaces: set[str] | None = None
         self.earlier: list[dict[str, Any]] = messages
         self._question = {self.message["id"]}  # the ids its question has or had: a new one each time it is sent
-        self._older: list[Turn] = []  # stopped turns with the same question
+        self._older: list[Turn] = []  # stopped turns with the same question, or with a later one that goes too
         self._outdated = False
         if replaces:
             self.replaces = set(replaces)
             self._question.add(replaces[0])
+            questions = set(self._question)  # with those of later messages that go too
             for turn in reversed(turns_running(state, session["id"])):  # a newer one knows more of the ids
-                if self._question & turn._question:
+                if turn._question & (questions | self.replaces):
                     self._older.append(turn)
-                    self._question |= turn._question
-                    if replaces[0] == turn.message["id"]:  # shown in the window, and not in the place of these yet
+                    questions |= turn._question
+                    if turn._question & self._question:
+                        self._question |= turn._question
+                    if turn.message["id"] in replaces:  # shown in the window, and not in the place of these yet
                         self.replaces |= turn.replaces or set()
             # Each with its reply, listed or not: a stopped one may be saved after this turn began.
-            self.replaces |= {f"{question}{reply}" for question in self._question for reply in ("", _REPLY)}
+            self.replaces |= {f"{question}{reply}" for question in questions for reply in ("", _REPLY)}
             at = self._first_replaced()
             if at is None:
                 raise HTTPException(status_code=409, detail=_GONE)

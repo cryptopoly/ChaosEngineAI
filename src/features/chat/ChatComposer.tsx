@@ -100,6 +100,10 @@ export interface ChatComposerProps {
   reasoningEffort: ReasoningEffortLevel;
   enableTools: boolean;
   chatBusySessionId: string | null;
+  /** The name of the chat whose reply is being written while this one is open: nothing can be sent from here until it
+   * is done. ``onOpenOtherChat`` goes to it. */
+  otherChatTitle?: string;
+  onOpenOtherChat?: () => void;
   activeChat: ChatSession | undefined;
   launchSettings: LaunchPreferences;
   temperatureOverride: number | null;
@@ -160,6 +164,8 @@ export function ChatComposer({
   reasoningEffort,
   enableTools,
   chatBusySessionId,
+  otherChatTitle,
+  onOpenOtherChat,
   activeChat,
   launchSettings,
   temperatureOverride,
@@ -216,7 +222,12 @@ export function ChatComposer({
   const showToolsToggle = !loadedModelCapabilities || loadedModelCapabilities.supportsTools;
   const showThinkingControl = !loadedModelCapabilities || loadedModelCapabilities.supportsReasoning;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const busy = chatBusySessionId !== null;
+  // Stop and Esc are for the reply of the chat on screen, never for one the person cannot see.
+  const busy = chatBusySessionId !== null && chatBusySessionId === activeChat?.id;
+  const otherChatNotice = otherChatTitle === undefined ? undefined : t("composer.otherChatWriting", {
+    title: otherChatTitle,
+    defaultValue: "\"{title}\" is writing a reply. You can send here when it is done.",
+  });
   const imageCount = pendingImages.length;
   // D0276: listen on the window, so Esc works after Send moved focus off the textarea. Dialogs listen on the
   // document and mark Esc handled before it reaches here.
@@ -293,6 +304,23 @@ export function ChatComposer({
               </button>
             </div>
           ))}
+        </div>
+      ) : null}
+      {otherChatNotice ? (
+        <div className="composer-other-chat" role="status">
+          <span>{otherChatNotice}</span>
+          {onOpenOtherChat ? (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => {
+                textareaRef.current?.focus(); // this button goes with the notice
+                onOpenOtherChat();
+              }}
+            >
+              {t("composer.goToChat", { defaultValue: "Go to that chat" })}
+            </button>
+          ) : null}
         </div>
       ) : null}
       {visionBlocked && onReloadWithVision ? <ComposerVisionOffNotice onReload={onReloadWithVision} disabled={modelLoading} /> : null}
@@ -468,7 +496,7 @@ export function ChatComposer({
               {t("composer.clear", { defaultValue: "Clear" })}
             </button>
           ) : null}
-          {chatBusySessionId !== null ? (
+          {busy ? (
             <button
               className="secondary-button"
               type="button"
@@ -493,7 +521,7 @@ export function ChatComposer({
                   ? t("composer.sendDisabledTooltip", {
                       defaultValue: "Load a model first to send messages",
                     })
-                  : undefined
+                  : otherChatNotice
               }
             >
               {t("composer.send", { defaultValue: "Send" })}

@@ -49,9 +49,9 @@ from backend_service.state._helpers import (
     _title_from_prompt,
     _title_variant_pattern,
 )
-from backend_service.state.documents import session_docs_dir
+from backend_service.state.documents import copy_session_documents, session_docs_dir
 from backend_service.state.replies import ReplyCount, reply_failure, with_unanswered_joined
-from backend_service.state.turns import delete_message, give_message_ids, named_place
+from backend_service.state.turns import delete_message, give_message_ids, named_place, restore_message
 
 
 if TYPE_CHECKING:
@@ -522,6 +522,8 @@ def fork_session(
     session carries `parentSessionId` and `forkedAtMessageIndex`
     metadata so the sidebar can render a relationship hint and
     future features (compare-vs-parent, merge) have the linkage.
+    It gets its own copy of the attached documents, so deleting
+    one in either chat leaves the other's alone.
 
     Raises ``ValueError`` when the source session doesn't exist
     or the fork index is out of range.
@@ -574,6 +576,10 @@ def fork_session(
             "forkedAtMessageIndex": fork_at_message_index,
             "messages": copy.deepcopy(messages[: fork_at_message_index + 1]),
         }
+        documents = copy.deepcopy(source.get("documents") or [])
+    if documents:  # copied without the lock: they may be 200 MB
+        new_session["documents"] = copy_session_documents(state, source_session_id, new_id, documents)
+    with state._lock:
         state.chat_sessions.insert(0, new_session)
         state.add_activity(
             "Chat session forked",
@@ -634,6 +640,9 @@ def update_session(
             session["messages"] = request.messages
         if request.deleteMessage is not None:
             delete_message(state, session, request.deleteMessage)
+        undo = getattr(request, "restoreMessage", None)
+        if undo is not None:
+            restore_message(state, session, undo.message, undo.before)
         session["updatedAt"] = state._time_label()
         promote_session(state, session)
         state.add_activity("Thread updated", session["title"])

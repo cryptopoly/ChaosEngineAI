@@ -45,6 +45,7 @@ import { DataDirRestartModal } from "./app/DataDirRestartModal";
 import type { AppTabContext, LoadModelPayload } from "./app/context";
 import { buildLibraryChatOptions } from "./app/libraryChatOptions";
 import { performLoadModel } from "./app/loadModelAction";
+import { useEndLoad } from "./app/useEndLoad";
 import {
   normalizePreselectedKey,
   performConfirmLaunch,
@@ -345,18 +346,19 @@ export default function App() {
   }
 
   // ── Load model handler (stays in App — cross-domain) ───────
+  const [loadingModelName, setLoadingModelName] = useState<string | null>(null);
   async function handleLoadModel(payload: LoadModelPayload): Promise<LoadModelActionResult> {
     return performLoadModel(payload, {
       setError,
       setBusyAction,
+      setLoadingModelName,
       setWorkspace,
-      refreshWorkspace,
       setActiveTab,
       launchSettings,
       sanitizeSpeculativeForModel,
-      activeChatId: chat.activeChatId,
     });
   }
+  const [endingLoad, endLoad] = useEndLoad(loadingModelName !== null || workspace.server.loading !== null);
 
   // ── Chat ───────────────────────────────────────────────────
   const chat = useChat(
@@ -371,6 +373,7 @@ export default function App() {
     currentCacheLabel,
     loadedModelCacheLabel,
     async (preferredChatId?: string) => { await refreshWorkspace(preferredChatId); },
+    endLoad,
   );
   const {
     activeChatId, setActiveChatId,
@@ -944,7 +947,7 @@ export default function App() {
 
   // ── Tab context ────────────────────────────────────────────
   const ctx: AppTabContext = {
-    workspace, backendOnline, tauriBackend, busy, busyAction, setError, refreshWorkspace, setActiveTab,
+    workspace, backendOnline, tauriBackend, busy, busyAction, loadingModelName, endingLoad, endLoad, setError, refreshWorkspace, setActiveTab,
     imgState, videoState, musicState, models, chat, benchmarks, settings, sidebarPrefs, uiScalePrefs,
     mtplxJob, installingMtplx, handleInstallMtplx, tensorfoldControls,
     installingCudaTorch, cudaTorchRawResult, handleInstallCudaTorch,

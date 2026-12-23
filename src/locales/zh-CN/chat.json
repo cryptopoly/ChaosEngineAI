@@ -28,7 +28,9 @@
     },
     "visionOff": "此模型只有开启视觉时才能读取图片。它是在视觉关闭的状态下加载的，所以图片先留在这里。",
     "reloadWithVision": "开启视觉并重新加载",
-    "messageLabel": "消息"
+    "messageLabel": "消息",
+    "otherChatWriting": "“{title}”正在生成回复。完成后即可在此发送。",
+    "goToChat": "前往该对话"
   },
   "thinkingMode": {
     "label": "思考",
@@ -135,7 +137,8 @@
       }
     },
     "renameThread": null,
-    "openChatList": null
+    "openChatList": null,
+    "cancellingLoad": "正在取消..."
   },
   "sidebar": {
     "title": "对话",
@@ -158,8 +161,8 @@
     "unpinThread": null,
     "pinThread": null,
     "deleteThread": null,
-    "threadDeleted": null,
-    "undo": null
+    "threadDeleted": "已删除“{title}”",
+    "undo": "撤销"
   },
   "swapMenu": {
     "clearOverride": "清除覆盖",
@@ -233,13 +236,17 @@
       "treeBudget": "树预算",
       "draftAcceptance": "草稿接受率",
       "avgTokens": "平均 {value} 个 token",
-      "draftModel": "草稿模型"
+      "draftModel": "草稿模型",
+      "note": "备注"
     },
     "cut": {
       "stopped": "已停止",
       "failed": "已中断：模型停止响应",
       "runaway": "已中断：回复一直没有结束"
-    }
+    },
+    "loadingModel": "正在加载 {name}...",
+    "messageDeleted": "消息已删除",
+    "messageNotRestored": "无法恢复该消息。"
   },
   "htmlChallenge": {
     "titlePlaceholder": "挑战标题",

@@ -166,8 +166,8 @@ at ``~/.chaosengine/mtplx-venv/`` — never co-installed with our main
 ``.venv``. ChaosEngineAI shells out to the ``mtplx start --model X
 --port N`` CLI from ``backend_service/inference/mtplx_engine.py`` and
 proxies via the package's own OpenAI-compatible HTTP server. Not
-bundled in the desktop ``.app``; installed on demand from the Setup
-page on Apple Silicon hosts. See FU-028 in CLAUDE.md.
+bundled in the desktop ``.app``; installed on demand from the
+model's launch settings on Apple Silicon hosts.
 
 > **Apache 2.0 licence summary**: free use, modification, and
 > redistribution permitted with attribution preserved. Source:
@@ -184,7 +184,7 @@ model, so drafted replies are identical to serial decoding. It pins its own
 ``.venv``. ChaosEngineAI shells out to ``tensorfold serve <model dir>`` from
 ``backend_service/inference/tensorfold_engine.py`` and proxies via the
 package's own HTTP server. Not bundled in the desktop ``.app``; installed on
-demand from the launch settings or the Setup page on Apple Silicon hosts.
+demand from the model's launch settings on Apple Silicon hosts.
 
 > **MIT licence summary**: free use, modification, and redistribution
 > permitted provided the copyright and permission notice are preserved.
@@ -270,11 +270,11 @@ ships and redistributes none of these files.
 |---------|-----------|---------|
 | `mlx-video` | <https://github.com/Blaizzy/mlx-video> | MIT |
 
-`mlx-video` is an MLX-native video generation runtime for Apple Silicon
-covering Wan2.1 / Wan2.2 / LTX-2 T2V, I2V, and A2V. ChaosEngineAI drives
-it as a subprocess from ``backend_service/mlx_video_runtime.py`` — not
-bundled, installable on demand from the Setup page on Apple Silicon
-hosts. See FU-009 in CLAUDE.md.
+`mlx-video` is an MLX-native video generation runtime for Apple Silicon.
+ChaosEngineAI drives it as a subprocess from
+``backend_service/mlx_video_runtime.py`` for the LTX-2 rows — not bundled,
+installed on Apple Silicon hosts by Install GPU runtime in Video Studio or
+by Settings > Diagnostics.
 
 | Package | Repository | Licence |
 |---------|-----------|---------|
@@ -338,7 +338,7 @@ packaging come from the backend.
 
 ### Video upscale, fast tier (optional add-on, installed on demand, never bundled)
 
-"Install video upscale (fast)" in Setup puts these into ``~/.chaosengine/addons/video-upscale``
+Install on Video > Upscale puts these into ``~/.chaosengine/addons/video-upscale``
 (``backend_service/video_upscale/addon.py``); the model runs in its own worker process
 (``backend_service/video_upscale/worker.py``) on the backend's PyTorch. Pinned versions, wheels only:
 
@@ -475,9 +475,9 @@ output). No model weights are bundled. The clips are shipped as the model wrote 
 - **Source:** <https://github.com/microsoft/playwright>
 - **Location:** `e2e/` sub-package only (own `package.json` and lockfile); the app's `package.json`, lockfile and
   release bundle do not include it. A headless Chromium is downloaded on demand by `npx playwright install chromium`
-  into the user cache, and is not redistributed. Security review: `research/playwright-security.md` in the private ProjectHub.
+  into the user cache, and is not redistributed.
 
-## Internationalization (FU-042)
+## Internationalization
 
 ### i18next (frontend i18n framework)
 
@@ -500,8 +500,7 @@ output). No model weights are bundled. The clips are shipped as the model wrote 
 - **Licence:** MIT
 - **Usage:** ICU MessageFormat backend for plural / select rules.
   Required for correct Slavic 4-form plurals (`ru`), Polish 4-form
-  plurals (`pl`), and the zero/two/few categories needed for Arabic
-  (FU-046 RTL phase).
+  plurals (`pl`), and the zero/two/few categories needed for Arabic.
 
 ### i18next-browser-languagedetector
 
@@ -549,7 +548,7 @@ Versions are the pins in ``release-constraints.txt``; each wheel's licence file 
 - **Usage:** Backend gettext-style translation catalogs under
   `backend_service/locales/{lang}/LC_MESSAGES/messages.{po,mo}`. The
   `pybabel extract / update / compile` toolchain drives the workflow.
-  Lazy-imported per CLAUDE.md performance guidelines so it doesn't
+  Lazy-imported so it doesn't
   cost startup on workers (mlx_worker, vllm, ddtree) that never read
   translations.
 
@@ -664,7 +663,7 @@ environment, `~/.chaosengine/voice-venv`; not bundled with the app. Run by
 
 FFmpeg is **not bundled** with ChaosEngineAI and we host no FFmpeg build (decision D-49). The app finds it in this
 order: a file the user chose, a download the app made, the `imageio-ffmpeg` package, and (for tagging only) a program
-on the system `PATH`. The app runs it as a separate program and never links it into our code. Its Setup row and the
+on the system `PATH`. The app runs it as a separate program and never links it into our code. Its row in Settings > Accelerators and the
 "Video tools are needed" prompt install it on request.
 
 - **imageio-ffmpeg** (all systems, the one-click install). Upstream: <https://github.com/imageio/imageio-ffmpeg>
@@ -675,7 +674,7 @@ on the system `PATH`. The app runs it as a separate program and never links it i
   is printed by `ffmpeg -version`. Source: <https://ffmpeg.org/releases/>, x264 at
   <https://code.videolan.org/videolan/x264>, x265 at <https://bitbucket.org/multicoreware/x265_git>. The ltx-2-mlx
   environment keeps its own libx264 ffmpeg and is not affected by this entry.
-- **BtbN LGPL builds** (Windows and Linux, optional, on request in Setup). Upstream:
+- **BtbN LGPL builds** (Windows and Linux, optional, on request in Settings > Accelerators). Upstream:
   <https://github.com/BtbN/FFmpeg-Builds>, release `autobuild-2026-10-31-12-59` (ffmpeg n9.0.2, `lgpl` variant, built
   without `--enable-gpl` and `--enable-nonfree`; licence **LGPL-2.1-or-later**; source and build scripts at the
   release page and in that repository). The app downloads the pinned file from that release, checks its SHA-256
@@ -697,9 +696,9 @@ on the system `PATH`. The app runs it as a separate program and never links it i
 - **Usage:** Decodes recordings and dropped audio / video files, so no
   `ffmpeg` command is needed.
 
-### Japanese G2P chain (jf_* voices, Setup page only)
+### Japanese G2P chain (jf_* voices, only on request)
 
-Installed individually from the Setup page, instead of `misaki[ja]` — see the comment in
+Installed one by one through `/api/setup/install-package`, instead of `misaki[ja]` — see the comment in
 `backend_service/routes/setup/__init__.py` for the unidic-lite rationale.
 
 - **fugashi** — <https://github.com/polm/fugashi> — MIT AND BSD-3-Clause
@@ -735,7 +734,7 @@ Weights are downloaded by the user into the Hugging Face cache at pinned revisio
 
 ### Packages the GPU bundle installs (not bundled)
 
-The Setup "Install GPU runtime" job (`backend_service/routes/setup/gpu_bundle.py`) installs, among others: ftfy
+The "Install GPU runtime" job of the Studios (`backend_service/routes/setup/gpu_bundle.py`) installs, among others: ftfy
 (Apache-2.0; cleans the text prompt for Wan image-to-video) and bitsandbytes (MIT; 4-bit NF4 weights, with a
 `win_amd64` wheel on PyPI), next to torch (BSD-3-Clause), diffusers, transformers, accelerate (Apache-2.0), gguf and
 torchao (Apache-2.0).
@@ -855,7 +854,7 @@ Downloaded by the user from Voice Models, never bundled. Each is pinned to a ful
 
 ### Speech GPU add-on (Windows / Linux with an NVIDIA GPU, installed on demand into the voice venv)
 
-Verified on an RTX 4090 (ProjectHub progress/docs-progress/rtx4090-progress.md). Each package and its licence:
+Verified on a 24 GB NVIDIA card. Each package and its licence:
 
 - `chatterbox-tts` 0.1.7 - MIT (installed without its pinned dependencies), from the upstream repository at commit
   `ab55923c` (the Multilingual V3 model is not in the PyPI release); it applies Resemble's PerTh watermark

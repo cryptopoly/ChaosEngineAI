@@ -42,8 +42,8 @@ if TYPE_CHECKING:
 
 # Draft tokens per verify step for linear DFlash. The shipped z-lab drafters
 # are trained for 16, but verifying 16 rows costs more than the extra accepted
-# tokens return on prose: Qwen3-4B bf16 on an M4 Max ran 34 tok/s at 16 against
-# 50 plain, and ahead of plain at 8 (docs/features/dflash.md).
+# tokens return on prose: Qwen3-4B bf16 on a Mac ran 34 tok/s at 16 against
+# 50 plain, and ahead of plain at 8.
 LINEAR_DFLASH_BLOCK_TOKENS = 8
 
 

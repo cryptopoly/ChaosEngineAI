@@ -18,8 +18,8 @@ WSL is mirrored to the Windows host's loopback by default. No
 port forwarding needed.
 
 Path translation: a model loaded from a Windows-side directory
-(e.g. ``C:\\Users\\Dan\\AI_Models\\Qwen3-7B``) needs to be
-addressed as ``/mnt/c/Users/Dan/AI_Models/Qwen3-7B`` when vLLM
+(e.g. ``C:\\Users\\me\\AI_Models\\Qwen3-7B``) needs to be
+addressed as ``/mnt/c/Users/me/AI_Models/Qwen3-7B`` when vLLM
 runs inside WSL. HF repo ids (``Qwen/Qwen3.5-7B``) pass through
 unchanged — vLLM downloads them into the WSL HF cache. The Windows
 HF cache is reachable via ``/mnt/c/...`` but its NTFS-on-/mnt/c
@@ -61,8 +61,8 @@ _WSL_VLLM_VENV_PATH = "~/.chaosengine/vllm-venv"
 def windows_path_to_wsl(path: str) -> str:
     """Translate a Windows-style path to its WSL ``/mnt/<drive>`` form.
 
-    ``C:\\Users\\Dan\\AI_Models\\Qwen3-7B`` →
-    ``/mnt/c/Users/Dan/AI_Models/Qwen3-7B``.
+    ``C:\\Users\\me\\AI_Models\\Qwen3-7B`` →
+    ``/mnt/c/Users/me/AI_Models/Qwen3-7B``.
 
     Pass-throughs:
       - Already-WSL paths (start with ``/``): returned unchanged.

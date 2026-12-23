@@ -235,6 +235,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Thinking on Apple Silicon**: models that run through mlx-vlm (Qwen 4, Gemma 4, LFM3-VL) obey the Thinking setting, and their reasoning is no longer shown as the answer.
 - **ACE Music** on a slower Mac finishes its song: a song of 3 to 4 minutes was stopped after about five minutes, also while it made progress. The time shown says that it comes from an M5 Max.
 - **Stable Audio 3** is asked for whole seconds, as it was trained, and the clip is cut to the length you set: lengths such as 1.5 s were reported to come out as loud noise.
+- **Qwen3.5 on Apple Silicon**: a next question no longer makes the model read the whole chat again, only what is new. The first question after a tool call still reads it all.
 - llama.cpp: a small model is ready up to a second sooner.
 
 ### Known limits

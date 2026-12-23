@@ -8,19 +8,24 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import tempfile
+import threading
+import time
 import types
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import psutil
 
-from backend_service.helpers.stop_on_cancel import stop_process
+from backend_service.helpers.stop_on_cancel import children_of, stop_process
 from backend_service.inference import (
     _vllm_server,
     llama_cpp_engine,
     mtplx_engine,
     splash_engine,
     tensorfold_engine,
+    vllm_venv_engine,
 )
 from backend_service.inference.controller import RuntimeController
 from backend_service.inference.jsonrpc import JsonRpcProcess
@@ -106,6 +111,50 @@ class LoadWaitTests(unittest.TestCase):
                 self.assertNotIn("cancelled", reason)
                 self.assertLess(after, 3)
 
+    def test_a_cancel_before_the_server_exists(self) -> None:
+        """A draft model may still be on its way then, or a port be looked for. The load went on until the model was ready."""
+        controller = RuntimeController()
+        for cls, module, args, _seconds in ENGINES:
+            with self.subTest(cls.__name__):
+                engine, seen = cls(mock.Mock()), []
+
+                def load(**_kwargs):
+                    self.assertTrue(controller.cancel_load())
+                    engine.process, engine.port = running(), 9
+                    seen.append(self.wait(engine, module, args))
+                    raise RuntimeError("ended")
+
+                with mock.patch.object(controller, "_select_engine", return_value=engine), \
+                        mock.patch.object(controller, "refresh_capabilities"), \
+                        mock.patch.object(engine, "load_model", side_effect=load), \
+                        self.assertRaisesRegex(RuntimeError, "^Model load cancelled.$"):
+                    controller.load_model(model_ref="acme/tide-8b")
+                self.assertEqual(seen, [("Model load cancelled.", 0)])
+                engine.process = None
+
+    def test_a_cancel_while_the_last_model_is_put_away(self) -> None:
+        controller, engine = RuntimeController(), LlamaCppEngine(mock.Mock())
+        cancel = controller.cancel_load
+        with mock.patch.object(controller, "_select_engine", return_value=engine), \
+                mock.patch.object(controller, "refresh_capabilities"), \
+                mock.patch.object(controller, "_park_active_engine_or_unload", side_effect=lambda **_: cancel()), \
+                mock.patch.object(engine, "load_model") as load, \
+                self.assertRaisesRegex(RuntimeError, "^Model load cancelled.$"):
+            controller.load_model(model_ref="acme/tide-8b")
+        load.assert_not_called()
+
+    def test_the_engine_that_steps_in_for_another_hears_of_a_cancel_too(self) -> None:
+        controller, first = RuntimeController(), SplashEngine(mock.Mock())
+        with mock.patch.object(controller, "_select_engine", return_value=first), \
+                mock.patch.object(controller, "refresh_capabilities"), \
+                mock.patch.object(first, "load_model", side_effect=RuntimeError("broken")), \
+                mock.patch.object(controller, "_startup_fallback_label", return_value="Splash"), \
+                mock.patch.object(LlamaCppEngine, "load_model", side_effect=RuntimeError("broken")), \
+                self.assertRaisesRegex(RuntimeError, "^broken$"):
+            controller.load_model(model_ref="acme/tide-8b")
+        self.assertIsInstance(controller.engine, LlamaCppEngine)
+        self.assertIs(controller.engine.abort_event, controller._load_aborted)
+
     def test_a_second_cancel_that_finds_the_process_gone(self) -> None:
         """Through the whole load: the first cancel ended the server, the next one is sent before the load has looked."""
         controller = RuntimeController()
@@ -114,9 +163,8 @@ class LoadWaitTests(unittest.TestCase):
 
         def cancel_twice(*_args, **_kwargs):
             answers.append(controller.cancel_load())
-            with mock.patch.object(engine, "process_pid", return_value=engine.process.pid), \
-                    mock.patch("psutil.Process", side_effect=psutil.NoSuchProcess(engine.process.pid)):
-                answers.append(controller.cancel_load())
+            engine.process.wait()
+            answers.append(controller.cancel_load())
             raise ConnectionRefusedError("connection refused")
 
         command = [sys.executable, "-c", "import time; time.sleep(600)"]
@@ -135,6 +183,70 @@ class LoadWaitTests(unittest.TestCase):
         self.assertEqual(answers, [True, True])
         self.assertLess(clock.now, 3)
         self.assertIsNone(controller.loaded_model)
+
+
+class WhatTheServerStartedTests(unittest.TestCase):
+    """The program that holds the model's memory can be a child of the server. The next model is fitted to the memory that
+    is free, so a load that was cancelled is over only when that child is gone too."""
+
+    CHILD = [sys.executable, "-c", "import time; time.sleep(600)"]
+    SERVER = [sys.executable, "-c", f"import subprocess, time; subprocess.Popen({CHILD!r}); time.sleep(600)"]
+
+    def children(self, server: subprocess.Popen) -> list[psutil.Process]:
+        """What the server started, once it has."""
+        deadline = time.monotonic() + 60
+        while not (started := children_of(server)) and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertTrue(started)
+        for child in started:
+            self.addCleanup(lambda child=child: child.is_running() and child.kill())
+        return started
+
+    def test_two_cancels_leave_the_child_to_the_load_that_waits(self) -> None:
+        """The second one took vLLM's child away and waited for it on its own, and the load ended meanwhile."""
+        controller, engine = RuntimeController(), VllmVenvEngine(mock.Mock())
+        children: list[psutil.Process] = []
+        left_to_the_load: list[bool] = []
+
+        def answer(*_args, **_kwargs):
+            if not children:
+                children.extend(self.children(engine.process))  # noted by the engine after this look
+            else:
+                self.assertTrue(controller.cancel_load())
+                engine.process.wait()
+                second = threading.Thread(target=controller.cancel_load)
+                second.start()
+                self.addCleanup(second.join)
+                while second.is_alive() and engine._children:
+                    time.sleep(0.01)
+                left_to_the_load.append(bool(engine._children))
+            raise ConnectionRefusedError("connection refused")
+
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        with mock.patch.object(controller, "_select_engine", return_value=engine), \
+                mock.patch.object(controller, "refresh_capabilities"), \
+                mock.patch.object(vllm_venv_engine.vllm_venv, "installed_version", return_value="0.30.0"), \
+                mock.patch.object(vllm_venv_engine.vllm_venv, "venv_dir", return_value=Path(folder.name)), \
+                mock.patch.object(vllm_venv_engine, "memory_share", return_value=0.5), \
+                mock.patch.object(vllm_venv_engine, "build_serve_command", return_value=self.SERVER), \
+                mock.patch.object(_vllm_server, "time", _Clock()), \
+                mock.patch.object(engine, "_request_json", side_effect=answer), \
+                self.assertRaisesRegex(RuntimeError, "^Model load cancelled.$"):
+            controller.load_model(model_ref="acme/tide-8b", backend="vllm")
+        self.assertEqual(left_to_the_load, [True])
+        self.assertEqual(psutil.wait_procs(children, timeout=60)[1], [])
+
+    def test_a_cancel_ends_a_child_the_engine_has_not_noted(self) -> None:
+        """Splash's server was killed outright, and nobody found the engine it had started afterwards."""
+        controller, engine = RuntimeController(), SplashEngine(mock.Mock())
+        engine.process = subprocess.Popen(self.SERVER)
+        self.addCleanup(engine.process.wait)
+        self.addCleanup(engine.process.kill)
+        children = self.children(engine.process)
+        controller.engine, controller._inflight_load_key = engine, "loading"
+        self.assertTrue(controller.cancel_load())
+        self.assertEqual(psutil.wait_procs(children, timeout=60)[1], [])
 
 
 class StopProcessTests(unittest.TestCase):

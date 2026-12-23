@@ -24,7 +24,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from threading import Event, Lock, RLock, Thread
 from collections.abc import Callable, Iterator
+from contextlib import suppress
 from typing import Any
+
+import psutil
 
 from backend_service.reasoning_split import (
     ThinkingStreamResult,
@@ -44,6 +47,7 @@ from backend_service.helpers.request_guards import (
 from backend_service.model_resolution import resolve_dflash_target_ref
 from backend_service import model_event_hooks as _events
 from backend_service.helpers.chat_room import uses_chat_model
+from backend_service.helpers.stop_on_cancel import children_of
 
 from backend_service.inference._constants import (
     CAPABILITY_CACHE_TTL_SECONDS,
@@ -1332,22 +1336,15 @@ class RuntimeController:
         return True
 
     def _abort_inflight_load(self) -> None:
-        """Make the load in flight fail now by ending its engine's process."""
+        """Make the load in flight fail now by ending its engine's process, with all that has started. It is never taken
+        away here: the load clears up after it, and only then may the next one measure the free memory."""
         self._load_aborted.set()
-        engine = self.engine
-        pid = engine.process_pid() if engine is not None else None
-        if pid:
-            try:
-                import psutil
-
-                psutil.Process(int(pid)).kill()
-                return
-            except Exception:  # noqa: BLE001 - already gone
-                pass
-        try:
-            engine.unload_model()
-        except Exception:  # noqa: BLE001
-            pass
+        process = getattr(getattr(self.engine, "worker", None) or self.engine, "process", None)
+        if process is None:
+            return  # not started yet: the load looks at the event
+        for program in (process, *children_of(process)):
+            with suppress(OSError, psutil.Error):  # already gone
+                program.kill()
 
     def _load_model_locked(
         self,
@@ -1499,9 +1496,10 @@ class RuntimeController:
             _load_kwargs["moe_cpu_layers"] = moe_cpu_layers
             # And only it loads a vision projector beside the model (--mmproj), when the Vision setting is on.
             _load_kwargs["vision"] = vision
-            # Its f16 retry would otherwise start after a cancel killed the first server.
-            _load_kwargs["abort_event"] = self._load_aborted
+        selected_engine.abort_event = self._load_aborted
         try:
+            if self._load_aborted.is_set():  # while the last model was put away
+                raise RuntimeError("Model load cancelled.")
             loaded = self.engine.load_model(**_load_kwargs)
         except RuntimeError as _startup_exc:
             if self._load_aborted.is_set():
@@ -1526,6 +1524,7 @@ class RuntimeController:
                     if isinstance(self.engine, SplashEngine)
                     else MLXWorkerEngine(self.capabilities)
                 )
+                fallback.abort_event = self._load_aborted
                 self.engine = fallback
                 _load_kwargs["backend"] = fallback.engine_name
                 try:

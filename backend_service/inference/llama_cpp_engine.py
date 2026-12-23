@@ -43,7 +43,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
 from pathlib import Path
-from threading import Event, RLock
+from threading import RLock
 from typing import Any
 
 from backend_service.inference._constants import (
@@ -54,7 +54,7 @@ from backend_service.inference._constants import (
 )
 from backend_service.inference._ended_engine import EngineLost
 from backend_service.inference._server_reply import CONNECTION_ERRORS, ReplyStream, connection_failure
-from backend_service.inference._server_start import ended_while_starting
+from backend_service.inference._server_start import ended_while_starting, load_cancelled
 from backend_service.inference._tensorfold_wire import _TOOL_CALL_BLOCK, _structured_calls
 from backend_service.inference._utils import (
     _append_runtime_note,
@@ -1101,13 +1101,11 @@ class LlamaCppEngine(BaseInferenceEngine):
         tree_budget: int = 0,
         progress_callback: Callable[[dict[str, Any]], None] | None = None,
         moe_cpu_layers: int | None = None,
-        abort_event: Event | None = None,
         vision: bool = False,
     ) -> LoadedModelInfo:
         """Start llama-server, retrying at f16 when a quantized cache fails.
 
-        ``abort_event`` is set by the controller when the user cancels or a newer load replaces this one: the
-        retry chain stops there instead of starting the f16 fallback for a load nobody wants any more.
+        A cancel stops the retry chain too, instead of starting the f16 fallback for a load nobody wants any more.
         """
         if not self.capabilities.ggufAvailable:
             raise RuntimeError("llama.cpp support is unavailable on this machine.")
@@ -1165,7 +1163,7 @@ class LlamaCppEngine(BaseInferenceEngine):
 
         attempt_mmproj_path: str | None = None
         def _check_abort() -> None:
-            if abort_event is not None and abort_event.is_set():
+            if load_cancelled(self):
                 self._cleanup_process()
                 raise RuntimeError("Model load cancelled.")
 

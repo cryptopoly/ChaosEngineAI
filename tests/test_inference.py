@@ -1694,6 +1694,7 @@ class LlamaStartupReviewTests(unittest.TestCase):
 
     def _load(self, *, fit: bool, wait_side_effect, abort_event=None):
         engine = LlamaCppEngine(_review_capabilities())
+        engine.abort_event = abort_event
         process = mock.Mock()
         process.poll.return_value = None
         process.pid = 4321
@@ -1714,8 +1715,6 @@ class LlamaStartupReviewTests(unittest.TestCase):
                 path=None, runtime_target="org/m-GGUF", cache_strategy="native", cache_bits=8, fp16_layers=0,
                 fused_attention=True, fit_model_in_memory=fit, context_tokens=8192,
             )
-            if abort_event is not None:
-                kwargs["abort_event"] = abort_event
             try:
                 loaded = engine.load_model(**kwargs)
             except RuntimeError as exc:
@@ -1779,26 +1778,6 @@ class ControllerCancelledLoadTests(unittest.TestCase):
             )
         self.assertEqual(engine.unload_calls, 1)
         self.assertIsNone(controller.loaded_model)
-
-    def test_the_llama_engine_gets_the_abort_signal(self):
-        with mock.patch("backend_service.inference.get_backend_capabilities", return_value=_review_capabilities()):
-            controller = RuntimeController()
-        engine = LlamaCppEngine(_review_capabilities())
-        seen = {}
-
-        def fake_load(**kwargs):
-            seen.update(kwargs)
-            raise RuntimeError("boom")
-
-        engine.load_model = fake_load
-        controller._select_engine = mock.Mock(return_value=engine)
-        with self.assertRaises(RuntimeError):
-            controller.load_model(
-                model_ref="m", model_name="m", source="catalog", backend="llama.cpp", path=None,
-                runtime_target="org/m-GGUF", cache_strategy="native", cache_bits=0, fp16_layers=0,
-                fused_attention=False, fit_model_in_memory=True, context_tokens=8192,
-            )
-        self.assertIs(seen["abort_event"], controller._load_aborted)
 
 
 class LlamaStreamTimeoutTests(unittest.TestCase):

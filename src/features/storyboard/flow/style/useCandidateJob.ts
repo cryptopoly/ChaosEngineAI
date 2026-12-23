@@ -3,10 +3,12 @@
  * again whenever a picture lands, so the tiles fill in one by one), cancel it, and pick up a job that was already
  * running when the step opened. The price of the next go is read for the time line.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { requestStoryboardCandidates } from "../../../../api";
 import { useSdcppChanges } from "../../../../hooks/useSdcppInstall";
 import type { StoryboardCandidateJob } from "../../../../types";
+import { askUntilAnswered } from "../../askUntilAnswered";
+import { FilmAdviceContext } from "../../FilmModelAdvice";
 import type { UseStoryboardResult } from "../../useStoryboard";
 import { cancelCandidateJob, getCandidateJob, listCandidateJobs, priceCandidates, type CandidatePrice } from "./candidatesApi";
 import { activeJobFor, jobActive } from "./flowRefsLogic";
@@ -82,19 +84,25 @@ export function useCandidateJob(story: UseStoryboardResult, projectId: string, r
     };
   }, [active, jobId, projectId]);
 
-  // The price of the next go (model, size, time); read again when the count, a finished job or an engine changes it.
+  // The price of the next go (model, size, time); read again when the count, a finished job, an engine, the film's
+  // picture model or the picture models that can run change it, and when it was not answered.
   const finished = job && !active ? job.id : null;
   const engineChanges = useSdcppChanges();
+  const filmModel = story.project?.defaults.imageModel ?? null;
+  const canRun = useContext(FilmAdviceContext).image.filter((row) => row.availableLocally && !row.engineMissing).map((row) => row.id).join();
   useEffect(() => {
     if (!refId) return;
     let live = true;
-    priceCandidates(projectId, refId, count)
-      .then((answer) => live && setPrice(answer))
-      .catch(() => live && setPrice(null));
+    const stop = askUntilAnswered(async () => {
+      const answer = await priceCandidates(projectId, refId, count).catch(() => null);
+      if (live) setPrice(answer);
+      return answer !== null;
+    }, 0);
     return () => {
       live = false;
+      stop();
     };
-  }, [projectId, refId, count, finished, engineChanges]);
+  }, [projectId, refId, count, finished, engineChanges, filmModel, canRun]);
 
   const [yes, setYes] = useState<string | null>(null);
   const named = price?.tooLarge && price.model

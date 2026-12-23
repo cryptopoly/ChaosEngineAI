@@ -1,4 +1,7 @@
 {
+  "messages": {
+    "failed": "安裝失敗:{reason}"
+  },
   "installLog": {
     "finalStatus": "最終狀態:",
     "statusNoun": {

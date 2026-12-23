@@ -1,4 +1,7 @@
 {
+  "messages": {
+    "failed": "Установка не удалась: {reason}"
+  },
   "installLog": {
     "finalStatus": "Итоговый статус:",
     "statusNoun": {

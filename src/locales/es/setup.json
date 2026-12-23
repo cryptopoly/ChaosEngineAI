@@ -1,4 +1,7 @@
 {
+  "messages": {
+    "failed": "Instalación fallida: {reason}"
+  },
   "installLog": {
     "finalStatus": "Estado final:",
     "statusNoun": {

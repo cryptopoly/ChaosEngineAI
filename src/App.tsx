@@ -1,9 +1,7 @@
-import i18next from "i18next";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import {
   checkBackend,
-  cancelConversion,
   getTauriBackendInfo,
   getVoiceRuntime,
   saveVoiceSettings,
@@ -13,14 +11,7 @@ import {
 import { FirstLaunchLocaleBanner } from "./components/FirstLaunchLocaleBanner";
 import { emptyLaunchPreferences } from "./defaults";
 import { TermsGate } from "./features/terms/TermsOfUse";
-import { TERMS_VERSION } from "./features/terms/termsLogic";
 import { changeLocale, normaliseLocale, SUPPORTED_LOCALES, type SupportedLocale } from "./i18n";
-import {
-  performConvertModel,
-  pickConversionOutputDir,
-  prepareCatalogConversion as prepareCatalogConversionAction,
-  prepareLibraryConversion as prepareLibraryConversionAction,
-} from "./features/app/conversionActions";
 import { performDeleteModel, performUnloadModel } from "./features/app/modelActions";
 import { threadPatchFromOption, threadPatchFromVariant } from "./features/app/variantPayloads";
 import { Sidebar } from "./components/Sidebar";
@@ -40,7 +31,9 @@ import { DataDirRestartModal } from "./app/DataDirRestartModal";
 import type { AppTabContext, LoadModelPayload } from "./app/context";
 import { buildLibraryChatOptions } from "./app/libraryChatOptions";
 import { performLoadModel } from "./app/loadModelAction";
+import { useConversion } from "./app/useConversion";
 import { useEndLoad } from "./app/useEndLoad";
+import { useTermsAcceptance } from "./app/useTermsAcceptance";
 import {
   normalizePreselectedKey,
   performConfirmLaunch,
@@ -387,10 +380,6 @@ export default function App() {
   } = benchmarks;
 
   // ── Remaining cross-domain state ───────────────────────────
-  const [showConversionPicker, setShowConversionPicker] = useState(false);
-  const [showConversionModal, setShowConversionModal] = useState(false);
-  const [conversionError, setConversionError] = useState<string | null>(null);
-  const [conversionStartedAt, setConversionStartedAt] = useState<number | null>(null);
   const [showRemoteTest, setShowRemoteTest] = useState(false);
   const [testModelId, setTestModelId] = useState<string | null>(null);
 
@@ -767,53 +756,10 @@ export default function App() {
     });
   }
 
-  function prepareCatalogConversion(model: ModelVariant) {
-    return prepareCatalogConversionAction(model, {
-      convertibleLibrary,
-      setConversionDraft,
-      setLastConversion,
-      setActiveTab,
-    });
-  }
-
-  function prepareLibraryConversion(item: LibraryItem, resolvedPath?: string) {
-    return prepareLibraryConversionAction(item, resolvedPath, {
-      setConversionDraft,
-      setLastConversion,
-      setActiveTab,
-    });
-  }
-
-  async function handleConvertModel() {
-    return performConvertModel({
-      conversionDraft,
-      setError,
-      setBusyAction,
-      setConversionStartedAt,
-      setConversionError,
-      setShowConversionModal,
-      setLastConversion,
-      setWorkspace,
-      refreshWorkspace,
-      activeChatId,
-    });
-  }
-
-  async function handleCancelConversion() {
-    try {
-      await cancelConversion();
-    } catch (cancelError) {
-      setError(cancelError instanceof Error ? cancelError.message : i18next.t("common:actionErrors.conversionCancel", { defaultValue: "Could not cancel the conversion." }));
-    }
-  }
-
-  async function handlePickConversionOutputDir() {
-    return pickConversionOutputDir({
-      conversionSource,
-      setError,
-      updateConversionDraft,
-    });
-  }
+  const conversion = useConversion({
+    convertibleLibrary, conversionSource, conversionDraft, setConversionDraft, updateConversionDraft, setLastConversion,
+    setError, setBusyAction, setWorkspace, refreshWorkspace, activeChatId, setActiveTab,
+  });
 
   function threadPatchFromVariantLocal(variant: ModelVariant) {
     return threadPatchFromVariant(variant, {
@@ -903,45 +849,13 @@ export default function App() {
     modelsAvailability, setAreaAvailability, nativeBackends, isAppleSilicon, enabledDirectoryCount,
     fileRevealLabel, conversionReady, launchCacheLabel, loadedModelCacheLabel,
     handleRevealPath, handleOpenFilePath, handleOpenExternalUrl, handleLoadModel, handleUnloadModel,
-    handleUnloadWarmModel, handleDeleteModel, prepareCatalogConversion, prepareLibraryConversion,
-    handleConvertModel, handleCancelConversion, handlePickConversionOutputDir, openModelSelector, handleDetailsToggle, copyText,
-    conversionStartedAt, conversionError, showConversionPicker, setShowConversionPicker,
-    showConversionModal, setShowConversionModal,
+    handleUnloadWarmModel, handleDeleteModel, openModelSelector, handleDetailsToggle, copyText,
+    ...conversion,
     apiToken, showRemoteTest, setShowRemoteTest, testModelId, setTestModelId,
     voiceRuntime, voiceOpenRequest, setVoiceOpenRequest, refreshVoiceRuntime,
   };
 
-  // ── First-run terms of use ─────────────────────────────────
-  const [termsBusy, setTermsBusy] = useState(false);
-  const [termsError, setTermsError] = useState<string | null>(null);
-  const acceptTerms = async () => {
-    setTermsBusy(true);
-    setTermsError(null);
-    try {
-      const saved = await updateSettingsApi({ termsAcceptedVersion: TERMS_VERSION });
-      setWorkspace((current) => ({
-        ...current,
-        settings: {
-          ...current.settings,
-          termsAcceptedVersion: saved.settings.termsAcceptedVersion,
-          termsAcceptedAt: saved.settings.termsAcceptedAt,
-        },
-      }));
-    } catch (err) {
-      setTermsError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setTermsBusy(false);
-    }
-  };
-  const quitApp = async () => {
-    // Desktop build only; the web / dev build keeps the screen.
-    try {
-      const { exit } = await import("@tauri-apps/plugin-process");
-      await exit(0);
-    } catch {
-      // Not running inside the desktop shell.
-    }
-  };
+  const terms = useTermsAcceptance(setWorkspace);
 
   // ── Tab content ────────────────────────────────────────────
   const ActiveView = tabViewFor(activeTab);
@@ -957,13 +871,7 @@ export default function App() {
         {tCommon("app.skipToContent", { defaultValue: "Skip to content" })}
       </a>
       {!loading ? (
-        <TermsGate
-          settings={workspace.settings}
-          onAgree={() => void acceptTerms()}
-          onQuit={() => void quitApp()}
-          busy={termsBusy}
-          error={termsError}
-        />
+        <TermsGate settings={workspace.settings} {...terms} />
       ) : null}
       <FirstLaunchLocaleBanner
         persistedLocale={workspace.settings?.locale}

@@ -318,6 +318,7 @@ export function ImageModelsPage({
     // Its engine is missing (M1). A row this computer cannot run anyway says that instead.
     const engineGap = entry.hostCompatible ? variant.engineMissing ?? null : null;
     const onDisk = status.state === "installed";
+    const tooLarge = Boolean(variant.fit?.overTotal);
 
     const badges = (
       <>
@@ -339,7 +340,7 @@ export function ImageModelsPage({
     const notices =
       entry.trackedOnly || variant.licence?.territoryRestricted || engineGap ? (
         <>
-          <EngineMissingBadge gap={engineGap} installed={onDisk} />
+          <EngineMissingBadge gap={tooLarge && onDisk ? null : engineGap} installed={onDisk} />
           <TerritoryChip licence={variant.licence} />
           {entry.trackedOnly ? (
             <span className="badge muted" title={trackedOnlyTitle}>
@@ -415,7 +416,7 @@ export function ImageModelsPage({
 
     const detail = () => (
       <>
-        <EngineMissingDetail gap={engineGap} installed={onDisk} />
+        <EngineMissingDetail gap={engineGap} installed={onDisk} tooLarge={tooLarge} />
         {entry.note ? <p className="models-card__note">{entry.note}</p> : null}
         <ModelDetailList
           items={[

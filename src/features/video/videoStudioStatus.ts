@@ -3,6 +3,10 @@
  * must never say a model is ready (or loads on the first run) while the engine it runs on is
  * missing. The install or restart itself is on the page right under the line.
  */
+
+/** ``activeEngine`` until the backend has said which engine there is: nothing is offered to install before that (M14). */
+export const VIDEO_RUNTIME_UNREAD = "loading";
+
 export type EngineProblem = "ltx2" | "restart" | "runtime" | "mlxVideo" | "gpuInactive";
 
 export function videoEngineProblem(facts: {

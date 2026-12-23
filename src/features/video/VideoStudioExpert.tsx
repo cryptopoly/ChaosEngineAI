@@ -185,6 +185,7 @@ export function VideoStudioExpert({ p, m }: { p: VideoStudioTabProps; m: VideoSt
                 type="number"
                 min={1}
                 max={100}
+                aria-label={t("videoStudio.fields.steps", { defaultValue: "Steps" })}
                 value={displayNumber(videoSteps)}
                 onChange={(event) => onNumericChange(event, onVideoStepsChange)}
                 onBlur={() => onNumericBlur(videoSteps, onVideoStepsChange, 30)}
@@ -216,6 +217,7 @@ export function VideoStudioExpert({ p, m }: { p: VideoStudioTabProps; m: VideoSt
                 min={1}
                 max={20}
                 step={0.5}
+                aria-label={t("videoStudio.fields.guidance", { defaultValue: "Guidance" })}
                 value={displayNumber(videoGuidance)}
                 onChange={(event) => onNumericChange(event, onVideoGuidanceChange)}
                 onBlur={() => onNumericBlur(videoGuidance, onVideoGuidanceChange, 5)}

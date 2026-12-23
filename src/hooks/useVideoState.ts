@@ -1,5 +1,6 @@
 import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { EMPTY_LIP_SYNC, lipSyncPayloadFields, type LipSyncInput } from "../features/video/lipSyncLogic";
+import { VIDEO_RUNTIME_UNREAD } from "../features/video/videoStudioStatus";
 import { useLtx2Install } from "./useLtx2Install";
 import { installSdcpp, useSdcppChanges } from "./useSdcppInstall";
 import { usePromptReminder } from "./usePromptReminder";
@@ -162,7 +163,7 @@ export function useVideoState(
   // is hidden for variants without a sibling mapping.
   const [videoFastPreview, setVideoFastPreview] = useState<boolean>(false);
   const [videoRuntimeStatus, setVideoRuntimeStatus] = useState<VideoRuntimeStatus>({
-    activeEngine: "placeholder",
+    activeEngine: VIDEO_RUNTIME_UNREAD,
     realGenerationAvailable: false,
     message: "Video runtime not initialised yet.",
     missingDependencies: [],

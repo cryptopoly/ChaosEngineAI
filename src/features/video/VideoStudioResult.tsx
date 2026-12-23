@@ -10,6 +10,7 @@ import { fetchVideoOutputBlobUrl, getVideoMissingPictures } from "../../api";
 import type { ActionMenuItem } from "../../components/ActionMenu";
 import { StudioResultArea } from "../../components/studio/StudioResultArea";
 import { summaryLine } from "../../components/studioSummary";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 import type { VideoOutputArtifact } from "../../types";
 import { number } from "../../utils";
 import { savedPictures } from "../image/savedPictures";
@@ -75,6 +76,7 @@ function useClipUrl(artifactId: string | null): { url: string | null; failed: bo
 function Clip({ artifact, thumb = false }: { artifact: VideoOutputArtifact; thumb?: boolean }) {
   const { t } = useTranslation("studio");
   const { url, failed } = useClipUrl(artifact.artifactId);
+  const reducedMotion = useReducedMotion();
   if (!url) {
     return thumb ? (
       <span className="video-studio__thumb-wait" aria-hidden="true" />
@@ -89,7 +91,7 @@ function Clip({ artifact, thumb = false }: { artifact: VideoOutputArtifact; thum
   return thumb ? (
     <video src={url} muted playsInline preload="metadata" tabIndex={-1} />
   ) : (
-    <video src={url} controls loop muted playsInline autoPlay preload="metadata" data-testid="video-studio-latest" />
+    <video src={url} controls loop muted playsInline autoPlay={!reducedMotion} preload="metadata" data-testid="video-studio-latest" />
   );
 }
 

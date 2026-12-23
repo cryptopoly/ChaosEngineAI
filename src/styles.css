@@ -2926,10 +2926,13 @@ input[type="checkbox"]:disabled {
 }
 
 /* ".control-stack label" and ".field-grid label" stack a label over its field and are more specific than
-   .check-row, so a tick box inside them sat centred above its own text (Settings > General, Integrations). */
+   .check-row, so a tick box inside them sat centred above its own text (Settings > General, Integrations, and the
+   Expert groups of Image and Video Studio). */
 .control-stack label.check-row,
 .field-grid label.check-row,
-.server-settings-row label.check-row {
+.server-settings-row label.check-row,
+.control-stack label.checkbox-row,
+.field-grid label.checkbox-row {
   flex-direction: row;
   align-items: center;
 }

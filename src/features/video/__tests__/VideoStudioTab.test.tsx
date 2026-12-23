@@ -11,6 +11,7 @@ import { LTX2_MISSING, SDCPP_INSTALLABLE, SDCPP_MISSING, SDCPP_STATUS } from "..
 import { VideoStudioTab, type VideoStudioTabProps } from "../VideoStudioTab";
 import { videoMenuItems } from "../videoMenu";
 import { capacityLine, deviceLabel } from "../videoCapacity";
+import { VIDEO_RUNTIME_UNREAD } from "../videoStudioStatus";
 import { DEFAULT_VIDEO_NEGATIVE_PROMPT } from "../../../hooks/videoStateDefaults";
 import { installSdcpp } from "../../../hooks/useSdcppInstall";
 
@@ -185,6 +186,12 @@ describe("Video Studio install buttons", () => {
     expect(html).toContain("Install tokenizers (1)");
   });
 
+  it("offers no GPU runtime before the first status is read (M14)", () => {
+    const missing = { realGenerationAvailable: false, missingDependencies: [] };
+    expect(render({ videoRuntimeStatus: runtime({ ...missing, activeEngine: VIDEO_RUNTIME_UNREAD }) })).not.toContain("Install GPU runtime");
+    expect(render({ videoRuntimeStatus: runtime(missing) })).toContain("Install GPU runtime");
+  });
+
   it("offers only Install GPU runtime when it is missing, since it brings those packages too", () => {
     for (const gpuBundleJob of [null, job("error")]) {
       const html = render({ videoRuntimeStatus: noRuntime, gpuBundleJob });
@@ -281,6 +288,18 @@ describe("Video Studio danger gate", () => {
     expect(html).toContain("This model needs about 90 GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model.");
   });
 
+  it("offers no engine for such a model, and says the memory first: the engine would not help it (E)", () => {
+    const fit = { status: "wont-fit" as const, needGb: 90, usableGb: 48, headroomPct: -88, reason: "", basis: "estimated" as const };
+    for (const gap of [LTX2_MISSING, SDCPP_INSTALLABLE]) {
+      const fits = render({}, { fit, engineMissing: gap });
+      expect(fits, gap.engine).toContain("Generate disabled: This model runs on");
+      const html = render({}, { fit: { ...fit, overTotal: true }, engineMissing: gap });
+      expect(html, gap.engine).toContain("Generate disabled: This model needs about 90 GB, more than all the memory of this computer");
+      expect(html, gap.engine).not.toContain('class="callout warning engine-missing"');
+      expect(html, gap.engine).not.toMatch(/<button[^>]*>Install/);
+    }
+  });
+
   // 4K x 161 frames on a 24 GB card is past the safe envelope for any model
   const heavy = { videoWidth: 3840, videoHeight: 2160, videoNumFrames: 161 };
 
@@ -372,6 +391,14 @@ describe("Video Studio start and end image pickers", () => {
 });
 
 describe("Video Studio controls moved into Options and Expert", () => {
+  it("gives each number box and the cache list a name of its own, beside its slider's (M22)", () => {
+    const html = render();
+    for (const name of ["Steps", "Guidance"]) {
+      expect(html, name).toMatch(new RegExp(`<input[^>]*type="number"[^>]*aria-label="${name}"|<input[^>]*aria-label="${name}"[^>]*type="number"`));
+    }
+    expect(html).toMatch(/<select[^>]*aria-label="[^"]+"/);
+  });
+
   it("still has every control, each under a disclosure", () => {
     const html = render({ videoUseRandomSeed: false, videoSeedInput: "7" }, { acceptsImageInput: true });
     for (const label of [
@@ -446,6 +473,10 @@ describe("Video Studio model list when nothing is listed", () => {
     const html = render({ videoCatalog: [], catalogLoading: true });
     expect(html).toContain("Loading the video models…");
     expect(html).not.toContain("No video models installed yet");
+  });
+
+  it("gives the same reason on Generate while the list loads", () => {
+    expect(render({ videoCatalog: [], selectedVideoVariant: null, catalogLoading: true })).toContain("Generate disabled: Loading the video models…");
   });
 
   it("does not claim nothing is installed when the catalogue could not be listed", () => {

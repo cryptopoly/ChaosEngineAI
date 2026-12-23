@@ -174,6 +174,17 @@ describe("Image Studio danger gate", () => {
     expect(html).toContain("This model needs about 90 GB, more than all the memory of this computer, so it cannot run here. Choose a smaller model.");
   });
 
+  it("offers no engine for such a model, and says the memory first: the engine would not help it (E)", () => {
+    const fit = { status: "wont-fit" as const, needGb: 90, usableGb: 48, headroomPct: -88, reason: "", basis: "estimated" as const };
+    expect(render({}, { fit, engineMissing: SDCPP_INSTALLABLE })).toContain('class="callout warning engine-missing"');
+    for (const gap of [MFLUX_MISSING, SDCPP_INSTALLABLE]) {
+      const html = render({}, { fit: { ...fit, overTotal: true }, engine: gap.engine as "mflux" | "sdcpp", engineMissing: gap });
+      expect(html, gap.engine).toContain("Generate disabled: This model needs about 90 GB, more than all the memory of this computer");
+      expect(html, gap.engine).not.toContain('class="callout warning engine-missing"');
+      expect(html, gap.engine).not.toMatch(/<button[^>]*>Install/);
+    }
+  });
+
   it("keeps Generate off at danger level until the box is ticked", () => {
     const html = render({ imageWidth: 8192, imageHeight: 8192, hostSystem: CUDA_PC, imageRuntimeStatus: runtime({ deviceMemoryGb: 8 }) });
     expect(html).toContain("Run anyway");

@@ -24,6 +24,7 @@ import type { VideoModelVariant, VideoRuntimeStatus } from "../../types";
 import type { NativeBackendStatus } from "../../types/server";
 import type { SystemStats } from "../../types/system";
 import { MediaStudioBoosters } from "../../components/MediaStudioBoosters";
+import { VIDEO_RUNTIME_UNREAD } from "./videoStudioStatus";
 
 
 export interface VideoStudioRuntimeBannerProps {
@@ -394,7 +395,7 @@ export function VideoStudioRuntimeBanner(props: VideoStudioRuntimeBannerProps) {
           </div>
           <InstallLogPanel job={gpuBundleJob} />
         </>
-      ) : !videoRuntimeStatus.realGenerationAvailable ? (
+      ) : !videoRuntimeStatus.realGenerationAvailable && videoRuntimeStatus.activeEngine !== VIDEO_RUNTIME_UNREAD ? (
         <>
           <div className="image-runtime-actions">
             <p className="muted-text">

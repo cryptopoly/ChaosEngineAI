@@ -401,7 +401,19 @@ def _draft_sizes(project: Any, image: dict[str, Any] | None, video: dict[str, An
     return {"still": draft_size(w, h, _min_side(image)), "clip": draft_size(w, h, clip_min, grid)}
 
 
+def _reads_catalogue_once(handler: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(handler)
+    def run(*args: Any, **kwargs: Any) -> Any:
+        from backend_service.mcp_bridge.models import one_catalogue
+
+        with one_catalogue():
+            return handler(*args, **kwargs)
+
+    return run
+
+
 @router.get("/api/storyboard/still-models")
+@_reads_catalogue_once
 def still_models(request: Request, width: int = Query(1280, ge=64, le=4096),
                  height: int = Query(720, ge=64, le=4096), cast: bool = Query(False)) -> dict[str, Any]:
     """The installed still models with the catalogue time per still at this size, and which one Automatic picks
@@ -449,17 +461,6 @@ def _planned(request: Request, project: Any, planned: PlannedShots) -> tuple[Any
                   for n in range(planned.shots)]
     image = _project_variant(request, "image", film_model_id(request, project, "image"))[0]
     return copy, [s.id for s in copy.shots], min(planned.refs, picture_slots(image))
-
-
-def _reads_catalogue_once(handler: Callable[..., Any]) -> Callable[..., Any]:
-    @functools.wraps(handler)
-    def run(*args: Any, **kwargs: Any) -> Any:
-        from backend_service.mcp_bridge.models import one_catalogue
-
-        with one_catalogue():
-            return handler(*args, **kwargs)
-
-    return run
 
 
 @router.post("/api/storyboard/projects/{project_id}/estimate")

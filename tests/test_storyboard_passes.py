@@ -354,6 +354,13 @@ class PassRouteTests(StoryboardRouteCase):
         self.assertEqual((every["shots"], every["stills"], every["clips"]), (2, 2, 2))
         self.assertIn("clipWidth", out["passes"]["draft"])
 
+    def test_still_models_reads_the_catalogue_once(self):
+        from backend_service.mcp_bridge import models as bridge_models
+
+        with mock.patch.object(bridge_models, "_build_families", wraps=bridge_models._build_families) as built:
+            self.get("/still-models", width=640, height=360)
+        self.assertEqual([call.args[1] for call in built.call_args_list], ["image"])
+
     def test_still_models_names_the_fast_and_the_quality_pick(self):
         from backend_service.mcp_bridge import models as bridge_models
 

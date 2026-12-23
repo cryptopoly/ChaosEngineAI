@@ -56,13 +56,14 @@ class CatalogRowTests(unittest.TestCase):
         """D0310: not run in the app yet, so its memory figure is worked out, it gives no time, and its note says so."""
         eight, four = _variant(IMAGE_MODEL_FAMILIES, FLUX3_SDCPP), _variant(IMAGE_MODEL_FAMILIES, FLUX3_SDCPP_Q4)
         self.assertEqual(four["ggufFile"], "flux3-image-klein-Q4_K.gguf")
-        own = {"id", "name", "ggufFile", "sizeGb", "loadMemoryGb", "runtimeFootprintGb", "footprintBasis", "note",
+        own = {"id", "name", "styleTags", "ggufFile", "sizeGb", "loadMemoryGb", "runtimeFootprintGb", "footprintBasis", "note",
                "footprintMeasuredOn", "estimatedGenerationSeconds", "estimateRef"}
         self.assertEqual({k: v for k, v in four.items() if k not in own}, {k: v for k, v in eight.items() if k not in own})
         self.assertEqual(set(eight) - set(four), {"footprintMeasuredOn", "estimatedGenerationSeconds", "estimateRef"})
         self.assertAlmostEqual(four["runtimeFootprintGb"], eight["runtimeFootprintGb"] - (6.15 - 3.51), delta=0.05)
         self.assertEqual(four["footprintBasis"], "estimated")
-        for words in ("has not been run in the app yet", "Fine detail is a little weaker than in the 8-bit build", "US$5M"):
+        self.assertEqual(four["styleTags"], [*eight["styleTags"], "untested"])
+        for words in ("This build is still untested in the app", "Fine detail is a little weaker than in the 8-bit build", "US$5M"):
             self.assertIn(words, four["note"])
 
     def test_a_model_nobody_timed_gives_no_time_anywhere(self) -> None:

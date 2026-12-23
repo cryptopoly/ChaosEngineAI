@@ -1340,7 +1340,7 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "sdcppArgs": ["--sampling-method", "euler", "--fa"],
                 "link": "https://huggingface.co/leejet/flux-3-image-klein-GGUF",
                 "runtime": "stable-diffusion.cpp (subprocess)",
-                "styleTags": ["photoreal", "general", "gguf", "cross-platform"],
+                "styleTags": ["photoreal", "general", "gguf", "cross-platform", "untested"],
                 "taskSupport": ["txt2img", "img2img"],
                 "sizeGb": 3.5,
                 "loadMemoryGb": 3.9,
@@ -1356,8 +1356,8 @@ IMAGE_MODEL_FAMILIES: list[dict[str, Any]] = [
                 "note": (
                     "The distilled FLUX 3 Klein as a 4-bit GGUF through stable-diffusion.cpp, the smallest build of it "
                     "here: text to image, or from up to 4 reference pictures (each adds time and memory). Fine detail "
-                    "is a little weaker than in the 8-bit build. This build has not been run in the app yet: its memory "
-                    "figure is worked out from the 8-bit one and no time is known. The first run also fetches the "
+                    "is a little weaker than in the 8-bit build. This build is still untested in the app: its memory "
+                    "figure is worked out from the 8-bit one, and there is no time estimate. The first run also fetches the "
                     "Qwen3-VL-4B text encoder (2.5 GB) and the VAE (0.3 GB) from the gated BFL repo. Gated: accept the "
                     "FLUX Kommunity licence on Hugging Face first (free for non-commercial use; commercial use of "
                     "outputs only below US$5M annual revenue)."

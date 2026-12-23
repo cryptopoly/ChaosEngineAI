@@ -423,6 +423,7 @@ export function ShotEditorDrawer({
           seconds={make?.seconds ?? null}
           peakGb={make?.peakGb ?? null}
           totalGb={make?.totalGb ?? null}
+          cardMemoryUnknown={make?.cardMemoryUnknown}
           diskMb={make?.diskMb ?? null}
           basis={make?.basis ?? null}
           risk={memoryRisk(make?.peakGb ?? null, make?.totalGb ?? null, "safe")}

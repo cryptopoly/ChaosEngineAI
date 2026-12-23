@@ -1,7 +1,9 @@
 """The batch estimate (D-65 phase 3): sums from the catalog or this project's measured takes, never invented."""
 
 from types import SimpleNamespace
+from unittest import mock
 
+from backend_service.helpers.hardware_class import hardware_class
 from backend_service.storyboard.estimate import estimate, plan_steps
 from tests.storyboard_fixtures import StoreCase, fake_mp4, png
 from tests.test_storyboard_routes import StoryboardRouteCase
@@ -11,6 +13,8 @@ IMAGE = {"id": "img", "name": "Img One", "estimatedGenerationSeconds": 5.0, "run
 VIDEO = {"id": "vid", "name": "Vid One", "estimatedGenerationSeconds": 40.0, "defaultDurationSeconds": 4.0,
          "runtimeFootprintMpsGb": 20.0, "runtimeFootprintGb": 20.0, "sizeGb": 15.0}
 HW = SimpleNamespace(kind="apple", bucket="apple-64", label="Apple Silicon, 64 GB", total_gb=64.0, usable_gb=48.0)
+
+PC = hardware_class({"platform": "windows", "arch": "amd64", "totalMemoryGb": 64, "vulkanGraphics": True})
 
 
 class EstimateTests(StoreCase):
@@ -22,6 +26,24 @@ class EstimateTests(StoreCase):
         self.assertEqual((out["stills"], out["clips"], out["seconds"]), (2, 2, 130.0))
         self.assertEqual((out["peakGb"], out["totalGb"], out["basis"]), (20.0, 48.0, "estimated"))
         self.assertIsNone(out["diskMb"])  # no still or clip on disk yet to measure from
+
+    def test_a_card_whose_memory_the_app_cannot_read_is_said(self):
+        """An AMD or Intel card: the total is the computer's memory, and only stable-diffusion.cpp runs on the card."""
+        p = self.new(shots=1)
+        on_card = {**VIDEO, "engine": "sdcpp"}
+
+        def said(video, device="vulkan", hardware=None, **asked):
+            with mock.patch("backend_service.helpers.engine_presence.sdcpp_device", return_value=device):
+                return estimate(p, self.folder(p), image_variant=IMAGE, video_variant=video, missing=[],
+                                hardware=hardware or PC, **asked)["cardMemoryUnknown"]
+
+        self.assertTrue(said(on_card))
+        self.assertFalse(said(on_card, what="still"))  # no clip is made
+        self.assertFalse(said(VIDEO))
+        self.assertFalse(said(on_card, device="cpu"))
+        self.assertFalse(said(on_card, device="cuda", hardware=hardware_class({
+            "platform": "windows", "arch": "amd64", "totalMemoryGb": 64, "gpuVramTotalGb": 24})))
+        self.assertFalse(said(on_card, device="mps", hardware=HW))
 
     def test_measured_takes_win_and_disk_comes_from_real_files(self):
         p = self.new(shots=2)

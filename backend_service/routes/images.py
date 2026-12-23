@@ -400,7 +400,7 @@ def _generate_image_locked(request: Request, body: ImageGenerationRequest) -> di
             loaded_repo=loaded_repo,
             requested_repo=variant.get("repo"),
             loaded_estimate_gb=model_memory_gb(loaded_variant) if loaded_variant else None,
-            vram_free_gb=cuda_free_vram_gb(),
+            vram_free_gb=cuda_free_vram_gb(fresh=True),
         )
         available_gb = adjusted["available_gb"]
         pressure_percent = adjusted["pressure_percent"]

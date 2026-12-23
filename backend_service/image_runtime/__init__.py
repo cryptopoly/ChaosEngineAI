@@ -478,7 +478,7 @@ class DiffusersTextToImageEngine:
                         "the model likely needs a safer precision path."
                     )
                 buffer = io.BytesIO()
-                image.save(buffer, format="PNG", optimize=True)
+                image.save(buffer, format="PNG")
                 # Combine all per-load notes (VAE swap, LoRA fuse,
                 # attention backend) with the per-generate sampler note.
                 # Joined with " · " so the UI can show a single line.
@@ -558,7 +558,7 @@ class DiffusersTextToImageEngine:
         artifacts: list[GeneratedImage] = []
         for index, image in enumerate(images):
             buffer = io.BytesIO()
-            image.convert("RGB").save(buffer, format="PNG", optimize=True)
+            image.convert("RGB").save(buffer, format="PNG")
             artifacts.append(
                 GeneratedImage(
                     seed=base_seed + index,

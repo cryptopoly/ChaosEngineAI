@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { chatErrorText } from "../features/chat/chatErrors";
+import { DraftText } from "../features/chat/draftText";
 import { ChatTurns, shownBusyChat, type ChatTurn } from "../features/chat/chatTurns";
 import {
   addMessageVariant,
@@ -119,7 +120,8 @@ export function useChat(
   const { t } = useTranslation("chat");
   const [activeChatId, setActiveChatId] = useState("");
   const [threadTitleDraft, setThreadTitleDraft] = useState("");
-  const [draftMessage, setDraftMessage] = useState("");
+  const [draftMessage] = useState(() => new DraftText());
+  const setDraftMessage = draftMessage.set;
   const [busySessionIds, setBusySessionIds] = useState<string[]>([]);
   const [turns] = useState(() => new ChatTurns(setBusySessionIds));
   const [pendingImages, setPendingImages] = useState<string[]>([]);
@@ -651,7 +653,7 @@ export function useChat(
   }
 
   async function sendMessage(overrideText?: string, options: SendMessageOptions = {}) {
-    const rawPrompt = overrideText ?? draftMessage;
+    const rawPrompt = overrideText ?? draftMessage.get();
     const trimmed = rawPrompt.trim();
     if (!trimmed) return;
 

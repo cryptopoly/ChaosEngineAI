@@ -1,9 +1,11 @@
 import { test, expect } from "./fixtures";
 import type { APIRequestContext, Page } from "@playwright/test";
+import { mockChat, push, scriptStream } from "./chatMocks";
 import { API_BASE, TOKEN, goTo, openApp, openTab } from "./helpers";
 
 // PF-5 and PF-12: the poll lists the chats without their messages, which are read when a chat opens; nothing is asked
-// twice at the start or in one poll. The chats are real ones, saved by the run's own backend.
+// twice at the start or in one poll. The chats are real ones, saved by the run's own backend. PF-7: a key press and a
+// new word of a reply render what they change, not the whole thread.
 
 const headers = { Authorization: `Bearer ${TOKEN}` };
 const ids: string[] = [];
@@ -97,4 +99,64 @@ test("a draft stays while another page is open", async ({ page }) => {
   await openTab(page, "Chat", "Compare");
   await openTab(page, "Chat", "Chat");
   await expect(box).toHaveValue("Half a thought");
+});
+
+/** Counts which components render, the way React's own developer tools learn of it. `__rendered()` gives the counts
+ * since the last call. */
+async function countRenders(page: Page) {
+  await page.addInitScript(() => {
+    type Fiber = { tag: number; flags: number; type: { name?: string; type?: { name?: string } }; child: Fiber | null; sibling: Fiber | null; alternate: Fiber | null };
+    const COMPONENTS = [0, 11, 14, 15]; // function, forward ref and the two kinds of memo
+    let counts: Record<string, number> = {};
+    const visit = (now: Fiber, before: Fiber | null) => {
+      if (now === before) return;
+      if (COMPONENTS.includes(now.tag) && now.flags & 1) {
+        const name = (now.type?.name ?? now.type?.type?.name ?? "?").replace(/\d+$/, ""); // the bundler adds a number
+        counts[name] = (counts[name] ?? 0) + 1;
+      }
+      if (before && now.child === before.child) return;
+      for (let child = now.child; child; child = child.sibling) visit(child, child.alternate);
+    };
+    const w = window as unknown as Record<string, unknown>;
+    w.__rendered = () => { const seen = counts; counts = {}; return seen; };
+    w.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
+      supportsFiber: true, renderers: new Map(), inject: () => 1, onCommitFiberUnmount: () => undefined,
+      onCommitFiberRoot: (_id: number, root: { current: Fiber }) => visit(root.current, root.current.alternate),
+    };
+  });
+}
+type Counts = Record<string, number | undefined>;
+const rendered = (page: Page) => page.evaluate(() => (window as unknown as { __rendered: () => Record<string, number> }).__rendered()) as Promise<Counts>;
+
+test("a key press renders the composer, a new word one message", async ({ page }) => {
+  await countRenders(page);
+  await scriptStream(page);
+  const messages = Array.from({ length: 30 }, (_, n) => ({ id: `long-${n}`, role: n % 2 ? "assistant" : "user", text: `Message ${n}`, metrics: null }));
+  await mockChat(page, { sameSettings: true, threadOverrides: { messages } });
+  await page.route("**/api/chat/studio/sessions/*/turn", (route) => route.fulfill({ json: { running: false, plans: [] } }));
+  await goTo(page, "Chat", "Chat");
+  await expect(bubbles(page)).toHaveCount(30);
+
+  // The key goes in and the counts are read in one step, so no poll comes between.
+  const perKey = await page.evaluate(() => {
+    const w = window as unknown as { __rendered: () => Record<string, number> };
+    const box = document.querySelector<HTMLTextAreaElement>(".composer textarea")!;
+    w.__rendered();
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(box, "H");
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    return w.__rendered();
+  }) as Counts;
+  expect(perKey.ChatComposer).toBe(1);
+  expect([perKey.App, perKey.ChatTab, perKey.ChatMessageBubble, perKey.ChatRow]).toEqual([undefined, undefined, undefined, undefined]);
+
+  await page.locator(".composer textarea").fill("Hello");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(bubbles(page)).toHaveCount(32);
+  await push(page, [{ phase: "generating" }, { token: "One " }]);
+  await expect(bubbles(page).last()).toContainText("One");
+  expect((await rendered(page)).ChatRow, "the counter knows the names").toBeGreaterThan(0);
+  await push(page, [{ token: "two" }]); // no poll runs while a reply is written
+  await expect(bubbles(page).last()).toContainText("One two");
+  const perWord = await rendered(page);
+  expect([perWord.ChatMessageBubble, perWord.ChatRow]).toEqual([1, undefined]);
 });

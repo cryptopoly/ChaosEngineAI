@@ -290,6 +290,7 @@ describe("chats that are listed without their messages (PF-5)", () => {
     expect(isBehind(merged)).toBe(true);
     const [now] = mergeReadSession([merged], whole("r-2", [said("q"), answer("a"), said("q2")]));
     expect(texts(now)).toEqual(["q", "a", "q2"]);
+    expect(now.messages[1]).toBe(mine.messages[1]);
     expect(isBehind(now)).toBe(false);
   });
 

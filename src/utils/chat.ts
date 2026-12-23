@@ -129,7 +129,10 @@ export function mergeReadSession(sessions: ChatSession[], saved: ChatSession): C
   return sessions.map((mine) => {
     if (mine.id !== saved.id) return mine;
     const whole = mine.unread ? { ...mine, messages: withEarlier(saved.messages, mine.messages), unread: undefined } : mine;
-    return staysHere(whole, saved) ? { ...whole, rev: saved.rev } : { ...saved, shownRev: saved.rev };
+    if (staysHere(whole, saved)) return { ...whole, rev: saved.rev };
+    // A message that did not change stays the same object, so it does not render again (PF-7).
+    const messages = saved.messages.map((m, n) => (JSON.stringify(m) === JSON.stringify(mine.messages[n]) ? mine.messages[n] : m));
+    return { ...saved, messages, shownRev: saved.rev };
   });
 }
 

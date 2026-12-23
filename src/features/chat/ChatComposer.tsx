@@ -19,8 +19,8 @@ import { PaperclipIcon } from "../../components/icons/ActionIcons";
  * level, one Settings button (temperature, samplers, KV cache, tools,
  * prompts) and Send / Stop.
  *
- * Slash-menu state and the per-thread overrides are owned by the
- * parent (ChatTab) so the data flow stays unidirectional.
+ * The text and the slash menu come from ``ComposerWithDraft``, the
+ * per-thread overrides from ChatTab, so the data flow stays unidirectional.
  */
 export type ReasoningEffortLevel = "low" | "medium" | "high";
 

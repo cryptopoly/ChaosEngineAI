@@ -34,7 +34,7 @@ async function mockLoaded(page: Page, sessions: Record<string, unknown>[] = []) 
     const response = await route.fetch();
     const body = (await response.json()) as Workspace;
     body.runtime = { ...body.runtime, ...LOADED };
-    body.chatSessions = [...sessions, ...body.chatSessions];
+    body.chatSessions = sessions;
     runtime = body.runtime;
     await route.fulfill({ response, json: body });
   });

@@ -55,7 +55,10 @@
       "delete": "Supprimer",
       "cancelGeneration": "Annuler la génération",
       "close": "Fermer",
-      "done": "Terminé"
+      "done": "Terminé",
+      "hide": "Masquer",
+      "showProgress": "Afficher la progression",
+      "tryAgain": "Réessayer"
     },
     "mflux": {
       "outdated": "Le moteur mflux installé ici ({installed}) est plus ancien que ce que l'application attend ({required}) ; les modèles plus récents comme FLUX 3 et Qwen-Image-2.1 Turbo ne fonctionneront donc pas. La mise à jour le réinstalle dans son propre environnement.",
@@ -109,7 +112,10 @@
       "delete": "Supprimer",
       "cancelGeneration": "Annuler la génération",
       "close": "Fermer",
-      "done": "Terminé"
+      "done": "Terminé",
+      "hide": "Masquer",
+      "showProgress": "Afficher la progression",
+      "tryAgain": "Réessayer"
     },
     "ltx2": {
       "install": "Installer le moteur LTX-2.3",

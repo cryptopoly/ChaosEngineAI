@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchVideoOutputBlobUrl, getVideoMissingPictures } from "../../api";
 import type { ActionMenuItem } from "../../components/ActionMenu";
+import { HiddenRunPlace } from "../../components/HiddenRun";
 import { StudioResultArea } from "../../components/studio/StudioResultArea";
 import { summaryLine } from "../../components/studioSummary";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
@@ -232,7 +233,10 @@ export function VideoStudioResult({ p, hasModels }: { p: VideoStudioTabProps; ha
       }
       menu={menu}
       status={
-        note ? <p className="muted-text video-studio__result-note" role="status">{note}</p> : undefined
+        <>
+          <HiddenRunPlace kind="video" />
+          {note ? <p className="muted-text video-studio__result-note" role="status">{note}</p> : null}
+        </>
       }
       recent={recent.map((artifact) => ({ id: artifact.artifactId, label: artifact.prompt, thumb: <Thumb artifact={artifact} /> }))}
       selectedId={shown?.artifactId ?? null}

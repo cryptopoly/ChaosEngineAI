@@ -55,7 +55,10 @@
       "delete": "Löschen",
       "cancelGeneration": "Generierung abbrechen",
       "close": "Schließen",
-      "done": "Fertig"
+      "done": "Fertig",
+      "hide": "Ausblenden",
+      "showProgress": "Fortschritt anzeigen",
+      "tryAgain": "Erneut versuchen"
     },
     "mflux": {
       "outdated": "Die hier installierte mflux-Engine ({installed}) ist älter, als diese App erwartet ({required}), daher laufen neuere Modelle wie FLUX 3 und Qwen-Image-2.1 Turbo nicht. Beim Aktualisieren wird sie in ihrer eigenen Umgebung neu installiert.",
@@ -109,7 +112,10 @@
       "delete": "Löschen",
       "cancelGeneration": "Generierung abbrechen",
       "close": "Schließen",
-      "done": "Fertig"
+      "done": "Fertig",
+      "hide": "Ausblenden",
+      "showProgress": "Fortschritt anzeigen",
+      "tryAgain": "Erneut versuchen"
     },
     "ltx2": {
       "install": "LTX-2.3-Engine installieren",

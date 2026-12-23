@@ -83,6 +83,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Ideogram 4.6 dev** image row (stable-diffusion.cpp): written text in images and edits from up to 4 pictures; 1024 px in about 8.5 s on an RTX 4090. Commercial use only below US$1 million of yearly revenue.
 - stable-diffusion.cpp moved to `999f489` (build 1243, 2026-12-14). Rebuild with the update-sdcpp script: Ideogram 4.6 needs build 1218 or newer.
 - **Calmer Image and Video Studios**: the default view holds what a first-time user needs; **Options** and **Expert** folds, a run estimate strip (time, memory, disk, Measured or Estimated) above Generate, one **Models** button and a **More actions** menu. Measured estimates for the M4 Max and the RTX 4090 (FU-165).
+- **A picture or clip run can be put away**: **Hide** or Escape closes its dialog while the run goes on, and its progress, Cancel, the finished result or the failure (with **Try again**) show in the Studio's result area. A clip no longer plays by itself when the system asks for less movement.
 - **Standard size buttons**: an aspect row and size row in Image Studio (0.5 to 8 MP) and an aspect row and named resolutions in Video Studio; buttons past a model's limit are greyed out with a reason.
 - The Studios show a card for a run started elsewhere (agent, Chat, Storyboard) with the denoise step (FU-180).
 - **Sidebar**: an accordion where only the active group stays open, with **Make** and **Run** section labels; a Settings switch keeps every group open.
@@ -242,6 +243,7 @@ Full notes in [RELEASE_NOTES_v0.10.0.md](RELEASE_NOTES_v0.10.0.md). Includes the
 - **Stable Audio 3** is asked for whole seconds, as it was trained, and the clip is cut to the length you set: lengths such as 1.5 s were reported to come out as loud noise.
 - **Qwen3.5 on Apple Silicon**: a next question no longer makes the model read the whole chat again, only what is new. The first question after a tool call still reads it all.
 - llama.cpp: a small model is ready up to a second sooner.
+- Image and Video Studio ask before a restart that would stop running work, also after an install, and offer no engine for a model larger than all of the computer's memory.
 
 ### Known limits
 

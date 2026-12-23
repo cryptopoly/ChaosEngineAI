@@ -122,7 +122,7 @@ class CatalogRefTest(unittest.TestCase):
                 with self.subTest(variant["id"], hardware=hardware_kind), mock.patch(
                     "backend_service.helpers.hardware_class.host_hardware_class",
                     return_value=mock.Mock(kind=hardware_kind),
-                ):
+                ), mock.patch("backend_service.helpers.engine_presence.on_vulkan", return_value=False):
                     got = variant_seconds(variant, kind, ref["width"], ref["height"], ref["frames"], ref["steps"])
                     catalog = variant["estimatedGenerationSeconds"]
                     if hardware_kind == "cuda":

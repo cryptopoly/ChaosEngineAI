@@ -369,7 +369,9 @@ class VulkanTests(unittest.TestCase):
         """They work from the catalogue's own row, not from the payload."""
         from backend_service.helpers.time_estimate import variant_seconds
 
-        with mock.patch.object(sdcpp_release, "resolve", return_value=None):
+        card = mock.patch("backend_service.helpers.hardware_class.host_hardware_class",
+                          return_value=MACHINES["NVIDIA 24 GB"])  # without one no time is shown at all
+        with mock.patch.object(sdcpp_release, "resolve", return_value=None), card:
             for host, known in ((WINDOWS, True), (OTHER_CARD, False)):
                 with self.subTest(host=host), on(host):
                     self.assertEqual(variant_seconds(ROWS[self.TURBO], "image", 1024, 1024) is not None, known)
@@ -459,9 +461,15 @@ class PicksForTheUserTests(unittest.TestCase):
 
         checks: Counter[str] = Counter()
 
+        inside: list[str] = []  # a row that waits for a licence asks once more, for what the computer itself says
+
         def counted(variant, kind, *args, **kwargs):
-            checks[variant["id"]] += 1
-            return fit_of(variant, kind, *args, **kwargs)
+            checks[variant["id"]] += not inside
+            inside.append(variant["id"])
+            try:
+                return fit_of(variant, kind, *args, **kwargs)
+            finally:
+                inside.pop()
 
         fit_of = fit.variant_fit
         state = SimpleNamespace(_library=lambda: [])

@@ -17,6 +17,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from backend_service.agent import run_agent_loop_streaming
+from backend_service.helpers.hardware_class import hardware_class
 from backend_service.inference import GenerationResult
 from backend_service.tools import registry as base_registry
 from backend_service.tools import studio, studio_gate
@@ -221,10 +222,15 @@ class PlanEstimateTests(OneApprovalTests):
     def setUp(self):
         super().setUp()
         variants = {"image": IMAGE, "video": VIDEO}
-        patcher = mock.patch("backend_service.routes.storyboard._project_variant",
-                             lambda request, kind, model: (variants[kind], None))
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        card = hardware_class({"platform": "win32", "arch": "amd64", "totalMemoryGb": 64, "gpuVramTotalGb": 24})
+        for patcher in (
+            mock.patch("backend_service.routes.storyboard._project_variant",
+                       lambda request, kind, model: (variants[kind], None)),
+            # A computer without a graphics card shows no time, and the tests may run on one.
+            mock.patch("backend_service.helpers.hardware_class.host_hardware_class", return_value=card),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def item(self, **args):
         return studio_gate.plan_item(call("storyboard_generate", {"project_id": self.pid, "revision": self.rev, **args}, "g1"),

@@ -110,7 +110,8 @@ class GuidanceOffTests(unittest.TestCase):
         try:
             import diffusers
 
-            return getattr(diffusers, name)
+            cls = getattr(diffusers, name)
+            return None if hasattr(cls, "_backends") else cls  # without transformers diffusers has only a stand-in for it
         except (ImportError, AttributeError, RuntimeError):
             return None
 

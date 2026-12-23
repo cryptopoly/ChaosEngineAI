@@ -8,6 +8,8 @@ PC. Nothing loads a model: the Metal read is patched and Hub lookups are never m
 
 from __future__ import annotations
 
+import importlib.util
+import sys
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -668,11 +670,15 @@ class MetalReadTests(unittest.TestCase):
         self.assertNotIn("value", hc._host_cache, "the host class made without the read must be recomputed")
 
     def test_host_hardware_class_is_kept_for_a_minute(self):
-        hc.reset_metal_cache()
+        # A copy of the module: a thread of an earlier test may write its answer into the shared one at any moment.
+        spec = importlib.util.spec_from_file_location("hardware_class_alone", hc.__file__)
+        alone = importlib.util.module_from_spec(spec)
+        with mock.patch.dict(sys.modules, {spec.name: alone}):
+            spec.loader.exec_module(alone)
         fake = {"platform": "Linux", "arch": "x86_64", "totalMemoryGb": 8.0, "gpuVramTotalGb": None}
-        with mock.patch.object(hc, "host_system_dict", return_value=fake) as probe:
-            first = hc.host_hardware_class()
-            second = hc.host_hardware_class()
+        with mock.patch.object(alone, "host_system_dict", return_value=fake) as probe:
+            first = alone.host_hardware_class()
+            second = alone.host_hardware_class()
         self.assertIs(first, second)
         self.assertEqual(probe.call_count, 1)
 

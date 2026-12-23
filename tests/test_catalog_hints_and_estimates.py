@@ -35,6 +35,9 @@ class HostTimeFigureTests(unittest.TestCase):
 
     def test_variant_seconds_uses_this_hosts_figure(self) -> None:
         row = _row(IMAGE_MODEL_FAMILIES, QWEN_SD_BASE)
+        on_vulkan = mock.patch("backend_service.helpers.engine_presence.on_vulkan", return_value=False)
+        on_vulkan.start()  # what the computer of the tests would run it on
+        self.addCleanup(on_vulkan.stop)
         with mock.patch("backend_service.helpers.hardware_class.host_hardware_class",
                         return_value=mock.Mock(kind="cuda")):
             cuda = time_estimate.variant_seconds(row, "image", 1024, 1024, steps=40)

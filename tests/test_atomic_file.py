@@ -368,7 +368,7 @@ class AtomicFileTests(unittest.TestCase):
 
     def test_a_start_looks_in_every_folder_the_app_saves_in_and_in_no_model_folder(self) -> None:
         home = {"HOME": str(self.root), "USERPROFILE": str(self.root)}
-        env = {key: value for key, value in os.environ.items() if not key.startswith(("CHAOSENGINE_", "HF_", "HUGGINGFACE_", "PYTEST_"))}
+        env = {key: value for key, value in os.environ.items() if not key.startswith(("CHAOSENGINE_", "HF_", "HUGGINGFACE_", "PYTEST_", "XDG_"))}
         ran = subprocess.run([sys.executable, "-m", "tests.fixtures.killed_saves"], env={**env, **home}, capture_output=True,
                              text=True, cwd=Path(__file__).resolve().parents[1])
         self.assertEqual(ran.returncode, 0, ran.stderr)

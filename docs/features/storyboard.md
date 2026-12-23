@@ -1,7 +1,8 @@
 # Storyboard: a film as a project of shots, takes and audio lanes
 
-A storyboard project is one folder you can move, back up, zip or send to another machine. This page
-covers the backend. For the Projects, Board and Mixer screens, see [Storyboard](../usage/storyboard.md).
+A film under **Studio Projects** is one folder you can move, back up, zip or send to another machine. This page
+covers the backend, where a film is called a storyboard project. For the screens, see
+[Studio Projects](../usage/storyboard.md).
 
 ## The folder
 
@@ -41,7 +42,7 @@ plain reason, and does not make their stills either: it never quietly makes a te
 
 `defaults` holds the aspect ratio (`exportPreset`), `resolution` (480p, 720p, 1080p, 1440p, 2160p), `fps` and the
 pixel `width` and `height` they give (`backend_service/storyboard/formats.py`). A change to the aspect ratio or
-resolution sets the size. A project saved without `resolution` (before D-64) reads as the same aspect ratio at 720p;
+resolution sets the size. A project saved without `resolution` reads as the same aspect ratio at 720p;
 the old `shape` is accepted as a name for `aspect`. Clips are made at the size the video model supports and fitted
 to the project size at join with ffmpeg `scale` and `pad`; a different frame rate is converted with `fps`.
 `export.upscale` (`none`, `1440p`, `2160p`) adds a lanczos `scale` to the final encode, only to a larger size.
@@ -64,7 +65,7 @@ video or music job runs, so both are slower then. Render intermediates in `cache
 current film does not use are removed when a render starts, once they are more than 7 days old.
 A project cannot be deleted while one of its batches or renders runs (409).
 
-## Captions, resume, OTIO and stems (v2)
+## Captions, resume, OTIO and stems
 
 - **Captions.** `project.captions[]` (`Caption {id, clipId?, start, end, text}`; with `clipId` the times are
   seconds in that clip's source, so a caption follows its clip; without, timeline seconds). Ops: `set_captions`
@@ -73,7 +74,7 @@ A project cannot be deleted while one of its batches or renders runs (409).
   `/api/voice/transcribe`) on each voice clip under the heavy-job slot, outside the project lock, then commits
   one `set_captions` per clip. `captions.cues()` maps rows to timeline seconds (trim and start applied);
   `to_srt` strips `{}`, `-->` and blank lines so libass reads plain text. `POST .../captions/export` writes
-  `exports/<slug>-captions.srt`. Schema version 2 (migration 1 to 2 adds `captions: []`).
+  `exports/<slug>-captions.srt`.
 - **Burn-in.** `export.captionsBurn` writes `cache/render/captions.srt` and passes `captions_srt` in the plan; the
   mix stage draws it with the `subtitles` filter (pinned ffmpeg 7.1 macOS build has `subtitles`, `drawtext`,
   libass, fontconfig). If a build lacks `subtitles` the render drops burn-in, adds a warning and still writes
@@ -85,8 +86,7 @@ A project cannot be deleted while one of its batches or renders runs (409).
   `assemble.remove_leftovers` deletes run-id scratch files and `.partial` outputs of a killed run. The render
   thread holds `longrun.keep_awake` (`caffeinate -w <pid>` on macOS, `SetThreadExecutionState` on Windows,
   `systemd-inhibit` on Linux) and a render of 30 s or more sends `longrun.notify` (`osascript` or
-  `notify-send`, text passed as arguments). The Tauri shell has no notification plugin; if one is added the
-  banner should move there.
+  `notify-send`, text passed as arguments).
 - **OpenTimelineIO.** `otio_export.py` writes the JSON itself (no dependency; OTIO is Apache-2.0). `Timeline.1`,
   `Stack.1`, `Track.1`, `Clip.1` with `ExternalReference.1`, `Gap.1`, `Transition.1` (`SMPTE_Dissolve`, offsets
   half the fade, neighbours shortened by half the fade so the track equals the rendered film), `LinearTimeWarp.1`
@@ -97,7 +97,7 @@ A project cannot be deleted while one of its batches or renders runs (409).
 - Routes: `POST /projects/{id}/captions/generate`, `/captions/export`, `/otio`; `/render` takes `notify`
   (default true; agent calls default to false) and `GET /render` falls back to the manifest after a restart.
 
-## AI label (D-34)
+## AI label
 
 The MP4 carries a prompt-free comment tag (app version, "machine generated", model names, a hash of the
 project id and name; never a folder path) unless `export.aiLabel.embedTag` is off. A project with any
@@ -106,7 +106,8 @@ cloned-voice clip is always tagged. There is no visible end card; disclosure on 
 ## API and agent tools
 
 - HTTP: `/api/storyboard/projects` (list, create, get, delete), `/projects/{id}/ops` (`{revision, op, args}`),
-  `/undo`, `/redo`, `/batches`, `/render`, `/bundle`, `/files?path=media/...|exports/...`, `/peaks?path=...&buckets=32..4000` (waveform peaks for the Mixer, cached in `cache/peaks/`), and
+  `/undo`, `/redo`, `/batches`, `/render`, `/bundle`, `/files?path=media/...|exports/...`, `/peaks?path=...&buckets=32..4000` (waveform peaks for the timeline, cached in `cache/peaks/`), and
   `/api/storyboard/import` (a local path or the bundle bytes).
 - Agent tools: `storyboard_project`, `storyboard_shot`, `storyboard_audio`, `storyboard_generate`,
-  `storyboard_render` (see [Agent bridge](agent-bridge.md)).
+  `storyboard_batch`, `storyboard_song`, `storyboard_render`, `storyboard_captions`, `storyboard_export_otio` (see
+  [Agent bridge](agent-bridge.md)).

@@ -126,8 +126,8 @@ The permission record is kept with the voice. **Delete** removes the voice, its 
 `~/.chaosengine/voice/clone-audit.jsonl`, notes when voices are made, used and deleted, never the text. It is not
 uploaded.
 
-Agents and other computers cannot use cloned voices unless you turn on **Settings > Integrations > Agent access >
-Permissions > Allow voice cloning**. Agents can never make a new cloned voice.
+Agents and other computers cannot use cloned voices unless you allow it; [Agent bridge](../features/agent-bridge.md#scopes)
+says how. Agents can never make a new cloned voice.
 
 ## In Chat
 

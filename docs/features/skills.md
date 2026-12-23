@@ -24,7 +24,7 @@ Two samples live in [docs/examples/skills](../examples/skills/): `plain-summarie
 
 ## Import
 
-Settings > Skills. Type the path of a skill folder or a `.zip`, or choose one with the file dialog, then
+**Settings > Skills**. Type the path of a skill folder or a `.zip`, or choose one with the file dialog, then
 Import. A zip may hold the files at its top or inside one folder.
 
 The import is strict, because the folder or archive may come from anywhere:
@@ -42,7 +42,7 @@ description, the file list and the security scan so you can check them before yo
 
 **Scripts in a skill are never run.** A script file is stored as text and the model can only read it.
 
-## Security scan (D-68)
+## Security scan
 
 Every import is scanned, and the result shows in the import preview and again on the skill's card: a
 rating (**Low**, **Medium** or **High**, as a word with an icon, never colour alone) and a list of
@@ -101,8 +101,8 @@ bump `RULES_VERSION`: stored skills are scanned again under the new rules the ne
 
 ## In Chat
 
-When at least one skill is switched on in Settings, the composer shows a **Skills** switch (tool-capable
-models only). It is off by default and remembered per chat. With it on:
+When at least one skill is switched on in Settings, **Settings** under the message box shows a **Skills** switch
+(models that can use tools only). It is off by default and remembered per chat. With it on:
 
 - the system prompt lists each switched-on skill's name and a one-line description (cut at 160
   characters, at most 24 skills), so a small model keeps its context free;
@@ -111,8 +111,7 @@ models only). It is off by default and remembered per chat. With it on:
   cut at 12,000 characters. An unknown name answers with the list of valid names.
 
 Skill text reaches the model as reference material marked as an imported file, never as the user's words.
-The tools only read stored text, so they do not ask for approval. Skills work in streamed chats, alone or
-with the Studio tools.
+The tools only read stored text, so they do not ask for approval. Skills work in streamed chats.
 
 ## API
 
@@ -121,10 +120,10 @@ with the Studio tools.
 | `GET /api/skills` | All imported skills with their files, skipped files and `scan` (re-scanned when the rules changed). |
 | `POST /api/skills/import` `{path}` | Import a folder or `.zip` on this computer; the answer carries the `scan`. 400 with a reason, 409 for a duplicate id. |
 | `POST /api/skills/{id}/enabled` `{enabled, acknowledgeFindings?}` | Switch a skill on or off for Chat. Switching on a skill rated High answers 409 unless `acknowledgeFindings` is `true`. |
+| `DELETE /api/skills/{id}` | Delete a skill. |
 
 `scan` is `{rating, findings[], truncated, scannedAt, rulesVersion}`; each finding is
 `{file, line, rule, severity, message, excerpt}` (`line` is 0 for a finding about a whole file).
-| `DELETE /api/skills/{id}` | Delete a skill. |
 
 ## Tests
 

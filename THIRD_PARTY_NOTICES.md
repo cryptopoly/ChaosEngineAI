@@ -494,30 +494,12 @@ output). No model weights are bundled. The clips are shipped as the model wrote 
 - **Usage:** React bindings (`useTranslation` hook, `<Trans>` component)
   consumed throughout `src/components/` and `src/features/`.
 
-### i18next-icu
-
-- **Upstream:** <https://github.com/i18next/i18next-icu>
-- **Licence:** MIT
-- **Usage:** ICU MessageFormat backend for plural / select rules.
-  Required for correct Slavic 4-form plurals (`ru`), Polish 4-form
-  plurals (`pl`), and the zero/two/few categories needed for Arabic
-  (FU-046 RTL phase).
-
-### i18next-browser-languagedetector
-
-- **Upstream:** <https://github.com/i18next/i18next-browser-languageDetector>
-- **Licence:** MIT
-- **Usage:** Reads `navigator.language` + `navigator.languages` for the
-  initial locale negotiation when no OS / Tauri locale is available
-  (browser dev mode). In packaged builds the Tauri `tauri-plugin-os`
-  locale takes priority and this is a fallback only.
-
 ### intl-messageformat
 
 - **Upstream:** <https://github.com/formatjs/formatjs>
 - **Licence:** BSD-3-Clause
-- **Usage:** Transitive dep of `i18next-icu` for the ICU parser. Listed
-  explicitly so its licence is acknowledged.
+- **Usage:** ICU MessageFormat for variables, plurals and select rules in
+  the interface texts (`src/i18n/index.ts`).
 
 ### Pillow and numpy (bundled with the desktop backend)
 

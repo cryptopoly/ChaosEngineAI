@@ -31,6 +31,7 @@ from typing import Any
 
 from backend_service.helpers.addon_python import python_is_gone
 from backend_service.helpers.stop_on_cancel import cancelled_without_result, stop_on_cancel
+from backend_service.helpers.whole_png import is_whole_png
 from backend_service.image_runtime.placeholder_engine import _resolve_base_seed
 from backend_service.image_runtime.types import (
     GeneratedImage,
@@ -275,7 +276,7 @@ class MfluxImageEngine:
         if family is None:
             raise RuntimeError(f"mflux does not support {config.repo} yet. Supported: {', '.join(sorted(_FAMILIES))}.")
 
-        from backend_service.progress import IMAGE_PROGRESS, PHASE_LOADING
+        from backend_service.progress import IMAGE_PROGRESS, PHASE_LOADING, GenerationCancelled
 
         base_seed = _resolve_base_seed(config.seed)
         batch = max(1, int(config.batchSize or 1))
@@ -288,6 +289,9 @@ class MfluxImageEngine:
         )
         try:
             self._generate_batch(family, config, probe, base_seed, batch, images)
+        except GenerationCancelled:
+            if not images:
+                raise  # else: the pictures finished before the cancel are kept
         finally:
             IMAGE_PROGRESS.finish()
         return images
@@ -382,13 +386,13 @@ class MfluxImageEngine:
                 command=command,
                 argv=args[1:],
             )
-        except WarmWorkerCancelled as exc:
-            raise GenerationCancelled("Image generation cancelled by user") from exc
         except Exception as exc:  # noqa: BLE001 - any worker failure falls back to the CLI
-            if IMAGE_PROGRESS.is_cancelled():
+            if not (isinstance(exc, WarmWorkerCancelled) or IMAGE_PROGRESS.is_cancelled()):
+                worker.stop_if_idle("it failed a request")
+                raise WarmFallback(f"{type(exc).__name__}: {exc}") from exc
+            if not is_whole_png(output_path):
                 raise GenerationCancelled("Image generation cancelled by user") from exc
-            worker.stop_if_idle("it failed a request")
-            raise WarmFallback(f"{type(exc).__name__}: {exc}") from exc
+            reply = {}  # stopped after it had saved its picture, which is kept
         if not output_path.exists():
             worker.stop_if_idle("it wrote no image")
             raise WarmFallback("the worker wrote no image")
@@ -489,13 +493,15 @@ class MfluxImageEngine:
                     if peak:
                         peak_gb = float(peak.group(1))
                 code = proc.wait()
-            if cancelled_without_result(IMAGE_PROGRESS.is_cancelled, code, output_path):
+            # Stopped by the cancel while it closed after its save: the picture is kept, whatever the exit code.
+            saved = IMAGE_PROGRESS.is_cancelled() and is_whole_png(output_path)
+            if not saved and cancelled_without_result(IMAGE_PROGRESS.is_cancelled, code, output_path):
                 raise GenerationCancelled("Image generation cancelled by user")
         except BaseException:
             if proc.poll() is None:
                 proc.kill()
             raise
-        if code != 0:
+        if code != 0 and not saved:
             raise RuntimeError(f"mflux exited with code {code}.\nLast output:\n" + "\n".join(tail[-15:]))
         if not output_path.exists():
             raise RuntimeError("mflux finished without writing an image.\nLast output:\n" + "\n".join(tail[-10:]))

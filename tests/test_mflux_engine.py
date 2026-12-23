@@ -5,17 +5,20 @@ diffusers pipeline."""
 from __future__ import annotations
 
 import dataclasses
+import io
 import os
 import stat
 import sys
 import tempfile
 import textwrap
+import threading
 import time
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from backend_service.app import create_app
 from backend_service.image_runtime import (
@@ -28,6 +31,7 @@ from backend_service.image_runtime.mflux_engine import MfluxImageEngine, mflux_f
 from backend_service.progress import IMAGE_PROGRESS, GenerationCancelled
 from backend_service.routes.setup import mflux as setup_mflux
 from backend_service.state import ChaosEngineState
+from backend_service.warm_worker_client import WarmWorkerCancelled
 from tests.test_setup_routes import TEST_API_TOKEN, _fake_system_snapshot
 
 
@@ -37,6 +41,23 @@ def _config(repo: str = "Qwen/Qwen-Image-2.1", **overrides) -> ImageGenerationCo
         width=1024, height=768, steps=12, guidance=3.5, batchSize=1, seed=7, runtime="mflux",
     )
     return dataclasses.replace(base, **overrides)
+
+
+def _png() -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (64, 48), (30, 90, 160)).save(out, "PNG")
+    return out.getvalue()
+
+
+_PNG = _png()
+
+
+def _cancel_once(ready) -> None:
+    """Press Cancel as soon as ``ready()``; gives up after a minute, and the test then fails on its own."""
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline and not ready():
+        time.sleep(0.01)
+    IMAGE_PROGRESS.request_cancel()
 
 
 class FamilyTableTests(unittest.TestCase):
@@ -201,6 +222,29 @@ class RunTests(unittest.TestCase):
             MfluxImageEngine()._run([str(script)], self.tmp / "o.png")
 
 
+    def test_a_cancel_while_the_command_closes_after_its_save_keeps_the_picture(self) -> None:
+        for name, content, kept in (("whole", _PNG, True), ("half", _PNG[: len(_PNG) // 2], False)):
+            with self.subTest(name):
+                IMAGE_PROGRESS.begin(total_steps=4)
+                out = self.tmp / f"{name}.png"
+                script = _fake_command(self.tmp, f"""
+                    import time
+                    open({str(out)!r}, "wb").write({content!r})
+                    print("saved", flush=True)
+                    time.sleep(60)
+                """)
+                canceller = threading.Thread(target=_cancel_once, args=(lambda: out.exists() and out.stat().st_size == len(content),))
+                canceller.start()
+                try:
+                    if kept:
+                        MfluxImageEngine()._run([str(script)], out)
+                    else:
+                        with self.assertRaises(GenerationCancelled):
+                            MfluxImageEngine()._run([str(script)], out)
+                finally:
+                    canceller.join()
+
+
 class GenerateTests(unittest.TestCase):
     def test_generate_returns_one_image_per_seed_and_closes_progress(self) -> None:
         engine = MfluxImageEngine()
@@ -211,6 +255,52 @@ class GenerateTests(unittest.TestCase):
         self.assertTrue(all(image.runtimeLabel == "mflux (MLX native)" for image in images))
         self.assertIn("peak 18 GB", images[0].runtimeNote)
         self.assertFalse(IMAGE_PROGRESS.snapshot()["active"])
+
+    def _batch_cancelled_in_the_second_picture(self, warm: bool, saves: bytes = b"") -> list:
+        """Three pictures asked for. Cancel comes while the second one is made, or once it has written ``saves``."""
+        engine, runs = MfluxImageEngine(), []
+
+        def one_picture(output: Path, cancelled: Exception):
+            runs.append(output.name)
+            if len(runs) == 2:
+                if saves:
+                    output.write_bytes(saves)
+                IMAGE_PROGRESS.request_cancel()
+                raise cancelled
+            output.write_bytes(_PNG)
+
+        def request(_name, *, argv, **_kwargs):
+            one_picture(Path(argv[argv.index("--output") + 1]), WarmWorkerCancelled("Cancelled."))
+            return {"warm": True}
+
+        def run(_args, output):
+            one_picture(output, GenerationCancelled("Image generation cancelled by user"))
+
+        self.addCleanup(IMAGE_PROGRESS.finish)
+        with mock.patch.object(MfluxImageEngine, "probe", return_value={"available": True, "version": "0.25.0"}), \
+                mock.patch("backend_service.image_runtime.mflux_engine.warm_worker_wanted", return_value=warm), \
+                mock.patch("backend_service.image_runtime.mflux_engine.warm_worker", return_value=mock.Mock(request=request)), \
+                mock.patch.object(MfluxImageEngine, "_run", side_effect=run):
+            images = engine.generate(_config("black-forest-labs/FLUX.2-klein-4B", batchSize=3))
+        self.assertEqual(len(runs), 2, "no picture is started after the cancel")
+        self.assertFalse(IMAGE_PROGRESS.snapshot()["active"])
+        return images
+
+    def test_a_cancel_in_the_second_picture_keeps_the_finished_first_one(self) -> None:
+        for warm in (False, True):
+            with self.subTest(warm=warm):
+                self.assertEqual([image.seed for image in self._batch_cancelled_in_the_second_picture(warm)], [7])
+
+    def test_a_cancel_after_the_worker_saved_the_picture_keeps_it_and_half_a_picture_is_not_kept(self) -> None:
+        for saves, seeds in ((_PNG, [7, 8]), (_PNG[:-1], [7])):
+            with self.subTest(size=len(saves)):
+                self.assertEqual([image.seed for image in self._batch_cancelled_in_the_second_picture(True, saves)], seeds)
+
+    def test_a_cancel_in_the_only_picture_is_a_cancel(self) -> None:
+        cancelled = GenerationCancelled("Image generation cancelled by user")
+        with mock.patch.object(MfluxImageEngine, "probe", return_value={"available": True, "version": "0.25.0"}), \
+                mock.patch.object(MfluxImageEngine, "_run", side_effect=cancelled), self.assertRaises(GenerationCancelled):
+            MfluxImageEngine().generate(_config("black-forest-labs/FLUX.2-klein-4B", batchSize=3))
 
     def test_an_unsupported_repo_is_refused(self) -> None:
         with mock.patch.object(MfluxImageEngine, "probe", return_value={"available": True}):

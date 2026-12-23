@@ -28,8 +28,8 @@ Enter sends, Shift+Enter starts a new line, `/` lists the slash commands. Below 
 - **The microphone** dictates into the box. See [Voice](voice.md).
 - **Thinking**: Off, Low, Med or High, for models that can reason before they answer. The reasoning is a fold above
   the reply.
-- **Settings** opens a small window with **Tools**, **Skills**, **Prompts**, **Temperature**, **Samplers** and **KV
-  cache**. None of them needs a reload.
+- **Settings** opens a small window with **Tools**, **Skills** (once you have a skill), **Temperature**, **Samplers** and
+  **KV cache**. None of them needs a reload.
 - **Send**, or **Stop** (Esc) while a reply is being written.
 
 **Voice** at the top chooses the voices and dictation, and **Call** starts a hands-free conversation.

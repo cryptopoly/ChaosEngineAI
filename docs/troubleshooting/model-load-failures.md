@@ -49,7 +49,7 @@ Better:
 - pick a smaller model or a smaller quantisation (4-bit instead of 8-bit);
 - keep **Fit in memory** on: on a graphics card, llama.cpp then keeps part of the model in normal memory.
 
-With 16 GB of memory, start with the models the app recommends in **Chat > Models**.
+With 16 GB of memory, start with a model that says **Fits** in **Chat > Models**.
 
 ### The model needs an engine that is not installed
 
@@ -59,7 +59,7 @@ settings of that model, or from **Settings > Accelerators**.
 ## Find the cause
 
 1. Read the message, and **Note** in **Model details** when a reply did come.
-2. Load a small model, for example Qwen3 4B. If that works, the large model is the problem, not the engine.
+2. Load a small model, for example LFM3 1.7B (about 1 GB, in **Chat > Models**). If that works, the large model is the problem, not the engine.
 3. Load the same model with a short context:
    ```bash
    ./scripts/chaosengine-cli load <repo> --context 4096

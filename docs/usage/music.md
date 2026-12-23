@@ -7,8 +7,8 @@ It needs an Apple Silicon Mac, or Windows or Linux with an NVIDIA card.
 
 ## Install the pack and the model
 
-Open **Music and Audio > Models**. The recommended model for your computer is marked **Best fit**. Two things are
-needed, once:
+Open **Music and Audio > Models**. Each row says whether it fits your computer; **Best fit** marks the pick of each model
+family. The model recommended for your computer is named in **Music and Audio > Studio**. Two things are needed, once:
 
 1. **A model**, with **Download** on its row. Some rows first show **Accept licence**.
 2. **The pack** that runs it. A banner offers **Install the music pack**, **Install the ACE Music pack** or **Install the

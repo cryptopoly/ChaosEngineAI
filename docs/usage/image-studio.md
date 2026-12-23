@@ -21,7 +21,8 @@ Macs, and stable-diffusion.cpp on both and on other cards.
 
 Find and download models on **Images > Models**. That page lists every image model for your computer, installed or not,
 with its size, the memory it needs and whether it fits (**Fits**, **Tight**, **Won't fit**; an "est." marks an estimate).
-The model that suits your computer best is marked **Best fit**. The download also installs the engine the model needs.
+**Best fit** marks the pick of each model family, so several rows have it; the one model we recommend for your computer
+is named in the Studio. The download also installs the engine the model needs.
 MiniMax H3 shows only after you confirm its limits under **Models with territory limits**.
 
 ![Images > Models: one list of every image model, with fit chips and a Best fit
@@ -34,8 +35,8 @@ Hugging Face token under **Settings > Providers**.
 
 ![Image Studio](../screenshots/image-studio.png)
 
-1. Pick the **Model**. The line under it says whether it is installed and fits; **Details** tells more. The
-   **Recommended** line names the model that suits your computer and says why.
+1. Pick the **Model**. The line under it says whether it is installed; **Details** tells more. When another model suits
+   your computer better, **Better options** opens to the **Recommended** one, with the reason and a button to get it.
 2. If the engine is missing, its install button is under the model, for example **Install mflux engine** (about
    1.3 GB) or **Install** for stable-diffusion.cpp.
 3. Write the **Prompt**. If the model takes one, add a **Reference image** with **Choose file** or **From gallery**.

@@ -8,6 +8,7 @@ Video Studio makes short clips from a prompt, on your computer. It has the same 
 | Model | Provider | Engines | Notes |
 |---|---|---|---|
 | **LTX-2.5, LTX-2.3** | Lightricks | ltx-2-mlx or mlx-video (Apple Silicon), diffusers (NVIDIA) | Sound, start and end pictures. LTX-2.5 is a gated Hugging Face repo |
+| **LTX-2**, distilled and dev | Lightricks | mlx-video | Apple Silicon. Older than LTX-2.3, and a much larger download (93 GB) |
 | **LTX-Video** | Lightricks | diffusers | Small and quick |
 | **Wan 2.1 T2V 1.3B / 14B** | Alibaba | diffusers | From words only |
 | **Wan 2.2** | Alibaba | diffusers | TI2V 5B on NVIDIA, T2V A14B |
@@ -15,8 +16,8 @@ Video Studio makes short clips from a prompt, on your computer. It has the same 
 | **HunyuanVideo** | Tencent | diffusers | |
 | **CogVideoX** | Zhipu | diffusers | |
 
-Find and download models on **Video > Models**. The page lists the video models that can run on your computer, with the
-size, the memory they need and whether they fit; the one that suits it best is marked **Best fit**. The download also
+Find and download models on **Video > Models**. The page lists the video models for your kind of computer, with the
+size, the memory they need and whether they fit. **Best fit** marks the pick of each model family. The download also
 installs the engine the model needs. MiniMax H3 shows only after you confirm its limits under **Models with territory
 limits**.
 
@@ -37,8 +38,9 @@ in the trees, a low engine hum. The status line of such a model says **makes sou
 
 ## Make a clip
 
-1. Pick the **Model**. The line under it says whether it is installed and the largest size this computer can make. If
-   the engine is missing, its install button is right there.
+1. Pick the **Model**. The line under it says whether it is installed and the largest size this computer can make. When
+   another model suits your computer better, **Better options** opens to the **Recommended** one, with the reason. If the
+   engine is missing, its install button is right there.
 2. Write the **Prompt**. Add a **Start image** to begin the clip from a picture, if the model takes one.
 3. Pick the **Aspect ratio**, the **Resolution** (480p up to 1440p) and the **Length** (2, 4, 6 or 8 seconds, or
    **Custom**).

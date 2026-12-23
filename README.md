@@ -31,7 +31,7 @@
 ChaosEngineAI is a desktop app for running AI models on your own computer. It pairs a Tauri + React window with a Python backend that drives `llama.cpp`, Apple MLX and (optionally) vLLM, so one window covers everything from "I want to try this Hugging Face model" to "make me a one-minute film from this idea."
 
 - **One app, the whole pipeline.** Find models, download them, serve them over an OpenAI-compatible API, chat by typing or by voice, compare and benchmark them, and make images, video, speech, music and whole films.
-- **Knows what your computer can run.** Every model shows whether it fits (Fits, Tight, Won't fit) before you download it. Every Models page and Studio names the best one for your computer, with the reason, from a laptop with 16 GB up to a workstation.
+- **Knows what your computer can run.** Every model shows whether it fits (Fits, Tight, Won't fit) before you download it. The Dashboard and the Studios name the model they recommend for your computer, with the reason, from a laptop with 16 GB up to a workstation.
 - **Installs what a model needs.** Engines such as stable-diffusion.cpp, the LTX video engine, the voice runtime and the music pack have an Install button where you need them.
 - **Mac, Windows and Linux.** `llama.cpp` GGUF everywhere, MLX engines on Apple Silicon, and CUDA engines on NVIDIA cards for text, images, video, voice and music.
 - **Studio Projects** *(beta)*. Turn a few words or a song into a film, step by step: style, cast, shots, pictures, clips, timeline, export. **Do the rest for me** does the steps that are left, with a chat model on your computer as the writer. Redo one shot without redoing the rest, and share a project as one `.chaosfilm` file.
@@ -48,8 +48,8 @@ ChaosEngineAI is a desktop app for running AI models on your own computer. It pa
 ## Feature Highlights
 
 - 🧭 **Models** page for each of Chat, Images, Video, Voice, and Music and Audio: the curated catalog and what is already on disk in one list, with Hugging Face search on the Chat page; filter by Installed, Available, Downloading or Needs attention, and download a model with one click
-- 🎯 **Recommended for your computer**: Fits / Tight / Won't fit on every row (estimates are marked as estimates), a "Best fit" mark, and one recommended model per job
-- 💬 **Chat** with document attachments and inline citations, image inputs for models that can see, tool calls, collapsible reasoning, branching, in-thread compare, mid-thread model swap, prompts, skills and retry
+- 🎯 **Recommended for your computer**: Fits / Tight / Won't fit on every row (estimates are marked as estimates), a "Best fit" mark for the pick of each family, and one recommended model on the Dashboard and in the Studios
+- 💬 **Chat** with document attachments and inline citations, image inputs for models that can see, tool calls, collapsible reasoning, branching, in-thread compare, mid-thread model swap, skills and retry
 - 🎙️ **Voice in Chat**: dictation, read-aloud on every reply, and hands-free calls you can interrupt; every turn is saved in the thread
 - ⚖️ **Compare**: one prompt through two to four models, one after another, each with its own settings and figures
 - 🧪 **HTML Challenge**: two to four models build the same page; live previews, automatic checks, history, and Continue, Repair and Retry
@@ -66,7 +66,7 @@ ChaosEngineAI is a desktop app for running AI models on your own computer. It pa
 - 🔁 **Conversion** of Hugging Face checkpoints to MLX (Apple Silicon)
 - 🔌 **Integrations**: ready-made snippets for editor assistants and command-line agents, and the agent bridge
 - 🩺 **Diagnostics and Accelerators** in Settings: checks with repair buttons, and one place to install engines
-- 🔍 **UI scale** from 85% to 125%, light and dark themes, stronger borders, and nine translations
+- 🔠 **UI scale** from 85% to 125%, light and dark themes, stronger borders, and nine translations
 - ☁️ **Remote providers** for OpenAI-compatible APIs, with keys stored locally and masked in the UI
 - 🔄 **In-app updates**: signed and verified
 - 🍎 **Notarized macOS builds**, 🐧 **AppImage + .deb** for Linux (x86_64 and ARM64), **NSIS installer** for Windows
@@ -89,15 +89,14 @@ ChaosEngineAI is a desktop app for running AI models on your own computer. It pa
 - Retry a reply; the app asks first when later messages would go
 - Document uploads with inline citations; picture attachments for models that can see
 - Thinking Off, Low, Med or High, with collapsible reasoning
-- **Settings** in the composer: tools, skills, prompts, temperature, samplers (`top_p`, `top_k`, `min_p`, `repeat_penalty`, `seed`, `mirostat`, JSON schema) and the KV cache for one turn
+- **Settings** in the composer: tools, skills, temperature, samplers (`top_p`, `top_k`, `min_p`, `repeat_penalty`, `seed`, `mirostat`, JSON schema) and the KV cache for one turn
 - Tools: `web_search`, `calculator`, `code_executor`, `file_reader`
 - **Skills**: instructions you import from a folder or zip; scanned on import and off by default
-- **Prompts** with built-in templates, search, tags, categories and fill-in variables
 - Delve: a second look at a reply by the model itself
 
 ### Models, discovery & media
 
-- One **Models** page each for Chat, Images, Video, Voice, and Music and Audio, with fit marks, sizes, licence chips and a recommended model
+- One **Models** page each for Chat, Images, Video, Voice, and Music and Audio, with fit marks, sizes and licence chips
 - Several model folders, including your own; downloads with progress, pause, resume and cancel
 - Deleting asks first and names every model that shares the files
 - Images: FLUX.1, FLUX.2, FLUX 3 Image Klein, Qwen-Image, Z-Image, Stable Diffusion, Ideogram 4.6 dev and more, through mflux, diffusers or stable-diffusion.cpp
@@ -159,7 +158,7 @@ The same single list for image models, with provider, task, size, the memory it 
 ### Video > Models: *Find, download and manage video models*
 ![Video Models](./Screenshots/v0.9.9/video-models.png)
 
-Video models in the same layout. The list shows the builds that suit your computer, and marks the one recommended for films.
+Video models in the same layout. The list shows the builds for your kind of computer.
 
 ### Images > Studio: *Generate images from text*
 ![Image Studio](./Screenshots/v0.9.9/image-studio.png)
@@ -187,7 +186,7 @@ All your generated images in one place, with search and filters. **Use in storyb
 ### Chat: *Local AI chat*
 ![Chat](./Screenshots/v0.9.9/chat.png)
 
-Threads on the left, the conversation on the right. The microphone dictates into the message box, the speaker button on a reply reads it aloud, and **Call** starts a hands-free conversation. **Voice** chooses the voices. **Settings** in the composer holds tools, skills, prompts and samplers.
+Threads on the left, the conversation on the right. The microphone dictates into the message box, the speaker button on a reply reads it aloud, and **Call** starts a hands-free conversation. **Voice** chooses the voices. **Settings** in the composer holds tools, skills and samplers.
 
 ### Voice > Studio: *Speak, voices and transcripts*
 ![Voice Studio](./Screenshots/v0.9.9/voice-studio.png)
@@ -246,7 +245,7 @@ Head to the [Releases](https://github.com/cryptopoly/ChaosEngineAI/releases/late
 |---|---|---|
 | **macOS** (Apple Silicon) | `ChaosEngineAI_*_aarch64.dmg` | Signed + notarized |
 | **Linux** (x86_64) | `ChaosEngineAI_*_amd64.AppImage` | Portable, in-app updates supported |
-| **Linux** (x86_64, Debian/Ubuntu) | `ChaosEngineAI_*_amd64.deb` | Install with `dpkg`; download the next version from Releases |
+| **Linux** (x86_64, Debian/Ubuntu) | `ChaosEngineAI_*_amd64.deb` | Install with `sudo apt install ./<file>`; download the next version from Releases |
 | **Linux** (ARM64) | `ChaosEngineAI_*_aarch64.AppImage`, `ChaosEngineAI_*_arm64.deb` | Experimental |
 | **Windows** | `ChaosEngineAI_*_x64-setup.exe` | Unsigned for now — SmartScreen will warn on first run |
 
@@ -261,14 +260,21 @@ Then open **Dashboard** and press the button under **Start here** to get a chat 
 Prereqs: Rust toolchain, Node 20+, Python 3.11+, and (on macOS) Xcode command-line tools.
 
 ```bash
-# 1. Install JS dependencies
+# 1. The Python environment of the backend
+#    On a Mac with Apple silicon write ".[desktop,mlx-lm,mlx-vlm]" to get MLX too
+#    On Windows the second line starts with .venv\Scripts\pip
+
+python3 -m venv .venv
+.venv/bin/pip install -e ".[desktop]"
+
+# 2. Install JS dependencies
 
 npm install
 
-# 2. Stage the bundled Python runtime + llama.cpp binaries into src-tauri/
+# 3. Stage the bundled Python runtime + llama.cpp binaries into src-tauri/
 npm run stage:runtime
 
-# 3. Launch the desktop app in dev mode (Tauri shell + Vite HMR)
+# 4. Launch the desktop app in dev mode (Tauri shell + Vite HMR)
 npm run tauri:dev
 ```
 
@@ -308,7 +314,7 @@ ChaosEngineAI is three cooperating layers:
 - **`src/`** — React 18 + TypeScript UI. Single-window workspace with a sidebar nav covering LLM, image, video and voice screens.
 - **`src-tauri/`** — Tauri 2 Rust shell + bundled runtime.
 - **`backend_service/`** — Python service that owns model lifecycle, the warm pool, the OpenAI-compatible API, the benchmark runner, and speculative decoding (DFlash + DDTree).
-- **`backend_service/routes/`** — FastAPI routes for chat, prompts, compare mode, benchmarks, images, server controls, and settings.
+- **`backend_service/routes/`** — FastAPI routes for chat, compare mode, benchmarks, images, server controls, and settings.
 - **`cache_compression/`** — Pluggable cache/compression strategy system. Ships with native f16 and optional adapters for [TriAttention](https://github.com/WeianMao/triattention) and [TurboQuant](https://pypi.org/project/turboquant-mlx-full/).
 - **`dflash/`** — DFlash speculative decoding integration: draft model registry, fuzzy matching for quantized variants, MLX and vLLM backend detection.
 
@@ -376,7 +382,7 @@ A Mac engine (Apple M3 or newer, macOS 26.4 or newer) that runs a few GGUF chat 
 
 ## Image & Video Generation
 
-Images and videos run on the engine that suits your computer: mflux and [ltx-2-mlx](https://github.com/dgrauet/ltx-2-mlx) or [mlx-video](https://github.com/Blaizzy/mlx-video) on Apple Silicon, Hugging Face Diffusers on NVIDIA cards and Macs, and [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) everywhere. The Models pages show only what can run on your computer and name the recommended one.
+Images and videos run on the engine that suits your computer: mflux and [ltx-2-mlx](https://github.com/dgrauet/ltx-2-mlx) or [mlx-video](https://github.com/Blaizzy/mlx-video) on Apple Silicon, Hugging Face Diffusers on NVIDIA cards and Macs, and [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) everywhere. The Models pages show the builds for your kind of computer and whether each one fits; the Studios name the recommended one.
 
 ### Image models
 
@@ -399,6 +405,7 @@ Each model has its own size limit, and a size that does not fit in memory is ref
 | Model | Provider | Engines | Notes |
 |---|---|---|---|
 | **LTX-2.5, LTX-2.3** | Lightricks | ltx-2-mlx or mlx-video (Apple Silicon), diffusers (NVIDIA) | Sound, start and end pictures. LTX-2.5 is a gated Hugging Face repo: accept its licence and add your token |
+| **LTX-2**, distilled and dev | Lightricks | mlx-video | Apple Silicon. Older than LTX-2.3, and a much larger download (93 GB) |
 | **LTX-Video** | Lightricks | diffusers | Small and quick |
 | **Wan 2.1 T2V 1.3B / 14B** | Alibaba | diffusers | From words only |
 | **Wan 2.2** | Alibaba | diffusers | TI2V 5B on NVIDIA, T2V A14B |
@@ -440,11 +447,11 @@ Every feature in the desktop app is also reachable from the terminal via `script
 
 **Subcommand categories:** `serve`, `status`, `load`, `unload`, `prompt`, `chat`, `bench`, `mtplx-install`, `mtplx-status`, `tensorfold-install`, `tensorfold-status`, `image-generate`, `video-generate`, `session-*`, `setup-*`, `diagnostics-*`, and more. JSON is written to stdout, errors to stderr — composable with `jq` or any other pipeline tool.
 
-The backend on port 8876 must be running (either via the Tauri app or `./scripts/chaosengine-cli serve`).
+The backend on port 8876 must be running: open the app, or use `serve` from a headless install (below).
 
 ```bash
 # Start the backend (or just leave the Tauri app open)
-./scripts/chaosengine-cli serve &
+.venv/bin/python scripts/chaosengine-cli serve &
 
 # Load a model with speculative decoding
 ./scripts/chaosengine-cli load Youssofal/Qwen3.6-27B-MTPLX-Optimized-Speed --spec
@@ -471,9 +478,12 @@ ln -s "$PWD/scripts/chaosengine-cli" ~/.local/bin/chaosengine-cli
 git clone https://github.com/cryptopoly/ChaosEngineAI.git
 cd ChaosEngineAI
 python3 -m venv .venv
-.venv/bin/pip install -e .
-./scripts/chaosengine-cli serve
+# On a Mac with Apple silicon write ".[desktop,mlx-lm,mlx-vlm]" to get MLX too
+.venv/bin/pip install -e ".[desktop]"
+.venv/bin/python scripts/chaosengine-cli serve
 ```
+
+Without MLX you also need an engine such as `llama-server`: see [Headless install](docs/getting-started/headless-install.md).
 
 ### E2E test suite
 

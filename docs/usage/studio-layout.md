@@ -8,8 +8,8 @@ the layout and the sidebar.
 Both Studios open on the controls you use every time:
 
 - **Model**, with a status line (installed or not, size, what it can do on this computer) and **Details**. When another
-  model suits your computer better, a **Recommended** line says which and why. If the engine is missing, its Install
-  button is right there.
+  model suits your computer better, **Better options** opens to the **Recommended** one and says why. If the engine is
+  missing, its Install button is right there.
 - **Prompt**.
 - **Reference image** (Image Studio) or **Start image** (Video Studio), where the model takes one: **Choose file** or
   **From gallery**.

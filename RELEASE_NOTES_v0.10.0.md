@@ -5,7 +5,7 @@
 - **Studio Projects (beta): make a film on your computer.** Say what film you want and work through eight steps: Overview, Style, Cast, Shots, Pictures, Clips, Timeline and Export. Every step shows what to do next, every picture and clip is kept, and you pick what the film uses. Export an MP4 at 16:9, 9:16, 1:1, 4:5 or 3:4, up to 4K.
 - **Do the rest for me.** One button in a film does every step that is left, with a chat model on your computer as the writer, and stops before Export so you see the film first. You see the steps, the models and the time before you start. It is new and can get stuck; the film is always saved and every step works by hand.
 - **Films from a song.** Attach a song and the app cuts the shots to its sections and beats, writes the lyrics as captions and, if someone sings on screen, makes lip-sync clips.
-- **Recommended models.** Every Models page and Studio names the best model this computer can run, with the reason, and shows what fits before you download. The Dashboard starts with "Start here" on a new computer.
+- **Recommended models.** On a new computer the Dashboard starts with "Start here" and names the chat model to get. The Studios name the model they recommend for this computer, with the reason. On the Models pages every row says whether it fits before you download, and **Best fit** marks the pick of each family.
 - **Install buttons for the engines.** Settings > Accelerators, the Studios and the Models pages install what a model needs, stable-diffusion.cpp included, on Mac, Windows and Linux.
 - **Better on 16 GB.** FLUX 3 Image Klein in 4-bit (3.5 GB download, about 7 GB of memory) makes pictures on a computer with 16 GB, and ACE Music V1 Flash runs from 8 GB of graphics memory.
 - **Music and sound effects.** Songs with lyrics or instrumentals, 10 to 600 seconds, with ACE Music V1 Flash or ACE-Step 1.5, on Apple Silicon and on Windows and Linux with an NVIDIA card. Stable Audio makes sound effects.
@@ -21,7 +21,6 @@
 - **Waiting on a tool job** shows a live progress line with the elapsed time and the time left. Messages and tool calls show their times.
 - **Voice** in the chat header sets the voices for reading aloud, for calls and for a backup, and what dictation does. **Call** opens a hands-free conversation.
 - **Skills**: import a folder or zip under Settings > Skills. They are scanned on import, off by default, and a High-rated skill needs an "I read the findings" confirm before you can switch it on. Each chat has its own switch under **Settings** in the composer.
-- **Prompts** now live in Chat, under **Settings** in the composer. The Plugins page is gone.
 - **Retry on an earlier reply** asks first when later messages would go, and says how many.
 - **Launch settings** show one memory bar (in use now, model, cache, limit) for every engine, notes on each slider, and four presets. Mixture-of-experts models can keep their expert weights in system RAM ("Experts in system RAM"), and llama.cpp can keep its cache at q8_0 or q4_0.
 - **Cancel** ends a load at once, together with everything it had started.
@@ -101,7 +100,7 @@
 
 ### The app and backend
 
-- The app starts the backend again when it dies on its own, up to three times a minute; then the offline banner shows a Restart button with the reason.
+- The app starts the backend again when it dies on its own, up to three times a minute; then the offline banner shows the reason and **Restart backend**.
 - One copy of the app at a time: a second launch focuses the open window.
 - Faster start, and faster model loads.
 - On an NVIDIA card, loading a GPU model unloads other GPU models.
@@ -134,6 +133,7 @@
 
 ### Upgrading
 
+- **The Prompts page** (it was under Tools) is removed. Templates you wrote stay in `prompt_templates.json` in the app's data folder (`~/.chaosengine` unless you moved it), so you can copy the texts.
 - **Plugins are removed** and **Fine-Tuning is hidden** (turn on Settings > General > Appearance > Show experimental tabs to see it). **Enhance** is removed.
 - **Logs** is now Server > Activity; old links redirect.
 - Cache strategy ids `chaosengine` and `rotorquant` load as `turboquant`.

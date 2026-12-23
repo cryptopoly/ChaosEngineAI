@@ -44,12 +44,13 @@ To choose yourself, open **Chat > Models**. It lists every chat model in one
 place: what is already on disk, the curated catalog, and Hugging Face search
 results. Each row says whether it fits this computer (**Fits**, **Tight**,
 **Won't fit**), and **Best fit** marks the pick of a family. Open a row to see
-its sizes and download one. A small model (Qwen3-4B 4-bit, about 2.3 GB) is a
+its sizes and download one. A small model (LFM3 1.7B, about 1 GB) is a
 good way to check that everything works.
 
 Images, Video, Voice, and Music and Audio each have their own **Models** page
-with a recommended model. When a model needs an engine that is not there yet,
-the page or the Studio shows an Install button.
+with the same marks. Their Studios name the model they recommend for your
+computer (the Video Studio once you have a video model). When a model needs an
+engine that is not there yet, the page or the Studio shows an Install button.
 
 !!! tip "A computer with 16 GB"
     Pick what is marked **Fits**. For chat, a 4B to 8B model in 4-bit. For
@@ -66,7 +67,7 @@ window is optional: the app starts with sensible values.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| The window says the backend is offline | Bundled Python failed to extract, or the backend stopped | Press **Restart**. If it comes back, Settings > Diagnostics > **Re-extract runtime**. |
+| The window says the backend is offline | Bundled Python failed to extract, or the backend stopped | Press **Restart backend**. If it comes back, Settings > Diagnostics > **Re-extract runtime**. |
 | No GPU detected on a computer that has one | The check ran before the driver was ready | Restart the app, or Settings > Diagnostics > **Refresh**. |
 | Model load fails with "MLX is not available" | The bundled Python's `mlx` didn't import | Confirm Apple Silicon hardware; on Windows and Linux, use GGUF models with `llama.cpp` instead. |
 | Updater banner won't dismiss | An update check is still in flight | Wait ~30 s for it to finish, or restart the app — the banner is sticky during the check. |

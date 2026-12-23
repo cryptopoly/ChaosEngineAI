@@ -59,8 +59,8 @@ Overview holds everything the film is set up with:
   already made here; **Estimated** is worked out.
 - **The film so far.** The shots at a glance, **Play film** and **Go to shot**.
 - **Models.** One place for every model the film uses: writer, pictures, clips, music, effects and the narrator's
-  voice. **Automatic** takes the best one you have installed that fits this computer. **Get a model** opens the right
-  Models page, where the recommended one for this computer is marked.
+  voice. **Automatic** takes the best one you have installed that fits this computer. When you choose a picture or
+  clip model that cannot use pictures, a note names the recommended one. **Get a model** opens the right Models page.
 
 A clip model has its own largest size. When the film is larger, its clips are scaled up when the film is joined. A
 different frame rate is converted: frames are repeated or dropped, not made up.

@@ -454,8 +454,9 @@ def synthesize(request: dict[str, Any]) -> dict[str, Any]:
     engine = str(request["engine"])
     if engine in ("torch", "llama-gguf"):
         _free_tts()  # one speech model in memory at a time
-        samples, sample_rate = _torch_module().synthesize(request, decode_audio)
-        return _wav_reply(samples, sample_rate)
+        module = _torch_module()
+        samples, sample_rate = module.synthesize(request, decode_audio)
+        return {**_wav_reply(samples, sample_rate), "note": module.load_note()}
     family = str(request.get("family") or "")
     wave2 = family in ("chatterbox-turbo", "chatterbox", "voxcpm2", "orpheus")
     if wave2:

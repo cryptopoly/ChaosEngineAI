@@ -19,14 +19,17 @@ from __future__ import annotations
 import atexit
 import json
 import os
+import platform
 import secrets
+import shutil
 import socket
 import subprocess
+import sysconfig
 import time
 import urllib.request
 from typing import Any, Callable
 
-_model: dict[str, Any] = {"key": None, "model": None}
+_model: dict[str, Any] = {"key": None, "model": None, "note": None}
 _server: dict[str, Any] = {"gguf": None, "process": None, "port": None, "key": None}
 
 # Orpheus prompt framing and audio-code tokens (canopyai/Orpheus-TTS): start of human turn, end of text, end of
@@ -39,7 +42,7 @@ CODEBOOK = 4096
 
 
 def unload() -> None:
-    _model["key"], _model["model"] = None, None
+    _model["key"], _model["model"], _model["note"] = None, None, None
     try:
         _qwen_fast().clear_prompts()
     except ImportError:
@@ -123,11 +126,34 @@ def speed_up_qwen(model: Any) -> None:
         print(f"Qwen3-TTS: the fast code predictor is off: {exc}", file=sys.stderr)
 
 
+def voxcpm_compiler_note(system: str | None = None, environ: dict[str, str] | None = None,
+                         which: Callable[[str], str | None] = shutil.which, include_dir: str | None = None) -> str | None:
+    """Linux only: why VoxCPM2 cannot be compiled here, or None. Its speed-up (``torch.compile``) builds a small C file
+    against ``Python.h`` with ``$CC``, else gcc, else clang, and without them the model does not load at all. Windows
+    needs none: PyTorch leaves the speed-up out by itself."""
+    if (system or platform.system()) != "Linux":
+        return None
+    if not (os.environ if environ is None else environ).get("CC") and not (which("gcc") or which("clang")):
+        missing, install = "a C compiler", "Ubuntu or Debian: sudo apt install build-essential; Fedora: sudo dnf install gcc"
+    elif not os.path.isfile(os.path.join(include_dir or sysconfig.get_paths()["include"], "Python.h")):
+        missing, install = "the Python development package", "Ubuntu or Debian: sudo apt install python3-dev; Fedora: sudo dnf install python3-devel"
+    else:
+        return None
+    return (f"VoxCPM2 runs without its speed-up because this computer lacks {missing}. To get it, install that "
+            f"({install}) and restart the app.")
+
+
+def load_note() -> str | None:
+    """What the person should know about how the current model was loaded."""
+    return _model["note"]
+
+
 def _load(family: str, source: str, device: str) -> Any:
     key = (family, source, device)
     if _model["key"] == key:
         return _model["model"]
     unload()
+    note = None
     if family == "chatterbox-turbo":
         from chatterbox.tts_turbo import ChatterboxTurboTTS  # type: ignore[import-not-found]
 
@@ -148,10 +174,12 @@ def _load(family: str, source: str, device: str) -> Any:
     elif family == "voxcpm2":
         from voxcpm import VoxCPM  # type: ignore[import-not-found]
 
-        model = VoxCPM(voxcpm_model_path=source, zipenhancer_model_path=None, enable_denoiser=False, device=device)
+        note = voxcpm_compiler_note()
+        model = VoxCPM(voxcpm_model_path=source, zipenhancer_model_path=None, enable_denoiser=False, device=device,
+                       **({"optimize": False} if note else {}))
     else:
         raise ValueError(f"No GPU engine for {family!r}.")
-    _model["key"], _model["model"] = key, model
+    _model["key"], _model["model"], _model["note"] = key, model, note
     return model
 
 

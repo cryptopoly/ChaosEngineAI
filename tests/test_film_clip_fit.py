@@ -17,7 +17,7 @@ class FilmClipFitTests(unittest.TestCase):
         """Per card, memory and model: what the Models page says, what the film says at the model's own size, and what
         the check before the run says about loading it with all of the memory free but what the system keeps."""
         for card in (8, 12, 16, 24, 32, 48):
-            for ram in (16, 32, 64, 128):
+            for ram in (16, 24, 32, 64, 128):
                 facts = {"platform": "windows", "arch": "amd64", "totalMemoryGb": ram, "gpuVramTotalGb": card}
                 on_computer(self, **facts)
                 hardware = hardware_class(facts)

@@ -57,12 +57,15 @@ def steps_aside(state: Any, need_gb: float | None) -> bool | None:
 
 def _refused_on_the_way(variant: dict[str, Any]) -> bool:
     """On an NVIDIA card: the system memory cannot hold this model on its way there, so the check before a run refuses
-    its clips at every size. The Models page's own rule (``fit.variant_fit``)."""
-    from backend_service.helpers.fit import variant_fit
+    its clips at every size. The figures the Models page judges it by (``fit.variant_fit``)."""
+    from backend_service.helpers import fit
     from backend_service.helpers.hardware_class import host_hardware_class
 
     hardware = host_hardware_class()
-    return hardware.kind == "cuda" and not hardware.unified and bool(variant_fit(variant, "video", hardware).get("systemMemory"))
+    if hardware.kind != "cuda" or hardware.unified or hardware.total_gb <= 0:
+        return False
+    load = fit.run_need_gb(variant, hardware)
+    return load is not None and load > hardware.total_gb - fit._kept_free_gb(hardware)
 
 
 def clip_fit(variant: dict[str, Any] | None, width: int, height: int, fps: int, room: float | None,

@@ -85,7 +85,6 @@ from backend_service.video_runtime.pipeline_helpers import (
     encode_frames_to_mp4,
     finalize_config,
     invoke_pipeline,
-    make_step_callback,
     pipeline_class_for_repo,
     swap_scheduler,
 )

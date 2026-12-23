@@ -102,7 +102,7 @@ class RoutingTests(unittest.TestCase):
         return controller
 
     def _select(self, controller, *, backend="llama.cpp", spec=True, target="/m/lmstudio-community/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M.gguf"):
-        with mock.patch("backend_service.inference.controller._raise_if_folder_has_no_weights"):
+        with mock.patch("backend_service.inference.engine_selection._raise_if_folder_has_no_weights"):
             return controller._select_engine(
                 backend=backend, runtime_target=target, path=target,
                 model_ref="lmstudio-community/Qwen4-35B-A3B-GGUF", speculative_decoding=spec,
@@ -116,7 +116,7 @@ class RoutingTests(unittest.TestCase):
         self.assertIsInstance(self._select(controller), SplashEngine)
         self.assertIsInstance(self._select(controller, spec=False), LlamaCppEngine)
         other = "/m/Qwen/Qwen3-8B-GGUF/Qwen3-8B-Q4_K_M.gguf"
-        with mock.patch("backend_service.inference.controller._raise_if_folder_has_no_weights"):
+        with mock.patch("backend_service.inference.engine_selection._raise_if_folder_has_no_weights"):
             engine = controller._select_engine(backend="llama.cpp", runtime_target=other, path=other,
                                                model_ref="Qwen/Qwen3-8B-GGUF", speculative_decoding=True)
         self.assertIsInstance(engine, LlamaCppEngine)

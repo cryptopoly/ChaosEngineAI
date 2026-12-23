@@ -33,6 +33,7 @@ from backend_service.inference._constants import (
     DEFAULT_MLX_TIMEOUT_SECONDS,
     MLX_LOAD_TIMEOUT_SECONDS,
 )
+from backend_service.inference._server_start import load_cancelled
 from backend_service.inference._utils import _now_label
 from backend_service.inference.base import (
     BackendCapabilities,
@@ -130,6 +131,11 @@ class MLXWorkerEngine(BaseInferenceEngine):
                 pass
 
         target = runtime_target or path or model_ref
+        # Asked once the worker runs: a cancel before that had no process to end, a later one ends it.
+        self.worker.start()
+        if load_cancelled(self):
+            self.unload_model()
+            raise RuntimeError("Model load cancelled.")
         result = self.worker.request_with_progress(
             {
                 "op": "load_model",

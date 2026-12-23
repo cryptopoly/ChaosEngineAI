@@ -386,14 +386,14 @@ class EngineTests(_Home):
 
 class RoutingTests(_Home):
     def _engine(self, *, venv: bool, in_process: bool = False, tri_in_process: bool = False, strategy="native"):
-        from backend_service.inference import controller
+        from backend_service.inference import engine_selection
         from backend_service.inference.controller import RuntimeController
 
         runtime = RuntimeController()
         runtime.capabilities = BackendCapabilities(
             pythonExecutable="", mlxAvailable=False, mlxLmAvailable=False, mlxUsable=False,
             vllmAvailable=venv or in_process, vllmVenvAvailable=venv)
-        with mock.patch.object(controller, "_triattention_runs_in_process", return_value=tri_in_process):
+        with mock.patch.object(engine_selection, "_triattention_runs_in_process", return_value=tri_in_process):
             return type(runtime._select_engine(backend="vllm", runtime_target="org/name", path=None,
                                                cache_strategy=strategy)).__name__
 

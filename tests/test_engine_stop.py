@@ -30,6 +30,7 @@ from backend_service.inference import (
 from backend_service.inference.controller import RuntimeController
 from backend_service.inference.jsonrpc import JsonRpcProcess
 from backend_service.inference.llama_cpp_engine import LlamaCppEngine
+from backend_service.inference.mlx_engine import MLXWorkerEngine
 from backend_service.inference.mtplx_engine import MtplxEngine
 from backend_service.inference.splash_engine import SplashEngine
 from backend_service.inference.tensorfold_engine import TensorFoldEngine
@@ -154,6 +155,50 @@ class LoadWaitTests(unittest.TestCase):
             controller.load_model(model_ref="acme/tide-8b")
         self.assertIsInstance(controller.engine, LlamaCppEngine)
         self.assertIs(controller.engine.abort_event, controller._load_aborted)
+
+    def test_a_cancel_while_standard_mlx_steps_in(self) -> None:
+        """Its worker was killed by the cancel, and the answer said that the system had killed it for memory."""
+        killed = RuntimeError("MLX worker exited unexpectedly: worker was SIGKILLed by the OS. This usually means memory pressure")
+        for cls, name in ((TensorFoldEngine, "TensorFold"), (MtplxEngine, "MTPLX")):
+            with self.subTest(name):
+                controller, first = RuntimeController(), cls(mock.Mock())
+
+                def cancelled(**_kwargs):
+                    self.assertTrue(controller.cancel_load())
+                    raise killed
+
+                with mock.patch.object(controller, "_select_engine", return_value=first), \
+                        mock.patch.object(controller, "refresh_capabilities"), \
+                        mock.patch.object(first, "load_model", side_effect=RuntimeError("broken")), \
+                        mock.patch.object(controller, "_startup_fallback_label", return_value=name), \
+                        mock.patch.object(MLXWorkerEngine, "load_model", side_effect=cancelled), \
+                        self.assertRaisesRegex(RuntimeError, "^Model load cancelled.$"):
+                    controller.load_model(model_ref="acme/tide-8b")
+                self.assertIsNone(controller.loaded_model)
+
+    def test_a_cancel_just_before_the_mlx_worker_is_asked(self) -> None:
+        """A cancel that found no worker to end was heard only when the model was ready."""
+        engine = MLXWorkerEngine(mock.Mock(mlxUsable=True, pythonExecutable=sys.executable))
+        engine.worker = JsonRpcProcess([sys.executable, "-c", "import sys; sys.stdin.read()"])
+        engine.abort_event = threading.Event()
+        started = []
+
+        def start() -> None:  # the cancel comes while the worker's program is being started
+            engine.abort_event.set()
+            JsonRpcProcess.start(engine.worker)
+            started.append(engine.worker.process)
+
+        with mock.patch.object(engine.worker, "start", side_effect=start), \
+                mock.patch.object(engine.worker, "request_with_progress") as asked, \
+                self.assertRaisesRegex(RuntimeError, "^Model load cancelled.$"):
+            engine.load_model(
+                model_ref="acme/tide-8b", model_name="Tide", canonical_repo=None, source="library", backend="mlx", path=None,
+                runtime_target=None, cache_strategy="native", cache_bits=0, fp16_layers=0, fused_attention=False,
+                fit_model_in_memory=True, context_tokens=4096,
+            )
+        asked.assert_not_called()
+        self.assertEqual([process.poll() is None for process in started], [False])
+        self.assertIsNone(engine.process_pid())
 
     def test_a_second_cancel_that_finds_the_process_gone(self) -> None:
         """Through the whole load: the first cancel ended the server, the next one is sent before the load has looked."""

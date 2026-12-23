@@ -16,6 +16,9 @@ from collections.abc import Callable
 from pathlib import Path
 from unittest import mock
 
+from fastapi.testclient import TestClient
+
+from backend_service.app import DATA_LOCATION, app
 from backend_service import (
     licence_gate, lipsync_score_addon, music_library, music_weight_copy, sdcpp_release, voice_kokoro_onnx, voice_library,
 )
@@ -354,17 +357,28 @@ class AtomicFileTests(unittest.TestCase):
         self.assertTrue(elsewhere.exists())
         self.assertTrue((data / elsewhere.name).is_symlink())
 
-    def test_a_start_looks_in_the_data_folder_and_the_profile_folder(self) -> None:
+    def test_the_data_folder_and_the_profile_folder_are_looked_at(self) -> None:
         profile, data = self.root / ".chaosengine", self.root / "synced"
         profile.mkdir()
         (profile / ".location.json").write_text(json.dumps({"dataDirectory": str(data)}), encoding="utf-8")
         left = [self._killed_save(folder / "settings.json") for folder in (profile, data)]
         with mock.patch.object(Path, "home", return_value=self.root):
-            DataLocation()
-        for thread in threading.enumerate():
-            if thread.name == "save-leftovers":
-                thread.join(60)
+            here = DataLocation()
+        self.assertEqual(here.remove_leftovers(), 2)
         self.assertEqual([path.exists() for path in left], [False, False])
+
+    def test_the_app_looks_once_and_only_after_its_first_health_answer(self) -> None:
+        looks = mock.Mock()
+        with mock.patch.object(DATA_LOCATION, "remove_leftovers", looks), mock.patch.object(app.state, "save_leftovers_looked_for", False), \
+                TestClient(app) as client:
+            def answers(path: str) -> int:
+                self.assertEqual(client.get(path).status_code, 200)
+                for thread in threading.enumerate():
+                    if thread.name == "save-leftovers":
+                        thread.join(60)
+                return looks.call_count
+
+            self.assertEqual([answers(path) for path in ("/docs", "/api/health", "/api/health")], [0, 1, 1])
 
     def test_a_start_looks_in_every_folder_the_app_saves_in_and_in_no_model_folder(self) -> None:
         home = {"HOME": str(self.root), "USERPROFILE": str(self.root)}

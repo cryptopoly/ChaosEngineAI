@@ -125,7 +125,7 @@ def _link_or_copy(src: Path, dest: Path) -> None:
         linked = False
     if not linked:
         shutil.copyfile(src, tmp)
-    os.replace(tmp, dest)
+    replace_file(tmp, dest)
 
 
 REFUSED = ("The system refused a new file in this project's folder. Close other programs that have its files open, "
@@ -215,7 +215,7 @@ def fit_picture(folder: Path, src: Path, width: int, height: int) -> Path | None
 def adopt(folder: Path, staged: Path, rel_dest: str) -> Path:
     """Move a staged file to ``folder/rel_dest`` (a rename inside the project folder: quick)."""
     dest = _media_dest(folder, rel_dest)
-    os.replace(staged, dest)
+    replace_file(staged, dest)
     return dest
 
 

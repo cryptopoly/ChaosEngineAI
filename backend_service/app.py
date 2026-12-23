@@ -572,6 +572,8 @@ def create_app(
             return JSONResponse(status_code=400, content={"detail": "Invalid Host header."})
         return await call_next(request)
 
+    app.state.save_leftovers_looked_for = False
+
     @app.middleware("http")
     async def log_requests(request, call_next):
         path = request.url.path
@@ -589,6 +591,10 @@ def create_app(
             # Meaningful operations (model load, chat, etc.) log themselves.
             pass
         response = await call_next(request)
+        if path == "/api/health" and not app.state.save_leftovers_looked_for:
+            # The first answer says that the app has started: only now what killed saves left is looked for.
+            app.state.save_leftovers_looked_for = True
+            threading.Thread(target=DATA_LOCATION.remove_leftovers, name="save-leftovers", daemon=True).start()
         if not skip and response.status_code >= 400:
             app.state.chaosengine.add_log(
                 "server", "warn",

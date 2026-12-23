@@ -62,6 +62,7 @@ from backend_service.helpers.music import (
     music_repo_allow_patterns,
     music_repo_revision,
 )
+from backend_service.helpers.stop_on_cancel import KILL_AFTER_S, stop_process
 from backend_service.state._helpers import _read_text_tail, _spawn_snapshot_download
 
 
@@ -86,17 +87,6 @@ def _companion_downloaded_bytes(repo: str) -> int:
     from backend_service.helpers.huggingface import _hf_repo_downloaded_bytes
 
     return sum(_hf_repo_downloaded_bytes(c_repo, c_patterns) for c_repo, c_patterns in _counted_companions(repo))
-
-
-def _stop_process(process: subprocess.Popen[str]) -> None:
-    if process.poll() is not None:
-        return
-    try:
-        process.terminate()
-        process.wait(timeout=5)
-    except subprocess.TimeoutExpired:
-        process.kill()
-        process.wait(timeout=5)
 
 
 def start_download(
@@ -464,7 +454,7 @@ def _start_reserved(
 
                 while True:
                     if _stopped():
-                        _stop_process(process)
+                        stop_process(process, wait_s=KILL_AFTER_S)
                         break
                     if process.poll() is not None:
                         break
@@ -498,7 +488,7 @@ def _start_reserved(
                         time.sleep(0.5)
                 if _stopped():
                     # Paused with these files still to come: "completed" here would never fetch them (BC-21).
-                    _stop_process(process)
+                    stop_process(process, wait_s=KILL_AFTER_S)
                     _mark_paused()
                     return
                 if process.wait() != 0:
@@ -690,15 +680,7 @@ def cancel_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
         state._download_cancel[repo] = True
         process = state._download_processes.get(repo)
 
-    if process is not None and process.poll() is None:
-        try:
-            process.terminate()
-            process.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait(timeout=5)
-        except Exception:
-            pass
+    stop_process(process, wait_s=KILL_AFTER_S)
 
     from backend_service.helpers.text_gguf import text_repo_allow_patterns
 
@@ -742,15 +724,7 @@ def delete_download(state: ChaosEngineState, repo: str) -> dict[str, Any]:
         if current is not None:
             state._download_cancel[repo] = True
 
-    if process is not None and process.poll() is None:
-        try:
-            process.terminate()
-            process.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait(timeout=5)
-        except Exception:
-            pass
+    stop_process(process, wait_s=KILL_AFTER_S)
 
     note = hub_selection.read(repo)
     with state._lock:

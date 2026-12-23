@@ -58,7 +58,7 @@ class InstallTests(unittest.TestCase):
     def _install(self, torch_version: str | None, present: bool, fails: str = "") -> tuple[list[str], dict]:
         steps: list[str] = []
 
-        class Process:
+        class Process:  # for this module alone: when the app is loaded, its engine check starts programs beside the test
             def __init__(self, command, **_options) -> None:
                 steps.append(" ".join(command[1:]))
                 self.returncode = int(bool(fails) and fails in steps[-1])
@@ -73,7 +73,7 @@ class InstallTests(unittest.TestCase):
                     mock.patch.object(voice_env, "_MARKER", marker), \
                     mock.patch.object(voice_env, "torch_too_new", return_value=torch_version), \
                     mock.patch.object(voice_env, "_watermark_package_present", return_value=present), \
-                    mock.patch.object(voice_env.subprocess, "Popen", Process), \
+                    mock.patch.object(voice_env, "subprocess", mock.Mock(wraps=subprocess, Popen=Process)), \
                     mock.patch("backend_service.voice_client.stop_speech_worker", side_effect=lambda: steps.append("worker ended")), \
                     mock.patch("huggingface_hub.hf_hub_download", side_effect=lambda _repo, name, **_kw: steps.append(name)):
                 if fails:

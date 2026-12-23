@@ -5,7 +5,6 @@ import copy
 import os
 import shutil
 import sys
-import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -127,7 +126,6 @@ class DataLocation:
         finish_move(self.data_dir)
         # API keys stay in the user profile even when the data folder moves.
         keep_secrets_in(self.settings_path, self.bootstrap_dir)
-        threading.Thread(target=self.remove_leftovers, name="save-leftovers", daemon=True).start()
 
     def remove_leftovers(self) -> int:
         """Clear what killed saves left. ``~/.chaosengine`` may hold data from before a move to another folder too."""

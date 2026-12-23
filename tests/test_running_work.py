@@ -77,8 +77,8 @@ STARTS = {
         mlx_worker:serve mlx_worker_lifecycle:load_model music_worker:PeakSampler.__init__ music_worker:main voice_worker_torch:_ensure_server
         warm_worker_base:PeakSampler.__init__ warm_worker_base:serve""",
     "watches, measures or reads ahead: done again when it is next needed": """
-        app:_lifespan app:_watch_parent_and_exit helpers.chat_room:ChatRoom._watch helpers.gguf_header:_schedule_flush
-        helpers.hardware_class:_metal_info helpers.hf_stats:refresh_in_background helpers.settings:DataLocation.__init__
+        app:_lifespan app:_watch_parent_and_exit app:create_app helpers.chat_room:ChatRoom._watch helpers.gguf_header:_schedule_flush
+        helpers.hardware_class:_metal_info helpers.hf_stats:refresh_in_background
         helpers.step_watchdog:StepWatchdog.__enter__
         helpers.stop_on_cancel:stop_on_cancel
         inference.controller:RuntimeController.start_capability_probe mcp_bridge.progress:stream model_events:ModelEventLog._ensure_writer

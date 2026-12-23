@@ -247,7 +247,7 @@ class ReplaceRetryTests(StoreCase):
         p = self.new(shots=1)
         replace, calls = self._flaky(2)
         with mock.patch("backend_service.storyboard.media.os.replace", replace), \
-                mock.patch("backend_service.storyboard.media.time.sleep"):
+                mock.patch("backend_service.helpers.atomic_file.time.sleep"):
             p = self.op(p, "edit_shot", shotId=p.shots[0].id, title="saved")
         self.assertEqual(self.store.load(p.id).shots[0].title, "saved")
         self.assertGreaterEqual(len(calls), 3)
@@ -259,7 +259,7 @@ class ReplaceRetryTests(StoreCase):
         target.write_text("old")
         replace, _ = self._flaky(1000)
         with mock.patch("backend_service.storyboard.media.os.replace", replace), \
-                mock.patch("backend_service.storyboard.media.time.sleep"), self.assertRaises(PermissionError):
+                mock.patch("backend_service.helpers.atomic_file.time.sleep"), self.assertRaises(PermissionError):
             store_module.atomic_write(target, b"new")
         self.assertEqual(target.read_text(), "old")
         self.assertEqual([p.name for p in self.base.iterdir() if p.name.startswith(".tmp-")], [])

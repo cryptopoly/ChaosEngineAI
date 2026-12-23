@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from backend_service.helpers.atomic_file import when_free
 from backend_service.helpers.text_gguf import is_aux_gguf
 
 # Env overrides (the blob-store one mirrors that app's own variable) so power
@@ -388,7 +389,7 @@ def _link_or_copy(src: Path, dest: Path) -> None:
     partial = dest.with_name(dest.name + ".partial")
     try:
         shutil.copyfile(src, partial)
-        os.replace(partial, dest)
+        when_free(lambda: os.replace(partial, dest))
     except BaseException:
         partial.unlink(missing_ok=True)
         raise

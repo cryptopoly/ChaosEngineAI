@@ -14,12 +14,11 @@ import os
 import re
 import shutil
 import subprocess
-import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from backend_service.helpers.atomic_file import sha256_file
+from backend_service.helpers.atomic_file import sha256_file, when_free
 from backend_service.storyboard.ffmpeg_bin import PROTOCOLS
 from backend_service.storyboard.models import check_rel_path
 
@@ -102,36 +101,15 @@ def inside(folder: Path, rel: str, must_exist: bool = True) -> Path:
     return real
 
 
-REPLACE_ATTEMPTS = 20
-REPLACE_WAIT_S = 0.05
-
-
 def replace_file(src: Path | str, dst: Path | str) -> None:
-    """``os.replace`` that waits briefly while another thread or program has ``dst`` open.
-
-    On Windows a file being read (a GET of project.json, a preview being served) cannot be replaced and
-    ``os.replace`` raises PermissionError; it is retried for about a second before the error is raised.
-    """
-    for attempt in range(REPLACE_ATTEMPTS):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == REPLACE_ATTEMPTS - 1:
-                raise
-            time.sleep(REPLACE_WAIT_S)
+    """``os.replace`` that waits briefly while another thread or program has ``dst`` open: Windows refuses to replace
+    a file that is being read (a GET of project.json, a preview being served)."""
+    when_free(lambda: os.replace(src, dst))
 
 
 def read_file(path: Path) -> bytes:
     """``Path.read_bytes`` that waits briefly while the file is being replaced (Windows refuses the open then)."""
-    for attempt in range(REPLACE_ATTEMPTS):
-        try:
-            return path.read_bytes()
-        except PermissionError:
-            if attempt == REPLACE_ATTEMPTS - 1:
-                raise
-            time.sleep(REPLACE_WAIT_S)
-    raise AssertionError("unreachable")
+    return when_free(path.read_bytes)
 
 
 def _link_or_copy(src: Path, dest: Path) -> None:

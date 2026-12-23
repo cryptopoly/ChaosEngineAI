@@ -15,10 +15,12 @@ from collections.abc import Callable
 from pathlib import Path
 from unittest import mock
 
-from backend_service import licence_gate, lipsync_score_addon, music_library, sdcpp_release, voice_library
+from backend_service import (
+    licence_gate, lipsync_score_addon, music_library, music_weight_copy, sdcpp_release, voice_kokoro_onnx, voice_library,
+)
 from backend_service.ffmpeg_fetch import install as ffmpeg_install
 from backend_service.helpers import (
-    atomic_file, audio_metadata, gguf_header, hf_stats, hub_selection, output_metadata, persistence, secret_store,
+    atomic_file, audio_metadata, gguf_header, hf_stats, hub_selection, model_import, output_metadata, persistence, secret_store,
 )
 from backend_service.helpers.settings import DataLocation
 from backend_service.inference import _tensorfold_native
@@ -207,6 +209,26 @@ class DownloadedFileTests(unittest.TestCase):
         with mock.patch.object(lipsync_score_addon, "FACE_MODEL_SHA256", hashlib.sha256(b"data").hexdigest()):
             lipsync_score_addon.download_face_model(target, self._opener(b"data"))
         self.assertEqual([p.name for p in self.root.iterdir()], ["face.task"])
+
+    def test_kokoro_voice(self) -> None:
+        with mock.patch.object(voice_kokoro_onnx, "kokoro_dir", lambda: self.root), \
+                mock.patch.object(voice_kokoro_onnx, "_FILES", (("voices.bin", "https://example.invalid/voices.bin"),)), \
+                mock.patch.dict(voice_kokoro_onnx._status), \
+                mock.patch.object(voice_kokoro_onnx.urllib.request, "urlopen", self._opener(b"data")):
+            voice_kokoro_onnx._download_worker()
+            self.assertEqual(voice_kokoro_onnx.download_status()["state"], "completed")
+        self.assertEqual({p.name: p.read_bytes() for p in self.root.iterdir()}, {"voices.bin": b"data"})
+
+    def test_copied_weights(self) -> None:
+        (self.root / "real").write_bytes(b"data")
+        copied: list[int] = []
+        music_weight_copy._copy_file(self.root / "real", self.root / "music", copied.append)
+        self.assertEqual(copied, [4])
+        with mock.patch("os.symlink", side_effect=OSError(1314, "no rights")), mock.patch("os.link", side_effect=OSError(17, "another drive")), \
+                mock.patch("os.replace", side_effect=[PermissionError(13, "in use"), None]) as replace:
+            model_import._link_or_copy(self.root / "real", self.root / "model")
+        self.assertEqual(replace.call_count, 2)
+        self.assertEqual((self.root / "music").read_bytes(), b"data")
 
     def test_clip_tags(self) -> None:
         clip = self.root / "clip.mp4"

@@ -43,6 +43,8 @@ export function GpuRuntimeAgain({ backendOnline, otherInstall, onInstalling, onI
 
   if (!status?.targetDir) return null;
   const { targetDir, approxDownloadBytes } = status;
+  // A package can fail while the install goes on to its end: then the job's own message says which.
+  const failed = [...new Map(job?.attempts.map((tried) => [tried.package ?? tried.phase, tried.ok])).values()].includes(false);
 
   async function start() {
     const confirmed = await appConfirmAction(
@@ -74,8 +76,8 @@ export function GpuRuntimeAgain({ backendOnline, otherInstall, onInstalling, onI
       </div>
       {error ? <p className="error-text" role="alert">{error}</p> : null}
       {job?.phase === "done" ? (
-        <p className="muted-text" role="status">
-          {t("panel.gpuRuntime.installed", { defaultValue: "GPU runtime installed. Click Restart backend to use it." })}
+        <p className={failed ? "caution-text" : "muted-text"} role="status">
+          {failed ? job.message : t("panel.gpuRuntime.installed", { defaultValue: "GPU runtime installed. Click Restart backend to use it." })}
         </p>
       ) : null}
       <InstallLogPanel job={job} />

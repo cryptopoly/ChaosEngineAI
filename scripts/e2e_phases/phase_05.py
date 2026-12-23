@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from e2e_phases import gpu_runtime_again as _gpu_runtime_again
 from e2e_phases import time_estimate as _time_estimate
 from e2e_phases import model_licences as _model_licences
 from e2e_phases import territory_gate as _territory_gate
@@ -304,7 +305,8 @@ def run(cap: Any, suite: Any) -> Any:
                       ("Wan 2.2 TI2V 5B image-to-video (flags, refusals, live when installed)", _wan_image_to_video),
                       ("Video diffusion cache strategy reaches the runtime (live when installed)", _video_cache_strategy),
                       ("Wan is not burnt on MPS (FU-102)", _wan_not_burnt),
-                      ("Kandinsky 6.0 Lite with sound (FU-273; live when installed)", lambda: _new_media_rows.video_row(suite))]:
+                      ("Kandinsky 6.0 Lite with sound (FU-273; live when installed)", lambda: _new_media_rows.video_row(suite)),
+                      ("Settings > Diagnostics can install the GPU runtime again (read only)", lambda: _gpu_runtime_again.check(suite))]:
         phase.checks.append(suite._check(name, fn))
     fails = [c for c in phase.checks if c.status == "fail"]
     phase.status = "fail" if fails else ("skip" if all(c.status == "skip" for c in phase.checks) else "pass")

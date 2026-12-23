@@ -186,7 +186,7 @@ export function DiagnosticsRecoveryActions({
         ) : null}
       </div>
       <GpuRuntimeAgain
-        key={`${backendOnline}-${restarting}`} // after a restart it asks anew: the backend has forgotten the install
+        key={String(restarting)} // after a restart it asks anew: the backend has forgotten the install
         backendOnline={backendOnline}
         otherInstall={cudaBusy || mlxVideoBusy}
         onInstalling={setGpuRuntimeBusy}

@@ -3,6 +3,7 @@ the same, the chat keeps the same, and what is refused or left out in one way is
 
 from __future__ import annotations
 
+import time
 from unittest import mock
 
 from backend_service.inference import LlamaCppEngine, LoadedModelInfo, RuntimeController, StreamChunk
@@ -157,3 +158,29 @@ class DocumentsTests(_BothWays):
                 texts = [got["system_prompt"], got["prompt"], *(m["text"] for m in got["history"])]
                 self.assertLessEqual(sum(map(_estimate_tokens, texts)) + 512, 8192)
                 self.assertGreaterEqual(len(got["history"]), 4)  # and no more is dropped than that takes
+
+
+class ToolReplyTests(_BothWays):
+    def test_a_reply_with_tools_says_how_long_it_took(self):
+        """In one piece it said 0 seconds."""
+        from backend_service.agent import AgentResult
+
+        def loop(**_kwargs):
+            self.clock += 7
+            return AgentResult(text="Four.", iterations=1, total_prompt_tokens=40, total_completion_tokens=2)
+
+        def streamed_loop(**_kwargs):
+            self.clock += 7
+            yield {"token": "Four."}
+            yield {"done": True, "prompt_tokens": 40, "completion_tokens": 2}
+
+        self.clock = 100.0
+        clock = mock.Mock(wraps=time, perf_counter=lambda: self.clock)
+        with mock.patch("backend_service.agent.run_agent_loop", loop), \
+                mock.patch("backend_service.agent.run_agent_loop_streaming", streamed_loop), \
+                mock.patch("backend_service.state.generation.time", clock), \
+                mock.patch("backend_service.state.chat_stream.time", clock):
+            for way in WAYS:
+                with self.subTest(way):
+                    reply, _why = self.ask(way, enableTools=True)
+                    self.assertEqual((reply["text"], reply["metrics"]["responseSeconds"]), ("Four.", 7.0))

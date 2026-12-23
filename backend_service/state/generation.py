@@ -162,7 +162,7 @@ def _generate(state: ChaosEngineState, request: GenerateRequest, counted: ReplyC
                 completionTokens=agent_result.total_completion_tokens,
                 totalTokens=agent_result.total_prompt_tokens + agent_result.total_completion_tokens,
                 tokS=0.0,
-                responseSeconds=0.0,
+                responseSeconds=round(time.perf_counter() - gen_start, 2),
                 runtimeNote=f"Agent loop: {agent_result.iterations} iterations, {len(agent_result.tool_calls)} tool calls",
             )
             tool_call_payloads = [

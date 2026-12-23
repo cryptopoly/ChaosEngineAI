@@ -559,10 +559,10 @@ class SdCppImageEngineGenerateTests(unittest.TestCase):
             def __iter__(self):
                 return iter(["[INFO] step 1/4\n"])
 
-        mock_proc = MagicMock()
+        mock_proc = MagicMock(pid=2**31 - 1)  # no such program, so it has no children
+        mock_proc.poll.return_value = None  # still running when Cancel comes
         mock_proc.stdout = _FakeStdout()
         mock_proc.wait.return_value = 0
-        mock_proc.poll.return_value = None  # still running when Cancel comes
         with _local_popen("backend_service.sdcpp_image_runtime",
             return_value=mock_proc,
         ), patch("backend_service.progress.IMAGE_PROGRESS.set_step"), \

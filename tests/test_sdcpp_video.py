@@ -420,7 +420,8 @@ class SdCppEngineGenerateTests(unittest.TestCase):
             def __iter__(self):
                 return iter(["[INFO] step 1/4\n", "[INFO] step 2/4\n"])
 
-        mock_proc = MagicMock()
+        mock_proc = MagicMock(pid=2**31 - 1)  # no such program, so it has no children
+        mock_proc.poll.return_value = None  # still running when Cancel comes
         mock_proc.stdout = _FakeStdout()
         mock_proc.wait.return_value = 0
         with _local_popen("backend_service.sdcpp_video_runtime",

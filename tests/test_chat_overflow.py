@@ -169,7 +169,7 @@ class FullChatTests(_FullContext):
                     self.assertLess(sum(map(_estimate_tokens, texts(self.asked[-1]))), CONTEXT)
 
     def test_an_engine_without_a_limit_gets_no_more_than_the_context_either(self):
-        self.runtime.generate = self.runtime.stream_generate = None
+        """MLX refuses nothing, so what is sent is all there is to go by."""
         sent = SentThread([{"role": ("user", "assistant")[n % 2], "text": KNOWN * 20} for n in range(60)], "And then?",
                           context_tokens=CONTEXT, max_tokens=200, system_prompt="Be brief.")
         self.assertLess(sum(_estimate_tokens(m["text"]) for m in sent.history), CONTEXT - 200)

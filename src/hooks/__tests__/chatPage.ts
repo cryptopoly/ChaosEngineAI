@@ -22,6 +22,12 @@ vi.mock("../../utils/appConfirm", () => ({ appConfirm: vi.fn(async () => true) }
 export const api = vi.mocked(await import("../../api"));
 const { useChat } = await import("../useChat");
 
+// Loaded here and not inside the first test, whose time a busy computer could use up.
+stubPage();
+await import("react-dom/client");
+await import("react-dom/test-utils");
+vi.unstubAllGlobals();
+
 export const launch: LaunchPreferences = { ...emptyLaunchPreferences };
 
 export const loaded: LoadedModel = {

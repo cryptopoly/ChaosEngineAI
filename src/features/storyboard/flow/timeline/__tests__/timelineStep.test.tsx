@@ -189,6 +189,17 @@ describe("MusicCard", () => {
     expect(html).toContain("ACE Music");
   });
 
+  it("says that ACE Music's estimated time comes from one fast Mac, on Macs only", () => {
+    const row = { id: "m1", name: "Score Maker", ready: true, reason: null };
+    const says = (attribution: string | null, estimate: Record<string, unknown>) =>
+      music({ info: info({ models: [{ ...row, attribution }], estimate: { seconds: 40, basis: "estimated", runs: 0, lane: "mlx", ...estimate } as ScoreInfo["estimate"] }) })
+        .includes("The makers of ACE Music timed this on an M5 Max.");
+    expect(says("ACE Music", {})).toBe(true);
+    expect(says("ACE Music", { lane: "cuda" })).toBe(false);
+    expect(says("ACE Music", { basis: "measured", runs: 2 })).toBe(false);
+    expect(says(null, {})).toBe(false);
+  });
+
   it("keeps the buttons off while the lead holds the project", () => {
     const html = music({ heldBy: "The lead is making the clips." });
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*title="The lead is making the clips."/);

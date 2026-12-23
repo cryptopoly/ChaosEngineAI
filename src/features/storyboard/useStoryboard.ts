@@ -27,11 +27,13 @@ import type {
   StoryboardPausedProgress,
   StoryboardProject,
   StoryboardProjectPayload,
+  StoryboardRunAnyway,
   StoryboardStackOps,
   StoryboardTimeline,
 } from "../../types";
 import { createBusyGate, type BusyGate } from "./busyGate";
 import { classifyFailure, followedBatch, isBatchPaused, isBatchRunning, waitingRuns } from "./storyboardLogic";
+import { runAnywayFor } from "./runAnyway";
 import { createUnsavedTextStore, type UnsavedTextStore } from "./unsavedText";
 
 export const BATCH_POLL_MS = 1500;
@@ -84,7 +86,7 @@ export interface UseStoryboardResult {
     extra?: { count?: VariationCount; takeId?: string },
   ) => Promise<boolean>;
   /** "Run anyway" for the film's too large picture or clip model: every run started here carries it, until the film
-   * gets another model. */
+   * gets another model, another size or, for clips, another longest shot. */
   runAnyway?: { accepted: (kind: "image" | "video") => boolean; accept: (kind: "image" | "video", yes: boolean) => void };
   /** Storyboard runs of this project waiting for the running one to end (variations queue as whole runs). */
   waitingBatches?: number;
@@ -144,22 +146,22 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   idRef.current = projectId;
 
-  // The film's own model each yes was given for: another model needs its own.
-  const [yes, setYes] = useState<Partial<Record<"image" | "video", string | null>>>({});
+  // What each yes was given for (``runAnywayFor``): another model, size or length needs its own.
+  const [yes, setYes] = useState<Partial<Record<"image" | "video", StoryboardRunAnyway | null>>>({});
   const yesRef = useRef(yes);
   yesRef.current = yes;
   const accepted = useCallback((kind: "image" | "video") => {
-    const model = projectRef.current?.defaults[`${kind}Model`];
-    return Boolean(model) && yesRef.current[kind] === model;
+    const now = runAnywayFor(projectRef.current, kind);
+    return now !== null && JSON.stringify(yesRef.current[kind]) === JSON.stringify(now);
   }, []);
   const accept = useCallback((kind: "image" | "video", on: boolean) => {
-    const model = projectRef.current?.defaults[`${kind}Model`] ?? null;
-    setYes((current) => ({ ...current, [kind]: on ? model : null }));
+    setYes((current) => ({ ...current, [kind]: on ? runAnywayFor(projectRef.current, kind) : null }));
   }, []);
   // The kinds a run of ``what`` makes with a model the yes was given for: a final pass makes its pictures with the
   // film's final model, when it has one.
   const yesFor = useCallback((what: StoryboardBatchWhat) => (["image", "video"] as const).filter((kind) =>
-    accepted(kind) && !(kind === "image" && what === "final" && projectRef.current?.defaults.finalImageModel)), [accepted]);
+    accepted(kind) && !(kind === "image" && what === "final" && projectRef.current?.defaults.finalImageModel))
+    .map((kind) => yesRef.current[kind]!), [accepted]);
 
   const adopt = useCallback((payload: StoryboardProjectPayload) => {
     // A read that left before a save and arrives after it is older than what is shown: the next save would be refused.
@@ -355,7 +357,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
     const current = projectRef.current;
     if (!id || !current || !batch || !isBatchPaused(batch)) return false;
     try {
-      const resumed = await resumeStoryboardBatch(id, batch.id, current.revision);
+      const resumed = await resumeStoryboardBatch(id, batch.id, current.revision, yesFor(batch.what));
       setBatch(resumed.batch);
       setBatchProgress(null);
       projectRef.current = { ...current, revision: resumed.revision };
@@ -365,7 +367,7 @@ export function useStoryboard(enabled: boolean, projectId: string | null): UseSt
       await handleFailure(err);
       return false;
     }
-  }, [batch, handleFailure]);
+  }, [batch, handleFailure, yesFor]);
 
   const call = useCallback(
     (run: (projectId: string, revision: number) => Promise<StoryboardProjectPayload>) => mutate((id, revision) => run(id, revision), true),

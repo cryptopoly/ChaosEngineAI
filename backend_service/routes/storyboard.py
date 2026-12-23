@@ -20,7 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend_service.storyboard import store as store_module
 from backend_service.storyboard.automatic import film_model_id, has_cast
-from backend_service.storyboard.models import Line, dump
+from backend_service.storyboard.models import Line, RunAnyway, dump
 
 router = APIRouter()
 # Letters and digits of any script (a bundle is named after the project: "灯台", "Café"), dots and dashes; no separators.
@@ -56,8 +56,7 @@ class BatchRequest(_Body):
     draft: bool | None = None
     count: int | None = None  # variations: 1, 2 or 4 a shot (checked in ``variations.check_request``, a 400 that says so)
     takeId: str | None = Field(None, max_length=64)  # more-clips, one shot: the take whose picture the clips start from
-    # The person's "Run anyway" for the film's too large picture or clip model, for this run only.
-    runAnyway: list[Literal["image", "video"]] = Field(default_factory=list, max_length=2)
+    runAnyway: list[RunAnyway] = Field(default_factory=list, max_length=2)  # the person's yes, for this run only
 
 
 class RenderRequest(_Body):
@@ -147,7 +146,7 @@ def _guard(fn: Any, *args: Any, **kwargs: Any) -> Any:
 # ---- shared with the agent tools ----
 def start_batch(request: Request, project_id: str, revision: int | None, what: str,
                 shot_ids: list[str] | None, force: bool, draft: bool | None = False,
-                count: int | None = None, take_id: str | None = None, run_anyway: Sequence[str] = ()) -> Any:
+                count: int | None = None, take_id: str | None = None, run_anyway: Sequence[RunAnyway] = ()) -> Any:
     draft = draft if what.startswith("more-") else bool(draft)  # only a variation reads None (the size rule)
     batch = build_batch(request, project_id, what, shot_ids, force, draft, count, take_id, run_anyway=run_anyway)
     batch.start(revision)
@@ -157,7 +156,7 @@ def start_batch(request: Request, project_id: str, revision: int | None, what: s
 
 def build_batch(request: Request, project_id: str, what: str, shot_ids: list[str] | None, force: bool,
                 draft: bool | None = False, count: int | None = None, take_id: str | None = None,
-                batch_id: str | None = None, run_anyway: Sequence[str] = ()) -> Any:
+                batch_id: str | None = None, run_anyway: Sequence[RunAnyway] = ()) -> Any:
     """A batch wired to the studio generators and priced for the project's models, not yet started (``start`` for a
     new batch, ``resume`` for a paused one: ``batch_id`` is the paused record's id, which the generators tag their
     heavy-queue tickets with, so the batch's Cancel finds them)."""

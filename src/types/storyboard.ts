@@ -1005,6 +1005,16 @@ export interface StoryboardOpArgs {
   add_own_candidate: { refId: string; source: string };
 }
 
+/** The person's "Run anyway" for the film's too large picture or clip model. It names what it was given for: that model at
+ * that picture size and, for clips, up to that length (the film's longest shot). The backend uses it for nothing else. */
+export interface StoryboardRunAnyway {
+  kind: "image" | "video";
+  model: string;
+  width: number;
+  height: number;
+  seconds?: number;
+}
+
 /** `POST .../candidates`: make `count` (1 to 10) candidate pictures of one reference. */
 export interface StoryboardCandidateRequest {
   refId: string;
@@ -1013,6 +1023,8 @@ export interface StoryboardCandidateRequest {
   prompt?: string | null;
   /** null or absent: the project's picture model. */
   model?: string | null;
+  /** The person's "Run anyway" for a picture model that is probably too large, for this job only. */
+  runAnyway?: StoryboardRunAnyway | null;
   revision?: number | null;
 }
 

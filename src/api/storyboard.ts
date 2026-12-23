@@ -13,6 +13,7 @@ import type {
   StoryboardColourOverview,
   StoryboardCandidateJob,
   StoryboardCandidateRequest,
+  StoryboardRunAnyway,
   StoryboardCutPlan,
   StoryboardSongAnalysis,
   StoryboardSongVocals,
@@ -263,8 +264,8 @@ export async function startStoryboardBatch(
     count?: VariationCount;
     /** `more-clips` on one shot: the take whose picture the clips start from (default: the take in use). */
     takeId?: string;
-    /** The person's "Run anyway" for the film's too large picture or clip model, for this run only. */
-    runAnyway?: ("image" | "video")[];
+    /** For this run only. */
+    runAnyway?: StoryboardRunAnyway[];
   },
 ): Promise<StoryboardBatchStatus & { batchId: string }> {
   const { revision, what = "both", shotIds, force = false, draft = false, count, takeId, runAnyway } = options;
@@ -289,13 +290,17 @@ export async function pauseStoryboardBatch(projectId: string, batchId: string): 
   return await request("POST", `${base(projectId)}/batches/${encodeURIComponent(batchId)}/pause`);
 }
 
-/** Continue a paused batch from its remaining steps (S-M1). */
+/** Continue a paused batch from its remaining steps (S-M1), with the "Run anyway" it was started with. A new one goes with
+ * it when something the first named has changed since. */
 export async function resumeStoryboardBatch(
   projectId: string,
   batchId: string,
   revision: number,
+  runAnyway: StoryboardRunAnyway[] = [],
 ): Promise<StoryboardBatchStatus & { batchId: string }> {
-  return await request("POST", `${base(projectId)}/batches/${encodeURIComponent(batchId)}/resume`, { revision });
+  return await request("POST", `${base(projectId)}/batches/${encodeURIComponent(batchId)}/resume`, {
+    revision, ...(runAnyway.length ? { runAnyway } : {}),
+  });
 }
 
 // ---- song, cut plan and lyric captions (S-M1) ----
